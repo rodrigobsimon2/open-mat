@@ -1,3 +1,18 @@
+# Retomada — projeto renomeado para Open Mat (27/11/2026)
+
+- **Novo nome:** *Open Mat* (antes `bjj-decomp`).
+- **Onde mudou:**
+  - `godot/project.godot` (`config/name`);
+  - o título do HUD;
+  - `AGENTS.md`;
+  - o gerador do `tools/jboy_to_glb.py`.
+- **Diretório:** agora `~/open-mat`. Deixei um link simbólico `~/bjj-decomp`
+  para que os caminhos absolutos gravados nas evidências antigas
+  (`analysis/**/capture.json` etc.) continuem válidos. Esses registros
+  históricos não foram reescritos.
+
+---
+
 # Retomada — gabarito de rig para modelos do Tripo3D e repositório git (27/11/2026)
 
 - **Gabarito de rig.** O operador gera modelos rigados no Tripo3D.
@@ -774,7 +789,7 @@ Cadeia de grappling estabelecida (código + dados, estática):
     - **Clinch e grade**: 21 posições (`100..141`, 8 na grade `*_CAGE_*`); 13 técnicas `Stand→Clinch`, 3 `Stand→Ground/Sprawl`, **197 técnicas** `Clinch→Ground` (quedas/puxadas), 53 `Clinch↔Clinch`. `0x82db7ef0` reutiliza `0x82dcf808` para defesa/reversão no clinch e na grade.
     - **Postura no chão**: **94 técnicas** alternam `Clinched ↔ Postured` e `*_CAGE` (`0x82dc7138`).
     - **Estamina de 2 níveis** (`0x82c79db8` / `0x82c7b748`): curto prazo (`+0xf20`) + teto máximo (`+0xf1c`), custos por técnica via `0x82ef2470` (atacante), `0x82ef2560` (defensor) e perda de teto máximo em `wdat+0x28` (`>>9 & 0x7f` e `& 0x7f`, `×0.01`); flags de fadiga `+0x2c8c` (temporária) e `+0x2c90` (permanente).
-11. **Física, colisão, modelos 3D e animações** ([`docs/fisica_animacao_3d.md`](file:///home/rodrigosimon/bjj-decomp/docs/fisica_animacao_3d.md), `cage_and_yanm_probe` `ev_f35e3c4b…`):
+11. **Física, colisão, modelos 3D e animações** ([`docs/fisica_animacao_3d.md`](fisica_animacao_3d.md), `cage_and_yanm_probe` `ev_f35e3c4b…`):
     - **Cage (`DAT/stage/octagon_00.pac` → `octagon.ycx`, 592 B + `0x82df1870`)**: 9 boxes de 64 B (1 chão `1200×1200×100 cm` em `Y=0` + 8 paredes `420×20×200 cm`, apótema **`463 cm = 4,63 m`**, diâmetro **`9,26 m`**, `Y` negativo = para cima); `0x82df1870` instancia os 8 sensores de parede em `0x82154e58` (`R = 460 cm`, margem `450 cm` em `0x833338e0`) + `octagon_60.hkx` (Havok) + malhas `oct*.ymx` (`JBOY`).
     - **Colisão dos lutadores (`001.pac → col.pac`)**: mesmo formato `YCX` — `1.ycx` (16 esferas principais) e `0.ycx` (42 esferas detalhadas) presas aos ossos via `bone_hash` + `ragdoll_60.hkx` (Havok 60 ossos, rig 3ds Max Biped).
     - **Modelos 3D e texturas (`001.ymx`, `oct*.ymx`, `*.tex`)**: `YZLI` (16 B + zlib) → **`JBOY`** (`YOBJ` BE), 167 ossos (`80 B` cada), descritores de malha `0xb8` B (`+0x68` vértices 28 B `{pos, normal, rgba}`, `+0x6c` skinning 32 B `{4×(u8 bone_idx, f32 weight)}`, `+0x70` UVs 8 B, `+0x9c` triangle strip `u16`); texturas `*.tex` → `YZLI` → **`.dds` padrão (DXT1/DXT5, sem swizzle)**.

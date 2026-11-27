@@ -15,7 +15,7 @@ static func compose(arena: GrapplingArena) -> String:
 	hints.append("  • [R2 na transição do vermelho] Defender Passagem / Fazer Sprawl em Queda")
 	var status_line: String = ("\nStatus: " + arena.last_defense_msg) if arena.last_defense_msg != "" else ""
 	return (
-		"No-Gi BJJ Prototype (PS5 DualSense) — %s\n" % header(arena)
+		"Open Mat — No-Gi Grappling (PS5 DualSense) — %s\n" % header(arena)
 		+ "Posição: %s  |  Clip: %s [%s]\n" % [role_title(cur, arena.blue_track), arena.active_clip, mode(arena)]
 		+ status_line + "\n"
 		+ "Comandos disponíveis (DualSense):\n" + "\n".join(hints)

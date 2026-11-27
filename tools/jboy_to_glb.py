@@ -405,7 +405,7 @@ def build_glb(model: JboyModel, clips: dict[str, YanmClip] | None = None) -> byt
 
     roots = [b.index for b in model.bones if b.parent < 0] + mesh_node_indices
     doc: dict[str, object] = {
-        "asset": {"version": "2.0", "generator": "bjj-decomp tools.jboy_to_glb"},
+        "asset": {"version": "2.0", "generator": "open-mat tools.jboy_to_glb"},
         "scene": 0,
         "scenes": [{"nodes": roots}],
         "nodes": nodes,

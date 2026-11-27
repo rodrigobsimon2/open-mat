@@ -1,4 +1,6 @@
-# Repository Guidelines
+# Open Mat — Repository Guidelines
+
+**Open Mat** é o nome do projeto desde 27/11/2026 (antes `bjj-decomp`).
 
 ## Objetivo e escopo
 Projeto pessoal, educacional e não comercial para estudar jiu-jitsu sem kimono e desenvolver mecânicas de grappling em Godot. Use REA para engenharia reversa dos alvos definidos pelo operador; utilize Ghidra como provedor de análise pelo REA. A validação visual pertence ao operador humano.
