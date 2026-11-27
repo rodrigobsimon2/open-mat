@@ -27,6 +27,8 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 ## Original CPU levels 0..4 (Player.GetSt(324)); 2 is the middle setting.
 @export_range(0, 4) var opponent_level: int = 2
 @export var opponent_ai: bool = true
+## Federation/event format (BoutRules.RULESETS); UFC BJJ by default.
+@export var ruleset: String = BoutRules.DEFAULT_RULESET
 
 var contest: SubmissionContest
 var stamina_hud: StaminaHud
@@ -36,7 +38,13 @@ var fighter_a: FighterRig
 var fighter_b: FighterRig
 var fight_camera: GrapplingCamera
 var grapple_anchor: Node3D
-var hud_label: Label
+var bout: BoutDirector
+var scoreboard: ScoreboardHud
+## True during the rest between rounds (fighters wait, controls frozen).
+var interval: bool = false
+## Bout result: winner side and how ("submission", "decision", "draw").
+var winner_red: bool = false
+var finish_method: String = ""
 
 var state_machine: GrappleStateMachine = GrappleStateMachine.new()
 var input_buffer: InputRingBuffer = InputRingBuffer.new()
@@ -97,7 +105,6 @@ func _ready() -> void:
 		ExtraMotion.install(fighter_a, library)
 		ExtraMotion.install(fighter_b, library)
 
-	hud_label = $CanvasLayer/HudLabel as Label
 	state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
 	state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
 	submission_hud = SubmissionHud.new()
@@ -106,6 +113,8 @@ func _ready() -> void:
 	stamina_hud = StaminaHud.new()
 	$CanvasLayer.add_child(stamina_hud)
 	stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
+	scoreboard = ScoreboardHud.new()
+	$CanvasLayer.add_child(scoreboard)
 	state_machine.current_state = "NEUTRAL"
 	active_clip = "AA000_00"
 	fighter_a.crossfade_to("AA000_00_A", true, 0.0)
@@ -115,6 +124,9 @@ func _ready() -> void:
 	_clamp_fighters_above_tatame()
 	fight_camera = $Camera3D as GrapplingCamera
 	fight_camera.setup(fighter_a, fighter_b)
+	MatchPresence.install(self)  # referee + original fight SFX (docs/sfx_juiz.md)
+	bout = BoutDirector.create(self, BoutRules.named(ruleset))  # rounds and judges (docs/regras_ufc_bjj.md)
+	PauseMenu.create(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -122,7 +134,7 @@ func _physics_process(delta: float) -> void:
 	if is_transitioning:
 		transition_frames += 1
 	_poll_controls(delta)
-	if opponent_ai:
+	if opponent_ai and not interval:
 		opponent.tick(delta)
 	if not is_transitioning:
 		mirror_prebake.step([fighter_a, fighter_b])
@@ -134,6 +146,8 @@ func _physics_process(delta: float) -> void:
 	var engaged: bool = is_transitioning or submission_minigame.active or bout_finished
 	state_machine.stamina_a.regenerate(delta, GrapplingEffort.regeneration_rate(attributes_a, engaged))
 	state_machine.stamina_b.regenerate(delta, GrapplingEffort.regeneration_rate(attributes_b, engaged))
+	if bout != null:
+		bout.advance(delta)
 	_update_hud()
 
 
@@ -202,10 +216,7 @@ func _compute_aligned_anchor(clip_base: String, looped: bool, backwards: bool = 
 
 
 func _poll_controls(delta: float) -> void:
-	if Input.is_action_just_pressed("restart_bout"):
-		reset_bout()
-		return
-	if bout_finished:
+	if bout_finished or interval:
 		return
 	if state_machine.current_state == "NEUTRAL" and not is_transitioning:
 		_apply_footwork_motion(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), delta)
@@ -267,14 +278,14 @@ func _defend_active_transition() -> void:
 	## The fighter who did not start the transition pays and blocks it.
 	var defender: GrapplingAttributes = attributes_a if transition_by_red else attributes_b
 	var pool: StaminaPool = state_machine.stamina_a if transition_by_red else state_machine.stamina_b
-	var who: String = "Você" if transition_by_red else "Vermelho"
+	var who: String = "You" if transition_by_red else "Red"
 	var cost: float = GrapplingEffort.defense_cost(defender)
 	if pool.current < cost:
-		last_defense_msg = "%s sem fôlego para defender a transição." % who
+		last_defense_msg = "%s is too tired to defend the transition." % who
 		return
 	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(defender, 0.005))
 	if pending_slot == "takedown" and (state_machine.current_state == "NEUTRAL" or state_machine.current_state.begins_with("CLINCH_")):
-		last_defense_msg = "SPRAWL! %s defendeu a queda -> Front Headlock!" % who
+		last_defense_msg = "SPRAWL! %s stuffed the takedown -> Front Headlock!" % who
 		pending_state = "GROUND_SPRAWLNORMAL"
 		pending_slot = "sprawl"
 		transition_frames = _defense_window_frames() + 1
@@ -282,7 +293,7 @@ func _defend_active_transition() -> void:
 		_pending_track = "A" if transition_by_red else "B"
 		_play_paired_aligned("MC101_00", false, false, _pending_track)
 	else:
-		last_defense_msg = "%s DEFENDEU A TRANSIÇÃO! (Mantém %s)" % [who.to_upper(), state_machine.current_state]
+		last_defense_msg = "%s DEFENDED THE TRANSITION! (Stays in %s)" % [who.to_upper(), state_machine.current_state]
 		pending_state = ""
 		pending_slot = ""
 		_enter_idle_state(state_machine.current_state)
@@ -310,7 +321,7 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	var idle: String = turtle_side.idle_for(next_st, idle_clip(next_st))
 	if not _has_paired_clip(clip) or not _has_paired_clip(idle):
 		turtle_side.side = previous_side
-		last_defense_msg = "Animação indisponível: %s -> %s (esperado par A/B)." % [clip, idle]
+		last_defense_msg = "Animation unavailable: %s -> %s (expected an A/B pair)." % [clip, idle]
 		return
 	var actor: GrapplingAttributes = attributes_b if by_red else attributes_a
 	var pool: StaminaPool = state_machine.stamina_b if by_red else state_machine.stamina_a
@@ -320,10 +331,10 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	if pool.current < cost:
 		turtle_side.side = previous_side
 		if not by_red:
-			last_defense_msg = "Estamina insuficiente: %.1f; necessário %.1f." % [pool.current, cost]
+			last_defense_msg = "Not enough stamina: %.1f; needs %.1f." % [pool.current, cost]
 		return
 	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(actor))
-	last_defense_msg = "Vermelho: %s" % str(entry.get("label", slot)) if by_red else ""
+	last_defense_msg = "Red: %s" % str(entry.get("label", slot)) if by_red else ""
 	if slot.begins_with("sub"):
 		_begin_contest(by_red)
 	elif cur.begins_with("SUBMIT_"):
@@ -370,10 +381,10 @@ func _in_entry_range(slot: String, entry: Dictionary) -> bool:
 	var reach: float = _entry_reach(slot, entry)
 	var minimum: float = float(entry.get("min_range_m", 0.0))
 	if distance > reach:
-		last_defense_msg = "Fora de alcance (%.2f m > %.2f m) — aproxime-se com o Analógico Esquerdo (LS)!" % [distance, reach]
+		last_defense_msg = "Out of range (%.2f m > %.2f m) — close the distance with the Left Stick (LS)!" % [distance, reach]
 		return false
 	if distance < minimum:
-		last_defense_msg = "Perto demais (%.2f m < %.2f m) — afaste-se com o LS para ter espaço." % [distance, minimum]
+		last_defense_msg = "Too close (%.2f m < %.2f m) — back off with the LS to make space." % [distance, minimum]
 		return false
 	return true
 
@@ -438,8 +449,8 @@ func _apply_footwork_motion(ls: Vector2, delta: float) -> void:
 func _update_hud() -> void:
 	if stamina_hud != null:
 		stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
-	if hud_label != null:
-		hud_label.text = ArenaStatusText.compose(self)
+	if scoreboard != null:
+		scoreboard.refresh(bout)
 
 
 func defense_window_open() -> bool:
@@ -461,7 +472,7 @@ func _advance_submission(delta: float) -> void:
 			_finish_submission()
 		elif result == "escape":
 			_trigger_action("escape", Vector2.ZERO, submission_by_red)
-			last_defense_msg = "ESCAPE! %s escapou da finalização." % ("Você" if submission_by_red else "Vermelho")
+			last_defense_msg = "ESCAPE! %s escaped the submission." % ("You" if submission_by_red else "Red")
 	if submission_hud != null:
 		var player_attacks: bool = contest.player_is_attacker if contest != null else true
 		submission_hud.refresh(in_hold or bout_finished, player_attacks, "TAPOUT" if bout_finished else "")
@@ -470,19 +481,57 @@ func _advance_submission(delta: float) -> void:
 func _finish_submission() -> void:
 	## Play both completion roles once; keep their final pose until Menu restarts.
 	bout_finished = true
+	winner_red = submission_by_red
+	finish_method = "submission"
 	pending_state = ""
 	pending_slot = ""
 	var clip: String = turtle_side.oriented_finish(SubmissionFinish.clip_for_state(state_machine.current_state))
 	if clip != "" and _has_paired_clip(clip):
 		_play_paired_aligned(clip, false, false, blue_track)
-	last_defense_msg = "TAPOUT! %s venceu por finalização. Menu reinicia." % ("Vermelho" if submission_by_red else "Azul")
+	last_defense_msg = "TAPOUT! %s won by submission." % ("Red" if submission_by_red else "Blue")
+
+
+func restart_bout() -> void:
+	## Start menu "Restart": a new bout from round 1 with fresh stamina.
+	reset_bout()
+	if bout != null:
+		bout.reset()
+
+
+func begin_interval() -> void:
+	## Round over: the referee separates them; they wait standing for the next round.
+	_reset_positions(false)
+	interval = true
+
+
+func start_round() -> void:
+	interval = false
+
+
+func end_by_decision(winner: int, kind: String) -> void:
+	## Judges' decision (winner 0 = blue, 1 = red, -1 = draw) ends the bout.
+	if contest != null:
+		contest.cancel()
+	submission_minigame.active = false
+	interval = false
+	bout_finished = true
+	winner_red = winner == 1
+	finish_method = "draw" if winner < 0 else "decision"
 
 
 func reset_bout() -> void:
 	## Restart training with the configured profiles and fresh two-tier stamina.
+	_reset_positions(true)
+	bout_finished = false
+	interval = false
+	finish_method = ""
+	winner_red = false
+	last_defense_msg = "New training bout."
+
+
+func _reset_positions(fresh_stamina: bool) -> void:
 	if contest != null:
 		contest.cancel()
-	bout_finished = false
 	transition_by_red = false
 	submission_by_red = false
 	if opponent != null:
@@ -490,9 +539,9 @@ func reset_bout() -> void:
 	turtle_side.side = 1
 	blue_track = "A"
 	submission_minigame.active = false
-	state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
-	state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
+	if fresh_stamina:
+		state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
+		state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
 	pending_state = ""
 	pending_slot = ""
-	last_defense_msg = "Nova luta de treino."
 	_enter_idle_state("NEUTRAL")

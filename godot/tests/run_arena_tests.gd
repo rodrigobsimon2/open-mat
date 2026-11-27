@@ -381,8 +381,8 @@ func _test_mount_submission_inputs() -> void:
 		_set_test_action("grapple_major_mod", false)
 	_reset_position("GROUND_MOUNT")
 	_arena._update_hud()
-	_expect("L1 + X" in _arena.hud_label.text, "HUD shows primary submission chord")
-	_expect("L1 + △" in _arena.hud_label.text, "HUD shows alternate submission chord")
+	_expect("L1 + X" in ArenaStatusText.moves(_arena), "HUD shows primary submission chord")
+	_expect("L1 + △" in ArenaStatusText.moves(_arena), "HUD shows alternate submission chord")
 
 
 func _set_test_action(action: String, pressed: bool = true) -> void:
@@ -412,7 +412,7 @@ func _test_submission_entry_and_fatigue() -> void:
 	_expect(_arena.submission_minigame.elapsed_seconds > 0.0, "hold advances real contest")
 	_expect(_arena.state_machine.stamina_a.current < stamina, "holding submission drains without simultaneous regeneration")
 	_expect(_arena.submission_hud.visible, "octagon displayed during hold")
-	_expect("Força" not in _arena.hud_label.text and "Cardio" not in _arena.hud_label.text, "gameplay HUD hides ratings")
+	_expect("Força" not in ArenaStatusText.moves(_arena) and "Cardio" not in ArenaStatusText.moves(_arena), "gameplay HUD hides ratings")
 	_arena._trigger_action("escape")
 	_expect(not _arena.submission_minigame.active, "voluntary release stops chase")
 
@@ -466,7 +466,7 @@ func _test_submission_controller_and_training() -> void:
 	_enter_submission_hold()
 	_arena._advance_submission(0.1)
 	_expect(not _arena.contest.player_is_attacker, "defense training assigns player to red arc")
-	_expect("VERMELHO" in _arena.submission_hud.instructions.text, "training role visible")
+	_expect("RED" in _arena.submission_hud.instructions.text, "training role visible")
 	_arena.train_submission_defense = false
 
 

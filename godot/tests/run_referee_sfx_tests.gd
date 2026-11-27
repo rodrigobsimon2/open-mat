@@ -1,0 +1,317 @@
+extends SceneTree
+## Referee positioning (0x82e808c0 candidates, sys/refd_ufc) and animation-driven
+## fight SFX (YATR 0x33 -> 0x82cf25b0 table). Evidence: docs/sfx_juiz.md.
+
+const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
+
+var _passed: int = 0
+var _failed: int = 0
+var _refd: Dictionary = {}
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_refd = JSON.parse_string(FileAccess.get_file_as_string(Referee.REFD_PATH)) as Dictionary
+	_test_standing_candidates()
+	_test_ground_candidates()
+	_test_choose_rules()
+	_test_record_lookup()
+	_test_walk_directions()
+	_test_due_indices()
+	_test_sfx_catalog()
+	_test_referee_library()
+	_test_sfx_follows_clip()
+	_test_gesture_rules()
+	await _test_referee_in_arena()
+	await _test_referee_stoppage_flow()
+	print("Godot referee/SFX tests: %d passed, %d failed" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failed += 1
+	push_error("FAIL: " + message)
+
+
+func _ufc(code: String) -> Dictionary:
+	return (_refd["ufc"] as Dictionary)[code] as Dictionary
+
+
+func _test_standing_candidates() -> void:
+	var a: Vector2 = Vector2(-0.5, 0.0)
+	var b: Vector2 = Vector2(0.5, 0.0)
+	var spots: Array[RefereePositioning.RefereeSpot] = RefereePositioning.candidates(
+		a, b, _ufc("A00")
+	)
+	_expect(spots.size() == 10, "standing A00: 8 orbit + 2 side spots (got %d)" % spots.size())
+	_expect(
+		is_equal_approx(spots[0].position.distance_to(a), 2.8), "orbit spots 280 cm from fighter A"
+	)
+	_expect(is_equal_approx(spots[0].clearance, 0.8), "orbit clearance = field 3 (80 cm)")
+	_expect(spots[0].position.x < a.x, "±158° around A lands behind A")
+	_expect(spots[4].position.x > b.x, "±22° around B lands beyond B")
+	var side: Vector2 = spots[8].position
+	_expect(
+		is_equal_approx(side.distance_to(Vector2.ZERO), 3.5), "side spot 350 cm from the midpoint"
+	)
+	_expect(absf(side.x) < 0.001, "side spot perpendicular to the fighters' axis")
+
+
+func _test_ground_candidates() -> void:
+	var spots: Array[RefereePositioning.RefereeSpot] = RefereePositioning.candidates(
+		Vector2.ZERO, Vector2(0.6, 0.0), _ufc("C05")
+	)
+	_expect(spots.size() == 8, "ground C05 has no side spots (field 0 = 0)")
+	_expect(is_equal_approx(spots[0].position.length(), 1.8), "guard orbit 180 cm")
+
+
+func _test_choose_rules() -> void:
+	var a: Vector2 = Vector2(-0.5, 0.0)
+	var b: Vector2 = Vector2(0.5, 0.0)
+	var spots: Array[RefereePositioning.RefereeSpot] = RefereePositioning.candidates(
+		a, b, _ufc("A00")
+	)
+	var everywhere: Callable = func(_spot: Vector2) -> bool: return true
+	var camera: Vector2 = Vector2(0.0, -8.0)
+	var chosen: Vector2 = RefereePositioning.choose(
+		spots, Vector2(0.0, 4.0), [a, b], camera, everywhere
+	)
+	_expect(chosen.is_equal_approx(Vector2(0.0, 3.5)), "nearest valid spot wins (%s)" % chosen)
+	chosen = RefereePositioning.choose(spots, Vector2(0.0, -4.0), [a, b], camera, everywhere)
+	_expect(chosen.y > 0.0, "spots between the camera and the fighters are avoided (%s)" % chosen)
+	var nowhere: Callable = func(_spot: Vector2) -> bool: return false
+	chosen = RefereePositioning.choose(spots, Vector2(1.0, 1.0), [a, b], camera, nowhere)
+	_expect(chosen == Vector2(1.0, 1.0), "no valid spot keeps the current one")
+	var tight: Array[RefereePositioning.RefereeSpot] = [
+		RefereePositioning.RefereeSpot.new(Vector2(0.0, 0.5), 0.8)
+	]
+	chosen = RefereePositioning.choose(tight, Vector2(2.0, 2.0), [a, b], camera, everywhere)
+	_expect(chosen == Vector2(2.0, 2.0), "spots inside a fighter's clearance are rejected")
+
+
+func _test_record_lookup() -> void:
+	var table: Dictionary = _refd["ufc"] as Dictionary
+	var codes: Dictionary = _refd["state_codes"] as Dictionary
+	_expect(
+		RefereePositioning.record_for("GROUND_MOUNT", table, codes) == _ufc("I05"),
+		"GROUND_MOUNT -> I05"
+	)
+	_expect(RefereePositioning.record_for("NEUTRAL", table, codes) == _ufc("A00"), "NEUTRAL -> A00")
+	_expect(
+		RefereePositioning.record_for("SUBMIT_UNKNOWN", table, codes) == _ufc("S00"),
+		"unknown submission -> S00"
+	)
+	_expect(
+		RefereePositioning.record_for("CLINCH_UNKNOWN", table, codes) == _ufc("B04"),
+		"unknown clinch -> B04"
+	)
+
+
+func _test_walk_directions() -> void:
+	_expect(RefereePositioning.walk_direction_index(Vector3(0, 0, 1)) == 0, "forward -> JA050_00")
+	_expect(RefereePositioning.walk_direction_index(Vector3(-1, 0, 0)) == 2, "-X -> JA050_02")
+	_expect(RefereePositioning.walk_direction_index(Vector3(0, 0, -1)) == 4, "back -> JA050_04")
+	_expect(RefereePositioning.walk_direction_index(Vector3(1, 0, 0)) == 6, "+X -> JA050_06")
+	_expect(RefereePositioning.walk_direction_index(Vector3(-1, 0, 1)) == 1, "diagonal -> JA050_01")
+
+
+func _test_due_indices() -> void:
+	var events: Array = [
+		{"kind": 0x33, "frame": 0, "a": 0},
+		{"kind": 0x33, "frame": 10, "a": 7},
+		{"kind": 0x32, "frame": 10, "a": 1},
+		{"kind": 0x33, "frame": 20, "a": 8},
+	]
+	_expect(
+		FightSfx.due_indices(events, -1.0, 0.0) == PackedInt32Array([0]),
+		"frame-0 sound fires at clip start"
+	)
+	_expect(
+		FightSfx.due_indices(events, 0.0, 10.0) == PackedInt32Array([7]),
+		"only kind 0x33, half-open window"
+	)
+	_expect(FightSfx.due_indices(events, 10.0, 19.9).is_empty(), "no repeat inside the same window")
+	_expect(
+		FightSfx.due_indices(events, 0.0, 30.0) == PackedInt32Array([7, 8]),
+		"all events crossed in one tick"
+	)
+
+
+func _test_sfx_catalog() -> void:
+	var catalog: Dictionary = (
+		JSON.parse_string(FileAccess.get_file_as_string(FightSfx.CATALOG_PATH)) as Dictionary
+	)
+	var table: Dictionary = catalog["yatr_sound"] as Dictionary
+	_expect(table.size() == 29, "29 entries, as the table in 0x82cf25b0")
+	var files: int = 0
+	var missing: int = 0
+	for record: Dictionary in table.values():
+		for layer: Array in record["layers"]:
+			for file: String in layer:
+				files += 1
+				if not (load(FightSfx.AUDIO_ROOT + file) is AudioStream):
+					missing += 1
+	_expect(files > 60 and missing == 0, "%d WAVs referenced, %d unloadable" % [files, missing])
+	_expect(
+		((table["7"] as Dictionary)["layers"] as Array).size() == 2,
+		"index 7 (medium body impact) has 2 layers"
+	)
+
+
+func _test_referee_library() -> void:
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Referee.TINT)
+	ExtraMotion.install(rig, Referee.LIBRARY_PATH)
+	_expect(
+		rig.has_clip(Referee.IDLE_CLIP) and rig.has_clip(Referee.WATCH_CLIP),
+		"idle and watch clips installed"
+	)
+	for index: int in range(8):
+		_expect(
+			rig.has_clip(Referee.WALK_CLIP_FORMAT % index), "walk direction %d installed" % index
+		)
+	var idle: Animation = rig.anim_player.get_animation(Referee.IDLE_CLIP)
+	_expect(
+		absf(idle.length - 170.0 / 60.0) < 0.02, "JA000 lasts 170 frames (%.3f s)" % idle.length
+	)
+	_expect(
+		idle.get_track_count() >= 23, "0x2000 channel decoded: %d tracks" % idle.get_track_count()
+	)
+	rig.free()
+
+
+func _test_sfx_follows_clip() -> void:
+	## CE501_00_A has kind 0x33 at frames 12, 45 and 50 (all index 0, 2 layers).
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.BLUE)
+	var sfx: FightSfx = FightSfx.new()
+	root.add_child(sfx)
+	sfx.track(rig)
+	rig.play_clip("CE501_00_A", false, 0.0)
+	for _i: int in range(40):
+		rig.advance_pose(1.0 / 60.0)
+		sfx._physics_process(1.0 / 60.0)
+	_expect(
+		sfx.played_total == 2, "frame 12 starts both layers of index 0 (got %d)" % sfx.played_total
+	)
+	for _i: int in range(15):
+		rig.advance_pose(1.0 / 60.0)
+		sfx._physics_process(1.0 / 60.0)
+	_expect(
+		sfx.played_total == 6, "frames 45 and 50 add two more events (got %d)" % sfx.played_total
+	)
+	rig.free()
+	sfx.free()
+
+
+func _test_referee_in_arena() -> void:
+	var arena: GrapplingArena = _make_arena()
+	var referee: Referee = arena.get_node_or_null("Referee") as Referee
+	_expect(
+		referee != null and arena.get_node_or_null("FightSfx") != null,
+		"MatchPresence installed referee and SFX"
+	)
+	if referee == null:
+		arena.free()
+		return
+	for _i: int in range(240):
+		await physics_frame
+	var here: Vector2 = Vector2(referee.global_position.x, referee.global_position.z)
+	var a: Vector3 = arena.fighter_a.get_bip_world_position()
+	var b: Vector3 = arena.fighter_b.get_bip_world_position()
+	_expect(Referee.inside_area(here), "referee stays inside the area (%s)" % here)
+	_expect(
+		here.distance_to(Vector2(a.x, a.z)) > 0.7 and here.distance_to(Vector2(b.x, b.z)) > 0.7,
+		"referee keeps clear of both fighters"
+	)
+	_expect(
+		referee.rig.current_clip().begins_with("JA0"),
+		"referee plays an original JA clip (%s)" % referee.rig.current_clip()
+	)
+	arena.free()
+
+
+func _test_gesture_rules() -> void:
+	_expect(
+		RefereeGestures.stoppage("S07", true, false) == PackedStringArray(["JA417_00_A"]),
+		"spot found: every S code -> JA417 (type 15)"
+	)
+	_expect(
+		RefereeGestures.stoppage("S26", false, false) == PackedStringArray(["JA416_00_A"]),
+		"S26 without spot -> JA416 (type 12)"
+	)
+	_expect(
+		(
+			RefereeGestures.stoppage("S07", false, false)
+			== PackedStringArray(["JA404_00_A", "JA410_00_A"])
+		),
+		"no spot -> JA404 then JA410 (type 11)"
+	)
+	_expect(
+		RefereeGestures.stoppage("S07", false, true)[0] == "JA412_00_A",
+		"from the watch crouch -> JA412"
+	)
+	_expect(
+		RefereeGestures.stoppage("R07", true, false)[0] == "JA404_00_A",
+		"non-S code is type 11 even with a spot"
+	)
+	_expect(
+		(
+			RefereeGestures.announce(Vector3(1, 0, 1)) == "JA409_00_A"
+			and RefereeGestures.announce(Vector3(-1, 0, 1)) == "JA408_00_A"
+		),
+		"announcement by winner side"
+	)
+
+
+func _test_referee_stoppage_flow() -> void:
+	var arena: GrapplingArena = _make_arena()
+	arena.opponent_ai = false
+	var referee: Referee = arena.get_node("Referee") as Referee
+	_expect(
+		(
+			referee.rig.current_clip() == RefereeGestures.START
+			and referee.phase == Referee.Phase.START
+		),
+		"bout opens with JA400"
+	)
+	for _i: int in range(150):
+		await physics_frame
+	_expect(referee.phase == Referee.Phase.FOLLOW, "after JA400 the referee follows the fight")
+	arena.state_machine.current_state = "SUBMIT_LINEAR_TRIANGLECHOKE"
+	arena.submission_by_red = true
+	arena.bout_finished = true
+	var seen: Dictionary = {}
+	for _i: int in range(900):
+		await physics_frame
+		seen[referee.rig.current_clip()] = true
+	_expect(
+		seen.has("JA417_00_A"), "submission stoppage gesture JA417 played (%s)" % str(seen.keys())
+	)
+	_expect(
+		(
+			referee.phase == Referee.Phase.ANNOUNCE
+			and (seen.has("JA408_00_A") or seen.has("JA409_00_A"))
+		),
+		"winner announcement follows"
+	)
+	arena.reset_bout()
+	await physics_frame
+	await physics_frame
+	_expect(referee.phase == Referee.Phase.FOLLOW, "reset returns the referee to following")
+	arena.free()
+
+
+func _make_arena() -> GrapplingArena:
+	var packed: PackedScene = load(ARENA_SCENE) as PackedScene
+	var arena: GrapplingArena = packed.instantiate() as GrapplingArena
+	root.add_child(arena)
+	return arena

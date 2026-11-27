@@ -36,8 +36,8 @@ func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> 
 	player_attacks = attacking
 	if not visible or model == null:
 		return
-	status.text = "FINALIZAÇÃO — %s\nEstágio %02d/19 · contato %.0f%%" % [final_result if final_result != "" else "DISPUTA", model.linear_stage_index(), model.overlap_fraction() * 100.0]
-	instructions.text = "AZUL caça · VERMELHO foge\n%s\nL3: soltar · Menu: reiniciar" % ("Você: AZUL · RS para perseguir" if attacking else "Você: VERMELHO · RS para fugir")
+	status.text = "SUBMISSION — %s\nStage %02d/19 · contact %.0f%%" % [final_result if final_result != "" else "STRUGGLE", model.linear_stage_index(), model.overlap_fraction() * 100.0]
+	instructions.text = "BLUE hunts · RED escapes\n%s\nL3: release · Start: menu" % ("You: BLUE · RS to chase" if attacking else "You: RED · RS to escape")
 	progress.value = model.meter + 100.0
 	queue_redraw()
 

@@ -16,11 +16,3 @@ current = true
 script = ExtResource("5")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
-
-[node name="HudLabel" type="Label" parent="CanvasLayer"]
-offset_left = 16.0
-offset_top = 120.0
-offset_right = 580.0
-offset_bottom = 464.0
-autowrap_mode = 3
-text = "Loading..."

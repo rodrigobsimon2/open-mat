@@ -11,8 +11,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	blue_bar = _make_bar(false, Color(0.2, 0.55, 1.0), "left_S_barSub.dds")
 	red_bar = _make_bar(true, Color(1.0, 0.24, 0.2), "right_S_barSub.dds")
-	_make_name("AZUL", false, blue_bar.fighter_color)
-	_make_name("VERMELHO", true, red_bar.fighter_color)
+	_make_name("BLUE", false, blue_bar.fighter_color)
+	_make_name("RED", true, red_bar.fighter_color)
 
 
 func refresh(blue_pool: StaminaPool, red_pool: StaminaPool) -> void:

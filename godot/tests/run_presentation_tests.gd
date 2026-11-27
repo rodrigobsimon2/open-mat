@@ -61,8 +61,8 @@ func _test_stamina_values(arena: GrapplingArena) -> void:
 	_expect(is_equal_approx(arena.stamina_hud.blue_bar.current_fraction, 0.5), "current divided by base, not ceiling")
 	_expect(is_equal_approx(arena.stamina_hud.blue_bar.ceiling_fraction, 0.6), "fatigue ceiling divided by base")
 	_expect(arena.stamina_hud.red_bar.current_fraction > 0.99, "blue fatigue does not change red")
-	_expect(not "Força" in arena.hud_label.text and not "Cardio" in arena.hud_label.text, "attributes hidden")
-	_expect(not "Stamina" in arena.hud_label.text, "no numeric stamina readout")
+	_expect(not "Força" in ArenaStatusText.moves(arena) and not "Cardio" in ArenaStatusText.moves(arena), "attributes hidden")
+	_expect(not "Stamina" in ArenaStatusText.moves(arena), "no numeric stamina readout")
 	pool.current = 0.0
 	arena._update_hud()
 	_expect(is_zero_approx(arena.stamina_hud.blue_bar.current_fraction), "empty bar at zero stamina")

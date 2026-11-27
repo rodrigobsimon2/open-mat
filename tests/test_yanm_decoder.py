@@ -31,6 +31,27 @@ class TestYanmDecoder(unittest.TestCase):
         self.assertAlmostEqual(qy, math.sqrt(0.5), places=4)
         self.assertAlmostEqual(qw, math.sqrt(0.5), places=4)
 
+    def test_s16_key8_rotation_channel_0x2000(self) -> None:
+        # Referee layout: 0x4000 descriptor (empty) then 0x2000 {ptr, count};
+        # keys {s16 rx, ry, rz, u16 delta_frame}; 0x2000 replaces 0x4000.
+        header = struct.pack(">HHI", 0x0400, 1, 8)
+        track = struct.pack(">HHI", 0x6000, 24, bone_hash("Bip Pelvis"))
+        track += struct.pack(">II", 0, 0) + struct.pack(">II", 0x20, 2)
+        keys = struct.pack(">hhhH", 0, 0, 0, 0) + struct.pack(">hhhH", 0, 16384, 0, 50)
+        clip = decode_yanm(header + track + keys)
+        rotations = clip.tracks[0].rotations
+        self.assertEqual(clip.duration_frames, 50)
+        self.assertEqual([k.frame for k in rotations], [0, 50])
+        _, qy, _, qw = rotations[1].quat_xyzw
+        self.assertAlmostEqual(qy, math.sqrt(0.5), places=4)
+        self.assertAlmostEqual(qw, math.sqrt(0.5), places=4)
+
+    def test_s16_key8_truncated_raises(self) -> None:
+        header = struct.pack(">HHI", 0x0400, 1, 8)
+        track = struct.pack(">HHI", 0x2000, 16, bone_hash("Bip Pelvis")) + struct.pack(">II", 0x18, 3)
+        with self.assertRaises(YanmDecodeError):
+            decode_yanm(header + track + bytes(8))
+
     def test_euler_zyx_identity_and_y_180(self) -> None:
         qx, qy, qz, qw = euler_zyx_to_quat(0.0, 0.0, 0.0)
         self.assertAlmostEqual(qw, 1.0, places=6)

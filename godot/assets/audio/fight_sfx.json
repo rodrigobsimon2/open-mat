@@ -1,0 +1,462 @@
+{
+ "source": "DAT/sound/*.pck (Wwise v62) via tools/wwise_pck.py + tools/wwise_hirc.py",
+ "evidence": "analysis/motion_assets/sfx_referee_probe (0x82c28058, 0x82cf25b0, 0x82b7d290)",
+ "yatr_sound": {
+  "0": {
+   "event": "0x010e6704",
+   "layers": [
+    [
+     "sfx/617485681.wav"
+    ],
+    [
+     "sfx/113130783.wav",
+     "sfx/125245245.wav",
+     "sfx/1053430239.wav"
+    ]
+   ]
+  },
+  "1": {
+   "event": "0x510a01da",
+   "layers": [
+    [
+     "sfx/404571254.wav"
+    ],
+    [
+     "sfx/396027797.wav",
+     "sfx/897557917.wav"
+    ],
+    [
+     "sfx/33771433.wav",
+     "sfx/235012188.wav",
+     "sfx/482654264.wav"
+    ],
+    [
+     "sfx/2269915.wav",
+     "sfx/455376428.wav",
+     "sfx/520668642.wav"
+    ]
+   ]
+  },
+  "2": {
+   "event": "0x4559fa66",
+   "layers": [
+    [
+     "sfx/371375047.wav"
+    ],
+    [
+     "sfx/525842758.wav"
+    ],
+    [
+     "sfx/364665418.wav",
+     "sfx/376331264.wav",
+     "sfx/497482415.wav",
+     "sfx/1027413439.wav"
+    ],
+    [
+     "sfx/791959263.wav"
+    ],
+    [
+     "sfx/2269915.wav",
+     "sfx/72934855.wav",
+     "sfx/808490490.wav"
+    ],
+    [
+     "sfx/135920240.wav",
+     "sfx/329790577.wav",
+     "sfx/976048607.wav"
+    ],
+    [
+     "sfx/396027797.wav",
+     "sfx/897557917.wav"
+    ],
+    [
+     "sfx/33771433.wav",
+     "sfx/235012188.wav",
+     "sfx/482654264.wav"
+    ],
+    [
+     "sfx/2269915.wav",
+     "sfx/455376428.wav",
+     "sfx/520668642.wav"
+    ]
+   ]
+  },
+  "3": {
+   "event": "0x2b12b567",
+   "layers": [
+    [
+     "sfx/219425482.wav"
+    ]
+   ]
+  },
+  "4": {
+   "event": "0x11104def",
+   "layers": [
+    [
+     "sfx/219425482.wav"
+    ]
+   ]
+  },
+  "5": {
+   "event": "0x834c83a3",
+   "layers": [
+    [
+     "sfx/647245282.wav"
+    ]
+   ]
+  },
+  "6": {
+   "event": "0x4bd70b03",
+   "layers": [
+    [
+     "sfx/225931680.wav"
+    ],
+    [
+     "sfx/113130783.wav",
+     "sfx/125245245.wav",
+     "sfx/1053430239.wav"
+    ]
+   ]
+  },
+  "7": {
+   "event": "0x21d48adb",
+   "layers": [
+    [
+     "sfx/173633027.wav"
+    ],
+    [
+     "sfx/113130783.wav",
+     "sfx/125245245.wav",
+     "sfx/1053430239.wav"
+    ]
+   ]
+  },
+  "8": {
+   "event": "0x0b324057",
+   "layers": [
+    [
+     "sfx/9085717.wav",
+     "sfx/411484818.wav",
+     "sfx/567202499.wav",
+     "sfx/664328102.wav",
+     "sfx/722573501.wav",
+     "sfx/907159768.wav"
+    ],
+    [
+     "sfx/202806504.wav"
+    ],
+    [
+     "sfx/113130783.wav",
+     "sfx/125245245.wav",
+     "sfx/1053430239.wav"
+    ]
+   ]
+  },
+  "9": {
+   "event": "0x3bc0d6d8",
+   "layers": [
+    [
+     "sfx/648960790.wav",
+     "sfx/838212522.wav"
+    ],
+    [
+     "sfx/188117569.wav",
+     "sfx/363849517.wav",
+     "sfx/450460624.wav",
+     "sfx/512363546.wav",
+     "sfx/649200381.wav",
+     "sfx/943377511.wav"
+    ]
+   ]
+  },
+  "10": {
+   "event": "0xa8bde4d3",
+   "layers": [
+    [
+     "sfx/429293222.wav",
+     "sfx/573847640.wav"
+    ],
+    [
+     "sfx/81387822.wav",
+     "sfx/283569336.wav",
+     "sfx/359557764.wav",
+     "sfx/370568635.wav",
+     "sfx/396027797.wav",
+     "sfx/897557917.wav"
+    ]
+   ]
+  },
+  "11": {
+   "event": "0x6d072e94",
+   "layers": [
+    [
+     "sfx/501668659.wav"
+    ],
+    [
+     "sfx/2269915.wav",
+     "sfx/72934855.wav",
+     "sfx/808490490.wav"
+    ],
+    [
+     "sfx/100553395.wav"
+    ],
+    [
+     "sfx/100553395.wav"
+    ]
+   ]
+  },
+  "12": {
+   "event": "0xb1ddce10",
+   "layers": [
+    [
+     "sfx/364665418.wav",
+     "sfx/376331264.wav",
+     "sfx/497482415.wav",
+     "sfx/1027413439.wav"
+    ]
+   ]
+  },
+  "13": {
+   "event": "0x7555f49f",
+   "layers": [
+    [
+     "sfx/371375047.wav"
+    ],
+    [
+     "sfx/9085717.wav",
+     "sfx/411484818.wav",
+     "sfx/567202499.wav",
+     "sfx/664328102.wav",
+     "sfx/722573501.wav",
+     "sfx/907159768.wav"
+    ]
+   ]
+  },
+  "14": {
+   "event": "0xf00246c7",
+   "layers": [
+    [
+     "sfx/555478858.wav"
+    ]
+   ]
+  },
+  "15": {
+   "event": "0xd3b465f3",
+   "layers": []
+  },
+  "16": {
+   "event": "0x1cd60747",
+   "layers": [
+    [
+     "sfx/79852112.wav",
+     "sfx/123923141.wav",
+     "sfx/456153031.wav",
+     "sfx/586799832.wav",
+     "sfx/641610403.wav",
+     "sfx/656543264.wav",
+     "sfx/673433154.wav",
+     "sfx/738865036.wav"
+    ]
+   ]
+  },
+  "17": {
+   "event": "0xdb2d63cd",
+   "layers": [
+    [
+     "sfx/501668659.wav"
+    ]
+   ]
+  },
+  "18": {
+   "event": "0x9a15ab29",
+   "layers": [
+    [
+     "sfx/72448727.wav"
+    ]
+   ]
+  },
+  "19": {
+   "event": "0x1b25d834",
+   "layers": [
+    [
+     "sfx/111686756.wav",
+     "sfx/425508990.wav",
+     "sfx/583759699.wav",
+     "sfx/590145553.wav",
+     "sfx/650540927.wav",
+     "sfx/816284643.wav"
+    ]
+   ]
+  },
+  "20": {
+   "event": "0x0bd91357",
+   "layers": [
+    [
+     "sfx/2269915.wav",
+     "sfx/72934855.wav",
+     "sfx/808490490.wav"
+    ]
+   ]
+  },
+  "21": {
+   "event": "0xabaecad6",
+   "layers": [
+    [
+     "sfx/135920240.wav",
+     "sfx/329790577.wav",
+     "sfx/976048607.wav"
+    ]
+   ]
+  },
+  "22": {
+   "event": "0x897c88f7",
+   "layers": [
+    [
+     "sfx/33771433.wav",
+     "sfx/235012188.wav",
+     "sfx/482654264.wav"
+    ]
+   ]
+  },
+  "23": {
+   "event": "0x2bd06f50",
+   "layers": [
+    [
+     "sfx/2269915.wav",
+     "sfx/72934855.wav",
+     "sfx/808490490.wav"
+    ],
+    [
+     "sfx/573847640.wav"
+    ]
+   ]
+  },
+  "24": {
+   "event": "0x500573a2",
+   "layers": [
+    [
+     "sfx/188117569.wav",
+     "sfx/363849517.wav",
+     "sfx/450460624.wav",
+     "sfx/512363546.wav",
+     "sfx/649200381.wav",
+     "sfx/943377511.wav"
+    ]
+   ]
+  },
+  "25": {
+   "event": "0xc5f9ec18",
+   "layers": [
+    [
+     "sfx/791959263.wav"
+    ]
+   ]
+  },
+  "26": {
+   "event": "0xe5b52873",
+   "layers": [
+    [
+     "sfx/617485681.wav"
+    ]
+   ]
+  },
+  "27": {
+   "event": "0x7b23deb2",
+   "layers": [
+    [
+     "sfx/142232594.wav",
+     "sfx/309010232.wav",
+     "sfx/748675751.wav",
+     "sfx/804718321.wav"
+    ],
+    [
+     "sfx/740346332.wav"
+    ]
+   ]
+  },
+  "28": {
+   "event": "0x6ce7bd33",
+   "layers": [
+    [
+     "sfx/740346332.wav"
+    ]
+   ]
+  }
+ },
+ "visual_validation": "pending human operator (listening)",
+ "wem_sha256": {
+  "2269915.wem": "e8b1c2d319b8eae487406c1c398158463d2848a3847c013c33cdbe0440265c41",
+  "9085717.wem": "fa1b36c70ee97bce77f28f0576ae3a713fd2219df775919c7e389a874f95341b",
+  "33771433.wem": "bbe9dd62f4743ac152a5c3f79069cd3593dcec03dab2323a0af8d1e215a5aa12",
+  "72448727.wem": "0b388fc8279c3d2f730b69897da4257b176a78ca44a1e4cb0d7b71ab9b683272",
+  "72934855.wem": "ca2d351683180ac909322dacfdac1e026bed61784087399010e8164ae5a70162",
+  "79852112.wem": "c71809b733ccab703dc81a760707e77ec9817755b3c3f1df1b0cf106e52b1edf",
+  "81387822.wem": "432a463f6838ceb4650f107a2a0d26fcfccf44d9c9e30440b4a19ee255a2aa36",
+  "100553395.wem": "979b5b987c446c5eae8ec933222b32337737206da8c9924900463358ac061384",
+  "111686756.wem": "999f7fad46ebaa72a3482646fd0e5074db5025d08d53c7a48484e5dfba9512b0",
+  "113130783.wem": "b93d3f6e2ea88d61b4fd92ea283cf55b8f5112b1bb74ec98c7bcd6f8a4d8a649",
+  "123923141.wem": "fa1b36c70ee97bce77f28f0576ae3a713fd2219df775919c7e389a874f95341b",
+  "125245245.wem": "7549e8fcbffba75300cd929084fb89476c8a03418f8b11766511b01d131eff2f",
+  "135920240.wem": "992989323dd1ee6c7339829e56942e877756d075a87f1afe943ef99ef6ba0f39",
+  "142232594.wem": "185a5c4ddd1a299a4702c49ad500952f00f7c3190d0777f624a79a50ea0deca7",
+  "173633027.wem": "779dd8ced4d236fe4aedf0f32e874402f72114703dcb208bb7255da30891711f",
+  "188117569.wem": "651c9d386cb6cacadba45314705800954de9a7bb6de3b0cd40e5104a971e68ea",
+  "202806504.wem": "55f8be7cbfd9fff1fe0007be954c93201ba814b83a2efcb80b42b804063f6fad",
+  "219425482.wem": "01b15042426aa43b471181bc4e25c217e0f41fb44ffac5a23775fa401a349f95",
+  "225931680.wem": "4dd95e613aaf01948974a3c7d2a2e408f3691169143e27d82e8302dfbb71db58",
+  "235012188.wem": "bd5752c15e85c25460e0b904dc75136a115e7f51132864d430e3e396f81869cb",
+  "283569336.wem": "ef518f9cfd5670b84b5d7d3d1781e559d69249e02f82f4ba616db92b736c08b3",
+  "309010232.wem": "2298853439f405fafcef0931480d7120b69acf96300c92616b9d049e8d45ab4b",
+  "329790577.wem": "ae2c50646bc97ed630b0c003def23bca6947cf83bbfca46711334162e33e356d",
+  "359557764.wem": "6bb672db1696c15c1bb64b97ee9070ed833b81593115667fc30c31f57fdf3a05",
+  "363849517.wem": "e0cbf2ada3406f0b36b9b22962b11f8fba05e162de0420ebfa933f693312c4bd",
+  "364665418.wem": "91f5a474341cb620dc6bc8ab3119e40bc7775ed95eecf31ad0e9763caac3b913",
+  "370568635.wem": "f9f055be547dd681a28ee72610d989607b500fef178bc6bd42edbb27000fe6ea",
+  "371375047.wem": "a1c8a81ed03793531db842a4182407e2ec67aa40f2933504dfd8dfefcd30c4e5",
+  "376331264.wem": "8537858de52b7a676a6fd4609b19688cf1fabdb3fff862b88705e3be20dc369a",
+  "396027797.wem": "ea62dff72da075c1202626816abf47680ef6f6f7c970edfbac5600561e823584",
+  "404571254.wem": "bd78dc1bf2a479eda8e1eab53e570c91cedbc6f1e8c9a561e4ee9cfb4c2d7a3c",
+  "411484818.wem": "a2e34cb9d6f316e124c0a472f7d619c44d4533682d03a5e9039b5fa79411e3ea",
+  "425508990.wem": "9f0603304dbc8dfa37375fda19537f824f35e909a1c6793ddecd462e6ad839a8",
+  "429293222.wem": "a01c05e3f3446a4ab6d4bc92fa363dcaea0dc8b8a217da38ac918a2ce8b36b35",
+  "450460624.wem": "65fedb0730088cd15e6708ba54b58dd257a27b94bed7263585ef994145c858c9",
+  "455376428.wem": "8bb0ae7fd11aa7108ae32cad9361615ab244693d4f6c8c5e172126d0232d731d",
+  "456153031.wem": "6c767a474a3a1214da41a10f92638e80943f67f526d5fde8ea72270c0a422a39",
+  "482654264.wem": "c85fa043432aa656efade8babcd488a1692a7e56a4ea3d39b3e370891b18dfa0",
+  "497482415.wem": "c32e4191a8da175ebb461078ac2c0a8c7c0ff37bc5ebf398a420737c10abe6eb",
+  "501668659.wem": "760acde7111aa97f147011830482ace081ea061e6f8f4adec84e4b72df729b63",
+  "512363546.wem": "d0522897e4f55af5239a8b802808fb7ac153cb1dc9b6b361be3833ed9fe21fb9",
+  "520668642.wem": "6155ecadf0954832e8953e1c94ab358c925f2d57da2cb842afb0331166a5a26b",
+  "525842758.wem": "7fc1e14f35dcd711c567636be8ec7a1c0aa6ade143328ddc032710f9f8594670",
+  "555478858.wem": "eca712308540726132a0fb9c5a02580c7fa48cdf1ad7aae5607b256759a5415e",
+  "567202499.wem": "e81c92d07be05705c26d0460d4ef18efda749e27628abd8b4d25663e8a9f729e",
+  "573847640.wem": "929b380e3714550b5749a8962e8dd3204a171a8dcee865982c019bc82d17435f",
+  "583759699.wem": "4dd412bc5203ae77f5d0d004f8c361322ca4ea238c9e5220f10187626f9640ef",
+  "586799832.wem": "5c880a25d8525823cec0721be5e23a97d774207f450cc3547c995c84dd967048",
+  "590145553.wem": "32385fee170b96117634d10fd58ad8b6cc06dde17c702dd397d124b13fd0b759",
+  "617485681.wem": "a09a24773e53871c7e524425c60cd1665cd916c846e09893ff59eeabdda04827",
+  "641610403.wem": "c6ba6a1175dc646bcd9248ce0453709b9cd0ffc491fb1b2cdd2d31b40ada07fb",
+  "647245282.wem": "d5be06935b31505ab159adea454fb62cbfa89e0f0db869ad5464bb6391359e91",
+  "648960790.wem": "3a138d60ac83014b13818aeba6168f5f50d27cb225438d364b9d7af202aea17e",
+  "649200381.wem": "41a7a02f95746e9fea3f67902d9ecaa00811d5eb2b37313c88dd4ecc749440f5",
+  "650540927.wem": "6a19b5792d022c8120bb4b04ca9a8d08e2a29316893dd87908c67bcde8068a6f",
+  "656543264.wem": "e6ff29c25f76aed8572acdcc9569602a09bf628d52a947e6989d82ce67777cf6",
+  "664328102.wem": "9b75b3eafdcd2fe84165219fb837062e6fce81f48650205c5425ba01deeee41b",
+  "673433154.wem": "39ee02f70c72c2ddc26d3de2111d2b971495e9d5081d31fdbe1d12c538bbdbd6",
+  "722573501.wem": "bf6f1984e26e083ade82cf15b029a40604fb35f506c13f9173b56ee5aa5f4803",
+  "738865036.wem": "6e47f7dfe6a5b1b1c402016b5cd239ec288a00ede131db1fe2e20431a282a61d",
+  "740346332.wem": "7282c4fc4e205c4e024fd7f5279dc3415dc03cd3cc0e3cb6ae9da13fa90dde89",
+  "748675751.wem": "108ca7034116793cb5b8248ff555ebb9747735afe66f25b4e2da03afbe7a7c3b",
+  "791959263.wem": "88cf7bf3f77437952f39a843545ae375e5af2c0f91191dedd60c27ab208d1a51",
+  "804718321.wem": "05b95e66052be7817cc406370e3481f5008c49d37c6b69880815dd0ceabb5184",
+  "808490490.wem": "0096fcf514a48cc378c15c6fc1deddb05251bd4c42c4b514a71420254e2f27a1",
+  "816284643.wem": "cd4764a3f0f04a7c68b77d8d73feb7c32f373850626422c7166a1c3509643d44",
+  "838212522.wem": "eda2917235db6972786c3a9d9d1413b8fd2eafac6f4215ad98d1971d07da22b0",
+  "897557917.wem": "6f34e4f586a44a52d06eb96a08e211eae432b806ccbb79d1cddfd7c7c9626116",
+  "907159768.wem": "59e0a925ad33587b0b8b5af55ddfdbaed233ede4c319bcd7492c7b663d5c5c0f",
+  "943377511.wem": "631eae862c045a002077c2746035ea851461b0fdf39d5835ef70077ddbc25e66",
+  "976048607.wem": "33de729894e4eaec80b65c4919dafa0f48860a46cf5cded825881115fe537015",
+  "1027413439.wem": "8c196890fad6c330f1169bb8ac447bfb677f9acecc8a28555c6c0bf11f6e0182",
+  "1053430239.wem": "dc3b57d211e4d289c6e4ec9c6b1f64a56255efcdefc84dc0ca504d1b3a949b04"
+ }
+}

@@ -65,6 +65,13 @@ static func register_events(extra: Dictionary) -> void:
 		_events[clip] = extra[clip]
 
 
+static func events_for(clip: String) -> Array:
+	## YATR events of one clip (base GLB or extra libraries), e.g.
+	## AnimationCycle.events_for("AA000_00_A") -> [{kind, frame, a, b, c}, ...].
+	_load_base_events()
+	return _events.get(clip.get_file(), []) as Array
+
+
 static func _load_base_events() -> void:
 	if _events.is_empty():
 		_events = JSON.parse_string(FileAccess.get_file_as_string(EVENTS_PATH)) as Dictionary

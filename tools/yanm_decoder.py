@@ -21,7 +21,12 @@ Verified via REA/Ghidra Xenon (docs/fisica_animacao_3d.md):
 - Flag 0x20 adds a seek index to the descriptors (translation 24 -> 36 B,
   rotation 8 -> 16 B; dispatch 0x822458f8, seek 0x82240da8). Sequential key
   decoding uses the same key records and can skip the index.
-- Channel 0x2000 and fine residual rotation remain unsupported.
+  * 0x2000 (8 B): 3-axis s16 rotation {u32 ptr, u32 count} + count * 8 B
+    {s16 rx, ry, rz, u16 delta_frame}, same s16 * PI/32768 decode (0x8223ee48),
+    linear between keys (sampler 0x82244c78, key init 0x822442c0; dispatch
+    0x822458f8 places it right after the 0x4000 descriptor and uses it instead
+    of 0x4000). Probe yanm_flag2000_probe; used by the referee (referee.mpc).
+- Fine residual rotation remains unsupported.
 - Euler-to-quaternion order (0x827a46c8): q = qZ * qY * qX.
 """
 
@@ -173,6 +178,20 @@ def _read_s16_rotation_keys(blob: bytes, ptr: int, count: int) -> list[RotationK
     return keys
 
 
+def _read_s16_key8_rotations(blob: bytes, ptr: int, count: int) -> list[RotationKey]:
+    """Flag 0x2000 keys: {s16 rx, ry, rz, u16 delta_frame} (8 B)."""
+    keys: list[RotationKey] = []
+    frame = 0
+    for i in range(count):
+        at = ptr + i * 8
+        if at + 8 > len(blob):
+            raise YanmDecodeError(f"0x2000 rotation key {i} at {at:#x} past {len(blob):#x}")
+        rx, ry, rz, delta = struct.unpack_from(">hhhH", blob, at)
+        frame += delta
+        keys.append(RotationKey(frame, euler_zyx_to_quat(rx * SCALE_S16, ry * SCALE_S16, rz * SCALE_S16)))
+    return keys
+
+
 def decode_yanm(payload: bytes) -> YanmClip:
     """Decode a raw YANM chunk payload (bytes after the 8-byte tag+size header).
 
@@ -224,6 +243,11 @@ def _decode_track(payload: bytes, start: int, flags: int, rsize: int, bhash: int
         ptr, cnt = struct.unpack_from(">II", payload, off)
         if ptr and cnt:
             rots = _read_rot3_keys(payload, ptr, cnt, SCALE_COARSE)
+        off += rotation_size
+    if (flags & 0x2000) and off + rotation_size <= end:
+        ptr, cnt = struct.unpack_from(">II", payload, off)
+        if ptr and cnt:
+            rots = _read_s16_key8_rotations(payload, ptr, cnt)
         off += rotation_size
     if (flags & 0x1000) and off + rotation_size <= end:
         off += rotation_size  # Fine residual channel (optional refinement layer)

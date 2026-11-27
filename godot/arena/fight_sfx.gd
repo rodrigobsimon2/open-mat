@@ -1,0 +1,118 @@
+class_name FightSfx
+extends Node
+## Original fight SFX driven by the animation timelines, as in the game:
+## the YATR dispatcher 0x82c28058 sends kind 0x33 to 0x82cf25b0, which posts
+## the Wwise event of a 29-entry table indexed by the event's `a` field
+## (docs/sfx_juiz.md; assets from tools/export_fight_audio.py). Every layer of
+## an event plays together; each layer picks one of its variations at random.
+## Example: var sfx := FightSfx.new(); arena.add_child(sfx); sfx.track(rig).
+
+const CATALOG_PATH: String = "res://assets/audio/fight_sfx.json"
+const AUDIO_ROOT: String = "res://assets/audio/"
+const SOUND_EVENT_KIND: int = 0x33
+const FRAMES_PER_SECOND: float = 60.0
+const VOICES_PER_RIG: int = 8
+
+## Voices started so far (tests and debug HUD).
+var played_total: int = 0
+var _catalog: Dictionary = {}
+var _streams: Dictionary = {}
+var _listeners: Array[SfxListener] = []
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+class SfxListener:
+	var rig: FighterRig
+	var clip: String = ""
+	var frame: float = -1.0
+	var voices: Array[AudioStreamPlayer3D] = []
+	var next_voice: int = 0
+
+
+func _ready() -> void:
+	_catalog = JSON.parse_string(FileAccess.get_file_as_string(CATALOG_PATH)) as Dictionary
+	if _catalog == null:
+		push_error("FightSfx: unreadable %s; run tools/export_fight_audio.py" % CATALOG_PATH)
+		_catalog = {}
+
+
+func track(rig: FighterRig) -> void:
+	## Listen to one rig's clip timeline; its sounds play at the pelvis.
+	var listener: SfxListener = SfxListener.new()
+	listener.rig = rig
+	for _i: int in range(VOICES_PER_RIG):
+		var voice: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+		add_child(voice)
+		listener.voices.append(voice)
+	_listeners.append(listener)
+
+
+func _physics_process(_delta: float) -> void:
+	for listener: SfxListener in _listeners:
+		for index: int in _advance(listener):
+			play_index(index, listener)
+
+
+func play_index(index: int, listener: SfxListener) -> int:
+	## Start every layer of table entry `index`; returns how many voices started.
+	var record: Dictionary = (
+		(_catalog.get("yatr_sound", {}) as Dictionary).get(str(index), {}) as Dictionary
+	)
+	var started: int = 0
+	for layer: Array in record.get("layers", []):
+		if layer.is_empty():
+			continue
+		var stream: AudioStream = _stream(String(layer[_rng.randi_range(0, layer.size() - 1)]))
+		if stream != null:
+			_start_voice(listener, stream)
+			started += 1
+	return started
+
+
+func _advance(listener: SfxListener) -> PackedInt32Array:
+	var rig: FighterRig = listener.rig
+	var clip: String = rig.current_clip()
+	var frame: float = rig.current_position() * FRAMES_PER_SECOND
+	if clip != listener.clip:
+		listener.clip = clip
+		listener.frame = -1.0
+	var start: float = listener.frame
+	listener.frame = frame
+	if rig.anim_player == null or rig.anim_player.get_playing_speed() < 0.0:
+		return PackedInt32Array()  # reversed releases replay no sounds
+	if frame < start:  # wrapped inside the native YATR loop window
+		start = rig.animation_cycle.start_seconds * FRAMES_PER_SECOND - 0.001
+	return due_indices(AnimationCycle.events_for(clip), start, frame)
+
+
+static func due_indices(events: Array, from_frame: float, to_frame: float) -> PackedInt32Array:
+	## Table indices of kind-0x33 events with from_frame < frame <= to_frame.
+	## Example: due_indices([{kind=51, frame=10, a=7}], 9.0, 10.0) -> [7].
+	var due: PackedInt32Array = PackedInt32Array()
+	for event: Dictionary in events:
+		var frame: float = float(event["frame"])
+		if int(event["kind"]) == SOUND_EVENT_KIND and frame > from_frame and frame <= to_frame:
+			due.append(int(event["a"]))
+	return due
+
+
+func _start_voice(listener: SfxListener, stream: AudioStream) -> void:
+	var voice: AudioStreamPlayer3D = listener.voices[listener.next_voice]
+	listener.next_voice = (listener.next_voice + 1) % listener.voices.size()
+	voice.stream = stream
+	voice.global_position = listener.rig.get_pelvis_world_position()
+	voice.play()
+	played_total += 1
+
+
+func _stream(file: String) -> AudioStream:
+	if not _streams.has(file):
+		_streams[file] = load(AUDIO_ROOT + file) as AudioStream
+		if _streams[file] == null:
+			push_error(
+				(
+					"FightSfx: missing %s%s; expected a WAV from tools/export_fight_audio.py"
+					% [AUDIO_ROOT, file]
+				)
+			)
+	return _streams[file] as AudioStream

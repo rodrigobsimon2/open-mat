@@ -20,3 +20,6 @@ __pycache__/
 /analysis/motion_assets/godot_bundle/
 *.tmp
 /UFC Undisputed 3*/
+
+# wwiser v20260808 dump of every bank (222 MB); regenerate with docs/sfx_juiz.md.
+/analysis/audio/wwiser/

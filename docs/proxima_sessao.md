@@ -1,3 +1,67 @@
+# Retomada — regras UFC BJJ, rounds e menu Start (27/11/2026)
+
+- **Detalhes:** [regras_ufc_bjj.md](regras_ufc_bjj.md).
+- **Regras:** `BoutRules` por federação/evento (UFC BJJ e UFC BJJ com disputa de cinturão).
+  São 3 rounds de 5 min, com juízes em 10-Point Must e placar fechado; a disputa de
+  cinturão tem round de campeonato se houver empate.
+- **Menu Start:** Resume, Restart e Moves. O texto de comandos saiu da tela.
+- **Interface em inglês:** todos os textos do jogo (posições, golpes, menu, placar, mensagens).
+- **REA:** o recorte `judge_probe` achou as tabelas de juízes do MMA (`fjud`/`sjud`/`judl`),
+  que não foram usadas.
+- **Testes:** `run_rules_tests` no `./tools/test`.
+
+# Retomada — torcida original no Bowl (27/11/2026)
+
+- **Detalhes:** [torcida.md](torcida.md). Recortes `crowd_probe`, `crowd_module_probe`,
+  `crowd_anim_probe`, `crowd_motion_probe`, `crowd_comp_probe`, `crowd_euler_probe`.
+- **Formato comp decodificado** (`tools/audience_motion.py`, amostrador `0x82236550`):
+  os 321 clipes de `audience_comp.mpc`; texturas `MCT1` decodificadas.
+- **`Crowd`**: 12 pessoas originais nas cadeiras do Bowl, linhas/estados do
+  `sys/aud_config`, medidor "voltagem" do `sys/voltage`, leito `CROWD_BED` e reações.
+  Exportação: `python3 -m tools.export_crowd_assets --vgmstream …`.
+- **Testes:** 188 Python e `run_crowd_tests` (30); a suíte completa passou.
+- **Pendências para o operador:** ver e ouvir a torcida; a escala/decaimento do medidor,
+  o mapeamento evento → reação e os estados de reação são protótipo.
+
+# Retomada — SFX de luta e juiz por decomp REA (27/11/2026)
+
+- **Detalhes, endereços e lacunas:** [sfx_juiz.md](sfx_juiz.md). Recortes
+  `sfx_referee_probe`, `referee_ai_probe`, `referee_brain_probe` e
+  `yanm_flag2000_probe` (capturas `ev_0dd84dab…`, `ev_fdd12536…`,
+  `ev_85268ff2…`, `ev_abd6a457…`).
+- **Áudio:** os pacotes Wwise `AKPK` estão extraídos em `extracted/sound/`
+  (`tools/wwise_pck.py`). `tools/wwise_hirc.py` resolve os eventos até os
+  `.wem`, decodificados com vgmstream (`~/tools/_dl/vgmstream`).
+- **SFX:** o despachante YATR `0x82c28058` liga o `kind 0x33` a uma tabela de
+  29 eventos (`0x82cf25b0`); o `kind 0x32` é vibração. `FightSfx` reproduz
+  isso no Godot com 73 WAVs.
+- **Juiz:**
+  - posicionamento original `0x82e808c0`: 10 candidatos com os raios do
+    `sys/refd_ufc` por posição;
+  - estados `REF_*`, clipes `JA*` e canal YANM `0x2000`, agora decodificado;
+  - `Referee` anda até o candidato válido mais próximo e encara os lutadores.
+- **Integração:** `MatchPresence.install` liga juiz e SFX à arena.
+- **Gestos** (recortes `referee_gesture_probe`, `referee_result_probe`):
+  - `JA400` no início;
+  - no tapout, o juiz vai ao lugar de parada e faz `JA417` (tipo 15, todo
+    código `S`), ou `JA404/JA412` → `JA410` sem lugar;
+  - depois anuncia o vencedor com `JA408/JA409`.
+- **wwiser:** o dump confere com `tools/wwise_hirc.py`, e a conferência
+  corrigiu os sons de plugin de fonte.
+- **Formatadores:** `black`/`gdformat`/`gdlint` ficam em `.venv`.
+- **Testes:** 180 Python e `run_referee_sfx_tests` (57) no `./tools/test`;
+  a suíte completa passou.
+- **Pendências para o operador:**
+  - ouvir os sons;
+  - ver o juiz em jogo: direções de `JA050`, pose e escolha de lugar.
+- **Próximos passos:**
+  - modelo paramétrico do juiz (`990/991.prm` + `figacce.mpc`);
+  - gestos dos demais finais e lado de `JA408/JA409` (`0x82cb7468`);
+  - avaliador final dos candidatos;
+  - vibração `0x32`.
+
+---
+
 # Retomada — projeto renomeado para Open Mat (27/11/2026)
 
 - **Novo nome:** *Open Mat* (antes `bjj-decomp`).

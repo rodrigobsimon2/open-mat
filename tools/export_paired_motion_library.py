@@ -8,6 +8,7 @@ python3 -m tools.export_paired_motion_library leg_locks
 python3 -m tools.export_paired_motion_library guard_pull
 python3 -m tools.export_paired_motion_library guard_attacks
 python3 -m tools.export_paired_motion_library single_leg
+python3 -m tools.export_paired_motion_library referee --output-dir godot/assets/referee
 python3 -m tools.export_paired_motion_library original_graph   # after tools.original_commands
 """
 
@@ -67,14 +68,31 @@ SINGLE_LEG_CLIPS: tuple[str, ...] = (
     "EL000_00", "EL010_00", "EL402_00", "EL700_00", "63100_00", "63102_00",
     "CG010_00", "CD501_00", "14101_00", "14230_00", "CG501_00",
 )
-# Presets whose leaves have only track A (none at the moment; the root-motion
-# footwork experiment of 24/11/2026 was replaced by procedural stance steps).
-SOLO_PRESETS: frozenset[str] = frozenset()
+# Referee (referee.mpc, single track A, all in place: the code moves him).
+# sys/acms (via sys/acno 500000+): JA000 REF_NEUTRAL idle, JA020 REF_WATCH,
+# JA050_00..07 REF_WALK cycles in 8 directions (YATR 0/1 loop window 0..50);
+# direction order assumed equal to the fighters' AK100 (_00 front, _02 -X,
+# _04 back, _06 +X; docs/locomocao_papeis_xenon.md), pending visual check.
+# Gestures (recorte referee_gesture_probe, 0x82e952c0/0x82e93fb8/0x82e94378):
+# JA400 bout start (phase 6); JA404/JA412 stoppage standing/from the crouch
+# then JA410/JA411; JA416/JA418 for S26; JA417 stoppage at the chosen spot
+# (every S code); JA408/JA409 winner announcement (phase 10, by side).
+REFEREE_CLIPS: tuple[str, ...] = (
+    "JA000_00", "JA020_00",
+    "JA050_00", "JA050_01", "JA050_02", "JA050_03",
+    "JA050_04", "JA050_05", "JA050_06", "JA050_07",
+    "JA400_00", "JA404_00", "JA408_00", "JA409_00", "JA410_00",
+    "JA411_00", "JA412_00", "JA416_00", "JA417_00", "JA418_00",
+)
+# Presets whose leaves have only track A (the root-motion footwork experiment
+# of 24/11/2026 was replaced by procedural stance steps).
+SOLO_PRESETS: frozenset[str] = frozenset({"referee"})
 PRESETS: dict[str, tuple[str, ...]] = {
     "single_leg": SINGLE_LEG_CLIPS,
     "leg_locks": LEG_LOCK_CLIPS,
     "guard_pull": GUARD_PULL_CLIPS,
     "guard_attacks": GUARD_ATTACK_CLIPS,
+    "referee": REFEREE_CLIPS,
 }
 
 

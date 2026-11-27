@@ -1,0 +1,16 @@
+class_name MatchPresence
+extends RefCounted
+## Everything around the two fighters that the original game adds to a bout:
+## the referee (Referee), the animation-driven fight SFX (FightSfx) and the
+## crowd in the bowl seats (Crowd, docs/torcida.md).
+## Example: MatchPresence.install(arena) in GrapplingArena._ready().
+
+
+static func install(arena: GrapplingArena) -> void:
+	Referee.create(arena)
+	var sfx: FightSfx = FightSfx.new()
+	sfx.name = "FightSfx"
+	arena.add_child(sfx)
+	sfx.track(arena.fighter_a)
+	sfx.track(arena.fighter_b)
+	Crowd.create(arena)
