@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-24",
+  "scope": "original eye MCT2 and stamina HUD",
+  "eye_identity": "analysis/eye_assets/source_identity.json",
+  "hud_manifest": "godot/assets/hud/stamina_original/manifest.json",
+  "hud_probe": "analysis/motion_assets/original_stamina_hud_probe",
+  "observations": [
+    "Original MCT2 produces four independent 5440-byte LZX outputs with window_bits=19.",
+    "DDS original retains 128,64,32,16 pixel levels. Godot runtime copy appends derived 8,4,2,1 pixel levels.",
+    "REA stamina update ratios are current/base and ceiling/base. HUD textures are Xenos tiled DXT5.",
+    "Canonical eye_diffuse.dds and legacy runtime path both contain full 87380-byte RGBA payload; partial original preserved outside res:// to prevent editor/preview errors."
+  ],
+  "inferences": [
+    "MCT2 paired component endpoints/selectors represent BC1 RGB and green-channel alpha.",
+    "Prototype uses original S_barSub mask with blue/red tints and custom layered presentation, not original MAD animation."
+  ],
+  "limitations": [
+    "No original Xbox 360 execution.",
+    "Visual validation pending human operator.",
+    "MCT2 decoder scoped to independent non-Intel texture packets; not a general-purpose Xbox LZX decoder.",
+    "Stamina wrapper 0x82d37188 has incomplete pseudocode; selection observed in PPC instructions and confirmed by PAC names."
+  ],
+  "lzx_reference_checks": [
+    {
+      "component_offset": 160,
+      "decoded_bytes": 10880,
+      "sha256": "7abd544fcb9804e56ed1049cdf26daab6ab469cc0811235b9e4f62f50805a9ed",
+      "reference_match": true
+    },
+    {
+      "component_offset": 8160,
+      "decoded_bytes": 10880,
+      "sha256": "f67af4601caa5c88b110df09be27795c81769e87be399919e0dacf4a65ed521f",
+      "reference_match": true
+    }
+  ],
+  "verification": {
+    "command": "./tools/test",
+    "python_tests": 130,
+    "godot_checks": {
+      "rules": 16,
+      "arena": 1135,
+      "attributes": 67,
+      "submissions": 40,
+      "camera": 398,
+      "presentation": 53
+    },
+    "failures": 0
+  }
+}

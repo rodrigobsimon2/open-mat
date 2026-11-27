@@ -1,0 +1,220 @@
+"""Export named original paired A/B motions as a separate Godot AnimationLibrary.
+
+The fighter GLB is not re-exported; the game installs the library on both rigs.
+Clip leaves are resolved through analysis/motion_assets/motion_leaves.json, and
+YATR events travel in the manifest so AnimationCycle keeps native loop windows.
+
+python3 -m tools.export_paired_motion_library leg_locks
+python3 -m tools.export_paired_motion_library guard_pull
+python3 -m tools.export_paired_motion_library guard_attacks
+python3 -m tools.export_paired_motion_library single_leg
+python3 -m tools.export_paired_motion_library original_graph   # after tools.original_commands
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from tools.export_submission_finish_assets import native_tracks
+from tools.jboy_to_glb import JboyModel, parse_jboy
+from tools.yanm_chunks import parse_yatr, split_chunks
+from tools.yanm_decoder import decode_yanm
+from tools.ycx_reader import extract_pac_entry
+
+# Technique graph (analysis/motion_assets/technique_graph.json), 24/11/2026:
+# HA25x GROUND_OPENGUARD -> S00/S13/S14/S15; 59000 NEUTRAL -> S27 inside heel
+# hook (both start standing; DB25x/59001 start with a fighter already down).
+# L{A,P,Q,R}000 hold idle, 020 tapout, 040 release, 060 chain to sibling lock;
+# KJ020 tapout, KJ030 escape, KJ060 chain to kneebar (KJ000 is in the GLB).
+LEG_LOCK_CLIPS: tuple[str, ...] = (
+    "HA250_00", "HA253_00", "HA254_00", "HA255_00",
+    "59000_00", "KJ020_00", "KJ030_00", "KJ060_00",
+    "LA000_00", "LA020_00", "LA040_00", "LA060_00",
+    "LP000_00", "LP020_00", "LP040_00", "LP060_00",
+    "LQ000_00", "LQ020_00", "LQ040_00", "LQ060_00",
+    "LR000_00", "LR020_00", "LR040_00", "LR060_00",
+)
+# Clinch -> GROUND_OPENGUARDCLINCH with inverts_role=True: A pulls guard.
+GUARD_PULL_CLIPS: tuple[str, ...] = (
+    "10302_00", "11604_00", "12105_00", "14100_00",
+    "HB226_00", "HB227_00", "HB260_00", "HB261_00", "HB262_00",
+    "LF020_00", "LK000_00", "LK020_00", "LS000_00", "LS020_00",
+)
+# Armbar from guard (S: ARMBAR_FROM_B, family LH): flying armbar CB800 is in the
+# GLB (CB810 has identical sampled poses, 24/11/2026, so it is skipped); HA26x bottom attacks from open guard; L?040 release to
+# open guard (inverts role; LS040 is not in the technique graph); LH060/LF060/LS060 chain armbar <-> triangle/omoplata.
+GUARD_ATTACK_CLIPS: tuple[str, ...] = (
+    # LH000 replaces the GLB copy: its 0x0004 rotation channel was not decoded
+    # when the GLB was built (bones fell back to rest pose: "T-pose", 24/11/2026).
+    "LH000_00", "HA260_00", "HA261_00", "HA262_00", "HA264_00",
+    "LH020_00", "LH040_00", "LH060_00", "LF040_00", "LF060_00",
+    "LK040_00", "LS060_00",
+)
+# Single leg (original only at the cage, CLINCH_SINGLELEG_CAGE) adapted to open
+# mat, plus body lock (CLINCH_BODYLOCK). Pose fits measured 24/11/2026: EL010 is
+# a self-matching loop; EL700 ends 0.09 m from AA000; 63100 -> HB000 0.07 m;
+# 63102/14101/14230 end on side control/turtle (63102 mirrored); EL402 ends
+# 0.16 m from CG010 (original destination: double underhooks at the cage);
+# CD501 -> CG010 and CG501 -> HA000 exact.
+SINGLE_LEG_CLIPS: tuple[str, ...] = (
+    "EL000_00", "EL010_00", "EL402_00", "EL700_00", "63100_00", "63102_00",
+    "CG010_00", "CD501_00", "14101_00", "14230_00", "CG501_00",
+)
+# Presets whose leaves have only track A (none at the moment; the root-motion
+# footwork experiment of 24/11/2026 was replaced by procedural stance steps).
+SOLO_PRESETS: frozenset[str] = frozenset()
+PRESETS: dict[str, tuple[str, ...]] = {
+    "single_leg": SINGLE_LEG_CLIPS,
+    "leg_locks": LEG_LOCK_CLIPS,
+    "guard_pull": GUARD_PULL_CLIPS,
+    "guard_attacks": GUARD_ATTACK_CLIPS,
+}
+
+
+COMMANDS = Path("godot/assets/original_commands.json")
+GLB_EVENTS = Path("godot/assets/fighters/001/yatr_events.json")
+
+
+def missing_command_clips(commands: dict[str, object], present: set[str]) -> tuple[str, ...]:
+    """Variants referenced by original_commands.json whose "_A" clip is not shipped yet."""
+    variants = {str(c["motion"]) for c in commands["commands"]}
+    for state in commands.get("states", {}).values():
+        variants |= {str(state[k]) for k in ("idle", "finish") if state.get(k)}
+    return tuple(sorted(v for v in variants if f"{v}_A" not in present))
+
+
+def _shipped_clips(output_dir: Path, preset: str) -> set[str]:
+    present = set(json.loads(GLB_EVENTS.read_text()))
+    for manifest in output_dir.glob("*.json"):
+        if manifest.stem != preset:
+            present |= set(json.loads(manifest.read_text()).get("events", {}))
+    return present
+
+
+@dataclass(frozen=True)
+class LeafRef:
+    mpc: str
+    path: str
+    offset: int
+    size: int
+
+
+def variant_of(path: str) -> str:
+    """Map an MPC leaf to its variant name; "H/A250/00A" -> "HA250_00"."""
+    parts = path.split("/")
+    if len(parts) != 3 or len(parts[2]) != 3:
+        raise ValueError(f"motion leaf {path!r}; expected 'X/NNNN/VVR'")
+    return f"{parts[0]}{parts[1]}_{parts[2][:2]}"
+
+
+def index_leaves(leaves_by_mpc: dict[str, object]) -> dict[str, LeafRef]:
+    """Index paired leaves by clip name such as "HA250_00_A"."""
+    index: dict[str, LeafRef] = {}
+    for mpc, rows in leaves_by_mpc.items():
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            path = str(row["path"])
+            if len(path.split("/")) != 3 or path[-1] not in "AB":
+                continue
+            ref = LeafRef(mpc, path, int(row["offset"]), int(row["size"]))
+            index.setdefault(f"{variant_of(path)}_{path[-1]}", ref)
+    return index
+
+
+def export_clips(
+    variants: tuple[str, ...], index: dict[str, LeafRef], read_mpc: object, model: JboyModel,
+    roles: tuple[str, ...] = ("A", "B"),
+) -> dict[str, object]:
+    """Decode every role of every variant; read_mpc(name) returns the MPC bytes."""
+    clips: list[dict[str, object]] = []
+    for variant in variants:
+        for role in roles:
+            name = f"{variant}_{role}"
+            if name not in index:
+                raise ValueError(f"clip {name}; expected a paired leaf in motion_leaves.json")
+            ref = index[name]
+            raw = read_mpc(ref.mpc)[ref.offset : ref.offset + ref.size]
+            chunks = split_chunks(raw)
+            clip = decode_yanm(chunks["YANM"])
+            clips.append({
+                "name": name,
+                "mpc": ref.mpc,
+                "leaf": ref.path,
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "length": clip.duration_frames / 60,
+                "events": [asdict(e) for e in parse_yatr(chunks["YATR"])] if "YATR" in chunks else [],
+                "tracks": native_tracks(model, clip),
+            })
+    return {"clips": clips}
+
+
+def _fighter_model() -> JboyModel:
+    inventory = json.loads(Path("analysis/xdvdfs_inventory.json").read_text())
+    entry = next(e for e in inventory["entries"] if e["path"] == "DAT/chara/001/001.pac")
+    with Path(inventory["source"]).open("rb") as stream:
+        stream.seek(entry["iso_offset"])
+        pac = stream.read(entry["size"])
+    return parse_jboy(extract_pac_entry(pac, "001.ymx"))
+
+
+def _build_library(motion: dict[str, object], output: Path) -> None:
+    with tempfile.TemporaryDirectory(prefix="bjj-paired-") as folder:
+        source = Path(folder) / "motion.json"
+        source.write_text(json.dumps(motion))
+        env = {**os.environ, "XDG_DATA_HOME": folder, "XDG_CONFIG_HOME": folder, "XDG_CACHE_HOME": folder}
+        subprocess.run(
+            ["godot", "--headless", "--path", "godot", "-s", "tools/build_submission_finish_library.gd",
+             "--", str(source), str(output.resolve())],
+            check=True,
+            env=env,
+        )
+
+
+def manifest_of(motion: dict[str, object], preset: str) -> dict[str, object]:
+    """Keep provenance and YATR events; drop bulky track samples."""
+    clips = [{k: v for k, v in clip.items() if k != "tracks"} for clip in motion["clips"]]
+    return {
+        "preset": preset,
+        "source": "extracted/DAT/motion/*.mpc via analysis/motion_assets/motion_leaves.json",
+        "clips": clips,
+        "events": {clip["name"]: clip["events"] for clip in clips},
+        "original_artwork_modified": False,
+        "visual_validation": "pending human operator",
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("preset", choices=sorted(PRESETS) + ["original_graph"])
+    parser.add_argument("--output-dir", type=Path, default=Path("godot/assets/motion_extra"))
+    args = parser.parse_args()
+    leaves = json.loads(Path("analysis/motion_assets/motion_leaves.json").read_text())
+    cache: dict[str, bytes] = {}
+
+    def read_mpc(name: str) -> bytes:
+        if name not in cache:
+            cache[name] = (Path("extracted/DAT/motion") / name).read_bytes()
+        return cache[name]
+
+    variants = PRESETS.get(args.preset) or missing_command_clips(
+        json.loads(COMMANDS.read_text()), _shipped_clips(args.output_dir, args.preset))
+    roles = ("A",) if args.preset in SOLO_PRESETS else ("A", "B")
+    motion = export_clips(variants, index_leaves(leaves), read_mpc, _fighter_model(), roles)
+    output = args.output_dir / f"{args.preset}.res"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    _build_library(motion, output)
+    manifest = manifest_of(motion, args.preset)
+    output.with_suffix(".json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(json.dumps({"output": str(output), "clips": len(manifest["clips"])}))
+
+
+if __name__ == "__main__":
+    main()

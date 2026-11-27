@@ -1,0 +1,111 @@
+{
+  "retrieved_utc": "2026-11-23T14:55:01.209653+00:00",
+  "files": [
+    {
+      "repository": "360recomper/UFC3ReX",
+      "commit": "bd1b09b19355e532dd28ba5f6e1988c6501731e6",
+      "source": "https://raw.githubusercontent.com/360recomper/UFC3ReX/bd1b09b19355e532dd28ba5f6e1988c6501731e6/ufc3_manifest.toml",
+      "path": "analysis/references/ufc_projects/360recomper__UFC3ReX/ufc3_manifest.toml",
+      "bytes": 271,
+      "sha256": "84cfc8bad7d52f6e2a598a46eaa6de7bdf2210f25ef17628360cc6a4865e38ad"
+    },
+    {
+      "repository": "360recomper/UFC3ReX",
+      "commit": "bd1b09b19355e532dd28ba5f6e1988c6501731e6",
+      "source": "https://raw.githubusercontent.com/360recomper/UFC3ReX/bd1b09b19355e532dd28ba5f6e1988c6501731e6/config/functions.toml",
+      "path": "analysis/references/ufc_projects/360recomper__UFC3ReX/config/functions.toml",
+      "bytes": 8580,
+      "sha256": "e5cd592b4701a62e7bc29585e887df91fd509abd083a340146e4887070fab4f5"
+    },
+    {
+      "repository": "360recomper/UFC3ReX",
+      "commit": "bd1b09b19355e532dd28ba5f6e1988c6501731e6",
+      "source": "https://raw.githubusercontent.com/360recomper/UFC3ReX/bd1b09b19355e532dd28ba5f6e1988c6501731e6/BUILDING.md",
+      "path": "analysis/references/ufc_projects/360recomper__UFC3ReX/BUILDING.md",
+      "bytes": 3301,
+      "sha256": "bdb13a2f73de3e7a73a993f07465ffc86568cc6e3566756af89e3d115352febd"
+    },
+    {
+      "repository": "360recomper/UFC3ReX",
+      "commit": "bd1b09b19355e532dd28ba5f6e1988c6501731e6",
+      "source": "https://raw.githubusercontent.com/360recomper/UFC3ReX/bd1b09b19355e532dd28ba5f6e1988c6501731e6/launcher/Setup.cs",
+      "path": "analysis/references/ufc_projects/360recomper__UFC3ReX/launcher/Setup.cs",
+      "bytes": 8370,
+      "sha256": "1aab972e6e02acea216e6b84c9a8dca6a7f3df3f0763a7337f5985617681298f"
+    },
+    {
+      "repository": "360recomper/UFC3ReX",
+      "commit": "bd1b09b19355e532dd28ba5f6e1988c6501731e6",
+      "source": "https://raw.githubusercontent.com/360recomper/UFC3ReX/bd1b09b19355e532dd28ba5f6e1988c6501731e6/tools/native/shader_extract/xex_image.cpp",
+      "path": "analysis/references/ufc_projects/360recomper__UFC3ReX/tools/native/shader_extract/xex_image.cpp",
+      "bytes": 4104,
+      "sha256": "bc96087485ceb0fd1e5af217f61ec57291ac27f532e8646d9f818358584347eb"
+    },
+    {
+      "repository": "automoto/Unchallenged3",
+      "commit": "47921ade7678b4b5def6cd6935b9ade3f161841d",
+      "source": "https://raw.githubusercontent.com/automoto/Unchallenged3/47921ade7678b4b5def6cd6935b9ade3f161841d/u3_manifest.toml",
+      "path": "analysis/references/ufc_projects/automoto__Unchallenged3/u3_manifest.toml",
+      "bytes": 199,
+      "sha256": "41c6455effde590bfa9c2dfecd91276ed024a3cdd096d316d6d6633b8a9d2351"
+    },
+    {
+      "repository": "automoto/Unchallenged3",
+      "commit": "47921ade7678b4b5def6cd6935b9ade3f161841d",
+      "source": "https://raw.githubusercontent.com/automoto/Unchallenged3/47921ade7678b4b5def6cd6935b9ade3f161841d/config/u3_rexglue_overrides.toml",
+      "path": "analysis/references/ufc_projects/automoto__Unchallenged3/config/u3_rexglue_overrides.toml",
+      "bytes": 1613,
+      "sha256": "e66d909537679ebaac22242706960742bb8133b78046d919e8ee6d73fd61f724"
+    },
+    {
+      "repository": "automoto/Unchallenged3",
+      "commit": "47921ade7678b4b5def6cd6935b9ade3f161841d",
+      "source": "https://raw.githubusercontent.com/automoto/Unchallenged3/47921ade7678b4b5def6cd6935b9ade3f161841d/.gitmodules",
+      "path": "analysis/references/ufc_projects/automoto__Unchallenged3/.gitmodules",
+      "bytes": 118,
+      "sha256": "c1f9a77d67402b6aeac74fac9a0121bfd0371e85745c09a2c5d71b90800e0540"
+    },
+    {
+      "repository": "automoto/Unchallenged3",
+      "commit": "47921ade7678b4b5def6cd6935b9ade3f161841d",
+      "source": "https://raw.githubusercontent.com/automoto/Unchallenged3/47921ade7678b4b5def6cd6935b9ade3f161841d/docs/development.md",
+      "path": "analysis/references/ufc_projects/automoto__Unchallenged3/docs/development.md",
+      "bytes": 2456,
+      "sha256": "0ded1b982665bfe737c10025396b5cceb2af4d40ec7668d41603861b39d5a281"
+    },
+    {
+      "repository": "MrJeff20/ufc_undisputed_recomp",
+      "commit": "0ec312915dc2e11eb05d4d00d3e865fad1ea361e",
+      "source": "https://raw.githubusercontent.com/MrJeff20/ufc_undisputed_recomp/0ec312915dc2e11eb05d4d00d3e865fad1ea361e/README.md",
+      "path": "analysis/references/ufc_projects/MrJeff20__ufc_undisputed_recomp/README.md",
+      "bytes": 1951,
+      "sha256": "b9a84d9b2ec2bdf70b39688966a8d2731ed2293a19fd2cf08372e97cf70ec123"
+    },
+    {
+      "repository": "MrJeff20/ufc_undisputed_recomp",
+      "commit": "0ec312915dc2e11eb05d4d00d3e865fad1ea361e",
+      "source": "https://raw.githubusercontent.com/MrJeff20/ufc_undisputed_recomp/0ec312915dc2e11eb05d4d00d3e865fad1ea361e/docs/STATUS.md",
+      "path": "analysis/references/ufc_projects/MrJeff20__ufc_undisputed_recomp/docs/STATUS.md",
+      "bytes": 64594,
+      "sha256": "617227925c3034beca81a131f816e7becb3ff1b3b7c0c4dcd812389263898ab1"
+    },
+    {
+      "repository": "MrJeff20/ufc_undisputed_recomp",
+      "commit": "0ec312915dc2e11eb05d4d00d3e865fad1ea361e",
+      "source": "https://raw.githubusercontent.com/MrJeff20/ufc_undisputed_recomp/0ec312915dc2e11eb05d4d00d3e865fad1ea361e/config/ufc_undisputed_3.toml",
+      "path": "analysis/references/ufc_projects/MrJeff20__ufc_undisputed_recomp/config/ufc_undisputed_3.toml",
+      "bytes": 792,
+      "sha256": "58df7ae478abe497ffd392978222da7ab33b7d8784b20da92cf5ef8ebf3a563b"
+    },
+    {
+      "repository": "MrJeff20/ufc_undisputed_recomp",
+      "commit": "0ec312915dc2e11eb05d4d00d3e865fad1ea361e",
+      "source": "https://raw.githubusercontent.com/MrJeff20/ufc_undisputed_recomp/0ec312915dc2e11eb05d4d00d3e865fad1ea361e/config/ufc_switch_tables.toml",
+      "path": "analysis/references/ufc_projects/MrJeff20__ufc_undisputed_recomp/config/ufc_switch_tables.toml",
+      "bytes": 4298,
+      "sha256": "be2da279701f8a3e677d297efbae8522075a9e9f3b89d6acf90e8e30ed72edb9"
+    }
+  ],
+  "omissions": [],
+  "scope": "public reference sources only; not executed"
+}

@@ -1,0 +1,122 @@
+2026-11-23 09:55:32 INFO  (LoggingInitialization) Using log config file: jar:file:/home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-11-23 09:55:32 INFO  (LoggingInitialization) Using log file: /tmp/rea-ghidra-GSwbr5/ghidra.log  
+2026-11-23 09:55:32 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
+2026-11-23 09:55:32 INFO  (Preferences) Loading user preferences: /tmp/rea-ghidra-GSwbr5/config/rodrigosimon-ghidra/ghidra_12.1.3_PUBLIC/preferences  
+2026-11-23 09:55:32 INFO  (ClassSearcher) Searching for classes...  
+2026-11-23 09:55:33 INFO  (ClassSearcher) Class search complete (805 ms)  
+2026-11-23 09:55:33 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-11-23 09:55:33 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-11-23 09:55:33 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-11-23 09:55:33 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
+2026-11-23 09:55:33 INFO  (FileCacheMaintenanceDaemon) Starting cache cleanup: /tmp/rea-ghidra-GSwbr5/cache/rodrigosimon-ghidra/fscache2  
+2026-11-23 09:55:33 INFO  (FileCacheMaintenanceDaemon) Finished cache cleanup, estimated storage used: 0  
+2026-11-23 09:55:34 INFO  (AnalyzeHeadless) Headless startup complete (2833 ms)  
+2026-11-23 09:55:34 INFO  (ClassSearcher) Class searcher loaded 59 extension points (20 false positives)  
+2026-11-23 09:55:35 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Extensions/ghidra-allegrex/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/PDB/ghidra_scripts  
+2026-11-23 09:55:35 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-11-23 09:55:35 INFO  (HeadlessAnalyzer) Creating temporary project: /tmp/rea-ghidra-GSwbr5/project/rea-project  
+2026-11-23 09:55:35 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
+2026-11-23 09:55:35 DEBUG (DefaultProjectManager) 	no recent project directories found  
+2026-11-23 09:55:35 INFO  (DefaultProject) Creating project: /tmp/rea-ghidra-GSwbr5/project/rea-project  
+2026-11-23 09:55:35 INFO  (HeadlessAnalyzer) REPORT: Processing input files:   
+2026-11-23 09:55:35 INFO  (HeadlessAnalyzer)      project: /tmp/rea-ghidra-GSwbr5/project/rea-project  
+2026-11-23 09:55:35 INFO  (HeadlessAnalyzer) IMPORTING: file:///tmp/rea-ghidra-GSwbr5/target-46c1cfeca507.elf  
+2026-11-23 09:55:35 DEBUG (QueryOpinionService) No query results found for loader PSP Executable (ELF) with primary key 20 and secondary key 0  
+2026-11-23 09:55:35 WARN  (LcsHintLoadSpecChooser) Using unknown opinion: PSP Executable (ELF), PowerPC:BE:64:64-32addr:default  
+2026-11-23 09:55:35 INFO  (ProgramLoader) Using Loader: PSP Executable (ELF)  
+2026-11-23 09:55:35 INFO  (ProgramLoader) Using Language/Compiler: PowerPC:BE:64:64-32addr:default  
+2026-11-23 09:55:35 INFO  (ProgramLoader) Using Library Search Path: [., /bin, /lib, /lib64, /lib/x86_64-linux-gnu, /lib/aarch64-linux-gnu, /usr/bin, /usr/lib, /usr/X11R6/bin, /usr/X11R6/lib, /usr/java/packages/lib, /usr/lib64]  
+2026-11-23 09:55:36 INFO  (ProgramLoader) Additional info:
+Loading file:///tmp/rea-ghidra-GSwbr5/target-46c1cfeca507.elf?MD5=ffac02587ef5912b2d4939e27781ee90...
+------------------------------------------------
+
+  
+2026-11-23 09:55:36 INFO  (HeadlessAnalyzer) IMPORTING: Loaded 0 additional files  
+2026-11-23 09:55:36 INFO  (HeadlessAnalyzer) REPORT: Execute script: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraAnalysisOptions.java 'Stack,PowerPC Constant Reference Analyzer,Function ID,Apply Data Archives,Decompiler Switch Analysis,Call Convention ID'   
+2026-11-23 09:55:38 INFO  (HeadlessAnalyzer) SCRIPT: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraAnalysisOptions.java  
+2026-11-23 09:55:38 INFO  (GhidraScript) ReaGhidraAnalysisOptions.java> REA disabled analyzers: {"format":"rea-ghidra-disabled-analyzers-v1","analyzers":[{"name":"Stack","status":"disabled"},{"name":"PowerPC Constant Reference Analyzer","status":"disabled"},{"name":"Function ID","status":"disabled"},{"name":"Apply Data Archives","status":"disabled"},{"name":"Decompiler Switch Analysis","status":"disabled"},{"name":"Call Convention ID","status":"disabled"}]}  
+2026-11-23 09:55:38 INFO  (HeadlessAnalyzer) ANALYZING all memory and code: file:///tmp/rea-ghidra-GSwbr5/target-46c1cfeca507.elf  
+2026-11-23 09:55:38 ERROR (PngDataType) Invalid PNG data at 8201b750  
+2026-11-23 09:55:38 ERROR (PngDataType) Invalid PNG data at 8201f168  
+2026-11-23 09:58:41 INFO  (AutoAnalysisManager) -----------------------------------------------------
+    ASCII Strings                              4.752 secs
+    Call-Fixup Installer                       3.441 secs
+    Create Address Tables                      0.734 secs
+    Create Address Tables - One Time          43.378 secs
+    Create Function                            3.473 secs
+    Data Reference                            11.056 secs
+    Demangler GNU                              0.051 secs
+    Disassemble                               35.563 secs
+    Disassemble Entry Points                   0.369 secs
+    Embedded Media                             0.109 secs
+    External Entry References                  0.000 secs
+    Function Start Pre Search                  0.309 secs
+    Function Start Search                      0.386 secs
+    Function Start Search After Code           0.545 secs
+    Function Start Search After Data           0.311 secs
+    Function Start Search delayed - One Time   2.198 secs
+    Non-Returning Functions - Discovered      47.616 secs
+    Reference                                 12.294 secs
+    Shared Return Calls                        2.854 secs
+    Subroutine References                     13.661 secs
+-----------------------------------------------------
+     Total Time   183 secs
+-----------------------------------------------------
+  
+2026-11-23 09:58:41 INFO  (HeadlessAnalyzer) REPORT: Analysis succeeded for file: file:///tmp/rea-ghidra-GSwbr5/target-46c1cfeca507.elf  
+2026-11-23 09:58:41 INFO  (HeadlessAnalyzer) REPORT: Execute script: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraNoReturnFix.java   
+2026-11-23 09:58:41 INFO  (HeadlessAnalyzer) SCRIPT: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraNoReturnFix.java  
+2026-11-23 09:58:58 INFO  (GhidraScript) ReaGhidraNoReturnFix.java> REA no-return fix: cleared=26 sites=6214 refit=4382  
+2026-11-23 09:58:58 INFO  (HeadlessAnalyzer) REPORT: Execute script: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraBridge.java '/tmp/rea-ghidra-GSwbr5/session.json'   
+2026-11-23 09:58:58 INFO  (HeadlessAnalyzer) SCRIPT: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraBridge.java  
+2026-11-23 10:00:14 WARN  (DecompileCallback) Decompiling 82a1ec38, pcode error at 82a1ed3c: Unable to resolve constructor at 82a1ed3c  
+2026-11-23 10:01:49 WARN  (DecompileCallback) Decompiling 82b31328, pcode error at 82b31380: Unable to resolve constructor at 82b31380  
+2026-11-23 10:02:05 INFO  (HeadlessAnalyzer) ANALYZING changes made by post scripts: file:///tmp/rea-ghidra-GSwbr5/target-46c1cfeca507.elf  
+2026-11-23 10:02:27 INFO  (AutoAnalysisManager) -----------------------------------------------------
+    ASCII Strings                              0.001 secs
+    Call-Fixup Installer                       0.406 secs
+    Create Address Tables                      0.002 secs
+    Create Function                            0.056 secs
+    Demangler GNU                              0.001 secs
+    Disassemble Entry Points                   0.001 secs
+    Embedded Media                             0.002 secs
+    External Entry References                  0.000 secs
+    Function Start Pre Search                  0.010 secs
+    Function Start Search                      0.034 secs
+    Function Start Search After Code           0.035 secs
+    Function Start Search delayed - One Time   0.004 secs
+    Non-Returning Functions - Discovered      19.875 secs
+    Reference                                  0.215 secs
+    Shared Return Calls                        0.311 secs
+    Subroutine References                      1.111 secs
+-----------------------------------------------------
+     Total Time   22 secs
+-----------------------------------------------------
+  
+2026-11-23 10:02:27 INFO  (HeadlessAnalyzer) REPORT: Post-analysis succeeded for file: file:///tmp/rea-ghidra-GSwbr5/target-46c1cfeca507.elf  
+2026-11-23 10:02:27 INFO  (HeadlessAnalyzer) REPORT: Discarded file import due to readOnly option: /target-46c1cfeca507.elf  
+2026-11-23 10:02:27 INFO  (HeadlessAnalyzer) REPORT: Import succeeded  

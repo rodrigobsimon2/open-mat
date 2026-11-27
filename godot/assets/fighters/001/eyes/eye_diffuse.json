@@ -1,0 +1,15 @@
+{
+  "source": "DAT/chara/001/001.pac/all.tex/001_eye.dds",
+  "source_sha256": "a028988e7e2062e872402a88ca1118300abf6ac2d94978b7f2f074bb1c881cee",
+  "output_sha256": "ae3d602ec2cc069f41a1838b5ccca7aef05af3c61827eacd9db8cd0f406d089b",
+  "original_file": "analysis/eye_assets/eye_diffuse_original.dds",
+  "original_sha256": "22607971c82a29f19122a3d89a9b2ce192bd5e9aee3b5e87da01ef50b1bb031a",
+  "output_bytes": 87508,
+  "format": "RGBA8 DDS, 128x128, 4 original + derived mip levels",
+  "method": "MCT2 separate BC1 RGB/green-alpha planes, independent 19-bit-window LZX frames",
+  "generated_artwork": false,
+  "runtime_file": "eye_diffuse_runtime.dds",
+  "runtime_sha256": "ae3d602ec2cc069f41a1838b5ccca7aef05af3c61827eacd9db8cd0f406d089b",
+  "runtime_mips": "4 original levels unchanged; smaller levels box-filtered from the last original level",
+  "visual_validation": "pending human operator"
+}

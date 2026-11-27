@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GrapplingAttributes" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://grappling/grappling_attributes.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+strength = 78.0
+fight_iq = 65.0
+submission_offense = 62.0
+submission_defense = 74.0
+grappling_offense = 65.0
+grappling_defense = 75.0
+cardio = 65.0

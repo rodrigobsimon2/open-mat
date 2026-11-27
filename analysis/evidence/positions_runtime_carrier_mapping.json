@@ -1,0 +1,46 @@
+{
+  "scope": "Two candidate functions plus mapped MSVC frame-helper code; omitted other callees unresolved",
+  "sha256": "934f6f9fc7b29be4a16b92887cb53534ac0a0b10b8dc800a2e4b5d7199c47a1a",
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "runtime",
+      "rva": 15714304,
+      "size": 8192,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2196752384
+    },
+    {
+      "name": "candidate",
+      "rva": 14718872,
+      "size": 3704,
+      "flags": 1610612768,
+      "elf_offset": 5264600,
+      "address": 2195756952
+    },
+    {
+      "name": "candidate",
+      "rva": 14689672,
+      "size": 168,
+      "flags": 1610612768,
+      "elf_offset": 5268304,
+      "address": 2195727752
+    }
+  ]
+}

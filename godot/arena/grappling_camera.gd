@@ -1,0 +1,179 @@
+class_name GrapplingCamera
+extends Camera3D
+## Two-fighter broadcast framing. Parameters are prototype presentation choices;
+## no original camera constants are asserted. See docs/cameras_grappling.md.
+
+const FRAMING_BONES: PackedStringArray = [
+	"Bip Pelvis", "Bip Head", "Bip L Foot", "Bip R Foot", "Bip L Hand", "Bip R Hand"
+]
+const POSITION_RESPONSE: float = 3.0
+const FOCUS_RESPONSE: float = 5.0
+const VELOCITY_RESPONSE: float = 4.0
+const MAX_LEAD_SPEED_MPS: float = 1.5
+const CAGE_CLEARANCE_M: float = 0.45
+const MIN_CAMERA_HEIGHT_M: float = 3.0
+const MAX_FOV_DEG: float = 78.0
+
+class ShotParameters extends RefCounted:
+	var distance_m: float
+	var height_m: float
+	var fov_deg: float
+
+	func _init(distance: float, height: float, field_of_view: float) -> void:
+		distance_m = distance
+		height_m = height
+		fov_deg = field_of_view
+
+
+var fighter_a: FighterRig
+var fighter_b: FighterRig
+var focus_world: Vector3 = Vector3.ZERO
+var filtered_velocity: Vector3 = Vector3.ZERO
+var view_yaw: float = 0.6
+var shot_kind: String = "standing"
+var _previous_center: Vector3 = Vector3.ZERO
+var _configured: bool = false
+
+
+func setup(first_fighter: FighterRig, second_fighter: FighterRig) -> void:
+	## Inject both subjects after rig setup; e.g. camera.setup(fighter_a, fighter_b).
+	fighter_a = first_fighter
+	fighter_b = second_fighter
+	near = 0.08
+	far = 240.0
+	keep_aspect = Camera3D.KEEP_HEIGHT
+	var points: PackedVector3Array = framing_points()
+	focus_world = _subject_center(points)
+	_previous_center = focus_world
+	filtered_velocity = Vector3.ZERO
+	view_yaw = _desired_yaw()
+	var shot: ShotParameters = _shot_for("NEUTRAL", false, false)
+	global_position = _camera_destination(shot)
+	look_at(focus_world, Vector3.UP)
+	fov = maxf(shot.fov_deg, _required_fov(points))
+	_configured = true
+
+
+func advance(delta: float, state: String, transitioning: bool, bout_finished: bool) -> void:
+	## Call after animation/grounding each physics tick; never reads player input.
+	if not _configured or not is_finite(delta) or delta <= 0.0:
+		return
+	var points: PackedVector3Array = framing_points()
+	var shot: ShotParameters = _shot_for(state, transitioning, bout_finished)
+	_update_focus(points, delta)
+	var yaw_weight: float = blend_weight(0.9, delta)
+	var yaw_change: float = wrapf(_desired_yaw() - view_yaw, -PI, PI) * yaw_weight
+	view_yaw += clampf(yaw_change, -0.35 * delta, 0.35 * delta)
+	var target: Vector3 = _camera_destination(shot)
+	global_position = global_position.lerp(target, blend_weight(POSITION_RESPONSE, delta))
+	global_position = _safe_position(global_position)
+	look_at(focus_world, Vector3.UP)
+	var required: float = _required_fov(points)
+	var desired: float = maxf(shot.fov_deg, required)
+	fov = maxf(required, lerpf(fov, desired, blend_weight(2.5, delta)))
+
+
+func framing_points() -> PackedVector3Array:
+	## Sample both bodies, rather than following the initiator/root alone.
+	var points: PackedVector3Array = PackedVector3Array()
+	for fighter: FighterRig in [fighter_a, fighter_b]:
+		for bone_name: String in FRAMING_BONES:
+			points.append(fighter.get_bone_world_position(bone_name))
+	return points
+
+
+func _subject_center(points: PackedVector3Array) -> Vector3:
+	var minimum: Vector3 = points[0]
+	var maximum: Vector3 = points[0]
+	for point: Vector3 in points:
+		minimum = minimum.min(point)
+		maximum = maximum.max(point)
+	var center: Vector3 = (minimum + maximum) * 0.5
+	center.y = maxf(center.y + 0.08, 0.35)
+	return center
+
+
+func _update_focus(points: PackedVector3Array, delta: float) -> void:
+	var center: Vector3 = _subject_center(points)
+	var velocity: Vector3 = ((center - _previous_center) / delta).limit_length(MAX_LEAD_SPEED_MPS)
+	filtered_velocity = filtered_velocity.lerp(velocity, blend_weight(VELOCITY_RESPONSE, delta))
+	_previous_center = center
+	var target: Vector3 = center + filtered_velocity * 0.12
+	focus_world = focus_world.lerp(target, blend_weight(FOCUS_RESPONSE, delta))
+
+
+func _desired_yaw() -> float:
+	var separation: Vector3 = fighter_b.get_pelvis_world_position() - fighter_a.get_pelvis_world_position()
+	separation.y = 0.0
+	if separation.length() < 0.35:
+		return view_yaw
+	var side: Vector3 = Vector3(-separation.z, 0.0, separation.x).normalized()
+	var previous_side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
+	if side.dot(previous_side) < 0.0:
+		side = -side
+	return atan2(side.x, side.z)
+
+
+func _shot_for(state: String, transitioning: bool, bout_finished: bool) -> ShotParameters:
+	shot_kind = _classify_shot(state, transitioning, bout_finished)
+	match shot_kind:
+		"finish":
+			return ShotParameters.new(5.4, 4.5, 50.0)
+		"transition":
+			return ShotParameters.new(5.2, 4.2, 51.0)
+		"submission":
+			return ShotParameters.new(3.5, 4.0, 43.0)
+		"ground":
+			return ShotParameters.new(3.9, 3.7, 45.0)
+		"clinch":
+			return ShotParameters.new(4.5, 3.2, 47.0)
+	return ShotParameters.new(5.0, 3.0, 49.0)
+
+
+func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> String:
+	if bout_finished:
+		return "finish"
+	if transitioning:
+		return "transition"
+	if state.begins_with("SUBMIT_"):
+		return "submission"
+	if state.begins_with("GROUND_"):
+		return "ground"
+	if state.begins_with("CLINCH_"):
+		return "clinch"
+	return "standing"
+
+
+func _camera_destination(shot: ShotParameters) -> Vector3:
+	var side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
+	var target: Vector3 = focus_world + side * shot.distance_m
+	target.y = shot.height_m + focus_world.y * 0.2
+	return _safe_position(target)
+
+
+func _safe_position(target: Vector3) -> Vector3:
+	var safe: Vector3 = OctagonBoundary.clamp_inside(target, CAGE_CLEARANCE_M)
+	safe.y = maxf(safe.y, MIN_CAMERA_HEIGHT_M)
+	return safe
+
+
+func _required_fov(points: PackedVector3Array) -> float:
+	var camera_inverse: Transform3D = global_transform.affine_inverse()
+	var tangent: float = 0.0
+	var aspect: float = _viewport_aspect()
+	for point: Vector3 in points:
+		var local: Vector3 = camera_inverse * point
+		var depth: float = maxf(-local.z, near)
+		tangent = maxf(tangent, (absf(local.y) + 0.25) / depth)
+		tangent = maxf(tangent, (absf(local.x) + 0.30) / (depth * aspect))
+	return clampf(rad_to_deg(2.0 * atan(tangent * 1.12)), 35.0, MAX_FOV_DEG)
+
+
+func _viewport_aspect() -> float:
+	var dimensions: Vector2 = get_viewport().get_visible_rect().size
+	return maxf(dimensions.x / maxf(dimensions.y, 1.0), 0.5)
+
+
+static func blend_weight(response: float, delta: float) -> float:
+	## Exponential response is independent of the simulation tick frequency.
+	return 1.0 - exp(-maxf(response, 0.0) * maxf(delta, 0.0))

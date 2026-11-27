@@ -1,0 +1,118 @@
+extends SceneTree
+## Original command routes (assets/original_routes.json) driven through the real arena.
+
+const SEAM_LIMIT_M: float = 0.25
+var _arena: GrapplingArena
+var _passed: int = 0
+var _failed: int = 0
+var _seams_checked: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var packed: PackedScene = load("res://arena/grappling_arena.tscn") as PackedScene
+	_arena = packed.instantiate() as GrapplingArena
+	root.add_child(_arena)
+	_arena.set_physics_process(false)
+	_test_flick_directions()
+	_test_curated_slots_win()
+	_test_new_states_have_idles()
+	_test_hud_lists_directions()
+	for route: Dictionary in OriginalRoutes.data()["routes"]:
+		_test_route(route)
+	print("Godot original route tests: %d passed, %d failed (%d seams measured)" % [_passed, _failed, _seams_checked])
+	_arena.free()
+	quit(1 if _failed > 0 else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failed += 1
+	push_error("FAIL: " + message)
+
+
+func _test_flick_directions() -> void:
+	var cases: Dictionary = {Vector2(0, -1): 1001, Vector2(0.7, -0.7): 1005, Vector2(1, 0): 1004, Vector2(0.7, 0.7): 1006,
+		Vector2(0, 1): 1002, Vector2(-0.7, 0.7): 1008, Vector2(-1, 0): 1003, Vector2(-0.7, -0.7): 1007}
+	for stick: Vector2 in cases:
+		_expect(OriginalRoutes.flick_command(stick, false, false, false) == cases[stick], "RS %s -> %d" % [stick, cases[stick]])
+	_expect(OriginalRoutes.flick_command(Vector2(0, -1), true, false, false) == 1011, "L1 adds +10")
+	_expect(OriginalRoutes.flick_command(Vector2(0, -1), false, true, false) == 1021, "L2 adds +20")
+	_expect(OriginalRoutes.flick_command(Vector2(0, -1), true, true, false) == 1051, "L1+L2 adds +50")
+	_expect(OriginalRoutes.flick_command(Vector2(0.1, 0.1), false, false, false) == -1, "dead zone ignored")
+	_expect(OriginalRoutes.button(1015) == "L1 + RS ↗", "HUD names L1 + up-right")
+
+
+func _test_curated_slots_win() -> void:
+	_arena.blue_track = "A"
+	var routes: Dictionary = _arena.routes_for("GROUND_SIDECTRL")
+	_expect(str(routes["sub"]["clip"]) == "HG250_00", "curated kimura keeps L1+X in side control")
+	_expect(str(routes.get("cmd1001", {}).get("clip", "")) == "HG200_00", "RS up in side control is original HG200 (north-south)")
+
+
+func _test_new_states_have_idles() -> void:
+	for state: String in OriginalRoutes.data()["states"]:
+		var idle: String = OriginalRoutes.idle(state)
+		_expect(_arena.fighter_a.has_clip(idle + "_A") and _arena.fighter_b.has_clip(idle + "_B"), "%s idle %s installed" % [state, idle])
+		if state.begins_with("SUBMIT_"):
+			_expect(SubmissionFinish.clip_for_state(state) != "", "%s has an original tapout" % state)
+
+
+func _test_hud_lists_directions() -> void:
+	_arena.blue_track = "A"
+	var hints: String = "\n".join(ArenaHints.for_state(_arena.routes_for("GROUND_SIDECTRL")))
+	_expect("RS ↑" in hints, "HUD shows RS ↑ for side control")
+
+
+func _enter(state: String, blue: String) -> void:
+	_arena.turtle_side.side = 1
+	_arena.blue_track = blue
+	_arena.grapple_anchor.transform = Transform3D.IDENTITY
+	_arena.fighter_a.position = Vector3.ZERO
+	_arena.fighter_b.position = Vector3.ZERO
+	_arena.submission_minigame.active = false
+	_arena.state_machine.stamina_a = StaminaPool.new()
+	_arena._enter_idle_state(state)
+
+
+func _slot_of(route: Dictionary) -> String:
+	var routes: Dictionary = _arena.routes_for(str(route["state"]))
+	for slot: String in routes:
+		if str(routes[slot]["clip"]) == str(route["clip"]) and int(routes[slot].get("original_cmd", -1)) == int(route["cmd"]):
+			return slot
+	return ""
+
+
+func _test_route(route: Dictionary) -> void:
+	var label: String = "%s/%s %s -> %s" % [route["state"], route["role"], route["clip"], route["next"]]
+	_enter(str(route["state"]), str(route["role"]))
+	var slot: String = _slot_of(route)
+	if not OriginalRoutes.playable(route):
+		_expect(slot == "", label + " withheld (would snap)")
+		return
+	if slot == "":
+		return  # a curated route owns this command; the curated suite covers it
+	_arena._trigger_action(slot)
+	_expect(_arena.is_transitioning, label + " starts")
+	var expected_track: String = "_" + str(route["blue"])
+	_expect(_arena.fighter_a.current_clip().ends_with(expected_track), label + " starts on Blue's assigned track")
+	var duration: float = _arena.fighter_a.anim_player.current_animation_length
+	for rig: FighterRig in [_arena.fighter_b, _arena.fighter_a]:
+		rig.advance_pose(duration - 0.02)
+	var before: Vector3 = _arena.fighter_a.get_pelvis_world_position()
+	for rig: FighterRig in [_arena.fighter_b, _arena.fighter_a]:
+		rig.advance_pose(0.03)
+	_expect(_arena.state_machine.current_state == str(route["next"]), label + " reaches destination")
+	_expect(_arena.blue_track == str(route["then"]), label + " leaves Blue on measured track")
+	if float(route["end_error_m"]) > 0.10:
+		return  # residual: listed in docs/comandos_originais.md
+	for rig: FighterRig in [_arena.fighter_a, _arena.fighter_b]:
+		rig.advance_pose(0.25)
+	var jump: float = _arena.fighter_a.get_pelvis_world_position().distance_to(before)
+	_seams_checked += 1
+	_expect(jump < SEAM_LIMIT_M, "%s seam %.2f m" % [label, jump])

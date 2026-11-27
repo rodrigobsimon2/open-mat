@@ -1,0 +1,74 @@
+{
+  "authority": "analyst-selected static fixture; not original executable",
+  "language_id": "PowerPC:BE:64:Xenon",
+  "source_memory_sha256": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+  "carrier_sha256": "265e1054e5fbeba0e3e11e3edec96c2fcfbc4bad595481f88a69bbc9c050160f",
+  "seeds": {
+    "0x82ed4f28": {
+      "end_exclusive": "0x82ed62c8",
+      "why": "references sys/tg_sub, posTbl, special_pos, posMv, posBackUp, IAdvTbl"
+    },
+    "0x82ecf540": {
+      "end_exclusive": "0x82ecf5a4",
+      "why": "references game_x.mpc"
+    },
+    "0x82eeb758": {
+      "end_exclusive": "0x82eeb854",
+      "why": "references modecommon/SimulationSubmissionTable.bin"
+    }
+  },
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "probe_82ecf540",
+      "rva": 15529280,
+      "size": 100,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2196567360
+    },
+    {
+      "name": "probe_82ed4f28",
+      "rva": 15552296,
+      "size": 5024,
+      "flags": 1610612768,
+      "elf_offset": 5256508,
+      "address": 2196590376
+    },
+    {
+      "name": "probe_82eeb758",
+      "rva": 15644504,
+      "size": 252,
+      "flags": 1610612768,
+      "elf_offset": 5261532,
+      "address": 2196682584
+    },
+    {
+      "name": "probe_82efc800",
+      "rva": 15714304,
+      "size": 8192,
+      "flags": 1610612768,
+      "elf_offset": 5261784,
+      "address": 2196752384
+    }
+  ],
+  "limitations": [
+    "Most callees are omitted; calls outside the ranges stay unresolved.",
+    "Seeds derive from a byte-pattern scan, not REA xrefs."
+  ]
+}

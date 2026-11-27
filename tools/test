@@ -1,0 +1,45 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+python3 -m unittest discover -s tests -v
+if [ "${1:-}" = "--python-only" ]; then
+    exit 0
+fi
+if ! command -v godot >/dev/null 2>&1; then
+    echo "Godot ausente: instale a versão de godot/ENGINE_VERSION ou use --python-only." >&2
+    exit 1
+fi
+expected_engine=$(cat godot/ENGINE_VERSION)
+actual_engine=$(godot --version)
+if [ "$actual_engine" != "$expected_engine" ]; then
+    echo "Godot inválido: $actual_engine; esperado $expected_engine (godot/ENGINE_VERSION)." >&2
+    exit 1
+fi
+# Keep generated user files outside the operator's home and clean them on exit.
+test_user_root=$(mktemp -d "${TMPDIR:-/tmp}/bjj-godot-tests.XXXXXX")
+trap 'rm -rf "$test_user_root"' EXIT HUP INT TERM
+export XDG_DATA_HOME="$test_user_root/data"
+export XDG_CONFIG_HOME="$test_user_root/config"
+export XDG_CACHE_HOME="$test_user_root/cache"
+godot --headless --path godot --editor --import >"$test_user_root/import.log" 2>&1 || {
+    cat "$test_user_root/import.log" >&2
+    exit 1
+}
+godot --headless --path godot -s tests/run_grappling_tests.gd
+godot --headless --path godot -s tests/run_arena_tests.gd
+godot --headless --path godot -s tests/run_attribute_tests.gd
+godot --headless --path godot -s tests/run_submission_tests.gd
+godot --headless --path godot -s tests/run_camera_tests.gd
+godot --headless --path godot -s tests/run_presentation_tests.gd
+godot --headless --path godot -s tests/run_locomotion_tests.gd
+godot --headless --path godot -s tests/run_eye_material_tests.gd
+godot --headless --path godot -s tests/run_finish_tests.gd
+godot --headless --path godot -s tests/run_turtle_side_tests.gd
+godot --headless --path godot -s tests/run_animation_cycle_tests.gd
+godot --headless --path godot -s tests/run_guard_attack_tests.gd
+godot --headless --path godot -s tests/run_single_leg_tests.gd
+godot --headless --path godot -s tests/run_original_routes_tests.gd
+godot --headless --path godot -s tests/run_mirror_tests.gd
+godot --headless --path godot -s tests/run_bowl_tests.gd
+godot --headless --path godot -s tests/run_frame_continuity_tests.gd
+godot --headless --path godot -s tests/run_opponent_ai_tests.gd

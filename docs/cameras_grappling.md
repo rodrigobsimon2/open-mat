@@ -1,0 +1,77 @@
+# Câmera dinâmica de grappling
+
+`godot/arena/grappling_camera.gd` substitui o ponto de vista fixo por um
+enquadramento contínuo dos dois lutadores. A câmera acompanha o centro dos
+corpos, antecipa movimento limitado e muda distância, altura e campo de visão
+em pé, clinch, chão, finalização, transição/queda e fim da luta.
+
+## Integração
+
+A classe `GrapplingCamera` estende `Camera3D`. O pai inicializa com
+`camera.setup(fighter_a, fighter_b)` depois de criar os rigs. Em cada tick,
+depois das animações e do apoio no tatame, chama
+`camera.advance(delta, current_state, is_transitioning, bout_finished)`.
+Não existe leitura de entrada nem atalho de teclado nesse módulo.
+
+O primeiro enquadramento é imediato; os seguintes usam resposta exponencial
+baseada em segundos, sem depender da taxa de quadros. A configuração usa
+near 0,08 m e far 240 m para incluir o estádio ao redor da cage. A posição
+fica dentro das oito paredes do octógono com margem de 0,45 m e altura mínima
+de 3 m, acima do topo da grade de 2 m descrito pelos colisores existentes.
+Assim, a câmera não atravessa a grade para alcançar o ponto de vista.
+
+O alvo de enquadramento considera cabeça, pelve, mãos e pés de ambos os
+lutadores. A largura/altura projetadas ajustam o FOV, com margem e limite
+de 78°. Quando é necessário abrir o enquadramento para manter ambos no
+quadro, essa abertura tem prioridade sobre o fechamento suave da lente.
+
+A câmera observa o par de lado, preservando o hemisfério atual ao inverter
+A/B. O giro é limitado a 0,35 rad/s para evitar órbitas bruscas quando uma
+transição gira os lutadores ou troca os papéis. Não há corte para uma segunda
+câmera nem movimento aleatório contínuo.
+
+## Evidência e adaptação
+
+Na nova sonda REA/Ghidra `stadium_camera_probe`, Evidence
+`ev_f51aa656b33b53f6f1e9e6ddbda281f6eacae3752ccc0722c5683bc0d9df467e`:
+
+- `functions/functions/0x82c532b0.c` conecta tracks separadas `Camera(%d)` e
+  `fov.Camera(%d)`, cujas strings estão em `0x8213a820` e `0x8213a810`.
+  Há seleção de formas conforme modos em `+0x6c`, incluindo 3/4/5.
+- `functions/functions/0x82ce00e0.c` carrega recursos
+  `motion/CURCamera/%s.mpc`, com tabela de nomes em `0x83335f68`.
+- `functions/functions/0x82ef7cd0.c` carrega separadamente `motion/camera.mpc`
+  e `motion/cameraman.mpc`.
+
+Essas observações estáticas sustentam a existência de conjuntos autorais e
+tracks de posição/campo de visão. **Não demonstram os perfis numéricos,
+velocidades, classificação por estados ou suavização usados neste protótipo.**
+Esses parâmetros, o enquadramento de dois corpos e a política de segurança
+da grade são escolhas de apresentação para no-gi, não reprodução exata da
+câmera original nem observação de execução do jogo Xbox 360.
+
+O follow-up `stadium_camera_followup_probe`, Evidence
+`ev_ea3caa651be6930979b960697a489a2868ccabeb9e78f048fafed7e83568bf13`,
+leu `0x82cdfb68`: a seleção de conjunto depende do prefixo da motion, com H
+selecionando índice 14 e L índice 16. Isso corrobora conjuntos distintos para
+famílias usadas no chão/finalizações, sem estabelecer os perfis numéricos
+que escolhemos para Godot. `0x82bc2ce0` apenas grava um campo de modo; não
+contém a fórmula de enquadramento.
+
+## Verificação e limites
+
+`godot --headless --path godot -s tests/run_camera_tests.gd` executa testes
+geométricos com `FakeFighterRig`: enquadramento de ambos, distância maior,
+posições nas oito paredes, estados de apresentação, deslocamento do par,
+antecipação limitada, continuidade ao deitar e trocar A/B, frequência de
+atualização, limite de órbita e rejeição de tempos inválidos.
+
+Os testes não aprovam a aparência visual. O operador deve conferir a leitura
+dos corpos, os enquadramentos nas transições, a presença do estádio no fundo
+e possíveis oclusões pelos lutadores/malhas. Não há raycast contra a geometria
+visual do estádio; a segurança implementada cobre chão e limites da cage.
+
+Documentação oficial consultada:
+[Camera3D](https://docs.godotengine.org/en/stable/classes/class_camera3d.html),
+[Node3D](https://docs.godotengine.org/en/stable/classes/class_node3d.html) e
+[tipagem estática](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html).

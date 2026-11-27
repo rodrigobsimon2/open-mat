@@ -1,0 +1,7 @@
+{
+  "repository": "freeqaz/ghidra-xenon-extension",
+  "commit": "3db42fe7db507f45d413b9536e259a08e427d23b",
+  "archive_sha256": "1da429638e9d6ab3cf5573d91fa86f375e6fe5fdcea3d90296e716c85bdcb17f",
+  "path": "/tmp/bjj-xenon-extension",
+  "purpose": "temporary external processor module for primary Ghidra; not a parallel installation"
+}

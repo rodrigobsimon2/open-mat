@@ -1,0 +1,587 @@
+[
+ {
+  "index": 0,
+  "name": "OpenGuard_A",
+  "number": 200,
+  "side": -1,
+  "code": "C05",
+  "tag": 76,
+  "extra": 0
+ },
+ {
+  "index": 1,
+  "name": "OpenGuard_B",
+  "number": 201,
+  "side": -1,
+  "code": "C05",
+  "tag": 77,
+  "extra": 0
+ },
+ {
+  "index": 2,
+  "name": "OpenGuard_Clinch_A",
+  "number": 202,
+  "side": -1,
+  "code": "C07",
+  "tag": 78,
+  "extra": 0
+ },
+ {
+  "index": 3,
+  "name": "OpenGuard_Clinch_B",
+  "number": 203,
+  "side": -1,
+  "code": "C07",
+  "tag": 79,
+  "extra": 0
+ },
+ {
+  "index": 4,
+  "name": "HalfGuard_L_A",
+  "number": 208,
+  "side": 0,
+  "code": "G05",
+  "tag": 81,
+  "extra": 0
+ },
+ {
+  "index": 5,
+  "name": "HalfGuard_L_B",
+  "number": 209,
+  "side": 0,
+  "code": "G05",
+  "tag": 82,
+  "extra": 0
+ },
+ {
+  "index": 6,
+  "name": "HalfGuard_R_A",
+  "number": 208,
+  "side": 1,
+  "code": "G05",
+  "tag": 81,
+  "extra": 0
+ },
+ {
+  "index": 7,
+  "name": "HalfGuard_R_B",
+  "number": 209,
+  "side": 1,
+  "code": "G05",
+  "tag": 82,
+  "extra": 0
+ },
+ {
+  "index": 8,
+  "name": "HalfGuard_LR_A",
+  "number": 208,
+  "side": -1,
+  "code": "G05",
+  "tag": 81,
+  "extra": 0
+ },
+ {
+  "index": 9,
+  "name": "HalfGuard_LR_B",
+  "number": 209,
+  "side": -1,
+  "code": "G05",
+  "tag": 82,
+  "extra": 0
+ },
+ {
+  "index": 10,
+  "name": "HalfGuard_Clinch_L_A",
+  "number": 210,
+  "side": 0,
+  "code": "G07",
+  "tag": 83,
+  "extra": 0
+ },
+ {
+  "index": 11,
+  "name": "HalfGuard_Clinch_L_B",
+  "number": 211,
+  "side": 0,
+  "code": "G07",
+  "tag": 84,
+  "extra": 0
+ },
+ {
+  "index": 12,
+  "name": "HalfGuard_Clinch_R_A",
+  "number": 210,
+  "side": 1,
+  "code": "G07",
+  "tag": 83,
+  "extra": 0
+ },
+ {
+  "index": 13,
+  "name": "HalfGuard_Clinch_R_B",
+  "number": 211,
+  "side": 1,
+  "code": "G07",
+  "tag": 84,
+  "extra": 0
+ },
+ {
+  "index": 14,
+  "name": "HalfGuard_Clinch_LR_A",
+  "number": 210,
+  "side": -1,
+  "code": "G07",
+  "tag": 83,
+  "extra": 0
+ },
+ {
+  "index": 15,
+  "name": "HalfGuard_Clinch_LR_B",
+  "number": 211,
+  "side": -1,
+  "code": "G07",
+  "tag": 84,
+  "extra": 0
+ },
+ {
+  "index": 16,
+  "name": "SideControl_L_A",
+  "number": 216,
+  "side": 0,
+  "code": "J05",
+  "tag": 91,
+  "extra": 0
+ },
+ {
+  "index": 17,
+  "name": "SideControl_L_B",
+  "number": 217,
+  "side": 0,
+  "code": "J05",
+  "tag": 92,
+  "extra": 0
+ },
+ {
+  "index": 18,
+  "name": "SideControl_R_A",
+  "number": 216,
+  "side": 1,
+  "code": "J05",
+  "tag": 91,
+  "extra": 0
+ },
+ {
+  "index": 19,
+  "name": "SideControl_R_B",
+  "number": 217,
+  "side": 1,
+  "code": "J05",
+  "tag": 92,
+  "extra": 0
+ },
+ {
+  "index": 20,
+  "name": "SideControl_LR_A",
+  "number": 216,
+  "side": -1,
+  "code": "J05",
+  "tag": 91,
+  "extra": 0
+ },
+ {
+  "index": 21,
+  "name": "SideControl_LR_B",
+  "number": 217,
+  "side": -1,
+  "code": "J05",
+  "tag": 92,
+  "extra": 0
+ },
+ {
+  "index": 22,
+  "name": "Mount_A",
+  "number": 220,
+  "side": -1,
+  "code": "I05",
+  "tag": 86,
+  "extra": 0
+ },
+ {
+  "index": 23,
+  "name": "Mount_B",
+  "number": 221,
+  "side": -1,
+  "code": "I05",
+  "tag": 87,
+  "extra": 0
+ },
+ {
+  "index": 24,
+  "name": "Mount_Clinch_A",
+  "number": 222,
+  "side": -1,
+  "code": "I07",
+  "tag": 88,
+  "extra": 0
+ },
+ {
+  "index": 25,
+  "name": "Mount_Clinch_B",
+  "number": 223,
+  "side": -1,
+  "code": "I07",
+  "tag": 89,
+  "extra": 0
+ },
+ {
+  "index": 26,
+  "name": "BackMount_A",
+  "number": 226,
+  "side": -1,
+  "code": "L05",
+  "tag": 94,
+  "extra": 0
+ },
+ {
+  "index": 27,
+  "name": "BackMount_B",
+  "number": 227,
+  "side": -1,
+  "code": "L05",
+  "tag": 95,
+  "extra": 0
+ },
+ {
+  "index": 28,
+  "name": "BackMount_FU_L_A",
+  "number": 230,
+  "side": 0,
+  "code": "L15",
+  "tag": 105,
+  "extra": 0
+ },
+ {
+  "index": 29,
+  "name": "BackMount_FU_L_B",
+  "number": 231,
+  "side": 0,
+  "code": "L15",
+  "tag": 106,
+  "extra": 0
+ },
+ {
+  "index": 30,
+  "name": "BackMount_FU_R_A",
+  "number": 230,
+  "side": 1,
+  "code": "L15",
+  "tag": 105,
+  "extra": 0
+ },
+ {
+  "index": 31,
+  "name": "BackMount_FU_R_B",
+  "number": 231,
+  "side": 1,
+  "code": "L15",
+  "tag": 106,
+  "extra": 0
+ },
+ {
+  "index": 32,
+  "name": "BackMount_FU_LR_A",
+  "number": 230,
+  "side": -1,
+  "code": "L15",
+  "tag": 105,
+  "extra": 0
+ },
+ {
+  "index": 33,
+  "name": "BackMount_FU_LR_B",
+  "number": 231,
+  "side": -1,
+  "code": "L15",
+  "tag": 106,
+  "extra": 0
+ },
+ {
+  "index": 34,
+  "name": "BackMount_FU_BT_L_A",
+  "number": 232,
+  "side": 0,
+  "code": "L20",
+  "tag": 107,
+  "extra": 0
+ },
+ {
+  "index": 35,
+  "name": "BackMount_FU_BT_L_B",
+  "number": 233,
+  "side": 0,
+  "code": "L20",
+  "tag": 108,
+  "extra": 0
+ },
+ {
+  "index": 36,
+  "name": "BackMount_FU_BT_R_A",
+  "number": 232,
+  "side": 1,
+  "code": "L20",
+  "tag": 107,
+  "extra": 0
+ },
+ {
+  "index": 37,
+  "name": "BackMount_FU_BT_R_B",
+  "number": 233,
+  "side": 1,
+  "code": "L20",
+  "tag": 108,
+  "extra": 0
+ },
+ {
+  "index": 38,
+  "name": "BackMount_FU_BT_LR_A",
+  "number": 232,
+  "side": -1,
+  "code": "L20",
+  "tag": 107,
+  "extra": 0
+ },
+ {
+  "index": 39,
+  "name": "BackMount_FU_BT_LR_B",
+  "number": 233,
+  "side": -1,
+  "code": "L20",
+  "tag": 108,
+  "extra": 0
+ },
+ {
+  "index": 40,
+  "name": "NorthSouth_A",
+  "number": 234,
+  "side": -1,
+  "code": "K05",
+  "tag": 103,
+  "extra": 1
+ },
+ {
+  "index": 41,
+  "name": "NorthSouth_B",
+  "number": 235,
+  "side": -1,
+  "code": "K05",
+  "tag": 104,
+  "extra": 1
+ },
+ {
+  "index": 42,
+  "name": "Sprawl_A",
+  "number": 236,
+  "side": -1,
+  "code": "M05",
+  "tag": 97,
+  "extra": 0
+ },
+ {
+  "index": 43,
+  "name": "Sprawl_B",
+  "number": 237,
+  "side": -1,
+  "code": "M05",
+  "tag": 98,
+  "extra": 0
+ },
+ {
+  "index": 44,
+  "name": "BackSideControl_L_A",
+  "number": 240,
+  "side": 0,
+  "code": "M10",
+  "tag": 100,
+  "extra": 0
+ },
+ {
+  "index": 45,
+  "name": "BackSideControl_L_B",
+  "number": 241,
+  "side": 0,
+  "code": "M10",
+  "tag": 101,
+  "extra": 0
+ },
+ {
+  "index": 46,
+  "name": "BackSideControl_R_A",
+  "number": 240,
+  "side": 1,
+  "code": "M10",
+  "tag": 100,
+  "extra": 0
+ },
+ {
+  "index": 47,
+  "name": "BackSideControl_R_B",
+  "number": 241,
+  "side": 1,
+  "code": "M10",
+  "tag": 101,
+  "extra": 0
+ },
+ {
+  "index": 48,
+  "name": "BackSideControl_LR_A",
+  "number": 240,
+  "side": -1,
+  "code": "M10",
+  "tag": 100,
+  "extra": 0
+ },
+ {
+  "index": 49,
+  "name": "BackSideControl_LR_B",
+  "number": 241,
+  "side": -1,
+  "code": "M10",
+  "tag": 101,
+  "extra": 0
+ },
+ {
+  "index": 50,
+  "name": "ButterflyGuard_Clinch_A",
+  "number": 244,
+  "side": -1,
+  "code": "H05",
+  "tag": 111,
+  "extra": 0
+ },
+ {
+  "index": 51,
+  "name": "ButterflyGuard_Clinch_B",
+  "number": 245,
+  "side": -1,
+  "code": "H05",
+  "tag": 112,
+  "extra": 0
+ },
+ {
+  "index": 52,
+  "name": "RubberGuard_Clinch_L_A",
+  "number": 246,
+  "side": 0,
+  "code": "D05",
+  "tag": 109,
+  "extra": 0
+ },
+ {
+  "index": 53,
+  "name": "RubberGuard_Clinch_L_B",
+  "number": 247,
+  "side": 0,
+  "code": "D05",
+  "tag": 110,
+  "extra": 0
+ },
+ {
+  "index": 54,
+  "name": "RubberGuard_Clinch_R_A",
+  "number": 246,
+  "side": 1,
+  "code": "D05",
+  "tag": 109,
+  "extra": 0
+ },
+ {
+  "index": 55,
+  "name": "RubberGuard_Clinch_R_B",
+  "number": 247,
+  "side": 1,
+  "code": "D05",
+  "tag": 110,
+  "extra": 0
+ },
+ {
+  "index": 56,
+  "name": "RubberGuard_Clinch_LR_A",
+  "number": 246,
+  "side": -1,
+  "code": "D05",
+  "tag": 109,
+  "extra": 0
+ },
+ {
+  "index": 57,
+  "name": "RubberGuard_Clinch_LR_B",
+  "number": 247,
+  "side": -1,
+  "code": "D05",
+  "tag": 110,
+  "extra": 0
+ },
+ {
+  "index": 58,
+  "name": "Sallavery_L_A",
+  "number": 248,
+  "side": 0,
+  "code": "J10",
+  "tag": 113,
+  "extra": 0
+ },
+ {
+  "index": 59,
+  "name": "Sallavery_L_B",
+  "number": 249,
+  "side": 0,
+  "code": "J10",
+  "tag": 114,
+  "extra": 0
+ },
+ {
+  "index": 60,
+  "name": "Sallavery_R_A",
+  "number": 248,
+  "side": 1,
+  "code": "J10",
+  "tag": 113,
+  "extra": 0
+ },
+ {
+  "index": 61,
+  "name": "Sallavery_R_B",
+  "number": 249,
+  "side": 1,
+  "code": "J10",
+  "tag": 114,
+  "extra": 0
+ },
+ {
+  "index": 62,
+  "name": "Sallavery_LR_A",
+  "number": 248,
+  "side": -1,
+  "code": "J10",
+  "tag": 113,
+  "extra": 0
+ },
+ {
+  "index": 63,
+  "name": "Sallavery_LR_B",
+  "number": 249,
+  "side": -1,
+  "code": "J10",
+  "tag": 114,
+  "extra": 0
+ },
+ {
+  "index": 64,
+  "name": "Stand",
+  "number": 0,
+  "side": -1,
+  "code": "A00",
+  "tag": 21,
+  "extra": 0
+ }
+]

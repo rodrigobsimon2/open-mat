@@ -1,0 +1,1253 @@
+{
+  "authority": "local metadata and byte comparison; not REA Evidence",
+  "local_xex_sha256": "39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8",
+  "local_memory_sha256": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+  "external_documented_xex_sha256": "39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8",
+  "documented_identity_matches": true,
+  "identity_source": {
+    "repository": "MrJeff20/ufc_undisputed_recomp",
+    "commit": "0ec312915dc2e11eb05d4d00d3e865fad1ea361e",
+    "source": "https://raw.githubusercontent.com/MrJeff20/ufc_undisputed_recomp/0ec312915dc2e11eb05d4d00d3e865fad1ea361e/docs/STATUS.md",
+    "path": "analysis/references/ufc_projects/MrJeff20__ufc_undisputed_recomp/docs/STATUS.md",
+    "bytes": 64594,
+    "sha256": "617227925c3034beca81a131f816e7becb3ff1b3b7c0c4dcd812389263898ab1"
+  },
+  "projects": [
+    {
+      "project": "UFC3ReX",
+      "provenance": {
+        "repository": "360recomper/UFC3ReX",
+        "commit": "bd1b09b19355e532dd28ba5f6e1988c6501731e6",
+        "source": "https://raw.githubusercontent.com/360recomper/UFC3ReX/bd1b09b19355e532dd28ba5f6e1988c6501731e6/config/functions.toml",
+        "path": "analysis/references/ufc_projects/360recomper__UFC3ReX/config/functions.toml",
+        "bytes": 8580,
+        "sha256": "e5cd592b4701a62e7bc29585e887df91fd509abd083a340146e4887070fab4f5"
+      },
+      "function_hints": 81,
+      "hook_count_excluded": 19,
+      "pdata_exact": 0,
+      "pdata_interiors": 0,
+      "pointer_notes": 61,
+      "pointer_matches": 61,
+      "boundaries": [
+        {
+          "entry": 2183269544,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2183349024,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2183559520,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2183849416,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2183854264,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2184268056,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2184378208,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185060160,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091024,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091048,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091080,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091488,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091520,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091552,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091584,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091616,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091648,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091680,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091712,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091744,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185091776,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2185098024,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186846880,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186846920,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186846960,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186846984,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186847008,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186847032,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186847056,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2187926464,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2188638312,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2188658360,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2190439608,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2190439640,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2191536744,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2191550224,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2192156848,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2192892192,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2194815096,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2195610648,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2195878392,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2195950416,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2196253504,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2196469856,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2196552056,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197049808,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197338424,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197350552,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197439920,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197466048,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197841232,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850160,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850168,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850184,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850192,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850200,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850208,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850216,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850304,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197875680,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197875688,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197875704,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197875712,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197875720,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876632,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876648,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876656,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876664,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876672,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876680,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876688,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197878560,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197881584,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197884912,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197884920,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197896552,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197954464,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2198196640,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2198966568,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2199017576,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2199396520,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        }
+      ],
+      "pointers": [
+        {
+          "annotation": {
+            "target": 2183269544,
+            "pointer": 2181040996,
+            "owner": 2183269528,
+            "source_line": 19
+          },
+          "observed_target": 2183269544,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2183349024,
+            "pointer": 2181042756,
+            "owner": 2183348928,
+            "source_line": 20
+          },
+          "observed_target": 2183349024,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2183559520,
+            "pointer": 2181054852,
+            "owner": 2183559320,
+            "source_line": 21
+          },
+          "observed_target": 2183559520,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2183849416,
+            "pointer": 2181099584,
+            "owner": 2183849400,
+            "source_line": 22
+          },
+          "observed_target": 2183849416,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2183854264,
+            "pointer": 2181099820,
+            "owner": 2183854224,
+            "source_line": 23
+          },
+          "observed_target": 2183854264,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185060160,
+            "pointer": 2181186708,
+            "owner": 2185060144,
+            "source_line": 24
+          },
+          "observed_target": 2185060160,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091024,
+            "pointer": 2181188384,
+            "owner": 2185091000,
+            "source_line": 25
+          },
+          "observed_target": 2185091024,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091048,
+            "pointer": 2181188412,
+            "owner": 2185091000,
+            "source_line": 26
+          },
+          "observed_target": 2185091048,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091080,
+            "pointer": 2181188404,
+            "owner": 2185091056,
+            "source_line": 27
+          },
+          "observed_target": 2185091080,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091488,
+            "pointer": 2181188488,
+            "owner": 2185091456,
+            "source_line": 28
+          },
+          "observed_target": 2185091488,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091520,
+            "pointer": 2181188492,
+            "owner": 2185091456,
+            "source_line": 29
+          },
+          "observed_target": 2185091520,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091552,
+            "pointer": 2181188496,
+            "owner": 2185091456,
+            "source_line": 30
+          },
+          "observed_target": 2185091552,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091584,
+            "pointer": 2181188500,
+            "owner": 2185091456,
+            "source_line": 31
+          },
+          "observed_target": 2185091584,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091616,
+            "pointer": 2181188504,
+            "owner": 2185091456,
+            "source_line": 32
+          },
+          "observed_target": 2185091616,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091648,
+            "pointer": 2181188508,
+            "owner": 2185091456,
+            "source_line": 33
+          },
+          "observed_target": 2185091648,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091680,
+            "pointer": 2181188512,
+            "owner": 2185091456,
+            "source_line": 34
+          },
+          "observed_target": 2185091680,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091712,
+            "pointer": 2181188516,
+            "owner": 2185091456,
+            "source_line": 35
+          },
+          "observed_target": 2185091712,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091744,
+            "pointer": 2181188520,
+            "owner": 2185091456,
+            "source_line": 36
+          },
+          "observed_target": 2185091744,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2185091776,
+            "pointer": 2181188524,
+            "owner": 2185091456,
+            "source_line": 37
+          },
+          "observed_target": 2185091776,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2188638312,
+            "pointer": 2181988540,
+            "owner": 2188638272,
+            "source_line": 46
+          },
+          "observed_target": 2188638312,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2190439608,
+            "pointer": 2181107352,
+            "owner": 2190439576,
+            "source_line": 47
+          },
+          "observed_target": 2190439608,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2190439640,
+            "pointer": 2181107344,
+            "owner": 2190439576,
+            "source_line": 48
+          },
+          "observed_target": 2190439640,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2191536744,
+            "pointer": 2182176672,
+            "owner": 2191536704,
+            "source_line": 49
+          },
+          "observed_target": 2191536744,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2191550224,
+            "pointer": 2182177696,
+            "owner": 2191550208,
+            "source_line": 50
+          },
+          "observed_target": 2191550224,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2192156848,
+            "pointer": 2182087320,
+            "owner": 2192156808,
+            "source_line": 51
+          },
+          "observed_target": 2192156848,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2192892192,
+            "pointer": 2182299704,
+            "owner": 2192892112,
+            "source_line": 52
+          },
+          "observed_target": 2192892192,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2194815096,
+            "pointer": 2182106520,
+            "owner": 2194815032,
+            "source_line": 53
+          },
+          "observed_target": 2194815096,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2195950416,
+            "pointer": 2182422764,
+            "owner": 2195950128,
+            "source_line": 54
+          },
+          "observed_target": 2195950416,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2196253504,
+            "pointer": 2182450844,
+            "owner": 2196253464,
+            "source_line": 55
+          },
+          "observed_target": 2196253504,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2196469856,
+            "pointer": 2182468824,
+            "owner": 2196469832,
+            "source_line": 56
+          },
+          "observed_target": 2196469856,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2196552056,
+            "pointer": 2182472356,
+            "owner": 2196552048,
+            "source_line": 57
+          },
+          "observed_target": 2196552056,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197338424,
+            "pointer": 2182512316,
+            "owner": 2197338416,
+            "source_line": 58
+          },
+          "observed_target": 2197338424,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197350552,
+            "pointer": 2182512732,
+            "owner": 2197350544,
+            "source_line": 59
+          },
+          "observed_target": 2197350552,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197439920,
+            "pointer": 2182586892,
+            "owner": 2197439824,
+            "source_line": 60
+          },
+          "observed_target": 2197439920,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197466048,
+            "pointer": 2182587360,
+            "owner": 2197465864,
+            "source_line": 61
+          },
+          "observed_target": 2197466048,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197841232,
+            "pointer": 2182601672,
+            "owner": 2197841224,
+            "source_line": 62
+          },
+          "observed_target": 2197841232,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197850160,
+            "pointer": 2182601836,
+            "owner": 2197850152,
+            "source_line": 63
+          },
+          "observed_target": 2197850160,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197850184,
+            "pointer": 2182601876,
+            "owner": 2197850176,
+            "source_line": 64
+          },
+          "observed_target": 2197850184,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197850192,
+            "pointer": 2182601840,
+            "owner": 2197850176,
+            "source_line": 65
+          },
+          "observed_target": 2197850192,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197850200,
+            "pointer": 2182601864,
+            "owner": 2197850176,
+            "source_line": 66
+          },
+          "observed_target": 2197850200,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197850208,
+            "pointer": 2182601896,
+            "owner": 2197850176,
+            "source_line": 67
+          },
+          "observed_target": 2197850208,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197850304,
+            "pointer": 2182601832,
+            "owner": 2197850176,
+            "source_line": 68
+          },
+          "observed_target": 2197850304,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197875680,
+            "pointer": 2182601844,
+            "owner": 2197875672,
+            "source_line": 69
+          },
+          "observed_target": 2197875680,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197875688,
+            "pointer": 2182602772,
+            "owner": 2197875672,
+            "source_line": 70
+          },
+          "observed_target": 2197875688,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197875704,
+            "pointer": 2182602744,
+            "owner": 2197875696,
+            "source_line": 71
+          },
+          "observed_target": 2197875704,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197875712,
+            "pointer": 2182601860,
+            "owner": 2197875696,
+            "source_line": 72
+          },
+          "observed_target": 2197875712,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197876632,
+            "pointer": 2182602892,
+            "owner": 2197876624,
+            "source_line": 73
+          },
+          "observed_target": 2197876632,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197876648,
+            "pointer": 2182602752,
+            "owner": 2197876640,
+            "source_line": 74
+          },
+          "observed_target": 2197876648,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197876656,
+            "pointer": 2182602696,
+            "owner": 2197876640,
+            "source_line": 75
+          },
+          "observed_target": 2197876656,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197876664,
+            "pointer": 2182601856,
+            "owner": 2197876640,
+            "source_line": 76
+          },
+          "observed_target": 2197876664,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197876672,
+            "pointer": 2182601900,
+            "owner": 2197876640,
+            "source_line": 77
+          },
+          "observed_target": 2197876672,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197876680,
+            "pointer": 2182601848,
+            "owner": 2197876640,
+            "source_line": 78
+          },
+          "observed_target": 2197876680,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197876688,
+            "pointer": 2182602920,
+            "owner": 2197876640,
+            "source_line": 79
+          },
+          "observed_target": 2197876688,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197881584,
+            "pointer": 2182603084,
+            "owner": 2197881576,
+            "source_line": 80
+          },
+          "observed_target": 2197881584,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197884912,
+            "pointer": 2182603260,
+            "owner": 2197884904,
+            "source_line": 81
+          },
+          "observed_target": 2197884912,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197884920,
+            "pointer": 2182603276,
+            "owner": 2197884904,
+            "source_line": 82
+          },
+          "observed_target": 2197884920,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197896552,
+            "pointer": 2182603716,
+            "owner": 2197896368,
+            "source_line": 83
+          },
+          "observed_target": 2197896552,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2197954464,
+            "pointer": 2182619580,
+            "owner": 2197954448,
+            "source_line": 84
+          },
+          "observed_target": 2197954464,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2198966568,
+            "pointer": 2182766872,
+            "owner": 2198966552,
+            "source_line": 86
+          },
+          "observed_target": 2198966568,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2199017576,
+            "pointer": 2182789120,
+            "owner": 2199017536,
+            "source_line": 87
+          },
+          "observed_target": 2199017576,
+          "matches": true
+        },
+        {
+          "annotation": {
+            "target": 2195610648,
+            "pointer": 2182431840,
+            "owner": 2195609872,
+            "source_line": 89
+          },
+          "observed_target": 2195610648,
+          "matches": true
+        }
+      ]
+    },
+    {
+      "project": "Unchallenged3",
+      "provenance": {
+        "repository": "automoto/Unchallenged3",
+        "commit": "47921ade7678b4b5def6cd6935b9ade3f161841d",
+        "source": "https://raw.githubusercontent.com/automoto/Unchallenged3/47921ade7678b4b5def6cd6935b9ade3f161841d/config/u3_rexglue_overrides.toml",
+        "path": "analysis/references/ufc_projects/automoto__Unchallenged3/config/u3_rexglue_overrides.toml",
+        "bytes": 1613,
+        "sha256": "e66d909537679ebaac22242706960742bb8133b78046d919e8ee6d73fd61f724"
+      },
+      "function_hints": 21,
+      "hook_count_excluded": 0,
+      "pdata_exact": 0,
+      "pdata_interiors": 0,
+      "pointer_notes": 0,
+      "pointer_matches": 0,
+      "boundaries": [
+        {
+          "entry": 2183849416,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2184268056,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2184378208,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186846960,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2186846984,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2187926464,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2188658360,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2192156848,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2194815096,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2195610648,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2195950416,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2196253504,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197049808,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850168,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197850216,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197875720,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197876688,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2197878560,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2198196640,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2198966568,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        },
+        {
+          "entry": 2199396520,
+          "pdata_exact": false,
+          "pdata_interior_owners": []
+        }
+      ],
+      "pointers": []
+    }
+  ],
+  "union_function_hints": 81,
+  "verified_pointer_targets": 61,
+  "helpers": [
+    {
+      "name": "savegprlr_14",
+      "external_address": "0x82efc8d0",
+      "local_pattern_matches": [
+        "0x82efc8d0"
+      ],
+      "matches": true
+    },
+    {
+      "name": "restgprlr_14",
+      "external_address": "0x82efc920",
+      "local_pattern_matches": [
+        "0x82efc920"
+      ],
+      "matches": true
+    },
+    {
+      "name": "savefpr_14",
+      "external_address": "0x82efd180",
+      "local_pattern_matches": [
+        "0x82efd180"
+      ],
+      "matches": true
+    },
+    {
+      "name": "restfpr_14",
+      "external_address": "0x82efd1cc",
+      "local_pattern_matches": [
+        "0x82efd1cc"
+      ],
+      "matches": true
+    },
+    {
+      "name": "savevmx_14",
+      "external_address": "0x82efd430",
+      "local_pattern_matches": [
+        "0x82efd430"
+      ],
+      "matches": true
+    },
+    {
+      "name": "restvmx_14",
+      "external_address": "0x82efd6c8",
+      "local_pattern_matches": [
+        "0x82efd6c8"
+      ],
+      "matches": true
+    },
+    {
+      "name": "savevmx_64",
+      "external_address": "0x82efd4c4",
+      "local_pattern_matches": [
+        "0x82efd4c4"
+      ],
+      "matches": true
+    },
+    {
+      "name": "restvmx_64",
+      "external_address": "0x82efd75c",
+      "local_pattern_matches": [
+        "0x82efd75c"
+      ],
+      "matches": true
+    }
+  ],
+  "external_switch_records": 11,
+  "limitations": [
+    "Matching documented hashes do not reproduce the author's runtime results.",
+    "Pointer agreement is not proof of function boundaries.",
+    "Switch semantics and game behavior have not been validated.",
+    "No third-party hooks or runtime patches were imported."
+  ]
+}

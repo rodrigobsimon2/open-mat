@@ -1,0 +1,97 @@
+{
+  "authority": "analyst-selected static fixture; not original executable",
+  "language_id": "PowerPC:BE:64:Xenon",
+  "carrier_sha256": "99ab9687aa4229ebeeb8de402cce0eee5aec731683c3016745655a340328faa5",
+  "requested_functions": [
+    "0x82cf3450",
+    "0x82cf4810",
+    "0x82cf5b58",
+    "0x82cf63d0",
+    "0x82cf88c8",
+    "0x82cf9508",
+    "0x82e31d98",
+    "0x82ea1a08",
+    "0x82ea1bc8",
+    "0x82ea2120",
+    "0x82ea22d8"
+  ],
+  "seeds": [
+    "0x82cf3450",
+    "0x82cf4810",
+    "0x82cf5b58",
+    "0x82cf63d0",
+    "0x82cf88c8",
+    "0x82cf9508",
+    "0x82e31d98",
+    "0x82ea1a08",
+    "0x82ea1bc8",
+    "0x82ea2120",
+    "0x82ea22d8"
+  ],
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "probe_82cf3450",
+      "rva": 13579344,
+      "size": 128,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2194617424
+    },
+    {
+      "name": "probe_82cf4810",
+      "rva": 13584400,
+      "size": 9216,
+      "flags": 1610612768,
+      "elf_offset": 5256536,
+      "address": 2194622480
+    },
+    {
+      "name": "probe_82cf88c8",
+      "rva": 13600968,
+      "size": 4416,
+      "flags": 1610612768,
+      "elf_offset": 5265752,
+      "address": 2194639048
+    },
+    {
+      "name": "probe_82e31d98",
+      "rva": 14884248,
+      "size": 640,
+      "flags": 1610612768,
+      "elf_offset": 5270168,
+      "address": 2195922328
+    },
+    {
+      "name": "probe_82ea1a08",
+      "rva": 15342088,
+      "size": 2688,
+      "flags": 1610612768,
+      "elf_offset": 5270808,
+      "address": 2196380168
+    },
+    {
+      "name": "probe_82efc800",
+      "rva": 15714304,
+      "size": 8192,
+      "flags": 1610612768,
+      "elf_offset": 5273496,
+      "address": 2196752384
+    }
+  ]
+}

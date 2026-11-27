@@ -1,0 +1,45 @@
+{
+  "installed_utc": "2026-11-23T15:14:00Z",
+  "approved_by": "operator (session 2026-11-23, option 'Instalar')",
+  "source": {
+    "repository": "freeqaz/ghidra-xenon-extension",
+    "commit": "3db42fe7db507f45d413b9536e259a08e427d23b",
+    "staging_path": "/tmp/bjj-xenon-extension"
+  },
+  "target": "/home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Extensions/GhidraXenon",
+  "language_id": "PowerPC:BE:64:Xenon",
+  "changes": [
+    "copied Module.manifest, data/, ghidra_scripts/ with preserved timestamps",
+    "extension.properties: @extversion@ -> 12.1.3"
+  ],
+  "rollback": "rm -r /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Extensions/GhidraXenon",
+  "why_install_dir": "REA GhidraLanguageCatalog admits only ldefs under <install>/Ghidra/Processors and <install>/Ghidra/Extensions",
+  "files_sha256": {
+    "./Module.manifest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "./data/languages/FPRC.sinc": "243944a8cc87dbdd164675e4363ac08ab1e615589d85da9d93daea9313872c5a",
+    "./data/languages/altivec.sinc": "7599a62f727ee4f700800b33aa38a172a8a4b2a8911d914597b74b9ff8f0c852",
+    "./data/languages/lmwInstructions.sinc": "46b22984787a857833018917c8613b69c36f7ac26c0a84623d040971a2dbe695",
+    "./data/languages/lswInstructions.sinc": "db7c0ab36beaf7290484d977ba8cfc35a991d8a56e2742ef19f7bab184fc0e43",
+    "./data/languages/mulhwInstructions.sinc": "1326dc13b0256b8d909bda49b07ab3dbeb13be6761c72b9e90223c45faa8b3dd",
+    "./data/languages/ppc.dwarf": "6525aac10af20ee8cf33b3f08065ca955a9ce1b2c8f5875e0146f6ce7dd5a17d",
+    "./data/languages/ppc_64.pspec": "0300b68cc0a70784bc8a6a6efc65e35a9cbf4ec1b12fde92b93b47a5f5c30468",
+    "./data/languages/ppc_64_32.cspec": "18e4e575a0ae936b398e9f981074af2b7f35a529ebc6beb31c9c502b40bea669",
+    "./data/languages/ppc_64_xenon.sla": "df3063e93d2c61b0260ad8de1398e5d3216632768f222512f72a596e8847232c",
+    "./data/languages/ppc_64_xenon.slaspec": "7c35928a74a48d6e49501f06fc816a111e4b0fd176b56486c81cbd0718fc6b67",
+    "./data/languages/ppc_a2.sinc": "247a6cd841aef7bea7b0a5e7a353e5939fc34009175fa23d0e40a24ecdae634a",
+    "./data/languages/ppc_common.sinc": "36ab3056d9341c8057c918c84bfe19cfe7e0dec817178db3f0af19827e68d0a7",
+    "./data/languages/ppc_embedded.sinc": "8346c9d1a07e519a1fe95c5b5097ca24af0cd50ae9f3e63e6a81bcf980bae2f6",
+    "./data/languages/ppc_instructions.sinc": "a50a260d8d71a1fb696dba73fd79cb0354b7891730e71ef6e5406c23beeaec5a",
+    "./data/languages/ppc_isa.sinc": "a0672306909ab940758cdd98b7a04706372455b54110bd892ba7dae0795d510e",
+    "./data/languages/ppc_xenon.ldefs": "bf288703ca75f8c8dff447ebea20856b2970262678b3577b6d6bae310e663c70",
+    "./data/languages/quicciii.sinc": "7c23c94029adbd126b36de30083c479470588b0e63d57839474355f61edd2735",
+    "./data/languages/stmwInstructions.sinc": "3c77bfd31e488f5f792df1387c2f0679e95d183c5e9f2f4ecc7e48729022fd81",
+    "./data/languages/stswiInstructions.sinc": "4d26756213acb9cd9fc8ebd500ba5dc7e1fbcaa70a13b58b7687e7fd0b41e153",
+    "./data/languages/vmx128.sinc": "fb38dfd962bc83cd90e41ef67ea37af4dcad69eddcbae9f71f41e05ac60fcc9e",
+    "./data/languages/vsx.sinc": "fff475cd398c862eb1599657ffe8a0a1e6259b65c64acfd5a7b4255236de43ec",
+    "./extension.properties": "2a76fcefcc61e79f597128f356c7f9666408144e6737bb3f3d773c1a72b76c9a",
+    "./ghidra_scripts/ApplyMapSymbols.java": "1e7c3d00c5f783c5ceef5c28bd79cd3ea49007109ab32f6fa6b6e6754e080afa",
+    "./ghidra_scripts/RecoverMSVCSwitchTables.java": "21cfff915f211f08224b957955ae17b54193fec868109bb07d431b5345e079c3",
+    "./ghidra_scripts/TestMSVCSwitchRecovery.java": "3a0730621c8e8784566a11b053c4cd12682f5426edb101a63d8f2072d6727d56"
+  }
+}

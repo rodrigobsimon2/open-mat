@@ -1,0 +1,100 @@
+{
+  "scope": "Submission chase and grappling attributes/stamina adaptation",
+  "target_sha256": {
+    "extracted/default.xex": "39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8",
+    "extracted/default.memory.bin": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+    "analysis/motion_assets/submission_playable_probe/probe.elf": "4f8d22c22fc13b8784adf4751aaba8c0eb07fcbe0360094a7b4c846ba9170d36"
+  },
+  "rea_version": "6.8.0",
+  "ghidra_version": "12.1.3",
+  "java_version": "21.0.13+9",
+  "language": "PowerPC:BE:64:Xenon",
+  "capture_evidence_id": "ev_55b7e5435df6cf0cbf94e88f78205980c991c64341c304aa498f4a58a12ca8e3",
+  "decompile_evidence_id": "ev_7c438e36e826ced14cf75257a58d2ef2d234595d276d9a1d0390e8900306fd28",
+  "counts": {
+    "selected": 34,
+    "excluded": 0,
+    "requested": 34,
+    "written": 34,
+    "failed": 0,
+    "external": 0,
+    "skipped": 0,
+    "remaining": 0
+  },
+  "capture_exit": {
+    "code": 0,
+    "signal": 0,
+    "reason": "exited"
+  },
+  "cleanup": {
+    "owned_process_group": "verified",
+    "temporary_root": "removed"
+  },
+  "static_observations": {
+    "0x82cf5420": "Both RS angles updated from controller magnitude and angle",
+    "0x82cf5d50": "Arc intersection divided by smaller arc width",
+    "0x82cf3450": "Meter endpoints +/-100",
+    "0x82cf35d8": "Per-submission S00..S27 coefficients depend on A/B role",
+    "0x82eddc80": "Generic parameter lookup wrapper, not an established strength/IQ enum"
+  },
+  "reused_evidence": [
+    "ev_9bd5d604b08ffa48a9095686c41f9ca6aa59eb72499a90ccc920ddb5dced2497",
+    "ev_b626d3fc09057a391fa91ae15ef7a6baa58c175a99f81b9d5eb197db922e927c",
+    "ev_0ca95446642151bdd17177530962c507f7be979af9b8f0b0042ae3974c95a56f"
+  ],
+  "constants": [
+    {
+      "address": "0x8333b824",
+      "value_f32_be": 0.699999988079071
+    },
+    {
+      "address": "0x8333b7d8",
+      "value_f32_be": 0.0
+    },
+    {
+      "address": "0x8333b7e0",
+      "value_f32_be": 0.0
+    },
+    {
+      "address": "0x8333b7ec",
+      "value_f32_be": 0.0
+    },
+    {
+      "address": "0x8333b970",
+      "value_f32_be": 0.0
+    },
+    {
+      "address": "0x8333b978",
+      "value_f32_be": 0.0
+    },
+    {
+      "address": "0x8333b97c",
+      "value_f32_be": 0.0
+    }
+  ],
+  "adaptations": [
+    "rate/width balance and deterministic training opponent",
+    "seven explicitly named no-gi ratings and profile weights",
+    "attribute-driven costs, regeneration, capacity and defense windows",
+    "free exit from an exhausted submission hold",
+    "20-stage meter display with existing paired hold animations"
+  ],
+  "unknowns": [
+    "Runtime-loaded tuning coefficients remain unresolved (zero in static image except deadzone)",
+    "No observed execution of original Xbox 360 game",
+    "Strength/fight IQ names are prototype fields, not verified original attribute IDs",
+    "SUBMIT_ISOLATION choice system not ported; current playable scope is SUBMIT_LINEAR",
+    "No claim of original 20-stage skeletal-animation blending or frame-perfect visual reproduction",
+    "Human visual and DualSense validation pending"
+  ],
+  "validation": {
+    "command": "./tools/test",
+    "python_tests_passed": 105,
+    "gdscript_rule_checks": 16,
+    "arena_checks": 589,
+    "attribute_checks": 67,
+    "submission_checks": 40,
+    "visual_validation": "pending human operator",
+    "hardware_dualsense_validation": "pending human operator"
+  }
+}

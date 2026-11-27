@@ -1,0 +1,94 @@
+{
+  "authority": "analyst-selected static fixture; not original executable",
+  "language_id": "PowerPC:BE:64:Xenon",
+  "carrier_sha256": "4f8d22c22fc13b8784adf4751aaba8c0eb07fcbe0360094a7b4c846ba9170d36",
+  "requested_functions": [
+    "0x82cf5420",
+    "0x82cf5d50",
+    "0x82cf6088",
+    "0x82cf60e8",
+    "0x82cf9268",
+    "0x82cf35d8",
+    "0x82cf3450",
+    "0x82cf3490",
+    "0x82eddc80"
+  ],
+  "requested_globals": [],
+  "seeds": [
+    "0x82cf3450",
+    "0x82cf3490",
+    "0x82cf35d8",
+    "0x82cf5420",
+    "0x82cf5d50",
+    "0x82cf6088",
+    "0x82cf60e8",
+    "0x82cf9268",
+    "0x82eddc80"
+  ],
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "probe_82cf3450",
+      "rva": 13579344,
+      "size": 4488,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2194617424
+    },
+    {
+      "name": "probe_82cf5420",
+      "rva": 13587488,
+      "size": 460,
+      "flags": 1610612768,
+      "elf_offset": 5260896,
+      "address": 2194625568
+    },
+    {
+      "name": "probe_82cf5d50",
+      "rva": 13589840,
+      "size": 4096,
+      "flags": 1610612768,
+      "elf_offset": 5261356,
+      "address": 2194627920
+    },
+    {
+      "name": "probe_82cf9268",
+      "rva": 13603432,
+      "size": 672,
+      "flags": 1610612768,
+      "elf_offset": 5265452,
+      "address": 2194641512
+    },
+    {
+      "name": "probe_82eddc80",
+      "rva": 15588480,
+      "size": 104,
+      "flags": 1610612768,
+      "elf_offset": 5266124,
+      "address": 2196626560
+    },
+    {
+      "name": "probe_82efc800",
+      "rva": 15714304,
+      "size": 8192,
+      "flags": 1610612768,
+      "elf_offset": 5266228,
+      "address": 2196752384
+    }
+  ]
+}

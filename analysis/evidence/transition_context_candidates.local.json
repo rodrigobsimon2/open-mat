@@ -1,0 +1,163 @@
+[
+  {
+    "instruction": "0x82bdc38c",
+    "opcode": 32,
+    "function": "0x82bdc348",
+    "next_entry": "0x82bdc3c0",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc3ec",
+    "opcode": 32,
+    "function": "0x82bdc3c0",
+    "next_entry": "0x82bdc408",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc420",
+    "opcode": 32,
+    "function": "0x82bdc408",
+    "next_entry": "0x82bdc458",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc494",
+    "opcode": 32,
+    "function": "0x82bdc458",
+    "next_entry": "0x82bdc4b8",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc598",
+    "opcode": 36,
+    "function": "0x82bdc558",
+    "next_entry": "0x82bdc5c8",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc5b4",
+    "opcode": 36,
+    "function": "0x82bdc558",
+    "next_entry": "0x82bdc5c8",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc5fc",
+    "opcode": 32,
+    "function": "0x82bdc5c8",
+    "next_entry": "0x82bdc630",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc60c",
+    "opcode": 32,
+    "function": "0x82bdc5c8",
+    "next_entry": "0x82bdc630",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc658",
+    "opcode": 32,
+    "function": "0x82bdc630",
+    "next_entry": "0x82bdc6c8",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc67c",
+    "opcode": 36,
+    "function": "0x82bdc630",
+    "next_entry": "0x82bdc6c8",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82bdc914",
+    "opcode": 32,
+    "function": "0x82bdc8a0",
+    "next_entry": "0x82bdc950",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82d19170",
+    "opcode": 32,
+    "function": "0x82d19110",
+    "next_entry": "0x82d192a8",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82e097b4",
+    "opcode": 32,
+    "function": "0x82e09798",
+    "next_entry": "0x82e0a610",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82e0a620",
+    "opcode": 32,
+    "function": "0x82e0a610",
+    "next_entry": "0x82e0a790",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82eaf2b0",
+    "opcode": 32,
+    "function": "0x82eaf298",
+    "next_entry": "0x82eaf2e0",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82eaf2f8",
+    "opcode": 32,
+    "function": "0x82eaf2e0",
+    "next_entry": "0x82eaf328",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82eaf4e8",
+    "opcode": 32,
+    "function": "0x82eaf4b8",
+    "next_entry": "0x82eaf518",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82eb6470",
+    "opcode": 32,
+    "function": "0x82eb63a0",
+    "next_entry": "0x82eb6540",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82eb65d0",
+    "opcode": 32,
+    "function": "0x82eb6540",
+    "next_entry": "0x82eb6620",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82ebd5e8",
+    "opcode": 32,
+    "function": "0x82ebd5b0",
+    "next_entry": "0x82ebd7c0",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82eca658",
+    "opcode": 32,
+    "function": "0x82eca280",
+    "next_entry": "0x82ecb080",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x82eca9ec",
+    "opcode": 32,
+    "function": "0x82eca280",
+    "next_entry": "0x82ecb080",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  },
+  {
+    "instruction": "0x83122b2c",
+    "opcode": 32,
+    "function": "0x83122978",
+    "next_entry": "0x83122bd0",
+    "method": "local immediate/base pattern, not REA xref; writes require decompiler confirmation"
+  }
+]

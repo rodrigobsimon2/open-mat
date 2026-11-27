@@ -1,0 +1,72 @@
+# ReXGlue analysis hints for Unchallenged 3.
+#
+# These entrypoints are branch targets observed by ReXGlue validation that were
+# not discovered as functions through PDATA, gap fill, or call graph expansion.
+# Leave size unset so ReXGlue can discover natural function boundaries.
+
+[functions."0x82314918"]
+name = "sub_82314918"
+
+[functions."0x8232F760"]
+name = "sub_8232F760"
+
+[functions."0x82691BC0"]
+name = "sub_82691BC0"
+
+[functions."0x831820A8"]
+name = "sub_831820A8"
+
+[functions."0x82F451D0"]
+name = "sub_82F451D0"
+
+[functions."0x8300EC08"]
+name = "sub_8300EC08"
+
+[functions."0x83008868"]
+name = "sub_83008868"
+
+[functions."0x827446B8"]
+name = "sub_827446B8"
+
+[functions."0x8300F720"]
+name = "sub_8300F720"
+
+[functions."0x83008838"]
+name = "sub_83008838"
+
+[functions."0x8300EFD0"]
+name = "sub_8300EFD0"
+
+[functions."0x8305D1A0"]
+name = "sub_8305D1A0"
+
+[functions."0x82DE5C18"]
+name = "sub_82DE5C18"
+
+[functions."0x82D23878"]
+name = "sub_82D23878"
+
+[functions."0x82E82B40"]
+name = "sub_82E82B40"
+
+[functions."0x822AE5C8"]
+name = "sub_822AE5C8"
+
+[functions."0x82E38B50"]
+name = "sub_82E38B50"
+
+[functions."0x83119128"]
+name = "sub_83119128"
+
+[functions."0x82A9A8B0"]
+name = "sub_82A9A8B0"
+
+# Reached only under internal resolution scaling (draw_resolution_scale > 1);
+# the scaled render path branches the guest into this otherwise-uncalled function.
+[functions."0x8258A2F0"]
+name = "sub_8258A2F0"
+
+# Second branch target in the same scaled render path (draw_resolution_scale > 1),
+# observed as an unregistered indirect-call target at 0x8258A308 during a 2x run.
+[functions."0x8258A308"]
+name = "sub_8258A308"

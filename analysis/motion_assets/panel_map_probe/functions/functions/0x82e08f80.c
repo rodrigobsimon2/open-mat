@@ -1,0 +1,43 @@
+// rea decompile_all
+// name: FUN_82e08f80
+// address: 0x82e08f80
+// body: available
+// range: 0x82e08f80-0x82e09013 inclusive
+// non_contiguous: false
+// provider: Ghidra 12.1.3 (ghidra)
+// analysis_profile: a85ffcf264fe39e6c10b908c5d906c327a23117b8ae8fbf2e025072c84f20854
+// limitations: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.; The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.; Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.; Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.; Ghidra analysis was seeded before auto-analysis from /home/rodrigosimon/bjj-decomp/analysis/motion_assets/panel_map_probe/seeds.tsv (sha256 e1d06a9490c1a17c48f5bac2b49e2d658a8e03d536ece74ae5fdaf36512ad3aa: 2 function, 0 code, 0 label entries). Seeded functions, code and names are caller assertions, not Ghidra discoveries.; Seed outcome: 1 functions created, 1 already present, 0 failed; 0 code seeds decoded, 0 failed; 0 labels applied, 0 failed; 0 seeds outside initialized memory.; This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported.; Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.; External functions and functions without an analyzable body return null; other decompiler failures remain explicit.
+// pseudocode: provider-specific; not original source
+
+
+longlong FUN_82e08f80(void)
+
+{
+  int iVar1;
+  int iVar4;
+  ulonglong uVar2;
+  ulonglong uVar3;
+  undefined8 uVar5;
+  
+  FUN_82efc90c();
+  iVar1 = iRam8344adc0;
+  if (iRam8344adc0 == 0) {
+    return 0;
+  }
+  iVar4 = FUN_82e08f00();
+  uVar2 = func_0x827a87d0();
+  uVar3 = 0;
+  uVar2 = uVar2 + ((uVar2 & 0xffffffff) / 100) * -100 + 1;
+  if (iVar4 == 1) {
+    uVar5 = 0x74;
+  }
+  else {
+    if (iVar4 != 2) goto LAB_82e08ffc;
+    uVar5 = 0x75;
+  }
+  uVar3 = func_0x82bd8198(iVar1,uVar5);
+LAB_82e08ffc:
+  return ((uVar2 & 0xffffffff) >> 0x1f) + (longlong)((int)uVar3 >> 0x1f) +
+         (ulonglong)(uVar2 <= uVar3);
+}
+

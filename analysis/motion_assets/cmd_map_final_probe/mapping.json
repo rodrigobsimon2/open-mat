@@ -1,0 +1,78 @@
+{
+  "authority": "analyst-selected static fixture; not original executable",
+  "language_id": "PowerPC:BE:64:Xenon",
+  "carrier_sha256": "bfd42751ddc7dd7179f149f5eb4c2ac146c167a607af848dd80919076e493f96",
+  "requested_functions": [
+    "0x82dc2960",
+    "0x82dcf668",
+    "0x82d83358",
+    "0x82d834e8",
+    "0x82db2068"
+  ],
+  "requested_globals": [],
+  "seeds": [
+    "0x82d83358",
+    "0x82d834e8",
+    "0x82db2068",
+    "0x82dc2960",
+    "0x82dcf668"
+  ],
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "probe_82d83358",
+      "rva": 14168920,
+      "size": 1200,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2195207000
+    },
+    {
+      "name": "probe_82db2068",
+      "rva": 14360680,
+      "size": 1080,
+      "flags": 1610612768,
+      "elf_offset": 5257608,
+      "address": 2195398760
+    },
+    {
+      "name": "probe_82dc2960",
+      "rva": 14428512,
+      "size": 480,
+      "flags": 1610612768,
+      "elf_offset": 5258688,
+      "address": 2195466592
+    },
+    {
+      "name": "probe_82dcf668",
+      "rva": 14481000,
+      "size": 416,
+      "flags": 1610612768,
+      "elf_offset": 5259168,
+      "address": 2195519080
+    },
+    {
+      "name": "probe_82efc800",
+      "rva": 15714304,
+      "size": 8192,
+      "flags": 1610612768,
+      "elf_offset": 5259584,
+      "address": 2196752384
+    }
+  ]
+}

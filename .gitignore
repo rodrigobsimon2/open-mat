@@ -1,0 +1,22 @@
+# Local research inputs and generated analysis; retain compact manifests/docs.
+*.iso
+*.xex
+*.pe
+*.elf
+*.memory.bin
+*:Zone.Identifier
+/extracted/
+/analysis/decompiled/
+/analysis/cache/
+__pycache__/
+*.pyc
+.venv/
+/analysis/*_bootstrap/
+/analysis/positions_with_runtime/
+
+# Godot editor cache and raw executable dumps / duplicated bundles.
+/godot/.godot/
+/analysis/preparation_audit/sections/
+/analysis/motion_assets/godot_bundle/
+*.tmp
+/UFC Undisputed 3*/

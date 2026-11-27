@@ -1,0 +1,112 @@
+class_name OpponentDriver
+extends RefCounted
+## Runs OpponentBrain for the red fighter (Fighter B) once per physics frame:
+## footwork and attacks while standing, own transitions on the ground, and
+## TRB/TRR-style defense of the blue fighter's transitions.
+## Example: driver.tick(delta)  # after the player's controls were polled
+
+var arena: GrapplingArena
+var brain: OpponentBrain
+var _think_left: int = 0
+var _last_state: String = ""
+var _watched_serial: int = -1
+var _reaction: int = 0
+var _decided: bool = true
+## Standing plan from OpponentBrain.standing_plan(): range_m, lateral, frames left.
+var _plan: Vector3 = Vector3.ZERO
+
+
+func _init(host: GrapplingArena, opponent_brain: OpponentBrain) -> void:
+	arena = host
+	brain = opponent_brain
+	reset()
+
+
+func reset() -> void:
+	## New bout: wait a full think time before the first action.
+	_think_left = brain.think_frames()
+	_last_state = ""
+	_watched_serial = -1
+	_decided = true
+	_plan = Vector3.ZERO
+
+
+func tick(delta: float) -> void:
+	if arena.bout_finished:
+		return
+	if arena.is_transitioning:
+		_watch_transition()
+		return
+	if arena.state_machine.current_state.begins_with("SUBMIT_"):
+		return  # SubmissionContest drives both sticks during holds
+	_track_settle()
+	if arena.state_machine.current_state == "NEUTRAL":
+		_steer(delta)
+	_think_left -= 1
+	if _think_left <= 0:
+		_think_left = brain.think_frames()
+		_act()
+
+
+func _track_settle() -> void:
+	var state: String = arena.state_machine.current_state
+	if state != _last_state:
+		_last_state = state
+		_think_left = brain.think_frames()
+
+
+func _act() -> void:
+	var state: String = arena.state_machine.current_state
+	var routes: Dictionary = arena.routes_for_red(state)
+	if state == "NEUTRAL":
+		routes = _reachable(routes)
+	var stamina: StaminaPool = arena.state_machine.stamina_b
+	var slot: String = brain.choose_slot(routes, state, arena.attributes_b, stamina.ratio(), arena.state_machine.stamina_a.ratio())
+	if slot != "":
+		arena.trigger_red_action(slot)
+
+
+func _reachable(routes: Dictionary) -> Dictionary:
+	var reachable: Dictionary = {}
+	for slot: String in routes:
+		if arena.entry_in_range(slot, routes[slot] as Dictionary):
+			reachable[slot] = routes[slot]
+	return reachable
+
+
+func _watch_transition() -> void:
+	## Decide once per blue transition, after the brain's reaction delay.
+	if arena.transition_by_red:
+		return
+	if arena.transition_serial != _watched_serial:
+		_watched_serial = arena.transition_serial
+		_reaction = maxi(4, brain.reaction_frames(arena.attributes_b))
+		_decided = false
+	if _decided or arena.transition_frames < _reaction:
+		return
+	_decided = true
+	if arena.defense_window_open() and brain.rng.randf() < _block_chance():
+		arena._defend_active_transition()
+		var counter: bool = brain.rng.randf() < brain.reversal_chance(arena.attributes_b, arena.attributes_a)
+		_think_left = 1 if counter else brain.think_frames()
+
+
+func _block_chance() -> float:
+	return brain.block_chance(arena.attributes_b, arena.attributes_a, arena.state_machine.stamina_b.ratio(), _reaction)
+
+
+func _steer(delta: float) -> void:
+	## Hold the planned range, pressing straight in or circling (Act 210/211).
+	_plan.z -= 1.0
+	if _plan.z <= 0.0:
+		_plan = brain.standing_plan()
+	var red: Vector3 = arena.fighter_b.get_bip_world_position()
+	var blue: Vector3 = arena.fighter_a.get_bip_world_position()
+	var to_blue: Vector3 = Vector3(blue.x - red.x, 0.0, blue.z - red.z)
+	var distance: float = to_blue.length()
+	if distance < 0.01:
+		return
+	var forward: Vector3 = to_blue / distance
+	var radial: float = clampf((distance - _plan.x) * 2.0, -0.7, 1.0)
+	var desired: Vector3 = forward * radial + forward.cross(Vector3.UP) * _plan.y * 0.6
+	arena.locomotion.advance_second(desired.limit_length(1.0), delta)

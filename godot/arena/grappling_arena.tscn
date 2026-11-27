@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://arena/grappling_arena.gd" id="1"]
+[ext_resource type="Resource" path="res://grappling/profiles/blue_grappler.tres" id="2"]
+[ext_resource type="Resource" path="res://grappling/profiles/red_grappler.tres" id="3"]
+[ext_resource type="Script" path="res://arena/grappling_camera.gd" id="5"]
+
+[node name="GrapplingArena" type="Node3D"]
+script = ExtResource("1")
+attributes_a = ExtResource("2")
+attributes_b = ExtResource("3")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906, 0.423, 0, -0.423, 0.906, 0, 2.2, 3.8)
+current = true
+script = ExtResource("5")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="HudLabel" type="Label" parent="CanvasLayer"]
+offset_left = 16.0
+offset_top = 120.0
+offset_right = 580.0
+offset_bottom = 464.0
+autowrap_mode = 3
+text = "Loading..."

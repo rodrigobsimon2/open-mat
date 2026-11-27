@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/rodrigosimon/bjj-decomp/tools/mpc_catalog.py", line 131, in <module>
+    main()
+    ~~~~^^
+  File "/home/rodrigosimon/bjj-decomp/tools/mpc_catalog.py", line 127, in main
+    extract_mpc(args.source.read_bytes(), args.destination)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rodrigosimon/bjj-decomp/tools/mpc_catalog.py", line 111, in extract_mpc
+    leaves: list[MpcLeaf] = inventory_mpc(payload)
+                            ~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/rodrigosimon/bjj-decomp/tools/mpc_catalog.py", line 82, in inventory_mpc
+    entries: tuple[MpcEntry, ...] = read_mpc_table(payload)
+                                    ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/rodrigosimon/bjj-decomp/tools/mpc_catalog.py", line 51, in read_mpc_table
+    raise ValueError(
+        f"table {(info_size, info_offset, base)}; expected 40-byte rows before payload"
+    )
+ValueError: table (1608, 32, 1664); expected 40-byte rows before payload

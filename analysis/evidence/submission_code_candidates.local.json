@@ -1,0 +1,26 @@
+[
+  {
+    "string": "IsSubmission",
+    "string_address": "0x820fe1c8",
+    "candidate_instruction": "0x82944368",
+    "pdata_function_candidate": "0x82944070",
+    "next_pdata_entry": "0x82944b38",
+    "method": "local lis/addi immediate pattern within 256 instructions; register clobbers not proven; not REA xref"
+  },
+  {
+    "string": "UpdateSubmission",
+    "string_address": "0x8212a944",
+    "candidate_instruction": "0x82ad95f8",
+    "pdata_function_candidate": "0x82ad92f0",
+    "next_pdata_entry": "0x82ad9e10",
+    "method": "local lis/addi immediate pattern within 256 instructions; register clobbers not proven; not REA xref"
+  },
+  {
+    "string": "IsSubmissionDLEnd",
+    "string_address": "0x8212aa08",
+    "candidate_instruction": "0x82ad9484",
+    "pdata_function_candidate": "0x82ad92f0",
+    "next_pdata_entry": "0x82ad9e10",
+    "method": "local lis/addi immediate pattern within 256 instructions; register clobbers not proven; not REA xref"
+  }
+]

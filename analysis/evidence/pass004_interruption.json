@@ -1,0 +1,134 @@
+{
+  "code": "cleanup_incomplete",
+  "message": "owned_process_group: process ownership token mismatch for PID(s): 172614, 172700; temporary_root: temporary root retained because owned process cleanup is unverified: process ownership token mismatch for PID(s): 172614, 172700",
+  "resources": [
+    "owned_process_group",
+    "temporary_root"
+  ],
+  "cleanup_report": {
+    "owned_process_group": {
+      "state": "unverified",
+      "reason": "process ownership token mismatch for PID(s): 172614, 172700"
+    },
+    "terminal_renderer": {
+      "state": "cleaned",
+      "reason": null
+    },
+    "temporary_root": {
+      "state": "unverified",
+      "reason": "temporary root retained because owned process cleanup is unverified: process ownership token mismatch for PID(s): 172614, 172700"
+    }
+  },
+  "capture_manifest": {
+    "rea_version": "6.8.0",
+    "provider_version": "3",
+    "platform": "linux",
+    "architecture": "x64",
+    "pty_backend": "node-pty",
+    "started_at": "2026-11-23T12:55:30.207Z",
+    "completed_at": "2026-11-23T13:02:05.910Z",
+    "scenario": {
+      "executable": "/usr/bin/python3",
+      "arguments": [
+        "/tmp/bjj-rea-export.py"
+      ],
+      "working_directory": "/home/rodrigosimon/bjj-decomp",
+      "environment": {
+        "REA_ANALYSIS_PROVIDER": "ghidra",
+        "GHIDRA_INSTALL_DIR": "/home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC",
+        "JAVA_HOME": "/home/rodrigosimon/tools/jdk-21.0.13+9",
+        "REA_GHIDRA_LANGUAGE_ID": "PowerPC:BE:64:64-32addr",
+        "REA_GHIDRA_DISABLED_ANALYZERS": "Stack,PowerPC Constant Reference Analyzer,Function ID,Apply Data Archives,Decompiler Switch Analysis,Call Convention ID",
+        "REA_GHIDRA_STARTUP_TIMEOUT_MS": "300000"
+      },
+      "filesystem_observation_paths": [],
+      "terminal": {
+        "columns": 80,
+        "rows": 24,
+        "scrollback": 1000
+      },
+      "events": [],
+      "timeout_ms": 415000,
+      "idle_timeout_ms": 415000,
+      "settle_ms": 100,
+      "limits": {
+        "output_bytes": 12000,
+        "files": 10000,
+        "file_bytes": 10000000,
+        "processes": 1000,
+        "filesystem_depth": 16
+      },
+      "normalization": {
+        "paths": false,
+        "pids": true,
+        "ports": true,
+        "time_bucket_ms": 10,
+        "patterns": []
+      },
+      "finalization_ms": 5000,
+      "executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+    },
+    "comparison_contract": {
+      "working_directory": "/home/rodrigosimon/bjj-decomp",
+      "environment": {
+        "REA_ANALYSIS_PROVIDER": "ghidra",
+        "GHIDRA_INSTALL_DIR": "/home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC",
+        "JAVA_HOME": "/home/rodrigosimon/tools/jdk-21.0.13+9",
+        "REA_GHIDRA_LANGUAGE_ID": "PowerPC:BE:64:64-32addr",
+        "REA_GHIDRA_DISABLED_ANALYZERS": "Stack,PowerPC Constant Reference Analyzer,Function ID,Apply Data Archives,Decompiler Switch Analysis,Call Convention ID",
+        "REA_GHIDRA_STARTUP_TIMEOUT_MS": "300000"
+      },
+      "ambient_environment": "unknown",
+      "filesystem_observation_paths": [],
+      "terminal": {
+        "columns": 80,
+        "rows": 24,
+        "scrollback": 1000
+      },
+      "events": [],
+      "timeout_ms": 415000,
+      "idle_timeout_ms": 415000,
+      "settle_ms": 100,
+      "finalization_ms": 5000,
+      "limits": {
+        "output_bytes": 12000,
+        "files": 10000,
+        "file_bytes": 10000000,
+        "processes": 1000,
+        "filesystem_depth": 16
+      },
+      "normalization": {
+        "paths": false,
+        "pids": true,
+        "ports": true,
+        "time_bucket_ms": 10,
+        "patterns": []
+      },
+      "terminal_observation_version": "deferred-rendered-journal-v1",
+      "pid_normalization_version": "sampled-identifiers-v2",
+      "port_normalization_version": "contextual-endpoints-v3",
+      "rendered_line_format": "trailing-spaces-trimmed-v1"
+    },
+    "full_scenario_sha256": "97bc3e446186dffaedcc6470a68362cc5015258d7e371d547753b7c28546f150",
+    "comparison_contract_sha256": "da28f6b760edbcec157680a5b8ab3e13836eb2fc2ed67ee60ef7320ef0beabd2",
+    "selected_executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+    "executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+    "executable_identity": {
+      "state": "path_metadata_unchanged",
+      "reason": null
+    },
+    "normalization_sha256": "5c58aa1aa890197f15f9c59ef755d01120e6e07f356fa1ef2f20787e63b6fa87"
+  },
+  "cleanup_retry": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"result\":null}"
+      }
+    ],
+    "structuredContent": {
+      "result": null
+    }
+  },
+  "interpretation": "Pass 4 was interrupted by its controller timeout. File/journal progress survives; no successful decompile_all result was returned. Exact capture cleanup owner was retried through close_binary and returned result null."
+}

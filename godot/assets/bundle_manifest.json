@@ -1,0 +1,17 @@
+{
+  "techniques": 1710,
+  "cage": {
+    "parts": 29,
+    "meshes": 248,
+    "colliders": 9,
+    "textures": 43,
+    "glb_bytes": 852008
+  },
+  "fighter_001": {
+    "meshes": 28,
+    "bones": 167,
+    "clips": 182,
+    "textures": 0,
+    "glb_bytes": 3210904
+  }
+}

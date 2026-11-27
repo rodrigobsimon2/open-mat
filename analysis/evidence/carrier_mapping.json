@@ -1,0 +1,108 @@
+{
+  "sha256": "46c1cfeca5078048e0a9652e6a6d7e8aaa24fb61b4dd3a9e35742b33dfda61b5",
+  "base": 2181038080,
+  "entry": 2185002600,
+  "source_layout": "XEX expanded memory image; use RVA, NOT PE PointerToRawData",
+  "excluded": "PE sections with IMAGE_SCN_MEM_DISCARDABLE",
+  "segments": [
+    {
+      "name": ".rdata",
+      "virtual_size": 1811836,
+      "rva": 1536,
+      "raw_size": 1811968,
+      "raw_offset": 1536,
+      "flags": 1073741888,
+      "elf_offset": 4096
+    },
+    {
+      "name": ".pdata",
+      "virtual_size": 377160,
+      "rva": 1813504,
+      "raw_size": 377344,
+      "raw_offset": 1813504,
+      "flags": 1073741888,
+      "elf_offset": 1815932
+    },
+    {
+      "name": "BINKCONS",
+      "virtual_size": 10528,
+      "rva": 2190848,
+      "raw_size": 10752,
+      "raw_offset": 2190848,
+      "flags": 1073741888,
+      "elf_offset": 2193092
+    },
+    {
+      "name": ".text",
+      "virtual_size": 16960580,
+      "rva": 2228224,
+      "raw_size": 16961024,
+      "raw_offset": 2201600,
+      "flags": 1610612768,
+      "elf_offset": 2203620
+    },
+    {
+      "name": "BINK",
+      "virtual_size": 65456,
+      "rva": 19189248,
+      "raw_size": 65536,
+      "raw_offset": 19162624,
+      "flags": 1610612768,
+      "elf_offset": 19164200
+    },
+    {
+      "name": "BINKBSS",
+      "virtual_size": 17568,
+      "rva": 19267584,
+      "raw_size": 0,
+      "raw_offset": 0,
+      "flags": 3221225600,
+      "elf_offset": 19229656
+    },
+    {
+      "name": ".data",
+      "virtual_size": 3440476,
+      "rva": 19285504,
+      "raw_size": 989184,
+      "raw_offset": 19228160,
+      "flags": 3221225536,
+      "elf_offset": 19247224
+    },
+    {
+      "name": ".XBMOVIE",
+      "virtual_size": 12,
+      "rva": 22726144,
+      "raw_size": 512,
+      "raw_offset": 20217344,
+      "flags": 3221225536,
+      "elf_offset": 22687700
+    },
+    {
+      "name": ".tls",
+      "virtual_size": 21,
+      "rva": 22726656,
+      "raw_size": 512,
+      "raw_offset": 20217856,
+      "flags": 3221225536,
+      "elf_offset": 22687712
+    },
+    {
+      "name": "BINKDATA",
+      "virtual_size": 15732,
+      "rva": 22727168,
+      "raw_size": 15872,
+      "raw_offset": 20218368,
+      "flags": 3221225536,
+      "elf_offset": 22687733
+    },
+    {
+      "name": ".idata",
+      "virtual_size": 1260,
+      "rva": 22806528,
+      "raw_size": 1536,
+      "raw_offset": 20234752,
+      "flags": 3221225536,
+      "elf_offset": 22703465
+    }
+  ]
+}

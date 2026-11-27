@@ -1,0 +1,112 @@
+{
+  "date": "2026-11-24",
+  "scope": "turtle anatomical side and headlock return",
+  "reused_ghidra_evidence": [
+    "ev_c2e09d6b845e742dbaf627dd203e05fce3966737d0ffb3aac9c6d74276a02312",
+    "ev_c90c1a7dae75279a5a0eb62c98664575236b2c35d1b737ee7fcca59a2540ed52"
+  ],
+  "addresses": [
+    "0x82c644b0",
+    "0x82c63b10"
+  ],
+  "native_end_events": [
+    {
+      "clip": "HM200_00",
+      "frame": 60,
+      "keys": [
+        2090,
+        2091
+      ],
+      "positions": [
+        "M10",
+        "M10"
+      ]
+    },
+    {
+      "clip": "HM201_00",
+      "frame": 60,
+      "keys": [
+        2091,
+        2090
+      ],
+      "positions": [
+        "M10",
+        "M10"
+      ]
+    },
+    {
+      "clip": "HR200_00",
+      "frame": 89,
+      "keys": [
+        2091,
+        2090
+      ],
+      "positions": [
+        "M10",
+        "M10"
+      ]
+    },
+    {
+      "clip": "HR201_00",
+      "frame": 89,
+      "keys": [
+        2090,
+        2091
+      ],
+      "positions": [
+        "M10",
+        "M10"
+      ]
+    },
+    {
+      "clip": "HT200_00",
+      "frame": 76,
+      "keys": [
+        1200,
+        1201
+      ],
+      "positions": [
+        "M05",
+        "M05"
+      ]
+    }
+  ],
+  "pose_observations": {
+    "HM200_A_pelvis": [
+      0.31248,
+      0.38102,
+      1.08186
+    ],
+    "HM201_A_pelvis": [
+      -0.34116,
+      0.38102,
+      1.08186
+    ],
+    "B_pelvis": [
+      0,
+      0.2642,
+      0.88046
+    ],
+    "A_head_y_both": 0.4708,
+    "B_head_y_both": 0.143,
+    "HT000_00_01_02_same_start_side": true
+  },
+  "source_mpcs": {
+    "common_e.mpc": "2c1351743eda8c24210020fa0296e41fb999fc45654da6081d63399d76ec54b4",
+    "common_f.mpc": "253058b0530094e0bed0106ed8573d6aa5dcbc99f10f6ac1f1f8498efa40ca02"
+  },
+  "derived_manifest": "godot/assets/turtle/turtle_mirrored.json",
+  "tests": {
+    "godot_checks": 1578,
+    "python_tests": 1,
+    "failed": 0,
+    "real_skinned_vertex_double_reflection": true
+  },
+  "limitations": [
+    "Static original motion and table evidence; Xbox 360 game not executed.",
+    "Reflected anatomy is a prototype adaptation, not a discovered native left idle.",
+    "L3 reverse HT200 return is prototype navigation.",
+    "Visual validation pending operator."
+  ],
+  "bind_axes_observation": "Direct raw bone reflection differs from target bind axes by PI for arms, legs and head. Corrected by reflecting deformation relative to source global rest and applying target global rest."
+}

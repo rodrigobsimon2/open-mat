@@ -1,0 +1,72 @@
+{
+  "expected": {
+    "authority": "raw bytes of extracted/default.memory.bin; no decoder",
+    "source_memory_sha256": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+    "carrier_sha256": "12b85778ae5c3df1f9314303fb860de8128a900854a8730b08111ade6bdde59d",
+    "language_id": "PowerPC:BE:64:Xenon",
+    "cases": [
+      {
+        "entry": "0x82efd4c4",
+        "blr": "0x82efd6c4",
+        "total_bytes": 516,
+        "role": "savevmx_64 candidate"
+      },
+      {
+        "entry": "0x82efd75c",
+        "blr": "0x82efd95c",
+        "total_bytes": 516,
+        "role": "restvmx_64 candidate"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "entry": "0x82efd4c4",
+      "evidence_id": "ev_89b769acddf0b42b7e994aca52c21fc235d7b074fbf5371c3dbdc459eab0708e",
+      "evidence_path": "analysis/preparation_audit/xenon_probe/0x82efd4c4.evidence.json",
+      "evidence_sha256": "56d1d425e5f24d25a9fb5c6e984e0786db9aa44bc1cf564ed8fb4c2b51409f19",
+      "language_id": "PowerPC:BE:64:Xenon",
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x82efd4c4",
+            "end": "0x82efd6c7"
+          }
+        ],
+        "total_bytes": 516,
+        "span_bytes": 516,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "has_halt_baddata": false,
+      "expected_total_bytes": 516,
+      "body_matches_expected": true
+    },
+    {
+      "entry": "0x82efd75c",
+      "evidence_id": "ev_e4177d8fd4b74178d6f84758494b9cc80636eaed0fbb99d4b5e3e9f98e0450b1",
+      "evidence_path": "analysis/preparation_audit/xenon_probe/0x82efd75c.evidence.json",
+      "evidence_sha256": "b220159fd6283b35b7b17122a88320b40b8c9ef92345932f9483646026e08e2b",
+      "language_id": "PowerPC:BE:64:Xenon",
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x82efd75c",
+            "end": "0x82efd95f"
+          }
+        ],
+        "total_bytes": 516,
+        "span_bytes": 516,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "has_halt_baddata": false,
+      "expected_total_bytes": 516,
+      "body_matches_expected": true
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+extends SceneTree
+## Deterministic checks of no-gi attribute/effort adaptations and stamina coupling.
+
+const ATTRIBUTES: Script = preload("res://grappling/grappling_attributes.gd")
+const EFFORT: Script = preload("res://grappling/grappling_effort.gd")
+
+var _passed: int = 0
+var _failures: int = 0
+
+
+func _init() -> void:
+	_test_rating_bounds()
+	_test_submission_scores()
+	_test_transition_scores()
+	_test_conditioning()
+	_test_effort_costs()
+	_test_recovery_and_drain()
+	_test_two_tier_integration()
+	print("Godot attribute tests: %d passed, %d failed" % [_passed, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failures += 1
+	push_error("FAIL: %s" % message)
+
+
+func _test_rating_bounds() -> void:
+	var ratings: GrapplingAttributes = ATTRIBUTES.new()
+	var names: PackedStringArray = [
+		"strength", "fight_iq", "submission_offense", "submission_defense",
+		"grappling_offense", "grappling_defense", "cardio"
+	]
+	for field: String in names:
+		ratings.set(field, 150.0)
+		_expect(float(ratings.get(field)) == 100.0, "%s caps at 100" % field)
+		ratings.set(field, -5.0)
+		_expect(float(ratings.get(field)) == 0.0, "%s floors at zero" % field)
+		ratings.set(field, NAN)
+		_expect(float(ratings.get(field)) == 50.0, "%s rejects NaN through neutral fallback" % field)
+	_expect(ATTRIBUTES.bounded_rating(INF) == 50.0, "infinite rating normalizes")
+	_expect(ATTRIBUTES.bounded_rating(73.0) == 73.0, "valid rating survives normalization")
+
+
+func _test_submission_scores() -> void:
+	var ratings: GrapplingAttributes = ATTRIBUTES.new()
+	_expect(is_equal_approx(ratings.submission_attack_score(1.0), 0.5), "neutral attack score")
+	_expect(is_equal_approx(ratings.submission_defense_score(0.5), 0.25), "stamina scales defense")
+	_expect(ratings.submission_attack_score(0.0) == 0.0, "zero stamina removes initial attack score")
+	_expect(ratings.submission_defense_score(NAN) == 0.0, "nonfinite stamina cannot produce NaN")
+	_expect(ratings.submission_attack_score(2.0) == 0.5, "stamina ratio caps at one")
+	_expect(ratings.submission_defense_score(-1.0) == 0.0, "negative stamina clamps")
+	ratings.submission_offense = 100.0
+	_expect(ratings.submission_attack_score(1.0) > 0.5, "offensive technique increases attack score")
+	_expect(is_equal_approx(ratings.submission_defense_score(1.0), 0.5), "offense does not silently improve defense")
+	ratings.submission_defense = 100.0
+	_expect(ratings.submission_defense_score(1.0) > 0.5, "defensive technique increases defense score")
+	ratings.fight_iq = 100.0
+	ratings.strength = 100.0
+	_expect(is_equal_approx(ratings.submission_attack_score(1.0), 1.0), "maximum attack bounded at one")
+	_expect(is_equal_approx(ratings.submission_defense_score(1.0), 1.0), "maximum defense bounded at one")
+
+
+func _test_transition_scores() -> void:
+	var ratings: GrapplingAttributes = ATTRIBUTES.new()
+	_expect(is_equal_approx(ratings.transition_attack_score(), 0.5), "neutral transition attack")
+	_expect(is_equal_approx(ratings.transition_defense_score(), 0.5), "neutral transition defense")
+	ratings.grappling_offense = 100.0
+	_expect(ratings.transition_attack_score() > 0.5, "passing technique improves attack")
+	_expect(is_equal_approx(ratings.transition_defense_score(), 0.5), "passing technique does not improve defense")
+	ratings.grappling_defense = 100.0
+	_expect(ratings.transition_defense_score() > 0.5, "guard retention improves defense")
+	ratings.strength = 100.0
+	ratings.fight_iq = 100.0
+	_expect(is_equal_approx(ratings.transition_attack_score(), 1.0), "maximum transition attack")
+	_expect(is_equal_approx(ratings.transition_defense_score(), 1.0), "maximum transition defense")
+
+
+func _test_conditioning() -> void:
+	var ratings: GrapplingAttributes = ATTRIBUTES.new()
+	_expect(is_equal_approx(ratings.stamina_capacity(), 100.0), "neutral capacity equals original prototype pool")
+	_expect(is_equal_approx(ratings.endurance_factor(), 1.0), "neutral endurance leaves costs unchanged")
+	ratings.cardio = 0.0
+	_expect(is_equal_approx(ratings.stamina_capacity(), 80.0), "minimum cardio retains usable pool")
+	_expect(is_equal_approx(ratings.endurance_factor(), 0.75), "minimum endurance stays positive")
+	ratings.cardio = 100.0
+	_expect(is_equal_approx(ratings.stamina_capacity(), 120.0), "maximum cardio enlarges pool")
+	_expect(is_equal_approx(ratings.endurance_factor(), 1.25), "maximum endurance remains finite")
+
+
+func _test_effort_costs() -> void:
+	var ratings: GrapplingAttributes = ATTRIBUTES.new()
+	_expect(is_equal_approx(EFFORT.transition_cost(ratings), 5.0), "neutral transition cost")
+	_expect(is_equal_approx(EFFORT.defense_cost(ratings), 4.0), "neutral defensive cost")
+	_expect(EFFORT.transition_cost(ratings, -2.0) == 0.0, "negative costs cannot restore stamina")
+	_expect(EFFORT.defense_cost(ratings, INF) == 0.0, "nonfinite costs cannot corrupt stamina")
+	ratings.cardio = 100.0
+	ratings.fight_iq = 100.0
+	ratings.grappling_offense = 100.0
+	_expect(is_equal_approx(EFFORT.transition_cost(ratings), 3.75), "efficient transitions spend less")
+	ratings.grappling_defense = 100.0
+	ratings.strength = 100.0
+	_expect(is_equal_approx(EFFORT.defense_cost(ratings), 3.0), "efficient defense spends less")
+	_expect(is_equal_approx(EFFORT.max_stamina_drain_ratio(ratings, 0.008), 0.006), "cardio reduces ceiling erosion")
+	_expect(EFFORT.max_stamina_drain_ratio(ratings, NAN) == 0.0, "nonfinite erosion is rejected")
+
+
+func _test_recovery_and_drain() -> void:
+	var ratings: GrapplingAttributes = ATTRIBUTES.new()
+	_expect(is_equal_approx(EFFORT.regeneration_rate(ratings), 8.0), "neutral recovery eight points per second")
+	_expect(EFFORT.regeneration_rate(ratings, true) == 0.0, "no free recovery during active grappling")
+	_expect(is_equal_approx(EFFORT.submission_drain_rate(ratings, true), 1.8), "neutral attacking effort")
+	_expect(is_equal_approx(EFFORT.submission_drain_rate(ratings, false), 1.4), "neutral defending effort")
+	ratings.cardio = 100.0
+	_expect(EFFORT.regeneration_rate(ratings) > 8.0, "cardio improves resting recovery")
+	_expect(EFFORT.submission_drain_rate(ratings, true) < 1.8, "cardio reduces submission fatigue")
+	ratings.cardio = 0.0
+	_expect(EFFORT.submission_drain_rate(ratings, false) > 1.4, "low cardio increases defensive fatigue")
+
+
+func _test_two_tier_integration() -> void:
+	var ratings: GrapplingAttributes = ATTRIBUTES.new()
+	var pool: StaminaPool = StaminaPool.new(ratings.stamina_capacity())
+	pool.apply_drain(EFFORT.transition_cost(ratings), EFFORT.max_stamina_drain_ratio(ratings))
+	_expect(pool.current < pool.current_max, "transition consumes short-term stamina")
+	_expect(pool.current_max < pool.base_max, "transition also erodes long-term ceiling")
+	var previous: float = pool.current
+	pool.regenerate(1.0, EFFORT.regeneration_rate(ratings, true))
+	_expect(pool.current == previous, "active grappling cannot cancel expenditure through recovery")
+	pool.regenerate(100.0, EFFORT.regeneration_rate(ratings))
+	_expect(is_equal_approx(pool.current, pool.current_max), "rest fills only eroded ceiling")
+	_expect(pool.current < pool.base_max, "rest cannot erase long-term fatigue")

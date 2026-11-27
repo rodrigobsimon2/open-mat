@@ -1,0 +1,46 @@
+{
+  "authority": "static byte-pattern scan; not REA xrefs",
+  "code": [
+    {
+      "lis": "0x82ecf564",
+      "use": "0x82ecf56c",
+      "name": "game_x.mpc"
+    },
+    {
+      "lis": "0x82ed5ad4",
+      "use": "0x82ed5adc",
+      "name": "sys/tg_sub"
+    },
+    {
+      "lis": "0x82ed5e34",
+      "use": "0x82ed5e3c",
+      "name": "sys/posTbl"
+    },
+    {
+      "lis": "0x82ed5ed0",
+      "use": "0x82ed5ed8",
+      "name": "sys/special_pos"
+    },
+    {
+      "lis": "0x82ed5f64",
+      "use": "0x82ed5f6c",
+      "name": "sys/posMv"
+    },
+    {
+      "lis": "0x82ed5ff8",
+      "use": "0x82ed6000",
+      "name": "sys/posBackUp"
+    },
+    {
+      "lis": "0x82ed6094",
+      "use": "0x82ed60a0",
+      "name": "sys/IAdvTbl"
+    },
+    {
+      "lis": "0x82eeb81c",
+      "use": "0x82eeb824",
+      "name": "modecommon/SimulationSubmissionTable.bin"
+    }
+  ],
+  "data": []
+}

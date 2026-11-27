@@ -1,0 +1,38 @@
+{
+  "scope": "Operator-reported walking, north-south alignment, grounding, turtle and mount armbar corrections",
+  "previous_glb_sha256": "56577170f3b7ed9b8ad58a916f3c302682b34fde2030ec1947f6cd65209eaedf",
+  "glb_sha256": "8b27ace902e135a82d87b5638396f18bc2e5ec5e0d96403c1a4596360cbd169d",
+  "catalog_observations": {
+    "HM200_00": "GROUND_BACKSIDECTRL; endpoint matches HT000_00 (~0.1 cm mean landmark discrepancy)",
+    "HJ251_00": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A; endpoint matches LD000_00",
+    "HG200_00": "GROUND_NORTHSOUTHNORMAL; endpoint matches HQ000_00 (~1.2 cm)",
+    "HQ201_00": "GROUND_SIDECTRL; endpoint matches HG000_00 (~1.8 cm)"
+  },
+  "sources": [
+    "godot/assets/grappling_catalog.json",
+    "analysis/grappling_tables/position_tables.json"
+  ],
+  "presentation_choices": [
+    "planar least-squares fit over both torsos",
+    "shared grounding via primary YCX sphere surfaces",
+    "manual paired animation stepping on physics ticks",
+    "reverse HJ251_00 as prototype armbar release",
+    "world-space bone pose blending; canonical anchor changes are not tweened"
+  ],
+  "unknowns": [
+    "hardware DualSense input validation",
+    "human visual validation of contact and transitions"
+  ],
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "validation": {
+    "command": "./tools/test",
+    "python_tests_passed": 105,
+    "gdscript_rule_assertions_passed": 16,
+    "arena_assertions_passed": 520,
+    "routes": 53,
+    "ground_roundtrips": 3,
+    "max_torso_displacement_threshold_m_per_tick": 0.15,
+    "support_surface_margin_m": 0.002,
+    "operator_visual_approval": false
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "source": "DAT/chara/001/001.pac/all.tex/001_eyelash.dds",
+  "source_sha256": "70c5aefd26cf130052223dabe8602eda297a9d1eecdb42ca429fcd215ee6efeb",
+  "output_sha256": "e88a136405ae9e1ecb7e580b9d18d47d3a38cdca46cd30029e39216edf82b9de",
+  "original_file": "analysis/eye_assets/eyelash_diffuse_original.dds",
+  "original_sha256": "126d58eaf868b77c0e7d78ba3739ee15634720789294af889eb72547e98e213c",
+  "output_bytes": 174892,
+  "format": "RGBA8 DDS, 256x128, 4 original + derived mip levels",
+  "method": "MCT2 separate BC1 RGB/green-alpha planes, independent 19-bit-window LZX frames",
+  "generated_artwork": false,
+  "runtime_file": "eyelash_diffuse_runtime.dds",
+  "runtime_sha256": "e88a136405ae9e1ecb7e580b9d18d47d3a38cdca46cd30029e39216edf82b9de",
+  "runtime_mips": "4 original levels unchanged; smaller levels box-filtered from the last original level",
+  "visual_validation": "pending human operator"
+}

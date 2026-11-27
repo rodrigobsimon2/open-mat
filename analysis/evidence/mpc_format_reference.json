@@ -1,0 +1,7 @@
+{
+  "url": "https://aluigi.altervista.org/bms/ufc3.bms",
+  "author": "Luigi Auriemma",
+  "sha256": "ac1a0a4e51ede6c893dc5deaf43d75f3b9d0f0df0570423c6dfcf7e24159ef34",
+  "used_for": "Independent MPC table reader; 40-byte records, 32-byte allocation units, relative payload offsets. Raw leaves retained without wrapper decoding.",
+  "reference_capture_evidence": "ev_298dda9144a1057064f38f1fb0ad461807dd39acbe67caacd0aed6e8ace02199"
+}

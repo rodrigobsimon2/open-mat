@@ -1,0 +1,97 @@
+class_name MirrorBaker
+extends RefCounted
+## Bakes "mirror/<clip>" on first use for any paired clip, with the same exact
+## per-frame anatomical reflection as tools/build_turtle_side_library.gd. The
+## original mirrors any animation by side (0x82e98138/0x82d70ff8); a rigid pair
+## fit cannot. Baking runs on a hidden helper rig, never on the visible pose.
+## Example: MirrorBaker.ensure([fighter_a, fighter_b], "mirror/HG206_00")
+
+const PREFIX: String = "mirror/"
+const FPS: float = 60.0
+static var _helper: FighterRig
+
+
+static func ensure(rigs: Array[FighterRig], base: String) -> void:
+	if not base.begins_with(PREFIX) or rigs.is_empty():
+		return
+	for role: String in ["A", "B"]:
+		ensure_role(rigs, base, role)
+
+
+static func ensure_role(rigs: Array[FighterRig], base: String, role: String) -> bool:
+	## Bake one track of "mirror/<clip>"; true only when work was done.
+	var canonical: String = base.trim_prefix(PREFIX)
+	if rigs.is_empty() or not base.begins_with(PREFIX) or rigs[0].has_clip(base + "_" + role) or not rigs[0].has_clip(canonical + "_" + role):
+		return false
+	var baked: Animation = bake(rigs[0], canonical + "_" + role)
+	for rig: FighterRig in rigs:
+		_library(rig).add_animation(canonical + "_" + role, baked)
+	return true
+
+
+static func bake(source_rig: FighterRig, clip: String) -> Animation:
+	## clip may name a library ("footwork/AA700_00_A"); the helper keys it flat.
+	var helper: FighterRig = _helper_for(source_rig)
+	var library: AnimationLibrary = helper.anim_player.get_animation_library("")
+	var source: Animation = source_rig.anim_player.get_animation(clip)
+	var key: String = clip.replace("/", "__")
+	if library.has_animation(key):
+		library.remove_animation(key)
+	library.add_animation(key, source)
+	# Only bones the original animates are keyed: the ~143 helper bones (fat,
+	# twist, fingers, face) stay at their symmetric rest. Keying them mirrored
+	# left them on the wrong side forever ("collapsed" mesh, operator 24/11/2026).
+	var bones: PackedInt32Array = animated_bones(helper.skeleton, source)
+	var result: Animation = _empty_clip(helper.skeleton, source.length, bones)
+	for frame: int in range(roundi(source.length * FPS) + 1):
+		var time: float = minf(frame / FPS, source.length)
+		helper.skeleton.reset_bone_poses()
+		helper.pose_clip_at(key, false, time)
+		PairedMotionMirror.apply(helper.skeleton)
+		_insert_pose(result, helper.skeleton, time, bones)
+	return result
+
+
+static func animated_bones(skeleton: Skeleton3D, animation: Animation) -> PackedInt32Array:
+	## Bones with a track in the clip, plus their mirror partners.
+	var bones: Dictionary = {}
+	for track: int in range(animation.get_track_count()):
+		var path: NodePath = animation.track_get_path(track)
+		var bone: int = skeleton.find_bone(String(path.get_subname(0))) if path.get_subname_count() else -1
+		if bone >= 0:
+			bones[bone] = true
+			bones[maxi(skeleton.find_bone(PairedMotionMirror.opposite_bone(skeleton.get_bone_name(bone))), bone)] = true
+	var sorted: PackedInt32Array = PackedInt32Array(bones.keys())
+	sorted.sort()
+	return sorted
+
+
+static func _helper_for(rig: FighterRig) -> FighterRig:
+	if _helper == null or not is_instance_valid(_helper):
+		_helper = FighterRig.new()
+		_helper.visible = false
+		rig.get_tree().root.add_child(_helper)
+		_helper.setup(Color.WHITE)
+	return _helper
+
+
+static func _library(rig: FighterRig) -> AnimationLibrary:
+	if not rig.anim_player.has_animation_library("mirror"):
+		rig.anim_player.add_animation_library("mirror", AnimationLibrary.new())
+	return rig.anim_player.get_animation_library("mirror")
+
+
+static func _empty_clip(skeleton: Skeleton3D, length: float, bones: PackedInt32Array) -> Animation:
+	var result: Animation = Animation.new()
+	result.length = length
+	for bone: int in bones:
+		var path: NodePath = NodePath("Skeleton3D:" + skeleton.get_bone_name(bone))
+		result.track_set_path(result.add_track(Animation.TYPE_POSITION_3D), path)
+		result.track_set_path(result.add_track(Animation.TYPE_ROTATION_3D), path)
+	return result
+
+
+static func _insert_pose(animation: Animation, skeleton: Skeleton3D, time: float, bones: PackedInt32Array) -> void:
+	for index: int in range(bones.size()):
+		animation.position_track_insert_key(index * 2, time, skeleton.get_bone_pose_position(bones[index]))
+		animation.rotation_track_insert_key(index * 2 + 1, time, skeleton.get_bone_pose_rotation(bones[index]))

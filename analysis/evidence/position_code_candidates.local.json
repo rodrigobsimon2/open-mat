@@ -1,0 +1,216 @@
+[
+  {
+    "function": "0x82e09798",
+    "next_entry": "0x82e0a610",
+    "unique_strings": 35,
+    "candidates": [
+      {
+        "instruction": "0x82e09970",
+        "address": "0x82156a98",
+        "value": "RubberGuard_Clinch_LR_B"
+      },
+      {
+        "instruction": "0x82e09978",
+        "address": "0x82156a40",
+        "value": "RubberGuard_Clinch_R_B"
+      },
+      {
+        "instruction": "0x82e0997c",
+        "address": "0x82156a6c",
+        "value": "RubberGuard_Clinch_LR_A"
+      },
+      {
+        "instruction": "0x82e09988",
+        "address": "0x82156984",
+        "value": "ButterflyGuard_Clinch_A"
+      },
+      {
+        "instruction": "0x82e09994",
+        "address": "0x821569e4",
+        "value": "RubberGuard_Clinch_L_B"
+      },
+      {
+        "instruction": "0x82e099a0",
+        "address": "0x821569c4",
+        "value": "RubberGuard_Clinch_L_A"
+      },
+      {
+        "instruction": "0x82e099a4",
+        "address": "0x8215699c",
+        "value": "ButterflyGuard_Clinch_B"
+      },
+      {
+        "instruction": "0x82e099ac",
+        "address": "0x82156a10",
+        "value": "RubberGuard_Clinch_R_A"
+      },
+      {
+        "instruction": "0x82e09ad4",
+        "address": "0x821568fc",
+        "value": "Sprawl_B"
+      },
+      {
+        "instruction": "0x82e09ae8",
+        "address": "0x821568b8",
+        "value": "BackMount_FU_BT_LR_B"
+      },
+      {
+        "instruction": "0x82e09b00",
+        "address": "0x821568a0",
+        "value": "BackMount_FU_BT_LR_A"
+      },
+      {
+        "instruction": "0x82e09b08",
+        "address": "0x8215688c",
+        "value": "BackMount_FU_BT_R_B"
+      },
+      {
+        "instruction": "0x82e09b14",
+        "address": "0x8215683c",
+        "value": "BackMount_FU_LR_B"
+      },
+      {
+        "instruction": "0x82e09b54",
+        "address": "0x82156878",
+        "value": "BackMount_FU_BT_R_A"
+      },
+      {
+        "instruction": "0x82e09b64",
+        "address": "0x821568f0",
+        "value": "Sprawl_A"
+      },
+      {
+        "instruction": "0x82e09b74",
+        "address": "0x82156864",
+        "value": "BackMount_FU_BT_L_B"
+      },
+      {
+        "instruction": "0x82e09b90",
+        "address": "0x82156814",
+        "value": "BackMount_FU_R_B"
+      },
+      {
+        "instruction": "0x82e09c1c",
+        "address": "0x82156698",
+        "value": "HalfGuard_Clinch_L_B"
+      },
+      {
+        "instruction": "0x82e09c3c",
+        "address": "0x821566b0",
+        "value": "HalfGuard_Clinch_R_A"
+      },
+      {
+        "instruction": "0x82e09c54",
+        "address": "0x8215672c",
+        "value": "HalfGuard_Clinch_LR_B"
+      },
+      {
+        "instruction": "0x82e09c64",
+        "address": "0x821566d8",
+        "value": "HalfGuard_Clinch_LR_A"
+      },
+      {
+        "instruction": "0x82e09c68",
+        "address": "0x82156680",
+        "value": "HalfGuard_Clinch_L_A"
+      },
+      {
+        "instruction": "0x82e09c7c",
+        "address": "0x82156714",
+        "value": "HalfGuard_Clinch_R_B"
+      },
+      {
+        "instruction": "0x82e09ccc",
+        "address": "0x821567a0",
+        "value": "Mount_Clinch_A"
+      },
+      {
+        "instruction": "0x82e09d30",
+        "address": "0x82156778",
+        "value": "Mount_A"
+      },
+      {
+        "instruction": "0x82e09d34",
+        "address": "0x82156654",
+        "value": "OpenGuard_Clinch_A"
+      },
+      {
+        "instruction": "0x82e09d3c",
+        "address": "0x82156674",
+        "value": "OpenGuard_B"
+      },
+      {
+        "instruction": "0x82e09d48",
+        "address": "0x82156668",
+        "value": "OpenGuard_A"
+      },
+      {
+        "instruction": "0x82e09d94",
+        "address": "0x82156644",
+        "value": "HalfGuard_LR_B"
+      },
+      {
+        "instruction": "0x82e09d9c",
+        "address": "0x82156634",
+        "value": "HalfGuard_LR_A"
+      },
+      {
+        "instruction": "0x82e09da0",
+        "address": "0x82156624",
+        "value": "HalfGuard_R_B"
+      },
+      {
+        "instruction": "0x82e09da4",
+        "address": "0x82156614",
+        "value": "HalfGuard_R_A"
+      },
+      {
+        "instruction": "0x82e09da8",
+        "address": "0x82156604",
+        "value": "HalfGuard_L_B"
+      },
+      {
+        "instruction": "0x82e09dac",
+        "address": "0x821565f4",
+        "value": "HalfGuard_L_A"
+      },
+      {
+        "instruction": "0x82e09db0",
+        "address": "0x821565e0",
+        "value": "OpenGuard_Clinch_B"
+      }
+    ]
+  },
+  {
+    "function": "0x82e02588",
+    "next_entry": "0x82e02630",
+    "unique_strings": 5,
+    "candidates": [
+      {
+        "instruction": "0x82e025b0",
+        "address": "0x82155d54",
+        "value": "Failed_CounterGrapple"
+      },
+      {
+        "instruction": "0x82e025ec",
+        "address": "0x82155d24",
+        "value": "CounterGrapple_CatchToClince"
+      },
+      {
+        "instruction": "0x82e025f0",
+        "address": "0x82155d08",
+        "value": "CounterGrapple_KickCatch"
+      },
+      {
+        "instruction": "0x82e025f8",
+        "address": "0x82155ce8",
+        "value": "CounterGrapple_KickCatchToInput"
+      },
+      {
+        "instruction": "0x82e02600",
+        "address": "0x82155cd0",
+        "value": "CounterGrapple_KickCut"
+      }
+    ]
+  }
+]

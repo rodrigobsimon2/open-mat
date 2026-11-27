@@ -1,0 +1,36 @@
+class_name ExtraMotion
+extends RefCounted
+## Installs paired original clips exported by tools/export_paired_motion_library.py
+## onto a rig without re-exporting the fighter GLB.
+
+const LEG_LOCKS_PATH: String = "res://assets/motion_extra/leg_locks.res"
+const GUARD_PULL_PATH: String = "res://assets/motion_extra/guard_pull.res"
+const GUARD_ATTACKS_PATH: String = "res://assets/motion_extra/guard_attacks.res"
+const SINGLE_LEG_PATH: String = "res://assets/motion_extra/single_leg.res"
+const ORIGINAL_GRAPH_PATH: String = "res://assets/motion_extra/original_graph.res"
+const LIBRARY_PATHS: Array[String] = [LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH]
+
+
+static func install(rig: FighterRig, library_path: String) -> void:
+	## Example: ExtraMotion.install(arena.fighter_a, ExtraMotion.LEG_LOCKS_PATH).
+	var source: AnimationLibrary = load(library_path) as AnimationLibrary
+	if source == null:
+		push_error("ExtraMotion: missing library %s; run tools/export_paired_motion_library.py" % library_path)
+		return
+	var destination: AnimationLibrary = rig.anim_player.get_animation_library("")
+	for clip: StringName in source.get_animation_list():
+		# Libraries use the current YANM decoder, so they replace older GLB copies
+		# (LH000: 0x0004 channel missing in the GLB).
+		if destination.has_animation(clip):
+			destination.remove_animation(clip)
+		destination.add_animation(clip, source.get_animation(clip))
+	AnimationCycle.register_events(_manifest_events(library_path))
+
+
+static func _manifest_events(library_path: String) -> Dictionary:
+	var manifest_path: String = library_path.get_basename() + ".json"
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(manifest_path)) as Dictionary
+	if manifest == null:
+		push_error("ExtraMotion: unreadable manifest %s; expected JSON with 'events'" % manifest_path)
+		return {}
+	return manifest.get("events", {}) as Dictionary

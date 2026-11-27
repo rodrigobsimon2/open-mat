@@ -1,0 +1,398 @@
+{
+  "source": "analysis/positions_with_runtime/functions/0x82e09798.c",
+  "source_sha256": "f8feba4ed50531f436ec23ab6d8dc546c2e751d74d60a85585d823d4912864f3",
+  "method": "Derived contiguous 4-byte stack slots indexed by apcStack_29c for Now Position and Target Position; not original source enum declarations",
+  "evidence_file": "analysis/evidence/positions_runtime_export.stdout.json",
+  "labels": [
+    {
+      "index": 0,
+      "label": "OpenGuard_A",
+      "source_line": 190,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 1,
+      "label": "OpenGuard_B",
+      "source_line": 191,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 2,
+      "label": "OpenGuard_Clinch_A",
+      "source_line": 192,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 3,
+      "label": "OpenGuard_Clinch_B",
+      "source_line": 193,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 4,
+      "label": "HalfGuard_L_A",
+      "source_line": 194,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 5,
+      "label": "HalfGuard_L_B",
+      "source_line": 195,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 6,
+      "label": "HalfGuard_R_A",
+      "source_line": 196,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 7,
+      "label": "HalfGuard_R_B",
+      "source_line": 197,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 8,
+      "label": "HalfGuard_LR_A",
+      "source_line": 198,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 9,
+      "label": "HalfGuard_LR_B",
+      "source_line": 199,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 10,
+      "label": "HalfGuard_Clinch_L_A",
+      "source_line": 200,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 11,
+      "label": "HalfGuard_Clinch_L_B",
+      "source_line": 201,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 12,
+      "label": "HalfGuard_Clinch_R_A",
+      "source_line": 202,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 13,
+      "label": "HalfGuard_Clinch_R_B",
+      "source_line": 203,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 14,
+      "label": "HalfGuard_Clinch_LR_A",
+      "source_line": 204,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 15,
+      "label": "HalfGuard_Clinch_LR_B",
+      "source_line": 205,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 16,
+      "label": "SideControl_L_A",
+      "source_line": 206,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 17,
+      "label": "SideControl_L_B",
+      "source_line": 207,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 18,
+      "label": "SideControl_R_A",
+      "source_line": 208,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 19,
+      "label": "SideControl_R_B",
+      "source_line": 209,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 20,
+      "label": "SideControl_LR_A",
+      "source_line": 210,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 21,
+      "label": "SideControl_LR_B",
+      "source_line": 211,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 22,
+      "label": "Mount_A",
+      "source_line": 212,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 23,
+      "label": "Mount_B",
+      "source_line": 213,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 24,
+      "label": "Mount_Clinch_A",
+      "source_line": 214,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 25,
+      "label": "Mount_Clinch_B",
+      "source_line": 215,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 26,
+      "label": "BackMount_A",
+      "source_line": 216,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 27,
+      "label": "BackMount_B",
+      "source_line": 217,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 28,
+      "label": "BackMount_FU_L_A",
+      "source_line": 218,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 29,
+      "label": "BackMount_FU_L_B",
+      "source_line": 219,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 30,
+      "label": "BackMount_FU_R_A",
+      "source_line": 220,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 31,
+      "label": "BackMount_FU_R_B",
+      "source_line": 221,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 32,
+      "label": "BackMount_FU_LR_A",
+      "source_line": 223,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 33,
+      "label": "BackMount_FU_LR_B",
+      "source_line": 224,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 34,
+      "label": "BackMount_FU_BT_L_A",
+      "source_line": 225,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 35,
+      "label": "BackMount_FU_BT_L_B",
+      "source_line": 226,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 36,
+      "label": "BackMount_FU_BT_R_A",
+      "source_line": 222,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 37,
+      "label": "BackMount_FU_BT_R_B",
+      "source_line": 227,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 38,
+      "label": "BackMount_FU_BT_LR_A",
+      "source_line": 228,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 39,
+      "label": "BackMount_FU_BT_LR_B",
+      "source_line": 229,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 40,
+      "label": "NorthSouth_A",
+      "source_line": 230,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 41,
+      "label": "NorthSouth_B",
+      "source_line": 231,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 42,
+      "label": "Sprawl_A",
+      "source_line": 232,
+      "provenance": "raw string pointer referenced by REA pseudocode"
+    },
+    {
+      "index": 43,
+      "label": "Sprawl_B",
+      "source_line": 233,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 44,
+      "label": "BackSideControl_L_A",
+      "source_line": 234,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 45,
+      "label": "BackSideControl_L_B",
+      "source_line": 235,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 46,
+      "label": "BackSideControl_R_A",
+      "source_line": 236,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 47,
+      "label": "BackSideControl_R_B",
+      "source_line": 237,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 48,
+      "label": "BackSideControl_LR_A",
+      "source_line": 238,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 49,
+      "label": "BackSideControl_LR_B",
+      "source_line": 239,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 50,
+      "label": "ButterflyGuard_Clinch_A",
+      "source_line": 240,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 51,
+      "label": "ButterflyGuard_Clinch_B",
+      "source_line": 241,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 52,
+      "label": "RubberGuard_Clinch_L_A",
+      "source_line": 242,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 53,
+      "label": "RubberGuard_Clinch_L_B",
+      "source_line": 243,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 54,
+      "label": "RubberGuard_Clinch_R_A",
+      "source_line": 244,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 55,
+      "label": "RubberGuard_Clinch_R_B",
+      "source_line": 245,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 56,
+      "label": "RubberGuard_Clinch_LR_A",
+      "source_line": 246,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 57,
+      "label": "RubberGuard_Clinch_LR_B",
+      "source_line": 247,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 58,
+      "label": "Sallavery_L_A",
+      "source_line": 248,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 59,
+      "label": "Sallavery_L_B",
+      "source_line": 249,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 60,
+      "label": "Sallavery_R_A",
+      "source_line": 250,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 61,
+      "label": "Sallavery_R_B",
+      "source_line": 251,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 62,
+      "label": "Sallavery_LR_A",
+      "source_line": 252,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 63,
+      "label": "Sallavery_LR_B",
+      "source_line": 253,
+      "provenance": "REA pseudocode literal"
+    },
+    {
+      "index": 64,
+      "label": "Stand",
+      "source_line": 254,
+      "provenance": "REA pseudocode literal"
+    }
+  ]
+}

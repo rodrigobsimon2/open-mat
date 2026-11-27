@@ -1,0 +1,42 @@
+[
+  {
+    "path": "DAT/modecommon/test_sparring_setting.bin",
+    "sector": 381866,
+    "iso_offset": 1047941120,
+    "size": 48,
+    "attributes": 128,
+    "directory": false,
+    "sha256": "009204cc82d1d9e739c65cae704da7fc4d3be26dee75ab44aa1e945edf5b8ee0",
+    "header_hex": "53657474696e6700000000200000000b0000012c012d01f401f502ee02ef03e8"
+  },
+  {
+    "path": "DAT/modecommon/SimulationSubmissionTable.bin",
+    "sector": 381867,
+    "iso_offset": 1047943168,
+    "size": 1136,
+    "attributes": 128,
+    "directory": false,
+    "sha256": "216d68a98efc80c8cae6611d0ed8dd67e2022022ee77ea74074c0f74069f7c46",
+    "header_hex": "5355425f5441424c000004500000001c00000015e92062cc3c00000000000000"
+  },
+  {
+    "path": "DAT/modecommon/mode_common.bin",
+    "sector": 381868,
+    "iso_offset": 1047945216,
+    "size": 1936,
+    "attributes": 128,
+    "directory": false,
+    "sha256": "1f12c6014d17c2676e1eb7a71537ef28627c69a9ece535ed2fb90f5b5f5fceac",
+    "header_hex": "000000140000000a000000140000000a00000014000000140000000a0000000a"
+  },
+  {
+    "path": "DAT/modecommon/test_sparring_task.bin",
+    "sector": 381865,
+    "iso_offset": 1047939072,
+    "size": 256,
+    "attributes": 128,
+    "directory": false,
+    "sha256": "c622bd46404764155aa94e9769d42d5845d4b6da8129376be238c3e487d76cfb",
+    "header_hex": "5461736b00000000000000f00000001d000103e800070000000203e9000a0000"
+  }
+]

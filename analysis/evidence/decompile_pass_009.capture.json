@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "user cancelled MCP tool call"
+    }
+  ],
+  "isError": true
+}

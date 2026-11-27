@@ -1,0 +1,300 @@
+class_name FighterRig
+extends Node3D
+## Loads fighter_001.glb, attaches primary YCX bone spheres via BoneAttachment3D,
+## and exposes AnimationPlayer playback for paired A/B grappling clips.
+
+const FIGHTER_GLB_PATH: String = "res://assets/fighters/001/fighter_001.glb"
+const COLLIDERS_JSON_PATH: String = "res://assets/fighters/001/colliders.json"
+const EYE_DIFFUSE_PATH: String = "res://assets/fighters/001/eyes/eye_diffuse.dds"
+const EYELASH_DIFFUSE_PATH: String = "res://assets/fighters/001/eyes/eyelash_diffuse.dds"
+## The exporter labelled 001_t.ymx "teeth", but its single yVFighterEasy mesh is
+## the eyelash card: same height as the eyeballs (y -169..-167 cm), full 0..1 UVs.
+## Drawn opaque white it formed crescents on both lids (render scan 24/11/2026).
+const EYELASH_MESH_TAG: String = "teeth_yVFighterEasy"
+var anim_player: AnimationPlayer = null
+var skeleton: Skeleton3D = null
+var _contact_offsets: PackedVector3Array = PackedVector3Array()
+var _contact_radii: PackedFloat32Array = PackedFloat32Array()
+var _contact_bone_ids: PackedInt32Array = PackedInt32Array()
+var _suppress_finished: bool = false
+const POSE_BLEND: Script = preload("res://arena/fighter_pose_blend.gd")
+var pose_blend: FighterPoseBlend = POSE_BLEND.new()
+var foot_lock: FootLock = null  # standing footwork only; see FootLock.active()
+var _advancing_pose: bool = false
+var _completed_clip: String = ""
+var animation_cycle: AnimationCycle = AnimationCycle.new()
+var helper_bones: PackedInt32Array = PackedInt32Array()  # never keyed by any clip
+
+signal clip_finished(clip_name: String)
+
+
+func setup(tint: Color) -> void:
+	## Instantiate the rigged fighter GLB and attach YCX bone spheres.
+	var packed: PackedScene = load(FIGHTER_GLB_PATH) as PackedScene
+	if packed == null:
+		push_warning("FighterRig: could not load %s" % FIGHTER_GLB_PATH)
+		return
+	var root: Node3D = packed.instantiate() as Node3D
+	root.name = "ModelRoot"
+	add_child(root)
+	anim_player = _find_node_of_type(root, "AnimationPlayer") as AnimationPlayer
+	skeleton = _find_node_of_type(root, "Skeleton3D") as Skeleton3D
+	if anim_player != null:
+		anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		anim_player.animation_finished.connect(_on_animation_finished)
+	_apply_debug_tint(root, tint)
+	if skeleton != null:
+		_attach_ycx_spheres(skeleton)
+		helper_bones = _unkeyed_bones("AA000_00_A")
+
+
+func _on_animation_finished(anim_name: StringName) -> void:
+	if _suppress_finished:
+		return
+	if _advancing_pose:
+		_completed_clip = String(anim_name)
+		return
+	clip_finished.emit(String(anim_name))
+
+
+func snapshot_world_pose() -> Array[Transform3D]:
+	## Capture the visible pose before changing canonical clip coordinates.
+	return POSE_BLEND.snapshot(skeleton)
+
+
+func blend_from_world(poses: Array[Transform3D], seconds: float) -> void:
+	## Restore the old world pose at blend start; e.g. after north-south rebasing.
+	pose_blend.start(poses, seconds)
+	pose_blend.apply(skeleton, 0.0)
+
+
+func advance_pose(delta: float) -> void:
+	## Sample animation, blend the visible pose, then deliver any completion.
+	_advancing_pose = true
+	# Only the ~143 never-keyed helper bones (fat, twist, fingers, face) return to
+	# rest each frame, so an interrupted blend/mirror cannot leave them displaced.
+	# Keyed bones keep their pose: a finished one-shot is not re-applied by the
+	# player, and resetting them showed rest-pose frames (operator, 24/11/2026).
+	for bone: int in helper_bones:
+		skeleton.reset_bone_pose(bone)
+	animation_cycle.advance(self, delta)
+	pose_blend.apply(skeleton, delta)
+	if foot_lock != null:
+		foot_lock.apply(delta)
+	_advancing_pose = false
+	if _completed_clip != "":
+		var finished: String = _completed_clip
+		_completed_clip = ""
+		clip_finished.emit(finished)
+
+
+func _unkeyed_bones(reference_clip: String) -> PackedInt32Array:
+	## Bones without a track in the reference clip (all clips key the same 24 bones).
+	var keyed: Dictionary = {}
+	var animation: Animation = anim_player.get_animation(reference_clip) if has_clip(reference_clip) else null
+	if animation != null:
+		for track: int in range(animation.get_track_count()):
+			var path: NodePath = animation.track_get_path(track)
+			if path.get_subname_count():
+				keyed[String(path.get_subname(0))] = true
+	var bones: PackedInt32Array = PackedInt32Array()
+	for bone: int in range(skeleton.get_bone_count()):
+		if not keyed.has(skeleton.get_bone_name(bone)):
+			bones.append(bone)
+	return bones
+
+
+func list_clip_names() -> PackedStringArray:
+	if anim_player == null:
+		return PackedStringArray()
+	return anim_player.get_animation_list()
+
+
+func has_clip(clip_name: String) -> bool:
+	return anim_player != null and anim_player.has_animation(clip_name)
+
+
+func play_clip(clip_name: String, looped: bool = true, blend_sec: float = 0.22) -> bool:
+	if not has_clip(clip_name):
+		return false
+	animation_cycle.configure(anim_player, clip_name, looped)
+	if anim_player.current_animation == clip_name and anim_player.is_playing():
+		return true
+	anim_player.play(clip_name, blend_sec)
+	return true
+
+
+func current_clip() -> String:
+	return String(anim_player.assigned_animation) if anim_player != null else ""
+
+
+func current_position() -> float:
+	if anim_player == null or anim_player.assigned_animation == &"":
+		return 0.0
+	return anim_player.current_animation_position
+
+
+func pose_clip_at(clip_name: String, looped: bool, time_sec: float) -> void:
+	## Snap the skeleton to clip_name at time_sec without blending (used to measure).
+	if not has_clip(clip_name):
+		return
+	pose_blend.duration = 0.0
+	skeleton.reset_bone_poses()
+	_suppress_finished = true
+	animation_cycle.configure(anim_player, clip_name, looped)
+	anim_player.play(clip_name, 0.0)
+	anim_player.seek(time_sec, true)
+	_suppress_finished = false
+
+
+func restart_blended(clip_name: String, looped: bool, blend_sec: float) -> void:
+	## Play clip_name from frame 0 even if it just finished, blending in world space
+	## from the visible pose; e.g. chaining the same footwork step twice.
+	if not has_clip(clip_name):
+		return
+	var visible: Array[Transform3D] = snapshot_world_pose()
+	animation_cycle.configure(anim_player, clip_name, looped)
+	anim_player.play(clip_name, 0.0)
+	anim_player.seek(0.0, true)
+	blend_from_world(visible, blend_sec)
+
+
+func crossfade_to(clip_name: String, looped: bool, blend_sec: float, backwards: bool = false) -> void:
+	## Start clip_name blending from whatever pose is currently applied.
+	if not has_clip(clip_name):
+		return
+	animation_cycle.configure(anim_player, clip_name, looped)
+	anim_player.play(clip_name, blend_sec, -1.0 if backwards else 1.0, backwards)
+
+
+func get_bip_world_position() -> Vector3:
+	return get_bone_world_position("Bip")
+
+
+func get_pelvis_world_position() -> Vector3:
+	return get_bone_world_position("Bip Pelvis")
+
+
+func get_head_world_position() -> Vector3:
+	return get_bone_world_position("Bip Head")
+
+
+func get_bone_world_position(bone_name: String) -> Vector3:
+	if skeleton == null:
+		return global_position
+	var idx: int = skeleton.find_bone(bone_name)
+	if idx == -1:
+		return global_position
+	return skeleton.to_global(skeleton.get_bone_global_pose(idx).origin)
+
+
+func get_min_contact_world_y() -> float:
+	if skeleton == null or _contact_bone_ids.is_empty():
+		return global_position.y
+	var min_y: float = INF
+	for index: int in range(_contact_bone_ids.size()):
+		var bone_pose: Transform3D = skeleton.get_bone_global_pose(_contact_bone_ids[index])
+		var center: Vector3 = skeleton.to_global(bone_pose * _contact_offsets[index])
+		min_y = minf(min_y, center.y - _contact_radii[index])
+	return min_y
+
+
+func get_contact_world_spheres() -> Array[Vector4]:
+	## Current YCX contact volumes, shared by floor and cage constraints.
+	var spheres: Array[Vector4] = []
+	for index: int in range(_contact_bone_ids.size()):
+		var pose: Transform3D = skeleton.get_bone_global_pose(_contact_bone_ids[index])
+		var center: Vector3 = skeleton.to_global(pose * _contact_offsets[index])
+		spheres.append(Vector4(center.x, center.y, center.z, _contact_radii[index]))
+	return spheres
+
+
+func _attach_ycx_spheres(skel: Skeleton3D) -> void:
+	if not FileAccess.file_exists(COLLIDERS_JSON_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(COLLIDERS_JSON_PATH))
+	if not (parsed is Dictionary):
+		return
+	for item: Dictionary in parsed.get("primary_16", []):
+		var bname: String = str(item.get("bone_name", ""))
+		if bname == "" or skel.find_bone(bname) == -1:
+			continue
+		var attach: BoneAttachment3D = BoneAttachment3D.new()
+		attach.bone_name = bname
+		var area: Area3D = Area3D.new()
+		var col: CollisionShape3D = CollisionShape3D.new()
+		var sphere: SphereShape3D = SphereShape3D.new()
+		sphere.radius = maxf(float(item["size_m"][0]), 0.02)
+		col.shape = sphere
+		var pos: Array = item["position_m"]
+		col.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+		_contact_bone_ids.append(skel.find_bone(bname))
+		_contact_offsets.append(col.position)
+		_contact_radii.append(sphere.radius)
+		area.add_child(col)
+		attach.add_child(area)
+		skel.add_child(attach)
+
+
+func _apply_debug_tint(node: Node, shorts_color: Color) -> void:
+	if node is MeshInstance3D:
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		var mesh_name: String = mesh.mesh.resource_name if mesh.mesh != null else ""
+		mesh.material_override = _material_for(mesh_name, shorts_color)
+	for child: Node in node.get_children():
+		_apply_debug_tint(child, shorts_color)
+
+
+func _material_for(mesh_name: String, shorts_color: Color) -> StandardMaterial3D:
+	if "yVFighterEye" in mesh_name:
+		return _make_eye_material()
+	if EYELASH_MESH_TAG in mesh_name:
+		return _make_eyelash_material()
+	return _make_fighter_material(mesh_name, shorts_color)
+
+
+func _make_eyelash_material() -> StandardMaterial3D:
+	## Original 001_eyelash.dds: dark strands in alpha, transparent elsewhere.
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_texture = load(EYELASH_DIFFUSE_PATH) as Texture2D
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	material.roughness = 1.0
+	return material
+
+
+func _make_fighter_material(mesh_name: String, shorts_color: Color) -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	if "shorts_" in mesh_name:
+		material.albedo_color = shorts_color
+		material.roughness = 0.75
+	elif "yVMouthpiece" in mesh_name:
+		material.albedo_color = Color(0.92, 0.90, 0.88)
+		material.roughness = 0.35
+	else:
+		material.albedo_color = Color(0.82, 0.64, 0.52)
+		material.roughness = 0.65
+	return material
+
+
+func _make_eye_material() -> StandardMaterial3D:
+	## Original MCT2 diffuse decoded by tools/export_fighter_eye_assets.py.
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_texture = load(EYE_DIFFUSE_PATH) as Texture2D
+	# Generic PBR highlights are white even over a black diffuse pupil. At the
+	# gameplay camera scale they can obscure the recovered iris; use diffuse only.
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	material.roughness = 0.65
+	return material
+
+
+func _find_node_of_type(root: Node, type_name: String) -> Node:
+	if root.get_class() == type_name:
+		return root
+	for child: Node in root.get_children():
+		var found: Node = _find_node_of_type(child, type_name)
+		if found != null:
+			return found
+	return null

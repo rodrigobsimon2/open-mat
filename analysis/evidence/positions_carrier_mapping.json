@@ -1,0 +1,38 @@
+{
+  "scope": "Two candidate functions; original virtual addresses; entry changed to first candidate; omitted callees unresolved",
+  "sha256": "468dccc813f3842fa7c0035b8d86009215dbd14f8a6c6eac5e46891ae555eb42",
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "candidate",
+      "rva": 14718872,
+      "size": 3704,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2195756952
+    },
+    {
+      "name": "candidate",
+      "rva": 14689672,
+      "size": 168,
+      "flags": 1610612768,
+      "elf_offset": 5260112,
+      "address": 2195727752
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+[submodule "tools/rexglue-sdk"]
+	path = tools/rexglue-sdk
+	url = https://codeberg.org/GameRewrite/rexglue-u3-fork.git

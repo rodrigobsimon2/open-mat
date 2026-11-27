@@ -1,0 +1,150 @@
+{
+  "source_fighter_glb_sha256": "8b27ace902e135a82d87b5638396f18bc2e5ec5e0d96403c1a4596360cbd169d",
+  "source_motion": [
+    "extracted/DAT/motion/common_d.mpc",
+    "extracted/DAT/motion/common_f.mpc",
+    "extracted/DAT/motion/common_h.mpc"
+  ],
+  "source_motion_sha256": [
+    "a2c9dd1c369eec93cc2f0f9201c82efbf1e3eee8a1756eb8fd77538314be5ebf",
+    "253058b0530094e0bed0106ed8573d6aa5dcbc99f10f6ac1f1f8498efa40ca02",
+    "0f2ed9e3ed840bc2dc0afc3354c886137a8722ef1b923f69b69ad4693f840bae"
+  ],
+  "leaves": [
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G000/00A",
+      "sha256": "ee6b7c15317840fd1a671a7d20e86d26d79394900e1b41aec9c9a5e522c01379"
+    },
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G000/00B",
+      "sha256": "2cb65ada1fd545a7f6359496c3e8edca529ef210a11bf2705cb1d68d3cec57d5"
+    },
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G200/00A",
+      "sha256": "125a25d57169720ef2c30354e826131fb550ce3a7e0a98a5a63d9200044a25e0"
+    },
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G200/00B",
+      "sha256": "a53491a0515a870a1236e0fc3ffec987945a614eed788ab2eb222401f9241405"
+    },
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G203/00A",
+      "sha256": "ce6f6a43b1c5bb1b14697d10a971195d99a10a96bd7a8433268d272f2b84b678"
+    },
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G203/00B",
+      "sha256": "aee9cce2171951b34fa9537094e8732d14c20f620f4983efa7187213179ee546"
+    },
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G250/00A",
+      "sha256": "eaec648ffb100a53350cdae7255370cd9cad11236d5be81b81ba693e883b0b30"
+    },
+    {
+      "mpc": "common_d.mpc",
+      "leaf": "H/G250/00B",
+      "sha256": "e0b874dda263ba61f802080099595f0f2ed80783413ef4233799819f860021ba"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/R000/00A",
+      "sha256": "c8469ebbbc6f00887a51cf4e270e918f924c27adc394dfdfd0ff1f8dd593b86a"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/R000/00B",
+      "sha256": "730e73ab35f20421df64dee5e89c9938cba0c2fbf6810047604068f83d687086"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/R201/00A",
+      "sha256": "7156c80a94294804eba2e7ee5e3d6eb5b8db9922b52c99c32d57bbd215dbf592"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/R201/00B",
+      "sha256": "152f209a2b3ccbb7031c312056bf736d0e2825f288e105624348ecb0bc4e46a1"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T000/00A",
+      "sha256": "eada32de6e81df0c10bd7bfa6764bfdecc0a2681a2d852d7432791f1ed70447a"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T000/00B",
+      "sha256": "8bdcfd216771c28e5203db5edf75a192f4fab47435e45017984d3cb0a1028640"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T200/00A",
+      "sha256": "e4f37760a85df9a36c822e32ed25c981a13b80ed75a084f657dd362a35b303b3"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T200/00B",
+      "sha256": "404b6b8bebf41fa70ddc8463f2b1c33264c96d96a1c8702238262883110995b1"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T201/00A",
+      "sha256": "681b3af224b90060dd28cb4bec73d7c422c4b0354ad95df2adc201c1901ba5ef"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T201/00B",
+      "sha256": "4ba89d0035b1368955ade3a75ec9a60d95d9482640aff2df1e52daff07bcfc03"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T203/00A",
+      "sha256": "aa09cce362c7584ca73e1de7d50d2f456880a38271d841d86341f036f88bd1a8"
+    },
+    {
+      "mpc": "common_f.mpc",
+      "leaf": "H/T203/00B",
+      "sha256": "af36b1e3104ed3d2207f4e0f9356b99848ae8d9bef8171bdc4cbc5ca25069343"
+    },
+    {
+      "mpc": "common_h.mpc",
+      "leaf": "L/L000/00A",
+      "sha256": "d123e65dc30117e23bd7c707e1ab17c6d23e21091d8d4a8e32a52af751036e9b"
+    },
+    {
+      "mpc": "common_h.mpc",
+      "leaf": "L/L000/00B",
+      "sha256": "29ca1e9a3b30f827bf8f56c55d4b84647072d55c3ac5d40b94d5eaaf5443878b"
+    },
+    {
+      "mpc": "common_h.mpc",
+      "leaf": "L/L020/00A",
+      "sha256": "db622c3720670471eef74719551e724cbf864089262e38d0b129eb5449ee0260"
+    },
+    {
+      "mpc": "common_h.mpc",
+      "leaf": "L/L020/00B",
+      "sha256": "635df0196620622816ac10979d752003b223a3e31b81c180b8bdd16f5477a69a"
+    },
+    {
+      "mpc": "common_h.mpc",
+      "leaf": "L/L040/00A",
+      "sha256": "529b1c276aa18b6647003aca45e775b0f10f4b9723ee317db7074f5badf3ea44"
+    },
+    {
+      "mpc": "common_h.mpc",
+      "leaf": "L/L040/00B",
+      "sha256": "10d2b8d9c5ec97b2422a473813314b92fb284737df3dbf9340b1b6716f8c41da"
+    }
+  ],
+  "library_sha256": "bd8af20d2bb0968c9341b505f431eea1ac1aaa6d5f3ee024e3f4253432281046",
+  "conversion": "60Hz source samples; anatomical L/R swap; reflect global skin deformation S*Pose_j*Rest_j^-1*S then restore target Rest_i; positive bone/node parity",
+  "original_artwork_modified": false,
+  "derived_animation": true,
+  "visual_validation": "pending human operator"
+}

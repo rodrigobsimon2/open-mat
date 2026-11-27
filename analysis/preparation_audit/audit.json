@@ -1,0 +1,3605 @@
+{
+  "authority": "local-preparation-audit; not REA Evidence",
+  "source_sha256": "39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8",
+  "memory_sha256": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+  "carrier_sha256": "46c1cfeca5078048e0a9652e6a6d7e8aaa24fb61b4dd3a9e35742b33dfda61b5",
+  "decrypt_check": "AES-ECB unwrap of one 16-byte image key, AES-CBC payload; full expanded bytes equal existing memory image",
+  "encryption": 1,
+  "compression": 1,
+  "blocks": [
+    {
+      "stored_bytes": 20283392,
+      "zero_bytes": 2424832
+    },
+    {
+      "stored_bytes": 65536,
+      "zero_bytes": 32768
+    },
+    {
+      "stored_bytes": 491520,
+      "zero_bytes": 0
+    }
+  ],
+  "stored_bytes": 20840448,
+  "expanded_bytes": 23298048,
+  "security_image_size": 23330816,
+  "pe_size_of_image": 25527808,
+  "base": "0x82000000",
+  "entry": "0x823c7e68",
+  "sections": [
+    {
+      "name": ".rdata",
+      "virtual_address": "0x82000600",
+      "rva": "0x600",
+      "virtual_size": 1811836,
+      "raw_pointer": "0x600",
+      "raw_size": 1811968,
+      "flags": "0x40000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/00_rdata.bin",
+      "sha256": "740f460df2358dbc6b1f71854202282479a7cbe57c8f079722370901b412b187"
+    },
+    {
+      "name": ".pdata",
+      "virtual_address": "0x821bac00",
+      "rva": "0x1bac00",
+      "virtual_size": 377160,
+      "raw_pointer": "0x1bac00",
+      "raw_size": 377344,
+      "flags": "0x40000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/01_pdata.bin",
+      "sha256": "dbd22b61cb839d513aaea53fa57287a9abc2b5c51ebfcec738f79d9a92639f74"
+    },
+    {
+      "name": "BINKCONS",
+      "virtual_address": "0x82216e00",
+      "rva": "0x216e00",
+      "virtual_size": 10528,
+      "raw_pointer": "0x216e00",
+      "raw_size": 10752,
+      "flags": "0x40000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/02_BINKCONS.bin",
+      "sha256": "caa363bb3bf6b14a34c91c839629da2d7506a22e9e649d37439fdf31ad06dbfa"
+    },
+    {
+      "name": ".text",
+      "virtual_address": "0x82220000",
+      "rva": "0x220000",
+      "virtual_size": 16960580,
+      "raw_pointer": "0x219800",
+      "raw_size": 16961024,
+      "flags": "0x60000020",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/03_text.bin",
+      "sha256": "47a56c6981d41269a6917013d146b4c1c401e9003df941e79ad31d6df25e3ccd"
+    },
+    {
+      "name": "BINK",
+      "virtual_address": "0x8324ce00",
+      "rva": "0x124ce00",
+      "virtual_size": 65456,
+      "raw_pointer": "0x1246600",
+      "raw_size": 65536,
+      "flags": "0x60000020",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/04_BINK.bin",
+      "sha256": "e08583207a130e9c07dd2cf87a2126a18018be104dda4ee86930149d0044b7b7"
+    },
+    {
+      "name": "BINKBSS",
+      "virtual_address": "0x83260000",
+      "rva": "0x1260000",
+      "virtual_size": 17568,
+      "raw_pointer": "0x0",
+      "raw_size": 0,
+      "flags": "0xc0000080",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/05_BINKBSS.bin",
+      "sha256": "698d1eaf31a7e0d9003919048db76e7d8f360522aab4829f6fa40b1ffb76cbad"
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x83264600",
+      "rva": "0x1264600",
+      "virtual_size": 3440476,
+      "raw_pointer": "0x1256600",
+      "raw_size": 989184,
+      "flags": "0xc0000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/06_data.bin",
+      "sha256": "0f924798fced9a10b1d9b4c41d2fe400b4dc408333c2e23470948d5e66d6055c"
+    },
+    {
+      "name": ".XBMOVIE",
+      "virtual_address": "0x835ac600",
+      "rva": "0x15ac600",
+      "virtual_size": 12,
+      "raw_pointer": "0x1347e00",
+      "raw_size": 512,
+      "flags": "0xc0000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/07_XBMOVIE.bin",
+      "sha256": "2a44b8f1c527ae2c83d9721888de9cece3d43b83bd8341e6e5eda6b773bfc219"
+    },
+    {
+      "name": ".tls",
+      "virtual_address": "0x835ac800",
+      "rva": "0x15ac800",
+      "virtual_size": 21,
+      "raw_pointer": "0x1348000",
+      "raw_size": 512,
+      "flags": "0xc0000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/08_tls.bin",
+      "sha256": "c90232586b801f9558a76f2f963eccd831d9fe6775e4c8f1446b2331aa2132f2"
+    },
+    {
+      "name": "BINKDATA",
+      "virtual_address": "0x835aca00",
+      "rva": "0x15aca00",
+      "virtual_size": 15732,
+      "raw_pointer": "0x1348200",
+      "raw_size": 15872,
+      "flags": "0xc0000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/09_BINKDATA.bin",
+      "sha256": "25579fa07d523d46f266e66a7e34eac2bfa1c23cd18d4f0dfe752673d6a44811"
+    },
+    {
+      "name": ".XEXID",
+      "virtual_address": "0x835b0800",
+      "rva": "0x15b0800",
+      "virtual_size": 4,
+      "raw_pointer": "0x134c000",
+      "raw_size": 512,
+      "flags": "0xc2000040",
+      "discardable": true,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": null,
+      "extracted_path": "analysis/preparation_audit/sections/10_XEXID.bin",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "name": ".idata",
+      "virtual_address": "0x835c0000",
+      "rva": "0x15c0000",
+      "virtual_size": 1260,
+      "raw_pointer": "0x134c200",
+      "raw_size": 1536,
+      "flags": "0xc0000040",
+      "discardable": false,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": true,
+      "extracted_path": "analysis/preparation_audit/sections/11_idata.bin",
+      "sha256": "68f552dd202bbf9cb51408feed3a300dc6c02fced0b5ac75e5cb16081159d2ec"
+    },
+    {
+      "name": ".XBLD",
+      "virtual_address": "0x835d0000",
+      "rva": "0x15d0000",
+      "virtual_size": 336,
+      "raw_pointer": "0x134c800",
+      "raw_size": 512,
+      "flags": "0x42000040",
+      "discardable": true,
+      "fully_present_in_memory_image": true,
+      "carrier_bytes_match": null,
+      "extracted_path": "analysis/preparation_audit/sections/12_XBLD.bin",
+      "sha256": "01430180a13c234d01a5407a6ab17bb11e7a18cd28b66fdf98681093d6b3055b"
+    },
+    {
+      "name": ".reloc",
+      "virtual_address": "0x835d0200",
+      "rva": "0x15d0200",
+      "virtual_size": 1256144,
+      "raw_pointer": "0x134ca00",
+      "raw_size": 1256448,
+      "flags": "0x42000040",
+      "discardable": true,
+      "fully_present_in_memory_image": false,
+      "carrier_bytes_match": null,
+      "extracted_path": null,
+      "sha256": null
+    }
+  ],
+  "imports": [
+    {
+      "name": "xam.xex",
+      "header_offset": "0x36fc",
+      "table_size": 848,
+      "record_count": 202,
+      "records": [
+        {
+          "address": "0x82000600",
+          "record_type": 0,
+          "ordinal": 651,
+          "value": "0x28b"
+        },
+        {
+          "address": "0x8324bb44",
+          "record_type": 1,
+          "ordinal": 651,
+          "value": "0x100028b"
+        },
+        {
+          "address": "0x82000604",
+          "record_type": 0,
+          "ordinal": 977,
+          "value": "0x3d1"
+        },
+        {
+          "address": "0x8324bb54",
+          "record_type": 1,
+          "ordinal": 977,
+          "value": "0x10003d1"
+        },
+        {
+          "address": "0x82000608",
+          "record_type": 0,
+          "ordinal": 700,
+          "value": "0x2bc"
+        },
+        {
+          "address": "0x8324bb64",
+          "record_type": 1,
+          "ordinal": 700,
+          "value": "0x10002bc"
+        },
+        {
+          "address": "0x8200060c",
+          "record_type": 0,
+          "ordinal": 703,
+          "value": "0x2bf"
+        },
+        {
+          "address": "0x8324bb74",
+          "record_type": 1,
+          "ordinal": 703,
+          "value": "0x10002bf"
+        },
+        {
+          "address": "0x82000610",
+          "record_type": 0,
+          "ordinal": 725,
+          "value": "0x2d5"
+        },
+        {
+          "address": "0x8324bb84",
+          "record_type": 1,
+          "ordinal": 725,
+          "value": "0x10002d5"
+        },
+        {
+          "address": "0x82000614",
+          "record_type": 0,
+          "ordinal": 711,
+          "value": "0x2c7"
+        },
+        {
+          "address": "0x8324bb94",
+          "record_type": 1,
+          "ordinal": 711,
+          "value": "0x10002c7"
+        },
+        {
+          "address": "0x82000618",
+          "record_type": 0,
+          "ordinal": 715,
+          "value": "0x2cb"
+        },
+        {
+          "address": "0x8324bba4",
+          "record_type": 1,
+          "ordinal": 715,
+          "value": "0x10002cb"
+        },
+        {
+          "address": "0x8200061c",
+          "record_type": 0,
+          "ordinal": 714,
+          "value": "0x2ca"
+        },
+        {
+          "address": "0x8324bbb4",
+          "record_type": 1,
+          "ordinal": 714,
+          "value": "0x10002ca"
+        },
+        {
+          "address": "0x82000620",
+          "record_type": 0,
+          "ordinal": 503,
+          "value": "0x1f7"
+        },
+        {
+          "address": "0x8324bbc4",
+          "record_type": 1,
+          "ordinal": 503,
+          "value": "0x10001f7"
+        },
+        {
+          "address": "0x82000624",
+          "record_type": 0,
+          "ordinal": 526,
+          "value": "0x20e"
+        },
+        {
+          "address": "0x8324bbd4",
+          "record_type": 1,
+          "ordinal": 526,
+          "value": "0x100020e"
+        },
+        {
+          "address": "0x82000628",
+          "record_type": 0,
+          "ordinal": 528,
+          "value": "0x210"
+        },
+        {
+          "address": "0x8324bbe4",
+          "record_type": 1,
+          "ordinal": 528,
+          "value": "0x1000210"
+        },
+        {
+          "address": "0x8200062c",
+          "record_type": 0,
+          "ordinal": 531,
+          "value": "0x213"
+        },
+        {
+          "address": "0x8324bbf4",
+          "record_type": 1,
+          "ordinal": 531,
+          "value": "0x1000213"
+        },
+        {
+          "address": "0x82000630",
+          "record_type": 0,
+          "ordinal": 530,
+          "value": "0x212"
+        },
+        {
+          "address": "0x8324bc04",
+          "record_type": 1,
+          "ordinal": 530,
+          "value": "0x1000212"
+        },
+        {
+          "address": "0x82000634",
+          "record_type": 0,
+          "ordinal": 642,
+          "value": "0x282"
+        },
+        {
+          "address": "0x8324bc14",
+          "record_type": 1,
+          "ordinal": 642,
+          "value": "0x1000282"
+        },
+        {
+          "address": "0x82000638",
+          "record_type": 0,
+          "ordinal": 759,
+          "value": "0x2f7"
+        },
+        {
+          "address": "0x8324bc24",
+          "record_type": 1,
+          "ordinal": 759,
+          "value": "0x10002f7"
+        },
+        {
+          "address": "0x8200063c",
+          "record_type": 0,
+          "ordinal": 750,
+          "value": "0x2ee"
+        },
+        {
+          "address": "0x8324bc34",
+          "record_type": 1,
+          "ordinal": 750,
+          "value": "0x10002ee"
+        },
+        {
+          "address": "0x82000640",
+          "record_type": 0,
+          "ordinal": 522,
+          "value": "0x20a"
+        },
+        {
+          "address": "0x8324bc44",
+          "record_type": 1,
+          "ordinal": 522,
+          "value": "0x100020a"
+        },
+        {
+          "address": "0x82000644",
+          "record_type": 0,
+          "ordinal": 650,
+          "value": "0x28a"
+        },
+        {
+          "address": "0x8324bc54",
+          "record_type": 1,
+          "ordinal": 650,
+          "value": "0x100028a"
+        },
+        {
+          "address": "0x82000648",
+          "record_type": 0,
+          "ordinal": 551,
+          "value": "0x227"
+        },
+        {
+          "address": "0x8324bc64",
+          "record_type": 1,
+          "ordinal": 551,
+          "value": "0x1000227"
+        },
+        {
+          "address": "0x8200064c",
+          "record_type": 0,
+          "ordinal": 601,
+          "value": "0x259"
+        },
+        {
+          "address": "0x8324bc74",
+          "record_type": 1,
+          "ordinal": 601,
+          "value": "0x1000259"
+        },
+        {
+          "address": "0x82000650",
+          "record_type": 0,
+          "ordinal": 603,
+          "value": "0x25b"
+        },
+        {
+          "address": "0x8324bc84",
+          "record_type": 1,
+          "ordinal": 603,
+          "value": "0x100025b"
+        },
+        {
+          "address": "0x82000654",
+          "record_type": 0,
+          "ordinal": 602,
+          "value": "0x25a"
+        },
+        {
+          "address": "0x8324bc94",
+          "record_type": 1,
+          "ordinal": 602,
+          "value": "0x100025a"
+        },
+        {
+          "address": "0x82000658",
+          "record_type": 0,
+          "ordinal": 615,
+          "value": "0x267"
+        },
+        {
+          "address": "0x8324bca4",
+          "record_type": 1,
+          "ordinal": 615,
+          "value": "0x1000267"
+        },
+        {
+          "address": "0x8200065c",
+          "record_type": 0,
+          "ordinal": 610,
+          "value": "0x262"
+        },
+        {
+          "address": "0x8324bcb4",
+          "record_type": 1,
+          "ordinal": 610,
+          "value": "0x1000262"
+        },
+        {
+          "address": "0x82000660",
+          "record_type": 0,
+          "ordinal": 614,
+          "value": "0x266"
+        },
+        {
+          "address": "0x8324bcc4",
+          "record_type": 1,
+          "ordinal": 614,
+          "value": "0x1000266"
+        },
+        {
+          "address": "0x82000664",
+          "record_type": 0,
+          "ordinal": 604,
+          "value": "0x25c"
+        },
+        {
+          "address": "0x8324bcd4",
+          "record_type": 1,
+          "ordinal": 604,
+          "value": "0x100025c"
+        },
+        {
+          "address": "0x82000668",
+          "record_type": 0,
+          "ordinal": 613,
+          "value": "0x265"
+        },
+        {
+          "address": "0x8324bce4",
+          "record_type": 1,
+          "ordinal": 613,
+          "value": "0x1000265"
+        },
+        {
+          "address": "0x8200066c",
+          "record_type": 0,
+          "ordinal": 606,
+          "value": "0x25e"
+        },
+        {
+          "address": "0x8324bcf4",
+          "record_type": 1,
+          "ordinal": 606,
+          "value": "0x100025e"
+        },
+        {
+          "address": "0x82000670",
+          "record_type": 0,
+          "ordinal": 592,
+          "value": "0x250"
+        },
+        {
+          "address": "0x8324bd04",
+          "record_type": 1,
+          "ordinal": 592,
+          "value": "0x1000250"
+        },
+        {
+          "address": "0x82000674",
+          "record_type": 0,
+          "ordinal": 400,
+          "value": "0x190"
+        },
+        {
+          "address": "0x8324bd14",
+          "record_type": 1,
+          "ordinal": 400,
+          "value": "0x1000190"
+        },
+        {
+          "address": "0x82000678",
+          "record_type": 0,
+          "ordinal": 401,
+          "value": "0x191"
+        },
+        {
+          "address": "0x8324bd24",
+          "record_type": 1,
+          "ordinal": 401,
+          "value": "0x1000191"
+        },
+        {
+          "address": "0x8200067c",
+          "record_type": 0,
+          "ordinal": 402,
+          "value": "0x192"
+        },
+        {
+          "address": "0x8324bd34",
+          "record_type": 1,
+          "ordinal": 402,
+          "value": "0x1000192"
+        },
+        {
+          "address": "0x82000680",
+          "record_type": 0,
+          "ordinal": 408,
+          "value": "0x198"
+        },
+        {
+          "address": "0x8324bd44",
+          "record_type": 1,
+          "ordinal": 408,
+          "value": "0x1000198"
+        },
+        {
+          "address": "0x82000684",
+          "record_type": 0,
+          "ordinal": 732,
+          "value": "0x2dc"
+        },
+        {
+          "address": "0x8324bd54",
+          "record_type": 1,
+          "ordinal": 732,
+          "value": "0x10002dc"
+        },
+        {
+          "address": "0x82000688",
+          "record_type": 0,
+          "ordinal": 973,
+          "value": "0x3cd"
+        },
+        {
+          "address": "0x8324bd64",
+          "record_type": 1,
+          "ordinal": 973,
+          "value": "0x10003cd"
+        },
+        {
+          "address": "0x8200068c",
+          "record_type": 0,
+          "ordinal": 971,
+          "value": "0x3cb"
+        },
+        {
+          "address": "0x8324bd74",
+          "record_type": 1,
+          "ordinal": 971,
+          "value": "0x10003cb"
+        },
+        {
+          "address": "0x82000690",
+          "record_type": 0,
+          "ordinal": 425,
+          "value": "0x1a9"
+        },
+        {
+          "address": "0x8324bd84",
+          "record_type": 1,
+          "ordinal": 425,
+          "value": "0x10001a9"
+        },
+        {
+          "address": "0x82000694",
+          "record_type": 0,
+          "ordinal": 640,
+          "value": "0x280"
+        },
+        {
+          "address": "0x8324bd94",
+          "record_type": 1,
+          "ordinal": 640,
+          "value": "0x1000280"
+        },
+        {
+          "address": "0x82000698",
+          "record_type": 0,
+          "ordinal": 780,
+          "value": "0x30c"
+        },
+        {
+          "address": "0x8324cb64",
+          "record_type": 1,
+          "ordinal": 780,
+          "value": "0x100030c"
+        },
+        {
+          "address": "0x8200069c",
+          "record_type": 0,
+          "ordinal": 782,
+          "value": "0x30e"
+        },
+        {
+          "address": "0x8324cb54",
+          "record_type": 1,
+          "ordinal": 782,
+          "value": "0x100030e"
+        },
+        {
+          "address": "0x820006a0",
+          "record_type": 0,
+          "ordinal": 783,
+          "value": "0x30f"
+        },
+        {
+          "address": "0x8324cb44",
+          "record_type": 1,
+          "ordinal": 783,
+          "value": "0x100030f"
+        },
+        {
+          "address": "0x820006a4",
+          "record_type": 0,
+          "ordinal": 781,
+          "value": "0x30d"
+        },
+        {
+          "address": "0x8324cb34",
+          "record_type": 1,
+          "ordinal": 781,
+          "value": "0x100030d"
+        },
+        {
+          "address": "0x820006a8",
+          "record_type": 0,
+          "ordinal": 520,
+          "value": "0x208"
+        },
+        {
+          "address": "0x8324cb24",
+          "record_type": 1,
+          "ordinal": 520,
+          "value": "0x1000208"
+        },
+        {
+          "address": "0x820006ac",
+          "record_type": 0,
+          "ordinal": 1175,
+          "value": "0x497"
+        },
+        {
+          "address": "0x8324cb14",
+          "record_type": 1,
+          "ordinal": 1175,
+          "value": "0x1000497"
+        },
+        {
+          "address": "0x820006b0",
+          "record_type": 0,
+          "ordinal": 790,
+          "value": "0x316"
+        },
+        {
+          "address": "0x8324cb04",
+          "record_type": 1,
+          "ordinal": 790,
+          "value": "0x1000316"
+        },
+        {
+          "address": "0x820006b4",
+          "record_type": 0,
+          "ordinal": 791,
+          "value": "0x317"
+        },
+        {
+          "address": "0x8324caf4",
+          "record_type": 1,
+          "ordinal": 791,
+          "value": "0x1000317"
+        },
+        {
+          "address": "0x820006b8",
+          "record_type": 0,
+          "ordinal": 972,
+          "value": "0x3cc"
+        },
+        {
+          "address": "0x8324c7a4",
+          "record_type": 1,
+          "ordinal": 972,
+          "value": "0x10003cc"
+        },
+        {
+          "address": "0x820006bc",
+          "record_type": 0,
+          "ordinal": 2511,
+          "value": "0x9cf"
+        },
+        {
+          "address": "0x8324c794",
+          "record_type": 1,
+          "ordinal": 2511,
+          "value": "0x10009cf"
+        },
+        {
+          "address": "0x820006c0",
+          "record_type": 0,
+          "ordinal": 2513,
+          "value": "0x9d1"
+        },
+        {
+          "address": "0x8324c784",
+          "record_type": 1,
+          "ordinal": 2513,
+          "value": "0x10009d1"
+        },
+        {
+          "address": "0x820006c4",
+          "record_type": 0,
+          "ordinal": 743,
+          "value": "0x2e7"
+        },
+        {
+          "address": "0x8324c774",
+          "record_type": 1,
+          "ordinal": 743,
+          "value": "0x10002e7"
+        },
+        {
+          "address": "0x820006c8",
+          "record_type": 0,
+          "ordinal": 504,
+          "value": "0x1f8"
+        },
+        {
+          "address": "0x8324c764",
+          "record_type": 1,
+          "ordinal": 504,
+          "value": "0x10001f8"
+        },
+        {
+          "address": "0x820006cc",
+          "record_type": 0,
+          "ordinal": 431,
+          "value": "0x1af"
+        },
+        {
+          "address": "0x8324c754",
+          "record_type": 1,
+          "ordinal": 431,
+          "value": "0x10001af"
+        },
+        {
+          "address": "0x820006d0",
+          "record_type": 0,
+          "ordinal": 433,
+          "value": "0x1b1"
+        },
+        {
+          "address": "0x8324c744",
+          "record_type": 1,
+          "ordinal": 433,
+          "value": "0x10001b1"
+        },
+        {
+          "address": "0x820006d4",
+          "record_type": 0,
+          "ordinal": 435,
+          "value": "0x1b3"
+        },
+        {
+          "address": "0x8324c734",
+          "record_type": 1,
+          "ordinal": 435,
+          "value": "0x10001b3"
+        },
+        {
+          "address": "0x820006d8",
+          "record_type": 0,
+          "ordinal": 508,
+          "value": "0x1fc"
+        },
+        {
+          "address": "0x8324c724",
+          "record_type": 1,
+          "ordinal": 508,
+          "value": "0x10001fc"
+        },
+        {
+          "address": "0x820006dc",
+          "record_type": 0,
+          "ordinal": 34,
+          "value": "0x22"
+        },
+        {
+          "address": "0x8324c714",
+          "record_type": 1,
+          "ordinal": 34,
+          "value": "0x1000022"
+        },
+        {
+          "address": "0x820006e0",
+          "record_type": 0,
+          "ordinal": 27,
+          "value": "0x1b"
+        },
+        {
+          "address": "0x8324c704",
+          "record_type": 1,
+          "ordinal": 27,
+          "value": "0x100001b"
+        },
+        {
+          "address": "0x820006e4",
+          "record_type": 0,
+          "ordinal": 26,
+          "value": "0x1a"
+        },
+        {
+          "address": "0x8324c6f4",
+          "record_type": 1,
+          "ordinal": 26,
+          "value": "0x100001a"
+        },
+        {
+          "address": "0x820006e8",
+          "record_type": 0,
+          "ordinal": 24,
+          "value": "0x18"
+        },
+        {
+          "address": "0x8324c6e4",
+          "record_type": 1,
+          "ordinal": 24,
+          "value": "0x1000018"
+        },
+        {
+          "address": "0x820006ec",
+          "record_type": 0,
+          "ordinal": 22,
+          "value": "0x16"
+        },
+        {
+          "address": "0x8324c6d4",
+          "record_type": 1,
+          "ordinal": 22,
+          "value": "0x1000016"
+        },
+        {
+          "address": "0x820006f0",
+          "record_type": 0,
+          "ordinal": 20,
+          "value": "0x14"
+        },
+        {
+          "address": "0x8324c6c4",
+          "record_type": 1,
+          "ordinal": 20,
+          "value": "0x1000014"
+        },
+        {
+          "address": "0x820006f4",
+          "record_type": 0,
+          "ordinal": 18,
+          "value": "0x12"
+        },
+        {
+          "address": "0x8324c6b4",
+          "record_type": 1,
+          "ordinal": 18,
+          "value": "0x1000012"
+        },
+        {
+          "address": "0x820006f8",
+          "record_type": 0,
+          "ordinal": 15,
+          "value": "0xf"
+        },
+        {
+          "address": "0x8324c6a4",
+          "record_type": 1,
+          "ordinal": 15,
+          "value": "0x100000f"
+        },
+        {
+          "address": "0x820006fc",
+          "record_type": 0,
+          "ordinal": 14,
+          "value": "0xe"
+        },
+        {
+          "address": "0x8324c694",
+          "record_type": 1,
+          "ordinal": 14,
+          "value": "0x100000e"
+        },
+        {
+          "address": "0x82000700",
+          "record_type": 0,
+          "ordinal": 13,
+          "value": "0xd"
+        },
+        {
+          "address": "0x8324c684",
+          "record_type": 1,
+          "ordinal": 13,
+          "value": "0x100000d"
+        },
+        {
+          "address": "0x82000704",
+          "record_type": 0,
+          "ordinal": 12,
+          "value": "0xc"
+        },
+        {
+          "address": "0x8324c674",
+          "record_type": 1,
+          "ordinal": 12,
+          "value": "0x100000c"
+        },
+        {
+          "address": "0x82000708",
+          "record_type": 0,
+          "ordinal": 11,
+          "value": "0xb"
+        },
+        {
+          "address": "0x8324c664",
+          "record_type": 1,
+          "ordinal": 11,
+          "value": "0x100000b"
+        },
+        {
+          "address": "0x8200070c",
+          "record_type": 0,
+          "ordinal": 7,
+          "value": "0x7"
+        },
+        {
+          "address": "0x8324c654",
+          "record_type": 1,
+          "ordinal": 7,
+          "value": "0x1000007"
+        },
+        {
+          "address": "0x82000710",
+          "record_type": 0,
+          "ordinal": 6,
+          "value": "0x6"
+        },
+        {
+          "address": "0x8324c644",
+          "record_type": 1,
+          "ordinal": 6,
+          "value": "0x1000006"
+        },
+        {
+          "address": "0x82000714",
+          "record_type": 0,
+          "ordinal": 5,
+          "value": "0x5"
+        },
+        {
+          "address": "0x8324c634",
+          "record_type": 1,
+          "ordinal": 5,
+          "value": "0x1000005"
+        },
+        {
+          "address": "0x82000718",
+          "record_type": 0,
+          "ordinal": 4,
+          "value": "0x4"
+        },
+        {
+          "address": "0x8324c624",
+          "record_type": 1,
+          "ordinal": 4,
+          "value": "0x1000004"
+        },
+        {
+          "address": "0x8200071c",
+          "record_type": 0,
+          "ordinal": 3,
+          "value": "0x3"
+        },
+        {
+          "address": "0x8324c614",
+          "record_type": 1,
+          "ordinal": 3,
+          "value": "0x1000003"
+        },
+        {
+          "address": "0x82000720",
+          "record_type": 0,
+          "ordinal": 2,
+          "value": "0x2"
+        },
+        {
+          "address": "0x8324c604",
+          "record_type": 1,
+          "ordinal": 2,
+          "value": "0x1000002"
+        },
+        {
+          "address": "0x82000724",
+          "record_type": 0,
+          "ordinal": 1,
+          "value": "0x1"
+        },
+        {
+          "address": "0x8324c5f4",
+          "record_type": 1,
+          "ordinal": 1,
+          "value": "0x1000001"
+        },
+        {
+          "address": "0x82000728",
+          "record_type": 0,
+          "ordinal": 536,
+          "value": "0x218"
+        },
+        {
+          "address": "0x8324c5e4",
+          "record_type": 1,
+          "ordinal": 536,
+          "value": "0x1000218"
+        },
+        {
+          "address": "0x8200072c",
+          "record_type": 0,
+          "ordinal": 535,
+          "value": "0x217"
+        },
+        {
+          "address": "0x8324c5d4",
+          "record_type": 1,
+          "ordinal": 535,
+          "value": "0x1000217"
+        },
+        {
+          "address": "0x82000730",
+          "record_type": 0,
+          "ordinal": 590,
+          "value": "0x24e"
+        },
+        {
+          "address": "0x8324c5c4",
+          "record_type": 1,
+          "ordinal": 590,
+          "value": "0x100024e"
+        },
+        {
+          "address": "0x82000734",
+          "record_type": 0,
+          "ordinal": 591,
+          "value": "0x24f"
+        },
+        {
+          "address": "0x8324c5b4",
+          "record_type": 1,
+          "ordinal": 591,
+          "value": "0x100024f"
+        },
+        {
+          "address": "0x82000738",
+          "record_type": 0,
+          "ordinal": 310,
+          "value": "0x136"
+        },
+        {
+          "address": "0x8324c5a4",
+          "record_type": 1,
+          "ordinal": 310,
+          "value": "0x1000136"
+        },
+        {
+          "address": "0x8200073c",
+          "record_type": 0,
+          "ordinal": 309,
+          "value": "0x135"
+        },
+        {
+          "address": "0x8324c594",
+          "record_type": 1,
+          "ordinal": 309,
+          "value": "0x1000135"
+        },
+        {
+          "address": "0x82000740",
+          "record_type": 0,
+          "ordinal": 490,
+          "value": "0x1ea"
+        },
+        {
+          "address": "0x8324c584",
+          "record_type": 1,
+          "ordinal": 490,
+          "value": "0x10001ea"
+        },
+        {
+          "address": "0x82000744",
+          "record_type": 0,
+          "ordinal": 500,
+          "value": "0x1f4"
+        },
+        {
+          "address": "0x8324c574",
+          "record_type": 1,
+          "ordinal": 500,
+          "value": "0x10001f4"
+        },
+        {
+          "address": "0x82000748",
+          "record_type": 0,
+          "ordinal": 492,
+          "value": "0x1ec"
+        },
+        {
+          "address": "0x8324c564",
+          "record_type": 1,
+          "ordinal": 492,
+          "value": "0x10001ec"
+        },
+        {
+          "address": "0x8200074c",
+          "record_type": 0,
+          "ordinal": 538,
+          "value": "0x21a"
+        },
+        {
+          "address": "0x8324c554",
+          "record_type": 1,
+          "ordinal": 538,
+          "value": "0x100021a"
+        },
+        {
+          "address": "0x82000750",
+          "record_type": 0,
+          "ordinal": 537,
+          "value": "0x219"
+        },
+        {
+          "address": "0x8324c544",
+          "record_type": 1,
+          "ordinal": 537,
+          "value": "0x1000219"
+        },
+        {
+          "address": "0x82000754",
+          "record_type": 0,
+          "ordinal": 75,
+          "value": "0x4b"
+        },
+        {
+          "address": "0x8324c534",
+          "record_type": 1,
+          "ordinal": 75,
+          "value": "0x100004b"
+        },
+        {
+          "address": "0x82000758",
+          "record_type": 0,
+          "ordinal": 73,
+          "value": "0x49"
+        },
+        {
+          "address": "0x8324c524",
+          "record_type": 1,
+          "ordinal": 73,
+          "value": "0x1000049"
+        },
+        {
+          "address": "0x8200075c",
+          "record_type": 0,
+          "ordinal": 72,
+          "value": "0x48"
+        },
+        {
+          "address": "0x8324c514",
+          "record_type": 1,
+          "ordinal": 72,
+          "value": "0x1000048"
+        },
+        {
+          "address": "0x82000760",
+          "record_type": 0,
+          "ordinal": 71,
+          "value": "0x47"
+        },
+        {
+          "address": "0x8324c504",
+          "record_type": 1,
+          "ordinal": 71,
+          "value": "0x1000047"
+        },
+        {
+          "address": "0x82000764",
+          "record_type": 0,
+          "ordinal": 70,
+          "value": "0x46"
+        },
+        {
+          "address": "0x8324c4f4",
+          "record_type": 1,
+          "ordinal": 70,
+          "value": "0x1000046"
+        },
+        {
+          "address": "0x82000768",
+          "record_type": 0,
+          "ordinal": 69,
+          "value": "0x45"
+        },
+        {
+          "address": "0x8324c4e4",
+          "record_type": 1,
+          "ordinal": 69,
+          "value": "0x1000045"
+        },
+        {
+          "address": "0x8200076c",
+          "record_type": 0,
+          "ordinal": 66,
+          "value": "0x42"
+        },
+        {
+          "address": "0x8324c4d4",
+          "record_type": 1,
+          "ordinal": 66,
+          "value": "0x1000042"
+        },
+        {
+          "address": "0x82000770",
+          "record_type": 0,
+          "ordinal": 65,
+          "value": "0x41"
+        },
+        {
+          "address": "0x8324c4c4",
+          "record_type": 1,
+          "ordinal": 65,
+          "value": "0x1000041"
+        },
+        {
+          "address": "0x82000774",
+          "record_type": 0,
+          "ordinal": 63,
+          "value": "0x3f"
+        },
+        {
+          "address": "0x8324c4b4",
+          "record_type": 1,
+          "ordinal": 63,
+          "value": "0x100003f"
+        },
+        {
+          "address": "0x82000778",
+          "record_type": 0,
+          "ordinal": 62,
+          "value": "0x3e"
+        },
+        {
+          "address": "0x8324c4a4",
+          "record_type": 1,
+          "ordinal": 62,
+          "value": "0x100003e"
+        },
+        {
+          "address": "0x8200077c",
+          "record_type": 0,
+          "ordinal": 60,
+          "value": "0x3c"
+        },
+        {
+          "address": "0x8324c494",
+          "record_type": 1,
+          "ordinal": 60,
+          "value": "0x100003c"
+        },
+        {
+          "address": "0x82000780",
+          "record_type": 0,
+          "ordinal": 58,
+          "value": "0x3a"
+        },
+        {
+          "address": "0x8324c484",
+          "record_type": 1,
+          "ordinal": 58,
+          "value": "0x100003a"
+        },
+        {
+          "address": "0x82000784",
+          "record_type": 0,
+          "ordinal": 57,
+          "value": "0x39"
+        },
+        {
+          "address": "0x8324c474",
+          "record_type": 1,
+          "ordinal": 57,
+          "value": "0x1000039"
+        },
+        {
+          "address": "0x82000788",
+          "record_type": 0,
+          "ordinal": 54,
+          "value": "0x36"
+        },
+        {
+          "address": "0x8324c464",
+          "record_type": 1,
+          "ordinal": 54,
+          "value": "0x1000036"
+        },
+        {
+          "address": "0x8200078c",
+          "record_type": 0,
+          "ordinal": 52,
+          "value": "0x34"
+        },
+        {
+          "address": "0x8324c454",
+          "record_type": 1,
+          "ordinal": 52,
+          "value": "0x1000034"
+        },
+        {
+          "address": "0x82000790",
+          "record_type": 0,
+          "ordinal": 51,
+          "value": "0x33"
+        },
+        {
+          "address": "0x8324c444",
+          "record_type": 1,
+          "ordinal": 51,
+          "value": "0x1000033"
+        }
+      ]
+    },
+    {
+      "name": "xboxkrnl.exe",
+      "header_offset": "0x3a4c",
+      "table_size": 1460,
+      "record_count": 355,
+      "records": [
+        {
+          "address": "0x82000798",
+          "record_type": 0,
+          "ordinal": 430,
+          "value": "0x101ae"
+        },
+        {
+          "address": "0x8200079c",
+          "record_type": 0,
+          "ordinal": 299,
+          "value": "0x1012b"
+        },
+        {
+          "address": "0x8324c424",
+          "record_type": 1,
+          "ordinal": 299,
+          "value": "0x101012b"
+        },
+        {
+          "address": "0x820007a0",
+          "record_type": 0,
+          "ordinal": 403,
+          "value": "0x10193"
+        },
+        {
+          "address": "0x820007a4",
+          "record_type": 0,
+          "ordinal": 40,
+          "value": "0x10028"
+        },
+        {
+          "address": "0x8324c434",
+          "record_type": 1,
+          "ordinal": 40,
+          "value": "0x1010028"
+        },
+        {
+          "address": "0x820007a8",
+          "record_type": 0,
+          "ordinal": 342,
+          "value": "0x10156"
+        },
+        {
+          "address": "0x820007ac",
+          "record_type": 0,
+          "ordinal": 15,
+          "value": "0x1000f"
+        },
+        {
+          "address": "0x8324c414",
+          "record_type": 1,
+          "ordinal": 15,
+          "value": "0x101000f"
+        },
+        {
+          "address": "0x820007b0",
+          "record_type": 0,
+          "ordinal": 13,
+          "value": "0x1000d"
+        },
+        {
+          "address": "0x8324c404",
+          "record_type": 1,
+          "ordinal": 13,
+          "value": "0x101000d"
+        },
+        {
+          "address": "0x820007b4",
+          "record_type": 0,
+          "ordinal": 409,
+          "value": "0x10199"
+        },
+        {
+          "address": "0x8324c3f4",
+          "record_type": 1,
+          "ordinal": 409,
+          "value": "0x1010199"
+        },
+        {
+          "address": "0x820007b8",
+          "record_type": 0,
+          "ordinal": 407,
+          "value": "0x10197"
+        },
+        {
+          "address": "0x8324c3e4",
+          "record_type": 1,
+          "ordinal": 407,
+          "value": "0x1010197"
+        },
+        {
+          "address": "0x820007bc",
+          "record_type": 0,
+          "ordinal": 417,
+          "value": "0x101a1"
+        },
+        {
+          "address": "0x8324c3d4",
+          "record_type": 1,
+          "ordinal": 417,
+          "value": "0x10101a1"
+        },
+        {
+          "address": "0x820007c0",
+          "record_type": 0,
+          "ordinal": 218,
+          "value": "0x100da"
+        },
+        {
+          "address": "0x8324c3c4",
+          "record_type": 1,
+          "ordinal": 218,
+          "value": "0x10100da"
+        },
+        {
+          "address": "0x820007c4",
+          "record_type": 0,
+          "ordinal": 240,
+          "value": "0x100f0"
+        },
+        {
+          "address": "0x8324c3b4",
+          "record_type": 1,
+          "ordinal": 240,
+          "value": "0x10100f0"
+        },
+        {
+          "address": "0x820007c8",
+          "record_type": 0,
+          "ordinal": 241,
+          "value": "0x100f1"
+        },
+        {
+          "address": "0x8324c3a4",
+          "record_type": 1,
+          "ordinal": 241,
+          "value": "0x10100f1"
+        },
+        {
+          "address": "0x820007cc",
+          "record_type": 0,
+          "ordinal": 228,
+          "value": "0x100e4"
+        },
+        {
+          "address": "0x8324c394",
+          "record_type": 1,
+          "ordinal": 228,
+          "value": "0x10100e4"
+        },
+        {
+          "address": "0x820007d0",
+          "record_type": 0,
+          "ordinal": 231,
+          "value": "0x100e7"
+        },
+        {
+          "address": "0x8324c384",
+          "record_type": 1,
+          "ordinal": 231,
+          "value": "0x10100e7"
+        },
+        {
+          "address": "0x820007d4",
+          "record_type": 0,
+          "ordinal": 90,
+          "value": "0x1005a"
+        },
+        {
+          "address": "0x8324c374",
+          "record_type": 1,
+          "ordinal": 90,
+          "value": "0x101005a"
+        },
+        {
+          "address": "0x820007d8",
+          "record_type": 0,
+          "ordinal": 232,
+          "value": "0x100e8"
+        },
+        {
+          "address": "0x8324c364",
+          "record_type": 1,
+          "ordinal": 232,
+          "value": "0x10100e8"
+        },
+        {
+          "address": "0x820007dc",
+          "record_type": 0,
+          "ordinal": 239,
+          "value": "0x100ef"
+        },
+        {
+          "address": "0x8324c354",
+          "record_type": 1,
+          "ordinal": 239,
+          "value": "0x10100ef"
+        },
+        {
+          "address": "0x820007e0",
+          "record_type": 0,
+          "ordinal": 132,
+          "value": "0x10084"
+        },
+        {
+          "address": "0x8324c344",
+          "record_type": 1,
+          "ordinal": 132,
+          "value": "0x1010084"
+        },
+        {
+          "address": "0x820007e4",
+          "record_type": 0,
+          "ordinal": 320,
+          "value": "0x10140"
+        },
+        {
+          "address": "0x8324c334",
+          "record_type": 1,
+          "ordinal": 320,
+          "value": "0x1010140"
+        },
+        {
+          "address": "0x820007e8",
+          "record_type": 0,
+          "ordinal": 33,
+          "value": "0x10021"
+        },
+        {
+          "address": "0x8324c324",
+          "record_type": 1,
+          "ordinal": 33,
+          "value": "0x1010021"
+        },
+        {
+          "address": "0x820007ec",
+          "record_type": 0,
+          "ordinal": 247,
+          "value": "0x100f7"
+        },
+        {
+          "address": "0x8324c314",
+          "record_type": 1,
+          "ordinal": 247,
+          "value": "0x10100f7"
+        },
+        {
+          "address": "0x820007f0",
+          "record_type": 0,
+          "ordinal": 207,
+          "value": "0x100cf"
+        },
+        {
+          "address": "0x8324c304",
+          "record_type": 1,
+          "ordinal": 207,
+          "value": "0x10100cf"
+        },
+        {
+          "address": "0x820007f4",
+          "record_type": 0,
+          "ordinal": 197,
+          "value": "0x100c5"
+        },
+        {
+          "address": "0x8324c2f4",
+          "record_type": 1,
+          "ordinal": 197,
+          "value": "0x10100c5"
+        },
+        {
+          "address": "0x820007f8",
+          "record_type": 0,
+          "ordinal": 310,
+          "value": "0x10136"
+        },
+        {
+          "address": "0x8324c2e4",
+          "record_type": 1,
+          "ordinal": 310,
+          "value": "0x1010136"
+        },
+        {
+          "address": "0x820007fc",
+          "record_type": 0,
+          "ordinal": 238,
+          "value": "0x100ee"
+        },
+        {
+          "address": "0x8324c2d4",
+          "record_type": 1,
+          "ordinal": 238,
+          "value": "0x10100ee"
+        },
+        {
+          "address": "0x82000800",
+          "record_type": 0,
+          "ordinal": 283,
+          "value": "0x1011b"
+        },
+        {
+          "address": "0x8324c2c4",
+          "record_type": 1,
+          "ordinal": 283,
+          "value": "0x101011b"
+        },
+        {
+          "address": "0x82000804",
+          "record_type": 0,
+          "ordinal": 220,
+          "value": "0x100dc"
+        },
+        {
+          "address": "0x8324c2b4",
+          "record_type": 1,
+          "ordinal": 220,
+          "value": "0x10100dc"
+        },
+        {
+          "address": "0x82000808",
+          "record_type": 0,
+          "ordinal": 421,
+          "value": "0x101a5"
+        },
+        {
+          "address": "0x8324c2a4",
+          "record_type": 1,
+          "ordinal": 421,
+          "value": "0x10101a5"
+        },
+        {
+          "address": "0x8200080c",
+          "record_type": 0,
+          "ordinal": 83,
+          "value": "0x10053"
+        },
+        {
+          "address": "0x8324c294",
+          "record_type": 1,
+          "ordinal": 83,
+          "value": "0x1010053"
+        },
+        {
+          "address": "0x82000810",
+          "record_type": 0,
+          "ordinal": 204,
+          "value": "0x100cc"
+        },
+        {
+          "address": "0x8324c284",
+          "record_type": 1,
+          "ordinal": 204,
+          "value": "0x10100cc"
+        },
+        {
+          "address": "0x82000814",
+          "record_type": 0,
+          "ordinal": 151,
+          "value": "0x10097"
+        },
+        {
+          "address": "0x8324c274",
+          "record_type": 1,
+          "ordinal": 151,
+          "value": "0x1010097"
+        },
+        {
+          "address": "0x82000818",
+          "record_type": 0,
+          "ordinal": 252,
+          "value": "0x100fc"
+        },
+        {
+          "address": "0x8324c264",
+          "record_type": 1,
+          "ordinal": 252,
+          "value": "0x10100fc"
+        },
+        {
+          "address": "0x8200081c",
+          "record_type": 0,
+          "ordinal": 129,
+          "value": "0x10081"
+        },
+        {
+          "address": "0x8324c254",
+          "record_type": 1,
+          "ordinal": 129,
+          "value": "0x1010081"
+        },
+        {
+          "address": "0x82000820",
+          "record_type": 0,
+          "ordinal": 267,
+          "value": "0x1010b"
+        },
+        {
+          "address": "0x8324c244",
+          "record_type": 1,
+          "ordinal": 267,
+          "value": "0x101010b"
+        },
+        {
+          "address": "0x82000824",
+          "record_type": 0,
+          "ordinal": 270,
+          "value": "0x1010e"
+        },
+        {
+          "address": "0x8324c234",
+          "record_type": 1,
+          "ordinal": 270,
+          "value": "0x101010e"
+        },
+        {
+          "address": "0x82000828",
+          "record_type": 0,
+          "ordinal": 245,
+          "value": "0x100f5"
+        },
+        {
+          "address": "0x8324c224",
+          "record_type": 1,
+          "ordinal": 245,
+          "value": "0x10100f5"
+        },
+        {
+          "address": "0x8200082c",
+          "record_type": 0,
+          "ordinal": 25,
+          "value": "0x10019"
+        },
+        {
+          "address": "0x8324c214",
+          "record_type": 1,
+          "ordinal": 25,
+          "value": "0x1010019"
+        },
+        {
+          "address": "0x82000830",
+          "record_type": 0,
+          "ordinal": 255,
+          "value": "0x100ff"
+        },
+        {
+          "address": "0x8324c204",
+          "record_type": 1,
+          "ordinal": 255,
+          "value": "0x10100ff"
+        },
+        {
+          "address": "0x82000834",
+          "record_type": 0,
+          "ordinal": 210,
+          "value": "0x100d2"
+        },
+        {
+          "address": "0x8324c1f4",
+          "record_type": 1,
+          "ordinal": 210,
+          "value": "0x10100d2"
+        },
+        {
+          "address": "0x82000838",
+          "record_type": 0,
+          "ordinal": 223,
+          "value": "0x100df"
+        },
+        {
+          "address": "0x8324c1e4",
+          "record_type": 1,
+          "ordinal": 223,
+          "value": "0x10100df"
+        },
+        {
+          "address": "0x8200083c",
+          "record_type": 0,
+          "ordinal": 173,
+          "value": "0x100ad"
+        },
+        {
+          "address": "0x82000840",
+          "record_type": 0,
+          "ordinal": 404,
+          "value": "0x10194"
+        },
+        {
+          "address": "0x8324c1d4",
+          "record_type": 1,
+          "ordinal": 404,
+          "value": "0x1010194"
+        },
+        {
+          "address": "0x82000844",
+          "record_type": 0,
+          "ordinal": 209,
+          "value": "0x100d1"
+        },
+        {
+          "address": "0x8324c1c4",
+          "record_type": 1,
+          "ordinal": 209,
+          "value": "0x10100d1"
+        },
+        {
+          "address": "0x82000848",
+          "record_type": 0,
+          "ordinal": 206,
+          "value": "0x100ce"
+        },
+        {
+          "address": "0x8324c1b4",
+          "record_type": 1,
+          "ordinal": 206,
+          "value": "0x10100ce"
+        },
+        {
+          "address": "0x8200084c",
+          "record_type": 0,
+          "ordinal": 246,
+          "value": "0x100f6"
+        },
+        {
+          "address": "0x8324c1a4",
+          "record_type": 1,
+          "ordinal": 246,
+          "value": "0x10100f6"
+        },
+        {
+          "address": "0x82000850",
+          "record_type": 0,
+          "ordinal": 253,
+          "value": "0x100fd"
+        },
+        {
+          "address": "0x8324c194",
+          "record_type": 1,
+          "ordinal": 253,
+          "value": "0x10100fd"
+        },
+        {
+          "address": "0x82000854",
+          "record_type": 0,
+          "ordinal": 323,
+          "value": "0x10143"
+        },
+        {
+          "address": "0x8324c184",
+          "record_type": 1,
+          "ordinal": 323,
+          "value": "0x1010143"
+        },
+        {
+          "address": "0x82000858",
+          "record_type": 0,
+          "ordinal": 307,
+          "value": "0x10133"
+        },
+        {
+          "address": "0x8324c174",
+          "record_type": 1,
+          "ordinal": 307,
+          "value": "0x1010133"
+        },
+        {
+          "address": "0x8200085c",
+          "record_type": 0,
+          "ordinal": 309,
+          "value": "0x10135"
+        },
+        {
+          "address": "0x8324c164",
+          "record_type": 1,
+          "ordinal": 309,
+          "value": "0x1010135"
+        },
+        {
+          "address": "0x82000860",
+          "record_type": 0,
+          "ordinal": 154,
+          "value": "0x1009a"
+        },
+        {
+          "address": "0x8324c154",
+          "record_type": 1,
+          "ordinal": 154,
+          "value": "0x101009a"
+        },
+        {
+          "address": "0x82000864",
+          "record_type": 0,
+          "ordinal": 300,
+          "value": "0x1012c"
+        },
+        {
+          "address": "0x8324c144",
+          "record_type": 1,
+          "ordinal": 300,
+          "value": "0x101012c"
+        },
+        {
+          "address": "0x82000868",
+          "record_type": 0,
+          "ordinal": 259,
+          "value": "0x10103"
+        },
+        {
+          "address": "0x8324c134",
+          "record_type": 1,
+          "ordinal": 259,
+          "value": "0x1010103"
+        },
+        {
+          "address": "0x8200086c",
+          "record_type": 0,
+          "ordinal": 260,
+          "value": "0x10104"
+        },
+        {
+          "address": "0x8324c124",
+          "record_type": 1,
+          "ordinal": 260,
+          "value": "0x1010104"
+        },
+        {
+          "address": "0x82000870",
+          "record_type": 0,
+          "ordinal": 186,
+          "value": "0x100ba"
+        },
+        {
+          "address": "0x8324c114",
+          "record_type": 1,
+          "ordinal": 186,
+          "value": "0x10100ba"
+        },
+        {
+          "address": "0x82000874",
+          "record_type": 0,
+          "ordinal": 95,
+          "value": "0x1005f"
+        },
+        {
+          "address": "0x8324c104",
+          "record_type": 1,
+          "ordinal": 95,
+          "value": "0x101005f"
+        },
+        {
+          "address": "0x82000878",
+          "record_type": 0,
+          "ordinal": 449,
+          "value": "0x101c1"
+        },
+        {
+          "address": "0x8200087c",
+          "record_type": 0,
+          "ordinal": 618,
+          "value": "0x1026a"
+        },
+        {
+          "address": "0x8324c0f4",
+          "record_type": 1,
+          "ordinal": 618,
+          "value": "0x101026a"
+        },
+        {
+          "address": "0x82000880",
+          "record_type": 0,
+          "ordinal": 617,
+          "value": "0x10269"
+        },
+        {
+          "address": "0x8324c0e4",
+          "record_type": 1,
+          "ordinal": 617,
+          "value": "0x1010269"
+        },
+        {
+          "address": "0x82000884",
+          "record_type": 0,
+          "ordinal": 125,
+          "value": "0x1007d"
+        },
+        {
+          "address": "0x8324c0d4",
+          "record_type": 1,
+          "ordinal": 125,
+          "value": "0x101007d"
+        },
+        {
+          "address": "0x82000888",
+          "record_type": 0,
+          "ordinal": 294,
+          "value": "0x10126"
+        },
+        {
+          "address": "0x8324c0c4",
+          "record_type": 1,
+          "ordinal": 294,
+          "value": "0x1010126"
+        },
+        {
+          "address": "0x8200088c",
+          "record_type": 0,
+          "ordinal": 453,
+          "value": "0x101c5"
+        },
+        {
+          "address": "0x8324c0b4",
+          "record_type": 1,
+          "ordinal": 453,
+          "value": "0x10101c5"
+        },
+        {
+          "address": "0x82000890",
+          "record_type": 0,
+          "ordinal": 448,
+          "value": "0x101c0"
+        },
+        {
+          "address": "0x82000894",
+          "record_type": 0,
+          "ordinal": 433,
+          "value": "0x101b1"
+        },
+        {
+          "address": "0x8324c0a4",
+          "record_type": 1,
+          "ordinal": 433,
+          "value": "0x10101b1"
+        },
+        {
+          "address": "0x82000898",
+          "record_type": 0,
+          "ordinal": 457,
+          "value": "0x101c9"
+        },
+        {
+          "address": "0x8324c094",
+          "record_type": 1,
+          "ordinal": 457,
+          "value": "0x10101c9"
+        },
+        {
+          "address": "0x8200089c",
+          "record_type": 0,
+          "ordinal": 441,
+          "value": "0x101b9"
+        },
+        {
+          "address": "0x8324c084",
+          "record_type": 1,
+          "ordinal": 441,
+          "value": "0x10101b9"
+        },
+        {
+          "address": "0x820008a0",
+          "record_type": 0,
+          "ordinal": 454,
+          "value": "0x101c6"
+        },
+        {
+          "address": "0x8324c074",
+          "record_type": 1,
+          "ordinal": 454,
+          "value": "0x10101c6"
+        },
+        {
+          "address": "0x820008a4",
+          "record_type": 0,
+          "ordinal": 450,
+          "value": "0x101c2"
+        },
+        {
+          "address": "0x8324c064",
+          "record_type": 1,
+          "ordinal": 450,
+          "value": "0x10101c2"
+        },
+        {
+          "address": "0x820008a8",
+          "record_type": 0,
+          "ordinal": 469,
+          "value": "0x101d5"
+        },
+        {
+          "address": "0x8324c054",
+          "record_type": 1,
+          "ordinal": 469,
+          "value": "0x10101d5"
+        },
+        {
+          "address": "0x820008ac",
+          "record_type": 0,
+          "ordinal": 468,
+          "value": "0x101d4"
+        },
+        {
+          "address": "0x8324c044",
+          "record_type": 1,
+          "ordinal": 468,
+          "value": "0x10101d4"
+        },
+        {
+          "address": "0x820008b0",
+          "record_type": 0,
+          "ordinal": 467,
+          "value": "0x101d3"
+        },
+        {
+          "address": "0x8324c034",
+          "record_type": 1,
+          "ordinal": 467,
+          "value": "0x10101d3"
+        },
+        {
+          "address": "0x820008b4",
+          "record_type": 0,
+          "ordinal": 442,
+          "value": "0x101ba"
+        },
+        {
+          "address": "0x8324c024",
+          "record_type": 1,
+          "ordinal": 442,
+          "value": "0x10101ba"
+        },
+        {
+          "address": "0x820008b8",
+          "record_type": 0,
+          "ordinal": 458,
+          "value": "0x101ca"
+        },
+        {
+          "address": "0x8324c014",
+          "record_type": 1,
+          "ordinal": 458,
+          "value": "0x10101ca"
+        },
+        {
+          "address": "0x820008bc",
+          "record_type": 0,
+          "ordinal": 16,
+          "value": "0x10010"
+        },
+        {
+          "address": "0x8324c004",
+          "record_type": 1,
+          "ordinal": 16,
+          "value": "0x1010010"
+        },
+        {
+          "address": "0x820008c0",
+          "record_type": 0,
+          "ordinal": 476,
+          "value": "0x101dc"
+        },
+        {
+          "address": "0x8324bff4",
+          "record_type": 1,
+          "ordinal": 476,
+          "value": "0x10101dc"
+        },
+        {
+          "address": "0x820008c4",
+          "record_type": 0,
+          "ordinal": 89,
+          "value": "0x10059"
+        },
+        {
+          "address": "0x820008c8",
+          "record_type": 0,
+          "ordinal": 21,
+          "value": "0x10015"
+        },
+        {
+          "address": "0x8324bfe4",
+          "record_type": 1,
+          "ordinal": 21,
+          "value": "0x1010015"
+        },
+        {
+          "address": "0x820008cc",
+          "record_type": 0,
+          "ordinal": 344,
+          "value": "0x10158"
+        },
+        {
+          "address": "0x820008d0",
+          "record_type": 0,
+          "ordinal": 333,
+          "value": "0x1014d"
+        },
+        {
+          "address": "0x8324bfd4",
+          "record_type": 1,
+          "ordinal": 333,
+          "value": "0x101014d"
+        },
+        {
+          "address": "0x820008d4",
+          "record_type": 0,
+          "ordinal": 3,
+          "value": "0x10003"
+        },
+        {
+          "address": "0x8324bfc4",
+          "record_type": 1,
+          "ordinal": 3,
+          "value": "0x1010003"
+        },
+        {
+          "address": "0x820008d8",
+          "record_type": 0,
+          "ordinal": 82,
+          "value": "0x10052"
+        },
+        {
+          "address": "0x8324bfb4",
+          "record_type": 1,
+          "ordinal": 82,
+          "value": "0x1010052"
+        },
+        {
+          "address": "0x820008dc",
+          "record_type": 0,
+          "ordinal": 27,
+          "value": "0x1001b"
+        },
+        {
+          "address": "0x820008e0",
+          "record_type": 0,
+          "ordinal": 111,
+          "value": "0x1006f"
+        },
+        {
+          "address": "0x8324bfa4",
+          "record_type": 1,
+          "ordinal": 111,
+          "value": "0x101006f"
+        },
+        {
+          "address": "0x820008e4",
+          "record_type": 0,
+          "ordinal": 272,
+          "value": "0x10110"
+        },
+        {
+          "address": "0x8324bf94",
+          "record_type": 1,
+          "ordinal": 272,
+          "value": "0x1010110"
+        },
+        {
+          "address": "0x820008e8",
+          "record_type": 0,
+          "ordinal": 153,
+          "value": "0x10099"
+        },
+        {
+          "address": "0x8324bf84",
+          "record_type": 1,
+          "ordinal": 153,
+          "value": "0x1010099"
+        },
+        {
+          "address": "0x820008ec",
+          "record_type": 0,
+          "ordinal": 261,
+          "value": "0x10105"
+        },
+        {
+          "address": "0x8324bf74",
+          "record_type": 1,
+          "ordinal": 261,
+          "value": "0x1010105"
+        },
+        {
+          "address": "0x820008f0",
+          "record_type": 0,
+          "ordinal": 123,
+          "value": "0x1007b"
+        },
+        {
+          "address": "0x8324bf64",
+          "record_type": 1,
+          "ordinal": 123,
+          "value": "0x101007b"
+        },
+        {
+          "address": "0x820008f4",
+          "record_type": 0,
+          "ordinal": 176,
+          "value": "0x100b0"
+        },
+        {
+          "address": "0x8324bf54",
+          "record_type": 1,
+          "ordinal": 176,
+          "value": "0x10100b0"
+        },
+        {
+          "address": "0x820008f8",
+          "record_type": 0,
+          "ordinal": 143,
+          "value": "0x1008f"
+        },
+        {
+          "address": "0x8324bf44",
+          "record_type": 1,
+          "ordinal": 143,
+          "value": "0x101008f"
+        },
+        {
+          "address": "0x820008fc",
+          "record_type": 0,
+          "ordinal": 157,
+          "value": "0x1009d"
+        },
+        {
+          "address": "0x8324bf34",
+          "record_type": 1,
+          "ordinal": 157,
+          "value": "0x101009d"
+        },
+        {
+          "address": "0x82000900",
+          "record_type": 0,
+          "ordinal": 108,
+          "value": "0x1006c"
+        },
+        {
+          "address": "0x8324bf24",
+          "record_type": 1,
+          "ordinal": 108,
+          "value": "0x101006c"
+        },
+        {
+          "address": "0x82000904",
+          "record_type": 0,
+          "ordinal": 107,
+          "value": "0x1006b"
+        },
+        {
+          "address": "0x8324bf14",
+          "record_type": 1,
+          "ordinal": 107,
+          "value": "0x101006b"
+        },
+        {
+          "address": "0x82000908",
+          "record_type": 0,
+          "ordinal": 445,
+          "value": "0x101bd"
+        },
+        {
+          "address": "0x8324bf04",
+          "record_type": 1,
+          "ordinal": 445,
+          "value": "0x10101bd"
+        },
+        {
+          "address": "0x8200090c",
+          "record_type": 0,
+          "ordinal": 603,
+          "value": "0x1025b"
+        },
+        {
+          "address": "0x8324bef4",
+          "record_type": 1,
+          "ordinal": 603,
+          "value": "0x101025b"
+        },
+        {
+          "address": "0x82000910",
+          "record_type": 0,
+          "ordinal": 455,
+          "value": "0x101c7"
+        },
+        {
+          "address": "0x8324bee4",
+          "record_type": 1,
+          "ordinal": 455,
+          "value": "0x10101c7"
+        },
+        {
+          "address": "0x82000914",
+          "record_type": 0,
+          "ordinal": 189,
+          "value": "0x100bd"
+        },
+        {
+          "address": "0x8324bed4",
+          "record_type": 1,
+          "ordinal": 189,
+          "value": "0x10100bd"
+        },
+        {
+          "address": "0x82000918",
+          "record_type": 0,
+          "ordinal": 131,
+          "value": "0x10083"
+        },
+        {
+          "address": "0x8324bec4",
+          "record_type": 1,
+          "ordinal": 131,
+          "value": "0x1010083"
+        },
+        {
+          "address": "0x8200091c",
+          "record_type": 0,
+          "ordinal": 302,
+          "value": "0x1012e"
+        },
+        {
+          "address": "0x8324beb4",
+          "record_type": 1,
+          "ordinal": 302,
+          "value": "0x101012e"
+        },
+        {
+          "address": "0x82000920",
+          "record_type": 0,
+          "ordinal": 436,
+          "value": "0x101b4"
+        },
+        {
+          "address": "0x8324bea4",
+          "record_type": 1,
+          "ordinal": 436,
+          "value": "0x10101b4"
+        },
+        {
+          "address": "0x82000924",
+          "record_type": 0,
+          "ordinal": 614,
+          "value": "0x10266"
+        },
+        {
+          "address": "0x82000928",
+          "record_type": 0,
+          "ordinal": 196,
+          "value": "0x100c4"
+        },
+        {
+          "address": "0x8324be94",
+          "record_type": 1,
+          "ordinal": 196,
+          "value": "0x10100c4"
+        },
+        {
+          "address": "0x8200092c",
+          "record_type": 0,
+          "ordinal": 315,
+          "value": "0x1013b"
+        },
+        {
+          "address": "0x8324be84",
+          "record_type": 1,
+          "ordinal": 315,
+          "value": "0x101013b"
+        },
+        {
+          "address": "0x82000930",
+          "record_type": 0,
+          "ordinal": 473,
+          "value": "0x101d9"
+        },
+        {
+          "address": "0x8324be74",
+          "record_type": 1,
+          "ordinal": 473,
+          "value": "0x10101d9"
+        },
+        {
+          "address": "0x82000934",
+          "record_type": 0,
+          "ordinal": 190,
+          "value": "0x100be"
+        },
+        {
+          "address": "0x8324be64",
+          "record_type": 1,
+          "ordinal": 190,
+          "value": "0x10100be"
+        },
+        {
+          "address": "0x82000938",
+          "record_type": 0,
+          "ordinal": 451,
+          "value": "0x101c3"
+        },
+        {
+          "address": "0x8324be54",
+          "record_type": 1,
+          "ordinal": 451,
+          "value": "0x10101c3"
+        },
+        {
+          "address": "0x8200093c",
+          "record_type": 0,
+          "ordinal": 438,
+          "value": "0x101b6"
+        },
+        {
+          "address": "0x8324be44",
+          "record_type": 1,
+          "ordinal": 438,
+          "value": "0x10101b6"
+        },
+        {
+          "address": "0x82000940",
+          "record_type": 0,
+          "ordinal": 479,
+          "value": "0x101df"
+        },
+        {
+          "address": "0x8324be34",
+          "record_type": 1,
+          "ordinal": 479,
+          "value": "0x10101df"
+        },
+        {
+          "address": "0x82000944",
+          "record_type": 0,
+          "ordinal": 177,
+          "value": "0x100b1"
+        },
+        {
+          "address": "0x8324be24",
+          "record_type": 1,
+          "ordinal": 177,
+          "value": "0x10100b1"
+        },
+        {
+          "address": "0x82000948",
+          "record_type": 0,
+          "ordinal": 180,
+          "value": "0x100b4"
+        },
+        {
+          "address": "0x8324be14",
+          "record_type": 1,
+          "ordinal": 180,
+          "value": "0x10100b4"
+        },
+        {
+          "address": "0x8200094c",
+          "record_type": 0,
+          "ordinal": 77,
+          "value": "0x1004d"
+        },
+        {
+          "address": "0x8324be04",
+          "record_type": 1,
+          "ordinal": 77,
+          "value": "0x101004d"
+        },
+        {
+          "address": "0x82000950",
+          "record_type": 0,
+          "ordinal": 405,
+          "value": "0x10195"
+        },
+        {
+          "address": "0x8324c7b4",
+          "record_type": 1,
+          "ordinal": 405,
+          "value": "0x1010195"
+        },
+        {
+          "address": "0x82000954",
+          "record_type": 0,
+          "ordinal": 340,
+          "value": "0x10154"
+        },
+        {
+          "address": "0x8324c7c4",
+          "record_type": 1,
+          "ordinal": 340,
+          "value": "0x1010154"
+        },
+        {
+          "address": "0x82000958",
+          "record_type": 0,
+          "ordinal": 338,
+          "value": "0x10152"
+        },
+        {
+          "address": "0x8324c7d4",
+          "record_type": 1,
+          "ordinal": 338,
+          "value": "0x1010152"
+        },
+        {
+          "address": "0x8200095c",
+          "record_type": 0,
+          "ordinal": 341,
+          "value": "0x10155"
+        },
+        {
+          "address": "0x8324c7e4",
+          "record_type": 1,
+          "ordinal": 341,
+          "value": "0x1010155"
+        },
+        {
+          "address": "0x82000960",
+          "record_type": 0,
+          "ordinal": 339,
+          "value": "0x10153"
+        },
+        {
+          "address": "0x8324c7f4",
+          "record_type": 1,
+          "ordinal": 339,
+          "value": "0x1010153"
+        },
+        {
+          "address": "0x82000964",
+          "record_type": 0,
+          "ordinal": 23,
+          "value": "0x10017"
+        },
+        {
+          "address": "0x82000968",
+          "record_type": 0,
+          "ordinal": 401,
+          "value": "0x10191"
+        },
+        {
+          "address": "0x8324c804",
+          "record_type": 1,
+          "ordinal": 401,
+          "value": "0x1010191"
+        },
+        {
+          "address": "0x8200096c",
+          "record_type": 0,
+          "ordinal": 400,
+          "value": "0x10190"
+        },
+        {
+          "address": "0x8324c814",
+          "record_type": 1,
+          "ordinal": 400,
+          "value": "0x1010190"
+        },
+        {
+          "address": "0x82000970",
+          "record_type": 0,
+          "ordinal": 399,
+          "value": "0x1018f"
+        },
+        {
+          "address": "0x8324c824",
+          "record_type": 1,
+          "ordinal": 399,
+          "value": "0x101018f"
+        },
+        {
+          "address": "0x82000974",
+          "record_type": 0,
+          "ordinal": 327,
+          "value": "0x10147"
+        },
+        {
+          "address": "0x8324c834",
+          "record_type": 1,
+          "ordinal": 327,
+          "value": "0x1010147"
+        },
+        {
+          "address": "0x82000978",
+          "record_type": 0,
+          "ordinal": 213,
+          "value": "0x100d5"
+        },
+        {
+          "address": "0x8324c844",
+          "record_type": 1,
+          "ordinal": 213,
+          "value": "0x10100d5"
+        },
+        {
+          "address": "0x8200097c",
+          "record_type": 0,
+          "ordinal": 243,
+          "value": "0x100f3"
+        },
+        {
+          "address": "0x8324c854",
+          "record_type": 1,
+          "ordinal": 243,
+          "value": "0x10100f3"
+        },
+        {
+          "address": "0x82000980",
+          "record_type": 0,
+          "ordinal": 254,
+          "value": "0x100fe"
+        },
+        {
+          "address": "0x8324c864",
+          "record_type": 1,
+          "ordinal": 254,
+          "value": "0x10100fe"
+        },
+        {
+          "address": "0x82000984",
+          "record_type": 0,
+          "ordinal": 1,
+          "value": "0x10001"
+        },
+        {
+          "address": "0x8324c874",
+          "record_type": 1,
+          "ordinal": 1,
+          "value": "0x1010001"
+        },
+        {
+          "address": "0x82000988",
+          "record_type": 0,
+          "ordinal": 295,
+          "value": "0x10127"
+        },
+        {
+          "address": "0x8324c884",
+          "record_type": 1,
+          "ordinal": 295,
+          "value": "0x1010127"
+        },
+        {
+          "address": "0x8200098c",
+          "record_type": 0,
+          "ordinal": 322,
+          "value": "0x10142"
+        },
+        {
+          "address": "0x8324c894",
+          "record_type": 1,
+          "ordinal": 322,
+          "value": "0x1010142"
+        },
+        {
+          "address": "0x82000990",
+          "record_type": 0,
+          "ordinal": 301,
+          "value": "0x1012d"
+        },
+        {
+          "address": "0x8324c8a4",
+          "record_type": 1,
+          "ordinal": 301,
+          "value": "0x101012d"
+        },
+        {
+          "address": "0x82000994",
+          "record_type": 0,
+          "ordinal": 785,
+          "value": "0x10311"
+        },
+        {
+          "address": "0x8324c8b4",
+          "record_type": 1,
+          "ordinal": 785,
+          "value": "0x1010311"
+        },
+        {
+          "address": "0x82000998",
+          "record_type": 0,
+          "ordinal": 789,
+          "value": "0x10315"
+        },
+        {
+          "address": "0x8324c8c4",
+          "record_type": 1,
+          "ordinal": 789,
+          "value": "0x1010315"
+        },
+        {
+          "address": "0x8200099c",
+          "record_type": 0,
+          "ordinal": 803,
+          "value": "0x10323"
+        },
+        {
+          "address": "0x8324c8d4",
+          "record_type": 1,
+          "ordinal": 803,
+          "value": "0x1010323"
+        },
+        {
+          "address": "0x820009a0",
+          "record_type": 0,
+          "ordinal": 784,
+          "value": "0x10310"
+        },
+        {
+          "address": "0x8324c8e4",
+          "record_type": 1,
+          "ordinal": 784,
+          "value": "0x1010310"
+        },
+        {
+          "address": "0x820009a4",
+          "record_type": 0,
+          "ordinal": 788,
+          "value": "0x10314"
+        },
+        {
+          "address": "0x8324c8f4",
+          "record_type": 1,
+          "ordinal": 788,
+          "value": "0x1010314"
+        },
+        {
+          "address": "0x820009a8",
+          "record_type": 0,
+          "ordinal": 799,
+          "value": "0x1031f"
+        },
+        {
+          "address": "0x8324c904",
+          "record_type": 1,
+          "ordinal": 799,
+          "value": "0x101031f"
+        },
+        {
+          "address": "0x820009ac",
+          "record_type": 0,
+          "ordinal": 786,
+          "value": "0x10312"
+        },
+        {
+          "address": "0x8324c914",
+          "record_type": 1,
+          "ordinal": 786,
+          "value": "0x1010312"
+        },
+        {
+          "address": "0x820009b0",
+          "record_type": 0,
+          "ordinal": 792,
+          "value": "0x10318"
+        },
+        {
+          "address": "0x8324c924",
+          "record_type": 1,
+          "ordinal": 792,
+          "value": "0x1010318"
+        },
+        {
+          "address": "0x820009b4",
+          "record_type": 0,
+          "ordinal": 804,
+          "value": "0x10324"
+        },
+        {
+          "address": "0x8324c934",
+          "record_type": 1,
+          "ordinal": 804,
+          "value": "0x1010324"
+        },
+        {
+          "address": "0x820009b8",
+          "record_type": 0,
+          "ordinal": 696,
+          "value": "0x102b8"
+        },
+        {
+          "address": "0x8324c944",
+          "record_type": 1,
+          "ordinal": 696,
+          "value": "0x10102b8"
+        },
+        {
+          "address": "0x820009bc",
+          "record_type": 0,
+          "ordinal": 602,
+          "value": "0x1025a"
+        },
+        {
+          "address": "0x8324c954",
+          "record_type": 1,
+          "ordinal": 602,
+          "value": "0x101025a"
+        },
+        {
+          "address": "0x820009c0",
+          "record_type": 0,
+          "ordinal": 601,
+          "value": "0x10259"
+        },
+        {
+          "address": "0x8324c964",
+          "record_type": 1,
+          "ordinal": 601,
+          "value": "0x1010259"
+        },
+        {
+          "address": "0x820009c4",
+          "record_type": 0,
+          "ordinal": 599,
+          "value": "0x10257"
+        },
+        {
+          "address": "0x8324c974",
+          "record_type": 1,
+          "ordinal": 599,
+          "value": "0x1010257"
+        },
+        {
+          "address": "0x820009c8",
+          "record_type": 0,
+          "ordinal": 402,
+          "value": "0x10192"
+        },
+        {
+          "address": "0x8324c984",
+          "record_type": 1,
+          "ordinal": 402,
+          "value": "0x1010192"
+        },
+        {
+          "address": "0x820009cc",
+          "record_type": 0,
+          "ordinal": 598,
+          "value": "0x10256"
+        },
+        {
+          "address": "0x8324c994",
+          "record_type": 1,
+          "ordinal": 598,
+          "value": "0x1010256"
+        },
+        {
+          "address": "0x820009d0",
+          "record_type": 0,
+          "ordinal": 314,
+          "value": "0x1013a"
+        },
+        {
+          "address": "0x8324c9a4",
+          "record_type": 1,
+          "ordinal": 314,
+          "value": "0x101013a"
+        },
+        {
+          "address": "0x820009d4",
+          "record_type": 0,
+          "ordinal": 219,
+          "value": "0x100db"
+        },
+        {
+          "address": "0x8324c9b4",
+          "record_type": 1,
+          "ordinal": 219,
+          "value": "0x10100db"
+        },
+        {
+          "address": "0x820009d8",
+          "record_type": 0,
+          "ordinal": 59,
+          "value": "0x1003b"
+        },
+        {
+          "address": "0x8324c9c4",
+          "record_type": 1,
+          "ordinal": 59,
+          "value": "0x101003b"
+        },
+        {
+          "address": "0x820009dc",
+          "record_type": 0,
+          "ordinal": 217,
+          "value": "0x100d9"
+        },
+        {
+          "address": "0x8324c9d4",
+          "record_type": 1,
+          "ordinal": 217,
+          "value": "0x10100d9"
+        },
+        {
+          "address": "0x820009e0",
+          "record_type": 0,
+          "ordinal": 256,
+          "value": "0x10100"
+        },
+        {
+          "address": "0x8324c9e4",
+          "record_type": 1,
+          "ordinal": 256,
+          "value": "0x1010100"
+        },
+        {
+          "address": "0x820009e4",
+          "record_type": 0,
+          "ordinal": 319,
+          "value": "0x1013f"
+        },
+        {
+          "address": "0x8324c9f4",
+          "record_type": 1,
+          "ordinal": 319,
+          "value": "0x101013f"
+        },
+        {
+          "address": "0x820009e8",
+          "record_type": 0,
+          "ordinal": 242,
+          "value": "0x100f2"
+        },
+        {
+          "address": "0x8324ca04",
+          "record_type": 1,
+          "ordinal": 242,
+          "value": "0x10100f2"
+        },
+        {
+          "address": "0x820009ec",
+          "record_type": 0,
+          "ordinal": 212,
+          "value": "0x100d4"
+        },
+        {
+          "address": "0x8324ca14",
+          "record_type": 1,
+          "ordinal": 212,
+          "value": "0x10100d4"
+        },
+        {
+          "address": "0x820009f0",
+          "record_type": 0,
+          "ordinal": 65,
+          "value": "0x10041"
+        },
+        {
+          "address": "0x8324ca24",
+          "record_type": 1,
+          "ordinal": 65,
+          "value": "0x1010041"
+        },
+        {
+          "address": "0x820009f4",
+          "record_type": 0,
+          "ordinal": 271,
+          "value": "0x1010f"
+        },
+        {
+          "address": "0x8324ca34",
+          "record_type": 1,
+          "ordinal": 271,
+          "value": "0x101010f"
+        },
+        {
+          "address": "0x820009f8",
+          "record_type": 0,
+          "ordinal": 55,
+          "value": "0x10037"
+        },
+        {
+          "address": "0x8324ca44",
+          "record_type": 1,
+          "ordinal": 55,
+          "value": "0x1010037"
+        },
+        {
+          "address": "0x820009fc",
+          "record_type": 0,
+          "ordinal": 57,
+          "value": "0x10039"
+        },
+        {
+          "address": "0x8324ca54",
+          "record_type": 1,
+          "ordinal": 57,
+          "value": "0x1010039"
+        },
+        {
+          "address": "0x82000a00",
+          "record_type": 0,
+          "ordinal": 11,
+          "value": "0x1000b"
+        },
+        {
+          "address": "0x8324ca64",
+          "record_type": 1,
+          "ordinal": 11,
+          "value": "0x101000b"
+        },
+        {
+          "address": "0x82000a04",
+          "record_type": 0,
+          "ordinal": 285,
+          "value": "0x1011d"
+        },
+        {
+          "address": "0x8324ca74",
+          "record_type": 1,
+          "ordinal": 285,
+          "value": "0x101011d"
+        },
+        {
+          "address": "0x82000a08",
+          "record_type": 0,
+          "ordinal": 53,
+          "value": "0x10035"
+        },
+        {
+          "address": "0x8324ca84",
+          "record_type": 1,
+          "ordinal": 53,
+          "value": "0x1010035"
+        },
+        {
+          "address": "0x82000a0c",
+          "record_type": 0,
+          "ordinal": 329,
+          "value": "0x10149"
+        },
+        {
+          "address": "0x8324ca94",
+          "record_type": 1,
+          "ordinal": 329,
+          "value": "0x1010149"
+        },
+        {
+          "address": "0x82000a10",
+          "record_type": 0,
+          "ordinal": 265,
+          "value": "0x10109"
+        },
+        {
+          "address": "0x8324caa4",
+          "record_type": 1,
+          "ordinal": 265,
+          "value": "0x1010109"
+        },
+        {
+          "address": "0x82000a14",
+          "record_type": 0,
+          "ordinal": 52,
+          "value": "0x10034"
+        },
+        {
+          "address": "0x8324cab4",
+          "record_type": 1,
+          "ordinal": 52,
+          "value": "0x1010034"
+        },
+        {
+          "address": "0x82000a18",
+          "record_type": 0,
+          "ordinal": 71,
+          "value": "0x10047"
+        },
+        {
+          "address": "0x8324cac4",
+          "record_type": 1,
+          "ordinal": 71,
+          "value": "0x1010047"
+        },
+        {
+          "address": "0x82000a1c",
+          "record_type": 0,
+          "ordinal": 69,
+          "value": "0x10045"
+        },
+        {
+          "address": "0x8324cad4",
+          "record_type": 1,
+          "ordinal": 69,
+          "value": "0x1010045"
+        },
+        {
+          "address": "0x82000a20",
+          "record_type": 0,
+          "ordinal": 60,
+          "value": "0x1003c"
+        },
+        {
+          "address": "0x8324cae4",
+          "record_type": 1,
+          "ordinal": 60,
+          "value": "0x101003c"
+        },
+        {
+          "address": "0x82000a24",
+          "record_type": 0,
+          "ordinal": 137,
+          "value": "0x10089"
+        },
+        {
+          "address": "0x8324bdf4",
+          "record_type": 1,
+          "ordinal": 137,
+          "value": "0x1010089"
+        },
+        {
+          "address": "0x82000a28",
+          "record_type": 0,
+          "ordinal": 447,
+          "value": "0x101bf"
+        },
+        {
+          "address": "0x82000a2c",
+          "record_type": 0,
+          "ordinal": 446,
+          "value": "0x101be"
+        },
+        {
+          "address": "0x82000a30",
+          "record_type": 0,
+          "ordinal": 102,
+          "value": "0x10066"
+        },
+        {
+          "address": "0x8324bde4",
+          "record_type": 1,
+          "ordinal": 102,
+          "value": "0x1010066"
+        },
+        {
+          "address": "0x82000a34",
+          "record_type": 0,
+          "ordinal": 321,
+          "value": "0x10141"
+        },
+        {
+          "address": "0x8324bdd4",
+          "record_type": 1,
+          "ordinal": 321,
+          "value": "0x1010141"
+        },
+        {
+          "address": "0x82000a38",
+          "record_type": 0,
+          "ordinal": 303,
+          "value": "0x1012f"
+        },
+        {
+          "address": "0x8324bdc4",
+          "record_type": 1,
+          "ordinal": 303,
+          "value": "0x101012f"
+        },
+        {
+          "address": "0x82000a3c",
+          "record_type": 0,
+          "ordinal": 304,
+          "value": "0x10130"
+        },
+        {
+          "address": "0x8324bdb4",
+          "record_type": 1,
+          "ordinal": 304,
+          "value": "0x1010130"
+        },
+        {
+          "address": "0x82000a40",
+          "record_type": 0,
+          "ordinal": 293,
+          "value": "0x10125"
+        },
+        {
+          "address": "0x8324bda4",
+          "record_type": 1,
+          "ordinal": 293,
+          "value": "0x1010125"
+        },
+        {
+          "address": "0x82000a44",
+          "record_type": 0,
+          "ordinal": 504,
+          "value": "0x101f8"
+        },
+        {
+          "address": "0x8324cb74",
+          "record_type": 1,
+          "ordinal": 504,
+          "value": "0x10101f8"
+        },
+        {
+          "address": "0x82000a48",
+          "record_type": 0,
+          "ordinal": 194,
+          "value": "0x100c2"
+        },
+        {
+          "address": "0x8324cb84",
+          "record_type": 1,
+          "ordinal": 194,
+          "value": "0x10100c2"
+        },
+        {
+          "address": "0x82000a4c",
+          "record_type": 0,
+          "ordinal": 548,
+          "value": "0x10224"
+        },
+        {
+          "address": "0x8324cb94",
+          "record_type": 1,
+          "ordinal": 548,
+          "value": "0x1010224"
+        },
+        {
+          "address": "0x82000a50",
+          "record_type": 0,
+          "ordinal": 550,
+          "value": "0x10226"
+        },
+        {
+          "address": "0x8324cba4",
+          "record_type": 1,
+          "ordinal": 550,
+          "value": "0x1010226"
+        },
+        {
+          "address": "0x82000a54",
+          "record_type": 0,
+          "ordinal": 175,
+          "value": "0x100af"
+        },
+        {
+          "address": "0x8324cbb4",
+          "record_type": 1,
+          "ordinal": 175,
+          "value": "0x10100af"
+        },
+        {
+          "address": "0x82000a58",
+          "record_type": 0,
+          "ordinal": 501,
+          "value": "0x101f5"
+        },
+        {
+          "address": "0x8324cbc4",
+          "record_type": 1,
+          "ordinal": 501,
+          "value": "0x10101f5"
+        },
+        {
+          "address": "0x82000a5c",
+          "record_type": 0,
+          "ordinal": 500,
+          "value": "0x101f4"
+        },
+        {
+          "address": "0x8324cbd4",
+          "record_type": 1,
+          "ordinal": 500,
+          "value": "0x10101f4"
+        },
+        {
+          "address": "0x82000a60",
+          "record_type": 0,
+          "ordinal": 499,
+          "value": "0x101f3"
+        },
+        {
+          "address": "0x8324cbe4",
+          "record_type": 1,
+          "ordinal": 499,
+          "value": "0x10101f3"
+        },
+        {
+          "address": "0x82000a64",
+          "record_type": 0,
+          "ordinal": 511,
+          "value": "0x101ff"
+        },
+        {
+          "address": "0x8324cbf4",
+          "record_type": 1,
+          "ordinal": 511,
+          "value": "0x10101ff"
+        },
+        {
+          "address": "0x82000a68",
+          "record_type": 0,
+          "ordinal": 848,
+          "value": "0x10350"
+        },
+        {
+          "address": "0x8324cc04",
+          "record_type": 1,
+          "ordinal": 848,
+          "value": "0x1010350"
+        },
+        {
+          "address": "0x82000a6c",
+          "record_type": 0,
+          "ordinal": 205,
+          "value": "0x100cd"
+        },
+        {
+          "address": "0x8324cc14",
+          "record_type": 1,
+          "ordinal": 205,
+          "value": "0x10100cd"
+        },
+        {
+          "address": "0x82000a70",
+          "record_type": 0,
+          "ordinal": 250,
+          "value": "0x100fa"
+        },
+        {
+          "address": "0x8324cc24",
+          "record_type": 1,
+          "ordinal": 250,
+          "value": "0x10100fa"
+        },
+        {
+          "address": "0x82000a74",
+          "record_type": 0,
+          "ordinal": 215,
+          "value": "0x100d7"
+        },
+        {
+          "address": "0x8324cc34",
+          "record_type": 1,
+          "ordinal": 215,
+          "value": "0x10100d7"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Not an independent external-tool extraction; comparison shares OpenSSL with the existing decoder.",
+    "XEX signatures and page digests were not verified.",
+    "Declared image sizes differ; absent/discardable/alignment ranges need explicit accounting.",
+    "Imports inventoried only; no code bytes patched or Ghidra annotations applied."
+  ],
+  "separated_headers": [
+    {
+      "path": "analysis/preparation_audit/headers/pe_headers.bin",
+      "bytes": 1536,
+      "sha256": "5b9800aa0102c7936779be639a29271287d3b36e0434dd87ed3b7f5d4292c33e"
+    },
+    {
+      "path": "analysis/preparation_audit/headers/xex_headers.bin",
+      "bytes": 16384,
+      "sha256": "7ceafe93a0f0349e387baf74944c216ef0c213ff522db723611d205d6120f25c"
+    }
+  ]
+}

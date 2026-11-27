@@ -1,0 +1,97 @@
+{
+  "scope": "Empty original venue and dynamic two-fighter camera",
+  "tools": {
+    "rea": "6.8.0",
+    "ghidra": "12.1.3",
+    "java": "21.0.13+9",
+    "language": "PowerPC:BE:64:Xenon"
+  },
+  "source_identities": {
+    "extracted/default.xex": "39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8",
+    "extracted/default.memory.bin": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98"
+  },
+  "studies": [
+    {
+      "probe": "analysis/motion_assets/stadium_camera_probe",
+      "carrier_sha256": "e2948066203094a70bcb4f6b62586ec6e1bf5bb013d2b9c78b390d1d4140addb",
+      "evidence_id": "ev_f51aa656b33b53f6f1e9e6ddbda281f6eacae3752ccc0722c5683bc0d9df467e",
+      "capture_evidence_id": "ev_3a839953fac44dc4bc3468b605d6180278ad8fc46b44be4be250684622e883ce",
+      "counts": {
+        "selected": 17,
+        "excluded": 0,
+        "requested": 17,
+        "written": 17,
+        "failed": 0,
+        "external": 0,
+        "skipped": 0,
+        "remaining": 0
+      },
+      "analysis_profile_digest": "901ec8eb8c8b13d8ccd8bad92f6db00f4f27ab759021f4c431e9ae225b0f984b",
+      "exit": {
+        "code": 0,
+        "signal": 0,
+        "reason": "exited"
+      },
+      "cleanup": {
+        "owned_process_group": "verified",
+        "temporary_root": "removed"
+      }
+    },
+    {
+      "probe": "analysis/motion_assets/stadium_camera_followup_probe",
+      "carrier_sha256": "47fc54451ddde6ba9fcd8cd50095a15560cdf1f827347ca1ed35cf3105b5dc33",
+      "evidence_id": "ev_ea3caa651be6930979b960697a489a2868ccabeb9e78f048fafed7e83568bf13",
+      "capture_evidence_id": "ev_528679a7cc8f0dc79bc31d5929c7c45dad6f9879c423b2ca3024bcc60e972cf2",
+      "counts": {
+        "selected": 25,
+        "excluded": 0,
+        "requested": 25,
+        "written": 25,
+        "failed": 0,
+        "external": 0,
+        "skipped": 0,
+        "remaining": 0
+      },
+      "analysis_profile_digest": "6ec69310e6fa54f0c629d939c01c86740299604b78cb81859b63ddde4379abd2",
+      "exit": {
+        "code": 0,
+        "signal": 0,
+        "reason": "exited"
+      },
+      "cleanup": {
+        "owned_process_group": "verified",
+        "temporary_root": "removed"
+      }
+    }
+  ],
+  "observations": {
+    "0x82cc71d8": "Loads separate stage/%04d.pac archive",
+    "0x82cc63f8": "Loads up to59 filename templates from table0x83335e70; architecturalYMx and audienceYDP are distinct entries",
+    "0x82ce00e0": "Loads motion/CURCamera/%s.mpc using table0x83335f68",
+    "0x82c532b0": "Connects Camera(%d) and fov.Camera(%d) tracks with mode-dependent selection",
+    "0x82cdfb68": "Selects camera collection from motion prefixes; H=>14, L=>16",
+    "0x82bc2ce0": "Only sets camera mode field+0x258 and clears+0x360 when mode !=2; does not establish framing formulas"
+  },
+  "stadium_manifest": "godot/assets/stadium/manifest.json",
+  "adaptations": [
+    "Mirror original half-bowl acrossX to complete static empty venue",
+    "Godot materials and indoor key/fill lighting",
+    "Smooth two-body framing and shot parameters by state",
+    "Camera kept above fence and inside cage to avoid wall crossing"
+  ],
+  "unknowns": [
+    "Original venue transform instancing and authored light animation not established",
+    "No original camera numerics or exact cinematic choreography claimed",
+    "No original Xbox360 execution observed",
+    "Human visual/controller approval pending"
+  ],
+  "validation": {
+    "command": "./tools/test",
+    "python_tests": 115,
+    "godot_rules": 16,
+    "godot_arena": 1135,
+    "godot_attributes": 67,
+    "godot_submission": 40,
+    "godot_camera": 398
+  }
+}

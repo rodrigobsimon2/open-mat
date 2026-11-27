@@ -1,0 +1,86 @@
+{
+  "authority": "analyst-selected fixture; no original bytes modified",
+  "source_memory_sha256": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+  "expected_entry": "0x82e0a610",
+  "expected_end_exclusive": "0x82e0a790",
+  "pdata_record_index": 31977,
+  "pdata_record_rva": "0x1f9348",
+  "single_changed_factor": "presence of the existing MSVC frame-helper byte range",
+  "limitations": [
+    "Other callees and most game code are omitted.",
+    "Function seed and selected ranges are analyst assertions.",
+    "No runtime or visual validation."
+  ],
+  "variants": [
+    {
+      "variant": "without_helpers",
+      "path": "analysis/preparation_audit/control_probe/without_helpers.elf",
+      "sha256": "63f6ed08e092a90b48440cee58f6f6a34369c13e32e5aa66c5b16c70939a01ab",
+      "segments": [
+        {
+          "name": ".rdata",
+          "rva": 1536,
+          "size": 1811836,
+          "flags": 1073741888,
+          "elf_offset": 4096,
+          "address": 2181039616
+        },
+        {
+          "name": ".data",
+          "rva": 19285504,
+          "size": 3440476,
+          "flags": 3221225536,
+          "elf_offset": 1815932,
+          "address": 2200323584
+        },
+        {
+          "name": "control",
+          "rva": 14722576,
+          "size": 384,
+          "flags": 1610612768,
+          "elf_offset": 5256408,
+          "address": 2195760656
+        }
+      ]
+    },
+    {
+      "variant": "with_helpers",
+      "path": "analysis/preparation_audit/control_probe/with_helpers.elf",
+      "sha256": "76d40e1d155a9a368dc51f84a3ee4a946f64e4f90dadd58e29997eab2d19ec85",
+      "segments": [
+        {
+          "name": ".rdata",
+          "rva": 1536,
+          "size": 1811836,
+          "flags": 1073741888,
+          "elf_offset": 4096,
+          "address": 2181039616
+        },
+        {
+          "name": ".data",
+          "rva": 19285504,
+          "size": 3440476,
+          "flags": 3221225536,
+          "elf_offset": 1815932,
+          "address": 2200323584
+        },
+        {
+          "name": "control",
+          "rva": 14722576,
+          "size": 384,
+          "flags": 1610612768,
+          "elf_offset": 5256408,
+          "address": 2195760656
+        },
+        {
+          "name": "frame_helpers",
+          "rva": 15714304,
+          "size": 8192,
+          "flags": 1610612768,
+          "elf_offset": 5256792,
+          "address": 2196752384
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "source": "DAT/hud/exh_ppv.pac",
+  "source_sha256": "6cc3f5bd05de499e87c2ac63d0369a0258c8ed936bafcddfddc958b341d72316",
+  "textures": [
+    {
+      "file": "left_S_bar1_left.dds",
+      "source_sha256": "b43a3423756d3cd8e4e419af866199a8d67f4552564479311286cffb7e3272f5",
+      "dds_sha256": "7e54bbc8a663802238016525190aa47a83cee20fe31868dc97a4d8c390c6b639",
+      "width": 512,
+      "height": 256,
+      "block_bytes": 16,
+      "fourcc": "DXT5",
+      "endian": 1,
+      "tiled": true
+    },
+    {
+      "file": "left_S_barSub.dds",
+      "source_sha256": "ca5d3072121892b231e61e28257fd08ae8c3e0254a73e1c66fcec3f53d67d32c",
+      "dds_sha256": "58f7e019de803070265f603cb48cfeab7b6e380a13b743c35687ba8530c0f7fa",
+      "width": 256,
+      "height": 32,
+      "block_bytes": 16,
+      "fourcc": "DXT5",
+      "endian": 1,
+      "tiled": true
+    },
+    {
+      "file": "right_S_bar1_right.dds",
+      "source_sha256": "7a9974a2fa4d272478ee120af1c105b7e05369451689dba4305c85cb79802d3a",
+      "dds_sha256": "09f93731e4c6d6999b2299e2c63041b092b7573df5026dd5a754017cd5cc97f4",
+      "width": 512,
+      "height": 256,
+      "block_bytes": 16,
+      "fourcc": "DXT5",
+      "endian": 1,
+      "tiled": true
+    },
+    {
+      "file": "right_S_barSub.dds",
+      "source_sha256": "ca5d3072121892b231e61e28257fd08ae8c3e0254a73e1c66fcec3f53d67d32c",
+      "dds_sha256": "58f7e019de803070265f603cb48cfeab7b6e380a13b743c35687ba8530c0f7fa",
+      "width": 256,
+      "height": 32,
+      "block_bytes": 16,
+      "fourcc": "DXT5",
+      "endian": 1,
+      "tiled": true
+    }
+  ],
+  "conversion": "Xenos 2D tiled DXT mip0, 8in16 endian swap; source artwork unchanged"
+}

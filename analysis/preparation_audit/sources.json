@@ -1,0 +1,86 @@
+{
+  "access_date": "2026-11-23",
+  "sources": [
+    {
+      "url": "https://github.com/emoose/xbox-reversing",
+      "access": "web tool; source was read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emoose/xbox-reversing/master/xbox360.py",
+      "access": "web tool; source was read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emoose/xbox-reversing/master/templates/xbox-360/XEX2Headers.bt",
+      "access": "web tool; source was read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emoose/xbox-reversing/master/templates/xbox-360/XEX2OptionalHeaders.bt",
+      "access": "web tool; source was read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emoose/idaxex/master/README.md",
+      "access": "web tool; source was read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emoose/idaxex/master/idaloader.cpp",
+      "access": "web tool; source was read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/xenia-project/xenia/master/src/xenia/cpu/xex_module.cc",
+      "access": "web tool; source was read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://github.com/HaozheH3/awesome-rea-games",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://github.com/hedge-dev/XenonRecomp",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://docs.rexglue.com/codegen/codegen-pipeline/",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://docs.rexglue.com/reference/cli/",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://github.com/fxceless/xeo3-recomp-kit",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://github.com/360recomper/UFC3ReX/blob/main/config/functions.toml",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://github.com/automoto/Unchallenged3/blob/main/config/u3_rexglue_overrides.toml",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://github.com/monscriser/UFC3MONS",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    },
+    {
+      "url": "https://github.com/MrJeff20/ufc_undisputed_recomp",
+      "access": "web tool; source read, not executed",
+      "commit": "not pinned"
+    }
+  ],
+  "download_attempt": "Direct curl DNS resolution blocked; no external loader installed."
+}

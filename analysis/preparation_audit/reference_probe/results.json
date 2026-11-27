@@ -1,0 +1,135 @@
+{
+  "timestamp_utc": "2026-11-23T15:10:00.530727+00:00",
+  "cases": [
+    {
+      "entry": "0x82220ca8",
+      "role": "data-pointer candidate",
+      "evidence_id": "ev_2ddb691577d9afc9b65037656ac06a2247fa02e3b80c194cb215d5e1e104181f",
+      "evidence_path": "analysis/preparation_audit/reference_probe/0x82220ca8.evidence.json",
+      "evidence_sha256": "9592ffb1620f50b6163bb33457bbbf8177ebcb99beab00da3c9a3a2fba7b0cfe",
+      "subject": {
+        "name": "reference_probe.elf",
+        "digest": {
+          "sha256": "12b85778ae5c3df1f9314303fb860de8128a900854a8730b08111ade6bdde59d"
+        },
+        "local_path": "/home/rodrigosimon/bjj-decomp/analysis/preparation_audit/reference_probe/reference_probe.elf",
+        "format": "elf",
+        "architecture": "powerpc"
+      },
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "analysis_profile_digest": "f8eb62da225656a4165488b9b873941a4653699c4399ff68da17458180235377",
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x82220ca8",
+            "end": "0x82220cb7"
+          }
+        ],
+        "total_bytes": 16,
+        "span_bytes": 16,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "has_halt_baddata": false,
+      "assembly": [
+        "0x82220ca8: lis r11, 0x1",
+        "0x82220cac: ori r11, r11, 0xa080",
+        "0x82220cb0: stwx r4, r3, r11",
+        "0x82220cb4: blr"
+      ]
+    },
+    {
+      "entry": "0x82de5c18",
+      "role": "data-pointer candidate",
+      "evidence_id": "ev_5527e72338504785efc47f90fc9ec67dec4e773cfa8f70b74605b957f6234706",
+      "evidence_path": "analysis/preparation_audit/reference_probe/0x82de5c18.evidence.json",
+      "evidence_sha256": "2b5172637b4e1e32f4a27e1c95e6151c56fcc01adbce4949294ff6bdf8f250f5",
+      "subject": {
+        "name": "reference_probe.elf",
+        "digest": {
+          "sha256": "12b85778ae5c3df1f9314303fb860de8128a900854a8730b08111ade6bdde59d"
+        },
+        "local_path": "/home/rodrigosimon/bjj-decomp/analysis/preparation_audit/reference_probe/reference_probe.elf",
+        "format": "elf",
+        "architecture": "powerpc"
+      },
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "analysis_profile_digest": "f8eb62da225656a4165488b9b873941a4653699c4399ff68da17458180235377",
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x82de5c18",
+            "end": "0x82de5c1f"
+          }
+        ],
+        "total_bytes": 8,
+        "span_bytes": 8,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "has_halt_baddata": false,
+      "assembly": [
+        "0x82de5c18: addi r5, r3, 0x12c",
+        "0x82de5c1c: b 0x82de5910"
+      ]
+    },
+    {
+      "entry": "0x82efd4c4",
+      "role": "VMX128 capability control",
+      "evidence_id": "ev_14a06c8a6c05e69f662b3c8485a8af14ab93c78c67430ba8158c0738954821fc",
+      "evidence_path": "analysis/preparation_audit/reference_probe/0x82efd4c4.evidence.json",
+      "evidence_sha256": "7a4803abfef9a76e29340b212ec3b07a009655a678d54c66796e117431194f02",
+      "subject": {
+        "name": "reference_probe.elf",
+        "digest": {
+          "sha256": "12b85778ae5c3df1f9314303fb860de8128a900854a8730b08111ade6bdde59d"
+        },
+        "local_path": "/home/rodrigosimon/bjj-decomp/analysis/preparation_audit/reference_probe/reference_probe.elf",
+        "format": "elf",
+        "architecture": "powerpc"
+      },
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "analysis_profile_digest": "f8eb62da225656a4165488b9b873941a4653699c4399ff68da17458180235377",
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x82efd4c4",
+            "end": "0x82efd4c7"
+          }
+        ],
+        "total_bytes": 4,
+        "span_bytes": 4,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "has_halt_baddata": true,
+      "assembly": [
+        "0x82efd4c4: li r11, -0x400"
+      ]
+    }
+  ],
+  "conclusions": [
+    "The two externally annotated candidate entries decode as short independent functions in this analyst-selected carrier.",
+    "The generic PowerPC language stops after li r11,-0x400 at the VMX128 control.",
+    "These static checks do not validate gameplay or a complete recompilation."
+  ],
+  "cleanup": "Capture exited with code 0; owned process group verified; temporary root removed. Subsequent close_binary returned result:null."
+}

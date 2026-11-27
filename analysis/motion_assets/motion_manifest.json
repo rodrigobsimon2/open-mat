@@ -1,0 +1,348 @@
+{
+  "authority": "byte copy from ISO via xdvdfs_inventory.json; ISO SHA-256 in analysis/evidence/iso_identity.json",
+  "files": [
+    {
+      "path": "DAT/motion/common_c.mpc",
+      "iso_offset": 1032777728,
+      "size": 128128,
+      "sha256": "9d254f0f37c047c745e613f77aed3b9202d9e25cbfb92d92d65fce6c60e6337d",
+      "magic": "000003a8"
+    },
+    {
+      "path": "DAT/motion/common_4.mpc",
+      "iso_offset": 1034645504,
+      "size": 3211072,
+      "sha256": "5e8e2adb78e786747e695594ee672c3755759f72b1db8c7d8b7c89a993e16f6a",
+      "magic": "00005f64"
+    },
+    {
+      "path": "DAT/motion/charasel.mpc",
+      "iso_offset": 1041414144,
+      "size": 1152064,
+      "sha256": "98dc740337817cf4df7ab6999c92158f3fafc3b1d6601927f0ec7a3b2e126f6b",
+      "magic": "0000027c"
+    },
+    {
+      "path": "DAT/motion/camera.mpc",
+      "iso_offset": 1042829312,
+      "size": 1373184,
+      "sha256": "3cb0861950af23f3de5a19afc25c53f236ce3f7e2ea8e28091de9ef8ee28c343",
+      "magic": "00000648"
+    },
+    {
+      "path": "DAT/motion/audience_comp.mpc",
+      "iso_offset": 1044639744,
+      "size": 3299040,
+      "sha256": "0c427c6d39d271ff0a965e77afebd9104533c973ee6c536156a2462f5595a033",
+      "magic": "00006360"
+    },
+    {
+      "path": "DAT/motion/audienceMove.mpc",
+      "iso_offset": 1044203520,
+      "size": 436064,
+      "sha256": "2f708d0b2d12355cad857c556f3351a676653db938ffdc28bb344c650a874212",
+      "magic": "000003d8"
+    },
+    {
+      "path": "DAT/motion/cameraman.mpc",
+      "iso_offset": 1042567168,
+      "size": 261056,
+      "sha256": "15b9f5bbe1eeabad6f6947db8b0e141c29085551898ae69af90c1abb40e1e03d",
+      "magic": "0000060c"
+    },
+    {
+      "path": "DAT/motion/common_2.mpc",
+      "iso_offset": 1039865856,
+      "size": 1089504,
+      "sha256": "686d51875ee42ae37d26b076cb5e68718d6fd27197c650e839441b24aee90712",
+      "magic": "00002184"
+    },
+    {
+      "path": "DAT/motion/common_1.mpc",
+      "iso_offset": 1040955392,
+      "size": 457696,
+      "sha256": "b4808b5aa6d5d467570a0d947f078853582cde845e155c5a425554a6c56d3b48",
+      "magic": "0000102c"
+    },
+    {
+      "path": "DAT/motion/common_3.mpc",
+      "iso_offset": 1037856768,
+      "size": 2008864,
+      "sha256": "d90e011b0db783739730b98fe0d1033c74105b80df3a46ae50528a3cfb66b4e2",
+      "magic": "00003cb4"
+    },
+    {
+      "path": "DAT/motion/common_8.mpc",
+      "iso_offset": 1034039296,
+      "size": 64,
+      "sha256": "29bbbb183e5daeab4060a4ed6b91bc2ab91befb14c5807c5f558c86b5abc54f5",
+      "magic": "0000000c"
+    },
+    {
+      "path": "DAT/motion/common_6.mpc",
+      "iso_offset": 1034043392,
+      "size": 64,
+      "sha256": "29bbbb183e5daeab4060a4ed6b91bc2ab91befb14c5807c5f558c86b5abc54f5",
+      "magic": "0000000c"
+    },
+    {
+      "path": "DAT/motion/common_5.mpc",
+      "iso_offset": 1034045440,
+      "size": 598976,
+      "sha256": "6d4f16caae4e407df24491be4d9f725b7c1eddb054d6ef1a623b4e9958be196c",
+      "magic": "00000bd0"
+    },
+    {
+      "path": "DAT/motion/common_7.mpc",
+      "iso_offset": 1034041344,
+      "size": 64,
+      "sha256": "29bbbb183e5daeab4060a4ed6b91bc2ab91befb14c5807c5f558c86b5abc54f5",
+      "magic": "0000000c"
+    },
+    {
+      "path": "DAT/motion/common_a.mpc",
+      "iso_offset": 1033066496,
+      "size": 512800,
+      "sha256": "3ce4306585ae8cac14585d51c840affb4e4d1f515693e034bde6ec1a0d66d75d",
+      "magic": "00000840"
+    },
+    {
+      "path": "DAT/motion/common_9.mpc",
+      "iso_offset": 1033580544,
+      "size": 457440,
+      "sha256": "fc3af24db7c0c4d6de264ef2856fb49390a567fd7a09307b4ba9a4b1425f8285",
+      "magic": "00001230"
+    },
+    {
+      "path": "DAT/motion/common_b.mpc",
+      "iso_offset": 1032906752,
+      "size": 159136,
+      "sha256": "57006472227211bafa8b9f478ca7063c840bcef8e8b42b65810953df6a401deb",
+      "magic": "00000498"
+    },
+    {
+      "path": "DAT/motion/EIF.mpc",
+      "iso_offset": 1019584512,
+      "size": 110048,
+      "sha256": "81562622c791922b46789e497afb08db6763564d8bfc14d249867402a86e4fec",
+      "magic": "00000228"
+    },
+    {
+      "path": "DAT/motion/common_h.mpc",
+      "iso_offset": 1024010240,
+      "size": 2359296,
+      "sha256": "0f2ed9e3ed840bc2dc0afc3354c886137a8722ef1b923f69b69ad4693f840bae",
+      "magic": "000028b0"
+    },
+    {
+      "path": "DAT/motion/common_f.mpc",
+      "iso_offset": 1027401728,
+      "size": 1506688,
+      "sha256": "253058b0530094e0bed0106ed8573d6aa5dcbc99f10f6ac1f1f8498efa40ca02",
+      "magic": "00001fc8"
+    },
+    {
+      "path": "DAT/motion/common_e.mpc",
+      "iso_offset": 1028909056,
+      "size": 1476544,
+      "sha256": "2c1351743eda8c24210020fa0296e41fb999fc45654da6081d63399d76ec54b4",
+      "magic": "00001f08"
+    },
+    {
+      "path": "DAT/motion/common_d.mpc",
+      "iso_offset": 1030385664,
+      "size": 2391424,
+      "sha256": "a2c9dd1c369eec93cc2f0f9201c82efbf1e3eee8a1756eb8fd77538314be5ebf",
+      "magic": "000033fc"
+    },
+    {
+      "path": "DAT/motion/common_g.mpc",
+      "iso_offset": 1026369536,
+      "size": 1030624,
+      "sha256": "db680c8a184ce1779aaab9d7e2e53bdb2fb938caae0e9375d72d8840ad0bc2aa",
+      "magic": "00001560"
+    },
+    {
+      "path": "DAT/motion/curcamera.mpc",
+      "iso_offset": 1021308928,
+      "size": 2699328,
+      "sha256": "01ea9f128d87c568f5573b32a91e7395a5d06fe5e23f367647c676a8d36c148a",
+      "magic": "000015fc"
+    },
+    {
+      "path": "DAT/motion/edit.mpc",
+      "iso_offset": 1019695104,
+      "size": 1612896,
+      "sha256": "c077937f16d3b68b0a1d349f5740c639dabf5a141bac99794e7c6dbffc950f10",
+      "magic": "00000684"
+    },
+    {
+      "path": "DAT/motion/minigame.mpc",
+      "iso_offset": 1017083904,
+      "size": 137408,
+      "sha256": "6660f3f3cc1be12d75236aa897b1786450525a1e54364d936877b721eb6c6a9c",
+      "magic": "0000057c"
+    },
+    {
+      "path": "DAT/motion/gymhuman.mpc",
+      "iso_offset": 1019146240,
+      "size": 422592,
+      "sha256": "673ba8a4f3611458ec9aa04977e390f32a4b82e2909c0b6e94e769f13aef611a",
+      "magic": "000004bc"
+    },
+    {
+      "path": "DAT/motion/EventIF.mpc",
+      "iso_offset": 1019570176,
+      "size": 13632,
+      "sha256": "88ae758bae9b581afb2d2c66f51c5a9e7157a301d124c5ee96c6bb02da616920",
+      "magic": "0000012c"
+    },
+    {
+      "path": "DAT/motion/gymhuman_comp.mpc",
+      "iso_offset": 1017223168,
+      "size": 1922688,
+      "sha256": "0ffd29b693704e9eba825832f289853cbf78c79d9366a35344ea9a6c5bd44e4e",
+      "magic": "00000fc8"
+    },
+    {
+      "path": "DAT/motion/navigation.mpc",
+      "iso_offset": 1011249152,
+      "size": 1601312,
+      "sha256": "8d8e3ff719f715a766ed4b4f0cf76267b63f4d3ca0ce1153b43b9f086484a322",
+      "magic": "000020b8"
+    },
+    {
+      "path": "DAT/motion/move.mpc",
+      "iso_offset": 1012850688,
+      "size": 4232032,
+      "sha256": "4f9f212346431cc247d56efb9dcddf3577b757d4098508ee33b20037bc23c6d4",
+      "magic": "000079bc"
+    },
+    {
+      "path": "DAT/motion/referee.mpc",
+      "iso_offset": 1009747968,
+      "size": 1499552,
+      "sha256": "ae23f7cddf3703284c13cad1963bd94dca89ba0de7b38c263edc32a910b73cf8",
+      "magic": "00000f84"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bg000.mpc",
+      "iso_offset": 1007325184,
+      "size": 611200,
+      "sha256": "99025edaddbc292a5e1f52d451f56e42bfaf428a3a5e6c7ceadcba8d2df26486",
+      "magic": "0000057c"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bf000.mpc",
+      "iso_offset": 1008521216,
+      "size": 569920,
+      "sha256": "281339d7a643f47a00ace12f7ec0d59f2b6c808624b15e72be45024393724762",
+      "magic": "0000045c"
+    },
+    {
+      "path": "DAT/motion/CURCamera/be200.mpc",
+      "iso_offset": 1009156096,
+      "size": 122208,
+      "sha256": "b1643fc9090c3b9483e4a42cf559d49e7d1511ce0644250fc97e2917f8d8a524",
+      "magic": "00000108"
+    },
+    {
+      "path": "DAT/motion/CURCamera/be100.mpc",
+      "iso_offset": 1009278976,
+      "size": 241632,
+      "sha256": "81d44f5eebeb063b68e2463c672cfaec45b7b57429d30d2a2621352a0ea99543",
+      "magic": "000001f8"
+    },
+    {
+      "path": "DAT/motion/CURCamera/be000.mpc",
+      "iso_offset": 1009520640,
+      "size": 227072,
+      "sha256": "dadd31732a47ac631029dc928fe6355631718b6ef8eac0109125aa00eaadc2ab",
+      "magic": "000001bc"
+    },
+    {
+      "path": "DAT/motion/CURCamera/be300.mpc",
+      "iso_offset": 1009092608,
+      "size": 62848,
+      "sha256": "c5d0b9f78b34c4c0e902b81f51d2a2ec4191212d4f0aa4d06bc8ebe88b741547",
+      "magic": "00000090"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bf200.mpc",
+      "iso_offset": 1008064512,
+      "size": 230688,
+      "sha256": "e86d0f533b9c35a99f12b5681478c7d41fbf40dd2ab1fbd81dcc403ce699e14b",
+      "magic": "000001c8"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bf100.mpc",
+      "iso_offset": 1008295936,
+      "size": 224320,
+      "sha256": "20c74c5ea609b73665a65c7d16ddea7ff1e996003a1fb04eb5a85b1a3d5e5fe5",
+      "magic": "000001f8"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bf300.mpc",
+      "iso_offset": 1007937536,
+      "size": 126688,
+      "sha256": "927587bc3274313e06f27a6ed8700869248dc65545c022b58bfcb462a4244f4b",
+      "magic": "000000f0"
+    },
+    {
+      "path": "DAT/motion/CURCamera/ea000.mpc",
+      "iso_offset": 1005543424,
+      "size": 596576,
+      "sha256": "2ab3658ac3cff5049ad9e4ccd159726d0bbf2e7ba8a2d3853a8b54c7098f5c9e",
+      "magic": "0000048c"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bg300.mpc",
+      "iso_offset": 1006450688,
+      "size": 224768,
+      "sha256": "69162fe165c1523d24003a85de415b451991e7c78ddf0af3d7acef18f5aa7c04",
+      "magic": "000001f8"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bg200.mpc",
+      "iso_offset": 1006675968,
+      "size": 274784,
+      "sha256": "7787940c0a1201fdad4bf9df9c8844183d039bfc85f559a0376d9c2ae95285de",
+      "magic": "000001f8"
+    },
+    {
+      "path": "DAT/motion/CURCamera/bg100.mpc",
+      "iso_offset": 1006952448,
+      "size": 372000,
+      "sha256": "821da8c85b8019886c39dc98a31bccfd0bd57a908fb31a8ec08b2b1c9de691f8",
+      "magic": "00000324"
+    },
+    {
+      "path": "DAT/motion/CURCamera/ca000.mpc",
+      "iso_offset": 1006141440,
+      "size": 308032,
+      "sha256": "878f72ceb165982ba7a6ba0cd8e7871a20160b2ad7efbb31a3eb1e5ac555f7a6",
+      "magic": "0000027c"
+    },
+    {
+      "path": "DAT/motion/CURCamera/ka000.mpc",
+      "iso_offset": 1005320192,
+      "size": 99008,
+      "sha256": "3a032c9b10280187612a2fcd2197b36d0f562f5f62b3a097f431438790a2a27e",
+      "magic": "00000090"
+    },
+    {
+      "path": "DAT/motion/CURCamera/ha000.mpc",
+      "iso_offset": 1005420544,
+      "size": 120864,
+      "sha256": "886a338cb092d3fd096d1bbbab5cd7be664420d5d47a01fb2eaab4797bea296e",
+      "magic": "00000180"
+    },
+    {
+      "path": "DAT/motion/CURCamera/la000.mpc",
+      "iso_offset": 1005111296,
+      "size": 208128,
+      "sha256": "57dc5c62441ca29df6e15f35ed8801c921273cf497c265bd6fee41e9ca476693",
+      "magic": "00000240"
+    }
+  ]
+}

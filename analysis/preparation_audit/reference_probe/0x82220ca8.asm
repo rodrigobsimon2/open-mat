@@ -1,0 +1,4 @@
+0x82220ca8: lis r11, 0x1
+0x82220cac: ori r11, r11, 0xa080
+0x82220cb0: stwx r4, r3, r11
+0x82220cb4: blr

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+: "${REA_CLI_ENTRY:?Set the existing REA scripts/rea.mjs path}"
+: "${GHIDRA_INSTALL_DIR:?Set the primary Ghidra directory}"
+: "${JAVA_HOME:?Set a compatible JDK directory}"
+export REA_ANALYSIS_PROVIDER=ghidra
+export REA_GHIDRA_LANGUAGE_ID=PowerPC:BE:64:64-32addr
+export REA_GHIDRA_DISABLED_ANALYZERS='Stack,PowerPC Constant Reference Analyzer,Function ID,Apply Data Archives,Decompiler Switch Analysis,Call Convention ID'
+export REA_GHIDRA_STARTUP_TIMEOUT_MS="${REA_GHIDRA_STARTUP_TIMEOUT_MS:-300000}"
+if [ -f analysis/decompiled/decompile-journal.jsonl ]; then
+    set -- --resume "$@"
+fi
+exec node "$REA_CLI_ENTRY" decompile-all "$PWD/extracted/default.analysis.elf" \
+    --output "$PWD/analysis/decompiled" --provider ghidra --format json "$@"

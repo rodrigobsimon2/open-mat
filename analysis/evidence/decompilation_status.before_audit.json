@@ -1,0 +1,23 @@
+{
+  "detected_functions_last_completed_inventory": 36081,
+  "verified_export_files": 21679,
+  "physical_function_files": 21679,
+  "remaining_from_last_inventory": 14402,
+  "hash_mismatches": [],
+  "unrecorded_files": [],
+  "warnings": {
+    "any_warning": 7346,
+    "bad_instruction": 347,
+    "jump_table_warning": 142
+  },
+  "complete": false,
+  "blocking_condition": "REA process capture cleanup remains incomplete after close_binary retry; unverified ownership for auxiliary processes. Do not start another capture until released.",
+  "provider": "REA 6.8.0 / Ghidra 12.1.3",
+  "language": "PowerPC:BE:64:64-32addr; VMX128 not fully covered",
+  "scope": "Static pseudocode, not original source or runtime validation",
+  "last_completed_pass": "analysis/evidence/decompile_pass_003.json",
+  "partial_passes": [
+    4,
+    5
+  ]
+}

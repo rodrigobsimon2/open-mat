@@ -1,0 +1,90 @@
+{
+  "source": "DAT/motion/common_h.mpc",
+  "sha256": "0f2ed9e3ed840bc2dc0afc3354c886137a8722ef1b923f69b69ad4693f840bae",
+  "clips": [
+    {
+      "name": "LB020_00_A",
+      "leaf": "L/B020/00A",
+      "sha256": "63552c5ed2524f260e7f6b54b58470f146f611259d16dfbc0c54ed762f2d391a",
+      "length": 2.1333333333333333
+    },
+    {
+      "name": "LB020_00_B",
+      "leaf": "L/B020/00B",
+      "sha256": "9a0eab9ba8a00709dabcba05da9be966a6fe4dfb6defa75a1c3c0fec462ea089",
+      "length": 2.1333333333333333
+    },
+    {
+      "name": "LC020_00_A",
+      "leaf": "L/C020/00A",
+      "sha256": "2156f8f3077e2fb4dcfc97e8dd51b38ddcd5d2bfa60cacd2d2e0b336af86285a",
+      "length": 2.4166666666666665
+    },
+    {
+      "name": "LC020_00_B",
+      "leaf": "L/C020/00B",
+      "sha256": "82984abf377f264c3e964b2d44a6ed42e8852d9bf432c6206c028f18738b091e",
+      "length": 2.4166666666666665
+    },
+    {
+      "name": "LD020_00_A",
+      "leaf": "L/D020/00A",
+      "sha256": "beb6145b9c49b8438f1da39cc7c529287d990ad8bcc3e7cdbc7d8e2089957304",
+      "length": 2.6
+    },
+    {
+      "name": "LD020_00_B",
+      "leaf": "L/D020/00B",
+      "sha256": "a2e99cc78e14b4a49b1fb14e58e1753582511ec8637780a882de5d6bb9e727fc",
+      "length": 2.6
+    },
+    {
+      "name": "LE020_00_A",
+      "leaf": "L/E020/00A",
+      "sha256": "3509dc2e68cb0b0e6f1fa4898830b2054f04c521d4f0e7663c1c0182f7528de1",
+      "length": 4.466666666666667
+    },
+    {
+      "name": "LE020_00_B",
+      "leaf": "L/E020/00B",
+      "sha256": "df400af272d5b3a54529e175705c935e513d967a249f39f2d21a7427ecfdfc7e",
+      "length": 4.466666666666667
+    },
+    {
+      "name": "LL020_00_A",
+      "leaf": "L/L020/00A",
+      "sha256": "db622c3720670471eef74719551e724cbf864089262e38d0b129eb5449ee0260",
+      "length": 2.4166666666666665
+    },
+    {
+      "name": "LL020_00_B",
+      "leaf": "L/L020/00B",
+      "sha256": "635df0196620622816ac10979d752003b223a3e31b81c180b8bdd16f5477a69a",
+      "length": 2.4166666666666665
+    },
+    {
+      "name": "LN020_00_A",
+      "leaf": "L/N020/00A",
+      "sha256": "f91804f4c59ce5761eff3c0f27ddbaa589a594f65b00b75d58b86ae81cb699e7",
+      "length": 2.283333333333333
+    },
+    {
+      "name": "LN020_00_B",
+      "leaf": "L/N020/00B",
+      "sha256": "1e51d33bcaf6a47fdaa1c2d7375b0db23e8fae9fc10be1832874c061444a6e39",
+      "length": 2.283333333333333
+    },
+    {
+      "name": "LT020_00_A",
+      "leaf": "L/T020/00A",
+      "sha256": "931ebac55effc6e1e82a5f707b5c744fbfc465256082faed189cafa7578dfde8",
+      "length": 3.3333333333333335
+    },
+    {
+      "name": "LT020_00_B",
+      "leaf": "L/T020/00B",
+      "sha256": "123571268cdc83931db4125405bdcc6c62527f1ef6c7115088f8a75e78bf55e2",
+      "length": 3.3333333333333335
+    }
+  ]
+}

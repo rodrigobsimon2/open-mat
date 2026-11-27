@@ -1,0 +1,14 @@
+{
+  "records": 47145,
+  "distinct_nonzero_entries": 47145,
+  "types": {
+    "1": 47075,
+    "3": 64,
+    "0": 3,
+    "2": 3
+  },
+  "invalid_executable_ranges": 0,
+  "zero_length": 0,
+  "exported_entry_matches": 22064,
+  "note": "These metadata candidates are not an established complete count of semantic functions."
+}

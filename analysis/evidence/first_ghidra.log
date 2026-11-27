@@ -1,0 +1,178 @@
+2026-11-23 09:27:07 INFO  (LoggingInitialization) Using log config file: jar:file:/home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml  
+2026-11-23 09:27:07 INFO  (LoggingInitialization) Using log file: /tmp/rea-ghidra-ilguE4/ghidra.log  
+2026-11-23 09:27:07 DEBUG (GhidraObjectInputFilter) Including serial input filter: FileSystem/data/client.rmi.serial.filter  
+2026-11-23 09:27:07 INFO  (Preferences) Loading user preferences: /tmp/rea-ghidra-ilguE4/config/rodrigosimon-ghidra/ghidra_12.1.3_PUBLIC/preferences  
+2026-11-23 09:27:07 INFO  (ClassSearcher) Searching for classes...  
+2026-11-23 09:27:07 INFO  (ClassSearcher) Class search complete (530 ms)  
+2026-11-23 09:27:07 INFO  (DefaultSSLContextInitializer) Initializing SSL Context  
+2026-11-23 09:27:07 INFO  (SecureRandomFactory) Initializing Random Number Generator...  
+2026-11-23 09:27:07 INFO  (SecureRandomFactory) Random Number Generator initialization complete: NativePRNGNonBlocking  
+2026-11-23 09:27:07 INFO  (DefaultTrustManagerFactory) Trust manager disabled, cacerts have not been set  
+2026-11-23 09:27:07 INFO  (FileCacheMaintenanceDaemon) Starting cache cleanup: /tmp/rea-ghidra-ilguE4/cache/rodrigosimon-ghidra/fscache2  
+2026-11-23 09:27:07 INFO  (FileCacheMaintenanceDaemon) Finished cache cleanup, estimated storage used: 0  
+2026-11-23 09:27:09 INFO  (AnalyzeHeadless) Headless startup complete (3157 ms)  
+2026-11-23 09:27:09 INFO  (ClassSearcher) Class searcher loaded 59 extension points (20 false positives)  
+2026-11-23 09:27:09 INFO  (HeadlessAnalyzer) HEADLESS Script Paths:
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Extensions/ghidra-allegrex/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/PDB/ghidra_scripts  
+2026-11-23 09:27:09 INFO  (HeadlessAnalyzer) HEADLESS: execution starts  
+2026-11-23 09:27:09 INFO  (HeadlessAnalyzer) Creating temporary project: /tmp/rea-ghidra-ilguE4/project/rea-project  
+2026-11-23 09:27:09 DEBUG (DefaultProjectManager) No tools found; Installing default tools  
+2026-11-23 09:27:09 DEBUG (DefaultProjectManager) 	no recent project directories found  
+2026-11-23 09:27:09 INFO  (DefaultProject) Creating project: /tmp/rea-ghidra-ilguE4/project/rea-project  
+2026-11-23 09:27:09 INFO  (HeadlessAnalyzer) REPORT: Processing input files:   
+2026-11-23 09:27:09 INFO  (HeadlessAnalyzer)      project: /tmp/rea-ghidra-ilguE4/project/rea-project  
+2026-11-23 09:27:09 INFO  (HeadlessAnalyzer) IMPORTING: file:///tmp/rea-ghidra-ilguE4/target-46c1cfeca507.elf  
+2026-11-23 09:27:10 DEBUG (QueryOpinionService) No query results found for loader PSP Executable (ELF) with primary key 20 and secondary key 0  
+2026-11-23 09:27:10 WARN  (LcsHintLoadSpecChooser) Using unknown opinion: PSP Executable (ELF), PowerPC:BE:64:64-32addr:default  
+2026-11-23 09:27:10 INFO  (ProgramLoader) Using Loader: PSP Executable (ELF)  
+2026-11-23 09:27:10 INFO  (ProgramLoader) Using Language/Compiler: PowerPC:BE:64:64-32addr:default  
+2026-11-23 09:27:10 INFO  (ProgramLoader) Using Library Search Path: [., /bin, /lib, /lib64, /lib/x86_64-linux-gnu, /lib/aarch64-linux-gnu, /usr/bin, /usr/lib, /usr/X11R6/bin, /usr/X11R6/lib, /usr/java/packages/lib, /usr/lib64]  
+2026-11-23 09:27:10 INFO  (ProgramLoader) Additional info:
+Loading file:///tmp/rea-ghidra-ilguE4/target-46c1cfeca507.elf?MD5=ffac02587ef5912b2d4939e27781ee90...
+------------------------------------------------
+
+  
+2026-11-23 09:27:10 INFO  (HeadlessAnalyzer) IMPORTING: Loaded 0 additional files  
+2026-11-23 09:27:11 INFO  (HeadlessAnalyzer) REPORT: Execute script: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraAnalysisOptions.java 'Stack,PowerPC Constant Reference Analyzer,Function ID'   
+2026-11-23 09:27:13 INFO  (HeadlessAnalyzer) SCRIPT: /home/rodrigosimon/.npm/_npx/da7caeae9db9c589/node_modules/rea-agents/bridge/ghidra/ReaGhidraAnalysisOptions.java  
+2026-11-23 09:27:13 INFO  (GhidraScript) ReaGhidraAnalysisOptions.java> REA disabled analyzers: {"format":"rea-ghidra-disabled-analyzers-v1","analyzers":[{"name":"Stack","status":"disabled"},{"name":"PowerPC Constant Reference Analyzer","status":"disabled"},{"name":"Function ID","status":"disabled"}]}  
+2026-11-23 09:27:13 INFO  (HeadlessAnalyzer) ANALYZING all memory and code: file:///tmp/rea-ghidra-ilguE4/target-46c1cfeca507.elf  
+2026-11-23 09:27:14 ERROR (PngDataType) Invalid PNG data at 8201b750  
+2026-11-23 09:27:14 ERROR (PngDataType) Invalid PNG data at 8201f168  
+2026-11-23 09:29:13 WARN  (DecompileCallback) Decompiling 82592d68, pcode error at 82592e18: Unable to resolve constructor at 82592e18  
+2026-11-23 09:29:18 WARN  (DecompileCallback) Decompiling 82ca64c0, pcode error at 82ca6fdc: Unable to resolve constructor at 82ca6fdc  
+2026-11-23 09:29:18 WARN  (DecompileCallback) Decompiling 82ca64c0, pcode error at 82ca683c: Unable to resolve constructor at 82ca683c  
+2026-11-23 09:29:19 WARN  (DecompileCallback) Decompiling 82ca64c0, pcode error at 82ca6fdc: Unable to resolve constructor at 82ca6fdc  
+2026-11-23 09:29:19 WARN  (DecompileCallback) Decompiling 82ca64c0, pcode error at 82ca683c: Unable to resolve constructor at 82ca683c  
+2026-11-23 09:29:19 WARN  (DecompileCallback) Decompiling 82d6e660, pcode error at 82d6e7d4: Unable to resolve constructor at 82d6e7d4  
+2026-11-23 09:29:20 WARN  (DecompileCallback) Decompiling 822395e0, pcode error at 82239658: Unable to resolve constructor at 82239658  
+2026-11-23 09:29:20 WARN  (DecompileCallback) Decompiling 822395e0, pcode error at 82239a5c: Unable to resolve constructor at 82239a5c  
+2026-11-23 09:29:20 WARN  (DecompileCallback) Decompiling 822395e0, pcode error at 82239df8: Unable to resolve constructor at 82239df8  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 822395e0, pcode error at 82239aa4: Unable to resolve constructor at 82239aa4  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d568c: Unable to resolve constructor at 830d568c  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d5508: Unable to resolve constructor at 830d5508  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d5410: Unable to resolve constructor at 830d5410  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d5374: Unable to resolve constructor at 830d5374  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d52b8: Unable to resolve constructor at 830d52b8  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d5188: Unable to resolve constructor at 830d5188  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d5084: Unable to resolve constructor at 830d5084  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4fc0: Unable to resolve constructor at 830d4fc0  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4b04: Unable to resolve constructor at 830d4b04  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4c8c: Unable to resolve constructor at 830d4c8c  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4f7c: Unable to resolve constructor at 830d4f7c  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4e50: Unable to resolve constructor at 830d4e50  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4db8: Unable to resolve constructor at 830d4db8  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4eac: Unable to resolve constructor at 830d4eac  
+2026-11-23 09:29:21 WARN  (DecompileCallback) Decompiling 830d48e0, pcode error at 830d4d38: Unable to resolve constructor at 830d4d38  
+2026-11-23 09:29:24 WARN  (DecompileCallback) Decompiling 82592d68, pcode error at 82592e18: Unable to resolve constructor at 82592e18  
+2026-11-23 09:29:29 INFO  (PackedDatabaseCache) Packed database cache: /tmp/rea-ghidra-ilguE4/cache/rodrigosimon-ghidra/packed-db-cache  
+2026-11-23 09:29:29 DEBUG (PackedDatabaseCache) Caching packed database: /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/Base/data/typeinfo/generic/generic_clib.gdt  
+2026-11-23 09:29:29 DEBUG (PackedDatabase) Unpacking database /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/Base/data/typeinfo/generic/generic_clib.gdt -> /tmp/rea-ghidra-ilguE4/cache/rodrigosimon-ghidra/packed-db-cache/pdb0AB6ADF2/db.1.gbf  
+2026-11-23 09:29:29 DEBUG (PackedDatabaseCache) Cache update completed: /home/rodrigosimon/tools/ghidra_12.1.3_PUBLIC/Ghidra/Features/Base/data/typeinfo/generic/generic_clib.gdt  
+2026-11-23 09:29:30 INFO  (ApplyDataArchiveAnalyzer) Applied data type archive: generic_clib  
+2026-11-23 09:32:26 WARN  (DecompileCallback) Decompiling 825856ac, pcode error at 82585700: Unable to resolve constructor at 82585700  
+2026-11-23 09:32:28 WARN  (DecompileCallback) Decompiling 82593710, pcode error at 825938c4: Unable to resolve constructor at 825938c4  
+2026-11-23 09:32:28 WARN  (DecompileCallback) Decompiling 82593710, pcode error at 825937c4: Unable to resolve constructor at 825937c4  
+2026-11-23 09:32:28 WARN  (DecompileCallback) Decompiling 82593df4, pcode error at 82593eb0: Unable to resolve constructor at 82593eb0  
+2026-11-23 09:32:29 WARN  (DecompileCallback) Decompiling 8259471c, pcode error at 825948d0: Unable to resolve constructor at 825948d0  
+2026-11-23 09:32:29 WARN  (DecompileCallback) Decompiling 8259471c, pcode error at 825947d0: Unable to resolve constructor at 825947d0  
+2026-11-23 09:32:29 WARN  (DecompileCallback) Decompiling 82594df4, pcode error at 82594eb0: Unable to resolve constructor at 82594eb0  
+2026-11-23 09:32:29 WARN  (DecompileCallback) Decompiling 825952c4, pcode error at 8259545c: Unable to resolve constructor at 8259545c  
+2026-11-23 09:32:29 WARN  (DecompileCallback) Decompiling 825952c4, pcode error at 82595370: Unable to resolve constructor at 82595370  
+2026-11-23 09:32:30 WARN  (DecompileCallback) Decompiling 825b878c, pcode error at 825b8930: Unable to resolve constructor at 825b8930  
+2026-11-23 09:32:30 WARN  (DecompileCallback) Decompiling 825b878c, pcode error at 825b8894: Unable to resolve constructor at 825b8894  
+2026-11-23 09:32:30 WARN  (DecompileCallback) Decompiling 825b878c, pcode error at 825b8854: Unable to resolve constructor at 825b8854  
+2026-11-23 09:32:30 WARN  (DecompileCallback) Decompiling 825b878c, pcode error at 825b8814: Unable to resolve constructor at 825b8814  
+2026-11-23 09:32:30 WARN  (DecompileCallback) Decompiling 825cb330, pcode error at 825cb388: Unable to resolve constructor at 825cb388  
+2026-11-23 09:32:30 WARN  (DecompileCallback) Decompiling 825cb330, pcode error at 825cb36c: Unable to resolve constructor at 825cb36c  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825cb5c0, pcode error at 825cb644: Unable to resolve constructor at 825cb644  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825cb5c0, pcode error at 825cb5fc: Unable to resolve constructor at 825cb5fc  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825d1f14, pcode error at 825d1c74: Unable to resolve constructor at 825d1c74  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825d1f14, pcode error at 825d1c40: Unable to resolve constructor at 825d1c40  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825d1f14, pcode error at 825d1b68: Unable to resolve constructor at 825d1b68  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825d1f14, pcode error at 825d1b10: Unable to resolve constructor at 825d1b10  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825d1f14, pcode error at 825d1ac0: Unable to resolve constructor at 825d1ac0  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825f1008, pcode error at 825f137c: Unable to resolve constructor at 825f137c  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825f1008, pcode error at 825f0f70: Unable to resolve constructor at 825f0f70  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825f1008, pcode error at 825f0bbc: Unable to resolve constructor at 825f0bbc  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825f1008, pcode error at 825f12a4: Unable to resolve constructor at 825f12a4  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825f1008, pcode error at 825f121c: Unable to resolve constructor at 825f121c  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825f1008, pcode error at 825f11ac: Unable to resolve constructor at 825f11ac  
+2026-11-23 09:32:31 WARN  (DecompileCallback) Decompiling 825f1008, pcode error at 825f10ac: Unable to resolve constructor at 825f10ac  
+2026-11-23 09:32:32 WARN  (DecompileCallback) Decompiling 825f87fc, pcode error at 825f8b10: Unable to resolve constructor at 825f8b10  
+2026-11-23 09:32:32 WARN  (DecompileCallback) Decompiling 825f87fc, pcode error at 825f8764: Unable to resolve constructor at 825f8764  
+2026-11-23 09:32:32 WARN  (DecompileCallback) Decompiling 825f87fc, pcode error at 825f83e8: Unable to resolve constructor at 825f83e8  
+2026-11-23 09:32:32 WARN  (DecompileCallback) Decompiling 825f87fc, pcode error at 825f8a4c: Unable to resolve constructor at 825f8a4c  
+2026-11-23 09:32:32 WARN  (DecompileCallback) Decompiling 825f87fc, pcode error at 825f89d8: Unable to resolve constructor at 825f89d8  
+2026-11-23 09:32:32 WARN  (DecompileCallback) Decompiling 825f87fc, pcode error at 825f897c: Unable to resolve constructor at 825f897c  
+2026-11-23 09:32:32 WARN  (DecompileCallback) Decompiling 825f87fc, pcode error at 825f88a0: Unable to resolve constructor at 825f88a0  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825fa340: Unable to resolve constructor at 825fa340  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825fa53c: Unable to resolve constructor at 825fa53c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f9d10: Unable to resolve constructor at 825f9d10  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f9df8: Unable to resolve constructor at 825f9df8  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f97f8: Unable to resolve constructor at 825f97f8  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f97b8: Unable to resolve constructor at 825f97b8  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f974c: Unable to resolve constructor at 825f974c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f96ec: Unable to resolve constructor at 825f96ec  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f968c: Unable to resolve constructor at 825f968c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f962c: Unable to resolve constructor at 825f962c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f95e8: Unable to resolve constructor at 825f95e8  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f95a4: Unable to resolve constructor at 825f95a4  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f9560: Unable to resolve constructor at 825f9560  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f951c: Unable to resolve constructor at 825f951c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f94d4: Unable to resolve constructor at 825f94d4  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f948c: Unable to resolve constructor at 825f948c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825f9834: Unable to resolve constructor at 825f9834  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825fa288: Unable to resolve constructor at 825fa288  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825fa218: Unable to resolve constructor at 825fa218  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825fa1bc: Unable to resolve constructor at 825fa1bc  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825f9fec, pcode error at 825fa0c4: Unable to resolve constructor at 825fa0c4  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fbe4c, pcode error at 825fbd44: Unable to resolve constructor at 825fbd44  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fbe4c, pcode error at 825fb64c: Unable to resolve constructor at 825fb64c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fbe4c, pcode error at 825fb5ac: Unable to resolve constructor at 825fb5ac  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fbe4c, pcode error at 825fb4b0: Unable to resolve constructor at 825fb4b0  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fbe4c, pcode error at 825fb4fc: Unable to resolve constructor at 825fb4fc  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fcd68, pcode error at 825fcc40: Unable to resolve constructor at 825fcc40  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fcd68, pcode error at 825fc518: Unable to resolve constructor at 825fc518  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fcd68, pcode error at 825fc478: Unable to resolve constructor at 825fc478  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fcd68, pcode error at 825fc37c: Unable to resolve constructor at 825fc37c  
+2026-11-23 09:32:33 WARN  (DecompileCallback) Decompiling 825fcd68, pcode error at 825fc3c8: Unable to resolve constructor at 825fc3c8  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fda30, pcode error at 825fd9d0: Unable to resolve constructor at 825fd9d0  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fda30, pcode error at 825fd428: Unable to resolve constructor at 825fd428  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fda30, pcode error at 825fd388: Unable to resolve constructor at 825fd388  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fda30, pcode error at 825fd28c: Unable to resolve constructor at 825fd28c  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fda30, pcode error at 825fd2d8: Unable to resolve constructor at 825fd2d8  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fe764, pcode error at 825fe6dc: Unable to resolve constructor at 825fe6dc  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fe764, pcode error at 825fe0f4: Unable to resolve constructor at 825fe0f4  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fe764, pcode error at 825fe054: Unable to resolve constructor at 825fe054  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fe764, pcode error at 825fdf58: Unable to resolve constructor at 825fdf58  
+2026-11-23 09:32:34 WARN  (DecompileCallback) Decompiling 825fe764, pcode error at 825fdfa4: Unable to resolve constructor at 825fdfa4  
+2026-11-23 09:32:36 WARN  (DecompileCallback) Decompiling 8269bb34, pcode error at 8269bf00: Unable to resolve constructor at 8269bf00  
+2026-11-23 09:32:36 WARN  (DecompileCallback) Decompiling 8269bb34, pcode error at 8269bd18: Unable to resolve constructor at 8269bd18  
+2026-11-23 09:32:37 WARN  (DecompileCallback) Decompiling 8269c7a0, pcode error at 8269cb58: Unable to resolve constructor at 8269cb58  
+2026-11-23 09:32:37 WARN  (DecompileCallback) Decompiling 8269c7a0, pcode error at 8269c97c: Unable to resolve constructor at 8269c97c  
+2026-11-23 09:32:38 WARN  (DecompileCallback) Decompiling 826fab48, pcode error at 826fa03c: Unable to resolve constructor at 826fa03c  
+2026-11-23 09:32:38 WARN  (DecompileCallback) Decompiling 826fab48, pcode error at 826f94e4: Unable to resolve constructor at 826f94e4  

@@ -1,0 +1,450 @@
+[
+  {
+    "path": "DAT/careermode/career_background.bin",
+    "sector": 1567809,
+    "iso_offset": 3476752384,
+    "size": 960,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/modecommon/SimulationSubmissionTable.bin",
+    "sector": 381867,
+    "iso_offset": 1047943168,
+    "size": 1136,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_c.mpc",
+    "sector": 374462,
+    "iso_offset": 1032777728,
+    "size": 128128,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_4.mpc",
+    "sector": 375374,
+    "iso_offset": 1034645504,
+    "size": 3211072,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/charasel.mpc",
+    "sector": 378679,
+    "iso_offset": 1041414144,
+    "size": 1152064,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/camera.mpc",
+    "sector": 379370,
+    "iso_offset": 1042829312,
+    "size": 1373184,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/audience_comp.mpc",
+    "sector": 380254,
+    "iso_offset": 1044639744,
+    "size": 3299040,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/audienceMove.mpc",
+    "sector": 380041,
+    "iso_offset": 1044203520,
+    "size": 436064,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/cameraman.mpc",
+    "sector": 379242,
+    "iso_offset": 1042567168,
+    "size": 261056,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_2.mpc",
+    "sector": 377923,
+    "iso_offset": 1039865856,
+    "size": 1089504,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_1.mpc",
+    "sector": 378455,
+    "iso_offset": 1040955392,
+    "size": 457696,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_3.mpc",
+    "sector": 376942,
+    "iso_offset": 1037856768,
+    "size": 2008864,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_8.mpc",
+    "sector": 375078,
+    "iso_offset": 1034039296,
+    "size": 64,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_6.mpc",
+    "sector": 375080,
+    "iso_offset": 1034043392,
+    "size": 64,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_5.mpc",
+    "sector": 375081,
+    "iso_offset": 1034045440,
+    "size": 598976,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_7.mpc",
+    "sector": 375079,
+    "iso_offset": 1034041344,
+    "size": 64,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_a.mpc",
+    "sector": 374603,
+    "iso_offset": 1033066496,
+    "size": 512800,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_9.mpc",
+    "sector": 374854,
+    "iso_offset": 1033580544,
+    "size": 457440,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_b.mpc",
+    "sector": 374525,
+    "iso_offset": 1032906752,
+    "size": 159136,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/EIF.mpc",
+    "sector": 368020,
+    "iso_offset": 1019584512,
+    "size": 110048,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_h.mpc",
+    "sector": 370181,
+    "iso_offset": 1024010240,
+    "size": 2359296,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_f.mpc",
+    "sector": 371837,
+    "iso_offset": 1027401728,
+    "size": 1506688,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_e.mpc",
+    "sector": 372573,
+    "iso_offset": 1028909056,
+    "size": 1476544,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_d.mpc",
+    "sector": 373294,
+    "iso_offset": 1030385664,
+    "size": 2391424,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/common_g.mpc",
+    "sector": 371333,
+    "iso_offset": 1026369536,
+    "size": 1030624,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/curcamera.mpc",
+    "sector": 368862,
+    "iso_offset": 1021308928,
+    "size": 2699328,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/edit.mpc",
+    "sector": 368074,
+    "iso_offset": 1019695104,
+    "size": 1612896,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/minigame.mpc",
+    "sector": 366799,
+    "iso_offset": 1017083904,
+    "size": 137408,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/gymhuman.mpc",
+    "sector": 367806,
+    "iso_offset": 1019146240,
+    "size": 422592,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/EventIF.mpc",
+    "sector": 368013,
+    "iso_offset": 1019570176,
+    "size": 13632,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/gymhuman_comp.mpc",
+    "sector": 366867,
+    "iso_offset": 1017223168,
+    "size": 1922688,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/navigation.mpc",
+    "sector": 363950,
+    "iso_offset": 1011249152,
+    "size": 1601312,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/move.mpc",
+    "sector": 364732,
+    "iso_offset": 1012850688,
+    "size": 4232032,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/referee.mpc",
+    "sector": 363217,
+    "iso_offset": 1009747968,
+    "size": 1499552,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/sound/ImtDialogEvent.dat",
+    "sector": 1785530,
+    "iso_offset": 3922644992,
+    "size": 6260,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/sound/events_structures.pck",
+    "sector": 1783965,
+    "iso_offset": 3919439872,
+    "size": 3204828,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/sound/DialogueEventData.dat",
+    "sector": 1783941,
+    "iso_offset": 3919390720,
+    "size": 48784,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/sound/sound.pck",
+    "sector": 1785535,
+    "iso_offset": 3922655232,
+    "size": 1540577389,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/sound/ImtPlayEvent.dat",
+    "sector": 1785534,
+    "iso_offset": 3922653184,
+    "size": 652,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bg000.mpc",
+    "sector": 362034,
+    "iso_offset": 1007325184,
+    "size": 611200,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bf000.mpc",
+    "sector": 362618,
+    "iso_offset": 1008521216,
+    "size": 569920,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/be200.mpc",
+    "sector": 362928,
+    "iso_offset": 1009156096,
+    "size": 122208,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/be100.mpc",
+    "sector": 362988,
+    "iso_offset": 1009278976,
+    "size": 241632,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/be000.mpc",
+    "sector": 363106,
+    "iso_offset": 1009520640,
+    "size": 227072,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/be300.mpc",
+    "sector": 362897,
+    "iso_offset": 1009092608,
+    "size": 62848,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bf200.mpc",
+    "sector": 362395,
+    "iso_offset": 1008064512,
+    "size": 230688,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bf100.mpc",
+    "sector": 362508,
+    "iso_offset": 1008295936,
+    "size": 224320,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bf300.mpc",
+    "sector": 362333,
+    "iso_offset": 1007937536,
+    "size": 126688,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/ea000.mpc",
+    "sector": 361164,
+    "iso_offset": 1005543424,
+    "size": 596576,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bg300.mpc",
+    "sector": 361607,
+    "iso_offset": 1006450688,
+    "size": 224768,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bg200.mpc",
+    "sector": 361717,
+    "iso_offset": 1006675968,
+    "size": 274784,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/bg100.mpc",
+    "sector": 361852,
+    "iso_offset": 1006952448,
+    "size": 372000,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/ca000.mpc",
+    "sector": 361456,
+    "iso_offset": 1006141440,
+    "size": 308032,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/ka000.mpc",
+    "sector": 361055,
+    "iso_offset": 1005320192,
+    "size": 99008,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/ha000.mpc",
+    "sector": 361104,
+    "iso_offset": 1005420544,
+    "size": 120864,
+    "attributes": 128,
+    "directory": false
+  },
+  {
+    "path": "DAT/motion/CURCamera/la000.mpc",
+    "sector": 360953,
+    "iso_offset": 1005111296,
+    "size": 208128,
+    "attributes": 128,
+    "directory": false
+  }
+]

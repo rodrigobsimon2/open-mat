@@ -1,0 +1,1282 @@
+{
+  "primary_16": [
+    {
+      "bone_hash": "0x099cd766",
+      "bone_name": "Bip Head",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.0834,
+        0.0004,
+        0.0286
+      ],
+      "rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "size_m": [
+        0.0887,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x60f8f527",
+      "bone_name": "Bip L Hand",
+      "group_id": 1,
+      "shape": "sphere",
+      "position_m": [
+        0.0468,
+        -0.0012,
+        -0.0073
+      ],
+      "rotation_xyzw": [
+        -1.0,
+        0.00036,
+        0.00236,
+        0.0004
+      ],
+      "size_m": [
+        0.0239,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64d45e02",
+      "bone_name": "Bip L Forearm",
+      "group_id": 1,
+      "shape": "sphere",
+      "position_m": [
+        -0.0002,
+        0.0001,
+        0.0001
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00142,
+        0.00192,
+        0.70711
+      ],
+      "size_m": [
+        0.0332,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x5b214d4e",
+      "bone_name": "Bip L Clavicle",
+      "group_id": 1,
+      "shape": "sphere",
+      "position_m": [
+        0.1722,
+        -0.0002,
+        0.0109
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00283,
+        0.00283,
+        0.7071
+      ],
+      "size_m": [
+        0.0417,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x60f8f5d7",
+      "bone_name": "Bip R Hand",
+      "group_id": 0,
+      "shape": "sphere",
+      "position_m": [
+        0.0461,
+        0.0012,
+        -0.0015
+      ],
+      "rotation_xyzw": [
+        -0.00035,
+        1.0,
+        -0.0004,
+        -0.00236
+      ],
+      "size_m": [
+        0.0239,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6865b2c0",
+      "bone_name": "Bip R UpperArm",
+      "group_id": 0,
+      "shape": "sphere",
+      "position_m": [
+        0.2744,
+        -0.0001,
+        0.0001
+      ],
+      "rotation_xyzw": [
+        0.00167,
+        0.7071,
+        -0.7071,
+        -0.00167
+      ],
+      "size_m": [
+        0.0332,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x5b214d41",
+      "bone_name": "Bip R Clavicle",
+      "group_id": 0,
+      "shape": "sphere",
+      "position_m": [
+        0.1714,
+        0.0002,
+        0.0109
+      ],
+      "rotation_xyzw": [
+        0.00283,
+        0.7071,
+        -0.7071,
+        -0.00283
+      ],
+      "size_m": [
+        0.0417,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64db300f",
+      "bone_name": "Bip Spine1",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.095,
+        0.0004,
+        0.006
+      ],
+      "rotation_xyzw": [
+        0.5002,
+        0.5002,
+        0.4998,
+        0.4998
+      ],
+      "size_m": [
+        0.1036,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x637b70f3",
+      "bone_name": "Bip L Toe0",
+      "group_id": 3,
+      "shape": "sphere",
+      "position_m": [
+        0.0178,
+        -0.0104,
+        0.0344
+      ],
+      "rotation_xyzw": [
+        -0.0,
+        -0.0,
+        -0.70711,
+        0.70711
+      ],
+      "size_m": [
+        0.0341,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x613b75b7",
+      "bone_name": "Bip L Foot",
+      "group_id": 3,
+      "shape": "sphere",
+      "position_m": [
+        0.0588,
+        -0.0069,
+        -0.0075
+      ],
+      "rotation_xyzw": [
+        0.5,
+        -0.5,
+        -0.5,
+        0.5
+      ],
+      "size_m": [
+        0.0465,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f425",
+      "bone_name": "Bip L Calf",
+      "group_id": 3,
+      "shape": "sphere",
+      "position_m": [
+        -0.0012,
+        0.0019,
+        0.0001
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0381,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x637b7003",
+      "bone_name": "Bip R Toe0",
+      "group_id": 2,
+      "shape": "sphere",
+      "position_m": [
+        0.0178,
+        0.0096,
+        0.0344
+      ],
+      "rotation_xyzw": [
+        -0.0,
+        -0.0,
+        -0.70711,
+        0.70711
+      ],
+      "size_m": [
+        0.0341,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x613b7547",
+      "bone_name": "Bip R Foot",
+      "group_id": 2,
+      "shape": "sphere",
+      "position_m": [
+        0.0588,
+        0.0062,
+        -0.0075
+      ],
+      "rotation_xyzw": [
+        0.5,
+        -0.5,
+        -0.5,
+        0.5
+      ],
+      "size_m": [
+        0.0465,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f4d5",
+      "bone_name": "Bip R Calf",
+      "group_id": 2,
+      "shape": "sphere",
+      "position_m": [
+        -0.0012,
+        -0.0027,
+        0.0001
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0381,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x7cc9b660",
+      "bone_name": "Bip Spine",
+      "group_id": 4,
+      "shape": "sphere",
+      "position_m": [
+        0.0695,
+        0.0004,
+        0.0332
+      ],
+      "rotation_xyzw": [
+        0.5002,
+        0.5002,
+        0.4998,
+        0.4998
+      ],
+      "size_m": [
+        0.0827,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x347d3654",
+      "bone_name": "Bip Pelvis",
+      "group_id": 4,
+      "shape": "sphere",
+      "position_m": [
+        -0.0144,
+        0.0004,
+        -0.0021
+      ],
+      "rotation_xyzw": [
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "size_m": [
+        0.0909,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "detailed_42": [
+    {
+      "bone_hash": "0x60f8f527",
+      "bone_name": "Bip L Hand",
+      "group_id": 9,
+      "shape": "sphere",
+      "position_m": [
+        0.08,
+        -0.0046,
+        -0.0027
+      ],
+      "rotation_xyzw": [
+        -1.0,
+        0.00036,
+        0.00235,
+        0.0004
+      ],
+      "size_m": [
+        0.0675,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64d45e02",
+      "bone_name": "Bip L Forearm",
+      "group_id": 3,
+      "shape": "sphere",
+      "position_m": [
+        0.0657,
+        -0.0018,
+        -0.0027
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00142,
+        0.00192,
+        0.70711
+      ],
+      "size_m": [
+        0.0653,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64d45e02",
+      "bone_name": "Bip L Forearm",
+      "group_id": 3,
+      "shape": "sphere",
+      "position_m": [
+        0.1603,
+        0.0013,
+        -0.0052
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00142,
+        0.00192,
+        0.70711
+      ],
+      "size_m": [
+        0.0533,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64d45e02",
+      "bone_name": "Bip L Forearm",
+      "group_id": 3,
+      "shape": "sphere",
+      "position_m": [
+        0.2472,
+        0.0064,
+        -0.0076
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00142,
+        0.00192,
+        0.70711
+      ],
+      "size_m": [
+        0.0549,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6865b2cf",
+      "bone_name": "Bip L UpperArm",
+      "group_id": 7,
+      "shape": "sphere",
+      "position_m": [
+        0.0333,
+        -0.0007,
+        0.0074
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00167,
+        0.00167,
+        0.7071
+      ],
+      "size_m": [
+        0.0891,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6865b2cf",
+      "bone_name": "Bip L UpperArm",
+      "group_id": 7,
+      "shape": "sphere",
+      "position_m": [
+        0.1505,
+        -0.0008,
+        0.0016
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00167,
+        0.00167,
+        0.7071
+      ],
+      "size_m": [
+        0.0667,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6865b2cf",
+      "bone_name": "Bip L UpperArm",
+      "group_id": 3,
+      "shape": "sphere",
+      "position_m": [
+        0.2512,
+        -0.0008,
+        0.0016
+      ],
+      "rotation_xyzw": [
+        -0.7071,
+        -0.00167,
+        0.00167,
+        0.7071
+      ],
+      "size_m": [
+        0.0667,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x5b214d4e",
+      "bone_name": "Bip L Clavicle",
+      "group_id": 0,
+      "shape": "sphere",
+      "position_m": [
+        0.06,
+        0.0307,
+        0.0258
+      ],
+      "rotation_xyzw": [
+        -0.70683,
+        0.0,
+        0.0,
+        0.70739
+      ],
+      "size_m": [
+        0.0872,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x60f8f5d7",
+      "bone_name": "Bip R Hand",
+      "group_id": 10,
+      "shape": "sphere",
+      "position_m": [
+        0.08,
+        0.0046,
+        -0.0027
+      ],
+      "rotation_xyzw": [
+        -0.00035,
+        1.0,
+        -0.0004,
+        -0.00237
+      ],
+      "size_m": [
+        0.0675,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x7ad45e02",
+      "bone_name": "Bip R Forearm",
+      "group_id": 4,
+      "shape": "sphere",
+      "position_m": [
+        0.0689,
+        0.0018,
+        -0.0027
+      ],
+      "rotation_xyzw": [
+        0.00142,
+        0.70711,
+        -0.7071,
+        -0.00192
+      ],
+      "size_m": [
+        0.0622,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x7ad45e02",
+      "bone_name": "Bip R Forearm",
+      "group_id": 4,
+      "shape": "sphere",
+      "position_m": [
+        0.1602,
+        -0.0013,
+        -0.0052
+      ],
+      "rotation_xyzw": [
+        0.00142,
+        0.70711,
+        -0.7071,
+        -0.00192
+      ],
+      "size_m": [
+        0.0533,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x7ad45e02",
+      "bone_name": "Bip R Forearm",
+      "group_id": 4,
+      "shape": "sphere",
+      "position_m": [
+        0.2472,
+        -0.0064,
+        -0.0076
+      ],
+      "rotation_xyzw": [
+        0.00142,
+        0.70711,
+        -0.7071,
+        -0.00192
+      ],
+      "size_m": [
+        0.0549,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6865b2c0",
+      "bone_name": "Bip R UpperArm",
+      "group_id": 8,
+      "shape": "sphere",
+      "position_m": [
+        0.0333,
+        0.0007,
+        0.0074
+      ],
+      "rotation_xyzw": [
+        0.00167,
+        0.7071,
+        -0.70711,
+        -0.00167
+      ],
+      "size_m": [
+        0.0891,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6865b2c0",
+      "bone_name": "Bip R UpperArm",
+      "group_id": 8,
+      "shape": "sphere",
+      "position_m": [
+        0.1188,
+        0.0008,
+        0.0016
+      ],
+      "rotation_xyzw": [
+        0.00167,
+        0.7071,
+        -0.70711,
+        -0.00167
+      ],
+      "size_m": [
+        0.0667,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6865b2c0",
+      "bone_name": "Bip R UpperArm",
+      "group_id": 4,
+      "shape": "sphere",
+      "position_m": [
+        0.2271,
+        0.0008,
+        0.0016
+      ],
+      "rotation_xyzw": [
+        0.00167,
+        0.7071,
+        -0.70711,
+        -0.00167
+      ],
+      "size_m": [
+        0.0667,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x5b214d41",
+      "bone_name": "Bip R Clavicle",
+      "group_id": 0,
+      "shape": "sphere",
+      "position_m": [
+        0.06,
+        -0.0307,
+        0.0258
+      ],
+      "rotation_xyzw": [
+        0.0,
+        0.70683,
+        -0.70739,
+        0.0
+      ],
+      "size_m": [
+        0.0872,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x099cd766",
+      "bone_name": "Bip Head",
+      "group_id": 0,
+      "shape": "sphere",
+      "position_m": [
+        0.0564,
+        0.0,
+        0.0232
+      ],
+      "rotation_xyzw": [
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "size_m": [
+        0.1247,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x095cd669",
+      "bone_name": "Bip Neck",
+      "group_id": 0,
+      "shape": "sphere",
+      "position_m": [
+        0.0302,
+        0.0,
+        0.0131
+      ],
+      "rotation_xyzw": [
+        -0.5002,
+        -0.5002,
+        -0.4998,
+        -0.4998
+      ],
+      "size_m": [
+        0.09,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64db300f",
+      "bone_name": "Bip Spine1",
+      "group_id": 1,
+      "shape": "sphere",
+      "position_m": [
+        0.1056,
+        0.0444,
+        0.0185
+      ],
+      "rotation_xyzw": [
+        -0.5002,
+        -0.5002,
+        -0.4998,
+        -0.4998
+      ],
+      "size_m": [
+        0.1351,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64db300f",
+      "bone_name": "Bip Spine1",
+      "group_id": 1,
+      "shape": "sphere",
+      "position_m": [
+        0.1056,
+        -0.0446,
+        0.0185
+      ],
+      "rotation_xyzw": [
+        -0.5002,
+        -0.5002,
+        -0.4998,
+        -0.4998
+      ],
+      "size_m": [
+        0.1351,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64db300f",
+      "bone_name": "Bip Spine1",
+      "group_id": 1,
+      "shape": "sphere",
+      "position_m": [
+        0.1924,
+        0.0714,
+        0.0068
+      ],
+      "rotation_xyzw": [
+        -0.5002,
+        -0.5002,
+        -0.4998,
+        -0.4998
+      ],
+      "size_m": [
+        0.1415,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x64db300f",
+      "bone_name": "Bip Spine1",
+      "group_id": 1,
+      "shape": "sphere",
+      "position_m": [
+        0.1924,
+        -0.0755,
+        0.0068
+      ],
+      "rotation_xyzw": [
+        -0.5002,
+        -0.5002,
+        -0.4998,
+        -0.4998
+      ],
+      "size_m": [
+        0.1415,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x7cc9b660",
+      "bone_name": "Bip Spine",
+      "group_id": 2,
+      "shape": "sphere",
+      "position_m": [
+        0.1199,
+        0.0687,
+        0.0307
+      ],
+      "rotation_xyzw": [
+        -0.5002,
+        -0.5002,
+        -0.4998,
+        -0.4998
+      ],
+      "size_m": [
+        0.1107,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x7cc9b660",
+      "bone_name": "Bip Spine",
+      "group_id": 2,
+      "shape": "sphere",
+      "position_m": [
+        0.1199,
+        -0.0583,
+        0.0307
+      ],
+      "rotation_xyzw": [
+        -0.5002,
+        -0.5002,
+        -0.4998,
+        -0.4998
+      ],
+      "size_m": [
+        0.1107,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x637b70f3",
+      "bone_name": "Bip L Toe0",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        -0.0055,
+        -0.0125,
+        0.0416
+      ],
+      "rotation_xyzw": [
+        -0.0,
+        -0.0,
+        -0.70711,
+        0.70711
+      ],
+      "size_m": [
+        0.0631,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x613b75b7",
+      "bone_name": "Bip L Foot",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.0267,
+        -0.0015,
+        0.001
+      ],
+      "rotation_xyzw": [
+        -0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "size_m": [
+        0.0707,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f425",
+      "bone_name": "Bip L Calf",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.3445,
+        -0.005,
+        -0.0045
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0576,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f425",
+      "bone_name": "Bip L Calf",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.2432,
+        -0.0086,
+        -0.0088
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0713,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f425",
+      "bone_name": "Bip L Calf",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.1274,
+        -0.0072,
+        -0.0115
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0825,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f425",
+      "bone_name": "Bip L Calf",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.0103,
+        0.0037,
+        0.0044
+      ],
+      "rotation_xyzw": [
+        0.499,
+        -0.499,
+        -0.501,
+        0.501
+      ],
+      "size_m": [
+        0.0836,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0xbd5b5259",
+      "bone_name": "Bip L Thigh",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.198,
+        0.0034,
+        0.0086
+      ],
+      "rotation_xyzw": [
+        0.499,
+        -0.499,
+        -0.501,
+        0.501
+      ],
+      "size_m": [
+        0.1005,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0xbd5b5259",
+      "bone_name": "Bip L Thigh",
+      "group_id": 5,
+      "shape": "sphere",
+      "position_m": [
+        0.0288,
+        0.019,
+        0.0088
+      ],
+      "rotation_xyzw": [
+        0.499,
+        -0.499,
+        -0.501,
+        0.501
+      ],
+      "size_m": [
+        0.1056,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x637b7003",
+      "bone_name": "Bip R Toe0",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        -0.0055,
+        0.0125,
+        0.0416
+      ],
+      "rotation_xyzw": [
+        -0.0,
+        -0.0,
+        -0.70711,
+        0.70711
+      ],
+      "size_m": [
+        0.0631,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x613b7547",
+      "bone_name": "Bip R Foot",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        0.0267,
+        0.0014,
+        0.001
+      ],
+      "rotation_xyzw": [
+        -0.5,
+        0.5,
+        0.5,
+        -0.5
+      ],
+      "size_m": [
+        0.0707,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f4d5",
+      "bone_name": "Bip R Calf",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        0.3445,
+        0.0028,
+        -0.0045
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0576,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f4d5",
+      "bone_name": "Bip R Calf",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        0.1274,
+        0.0072,
+        -0.0115
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0825,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f4d5",
+      "bone_name": "Bip R Calf",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        0.2431,
+        0.0086,
+        -0.0088
+      ],
+      "rotation_xyzw": [
+        -0.501,
+        0.501,
+        0.499,
+        -0.499
+      ],
+      "size_m": [
+        0.0713,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x6198f4d5",
+      "bone_name": "Bip R Calf",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        0.0103,
+        -0.0038,
+        0.0044
+      ],
+      "rotation_xyzw": [
+        0.499,
+        -0.499,
+        -0.501,
+        0.501
+      ],
+      "size_m": [
+        0.0836,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0xbd5b2a59",
+      "bone_name": "Bip R Thigh",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        0.198,
+        -0.0035,
+        0.0086
+      ],
+      "rotation_xyzw": [
+        0.499,
+        -0.499,
+        -0.501,
+        0.501
+      ],
+      "size_m": [
+        0.0995,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0xbd5b2a59",
+      "bone_name": "Bip R Thigh",
+      "group_id": 6,
+      "shape": "sphere",
+      "position_m": [
+        0.0288,
+        -0.019,
+        0.0088
+      ],
+      "rotation_xyzw": [
+        0.499,
+        -0.499,
+        -0.501,
+        0.501
+      ],
+      "size_m": [
+        0.1046,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x347d3654",
+      "bone_name": "Bip Pelvis",
+      "group_id": 2,
+      "shape": "sphere",
+      "position_m": [
+        0.0884,
+        -0.0638,
+        0.0123
+      ],
+      "rotation_xyzw": [
+        0.49569,
+        0.49568,
+        0.50428,
+        0.50428
+      ],
+      "size_m": [
+        0.1008,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "bone_hash": "0x347d3654",
+      "bone_name": "Bip Pelvis",
+      "group_id": 2,
+      "shape": "sphere",
+      "position_m": [
+        0.0884,
+        0.068,
+        0.0123
+      ],
+      "rotation_xyzw": [
+        0.49569,
+        0.49568,
+        0.50428,
+        0.50428
+      ],
+      "size_m": [
+        0.1008,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

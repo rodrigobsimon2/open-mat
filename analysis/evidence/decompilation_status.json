@@ -1,0 +1,17 @@
+{
+  "timestamp_utc": "2026-11-23T14:33:15.996893+00:00",
+  "detected_functions_last_completed_inventory": 36081,
+  "verified_export_files": 26382,
+  "physical_function_files": 26382,
+  "remaining_from_last_inventory": 9699,
+  "hash_mismatches": [],
+  "unrecorded_files": [],
+  "warnings": {
+    "any_warning": 8980,
+    "bad_instruction": 421,
+    "jump_table_warning": 170
+  },
+  "complete": false,
+  "bulk_export_state": "paused by operator for preparation audit",
+  "inventory_caveat": "36,081 is historical generic-loader detection, not established total. Pdata has 47,145 candidates; see preparation_audit/pdata_summary.json."
+}

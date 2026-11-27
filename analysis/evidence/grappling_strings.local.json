@@ -1,0 +1,1178 @@
+[
+  {
+    "address": "0x820102cc",
+    "value": "careermode/career_background.bin"
+  },
+  {
+    "address": "0x82012530",
+    "value": "Transition"
+  },
+  {
+    "address": "0x82070704",
+    "value": "groundNormal"
+  },
+  {
+    "address": "0x82070788",
+    "value": "ungroundedEvent"
+  },
+  {
+    "address": "0x820707dc",
+    "value": "isGroundPositionValid"
+  },
+  {
+    "address": "0x82070830",
+    "value": "alignWithGroundDuration"
+  },
+  {
+    "address": "0x82070af8",
+    "value": "originalGroundHeightMS"
+  },
+  {
+    "address": "0x82071d6c",
+    "value": "groundAscendingGain"
+  },
+  {
+    "address": "0x82071d8c",
+    "value": "groundDescendingGain"
+  },
+  {
+    "address": "0x82072178",
+    "value": "hkbHoldFromBlendingTransitionEffect"
+  },
+  {
+    "address": "0x82074788",
+    "value": "hclTransitionConstraintSet"
+  },
+  {
+    "address": "0x8207482c",
+    "value": "hclTransitionConstraintSetPerParticle"
+  },
+  {
+    "address": "0x82074da0",
+    "value": "applySelfTransition"
+  },
+  {
+    "address": "0x82074dfc",
+    "value": "wildcardTransitionFlags"
+  },
+  {
+    "address": "0x82074e38",
+    "value": "hkbTransitionEffect"
+  },
+  {
+    "address": "0x82074ea8",
+    "value": "transitionToNextLowerStateEventId"
+  },
+  {
+    "address": "0x82074f58",
+    "value": "transitionToNextHigherStateEventId"
+  },
+  {
+    "address": "0x82074ff4",
+    "value": "hkbStateMachineTransitionInfo"
+  },
+  {
+    "address": "0x8207504c",
+    "value": "delayedTransitions"
+  },
+  {
+    "address": "0x820750b4",
+    "value": "wildcardTransitions"
+  },
+  {
+    "address": "0x8207541c",
+    "value": "globalTransitionData"
+  },
+  {
+    "address": "0x82075548",
+    "value": "transition"
+  },
+  {
+    "address": "0x820755c4",
+    "value": "transitions"
+  },
+  {
+    "address": "0x82075658",
+    "value": "transitionFlags"
+  },
+  {
+    "address": "0x82075668",
+    "value": "hkbBlendingTransitionEffect"
+  },
+  {
+    "address": "0x82075684",
+    "value": "maxSimultaneousTransitions"
+  },
+  {
+    "address": "0x820756b4",
+    "value": "hkbStateMachineTransitionInfoArray"
+  },
+  {
+    "address": "0x82075784",
+    "value": "activeTransitions"
+  },
+  {
+    "address": "0x820757f8",
+    "value": "selfTransitionMode"
+  },
+  {
+    "address": "0x820758a0",
+    "value": "eventToSendWhenStateOrTransitionChanges"
+  },
+  {
+    "address": "0x820758c8",
+    "value": "stateOrTransitionChanged"
+  },
+  {
+    "address": "0x820758e4",
+    "value": "randomTransitionEventId"
+  },
+  {
+    "address": "0x82075914",
+    "value": "timeInTransition"
+  },
+  {
+    "address": "0x82081184",
+    "value": "NODE_TYPE_WILDCARD_TRANSITION"
+  },
+  {
+    "address": "0x820811a4",
+    "value": "NODE_TYPE_TRANSITION"
+  },
+  {
+    "address": "0x820814a8",
+    "value": "applyModifierDuringTransition"
+  },
+  {
+    "address": "0x82082af8",
+    "value": "groundPosition"
+  },
+  {
+    "address": "0x82082b80",
+    "value": "echoTransitionGenerator"
+  },
+  {
+    "address": "0x82082bec",
+    "value": "transitionGenerator"
+  },
+  {
+    "address": "0x82082c28",
+    "value": "STAGE_PLAYING_TRANSITION_GENERATOR"
+  },
+  {
+    "address": "0x82082c70",
+    "value": "STATE_READY_FOR_APPLY_SELF_TRANSITION_MODE"
+  },
+  {
+    "address": "0x82082e48",
+    "value": "transitionTime"
+  },
+  {
+    "address": "0x82082eb0",
+    "value": "SelfTransitionMode"
+  },
+  {
+    "address": "0x82082f34",
+    "value": "SELF_TRANSITION_MODE_BLEND"
+  },
+  {
+    "address": "0x82082f50",
+    "value": "SELF_TRANSITION_MODE_RESET"
+  },
+  {
+    "address": "0x82082f6c",
+    "value": "SELF_TRANSITION_MODE_CONTINUE"
+  },
+  {
+    "address": "0x82082f8c",
+    "value": "SELF_TRANSITION_MODE_CONTINUE_IF_CYCLIC_BLEND_IF_ACYCLIC"
+  },
+  {
+    "address": "0x8208337c",
+    "value": "reverseGroundAngle"
+  },
+  {
+    "address": "0x8208339c",
+    "value": "groundAngleOut"
+  },
+  {
+    "address": "0x820834ec",
+    "value": "isDelayedTransitionReturnToPreviousState"
+  },
+  {
+    "address": "0x82083518",
+    "value": "delayedTransition"
+  },
+  {
+    "address": "0x82083564",
+    "value": "transitionInfoReferenceForTE"
+  },
+  {
+    "address": "0x82083584",
+    "value": "transitionInfoReference"
+  },
+  {
+    "address": "0x8208359c",
+    "value": "transitionEffectInternalStateInfo"
+  },
+  {
+    "address": "0x820835c0",
+    "value": "transitionEffect"
+  },
+  {
+    "address": "0x820835d4",
+    "value": "transitionIndex"
+  },
+  {
+    "address": "0x82083608",
+    "value": "TransitionFlags"
+  },
+  {
+    "address": "0x820836fc",
+    "value": "FLAG_ALLOW_SELF_TRANSITION_BY_TRANSITION_FROM_ANY_STATE"
+  },
+  {
+    "address": "0x8208374c",
+    "value": "FLAG_DISALLOW_RANDOM_TRANSITION"
+  },
+  {
+    "address": "0x8208383c",
+    "value": "StateMachineSelfTransitionMode"
+  },
+  {
+    "address": "0x8208386c",
+    "value": "SELF_TRANSITION_MODE_FORCE_TRANSITION_TO_START_STATE"
+  },
+  {
+    "address": "0x820838a4",
+    "value": "SELF_TRANSITION_MODE_TRANSITION_TO_START_STATE"
+  },
+  {
+    "address": "0x820838d4",
+    "value": "SELF_TRANSITION_MODE_NO_TRANSITION"
+  },
+  {
+    "address": "0x82083ae4",
+    "value": "eventTriggeredTransition"
+  },
+  {
+    "address": "0x82083db4",
+    "value": "isCloseToGround"
+  },
+  {
+    "address": "0x82083dd4",
+    "value": "closeToGroundHeight"
+  },
+  {
+    "address": "0x82083de8",
+    "value": "closeToGroundEvent"
+  },
+  {
+    "address": "0x82083e40",
+    "value": "END_MODE_TRANSITION_UNTIL_END_OF_FROM_GENERATOR"
+  },
+  {
+    "address": "0x82085b08",
+    "value": "HK_CHARACTER_ON_GROUND"
+  },
+  {
+    "address": "0x820885f4",
+    "value": "HCL_CONSTRAINTSET_TRANSITION"
+  },
+  {
+    "address": "0x82091834",
+    "value": "hkbDetectCloseToGroundModifier"
+  },
+  {
+    "address": "0x82091a90",
+    "value": "hkbStateMachineTransitionInfoReference"
+  },
+  {
+    "address": "0x82091ab8",
+    "value": "hkbStateMachineActiveTransitionInfo"
+  },
+  {
+    "address": "0x82091adc",
+    "value": "hkbStateMachineProspectiveTransitionInfo"
+  },
+  {
+    "address": "0x82091b30",
+    "value": "hkbStateMachineDelayedTransitionInfo"
+  },
+  {
+    "address": "0x82091c2c",
+    "value": "isTouchingGround"
+  },
+  {
+    "address": "0x82091e20",
+    "value": "hkbGeneratorTransitionEffect"
+  },
+  {
+    "address": "0x820920f8",
+    "value": "hkbExtrapolatingTransitionEffect"
+  },
+  {
+    "address": "0x820930b8",
+    "value": "hclTransitionSetupObject"
+  },
+  {
+    "address": "0x820a7c2c",
+    "value": "enableNestedTransitions"
+  },
+  {
+    "address": "0x820a7c44",
+    "value": "enableGlobalTransitions"
+  },
+  {
+    "address": "0x820a7ebc",
+    "value": "transitionInfo"
+  },
+  {
+    "address": "0x820bfcf0",
+    "value": "transitionPlusDelayPeriod"
+  },
+  {
+    "address": "0x820bfd0c",
+    "value": "transitionPeriod"
+  },
+  {
+    "address": "0x820c2c64",
+    "value": "hclTransitionConstraintSetPerParticle_0_to_1"
+  },
+  {
+    "address": "0x820c2cf1",
+    "value": "S%`hclTransitionConstraintSet_0_to_1"
+  },
+  {
+    "address": "0x820d4f90",
+    "value": "The mass of the character. This value is only used to apply an extra downward force to dynamic rigid bodies that the character is standing on.  By default this value is 0, which means no additional downward force is applied.  It should only be set to a positive value if you do not apply gravity from your state machine when the character is on the ground."
+  },
+  {
+    "address": "0x820dfbe0",
+    "value": "!hclTransitionConstraintSet::PerParticle"
+  },
+  {
+    "address": "0x820dfc0c",
+    "value": "!hclTransitionConstraintSet"
+  },
+  {
+    "address": "0x820e0cb0",
+    "value": "TtTransition Constraints"
+  },
+  {
+    "address": "0x820e3c44",
+    "value": "!hclTransitionSetupObject"
+  },
+  {
+    "address": "0x820e5414",
+    "value": "Inconsistent meshes for transition constraint"
+  },
+  {
+    "address": "0x820e5444",
+    "value": ".\\Constraint\\Transition\\hclTransitionSetupObject.cpp"
+  },
+  {
+    "address": "0x820e7b08",
+    "value": "g_f3GroundCol"
+  },
+  {
+    "address": "0x820ea870",
+    "value": "yvbackgroundm"
+  },
+  {
+    "address": "0x820ea880",
+    "value": "yvbackgroundq"
+  },
+  {
+    "address": "0x820ea890",
+    "value": "yvbackgrounda"
+  },
+  {
+    "address": "0x820ea8a0",
+    "value": "yvbackground"
+  },
+  {
+    "address": "0x820f4c6c",
+    "value": "SubmissionMonthly"
+  },
+  {
+    "address": "0x820f4c80",
+    "value": "SubmissionTotal"
+  },
+  {
+    "address": "0x820f5064",
+    "value": "Monthly_Submission"
+  },
+  {
+    "address": "0x820f5104",
+    "value": "Total_Submission"
+  },
+  {
+    "address": "0x820f5198",
+    "value": "Submission_Attempted"
+  },
+  {
+    "address": "0x820f51e4",
+    "value": "Transition_Reversals"
+  },
+  {
+    "address": "0x820f51fc",
+    "value": "Transition_Performed"
+  },
+  {
+    "address": "0x820f5214",
+    "value": "Transition_Attempted"
+  },
+  {
+    "address": "0x820f522c",
+    "value": "Takedown_Gained"
+  },
+  {
+    "address": "0x820f523c",
+    "value": "Takedown_Attempted"
+  },
+  {
+    "address": "0x820f5574",
+    "value": "Losses_Submission"
+  },
+  {
+    "address": "0x820f55a8",
+    "value": "Wins_Submission"
+  },
+  {
+    "address": "0x820faf30",
+    "value": "CLINCHSTRIKING_OP"
+  },
+  {
+    "address": "0x820faf44",
+    "value": "CLINCHSTRIKING_MY"
+  },
+  {
+    "address": "0x820faf58",
+    "value": "GROUNDSTRIKING_OP"
+  },
+  {
+    "address": "0x820faf6c",
+    "value": "GROUNDSTRIKING_MY"
+  },
+  {
+    "address": "0x820faf80",
+    "value": "CLINCHGRAPPLING_OP"
+  },
+  {
+    "address": "0x820faf94",
+    "value": "CLINCHGRAPPLING_MY"
+  },
+  {
+    "address": "0x820fafa8",
+    "value": "TAKEDOWN_OP"
+  },
+  {
+    "address": "0x820fafb4",
+    "value": "TAKEDOWN_MY"
+  },
+  {
+    "address": "0x820fafc0",
+    "value": "GROUNDTOPGRAPPLING_OP"
+  },
+  {
+    "address": "0x820fafd8",
+    "value": "GROUNDTOPGRAPPLING_MY"
+  },
+  {
+    "address": "0x820faff0",
+    "value": "GROUNDBOTTOMGRAPPLING_OP"
+  },
+  {
+    "address": "0x820fb00c",
+    "value": "GROUNDBOTTOMGRAPPLING_MY"
+  },
+  {
+    "address": "0x820fbfac",
+    "value": "SkillGroundVar"
+  },
+  {
+    "address": "0x820fbfbc",
+    "value": "SkillClinchVar"
+  },
+  {
+    "address": "0x820fe1c8",
+    "value": "IsSubmission"
+  },
+  {
+    "address": "0x820ff7e0",
+    "value": "BackGround_2"
+  },
+  {
+    "address": "0x820ff800",
+    "value": "BackGround_1"
+  },
+  {
+    "address": "0x82103430",
+    "value": "CALB_TRANSITION"
+  },
+  {
+    "address": "0x82103498",
+    "value": "CAF_TRANSITION"
+  },
+  {
+    "address": "0x8210bd08",
+    "value": "GRAPPLE_LIST"
+  },
+  {
+    "address": "0x82117048",
+    "value": "CAF_TEC_LVSET_TRANSITION"
+  },
+  {
+    "address": "0x82117064",
+    "value": "CAF_TEC_LVSET_GROUND"
+  },
+  {
+    "address": "0x8211707c",
+    "value": "CAF_TEC_LVSET_TAKEDOWN"
+  },
+  {
+    "address": "0x82117094",
+    "value": "CAF_TEC_LVSET_CLINCH"
+  },
+  {
+    "address": "0x82119d3c",
+    "value": "CALB_TRANSITION_MOVE"
+  },
+  {
+    "address": "0x821254d0",
+    "value": "DecOpenTransition"
+  },
+  {
+    "address": "0x8212578c",
+    "value": "CAF_TRANSITION_MOVE"
+  },
+  {
+    "address": "0x82129f44",
+    "value": "IsWaitCloseTransition"
+  },
+  {
+    "address": "0x8212a944",
+    "value": "UpdateSubmission"
+  },
+  {
+    "address": "0x8212aa08",
+    "value": "IsSubmissionDLEnd"
+  },
+  {
+    "address": "0x8213532c",
+    "value": "Wrestling"
+  },
+  {
+    "address": "0x82137524",
+    "value": "CLINCH_MUE_A"
+  },
+  {
+    "address": "0x82137534",
+    "value": "CLINCH_MUE_B"
+  },
+  {
+    "address": "0x82137544",
+    "value": "CLINCH_L_SCT_A"
+  },
+  {
+    "address": "0x82137554",
+    "value": "CLINCH_L_SCT_B"
+  },
+  {
+    "address": "0x82137564",
+    "value": "CLINCH_R_SCT_A"
+  },
+  {
+    "address": "0x82137574",
+    "value": "CLINCH_R_SCT_B"
+  },
+  {
+    "address": "0x82137584",
+    "value": "CLINCH_D_UNDER_A"
+  },
+  {
+    "address": "0x82137598",
+    "value": "CLINCH_D_UNDER_B"
+  },
+  {
+    "address": "0x821375ac",
+    "value": "CLINCH_OVERUNDER_A"
+  },
+  {
+    "address": "0x821375c0",
+    "value": "CLINCH_OVERUNDER_B"
+  },
+  {
+    "address": "0x821375d4",
+    "value": "CLINCH_L_UNDER_A"
+  },
+  {
+    "address": "0x821375e8",
+    "value": "CLINCH_L_UNDER_B"
+  },
+  {
+    "address": "0x821375fc",
+    "value": "CLINCH_R_UNDER_A"
+  },
+  {
+    "address": "0x82137610",
+    "value": "CLINCH_R_UNDER_B"
+  },
+  {
+    "address": "0x82137624",
+    "value": "CLINCH_D_OVER_A"
+  },
+  {
+    "address": "0x82137634",
+    "value": "CLINCH_D_OVER_B"
+  },
+  {
+    "address": "0x82137644",
+    "value": "CLINCH_L_OVER_A"
+  },
+  {
+    "address": "0x82137654",
+    "value": "CLINCH_L_OVER_B"
+  },
+  {
+    "address": "0x82137664",
+    "value": "CLINCH_R_OVER_A"
+  },
+  {
+    "address": "0x82137674",
+    "value": "CLINCH_R_OVER_B"
+  },
+  {
+    "address": "0x82137684",
+    "value": "CLINCH_DOUBLELEG_A"
+  },
+  {
+    "address": "0x82137698",
+    "value": "CLINCH_DOUBLELEG_B"
+  },
+  {
+    "address": "0x821376ac",
+    "value": "CLINCH_MUE_CAGE_A"
+  },
+  {
+    "address": "0x821376c0",
+    "value": "CLINCH_MUE_CAGE_B"
+  },
+  {
+    "address": "0x821376d4",
+    "value": "CLINCH_DOUBLELEG_CAGE_A"
+  },
+  {
+    "address": "0x821376ec",
+    "value": "CLINCH_DOUBLELEG_CAGE_B"
+  },
+  {
+    "address": "0x82137704",
+    "value": "CLINCH_SINGLECOLLARTIE_CAGE_A"
+  },
+  {
+    "address": "0x82137724",
+    "value": "CLINCH_SINGLECOLLARTIE_CAGE_B"
+  },
+  {
+    "address": "0x82137744",
+    "value": "CLINCH_OVERUNDERHOOK_CAGE_A"
+  },
+  {
+    "address": "0x82137760",
+    "value": "CLINCH_OVERUNDERHOOK_CAGE_B"
+  },
+  {
+    "address": "0x8213777c",
+    "value": "CLINCH_DOUBLEUNDERHOOK_CAGE_A"
+  },
+  {
+    "address": "0x8213779c",
+    "value": "CLINCH_DOUBLEUNDERHOOK_CAGE_B"
+  },
+  {
+    "address": "0x821377bc",
+    "value": "CLINCH_SINGLELEG_CAGE_A"
+  },
+  {
+    "address": "0x821377d4",
+    "value": "CLINCH_SINGLELEG_CAGE_B"
+  },
+  {
+    "address": "0x821377ec",
+    "value": "PROC_CLINCH_BODYLOCK_A"
+  },
+  {
+    "address": "0x82137804",
+    "value": "PROC_CLINCH_BODYLOCK_B"
+  },
+  {
+    "address": "0x8213781c",
+    "value": "PROC_CLINCH_BODYLOCKCAGE_A"
+  },
+  {
+    "address": "0x82137838",
+    "value": "PROC_CLINCH_BODYLOCKCAGE_B"
+  },
+  {
+    "address": "0x82137854",
+    "value": "PROC_CLINCH_BACK_A"
+  },
+  {
+    "address": "0x82137868",
+    "value": "PROC_CLINCH_BACK_B"
+  },
+  {
+    "address": "0x8213787c",
+    "value": "PROC_CLINCH_BACKCAGE_A"
+  },
+  {
+    "address": "0x82137894",
+    "value": "PROC_CLINCH_BACKCAGE_B"
+  },
+  {
+    "address": "0x821378ac",
+    "value": "GROUND_OPENGUARD_A"
+  },
+  {
+    "address": "0x821378c0",
+    "value": "GROUND_OPENGUARD_B"
+  },
+  {
+    "address": "0x821378d4",
+    "value": "GROUND_OPENGUARDCLINCH_A"
+  },
+  {
+    "address": "0x821378f0",
+    "value": "GROUND_OPENGUARDCLINCH_B"
+  },
+  {
+    "address": "0x8213790c",
+    "value": "GROUND_OPENGUARDROCKED_A"
+  },
+  {
+    "address": "0x82137928",
+    "value": "GROUND_OPENGUARDROCKED_B"
+  },
+  {
+    "address": "0x82137944",
+    "value": "GROUND_OPENGUARDCAGE_A"
+  },
+  {
+    "address": "0x8213795c",
+    "value": "GROUND_OPENGUARDCAGE_B"
+  },
+  {
+    "address": "0x82137974",
+    "value": "GROUND_HALFGUARD_A"
+  },
+  {
+    "address": "0x82137988",
+    "value": "GROUND_HALFGUARD_B"
+  },
+  {
+    "address": "0x8213799c",
+    "value": "GROUND_HALFGUARDCLINCH_A"
+  },
+  {
+    "address": "0x821379b8",
+    "value": "GROUND_HALFGUARDCLINCH_B"
+  },
+  {
+    "address": "0x821379d4",
+    "value": "GROUND_HALFGUARDROCKED_A"
+  },
+  {
+    "address": "0x821379f0",
+    "value": "GROUND_HALFGUARDROCKED_B"
+  },
+  {
+    "address": "0x82137a0c",
+    "value": "GROUND_HALFGUARDCAGE_A"
+  },
+  {
+    "address": "0x82137a24",
+    "value": "GROUND_HALFGUARDCAGE_B"
+  },
+  {
+    "address": "0x82137a3c",
+    "value": "GROUND_SIDECTRL_A"
+  },
+  {
+    "address": "0x82137a50",
+    "value": "GROUND_SIDECTRL_B"
+  },
+  {
+    "address": "0x82137a64",
+    "value": "GROUND_SIDECTRLROCKED_A"
+  },
+  {
+    "address": "0x82137a7c",
+    "value": "GROUND_SIDECTRLROCKED_B"
+  },
+  {
+    "address": "0x82137a94",
+    "value": "GROUND_MOUNT_A"
+  },
+  {
+    "address": "0x82137aa4",
+    "value": "GROUND_MOUNT_B"
+  },
+  {
+    "address": "0x82137ab4",
+    "value": "GROUND_MOUNTCLINCH_A"
+  },
+  {
+    "address": "0x82137acc",
+    "value": "GROUND_MOUNTCLINCH_B"
+  },
+  {
+    "address": "0x82137ae4",
+    "value": "GROUND_MOUNTROCKED_A"
+  },
+  {
+    "address": "0x82137afc",
+    "value": "GROUND_MOUNTROCKED_B"
+  },
+  {
+    "address": "0x82137b14",
+    "value": "GROUND_BACKMOUNTNORMAL_A"
+  },
+  {
+    "address": "0x82137b30",
+    "value": "GROUND_BACKMOUNTNORMAL_B"
+  },
+  {
+    "address": "0x82137b4c",
+    "value": "GROUND_BACKMOUNTROCKED_A"
+  },
+  {
+    "address": "0x82137b68",
+    "value": "GROUND_BACKMOUNTROCKED_B"
+  },
+  {
+    "address": "0x82137b84",
+    "value": "PROC_GROUND_BACKMOUNTFACEUP_A"
+  },
+  {
+    "address": "0x82137ba4",
+    "value": "PROC_GROUND_BACKMOUNTFACEUP_B"
+  },
+  {
+    "address": "0x82137bc4",
+    "value": "PROC_GROUND_BACKMOUNTFACEUPBODYTRIANGLE_A"
+  },
+  {
+    "address": "0x82137bf0",
+    "value": "PROC_GROUND_BACKMOUNTFACEUPBODYTRIANGLE_B"
+  },
+  {
+    "address": "0x82137c1c",
+    "value": "PROC_GROUND_NORTHSOUTHNORMAL_A"
+  },
+  {
+    "address": "0x82137c3c",
+    "value": "PROC_GROUND_NORTHSOUTHNORMAL_B"
+  },
+  {
+    "address": "0x82137c5c",
+    "value": "PROC_GROUND_SPRAWLNORMAL_A"
+  },
+  {
+    "address": "0x82137c78",
+    "value": "PROC_GROUND_SPRAWLNORMAL_B"
+  },
+  {
+    "address": "0x82137c94",
+    "value": "PROC_GROUND_SPRAWLROCKED_A"
+  },
+  {
+    "address": "0x82137cb0",
+    "value": "PROC_GROUND_SPRAWLROCKED_B"
+  },
+  {
+    "address": "0x82137ccc",
+    "value": "PROC_GROUND_BACKSIDECTRL_A"
+  },
+  {
+    "address": "0x82137ce8",
+    "value": "PROC_GROUND_BACKSIDECTRL_B"
+  },
+  {
+    "address": "0x82137d04",
+    "value": "PROC_GROUND_BACKSIDECTRLROCKED_A"
+  },
+  {
+    "address": "0x82137d28",
+    "value": "PROC_GROUND_BACKSIDECTRLROCKED_B"
+  },
+  {
+    "address": "0x82137d4c",
+    "value": "PROC_GROUND_BUTTERFLYGUARDCLINCH_A"
+  },
+  {
+    "address": "0x82137d70",
+    "value": "PROC_GROUND_BUTTERFLYGUARDCLINCH_B"
+  },
+  {
+    "address": "0x82137d94",
+    "value": "PROC_GROUND_RUBBERGUARDCLINCH_A"
+  },
+  {
+    "address": "0x82137db4",
+    "value": "PROC_GROUND_RUBBERGUARDCLINCH_B"
+  },
+  {
+    "address": "0x82137dd4",
+    "value": "PROC_GROUND_SALLAVERYCLINCH_A"
+  },
+  {
+    "address": "0x82137df4",
+    "value": "PROC_GROUND_SALLAVERYCLINCH_B"
+  },
+  {
+    "address": "0x82137e14",
+    "value": "PROC_GROUND_CRUCIFIX_A"
+  },
+  {
+    "address": "0x82137e2c",
+    "value": "PROC_GROUND_CRUCIFIX_B"
+  },
+  {
+    "address": "0x82137e44",
+    "value": "PROC_GROUND_UPDOWNROCKED_A"
+  },
+  {
+    "address": "0x82137e60",
+    "value": "PROC_GROUND_UPDOWNROCKED_B"
+  },
+  {
+    "address": "0x8214ba48",
+    "value": "Submission_LIST"
+  },
+  {
+    "address": "0x8214c114",
+    "value": "IsSubmissionDisp"
+  },
+  {
+    "address": "0x82155620",
+    "value": "SubmissionCommand"
+  },
+  {
+    "address": "0x82155814",
+    "value": "TransitionCommand"
+  },
+  {
+    "address": "0x82155878",
+    "value": "GetRightStickGroundType"
+  },
+  {
+    "address": "0x82155928",
+    "value": "TransitionCommand2"
+  },
+  {
+    "address": "0x8215593c",
+    "value": "ForceSubmissionComp"
+  },
+  {
+    "address": "0x82155950",
+    "value": "SubmissionCommand2"
+  },
+  {
+    "address": "0x82155ca8",
+    "value": "MajorCounterTakedown"
+  },
+  {
+    "address": "0x82155cd0",
+    "value": "CounterGrapple_KickCut"
+  },
+  {
+    "address": "0x82155ce8",
+    "value": "CounterGrapple_KickCatchToInput"
+  },
+  {
+    "address": "0x82155d08",
+    "value": "CounterGrapple_KickCatch"
+  },
+  {
+    "address": "0x82155d24",
+    "value": "CounterGrapple_CatchToClince"
+  },
+  {
+    "address": "0x82155d44",
+    "value": "Failed_Takedown"
+  },
+  {
+    "address": "0x82155d54",
+    "value": "Failed_CounterGrapple"
+  },
+  {
+    "address": "0x821565e0",
+    "value": "OpenGuard_Clinch_B"
+  },
+  {
+    "address": "0x82156654",
+    "value": "OpenGuard_Clinch_A"
+  },
+  {
+    "address": "0x82156680",
+    "value": "HalfGuard_Clinch_L_A"
+  },
+  {
+    "address": "0x82156698",
+    "value": "HalfGuard_Clinch_L_B"
+  },
+  {
+    "address": "0x821566b0",
+    "value": "HalfGuard_Clinch_R_A"
+  },
+  {
+    "address": "0x821566d8",
+    "value": "HalfGuard_Clinch_LR_A"
+  },
+  {
+    "address": "0x82156714",
+    "value": "HalfGuard_Clinch_R_B"
+  },
+  {
+    "address": "0x8215672c",
+    "value": "HalfGuard_Clinch_LR_B"
+  },
+  {
+    "address": "0x821567a0",
+    "value": "Mount_Clinch_A"
+  },
+  {
+    "address": "0x821567b0",
+    "value": "Mount_Clinch_B"
+  },
+  {
+    "address": "0x82156984",
+    "value": "ButterflyGuard_Clinch_A"
+  },
+  {
+    "address": "0x8215699c",
+    "value": "ButterflyGuard_Clinch_B"
+  },
+  {
+    "address": "0x821569c4",
+    "value": "RubberGuard_Clinch_L_A"
+  },
+  {
+    "address": "0x821569e4",
+    "value": "RubberGuard_Clinch_L_B"
+  },
+  {
+    "address": "0x82156a10",
+    "value": "RubberGuard_Clinch_R_A"
+  },
+  {
+    "address": "0x82156a40",
+    "value": "RubberGuard_Clinch_R_B"
+  },
+  {
+    "address": "0x82156a58",
+    "value": "Transition Defense"
+  },
+  {
+    "address": "0x82156a6c",
+    "value": "RubberGuard_Clinch_LR_A"
+  },
+  {
+    "address": "0x82156a98",
+    "value": "RubberGuard_Clinch_LR_B"
+  },
+  {
+    "address": "0x82156f38",
+    "value": "Transition Mistake"
+  },
+  {
+    "address": "0x82156fb4",
+    "value": "RS(Transition)"
+  },
+  {
+    "address": "0x821575c4",
+    "value": "BackGroundShadowTechnique"
+  },
+  {
+    "address": "0x821607e3",
+    "value": "^modecommon/SimulationSubmissionTable.bin"
+  },
+  {
+    "address": "0x8332032c",
+    "value": ".?AVhclTransitionConstraintSet@@"
+  },
+  {
+    "address": "0x833208d8",
+    "value": ".?AVhclTransitionConstraintInstanceData@@"
+  },
+  {
+    "address": "0x833214b8",
+    "value": ".?AVhclTransitionSetupObject@@"
+  },
+  {
+    "address": "0x835c3027",
+    "value": "dEffectuez un Submission Slam ou Stomping Escape contre l'IA en exhibition au niveau Avanc"
+  },
+  {
+    "address": "0x835c309e",
+    "value": "dEffectuez un Submission Slam ou Stomping Escape contre l'IA en exhibition au niveau Avanc"
+  },
+  {
+    "address": "0x835c34f6",
+    "value": ":Effectuez une transition vers toutes les positions au sol."
+  },
+  {
+    "address": "0x835c3550",
+    "value": ":Effectuez une transition vers toutes les positions au sol."
+  },
+  {
+    "address": "0x835c632a",
+    "value": "dSubmission Slam / Stomp Escape gegen den COM im Schaukampf auf Schwierigkeit 'Erfahren' oder h"
+  },
+  {
+    "address": "0x835c63a1",
+    "value": "dSubmission Slam / Stomp Escape gegen den COM im Schaukampf auf Schwierigkeit 'Erfahren' oder h"
+  },
+  {
+    "address": "0x835c6822",
+    "value": "her in Schaukampf- oder Turniermodus mit jeder Leg Submission."
+  },
+  {
+    "address": "0x835c689d",
+    "value": "her in Schaukampf- oder Turniermodus mit jeder Leg Submission."
+  },
+  {
+    "address": "0x835cd10a",
+    "value": "]Esegui una Submission Slam o una Stomp Escape contro l'IA a difficolt"
+  },
+  {
+    "address": "0x835cd17a",
+    "value": "]Esegui una Submission Slam o una Stomp Escape contro l'IA a difficolt"
+  },
+  {
+    "address": "0x835d690c",
+    "value": "VSubmission Slam or Stomp Escape the COM in Exhibition on Advanced Difficulty or Higher"
+  },
+  {
+    "address": "0x835d6975",
+    "value": "VSubmission Slam or Stomp Escape the COM in Exhibition on Advanced Difficulty or Higher"
+  },
+  {
+    "address": "0x835d6d39",
+    "value": "+Transition to all of the ground positions. "
+  },
+  {
+    "address": "0x835d6d7c",
+    "value": "+Transition to all of the ground positions. "
+  },
+  {
+    "address": "0x835d6dab",
+    "value": "]Defeat a COM on Advanced or higher in Exhibition or Tournament Mode with each Leg Submission."
+  },
+  {
+    "address": "0x835d6e20",
+    "value": "]Defeat a COM on Advanced or higher in Exhibition or Tournament Mode with each Leg Submission."
+  }
+]

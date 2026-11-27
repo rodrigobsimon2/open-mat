@@ -1,0 +1,93 @@
+extends SceneTree
+## AnimationCycle: original YATR repeat windows (kind 0/1) and seam blending.
+## Evidence: analysis/motion_assets/motion_cycle_events_probe (24/11/2026).
+
+const FOOT_BONE: String = "Bip R Foot"
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var rig: FighterRig = _make_rig(Color.BLUE)
+	var opponent: FighterRig = _make_rig(Color.RED)
+	_test_native_window(rig)
+	_test_one_shot_clip(rig)
+	_test_wrap_inside_window(rig)
+	_test_step_seam_is_blended(rig)
+	_test_invalid_delta_ignored(rig)
+	rig.free()
+	opponent.free()
+	print("Godot animation cycle tests: %d passed, %d failed" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _make_rig(tint: Color) -> FighterRig:
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(tint)
+	return rig
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failed += 1
+	push_error("FAIL: " + message)
+
+
+func _test_native_window(rig: FighterRig) -> void:
+	rig.play_clip("HA000_00_A", true, 0.0)
+	var cycle: AnimationCycle = rig.animation_cycle
+	_expect(cycle.native_window, "HA000 idle reads YATR repeat window")
+	_expect(is_equal_approx(cycle.start_seconds, 15.0 / 60.0), "window starts at frame 15, got %f" % cycle.start_seconds)
+	_expect(is_equal_approx(cycle.end_seconds, 215.0 / 60.0), "window ends at frame 215, got %f" % cycle.end_seconds)
+
+
+func _test_one_shot_clip(rig: FighterRig) -> void:
+	rig.play_clip("HA000_00_A", false, 0.0)
+	var cycle: AnimationCycle = rig.animation_cycle
+	_expect(not cycle.enabled, "non-repeated request disables cycling")
+	_expect(not cycle.native_window, "one-shot keeps full clip range")
+	rig.play_clip("AA220_00_A", true, 0.0)
+	_expect(not cycle.native_window, "step ending in event 2 has no authored loop window")
+	_expect(cycle.enabled, "step repetition is a prototype adaptation")
+
+
+func _test_wrap_inside_window(rig: FighterRig) -> void:
+	rig.pose_clip_at("HA000_00_A", true, 215.0 / 60.0 - 0.005)
+	var cycle: AnimationCycle = rig.animation_cycle
+	var before: int = cycle.completed_cycles
+	rig.advance_pose(1.0 / 60.0)
+	var position: float = rig.current_position()
+	_expect(cycle.completed_cycles == before + 1, "crossing window end counts one cycle")
+	_expect(position >= cycle.start_seconds and position < cycle.start_seconds + 1.0 / 60.0, "wrap lands after frame 15, got %f" % position)
+	_expect(rig.pose_blend.active(), "seam starts a pose blend")
+	rig.play_clip("HA000_00_A", true, 0.0)
+	_expect(cycle.completed_cycles == before + 1, "repeated play request preserves cycle progress")
+
+
+func _test_step_seam_is_blended(rig: FighterRig) -> void:
+	var clip: String = "AA220_00_A"
+	var length: float = rig.anim_player.get_animation(clip).length
+	rig.pose_clip_at(clip, true, length - 1.0 / 60.0)
+	for _frame: int in range(3):
+		rig.advance_pose(1.0 / 180.0)
+	var before: Vector3 = rig.get_bone_world_position(FOOT_BONE)
+	rig.advance_pose(1.0 / 60.0)
+	var jump: float = rig.get_bone_world_position(FOOT_BONE).distance_to(before)
+	_expect(rig.animation_cycle.completed_cycles >= 1, "step wrapped during sampled frame")
+	_expect(rig.anim_player.is_playing(), "float-rounded end does not stop the repeated clip")
+	_expect(jump < 0.08, "foot does not snap across the step seam, moved %.3f m" % jump)
+
+
+func _test_invalid_delta_ignored(rig: FighterRig) -> void:
+	rig.pose_clip_at("HA000_00_A", true, 1.0)
+	var position: float = rig.current_position()
+	rig.animation_cycle.advance(rig, NAN)
+	rig.animation_cycle.advance(rig, -1.0)
+	_expect(is_equal_approx(rig.current_position(), position), "NaN or negative delta leaves position unchanged")

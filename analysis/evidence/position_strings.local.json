@@ -1,0 +1,1382 @@
+[
+  {
+    "address": "0x82008d5c",
+    "value": "ERROR_UNABLE_TO_EJECT_MOUNTED_MEDIA"
+  },
+  {
+    "address": "0x8206877c",
+    "value": "triangles"
+  },
+  {
+    "address": "0x8206add8",
+    "value": "hkGeometryTriangle"
+  },
+  {
+    "address": "0x8206adec",
+    "value": "!hkGeometry::Triangle"
+  },
+  {
+    "address": "0x82072aa0",
+    "value": "minNumberOfTrianglesPerShape"
+  },
+  {
+    "address": "0x82072ae8",
+    "value": "maxNumberOfTriangles"
+  },
+  {
+    "address": "0x82072b28",
+    "value": "hkpMountedBallGun"
+  },
+  {
+    "address": "0x82073024",
+    "value": "hkdGeometryTriangle"
+  },
+  {
+    "address": "0x82073148",
+    "value": "mergeCoplanarTriangles"
+  },
+  {
+    "address": "0x82073318",
+    "value": "startTriangleIndex"
+  },
+  {
+    "address": "0x82073bc8",
+    "value": "trianglesRead"
+  },
+  {
+    "address": "0x82073d24",
+    "value": "triangleVertexPairs"
+  },
+  {
+    "address": "0x82073e64",
+    "value": "numTriangles"
+  },
+  {
+    "address": "0x82073fbc",
+    "value": "triangleIndices"
+  },
+  {
+    "address": "0x82074294",
+    "value": "hclMeshMeshDeformOperatorTriangleVertexPair"
+  },
+  {
+    "address": "0x8207430c",
+    "value": "triangleIndex"
+  },
+  {
+    "address": "0x8207431c",
+    "value": "triangleVertexStartForVertex"
+  },
+  {
+    "address": "0x820745ec",
+    "value": "inputTrianglesSubset"
+  },
+  {
+    "address": "0x820750f8",
+    "value": "cropEndAmountLocalTime"
+  },
+  {
+    "address": "0x8207552c",
+    "value": "cropStartAmountLocalTime"
+  },
+  {
+    "address": "0x820760c8",
+    "value": "embeddedTrianglesSubpart"
+  },
+  {
+    "address": "0x820761c8",
+    "value": "hkpSimpleMeshShapeTriangle"
+  },
+  {
+    "address": "0x82076254",
+    "value": "selectedTriangles"
+  },
+  {
+    "address": "0x820762a0",
+    "value": "hkxTriangleSelectionChannel"
+  },
+  {
+    "address": "0x8207658c",
+    "value": "numTriangleShapes"
+  },
+  {
+    "address": "0x82076724",
+    "value": "flipAlternateTriangles"
+  },
+  {
+    "address": "0x820767f0",
+    "value": "hkpExtendedMeshShapeTrianglesSubpart"
+  },
+  {
+    "address": "0x82076890",
+    "value": "triangleRadius"
+  },
+  {
+    "address": "0x820768d0",
+    "value": "triangleOffset"
+  },
+  {
+    "address": "0x8207692c",
+    "value": "trianglesSubparts"
+  },
+  {
+    "address": "0x82079a80",
+    "value": "!hkxTriangleSelectionChannel"
+  },
+  {
+    "address": "0x8207a3d0",
+    "value": "PRIMITIVE_TYPE_TRIANGLE_STRIP"
+  },
+  {
+    "address": "0x8207a3f0",
+    "value": "PRIMITIVE_TYPE_TRIANGLE_LIST"
+  },
+  {
+    "address": "0x8207c2ac",
+    "value": "WEAPON_TYPE_MOUNTEDBALLGUN"
+  },
+  {
+    "address": "0x8207c52c",
+    "value": "CAPSULE_TRIANGLE_AGENT3"
+  },
+  {
+    "address": "0x8207c598",
+    "value": "convexPieceSingleTriangles"
+  },
+  {
+    "address": "0x8207dc90",
+    "value": "MATERIAL_FOUR_BYTES_PER_TRIANGLE"
+  },
+  {
+    "address": "0x8207dcb4",
+    "value": "MATERIAL_TWO_BYTES_PER_TRIANGLE"
+  },
+  {
+    "address": "0x8207dcd4",
+    "value": "MATERIAL_ONE_BYTE_PER_TRIANGLE"
+  },
+  {
+    "address": "0x8207e0e0",
+    "value": "SUBPART_TRIANGLES"
+  },
+  {
+    "address": "0x8207e2c0",
+    "value": "triangleFlip"
+  },
+  {
+    "address": "0x8207e55c",
+    "value": "triangleExtrusion"
+  },
+  {
+    "address": "0x8207fc90",
+    "value": "TriangleChannelType"
+  },
+  {
+    "address": "0x8207fcc8",
+    "value": "HCL_TRIANGLE_CHANNEL_SELECTION"
+  },
+  {
+    "address": "0x8207fce8",
+    "value": "HCL_TRIANGLE_CHANNEL_INVALID"
+  },
+  {
+    "address": "0x8207ff5c",
+    "value": "storeTriangles"
+  },
+  {
+    "address": "0x82080058",
+    "value": "TriangleSelectionType"
+  },
+  {
+    "address": "0x82080070",
+    "value": "TRIANGLE_SELECTION_INVERSE_CHANNEL"
+  },
+  {
+    "address": "0x82080094",
+    "value": "TRIANGLE_SELECTION_CHANNEL"
+  },
+  {
+    "address": "0x820800b0",
+    "value": "TRIANGLE_SELECTION_NONE"
+  },
+  {
+    "address": "0x820800c8",
+    "value": "TRIANGLE_SELECTION_ALL"
+  },
+  {
+    "address": "0x820801d8",
+    "value": "sectionTriangleChannels"
+  },
+  {
+    "address": "0x82080310",
+    "value": "inputTriangleSelection"
+  },
+  {
+    "address": "0x820803b0",
+    "value": "triangleChannels"
+  },
+  {
+    "address": "0x82080590",
+    "value": "involvedTriangles"
+  },
+  {
+    "address": "0x82080b6c",
+    "value": "triangleFlips"
+  },
+  {
+    "address": "0x82086d64",
+    "value": "HK_SHAPE_TRIANGLE_COLLECTION"
+  },
+  {
+    "address": "0x82086f50",
+    "value": "HK_SHAPE_TRIANGLE"
+  },
+  {
+    "address": "0x82092cb8",
+    "value": "hclUpdateSomeVertexFramesOperatorTriangle"
+  },
+  {
+    "address": "0x82092dbc",
+    "value": "hclStorageSetupMeshTriangleChannel"
+  },
+  {
+    "address": "0x82092e8c",
+    "value": "inputTrianglesSubsetThreshold"
+  },
+  {
+    "address": "0x82092eac",
+    "value": "minimumTriangleWeight"
+  },
+  {
+    "address": "0x82092ec4",
+    "value": "maxTrianglesPerVertex"
+  },
+  {
+    "address": "0x82093018",
+    "value": "hclStorageSetupMeshSectionSectionTriangleSelectionChannel"
+  },
+  {
+    "address": "0x820931a0",
+    "value": "hclTriangleSelectionInput"
+  },
+  {
+    "address": "0x82093394",
+    "value": "hclSetupMeshSectionTriangle"
+  },
+  {
+    "address": "0x82093e88",
+    "value": "hkpTriangleShape"
+  },
+  {
+    "address": "0x82093f04",
+    "value": "hkpCompressedMeshShapeBigTriangle"
+  },
+  {
+    "address": "0x82093f48",
+    "value": "bigTriangles"
+  },
+  {
+    "address": "0x8209bb88",
+    "value": "FACETYPE_TRIANGLE"
+  },
+  {
+    "address": "0x820a1c2c",
+    "value": "trianglesSubpartsAllocatedInternally"
+  },
+  {
+    "address": "0x820a7c7c",
+    "value": "numChunkTriangles"
+  },
+  {
+    "address": "0x820ae1bc",
+    "value": "hkaiTriangleMeshTriangle"
+  },
+  {
+    "address": "0x820ae1d8",
+    "value": "hkaiTriangleMesh"
+  },
+  {
+    "address": "0x820b9bb0",
+    "value": "hkbClimbMountingCondition"
+  },
+  {
+    "address": "0x820be2cc",
+    "value": "hkpExtendedMeshShapeTrianglesSubpart_1_to_2"
+  },
+  {
+    "address": "0x820c0c8c",
+    "value": "hclSimpleMeshBoneDeformOperatorTriangleBonePair"
+  },
+  {
+    "address": "0x820c0e58",
+    "value": "hclMeshBoneDeformOperatorTriangleBonePair"
+  },
+  {
+    "address": "0x820c4a90",
+    "value": "maxTrianglesPerBone"
+  },
+  {
+    "address": "0x820c4b0c",
+    "value": "triangleBonePairs"
+  },
+  {
+    "address": "0x820c4b34",
+    "value": "triangleBoneStartForBone"
+  },
+  {
+    "address": "0x820c4f9c",
+    "value": "triangleFormat"
+  },
+  {
+    "address": "0x820cae74",
+    "value": "!hkpTriangleShape"
+  },
+  {
+    "address": "0x820cb020",
+    "value": "!hkpSimpleMeshShape::Triangle"
+  },
+  {
+    "address": "0x820cb5a8",
+    "value": "!hkpExtendedMeshShape::TrianglesSubpart"
+  },
+  {
+    "address": "0x820cbac0",
+    "value": "!hkpCompressedMeshShape::BigTriangle"
+  },
+  {
+    "address": "0x820cc6d8",
+    "value": "TtMultiSphereTriangle"
+  },
+  {
+    "address": "0x820cc784",
+    "value": "TtCapsTriangle"
+  },
+  {
+    "address": "0x820cce24",
+    "value": "TtrcTriangle"
+  },
+  {
+    "address": "0x820cce50",
+    "value": "TtrayBundleTriangle"
+  },
+  {
+    "address": "0x820cceec",
+    "value": "Triangles"
+  },
+  {
+    "address": "0x820d7848",
+    "value": "!hkpMountedBallGun"
+  },
+  {
+    "address": "0x820d7c40",
+    "value": "MountedBallGun"
+  },
+  {
+    "address": "0x820db770",
+    "value": "TriangleFormat"
+  },
+  {
+    "address": "0x820e0190",
+    "value": "!hclMeshBoneDeformOperator::TriangleBonePair"
+  },
+  {
+    "address": "0x820e01dc",
+    "value": "!hclSimpleMeshBoneDeformOperator::TriangleBonePair"
+  },
+  {
+    "address": "0x820e0234",
+    "value": "!hclMeshMeshDeformOperator::TriangleVertexPair"
+  },
+  {
+    "address": "0x820e0404",
+    "value": "!hclUpdateSomeVertexFramesOperator::Triangle"
+  },
+  {
+    "address": "0x820e085c",
+    "value": " triangles"
+  },
+  {
+    "address": "0x820e0868",
+    "value": "Invalid number of triangles ("
+  },
+  {
+    "address": "0x820e08b4",
+    "value": "Scratch buffer triangles expected to use 32 bit indices."
+  },
+  {
+    "address": "0x820e08f0",
+    "value": "Unexpected triangle indices used in scratch buffer."
+  },
+  {
+    "address": "0x820e0960",
+    "value": "Badly setup scratch buffer definition - inconsistent number of triangles."
+  },
+  {
+    "address": "0x820e0aa0",
+    "value": "Convex geometry in hclConvexGeometryShape has more than 256 triangles (after simplification), only 256 will be used."
+  },
+  {
+    "address": "0x820e164f",
+    "value": "wTtBuild Triangle Transforms"
+  },
+  {
+    "address": "0x820e3e6c",
+    "value": "!hclStorageSetupMesh::TriangleChannel"
+  },
+  {
+    "address": "0x820e3f70",
+    "value": "!hclStorageSetupMeshSection::SectionTriangleSelectionChannel"
+  },
+  {
+    "address": "0x820e3ff8",
+    "value": "!hclSetupMeshSection::Triangle"
+  },
+  {
+    "address": "0x820e40c0",
+    "value": "!hclTriangleSelectionInput"
+  },
+  {
+    "address": "0x820e421c",
+    "value": "\" has a triangle channel \""
+  },
+  {
+    "address": "0x820e43c4",
+    "value": "Non implemented access to triangle selection"
+  },
+  {
+    "address": "0x820e4540",
+    "value": "Triangle channel \""
+  },
+  {
+    "address": "0x820e465c",
+    "value": " degenerate triangles in setup mesh \""
+  },
+  {
+    "address": "0x820e4690",
+    "value": "Found 1 degenerate triangle in setup mesh \""
+  },
+  {
+    "address": "0x820e67f0",
+    "value": "Invalid vertex index in hclStorageSetupMeshSection::getTriangle()"
+  },
+  {
+    "address": "0x820e6b50",
+    "value": "Requested triangle indices from a triangle channel which does not contain a triangle selection."
+  },
+  {
+    "address": "0x820e6bb0",
+    "value": "Invalid triangle selection channel index in hclStorageSetupMeshSection::getTriangleSelectionArray()"
+  },
+  {
+    "address": "0x820e6c14",
+    "value": "Triangle channel "
+  },
+  {
+    "address": "0x820e6dfc",
+    "value": "Could not find triangle channel of given name "
+  },
+  {
+    "address": "0x820e6e30",
+    "value": "Invalid triangle channel index in hclStorageSetupMesh::getTriangleChannelType()"
+  },
+  {
+    "address": "0x820e6e80",
+    "value": "Invalid triangle channel index in hclStorageSetupMesh::getTriangleChannelName()"
+  },
+  {
+    "address": "0x820e7208",
+    "value": "Unknown triangle selection channel \""
+  },
+  {
+    "address": "0x820e7230",
+    "value": "Invalid (NULL) triangle selection channel"
+  },
+  {
+    "address": "0x820e75c9",
+    "value": "Found topologically inconsistent triangle windings in setup mesh section "
+  },
+  {
+    "address": "0x820f2f48",
+    "value": "rashguard"
+  },
+  {
+    "address": "0x820f2f60",
+    "value": "shinguard"
+  },
+  {
+    "address": "0x820faf30",
+    "value": "CLINCHSTRIKING_OP"
+  },
+  {
+    "address": "0x820faf44",
+    "value": "CLINCHSTRIKING_MY"
+  },
+  {
+    "address": "0x820faf80",
+    "value": "CLINCHGRAPPLING_OP"
+  },
+  {
+    "address": "0x820faf94",
+    "value": "CLINCHGRAPPLING_MY"
+  },
+  {
+    "address": "0x820fafc0",
+    "value": "GROUNDTOPGRAPPLING_OP"
+  },
+  {
+    "address": "0x820fafd8",
+    "value": "GROUNDTOPGRAPPLING_MY"
+  },
+  {
+    "address": "0x820faff0",
+    "value": "GROUNDBOTTOMGRAPPLING_OP"
+  },
+  {
+    "address": "0x820fb00c",
+    "value": "GROUNDBOTTOMGRAPPLING_MY"
+  },
+  {
+    "address": "0x820fbfbc",
+    "value": "SkillClinchVar"
+  },
+  {
+    "address": "0x8210bd08",
+    "value": "GRAPPLE_LIST"
+  },
+  {
+    "address": "0x82117094",
+    "value": "CAF_TEC_LVSET_CLINCH"
+  },
+  {
+    "address": "0x8213748c",
+    "value": "SPRAWL"
+  },
+  {
+    "address": "0x82137524",
+    "value": "CLINCH_MUE_A"
+  },
+  {
+    "address": "0x82137534",
+    "value": "CLINCH_MUE_B"
+  },
+  {
+    "address": "0x82137544",
+    "value": "CLINCH_L_SCT_A"
+  },
+  {
+    "address": "0x82137554",
+    "value": "CLINCH_L_SCT_B"
+  },
+  {
+    "address": "0x82137564",
+    "value": "CLINCH_R_SCT_A"
+  },
+  {
+    "address": "0x82137574",
+    "value": "CLINCH_R_SCT_B"
+  },
+  {
+    "address": "0x82137584",
+    "value": "CLINCH_D_UNDER_A"
+  },
+  {
+    "address": "0x82137598",
+    "value": "CLINCH_D_UNDER_B"
+  },
+  {
+    "address": "0x821375ac",
+    "value": "CLINCH_OVERUNDER_A"
+  },
+  {
+    "address": "0x821375c0",
+    "value": "CLINCH_OVERUNDER_B"
+  },
+  {
+    "address": "0x821375d4",
+    "value": "CLINCH_L_UNDER_A"
+  },
+  {
+    "address": "0x821375e8",
+    "value": "CLINCH_L_UNDER_B"
+  },
+  {
+    "address": "0x821375fc",
+    "value": "CLINCH_R_UNDER_A"
+  },
+  {
+    "address": "0x82137610",
+    "value": "CLINCH_R_UNDER_B"
+  },
+  {
+    "address": "0x82137624",
+    "value": "CLINCH_D_OVER_A"
+  },
+  {
+    "address": "0x82137634",
+    "value": "CLINCH_D_OVER_B"
+  },
+  {
+    "address": "0x82137644",
+    "value": "CLINCH_L_OVER_A"
+  },
+  {
+    "address": "0x82137654",
+    "value": "CLINCH_L_OVER_B"
+  },
+  {
+    "address": "0x82137664",
+    "value": "CLINCH_R_OVER_A"
+  },
+  {
+    "address": "0x82137674",
+    "value": "CLINCH_R_OVER_B"
+  },
+  {
+    "address": "0x82137684",
+    "value": "CLINCH_DOUBLELEG_A"
+  },
+  {
+    "address": "0x82137698",
+    "value": "CLINCH_DOUBLELEG_B"
+  },
+  {
+    "address": "0x821376ac",
+    "value": "CLINCH_MUE_CAGE_A"
+  },
+  {
+    "address": "0x821376c0",
+    "value": "CLINCH_MUE_CAGE_B"
+  },
+  {
+    "address": "0x821376d4",
+    "value": "CLINCH_DOUBLELEG_CAGE_A"
+  },
+  {
+    "address": "0x821376ec",
+    "value": "CLINCH_DOUBLELEG_CAGE_B"
+  },
+  {
+    "address": "0x82137704",
+    "value": "CLINCH_SINGLECOLLARTIE_CAGE_A"
+  },
+  {
+    "address": "0x82137724",
+    "value": "CLINCH_SINGLECOLLARTIE_CAGE_B"
+  },
+  {
+    "address": "0x82137744",
+    "value": "CLINCH_OVERUNDERHOOK_CAGE_A"
+  },
+  {
+    "address": "0x82137760",
+    "value": "CLINCH_OVERUNDERHOOK_CAGE_B"
+  },
+  {
+    "address": "0x8213777c",
+    "value": "CLINCH_DOUBLEUNDERHOOK_CAGE_A"
+  },
+  {
+    "address": "0x8213779c",
+    "value": "CLINCH_DOUBLEUNDERHOOK_CAGE_B"
+  },
+  {
+    "address": "0x821377bc",
+    "value": "CLINCH_SINGLELEG_CAGE_A"
+  },
+  {
+    "address": "0x821377d4",
+    "value": "CLINCH_SINGLELEG_CAGE_B"
+  },
+  {
+    "address": "0x821377ec",
+    "value": "PROC_CLINCH_BODYLOCK_A"
+  },
+  {
+    "address": "0x82137804",
+    "value": "PROC_CLINCH_BODYLOCK_B"
+  },
+  {
+    "address": "0x8213781c",
+    "value": "PROC_CLINCH_BODYLOCKCAGE_A"
+  },
+  {
+    "address": "0x82137838",
+    "value": "PROC_CLINCH_BODYLOCKCAGE_B"
+  },
+  {
+    "address": "0x82137854",
+    "value": "PROC_CLINCH_BACK_A"
+  },
+  {
+    "address": "0x82137868",
+    "value": "PROC_CLINCH_BACK_B"
+  },
+  {
+    "address": "0x8213787c",
+    "value": "PROC_CLINCH_BACKCAGE_A"
+  },
+  {
+    "address": "0x82137894",
+    "value": "PROC_CLINCH_BACKCAGE_B"
+  },
+  {
+    "address": "0x821378ac",
+    "value": "GROUND_OPENGUARD_A"
+  },
+  {
+    "address": "0x821378c0",
+    "value": "GROUND_OPENGUARD_B"
+  },
+  {
+    "address": "0x821378d4",
+    "value": "GROUND_OPENGUARDCLINCH_A"
+  },
+  {
+    "address": "0x821378f0",
+    "value": "GROUND_OPENGUARDCLINCH_B"
+  },
+  {
+    "address": "0x8213790c",
+    "value": "GROUND_OPENGUARDROCKED_A"
+  },
+  {
+    "address": "0x82137928",
+    "value": "GROUND_OPENGUARDROCKED_B"
+  },
+  {
+    "address": "0x82137944",
+    "value": "GROUND_OPENGUARDCAGE_A"
+  },
+  {
+    "address": "0x8213795c",
+    "value": "GROUND_OPENGUARDCAGE_B"
+  },
+  {
+    "address": "0x82137974",
+    "value": "GROUND_HALFGUARD_A"
+  },
+  {
+    "address": "0x82137988",
+    "value": "GROUND_HALFGUARD_B"
+  },
+  {
+    "address": "0x8213799c",
+    "value": "GROUND_HALFGUARDCLINCH_A"
+  },
+  {
+    "address": "0x821379b8",
+    "value": "GROUND_HALFGUARDCLINCH_B"
+  },
+  {
+    "address": "0x821379d4",
+    "value": "GROUND_HALFGUARDROCKED_A"
+  },
+  {
+    "address": "0x821379f0",
+    "value": "GROUND_HALFGUARDROCKED_B"
+  },
+  {
+    "address": "0x82137a0c",
+    "value": "GROUND_HALFGUARDCAGE_A"
+  },
+  {
+    "address": "0x82137a24",
+    "value": "GROUND_HALFGUARDCAGE_B"
+  },
+  {
+    "address": "0x82137a94",
+    "value": "GROUND_MOUNT_A"
+  },
+  {
+    "address": "0x82137aa4",
+    "value": "GROUND_MOUNT_B"
+  },
+  {
+    "address": "0x82137ab4",
+    "value": "GROUND_MOUNTCLINCH_A"
+  },
+  {
+    "address": "0x82137acc",
+    "value": "GROUND_MOUNTCLINCH_B"
+  },
+  {
+    "address": "0x82137ae4",
+    "value": "GROUND_MOUNTROCKED_A"
+  },
+  {
+    "address": "0x82137afc",
+    "value": "GROUND_MOUNTROCKED_B"
+  },
+  {
+    "address": "0x82137b14",
+    "value": "GROUND_BACKMOUNTNORMAL_A"
+  },
+  {
+    "address": "0x82137b30",
+    "value": "GROUND_BACKMOUNTNORMAL_B"
+  },
+  {
+    "address": "0x82137b4c",
+    "value": "GROUND_BACKMOUNTROCKED_A"
+  },
+  {
+    "address": "0x82137b68",
+    "value": "GROUND_BACKMOUNTROCKED_B"
+  },
+  {
+    "address": "0x82137b84",
+    "value": "PROC_GROUND_BACKMOUNTFACEUP_A"
+  },
+  {
+    "address": "0x82137ba4",
+    "value": "PROC_GROUND_BACKMOUNTFACEUP_B"
+  },
+  {
+    "address": "0x82137bc4",
+    "value": "PROC_GROUND_BACKMOUNTFACEUPBODYTRIANGLE_A"
+  },
+  {
+    "address": "0x82137bf0",
+    "value": "PROC_GROUND_BACKMOUNTFACEUPBODYTRIANGLE_B"
+  },
+  {
+    "address": "0x82137c5c",
+    "value": "PROC_GROUND_SPRAWLNORMAL_A"
+  },
+  {
+    "address": "0x82137c78",
+    "value": "PROC_GROUND_SPRAWLNORMAL_B"
+  },
+  {
+    "address": "0x82137c94",
+    "value": "PROC_GROUND_SPRAWLROCKED_A"
+  },
+  {
+    "address": "0x82137cb0",
+    "value": "PROC_GROUND_SPRAWLROCKED_B"
+  },
+  {
+    "address": "0x82137d4c",
+    "value": "PROC_GROUND_BUTTERFLYGUARDCLINCH_A"
+  },
+  {
+    "address": "0x82137d70",
+    "value": "PROC_GROUND_BUTTERFLYGUARDCLINCH_B"
+  },
+  {
+    "address": "0x82137d94",
+    "value": "PROC_GROUND_RUBBERGUARDCLINCH_A"
+  },
+  {
+    "address": "0x82137db4",
+    "value": "PROC_GROUND_RUBBERGUARDCLINCH_B"
+  },
+  {
+    "address": "0x82137dd4",
+    "value": "PROC_GROUND_SALLAVERYCLINCH_A"
+  },
+  {
+    "address": "0x82137df4",
+    "value": "PROC_GROUND_SALLAVERYCLINCH_B"
+  },
+  {
+    "address": "0x82137ebc",
+    "value": "SUBMIT_LINEAR_HOLD_KIMURA_FROM_HALF_GUALD_A"
+  },
+  {
+    "address": "0x82137ee8",
+    "value": "SUBMIT_LINEAR_HOLD_KIMURA_FROM_HALF_GUALD_B"
+  },
+  {
+    "address": "0x82137f14",
+    "value": "SUBMIT_LINEAR_HOLD_ARM_TRIANGLECHOKE_A"
+  },
+  {
+    "address": "0x82137f3c",
+    "value": "SUBMIT_LINEAR_HOLD_ARM_TRIANGLECHOKE_B"
+  },
+  {
+    "address": "0x82137f64",
+    "value": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A_A"
+  },
+  {
+    "address": "0x82137f88",
+    "value": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A_B"
+  },
+  {
+    "address": "0x82138014",
+    "value": "SUBMIT_LINEAR_ARMBAR_FROM_B_A"
+  },
+  {
+    "address": "0x82138034",
+    "value": "SUBMIT_LINEAR_ARMBAR_FROM_B_B"
+  },
+  {
+    "address": "0x82138054",
+    "value": "SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A_A"
+  },
+  {
+    "address": "0x82138080",
+    "value": "SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A_B"
+  },
+  {
+    "address": "0x821380ac",
+    "value": "SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B_A"
+  },
+  {
+    "address": "0x821380d8",
+    "value": "SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B_B"
+  },
+  {
+    "address": "0x82138104",
+    "value": "SUBMIT_LINEAR_KIMURA_FROM_HALF_GUALD_B_A"
+  },
+  {
+    "address": "0x82138130",
+    "value": "SUBMIT_LINEAR_KIMURA_FROM_HALF_GUALD_B_B"
+  },
+  {
+    "address": "0x8213815c",
+    "value": "SUBMIT_LINEAR_TRIANGLECHOKE_A"
+  },
+  {
+    "address": "0x8213817c",
+    "value": "SUBMIT_LINEAR_TRIANGLECHOKE_B"
+  },
+  {
+    "address": "0x8213819c",
+    "value": "SUBMIT_LINEAR_GUILLOTINECHOKE_A"
+  },
+  {
+    "address": "0x821381bc",
+    "value": "SUBMIT_LINEAR_GUILLOTINECHOKE_B"
+  },
+  {
+    "address": "0x821384e4",
+    "value": "PROC_SUBMIT_LINEAR_AMERICANA_FROM_HALFGUARD_A_A"
+  },
+  {
+    "address": "0x82138514",
+    "value": "PROC_SUBMIT_LINEAR_AMERICANA_FROM_HALFGUARD_A_B"
+  },
+  {
+    "address": "0x8213869c",
+    "value": "PROC_SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE_A"
+  },
+  {
+    "address": "0x821386c8",
+    "value": "PROC_SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE_B"
+  },
+  {
+    "address": "0x82138774",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_HALF_GUALD_A"
+  },
+  {
+    "address": "0x821387a4",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_HALF_GUALD_B"
+  },
+  {
+    "address": "0x821387d4",
+    "value": "PROC_SUBMIT_ISOLATION_ARM_TRIANGLECHOKE_A"
+  },
+  {
+    "address": "0x82138800",
+    "value": "PROC_SUBMIT_ISOLATION_ARM_TRIANGLECHOKE_B"
+  },
+  {
+    "address": "0x8213882c",
+    "value": "PROC_SUBMIT_ISOLATION_ARMBAR_FROM_A_A"
+  },
+  {
+    "address": "0x82138854",
+    "value": "PROC_SUBMIT_ISOLATION_ARMBAR_FROM_A_B"
+  },
+  {
+    "address": "0x821388ec",
+    "value": "PROC_SUBMIT_ISOLATION_ARMBAR_FROM_B_A"
+  },
+  {
+    "address": "0x82138914",
+    "value": "PROC_SUBMIT_ISOLATION_ARMBAR_FROM_B_B"
+  },
+  {
+    "address": "0x8213893c",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_SIDE_CONTROL_A_A"
+  },
+  {
+    "address": "0x82138970",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_SIDE_CONTROL_A_B"
+  },
+  {
+    "address": "0x821389a4",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_OPEN_GUALD_B_A"
+  },
+  {
+    "address": "0x821389d8",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_OPEN_GUALD_B_B"
+  },
+  {
+    "address": "0x82138a0c",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_HALF_GUALD_B_A"
+  },
+  {
+    "address": "0x82138a40",
+    "value": "PROC_SUBMIT_ISOLATION_KIMURA_FROM_HALF_GUALD_B_B"
+  },
+  {
+    "address": "0x82138a74",
+    "value": "PROC_SUBMIT_ISOLATION_TRIANGLECHOKE_A"
+  },
+  {
+    "address": "0x82138a9c",
+    "value": "PROC_SUBMIT_ISOLATION_TRIANGLECHOKE_B"
+  },
+  {
+    "address": "0x82138ac4",
+    "value": "PROC_SUBMIT_ISOLATION_GUILLOTINECHOKE_A"
+  },
+  {
+    "address": "0x82138aec",
+    "value": "PROC_SUBMIT_ISOLATION_GUILLOTINECHOKE_B"
+  },
+  {
+    "address": "0x82138e3c",
+    "value": "PROC_SUBMIT_ISOLATION_AMERICANA_FROM_HALFGUARD_A_A"
+  },
+  {
+    "address": "0x82138e70",
+    "value": "PROC_SUBMIT_ISOLATION_AMERICANA_FROM_HALFGUARD_A_B"
+  },
+  {
+    "address": "0x82139014",
+    "value": "PROC_SUBMIT_ISOLATION_HUGGINGGUILLOTINECHOKE_A"
+  },
+  {
+    "address": "0x82139044",
+    "value": "PROC_SUBMIT_ISOLATION_HUGGINGGUILLOTINECHOKE_B"
+  },
+  {
+    "address": "0x82155cd0",
+    "value": "CounterGrapple_KickCut"
+  },
+  {
+    "address": "0x82155ce8",
+    "value": "CounterGrapple_KickCatchToInput"
+  },
+  {
+    "address": "0x82155d08",
+    "value": "CounterGrapple_KickCatch"
+  },
+  {
+    "address": "0x82155d24",
+    "value": "CounterGrapple_CatchToClince"
+  },
+  {
+    "address": "0x82155d54",
+    "value": "Failed_CounterGrapple"
+  },
+  {
+    "address": "0x821565e0",
+    "value": "OpenGuard_Clinch_B"
+  },
+  {
+    "address": "0x821565f4",
+    "value": "HalfGuard_L_A"
+  },
+  {
+    "address": "0x82156604",
+    "value": "HalfGuard_L_B"
+  },
+  {
+    "address": "0x82156614",
+    "value": "HalfGuard_R_A"
+  },
+  {
+    "address": "0x82156624",
+    "value": "HalfGuard_R_B"
+  },
+  {
+    "address": "0x82156634",
+    "value": "HalfGuard_LR_A"
+  },
+  {
+    "address": "0x82156644",
+    "value": "HalfGuard_LR_B"
+  },
+  {
+    "address": "0x82156654",
+    "value": "OpenGuard_Clinch_A"
+  },
+  {
+    "address": "0x82156668",
+    "value": "OpenGuard_A"
+  },
+  {
+    "address": "0x82156674",
+    "value": "OpenGuard_B"
+  },
+  {
+    "address": "0x82156680",
+    "value": "HalfGuard_Clinch_L_A"
+  },
+  {
+    "address": "0x82156698",
+    "value": "HalfGuard_Clinch_L_B"
+  },
+  {
+    "address": "0x821566b0",
+    "value": "HalfGuard_Clinch_R_A"
+  },
+  {
+    "address": "0x821566d8",
+    "value": "HalfGuard_Clinch_LR_A"
+  },
+  {
+    "address": "0x82156714",
+    "value": "HalfGuard_Clinch_R_B"
+  },
+  {
+    "address": "0x8215672c",
+    "value": "HalfGuard_Clinch_LR_B"
+  },
+  {
+    "address": "0x82156778",
+    "value": "Mount_A"
+  },
+  {
+    "address": "0x82156798",
+    "value": "Mount_B"
+  },
+  {
+    "address": "0x821567a0",
+    "value": "Mount_Clinch_A"
+  },
+  {
+    "address": "0x821567b0",
+    "value": "Mount_Clinch_B"
+  },
+  {
+    "address": "0x821567c0",
+    "value": "BackMount_A"
+  },
+  {
+    "address": "0x821567cc",
+    "value": "BackMount_B"
+  },
+  {
+    "address": "0x821567d8",
+    "value": "BackMount_FU_L_A"
+  },
+  {
+    "address": "0x821567ec",
+    "value": "BackMount_FU_L_B"
+  },
+  {
+    "address": "0x82156800",
+    "value": "BackMount_FU_R_A"
+  },
+  {
+    "address": "0x82156814",
+    "value": "BackMount_FU_R_B"
+  },
+  {
+    "address": "0x82156828",
+    "value": "BackMount_FU_LR_A"
+  },
+  {
+    "address": "0x8215683c",
+    "value": "BackMount_FU_LR_B"
+  },
+  {
+    "address": "0x82156850",
+    "value": "BackMount_FU_BT_L_A"
+  },
+  {
+    "address": "0x82156864",
+    "value": "BackMount_FU_BT_L_B"
+  },
+  {
+    "address": "0x82156878",
+    "value": "BackMount_FU_BT_R_A"
+  },
+  {
+    "address": "0x8215688c",
+    "value": "BackMount_FU_BT_R_B"
+  },
+  {
+    "address": "0x821568a0",
+    "value": "BackMount_FU_BT_LR_A"
+  },
+  {
+    "address": "0x821568b8",
+    "value": "BackMount_FU_BT_LR_B"
+  },
+  {
+    "address": "0x821568f0",
+    "value": "Sprawl_A"
+  },
+  {
+    "address": "0x821568fc",
+    "value": "Sprawl_B"
+  },
+  {
+    "address": "0x82156984",
+    "value": "ButterflyGuard_Clinch_A"
+  },
+  {
+    "address": "0x8215699c",
+    "value": "ButterflyGuard_Clinch_B"
+  },
+  {
+    "address": "0x821569c4",
+    "value": "RubberGuard_Clinch_L_A"
+  },
+  {
+    "address": "0x821569e4",
+    "value": "RubberGuard_Clinch_L_B"
+  },
+  {
+    "address": "0x82156a10",
+    "value": "RubberGuard_Clinch_R_A"
+  },
+  {
+    "address": "0x82156a40",
+    "value": "RubberGuard_Clinch_R_B"
+  },
+  {
+    "address": "0x82156a6c",
+    "value": "RubberGuard_Clinch_LR_A"
+  },
+  {
+    "address": "0x82156a98",
+    "value": "RubberGuard_Clinch_LR_B"
+  },
+  {
+    "address": "0x82164ba0",
+    "value": "`local static thread guard'"
+  },
+  {
+    "address": "0x82164f54",
+    "value": "`local static guard'"
+  },
+  {
+    "address": "0x821a1344",
+    "value": " triangles and "
+  },
+  {
+    "address": "0x821a13f8",
+    "value": ") has inconsistent winding in triangles "
+  },
+  {
+    "address": "0x821a142c",
+    "value": " triangles."
+  },
+  {
+    "address": "0x821a1438",
+    "value": " duplicate triangles out of a total of "
+  },
+  {
+    "address": "0x821a1e9c",
+    "value": " degenerate triangles in the input mesh, ignoring them."
+  },
+  {
+    "address": "0x821a1f7c",
+    "value": "Input Triangle Selection"
+  },
+  {
+    "address": "0x821a1fb8",
+    "value": "\" doesn't have triangle data and cannot be used for mesh-mesh deformation"
+  },
+  {
+    "address": "0x821a206c",
+    "value": "No input triangles for the deformation. Aborting."
+  },
+  {
+    "address": "0x83280574",
+    "value": ".?AVhkxTriangleSelectionChannel@@"
+  },
+  {
+    "address": "0x8331905c",
+    "value": ".?AVhkpTriangleShape@@"
+  },
+  {
+    "address": "0x8331a368",
+    "value": ".?AVhkpMultiSphereTriangleAgent@@"
+  },
+  {
+    "address": "0x8331a398",
+    "value": ".?AV?$hkpSymmetricAgentLinearCast@VhkpMultiSphereTriangleAgent@@@@"
+  },
+  {
+    "address": "0x8331a408",
+    "value": ".?AVhkpCapsuleTriangleAgent@@"
+  },
+  {
+    "address": "0x8331a430",
+    "value": ".?AV?$hkpSymmetricAgentLinearCast@VhkpCapsuleTriangleAgent@@@@"
+  },
+  {
+    "address": "0x8331a548",
+    "value": ".?AVhkpSphereTriangleAgent@@"
+  },
+  {
+    "address": "0x8331a570",
+    "value": ".?AV?$hkpSymmetricAgentLinearCast@VhkpSphereTriangleAgent@@@@"
+  },
+  {
+    "address": "0x8331e4d0",
+    "value": ".?AVhkpMountedBallGun@@"
+  },
+  {
+    "address": "0x833217c0",
+    "value": ".?AUSectionTriangleSelectionChannel@hclStorageSetupMeshSection@@"
+  },
+  {
+    "address": "0x83352d48",
+    "value": ".?AV?$hkgpAbstractMesh@UEdge@hkgpConvexHullImpl@@UVertex@2@UTriangle@2@UhkContainerHeapAllocator@@@@"
+  },
+  {
+    "address": "0x83352fb0",
+    "value": ".?AUCollideShapeTriangle@hkgpMesh@@"
+  },
+  {
+    "address": "0x83352fdc",
+    "value": ".?AUTriangleShape@hkgpMesh@@"
+  },
+  {
+    "address": "0x83353030",
+    "value": ".?AUTriangleOverlap@hkgpMeshInternals@@"
+  },
+  {
+    "address": "0x83353150",
+    "value": ".?AV?$hkgpAbstractMesh@UEdge@hkgpMeshBase@@UVertex@2@UTriangle@2@UhkContainerHeapAllocator@@@@"
+  },
+  {
+    "address": "0x833531e8",
+    "value": ".?AV?$hkgpAbstractMesh@UEdge@?$hkgpTriangulatorType@UhkContainerHeapAllocator@@UVertexBase@hkgpTriangulatorBase@@UTriangleBase@3@U?$DefaultEdgeData@UhkContainerHeapAllocator@@@3@U?$SparseEdgeDataPolicy@U?$DefaultEdgeData@UhkContainerHeapAllocator@@@hkgpTriangulatorBase@@UhkContainerHeapAllocator@@@3@$0?0$03$0P@$0A@@@UVertex@2@UTriangle@2@UhkContainerHeapAllocator@@@@"
+  },
+  {
+    "address": "0x83353380",
+    "value": ".?AV?$hkgpTriangulatorType@UhkContainerHeapAllocator@@UVertexBase@hkgpTriangulatorBase@@UTriangleBase@3@U?$DefaultEdgeData@UhkContainerHeapAllocator@@@3@U?$SparseEdgeDataPolicy@U?$DefaultEdgeData@UhkContainerHeapAllocator@@@hkgpTriangulatorBase@@UhkContainerHeapAllocator@@@3@$0?0$03$0P@$0A@@@"
+  },
+  {
+    "address": "0x835ccd47",
+    "value": "5Guarda un'entrata PRIDE in Esibizione senza saltarla."
+  },
+  {
+    "address": "0x835ccd99",
+    "value": "5Guarda un'entrata PRIDE in Esibizione senza saltarla."
+  },
+  {
+    "address": "0x835d25c3",
+    "value": "Aguardando parceiro"
+  },
+  {
+    "address": "0x835d25f4",
+    "value": "Aguardando competidor"
+  },
+  {
+    "address": "0x835d41af",
+    "value": "Aguarde o download..."
+  }
+]

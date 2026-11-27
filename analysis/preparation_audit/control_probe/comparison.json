@@ -1,0 +1,70 @@
+{
+  "expected_pdata_bytes": 384,
+  "results": [
+    {
+      "variant": "without_helpers",
+      "evidence_id": "ev_02fe729813d31fe22648591893990fd336fec6b7fad9776fe7eb21e50f9ff954",
+      "subject": {
+        "name": "without_helpers.elf",
+        "digest": {
+          "sha256": "63f6ed08e092a90b48440cee58f6f6a34369c13e32e5aa66c5b16c70939a01ab"
+        },
+        "local_path": "/home/rodrigosimon/bjj-decomp/analysis/preparation_audit/control_probe/without_helpers.elf",
+        "format": "elf",
+        "architecture": "powerpc"
+      },
+      "profile_digest": "19708944b4714966f921a2d5b6151d166230f4c98adb1b91b7eaeaed4fcc6ac1",
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x82e0a610",
+            "end": "0x82e0a78f"
+          }
+        ],
+        "total_bytes": 384,
+        "span_bytes": 384,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "has_halt_baddata": true,
+      "unresolved_calls": 12
+    },
+    {
+      "variant": "with_helpers",
+      "evidence_id": "ev_706200324eccf91ead8418fcfc950c190000400f54fd10d7460a2deeb074b8ac",
+      "subject": {
+        "name": "with_helpers.elf",
+        "digest": {
+          "sha256": "76d40e1d155a9a368dc51f84a3ee4a946f64e4f90dadd58e29997eab2d19ec85"
+        },
+        "local_path": "/home/rodrigosimon/bjj-decomp/analysis/preparation_audit/control_probe/with_helpers.elf",
+        "format": "elf",
+        "architecture": "powerpc"
+      },
+      "profile_digest": "19708944b4714966f921a2d5b6151d166230f4c98adb1b91b7eaeaed4fcc6ac1",
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x82e0a610",
+            "end": "0x82e0a78f"
+          }
+        ],
+        "total_bytes": 384,
+        "span_bytes": 384,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "has_halt_baddata": false,
+      "unresolved_calls": 11
+    }
+  ],
+  "interpretation": "Adding helper bytes removes the missing-target bad-data terminator. Both clipped variants cover 384 bytes. This does not prove that adding helpers alone repairs the earlier full-program 8-byte body.",
+  "limitations": [
+    "Static observation only.",
+    "Unresolved/omitted callees still prevent complete semantic validation."
+  ]
+}

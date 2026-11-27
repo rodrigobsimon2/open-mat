@@ -1,0 +1,62 @@
+{
+  "source": "https://github.com/360recomper/UFC3ReX/blob/main/config/functions.toml",
+  "authority": "local data-pointer comparison to third-party annotations, not REA Evidence",
+  "image_sha256": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+  "checked": 8,
+  "matched": 8,
+  "comparisons": [
+    {
+      "pointer_address": "0x82000b64",
+      "expected_target": "0x82220ca8",
+      "observed_target": "0x82220ca8",
+      "matches": true
+    },
+    {
+      "pointer_address": "0x82001244",
+      "expected_target": "0x82234320",
+      "observed_target": "0x82234320",
+      "matches": true
+    },
+    {
+      "pointer_address": "0x82004184",
+      "expected_target": "0x82267960",
+      "observed_target": "0x82267960",
+      "matches": true
+    },
+    {
+      "pointer_address": "0x8200f040",
+      "expected_target": "0x822ae5c8",
+      "observed_target": "0x822ae5c8",
+      "matches": true
+    },
+    {
+      "pointer_address": "0x8200f12c",
+      "expected_target": "0x822af8b8",
+      "observed_target": "0x822af8b8",
+      "matches": true
+    },
+    {
+      "pointer_address": "0x82024494",
+      "expected_target": "0x823d5f40",
+      "observed_target": "0x823d5f40",
+      "matches": true
+    },
+    {
+      "pointer_address": "0x82024b20",
+      "expected_target": "0x823dd7d0",
+      "observed_target": "0x823dd7d0",
+      "matches": true
+    },
+    {
+      "pointer_address": "0x82154460",
+      "expected_target": "0x82de5c18",
+      "observed_target": "0x82de5c18",
+      "matches": true
+    }
+  ],
+  "limitations": [
+    "Matching pointers are evidence of corresponding layout, not proof of identical full binary or compatible patches.",
+    "Third-party executable SHA-256 was not established.",
+    "No third-party hooks or patches applied."
+  ]
+}

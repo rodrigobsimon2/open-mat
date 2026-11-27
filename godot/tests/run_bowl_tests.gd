@@ -1,0 +1,64 @@
+extends SceneTree
+## Bowl venue geometry (operator package, 24/11/2026) and fighters resting on it.
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_test_profile()
+	_test_lift()
+	await _test_fighters_rest_on_ramp()
+	print("Godot bowl tests: %d passed, %d failed" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failed += 1
+	push_error("FAIL: " + message)
+
+
+func _test_profile() -> void:
+	var c: float = BowlGeometry.CENTER_APOTHEM_M
+	var r: float = BowlGeometry.RAMP_APOTHEM_M
+	_expect(is_equal_approx(c, OctagonBoundary.WALL_APOTHEM_M), "flat centre = original octagon fighting area (4.63 m)")
+	_expect(BowlGeometry.floor_height(Vector2.ZERO) == 0.0, "flat centre at y = 0")
+	_expect(BowlGeometry.floor_height(Vector2(c - 0.01, 0.0)) == 0.0, "centre is flat up to its apothem")
+	_expect(is_equal_approx(BowlGeometry.floor_height(Vector2(BowlGeometry.HALF_WIDTH_M, 0.0)), BowlGeometry.RAMP_HEIGHT_M), "rim top at full wall height")
+	var middle: float = BowlGeometry.floor_height(Vector2((c + r) / 2.0, 0.0))
+	_expect(is_equal_approx(middle, BowlGeometry.RAMP_HEIGHT_M * pow(0.5, 1.85)), "wall follows h t^1.85 (%.3f)" % middle)
+	var diagonal: Vector2 = Vector2((c + r) / 2.0, 0.0).rotated(PI / 4.0)
+	_expect(is_equal_approx(BowlGeometry.floor_height(diagonal), middle), "eight identical walls (45° faces)")
+	_expect(BowlGeometry.STUDIO_SCALE > 1.4, "studio enlarged with the bowl (x%.2f)" % BowlGeometry.STUDIO_SCALE)
+
+
+func _test_lift() -> void:
+	var resting: Array[Vector4] = [Vector4(0.0, 0.1, 0.0, 0.1)]
+	_expect(is_zero_approx(BowlGeometry.lift_for(resting)), "sphere touching the flat centre needs no lift")
+	var x: float = (BowlGeometry.CENTER_APOTHEM_M + BowlGeometry.RAMP_APOTHEM_M) / 2.0
+	var on_ramp: Array[Vector4] = [Vector4(x, 0.1, 0.0, 0.1), Vector4(0.0, 0.1, 0.0, 0.1)]
+	_expect(is_equal_approx(BowlGeometry.lift_for(on_ramp), BowlGeometry.floor_height(Vector2(x, 0.0))), "lift follows the highest floor under any sphere")
+
+
+func _test_fighters_rest_on_ramp() -> void:
+	## Fighters never climb the graduated walls (operator, 24/11/2026).
+	var arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate() as GrapplingArena
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	for state: String in ["GROUND_MOUNT", "NEUTRAL"]:
+		arena._enter_idle_state(state)
+		arena.grapple_anchor.position = Vector3(BowlGeometry.RAMP_APOTHEM_M, 0.0, 0.0)
+		arena._clamp_fighters_above_tatame()
+		for fighter: FighterRig in [arena.fighter_a, arena.fighter_b]:
+			for sphere: Vector4 in fighter.get_contact_world_spheres():
+				_expect(BowlGeometry.apothem_distance(Vector2(sphere.x, sphere.z)) + sphere.w <= BowlGeometry.CENTER_APOTHEM_M + 0.002, "%s body stays off the walls" % state)
+		var low: float = minf(arena.fighter_a.get_min_contact_world_y(), arena.fighter_b.get_min_contact_world_y())
+		_expect(absf(low - 0.002) < 0.01, "%s pair rests on the flat centre at the wall foot (%.3f m)" % [state, low])
+	arena.free()

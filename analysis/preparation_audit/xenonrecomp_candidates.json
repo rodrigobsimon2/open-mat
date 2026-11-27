@@ -1,0 +1,75 @@
+{
+  "authority": "local static byte comparison; not REA Evidence",
+  "source": "https://github.com/hedge-dev/XenonRecomp#register-restore--save-functions",
+  "source_image_sha256": "bdd3456c797eea197305f4181a8de2f7ebbdbf988817f58475cc05f8eaae3a98",
+  "candidates": [
+    {
+      "name": "savegprlr_14",
+      "pattern": "f9c1ff68f9e1ff70",
+      "aligned_executable_matches": [
+        "0x82efc8d0"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    },
+    {
+      "name": "restgprlr_14",
+      "pattern": "e9c1ff68e9e1ff70",
+      "aligned_executable_matches": [
+        "0x82efc920"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    },
+    {
+      "name": "savefpr_14",
+      "pattern": "d9ccff70d9ecff78",
+      "aligned_executable_matches": [
+        "0x82efd180"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    },
+    {
+      "name": "restfpr_14",
+      "pattern": "c9ccff70c9ecff78",
+      "aligned_executable_matches": [
+        "0x82efd1cc"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    },
+    {
+      "name": "savevmx_14",
+      "pattern": "3960fee07dcb61ce",
+      "aligned_executable_matches": [
+        "0x82efd430"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    },
+    {
+      "name": "restvmx_14",
+      "pattern": "3960fee07dcb60ce",
+      "aligned_executable_matches": [
+        "0x82efd6c8"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    },
+    {
+      "name": "savevmx_64",
+      "pattern": "3960fc00100b61cb",
+      "aligned_executable_matches": [
+        "0x82efd4c4"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    },
+    {
+      "name": "restvmx_64",
+      "pattern": "3960fc00100b60cb",
+      "aligned_executable_matches": [
+        "0x82efd75c"
+      ],
+      "status": "byte-pattern candidate; not a proven full function"
+    }
+  ],
+  "limitations": [
+    "Not executed by XenonAnalyse or XenonRecomp.",
+    "Full helper bodies, internal entries and ABI must be checked through REA/Ghidra."
+  ]
+}

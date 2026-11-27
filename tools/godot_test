@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run one Godot test after refreshing the global class cache (new class_name
+# scripts are only registered by an import; a stale cache gives errors such as
+# 'Could not find script for class "PairedMotionMirror"').
+# Example: ./tools/godot_test run_turtle_side_tests
+set -eu
+cd "$(dirname "$0")/.."
+: "${1:?usage: tools/godot_test <test name without .gd>}"
+godot --headless --path godot --editor --import >/dev/null 2>&1
+exec godot --headless --path godot -s "tests/$1.gd"

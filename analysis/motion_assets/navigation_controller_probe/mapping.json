@@ -1,0 +1,96 @@
+{
+  "authority": "analyst-selected static fixture; not original executable",
+  "language_id": "PowerPC:BE:64:Xenon",
+  "carrier_sha256": "5ad8c06a05390e3e3ba105394f2203186b241fc693ee78dc5468027933a7a12d",
+  "requested_functions": [
+    "0x82d9fc20",
+    "0x82e3c7c0",
+    "0x82e3cd00",
+    "0x82e48918",
+    "0x82e91b90",
+    "0x82e92458"
+  ],
+  "requested_globals": [],
+  "seeds": [
+    "0x82d9fc20",
+    "0x82e3c7c0",
+    "0x82e3cd00",
+    "0x82e48918",
+    "0x82e91b90",
+    "0x82e92458"
+  ],
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "probe_82d9fc20",
+      "rva": 14285856,
+      "size": 38036,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2195323936
+    },
+    {
+      "name": "probe_82e3c7c0",
+      "rva": 14927808,
+      "size": 1340,
+      "flags": 1610612768,
+      "elf_offset": 5294444,
+      "address": 2195965888
+    },
+    {
+      "name": "probe_82e3cd00",
+      "rva": 14929152,
+      "size": 1236,
+      "flags": 1610612768,
+      "elf_offset": 5295784,
+      "address": 2195967232
+    },
+    {
+      "name": "probe_82e48918",
+      "rva": 14977304,
+      "size": 19892,
+      "flags": 1610612768,
+      "elf_offset": 5297020,
+      "address": 2196015384
+    },
+    {
+      "name": "probe_82e91b90",
+      "rva": 15276944,
+      "size": 2244,
+      "flags": 1610612768,
+      "elf_offset": 5316912,
+      "address": 2196315024
+    },
+    {
+      "name": "probe_82e92458",
+      "rva": 15279192,
+      "size": 2296,
+      "flags": 1610612768,
+      "elf_offset": 5319156,
+      "address": 2196317272
+    },
+    {
+      "name": "probe_82efc800",
+      "rva": 15714304,
+      "size": 8192,
+      "flags": 1610612768,
+      "elf_offset": 5321452,
+      "address": 2196752384
+    }
+  ]
+}

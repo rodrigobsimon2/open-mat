@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-24",
+  "asset": "godot/assets/fighters/001/fighter_001.glb",
+  "asset_sha256_at_inspection": "8b27ace902e135a82d87b5638396f18bc2e5ec5e0d96403c1a4596360cbd169d",
+  "diffuse_sha256": "ae3d602ec2cc069f41a1838b5ccca7aef05af3c61827eacd9db8cd0f406d089b",
+  "observations": [
+    "Active yVFighterEye material binds the recovered diffuse.",
+    "Both frontal ocular center vertices sample dark original diffuse near UV 0.5/0.5.",
+    "32 triangles adjacent to both pupils have Godot clockwise winding and outward vertex normals: cross(edge1,edge2).dot(vertex_normal)<-0.95.",
+    "CPU ray queries against skinned pose AA000_00_A hit yVFighterEye before skin at both pupil centers."
+  ],
+  "adaptation": "Ocular diffuse uses SHADING_MODE_UNSHADED and SPECULAR_DISABLED; original texture bytes unchanged.",
+  "hypothesis": "White generic PBR highlights may obscure small pupils independently of dark base color. This is not visually proven.",
+  "limitations": [
+    "GPU render unavailable in restricted environment: X11/Wayland cannot initialize.",
+    "Human visual validation pending.",
+    "Geometric visibility probes cover standing pose AA000_00_A, not all possible camera/animation combinations."
+  ],
+  "test": {
+    "command": "godot --headless --path godot -s tests/run_eye_material_tests.gd",
+    "passed": 124,
+    "failed": 0
+  }
+}

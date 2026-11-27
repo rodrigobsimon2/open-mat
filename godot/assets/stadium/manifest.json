@@ -1,0 +1,90 @@
+{
+  "format_version": 1,
+  "source_stage": "DAT/stage/0000.pac",
+  "source_iso_path": "UFC Undisputed 3 (USA, Europe) (En,Fr,De,Es,It,Pt)/UFC Undisputed 3 (USA, Europe) (En,Fr,De,Es,It,Pt).iso",
+  "source_iso_offset": 666195968,
+  "source_pac_sha256": "75e17a4d31beba0a13a3398c3ca6c24fc1767b6c6e61cb78e7bf51a56e15c058",
+  "glb_sha256": "fbee9353fbff75b3aeaa737f439e996a9bbaa265c346081dea4a5aee73d1e64e",
+  "glb_bytes": 921940,
+  "units": "meters_y_up",
+  "bounds_m": {
+    "min": [
+      -59.2725634765625,
+      -1.2248772430419923,
+      -77.7474658203125
+    ],
+    "max": [
+      59.2725634765625,
+      36.6702587890625,
+      77.74746093750001
+    ]
+  },
+  "meshes": 72,
+  "selected_parts": [
+    "0000.ymx",
+    "0000_a.ymx",
+    "0000_t.ymx",
+    "0000_m.ymx",
+    "0000_m_t.ymx"
+  ],
+  "mirrored_parts": [
+    "0000_m_mirror",
+    "0000_m_t_mirror"
+  ],
+  "omitted_entries": [
+    "0000_fx.ymx",
+    "0000_fx_a.ymx",
+    "0000_fx_t.ymx",
+    "0000_moni.ymx",
+    "0000_star.ymx",
+    "0000_swd.ymx",
+    "0000_swd_t.ymx",
+    "0000.la2",
+    "0000pow.la2",
+    "0000.lig",
+    "0000aud.lig",
+    "0000bg.lig",
+    "0000cf.lig",
+    "0000obj.lig",
+    "0000oct.lig",
+    "0000osp.lig",
+    "0000.dat",
+    "0000_aud.dat",
+    "0000_backup.dat",
+    "0000_N_lightact.dat",
+    "0000_aud.ydp",
+    "0000_osp.ydp",
+    "0000_spr.ydp",
+    "0000_spot.mpc",
+    "0000.spt"
+  ],
+  "mapped_materials": 72,
+  "textures": 68,
+  "alpha_meshes": [
+    "Mesh_16",
+    "Mesh_17",
+    "Mesh_18",
+    "Mesh_19",
+    "Mesh_20",
+    "Mesh_21",
+    "Mesh_22",
+    "Mesh_23",
+    "Mesh_24",
+    "Mesh_25",
+    "Mesh_26",
+    "Mesh_27",
+    "Mesh_66",
+    "Mesh_68",
+    "Mesh_69",
+    "Mesh_71"
+  ],
+  "unmapped_meshes": [],
+  "empty_policy": "No YDP audience/official/particle pools, fighter assets, monitor feeds or FX parts instantiated",
+  "limitations": [
+    "X-reflected seating half is a reconstruction choice; original runtime instancing is not established",
+    "Geometry preserves authored static coordinates; original stage animation/lighting is not applied",
+    "BackgroundA alpha treatment is a shader-name inference",
+    "No visual audit of original texture contents or human visual approval",
+    "No claim that static asset decoding observed original game execution"
+  ]
+}
