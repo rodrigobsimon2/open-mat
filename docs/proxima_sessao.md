@@ -1435,3 +1435,17 @@ Não há necessidade de recompilar ou portar o jogo inteiro para cumprir esse ma
 - **Estabilização da câmera (`godot/arena/grappling_camera.gd`):** `_subject_center` passou a usar apenas as pelves e cabeças dos dois lutadores (ignorando o balanço de mãos e pés, que continuam em `framing_points()` para garantir o FOV); reduzidos `LEAD_SECONDS` (`0,02 s`), `POSITION_RESPONSE` (`1,8`), `FOCUS_RESPONSE` (`2,8`), `FOV_RESPONSE` (`1,5`) e `MAX_ORBIT_RAD_PER_SEC` (`0,12 rad/s` com zona morta `YAW_DEADZONE_RAD = 0,22 rad`), e aproximados os parâmetros de `_shot_for` (especialmente `"transition"`).
 - **Separação de corpos e mistura (`godot/arena/fighter_separation.gd`, `godot/arena/fighter_pose_blend.gd`):** incluídos `Bip Pelvis`, `Bip L Clavicle` e `Bip R Clavicle` em `CORE_BONES` (12 esferas de núcleo por lutador), `PASSES = 4`, `ENGAGED_TOLERANCE_M = 0,015 m`, raios combinados em `engaged_push` (`LIMB_DEPTH_SHARE = 0,65`, `LIMB_LIMB_SHARE = 0,55`) e `FighterPoseBlend.translate()` para deslocar as poses globais armazenadas junto com o empurrão de `FighterSeparation.resolve()`.
 - **Logo da Monster no Bowl (`godot/tools/build_bowl_arena.gd`, `godot/assets/venues/bowl/bowl_arena.tscn`):** por ser vertical (`512×717`, proporção `0,71`), o preenchimento padrão da rampa (`RAMP_LOGO_FILL = 0,55`) deixava o logo da Monster com apenas `0,69 m × 0,97 m`; aumentado para `MONSTER_RAMP_FILL = 0,92` (`~1,16 m × 1,63 m` nas rampas 2 e 7) e cena `bowl_arena.tscn` regenerada.
+
+## Trilha sonora (2K Beats) — 28/11/2026
+
+- `godot/arena/soundtrack_player.gd` (`SoundtrackPlayer`): lê
+  `godot/assets/music/trilha_sonora_open_mat-v2.csv` e toca os arquivos que o
+  operador colocar em `godot/assets/music/tracks/` (`.mp3`/`.ogg`/`.wav`,
+  fora do git e com `.gdignore`, carregados em tempo de execução).
+- Casamento arquivo ↔ CSV por título normalizado (sem acentos/pontuação) e
+  artista, compatível com o padrão `Artista - Faixa.mp3`; arquivos fora do CSV
+  entram como faixas extras.
+- Toca na apresentação, menu (prioriza "Resenha" e "Clássicos") e loading
+  (prioriza "Pressão de Campeonato"); card "NOW PLAYING" broadcast no canto
+  superior direito; R3 pula faixa; fade-out ao iniciar a luta.
+- Os áudios não são baixados pelo agente: o operador fornece os arquivos.

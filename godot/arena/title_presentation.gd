@@ -65,6 +65,8 @@ const LOADING_SECONDS: float = 2.2
 const FADE_SECONDS: float = 1.15
 const CROSSFADE_SECONDS: float = 0.65
 const MENU_WIDTH: float = 440.0
+## Below the OPEN MAT logo of the cover art (logo ends near y = 280 at 1080p).
+const MENU_TOP: float = 360.0
 const PREVIEW_WIDTH: float = 520.0
 const LOADING_BAR_WIDTH: float = 980.0
 
@@ -212,8 +214,13 @@ func _enter_phase(next: Phase) -> void:
 		main_menu_layer.modulate.a = 0.0
 		buttons[0].grab_focus()
 		_refresh_preview(0)
+		# The soundtrack starts only once ✕ opens the main menu (operator, 28/11/2026).
+		SoundtrackPlayer.ensure(get_tree()).play_context(SoundtrackPlayer.CONTEXT_MENU)
 	elif next == Phase.LOADING:
 		_prepare_loading_view()
+		var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())
+		if soundtrack != null:
+			soundtrack.play_context(SoundtrackPlayer.CONTEXT_LOADING)
 
 
 func _prepare_loading_view() -> void:
@@ -334,13 +341,15 @@ func _build_main_menu_layer() -> void:
 	cover_screen.add_child(main_menu_layer)
 	var shade: ColorRect = ColorRect.new()
 	shade.color = Color(0.03, 0.03, 0.05, 0.62)
-	shade.position = Vector2(56.0, 180.0)
-	shade.size = Vector2(MENU_WIDTH + 64.0, 560.0)
+	shade.position = Vector2(56.0, MENU_TOP - 30.0)
+	shade.size = Vector2(MENU_WIDTH + 64.0, 440.0)
 	main_menu_layer.add_child(shade)
 	_build_menu_buttons()
 	_build_preview_card()
 	var footer: BroadcastPanel = _make_bar(
-		"↕ D-PAD / LS  NAVIGATE   ·   ✕  SELECT   ·   ○  TITLE SCREEN", 760.0, BroadcastStyle.BLUE
+		"↕ D-PAD / LS  NAVIGATE   ·   ✕  SELECT   ·   ○  TITLE SCREEN   ·   R3  NEXT TRACK",
+		900.0,
+		BroadcastStyle.BLUE
 	)
 	footer.position = Vector2(88.0, 960.0)
 	main_menu_layer.add_child(footer)
@@ -348,7 +357,7 @@ func _build_main_menu_layer() -> void:
 
 func _build_menu_buttons() -> void:
 	var stack: VBoxContainer = VBoxContainer.new()
-	stack.position = Vector2(88.0, 210.0)
+	stack.position = Vector2(88.0, MENU_TOP)
 	stack.add_theme_constant_override("separation", 14)
 	main_menu_layer.add_child(stack)
 	stack.add_child(_make_bar("OPEN MAT 26  ·  MAIN MENU", MENU_WIDTH, BroadcastStyle.RED))
@@ -474,6 +483,9 @@ func launch_bout(selected_ruleset: String, defense_drill: bool) -> GrapplingAren
 	arena.ruleset = selected_ruleset
 	arena.train_submission_defense = defense_drill
 	arena.play_pre_fight_intro = true
+	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())
+	if soundtrack != null:
+		soundtrack.fade_out()
 	if get_tree() != null:
 		get_tree().root.add_child(arena)
 		get_tree().current_scene = arena

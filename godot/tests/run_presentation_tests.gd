@@ -33,6 +33,13 @@ func _run() -> void:
 	await process_frame
 	arena.free()
 	await _test_title_presentation()
+	_test_soundtrack()
+	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(self)
+	if soundtrack != null:
+		soundtrack.player.stop()
+		soundtrack.player.stream = null
+		soundtrack.free()
+	await process_frame
 	print("Godot presentation tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed else 0)
 
@@ -203,7 +210,17 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.PRESS_START and title.cover_screen.visible,
 		"advances from studio logo to Open Mat 26 cover screen"
 	)
+	_expect(
+		SoundtrackPlayer.find(self) == null or SoundtrackPlayer.find(self).context.is_empty(),
+		"no soundtrack before the main menu"
+	)
 	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
+	_expect(
+		SoundtrackPlayer.find(self) != null
+		and SoundtrackPlayer.find(self).context == SoundtrackPlayer.CONTEXT_MENU,
+		"soundtrack starts when ✕ opens the main menu"
+	)
+	_expect(title.buttons[0].get_parent().position.y >= 300.0, "menu clears the cover logo")
 	_expect(
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
@@ -276,3 +293,67 @@ func _test_title_presentation() -> void:
 	if launched != null:
 		launched.free()
 	await process_frame
+
+
+func _test_soundtrack() -> void:
+	var rows: Array[Dictionary] = SoundtrackPlayer.load_catalog(SoundtrackPlayer.CSV_PATH)
+	_expect(rows.size() == 22, "soundtrack CSV lists 22 curated tracks")
+	_expect(rows[0]["title"] == "Playsom" and rows[0]["artist"] == "BaianaSystem", "CSV columns")
+	_expect(String(rows[0]["category"]).begins_with("Pressão"), "BOM stripped, category kept")
+	SoundtrackPlayer.attach_files(
+		rows,
+		PackedStringArray(
+			[
+				"res://m/Racionais MC's - Quanto Vale o Show.mp3",
+				"res://m/Marcelo D2 - Qual É.ogg",
+				"res://m/Unknown Band - Extra Song.mp3",
+				"res://m/Kanye West, Lupe Fiasco - Touch The Sky.mp3",
+				"res://m/Burna Boy - Ye.mp3",
+				"res://m/Jorge Ben Jor - Ponta De Lança Africano.mp3",
+			]
+		)
+	)
+	var by_title: Dictionary = {}
+	for row: Dictionary in rows:
+		by_title[row["title"]] = row
+	_expect(
+		by_title["Quanto Vale o Show?"]["path"].ends_with("Quanto Vale o Show.mp3"),
+		"spotDL file matched despite punctuation"
+	)
+	_expect(by_title["Qual É?"]["path"].ends_with(".ogg"), "accent-insensitive match")
+	_expect(by_title["Playsom"]["path"] == "", "missing file stays unplayable")
+	_expect(by_title["Ye"]["path"].ends_with("Burna Boy - Ye.mp3"), "short title not taken by Kanye")
+	_expect(by_title["Touch the Sky"]["path"].contains("Touch The Sky"), "Kanye keeps his track")
+	_expect(
+		by_title["Ponta de Lança Africano (Umbabarauma)"]["path"].contains("Ponta De Lan"),
+		"CSV parenthetical subtitle optional"
+	)
+	_expect(
+		by_title.has("Extra Song") and by_title["Extra Song"]["artist"] == "Unknown Band",
+		"unlisted file becomes an extra track"
+	)
+	var player: SoundtrackPlayer = SoundtrackPlayer.new()
+	player._setup()
+	player.catalog = rows
+	var menu_queue: Array[Dictionary] = player.build_queue(SoundtrackPlayer.CONTEXT_MENU)
+	_expect(menu_queue.size() == 6, "only tracks with files are queued")
+	_expect(
+		String(menu_queue[0]["category"]).begins_with("Resenha")
+		or String(menu_queue[0]["category"]).begins_with("Clássicos"),
+		"menu context plays menu categories first"
+	)
+	var loading_queue: Array[Dictionary] = player.build_queue(SoundtrackPlayer.CONTEXT_LOADING)
+	_expect(
+		loading_queue[0]["title"] == "Quanto Vale o Show?", "loading plays championship first"
+	)
+	player.show_now_playing(by_title["Qual É?"])
+	player._animate_card(SoundtrackPlayer.CARD_SLIDE_SECONDS)
+	_expect(player.card.visible, "NOW PLAYING card slides in")
+	_expect(player.card.position.y > 900.0, "NOW PLAYING card sits at the bottom")
+	_expect("QUAL É? — MARCELO D2" in player.card_title.text, "card shows track and artist")
+	_expect("R3" in player.card_detail.text, "card advertises R3 skip")
+	player._animate_card(SoundtrackPlayer.CARD_HOLD_SECONDS + SoundtrackPlayer.CARD_SLIDE_SECONDS)
+	player._animate_card(0.01)
+	_expect(not player.card.visible, "NOW PLAYING card hides after hold")
+	_expect(InputMap.has_action(SoundtrackPlayer.SKIP_ACTION), "R3 skip action registered")
+	player.free()
