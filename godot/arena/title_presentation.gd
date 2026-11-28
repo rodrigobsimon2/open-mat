@@ -1,0 +1,530 @@
+class_name TitlePresentation
+extends Control
+## NBA 2K-style startup presentation, main menu, and loading screen for Open Mat 26.
+## Sequence (controller-only, DualSense):
+## 1. EVENTS_DISCLAIMER: featured grappling organization logos with transparent
+##    backgrounds (UFC BJJ, ADCC, IBJJF, ONE Championship) + legal disclaimer;
+## 2. STUDIO_LOGO: transparent Open Mat project splash logo with smooth fade & scale;
+## 3. PRESS_START: Open Mat 26 cover art with smooth crossfade and pulsing prompt;
+## 4. MAIN_MENU: NBA 2K-style blade menu sliding & fading over the cover art;
+## 5. LOADING: broadcast matchup loading screen with progress bar before the bout.
+## Example: var title := load("res://arena/title_presentation.tscn").instantiate()
+
+enum Phase { EVENTS_DISCLAIMER, STUDIO_LOGO, PRESS_START, MAIN_MENU, LOADING }
+
+const ARENA_SCENE_PATH: String = "res://arena/grappling_arena.tscn"
+const PRESENTATION_DIR: String = "res://assets/presentation/"
+const OPEN_MAT_LOGO_PATH: String = PRESENTATION_DIR + "open-mat-logo.png"
+const COVER_SCREEN_PATH: String = PRESENTATION_DIR + "open-mat-26-presentation-screen.jpg"
+const UFC_BJJ_LOGO_PATH: String = PRESENTATION_DIR + "ufc-bjj-logo.png"
+const ADCC_LOGO_PATH: String = PRESENTATION_DIR + "adcc-logo.png"
+const IBJJF_LOGO_PATH: String = PRESENTATION_DIR + "ibjjf-logo.svg"
+const ONE_LOGO_PATH: String = PRESENTATION_DIR + "one-championship-logo.png"
+
+const EVENT_LOGOS: PackedStringArray = [
+	UFC_BJJ_LOGO_PATH,
+	ADCC_LOGO_PATH,
+	IBJJF_LOGO_PATH,
+	ONE_LOGO_PATH,
+]
+const EVENT_TITLES: PackedStringArray = [
+	"UFC BJJ",
+	"ADCC SUBMISSION FIGHTING",
+	"IBJJF NO-GI",
+	"ONE SUBMISSION GRAPPLING",
+]
+const EVENT_SUMMARIES: PackedStringArray = [
+	"3 ROUNDS × 5:00  ·  10-POINT MUST  ·  CLOSED SCORING  ·  BOWL ARENA",
+	"FEATURED EVENT FORMAT  ·  SUBMISSION & WRESTLING SCORING",
+	"FEATURED EVENT FORMAT  ·  POINTS, ADVANTAGES & SUBMISSIONS",
+	"FEATURED EVENT FORMAT  ·  1 ROUND × 10:00  ·  CAGE SUBMISSION RULES",
+]
+const MENU_ITEMS: PackedStringArray = [
+	"PLAY NOW — UFC BJJ",
+	"TITLE BOUT — UFC BJJ",
+	"SUBMISSION DEFENSE",
+	"EVENTS SHOWCASE",
+	"QUIT",
+]
+const DISCLAIMER_TEXT: String = (
+	"All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting "
+	+ "World Federation, International Brazilian Jiu-Jitsu Federation (IBJJF), and ONE Championship "
+	+ "— are registered trademarks of their respective owners.\n"
+	+ "Open Mat is a personal, non-commercial, non-profit project created strictly for educational "
+	+ "and research purposes. It is not affiliated with, endorsed by, or sponsored by any "
+	+ "featured organization."
+)
+const LOADING_TIPS: PackedStringArray = [
+	"TIP: Shoot with L2 + RS, sprawl with R2, and attack submissions with L1 + X / △ / ○ / □.",
+	"TIP: Pace explosive transitions — eroding your stamina cap makes submission defense harder.",
+	"TIP: Between rounds, check your corner report for strengths and controller adjustments.",
+]
+const DISCLAIMER_SECONDS: float = 5.4
+const STUDIO_SECONDS: float = 3.8
+const LOADING_SECONDS: float = 2.2
+const FADE_SECONDS: float = 1.15
+const CROSSFADE_SECONDS: float = 0.65
+const MENU_WIDTH: float = 440.0
+const PREVIEW_WIDTH: float = 520.0
+const LOADING_BAR_WIDTH: float = 980.0
+
+var skip_to_main_menu: bool = false
+var phase: Phase = Phase.EVENTS_DISCLAIMER
+var elapsed: float = 0.0
+var showcased_event: int = 0
+var pending_ruleset: String = "ufc_bjj"
+var pending_defense: bool = false
+var disclaimer_screen: Control
+var studio_screen: Control
+var studio_logo: TextureRect
+var cover_screen: Control
+var press_start_banner: Control
+var main_menu_layer: Control
+var loading_screen: Control
+var loading_header_label: Label
+var loading_status_label: Label
+var loading_tip_label: Label
+var loading_bar_fill: ColorRect
+var disclaimer_label: Label
+var event_logo_rects: Array[TextureRect] = []
+var buttons: Array[Button] = []
+var preview_logo: TextureRect
+var preview_title: Label
+var preview_summary: Label
+var _transition_curtain: ColorRect
+var _curtain_alpha: float = 1.0
+
+
+func _ready() -> void:
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	PauseMenu.ensure_pad_buttons()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_disclaimer_screen()
+	_build_studio_screen()
+	_build_cover_screen()
+	_build_loading_screen()
+	_build_curtain()
+	_enter_phase(Phase.MAIN_MENU if skip_to_main_menu else Phase.EVENTS_DISCLAIMER)
+
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	_curtain_alpha = move_toward(_curtain_alpha, 0.0, delta / CROSSFADE_SECONDS)
+	if _transition_curtain != null:
+		_transition_curtain.color.a = smoothstep(0.0, 1.0, _curtain_alpha)
+	if phase == Phase.EVENTS_DISCLAIMER:
+		disclaimer_screen.modulate.a = _envelope_alpha(elapsed, DISCLAIMER_SECONDS)
+		if elapsed >= DISCLAIMER_SECONDS:
+			_enter_phase(Phase.STUDIO_LOGO)
+	elif phase == Phase.STUDIO_LOGO:
+		studio_screen.modulate.a = _envelope_alpha(elapsed, STUDIO_SECONDS)
+		_animate_studio_logo()
+		if elapsed >= STUDIO_SECONDS:
+			_enter_phase(Phase.PRESS_START)
+	elif phase == Phase.PRESS_START:
+		var enter_t: float = smoothstep(0.0, 1.0, clampf(elapsed / CROSSFADE_SECONDS, 0.0, 1.0))
+		cover_screen.modulate.a = enter_t
+		if press_start_banner != null:
+			press_start_banner.modulate.a = enter_t * (0.65 + 0.35 * sin(elapsed * 2.6))
+	elif phase == Phase.MAIN_MENU and main_menu_layer != null:
+		var menu_t: float = smoothstep(0.0, 1.0, clampf(elapsed / CROSSFADE_SECONDS, 0.0, 1.0))
+		main_menu_layer.modulate.a = menu_t
+		main_menu_layer.position.x = lerpf(-28.0, 0.0, menu_t)
+	elif phase == Phase.LOADING:
+		_advance_loading()
+
+
+func _advance_loading() -> void:
+	var progress: float = smoothstep(0.0, 1.0, clampf(elapsed / LOADING_SECONDS, 0.0, 1.0))
+	if loading_bar_fill != null:
+		loading_bar_fill.size.x = LOADING_BAR_WIDTH * progress
+	if loading_status_label != null:
+		loading_status_label.text = (
+			"LOADING BOWL ARENA, FIGHTER RIGS & BROADCAST PRESENTATION... %d%%"
+			% roundi(progress * 100.0)
+		)
+	if elapsed >= LOADING_SECONDS:
+		complete_loading()
+
+
+func complete_loading() -> GrapplingArena:
+	if phase != Phase.LOADING:
+		return null
+	return launch_bout(pending_ruleset, pending_defense)
+
+
+func _animate_studio_logo() -> void:
+	if studio_logo == null:
+		return
+	var progress: float = clampf(elapsed / STUDIO_SECONDS, 0.0, 1.0)
+	var scale_factor: float = lerpf(0.95, 1.02, smoothstep(0.0, 1.0, progress))
+	studio_logo.scale = Vector2(scale_factor, scale_factor)
+
+
+static func _envelope_alpha(time_sec: float, duration_sec: float) -> float:
+	## Smooth cubic fade-in and fade-out envelope for splash screens.
+	var fade_in: float = smoothstep(0.0, 1.0, clampf(time_sec / FADE_SECONDS, 0.0, 1.0))
+	var fade_out: float = smoothstep(
+		0.0, 1.0, clampf((duration_sec - time_sec) / FADE_SECONDS, 0.0, 1.0)
+	)
+	return minf(fade_in, fade_out)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var confirm: bool = (
+		event.is_action_pressed(&"ui_accept") or event.is_action_pressed(PauseMenu.ACTION)
+	)
+	if phase == Phase.EVENTS_DISCLAIMER and confirm:
+		_enter_phase(Phase.STUDIO_LOGO)
+		get_viewport().set_input_as_handled()
+	elif phase == Phase.STUDIO_LOGO and confirm:
+		_enter_phase(Phase.PRESS_START)
+		get_viewport().set_input_as_handled()
+	elif phase == Phase.PRESS_START and confirm:
+		_enter_phase(Phase.MAIN_MENU)
+		get_viewport().set_input_as_handled()
+	elif phase == Phase.MAIN_MENU and event.is_action_pressed(&"ui_cancel"):
+		_enter_phase(Phase.PRESS_START)
+		get_viewport().set_input_as_handled()
+
+
+func _enter_phase(next: Phase) -> void:
+	var changed_screen: bool = (
+		next in [Phase.EVENTS_DISCLAIMER, Phase.STUDIO_LOGO, Phase.LOADING]
+		or (phase in [Phase.EVENTS_DISCLAIMER, Phase.STUDIO_LOGO] and next == Phase.PRESS_START)
+	)
+	phase = next
+	elapsed = 0.0
+	if changed_screen:
+		_curtain_alpha = 0.85
+	disclaimer_screen.visible = next == Phase.EVENTS_DISCLAIMER
+	studio_screen.visible = next == Phase.STUDIO_LOGO
+	cover_screen.visible = next == Phase.PRESS_START or next == Phase.MAIN_MENU
+	press_start_banner.visible = next == Phase.PRESS_START
+	main_menu_layer.visible = next == Phase.MAIN_MENU
+	if loading_screen != null:
+		loading_screen.visible = next == Phase.LOADING
+	disclaimer_screen.modulate.a = 1.0
+	studio_screen.modulate.a = 1.0
+	cover_screen.modulate.a = 1.0
+	if next == Phase.MAIN_MENU and not buttons.is_empty():
+		main_menu_layer.modulate.a = 0.0
+		buttons[0].grab_focus()
+		_refresh_preview(0)
+	elif next == Phase.LOADING:
+		_prepare_loading_view()
+
+
+func _prepare_loading_view() -> void:
+	var mode_title: String = "UFC BJJ — OFFICIAL BOUT"
+	if pending_defense:
+		mode_title = "UFC BJJ — SUBMISSION DEFENSE DRILL"
+	elif pending_ruleset == "ufc_bjj_title":
+		mode_title = "UFC BJJ — CHAMPIONSHIP TITLE BOUT"
+	loading_header_label.text = "LOADING  ·  %s" % mode_title
+	loading_bar_fill.size.x = 0.0
+	loading_status_label.text = ("LOADING BOWL ARENA, FIGHTER RIGS & BROADCAST PRESENTATION... 0%")
+	var tip_index: int = 1 if pending_ruleset == "ufc_bjj_title" else (2 if pending_defense else 0)
+	loading_tip_label.text = LOADING_TIPS[tip_index]
+
+
+func _build_curtain() -> void:
+	_transition_curtain = ColorRect.new()
+	_transition_curtain.name = "TransitionCurtain"
+	_transition_curtain.color = Color(0.0, 0.0, 0.0, 0.0)
+	_transition_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_transition_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_transition_curtain)
+
+
+func _build_disclaimer_screen() -> void:
+	disclaimer_screen = _full_backdrop(Color(0.04, 0.04, 0.05), "DisclaimerScreen")
+	var header: BroadcastPanel = _make_bar("FEATURED GRAPPLING EVENTS", 760.0, BroadcastStyle.RED)
+	header.position = Vector2((1920.0 - 760.0) * 0.5, 110.0)
+	disclaimer_screen.add_child(header)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 36)
+	row.position = Vector2(160.0, 240.0)
+	row.size = Vector2(1600.0, 270.0)
+	disclaimer_screen.add_child(row)
+	for index: int in range(EVENT_LOGOS.size()):
+		row.add_child(_make_event_card(EVENT_LOGOS[index], EVENT_TITLES[index]))
+	_build_disclaimer_box()
+
+
+func _make_event_card(logo_path: String, title_text: String) -> PanelContainer:
+	var card: PanelContainer = _card_box(Vector2(340.0, 260.0), Color(0.10, 0.10, 0.12, 0.88))
+	var stack: VBoxContainer = VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 14)
+	card.add_child(stack)
+	var rect: TextureRect = _texture_rect(logo_path, Vector2(280.0, 165.0))
+	stack.add_child(rect)
+	event_logo_rects.append(rect)
+	var caption: Label = BroadcastStyle.label(title_text, 18, Color(0.86, 0.88, 0.92), true)
+	stack.add_child(caption)
+	return card
+
+
+func _build_disclaimer_box() -> void:
+	var box: PanelContainer = _card_box(Vector2(1420.0, 210.0), BroadcastStyle.PANEL)
+	box.position = Vector2((1920.0 - 1420.0) * 0.5, 610.0)
+	disclaimer_screen.add_child(box)
+	var stack: VBoxContainer = VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 10)
+	box.add_child(stack)
+	var heading: Label = BroadcastStyle.label(
+		"REGISTERED TRADEMARKS — NON-PROFIT EDUCATIONAL PROJECT", 20, BroadcastStyle.RED, true
+	)
+	stack.add_child(heading)
+	disclaimer_label = BroadcastStyle.label(DISCLAIMER_TEXT, 18, Color(0.88, 0.89, 0.92), false)
+	disclaimer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	disclaimer_label.custom_minimum_size = Vector2(1340.0, 110.0)
+	stack.add_child(disclaimer_label)
+	var prompt: Label = BroadcastStyle.label(
+		"✕ / START  CONTINUE", 17, Color(0.68, 0.70, 0.75), true
+	)
+	prompt.position = Vector2(0.0, 910.0)
+	prompt.size = Vector2(1920.0, 32.0)
+	disclaimer_screen.add_child(prompt)
+
+
+func _build_studio_screen() -> void:
+	studio_screen = _full_backdrop(Color(0.05, 0.05, 0.06), "StudioScreen")
+	studio_logo = _texture_rect(OPEN_MAT_LOGO_PATH, Vector2(980.0, 520.0))
+	studio_logo.position = Vector2((1920.0 - 980.0) * 0.5, (1080.0 - 520.0) * 0.5 - 24.0)
+	studio_logo.pivot_offset = Vector2(490.0, 260.0)
+	studio_screen.add_child(studio_logo)
+	var subtitle: Label = BroadcastStyle.label(
+		"NO-GI SUBMISSION GRAPPLING  ·  EDUCATIONAL PROTOTYPE", 22, Color(0.84, 0.86, 0.90), true
+	)
+	subtitle.position = Vector2(0.0, 910.0)
+	subtitle.size = Vector2(1920.0, 36.0)
+	studio_screen.add_child(subtitle)
+
+
+func _build_cover_screen() -> void:
+	cover_screen = Control.new()
+	cover_screen.name = "CoverScreen"
+	cover_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(cover_screen)
+	var artwork: TextureRect = TextureRect.new()
+	artwork.name = "CoverArtwork"
+	artwork.texture = load(COVER_SCREEN_PATH) as Texture2D
+	artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover_screen.add_child(artwork)
+	_build_press_start_banner()
+	_build_main_menu_layer()
+
+
+func _build_press_start_banner() -> void:
+	press_start_banner = _make_bar("PRESS  ✕  OR  START  TO  BEGIN", 540.0, BroadcastStyle.BLUE)
+	press_start_banner.position = Vector2((1920.0 - 540.0) * 0.5, 920.0)
+	cover_screen.add_child(press_start_banner)
+
+
+func _build_main_menu_layer() -> void:
+	main_menu_layer = Control.new()
+	main_menu_layer.name = "MainMenuLayer"
+	main_menu_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover_screen.add_child(main_menu_layer)
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(0.03, 0.03, 0.05, 0.62)
+	shade.position = Vector2(56.0, 180.0)
+	shade.size = Vector2(MENU_WIDTH + 64.0, 560.0)
+	main_menu_layer.add_child(shade)
+	_build_menu_buttons()
+	_build_preview_card()
+	var footer: BroadcastPanel = _make_bar(
+		"↕ D-PAD / LS  NAVIGATE   ·   ✕  SELECT   ·   ○  TITLE SCREEN", 760.0, BroadcastStyle.BLUE
+	)
+	footer.position = Vector2(88.0, 960.0)
+	main_menu_layer.add_child(footer)
+
+
+func _build_menu_buttons() -> void:
+	var stack: VBoxContainer = VBoxContainer.new()
+	stack.position = Vector2(88.0, 210.0)
+	stack.add_theme_constant_override("separation", 14)
+	main_menu_layer.add_child(stack)
+	stack.add_child(_make_bar("OPEN MAT 26  ·  MAIN MENU", MENU_WIDTH, BroadcastStyle.RED))
+	for index: int in range(MENU_ITEMS.size()):
+		var button: Button = Button.new()
+		button.text = MENU_ITEMS[index]
+		button.custom_minimum_size = Vector2(MENU_WIDTH, 54.0)
+		PauseMenu._style_button(button)
+		button.pressed.connect(choose.bind(index))
+		button.focus_entered.connect(_on_button_focused.bind(index))
+		stack.add_child(button)
+		buttons.append(button)
+
+
+func _build_preview_card() -> void:
+	var card: PanelContainer = _card_box(Vector2(PREVIEW_WIDTH, 340.0), BroadcastStyle.PANEL)
+	card.position = Vector2(1920.0 - PREVIEW_WIDTH - 88.0, 560.0)
+	main_menu_layer.add_child(card)
+	var stack: VBoxContainer = VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 12)
+	card.add_child(stack)
+	preview_logo = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(460.0, 150.0))
+	stack.add_child(preview_logo)
+	preview_title = BroadcastStyle.label("UFC BJJ", 26, Color.WHITE, true)
+	stack.add_child(preview_title)
+	preview_summary = BroadcastStyle.label("", 17, Color(0.84, 0.86, 0.90), false)
+	preview_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	preview_summary.custom_minimum_size = Vector2(PREVIEW_WIDTH - 56.0, 52.0)
+	stack.add_child(preview_summary)
+	var matchup: Label = BroadcastStyle.label(
+		"FEATURED BOUT: LUCAS MORAES (BRA)  VS  RYAN COLE (USA)", 17, BroadcastStyle.RED, true
+	)
+	stack.add_child(matchup)
+
+
+func _build_loading_screen() -> void:
+	loading_screen = _full_backdrop(Color(0.04, 0.04, 0.055), "LoadingScreen")
+	var left_logo: TextureRect = _texture_rect(OPEN_MAT_LOGO_PATH, Vector2(360.0, 160.0))
+	left_logo.position = Vector2(110.0, 72.0)
+	loading_screen.add_child(left_logo)
+	var right_logo: TextureRect = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(280.0, 140.0))
+	right_logo.position = Vector2(1920.0 - 390.0, 82.0)
+	loading_screen.add_child(right_logo)
+	var header: BroadcastPanel = _make_bar("", 1040.0, BroadcastStyle.RED)
+	header.position = Vector2((1920.0 - 1040.0) * 0.5, 290.0)
+	loading_screen.add_child(header)
+	loading_header_label = header.get_child(0) as Label
+	var card: PanelContainer = _card_box(Vector2(1040.0, 310.0), BroadcastStyle.PANEL)
+	card.position = Vector2((1920.0 - 1040.0) * 0.5, 360.0)
+	loading_screen.add_child(card)
+	_populate_loading_card(card)
+
+
+func _populate_loading_card(card: PanelContainer) -> void:
+	var stack: VBoxContainer = VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 18)
+	card.add_child(stack)
+	var division: Label = BroadcastStyle.label(
+		"LIGHTWEIGHT / 155 LBS  ·  BOWL ARENA", 22, BroadcastStyle.RED, true
+	)
+	stack.add_child(division)
+	var names: Label = BroadcastStyle.label(
+		"RYAN COLE (USA)     VS     LUCAS MORAES (BRA)", 38, Color.WHITE, true
+	)
+	stack.add_child(names)
+	var track: ColorRect = ColorRect.new()
+	track.color = Color(0.20, 0.21, 0.24, 1.0)
+	track.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 18.0)
+	track.size = Vector2(LOADING_BAR_WIDTH, 18.0)
+	stack.add_child(track)
+	loading_bar_fill = ColorRect.new()
+	loading_bar_fill.color = BroadcastStyle.BLUE
+	loading_bar_fill.size = Vector2(0.0, 18.0)
+	track.add_child(loading_bar_fill)
+	loading_status_label = BroadcastStyle.label("", 18, Color(0.86, 0.88, 0.92), true)
+	stack.add_child(loading_status_label)
+	loading_tip_label = BroadcastStyle.label("", 18, Color(0.76, 0.78, 0.84), false)
+	loading_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	loading_tip_label.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 48.0)
+	stack.add_child(loading_tip_label)
+
+
+func _on_button_focused(index: int) -> void:
+	if index == 3:
+		_refresh_preview(showcased_event)
+	else:
+		_refresh_preview(0)
+
+
+func _refresh_preview(event_index: int) -> void:
+	var clamped: int = posmod(event_index, EVENT_LOGOS.size())
+	preview_logo.texture = load(EVENT_LOGOS[clamped]) as Texture2D
+	preview_title.text = EVENT_TITLES[clamped]
+	preview_summary.text = EVENT_SUMMARIES[clamped]
+
+
+func choose(index: int) -> GrapplingArena:
+	match index:
+		0:
+			pending_ruleset = "ufc_bjj"
+			pending_defense = false
+			_enter_phase(Phase.LOADING)
+		1:
+			pending_ruleset = "ufc_bjj_title"
+			pending_defense = false
+			_enter_phase(Phase.LOADING)
+		2:
+			pending_ruleset = "ufc_bjj"
+			pending_defense = true
+			_enter_phase(Phase.LOADING)
+		3:
+			showcased_event = posmod(showcased_event + 1, EVENT_LOGOS.size())
+			_refresh_preview(showcased_event)
+		4:
+			get_tree().quit()
+	return null
+
+
+func launch_bout(selected_ruleset: String, defense_drill: bool) -> GrapplingArena:
+	var packed: PackedScene = load(ARENA_SCENE_PATH) as PackedScene
+	var arena: GrapplingArena = packed.instantiate() as GrapplingArena
+	arena.ruleset = selected_ruleset
+	arena.train_submission_defense = defense_drill
+	arena.play_pre_fight_intro = true
+	if get_tree() != null:
+		get_tree().root.add_child(arena)
+		get_tree().current_scene = arena
+	queue_free()
+	return arena
+
+
+func _full_backdrop(color: Color, node_name: String) -> Control:
+	var rect: ColorRect = ColorRect.new()
+	rect.name = node_name
+	rect.color = color
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(rect)
+	return rect
+
+
+static func _make_bar(text: String, width: float, accent: Color) -> BroadcastPanel:
+	var bar: BroadcastPanel = BroadcastPanel.new()
+	bar.stripe = accent
+	bar.shade = (
+		BroadcastStyle.RED_SHADE if accent == BroadcastStyle.RED else BroadcastStyle.BLUE_SHADE
+	)
+	bar.custom_minimum_size = Vector2(width, 52.0)
+	bar.size = Vector2(width, 52.0)
+	var label: Label = BroadcastStyle.label(text, 22, Color.WHITE, true)
+	label.size = bar.size
+	bar.add_child(label)
+	return bar
+
+
+static func _card_box(min_size: Vector2, fill: Color) -> PanelContainer:
+	var box: PanelContainer = PanelContainer.new()
+	box.custom_minimum_size = min_size
+	box.size = min_size
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_width_left = 6
+	style.border_color = BroadcastStyle.RED
+	style.content_margin_left = 24.0
+	style.content_margin_right = 24.0
+	style.content_margin_top = 18.0
+	style.content_margin_bottom = 18.0
+	box.add_theme_stylebox_override("panel", style)
+	return box
+
+
+static func _texture_rect(path: String, min_size: Vector2) -> TextureRect:
+	var rect: TextureRect = TextureRect.new()
+	rect.texture = load(path) as Texture2D
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = min_size
+	rect.size = min_size
+	return rect

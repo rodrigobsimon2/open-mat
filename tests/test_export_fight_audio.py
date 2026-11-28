@@ -7,6 +7,7 @@ from pathlib import Path
 
 from tools.export_fight_audio import (
     FIGHT_SOUND_EVENTS,
+    ROUND_SOUND_EVENT,
     build_catalog,
     layers_for,
     used_wems,
@@ -34,6 +35,21 @@ class TestFightAudio(unittest.TestCase):
         catalog = build_catalog(events, wems)
         self.assertEqual(catalog["yatr_sound"]["7"]["layers"], [["sfx/7.wav"]])
         self.assertEqual(used_wems(catalog), set(range(29)))
+
+    def test_catalog_includes_round_horn_and_bell(self) -> None:
+        events = {
+            f"{e:#010x}": {"layers": [[i]]} for i, e in enumerate(FIGHT_SOUND_EVENTS)
+        }
+        events[f"{ROUND_SOUND_EVENT:#010x}"] = {
+            "layers": [[560117136, 799891222], [4432648]]
+        }
+        wems = {i: Path(f"{i}.wem") for i in [*range(29), 560117136, 799891222]}
+        catalog = build_catalog(events, wems)
+        round_sound = catalog["round_sound"]
+        self.assertEqual(round_sound["round_start"]["layers"], [["sfx/560117136.wav"]])
+        self.assertEqual(round_sound["round_end"]["layers"], [["sfx/799891222.wav"]])
+        self.assertIn(560117136, used_wems(catalog))
+        self.assertIn(799891222, used_wems(catalog))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 extends SceneTree
-## Fighter bodies (FighterSeparation, detailed YCX hull) and the pose-blend cost.
+## Original cylinder collision (`0x82d6bc68`, `0x82d691a8`), paired link disable
+## (`0x82ba8618` -> `0x82754e60`), 16-frame link blend window (`+0x6c40`), and
+## pose-blend cost.
 
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 
@@ -12,7 +14,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	_test_deepest()
+	_test_cylinder_collision()
 	_test_referee_paths()
 	await _test_arena()
 	print("Godot body tests: %d passed, %d failed" % [_passed, _failed])
@@ -27,19 +29,31 @@ func _expect(condition: bool, message: String) -> void:
 	push_error("FAIL: " + message)
 
 
-func _test_deepest() -> void:
-	var a: Array[Vector4] = [Vector4(0.0, 1.0, 0.0, 0.15)]
-	var b: Array[Vector4] = [Vector4(0.2, 1.0, 0.0, 0.15)]
-	var push: Vector3 = FighterSeparation.deepest(a, b, 0.0)
-	_expect(
-		is_equal_approx(push.length(), 0.1) and push.x < 0.0, "overlap pushes apart on the floor"
+func _test_cylinder_collision() -> void:
+	var push: Vector3 = FighterSeparation.cylinder_push(
+		Vector3(0.0, 1.0, 0.0), Vector3(0.5, 1.0, 0.0), 0.8
 	)
-	_expect(FighterSeparation.deepest(a, b, 0.2) == Vector3.ZERO, "tolerance keeps light contact")
-	var stacked: Array[Vector4] = [Vector4(0.0, 1.25, 0.0, 0.15)]
-	var under: Array[Vector4] = [Vector4(0.02, 1.0, 0.0, 0.15)]
 	_expect(
-		FighterSeparation.deepest(stacked, under, 0.0) == Vector3.ZERO,
-		"one body on top of the other is left to the paired clip"
+		is_equal_approx(push.length(), 0.3) and push.x < 0.0,
+		"overlapping cylinders push apart on the floor plane (0x82d6bc68)"
+	)
+	_expect(
+		(
+			FighterSeparation.cylinder_push(Vector3(0.0, 1.0, 0.0), Vector3(0.85, 1.0, 0.0), 0.8)
+			== Vector3.ZERO
+		),
+		"cylinders outside combined radius do not push"
+	)
+	_expect(
+		(
+			FighterSeparation.cylinder_push(Vector3(0.0, 2.1, 0.0), Vector3(0.1, 1.0, 0.0), 0.8)
+			== Vector3.ZERO
+		),
+		"vertical gate of 1.0 m (100 cm in 0x82d6bc68) ignores separated heights"
+	)
+	_expect(
+		is_equal_approx(GrapplingArena.TRANSITION_BLEND_SEC, 16.0 / 60.0),
+		"original 16-frame link blend window (+0x6c40 = 16.0f at 60 fps)"
 	)
 
 
@@ -75,32 +89,35 @@ func _test_arena() -> void:
 		arena.fighter_a.find_children("*", "Area3D", true, false).is_empty(),
 		"no physics sensors per bone (contact spheres are bone-space data)"
 	)
-	# Push them into each other standing: the hull separates them.
-	arena.fighter_b.global_position = arena.fighter_a.global_position + Vector3(0.1, 0.0, 0.0)
-	for _i: int in range(10):
+	# Standing apart (unlinked): cylinder collision enforces 2 * BODY_RADIUS_M (0.80 m).
+	arena.fighter_b.global_position = arena.fighter_a.global_position + Vector3(0.2, 0.0, 0.0)
+	for _i: int in range(5):
 		await physics_frame
-	var hull_a: Array[Vector4] = FighterSeparation.spheres(arena.fighter_a, false)
-	var hull_b: Array[Vector4] = FighterSeparation.spheres(arena.fighter_b, false)
-	var worst: float = 0.0
-	for x: Vector4 in hull_a:
-		for y: Vector4 in hull_b:
-			worst = maxf(
-				worst, x.w + y.w - Vector3(x.x, x.y, x.z).distance_to(Vector3(y.x, y.y, y.z))
-			)
-	_expect(worst < 0.05, "standing bodies do not pass through each other (%.3f m)" % worst)
+	var stand_dist: float = FighterSeparation.center_for(arena.fighter_a).distance_to(
+		FighterSeparation.center_for(arena.fighter_b)
+	)
+	_expect(
+		stand_dist >= FighterSeparation.BODY_RADIUS_M * 2.0 - 0.02,
+		"unlinked standing cylinders separate to >= 0.80 m (got %.3f m)" % stand_dist
+	)
+	# Linked in a paired grappling move: 0x82ba8618 disables body push (+0xd4 = 0).
+	var moved_linked: float = FighterSeparation.resolve(arena.fighter_a, arena.fighter_b, false)
+	_expect(
+		is_zero_approx(moved_linked),
+		"linked fighters never push each other apart during paired moves (0x82ba8618)"
+	)
 	arena.restart_bout()
 	_expect(not arena.fighter_a.pose_blend.active(), "a reset snaps instead of morphing through")
 	var referee: Referee = arena.get_node("Referee") as Referee
 	referee.global_position = arena.fighter_a.global_position
 	for _i: int in range(5):
 		await physics_frame
-	var overlap: float = 0.0
-	for x: Vector4 in FighterSeparation.spheres(referee.rig, false):
-		for fighter: FighterRig in [arena.fighter_a, arena.fighter_b]:
-			for y: Vector4 in FighterSeparation.spheres(fighter, false):
-				overlap = maxf(
-					overlap, x.w + y.w - Vector3(x.x, x.y, x.z).distance_to(Vector3(y.x, y.y, y.z))
-				)
-	_expect(overlap < 0.02, "the referee is pushed out of a fighter (%.3f m)" % overlap)
+	var ref_dist: float = FighterSeparation.center_for(referee.rig).distance_to(
+		FighterSeparation.center_for(arena.fighter_a)
+	)
+	_expect(
+		ref_dist >= FighterSeparation.BODY_RADIUS_M * 2.0 - 0.02,
+		"the referee is pushed out of a fighter's cylinder (%.3f m)" % ref_dist
+	)
 	arena.queue_free()
 	await physics_frame

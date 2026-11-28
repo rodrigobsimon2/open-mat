@@ -12,12 +12,16 @@ const AUDIO_ROOT: String = "res://assets/audio/"
 const SOUND_EVENT_KIND: int = 0x33
 const FRAMES_PER_SECOND: float = 60.0
 const VOICES_PER_RIG: int = 8
+const ROUND_START_CUE: String = "round_start"
+const ROUND_END_CUE: String = "round_end"
 
 ## Voices started so far (tests and debug HUD).
 var played_total: int = 0
+var last_round_cue: String = ""
 var _catalog: Dictionary = {}
 var _streams: Dictionary = {}
 var _listeners: Array[SfxListener] = []
+var _round_voice: AudioStreamPlayer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -34,6 +38,27 @@ func _ready() -> void:
 	if _catalog == null:
 		push_error("FightSfx: unreadable %s; run tools/export_fight_audio.py" % CATALOG_PATH)
 		_catalog = {}
+	_round_voice = AudioStreamPlayer.new()
+	add_child(_round_voice)
+
+
+func play_round_cue(cue: String) -> int:
+	## Play a round bell/horn cue ("round_start" or "round_end") from 0xdbc20dfe.
+	var record: Dictionary = (
+		(_catalog.get("round_sound", {}) as Dictionary).get(cue, {}) as Dictionary
+	)
+	var started: int = 0
+	for layer: Array in record.get("layers", []):
+		if layer.is_empty():
+			continue
+		var stream: AudioStream = _stream(String(layer[_rng.randi_range(0, layer.size() - 1)]))
+		if stream != null:
+			_round_voice.stream = stream
+			_round_voice.play()
+			last_round_cue = cue
+			played_total += 1
+			started += 1
+	return started
 
 
 func track(rig: FighterRig) -> void:

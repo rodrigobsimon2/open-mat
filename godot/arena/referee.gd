@@ -324,22 +324,9 @@ func _bodies() -> Array[Vector2]:
 
 
 func _push_out_of_fighters() -> void:
-	## Hard contact: the referee's detailed hull never enters a fighter's; only
-	## the referee moves (the fight is never displaced by him).
-	var own: Array[Vector4] = FighterSeparation.spheres(rig, false)
-	for _pass: int in range(3):
-		for fighter: FighterRig in [arena.fighter_a, arena.fighter_b]:
-			var away: Vector2 = (
-				_floor(global_position) - _floor(fighter.get_pelvis_world_position())
-			)
-			if away.length() < 0.01:
-				away = Vector2(1.0, 0.0)
-			var push: Vector3 = FighterSeparation.deepest_any(
-				own, FighterSeparation.spheres(fighter, false), away
-			)
-			if push != Vector3.ZERO:
-				global_position += push
-				own = FighterSeparation.spheres(rig, false)
+	## Lower-priority cylinder contact (`0x82d6bc68` + `0x82d671b0`): only the
+	## referee moves out of the fighters' cylinders (the fight is never displaced).
+	FighterSeparation.push_referee(self, rig, [arena.fighter_a, arena.fighter_b])
 
 
 func _rest_clip() -> String:

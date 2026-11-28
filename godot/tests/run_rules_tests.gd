@@ -17,6 +17,7 @@ func _run() -> void:
 	_test_criteria_order()
 	_test_margins()
 	_test_decisions()
+	_test_corner_advice()
 	await _test_bout_in_arena()
 	await _test_championship_round()
 	await _test_pause_menu()
@@ -121,6 +122,33 @@ func _test_decisions() -> void:
 	_expect(RoundJudging.decision(draw)["winner"] == -1, "1-1-even is a draw")
 
 
+func _test_corner_advice() -> void:
+	var blue: RoundJudging.FighterRound = _fighter([0.85], 2, 45.0)
+	blue.sweeps = 1
+	blue.passes = 1
+	var red: RoundJudging.FighterRound = _fighter([0.4], 1, 10.0)
+	red.passes = 1
+	var pool: StaminaPool = StaminaPool.new(100.0)
+	pool.current_max = 68.0
+	var pos: String = CornerAdviceHud.positive_feedback(blue, red)
+	var imp: String = CornerAdviceHud.improvement_feedback(blue, red, pool)
+	_expect("almost finished the submission" in pos, "positive feedback highlights near-finish sub")
+	_expect("takedown" in pos, "positive feedback highlights takedowns landed")
+	_expect(
+		"RS" in imp and "R2" in imp,
+		"improvement feedback gives controller-only RS/R2 coaching prompts"
+	)
+	var quiet_pos: String = CornerAdviceHud.positive_feedback(_fighter(), _fighter())
+	_expect("Stay patient" in quiet_pos, "empty round falls back to original IA174 patience line")
+	var clean_blue: RoundJudging.FighterRound = _fighter([0.5], 1, 30.0)
+	var clean_imp: String = CornerAdviceHud.improvement_feedback(
+		clean_blue, _fighter(), StaminaPool.new(100.0)
+	)
+	_expect(
+		"I don't see any bad areas" in clean_imp, "flawless round falls back to original IA176 line"
+	)
+
+
 func _short_rules(title: bool) -> BoutRules:
 	var rules: BoutRules = BoutRules.named("ufc_bjj_title" if title else "ufc_bjj")
 	rules.round_seconds = 2.0
@@ -158,6 +186,57 @@ func _test_bout_in_arena() -> void:
 	bout.advance(1.5)
 	_expect(bout.phase == BoutDirector.Phase.REST and arena.interval, "round end starts the rest")
 	_expect(arena.state_machine.current_state == "NEUTRAL", "rest separates the fighters")
+	var rest_blue: Vector3 = arena.fighter_a.get_bip_world_position()
+	var rest_red: Vector3 = arena.fighter_b.get_bip_world_position()
+	var corners: CornerTeam = arena.get_node("Corners") as CornerTeam
+	var blue_coach: Vector3 = corners.blue_members[1].rig.global_position
+	var red_coach: Vector3 = corners.red_members[1].rig.global_position
+	_expect(
+		(
+			rest_blue.distance_to(rest_red) > 6.0
+			and rest_blue.distance_to(blue_coach) < rest_blue.distance_to(red_coach)
+			and rest_red.distance_to(red_coach) < rest_red.distance_to(blue_coach)
+		),
+		(
+			"fighters wait in their respective corners during rest (%.2f m apart)"
+			% rest_blue.distance_to(rest_red)
+		)
+	)
+	var blue_to_coach: Vector2 = (
+		Vector2(blue_coach.x - rest_blue.x, blue_coach.z - rest_blue.z).normalized()
+	)
+	var red_to_coach: Vector2 = (
+		Vector2(red_coach.x - rest_red.x, red_coach.z - rest_red.z).normalized()
+	)
+	var blue_forward: Vector2 = (
+		Vector2(arena.fighter_a.global_basis.z.x, arena.fighter_a.global_basis.z.z).normalized()
+	)
+	var red_forward: Vector2 = (
+		Vector2(arena.fighter_b.global_basis.z.x, arena.fighter_b.global_basis.z.z).normalized()
+	)
+	_expect(
+		blue_forward.dot(blue_to_coach) > 0.95 and red_forward.dot(red_to_coach) > 0.95,
+		"fighters face their own corner coaches to receive instructions"
+	)
+	_expect(
+		(
+			arena.fighter_a.current_clip() == CornerTeam.STAND_CLIP
+			and arena.fighter_b.current_clip() == CornerTeam.STAND_CLIP
+		),
+		"fighters play calm looping corner idle (JA000_00_A) instead of one-shot guard drop"
+	)
+	_expect(
+		(
+			arena.corner_advice_hud != null
+			and arena.corner_advice_hud.visible
+			and "YOU TOOK THE ROUND" in arena.corner_advice_hud.reading_label.text
+			and arena.corner_advice_hud.positive_label.text != ""
+			and arena.corner_advice_hud.improve_label.text != ""
+		),
+		"corner advice HUD displays round reading, strengths and points to improve during rest"
+	)
+	var sfx: FightSfx = arena.get_node("FightSfx") as FightSfx
+	_expect(sfx.last_round_cue == FightSfx.ROUND_END_CUE, "round end horn plays at start of rest")
 	_expect(
 		bout.round_cards.size() == 1 and bout.round_cards[0][0] == PackedInt32Array([10, 9]),
 		"blue wins round 1 10-9"
@@ -171,6 +250,19 @@ func _test_bout_in_arena() -> void:
 	_expect(
 		bout.phase == BoutDirector.Phase.ROUND and bout.round_number == 2 and not arena.interval,
 		"round 2 starts"
+	)
+	_expect(not arena.corner_advice_hud.visible, "corner advice HUD hides when round 2 starts")
+	_expect(
+		(
+			arena.fighter_a.get_bip_world_position().distance_to(
+				arena.fighter_b.get_bip_world_position()
+			)
+			< 1.5
+		),
+		"fighters return from corners to center fighting distance for round 2"
+	)
+	_expect(
+		sfx.last_round_cue == FightSfx.ROUND_START_CUE, "round start bell plays when round 2 starts"
 	)
 	bout.advance(2.5)
 	bout.advance(1.5)
@@ -259,11 +351,29 @@ func _test_pause_menu() -> void:
 	_expect(circle.is_action(&"ui_cancel"), "Circle/B goes back in the menu")
 	menu.open()
 	_expect(paused and menu.visible, "menu pauses the bout")
-	_expect(menu.buttons.size() == 3 and menu.buttons[0].text == "RESUME", "Resume, Restart, Moves")
+	_expect(
+		(
+			menu.buttons.size() == 4
+			and menu.buttons[0].text == "RESUME"
+			and menu.buttons[3].text == "QUIT TO MAIN MENU"
+		),
+		"Resume, Restart, Moves, Quit to Main Menu"
+	)
 	menu.choose(2)
 	_expect(
 		menu.moves_page.get_parent().visible and "Available moves" in menu.moves_label.text,
 		"Moves lists the moves"
+	)
+	var moves_header: Control = menu.moves_page.get_child(0) as Control
+	var moves_panel: PanelContainer = menu.moves_page.get_child(1) as PanelContainer
+	var panel_style: StyleBoxFlat = moves_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	_expect(
+		(
+			is_equal_approx(moves_header.custom_minimum_size.x, PauseMenu.MOVES_WIDTH)
+			and is_equal_approx(moves_panel.custom_minimum_size.x, PauseMenu.MOVES_WIDTH)
+			and panel_style.skew == Vector2.ZERO
+		),
+		"Moves header and panel share exact width without vertical skew distortion"
 	)
 	menu.show_main()
 	menu.choose(0)
@@ -272,5 +382,18 @@ func _test_pause_menu() -> void:
 	menu.open()
 	menu.choose(1)
 	_expect(not paused and not arena.bout_finished, "Restart restarts the bout")
-	arena.queue_free()
+	menu.open()
+	var title: TitlePresentation = menu.quit_to_main_menu()
+	await process_frame
+	_expect(
+		(
+			title != null
+			and title.phase == TitlePresentation.Phase.MAIN_MENU
+			and title.main_menu_layer.visible
+			and not paused
+		),
+		"Quit to Main Menu unpauses and returns to TitlePresentation in MAIN_MENU"
+	)
+	if title != null:
+		title.queue_free()
 	await process_frame

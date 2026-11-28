@@ -6,7 +6,13 @@ extends CanvasLayer
 ## Example: PauseMenu.create(arena)
 
 const ACTION: StringName = &"pause_menu"
-const ITEMS: PackedStringArray = ["RESUME", "RESTART", "MOVES"]
+const TITLE_SCENE_PATH: String = "res://arena/title_presentation.tscn"
+const ITEMS: PackedStringArray = ["RESUME", "RESTART", "MOVES", "QUIT TO MAIN MENU"]
+const MAIN_WIDTH: float = 380.0
+const MOVES_WIDTH: float = 800.0
+const HEADER_HEIGHT: float = 56.0
+const MOVES_PADDING_X: float = 28.0
+const MOVES_PADDING_Y: float = 18.0
 
 var arena: GrapplingArena
 var buttons: Array[Button] = []
@@ -50,36 +56,36 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	main_page = _page(shade)
-	main_page.add_child(_header("PAUSED"))
+	main_page.add_child(_header("PAUSED", MAIN_WIDTH))
 	for index: int in range(ITEMS.size()):
 		var button: Button = Button.new()
 		button.text = ITEMS[index]
-		button.custom_minimum_size = Vector2(380.0, 50.0)
+		button.custom_minimum_size = Vector2(MAIN_WIDTH, 50.0)
 		_style_button(button)
 		button.pressed.connect(choose.bind(index))
 		main_page.add_child(button)
 		buttons.append(button)
 	moves_page = _page(shade)
-	moves_page.add_child(_header("MOVES"))
-	var moves_box: PanelContainer = BroadcastStyle.panel(BroadcastStyle.PANEL)
+	moves_page.add_child(_header("MOVES", MOVES_WIDTH))
+	var moves_box: PanelContainer = _moves_panel()
 	moves_page.add_child(moves_box)
 	moves_label = BroadcastStyle.label("", 18, Color.WHITE)
 	moves_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	moves_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	moves_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	moves_box.add_child(moves_label)
-	moves_label.custom_minimum_size = Vector2(760.0, 0.0)
+	moves_label.custom_minimum_size = Vector2(MOVES_WIDTH - MOVES_PADDING_X * 2.0, 0.0)
 	var back: Label = BroadcastStyle.label("○ BACK  ·  START RESUME", 16, Color(0.8, 0.81, 0.84))
 	moves_page.add_child(back)
 	visible = false
 
 
-func _header(text: String) -> Control:
+func _header(text: String, width: float = MAIN_WIDTH) -> Control:
 	## Slanted charcoal bar with the UFC BJJ logo and the page title.
 	var bar: BroadcastPanel = BroadcastPanel.new()
 	bar.stripe = BroadcastStyle.RED
 	bar.shade = BroadcastStyle.RED_SHADE
-	bar.custom_minimum_size = Vector2(380.0, 56.0)
+	bar.custom_minimum_size = Vector2(width, HEADER_HEIGHT)
 	var logo: TextureRect = TextureRect.new()
 	logo.texture = load(BroadcastStyle.LOGO) as Texture2D
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -90,9 +96,27 @@ func _header(text: String) -> Control:
 	var title: Label = BroadcastStyle.label(text, 30, Color.WHITE, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title.position = Vector2(150.0, 0.0)
-	title.size = Vector2(206.0, 56.0)
+	title.size = Vector2(width - 174.0, HEADER_HEIGHT)
 	bar.add_child(title)
 	return bar
+
+
+static func _moves_panel() -> PanelContainer:
+	## Rectangular broadcast card aligned under the MOVES header (StyleBoxFlat.skew
+	## scales with height and sheared tall multi-line text outside the panel).
+	var box: PanelContainer = PanelContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.custom_minimum_size = Vector2(MOVES_WIDTH, 0.0)
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = BroadcastStyle.PANEL
+	style.border_width_left = int(BroadcastPanel.STRIPE_PX)
+	style.border_color = BroadcastStyle.RED
+	style.content_margin_left = MOVES_PADDING_X
+	style.content_margin_right = MOVES_PADDING_X
+	style.content_margin_top = MOVES_PADDING_Y
+	style.content_margin_bottom = MOVES_PADDING_Y
+	box.add_theme_stylebox_override("panel", style)
+	return box
 
 
 static func _style_button(button: Button) -> void:
@@ -173,3 +197,18 @@ func choose(index: int) -> void:
 			moves_label.text = ArenaStatusText.moves(arena)
 			main_page.get_parent().visible = false
 			moves_page.get_parent().visible = true
+		3:
+			quit_to_main_menu()
+
+
+func quit_to_main_menu() -> TitlePresentation:
+	close()
+	var packed: PackedScene = load(TITLE_SCENE_PATH) as PackedScene
+	var title: TitlePresentation = packed.instantiate() as TitlePresentation
+	title.skip_to_main_menu = true
+	if get_tree() != null:
+		get_tree().root.add_child(title)
+		get_tree().current_scene = title
+	if arena != null:
+		arena.queue_free()
+	return title

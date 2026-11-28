@@ -21,12 +21,22 @@ de 3 m, acima do topo da grade de 2 m descrito pelos colisores existentes.
 Assim, a câmera não atravessa a grade para alcançar o ponto de vista.
 
 O alvo de enquadramento considera cabeça, pelve, mãos e pés de ambos os
-lutadores. A largura/altura projetadas ajustam o FOV, com margem e limite
-de 78°. Quando é necessário abrir o enquadramento para manter ambos no
-quadro, essa abertura tem prioridade sobre o fechamento suave da lente.
+lutadores para o cálculo do FOV (`framing_points`), mas o ponto de foco
+(`_subject_center`) é ancorado apenas no núcleo corporal (pelves e cabeças dos
+dois lutadores), evitando que o balanço de mãos e pés balance a câmera. A
+antecipação de velocidade (`LEAD_SECONDS = 0,02 s`, teto `0,8 m/s`) e as
+respostas exponenciais (`POSITION_RESPONSE = 1,8`, `FOCUS_RESPONSE = 2,8`,
+`FOV_RESPONSE = 1,5`) foram suavizadas, e os parâmetros de distância/altura
+entre estados (`standing`, `clinch`, `transition`, `ground`, `submission`,
+`finish`) foram aproximados para eliminar o efeito de aproximação/afastamento
+brusco a cada transição (27/11/2026). A largura/altura projetadas ajustam o FOV,
+com margem e limite de 78°. Quando é necessário abrir o enquadramento para manter
+ambos no quadro, essa abertura tem prioridade sobre o fechamento suave da lente.
 
 A câmera observa o par de lado, preservando o hemisfério atual ao inverter
-A/B. O giro é limitado a 0,35 rad/s para evitar órbitas bruscas quando uma
+A/B. Uma zona morta angular (`YAW_DEADZONE_RAD = 0,22 rad`, ~12,6°) ignora
+pequenas oscilações de orientação, e o giro acima dela é limitado a
+`0,12 rad/s` (`YAW_RESPONSE = 0,25`) para evitar órbitas contínuas quando uma
 transição gira os lutadores ou troca os papéis. Não há corte para uma segunda
 câmera nem movimento aleatório contínuo.
 

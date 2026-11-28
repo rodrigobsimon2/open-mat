@@ -61,6 +61,12 @@ FIGHT_SOUND_EVENTS: tuple[int, ...] = (
     0x6CE7BD33,
 )
 
+ROUND_SOUND_EVENT: int = 0xDBC20DFE
+ROUND_SOUND_SWITCHES: dict[str, tuple[int, int]] = {
+    "round_start": (0x2A8CFD2E, 560117136),
+    "round_end": (0x451E2EC1, 799891222),
+}
+
 
 def event_key(event_id: int) -> str:
     return f"{event_id:#010x}"
@@ -101,6 +107,23 @@ def describe(event_id: int, layers: list[list[int]]) -> dict[str, object]:
     }
 
 
+def round_sounds_for(
+    events: dict[str, dict], wems: dict[int, Path]
+) -> dict[str, dict[str, object]]:
+    """Corneta e gongo de round (0x82b86080 -> 0x82c35498 -> 0xdbc20dfe)."""
+    if event_key(ROUND_SOUND_EVENT) not in events:
+        return {}
+    layers = layers_for(ROUND_SOUND_EVENT, events, wems)
+    available = set(layers[0]) if layers else set()
+    cues: dict[str, dict[str, object]] = {}
+    for cue, (switch_id, wem_id) in ROUND_SOUND_SWITCHES.items():
+        if wem_id in available:
+            entry = describe(ROUND_SOUND_EVENT, [[wem_id]])
+            entry["switch"] = event_key(switch_id)
+            cues[cue] = entry
+    return cues
+
+
 def build_catalog(events: dict[str, dict], wems: dict[int, Path]) -> dict[str, object]:
     yatr = {
         str(i): describe(e, layers_for(e, events, wems))
@@ -108,17 +131,23 @@ def build_catalog(events: dict[str, dict], wems: dict[int, Path]) -> dict[str, o
     }
     return {
         "source": "DAT/sound/*.pck (Wwise v62) via tools/wwise_pck.py + tools/wwise_hirc.py",
-        "evidence": "analysis/motion_assets/sfx_referee_probe (0x82c28058, 0x82cf25b0, 0x82b7d290)",
+        "evidence": (
+            "analysis/motion_assets/sfx_referee_probe (0x82c28058, 0x82cf25b0, 0x82b7d290); "
+            "analysis/motion_assets/round_rest_probe (0x82b86080, 0x82c35498, 0xdbc20dfe)"
+        ),
         "yatr_sound": yatr,
+        "round_sound": round_sounds_for(events, wems),
         "visual_validation": "pending human operator (listening)",
     }
 
 
 def used_wems(catalog: dict[str, object]) -> set[int]:
     found: set[int] = set()
-    for record in catalog["yatr_sound"].values():
-        for layer in record["layers"]:
-            found |= {int(Path(f).stem) for f in layer}
+    groups = [catalog["yatr_sound"], catalog.get("round_sound", {})]
+    for group in groups:
+        for record in group.values():
+            for layer in record["layers"]:
+                found |= {int(Path(f).stem) for f in layer}
     return found
 
 

@@ -1,25 +1,22 @@
 extends SceneTree
 ## Numeric framing tests; visual approval remains with the human operator.
 
-class FakeFighterRig extends FighterRig:
+
+class FakeFighterRig:
+	extends FighterRig
 	var ground_pose: bool = false
 
 	func get_bone_world_position(bone_name: String) -> Vector3:
 		var height: float = 0.45 if ground_pose else 1.75
-		match bone_name:
-			"Bip Head":
-				return global_position + Vector3(0.0, height, -0.5 if ground_pose else 0.0)
-			"Bip Pelvis":
-				return global_position + Vector3(0.0, height * 0.55, 0.0)
-			"Bip L Foot":
-				return global_position + Vector3(-0.12, 0.05, 0.65 if ground_pose else 0.1)
-			"Bip R Foot":
-				return global_position + Vector3(0.12, 0.05, 0.65 if ground_pose else -0.1)
-			"Bip L Hand":
-				return global_position + Vector3(-0.45, height * 0.65, -0.1)
-			"Bip R Hand":
-				return global_position + Vector3(0.45, height * 0.65, -0.1)
-		return global_position
+		var offsets: Dictionary = {
+			"Bip Head": Vector3(0.0, height, -0.5 if ground_pose else 0.0),
+			"Bip Pelvis": Vector3(0.0, height * 0.55, 0.0),
+			"Bip L Foot": Vector3(-0.12, 0.05, 0.65 if ground_pose else 0.1),
+			"Bip R Foot": Vector3(0.12, 0.05, 0.65 if ground_pose else -0.1),
+			"Bip L Hand": Vector3(-0.45, height * 0.65, -0.1),
+			"Bip R Hand": Vector3(0.45, height * 0.65, -0.1),
+		}
+		return global_position + (offsets.get(bone_name, Vector3.ZERO) as Vector3)
 
 
 var _passed: int = 0
@@ -99,7 +96,9 @@ func _check_frustum(camera: GrapplingCamera) -> void:
 
 func _test_modes() -> void:
 	var camera: GrapplingCamera = _camera()
-	var states: PackedStringArray = ["NEUTRAL", "CLINCH_L_SCT", "GROUND_SIDECTRL", "SUBMIT_ARMBAR_MOUNT"]
+	var states: PackedStringArray = [
+		"NEUTRAL", "CLINCH_L_SCT", "GROUND_SIDECTRL", "SUBMIT_ARMBAR_MOUNT"
+	]
 	var modes: PackedStringArray = ["standing", "clinch", "ground", "submission"]
 	for index: int in range(states.size()):
 		camera.advance(0.1, states[index], false, false)
@@ -117,7 +116,10 @@ func _test_camera_clearance() -> void:
 		_first.position = Vector3(normal.x * 3.9, 0.0, normal.y * 3.9)
 		_second.position = _first.position + Vector3(0.1, 0.0, 0.1)
 		camera.setup(_first, _second)
-		_expect(OctagonBoundary.distance_to_nearest_wall(camera.global_position) >= 0.44, "camera stays clear of every cage wall")
+		_expect(
+			OctagonBoundary.distance_to_nearest_wall(camera.global_position) >= 0.44,
+			"camera stays clear of every cage wall"
+		)
 		_expect(camera.global_position.y >= 3.0, "camera never enters fence or ground")
 		_check_frustum(camera)
 	camera.free()
@@ -132,7 +134,10 @@ func _test_subject_tracking() -> void:
 		camera.advance(1.0 / 60.0, "NEUTRAL", false, false)
 	_expect(camera.focus_world.z > 0.3, "focus tracks translated pair")
 	_expect(camera.global_position.distance_to(before) > 0.2, "camera travels with action")
-	_expect(camera.filtered_velocity.length() <= camera.MAX_LEAD_SPEED_MPS + 0.001, "anticipation speed bounded")
+	_expect(
+		camera.filtered_velocity.length() <= camera.MAX_LEAD_SPEED_MPS + 0.001,
+		"anticipation speed bounded"
+	)
 	camera.free()
 
 
@@ -144,12 +149,18 @@ func _test_temporal_continuity() -> void:
 	_second.ground_pose = true
 	camera.advance(1.0 / 60.0, "GROUND_MOUNT", false, false)
 	_expect(camera.global_position.distance_to(before) < 0.3, "ground change moves smoothly")
-	_expect(absf(wrapf(camera.view_yaw - before_yaw, -PI, PI)) < 0.1, "shot change cannot flip viewing side")
+	_expect(
+		absf(wrapf(camera.view_yaw - before_yaw, -PI, PI)) < 0.1,
+		"shot change cannot flip viewing side"
+	)
 	var stored: Vector3 = _first.position
 	_first.position = _second.position
 	_second.position = stored
 	camera.advance(1.0 / 60.0, "GROUND_MOUNT", false, false)
-	_expect(absf(wrapf(camera.view_yaw - before_yaw, -PI, PI)) < 0.1, "swapping A/B cannot produce 180-degree cut")
+	_expect(
+		absf(wrapf(camera.view_yaw - before_yaw, -PI, PI)) < 0.1,
+		"swapping A/B cannot produce 180-degree cut"
+	)
 	camera.free()
 
 
@@ -162,10 +173,18 @@ func _test_time_independence() -> void:
 		slow.advance(1.0 / 30.0, "GROUND_MOUNT", false, false)
 	for _frame: int in range(360):
 		fast.advance(1.0 / 120.0, "GROUND_MOUNT", false, false)
-	_expect(slow.global_position.distance_to(fast.global_position) < 0.02, "position convergence agrees across frame rates")
+	_expect(
+		slow.global_position.distance_to(fast.global_position) < 0.02,
+		"position convergence agrees across frame rates"
+	)
 	_expect(absf(slow.fov - fast.fov) < 0.05, "FOV convergence agrees across frame rates")
 	var weight: float = GrapplingCamera.blend_weight(3.0, 1.0 / 60.0)
-	_expect(is_equal_approx(1.0 - (1.0 - weight) * (1.0 - weight), GrapplingCamera.blend_weight(3.0, 1.0 / 30.0)), "exponential smoothing composes over elapsed time")
+	_expect(
+		is_equal_approx(
+			1.0 - (1.0 - weight) * (1.0 - weight), GrapplingCamera.blend_weight(3.0, 1.0 / 30.0)
+		),
+		"exponential smoothing composes over elapsed time"
+	)
 	slow.free()
 	fast.free()
 
@@ -175,7 +194,9 @@ func _test_invalid_time() -> void:
 	var before: Transform3D = camera.global_transform
 	for delta: float in [0.0, -0.1, NAN, INF]:
 		camera.advance(delta, "GROUND_MOUNT", false, false)
-	_expect(camera.global_transform.is_equal_approx(before), "invalid delta cannot corrupt transform")
+	_expect(
+		camera.global_transform.is_equal_approx(before), "invalid delta cannot corrupt transform"
+	)
 	_expect(camera.global_transform.is_finite(), "camera transform finite")
 	camera.free()
 
@@ -183,10 +204,20 @@ func _test_invalid_time() -> void:
 func _test_orbit_speed() -> void:
 	var camera: GrapplingCamera = _camera()
 	var previous_yaw: float = camera.view_yaw
+	_first.position = Vector3(-0.04, 0.0, -0.5)
+	_second.position = Vector3(0.04, 0.0, 0.5)
+	camera.advance(1.0 / 60.0, "CLINCH_OVERUNDER", false, false)
+	_expect(
+		is_equal_approx(camera.view_yaw, previous_yaw),
+		"small yaw sway inside deadzone does not orbit camera"
+	)
 	_first.position = Vector3(-0.5, 0.0, 0.0)
 	_second.position = Vector3(0.5, 0.0, 0.0)
 	camera.advance(1.0 / 60.0, "CLINCH_OVERUNDER", false, false)
 	var difference: float = absf(wrapf(camera.view_yaw - previous_yaw, -PI, PI))
-	_expect(difference <= 0.35 / 60.0 + 0.00001, "pair rotation obeys orbit speed cap")
+	_expect(
+		difference <= GrapplingCamera.MAX_ORBIT_RAD_PER_SEC / 60.0 + 0.00001,
+		"pair rotation obeys orbit speed cap"
+	)
 	_expect(difference > 0.0, "camera adapts to pair orientation")
 	camera.free()

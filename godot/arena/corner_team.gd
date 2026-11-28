@@ -17,6 +17,7 @@ const RIM_APOTHEM_M: float = BowlGeometry.HALF_WIDTH_M + 0.3
 ## their chest and they can lean on it.
 const STEP_M: float = 0.3
 const SPACING_RAD: float = 0.16
+const REST_APOTHEM_M: float = BowlGeometry.CENTER_APOTHEM_M - 0.75
 const STAND_CLIP: String = "JA000_00_A"
 const CROUCH_CLIP: String = "JA020_00_A"
 const SETTLE_CLIP: String = "JB000_00_A"
@@ -37,6 +38,7 @@ class Member:
 var arena: GrapplingArena
 var red_members: Array[Member] = []
 var blue_members: Array[Member] = []
+var blue_direction: Vector2 = Vector2(-1.0, 0.0)
 var _was_finished: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -58,13 +60,41 @@ static func rim_spot(direction: Vector2, offset_rad: float) -> Vector2:
 
 func _ready() -> void:
 	_rng.seed = 7
+	for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
+		ExtraMotion.install(rig, Referee.LIBRARY_PATH)
 	var blue: Vector3 = arena.fighter_a.get_bip_world_position()
 	var red: Vector3 = arena.fighter_b.get_bip_world_position()
 	var axis: Vector2 = Vector2(blue.x - red.x, blue.z - red.z)
 	if axis.length() < 0.1:
 		axis = Vector2(-1.0, 0.0)
-	blue_members = _team(axis, BLUE_SHIRT)
-	red_members = _team(-axis, RED_SHIRT)
+	blue_direction = axis.normalized()
+	blue_members = _team(blue_direction, BLUE_SHIRT)
+	red_members = _team(-blue_direction, RED_SHIRT)
+
+
+func send_fighters_to_corners() -> void:
+	## Between rounds (REST): each fighter faces his corner team while the referee waits at centre.
+	if arena == null or arena.fighter_a == null or arena.fighter_b == null:
+		return
+	arena.grapple_anchor.global_transform = Transform3D.IDENTITY
+	var blue_spot: Vector2 = blue_direction * REST_APOTHEM_M
+	var red_spot: Vector2 = -blue_direction * REST_APOTHEM_M
+	_place_resting_fighter(arena.fighter_a, blue_spot, blue_direction)
+	_place_resting_fighter(arena.fighter_b, red_spot, -blue_direction)
+	var referee: Referee = arena.get_node_or_null("Referee") as Referee
+	if referee != null:
+		referee.stand_at(Vector2.ZERO)
+
+
+static func _place_resting_fighter(rig: FighterRig, spot: Vector2, facing: Vector2) -> void:
+	rig.global_transform = Transform3D(
+		Basis(Vector3.UP, atan2(facing.x, facing.y)), Vector3(spot.x, 0.0, spot.y)
+	)
+	rig.crossfade_to(STAND_CLIP, true, 0.0)
+	rig.pose_blend.duration = 0.0
+	rig.advance_pose(0.0)
+	var bip: Vector3 = rig.get_bip_world_position()
+	rig.global_position += Vector3(spot.x - bip.x, 0.0, spot.y - bip.z)
 
 
 func _team(direction: Vector2, shirt: Color) -> Array[Member]:

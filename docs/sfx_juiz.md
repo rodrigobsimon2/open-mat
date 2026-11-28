@@ -93,13 +93,50 @@ A semântica não é necessária: o protótipo reproduz a ligação original
 (quadro → índice → evento).
 
 **Implementação.** `tools/export_fight_audio.py` gera
-`godot/assets/audio/fight_sfx.json` e 73 WAVs; o índice 15 não tem mídia nos
-pacotes. `FightSfx` (`godot/arena/fight_sfx.gd`) lê o tempo do clipe de cada
+`godot/assets/audio/fight_sfx.json` e 75 WAVs (73 da tabela `yatr_sound` — o índice 15 não tem mídia nos
+pacotes — mais 2 em `round_sound` para início e fim de round). `FightSfx` (`godot/arena/fight_sfx.gd`) lê o tempo do clipe de cada
 rig e toca os eventos `0x33` cruzados no quadro. Toca todas as camadas e
 sorteia uma variação por camada. O original posta no gameObject global 3;
 o protótipo toca em 3D na pelve de quem anima (adaptação). Clipes tocados ao contrário (soltar
 finalização) não repetem sons. A vibração `0x32` e a física de contato ainda
 não foram ligadas: não há contatos Havok no protótipo.
+
+## Corneta e gongo de início/fim de round (confirmado no código, 27/11/2026)
+
+Recortes REA `analysis/motion_assets/round_rest_probe` (carrier SHA-256
+`41c0a067b7088045ae4a084ce7016c74bf213688e0a0a789650208a08f2a0d59`, 45 funções,
+`ev_ae3653c71498bf8c6d642264df1baa7b5dc4148d2c6752454bcccc6b2ec49e32`),
+`round_rest2_probe` (carrier SHA-256
+`ab0607829bf4e204d23f4672ae4adf28e2b9fea8ff70d1e73d6bda7cbea96332`, 61 funções,
+`ev_bc2166a5138509c4184e94ac80d0e690f1a09c80a7830603dce92fb7601e23b2`) e
+`round_rest3_probe` (carrier SHA-256
+`d0615d07e855cde22d07fcda289445f0e2392e063af04ac05cd0ca80b540c16c`, 91 funções,
+`ev_358830568e18644ea894a0acbeffbcc9f3dc7afe2c8f3635f29066009aefe207`):
+
+- **`0x82b86080` (expiração do relógio do round):** compara os quadros decorridos
+  `(int)*(float *)(luta + 0x3dd8)` com a duração do round devolvida por
+  `0x82eda660(0x83574900, *(luta + 0x2dc))`. Ao esgotar o tempo:
+  1. Chama **`0x82c35498()`**, que seleciona o switch group `0xbee5d8a2` no
+     `gameObject` 3 (`0x451e2ec1` em fim de round intermediário no UFC/WFA,
+     `0x8e8615aa`/`0x540fbcf0` no último round, `0x2a8cfd2e` no Pride) e posta o
+     evento Wwise **`0xdbc20dfe`** (`english(us)/1829070060.bnk`).
+  2. Se ainda restam rounds (`*(luta + 0x2dc) + 1 < DAT_83574904`), entra na
+     máquina de estados de intervalo **`100..116` (`0x64..0x74`)** em
+     `*(luta + 0x3d10) = 100` (`0x82cf1a18` → `0x82cf1420`), incrementa
+     `*(luta + 0x2dc)` e grava `*(juiz + 0x74e0) = 2` (tempo esgotado sem vencedor).
+  3. Se todos os rounds terminaram, chama `0x82b31be8(_, 0x19)` → `0x7bae2ef8`
+     e entra na máquina de decisão **`300..319` (`0x12c..0x13f`)**.
+- **Resolução HIRC de `0xdbc20dfe` (`english(us)/1829070060.bnk`):** a primeira
+  camada (`0x12cf4146` → switch `0x06e90be7` no grupo `0xbee5d8a2`) seleciona
+  **`799891222.wem`** (2,60 s, 32 kHz: corneta/buzina de fim de round do UFC,
+  switch `0x451e2ec1`) e **`560117136.wem`** (3,20 s, 32 kHz: gongo metálico,
+  switch `0x2a8cfd2e`). Na máquina `0x82cf1420`, o estado `0x6a` (`0x82cec888`)
+  posta `0x93cc9587` (entrada do corner) e `0x70` (`0x82cf0b00`) posta `0x4b159b7a`
+  (retorno do corner); `0x82b6bca8` → `0x82c35588` posta `0xe7e1ec93` na abertura
+  do banner de round.
+- **No protótipo (`FightSfx.play_round_cue`):** `"round_start"` toca o gongo
+  `560117136.wav` no início/reinício de cada round e `"round_end"` toca a corneta
+  `799891222.wav` ao encerrar cada round (`begin_interval` e `end_by_decision`).
 
 ## Juiz
 

@@ -1,6 +1,6 @@
 {
  "source": "DAT/sound/*.pck (Wwise v62) via tools/wwise_pck.py + tools/wwise_hirc.py",
- "evidence": "analysis/motion_assets/sfx_referee_probe (0x82c28058, 0x82cf25b0, 0x82b7d290)",
+ "evidence": "analysis/motion_assets/sfx_referee_probe (0x82c28058, 0x82cf25b0, 0x82b7d290); analysis/motion_assets/round_rest_probe (0x82b86080, 0x82c35498, 0xdbc20dfe)",
  "yatr_sound": {
   "0": {
    "event": "0x010e6704",
@@ -383,6 +383,26 @@
    ]
   }
  },
+ "round_sound": {
+  "round_start": {
+   "event": "0xdbc20dfe",
+   "layers": [
+    [
+     "sfx/560117136.wav"
+    ]
+   ],
+   "switch": "0x2a8cfd2e"
+  },
+  "round_end": {
+   "event": "0xdbc20dfe",
+   "layers": [
+    [
+     "sfx/799891222.wav"
+    ]
+   ],
+   "switch": "0x451e2ec1"
+  }
+ },
  "visual_validation": "pending human operator (listening)",
  "wem_sha256": {
   "2269915.wem": "e8b1c2d319b8eae487406c1c398158463d2848a3847c013c33cdbe0440265c41",
@@ -429,6 +449,7 @@
   "520668642.wem": "6155ecadf0954832e8953e1c94ab358c925f2d57da2cb842afb0331166a5a26b",
   "525842758.wem": "7fc1e14f35dcd711c567636be8ec7a1c0aa6ade143328ddc032710f9f8594670",
   "555478858.wem": "eca712308540726132a0fb9c5a02580c7fa48cdf1ad7aae5607b256759a5415e",
+  "560117136.wem": "94497f30f41c8d1ba252df108ace0360b8068821fbbf3771480768758bbd4e0a",
   "567202499.wem": "e81c92d07be05705c26d0460d4ef18efda749e27628abd8b4d25663e8a9f729e",
   "573847640.wem": "929b380e3714550b5749a8962e8dd3204a171a8dcee865982c019bc82d17435f",
   "583759699.wem": "4dd412bc5203ae77f5d0d004f8c361322ca4ea238c9e5220f10187626f9640ef",
@@ -448,6 +469,7 @@
   "740346332.wem": "7282c4fc4e205c4e024fd7f5279dc3415dc03cd3cc0e3cb6ae9da13fa90dde89",
   "748675751.wem": "108ca7034116793cb5b8248ff555ebb9747735afe66f25b4e2da03afbe7a7c3b",
   "791959263.wem": "88cf7bf3f77437952f39a843545ae375e5af2c0f91191dedd60c27ab208d1a51",
+  "799891222.wem": "316d43ce21172a8cad3d9e2d7b32e31914d89b743d15bfed7a12eba898e618d6",
   "804718321.wem": "05b95e66052be7817cc406370e3481f5008c49d37c6b69880815dd0ceabb5184",
   "808490490.wem": "0096fcf514a48cc378c15c6fc1deddb05251bd4c42c4b514a71420254e2f27a1",
   "816284643.wem": "cd4764a3f0f04a7c68b77d8d73feb7c32f373850626422c7166a1c3509643d44",

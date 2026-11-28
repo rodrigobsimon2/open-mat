@@ -12,10 +12,9 @@ const CLINCH_RANGE_M: float = 1.28
 ## alignment closes the remaining gap during the penetration step.
 const SHOT_RANGE_M: float = 1.80
 const MIN_BODY_SEPARATION_M: float = StandingLocomotion.BODY_DISTANCE_M
-## Smoother, slightly slower techniques (operator 27/11/2026, UX): longer
-## world-space blend into each clip and paired transitions at 85% speed.
-const TRANSITION_BLEND_SEC: float = 0.45
-const TRANSITION_TIME_SCALE: float = 0.85
+## Original 16-frame link blend window (+0x6c40 = 16.0f at 60 fps in 0x82ba8618,
+## 0x82ba15d0 and 0x82d6bc68); paired animations run at 1.0x speed (0x82c64bf0).
+const TRANSITION_BLEND_SEC: float = 16.0 / 60.0
 const DEFENSE_WINDOW_FRAMES: int = 18
 
 const ROUTES: Script = preload("res://arena/grappling_routes.gd")
@@ -30,6 +29,7 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 ## Original CPU levels 0..4 (Player.GetSt(324)); 2 is the middle setting.
 @export_range(0, 4) var opponent_level: int = 2
 @export var opponent_ai: bool = true
+@export var play_pre_fight_intro: bool = false
 ## Federation/event format (BoutRules.RULESETS); UFC BJJ by default.
 @export var ruleset: String = BoutRules.DEFAULT_RULESET
 ## Bout card shown by the broadcast graphic (ScoreboardHud); fictional defaults.
@@ -49,6 +49,7 @@ var fight_camera: GrapplingCamera
 var grapple_anchor: Node3D
 var bout: BoutDirector
 var scoreboard: ScoreboardHud
+var corner_advice_hud: CornerAdviceHud
 ## True during the rest between rounds (fighters wait, controls frozen).
 var interval: bool = false
 ## Bout result: winner side and how ("submission", "decision", "draw").
@@ -56,6 +57,7 @@ var winner_red: bool = false
 var finish_method: String = ""
 ## Separation, celebration, replay and hand raise after the bout (BoutCeremony).
 var ceremony: BoutCeremony
+var intro: BoutIntro
 
 var state_machine: GrappleStateMachine = GrappleStateMachine.new()
 var input_buffer: InputRingBuffer = InputRingBuffer.new()
@@ -106,9 +108,6 @@ func _ready() -> void:
 	fighter_b.name = "FighterB"
 	grapple_anchor.add_child(fighter_b)
 	fighter_b.setup(Color(0.82, 0.22, 0.22))
-	# Fitted shorts: the wide board-shorts legs cut through the other body.
-	RefereeOutfit.fit_trunks(fighter_a, Color(0.18, 0.42, 0.82))
-	RefereeOutfit.fit_trunks(fighter_b, Color(0.82, 0.22, 0.22))
 	locomotion.setup(fighter_a, fighter_b)
 	opponent = OpponentDriver.new(self, OpponentBrain.new(opponent_level))
 	SubmissionFinish.install(fighter_a)
@@ -130,6 +129,8 @@ func _ready() -> void:
 	stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
 	scoreboard = ScoreboardHud.new()
 	$CanvasLayer.add_child(scoreboard)
+	corner_advice_hud = CornerAdviceHud.new()
+	$CanvasLayer.add_child(corner_advice_hud)
 	state_machine.current_state = "NEUTRAL"
 	active_clip = "AA000_00"
 	fighter_a.crossfade_to("AA000_00_A", true, 0.0)
@@ -142,30 +143,38 @@ func _ready() -> void:
 	MatchPresence.install(self)  # referee + original fight SFX (docs/sfx_juiz.md)
 	ceremony = BoutCeremony.create(self)  # after the referee (docs/cerimonia_pos_luta.md)
 	bout = BoutDirector.create(self, BoutRules.named(ruleset))  # rounds and judges (docs/regras_ufc_bjj.md)
+	intro = BoutIntro.create(self)
 	PauseMenu.create(self)
+	if play_pre_fight_intro:
+		intro.begin()
+		_update_hud()
+	else:
+		_ring_round(FightSfx.ROUND_START_CUE)
 
 
 func _physics_process(delta: float) -> void:
 	frame_counter += 1
+	var in_intro: bool = intro != null and intro.active()
 	if is_transitioning:
 		transition_frames += 1
-	_poll_controls(delta)
-	if opponent_ai and not interval:
+	if not in_intro:
+		_poll_controls(delta)
+	if opponent_ai and not interval and not in_intro:
 		opponent.tick(delta)
-	if not is_transitioning:
+	if not is_transitioning and not in_intro:
 		mirror_prebake.step([fighter_a, fighter_b])
 	if ceremony != null and ceremony.replaying():
 		ceremony.step_replay(delta)  # recorded poses replace sampling and contact
 	else:
-		var pose_delta: float = delta * (TRANSITION_TIME_SCALE if is_transitioning else 1.0)
-		fighter_b.advance_pose(pose_delta)
-		fighter_a.advance_pose(pose_delta)
+		fighter_b.advance_pose(delta)
+		fighter_a.advance_pose(delta)
 		_separate_bodies()
 		_clamp_fighters_above_tatame()
-		if ceremony != null:
+		if ceremony != null and not in_intro:
 			ceremony.record()
-	_advance_submission(delta)
-	fight_camera.advance(delta, state_machine.current_state, is_transitioning, bout_finished)
+	if not in_intro:
+		_advance_submission(delta)
+		fight_camera.advance(delta, state_machine.current_state, is_transitioning, bout_finished)
 	var engaged: bool = is_transitioning or submission_minigame.active or bout_finished
 	var contact: bool = state_machine.current_state != "NEUTRAL" and not interval
 	state_machine.stamina_a.regenerate(
@@ -174,7 +183,7 @@ func _physics_process(delta: float) -> void:
 	state_machine.stamina_b.regenerate(
 		delta, GrapplingEffort.regeneration_rate(attributes_b, engaged, contact)
 	)
-	if bout != null:
+	if bout != null and not in_intro:
 		bout.advance(delta)
 	_update_hud()
 
@@ -223,7 +232,9 @@ static func _other_track(track: String) -> String:
 	return "B" if track == "A" else "A"
 
 
-func _play_paired_aligned(clip_base: String, looped: bool, backwards: bool = false, blue: String = "A") -> void:
+func _play_paired_aligned(
+	clip_base: String, looped: bool, backwards: bool = false, blue: String = "A"
+) -> void:
 	## blue: which paired track Fighter A (Blue) plays; Red always plays the other.
 	MirrorBaker.ensure([fighter_a, fighter_b], clip_base)
 	var old_a: Array[Transform3D] = fighter_a.snapshot_world_pose()
@@ -249,7 +260,9 @@ func _compute_aligned_anchor(clip_base: String, looped: bool, backwards: bool = 
 	var start_b: float = fighter_b.anim_player.get_animation(clip_b).length if backwards else 0.0
 	fighter_a.pose_clip_at(clip_a, looped, start_a)
 	fighter_b.pose_clip_at(clip_b, looped, start_b)
-	grapple_anchor.global_transform = PAIR_ALIGNMENT.fit(_pair_landmarks(), target_points) * grapple_anchor.global_transform
+	grapple_anchor.global_transform = (
+		PAIR_ALIGNMENT.fit(_pair_landmarks(), target_points) * grapple_anchor.global_transform
+	)
 	var clamped: Vector3 = OctagonBoundary.clamp_inside(grapple_anchor.global_position)
 	grapple_anchor.global_position.x = clamped.x
 	grapple_anchor.global_position.z = clamped.z
@@ -264,12 +277,18 @@ func _poll_controls(delta: float) -> void:
 
 	var rs: Vector2 = PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
 	var standing: bool = state_machine.current_state == "NEUTRAL"
-	var flicked: bool = stick_gesture.consume(rs, PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), standing, PadModifiers.l2_held())
+	var flicked: bool = stick_gesture.consume(
+		rs, PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), standing, PadModifiers.l2_held()
+	)
 	var submission_slot: String = _submission_slot()
 
 	if is_transitioning:
 		# R2 defends only the red fighter's transitions; the CPU defends its own.
-		if transition_by_red and defense_window_open() and Input.is_action_just_pressed("grapple_block"):
+		if (
+			transition_by_red
+			and defense_window_open()
+			and Input.is_action_just_pressed("grapple_block")
+		):
 			_defend_active_transition()
 		return
 
@@ -291,8 +310,12 @@ func _poll_controls(delta: float) -> void:
 		_trigger_action("takedown")
 		return
 	if flicked:
-		var cmd: int = InputRingBuffer.map_dualsense_flick(rs, PadModifiers.l1_held(), PadModifiers.l2_held())
-		var original: int = OriginalRoutes.flick_command(rs, PadModifiers.l1_held(), PadModifiers.l2_held(), PadModifiers.r1_held())
+		var cmd: int = InputRingBuffer.map_dualsense_flick(
+			rs, PadModifiers.l1_held(), PadModifiers.l2_held()
+		)
+		var original: int = OriginalRoutes.flick_command(
+			rs, PadModifiers.l1_held(), PadModifiers.l2_held(), PadModifiers.r1_held()
+		)
 		if routes_for(state_machine.current_state).has("cmd%d" % original):
 			input_buffer.push_command(original, frame_counter)
 			_trigger_action("cmd%d" % original, rs)
@@ -317,14 +340,22 @@ func _submission_slot() -> String:
 func _defend_active_transition() -> void:
 	## The fighter who did not start the transition pays and blocks it.
 	var defender: GrapplingAttributes = attributes_a if transition_by_red else attributes_b
-	var pool: StaminaPool = state_machine.stamina_a if transition_by_red else state_machine.stamina_b
+	var pool: StaminaPool = (
+		state_machine.stamina_a if transition_by_red else state_machine.stamina_b
+	)
 	var who: String = "You" if transition_by_red else "Red"
 	var cost: float = GrapplingEffort.defense_cost(defender)
 	if pool.current < cost:
 		last_defense_msg = "%s is too tired to defend the transition." % who
 		return
 	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(defender))
-	if pending_slot == "takedown" and (state_machine.current_state == "NEUTRAL" or state_machine.current_state.begins_with("CLINCH_")):
+	if (
+		pending_slot == "takedown"
+		and (
+			state_machine.current_state == "NEUTRAL"
+			or state_machine.current_state.begins_with("CLINCH_")
+		)
+	):
 		last_defense_msg = "SPRAWL! %s stuffed the takedown -> Front Headlock!" % who
 		pending_state = "GROUND_SPRAWLNORMAL"
 		pending_slot = "sprawl"
@@ -333,7 +364,10 @@ func _defend_active_transition() -> void:
 		_pending_track = "A" if transition_by_red else "B"
 		_play_paired_aligned("MC101_00", false, false, _pending_track)
 	else:
-		last_defense_msg = "%s DEFENDED THE TRANSITION! (Stays in %s)" % [who.to_upper(), state_machine.current_state]
+		last_defense_msg = (
+			"%s DEFENDED THE TRANSITION! (Stays in %s)"
+			% [who.to_upper(), state_machine.current_state]
+		)
 		pending_state = ""
 		pending_slot = ""
 		_enter_idle_state(state_machine.current_state)
@@ -395,21 +429,38 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	var actor_track: String = str(entry.get("blue", "A"))
 	var then_track: String = str(entry.get("then", "A"))
 	_pending_track = _other_track(then_track) if by_red else then_track
-	_play_paired_aligned(clip, false, bool(entry.get("reverse", false)), _other_track(actor_track) if by_red else actor_track)
+	_play_paired_aligned(
+		clip,
+		false,
+		bool(entry.get("reverse", false)),
+		_other_track(actor_track) if by_red else actor_track
+	)
 
 
 func _begin_contest(by_red: bool) -> void:
 	## The attacker's ratings and pool drive the chase; the player plays their side.
 	submission_by_red = by_red
-	var pools: Array = [state_machine.stamina_b, state_machine.stamina_a] if by_red else [state_machine.stamina_a, state_machine.stamina_b]
-	contest = SubmissionContest.new(submission_minigame, attributes_b if by_red else attributes_a, attributes_a if by_red else attributes_b, pools[0], pools[1])
+	var pools: Array = (
+		[state_machine.stamina_b, state_machine.stamina_a]
+		if by_red
+		else [state_machine.stamina_a, state_machine.stamina_b]
+	)
+	contest = SubmissionContest.new(
+		submission_minigame,
+		attributes_b if by_red else attributes_a,
+		attributes_a if by_red else attributes_b,
+		pools[0],
+		pools[1]
+	)
 	contest.begin(false if by_red else not train_submission_defense)
 
 
 func entry_in_range(slot: String, entry: Dictionary) -> bool:
 	## Pure range check shared by the player and the CPU.
 	var distance: float = _fighter_distance_m()
-	return distance <= _entry_reach(slot, entry) and distance >= float(entry.get("min_range_m", 0.0))
+	return (
+		distance <= _entry_reach(slot, entry) and distance >= float(entry.get("min_range_m", 0.0))
+	)
 
 
 static func _entry_reach(slot: String, entry: Dictionary) -> float:
@@ -422,10 +473,16 @@ func _in_entry_range(slot: String, entry: Dictionary) -> bool:
 	var reach: float = _entry_reach(slot, entry)
 	var minimum: float = float(entry.get("min_range_m", 0.0))
 	if distance > reach:
-		last_defense_msg = "Out of range (%.2f m > %.2f m) — close the distance with the Left Stick (LS)!" % [distance, reach]
+		last_defense_msg = (
+			"Out of range (%.2f m > %.2f m) — close the distance with the Left Stick (LS)!"
+			% [distance, reach]
+		)
 		return false
 	if distance < minimum:
-		last_defense_msg = "Too close (%.2f m < %.2f m) — back off with the LS to make space." % [distance, minimum]
+		last_defense_msg = (
+			"Too close (%.2f m < %.2f m) — back off with the LS to make space."
+			% [distance, minimum]
+		)
 		return false
 	return true
 
@@ -442,7 +499,9 @@ func routes_for_red(state: String) -> Dictionary:
 
 
 static func _routes_for_track(state: String, track: String) -> Dictionary:
-	var curated: Dictionary = (BOTTOM_TRANSITIONS if track == "B" else STATE_TRANSITIONS).get(state, {}) as Dictionary
+	var curated: Dictionary = (
+		(BOTTOM_TRANSITIONS if track == "B" else STATE_TRANSITIONS).get(state, {}) as Dictionary
+	)
 	return OriginalRoutes.merge(curated, state, track)
 
 
@@ -488,32 +547,52 @@ func _apply_footwork_motion(ls: Vector2, delta: float) -> void:
 
 
 func _update_hud() -> void:
+	var in_intro: bool = intro != null and intro.active()
 	if stamina_hud != null:
+		stamina_hud.visible = not in_intro
 		stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
 	if scoreboard != null:
+		scoreboard.visible = not in_intro
 		scoreboard.refresh(bout)
+	if corner_advice_hud != null:
+		corner_advice_hud.refresh(bout)
 
 
 func defense_window_open() -> bool:
 	## Blocks fit between frame 4 and the rating/stamina window; holds cannot be blocked.
-	return is_transitioning and pending_slot not in HOLD_SLOTS and transition_frames >= 4 and transition_frames <= _defense_window_frames()
+	return (
+		is_transitioning
+		and pending_slot not in HOLD_SLOTS
+		and transition_frames >= 4
+		and transition_frames <= _defense_window_frames()
+	)
 
 
 func _defense_window_frames() -> int:
-	var attack: float = (attributes_b if transition_by_red else attributes_a).transition_attack_score() * (state_machine.stamina_b if transition_by_red else state_machine.stamina_a).ratio()
-	var defense: float = (attributes_a if transition_by_red else attributes_b).transition_defense_score() * (state_machine.stamina_a if transition_by_red else state_machine.stamina_b).ratio()
+	var attack: float = (
+		(attributes_b if transition_by_red else attributes_a).transition_attack_score()
+		* (state_machine.stamina_b if transition_by_red else state_machine.stamina_a).ratio()
+	)
+	var defense: float = (
+		(attributes_a if transition_by_red else attributes_b).transition_defense_score()
+		* (state_machine.stamina_a if transition_by_red else state_machine.stamina_b).ratio()
+	)
 	return clampi(roundi(DEFENSE_WINDOW_FRAMES + (defense - attack) * 10.0), 10, 28)
 
 
 func _advance_submission(delta: float) -> void:
 	var in_hold: bool = state_machine.current_state.begins_with("SUBMIT_") and not is_transitioning
 	if in_hold and submission_minigame.active and contest != null:
-		var result: String = contest.advance(PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y), delta)
+		var result: String = contest.advance(
+			PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y), delta
+		)
 		if result == "tapout":
 			_finish_submission()
 		elif result == "escape":
 			_trigger_action("escape", Vector2.ZERO, submission_by_red)
-			last_defense_msg = "ESCAPE! %s escaped the submission." % ("You" if submission_by_red else "Red")
+			last_defense_msg = (
+				"ESCAPE! %s escaped the submission." % ("You" if submission_by_red else "Red")
+			)
 	if submission_hud != null:
 		var player_attacks: bool = contest.player_is_attacker if contest != null else true
 		var ceremony_clear: bool = ceremony == null or ceremony.shows_submission_hud()
@@ -531,7 +610,9 @@ func _finish_submission() -> void:
 	finish_method = "submission"
 	pending_state = ""
 	pending_slot = ""
-	var clip: String = turtle_side.oriented_finish(SubmissionFinish.clip_for_state(state_machine.current_state))
+	var clip: String = turtle_side.oriented_finish(
+		SubmissionFinish.clip_for_state(state_machine.current_state)
+	)
 	if clip != "" and _has_paired_clip(clip):
 		_play_paired_aligned(clip, false, false, blue_track)
 	last_defense_msg = "TAPOUT! %s won by submission." % ("Red" if submission_by_red else "Blue")
@@ -544,22 +625,45 @@ func restart_bout() -> void:
 		bout.reset()
 
 
+func start_bout_after_intro() -> void:
+	## Called by BoutIntro when the pre-bout fighter presentation finishes or is skipped.
+	_reset_positions(false)
+	var referee: Referee = get_node_or_null("Referee") as Referee
+	if referee != null:
+		referee.release()
+	_clamp_fighters_above_tatame()
+	_update_hud()
+	_ring_round(FightSfx.ROUND_START_CUE)
+
+
 func begin_interval() -> void:
-	## Round over: the referee separates them; they wait standing for the next round.
+	## Round over: sound the horn, send both fighters to their corners and referee to centre.
 	_reset_positions(false)
 	interval = true
+	var corners: CornerTeam = get_node_or_null("Corners") as CornerTeam
+	if corners != null:
+		corners.send_fighters_to_corners()
+	_clamp_fighters_above_tatame()
+	_update_hud()
+	_ring_round(FightSfx.ROUND_END_CUE)
 
 
 func start_round() -> void:
-	## Original round start (0x82c7c128 -> 0x82c7b668): part of the lost
-	## stamina ceiling comes back and the reserve refills only up to it.
+	## Original round start (0x82c7c128 -> 0x82c7b668): fighters return from their
+	## corners to centre mat, recover between-round stamina and hear the bell.
 	interval = false
+	_reset_positions(false)
+	var referee: Referee = get_node_or_null("Referee") as Referee
+	if referee != null:
+		referee.release()
 	var rounds_done: int = bout.round_number - 1 if bout != null else 0
 	state_machine.stamina_a.round_break(attributes_a.cardio, rounds_done)
 	state_machine.stamina_b.round_break(attributes_b.cardio, rounds_done)
+	_update_hud()
+	_ring_round(FightSfx.ROUND_START_CUE)
 
 
-func end_by_decision(winner: int, kind: String) -> void:
+func end_by_decision(winner: int, _kind: String) -> void:
 	## Judges' decision (winner 0 = blue, 1 = red, -1 = draw) ends the bout.
 	if contest != null:
 		contest.cancel()
@@ -568,10 +672,14 @@ func end_by_decision(winner: int, kind: String) -> void:
 	bout_finished = true
 	winner_red = winner == 1
 	finish_method = "draw" if winner < 0 else "decision"
+	_update_hud()
+	_ring_round(FightSfx.ROUND_END_CUE)
 
 
 func reset_bout() -> void:
 	## Restart training with the configured profiles and fresh two-tier stamina.
+	if intro != null:
+		intro.reset()
 	if ceremony != null:
 		ceremony.reset()
 	_reset_positions(true)
@@ -580,6 +688,14 @@ func reset_bout() -> void:
 	finish_method = ""
 	winner_red = false
 	last_defense_msg = "New training bout."
+	_update_hud()
+	_ring_round(FightSfx.ROUND_START_CUE)
+
+
+func _ring_round(cue: String) -> void:
+	var sfx: FightSfx = get_node_or_null("FightSfx") as FightSfx
+	if sfx != null:
+		sfx.play_round_cue(cue)
 
 
 func _reset_positions(fresh_stamina: bool) -> void:

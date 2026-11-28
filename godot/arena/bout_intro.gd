@@ -1,0 +1,338 @@
+class_name BoutIntro
+extends Node
+## Pre-bout broadcast presentation (NBA 2K / UFC BJJ style) before Round 1 starts:
+## 1. RED_CORNER: camera frames Red in his corner acknowledging the crowd with
+##    broadcast lower-third card (flag, name, corner, weight class);
+## 2. BLUE_CORNER: camera frames Blue in his corner acknowledging the crowd with
+##    broadcast lower-third card;
+## 3. TALE_OF_THE_TAPE: fighters step to centre mat face-off with the referee
+##    performing the original JA400 bout-start gesture while the Tale of the Tape
+##    matchup graphic is displayed.
+## Pressing Cross (✕) creates an immediate smooth cut to Round 1.
+## Example: BoutIntro.create(arena)
+
+enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE }
+
+const CORNER_SECONDS: float = 2.8
+const TAPE_SECONDS: float = 3.2
+const FADE_SECONDS: float = 0.45
+const RED_INTRO_CLIP: String = "JB050_00_A"
+const BLUE_INTRO_CLIP: String = "JB050_01_A"
+const FACEOFF_OFFSET_M: float = 1.05
+const CORNER_CAM_DIST_M: float = 2.35
+const CORNER_CAM_HEIGHT_M: float = 1.32
+const TAPE_CAM_DIST_M: float = 4.2
+const TAPE_CAM_HEIGHT_M: float = 1.48
+
+var arena: GrapplingArena
+var phase: Phase = Phase.IDLE
+var elapsed: float = 0.0
+var intro_camera: Camera3D
+var layer: CanvasLayer
+var fighter_card: Control
+var card_panel: BroadcastPanel
+var card_flag: TextureRect
+var card_name: Label
+var card_subtitle: Label
+var tape_card: Control
+var tape_header_label: Label
+var tape_red_name: Label
+var tape_blue_name: Label
+var tape_red_flag: TextureRect
+var tape_blue_flag: TextureRect
+var tape_format_label: Label
+
+
+static func create(owner_arena: GrapplingArena) -> BoutIntro:
+	var intro: BoutIntro = BoutIntro.new()
+	intro.name = "BoutIntro"
+	intro.arena = owner_arena
+	owner_arena.add_child(intro)
+	return intro
+
+
+func _ready() -> void:
+	intro_camera = Camera3D.new()
+	intro_camera.name = "IntroCamera"
+	intro_camera.fov = 46.0
+	add_child(intro_camera)
+	_build_hud()
+
+
+func active() -> bool:
+	return phase in [Phase.RED_CORNER, Phase.BLUE_CORNER, Phase.TALE_OF_THE_TAPE]
+
+
+func begin() -> void:
+	if arena == null or arena.fighter_a == null or arena.fighter_b == null:
+		return
+	layer.visible = true
+	intro_camera.current = true
+	_enter(Phase.RED_CORNER)
+
+
+func finish() -> void:
+	if not active():
+		return
+	phase = Phase.DONE
+	elapsed = 0.0
+	layer.visible = false
+	if arena != null:
+		if arena.fight_camera != null:
+			arena.fight_camera.current = true
+		arena.start_bout_after_intro()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not active():
+		return
+	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel"):
+		finish()
+		get_viewport().set_input_as_handled()
+
+
+func _physics_process(delta: float) -> void:
+	if not active():
+		return
+	elapsed += delta
+	_update_card_fade()
+	match phase:
+		Phase.RED_CORNER:
+			_orbit_corner_camera(false)
+			if elapsed >= CORNER_SECONDS:
+				_enter(Phase.BLUE_CORNER)
+		Phase.BLUE_CORNER:
+			_orbit_corner_camera(true)
+			if elapsed >= CORNER_SECONDS:
+				_enter(Phase.TALE_OF_THE_TAPE)
+		Phase.TALE_OF_THE_TAPE:
+			_orbit_tape_camera()
+			if elapsed >= TAPE_SECONDS:
+				finish()
+
+
+func reset() -> void:
+	phase = Phase.IDLE
+	elapsed = 0.0
+	if layer != null:
+		layer.visible = false
+	if arena != null and arena.fight_camera != null:
+		arena.fight_camera.current = true
+
+
+func _enter(next: Phase) -> void:
+	phase = next
+	elapsed = 0.0
+	arena.grapple_anchor.global_transform = Transform3D.IDENTITY
+	var corners: CornerTeam = arena.get_node_or_null("Corners") as CornerTeam
+	var blue_dir: Vector2 = corners.blue_direction if corners != null else Vector2(-1.0, 0.0)
+	var blue_spot: Vector2 = blue_dir * CornerTeam.REST_APOTHEM_M
+	var red_spot: Vector2 = -blue_dir * CornerTeam.REST_APOTHEM_M
+	var referee: Referee = arena.get_node_or_null("Referee") as Referee
+	if next == Phase.RED_CORNER:
+		_pose_fighter(arena.fighter_b, red_spot, blue_dir, RED_INTRO_CLIP, false)
+		_pose_fighter(arena.fighter_a, blue_spot, -blue_dir, CornerTeam.STAND_CLIP, true)
+		if referee != null:
+			referee.stand_at(Vector2.ZERO)
+		_show_fighter_card(true)
+		_orbit_corner_camera(false)
+	elif next == Phase.BLUE_CORNER:
+		_pose_fighter(arena.fighter_b, red_spot, blue_dir, CornerTeam.STAND_CLIP, true)
+		_pose_fighter(arena.fighter_a, blue_spot, -blue_dir, BLUE_INTRO_CLIP, false)
+		_show_fighter_card(false)
+		_orbit_corner_camera(true)
+	elif next == Phase.TALE_OF_THE_TAPE:
+		_pose_fighter(
+			arena.fighter_a, blue_dir * FACEOFF_OFFSET_M, -blue_dir, CornerTeam.STAND_CLIP, true
+		)
+		_pose_fighter(
+			arena.fighter_b, -blue_dir * FACEOFF_OFFSET_M, blue_dir, CornerTeam.STAND_CLIP, true
+		)
+		if referee != null:
+			referee.place(Vector2(0.0, -0.55), Vector2(0.0, 1.0))
+			referee.rig.play_clip(RefereeGestures.START, false, 0.2)
+		_show_tape_card()
+		_orbit_tape_camera()
+	arena._clamp_fighters_above_tatame()
+
+
+static func _pose_fighter(
+	rig: FighterRig, spot: Vector2, facing: Vector2, clip: String, looped: bool
+) -> void:
+	rig.global_transform = Transform3D(
+		Basis(Vector3.UP, atan2(facing.x, facing.y)), Vector3(spot.x, 0.0, spot.y)
+	)
+	rig.crossfade_to(clip, looped, 0.0)
+	rig.pose_blend.duration = 0.0
+	rig.advance_pose(0.0)
+	var bip: Vector3 = rig.get_bip_world_position()
+	rig.global_position += Vector3(spot.x - bip.x, 0.0, spot.y - bip.z)
+
+
+func _orbit_corner_camera(blue_side: bool) -> void:
+	var rig: FighterRig = arena.fighter_a if blue_side else arena.fighter_b
+	var focus: Vector3 = rig.get_pelvis_world_position() + Vector3(0.0, 0.32, 0.0)
+	var forward: Vector3 = rig.global_basis.z.normalized()
+	var side: Vector3 = rig.global_basis.x.normalized() * (0.45 if blue_side else -0.45)
+	var drift: float = lerpf(-0.18, 0.18, clampf(elapsed / CORNER_SECONDS, 0.0, 1.0))
+	var offset: Vector3 = (forward + side + rig.global_basis.x * drift).normalized()
+	intro_camera.global_position = (
+		focus + offset * CORNER_CAM_DIST_M + Vector3(0.0, CORNER_CAM_HEIGHT_M - focus.y, 0.0)
+	)
+	intro_camera.look_at(focus + Vector3(0.0, 0.12, 0.0))
+
+
+func _orbit_tape_camera() -> void:
+	var angle: float = lerpf(-0.14, 0.14, clampf(elapsed / TAPE_SECONDS, 0.0, 1.0))
+	var dir: Vector3 = Vector3(sin(angle), 0.0, cos(angle))
+	intro_camera.global_position = (dir * TAPE_CAM_DIST_M + Vector3(0.0, TAPE_CAM_HEIGHT_M, 0.0))
+	intro_camera.look_at(Vector3(0.0, 1.15, 0.0))
+
+
+func _update_card_fade() -> void:
+	var duration: float = TAPE_SECONDS if phase == Phase.TALE_OF_THE_TAPE else CORNER_SECONDS
+	var fade_in: float = smoothstep(0.0, 1.0, clampf(elapsed / FADE_SECONDS, 0.0, 1.0))
+	var fade_out: float = smoothstep(
+		0.0, 1.0, clampf((duration - elapsed) / FADE_SECONDS, 0.0, 1.0)
+	)
+	var alpha: float = minf(fade_in, fade_out)
+	fighter_card.modulate.a = alpha
+	tape_card.modulate.a = alpha
+
+
+func _show_fighter_card(red_side: bool) -> void:
+	fighter_card.visible = true
+	tape_card.visible = false
+	card_panel.stripe = BroadcastStyle.RED if red_side else BroadcastStyle.BLUE
+	card_panel.shade = BroadcastStyle.RED_SHADE if red_side else BroadcastStyle.BLUE_SHADE
+	card_panel.queue_redraw()
+	var fighter_name: String = arena.red_name if red_side else arena.blue_name
+	var country: String = arena.red_country if red_side else arena.blue_country
+	var corner_title: String = "RED CORNER" if red_side else "BLUE CORNER"
+	card_name.text = fighter_name.to_upper()
+	card_flag.texture = BroadcastStyle.flag(country)
+	card_subtitle.text = (
+		"%s  ·  %s  ·  NO-GI SUBMISSION GRAPPLING" % [corner_title, arena.weight_class.to_upper()]
+	)
+
+
+func _show_tape_card() -> void:
+	fighter_card.visible = false
+	tape_card.visible = true
+	var rules_title: String = arena.bout.rules.title.to_upper() if arena.bout != null else "UFC BJJ"
+	tape_header_label.text = (
+		"%s  ·  TALE OF THE TAPE  ·  %s" % [rules_title, arena.weight_class.to_upper()]
+	)
+	tape_red_name.text = arena.red_name.to_upper()
+	tape_blue_name.text = arena.blue_name.to_upper()
+	tape_red_flag.texture = BroadcastStyle.flag(arena.red_country)
+	tape_blue_flag.texture = BroadcastStyle.flag(arena.blue_country)
+	var rounds_count: int = arena.bout.rules.rounds if arena.bout != null else 3
+	tape_format_label.text = (
+		"%d ROUNDS × 5:00  ·  10-POINT MUST  ·  SUBMISSION FINISH" % rounds_count
+	)
+
+
+func _build_hud() -> void:
+	layer = CanvasLayer.new()
+	layer.name = "BoutIntroHud"
+	layer.layer = 6
+	layer.visible = false
+	add_child(layer)
+	_build_fighter_card()
+	_build_tape_card()
+	var skip: Label = BroadcastStyle.label(
+		"✕  SKIP PRESENTATION", 17, Color(0.82, 0.84, 0.88), true
+	)
+	skip.position = Vector2(1580.0, 1020.0)
+	skip.size = Vector2(280.0, 32.0)
+	layer.add_child(skip)
+
+
+func _build_fighter_card() -> void:
+	fighter_card = Control.new()
+	fighter_card.name = "FighterIntroCard"
+	fighter_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(fighter_card)
+	card_panel = BroadcastPanel.new()
+	card_panel.stripe = BroadcastStyle.RED
+	card_panel.shade = BroadcastStyle.RED_SHADE
+	card_panel.position = Vector2(120.0, 820.0)
+	card_panel.size = Vector2(760.0, 118.0)
+	fighter_card.add_child(card_panel)
+	card_flag = TextureRect.new()
+	card_flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	card_flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	card_flag.position = Vector2(36.0, 24.0)
+	card_flag.size = Vector2(54.0, 38.0)
+	card_panel.add_child(card_flag)
+	card_name = BroadcastStyle.label("", 40, Color.WHITE, true)
+	card_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card_name.position = Vector2(108.0, 14.0)
+	card_name.size = Vector2(620.0, 52.0)
+	card_panel.add_child(card_name)
+	card_subtitle = BroadcastStyle.label("", 20, Color(0.84, 0.86, 0.90), true)
+	card_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card_subtitle.position = Vector2(36.0, 70.0)
+	card_subtitle.size = Vector2(690.0, 34.0)
+	card_panel.add_child(card_subtitle)
+
+
+func _build_tape_card() -> void:
+	tape_card = Control.new()
+	tape_card.name = "TaleOfTheTapeCard"
+	tape_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(tape_card)
+	var width: float = 1160.0
+	var left: float = (1920.0 - width) * 0.5
+	var header: BroadcastPanel = BroadcastPanel.new()
+	header.stripe = BroadcastStyle.RED
+	header.shade = BroadcastStyle.RED_SHADE
+	header.position = Vector2(left, 720.0)
+	header.size = Vector2(width, 48.0)
+	tape_card.add_child(header)
+	tape_header_label = BroadcastStyle.label("", 22, Color.WHITE, true)
+	tape_header_label.size = header.size
+	header.add_child(tape_header_label)
+	var body: BroadcastPanel = BroadcastPanel.new()
+	body.stripe = BroadcastStyle.BLUE
+	body.shade = BroadcastStyle.BLUE_SHADE
+	body.stripe_left = false
+	body.position = Vector2(left, 774.0)
+	body.size = Vector2(width, 136.0)
+	tape_card.add_child(body)
+	_populate_tape_body(body, width)
+
+
+func _populate_tape_body(body: BroadcastPanel, width: float) -> void:
+	tape_red_flag = _flag_rect(Vector2(38.0, 30.0))
+	body.add_child(tape_red_flag)
+	tape_red_name = BroadcastStyle.label("", 34, Color.WHITE, true)
+	tape_red_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tape_red_name.position = Vector2(102.0, 18.0)
+	tape_red_name.size = Vector2(400.0, 52.0)
+	body.add_child(tape_red_name)
+	var vs_label: Label = BroadcastStyle.label("VS", 32, BroadcastStyle.RED, true)
+	vs_label.position = Vector2(width * 0.5 - 50.0, 18.0)
+	vs_label.size = Vector2(100.0, 52.0)
+	body.add_child(vs_label)
+	tape_blue_name = BroadcastStyle.label("", 34, Color.WHITE, true)
+	tape_blue_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tape_blue_name.position = Vector2(width - 502.0, 18.0)
+	tape_blue_name.size = Vector2(400.0, 52.0)
+	body.add_child(tape_blue_name)
+	tape_blue_flag = _flag_rect(Vector2(width - 86.0, 30.0))
+	body.add_child(tape_blue_flag)
+	tape_format_label = BroadcastStyle.label("", 20, Color(0.84, 0.86, 0.90), true)
+	tape_format_label.position = Vector2(0.0, 82.0)
+	tape_format_label.size = Vector2(width, 36.0)
+	body.add_child(tape_format_label)
+
+
+static func _flag_rect(pos: Vector2) -> TextureRect:
+	var rect: TextureRect = TextureRect.new()
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.position = pos
+	rect.size = Vector2(48.0, 32.0)
+	return rect

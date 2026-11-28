@@ -21,6 +21,7 @@ const RING_INNER_M: float = 3.0
 const RING_WIDTH_M: float = 0.24
 const CENTER_LOGO_WIDTH_M: float = 3.4
 const RAMP_LOGO_FILL: float = 0.55
+const MONSTER_RAMP_FILL: float = 0.92
 const RAMP_LOGO_MAX_WIDTH_M: float = 3.0
 ## Ramp face index = normal angle / 45 deg (0 = +X, 2 = +Z camera side, 6 = -Z entrance).
 const RAMP_LOGOS: PackedStringArray = [
@@ -234,7 +235,8 @@ func _add_ramp_logo(parent: Node3D, face: int, logo: String) -> void:
 			)
 		apothems.append(a)
 		arcs.append(total)
-	var height: float = minf(total * RAMP_LOGO_FILL, RAMP_LOGO_MAX_WIDTH_M / aspect)
+	var fill: float = MONSTER_RAMP_FILL if logo == "monster" else RAMP_LOGO_FILL
+	var height: float = minf(total * fill, RAMP_LOGO_MAX_WIDTH_M / aspect)
 	var width: float = height * aspect
 	var start: float = (total - height) * 0.5
 	var surface: SurfaceTool = SurfaceTool.new()

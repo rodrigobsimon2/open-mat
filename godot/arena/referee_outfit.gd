@@ -54,10 +54,6 @@ const TROUSER_CALF_M: float = 0.02
 const FABRIC_SCALE_M: float = 0.1
 const TUCK_SCALE_M: float = 0.15
 const PROFILE_BINS: int = 10
-## Fighter shorts ease over the thigh (hip, knee): snug, not skin-tight.
-const FIGHTER_TRUNKS_EASE: Vector2 = Vector2(0.045, 0.04)
-## Fighters: limit how far the hem is pulled in (it moves along its normal).
-const FIGHTER_MAX_TUCK_M: float = 0.04
 
 static var _shader: Shader
 
@@ -287,20 +283,6 @@ static func _tuck_trunks(
 	var linear: Color = color.srgb_to_linear()
 	material.set_shader_parameter("albedo", Vector3(linear.r, linear.g, linear.b))
 	mesh_instance.material_override = material
-
-
-static func fit_trunks(rig: FighterRig, color: Color, ease: Vector2 = FIGHTER_TRUNKS_EASE) -> void:
-	## Fighters: the wide board-shorts legs follow the thigh (fitted grappling
-	## shorts) so they stop cutting through the other fighter (operator
-	## 27/11/2026: "what passes through are the shorts"). Colour is kept.
-	if rig == null or rig.skeleton == null:
-		return
-	var meshes: Array[Node] = rig.find_children("*", "MeshInstance3D", true, false)
-	var profile: Dictionary = _thigh_profile(meshes, rig.skeleton)
-	for node: Node in meshes:
-		var mesh_instance: MeshInstance3D = node as MeshInstance3D
-		if mesh_instance.mesh != null and "shorts_" in mesh_instance.mesh.resource_name:
-			_tuck_trunks(mesh_instance, rig.skeleton, profile, ease, color, FIGHTER_MAX_TUCK_M)
 
 
 static func _taper(t: float) -> float:

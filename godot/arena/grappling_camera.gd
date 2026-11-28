@@ -6,15 +6,22 @@ extends Camera3D
 const FRAMING_BONES: PackedStringArray = [
 	"Bip Pelvis", "Bip Head", "Bip L Foot", "Bip R Foot", "Bip L Hand", "Bip R Hand"
 ]
-const POSITION_RESPONSE: float = 3.0
-const FOCUS_RESPONSE: float = 5.0
-const VELOCITY_RESPONSE: float = 4.0
-const MAX_LEAD_SPEED_MPS: float = 1.5
+const POSITION_RESPONSE: float = 1.8
+const FOCUS_RESPONSE: float = 2.8
+const VELOCITY_RESPONSE: float = 2.5
+const FOV_RESPONSE: float = 1.5
+const YAW_RESPONSE: float = 0.25
+const YAW_DEADZONE_RAD: float = 0.22
+const MAX_ORBIT_RAD_PER_SEC: float = 0.12
+const LEAD_SECONDS: float = 0.02
+const MAX_LEAD_SPEED_MPS: float = 0.8
 const CAGE_CLEARANCE_M: float = 0.45
 const MIN_CAMERA_HEIGHT_M: float = 3.0
 const MAX_FOV_DEG: float = 78.0
 
-class ShotParameters extends RefCounted:
+
+class ShotParameters:
+	extends RefCounted
 	var distance_m: float
 	var height_m: float
 	var fov_deg: float
@@ -61,16 +68,19 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	var points: PackedVector3Array = framing_points()
 	var shot: ShotParameters = _shot_for(state, transitioning, bout_finished)
 	_update_focus(points, delta)
-	var yaw_weight: float = blend_weight(0.9, delta)
-	var yaw_change: float = wrapf(_desired_yaw() - view_yaw, -PI, PI) * yaw_weight
-	view_yaw += clampf(yaw_change, -0.35 * delta, 0.35 * delta)
+	var yaw_delta: float = wrapf(_desired_yaw() - view_yaw, -PI, PI)
+	if absf(yaw_delta) > YAW_DEADZONE_RAD:
+		var yaw_change: float = yaw_delta * blend_weight(YAW_RESPONSE, delta)
+		view_yaw += clampf(
+			yaw_change, -MAX_ORBIT_RAD_PER_SEC * delta, MAX_ORBIT_RAD_PER_SEC * delta
+		)
 	var target: Vector3 = _camera_destination(shot)
 	global_position = global_position.lerp(target, blend_weight(POSITION_RESPONSE, delta))
 	global_position = _safe_position(global_position)
 	look_at(focus_world, Vector3.UP)
 	var required: float = _required_fov(points)
 	var desired: float = maxf(shot.fov_deg, required)
-	fov = maxf(required, lerpf(fov, desired, blend_weight(2.5, delta)))
+	fov = maxf(required, lerpf(fov, desired, blend_weight(FOV_RESPONSE, delta)))
 
 
 func framing_points() -> PackedVector3Array:
@@ -83,6 +93,12 @@ func framing_points() -> PackedVector3Array:
 
 
 func _subject_center(points: PackedVector3Array) -> Vector3:
+	## Anchor focus on pelvis/head cores so hand and foot swings do not shake the camera.
+	if points.size() >= 8:
+		var stride: int = FRAMING_BONES.size()
+		var core: Vector3 = (points[0] + points[1] + points[stride] + points[stride + 1]) * 0.25
+		core.y = maxf(core.y + 0.04, 0.35)
+		return core
 	var minimum: Vector3 = points[0]
 	var maximum: Vector3 = points[0]
 	for point: Vector3 in points:
@@ -98,12 +114,14 @@ func _update_focus(points: PackedVector3Array, delta: float) -> void:
 	var velocity: Vector3 = ((center - _previous_center) / delta).limit_length(MAX_LEAD_SPEED_MPS)
 	filtered_velocity = filtered_velocity.lerp(velocity, blend_weight(VELOCITY_RESPONSE, delta))
 	_previous_center = center
-	var target: Vector3 = center + filtered_velocity * 0.12
+	var target: Vector3 = center + filtered_velocity * LEAD_SECONDS
 	focus_world = focus_world.lerp(target, blend_weight(FOCUS_RESPONSE, delta))
 
 
 func _desired_yaw() -> float:
-	var separation: Vector3 = fighter_b.get_pelvis_world_position() - fighter_a.get_pelvis_world_position()
+	var separation: Vector3 = (
+		fighter_b.get_pelvis_world_position() - fighter_a.get_pelvis_world_position()
+	)
 	separation.y = 0.0
 	if separation.length() < 0.35:
 		return view_yaw
@@ -118,16 +136,16 @@ func _shot_for(state: String, transitioning: bool, bout_finished: bool) -> ShotP
 	shot_kind = _classify_shot(state, transitioning, bout_finished)
 	match shot_kind:
 		"finish":
-			return ShotParameters.new(5.4, 4.5, 50.0)
+			return ShotParameters.new(5.0, 3.9, 49.0)
 		"transition":
-			return ShotParameters.new(5.2, 4.2, 51.0)
+			return ShotParameters.new(4.6, 3.4, 48.0)
 		"submission":
-			return ShotParameters.new(3.5, 4.0, 43.0)
+			return ShotParameters.new(4.1, 3.6, 45.0)
 		"ground":
-			return ShotParameters.new(3.9, 3.7, 45.0)
+			return ShotParameters.new(4.3, 3.5, 46.0)
 		"clinch":
-			return ShotParameters.new(4.5, 3.2, 47.0)
-	return ShotParameters.new(5.0, 3.0, 49.0)
+			return ShotParameters.new(4.6, 3.3, 47.0)
+	return ShotParameters.new(4.8, 3.2, 48.0)
 
 
 func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> String:

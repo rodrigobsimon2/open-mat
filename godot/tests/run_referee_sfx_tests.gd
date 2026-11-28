@@ -162,6 +162,20 @@ func _test_sfx_catalog() -> void:
 		((table["7"] as Dictionary)["layers"] as Array).size() == 2,
 		"index 7 (medium body impact) has 2 layers"
 	)
+	var round_sound: Dictionary = catalog.get("round_sound", {}) as Dictionary
+	_expect(
+		round_sound.has(FightSfx.ROUND_START_CUE) and round_sound.has(FightSfx.ROUND_END_CUE),
+		"round start bell and round end horn exported from 0xdbc20dfe"
+	)
+	for cue: String in [FightSfx.ROUND_START_CUE, FightSfx.ROUND_END_CUE]:
+		var cue_layers: Array = (round_sound[cue] as Dictionary)["layers"] as Array
+		_expect(
+			(
+				not cue_layers.is_empty()
+				and load(FightSfx.AUDIO_ROOT + String(cue_layers[0][0])) is AudioStream
+			),
+			"round cue %s WAV loads" % cue
+		)
 
 
 func _test_referee_library() -> void:

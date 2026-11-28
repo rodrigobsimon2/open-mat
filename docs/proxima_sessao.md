@@ -1,3 +1,71 @@
+# Retomada — colisão e link originais via REA, intervalo nos corners, buzina/gongo, câmera, Monster e painel Moves (28/11/2026)
+
+- **Colisão e vínculo pareado originais** ([desempenho_corpos.md](desempenho_corpos.md#quinta-rodada-28112026-mecanismo-real-do-jogo-original-via-rea)):
+  - removida toda a separação heurística de 42 esferas (`detailed_42`), `fit_trunks` nos
+    lutadores, `FighterPoseBlend.translate`, `0,45 s` de blend e escala `0,85×`, que
+    causavam travamentos e afastavam o par engajado;
+  - REA (`body_link_collision_probe` `ev_4e0bbb3c…`, `body_collision_tick_probe`
+    `ev_1f8765c9…`, `body_cylinder_helpers_probe` `ev_eff1756c…`): `0x82ba8618` desliga
+    a colisão (`0x82754e60(..., 0)` → `modelo+0xd4 = 0`) em todo golpe pareado, vincula
+    o par (`0x82ba15d0`, `lutador+0x6c38 = 1`) com janela de **16 quadros** (`+0x6c40 =
+    16.0f` = `0,2667 s` a `1,0×`) e `0x82d6bc68` usa apenas **um cilindro horizontal 2D**
+    por personagem (`0x82d691a8`, `DAT_8333aa0c = 40 cm`, corte vertical `100 cm`,
+    partilha `0,5` entre lutadores soltos e `1,0` no juiz);
+  - implementado em `FighterSeparation`, `GrapplingArena` e `Referee`.
+- **Intervalo entre rounds, orientação nos corners, leitura do corner e áudio** ([regras_ufc_bjj.md](regras_ufc_bjj.md), [sfx_juiz.md](sfx_juiz.md)):
+  - REA (`round_rest_probe`, `round_rest2_probe`, `round_rest3_probe`): `0x82b86080` →
+    `0x82c35498` dispara o evento Wwise `0xdbc20dfe` (`1829070060.bnk`, grupo `0xbee5d8a2`:
+    buzina UFC `799891222.wav` no fim do round e gongo `560117136.wav` no início);
+  - no `REST`, os lutadores vão para seus respectivos corners virados para a própria equipe
+    (`blue_direction` para o Azul, `-blue_direction` para o Vermelho) no loop neutro de pé
+    `JA000_00_A` (em vez de ficarem de costas repetindo a transição one-shot `JB000_00_A`),
+    recebendo instruções do treinador inclinado na borda (`JA020_00_A`) enquanto o juiz
+    aguarda no centro;
+  - REA (`interval_advice_probe`, evidência `ev_a232cf8a…`): `0x82ed60a0` carrega
+    `game_x.mpc:sys/IAdvTbl` no singleton `0x83574988` (`0x82c36860` / `0x82c36ac8`),
+    `0x82c37368` separa observações positivas (`flags & 4 != 0`, `0x82c368d8`) e pontos a
+    melhorar com instrução de comando (`flags & 4 == 0`, `0x82c368b0`) por prioridade
+    (`0x82c36e30`), e `0x82d222c8` monta o painel com `generic.ytx` (`POSITIVE:` /
+    `NEGATIVE:`) e `in_game.ytx` (`IA000_ALL..IA176_ALL`); implementado em
+    `CornerAdviceHud` no estilo broadcast.
+- **Apresentação, menu inicial, loading screen, apresentação pré-luta e Quit to Main Menu** ([regras_ufc_bjj.md](regras_ufc_bjj.md)):
+  - importadas e recortadas com fundo transparente (RGBA PNG via
+    `godot/tools/prepare_presentation_logos.gd`) as logos em `godot/assets/presentation/`:
+    `ufc-bjj-logo.png`, `adcc-logo.png`, `ibjjf-logo.svg` (corrigido o vão superior da letra
+    `B` removendo o `<path fill="#fff"/>` residual), `one-championship-logo.png`,
+    `open-mat-logo.png` e a arte de capa `open-mat-26-presentation-screen.jpg`;
+  - implementado `TitlePresentation` (`godot/arena/title_presentation.gd` +
+    `godot/arena/title_presentation.tscn`, configurado como `run/main_scene` em
+    `godot/project.godot`) com transições suaves (`smoothstep` de `1,15 s`, cortina de
+    *crossfade* de `0,65 s`, zoom sutil no logo e *slide + fade* no menu) em 5 fases
+    controladas pelo DualSense:
+    1. `EVENTS_DISCLAIMER`: grade com os 4 logos de eventos (UFC BJJ, ADCC, IBJJF e ONE
+       Championship) e aviso legal de marcas registradas e finalidade estritamente
+       educacional e sem fins lucrativos;
+    2. `STUDIO_LOGO`: splash do logo `open-mat-logo.png` com fundo transparente;
+    3. `PRESS_START`: capa *Open Mat 26* (`open-mat-26-presentation-screen.jpg`) com prompt
+       pulsante do controle;
+    4. `MAIN_MENU`: menu principal estilo NBA 2K sobre a arte de capa, com cartão de
+       pré-visualização dos eventos (`PLAY NOW — UFC BJJ`, `TITLE BOUT — UFC BJJ`,
+       `SUBMISSION DEFENSE`, `EVENTS SHOWCASE` e `QUIT`);
+    5. `LOADING`: tela de carregamento broadcast com confronto, barra de progresso animada e
+       dicas táticas de controle antes de entrar na arena;
+  - implementado `BoutIntro` (`godot/arena/bout_intro.gd`): apresentação pré-luta dos
+    lutadores antes do Round 1 (`RED_CORNER` → `BLUE_CORNER` → `TALE_OF_THE_TAPE` com
+    encaração no centro e gesto `JA400_00_A` do árbitro, pulável com `✕`);
+  - adicionada a opção `QUIT TO MAIN MENU` no `PauseMenu` (`godot/arena/pause_menu.gd`) para
+    voltar da luta diretamente ao menu principal.
+- **Câmera, Bowl e menu Start:**
+  - `GrapplingCamera` estabilizada (foco só em pelve/cabeça, zona morta de guinada
+    `0,22 rad`, órbita máxima `0,12 rad/s` e amortecimento suave);
+  - logo da Monster ampliado nas rampas do bowl (`MONSTER_RAMP_FILL = 0.92` em
+    `build_bowl_arena.gd` / `bowl_arena.tscn`);
+  - painel `MOVES` do `PauseMenu` alinhado (`MOVES_WIDTH = 800`, cabeçalho com largura
+    correspondente e cartão retangular sem cisalhamento proporcional à altura).
+- **Validação visual pendente com o operador:** contato próximo nos golpes pareados sem
+  engasgos, som de buzina/gongo e ida aos corners no intervalo, câmera estabilizada,
+  tamanho do logo Monster e alinhamento do painel `MOVES`.
+
 # Retomada — bowl UFC BJJ, bermudas, transições, relógio e juiz parado (27/11/2026)
 
 - **Bowl** ([arena_bowl.md](arena_bowl.md#visual-do-ufc-bjj-27112026)): visual da foto de
@@ -1345,3 +1413,25 @@ demanda.
 Próximo marco recomendado: controle VMX128 válido ou limitação precisamente
 registrada, seguido de uma descoberta focada sobre uma tabela de grappling.
 Não há necessidade de recompilar ou portar o jogo inteiro para cumprir esse marco.
+
+## Atualização 27/11/2026 — Intervalo nos corners, corneta/gongo de round (REA), câmera estável e separação de corpos
+
+### 1. Engenharia reversa de fim/início de round e intervalo (`default.xex`)
+- Alvo: `extracted/default.xex` (SHA-256 `39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8`), Ghidra `PowerPC:BE:64:Xenon` via REA.
+- Recortes executados:
+  - `analysis/motion_assets/round_rest_probe` (carrier SHA-256 `41c0a067b7088045ae4a084ce7016c74bf213688e0a0a789650208a08f2a0d59`, 28 seeds, 45 funções, `evidence_id`: `ev_ae3653c71498bf8c6d642264df1baa7b5dc4148d2c6752454bcccc6b2ec49e32`).
+  - `analysis/motion_assets/round_rest2_probe` (carrier SHA-256 `ab0607829bf4e204d23f4672ae4adf28e2b9fea8ff70d1e73d6bda7cbea96332`, 25 seeds, 61 funções, `evidence_id`: `ev_bc2166a5138509c4184e94ac80d0e690f1a09c80a7830603dce92fb7601e23b2`).
+  - `analysis/motion_assets/round_rest3_probe` (carrier SHA-256 `d0615d07e855cde22d07fcda289445f0e2392e063af04ac05cd0ca80b540c16c`, 27 seeds, 91 funções, `evidence_id`: `ev_358830568e18644ea894a0acbeffbcc9f3dc7afe2c8f3635f29066009aefe207`).
+- **Observações confirmadas:**
+  - `0x82b86080` compara o relógio do round `(int)*(float *)(luta + 0x3dd8)` com a duração `0x82eda660(0x83574900, *(luta + 0x2dc))`. Ao esgotar o tempo, chama `0x82c35498()`, que seleciona o switch group `0xbee5d8a2` (`0x451e2ec1` em round intermediário do UFC/WFA, `0x8e8615aa`/`0x540fbcf0` no round final, `0x2a8cfd2e` no Pride) e posta o evento Wwise **`0xdbc20dfe`** (`english(us)/1829070060.bnk`).
+  - Se ainda restam rounds (`*(luta + 0x2dc) + 1 < DAT_83574904`), entra na máquina de intervalo **`100..116` (`0x64..0x74`)** em `*(luta + 0x3d10) = 100` (`0x82cf1a18` → `0x82cf1420`), incrementa `*(luta + 0x2dc)` e grava `*(juiz + 0x74e0) = 2` (tempo esgotado sem vencedor → `0x82cbd150` → `0x82e93fb8` `JA403`/`JA414`). Se a luta terminou por tempo, posta `0x82b31be8(_, 0x19)` → `0x7bae2ef8` e entra na máquina de decisão **`300..319` (`0x12c..0x13f`)**.
+  - Na máquina `0x82cf1420` (`0x64..0x74`): `0x67` (`0x82ceff88`) aguarda a parada do juiz e chama `0x82b7de60` (`0x82c7c128` → `0x82c7b668` para recuperar o teto parcial de estamina entre rounds); `0x6a` (`0x82cec888`) posta **`0x93cc9587`** (`sfx/2132243170.bnk`) e inicia o áudio de corner; `0x6b..0x6f` rodam até 3 replays/cenas de corner; `0x70` (`0x82cf0b00`) posta **`0x4b159b7a`** (`sfx/2132243170.bnk`) no retorno do corner para o próximo round.
+  - Na abertura do banner de round (`0x82b6bca8` casos 1, 2 e 3), `0x82c35588()` seleciona o switch group `0x52f776b2` (`0x3b7751c1` UFC, `0x6b772515` Pride, `0x47661b1b` WFA) e posta `0xe7e1ec93` e `0x06f2ab7a`/`0x6227d289`.
+  - No banco `english(us)/1829070060.bnk`, a primeira camada de `0xdbc20dfe` (`0x12cf4146` → switch `0x06e90be7` no grupo `0xbee5d8a2`) resolve para `799891222.wem` (2,60 s, corneta/buzina de fim de round do UFC, switch `0x451e2ec1`) e `560117136.wem` (3,20 s, gongo metálico, switch `0x2a8cfd2e`).
+
+### 2. Implementação no Godot e ferramentas
+- **Áudio de round (`tools/export_fight_audio.py`, `godot/arena/fight_sfx.gd`):** exportados `560117136.wav` e `799891222.wav` na chave `"round_sound"` de `fight_sfx.json` (75 WAVs no total). `FightSfx.play_round_cue` toca `"round_start"` no início/reinício de cada round e `"round_end"` ao entrar no intervalo (`begin_interval`) ou encerrar por decisão (`end_by_decision`).
+- **Lutadores nos corners durante o `REST` (`godot/arena/corner_team.gd`, `godot/arena/grappling_arena.gd`):** `CornerTeam.send_fighters_to_corners()` posiciona cada lutador no seu respectivo corner (`REST_APOTHEM_M = 3,88 m` diante de sua equipe, `7,76 m` entre si) tocando o idle de descanso `JB000_00_A` sem arrasto de mistura (`pose_blend.duration = 0.0`), enquanto o juiz aguarda no centro (`Referee.stand_at(Vector2.ZERO)`). Em `start_round()`, ambos voltam ao centro em `AA000_00` e o juiz retoma `FOLLOW`.
+- **Estabilização da câmera (`godot/arena/grappling_camera.gd`):** `_subject_center` passou a usar apenas as pelves e cabeças dos dois lutadores (ignorando o balanço de mãos e pés, que continuam em `framing_points()` para garantir o FOV); reduzidos `LEAD_SECONDS` (`0,02 s`), `POSITION_RESPONSE` (`1,8`), `FOCUS_RESPONSE` (`2,8`), `FOV_RESPONSE` (`1,5`) e `MAX_ORBIT_RAD_PER_SEC` (`0,12 rad/s` com zona morta `YAW_DEADZONE_RAD = 0,22 rad`), e aproximados os parâmetros de `_shot_for` (especialmente `"transition"`).
+- **Separação de corpos e mistura (`godot/arena/fighter_separation.gd`, `godot/arena/fighter_pose_blend.gd`):** incluídos `Bip Pelvis`, `Bip L Clavicle` e `Bip R Clavicle` em `CORE_BONES` (12 esferas de núcleo por lutador), `PASSES = 4`, `ENGAGED_TOLERANCE_M = 0,015 m`, raios combinados em `engaged_push` (`LIMB_DEPTH_SHARE = 0,65`, `LIMB_LIMB_SHARE = 0,55`) e `FighterPoseBlend.translate()` para deslocar as poses globais armazenadas junto com o empurrão de `FighterSeparation.resolve()`.
+- **Logo da Monster no Bowl (`godot/tools/build_bowl_arena.gd`, `godot/assets/venues/bowl/bowl_arena.tscn`):** por ser vertical (`512×717`, proporção `0,71`), o preenchimento padrão da rampa (`RAMP_LOGO_FILL = 0,55`) deixava o logo da Monster com apenas `0,69 m × 0,97 m`; aumentado para `MONSTER_RAMP_FILL = 0,92` (`~1,16 m × 1,63 m` nas rampas 2 e 7) e cena `bowl_arena.tscn` regenerada.

@@ -32,6 +32,7 @@ func _run() -> void:
 	)
 	await process_frame
 	arena.free()
+	await _test_title_presentation()
 	print("Godot presentation tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed else 0)
 
@@ -105,16 +106,10 @@ func _test_eye_rig(rig: FighterRig, shorts_color: Color) -> void:
 			eyes += 1
 			_test_eye_texture(mesh.material_override as StandardMaterial3D)
 		elif "shorts_" in mesh.mesh.resource_name:
-			var fitted: ShaderMaterial = mesh.material_override as ShaderMaterial
-			var linear: Color = shorts_color.srgb_to_linear()
+			var trunks: StandardMaterial3D = mesh.material_override as StandardMaterial3D
 			_expect(
-				(
-					fitted != null
-					and (fitted.get_shader_parameter("albedo") as Vector3).is_equal_approx(
-						Vector3(linear.r, linear.g, linear.b)
-					)
-				),
-				"fitted shorts keep fighter color"
+				trunks != null and trunks.albedo_color.is_equal_approx(shorts_color),
+				"shorts keep fighter color"
 			)
 		elif "eyes_" in mesh.mesh.resource_name and "yVFighterSkin" in mesh.mesh.resource_name:
 			_expect(
@@ -152,3 +147,132 @@ func _test_eye_resource_paths() -> void:
 			var image: Image = texture.get_image()
 			_expect(image.get_data().size() == 87380, "complete mip payload: " + filename)
 			_expect(image.get_mipmap_count() == 7, "seven mipmaps after base: " + filename)
+
+
+func _test_title_presentation() -> void:
+	for path: String in [
+		TitlePresentation.OPEN_MAT_LOGO_PATH,
+		TitlePresentation.COVER_SCREEN_PATH,
+		TitlePresentation.UFC_BJJ_LOGO_PATH,
+		TitlePresentation.ADCC_LOGO_PATH,
+		TitlePresentation.IBJJF_LOGO_PATH,
+		TitlePresentation.ONE_LOGO_PATH,
+	]:
+		_expect(load(path) is Texture2D, "presentation texture loads: " + path)
+	for logo_path: String in [
+		TitlePresentation.OPEN_MAT_LOGO_PATH,
+		TitlePresentation.UFC_BJJ_LOGO_PATH,
+		TitlePresentation.ADCC_LOGO_PATH,
+		TitlePresentation.ONE_LOGO_PATH,
+	]:
+		var tex: Texture2D = load(logo_path) as Texture2D
+		var img: Image = tex.get_image() if tex != null else null
+		_expect(
+			img != null and img.get_pixel(0, 0).a < 0.05,
+			"transparent background on corner of logo: " + logo_path
+		)
+	var title: TitlePresentation = (
+		load("res://arena/title_presentation.tscn").instantiate() as TitlePresentation
+	)
+	root.add_child(title)
+	await process_frame
+	_expect(
+		(
+			title.phase == TitlePresentation.Phase.EVENTS_DISCLAIMER
+			and title.disclaimer_screen.visible
+		),
+		"boots into event logos + legal disclaimer screen"
+	)
+	_expect(title.event_logo_rects.size() == 4, "all 4 event logos displayed on disclaimer screen")
+	var disclaimer: String = title.disclaimer_label.text.to_lower()
+	_expect(
+		(
+			"registered trademarks" in disclaimer
+			and "non-profit" in disclaimer
+			and "educational" in disclaimer
+		),
+		"legal disclaimer states registered trademarks, non-profit and educational purpose"
+	)
+	title._process(TitlePresentation.DISCLAIMER_SECONDS + 0.1)
+	_expect(
+		title.phase == TitlePresentation.Phase.STUDIO_LOGO and title.studio_screen.visible,
+		"advances from event logos disclaimer to Open Mat studio logo splash"
+	)
+	title._process(TitlePresentation.STUDIO_SECONDS + 0.1)
+	_expect(
+		title.phase == TitlePresentation.Phase.PRESS_START and title.cover_screen.visible,
+		"advances from studio logo to Open Mat 26 cover screen"
+	)
+	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
+	_expect(
+		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
+		"controller confirm opens NBA 2K-style main menu over cover art"
+	)
+	_expect(title.buttons.size() == 5, "five controller-navigable main menu options")
+	title.choose(3)
+	_expect("ADCC" in title.preview_title.text, "Events Showcase cycles to ADCC")
+	title.choose(3)
+	_expect("IBJJF" in title.preview_title.text, "Events Showcase cycles to IBJJF")
+	title.choose(3)
+	_expect("ONE" in title.preview_title.text, "Events Showcase cycles to ONE Championship")
+	var ibjjf_tex: Texture2D = load(TitlePresentation.IBJJF_LOGO_PATH) as Texture2D
+	var ibjjf_img: Image = ibjjf_tex.get_image() if ibjjf_tex != null else null
+	_expect(
+		ibjjf_img != null and ibjjf_img.get_pixel(91, 148).a < 0.05,
+		"IBJJF upper counter of letter B is transparent (no stray white fill)"
+	)
+	title.choose(1)
+	_expect(
+		title.phase == TitlePresentation.Phase.LOADING and title.loading_screen.visible,
+		"choosing Title Bout opens the broadcast Loading Screen first"
+	)
+	title._process(TitlePresentation.LOADING_SECONDS * 0.5)
+	_expect(
+		title.loading_bar_fill.size.x > 100.0 and "%" in title.loading_status_label.text,
+		"loading screen animates progress bar and percentage"
+	)
+	var launched: GrapplingArena = title.complete_loading()
+	await process_frame
+	_expect(
+		launched != null and launched.ruleset == "ufc_bjj_title",
+		"completing Loading Screen launches GrapplingArena with championship ruleset"
+	)
+	_expect(
+		(
+			launched != null
+			and launched.intro != null
+			and launched.intro.active()
+			and launched.intro.phase == BoutIntro.Phase.RED_CORNER
+			and not launched.scoreboard.visible
+		),
+		"bout starts with pre-fight Fighter Presentation (Red Corner intro) instead of immediate fight"
+	)
+	launched.intro._physics_process(BoutIntro.CORNER_SECONDS + 0.1)
+	_expect(
+		(
+			launched.intro.phase == BoutIntro.Phase.BLUE_CORNER
+			and "LUCAS MORAES" in launched.intro.card_name.text
+		),
+		"pre-fight presentation advances to Blue Corner introduction"
+	)
+	launched.intro._physics_process(BoutIntro.CORNER_SECONDS + 0.1)
+	_expect(
+		(
+			launched.intro.phase == BoutIntro.Phase.TALE_OF_THE_TAPE
+			and launched.intro.tape_card.visible
+			and "TALE OF THE TAPE" in launched.intro.tape_header_label.text
+		),
+		"pre-fight presentation shows Tale of the Tape matchup graphic and center face-off"
+	)
+	launched.intro._physics_process(BoutIntro.TAPE_SECONDS + 0.1)
+	_expect(
+		(
+			not launched.intro.active()
+			and launched.scoreboard.visible
+			and launched.fight_camera.current
+		),
+		"finishing pre-fight presentation activates fight camera, HUD, and Round 1"
+	)
+	if launched != null:
+		launched.free()
+	await process_frame
