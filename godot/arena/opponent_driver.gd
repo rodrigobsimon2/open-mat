@@ -24,7 +24,7 @@ func _init(host: GrapplingArena, opponent_brain: OpponentBrain) -> void:
 
 func reset() -> void:
 	## New bout: wait a full think time before the first action.
-	_think_left = brain.think_frames()
+	_think_left = brain.think_frames(_own_ratio())
 	_last_state = ""
 	_watched_serial = -1
 	_decided = true
@@ -44,15 +44,22 @@ func tick(delta: float) -> void:
 		_steer(delta)
 	_think_left -= 1
 	if _think_left <= 0:
-		_think_left = brain.think_frames()
-		_act()
+		_think_left = brain.think_frames(_own_ratio())
+		if brain.rng.randf() < OpponentBrain.act_chance(_own_ratio()):
+			_act()  # otherwise it rests this tick to recover stamina
+
+
+func _own_ratio() -> float:
+	if arena == null or arena.state_machine == null or arena.state_machine.stamina_b == null:
+		return 1.0
+	return arena.state_machine.stamina_b.ratio()
 
 
 func _track_settle() -> void:
 	var state: String = arena.state_machine.current_state
 	if state != _last_state:
 		_last_state = state
-		_think_left = brain.think_frames()
+		_think_left = brain.think_frames(_own_ratio())
 
 
 func _act() -> void:
@@ -61,7 +68,9 @@ func _act() -> void:
 	if state == "NEUTRAL":
 		routes = _reachable(routes)
 	var stamina: StaminaPool = arena.state_machine.stamina_b
-	var slot: String = brain.choose_slot(routes, state, arena.attributes_b, stamina.ratio(), arena.state_machine.stamina_a.ratio())
+	var slot: String = brain.choose_slot(
+		routes, state, arena.attributes_b, stamina.ratio(), arena.state_machine.stamina_a.ratio()
+	)
 	if slot != "":
 		arena.trigger_red_action(slot)
 
@@ -87,12 +96,16 @@ func _watch_transition() -> void:
 	_decided = true
 	if arena.defense_window_open() and brain.rng.randf() < _block_chance():
 		arena._defend_active_transition()
-		var counter: bool = brain.rng.randf() < brain.reversal_chance(arena.attributes_b, arena.attributes_a)
-		_think_left = 1 if counter else brain.think_frames()
+		var counter: bool = (
+			brain.rng.randf() < brain.reversal_chance(arena.attributes_b, arena.attributes_a)
+		)
+		_think_left = 1 if counter else brain.think_frames(_own_ratio())
 
 
 func _block_chance() -> float:
-	return brain.block_chance(arena.attributes_b, arena.attributes_a, arena.state_machine.stamina_b.ratio(), _reaction)
+	return brain.block_chance(
+		arena.attributes_b, arena.attributes_a, arena.state_machine.stamina_b.ratio(), _reaction
+	)
 
 
 func _steer(delta: float) -> void:

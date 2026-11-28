@@ -26,6 +26,7 @@ const RULESETS: Dictionary = {
 		"scoring": "ten_point_must",
 		"open_scoring": false,
 		"championship": false,
+		"clock_scale": 2.5,
 	},
 	"ufc_bjj_title":
 	{
@@ -39,6 +40,7 @@ const RULESETS: Dictionary = {
 		"championship": true,
 		"championship_seconds": 180.0,
 		"championship_rest_seconds": 120.0,
+		"clock_scale": 2.5,
 	},
 }
 const DEFAULT_RULESET: String = "ufc_bjj"
@@ -55,6 +57,9 @@ var open_scoring: bool = false
 var championship: bool = false
 var championship_seconds: float = 0.0
 var championship_rest_seconds: float = 0.0
+## Game clock speed: the official 5:00 shows, but runs 2.5x faster (2:00 real),
+## like a sports game's quarter length (operator 27/11/2026).
+var clock_scale: float = 1.0
 
 
 static func named(ruleset: String) -> BoutRules:
@@ -71,4 +76,5 @@ static func named(ruleset: String) -> BoutRules:
 	rules.championship = bool(data.get("championship", false))
 	rules.championship_seconds = float(data.get("championship_seconds", 0.0))
 	rules.championship_rest_seconds = float(data.get("championship_rest_seconds", 0.0))
+	rules.clock_scale = float(data.get("clock_scale", 1.0))
 	return rules

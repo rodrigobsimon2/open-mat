@@ -116,10 +116,10 @@ func _test_crowd_in_arena() -> void:
 		arena.queue_free()
 		return
 	var seats: int = Crowd.seats(arena).size()
-	_expect(seats > 100, "bowl seats found (%d)" % seats)
+	_expect(seats >= 60 and seats <= 120, "few, spaced bowl seats (%d)" % seats)
 	_expect(
-		crowd.fans.size() > seats / 2 and crowd.fans.size() <= seats,
-		"most seats occupied (%d)" % crowd.fans.size()
+		crowd.fans.size() >= 8 and crowd.fans.size() < seats * 0.5,
+		"small UFC BJJ audience, tennis-like (%d of %d)" % [crowd.fans.size(), seats]
 	)
 	var fan: Crowd.Fan = crowd.fans[0]
 	var to_center: Vector3 = -fan.root.global_position
@@ -131,6 +131,9 @@ func _test_crowd_in_arena() -> void:
 	var before: int = crowd.reactions_played
 	crowd.react(CrowdVoltage.BIG)
 	_expect(crowd.reactions_played > before, "a reaction plays its sys/voltage sound")
+	var quiet: int = crowd.reactions_played
+	crowd.react(CrowdVoltage.SMALL)
+	_expect(crowd.reactions_played == quiet, "small moments stay silent (quiet UFC BJJ crowd)")
 	var reacting: int = crowd.fans.filter(func(f: Crowd.Fan) -> bool: return f.one_shot).size()
 	_expect(reacting > 0, "part of the crowd plays the one-shot reaction (%d)" % reacting)
 	arena.bout_finished = true

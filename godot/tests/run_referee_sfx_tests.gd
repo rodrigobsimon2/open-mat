@@ -265,10 +265,10 @@ func _test_gesture_rules() -> void:
 	)
 	_expect(
 		(
-			RefereeGestures.announce(Vector3(1, 0, 1)) == "JA409_00_A"
-			and RefereeGestures.announce(Vector3(-1, 0, 1)) == "JA408_00_A"
+			RefereeGestures.announce(Vector3(1, 0, 1)) == "JA408_00_A"
+			and RefereeGestures.announce(Vector3(-1, 0, 1)) == "JA409_00_A"
 		),
-		"announcement by winner side"
+		"announcement by winner side (JA408 raises the left hand, +X)"
 	)
 
 
@@ -288,6 +288,8 @@ func _test_referee_stoppage_flow() -> void:
 	_expect(referee.phase == Referee.Phase.FOLLOW, "after JA400 the referee follows the fight")
 	arena.state_machine.current_state = "SUBMIT_LINEAR_TRIANGLECHOKE"
 	arena.submission_by_red = true
+	arena.winner_red = true
+	arena.finish_method = "submission"
 	arena.bout_finished = true
 	var seen: Dictionary = {}
 	for _i: int in range(900):
@@ -297,11 +299,8 @@ func _test_referee_stoppage_flow() -> void:
 		seen.has("JA417_00_A"), "submission stoppage gesture JA417 played (%s)" % str(seen.keys())
 	)
 	_expect(
-		(
-			referee.phase == Referee.Phase.ANNOUNCE
-			and (seen.has("JA408_00_A") or seen.has("JA409_00_A"))
-		),
-		"winner announcement follows"
+		referee.phase == Referee.Phase.STAND,
+		"after the stoppage the referee stands between the fighters (got %d)" % referee.phase
 	)
 	arena.reset_bout()
 	await physics_frame

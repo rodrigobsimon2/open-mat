@@ -16,6 +16,9 @@ const RAMP_EXPONENT: float = 1.85
 const PACKAGE_CENTER_APOTHEM_M: float = 3.21
 const STUDIO_SCALE: float = CENTER_APOTHEM_M / PACKAGE_CENTER_APOTHEM_M
 const RAMP_STEPS: int = 18
+## Studio floor outside the bowl (build_bowl_arena.gd PisoExterno top): the
+## rim stands 1.43 m above it, chest-high for someone standing behind it.
+const OUTER_FLOOR_Y_M: float = -0.47 * STUDIO_SCALE + 0.15
 
 
 static func apothem_distance(xz: Vector2) -> float:

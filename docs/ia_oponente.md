@@ -92,3 +92,13 @@ Os arquivos ficam em `extracted/DAT/ai/`, e os itens desempacotados em
 - Ligação dos IDs de `Player.Act` aos comandos de `wazatbl`.
 - Arquivos `tactics.dat`, `Position*.bin`, `SignetureTbl.bin` e `difficulty.dat`.
 - A validação visual e de sensação de luta é do operador.
+
+## Cansaço (27/11/2026)
+
+O operador relatou que a IA fazia tudo mesmo sem energia. Detalhes em
+[estamina_rounds.md](estamina_rounds.md#ia-cansada-opponentbrainopponentdriver):
+
+- `OpponentBrain.act_chance`: descansa em vez de agir quando a razão está baixa;
+- `think_frames(razão)`: pensa até 3× mais devagar;
+- a chance de bloqueio vai a 5% com a barra vazia;
+- em contato, a recuperação cai para 30%.

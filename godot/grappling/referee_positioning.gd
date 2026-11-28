@@ -31,6 +31,10 @@ class RefereeSpot:
 		clearance = clear_m
 
 
+## Cost added to a candidate across the fighters' axis (prefer circling around).
+const CROSSING_COST: float = 50.0
+
+
 static func candidates(a: Vector2, b: Vector2, record: Dictionary) -> Array[RefereeSpot]:
 	## Spots in metres on the floor plane (x, z).
 	var axis: Vector2 = (b - a).normalized() if a.distance_to(b) > 0.001 else Vector2(0.0, 1.0)
@@ -78,10 +82,50 @@ static func choose(
 		var cost: float = spot.position.distance_to(current)
 		if _blocks_camera(spot.position, middle, camera):
 			cost += 100.0
+		if fighters.size() >= 2 and crosses_axis(current, spot.position, fighters[0], fighters[1]):
+			cost += CROSSING_COST
 		if cost < best_cost:
 			best_cost = cost
 			best = spot.position
 	return best
+
+
+static func crosses_axis(current: Vector2, spot: Vector2, a: Vector2, b: Vector2) -> bool:
+	## True when `spot` is on the other side of the fighters' axis: the original
+	## candidate tests (0x82cbbcd8 dot sign, 0x82e80770 oriented area) keep the
+	## referee on his side so he circles the fighters instead of crossing them.
+	var axis: Vector2 = b - a
+	var here: float = axis.cross(current - a)
+	var there: float = axis.cross(spot - a)
+	return absf(here) > 0.05 and here * there < 0.0
+
+
+static func steer(
+	here: Vector2, target: Vector2, bodies: Array[Vector2], clearance: float
+) -> Vector2:
+	## Walking direction toward `target` that detours around the fighters' bodies
+	## (floor points) instead of walking through them.
+	var to_target: Vector2 = target - here
+	var distance: float = to_target.length()
+	if distance < 0.001:
+		return Vector2.ZERO
+	var direction: Vector2 = to_target / distance
+	var nearest: float = INF
+	var detour: Vector2 = direction
+	for body: Vector2 in bodies:
+		var along: float = (body - here).dot(direction)
+		if along <= 0.0 or along > distance + clearance:
+			continue
+		var offset: Vector2 = here + direction * along - body
+		if offset.length() >= clearance or along >= nearest:
+			continue
+		var side: Vector2 = (
+			offset.normalized() if offset.length() > 0.01 else direction.orthogonal()
+		)
+		var waypoint: Vector2 = body + side * (clearance + 0.1)
+		nearest = along
+		detour = (waypoint - here).normalized()
+	return detour
 
 
 static func _clear_of(spot: RefereeSpot, fighters: Array[Vector2]) -> bool:

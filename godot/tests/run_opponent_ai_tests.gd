@@ -15,6 +15,7 @@ func _run() -> void:
 	_test_level_mask()
 	_test_think_frames()
 	_test_block_chance()
+	_test_fatigue()
 	_test_reversal_chance()
 	_test_slot_choice()
 	_test_repertoire_grows_with_level()
@@ -50,16 +51,36 @@ func _seeded_brain(level: int, seed_value: int = 7) -> OpponentBrain:
 
 func _ratings(value: float) -> GrapplingAttributes:
 	var attributes: GrapplingAttributes = GrapplingAttributes.new()
-	for property: String in ["strength", "fight_iq", "submission_offense", "submission_defense", "grappling_offense", "grappling_defense", "cardio"]:
+	for property: String in [
+		"strength",
+		"fight_iq",
+		"submission_offense",
+		"submission_defense",
+		"grappling_offense",
+		"grappling_defense",
+		"cardio"
+	]:
 		attributes.set(property, value)
 	return attributes
 
 
 func _test_level_mask() -> void:
-	_expect(OpponentBrain.level_enabled(0x3f, 0) and OpponentBrain.level_enabled(0x3f, 4), "0x3f enables every level")
-	_expect(not OpponentBrain.level_enabled(0x07, 2) and OpponentBrain.level_enabled(0x07, 3), "0x07 starts at level 3")
-	_expect(not OpponentBrain.level_enabled(0x03, 3) and OpponentBrain.level_enabled(0x03, 4), "0x03 only at levels 4-5")
-	_expect(OpponentBrain.level_enabled(0x39, 0) and not OpponentBrain.level_enabled(0x39, 3), "0x39 skips levels 3-4")
+	_expect(
+		OpponentBrain.level_enabled(0x3f, 0) and OpponentBrain.level_enabled(0x3f, 4),
+		"0x3f enables every level"
+	)
+	_expect(
+		not OpponentBrain.level_enabled(0x07, 2) and OpponentBrain.level_enabled(0x07, 3),
+		"0x07 starts at level 3"
+	)
+	_expect(
+		not OpponentBrain.level_enabled(0x03, 3) and OpponentBrain.level_enabled(0x03, 4),
+		"0x03 only at levels 4-5"
+	)
+	_expect(
+		OpponentBrain.level_enabled(0x39, 0) and not OpponentBrain.level_enabled(0x39, 3),
+		"0x39 skips levels 3-4"
+	)
 
 
 func _test_think_frames() -> void:
@@ -75,27 +96,80 @@ func _test_block_chance() -> void:
 	var weak: GrapplingAttributes = _ratings(20.0)
 	var hard: OpponentBrain = _seeded_brain(4)
 	var easy: OpponentBrain = _seeded_brain(0)
-	_expect(is_equal_approx(hard.block_chance(_ratings(100.0), _ratings(0.0), 1.0, 4), 1.0), "dominant fresh defender always blocks at level 4")
-	_expect(hard.block_chance(weak, strong, 1.0, 12) < hard.block_chance(strong, weak, 1.0, 12), "better defender blocks more")
-	_expect(easy.block_chance(strong, weak, 1.0, 12) < hard.block_chance(strong, weak, 1.0, 12), "low level blocks less")
-	_expect(hard.block_chance(strong, weak, 0.0, 12) < hard.block_chance(strong, weak, 1.0, 12), "tired defender blocks less")
+	_expect(
+		is_equal_approx(hard.block_chance(_ratings(100.0), _ratings(0.0), 1.0, 4), 1.0),
+		"dominant fresh defender always blocks at level 4"
+	)
+	_expect(
+		hard.block_chance(weak, strong, 1.0, 12) < hard.block_chance(strong, weak, 1.0, 12),
+		"better defender blocks more"
+	)
+	_expect(
+		easy.block_chance(strong, weak, 1.0, 12) < hard.block_chance(strong, weak, 1.0, 12),
+		"low level blocks less"
+	)
+	_expect(
+		hard.block_chance(strong, weak, 0.0, 12) < hard.block_chance(strong, weak, 1.0, 12),
+		"tired defender blocks less"
+	)
+	_expect(
+		hard.block_chance(strong, weak, 0.0, 12) <= hard.block_chance(strong, weak, 1.0, 12) * 0.06,
+		"spent defender almost never blocks"
+	)
+
+
+func _test_fatigue() -> void:
+	## Operator 27/11/2026: a CPU without energy must not keep doing everything.
+	_expect(OpponentBrain.act_chance(0.0) < 0.01, "spent CPU rests instead of acting")
+	_expect(OpponentBrain.act_chance(0.25) < 0.6, "tired CPU acts less often")
+	_expect(is_equal_approx(OpponentBrain.act_chance(0.8), 1.0), "fresh CPU acts every tick")
+	var brain: OpponentBrain = _seeded_brain(4)
+	_expect(
+		brain.think_frames(0.0) >= OpponentBrain.MIN_THINK_FRAMES * 3,
+		"spent CPU thinks three times slower"
+	)
+	var ratings: GrapplingAttributes = _ratings(50.0)
+	_expect(
+		(
+			GrapplingEffort.regeneration_rate(ratings, false, true)
+			< GrapplingEffort.regeneration_rate(ratings) * 0.5
+		),
+		"holding a position recovers far less than standing apart"
+	)
 
 
 func _test_reversal_chance() -> void:
 	var brain: OpponentBrain = _seeded_brain(2)
 	for _i: int in range(30):
 		var chance: float = brain.reversal_chance(_ratings(60.0), _ratings(60.0))
-		_expect(is_zero_approx(chance) or is_equal_approx(chance, 0.18), "level 2 TRR is 0 or 30%% of sweep: %f" % chance)
+		_expect(
+			is_zero_approx(chance) or is_equal_approx(chance, 0.18),
+			"level 2 TRR is 0 or 30%% of sweep: %f" % chance
+		)
 
 
 func _test_slot_choice() -> void:
 	var brain: OpponentBrain = _seeded_brain(2)
 	var hold: Dictionary = {"escape": {}}
-	_expect(brain.choose_slot(hold, "SUBMIT_RNC", _ratings(50.0), 0.9, 0.5) == "", "fresh attacker never releases its hold")
-	_expect(brain.choose_slot(hold, "SUBMIT_RNC", _ratings(50.0), 0.1, 0.5) == "escape", "spent attacker releases")
-	_expect(brain.choose_slot({}, "GROUND_MOUNT", _ratings(50.0), 1.0, 1.0) == "", "no routes, no action")
+	_expect(
+		brain.choose_slot(hold, "SUBMIT_RNC", _ratings(50.0), 0.9, 0.5) == "",
+		"fresh attacker never releases its hold"
+	)
+	_expect(
+		brain.choose_slot(hold, "SUBMIT_RNC", _ratings(50.0), 0.1, 0.5) == "escape",
+		"spent attacker releases"
+	)
+	_expect(
+		brain.choose_slot({}, "GROUND_MOUNT", _ratings(50.0), 1.0, 1.0) == "",
+		"no routes, no action"
+	)
 	var fresh: float = brain.submission_weight(_ratings(50.0), 0.8, 0.8)
-	_expect(is_equal_approx(brain.submission_weight(_ratings(50.0), 0.8, 0.2), (fresh + 30.0 * 0.75) * 2.0), "tired target doubles submit weight")
+	_expect(
+		is_equal_approx(
+			brain.submission_weight(_ratings(50.0), 0.8, 0.2), (fresh + 30.0 * 0.75) * 2.0
+		),
+		"tired target doubles submit weight"
+	)
 
 
 func _test_repertoire_grows_with_level() -> void:
@@ -104,9 +178,21 @@ func _test_repertoire_grows_with_level() -> void:
 		routes["cmd%d" % (1001 + index)] = {}
 	var easy: int = _seeded_brain(0).known_slots(routes, "GROUND_MOUNT").size()
 	var hard: int = _seeded_brain(3).known_slots(routes, "GROUND_MOUNT").size()
-	_expect(easy < hard and hard <= 40, "level 3 knows more techniques (%d) than level 0 (%d)" % [hard, easy])
-	_expect(_seeded_brain(0).known_slots({"minor": {}}, "NEUTRAL").size() == 1, "a lone technique is always available")
-	_expect(_seeded_brain(0).known_slots(routes, "GROUND_MOUNT") == _seeded_brain(0, 99).known_slots(routes, "GROUND_MOUNT"), "repertoire is stable across bouts")
+	_expect(
+		easy < hard and hard <= 40,
+		"level 3 knows more techniques (%d) than level 0 (%d)" % [hard, easy]
+	)
+	_expect(
+		_seeded_brain(0).known_slots({"minor": {}}, "NEUTRAL").size() == 1,
+		"a lone technique is always available"
+	)
+	_expect(
+		(
+			_seeded_brain(0).known_slots(routes, "GROUND_MOUNT")
+			== _seeded_brain(0, 99).known_slots(routes, "GROUND_MOUNT")
+		),
+		"repertoire is stable across bouts"
+	)
 
 
 func _reset_position(state: String, blue: String = "A") -> void:
@@ -139,25 +225,43 @@ func _test_red_standing_action() -> void:
 	_expect(_arena.fighter_b.current_clip() == "FB052_00_A", "red plays the initiator track")
 	_expect(_arena.fighter_a.current_clip() == "FB052_00_B", "blue plays the reaction track")
 	_finish_clip()
-	_expect(_arena.state_machine.current_state == "CLINCH_OVERUNDER", "red entry reaches the clinch")
+	_expect(
+		_arena.state_machine.current_state == "CLINCH_OVERUNDER", "red entry reaches the clinch"
+	)
 	_expect(_arena.blue_track == "B", "blue takes the other track after red acts")
-	_expect(_arena.state_machine.stamina_a.current == 100.0, "red's action costs only red's stamina")
+	_expect(
+		_arena.state_machine.stamina_a.current == 100.0, "red's action costs only red's stamina"
+	)
 
 
 func _test_red_submission_and_escape() -> void:
 	_reset_position("GROUND_MOUNT", "B")
 	_arena.trigger_red_action("sub")
-	_expect(_arena.submission_by_red and not _arena.contest.player_is_attacker, "player defends red's submission")
+	_expect(
+		_arena.submission_by_red and not _arena.contest.player_is_attacker,
+		"player defends red's submission"
+	)
 	_finish_clip()
-	_expect(_arena.state_machine.current_state == "SUBMIT_KATAGATAME_MOUNT", "red locks the submission")
+	_expect(
+		_arena.state_machine.current_state == "SUBMIT_KATAGATAME_MOUNT", "red locks the submission"
+	)
 	_expect(_arena.fighter_b.current_clip() == "LC000_00_A", "red holds the attacker track")
-	_expect(not _arena.routes_for(_arena.state_machine.current_state).has("escape"), "caught player cannot release red's hold")
+	_expect(
+		not _arena.routes_for(_arena.state_machine.current_state).has("escape"),
+		"caught player cannot release red's hold"
+	)
 	_arena._trigger_action("escape")
 	_expect(not _arena.is_transitioning, "player escape button does nothing in red's hold")
 	_arena._trigger_action("escape", Vector2.ZERO, true)
-	_expect(_arena.is_transitioning and _arena.active_clip == "LC070_00", "contest escape releases red's hold")
+	_expect(
+		_arena.is_transitioning and _arena.active_clip == "LC070_00",
+		"contest escape releases red's hold"
+	)
 	_finish_clip()
-	_expect(_arena.state_machine.current_state == "GROUND_MOUNT" and _arena.blue_track == "B", "red keeps the mount after release")
+	_expect(
+		_arena.state_machine.current_state == "GROUND_MOUNT" and _arena.blue_track == "B",
+		"red keeps the mount after release"
+	)
 
 
 func _test_player_defends_red_transition() -> void:
@@ -168,7 +272,10 @@ func _test_player_defends_red_transition() -> void:
 	_arena.transition_frames = 6
 	_expect(_arena.defense_window_open(), "player's defense window opens on red's transition")
 	_arena._defend_active_transition()
-	_expect(not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL", "player block keeps side control")
+	_expect(
+		not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL",
+		"player block keeps side control"
+	)
 	_expect(_arena.state_machine.stamina_a.current < 100.0, "blocking costs blue's stamina")
 
 
@@ -176,9 +283,15 @@ func _test_red_takedown_sprawled_by_player() -> void:
 	_reset_position("NEUTRAL")
 	_arena.trigger_red_action("takedown")
 	_arena._defend_active_transition()
-	_expect(_arena.active_clip == "MC101_00" and _arena.fighter_a.current_clip() == "MC101_00_A", "blue sprawls on top of red's shot")
+	_expect(
+		_arena.active_clip == "MC101_00" and _arena.fighter_a.current_clip() == "MC101_00_A",
+		"blue sprawls on top of red's shot"
+	)
 	_finish_clip()
-	_expect(_arena.state_machine.current_state == "GROUND_SPRAWLNORMAL" and _arena.blue_track == "A", "blue controls the front headlock")
+	_expect(
+		_arena.state_machine.current_state == "GROUND_SPRAWLNORMAL" and _arena.blue_track == "A",
+		"blue controls the front headlock"
+	)
 
 
 func _test_cpu_blocks_blue_transition() -> void:
@@ -192,7 +305,10 @@ func _test_cpu_blocks_blue_transition() -> void:
 		driver.tick(1.0 / 60.0)
 		if not _arena.is_transitioning:
 			break
-	_expect(not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL", "dominant CPU blocks blue's pass")
+	_expect(
+		not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL",
+		"dominant CPU blocks blue's pass"
+	)
 	_expect(_arena.state_machine.stamina_b.current < 100.0, "CPU block costs red's stamina")
 	_arena.attributes_a = GrapplingAttributes.new()
 	_arena.attributes_b = GrapplingAttributes.new()
@@ -205,7 +321,9 @@ func _test_cpu_acts_alone() -> void:
 		driver.tick(1.0 / 60.0)
 		if _arena.is_transitioning:
 			break
-	_expect(_arena.is_transitioning and _arena.transition_by_red, "CPU starts an action after thinking")
+	_expect(
+		_arena.is_transitioning and _arena.transition_by_red, "CPU starts an action after thinking"
+	)
 
 
 func _test_cpu_closes_distance() -> void:
@@ -216,4 +334,10 @@ func _test_cpu_closes_distance() -> void:
 	for _frame: int in range(90):
 		driver.tick(1.0 / 60.0)
 		_arena.fighter_b.advance_pose(1.0 / 60.0)
-	_expect(_arena._fighter_distance_m() < before - 0.5, "CPU walks toward a distant player (%.2f -> %.2f m)" % [before, _arena._fighter_distance_m()])
+	_expect(
+		_arena._fighter_distance_m() < before - 0.5,
+		(
+			"CPU walks toward a distant player (%.2f -> %.2f m)"
+			% [before, _arena._fighter_distance_m()]
+		)
+	)

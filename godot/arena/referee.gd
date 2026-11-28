@@ -7,11 +7,14 @@ extends Node3D
 ## clips are in place; the code moves him (docs/sfx_juiz.md). Gestures follow
 ## RefereeGestures: JA400 at the start, the stoppage when a submission ends the
 ## bout (after walking to the stoppage spot) and the winner announcement.
+## After the stoppage he stands between the fighters (STAND); BoutCeremony
+## places him for the announcement and freezes him during the replay (hold).
 ## The original referee model is a parametric character (chara/990-991 .prm +
-## accessories), not decoded yet: the fighter mesh with a dark tint stands in.
+## accessories), not decoded yet: the fighter mesh stands in, dressed by
+## RefereeOutfit in a black T-shirt, black trousers and black socks.
 ## Example: Referee.create(arena) -> node already added under `arena`.
 
-enum Phase { START, FOLLOW, STOPPAGE, ANNOUNCE }
+enum Phase { START, FOLLOW, STOPPAGE, STAND, ANNOUNCE }
 
 const LIBRARY_PATH: String = "res://assets/referee/referee.res"
 const REFD_PATH: String = "res://assets/referee/refd.json"
@@ -21,18 +24,32 @@ const WALK_CLIP_FORMAT: String = "JA050_%02d_A"
 ## Prototype values (the original speed constants are not decoded yet).
 const WALK_SPEED_MPS: float = 1.2
 const ARRIVE_M: float = 0.15
-const RETARGET_SECONDS: float = 0.5
+const RETARGET_SECONDS: float = 1.0
 const TURN_RATE: float = 6.0
 const AREA_MARGIN_M: float = 0.4
 const START_POSITION: Vector3 = Vector3(3.0, 0.0, 0.0)
 const TINT: Color = Color(0.08, 0.08, 0.09)
 ## Stoppage walk speed (prototype: the original speed constants are not decoded).
 const RUSH_SPEED_MPS: float = 2.4
+## Keep the current spot while every body is at least KEEP_MIN_M away and the
+## fight's middle within KEEP_MAX_M (prototype hysteresis).
+const KEEP_MIN_M: float = 1.0
+const KEEP_MAX_M: float = 3.6
+## Walking clearance around the fighters' bodies (prototype).
+const BODY_CLEARANCE_M: float = 0.75
+## Event 212 in the stoppage gestures (~frame 40-43 at 60 fps).
+const STOP_TOUCH_SEC: float = 0.72
 
 var rig: FighterRig
 var phase: Phase = Phase.START
 var arena: GrapplingArena
 var target: Vector2 = Vector2(START_POSITION.x, START_POSITION.z)
+## BoutCeremony drives the rig directly (replay playback): no logic, no sampling.
+var hold: bool = false
+## STAND: where to wait and which way to face (Vector2.ZERO = face the fighters).
+var stand_target: Vector2 = Vector2.ZERO
+var stand_facing: Vector2 = Vector2.ZERO
+var _stand_given: bool = false
 var _queue: PackedStringArray = PackedStringArray()
 var _was_finished: bool = false
 var _spot_found: bool = false
@@ -61,28 +78,34 @@ func _ready() -> void:
 	rig.name = "RefereeRig"
 	add_child(rig)
 	rig.setup(TINT)
+	RefereeOutfit.apply(rig)
 	ExtraMotion.install(rig, LIBRARY_PATH)
 	rig.clip_finished.connect(_on_clip_finished)
 	_perform(PackedStringArray([RefereeGestures.START]))
 
 
 func _physics_process(delta: float) -> void:
-	if arena == null or arena.fighter_a == null:
+	if arena == null or arena.fighter_a == null or hold:
 		return
 	_watch_bout()
 	if phase == Phase.FOLLOW:
 		_retarget_left -= delta
 		if _retarget_left <= 0.0:
 			_retarget_left = RETARGET_SECONDS
-			target = pick_target()
+			target = follow_target()
 		_step(delta, WALK_SPEED_MPS)
 	elif phase == Phase.STOPPAGE and _queue.size() > 0 and rig.current_clip() != _queue[0]:
 		_step(delta, RUSH_SPEED_MPS)
 		if _floor(global_position).distance_to(target) <= ARRIVE_M:
 			rig.play_clip(_queue[0], false, 0.15)
+	elif phase == Phase.STAND:
+		_stand(delta)
 	else:
 		_face_fighters(delta)
 	rig.advance_pose(delta)
+	# Touching is the gesture itself during the stoppage and the hand raise.
+	if phase == Phase.FOLLOW or phase == Phase.STAND or phase == Phase.START:
+		_push_out_of_fighters()
 
 
 func _watch_bout() -> void:
@@ -90,22 +113,17 @@ func _watch_bout() -> void:
 	if finished and not _was_finished:
 		_begin_stoppage()
 	elif not finished and _was_finished:
-		_queue.clear()
-		phase = Phase.FOLLOW
+		release()
 	_was_finished = finished
 
 
 func _begin_stoppage() -> void:
 	## Submission ended the bout: walk to the stoppage spot, then gesture.
-	## A decision skips the stoppage and goes to the winner announcement
-	## (0x82e94378 phase 10); a draw announces nobody.
-	if arena.finish_method == "decision":
-		phase = Phase.ANNOUNCE
-		_perform(PackedStringArray([RefereeGestures.announce(_winner_local())]))
-		return
-	if arena.finish_method == "draw":
+	## A decision or a draw skips the stoppage: he steps between the fighters
+	## and BoutCeremony calls announce() later (0x82e94378 phase 10).
+	if arena.finish_method == "decision" or arena.finish_method == "draw":
 		_queue.clear()
-		phase = Phase.ANNOUNCE
+		_enter_stand()
 		return
 	var code: String = RefereePositioning.code_for(
 		arena.state_machine.current_state, _table, _state_codes
@@ -132,8 +150,7 @@ func _on_clip_finished(clip: String) -> void:
 		rig.play_clip(_queue[0], false, 0.15)
 		return
 	if phase == Phase.STOPPAGE:
-		phase = Phase.ANNOUNCE
-		_perform(PackedStringArray([RefereeGestures.announce(_winner_local())]))
+		_enter_stand()
 		return
 	rig.play_clip(IDLE_CLIP, true)
 	if phase == Phase.START:
@@ -143,6 +160,114 @@ func _on_clip_finished(clip: String) -> void:
 func _winner_local() -> Vector3:
 	var winner: FighterRig = arena.fighter_b if arena.winner_red else arena.fighter_a
 	return global_transform.affine_inverse() * winner.get_bip_world_position()
+
+
+func _enter_stand() -> void:
+	phase = Phase.STAND
+	_stand_given = false
+	rig.play_clip(IDLE_CLIP, true, 0.3)
+
+
+func stoppage_signalled() -> bool:
+	## True once the stoppage gesture reached the moment he steps in on the
+	## fighters (YATR event 212: JA417 frame 43, JA404 frame 40, JA412 frame 40).
+	if phase != Phase.STOPPAGE:
+		return true
+	return (
+		not _queue.is_empty()
+		and rig.current_clip() == _queue[0]
+		and rig.current_position() >= STOP_TOUCH_SEC
+	)
+
+
+func stand_at(point: Vector2, facing: Vector2 = Vector2.ZERO) -> void:
+	## Ceremony: walk to `point` and wait facing `facing` (zero = the fighters).
+	phase = Phase.STAND
+	stand_target = point
+	stand_facing = facing
+	_stand_given = true
+
+
+func place(point: Vector2, facing: Vector2) -> void:
+	## Ceremony: appear at `point` facing `facing` (announcement line-up).
+	global_position = Vector3(point.x, global_position.y, point.y)
+	global_basis = Basis(Vector3.UP, atan2(facing.x, facing.y))
+	stand_target = point
+	stand_facing = facing
+	_stand_given = true
+	phase = Phase.STAND
+	rig.play_clip(IDLE_CLIP, true, 0.0)
+
+
+func announce() -> String:
+	## Raise the winner's hand (JA408 left / JA409 right by the winner's side).
+	var clip: String = RefereeGestures.announce(_winner_local())
+	phase = Phase.ANNOUNCE
+	_perform(PackedStringArray([clip]))
+	return clip
+
+
+func release() -> void:
+	## Back to following the bout (new bout / restart).
+	hold = false
+	_queue.clear()
+	_stand_given = false
+	phase = Phase.FOLLOW
+
+
+func _stand(delta: float) -> void:
+	if not _stand_given:
+		stand_target = (
+			(
+				_floor(arena.fighter_a.get_bip_world_position())
+				+ _floor(arena.fighter_b.get_bip_world_position())
+			)
+			* 0.5
+		)
+	var here: Vector2 = _floor(global_position)
+	var to_target: Vector2 = stand_target - here
+	if to_target.length() > ARRIVE_M:
+		var heading: Vector2 = RefereePositioning.steer(
+			here, stand_target, _bodies(), BODY_CLEARANCE_M
+		)
+		var travel: Vector2 = heading * minf(WALK_SPEED_MPS * delta, to_target.length())
+		global_position += Vector3(travel.x, 0.0, travel.y)
+		var local: Vector3 = global_basis.inverse() * Vector3(to_target.x, 0.0, to_target.y)
+		rig.play_clip(WALK_CLIP_FORMAT % RefereePositioning.walk_direction_index(local), true)
+	else:
+		rig.play_clip(IDLE_CLIP, true)
+	if stand_facing != Vector2.ZERO:
+		_face(stand_facing, delta)
+	else:
+		_face_fighters(delta)
+
+
+func follow_target() -> Vector2:
+	## Stay put while the current spot still works (operator 27/11/2026: he
+	## walked far too much chasing the nearest candidate every half second).
+	var here: Vector2 = _floor(global_position)
+	var camera: Vector2 = (
+		_floor(arena.fight_camera.global_position) if arena.fight_camera != null else Vector2.ZERO
+	)
+	if spot_still_good(here, _bodies(), camera):
+		return here
+	return pick_target()
+
+
+static func spot_still_good(here: Vector2, bodies: Array[Vector2], camera: Vector2) -> bool:
+	## Clear of every body, close enough to see the action, inside the area and
+	## not standing between the camera and the fight.
+	if not inside_area(here) or bodies.is_empty():
+		return false
+	var middle: Vector2 = Vector2.ZERO
+	var nearest: float = INF
+	for body: Vector2 in bodies:
+		middle += body / bodies.size()
+		nearest = minf(nearest, here.distance_to(body))
+	if nearest < KEEP_MIN_M or here.distance_to(middle) > KEEP_MAX_M:
+		return false
+	var to_camera: Vector2 = camera - middle
+	return to_camera.length() < 0.001 or (here - middle).dot(to_camera.normalized()) <= 0.5
 
 
 func pick_target() -> Vector2:
@@ -181,10 +306,40 @@ func _step(delta: float, speed: float) -> void:
 		if phase == Phase.FOLLOW:
 			rig.play_clip(_rest_clip(), true)
 		return
-	var travel: Vector2 = to_target.limit_length(speed * delta)
+	var heading: Vector2 = RefereePositioning.steer(here, target, _bodies(), BODY_CLEARANCE_M)
+	var travel: Vector2 = heading * minf(speed * delta, to_target.length())
 	global_position += Vector3(travel.x, 0.0, travel.y)
 	var local: Vector3 = global_basis.inverse() * Vector3(to_target.x, 0.0, to_target.y)
 	rig.play_clip(WALK_CLIP_FORMAT % RefereePositioning.walk_direction_index(local), true)
+
+
+func _bodies() -> Array[Vector2]:
+	## Floor points of both fighters' bodies (pelvis and head: a fighter on the
+	## ground spans ~1 m) the referee walks around.
+	var points: Array[Vector2] = []
+	for fighter: FighterRig in [arena.fighter_a, arena.fighter_b]:
+		points.append(_floor(fighter.get_pelvis_world_position()))
+		points.append(_floor(fighter.get_head_world_position()))
+	return points
+
+
+func _push_out_of_fighters() -> void:
+	## Hard contact: the referee's detailed hull never enters a fighter's; only
+	## the referee moves (the fight is never displaced by him).
+	var own: Array[Vector4] = FighterSeparation.spheres(rig, false)
+	for _pass: int in range(3):
+		for fighter: FighterRig in [arena.fighter_a, arena.fighter_b]:
+			var away: Vector2 = (
+				_floor(global_position) - _floor(fighter.get_pelvis_world_position())
+			)
+			if away.length() < 0.01:
+				away = Vector2(1.0, 0.0)
+			var push: Vector3 = FighterSeparation.deepest_any(
+				own, FighterSeparation.spheres(fighter, false), away
+			)
+			if push != Vector3.ZERO:
+				global_position += push
+				own = FighterSeparation.spheres(rig, false)
 
 
 func _rest_clip() -> String:

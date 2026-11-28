@@ -1,3 +1,74 @@
+# Retomada — bowl UFC BJJ, bermudas, transições, relógio e juiz parado (27/11/2026)
+
+- **Bowl** ([arena_bowl.md](arena_bowl.md#visual-do-ufc-bjj-27112026)): visual da foto de
+  referência, com tatame azul-claro, octógono vermelho, Fight Pass no centro, 8 logos de
+  patrocinadores nas rampas, cortinas pretas, colunas de luz e telão UFC BJJ.
+- **Bermudas:** ajustadas à coxa (`RefereeOutfit.fit_trunks`), para não atravessarem o outro.
+- **Transições:** mistura de 0,45 s e clipes a 85% da velocidade.
+- **Relógio:** 5:00 mostrados correm 2,5× mais rápido (`clock_scale`).
+- **Juiz:** fica parado enquanto o ponto atual serve.
+
+# Retomada — corpos e juiz sem atravessar, calça reta (27/11/2026)
+
+- **Detalhes:** [desempenho_corpos.md](desempenho_corpos.md), seção "Segunda rodada".
+- **Corpos:** membros não entram além de metade do raio do núcleo do outro. Penetração
+  funda em transições: de 12,6% para 2% dos quadros.
+- **Juiz:**
+  - REA: candidatos filtrados por lado (`0x82cbbcd8`/`0x82e80770`) e YCX carregados por
+    `0x82bd0370`;
+  - prefere não cruzar o eixo, desvia dos corpos e é empurrado para fora deles
+    (≤ 3 mm medidos).
+- **Calça:** o short vira a parte de cima da calça, encaixado ao raio medido da coxa.
+
+# Retomada — 60 FPS, corpos, calça do juiz, arena em volta e estilo único (27/11/2026)
+
+- **Desempenho** ([desempenho_corpos.md](desempenho_corpos.md)):
+  - mistura de pose só nos 24 ossos animados;
+  - sem `Area3D` por osso;
+  - catálogo e sons pré-carregados;
+  - física da arena de 3,15 para 1,41 ms; pior quadro de 198 para 18 ms.
+- **Corpos:** `FighterSeparation` com o casco `detailed_42` do YCX (em pé: todas as
+  esferas; engajados: núcleo, com 3 cm de tolerância). O reinício encaixa direto,
+  sem mistura.
+- **Juiz:** calça afinando por osso, com o short escondido por dentro.
+- **Arena:** 7 blocos de cadeiras em volta do bowl (105). Torcida quase muda:
+  −42 dB, reações só nos lances grandes.
+- **Estilo:** minigame de finalização e menu Start no visual do HUD.
+- **Testes:** `run_body_tests` (7) no `./tools/test`.
+
+# Retomada — estamina original por round, IA cansada, menu e ajustes de cena (27/11/2026)
+
+- **Estamina** ([estamina_rounds.md](estamina_rounds.md)):
+  - o teto se gasta com a erosão original (`0x82c79db8`, `C007` 0,2, razão por técnica
+    do catálogo);
+  - gastar além de zero tira do teto, com piso de 30% (`C005`);
+  - entre rounds volta só parte (`0x82c7b668`: 50% do perdido + 1,3·A·B·C);
+  - parâmetros em `static_x:sys/prtb` → `0x83576fd0`.
+- **IA:** descansa quando cansada, pensa mais devagar e quase não defende vazia. Em
+  contato a recuperação é de 30%.
+- **Menu Start:** Cross/A no `ui_accept` e Circle/B no `ui_cancel`. O Godot 4 não tem
+  botões de controle nessas ações por padrão.
+- **Cena:**
+  - corners de pé num degrau atrás da borda do bowl;
+  - 90 cadeiras espaçadas;
+  - torcida a −34 dB;
+  - HUD de transmissão embaixo.
+
+# Retomada — pós-luta, corners, HUD de transmissão e torcida menor (27/11/2026)
+
+- **Detalhes:** [cerimonia_pos_luta.md](cerimonia_pos_luta.md).
+- **Pós-luta (`BoutCeremony`):** parada, separação (`JB101`), comemoração (`JB05x`/`JB15x`),
+  replay da finalização (`ReplayRecorder`, 0,6×) e o juiz levantando a mão do vencedor
+  (`JA408`/`JA409` + `TwoBoneIK3D`). Clipes originais `common_9.mpc` `J/B`
+  (preset `ceremony`).
+- **Juiz:** camiseta, calça e meia pretas (`RefereeOutfit`). `JA408` levanta a mão esquerda
+  (+X), medido; o mapeamento anterior estava invertido.
+- **Corners (`CornerTeam`):** 3 por lutador na borda do bowl, com camisa da cor do corner.
+- **HUD (`ScoreboardHud`):** layout da transmissão UFC BJJ, com o logo do operador, a fonte
+  Barlow Semi Condensed (OFL) e as bandeiras do flag-icons.
+- **Torcida:** cerca de 20% das cadeiras (frente 45% → fundo 6%), leito a −27 dB.
+- **Testes:** `run_ceremony_tests` (64) no `./tools/test`.
+
 # Retomada — regras UFC BJJ, rounds e menu Start (27/11/2026)
 
 - **Detalhes:** [regras_ufc_bjj.md](regras_ufc_bjj.md).

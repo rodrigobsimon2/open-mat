@@ -9,6 +9,7 @@ python3 -m tools.export_paired_motion_library guard_pull
 python3 -m tools.export_paired_motion_library guard_attacks
 python3 -m tools.export_paired_motion_library single_leg
 python3 -m tools.export_paired_motion_library referee --output-dir godot/assets/referee
+python3 -m tools.export_paired_motion_library ceremony
 python3 -m tools.export_paired_motion_library original_graph   # after tools.original_commands
 """
 
@@ -84,15 +85,26 @@ REFEREE_CLIPS: tuple[str, ...] = (
     "JA400_00", "JA404_00", "JA408_00", "JA409_00", "JA410_00",
     "JA411_00", "JA412_00", "JA416_00", "JA417_00", "JA418_00",
 )
+# Post-bout ceremony (common_9.mpc J/B, single track A; sys/acno 900-919):
+# acms 104 = JB000/JB001 standing settle (guard -> hands down), JB05x and JB15x
+# celebrations (arms raised, some walk up to 3 m back); acms 105 = JB10x walks
+# (JB101 steps 1.55 m back = return to the corner). Rendered 27/11/2026.
+CEREMONY_CLIPS: tuple[str, ...] = (
+    "JB000_00", "JB001_00",
+    "JB050_00", "JB050_01", "JB051_00", "JB052_00", "JB053_00", "JB054_00", "JB055_00", "JB056_00",
+    "JB100_00", "JB101_00", "JB102_00", "JB102_01", "JB103_00",
+    "JB150_00", "JB151_00", "JB153_00", "JB154_00", "JB155_00",
+)
 # Presets whose leaves have only track A (the root-motion footwork experiment
 # of 24/11/2026 was replaced by procedural stance steps).
-SOLO_PRESETS: frozenset[str] = frozenset({"referee"})
+SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony"})
 PRESETS: dict[str, tuple[str, ...]] = {
     "single_leg": SINGLE_LEG_CLIPS,
     "leg_locks": LEG_LOCK_CLIPS,
     "guard_pull": GUARD_PULL_CLIPS,
     "guard_attacks": GUARD_ATTACK_CLIPS,
     "referee": REFEREE_CLIPS,
+    "ceremony": CEREMONY_CLIPS,
 }
 
 

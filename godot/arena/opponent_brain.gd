@@ -20,6 +20,15 @@ const LEVEL_DEFENSE_SCALE: Array[float] = [0.30, 0.50, 0.70, 0.85, 1.0]
 const LEVEL_REPERTOIRE: Array[float] = [0.20, 0.35, 0.65, 0.89, 0.86]
 const TRANSITION_WEIGHT: float = 100.0  # most GrdAction leaves weigh 100
 const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth"]
+## Fatigue (prototype, operator 27/11/2026: "even without energy he does
+## everything"): a tired CPU rests instead of attacking, thinks slower and
+## defends less. Stamina ratio where it stops acting / acts at full rate.
+const REST_RATIO: float = 0.08
+const FRESH_RATIO: float = 0.5
+## Think time multiplier when empty (1.0 when fresh).
+const TIRED_THINK_SCALE: float = 3.0
+## Block chance multiplier at zero stamina (1.0 when fresh).
+const TIRED_BLOCK_SCALE: float = 0.05
 
 var level: int = 2
 var rng: RandomNumberGenerator
@@ -35,12 +44,21 @@ static func level_enabled(mask: int, com_level: int) -> bool:
 	return ((1 << (5 - clampi(com_level, 0, 5))) & mask) != 0
 
 
-func think_frames() -> int:
-	## Frames before the next own action (WaitAttack + DifficultyWait).
+func think_frames(own_ratio: float = 1.0) -> int:
+	## Frames before the next own action (WaitAttack + DifficultyWait), longer
+	## when tired.
 	var wait: int = rng.randi_range(0, ATTACK_WAIT_FRAMES - 1)
 	if wait <= level * 20:
 		wait = 0
-	return maxi(MIN_THINK_FRAMES, wait + LEVEL_EXTRA_WAIT[level])
+	var fatigue: float = clampf(own_ratio / FRESH_RATIO, 0.0, 1.0)
+	var frames: int = maxi(MIN_THINK_FRAMES, wait + LEVEL_EXTRA_WAIT[level])
+	return roundi(frames * lerpf(TIRED_THINK_SCALE, 1.0, fatigue))
+
+
+static func act_chance(own_ratio: float) -> float:
+	## Chance to act on a think tick: ~0 when spent (it rests to recover),
+	## 1 from FRESH_RATIO up.
+	return smoothstep(REST_RATIO, FRESH_RATIO, clampf(own_ratio, 0.0, 1.0))
 
 
 func reaction_frames(defender: GrapplingAttributes) -> int:
@@ -49,14 +67,23 @@ func reaction_frames(defender: GrapplingAttributes) -> int:
 	return roundi(sway) + rng.randi_range(0, 5 - level)
 
 
-func block_chance(defender: GrapplingAttributes, attacker: GrapplingAttributes, defender_ratio: float, reaction: int) -> float:
+func block_chance(
+	defender: GrapplingAttributes,
+	attacker: GrapplingAttributes,
+	defender_ratio: float,
+	reaction: int
+) -> float:
 	## TRB_Ctr: contested roll keeps the full rate, otherwise 80%; fast reactions boost.
 	var defense: float = defender.transition_defense_score() * 100.0
 	var offense: float = attacker.transition_attack_score() * 100.0
-	var rate: float = defense if _contest(defense * 2.0 - offense, offense * 2.0 - defense) else defense * 0.8
+	var rate: float = (
+		defense if _contest(defense * 2.0 - offense, offense * 2.0 - defense) else defense * 0.8
+	)
 	if reaction <= 10:
 		rate *= 1.5 if level >= 3 and reaction <= 4 else 1.2
-	rate *= lerpf(0.5, 1.0, clampf(defender_ratio, 0.0, 1.0)) * LEVEL_DEFENSE_SCALE[level]
+	rate *= (
+		lerpf(TIRED_BLOCK_SCALE, 1.0, clampf(defender_ratio, 0.0, 1.0)) * LEVEL_DEFENSE_SCALE[level]
+	)
 	return clampf(rate, 0.0, 100.0) / 100.0
 
 
@@ -71,7 +98,13 @@ func reversal_chance(defender: GrapplingAttributes, attacker: GrapplingAttribute
 	return sweep * 0.1 / 100.0 if level >= 4 else 0.0
 
 
-func choose_slot(routes: Dictionary, state: String, own: GrapplingAttributes, own_ratio: float, target_ratio: float) -> String:
+func choose_slot(
+	routes: Dictionary,
+	state: String,
+	own: GrapplingAttributes,
+	own_ratio: float,
+	target_ratio: float
+) -> String:
 	## Weighted roulette (0x82d938f0) over the slots the red role can play now.
 	var slots: Array[String] = []
 	var weights: Array[float] = []
@@ -96,7 +129,9 @@ func known_slots(routes: Dictionary, state: String) -> Array[String]:
 	return known
 
 
-func slot_weight(slot: String, state: String, own: GrapplingAttributes, own_ratio: float, target_ratio: float) -> float:
+func slot_weight(
+	slot: String, state: String, own: GrapplingAttributes, own_ratio: float, target_ratio: float
+) -> float:
 	## Submissions follow StandardSubmittion's submit_cons; releases only when spent.
 	if slot == "escape" and state.begins_with("SUBMIT_"):
 		return TRANSITION_WEIGHT if own_ratio < 0.15 else 0.0
@@ -116,7 +151,9 @@ func standing_plan() -> Vector3:
 	## C1_BJJ: range Random(20)+100 cm, Act 210/211 for 30..120 frames.
 	## Returns (range_m, lateral sign: 0 press / ±1 circle, frames).
 	var frames: int = [30, 60, 90, 120][rng.randi_range(0, 3)]
-	var lateral: float = 0.0 if rng.randi_range(0, 1) == 0 else (1.0 if rng.randi_range(0, 1) == 0 else -1.0)
+	var lateral: float = (
+		0.0 if rng.randi_range(0, 1) == 0 else (1.0 if rng.randi_range(0, 1) == 0 else -1.0)
+	)
 	return Vector3((rng.randi_range(0, 19) + 100) / 100.0, lateral, frames)
 
 

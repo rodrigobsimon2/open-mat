@@ -174,7 +174,13 @@ não foram ligadas: não há contatos Havok no protótipo.
 **Modelo.** `chara/998` é o cinegrafista; `970/971` são corpos-base nus.
 Os juízes parecem ser personagens paramétricos (`990/991.prm` + acessórios
 de `figacce.mpc`), ainda não montados. Por ora, o juiz usa a malha do
-lutador com tom escuro.
+lutador vestida por `RefereeOutfit` (27/11/2026, pedido do operador): camiseta
+preta de manga curta, calça preta e meia preta. A roupa é pintada por vértice a
+partir dos pesos dos ossos e afastada 1–3 cm na normal; a cintura é a malha do
+short, pintada de preto. Depois da correção do operador ("é uma calça"):
+- a espessura da calça segue os pesos dos ossos (coxa 4,8 cm, joelho 4 cm,
+  panturrilha 3,2 cm);
+- a malha do short entra 2,5 cm para dentro, e a barra dela fica escondida.
 
 ## Gestos do juiz (confirmado no código)
 
@@ -232,14 +238,17 @@ e as fases do `Referee`:
 - `STOPPAGE` começa no tapout (`bout_finished`): o juiz corre ao lugar
   escolhido e toca `JA417`, ou `JA404/JA412` → `JA410` sem lugar
   (`JA416` em `S26`);
-- `ANNOUNCE` toca `JA408/JA409` pelo lado do vencedor;
+- depois da parada (`STAND`) ele fica entre os lutadores; o anúncio
+  `JA408/JA409` vem da cerimônia ([cerimonia_pos_luta.md](cerimonia_pos_luta.md));
 - `reset_bout()` volta a `FOLLOW`.
 
 São 10 clipes novos no preset `referee`, 20 no total.
 
 **Inferências.**
-- Qual lado é `JA408` e qual é `JA409`: escolhi `JA409` para o vencedor à
-  direita (+X local). `0x82cb7468` não foi decodificada.
+- Qual lado é `JA408` e qual é `JA409`: `0x82cb7468` não foi decodificada.
+  Medido no rig em 27/11/2026: `JA408` levanta a mão **esquerda** do juiz para +X
+  local (mão a 1,55 m, 0,6 m ao lado, 1,0 m à frente) e `JA409` a direita para −X.
+  O vencedor em +X recebe `JA408`; o mapeamento anterior estava invertido.
 - O critério de "lugar achado": o `choose` do protótipo achou candidato
   válido.
 - A velocidade de corrida até a parada, 2,4 m/s, é do protótipo.

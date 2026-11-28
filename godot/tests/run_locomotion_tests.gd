@@ -142,7 +142,7 @@ func _test_no_helper_bone_drift() -> void:
 		_step(Vector2(cos(frame * 0.05), sin(frame * 0.05)))
 	_arena.turtle_side.side = -1
 	_arena._enter_idle_state("GROUND_BACKSIDECTRL")
-	for _frame: int in range(20):
+	for _frame: int in range(40):  # past the 0.45 s world-space blend
 		_step(Vector2.ZERO)
 	for rig: FighterRig in [_arena.fighter_a, _arena.fighter_b]:
 		var skeleton: Skeleton3D = rig.skeleton
@@ -189,4 +189,4 @@ func _inside_walls(fighter: FighterRig) -> bool:
 
 func _test_thin_bars() -> void:
 	for bar: StaminaBar in [_arena.stamina_hud.blue_bar, _arena.stamina_hud.red_bar]:
-		_expect(is_equal_approx(bar.size.y, 14.0), "stamina bar reduced to fourteen pixels")
+		_expect(is_equal_approx(bar.size.y, StaminaHud.BAR_HEIGHT), "thin stamina strip under the name panel")

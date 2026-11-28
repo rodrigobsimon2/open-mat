@@ -52,3 +52,41 @@ original (apótema 4,63 m, ≈ 30 pés como o cage do UFC; +44%), paredes de
 1,5 m subindo 0,90 m, borda até 6,43 m; estúdio, luzes e arquibancadas
 escalados (×1,44, 9 assentos por fileira, 4 fileiras). **Os lutadores ficam
 no centro plano** (não sobem as paredes): limite no pé da parede.
+
+## Visual do UFC BJJ (27/11/2026)
+
+Referência: foto do Bowl real enviada pelo operador. Os logos também vêm dele, em
+`godot/assets/venues/bowl/logos/`:
+- recortados e com o fundo transparente;
+- o xadrez desenhado no Hayabusa e no UFC BJJ foi removido pela cor;
+- o Fight Pass ganhou "FIGHT PASS" branco, como no tatame da foto;
+- há uma variante branca do UFC BJJ para o telão.
+
+Mudanças em `tools/build_bowl_arena.gd`:
+
+- **Cores:** tatame e rampas azul-claros (`#c6d8d9`/`#cfdfe0`), borda clara e face
+  externa escura.
+- **Centro:**
+  - octógono vermelho (apótema 3,0 m, faixa de 0,24 m);
+  - logo UFC Fight Pass com 3,4 m de largura, lido do lado da câmera da luta (+X);
+  - saíram a linha central e as marcas de início.
+- **Rampas:** um logo por face, curvado com o perfil da rampa e mapeado pelo
+  comprimento de arco. A base fica voltada para o centro, como na foto. Ordem
+  `RAMP_LOGOS`, a partir de +X:
+
+  | Face | Logo |
+  | --- | --- |
+  | +X | Hayabusa |
+  | +X+Z | UFC BJJ |
+  | +Z | Monster |
+  | −X+Z | Fuji Mats |
+  | −X | Hayabusa |
+  | −X−Z | UFC BJJ |
+  | −Z (entrada) | Anthropic |
+  | +X−Z | Monster |
+- **Estúdio:**
+  - paredes de cortina preta;
+  - colunas de luzes pontuais (um MultiMesh);
+  - telão com o UFC BJJ sobre o túnel;
+  - faixas vermelhas no túnel.
+- As cadeiras em volta continuam.

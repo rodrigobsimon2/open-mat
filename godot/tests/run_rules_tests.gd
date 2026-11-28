@@ -55,6 +55,7 @@ func _test_rulesets() -> void:
 	_expect(title.championship_rest_seconds == 120.0, "2-min rest before the championship round")
 	_expect(not regular.open_scoring and not title.open_scoring, "UFC BJJ scoring is closed")
 	_expect(BoutRules.named("unknown").id == "ufc_bjj", "unknown ruleset falls back to UFC BJJ")
+	_expect(regular.clock_scale > 1.0, "game clock runs faster than real time")
 
 
 func _test_criteria_order() -> void:
@@ -126,6 +127,7 @@ func _short_rules(title: bool) -> BoutRules:
 	rules.rest_seconds = 1.0
 	rules.championship_seconds = 2.0
 	rules.championship_rest_seconds = 1.0
+	rules.clock_scale = 1.0
 	return rules
 
 
@@ -249,12 +251,15 @@ func _test_pause_menu() -> void:
 	start.button_index = JOY_BUTTON_START
 	start.pressed = true
 	_expect(start.is_action(PauseMenu.ACTION), "Start button opens the menu")
+	var cross: InputEventJoypadButton = InputEventJoypadButton.new()
+	cross.button_index = JOY_BUTTON_A
+	var circle: InputEventJoypadButton = InputEventJoypadButton.new()
+	circle.button_index = JOY_BUTTON_B
+	_expect(cross.is_action(&"ui_accept"), "Cross/A presses the focused menu button")
+	_expect(circle.is_action(&"ui_cancel"), "Circle/B goes back in the menu")
 	menu.open()
 	_expect(paused and menu.visible, "menu pauses the bout")
-	_expect(
-		menu.buttons.size() == 3 and menu.buttons[0].text == "Resume",
-		"Resume, Restart, Moves"
-	)
+	_expect(menu.buttons.size() == 3 and menu.buttons[0].text == "RESUME", "Resume, Restart, Moves")
 	menu.choose(2)
 	_expect(
 		menu.moves_page.get_parent().visible and "Available moves" in menu.moves_label.text,

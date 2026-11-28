@@ -7,6 +7,10 @@ extends RefCounted
 var previous: Array[Transform3D] = []
 var elapsed: float = 0.0
 var duration: float = 0.0
+## Bones to blend, parents first (the clip-keyed ones; empty = all). The other
+## bones are unkeyed helpers that follow their parents: blending all ~170
+## re-wrote every global pose and cost up to ~10 ms per frame (27/11/2026).
+var bones: PackedInt32Array = PackedInt32Array()
 
 
 static func snapshot(skeleton: Skeleton3D) -> Array[Transform3D]:
@@ -31,8 +35,17 @@ func apply(skeleton: Skeleton3D, delta: float) -> void:
 		return
 	elapsed = minf(elapsed + delta, duration)
 	var weight: float = smoothstep(0.0, 1.0, elapsed / duration)
-	var target: Array[Transform3D] = snapshot(skeleton)
 	var inverse: Transform3D = skeleton.global_transform.affine_inverse()
-	for index: int in range(target.size()):
-		var mixed: Transform3D = previous[index].interpolate_with(target[index], weight)
+	var world: Transform3D = skeleton.global_transform
+	var order: PackedInt32Array = bones
+	if order.is_empty():
+		order = PackedInt32Array(range(skeleton.get_bone_count()))
+	# Read every target first: writing a parent changes its children's globals.
+	var targets: Array[Transform3D] = []
+	targets.resize(order.size())
+	for slot: int in range(order.size()):
+		targets[slot] = world * skeleton.get_bone_global_pose(order[slot])
+	for slot: int in range(order.size()):
+		var index: int = order[slot]
+		var mixed: Transform3D = previous[index].interpolate_with(targets[slot], weight)
 		skeleton.set_bone_global_pose(index, inverse * mixed)

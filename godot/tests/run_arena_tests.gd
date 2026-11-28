@@ -436,7 +436,7 @@ func _test_submission_tapout_and_reset() -> void:
 	_arena.submission_minigame.defender_angle_deg = 0.0
 	_arena._advance_submission(0.1)
 	_expect(_arena.bout_finished, "tapout ends bout")
-	_expect("TAPOUT" in _arena.submission_hud.status.text, "tapout displayed")
+	_expect("TAPOUT" in _arena.submission_hud.state_tag.text, "tapout displayed")
 	await process_frame
 	_expect(_arena.submission_hud.progress.value == 200.0, "meter reaches tapout endpoint")
 	_arena._trigger_action("escape")

@@ -12,7 +12,10 @@ const CLINCH_RANGE_M: float = 1.28
 ## alignment closes the remaining gap during the penetration step.
 const SHOT_RANGE_M: float = 1.80
 const MIN_BODY_SEPARATION_M: float = StandingLocomotion.BODY_DISTANCE_M
-const TRANSITION_BLEND_SEC: float = 0.30
+## Smoother, slightly slower techniques (operator 27/11/2026, UX): longer
+## world-space blend into each clip and paired transitions at 85% speed.
+const TRANSITION_BLEND_SEC: float = 0.45
+const TRANSITION_TIME_SCALE: float = 0.85
 const DEFENSE_WINDOW_FRAMES: int = 18
 
 const ROUTES: Script = preload("res://arena/grappling_routes.gd")
@@ -29,6 +32,12 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 @export var opponent_ai: bool = true
 ## Federation/event format (BoutRules.RULESETS); UFC BJJ by default.
 @export var ruleset: String = BoutRules.DEFAULT_RULESET
+## Bout card shown by the broadcast graphic (ScoreboardHud); fictional defaults.
+@export var blue_name: String = "Lucas Moraes"
+@export var blue_country: String = "br"
+@export var red_name: String = "Ryan Cole"
+@export var red_country: String = "us"
+@export var weight_class: String = "Lightweight / 155 lbs"
 
 var contest: SubmissionContest
 var stamina_hud: StaminaHud
@@ -45,6 +54,8 @@ var interval: bool = false
 ## Bout result: winner side and how ("submission", "decision", "draw").
 var winner_red: bool = false
 var finish_method: String = ""
+## Separation, celebration, replay and hand raise after the bout (BoutCeremony).
+var ceremony: BoutCeremony
 
 var state_machine: GrappleStateMachine = GrappleStateMachine.new()
 var input_buffer: InputRingBuffer = InputRingBuffer.new()
@@ -95,6 +106,9 @@ func _ready() -> void:
 	fighter_b.name = "FighterB"
 	grapple_anchor.add_child(fighter_b)
 	fighter_b.setup(Color(0.82, 0.22, 0.22))
+	# Fitted shorts: the wide board-shorts legs cut through the other body.
+	RefereeOutfit.fit_trunks(fighter_a, Color(0.18, 0.42, 0.82))
+	RefereeOutfit.fit_trunks(fighter_b, Color(0.82, 0.22, 0.22))
 	locomotion.setup(fighter_a, fighter_b)
 	opponent = OpponentDriver.new(self, OpponentBrain.new(opponent_level))
 	SubmissionFinish.install(fighter_a)
@@ -107,6 +121,7 @@ func _ready() -> void:
 
 	state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
 	state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
+	StaminaErosion.preload_catalog()  # no JSON parse on the first transition
 	submission_hud = SubmissionHud.new()
 	$CanvasLayer.add_child(submission_hud)
 	submission_hud.configure(submission_minigame)
@@ -125,6 +140,7 @@ func _ready() -> void:
 	fight_camera = $Camera3D as GrapplingCamera
 	fight_camera.setup(fighter_a, fighter_b)
 	MatchPresence.install(self)  # referee + original fight SFX (docs/sfx_juiz.md)
+	ceremony = BoutCeremony.create(self)  # after the referee (docs/cerimonia_pos_luta.md)
 	bout = BoutDirector.create(self, BoutRules.named(ruleset))  # rounds and judges (docs/regras_ufc_bjj.md)
 	PauseMenu.create(self)
 
@@ -138,22 +154,46 @@ func _physics_process(delta: float) -> void:
 		opponent.tick(delta)
 	if not is_transitioning:
 		mirror_prebake.step([fighter_a, fighter_b])
-	fighter_b.advance_pose(delta)
-	fighter_a.advance_pose(delta)
-	_clamp_fighters_above_tatame()
+	if ceremony != null and ceremony.replaying():
+		ceremony.step_replay(delta)  # recorded poses replace sampling and contact
+	else:
+		var pose_delta: float = delta * (TRANSITION_TIME_SCALE if is_transitioning else 1.0)
+		fighter_b.advance_pose(pose_delta)
+		fighter_a.advance_pose(pose_delta)
+		_separate_bodies()
+		_clamp_fighters_above_tatame()
+		if ceremony != null:
+			ceremony.record()
 	_advance_submission(delta)
 	fight_camera.advance(delta, state_machine.current_state, is_transitioning, bout_finished)
 	var engaged: bool = is_transitioning or submission_minigame.active or bout_finished
-	state_machine.stamina_a.regenerate(delta, GrapplingEffort.regeneration_rate(attributes_a, engaged))
-	state_machine.stamina_b.regenerate(delta, GrapplingEffort.regeneration_rate(attributes_b, engaged))
+	var contact: bool = state_machine.current_state != "NEUTRAL" and not interval
+	state_machine.stamina_a.regenerate(
+		delta, GrapplingEffort.regeneration_rate(attributes_a, engaged, contact)
+	)
+	state_machine.stamina_b.regenerate(
+		delta, GrapplingEffort.regeneration_rate(attributes_b, engaged, contact)
+	)
 	if bout != null:
 		bout.advance(delta)
 	_update_hud()
 
 
+func _separate_bodies() -> void:
+	## Detailed YCX hull (42 spheres): no body passing through the other.
+	var standing: bool = (
+		(state_machine.current_state == "NEUTRAL" and not is_transitioning)
+		or (ceremony != null and ceremony.fighters_apart())
+	)
+	FighterSeparation.resolve(fighter_a, fighter_b, standing)
+
+
 func _clamp_fighters_above_tatame() -> void:
 	# Limit first: the bowl floor height depends on where the pair ends up.
-	var apart: bool = state_machine.current_state == "NEUTRAL" and not is_transitioning
+	var apart: bool = (
+		(state_machine.current_state == "NEUTRAL" and not is_transitioning)
+		or (ceremony != null and ceremony.fighters_apart())
+	)
 	CageContact.constrain(fighter_a, fighter_b, grapple_anchor, apart)
 	fighter_a.position.y = 0.0
 	fighter_b.position.y = 0.0
@@ -283,7 +323,7 @@ func _defend_active_transition() -> void:
 	if pool.current < cost:
 		last_defense_msg = "%s is too tired to defend the transition." % who
 		return
-	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(defender, 0.005))
+	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(defender))
 	if pending_slot == "takedown" and (state_machine.current_state == "NEUTRAL" or state_machine.current_state.begins_with("CLINCH_")):
 		last_defense_msg = "SPRAWL! %s stuffed the takedown -> Front Headlock!" % who
 		pending_state = "GROUND_SPRAWLNORMAL"
@@ -333,7 +373,8 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 		if not by_red:
 			last_defense_msg = "Not enough stamina: %.1f; needs %.1f." % [pool.current, cost]
 		return
-	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(actor))
+	var erosion: float = StaminaErosion.ratio_for(clip, cur)  # original wdat+0x28 ratio
+	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(actor, erosion))
 	last_defense_msg = "Red: %s" % str(entry.get("label", slot)) if by_red else ""
 	if slot.begins_with("sub"):
 		_begin_contest(by_red)
@@ -475,7 +516,12 @@ func _advance_submission(delta: float) -> void:
 			last_defense_msg = "ESCAPE! %s escaped the submission." % ("You" if submission_by_red else "Red")
 	if submission_hud != null:
 		var player_attacks: bool = contest.player_is_attacker if contest != null else true
-		submission_hud.refresh(in_hold or bout_finished, player_attacks, "TAPOUT" if bout_finished else "")
+		var ceremony_clear: bool = ceremony == null or ceremony.shows_submission_hud()
+		submission_hud.refresh(
+			(in_hold or bout_finished) and ceremony_clear,
+			player_attacks,
+			"TAPOUT" if bout_finished else ""
+		)
 
 
 func _finish_submission() -> void:
@@ -505,7 +551,12 @@ func begin_interval() -> void:
 
 
 func start_round() -> void:
+	## Original round start (0x82c7c128 -> 0x82c7b668): part of the lost
+	## stamina ceiling comes back and the reserve refills only up to it.
 	interval = false
+	var rounds_done: int = bout.round_number - 1 if bout != null else 0
+	state_machine.stamina_a.round_break(attributes_a.cardio, rounds_done)
+	state_machine.stamina_b.round_break(attributes_b.cardio, rounds_done)
 
 
 func end_by_decision(winner: int, kind: String) -> void:
@@ -521,6 +572,8 @@ func end_by_decision(winner: int, kind: String) -> void:
 
 func reset_bout() -> void:
 	## Restart training with the configured profiles and fresh two-tier stamina.
+	if ceremony != null:
+		ceremony.reset()
 	_reset_positions(true)
 	bout_finished = false
 	interval = false
@@ -545,3 +598,8 @@ func _reset_positions(fresh_stamina: bool) -> void:
 	pending_state = ""
 	pending_slot = ""
 	_enter_idle_state("NEUTRAL")
+	# A reset is a cut, not a motion: blending from a ground pose to the standing
+	# start dragged one body through the other for 0.3 s (27/11/2026).
+	for fighter: FighterRig in [fighter_a, fighter_b]:
+		fighter.pose_blend.duration = 0.0
+		fighter.advance_pose(0.0)

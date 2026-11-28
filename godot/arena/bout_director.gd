@@ -75,7 +75,7 @@ func advance(delta: float) -> void:
 		return
 	if is_fighting():
 		_observe(delta)
-	time_left = maxf(0.0, time_left - delta)
+	time_left = maxf(0.0, time_left - delta * rules.clock_scale)
 	if time_left > 0.0:
 		return
 	match phase:
@@ -239,8 +239,7 @@ func result_text() -> String:
 	if kind == "submission":
 		var at: int = int(result.get("time", 0.0))
 		return (
-			"%s WINS BY SUBMISSION  (R%d %d:%02d)"
-			% [name, int(result["round"]), at / 60, at % 60]
+			"%s WINS BY SUBMISSION  (R%d %d:%02d)" % [name, int(result["round"]), at / 60, at % 60]
 		)
 	var detail: String = "" if kind == "championship" else "  (%s)" % _totals_text()
 	return "%s WINS BY %s%s" % [name, str(KIND_TITLES.get(kind, kind)).to_upper(), detail]

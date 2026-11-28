@@ -10,16 +10,25 @@ extends Node3D
 ## - sound: CROWD_BED loop (event 0x9de3b203) and sys/voltage reaction events.
 ## Prototype choices: seat occupancy, the seat height offset, volumes, and the
 ## arena event -> reaction mapping (CrowdVoltage).
+## UFC BJJ draws a small audience, closer to a tennis match than a sold-out
+## arena (operator, 27/11/2026): the front rows are partly filled, the back
+## rows nearly empty, and the sound stays low. The venue itself has few,
+## widely spaced seats (tools/build_bowl_arena.gd: 6 sectors x 3 rows x 5).
 ## Example: Crowd.create(arena) -> node added under `arena`.
 
 const CONFIG_PATH: String = "res://assets/crowd/crowd.json"
 const ASSET_ROOT: String = "res://assets/crowd/"
-const OCCUPANCY: float = 0.85
+## Share of seats taken in the front row and in the back row (linear between).
+const FRONT_OCCUPANCY: float = 0.45
+const BACK_OCCUPANCY: float = 0.2
 const SEAT_TOP_ABOVE_CENTER_M: float = 0.045  # seat box 9 cm thick (build_bowl_arena.gd)
 const PELVIS_ABOVE_SEAT_M: float = 0.42  # seated clips drop the pelvis 39 cm from the 92 cm bind
 const REACTING_SHARE: float = 0.6
-const BED_DB: float = -12.0
-const REACTION_DB: float = -5.0
+## Barely-there room tone; the crowd reacts only to big moments (operator
+## 27/11/2026: "remove so much crowd noise").
+const BED_DB: float = -42.0
+const REACTION_DB: float = -30.0
+const AUDIBLE_REACTIONS: Array[int] = [CrowdVoltage.BIG, CrowdVoltage.FINISH]
 ## sys/voltage records: type 5 -> 0x3d065f94, 6 -> 0x5973c9ce, 7 -> 0x33088ed8,
 ## finishes (type 4) -> 0xe55b7cf6.
 const REACTION_EVENTS: Dictionary = {
@@ -28,7 +37,7 @@ const REACTION_EVENTS: Dictionary = {
 	CrowdVoltage.BIG: "0x33088ed8",
 	CrowdVoltage.FINISH: "0xe55b7cf6",
 }
-const REACTION_VOICES: int = 4
+const REACTION_VOICES: int = 2
 
 
 class Fan:
@@ -52,6 +61,7 @@ var _voices: Array[AudioStreamPlayer] = []
 var _last_state: String = ""
 var _was_finished: bool = false
 var _idle: int = 1
+var _streams: Dictionary = {}
 
 
 static func create(owner_arena: GrapplingArena) -> Crowd:
@@ -78,12 +88,34 @@ func _ready() -> void:
 	var libraries: Dictionary = {
 		"male": load(ASSET_ROOT + "crowd_male.res"), "female": load(ASSET_ROOT + "crowd_female.res")
 	}
-	for seat: Node3D in seats(arena):
-		if _rng.randf() < OCCUPANCY:
+	var all_seats: Array[Node3D] = seats(arena)
+	var reach: Vector2 = seat_reach(all_seats)
+	for seat: Node3D in all_seats:
+		if _rng.randf() < occupancy_for(seat, reach):
 			_seat_fan(seat, libraries)
 	_setup_audio()
+	_preload_streams()
 	if arena.state_machine != null:
 		_last_state = arena.state_machine.current_state
+
+
+static func seat_reach(all_seats: Array[Node3D]) -> Vector2:
+	## Nearest and farthest seat distance from the centre (x = front, y = back).
+	var reach: Vector2 = Vector2(INF, 0.0)
+	for seat: Node3D in all_seats:
+		var distance: float = BowlGeometry.apothem_distance(
+			Vector2(seat.global_position.x, seat.global_position.z)
+		)
+		reach = Vector2(minf(reach.x, distance), maxf(reach.y, distance))
+	return reach
+
+
+static func occupancy_for(seat: Node3D, reach: Vector2) -> float:
+	var distance: float = BowlGeometry.apothem_distance(
+		Vector2(seat.global_position.x, seat.global_position.z)
+	)
+	var t: float = inverse_lerp(reach.x, reach.y, distance) if reach.y > reach.x else 0.0
+	return lerpf(FRONT_OCCUPANCY, BACK_OCCUPANCY, clampf(t, 0.0, 1.0))
 
 
 func _seat_fan(seat: Node3D, libraries: Dictionary) -> void:
@@ -180,7 +212,8 @@ func _watch_arena() -> void:
 
 func react(kind: int) -> void:
 	voltage.react(kind)
-	_play_event(str(REACTION_EVENTS.get(kind, "")))
+	if kind in AUDIBLE_REACTIONS:
+		_play_event(str(REACTION_EVENTS.get(kind, "")))
 	if kind == CrowdVoltage.FINISH:
 		for fan: Fan in fans:
 			_play(fan, _next_state(), false)
@@ -218,6 +251,20 @@ func _next_bed() -> void:
 	_bed.play()
 
 
+func _stream(path: String) -> AudioStream:
+	## Reaction sounds are loaded once (loading from disk mid-fight hitched).
+	if not _streams.has(path):
+		_streams[path] = load(ASSET_ROOT + path) as AudioStream
+	return _streams[path]
+
+
+func _preload_streams() -> void:
+	for layers: Variant in (_config["sounds"] as Dictionary).values():
+		for layer: Variant in layers as Array:
+			for path: Variant in layer as Array:
+				_stream(str(path))
+
+
 func _play_event(event: String) -> void:
 	var layers: Array = (_config["sounds"] as Dictionary).get(event, []) as Array
 	var bed: Array = ((_config["sounds"] as Dictionary)[_config["bed_event"]] as Array)[0] as Array
@@ -225,9 +272,7 @@ func _play_event(event: String) -> void:
 		if layer == bed:
 			continue  # the bed is already playing
 		var voice: AudioStreamPlayer = _free_voice()
-		voice.stream = (
-			load(ASSET_ROOT + str(layer[_rng.randi_range(0, layer.size() - 1)])) as AudioStream
-		)
+		voice.stream = _stream(str(layer[_rng.randi_range(0, layer.size() - 1)]))
 		voice.play()
 		reactions_played += 1
 

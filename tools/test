@@ -46,3 +46,5 @@ godot --headless --path godot -s tests/run_opponent_ai_tests.gd
 godot --headless --path godot -s tests/run_referee_sfx_tests.gd
 godot --headless --path godot -s tests/run_crowd_tests.gd
 godot --headless --path godot -s tests/run_rules_tests.gd
+godot --headless --path godot -s tests/run_ceremony_tests.gd
+godot --headless --path godot -s tests/run_body_tests.gd

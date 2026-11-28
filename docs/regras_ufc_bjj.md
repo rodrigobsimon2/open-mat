@@ -24,6 +24,12 @@ UFC BJJ está implementado.
   mostra só round e relógio (e o relógio do intervalo); os totais aparecem com a decisão.
   Para outras federações há a opção `open_scoring`.
 
+## Relógio de jogo (27/11/2026)
+
+O placar mostra os 5:00 oficiais, mas o relógio corre 2,5× mais rápido
+(`BoutRules.clock_scale`): um round dura 2 min reais e o intervalo, 24 s. O operador
+pediu um ritmo de videogame. O tempo de controle dos juízes continua em tempo real.
+
 ## O que é escolha minha (a página não dá números)
 
 - **Leitura dos critérios:**

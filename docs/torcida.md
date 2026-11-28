@@ -108,8 +108,18 @@ decodificador MCT2 dos olhos.
   ~/tools/_dl/vgmstream/bin/vgmstream-cli` → `godot/assets/crowd/` (12 GLB, 48
   texturas, `crowd_male.res`/`crowd_female.res` com 154 clipes, 14 sons,
   `crowd.json` com grupos, linhas, estados, registros do `sys/voltage` e sons).
-- `Crowd` ocupa 85% das cadeiras `Assento*` do Bowl (escolha de protótipo): pessoa e
-  cor sorteadas; linha sorteada no grupo `aud_NNN` (como `0x82d600c0`); clipe = variante
+- `Crowd` ocupa poucas cadeiras `Assento*` do Bowl (escolha de protótipo). Em
+  27/11/2026 o operador pediu um público pequeno e silencioso, como numa partida de
+  tênis: a ocupação cai de 45% na primeira fileira para 6% na última (cerca de 20% no
+  total), o leito toca a −27 dB e as reações a −19 dB (antes eram 85% das cadeiras,
+  −12 dB e −5 dB). Depois, ainda barulhenta: o estúdio passou a ter **90 cadeiras**
+  (6 setores × 3 fileiras × 5, a 0,78 m; antes eram 216 a 0,44 m,
+  `tools/build_bowl_arena.gd`). A ocupação vai de 45% na frente a 20% atrás (~30
+  pessoas), o leito toca a −34 dB e as reações a −26 dB. Na terceira rodada:
+  - 7 blocos de cadeiras **em volta do bowl**, um por face do octógono menos a da
+    entrada: 105 cadeiras;
+  - leito a −42 dB (quase só ambiente);
+  - reações audíveis só nos lances grandes e na finalização (tipos 7 e 9), a −30 dB. Pessoa e cor sorteadas; linha sorteada no grupo `aud_NNN` (como `0x82d600c0`); clipe = variante
   sorteada de uma coluna do estado (como `0x82d60280`); ao fim do clipe, sorteia outro.
 - `CrowdVoltage` (godot/grappling/crowd_voltage.gd): tipos e valores do `sys/voltage`
   (tabela em `0xec`: 0, 1000, −5, −10, −15, 2, 10, 20, 30, 30); tipos 0/1 fixam, 8/9

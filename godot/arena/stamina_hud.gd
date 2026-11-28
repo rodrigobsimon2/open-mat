@@ -1,6 +1,11 @@
 class_name StaminaHud
 extends Control
-## Exactly two fighter stamina bars. Ratings remain gameplay-only resources.
+## Exactly two fighter stamina bars (original S_barSub artwork), drawn as thin
+## strips above the broadcast name panels (ScoreboardHud.name_panel_rect): red
+## corner on the left, blue on the right. Ratings remain gameplay-only.
+
+const BAR_HEIGHT: float = 9.0
+const BAR_GAP: float = 5.0
 
 var blue_bar: StaminaBar
 var red_bar: StaminaBar
@@ -9,10 +14,8 @@ var red_bar: StaminaBar
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	blue_bar = _make_bar(false, Color(0.2, 0.55, 1.0), "left_S_barSub.dds")
-	red_bar = _make_bar(true, Color(1.0, 0.24, 0.2), "right_S_barSub.dds")
-	_make_name("BLUE", false, blue_bar.fighter_color)
-	_make_name("RED", true, red_bar.fighter_color)
+	blue_bar = _make_bar(false, BroadcastStyle.BLUE.lightened(0.25), "right_S_barSub.dds")
+	red_bar = _make_bar(true, BroadcastStyle.RED.lightened(0.15), "left_S_barSub.dds")
 
 
 func refresh(blue_pool: StaminaPool, red_pool: StaminaPool) -> void:
@@ -20,27 +23,15 @@ func refresh(blue_pool: StaminaPool, red_pool: StaminaPool) -> void:
 	red_bar.show_pool(red_pool)
 
 
-func _make_bar(right_side: bool, tint: Color, filename: String) -> StaminaBar:
+func _make_bar(red_side: bool, tint: Color, filename: String) -> StaminaBar:
+	## The left (red) bar drains toward the centre from the outside, like the
+	## original left bar; the right (blue) one is mirrored.
 	var bar: StaminaBar = StaminaBar.new()
 	add_child(bar)
-	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT if right_side else Control.PRESET_TOP_LEFT)
-	bar.offset_left = -392.0 if right_side else 32.0
-	bar.offset_right = -32.0 if right_side else 392.0
-	bar.offset_top = 56.0
-	bar.offset_bottom = 70.0
-	bar.configure(load("res://assets/hud/stamina_original/" + filename) as Texture2D, tint, right_side)
+	var panel: Rect2 = ScoreboardHud.name_panel_rect(red_side)
+	bar.position = Vector2(panel.position.x + 10.0, panel.position.y - BAR_GAP - BAR_HEIGHT)
+	bar.size = Vector2(panel.size.x - 20.0, BAR_HEIGHT)
+	bar.configure(
+		load("res://assets/hud/stamina_original/" + filename) as Texture2D, tint, not red_side
+	)
 	return bar
-
-
-func _make_name(text: String, right_side: bool, tint: Color) -> void:
-	var label: Label = Label.new()
-	add_child(label)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT if right_side else Control.PRESET_TOP_LEFT)
-	label.offset_left = -392.0 if right_side else 32.0
-	label.offset_right = -32.0 if right_side else 392.0
-	label.offset_top = 26.0
-	label.offset_bottom = 52.0
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right_side else HORIZONTAL_ALIGNMENT_LEFT
-	label.text = text
-	label.modulate = tint

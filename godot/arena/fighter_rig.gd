@@ -1,6 +1,6 @@
 class_name FighterRig
 extends Node3D
-## Loads fighter_001.glb, attaches primary YCX bone spheres via BoneAttachment3D,
+## Loads fighter_001.glb, keeps the primary YCX bone spheres as bone-space data,
 ## and exposes AnimationPlayer playback for paired A/B grappling clips.
 
 const FIGHTER_GLB_PATH: String = "res://assets/fighters/001/fighter_001.glb"
@@ -46,6 +46,7 @@ func setup(tint: Color) -> void:
 	if skeleton != null:
 		_attach_ycx_spheres(skeleton)
 		helper_bones = _unkeyed_bones("AA000_00_A")
+		pose_blend.bones = keyed_bones()
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
@@ -86,6 +87,18 @@ func advance_pose(delta: float) -> void:
 		var finished: String = _completed_clip
 		_completed_clip = ""
 		clip_finished.emit(finished)
+
+
+func keyed_bones() -> PackedInt32Array:
+	## Bones some clip animates, parents before children (complement of helper_bones).
+	var helpers: Dictionary = {}
+	for bone: int in helper_bones:
+		helpers[bone] = true
+	var keyed: PackedInt32Array = PackedInt32Array()
+	for bone: int in range(skeleton.get_bone_count()):
+		if not helpers.has(bone):
+			keyed.append(bone)
+	return keyed
 
 
 func _unkeyed_bones(reference_clip: String) -> PackedInt32Array:
@@ -215,25 +228,17 @@ func _attach_ycx_spheres(skel: Skeleton3D) -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(COLLIDERS_JSON_PATH))
 	if not (parsed is Dictionary):
 		return
+	# Contact spheres are evaluated from the bone poses (get_contact_world_spheres);
+	# no BoneAttachment3D/Area3D nodes: they pushed every pose change into the
+	# physics server for 16 sensors per rig that nothing queried (27/11/2026).
 	for item: Dictionary in parsed.get("primary_16", []):
 		var bname: String = str(item.get("bone_name", ""))
 		if bname == "" or skel.find_bone(bname) == -1:
 			continue
-		var attach: BoneAttachment3D = BoneAttachment3D.new()
-		attach.bone_name = bname
-		var area: Area3D = Area3D.new()
-		var col: CollisionShape3D = CollisionShape3D.new()
-		var sphere: SphereShape3D = SphereShape3D.new()
-		sphere.radius = maxf(float(item["size_m"][0]), 0.02)
-		col.shape = sphere
 		var pos: Array = item["position_m"]
-		col.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
 		_contact_bone_ids.append(skel.find_bone(bname))
-		_contact_offsets.append(col.position)
-		_contact_radii.append(sphere.radius)
-		area.add_child(col)
-		attach.add_child(area)
-		skel.add_child(attach)
+		_contact_offsets.append(Vector3(float(pos[0]), float(pos[1]), float(pos[2])))
+		_contact_radii.append(maxf(float(item["size_m"][0]), 0.02))
 
 
 func _apply_debug_tint(node: Node, shorts_color: Color) -> void:
