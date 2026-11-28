@@ -1,0 +1,255 @@
+// rea decompile_all
+// name: FUN_827ebfd0
+// address: 0x827ebfd0
+// body: available
+// range: 0x827ebfd0-0x827ec4ff inclusive
+// non_contiguous: false
+// provider: Ghidra 12.1.3 (ghidra)
+// analysis_profile: 318a9d9b83980b5f3718510ca55888d25f624cb818c80d32910f2e031e789892
+// limitations: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.; The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.; Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.; Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.; Ghidra analysis was seeded before auto-analysis from /home/rodrigosimon/open-mat/analysis/motion_assets/caf_figure3_probe/seeds.tsv (sha256 be93030cd18bfdd32853cd9e324ec0bdc49d3f34bff58ae7cfdd5b7a7fa6b14d: 8 function, 0 code, 0 label entries). Seeded functions, code and names are caller assertions, not Ghidra discoveries.; Seed outcome: 7 functions created, 1 already present, 0 failed; 0 code seeds decoded, 0 failed; 0 labels applied, 0 failed; 0 seeds outside initialized memory.; This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported.; Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.; External functions and functions without an analyzable body return null; other decompiler failures remain explicit.
+// pseudocode: provider-specific; not original source
+
+
+void FUN_827ebfd0(undefined8 param_1,longlong param_2,longlong param_3)
+
+{
+  float fVar1;
+  float fVar2;
+  float fVar3;
+  float fVar4;
+  float fVar5;
+  float fVar6;
+  float fVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  float fVar23;
+  int iVar24;
+  int iVar25;
+  int iVar26;
+  int iVar27;
+  int iVar28;
+  int iVar29;
+  int iVar30;
+  int iVar31;
+  int iVar32;
+  int iVar33;
+  int iVar34;
+  int iVar35;
+  int iVar36;
+  int iVar37;
+  int iVar38;
+  byte *pbVar39;
+  float *pfVar40;
+  longlong lVar41;
+  longlong lVar42;
+  float *pfVar43;
+  longlong lVar44;
+  longlong lVar45;
+  undefined8 uStack_260;
+  ulonglong uStack_258;
+  float afStack_250 [23];
+  float afStack_1f4 [24];
+  float afStack_194 [24];
+  float afStack_134 [77];
+  
+  FUN_82efc8e4();
+  pbVar39 = (byte *)FUN_82efd19c();
+  FUN_82efca20(param_3,0,0x60);
+  lVar44 = param_3 + 8;
+  lVar42 = param_2 + 0xc;
+  lVar41 = param_3 + -0x10;
+  pfVar43 = (float *)param_3;
+  iVar25 = (int)pfVar43 - (int)param_2;
+  lVar45 = 6;
+  do {
+    pfVar40 = (float *)lVar42;
+    iVar24 = (int)lVar41;
+    fVar1 = pfVar40[-1] + *(float *)(iVar24 + 0x14);
+    *(float *)(iVar24 + 0x14) = fVar1;
+    fVar2 = *(float *)(iVar24 + 0x18) + *pfVar40;
+    *(float *)(iVar24 + 0x18) = fVar2;
+    fVar3 = pfVar40[1] + *(float *)(iVar25 + (int)pfVar40);
+    *(float *)(iVar25 + (int)pfVar40) = fVar3;
+    fVar4 = pfVar40[-2] + *(float *)(iVar24 + 0x10);
+    *(float *)(iVar24 + 0x10) = fVar4;
+    fVar1 = pfVar40[0x17] + fVar1;
+    *(float *)(iVar24 + 0x14) = fVar1;
+    fVar2 = pfVar40[0x18] + fVar2;
+    *(float *)(iVar24 + 0x18) = fVar2;
+    fVar3 = pfVar40[0x19] + fVar3;
+    *(float *)(iVar25 + (int)pfVar40) = fVar3;
+    fVar4 = pfVar40[0x16] + fVar4;
+    *(float *)(iVar24 + 0x10) = fVar4;
+    fVar1 = pfVar40[0x2f] + fVar1;
+    *(float *)(iVar24 + 0x14) = fVar1;
+    fVar2 = pfVar40[0x30] + fVar2;
+    *(float *)(iVar24 + 0x18) = fVar2;
+    fVar3 = pfVar40[0x31] + fVar3;
+    *(float *)(iVar25 + (int)pfVar40) = fVar3;
+    fVar4 = pfVar40[0x2e] + fVar4;
+    *(float *)(iVar24 + 0x10) = fVar4;
+    *(float *)(iVar24 + 0x14) = pfVar40[0x47] + fVar1;
+    *(float *)(iVar24 + 0x18) = pfVar40[0x48] + fVar2;
+    *(float *)(iVar25 + (int)pfVar40) = pfVar40[0x49] + fVar3;
+    lVar41 = lVar41 + 0x10;
+    *(float *)lVar41 = pfVar40[0x46] + fVar4;
+    lVar42 = lVar42 + 0x10;
+    lVar45 = lVar45 + -1;
+  } while (lVar45 != 0);
+  fVar1 = *pfVar43;
+  fVar2 = *(float *)lVar44;
+  fVar3 = pfVar43[6];
+  fVar4 = pfVar43[3];
+  fVar5 = pfVar43[5];
+  fVar6 = pfVar43[7];
+  fVar7 = pfVar43[4];
+  fVar8 = pfVar43[9];
+  fVar9 = pfVar43[10];
+  fVar10 = pfVar43[0xb];
+  fVar11 = pfVar43[8];
+  fVar12 = pfVar43[0xd];
+  fVar13 = pfVar43[0xe];
+  fVar14 = pfVar43[0xf];
+  fVar15 = pfVar43[0xc];
+  fVar16 = pfVar43[0x11];
+  fVar17 = pfVar43[0x12];
+  fVar18 = pfVar43[0x13];
+  fVar19 = pfVar43[0x10];
+  fVar20 = pfVar43[0x15];
+  fVar21 = pfVar43[0x16];
+  fVar22 = pfVar43[0x17];
+  fVar23 = pfVar43[0x14];
+  pfVar43[1] = pfVar43[1] * 0.25;
+  *(float *)lVar44 = fVar2 * 0.25;
+  pfVar43[3] = fVar4 * 0.25;
+  *pfVar43 = fVar1 * 0.25;
+  pfVar43[5] = fVar5 * 0.25;
+  pfVar43[6] = fVar3 * 0.25;
+  pfVar43[7] = fVar6 * 0.25;
+  pfVar43[4] = fVar7 * 0.25;
+  pfVar43[9] = fVar8 * 0.25;
+  pfVar43[10] = fVar9 * 0.25;
+  pfVar43[0xb] = fVar10 * 0.25;
+  pfVar43[8] = fVar11 * 0.25;
+  pfVar43[0xd] = fVar12 * 0.25;
+  pfVar43[0xe] = fVar13 * 0.25;
+  pfVar43[0xf] = fVar14 * 0.25;
+  pfVar43[0xc] = fVar15 * 0.25;
+  pfVar43[0x11] = fVar16 * 0.25;
+  pfVar43[0x12] = fVar17 * 0.25;
+  pfVar43[0x13] = fVar18 * 0.25;
+  pfVar43[0x10] = fVar19 * 0.25;
+  pfVar43[0x15] = fVar20 * 0.25;
+  pfVar43[0x16] = fVar21 * 0.25;
+  pfVar43[0x17] = fVar22 * 0.25;
+  pfVar43[0x14] = fVar23 * 0.25;
+  FUN_82efcac0(afStack_250,param_2,0x184);
+  lVar42 = 6;
+  pfVar40 = (float *)((int)&uStack_260 + 4);
+  iVar24 = (int)afStack_250 - (int)pfVar43;
+  iVar25 = (int)afStack_250 + (4 - (int)pfVar43);
+  iVar27 = (int)afStack_250 + (8 - (int)pfVar43);
+  iVar26 = (int)afStack_1f4 + (4 - (int)pfVar43);
+  iVar28 = (int)afStack_1f4 + (8 - (int)pfVar43);
+  iVar29 = (int)afStack_1f4 + (0xc - (int)pfVar43);
+  iVar30 = (int)afStack_1f4 - (int)pfVar43;
+  iVar31 = (int)afStack_194 + (4 - (int)pfVar43);
+  iVar33 = (int)afStack_194 + (8 - (int)pfVar43);
+  iVar35 = (int)afStack_194 + (0xc - (int)pfVar43);
+  iVar37 = (int)afStack_194 - (int)pfVar43;
+  iVar32 = (int)afStack_134 + (4 - (int)pfVar43);
+  iVar34 = (int)afStack_134 + (8 - (int)pfVar43);
+  iVar36 = (int)afStack_134 + (0xc - (int)pfVar43);
+  iVar38 = (int)afStack_134 - (int)pfVar43;
+  lVar41 = lVar44;
+  do {
+    pfVar43 = (float *)lVar41;
+    fVar1 = *pfVar43;
+    fVar6 = *(float *)(iVar25 + (int)pfVar43);
+    fVar2 = pfVar43[-1];
+    fVar7 = *(float *)(iVar26 + (int)pfVar43);
+    fVar3 = pfVar43[1];
+    fVar8 = *(float *)(iVar27 + (int)pfVar43);
+    fVar9 = *(float *)(iVar28 + (int)pfVar43);
+    fVar4 = pfVar43[-2];
+    fVar10 = *(float *)(iVar29 + (int)pfVar43);
+    fVar11 = *(float *)(iVar30 + (int)pfVar43);
+    fVar12 = *(float *)(iVar31 + (int)pfVar43);
+    fVar13 = *(float *)(iVar32 + (int)pfVar43);
+    fVar14 = *(float *)(iVar33 + (int)pfVar43);
+    fVar15 = *(float *)(iVar34 + (int)pfVar43);
+    fVar16 = *(float *)(iVar35 + (int)pfVar43);
+    fVar17 = *(float *)(iVar36 + (int)pfVar43);
+    fVar18 = *(float *)(iVar37 + (int)pfVar43);
+    fVar19 = *(float *)(iVar38 + (int)pfVar43);
+    fVar5 = pfVar40[4];
+    *(float *)(iVar24 + (int)pfVar43) = *(float *)(iVar24 + (int)pfVar43) - fVar2;
+    *(float *)(iVar25 + (int)pfVar43) = fVar6 - fVar1;
+    *(float *)(iVar27 + (int)pfVar43) = fVar8 - fVar3;
+    *(float *)(iVar26 + (int)pfVar43) = fVar7 - fVar2;
+    *(float *)(iVar28 + (int)pfVar43) = fVar9 - fVar1;
+    *(float *)(iVar29 + (int)pfVar43) = fVar10 - fVar3;
+    *(float *)(iVar30 + (int)pfVar43) = fVar11 - fVar4;
+    *(float *)(iVar31 + (int)pfVar43) = fVar12 - fVar2;
+    *(float *)(iVar33 + (int)pfVar43) = fVar14 - fVar1;
+    *(float *)(iVar35 + (int)pfVar43) = fVar16 - fVar3;
+    *(float *)(iVar37 + (int)pfVar43) = fVar18 - fVar4;
+    *(float *)(iVar32 + (int)pfVar43) = fVar13 - fVar2;
+    *(float *)(iVar34 + (int)pfVar43) = fVar15 - fVar1;
+    *(float *)(iVar36 + (int)pfVar43) = fVar17 - fVar3;
+    *(float *)(iVar38 + (int)pfVar43) = fVar19 - fVar4;
+    lVar41 = lVar41 + 0x10;
+    pfVar40 = pfVar40 + 4;
+    *pfVar40 = fVar5 - fVar4;
+    lVar42 = lVar42 + -1;
+  } while (lVar42 != 0);
+  uStack_258 = (ulonglong)pbVar39[1];
+  uStack_260 = (ulonglong)pbVar39[2];
+  pfVar43 = (float *)((int)&uStack_260 + 4);
+  lVar41 = 6;
+  fVar1 = (float)*pbVar39 * 0.01;
+  fVar2 = (float)uStack_258 * 0.01;
+  fVar3 = (float)uStack_260 * 0.01;
+  fVar4 = (float)pbVar39[3] * 0.01;
+  do {
+    pfVar40 = (float *)lVar44;
+    fVar6 = *(float *)(iVar31 + (int)pfVar40);
+    fVar7 = *(float *)(iVar35 + (int)pfVar40);
+    fVar8 = *(float *)(iVar37 + (int)pfVar40);
+    fVar9 = *(float *)(iVar36 + (int)pfVar40);
+    fVar10 = *(float *)(iVar32 + (int)pfVar40);
+    fVar11 = *(float *)(iVar38 + (int)pfVar40);
+    fVar12 = *(float *)(iVar26 + (int)pfVar40);
+    fVar13 = *(float *)(iVar29 + (int)pfVar40);
+    fVar14 = *(float *)(iVar24 + (int)pfVar40);
+    fVar15 = *(float *)(iVar30 + (int)pfVar40);
+    fVar16 = *(float *)(iVar27 + (int)pfVar40);
+    pfVar43 = pfVar43 + 4;
+    fVar5 = *pfVar43;
+    *pfVar40 = *(float *)(iVar25 + (int)pfVar40) * fVar1 +
+               *(float *)(iVar28 + (int)pfVar40) * fVar2 +
+               *(float *)(iVar34 + (int)pfVar40) * fVar4 + *(float *)(iVar33 + (int)pfVar40) * fVar3
+               + *pfVar40;
+    pfVar40[-1] = fVar14 * fVar1 + fVar12 * fVar2 + fVar10 * fVar4 + fVar6 * fVar3 + pfVar40[-1];
+    pfVar40[1] = fVar16 * fVar1 + fVar13 * fVar2 + fVar9 * fVar4 + fVar7 * fVar3 + pfVar40[1];
+    pfVar40[-2] = fVar1 * fVar5 + fVar15 * fVar2 + fVar11 * fVar4 + fVar8 * fVar3 + pfVar40[-2];
+    lVar44 = lVar44 + 0x10;
+    lVar41 = lVar41 + -1;
+  } while (lVar41 != 0);
+  FUN_82efd1e8();
+  return;
+}
+

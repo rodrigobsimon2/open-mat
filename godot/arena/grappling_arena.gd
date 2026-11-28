@@ -38,6 +38,10 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 @export var red_name: String = "Ryan Cole"
 @export var red_country: String = "us"
 @export var weight_class: String = "Lightweight / 155 lbs"
+## Created fighter (CREATE A FIGHTER menu) for the blue corner; null keeps the defaults.
+var caf_profile: CafProfile = null
+## Skill points the created fighter earned in this bout (-1 = not awarded yet).
+var caf_points_awarded: int = -1
 
 var contest: SubmissionContest
 var stamina_hud: StaminaHud
@@ -102,6 +106,7 @@ func _ready() -> void:
 	fighter_a.name = "FighterA"
 	grapple_anchor.add_child(fighter_a)
 	fighter_a.setup(Color(0.18, 0.42, 0.82))
+	_apply_caf_profile()
 	fighter_a.clip_finished.connect(_on_fighter_a_clip_finished)
 
 	fighter_b = FighterRig.new()
@@ -616,6 +621,7 @@ func _finish_submission() -> void:
 	if clip != "" and _has_paired_clip(clip):
 		_play_paired_aligned(clip, false, false, blue_track)
 	last_defense_msg = "TAPOUT! %s won by submission." % ("Red" if submission_by_red else "Blue")
+	_award_caf_points()
 
 
 func restart_bout() -> void:
@@ -672,12 +678,37 @@ func end_by_decision(winner: int, _kind: String) -> void:
 	bout_finished = true
 	winner_red = winner == 1
 	finish_method = "draw" if winner < 0 else "decision"
+	_award_caf_points()
 	_update_hud()
 	_ring_round(FightSfx.ROUND_END_CUE)
 
 
+func _award_caf_points() -> void:
+	## Career progression: the blue (created) fighter banks skill points once per bout.
+	if caf_profile == null or caf_points_awarded >= 0:
+		return
+	var result: int = 0
+	if finish_method != "draw":
+		result = -1 if winner_red else 1
+	caf_points_awarded = caf_profile.award_bout(result, finish_method == "submission")
+	caf_profile.save()
+
+
+func _apply_caf_profile() -> void:
+	## Physique, height and bout-card identity of the created fighter (docs/criar_lutador.md).
+	if caf_profile == null:
+		return
+	caf_profile.apply_to(fighter_a)
+	attributes_a = caf_profile.build_attributes()
+	if not caf_profile.display_name().is_empty():
+		blue_name = caf_profile.display_name()
+	blue_country = caf_profile.country
+	weight_class = caf_profile.weight_class()
+
+
 func reset_bout() -> void:
 	## Restart training with the configured profiles and fresh two-tier stamina.
+	caf_points_awarded = -1
 	if intro != null:
 		intro.reset()
 	if ceremony != null:

@@ -1,0 +1,152 @@
+# Criar lutador (Create A Fighter) — físico, altura e peso
+
+Primeira etapa do modo carreira: a criação do lutador (CAF) como o jogo
+original faz. Investigação por REA (Ghidra 12.1.3, linguagem
+`PowerPC:BE:64:Xenon`, recortes estáticos — não o executável completo) em
+`analysis/motion_assets/caf_figure*_probe`, mais leitura direta dos dados de
+`DAT/caf/`.
+
+## Dados no disco
+
+- `DAT/caf/cafdata_yz.mpc` (387 MB, 2.948 folhas): peças modulares do CAF.
+  `model/mb0` corpo base (`bo.dat`), `mh0` 450 cabelos, `mp0` shorts,
+  `mg*` luvas, `mk0`/`mf1`/`me0` joelheiras, caneleiras e orelhas,
+  `texture/th*` cabeça/rosto, `tb*` corpo, `tt0` 181 estampas de shorts,
+  `to2` 485 tatuagens, `cloth/` simulação Havok dos shorts. Todas as malhas
+  usam o mesmo esqueleto de 146 ossos `Bip …` e são lidas pelo
+  `tools/jboy_to_glb.py` existente (verificado em `bo.dat`, `ha.dat`, `pa.dat`).
+- `DAT/caf/etcData.pac`: `c_p_b.cpb` (tabela de físico, abaixo),
+  `c_c_s.ccs`/`c_c_t.cct`, `hairConfig.txt` (física dos fios `kami_*`), mapas
+  de suor/sangue/hematoma.
+- `DAT/caf/editmenu.pac:figpreset.pac`: 22 presets `.fgp` (YZLI de 160 bytes).
+  Os bytes de X/Y do físico ficam em 50 e os pesos em 0 em todos; pelos nomes
+  (`01_Chuck_`, `09_obama`, `07_Ronaldinho`, `15_thai_S`…) são **presets de
+  rosto**, não de corpo. Ficam para a etapa de rosto.
+
+## Fluxo original do físico (confirmado no código)
+
+| Endereço | Papel |
+| --- | --- |
+| `0x82a3eb50` | Script `UpdateFigure` da tela HEIGHT/PHYSIQUE: célula da grade `0..40` em cada eixo; `X = col·2,5`, `Y = (40 − lin)·2,5`, limitados a `0..100`; chama `0x827dd978(X, Y)` e `0x827dedf8(caf, 1)` (pede reconstrução). |
+| `0x827dd8d0` | Grava X em `+0x177` (e `+0xe0`/`+0xe2`) e Y em `+0x178` do registro CAF; deriva 4 bytes em `+0x172..+0x175`. |
+| `0x827eb5b8` | Pesos de canto: `[clamp((X−50)+(Y−50)), clamp((X−50)+(50−Y)), clamp((50−X)+(Y−50)), clamp((50−X)+(50−Y))]`, cada um em `0..100`. |
+| `0x82b60480` | No modelo, lê `+0x172..+0x175` e chama `0x827eb6a8(pesos, tabela, saída)`; copia 27 transformações (translação + escala) para o lutador. |
+| `0x827eb6a8` | Tabela de 3.024 bytes (`c_p_b.cpb`) = 4 cantos × 27 slots × 7 floats. Saída = média dos 4 cantos + Σ `peso·0,01` (constante `0.01` em `0x827ebeb4`) × (canto − média). |
+| `0x82d4f948` | Faz hash dos 27 nomes `Ragdoll_Bip …` de `0x83333f18` (`0x6c/4 = 27`) e converte cada entrada em índice de slot: **slot i = osso i dessa lista**. |
+| `0x82d4fcd0` | Lutadores do roster: `sys/proportion` (`game_x.mpc`) aplica os mesmos 27 slots (translação `short·0,01`, escala `byte·0,01`) por tipo de corpo; nunca zera o slot 14 (cabeça). |
+| `0x827e85b8` | Registro CAF → lutador em jogo: nomes de 25/25/32 caracteres; altura `(rec[4] >> 26) + 165` cm; escala do modelo `altura·0,0054054055` (= altura/185); peso `((rec[4] >> 18) & 0xFF) + 135` lb. |
+
+Cada registro de 7 floats é `translação xyz (cm, eixos do osso)` +
+`escala (w, x, y, z)`; `w` é 1 em todos os slots, exceto no slot 14.
+
+Ordem dos 27 slots (`0x83333f18`): Bip, Pelvis, Thigh E/D, Calf E/D, Foot E/D,
+Toe0 E/D, Spine, Spine1, Spine2, Neck, Head, Clavicle E/D, UpperArm E/D,
+Forearm E/D, Hand E/D, Ankle E/D, Wrist E/D. A tabela respeita os pares
+esquerda/direita nessa ordem. Os slots 6–9 e 21–26 ficam na identidade, como
+no `sys/proportion`. O slot 14 (cabeça, `t = (−0,5, −1,5, 0)`,
+`s = 1,07·(1,2, 1, 1)`) é idêntico nos 4 cantos: é o alinhamento da cabeça
+modular do CAF, não faz parte do físico.
+
+Cantos (escala de `c_p_b.cpb`): os cantos 0 e 1 (X alto) engrossam
+pelve (1,2), coxas (1,05), tronco (1,1–1,2), clavículas (1,05), braços e
+antebraços (1,1). O Y troca detalhes: canto 0 alonga o pescoço (+0,5 cm);
+canto 1 engrossa panturrilhas e pescoço. Os cantos 2 e 3 (X baixo) ficam na
+identidade. O centro da grade (50, 50) é a média.
+
+## Implementação no Godot
+
+- `tools/export_caf_physique.py` → `godot/assets/caf/caf_physique.json`
+  (tabela, ordem dos slots, faixas originais, SHA-256 da fonte).
+- `godot/arena/caf_physique.gd` (`CafPhysique`): porte de `0x827eb5b8` e
+  `0x827eb6a8`. A escala do jogo afeta só os vértices do próprio osso (senão
+  Pelvis ×1,2 aumentaria o corpo inteiro), então o resultado é gravado na pose
+  de bind da `Skin`: `bind' = M_slot × bind`. Não custa nada por quadro e não
+  interfere nas animações. A troca de base do exportador `diag(1, −1, −1)`
+  mantém a escala e leva a translação `(x, y, z)` cm para `(x, −y, −z)` m.
+  Altura: `ModelRoot.scale = altura·0,0054054055`. O slot 14 não é aplicado,
+  porque o rig usa a cabeça do lutador 001, não a cabeça modular do CAF.
+- `godot/arena/caf_profile.gd` (`CafProfile`): nome, sobrenome, apelido,
+  país, altura 165–228 cm, peso 135–390 lb, célula da grade; salvo em
+  `user://open_mat/caf_fighter.json`. A categoria vem do peso (divisões
+  do UFC BJJ).
+- `godot/arena/create_a_fighter.gd` (`CreateAFighter`): tela do menu
+  principal (**CREATE A FIGHTER**) com prévia 3D. Analógico esquerdo move o
+  cursor do físico, analógico direito a altura (como no texto original
+  "<LS> physique, <RS> height"), L1/R1 o peso, ✕ salva e ○ volta.
+- O lutador salvo vira o corner azul: físico, altura, nome, bandeira e
+  categoria na arena, no cartão de destaque e na tela de loading.
+
+Testes: `godot/tests/run_caf_tests.gd`, `tests/test_export_caf_physique.py`
+e `tests/test_export_caf_archetypes.py`.
+
+## Evidências REA
+
+| Recorte | Carrier (SHA-256) | Seeds | `evidence_id` |
+| --- | --- | --- | --- |
+| `caf_figure_probe` | `4cc55373f5e6…` | 14 | `ev_20a132f5e6782d8b8ee1a35b67c23e20ec65ba9945cabd85e189ad56f0fbc74f` |
+| `caf_figure2_probe` | `4eff24d5c47e…` | 9 | `ev_3c1de29dcbfc85096f971c34cc923dde125ff7e7b97e041440ba94c0f01f7691` |
+| `caf_figure3_probe` | `2755cef98781…` | 8 | `ev_6138924c13871b8390fc730acf398b36f114c270e17e43aec4727035b1474846` |
+| `caf_figure4_probe` | `61e2e99b5a66…` | 4 | `ev_325cd59a102c4c4e412748b8c41e620cec542b380738d517a63e03efc6dfc260` |
+| `caf_figure5_probe` | `751eed018cbc…` | 2 | `ev_fc21f37025ae04e8cb5e6680c8aca032e1e4f6680ff5ddbb27b5ce156d9b8d0c` |
+| `caf_figure6_probe` | `e14bc1d3ef22…` | 7 | `ev_525cc467d04fe6565cf9cc89c2108b4172584a634512c162b7a6d408f03aee6f` |
+| `caf_figure7_probe` | `64906dc92bd3…` | 1 | `ev_63eb248132e6e5ba19e8d6ea25b7c18b20e8812a4c56f8337d6e1c6204ef19f6` |
+| `caf_figure8_probe` | `9d39c60f253c…` | 5 | `ev_fff95a19cdaa09d288bb841b280dc0f7911cd3fd9ec4f926faf51126d091953d` |
+| `caf_figure9_probe` | `06ada9cacc9a…` | 3 | `ev_3ebd93f9e52f081ff19aad907fafa26b6e0ae9976db0f87685604c193e654dbd` |
+
+## Archetypes, técnicas e progressão
+
+Escopo do operador (28/11/2026): equipamento fixo (short + rash guard), sem
+luvas nem tatuagens; o "estilo" do CAF vira **archetype de grappling**; o
+lutador criado começa com **overall 60** e ganha **skill points por luta**.
+
+### O que o jogo original faz (REA, recorte `caf_tec_probe`)
+
+| Endereço / dado | Papel |
+| --- | --- |
+| `0x82ed7eb0` | Carrega `static_x.mpc:sys/careermove` em `DAT_83577bac` (tabela mestre de técnicas; consulta `0x82ef45b8`). |
+| `sys/careermove` | Cabeçalho `Move` (0x14 B, contagem em `+0x0c` = 407) + registros de 0x2c B: id, 4 hashes de texto (nome, posição, comando…), custo por nível 100/200/300, grupo de skill 1–11, categoria (centena = família: 0 em pé, 1 clinch, 2 clinch na grade, 3 chão por cima, 4 por baixo, 5 cadeias), id de finalização, flags (byte baixo 1 = editável no CAF). No código o registro aparece com +4 (`+0x1a/+0x1c/+0x1e`, `+0x22`, `+0x24`, `+0x29`). |
+| `0x82a0f128` | Tela CAF_TEC_EDIT: soma os custos dos níveis escolhidos (`caf+0xb0+id` = nível 1..3), mostra usado/máximo e a pizza por categoria. |
+| `editmenu.pac:TecTemp.bin` / `0x82a10928` | 10 templates de estilo (cabeçalho 0x18 + 0x208 B cada: hash do nome, contagem, 128 ids, 128 níveis): BOXING ×2, KICKBOXING, MUAY THAI, KARATE, FREESTYLE WRESTLING, GRECO-ROMAN WRESTLING, BRAZILIAN JIU-JITSU, SAMBO, JUDO. |
+| `0x82a12fe8` | Selo da nota por faixa: <75, 75, 80, 85, 90+. |
+| `caf.ytx` | Banco de textos (`tools/ytx_reader.py`): skills originais Clinch Grapple, Takedown, Ground Grapple Top/Bottom, Submission (ataque/defesa), Strength, Cardio. |
+
+Evidence: `ev_4bbcc73b8e06b1ed8387b5a6cc36742066f52940f51a3c83358b92e3dd332a21`.
+
+### Implementação
+
+- `tools/export_caf_archetypes.py` → `godot/assets/caf/caf_techniques.json`:
+  158 técnicas de grappling editáveis (grupos 5 arremessos, 6 quedas,
+  9 clinch, 10 transições de chão, 11 finalizações; golpes descartados) e os 5
+  templates de grappling filtrados.
+- `godot/arena/caf_archetype.gd` (`CafArchetype`), seis archetypes:
+  Wrestler (Freestyle), Clinch Fighter (Greco-Roman), Judoka (Judo),
+  Guard Player e Pressure Passer (BJJ, deslocando ±1 os níveis das técnicas por
+  baixo/por cima) e Leg Locker (Sambo). Os **níveis de técnica (habilidades)
+  vêm do template original**; as **notas** (3 físicas: força, cardio,
+  explosão — adaptação do Speed — e 10 skills) são tabela de design do Open
+  Mat com o formato do archetype, deslocada para **média 60**. O físico troca
+  força por cardio/explosão com soma zero (±5).
+- `CafProfile`: notas = base do archetype + upgrades (teto 99); overall = média
+  das 13 notas. Pontos por luta: 3 + 2 pela vitória + 1 se por finalização.
+  Custo de +1: 1 ponto abaixo de 70, 2 a partir de 70, 3 de 80, 4 de 90
+  (faixas do selo original). Gastar um ponto trava o archetype. Cartel
+  vitórias-derrotas-empates salvo no perfil.
+- Tela CREATE A FIGHTER: △ troca o archetype; D-pad ↕ escolhe a nota, →
+  compra, ← desfaz compras desta visita; painel com overall, pontos e cartel,
+  e as técnicas de assinatura do template.
+- Arena: `attributes_a` do corner azul vem do perfil (força, cardio,
+  ataque/defesa de finalização, média posicional de ataque/defesa, QI = média
+  das skills); explosão ainda não tem campo na simulação. Ao fim da luta
+  (finalização ou decisão) os pontos são creditados uma vez e o perfil é salvo.
+
+## Próximas etapas do CAF
+
+1. **Rosto**: `figpreset.pac` (22 presets × 30 grupos de 3 sliders) e os
+   ossos faciais (`mayu`, `hoho`, `hana`, `lip`…); consumidor a partir de
+   `CAF_FACE_DETAIL` (`0x82a33598`).
+2. **Cabelo, short e rash guard**: exportar `mh0`/`mp0` com `jboy_to_glb` e
+   vincular ao esqueleto pelos nomes dos ossos; cores em `CAF_COLOR`. Sem luvas
+   nem tatuagens por decisão do operador.
+3. **Níveis de técnica na luta**: ligar o nível 1–3 das técnicas do archetype
+   às chances/custos das transições e finalizações, e permitir comprar níveis.
+4. **Carreira**: `DAT/careermode/*.bin` (agenda, treinos, ranking, patrocínios).

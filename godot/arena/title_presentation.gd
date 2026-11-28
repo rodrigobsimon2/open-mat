@@ -44,6 +44,7 @@ const MENU_ITEMS: PackedStringArray = [
 	"TITLE BOUT — UFC BJJ",
 	"SUBMISSION DEFENSE",
 	"EVENTS SHOWCASE",
+	"CREATE A FIGHTER",
 	"QUIT",
 ]
 const DISCLAIMER_TEXT: String = (
@@ -59,6 +60,9 @@ const LOADING_TIPS: PackedStringArray = [
 	"TIP: Pace explosive transitions — eroding your stamina cap makes submission defense harder.",
 	"TIP: Between rounds, check your corner report for strengths and controller adjustments.",
 ]
+const RED_CORNER_LABEL: String = "RYAN COLE (USA)"
+const DEFAULT_BLUE_LABEL: String = "LUCAS MORAES (BRA)"
+const COUNTRY_CODES: Dictionary = {"br": "BRA", "us": "USA", "ca": "CAN", "gb": "GBR", "jp": "JPN"}
 const DISCLAIMER_SECONDS: float = 5.4
 const STUDIO_SECONDS: float = 3.8
 const LOADING_SECONDS: float = 2.2
@@ -93,6 +97,9 @@ var buttons: Array[Button] = []
 var preview_logo: TextureRect
 var preview_title: Label
 var preview_summary: Label
+var featured_label: Label
+var loading_names_label: Label
+var create_a_fighter: CreateAFighter
 var _transition_curtain: ColorRect
 var _curtain_alpha: float = 1.0
 
@@ -342,7 +349,7 @@ func _build_main_menu_layer() -> void:
 	var shade: ColorRect = ColorRect.new()
 	shade.color = Color(0.03, 0.03, 0.05, 0.62)
 	shade.position = Vector2(56.0, MENU_TOP - 30.0)
-	shade.size = Vector2(MENU_WIDTH + 64.0, 440.0)
+	shade.size = Vector2(MENU_WIDTH + 64.0, 510.0)
 	main_menu_layer.add_child(shade)
 	_build_menu_buttons()
 	_build_preview_card()
@@ -387,10 +394,9 @@ func _build_preview_card() -> void:
 	preview_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	preview_summary.custom_minimum_size = Vector2(PREVIEW_WIDTH - 56.0, 52.0)
 	stack.add_child(preview_summary)
-	var matchup: Label = BroadcastStyle.label(
-		"FEATURED BOUT: LUCAS MORAES (BRA)  VS  RYAN COLE (USA)", 17, BroadcastStyle.RED, true
-	)
-	stack.add_child(matchup)
+	featured_label = BroadcastStyle.label("", 17, BroadcastStyle.RED, true)
+	stack.add_child(featured_label)
+	_refresh_matchup()
 
 
 func _build_loading_screen() -> void:
@@ -420,10 +426,9 @@ func _populate_loading_card(card: PanelContainer) -> void:
 		"LIGHTWEIGHT / 155 LBS  ·  BOWL ARENA", 22, BroadcastStyle.RED, true
 	)
 	stack.add_child(division)
-	var names: Label = BroadcastStyle.label(
-		"RYAN COLE (USA)     VS     LUCAS MORAES (BRA)", 38, Color.WHITE, true
-	)
-	stack.add_child(names)
+	loading_names_label = BroadcastStyle.label("", 38, Color.WHITE, true)
+	stack.add_child(loading_names_label)
+	_refresh_matchup()
 	var track: ColorRect = ColorRect.new()
 	track.color = Color(0.20, 0.21, 0.24, 1.0)
 	track.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 18.0)
@@ -473,8 +478,47 @@ func choose(index: int) -> GrapplingArena:
 			showcased_event = posmod(showcased_event + 1, EVENT_LOGOS.size())
 			_refresh_preview(showcased_event)
 		4:
+			open_create_a_fighter()
+		5:
 			get_tree().quit()
 	return null
+
+
+func open_create_a_fighter() -> CreateAFighter:
+	## The created fighter becomes the blue corner of every bout (CafProfile).
+	get_viewport().gui_release_focus()
+	main_menu_layer.visible = false
+	create_a_fighter = CreateAFighter.new()
+	create_a_fighter.name = "CreateAFighter"
+	create_a_fighter.closed.connect(_on_create_a_fighter_closed)
+	add_child(create_a_fighter)
+	move_child(_transition_curtain, -1)
+	return create_a_fighter
+
+
+func _on_create_a_fighter_closed(_saved: bool) -> void:
+	create_a_fighter = null
+	_refresh_matchup()
+	if phase == Phase.MAIN_MENU:
+		main_menu_layer.visible = true
+		buttons[4].grab_focus()
+
+
+static func blue_corner_label() -> String:
+	var profile: CafProfile = CafProfile.load_saved()
+	if profile == null or profile.display_name().is_empty():
+		return DEFAULT_BLUE_LABEL
+	return "%s (%s)" % [
+		profile.display_name().to_upper(), COUNTRY_CODES.get(profile.country, profile.country.to_upper())
+	]
+
+
+func _refresh_matchup() -> void:
+	var blue: String = blue_corner_label()
+	if featured_label != null:
+		featured_label.text = "FEATURED BOUT: %s  VS  %s" % [blue, RED_CORNER_LABEL]
+	if loading_names_label != null:
+		loading_names_label.text = "%s     VS     %s" % [RED_CORNER_LABEL, blue]
 
 
 func launch_bout(selected_ruleset: String, defense_drill: bool) -> GrapplingArena:
@@ -483,6 +527,7 @@ func launch_bout(selected_ruleset: String, defense_drill: bool) -> GrapplingAren
 	arena.ruleset = selected_ruleset
 	arena.train_submission_defense = defense_drill
 	arena.play_pre_fight_intro = true
+	arena.caf_profile = CafProfile.load_saved()
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())
 	if soundtrack != null:
 		soundtrack.fade_out()

@@ -1,0 +1,37 @@
+{
+  "source": "DAT/chara/001/001.pac/all.tex",
+  "files": {
+    "skin_diffuse.png": {
+      "from": "001_skin.dds",
+      "size": [
+        2048,
+        2048
+      ],
+      "sha256": "8dc89693d98bdc3e5bf68ebeb937a92a78b23619cbe5f5daf2a7a39860f922ac"
+    },
+    "skin_roughness.png": {
+      "from": "001_skin.dds",
+      "size": [
+        2048,
+        2048
+      ],
+      "sha256": "f0cf96b69c293a1688886b85292e61339a7f4a481a4afa33320c8a6c9e6ae8a1"
+    },
+    "skin_normal.png": {
+      "from": "001_skin_n.dds",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "f00d8320d5aaa0bad307323431dc169f150d2a718ef7d364fefff8269abb3017"
+    },
+    "trunks_normal.png": {
+      "from": "001_trunks_n.dds",
+      "size": [
+        1024,
+        512
+      ],
+      "sha256": "e3338102a27dc8dd96afbd89754541cf78c35acc9ad1c67d2528968e8a99a0a6"
+    }
+  }
+}

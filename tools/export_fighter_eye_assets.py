@@ -14,7 +14,7 @@ import struct
 from dataclasses import dataclass
 from pathlib import Path
 
-from tools.lzx_texture import TextureLzxDecoder
+from tools.lzx_texture import TextureLzxDecoder, decode_xmem_packet
 from tools.ycx_reader import extract_pac_entry
 
 Rgb = tuple[int, int, int]
@@ -33,24 +33,15 @@ def decode_component(source: bytes, decoder: TextureLzxDecoder) -> Bc1Planes:
             f"MCT2 component prefix {source[:4].hex()}; expected 46af0081 and 24-byte header"
         )
     cursor, planes = 24, []
-    while cursor + 9 <= len(source):
+    while cursor + 4 <= len(source):
         packet_size = struct.unpack_from(">I", source, cursor)[0]
-        if (
-            packet_size < 10
-            or cursor + 4 + packet_size > len(source)
-            or source[cursor + 4] != 255
-        ):
+        if packet_size < 3 or cursor + 4 + packet_size > len(source):
             raise ValueError(
-                f"MCT2 packet at {cursor}, size {packet_size}; expected bounded FF-prefixed packet"
+                f"MCT2 packet at {cursor}, size {packet_size}; expected bounded XMem packet"
             )
-        unpacked, compressed = struct.unpack_from(">HH", source, cursor + 5)
-        if compressed + 5 > packet_size:
-            raise ValueError(
-                f"MCT2 compressed size {compressed}; expected <= {packet_size-5}"
-            )
-        planes.append(
-            decoder.decode(source[cursor + 9 : cursor + 9 + compressed], unpacked)
-        )
+        # One XMemCompress stream per plane: a single FF frame (small textures) or
+        # 32 KiB frames + FF tail + zero terminator (large ones, e.g. 001_skin).
+        planes.append(decode_xmem_packet(source[cursor + 4 : cursor + 4 + packet_size]))
         cursor += 4 + packet_size
     if cursor != len(source) or len(planes) != 2 or len(planes[0]) != len(planes[1]):
         raise ValueError(

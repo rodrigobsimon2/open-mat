@@ -119,8 +119,9 @@ func _test_eye_rig(rig: FighterRig, shorts_color: Color) -> void:
 				"shorts keep fighter color"
 			)
 		elif "eyes_" in mesh.mesh.resource_name and "yVFighterSkin" in mesh.mesh.resource_name:
+			var lid: StandardMaterial3D = mesh.material_override as StandardMaterial3D
 			_expect(
-				(mesh.material_override as StandardMaterial3D).albedo_color.r < 0.9,
+				lid.albedo_texture != null and lid.albedo_texture.resource_path.ends_with("skin_diffuse.png"),
 				"eyelid retains skin material"
 			)
 	_expect(eyes > 0, "original ocular mesh receives texture")
@@ -225,7 +226,7 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 5, "five controller-navigable main menu options")
+	_expect(title.buttons.size() == 6, "six controller-navigable main menu options")
 	title.choose(3)
 	_expect("ADCC" in title.preview_title.text, "Events Showcase cycles to ADCC")
 	title.choose(3)

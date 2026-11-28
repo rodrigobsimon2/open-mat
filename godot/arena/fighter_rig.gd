@@ -7,6 +7,15 @@ const FIGHTER_GLB_PATH: String = "res://assets/fighters/001/fighter_001.glb"
 const COLLIDERS_JSON_PATH: String = "res://assets/fighters/001/colliders.json"
 const EYE_DIFFUSE_PATH: String = "res://assets/fighters/001/eyes/eye_diffuse.dds"
 const EYELASH_DIFFUSE_PATH: String = "res://assets/fighters/001/eyes/eyelash_diffuse.dds"
+const TEXTURE_DIR: String = "res://assets/fighters/001/textures/"
+const SKIN_DIFFUSE_PATH: String = TEXTURE_DIR + "skin_diffuse.png"
+const SKIN_ROUGHNESS_PATH: String = TEXTURE_DIR + "skin_roughness.png"
+const SKIN_NORMAL_PATH: String = TEXTURE_DIR + "skin_normal.png"
+const TRUNKS_NORMAL_PATH: String = TEXTURE_DIR + "trunks_normal.png"
+## The original normals carry strong pore/hair detail that the game's skin shader
+## attenuates; values picked from a side-by-side render (28/11/2026).
+const SKIN_NORMAL_SCALE: float = 0.25
+const TRUNKS_NORMAL_SCALE: float = 0.1
 ## The exporter labelled 001_t.ymx "teeth", but its single yVFighterEasy mesh is
 ## the eyelash card: same height as the eyeballs (y -169..-167 cm), full 0..1 UVs.
 ## Drawn opaque white it formed crescents on both lids (render scan 24/11/2026).
@@ -270,17 +279,36 @@ func _make_eyelash_material() -> StandardMaterial3D:
 
 
 func _make_fighter_material(mesh_name: String, shorts_color: Color) -> StandardMaterial3D:
+	## Original 001 textures (tools/export_fighter_textures.py): skin diffuse atlas,
+	## roughness baked from its specular alpha, DXT5nm normals rebuilt to OpenGL.
+	## Trunks keep the corner colour over the original fabric normal map (the
+	## printed 001 trunks carry a real fighter's branding).
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	if "shorts_" in mesh_name:
 		material.albedo_color = shorts_color
-		material.roughness = 0.75
+		material.roughness = 0.8
+		_set_normal_map(material, TRUNKS_NORMAL_PATH, TRUNKS_NORMAL_SCALE)
 	elif "yVMouthpiece" in mesh_name:
 		material.albedo_color = Color(0.92, 0.90, 0.88)
 		material.roughness = 0.35
+	elif ResourceLoader.exists(SKIN_DIFFUSE_PATH):
+		material.albedo_texture = load(SKIN_DIFFUSE_PATH) as Texture2D
+		material.roughness = 1.0
+		material.roughness_texture = load(SKIN_ROUGHNESS_PATH) as Texture2D
+		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		_set_normal_map(material, SKIN_NORMAL_PATH, SKIN_NORMAL_SCALE)
 	else:
 		material.albedo_color = Color(0.82, 0.64, 0.52)
 		material.roughness = 0.65
 	return material
+
+
+static func _set_normal_map(material: StandardMaterial3D, path: String, strength: float) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	material.normal_enabled = true
+	material.normal_texture = load(path) as Texture2D
+	material.normal_scale = strength
 
 
 func _make_eye_material() -> StandardMaterial3D:

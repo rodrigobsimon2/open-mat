@@ -18,6 +18,7 @@ func _run() -> void:
 		_test_ocular_surfaces(rig)
 		_test_eyelash_card(rig)
 		_test_contact_spheres(rig)
+		_test_original_textures(rig, tint)
 		rig.free()
 	print("Godot eye tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -116,3 +117,31 @@ func _test_front_winding(arrays: Array, positions: PackedVector3Array, uvs: Pack
 		var face_normal: Vector3 = (positions[b] - positions[a]).cross(positions[c] - positions[a]).normalized()
 		_expect(face_normal.dot(normals[a]) < -0.95, "front pupil has Godot clockwise winding and outward vertex normal")
 	_expect(count == 32, "all triangles around both pupils are present")
+
+
+func _test_original_textures(rig: FighterRig, tint: Color) -> void:
+	## Original 001 textures (tools/export_fighter_textures.py) replace the flat debug colours.
+	var skin: int = 0
+	var trunks: int = 0
+	for node: Node in rig.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		var material: StandardMaterial3D = mesh.material_override as StandardMaterial3D
+		if material == null:
+			continue
+		var mesh_name: String = mesh.mesh.resource_name
+		if "yVFighterSkin" in mesh_name:
+			skin += 1
+			_expect(
+				material.albedo_texture != null and material.albedo_texture.resource_path.ends_with("skin_diffuse.png"),
+				"%s uses the original skin atlas" % mesh_name
+			)
+			_expect(material.roughness_texture != null, "%s roughness from original specular" % mesh_name)
+			_expect(
+				material.normal_enabled and is_equal_approx(material.normal_scale, FighterRig.SKIN_NORMAL_SCALE),
+				"%s original normal map at tuned strength" % mesh_name
+			)
+		elif "shorts_" in mesh_name:
+			trunks += 1
+			_expect(material.albedo_color == tint, "%s keeps the corner colour" % mesh_name)
+			_expect(material.normal_enabled, "%s original fabric normals" % mesh_name)
+	_expect(skin >= 16 and trunks == 7, "all skin and trunks meshes textured")
