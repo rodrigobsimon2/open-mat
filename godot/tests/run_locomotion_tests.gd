@@ -6,6 +6,13 @@ var _passed: int = 0
 var _failed: int = 0
 
 
+## Mean drift of the slower toe per frame at 60 Hz. The decoded AK100 clips
+## themselves still slide 3-20 mm per frame on the stance toe (the fine residual
+## rotation of the wide navigation descriptors is not decoded yet,
+## docs/locomocao_papeis_xenon.md): this guards against making it worse.
+const MAX_MEAN_TOE_DRIFT_M: float = 0.015
+
+
 func _init() -> void:
 	call_deferred("_run")
 
@@ -16,7 +23,8 @@ func _run() -> void:
 	_arena.set_physics_process(false)
 	_test_free_movement()
 	_test_stick_separation()
-	_test_firm_stance_footwork()
+	_test_sector_mix()
+	_test_walk_cycles()
 	_test_foot_lock()
 	_test_no_helper_bone_drift()
 	_test_wall_contacts()
@@ -54,8 +62,6 @@ func _test_free_movement() -> void:
 	_arena.locomotion.advance(Vector2.RIGHT, 0.5, Basis.IDENTITY)
 	var after: Vector3 = _arena.fighter_a.get_bip_world_position()
 	_expect(after.x > before.x + 0.25, "LS right moves sideways (%.2f m)" % (after.x - before.x))
-	_expect(is_equal_approx(StandingLocomotion.direction_scale(Vector3.BACK, Vector3.BACK), 1.0), "full speed toward the opponent")
-	_expect(is_equal_approx(StandingLocomotion.direction_scale(Vector3.FORWARD, Vector3.BACK), StandingLocomotion.BACKWARD_SCALE), "slower retreat")
 	_expect(absf(after.z - before.z) < 0.01, "lateral movement has no forced forward motion")
 	_expect(opponent.distance_to(_arena.fighter_b.get_bip_world_position()) < 0.001, "walking does not push opponent")
 	_arena.locomotion.move_world(Vector3(0, 0, -3.0))
@@ -87,36 +93,68 @@ func _step(stick: Vector2) -> void:
 	_arena._clamp_fighters_above_tatame()
 
 
-func _test_firm_stance_footwork() -> void:
-	## Planted feet stay put, one foot in the air at most, stance kept, no crouch.
-	var lock: FootLock = _arena.fighter_a.foot_lock
-	_expect(lock != null and _arena.fighter_b.foot_lock != null, "both standing fighters plant their feet")
-	for stick: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]:
+func _test_sector_mix() -> void:
+	# Original selection (0x82d7b590 / 0x82d7ab48 / 0x82e47bf8).
+	_expect(DirectionalWalk.sector_mix(Vector2(0.0, 1.0)) == Vector3(0, 1, 0), "forward: AK100_00 alone")
+	_expect(DirectionalWalk.sector_mix(Vector2(-1.0, 0.0)).x == 2, "to -X: AK100_02")
+	_expect(DirectionalWalk.sector_mix(Vector2(0.0, -1.0)).x == 4, "back: AK100_04")
+	_expect(DirectionalWalk.sector_mix(Vector2(1.0, 0.0)).x == 6, "to +X: AK100_06")
+	var halfway: Vector3 = DirectionalWalk.sector_mix(_heading(-67.5))
+	_expect(halfway.x == 1 and halfway.y == 2 and is_equal_approx(halfway.z, 0.5), "mid sector: even mix of the two neighbours (%s)" % halfway)
+	var wrapped: Vector3 = DirectionalWalk.sector_mix(_heading(22.5))
+	_expect(wrapped.x == 7 and wrapped.y == 0, "the last sector wraps to AK100_00 (%s)" % wrapped)
+	_expect(is_equal_approx(DirectionalWalk.ease_fraction(0.25), 0.0625), "cubic ease inside the sector")
+	_expect(is_equal_approx(DirectionalWalk.ease_fraction(0.75), 0.9375), "mirrored above one half")
+
+
+static func _floor_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+static func _heading(degrees: float) -> Vector2:
+	## Unit direction in the fighter's frame, measured from straight ahead towards +X.
+	return Vector2(sin(deg_to_rad(degrees)), cos(deg_to_rad(degrees)))
+
+
+func _test_walk_cycles() -> void:
+	## The original AK100 cycles carry the body at their own speed; a planted
+	## foot drifts no more than the decoded clip and the stance does not sink.
+	var walk: DirectionalWalk = _arena.locomotion.first_walk
+	_expect(walk.ready() and _arena.locomotion.second_walk.ready(), "both fighters have the eight walk cycles")
+	_expect(_arena.fighter_a.foot_lock != null and _arena.fighter_b.foot_lock != null, "both keep planted feet when standing still")
+	# LS left walks into the opponent with this camera (covered by the body sweep test).
+	for stick: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2(1.0, -1.0).normalized()]:
 		_reset()
 		for _frame: int in range(30):
 			_step(Vector2.ZERO)
 		var idle_pelvis: float = _arena.fighter_a.get_pelvis_world_position().y
-		var previous: Array[Vector3] = []
-		var was_planted: Array[bool] = [true, true]
-		var slide: float = 0.0
-		var lowest: float = INF
-		var airborne_both: int = 0
-		for _frame: int in range(90):
+		for _frame: int in range(30):
 			_step(stick)
-			var feet: Array[Vector3] = [_arena.fighter_a.get_bone_world_position("Bip L Foot"), _arena.fighter_a.get_bone_world_position("Bip R Foot")]
-			for leg: int in [0, 1]:
-				if not previous.is_empty() and was_planted[leg] and not lock.stepping(leg):
-					slide = maxf(slide, Vector2(feet[leg].x - previous[leg].x, feet[leg].z - previous[leg].z).length())
-				was_planted[leg] = not lock.stepping(leg)
-			airborne_both += int(lock.stepping(0) and lock.stepping(1))
+		var start: Vector3 = _arena.fighter_a.global_position
+		var previous: Array[Vector3] = []
+		var drift: float = 0.0
+		var lowest: float = INF
+		for _frame: int in range(45):
+			_step(stick)
+			var toes: Array[Vector3] = [_arena.fighter_a.get_bone_world_position("Bip L Toe0"), _arena.fighter_a.get_bone_world_position("Bip R Toe0")]
+			if not previous.is_empty():
+				drift += minf(_floor_distance(toes[0], previous[0]), _floor_distance(toes[1], previous[1])) / 44.0
 			lowest = minf(lowest, _arena.fighter_a.get_pelvis_world_position().y)
-			previous = feet
-		# Measured 24/11/2026: worst single frame 2.2 mm (eased braking); was ~400 mm.
-		_expect(slide < 0.003, "LS %s: planted feet do not slide (%.4f m/frame)" % [stick, slide])
-		_expect(airborne_both == 0, "LS %s: never both feet in the air" % stick)
-		_expect(lowest > idle_pelvis - 0.06, "LS %s: no crouch (pelvis %.2f vs idle %.2f)" % [stick, lowest, idle_pelvis])
-		var local: Vector3 = _arena.fighter_a.global_basis.inverse() * (_arena.fighter_a.get_bone_world_position("Bip L Foot") - _arena.fighter_a.get_bone_world_position("Bip R Foot"))
-		_expect(local.z > 0.2, "LS %s: lead (left) foot stays in front (%.2f m)" % [stick, local.z])
+			previous = toes
+		var speed: float = (_arena.fighter_a.global_position - start).length() / 0.75
+		_expect(speed > 1.25 and speed < 1.6, "LS %s: original walk speed (%.2f m/s)" % [stick, speed])
+		_expect(drift < MAX_MEAN_TOE_DRIFT_M, "LS %s: the slower toe drifts no more than the decoded clip (%.4f m/frame)" % [stick, drift])
+		_expect(lowest > idle_pelvis - 0.08, "LS %s: no crouch (pelvis %.2f vs idle %.2f)" % [stick, lowest, idle_pelvis])
+		_expect(walk.moving() and not _arena.fighter_a.foot_lock.stepping(0), "LS %s: the cycle places the feet, not the procedural steps" % stick)
+		for _frame: int in range(30):
+			_step(Vector2.ZERO)
+		_expect(not walk.moving(), "LS released: back to the stance idle")
+	# Regression (capture 28/11/2026): walking into the opponent he marched on the spot.
+	_reset()
+	for _frame: int in range(120):
+		_step(Vector2.LEFT)
+	_expect(_arena._fighter_distance_m() < StandingLocomotion.BODY_DISTANCE_M + 0.05, "LS into the opponent: stopped at his body")
+	_expect(walk.weight < 0.35, "held by the opponent: the walk cycle fades instead of marching in place (%.2f)" % walk.weight)
 
 
 func _test_foot_lock() -> void:

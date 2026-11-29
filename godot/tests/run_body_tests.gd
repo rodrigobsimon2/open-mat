@@ -16,6 +16,9 @@ func _init() -> void:
 func _run() -> void:
 	_test_cylinder_collision()
 	_test_referee_paths()
+	_test_twist_split()
+	_test_twist_bones_on_rig()
+	_test_hand_poses()
 	await _test_arena()
 	print("Godot body tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -27,6 +30,96 @@ func _expect(condition: bool, message: String) -> void:
 		return
 	_failed += 1
 	push_error("FAIL: " + message)
+
+
+func _test_twist_split() -> void:
+	var axis: Vector3 = Vector3.RIGHT
+	var roll: Quaternion = Quaternion(axis, 0.6)
+	var swing: Quaternion = Quaternion(Vector3.UP, 0.4)
+	_expect(TwistBones.twist_about(roll, axis).is_equal_approx(roll), "a pure roll is all twist")
+	_expect(
+		TwistBones.twist_about(swing, axis).is_equal_approx(Quaternion.IDENTITY),
+		"a pure swing has no twist"
+	)
+	_expect(
+		TwistBones.twist_about(swing * roll, axis).is_equal_approx(roll),
+		"swing then roll: the roll is recovered"
+	)
+
+
+func _test_twist_bones_on_rig() -> void:
+	# The twist bones take half of the limb roll and nothing keyed moves in the world.
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	var skeleton: Skeleton3D = rig.skeleton
+	_expect(rig.twist_bones != null and rig.twist_bones.link_count() == 9, "nine twist links found")
+	var hand: int = skeleton.find_bone("Bip L Hand")
+	var twist: int = skeleton.find_bone("Bip L ForeTwist")
+	var upper: int = skeleton.find_bone("Bip L UpperArm")
+	var forearm: int = skeleton.find_bone("Bip L Forearm")
+	var hand_rest: Quaternion = skeleton.get_bone_rest(hand).basis.get_rotation_quaternion()
+	var axis: Vector3 = skeleton.get_bone_rest(hand).origin.normalized()
+	var upper_axis: Vector3 = skeleton.get_bone_rest(skeleton.find_bone("Bip L UpArmTwis")).origin.normalized()
+	skeleton.set_bone_pose_rotation(hand, Quaternion(axis, 1.2) * hand_rest)
+	skeleton.set_bone_pose_rotation(upper, skeleton.get_bone_rest(upper).basis.get_rotation_quaternion() * Quaternion(upper_axis, 0.8))
+	var hand_before: Transform3D = skeleton.get_bone_global_pose(hand)
+	var forearm_before: Transform3D = skeleton.get_bone_global_pose(forearm)
+	for _frame: int in range(4):
+		rig.twist_bones.apply()  # a held pose must not be twisted again
+	var hand_after: Transform3D = skeleton.get_bone_global_pose(hand)
+	var forearm_after: Transform3D = skeleton.get_bone_global_pose(forearm)
+	_expect(hand_after.origin.distance_to(hand_before.origin) < 0.0005, "the hand stays where the clip put it")
+	_expect(
+		hand_after.basis.get_rotation_quaternion().angle_to(hand_before.basis.get_rotation_quaternion()) < 0.002,
+		"and keeps its orientation, also after repeated frames"
+	)
+	_expect(
+		forearm_after.origin.distance_to(forearm_before.origin) < 0.0005
+		and forearm_after.basis.get_rotation_quaternion().angle_to(forearm_before.basis.get_rotation_quaternion()) < 0.002,
+		"the forearm stays put when the upper arm roll is shared"
+	)
+	var twist_roll: Quaternion = skeleton.get_bone_rest(twist).basis.get_rotation_quaternion().inverse() * skeleton.get_bone_pose_rotation(twist)
+	_expect(absf(twist_roll.get_angle() - 0.6) < 0.01, "the forearm twist bone takes half of the hand roll (%.2f rad)" % twist_roll.get_angle())
+	var upper_twist: int = skeleton.find_bone("Bip L UpArmTwis")
+	var upper_roll: Quaternion = skeleton.get_bone_pose_rotation(upper_twist) * skeleton.get_bone_rest(upper_twist).basis.get_rotation_quaternion().inverse()
+	_expect(absf(upper_roll.get_angle() - 0.4) < 0.01, "the upper arm twist bone takes half of the arm roll (%.2f rad)" % upper_roll.get_angle())
+	rig.free()
+
+
+func _test_hand_poses() -> void:
+	_expect(HandPoses.event_side("L", false) == 1 and HandPoses.event_side("R", false) == 0, "event side 1 is the left hand")
+	_expect(HandPoses.event_side("L", true) == 0, "mirrored clips swap the hands")
+	var events: Array = [
+		{"kind": 52, "frame": 0, "a": 1, "b": 10, "c": 12},
+		{"kind": 52, "frame": 25, "a": 1, "b": 25, "c": 13},
+		{"kind": 52, "frame": 0, "a": 0, "b": 2, "c": 12},
+		{"kind": 18, "frame": 0, "a": 1, "b": 99, "c": 0},
+	]
+	_expect(int(HandPoses.pose_event(events, 10.0, 1)["b"]) == 10, "before the second event: first pose")
+	_expect(int(HandPoses.pose_event(events, 30.0, 1)["b"]) == 25, "after it: the later pose")
+	_expect(HandPoses.pose_event(events, 30.0, 3).is_empty(), "no event for another side value")
+	_expect(HandPoses.pose("L", 25).size() == 15 and HandPoses.pose("R", 2).size() == 15, "poses key the 15 finger bones")
+	_expect(HandPoses.pose("L", 999).is_empty(), "unknown pose id: nothing")
+	# LD000_00_A (armbar hold): right hand pose 2, left hand pose 21, 10 frames.
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	var finger: int = rig.skeleton.find_bone("Bip L Finger11")
+	var rest: Quaternion = rig.skeleton.get_bone_rest(finger).basis.get_rotation_quaternion()
+	rig.play_clip("LD000_00_A", true, 0.0)
+	for _frame: int in range(20):
+		rig.advance_pose(1.0 / 60.0)
+	var wanted: Quaternion = HandPoses.pose("L", 21)["Bip L Finger11"]
+	var shown: Quaternion = rig.skeleton.get_bone_pose_rotation(finger)
+	_expect(shown.angle_to(wanted) < 0.03, "armbar hold: left fingers reach original pose 21")
+	_expect(shown.angle_to(rest) > 0.2, "and are no longer the open rest hand (%.2f rad)" % shown.angle_to(rest))
+	var right_finger: int = rig.skeleton.find_bone("Bip R Finger11")
+	_expect(
+		rig.skeleton.get_bone_pose_rotation(right_finger).angle_to(HandPoses.pose("R", 2)["Bip R Finger11"]) < 0.03,
+		"right hand takes pose 2"
+	)
+	rig.free()
 
 
 func _test_cylinder_collision() -> void:

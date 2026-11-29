@@ -1,9 +1,140 @@
+# Retomada — juiz no início e no fim, pulso no anúncio e derrota (28/11/2026)
+
+Itens 1 a 3 das reclamações abaixo foram implementados, e o operador viu o
+resultado no mesmo dia: **não aprovou**.
+
+- "Não atravessa mas ergue o braço todo torto."
+- "Na interrupção os dois ficam em pé e após isso tem a comemoração, super
+  mecânico."
+- Nem a fluidez dos movimentos nem os gráficos estão alinhados com o jogo
+  original. Ele pediu para vasculhar o original (apresentação da luta e
+  comportamento do juiz) e indicou uma gameplay:
+  `https://www.youtube.com/watch?v=VJFxlJxrwUo` (vídeo não assistido: o agente
+  só lê texto).
+
+Depois disso o operador definiu a prioridade: **o que mais incomoda é a
+locomoção dos lutadores, a fluidez e os gráficos**, e mandou começar pelos
+gráficos e pela apresentação do original.
+
+- Feito no mesmo dia: levantamento do pipeline gráfico do original e primeiro
+  passo de iluminação (sombra projetada, salão escuro, tone mapping, brilho,
+  MSAA, pele com espalhamento). Ver [render_original.md](render_original.md).
+  Falta o operador ver no Windows e conferir o FPS.
+- Referência visual do original sem depender do YouTube: `DAT/mov/mode_hlr.wmv`
+  no ISO (extrair quadros com `ffmpeg`).
+
+- Em seguida o operador mandou **parar com comemoração e apresentação** ("no
+  final das contas o presentation é fácil de arrumar") e manteve o HUD no estilo
+  UFC BJJ (cada evento terá o seu). Foco: gráficos, fluidez e locomoção.
+- **Locomoção (29/11/2026):** a caminhada em pé passou a usar os ciclos
+  originais em oito direções, misturados como o original. Ver
+  [movimentacao_livre.md](movimentacao_livre.md#caminhada-original-em-oito-direções-28112026).
+- **A cerimônia ficou a meio caminho:** `BoutCeremony` foi reescrita na ordem do
+  original (só o vencedor levanta depois de finalização; em decisão os dois saem
+  andando e a comemoração vem depois do anúncio). Os testes passam, mas a
+  sequência não foi conferida em captura e o operador não quer esforço nisso
+  agora.
+
+- **Fluidez (29/11/2026):** o decodificador de animação descartava a camada de
+  refinamento da rotação de quase todo clipe do jogo (erro de até 0,7° por eixo
+  em cada junta). Corrigido; lutador e todas as bibliotecas regenerados. Ver
+  [fisica_animacao_3d.md](fisica_animacao_3d.md#camadas-de-refinamento-da-rotação-29112026).
+- **Regra do operador (29/11/2026):** não abrir o jogo no Linux. Para ver o jogo
+  rodando, abrir no Windows. Testes headless continuam no Linux.
+
+- **Ossos de torção (29/11/2026):** antebraço, braço, coxa, canela e pescoço
+  recebem metade do giro do membro (`TwistBones`). Ver
+  [desempenho_corpos.md](desempenho_corpos.md#sexta-rodada-29112026-medição-com-a-malha-real-e-ossos-de-torção).
+- **Câmeras originais (29/11/2026):** 658 câmeras autorais exportadas; as de
+  chão já são usadas pela câmera da luta. Ver
+  [cameras_grappling.md](cameras_grappling.md#câmeras-autorais-do-original-29112026).
+- **Como abrir no Windows** (PowerShell 7, a partir do WSL):
+  `pwsh.exe -NoProfile -Command "& \"$env:LOCALAPPDATA\Programs\Godot\Godot_v4.7.2-stable_win64.exe\" --path '\\wsl.localhost\Ubuntu\home\rodrigosimon\open-mat\godot' res://arena/grappling_arena.tscn"`.
+  Para capturas automáticas, a versão `_console.exe` com `-s <script.gd>`.
+
+**Mandato do operador (29/11/2026):** continuar até a experiência de partida
+ficar igual à do original. Sem gastar esforço com comemoração, apresentação ou
+HUD.
+
+**Visto nas capturas do Windows e ainda não corrigido:**
+- ~~mãos sempre abertas~~ resolvido em 29/11/2026 com as poses de mão do
+  original (ver [desempenho_corpos.md](desempenho_corpos.md#sétima-rodada-29112026-poses-de-mão-do-original));
+- membros ainda entram no corpo do outro em algumas posições;
+- o cabelo mostra recortes pretos serrilhados e há uma linha clara no couro
+  cabeludo do lutador azul;
+- a trama da lona ficou marcada demais de perto.
+
+**Próximo trabalho, por ordem de impacto estimado na partida:**
+1. O interruptor por parte do corpo dos eventos 253/254 (27 partes) e a tabela
+   `sys/hkpenet`: descobrir se é a correção de penetração do original
+   ([desempenho_corpos.md](desempenho_corpos.md#eventos-253254-e-os-pontos-de-ik-29112026-só-leitura)).
+2. Eventos 115–118 e 185/186 da caminhada, e giro em direção ao oponente como
+   no original.
+3. Câmeras autorais de clinch, quedas e chaves de perna; segunda câmera e
+   cortes das finalizações; tabela `sys/pcam_v3`.
+4. Luzes e sombras por arena (`sys/shdw`, `sys/shdlig`, `sys/chrslig`) e
+   expressões de rosto (`face_NNN`).
+
+**Próximo passo em locomoção e fluidez (detalhe):**
+1. Interpolação da rotação grossa como no original (`0x827a44d0`) e os canais
+   `0x0200`/`0x0100`; achar a causa dos picos no pé de apoio.
+2. Giro em direção ao oponente e transição idle ↔ caminhada como no original.
+3. As outras séries: `AM100`, `AG100`, `AJ100` (caminhadas) e `AE000` (corrida).
+4. Fluidez das transições de grappling: usar os eventos de encadeamento dos
+   clipes (como o 223 visto no fim da luta) em vez de fases com cortes.
+
+**Lista antiga (cerimônia e apresentação, suspensa pelo operador):**
+1. Refazer o fim da luta como a corrente de clipes do original, já lida no
+   código ([cerimonia_pos_luta.md](cerimonia_pos_luta.md#fluxo-original-do-fim-da-luta-rea-28112026)):
+   `JB000/JB001` → comemoração no último quadro → `JB10x` → espera `JB050` →
+   `JB102` no anúncio. Sem pôr os dois de pé com `JB101` antes.
+2. Decompilar `0x82b9e800` e `0x82c5ec60` e os eventos 26/243/244 para saber o
+   que o perdedor faz e como o lutador se liga ao juiz na mão levantada. Só
+   então refazer `WinnerHandRaise`, que hoje é IK de protótipo.
+3. Apresentação antes da luta e gráficos do original: ainda não investigados.
+4. Itens 4 a 7 abaixo.
+
+- **Juiz no início e no fim** (`godot/arena/referee.gd`, [sfx_juiz.md](sfx_juiz.md)):
+  - o STAND usa as mesmas regras de passo do FOLLOW (`_walk_towards`, `_rest`,
+    `_play_walk`): nenhum passo para menos de 0,5 m, direção mantida por 0,35 s
+    e clipe pela direção percorrida;
+  - nenhum empurrão para fora dos lutadores enquanto um gesto toca (START,
+    parada e anúncio);
+  - `begin_start_at`: a apresentação põe o juiz a 1,35 m do par antes do `JA400`;
+  - `take_position`: no começo do round ele já aparece no ponto da posição
+    atual, de frente para a luta, em vez de entrar andando.
+- **Pulso no anúncio** (`godot/arena/winner_hand_raise.gd`,
+  [cerimonia_pos_luta.md](cerimonia_pos_luta.md#medições-no-rig-28112026)):
+  - medido no rig: o `JA408` dá um passo de 0,52 m à frente e as mãos dele
+    terminam perto dos pulsos de lutadores a 0,72 m de cada lado. A formação do
+    anúncio foi refeita a partir disso (antes o vencedor ficava a 0,45 m e os
+    corpos se atravessavam);
+  - o juiz toca o clipe original; o pulso de cada lutador segue a palma dele e
+    só a mão do lado do vencedor é erguida acima da cabeça;
+  - não foi feito por REA: os clipes pareados do original para essa cena
+    continuam sem decodificar (candidatos: `I/A001/11–16` e `I/B` de
+    `common_9.mpc`).
+- **Comemoração e derrota** (`godot/arena/bout_ceremony.gd`):
+  - a finalização segura 2,1 s antes da separação (era 1,8 s);
+  - o juiz espera ao lado, sem cruzar entre os dois;
+  - só comemorações que erguem os braços;
+  - o perdedor reage com `IA000_01` (mãos na cabeça), `IA011_00` (cabeça baixa)
+    e `ZA005` (espera). O papel desses clipes no original não está
+    decodificado: foram escolhidos pelo que o corpo faz.
+- **Conferido aqui:** `./tools/test` e capturas da cerimônia e do início da luta
+  com renderização por software (WSLg). O jogo não foi jogado com controle.
+- **Visto nas capturas e não corrigido:** no TALE OF THE TAPE a câmera passa por
+  trás do lutador vermelho, que cobre o azul e o juiz.
+
+---
+
 # Próxima sessão — reclamações do operador no teste Windows (28/11/2026, depois de `25fa501`)
 
 Teste no Windows depois do commit `25fa501`. Diretriz do operador: "o jogo está com um
 presentation padrão mas a jogabilidade lixo, então não casa". Ele não liga para o tamanho
 do jogo: o que importa é qualidade e ser jogável. Ele quer **full customization**.
-Nada abaixo foi corrigido ainda.
+Os itens 1 a 3 foram implementados depois (ver a retomada acima) e esperam
+validação no Windows; os itens 4 a 7 não foram corrigidos.
 
 ## 1. Juiz "peru tonto" no início e no fim da luta
 

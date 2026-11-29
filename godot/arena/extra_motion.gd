@@ -7,6 +7,7 @@ const LEG_LOCKS_PATH: String = "res://assets/motion_extra/leg_locks.res"
 const GUARD_PULL_PATH: String = "res://assets/motion_extra/guard_pull.res"
 const GUARD_ATTACKS_PATH: String = "res://assets/motion_extra/guard_attacks.res"
 const SINGLE_LEG_PATH: String = "res://assets/motion_extra/single_leg.res"
+const NAVIGATION_PATH: String = "res://assets/motion_extra/navigation.res"
 const ORIGINAL_GRAPH_PATH: String = "res://assets/motion_extra/original_graph.res"
 const LIBRARY_PATHS: Array[String] = [LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH]
 

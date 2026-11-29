@@ -95,9 +95,17 @@ CEREMONY_CLIPS: tuple[str, ...] = (
     "JB100_00", "JB101_00", "JB102_00", "JB102_01", "JB103_00",
     "JB150_00", "JB151_00", "JB153_00", "JB154_00", "JB155_00",
 )
+# Standing walk (navigation.mpc A/K100, single track A; sys/acno 1012-1019 =
+# WALK state, eight directions, YATR 0/1 loop window 0..45). The original picks
+# the two neighbouring directions from the stick angle and blends them
+# (0x82d7b590, 0x82d7ab48, 0x82e47bf8; docs/locomocao_papeis_xenon.md).
+NAVIGATION_CLIPS: tuple[str, ...] = (
+    "AK100_00", "AK100_01", "AK100_02", "AK100_03",
+    "AK100_04", "AK100_05", "AK100_06", "AK100_07",
+)
 # Presets whose leaves have only track A (the root-motion footwork experiment
 # of 24/11/2026 was replaced by procedural stance steps).
-SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony"})
+SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony", "navigation"})
 PRESETS: dict[str, tuple[str, ...]] = {
     "single_leg": SINGLE_LEG_CLIPS,
     "leg_locks": LEG_LOCK_CLIPS,
@@ -105,6 +113,7 @@ PRESETS: dict[str, tuple[str, ...]] = {
     "guard_attacks": GUARD_ATTACK_CLIPS,
     "referee": REFEREE_CLIPS,
     "ceremony": CEREMONY_CLIPS,
+    "navigation": NAVIGATION_CLIPS,
 }
 
 

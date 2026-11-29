@@ -194,3 +194,119 @@ pareadas:
   `0x82b9d410` → `0x827566d8` aplica IK analítico de 2 ossos nos 4 membros quando há alvo
   ativo em `lutador+0x3f74` (eventos de contato ainda não decodificados).
 - Testes: `godot/tests/run_body_tests.gd` e `godot/tests/run_presentation_tests.gd`.
+
+## Sexta rodada (29/11/2026): medição com a malha real e ossos de torção
+
+O operador: os corpos se atravessam "nas posições mesmo, nas finalizações".
+
+**Medição** (cápsulas por segmento, com o raio tirado da malha de cada lutador:
+60º percentil da distância dos vértices ao osso; 31 estados da arena, pose
+parada de cada um; soma das sobreposições acima de 2 cm):
+
+| Caso | Média por estado |
+| --- | --- |
+| Clipe original cru, corpo original 001 | 49,8 cm |
+| Pose da arena, raios do corpo 001 | 49,5 cm |
+| Pose da arena, corpos vestidos da arena | 45,0 cm |
+
+- **Observado:** a arena não sobrepõe os corpos mais do que os clipes originais
+  crus. O alinhamento do par não é a causa. Quatro estados ficam piores que o
+  clipe cru (`SUBMIT_CHOKENORTHSOUTH`, `GROUND_BACKSIDECTRL`,
+  `SUBMIT_ARMBAR_GUARD`, `SUBMIT_KIMURA_GUARD`), em 2 a 4 cm.
+- **Limite da medição:** cápsulas redondas exageram o tronco e não veem mãos,
+  pés nem cabeça. O número serve para comparar casos, não como valor absoluto.
+  Só mede a pose parada, não as transições.
+
+**Causa encontrada na malha:** os ossos de torção nunca eram animados. Os clipes
+só têm chaves para 24 ossos; `Bip ? UpArmTwis`, `ForeTwist`, `ThighTwis`,
+`CalfTwist` e `NeckTwist` ficavam em repouso. Eles carregam metade da pele dos
+membros (peso de pele somado: `ForeTwist` 165 contra `Forearm` 139; `CalfTwist`
+185 contra `Calf` 170). Toda a rotação do membro ficava concentrada no ombro e
+no punho.
+
+**Aplicado:** `TwistBones` (`godot/arena/twist_bones.gd`), chamado no fim de
+`FighterRig.advance_pose`. Metade do giro de cada membro vai para o osso de
+torção, sem mover no mundo nenhum osso com chave (testado: mão e antebraço ficam
+onde o clipe põe, mesmo com a pose parada por vários quadros).
+
+**Inferência:** a regra de metade do giro é a dos elos de torção do Biped. O
+código do original que move esses ossos auxiliares não foi decodificado.
+
+**Lacunas:**
+- os dedos também nunca se movem (mãos sempre abertas). Os clipes trazem o
+  evento YATR 52 com `a` = 0 ou 1, um segundo valor e um tempo: candidato a
+  "pose da mão por lado", ainda não decodificado;
+- os ossos `*_fat_*` (gordura/músculo) e `Knee*` continuam em repouso;
+- transições entre posições não foram medidas.
+
+## Sétima rodada (29/11/2026): poses de mão do original
+
+**Observado no código** (recorte `analysis/motion_assets/hand_pose_probe`, carrier
+`04d4c7fc…`; despachante de eventos `0x82c2d700` no recorte
+`pending_action_owner_probe`):
+- o evento YATR 52 chama `0x82c1f6a8`, que guarda por mão o número da pose
+  (`b`) e o tempo de mistura (`c`); `a` = 0 ou 1 escolhe a mão, invertida quando
+  o clipe está espelhado (`+0x4c`); `a` = 2 é o rosto (ids 302–313);
+- ao começar um clipe, `0x82c24420` limpa as duas mãos antes de ler os eventos.
+
+**Observado nos dados:**
+- `static_x.mpc` `sys/anim` é um PAC com 248 clipes `YANM`: `l_hand001…035` e
+  `100…103`, os mesmos para `r_hand`, e 170 `face_NNN`. Cada pose de mão tem
+  chaves para os 15 ossos de dedo daquela mão;
+- 826 eventos 52 nos clipes do lutador; as poses usadas são 1, 2, 4, 5, 8, 9,
+  10, 20, 21, 23, 25, 28 e 33;
+- no `JA408` do juiz, a pose 25 entra com `a` = 1 no quadro 25 e sai no 192,
+  enquanto a mão esquerda está estendida: `a` = 1 é a mão esquerda, e a pose 25
+  é a pegada. Isso também confirma que no original o juiz segura o pulso.
+
+**Aplicado:** `tools/export_hand_poses.py` gera
+`godot/assets/fighters/hand_poses.json` (39 poses por mão); `HandPoses`
+(`godot/arena/hand_poses.gd`) lê o evento do clipe em curso e mistura os dedos
+no tempo do evento, chamado no fim de `FighterRig.advance_pose`.
+
+**Protótipo:** mistura linear; volta à mão de repouso em 0,15 s quando o clipe
+não nomeia pose. `sys/fpat` ("finger pattern") só tem quatro registros de teste
+e não é usado.
+
+**Conferido:** teste no rig (armlock: mão esquerda na pose 21, direita na 2) e
+captura no Windows do kimura, com a mão fechando no pulso do adversário.
+
+**Lacunas:** as expressões de rosto (`face_NNN`, evento 52 com `a` = 2) não
+estão ligadas; as poses animadas 100–103 só usam a primeira chave.
+
+**Tabelas vistas e não abertas** (candidatas ao que ainda falta nas posições):
+`sys/ikpt` e `sys/sikpt` (50 e 52 "pontos de IK" com hash de osso e
+deslocamento), `sys/hkpenet` (76 registros por código de posição, nome sugere
+penetração Havok), `sys/pcam_v2`/`pcam_v3` (câmeras por posição),
+`sys/shdw`, `sys/shdlig`, `sys/chrslig` (sombras e luzes).
+
+## Eventos 253/254 e os "pontos de IK" (29/11/2026, só leitura)
+
+Contagem dos eventos YATR nos 684 clipes embarcados e leitura do despachante
+`0x82c2d700` (recortes `ik_point_probe`, carrier `051fb717…`, e
+`ik_point2_probe`, carrier `8af31b7e…`):
+
+- **Eventos 253 e 254** (477 e 312 ocorrências, em todas as famílias de
+  grappling): chamam `0x82c1d560(parceiro + 0xbbfc, id, liga/desliga, …)`, que
+  troca o id pelo lado oposto em clipe espelhado (`0x82d62950`, tabela
+  `0x821502c0`) e chama `0x82bf3a58`.
+- **`0x82bf3a58(objeto, grupo, valor, parâmetro)`**: grava um byte e um valor
+  de 4 bytes para cada uma de **27 partes** do objeto. Com grupo 0 grava as 27;
+  senão percorre até 6 partes do grupo na tabela `0x83334158`. Os ids mais
+  comuns nos clipes são 28, 29, 30 e 31.
+- **Eventos 115–118** (`0x82c1f7f0`, `0x82c1f8a0`): guardam um valor por lado
+  numa tabela vizinha à das poses de mão. Aparecem na caminhada `AK100`.
+
+**Hipótese levantada e descartada:** que 253/254 fossem pegadas presas por IK.
+O que o código mostra é um interruptor por parte do corpo do parceiro, não um
+alvo de IK.
+
+**Lacuna:** o que essas 27 partes controlam. Candidatos, pelo que existe no
+disco: colisão ou correção de penetração por parte (`sys/hkpenet`, 76 registros
+por código de posição) ou o tecido Havok do short. `sys/ikpt` e `sys/sikpt`
+(50 e 52 registros com hash de osso e deslocamento) continuam sem consumidor
+identificado.
+
+**Outros eventos frequentes ainda sem significado decodificado:** 91 (1.549
+ocorrências, `0x82c25c10`), 51 (718), 18 (676), 236 (614), 225 (563), 244 (382),
+226 (308), 196 (233), 128 (231).

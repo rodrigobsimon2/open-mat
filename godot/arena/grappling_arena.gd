@@ -155,6 +155,8 @@ func _ready() -> void:
 	_clamp_fighters_above_tatame()
 	fight_camera = $Camera3D as GrapplingCamera
 	fight_camera.setup(fighter_a, fighter_b)
+	fight_camera.original_shots = OriginalCameraShots.load_default()
+	fight_camera.clip_space = grapple_anchor
 	MatchPresence.install(self)  # referee + original fight SFX (docs/sfx_juiz.md)
 	ceremony = BoutCeremony.create(self)  # after the referee (docs/cerimonia_pos_luta.md)
 	bout = BoutDirector.create(self, BoutRules.named(ruleset))  # rounds and judges (docs/regras_ufc_bjj.md)
@@ -189,6 +191,14 @@ func _physics_process(delta: float) -> void:
 			ceremony.record()
 	if not in_intro:
 		_advance_submission(delta)
+		fight_camera.shot_family = OriginalCameraShots.family_of(
+			idle_clip(state_machine.current_state)
+		)
+		fight_camera.finish_clip = (
+			SubmissionFinish.clip_for_state(state_machine.current_state)
+			if bout_finished and finish_method == "submission"
+			else ""
+		)
 		fight_camera.advance(delta, state_machine.current_state, is_transitioning, bout_finished)
 	var engaged: bool = is_transitioning or submission_minigame.active or bout_finished
 	var contact: bool = state_machine.current_state != "NEUTRAL" and not interval
@@ -646,7 +656,7 @@ func start_bout_after_intro() -> void:
 	_reset_positions(false)
 	var referee: Referee = get_node_or_null("Referee") as Referee
 	if referee != null:
-		referee.release()
+		referee.take_position()
 	_clamp_fighters_above_tatame()
 	_update_hud()
 	_ring_round(FightSfx.ROUND_START_CUE)

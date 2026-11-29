@@ -30,12 +30,26 @@ const RAMP_LOGOS: PackedStringArray = [
 ## Fewer, more spaced seats (operator 27/11/2026: UFC BJJ draws a small,
 ## tennis-like audience): 5 seats per row, 3 rows, 0.78 m apart (was 9 x 4 at 0.44 m),
 ## in 7 blocks around the bowl (8 face directions minus the entrance).
+## Original canvas weave; the texture averages mid grey, so the colour is doubled.
+const CANVAS_WEAVE_PATH: String = "res://assets/cage/textures/mat_noize.dds"
+const CANVAS_WEAVE_GAIN: float = 2.0
+const CANVAS_WEAVE_PER_M: float = 3.0
+## Lighting (prototype values tuned against original frames; the original
+## per-stage light values are not decoded).
+const AMBIENT_COLOR: Color = Color("#aab6d6")
+const AMBIENT_ENERGY: float = 0.3
+const KEY_HEIGHT_M: float = 9.0
+const KEY_ANGLE_DEG: float = 44.0
+const KEY_ENERGY: float = 2.6
+const FILL_ENERGY: float = 0.8
 const SEAT_COLUMNS: int = 5
 const SEAT_ROWS: int = 3
 const SEAT_SPACING_M: float = 0.78
 const SEAT_SECTORS: int = 8
 var _root: Node3D = Node3D.new()
 var _materials: Dictionary = {}
+var _canvas_materials: Dictionary = {}
+var _weave: ImageTexture
 
 
 func _init() -> void:
@@ -118,8 +132,45 @@ func _strip(surface: SurfaceTool, inner: Vector2, outer: Vector2, side: int) -> 
 
 func _commit(surface: SurfaceTool, mesh: ArrayMesh, color: Color) -> void:
 	surface.generate_normals()
-	surface.set_material(_material(color))
+	surface.set_material(_canvas_material(color))
 	surface.commit(mesh)
+
+
+func _canvas_weave() -> Texture2D:
+	## The DDS ships a single level: without mipmaps the weave shimmers into
+	## moire at the fight camera's distance.
+	if _weave != null:
+		return _weave
+	var source: Texture2D = load(CANVAS_WEAVE_PATH) as Texture2D
+	if source == null:
+		return null
+	var image: Image = source.get_image()
+	image.decompress()
+	image.generate_mipmaps()
+	_weave = ImageTexture.create_from_image(image)
+	return _weave
+
+
+func _canvas_material(color: Color) -> StandardMaterial3D:
+	## The original octagon canvas weave (stage octagon mat_noize.dds, 128 px mid
+	## grey) tiled over the mat by world position: the bowl mesh has no UVs.
+	if _canvas_materials.has(color):
+		return _canvas_materials[color]
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	_canvas_materials[color] = material
+	material.albedo_color = color
+	var weave: Texture2D = _canvas_weave()
+	if weave == null:
+		push_warning("bowl arena: missing %s; the mat stays flat" % CANVAS_WEAVE_PATH)
+		return material
+	material.albedo_texture = weave
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	material.albedo_color = color * CANVAS_WEAVE_GAIN
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3.ONE * CANVAS_WEAVE_PER_M
+	material.roughness = 0.9
+	return material
 
 
 func _build_bowl(parent: Node3D) -> void:
@@ -456,22 +507,63 @@ func _build_seats(parent: Node3D, sector: int) -> void:
 
 
 func _build_lighting() -> void:
+	_build_environment()
+	_build_key_light()
+	_build_fill_lights()
+
+
+func _build_environment() -> void:
+	## Dark hall, tone mapping and glare as in the original post chain
+	## (DAT/shader/fxl.pac: yToneMap, yGlareEtc T_HighPass/T_Bloom; docs/render_original.md).
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#12131c")
+	environment.background_color = Color("#05060a")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#d2def5")
-	environment.ambient_light_energy = 0.46
+	environment.ambient_light_color = AMBIENT_COLOR
+	environment.ambient_light_energy = AMBIENT_ENERGY
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_white = 4.0
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.3
+	environment.glow_bloom = 0.04
+	environment.glow_hdr_threshold = 1.0
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.08
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = environment
 	world.name = "Ambiente"
 	_root.add_child(world)
 	world.owner = _root
+
+
+func _build_key_light() -> void:
+	## One overhead key with a blurred shadow map: the original draws the
+	## fighters' shadows on the canvas (yShadowMap, T_ShadowMapBlur*) and lights
+	## the mat from above with the hall left dark (reference frames from
+	## DAT/mov/mode_hlr.wmv).
+	var key: SpotLight3D = SpotLight3D.new()
+	key.light_color = Color("#fff4e6")
+	key.light_energy = KEY_ENERGY
+	key.spot_range = KEY_HEIGHT_M * 2.2
+	key.spot_angle = KEY_ANGLE_DEG
+	key.spot_angle_attenuation = 0.7
+	key.spot_attenuation = 0.5
+	key.shadow_enabled = true
+	key.shadow_blur = 2.0
+	key.light_size = 0.35
+	key.shadow_bias = 0.04
+	_place(key, _root, "LuzPrincipal", Vector3(0.0, KEY_HEIGHT_M, 0.0))
+	key.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+
+
+func _build_fill_lights() -> void:
+	## Four weak shadowless fills (the original skin shader takes four point
+	## lights: g_f4PointLghPos/Col); they keep the shadow side readable.
 	var k: float = BowlGeometry.STUDIO_SCALE
 	for index: int in range(4):
 		var light: OmniLight3D = OmniLight3D.new()
-		light.light_color = Color("#edf2ff")
-		light.light_energy = 2.15
+		light.light_color = Color("#dfe8ff")
+		light.light_energy = FILL_ENERGY
 		light.omni_range = 10.2 * k
 		_place(
 			light,

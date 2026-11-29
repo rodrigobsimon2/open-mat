@@ -15,6 +15,9 @@ const TRUNKS_NORMAL_PATH: String = TEXTURE_DIR + "trunks_normal.png"
 ## The original normals carry strong pore/hair detail that the game's skin shader
 ## attenuates; values picked from a side-by-side render (28/11/2026).
 const SKIN_NORMAL_SCALE: float = 0.25
+const SKIN_SCATTER_STRENGTH: float = 0.25
+const SKIN_RIM: float = 0.2
+const SKIN_ROUGHNESS_SCALE: float = 0.8
 const TRUNKS_NORMAL_SCALE: float = 0.1
 ## The exporter labelled 001_t.ymx "teeth", but its single yVFighterEasy mesh is
 ## the eyelash card: same height as the eyeballs (y -169..-167 cm), full 0..1 UVs.
@@ -29,6 +32,9 @@ var _suppress_finished: bool = false
 const POSE_BLEND: Script = preload("res://arena/fighter_pose_blend.gd")
 var pose_blend: FighterPoseBlend = POSE_BLEND.new()
 var foot_lock: FootLock = null  # standing footwork only; see FootLock.active()
+var walk_layer: DirectionalWalk = null  # original walk cycles over the standing idle
+var twist_bones: TwistBones = null  # spreads limb roll over the unkeyed twist bones
+var hand_poses: HandPoses = null  # original finger poses named by clip event 52
 var _advancing_pose: bool = false
 var _completed_clip: String = ""
 var animation_cycle: AnimationCycle = AnimationCycle.new()
@@ -61,6 +67,8 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 	if skeleton != null:
 		_attach_ycx_spheres(skeleton)
 		helper_bones = _unkeyed_bones("AA000_00_A")
+		twist_bones = TwistBones.new(skeleton)
+		hand_poses = HandPoses.new(self)
 		pose_blend.bones = keyed_bones()
 
 
@@ -95,8 +103,16 @@ func advance_pose(delta: float) -> void:
 		skeleton.reset_bone_pose(bone)
 	animation_cycle.advance(self, delta)
 	pose_blend.apply(skeleton, delta)
+	if walk_layer != null:
+		walk_layer.apply(delta)
 	if foot_lock != null:
-		foot_lock.apply(delta)
+		# The walk cycles place the feet themselves; the planted-foot IK is for
+		# standing still (a zero step makes it start clean afterwards).
+		foot_lock.apply(0.0 if walk_layer != null and walk_layer.moving() else delta)
+	if twist_bones != null:
+		twist_bones.apply()
+	if hand_poses != null:
+		hand_poses.apply(delta)
 	_advancing_pose = false
 	if _completed_clip != "":
 		var finished: String = _completed_clip
@@ -303,10 +319,25 @@ func _make_fighter_material(mesh_name: String, shorts_color: Color) -> StandardM
 		material.roughness_texture = load(SKIN_ROUGHNESS_PATH) as Texture2D
 		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		_set_normal_map(material, SKIN_NORMAL_PATH, SKIN_NORMAL_SCALE)
+		add_skin_response(material, SKIN_ROUGHNESS_SCALE)
 	else:
 		material.albedo_color = Color(0.82, 0.64, 0.52)
 		material.roughness = 0.65
 	return material
+
+
+static func add_skin_response(material: StandardMaterial3D, roughness: float) -> void:
+	## Stand-in for the original yVFighterSkin terms: subsurface scattering
+	## (g_f4SSS1..6) and the sweat/specular sheen (T_Sweat, g_cookTorranceParam).
+	## Prototype strengths: the original constants are not decoded
+	## (docs/render_original.md). Example: add_skin_response(material, 0.6)
+	material.subsurf_scatter_enabled = true
+	material.subsurf_scatter_skin_mode = true
+	material.subsurf_scatter_strength = SKIN_SCATTER_STRENGTH
+	material.rim_enabled = true
+	material.rim = SKIN_RIM
+	material.rim_tint = 0.6
+	material.roughness = roughness
 
 
 static func _set_normal_map(material: StandardMaterial3D, path: String, strength: float) -> void:

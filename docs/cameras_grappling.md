@@ -68,6 +68,57 @@ famílias usadas no chão/finalizações, sem estabelecer os perfis numéricos
 que escolhemos para Godot. `0x82bc2ce0` apenas grava um campo de modo; não
 contém a fórmula de enquadramento.
 
+## Câmeras autorais do original (29/11/2026)
+
+O operador pediu as câmeras do original. Os pacotes `DAT/motion/CURCamera/*.mpc`
+(17 arquivos) são clipes `YANM` de câmera e decodificam com o leitor do projeto.
+
+**Observado nos dados:**
+- cada folha tem trilhas de vetor livre (canal `0x0100`, descritor de 24 B
+  `{ptr, contagem, escala, origem xyz}` e chaves de 8 B `{s16 dx, dy, dz, u16
+  delta}`): posição da câmera (`0x6fe9af06`), alvo (`0x68a55211`) e três valores
+  de lente (`0x69845291`). As folhas de finalização trazem duas câmeras;
+- as folhas levam o nome da família de movimento que filmam: `H/A181/00A..00D`
+  são quatro câmeras da guarda aberta, `H/D`, `H/J`, `H/Q` e `H/S` as outras
+  posições de chão, `L/?020/00A` uma por finalização, `C/A7xx` e `C/B` clinch,
+  `E/*` e `K/*` quedas e chaves de perna, `B/E`, `B/F`, `B/G` séries longas;
+- as câmeras de chão ficam de 1,3 a 2,0 m de altura e de 1 a 2,6 m do par, no
+  espaço do clipe em par (A na origem, B a 1 m). O protótipo usava no mínimo
+  3 m de altura e 4,3 m de distância;
+- os três valores de lente obedecem `tan(b/2) = tan(a/2) × 4/3` e
+  `tan(c/2) = tan(a/2) / 1,25` (ex.: 55,0°, 69,5°, 45,2°).
+
+**Inferência:** quais trilhas são posição, alvo e lente foi lido dos valores,
+não do código. O terceiro valor de lente é tratado como campo de visão vertical
+em tela larga.
+
+**Implementação:**
+- `tools/export_camera_shots.py` gera `godot/assets/cameras/original_shots.json`
+  (658 câmeras, com as chaves afinadas a cada 15 quadros);
+- `OriginalCameraShots` (`godot/arena/original_camera_shots.gd`) carrega as
+  câmeras de chão (`H?18x`);
+- `GrapplingCamera` assenta na câmera autoral quando a posição de chão tem uma
+  (`GROUND_OPENGUARD`, `GROUND_HALFGUARD`, `GROUND_MOUNT`, norte-sul e a família
+  `HS`); nas outras posições, em pé, no clinch, nas transições e no fim da luta
+  continua o enquadramento do protótipo.
+
+**Escolhas de protótipo:** entre as quatro alternativas, usa a mais próxima da
+câmera atual; entra com a mesma suavização de antes; só usa a primeira chave de
+cada câmera (o balanço de mão das chaves seguintes não é tocado).
+
+**Finalizações:** quando uma finalização termina a luta, a câmera vai para a
+primeira câmera autoral do clipe de desistência (`L?020_00A`,
+`OriginalCameraShots.for_clip`). A segunda câmera de cada folha (`_cam1`) e o
+corte entre as duas não são usados.
+
+**Lacunas:** qual alternativa o jogo escolhe e quando corta; as câmeras de
+clinch e quedas ainda não estão ligadas; `camera.mpc` e
+`cameraman.mpc` não foram abertos; o amostrador do canal `0x0100` não foi
+decompilado.
+
+**Conferido:** testes (a câmera chega ao ponto autoral e os dois lutadores
+ficam no quadro) e capturas no Windows de guarda aberta, montada e meia-guarda.
+
 ## Verificação e limites
 
 `godot --headless --path godot -s tests/run_camera_tests.gd` executa testes

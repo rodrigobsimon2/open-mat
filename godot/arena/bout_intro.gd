@@ -56,6 +56,7 @@ func _ready() -> void:
 	intro_camera.name = "IntroCamera"
 	intro_camera.fov = 46.0
 	add_child(intro_camera)
+	CinematicLens.apply(intro_camera, TAPE_CAM_DIST_M)
 	_build_hud()
 
 
@@ -133,7 +134,7 @@ func _enter(next: Phase) -> void:
 		_pose_fighter(arena.fighter_b, red_spot, blue_dir, RED_INTRO_CLIP, false)
 		_pose_fighter(arena.fighter_a, blue_spot, -blue_dir, CornerTeam.STAND_CLIP, true)
 		if referee != null:
-			referee.stand_at(Vector2.ZERO)
+			referee.place(Vector2(0.0, -1.35), Vector2(0.0, 1.0))
 		_show_fighter_card(true)
 		_orbit_corner_camera(false)
 	elif next == Phase.BLUE_CORNER:
@@ -149,8 +150,7 @@ func _enter(next: Phase) -> void:
 			arena.fighter_b, -blue_dir * FACEOFF_OFFSET_M, blue_dir, CornerTeam.STAND_CLIP, true
 		)
 		if referee != null:
-			referee.place(Vector2(0.0, -0.55), Vector2(0.0, 1.0))
-			referee.rig.play_clip(RefereeGestures.START, false, 0.2)
+			referee.begin_start_at(Vector2(0.0, -1.35), Vector2(0.0, 1.0))
 		_show_tape_card()
 		_orbit_tape_camera()
 	arena._clamp_fighters_above_tatame()

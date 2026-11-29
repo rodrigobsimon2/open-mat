@@ -90,6 +90,64 @@ Estrutura binária confirmada diretamente nos dados (`E/D352/00A`, `E/K001/00A`,
 
 ---
 
+## Camadas de refinamento da rotação (29/11/2026)
+
+Motivo: o operador reclama da fluidez. Medindo a caminhada original no rig, o
+pé de apoio escorregava de 8 a 24 mm por quadro no clipe cru.
+
+**Observado no código** (recorte `analysis/motion_assets/yanm_refine_probe`,
+Ghidra 12.1.3 pelo REA, `PowerPC:BE:64:Xenon`, carrier `8bb9425e…`; despacho
+`0x822458f8` nos recortes `yanm_dispatch_probe` e `navigation_yanm_probe`):
+
+- A rotação grossa tem passos de 1,40625° (`s8 × π/128`). Depois de amostrá-la,
+  o despacho multiplica (`0x827a43c0`) por **no máximo um resíduo**, amostrado
+  nos tempos de chave do próprio resíduo:
+  - 3 eixos: canal `0x1000`, chaves `{s8 rx, ry, rz, u8 delta}` × `π/4608`
+    (`0x8223eec8`, amostrador `0x82244f58`); se ausente, canal `0x0010` com as
+    mesmas chaves × `π/11520` (`0x8223ef48`, amostrador `0x82245298`);
+  - dobradiça: canal `0x0400` × `π/4608` (`0x8223fbc0`); se ausente, canal
+    `0x0008` × `π/11520` (`0x82240080`).
+- Ordem dos descritores depois do cabeçalho de 8 B da trilha (acessores
+  `0x8223f070`, `0x8223f0d0`, `0x8223f138`, `0x8223f2a0`, `0x8223f330`,
+  `0x8223f3c8`): `0x8000`, `0x4000`, `0x2000`, `0x1000`, `0x0800`, `0x0400`,
+  `0x0200`, `0x0100` (16 B a mais), `0x0010`, `0x0008`, `0x0004`.
+
+**O que estava errado em `tools/yanm_decoder.py`:** o canal `0x1000` era pulado,
+o `0x0400` era lido com a escala `π/11520` e só quando não havia rotação grossa,
+e os descritores `0x0200`/`0x0100` não entravam na conta dos deslocamentos.
+
+**Alcance** (todas as 9.712 folhas com `YANM`, sem erro de leitura): 123.565 das
+175.891 trilhas de 3 eixos têm o resíduo `0x1000` e 17.450 das 36.036 de
+dobradiça têm o `0x0400`. Os canais `0x0010` e `0x0008` não aparecem em nenhuma
+folha. Ou seja: quase todo clipe do jogo estava sendo tocado com erro de até
+0,7° por eixo em cada junta.
+
+**Inferência:** a ordem da multiplicação é grossa × resíduo. A rotina VMX não
+deixa ler a ordem; ela foi escolhida pelo efeito medido na caminhada `AK100`:
+
+| Dedo do pé de apoio, por quadro | Só grossa | Grossa × resíduo | Resíduo × grossa |
+| --- | --- | --- | --- |
+| `AK100_00`, esquerdo (quadros 13–45) | 8–24 mm | 1–11 mm, picos de 30 mm | 2–59 mm |
+| `AK100_00`, direito (quadros 0–12) | 1–8 mm | 1–9 mm | 4–24 mm |
+
+**Consequência medida num clipe conhecido:** na desistência `LD020_00_B`, as
+"três batidas" de 6 cm medidas em 24/11/2026 eram os degraus da rotação grossa.
+Com o resíduo, a mão dá um tapa nítido no quadro 36 (de 57,7 para 26,7 cm) e
+depois só pequenos toques. O teste foi ajustado para o movimento real.
+
+**Aplicado:** `descriptor_offsets`, `refine_rotations` e `sample_rotation` no
+decodificador; o GLB do lutador e todas as bibliotecas de movimento foram
+regenerados; `godot/assets/original_routes.json` foi medido de novo (255 rotas,
+243 jogáveis, como antes).
+
+**Lacunas:**
+- os canais `0x0200` e `0x0100` (4.466 trilhas) não são decodificados;
+- o amostrador da rotação grossa (`0x822448b8`) usa uma interpolação de quatro
+  quatérnions (`0x827a44d0`) quando há cache; o exportador interpola linear;
+- os picos de 30 mm que restam no pé de apoio não têm causa identificada.
+
+---
+
 ## Status: pronto para o exportador Python (`tools/`)
 
 Todos os formatos necessários para o protótipo de **grappling puro / BJJ sem kimono** no Godot 4.x estão decodificados em nível de byte:

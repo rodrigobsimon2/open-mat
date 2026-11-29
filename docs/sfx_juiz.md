@@ -275,9 +275,25 @@ e as fases do `Referee`:
 - `STOPPAGE` começa no tapout (`bout_finished`): o juiz corre ao lugar
   escolhido e toca `JA417`, ou `JA404/JA412` → `JA410` sem lugar
   (`JA416` em `S26`);
-- depois da parada (`STAND`) ele fica entre os lutadores; o anúncio
+- depois da parada (`STAND`) ele espera ao lado dos lutadores; o anúncio
   `JA408/JA409` vem da cerimônia ([cerimonia_pos_luta.md](cerimonia_pos_luta.md));
 - `reset_bout()` volta a `FOLLOW`.
+
+**Passo (28/11/2026, reclamação "peru tonto" no início e no fim).** As regras de
+passo são as mesmas em `FOLLOW`, `STOPPAGE` e `STAND` (`_walk_towards`, `_rest`,
+`_play_walk`):
+- só parte para distância de pelo menos 0,5 m (`START_WALK_M`);
+- o clipe `JA050_xx` segue a direção percorrida, não a direção do alvo;
+- a direção só troca depois de 0,35 s e os clipes misturam em 0,3 s;
+- no `STAND`, se um lutador está em cima do ponto, ele espera na distância de
+  folga em vez de circular.
+
+O empurrão para fora dos cilindros dos lutadores só vale em `FOLLOW` e `STAND`.
+Durante um gesto (`START`, parada, anúncio) ele deslizava sem passo.
+`begin_start_at` põe o juiz fora do par antes do `JA400` da apresentação, e
+`take_position` o coloca no ponto da posição atual quando o round começa.
+São valores de protótipo: as velocidades e limiares originais não foram
+decodificados.
 
 São 10 clipes novos no preset `referee`, 20 no total.
 

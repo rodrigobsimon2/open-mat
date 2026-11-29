@@ -1,7 +1,9 @@
 class_name GrapplingCamera
 extends Camera3D
-## Two-fighter broadcast framing. Parameters are prototype presentation choices;
-## no original camera constants are asserted. See docs/cameras_grappling.md.
+## Two-fighter broadcast framing. On the ground it uses the original authored
+## cameras (OriginalCameraShots) when the position's family has them; everywhere
+## else the parameters are prototype presentation choices.
+## See docs/cameras_grappling.md.
 
 const FRAMING_BONES: PackedStringArray = [
 	"Bip Pelvis", "Bip Head", "Bip L Foot", "Bip R Foot", "Bip L Hand", "Bip R Hand"
@@ -38,6 +40,13 @@ var focus_world: Vector3 = Vector3.ZERO
 var filtered_velocity: Vector3 = Vector3.ZERO
 var view_yaw: float = 0.6
 var shot_kind: String = "standing"
+## Set by the arena: the original shots, the node carrying the paired clip
+## space, and the family of the position being held ("" = prototype framing).
+var original_shots: OriginalCameraShots
+var clip_space: Node3D
+var shot_family: String = ""
+## Set by the arena while a submission finish clip plays ("" = none), e.g. "LD020_00".
+var finish_clip: String = ""
 var _previous_center: Vector3 = Vector3.ZERO
 var _configured: bool = false
 
@@ -68,6 +77,10 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	var points: PackedVector3Array = framing_points()
 	var shot: ShotParameters = _shot_for(state, transitioning, bout_finished)
 	_update_focus(points, delta)
+	var authored: OriginalCameraShots.Shot = _authored_shot(transitioning, bout_finished)
+	if authored != null:
+		_follow_authored(authored, delta)
+		return
 	var yaw_delta: float = wrapf(_desired_yaw() - view_yaw, -PI, PI)
 	if absf(yaw_delta) > YAW_DEADZONE_RAD:
 		var yaw_change: float = yaw_delta * blend_weight(YAW_RESPONSE, delta)
@@ -81,6 +94,30 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	var required: float = _required_fov(points)
 	var desired: float = maxf(shot.fov_deg, required)
 	fov = maxf(required, lerpf(fov, desired, blend_weight(FOV_RESPONSE, delta)))
+
+
+func _authored_shot(transitioning: bool, bout_finished: bool) -> OriginalCameraShots.Shot:
+	if original_shots == null or clip_space == null:
+		return null
+	if bout_finished and finish_clip != "":
+		return original_shots.for_clip(finish_clip)  # the original finish camera
+	if transitioning or bout_finished:
+		return null
+	if shot_kind != "ground" or not original_shots.has_family(shot_family):
+		return null
+	return original_shots.nearest(shot_family, clip_space.global_transform, global_position)
+
+
+func _follow_authored(shot: OriginalCameraShots.Shot, delta: float) -> void:
+	## Ease into the authored camera: its place and aim are fixed in the paired
+	## clip space, so it rides with the pair instead of chasing the bodies.
+	var frame: Transform3D = clip_space.global_transform
+	global_position = global_position.lerp(
+		frame * shot.position, blend_weight(POSITION_RESPONSE, delta)
+	)
+	focus_world = focus_world.lerp(frame * shot.target, blend_weight(FOCUS_RESPONSE, delta))
+	look_at(focus_world, Vector3.UP)
+	fov = lerpf(fov, shot.fov_deg, blend_weight(FOV_RESPONSE, delta))
 
 
 func framing_points() -> PackedVector3Array:

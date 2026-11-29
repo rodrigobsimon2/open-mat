@@ -27,6 +27,8 @@ func _run() -> void:
 	_test_gesture_rules()
 	await _test_referee_in_arena()
 	await _test_referee_stoppage_flow()
+	await _test_referee_start_gesture_in_place()
+	await _test_referee_stand_steps()
 	print("Godot referee/SFX tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -314,12 +316,91 @@ func _test_referee_stoppage_flow() -> void:
 	)
 	_expect(
 		referee.phase == Referee.Phase.STAND,
-		"after the stoppage the referee stands between the fighters (got %d)" % referee.phase
+		"after the stoppage the referee waits in STAND (got %d)" % referee.phase
 	)
 	arena.reset_bout()
 	await physics_frame
 	await physics_frame
 	_expect(referee.phase == Referee.Phase.FOLLOW, "reset returns the referee to following")
+	arena.free()
+
+
+func _test_referee_start_gesture_in_place() -> void:
+	# Regression (operator 28/11/2026): pushed out of the fighters during JA400,
+	# he slid without a step. Start him right on a fighter: he must not move.
+	var arena: GrapplingArena = _make_arena()
+	arena.opponent_ai = false
+	var referee: Referee = arena.get_node("Referee") as Referee
+	await physics_frame
+	var on_fighter: Vector2 = Referee._floor(arena.fighter_a.get_bip_world_position())
+	referee.begin_start_at(on_fighter, Vector2(0.0, 1.0))
+	_expect(
+		(
+			referee.phase == Referee.Phase.START
+			and referee.rig.current_clip() == RefereeGestures.START
+		),
+		"begin_start_at plays JA400 in the START phase"
+	)
+	var moved: float = 0.0
+	for _i: int in range(60):
+		await physics_frame
+		moved = maxf(moved, Referee._floor(referee.global_position).distance_to(on_fighter))
+	_expect(is_zero_approx(moved), "no push while the start gesture plays (%.3f m)" % moved)
+	referee.take_position()
+	var spot: Vector2 = Referee._floor(referee.global_position)
+	_expect(
+		referee.phase == Referee.Phase.FOLLOW and referee.target.is_equal_approx(spot),
+		"take_position: already on his spot, following"
+	)
+	_expect(
+		spot.distance_to(on_fighter) > 0.7 and Referee.inside_area(spot),
+		"take_position: clear of the fighters, inside the area (%s)" % spot
+	)
+	var facing: Vector2 = Referee._floor(referee.global_basis.z)
+	_expect(
+		facing.dot((referee.fighters_middle() - spot).normalized()) > 0.99,
+		"take_position: facing the fighters"
+	)
+	arena.free()
+
+
+func _test_referee_stand_steps() -> void:
+	# Regression (operator 28/11/2026, "dizzy turkey"): in STAND he swapped the
+	# walk clip every frame and walked for any small distance.
+	var arena: GrapplingArena = _make_arena()
+	arena.opponent_ai = false
+	var referee: Referee = arena.get_node("Referee") as Referee
+	await physics_frame
+	var start: Vector2 = Vector2(-1.5, 3.0)
+	referee.place(start, Vector2(0.0, -1.0))
+	referee.stand_at(start + Vector2(Referee.START_WALK_M - 0.1, 0.0), Vector2(0.0, -1.0))
+	for _i: int in range(30):
+		await physics_frame
+	_expect(
+		Referee._floor(referee.global_position).is_equal_approx(start),
+		"a move shorter than START_WALK_M is not worth a step"
+	)
+	_expect(referee.rig.current_clip() == Referee.IDLE_CLIP, "and he stays in the idle clip")
+	var goal: Vector2 = start + Vector2(3.0, 0.0)
+	referee.stand_at(goal, Vector2(0.0, -1.0))
+	var clips: PackedStringArray = PackedStringArray()
+	for _i: int in range(240):
+		await physics_frame
+		var clip: String = referee.rig.current_clip()
+		if clips.is_empty() or clips[-1] != clip:
+			clips.append(clip)
+	_expect(
+		Referee._floor(referee.global_position).distance_to(goal) <= Referee.ARRIVE_M + 0.01,
+		"a real move: he walks to the spot"
+	)
+	_expect(
+		clips.size() <= 3 and clips[-1] == Referee.IDLE_CLIP,
+		"one walk direction, then idle: no clip swapping (%s)" % str(clips)
+	)
+	_expect(
+		clips.size() >= 2 and clips[-2].begins_with("JA050_"),
+		"he steps with an original JA050 walk clip (%s)" % str(clips)
+	)
 	arena.free()
 
 

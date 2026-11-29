@@ -19,7 +19,52 @@
    antes da amostragem; biblioteca espelhada do turtle regenerada. Depois:
    desvio máximo de comprimento de osso 3,7 cm (variação normal), antes 1,2 m.
 
-## Solução atual
+## Caminhada original em oito direções (28/11/2026)
+
+Reclamação do operador: a locomoção e a fluidez são o que mais incomoda. O
+deslizamento do idle com passos procedurais (seção "Solução anterior") saiu.
+
+**Do original** ([locomocao_papeis_xenon.md](locomocao_papeis_xenon.md)):
+- os ciclos `AK100_00..07` de `navigation.mpc` (ações 1012–1019, estado `WALK`),
+  janela de laço nos quadros 0–45;
+- a escolha do par: setor `i = int(ângulo × 4/π) & 7`, clipes `i` e `i + 1`,
+  fração dentro do setor (`0x82d7b590`, `0x82d7ab48`);
+- a curva cúbica da fração (`0x82e47bf8`).
+
+**Medido no rig:** `_00` anda para a frente (+Z), `_02` para −X, `_04` para
+trás e `_06` para +X, em passos exatos de 45°, a 1,33–1,54 m/s. O protótipo
+andava a 1,0 m/s (0,7 para trás).
+
+**Implementação:**
+- `tools/export_paired_motion_library.py navigation` gera
+  `godot/assets/motion_extra/navigation.res` (8 clipes).
+- `DirectionalWalk` (`godot/arena/directional_walk.gd`) mistura os dois ciclos
+  vizinhos sobre o idle `AA000`. O deslocamento vem da trilha `Bip` de cada
+  ciclo: o corpo anda pela velocidade média do ciclo e a pose guarda só a
+  oscilação em torno dela.
+- `StandingLocomotion` usa isso para os dois lutadores (o vermelho pelo mesmo
+  caminho da IA). `FootLock` só age parado.
+- Se o corpo do oponente segura o passo, o ciclo some em vez de marchar no
+  lugar (`traction`).
+
+**Protótipo, não decodificado:** a transição entre idle e caminhada (0,2 s; os
+pesos de grupo de `0x82b9d1e0` não foram rastreados), a escala do ciclo pela
+inclinação do analógico, e o giro em direção ao oponente.
+
+**Defeito achado e corrigido no caminho:** a emenda do laço do idle ativa uma
+mistura de pose por um instante; a camada da caminhada zerava nesse momento,
+o que daria um tranco a cada 2,4 s.
+
+**Pé de apoio (29/11/2026):** o escorregão do pé de apoio vinha do
+decodificador, que descartava a camada de refinamento da rotação de todos os
+clipes do jogo. Corrigido e regenerado: de 8–24 mm para 1–11 mm por quadro,
+ainda com picos sem causa identificada. Ver
+[fisica_animacao_3d.md](fisica_animacao_3d.md#camadas-de-refinamento-da-rotação-29112026).
+
+**Conferido:** `./tools/test` e tiras de capturas andando em três direções
+(renderização por software). Não foi jogado com controle.
+
+## Solução anterior (até 28/11/2026)
 
 - `StandingLocomotion`: corpo desliza com aceleração suave (1,0 m/s para a
   frente, 0,85 para os lados, 0,70 para trás) e o idle original `AA000`

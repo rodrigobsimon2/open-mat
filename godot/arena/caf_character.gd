@@ -9,6 +9,7 @@ extends RefCounted
 ## trousers) over the original part meshes; eye and eyelash keep the rig materials.
 ## Example: CafCharacter.dress(rig, "referee_ufc", {"shirt": Color.BLACK})
 
+const CAF_SKIN_ROUGHNESS: float = 0.6
 const ROOT: String = "res://assets/caf/characters/"
 const SKIN_TONE: Color = Color(0.76, 0.57, 0.45)
 const HAIR_COLOR: Color = Color(0.11, 0.08, 0.06)
@@ -161,7 +162,7 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 				material.normal_enabled = true
 				material.normal_texture = colors["skin_normal"]
 				material.normal_scale = SKIN_NORMAL_SCALE
-			material.roughness = 0.6
+			FighterRig.add_skin_response(material, CAF_SKIN_ROUGHNESS)
 	return material
 
 

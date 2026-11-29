@@ -1,5 +1,5 @@
 {
-  "source_fighter_glb_sha256": "8b27ace902e135a82d87b5638396f18bc2e5ec5e0d96403c1a4596360cbd169d",
+  "source_fighter_glb_sha256": "d09b6db3eb103bd71ebb4a7a8d6e21572484c7f8dc8502bfa3d46b67132d28ac",
   "source_motion": [
     "extracted/DAT/motion/common_d.mpc",
     "extracted/DAT/motion/common_f.mpc",
@@ -142,7 +142,7 @@
       "sha256": "10d2b8d9c5ec97b2422a473813314b92fb284737df3dbf9340b1b6716f8c41da"
     }
   ],
-  "library_sha256": "bd8af20d2bb0968c9341b505f431eea1ac1aaa6d5f3ee024e3f4253432281046",
+  "library_sha256": "2e4c5708caa912864974f080460d7ed15fec9cd92e3b60dab4d77b7cb506f041",
   "conversion": "60Hz source samples; anatomical L/R swap; reflect global skin deformation S*Pose_j*Rest_j^-1*S then restore target Rest_i; positive bone/node parity",
   "original_artwork_modified": false,
   "derived_animation": true,

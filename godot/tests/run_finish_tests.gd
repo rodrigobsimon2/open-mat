@@ -60,16 +60,23 @@ func _test_paired_library(rig: FighterRig) -> void:
 
 
 func _test_defender_taps(rig: FighterRig) -> void:
+	## Hand heights with the residual rotation layer decoded (29/11/2026): one
+	## clear slap at frame 36 (26.7 cm, from 57.7 cm at frame 28, back to 35 cm)
+	## and small pats afterwards. The three even 6 cm "taps" measured before were
+	## the 1.4 degree steps of the coarse rotation keys, not the motion.
 	var pelvis_start: Vector3
 	for frame: int in [36, 68, 100]:
 		rig.pose_clip_at("LD020_00_B", false, frame / 60.0)
-		var contact_height: float = rig.get_bone_world_position("Bip L Hand").y
 		var pelvis: Vector3 = rig.get_pelvis_world_position()
 		if frame == 36:
 			pelvis_start = pelvis
 		_expect(pelvis.distance_to(pelvis_start) < 0.04, "defender remains in armbar during tap")
-		rig.pose_clip_at("LD020_00_B", false, (frame + 16) / 60.0)
-		_expect(rig.get_bone_world_position("Bip L Hand").y > contact_height + 0.03, "defender raises hand between repeated contacts")
+	var heights: Dictionary = {}
+	for frame: int in [28, 36, 48]:
+		rig.pose_clip_at("LD020_00_B", false, frame / 60.0)
+		heights[frame] = rig.get_bone_world_position("Bip L Hand").y
+	_expect(heights[36] < heights[28] - 0.2, "defender slaps down (%.2f -> %.2f m)" % [heights[28], heights[36]])
+	_expect(heights[48] > heights[36] + 0.05, "and lifts the hand again (%.2f m)" % heights[48])
 
 
 func _test_live_bout_finish() -> void:

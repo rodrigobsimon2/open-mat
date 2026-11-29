@@ -7,8 +7,8 @@ extends Node3D
 ## clips are in place; the code moves him (docs/sfx_juiz.md). Gestures follow
 ## RefereeGestures: JA400 at the start, the stoppage when a submission ends the
 ## bout (after walking to the stoppage spot) and the winner announcement.
-## After the stoppage he stands between the fighters (STAND); BoutCeremony
-## places him for the announcement and freezes him during the replay (hold).
+## After the stoppage he waits where BoutCeremony sends him (STAND: beside the
+## fighters, then the announcement line-up) and is frozen during the replay (hold).
 ## The original referee model is a parametric character (chara/990-991 .prm +
 ## accessories), not decoded yet: the fighter mesh stands in, dressed by
 ## RefereeOutfit in a black T-shirt, black trousers and black socks.
@@ -111,14 +111,18 @@ func _physics_process(delta: float) -> void:
 	elif phase == Phase.STOPPAGE and _queue.size() > 0 and rig.current_clip() != _queue[0]:
 		_step(delta, RUSH_SPEED_MPS)
 		if _floor(global_position).distance_to(target) <= ARRIVE_M:
+			_stop_walking()
 			rig.play_clip(_queue[0], false, 0.15)
 	elif phase == Phase.STAND:
 		_stand(delta)
+	elif stand_facing != Vector2.ZERO:
+		_face(stand_facing, delta)
 	else:
 		_face_fighters(delta)
 	rig.advance_pose(delta)
-	# Touching is the gesture itself during the stoppage and the hand raise.
-	if phase == Phase.FOLLOW or phase == Phase.STAND or phase == Phase.START:
+	# Touching is the gesture itself during the stoppage and the hand raise, and a
+	# push during JA400 slid him without a step (operator 28/11/2026).
+	if phase == Phase.FOLLOW or phase == Phase.STAND:
 		_push_out_of_fighters()
 
 
@@ -204,18 +208,42 @@ func stand_at(point: Vector2, facing: Vector2 = Vector2.ZERO) -> void:
 
 func place(point: Vector2, facing: Vector2) -> void:
 	## Ceremony: appear at `point` facing `facing` (announcement line-up).
+	_put_at(point, facing)
+	phase = Phase.STAND
+	rig.play_clip(IDLE_CLIP, true, 0.0)
+
+
+func begin_start_at(point: Vector2, facing: Vector2) -> void:
+	## Appear clear of the face-off pair and perform the original JA400 start
+	## gesture there. Example: begin_start_at(Vector2(0.0, -1.35), Vector2(0.0, 1.0))
+	_put_at(point, facing)
+	phase = Phase.START
+	_perform(PackedStringArray([RefereeGestures.START]))
+
+
+func take_position() -> void:
+	## Round start after the intro: appear on the spot for the current position
+	## facing the fighters and follow from there, instead of walking in while
+	## the round opens (operator 28/11/2026: he staggered in at "fight!").
+	var spot: Vector2 = pick_target()
+	place(spot, fighters_middle() - spot)
+	release()
+	target = spot
+
+
+func _put_at(point: Vector2, facing: Vector2) -> void:
 	global_position = Vector3(point.x, global_position.y, point.y)
 	global_basis = Basis(Vector3.UP, atan2(facing.x, facing.y))
 	stand_target = point
 	stand_facing = facing
 	_stand_given = true
-	phase = Phase.STAND
-	rig.play_clip(IDLE_CLIP, true, 0.0)
+	_stop_walking()
 
 
 func announce() -> String:
 	## Raise the winner's hand (JA408 left / JA409 right by the winner's side).
 	var clip: String = RefereeGestures.announce(_winner_local())
+	_stop_walking()
 	phase = Phase.ANNOUNCE
 	_perform(PackedStringArray([clip]))
 	return clip
@@ -226,34 +254,67 @@ func release() -> void:
 	hold = false
 	_queue.clear()
 	_stand_given = false
+	stand_facing = Vector2.ZERO
+	_stop_walking()
 	phase = Phase.FOLLOW
 
 
+func fighters_middle() -> Vector2:
+	## Floor point halfway between the two fighters.
+	var a: Vector2 = _floor(arena.fighter_a.get_bip_world_position())
+	return (a + _floor(arena.fighter_b.get_bip_world_position())) * 0.5
+
+
 func _stand(delta: float) -> void:
+	## Same step rules as FOLLOW (operator 28/11/2026: here he still swapped the
+	## walk clip every frame and set off for any small distance).
 	if not _stand_given:
-		stand_target = (
-			(
-				_floor(arena.fighter_a.get_bip_world_position())
-				+ _floor(arena.fighter_b.get_bip_world_position())
-			)
-			* 0.5
-		)
-	var here: Vector2 = _floor(global_position)
-	var to_target: Vector2 = stand_target - here
-	if to_target.length() > ARRIVE_M:
-		var heading: Vector2 = RefereePositioning.steer(
-			here, stand_target, _bodies(), BODY_CLEARANCE_M
-		)
-		var travel: Vector2 = heading * minf(WALK_SPEED_MPS * delta, to_target.length())
-		global_position += Vector3(travel.x, 0.0, travel.y)
-		var local: Vector3 = global_basis.inverse() * Vector3(to_target.x, 0.0, to_target.y)
-		rig.play_clip(WALK_CLIP_FORMAT % RefereePositioning.walk_direction_index(local), true)
-	else:
-		rig.play_clip(IDLE_CLIP, true)
+		stand_target = fighters_middle()
+		_stand_given = true
 	if stand_facing != Vector2.ZERO:
 		_face(stand_facing, delta)
 	else:
 		_face_fighters(delta)
+	var distance: float = _floor(global_position).distance_to(stand_target)
+	var too_close_to_start: bool = not _walking and distance < START_WALK_M
+	if distance <= ARRIVE_M or too_close_to_start or _stand_spot_taken(distance):
+		_rest(IDLE_CLIP)
+		return
+	_walk_towards(stand_target, WALK_SPEED_MPS, delta)
+
+
+func _stand_spot_taken(distance: float) -> bool:
+	## A fighter is on the spot: wait at his clearance instead of circling him.
+	if distance > BODY_CLEARANCE_M + ARRIVE_M:
+		return false
+	for body: Vector2 in _bodies():
+		if stand_target.distance_to(body) < BODY_CLEARANCE_M:
+			return true
+	return false
+
+
+func _rest(clip: String) -> void:
+	if not _walking and rig.current_clip() == clip:
+		return
+	_stop_walking()
+	rig.play_clip(clip, true, WALK_BLEND_SEC)
+
+
+func _stop_walking() -> void:
+	_walking = false
+	_walk_index = -1
+
+
+func _walk_towards(goal: Vector2, speed: float, delta: float) -> void:
+	## Steer around the bodies; the walk clip follows the direction actually
+	## travelled (steering included), not the direction of the goal.
+	var here: Vector2 = _floor(global_position)
+	_walking = true
+	var heading: Vector2 = RefereePositioning.steer(here, goal, _bodies(), BODY_CLEARANCE_M)
+	var travel: Vector2 = heading * minf(speed * delta, here.distance_to(goal))
+	global_position += Vector3(travel.x, 0.0, travel.y)
+	var local: Vector3 = global_basis.inverse() * Vector3(heading.x, 0.0, heading.y)
+	_play_walk(RefereePositioning.walk_direction_index(local), delta)
 
 
 func follow_target() -> Vector2:
@@ -302,35 +363,19 @@ static func inside_area(spot: Vector2) -> bool:
 
 
 func _face_fighters(delta: float) -> void:
-	var middle: Vector2 = (
-		(
-			_floor(arena.fighter_a.get_bip_world_position())
-			+ _floor(arena.fighter_b.get_bip_world_position())
-		)
-		* 0.5
-	)
-	_face(middle - _floor(global_position), delta)
+	_face(fighters_middle() - _floor(global_position), delta)
 
 
 func _step(delta: float, speed: float) -> void:
-	var here: Vector2 = _floor(global_position)
 	_face_fighters(delta)
-	var to_target: Vector2 = target - here
-	var distance: float = to_target.length()
-	if distance <= ARRIVE_M or (not _walking and distance < START_WALK_M and phase == Phase.FOLLOW):
-		if _walking or phase == Phase.FOLLOW:
-			_walking = false
-			_walk_index = -1
-			if phase == Phase.FOLLOW:
-				rig.play_clip(_rest_clip(), true, WALK_BLEND_SEC)
+	var distance: float = _floor(global_position).distance_to(target)
+	var following: bool = phase == Phase.FOLLOW
+	if distance <= ARRIVE_M or (following and not _walking and distance < START_WALK_M):
+		_stop_walking()
+		if following:
+			rig.play_clip(_rest_clip(), true, WALK_BLEND_SEC)
 		return
-	_walking = true
-	var heading: Vector2 = RefereePositioning.steer(here, target, _bodies(), BODY_CLEARANCE_M)
-	var travel: Vector2 = heading * minf(speed * delta, distance)
-	global_position += Vector3(travel.x, 0.0, travel.y)
-	# The walk clip follows the direction actually travelled (steering included).
-	var local: Vector3 = global_basis.inverse() * Vector3(heading.x, 0.0, heading.y)
-	_play_walk(RefereePositioning.walk_direction_index(local), delta)
+	_walk_towards(target, speed, delta)
 
 
 func _play_walk(index: int, delta: float) -> void:

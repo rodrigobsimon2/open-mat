@@ -45,9 +45,82 @@ func _run() -> void:
 	_test_time_independence()
 	_test_orbit_speed()
 	_test_invalid_time()
+	_test_original_shot_table()
 	_world.free()
+	await _test_original_ground_camera()
 	print("Godot camera tests: %d passed, %d failed" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+func _test_original_shot_table() -> void:
+	var shots: OriginalCameraShots = OriginalCameraShots.load_default()
+	for family: String in ["HA", "HD", "HJ", "HQ", "HS"]:
+		_expect(shots.has_family(family), "original ground cameras for family " + family)
+	_expect(not shots.has_family("AA"), "standing has no authored ground camera")
+	_expect(OriginalCameraShots.family_of("HJ000_00") == "HJ", "family of a clip")
+	_expect(
+		is_equal_approx(OriginalCameraShots.widescreen_fov_deg([0.9599, 1.2135, 0.7892]), rad_to_deg(0.7892)),
+		"third lens value is the widescreen field of view"
+	)
+	var near_left: OriginalCameraShots.Shot = shots.nearest("HA", Transform3D.IDENTITY, Vector3(-3.0, 1.5, 1.0))
+	var near_right: OriginalCameraShots.Shot = shots.nearest("HA", Transform3D.IDENTITY, Vector3(3.0, 1.5, 1.0))
+	_expect(near_left.position.x < 0.0 and near_right.position.x > 0.0, "the alternative on the camera's own side is picked")
+	_expect(shots.nearest("ZZ", Transform3D.IDENTITY, Vector3.ZERO) == null, "unknown family: no shot")
+	_expect(shots.for_clip("LE020_00") != null and shots.for_clip("ZZ999_00") == null, "finish cameras are found by clip")
+
+
+func _test_original_ground_camera() -> void:
+	# In the arena the fight camera settles on an authored camera of the position.
+	var arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate() as GrapplingArena
+	arena.opponent_ai = false
+	root.add_child(arena)
+	for _i: int in range(60):
+		await physics_frame
+	for state: String in ["GROUND_OPENGUARD", "GROUND_MOUNT", "GROUND_HALFGUARD"]:
+		arena._enter_idle_state(state)
+		for _i: int in range(240):
+			await physics_frame
+		var camera: GrapplingCamera = arena.fight_camera
+		var shot: OriginalCameraShots.Shot = camera.original_shots.nearest(
+			camera.shot_family, arena.grapple_anchor.global_transform, camera.global_position
+		)
+		_expect(shot != null, "%s: an authored camera exists (%s)" % [state, camera.shot_family])
+		if shot == null:
+			continue
+		var wanted: Vector3 = arena.grapple_anchor.global_transform * shot.position
+		_expect(camera.global_position.distance_to(wanted) < 0.1, "%s: camera on the authored spot %s (%.2f m away)" % [state, shot.name, camera.global_position.distance_to(wanted)])
+		_expect(camera.global_position.y < 2.3, "%s: close ground camera, not the 3 m overview (%.2f m)" % [state, camera.global_position.y])
+		_expect(absf(camera.fov - shot.fov_deg) < 1.0, "%s: authored lens (%.1f deg)" % [state, camera.fov])
+		for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
+			var local: Vector3 = camera.global_transform.affine_inverse() * rig.get_pelvis_world_position()
+			var off_axis: float = rad_to_deg(atan2(Vector2(local.x, local.y).length(), -local.z))
+			_expect(local.z < 0.0 and off_axis < camera.fov * 0.5 + 12.0, "%s: %s is in the shot (%.0f deg off axis)" % [state, rig.name, off_axis])
+	# A submission finish uses the camera authored for its finish clip.
+	arena._enter_idle_state("GROUND_MOUNT")
+	for _i: int in range(20):
+		await physics_frame
+	arena._enter_idle_state("SUBMIT_ARMBAR_MOUNT")
+	arena.submission_by_red = false
+	for _i: int in range(30):
+		await physics_frame
+	arena._finish_submission()
+	for _i: int in range(100):
+		await physics_frame
+	var finish: OriginalCameraShots.Shot = arena.fight_camera.original_shots.for_clip("LD020_00")
+	_expect(finish != null and finish.name == "LD020_00A", "armbar finish has an authored camera")
+	_expect(arena.fight_camera.finish_clip == "LD020_00", "the arena names the finish clip (%s)" % arena.fight_camera.finish_clip)
+	var finish_spot: Vector3 = arena.grapple_anchor.global_transform * finish.position
+	_expect(
+		arena.fight_camera.global_position.distance_to(finish_spot) < 0.6,
+		"the camera moves to the authored finish camera (%.2f m away)" % arena.fight_camera.global_position.distance_to(finish_spot)
+	)
+	arena.restart_bout()
+	for _i: int in range(10):
+		await physics_frame
+	_expect(arena.fight_camera.finish_clip == "", "restart clears the finish camera")
+	_expect(arena.fight_camera.shot_kind == "standing", "standing goes back to the prototype framing")
+	arena.queue_free()
+	await physics_frame
 
 
 func _expect(condition: bool, description: String) -> void:
