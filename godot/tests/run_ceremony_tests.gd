@@ -109,12 +109,13 @@ func _test_presence() -> void:
 	var arena: GrapplingArena = _make_arena()
 	await _wait(2)
 	var referee: Referee = arena.get_node("Referee") as Referee
-	var trousers: bool = false
+	var shirt: bool = false
+	var roster_mesh: bool = false
 	for node: Node in referee.rig.find_children("*", "MeshInstance3D", true, false):
-		var mesh_instance: MeshInstance3D = node as MeshInstance3D
-		if mesh_instance.material_override is ShaderMaterial:
-			trousers = true
-	_expect(trousers, "referee dressed (painted shirt/trousers/socks)")
+		var mesh_name: String = (node as MeshInstance3D).mesh.resource_name
+		shirt = shirt or CafCharacter.part_of(mesh_name) == "sh_u"
+		roster_mesh = roster_mesh or mesh_name.begins_with("fighter_001")
+	_expect(shirt and not roster_mesh, "referee is the original CAF referee (990) with its shirt")
 	var corners: CornerTeam = arena.get_node("Corners") as CornerTeam
 	_expect(
 		corners.red_members.size() == 3 and corners.blue_members.size() == 3,

@@ -8,6 +8,10 @@ extends RefCounted
 var arena: GrapplingArena
 var brain: OpponentBrain
 var _think_left: int = 0
+## Round start: square up before the first action (operator 28/11/2026: the CPU shot a
+## single leg the instant the round restarted).
+const OPENING_FRAMES: int = 90
+var hold_frames: int = 0
 var _last_state: String = ""
 var _watched_serial: int = -1
 var _reaction: int = 0
@@ -25,6 +29,7 @@ func _init(host: GrapplingArena, opponent_brain: OpponentBrain) -> void:
 func reset() -> void:
 	## New bout: wait a full think time before the first action.
 	_think_left = brain.think_frames(_own_ratio())
+	hold_frames = OPENING_FRAMES
 	_last_state = ""
 	_watched_serial = -1
 	_decided = true
@@ -42,6 +47,9 @@ func tick(delta: float) -> void:
 	_track_settle()
 	if arena.state_machine.current_state == "NEUTRAL":
 		_steer(delta)
+	if hold_frames > 0:
+		hold_frames -= 1  # squares up (footwork only) before the first action
+		return
 	_think_left -= 1
 	if _think_left <= 0:
 		_think_left = brain.think_frames(_own_ratio())

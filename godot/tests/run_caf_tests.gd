@@ -15,6 +15,7 @@ func _run() -> void:
 	_test_slot_transforms()
 	_test_profile()
 	_test_archetypes()
+	await _test_generic_characters()
 	await _test_rig_shape()
 	await _test_screen()
 	await _test_title_menu()
@@ -123,9 +124,42 @@ func _test_screen() -> void:
 	var height: int = screen.profile.height_cm
 	screen.change_height(2.5)
 	_expect(screen.profile.height_cm == mini(height + 2, CafProfile.HEIGHT_MAX_CM), "RS changes cm")
+	screen.profile.weight_lbs = 150
 	var weight: int = screen.profile.weight_lbs
 	screen.change_weight(1)
 	_expect(screen.profile.weight_lbs == weight + 1, "R1 adds a pound")
+	screen.change_weight(20)
+	_expect(screen.profile.weight_lbs == 155, "R1 stays inside the division")
+	screen.change_weight_class(1)
+	_expect(screen.profile.weight_class().begins_with("Welterweight") and screen.profile.weight_lbs == 170, "R2 moves up a division")
+	screen.change_weight_class(-5)
+	_expect(screen.profile.weight_class().begins_with("Lightweight"), "L2 moves down to the lightest division")
+	screen.selected_rating = 0
+	screen.select_rating(-3)
+	_expect(screen.selected_appearance() == "face", "D-pad reaches the appearance rows")
+	var face: int = screen.profile.face
+	screen.upgrade_selected()
+	_expect(screen.profile.face == posmod(face + 1, CafProfile.FACE_COUNT), "→ changes the face")
+	screen._process(0.016)
+	var face_parts: int = 0
+	for mesh: Node in screen.preview_rig.skeleton.get_children():
+		if mesh is MeshInstance3D and screen.profile.character() in String((mesh as MeshInstance3D).mesh.resource_name):
+			face_parts += 1
+	_expect(face_parts > 0, "preview re-dressed with the chosen face")
+	screen.selected_rating = 0
+	var board: OnScreenKeyboard = screen.open_keyboard(0)
+	screen.first_name_edit.text = ""
+	board.cursor = Vector2i(0, 1)
+	board.press(OnScreenKeyboard.ROWS[1][0])
+	board.press("SPACE")
+	board.press("DEL")
+	board.switch_field(1)
+	board.press("Z")
+	_expect(screen.first_name_edit.text == "Q" and screen.last_name_edit.text.ends_with("Z"), "on-screen keyboard types into the name fields")
+	_expect(screen._typing(), "sticks and pads stay with the keyboard while it is open")
+	board.close()
+	await process_frame
+	_expect(not screen._typing(), "keyboard closes")
 	screen._process(0.016)
 	var model: Node3D = screen.preview_rig.get_node("ModelRoot")
 	_expect(
@@ -153,9 +187,9 @@ func _test_title_menu() -> void:
 	title.skip_to_main_menu = true
 	root.add_child(title)
 	await process_frame
-	_expect(TitlePresentation.MENU_ITEMS[4] == "CREATE A FIGHTER", "menu entry")
+	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_CREATE] == "CREATE A FIGHTER", "menu entry")
 	_expect("TEST FIGHTER (BRA)" in title.featured_label.text, "featured bout shows created fighter")
-	title.choose(4)
+	title.choose(TitlePresentation.MENU_CREATE)
 	var screen: CreateAFighter = title.create_a_fighter
 	_expect(screen != null and not title.main_menu_layer.visible, "CAF replaces the menu")
 	screen.close(false)
@@ -266,3 +300,29 @@ func _test_progression() -> void:
 	_expect(not profile.can_upgrade("cardio"), "no upgrade past 99")
 	var copy: CafProfile = CafProfile.from_dict(profile.to_dict())
 	_expect(copy.skill_points == 50 and copy.upgrades["cardio"] == 200 and copy.wins == 1, "progress saved")
+
+
+func _test_generic_characters() -> void:
+	## Generic CAF characters (docs/modelos_genericos.md) replace the roster mesh.
+	for character: String in ["fighter_blue", "fighter_red", "referee_ufc", "corner_a"]:
+		_expect(CafCharacter.exists(character), "%s exported" % character)
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.BLUE, "fighter_blue")
+	var roster: bool = false
+	var skinned: int = 0
+	var textured: bool = false
+	for node: Node in rig.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		roster = roster or mesh.mesh.resource_name.begins_with("fighter_001")
+		if mesh.skin != null and mesh.get_parent() == rig.skeleton:
+			skinned += 1
+		var material: StandardMaterial3D = mesh.material_override as StandardMaterial3D
+		textured = textured or (material != null and material.albedo_texture != null and material.albedo_texture.resource_path.ends_with("_skin.png"))
+	_expect(not roster, "no real roster fighter mesh left")
+	_expect(skinned >= 10, "CAF parts (merged per material) bound to the animated skeleton")
+	_expect(textured, "composed skin atlas applied")
+	_expect(CafCharacter.part_of("fighter_blue_mesh_12_ha_t_yVFighterSkin") == "ha_t", "part names")
+	_expect(CafPhysique.apply(rig, 100, 100, 190) > 0, "physique still reshapes CAF meshes")
+	rig.free()
+	await process_frame

@@ -10,6 +10,7 @@ extends Node3D
 ## in-place JB05x celebrations and the loser's corner settles (JB000).
 ## Example: CornerTeam.create(arena)
 
+const CHARACTERS: PackedStringArray = ["corner_a", "corner_b"]
 const MEMBERS: int = 3
 ## Standing spot (apothem, m): on the outer floor, just behind the rim.
 const RIM_APOTHEM_M: float = BowlGeometry.HALF_WIDTH_M + 0.3
@@ -106,9 +107,13 @@ func _team(direction: Vector2, shirt: Color) -> Array[Member]:
 		member.rig.name = "Cornerman"
 		add_child(member.rig)
 		member.rig.setup(shirt)
-		RefereeOutfit.apply(
-			member.rig, shirt, SKIN_TONES[_rng.randi_range(0, SKIN_TONES.size() - 1)]
-		)
+		var skin: Color = SKIN_TONES[_rng.randi_range(0, SKIN_TONES.size() - 1)]
+		# Original cornermen (chara/900, 905 .prm) built from CAF parts, with their own
+		# composed face/skin; black trousers and socks like the referee.
+		var black: Color = Color(0.05, 0.05, 0.06)
+		var colors: Dictionary = {"shirt": shirt, "trunks": black, "trousers": black, "socks": black}
+		if CafCharacter.dress(member.rig, CHARACTERS[index % CHARACTERS.size()], colors) == 0:
+			RefereeOutfit.apply(member.rig, shirt, skin)
 		ExtraMotion.install(member.rig, Referee.LIBRARY_PATH)
 		ExtraMotion.install(member.rig, BoutCeremony.LIBRARY_PATH)
 		member.rig.global_position = Vector3(spot.x, BowlGeometry.OUTER_FLOOR_Y_M + STEP_M, spot.y)

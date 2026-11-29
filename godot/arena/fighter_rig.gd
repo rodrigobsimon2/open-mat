@@ -37,8 +37,10 @@ var helper_bones: PackedInt32Array = PackedInt32Array()  # never keyed by any cl
 signal clip_finished(clip_name: String)
 
 
-func setup(tint: Color) -> void:
-	## Instantiate the rigged fighter GLB and attach YCX bone spheres.
+func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> void:
+	## Instantiate the rigged fighter GLB and attach YCX bone spheres. With a
+	## `character`, the generic CAF character (CafCharacter) replaces the roster
+	## mesh on the same animated skeleton; the tint colours rash guard and trunks.
 	var packed: PackedScene = load(FIGHTER_GLB_PATH) as PackedScene
 	if packed == null:
 		push_warning("FighterRig: could not load %s" % FIGHTER_GLB_PATH)
@@ -52,6 +54,10 @@ func setup(tint: Color) -> void:
 		anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		anim_player.animation_finished.connect(_on_animation_finished)
 	_apply_debug_tint(root, tint)
+	if character != "" and skeleton != null:
+		var colors: Dictionary = {"rashguard": tint, "trunks": tint.darkened(0.45)}
+		colors.merge(appearance, true)
+		CafCharacter.dress(self, character, colors)
 	if skeleton != null:
 		_attach_ycx_spheres(skeleton)
 		helper_bones = _unkeyed_bones("AA000_00_A")

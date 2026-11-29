@@ -39,14 +39,17 @@ const EVENT_SUMMARIES: PackedStringArray = [
 	"FEATURED EVENT FORMAT  ·  POINTS, ADVANTAGES & SUBMISSIONS",
 	"FEATURED EVENT FORMAT  ·  1 ROUND × 10:00  ·  CAGE SUBMISSION RULES",
 ]
+## Operator, 28/11/2026: only these four entries.
 const MENU_ITEMS: PackedStringArray = [
-	"PLAY NOW — UFC BJJ",
-	"TITLE BOUT — UFC BJJ",
-	"SUBMISSION DEFENSE",
-	"EVENTS SHOWCASE",
+	"PLAY MATCH",
 	"CREATE A FIGHTER",
-	"QUIT",
+	"EVENTS SHOWCASE",
+	"QUIT GAME",
 ]
+const MENU_PLAY: int = 0
+const MENU_CREATE: int = 1
+const MENU_EVENTS: int = 2
+const MENU_QUIT: int = 3
 const DISCLAIMER_TEXT: String = (
 	"All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting "
 	+ "World Federation, International Brazilian Jiu-Jitsu Federation (IBJJF), and ONE Championship "
@@ -349,7 +352,7 @@ func _build_main_menu_layer() -> void:
 	var shade: ColorRect = ColorRect.new()
 	shade.color = Color(0.03, 0.03, 0.05, 0.62)
 	shade.position = Vector2(56.0, MENU_TOP - 30.0)
-	shade.size = Vector2(MENU_WIDTH + 64.0, 510.0)
+	shade.size = Vector2(MENU_WIDTH + 64.0, 370.0)
 	main_menu_layer.add_child(shade)
 	_build_menu_buttons()
 	_build_preview_card()
@@ -447,7 +450,7 @@ func _populate_loading_card(card: PanelContainer) -> void:
 
 
 func _on_button_focused(index: int) -> void:
-	if index == 3:
+	if index == MENU_EVENTS:
 		_refresh_preview(showcased_event)
 	else:
 		_refresh_preview(0)
@@ -462,24 +465,16 @@ func _refresh_preview(event_index: int) -> void:
 
 func choose(index: int) -> GrapplingArena:
 	match index:
-		0:
+		MENU_PLAY:
 			pending_ruleset = "ufc_bjj"
 			pending_defense = false
 			_enter_phase(Phase.LOADING)
-		1:
-			pending_ruleset = "ufc_bjj_title"
-			pending_defense = false
-			_enter_phase(Phase.LOADING)
-		2:
-			pending_ruleset = "ufc_bjj"
-			pending_defense = true
-			_enter_phase(Phase.LOADING)
-		3:
+		MENU_CREATE:
+			open_create_a_fighter()
+		MENU_EVENTS:
 			showcased_event = posmod(showcased_event + 1, EVENT_LOGOS.size())
 			_refresh_preview(showcased_event)
-		4:
-			open_create_a_fighter()
-		5:
+		MENU_QUIT:
 			get_tree().quit()
 	return null
 
@@ -501,7 +496,7 @@ func _on_create_a_fighter_closed(_saved: bool) -> void:
 	_refresh_matchup()
 	if phase == Phase.MAIN_MENU:
 		main_menu_layer.visible = true
-		buttons[4].grab_focus()
+		buttons[MENU_CREATE].grab_focus()
 
 
 static func blue_corner_label() -> String:

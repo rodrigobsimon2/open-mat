@@ -16,6 +16,8 @@ extends Node3D
 
 enum Phase { START, FOLLOW, STOPPAGE, STAND, ANNOUNCE }
 
+const CHARACTER: String = "referee_ufc"
+const OFFICIAL_BLACK: Color = Color(0.04, 0.04, 0.045)
 const LIBRARY_PATH: String = "res://assets/referee/referee.res"
 const REFD_PATH: String = "res://assets/referee/refd.json"
 const IDLE_CLIP: String = "JA000_00_A"
@@ -39,6 +41,11 @@ const KEEP_MAX_M: float = 3.6
 const BODY_CLEARANCE_M: float = 0.75
 ## Event 212 in the stoppage gestures (~frame 40-43 at 60 fps).
 const STOP_TOUCH_SEC: float = 0.72
+## Walking hysteresis (operator 28/11/2026: he wobbled "like a dizzy turkey"): start
+## only for a real move, keep a walk direction for a moment, blend the clips.
+const START_WALK_M: float = 0.5
+const WALK_SWITCH_SEC: float = 0.35
+const WALK_BLEND_SEC: float = 0.3
 
 var rig: FighterRig
 var phase: Phase = Phase.START
@@ -56,6 +63,10 @@ var _spot_found: bool = false
 var _table: Dictionary = {}
 var _state_codes: Dictionary = {}
 var _retarget_left: float = 0.0
+var _walking: bool = false
+var _walk_index: int = -1
+var _pending_index: int = -1
+var _pending_time: float = 0.0
 
 
 static func create(owner_arena: GrapplingArena) -> Referee:
@@ -78,7 +89,10 @@ func _ready() -> void:
 	rig.name = "RefereeRig"
 	add_child(rig)
 	rig.setup(TINT)
-	RefereeOutfit.apply(rig)
+	# Original UFC referee (chara/990/990.prm) built from CAF parts; the painted
+	# stand-in only remains when the exported character is missing.
+	if CafCharacter.dress(rig, CHARACTER, {"shirt": OFFICIAL_BLACK, "trunks": OFFICIAL_BLACK, "trousers": OFFICIAL_BLACK, "socks": OFFICIAL_BLACK}) == 0:
+		RefereeOutfit.apply(rig)
 	ExtraMotion.install(rig, LIBRARY_PATH)
 	rig.clip_finished.connect(_on_clip_finished)
 	_perform(PackedStringArray([RefereeGestures.START]))
@@ -302,15 +316,37 @@ func _step(delta: float, speed: float) -> void:
 	var here: Vector2 = _floor(global_position)
 	_face_fighters(delta)
 	var to_target: Vector2 = target - here
-	if to_target.length() <= ARRIVE_M:
-		if phase == Phase.FOLLOW:
-			rig.play_clip(_rest_clip(), true)
+	var distance: float = to_target.length()
+	if distance <= ARRIVE_M or (not _walking and distance < START_WALK_M and phase == Phase.FOLLOW):
+		if _walking or phase == Phase.FOLLOW:
+			_walking = false
+			_walk_index = -1
+			if phase == Phase.FOLLOW:
+				rig.play_clip(_rest_clip(), true, WALK_BLEND_SEC)
 		return
+	_walking = true
 	var heading: Vector2 = RefereePositioning.steer(here, target, _bodies(), BODY_CLEARANCE_M)
-	var travel: Vector2 = heading * minf(speed * delta, to_target.length())
+	var travel: Vector2 = heading * minf(speed * delta, distance)
 	global_position += Vector3(travel.x, 0.0, travel.y)
-	var local: Vector3 = global_basis.inverse() * Vector3(to_target.x, 0.0, to_target.y)
-	rig.play_clip(WALK_CLIP_FORMAT % RefereePositioning.walk_direction_index(local), true)
+	# The walk clip follows the direction actually travelled (steering included).
+	var local: Vector3 = global_basis.inverse() * Vector3(heading.x, 0.0, heading.y)
+	_play_walk(RefereePositioning.walk_direction_index(local), delta)
+
+
+func _play_walk(index: int, delta: float) -> void:
+	## Switch walk direction only once the new one has held for WALK_SWITCH_SEC.
+	if _walk_index < 0:
+		_walk_index = index
+	elif index != _walk_index:
+		if index != _pending_index:
+			_pending_index = index
+			_pending_time = 0.0
+		_pending_time += delta
+		if _pending_time >= WALK_SWITCH_SEC:
+			_walk_index = index
+	else:
+		_pending_index = -1
+	rig.play_clip(WALK_CLIP_FORMAT % _walk_index, true, WALK_BLEND_SEC)
 
 
 func _bodies() -> Array[Vector2]:

@@ -38,6 +38,13 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 @export var red_name: String = "Ryan Cole"
 @export var red_country: String = "us"
 @export var weight_class: String = "Lightweight / 155 lbs"
+## Generic CAF characters (docs/modelos_genericos.md): no real roster fighter on the mat.
+const BLUE_CHARACTER: String = "fighter_blue"
+const ROUND_CUT_HOLD_SEC: float = 0.8
+const ROUND_CUT_FADE_SEC: float = 0.6
+var round_cut: CanvasLayer = null
+var _round_cut_tween: Tween = null
+const RED_CHARACTER: String = "fighter_red"
 ## Created fighter (CREATE A FIGHTER menu) for the blue corner; null keeps the defaults.
 var caf_profile: CafProfile = null
 ## Skill points the created fighter earned in this bout (-1 = not awarded yet).
@@ -105,14 +112,17 @@ func _ready() -> void:
 	fighter_a = FighterRig.new()
 	fighter_a.name = "FighterA"
 	grapple_anchor.add_child(fighter_a)
-	fighter_a.setup(Color(0.18, 0.42, 0.82))
+	if caf_profile != null:
+		fighter_a.setup(Color(0.18, 0.42, 0.82), caf_profile.character(), caf_profile.appearance())
+	else:
+		fighter_a.setup(Color(0.18, 0.42, 0.82), BLUE_CHARACTER)
 	_apply_caf_profile()
 	fighter_a.clip_finished.connect(_on_fighter_a_clip_finished)
 
 	fighter_b = FighterRig.new()
 	fighter_b.name = "FighterB"
 	grapple_anchor.add_child(fighter_b)
-	fighter_b.setup(Color(0.82, 0.22, 0.22))
+	fighter_b.setup(Color(0.82, 0.22, 0.22), RED_CHARACTER)
 	locomotion.setup(fighter_a, fighter_b)
 	opponent = OpponentDriver.new(self, OpponentBrain.new(opponent_level))
 	SubmissionFinish.install(fighter_a)
@@ -646,6 +656,7 @@ func begin_interval() -> void:
 	## Round over: sound the horn, send both fighters to their corners and referee to centre.
 	_reset_positions(false)
 	interval = true
+	_round_cut("END OF ROUND %d" % (bout.round_number if bout != null else 1))
 	var corners: CornerTeam = get_node_or_null("Corners") as CornerTeam
 	if corners != null:
 		corners.send_fighters_to_corners()
@@ -659,6 +670,9 @@ func start_round() -> void:
 	## corners to centre mat, recover between-round stamina and hear the bell.
 	interval = false
 	_reset_positions(false)
+	_round_cut("ROUND %d" % (bout.round_number if bout != null else 1))
+	if opponent != null:
+		opponent.reset()
 	var referee: Referee = get_node_or_null("Referee") as Referee
 	if referee != null:
 		referee.release()
@@ -667,6 +681,39 @@ func start_round() -> void:
 	state_machine.stamina_b.round_break(attributes_b.cardio, rounds_done)
 	_update_hud()
 	_ring_round(FightSfx.ROUND_START_CUE)
+
+
+func _round_cut(caption: String) -> void:
+	## Broadcast cut between rounds: the fighters change places (centre <-> corners)
+	## behind black, then the picture fades back in under the round caption.
+	if round_cut == null:
+		round_cut = CanvasLayer.new()
+		round_cut.layer = 40
+		round_cut.name = "RoundCut"
+		add_child(round_cut)
+		var black: ColorRect = ColorRect.new()
+		black.name = "Black"
+		black.color = Color.BLACK
+		black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		round_cut.add_child(black)
+		var label: Label = BroadcastStyle.label("", 64, Color.WHITE, true)
+		label.name = "Caption"
+		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		round_cut.add_child(label)
+	var black_rect: ColorRect = round_cut.get_node("Black")
+	var caption_label: Label = round_cut.get_node("Caption")
+	caption_label.text = caption
+	black_rect.modulate.a = 1.0
+	caption_label.modulate.a = 1.0
+	if _round_cut_tween != null:
+		_round_cut_tween.kill()
+	_round_cut_tween = create_tween()
+	_round_cut_tween.tween_interval(ROUND_CUT_HOLD_SEC)
+	_round_cut_tween.tween_property(black_rect, "modulate:a", 0.0, ROUND_CUT_FADE_SEC)
+	_round_cut_tween.tween_property(caption_label, "modulate:a", 0.0, ROUND_CUT_FADE_SEC)
 
 
 func end_by_decision(winner: int, _kind: String) -> void:

@@ -226,12 +226,12 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 6, "six controller-navigable main menu options")
-	title.choose(3)
+	_expect(title.buttons.size() == 4, "four main menu options (play, create, events, quit)")
+	title.choose(TitlePresentation.MENU_EVENTS)
 	_expect("ADCC" in title.preview_title.text, "Events Showcase cycles to ADCC")
-	title.choose(3)
+	title.choose(TitlePresentation.MENU_EVENTS)
 	_expect("IBJJF" in title.preview_title.text, "Events Showcase cycles to IBJJF")
-	title.choose(3)
+	title.choose(TitlePresentation.MENU_EVENTS)
 	_expect("ONE" in title.preview_title.text, "Events Showcase cycles to ONE Championship")
 	var ibjjf_tex: Texture2D = load(TitlePresentation.IBJJF_LOGO_PATH) as Texture2D
 	var ibjjf_img: Image = ibjjf_tex.get_image() if ibjjf_tex != null else null
@@ -239,10 +239,10 @@ func _test_title_presentation() -> void:
 		ibjjf_img != null and ibjjf_img.get_pixel(91, 148).a < 0.05,
 		"IBJJF upper counter of letter B is transparent (no stray white fill)"
 	)
-	title.choose(1)
+	title.choose(TitlePresentation.MENU_PLAY)
 	_expect(
 		title.phase == TitlePresentation.Phase.LOADING and title.loading_screen.visible,
-		"choosing Title Bout opens the broadcast Loading Screen first"
+		"choosing Play Match opens the broadcast Loading Screen first"
 	)
 	title._process(TitlePresentation.LOADING_SECONDS * 0.5)
 	_expect(
@@ -252,8 +252,8 @@ func _test_title_presentation() -> void:
 	var launched: GrapplingArena = title.complete_loading()
 	await process_frame
 	_expect(
-		launched != null and launched.ruleset == "ufc_bjj_title",
-		"completing Loading Screen launches GrapplingArena with championship ruleset"
+		launched != null and launched.ruleset == "ufc_bjj",
+		"completing Loading Screen launches GrapplingArena with the UFC BJJ ruleset (Play Match)"
 	)
 	_expect(
 		(

@@ -17,6 +17,11 @@ const GRID_PIXELS: float = 360.0
 const WEIGHT_DOWN: StringName = &"caf_weight_down"
 const WEIGHT_UP: StringName = &"caf_weight_up"
 const ARCHETYPE_NEXT: StringName = &"caf_archetype_next"
+const KEYBOARD: StringName = &"caf_keyboard"
+## D-pad rows above the ratings: appearance, cycled with ← →.
+const APPEARANCE_ROWS: PackedStringArray = ["face", "skin", "hair"]
+const CLASS_PREV: StringName = &"caf_class_prev"
+const CLASS_NEXT: StringName = &"caf_class_next"
 const SELECT_PREV: StringName = &"caf_select_prev"
 const SELECT_NEXT: StringName = &"caf_select_next"
 const UPGRADE: StringName = &"caf_upgrade"
@@ -45,6 +50,9 @@ var style_label: Label
 var rating_rows: Dictionary = {}
 var signature_labels: Array[Label] = []
 var progress_label: Label
+var appearance_label: Label
+var keyboard: OnScreenKeyboard
+var _dressed_appearance: String = ""
 ## Upgrade cursor over the 13 rating keys (physical first, then offense/defense).
 var selected_rating: int = 0
 var _session_upgrades: Dictionary = {}
@@ -74,7 +82,7 @@ func _ready() -> void:
 	header.position = Vector2(88.0, 64.0)
 	add_child(header)
 	var footer: BroadcastPanel = TitlePresentation._make_bar(
-		"LS PHYSIQUE  ·  RS ↕ HEIGHT  ·  L1/R1 WEIGHT  ·  △ ARCHETYPE  ·  D-PAD ↕ SELECT  → UPGRADE  ← UNDO  ·  ✕ SAVE  ·  ○ BACK",
+		"LS PHYSIQUE  ·  RS HEIGHT  ·  L2/R2 CLASS  ·  L1/R1 WEIGHT  ·  △ ARCHETYPE  ·  □ NAME  ·  D-PAD ↕ ROW ◀▶ CHANGE  ·  ✕ SAVE  ·  ○ BACK",
 		1560.0,
 		BroadcastStyle.BLUE
 	)
@@ -92,7 +100,21 @@ static func _ensure_weight_actions() -> void:
 		[SELECT_NEXT, JOY_BUTTON_DPAD_DOWN, KEY_K],
 		[UPGRADE, JOY_BUTTON_DPAD_RIGHT, KEY_L],
 		[REFUND, JOY_BUTTON_DPAD_LEFT, KEY_J],
+		[KEYBOARD, JOY_BUTTON_X, KEY_TAB],
 	]
+	for pair: Array in [[CLASS_PREV, JOY_AXIS_TRIGGER_LEFT, KEY_Z], [CLASS_NEXT, JOY_AXIS_TRIGGER_RIGHT, KEY_C]]:
+		var trigger_action: StringName = pair[0]
+		if InputMap.has_action(trigger_action):
+			continue
+		InputMap.add_action(trigger_action, 0.5)
+		var trigger: InputEventJoypadMotion = InputEventJoypadMotion.new()
+		trigger.axis = pair[1]
+		trigger.axis_value = 1.0
+		trigger.device = -1
+		InputMap.action_add_event(trigger_action, trigger)
+		var trigger_key: InputEventKey = InputEventKey.new()
+		trigger_key.physical_keycode = pair[2]
+		InputMap.action_add_event(trigger_action, trigger_key)
 	for pair: Array in bindings:
 		var action: StringName = pair[0]
 		if InputMap.has_action(action):
@@ -113,14 +135,26 @@ func _process(delta: float) -> void:
 	if _shape_dirty and preview_rig != null:
 		profile.apply_to(preview_rig)
 		_shape_dirty = false
+	if preview_rig != null and _dressed_appearance != _appearance_key():
+		redress_preview()
 	if preview_rig != null:
 		preview_rig.advance_pose(delta)
 		preview_rig.rotation.y += delta * 0.35
 
 
 func _typing() -> bool:
+	if is_instance_valid(keyboard):
+		return true
 	var focused: Control = get_viewport().gui_get_focus_owner()
 	return focused is LineEdit
+
+
+func open_keyboard(field: int = 0) -> OnScreenKeyboard:
+	## □ / TAB: controller QWERTY for first name, last name and nickname.
+	get_viewport().gui_release_focus()
+	keyboard = OnScreenKeyboard.open(self, [first_name_edit, last_name_edit, nickname_edit], field)
+	keyboard.closed.connect(func() -> void: keyboard = null)
+	return keyboard
 
 
 func _read_sticks(delta: float) -> void:
@@ -182,7 +216,12 @@ func change_height(cm: float) -> void:
 
 
 func change_weight(lbs: int) -> void:
-	profile.weight_lbs = clampi(profile.weight_lbs + lbs, CafProfile.WEIGHT_MIN_LBS, CafProfile.WEIGHT_MAX_LBS)
+	profile.change_weight(lbs)
+	_refresh_labels()
+
+
+func change_weight_class(step: int) -> void:
+	profile.change_weight_class(step)
 	_refresh_labels()
 
 
@@ -195,11 +234,38 @@ static func rating_keys() -> PackedStringArray:
 
 
 func select_rating(step: int) -> void:
-	selected_rating = posmod(selected_rating + step, rating_keys().size())
+	## Rows: appearance (negative indices) then ratings.
+	var rows: int = APPEARANCE_ROWS.size() + rating_keys().size()
+	var row: int = posmod(selected_rating + APPEARANCE_ROWS.size() + step, rows)
+	selected_rating = row - APPEARANCE_ROWS.size()
 	_refresh_labels()
 
 
+func selected_appearance() -> String:
+	return APPEARANCE_ROWS[selected_rating + APPEARANCE_ROWS.size()] if selected_rating < 0 else ""
+
+
+func change_appearance(key: String, step: int) -> void:
+	profile.cycle_appearance(key, step)
+	_refresh_labels()
+
+
+func _appearance_key() -> String:
+	return "%d/%d/%d" % [profile.face, profile.skin_shade, profile.hair_color]
+
+
+func redress_preview() -> void:
+	CafCharacter.dress(preview_rig, profile.character(), profile.appearance().merged(
+		{"rashguard": Color(0.18, 0.42, 0.82), "trunks": Color(0.18, 0.42, 0.82).darkened(0.45)}
+	))
+	_dressed_appearance = _appearance_key()
+	_shape_dirty = true
+
+
 func upgrade_selected() -> bool:
+	if selected_rating < 0:
+		change_appearance(selected_appearance(), 1)
+		return true
 	var key: String = rating_keys()[selected_rating]
 	if not profile.upgrade(key):
 		return false
@@ -210,6 +276,9 @@ func upgrade_selected() -> bool:
 
 func refund_selected() -> bool:
 	## Only purchases made on this visit can be undone (○ BACK discards them all).
+	if selected_rating < 0:
+		change_appearance(selected_appearance(), -1)
+		return true
 	var key: String = rating_keys()[selected_rating]
 	if int(_session_upgrades.get(key, 0)) <= 0 or not profile.refund(key):
 		return false
@@ -228,6 +297,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		change_weight(-1)
 	elif event.is_action_pressed(WEIGHT_UP, true):
 		change_weight(1)
+	elif event.is_action_pressed(CLASS_PREV) and not _typing():
+		change_weight_class(-1)
+	elif event.is_action_pressed(CLASS_NEXT) and not _typing():
+		change_weight_class(1)
+	elif event.is_action_pressed(KEYBOARD) and not _typing():
+		open_keyboard()
 	elif event.is_action_pressed(ARCHETYPE_NEXT) and not _typing():
 		change_archetype(1)
 	elif event.is_action_pressed(SELECT_PREV, true) and not _typing():
@@ -272,7 +347,16 @@ func _refresh_labels() -> void:
 	physique_label.text = "PHYSIQUE  X %d  ·  Y %d" % [roundi(profile.physique_x()), roundi(profile.physique_y())]
 	height_label.text = "HEIGHT  %d CM  (%s)" % [profile.height_cm, profile.height_feet_inches()]
 	weight_label.text = "WEIGHT  %d LBS" % profile.weight_lbs
-	class_label.text = profile.weight_class().to_upper()
+	class_label.text = "L2  ◀  %s  ▶  R2" % profile.weight_class().to_upper()
+	if appearance_label != null:
+		var marks: Array[String] = []
+		for key: String in APPEARANCE_ROWS:
+			marks.append("▶ " if selected_appearance() == key else "   ")
+		appearance_label.text = "%sFACE  %d / %d\n%sSKIN  %s\n%sHAIR  %s" % [
+			marks[0], profile.face + 1, CafProfile.FACE_COUNT,
+			marks[1], CafProfile.SKIN_NAMES[profile.skin_shade],
+			marks[2], CafProfile.HAIR_NAMES[profile.hair_color],
+		]
 	_refresh_archetype()
 	physique_grid.queue_redraw()
 
@@ -306,8 +390,14 @@ func _build_preview() -> void:
 	preview_rig = FighterRig.new()
 	preview_rig.name = "PreviewFighter"
 	world.add_child(preview_rig)
-	preview_rig.setup(Color(0.18, 0.42, 0.82))
+	preview_rig.setup(Color(0.18, 0.42, 0.82), profile.character(), profile.appearance())
+	_dressed_appearance = _appearance_key()
 	preview_rig.play_clip(PREVIEW_CLIP)
+	var card: PanelContainer = TitlePresentation._card_box(Vector2(330.0, 120.0), BroadcastStyle.PANEL)
+	card.position = Vector2(640.0, 820.0)
+	add_child(card)
+	appearance_label = _caption("", 19, Color.WHITE)
+	card.add_child(appearance_label)
 
 
 func _build_basic_panel() -> void:
@@ -458,7 +548,7 @@ func _refresh_archetype() -> void:
 		archetype.style(), archetype.technique_levels().size()
 	]
 	var ratings: Dictionary = profile.ratings()
-	var selected: String = rating_keys()[selected_rating]
+	var selected: String = rating_keys()[selected_rating] if selected_rating >= 0 else ""
 	for key: String in CafArchetype.PHYSICAL:
 		_set_row(rating_rows[key], [ratings[key]], [key == selected])
 	for area: String in CafArchetype.SKILL_AREAS:

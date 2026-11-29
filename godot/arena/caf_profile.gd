@@ -13,22 +13,33 @@ const NICKNAME_MAX: int = 32
 const HEIGHT_MIN_CM: int = 165
 const HEIGHT_MAX_CM: int = 228
 const WEIGHT_MIN_LBS: int = 135
-const WEIGHT_MAX_LBS: int = 390
+const WEIGHT_MAX_LBS: int = 265
 const COUNTRIES: PackedStringArray = ["br", "us", "ca", "gb", "jp"]
+const FACE_COUNT: int = 12
+## Multipliers over the composed skin atlas, lightest to darkest.
+const SKIN_SHADES: Array[Color] = [
+	Color(1.12, 1.10, 1.08), Color(1.05, 1.03, 1.02), Color(1.0, 1.0, 1.0),
+	Color(0.86, 0.82, 0.80), Color(0.70, 0.64, 0.60), Color(0.54, 0.47, 0.43),
+]
+const HAIR_COLORS: Array[Color] = [
+	Color(0, 0, 0, 0), Color(0.05, 0.04, 0.035), Color(0.16, 0.10, 0.06),
+	Color(0.32, 0.20, 0.11), Color(0.55, 0.40, 0.22), Color(0.42, 0.14, 0.06), Color(0.55, 0.55, 0.55),
+]
+const HAIR_NAMES: PackedStringArray = ["ORIGINAL", "BLACK", "DARK BROWN", "BROWN", "BLOND", "RED", "GRAY"]
+const SKIN_NAMES: PackedStringArray = ["FAIR", "LIGHT", "MEDIUM", "TAN", "BROWN", "DARK"]
 ## Skill points per bout (Open Mat design): every bout pays, winning and
 ## finishing pay more. Upgrade cost grows at the original 70/80/90 rating badges.
 const POINTS_PER_BOUT: int = 3
 const POINTS_PER_WIN: int = 2
 const POINTS_PER_SUBMISSION_WIN: int = 1
 const UPGRADE_COST_STEPS: PackedInt32Array = [70, 80, 90]
-## Upper limit (lbs) and label of each division, lightest first.
+## Upper limit (lbs) and label of each UFC BJJ division, lightest first.
 const WEIGHT_CLASSES: Array = [
 	[155, "Lightweight / 155 lbs"],
 	[170, "Welterweight / 170 lbs"],
 	[185, "Middleweight / 185 lbs"],
 	[205, "Light Heavyweight / 205 lbs"],
 	[265, "Heavyweight / 265 lbs"],
-	[390, "Super Heavyweight / 265+ lbs"],
 ]
 
 var first_name: String = "Open"
@@ -39,6 +50,11 @@ var height_cm: int = 185
 var weight_lbs: int = 155
 var physique_cell: Vector2i = Vector2i(20, 20)
 var archetype_id: String = "wrestler"
+## Appearance: generic face (original CAF opponent records, tools/export_caf_characters.py
+## FACE_RECORDS), skin shade over the composed skin and hair colour (0 = the face's own).
+var face: int = 0
+var skin_shade: int = SKIN_SHADES.size() / 2
+var hair_color: int = 0
 ## Career progression: points earned per bout, spent +1 at a time on a rating.
 var skill_points: int = 0
 var upgrades: Dictionary = {}
@@ -67,6 +83,31 @@ func weight_class() -> String:
 	return String(WEIGHT_CLASSES[-1][1])
 
 
+func weight_class_index() -> int:
+	for index: int in range(WEIGHT_CLASSES.size()):
+		if weight_lbs <= int(WEIGHT_CLASSES[index][0]):
+			return index
+	return WEIGHT_CLASSES.size() - 1
+
+
+static func class_range(index: int) -> Vector2i:
+	## Lightest/heaviest weigh-in of a division (previous limit + 1 .. limit).
+	var low: int = WEIGHT_MIN_LBS if index == 0 else int(WEIGHT_CLASSES[index - 1][0]) + 1
+	return Vector2i(low, int(WEIGHT_CLASSES[index][0]))
+
+
+func change_weight_class(step: int) -> void:
+	## L2/R2: move to the next division and weigh in at its limit.
+	var index: int = clampi(weight_class_index() + step, 0, WEIGHT_CLASSES.size() - 1)
+	weight_lbs = class_range(index).y
+
+
+func change_weight(lbs: int) -> void:
+	## L1/R1: adjust inside the chosen division.
+	var limits: Vector2i = class_range(weight_class_index())
+	weight_lbs = clampi(weight_lbs + lbs, limits.x, limits.y)
+
+
 func height_feet_inches() -> String:
 	var inches: int = roundi(height_cm * 0.39370078)
 	return "%d'%d\"" % [inches / 12, inches % 12]
@@ -80,6 +121,9 @@ func clamp_values() -> void:
 		country = COUNTRIES[0]
 	height_cm = clampi(height_cm, HEIGHT_MIN_CM, HEIGHT_MAX_CM)
 	weight_lbs = clampi(weight_lbs, WEIGHT_MIN_LBS, WEIGHT_MAX_LBS)
+	face = posmod(face, FACE_COUNT)
+	skin_shade = clampi(skin_shade, 0, SKIN_SHADES.size() - 1)
+	hair_color = clampi(hair_color, 0, HAIR_COLORS.size() - 1)
 	if not archetype_id in CafArchetype.ids():
 		archetype_id = CafArchetype.ids()[0]
 	physique_cell = physique_cell.clamp(
@@ -172,6 +216,28 @@ func build_attributes() -> GrapplingAttributes:
 	return CafArchetype.attributes_from(ratings())
 
 
+func character() -> String:
+	return "face_%02d" % face
+
+
+func appearance() -> Dictionary:
+	## Extra CafCharacter colours for the created fighter.
+	var out: Dictionary = {"skin_tint": SKIN_SHADES[skin_shade]}
+	if hair_color > 0:
+		out["hair"] = HAIR_COLORS[hair_color]
+	return out
+
+
+func cycle_appearance(key: String, step: int) -> void:
+	match key:
+		"face":
+			face = posmod(face + step, FACE_COUNT)
+		"skin":
+			skin_shade = posmod(skin_shade + step, SKIN_SHADES.size())
+		"hair":
+			hair_color = posmod(hair_color + step, HAIR_COLORS.size())
+
+
 func apply_to(rig: FighterRig) -> int:
 	return CafPhysique.apply(rig, physique_x(), physique_y(), height_cm)
 
@@ -186,6 +252,9 @@ func to_dict() -> Dictionary:
 		"weight_lbs": weight_lbs,
 		"physique_cell": [physique_cell.x, physique_cell.y],
 		"archetype": archetype_id,
+		"face": face,
+		"skin_shade": skin_shade,
+		"hair_color": hair_color,
 		"skill_points": skill_points,
 		"upgrades": upgrades,
 		"record": [wins, losses, draws],
@@ -201,6 +270,9 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.height_cm = int(data.get("height_cm", profile.height_cm))
 	profile.weight_lbs = int(data.get("weight_lbs", profile.weight_lbs))
 	profile.archetype_id = String(data.get("archetype", profile.archetype_id))
+	profile.face = int(data.get("face", profile.face))
+	profile.skin_shade = int(data.get("skin_shade", profile.skin_shade))
+	profile.hair_color = int(data.get("hair_color", profile.hair_color))
 	profile.skill_points = maxi(int(data.get("skill_points", 0)), 0)
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:
