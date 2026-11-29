@@ -594,3 +594,8 @@ das 30 posições seguradas; soma dos pares acima de 3 cm.
 - Sweep das 476 rotas depois da mudança: 29 marcadas acima de 20 cm/quadro
   (eram 38); as maiores são o corte para a cena em pé no fim da luta (de
   propósito) e os arremessos do original.
+- **Começo das coxas na separação dos troncos** (`TrunkContact.with_limb_roots`):
+  o terço da coxa junto ao quadril não sai do outro corpo girando o joelho,
+  só movendo os troncos. Soma nas 30 posições: 533 para 485 cm; montada pelas
+  costas 62 para 50 cm; armlock da guarda igual (56 cm). Maior passo de junta
+  nas posições seguradas: 4,5 cm/quadro.

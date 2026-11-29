@@ -30,6 +30,8 @@ const SHOULDER_RADIUS_M: float = 0.085
 const NECK_RADIUS_M: float = 0.06
 const HEAD_RADIUS_M: float = 0.1
 const HEAD_RISE_M: float = 0.09
+const THIGH_ROOT_SHARE: float = 0.33
+const THIGH_ROOT_RADIUS_M: float = 0.095
 
 
 static func spheres_of(rig: FighterRig) -> Array[Vector4]:
@@ -66,6 +68,18 @@ static func spheres_of(rig: FighterRig) -> Array[Vector4]:
 		CHEST_HALF_WIDTH_M,
 		CHEST_RADIUS_M
 	)
+	return spheres
+
+
+static func with_limb_roots(rig: FighterRig) -> Array[Vector4]:
+	## The trunk spheres plus the first third of each thigh: that part cannot be
+	## swung out of the other body by the knee (the hip does not move), so only
+	## moving the trunks frees it (mount and back mount kept 7 to 11 cm there).
+	var spheres: Array[Vector4] = spheres_of(rig)
+	for side: String in ["L", "R"]:
+		var hip: Vector3 = rig.get_bone_world_position("Bip %s Thigh" % side)
+		var knee: Vector3 = rig.get_bone_world_position("Bip %s Calf" % side)
+		spheres.append(_sphere(hip.lerp(knee, THIGH_ROOT_SHARE), THIGH_ROOT_RADIUS_M))
 	return spheres
 
 

@@ -525,6 +525,20 @@ func _test_trunk_contact() -> void:
 	root.add_child(rig)
 	rig.setup(Color.WHITE)
 	var spheres: Array[Vector4] = TrunkContact.spheres_of(rig)
+	var with_thighs: Array[Vector4] = TrunkContact.with_limb_roots(rig)
+	var hip: Vector3 = rig.get_bone_world_position("Bip R Thigh")
+	var knee: Vector3 = rig.get_bone_world_position("Bip R Calf")
+	var last: Vector4 = with_thighs[with_thighs.size() - 1]
+	_expect(
+		with_thighs.size() == spheres.size() + 2,
+		"trunk separation also sees the start of both thighs"
+	)
+	_expect(
+		Vector3(last.x, last.y, last.z).is_equal_approx(
+			hip.lerp(knee, TrunkContact.THIGH_ROOT_SHARE)
+		),
+		"the thigh sphere sits a third of the way to the knee"
+	)
 	_expect(
 		spheres.size() == 12,
 		"hips, waist, chest, shoulders, neck and head (%d spheres)" % spheres.size()

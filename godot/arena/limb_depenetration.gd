@@ -143,7 +143,7 @@ func _separate_trunks(first: FighterRig, second: FighterRig, delta: float) -> vo
 	## Move both trunks out of each other (TrunkContact) and keep every hand and
 	## foot where the clip had it, so grips and feet on the mat do not slide.
 	var wanted: Vector3 = TrunkContact.separation(
-		TrunkContact.spheres_of(first), TrunkContact.spheres_of(second)
+		TrunkContact.with_limb_roots(first), TrunkContact.with_limb_roots(second)
 	)
 	var ease: float = 1.0 - pow(1.0 - EASE_PER_FRAME, maxf(delta, 0.0) * 60.0)
 	trunk_push = trunk_push.lerp(wanted, ease)
