@@ -12,6 +12,9 @@ const POSITION_RESPONSE: float = 1.8
 const FOCUS_RESPONSE: float = 2.8
 const VELOCITY_RESPONSE: float = 2.5
 const FOV_RESPONSE: float = 1.5
+## Opening is faster than closing: a limb leaving the frame is caught in about
+## a quarter of a second.
+const WIDEN_RESPONSE: float = 6.0
 const YAW_RESPONSE: float = 0.25
 const YAW_DEADZONE_RAD: float = 0.22
 const MAX_ORBIT_RAD_PER_SEC: float = 0.12
@@ -122,9 +125,7 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	global_position = global_position.lerp(target, blend_weight(POSITION_RESPONSE, delta))
 	global_position = _safe_position(global_position)
 	look_at(focus_world, Vector3.UP)
-	var required: float = _required_fov(points)
-	var desired: float = maxf(shot.fov_deg, required)
-	fov = maxf(required, lerpf(fov, desired, blend_weight(FOV_RESPONSE, delta)))
+	fov = eased_lens(fov, maxf(shot.fov_deg, _required_fov(points)), delta)
 
 
 func _authored_shot(transitioning: bool, bout_finished: bool) -> OriginalCameraShots.Shot:
@@ -153,8 +154,7 @@ func _follow_authored(
 	# The authored lens fits the original bodies in the original pose; open it
 	# when a hand, a foot or a head of these fighters would leave the frame
 	# (operator 29/11/2026: the cameras did not adapt their zoom).
-	var wanted: float = maxf(shot.fov_deg, _required_fov(points))
-	fov = lerpf(fov, wanted, blend_weight(FOV_RESPONSE, delta))
+	fov = eased_lens(fov, maxf(shot.fov_deg, _required_fov(points)), delta)
 
 
 static func orbit_limit(yaw_error_rad: float) -> float:
@@ -247,6 +247,17 @@ func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> 
 	if state.begins_with("CLINCH_"):
 		return "clinch"
 	return "standing"
+
+
+static func eased_lens(current_deg: float, wanted_deg: float, delta: float) -> float:
+	## The lens moves towards `wanted_deg`, quickly when it has to open and
+	## slowly when it closes, never in one step. It used to snap open to keep
+	## every limb in frame: up to 24 degrees in a single frame during ground
+	## transitions (measured 29/11/2026). The original also limits how fast
+	## its lens widens (0x8333a864).
+	## Example: eased_lens(36.0, 60.0, 1.0 / 60.0) -> 38.3
+	var response: float = WIDEN_RESPONSE if wanted_deg > current_deg else FOV_RESPONSE
+	return lerpf(current_deg, wanted_deg, blend_weight(response, delta))
 
 
 func _camera_destination(shot: ShotParameters) -> Vector3:

@@ -235,6 +235,15 @@ recuar para a distância de luta em pé.
 | Meia-guarda → cem quilos | 6,2 m | 4,2 m | 70 m/s | 3,0 m/s |
 | Guarda aberta → cem quilos | 6,0 m | 3,4 m | 97 m/s | 2,9 m/s |
 
+**Salto da lente (medido e corrigido, mesmo dia).** A lente abria de uma vez
+para nunca cortar um membro: até 24° num único quadro em transições de chão
+(varredura das 476 rotas). Agora ela sempre anda aos poucos, mais depressa
+para abrir do que para fechar (`eased_lens`); o original também limita a
+velocidade do alargamento. Depois: no máximo 3,2° por quadro, câmera a até
+12 cm por quadro e giro de até 3,2° por quadro em todas as rotas, com duas
+exceções não reproduzidas isoladamente (finalizações a partir da guarda aberta
+e do norte-sul, 18–32 cm num quadro).
+
 **Lacunas:** a altura e a inclinação vêm do vídeo, não do código; as margens de
 tela e a velocidade do alargamento do original não foram portadas; a relação
 entre os 107 códigos de posição e os conjuntos também não; com a câmera baixa o
