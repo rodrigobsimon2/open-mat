@@ -221,6 +221,20 @@ paredes seguram a câmera perto demais do par, ela sobe para manter a distância
 (`lifted`, regra de protótipo). Antes: 4,8 m, 3,2 m de altura mínima de 3 m e
 lente de 45–48°, que era o enquadramento do replay, não o do jogo.
 
+**Salto da câmera nas transições de chão (medido e corrigido, 29/11/2026).** A
+regra de altura (antes o piso de 3 m, depois `lifted`) era aplicada à própria
+câmera a cada quadro: quando uma transição de chão começava, ela subia até
+1,6 m num único quadro (98 m/s) e depois viajava de volta. Agora o ajuste vale
+só para o destino e a câmera chega lá com a mesma suavização de sempre; e uma
+troca entre posições de chão mantém a tomada de chão (2,2 m, 1,4 m) em vez de
+recuar para a distância de luta em pé.
+
+| Transição | Caminho da câmera antes | Depois | Velocidade máxima antes | Depois |
+| --- | --- | --- | --- | --- |
+| Montada → cem quilos | 5,8 m | 3,2 m | 98 m/s | 2,6 m/s |
+| Meia-guarda → cem quilos | 6,2 m | 4,2 m | 70 m/s | 3,0 m/s |
+| Guarda aberta → cem quilos | 6,0 m | 3,4 m | 97 m/s | 2,9 m/s |
+
 **Lacunas:** a altura e a inclinação vêm do vídeo, não do código; as margens de
 tela e a velocidade do alargamento do original não foram portadas; a relação
 entre os 107 códigos de posição e os conjuntos também não; com a câmera baixa o

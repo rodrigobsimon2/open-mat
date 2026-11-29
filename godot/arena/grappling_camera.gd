@@ -50,8 +50,8 @@ const STANDING_DISTANCE_M: float = 3.2
 const STANDING_HEIGHT_M: float = 1.35
 ## Ground positions without an authored camera: prototype values in the range
 ## of the authored ground cameras (1.3 to 2.0 m high, 1 to 2.6 m away).
-const GROUND_DISTANCE_M: float = 2.8
-const GROUND_HEIGHT_M: float = 1.3
+const GROUND_DISTANCE_M: float = 2.2
+const GROUND_HEIGHT_M: float = 1.4
 
 
 class ShotParameters:
@@ -81,7 +81,6 @@ var shot_family: String = ""
 var finish_clip: String = ""
 var _previous_center: Vector3 = Vector3.ZERO
 var _configured: bool = false
-var _shot_distance_m: float = 0.0
 
 
 func setup(first_fighter: FighterRig, second_fighter: FighterRig) -> void:
@@ -233,10 +232,14 @@ func _shot_for(state: String, transitioning: bool, bout_finished: bool) -> ShotP
 
 
 func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> String:
+	var grounded: bool = false
 	if bout_finished:
 		return "finish"
 	if transitioning:
-		return "transition"
+		# A move between ground positions keeps the ground shot: backing off to
+		# the standing distance and returning made the camera travel 4 m each time.
+		grounded = state.begins_with("GROUND_") or state.begins_with("SUBMIT_")
+		return "ground" if grounded else "transition"
 	if state.begins_with("SUBMIT_"):
 		return "submission"
 	if state.begins_with("GROUND_"):
@@ -250,8 +253,10 @@ func _camera_destination(shot: ShotParameters) -> Vector3:
 	var side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
 	var target: Vector3 = focus_world + side * shot.distance_m
 	target.y = shot.height_m + focus_world.y * 0.2
-	_shot_distance_m = shot.distance_m
-	return _safe_position(target)
+	# The lift belongs to the destination only: applied to the camera itself it
+	# moved it up to 1.6 m in one frame when a ground transition began
+	# (measured 29/11/2026; the old 3 m floor did the same).
+	return lifted(_safe_position(target), focus_world, shot.distance_m)
 
 
 static func lifted(position: Vector3, focus: Vector3, distance_m: float) -> Vector3:
@@ -269,7 +274,7 @@ static func lifted(position: Vector3, focus: Vector3, distance_m: float) -> Vect
 func _safe_position(target: Vector3) -> Vector3:
 	var safe: Vector3 = OctagonBoundary.clamp_inside(target, CAGE_CLEARANCE_M)
 	safe.y = maxf(safe.y, MIN_CAMERA_HEIGHT_M)
-	return lifted(safe, focus_world, _shot_distance_m)
+	return safe
 
 
 func _required_fov(points: PackedVector3Array) -> float:

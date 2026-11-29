@@ -102,6 +102,22 @@ func _test_original_ground_camera() -> void:
 			var local: Vector3 = camera.global_transform.affine_inverse() * rig.get_pelvis_world_position()
 			var off_axis: float = rad_to_deg(atan2(Vector2(local.x, local.y).length(), -local.z))
 			_expect(local.z < 0.0 and off_axis < camera.fov * 0.5 + 12.0, "%s: %s is in the shot (%.0f deg off axis)" % [state, rig.name, off_axis])
+	# Regression (29/11/2026): when a ground transition began the camera jumped
+	# up to 1.6 m in a single frame and then travelled back.
+	arena._enter_idle_state("GROUND_MOUNT")
+	for _i: int in range(200):
+		await physics_frame
+	arena.state_machine.stamina_a.current = 100.0
+	arena._trigger_action("minor")
+	_expect(arena.is_transitioning, "mount -> side control starts")
+	var widest_step: float = 0.0
+	var before_step: Vector3 = arena.fight_camera.global_position
+	for _i: int in range(90):
+		await physics_frame
+		widest_step = maxf(widest_step, arena.fight_camera.global_position.distance_to(before_step))
+		before_step = arena.fight_camera.global_position
+	_expect(widest_step < 0.1, "the camera never jumps during a ground transition (%.2f m in one frame)" % widest_step)
+	_expect(arena.fight_camera.shot_kind == "ground", "a move between ground positions keeps the ground shot")
 	# A submission finish uses the camera authored for its finish clip.
 	arena._enter_idle_state("GROUND_MOUNT")
 	for _i: int in range(20):
