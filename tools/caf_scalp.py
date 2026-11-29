@@ -19,6 +19,8 @@ from __future__ import annotations
 
 # Widest uncovered border (texels of the 2048 atlas) painted with hair.
 SCALP_GAP_MAX_PX = 64
+# Widest gap filled at a row end (the pale edge strips are about 24 wide).
+SCALP_ROW_GAP_PX = 28
 MAX_ISLANDS = 255
 # A row end this close to its island's leftmost/rightmost column is a border.
 BORDER_SLACK_PX = 24
@@ -255,6 +257,7 @@ def fill_scalp_gaps(
     size: int,
     max_gap: int,
     slack: int = BORDER_SLACK_PX,
+    row_gap: int | None = None,
 ) -> None:
     """Paint hair over scalp-mesh texels left of, right of and above the hair.
 
@@ -262,7 +265,9 @@ def fill_scalp_gaps(
     ends on the island's own left/right border; then columns, upwards only
     (below the hair is the hairline, the nape and the face). An island with
     hair on ALL_HAIR_SHARE of its texels has no such side: every row end and
-    both column ends are filled. Gaps wider than `max_gap` stay.
+    both column ends are filled. Gaps wider than `max_gap` stay (`row_gap` for
+    the row ends: where the hairline runs along a strip's end, at the nape, a
+    wide row fill drew square steps).
     Example: an island over columns 2-9 of a row with hair on 4-7 gets 2, 3, 8, 9.
     """
     all_hair = {
@@ -274,7 +279,12 @@ def fill_scalp_gaps(
     }
     for row in range(size):
         _fill_row(
-            atlas, hair, islands, range(row * size, (row + 1) * size), borders, max_gap
+            atlas,
+            hair,
+            islands,
+            range(row * size, (row + 1) * size),
+            borders,
+            max_gap if row_gap is None else row_gap,
         )
     for column in range(size):
         _fill_column(

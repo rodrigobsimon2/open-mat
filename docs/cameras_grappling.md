@@ -188,7 +188,12 @@ um lutador em pé, e o recuo faz o resto).
 **Aplicado em `GrapplingCamera`:** lente de 30° (`ORIGINAL_LENS_DEG`), distância
 base de 3,6 m e recuo de até 60% (`fitted_distance`) antes de abrir a lente.
 
-**Lacunas:** altura e elevação da câmera do original não foram lidas (a do
+**Altura (observado no vídeo do disco):** os primeiros 3 s de
+`DAT/mov/mode_hlr.wmv` mostram a câmera de luta em pé do original acima da
+cabeça dos lutadores, olhando para baixo, com o topo da grade na altura das
+cabeças. A altura mínima de 3 m do protótipo é coerente com isso e foi mantida.
+
+**Lacunas:** altura e elevação da câmera do original não foram lidas no código (a do
 protótipo continua com mínimo de 3 m e dentro do octógono, regra herdada da
 arena com grade); as margens de tela e a velocidade do recuo não foram
 portadas; a relação entre os 107 códigos de posição e os conjuntos também não.

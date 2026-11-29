@@ -11,6 +11,7 @@ from tools.caf_skin import (
     detail_factor,
     hair_strength,
     local_levels,
+    mask_cover,
 )
 from tools.caf_scalp import (
     fill_scalp_gaps,
@@ -90,6 +91,13 @@ class ScalpGapTest(unittest.TestCase):
         self.assertEqual(_row(atlas, 5)[0:4] + _row(atlas, 5)[8:], [0] * 8)
         self.assertEqual(set(_row(atlas, 4)), {0})
 
+    def test_row_ends_have_their_own_narrower_limit(self) -> None:
+        atlas, hair, islands = self._scene(range(2, 10), range(5, 7), range(5, 6))
+        fill_scalp_gaps(atlas, hair, islands, SIZE, 6, 1, row_gap=2)
+        self.assertEqual(
+            _row(atlas, 5)[2:5], [0, 0, 0]
+        )  # 3 texels: wider than the row limit
+
     def test_an_island_that_is_all_hair_is_filled_on_every_side(self) -> None:
         atlas = bytearray(SIZE * SIZE * 3)
         hair = bytearray(SIZE * SIZE)
@@ -128,6 +136,17 @@ class CleanFaceTest(unittest.TestCase):
         detail = [1.1] * (SIZE * SIZE)
         clean_face(detail, SIZE, (0, 0, SIZE, SIZE), 2)
         self.assertEqual(set(detail), {1.1})
+
+
+class MaskCoverTest(unittest.TestCase):
+    def test_cover_is_interpolated_between_mask_texels(self) -> None:
+        mask = bytes((0, 0, 0, 0, 255, 0, 0, 0))  # two texels: 0 and 255
+        self.assertEqual(mask_cover(mask, 2, 1, 0.0, 0.0), 0.0)
+        self.assertEqual(mask_cover(mask, 2, 1, 1.0, 0.0), 1.0)
+        self.assertAlmostEqual(mask_cover(mask, 2, 1, 0.5, 0.0), 0.5)
+        self.assertEqual(
+            mask_cover(mask, 2, 1, -3.0, 9.0), 0.0
+        )  # clamped to the border
 
 
 class HairStrengthTest(unittest.TestCase):

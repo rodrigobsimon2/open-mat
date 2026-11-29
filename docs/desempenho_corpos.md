@@ -376,9 +376,16 @@ deles no clipe original:
 Maior deslocamento de junta por quadro no fim das finalizações: de 15–37 cm
 para 6–12 cm (lado canônico e espelhado).
 
-**Lacunas:** a entrada da omoplata ainda chega a 14 cm de sobreposição (tronco
-contra tronco não é tratado); o resultado em movimento precisa do olho do
-operador.
+**Tronco contra tronco: decisão de não tratar.** Medido nas entradas: o que
+resta é o quadril do atacante dentro do peito do outro (omoplata: 15 cm por
+26 quadros; coxa contra peito 14 cm por 29 quadros, consequência do mesmo
+quadril). Separar isso exige deslocar um lutador inteiro ou dobrar a coluna, e
+as pegadas saem do lugar. O original não separa: durante ações em par ele
+desliga a colisão de corpo dos dois lutadores (`0x82ba8618` →
+`0x82754e60(modelo, 0)`, já documentado em `FighterSeparation`). O protótipo
+fica igual ao original nesse ponto.
+
+**Lacuna:** o resultado em movimento precisa do olho do operador.
 
 **Limites:**
 - tronco contra tronco não é tratado (membro contra membro passou a ser, com

@@ -65,10 +65,16 @@ o jogo está melhorando bastante a experiência". Reclamações e o que foi feit
 | Mãos sempre fechadas | O punho de trocação (pose 2) virou mão aberta (pose 1); pegadas continuam |
 | Juiz ainda é um peru tonto | Os clipes de caminhada dele levam deslocamento próprio e o código movia o nó por cima. Agora anda pelo ritmo do clipe |
 
-**Próximos passos sugeridos:** ler a altura/elevação e as margens de tela da
-câmera do original e o conjunto usado por posição (`sys/pcam_v3`); tronco contra tronco nas entradas;
-o salto no começo da comemoração
-quando o operador liberar a cerimônia.
+**Fechado depois (mesmo dia):** saltos no pós-luta e no lado espelhado
+(mistura de poses, separação, marcador do espelhamento), degraus do cabelo na
+nuca. **Decidido não tratar:** tronco contra tronco nas entradas de
+finalização: o original desliga a colisão de corpo em ações em par
+([desempenho_corpos.md](desempenho_corpos.md)).
+
+**Próximos passos sugeridos:** conjunto de câmera por posição e margens de
+tela do recuo (`sys/pcam_v3`); eventos de pé da caminhada (115–118, 185, 186);
+luzes e sombras por arena; expressões de rosto (`face_NNN`); validação em
+movimento pelo operador de tudo o que foi medido só por script.
 
 **Mandato do operador (29/11/2026):** continuar até a experiência de partida
 ficar igual à do original. Sem gastar esforço com comemoração, apresentação ou

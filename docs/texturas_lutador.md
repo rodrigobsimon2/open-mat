@@ -68,6 +68,14 @@ cartões de cabelo e a filtragem escondem as bordas da máscara.
 malha) pintou faixas sobre os olhos e as bochechas; repetir um único texel na
 borda desenhou listras na nuca.
 
+**Nuca (depois):** a linha do cabelo na nuca saía em degraus. O preenchimento
+de fim de linha ia até 76 texels e, onde a linha do cabelo corre junto à ponta
+da faixa (o centro da nuca), desenhava barras. O fim de linha agora tem limite
+próprio (`SCALP_ROW_GAP_PX = 28`, mais a margem) e a máscara de cabelo é lida
+com interpolação (`mask_cover`). Resta um degrau pequeno no centro da nuca e
+uma faixa de pele mais clara logo abaixo do cabelo, que não vem do atlas (o tom
+ali é o da pele lisa): é a borda da malha do couro cabeludo sob a luz.
+
 **Lacuna:** conferido em capturas paradas dos dois lutadores da arena; os
 outros 16 personagens (juízes, corners, rostos do criador) usam a mesma regra
 e não foram olhados um a um.

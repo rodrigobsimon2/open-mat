@@ -53,6 +53,7 @@ SKIN_COLOR_INDEX = 0
 from tools.caf_scalp import (
     ISLAND_PAD_PX,
     SCALP_GAP_MAX_PX,
+    SCALP_ROW_GAP_PX,
     fill_scalp_gaps,
     grow_islands,
 )
@@ -256,6 +257,24 @@ def detail_factor(alpha: int, level: float) -> float:
     return 1.0 + (max(0.25, min(1.5, alpha / level)) - 1.0) * DETAIL_STRENGTH
 
 
+def mask_cover(pixels: bytes, width: int, height: int, u: float, v: float) -> float:
+    """Hair coverage (0-1) of an RGBA mask at texel position (u, v), bilinear.
+
+    The masks are smaller than the layers they cut; read with the nearest texel
+    they drew square steps along the nape hairline (render 29/11/2026).
+    Example: half way between a 0 and a 255 texel -> 0.5
+    """
+    x0 = min(max(int(u), 0), width - 1)
+    y0 = min(max(int(v), 0), height - 1)
+    x1, y1 = min(x0 + 1, width - 1), min(y0 + 1, height - 1)
+    fx, fy = min(max(u - x0, 0.0), 1.0), min(max(v - y0, 0.0), 1.0)
+    top = pixels[(y0 * width + x0) * 4] * (1 - fx) + pixels[(y0 * width + x1) * 4] * fx
+    bottom = (
+        pixels[(y1 * width + x0) * 4] * (1 - fx) + pixels[(y1 * width + x1) * 4] * fx
+    )
+    return (top * (1 - fy) + bottom * fy) / 255.0
+
+
 def hair_strength(tx: int, ty: int) -> float:
     """How fully the hair colour covers the skin at an atlas texel.
 
@@ -349,15 +368,15 @@ def compose(
     hair_mask = bytearray(ATLAS * ATLAS)
     for rect, (width, height, pixels), (mw, mh, mpx) in hair_layers:
         for target, sample in _samples(rect, width, height):
-            mx = (sample % width) * mw // width
-            my = (sample // width) * mh // height
+            u = (sample % width + 0.5) * mw / width - 0.5
+            v = (sample // width + 0.5) * mh / height - 0.5
             tx, ty = target % ATLAS, target // ATLAS
             if (
                 BEARD_ZONE[0] <= tx < BEARD_ZONE[2]
                 and BEARD_ZONE[1] <= ty < BEARD_ZONE[3]
             ):
                 continue  # beard and moustache hair: clean shave
-            cover = hair_strength(tx, ty) * mpx[(my * mw + mx) * 4] / 255.0
+            cover = hair_strength(tx, ty) * mask_cover(mpx, mw, mh, u, v)
             if cover <= 0.02:
                 continue
             shade = 0.25 + 0.75 * pixels[sample * 4] / 255.0  # colour x strand gray
@@ -372,7 +391,12 @@ def compose(
     if scalp is not None:
         padded = grow_islands(scalp, ATLAS, ISLAND_PAD_PX)
         fill_scalp_gaps(
-            atlas, hair_mask, padded, ATLAS, SCALP_GAP_MAX_PX + ISLAND_PAD_PX
+            atlas,
+            hair_mask,
+            padded,
+            ATLAS,
+            SCALP_GAP_MAX_PX + ISLAND_PAD_PX,
+            row_gap=SCALP_ROW_GAP_PX + ISLAND_PAD_PX,
         )
     return bytes(atlas)
 
