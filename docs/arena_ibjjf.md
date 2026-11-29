@@ -68,3 +68,56 @@ rig (custo crescente); o rig base já tem os 91 clipes das rotas.
 **Lacunas:** lutas de fundo sem bibliotecas espelhadas (menos variedade),
 sem rotas do lutador de baixo e sem estamina; reinício em pé com um corte
 suave; o público continua sentado.
+
+## Terceira versão (29/11/2026, pedido do operador)
+
+"Logo zebra e ibjjf estão muito colados", "tem banner da flograppling colado, a
+flo grappling não patrocina diretamente eventos da ibjjf", "quero mais
+detalhismo e luzes, tatames com malhas melhores"; depois, no meio da rodada:
+"nos banners laterais, coloque as marcas, push press bjj, kingz, etc" e
+"remova a logo da ibjjf dos tatames, deixa somente a da zebra e tem que ser num
+canto inferior nas pontas".
+
+- **Tatame em painéis (`IbjjfMatPanels`):** o plano pintado deu lugar a painéis
+  de 1 × 2 m (peças de 1 m onde sobra, fileiras desencontradas) com chanfro de
+  8 mm: a junta é geometria. Cor por célula de 1 m (faixa amarela, miolo e
+  margem azuis), com variação de ±3,5% por painel. A grade passa meio metro do
+  bloco de 50 × 20 m para as bordas da faixa caírem em juntas. Um MultiMesh por
+  tatame e por comprimento (20 chamadas de desenho).
+- **Acabamento (`IbjjfTatamiSurface`):** relevo "tatami" (nervuras de palha a
+  cada 8 mm cortadas por nós desencontrados), assado uma vez em 512 px para
+  0,5 m, com normal map da mesma altura; a trama original (`mat_noize.dds`)
+  ficou como irregularidade de baixo contraste.
+- **Marcas no tatame:** só a Zebra, pequena (1 m), nos dois cantos da frente da
+  área de luta de cada tatame. A logo da IBJJF saiu do tatame.
+- **Sinalização (`IbjjfHallSignage`):** sem FloGrappling no salão (é a
+  transmissora; continua no placar e na marca d'água do HUD). Parede do fundo
+  e da frente: IBJJF, título do evento e Zebra; paredes laterais: oito faixas
+  de marca (Push Press BJJ, Kingz, Shoyoroll, Venum | Tatami, Albino & Preto,
+  Level Black, BJJ Fanatics), fundo claro para logo escuro. Telão de LED com o
+  título no fundo, placas baixas atrás dos tatames (fundo da câmera da luta,
+  com vão na entrada do aquecimento), pódio com backdrop, portas com `EXIT`.
+  Texto em `Label3D` com fonte própria com mipmaps.
+- **Luzes (`IbjjfLighting`):** uma poça de luz por tatame (9 spots), contraluz
+  fria atrás do tatame principal, lavagem das paredes (4 frias no fundo, 2
+  quentes nas laterais) e 2 spots no público. Só a principal faz sombra. O
+  piso de concreto virou quatro faixas para caber no limite de luzes por malha
+  do renderizador Mobile.
+- **Detalhes (`IbjjfHallDressing`):** terças e dutos no teto, caixas de som
+  penduradas, juntas de dilatação e rampas de cabo no piso, refletor com lente
+  acesa sobre cada tatame, mochilas no aquecimento, pilhas de tatame reserva,
+  mesa de água. Treliças em alumínio.
+- **Área de luta quadrada:** ver [regras_ibjjf.md](regras_ibjjf.md).
+
+**Medido no Windows (Iris Xe), numa só execução, alternando configurações:**
+com o `RenderBudget` ligado a luta fica em 58,9 fps com a resolução 3D em 70%
+(GPU 9,8 ms); escondendo tudo o que esta versão acrescentou, 59,9 fps e 7,8 ms
+na mesma escala. Com a escala travada em 100% o salão custa 19–24 ms de GPU com
+ou sem os acréscimos (luzes −0,2 ms, objetos −0,4 ms, tatame em painéis
+−2,0 ms): o salão já não cabia em 60 fps a 100% antes desta versão. As medidas
+variaram até 30% entre execuções (máquina quente).
+
+**Lacunas:** não identifiquei o que faz o salão custar o dobro do bowl a 100%
+(esconder público ou lutas de fundo não deu diferença clara nas medidas);
+resolução 3D em 70% nesse evento; faixas e placas não foram conferidas pelo
+operador; o pódio e o telão são composição minha (a planta não os traz).

@@ -247,9 +247,8 @@ func _check_hall_details(arena: GrapplingArena, hall: Node) -> void:
 	## Operator 29/11/2026: logos on every mat, open barricades, UFC-BJJ-style light,
 	## more people and simulated bouts.
 	var zebra: MultiMeshInstance3D = hall.get_node_or_null("LogoZebraLogo") as MultiMeshInstance3D
-	var ibjjf: MultiMeshInstance3D = hall.get_node_or_null("LogoIbjjfLogo") as MultiMeshInstance3D
-	_expect(zebra != null and zebra.multimesh.instance_count == 10, "Zebra logo on all 10 mats")
-	_expect(ibjjf != null and ibjjf.multimesh.instance_count == 10, "IBJJF logo on all 10 mats")
+	_expect(zebra != null and zebra.multimesh.instance_count == 20, "Zebra mark in two corners of all 10 mats")
+	_expect(hall.get_node_or_null("LogoIbjjfLogo") == null, "no IBJJF print on the mats")
 	_expect(hall.find_children("Numero*", "Label3D", true, false).size() == 10, "mat numbers")
 	_expect(hall.get_node_or_null("BarricadaBarras") != null and hall.get_node_or_null("BarricadasAmarelas") == null, "yellow barricades are open frames, not panels")
 	var key: SpotLight3D = hall.get_node_or_null("LuzPrincipal") as SpotLight3D
@@ -257,6 +256,7 @@ func _check_hall_details(arena: GrapplingArena, hall: Node) -> void:
 	var world: WorldEnvironment = hall.get_node("Ambiente") as WorldEnvironment
 	_expect(world.environment.ambient_light_energy < 0.4 and world.environment.glow_enabled, "dim hall, glow on")
 	_check_lights(hall)
+	_check_signage(hall)
 	_check_mat_panels(hall)
 	var bouts: IbjjfBackgroundBouts = hall.get_node_or_null("LutasFundo") as IbjjfBackgroundBouts
 	_expect(bouts != null and bouts.pairs.size() == 4, "four simulated bouts")
@@ -379,3 +379,35 @@ func _check_center_restart(arena: GrapplingArena) -> void:
 	_expect(arena.area_restarts == 2 and arena.state_machine.current_state == "GROUND_MOUNT" and center.length() < 0.05, "ground pair keeps the position in the centre")
 	arena._enter_idle_state("NEUTRAL")
 	await process_frame
+
+
+func _check_signage(hall: Node) -> void:
+	## Operator 29/11/2026: no FloGrappling banners in the hall (broadcaster,
+	## not sponsor); brands on the side walls; LED wall, boards, podium, exits.
+	var flo: int = 0
+	for mesh: Node in hall.find_children("Marca", "MeshInstance3D", true, false):
+		var surface: StandardMaterial3D = (mesh as MeshInstance3D).mesh.surface_get_material(0) as StandardMaterial3D
+		flo += 1 if surface.albedo_texture == IbjjfMatPrint.color_mark("res://assets/career/media/flograppling.png") else 0
+	_expect(flo == 0, "no FloGrappling mark anywhere in the hall")
+	var brands: Array = IbjjfHallSignage.brand_spots()
+	_expect(brands.size() == 8 and hall.find_children("FaixaMarca*", "Node3D", false, false).size() == 8, "eight brand banners on the side walls")
+	_expect(str(brands[0][2]).ends_with("push_press_bjj.png") and str(brands[1][2]).ends_with("kingz.png"), "Push Press BJJ and Kingz lead the left wall")
+	for spot: Array in brands:
+		_expect(ResourceLoader.exists(str(spot[2])), "brand logo exists: " + str(spot[2]).get_file())
+		_expect(absf((spot[0] as Vector3).x) > 29.0, "brand banner hangs on a side wall")
+	_expect(IbjjfHallSignage.banner_spots().size() == 4, "federation, title and Zebra banners on the back and front walls")
+	_expect(hall.get_node_or_null("TelaLed") != null and hall.get_node_or_null("Podio") != null, "LED wall and podium")
+	_expect(hall.find_children("Saida*", "Node3D", false, false).size() == IbjjfHallSignage.exit_spots().size(), "exit doors")
+	var boards: PackedFloat32Array = IbjjfHallSignage.board_centers()
+	_expect(hall.find_children("Placa*", "Node3D", false, false).size() == boards.size() and boards.size() > 12, "advertising boards behind the mats")
+	for x: float in boards:
+		_expect(x + IbjjfHallSignage.BOARD_SIZE.x * 0.5 < IbjjfHallSignage.BOARD_GAP_X.x or x - IbjjfHallSignage.BOARD_SIZE.x * 0.5 > IbjjfHallSignage.BOARD_GAP_X.y, "warm-up gate stays open")
+	_expect(IbjjfHallSignage.fit(2.0, Vector2(4.0, 1.0)).is_equal_approx(Vector2(2.0, 1.0)), "logos keep their aspect inside the banner")
+	_expect(IbjjfHallSignage.sign_font() != BroadcastStyle.font(true), "signs use their own mipmapped font")
+	_expect(hall.get_node_or_null("Tercas") != null and hall.get_node_or_null("PocaLentes") != null and hall.get_node_or_null("PilhaTatames") != null, "ceiling, fixtures and clutter dressing")
+	_expect(IbjjfHallDressing.joint_lines().size() >= 8 and IbjjfHallDressing.bag_spots().size() == IbjjfHallDressing.BAG_COUNT, "floor joints and gear bags")
+	var size: Vector2 = IbjjfMatDetails.print_size(1.0)
+	var left: Vector2 = IbjjfMatDetails.print_offset(-1.0, size)
+	var right: Vector2 = IbjjfMatDetails.print_offset(1.0, size)
+	_expect(left.x < -2.5 and right.x > 2.5 and left.y > 2.5 and is_equal_approx(left.y, right.y), "Zebra prints in the two front corners")
+	_expect(absf(right.x) + size.x * 0.5 < IbjjfPavilion.COMBAT_HALF_M and size.y <= IbjjfMatDetails.LOGO_BOX_M.y + 0.001, "prints small and inside the combat area")

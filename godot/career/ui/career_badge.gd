@@ -1,11 +1,13 @@
 class_name CareerBadge
 extends Control
-## Flat 2D marks the operator's checklist still lacks (local gym shield, Tier 1
-## sponsors, action icons, CREONTE seal, medals): drawn, not loaded, in the
-## mockup's style (slanted tag, shield with initials, rounded icon square).
-## Example: add_child(CareerBadge.shield("NA", Color("#64748b"), 48.0))
+## Flat 2D marks of the career screens. Icons, medals, the neighbourhood gym
+## crest and the local sponsors are pictures (CareerIcons, operator
+## 29/11/2026: "ajuste também badges e logos geradas genericamente"); the
+## slanted tag is drawn. The lettered shield / square / disc remain only as a
+## fallback for an id without a picture.
+## Example: add_child(CareerBadge.icon("drill", 54.0))
 
-enum Shape { SHIELD, TAG, ICON, MEDAL }
+enum Shape { SHIELD, TAG, ICON, MEDAL, PICTURE }
 
 const ICON_LETTERS: Dictionary = {
 	"drill": "DR", "sparring": "SP", "private_class": "PC", "referee": "RF", "seminar": "SM",
@@ -21,6 +23,7 @@ const MEDAL_COLORS: Array[Color] = [Color("#e6b422"), Color("#c0c6cf"), Color("#
 var shape: Shape = Shape.TAG
 var text: String = ""
 var tint: Color = Color.WHITE
+var picture: Texture2D = null
 var _font: Font
 
 
@@ -43,13 +46,35 @@ static func tag(caption: String, color: Color, size_px: Vector2) -> CareerBadge:
 	return _make(Shape.TAG, caption, color, size_px)
 
 
+static func picture_of(icon_name: String, size_px: float) -> CareerBadge:
+	## The named CareerIcons picture, or null when there is none.
+	var texture: Texture2D = CareerIcons.texture(icon_name, size_px)
+	if texture == null:
+		return null
+	var badge: CareerBadge = _make(Shape.PICTURE, "", Color.WHITE, Vector2(size_px, size_px))
+	badge.picture = texture
+	return badge
+
+
 static func icon(icon_id: String, size_px: float) -> CareerBadge:
+	var badge: CareerBadge = picture_of("act_" + icon_id, size_px)
+	if badge != null:
+		return badge
 	return _make(Shape.ICON, str(ICON_LETTERS.get(icon_id, "··")), ICON_COLORS.get(icon_id, Color("#334155")), Vector2(size_px, size_px))
 
 
 static func medal(placement: int, size_px: float) -> CareerBadge:
+	var badge: CareerBadge = picture_of(CareerIcons.medal(placement), size_px)
+	if badge != null:
+		return badge
 	var color: Color = MEDAL_COLORS[clampi(placement - 1, 0, 2)]
 	return _make(Shape.MEDAL, str(placement), color, Vector2(size_px, size_px))
+
+
+static func crest(icon_name: String, abbr: String, color: Color, size_px: float) -> CareerBadge:
+	## Gym or local sponsor mark: its picture, else the lettered shield.
+	var badge: CareerBadge = picture_of(icon_name, size_px)
+	return badge if badge != null else shield(abbr, color, size_px)
 
 
 func _ready() -> void:
@@ -59,6 +84,9 @@ func _ready() -> void:
 
 func _draw() -> void:
 	match shape:
+		Shape.PICTURE:
+			var side: float = minf(size.x, size.y)  # square, centred: never stretched
+			draw_texture_rect(picture, Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
 		Shape.SHIELD:
 			_draw_shield()
 		Shape.TAG:

@@ -19,6 +19,11 @@ const MONTH_NEXT: StringName = &"career_month_next"
 const PRIMARY: StringName = &"career_primary"
 const SECONDARY: StringName = &"career_secondary"
 const LOADING_SECONDS: float = 1.8
+## Track name docked at the right end of the resources row (CareerHeader).
+const NOW_PLAYING_WIDTH: float = 330.0
+const NOW_PLAYING_ORIGIN: Vector2 = Vector2(
+	CareerStyle.WIDTH - CareerStyle.MARGIN_X - NOW_PLAYING_WIDTH - 4.0, CareerHeader.ROW2_Y + 4.0
+)
 
 var session: CareerSession
 var header: CareerHeader
@@ -98,11 +103,18 @@ func _ready() -> void:
 	content.add_child(fight_day)
 	fight_day.setup(self)
 	_build_footer()
-	SoundtrackPlayer.ensure(get_tree()).play_context(SoundtrackPlayer.CONTEXT_MENU)
+	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.ensure(get_tree())
+	soundtrack.dock_card(NOW_PLAYING_ORIGIN, NOW_PLAYING_WIDTH)  # header row, not over the prompts
+	soundtrack.play_context(SoundtrackPlayer.CONTEXT_MENU)
 	if show_summary_on_ready and session.last_summary != null:
 		open_fight_day(true)
 	else:
 		switch_tab(0)
+
+
+func _exit_tree() -> void:
+	if is_inside_tree():
+		SoundtrackPlayer.ensure(get_tree()).undock_card()
 
 
 func _build_backdrop() -> void:

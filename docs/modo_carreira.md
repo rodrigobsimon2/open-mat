@@ -67,3 +67,33 @@ SKILLS gasta os mesmos pontos do Create a Fighter, e a arena já os credita
   evento continua inscrito.
 
 Testes: `godot/tests/run_career_tests.gd`.
+
+## Acabamento das telas (29/11/2026, pedido do operador)
+
+"Ajuste menus, enquadramentos, fontes" e "ajuste também badges e logos geradas
+genericamente dentro do game".
+
+- **Ícones (`godot/assets/career/icons`, 27 SVG):** desenhos originais gerados
+  por `tools/build_career_icons.py` com os nomes do checklist: ações da semana,
+  medalhas, selo Creonte, cadeado, cartão amarelo, hidratação, alertas (oferta,
+  convite, contrato, dinheiro), brasão da academia de bairro e os três
+  patrocinadores locais. `CareerIcons` rasteriza cada um no tamanho em que
+  aparece; `CareerBadge` só desenha o quadrado com letras quando não há arquivo.
+- **Fontes:** `CareerStyle.readable` sobe os textos pequenos em 14% com piso
+  de 18 px; títulos de 24 px para cima não mudam.
+- **HUB:** bloco `SEASON` no cartão do lutador (posição e pontos no ranking
+  IBJJF, vitórias, pódios, patrocinadores), totais da semana planejada sob os
+  três blocos e alertas com ícone no lugar de `[!]`.
+- **CALENDAR:** os eventos ocupam a linha inteira da semana (logo, cidade,
+  estrelas, status, transmissão); semana vazia aparece como tal.
+- **BUSINESS:** previsão do fechamento do mês linha a linha
+  (`CareerWeek.month_forecast`).
+- **GYM & SKILLS:** o banner encolheu para as 13 notas caberem no painel.
+- **Trilha:** nas telas da carreira o cartão `NOW PLAYING` vira uma linha no
+  fim da barra de recursos (cobria os comandos do rodapé).
+- **EVENTS SHOWCASE:** cartões com a etiqueta presa embaixo e, no painel, uma
+  imagem da arena tirada do próprio jogo (`assets/presentation/venues`).
+
+**Lacunas:** troféu e cinturão desenhados mas ainda sem tela que os use; as
+telas de luta do dia, resumo e balanço só ganharam as fontes e os ícones;
+navegação com o DualSense continua sem validação do operador.

@@ -29,6 +29,9 @@ func _run() -> void:
 	_test_media()
 	_test_save_roundtrip()
 	_test_capture_regressions()
+	_test_icons_and_type()
+	_test_forecast_and_week_total()
+	await _test_screen_polish()
 	await _test_hub_screens()
 	await _test_fight_day_flow()
 	await _test_entry_and_title()
@@ -478,3 +481,75 @@ func _test_capture_regressions() -> void:
 	session.register(rio, "local")
 	session.state.week = 2
 	_expect(session.next_registered() == null, "a past registration is not the NEXT EVENT")
+
+
+func _test_icons_and_type() -> void:
+	## Operator 29/11/2026: "ajuste também badges e logos geradas genericamente",
+	## "ajuste ... fontes".
+	for icon: String in ["act_drill", "act_sparring", "act_private_class", "act_referee", "act_seminar", "act_recovery", "act_podcast", "act_instructional", "act_teaching", "medal_gold", "medal_silver", "medal_bronze", "badge_creonte", "local_gym", "sponsor_acai", "sponsor_pharmacy", "sponsor_barber", "icon_offer", "icon_invite", "icon_contract", "icon_money"]:
+		_expect(CareerIcons.has(icon), "icon file exists: " + icon)
+	var texture: Texture2D = CareerIcons.texture("act_drill", 54.0)
+	_expect(texture != null and texture.get_width() == 54, "icons are rasterized at the shown size")
+	_expect(CareerIcons.texture("act_drill", 54.0) == texture, "rasterized icons are cached")
+	_expect(CareerIcons.texture("no_such_icon", 32.0) == null, "missing icon: null, the caller falls back")
+	_expect(CareerIcons.medal(1) == "medal_gold" and CareerIcons.medal(2) == "medal_silver" and CareerIcons.medal(7) == "medal_bronze", "medal by placement")
+	_expect(CareerBadge.icon("drill", 54.0).shape == CareerBadge.Shape.PICTURE, "action icons are pictures, not lettered squares")
+	_expect(CareerBadge.icon("unknown_action", 54.0).shape == CareerBadge.Shape.ICON, "unknown action falls back to the drawn square")
+	_expect(CareerBadge.medal(1, 30.0).shape == CareerBadge.Shape.PICTURE, "medals are pictures")
+	_expect(CareerBadge.crest("local_gym", "NA", Color.GRAY, 84.0).shape == CareerBadge.Shape.PICTURE, "neighbourhood gym has a crest")
+	_expect(CareerBadge.crest("sponsor_none", "XX", Color.GRAY, 84.0).shape == CareerBadge.Shape.SHIELD, "crest falls back to the shield")
+	_expect(CareerBadge.picture_of("no_such_icon", 32.0) == null, "picture_of: null without a file")
+	_expect(CareerStyle.readable(14) == CareerStyle.SMALLEST_PX and CareerStyle.readable(18) == 21, "small type grows")
+	_expect(CareerStyle.readable(30) == 30, "titles keep their size")
+	_expect(CareerStyle.label("X", 15).get_theme_font_size("font_size") >= CareerStyle.SMALLEST_PX, "no career label under the smallest size")
+
+
+func _test_forecast_and_week_total() -> void:
+	var session: CareerSession = _session()
+	var state: CareerState = session.state
+	state.sponsors = {"GEAR": {"id": "hayabusa", "progress": 0}}
+	state.instructionals_owned.append({"title": "Test", "monthly": 420})
+	var cash: int = state.cash
+	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
+	_expect(state.cash == cash and state.month == 1, "the forecast does not touch the state")
+	_expect(int(report.income["HAYABUSA"]) == 600 and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: sponsors and royalties")
+	_expect(int(report.expenses["LIVING COST"]) == CareerWeek.living_cost(state) and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
+	_expect(CareerWeek.forecast_net(report) == 1020 - CareerWeek.fixed_cost(state), "net = income - expenses")
+	_expect(CareerHubTab.week_total(state).energy == 0, "empty week: nothing planned")
+	state.slots = PackedStringArray(["drill", "private_class", ""])
+	var total: CareerWeek.Delta = CareerHubTab.week_total(state)
+	_expect(total.cash == 120 and total.energy == -45 and total.fatigue == 27, "week total sums the planned blocks")
+
+
+func _test_screen_polish() -> void:
+	## Layout fixes seen in the Windows captures (29/11/2026).
+	var session: CareerSession = _session()
+	session.state.invites.append(CareerMedia.sponsor_offer(session.state, "gatorade"))
+	var hub: CareerHub = _hub(session)
+	await process_frame
+	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.ensure(self)
+	_expect(soundtrack.card_compact and is_equal_approx(soundtrack.card_origin.y, CareerHub.NOW_PLAYING_ORIGIN.y), "now-playing card docked in the header row")
+	_expect(soundtrack.card_origin.x + CareerHub.NOW_PLAYING_WIDTH <= CareerStyle.WIDTH - CareerStyle.MARGIN_X, "docked card inside the safe margin")
+	var row: Dictionary = {"title": "song", "artist": "band"}
+	_expect(SoundtrackPlayer.title_text(row, true) == "♪  SONG — BAND" and SoundtrackPlayer.title_text(row, false) == "SONG — BAND", "one-line card carries the note")
+	var hub_tab: CareerHubTab = hub.tabs[0] as CareerHubTab
+	var alerts: Array = hub_tab._alerts()
+	_expect(not alerts.is_empty() and str(alerts[0][3]) == "icon_offer" and not str(alerts[0][0]).begins_with("[!]"), "alerts carry an icon instead of [!]")
+	var calendar: CareerCalendarTab = hub.tabs[1] as CareerCalendarTab
+	_expect(calendar.card_width(1) > 900.0 and is_equal_approx(calendar.card_width(2) * 2.0 + 10.0, calendar.card_width(1)), "calendar cards share the whole week row")
+	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 3)[0]
+	_expect(event.city.to_upper() in CareerCalendarTab.event_line(event), "calendar card names the city")
+	hub.queue_free()
+	await process_frame
+	_expect(not soundtrack.card_compact and is_equal_approx(soundtrack.card_origin.y, SoundtrackPlayer.CARD_TOP), "leaving the career restores the full card")
+	_expect(EventShowcase.venue_art("ibjjf_open").ends_with("ibjjf_hall.jpg") and EventShowcase.venue_art("adcc").is_empty(), "showcase venue pictures")
+	_expect(ResourceLoader.exists(EventShowcase.venue_art("ufc_bjj")), "bowl picture imported")
+	var picker: EventShowcase = EventShowcase.new()
+	root.add_child(picker)
+	await process_frame
+	picker.show_detail(EventShowcase.index_of("ibjjf_grand_slam"))
+	_expect(picker.picture.texture != null, "focused playable event shows its venue")
+	picker.show_detail(EventShowcase.index_of("adcc"))
+	_expect(picker.picture.texture == null, "coming-soon event has no venue picture")
+	picker.queue_free()
+	await process_frame

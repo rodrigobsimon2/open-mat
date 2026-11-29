@@ -1,3 +1,34 @@
+# Retomada — IBJJF e carreira "a finco" (29/11/2026, fim da tarde)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+Pedido do operador: analisar o gohorse do modo carreira e dos eventos IBJJF e
+implementar a finco: menus, enquadramentos, fontes, arena, tatames (logos,
+faixa da FloGrappling), mais detalhe e luzes, malha dos tatames, regras; e, no
+meio da rodada, ícones gerados genericamente, marcas nas faixas laterais e só a
+Zebra nos cantos do tatame.
+
+| Entrega | Onde ler |
+| --- | --- |
+| Tatame em painéis de 1 × 2 m com relevo, Zebra nos cantos da frente, sem logo da IBJJF no tatame | [arena_ibjjf.md](arena_ibjjf.md#terceira-versão-29112026-pedido-do-operador) |
+| Sem FloGrappling no salão; faixas IBJJF / título / Zebra, oito marcas nas laterais, telão, placas, pódio, saídas | idem |
+| Poça de luz por tatame, contraluz, lavagem das paredes; teto, piso e objetos | idem |
+| Saída de área com reinício no centro, área quadrada, passagem direta 3 + 4, exceções de amarração, aviso `LUTE!` | [regras_ibjjf.md](regras_ibjjf.md#adaptações-da-segunda-revisão-29112026-regras-tem-que-ser-melhor-adaptadas) |
+| 27 ícones próprios, fontes maiores, HUB / CALENDAR / BUSINESS preenchidos, trilha fora do rodapé, EVENTS SHOWCASE com imagem da arena | [modo_carreira.md](modo_carreira.md#acabamento-das-telas-29112026-pedido-do-operador) |
+
+**Testes:** `./tools/test` verde (252 Python; IBJJF 164, carreira 193).
+**Visto nas capturas do Windows:** pavilhão, faixas, tatame de perto e de cima,
+todas as telas da carreira, menu e showcase. **Falta o operador jogar.**
+
+**Desempenho:** IBJJF a 58,9 fps com a resolução 3D em 70% (`RenderBudget`); a
+100% o salão não cabe em 60 fps nessa placa, com ou sem os acréscimos. Causa
+não identificada (ver lacunas de `arena_ibjjf.md`).
+
+**Lacunas:** as de cada documento acima; regras ADCC e ONE; `grappling_arena.gd`
+segue acima de 500 linhas (843 antes, mais o reinício no centro).
+
+---
+
 # Retomada — IBJJF detalhado, pontuação corrigida e EVENTS SHOWCASE (29/11/2026, noite)
 
 Checkpoint mais recente; as seções abaixo são históricas.

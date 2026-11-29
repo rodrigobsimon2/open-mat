@@ -46,7 +46,7 @@ func _card(gym: Dictionary) -> Button:
 	row.add_child(CareerStyle.gym_mark(gym_id, 84.0))
 	var text: VBoxContainer = CareerStyle.vbox(2)
 	text.add_child(CareerStyle.wrap(str(gym["name"]).to_upper(), 18, CareerStyle.TEXT, 200.0))
-	text.add_child(CareerStyle.label("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 14, CareerStyle.MUTED, true))
+	text.add_child(CareerStyle.wrap("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 14, CareerStyle.MUTED, 200.0))
 	text.add_child(CareerStyle.wrap(str(gym["bonus_text"]), 14, CareerStyle.BLUE.lightened(0.35), 200.0))
 	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id)
 	if not reason.is_empty():

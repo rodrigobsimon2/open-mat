@@ -4,8 +4,10 @@ extends RefCounted
 ## 29/11/2026: "tem banner da flograppling colado, a flo grappling não
 ## patrocina diretamente eventos da ibjjf"; "quero mais detalhismo"):
 ## - wall banners: the federation, the event title and Zebra (the official
-##   mat supplier whose logo is printed on the mats). A streaming service is
-##   a broadcaster, not a hall sponsor: it stays in the HUD only;
+##   mat supplier whose logo is printed on the mats) on the back and front
+##   walls, and the grappling brands and media of the career mode (Push Press
+##   BJJ, Kingz, Shoyoroll, Venum, Tatami...) on the side walls. A streaming
+##   service is a broadcaster, not a hall sponsor: it stays in the HUD only;
 ## - a LED wall on the back wall with the event title;
 ## - low advertising boards along the back edge of the mats, the backdrop of
 ##   the default fight camera;
@@ -21,6 +23,19 @@ const BLACK: Color = Color("#101114")
 const WHITE: Color = Color("#f2f4f7")
 const BANNER_SIZE: Vector2 = Vector2(9.0, 3.2)
 const BANNER_Y: float = 6.0
+const BRAND_SIZE: Vector2 = Vector2(6.2, 2.8)
+const BRAND_ZS: PackedFloat32Array = [-16.5, -9.0, -1.5, 6.0]
+## Four per side wall: left wall first, from the back of the hall to the front.
+const SIDE_BRANDS: PackedStringArray = [
+	"res://assets/career/media/push_press_bjj.png",
+	"res://assets/career/sponsors/kingz.png",
+	"res://assets/career/sponsors/shoyoroll.png",
+	"res://assets/career/sponsors/venum.png",
+	"res://assets/career/sponsors/tatami.png",
+	"res://assets/career/sponsors/albino_and_preto.png",
+	"res://assets/career/sponsors/levelxblack.png",
+	"res://assets/career/media/bjj_fanatics.png",
+]
 const BOARD_SIZE: Vector2 = Vector2(2.44, 0.9)
 const BOARD_Z: float = -15.95
 const BOARD_GAP_X: Vector2 = Vector2(-7.5, -2.5)  # warm-up entrance stays open
@@ -51,14 +66,46 @@ static func banner_spots() -> Array:
 		[Vector3(16.0, BANNER_Y, low.y + 0.75), 0.0, Kind.ZEBRA],
 		[Vector3(-12.0, BANNER_Y, high.y - 0.75), PI, Kind.TITLE],
 		[Vector3(12.0, BANNER_Y, high.y - 0.75), PI, Kind.FEDERATION],
-		[Vector3(low.x + 0.2, BANNER_Y, -11.0), PI * 0.5, Kind.TITLE],
-		[Vector3(low.x + 0.2, BANNER_Y, 3.0), PI * 0.5, Kind.FEDERATION],
-		[Vector3(high.x - 0.2, BANNER_Y, -11.0), -PI * 0.5, Kind.FEDERATION],
-		[Vector3(high.x - 0.2, BANNER_Y, 3.0), -PI * 0.5, Kind.TITLE],
 	]
 
 
+static func brand_spots() -> Array:
+	## [position, yaw, logo path] of the brand banners on the two side walls
+	## (operator 29/11/2026: "nos banners laterais, coloque as marcas, push
+	## press bjj, kingz, etc"): the career mode's grappling brands and media.
+	var spots: Array = []
+	var walls: Array = [
+		[IbjjfPavilion.HALL_MIN.x + 0.2, PI * 0.5], [IbjjfPavilion.HALL_MAX.x - 0.2, -PI * 0.5]
+	]
+	for index: int in range(SIDE_BRANDS.size()):
+		var wall: Array = walls[index / BRAND_ZS.size()]
+		var at: Vector3 = Vector3(wall[0], BANNER_Y, BRAND_ZS[index % BRAND_ZS.size()])
+		spots.append([at, wall[1], SIDE_BRANDS[index]])
+	return spots
+
+
+static func _build_brand_banners(root: Node3D) -> void:
+	var spots: Array = brand_spots()
+	for index: int in range(spots.size()):
+		var holder: Node3D = _holder(root, "FaixaMarca%d" % index, spots[index][0], spots[index][1])
+		_brand_face(holder, str(spots[index][2]))
+
+
+static func _brand_face(holder: Node3D, path: String) -> void:
+	## The brand's own logo; dark marks hang on a light banner, light ones on black.
+	var dark: bool = CareerCatalog.is_dark_logo(path)
+	var cloth: StandardMaterial3D = IbjjfPavilion.material(WHITE if dark else BLACK, 0.85)
+	IbjjfPavilion.box(
+		holder, "Lona", Vector3.ZERO, Vector3(BRAND_SIZE.x, BRAND_SIZE.y, 0.04), cloth
+	)
+	var texture: Texture2D = IbjjfMatPrint.color_mark(path)
+	_logo(
+		holder, texture, Vector2(BRAND_SIZE.x * 0.84, BRAND_SIZE.y * 0.7), Vector3(0.0, 0.0, 0.03)
+	)
+
+
 static func _build_banners(root: Node3D, event_title: String) -> void:
+	_build_brand_banners(root)
 	var spots: Array = banner_spots()
 	for index: int in range(spots.size()):
 		var holder: Node3D = _holder(root, "Faixa%d" % index, spots[index][0], spots[index][1])

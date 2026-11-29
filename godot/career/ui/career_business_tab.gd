@@ -60,6 +60,32 @@ func _build_contract() -> void:
 		_left.add_child(CareerStyle.label("SHOW %s / WIN %s%s" % [CareerStyle.money(int(contract["show"])), CareerStyle.money(int(contract["win"])), "" if int(contract["sub_bonus"]) == 0 else " + %s SUB" % CareerStyle.money(int(contract["sub_bonus"]))], 20, CareerStyle.GREEN, true))
 	_left.add_child(_org_row(state))
 	_build_offers(width)
+	_build_forecast(state, width)
+
+
+func _build_forecast(state: CareerState, width: float) -> void:
+	## What the month closing will do to the cash, line by line.
+	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
+	_left.add_child(CareerStyle.header("MONTH CLOSING FORECAST · WEEK 4", CareerStyle.GREEN, width))
+	for line: String in report.income:
+		_left.add_child(_money_row(line, int(report.income[line]), CareerStyle.GREEN))
+	for line: String in report.expenses:
+		_left.add_child(_money_row(line, -int(report.expenses[line]), CareerStyle.ALERT))
+	var net: int = CareerWeek.forecast_net(report)
+	var total: HBoxContainer = _money_row("NET PER MONTH", net, CareerStyle.GREEN if net >= 0 else CareerStyle.ALERT)
+	(total.get_child(1) as Label).add_theme_font_size_override("font_size", 30)
+	_left.add_child(total)
+	var after: int = state.cash + net
+	_left.add_child(CareerStyle.label("CASH AFTER CLOSING: %s%s" % [CareerStyle.money(after), "  ·  DEBT BLOCKS ENTRIES" if after < 0 else ""], 17, CareerStyle.MUTED if after >= 0 else CareerStyle.ALERT, true))
+
+
+func _money_row(caption: String, amount: int, color: Color) -> HBoxContainer:
+	var row: HBoxContainer = CareerStyle.hbox(8)
+	var left: Label = CareerStyle.label(caption, 17, CareerStyle.MUTED, true)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(left)
+	row.add_child(CareerStyle.label(("+" if amount > 0 else "") + CareerStyle.money(amount), 22, color, true))
+	return row
 
 
 func _org_row(state: CareerState) -> Control:
@@ -133,7 +159,7 @@ func _sponsor_card(state: CareerState, slot: String, width: float) -> Control:
 		var entry: Dictionary = CareerCatalog.sponsor(str(state.sponsors[slot]["id"]))
 		stack.add_child(CareerStyle.label("%s · T%d" % [slot, int(entry["tier"])], 16, CareerStyle.MUTED, true))
 		var path: String = CareerCatalog.sponsor_logo(str(entry["id"]))
-		stack.add_child(CareerStyle.logo(path, Vector2(width - 28.0, 74.0)) if not path.is_empty() else CareerBadge.shield(str(entry.get("abbr", "?")), entry.get("color", CareerStyle.GREEN), 74.0))
+		stack.add_child(CareerStyle.logo(path, Vector2(width - 28.0, 74.0)) if not path.is_empty() else CareerBadge.crest("sponsor_" + str(entry["id"]), str(entry.get("abbr", "?")), entry.get("color", CareerStyle.GREEN), 74.0))
 		stack.add_child(CareerStyle.label(str(entry["name"]).to_upper(), 20, CareerStyle.TEXT, true))
 		var value: String = str(entry.get("perk", "")) if int(entry["monthly"]) == 0 else "%s / mo" % CareerStyle.money(int(entry["monthly"]))
 		stack.add_child(CareerStyle.label(value, 18, CareerStyle.GREEN, true))

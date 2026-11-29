@@ -17,6 +17,9 @@ var view_month: int = 1
 var event_buttons: Array[Button] = []
 var month_label: Label
 var focused_event: CareerCalendar.CareerEvent = null
+const WEEK_ROW_HEIGHT: float = 176.0
+const WEEK_TAG_WIDTH: float = 96.0
+
 var _grid: VBoxContainer
 var _inspector: VBoxContainer
 var _register: Button
@@ -85,36 +88,73 @@ func _build_weeks() -> void:
 		_grid.remove_child(child)
 		child.queue_free()
 	event_buttons.clear()
-	var events: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in(view_year, view_month)
 	var state: CareerState = hub.session.state
 	for week: int in range(1, 5):
 		var row: HBoxContainer = CareerStyle.hbox(10)
-		row.custom_minimum_size.y = 168.0
+		row.custom_minimum_size.y = WEEK_ROW_HEIGHT
 		var current: bool = view_year == state.year and view_month == state.month and week == state.week
 		var tag: Label = CareerStyle.label("WEEK %d%s" % [week, "\nNOW" if current else ""], 18, CareerStyle.AMBER if current else CareerStyle.MUTED, true)
-		tag.custom_minimum_size = Vector2(90.0, 160.0)
+		tag.custom_minimum_size = Vector2(WEEK_TAG_WIDTH, WEEK_ROW_HEIGHT)
 		row.add_child(tag)
+		var events: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in_week(view_year, view_month, week)
+		var width: float = card_width(events.size())
 		for event: CareerCalendar.CareerEvent in events:
-			if event.week == week:
-				row.add_child(_event_card(event))
+			row.add_child(_event_card(event, width))
+		if events.is_empty():
+			row.add_child(_free_week(width, current))
 		_grid.add_child(row)
 
 
-func _event_card(event: CareerCalendar.CareerEvent) -> Button:
-	var button: Button = CareerStyle.card_button(Vector2(370.0, 160.0))
+func card_width(events_in_week: int) -> float:
+	## The week's events share the whole row (it used to be one narrow column
+	## with the rest of the panel empty).
+	var available: float = (size.x - GAP) * LEFT_SHARE - WEEK_TAG_WIDTH - 36.0 - 10.0
+	var count: int = maxi(events_in_week, 1)
+	return (available - 10.0 * (count - 1)) / float(count)
+
+
+func _free_week(width: float, current: bool) -> Control:
+	var box: PanelContainer = CareerStyle.panel(Vector2(width, WEEK_ROW_HEIGHT - 8.0), Color(0.07, 0.085, 0.11, 0.55))
+	var text: String = "NO EVENT THIS WEEK  ·  TRAIN, WORK OR RECOVER (HUB)" if current else "NO EVENT"
+	var label: Label = CareerStyle.label(text, 17, CareerStyle.DIM, true)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	return box
+
+
+func _event_card(event: CareerCalendar.CareerEvent, width: float) -> Button:
+	## [org mark] [name / city and stars / status tag] [stream mark]
+	var button: Button = CareerStyle.card_button(Vector2(width, WEEK_ROW_HEIGHT - 8.0))
+	var row: HBoxContainer = CareerStyle.hbox(18)
+	row.position = Vector2(18.0, 14.0)
+	row.size = Vector2(width - 36.0, WEEK_ROW_HEIGHT - 36.0)
+	button.add_child(row)
+	row.add_child(CareerStyle.org_mark(event.org, Vector2(150.0, 110.0)))
 	var stack: VBoxContainer = CareerStyle.vbox(6)
-	stack.position = Vector2(14.0, 10.0)
-	stack.size = Vector2(342.0, 140.0)
-	button.add_child(stack)
-	stack.add_child(CareerStyle.org_mark(event.org, Vector2(110.0, 46.0)))
-	stack.add_child(CareerStyle.wrap(event.name, 19, CareerStyle.TEXT, 342.0))
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_child(CareerStyle.wrap(event.name, 24, CareerStyle.TEXT, 120.0))
+	stack.add_child(CareerStyle.label(event_line(event), 16, CareerStyle.MUTED, true))
 	var status: Array = status_of(event)
-	stack.add_child(CareerBadge.tag(str(status[0]), status[1], Vector2(190.0, 26.0)))
+	var tag: CareerBadge = CareerBadge.tag(str(status[0]), status[1], Vector2(230.0, 30.0))
+	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	stack.add_child(tag)
+	row.add_child(stack)
+	if width > 700.0:
+		row.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[event.stream]["logo"]), Vector2(170.0, 80.0)))
 	CareerStyle.ignore_mouse(button)
 	button.focus_entered.connect(_inspect.bind(event))
 	button.pressed.connect(_on_register.bind(event))
 	event_buttons.append(button)
 	return button
+
+
+static func event_line(event: CareerCalendar.CareerEvent) -> String:
+	## "ORLANDO · 1★ RANKING · 8 ATHLETES" under the event name.
+	var parts: PackedStringArray = PackedStringArray([event.city.to_upper()])
+	if event.stars > 0:
+		parts.append("%d★ RANKING" % event.stars)
+	parts.append("%d ATHLETES" % event.bracket_size if event.bracket_size > 2 else "SUPERFIGHT")
+	return "  ·  ".join(parts)
 
 
 func status_of(event: CareerCalendar.CareerEvent) -> Array:

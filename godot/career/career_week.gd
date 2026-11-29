@@ -192,7 +192,9 @@ static func fixed_cost(state: CareerState) -> int:
 	return living_cost(state) + (0 if state.teaching_at_gym else int(state.gym()["cost"]))
 
 
-static func close_month(state: CareerState, profile: CafProfile) -> MonthReport:
+static func month_forecast(state: CareerState) -> MonthReport:
+	## Income and expense lines the next month closing will apply, state untouched.
+	## Example: CareerWeek.month_forecast(state).expenses["LIVING COST"] -> 850
 	var report: MonthReport = MonthReport.new()
 	report.expenses["LIVING COST"] = living_cost(state)
 	if not state.teaching_at_gym:
@@ -206,6 +208,21 @@ static func close_month(state: CareerState, profile: CafProfile) -> MonthReport:
 		royalties += int(course["monthly"])
 	if royalties > 0:
 		report.income["INSTRUCTIONAL ROYALTIES"] = royalties
+	return report
+
+
+static func forecast_net(report: MonthReport) -> int:
+	## Sum of the income lines minus the expense lines.
+	var net: int = 0
+	for line: String in report.income:
+		net += int(report.income[line])
+	for line: String in report.expenses:
+		net -= int(report.expenses[line])
+	return net
+
+
+static func close_month(state: CareerState, profile: CafProfile) -> MonthReport:
+	var report: MonthReport = month_forecast(state)
 	if state.month == 12:
 		_pay_season(state, profile, report)
 	_settle(state, report)

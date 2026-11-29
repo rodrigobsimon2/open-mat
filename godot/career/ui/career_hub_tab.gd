@@ -84,6 +84,26 @@ func _build_fighter_card() -> void:
 	_fighter.add_child(_gym_card(state, width))
 	_fighter.add_child(_pair("CONTRACT", "FREE AGENT" if state.is_free_agent() else str(state.active_contract["org"])))
 	_fighter.add_child(_pair("FIXED COST", "-%s/mo" % CareerStyle.money(CareerWeek.fixed_cost(state))))
+	_build_season(state, width)
+
+
+func _build_season(state: CareerState, width: float) -> void:
+	## Lower half of the card: where the season stands (it used to be empty).
+	_fighter.add_child(CareerStyle.header("SEASON %d" % state.year, CareerStyle.GOLD, width))
+	var rows: Array[Dictionary] = IbjjfRanking.leaderboard(hub.session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year)
+	var position: int = IbjjfRanking.player_position(rows)
+	var points: int = IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
+	var ranking: HBoxContainer = CareerStyle.hbox(12)
+	ranking.add_child(CareerBadge.medal(position, 46.0))
+	var text: VBoxContainer = CareerStyle.vbox(0)
+	text.add_child(CareerStyle.label("IBJJF RANKING · #%d OF %d" % [position, rows.size()], 20, CareerStyle.TEXT, true))
+	text.add_child(CareerStyle.label("%d PTS  ·  TOP 3 PAID AT MONTH 12" % points, 15, CareerStyle.MUTED, true))
+	ranking.add_child(text)
+	_fighter.add_child(ranking)
+	_fighter.add_child(_pair("SEASON WINS / SUBMISSIONS", "%d / %d" % [state.season_wins, state.season_subs]))
+	_fighter.add_child(_pair("PODIUMS", str(state.season_podiums)))
+	_fighter.add_child(_pair("SPONSORS", "%d / 3 SLOTS" % state.sponsors.size()))
+	_fighter.add_child(_pair("INSTRUCTIONALS", str(state.instructionals_owned.size())))
 
 
 func _gym_card(state: CareerState, width: float) -> Control:
@@ -125,9 +145,47 @@ func _build_schedule() -> void:
 		var button: Button = _slot_button(state, index, width)
 		_slots_box.add_child(button)
 		slot_buttons.append(button)
+	_slots_box.add_child(_week_projection(state, width))
 	var note: Label = CareerStyle.label("FATIGUE 50+ = -10% STAMINA CEILING  ·  80+ = -25% & INJURY RISK", 16, CareerStyle.AMBER, true)
 	_slots_box.add_child(note)
 	_slots_box.add_child(CareerStyle.label("Focus an action in the picker to preview its impact on the bars above.", 16, CareerStyle.MUTED))
+
+
+static func week_total(state: CareerState) -> CareerWeek.Delta:
+	## Sum of the planned blocks' previews (what △ ADVANCE WEEK will apply).
+	var total: CareerWeek.Delta = CareerWeek.Delta.new()
+	for action_id: String in state.slots:
+		if action_id.is_empty():
+			continue
+		var delta: CareerWeek.Delta = CareerWeek.preview(state, CareerCatalog.action(action_id))
+		total.cash += delta.cash
+		total.energy += delta.energy
+		total.fatigue += delta.fatigue
+		total.sp += delta.sp
+		total.hype += delta.hype
+	return total
+
+
+func _week_projection(state: CareerState, width: float) -> Control:
+	## Five figures under the slots: the week as planned so far.
+	var total: CareerWeek.Delta = week_total(state)
+	var box: PanelContainer = CareerStyle.panel(Vector2(width, 0.0), Color(0.07, 0.085, 0.11, 0.75))
+	var row: HBoxContainer = CareerStyle.hbox(0)
+	box.add_child(row)
+	var figures: Array = [
+		["CASH", ("+" if total.cash > 0 else "") + CareerStyle.money(total.cash), CareerStyle.GREEN if total.cash >= 0 else CareerStyle.ALERT],
+		["ENERGY", CareerStyle.signed(total.energy), CareerStyle.BLUE.lightened(0.35)],
+		["FATIGUE", CareerStyle.signed(total.fatigue), CareerStyle.AMBER],
+		["SKILL PTS", CareerStyle.signed(total.sp), CareerStyle.TEXT],
+		["HYPE", CareerStyle.signed(total.hype), CareerStyle.TEXT],
+	]
+	for figure: Array in figures:
+		var cell: VBoxContainer = CareerStyle.vbox(0)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(CareerStyle.label("WEEK " + str(figure[0]), 14, CareerStyle.MUTED, true))
+		cell.add_child(CareerStyle.label(str(figure[1]), 30, figure[2], true))
+		row.add_child(cell)
+	return box
 
 
 func _slot_button(state: CareerState, index: int, width: float) -> Button:
@@ -201,16 +259,32 @@ func _build_upcoming() -> void:
 		_upcoming.add_child(_next_event(next, width))
 	_upcoming.add_child(CareerStyle.label("PENDING ALERTS (%d)" % _alerts().size(), 18, CareerStyle.TEXT, true))
 	for alert: Array in _alerts():
-		var button: Button = CareerStyle.card_button(Vector2(width, 46.0))
-		button.text = "  " + str(alert[0])
-		button.add_theme_color_override("font_color", alert[2])
-		button.pressed.connect(switch_to.bind(int(alert[1])))
-		_upcoming.add_child(button)
+		_upcoming.add_child(_alert_button(alert, width))
 	var fight: bool = session.fight_event() != null
 	var ready: bool = fight or CareerWeek.slots_full(session.state)
 	advance_button = CareerStyle.action_button("△  %s" % ("FIGHT DAY" if fight else "ADVANCE WEEK"), CareerStyle.FOCUS if ready else CareerStyle.DIM, width)
 	advance_button.pressed.connect(hub.advance_or_fight)
 	_upcoming.add_child(advance_button)
+
+
+func _alert_button(alert: Array, width: float) -> Button:
+	## Icon by kind + text; ✕ jumps to the tab that resolves it.
+	var button: Button = CareerStyle.card_button(Vector2(width, 54.0))
+	var row: HBoxContainer = CareerStyle.hbox(12)
+	row.position = Vector2(10.0, 8.0)
+	row.size = Vector2(width - 20.0, 38.0)
+	button.add_child(row)
+	var icon: CareerBadge = CareerBadge.picture_of(str(alert[3]), 38.0)
+	if icon != null:
+		row.add_child(icon)
+	var text: Label = CareerStyle.label(str(alert[0]), 17, alert[2], true)
+	text.clip_text = true
+	text.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	CareerStyle.ignore_mouse(button)
+	button.pressed.connect(switch_to.bind(int(alert[1])))
+	return button
 
 
 func switch_to(tab_index: int) -> void:
@@ -237,15 +311,16 @@ func _next_event(event: CareerCalendar.CareerEvent, width: float) -> Control:
 
 
 func _alerts() -> Array:
-	## [text, tab, colour] per alert.
+	## [text, tab, colour, CareerIcons name] per alert.
 	var state: CareerState = hub.session.state
 	var alerts: Array = []
 	for invite: Dictionary in state.invites:
-		alerts.append(["[!] %s · %d WK LEFT" % [invite["title"], int(invite["weeks_left"])], 4, CareerStyle.TEXT])
+		var icon: String = "icon_offer" if invite.has("sponsor") else "icon_invite"
+		alerts.append(["%s · %d WK LEFT" % [invite["title"], int(invite["weeks_left"])], 4, CareerStyle.TEXT, icon])
 	if state.cash < 0:
-		alerts.append(["[!] DEBT %s · ENTRIES BLOCKED" % CareerStyle.money(state.cash), 3, CareerStyle.ALERT])
+		alerts.append(["DEBT %s · ENTRIES BLOCKED" % CareerStyle.money(state.cash), 3, CareerStyle.ALERT, "icon_money"])
 	elif state.week >= 3:
-		alerts.append(["[!] RENT DUE IN %d WEEK%s" % [5 - state.week, "S" if state.week == 3 else ""], 3, CareerStyle.AMBER])
+		alerts.append(["RENT DUE IN %d WEEK%s" % [5 - state.week, "S" if state.week == 3 else ""], 3, CareerStyle.AMBER, "icon_money"])
 	if not CareerMedia.contract_offers(state, hub.session.career_wins()).is_empty():
-		alerts.append(["[!] 2 ORGANIZATION CONTRACT OFFERS", 3, CareerStyle.TEXT])
+		alerts.append(["2 ORGANIZATION CONTRACT OFFERS", 3, CareerStyle.TEXT, "icon_contract"])
 	return alerts

@@ -26,10 +26,21 @@ const MARGIN_X: float = 48.0
 const MARGIN_Y: float = 32.0
 const WIDTH: float = 1920.0
 const HEIGHT: float = 1080.0
+const SMALLEST_PX: int = 18
+const BODY_SCALE: float = 1.14
+const TITLE_FROM_PX: int = 24
+
+
+static func readable(size: int) -> int:
+	## Small type grows for a TV across the room (operator 29/11/2026: "ajuste
+	## fontes"): nothing under SMALLEST_PX, body sizes 14 % larger, titles kept.
+	if size >= TITLE_FROM_PX:
+		return size
+	return maxi(SMALLEST_PX, roundi(size * BODY_SCALE))
 
 
 static func label(text: String, size: int, color: Color = TEXT, bold: bool = false) -> Label:
-	var result: Label = BroadcastStyle.label(text, size, color, bold)
+	var result: Label = BroadcastStyle.label(text, readable(size), color, bold)
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return result
 
@@ -67,10 +78,10 @@ static func header(text: String, accent: Color = FOCUS, width: float = 0.0) -> B
 	var bar: BroadcastPanel = BroadcastPanel.new()
 	bar.fill = Color(0.07, 0.085, 0.11, 0.96)
 	bar.stripe = accent
-	bar.custom_minimum_size = Vector2(width, 38.0)
+	bar.custom_minimum_size = Vector2(width, 42.0)
 	var caption: Label = label(text, 19, TEXT, true)
 	caption.position = Vector2(24.0, 0.0)
-	caption.size = Vector2(maxf(width, 200.0) - 30.0, 38.0)
+	caption.size = Vector2(maxf(width, 200.0) - 30.0, 42.0)
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.offset_left = 24.0
 	bar.add_child(caption)
@@ -91,7 +102,7 @@ static func card_button(min_size: Vector2) -> Button:
 	for state: String in ["focus", "hover", "pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, focused)
 	button.add_theme_font_override("font", BroadcastStyle.font(true))
-	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_font_size_override("font_size", readable(20))
 	return button
 
 
@@ -99,9 +110,9 @@ static func action_button(text: String, accent: Color = FOCUS, width: float = 32
 	## Solid slanted call to action ("△ ADVANCE WEEK", "✕ REGISTER").
 	var button: Button = Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(width, 52.0)
+	button.custom_minimum_size = Vector2(width, 56.0)
 	button.add_theme_font_override("font", BroadcastStyle.font(true))
-	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_font_size_override("font_size", 24)
 	button.add_theme_color_override("font_color", TEXT)
 	button.add_theme_color_override("font_focus_color", TEXT)
 	for state: String in ["normal", "disabled", "focus", "hover", "pressed", "hover_pressed"]:
@@ -155,6 +166,7 @@ static func logo(path: String, size: Vector2) -> Control:
 	style.content_margin_bottom = 3.0
 	plate.add_theme_stylebox_override("panel", style)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER  # a plate, not a column
 	rect.custom_minimum_size = size - Vector2(12.0, 6.0)
 	plate.add_child(rect)
 	return plate
@@ -165,7 +177,7 @@ static func gym_mark(gym_id: String, size: float) -> Control:
 	if not path.is_empty():
 		return logo(path, Vector2(size, size))
 	var gym: Dictionary = CareerCatalog.gym(gym_id)
-	return CareerBadge.shield(str(gym.get("abbr", "?")), gym.get("color", BLUE), size)
+	return CareerBadge.crest(gym_id, str(gym.get("abbr", "?")), gym.get("color", BLUE), size)
 
 
 static func org_mark(org: String, size: Vector2) -> Control:

@@ -61,7 +61,7 @@ func _build_origin() -> void:
 	origin_page.add_child(CareerStyle.header("ORIGIN GYM SELECT", CareerStyle.BLUE, 1100.0))
 	var row: HBoxContainer = CareerStyle.hbox(26)
 	var gym: Dictionary = CareerCatalog.gym(CareerCatalog.ORIGIN_GYM)
-	row.add_child(CareerBadge.shield(str(gym["abbr"]), gym["color"], 160.0))
+	row.add_child(CareerBadge.crest(str(gym["id"]), str(gym["abbr"]), gym["color"], 160.0))
 	var text: VBoxContainer = CareerStyle.vbox(6)
 	text.add_child(CareerStyle.label(str(gym["name"]).to_upper(), 40, CareerStyle.TEXT, true))
 	text.add_child(CareerStyle.label("%s · %s/mo · %s" % [gym["city"], CareerStyle.money(int(gym["cost"])), gym["bonus_text"]], 20, CareerStyle.MUTED, true))

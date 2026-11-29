@@ -11,22 +11,25 @@ var rating_buttons: Array[Button] = []
 var teach_button: Button
 var _banner: HBoxContainer
 var _ratings: VBoxContainer
+## Height share of the gym banner; the 13 rating rows need the rest.
+const BANNER_SHARE: float = 0.2
+
 var _techniques: VBoxContainer
 var _points_label: Label
 
 
 func build() -> void:
-	var banner_panel: PanelContainer = CareerStyle.panel(Vector2(size.x, size.y * 0.25 - 8.0))
-	banner_panel.size = Vector2(size.x, size.y * 0.25 - 8.0)
+	var banner_panel: PanelContainer = CareerStyle.panel(Vector2(size.x, size.y * BANNER_SHARE - 8.0))
+	banner_panel.size = Vector2(size.x, size.y * BANNER_SHARE - 8.0)
 	add_child(banner_panel)
 	_banner = CareerStyle.hbox(26)
 	banner_panel.add_child(_banner)
-	var lower_y: float = size.y * 0.25 + 8.0
+	var lower_y: float = size.y * BANNER_SHARE + 8.0
 	var left: PanelContainer = CareerStyle.panel(Vector2(size.x * 0.58, size.y - lower_y))
 	left.position = Vector2(0.0, lower_y)
 	left.size = Vector2(size.x * 0.58, size.y - lower_y)
 	add_child(left)
-	_ratings = CareerStyle.vbox(4)
+	_ratings = CareerStyle.vbox(2)
 	left.add_child(_ratings)
 	var right: PanelContainer = CareerStyle.panel(Vector2(size.x * 0.42 - 16.0, size.y - lower_y))
 	right.position = Vector2(size.x * 0.58 + 16.0, lower_y)
@@ -52,7 +55,7 @@ func refresh() -> void:
 
 func _build_banner() -> void:
 	var state: CareerState = hub.session.state
-	_banner.add_child(CareerStyle.gym_mark(state.active_gym_id, 150.0))
+	_banner.add_child(CareerStyle.gym_mark(state.active_gym_id, 124.0))
 	var text: VBoxContainer = CareerStyle.vbox(4)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_child(CareerStyle.label(str(state.gym()["name"]).to_upper(), 34, CareerStyle.TEXT, true))

@@ -11,7 +11,7 @@ extends RefCounted
 ##   2 = +1 ADV to the opponent, 3 = +2 PTS to the opponent, 4 = DQ;
 ## - result order: submission, DQ, points, advantages, fewer penalties,
 ##   referee's decision (more initiative and real attacks).
-## Adapted from the rulebook (30/11/2026 review, operator: "regras tem que ser
+## Adapted from the rulebook (29/11/2026 review, operator: "regras tem que ser
 ## melhor adaptadas"):
 ## - passing the guard straight into the mount scores both (3 + 4);
 ## - lack of combativeness has exceptions: nobody is called for stalling in

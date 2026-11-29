@@ -8,8 +8,8 @@ preta adulto No-Gi, versão de gameplay, sem absoluto) e o mockup
 
 | id | Evento | Transmissão | Faixa do placar |
 | --- | --- | --- | --- |
-| `ibjjf_open` | IBJJF Open regional | YouTube (`▶ YOUTUBE LIVE`) | `IBJJF RIO NO-GI OPEN \| MAT 04` |
-| `ibjjf_grand_slam` | Euros, Brasileiro, Pan, Worlds | FloGrappling (`FLO \| GRAPPLING`) | `IBJJF PAN NO-GI CHAMPIONSHIP \| MAT 12` |
+| `ibjjf_open` | IBJJF Open regional | YouTube (`▶ YOUTUBE LIVE`) | `IBJJF RIO NO-GI OPEN \| MAT 08` |
+| `ibjjf_grand_slam` | Euros, Brasileiro, Pan, Worlds | FloGrappling (`FLO \| GRAPPLING`) | `IBJJF PAN NO-GI CHAMPIONSHIP \| MAT 08` |
 
 Uma luta de 10 min (`rounds = 1`, sem juízes), `clock_scale = 2.5` (4 min
 reais), placar aberto, `venue = ibjjf_mat`. `BoutRules.uses_points()` troca o
@@ -45,6 +45,34 @@ raspagem 2 saindo da guarda). O defeito era a confirmação:
   estabilizando, e a marcação final nomeia a cadeia (`+9 · TAKEDOWN + GUARD
   PASS + MOUNT`).
 
+## Adaptações da segunda revisão (29/11/2026, "regras tem que ser melhor adaptadas")
+
+- **Saída de área (`IbjjfAreaExit`, especificação 2.5):** a área válida é o
+  miolo de 7 × 7 m mais a faixa amarela. Quando o meio da dupla passa da borda
+  externa da faixa (4,5 m, distância quadrada), o árbitro reinicia no centro
+  atrás de um corte `OUT OF BOUNDS`: mesma posição se estavam no chão, em pé e
+  separados se estavam em pé ou no clinch. Espera o golpe em andamento acabar e
+  nunca interrompe finalização encaixada. A contagem de 3 s segue valendo.
+- **Área quadrada:** o limite físico deixou de ser o octógono
+  (`OctagonBoundary.diagonal_scale`); os corpos param a 5,5 m do centro, antes
+  do tatame vizinho e das grades.
+- **Passagem direta para a montada:** vale 3 + 4 (`GUARD PASS + MOUNT`).
+- **Falta de combatividade com as exceções do livro:** ninguém é punido na
+  montada ou nas costas; por baixo do side control e do norte-sul só defende
+  (só quem está por cima precisa progredir).
+- **Aviso antes da punição:** aos 12 s o árbitro chama `LUTE!` para o lutador
+  passivo; a punição vem aos 20 s.
+- O placar mostra `MAT 08`, o tatame em que a luta acontece no pavilhão.
+
+Escolhas minhas nesta revisão: os 12 s do aviso; "meio da dupla fora" no lugar
+dos dois terços do corpo do livro; a exceção de amarração é a que eu lembro do
+livro de regras (artigo sobre falta de combatividade) e não foi conferida no
+texto oficial.
+
+**Lacunas:** fuga da área para evitar queda ou raspagem (punição + 2 pontos ao
+oponente) não existe; o reinício não mostra a volta ao centro (é um corte);
+joelho na barriga continua fora.
+
 ## Escolhas minhas (a especificação não dá números)
 
 - Estabilização e falta de combatividade correm em segundos reais, não no
@@ -57,8 +85,7 @@ raspagem 2 saindo da guarda). O defeito era a confirmação:
 - Decisão do árbitro: mais ataques reais, depois mais iniciativa; empate
   total vai para o azul (a IBJJF não tem empate).
 - Joelho na barriga vale 2 no livro, mas o jogo não tem essa posição.
-- Saída de área: ainda não há o reinício no centro; o limite do octógono para
-  os lutadores na borda da faixa amarela (4,5 m).
+- Saída de área: ver a segunda revisão acima.
 
 ## Placar de transmissão (`IbjjfScoreboardHud`)
 

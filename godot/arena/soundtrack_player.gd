@@ -30,6 +30,7 @@ const CARD_SLIDE_SECONDS: float = 0.45
 const CARD_WIDTH: float = 560.0
 const CARD_HEIGHT: float = 104.0
 const CARD_MARGIN: float = 48.0
+const COMPACT_HEIGHT: float = 40.0
 ## Bottom-right, level with the main menu footer; slides up into place.
 const CARD_TOP: float = 1080.0 - 40.0 - CARD_HEIGHT
 const CARD_SLIDE_PX: float = 36.0
@@ -44,6 +45,10 @@ var card: Control
 var card_title: Label
 var card_detail: Label
 var _card_time: float = -1.0
+## Where the card rests (top-left) and whether it is the one-line version the
+## career screens dock in their header (dock_card / undock_card).
+var card_origin: Vector2 = Vector2(1920.0 - CARD_MARGIN - CARD_WIDTH, CARD_TOP)
+var card_compact: bool = false
 var _fade_target_db: float = VOLUME_DB
 var _stop_after_fade: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -323,7 +328,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func show_now_playing(row: Dictionary) -> void:
-	card_title.text = "%s — %s" % [String(row["title"]).to_upper(), String(row["artist"]).to_upper()]
+	card_title.text = title_text(row, card_compact)
 	var details: PackedStringArray = []
 	for key: String in ["style", "year"]:
 		if not String(row[key]).is_empty():
@@ -331,6 +336,45 @@ func show_now_playing(row: Dictionary) -> void:
 	details.append("R3  NEXT TRACK")
 	card_detail.text = "  ·  ".join(details)
 	_card_time = 0.0
+
+
+static func title_text(row: Dictionary, compact: bool) -> String:
+	## "TITLE — ARTIST"; the one-line card carries the note the tag has otherwise.
+	var text: String = "%s — %s" % [String(row["title"]).to_upper(), String(row["artist"]).to_upper()]
+	return "♪  " + text if compact else text
+
+
+func dock_card(origin: Vector2, width: float) -> void:
+	## One-line card (title only) at `origin`: the career hub has panels and a
+	## prompt bar where the full card slides in (it covered the footer prompts).
+	card_compact = true
+	card_origin = origin
+	_layout_card(width)
+
+
+func undock_card() -> void:
+	## Back to the full card in the bottom-right corner.
+	card_compact = false
+	card_origin = Vector2(1920.0 - CARD_MARGIN - CARD_WIDTH, CARD_TOP)
+	_layout_card(CARD_WIDTH)
+
+
+func _layout_card(width: float) -> void:
+	if card == null:
+		return
+	var tag: Control = card.get_node("Tag") as Control
+	var body: ColorRect = card.get_node("Body") as ColorRect
+	tag.visible = not card_compact
+	card_detail.visible = not card_compact
+	body.position.y = 0.0 if card_compact else 38.0
+	body.size = Vector2(width, COMPACT_HEIGHT if card_compact else CARD_HEIGHT - 38.0)
+	(body.get_node("Stripe") as ColorRect).size.y = body.size.y
+	card_title.size = Vector2(width - 36.0, body.size.y if card_compact else 32.0)
+	card_title.position.y = 0.0 if card_compact else 4.0
+	card_title.add_theme_font_size_override("font_size", 18 if card_compact else 22)
+	card.position = card_origin
+	if not current.is_empty():
+		card_title.text = title_text(current, card_compact)
 
 
 func _animate_card(delta: float) -> void:
@@ -346,7 +390,7 @@ func _animate_card(delta: float) -> void:
 	var shown: float = smoothstep(0.0, 1.0, minf(t_in, t_out))
 	card.visible = true
 	card.modulate.a = shown
-	card.position.y = CARD_TOP + (1.0 - shown) * CARD_SLIDE_PX
+	card.position = card_origin + Vector2(0.0, (1.0 - shown) * (0.0 if card_compact else CARD_SLIDE_PX))
 	if _card_time >= total:
 		_card_time = -1.0
 
@@ -364,6 +408,7 @@ func _build_card() -> void:
 	card.visible = false
 	card_layer.add_child(card)
 	var tag: BroadcastPanel = BroadcastPanel.new()
+	tag.name = "Tag"
 	tag.stripe = BroadcastStyle.RED
 	tag.shade = BroadcastStyle.RED_SHADE
 	tag.size = Vector2(220.0, 34.0)
@@ -372,12 +417,14 @@ func _build_card() -> void:
 	tag_label.size = tag.size
 	tag.add_child(tag_label)
 	var body: ColorRect = ColorRect.new()
+	body.name = "Body"
 	body.color = BroadcastStyle.PANEL
 	body.position = Vector2(0.0, 38.0)
 	body.size = Vector2(CARD_WIDTH, CARD_HEIGHT - 38.0)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(body)
 	var stripe: ColorRect = ColorRect.new()
+	stripe.name = "Stripe"
 	stripe.color = BroadcastStyle.BLUE
 	stripe.size = Vector2(6.0, body.size.y)
 	body.add_child(stripe)
