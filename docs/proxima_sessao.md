@@ -1,3 +1,41 @@
+# Retomada — depois do terceiro teste do operador (29/11/2026, fim da sessão)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+**Terceiro teste do operador:** jogabilidade "melhorou muito", sem queda de
+FPS. Pediu: menos atravessamento (mata-leão, triângulos, side control), fim de
+luta natural como no original, braço erguido sem ficar torto, e não poupar
+GPU/CPU ("preserve a jogabilidade e gráficos acima de tudo").
+
+| Ponto | Feito | Commit | Onde ler |
+| --- | --- | --- | --- |
+| Interrupção do juiz / perdedor no chão | REA: o original só tem ações em pé depois do fim. Batida dura o clipe, corte (`SceneCut`) para os dois em pé, perdedor em `JB054`-`JB056` | `971f457` | [cerimonia_pos_luta.md](cerimonia_pos_luta.md) |
+| Braço torto no anúncio | Pulso sobe acima do ombro do próprio vencedor, que fica a 0,56 m do juiz | `971f457` | idem |
+| Gráficos | MSAA 4x, glow e sombra suave média; 60 fps e GPU 11,5 ms na Iris Xe | `841234f` | [render_original.md](render_original.md) |
+| Atravessamento | Aperto 0,9 e começo das coxas na separação dos troncos: soma nas 30 posições de cerca de 746 para 485 cm | `48dae4d`, `fdff49a` | [desempenho_corpos.md](desempenho_corpos.md) |
+
+**Pendente de validação visual do operador:** tudo acima (visto só em capturas
+do agente no Windows).
+
+**Lacunas e próximos passos:**
+
+- Atravessamento que sobra: armlock da guarda (56 cm somados), montada pelas
+  costas (50 cm), coxa ou braço junto ao quadril/ombro do outro. Side control
+  mede 0 cm por cápsulas: o que o operador vê ali deve ser mão, pé ou
+  transição, que a medida não cobre. Falta comparar com o vídeo do disco.
+- Câmera e posições da cena em pé depois do corte são de protótipo; o fim por
+  tempo ainda mistura poses (`_stand_up`); o que o lutador faz enquanto o juiz
+  segura o pulso não foi decodificado.
+- Sombra alta e penumbra não cabem em 60 fps nessa GPU.
+- **Cuidado com a suíte:** entre `48dae4d` e o commit seguinte a `fdff49a` o
+  `run_body_tests.gd` não carregava (o `gdformat` quebrou um lambda de várias
+  linhas) e `./tools/test` terminou com saída 0 mesmo assim. Corrigido; falta
+  fazer `./tools/test` falhar quando uma suíte não imprime o resumo.
+- Antigos: fundo do estúdio quase preto com a câmera baixa, degrau na nuca,
+  suor (`liquid.pac`), eventos de pé, luzes por arena, expressões.
+
+---
+
 # Retomada — juiz no início e no fim, pulso no anúncio e derrota (28/11/2026)
 
 Itens 1 a 3 das reclamações abaixo foram implementados, e o operador viu o

@@ -720,16 +720,7 @@ func _test_arena() -> void:
 	await _test_hold_loop_is_steady(arena)
 	arena._enter_idle_state("NEUTRAL")
 	_expect(
-		(
-			ShadowBudget.stop_casting(null) == 0
-			and arena.get_node("Crowd").find_children("*", "GeometryInstance3D", true, false).all(
-				func(mesh: Node) -> bool:
-					return (
-						(mesh as GeometryInstance3D).cast_shadow
-						== GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-					)
-			)
-		),
+		ShadowBudget.stop_casting(null) == 0 and _casts_no_shadow(arena.get_node("Crowd")),
 		"the crowd is kept out of the shadow map"
 	)
 	_expect(
@@ -768,3 +759,14 @@ func _test_arena() -> void:
 	)
 	arena.queue_free()
 	await physics_frame
+
+
+func _casts_no_shadow(root: Node) -> bool:
+	# A plain loop: gdformat breaks a multi-line lambda into text Godot cannot parse.
+	for mesh: Node in root.find_children("*", "GeometryInstance3D", true, false):
+		if (
+			(mesh as GeometryInstance3D).cast_shadow
+			!= GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		):
+			return false
+	return true
