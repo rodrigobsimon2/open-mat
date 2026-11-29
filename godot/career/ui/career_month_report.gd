@@ -26,7 +26,9 @@ func build() -> void:
 	for key: String in report.expenses:
 		body.add_child(_line(key, -int(report.expenses[key]), CareerStyle.ALERT))
 	var debt: bool = report.balance < 0
-	body.add_child(_line("BALANCE", report.balance, CareerStyle.ALERT if debt else CareerStyle.TEXT))
+	var balance: HBoxContainer = _line("BALANCE", report.balance, CareerStyle.ALERT if debt else CareerStyle.GREEN)
+	(balance.get_child(1) as Label).add_theme_font_size_override("font_size", 38)
+	body.add_child(balance)
 	if debt:
 		body.add_child(CareerStyle.label("⚠ IN DEBT: OPEN ENTRIES AND PHYSIO BLOCKED UNTIL PAID", 18, CareerStyle.ALERT, true))
 	var carried: String = "FATIGUE CARRIED: %d" % report.fatigue_carried
@@ -34,6 +36,7 @@ func build() -> void:
 		carried += "  (OVERTRAINING)"
 	body.add_child(CareerStyle.label(carried, 18, CareerStyle.AMBER if report.fatigue_carried > 0 else CareerStyle.MUTED, true))
 	var ok: Button = CareerStyle.action_button("✕  CONTINUE", CareerStyle.FOCUS, 300.0)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(close)
 	body.add_child(ok)
 
@@ -43,5 +46,5 @@ func _line(caption: String, amount: int, color: Color) -> HBoxContainer:
 	var left: Label = CareerStyle.label(caption, 19, CareerStyle.TEXT, true)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
-	row.add_child(CareerStyle.label(CareerStyle.money(amount), 21, color, true))
+	row.add_child(CareerStyle.label(CareerStyle.money(amount), 26, color, true))
 	return row

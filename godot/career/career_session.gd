@@ -159,6 +159,8 @@ func setup_arena(arena: GrapplingArena) -> void:
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
 	arena.ruleset = event.ruleset
+	arena.event_title = event.name
+	arena.event_art = CareerCalendar.art_path(event)
 	arena.red_name = rival.name
 	arena.red_country = rival.country
 	arena.opponent_level = CareerResults.opponent_level(state, rival, overall())

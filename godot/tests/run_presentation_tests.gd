@@ -229,18 +229,16 @@ func _test_title_presentation() -> void:
 	_expect(title.buttons.size() == 5, "five main menu options (play, career, create, events, quit)")
 	title.choose(TitlePresentation.MENU_EVENTS)
 	var picker: EventShowcase = title.event_showcase
-	_expect(picker != null and picker.cards.size() == 6 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
-	picker.cards[2].focus_entered.emit()
-	_expect(picker.focused == 2 and "IBJJF" in (picker.detail.get_child(1) as Label).text, "focusing a card shows its event")
-	picker.choose(4)
-	_expect(title.event_showcase != null and title.phase == TitlePresentation.Phase.MAIN_MENU, "ADCC is coming soon: nothing loads")
+	_expect(picker != null and picker.cards.size() == 2 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
+	picker.cards[1].focus_entered.emit()
+	_expect(picker.focused == 1 and "IBJJF" in (picker.detail.get_child(1) as Label).text, "focusing a card shows its event")
 	picker.closed.emit()
 	await process_frame
 	_expect(title.event_showcase == null and title.main_menu_layer.visible, "○ backs out to the menu")
 	_expect("UFC BJJ" in title.preview_title.text, "PLAY MATCH preview shows the UFC BJJ default")
 	title.open_event_showcase()
-	title.event_showcase.choose(3)
-	_expect(title.selected_ruleset == "ibjjf_grand_slam" and title.pending_ruleset == "ibjjf_grand_slam", "picking IBJJF Grand Slam selects it")
+	title.event_showcase.choose(1)
+	_expect(title.selected_ruleset == "ibjjf_open" and title.pending_ruleset == "ibjjf_open", "picking the IBJJF Open selects it")
 	_expect(title.phase == TitlePresentation.Phase.LOADING and "IBJJF" in title.loading_header_label.text, "picking an event goes straight to its loading screen")
 	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
 	title.selected_ruleset = "ufc_bjj"

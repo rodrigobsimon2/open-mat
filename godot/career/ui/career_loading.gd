@@ -24,16 +24,16 @@ func _build(session: CareerSession) -> void:
 	add_child(back)
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
 	var rival: CareerTournament.Entrant = session.cup.next_opponent()
-	var column: VBoxContainer = CareerStyle.vbox(26)
+	var column: VBoxContainer = CareerStyle.vbox(22)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(column)
 	var logos: HBoxContainer = CareerStyle.hbox(60)
 	logos.alignment = BoxContainer.ALIGNMENT_CENTER
-	logos.add_child(CareerStyle.org_mark(event.org, Vector2(300.0, 130.0)))
-	logos.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[event.stream]["logo"]), Vector2(220.0, 110.0)))
+	logos.add_child(CareerStyle.event_mark(event, Vector2(320.0, 320.0)))
+	logos.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[event.stream]["logo"]), Vector2(240.0, 120.0)))
 	column.add_child(logos)
-	column.add_child(BroadcastStyle.label("LOADING  ·  %s  ·  %s" % [event.name, session.cup.round_title()], 30, CareerStyle.TEXT, true))
+	column.add_child(BroadcastStyle.label("%s  ·  %s  ·  %s" % [event.name, session.profile.event_weight_class(event.org), session.cup.round_title()], 30, CareerStyle.TEXT, true))
 	var names: String = "%s (%d)     VS     %s (%d)" % [session.athlete_name().to_upper(), session.overall(), rival.name.to_upper(), rival.overall]
 	column.add_child(BroadcastStyle.label(names, 44, CareerStyle.TEXT, true))
 	column.add_child(BroadcastStyle.label("%s  ·  %s" % [str(session.state.gym()["name"]).to_upper(), rival.gym.to_upper()], 22, CareerStyle.MUTED, true))

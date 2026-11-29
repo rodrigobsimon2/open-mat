@@ -12,10 +12,14 @@ const ROWS: Array = [
 	["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
 	["A", "S", "D", "F", "G", "H", "J", "K", "L", "-"],
 	["Z", "X", "C", "V", "B", "N", "M", "'", ".", "DEL"],
-	["SHIFT", "SPACE", "DONE"],
+	["SHIFT", "SPACE", NEXT_FIELD, "DONE"],
 ]
+## Key that moves to the next field (operator 29/11/2026: last name and
+## nickname could not be reached; L1 / R1 alone was easy to miss).
+const NEXT_FIELD: String = "NEXT FIELD"
+const FIELD_CAPTIONS: PackedStringArray = ["FIRST NAME", "LAST NAME", "NICKNAME"]
 const KEY_SIZE: Vector2 = Vector2(64.0, 56.0)
-const WIDE_KEYS: Dictionary = {"SHIFT": 3, "SPACE": 4, "DONE": 3}
+const WIDE_KEYS: Dictionary = {"SHIFT": 2, "SPACE": 3, "NEXT FIELD": 3, "DONE": 2}
 
 var fields: Array[LineEdit] = []
 var field_index: int = 0
@@ -65,13 +69,23 @@ func _ready() -> void:
 			buttons.append(button)
 		_keys.append(buttons)
 	var hint: Label = Label.new()
-	hint.text = "✕ TYPE  ·  □ DELETE  ·  △ SPACE  ·  L1/R1 FIELD  ·  START DONE"
+	hint.text = "✕ TYPE  ·  □ DELETE  ·  △ SPACE  ·  L1 / R1 OR \"NEXT FIELD\": CHANGE FIELD  ·  OPTIONS DONE"
 	hint.add_theme_font_size_override("font_size", 15)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
 	stack.add_child(hint)
 	reset_size()
 	position = (Vector2(1920.0, 1080.0) - size) * 0.5 + Vector2(0.0, 120.0)
 	_refresh()
+
+
+func fields_text() -> String:
+	## Every field with its text; the one being typed is marked and has the caret.
+	var lines: PackedStringArray = PackedStringArray()
+	for index: int in range(fields.size()):
+		var caption: String = FIELD_CAPTIONS[index] if index < FIELD_CAPTIONS.size() else "NAME"
+		var active: bool = index == field_index
+		lines.append("%s %s:  %s%s" % ["▶" if active else "   ", caption, fields[index].text, "_" if active else ""])
+	return "\n".join(lines)
 
 
 func current_field() -> LineEdit:
@@ -98,6 +112,9 @@ func press(key: String) -> void:
 			_type(" ")
 		"SHIFT":
 			lowercase = not lowercase
+		NEXT_FIELD:
+			switch_field(1)
+			return
 		"DONE":
 			close()
 			return
@@ -175,11 +192,7 @@ static func _pad(event: InputEvent, button: JoyButton) -> bool:
 func _refresh() -> void:
 	if title_label == null:
 		return
-	var captions: PackedStringArray = ["FIRST NAME", "LAST NAME", "NICKNAME"]
-	var edit: LineEdit = current_field()
-	title_label.text = "%s:  %s_" % [
-		captions[field_index] if field_index < captions.size() else "NAME", edit.text if edit else ""
-	]
+	title_label.text = fields_text()
 	for row: int in range(_keys.size()):
 		for column: int in range(_keys[row].size()):
 			var button: Button = _keys[row][column]

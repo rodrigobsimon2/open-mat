@@ -1,7 +1,7 @@
 class_name CareerHeader
 extends Control
 ## Persistent two-row top bar of the career hub (spec "composicao" §2):
-##   [L1] HUB  CALENDAR  GYM & SKILLS  BUSINESS  MATFEED(n) [R1]   2026 · ADCC YEAR
+##   [L1] HUB  CALENDAR  GYM & SKILLS  BUSINESS  MATFEED(n) [R1]   SEASON 2026
 ##   2026 · M03 W2 | CASH $1,240 | ENERGY [bar] 80 | FATIGUE [bar] 30 | HYPE 1,450
 ## Cash turns red in debt, FATIGUE pulses red from 75, and the focused action's
 ## change shows as ghost segments and blinking deltas (preview / clear_preview).
@@ -141,7 +141,7 @@ func refresh(state: CareerState, active_tab: int) -> void:
 		tab_labels[index].add_theme_color_override("font_color", CareerStyle.TEXT if active else CareerStyle.MUTED)
 	var unread: int = state.invites.size()
 	feed_badge.text = str(unread) if unread > 0 else ""
-	year_label.text = "%d · %s" % [state.year, "ADCC YEAR" if state.adcc_year() else "ADCC TRIALS YEAR"]
+	year_label.text = "SEASON %d" % state.year
 	date_label.text = state.date_text()
 	cash_label.text = CareerStyle.money(state.cash)
 	cash_label.add_theme_color_override("font_color", CareerStyle.ALERT if state.cash < 0 else CareerStyle.GREEN)

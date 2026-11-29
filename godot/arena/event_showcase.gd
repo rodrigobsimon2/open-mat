@@ -12,15 +12,14 @@ extends Control
 signal picked(ruleset: String)
 signal closed
 
+## Operator 29/11/2026: "deixe só dois eventos, uma partida de um open e uma
+## partida do ufc bjj". Title bouts, Grand Slams and the other organizations
+## are reached through the career (or return here when their rulesets exist).
 const EVENTS: Array[Dictionary] = [
 	{"ruleset": "ufc_bjj", "org": "UFC BJJ", "title": "UFC BJJ FIGHT NIGHT", "format": "3 ROUNDS × 5:00  ·  1:00 REST", "scoring": "10-POINT MUST  ·  CLOSED SCORING  ·  3 JUDGES", "venue": "THE BOWL", "stream": "ufc_fight_pass", "playable": true},
-	{"ruleset": "ufc_bjj_title", "org": "UFC BJJ", "title": "UFC BJJ TITLE BOUT", "format": "3 × 5:00  +  3:00 CHAMPIONSHIP ROUND IF DRAWN", "scoring": "10-POINT MUST  ·  CLOSED SCORING  ·  BELT ON THE LINE", "venue": "THE BOWL", "stream": "ufc_fight_pass", "playable": true},
-	{"ruleset": "ibjjf_open", "org": "IBJJF", "title": "IBJJF RIO NO-GI OPEN", "format": "1 × 10:00  ·  BLACK BELT ADULT", "scoring": "POINTS  ·  ADVANTAGES  ·  PENALTIES  ·  HEEL HOOKS LEGAL", "venue": "CONVENTION HALL  ·  MAT 08", "stream": "youtube", "playable": true},
-	{"ruleset": "ibjjf_grand_slam", "org": "IBJJF", "title": "IBJJF PAN NO-GI CHAMPIONSHIP", "format": "1 × 10:00  ·  GRAND SLAM (4★)", "scoring": "POINTS  ·  ADVANTAGES  ·  PENALTIES  ·  HEEL HOOKS LEGAL", "venue": "CONVENTION HALL  ·  MAT 08", "stream": "flograppling", "playable": true},
-	{"ruleset": "adcc", "org": "ADCC", "title": "ADCC WORLD CHAMPIONSHIP", "format": "10:00  ·  20:00 FINAL  ·  OVERTIME", "scoring": "NO POINTS 1ST HALF  ·  -1 GUARD PULL", "venue": "ELEVATED SQUARE MAT", "stream": "flograppling", "playable": false},
-	{"ruleset": "one", "org": "ONE", "title": "ONE FIGHT NIGHT: GRAPPLING", "format": "1 × 10:00  ·  RING", "scoring": "NO POINTS  ·  YELLOW CARD  ·  HYDRATION TEST", "venue": "CIRCLE RING", "stream": "prime_video", "playable": false},
+	{"ruleset": "ibjjf_open", "org": "IBJJF", "title": "IBJJF RIO NO-GI OPEN", "format": "1 × 10:00  ·  BLACK BELT ADULT", "scoring": "POINTS  ·  ADVANTAGES  ·  PENALTIES  ·  HEEL HOOKS LEGAL", "venue": "CONVENTION HALL  ·  MAT 08", "stream": "youtube", "playable": true, "art": "res://assets/career/events/ibjjf_open.png"},
 ]
-const CARD_SIZE: Vector2 = Vector2(270.0, 232.0)
+const CARD_SIZE: Vector2 = Vector2(842.0, 170.0)
 const PICTURE_SIZE: Vector2 = Vector2(768.0, 432.0)
 const VENUE_ART_DIR: String = "res://assets/presentation/venues/"
 const VENUE_ART: Dictionary = {
@@ -83,30 +82,37 @@ static func venue_art(ruleset: String) -> String:
 
 
 func _card(index: int) -> Button:
-	## Logo on top, title (up to two lines) and the status tag pinned to the bottom.
+	## Wide card: the event's mark on the left, title and status beside it.
 	var entry: Dictionary = EVENTS[index]
 	var button: Button = CareerStyle.card_button(CARD_SIZE)
-	var inner: Vector2 = CARD_SIZE - Vector2(28.0, 28.0)
-	var mark: Control = CareerStyle.org_mark(str(entry["org"]), Vector2(inner.x, 92.0))
-	mark.position = Vector2(14.0, 14.0)
-	mark.size = Vector2(inner.x, 92.0)
-	button.add_child(mark)
-	var title: Label = CareerStyle.wrap(str(entry["title"]), 19, CareerStyle.TEXT, inner.x)
-	title.position = Vector2(14.0, 114.0)
-	title.size = Vector2(inner.x, 62.0)
-	title.clip_text = true
-	button.add_child(title)
+	var row: HBoxContainer = CareerStyle.hbox(26)
+	row.position = Vector2(22.0, 16.0)
+	row.size = CARD_SIZE - Vector2(44.0, 32.0)
+	button.add_child(row)
+	row.add_child(event_mark(entry, Vector2(230.0, CARD_SIZE.y - 32.0)))
+	var stack: VBoxContainer = CareerStyle.vbox(8)
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stack.add_child(CareerStyle.label(str(entry["title"]), 34, CareerStyle.TEXT, true))
+	stack.add_child(CareerStyle.label(str(entry["format"]), 18, CareerStyle.MUTED, true))
 	var playable: bool = bool(entry["playable"])
-	var tag: CareerBadge = CareerBadge.tag("PLAYABLE" if playable else "COMING SOON", CareerStyle.GREEN.darkened(0.2) if playable else CareerStyle.DIM, Vector2(170.0, 28.0))
-	tag.position = Vector2(14.0, CARD_SIZE.y - 42.0)
-	button.add_child(tag)
-	if not playable:
-		button.modulate = Color(1, 1, 1, 0.6)
+	var tag: CareerBadge = CareerBadge.tag("PLAYABLE" if playable else "COMING SOON", CareerStyle.GREEN.darkened(0.2) if playable else CareerStyle.DIM, Vector2(190.0, 28.0))
+	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	stack.add_child(tag)
+	row.add_child(stack)
 	CareerStyle.ignore_mouse(button)
 	button.focus_entered.connect(show_detail.bind(index))
 	button.pressed.connect(choose.bind(index))
 	cards.append(button)
 	return button
+
+
+static func event_mark(entry: Dictionary, size: Vector2) -> Control:
+	## The event's own artwork when it has one (IBJJF banners from the
+	## operator), else the organization's logo.
+	if entry.has("art"):
+		return CareerStyle.logo(str(entry["art"]), size)
+	return CareerStyle.org_mark(str(entry["org"]), size)
 
 
 func show_detail(index: int) -> void:
@@ -118,7 +124,7 @@ func show_detail(index: int) -> void:
 	picture.texture = CareerStyle.cached_texture(venue_art(str(entry["ruleset"])))
 	(picture.get_parent() as Control).modulate.a = 1.0 if picture.texture != null else 0.25
 	var logos: HBoxContainer = CareerStyle.hbox(40)
-	logos.add_child(CareerStyle.org_mark(str(entry["org"]), Vector2(260.0, 120.0)))
+	logos.add_child(event_mark(entry, Vector2(260.0, 150.0)))
 	logos.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[str(entry["stream"])]["logo"]), Vector2(220.0, 96.0)))
 	detail.add_child(logos)
 	var text_width: float = 1700.0 - PICTURE_SIZE.x - 100.0

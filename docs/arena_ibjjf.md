@@ -109,15 +109,31 @@ canto inferior nas pontas".
   mesa de água. Treliças em alumínio.
 - **Área de luta quadrada:** ver [regras_ibjjf.md](regras_ibjjf.md).
 
-**Medido no Windows (Iris Xe), numa só execução, alternando configurações:**
-com o `RenderBudget` ligado a luta fica em 58,9 fps com a resolução 3D em 70%
-(GPU 9,8 ms); escondendo tudo o que esta versão acrescentou, 59,9 fps e 7,8 ms
-na mesma escala. Com a escala travada em 100% o salão custa 19–24 ms de GPU com
-ou sem os acréscimos (luzes −0,2 ms, objetos −0,4 ms, tatame em painéis
-−2,0 ms): o salão já não cabia em 60 fps a 100% antes desta versão. As medidas
-variaram até 30% entre execuções (máquina quente).
+**Desempenho (medido no Windows, Iris Xe, 1920×1080; corrige a leitura da
+primeira medição desta versão):** com a câmera fixa no enquadramento da luta o
+salão custa 9,6 ms de GPU a 100% de resolução (tatame em painéis 2,0 ms,
+MSAA 1,9 ms, sombra 1,0 ms; luzes novas sem diferença mensurável); num plano
+aberto fixo, 9,8 ms (lutas de fundo 1,0 ms, torcida sem diferença). Numa luta
+inteira contra a IA a resolução ficou em 95–100% com 8–9 ms.
 
-**Lacunas:** não identifiquei o que faz o salão custar o dobro do bowl a 100%
-(esconder público ou lutas de fundo não deu diferença clara nas medidas);
-resolução 3D em 70% nesse evento; faixas e placas não foram conferidas pelo
-operador; o pódio e o telão são composição minha (a planta não os traz).
+O que derrubava a resolução para 60% era a profundidade de campo das câmeras
+de replay e de anúncio (`CinematicLens`), nos dois eventos: 19–26 ms no anúncio
+contra 9,8 ms sem ela, na mesma sequência no bowl. Era escolha de protótipo
+(valores do original não decodificados) e foi desligada
+(`CinematicLens.ENABLED`). Por isso o desfoque sugerido para as lutas de fundo
+não entrou: desfoque é justamente o que custa caro nessa placa.
+
+**Lutas de fundo mais baratas (pedido do operador, 29/11/2026):**
+`IbjjfBackgroundBouts.simplify` troca os materiais dos 12 bonecos por cópias
+com luz por vértice, sem normal map, rim nem subsurface, e usa LODs mais
+grossos.
+
+**Cartazes do evento:** os banners da IBJJF do operador
+(`assets/career/events`: Open, Europeu, Brasileiro, Pan, Mundial) ficam em três
+cartazes no salão (dois ao lado do telão, um na parede da frente) conforme o
+evento da luta.
+
+**Lacunas:** depois de desligar a profundidade de campo só medi a sequência
+completa no bowl (anúncio a 95% de resolução, replay a 87%); no pavilhão medi
+os planos fixos. Faixas, cartazes e placas não foram conferidos pelo operador;
+o pódio e o telão são composição minha (a planta não os traz).

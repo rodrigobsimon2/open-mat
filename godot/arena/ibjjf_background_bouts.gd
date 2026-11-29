@@ -21,9 +21,16 @@ const HOLD_IDLE_SEC: Vector2 = Vector2(1.2, 3.2)
 const SUBMIT_HOLD_SEC: float = 3.5
 const MAX_MOVES: int = 7
 const MAT_RADIUS_M: float = 3.2
+const BACKGROUND_LOD_BIAS: float = 0.35
 const RASHGUARDS: Array[Color] = [
-	Color("#1f2937"), Color("#7f1d1d"), Color("#1e3a8a"), Color("#065f46"), Color("#e5e7eb"),
-	Color("#4c1d95"), Color("#9a3412"), Color("#111827"),
+	Color("#1f2937"),
+	Color("#7f1d1d"),
+	Color("#1e3a8a"),
+	Color("#065f46"),
+	Color("#e5e7eb"),
+	Color("#4c1d95"),
+	Color("#9a3412"),
+	Color("#111827"),
 ]
 const ROUTES: Script = preload("res://arena/grappling_routes.gd")
 
@@ -58,6 +65,36 @@ func _ready() -> void:
 	for index: int in range(MAT_CENTERS.size()):
 		pairs.append(_make_pair(MAT_CENTERS[index], index))
 	ShadowBudget.stop_casting(self)
+	simplify(self)
+
+
+static func simplify(root: Node) -> int:
+	## Background people are drawn cheaply (operator 29/11/2026: "as lutas que
+	## rodam em background podem ter ... menor resolução"): light per vertex
+	## instead of per pixel, no normal map, rim or subsurface, plain mipmaps and
+	## coarser mesh LODs. Ten metres away the difference does not read; the
+	## 12 rigs cost about 1 ms of GPU in a wide shot of the hall (Iris Xe).
+	## Returns the number of materials replaced.
+	var replaced: int = 0
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		mesh.lod_bias = BACKGROUND_LOD_BIAS
+		var source: StandardMaterial3D = mesh.material_override as StandardMaterial3D
+		if source != null:
+			mesh.material_override = cheap_copy(source)
+			replaced += 1
+	return replaced
+
+
+static func cheap_copy(source: StandardMaterial3D) -> StandardMaterial3D:
+	var cheap: StandardMaterial3D = source.duplicate() as StandardMaterial3D
+	cheap.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	cheap.normal_enabled = false
+	cheap.rim_enabled = false
+	cheap.subsurf_scatter_enabled = false
+	cheap.clearcoat_enabled = false
+	cheap.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return cheap
 
 
 func _make_pair(center: Vector2, index: int) -> Pair:
@@ -91,7 +128,14 @@ func _make_referee(center: Vector2) -> FighterRig:
 	add_child(rig)
 	rig.setup(Referee.TINT)
 	var black: Color = Referee.OFFICIAL_BLACK
-	if CafCharacter.dress(rig, Referee.CHARACTER, {"shirt": black, "trunks": black, "trousers": black, "socks": black}) == 0:
+	if (
+		CafCharacter.dress(
+			rig,
+			Referee.CHARACTER,
+			{"shirt": black, "trunks": black, "trousers": black, "socks": black}
+		)
+		== 0
+	):
 		RefereeOutfit.apply(rig)
 	ExtraMotion.install(rig, Referee.LIBRARY_PATH)
 	var spot: Vector2 = center + Vector2(2.2, 1.6)
@@ -184,7 +228,11 @@ func _arrive(pair: Pair) -> void:
 	_play_tracks(pair, idle, pair.tracks, true, 0.15)
 	var ground: bool = pair.state.begins_with("GROUND_") or pair.state.begins_with("SUBMIT_")
 	pair.referee.crossfade_to(Referee.WATCH_CLIP if ground else Referee.IDLE_CLIP, true, 0.4)
-	pair.wait = SUBMIT_HOLD_SEC if pair.state.begins_with("SUBMIT_") else _rng.randf_range(HOLD_IDLE_SEC.x, HOLD_IDLE_SEC.y)
+	pair.wait = (
+		SUBMIT_HOLD_SEC
+		if pair.state.begins_with("SUBMIT_")
+		else _rng.randf_range(HOLD_IDLE_SEC.x, HOLD_IDLE_SEC.y)
+	)
 
 
 func _play(pair: Pair, clip: String, looped: bool, blend: float, align: bool) -> void:
@@ -192,7 +240,14 @@ func _play(pair: Pair, clip: String, looped: bool, blend: float, align: bool) ->
 		_play_tracks(pair, clip, pair.tracks, looped, blend, align)
 
 
-func _play_tracks(pair: Pair, clip: String, tracks: PackedStringArray, looped: bool, blend: float, align: bool = true) -> void:
+func _play_tracks(
+	pair: Pair,
+	clip: String,
+	tracks: PackedStringArray,
+	looped: bool,
+	blend: float,
+	align: bool = true
+) -> void:
 	## Like GrapplingArena._play_paired_aligned: pose the new clip's start, fit it
 	## onto the current landmarks, then blend from the old world pose.
 	var before: PackedVector3Array = _landmarks(pair)

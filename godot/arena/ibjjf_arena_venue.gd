@@ -12,9 +12,9 @@ extends RefCounted
 
 
 static func install(
-	parent: Node3D, event_title: String = IbjjfPavilion.DEFAULT_EVENT_TITLE
+	parent: Node3D, event_title: String = IbjjfPavilion.DEFAULT_EVENT_TITLE, event_art: String = ""
 ) -> Node3D:
-	var hall: Node3D = IbjjfPavilion.build(event_title)
+	var hall: Node3D = IbjjfPavilion.build(event_title, event_art)
 	parent.add_child(hall)
 	ShadowBudget.stop_casting(hall)  # only fighters and referee cast shadows
 	IbjjfBackgroundBouts.create(hall)  # simulated bouts on the neighbouring mats

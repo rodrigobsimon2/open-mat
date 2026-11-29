@@ -8,7 +8,7 @@ extends CareerTab
 ## Example: hub.tabs[3].offer_buttons[0].pressed.emit()
 
 const SLOTS: PackedStringArray = ["GEAR", "SUPPLEMENT", "LOCAL"]
-const ALL_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ", "ADCC", "ONE"]
+const ALL_ORGS: PackedStringArray = CareerCalendar.ENABLED_ORGS
 
 var offer_buttons: Array[Button] = []
 var _left: VBoxContainer
@@ -50,7 +50,7 @@ func _build_contract() -> void:
 	_left.add_child(CareerStyle.header("ACTIVE ORGANIZATION CONTRACT", CareerStyle.FOCUS, width))
 	if state.is_free_agent():
 		_left.add_child(CareerStyle.label("FREE AGENT", 40, CareerStyle.TEXT, true))
-		_left.add_child(CareerStyle.wrap("Eligible for IBJJF Opens & Grand Slams, ADCC Trials / Worlds and UFC BJJ Opens. Self-funded entry & travel.", 18, CareerStyle.MUTED, width))
+		_left.add_child(CareerStyle.wrap("Eligible for IBJJF Opens & Grand Slams and UFC BJJ Opens. Self-funded entry & travel.", 18, CareerStyle.MUTED, width))
 	else:
 		var contract: Dictionary = state.active_contract
 		var row: HBoxContainer = CareerStyle.hbox(16)
@@ -116,7 +116,7 @@ func _build_offers(width: float) -> void:
 		var ufc: bool = str(offer["org"]) == "UFC BJJ"
 		stack.add_child(CareerStyle.label("NEW CONTRACT OFFER · %s  ·  %s / %s%s" % [offer["org"], CareerStyle.money(int(offer["show"])), CareerStyle.money(int(offer["win"])), "" if ufc else " + $50K SUB"], 20, CareerStyle.TEXT, true))
 		stack.add_child(CareerStyle.label("%d FIGHTS · %d MONTHS · %s" % [int(offer["fights_left"]), int(offer["months"]), "UFC FIGHT PASS" if ufc else "HYDRATION & YELLOW CARD"], 16, CareerStyle.MUTED, true))
-		stack.add_child(CareerStyle.label("🔒 BLOCKS ADCC & ONE CHAMPIONSHIP" if ufc else "✓ ALLOWS ADCC & IBJJF · 🔒 BLOCKS UFC BJJ", 16, CareerStyle.AMBER, true))
+		stack.add_child(CareerStyle.label("EXCLUSIVE CONTRACT · IBJJF EVENTS STAY OPEN" if ufc else "✓ ALLOWS IBJJF · 🔒 BLOCKS UFC BJJ", 16, CareerStyle.AMBER, true))
 		stack.add_child(CareerStyle.label("(✕) SIGN %s" % ("UFC BJJ EXCLUSIVE" if ufc else "ONE CHAMPIONSHIP"), 17, CareerStyle.FOCUS, true))
 		CareerStyle.ignore_mouse(button)
 		button.pressed.connect(_sign.bind(offer))
@@ -179,7 +179,7 @@ func _build_instructionals() -> void:
 		total += int(course["monthly"])
 	_right.add_child(CareerStyle.header("PASSIVE INCOME — INSTRUCTIONALS · +%s / MO" % CareerStyle.money(total), CareerStyle.BLUE, width))
 	if state.instructionals_owned.is_empty():
-		_right.add_child(CareerStyle.wrap("Record a BJJ Fanatics instructional (MEDIA block, 3 blocks, hype 1,500+ or a Grand Slam / ADCC podium) for $300–$1,500 a month.", 17, CareerStyle.MUTED, width))
+		_right.add_child(CareerStyle.wrap("Record a BJJ Fanatics instructional (MEDIA block, 3 blocks, hype 1,500+ or a Grand Slam podium) for $300–$1,500 a month.", 17, CareerStyle.MUTED, width))
 	for course: Dictionary in state.instructionals_owned:
 		var row: HBoxContainer = CareerStyle.hbox(14)
 		row.add_child(CareerStyle.logo(CareerCatalog.MEDIA_DIR + "bjj_fanatics.png", Vector2(170.0, 34.0)))

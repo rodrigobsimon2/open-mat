@@ -133,7 +133,15 @@ func _test_screen() -> void:
 	screen.change_weight_class(1)
 	_expect(screen.profile.weight_class().begins_with("Welterweight") and screen.profile.weight_lbs == 170, "R2 moves up a division")
 	screen.change_weight_class(-5)
-	_expect(screen.profile.weight_class().begins_with("Lightweight"), "L2 moves down to the lightest division")
+	_expect(screen.profile.weight_class().begins_with("Bantamweight") and screen.profile.weight_lbs == 135, "L2 moves down to the lightest division")
+	screen.change_weight_class(20)
+	_expect(screen.profile.weight_class().begins_with("Super Heavyweight") and screen.profile.weight_lbs == 300, "R2 stops at the heaviest division")
+	_expect(CafProfile.WEIGHT_CLASSES.size() == 9, "nine divisions on the fighter card")
+	_expect(screen.profile.ibjjf_weight_class() == "ULTRA HEAVY" and screen.profile.event_weight_class("IBJJF") == "ULTRA HEAVY", "IBJJF names its own divisions")
+	_expect(screen.profile.event_weight_class("UFC BJJ").begins_with("SUPER HEAVYWEIGHT"), "other organizations use the card's division")
+	screen.profile.weight_lbs = 170
+	_expect(screen.profile.ibjjf_weight_class() == "MIDDLE", "170 lbs is an IBJJF middleweight")
+	screen.profile.weight_lbs = 155
 	screen.selected_rating = 0
 	screen.select_rating(-3)
 	_expect(screen.selected_appearance() == "face", "D-pad reaches the appearance rows")
@@ -156,6 +164,14 @@ func _test_screen() -> void:
 	board.switch_field(1)
 	board.press("Z")
 	_expect(screen.first_name_edit.text == "Q" and screen.last_name_edit.text.ends_with("Z"), "on-screen keyboard types into the name fields")
+	screen.nickname_edit.text = ""
+	board.press(OnScreenKeyboard.NEXT_FIELD)
+	board.press("K")
+	_expect(board.field_index == 2 and screen.nickname_edit.text == "K", "NEXT FIELD key reaches the nickname")
+	_expect("▶ NICKNAME:  K_" in board.fields_text() and "LAST NAME" in board.fields_text(), "keyboard shows the three fields and the active one")
+	board.press(OnScreenKeyboard.NEXT_FIELD)
+	_expect(board.field_index == 0, "NEXT FIELD wraps to the first name")
+	_expect(OnScreenKeyboard.NEXT_FIELD in OnScreenKeyboard.ROWS[4], "NEXT FIELD is a key the cursor can press")
 	_expect(screen._typing(), "sticks and pads stay with the keyboard while it is open")
 	board.close()
 	await process_frame

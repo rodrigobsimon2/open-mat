@@ -24,6 +24,8 @@ const WHITE: Color = Color("#f2f4f7")
 const BANNER_SIZE: Vector2 = Vector2(9.0, 3.2)
 const BANNER_Y: float = 6.0
 const BRAND_SIZE: Vector2 = Vector2(6.2, 2.8)
+const POSTER_BOX: Vector2 = Vector2(3.6, 4.4)
+const POSTER_Y: float = 5.6
 const BRAND_ZS: PackedFloat32Array = [-16.5, -9.0, -1.5, 6.0]
 ## Four per side wall: left wall first, from the back of the hall to the front.
 const SIDE_BRANDS: PackedStringArray = [
@@ -49,8 +51,9 @@ const SUBTITLE: String = "INTERNATIONAL BRAZILIAN JIU-JITSU FEDERATION"
 static var _sign_font: Font = null
 
 
-static func build(root: Node3D, event_title: String) -> void:
+static func build(root: Node3D, event_title: String, event_art: String = "") -> void:
 	_build_banners(root, event_title)
+	_build_posters(root, event_art)
 	_build_led_wall(root, event_title)
 	_build_boards(root, event_title)
 	_build_podium(root)
@@ -67,6 +70,41 @@ static func banner_spots() -> Array:
 		[Vector3(-12.0, BANNER_Y, high.y - 0.75), PI, Kind.TITLE],
 		[Vector3(12.0, BANNER_Y, high.y - 0.75), PI, Kind.FEDERATION],
 	]
+
+
+static func poster_spots() -> Array:
+	## [position, yaw] of the event posters: two beside the LED wall and one
+	## on the front wall, between its banners.
+	var low: Vector2 = IbjjfPavilion.HALL_MIN
+	var high: Vector2 = IbjjfPavilion.HALL_MAX
+	return [
+		[Vector3(-8.6, POSTER_Y, low.y + 0.75), 0.0],
+		[Vector3(8.6, POSTER_Y, low.y + 0.75), 0.0],
+		[Vector3(0.0, POSTER_Y, high.y - 0.75), PI],
+	]
+
+
+static func _build_posters(root: Node3D, event_art: String) -> void:
+	## The event's own artwork (operator's IBJJF banners), unlit like a print
+	## under its own light; nothing is hung when the event has no artwork.
+	var texture: Texture2D = (
+		IbjjfMatPrint.color_mark(event_art) if not event_art.is_empty() else null
+	)
+	if texture == null:
+		return
+	var aspect: float = float(texture.get_width()) / maxf(float(texture.get_height()), 1.0)
+	var spots: Array = poster_spots()
+	for index: int in range(spots.size()):
+		var holder: Node3D = _holder(root, "Cartaz%d" % index, spots[index][0], spots[index][1])
+		var size: Vector2 = fit(aspect, POSTER_BOX)
+		IbjjfPavilion.box(
+			holder,
+			"Moldura",
+			Vector3(0.0, 0.0, -0.02),
+			Vector3(size.x + 0.16, size.y + 0.16, 0.05),
+			IbjjfPavilion.material(BLACK, 0.7)
+		)
+		_logo(holder, texture, size, Vector3(0.0, 0.0, 0.02))
 
 
 static func brand_spots() -> Array:

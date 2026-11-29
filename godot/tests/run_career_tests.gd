@@ -141,10 +141,14 @@ func _test_calendar() -> void:
 	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 2 (4 stars, Flo)")
 	var worlds: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 12), "IBJJF")
 	_expect(worlds.stars == 7 and worlds.bracket_size == 16, "Worlds in month 12 (7 stars, 16-man)")
-	_expect(_find(CareerCalendar.events_in(2026, 8), "ADCC").needs_qualification, "ADCC Worlds in M8 of even years")
-	_expect(_find(CareerCalendar.events_in(2027, 3), "ADCC").name == "ADCC TRIALS", "ADCC Trials in odd years")
-	_expect(_find(CareerCalendar.events_in(2026, 3), "ADCC") == null, "no Trials in Worlds years")
-	_expect(not _find(CareerCalendar.events_in(2026, 3), "ONE").playable(), "ONE ruleset not built yet")
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month) + CareerCalendar.events_in(2027, month):
+			_expect(event.org in CareerCalendar.ENABLED_ORGS, "only IBJJF and UFC BJJ on the calendar: %s" % event.name)
+	_expect(CareerCalendar._adcc(2026, 8) != null and CareerCalendar._card(2026, 3, "ONE").org == "ONE", "ADCC and ONE builders kept for later")
+	_expect(CareerCalendar.art_path(open).ends_with("ibjjf_open.png") and CareerCalendar.art_path(euros).ends_with("ibjjf_euros.png"), "IBJJF events carry the operator's banners")
+	_expect(CareerCalendar.art_path(worlds).ends_with("ibjjf_worlds.png") and CareerCalendar.art_path(_find(march, "UFC BJJ")).is_empty(), "Worlds banner; none for UFC BJJ")
+	for month: int in CareerCalendar.GRAND_SLAM_ART:
+		_expect(ResourceLoader.exists(CareerCalendar.EVENT_ART_DIR + str(CareerCalendar.GRAND_SLAM_ART[month]) + ".png"), "banner imported for month %d" % month)
 	_expect(CareerCalendar.event_by_id(open.id).name == open.name, "events rebuild from their id")
 
 
@@ -155,8 +159,7 @@ func _test_registration() -> void:
 	_expect(session.register_block_reason(away) == "", "UFC BJJ Open is open to a Free Agent")
 	_expect(session.register(away, "budget") and session.state.cash == 600 - away.fee - 180, "fee + $180 bus paid")
 	_expect(session.register_block_reason(away) == "REGISTERED", "registered once")
-	var card: CareerCalendar.CareerEvent = _find(march, "ONE")
-	_expect(session.register_block_reason(card) == "RULESET IN DEVELOPMENT", "ONE card not playable")
+	_expect(session.register_block_reason(CareerCalendar._card(2026, 3, "ONE")) == "RULESET IN DEVELOPMENT", "a ONE card would not be playable")
 	var ufc_card: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 4), "UFC BJJ")
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 4):
 		if event.invite_only:
@@ -164,7 +167,7 @@ func _test_registration() -> void:
 	_expect(session.register_block_reason(ufc_card) == "INVITE ONLY", "UFC BJJ card is invite only")
 	session.state.active_contract = CareerMedia.UFC_OFFER.duplicate()
 	_expect(session.register_block_reason(ufc_card) == "", "under UFC BJJ contract the card opens")
-	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 8), "ADCC")) == "RULESET IN DEVELOPMENT", "ADCC shown, not playable")
+	_expect(session.register_block_reason(CareerCalendar._adcc(2026, 8)) == "RULESET IN DEVELOPMENT", "ADCC would not be playable")
 	session.state.active_contract = {}
 	session.state.cash = -50
 	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "CLEAR YOUR DEBT FIRST", "debt blocks entries")
@@ -282,9 +285,10 @@ func _test_media() -> void:
 	_expect(CareerMedia.contract_offers(state, 1).is_empty(), "no contracts without hype and wins")
 	state.hype = 3000
 	var offers: Array[Dictionary] = CareerMedia.contract_offers(state, 5)
-	_expect(offers.size() == 2, "UFC BJJ and ONE offers")
+	_expect(offers.size() == 1 and str(offers[0]["org"]) == "UFC BJJ", "only the UFC BJJ offer while ONE is out")
 	CareerMedia.sign_contract(state, offers[0])
-	_expect(CareerMedia.blocked_orgs(state) == PackedStringArray(["ADCC", "ONE"]), "UFC BJJ exclusivity blocks ADCC and ONE")
+	_expect(CareerMedia.blocked_orgs(state).is_empty(), "nothing on the calendar is blocked by the UFC BJJ contract")
+	_expect(CareerMedia.enabled_only(PackedStringArray(["ADCC", "UFC BJJ"])) == PackedStringArray(["UFC BJJ"]), "enabled_only keeps the calendar's organizations")
 
 
 func _test_save_roundtrip() -> void:
@@ -543,13 +547,16 @@ func _test_screen_polish() -> void:
 	await process_frame
 	_expect(not soundtrack.card_compact and is_equal_approx(soundtrack.card_origin.y, SoundtrackPlayer.CARD_TOP), "leaving the career restores the full card")
 	_expect(EventShowcase.venue_art("ibjjf_open").ends_with("ibjjf_hall.jpg") and EventShowcase.venue_art("adcc").is_empty(), "showcase venue pictures")
+	_expect(CareerBracketView.box_height(4, 760.0) == CareerBracketView.BOX_HEIGHT and CareerBracketView.box_height(8, 760.0) < CareerBracketView.BOX_HEIGHT, "bracket boxes shrink only for a 16-man first round")
+	var slam: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 9)[0]
+	_expect(CareerStyle.event_mark(slam, Vector2(100.0, 100.0)) != null and CareerCalendar.art_path(slam).ends_with("ibjjf_pans.png"), "Pan uses its own banner")
+	_expect(EventShowcase.EVENTS.size() == 2 and str(EventShowcase.EVENTS[0]["ruleset"]) == "ufc_bjj" and str(EventShowcase.EVENTS[1]["ruleset"]) == "ibjjf_open", "showcase: one UFC BJJ bout and one IBJJF Open")
 	_expect(ResourceLoader.exists(EventShowcase.venue_art("ufc_bjj")), "bowl picture imported")
 	var picker: EventShowcase = EventShowcase.new()
 	root.add_child(picker)
 	await process_frame
-	picker.show_detail(EventShowcase.index_of("ibjjf_grand_slam"))
-	_expect(picker.picture.texture != null, "focused playable event shows its venue")
-	picker.show_detail(EventShowcase.index_of("adcc"))
-	_expect(picker.picture.texture == null, "coming-soon event has no venue picture")
+	picker.show_detail(EventShowcase.index_of("ibjjf_open"))
+	_expect(picker.picture.texture != null and picker.focused == 1, "focused event shows its venue")
+	_expect(EventShowcase.event_mark(EventShowcase.EVENTS[1], Vector2(200.0, 100.0)) != null and EventShowcase.EVENTS[1].has("art"), "the Open card uses the IBJJF banner")
 	picker.queue_free()
 	await process_frame

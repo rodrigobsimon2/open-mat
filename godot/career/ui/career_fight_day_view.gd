@@ -58,7 +58,7 @@ func _build_bracket() -> void:
 	add_child(tree)
 	var stack: VBoxContainer = CareerStyle.vbox(12)
 	tree.add_child(stack)
-	stack.add_child(CareerStyle.header("TOURNAMENT BRACKET · %s · %s" % [event.name, hub.session.profile.weight_class().to_upper()], CareerStyle.BLUE, size.x * 0.66 - 36.0))
+	stack.add_child(CareerStyle.header("TOURNAMENT BRACKET · %s · %s" % [event.name, hub.session.profile.event_weight_class(event.org)], CareerStyle.BLUE, size.x * 0.66 - 36.0))
 	var view: CareerBracketView = CareerBracketView.create(cup, Vector2(size.x * 0.66 - 36.0, size.y - 80.0))
 	stack.add_child(view)
 	_build_opponent(cup)
@@ -73,6 +73,7 @@ func _build_opponent(cup: CareerTournament) -> void:
 	var stack: VBoxContainer = CareerStyle.vbox(12)
 	side.add_child(stack)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
+	stack.add_child(_event_strip(_event(), width - 36.0))
 	stack.add_child(CareerStyle.header("NEXT OPPONENT · %s" % cup.round_title(), CareerStyle.FOCUS, width - 36.0))
 	if rival != null:
 		stack.add_child(CareerStyle.label(rival.name.to_upper(), 36, CareerStyle.TEXT, true))
@@ -88,6 +89,20 @@ func _build_opponent(cup: CareerTournament) -> void:
 	step_button = CareerStyle.action_button("✕  STEP ON THE MAT", CareerStyle.FOCUS, width - 36.0)
 	step_button.pressed.connect(hub.step_on_the_mat)
 	stack.add_child(step_button)
+
+
+func _event_strip(event: CareerCalendar.CareerEvent, width: float) -> Control:
+	## Event banner beside its city, stream and rules: where and what is at stake.
+	var row: HBoxContainer = CareerStyle.hbox(18)
+	row.add_child(CareerStyle.event_mark(event, Vector2(190.0, 190.0)))
+	var text: VBoxContainer = CareerStyle.vbox(6)
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.add_child(CareerStyle.wrap(event.name, 26, CareerStyle.TEXT, width - 220.0))
+	text.add_child(CareerStyle.label("%s  ·  %s %d" % [event.city.to_upper(), CareerCalendar.month_name(event.month), event.year], 17, CareerStyle.MUTED, true))
+	text.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[event.stream]["logo"]), Vector2(150.0, 46.0)))
+	text.add_child(CareerStyle.wrap(event.rules_text, 15, CareerStyle.MUTED, width - 220.0))
+	row.add_child(text)
+	return row
 
 
 static func _live(button: Button) -> bool:
@@ -138,9 +153,16 @@ func _fill_result(stack: VBoxContainer, summary: CareerResults.Summary, width: f
 	var event: CareerCalendar.CareerEvent = _event()
 	var title: String = ("VICTORY · " if summary.won else "DEFEAT · ") + ("SUBMISSION" if summary.method == "submission" else summary.method.to_upper())
 	stack.add_child(CareerStyle.header("POST-FIGHT SUMMARY · %s" % event.name, CareerStyle.GREEN if summary.won else CareerStyle.ALERT, width))
-	stack.add_child(CareerStyle.label(title, 40, CareerStyle.GREEN if summary.won else CareerStyle.ALERT, true))
 	var names: String = "%s DEF. %s" % [hub.session.athlete_name().to_upper(), summary.opponent.to_upper()] if summary.won else "%s DEF. %s" % [summary.opponent.to_upper(), hub.session.athlete_name().to_upper()]
-	stack.add_child(CareerStyle.label(names, 24, CareerStyle.TEXT, true))
+	var top: HBoxContainer = CareerStyle.hbox(22)
+	top.add_child(CareerStyle.event_mark(event, Vector2(210.0, 210.0)))
+	var result: VBoxContainer = CareerStyle.vbox(8)
+	result.alignment = BoxContainer.ALIGNMENT_CENTER
+	result.add_child(CareerStyle.label(title, 44, CareerStyle.GREEN if summary.won else CareerStyle.ALERT, true))
+	result.add_child(CareerStyle.wrap(names, 26, CareerStyle.TEXT, width - 250.0))
+	result.add_child(CareerStyle.label("%s  ·  %s" % [hub.session.profile.event_weight_class(event.org), event.city.to_upper()], 17, CareerStyle.MUTED, true))
+	top.add_child(result)
+	stack.add_child(top)
 	if summary.event_over and summary.placement > 0:
 		var podium: HBoxContainer = CareerStyle.hbox(12)
 		podium.add_child(CareerBadge.medal(summary.placement, 44.0))
@@ -162,8 +184,10 @@ func _tile(caption: String, value: String, detail: String, color: Color) -> Cont
 	left.add_child(CareerStyle.label(caption, 16, CareerStyle.MUTED, true))
 	left.add_child(CareerStyle.label(detail, 15, CareerStyle.MUTED))
 	row.add_child(left)
-	row.add_child(CareerStyle.label(value, 34, color, true))
-	return row
+	row.add_child(CareerStyle.label(value, 40, color, true))
+	var box: PanelContainer = CareerStyle.panel(Vector2.ZERO, Color(0.07, 0.085, 0.11, 0.75))
+	box.add_child(row)
+	return box
 
 
 func _interview_due(summary: CareerResults.Summary) -> bool:

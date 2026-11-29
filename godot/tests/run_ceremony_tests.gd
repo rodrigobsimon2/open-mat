@@ -188,9 +188,10 @@ func _test_aside_spot() -> void:
 func _test_cinematic_lens() -> void:
 	var camera: Camera3D = Camera3D.new()
 	var lens: CameraAttributesPractical = CinematicLens.apply(camera, 4.4)
+	_expect(lens.dof_blur_far_enabled, "the lens blurs the far background")
 	_expect(
-		camera.attributes == lens and lens.dof_blur_far_enabled,
-		"presentation camera blurs the far background"
+		(camera.attributes == lens) == CinematicLens.ENABLED and not CinematicLens.ENABLED,
+		"lens kept off the cameras: it cost 10 ms and halved the 3D resolution (29/11/2026)"
 	)
 	_expect(
 		is_equal_approx(lens.dof_blur_far_distance, 4.4 + CinematicLens.FAR_START_BEYOND_FOCUS_M),

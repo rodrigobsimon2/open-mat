@@ -5,12 +5,11 @@ extends RefCounted
 ##   (UFC Fight Pass), self-funded by a Free Agent;
 ## - IBJJF No-Gi Grand Slams (FloGrappling, 4 stars): Euros (M2), Brasileiro
 ##   (M5), Pan (M9); Worlds (M12, 7 stars);
-## - ADCC (FloGrappling): odd years Trials in M3/M6/M9/M11, even years the
-##   World Championship in M8 (16-man bracket, needs qualification);
-## - ONE and UFC BJJ main cards: invite only or under contract.
-## Playable now: IBJJF (points ruleset, IBJJF hall) and UFC BJJ (bowl). ADCC
-## and ONE rulesets are not built yet: their events show as "RULESET IN
-## DEVELOPMENT" and cannot be entered. Open cities, weeks and fees are proto.
+## - UFC BJJ main cards (even months): invite only or under contract.
+## On the calendar: IBJJF (points ruleset, IBJJF hall) and UFC BJJ (bowl),
+## ENABLED_ORGS. The spec's ADCC (Trials / Worlds) and ONE cards are built
+## below but filtered out until their rulesets exist. Open cities, weeks and
+## fees are proto.
 ## Example: CareerCalendar.events_in(2026, 3)[0].name -> "IBJJF RIO NO-GI OPEN"
 
 const OPEN_CITIES: PackedStringArray = [
@@ -29,6 +28,13 @@ const ADCC_WORLDS_MONTH: int = 8
 ## The career's home city: local events need no travel.
 const HOME_CITY: String = "Rio"
 const PLAYABLE_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ"]
+## Organizations on the calendar. ADCC and ONE are out for now (operator
+## 29/11/2026: "tire do modo carreira por enquanto ADCC e One Championship");
+## their event builders stay for when the rulesets exist.
+const ENABLED_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ"]
+## Artwork of the IBJJF events (operator's banners, assets/career/events).
+const EVENT_ART_DIR: String = "res://assets/career/events/"
+const GRAND_SLAM_ART: Dictionary = {2: "ibjjf_euros", 5: "ibjjf_brasileiros", 9: "ibjjf_pans", 12: "ibjjf_worlds"}
 
 
 class CareerEvent:
@@ -70,8 +76,18 @@ static func events_in(year: int, month: int) -> Array[CareerEvent]:
 	if adcc != null:
 		events.append(adcc)
 	events.append(_card(year, month, "ONE" if month % 2 == 1 else "UFC BJJ"))
+	events = events.filter(func(event: CareerEvent) -> bool: return event.org in ENABLED_ORGS)
 	events.sort_custom(func(a: CareerEvent, b: CareerEvent) -> bool: return a.week < b.week)
 	return events
+
+
+static func art_path(event: CareerEvent) -> String:
+	## Banner of an IBJJF event ("" for the other organizations).
+	if event.org != "IBJJF":
+		return ""
+	if event.stars >= 4:
+		return EVENT_ART_DIR + str(GRAND_SLAM_ART.get(event.month, "ibjjf_open")) + ".png"
+	return EVENT_ART_DIR + "ibjjf_open.png"
 
 
 static func event_by_id(event_id: String) -> CareerEvent:

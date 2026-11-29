@@ -188,6 +188,13 @@ func _test_arena_bout() -> void:
 	_expect(is_equal_approx(OctagonBoundary.apothem_m, IbjjfAreaExit.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M), "hard limit past the yellow band")
 	_check_square_area()
 	await _check_center_restart(arena)
+	var named: GrapplingArena = GrapplingArena.new()
+	named.ruleset = "ibjjf_grand_slam"
+	named.event_title = "IBJJF EUROPEAN NO-GI"
+	named.event_art = "res://assets/career/events/ibjjf_euros.png"
+	_expect(named.event_rules().event_title == "IBJJF EUROPEAN NO-GI" and named.event_rules().event_art.ends_with("ibjjf_euros.png"), "a career event names the bout and brings its poster")
+	_expect(arena.event_rules().event_title == BoutRules.named("ibjjf_grand_slam").event_title, "without a career event the ruleset's title stays")
+	named.free()
 	var board: IbjjfScoreboardHud = arena.ibjjf_scoreboard
 	_expect(board != null and "PAN NO-GI" in board.banner_label.text and "MAT 08" in board.banner_label.text, "event banner with the mat")
 	_expect(board.stream_label.text == "FLO | GRAPPLING" and board.watermark.texture != null, "FloGrappling pill and watermark")
@@ -260,6 +267,23 @@ func _check_hall_details(arena: GrapplingArena, hall: Node) -> void:
 	_check_mat_panels(hall)
 	var bouts: IbjjfBackgroundBouts = hall.get_node_or_null("LutasFundo") as IbjjfBackgroundBouts
 	_expect(bouts != null and bouts.pairs.size() == 4, "four simulated bouts")
+	var cheap: int = 0
+	var meshes: Array[Node] = bouts.find_children("*", "MeshInstance3D", true, false)
+	for mesh: Node in meshes:
+		var surface: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D
+		cheap += 1 if surface != null and surface.shading_mode == BaseMaterial3D.SHADING_MODE_PER_VERTEX and not surface.normal_enabled else 0
+	_expect(cheap > 20 and is_equal_approx((meshes[0] as MeshInstance3D).lod_bias, IbjjfBackgroundBouts.BACKGROUND_LOD_BIAS), "background fighters and referees drawn with cheap materials")
+	var main_skin: StandardMaterial3D = null
+	for mesh: Node in arena.fighter_a.find_children("*", "MeshInstance3D", true, false):
+		if (mesh as MeshInstance3D).material_override is StandardMaterial3D:
+			main_skin = (mesh as MeshInstance3D).material_override as StandardMaterial3D
+	_expect(main_skin != null and main_skin.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL, "the main fighters keep the full material")
+	var pricey: StandardMaterial3D = StandardMaterial3D.new()
+	pricey.normal_enabled = true
+	pricey.rim_enabled = true
+	pricey.albedo_color = Color.RED
+	var copy: StandardMaterial3D = IbjjfBackgroundBouts.cheap_copy(pricey)
+	_expect(copy != pricey and copy.albedo_color == Color.RED and not copy.rim_enabled and pricey.normal_enabled, "cheap_copy keeps the colour and leaves the source alone")
 	var moved: bool = false
 	for frame: int in range(900):
 		bouts._process(1.0 / 30.0)
@@ -395,6 +419,13 @@ func _check_signage(hall: Node) -> void:
 	for spot: Array in brands:
 		_expect(ResourceLoader.exists(str(spot[2])), "brand logo exists: " + str(spot[2]).get_file())
 		_expect(absf((spot[0] as Vector3).x) > 29.0, "brand banner hangs on a side wall")
+	_expect(hall.find_children("Cartaz*", "Node3D", false, false).size() == IbjjfHallSignage.poster_spots().size(), "event posters (operator's IBJJF banner) on the back and front walls")
+	_expect(BoutRules.named("ibjjf_open").event_art.ends_with("ibjjf_open.png") and ResourceLoader.exists(BoutRules.named("ibjjf_grand_slam").event_art), "IBJJF rulesets carry their event artwork")
+	_expect(BoutRules.named("ufc_bjj").event_art.is_empty(), "no IBJJF poster for UFC BJJ")
+	var bare: Node3D = Node3D.new()
+	IbjjfHallSignage._build_posters(bare, "")
+	_expect(bare.get_child_count() == 0, "no poster hung without artwork")
+	bare.free()
 	_expect(IbjjfHallSignage.banner_spots().size() == 4, "federation, title and Zebra banners on the back and front walls")
 	_expect(hall.get_node_or_null("TelaLed") != null and hall.get_node_or_null("Podio") != null, "LED wall and podium")
 	_expect(hall.find_children("Saida*", "Node3D", false, false).size() == IbjjfHallSignage.exit_spots().size(), "exit doors")

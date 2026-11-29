@@ -42,7 +42,7 @@ const DEFAULT_EVENT_TITLE: String = "IBJJF NO-GI CHAMPIONSHIP"
 const LED_COLOR: Color = Color(1.0, 0.97, 0.92)  # ~5500 K
 
 
-static func build(event_title: String = DEFAULT_EVENT_TITLE) -> Node3D:
+static func build(event_title: String = DEFAULT_EVENT_TITLE, event_art: String = "") -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "IbjjfPavilion"
 	_build_floor(root)
@@ -50,7 +50,7 @@ static func build(event_title: String = DEFAULT_EVENT_TITLE) -> Node3D:
 	_build_walls(root)
 	_build_ceiling(root)
 	IbjjfPavilionProps.build(root)
-	IbjjfHallSignage.build(root, event_title)
+	IbjjfHallSignage.build(root, event_title, event_art)
 	IbjjfHallDressing.build(root)
 	IbjjfMatDetails.build(root)
 	IbjjfLighting.build(root)

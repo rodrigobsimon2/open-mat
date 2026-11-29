@@ -97,3 +97,35 @@ genericamente dentro do game".
 **Lacunas:** troféu e cinturão desenhados mas ainda sem tela que os use; as
 telas de luta do dia, resumo e balanço só ganharam as fontes e os ícones;
 navegação com o DualSense continua sem validação do operador.
+
+## Segunda passada (29/11/2026, pedido do operador)
+
+- **Sem ADCC e ONE por enquanto:** `CareerCalendar.ENABLED_ORGS` filtra o
+  calendário (os construtores dos eventos ficaram no código), a aba BUSINESS
+  mostra só IBJJF e UFC BJJ, a única oferta de contrato é a do UFC BJJ e o
+  cabeçalho diz `SEASON 2026`.
+- **Banners da IBJJF do operador** (`assets/career/events`, reduzidos de
+  `Downloads/logos/logo_out/ibjjf_banners`): cada evento IBJJF usa o seu
+  (Open, Europeu, Brasileiro, Pan, Mundial) no calendário, no inspetor, no HUB,
+  na chave, no carregamento e no resumo (`CareerCalendar.art_path`,
+  `CareerStyle.event_mark`); a arena recebe o nome e o cartaz do evento da
+  carreira (`GrapplingArena.event_title` / `event_art`).
+- **Dia de luta:** chave com caixas e letras maiores e ligações entre as
+  rodadas; faixa do evento (banner, cidade, transmissão, regras) acima do
+  adversário; resumo com banner, resultado, divisão e blocos de ganhos;
+  carregamento com o banner; balanço do mês com valores maiores.
+- **Divisões:** nas telas da IBJJF a divisão é a da federação
+  (`CafProfile.ibjjf_weight_class`, limites escritos de memória, não conferidos
+  no livro atual).
+- **EVENTS SHOWCASE:** só dois eventos, UFC BJJ Fight Night e IBJJF Rio No-Gi
+  Open.
+
+## Create a Fighter (29/11/2026)
+
+- **Categorias:** de cinco para nove (Bantamweight 135 a Super Heavyweight
+  300 lbs); o piso continua nos 135 lbs do registro original.
+- **Sobrenome e apelido:** o teclado na tela já trocava de campo com L1 / R1,
+  mas nada na tela indicava isso. Agora ele mostra os três campos com o ativo
+  marcado, tem a tecla `NEXT FIELD` e o painel avisa `□ EDIT NAMES`. Não
+  reproduzi uma falha de L1 / R1 no controle: se o operador apertava e não
+  trocava, isso continua sem explicação.

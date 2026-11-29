@@ -9,7 +9,7 @@ const PUNISHMENTS: PackedStringArray = [
 	"Former teammates in your bracket fight one AI level harder.",
 	"Tier 2 sponsors cut their offers by 25%.",
 	"Losses drain twice the hype.",
-	"Clear it: 24 straight months under one flag and 2 Grand Slams (or 1 ADCC) fought for it.",
+	"Clear it: 24 straight months under one flag and 2 Grand Slams fought for it.",
 ]
 
 var gym_id: String = ""

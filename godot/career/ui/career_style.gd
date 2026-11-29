@@ -187,6 +187,15 @@ static func org_mark(org: String, size: Vector2) -> Control:
 	return logo(str(entry["logo"]), size)
 
 
+static func event_mark(event: CareerCalendar.CareerEvent, size: Vector2) -> Control:
+	## The event's own banner (IBJJF artwork from the operator) or, without
+	## one, the organization's logo.
+	var art: String = CareerCalendar.art_path(event)
+	if art.is_empty():
+		return org_mark(event.org, size)
+	return logo(art, size)
+
+
 static func money(amount: int) -> String:
 	var digits: String = str(absi(amount))
 	var grouped: String = ""

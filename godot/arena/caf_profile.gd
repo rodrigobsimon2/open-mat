@@ -13,7 +13,7 @@ const NICKNAME_MAX: int = 32
 const HEIGHT_MIN_CM: int = 165
 const HEIGHT_MAX_CM: int = 228
 const WEIGHT_MIN_LBS: int = 135
-const WEIGHT_MAX_LBS: int = 265
+const WEIGHT_MAX_LBS: int = 300
 const COUNTRIES: PackedStringArray = ["br", "us", "ca", "gb", "jp"]
 const FACE_COUNT: int = 12
 ## Multipliers over the composed skin atlas, lightest to darkest.
@@ -33,13 +33,32 @@ const POINTS_PER_BOUT: int = 3
 const POINTS_PER_WIN: int = 2
 const POINTS_PER_SUBMISSION_WIN: int = 1
 const UPGRADE_COST_STEPS: PackedInt32Array = [70, 80, 90]
-## Upper limit (lbs) and label of each UFC BJJ division, lightest first.
+## Divisions of the fighter card (upper limit in lbs, name). Operator
+## 29/11/2026: "deixe com mais categorias de peso" (there were five, from
+## 155 lbs). The lower bound stays at the original's 135 lbs.
 const WEIGHT_CLASSES: Array = [
+	[135, "Bantamweight / 135 lbs"],
+	[145, "Featherweight / 145 lbs"],
 	[155, "Lightweight / 155 lbs"],
 	[170, "Welterweight / 170 lbs"],
 	[185, "Middleweight / 185 lbs"],
 	[205, "Light Heavyweight / 205 lbs"],
+	[225, "Cruiserweight / 225 lbs"],
 	[265, "Heavyweight / 265 lbs"],
+	[300, "Super Heavyweight / 300 lbs"],
+]
+## IBJJF No-Gi adult male divisions (upper limit in lbs, name), used on IBJJF
+## screens. Limits written from memory of the federation's table (not checked
+## against the current rulebook); Ultra Heavy has no upper limit.
+const IBJJF_CLASSES: Array = [
+	[136, "Light Feather"],
+	[149, "Feather"],
+	[162, "Light"],
+	[175, "Middle"],
+	[188, "Medium Heavy"],
+	[202, "Heavy"],
+	[215, "Super Heavy"],
+	[9999, "Ultra Heavy"],
 ]
 
 var first_name: String = "Open"
@@ -81,6 +100,19 @@ func weight_class() -> String:
 		if weight_lbs <= int(entry[0]):
 			return String(entry[1])
 	return String(WEIGHT_CLASSES[-1][1])
+
+
+func ibjjf_weight_class() -> String:
+	## Division name on IBJJF brackets and rankings. Example: 170 lbs -> "MIDDLE"
+	for entry: Array in IBJJF_CLASSES:
+		if weight_lbs <= int(entry[0]):
+			return String(entry[1]).to_upper()
+	return String(IBJJF_CLASSES[-1][1]).to_upper()
+
+
+func event_weight_class(org: String) -> String:
+	## The division as the organization names it.
+	return ibjjf_weight_class() if org == "IBJJF" else weight_class().to_upper()
 
 
 func weight_class_index() -> int:

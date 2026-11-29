@@ -41,7 +41,7 @@ func _build_menu() -> void:
 		_menu_button("CONTINUE", _continue)
 	_menu_button("NEW CAREER" + ("  (OVERWRITES SAVE)" if has_save else ""), _new_career)
 	_menu_button("BACK", _back)
-	menu_page.add_child(CareerStyle.wrap("Free Agent black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, UFC BJJ Opens, ADCC and invite-only cards. Every choice shows its cost before you confirm.", 20, CareerStyle.MUTED, 560.0))
+	menu_page.add_child(CareerStyle.wrap("Free Agent black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, UFC BJJ Opens and invite-only cards. Every choice shows its cost before you confirm.", 20, CareerStyle.MUTED, 560.0))
 
 
 func _menu_button(text: String, action: Callable) -> void:

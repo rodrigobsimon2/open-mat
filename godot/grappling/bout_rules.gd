@@ -58,6 +58,7 @@ const RULESETS: Dictionary = {
 		"venue": "ibjjf_mat",
 		"broadcast": "youtube",
 		"event_title": "IBJJF RIO NO-GI OPEN",
+		"event_art": "res://assets/career/events/ibjjf_open.png",
 		"mat_label": "MAT 08",
 	},
 	"ibjjf_grand_slam":
@@ -73,6 +74,7 @@ const RULESETS: Dictionary = {
 		"venue": "ibjjf_mat",
 		"broadcast": "flograppling",
 		"event_title": "IBJJF PAN NO-GI CHAMPIONSHIP",
+		"event_art": "res://assets/career/events/ibjjf_pans.png",
 		"mat_label": "MAT 08",
 	},
 }
@@ -101,6 +103,8 @@ var broadcast: String = "ufc_fight_pass"
 ## Broadcast banner text ("IBJJF PAN NO-GI CHAMPIONSHIP", "MAT 08").
 var event_title: String = ""
 var mat_label: String = ""
+## Poster of the event hung in its venue ("" = none).
+var event_art: String = ""
 
 
 func uses_points() -> bool:
@@ -127,4 +131,5 @@ static func named(ruleset: String) -> BoutRules:
 	rules.broadcast = str(data.get("broadcast", "ufc_fight_pass"))
 	rules.event_title = str(data.get("event_title", rules.title.to_upper()))
 	rules.mat_label = str(data.get("mat_label", ""))
+	rules.event_art = str(data.get("event_art", ""))
 	return rules

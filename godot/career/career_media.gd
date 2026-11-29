@@ -127,7 +127,11 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 static func contract_offers(state: CareerState, wins: int) -> Array[Dictionary]:
 	if not state.is_free_agent() or state.hype < CONTRACT_HYPE or wins < CONTRACT_WINS:
 		return []
-	return [UFC_OFFER.duplicate(), ONE_OFFER.duplicate()]
+	var offers: Array[Dictionary] = []
+	for offer: Dictionary in [UFC_OFFER, ONE_OFFER]:
+		if str(offer["org"]) in CareerCalendar.ENABLED_ORGS:
+			offers.append(offer.duplicate())
+	return offers
 
 
 static func sign_contract(state: CareerState, offer: Dictionary) -> void:
@@ -139,10 +143,19 @@ static func sign_contract(state: CareerState, offer: Dictionary) -> void:
 static func blocked_orgs(state: CareerState) -> PackedStringArray:
 	match str(state.active_contract.get("org", "")):
 		"UFC BJJ":
-			return PackedStringArray(["ADCC", "ONE"])
+			return enabled_only(PackedStringArray(["ADCC", "ONE"]))
 		"ONE":
-			return PackedStringArray(["UFC BJJ"])
+			return enabled_only(PackedStringArray(["UFC BJJ"]))
 	return PackedStringArray()
+
+
+static func enabled_only(orgs: PackedStringArray) -> PackedStringArray:
+	## Organizations of the list that are on the calendar (CareerCalendar.ENABLED_ORGS).
+	var kept: PackedStringArray = PackedStringArray()
+	for org: String in orgs:
+		if org in CareerCalendar.ENABLED_ORGS:
+			kept.append(org)
+	return kept
 
 
 static func interview_question(summary: CareerResults.Summary, event_name: String) -> String:

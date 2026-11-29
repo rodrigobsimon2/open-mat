@@ -9,7 +9,7 @@ extends CareerModal
 static func create(owner_hub: CareerHub) -> CareerRankingModal:
 	var modal: CareerRankingModal = CareerRankingModal.new()
 	var year: int = owner_hub.session.state.year
-	modal.setup(owner_hub, "%d–%d IBJJF NO-GI RANKING · BLACK BELT · %s" % [year, year + 1, owner_hub.session.profile.weight_class().to_upper()], 1000.0, CareerStyle.BLUE)
+	modal.setup(owner_hub, "%d–%d IBJJF NO-GI RANKING · BLACK BELT · %s" % [year, year + 1, owner_hub.session.profile.ibjjf_weight_class()], 1000.0, CareerStyle.BLUE)
 	return modal
 
 

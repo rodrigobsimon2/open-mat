@@ -297,7 +297,7 @@ func _next_event(event: CareerCalendar.CareerEvent, width: float) -> Control:
 	var weeks: int = session.weeks_until(event)
 	box.add_child(CareerStyle.label("NEXT EVENT · %s" % ("THIS WEEK" if weeks == 0 else "IN %d WEEKS" % weeks), 16, CareerStyle.AMBER, true))
 	var row: HBoxContainer = CareerStyle.hbox(12)
-	row.add_child(CareerStyle.org_mark(event.org, Vector2(90.0, 50.0)))
+	row.add_child(CareerStyle.event_mark(event, Vector2(96.0, 96.0)))
 	row.add_child(CareerStyle.wrap(event.name, 22, CareerStyle.TEXT, width - 110.0))
 	box.add_child(row)
 	var travel: String = str(session.state.registrations.get(event.id, "local"))
@@ -321,6 +321,7 @@ func _alerts() -> Array:
 		alerts.append(["DEBT %s · ENTRIES BLOCKED" % CareerStyle.money(state.cash), 3, CareerStyle.ALERT, "icon_money"])
 	elif state.week >= 3:
 		alerts.append(["RENT DUE IN %d WEEK%s" % [5 - state.week, "S" if state.week == 3 else ""], 3, CareerStyle.AMBER, "icon_money"])
-	if not CareerMedia.contract_offers(state, hub.session.career_wins()).is_empty():
-		alerts.append(["2 ORGANIZATION CONTRACT OFFERS", 3, CareerStyle.TEXT, "icon_contract"])
+	var offers: int = CareerMedia.contract_offers(state, hub.session.career_wins()).size()
+	if offers > 0:
+		alerts.append(["%d ORGANIZATION CONTRACT OFFER%s" % [offers, "" if offers == 1 else "S"], 3, CareerStyle.TEXT, "icon_contract"])
 	return alerts

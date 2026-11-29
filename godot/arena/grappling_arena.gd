@@ -41,6 +41,10 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 ## Career fight day: share of the blue fighter's stamina ceiling at the bell
 ## (CareerWeek.stamina_ceiling); 1.0 outside the career.
 @export_range(0.4, 1.0) var starting_ceiling: float = 1.0
+## Career event being fought: its name and poster replace the ruleset's
+## generic ones on the scoreboard and in the venue ("" = keep the ruleset's).
+@export var event_title: String = ""
+@export var event_art: String = ""
 ## Generic CAF characters (docs/modelos_genericos.md): no real roster fighter on the mat.
 const BLUE_CHARACTER: String = "fighter_blue"
 const ROUND_CUT_HOLD_SEC: float = 0.8
@@ -113,7 +117,7 @@ const HOLD_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourt
 func _ready() -> void:
 	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	EventVenue.install(self, BoutRules.named(ruleset))  # bowl (UFC BJJ) or IBJJF hall
+	EventVenue.install(self, event_rules())  # bowl (UFC BJJ) or IBJJF hall
 
 	grapple_anchor = Node3D.new()
 	grapple_anchor.name = "GrappleAnchor"
@@ -182,9 +186,19 @@ func _ready() -> void:
 		_ring_round(FightSfx.ROUND_START_CUE)
 
 
+func event_rules() -> BoutRules:
+	## The ruleset with this bout's event name and poster (career events).
+	var rules: BoutRules = BoutRules.named(ruleset)
+	if not event_title.is_empty():
+		rules.event_title = event_title
+	if not event_art.is_empty():
+		rules.event_art = event_art
+	return rules
+
+
 func _install_scoreboard() -> void:
 	## UFC BJJ broadcast graphic, or the IBJJF points board for points rulesets.
-	var rules: BoutRules = BoutRules.named(ruleset)
+	var rules: BoutRules = event_rules()
 	if not rules.uses_points():
 		scoreboard = ScoreboardHud.new()
 		$CanvasLayer.add_child(scoreboard)

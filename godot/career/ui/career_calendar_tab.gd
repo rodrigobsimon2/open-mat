@@ -37,7 +37,7 @@ func build() -> void:
 	month_label = CareerStyle.label("", 30, CareerStyle.TEXT, true)
 	title.add_child(month_label)
 	title.add_child(CareerStyle.label("R2", 18, CareerStyle.MUTED, true))
-	var legend: Label = CareerStyle.label("   IBJJF · UFC BJJ · ADCC · ONE   ·   WEIGHT DIVISION ONLY (NO OPEN CLASS)", 16, CareerStyle.MUTED, true)
+	var legend: Label = CareerStyle.label("   IBJJF · UFC BJJ   ·   WEIGHT DIVISION ONLY (NO OPEN CLASS)", 16, CareerStyle.MUTED, true)
 	title.add_child(legend)
 	left_stack.add_child(title)
 	_grid = CareerStyle.vbox(8)
@@ -126,10 +126,10 @@ func _event_card(event: CareerCalendar.CareerEvent, width: float) -> Button:
 	## [org mark] [name / city and stars / status tag] [stream mark]
 	var button: Button = CareerStyle.card_button(Vector2(width, WEEK_ROW_HEIGHT - 8.0))
 	var row: HBoxContainer = CareerStyle.hbox(18)
-	row.position = Vector2(18.0, 14.0)
-	row.size = Vector2(width - 36.0, WEEK_ROW_HEIGHT - 36.0)
+	row.position = Vector2(18.0, 10.0)
+	row.size = Vector2(width - 36.0, WEEK_ROW_HEIGHT - 28.0)
 	button.add_child(row)
-	row.add_child(CareerStyle.org_mark(event.org, Vector2(150.0, 110.0)))
+	row.add_child(CareerStyle.event_mark(event, Vector2(150.0, 132.0)))
 	var stack: VBoxContainer = CareerStyle.vbox(6)
 	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_child(CareerStyle.wrap(event.name, 24, CareerStyle.TEXT, 120.0))
@@ -186,7 +186,7 @@ func _inspect(event: CareerCalendar.CareerEvent) -> void:
 	if event == null:
 		return
 	var logos: HBoxContainer = CareerStyle.hbox(20)
-	logos.add_child(CareerStyle.org_mark(event.org, Vector2(200.0, 90.0)))
+	logos.add_child(CareerStyle.event_mark(event, Vector2(230.0, 230.0)))
 	logos.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[event.stream]["logo"]), Vector2(170.0, 70.0)))
 	_inspector.add_child(logos)
 	_inspector.add_child(CareerStyle.wrap(event.name, 30, CareerStyle.TEXT, width))

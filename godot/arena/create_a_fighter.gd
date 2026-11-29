@@ -401,13 +401,14 @@ func _build_preview() -> void:
 
 
 func _build_basic_panel() -> void:
-	var box: PanelContainer = TitlePresentation._card_box(Vector2(480.0, 400.0), BroadcastStyle.PANEL)
+	var box: PanelContainer = TitlePresentation._card_box(Vector2(480.0, 430.0), BroadcastStyle.PANEL)
 	box.position = Vector2(88.0, 150.0)
 	add_child(box)
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 10)
 	box.add_child(stack)
 	stack.add_child(_caption("BASIC INFO"))
+	stack.add_child(_caption("□  EDIT NAMES (FIRST · LAST · NICKNAME)", 16, Color(0.76, 0.78, 0.84)))
 	first_name_edit = _line_edit(stack, "FIRST NAME", profile.first_name, CafProfile.NAME_MAX)
 	last_name_edit = _line_edit(stack, "LAST NAME", profile.last_name, CafProfile.NAME_MAX)
 	nickname_edit = _line_edit(stack, "NICKNAME", profile.nickname, CafProfile.NICKNAME_MAX)

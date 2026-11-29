@@ -1,3 +1,25 @@
+# Retomada — ajustes do operador sobre IBJJF e carreira (29/11/2026, noite)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+| Pedido | O que foi feito | Onde ler |
+| --- | --- | --- |
+| Resolução; lutas de fundo com menos qualidade | A queda para 60% vinha da profundidade de campo do replay e do anúncio (nos dois eventos): desligada. Lutas de fundo com material barato | [arena_ibjjf.md](arena_ibjjf.md) |
+| EVENTS SHOWCASE com dois eventos | UFC BJJ Fight Night e IBJJF Rio No-Gi Open | [modo_carreira.md](modo_carreira.md#segunda-passada-29112026-pedido-do-operador) |
+| Regras que faltam | O operador considerou resolvido (sem animação de joelho na barriga; com colisão é difícil sair da área) | — |
+| Telas do dia de luta; banners da IBJJF | Chave, resumo, carregamento e balanço refeitos; banners nos eventos e cartazes no pavilhão | idem |
+| Tirar ADCC e ONE da carreira | Filtrados do calendário, dos contratos e dos textos | idem |
+| Create a Fighter | Nove categorias; sobrenome e apelido alcançáveis (`NEXT FIELD`) | [modo_carreira.md](modo_carreira.md#create-a-fighter-29112026) |
+
+**Testes:** `./tools/test` verde (252 Python; IBJJF 173, carreira 260, CAF 111). **Falta o operador jogar**: telas com
+o DualSense, o pós-luta sem desfoque e a troca de campo no teclado.
+
+**Lacunas:** sequência completa pós-luta só medida no bowl depois da mudança;
+limites das divisões IBJJF escritos de memória; `grappling_arena.gd` acima de
+500 linhas.
+
+---
+
 # Retomada — IBJJF e carreira "a finco" (29/11/2026, fim da tarde)
 
 Checkpoint mais recente; as seções abaixo são históricas.
