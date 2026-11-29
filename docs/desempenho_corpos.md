@@ -365,10 +365,20 @@ deles no clipe original:
 | Entrada da omoplata, quadros com mais de 7 cm | 85 de 190 | 40 de 190 |
 | Entrada do triângulo, quadros com mais de 7 cm | 35 de 140 | 29 de 140 |
 
+**Saltos depois da finalização e no lado espelhado (mesmo dia, depois):**
+
+| Defeito medido | Causa | Correção |
+| --- | --- | --- |
+| Lado espelhado: salto de 84 cm na emenda do loop | A captura da pose pegava o marcador interno do espelhamento ao vivo | `LiveMirror.suspend/resume` em `FighterRig.snapshot_world_pose` |
+| Vencedor empurrado 28 cm num quadro ao se levantar | Ele se levanta dentro do cilindro de colisão do outro e a separação resolvia tudo de uma vez | Passo máximo de 2 cm por quadro na separação do pós-luta (protótipo) |
+| Pé do vencedor salta 28 cm no meio da mistura | A mistura de poses escolhia o caminho mais curto da rotação a cada quadro e trocava de lado quando o alvo cruzava 180° | `FighterPoseBlend` escolhe o lado uma vez e o mantém (`continuous`, `mix`) |
+
+Maior deslocamento de junta por quadro no fim das finalizações: de 15–37 cm
+para 6–12 cm (lado canônico e espelhado).
+
 **Lacunas:** a entrada da omoplata ainda chega a 14 cm de sobreposição (tronco
-contra tronco não é tratado); ao terminar a finalização há um salto de 15 a
-28 cm quando o clipe de comemoração começa (cerimônia, suspensa pelo operador);
-o resultado em movimento precisa do olho do operador.
+contra tronco não é tratado); o resultado em movimento precisa do olho do
+operador.
 
 **Limites:**
 - tronco contra tronco não é tratado (membro contra membro passou a ser, com

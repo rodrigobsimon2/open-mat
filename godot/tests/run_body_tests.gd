@@ -24,6 +24,7 @@ func _run() -> void:
 	_test_twist_restore()
 	_test_shadow_budget()
 	_test_render_budget()
+	_test_pose_blend_keeps_its_side()
 	await _test_arena()
 	print("Godot body tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -234,6 +235,24 @@ func _test_cylinder_collision() -> void:
 		is_equal_approx(GrapplingArena.TRANSITION_BLEND_SEC, 16.0 / 60.0),
 		"original 16-frame link blend window (+0x6c40 = 16.0f at 60 fps)"
 	)
+	# Regression (29/11/2026): the post-bout separation shoved the winner 28 cm in a frame.
+	var slow_a: FighterRig = FighterRig.new()
+	var slow_b: FighterRig = FighterRig.new()
+	for rig: FighterRig in [slow_a, slow_b]:
+		root.add_child(rig)
+		rig.setup(Color.WHITE)
+	slow_b.global_position = Vector3(0.2, 0.0, 0.0)
+	var before: float = slow_a.global_position.distance_to(slow_b.global_position)
+	var moved: float = FighterSeparation.resolve(slow_a, slow_b, true, 0.02)
+	_expect(is_equal_approx(moved, 0.02), "a capped separation moves the pair 2 cm in the frame (%.3f m)" % moved)
+	_expect(
+		is_equal_approx(slow_a.global_position.distance_to(slow_b.global_position), before + 0.02),
+		"each fighter takes half of the capped step"
+	)
+	_expect(FighterSeparation.resolve(slow_a, slow_b, true) > 0.3, "without a cap the overlap is solved at once")
+	slow_a.free()
+	slow_b.free()
+
 
 
 func _test_referee_paths() -> void:
@@ -255,6 +274,39 @@ func _test_referee_paths() -> void:
 		Vector2(-3.0, 2.0), Vector2(3.0, 2.0), [Vector2(0.0, 0.0)], 0.75
 	)
 	_expect(clear.is_equal_approx(Vector2(1.0, 0.0)), "a clear path goes straight")
+
+
+func _test_pose_blend_keeps_its_side() -> void:
+	# Regression (29/11/2026): the blend took the shorter way again each frame
+	# and swapped sides when the target crossed 180 degrees from the start pose.
+	var flipped: Quaternion = Quaternion(0.0, 0.0, 0.0, -1.0)
+	_expect(FighterPoseBlend.continuous(flipped, Quaternion.IDENTITY).is_equal_approx(Quaternion.IDENTITY), "a rotation is rewritten on the reference's side")
+	var skeleton: Skeleton3D = Skeleton3D.new()
+	root.add_child(skeleton)
+	skeleton.add_bone("arm")
+	skeleton.add_bone("hand")
+	skeleton.set_bone_parent(1, 0)
+	skeleton.set_bone_rest(1, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.4, 0.0)))
+	skeleton.reset_bone_poses()
+	var blend: FighterPoseBlend = FighterPoseBlend.new()
+	blend.start(FighterPoseBlend.snapshot(skeleton), 100.0)
+	blend.apply(skeleton, 50.0)  # half way; the weight then barely moves
+	var last: Vector3 = Vector3.ZERO
+	var widest: float = 0.0
+	for step: int in range(41):
+		# The target arm swings from 160 to 200 degrees, through the opposite of the start.
+		skeleton.reset_bone_poses()  # as the player does: a fresh sample every frame
+		skeleton.set_bone_pose_rotation(0, Quaternion(Vector3.FORWARD, deg_to_rad(160.0 + step)))
+		blend.apply(skeleton, 0.001)
+		var hand: Vector3 = skeleton.get_bone_global_pose(1).origin
+		if step > 0:
+			widest = maxf(widest, hand.distance_to(last))
+		last = hand
+	_expect(widest < 0.02, "the blended hand moves smoothly while the target crosses 180 degrees (%.3f m in one frame)" % widest)
+	var scaled: Transform3D = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.03), Vector3.ZERO)
+	var kept: Transform3D = FighterPoseBlend.mix(scaled, scaled, Quaternion.IDENTITY, 0.5)
+	_expect(kept.basis.get_scale().is_equal_approx(Vector3.ONE * 1.03), "the model's scale survives the blend")
+	skeleton.free()
 
 
 func _test_render_budget() -> void:

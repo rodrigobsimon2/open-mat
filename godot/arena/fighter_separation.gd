@@ -52,13 +52,20 @@ static func cylinder_push(
 	return Vector3(dx * factor, 0.0, dz * factor)
 
 
-static func resolve(first: FighterRig, second: FighterRig, unlinked: bool) -> float:
+static func resolve(
+	first: FighterRig, second: FighterRig, unlinked: bool, max_step_m: float = INF
+) -> float:
 	## Push unlinked fighters apart with equal priority share (0.5 each);
 	## when linked in a paired grappling move (`unlinked == false`), collision is
 	## disabled (`0x82ba8618` -> `0x82754e60(model, 0)` and `0x82d6bc68` line 798).
 	if not unlinked:
 		return 0.0
-	var push: Vector3 = cylinder_push(center_for(first), center_for(second))
+	## max_step_m caps the move of one frame (prototype: after the bout the
+	## winner stands up inside the loser's cylinder and was shoved 28 cm in one
+	## frame, measured 29/11/2026; the original's own easing there is not read).
+	var push: Vector3 = cylinder_push(center_for(first), center_for(second)).limit_length(
+		max_step_m
+	)
 	if push == Vector3.ZERO:
 		return 0.0
 	var half: Vector3 = push * EQUAL_PRIORITY_SHARE

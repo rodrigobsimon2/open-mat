@@ -42,6 +42,9 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 const BLUE_CHARACTER: String = "fighter_blue"
 const ROUND_CUT_HOLD_SEC: float = 0.8
 const ROUND_CUT_FADE_SEC: float = 0.6
+## Most the post-bout body separation moves the pair apart in one frame.
+const POST_BOUT_SEPARATION_STEP_M: float = 0.02
+
 var round_cut: CanvasLayer = null
 var _round_cut_tween: Tween = null
 const RED_CHARACTER: String = "fighter_red"
@@ -224,7 +227,10 @@ func _separate_bodies() -> void:
 		(state_machine.current_state == "NEUTRAL" and not is_transitioning)
 		or (ceremony != null and ceremony.fighters_apart())
 	)
-	FighterSeparation.resolve(fighter_a, fighter_b, standing)
+	var after_bout: bool = ceremony != null and ceremony.fighters_apart()
+	FighterSeparation.resolve(
+		fighter_a, fighter_b, standing, POST_BOUT_SEPARATION_STEP_M if after_bout else INF
+	)
 
 
 func _clamp_fighters_above_tatame() -> void:

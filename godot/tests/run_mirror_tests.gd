@@ -137,7 +137,19 @@ func _test_live_mirror_matches_the_baked_clip() -> void:
 	rig.live_mirror.mark()
 	rig.pose_clip_at("HJ201_00_A", false, 0.4)
 	_expect(rig.live_mirror.was_sampled(), "a fresh sample is detected")
+	# Regression (29/11/2026): a snapshot taken between mark() and the sampling
+	# (the loop seam does that) must not see the sentinel.
+	rig.pose_clip_at("mirror/HJ201_00_A", false, 0.4)
+	var clean: Array[Transform3D] = rig.snapshot_world_pose()
+	rig.live_mirror.mark()
+	var marked: Array[Transform3D] = rig.snapshot_world_pose()
+	rig.live_mirror.was_sampled()
+	var apart: float = 0.0
+	for index: int in range(clean.size()):
+		apart = maxf(apart, clean[index].origin.distance_to(marked[index].origin))
+	_expect(apart < 0.0005, "a pose captured while marked is the visible pose (%.4f m apart)" % apart)
 	# In the arena loop the mirrored clip keeps moving and stays mirrored.
+	rig.pose_clip_at("HJ201_00_A", false, 0.0)
 	rig.play_clip("mirror/HJ201_00_A", false, 0.0)
 	rig.advance_pose(0.4)
 	rig.advance_pose(0.0)

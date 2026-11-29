@@ -63,6 +63,18 @@ func mark() -> void:
 	_marked = true
 
 
+func suspend() -> void:
+	## Take the sentinel off while somebody reads the pose (a snapshot taken at a
+	## loop seam caught it and the blend started 84 cm away, 29/11/2026).
+	if _marked:
+		skeleton.set_bone_pose_rotation(_sentinel, _held)
+
+
+func resume() -> void:
+	if _marked:
+		skeleton.set_bone_pose_rotation(_sentinel, SENTINEL)
+
+
 func was_sampled() -> bool:
 	## True when the player wrote a pose since mark(); otherwise the pose of the
 	## last frame (already mirrored) is put back untouched.

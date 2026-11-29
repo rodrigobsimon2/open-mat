@@ -87,12 +87,17 @@ func _on_animation_finished(anim_name: StringName) -> void:
 
 func snapshot_world_pose() -> Array[Transform3D]:
 	## Capture the visible pose before changing canonical clip coordinates.
-	## Twist bones are taken off first: the blend works on the clips' own pose.
-	if twist_bones == null:
-		return POSE_BLEND.snapshot(skeleton)
-	twist_bones.restore()
+	## Twist bones and the mirror's sentinel are taken off first: the blend
+	## works on the clips' own pose.
+	if live_mirror != null:
+		live_mirror.suspend()
+	if twist_bones != null:
+		twist_bones.restore()
 	var poses: Array[Transform3D] = POSE_BLEND.snapshot(skeleton)
-	twist_bones.apply()
+	if twist_bones != null:
+		twist_bones.apply()
+	if live_mirror != null:
+		live_mirror.resume()
 	return poses
 
 
