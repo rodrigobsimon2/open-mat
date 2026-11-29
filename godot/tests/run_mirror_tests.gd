@@ -20,7 +20,7 @@ func _run() -> void:
 	_test_sallaverry_keeps_mirrored_side()
 	_test_mount_keeps_mirrored_side()
 	_test_standing_resets_side()
-	_test_prebake_reachable_mirrors()
+	_test_live_mirror_matches_the_baked_clip()
 	print("Godot mirror tests: %d passed, %d failed" % [_passed, _failed])
 	_arena.free()
 	quit(1 if _failed > 0 else 0)
@@ -102,20 +102,44 @@ func _test_standing_resets_side() -> void:
 	_expect(_arena.turtle_side.side == 1, "standing footwork is canonical")
 
 
-func _test_prebake_reachable_mirrors() -> void:
-	## Both fighters' next mirrored clips are baked one role per frame while settled.
-	var prebake: MirrorPrebake = MirrorPrebake.new()
-	var side: TurtleSide = TurtleSide.new()
-	var routes: Dictionary = {"minor": {"clip": "HJ201_00"}, "sub": {"clip": "HJ250_00"}}
-	prebake.plan([routes], side)
-	_expect(prebake.pending() == 0, "canonical side needs no mirrors")
-	side.side = -1
-	prebake.plan([routes, {"minor": {"clip": "HJ201_00"}}], side)
-	_expect(prebake.pending() == 4, "two clips x two roles, duplicates merged")
-	var rigs: Array[FighterRig] = [_arena.fighter_a, _arena.fighter_b]
-	prebake.step(rigs)
-	_expect(prebake.pending() == 3 and _arena.fighter_b.has_clip("mirror/HJ201_00_A"), "one role baked per step for both rigs")
-	for _frame: int in range(3):
-		prebake.step(rigs)
-	_expect(prebake.pending() == 0 and _arena.fighter_a.has_clip("mirror/HJ250_00_B"), "queue drains in four frames")
-	_expect(not MirrorBaker.ensure_role(rigs, "mirror/HJ250_00", "B"), "baked roles are not redone")
+func _test_live_mirror_matches_the_baked_clip() -> void:
+	## The alias played with LiveMirror shows the pose the offline baker keys.
+	var rig: FighterRig = _arena.fighter_a
+	_expect(MirrorBaker.is_alias(rig, "mirror/HJ201_00_A"), "route clips are aliased when the arena loads")
+	_expect(not MirrorBaker.is_alias(rig, "HJ201_00_A"), "a canonical clip is not an alias")
+	_expect(not MirrorBaker.is_alias(rig, "mirror/no_such_clip_A"), "an unknown clip is not an alias")
+	MirrorBaker.alias_all(rig)  # picks up libraries installed after the arena's own call
+	_expect(MirrorBaker.alias_all(rig) == 0, "aliasing everything twice adds nothing the second time")
+	_expect(not MirrorBaker.ensure_role([rig], "mirror/HJ250_00", "B"), "aliased roles are not redone")
+	var baked: Animation = MirrorBaker.bake(rig, "HJ201_00_A")
+	var reference: AnimationLibrary = MirrorBaker._library(rig)
+	reference.add_animation("baked_reference_A", baked)
+	rig.position = Vector3.ZERO
+	rig.rotation = Vector3.ZERO
+	var worst: float = 0.0
+	for time: float in [0.0, 0.4, 0.9, baked.length]:
+		rig.pose_clip_at("mirror/baked_reference_A", false, time)
+		var expected: Array[Vector3] = []
+		for bone: int in rig.live_mirror.written:
+			expected.append(rig.skeleton.get_bone_global_pose(bone).origin)
+		rig.pose_clip_at("mirror/HJ201_00_A", false, time)
+		for index: int in range(expected.size()):
+			var bone: int = rig.live_mirror.written[index]
+			worst = maxf(worst, rig.skeleton.get_bone_global_pose(bone).origin.distance_to(expected[index]))
+	_expect(worst < 0.005, "live mirror and baked mirror agree on every keyed bone (%.4f m apart at most)" % worst)
+	reference.remove_animation("baked_reference_A")
+	# A pose the player does not sample again must not be mirrored twice.
+	rig.pose_clip_at("mirror/HJ201_00_A", false, 0.4)
+	var hand: Vector3 = rig.get_bone_world_position("Bip L Hand")
+	rig.live_mirror.mark()
+	_expect(not rig.live_mirror.was_sampled(), "no sampling since the mark: nothing to mirror")
+	_expect(rig.get_bone_world_position("Bip L Hand").distance_to(hand) < 0.0005, "the held pose is put back as it was")
+	rig.live_mirror.mark()
+	rig.pose_clip_at("HJ201_00_A", false, 0.4)
+	_expect(rig.live_mirror.was_sampled(), "a fresh sample is detected")
+	# In the arena loop the mirrored clip keeps moving and stays mirrored.
+	rig.play_clip("mirror/HJ201_00_A", false, 0.0)
+	rig.advance_pose(0.4)
+	rig.advance_pose(0.0)
+	_expect(rig.plays_live_mirror(), "the rig knows it plays an alias")
+	_expect(rig.get_bone_world_position("Bip L Hand").distance_to(hand) < 0.02, "advancing through the rig gives the same mirrored pose (%.3f m)" % rig.get_bone_world_position("Bip L Hand").distance_to(hand))

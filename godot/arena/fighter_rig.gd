@@ -34,6 +34,9 @@ var pose_blend: FighterPoseBlend = POSE_BLEND.new()
 var foot_lock: FootLock = null  # standing footwork only; see FootLock.active()
 var walk_layer: DirectionalWalk = null  # original walk cycles over the standing idle
 var twist_bones: TwistBones = null  # spreads limb roll over the unkeyed twist bones
+var live_mirror: LiveMirror = null  # mirrors the sampled pose of "mirror/" aliases
+var _mirror_checked: StringName = &""
+var _mirror_live: bool = false
 var hand_poses: HandPoses = null  # original finger poses named by clip event 52
 var _advancing_pose: bool = false
 var _completed_clip: String = ""
@@ -70,6 +73,7 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 		twist_bones = TwistBones.new(skeleton)
 		hand_poses = HandPoses.new(self)
 		pose_blend.bones = keyed_bones()
+		live_mirror = LiveMirror.new(skeleton, pose_blend.bones)
 
 
 func _on_animation_finished(anim_name: StringName) -> void:
@@ -103,6 +107,9 @@ func advance_pose(delta: float) -> void:
 	_advancing_pose = true
 	if twist_bones != null:
 		twist_bones.restore()
+	var mirrored: bool = plays_live_mirror()
+	if mirrored:
+		live_mirror.mark()
 	# Only the ~143 never-keyed helper bones (fat, twist, fingers, face) return to
 	# rest each frame, so an interrupted blend/mirror cannot leave them displaced.
 	# Keyed bones keep their pose: a finished one-shot is not re-applied by the
@@ -110,6 +117,8 @@ func advance_pose(delta: float) -> void:
 	for bone: int in helper_bones:
 		skeleton.reset_bone_pose(bone)
 	animation_cycle.advance(self, delta)
+	if mirrored and live_mirror.was_sampled():
+		live_mirror.apply()
 	pose_blend.apply(skeleton, delta)
 	if walk_layer != null:
 		walk_layer.apply(delta)
@@ -176,6 +185,18 @@ func play_clip(clip_name: String, looped: bool = true, blend_sec: float = 0.22) 
 	return true
 
 
+func plays_live_mirror() -> bool:
+	## True while the assigned clip is a "mirror/<clip>" alias of the canonical
+	## clip (MirrorBaker.alias): the sampled pose is then mirrored each frame.
+	if live_mirror == null or anim_player == null:
+		return false
+	var clip: StringName = anim_player.assigned_animation
+	if clip != _mirror_checked:
+		_mirror_checked = clip
+		_mirror_live = MirrorBaker.is_alias(self, String(clip))
+	return _mirror_live
+
+
 func current_clip() -> String:
 	return String(anim_player.assigned_animation) if anim_player != null else ""
 
@@ -197,6 +218,8 @@ func pose_clip_at(clip_name: String, looped: bool, time_sec: float) -> void:
 	anim_player.play(clip_name, 0.0)
 	anim_player.seek(time_sec, true)
 	_suppress_finished = false
+	if plays_live_mirror():
+		live_mirror.apply()
 
 
 func restart_blended(clip_name: String, looped: bool, blend_sec: float) -> void:

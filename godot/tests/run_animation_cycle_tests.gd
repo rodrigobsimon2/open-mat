@@ -17,6 +17,7 @@ func _run() -> void:
 	_test_native_window(rig)
 	_test_partner_window(opponent)
 	_test_one_shot_clip(rig)
+	_test_finished_one_shot_holds_its_pose(rig)
 	_test_wrap_inside_window(rig)
 	_test_step_seam_is_blended(rig)
 	_test_invalid_delta_ignored(rig)
@@ -70,6 +71,28 @@ func _test_one_shot_clip(rig: FighterRig) -> void:
 	rig.play_clip("AA220_00_A", true, 0.0)
 	_expect(not cycle.native_window, "step ending in event 2 has no authored loop window")
 	_expect(cycle.enabled, "step repetition is a prototype adaptation")
+
+
+func _test_finished_one_shot_holds_its_pose(rig: FighterRig) -> void:
+	# Regression (29/11/2026): a stopped player was still advanced every frame,
+	# 1.3 to 1.8 ms per rig; the held pose must stay exactly as the clip left it.
+	rig.play_clip("HA000_00_A", false, 0.0)
+	var length: float = rig.anim_player.get_animation("HA000_00_A").length
+	for _step: int in range(8):
+		rig.advance_pose(length / 6.0)
+	_expect(not rig.anim_player.is_playing(), "the one-shot has finished")
+	var hand: Vector3 = rig.get_bone_world_position("Bip L Hand")
+	var pelvis: Vector3 = rig.get_bone_world_position("Bip Pelvis")
+	for _step: int in range(5):
+		rig.advance_pose(1.0 / 60.0)
+	_expect(
+		rig.get_bone_world_position("Bip L Hand").distance_to(hand) < 0.0005
+		and rig.get_bone_world_position("Bip Pelvis").distance_to(pelvis) < 0.0005,
+		"a finished one-shot keeps its last pose while nothing else plays"
+	)
+	rig.play_clip("HA000_00_A", true, 0.0)
+	rig.advance_pose(0.2)
+	_expect(rig.anim_player.is_playing(), "the next clip plays normally afterwards")
 
 
 func _test_wrap_inside_window(rig: FighterRig) -> void:

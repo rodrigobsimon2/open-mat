@@ -1,9 +1,12 @@
 class_name MirrorBaker
 extends RefCounted
-## Bakes "mirror/<clip>" on first use for any paired clip, with the same exact
-## per-frame anatomical reflection as tools/build_turtle_side_library.gd. The
-## original mirrors any animation by side (0x82e98138/0x82d70ff8); a rigid pair
-## fit cannot. Baking runs on a hidden helper rig, never on the visible pose.
+## Provides "mirror/<clip>" for any paired clip. The original mirrors any
+## animation by side (0x82e98138/0x82d70ff8); a rigid pair fit cannot.
+## At run time the mirror is an alias: the canonical Animation registered under
+## the mirror name, whose sampled pose FighterRig mirrors live (LiveMirror).
+## bake() keeps the exact per-frame reflection for the offline library
+## (tools/build_turtle_side_library.gd) and as the reference in tests; baking
+## during the fight cost 203 ms for a 2.4 s clip (measured 29/11/2026).
 ## Example: MirrorBaker.ensure([fighter_a, fighter_b], "mirror/HG206_00")
 
 const PREFIX: String = "mirror/"
@@ -21,12 +24,46 @@ static func ensure(rigs: Array[FighterRig], base: String) -> void:
 static func ensure_role(rigs: Array[FighterRig], base: String, role: String) -> bool:
 	## Bake one track of "mirror/<clip>"; true only when work was done.
 	var canonical: String = base.trim_prefix(PREFIX)
-	if rigs.is_empty() or not base.begins_with(PREFIX) or rigs[0].has_clip(base + "_" + role) or not rigs[0].has_clip(canonical + "_" + role):
+	if (
+		rigs.is_empty()
+		or not base.begins_with(PREFIX)
+		or rigs[0].has_clip(base + "_" + role)
+		or not rigs[0].has_clip(canonical + "_" + role)
+	):
 		return false
-	var baked: Animation = bake(rigs[0], canonical + "_" + role)
 	for rig: FighterRig in rigs:
-		_library(rig).add_animation(canonical + "_" + role, baked)
+		alias(rig, canonical + "_" + role)
 	return true
+
+
+static func alias(rig: FighterRig, clip: String) -> void:
+	## Register the canonical clip itself as "mirror/<clip>".
+	_library(rig).add_animation(clip, rig.anim_player.get_animation(clip))
+
+
+static func is_alias(rig: FighterRig, clip: String) -> bool:
+	## True for a "mirror/<clip>" that is the canonical Animation, not a baked one.
+	## Example: is_alias(rig, "mirror/HG206_00_A") -> true after ensure()
+	if not clip.begins_with(PREFIX) or not rig.has_clip(clip):
+		return false
+	var canonical: String = clip.trim_prefix(PREFIX)
+	return (
+		rig.has_clip(canonical)
+		and rig.anim_player.get_animation(clip) == rig.anim_player.get_animation(canonical)
+	)
+
+
+static func alias_all(rig: FighterRig) -> int:
+	## Alias every paired clip the mirror library does not hold yet, in one go
+	## at load time: each later addition would make the player rebuild its
+	## track cache mid-fight. Returns how many were added.
+	var added: int = 0
+	for clip: String in rig.list_clip_names():
+		var paired: bool = clip.ends_with("_A") or clip.ends_with("_B")
+		if paired and not ("/" in clip) and not rig.has_clip(PREFIX + clip):
+			alias(rig, clip)
+			added += 1
+	return added
 
 
 static func bake(source_rig: FighterRig, clip: String) -> Animation:
@@ -57,7 +94,9 @@ static func animated_bones(skeleton: Skeleton3D, animation: Animation) -> Packed
 	var bones: Dictionary = {}
 	for track: int in range(animation.get_track_count()):
 		var path: NodePath = animation.track_get_path(track)
-		var bone: int = skeleton.find_bone(String(path.get_subname(0))) if path.get_subname_count() else -1
+		var bone: int = (
+			skeleton.find_bone(String(path.get_subname(0))) if path.get_subname_count() else -1
+		)
 		if bone >= 0:
 			bones[bone] = true
 			bones[maxi(skeleton.find_bone(PairedMotionMirror.opposite_bone(skeleton.get_bone_name(bone))), bone)] = true
@@ -91,7 +130,13 @@ static func _empty_clip(skeleton: Skeleton3D, length: float, bones: PackedInt32A
 	return result
 
 
-static func _insert_pose(animation: Animation, skeleton: Skeleton3D, time: float, bones: PackedInt32Array) -> void:
+static func _insert_pose(
+	animation: Animation, skeleton: Skeleton3D, time: float, bones: PackedInt32Array
+) -> void:
 	for index: int in range(bones.size()):
-		animation.position_track_insert_key(index * 2, time, skeleton.get_bone_pose_position(bones[index]))
-		animation.rotation_track_insert_key(index * 2 + 1, time, skeleton.get_bone_pose_rotation(bones[index]))
+		animation.position_track_insert_key(
+			index * 2, time, skeleton.get_bone_pose_position(bones[index])
+		)
+		animation.rotation_track_insert_key(
+			index * 2 + 1, time, skeleton.get_bone_pose_rotation(bones[index])
+		)

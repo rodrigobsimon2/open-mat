@@ -93,7 +93,6 @@ var blue_track: String = "A"
 var _clip_track: String = "A"
 var _pending_track: String = "A"
 var opponent: OpponentDriver
-var mirror_prebake: MirrorPrebake = MirrorPrebake.new()
 ## Who started the running transition / the current submission hold.
 var transition_by_red: bool = false
 var submission_by_red: bool = false
@@ -133,6 +132,8 @@ func _ready() -> void:
 	for library: String in ExtraMotion.LIBRARY_PATHS:
 		ExtraMotion.install(fighter_a, library)
 		ExtraMotion.install(fighter_b, library)
+	MirrorBaker.alias_all(fighter_a)  # after every library: no additions mid-fight
+	MirrorBaker.alias_all(fighter_b)
 
 	state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
 	state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
@@ -180,8 +181,6 @@ func _physics_process(delta: float) -> void:
 		_poll_controls(delta)
 	if opponent_ai and not interval and not in_intro:
 		opponent.tick(delta)
-	if not is_transitioning and not in_intro:
-		mirror_prebake.step([fighter_a, fighter_b])
 	if ceremony != null and ceremony.replaying():
 		ceremony.step_replay(delta)  # recorded poses replace sampling and contact
 	else:
@@ -568,7 +567,6 @@ func _enter_idle_state(new_state: String) -> void:
 		# AA000_00 places Fighter B exactly 1.0 m ahead; footwork offsets start from there.
 		stand_dist_m = 1.0
 	_play_paired_aligned(idle_base, true, false, blue_track)
-	mirror_prebake.plan([routes_for(new_state), routes_for_red(new_state)], turtle_side)
 
 
 func _apply_footwork_motion(ls: Vector2, delta: float) -> void:

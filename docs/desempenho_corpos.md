@@ -466,6 +466,28 @@ rota tocada duas vezes, pior quadro de cada trecho:
 Agora os 75 sons do catálogo são pedidos em segundo plano quando a arena abre
 (`FightSfx._request_all`, `ResourceLoader.load_threaded_request`).
 
+**Posição espelhada: fim do "assar" na hora.** Com a posição do lado
+espelhado, `MirrorBaker` gerava uma cópia espelhada do clipe no primeiro uso:
+203 ms para um clipe de 2,4 s (os dois papéis), com 189 clipes de rota nessa
+situação (317 s de animação por papel); a pré-geração fazia um papel por
+quadro, ou seja, vários quadros seguidos de ~100 ms. Agora `mirror/<clipe>` é o
+próprio clipe canônico registrado com esse nome (`MirrorBaker.alias_all`, na
+carga da arena) e `LiveMirror` (`godot/arena/live_mirror.gd`) espelha a pose
+amostrada a cada quadro, só nos ossos com chave. A pose ao vivo difere da
+assada em menos de 5 mm (teste). `MirrorPrebake` saiu; `MirrorBaker.bake` ficou
+para a biblioteca offline e como referência nos testes.
+
+**AnimationPlayer parado.** Avançar um `AnimationPlayer` cujo clipe já terminou
+custa 1,3 a 1,8 ms por lutador a cada quadro. Depois de uma finalização os
+cornermen e os lutadores ficam nesse estado: o script passava de 17 ms por
+quadro. `AnimationCycle.advance` agora não avança um player parado.
+
+| Fase depois da finalização (script por quadro, headless) | Antes | Depois |
+| --- | --- | --- |
+| Separação | 12,4 ms | 3,1 ms |
+| Comemoração | 21,2 ms | 2,4 ms |
+| Replay | 19,2 ms | 1,8 ms |
+
 **Lacunas:** as medições no Windows variam muito entre execuções (o notebook
-esquenta: 14 ms viram 22 ms); com a posição espelhada, `MirrorBaker` ainda
-assa clipes durante a luta (até 9 ms por quadro de script).
+esquenta: 14 ms viram 22 ms); o espelhamento ao vivo foi conferido em capturas
+paradas (montada e meia-guarda) e pelos testes, não em movimento.
