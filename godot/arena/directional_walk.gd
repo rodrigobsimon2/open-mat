@@ -22,6 +22,10 @@ const FIGHTER_CLIP_FORMAT: String = "AK100_%02d_A"
 const FIGHTER_CYCLE_SEC: float = 45.0 / 60.0
 const DIRECTIONS: int = 8
 const FADE_SEC: float = 0.2
+## How fast the walk direction swings to a new one: 8 sectors are a full turn,
+## so 8 per second is 360 degrees per second (a reversal takes half a second;
+## at 16 the feet still moved 17 cm in a frame, at 8 they stay under 13).
+const AIM_SECTORS_PER_SEC: float = 8.0
 const ROOT_BONE: String = "Bip"
 
 var rig: FighterRig
@@ -39,6 +43,8 @@ var fraction: float = 0.0
 var _clips: Array[WalkClip] = []
 var _root_bone: int = -1
 var _driven: bool = false
+var _sector: float = 0.0
+var _was_moving: bool = false
 
 
 class WalkClip:
@@ -71,13 +77,30 @@ func _init(
 		_clips.append(_read_clip(rig.anim_player.get_animation(name)))
 
 
+static func sector_of(local_direction: Vector2) -> float:
+	## Direction as a position among the eight clips: 0 = ahead, 2 = his right
+	## side clip ... up to 8 (exclusive). Example: sector_of(Vector2(0, 1)) -> 0.0
+	return fposmod(-atan2(local_direction.x, local_direction.y) * 4.0 / PI, 8.0)
+
+
 static func sector_mix(local_direction: Vector2) -> Vector3:
 	## Clip pair and eased fraction for a direction in the fighter's own frame
 	## (x = his left, y = forward). Returns (first clip, second clip, fraction).
 	## Example: sector_mix(Vector2(0, 1)) -> (0, 1, 0): straight ahead, AK100_00.
-	var turns: float = fposmod(-atan2(local_direction.x, local_direction.y) * 4.0 / PI, 8.0)
-	var first: int = int(turns) & 7
-	return Vector3(first, (first + 1) & 7, ease_fraction(turns - floorf(turns)))
+	return mix_at(sector_of(local_direction))
+
+
+static func mix_at(sector: float) -> Vector3:
+	## (first clip, second clip, eased fraction) at a position among the clips.
+	var first: int = int(sector) & 7
+	return Vector3(first, (first + 1) & 7, ease_fraction(sector - floorf(sector)))
+
+
+static func turned_sector(current: float, wanted: float, max_step: float) -> float:
+	## `current` moved towards `wanted` the short way round the eight clips, by
+	## at most `max_step`. Example: turned_sector(7.5, 0.5, 0.4) -> 7.9
+	var difference: float = fposmod(wanted - current + 4.0, 8.0) - 4.0
+	return fposmod(current + clampf(difference, -max_step, max_step), 8.0)
 
 
 static func ease_fraction(t: float) -> float:
@@ -105,9 +128,11 @@ func advance(world_direction: Vector3, strength: float, delta: float) -> Vector3
 	weight = move_toward(weight, traction if walking else 0.0, delta / FADE_SEC)
 	if not moving():
 		cycle_time = 0.0
+		_was_moving = false
 		return Vector3.ZERO
 	if walking:
-		_aim(world_direction)
+		_aim(world_direction, delta)
+	_was_moving = true
 	var rate: float = strength if walking else 1.0
 	cycle_time = fposmod(cycle_time + delta * rate, cycle_sec)
 	return _frame_basis() * _blended_velocity() * (weight * rate * delta)
@@ -154,8 +179,16 @@ func speed_towards(world_direction: Vector3) -> float:
 	return _clips[int(mix.x)].velocity.lerp(_clips[int(mix.y)].velocity, mix.z).length()
 
 
-func _aim(world_direction: Vector3) -> void:
-	var mix: Vector3 = sector_mix(_local(world_direction))
+func _aim(world_direction: Vector3, delta: float) -> void:
+	## The walk direction swings round to the stick's instead of switching: a
+	## change from "back" to a diagonal swapped the clip pair in one frame and
+	## both feet jumped 61 cm (measured 29/11/2026). From a standstill it starts
+	## in the asked direction at once. Prototype rate; the original's is not read.
+	var wanted: float = sector_of(_local(world_direction))
+	_sector = (
+		turned_sector(_sector, wanted, AIM_SECTORS_PER_SEC * delta) if _was_moving else wanted
+	)
+	var mix: Vector3 = mix_at(_sector)
 	first_clip = int(mix.x)
 	second_clip = int(mix.y)
 	fraction = mix.z

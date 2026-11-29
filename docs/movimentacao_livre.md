@@ -103,3 +103,19 @@ Teste `godot/tests/run_frame_continuity_tests.gd`: sequência real (andar,
 clinch, transições, finalizações, saídas) com no máximo 0,30 m por quadro por
 osso; pior caso medido 0,18 m (pulo autoral do flying armbar). Com o reset
 total reintroduzido, o teste mede saltos de 0,5–1,3 m na emenda do idle.
+
+## Troca de direção sem salto (29/11/2026)
+
+**Medido** (24 s de movimentação livre com trocas de direção a cada 1,8 s, sem
+janela): ao passar de "para trás" para uma diagonal, os dois pés do lutador
+saltavam 61 cm num único quadro e a mão 24 cm. O par de clipes da caminhada
+(`sector_mix`) trocava de uma vez quando a direção do analógico mudava.
+
+**Aplicado:** a direção da caminhada gira até a pedida pelo caminho mais curto,
+a 360° por segundo (`DirectionalWalk.turned_sector`, `AIM_SECTORS_PER_SEC`);
+saindo do parado ela começa direto na direção pedida. Depois: pés a no máximo
+12,6 cm por quadro (o próprio passo), mão 8,8 cm.
+
+**Protótipo:** a taxa de giro. Como o original suaviza a direção não foi lido;
+`0x82e47bf8` só dá a curva dentro de um setor.
+

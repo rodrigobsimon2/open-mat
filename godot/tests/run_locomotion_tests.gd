@@ -25,6 +25,7 @@ func _run() -> void:
 	_test_stick_separation()
 	_test_sector_mix()
 	_test_walk_cycles()
+	_test_walk_direction_change()
 	_test_foot_lock()
 	_test_no_helper_bone_drift()
 	_test_wall_contacts()
@@ -155,6 +156,37 @@ func _test_walk_cycles() -> void:
 		_step(Vector2.LEFT)
 	_expect(_arena._fighter_distance_m() < StandingLocomotion.BODY_DISTANCE_M + 0.05, "LS into the opponent: stopped at his body")
 	_expect(walk.weight < 0.35, "held by the opponent: the walk cycle fades instead of marching in place (%.2f)" % walk.weight)
+
+
+func _test_walk_direction_change() -> void:
+	# Regression (29/11/2026): changing the stick from "back" to a diagonal
+	# swapped the walk clips in one frame and both feet jumped 61 cm.
+	_expect(is_equal_approx(DirectionalWalk.sector_of(Vector2(0.0, 1.0)), 0.0), "straight ahead is sector 0")
+	_expect(is_equal_approx(DirectionalWalk.turned_sector(7.5, 0.5, 0.4), 7.9), "the direction turns the short way round")
+	_expect(is_equal_approx(DirectionalWalk.turned_sector(1.0, 1.2, 0.4), 1.2), "and stops on the asked direction")
+	_expect(DirectionalWalk.mix_at(3.0) == Vector3(3.0, 4.0, 0.0), "a whole sector is one clip")
+	_reset()
+	var rig: FighterRig = _arena.fighter_a
+	var walk: DirectionalWalk = rig.walk_layer
+	var step: float = 1.0 / 60.0
+	var directions: Array[Vector3] = [Vector3.BACK, Vector3(1.0, 0.0, -1.0).normalized(), Vector3.LEFT, Vector3.FORWARD]
+	var widest: float = 0.0
+	var last: Vector3 = Vector3.ZERO
+	var frame: int = 0
+	for direction: Vector3 in directions:
+		for _i: int in range(50):
+			rig.global_position += walk.advance(direction, 1.0, step)
+			rig.advance_pose(step)
+			var foot: Vector3 = rig.get_bone_world_position("Bip L Foot")
+			if frame > 0:
+				widest = maxf(widest, foot.distance_to(last))
+			last = foot
+			frame += 1
+	_expect(widest < 0.12, "no foot jumps when the walk changes direction (%.2f m in one frame)" % widest)
+	for _i: int in range(40):
+		rig.global_position += walk.advance(Vector3.ZERO, 0.0, step)
+		rig.advance_pose(step)
+	_reset()
 
 
 func _test_foot_lock() -> void:
