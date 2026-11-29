@@ -385,6 +385,17 @@ desliga a colisão de corpo dos dois lutadores (`0x82ba8618` →
 `0x82754e60(modelo, 0)`, já documentado em `FighterSeparation`). O protótipo
 fica igual ao original nesse ponto.
 
+**Varredura de fluidez (29/11/2026, por script, sem janela):**
+- 476 rotas (todas as posições seguradas, os dois papéis, ações do azul e do
+  vermelho), no lado canônico e no espelhado: os únicos quadros acima de
+  20 cm por junta estão nos arremessos, e existem iguais no clipe original cru
+  (`12101_00`, `11601_00`, `63102_00`: 20 a 27 cm por quadro durante vários
+  quadros seguidos);
+- 31 posições seguradas × 2 lados, 420 quadros cada: no máximo 2,4 cm por
+  quadro e os dois papéis sempre no mesmo instante do clipe;
+- juiz em 32 s de movimentação em pé: 1 início de caminhada, 2,9 m andados,
+  70° girados, nunca a menos de 1,6 m de um lutador.
+
 **Lacuna:** o resultado em movimento precisa do olho do operador.
 
 **Limites:**

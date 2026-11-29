@@ -159,8 +159,17 @@ Medições em [desempenho_corpos.md](desempenho_corpos.md#depois-do-segundo-test
 
 1. Valores de luz por arena: procurar em `DAT/stage/*.pac` e
    `DAT/viewer/model/viewer_lig.mpc` (o nome sugere luzes).
-2. Suor, rugas e hematoma (`yVFighterSkin`): achar as texturas de suor e de
-   rugas nos pacotes do lutador e de `DAT/caf/etcData.pac`.
+2. Suor, rugas e hematoma (`yVFighterSkin`). **Localizado (29/11/2026):**
+   `DAT/chara/fighter_cmn.pac` traz `liquid.pac` (com `sweat_tex.pac` e
+   `sweat_yda.pac`: 230 texturas pequenas `NN_sweat_aNN.dds` e 230 animações
+   `.yda` correspondentes, mais `blood_tex.pac`/`blood_yda.pac`), `scar.tex`,
+   `shadow.ymx` e `fig_cmn.tex` (26 texturas: luvas, bandagem, fitas,
+   `sweat_bump`, `sphere`, `shd`/`shn`). O executável nomeia os parâmetros
+   `g_fSweatLevel`, `g_fSweatSpeLv`, `g_f4SweatSpePw`, `g_fBSSSwtMin/Max` e os
+   arquivos `sweat.map`, `blood.map`, `scar.map`. **Inferência:** o suor é um
+   sistema de gotas animadas por região do corpo mais um ganho de brilho que
+   cresce com o nível de suor. Formato `.yda` e valores não lidos; nada disso
+   está no protótipo.
 3. Decodificar os layouts MAD de `PPV_FigInt` e `PPV_winner`.
 4. Mapas de cubo de luz (`yPreLight`): equivalente no Godot ainda não feito.
 5. Reproduzir o shader de pele de verdade exige desmontar o microcódigo Xenos
