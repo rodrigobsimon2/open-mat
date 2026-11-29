@@ -282,7 +282,7 @@ func _test_invalid_time() -> void:
 
 
 func _test_original_lens() -> void:
-	# The fight camera starts from the original 36 degree lens (sys/pcam_v3) in
+	# The fight camera starts from the original 30 degree lens (sys/pcam_v3) in
 	# every prototype shot; only the finish keeps its wider cut.
 	var camera: GrapplingCamera = GrapplingCamera.new()
 	root.add_child(camera)
@@ -294,6 +294,27 @@ func _test_original_lens() -> void:
 	_expect(
 		is_equal_approx(camera._shot_for("GROUND_MOUNT", true, false).fov_deg, GrapplingCamera.ORIGINAL_LENS_DEG),
 		"transitions keep the original lens"
+	)
+	_expect(
+		is_equal_approx(camera._shot_for("NEUTRAL", false, false).distance_m, GrapplingCamera.ORIGINAL_DISTANCE_M),
+		"the shot starts at the original distance"
+	)
+	var lens: float = GrapplingCamera.ORIGINAL_LENS_DEG
+	_expect(
+		is_equal_approx(GrapplingCamera.fitted_distance(3.6, 3.6, tan(deg_to_rad(lens * 0.5)), lens), 3.6),
+		"a pair that fits the lens keeps the distance"
+	)
+	_expect(
+		absf(GrapplingCamera.fitted_distance(3.6, 3.6, tan(deg_to_rad(20.0)), lens) - 4.89) < 0.01,
+		"a pair that needs a 40 degree lens pushes the camera back instead"
+	)
+	_expect(
+		is_equal_approx(GrapplingCamera.fitted_distance(3.6, 3.6, 5.0, lens), 3.6 * GrapplingCamera.MAX_PULL_BACK),
+		"the pull-back stops at its limit"
+	)
+	_expect(
+		is_equal_approx(GrapplingCamera.fitted_distance(3.6, 3.6, 0.01, lens), 3.6),
+		"the camera never comes nearer than the shot distance"
 	)
 	camera.free()
 

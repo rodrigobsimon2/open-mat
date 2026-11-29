@@ -25,12 +25,16 @@ const MAX_LEAD_SPEED_MPS: float = 0.8
 const CAGE_CLEARANCE_M: float = 0.45
 const MIN_CAMERA_HEIGHT_M: float = 3.0
 const MAX_FOV_DEG: float = 78.0
-## Lens of the original fight camera: field 6 of the 14 parameter sets of
-## sys/pcam_v3 is 36 in every normal set (60 in the wide ones). The prototype
-## used 45 to 48 degrees, which showed the fighters a third smaller (operator
-## 29/11/2026: "as cameras nao estao adaptadas com zoom"). The lens still opens
-## when the pair does not fit (_required_fov).
-const ORIGINAL_LENS_DEG: float = 36.0
+## The original fight camera (sys/pcam_v3 read by 0x82cd6790 and 0x82cd61e8):
+## the lens eases to field 4 of the parameter set, 30 degrees in the normal
+## sets, and the distance is field 6 (36; taken as 3.6 m) plus a pull-back
+## while a head, hand or foot leaves the screen margins. The prototype used a
+## fixed distance and a 45-48 degree lens (operator 29/11/2026: "as cameras nao
+## estao adaptadas com zoom"). Here the lens stays at 30 degrees and the camera
+## backs away up to MAX_PULL_BACK; past that, or against the walls, it opens.
+const ORIGINAL_LENS_DEG: float = 30.0
+const ORIGINAL_DISTANCE_M: float = 3.6
+const MAX_PULL_BACK: float = 1.6
 
 
 class ShotParameters:
@@ -75,7 +79,7 @@ func setup(first_fighter: FighterRig, second_fighter: FighterRig) -> void:
 	filtered_velocity = Vector3.ZERO
 	view_yaw = _desired_yaw()
 	var shot: ShotParameters = _shot_for("NEUTRAL", false, false)
-	global_position = _camera_destination(shot)
+	global_position = _camera_destination(shot, points)
 	look_at(focus_world, Vector3.UP)
 	fov = maxf(shot.fov_deg, _required_fov(points))
 	_configured = true
@@ -97,7 +101,7 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 		var limit: float = orbit_limit(absf(yaw_delta)) * delta
 		var response: float = YAW_RESPONSE if absf(yaw_delta) < LOST_VIEW_RAD else 6.0
 		view_yaw += clampf(yaw_delta * blend_weight(response, delta), -limit, limit)
-	var target: Vector3 = _camera_destination(shot)
+	var target: Vector3 = _camera_destination(shot, points)
 	global_position = global_position.lerp(target, blend_weight(POSITION_RESPONSE, delta))
 	global_position = _safe_position(global_position)
 	look_at(focus_world, Vector3.UP)
@@ -200,14 +204,14 @@ func _shot_for(state: String, transitioning: bool, bout_finished: bool) -> ShotP
 		"finish":
 			return ShotParameters.new(5.0, 3.9, 49.0)
 		"transition":
-			return ShotParameters.new(4.6, 3.4, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(ORIGINAL_DISTANCE_M, 3.4, ORIGINAL_LENS_DEG)
 		"submission":
-			return ShotParameters.new(4.1, 3.6, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(ORIGINAL_DISTANCE_M, 3.6, ORIGINAL_LENS_DEG)
 		"ground":
-			return ShotParameters.new(4.3, 3.5, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(ORIGINAL_DISTANCE_M, 3.5, ORIGINAL_LENS_DEG)
 		"clinch":
-			return ShotParameters.new(4.6, 3.3, ORIGINAL_LENS_DEG)
-	return ShotParameters.new(4.8, 3.2, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(ORIGINAL_DISTANCE_M, 3.3, ORIGINAL_LENS_DEG)
+	return ShotParameters.new(ORIGINAL_DISTANCE_M, 3.2, ORIGINAL_LENS_DEG)
 
 
 func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> String:
@@ -224,9 +228,26 @@ func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> 
 	return "standing"
 
 
-func _camera_destination(shot: ShotParameters) -> Vector3:
+static func fitted_distance(
+	base_m: float, current_m: float, framing_tangent: float, lens_deg: float
+) -> float:
+	## Distance at which what is framed now fits the lens: never nearer than the
+	## shot's own distance, never further than MAX_PULL_BACK times it.
+	## Example: fitted_distance(3.6, 3.6, tan(deg_to_rad(20.0)), 30.0) -> 4.89
+	var wanted: float = current_m * framing_tangent / tan(deg_to_rad(lens_deg * 0.5))
+	return clampf(wanted, base_m, base_m * MAX_PULL_BACK)
+
+
+func _camera_destination(shot: ShotParameters, points: PackedVector3Array) -> Vector3:
 	var side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
-	var target: Vector3 = focus_world + side * shot.distance_m
+	var offset: Vector3 = global_position - focus_world
+	var current_m: float = Vector2(offset.x, offset.z).length()
+	var distance_m: float = (
+		fitted_distance(shot.distance_m, current_m, _framing_tangent(points), shot.fov_deg)
+		if _configured
+		else shot.distance_m
+	)
+	var target: Vector3 = focus_world + side * distance_m
 	target.y = shot.height_m + focus_world.y * 0.2
 	return _safe_position(target)
 
@@ -238,6 +259,11 @@ func _safe_position(target: Vector3) -> Vector3:
 
 
 func _required_fov(points: PackedVector3Array) -> float:
+	return clampf(rad_to_deg(2.0 * atan(_framing_tangent(points))), ORIGINAL_LENS_DEG, MAX_FOV_DEG)
+
+
+func _framing_tangent(points: PackedVector3Array) -> float:
+	## Tangent of the half lens that holds every point with its margin.
 	var camera_inverse: Transform3D = global_transform.affine_inverse()
 	var tangent: float = 0.0
 	var aspect: float = _viewport_aspect()
@@ -246,7 +272,7 @@ func _required_fov(points: PackedVector3Array) -> float:
 		var depth: float = maxf(-local.z, near)
 		tangent = maxf(tangent, (absf(local.y) + 0.25) / depth)
 		tangent = maxf(tangent, (absf(local.x) + 0.30) / (depth * aspect))
-	return clampf(rad_to_deg(2.0 * atan(tangent * 1.12)), 35.0, MAX_FOV_DEG)
+	return tangent * 1.12
 
 
 func _viewport_aspect() -> float:
