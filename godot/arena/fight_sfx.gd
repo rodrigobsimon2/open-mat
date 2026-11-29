@@ -20,6 +20,7 @@ var played_total: int = 0
 var last_round_cue: String = ""
 var _catalog: Dictionary = {}
 var _streams: Dictionary = {}
+var _requested: Dictionary = {}
 var _listeners: Array[SfxListener] = []
 var _round_voice: AudioStreamPlayer
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -40,6 +41,31 @@ func _ready() -> void:
 		_catalog = {}
 	_round_voice = AudioStreamPlayer.new()
 	add_child(_round_voice)
+	_request_all()
+
+
+static func catalog_files(node: Variant) -> PackedStringArray:
+	## Every sound file named anywhere in the catalog, without repeats.
+	## Example: catalog_files({"a": [["sfx/1.wav", "sfx/2.wav"]], "b": "sfx/1.wav"}) -> 2 files
+	var files: PackedStringArray = PackedStringArray()
+	if node is String and String(node).get_extension().to_lower() == "wav":
+		files.append(node)
+	elif node is Dictionary or node is Array:
+		for child: Variant in node.values() if node is Dictionary else node:
+			for file: String in catalog_files(child):
+				if file not in files:
+					files.append(file)
+	return files
+
+
+func _request_all() -> void:
+	## Load the 75 sounds in the background from the start. Loaded on first use,
+	## each new sound froze a frame mid-transition for 30 to 57 ms (measured on
+	## the operator's Windows build, 29/11/2026; the second pass was clean).
+	for file: String in catalog_files(_catalog):
+		if ResourceLoader.exists(AUDIO_ROOT + file):
+			ResourceLoader.load_threaded_request(AUDIO_ROOT + file)
+			_requested[file] = true
 
 
 func play_round_cue(cue: String) -> int:
@@ -132,7 +158,11 @@ func _start_voice(listener: SfxListener, stream: AudioStream) -> void:
 
 func _stream(file: String) -> AudioStream:
 	if not _streams.has(file):
-		_streams[file] = load(AUDIO_ROOT + file) as AudioStream
+		_streams[file] = (
+			(ResourceLoader.load_threaded_get(AUDIO_ROOT + file) as AudioStream)
+			if _requested.has(file)
+			else (load(AUDIO_ROOT + file) as AudioStream)
+		)
 		if _streams[file] == null:
 			push_error(
 				(

@@ -451,7 +451,21 @@ intercaladas na mesma execução para não sofrer com o aquecimento):
   60%) quando o desenho não cabe no intervalo; sobe de novo quando cabe.
   Política de protótipo.
 
+**Travada no meio das transições (causa isolada depois).** `FightSfx` carregava
+cada som do disco na primeira vez que ele tocava. Medido no Windows, a mesma
+rota tocada duas vezes, pior quadro de cada trecho:
+
+| Trecho | Primeira vez | Segunda vez | Com os sons pré-carregados |
+| --- | --- | --- | --- |
+| Em pé → clinch | 39 ms | 18 ms | 19 ms |
+| Cinturada → queda | 57 ms | 32 ms | 18 ms |
+| Montada → transição | 29 ms | 17 ms | 18 ms |
+| Cem quilos → finalização | 33 ms | 17 ms | 17 ms |
+| Guarda aberta → passagem | 39 ms | 31 ms | 17 ms |
+
+Agora os 75 sons do catálogo são pedidos em segundo plano quando a arena abre
+(`FightSfx._request_all`, `ResourceLoader.load_threaded_request`).
+
 **Lacunas:** as medições no Windows variam muito entre execuções (o notebook
-esquenta: 14 ms viram 22 ms); a primeira transição de uma luta ainda teve um
-quadro de 70 a 90 ms numa das execuções (causa não isolada; candidato:
-`MirrorBaker` assando um clipe espelhado na hora).
+esquenta: 14 ms viram 22 ms); com a posição espelhada, `MirrorBaker` ainda
+assa clipes durante a luta (até 9 ms por quadro de script).

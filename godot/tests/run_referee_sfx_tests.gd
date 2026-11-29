@@ -143,6 +143,19 @@ func _test_due_indices() -> void:
 		FightSfx.due_indices(events, 0.0, 30.0) == PackedInt32Array([7, 8]),
 		"all events crossed in one tick"
 	)
+	# Regression (29/11/2026): sounds loaded on first use froze frames mid-transition.
+	var files: PackedStringArray = FightSfx.catalog_files(
+		{"a": [["sfx/1.wav", "sfx/2.wav"]], "b": "sfx/1.wav", "c": 3, "d": "note"}
+	)
+	_expect(files == PackedStringArray(["sfx/1.wav", "sfx/2.wav"]), "catalog files are listed once each")
+	var sfx: FightSfx = FightSfx.new()
+	root.add_child(sfx)
+	_expect(sfx._requested.size() == FightSfx.catalog_files(sfx._catalog).size() and sfx._requested.size() > 50, "every catalog sound is requested when the arena starts (%d)" % sfx._requested.size())
+	var first: String = FightSfx.catalog_files(sfx._catalog)[0]
+	_expect(sfx._stream(first) is AudioStream, "a requested sound is delivered")
+	_expect(sfx._stream(first) == sfx._stream(first), "and kept for the next use")
+	sfx.free()
+
 
 
 func _test_sfx_catalog() -> void:
