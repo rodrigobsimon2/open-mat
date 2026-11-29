@@ -60,13 +60,13 @@ o jogo está melhorando bastante a experiência". Reclamações e o que foi feit
 | Quedas de FPS, lags e travamentos | Três causas medidas e tratadas: cada troca de clipe refazia o cache de animação (13 a 20 ms por transição); o Forward+ gastava 15 a 17 ms de GPU por quadro na Iris Xe (agora renderizador Mobile, 11,9 ms); monitor de 120 Hz sem cadência fixa (agora `RenderBudget`). Ver [desempenho_corpos.md](desempenho_corpos.md#depois-do-segundo-teste-29112026-mesma-máquina) |
 | No single leg o oponente fica de costas | Era a câmera atrás do adversário; ela agora gira rápido quando perde a vista lateral |
 | Linhas na cabeça e manchas no rosto | Composição do atlas de pele corrigida ([texturas_lutador.md](texturas_lutador.md#cabeça-e-rosto-linhas-e-manchas-29112026)); personagens reexportados |
-| Câmeras sem zoom adaptado | A lente das câmeras autorais abre quando alguém sairia do quadro. **Pendente:** `sys/pcam_v3` (parece trazer lente de 36° e distâncias de 250 a 450 por posição) não foi decodificada; a câmera de luta do protótipo fica a 3 m de altura, mais alta que a do original |
+| Câmeras sem zoom adaptado | A lente das câmeras autorais abre quando alguém sairia do quadro, e as tomadas de protótipo usam a lente de 36° do original (antes 45–48°). `sys/pcam_v3` teve o formato lido ([cameras_grappling.md](cameras_grappling.md#syspcam_v3-a-câmera-de-luta-do-original-29112026)). **Pendente:** portar elevação e distância por posição (falta ler o método que consome os campos) |
 | Triângulo, omoplata, mata-leão e gogoplata atravessam e ficam estranhos | Três defeitos corrigidos: salto de 30 cm do pé a cada loop (torção retirada duas vezes), par A/B fora de sincronia em 14 pares e segmentos cruzados (`SegmentContact`). Falta tronco contra tronco e o olho do operador em movimento |
 | Mãos sempre fechadas | O punho de trocação (pose 2) virou mão aberta (pose 1); pegadas continuam |
 | Juiz ainda é um peru tonto | Os clipes de caminhada dele levam deslocamento próprio e o código movia o nó por cima. Agora anda pelo ritmo do clipe |
 
-**Próximos passos sugeridos:** decodificar `sys/pcam_v3` com o consumidor no
-executável (câmera de luta por posição); tronco contra tronco nas entradas;
+**Próximos passos sugeridos:** ler o consumidor dos campos de `sys/pcam_v3`
+(`vtable+0x30` da câmera) e portar elevação e distância por posição; tronco contra tronco nas entradas;
 isolar o quadro lento da primeira transição; o salto no começo da comemoração
 quando o operador liberar a cerimônia.
 

@@ -119,9 +119,57 @@ corte entre as duas não são usados.
 - nas câmeras autorais a lente abre além do valor do original quando alguma
   cabeça, mão ou pé sairia do quadro (o operador: "não estão 100% adaptadas
   com zoom");
-- `sys/pcam_v3` (37 KB, registros por código de posição `A00`, `B02`…, com uma
-  tabela de 14 × 10 valores como 15, 100, 30, 150, 36, 12, 5) é candidata aos
-  parâmetros da câmera de luta do original por posição. Não foi decodificada.
+- a lente das tomadas de protótipo passou de 45–48° para **36°**, o valor da
+  tabela de câmera do original (seção seguinte).
+
+## `sys/pcam_v3`: a câmera de luta do original (29/11/2026)
+
+**Observado no executável** (sondas `analysis/motion_assets/pcam_probe` e `pcam2_probe`):
+- o carregador `0x82ed4f28` abre `sys/pcam_v2` e `sys/pcam_v3` e guarda os
+  ponteiros em `0x83576fc0` e `0x83576fc4`; `0x82eda958` escolhe a tabela
+  corrente (`0x83576fd4`) e `0x82eda978` a devolve (45 chamadas, todas no
+  módulo de câmera em `0x82cd06c0`–`0x82cd87c0`);
+- `0x82cd1218` mostra o formato: cabeçalho de `0x6c` bytes com 9 triplas
+  `(deslocamento, n, m)`; cada tabela começa em `0x6c + deslocamento`, com
+  `m × 8` bytes de índice e depois `n` registros.
+
+**Observado no arquivo** (`game_x.mpc`, `sys/pcam_v3`, 37.408 bytes):
+
+| Tabela | n | m | Registro | Conteúdo |
+| --- | --- | --- | --- | --- |
+| 0 | 107 | 0 | 16 bytes | número (float), código de posição (`A00`, `O02`, `B06`… `S27`), tipo (0, 1 ou 2) |
+| 1 e 2 | 14 | 10 | 104 bytes (26 floats) | conjuntos de parâmetros de câmera |
+| 3 | 1 | 1 | 60 bytes | um conjunto de 15 floats |
+| 4 e 5 | 142 | 83 | 92 bytes | não lido |
+| 6 e 7 | 7 | 4 | 104 bytes | não lido |
+| 8 | 31 | 28 | 104 bytes | não lido |
+
+Os 14 conjuntos da tabela 1 (campos 2 a 6 e 11 a 13):
+
+| Conjunto | Campo 2 | Campo 3 | Campo 4 | Campo 5 | Campo 6 | Campo 11 | Campo 12 | Campo 13 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 20 | 350 | 30 | 0 | 36 | 100 | 0 | 1 |
+| 1 | 20 | 450 | 10 | 10 | 36 | 100 | −5 | 50 |
+| 2 | 20 | 400 | 10 | 10 | 60 | 50 | −5 | 50 |
+| 3 | 20 | 300 | 30 | 150 | 36 | 50 | −20 | 50 |
+| 5 | 30 | 150 | 30 | 300 | 36 | 100 | −10 | 50 |
+| 7 | 50 | 200 | 30 | 350 | 36 | 200 | 0 | 50 |
+| 9 | 20 | 300 | 30 | 150 | 36 | 200 | −20 | 50 |
+| 12 | 15 | 100 | 30 | 150 | 36 | 250 | −20 | 50 |
+
+Os conjuntos pares 2, 4, 6 e 8 repetem o ímpar anterior com campo 6 = 60 e as
+duas primeiras marcas trocadas (1, 0 → 0, 1).
+
+**Inferência:** o campo 6 é a lente em graus (36 normal, 60 aberta); o campo 2
+é um ângulo em graus (elevação, de 15 a 60); os campos 3, 5 e 11 são
+distâncias em centímetros; o campo 14 (0,26 em todos) é 15° em radianos. Só o
+campo 6 foi usado no protótipo.
+
+**Lacunas:** o método virtual da câmera que consome cada campo (`vtable+0x30`
+do objeto devolvido por `0x82efc904`) não foi lido, então elevação e
+distâncias não foram portadas; a relação entre os 107 códigos de posição e os
+conjuntos também não. A câmera do protótipo continua limitada a 3 m de altura
+mínima e ao interior do octógono, regra herdada da arena com grade.
 
 **Lacunas:** qual alternativa o jogo escolhe e quando corta; as câmeras de
 clinch e quedas ainda não estão ligadas; `camera.mpc` e

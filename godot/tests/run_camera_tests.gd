@@ -44,6 +44,7 @@ func _run() -> void:
 	_test_temporal_continuity()
 	_test_time_independence()
 	_test_orbit_speed()
+	_test_original_lens()
 	_test_lost_side_view_recovers()
 	_test_invalid_time()
 	_test_original_shot_table()
@@ -277,6 +278,23 @@ func _test_invalid_time() -> void:
 		camera.global_transform.is_equal_approx(before), "invalid delta cannot corrupt transform"
 	)
 	_expect(camera.global_transform.is_finite(), "camera transform finite")
+	camera.free()
+
+
+func _test_original_lens() -> void:
+	# The fight camera starts from the original 36 degree lens (sys/pcam_v3) in
+	# every prototype shot; only the finish keeps its wider cut.
+	var camera: GrapplingCamera = GrapplingCamera.new()
+	root.add_child(camera)
+	for state: String in ["NEUTRAL", "CLINCH_BODYLOCK", "GROUND_MOUNT", "SUBMIT_RNC"]:
+		_expect(
+			is_equal_approx(camera._shot_for(state, false, false).fov_deg, GrapplingCamera.ORIGINAL_LENS_DEG),
+			"%s: the shot asks for the original lens" % state
+		)
+	_expect(
+		is_equal_approx(camera._shot_for("GROUND_MOUNT", true, false).fov_deg, GrapplingCamera.ORIGINAL_LENS_DEG),
+		"transitions keep the original lens"
+	)
 	camera.free()
 
 

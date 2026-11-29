@@ -25,6 +25,12 @@ const MAX_LEAD_SPEED_MPS: float = 0.8
 const CAGE_CLEARANCE_M: float = 0.45
 const MIN_CAMERA_HEIGHT_M: float = 3.0
 const MAX_FOV_DEG: float = 78.0
+## Lens of the original fight camera: field 6 of the 14 parameter sets of
+## sys/pcam_v3 is 36 in every normal set (60 in the wide ones). The prototype
+## used 45 to 48 degrees, which showed the fighters a third smaller (operator
+## 29/11/2026: "as cameras nao estao adaptadas com zoom"). The lens still opens
+## when the pair does not fit (_required_fov).
+const ORIGINAL_LENS_DEG: float = 36.0
 
 
 class ShotParameters:
@@ -194,14 +200,14 @@ func _shot_for(state: String, transitioning: bool, bout_finished: bool) -> ShotP
 		"finish":
 			return ShotParameters.new(5.0, 3.9, 49.0)
 		"transition":
-			return ShotParameters.new(4.6, 3.4, 48.0)
+			return ShotParameters.new(4.6, 3.4, ORIGINAL_LENS_DEG)
 		"submission":
-			return ShotParameters.new(4.1, 3.6, 45.0)
+			return ShotParameters.new(4.1, 3.6, ORIGINAL_LENS_DEG)
 		"ground":
-			return ShotParameters.new(4.3, 3.5, 46.0)
+			return ShotParameters.new(4.3, 3.5, ORIGINAL_LENS_DEG)
 		"clinch":
-			return ShotParameters.new(4.6, 3.3, 47.0)
-	return ShotParameters.new(4.8, 3.2, 48.0)
+			return ShotParameters.new(4.6, 3.3, ORIGINAL_LENS_DEG)
+	return ShotParameters.new(4.8, 3.2, ORIGINAL_LENS_DEG)
 
 
 func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> String:
