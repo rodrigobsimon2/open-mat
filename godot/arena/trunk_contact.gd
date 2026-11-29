@@ -16,7 +16,9 @@ extends RefCounted
 ##       TrunkContact.spheres_of(first), TrunkContact.spheres_of(second))
 
 ## Flesh gives: this share of the two radii must stay between the centres.
-const SQUEEZE: float = 0.8
+## 0.8 left up to 5 cm of one trunk inside the other (operator 29/11/2026:
+## "ainda atravessam").
+const SQUEEZE: float = 0.9
 const MAX_SEPARATION_M: float = 0.12
 const PASSES: int = 3
 const HIP_RADIUS_M: float = 0.115
@@ -70,7 +72,7 @@ static func spheres_of(rig: FighterRig) -> Array[Vector4]:
 static func separation(first: Array[Vector4], second: Array[Vector4]) -> Vector3:
 	## How far `first` must move away from `second` (world space) so that no
 	## pair of spheres overlaps past the allowed squeeze; zero when apart.
-	## Example: two 0.1 m spheres 0.1 m apart on X -> (0.06, 0, 0)
+	## Example: two 0.1 m spheres 0.1 m apart on X -> (0.08, 0, 0)
 	var total: Vector3 = Vector3.ZERO
 	for _pass: int in range(PASSES):
 		var deepest: float = 0.0

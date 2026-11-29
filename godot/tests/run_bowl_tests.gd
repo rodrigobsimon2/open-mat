@@ -62,7 +62,9 @@ func _test_profile() -> void:
 
 func _test_picture_quality() -> void:
 	# Operator 29/11/2026: "não poupe gpu ou cpu"; these cost under 2 ms there.
-	var venue: Node = (load("res://assets/venues/bowl/bowl_arena.tscn") as PackedScene).instantiate()
+	var venue: Node = (
+		(load("res://assets/venues/bowl/bowl_arena.tscn") as PackedScene).instantiate()
+	)
 	var world: WorldEnvironment = venue.get_node("Ambiente") as WorldEnvironment
 	_expect(world.environment.glow_enabled, "the venue has its glare pass")
 	_expect(

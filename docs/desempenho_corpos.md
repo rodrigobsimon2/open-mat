@@ -562,3 +562,35 @@ quadro. `AnimationCycle.advance` agora não avança um player parado.
 **Lacunas:** as medições no Windows variam muito entre execuções (o notebook
 esquenta: 14 ms viram 22 ms); o espelhamento ao vivo foi conferido em capturas
 paradas (montada e meia-guarda) e pelos testes, não em movimento.
+
+### Aperto do contato depois do terceiro teste (29/11/2026)
+
+Operador: mata-leão, triângulos e side control "ainda atravessam". Medida nova
+(scratch `cap_depth.gd`): sobreposição real, sem tolerância, entre as cápsulas
+ajustadas à malha dos dois lutadores, na pose mostrada, pior quadro de cada uma
+das 30 posições seguradas; soma dos pares acima de 3 cm.
+
+| Configuração | Soma nas 30 posições | Maior passo de junta nas posições seguradas |
+| --- | --- | --- |
+| Aperto 0,8, uma passada (antes) | cerca de 746 cm | 2,6 cm/quadro |
+| Aperto 0,92, três passadas | cerca de 500 cm | 6,3 cm/quadro |
+| Aperto 0,92, duas passadas | 509 cm | 6,3 cm/quadro |
+| Aperto 0,92, uma passada | 520 cm | 5,1 cm/quadro |
+| **Aperto 0,9, uma passada (aplicado)** | 533 cm | 5,0 cm/quadro |
+| Aperto 0,92, três passadas, empurrão até 18 cm | sem ganho (triângulo piora de 13 para 30 cm) | não medido |
+
+- Mata-leão: 27 para 16 cm; triângulo: 17 para 13 cm; montada: 46 para 28 cm; side
+  control: 0 cm nos dois casos (o que o operador vê ali não aparece nesta
+  medida: pode ser mão/pé, que não têm cápsula, ou as transições).
+- **O que sobra** são coxas e braços presos junto à raiz (quadril, ombro) do
+  outro corpo: montada pelas costas 62 cm (era 94), armlock da guarda 56 cm
+  (igual a antes). A raiz do
+  membro não se move e o empurrão do joelho/cotovelo é limitado a 12 cm.
+- **Observado no original:** ele desliga a colisão entre os corpos nas ações em
+  par (`0x82ba8618`), então esses clipes já se sobrepõem lá. **Lacuna:** não
+  comparei quadro a quadro com o vídeo do disco.
+- **Limite:** medida por cápsulas, não pela malha; mãos, pés e cabeça contra
+  membros ficam de fora. Validação visual do operador pendente.
+- Sweep das 476 rotas depois da mudança: 29 marcadas acima de 20 cm/quadro
+  (eram 38); as maiores são o corte para a cena em pé no fim da luta (de
+  propósito) e os arremessos do original.
