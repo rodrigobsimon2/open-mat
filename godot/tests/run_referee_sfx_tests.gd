@@ -143,6 +143,23 @@ func _test_due_indices() -> void:
 		FightSfx.due_indices(events, 0.0, 30.0) == PackedInt32Array([7, 8]),
 		"all events crossed in one tick"
 	)
+	# Low fight camera (29/11/2026): the referee fades near the lens and knows when he is in the shot.
+	var faded: FighterRig = FighterRig.new()
+	root.add_child(faded)
+	faded.setup(Color.WHITE)
+	var fading: int = CameraFade.apply(faded)
+	_expect(fading > 0, "the character's materials are set to fade near the camera (%d)" % fading)
+	var sample: MeshInstance3D = faded.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var fade_material: BaseMaterial3D = sample.get_active_material(0) as BaseMaterial3D
+	_expect(
+		fade_material.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		and is_equal_approx(fade_material.distance_fade_min_distance, CameraFade.FULLY_HIDDEN_M)
+		and is_equal_approx(fade_material.distance_fade_max_distance, CameraFade.FULLY_SHOWN_M),
+		"it is gone below 1.5 m and whole from 2.6 m"
+	)
+	faded.free()
+	_expect(RefereePositioning.blocks_camera(Vector2(0.0, 1.5), Vector2.ZERO, Vector2(0.0, 3.2)), "a spot between the camera and the fight is in the shot")
+	_expect(not RefereePositioning.blocks_camera(Vector2(0.0, -1.5), Vector2.ZERO, Vector2(0.0, 3.2)), "a spot behind the fight is not")
 	# Regression (29/11/2026): sounds loaded on first use froze frames mid-transition.
 	var files: PackedStringArray = FightSfx.catalog_files(
 		{"a": [["sfx/1.wav", "sfx/2.wav"]], "b": "sfx/1.wav", "c": 3, "d": "note"}

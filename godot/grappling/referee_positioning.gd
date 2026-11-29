@@ -80,7 +80,7 @@ static func choose(
 		if not inside.call(spot.position) or not _clear_of(spot, fighters):
 			continue
 		var cost: float = spot.position.distance_to(current)
-		if _blocks_camera(spot.position, middle, camera):
+		if blocks_camera(spot.position, middle, camera):
 			cost += 100.0
 		if fighters.size() >= 2 and crosses_axis(current, spot.position, fighters[0], fighters[1]):
 			cost += CROSSING_COST
@@ -135,7 +135,7 @@ static func _clear_of(spot: RefereeSpot, fighters: Array[Vector2]) -> bool:
 	return true
 
 
-static func _blocks_camera(spot: Vector2, middle: Vector2, camera: Vector2) -> bool:
+static func blocks_camera(spot: Vector2, middle: Vector2, camera: Vector2) -> bool:
 	## True when the spot is on the camera's side of the fighters.
 	var to_camera: Vector2 = camera - middle
 	return to_camera.length() > 0.001 and (spot - middle).dot(to_camera.normalized()) > 0.5

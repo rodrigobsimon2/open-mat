@@ -303,6 +303,13 @@ clipes como estavam e ainda movia o nó a 1,2 m/s: o corpo corria 1,5 m à frent
 do juiz e voltava de tranco a cada volta do ciclo. A nota antiga "os clipes são
 no lugar" estava errada.
 
+**Juiz e a câmera baixa (29/11/2026).** Com a câmera de luta a 3,2 m e 1,35 m
+de altura (a do jogo original), o juiz às vezes ficava entre ela e a luta; numa
+captura o ombro dele cobria meia tela. Regras de protótipo: os materiais dele
+somem em pontilhado abaixo de 1,5 m da câmera e voltam inteiros a 2,6 m
+(`CameraFade`); enquanto está do lado da câmera (`Referee.in_the_shot`) ele
+procura outro ponto a cada 0,4 s e anda no ritmo de corrida.
+
 Agora ele usa `DirectionalWalk` (o mesmo dos lutadores, com os clipes `JA050` e
 janela de 50 quadros): o corpo anda pela velocidade do clipe e a pose guarda só
 a oscilação. A ordem das direções foi conferida pela medição: `_00` frente,

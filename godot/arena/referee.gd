@@ -44,6 +44,8 @@ const START_POSITION: Vector3 = Vector3(3.0, 0.0, 0.0)
 const TINT: Color = Color(0.08, 0.08, 0.09)
 ## Stoppage: he hurries in (prototype; faster than the cycle's own pace).
 const RUSH_PACE: float = 1.3
+## While he is in the picture he looks for a better spot this often.
+const SHOT_RETARGET_SECONDS: float = 0.4
 ## Keep the current spot while every body is at least KEEP_MIN_M away and the
 ## fight's middle within KEEP_MAX_M (prototype hysteresis).
 const KEEP_MIN_M: float = 1.0
@@ -101,6 +103,7 @@ func _ready() -> void:
 	# stand-in only remains when the exported character is missing.
 	if CafCharacter.dress(rig, CHARACTER, {"shirt": OFFICIAL_BLACK, "trunks": OFFICIAL_BLACK, "trousers": OFFICIAL_BLACK, "socks": OFFICIAL_BLACK}) == 0:
 		RefereeOutfit.apply(rig)
+	CameraFade.apply(rig)  # he melts away when he ends up right in front of the camera
 	ExtraMotion.install(rig, LIBRARY_PATH)
 	walk = DirectionalWalk.new(rig, [IDLE_CLIP, WATCH_CLIP], WALK_CLIP_FORMAT, WALK_CYCLE_SEC)
 	rig.walk_layer = walk
@@ -115,9 +118,9 @@ func _physics_process(delta: float) -> void:
 	if phase == Phase.FOLLOW:
 		_retarget_left -= delta
 		if _retarget_left <= 0.0:
-			_retarget_left = RETARGET_SECONDS
+			_retarget_left = SHOT_RETARGET_SECONDS if in_the_shot() else RETARGET_SECONDS
 			target = follow_target()
-		_step(delta, WALK_PACE)
+		_step(delta, RUSH_PACE if in_the_shot() else WALK_PACE)
 	elif phase == Phase.STOPPAGE and _queue.size() > 0 and rig.current_clip() != _queue[0]:
 		_step(delta, RUSH_PACE)
 		if _floor(global_position).distance_to(target) <= ARRIVE_M:
@@ -324,6 +327,20 @@ func _walk_towards(goal: Vector2, pace: float, delta: float) -> void:
 	rig.play_clip(IDLE_CLIP, true, WALK_BLEND_SEC)
 	var move: Vector3 = walk.advance(Vector3(heading.x, 0.0, heading.y), pace, delta)
 	global_position += move.limit_length(here.distance_to(goal))
+
+
+func in_the_shot() -> bool:
+	## True while he stands on the camera's side of the fight: he then hurries
+	## to his next spot instead of strolling through the picture.
+	if arena.fight_camera == null:
+		return false
+	var bodies: Array[Vector2] = _bodies()
+	var middle: Vector2 = Vector2.ZERO
+	for body: Vector2 in bodies:
+		middle += body / maxi(bodies.size(), 1)
+	return RefereePositioning.blocks_camera(
+		_floor(global_position), middle, _floor(arena.fight_camera.global_position)
+	)
 
 
 func follow_target() -> Vector2:
