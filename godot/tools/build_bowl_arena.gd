@@ -33,6 +33,7 @@ const RAMP_LOGOS: PackedStringArray = [
 ## Original canvas weave; the texture averages mid grey, so the colour is doubled.
 const CANVAS_WEAVE_PATH: String = "res://assets/cage/textures/mat_noize.dds"
 const CANVAS_WEAVE_GAIN: float = 2.0
+const CANVAS_WEAVE_STRENGTH: float = 0.45
 const CANVAS_WEAVE_PER_M: float = 3.0
 ## Lighting (prototype values tuned against original frames; the original
 ## per-stage light values are not decoded).
@@ -146,9 +147,19 @@ func _canvas_weave() -> Texture2D:
 		return null
 	var image: Image = source.get_image()
 	image.decompress()
+	_soften(image, CANVAS_WEAVE_STRENGTH)
 	image.generate_mipmaps()
 	_weave = ImageTexture.create_from_image(image)
 	return _weave
+
+
+static func _soften(image: Image, strength: float) -> void:
+	## Pull every texel towards mid grey: at full strength the weave read as a
+	## coarse grid in close shots (Windows captures, 29/11/2026).
+	for y: int in range(image.get_height()):
+		for x: int in range(image.get_width()):
+			var texel: Color = image.get_pixel(x, y)
+			image.set_pixel(x, y, Color(0.5, 0.5, 0.5, texel.a).lerp(texel, strength))
 
 
 func _canvas_material(color: Color) -> StandardMaterial3D:
