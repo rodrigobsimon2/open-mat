@@ -13,19 +13,21 @@ extends RefCounted
 ## Prototype parts: the fade between the idle and the walk (the original group
 ## weights, 0x82b9d1e0, are not traced) and scaling the cycle by stick tilt.
 ## Example:
-##   var walk: DirectionalWalk = DirectionalWalk.new(rig, "AA000_00_A")
+##   var walk: DirectionalWalk = DirectionalWalk.new(rig, ["AA000_00_A"])
 ##   rig.walk_layer = walk
 ##   rig.global_position += walk.advance(world_direction, strength, delta)
 
-const CLIP_FORMAT: String = "AK100_%02d_A"
+const FIGHTER_CLIP_FORMAT: String = "AK100_%02d_A"
+## Loop windows (YATR 0/1): fighters' AK100 frames 0..45, referee's JA050 0..50.
+const FIGHTER_CYCLE_SEC: float = 45.0 / 60.0
 const DIRECTIONS: int = 8
-const CYCLE_SEC: float = 45.0 / 60.0
 const FADE_SEC: float = 0.2
 const ROOT_BONE: String = "Bip"
 
 var rig: FighterRig
-## The walk only layers over this rig's standing idle.
-var idle_clip: String
+## The walk only layers over these standing clips of the rig.
+var base_clips: PackedStringArray
+var cycle_sec: float = FIGHTER_CYCLE_SEC
 var weight: float = 0.0
 ## Share of the last intended step the body really made (1 = free, 0 = held by
 ## the opponent's body): he does not march on the spot against him.
@@ -50,14 +52,20 @@ class WalkClip:
 	var velocity: Vector3 = Vector3.ZERO
 
 
-func _init(owner: FighterRig, idle: String) -> void:
+func _init(
+	owner: FighterRig,
+	standing_clips: PackedStringArray,
+	clip_format: String = FIGHTER_CLIP_FORMAT,
+	loop_sec: float = FIGHTER_CYCLE_SEC
+) -> void:
 	rig = owner
-	idle_clip = idle
+	base_clips = standing_clips
+	cycle_sec = loop_sec
 	_root_bone = rig.skeleton.find_bone(ROOT_BONE)
 	for direction: int in range(DIRECTIONS):
-		var name: String = CLIP_FORMAT % direction
+		var name: String = clip_format % direction
 		if not rig.has_clip(name):
-			push_error("DirectionalWalk: clip %s missing; expected navigation.res" % name)
+			push_error("DirectionalWalk: clip %s missing from the rig's libraries" % name)
 			_clips.clear()
 			return
 		_clips.append(_read_clip(rig.anim_player.get_animation(name)))
@@ -101,13 +109,13 @@ func advance(world_direction: Vector3, strength: float, delta: float) -> Vector3
 	if walking:
 		_aim(world_direction)
 	var rate: float = strength if walking else 1.0
-	cycle_time = fposmod(cycle_time + delta * rate, CYCLE_SEC)
+	cycle_time = fposmod(cycle_time + delta * rate, cycle_sec)
 	return _frame_basis() * _blended_velocity() * (weight * rate * delta)
 
 
 func apply(delta: float) -> void:
 	## Called by FighterRig.advance_pose after the idle was sampled.
-	if rig.current_clip() != idle_clip:
+	if not rig.current_clip() in base_clips:
 		weight = 0.0  # a grappling clip took over: nothing to layer
 		return
 	if not _driven:
@@ -194,6 +202,6 @@ func _read_clip(animation: Animation) -> WalkClip:
 		elif bone == _root_bone and animation.track_get_type(track) == Animation.TYPE_POSITION_3D:
 			clip.root_position_track = track
 	var start: Vector3 = animation.position_track_interpolate(clip.root_position_track, 0.0)
-	var end: Vector3 = animation.position_track_interpolate(clip.root_position_track, CYCLE_SEC)
-	clip.velocity = Vector3(end.x - start.x, 0.0, end.z - start.z) / CYCLE_SEC
+	var end: Vector3 = animation.position_track_interpolate(clip.root_position_track, cycle_sec)
+	clip.velocity = Vector3(end.x - start.x, 0.0, end.z - start.z) / cycle_sec
 	return clip

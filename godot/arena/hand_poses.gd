@@ -18,6 +18,11 @@ const LEFT_EVENT_SIDE: int = 1
 const RIGHT_EVENT_SIDE: int = 0
 const NO_POSE: int = -1
 const REST_BLEND_SEC: float = 0.15
+## Adaptation, not the original (operator 29/11/2026: "it is grappling, not
+## striking; the hands are always closed"): the original's default hand is the
+## striking fist, pose 2 (knuckles curled 101 degrees, named by 878 of the clip
+## events). Open Mat shows the relaxed open hand, pose 1 (21 degrees), instead.
+const GRAPPLING_POSE_FOR: Dictionary = {2: 1}
 const FINGER_BONES: PackedStringArray = [
 	"Finger0",
 	"Finger01",
@@ -83,6 +88,11 @@ static func pose_event(events: Array, frame: float, side_value: int) -> Dictiona
 	return found
 
 
+static func grappling_pose(original_id: int) -> int:
+	## The pose shown for an original pose id. Example: grappling_pose(2) -> 1
+	return int(GRAPPLING_POSE_FOR.get(original_id, original_id))
+
+
 static func pose(side: String, pose_id: int) -> Dictionary:
 	## Bone name -> Quaternion for one original pose; {} when the id is unknown.
 	_load_table()
@@ -96,7 +106,7 @@ func apply(delta: float) -> void:
 	var mirrored: bool = clip.begins_with("mirror/")
 	for hand: Hand in [left, right]:
 		var event: Dictionary = pose_event(events, frame, event_side(hand.side, mirrored))
-		var wanted: int = int(event["b"]) if not event.is_empty() else NO_POSE
+		var wanted: int = grappling_pose(int(event["b"])) if not event.is_empty() else NO_POSE
 		if wanted != hand.pose_id:
 			_retarget(hand, wanted, float(event.get("c", 0)) / 60.0)
 		_show(hand, delta)

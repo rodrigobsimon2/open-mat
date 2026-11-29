@@ -14,6 +14,7 @@ static func install(parent: Node3D) -> Node3D:
 		return null
 	var venue: Node3D = scene.instantiate() as Node3D
 	parent.add_child(venue)
+	ShadowBudget.stop_casting(venue)  # the mat receives the fighters' shadows, casts none
 	# Fighters stay on the flat centre: they never climb the graduated walls (operator).
 	OctagonBoundary.apothem_m = BowlGeometry.CENTER_APOTHEM_M + CageContact.FACE_THICKNESS_M
 	return venue

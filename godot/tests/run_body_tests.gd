@@ -20,6 +20,10 @@ func _run() -> void:
 	_test_twist_bones_on_rig()
 	_test_hand_poses()
 	_test_limb_depenetration()
+	_test_segment_contact()
+	_test_twist_restore()
+	_test_shadow_budget()
+	_test_render_budget()
 	await _test_arena()
 	print("Godot body tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -102,7 +106,8 @@ func _test_hand_poses() -> void:
 	_expect(HandPoses.pose_event(events, 30.0, 3).is_empty(), "no event for another side value")
 	_expect(HandPoses.pose("L", 25).size() == 15 and HandPoses.pose("R", 2).size() == 15, "poses key the 15 finger bones")
 	_expect(HandPoses.pose("L", 999).is_empty(), "unknown pose id: nothing")
-	# LD000_00_A (armbar hold): right hand pose 2, left hand pose 21, 10 frames.
+	_expect(HandPoses.grappling_pose(2) == 1 and HandPoses.grappling_pose(21) == 21, "the striking fist becomes the open hand; grips stay")
+	# LD000_00_A (armbar hold): right hand pose 2 (shown as 1), left hand pose 21, 10 frames.
 	var rig: FighterRig = FighterRig.new()
 	root.add_child(rig)
 	rig.setup(Color.WHITE)
@@ -117,8 +122,8 @@ func _test_hand_poses() -> void:
 	_expect(shown.angle_to(rest) > 0.2, "and are no longer the open rest hand (%.2f rad)" % shown.angle_to(rest))
 	var right_finger: int = rig.skeleton.find_bone("Bip R Finger11")
 	_expect(
-		rig.skeleton.get_bone_pose_rotation(right_finger).angle_to(HandPoses.pose("R", 2)["Bip R Finger11"]) < 0.03,
-		"right hand takes pose 2"
+		rig.skeleton.get_bone_pose_rotation(right_finger).angle_to(HandPoses.pose("R", 1)["Bip R Finger11"]) < 0.03,
+		"right hand shows the open hand instead of the fist"
 	)
 	rig.free()
 
@@ -187,6 +192,22 @@ func _test_limb_depenetration() -> void:
 	other.free()
 
 
+func _test_shadow_budget() -> void:
+	var scenery: Node3D = Node3D.new()
+	var mesh: MeshInstance3D = MeshInstance3D.new()
+	var nested: MeshInstance3D = MeshInstance3D.new()
+	scenery.add_child(mesh)
+	mesh.add_child(nested)
+	_expect(ShadowBudget.stop_casting(scenery) == 2, "every mesh under the root is counted")
+	_expect(
+		mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		and nested.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"scenery casts no shadow"
+	)
+	_expect(ShadowBudget.stop_casting(null) == 0, "a missing node is ignored")
+	scenery.free()
+
+
 func _test_cylinder_collision() -> void:
 	var push: Vector3 = FighterSeparation.cylinder_push(
 		Vector3(0.0, 1.0, 0.0), Vector3(0.5, 1.0, 0.0), 0.8
@@ -236,6 +257,123 @@ func _test_referee_paths() -> void:
 	_expect(clear.is_equal_approx(Vector2(1.0, 0.0)), "a clear path goes straight")
 
 
+func _test_render_budget() -> void:
+	_expect(RenderBudget.refresh_divisor(60.0) == 1 and RenderBudget.refresh_divisor(120.0) == 2, "one frame per refresh at 60 Hz, every second one at 120 Hz")
+	_expect(is_equal_approx(RenderBudget.frame_budget_ms(120.0), 1000.0 / 60.0), "120 Hz screen: 16.7 ms per frame")
+	_expect(is_equal_approx(RenderBudget.frame_budget_ms(144.0), 1000.0 / 72.0), "144 Hz screen: 13.9 ms per frame")
+	_expect(is_equal_approx(RenderBudget.frame_budget_ms(0.0), 1000.0 / 60.0), "unknown refresh rate counts as 60 Hz")
+	_expect(is_equal_approx(RenderBudget.next_scale(1.0, 16.0, 16.7), 0.9), "frames that do not fit lower the 3D resolution")
+	_expect(is_equal_approx(RenderBudget.next_scale(0.9, 9.0, 16.7), 0.95), "light frames raise it again")
+	_expect(is_equal_approx(RenderBudget.next_scale(0.9, 12.0, 16.7), 0.9), "in between it stays")
+	_expect(is_equal_approx(RenderBudget.next_scale(RenderBudget.MIN_SCALE, 30.0, 16.7), RenderBudget.MIN_SCALE), "never below the floor")
+	_expect(is_equal_approx(RenderBudget.next_scale(1.0, 5.0, 16.7), 1.0), "never above native resolution")
+	var holder: Node = Node.new()
+	root.add_child(holder)
+	var budget: RenderBudget = RenderBudget.install(holder)
+	_expect(budget.get_parent() == holder and budget.budget_ms > 0.0, "installs under the arena with a frame budget")
+	_expect(RenderBudget.frame_cost_ms(root) >= RenderBudget.SCRIPT_ALLOWANCE_MS, "frame cost counts the script allowance")
+	holder.free()
+
+
+func _test_segment_contact() -> void:
+	var calf: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.045, true]
+	var crossing: Array = SegmentContact.segment_push(
+		Vector3(-0.2, 0.02, 0.0), Vector3(0.2, 0.02, 0.0), 0.035, calf
+	)
+	var wanted: float = ((0.035 + 0.045) * SegmentContact.SQUEEZE - 0.02) * SegmentContact.LIMB_SHARE
+	_expect(
+		(crossing[0] as Vector3).is_equal_approx(Vector3(0.0, wanted, 0.0)),
+		"a forearm crossing a calf takes half of the way out, straight off its axis (%s)" % crossing[0]
+	)
+	_expect(is_equal_approx(float(crossing[1]), 0.5), "the contact is found in the middle of the forearm")
+	var trunk: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.11, false]
+	var against_trunk: Array = SegmentContact.segment_push(
+		Vector3(-0.2, 0.05, 0.0), Vector3(0.2, 0.05, 0.0), 0.035, trunk
+	)
+	_expect(
+		is_equal_approx((against_trunk[0] as Vector3).y, (0.035 + 0.11) * SegmentContact.SQUEEZE - 0.05),
+		"a trunk does not give way: the limb takes the whole push"
+	)
+	var apart: Array = SegmentContact.segment_push(Vector3(-0.2, 0.3, 0.0), Vector3(0.2, 0.3, 0.0), 0.035, calf)
+	_expect(apart[0] == Vector3.ZERO, "segments that do not touch are left alone")
+	var root_joint: Vector3 = Vector3(-0.3, 0.02, 0.0)
+	var pushes: Array[Vector3] = SegmentContact.limb_pushes(
+		root_joint, Vector3(0.0, 0.02, 0.0), Vector3(0.3, 0.02, 0.0), true, [calf]
+	)
+	_expect(pushes[0].y > 0.0 and pushes[1].y >= 0.0, "elbow and wrist move away from the crossed limb")
+	_expect(
+		pushes[0].length() <= SegmentContact.MAX_PUSH_M + 0.0001 and pushes[1].length() <= SegmentContact.MAX_PUSH_M + 0.0001,
+		"no joint is pushed further than the limit"
+	)
+	_expect(
+		SegmentContact.limb_pushes(root_joint, Vector3(0.0, 0.5, 0.0), Vector3(0.3, 0.5, 0.0), true, [calf])
+		== ([Vector3.ZERO, Vector3.ZERO] as Array[Vector3]),
+		"a limb away from every segment gets no push"
+	)
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	var capsules: Array = SegmentContact.capsules_of(rig)
+	_expect(capsules.size() == SegmentContact.SEGMENTS.size(), "one capsule per body segment")
+	_expect(not bool(capsules[0][3]) and bool(capsules[3][3]), "trunk and limb segments are told apart")
+	rig.free()
+
+
+func _test_twist_restore() -> void:
+	# Regression (29/11/2026): a blend started from a twisted pose took the limb
+	# roll off twice; the foot jumped 30 cm at every loop seam and clip change.
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	for library: String in ExtraMotion.LIBRARY_PATHS:
+		ExtraMotion.install(rig, library)
+	rig.play_clip("LE000_00_A", true, 0.0)
+	rig.advance_pose(0.2)
+	var foot: Vector3 = rig.get_bone_world_position("Bip L Foot")
+	var thigh: int = rig.skeleton.find_bone("Bip L Thigh")
+	var twisted: Quaternion = rig.skeleton.get_bone_pose_rotation(thigh)
+	var captured: Array[Transform3D] = rig.snapshot_world_pose()
+	_expect(
+		rig.skeleton.get_bone_pose_rotation(thigh).is_equal_approx(twisted),
+		"capturing the pose leaves the visible pose as it was"
+	)
+	rig.blend_from_world(captured, 0.2)
+	rig.advance_pose(0.0)
+	_expect(
+		rig.get_bone_world_position("Bip L Foot").distance_to(foot) < 0.01,
+		"a blend that starts from the captured pose keeps the foot in place (%.3f m)" % rig.get_bone_world_position("Bip L Foot").distance_to(foot)
+	)
+	rig.twist_bones.restore()
+	var authored: Quaternion = rig.skeleton.get_bone_pose_rotation(thigh)
+	rig.twist_bones.restore()
+	_expect(rig.skeleton.get_bone_pose_rotation(thigh).is_equal_approx(authored), "restoring twice changes nothing")
+	_expect(
+		rig.skeleton.get_bone_pose_rotation(rig.skeleton.find_bone("Bip L ThighTwis")).is_equal_approx(
+			rig.skeleton.get_bone_rest(rig.skeleton.find_bone("Bip L ThighTwis")).basis.get_rotation_quaternion()
+		),
+		"restore puts the twist bone back at rest"
+	)
+	rig.free()
+
+
+func _test_hold_loop_is_steady(arena: GrapplingArena) -> void:
+	# Regression (operator 29/11/2026: rear naked choke "fica com posição estranha"):
+	# through two loops of the hold no joint jumps and both roles stay in step.
+	arena._enter_idle_state("SUBMIT_RNC")
+	var fastest: float = 0.0
+	var last: Vector3 = arena.fighter_a.get_bone_world_position("Bip L Foot")
+	for _frame: int in range(170):
+		await physics_frame
+		var now: Vector3 = arena.fighter_a.get_bone_world_position("Bip L Foot")
+		fastest = maxf(fastest, now.distance_to(last))
+		last = now
+	_expect(fastest < 0.05, "rear naked choke hold: the attacker's foot never jumps (%.3f m in one frame)" % fastest)
+	_expect(
+		absf(arena.fighter_a.current_position() - arena.fighter_b.current_position()) < 0.02,
+		"both roles of the hold loop in step (%.2f s against %.2f s)" % [arena.fighter_a.current_position(), arena.fighter_b.current_position()]
+	)
+
+
 func _test_arena() -> void:
 	var arena: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
 	arena.opponent_ai = false
@@ -243,6 +381,15 @@ func _test_arena() -> void:
 	for _i: int in range(30):
 		await physics_frame
 	_expect(arena.fighter_a.pose_blend.bones.size() < 40, "pose blend limited to keyed bones")
+	await _test_hold_loop_is_steady(arena)
+	arena._enter_idle_state("NEUTRAL")
+	_expect(
+		ShadowBudget.stop_casting(null) == 0
+		and arena.get_node("Crowd").find_children("*", "GeometryInstance3D", true, false).all(
+			func(mesh: Node) -> bool: return (mesh as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		),
+		"the crowd is kept out of the shadow map"
+	)
 	_expect(
 		arena.fighter_a.find_children("*", "Area3D", true, false).is_empty(),
 		"no physics sensors per bone (contact spheres are bone-space data)"

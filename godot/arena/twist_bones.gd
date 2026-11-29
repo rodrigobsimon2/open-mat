@@ -11,7 +11,8 @@ extends RefCounted
 ## world (hands, feet, forearms stay where the clip puts them).
 ## Example:
 ##   var twist: TwistBones = TwistBones.new(rig.skeleton)
-##   twist.apply()  # every frame, after the pose was sampled
+##   twist.restore()  # every frame, before the pose is sampled or captured
+##   twist.apply()  # after the pose was sampled
 
 const SHARE: float = 0.5
 ## Twist bone under a keyed limb bone: the limb bone gives up part of its roll.
@@ -70,6 +71,19 @@ static func twist_about(rotation: Quaternion, axis: Vector3) -> Quaternion:
 
 func link_count() -> int:
 	return _links.size()
+
+
+func restore() -> void:
+	## Put the clip's own rotation back on the keyed bones before the pose is
+	## sampled, blended or captured. A pose blend that started from a twisted
+	## snapshot took the roll off twice: at every loop seam and transition start
+	## the thigh turned and the foot jumped 30 cm (measured 29/11/2026 in the
+	## rear naked choke and triangle holds).
+	for link: TwistLink in _links:
+		if link.seen and skeleton.get_bone_pose_rotation(link.keyed).is_equal_approx(link.written):
+			skeleton.set_bone_pose_rotation(link.keyed, link.authored)
+			skeleton.set_bone_pose_rotation(link.twist, link.twist_rest)
+		link.seen = false
 
 
 func apply() -> void:

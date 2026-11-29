@@ -15,6 +15,11 @@ const FOV_RESPONSE: float = 1.5
 const YAW_RESPONSE: float = 0.25
 const YAW_DEADZONE_RAD: float = 0.22
 const MAX_ORBIT_RAD_PER_SEC: float = 0.12
+## Past this error the side view is lost and a fighter's back covers the action
+## (operator 29/11/2026, single leg): the orbit speeds up until it is back.
+const LOST_VIEW_RAD: float = 0.6
+const BLOCKED_VIEW_RAD: float = 1.2
+const CATCH_UP_ORBIT_RAD_PER_SEC: float = 1.4
 const LEAD_SECONDS: float = 0.02
 const MAX_LEAD_SPEED_MPS: float = 0.8
 const CAGE_CLEARANCE_M: float = 0.45
@@ -79,14 +84,13 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	_update_focus(points, delta)
 	var authored: OriginalCameraShots.Shot = _authored_shot(transitioning, bout_finished)
 	if authored != null:
-		_follow_authored(authored, delta)
+		_follow_authored(authored, points, delta)
 		return
 	var yaw_delta: float = wrapf(_desired_yaw() - view_yaw, -PI, PI)
 	if absf(yaw_delta) > YAW_DEADZONE_RAD:
-		var yaw_change: float = yaw_delta * blend_weight(YAW_RESPONSE, delta)
-		view_yaw += clampf(
-			yaw_change, -MAX_ORBIT_RAD_PER_SEC * delta, MAX_ORBIT_RAD_PER_SEC * delta
-		)
+		var limit: float = orbit_limit(absf(yaw_delta)) * delta
+		var response: float = YAW_RESPONSE if absf(yaw_delta) < LOST_VIEW_RAD else 6.0
+		view_yaw += clampf(yaw_delta * blend_weight(response, delta), -limit, limit)
 	var target: Vector3 = _camera_destination(shot)
 	global_position = global_position.lerp(target, blend_weight(POSITION_RESPONSE, delta))
 	global_position = _safe_position(global_position)
@@ -108,7 +112,9 @@ func _authored_shot(transitioning: bool, bout_finished: bool) -> OriginalCameraS
 	return original_shots.nearest(shot_family, clip_space.global_transform, global_position)
 
 
-func _follow_authored(shot: OriginalCameraShots.Shot, delta: float) -> void:
+func _follow_authored(
+	shot: OriginalCameraShots.Shot, points: PackedVector3Array, delta: float
+) -> void:
 	## Ease into the authored camera: its place and aim are fixed in the paired
 	## clip space, so it rides with the pair instead of chasing the bodies.
 	var frame: Transform3D = clip_space.global_transform
@@ -117,7 +123,20 @@ func _follow_authored(shot: OriginalCameraShots.Shot, delta: float) -> void:
 	)
 	focus_world = focus_world.lerp(frame * shot.target, blend_weight(FOCUS_RESPONSE, delta))
 	look_at(focus_world, Vector3.UP)
-	fov = lerpf(fov, shot.fov_deg, blend_weight(FOV_RESPONSE, delta))
+	# The authored lens fits the original bodies in the original pose; open it
+	# when a hand, a foot or a head of these fighters would leave the frame
+	# (operator 29/11/2026: the cameras did not adapt their zoom).
+	var wanted: float = maxf(shot.fov_deg, _required_fov(points))
+	fov = lerpf(fov, wanted, blend_weight(FOV_RESPONSE, delta))
+
+
+static func orbit_limit(yaw_error_rad: float) -> float:
+	## Orbit speed limit (rad/s): slow while the side view holds, fast once lost.
+	## Example: orbit_limit(0.3) -> 0.12; orbit_limit(1.3) -> 1.4
+	var lost: float = clampf(
+		(yaw_error_rad - LOST_VIEW_RAD) / (BLOCKED_VIEW_RAD - LOST_VIEW_RAD), 0.0, 1.0
+	)
+	return lerpf(MAX_ORBIT_RAD_PER_SEC, CATCH_UP_ORBIT_RAD_PER_SEC, lost)
 
 
 func framing_points() -> PackedVector3Array:

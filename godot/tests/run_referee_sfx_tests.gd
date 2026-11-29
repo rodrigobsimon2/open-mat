@@ -383,24 +383,28 @@ func _test_referee_stand_steps() -> void:
 	_expect(referee.rig.current_clip() == Referee.IDLE_CLIP, "and he stays in the idle clip")
 	var goal: Vector2 = start + Vector2(3.0, 0.0)
 	referee.stand_at(goal, Vector2(0.0, -1.0))
-	var clips: PackedStringArray = PackedStringArray()
-	for _i: int in range(240):
+	var walked: bool = false
+	var lurch: float = 0.0
+	var fastest: float = 0.0
+	var previous: Vector2 = Referee._floor(referee.global_position)
+	for _i: int in range(300):
 		await physics_frame
-		var clip: String = referee.rig.current_clip()
-		if clips.is_empty() or clips[-1] != clip:
-			clips.append(clip)
+		walked = walked or referee.walk.moving()
+		var here: Vector2 = Referee._floor(referee.global_position)
+		fastest = maxf(fastest, here.distance_to(previous) * 60.0)
+		previous = here
+		lurch = maxf(lurch, Referee._floor(referee.rig.get_bip_world_position()).distance_to(here))
 	_expect(
 		Referee._floor(referee.global_position).distance_to(goal) <= Referee.ARRIVE_M + 0.01,
 		"a real move: he walks to the spot"
 	)
-	_expect(
-		clips.size() <= 3 and clips[-1] == Referee.IDLE_CLIP,
-		"one walk direction, then idle: no clip swapping (%s)" % str(clips)
-	)
-	_expect(
-		clips.size() >= 2 and clips[-2].begins_with("JA050_"),
-		"he steps with an original JA050 walk clip (%s)" % str(clips)
-	)
+	_expect(walked and not referee.walk.moving(), "he walks with the JA050 cycles and stops at the spot")
+	_expect(referee.rig.current_clip() == Referee.IDLE_CLIP, "and ends in the idle clip")
+	# Regression (operator 28-29/11/2026, "dizzy turkey"): the walk clips carry
+	# their own travel; played as they are while the node was also moved, the
+	# body ran 1.5 m ahead of him and snapped back every cycle.
+	_expect(lurch < 0.3, "his body stays over his feet while walking (%.2f m off)" % lurch)
+	_expect(fastest < 1.8 * Referee.WALK_PACE + 0.2, "walks at the cycle's own pace (%.2f m/s)" % fastest)
 	arena.free()
 
 

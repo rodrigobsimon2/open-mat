@@ -83,7 +83,13 @@ func _on_animation_finished(anim_name: StringName) -> void:
 
 func snapshot_world_pose() -> Array[Transform3D]:
 	## Capture the visible pose before changing canonical clip coordinates.
-	return POSE_BLEND.snapshot(skeleton)
+	## Twist bones are taken off first: the blend works on the clips' own pose.
+	if twist_bones == null:
+		return POSE_BLEND.snapshot(skeleton)
+	twist_bones.restore()
+	var poses: Array[Transform3D] = POSE_BLEND.snapshot(skeleton)
+	twist_bones.apply()
+	return poses
 
 
 func blend_from_world(poses: Array[Transform3D], seconds: float) -> void:
@@ -95,6 +101,8 @@ func blend_from_world(poses: Array[Transform3D], seconds: float) -> void:
 func advance_pose(delta: float) -> void:
 	## Sample animation, blend the visible pose, then deliver any completion.
 	_advancing_pose = true
+	if twist_bones != null:
+		twist_bones.restore()
 	# Only the ~143 never-keyed helper bones (fat, twist, fingers, face) return to
 	# rest each frame, so an interrupted blend/mirror cannot leave them displaced.
 	# Keyed bones keep their pose: a finished one-shot is not re-applied by the
@@ -327,13 +335,13 @@ func _make_fighter_material(mesh_name: String, shorts_color: Color) -> StandardM
 
 
 static func add_skin_response(material: StandardMaterial3D, roughness: float) -> void:
-	## Stand-in for the original yVFighterSkin terms: subsurface scattering
-	## (g_f4SSS1..6) and the sweat/specular sheen (T_Sweat, g_cookTorranceParam).
+	## Stand-in for the original yVFighterSkin sheen (T_Sweat,
+	## g_cookTorranceParam); its subsurface scattering (g_f4SSS1..6) is not shown.
 	## Prototype strengths: the original constants are not decoded
 	## (docs/render_original.md). Example: add_skin_response(material, 0.6)
-	material.subsurf_scatter_enabled = true
-	material.subsurf_scatter_skin_mode = true
-	material.subsurf_scatter_strength = SKIN_SCATTER_STRENGTH
+	# Screen-space scattering is off: with it, MSAA and glow the fight ran at
+	# 43 fps on the operator's integrated GPU (Intel Iris Xe, 1080p, 29/11/2026).
+	material.subsurf_scatter_enabled = false
 	material.rim_enabled = true
 	material.rim = SKIN_RIM
 	material.rim_tint = 0.6

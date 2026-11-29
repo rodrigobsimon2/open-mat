@@ -15,6 +15,7 @@ func _run() -> void:
 	var rig: FighterRig = _make_rig(Color.BLUE)
 	var opponent: FighterRig = _make_rig(Color.RED)
 	_test_native_window(rig)
+	_test_partner_window(opponent)
 	_test_one_shot_clip(rig)
 	_test_wrap_inside_window(rig)
 	_test_step_seam_is_blended(rig)
@@ -46,6 +47,19 @@ func _test_native_window(rig: FighterRig) -> void:
 	_expect(cycle.native_window, "HA000 idle reads YATR repeat window")
 	_expect(is_equal_approx(cycle.start_seconds, 15.0 / 60.0), "window starts at frame 15, got %f" % cycle.start_seconds)
 	_expect(is_equal_approx(cycle.end_seconds, 215.0 / 60.0), "window ends at frame 215, got %f" % cycle.end_seconds)
+
+
+func _test_partner_window(rig: FighterRig) -> void:
+	# Regression (29/11/2026): LE000_00_A marks its loop (frames 0-75 of 117) and
+	# LE000_00_B does not; the pair drifted out of step after the first loop.
+	for library: String in ExtraMotion.LIBRARY_PATHS:
+		ExtraMotion.install(rig, library)
+	_expect(AnimationCycle.window_events("LE000_00_B") == AnimationCycle.events_for("LE000_00_A"), "a role without loop markers reads its partner's")
+	_expect(AnimationCycle.window_events("LE000_00_A") == AnimationCycle.events_for("LE000_00_A"), "a role with markers keeps its own")
+	_expect(AnimationCycle.window_events("no_such_clip").is_empty(), "an unknown clip has no window events")
+	rig.play_clip("LE000_00_B", true, 0.0)
+	_expect(rig.animation_cycle.native_window, "the unmarked role loops inside the pair's window")
+	_expect(is_equal_approx(rig.animation_cycle.end_seconds, 75.0 / 60.0), "its window ends at frame 75, got %f" % rig.animation_cycle.end_seconds)
 
 
 func _test_one_shot_clip(rig: FighterRig) -> void:

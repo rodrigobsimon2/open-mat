@@ -3,8 +3,10 @@ extends Node3D
 ## The referee: walks to the spot chosen by RefereePositioning for the current
 ## position (sys/refd_ufc record) and faces the fighters. Original states
 ## (0x82dbebf0, sys/acms): REF_NEUTRAL idle JA000, REF_WALK JA050_00..07 in
-## eight directions, REF_WATCH JA020 when the fight is on the ground. The
-## clips are in place; the code moves him (docs/sfx_juiz.md). Gestures follow
+## eight directions, REF_WATCH JA020 when the fight is on the ground. The walk
+## clips carry their own travel in the Bip track (measured 29/11/2026: 1.80 m/s
+## straight, 1.52 m/s on the back diagonals, stance foot still): DirectionalWalk
+## moves him by that speed (docs/sfx_juiz.md). Gestures follow
 ## RefereeGestures: JA400 at the start, the stoppage when a submission ends the
 ## bout (after walking to the stoppage spot) and the winner announcement.
 ## After the stoppage he waits where BoutCeremony sends him (STAND: beside the
@@ -23,20 +25,29 @@ const REFD_PATH: String = "res://assets/referee/refd.json"
 const IDLE_CLIP: String = "JA000_00_A"
 const WATCH_CLIP: String = "JA020_00_A"
 const WALK_CLIP_FORMAT: String = "JA050_%02d_A"
-## Prototype values (the original speed constants are not decoded yet).
-const WALK_SPEED_MPS: float = 1.2
+## Loop window of the JA050 cycles (YATR 0/1: frames 0..50).
+const WALK_CYCLE_SEC: float = 50.0 / 60.0
+## Share of the walk cycle's own speed (1.8 m/s straight). Prototype: when the
+## original walks him at full pace is not decoded.
+const WALK_PACE: float = 0.75
 const ARRIVE_M: float = 0.15
-const RETARGET_SECONDS: float = 1.0
-const TURN_RATE: float = 6.0
+const RETARGET_SECONDS: float = 1.5
+## Turning (prototype; operator 29/11/2026: still "a dizzy turkey" in play): he
+## snapped round to face every move and, while walking, the turn kept changing
+## which of the eight walk clips fitted. Now he turns calmly, hardly at all
+## while he walks, and ignores small changes of direction.
+const TURN_RATE: float = 3.0
+const WALK_TURN_RATE: float = 1.0
+const FACING_DEADZONE_RAD: float = 0.2
 const AREA_MARGIN_M: float = 0.4
 const START_POSITION: Vector3 = Vector3(3.0, 0.0, 0.0)
 const TINT: Color = Color(0.08, 0.08, 0.09)
-## Stoppage walk speed (prototype: the original speed constants are not decoded).
-const RUSH_SPEED_MPS: float = 2.4
+## Stoppage: he hurries in (prototype; faster than the cycle's own pace).
+const RUSH_PACE: float = 1.3
 ## Keep the current spot while every body is at least KEEP_MIN_M away and the
 ## fight's middle within KEEP_MAX_M (prototype hysteresis).
 const KEEP_MIN_M: float = 1.0
-const KEEP_MAX_M: float = 3.6
+const KEEP_MAX_M: float = 4.2
 ## Walking clearance around the fighters' bodies (prototype).
 const BODY_CLEARANCE_M: float = 0.75
 ## Event 212 in the stoppage gestures (~frame 40-43 at 60 fps).
@@ -44,7 +55,6 @@ const STOP_TOUCH_SEC: float = 0.72
 ## Walking hysteresis (operator 28/11/2026: he wobbled "like a dizzy turkey"): start
 ## only for a real move, keep a walk direction for a moment, blend the clips.
 const START_WALK_M: float = 0.5
-const WALK_SWITCH_SEC: float = 0.35
 const WALK_BLEND_SEC: float = 0.3
 
 var rig: FighterRig
@@ -63,10 +73,8 @@ var _spot_found: bool = false
 var _table: Dictionary = {}
 var _state_codes: Dictionary = {}
 var _retarget_left: float = 0.0
+var walk: DirectionalWalk
 var _walking: bool = false
-var _walk_index: int = -1
-var _pending_index: int = -1
-var _pending_time: float = 0.0
 
 
 static func create(owner_arena: GrapplingArena) -> Referee:
@@ -94,6 +102,8 @@ func _ready() -> void:
 	if CafCharacter.dress(rig, CHARACTER, {"shirt": OFFICIAL_BLACK, "trunks": OFFICIAL_BLACK, "trousers": OFFICIAL_BLACK, "socks": OFFICIAL_BLACK}) == 0:
 		RefereeOutfit.apply(rig)
 	ExtraMotion.install(rig, LIBRARY_PATH)
+	walk = DirectionalWalk.new(rig, [IDLE_CLIP, WATCH_CLIP], WALK_CLIP_FORMAT, WALK_CYCLE_SEC)
+	rig.walk_layer = walk
 	rig.clip_finished.connect(_on_clip_finished)
 	_perform(PackedStringArray([RefereeGestures.START]))
 
@@ -107,9 +117,9 @@ func _physics_process(delta: float) -> void:
 		if _retarget_left <= 0.0:
 			_retarget_left = RETARGET_SECONDS
 			target = follow_target()
-		_step(delta, WALK_SPEED_MPS)
+		_step(delta, WALK_PACE)
 	elif phase == Phase.STOPPAGE and _queue.size() > 0 and rig.current_clip() != _queue[0]:
-		_step(delta, RUSH_SPEED_MPS)
+		_step(delta, RUSH_PACE)
 		if _floor(global_position).distance_to(target) <= ARRIVE_M:
 			_stop_walking()
 			rig.play_clip(_queue[0], false, 0.15)
@@ -280,7 +290,7 @@ func _stand(delta: float) -> void:
 	if distance <= ARRIVE_M or too_close_to_start or _stand_spot_taken(distance):
 		_rest(IDLE_CLIP)
 		return
-	_walk_towards(stand_target, WALK_SPEED_MPS, delta)
+	_walk_towards(stand_target, WALK_PACE, delta)
 
 
 func _stand_spot_taken(distance: float) -> bool:
@@ -302,19 +312,18 @@ func _rest(clip: String) -> void:
 
 func _stop_walking() -> void:
 	_walking = false
-	_walk_index = -1
 
 
-func _walk_towards(goal: Vector2, speed: float, delta: float) -> void:
-	## Steer around the bodies; the walk clip follows the direction actually
-	## travelled (steering included), not the direction of the goal.
+func _walk_towards(goal: Vector2, pace: float, delta: float) -> void:
+	## Steer around the bodies and walk by the cycle's own travel: the eight
+	## JA050 directions are blended by where he really goes, relative to where
+	## he faces.
 	var here: Vector2 = _floor(global_position)
 	_walking = true
 	var heading: Vector2 = RefereePositioning.steer(here, goal, _bodies(), BODY_CLEARANCE_M)
-	var travel: Vector2 = heading * minf(speed * delta, here.distance_to(goal))
-	global_position += Vector3(travel.x, 0.0, travel.y)
-	var local: Vector3 = global_basis.inverse() * Vector3(heading.x, 0.0, heading.y)
-	_play_walk(RefereePositioning.walk_direction_index(local), delta)
+	rig.play_clip(IDLE_CLIP, true, WALK_BLEND_SEC)
+	var move: Vector3 = walk.advance(Vector3(heading.x, 0.0, heading.y), pace, delta)
+	global_position += move.limit_length(here.distance_to(goal))
 
 
 func follow_target() -> Vector2:
@@ -366,7 +375,7 @@ func _face_fighters(delta: float) -> void:
 	_face(fighters_middle() - _floor(global_position), delta)
 
 
-func _step(delta: float, speed: float) -> void:
+func _step(delta: float, pace: float) -> void:
 	_face_fighters(delta)
 	var distance: float = _floor(global_position).distance_to(target)
 	var following: bool = phase == Phase.FOLLOW
@@ -375,23 +384,7 @@ func _step(delta: float, speed: float) -> void:
 		if following:
 			rig.play_clip(_rest_clip(), true, WALK_BLEND_SEC)
 		return
-	_walk_towards(target, speed, delta)
-
-
-func _play_walk(index: int, delta: float) -> void:
-	## Switch walk direction only once the new one has held for WALK_SWITCH_SEC.
-	if _walk_index < 0:
-		_walk_index = index
-	elif index != _walk_index:
-		if index != _pending_index:
-			_pending_index = index
-			_pending_time = 0.0
-		_pending_time += delta
-		if _pending_time >= WALK_SWITCH_SEC:
-			_walk_index = index
-	else:
-		_pending_index = -1
-	rig.play_clip(WALK_CLIP_FORMAT % _walk_index, true, WALK_BLEND_SEC)
+	_walk_towards(target, pace, delta)
 
 
 func _bodies() -> Array[Vector2]:
@@ -419,9 +412,12 @@ func _face(direction: Vector2, delta: float) -> void:
 	if direction.length() < 0.01:
 		return
 	var yaw: float = atan2(direction.x, direction.y)  # rig forward is +Z
+	if absf(wrapf(yaw - global_rotation.y, -PI, PI)) < FACING_DEADZONE_RAD:
+		return
 	var wanted: Quaternion = Basis(Vector3.UP, yaw).get_rotation_quaternion()
+	var rate: float = WALK_TURN_RATE if _walking else TURN_RATE
 	global_basis = Basis(
-		global_basis.get_rotation_quaternion().slerp(wanted, 1.0 - exp(-TURN_RATE * delta))
+		global_basis.get_rotation_quaternion().slerp(wanted, 1.0 - exp(-rate * delta))
 	)
 
 

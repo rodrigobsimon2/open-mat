@@ -145,6 +145,16 @@ decodificados, então a apresentação do protótipo ainda não os segue. O HUD 
 protótipo usa o estilo da transmissão do UFC BJJ, pedido antes pelo operador;
 trocar pelo estilo do original é decisão dele.
 
+## Renderizador e custo (29/11/2026)
+
+O projeto passou do Forward+ para o renderizador **Mobile** do Godot: na GPU
+integrada do operador o sombreamento iluminado de tela cheia custava 15 a 17 ms
+por quadro, contra 11,9 ms no Mobile, sem diferença visível nas capturas lado a
+lado. Saíram por custo: MSAA (ficou FXAA), espalhamento sob a pele, brilho
+(bloom) e o tamanho da luz principal (penumbra). Ficaram: sombra da luz
+principal, tone mapping e a profundidade de campo das câmeras de apresentação.
+Medições em [desempenho_corpos.md](desempenho_corpos.md#depois-do-segundo-teste-29112026-mesma-máquina).
+
 ## Lacunas e próximos passos
 
 1. Valores de luz por arena: procurar em `DAT/stage/*.pac` e

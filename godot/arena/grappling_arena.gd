@@ -163,6 +163,7 @@ func _ready() -> void:
 	bout = BoutDirector.create(self, BoutRules.named(ruleset))  # rounds and judges (docs/regras_ufc_bjj.md)
 	intro = BoutIntro.create(self)
 	PauseMenu.create(self)
+	RenderBudget.install(self)  # steady frame cadence on slow GPUs
 	if play_pre_fight_intro:
 		intro.begin()
 		_update_hud()
@@ -189,6 +190,8 @@ func _physics_process(delta: float) -> void:
 		fighter_a.advance_pose(delta)
 		_separate_bodies()
 		_clamp_fighters_above_tatame()
+		# Holds and transitions alike: with the twist bones restored before each
+		# blend (TwistBones.restore) the push no longer bends the entries.
 		limb_contact.apply(fighter_a, fighter_b, delta)
 		if ceremony != null and not in_intro:
 			ceremony.record()

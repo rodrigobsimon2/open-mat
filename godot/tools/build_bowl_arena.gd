@@ -394,10 +394,12 @@ func _build_walls(parent: Node3D) -> void:
 				Vector3(0.17, 4.35 * k, 0.22),
 				Color("#5e2732")
 			)
+			if index % 2 == 1:
+				continue  # every other panel glows: half the lights (see _build_fill_lights)
 			var light: OmniLight3D = OmniLight3D.new()
 			light.light_color = Color("#fa374d")
-			light.light_energy = 1.35 if index == 0 else 0.8
-			light.omni_range = 3.7 * k
+			light.light_energy = 1.6 if index == 0 else 1.2
+			light.omni_range = 4.6 * k
 			_place(light, parent, "Vermelho%d_%d" % [side, index], Vector3(x, 2.15 * k, -7.97 * k))
 
 
@@ -534,10 +536,7 @@ func _build_environment() -> void:
 	environment.ambient_light_energy = AMBIENT_ENERGY
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_white = 4.0
-	environment.glow_enabled = true
-	environment.glow_intensity = 0.3
-	environment.glow_bloom = 0.04
-	environment.glow_hdr_threshold = 1.0
+	# No glow pass: too costly on the operator's integrated GPU (29/11/2026).
 	environment.adjustment_enabled = true
 	environment.adjustment_contrast = 1.08
 	var world: WorldEnvironment = WorldEnvironment.new()
@@ -561,7 +560,9 @@ func _build_key_light() -> void:
 	key.spot_attenuation = 0.5
 	key.shadow_enabled = true
 	key.shadow_blur = 2.0
-	key.light_size = 0.35
+	# No light size: it turns on the penumbra search (PCSS), the costliest part of
+	# the frame on the operator's integrated GPU (29/11/2026); the blur softens.
+	key.light_size = 0.0
 	key.shadow_bias = 0.04
 	_place(key, _root, "LuzPrincipal", Vector3(0.0, KEY_HEIGHT_M, 0.0))
 	key.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
@@ -570,11 +571,14 @@ func _build_key_light() -> void:
 func _build_fill_lights() -> void:
 	## Four weak shadowless fills (the original skin shader takes four point
 	## lights: g_f4PointLghPos/Col); they keep the shadow side readable.
+	## Only two of them are placed, on opposite corners and twice as strong:
+	## the twelve point lights of the venue cost 3.4 of 14.1 ms per frame on the
+	## operator's integrated GPU (29/11/2026).
 	var k: float = BowlGeometry.STUDIO_SCALE
-	for index: int in range(4):
+	for index: int in [0, 3]:
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = Color("#dfe8ff")
-		light.light_energy = FILL_ENERGY
+		light.light_energy = FILL_ENERGY * 2.0
 		light.omni_range = 10.2 * k
 		_place(
 			light,

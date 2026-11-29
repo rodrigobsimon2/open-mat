@@ -26,7 +26,11 @@ func configure(player: AnimationPlayer, clip: String, repeated: bool) -> void:
 	enabled = repeated
 	completed_cycles = 0
 	var animation: Animation = player.get_animation(clip)
-	animation.loop_mode = Animation.LOOP_NONE
+	# Only when it differs: any write to an Animation makes the player rebuild
+	# its track cache for all 744 clips, 13-20 ms on every clip change (the
+	# stutter at each transition, measured 29/11/2026).
+	if animation.loop_mode != Animation.LOOP_NONE:
+		animation.loop_mode = Animation.LOOP_NONE
 	start_seconds = 0.0
 	end_seconds = animation.length
 	native_window = false
@@ -72,6 +76,27 @@ static func events_for(clip: String) -> Array:
 	return _events.get(clip.get_file(), []) as Array
 
 
+static func window_events(clip: String) -> Array:
+	## Events that carry the clip's loop window. Half of the paired holds mark
+	## it on one role only (LE000_00_A loops 0-75 of 117 frames, LE000_00_B has
+	## no marker and holds the same pose at 0 and 75): both roles use it, or the
+	## pair drifts out of step after the first loop (measured 29/11/2026).
+	## Example: window_events("LE000_00_B") -> the events of "LE000_00_A"
+	_load_base_events()
+	var own: Array = _events.get(clip, [])
+	if _has_window(own) or not (clip.ends_with("_A") or clip.ends_with("_B")):
+		return own
+	var partner: Array = _events.get(clip.left(-1) + ("B" if clip.ends_with("A") else "A"), [])
+	return partner if _has_window(partner) else own
+
+
+static func _has_window(events: Array) -> bool:
+	for event: Dictionary in events:
+		if int(event["kind"]) == 0:
+			return true
+	return false
+
+
 static func _load_base_events() -> void:
 	if _events.is_empty():
 		_events = JSON.parse_string(FileAccess.get_file_as_string(EVENTS_PATH)) as Dictionary
@@ -81,7 +106,7 @@ func _read_window(source_clip: String, length: float) -> void:
 	_load_base_events()
 	var first: float = -1.0
 	var last: float = -1.0
-	for event: Dictionary in _events.get(source_clip, []):
+	for event: Dictionary in window_events(source_clip):
 		if int(event["kind"]) == 0:
 			first = float(event["frame"]) / 60.0
 		elif int(event["kind"]) == 1:

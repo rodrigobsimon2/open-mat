@@ -28,8 +28,8 @@ func setup(blue: FighterRig, red: FighterRig) -> void:
 		ExtraMotion.install(rig, ExtraMotion.NAVIGATION_PATH)
 	first.foot_lock = FootLock.new(first, IDLE_CLIP)
 	second.foot_lock = FootLock.new(second, SECOND_IDLE_CLIP)
-	first_walk = DirectionalWalk.new(first, IDLE_CLIP)
-	second_walk = DirectionalWalk.new(second, SECOND_IDLE_CLIP)
+	first_walk = DirectionalWalk.new(first, [IDLE_CLIP])
+	second_walk = DirectionalWalk.new(second, [SECOND_IDLE_CLIP])
 	first.walk_layer = first_walk
 	second.walk_layer = second_walk
 

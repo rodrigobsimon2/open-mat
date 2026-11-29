@@ -264,6 +264,11 @@ código do original que move esses ossos auxiliares não foi decodificado.
 (`godot/arena/hand_poses.gd`) lê o evento do clipe em curso e mistura os dedos
 no tempo do evento, chamado no fim de `FighterRig.advance_pose`.
 
+**Adaptação pedida pelo operador (29/11/2026, "é grappling e não striking; as
+mãos estão sempre fechadas"):** a mão padrão do original é o punho de trocação,
+pose 2 (dedos fechados 101°, nomeada por 878 eventos). O Open Mat mostra no
+lugar a mão aberta relaxada, pose 1 (21°). As pegadas (20, 21, 25…) não mudam.
+
 **Protótipo:** mistura linear; volta à mão de repouso em 0,15 s quando o clipe
 não nomeia pose. `sys/fpat` ("finger pattern") só tem quatro registros de teste
 e não é usado.
@@ -324,8 +329,50 @@ com os raios escolhidos, 7 de 496 juntas se movem mais de 1 cm na pose
 original; 15% maiores, 16 juntas; 18% menores, só o armlock da guarda (5,5 cm).
 Ou seja, são os maiores raios que deixam as poses originais quase intactas.
 
+**Finalizações "atravessando" e com "posição estranha" (operador, 29/11/2026:
+triângulo, omoplata, mata-leão, gogoplata).** Três defeitos medidos, nenhum
+deles no clipe original:
+
+1. **Torção retirada duas vezes.** `TwistBones` deixava a pose já torcida no
+   esqueleto. Na emenda de cada loop a mistura de poses partia dessa pose e a
+   torção saía de novo: a coxa girava e o pé saltava 30 cm num quadro, voltando
+   em uns 10 quadros (medido no mata-leão a cada 75 quadros e no triângulo a
+   cada 90). Agora `TwistBones.restore()` devolve a rotação do clipe antes de
+   amostrar, misturar ou capturar a pose (`FighterRig.advance_pose` e
+   `snapshot_world_pose`). Depois: 1 cm por quadro no máximo.
+2. **Par fora de sincronia.** Em 14 dos 26 pares com janela de loop só o papel
+   A traz os eventos 0/1 (`LE000_00_A`: quadros 0 a 75 de 117; `LE000_00_B` não
+   traz nada, mas tem a mesma pose em 0 e 75). O papel B repetia no fim do
+   clipe e o par saía de fase depois do primeiro loop.
+   `AnimationCycle.window_events` usa a janela do parceiro. **Inferência:** o
+   original aplica a janela ao par; não foi lido no código.
+3. **Segmentos cruzados.** As juntas quase nunca estão dentro do outro tronco
+   (por isso o empurrão antigo aplicava 0 cm), mas segmentos inteiros se
+   cruzam: na omoplata o antebraço preso passa pela canela do atacante (eixos a
+   menos de 1 cm), na gogoplata o braço passa pela coxa (4 cm).
+   `SegmentContact` (`godot/arena/segment_contact.gd`) empurra cada segmento de
+   membro para fora dos segmentos do outro lutador (tronco e membros); dois
+   membros cedem metade cada um. Raios de protótipo: coxa 7,5 cm, canela e
+   braço 4,5 cm, antebraço 3,5 cm, com 20% de aperto permitido. Vale também
+   nas transições e ignora as isenções dos eventos 253/254 (que continuam
+   valendo para o empurrão de juntas).
+
+| Medida (rotas reais, sem janela) | Antes | Depois |
+| --- | --- | --- |
+| Maior salto de junta no mata-leão segurado | 31 cm/quadro | 1 cm/quadro |
+| Maior salto de junta no triângulo segurado | 30 cm/quadro | 1 cm/quadro |
+| Sobreposição máxima no mata-leão segurado | 11 cm | 1 cm |
+| Entrada da omoplata, quadros com mais de 7 cm | 85 de 190 | 40 de 190 |
+| Entrada do triângulo, quadros com mais de 7 cm | 35 de 140 | 29 de 140 |
+
+**Lacunas:** a entrada da omoplata ainda chega a 14 cm de sobreposição (tronco
+contra tronco não é tratado); ao terminar a finalização há um salto de 15 a
+28 cm quando o clipe de comemoração começa (cerimônia, suspensa pelo operador);
+o resultado em movimento precisa do olho do operador.
+
 **Limites:**
-- só membros contra tronco e cabeça; membro contra membro não é tratado;
+- tronco contra tronco não é tratado (membro contra membro passou a ser, com
+  `SegmentContact`);
 - não se sabe qual grupo de braço é o esquerdo: uma isenção de braço (ou de
   perna) isenta os dois;
 - as formas e os motores do ragdoll original não foram lidos; `sys/hkpenet`
@@ -337,3 +384,74 @@ Ou seja, são os maiores raios que deixam as poses originais quase intactas.
 ocorrências, `0x82c25c10`), 51 (718), 18 (676), 236 (614), 225 (563), 244 (382),
 226 (308), 196 (233), 128 (231). Eventos 115–118 (`0x82c1f7f0`, `0x82c1f8a0`)
 guardam um valor por lado numa tabela vizinha à das poses de mão.
+
+## Nona rodada (29/11/2026): quedas de FPS medidas no Windows
+
+Reclamação do operador depois de jogar: "ainda tem quedas de FPS, alguns lags e
+travamentos".
+
+**Medido** (Godot 4.7.2 no Windows do operador, Intel Iris Xe, 1920×1080, luta
+com IA e caminhada, script de captura):
+
+| Estado do projeto | Média | Pior quadro | Quadros acima de 20 ms |
+| --- | --- | --- | --- |
+| Sombra só de lutadores e juiz, MSAA 2×, espalhamento e brilho | 23,5 ms (43 fps) | 118,7 ms | 405 de 597 |
+| Sem MSAA (FXAA), sem espalhamento, sem brilho, sombra com filtro baixo | 16,1 ms (62 fps, limite do vsync) | 75,5 ms | 33 de 559 |
+
+**Custo de script** (headless, por quadro de física): arena inteira cerca de
+2,0 ms; `TwistBones` 0,013 ms, `HandPoses` 0,03 ms, `LimbDepenetration`
+0,07 ms, câmera 0,02 ms. O que pesa em script já existia: apoio no tatame e
+separação (1,3 a 1,5 ms) e os corners (0,6 ms). A queda era de renderização.
+
+**Aplicado:**
+- `ShadowBudget`: plateia, corners e cenário não entram no mapa de sombra
+  (antes a luz principal redesenhava todos; agora 48 malhas: lutadores e juiz);
+- `project.godot`: FXAA no lugar do MSAA, filtro de sombra suave baixo;
+- sem espalhamento sob a pele e sem brilho (bloom). A luz com sombra, o tone
+  mapping e a profundidade de campo das câmeras de apresentação ficaram.
+
+A causa dos quadros lentos isolados que restavam está na subseção seguinte.
+
+### Depois do segundo teste (29/11/2026, mesma máquina)
+
+**Travada em toda troca de clipe.** `AnimationCycle.configure` escrevia
+`loop_mode` no `Animation` a cada troca. Qualquer escrita num `Animation` faz o
+`AnimationPlayer` refazer o cache de trilhas dos 744 clipes: 13 a 20 ms no
+início e no fim de cada transição, que somados à renderização davam os quadros
+de 35 a 50 ms. Agora só escreve quando o valor muda.
+
+| Custo de script (headless, luta com IA, 2.400 quadros) | Antes | Depois |
+| --- | --- | --- |
+| Média por quadro | 6,88 ms | 2,69 ms |
+| Quadros acima de 6 ms | 971 | 9 |
+| Início de transição (gatilho + quadro) | cerca de 24 ms | cerca de 3,5 ms |
+
+**Onde a GPU gasta** (tempo de GPU medido pelo próprio Godot, configurações
+intercaladas na mesma execução para não sofrer com o aquecimento):
+
+| Configuração | GPU por quadro |
+| --- | --- |
+| Base (Forward+) | 15,1 a 17,8 ms |
+| Sem plateia, sem corners, sem HUD, sem sombra, sem FXAA | sem diferença mensurável |
+| Cenário sem iluminação (materiais sem sombreamento) | 8,6 ms |
+| Sem o cenário | 3,5 ms |
+| 70% da resolução 3D | 10,9 ms |
+| Renderizador Mobile, resolução cheia | 11,9 ms |
+| Renderizador Mobile, 70% da resolução | 7,0 ms |
+
+- **Observado:** o custo é o sombreamento iluminado de tela cheia do Forward+
+  nessa GPU integrada, não a contagem de objetos.
+- **Aplicado:** renderizador **Mobile** (`project.godot`). As capturas lado a
+  lado das mesmas cenas não mostram diferença visível. Luz principal sem
+  tamanho (sem busca de penumbra), luzes pontuais de 12 para 6.
+- **Cadência:** o monitor do operador é de 120 Hz. Com quadros de 14 ms cada
+  atraso esperava um terceiro refresh (quadro de 25 ms). `RenderBudget`
+  (`godot/arena/render_budget.gd`) limita a taxa ao refresh dividido por um
+  inteiro (60 fps em 120 Hz) e baixa a resolução 3D em passos de 10% (piso de
+  60%) quando o desenho não cabe no intervalo; sobe de novo quando cabe.
+  Política de protótipo.
+
+**Lacunas:** as medições no Windows variam muito entre execuções (o notebook
+esquenta: 14 ms viram 22 ms); a primeira transição de uma luta ainda teve um
+quadro de 70 a 90 ms numa das execuções (causa não isolada; candidato:
+`MirrorBaker` assando um clipe espelhado na hora).

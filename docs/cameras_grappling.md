@@ -111,6 +111,18 @@ primeira câmera autoral do clipe de desistência (`L?020_00A`,
 `OriginalCameraShots.for_clip`). A segunda câmera de cada folha (`_cam1`) e o
 corte entre as duas não são usados.
 
+**Ajustes depois do teste do operador (29/11/2026):**
+- no single leg a câmera ficava atrás do adversário, que cobria a ação com as
+  costas (a pose bate com o clipe original; o giro da câmera era limitado a
+  0,12 rad/s). `orbit_limit` acelera o giro até 1,4 rad/s quando o erro passa
+  de 0,6 rad e volta ao giro lento perto da vista lateral;
+- nas câmeras autorais a lente abre além do valor do original quando alguma
+  cabeça, mão ou pé sairia do quadro (o operador: "não estão 100% adaptadas
+  com zoom");
+- `sys/pcam_v3` (37 KB, registros por código de posição `A00`, `B02`…, com uma
+  tabela de 14 × 10 valores como 15, 100, 30, 150, 36, 12, 5) é candidata aos
+  parâmetros da câmera de luta do original por posição. Não foi decodificada.
+
 **Lacunas:** qual alternativa o jogo escolhe e quando corta; as câmeras de
 clinch e quedas ainda não estão ligadas; `camera.mpc` e
 `cameraman.mpc` não foram abertos; o amostrador do canal `0x0100` não foi

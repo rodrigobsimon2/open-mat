@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 from tools.caf_parts import Catalog, record_slots, resolve
+from tools.caf_scalp import scalp_islands
 from tools.caf_skin import (
     ATLAS,
     compose,
@@ -180,7 +181,16 @@ def normal_atlas(record: bytes, catalog: Catalog, caf: bytes, leaves: dict, regi
     return downsample(atlas, ATLAS, ATLAS // SKIN_SIZE)
 
 
-def skin_atlas(record: bytes, catalog: Catalog, caf: bytes, leaves: dict, regions: list, dirs: list) -> bytes:
+def scalp_map(model) -> bytearray | None:
+    """UV islands of the scalp skin mesh (part ha, yVFighterSkin), if the character has one."""
+    for mesh in model.meshes:
+        if mesh.shader.startswith("ha_") and "yVFighterSkin" in mesh.shader:
+            return scalp_islands(mesh.uvs, mesh.triangles, ATLAS)
+    return None
+
+
+def skin_atlas(record: bytes, catalog: Catalog, caf: bytes, leaves: dict, regions: list, dirs: list,
+               scalp: bytearray | None = None) -> bytes:
     slots = record_slots(record)
 
     def layer_source(slot: int):
@@ -201,7 +211,7 @@ def skin_atlas(record: bytes, catalog: Catalog, caf: bytes, leaves: dict, region
         diffuse = load("d.dds")
         return None if diffuse is None else (diffuse, load("m.dds"))
 
-    return downsample(compose(record, regions, layer_source), ATLAS, ATLAS // SKIN_SIZE)
+    return downsample(compose(record, regions, layer_source, scalp), ATLAS, ATLAS // SKIN_SIZE)
 FIGHTER_PARTS = {"bo", "le", "re", "lf", "rf", "lk", "rk", "ha", "pa", "rg"}
 # No "sg": ms1 is a shin guard (yVFighterGlove pad); the trunks' skin pieces already
 # cover ankle to thigh, and CafCharacter paints them as trousers.
@@ -346,7 +356,7 @@ def export_character(name: str, record: bytes, allowed: set[str], catalog: Catal
     ]
     report = {"name": name, "parts": listing, "meshes": meshes, "bones": len(merged.bones)}
     if regions is not None and dirs is not None:
-        atlas = skin_atlas(record, catalog, caf, leaves, regions, dirs)
+        atlas = skin_atlas(record, catalog, caf, leaves, regions, dirs, scalp_map(merged))
         write_png(OUTPUT / f"{name}_skin.png", SKIN_SIZE, SKIN_SIZE, atlas, 3)
         report["skin"] = f"{name}_skin.png"
         report["skin_tone"] = [c / 255 for c in skin_tone(record)]

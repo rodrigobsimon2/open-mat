@@ -14,5 +14,5 @@ static func install(arena: GrapplingArena) -> void:
 	arena.add_child(sfx)
 	sfx.track(arena.fighter_a)
 	sfx.track(arena.fighter_b)
-	Crowd.create(arena)
-	CornerTeam.create(arena)
+	ShadowBudget.stop_casting(Crowd.create(arena))
+	ShadowBudget.stop_casting(CornerTeam.create(arena))

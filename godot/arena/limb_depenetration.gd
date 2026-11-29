@@ -8,7 +8,8 @@ extends RefCounted
 ## (0x82c1d560 -> 0x82bf3a58 -> filter update in 0x82bf3910; group table
 ## 0x83334158: 28/29 the arms, 30/31 the legs, 27 the trunk, 1-26 single parts).
 ## Prototype stand-in for that physics: a kinematic push. The elbow/knee and the
-## wrist/ankle of each limb are moved out of the other trunk's capsules and the
+## wrist/ankle of each limb are moved out of the other trunk's capsules, whole
+## limb segments out of the other fighter's segments (SegmentContact), and the
 ## limb is re-solved with two-bone IK, eased over a few frames. Radii are
 ## calibrated on the original holds, not read from the Havok shapes; which arm group is the left one is not decoded, so an
 ## exemption for one arm (or leg) exempts both.
@@ -116,11 +117,15 @@ func restore() -> void:
 
 
 func apply(first: FighterRig, second: FighterRig, delta: float) -> void:
-	_free_limbs(first, second, delta)
-	_free_limbs(second, first, delta)
+	# Both bodies are read before either is moved: two crossing limbs then give
+	# way by the same half each.
+	var first_body: Array = SegmentContact.capsules_of(first)
+	var second_body: Array = SegmentContact.capsules_of(second)
+	_free_limbs(first, second, second_body, delta)
+	_free_limbs(second, first, first_body, delta)
 
 
-func _free_limbs(mover: FighterRig, other: FighterRig, delta: float) -> void:
+func _free_limbs(mover: FighterRig, other: FighterRig, body: Array, delta: float) -> void:
 	## The exemption events sit on the other fighter's clip and name the
 	## partner's (the mover's) part groups.
 	var exempt: Vector2i = exempt_limbs(
@@ -134,16 +139,18 @@ func _free_limbs(mover: FighterRig, other: FighterRig, delta: float) -> void:
 	for index: int in range(LIMBS.size()):
 		var is_arm: bool = LIMBS[index][3]
 		var free: bool = (exempt.x + own.x > 0) if is_arm else (exempt.y + own.y > 0)
-		_free_limb(mover, index, [] if free else trunk, ease)
+		_free_limb(mover, index, [] if free else trunk, body, ease)
 
 
-func _free_limb(rig: FighterRig, index: int, trunk: Array, ease: float) -> void:
+func _free_limb(rig: FighterRig, index: int, trunk: Array, body: Array, ease: float) -> void:
 	var names: Array = LIMBS[index]
 	var root: Vector3 = rig.get_bone_world_position(names[0])
 	var middle: Vector3 = rig.get_bone_world_position(names[1])
 	var end: Vector3 = rig.get_bone_world_position(names[2])
+	var whole: Array[Vector3] = SegmentContact.limb_pushes(root, middle, end, names[3], body)
 	var wanted: Array[Vector3] = [
-		push_out(middle, JOINT_RADIUS_M, trunk), push_out(end, JOINT_RADIUS_M, trunk)
+		(push_out(middle, JOINT_RADIUS_M, trunk) + whole[0]).limit_length(MAX_PUSH_M),
+		(push_out(end, JOINT_RADIUS_M, trunk) + whole[1]).limit_length(MAX_PUSH_M)
 	]
 	var key: Array = [rig.get_instance_id(), index]
 	var shown: Array = _pushes.get(key, [Vector3.ZERO, Vector3.ZERO])

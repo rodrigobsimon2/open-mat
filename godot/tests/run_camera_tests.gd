@@ -44,6 +44,7 @@ func _run() -> void:
 	_test_temporal_continuity()
 	_test_time_independence()
 	_test_orbit_speed()
+	_test_lost_side_view_recovers()
 	_test_invalid_time()
 	_test_original_shot_table()
 	_world.free()
@@ -90,7 +91,12 @@ func _test_original_ground_camera() -> void:
 		var wanted: Vector3 = arena.grapple_anchor.global_transform * shot.position
 		_expect(camera.global_position.distance_to(wanted) < 0.1, "%s: camera on the authored spot %s (%.2f m away)" % [state, shot.name, camera.global_position.distance_to(wanted)])
 		_expect(camera.global_position.y < 2.3, "%s: close ground camera, not the 3 m overview (%.2f m)" % [state, camera.global_position.y])
-		_expect(absf(camera.fov - shot.fov_deg) < 1.0, "%s: authored lens (%.1f deg)" % [state, camera.fov])
+		_expect(camera.fov >= shot.fov_deg - 1.0, "%s: at least the authored lens (%.1f deg)" % [state, camera.fov])
+		_expect(camera.fov <= GrapplingCamera.MAX_FOV_DEG, "%s: lens opens no further than the limit" % state)
+		for point: Vector3 in camera.framing_points():
+			var seen: Vector3 = camera.global_transform.affine_inverse() * point
+			var off: float = rad_to_deg(atan2(absf(seen.y), -seen.z))
+			_expect(seen.z < 0.0 and off <= camera.fov * 0.5 + 0.5, "%s: every head, hand and foot is inside the frame (%.0f deg up/down)" % [state, off])
 		for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
 			var local: Vector3 = camera.global_transform.affine_inverse() * rig.get_pelvis_world_position()
 			var off_axis: float = rad_to_deg(atan2(Vector2(local.x, local.y).length(), -local.z))
@@ -274,6 +280,31 @@ func _test_invalid_time() -> void:
 	camera.free()
 
 
+func _test_lost_side_view_recovers() -> void:
+	# Regression (operator 29/11/2026): after a single leg entry turned the pair,
+	# the camera sat behind the opponent for many seconds.
+	_expect(is_equal_approx(GrapplingCamera.orbit_limit(0.3), GrapplingCamera.MAX_ORBIT_RAD_PER_SEC), "slow orbit while the side view holds")
+	_expect(is_equal_approx(GrapplingCamera.orbit_limit(1.3), GrapplingCamera.CATCH_UP_ORBIT_RAD_PER_SEC), "fast orbit once the view is blocked")
+	_expect(GrapplingCamera.orbit_limit(0.9) > GrapplingCamera.MAX_ORBIT_RAD_PER_SEC, "it ramps in between")
+	var camera: GrapplingCamera = _camera()
+	_first.position = Vector3(0.0, 0.0, -0.4)
+	_second.position = Vector3(0.0, 0.0, 0.4)
+	for _i: int in range(240):
+		camera.advance(1.0 / 60.0, "CLINCH_SINGLELEG", false, false)
+	# The pair now turns a quarter: the camera would look along it.
+	_first.position = Vector3(-0.4, 0.0, 0.0)
+	_second.position = Vector3(0.4, 0.0, 0.0)
+	for _i: int in range(120):
+		camera.advance(1.0 / 60.0, "CLINCH_SINGLELEG", false, false)
+	var view: Vector3 = camera.global_position - camera.focus_world
+	view.y = 0.0
+	var along: float = absf(view.normalized().dot(Vector3.RIGHT))
+	_expect(along < 0.65, "two seconds later the camera is back towards the side view (%.2f along the pair)" % along)
+	camera.free()
+	_first.position = Vector3.ZERO
+	_second.position = Vector3.ZERO
+
+
 func _test_orbit_speed() -> void:
 	var camera: GrapplingCamera = _camera()
 	var previous_yaw: float = camera.view_yaw
@@ -289,7 +320,7 @@ func _test_orbit_speed() -> void:
 	camera.advance(1.0 / 60.0, "CLINCH_OVERUNDER", false, false)
 	var difference: float = absf(wrapf(camera.view_yaw - previous_yaw, -PI, PI))
 	_expect(
-		difference <= GrapplingCamera.MAX_ORBIT_RAD_PER_SEC / 60.0 + 0.00001,
+		difference <= GrapplingCamera.CATCH_UP_ORBIT_RAD_PER_SEC / 60.0 + 0.00001,
 		"pair rotation obeys orbit speed cap"
 	)
 	_expect(difference > 0.0, "camera adapts to pair orientation")

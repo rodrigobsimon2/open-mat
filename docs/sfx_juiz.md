@@ -295,6 +295,21 @@ Durante um gesto (`START`, parada, anúncio) ele deslizava sem passo.
 São valores de protótipo: as velocidades e limiares originais não foram
 decodificados.
 
+**Causa real do "peru tonto" (29/11/2026).** O operador ainda via o juiz
+cambalear durante a luta. Medido nos oito `JA050_0k`: os clipes **não** são no
+lugar. A trilha `Bip` leva o corpo a 1,80 m/s nas direções retas (1,52 m/s nas
+diagonais de trás) e o pé de apoio fica parado no mundo. O código tocava esses
+clipes como estavam e ainda movia o nó a 1,2 m/s: o corpo corria 1,5 m à frente
+do juiz e voltava de tranco a cada volta do ciclo. A nota antiga "os clipes são
+no lugar" estava errada.
+
+Agora ele usa `DirectionalWalk` (o mesmo dos lutadores, com os clipes `JA050` e
+janela de 50 quadros): o corpo anda pela velocidade do clipe e a pose guarda só
+a oscilação. A ordem das direções foi conferida pela medição: `_00` frente,
+`_02` −X, `_04` trás, `_06` +X. Protótipo: ele anda a 75% do ritmo do ciclo e
+corre para a parada a 130%; gira devagar (quase nada enquanto anda) e ignora
+mudanças de direção menores que 0,2 rad.
+
 São 10 clipes novos no preset `referee`, 20 no total.
 
 **Inferências.**
