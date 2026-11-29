@@ -1,3 +1,64 @@
+# Retomada — IBJJF detalhado, pontuação corrigida e EVENTS SHOWCASE (29/11/2026, noite)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+Pedido do operador depois de ver o IBJJF: mais detalhes na arena, pontos não
+sendo marcados, logos Zebra + IBJJF em todo tatame, mais pessoas e lutas
+simuladas, iluminação como no UFC BJJ, malha no tatame, grades amarelas
+vazadas e escolher o evento no menu principal pelo EVENTS SHOWCASE.
+
+| Entrega | Onde ler |
+| --- | --- |
+| Pontuação progressiva (cadeia de posições vale tudo ao estabilizar a última), contagem de 3 s que não congela durante tentativas, barra `3-SECOND COUNT` no placar | [regras_ibjjf.md](regras_ibjjf.md#pontuação-progressiva-e-contagem-de-3-s-29112026-depois-do-teste-do-operador) |
+| Tatame com trama e relevo, logos Zebra/IBJJF e número em todos os tatames, grades vazadas, iluminação de evento, rig de luz, monitores, câmera, 4 lutas simuladas com juízes, mesários, técnicos, segunda arquibancada | [arena_ibjjf.md](arena_ibjjf.md#segunda-versão-29112026-pedido-do-operador) |
+| EVENTS SHOWCASE abre a escolha do evento (UFC BJJ, UFC BJJ Title, IBJJF Open, IBJJF Grand Slam; ADCC e ONE "COMING SOON"); ✕ carrega a luta; PLAY MATCH repete o último escolhido | `arena/event_showcase.gd` |
+
+**Visto nas capturas do Windows:** tudo acima; luta a 58,6–60 fps, GPU 9,5 ms.
+Carregamento a frio do IBJJF 14,1 s contra 10,1 s do UFC BJJ.
+**Falta o operador jogar** um IBJJF e conferir se os pontos aparecem como espera.
+
+---
+
+# Retomada — evento IBJJF e HUD do modo carreira (29/11/2026, noite)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+Pedido do operador: "implementar outro evento e todo HUD do modo carreira",
+com as especificações e os logos em `C:\Users\rodrigosimon\Downloads\specs` e
+`...\Downloads\logos` (logos já tratados em `logos/logo_out`).
+
+| Entrega | Onde ler |
+| --- | --- |
+| Evento IBJJF No-Gi jogável: `ibjjf_open` (YouTube) e `ibjjf_grand_slam` (FloGrappling), pontos com 3 s de estabilização, vantagens, escada de punições, DQ, desempate | [regras_ibjjf.md](regras_ibjjf.md) |
+| Placar de transmissão IBJJF (`IbjjfScoreboardHud`) e estamina reposicionada | idem |
+| Pavilhão de convenções com 10 tatames (origem no MAT 08), mesas, cortina, aquecimento, tendas com logos, barricadas, arquibancada para a torcida original, LEDs | [arena_ibjjf.md](arena_ibjjf.md) |
+| Modo carreira completo: entrada, academia de origem, HUB, CALENDAR, GYM & SKILLS, BUSINESS, MATFEED, modais, chaveamento, resumo pós-luta, entrevista Push Press BJJ, balanço do mês, ranking IBJJF; ida e volta da arena | [modo_carreira.md](modo_carreira.md) |
+| Menu principal: `CAREER MODE`; `PLAY MATCH` joga o IBJJF quando ele está em destaque no EVENTS SHOWCASE | `arena/title_presentation.gd` |
+| `./tools/test` agora falha quando uma suíte não imprime o resumo | `tools/test` |
+
+**Testes:** `./tools/test` verde (247 Python + todas as suítes Godot; novas:
+`run_ibjjf_tests.gd` 52, `run_career_tests.gd` 137).
+
+**Capturas no Windows (depois de liberar memória com `drop_caches`):** IBJJF
+na luta e em plano aberto, mesas, tendas e todas as telas da carreira. Pavilhão a
+60 fps; telas da carreira a 60 fps estáveis (quedas só no segundo em que a tela é
+reconstruída). Corrigido a partir delas: logos escuros (Hayabusa, 10th Planet)
+sumindo no foco vermelho, "IN -1 WEEKS" para inscrição passada, "$3000" sem
+separador, custo fixo sem o desconto do patrocínio Tier 1, prompts duplicados no
+dia de luta, faixas IBJJF / FloGrappling nas paredes (antes vazias, depois na
+frente dos pilares) e cache de logos (eram relidos do disco a cada tela).
+**Falta o operador jogar** com o DualSense: navegação por foco, ritmo da
+semana e valores de protótipo. O cartão "NOW PLAYING" da trilha cobre o canto
+direito do rodapé por ~5 s a cada faixa.
+
+**Lacunas:** regras ADCC e ONE (aparecem como `RULESET IN DEVELOPMENT`),
+reinício no centro por saída de área no IBJJF, limites da câmera no pavilhão,
+teste de hidratação / cartão amarelo do ONE, torcida em pé (as animações
+originais disponíveis são sentadas), ícones do checklist ainda sem arquivo
+(desenhados em código), valores de protótipo listados em `modo_carreira.md`.
+
+---
+
 # Retomada — depois do terceiro teste do operador (29/11/2026, fim da sessão)
 
 Checkpoint mais recente; as seções abaixo são históricas.

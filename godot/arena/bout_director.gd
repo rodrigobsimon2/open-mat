@@ -8,6 +8,9 @@ extends Node
 ## top is a takedown (a guard pull is not), bottom -> top on the ground is a
 ## sweep, top -> new top position is a pass, and the top fighter (the attacker
 ## in a hold) accrues control time. These mappings are prototype choices.
+## Rulesets with open points scoring (IBJJF, BoutRules.uses_points) skip the
+## judges: IbjjfMatch keeps points, advantages and penalties, a 4th penalty
+## disqualifies, and time-up goes to IbjjfScoring.decision.
 ## Example: BoutDirector.create(arena, BoutRules.named("ufc_bjj"))
 
 enum Phase { ROUND, REST, CHAMPIONSHIP_REST, CHAMPIONSHIP, OVER }
@@ -17,6 +20,11 @@ const KIND_TITLES: Dictionary = {
 	"split": "split decision",
 	"majority": "majority decision",
 	"championship": "decision in the championship round",
+	"points": "points",
+	"advantages": "advantages",
+	"penalties": "fewer penalties",
+	"referee": "referee decision",
+	"dq": "disqualification",
 }
 
 var arena: GrapplingArena
@@ -29,6 +37,8 @@ var stats: Array[RoundJudging.FighterRound] = []
 var totals: Array[PackedInt32Array] = []
 var round_cards: Array = []
 var result: Dictionary = {}
+## Open IBJJF scoreboard (null under judges' scoring).
+var points: IbjjfMatch = null
 var _previous_state: String = "NEUTRAL"
 var _previous_blue_top: bool = true
 var _attempt_owner: int = -1
@@ -53,6 +63,11 @@ func reset() -> void:
 		totals.append(PackedInt32Array([0, 0]))
 	round_cards.clear()
 	result = {}
+	points = IbjjfMatch.new() if rules.uses_points() else null
+	if points != null and arena != null:
+		points.reset(
+			arena.state_machine.current_state, arena.blue_track == "A", arena.transition_serial
+		)
 	_new_round_stats()
 
 
@@ -72,6 +87,9 @@ func advance(delta: float) -> void:
 		return
 	if arena.bout_finished:
 		_finish_by_submission()
+		return
+	if points != null and points.disqualified >= 0:
+		_finish(1 - points.disqualified, "dq")
 		return
 	if is_fighting():
 		_observe(delta)
@@ -104,6 +122,10 @@ func _rest(seconds: float, next: Phase) -> void:
 
 
 func _end_round() -> void:
+	if points != null:
+		var verdict_points: Dictionary = points.decision()
+		_finish(int(verdict_points["winner"]), str(verdict_points["kind"]))
+		return
 	var cards: Array[PackedInt32Array] = []
 	for judge: int in range(rules.judges):
 		var card: PackedInt32Array = RoundJudging.score_round(
@@ -160,6 +182,8 @@ func _finish_by_submission() -> void:
 
 
 func _observe(delta: float) -> void:
+	if points != null:
+		points.observe(_points_sample(), delta)
 	var state: String = arena.state_machine.current_state
 	var blue_top: bool = arena.blue_track == "A"
 	if state.begins_with("SUBMIT_"):
@@ -182,6 +206,21 @@ func _observe(delta: float) -> void:
 	if not arena.is_transitioning:
 		_previous_state = state
 		_previous_blue_top = blue_top
+
+
+func _points_sample() -> IbjjfMatch.Sample:
+	var sample: IbjjfMatch.Sample = IbjjfMatch.Sample.new()
+	sample.state = arena.state_machine.current_state
+	sample.blue_top = arena.blue_track == "A"
+	sample.transitioning = arena.is_transitioning
+	sample.initiator = 1 if arena.transition_by_red else 0
+	sample.serial = arena.transition_serial
+	if sample.state.begins_with("SUBMIT_"):
+		sample.attacker = 1 if arena.submission_by_red else 0
+		sample.progress = clampf(
+			arena.submission_minigame.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0
+		)
+	return sample
 
 
 func _credit_action(
@@ -246,6 +285,12 @@ func result_text() -> String:
 
 
 func _totals_text() -> String:
+	if points != null:
+		var blue: IbjjfScoring.Card = points.cards[0]
+		var red: IbjjfScoring.Card = points.cards[1]
+		return "%d-%d PTS · %d-%d ADV · %d-%d PEN" % [
+			blue.points, red.points, blue.advantages, red.advantages, blue.penalties, red.penalties
+		]
 	var parts: PackedStringArray = PackedStringArray()
 	for total: PackedInt32Array in totals:
 		parts.append("%d-%d" % [total[0], total[1]])

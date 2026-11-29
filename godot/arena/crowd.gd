@@ -24,6 +24,9 @@ const BACK_OCCUPANCY: float = 0.2
 const SEAT_TOP_ABOVE_CENTER_M: float = 0.045  # seat box 9 cm thick (build_bowl_arena.gd)
 const PELVIS_ABOVE_SEAT_M: float = 0.42  # seated clips drop the pelvis 39 cm from the 92 cm bind
 const REACTING_SHARE: float = 0.6
+## Seats that are always taken (IBJJF officials and coaches); a seat's "face"
+## meta (Vector2) turns the fan toward its mat instead of the hall centre.
+const FIXED_SEAT_PREFIX: String = "AssentoFixo"
 ## Barely-there room tone; the crowd reacts only to big moments (operator
 ## 27/11/2026: "remove so much crowd noise").
 const BED_DB: float = -42.0
@@ -111,6 +114,8 @@ static func seat_reach(all_seats: Array[Node3D]) -> Vector2:
 
 
 static func occupancy_for(seat: Node3D, reach: Vector2) -> float:
+	if seat.name.begins_with(FIXED_SEAT_PREFIX):
+		return 1.0  # officials and coaches (IBJJF hall) are always there
 	var distance: float = BowlGeometry.apothem_distance(
 		Vector2(seat.global_position.x, seat.global_position.z)
 	)
@@ -126,7 +131,8 @@ func _seat_fan(seat: Node3D, libraries: Dictionary) -> void:
 	add_child(fan.root)
 	var seat_top: Vector3 = seat.global_position + Vector3(0.0, SEAT_TOP_ABOVE_CENTER_M, 0.0)
 	fan.root.global_position = seat_top - Vector3(0.0, PELVIS_ABOVE_SEAT_M, 0.0)
-	var to_center: Vector2 = -Vector2(seat_top.x, seat_top.z)
+	var target: Vector2 = seat.get_meta("face", Vector2.ZERO)
+	var to_center: Vector2 = target - Vector2(seat_top.x, seat_top.z)
 	fan.root.rotation.y = atan2(to_center.x, to_center.y)  # model forward is +Z
 	var textures: Array = info["textures"] as Array
 	var material: StandardMaterial3D = _material(

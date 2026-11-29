@@ -37,5 +37,6 @@ static func _penetration(spheres: Array[Vector4], normal: Vector2, shift: Vector
 	var depth: float = 0.0
 	for sphere: Vector4 in spheres:
 		var extent: float = (Vector2(sphere.x, sphere.z) + shift).dot(normal) + sphere.w
-		depth = maxf(depth, extent - inner_face_m() + CLEARANCE_M)
+		var face: float = OctagonBoundary.face_limit(normal) - FACE_THICKNESS_M
+		depth = maxf(depth, extent - face + CLEARANCE_M)
 	return depth

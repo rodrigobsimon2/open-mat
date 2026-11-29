@@ -1,0 +1,235 @@
+class_name IbjjfBackgroundBouts
+extends Node3D
+## Simulated bouts on the other IBJJF mats (operator 29/11/2026: "mais pessoas
+## e lutas simuladas em outros tatames"). Each mat gets two generic CAF
+## fighters (face_NN characters, random rash-guard colours) and a referee in
+## black. The pair chains real moves of the game's route table
+## (GrapplingRoutes.STATE_TRANSITIONS: paired A/B original clips), the fighter
+## on top choosing at random, aligned like the arena does (PairedPoseAlignment
+## on pelvis / spine / head); a submission is held a moment, then they restart
+## standing. Prototype: background pairs ignore stamina and the bottom
+## fighter's own routes, and pose at 30 Hz to save CPU on the operator's
+## integrated GPU machine.
+## Example: IbjjfBackgroundBouts.create(arena)
+
+## MAT 07, MAT 09 (beside the main mat) and MAT 03, MAT 04 (behind it).
+const MAT_CENTERS: Array[Vector2] = [
+	Vector2(-10.0, 0.0), Vector2(10.0, 0.0), Vector2(0.0, -10.0), Vector2(10.0, -10.0)
+]
+const POSE_STEP_SEC: float = 1.0 / 30.0
+const HOLD_IDLE_SEC: Vector2 = Vector2(1.2, 3.2)
+const SUBMIT_HOLD_SEC: float = 3.5
+const MAX_MOVES: int = 7
+const MAT_RADIUS_M: float = 3.2
+const RASHGUARDS: Array[Color] = [
+	Color("#1f2937"), Color("#7f1d1d"), Color("#1e3a8a"), Color("#065f46"), Color("#e5e7eb"),
+	Color("#4c1d95"), Color("#9a3412"), Color("#111827"),
+]
+const ROUTES: Script = preload("res://arena/grappling_routes.gd")
+
+
+class Pair:
+	var center: Vector2
+	var anchor: Node3D
+	var rigs: Array[FighterRig] = []
+	## Track ("A" / "B") each rig plays; A is on top on the ground.
+	var tracks: PackedStringArray = PackedStringArray(["A", "B"])
+	var state: String = "NEUTRAL"
+	var pending: String = ""
+	var wait: float = 0.0
+	var moves: int = 0
+	var referee: FighterRig
+
+
+var pairs: Array[Pair] = []
+var _accumulator: float = 0.0
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+static func create(parent: Node3D) -> IbjjfBackgroundBouts:
+	var bouts: IbjjfBackgroundBouts = IbjjfBackgroundBouts.new()
+	bouts.name = "LutasFundo"
+	parent.add_child(bouts)
+	return bouts
+
+
+func _ready() -> void:
+	_rng.seed = 2026
+	for index: int in range(MAT_CENTERS.size()):
+		pairs.append(_make_pair(MAT_CENTERS[index], index))
+	ShadowBudget.stop_casting(self)
+
+
+func _make_pair(center: Vector2, index: int) -> Pair:
+	var pair: Pair = Pair.new()
+	pair.center = center
+	pair.anchor = Node3D.new()
+	pair.anchor.name = "Par%d" % index
+	add_child(pair.anchor)
+	pair.anchor.position = Vector3(center.x, 0.0, center.y)
+	pair.anchor.rotation.y = _rng.randf_range(-PI, PI)
+	for side: int in range(2):
+		var rig: FighterRig = FighterRig.new()
+		rig.name = "Lutador%d" % side
+		pair.anchor.add_child(rig)
+		var face: String = "face_%02d" % ((index * 3 + side * 5) % CafProfile.FACE_COUNT)
+		rig.setup(RASHGUARDS[(index * 2 + side) % RASHGUARDS.size()], face)
+		# The rig's own library already holds every curated route clip (A and B):
+		# no extra libraries or mirror aliases (each install cost more per rig,
+		# 6.7 s for the hall's 12 rigs before, 29/11/2026).
+		pair.rigs.append(rig)
+	pair.rigs[0].clip_finished.connect(_on_clip_finished.bind(pair))
+	pair.referee = _make_referee(center)
+	_restart(pair)
+	pair.wait = _rng.randf_range(0.0, 2.0)
+	return pair
+
+
+func _make_referee(center: Vector2) -> FighterRig:
+	var rig: FighterRig = FighterRig.new()
+	rig.name = "Arbitro"
+	add_child(rig)
+	rig.setup(Referee.TINT)
+	var black: Color = Referee.OFFICIAL_BLACK
+	if CafCharacter.dress(rig, Referee.CHARACTER, {"shirt": black, "trunks": black, "trousers": black, "socks": black}) == 0:
+		RefereeOutfit.apply(rig)
+	ExtraMotion.install(rig, Referee.LIBRARY_PATH)
+	var spot: Vector2 = center + Vector2(2.2, 1.6)
+	rig.position = Vector3(spot.x, 0.0, spot.y)
+	rig.rotation.y = atan2(center.x - spot.x, center.y - spot.y)
+	rig.crossfade_to(Referee.IDLE_CLIP, true, 0.0)
+	return rig
+
+
+func _restart(pair: Pair) -> void:
+	pair.state = "NEUTRAL"
+	pair.tracks = PackedStringArray(["A", "B"])
+	pair.moves = 0
+	pair.pending = ""
+	pair.anchor.position = Vector3(pair.center.x, 0.0, pair.center.y)
+	_play(pair, GrapplingArena.idle_clip("NEUTRAL", "AA000_00"), true, 0.3, false)
+	pair.wait = _rng.randf_range(HOLD_IDLE_SEC.x, HOLD_IDLE_SEC.y)
+
+
+func _process(delta: float) -> void:
+	_accumulator += delta
+	if _accumulator < POSE_STEP_SEC:
+		return
+	var step: float = _accumulator
+	_accumulator = 0.0
+	for pair: Pair in pairs:
+		_advance(pair, step)
+
+
+func _advance(pair: Pair, step: float) -> void:
+	for rig: FighterRig in pair.rigs:
+		rig.advance_pose(step)
+	pair.referee.advance_pose(step)
+	if not pair.pending.is_empty():
+		return  # the move is playing; _on_clip_finished lands it
+	pair.wait -= step
+	if pair.wait > 0.0:
+		return
+	if pair.state.begins_with("SUBMIT_") or pair.moves >= MAX_MOVES:
+		_restart(pair)
+		return
+	_next_move(pair)
+
+
+func _next_move(pair: Pair) -> void:
+	var options: Dictionary = ROUTES.STATE_TRANSITIONS.get(pair.state, {})
+	var slots: Array = options.keys()
+	slots.shuffle()
+	for slot: Variant in slots:
+		var entry: Dictionary = options[slot]
+		if _start(pair, entry):
+			return
+	_restart(pair)
+
+
+func _start(pair: Pair, entry: Dictionary) -> bool:
+	## The fighter on track A acts; the entry's tracks are relative to the actor.
+	var clip: String = str(entry.get("clip", ""))
+	var next_state: String = str(entry.get("next", pair.state))
+	if clip.is_empty() or GrapplingArena.idle_clip(next_state).is_empty():
+		return false
+	var actor: int = 0 if pair.tracks[0] == "A" else 1
+	var actor_track: String = str(entry.get("blue", "A"))
+	var clip_tracks: PackedStringArray = PackedStringArray(["", ""])
+	clip_tracks[actor] = actor_track
+	clip_tracks[1 - actor] = _other(actor_track)
+	if not _has_pair(pair, clip, clip_tracks):
+		return false
+	var then_track: String = str(entry.get("then", "A"))
+	pair.tracks[actor] = then_track
+	pair.tracks[1 - actor] = _other(then_track)
+	pair.pending = next_state
+	pair.moves += 1
+	_play_tracks(pair, clip, clip_tracks, false, 0.2)
+	return true
+
+
+func _on_clip_finished(_clip: String, pair: Pair) -> void:
+	if not pair.pending.is_empty():
+		_arrive(pair)
+
+
+func _arrive(pair: Pair) -> void:
+	pair.state = pair.pending
+	pair.pending = ""
+	var idle: String = GrapplingArena.idle_clip(pair.state)
+	if not _has_pair(pair, idle, pair.tracks):
+		_restart(pair)
+		return
+	_play_tracks(pair, idle, pair.tracks, true, 0.15)
+	var ground: bool = pair.state.begins_with("GROUND_") or pair.state.begins_with("SUBMIT_")
+	pair.referee.crossfade_to(Referee.WATCH_CLIP if ground else Referee.IDLE_CLIP, true, 0.4)
+	pair.wait = SUBMIT_HOLD_SEC if pair.state.begins_with("SUBMIT_") else _rng.randf_range(HOLD_IDLE_SEC.x, HOLD_IDLE_SEC.y)
+
+
+func _play(pair: Pair, clip: String, looped: bool, blend: float, align: bool) -> void:
+	if _has_pair(pair, clip, pair.tracks):
+		_play_tracks(pair, clip, pair.tracks, looped, blend, align)
+
+
+func _play_tracks(pair: Pair, clip: String, tracks: PackedStringArray, looped: bool, blend: float, align: bool = true) -> void:
+	## Like GrapplingArena._play_paired_aligned: pose the new clip's start, fit it
+	## onto the current landmarks, then blend from the old world pose.
+	var before: PackedVector3Array = _landmarks(pair)
+	var old_poses: Array = [pair.rigs[0].snapshot_world_pose(), pair.rigs[1].snapshot_world_pose()]
+	for side: int in range(2):
+		pair.rigs[side].pose_clip_at(clip + "_" + tracks[side], looped, 0.0)
+	if align:
+		_align(pair, before)
+	for side: int in range(2):
+		pair.rigs[side].crossfade_to(clip + "_" + tracks[side], looped, 0.0)
+		pair.rigs[side].blend_from_world(old_poses[side], blend)
+
+
+func _align(pair: Pair, before: PackedVector3Array) -> void:
+	## Keep the pair where it was, inside the mat.
+	var fitted: Transform3D = PairedPoseAlignment.fit(_landmarks(pair), before)
+	pair.anchor.global_transform = fitted * pair.anchor.global_transform
+	var offset: Vector2 = Vector2(pair.anchor.position.x, pair.anchor.position.z) - pair.center
+	if offset.length() > MAT_RADIUS_M:
+		offset = offset.normalized() * MAT_RADIUS_M
+	pair.anchor.position = Vector3(pair.center.x + offset.x, 0.0, pair.center.y + offset.y)
+
+
+func _landmarks(pair: Pair) -> PackedVector3Array:
+	var points: PackedVector3Array = PackedVector3Array()
+	for rig: FighterRig in pair.rigs:
+		for bone: String in ["Bip Pelvis", "Bip Spine1", "Bip Head"]:
+			points.append(rig.get_bone_world_position(bone))
+	return points
+
+
+static func _has_pair(pair: Pair, clip: String, tracks: PackedStringArray) -> bool:
+	return (
+		pair.rigs[0].has_clip(clip + "_" + tracks[0])
+		and pair.rigs[1].has_clip(clip + "_" + tracks[1])
+	)
+
+
+static func _other(track: String) -> String:
+	return "B" if track == "A" else "A"

@@ -1,0 +1,104 @@
+class_name CareerLoyalty
+extends RefCounted
+## Gym switches and the "Creonte" tag (spec v1.5 §5):
+## - 1st switch: leaving the origin gym after 6+ months for a bigger team is
+##   natural (no tag);
+## - the tag triggers when leaving before 12 months at the current gym, or on
+##   2+ switches within 24 months;
+## - while tagged, traditional teams refuse entry (proto: the spec's
+##   "refuse or double the demands" read as double the hype requirement),
+##   Tier 2 sponsor offers drop 25% and losses drain extra hype; former
+##   teammates get +1 AI level (CareerFightDay);
+## - clearing it: 24 straight months under one flag and 2 Grand Slams or
+##   1 ADCC fought for it.
+## Example: CareerLoyalty.would_trigger_creonte(state, "atos_hq") -> true
+
+const NATURAL_LEAVE_MONTHS: int = 6
+const LOYAL_MONTHS: int = 12
+const SWITCH_WINDOW_MONTHS: int = 24
+const CLEAR_MONTHS: int = 24
+const CLEAR_BIG_EVENTS: int = 2
+
+
+static func would_trigger_creonte(state: CareerState, target_gym: String) -> bool:
+	if target_gym == state.active_gym_id:
+		return false
+	var leaving_origin: bool = state.active_gym_id == state.origin_gym_id and state.team_switches == 0
+	if leaving_origin and state.months_at_current_gym >= NATURAL_LEAVE_MONTHS:
+		return false
+	if state.months_at_current_gym < LOYAL_MONTHS:
+		return true
+	return recent_switches(state) + 1 >= 2
+
+
+static func recent_switches(state: CareerState) -> int:
+	var count: int = 0
+	for months_ago: int in state.switch_months:
+		if months_ago < SWITCH_WINDOW_MONTHS:
+			count += 1
+	return count
+
+
+static func entry_hype(state: CareerState, target_gym: String) -> int:
+	var gym: Dictionary = CareerCatalog.gym(target_gym)
+	var needed: int = int(gym.get("hype_min", 0))
+	if state.creonte_flag and bool(gym.get("traditional", false)):
+		needed *= 2
+	return needed
+
+
+static func switch_block_reason(state: CareerState, target_gym: String) -> String:
+	if target_gym == state.active_gym_id:
+		return "CURRENT GYM"
+	if state.hype < entry_hype(state, target_gym):
+		return "NEEDS %d HYPE" % entry_hype(state, target_gym)
+	return ""
+
+
+static func switch_gym(state: CareerState, target_gym: String) -> bool:
+	## Changes the flag; returns true when the move tags the athlete Creonte.
+	if not switch_block_reason(state, target_gym).is_empty():
+		return false
+	var tagged: bool = would_trigger_creonte(state, target_gym)
+	state.active_gym_id = target_gym
+	state.months_at_current_gym = 0
+	state.team_switches += 1
+	state.switch_months.append(0)
+	state.teaching_at_gym = false
+	if tagged:
+		state.creonte_flag = true
+		state.creonte_months = 0
+		state.creonte_big_events = 0
+		state.post("bjj_heroes", "CREONTE? The Free Agent switches teams again. The community is not happy.", -150)
+		state.hype = maxi(0, state.hype - 150)
+	else:
+		state.post("graciemag", "New flag: the Free Agent joins %s." % CareerCatalog.gym(target_gym)["name"], 50)
+	return tagged
+
+
+static func month_passed(state: CareerState) -> void:
+	state.months_at_current_gym += 1
+	for index: int in range(state.switch_months.size()):
+		state.switch_months[index] += 1
+	if not state.creonte_flag:
+		return
+	state.creonte_months += 1
+	if state.creonte_months >= CLEAR_MONTHS and state.creonte_big_events >= CLEAR_BIG_EVENTS:
+		state.creonte_flag = false
+		state.post("vf_comunica", "Name cleared: two years of loyalty end the Creonte talk.", 200)
+
+
+static func record_big_event(state: CareerState, weight: int) -> void:
+	## A Grand Slam counts 1, an ADCC 2 toward clearing the tag.
+	if state.creonte_flag:
+		state.creonte_big_events += weight
+
+
+static func tier2_factor(state: CareerState) -> float:
+	return 0.75 if state.creonte_flag else 1.0
+
+
+static func teach(state: CareerState, enabled: bool) -> void:
+	## Teaching waives the monthly fee but locks slot 1 every week.
+	state.teaching_at_gym = enabled
+	state.slots[0] = CareerWeek.TEACHING_MARK if enabled else ""

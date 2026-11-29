@@ -1,0 +1,10 @@
+class_name EventVenue
+extends RefCounted
+## Picks the venue of a ruleset (BoutRules.venue): the UFC BJJ bowl or the
+## IBJJF convention hall. Example: EventVenue.install(arena, BoutRules.named("ibjjf_open"))
+
+
+static func install(parent: Node3D, rules: BoutRules) -> Node3D:
+	if rules.venue == BoutRules.VENUE_IBJJF_MAT:
+		return IbjjfArenaVenue.install(parent, rules.event_title)
+	return BowlArenaVenue.install(parent)

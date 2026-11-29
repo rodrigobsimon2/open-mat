@@ -25,27 +25,41 @@ godot --headless --path godot --editor --import >"$test_user_root/import.log" 2>
     cat "$test_user_root/import.log" >&2
     exit 1
 }
-godot --headless --path godot -s tests/run_grappling_tests.gd
-godot --headless --path godot -s tests/run_arena_tests.gd
-godot --headless --path godot -s tests/run_attribute_tests.gd
-godot --headless --path godot -s tests/run_submission_tests.gd
-godot --headless --path godot -s tests/run_camera_tests.gd
-godot --headless --path godot -s tests/run_presentation_tests.gd
-godot --headless --path godot -s tests/run_caf_tests.gd
-godot --headless --path godot -s tests/run_locomotion_tests.gd
-godot --headless --path godot -s tests/run_eye_material_tests.gd
-godot --headless --path godot -s tests/run_finish_tests.gd
-godot --headless --path godot -s tests/run_turtle_side_tests.gd
-godot --headless --path godot -s tests/run_animation_cycle_tests.gd
-godot --headless --path godot -s tests/run_guard_attack_tests.gd
-godot --headless --path godot -s tests/run_single_leg_tests.gd
-godot --headless --path godot -s tests/run_original_routes_tests.gd
-godot --headless --path godot -s tests/run_mirror_tests.gd
-godot --headless --path godot -s tests/run_bowl_tests.gd
-godot --headless --path godot -s tests/run_frame_continuity_tests.gd
-godot --headless --path godot -s tests/run_opponent_ai_tests.gd
-godot --headless --path godot -s tests/run_referee_sfx_tests.gd
-godot --headless --path godot -s tests/run_crowd_tests.gd
-godot --headless --path godot -s tests/run_rules_tests.gd
-godot --headless --path godot -s tests/run_ceremony_tests.gd
-godot --headless --path godot -s tests/run_body_tests.gd
+# Each suite must exit 0 and print its "N passed, M failed" summary: a script
+# that fails to parse prints neither and once slipped through (29/11/2026).
+run_suite() {
+    log="$test_user_root/suite.log"
+    status=0
+    godot --headless --path godot -s "$1" >"$log" 2>&1 || status=$?
+    cat "$log"
+    if [ "$status" -ne 0 ] || ! grep -Eq "[0-9]+ passed, 0 failed" "$log"; then
+        echo "Suite falhou ou não imprimiu o resumo: $1" >&2
+        exit 1
+    fi
+}
+run_suite tests/run_grappling_tests.gd
+run_suite tests/run_arena_tests.gd
+run_suite tests/run_attribute_tests.gd
+run_suite tests/run_submission_tests.gd
+run_suite tests/run_camera_tests.gd
+run_suite tests/run_presentation_tests.gd
+run_suite tests/run_caf_tests.gd
+run_suite tests/run_locomotion_tests.gd
+run_suite tests/run_eye_material_tests.gd
+run_suite tests/run_finish_tests.gd
+run_suite tests/run_turtle_side_tests.gd
+run_suite tests/run_animation_cycle_tests.gd
+run_suite tests/run_guard_attack_tests.gd
+run_suite tests/run_single_leg_tests.gd
+run_suite tests/run_original_routes_tests.gd
+run_suite tests/run_mirror_tests.gd
+run_suite tests/run_bowl_tests.gd
+run_suite tests/run_frame_continuity_tests.gd
+run_suite tests/run_opponent_ai_tests.gd
+run_suite tests/run_referee_sfx_tests.gd
+run_suite tests/run_crowd_tests.gd
+run_suite tests/run_rules_tests.gd
+run_suite tests/run_ceremony_tests.gd
+run_suite tests/run_body_tests.gd
+run_suite tests/run_ibjjf_tests.gd
+run_suite tests/run_career_tests.gd

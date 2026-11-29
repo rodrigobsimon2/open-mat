@@ -1,0 +1,202 @@
+class_name CareerStyle
+extends RefCounted
+## Career mode design tokens (operator spec "composicao de telas e UI", 29/11/2026):
+## 1920x1080 base, 48 px side / 32 px top-bottom safe margins, Barlow Semi
+## Condensed (BroadcastStyle fonts), graphite canvas #0E1116, panels #181D26
+## at 92% with a #2A3241 border and slanted headers, focus red #D92332,
+## institutional blue #1E62D0, green gains, amber fatigue, alert red debt /
+## injury / CREONTE. Everything focused by the D-pad turns red.
+## Example: CareerStyle.label("HUB", 22, CareerStyle.TEXT, true)
+
+const CANVAS: Color = Color("#0e1116")
+const PANEL: Color = Color(0.094, 0.114, 0.149, 0.92)
+const PANEL_SOLID: Color = Color("#181d26")
+const BORDER: Color = Color("#2a3241")
+const FOCUS: Color = Color("#d92332")
+const BLUE: Color = Color("#1e62d0")
+const GREEN: Color = Color("#22c55e")
+const AMBER: Color = Color("#f59e0b")
+const ALERT: Color = Color("#ef4444")
+const GOLD: Color = Color("#c89b2b")
+const TEXT: Color = Color("#f8fafc")
+const MUTED: Color = Color("#94a3b8")
+const DIM: Color = Color("#64748b")
+const PLATE: Color = Color("#e8ecf2")
+const MARGIN_X: float = 48.0
+const MARGIN_Y: float = 32.0
+const WIDTH: float = 1920.0
+const HEIGHT: float = 1080.0
+
+
+static func label(text: String, size: int, color: Color = TEXT, bold: bool = false) -> Label:
+	var result: Label = BroadcastStyle.label(text, size, color, bold)
+	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return result
+
+
+static func wrap(text: String, size: int, color: Color, width: float) -> Label:
+	var result: Label = label(text, size, color)
+	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	result.custom_minimum_size = Vector2(width, 0.0)
+	result.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	return result
+
+
+static func box_style(fill: Color, border: Color = BORDER, width: int = 1) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 14.0
+	style.content_margin_bottom = 14.0
+	return style
+
+
+static func panel(min_size: Vector2 = Vector2.ZERO, fill: Color = PANEL) -> PanelContainer:
+	var box: PanelContainer = PanelContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.custom_minimum_size = min_size
+	box.add_theme_stylebox_override("panel", box_style(fill))
+	return box
+
+
+static func header(text: String, accent: Color = FOCUS, width: float = 0.0) -> BroadcastPanel:
+	## Slanted section header with an accent stripe.
+	var bar: BroadcastPanel = BroadcastPanel.new()
+	bar.fill = Color(0.07, 0.085, 0.11, 0.96)
+	bar.stripe = accent
+	bar.custom_minimum_size = Vector2(width, 38.0)
+	var caption: Label = label(text, 19, TEXT, true)
+	caption.position = Vector2(24.0, 0.0)
+	caption.size = Vector2(maxf(width, 200.0) - 30.0, 38.0)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.offset_left = 24.0
+	bar.add_child(caption)
+	return bar
+
+
+static func card_button(min_size: Vector2) -> Button:
+	## Focusable card: graphite at rest, red border + tint when the D-pad lands.
+	var button: Button = Button.new()
+	button.custom_minimum_size = min_size
+	button.focus_mode = Control.FOCUS_ALL
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.clip_contents = true
+	var rest: StyleBoxFlat = box_style(PANEL_SOLID)
+	var focused: StyleBoxFlat = box_style(Color(0.24, 0.08, 0.11, 0.96), FOCUS, 3)
+	for state: String in ["normal", "disabled"]:
+		button.add_theme_stylebox_override(state, rest)
+	for state: String in ["focus", "hover", "pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, focused)
+	button.add_theme_font_override("font", BroadcastStyle.font(true))
+	button.add_theme_font_size_override("font_size", 20)
+	return button
+
+
+static func action_button(text: String, accent: Color = FOCUS, width: float = 320.0) -> Button:
+	## Solid slanted call to action ("△ ADVANCE WEEK", "✕ REGISTER").
+	var button: Button = Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(width, 52.0)
+	button.add_theme_font_override("font", BroadcastStyle.font(true))
+	button.add_theme_font_size_override("font_size", 22)
+	button.add_theme_color_override("font_color", TEXT)
+	button.add_theme_color_override("font_focus_color", TEXT)
+	for state: String in ["normal", "disabled", "focus", "hover", "pressed", "hover_pressed"]:
+		var box: StyleBoxFlat = StyleBoxFlat.new()
+		box.skew = Vector2(0.2, 0.0)
+		box.bg_color = accent.darkened(0.45) if state in ["normal", "disabled"] else accent
+		box.border_color = accent.lightened(0.3)
+		box.set_border_width_all(2 if state == "focus" else 0)
+		button.add_theme_stylebox_override(state, box)
+	return button
+
+
+static func ignore_mouse(root: Control) -> void:
+	## Children of a card never steal focus or clicks from the card.
+	for child: Node in root.get_children():
+		if child is Control:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			(child as Control).focus_mode = Control.FOCUS_NONE
+			ignore_mouse(child as Control)
+
+
+static var _textures: Dictionary = {}
+
+
+static func cached_texture(path: String) -> Texture2D:
+	## Logos stay cached: screens rebuild on every refresh and a freed texture
+	## was read again from disk (slow over the WSL share on Windows).
+	if path.is_empty():
+		return null
+	if not _textures.has(path):
+		_textures[path] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _textures[path]
+
+
+static func logo(path: String, size: Vector2) -> Control:
+	## Operator logo; dark marks get a light plate (CareerCatalog.DARK_LOGOS).
+	var rect: TextureRect = TextureRect.new()
+	rect.texture = cached_texture(path)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = size
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not CareerCatalog.is_dark_logo(path):
+		return rect
+	var plate: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = box_style(PLATE, PLATE, 0)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 6.0
+	style.content_margin_right = 6.0
+	style.content_margin_top = 3.0
+	style.content_margin_bottom = 3.0
+	plate.add_theme_stylebox_override("panel", style)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.custom_minimum_size = size - Vector2(12.0, 6.0)
+	plate.add_child(rect)
+	return plate
+
+
+static func gym_mark(gym_id: String, size: float) -> Control:
+	var path: String = CareerCatalog.gym_logo(gym_id)
+	if not path.is_empty():
+		return logo(path, Vector2(size, size))
+	var gym: Dictionary = CareerCatalog.gym(gym_id)
+	return CareerBadge.shield(str(gym.get("abbr", "?")), gym.get("color", BLUE), size)
+
+
+static func org_mark(org: String, size: Vector2) -> Control:
+	var entry: Dictionary = CareerCatalog.ORGS.get(org, {})
+	if entry.is_empty():
+		return CareerBadge.tag(org, DIM, size)
+	return logo(str(entry["logo"]), size)
+
+
+static func money(amount: int) -> String:
+	var digits: String = str(absi(amount))
+	var grouped: String = ""
+	while digits.length() > 3:
+		grouped = "," + digits.right(3) + grouped
+		digits = digits.left(digits.length() - 3)
+	return ("-$" if amount < 0 else "$") + digits + grouped
+
+
+static func signed(amount: int, suffix: String = "") -> String:
+	return ("+" if amount > 0 else "") + str(amount) + suffix
+
+
+static func hbox(separation: int = 12) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", separation)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return row
+
+
+static func vbox(separation: int = 10) -> VBoxContainer:
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", separation)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return column

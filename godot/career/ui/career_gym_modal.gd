@@ -1,0 +1,89 @@
+class_name CareerGymModal
+extends CareerModal
+## NO-GI GYM DIRECTORY (spec "composicao" §3.3): a grid of the 13 gym cards
+## (logo, city, fee, bonus, hype needed). While the focused move would tag
+## the athlete, a red banner blinks: WARNING: LEAVING NOW WILL TRIGGER THE
+## "CREONTE" TAG. ✕ on such a card asks again (CareerCreonteModal).
+## Example: hub.open_modal(CareerGymModal.create(hub))
+
+const COLUMNS: int = 4
+const CARD_SIZE: Vector2 = Vector2(330.0, 170.0)
+
+var warning: Label
+var gym_buttons: Array[Button] = []
+var _time: float = 0.0
+
+
+static func create(owner_hub: CareerHub) -> CareerGymModal:
+	var modal: CareerGymModal = CareerGymModal.new()
+	modal.setup(owner_hub, "NO-GI GYM DIRECTORY (%d ACADEMIES) · SWITCH TEAM BANNER" % CareerCatalog.GYMS.size(), 1440.0)
+	return modal
+
+
+func build() -> void:
+	var state: CareerState = hub.session.state
+	warning = CareerStyle.label("", 20, CareerStyle.ALERT, true)
+	body.add_child(warning)
+	body.add_child(CareerStyle.label("LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)" % [state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = COLUMNS
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	body.add_child(grid)
+	for gym: Dictionary in CareerCatalog.GYMS:
+		grid.add_child(_card(gym))
+	body.add_child(CareerStyle.label("✕ JOIN    ○ CLOSE", 16, CareerStyle.MUTED, true))
+
+
+func _card(gym: Dictionary) -> Button:
+	var state: CareerState = hub.session.state
+	var gym_id: String = str(gym["id"])
+	var button: Button = CareerStyle.card_button(CARD_SIZE)
+	var row: HBoxContainer = CareerStyle.hbox(12)
+	row.position = Vector2(12.0, 10.0)
+	row.size = CARD_SIZE - Vector2(24.0, 20.0)
+	button.add_child(row)
+	row.add_child(CareerStyle.gym_mark(gym_id, 84.0))
+	var text: VBoxContainer = CareerStyle.vbox(2)
+	text.add_child(CareerStyle.wrap(str(gym["name"]).to_upper(), 18, CareerStyle.TEXT, 200.0))
+	text.add_child(CareerStyle.label("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 14, CareerStyle.MUTED, true))
+	text.add_child(CareerStyle.wrap(str(gym["bonus_text"]), 14, CareerStyle.BLUE.lightened(0.35), 200.0))
+	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id)
+	if not reason.is_empty():
+		text.add_child(CareerStyle.label(reason, 14, CareerStyle.AMBER if reason != "CURRENT GYM" else CareerStyle.GREEN, true))
+		button.modulate = Color(1, 1, 1, 0.75)
+	row.add_child(text)
+	CareerStyle.ignore_mouse(button)
+	button.focus_entered.connect(_on_focus.bind(gym_id))
+	button.pressed.connect(_on_pick.bind(gym_id))
+	gym_buttons.append(button)
+	return button
+
+
+func _on_focus(gym_id: String) -> void:
+	var tags: bool = CareerLoyalty.would_trigger_creonte(hub.session.state, gym_id)
+	warning.text = "⚠ WARNING: LEAVING NOW WILL TRIGGER THE \"CREONTE\" TAG" if tags else ""
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if warning != null:
+		warning.modulate.a = 0.55 + 0.45 * sin(_time * 8.0)
+
+
+func _on_pick(gym_id: String) -> void:
+	var reason: String = CareerLoyalty.switch_block_reason(hub.session.state, gym_id)
+	if not reason.is_empty():
+		hub.toast(reason)
+		return
+	if CareerLoyalty.would_trigger_creonte(hub.session.state, gym_id):
+		hub.open_modal(CareerCreonteModal.create(hub, gym_id, self))
+		return
+	join(gym_id)
+
+
+func join(gym_id: String) -> void:
+	CareerLoyalty.switch_gym(hub.session.state, gym_id)
+	hub.session.save()
+	hub.toast("NEW TEAM · %s" % str(CareerCatalog.gym(gym_id)["name"]).to_upper())
+	close()

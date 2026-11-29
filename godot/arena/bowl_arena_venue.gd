@@ -17,4 +17,5 @@ static func install(parent: Node3D) -> Node3D:
 	ShadowBudget.stop_casting(venue)  # the mat receives the fighters' shadows, casts none
 	# Fighters stay on the flat centre: they never climb the graduated walls (operator).
 	OctagonBoundary.apothem_m = BowlGeometry.CENTER_APOTHEM_M + CageContact.FACE_THICKNESS_M
+	OctagonBoundary.diagonal_scale = 1.0  # back to the octagon after an IBJJF bout
 	return venue

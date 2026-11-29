@@ -226,13 +226,24 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 4, "four main menu options (play, create, events, quit)")
+	_expect(title.buttons.size() == 5, "five main menu options (play, career, create, events, quit)")
 	title.choose(TitlePresentation.MENU_EVENTS)
-	_expect("ADCC" in title.preview_title.text, "Events Showcase cycles to ADCC")
-	title.choose(TitlePresentation.MENU_EVENTS)
-	_expect("IBJJF" in title.preview_title.text, "Events Showcase cycles to IBJJF")
-	title.choose(TitlePresentation.MENU_EVENTS)
-	_expect("ONE" in title.preview_title.text, "Events Showcase cycles to ONE Championship")
+	var picker: EventShowcase = title.event_showcase
+	_expect(picker != null and picker.cards.size() == 6 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
+	picker.cards[2].focus_entered.emit()
+	_expect(picker.focused == 2 and "IBJJF" in (picker.detail.get_child(1) as Label).text, "focusing a card shows its event")
+	picker.choose(4)
+	_expect(title.event_showcase != null and title.phase == TitlePresentation.Phase.MAIN_MENU, "ADCC is coming soon: nothing loads")
+	picker.closed.emit()
+	await process_frame
+	_expect(title.event_showcase == null and title.main_menu_layer.visible, "○ backs out to the menu")
+	_expect("UFC BJJ" in title.preview_title.text, "PLAY MATCH preview shows the UFC BJJ default")
+	title.open_event_showcase()
+	title.event_showcase.choose(3)
+	_expect(title.selected_ruleset == "ibjjf_grand_slam" and title.pending_ruleset == "ibjjf_grand_slam", "picking IBJJF Grand Slam selects it")
+	_expect(title.phase == TitlePresentation.Phase.LOADING and "IBJJF" in title.loading_header_label.text, "picking an event goes straight to its loading screen")
+	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
+	title.selected_ruleset = "ufc_bjj"
 	var ibjjf_tex: Texture2D = load(TitlePresentation.IBJJF_LOGO_PATH) as Texture2D
 	var ibjjf_img: Image = ibjjf_tex.get_image() if ibjjf_tex != null else null
 	_expect(

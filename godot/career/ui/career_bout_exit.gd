@@ -1,0 +1,79 @@
+class_name CareerBoutExit
+extends CanvasLayer
+## Career bout in the arena: once the bout is over and the post-bout scene has
+## played a while, a broadcast bar offers "✕ CONTINUE"; ✕ (or OPTIONS) records
+## the result in the career (CareerSession.record_bout) and returns to the hub
+## on the post-fight summary. The Start menu's quit also lands here.
+## Example: CareerBoutExit.install(arena, session)
+
+const PROMPT_DELAY_SECONDS: float = 5.0
+
+var arena: GrapplingArena
+var session: CareerSession
+var prompt: BroadcastPanel
+var _over_time: float = -1.0
+var _done: bool = false
+
+
+static func install(owner_arena: GrapplingArena, career: CareerSession) -> CareerBoutExit:
+	var exit: CareerBoutExit = CareerBoutExit.new()
+	exit.name = "CareerBoutExit"
+	exit.arena = owner_arena
+	exit.session = career
+	exit.layer = 20
+	owner_arena.add_child(exit)
+	return exit
+
+
+func _ready() -> void:
+	PauseMenu.ensure_pad_buttons()
+	prompt = BroadcastPanel.new()
+	prompt.stripe = BroadcastStyle.RED
+	prompt.position = Vector2((1920.0 - 520.0) * 0.5, 120.0)
+	prompt.size = Vector2(520.0, 52.0)
+	var caption: Label = BroadcastStyle.label("✕  CONTINUE TO POST-FIGHT SUMMARY", 22, Color.WHITE, true)
+	caption.size = prompt.size
+	prompt.add_child(caption)
+	prompt.visible = false
+	add_child(prompt)
+
+
+func bout_over() -> bool:
+	return arena != null and arena.bout != null and arena.bout.phase == BoutDirector.Phase.OVER
+
+
+func _process(delta: float) -> void:
+	if not bout_over():
+		return
+	_over_time = maxf(_over_time, 0.0) + delta
+	prompt.visible = _over_time >= PROMPT_DELAY_SECONDS
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if prompt.visible and event.is_action_pressed(&"ui_accept"):
+		get_viewport().set_input_as_handled()
+		finish()
+
+
+func result() -> Dictionary:
+	## {"won", "method"} for the blue (career) fighter.
+	var verdict: Dictionary = arena.bout.result
+	var method: String = str(verdict.get("kind", "decision"))
+	if method != "submission":
+		method = "decision" if method in ["unanimous", "split", "majority", "championship"] else method
+	return {"won": int(verdict.get("winner", -1)) == 0, "method": method}
+
+
+func finish() -> CareerHub:
+	if _done:
+		return null
+	_done = true
+	var outcome: Dictionary = result()
+	session.record_bout(bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded))
+	var hub: CareerHub = CareerHub.create(session, true)
+	var tree: SceneTree = get_tree()
+	tree.paused = false
+	tree.root.add_child(hub)
+	tree.current_scene = hub
+	arena.queue_free()
+	return hub

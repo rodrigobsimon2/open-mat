@@ -1,0 +1,186 @@
+class_name CareerCalendar
+extends RefCounted
+## Event calendar of a career year (spec v1.5 §3), weight division only:
+## - every month: an IBJJF regional Open (YouTube, 1 star) and a UFC BJJ Open
+##   (UFC Fight Pass), self-funded by a Free Agent;
+## - IBJJF No-Gi Grand Slams (FloGrappling, 4 stars): Euros (M2), Brasileiro
+##   (M5), Pan (M9); Worlds (M12, 7 stars);
+## - ADCC (FloGrappling): odd years Trials in M3/M6/M9/M11, even years the
+##   World Championship in M8 (16-man bracket, needs qualification);
+## - ONE and UFC BJJ main cards: invite only or under contract.
+## Playable now: IBJJF (points ruleset, IBJJF hall) and UFC BJJ (bowl). ADCC
+## and ONE rulesets are not built yet: their events show as "RULESET IN
+## DEVELOPMENT" and cannot be entered. Open cities, weeks and fees are proto.
+## Example: CareerCalendar.events_in(2026, 3)[0].name -> "IBJJF RIO NO-GI OPEN"
+
+const OPEN_CITIES: PackedStringArray = [
+	"Rio", "Atlanta", "Orlando", "Dallas", "Las Vegas", "San Diego", "New York", "Boston",
+	"Miami", "Houston", "Chicago", "Los Angeles",
+]
+const UFC_OPEN_CITIES: PackedStringArray = ["Las Vegas", "Austin", "Miami", "Nashville"]
+const GRAND_SLAMS: Dictionary = {
+	2: ["IBJJF EUROPEAN NO-GI", "Lisbon"],
+	5: ["IBJJF BRASILEIRO NO-GI", "Barueri"],
+	9: ["IBJJF PAN NO-GI", "Kissimmee"],
+	12: ["IBJJF WORLD NO-GI", "Anaheim"],
+}
+const ADCC_TRIAL_MONTHS: PackedInt32Array = [3, 6, 9, 11]
+const ADCC_WORLDS_MONTH: int = 8
+## The career's home city: local events need no travel.
+const HOME_CITY: String = "Rio"
+const PLAYABLE_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ"]
+
+
+class CareerEvent:
+	var id: String = ""
+	var org: String = "IBJJF"
+	var name: String = ""
+	var city: String = ""
+	var year: int = 2026
+	var month: int = 1
+	var week: int = 1
+	var ruleset: String = "ibjjf_open"
+	var stream: String = "youtube"
+	var fee: int = 150
+	## IBJJF ranking weight: Open 1, Grand Slam 4, Worlds 7 (0 = no ranking).
+	var stars: int = 0
+	var bracket_size: int = 8
+	var invite_only: bool = false
+	var needs_qualification: bool = false
+	var rules_text: String = ""
+
+	func playable() -> bool:
+		return org in PLAYABLE_ORGS
+
+	func local() -> bool:
+		return city == HOME_CITY
+
+	func grand_slam_or_adcc() -> bool:
+		return stars >= 4 or org == "ADCC"
+
+
+static func events_in(year: int, month: int) -> Array[CareerEvent]:
+	var events: Array[CareerEvent] = []
+	if GRAND_SLAMS.has(month):
+		events.append(_grand_slam(year, month))
+	else:
+		events.append(_ibjjf_open(year, month))
+	events.append(_ufc_open(year, month))
+	var adcc: CareerEvent = _adcc(year, month)
+	if adcc != null:
+		events.append(adcc)
+	events.append(_card(year, month, "ONE" if month % 2 == 1 else "UFC BJJ"))
+	events.sort_custom(func(a: CareerEvent, b: CareerEvent) -> bool: return a.week < b.week)
+	return events
+
+
+static func event_by_id(event_id: String) -> CareerEvent:
+	## Ids are "<org>_<year>_<month>" so they can be rebuilt from the save.
+	var parts: PackedStringArray = event_id.split("_")
+	if parts.size() < 3:
+		return null
+	for event: CareerEvent in events_in(int(parts[parts.size() - 2]), int(parts[parts.size() - 1])):
+		if event.id == event_id:
+			return event
+	return null
+
+
+static func events_in_week(year: int, month: int, week: int) -> Array[CareerEvent]:
+	var found: Array[CareerEvent] = []
+	for event: CareerEvent in events_in(year, month):
+		if event.week == week:
+			found.append(event)
+	return found
+
+
+static func _base(prefix: String, org: String, year: int, month: int) -> CareerEvent:
+	var event: CareerEvent = CareerEvent.new()
+	event.id = "%s_%d_%d" % [prefix, year, month]
+	event.org = org
+	event.year = year
+	event.month = month
+	return event
+
+
+static func _ibjjf_open(year: int, month: int) -> CareerEvent:
+	var event: CareerEvent = _base("ibjjfopen", "IBJJF", year, month)
+	event.city = OPEN_CITIES[(month - 1) % OPEN_CITIES.size()]
+	event.name = "IBJJF %s NO-GI OPEN" % event.city.to_upper()
+	event.week = 1 if month % 2 == 1 else 3
+	event.stars = 1
+	event.fee = 150
+	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
+	return event
+
+
+static func _grand_slam(year: int, month: int) -> CareerEvent:
+	var event: CareerEvent = _base("ibjjfslam", "IBJJF", year, month)
+	event.name = str(GRAND_SLAMS[month][0])
+	event.city = str(GRAND_SLAMS[month][1])
+	event.week = 2
+	event.ruleset = "ibjjf_grand_slam"
+	event.stream = "flograppling"
+	event.stars = 7 if month == 12 else 4
+	event.fee = 200 if month == 12 else 180
+	event.bracket_size = 16 if month == 12 else 8
+	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
+	return event
+
+
+static func _ufc_open(year: int, month: int) -> CareerEvent:
+	var event: CareerEvent = _base("ufcopen", "UFC BJJ", year, month)
+	event.city = UFC_OPEN_CITIES[(month - 1) % UFC_OPEN_CITIES.size()]
+	event.name = "UFC BJJ %s OPEN" % event.city.to_upper()
+	event.week = 4
+	event.ruleset = "ufc_bjj"
+	event.stream = "ufc_fight_pass"
+	event.fee = 120
+	event.rules_text = "3 × 5:00 · 10-POINT MUST · BOWL ARENA"
+	return event
+
+
+static func _adcc(year: int, month: int) -> CareerEvent:
+	var worlds: bool = year % 2 == 0 and month == ADCC_WORLDS_MONTH
+	var trials: bool = year % 2 == 1 and month in ADCC_TRIAL_MONTHS
+	if not worlds and not trials:
+		return null
+	var event: CareerEvent = _base("adcc", "ADCC", year, month)
+	event.name = "ADCC WORLD CHAMPIONSHIP" if worlds else "ADCC TRIALS"
+	event.city = "Las Vegas" if worlds else OPEN_CITIES[month % OPEN_CITIES.size()]
+	event.week = 3
+	event.ruleset = "adcc"
+	event.stream = "flograppling"
+	event.fee = 0 if worlds else 100
+	event.bracket_size = 16 if worlds else 8
+	event.needs_qualification = worlds
+	event.rules_text = (
+		"10:00 (20:00 FINAL) · NO POINTS 1ST HALF · -1 GUARD PULL"
+		if worlds
+		else "6:00 (8:00 FINAL) · NO POINTS 1ST HALF · -1 GUARD PULL"
+	)
+	return event
+
+
+static func _card(year: int, month: int, org: String) -> CareerEvent:
+	var one: bool = org == "ONE"
+	var event: CareerEvent = _base("one" if one else "ufccard", org, year, month)
+	event.name = "ONE FIGHT NIGHT: GRAPPLING" if one else "UFC BJJ FIGHT NIGHT %d" % (month + 10)
+	event.city = "Bangkok" if one else "Las Vegas"
+	event.week = 3 if one else 4
+	event.ruleset = "one" if one else "ufc_bjj"
+	event.stream = "prime_video" if one else "ufc_fight_pass"
+	event.fee = 0
+	event.bracket_size = 1
+	event.invite_only = true
+	event.rules_text = (
+		"10:00 · YELLOW CARD · HYDRATION TEST · $50K SUB BONUS"
+		if one
+		else "3 × 5:00 · 10-POINT MUST · BOWL ARENA"
+	)
+	return event
+
+
+static func month_name(month: int) -> String:
+	return ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][
+		clampi(month, 1, 12) - 1
+	]

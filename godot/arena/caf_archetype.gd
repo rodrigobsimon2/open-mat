@@ -195,6 +195,21 @@ func physical(physique_x: float) -> Dictionary:
 	}
 
 
+func signature_levels(count: int = 6) -> Array:
+	## [[technique name, level 1..3], ...] of signature_techniques (career Gym & Skills).
+	var by_name: Dictionary = {}
+	var by_id: Dictionary = _techniques_by_id()
+	var levels: Dictionary = technique_levels()
+	for key: String in levels:
+		if by_id.has(key):
+			var technique_name: String = by_id[key]["name"]
+			by_name[technique_name] = maxi(int(by_name.get(technique_name, 0)), int(levels[key]))
+	var rows: Array = []
+	for technique_name: String in signature_techniques(count):
+		rows.append([technique_name, int(by_name.get(technique_name, 1))])
+	return rows
+
+
 func signature_techniques(count: int = 4) -> PackedStringArray:
 	## Highest-level techniques of the template, best first (ties by table order).
 	var by_id: Dictionary = _techniques_by_id()

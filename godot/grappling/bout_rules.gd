@@ -11,8 +11,11 @@ extends RefCounted
 ## - championship bouts: if the 3 rounds end in a draw, one 3-min round after a
 ##   2-min rest, judged solely on that round; a submission ends it at once;
 ## - closed scoring: the cards are only read with the decision.
-## Other federations (points/advantages, sudden-death overtime, ...) plug in as
-## new entries in RULESETS with their own `scoring` value.
+## IBJJF No-Gi black belt adult (docs/regras_ibjjf.md, operator spec
+## "regras_ranking_e_hud_ibjjf_no_gi", 29/11/2026): one 10-min bout, open
+## scoring with points / advantages / penalties (IbjjfScoring), heel hooks
+## legal, square mat in a convention hall. Opens stream on YouTube, Grand
+## Slams on FloGrappling.
 ## Example: var rules := BoutRules.named("ufc_bjj_title"); rules.round_seconds -> 300.0
 
 const RULESETS: Dictionary = {
@@ -42,7 +45,39 @@ const RULESETS: Dictionary = {
 		"championship_rest_seconds": 120.0,
 		"clock_scale": 2.5,
 	},
+	"ibjjf_open":
+	{
+		"title": "IBJJF No-Gi Open",
+		"rounds": 1,
+		"round_seconds": 600.0,
+		"rest_seconds": 0.0,
+		"judges": 0,
+		"scoring": "points",
+		"open_scoring": true,
+		"clock_scale": 2.5,
+		"venue": "ibjjf_mat",
+		"broadcast": "youtube",
+		"event_title": "IBJJF RIO NO-GI OPEN",
+		"mat_label": "MAT 08",
+	},
+	"ibjjf_grand_slam":
+	{
+		"title": "IBJJF No-Gi Grand Slam",
+		"rounds": 1,
+		"round_seconds": 600.0,
+		"rest_seconds": 0.0,
+		"judges": 0,
+		"scoring": "points",
+		"open_scoring": true,
+		"clock_scale": 2.5,
+		"venue": "ibjjf_mat",
+		"broadcast": "flograppling",
+		"event_title": "IBJJF PAN NO-GI CHAMPIONSHIP",
+		"mat_label": "MAT 08",
+	},
 }
+const VENUE_BOWL: String = "bowl"
+const VENUE_IBJJF_MAT: String = "ibjjf_mat"
 const DEFAULT_RULESET: String = "ufc_bjj"
 
 var id: String = DEFAULT_RULESET
@@ -60,6 +95,17 @@ var championship_rest_seconds: float = 0.0
 ## Game clock speed: the official 5:00 shows, but runs 2.5x faster (2:00 real),
 ## like a sports game's quarter length (operator 27/11/2026).
 var clock_scale: float = 1.0
+## Where the bout happens (VENUE_BOWL or VENUE_IBJJF_MAT) and who streams it.
+var venue: String = VENUE_BOWL
+var broadcast: String = "ufc_fight_pass"
+## Broadcast banner text ("IBJJF PAN NO-GI CHAMPIONSHIP", "MAT 08").
+var event_title: String = ""
+var mat_label: String = ""
+
+
+func uses_points() -> bool:
+	## IBJJF-style open scoreboard (points, advantages, penalties) instead of judges.
+	return scoring == "points"
 
 
 static func named(ruleset: String) -> BoutRules:
@@ -77,4 +123,8 @@ static func named(ruleset: String) -> BoutRules:
 	rules.championship_seconds = float(data.get("championship_seconds", 0.0))
 	rules.championship_rest_seconds = float(data.get("championship_rest_seconds", 0.0))
 	rules.clock_scale = float(data.get("clock_scale", 1.0))
+	rules.venue = str(data.get("venue", VENUE_BOWL))
+	rules.broadcast = str(data.get("broadcast", "ufc_fight_pass"))
+	rules.event_title = str(data.get("event_title", rules.title.to_upper()))
+	rules.mat_label = str(data.get("mat_label", ""))
 	return rules

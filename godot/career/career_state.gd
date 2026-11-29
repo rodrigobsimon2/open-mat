@@ -1,0 +1,169 @@
+class_name CareerState
+extends RefCounted
+## Typed career save (spec v1.5 §1), linked to the created fighter (CafProfile:
+## name, ratings, skill points and record live there, so Gym & Skills spends
+## the same points as Create a Fighter). Starts in 2026 (even years have the
+## ADCC Worlds), $600 cash, Free Agent, at the neighborhood academy.
+## Example: var career := CareerState.new_career(); career.save()
+
+const SAVE_PATH: String = "user://open_mat/career_save.json"
+const START_YEAR: int = 2026
+const START_CASH: int = 600
+const SLOT_COUNT: int = 3
+const SLOT_TITLES: PackedStringArray = ["SLOT 1 · MON–TUE", "SLOT 2 · WED–THU", "SLOT 3 · FRI–SAT"]
+
+var year: int = START_YEAR
+var month: int = 1
+var week: int = 1
+var cash: int = START_CASH
+var debt: int = 0
+var weekly_energy: int = 100
+var monthly_fatigue: int = 0
+var hype: int = 150
+var origin_gym_id: String = CareerCatalog.ORIGIN_GYM
+var active_gym_id: String = CareerCatalog.ORIGIN_GYM
+var months_at_current_gym: int = 0
+## Months since each team switch (for "2+ switches in 24 months").
+var switch_months: PackedInt32Array = PackedInt32Array()
+var team_switches: int = 0
+var creonte_flag: bool = false
+var creonte_months: int = 0
+## Grand Slams / ADCC fought for the current gym while flagged (clears the tag).
+var creonte_big_events: int = 0
+var teaching_at_gym: bool = false
+var injured: bool = false
+## IBJJF results: {"season": year, "placement": 1..3, "stars": 1/4/7, "event": name}.
+var ibjjf_results: Array[Dictionary] = []
+var ufc_bjj_rank: int = 0
+var one_rank: int = 0
+var adcc_qualified: bool = false
+## Contract: {} = Free Agent, else {"org": "UFC BJJ"/"ONE", "fights_left", "show", "win", "sub_bonus"}.
+var active_contract: Dictionary = {}
+## Sponsors by slot ("GEAR", "SUPPLEMENT", "LOCAL"): {"id", "progress"}.
+var sponsors: Dictionary = {}
+## Instructionals: {"title", "monthly"}.
+var instructionals_owned: Array[Dictionary] = []
+## This week's three blocks (action ids, "" = free).
+var slots: PackedStringArray = PackedStringArray(["", "", ""])
+## Registered events: {"event_id": travel ("budget"/"pro"/"local")}.
+var registrations: Dictionary = {}
+## Events already fought (ids), so a week is not replayed.
+var fought_events: PackedStringArray = PackedStringArray()
+## MatFeed: {"outlet", "text", "hype", "stamp"} newest first; inbox invites.
+var feed: Array[Dictionary] = []
+var invites: Array[Dictionary] = []
+var unread_feed: int = 0
+## Season stats used by sponsor goals.
+var season_wins: int = 0
+var season_subs: int = 0
+var season_podiums: int = 0
+var rival_name: String = ""
+
+
+static func new_career(origin_gym: String = CareerCatalog.ORIGIN_GYM) -> CareerState:
+	var state: CareerState = CareerState.new()
+	state.origin_gym_id = origin_gym
+	state.active_gym_id = origin_gym
+	state.post("vf_comunica", "A new black belt joins the No-Gi circuit. Free Agent, no sponsors, big plans.", 0)
+	return state
+
+
+func date_text() -> String:
+	return "%d · M%02d W%d" % [year, month, week]
+
+
+func stamp() -> int:
+	## Weeks since the career started (ordering for feed and invites).
+	return ((year - START_YEAR) * 12 + (month - 1)) * 4 + (week - 1)
+
+
+func adcc_year() -> bool:
+	return year % 2 == 0
+
+
+func gym() -> Dictionary:
+	return CareerCatalog.gym(active_gym_id)
+
+
+func is_free_agent() -> bool:
+	return active_contract.is_empty()
+
+
+func post(outlet: String, text: String, hype_delta: int) -> void:
+	feed.push_front({"outlet": outlet, "text": text, "hype": hype_delta, "stamp": stamp()})
+	unread_feed += 1
+	if feed.size() > 40:
+		feed.resize(40)
+
+
+func to_dict() -> Dictionary:
+	var out: Dictionary = {}
+	for key: String in _fields():
+		var value: Variant = get(key)
+		out[key] = Array(value) if value is PackedInt32Array or value is PackedStringArray else value
+	return out
+
+
+static func from_dict(data: Dictionary) -> CareerState:
+	var state: CareerState = CareerState.new()
+	for key: String in _fields():
+		if data.has(key):
+			state._assign(key, data[key])
+	if state.slots.size() != SLOT_COUNT:
+		state.slots = PackedStringArray(["", "", ""])
+	return state
+
+
+func _assign(key: String, value: Variant) -> void:
+	var current: Variant = get(key)
+	if current is int:
+		set(key, int(value))
+	elif current is bool:
+		set(key, bool(value))
+	elif current is PackedInt32Array:
+		set(key, PackedInt32Array(value as Array))
+	elif current is PackedStringArray:
+		set(key, PackedStringArray(value as Array))
+	elif current is Array:
+		var typed: Array[Dictionary] = []
+		for entry: Variant in value as Array:
+			typed.append(entry as Dictionary)
+		set(key, typed)
+	else:
+		set(key, value)
+
+
+static func _fields() -> PackedStringArray:
+	return PackedStringArray([
+		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "hype",
+		"origin_gym_id", "active_gym_id", "months_at_current_gym", "switch_months",
+		"team_switches", "creonte_flag", "creonte_months", "creonte_big_events",
+		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank", "one_rank",
+		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
+		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
+		"season_subs", "season_podiums", "rival_name",
+	])
+
+
+func save(path: String = SAVE_PATH) -> Error:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("CareerState: cannot write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify(to_dict(), "\t"))
+	return OK
+
+
+static func load_saved(path: String = SAVE_PATH) -> CareerState:
+	if not FileAccess.file_exists(path):
+		return null
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		push_error("CareerState: %s is not a JSON object" % path)
+		return null
+	return from_dict(parsed as Dictionary)
+
+
+static func has_save(path: String = SAVE_PATH) -> bool:
+	return FileAccess.file_exists(path)

@@ -1,0 +1,187 @@
+class_name CareerSession
+extends RefCounted
+## The running career between scenes (title -> hub -> arena -> hub): the
+## save (CareerState), the created fighter (CafProfile), the event being
+## fought with its bracket, and the last bout's summary for the post-fight
+## screen. `current` survives scene changes (static).
+## Registration (spec "UX e fluxo" §3.2): entry fee + travel (local: none;
+## BUDGET $180 bus + shared room, -15% starting ceiling; PRO $650 flight +
+## hotel, full ceiling). Invite-only cards need a contract with that
+## organization (travel paid). Debt blocks entries.
+## Example: CareerSession.start_new(profile).register(event, "budget")
+
+const BUDGET_TRAVEL: int = 180
+const PRO_TRAVEL: int = 650
+
+static var current: CareerSession = null
+
+var state: CareerState
+var profile: CafProfile
+var cup: CareerTournament = null
+var event_id: String = ""
+var last_summary: CareerResults.Summary = null
+var last_report: CareerWeek.MonthReport = null
+var save_path: String = CareerState.SAVE_PATH
+## Tests point the fighter elsewhere so they never touch the operator's save.
+var profile_path: String = CafProfile.SAVE_PATH
+
+
+static func start_new(fighter: CafProfile, origin_gym: String = CareerCatalog.ORIGIN_GYM) -> CareerSession:
+	var session: CareerSession = CareerSession.new()
+	session.profile = fighter if fighter != null else CafProfile.new()
+	session.state = CareerState.new_career(origin_gym)
+	CareerMedia.weekly_invites(session.state)
+	current = session
+	return session
+
+
+static func continue_saved(path: String = CareerState.SAVE_PATH) -> CareerSession:
+	var saved: CareerState = CareerState.load_saved(path)
+	if saved == null:
+		return null
+	var session: CareerSession = CareerSession.new()
+	session.state = saved
+	session.save_path = path
+	session.profile = CafProfile.load_saved()
+	if session.profile == null:
+		session.profile = CafProfile.new()
+	current = session
+	return session
+
+
+func save() -> void:
+	state.save(save_path)
+	if profile != null:
+		profile.save(profile_path)
+
+
+func athlete_name() -> String:
+	var name: String = profile.display_name() if profile != null else ""
+	return name if not name.is_empty() else "Free Agent"
+
+
+func overall() -> int:
+	return profile.overall() if profile != null else 60
+
+
+func advance_week() -> CareerWeek.MonthReport:
+	last_report = CareerWeek.advance_week(state, profile)
+	CareerMedia.weekly_invites(state)
+	save()
+	return last_report
+
+
+func fight_event() -> CareerCalendar.CareerEvent:
+	## Registered, not yet fought event of the current week (null = none).
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in_week(state.year, state.month, state.week):
+		if state.registrations.has(event.id) and not event.id in state.fought_events:
+			return event
+	return null
+
+
+func next_registered() -> CareerCalendar.CareerEvent:
+	## Earliest upcoming registration (for the hub's NEXT EVENT card).
+	var best: CareerCalendar.CareerEvent = null
+	for event_key: String in state.registrations:
+		var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_key)
+		if event == null or event.id in state.fought_events or weeks_until(event) < 0:
+			continue
+		if best == null or _week_index(event) < _week_index(best):
+			best = event
+	return best
+
+
+func weeks_until(event: CareerCalendar.CareerEvent) -> int:
+	return _week_index(event) - state.stamp()
+
+
+static func _week_index(event: CareerCalendar.CareerEvent) -> int:
+	return ((event.year - CareerState.START_YEAR) * 12 + event.month - 1) * 4 + event.week - 1
+
+
+func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
+	if event.id in state.fought_events:
+		return "COMPLETED"
+	if state.registrations.has(event.id):
+		return "REGISTERED"
+	if weeks_until(event) < 0:
+		return "PAST EVENT"
+	if not event.playable():
+		return "RULESET IN DEVELOPMENT"
+	if event.org in CareerMedia.blocked_orgs(state):
+		return "LOCKED BY CONTRACT"
+	if event.invite_only and str(state.active_contract.get("org", "")) != event.org:
+		return "INVITE ONLY"
+	if event.needs_qualification and not state.adcc_qualified:
+		return "QUALIFICATION REQUIRED"
+	if CareerWeek.in_debt(state) and not event.invite_only:
+		return "CLEAR YOUR DEBT FIRST"
+	if state.cash < event.fee + (0 if event.local() or event.invite_only else BUDGET_TRAVEL):
+		return "NOT ENOUGH CASH"
+	return ""
+
+
+static func travel_cost(travel: String) -> int:
+	return {"budget": BUDGET_TRAVEL, "pro": PRO_TRAVEL}.get(travel, 0)
+
+
+func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
+	## travel: "local", "budget" or "pro" (invite cards always travel paid: "pro").
+	if not register_block_reason(event).is_empty():
+		return false
+	if event.invite_only:
+		travel = "pro"
+	elif event.local():
+		travel = "local"
+	var cost: int = event.fee + (0 if event.invite_only else travel_cost(travel))
+	if state.cash < cost:
+		return false
+	state.cash -= cost
+	state.registrations[event.id] = travel
+	save()
+	return true
+
+
+func begin_fight_day() -> CareerTournament:
+	var event: CareerCalendar.CareerEvent = fight_event()
+	if event == null:
+		return null
+	if cup == null or cup.event_id != event.id:
+		cup = CareerTournament.create(event, overall(), str(state.gym()["name"]), athlete_name())
+		cup.travel = str(state.registrations.get(event.id, "local"))
+		cup.stamina_ceiling = CareerWeek.stamina_ceiling(state, cup.travel)
+	event_id = event.id
+	return cup
+
+
+func setup_arena(arena: GrapplingArena) -> void:
+	## Ruleset, opponent card, AI level and starting ceiling of the next bout.
+	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
+	var rival: CareerTournament.Entrant = cup.next_opponent()
+	arena.ruleset = event.ruleset
+	arena.red_name = rival.name
+	arena.red_country = rival.country
+	arena.opponent_level = CareerResults.opponent_level(state, rival, overall())
+	arena.starting_ceiling = cup.stamina_ceiling
+	arena.caf_profile = profile
+
+
+func record_bout(won: bool, method: String, skill_points: int) -> CareerResults.Summary:
+	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
+	var rival: CareerTournament.Entrant = cup.next_opponent()
+	last_summary = CareerResults.apply_bout(state, event, cup, won, method, skill_points, rival.name if rival != null else "")
+	if last_summary.event_over and event.invite_only and not state.is_free_agent():
+		_count_contract_fight()
+	save()
+	return last_summary
+
+
+func _count_contract_fight() -> void:
+	state.active_contract["fights_left"] = int(state.active_contract.get("fights_left", 1)) - 1
+	if int(state.active_contract["fights_left"]) <= 0:
+		state.post("flo_news", "Contract with %s completed: Free Agent again." % state.active_contract["org"], 0)
+		state.active_contract = {}
+
+
+func career_wins() -> int:
+	return profile.wins if profile != null else 0

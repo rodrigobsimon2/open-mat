@@ -1,0 +1,267 @@
+class_name CareerWeek
+extends RefCounted
+## Weekly and monthly loop (spec v1.5 §2):
+## - three action blocks per week; each costs/gives cash, weekly energy,
+##   monthly fatigue, skill points (to the CafProfile) and hype;
+## - weekly energy refills every week; fatigue accumulates over the month;
+## - week 4 closes the month: living cost + gym fee (none while teaching),
+##   sponsors and instructional royalties credited; a negative balance is
+##   debt and blocks Open entries and physio; fatigue above 60 carries over
+##   (overtraining); month 12 pays the IBJJF ranking prizes;
+## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
+##   80+ -25% (+ camp injury risk), budget travel another -15%.
+## Prototype: the injury roll, seminar fee scaling and Tier-1 perks' sizes.
+## Example: CareerWeek.preview(state, CareerCatalog.action("drill")).energy -> -25
+
+const FATIGUE_CARRY: int = 60
+const HIGH_FATIGUE: int = 75
+const INJURY_FATIGUE: int = 80
+const TEACHING_MARK: String = "teaching"
+
+
+class Delta:
+	var cash: int = 0
+	var energy: int = 0
+	var fatigue: int = 0
+	var sp: int = 0
+	var hype: int = 0
+
+
+class MonthReport:
+	var income: Dictionary = {}  # label -> amount
+	var expenses: Dictionary = {}
+	var balance: int = 0
+	var fatigue_carried: int = 0
+	var season_prize: int = 0
+	var ranking_position: int = 0
+
+
+static func preview(state: CareerState, entry: Dictionary) -> Delta:
+	var delta: Delta = Delta.new()
+	if entry.is_empty():
+		return delta
+	delta.cash = int(entry["cash"])
+	if str(entry["id"]) == "seminar":
+		delta.cash = mini(2500, 800 + state.hype / 4)
+	delta.energy = int(entry["energy"])
+	delta.fatigue = int(entry["fatigue"])
+	var multiplier: float = sp_multiplier(state.gym(), entry)
+	delta.sp = roundi(int(entry["sp"]) * multiplier)
+	delta.hype = roundi(int(entry["hype"]) * float(state.gym().get("bonus", {}).get("hype", 1.0)))
+	return delta
+
+
+static func sp_multiplier(gym: Dictionary, entry: Dictionary) -> float:
+	## Gym training bonus on drills and sparring (best matching bonus).
+	if str(entry.get("category", "")) != "TRAIN":
+		return 1.0
+	var bonus: Dictionary = gym.get("bonus", {})
+	var multiplier: float = float(bonus.get(str(entry.get("area", "")), 1.0))
+	return maxf(multiplier, float(bonus.get("fight_iq", 1.0)))
+
+
+static func locked_slot(state: CareerState) -> int:
+	## Teaching at the gym takes slot 1 every week (-1 = none).
+	return 0 if state.teaching_at_gym else -1
+
+
+static func block_reason(state: CareerState, slot: int, entry: Dictionary) -> String:
+	## Why `entry` cannot go in `slot` ("" = allowed).
+	if slot == locked_slot(state):
+		return "SLOT LOCKED · TEACHING AT GYM"
+	if int(entry.get("hype_min", 0)) > state.hype:
+		return "NEEDS %d HYPE" % int(entry["hype_min"])
+	if entry.has("slot_only") and int(entry["slot_only"]) != slot:
+		return "WEEKEND ONLY (SLOT 3)"
+	if bool(entry.get("heals", false)) and state.cash < 150:
+		return "NOT ENOUGH CASH"
+	if int(entry.get("slots", 1)) > 1 and locked_slot(state) >= 0:
+		return "NEEDS ALL 3 BLOCKS"
+	if planned_energy(state, slot) + int(entry["energy"]) < 0:
+		return "NOT ENOUGH ENERGY"
+	return ""
+
+
+static func planned_energy(state: CareerState, skip_slot: int = -1) -> int:
+	## Energy left after the blocks already planned this week.
+	var energy: int = state.weekly_energy
+	for index: int in range(CareerState.SLOT_COUNT):
+		if index == skip_slot or state.slots[index].is_empty():
+			continue
+		energy += int(CareerCatalog.action(state.slots[index]).get("energy", 0))
+	return mini(energy, 100)
+
+
+static func assign(state: CareerState, slot: int, action_id: String) -> bool:
+	var entry: Dictionary = CareerCatalog.action(action_id)
+	if entry.is_empty() or not block_reason(state, slot, entry).is_empty():
+		return false
+	if int(entry.get("slots", 1)) > 1:
+		state.slots = PackedStringArray([action_id, action_id, action_id])
+		return true
+	for index: int in range(CareerState.SLOT_COUNT):
+		if int(CareerCatalog.action(state.slots[index]).get("slots", 1)) > 1:
+			state.slots[index] = ""
+	state.slots[slot] = action_id
+	return true
+
+
+static func slots_full(state: CareerState) -> bool:
+	for index: int in range(CareerState.SLOT_COUNT):
+		if state.slots[index].is_empty() and index != locked_slot(state):
+			return false
+	return true
+
+
+static func run_week(state: CareerState, profile: CafProfile) -> Delta:
+	## Applies the planned blocks; returns the week's total.
+	var total: Delta = Delta.new()
+	var recorded_instructional: bool = false
+	for index: int in range(CareerState.SLOT_COUNT):
+		var action_id: String = state.slots[index]
+		if action_id.is_empty() or (action_id == "instructional" and recorded_instructional):
+			continue
+		recorded_instructional = recorded_instructional or action_id == "instructional"
+		var delta: Delta = preview(state, CareerCatalog.action(action_id))
+		_add(total, delta)
+		if action_id == "physio":
+			state.injured = false
+	if recorded_instructional:
+		state.instructionals_owned.append({"title": "No-Gi System Vol. %d" % (state.instructionals_owned.size() + 1), "monthly": clampi(300 + state.hype / 10, 300, 1500)})
+		state.post("bjj_fanatics", "New instructional out now on BJJ Fanatics.", total.hype)
+	state.cash += total.cash
+	state.monthly_fatigue = clampi(state.monthly_fatigue + total.fatigue, 0, 100)
+	state.hype = clampi(state.hype + total.hype, 0, 10000)
+	if profile != null:
+		profile.skill_points += total.sp
+	if state.monthly_fatigue >= INJURY_FATIGUE + 10 and not state.injured:
+		state.injured = true  # overtraining camp injury (proto threshold)
+		state.post("bjj_heroes", "Reports of a training injury after a brutal camp. Physio needed.", 0)
+	return total
+
+
+static func _add(total: Delta, delta: Delta) -> void:
+	total.cash += delta.cash
+	total.energy += delta.energy
+	total.fatigue += delta.fatigue
+	total.sp += delta.sp
+	total.hype += delta.hype
+
+
+static func advance_week(state: CareerState, profile: CafProfile) -> MonthReport:
+	## Runs the week and moves the date; returns the month report on week 4, else null.
+	run_week(state, profile)
+	state.slots = PackedStringArray(["", "", ""])
+	if state.teaching_at_gym:
+		state.slots[0] = TEACHING_MARK
+	state.weekly_energy = 100
+	_expire_invites(state)
+	if state.week < 4:
+		state.week += 1
+		return null
+	var report: MonthReport = close_month(state, profile)
+	state.week = 1
+	state.month += 1
+	if state.month > 12:
+		state.month = 1
+		state.year += 1
+		state.season_wins = 0
+		state.season_subs = 0
+		state.season_podiums = 0
+	return report
+
+
+static func _expire_invites(state: CareerState) -> void:
+	var kept: Array[Dictionary] = []
+	for invite: Dictionary in state.invites:
+		invite["weeks_left"] = int(invite.get("weeks_left", 2)) - 1
+		if int(invite["weeks_left"]) > 0:
+			kept.append(invite)
+	state.invites = kept
+
+
+static func living_cost(state: CareerState) -> int:
+	## Housing + food; a Tier 1 barter sponsor takes 25% off.
+	var living: int = CareerCatalog.LIVING_COST
+	if _has_perk(state, "-25% Living Cost"):
+		living = roundi(living * 0.75)
+	return living
+
+
+static func fixed_cost(state: CareerState) -> int:
+	return living_cost(state) + (0 if state.teaching_at_gym else int(state.gym()["cost"]))
+
+
+static func close_month(state: CareerState, profile: CafProfile) -> MonthReport:
+	var report: MonthReport = MonthReport.new()
+	report.expenses["LIVING COST"] = living_cost(state)
+	if not state.teaching_at_gym:
+		report.expenses["GYM FEE"] = int(state.gym()["cost"])
+	for slot: String in state.sponsors:
+		var entry: Dictionary = CareerCatalog.sponsor(str(state.sponsors[slot]["id"]))
+		if int(entry.get("monthly", 0)) > 0:
+			report.income[str(entry["name"]).to_upper()] = int(entry["monthly"])
+	var royalties: int = 0
+	for course: Dictionary in state.instructionals_owned:
+		royalties += int(course["monthly"])
+	if royalties > 0:
+		report.income["INSTRUCTIONAL ROYALTIES"] = royalties
+	if state.month == 12:
+		_pay_season(state, profile, report)
+	_settle(state, report)
+	CareerLoyalty.month_passed(state)
+	return report
+
+
+static func _pay_season(state: CareerState, profile: CafProfile, report: MonthReport) -> void:
+	var athlete: String = profile.display_name() if profile != null else "YOU"
+	var rows: Array[Dictionary] = IbjjfRanking.leaderboard(athlete, str(state.gym()["name"]), state.ibjjf_results, state.year)
+	report.ranking_position = IbjjfRanking.player_position(rows)
+	report.season_prize = IbjjfRanking.season_prize(report.ranking_position)
+	if report.season_prize > 0:
+		report.income["IBJJF RANKING #%d PRIZE" % report.ranking_position] = report.season_prize
+		state.post("flo_news", "Season closes: IBJJF No-Gi ranking #%d for the Free Agent." % report.ranking_position, 300)
+
+
+static func _settle(state: CareerState, report: MonthReport) -> void:
+	var income: int = 0
+	var expenses: int = 0
+	for amount: int in report.income.values():
+		income += amount
+	for amount: int in report.expenses.values():
+		expenses += amount
+	state.cash += income - expenses
+	state.debt = maxi(0, -state.cash)
+	report.balance = state.cash
+	var fatigue: int = state.monthly_fatigue - 10 if _has_perk(state, "-10 Fatigue / month") else state.monthly_fatigue
+	report.fatigue_carried = maxi(0, fatigue - FATIGUE_CARRY)
+	state.monthly_fatigue = report.fatigue_carried
+
+
+static func _has_perk(state: CareerState, perk: String) -> bool:
+	for slot: String in state.sponsors:
+		if str(CareerCatalog.sponsor(str(state.sponsors[slot]["id"])).get("perk", "")) == perk:
+			return true
+	return false
+
+
+static func in_debt(state: CareerState) -> bool:
+	return state.cash < 0
+
+
+static func fatigue_factor(fatigue: int) -> float:
+	if fatigue >= INJURY_FATIGUE:
+		return 0.75
+	if fatigue >= 50:
+		return 0.9
+	return 1.0
+
+
+static func stamina_ceiling(state: CareerState, travel: String) -> float:
+	## Starting stamina ceiling share for a fight (1.0 = full).
+	var ceiling: float = fatigue_factor(state.monthly_fatigue)
+	if travel == "budget":
+		ceiling -= 0.15
+	if state.injured:
+		ceiling -= 0.1
+	return clampf(ceiling, 0.4, 1.0)

@@ -36,20 +36,27 @@ const EVENT_TITLES: PackedStringArray = [
 const EVENT_SUMMARIES: PackedStringArray = [
 	"3 ROUNDS × 5:00  ·  10-POINT MUST  ·  CLOSED SCORING  ·  BOWL ARENA",
 	"FEATURED EVENT FORMAT  ·  SUBMISSION & WRESTLING SCORING",
-	"FEATURED EVENT FORMAT  ·  POINTS, ADVANTAGES & SUBMISSIONS",
+	"1 × 10:00  ·  POINTS, ADVANTAGES & PENALTIES  ·  IBJJF HALL  ·  PLAYABLE",
 	"FEATURED EVENT FORMAT  ·  1 ROUND × 10:00  ·  CAGE SUBMISSION RULES",
 ]
-## Operator, 28/11/2026: only these four entries.
+## Operator, 28/11/2026: only four entries; CAREER MODE joined on 29/11/2026
+## with the career specs. EVENTS SHOWCASE picks the event (EventShowcase) and
+## loads it; PLAY MATCH replays the last picked event (UFC BJJ by default).
 const MENU_ITEMS: PackedStringArray = [
 	"PLAY MATCH",
+	"CAREER MODE",
 	"CREATE A FIGHTER",
 	"EVENTS SHOWCASE",
 	"QUIT GAME",
 ]
 const MENU_PLAY: int = 0
-const MENU_CREATE: int = 1
-const MENU_EVENTS: int = 2
-const MENU_QUIT: int = 3
+const MENU_CAREER: int = 1
+const MENU_CREATE: int = 2
+const MENU_EVENTS: int = 3
+const MENU_QUIT: int = 4
+const ORG_LOGOS: Dictionary = {
+	"UFC BJJ": UFC_BJJ_LOGO_PATH, "ADCC": ADCC_LOGO_PATH, "IBJJF": IBJJF_LOGO_PATH, "ONE": ONE_LOGO_PATH
+}
 const DISCLAIMER_TEXT: String = (
 	"All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting "
 	+ "World Federation, International Brazilian Jiu-Jitsu Federation (IBJJF), and ONE Championship "
@@ -81,6 +88,10 @@ var skip_to_main_menu: bool = false
 var phase: Phase = Phase.EVENTS_DISCLAIMER
 var elapsed: float = 0.0
 var showcased_event: int = 0
+## Event of PLAY MATCH: the last one picked in EVENTS SHOWCASE.
+var selected_ruleset: String = "ufc_bjj"
+var event_showcase: EventShowcase
+var loading_event_logo: TextureRect
 var pending_ruleset: String = "ufc_bjj"
 var pending_defense: bool = false
 var disclaimer_screen: Control
@@ -103,6 +114,7 @@ var preview_summary: Label
 var featured_label: Label
 var loading_names_label: Label
 var create_a_fighter: CreateAFighter
+var career_entry: CareerEntry
 var _transition_curtain: ColorRect
 var _curtain_alpha: float = 1.0
 
@@ -153,11 +165,16 @@ func _advance_loading() -> void:
 		loading_bar_fill.size.x = LOADING_BAR_WIDTH * progress
 	if loading_status_label != null:
 		loading_status_label.text = (
-			"LOADING BOWL ARENA, FIGHTER RIGS & BROADCAST PRESENTATION... %d%%"
-			% roundi(progress * 100.0)
+			"LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... %d%%"
+			% [_venue_caption(), roundi(progress * 100.0)]
 		)
 	if elapsed >= LOADING_SECONDS:
 		complete_loading()
+
+
+func _venue_caption() -> String:
+	var ibjjf: bool = BoutRules.named(pending_ruleset).venue == BoutRules.VENUE_IBJJF_MAT
+	return "IBJJF CONVENTION HALL" if ibjjf else "BOWL ARENA"
 
 
 func complete_loading() -> GrapplingArena:
@@ -235,13 +252,19 @@ func _enter_phase(next: Phase) -> void:
 
 func _prepare_loading_view() -> void:
 	var mode_title: String = "UFC BJJ — OFFICIAL BOUT"
+	if pending_ruleset.begins_with("ibjjf"):
+		mode_title = "IBJJF NO-GI — %s" % BoutRules.named(pending_ruleset).event_title
 	if pending_defense:
 		mode_title = "UFC BJJ — SUBMISSION DEFENSE DRILL"
 	elif pending_ruleset == "ufc_bjj_title":
 		mode_title = "UFC BJJ — CHAMPIONSHIP TITLE BOUT"
 	loading_header_label.text = "LOADING  ·  %s" % mode_title
+	var org: String = str(EventShowcase.EVENTS[EventShowcase.index_of(pending_ruleset)]["org"])
+	loading_event_logo.texture = load(str(ORG_LOGOS.get(org, UFC_BJJ_LOGO_PATH))) as Texture2D
 	loading_bar_fill.size.x = 0.0
-	loading_status_label.text = ("LOADING BOWL ARENA, FIGHTER RIGS & BROADCAST PRESENTATION... 0%")
+	loading_status_label.text = (
+		"LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... 0%%" % _venue_caption()
+	)
 	var tip_index: int = 1 if pending_ruleset == "ufc_bjj_title" else (2 if pending_defense else 0)
 	loading_tip_label.text = LOADING_TIPS[tip_index]
 
@@ -407,9 +430,9 @@ func _build_loading_screen() -> void:
 	var left_logo: TextureRect = _texture_rect(OPEN_MAT_LOGO_PATH, Vector2(360.0, 160.0))
 	left_logo.position = Vector2(110.0, 72.0)
 	loading_screen.add_child(left_logo)
-	var right_logo: TextureRect = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(280.0, 140.0))
-	right_logo.position = Vector2(1920.0 - 390.0, 82.0)
-	loading_screen.add_child(right_logo)
+	loading_event_logo = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(280.0, 140.0))
+	loading_event_logo.position = Vector2(1920.0 - 390.0, 82.0)
+	loading_screen.add_child(loading_event_logo)
 	var header: BroadcastPanel = _make_bar("", 1040.0, BroadcastStyle.RED)
 	header.position = Vector2((1920.0 - 1040.0) * 0.5, 290.0)
 	loading_screen.add_child(header)
@@ -450,10 +473,18 @@ func _populate_loading_card(card: PanelContainer) -> void:
 
 
 func _on_button_focused(index: int) -> void:
-	if index == MENU_EVENTS:
-		_refresh_preview(showcased_event)
+	if index == MENU_PLAY or index == MENU_EVENTS:
+		_refresh_selected_preview()
 	else:
 		_refresh_preview(0)
+
+
+func _refresh_selected_preview() -> void:
+	## Preview card of the event PLAY MATCH will load.
+	var entry: Dictionary = EventShowcase.EVENTS[EventShowcase.index_of(selected_ruleset)]
+	preview_logo.texture = load(str(ORG_LOGOS.get(str(entry["org"]), UFC_BJJ_LOGO_PATH))) as Texture2D
+	preview_title.text = str(entry["title"])
+	preview_summary.text = "%s  ·  %s" % [entry["format"], entry["scoring"]]
 
 
 func _refresh_preview(event_index: int) -> void:
@@ -466,14 +497,15 @@ func _refresh_preview(event_index: int) -> void:
 func choose(index: int) -> GrapplingArena:
 	match index:
 		MENU_PLAY:
-			pending_ruleset = "ufc_bjj"
+			pending_ruleset = selected_ruleset
 			pending_defense = false
 			_enter_phase(Phase.LOADING)
+		MENU_CAREER:
+			open_career()
 		MENU_CREATE:
 			open_create_a_fighter()
 		MENU_EVENTS:
-			showcased_event = posmod(showcased_event + 1, EVENT_LOGOS.size())
-			_refresh_preview(showcased_event)
+			open_event_showcase()
 		MENU_QUIT:
 			get_tree().quit()
 	return null
@@ -489,6 +521,55 @@ func open_create_a_fighter() -> CreateAFighter:
 	add_child(create_a_fighter)
 	move_child(_transition_curtain, -1)
 	return create_a_fighter
+
+
+func open_event_showcase() -> EventShowcase:
+	get_viewport().gui_release_focus()
+	main_menu_layer.visible = false
+	event_showcase = EventShowcase.new()
+	event_showcase.name = "EventShowcase"
+	event_showcase.picked.connect(_on_event_picked)
+	event_showcase.closed.connect(_close_event_showcase)
+	add_child(event_showcase)
+	event_showcase.cards[EventShowcase.index_of(selected_ruleset)].grab_focus()
+	move_child(_transition_curtain, -1)
+	return event_showcase
+
+
+func _close_event_showcase() -> void:
+	if event_showcase != null:
+		event_showcase.queue_free()
+		event_showcase = null
+	main_menu_layer.visible = true
+	buttons[MENU_EVENTS].grab_focus()
+	_refresh_selected_preview()
+
+
+func _on_event_picked(ruleset: String) -> void:
+	selected_ruleset = ruleset
+	showcased_event = EventShowcase.index_of(ruleset)
+	_close_event_showcase()
+	choose(MENU_PLAY)
+
+
+func open_career() -> CareerEntry:
+	## CAREER MODE: continue / new career (career/ui/career_entry.gd).
+	get_viewport().gui_release_focus()
+	main_menu_layer.visible = false
+	career_entry = CareerEntry.new()
+	career_entry.name = "CareerEntry"
+	career_entry.back_requested.connect(_on_career_back)
+	add_child(career_entry)
+	move_child(_transition_curtain, -1)
+	return career_entry
+
+
+func _on_career_back() -> void:
+	if career_entry != null:
+		career_entry.queue_free()
+		career_entry = null
+	main_menu_layer.visible = true
+	buttons[MENU_CAREER].grab_focus()
 
 
 func _on_create_a_fighter_closed(_saved: bool) -> void:

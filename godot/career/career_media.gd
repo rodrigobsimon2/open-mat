@@ -1,0 +1,168 @@
+class_name CareerMedia
+extends RefCounted
+## MatFeed invites, the Push Press BJJ post-event interview, sponsor offers
+## and organization contracts (spec v1.5 §4, §6, §7). Every invite has a
+## deadline in weeks and two answers; the answer posts a headline:
+## - podcasts (hype 400+): HUMBLE (+sponsor respect) or TRASH TALK (2x hype,
+##   names a rival);
+## - magazine cover (after a Grand Slam / ADCC / belt win): +600 hype;
+## - Joe Rogan Experience (hype 6000+): +1500 hype;
+## - sponsors: Tier 1 barter from the start, Tier 2 / Tier 3 by hype (Tier 2
+##   offers -25% for a Creonte);
+## - contracts: UFC BJJ exclusive (blocks ADCC and ONE) and ONE semi-exclusive
+##   (blocks UFC BJJ), offered once the athlete has hype and wins.
+## Podcasts take no weekly block here (proto; the spec says 1 block): they
+## cost 10 energy and 5 fatigue when answered.
+## Example: CareerMedia.weekly_invites(state)
+
+const PODCAST_EVERY_WEEKS: int = 5
+const PODCASTS: PackedStringArray = ["mental_models", "connect_cast"]
+const UFC_OFFER: Dictionary = {"org": "UFC BJJ", "fights_left": 4, "show": 15000, "win": 15000, "sub_bonus": 0, "months": 18}
+const ONE_OFFER: Dictionary = {"org": "ONE", "fights_left": 3, "show": 10000, "win": 10000, "sub_bonus": 50000, "months": 12}
+const CONTRACT_HYPE: int = 2500
+const CONTRACT_WINS: int = 4
+
+
+static func weekly_invites(state: CareerState) -> void:
+	## New invites at the start of each week (deterministic by date).
+	var stamp: int = state.stamp()
+	if state.hype >= 400 and stamp % PODCAST_EVERY_WEEKS == 0:
+		var outlet: String = PODCASTS[(stamp / PODCAST_EVERY_WEEKS) % PODCASTS.size()]
+		_add(state, _podcast(outlet, 120, 280))
+	if state.hype >= 6000 and stamp % 13 == 0:
+		_add(state, _podcast("rogan", 1500, 1500))
+	if state.month == 1 and state.week == 1 and state.sponsors.is_empty():
+		_add(state, sponsor_offer(state, "acai"))
+	if state.week == 2:
+		_offer_next_sponsor(state)
+
+
+static func _add(state: CareerState, invite: Dictionary) -> void:
+	if invite.is_empty():
+		return
+	for existing: Dictionary in state.invites:
+		if str(existing["id"]) == str(invite["id"]):
+			return
+	invite["weeks_left"] = int(invite.get("weeks_left", 2))
+	state.invites.append(invite)
+	state.unread_feed += 1
+
+
+static func _podcast(outlet: String, humble_hype: int, trash_hype: int) -> Dictionary:
+	var name: String = str(CareerCatalog.OUTLETS[outlet]["name"])
+	return {
+		"id": "pod_%s" % outlet, "kind": "podcast", "outlet": outlet, "weeks_left": 2,
+		"title": "%s · Episode Invite" % name,
+		"desc": "A 45-minute episode about your game and your next event.",
+		"a_label": "HUMBLE (+SPONSORS)", "a_hype": humble_hype,
+		"a_post": "Respectful words on %s: coaches, partners and sponsors thanked." % name,
+		"b_label": "TRASH TALK (+2X HYPE)", "b_hype": trash_hype,
+		"b_post": "Fireworks on %s: the Free Agent calls out the division's top 5!" % name,
+	}
+
+
+static func offer_cover(state: CareerState, event_name: String) -> void:
+	_add(state, {
+		"id": "cover_%d" % state.stamp(), "kind": "cover", "outlet": "graciemag", "weeks_left": 3,
+		"title": "GracieMag Cover Shoot", "desc": "Champion at %s: the cover is yours." % event_name,
+		"a_label": "ACCEPT (+600 HYPE)", "a_hype": 600, "a_post": "On the cover of GracieMag: the champion of %s." % event_name,
+		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
+	})
+
+
+static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
+	var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
+	if entry.is_empty() or state.sponsors.has(str(entry["slot"])):
+		return {}
+	var monthly: int = int(entry["monthly"])
+	if int(entry["tier"]) == 2:
+		monthly = roundi(monthly * CareerLoyalty.tier2_factor(state))
+	var value: String = str(entry.get("perk", "")) if monthly == 0 else "%s / month" % CareerStyle.money(monthly)
+	return {
+		"id": "sponsor_%s" % sponsor_id, "kind": "sponsor", "outlet": "flo_news", "weeks_left": 3,
+		"sponsor": sponsor_id, "title": "Sponsor Offer · %s" % entry["name"],
+		"desc": "%s slot · Tier %d · %s" % [entry["slot"], entry["tier"], value],
+		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": "%s signs the Free Agent." % entry["name"],
+		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
+	}
+
+
+static func _offer_next_sponsor(state: CareerState) -> void:
+	## Best sponsor the athlete qualifies for in an empty slot.
+	for tier: int in [3, 2, 1]:
+		for entry: Dictionary in CareerCatalog.SPONSORS:
+			if int(entry["tier"]) != tier or state.hype < int(entry["hype_min"]):
+				continue
+			if state.sponsors.has(str(entry["slot"])):
+				continue
+			_add(state, sponsor_offer(state, str(entry["id"])))
+			return
+
+
+static func resolve_invite(state: CareerState, invite_id: String, accept_first: bool) -> String:
+	## Applies the chosen answer; returns the posted headline ("" = none).
+	var invite: Dictionary = {}
+	for entry: Dictionary in state.invites:
+		if str(entry["id"]) == invite_id:
+			invite = entry
+	if invite.is_empty():
+		return ""
+	state.invites.erase(invite)
+	var key: String = "a" if accept_first else "b"
+	var hype: int = int(invite[key + "_hype"])
+	var text: String = str(invite[key + "_post"])
+	if str(invite["kind"]) == "sponsor" and accept_first:
+		state.sponsors[str(CareerCatalog.sponsor(str(invite["sponsor"]))["slot"])] = {"id": str(invite["sponsor"]), "progress": 0}
+	if str(invite["kind"]) == "podcast":
+		state.weekly_energy = maxi(0, state.weekly_energy - 10)
+		state.monthly_fatigue = mini(100, state.monthly_fatigue + 5)
+		if not accept_first:
+			state.rival_name = "Division Top 5"
+	state.hype = clampi(state.hype + hype, 0, 10000)
+	if not text.is_empty():
+		state.post(str(invite["outlet"]), text, hype)
+	return text
+
+
+static func contract_offers(state: CareerState, wins: int) -> Array[Dictionary]:
+	if not state.is_free_agent() or state.hype < CONTRACT_HYPE or wins < CONTRACT_WINS:
+		return []
+	return [UFC_OFFER.duplicate(), ONE_OFFER.duplicate()]
+
+
+static func sign_contract(state: CareerState, offer: Dictionary) -> void:
+	state.active_contract = offer.duplicate()
+	state.post("flo_news", "SIGNED: the Free Agent joins %s (%d fights)." % [offer["org"], int(offer["fights_left"])], 300)
+	state.hype = mini(10000, state.hype + 300)
+
+
+static func blocked_orgs(state: CareerState) -> PackedStringArray:
+	match str(state.active_contract.get("org", "")):
+		"UFC BJJ":
+			return PackedStringArray(["ADCC", "ONE"])
+		"ONE":
+			return PackedStringArray(["UFC BJJ"])
+	return PackedStringArray()
+
+
+static func interview_question(summary: CareerResults.Summary, event_name: String) -> String:
+	if summary.method == "submission" and summary.won:
+		return "That finish at %s was nasty. Who do you want next?" % event_name
+	if summary.won:
+		return "Tough one at %s. How did you break him down?" % event_name
+	return "Not your day at %s. What happened out there?" % event_name
+
+
+static func answer_interview(state: CareerState, summary: CareerResults.Summary, humble: bool) -> String:
+	## Push Press BJJ: humble +60 hype; callout doubles the bout's hype and names a rival.
+	var gain: int = 60 if humble else maxi(120, absi(summary.hype) * 2)
+	var text: String = (
+		"Push Press BJJ: the Free Agent stays humble and thanks the team after facing %s." % summary.opponent
+		if humble
+		else "Push Press BJJ: \"Run it back, %s!\" The Free Agent starts a rivalry." % summary.opponent
+	)
+	if not humble:
+		state.rival_name = summary.opponent
+	state.hype = clampi(state.hype + gain, 0, 10000)
+	state.post("push_press", text, gain)
+	return text

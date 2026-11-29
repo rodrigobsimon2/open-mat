@@ -38,6 +38,9 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 @export var red_name: String = "Ryan Cole"
 @export var red_country: String = "us"
 @export var weight_class: String = "Lightweight / 155 lbs"
+## Career fight day: share of the blue fighter's stamina ceiling at the bell
+## (CareerWeek.stamina_ceiling); 1.0 outside the career.
+@export_range(0.4, 1.0) var starting_ceiling: float = 1.0
 ## Generic CAF characters (docs/modelos_genericos.md): no real roster fighter on the mat.
 const BLUE_CHARACTER: String = "fighter_blue"
 const ROUND_CUT_HOLD_SEC: float = 0.8
@@ -63,6 +66,10 @@ var fight_camera: GrapplingCamera
 var grapple_anchor: Node3D
 var bout: BoutDirector
 var scoreboard: ScoreboardHud
+## Times the IBJJF referee restarted the bout in the centre (out of bounds).
+var area_restarts: int = 0
+## IBJJF points scoreboard (replaces `scoreboard` under points rulesets).
+var ibjjf_scoreboard: IbjjfScoreboardHud
 var corner_advice_hud: CornerAdviceHud
 ## True during the rest between rounds (fighters wait, controls frozen).
 var interval: bool = false
@@ -106,7 +113,7 @@ const HOLD_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourt
 func _ready() -> void:
 	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	BowlArenaVenue.install(self)  # operator's bowl replaces octagon + stadium (24/11/2026)
+	EventVenue.install(self, BoutRules.named(ruleset))  # bowl (UFC BJJ) or IBJJF hall
 
 	grapple_anchor = Node3D.new()
 	grapple_anchor.name = "GrappleAnchor"
@@ -140,6 +147,7 @@ func _ready() -> void:
 
 	state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
 	state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
+	state_machine.stamina_a.start_at_ceiling(starting_ceiling)
 	StaminaErosion.preload_catalog()  # no JSON parse on the first transition
 	submission_hud = SubmissionHud.new()
 	$CanvasLayer.add_child(submission_hud)
@@ -147,8 +155,7 @@ func _ready() -> void:
 	stamina_hud = StaminaHud.new()
 	$CanvasLayer.add_child(stamina_hud)
 	stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
-	scoreboard = ScoreboardHud.new()
-	$CanvasLayer.add_child(scoreboard)
+	_install_scoreboard()
 	corner_advice_hud = CornerAdviceHud.new()
 	$CanvasLayer.add_child(corner_advice_hud)
 	state_machine.current_state = "NEUTRAL"
@@ -173,6 +180,21 @@ func _ready() -> void:
 		_update_hud()
 	else:
 		_ring_round(FightSfx.ROUND_START_CUE)
+
+
+func _install_scoreboard() -> void:
+	## UFC BJJ broadcast graphic, or the IBJJF points board for points rulesets.
+	var rules: BoutRules = BoutRules.named(ruleset)
+	if not rules.uses_points():
+		scoreboard = ScoreboardHud.new()
+		$CanvasLayer.add_child(scoreboard)
+		return
+	ibjjf_scoreboard = IbjjfScoreboardHud.new()
+	$CanvasLayer.add_child(ibjjf_scoreboard)
+	ibjjf_scoreboard.configure(rules.broadcast, rules.event_title, rules.mat_label)
+	stamina_hud.place(
+		IbjjfScoreboardHud.stamina_rect(false), IbjjfScoreboardHud.stamina_rect(true)
+	)
 
 
 func _physics_process(delta: float) -> void:
@@ -218,6 +240,7 @@ func _physics_process(delta: float) -> void:
 	)
 	if bout != null and not in_intro:
 		bout.advance(delta)
+		_check_area_exit()
 	_update_hud()
 
 
@@ -563,6 +586,29 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 		_enter_idle_state(target)
 
 
+func _check_area_exit() -> void:
+	## IBJJF: out of the match area, the referee restarts the bout in the centre.
+	if bout.points == null or bout_finished or interval or not bout.is_fighting():
+		return
+	var center: Vector2 = IbjjfAreaExit.pair_center(_pair_landmarks())
+	var restart: IbjjfAreaExit.Restart = IbjjfAreaExit.restart_for(
+		state_machine.current_state, is_transitioning, center
+	)
+	if restart != IbjjfAreaExit.Restart.NONE:
+		restart_in_center(restart == IbjjfAreaExit.Restart.KEEP_POSITION)
+
+
+func restart_in_center(keep_position: bool) -> void:
+	## Same position on the ground, or both standing apart; behind a short cut
+	## (the walk back to the centre is not played).
+	if not keep_position:
+		_reset_positions(false)
+	var center: Vector2 = IbjjfAreaExit.pair_center(_pair_landmarks())
+	grapple_anchor.global_position -= Vector3(center.x, 0.0, center.y)
+	area_restarts += 1
+	_round_cut(IbjjfAreaExit.CAPTION)
+
+
 func _enter_idle_state(new_state: String) -> void:
 	is_transitioning = false
 	transition_frames = 0
@@ -589,6 +635,9 @@ func _update_hud() -> void:
 	if scoreboard != null:
 		scoreboard.visible = not in_intro
 		scoreboard.refresh(bout)
+	if ibjjf_scoreboard != null:
+		ibjjf_scoreboard.visible = not in_intro
+		ibjjf_scoreboard.refresh(bout, get_physics_process_delta_time())
 	if corner_advice_hud != null:
 		corner_advice_hud.refresh(bout)
 
@@ -782,6 +831,7 @@ func reset_bout() -> void:
 		ceremony.reset()
 	_reset_positions(true)
 	bout_finished = false
+	area_restarts = 0
 	interval = false
 	finish_method = ""
 	winner_red = false
@@ -809,6 +859,7 @@ func _reset_positions(fresh_stamina: bool) -> void:
 	if fresh_stamina:
 		state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
 		state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
+		state_machine.stamina_a.start_at_ceiling(starting_ceiling)
 	pending_state = ""
 	pending_slot = ""
 	_enter_idle_state("NEUTRAL")
