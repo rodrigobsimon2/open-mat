@@ -119,8 +119,8 @@ corte entre as duas não são usados.
 - nas câmeras autorais a lente abre além do valor do original quando alguma
   cabeça, mão ou pé sairia do quadro (o operador: "não estão 100% adaptadas
   com zoom");
-- a lente das tomadas de protótipo passou de 45–48° para **30°**, com recuo da
-  câmera, como na câmera de luta do original (seção seguinte).
+- a lente das tomadas de protótipo passou de 45–48° para **36°**, a do original
+  (seção seguinte).
 
 ## `sys/pcam_v3`: a câmera de luta do original (29/11/2026)
 
@@ -166,27 +166,17 @@ duas primeiras marcas trocadas (1, 0 → 0, 1).
 
 | Campo | Uso lido no código |
 | --- | --- |
-| 4 (30; 10 nos conjuntos 1 e 2) | Lente em graus: `câmera+0x1ac` (radianos) vai até `campo4 × π/180`; em `0x82cd61e8` entra como `tan(campo4 × π/360)` |
-| 5 | Ganho dessa aproximação da lente (0 no conjunto 0: a lente não muda) |
-| 6 (36; 60 nos conjuntos abertos) | Distância base: `câmera+0x680 = campo6 + recuo` |
+| 4 (30; 10 nos conjuntos 1 e 2) | Ângulo em graus: `câmera+0x1ac` (radianos) vai até `campo4 × π/180`; em `0x82cd61e8` entra como `tan(campo4 × π/360)`. Significado não fechado |
+| 5 | Ganho dessa aproximação (0 no conjunto 0: o ângulo não muda) |
+| 6 (36; 60 nos conjuntos abertos) | Lente: `câmera+0x680 = campo6 + alargamento` (registros `0x82cd6208`/`0x82cd6270`; ver a medição no vídeo, abaixo) |
 | 2 e 3 | Parâmetros do amortecedor do ponto de mira (`câmera+0x300`, via `0x82cd2868`) |
 | 7 e 8 | Parâmetros do amortecedor de `câmera+0x280` |
-| 11 e 13 | Índices de partes do corpo (convertidos para inteiro e usados como índice de nó do lutador) |
+| 11 a 14 | Convertidos para inteiro e usados como índice de nó do lutador |
 
 `0x82cd61e8` projeta cinco pontos de cada lutador (cabeça, as duas mãos e os
 dois pés) na tela e, quando algum passa das margens (tabelas em `0x8333a844`),
-soma um **recuo** à distância, com velocidade limitada (`0x8333a864`).
-
-**Correção:** a primeira leitura desta tabela tomou o campo 6 como lente (36°)
-e os campos 2, 3 e 11 como elevação e distâncias. O código mostra que a lente é
-o campo 4 (30°) e que 36 é a distância base.
-
-**Inferência:** a unidade da distância. 36 foi tomado como 3,6 m (36 cm não
-enquadra ninguém; 3,6 m com lente de 30° mostra 1,93 m de altura, o tamanho de
-um lutador em pé, e o recuo faz o resto).
-
-**Aplicado em `GrapplingCamera`:** lente de 30° (`ORIGINAL_LENS_DEG`), distância
-base de 3,6 m e recuo de até 60% (`fitted_distance`) antes de abrir a lente.
+soma um **alargamento** a `câmera+0x680`, com velocidade limitada
+(`0x8333a864`).
 
 **Posição → conjunto (observado no arquivo, depois):**
 - tabela 0: cada registro é `(0, número, código, tipo)`. Tipo 1 (em pé: `A00`
@@ -201,13 +191,26 @@ base de 3,6 m e recuo de até 60% (`fitted_distance`) antes de abrir a lente.
   floats como `(1, 1, 3, 0,24, 10, 40, 0,1, 120, 10, 0,25, 170, 1, 0 | 45 | 20
   | −20, 5, …)`. `0x82cd3c20` escolhe uma delas (sorteio ou índice pedido).
 
-**Dúvida registrada sobre a lente:** os registros `0x82cd6200`–`0x82cd6270` e
-`0x82cd71e4`–`0x82cd71ec` confirmam que o campo 4 entra como ângulo em graus
-(`tan(campo4 × π/360)`) e que o campo 6 vai para `câmera+0x680`. Mas o par 1–2
-(o primeiro de `A00`) tem campo 4 = 10, que como lente não enquadra dois
-lutadores a 3,6 m. Ou a faixa em uso em pé é outra (pares 3–8, campo 4 = 30),
-ou `câmera+0x680` não é só a distância. A lente de 30° e os 3,6 m do protótipo
-valem como leitura mais provável, não como fato.
+**Medição no vídeo de jogo do disco** (`DAT/mov/mode_hlr.wmv`, quadro em 1,0 s,
+1280×720, luta em pé):
+- lutador da frente: 350 px de altura (cerca de 1,7 m em guarda) → 206 px/m;
+  poste da grade ao fundo: 185 px para 1,8 m → 103 px/m. O fundo está 2,0 vezes
+  mais longe que o lutador; com a grade 4,5 a 5 m atrás dele, a câmera fica a
+  **cerca de 4,7 m** do lutador;
+- 720 px a 206 px/m são 3,5 m de quadro a 4,7 m: **lente vertical de cerca de
+  40°**;
+- topo da grade 230 px acima do centro e pés do lutador 245 px abaixo: câmera a
+  **cerca de 3,5 m de altura, inclinada 23° para baixo**.
+
+**Conclusão sobre a lente:** é o campo 6 (36 nos conjuntos normais, 60 nos
+abertos); os 40° medidos são os 36° mais um pouco de alargamento. O campo 4
+(30; 10 no par 1–2) é outro ângulo. **Correção:** a leitura intermediária deste
+dia (lente de 30° no campo 4 e 36 como distância de 3,6 m, com recuo da
+câmera) estava errada e foi desfeita.
+
+**Aplicado em `GrapplingCamera`:** lente de 36° que abre quando o par não cabe
+(como o alargamento do original); câmera em pé a 4,7 m e 3,4 m de altura.
+Antes: 45–48° a 4,8 m e 3,2 m.
 
 **Altura (observado no vídeo do disco):** os primeiros 3 s de
 `DAT/mov/mode_hlr.wmv` mostram a câmera de luta em pé do original acima da
@@ -216,7 +219,7 @@ cabeças. A altura mínima de 3 m do protótipo é coerente com isso e foi manti
 
 **Lacunas:** altura e elevação da câmera do original não foram lidas no código (a do
 protótipo continua com mínimo de 3 m e dentro do octógono, regra herdada da
-arena com grade); as margens de tela e a velocidade do recuo não foram
+arena com grade); as margens de tela e a velocidade do alargamento não foram
 portadas; a relação entre os 107 códigos de posição e os conjuntos também não.
 
 **Lacunas:** qual alternativa o jogo escolhe e quando corta; as câmeras de
