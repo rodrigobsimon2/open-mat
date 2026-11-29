@@ -1419,1114 +1419,1117 @@ ambient_light_color = Color(0.6666667, 0.7137255, 0.8392157, 1)
 ambient_light_energy = 0.3
 tonemap_mode = 2
 tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
 adjustment_enabled = true
 adjustment_contrast = 1.08
 
-[node name="BowlArena" type="Node3D" unique_id=856995495]
+[node name="BowlArena" type="Node3D" unique_id=743214597]
 
-[node name="Bowl" type="Node3D" parent="." unique_id=1917699215]
+[node name="Bowl" type="Node3D" parent="." unique_id=1522675998]
 
-[node name="ColisaoBowl" type="StaticBody3D" parent="Bowl" unique_id=1102194469]
+[node name="ColisaoBowl" type="StaticBody3D" parent="Bowl" unique_id=2061404997]
 
-[node name="TatameERampas" type="CollisionShape3D" parent="Bowl/ColisaoBowl" unique_id=1453195610]
+[node name="TatameERampas" type="CollisionShape3D" parent="Bowl/ColisaoBowl" unique_id=1617651371]
 shape = SubResource("ConcavePolygonShape3D_gogd8")
 
-[node name="Superficie" type="MeshInstance3D" parent="Bowl/ColisaoBowl" unique_id=2060198164]
+[node name="Superficie" type="MeshInstance3D" parent="Bowl/ColisaoBowl" unique_id=297232252]
 mesh = SubResource("ArrayMesh_vqnrq")
 
-[node name="OctogonoVermelho" type="MeshInstance3D" parent="Bowl" unique_id=1655956633]
+[node name="OctogonoVermelho" type="MeshInstance3D" parent="Bowl" unique_id=1327886035]
 mesh = SubResource("ArrayMesh_eidow")
 
-[node name="Logo_fight_pass" type="MeshInstance3D" parent="Bowl" unique_id=1713390118]
+[node name="Logo_fight_pass" type="MeshInstance3D" parent="Bowl" unique_id=794383158]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.006, 0)
 mesh = SubResource("PlaneMesh_s6tfn")
 
-[node name="Rampa0_hayabusa" type="MeshInstance3D" parent="Bowl" unique_id=1923016842]
+[node name="Rampa0_hayabusa" type="MeshInstance3D" parent="Bowl" unique_id=591829363]
 mesh = SubResource("ArrayMesh_iy0p0")
 
-[node name="Rampa1_ufc_bjj" type="MeshInstance3D" parent="Bowl" unique_id=816307521]
+[node name="Rampa1_ufc_bjj" type="MeshInstance3D" parent="Bowl" unique_id=1767198008]
 mesh = SubResource("ArrayMesh_147ur")
 
-[node name="Rampa2_monster" type="MeshInstance3D" parent="Bowl" unique_id=1309421815]
+[node name="Rampa2_monster" type="MeshInstance3D" parent="Bowl" unique_id=367343804]
 mesh = SubResource("ArrayMesh_xvwwf")
 
-[node name="Rampa3_fuji_mats" type="MeshInstance3D" parent="Bowl" unique_id=577958725]
+[node name="Rampa3_fuji_mats" type="MeshInstance3D" parent="Bowl" unique_id=524197515]
 mesh = SubResource("ArrayMesh_bq0qe")
 
-[node name="Rampa4_hayabusa" type="MeshInstance3D" parent="Bowl" unique_id=40343799]
+[node name="Rampa4_hayabusa" type="MeshInstance3D" parent="Bowl" unique_id=186310645]
 mesh = SubResource("ArrayMesh_xpksn")
 
-[node name="Rampa5_ufc_bjj" type="MeshInstance3D" parent="Bowl" unique_id=1286022697]
+[node name="Rampa5_ufc_bjj" type="MeshInstance3D" parent="Bowl" unique_id=1630722880]
 mesh = SubResource("ArrayMesh_0avhl")
 
-[node name="Rampa6_anthropic" type="MeshInstance3D" parent="Bowl" unique_id=334227541]
+[node name="Rampa6_anthropic" type="MeshInstance3D" parent="Bowl" unique_id=986389558]
 mesh = SubResource("ArrayMesh_m0123")
 
-[node name="Rampa7_monster" type="MeshInstance3D" parent="Bowl" unique_id=585958509]
+[node name="Rampa7_monster" type="MeshInstance3D" parent="Bowl" unique_id=1564693182]
 mesh = SubResource("ArrayMesh_07a61")
 
-[node name="Estudio" type="Node3D" parent="." unique_id=918897148]
+[node name="Estudio" type="Node3D" parent="." unique_id=707723221]
 
-[node name="PisoExterno" type="StaticBody3D" parent="Estudio" unique_id=1699183982]
+[node name="PisoExterno" type="StaticBody3D" parent="Estudio" unique_id=1252101279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6779128, 0)
 
-[node name="Piso" type="MeshInstance3D" parent="Estudio/PisoExterno" unique_id=1287134324]
+[node name="Piso" type="MeshInstance3D" parent="Estudio/PisoExterno" unique_id=444273369]
 mesh = SubResource("BoxMesh_ftqsa")
 
-[node name="Forma" type="CollisionShape3D" parent="Estudio/PisoExterno" unique_id=924579765]
+[node name="Forma" type="CollisionShape3D" parent="Estudio/PisoExterno" unique_id=1528830064]
 shape = SubResource("BoxShape3D_mb73y")
 
-[node name="ParedeFundoE" type="MeshInstance3D" parent="Estudio" unique_id=2077892318]
+[node name="ParedeFundoE" type="MeshInstance3D" parent="Estudio" unique_id=764630947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.509969, 3.6780372, -12.404362)
 mesh = SubResource("BoxMesh_2cr3m")
 
-[node name="ParedeFundoD" type="MeshInstance3D" parent="Estudio" unique_id=274927060]
+[node name="ParedeFundoD" type="MeshInstance3D" parent="Estudio" unique_id=197242541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.509969, 3.6780372, -12.404362)
 mesh = SubResource("BoxMesh_1323f")
 
-[node name="Verga" type="MeshInstance3D" parent="Estudio" unique_id=657905233]
+[node name="Verga" type="MeshInstance3D" parent="Estudio" unique_id=882791264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2598753, -12.404362)
 mesh = SubResource("BoxMesh_p6sac")
 
-[node name="FundoEntrada" type="MeshInstance3D" parent="Estudio" unique_id=1816254080]
+[node name="FundoEntrada" type="MeshInstance3D" parent="Estudio" unique_id=58928447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0193145, -13.731339)
 mesh = SubResource("BoxMesh_twlsf")
 
-[node name="Lateral-1" type="MeshInstance3D" parent="Estudio" unique_id=1349660118]
+[node name="Lateral-1" type="MeshInstance3D" parent="Estudio" unique_id=937552142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.856386, 3.6780372, -0.14423676)
 mesh = SubResource("BoxMesh_u3eow")
 
-[node name="Painel-1_0" type="MeshInstance3D" parent="Estudio" unique_id=1776655963]
+[node name="Painel-1_0" type="MeshInstance3D" parent="Estudio" unique_id=1683988539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3077881, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_uy5a3")
 
-[node name="Vermelho-1_0" type="OmniLight3D" parent="Estudio" unique_id=1421765866]
+[node name="Vermelho-1_0" type="OmniLight3D" parent="Estudio" unique_id=1841845786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3077881, 3.1010904, -11.495669)
 light_color = Color(0.98039216, 0.21568628, 0.3019608, 1)
 light_energy = 1.6
 omni_range = 6.634891
 
-[node name="Painel-1_1" type="MeshInstance3D" parent="Estudio" unique_id=595503083]
+[node name="Painel-1_1" type="MeshInstance3D" parent="Estudio" unique_id=443710426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5531154, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_5jmx2")
 
-[node name="Painel-1_2" type="MeshInstance3D" parent="Estudio" unique_id=376328330]
+[node name="Painel-1_2" type="MeshInstance3D" parent="Estudio" unique_id=1510864461]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.798443, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_cw3st")
 
-[node name="Vermelho-1_2" type="OmniLight3D" parent="Estudio" unique_id=795606182]
+[node name="Vermelho-1_2" type="OmniLight3D" parent="Estudio" unique_id=369520956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.798443, 3.1010904, -11.495669)
 light_color = Color(0.98039216, 0.21568628, 0.3019608, 1)
 light_energy = 1.2
 omni_range = 6.634891
 
-[node name="Painel-1_3" type="MeshInstance3D" parent="Estudio" unique_id=913463302]
+[node name="Painel-1_3" type="MeshInstance3D" parent="Estudio" unique_id=662120508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.04377, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_amfuk")
 
-[node name="Lateral1" type="MeshInstance3D" parent="Estudio" unique_id=982355496]
+[node name="Lateral1" type="MeshInstance3D" parent="Estudio" unique_id=982198524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.856386, 3.6780372, -0.14423676)
 mesh = SubResource("BoxMesh_tqxyb")
 
-[node name="Painel1_0" type="MeshInstance3D" parent="Estudio" unique_id=1118465020]
+[node name="Painel1_0" type="MeshInstance3D" parent="Estudio" unique_id=1939977021]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3077881, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_ak44p")
 
-[node name="Vermelho1_0" type="OmniLight3D" parent="Estudio" unique_id=178722700]
+[node name="Vermelho1_0" type="OmniLight3D" parent="Estudio" unique_id=809955109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3077881, 3.1010904, -11.495669)
 light_color = Color(0.98039216, 0.21568628, 0.3019608, 1)
 light_energy = 1.6
 omni_range = 6.634891
 
-[node name="Painel1_1" type="MeshInstance3D" parent="Estudio" unique_id=1828867821]
+[node name="Painel1_1" type="MeshInstance3D" parent="Estudio" unique_id=1857917118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5531154, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_10go4")
 
-[node name="Painel1_2" type="MeshInstance3D" parent="Estudio" unique_id=1292298020]
+[node name="Painel1_2" type="MeshInstance3D" parent="Estudio" unique_id=1581345814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.798443, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_w16cs")
 
-[node name="Vermelho1_2" type="OmniLight3D" parent="Estudio" unique_id=2083026498]
+[node name="Vermelho1_2" type="OmniLight3D" parent="Estudio" unique_id=254674732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.798443, 3.1010904, -11.495669)
 light_color = Color(0.98039216, 0.21568628, 0.3019608, 1)
 light_energy = 1.2
 omni_range = 6.634891
 
-[node name="Painel1_3" type="MeshInstance3D" parent="Estudio" unique_id=233854250]
+[node name="Painel1_3" type="MeshInstance3D" parent="Estudio" unique_id=415914873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.04377, 4.2549844, -12.0293455)
 mesh = SubResource("BoxMesh_qi5d0")
 
-[node name="ColunasDeLuz" type="MultiMeshInstance3D" parent="Estudio" unique_id=2008200448]
+[node name="ColunasDeLuz" type="MultiMeshInstance3D" parent="Estudio" unique_id=1776276279]
 multimesh = SubResource("MultiMesh_dkc6e")
 
-[node name="Telao" type="MeshInstance3D" parent="Estudio" unique_id=913686344]
+[node name="Telao" type="MeshInstance3D" parent="Estudio" unique_id=693864445]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.202181, -12.08704)
 material_override = SubResource("StandardMaterial3D_ydmaf")
 mesh = SubResource("BoxMesh_lribx")
 
-[node name="TelaoLogo" type="MeshInstance3D" parent="Estudio" unique_id=17163268]
+[node name="TelaoLogo" type="MeshInstance3D" parent="Estudio" unique_id=1371089946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.202181, -12.037041)
 mesh = SubResource("PlaneMesh_uphyh")
 
-[node name="LuzTunel-1" type="MeshInstance3D" parent="Estudio" unique_id=1310526605]
+[node name="LuzTunel-1" type="MeshInstance3D" parent="Estudio" unique_id=652714683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8029594, 2.0193145, -12.981308)
 material_override = SubResource("StandardMaterial3D_qafyy")
 mesh = SubResource("BoxMesh_7r2uu")
 
-[node name="LuzTunel1" type="MeshInstance3D" parent="Estudio" unique_id=1127032207]
+[node name="LuzTunel1" type="MeshInstance3D" parent="Estudio" unique_id=386667893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8029594, 2.0193145, -12.981308)
 material_override = SubResource("StandardMaterial3D_j30m1")
 mesh = SubResource("BoxMesh_7nse2")
 
-[node name="Setor1" type="Node3D" parent="Estudio" unique_id=411547788]
+[node name="Setor1" type="Node3D" parent="Estudio" unique_id=578517829]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 5.5890956, 0, -5.5890956)
 
-[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1623489566]
+[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1325539391]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 mesh = SubResource("BoxMesh_rbev3")
 
-[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1327876103]
+[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1908537511]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_mnk62")
 
-[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=401821083]
+[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1404387950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_38aty")
 
-[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1589540832]
+[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1661821689]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_3fycd")
 
-[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2000283010]
+[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1189763673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_gn0wa")
 
-[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=482025455]
+[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=760968854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_3us30")
 
-[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=142023832]
+[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1181584507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.14)
 mesh = SubResource("BoxMesh_j15tc")
 
-[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=110106151]
+[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=20093267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_l4j64")
 
-[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1126991297]
+[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1252503839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_fml4e")
 
-[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=952815602]
+[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2057561135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_uk482")
 
-[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1050933179]
+[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1136297224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_xrfu4")
 
-[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1229436395]
+[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2073836457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("BoxMesh_m5o30")
 
-[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=453675578]
+[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=159106061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_0h0r7")
 
-[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1399735963]
+[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=34177912]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_qruhq")
 
-[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1634792505]
+[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=205691237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_mwunx")
 
-[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1350343424]
+[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=788765004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_ekhuq")
 
-[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=64222980]
+[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1794237742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.62)
 mesh = SubResource("BoxMesh_qow8r")
 
-[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1162255360]
+[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1151248729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.76)
 mesh = SubResource("BoxMesh_083wm")
 
-[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=332680147]
+[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2099690204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_sw8wq")
 
-[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1404629709]
+[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=282770622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_rmcu3")
 
-[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=797086819]
+[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1484077085]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_3dpx3")
 
-[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1607509844]
+[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1757349723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_60sya")
 
-[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=217952360]
+[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=533749493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.24)
 mesh = SubResource("BoxMesh_dvop7")
 
-[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=904121303]
+[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1000305835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_nv5ya")
 
-[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1252238203]
+[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1571490595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_fbuur")
 
-[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=792893243]
+[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=455670741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_jvkbs")
 
-[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1268168518]
+[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1824956981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_j5qk4")
 
-[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=584584869]
+[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1958142434]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -1.24)
 mesh = SubResource("BoxMesh_tu868")
 
-[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2065067584]
+[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=285717587]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.38)
 mesh = SubResource("BoxMesh_wuuaw")
 
-[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1318291380]
+[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1207541637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_f77gj")
 
-[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2067318544]
+[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1830658915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_h6o46")
 
-[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1405198799]
+[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=1130644539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_bq23j")
 
-[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2142706725]
+[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor1" unique_id=2077187540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_6c57k")
 
-[node name="Setor2" type="Node3D" parent="Estudio" unique_id=184817975]
+[node name="Setor2" type="Node3D" parent="Estudio" unique_id=921849528]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.9041743, 0, 0)
 
-[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1833237104]
+[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=393902788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 mesh = SubResource("BoxMesh_sl62a")
 
-[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1115818468]
+[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=777346971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_4nv66")
 
-[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1046466349]
+[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1120596566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_qknhg")
 
-[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2087126973]
+[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1185746323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_yofex")
 
-[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=135501579]
+[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=210448910]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_t0o6p")
 
-[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=478494156]
+[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1202419663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_a1ixy")
 
-[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=614418185]
+[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2142924161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.14)
 mesh = SubResource("BoxMesh_0gaun")
 
-[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=769995755]
+[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=87661068]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_dkgjl")
 
-[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=421036619]
+[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=980573061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_bamds")
 
-[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1415321770]
+[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1201841876]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_3k7gx")
 
-[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=722335518]
+[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=457819963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_6ssvl")
 
-[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2016864613]
+[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1067465729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("BoxMesh_g5umt")
 
-[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=693562908]
+[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2015787125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_syopx")
 
-[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1049272480]
+[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1900569903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_0sc0w")
 
-[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2036639176]
+[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=994624029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_57uy6")
 
-[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1369188929]
+[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2117871697]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_sutha")
 
-[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=583528255]
+[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1483694117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.62)
 mesh = SubResource("BoxMesh_4eul5")
 
-[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1685954462]
+[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1498482732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.76)
 mesh = SubResource("BoxMesh_7ewmx")
 
-[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1384204178]
+[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=140325217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_l8s8m")
 
-[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1500921103]
+[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=527092438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_vjwoa")
 
-[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1778399722]
+[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=484816599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_t75aw")
 
-[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1406439986]
+[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1584083252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_a5tsf")
 
-[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=616260255]
+[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1870607186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.24)
 mesh = SubResource("BoxMesh_ojoe2")
 
-[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1007078326]
+[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=694697572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_qth2j")
 
-[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1107869022]
+[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=664162642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_3exn8")
 
-[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=818393838]
+[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1003968336]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_4iml7")
 
-[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=441838057]
+[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1779983651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_wtgks")
 
-[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1582994112]
+[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=255190117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -1.24)
 mesh = SubResource("BoxMesh_xmjl4")
 
-[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=240105013]
+[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2140614387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.38)
 mesh = SubResource("BoxMesh_k45e6")
 
-[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=986291179]
+[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=2126112934]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_8j08u")
 
-[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=396088997]
+[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1733827562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_72aw2")
 
-[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=441573377]
+[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1892010698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_3jnux")
 
-[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=1371352759]
+[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor2" unique_id=4697254]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_fq7n3")
 
-[node name="Setor3" type="Node3D" parent="Estudio" unique_id=1500073783]
+[node name="Setor3" type="Node3D" parent="Estudio" unique_id=866531257]
 transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, 5.5890956, 0, 5.5890956)
 
-[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=530481556]
+[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=2069456716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 mesh = SubResource("BoxMesh_lsol2")
 
-[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=907397763]
+[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=84405852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_vv0vk")
 
-[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=843781356]
+[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1032666245]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_rwlin")
 
-[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1922027335]
+[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=870845373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_q2525")
 
-[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=597615421]
+[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=892968917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_vejcd")
 
-[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=866053159]
+[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1420160118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_txtbt")
 
-[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1667515627]
+[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=424781124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.14)
 mesh = SubResource("BoxMesh_te3c4")
 
-[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1260025826]
+[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=571698166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_1m17i")
 
-[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=2068235402]
+[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1118524961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_dsslh")
 
-[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=2000558314]
+[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1331137274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_176uf")
 
-[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=2114177205]
+[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=627579080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_0ds5k")
 
-[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1670744034]
+[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1273183814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("BoxMesh_wmu6p")
 
-[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=633772814]
+[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=552328546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_8q0bp")
 
-[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=866072322]
+[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=393111035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_lxjic")
 
-[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=462586898]
+[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1516088432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_w13v0")
 
-[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1213060688]
+[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=735602266]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_bm24d")
 
-[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=977015967]
+[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1644222192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.62)
 mesh = SubResource("BoxMesh_eig7k")
 
-[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=923312383]
+[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1815836382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.76)
 mesh = SubResource("BoxMesh_14t7t")
 
-[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1844326843]
+[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=696152193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_j0p33")
 
-[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=889777339]
+[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=985860571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_il4xy")
 
-[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1633355315]
+[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1525162093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_poar4")
 
-[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1582362943]
+[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1292045824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_x6rwq")
 
-[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1560833181]
+[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1964862551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.24)
 mesh = SubResource("BoxMesh_og7vy")
 
-[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1699765875]
+[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1712080217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_4l8di")
 
-[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1602559718]
+[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=2015093217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_dc5vy")
 
-[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=270743076]
+[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1976559940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_p6frh")
 
-[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1214443231]
+[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=339962946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_en8s1")
 
-[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1322155369]
+[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1494595439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -1.24)
 mesh = SubResource("BoxMesh_phank")
 
-[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=804313880]
+[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1275455381]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.38)
 mesh = SubResource("BoxMesh_rn35j")
 
-[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1419225890]
+[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1559529643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_yys3h")
 
-[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=150588624]
+[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1773493437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_okst2")
 
-[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1849330022]
+[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1168954334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_76ou2")
 
-[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=1548609178]
+[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor3" unique_id=2107948975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_4ivtv")
 
-[node name="Setor4" type="Node3D" parent="Estudio" unique_id=1430818101]
+[node name="Setor4" type="Node3D" parent="Estudio" unique_id=841192696]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 4.839911e-16, 0, 7.9041743)
 
-[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=2063207903]
+[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=251574233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 mesh = SubResource("BoxMesh_48vec")
 
-[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1748053112]
+[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1444603292]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_87t5q")
 
-[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=402872216]
+[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1625186635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_ogaon")
 
-[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=581776231]
+[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1077502077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_7k37p")
 
-[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1085625247]
+[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1399911620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_dwv3n")
 
-[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=831246874]
+[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=101741243]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_xibgs")
 
-[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1284164974]
+[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1594449538]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.14)
 mesh = SubResource("BoxMesh_t4h6q")
 
-[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1015999171]
+[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=186444393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_2otbd")
 
-[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1149076771]
+[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1783918868]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_yv16x")
 
-[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=740244451]
+[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1693746901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_ex5q2")
 
-[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=156402619]
+[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=414327060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_spxj7")
 
-[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1377037573]
+[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1475786982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("BoxMesh_2uvsq")
 
-[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1576110167]
+[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=858868126]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_5mkqk")
 
-[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=2034264481]
+[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1465386999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_d6blj")
 
-[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1654004977]
+[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=396969132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_u4xhc")
 
-[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=12336418]
+[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1484813382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_88my5")
 
-[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=874338680]
+[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=299516178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.62)
 mesh = SubResource("BoxMesh_4hxvp")
 
-[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=999938694]
+[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=941327232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.76)
 mesh = SubResource("BoxMesh_6lxa4")
 
-[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=389487008]
+[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=2032483356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_tpas6")
 
-[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1818447776]
+[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1456898506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_ha0y8")
 
-[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=981055880]
+[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=123707073]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_ywahe")
 
-[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1320481566]
+[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=579820385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_5dypa")
 
-[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1692343906]
+[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=375279240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.24)
 mesh = SubResource("BoxMesh_08fkh")
 
-[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=719570625]
+[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=132296120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_rxtpj")
 
-[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1014907268]
+[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=992295106]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_rwfdn")
 
-[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1855626282]
+[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=843565051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_5ogdw")
 
-[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1090333860]
+[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=587967359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_75ehd")
 
-[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1773594253]
+[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1736398534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -1.24)
 mesh = SubResource("BoxMesh_8inbj")
 
-[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1540415603]
+[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=43328119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.38)
 mesh = SubResource("BoxMesh_xjlxr")
 
-[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=5811414]
+[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=423653534]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_pmcvw")
 
-[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1708546060]
+[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=948556565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_f03vw")
 
-[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1785747591]
+[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1302150693]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_ifqow")
 
-[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=592645962]
+[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor4" unique_id=1677857105]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_5jbv3")
 
-[node name="Setor5" type="Node3D" parent="Estudio" unique_id=927654260]
+[node name="Setor5" type="Node3D" parent="Estudio" unique_id=1331332355]
 transform = Transform3D(-0.7071068, 0, 0.7071067, 0, 1, 0, -0.7071067, 0, -0.7071068, -5.5890956, 0, 5.5890956)
 
-[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1009254811]
+[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=478095280]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 mesh = SubResource("BoxMesh_id4v7")
 
-[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=174727261]
+[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=166156763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_vpvj6")
 
-[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=760480876]
+[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=546503983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_kdk6u")
 
-[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1727716647]
+[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=110150150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_bsn8p")
 
-[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1279149616]
+[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=250425039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_3xpwk")
 
-[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=585437911]
+[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=954805512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_10u2w")
 
-[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1109656883]
+[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=880410379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.14)
 mesh = SubResource("BoxMesh_d72yi")
 
-[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=555451550]
+[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=757650864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_eknkl")
 
-[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1614871259]
+[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=398170689]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_bcm4e")
 
-[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=2126988167]
+[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1052730150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_cstbs")
 
-[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1158778492]
+[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1024817547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_3rs8n")
 
-[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1882992633]
+[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1376549666]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("BoxMesh_j86ub")
 
-[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1205896742]
+[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=2014573186]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_r6rbv")
 
-[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1559331909]
+[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=728242664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_4uaii")
 
-[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=630922145]
+[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=211139680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_brlmc")
 
-[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1481290166]
+[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1638550276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_wdknl")
 
-[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=472329470]
+[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1888625937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.62)
 mesh = SubResource("BoxMesh_htbx0")
 
-[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1807771022]
+[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=439894420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.76)
 mesh = SubResource("BoxMesh_nv3q0")
 
-[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=859194110]
+[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=631913025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_f7q1d")
 
-[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1146842176]
+[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=813798117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_cnh1r")
 
-[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1294347715]
+[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1965345156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_yrhop")
 
-[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=123450649]
+[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=530426606]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_m2p00")
 
-[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=593751994]
+[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1004470160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.24)
 mesh = SubResource("BoxMesh_2f37j")
 
-[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1791758696]
+[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=790530308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_5tuub")
 
-[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=252307572]
+[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1834805315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_wy2lp")
 
-[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1528769395]
+[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1874553238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_i0voq")
 
-[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1942047561]
+[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1315229440]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_k5lav")
 
-[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1328085785]
+[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1896759156]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -1.24)
 mesh = SubResource("BoxMesh_layhv")
 
-[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1255688466]
+[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=977539683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.38)
 mesh = SubResource("BoxMesh_pqcci")
 
-[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1301663469]
+[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1090733952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_2c1r1")
 
-[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=775371012]
+[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=804669029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_skkcj")
 
-[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1304041704]
+[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=2099217724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_yq64a")
 
-[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1762062191]
+[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor5" unique_id=1189412129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_iiovp")
 
-[node name="Setor6" type="Node3D" parent="Estudio" unique_id=1034253816]
+[node name="Setor6" type="Node3D" parent="Estudio" unique_id=1636883766]
 transform = Transform3D(1.1924881e-08, 0, 1, 0, 1, 0, -1, 0, 1.1924881e-08, -7.9041743, 0, 9.679822e-16)
 
-[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=209119097]
+[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=993859439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 mesh = SubResource("BoxMesh_5lm6u")
 
-[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1038304408]
+[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=711616030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_mvm2r")
 
-[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1531901881]
+[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=815084945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_nfnjj")
 
-[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=482773863]
+[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1202442701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_imete")
 
-[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1381218925]
+[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1773477593]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_25yi7")
 
-[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1574550647]
+[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1469207283]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_1q51g")
 
-[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1619419302]
+[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=2065357032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.14)
 mesh = SubResource("BoxMesh_cuotj")
 
-[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=2030632890]
+[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=38698029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_bo0ah")
 
-[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=430384776]
+[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1669590006]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_2gv35")
 
-[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=755800892]
+[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=232928669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_t1aws")
 
-[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1771880235]
+[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=836631441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_l41gi")
 
-[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1987673592]
+[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1865145453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("BoxMesh_n77ly")
 
-[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=915006953]
+[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1811766101]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_iowkd")
 
-[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=376518331]
+[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=20946431]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_xer3p")
 
-[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=908870940]
+[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1863673955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_xekc8")
 
-[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=366917432]
+[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1631142921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_i2f7n")
 
-[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1671182801]
+[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1818659919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.62)
 mesh = SubResource("BoxMesh_rn64r")
 
-[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1895494306]
+[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=154090139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.76)
 mesh = SubResource("BoxMesh_1nn8h")
 
-[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1079967509]
+[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1372499303]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_kgrm6")
 
-[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1438113903]
+[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1526278909]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_bcrlk")
 
-[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1534841262]
+[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=541733828]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_6mmoo")
 
-[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1403274210]
+[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=189886078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_mrrhu")
 
-[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=571609123]
+[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1311946276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.24)
 mesh = SubResource("BoxMesh_euodw")
 
-[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=536494896]
+[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1682015494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_v80ai")
 
-[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=729583155]
+[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1862214699]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_e0pm5")
 
-[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=132914641]
+[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=453313091]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_8r16t")
 
-[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1604584236]
+[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1482997748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_hced5")
 
-[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=102138486]
+[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1941692617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -1.24)
 mesh = SubResource("BoxMesh_vscdv")
 
-[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=677869795]
+[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1082351368]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.38)
 mesh = SubResource("BoxMesh_lq073")
 
-[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1300736886]
+[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=922375340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_kaaqy")
 
-[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1616460719]
+[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=771803833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_kopht")
 
-[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1344258468]
+[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1688482889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_iyasw")
 
-[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=922245087]
+[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor6" unique_id=1957395852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_q1w3q")
 
-[node name="Setor7" type="Node3D" parent="Estudio" unique_id=216774332]
+[node name="Setor7" type="Node3D" parent="Estudio" unique_id=2105446211]
 transform = Transform3D(0.70710665, 0, 0.7071069, 0, 1, 0, -0.7071069, 0, 0.70710665, -5.5890956, 0, -5.5890956)
 
-[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=222500340]
+[node name="Degrau0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1791847217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
 mesh = SubResource("BoxMesh_gaads")
 
-[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1409152289]
+[node name="Assento0_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=995569480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_rske5")
 
-[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=993970814]
+[node name="Encosto0_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=697740396]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_8c4po")
 
-[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2128886164]
+[node name="Assento0_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1272345107]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_d4lbn")
 
-[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1575020293]
+[node name="Encosto0_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=412202759]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_qikcl")
 
-[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2094024037]
+[node name="Assento0_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=741594354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_elk2o")
 
-[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1386333508]
+[node name="Encosto0_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1638349376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.14)
 mesh = SubResource("BoxMesh_fxmh4")
 
-[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1184429855]
+[node name="Assento0_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1560716229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.25, 0)
 mesh = SubResource("BoxMesh_7w24s")
 
-[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=914711633]
+[node name="Encosto0_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=324444901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.42, -0.14)
 mesh = SubResource("BoxMesh_vfk2o")
 
-[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2119700803]
+[node name="Assento0_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=959874046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.25, 0)
 mesh = SubResource("BoxMesh_ou2dj")
 
-[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=102235972]
+[node name="Encosto0_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=365358516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.42, -0.14)
 mesh = SubResource("BoxMesh_xkohq")
 
-[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=672857117]
+[node name="Degrau1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=479276891]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.62)
 mesh = SubResource("BoxMesh_85se7")
 
-[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2095165545]
+[node name="Assento1_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=463951457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_h2iis")
 
-[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1213886584]
+[node name="Encosto1_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=29876715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_77u7w")
 
-[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=715246224]
+[node name="Assento1_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1371160727]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_ws6fe")
 
-[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1914496444]
+[node name="Encosto1_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1227090667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_tg16a")
 
-[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2042051631]
+[node name="Assento1_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1027870007]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, -0.62)
 mesh = SubResource("BoxMesh_fvrol")
 
-[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=681669933]
+[node name="Encosto1_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1049745325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, -0.76)
 mesh = SubResource("BoxMesh_5o41l")
 
-[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=351073735]
+[node name="Assento1_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=780517582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.49, -0.62)
 mesh = SubResource("BoxMesh_0k3sn")
 
-[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1916156087]
+[node name="Encosto1_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2097208766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.66, -0.76)
 mesh = SubResource("BoxMesh_tcjjo")
 
-[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=813592731]
+[node name="Assento1_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1798673683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.49, -0.62)
 mesh = SubResource("BoxMesh_14p3o")
 
-[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1477658528]
+[node name="Encosto1_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1464536026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.66, -0.76)
 mesh = SubResource("BoxMesh_d6exn")
 
-[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=928224787]
+[node name="Degrau2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1710333061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, -1.24)
 mesh = SubResource("BoxMesh_01gdv")
 
-[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1688352746]
+[node name="Assento2_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=261247598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_eb0ky")
 
-[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1560786356]
+[node name="Encosto2_0" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=279674132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_5fog6")
 
-[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=594655272]
+[node name="Assento2_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1846393550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_rvwlk")
 
-[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=791288528]
+[node name="Encosto2_1" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=553069864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_oym6p")
 
-[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2091892235]
+[node name="Assento2_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=932639771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73, -1.24)
 mesh = SubResource("BoxMesh_h4hme")
 
-[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1706605604]
+[node name="Encosto2_2" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1617714033]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.38)
 mesh = SubResource("BoxMesh_7dy78")
 
-[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=952933242]
+[node name="Assento2_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1296033831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.73, -1.24)
 mesh = SubResource("BoxMesh_kgefh")
 
-[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2016812674]
+[node name="Encosto2_3" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=2050087676]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.9, -1.38)
 mesh = SubResource("BoxMesh_bpj7f")
 
-[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=407167351]
+[node name="Assento2_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=1431630967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.73, -1.24)
 mesh = SubResource("BoxMesh_ew8mk")
 
-[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=691741407]
+[node name="Encosto2_4" type="MeshInstance3D" parent="Estudio/Setor7" unique_id=272033044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, 0.9, -1.38)
 mesh = SubResource("BoxMesh_ydipn")
 
-[node name="Ambiente" type="WorldEnvironment" parent="." unique_id=270095848]
+[node name="Ambiente" type="WorldEnvironment" parent="." unique_id=214298891]
 environment = SubResource("Environment_uamkh")
 
-[node name="LuzPrincipal" type="SpotLight3D" parent="." unique_id=1479585685]
+[node name="LuzPrincipal" type="SpotLight3D" parent="." unique_id=1558493279]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 9, 0)
 light_color = Color(1, 0.95686275, 0.9019608, 1)
 light_energy = 2.6
@@ -2538,13 +2541,13 @@ spot_attenuation = 0.5
 spot_angle = 44.0
 spot_angle_attenuation = 0.7
 
-[node name="LuzTatame0" type="OmniLight3D" parent="." unique_id=188430942]
+[node name="LuzTatame0" type="OmniLight3D" parent="." unique_id=613817975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3271027, 7.211838, -2.884735)
 light_color = Color(0.8745098, 0.9098039, 1, 1)
 light_energy = 1.6
 omni_range = 14.71215
 
-[node name="LuzTatame3" type="OmniLight3D" parent="." unique_id=84092934]
+[node name="LuzTatame3" type="OmniLight3D" parent="." unique_id=2682504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3271027, 7.211838, 2.884735)
 light_color = Color(0.8745098, 0.9098039, 1, 1)
 light_energy = 1.6

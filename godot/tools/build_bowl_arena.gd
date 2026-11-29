@@ -536,7 +536,13 @@ func _build_environment() -> void:
 	environment.ambient_light_energy = AMBIENT_ENERGY
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	environment.tonemap_white = 4.0
-	# No glow pass: too costly on the operator's integrated GPU (29/11/2026).
+	# Glare back on: with the Mobile renderer it costs nothing measurable on the
+	# operator's integrated GPU (9.7 ms with and without, 29/11/2026); it had
+	# been cut under Forward+.
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.6
+	environment.glow_bloom = 0.05
+	environment.glow_hdr_threshold = 1.0
 	environment.adjustment_enabled = true
 	environment.adjustment_contrast = 1.08
 	var world: WorldEnvironment = WorldEnvironment.new()

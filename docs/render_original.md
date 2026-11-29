@@ -179,3 +179,27 @@ Medições em [desempenho_corpos.md](desempenho_corpos.md#depois-do-segundo-test
 7. Fluidez e locomoção: ver o fluxo de clipes encadeados em
    [cerimonia_pos_luta.md](cerimonia_pos_luta.md#fluxo-original-do-fim-da-luta-rea-28112026)
    e [locomocao_papeis_xenon.md](locomocao_papeis_xenon.md).
+
+## Qualidade devolvida (29/11/2026)
+
+Pedido do operador depois do terceiro teste: "não poupe gpu ou cpu, preserve a
+jogabilidade e gráficos". Custo de GPU medido na máquina dele (Iris Xe,
+1920x1080, renderizador Mobile, configurações intercaladas na mesma execução,
+montada parada):
+
+| Configuração | GPU por quadro |
+| --- | --- |
+| Base (FXAA, sombra suave baixa) | 9,7 ms |
+| MSAA 4x sem FXAA | 9,2 ms |
+| Glow | 8,2 ms |
+| Sombra suave média | 10,8 ms |
+| Sombra suave alta | 16,3 ms |
+| Penumbra (`light_size` 0,35) com sombra média | 14,4 ms |
+| MSAA 4x + glow + sombra alta + penumbra | 21,1 ms |
+
+- **Aplicado:** MSAA 4x no lugar do FXAA, glow de volta, sombra suave média.
+  Luta com IA depois disso: 60 fps, GPU 11,5 ms, 2 quadros acima de 20 ms em
+  541, resolução 3D em 100%.
+- **Fora:** sombra alta e penumbra não cabem nos 16,7 ms. Espalhamento na pele
+  não existe no renderizador Mobile.
+- **Limite:** diferenças abaixo de 1 ms estão dentro do ruído da medição.

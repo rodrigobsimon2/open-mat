@@ -12,6 +12,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_profile()
 	_test_lift()
+	_test_picture_quality()
 	await _test_fighters_rest_on_ramp()
 	print("Godot bowl tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -57,6 +58,18 @@ func _test_profile() -> void:
 		BowlGeometry.STUDIO_SCALE > 1.4,
 		"studio enlarged with the bowl (x%.2f)" % BowlGeometry.STUDIO_SCALE
 	)
+
+
+func _test_picture_quality() -> void:
+	# Operator 29/11/2026: "não poupe gpu ou cpu"; these cost under 2 ms there.
+	var venue: Node = (load("res://assets/venues/bowl/bowl_arena.tscn") as PackedScene).instantiate()
+	var world: WorldEnvironment = venue.get_node("Ambiente") as WorldEnvironment
+	_expect(world.environment.glow_enabled, "the venue has its glare pass")
+	_expect(
+		int(ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")) == 2,
+		"edges are smoothed with MSAA 4x"
+	)
+	venue.free()
 
 
 func _test_lift() -> void:
