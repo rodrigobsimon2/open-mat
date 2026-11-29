@@ -85,6 +85,7 @@ const PAIR_ALIGNMENT: Script = preload("res://arena/paired_pose_alignment.gd")
 var stick_gesture: StickGesture = STICK_GESTURE.new()
 var stand_dist_m: float = 1.00
 var locomotion: StandingLocomotion = StandingLocomotion.new()
+var limb_contact: LimbDepenetration = LimbDepenetration.new()
 var turtle_side: TurtleSide = TurtleSide.new()
 var _submission_buttons_held: Array[bool] = [false, false, false, false]
 ## Track ("A"/"B") Blue plays in the current idle; "B" after pulling guard.
@@ -183,10 +184,12 @@ func _physics_process(delta: float) -> void:
 	if ceremony != null and ceremony.replaying():
 		ceremony.step_replay(delta)  # recorded poses replace sampling and contact
 	else:
+		limb_contact.restore()
 		fighter_b.advance_pose(delta)
 		fighter_a.advance_pose(delta)
 		_separate_bodies()
 		_clamp_fighters_above_tatame()
+		limb_contact.apply(fighter_a, fighter_b, delta)
 		if ceremony != null and not in_intro:
 			ceremony.record()
 	if not in_intro:

@@ -280,33 +280,60 @@ deslocamento), `sys/hkpenet` (76 registros por código de posição, nome sugere
 penetração Havok), `sys/pcam_v2`/`pcam_v3` (câmeras por posição),
 `sys/shdw`, `sys/shdlig`, `sys/chrslig` (sombras e luzes).
 
-## Eventos 253/254 e os "pontos de IK" (29/11/2026, só leitura)
+## Oitava rodada (29/11/2026): colisão por parte do corpo, como no original
 
-Contagem dos eventos YATR nos 684 clipes embarcados e leitura do despachante
-`0x82c2d700` (recortes `ik_point_probe`, carrier `051fb717…`, e
-`ik_point2_probe`, carrier `8af31b7e…`):
+**Observado no código** (recortes `ik_point_probe` `051fb717…`, `ik_point2_probe`
+`8af31b7e…`, `penetration_probe` `22171b59…`; despachante `0x82c2d700`):
 
-- **Eventos 253 e 254** (477 e 312 ocorrências, em todas as famílias de
-  grappling): chamam `0x82c1d560(parceiro + 0xbbfc, id, liga/desliga, …)`, que
-  troca o id pelo lado oposto em clipe espelhado (`0x82d62950`, tabela
-  `0x821502c0`) e chama `0x82bf3a58`.
-- **`0x82bf3a58(objeto, grupo, valor, parâmetro)`**: grava um byte e um valor
-  de 4 bytes para cada uma de **27 partes** do objeto. Com grupo 0 grava as 27;
-  senão percorre até 6 partes do grupo na tabela `0x83334158`. Os ids mais
-  comuns nos clipes são 28, 29, 30 e 31.
-- **Eventos 115–118** (`0x82c1f7f0`, `0x82c1f8a0`): guardam um valor por lado
-  numa tabela vizinha à das poses de mão. Aparecem na caminhada `AK100`.
+- cada lutador tem **27 corpos rígidos Havok** (`sys/ragd`, "HAVOK_Fighter":
+  `Ragdoll_Bip`, pelve, três espinhas, pescoço, cabeça e, de cada lado,
+  clavícula, braço, antebraço, pulso, mão, coxa, canela, tornozelo, pé e dedo),
+  com cadeias motorizadas (`hkpPoweredChainMapper`);
+- **eventos 253 e 254** dos clipes (477 e 312 ocorrências) chamam
+  `0x82c1d560(parceiro + 0xbbfc, grupo, liga/desliga, grupo2)` →
+  `0x82bf3a58`, que marca as partes do grupo; `0x82bf3910` aplica a marca no
+  filtro de colisão de cada corpo e manda o mundo físico reavaliar
+  (`0x8259a468`);
+- tabela de grupos `0x83334158`: 1–26 são partes isoladas, 27 = pelve e
+  espinhas, 28 e 29 = os dois braços, 30 e 31 = as duas pernas. A tabela
+  `0x821502c0` troca os grupos de lado em clipe espelhado;
+- `sys/hkpenet`: `0x82be2240` procura o registro pelo código da posição e pega
+  um bloco de 20 bytes por índice.
 
-**Hipótese levantada e descartada:** que 253/254 fossem pegadas presas por IK.
-O que o código mostra é um interruptor por parte do corpo do parceiro, não um
-alvo de IK.
+**Observado nos dados:** 88 dos 100 clipes de posição parada não têm evento 253.
+No mata-leão (`LE000_00_A`) há dez: espinhas contra o tronco do parceiro, uma
+perna contra tronco e partes isoladas, e quatro partes de braço contra tudo.
 
-**Lacuna:** o que essas 27 partes controlam. Candidatos, pelo que existe no
-disco: colisão ou correção de penetração por parte (`sys/hkpenet`, 76 registros
-por código de posição) ou o tecido Havok do short. `sys/ikpt` e `sys/sikpt`
-(50 e 52 registros com hash de osso e deslocamento) continuam sem consumidor
-identificado.
+**Inferência:** por padrão todas as partes dos dois corpos colidem fisicamente,
+e os clipes só isentam os pares que precisam encostar. É isso que tira membros
+de dentro do corpo do outro no original. `sys/hkpenet` seria a força dessa
+correção por posição.
+
+**Hipótese descartada no caminho:** que 253/254 fossem pegadas presas por IK.
+
+**Aplicado, como aproximação cinemática:** `LimbDepenetration`
+(`godot/arena/limb_depenetration.gd`). A cada quadro, cotovelo/joelho e
+pulso/tornozelo de cada lutador são empurrados para fora das cápsulas do tronco
+do outro (pelve–espinha, espinha–pescoço, pescoço–cabeça) e o membro é
+resolvido de novo por IK de dois ossos, com entrada suave. As isenções vêm dos
+eventos 253/254 do clipe em curso. O empurrão é desfeito antes do quadro
+seguinte, para não acumular em pose parada.
+
+**Calibração dos raios** (não lidos das formas Havok): nos 31 estados da arena,
+com os raios escolhidos, 7 de 496 juntas se movem mais de 1 cm na pose
+original; 15% maiores, 16 juntas; 18% menores, só o armlock da guarda (5,5 cm).
+Ou seja, são os maiores raios que deixam as poses originais quase intactas.
+
+**Limites:**
+- só membros contra tronco e cabeça; membro contra membro não é tratado;
+- não se sabe qual grupo de braço é o esquerdo: uma isenção de braço (ou de
+  perna) isenta os dois;
+- as formas e os motores do ragdoll original não foram lidos; `sys/hkpenet`
+  não é usado; `sys/ikpt` e `sys/sikpt` continuam sem consumidor identificado;
+- não foi visto em movimento: o efeito aparece nas transições e misturas, que
+  só o jogo rodando mostra.
 
 **Outros eventos frequentes ainda sem significado decodificado:** 91 (1.549
 ocorrências, `0x82c25c10`), 51 (718), 18 (676), 236 (614), 225 (563), 244 (382),
-226 (308), 196 (233), 128 (231).
+226 (308), 196 (233), 128 (231). Eventos 115–118 (`0x82c1f7f0`, `0x82c1f8a0`)
+guardam um valor por lado numa tabela vizinha à das poses de mão.

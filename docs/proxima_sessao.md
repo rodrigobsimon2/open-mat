@@ -65,9 +65,10 @@ HUD.
 - a trama da lona ficou marcada demais de perto.
 
 **Próximo trabalho, por ordem de impacto estimado na partida:**
-1. O interruptor por parte do corpo dos eventos 253/254 (27 partes) e a tabela
-   `sys/hkpenet`: descobrir se é a correção de penetração do original
-   ([desempenho_corpos.md](desempenho_corpos.md#eventos-253254-e-os-pontos-de-ik-29112026-só-leitura)).
+1. ~~Interruptor por parte do corpo~~ feito em 29/11/2026: é a colisão física
+   por parte do original; entrou uma aproximação cinemática
+   ([desempenho_corpos.md](desempenho_corpos.md#oitava-rodada-29112026-colisão-por-parte-do-corpo-como-no-original)).
+   Falta ler as formas do ragdoll (`sys/ragd`) e tratar membro contra membro.
 2. Eventos 115–118 e 185/186 da caminhada, e giro em direção ao oponente como
    no original.
 3. Câmeras autorais de clinch, quedas e chaves de perna; segunda câmera e

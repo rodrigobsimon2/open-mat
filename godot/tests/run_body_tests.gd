@@ -19,6 +19,7 @@ func _run() -> void:
 	_test_twist_split()
 	_test_twist_bones_on_rig()
 	_test_hand_poses()
+	_test_limb_depenetration()
 	await _test_arena()
 	print("Godot body tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -120,6 +121,70 @@ func _test_hand_poses() -> void:
 		"right hand takes pose 2"
 	)
 	rig.free()
+
+
+func _test_limb_depenetration() -> void:
+	# Exemptions read from the clip events (original 253 on / 254 off).
+	var events: Array = [
+		{"kind": 253, "frame": 0, "a": 30, "b": 27, "c": 0},
+		{"kind": 253, "frame": 10, "a": 17, "b": 0, "c": 0},
+		{"kind": 254, "frame": 20, "a": 30, "b": 0, "c": 0},
+	]
+	_expect(LimbDepenetration.exempt_limbs(events, 5.0) == Vector2i(0, 1), "a leg group exempts the legs")
+	_expect(LimbDepenetration.exempt_limbs(events, 12.0) == Vector2i(1, 1), "an arm part exempts the arms too")
+	_expect(LimbDepenetration.exempt_limbs(events, 25.0) == Vector2i(1, 0), "event 254 restores the legs")
+	_expect(LimbDepenetration.exempt_limbs([], 0.0) == Vector2i.ZERO, "no events: every limb collides")
+	var capsule: Array = [[Vector3.ZERO, Vector3.UP, 0.1]]
+	_expect(
+		LimbDepenetration.push_out(Vector3(0.1, 0.5, 0.0), 0.05, capsule).is_equal_approx(Vector3(0.05, 0.0, 0.0)),
+		"a joint inside a capsule is pushed to its surface"
+	)
+	_expect(LimbDepenetration.push_out(Vector3(0.4, 0.5, 0.0), 0.05, capsule) == Vector3.ZERO, "a joint outside is left alone")
+	_expect(
+		LimbDepenetration.push_out(Vector3(0.0, 0.5, 0.0), 0.05, capsule).length() > 0.14,
+		"a joint dead on the axis still gets out"
+	)
+	_expect(
+		LimbDepenetration.push_out(Vector3(0.01, 0.5, 0.0), 0.05, [[Vector3.ZERO, Vector3.UP, 0.5]]).length() <= LimbDepenetration.MAX_PUSH_M + 0.0001,
+		"a joint is never pushed further than the limit"
+	)
+	var elbow: Vector3 = LimbDepenetration.bend(Vector3.ZERO, Vector3(0.3, 0.1, 0.0), Vector3(0.5, 0.0, 0.0), 0.3, 0.3)
+	_expect(
+		is_equal_approx(elbow.length(), 0.3) and is_equal_approx(elbow.distance_to(Vector3(0.5, 0.0, 0.0)), 0.3) and elbow.y > 0.0,
+		"two-bone bend keeps both lengths and the hinted side (%s)" % elbow
+	)
+	# On the rigs: put the second fighter's trunk on the first one's left wrist.
+	var mover: FighterRig = FighterRig.new()
+	var other: FighterRig = FighterRig.new()
+	for rig: FighterRig in [mover, other]:
+		root.add_child(rig)
+		rig.setup(Color.WHITE)
+		rig.play_clip("AA000_00_A", true, 0.0)
+		rig.advance_pose(0.1)
+	var wrist_before: Vector3 = mover.get_bone_world_position("Bip L Hand")
+	var shoulder_before: Vector3 = mover.get_bone_world_position("Bip L UpperArm")
+	var forearm_m: float = mover.get_bone_world_position("Bip L Forearm").distance_to(wrist_before)
+	other.global_position += wrist_before - other.get_bone_world_position("Bip Spine1") + Vector3(0.05, 0.0, 0.0)
+	var contact: LimbDepenetration = LimbDepenetration.new()
+	for _frame: int in range(30):
+		contact.restore()
+		contact.apply(mover, other, 1.0 / 60.0)
+	var trunk: Array = LimbDepenetration._trunk_capsules(other)
+	var wrist_after: Vector3 = mover.get_bone_world_position("Bip L Hand")
+	_expect(
+		LimbDepenetration.push_out(wrist_after, LimbDepenetration.JOINT_RADIUS_M, trunk).length() < 0.01,
+		"the wrist ends outside the other trunk (moved %.2f m)" % wrist_after.distance_to(wrist_before)
+	)
+	_expect(wrist_after.distance_to(wrist_before) > 0.05, "it really was inside before")
+	_expect(mover.get_bone_world_position("Bip L UpperArm").distance_to(shoulder_before) < 0.001, "the shoulder stays put")
+	_expect(
+		absf(mover.get_bone_world_position("Bip L Forearm").distance_to(wrist_after) - forearm_m) < 0.002,
+		"the forearm keeps its length"
+	)
+	contact.restore()
+	_expect(mover.get_bone_world_position("Bip L Hand").distance_to(wrist_before) < 0.001, "restore gives back the clip's pose")
+	mover.free()
+	other.free()
 
 
 func _test_cylinder_collision() -> void:
