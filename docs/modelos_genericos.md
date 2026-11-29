@@ -75,7 +75,7 @@ adversários genéricos). A torcida fica como está.
 - Relevo da pele: atlas de normais `<nome>_skin_n.png` com os normais de músculo do
   `tf0` do slot 3 por região (`bo` corpo, `al/ar` braços, `hl/hr` mãos, `ll/lr`
   pernas, `fl/fr` pés) e os `fan` do rosto (`th0`, `th1`) no tamanho nativo;
-  `normal_scale 0,35` (0,5 manchava as pernas).
+  `normal_scale 0,2` (0,5 e depois 0,35 manchavam as pernas de escuro sob a luz principal; no jogo original a pele das pernas é lisa, conferido nos quadros de `DAT/mov/mode_car.wmv`, 29/11/2026).
 
 ## Ajustes finais
 

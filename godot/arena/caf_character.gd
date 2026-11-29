@@ -22,7 +22,7 @@ const FALLBACK_BONE: String = "Bip Head"
 const BODY_AABB: AABB = AABB(Vector3(-1.6, -0.4, -1.6), Vector3(3.2, 2.8, 3.2))
 const OFFICIAL_LEG_ROUGHNESS: float = 0.85
 const CLOTH_NORMAL_SCALE: float = 0.15
-const SKIN_NORMAL_SCALE: float = 0.35
+const SKIN_NORMAL_SCALE: float = 0.2
 
 
 static func exists(character: String) -> bool:
