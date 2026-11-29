@@ -13,24 +13,24 @@ extends RefCounted
 ##   var pushes: Array[Vector3] = SegmentContact.limb_pushes(
 ##       root, middle, end, true, SegmentContact.capsules_of(other))  # [middle, end]
 
-## [from bone, to bone, radius m, is a limb].
+## Limb segments: [from bone, to bone, radius at the start, radius at the end].
+## Radii are the median distance from the dressed mesh to the bone axis,
+## measured 29/11/2026 on the arena fighters (thigh 0.109 m near the hip and
+## 0.079 near the knee, calf 0.065 to 0.039, upper arm 0.082 to 0.059, forearm
+## 0.056 to 0.031). The first version used 0.075/0.045/0.045/0.035 throughout
+## and did not see overlaps the eye does.
 const SEGMENTS: Array = [
-	["Bip Pelvis", "Bip Spine1", 0.11, false],
-	["Bip Spine1", "Bip Neck", 0.12, false],
-	["Bip Neck", "Bip Head", 0.075, false],
-	["Bip L UpperArm", "Bip L Forearm", 0.045, true],
-	["Bip L Forearm", "Bip L Hand", 0.035, true],
-	["Bip R UpperArm", "Bip R Forearm", 0.045, true],
-	["Bip R Forearm", "Bip R Hand", 0.035, true],
-	["Bip L Thigh", "Bip L Calf", 0.075, true],
-	["Bip L Calf", "Bip L Foot", 0.045, true],
-	["Bip R Thigh", "Bip R Calf", 0.075, true],
-	["Bip R Calf", "Bip R Foot", 0.045, true],
+	["Bip L UpperArm", "Bip L Forearm", 0.078, 0.06],
+	["Bip L Forearm", "Bip L Hand", 0.054, 0.034],
+	["Bip R UpperArm", "Bip R Forearm", 0.078, 0.06],
+	["Bip R Forearm", "Bip R Hand", 0.054, 0.034],
+	["Bip L Thigh", "Bip L Calf", 0.105, 0.08],
+	["Bip L Calf", "Bip L Foot", 0.065, 0.04],
+	["Bip R Thigh", "Bip R Calf", 0.105, 0.08],
+	["Bip R Calf", "Bip R Foot", 0.065, 0.04],
 ]
-const ARM_UPPER_RADIUS_M: float = 0.045
-const ARM_LOWER_RADIUS_M: float = 0.035
-const LEG_UPPER_RADIUS_M: float = 0.075
-const LEG_LOWER_RADIUS_M: float = 0.045
+const ARM_RADII: PackedFloat32Array = [0.078, 0.06, 0.054, 0.034]
+const LEG_RADII: PackedFloat32Array = [0.105, 0.08, 0.065, 0.04]
 ## Share of the two radii that must stay between the axes.
 const SQUEEZE: float = 0.8
 ## Against another limb each side takes half; a trunk does not give way.
@@ -42,34 +42,50 @@ const MAX_PUSH_M: float = 0.12
 
 
 static func capsules_of(rig: FighterRig) -> Array:
-	## [from, to, radius, is a limb] of every body segment, in world space.
+	## [from, to, radius at from, is a limb, radius at to] of every body part,
+	## in world space: the trunk as the spheres of TrunkContact (it is 0.21 to
+	## 0.25 m half wide; a single 0.11 m capsule let thighs sink into the
+	## other's hips) and the limb segments as tapered capsules.
 	var capsules: Array = []
+	for sphere: Vector4 in TrunkContact.spheres_of(rig):
+		var centre: Vector3 = Vector3(sphere.x, sphere.y, sphere.z)
+		capsules.append([centre, centre + Vector3(0.0, 0.001, 0.0), sphere.w, false, sphere.w])
 	for part: Array in SEGMENTS:
 		capsules.append(
 			[
 				rig.get_bone_world_position(part[0]),
 				rig.get_bone_world_position(part[1]),
 				part[2],
+				true,
 				part[3]
 			]
 		)
 	return capsules
 
 
-static func segment_push(from: Vector3, to: Vector3, radius: float, capsule: Array) -> Array:
+static func segment_push(
+	from: Vector3, to: Vector3, radius_from: float, radius_to: float, capsule: Array
+) -> Array:
 	## [push, where]: the move that frees the segment from one capsule and the
 	## place of the contact along it (0 at `from`, 1 at `to`). Zero when apart.
-	## Example: a forearm crossing a calf 2 cm from its axis is pushed 2.4 cm
-	## straight away from that axis (half of the 4.8 cm, the calf takes the rest).
+	## Both parts taper: each radius is read where the two axes come closest.
+	## Example: a forearm crossing a calf 2 cm from its axis is pushed straight
+	## away from that axis by half of what is missing (the calf takes the rest).
 	var nearest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(
 		from, to, capsule[0], capsule[1]
 	)
 	var away: Vector3 = nearest[0] - nearest[1]
-	var depth: float = (radius + float(capsule[2])) * SQUEEZE - away.length()
+	var where: float = from.distance_to(nearest[0]) / maxf(from.distance_to(to), 0.0001)
+	var along: float = (
+		(capsule[0] as Vector3).distance_to(nearest[1])
+		/ maxf((capsule[0] as Vector3).distance_to(capsule[1]), 0.0001)
+	)
+	var own: float = lerpf(radius_from, radius_to, clampf(where, 0.0, 1.0))
+	var other: float = lerpf(float(capsule[2]), float(capsule[4]), clampf(along, 0.0, 1.0))
+	var depth: float = (own + other) * SQUEEZE - away.length()
 	if depth <= 0.0 or away.length() < 0.0001:
 		return [Vector3.ZERO, 0.0]
 	var share: float = LIMB_SHARE if bool(capsule[3]) else 1.0
-	var where: float = from.distance_to(nearest[0]) / maxf(from.distance_to(to), 0.0001)
 	return [away.normalized() * depth * share, where]
 
 
@@ -78,13 +94,14 @@ static func limb_pushes(
 ) -> Array[Vector3]:
 	## [middle joint push, end joint push] that free both segments of one limb.
 	## The root joint (shoulder, hip) stays: only the elbow/knee and wrist/ankle move.
-	var upper_radius: float = ARM_UPPER_RADIUS_M if is_arm else LEG_UPPER_RADIUS_M
-	var lower_radius: float = ARM_LOWER_RADIUS_M if is_arm else LEG_LOWER_RADIUS_M
+	var radii: PackedFloat32Array = ARM_RADII if is_arm else LEG_RADII
 	var pushes: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 	for capsule: Array in capsules:
-		var upper: Array = segment_push(root, middle, upper_radius, capsule)
+		var upper: Array = segment_push(root, middle, radii[0], radii[1], capsule)
 		pushes[0] += (upper[0] as Vector3) / maxf(float(upper[1]), MIN_LEVER)
-		var lower: Array = segment_push(middle + pushes[0], end + pushes[1], lower_radius, capsule)
+		var lower: Array = segment_push(
+			middle + pushes[0], end + pushes[1], radii[2], radii[3], capsule
+		)
 		var where: float = float(lower[1])
 		var spread: float = (1.0 - where) * (1.0 - where) + where * where
 		pushes[0] += (lower[0] as Vector3) * (1.0 - where) / spread

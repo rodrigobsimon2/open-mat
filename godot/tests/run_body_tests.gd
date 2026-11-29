@@ -20,6 +20,7 @@ func _run() -> void:
 	_test_twist_bones_on_rig()
 	_test_hand_poses()
 	_test_limb_depenetration()
+	_test_trunk_contact()
 	_test_segment_contact()
 	_test_twist_restore()
 	_test_shadow_budget()
@@ -168,25 +169,37 @@ func _test_limb_depenetration() -> void:
 		rig.play_clip("AA000_00_A", true, 0.0)
 		rig.advance_pose(0.1)
 	var wrist_before: Vector3 = mover.get_bone_world_position("Bip L Hand")
-	var shoulder_before: Vector3 = mover.get_bone_world_position("Bip L UpperArm")
 	var forearm_m: float = mover.get_bone_world_position("Bip L Forearm").distance_to(wrist_before)
-	other.global_position += wrist_before - other.get_bone_world_position("Bip Spine1") + Vector3(0.05, 0.0, 0.0)
+	# The other fighter's flank overlaps the wrist by a few centimetres.
+	other.global_position += wrist_before - other.get_bone_world_position("Bip Spine1") + Vector3(0.14, 0.0, 0.0)
 	var contact: LimbDepenetration = LimbDepenetration.new()
 	for _frame: int in range(30):
 		contact.restore()
 		contact.apply(mover, other, 1.0 / 60.0)
-	var trunk: Array = LimbDepenetration._trunk_capsules(other)
 	var wrist_after: Vector3 = mover.get_bone_world_position("Bip L Hand")
-	_expect(
-		LimbDepenetration.push_out(wrist_after, LimbDepenetration.JOINT_RADIUS_M, trunk).length() < 0.01,
-		"the wrist ends outside the other trunk (moved %.2f m)" % wrist_after.distance_to(wrist_before)
+	var left: Array[Vector3] = SegmentContact.limb_pushes(
+		mover.get_bone_world_position("Bip L UpperArm"),
+		mover.get_bone_world_position("Bip L Forearm"),
+		wrist_after,
+		true,
+		SegmentContact.capsules_of(other)
 	)
-	_expect(wrist_after.distance_to(wrist_before) > 0.05, "it really was inside before")
-	_expect(mover.get_bone_world_position("Bip L UpperArm").distance_to(shoulder_before) < 0.001, "the shoulder stays put")
+	_expect(
+		left[0].length() + left[1].length() < 0.03,
+		"the arm ends outside the other body (%.3f m still asked, wrist moved %.2f m)" % [left[0].length() + left[1].length(), wrist_after.distance_to(wrist_before)]
+	)
+	_expect(wrist_after.distance_to(wrist_before) > 0.02, "it really was inside before")
 	_expect(
 		absf(mover.get_bone_world_position("Bip L Forearm").distance_to(wrist_after) - forearm_m) < 0.002,
 		"the forearm keeps its length"
 	)
+	# Regression (29/11/2026): with both the trunk pin and the limb push turning
+	# the same bones, restore must give back the clip's pose exactly.
+	other.global_position = mover.global_position + Vector3(0.22, 0.0, 0.0)
+	for _frame: int in range(10):
+		contact.restore()
+		contact.apply(mover, other, 1.0 / 60.0)
+	_expect(contact.trunk_push.length() > 0.01, "two trunks standing inside each other are moved apart (%.3f m)" % contact.trunk_push.length())
 	contact.restore()
 	_expect(mover.get_bone_world_position("Bip L Hand").distance_to(wrist_before) < 0.001, "restore gives back the clip's pose")
 	mover.free()
@@ -241,7 +254,7 @@ func _test_cylinder_collision() -> void:
 	for rig: FighterRig in [slow_a, slow_b]:
 		root.add_child(rig)
 		rig.setup(Color.WHITE)
-	slow_b.global_position = Vector3(0.2, 0.0, 0.0)
+	slow_b.global_position = Vector3(0.14, 0.0, 0.0)
 	var before: float = slow_a.global_position.distance_to(slow_b.global_position)
 	var moved: float = FighterSeparation.resolve(slow_a, slow_b, true, 0.02)
 	_expect(is_equal_approx(moved, 0.02), "a capped separation moves the pair 2 cm in the frame (%.3f m)" % moved)
@@ -327,10 +340,35 @@ func _test_render_budget() -> void:
 	holder.free()
 
 
+func _test_trunk_contact() -> void:
+	var one: Array[Vector4] = [Vector4(0.0, 0.0, 0.0, 0.1)]
+	var near: Array[Vector4] = [Vector4(-0.1, 0.0, 0.0, 0.1)]
+	var push: Vector3 = TrunkContact.separation(one, near)
+	_expect(push.is_equal_approx(Vector3(0.06, 0.0, 0.0)), "two overlapping trunk spheres ask for the missing distance (%s)" % push)
+	var far: Array[Vector4] = [Vector4(-0.5, 0.0, 0.0, 0.1)]
+	_expect(TrunkContact.separation(one, far) == Vector3.ZERO, "trunks apart are left alone")
+	var deep: Array[Vector4] = [Vector4(-0.001, 0.0, 0.0, 0.3)]
+	_expect(TrunkContact.separation(one, deep).length() <= TrunkContact.MAX_SEPARATION_M + 0.0001, "the separation is capped")
+	var parts: Array[Vector3] = TrunkContact.shares(Vector3(0.0, 0.1, 0.0), 0.6, 0.2)
+	_expect(parts[0].is_equal_approx(Vector3(0.0, 0.1, 0.0)) and parts[1] == Vector3.ZERO, "the fighter lying on the mat is not pushed down into it")
+	parts = TrunkContact.shares(Vector3(0.1, 0.0, 0.0), 0.3, 0.3)
+	_expect(parts[0].is_equal_approx(Vector3(0.05, 0.0, 0.0)) and parts[1].is_equal_approx(Vector3(-0.05, 0.0, 0.0)), "sideways each takes half")
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	var spheres: Array[Vector4] = TrunkContact.spheres_of(rig)
+	_expect(spheres.size() == 12, "hips, waist, chest, shoulders, neck and head (%d spheres)" % spheres.size())
+	var widest: float = 0.0
+	for sphere: Vector4 in spheres:
+		widest = maxf(widest, absf(sphere.x - rig.global_position.x) + sphere.w)
+	_expect(widest > 0.2 and widest < 0.3, "the row is as wide as the dressed trunk (%.2f m half width)" % widest)
+	rig.free()
+
+
 func _test_segment_contact() -> void:
-	var calf: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.045, true]
+	var calf: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.045, true, 0.045]
 	var crossing: Array = SegmentContact.segment_push(
-		Vector3(-0.2, 0.02, 0.0), Vector3(0.2, 0.02, 0.0), 0.035, calf
+		Vector3(-0.2, 0.02, 0.0), Vector3(0.2, 0.02, 0.0), 0.035, 0.035, calf
 	)
 	var wanted: float = ((0.035 + 0.045) * SegmentContact.SQUEEZE - 0.02) * SegmentContact.LIMB_SHARE
 	_expect(
@@ -338,15 +376,22 @@ func _test_segment_contact() -> void:
 		"a forearm crossing a calf takes half of the way out, straight off its axis (%s)" % crossing[0]
 	)
 	_expect(is_equal_approx(float(crossing[1]), 0.5), "the contact is found in the middle of the forearm")
-	var trunk: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.11, false]
+	var trunk: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.11, false, 0.11]
 	var against_trunk: Array = SegmentContact.segment_push(
-		Vector3(-0.2, 0.05, 0.0), Vector3(0.2, 0.05, 0.0), 0.035, trunk
+		Vector3(-0.2, 0.05, 0.0), Vector3(0.2, 0.05, 0.0), 0.035, 0.035, trunk
 	)
 	_expect(
 		is_equal_approx((against_trunk[0] as Vector3).y, (0.035 + 0.11) * SegmentContact.SQUEEZE - 0.05),
 		"a trunk does not give way: the limb takes the whole push"
 	)
-	var apart: Array = SegmentContact.segment_push(Vector3(-0.2, 0.3, 0.0), Vector3(0.2, 0.3, 0.0), 0.035, calf)
+	var tapered: Array = SegmentContact.segment_push(
+		Vector3(-0.2, 0.05, 0.0), Vector3(0.2, 0.05, 0.0), 0.08, 0.04, trunk
+	)
+	_expect(
+		is_equal_approx((tapered[0] as Vector3).y, (0.06 + 0.11) * SegmentContact.SQUEEZE - 0.05),
+		"a tapering limb uses its thickness at the place of contact"
+	)
+	var apart: Array = SegmentContact.segment_push(Vector3(-0.2, 0.3, 0.0), Vector3(0.2, 0.3, 0.0), 0.035, 0.035, calf)
 	_expect(apart[0] == Vector3.ZERO, "segments that do not touch are left alone")
 	var root_joint: Vector3 = Vector3(-0.3, 0.02, 0.0)
 	var pushes: Array[Vector3] = SegmentContact.limb_pushes(
@@ -366,8 +411,9 @@ func _test_segment_contact() -> void:
 	root.add_child(rig)
 	rig.setup(Color.WHITE)
 	var capsules: Array = SegmentContact.capsules_of(rig)
-	_expect(capsules.size() == SegmentContact.SEGMENTS.size(), "one capsule per body segment")
-	_expect(not bool(capsules[0][3]) and bool(capsules[3][3]), "trunk and limb segments are told apart")
+	var trunk_parts: int = TrunkContact.spheres_of(rig).size()
+	_expect(capsules.size() == trunk_parts + 8, "the trunk spheres plus eight limb segments (%d)" % capsules.size())
+	_expect(not bool(capsules[0][3]) and bool(capsules[trunk_parts][3]), "trunk and limb parts are told apart")
 	rig.free()
 
 
@@ -447,7 +493,7 @@ func _test_arena() -> void:
 		"no physics sensors per bone (contact spheres are bone-space data)"
 	)
 	# Standing apart (unlinked): cylinder collision enforces 2 * BODY_RADIUS_M (0.80 m).
-	arena.fighter_b.global_position = arena.fighter_a.global_position + Vector3(0.2, 0.0, 0.0)
+	arena.fighter_b.global_position = arena.fighter_a.global_position + Vector3(0.14, 0.0, 0.0)
 	for _i: int in range(5):
 		await physics_frame
 	var stand_dist: float = FighterSeparation.center_for(arena.fighter_a).distance_to(

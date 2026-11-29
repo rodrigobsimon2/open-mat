@@ -376,7 +376,50 @@ deles no clipe original:
 Maior deslocamento de junta por quadro no fim das finalizações: de 15–37 cm
 para 6–12 cm (lado canônico e espelhado).
 
-**Tronco contra tronco: decisão de não tratar.** Medido nas entradas: o que
+**Revisto depois do terceiro teste do operador (29/11/2026: mata-leão,
+triângulos e cem quilos "ainda atravessam"; "não poupe GPU ou CPU").**
+
+Medido na malha vestida dos lutadores da arena (pose de repouso):
+
+| Parte | Tamanho real | O que o resolvedor usava |
+| --- | --- | --- |
+| Tronco na altura do quadril | 0,21 m de meia largura, 0,13–0,15 m de profundidade | cápsula de 0,11 m no eixo |
+| Tronco no peito | 0,25 m de meia largura | cápsula de 0,12 m |
+| Coxa | 0,109 m de raio perto do quadril, 0,079 perto do joelho | 0,075 m |
+| Canela | 0,065 a 0,039 m | 0,045 m |
+| Braço | 0,082 a 0,059 m | 0,045 m |
+| Antebraço | 0,056 a 0,031 m | 0,035 m |
+
+Com os tamanhos antigos o resolvedor não via o que o olho vê: no mata-leão as
+coxas do atacante entravam no quadril do outro com sobreposição "zero".
+
+**Aplicado:**
+- `TrunkContact` (`godot/arena/trunk_contact.gd`): o tronco é uma fileira de 12
+  esferas ajustada à malha (quadris, cintura, peito, ombros, pescoço e
+  cabeça). Quando as duas fileiras se sobrepõem além de 20%, os dois troncos se
+  afastam metade cada um (o que está deitado não é empurrado para dentro do
+  tatame) e os braços e pernas são refeitos para que mãos e pés fiquem onde o
+  clipe os pôs: as pegadas e os pés no tatame não escorregam;
+- `SegmentContact`: os membros desviam dessas esferas e têm o raio medido,
+  afinando do começo ao fim de cada segmento;
+- `LimbDepenetration.restore` desfaz as rotações na ordem inversa (com o tronco
+  e o membro girando o mesmo osso, a emenda do loop pegava uma pose meio
+  restaurada: salto de 33 cm na mão, medido e coberto por teste).
+
+| Posição segurada | Sobreposição dos troncos antes | Depois | Mãos e pés fora do lugar do clipe |
+| --- | --- | --- | --- |
+| Estrangulamento norte-sul | 10,3 cm | 4,4 cm | até 5,5 cm |
+| Katagatame da montada | 9,3 cm | 4,1 cm | até 3,4 cm |
+| Kimura da meia-guarda | 8,4 cm | 4,3 cm | até 2,9 cm |
+| Kimura do cem quilos | 8,2 cm | 4,0 cm | até 1,9 cm |
+
+Varredura depois da mudança: 31 posições × 2 lados com no máximo 2,6 cm por
+quadro; 476 rotas sem salto novo.
+
+**Protótipo, não o original:** o original desliga a colisão de corpo em ações
+em par (parágrafo seguinte). Isto vai além dele a pedido do operador.
+
+**Tronco contra tronco: decisão anterior (substituída pelo parágrafo acima).** Medido nas entradas: o que
 resta é o quadril do atacante dentro do peito do outro (omoplata: 15 cm por
 26 quadros; coxa contra peito 14 cm por 29 quadros, consequência do mesmo
 quadril). Separar isso exige deslocar um lutador inteiro ou dobrar a coluna, e

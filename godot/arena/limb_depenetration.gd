@@ -40,6 +40,7 @@ const TRUNK: Array = [
 ]
 const JOINT_RADIUS_M: float = 0.038
 const MIN_PUSH_M: float = 0.002
+const ROOT_BONE: String = "Bip"
 ## Deepest correction of one joint: beyond it the clip itself is off.
 const MAX_PUSH_M: float = 0.2
 ## Share of the remaining correction taken per 60 Hz frame.
@@ -50,6 +51,10 @@ var _pushes: Dictionary = {}
 ## not sampled again, so the push has to be undone before the next frame or it
 ## would pile up (and the twist bones would read it as the clip's own pose).
 var _turned: Array = []
+## [skeleton, bone, position] of every root bone moved this frame.
+var _moved: Array = []
+## Separation of the two trunks in use (eased), first fighter relative to the second.
+var trunk_push: Vector3 = Vector3.ZERO
 
 
 static func exempt_limbs(events: Array, frame: float) -> Vector2i:
@@ -110,19 +115,77 @@ static func bend(
 
 
 func restore() -> void:
-	for entry: Array in _turned:
+	# Newest first: a bone turned twice in a frame (pinned, then pushed) must end
+	# on the rotation it had before the first turn. In the other order the loop
+	# seam captured a half-restored pose and the hand jumped 33 cm (29/11/2026).
+	for at: int in range(_turned.size() - 1, -1, -1):
+		var entry: Array = _turned[at]
 		if is_instance_valid(entry[0]):
 			(entry[0] as Skeleton3D).set_bone_pose_rotation(entry[1], entry[2])
 	_turned.clear()
+	for entry: Array in _moved:
+		if is_instance_valid(entry[0]):
+			(entry[0] as Skeleton3D).set_bone_pose_position(entry[1], entry[2])
+	_moved.clear()
 
 
 func apply(first: FighterRig, second: FighterRig, delta: float) -> void:
 	# Both bodies are read before either is moved: two crossing limbs then give
 	# way by the same half each.
+	_separate_trunks(first, second, delta)
 	var first_body: Array = SegmentContact.capsules_of(first)
 	var second_body: Array = SegmentContact.capsules_of(second)
 	_free_limbs(first, second, second_body, delta)
 	_free_limbs(second, first, first_body, delta)
+
+
+func _separate_trunks(first: FighterRig, second: FighterRig, delta: float) -> void:
+	## Move both trunks out of each other (TrunkContact) and keep every hand and
+	## foot where the clip had it, so grips and feet on the mat do not slide.
+	var wanted: Vector3 = TrunkContact.separation(
+		TrunkContact.spheres_of(first), TrunkContact.spheres_of(second)
+	)
+	var ease: float = 1.0 - pow(1.0 - EASE_PER_FRAME, maxf(delta, 0.0) * 60.0)
+	trunk_push = trunk_push.lerp(wanted, ease)
+	if trunk_push.length() < MIN_PUSH_M:
+		return
+	var parts: Array[Vector3] = TrunkContact.shares(
+		trunk_push, first.get_pelvis_world_position().y, second.get_pelvis_world_position().y
+	)
+	_shift_trunk(first, parts[0])
+	_shift_trunk(second, parts[1])
+
+
+func _shift_trunk(rig: FighterRig, offset: Vector3) -> void:
+	if offset.length() < 0.0005:
+		return
+	var ends: Array[Vector3] = []
+	for names: Array in LIMBS:
+		ends.append(rig.get_bone_world_position(names[2]))
+	var skeleton: Skeleton3D = rig.skeleton
+	var root: int = skeleton.find_bone(ROOT_BONE)
+	var parent: int = skeleton.get_bone_parent(root)
+	var frame: Basis = skeleton.global_basis
+	if parent >= 0:
+		frame *= skeleton.get_bone_global_pose(parent).basis
+	_moved.append([skeleton, root, skeleton.get_bone_pose_position(root)])
+	skeleton.set_bone_pose_position(
+		root, skeleton.get_bone_pose_position(root) + frame.inverse() * offset
+	)
+	for index: int in range(LIMBS.size()):
+		_pin_limb(rig, LIMBS[index], ends[index], offset)
+
+
+func _pin_limb(rig: FighterRig, names: Array, target: Vector3, offset: Vector3) -> void:
+	## After the trunk moved by `offset`, bend the limb so its end is back on `target`.
+	var root: Vector3 = rig.get_bone_world_position(names[0])
+	var middle: Vector3 = rig.get_bone_world_position(names[1])
+	var end: Vector3 = rig.get_bone_world_position(names[2])
+	var joint: Vector3 = bend(
+		root, middle - offset * 0.5, target, root.distance_to(middle), middle.distance_to(end)
+	)
+	_turn(rig, names[0], middle - root, joint - root)
+	_turn(rig, names[1], rig.get_bone_world_position(names[2]) - joint, target - joint)
 
 
 func _free_limbs(mover: FighterRig, other: FighterRig, body: Array, delta: float) -> void:
