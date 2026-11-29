@@ -23,20 +23,16 @@ enum Phase { IDLE, STOPPAGE, SEPARATE, CELEBRATE, REPLAY, ANNOUNCE, DONE }
 
 const LIBRARY_PATH: String = "res://assets/motion_extra/ceremony.res"
 const REACTION_BLEND_SEC: float = 0.3
-## Hold the finish and the tap before he separates them (operator 28/11/2026:
-## "they split apart right away").
-const STOP_SECONDS: float = 2.1
+## The finish and the tap are held for the length of the tap clip before the
+## cut (operator 28/11/2026: "they split apart right away").
+const STOP_SECONDS_MIN: float = 1.5
+const STOP_SECONDS_MAX: float = 4.5
 const DECISION_STOP_SECONDS: float = 0.6
 ## Separate anyway if the referee has not reached the fighters by then.
 const STOP_TIMEOUT_SEC: float = 6.0
 const SEPARATE_BLEND_SEC: float = 0.9
-## The winner gets up this far from the fighter on the ground (prototype: clear
-## of the two 0.4 m body cylinders).
-const STAND_CLEAR_M: float = 1.0
 ## Time up: the walk-away clips last 8-10 s; the line-up cuts in earlier.
 const WALK_AWAY_MAX_SEC: float = 4.5
-## The referee waits this far to the side of the line between the fighters.
-const REFEREE_ASIDE_M: float = 1.15
 const CELEBRATION_MAX_SEC: float = 7.0
 const REPLAY_BEFORE_SEC: float = 4.0
 const REPLAY_AFTER_SEC: float = 1.5
@@ -50,6 +46,9 @@ const REPLAY_TURN_RAD_PER_SEC: float = 0.25
 const LINEUP_BACK_M: float = 0.25
 const LINEUP_FRONT_M: float = 0.55
 const HELD_SIDE_M: float = 0.72
+## The winner stands shoulder to shoulder with him: from 0.72 m the referee
+## cannot reach above the winner's shoulder and the raised arm bent sideways.
+const WINNER_SIDE_M: float = 0.56
 ## A draw: nobody is held, they stand wider.
 const LINEUP_SIDE_M: float = 0.9
 const ANNOUNCE_DELAY_SEC: float = 1.2
@@ -62,13 +61,15 @@ var phase: Phase = Phase.IDLE
 var elapsed: float = 0.0
 var recorder: ReplayRecorder = ReplayRecorder.new()
 var celebration: String = ""
-## What the loser plays ("" = he stays down where he tapped).
+## What the loser plays after the cut.
 var loser_clip: String = ""
 var announce_clip: String = ""
 var replay_camera: Camera3D
 var announce_camera: Camera3D
 var banner: CanvasLayer
 var hand_raise: WinnerHandRaise
+var cut: SceneCut
+var winner_camera: WinnerCamera
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _was_finished: bool = false
 var _since_finish: float = 0.0
@@ -97,6 +98,8 @@ func _ready() -> void:
 	CinematicLens.apply(replay_camera, REPLAY_ORBIT_M)
 	CinematicLens.apply(announce_camera, ANNOUNCE_CAMERA_M)
 	hand_raise = WinnerHandRaise.create(self)
+	cut = SceneCut.create(self)
+	winner_camera = WinnerCamera.create(self)
 	banner = _make_banner()
 
 
@@ -166,6 +169,7 @@ func reset() -> void:
 	_since_finish = 0.0
 	banner.visible = false
 	hand_raise.end()
+	winner_camera.release()
 	if referee != null:
 		referee.rig.transform = Transform3D.IDENTITY
 		referee.release()
@@ -198,10 +202,19 @@ func _physics_process(delta: float) -> void:
 
 
 func _advance_stoppage() -> void:
-	var wait: float = STOP_SECONDS if arena.finish_method == "submission" else DECISION_STOP_SECONDS
+	var wait: float = DECISION_STOP_SECONDS
+	if arena.finish_method == "submission":
+		wait = stop_seconds(_clip_length(arena.fighter_a, arena.fighter_a.current_clip()))
 	var signalled: bool = referee == null or referee.stoppage_signalled()
 	if elapsed >= wait and (signalled or elapsed >= STOP_TIMEOUT_SEC):
 		_separate()
+
+
+static func stop_seconds(finish_clip_sec: float) -> float:
+	## The tap plays to its end and the cut follows: held longer, the fighters
+	## froze in the last frame of the tap (operator 29/11/2026: the loser "fica
+	## no chão jogado"). Example: stop_seconds(2.6) -> 2.6
+	return clampf(finish_clip_sec, STOP_SECONDS_MIN, STOP_SECONDS_MAX)
 
 
 func _advance_separate() -> void:
@@ -262,16 +275,34 @@ func _separate() -> void:
 
 
 func _winner_gets_up() -> void:
-	## Finish: only the winner stands, clear of the fighter left on the ground.
+	## Finish: a cut to both fighters standing, as in the original (its
+	## end-of-bout state only has standing actions). The winner lowers his guard
+	## (JB000/JB001) and the other backs away with his arms down, the action
+	## 0x82b9e800 draws for the fighter without a result mark (JB054-JB056).
 	var winner: FighterRig = _winner()
 	var down: Vector2 = _floor(_loser().get_pelvis_world_position())
-	var spot: Vector2 = clear_spot(_floor(winner.get_pelvis_world_position()), down)
-	var settle: String = PostBoutClips.SETTLE_CLIPS[_rng.randi_range(0, PostBoutClips.SETTLE_CLIPS.size() - 1)]
-	loser_clip = ""
-	_stand_up(winner, spot, down - spot, settle)
+	var spot: Vector2 = PostBoutSpots.clear_spot(_floor(winner.get_pelvis_world_position()), down)
+	var away: Vector2 = PostBoutSpots.loser_spot(spot, down)
+	var settle: String = PostBoutClips.SETTLE_CLIPS[_rng.randi_range(
+		0, PostBoutClips.SETTLE_CLIPS.size() - 1
+	)]
+	var facing: Transform3D = Transform3D(
+		Basis(Vector3.UP, atan2((spot - away).x, (spot - away).y)), Vector3(away.x, 0.0, away.y)
+	)
+	loser_clip = PostBoutClips.choose_clear(
+		facing, spot, PostBoutClips.WALK_AWAY_CLIPS, PostBoutClips.WAIT_CLIPS[1], _rng
+	)
+	_stand_in_line(winner, spot, away - spot, settle, false)
+	_stand_in_line(_loser(), away, spot - away, loser_clip, false)
 	_separate_seconds = _clip_length(winner, settle)
+	var aside: Vector2 = PostBoutSpots.aside_spot(
+		spot, away, _floor(arena.fight_camera.global_position)
+	)
 	if referee != null:
-		referee.stand_at(aside_spot(spot, down, _floor(referee.global_position)))
+		aside = PostBoutSpots.aside_spot(spot, away, _floor(referee.global_position))
+		referee.stand_at(aside)
+	winner_camera.frame(winner, _loser(), Vector3(aside.x, 0.0, aside.y))
+	cut.dip()
 
 
 func _both_walk_away() -> void:
@@ -283,7 +314,7 @@ func _both_walk_away() -> void:
 	_walk_away(arena.fighter_b, b, -axis, a, first)
 	_separate_seconds = WALK_AWAY_MAX_SEC
 	if referee != null:
-		referee.stand_at(aside_spot(a, b, _floor(referee.global_position)))
+		referee.stand_at(PostBoutSpots.aside_spot(a, b, _floor(referee.global_position)))
 
 
 func _walk_away(
@@ -296,30 +327,14 @@ func _walk_away(
 	for clip: String in PostBoutClips.WALK_AWAY_CLIPS:
 		if clip != taken:
 			pool.append(clip)
-	var fallback: String = PostBoutClips.WAIT_CLIPS[1] if taken == PostBoutClips.WAIT_CLIPS[0] else PostBoutClips.WAIT_CLIPS[0]
+	var fallback: String = (
+		PostBoutClips.WAIT_CLIPS[1]
+		if taken == PostBoutClips.WAIT_CLIPS[0]
+		else PostBoutClips.WAIT_CLIPS[0]
+	)
 	var clip: String = PostBoutClips.choose_clear(frame, other, pool, fallback, _rng)
 	_stand_up(rig, spot, facing, clip)
 	return clip
-
-
-static func clear_spot(standing: Vector2, down: Vector2) -> Vector2:
-	## Where the winner stands up: on his side, at least STAND_CLEAR_M from the
-	## fighter on the ground. Example: clear_spot(Vector2(0.3, 0), Vector2.ZERO) -> (1, 0)
-	var away: Vector2 = standing - down
-	if away.length() < 0.05:
-		away = Vector2.RIGHT
-	return down + away.normalized() * maxf(away.length(), STAND_CLEAR_M)
-
-
-static func aside_spot(a: Vector2, b: Vector2, referee_floor: Vector2) -> Vector2:
-	## REFEREE_ASIDE_M off the middle of the fighters' line, on the side he is
-	## already on (he must not cross between them while they step back).
-	## Example: aside_spot(Vector2(-1, 0), Vector2(1, 0), Vector2(0, 2)) -> (0, 1.15)
-	var axis: Vector2 = (b - a).normalized() if a.distance_to(b) > 0.01 else Vector2.RIGHT
-	var perpendicular: Vector2 = Vector2(-axis.y, axis.x)
-	var middle: Vector2 = (a + b) * 0.5
-	var side: float = 1.0 if (referee_floor - middle).dot(perpendicular) >= 0.0 else -1.0
-	return middle + perpendicular * side * REFEREE_ASIDE_M
 
 
 func _stand_up(rig: FighterRig, spot: Vector2, facing: Vector2, clip: String) -> void:
@@ -342,7 +357,14 @@ func _celebrate() -> void:
 	## while the other fighter plays JB100.
 	var winner: FighterRig = _winner()
 	var submission: bool = arena.finish_method == "submission"
-	var pool: PackedStringArray = PostBoutClips.SUBMISSION_CELEBRATIONS if submission else PostBoutClips.DECISION_CELEBRATIONS
+	var pool: PackedStringArray = PostBoutClips.without(
+		(
+			PostBoutClips.SUBMISSION_CELEBRATIONS
+			if submission
+			else PostBoutClips.DECISION_CELEBRATIONS
+		),
+		loser_clip
+	)
 	celebration = PostBoutClips.choose_clear(
 		winner.global_transform, _floor(_loser().get_pelvis_world_position()), pool, pool[0], _rng
 	)
@@ -425,15 +447,20 @@ func _camera_direction() -> Vector2:
 func _line_up(toward_camera: Vector2) -> void:
 	## Both wait in the original JB050 pair (actions 902/903).
 	var left: Vector2 = Vector2(toward_camera.y, -toward_camera.x)  # referee +X (his left)
-	var side: Vector2 = left * (LINEUP_SIDE_M if arena.finish_method == "draw" else HELD_SIDE_M)
+	var draw: bool = arena.finish_method == "draw"
 	var front: Vector2 = toward_camera * LINEUP_FRONT_M
-	_stand_in_line(_winner(), front + side, toward_camera, PostBoutClips.WAIT_CLIPS[0])
-	_stand_in_line(_loser(), front - side, toward_camera, PostBoutClips.WAIT_CLIPS[1])
+	var winner_side: Vector2 = left * (LINEUP_SIDE_M if draw else WINNER_SIDE_M)
+	var loser_side: Vector2 = left * (LINEUP_SIDE_M if draw else HELD_SIDE_M)
+	_stand_in_line(_winner(), front + winner_side, toward_camera, PostBoutClips.WAIT_CLIPS[0])
+	_stand_in_line(_loser(), front - loser_side, toward_camera, PostBoutClips.WAIT_CLIPS[1])
 
 
-static func _stand_in_line(rig: FighterRig, spot: Vector2, facing: Vector2, clip: String) -> void:
+static func _stand_in_line(
+	rig: FighterRig, spot: Vector2, facing: Vector2, clip: String, looped: bool = true
+) -> void:
+	## Put the fighter standing on `spot` in `clip`, with no blend (a cut).
 	_put(rig, spot, facing)
-	rig.crossfade_to(clip, true, 0.0)
+	rig.crossfade_to(clip, looped, 0.0)
 	rig.anim_player.seek(0.0, true)
 	rig.blend_from_world(rig.snapshot_world_pose(), 0.0)
 

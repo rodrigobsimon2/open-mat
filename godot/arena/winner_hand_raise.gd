@@ -26,7 +26,9 @@ const DEFAULT_WINDOW: Vector2 = Vector2(0.8, 3.6)
 const RAISE_RAMP_SEC: float = 0.45
 ## He takes the wrists just before the lift starts and lets go while lowering.
 const GRIP_LEAD_SEC: float = 0.3
-const RAISED_ABOVE_SHOULDERS_M: float = 0.4
+## The wrist ends this far above the fighter's shoulder (his arm is 0.53 m).
+const RAISED_ABOVE_SHOULDERS_M: float = 0.5
+const RAISED_TOWARDS_REFEREE_M: float = 0.08
 ## Keep the elbows slightly bent at full reach.
 const REACH_FRACTION: float = 0.96
 ## Palm centre along the hand bone, from the wrist towards the middle knuckle.
@@ -83,10 +85,20 @@ static func grip_weight(t: float, window: Vector2) -> float:
 static func raised_grip_point(
 	referee_shoulder: Vector3, fighter_shoulder: Vector3, reach_m: float
 ) -> Vector3:
-	## Above the midpoint of the two shoulders, pulled in to the referee's reach.
-	## Example: shoulders 0.3 m apart at 1.45 m -> 1.85 m high between them.
-	var point: Vector3 = referee_shoulder.lerp(fighter_shoulder, 0.5)
-	point.y = maxf(referee_shoulder.y, fighter_shoulder.y) + RAISED_ABOVE_SHOULDERS_M
+	## Where the referee holds the wrist at the top: straight above the
+	## fighter's own shoulder, a little towards the referee, so the fighter's
+	## arm goes up nearly straight. The first version aimed at the midpoint of
+	## the two shoulders and the arm bent sideways at the elbow (operator
+	## 29/11/2026: "braco torto"). Pulled in to the referee's reach.
+	## Example: shoulders 0.14 m apart at 1.45 m -> 1.95 m high, 0.06 m from his.
+	var towards: Vector3 = referee_shoulder - fighter_shoulder
+	towards.y = 0.0
+	towards = towards.normalized() if towards.length() > 0.001 else Vector3.ZERO
+	var point: Vector3 = (
+		fighter_shoulder
+		+ towards * RAISED_TOWARDS_REFEREE_M
+		+ Vector3(0.0, RAISED_ABOVE_SHOULDERS_M, 0.0)
+	)
 	var from_shoulder: Vector3 = point - referee_shoulder
 	if from_shoulder.length() <= reach_m:
 		return point

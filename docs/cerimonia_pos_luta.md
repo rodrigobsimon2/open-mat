@@ -254,3 +254,41 @@ fina logo acima de cada painel.
   vencedor à esquerda. Se for usado, a distância lateral precisa de outro
   valor, porque o passo dele vai 0,36 m para a direita.
 - Avaliar se a fonte livre basta ou se há o arquivo da fonte original.
+
+## Fim por finalização: corte para a cena em pé (29/11/2026)
+
+Reclamação do operador: a interrupção do juiz "ainda é mecânica", o perdedor
+"fica no chão jogado" e o braço erguido do vencedor sai "torto".
+
+**Observado no original** (REA `analysis/motion_assets/post_bout3_probe`,
+imagem base 0x82000000):
+
+- `0x82b9e800(lutador, param)`: com `param == 0` sorteia entre as ações
+  0x38f/0x390/0x391 (911 a 913 = `JB054`/`JB055`/`JB056`, recuar de braços
+  baixos), repetindo o sorteio enquanto coincidir com a do parceiro; com
+  `param != 0` usa 0x386/0x387 (902/903 = `JB050_00`/`JB050_01`).
+- `0x82b96218`: teste "tem marca de resultado" (campos +0xef0, +0xef8, +0xf00,
+  +0xf04, +0xf08, +0xf0c). `0x82c5ec60(lutador, modo)` grava `lutador+0x39d0`.
+- Os clipes de batida (`L?020`) duram de 1,5 a 4,5 s, terminam com os dois no
+  chão dentro da pegada e não têm cadeia de evento 223.
+- A família "I" de `common_9.mpc` (IA/IB/IC, 242 folhas) é toda em pé
+  (encarada, toque de luvas, tocos de 0,2 s).
+
+**Inferência:** o original não anima ninguém se levantando depois da
+finalização; ele corta da pegada no chão para uma cena em pé. A câmera dessa
+cena não foi decodificada.
+
+**Aplicado no protótipo:**
+
+| Antes | Agora |
+| --- | --- |
+| Batida segurada por 2,1 s fixos; o último quadro congelava | `BoutCeremony.stop_seconds`: dura o clipe de batida (1,5 a 4,5 s) |
+| Vencedor "derretia" do chão até ficar em pé em 0,9 s; perdedor ficava deitado | `SceneCut` (preto e volta em 0,35 s); os dois em pé, sem mistura de pose |
+| Perdedor sem clipe | `JB054`/`JB055`/`JB056` (ou `JB050_01` sem espaço), nunca o mesmo do vencedor (`PostBoutClips.without`) |
+| Câmera de luta | `WinnerCamera` ao lado do par, do lado oposto ao juiz (protótipo) |
+| Pulso erguido no meio dos dois ombros: cotovelo dobrado para o lado | Pulso 0,5 m acima do próprio ombro do vencedor, que fica a 0,56 m do juiz (`raised_grip_point`, `WINNER_SIDE_M`) |
+
+**Lacunas:** posições e câmera da cena em pé são de protótipo; o que o lutador
+executa enquanto o juiz segura o pulso não foi decodificado; o fim por tempo
+ainda usa a mistura de poses (`_stand_up`); validação visual do operador
+pendente.

@@ -72,8 +72,10 @@ func _test_celebration_choice() -> void:
 	var pool: PackedStringArray = PostBoutClips.SUBMISSION_CELEBRATIONS
 	_expect(pool.size() == 6 and pool[0] == "JB051_00_A", "finish pool = actions 908-913")
 	_expect(
-		PostBoutClips.DECISION_CELEBRATIONS.size() == 5
-		and not "JB152_00_A" in PostBoutClips.DECISION_CELEBRATIONS,
+		(
+			PostBoutClips.DECISION_CELEBRATIONS.size() == 5
+			and not "JB152_00_A" in PostBoutClips.DECISION_CELEBRATIONS
+		),
 		"decision pool = actions 914, 915, 917-919 (JB152 never picked)"
 	)
 	# Facing the wall from 3 m: backward-walking celebrations stay, forward ones too.
@@ -96,17 +98,23 @@ func _test_celebration_choice() -> void:
 		picked[PostBoutClips.choose_clear(back_to_wall, Vector2(5.0, 5.0), pool, pool[0], rng)] = true
 	_expect(not picked.has("JB056_00_A"), "3 m backward walk refused near the wall")
 	var cornered: String = PostBoutClips.choose_clear(
-		back_to_wall, Vector2(5.0, 5.0), PostBoutClips.WALK_AWAY_CLIPS, PostBoutClips.WAIT_CLIPS[0], rng
+		back_to_wall,
+		Vector2(5.0, 5.0),
+		PostBoutClips.WALK_AWAY_CLIPS,
+		PostBoutClips.WAIT_CLIPS[0],
+		rng
 	)
 	_expect(cornered == "JB050_00_A", "no room to walk away: wait in place (%s)" % cornered)
 	_expect(
-		BoutCeremony.clear_spot(Vector2(0.3, 0.0), Vector2.ZERO).is_equal_approx(
-			Vector2(BoutCeremony.STAND_CLEAR_M, 0.0)
+		PostBoutSpots.clear_spot(Vector2(0.3, 0.0), Vector2.ZERO).is_equal_approx(
+			Vector2(PostBoutSpots.STAND_CLEAR_M, 0.0)
 		),
 		"the winner gets up clear of the fighter on the ground"
 	)
 	_expect(
-		BoutCeremony.clear_spot(Vector2(2.0, 0.0), Vector2.ZERO).is_equal_approx(Vector2(2.0, 0.0)),
+		PostBoutSpots.clear_spot(Vector2(2.0, 0.0), Vector2.ZERO).is_equal_approx(
+			Vector2(2.0, 0.0)
+		),
 		"already clear: he gets up where he is"
 	)
 
@@ -134,10 +142,22 @@ func _test_grip_geometry() -> void:
 	var referee_shoulder: Vector3 = Vector3(0.2, 1.45, 0.0)
 	var fighter_shoulder: Vector3 = Vector3(0.5, 1.47, 0.1)
 	var point: Vector3 = WinnerHandRaise.raised_grip_point(referee_shoulder, fighter_shoulder, 0.51)
-	_expect(is_equal_approx(point.x, 0.35), "grip between the two shoulders (%s)" % point)
 	_expect(
-		is_equal_approx(point.y, 1.47 + WinnerHandRaise.RAISED_ABOVE_SHOULDERS_M),
-		"grip above the higher shoulder"
+		point.distance_to(referee_shoulder) <= 0.5101,
+		"the grip stays within the referee's reach (%s)" % point
+	)
+	var close: Vector3 = WinnerHandRaise.raised_grip_point(
+		referee_shoulder, Vector3(0.34, 1.45, 0.0), 0.56
+	)
+	_expect(
+		(
+			is_equal_approx(close.x, 0.34 - WinnerHandRaise.RAISED_TOWARDS_REFEREE_M)
+			and is_equal_approx(close.y, 1.45 + WinnerHandRaise.RAISED_ABOVE_SHOULDERS_M)
+		),
+		(
+			"shoulder to shoulder: the wrist goes straight above the fighter's own shoulder (%s)"
+			% close
+		)
 	)
 	var far: Vector3 = WinnerHandRaise.raised_grip_point(
 		referee_shoulder, Vector3(1.6, 1.47, 0.0), 0.51
@@ -152,15 +172,15 @@ func _test_grip_geometry() -> void:
 func _test_aside_spot() -> void:
 	var a: Vector2 = Vector2(-1.0, 0.0)
 	var b: Vector2 = Vector2(1.0, 0.0)
-	var near: Vector2 = BoutCeremony.aside_spot(a, b, Vector2(0.3, 2.0))
+	var near: Vector2 = PostBoutSpots.aside_spot(a, b, Vector2(0.3, 2.0))
 	_expect(
-		near.is_equal_approx(Vector2(0.0, BoutCeremony.REFEREE_ASIDE_M)),
+		near.is_equal_approx(Vector2(0.0, PostBoutSpots.REFEREE_ASIDE_M)),
 		"referee waits beside the fighters' line (%s)" % near
 	)
-	var other: Vector2 = BoutCeremony.aside_spot(a, b, Vector2(0.0, -0.5))
+	var other: Vector2 = PostBoutSpots.aside_spot(a, b, Vector2(0.0, -0.5))
 	_expect(other.y < 0.0, "on the side he already is: never across the line")
 	_expect(
-		BoutCeremony.aside_spot(a, a, Vector2(0.0, 1.0)).is_finite(),
+		PostBoutSpots.aside_spot(a, a, Vector2(0.0, 1.0)).is_finite(),
 		"fighters on the same point still give a spot"
 	)
 
@@ -290,10 +310,72 @@ func _test_submission_ceremony() -> void:
 	)
 	_expect(hud_hidden_after_tap, "submission graphic cleared once they separate")
 	_expect(ceremony.celebration in PostBoutClips.SUBMISSION_CELEBRATIONS, "winner celebrated")
-	_expect(ceremony.loser_clip == "", "after a finish no clip stands the loser up")
+	# As in the original (0x82e41f80, 0x82b9e800): after the cut both stand, and
+	# the fighter who did not win backs away or waits (operator 29/11/2026: the
+	# loser "fica no chão jogado").
 	_expect(
-		loser_top_while_celebrating < 1.0,
-		"the loser stays down while the winner celebrates (head %.2f m)" % loser_top_while_celebrating
+		(
+			ceremony.loser_clip in PostBoutClips.WALK_AWAY_CLIPS
+			or ceremony.loser_clip in PostBoutClips.WAIT_CLIPS
+		),
+		"after the cut the loser backs away or waits on his feet (%s)" % ceremony.loser_clip
+	)
+	_expect(
+		loser_top_while_celebrating > 1.4,
+		(
+			"the loser is standing while the winner celebrates (head %.2f m)"
+			% loser_top_while_celebrating
+		)
+	)
+	_expect(
+		is_equal_approx(BoutCeremony.stop_seconds(2.6), 2.6),
+		"the tap plays to its end before the cut"
+	)
+	_expect(
+		is_equal_approx(BoutCeremony.stop_seconds(9.0), BoutCeremony.STOP_SECONDS_MAX),
+		"a long tap clip is capped"
+	)
+	_expect(
+		is_equal_approx(BoutCeremony.stop_seconds(0.2), BoutCeremony.STOP_SECONDS_MIN),
+		"a short one still gives the referee time"
+	)
+	_expect(
+		PostBoutSpots.loser_spot(Vector2(1.0, 0.0), Vector2.ZERO).is_equal_approx(
+			Vector2(1.0 - PostBoutSpots.LOSER_APART_M, 0.0)
+		),
+		"the loser stands on his own side of the winner"
+	)
+	_expect(
+		(
+			is_equal_approx(SceneCut.shade_alpha(SceneCut.FADE_IN_SEC), 1.0)
+			and is_zero_approx(SceneCut.shade_alpha(0.0))
+		),
+		"the cut is black at first and clear at the end"
+	)
+	_expect(not ceremony.cut.active(), "the cut has faded in by the end of the ceremony")
+	var other_way: Vector3 = WinnerCamera.spot(
+		Vector3.ZERO, Vector3(2.0, 0.0, 0.0), Vector3(1.0, 0.0, 1.0)
+	)
+	_expect(
+		other_way.z < 0.0,
+		"the winner's camera stands on the side away from the referee (%s)" % other_way
+	)
+	_expect(
+		PostBoutClips.without(PackedStringArray(["A", "B"]), "A") == PackedStringArray(["B"]),
+		"the two fighters never draw the same clip"
+	)
+	_expect(
+		ceremony.celebration != ceremony.loser_clip,
+		"winner and loser play different clips (%s)" % ceremony.celebration
+	)
+	var beside: Vector3 = WinnerCamera.spot(
+		Vector3.ZERO, Vector3(2.0, 0.0, 0.0), Vector3(1.0, 0.0, -1.0)
+	)
+	_expect(
+		beside.is_equal_approx(
+			Vector3(WinnerCamera.TOWARDS_OTHER_M, WinnerCamera.HEIGHT_M, WinnerCamera.DISTANCE_M)
+		),
+		"the winner's camera stands beside the pair, towards the other fighter (%s)" % beside
 	)
 	_expect(
 		winner_top_while_celebrating > 1.4,
@@ -321,8 +403,11 @@ func _test_submission_ceremony() -> void:
 		"the loser's wrist stays in his other palm (%.3f m)" % held.widest_loser_grip
 	)
 	_expect(
-		held.closest_bodies > 0.5,
-		"referee and winner do not stand inside each other (%.2f m)" % held.closest_bodies
+		held.closest_bodies > 0.42,
+		(
+			"referee and winner stand shoulder to shoulder, not inside each other (%.2f m)"
+			% held.closest_bodies
+		)
 	)
 	_expect(not ceremony.hand_raise.active(), "the wrists are released when the gesture ends")
 	arena.restart_bout()
@@ -362,7 +447,10 @@ func _test_decision_and_draw() -> void:
 				"decision winner celebrates (JB15x)"
 			)
 			_expect(
-				phases.find(BoutCeremony.Phase.ANNOUNCE) < phases.find(BoutCeremony.Phase.CELEBRATE),
+				(
+					phases.find(BoutCeremony.Phase.ANNOUNCE)
+					< phases.find(BoutCeremony.Phase.CELEBRATE)
+				),
 				"he celebrates after the announcement (%s)" % str(phases)
 			)
 			_expect(

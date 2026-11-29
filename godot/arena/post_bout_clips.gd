@@ -41,6 +41,16 @@ const CLIP_TRAVEL: Dictionary = {
 const WALL_MARGIN_M: float = 0.8
 
 
+static func without(pool: PackedStringArray, taken: String) -> PackedStringArray:
+	## The pool minus the clip the other fighter already plays: 0x82b9e800
+	## redraws until the two differ. Example: without(["A", "B"], "A") -> ["B"]
+	var left: PackedStringArray = PackedStringArray()
+	for clip: String in pool:
+		if clip != taken:
+			left.append(clip)
+	return left if not left.is_empty() else pool
+
+
 static func choose_clear(
 	frame: Transform3D,
 	other: Vector2,
