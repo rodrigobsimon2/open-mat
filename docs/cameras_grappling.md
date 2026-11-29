@@ -188,6 +188,27 @@ um lutador em pé, e o recuo faz o resto).
 **Aplicado em `GrapplingCamera`:** lente de 30° (`ORIGINAL_LENS_DEG`), distância
 base de 3,6 m e recuo de até 60% (`fitted_distance`) antes de abrir a lente.
 
+**Posição → conjunto (observado no arquivo, depois):**
+- tabela 0: cada registro é `(0, número, código, tipo)`. Tipo 1 (em pé: `A00`
+  quatro vezes com números 1 a 4, `O02` = 5, `N00`–`N02` = 1 a 3) usa as
+  tabelas 1/2; tipo 0 (chão: `B..`, `C..`, `G..` … com números até 82) usa as
+  tabelas 4/5;
+- o índice de cada tabela (`m` entradas de 8 bytes) é `(primeiro registro,
+  quantidade)` por número. Tabela 1: 0 → conjunto 0; 1 → conjuntos 1–2; 2 →
+  3–4; 3 → 5–6; 4 → 7–8; 5 a 9 → conjuntos 9 a 13. Ou seja, `A00` carrega
+  quatro pares (normal/aberto) e `0x82cd16a8` copia os quatro para a câmera;
+- tabela 4 (chão): de 1 a 6 câmeras candidatas por posição, registros de 23
+  floats como `(1, 1, 3, 0,24, 10, 40, 0,1, 120, 10, 0,25, 170, 1, 0 | 45 | 20
+  | −20, 5, …)`. `0x82cd3c20` escolhe uma delas (sorteio ou índice pedido).
+
+**Dúvida registrada sobre a lente:** os registros `0x82cd6200`–`0x82cd6270` e
+`0x82cd71e4`–`0x82cd71ec` confirmam que o campo 4 entra como ângulo em graus
+(`tan(campo4 × π/360)`) e que o campo 6 vai para `câmera+0x680`. Mas o par 1–2
+(o primeiro de `A00`) tem campo 4 = 10, que como lente não enquadra dois
+lutadores a 3,6 m. Ou a faixa em uso em pé é outra (pares 3–8, campo 4 = 30),
+ou `câmera+0x680` não é só a distância. A lente de 30° e os 3,6 m do protótipo
+valem como leitura mais provável, não como fato.
+
 **Altura (observado no vídeo do disco):** os primeiros 3 s de
 `DAT/mov/mode_hlr.wmv` mostram a câmera de luta em pé do original acima da
 cabeça dos lutadores, olhando para baixo, com o topo da grade na altura das
