@@ -191,36 +191,42 @@ soma um **alargamento** a `câmera+0x680`, com velocidade limitada
   floats como `(1, 1, 3, 0,24, 10, 40, 0,1, 120, 10, 0,25, 170, 1, 0 | 45 | 20
   | −20, 5, …)`. `0x82cd3c20` escolhe uma delas (sorteio ou índice pedido).
 
-**Medição no vídeo de jogo do disco** (`DAT/mov/mode_hlr.wmv`, quadro em 1,0 s,
-1280×720, luta em pé):
-- lutador da frente: 350 px de altura (cerca de 1,7 m em guarda) → 206 px/m;
-  poste da grade ao fundo: 185 px para 1,8 m → 103 px/m. O fundo está 2,0 vezes
-  mais longe que o lutador; com a grade 4,5 a 5 m atrás dele, a câmera fica a
-  **cerca de 4,7 m** do lutador;
-- 720 px a 206 px/m são 3,5 m de quadro a 4,7 m: **lente vertical de cerca de
-  40°**;
-- topo da grade 230 px acima do centro e pés do lutador 245 px abaixo: câmera a
-  **cerca de 3,5 m de altura, inclinada 23° para baixo**.
+**Medição no vídeo de jogo do disco.** Há dois trechos de luta em pé, e eles
+mostram câmeras diferentes:
 
-**Conclusão sobre a lente:** é o campo 6 (36 nos conjuntos normais, 60 nos
-abertos); os 40° medidos são os 36° mais um pouco de alargamento. O campo 4
-(30; 10 no par 1–2) é outro ângulo. **Correção:** a leitura intermediária deste
-dia (lente de 30° no campo 4 e 36 como distância de 3,6 m, com recuo da
-câmera) estava errada e foi desfeita.
+| Trecho | O que é | Lente vertical | Distância | Altura | Inclinação |
+| --- | --- | --- | --- | --- | --- |
+| `DAT/mov/mode_car.wmv`, 94–106 s, com o HUD ("STAND UP SPARRING") | **Câmera de jogo** | 36° (da tabela) | cerca de 3,2 m | cerca de 1,35 m | cerca de 6° para baixo |
+| `DAT/mov/mode_hlr.wmv`, 0–3 s, sem HUD (editor de melhores momentos) | Câmera de replay | cerca de 40° | cerca de 4,7 m | cerca de 3,5 m | cerca de 23° para baixo |
 
-**Aplicado em `GrapplingCamera`:** lente de 36° que abre quando o par não cabe
-(como o alargamento do original); câmera em pé a 4,7 m e 3,4 m de altura.
-Antes: 45–48° a 4,8 m e 3,2 m.
+Como foi medido na câmera de jogo (quadro em 99 s): os lutadores ocupam 82% da
+altura do quadro (1,7 m em guarda → quadro de 2,1 m; com 36° isso dá 3,2 m de
+distância); as cabeças aparecem cerca de 3,8° acima do topo da grade do fundo
+(a uns 8 m), o que põe a câmera a 1,35 m do chão; o horizonte fica um pouco
+acima do centro do quadro (6° de inclinação). A câmera fica de lado para a
+dupla, e os pés chegam à borda de baixo, atrás do HUD.
 
-**Altura (observado no vídeo do disco):** os primeiros 3 s de
-`DAT/mov/mode_hlr.wmv` mostram a câmera de luta em pé do original acima da
-cabeça dos lutadores, olhando para baixo, com o topo da grade na altura das
-cabeças. A altura mínima de 3 m do protótipo é coerente com isso e foi mantida.
+**Conclusão sobre a lente:** é o campo 6 de `sys/pcam_v3` (36 nos conjuntos
+normais, 60 nos abertos), com alargamento quando alguém sai das margens.
+**Correções deste dia:** duas leituras intermediárias foram desfeitas: lente de
+30° com recuo da câmera (campo 4 mal lido) e câmera alta a 4,7 m (medida no
+replay, não no jogo).
 
-**Lacunas:** altura e elevação da câmera do original não foram lidas no código (a do
-protótipo continua com mínimo de 3 m e dentro do octógono, regra herdada da
-arena com grade); as margens de tela e a velocidade do alargamento não foram
-portadas; a relação entre os 107 códigos de posição e os conjuntos também não.
+**Aplicado em `GrapplingCamera`:** em pé, no clinch e nas transições a câmera
+fica a 3,2 m, a 1,35 m de altura, com lente de 36°; a lente abre quando o par
+não cabe, com margens pequenas (6 cm em cima e embaixo, 15 cm dos lados),
+porque no original os lutadores vão de uma borda à outra. No chão sem câmera
+autoral: 2,8 m e 1,3 m (protótipo, na faixa das câmeras autorais). Quando as
+paredes seguram a câmera perto demais do par, ela sobe para manter a distância
+(`lifted`, regra de protótipo). Antes: 4,8 m, 3,2 m de altura mínima de 3 m e
+lente de 45–48°, que era o enquadramento do replay, não o do jogo.
+
+**Lacunas:** a altura e a inclinação vêm do vídeo, não do código; as margens de
+tela e a velocidade do alargamento do original não foram portadas; a relação
+entre os 107 códigos de posição e os conjuntos também não; com a câmera baixa o
+fundo do estúdio (escuro, com pouca plateia) aparece muito mais, e isso não foi
+tratado.
+
 
 **Lacunas:** qual alternativa o jogo escolhe e quando corta; as câmeras de
 clinch e quedas ainda não estão ligadas; `camera.mpc` e

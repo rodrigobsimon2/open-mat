@@ -23,23 +23,35 @@ const CATCH_UP_ORBIT_RAD_PER_SEC: float = 1.4
 const LEAD_SECONDS: float = 0.02
 const MAX_LEAD_SPEED_MPS: float = 0.8
 const CAGE_CLEARANCE_M: float = 0.45
-const MIN_CAMERA_HEIGHT_M: float = 3.0
+## The camera stays inside the walls, so it only has to clear the mat.
+const MIN_CAMERA_HEIGHT_M: float = 0.6
 const MAX_FOV_DEG: float = 78.0
-## Lens of the original fight camera. Two sources agree on it:
+## The original fight camera, from two sources:
 ## - sys/pcam_v3: field 6 of the camera parameter sets is 36 in the normal sets
-##   and 60 in the wide ones, and 0x82cd61e8 stores "field 6 + widening" in the
+##   and 60 in the wide ones, and 0x82cd61e8 keeps "field 6 + widening" in the
 ##   camera (the widening grows while a head, hand or foot leaves the margins);
-## - the gameplay footage on the disc (DAT/mov/mode_hlr.wmv, first seconds):
-##   measured from the fighters and the far fence, the standing camera is about
-##   4.7 m from the fighters, 3.5 m high, pitched 23 degrees down, with a
-##   vertical lens of about 40 degrees.
-## The prototype used 45 to 48 degrees (operator 29/11/2026: "as cameras nao
-## estao adaptadas com zoom"). A 30 degree lens with a pull-back was tried the
-## same day on a misreading of field 4 and dropped.
+## - gameplay with the HUD on in DAT/mov/mode_car.wmv (stand up sparring,
+##   94-106 s): the fighters fill about 82% of the frame height, their heads
+##   show above the far fence top and the horizon sits a little above the
+##   centre. With a 36 degree lens that is a camera about 3.2 m away, 1.35 m
+##   high and tilted 6 degrees down, side-on.
+## The prototype sat 3 m up and 4.8 m away with a 45-48 degree lens (operator
+## 29/11/2026: "as cameras nao estao adaptadas com zoom"). Two readings tried
+## the same day were dropped: a 30 degree lens with a pull-back (field 4
+## misread) and a high camera measured on mode_hlr.wmv, which is a replay.
 const ORIGINAL_LENS_DEG: float = 36.0
-## Standing distance and height measured on that footage.
-const STANDING_DISTANCE_M: float = 4.7
-const STANDING_HEIGHT_M: float = 3.4
+## Room kept around heads, hands and feet before the lens opens. In the
+## original gameplay the standing fighters reach from the bottom edge to just
+## under the top one, so the margins are small (they were 0.25 and 0.30 m plus
+## 12%, which opened the lens to about 47 degrees on a standing pair).
+const FRAME_MARGIN_UP_M: float = 0.06
+const FRAME_MARGIN_SIDE_M: float = 0.15
+const STANDING_DISTANCE_M: float = 3.2
+const STANDING_HEIGHT_M: float = 1.35
+## Ground positions without an authored camera: prototype values in the range
+## of the authored ground cameras (1.3 to 2.0 m high, 1 to 2.6 m away).
+const GROUND_DISTANCE_M: float = 2.8
+const GROUND_HEIGHT_M: float = 1.3
 
 
 class ShotParameters:
@@ -69,6 +81,7 @@ var shot_family: String = ""
 var finish_clip: String = ""
 var _previous_center: Vector3 = Vector3.ZERO
 var _configured: bool = false
+var _shot_distance_m: float = 0.0
 
 
 func setup(first_fighter: FighterRig, second_fighter: FighterRig) -> void:
@@ -207,15 +220,15 @@ func _shot_for(state: String, transitioning: bool, bout_finished: bool) -> ShotP
 	shot_kind = _classify_shot(state, transitioning, bout_finished)
 	match shot_kind:
 		"finish":
-			return ShotParameters.new(5.0, 3.9, 49.0)
+			return ShotParameters.new(4.0, 1.9, 49.0)
 		"transition":
-			return ShotParameters.new(4.6, 3.4, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(STANDING_DISTANCE_M, STANDING_HEIGHT_M, ORIGINAL_LENS_DEG)
 		"submission":
-			return ShotParameters.new(4.1, 3.6, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(GROUND_DISTANCE_M, GROUND_HEIGHT_M, ORIGINAL_LENS_DEG)
 		"ground":
-			return ShotParameters.new(4.3, 3.5, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(GROUND_DISTANCE_M, GROUND_HEIGHT_M, ORIGINAL_LENS_DEG)
 		"clinch":
-			return ShotParameters.new(4.6, 3.3, ORIGINAL_LENS_DEG)
+			return ShotParameters.new(STANDING_DISTANCE_M, STANDING_HEIGHT_M, ORIGINAL_LENS_DEG)
 	return ShotParameters.new(STANDING_DISTANCE_M, STANDING_HEIGHT_M, ORIGINAL_LENS_DEG)
 
 
@@ -237,13 +250,26 @@ func _camera_destination(shot: ShotParameters) -> Vector3:
 	var side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
 	var target: Vector3 = focus_world + side * shot.distance_m
 	target.y = shot.height_m + focus_world.y * 0.2
+	_shot_distance_m = shot.distance_m
 	return _safe_position(target)
+
+
+static func lifted(position: Vector3, focus: Vector3, distance_m: float) -> Vector3:
+	## Where the walls hold the camera nearer to the pair than the shot asks,
+	## it rises until it is that far away again (prototype rule: a low camera
+	## pressed against the fighters could not frame them).
+	## Example: lifted(Vector3(1, 1, 0), Vector3.ZERO, 3.0).y -> 2.83
+	var flat_m: float = Vector2(position.x - focus.x, position.z - focus.z).length()
+	if flat_m >= distance_m:
+		return position
+	var lifted_y: float = focus.y + sqrt(distance_m * distance_m - flat_m * flat_m)
+	return Vector3(position.x, maxf(position.y, lifted_y), position.z)
 
 
 func _safe_position(target: Vector3) -> Vector3:
 	var safe: Vector3 = OctagonBoundary.clamp_inside(target, CAGE_CLEARANCE_M)
 	safe.y = maxf(safe.y, MIN_CAMERA_HEIGHT_M)
-	return safe
+	return lifted(safe, focus_world, _shot_distance_m)
 
 
 func _required_fov(points: PackedVector3Array) -> float:
@@ -258,9 +284,9 @@ func _framing_tangent(points: PackedVector3Array) -> float:
 	for point: Vector3 in points:
 		var local: Vector3 = camera_inverse * point
 		var depth: float = maxf(-local.z, near)
-		tangent = maxf(tangent, (absf(local.y) + 0.25) / depth)
-		tangent = maxf(tangent, (absf(local.x) + 0.30) / (depth * aspect))
-	return tangent * 1.12
+		tangent = maxf(tangent, (absf(local.y) + FRAME_MARGIN_UP_M) / depth)
+		tangent = maxf(tangent, (absf(local.x) + FRAME_MARGIN_SIDE_M) / (depth * aspect))
+	return tangent
 
 
 func _viewport_aspect() -> float:

@@ -200,7 +200,7 @@ func _test_camera_clearance() -> void:
 			OctagonBoundary.distance_to_nearest_wall(camera.global_position) >= 0.44,
 			"camera stays clear of every cage wall"
 		)
-		_expect(camera.global_position.y >= 3.0, "camera never enters fence or ground")
+		_expect(camera.global_position.y >= GrapplingCamera.MIN_CAMERA_HEIGHT_M, "camera never enters the ground")
 		_check_frustum(camera)
 	camera.free()
 
@@ -302,6 +302,10 @@ func _test_original_lens() -> void:
 		"the standing shot uses the distance and height measured on the original footage"
 	)
 	_expect(is_equal_approx(GrapplingCamera.ORIGINAL_LENS_DEG, 36.0), "the lens is the 36 degrees of the camera table")
+	_expect(standing.height_m < 1.6 and standing.distance_m < 3.6, "the standing camera is low and close, as in the original gameplay")
+	var pressed: Vector3 = GrapplingCamera.lifted(Vector3(1.0, 1.0, 0.0), Vector3.ZERO, 3.0)
+	_expect(absf(pressed.y - sqrt(8.0)) < 0.001 and is_equal_approx(pressed.x, 1.0), "a camera held too near by the walls rises to keep its distance")
+	_expect(is_equal_approx(GrapplingCamera.lifted(Vector3(3.2, 1.35, 0.0), Vector3(0.0, 1.0, 0.0), 3.2).y, 1.35), "a camera at its distance keeps its height")
 	camera.free()
 
 
