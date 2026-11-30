@@ -41,6 +41,9 @@ var event_id: String = ""
 var entrants: Array[Entrant] = []
 ## Entrant indices alive at the start of each round; rounds[0] = full field.
 var rounds: Array[PackedInt32Array] = []
+var contested_bronze: bool = false
+var bronze_rival: int = -1
+var bronze_result: int = -1  # 0 = outside podium, 3 = bronze
 var player_alive: bool = true
 var stamina_ceiling: float = 1.0
 var travel: String = "local"
@@ -51,6 +54,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 static func create(event: CareerCalendar.CareerEvent, player_overall: int, player_gym: String, player_name: String = "YOU") -> CareerTournament:
 	var cup: CareerTournament = CareerTournament.new()
 	cup.event_id = event.id
+	cup.contested_bronze = event.ruleset == BoutRules.ADCC_WORLDS
 	cup._rng.seed = hash(event.id)
 	var field: int = maxi(2, event.bracket_size if event.bracket_size > 1 else 2)
 	var player: Entrant = Entrant.new()
@@ -81,11 +85,15 @@ func current_round() -> PackedInt32Array:
 
 
 func finished() -> bool:
+	if bronze_rival >= 0:
+		return false
 	return not player_alive or current_round().size() <= 1
 
 
 func next_opponent() -> Entrant:
 	## Player is always the first slot of the current round (seed 1 path).
+	if bronze_rival >= 0:
+		return entrants[bronze_rival]
 	var alive: PackedInt32Array = current_round()
 	if finished() or alive.size() < 2:
 		return null
@@ -93,6 +101,8 @@ func next_opponent() -> Entrant:
 
 
 func round_title() -> String:
+	if bronze_rival >= 0:
+		return "THIRD PLACE"
 	match current_round().size():
 		2:
 			return "FINAL" if entrants.size() > 2 else "MAIN CARD BOUT"
@@ -108,11 +118,19 @@ func record_player(won: bool, method: String) -> void:
 	if finished():
 		return
 	last_method = method
+	if bronze_rival >= 0:
+		bronze_rival = -1
+		bronze_result = 3 if won else 0
+		var finalists: PackedInt32Array = current_round()
+		rounds.append(PackedInt32Array([_simulate(finalists[0], finalists[1])]))
+		return
 	var alive: PackedInt32Array = current_round()
 	var next: PackedInt32Array = PackedInt32Array()
 	next.append(alive[0] if won else alive[1])
 	for pair: int in range(1, alive.size() / 2):
 		next.append(_simulate(alive[pair * 2], alive[pair * 2 + 1]))
+	if contested_bronze and not won and alive.size() == 4:
+		bronze_rival = alive[2] if next[1] == alive[3] else alive[3]
 	rounds.append(next)
 	player_alive = won
 	if won:
@@ -126,6 +144,10 @@ func _simulate(a: int, b: int) -> int:
 
 func placement() -> int:
 	## 1 gold, 2 silver, 3 bronze (lost a semifinal), 0 = no podium / not finished.
+	if bronze_result >= 0:
+		return bronze_result
+	if bronze_rival >= 0:
+		return 0
 	var reached: int = rounds.size() - 1  # rounds the player completed
 	var field: int = rounds[0].size()
 	var final_round: int = int(round(log(float(field)) / log(2.0)))

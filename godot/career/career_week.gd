@@ -10,6 +10,10 @@ extends RefCounted
 ##   (overtraining); month 12 pays the IBJJF ranking prizes;
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
 ##   80+ -25% (+ camp injury risk), budget travel another -15%.
+## - skill points (operator, 30/11/2026: harder to raise the overall): drills
+##   pay 1 SP and sparring 2, times the gym bonus, kept as fractions in
+##   CareerState.sp_progress; a camp run with monthly fatigue at 75+ pays
+##   half (OVERTRAINED_SP_SCALE).
 ## Prototype: the injury roll, seminar fee scaling and Tier-1 perks' sizes.
 ## Example: CareerWeek.preview(state, CareerCatalog.action("drill")).energy -> -25
 
@@ -17,6 +21,7 @@ const FATIGUE_CARRY: int = 60
 const HIGH_FATIGUE: int = 75
 const INJURY_FATIGUE: int = 80
 const TEACHING_MARK: String = "teaching"
+const OVERTRAINED_SP_SCALE: float = 0.5
 
 
 class Delta:
@@ -24,6 +29,8 @@ class Delta:
 	var energy: int = 0
 	var fatigue: int = 0
 	var sp: int = 0
+	## Exact skill points (gym bonus, overtraining); `sp` is it rounded for display.
+	var sp_exact: float = 0.0
 	var hype: int = 0
 
 
@@ -46,7 +53,10 @@ static func preview(state: CareerState, entry: Dictionary) -> Delta:
 	delta.energy = int(entry["energy"])
 	delta.fatigue = int(entry["fatigue"])
 	var multiplier: float = sp_multiplier(state.gym(), entry)
-	delta.sp = roundi(int(entry["sp"]) * multiplier)
+	if state.monthly_fatigue >= HIGH_FATIGUE:
+		multiplier *= OVERTRAINED_SP_SCALE
+	delta.sp_exact = int(entry["sp"]) * multiplier
+	delta.sp = roundi(delta.sp_exact)
 	delta.hype = roundi(int(entry["hype"]) * float(state.gym().get("bonus", {}).get("hype", 1.0)))
 	return delta
 
@@ -127,16 +137,26 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 		if action_id == "physio":
 			state.injured = false
 	if recorded_instructional:
-		state.instructionals_owned.append({"title": "No-Gi System Vol. %d" % (state.instructionals_owned.size() + 1), "monthly": clampi(300 + state.hype / 10, 300, 1500)})
+		state.instructionals_owned.append(
+			{
+				"title": "No-Gi System Vol. %d" % (state.instructionals_owned.size() + 1),
+				"monthly": clampi(300 + state.hype / 10, 300, 1500)
+			}
+		)
 		state.post("bjj_fanatics", "New instructional out now on BJJ Fanatics.", total.hype)
 	state.cash += total.cash
 	state.monthly_fatigue = clampi(state.monthly_fatigue + total.fatigue, 0, 100)
 	state.hype = clampi(state.hype + total.hype, 0, 10000)
 	if profile != null:
-		profile.skill_points += total.sp
+		state.sp_progress += total.sp_exact
+		var whole: int = floori(state.sp_progress + 0.0001)
+		profile.skill_points += whole
+		state.sp_progress = maxf(state.sp_progress - whole, 0.0)
 	if state.monthly_fatigue >= INJURY_FATIGUE + 10 and not state.injured:
 		state.injured = true  # overtraining camp injury (proto threshold)
-		state.post("bjj_heroes", "Reports of a training injury after a brutal camp. Physio needed.", 0)
+		state.post(
+			"bjj_heroes", "Reports of a training injury after a brutal camp. Physio needed.", 0
+		)
 	return total
 
 
@@ -145,6 +165,7 @@ static func _add(total: Delta, delta: Delta) -> void:
 	total.energy += delta.energy
 	total.fatigue += delta.fatigue
 	total.sp += delta.sp
+	total.sp_exact += delta.sp_exact
 	total.hype += delta.hype
 
 
@@ -227,17 +248,32 @@ static func close_month(state: CareerState, profile: CafProfile) -> MonthReport:
 		_pay_season(state, profile, report)
 	_settle(state, report)
 	CareerLoyalty.month_passed(state)
+	expire_adcc_qualification(state)
 	return report
+
+
+static func expire_adcc_qualification(state: CareerState) -> void:
+	## A Trials win qualifies for the next Worlds only: the spot lapses when that
+	## Worlds month closes, fought or skipped (fighting it already clears the flag).
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, state.month):
+		if event.ruleset == BoutRules.ADCC_WORLDS:
+			state.adcc_qualified = false
 
 
 static func _pay_season(state: CareerState, profile: CafProfile, report: MonthReport) -> void:
 	var athlete: String = profile.display_name() if profile != null else "YOU"
-	var rows: Array[Dictionary] = IbjjfRanking.leaderboard(athlete, str(state.gym()["name"]), state.ibjjf_results, state.year)
+	var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
+		athlete, str(state.gym()["name"]), state.ibjjf_results, state.year
+	)
 	report.ranking_position = IbjjfRanking.player_position(rows)
 	report.season_prize = IbjjfRanking.season_prize(report.ranking_position)
 	if report.season_prize > 0:
 		report.income["IBJJF RANKING #%d PRIZE" % report.ranking_position] = report.season_prize
-		state.post("flo_news", "Season closes: IBJJF No-Gi ranking #%d for the Free Agent." % report.ranking_position, 300)
+		state.post(
+			"flo_news",
+			"Season closes: IBJJF No-Gi ranking #%d for the Free Agent." % report.ranking_position,
+			300
+		)
 
 
 static func _settle(state: CareerState, report: MonthReport) -> void:
@@ -250,7 +286,11 @@ static func _settle(state: CareerState, report: MonthReport) -> void:
 	state.cash += income - expenses
 	state.debt = maxi(0, -state.cash)
 	report.balance = state.cash
-	var fatigue: int = state.monthly_fatigue - 10 if _has_perk(state, "-10 Fatigue / month") else state.monthly_fatigue
+	var fatigue: int = (
+		state.monthly_fatigue - 10
+		if _has_perk(state, "-10 Fatigue / month")
+		else state.monthly_fatigue
+	)
 	report.fatigue_carried = maxi(0, fatigue - FATIGUE_CARRY)
 	state.monthly_fatigue = report.fatigue_carried
 

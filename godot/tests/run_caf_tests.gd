@@ -74,6 +74,17 @@ func _test_profile() -> void:
 	_expect(profile.physique_x() == 100.0 and profile.physique_y() == 100.0, "top-right = X100 Y100")
 	profile.weight_lbs = 170
 	_expect(profile.weight_class().begins_with("Welterweight"), "170 lbs is welterweight")
+	# GEAR colours (HUE / SATURATION / BRIGHTNESS): the defaults are the blue corner
+	# colours the fighter always wore, so unedited fighters look the same.
+	var fresh: CafProfile = CafProfile.new()
+	_expect(fresh.gear_color("rashguard").is_equal_approx(Color(0.18, 0.42, 0.82)), "default rash guard is the blue corner colour")
+	_expect(fresh.gear_color("trunks").is_equal_approx(Color(0.18, 0.42, 0.82).darkened(0.45)), "default trunks are the darker blue")
+	fresh.change_gear("trunks", 0, 350.0)
+	_expect(is_equal_approx(fresh.trunks_hsv.x, fposmod(217.5 + 350.0, 360.0)), "hue wraps round the wheel")
+	fresh.change_gear("trunks", 2, 500.0)
+	_expect(is_equal_approx(fresh.trunks_hsv.z, 100.0), "brightness stops at 100")
+	_expect(CafProfile.from_dict({}).rashguard_hsv == CafProfile.DEFAULT_RASHGUARD_HSV, "older saves keep the default gear")
+	profile.rashguard_hsv = Vector3(10.0, 50.0, 60.0)
 	var path: String = "user://caf_test/fighter.json"
 	profile.first_name = "Rodrigo"
 	_expect(profile.save(path) == OK, "profile saved")
@@ -82,6 +93,7 @@ func _test_profile() -> void:
 		loaded != null and loaded.first_name == "Rodrigo" and loaded.physique_cell == Vector2i(40, 0),
 		"profile round trip"
 	)
+	_expect(loaded != null and loaded.rashguard_hsv == Vector3(10.0, 50.0, 60.0), "gear colours saved")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -142,19 +154,68 @@ func _test_screen() -> void:
 	screen.profile.weight_lbs = 170
 	_expect(screen.profile.ibjjf_weight_class() == "MIDDLE", "170 lbs is an IBJJF middleweight")
 	screen.profile.weight_lbs = 155
-	screen.selected_rating = 0
-	screen.select_rating(-3)
-	_expect(screen.selected_appearance() == "face", "D-pad reaches the appearance rows")
+	# Original layout (caf.ytx CAF TOP): categories first, rows inside each.
+	_expect(screen.category == -1 and screen.selected_row() == "", "the screen opens on the category column")
+	_expect(CafEditRows.CATEGORIES[0] == "BASIC INFORMATION" and "FINISHED" in CafEditRows.CATEGORIES, "original category names")
+	screen.open_category(CafEditRows.CATEGORIES.find("PHYSICAL APPEARANCE"))
+	screen.cursor = CafEditRows.rows("PHYSICAL APPEARANCE").find("face")
 	var face: int = screen.profile.face
-	screen.upgrade_selected()
-	_expect(screen.profile.face == posmod(face + 1, CafProfile.FACE_COUNT), "→ changes the face")
+	screen.change_row(1)
+	_expect(screen.profile.face == posmod(face + 1, CafProfile.FACE_COUNT), "▶ changes the face preset")
 	screen._process(0.016)
+	_expect(screen.preview.close_up, "the preview frames the head while the face is edited")
 	var face_parts: int = 0
 	for mesh: Node in screen.preview_rig.skeleton.get_children():
 		if mesh is MeshInstance3D and screen.profile.character() in String((mesh as MeshInstance3D).mesh.resource_name):
 			face_parts += 1
 	_expect(face_parts > 0, "preview re-dressed with the chosen face")
-	screen.selected_rating = 0
+	screen.back()
+	_expect(screen.category == -1, "○ goes back to the category column")
+	screen.open_category(CafEditRows.CATEGORIES.find("GEAR"))
+	var hue: float = screen.profile.rashguard_hsv.x
+	screen.change_row(1)
+	_expect(is_equal_approx(screen.profile.rashguard_hsv.x, fposmod(hue + CafEditRows.HUE_STEP, 360.0)), "▶ turns the rash guard hue")
+	screen._process(0.016)
+	var rash_tinted: bool = false
+	for mesh: Node in screen.preview_rig.skeleton.get_children():
+		var material: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D if mesh is MeshInstance3D else null
+		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name).begins_with("rg"):
+			rash_tinted = rash_tinted or material.albedo_color.is_equal_approx(screen.profile.gear_color("rashguard"))
+	_expect(rash_tinted, "the preview wears the new rash guard colour")
+	screen.back()
+	# HAIR STYLE: the face record with another hair item (tools/export_caf_hair_styles.py).
+	_expect(CafHairStyles.count() >= 12, "the short haircuts are listed (%d)" % CafHairStyles.count())
+	screen.profile.face = 0
+	screen.open_category(CafEditRows.CATEGORIES.find("HAIR"))
+	_expect(screen.selected_row() == "hair_style", "HAIR opens on HAIR STYLE")
+	screen.profile.hair_style = 0
+	screen.change_row(1)
+	screen.change_row(1)
+	_expect(screen.profile.hair_style == 2 and CafEditRows.value(screen.profile, "hair_style") == "STYLE 02", "▶ picks the next haircut")
+	screen._process(0.016)
+	var haircut_meshes: int = 0
+	var own_hair_meshes: int = 0
+	for mesh: Node in screen.preview_rig.skeleton.get_children():
+		if not mesh is MeshInstance3D:
+			continue
+		var mesh_name: String = String((mesh as MeshInstance3D).mesh.resource_name)
+		if mesh_name.begins_with("hair_"):
+			haircut_meshes += 1
+		elif CafCharacter.part_of(mesh_name).begins_with("ha"):
+			own_hair_meshes += 1
+	_expect(haircut_meshes > 0 and own_hair_meshes == 0, "the chosen haircut replaces the face's own (%d / %d)" % [haircut_meshes, own_hair_meshes])
+	screen.profile.hair_style = 0
+	screen.back()
+	screen.open_category(CafEditRows.CATEGORIES.find("FIGHTER ABILITIES"))
+	screen.profile.skill_points = 20
+	screen.cursor = CafEditRows.rows("FIGHTER ABILITIES").find("rating:cardio")
+	var cardio: int = int(screen.profile.ratings()["cardio"])
+	_expect(screen.change_row(1) and int(screen.profile.ratings()["cardio"]) == cardio + 1, "▶ buys a rating point")
+	_expect(screen.change_row(-1) and int(screen.profile.ratings()["cardio"]) == cardio, "◀ undoes this visit's purchase")
+	_expect(not screen.change_row(-1), "nothing older can be undone")
+	screen.profile.skill_points = 0
+	screen.back()
+	screen.open_category(CafEditRows.CATEGORIES.find("BASIC INFORMATION"))
 	var board: OnScreenKeyboard = screen.open_keyboard(0)
 	screen.first_name_edit.text = ""
 	board.cursor = Vector2i(0, 1)
@@ -184,8 +245,10 @@ func _test_screen() -> void:
 	)
 	_expect("CM" in screen.height_label.text and "LBS" in screen.weight_label.text, "readouts")
 	screen.profile.archetype_id = "wrestler"
-	screen.change_archetype(1)
-	_expect(screen.archetype_label.text == "CLINCH FIGHTER", "△ cycles the archetype")
+	screen.open_category(CafEditRows.CATEGORIES.find("BASIC INFORMATION"))
+	screen.cursor = CafEditRows.rows("BASIC INFORMATION").find("style")
+	screen.activate_row()
+	_expect(screen.archetype_label.text == "CLINCH FIGHTER", "✕ or ▶ on STYLE in BASIC INFORMATION cycles the archetype")
 	_expect(screen.signature_labels[0].text != "", "signature techniques listed")
 	screen.first_name_edit.text = "Test"
 	screen.last_name_edit.text = "Fighter"
@@ -236,8 +299,8 @@ func _test_arena_blue_corner() -> void:
 	var points_before: int = scene.caf_profile.skill_points
 	scene.end_by_decision(0, "decision")
 	scene.end_by_decision(0, "decision")
-	_expect(scene.caf_points_awarded == 5, "decision win pays 3 + 2 points")
-	_expect(scene.caf_profile.skill_points == points_before + 5, "points banked once per bout")
+	_expect(scene.caf_points_awarded == 3, "decision win pays 1 + 2 points")
+	_expect(scene.caf_profile.skill_points == points_before + 3, "points banked once per bout")
 	_expect(CafProfile.load_saved().wins == 1, "result saved to the career record")
 	var model: Node3D = scene.fighter_a.get_node("ModelRoot")
 	_expect(is_equal_approx(model.scale.x, CafPhysique.height_scale(200)), "blue fighter height")
@@ -298,17 +361,20 @@ func _test_progression() -> void:
 	var profile: CafProfile = CafProfile.new()
 	profile.archetype_id = "wrestler"
 	_expect(profile.overall() == 60, "new fighter overall 60")
-	_expect(profile.award_bout(1, true) == 6, "submission win: 3 + 2 + 1")
-	_expect(profile.award_bout(-1, false) == 3, "loss still pays 3")
-	_expect(profile.award_bout(0, false) == 3 and profile.record_text() == "1-1-1", "draw + record")
-	_expect(CafProfile.upgrade_cost(69) == 1 and CafProfile.upgrade_cost(70) == 2, "cost tier 70")
-	_expect(CafProfile.upgrade_cost(85) == 3 and CafProfile.upgrade_cost(95) == 4, "cost tiers 80/90")
+	_expect(profile.award_bout(1, true) == 4, "submission win: 1 + 2 + 1")
+	_expect(profile.award_bout(-1, false) == 1, "loss still pays 1")
+	_expect(profile.award_bout(0, false) == 1 and profile.record_text() == "1-1-1", "draw + record")
+	profile.skill_points = 12
+	_expect(CafProfile.upgrade_cost(45) == 2 and CafProfile.upgrade_cost(59) == 2 and CafProfile.upgrade_cost(60) == 3, "2 SP below 60, 3 from 60")
+	_expect(CafProfile.upgrade_cost(69) == 4 and CafProfile.upgrade_cost(70) == 5, "cost tier 70")
+	_expect(CafProfile.upgrade_cost(85) == 8 and CafProfile.upgrade_cost(95) == 10, "cost tiers 85/95")
 	var before: int = profile.ratings()["strength"]
 	_expect(profile.upgrade("strength") and profile.ratings()["strength"] == before + 1, "+1 rating")
 	_expect(profile.skill_points == 12 - CafProfile.upgrade_cost(before), "points spent")
-	_expect(profile.archetype_locked(), "spending locks the archetype")
+	_expect(not profile.archetype_locked(), "style remains unlocked so the fighter can switch styles freely")
 	profile.cycle_archetype(1)
-	_expect(profile.archetype_id == "wrestler", "locked archetype does not change")
+	_expect(profile.archetype_id == "clinch", "style changes even after spending points")
+	profile.cycle_archetype(-1)
 	_expect(profile.refund("strength") and profile.skill_points == 12, "undo refunds the cost")
 	profile.upgrades = {"cardio": 200}
 	_expect(profile.ratings()["cardio"] == 99, "ratings cap at 99")

@@ -5,6 +5,10 @@ extends RefCounted
 
 
 static func install(parent: Node3D, rules: BoutRules) -> Node3D:
+	if rules.venue == BoutRules.VENUE_ADCC_WORLDS:
+		return AdccWorldsVenue.install(parent, rules)
+	if rules.venue == BoutRules.VENUE_ADCC_MAT:
+		return AdccArenaVenue.install(parent, rules.event_title, DisplayServer.get_name() == "headless")
 	if rules.venue == BoutRules.VENUE_IBJJF_MAT:
 		return IbjjfArenaVenue.install(parent, rules.event_title, rules.event_art)
 	return BowlArenaVenue.install(parent)

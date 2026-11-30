@@ -4,7 +4,7 @@ extends RefCounted
 ## "POST-FIGHT SUMMARY"): purse (UFC BJJ Opens and contract bouts), sponsor
 ## win/sub bonuses, hype, IBJJF ranking points at the podium, sponsor goals,
 ## Creonte progress and the portals' headline. Skill points come from the
-## arena (CafProfile.award_bout: 3 + 2 win + 1 submission).
+## arena (CafProfile.award_bout: 1 per bout + 2 win + 1 submission).
 ## Proto values: purses, bonuses and hype sizes (the spec gives none for Opens).
 ## Example: var summary := CareerResults.apply_bout(state, event, cup, true, "submission", 6, "Ryan Cole")
 
@@ -38,7 +38,15 @@ class Summary:
 		return total
 
 
-static func apply_bout(state: CareerState, event: CareerCalendar.CareerEvent, cup: CareerTournament, won: bool, method: String, skill_points: int, opponent: String) -> Summary:
+static func apply_bout(
+	state: CareerState,
+	event: CareerCalendar.CareerEvent,
+	cup: CareerTournament,
+	won: bool,
+	method: String,
+	skill_points: int,
+	opponent: String
+) -> Summary:
 	var summary: Summary = Summary.new()
 	summary.won = won
 	summary.method = method
@@ -94,18 +102,31 @@ static func _bout_hype(state: CareerState, summary: Summary) -> int:
 	return roundi(gain * float(state.gym().get("bonus", {}).get("hype", 1.0)))
 
 
-static func _close_event(state: CareerState, event: CareerCalendar.CareerEvent, cup: CareerTournament, summary: Summary) -> void:
+static func _close_event(
+	state: CareerState, event: CareerCalendar.CareerEvent, cup: CareerTournament, summary: Summary
+) -> void:
 	summary.placement = cup.placement()
 	state.fought_events.append(event.id)
 	state.registrations.erase(event.id)
 	if event.grand_slam_or_adcc():
 		CareerLoyalty.record_big_event(state, 2 if event.org == "ADCC" else 1)
+	if event.ruleset == BoutRules.ADCC_WORLDS:
+		state.adcc_qualified = false  # a Trials win is good for one Worlds only
 	if summary.placement <= 0:
 		return
+	if summary.placement == 1 and event.ruleset == BoutRules.ADCC_TRIALS:
+		state.adcc_qualified = true
 	state.season_podiums += 1
 	summary.hype += PODIUM_HYPE[summary.placement] * maxi(1, event.stars)
 	if event.org == "IBJJF" and event.stars > 0:
-		state.ibjjf_results.append({"season": state.year, "placement": summary.placement, "stars": event.stars, "event": event.name})
+		state.ibjjf_results.append(
+			{
+				"season": state.year,
+				"placement": summary.placement,
+				"stars": event.stars,
+				"event": event.name
+			}
+		)
 		summary.ranking_points = IbjjfRanking.points(summary.placement, event.stars, 0)
 	_advance_sponsor_goals(state)
 	if summary.placement == 1 and event.stars >= 4:
@@ -116,22 +137,32 @@ static func _advance_sponsor_goals(state: CareerState) -> void:
 	for slot: String in state.sponsors:
 		var entry: Dictionary = CareerCatalog.sponsor(str(state.sponsors[slot]["id"]))
 		var goal: String = str(entry.get("goal", ""))
-		var progress: int = {"wins": state.season_wins, "subs": state.season_subs, "podiums": state.season_podiums}.get(goal, 0)
+		var progress: int = (
+			{"wins": state.season_wins, "subs": state.season_subs, "podiums": state.season_podiums}
+			. get(goal, 0)
+		)
 		state.sponsors[slot]["progress"] = progress
 
 
 static func headline(summary: Summary, event: CareerCalendar.CareerEvent) -> String:
 	var how: String = "by submission" if summary.method == "submission" else "on the scorecards"
+	if summary.method == "dq":
+		how = "by disqualification"
 	if summary.event_over and summary.placement == 1:
 		return "GOLD! The Free Agent wins %s, finishing the final %s." % [event.name, how]
 	if summary.event_over and summary.placement > 1:
-		return "Podium at %s: %s for the Free Agent." % [event.name, ["", "silver", "bronze"][mini(summary.placement - 1, 2)]]
+		return (
+			"Podium at %s: %s for the Free Agent."
+			% [event.name, ["", "silver", "bronze"][mini(summary.placement - 1, 2)]]
+		)
 	if summary.won:
 		return "Free Agent beats %s %s at %s and advances." % [summary.opponent, how, event.name]
 	return "%s eliminates the Free Agent at %s." % [summary.opponent, event.name]
 
 
-static func opponent_level(state: CareerState, opponent: CareerTournament.Entrant, player_overall: int) -> int:
+static func opponent_level(
+	state: CareerState, opponent: CareerTournament.Entrant, player_overall: int
+) -> int:
 	## OpponentBrain level 0-4 from the overall gap; a former teammate facing a
 	## Creonte gets +1 (spec v1.5 §5). Proto mapping.
 	var level: int = clampi(2 + (opponent.overall - player_overall) / 5, 0, 4)

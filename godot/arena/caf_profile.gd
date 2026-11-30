@@ -27,12 +27,28 @@ const HAIR_COLORS: Array[Color] = [
 ]
 const HAIR_NAMES: PackedStringArray = ["ORIGINAL", "BLACK", "DARK BROWN", "BROWN", "BLOND", "RED", "GRAY"]
 const SKIN_NAMES: PackedStringArray = ["FAIR", "LIGHT", "MEDIUM", "TAN", "BROWN", "DARK"]
+## GEAR (caf.ytx: TRUNKS COLOR / SHIRT COLOR edited as HUE, SATURATION,
+## BRIGHTNESS; the original record keeps hue in degrees and saturation/value as
+## signed bytes x 0.01, rec + (index + 0x60) * 4, tools/caf_skin.py). Stored
+## here as (hue 0-359 deg, saturation 0-100, brightness 0-100). The defaults are
+## the blue corner colours the fighter always wore (FighterRig.setup tint and
+## the trunks 45% darker), so an unedited fighter looks the same.
+const GEAR_KEYS: PackedStringArray = ["rashguard", "trunks"]
+const GEAR_CHANNELS: PackedStringArray = ["hue", "saturation", "brightness"]
+const DEFAULT_RASHGUARD_HSV: Vector3 = Vector3(217.5, 78.04878, 82.0)
+const DEFAULT_TRUNKS_HSV: Vector3 = Vector3(217.5, 78.04878, 45.1)
 ## Skill points per bout (Open Mat design): every bout pays, winning and
 ## finishing pay more. Upgrade cost grows at the original 70/80/90 rating badges.
-const POINTS_PER_BOUT: int = 3
+## Overall went up too easily (operator, 30/11/2026: "dificulte mais o ganho
+## de SP"): a bout pays 1 + 2 for a win + 1 for a submission win (was 3/2/1)
+## and +1 on a rating costs 2 SP below 60, then one more every 5 rating
+## points (60: 3, 70: 5, 80: 7, 90: 9; was 1 below 70 and 2/3/4 above).
+const POINTS_PER_BOUT: int = 1
 const POINTS_PER_WIN: int = 2
 const POINTS_PER_SUBMISSION_WIN: int = 1
-const UPGRADE_COST_STEPS: PackedInt32Array = [70, 80, 90]
+const UPGRADE_COST_MIN: int = 2
+const UPGRADE_COST_FROM: int = 55
+const UPGRADE_COST_STEP: int = 5
 ## Divisions of the fighter card (upper limit in lbs, name). Operator
 ## 29/11/2026: "deixe com mais categorias de peso" (there were five, from
 ## 155 lbs). The lower bound stays at the original's 135 lbs.
@@ -48,17 +64,20 @@ const WEIGHT_CLASSES: Array = [
 	[300, "Super Heavyweight / 300 lbs"],
 ]
 ## IBJJF No-Gi adult male divisions (upper limit in lbs, name), used on IBJJF
-## screens. Limits written from memory of the federation's table (not checked
-## against the current rulebook); Ultra Heavy has no upper limit.
+## screens. Official IBJJF No-Gi limits: Rooster 55.5 kg (122 lbs, below CAF's
+## 135 lbs floor), Light Feather 61.5 kg (135.6 lbs), Feather 67.5 kg (148.8 lbs),
+## Light 73.5 kg (162.0 lbs), Middle 79.5 kg (175.3 lbs), Medium Heavy 85.5 kg
+## (188.5 lbs), Heavy 91.5 kg (201.7 lbs), Super Heavy 97.5 kg (215.0 lbs),
+## Ultra Heavy unlimited.
 const IBJJF_CLASSES: Array = [
-	[136, "Light Feather"],
-	[149, "Feather"],
-	[162, "Light"],
-	[175, "Middle"],
-	[188, "Medium Heavy"],
-	[202, "Heavy"],
-	[215, "Super Heavy"],
-	[9999, "Ultra Heavy"],
+	[136, "Light Feather / 136 lbs"],
+	[149, "Feather / 149 lbs"],
+	[162, "Light / 162 lbs"],
+	[175, "Middle / 175 lbs"],
+	[189, "Medium Heavy / 189 lbs"],
+	[202, "Heavy / 202 lbs"],
+	[215, "Super Heavy / 215 lbs"],
+	[9999, "Ultra Heavy / 215+ lbs"],
 ]
 
 var first_name: String = "Open"
@@ -74,6 +93,10 @@ var archetype_id: String = "wrestler"
 var face: int = 0
 var skin_shade: int = SKIN_SHADES.size() / 2
 var hair_color: int = 0
+## HAIR STYLE: 0 = the face's own haircut, 1..N = CafHairStyles.
+var hair_style: int = 0
+var rashguard_hsv: Vector3 = DEFAULT_RASHGUARD_HSV
+var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
 ## Career progression: points earned per bout, spent +1 at a time on a rating.
 var skill_points: int = 0
 var upgrades: Dictionary = {}
@@ -106,8 +129,8 @@ func ibjjf_weight_class() -> String:
 	## Division name on IBJJF brackets and rankings. Example: 170 lbs -> "MIDDLE"
 	for entry: Array in IBJJF_CLASSES:
 		if weight_lbs <= int(entry[0]):
-			return String(entry[1]).to_upper()
-	return String(IBJJF_CLASSES[-1][1]).to_upper()
+			return String(entry[1]).get_slice(" /", 0).to_upper()
+	return String(IBJJF_CLASSES[-1][1]).get_slice(" /", 0).to_upper()
 
 
 func event_weight_class(org: String) -> String:
@@ -156,6 +179,7 @@ func clamp_values() -> void:
 	face = posmod(face, FACE_COUNT)
 	skin_shade = clampi(skin_shade, 0, SKIN_SHADES.size() - 1)
 	hair_color = clampi(hair_color, 0, HAIR_COLORS.size() - 1)
+	hair_style = clampi(hair_style, 0, CafHairStyles.count())
 	if not archetype_id in CafArchetype.ids():
 		archetype_id = CafArchetype.ids()[0]
 	physique_cell = physique_cell.clamp(
@@ -168,8 +192,6 @@ func archetype() -> CafArchetype:
 
 
 func cycle_archetype(step: int) -> void:
-	if archetype_locked():
-		return
 	var all_ids: PackedStringArray = CafArchetype.ids()
 	archetype_id = all_ids[posmod(all_ids.find(archetype_id) + step, all_ids.size())]
 
@@ -187,20 +209,13 @@ func overall() -> int:
 
 
 func archetype_locked() -> bool:
-	## The archetype is chosen once: spending a point commits the fighter to it.
-	for value: Variant in upgrades.values():
-		if int(value) > 0:
-			return true
+	## Style can always be changed in Create a Fighter (upgrades apply on top).
 	return false
 
 
 static func upgrade_cost(rating: int) -> int:
-	## 1 point below 70, then 2/3/4 from 70, 80 and 90.
-	var cost: int = 1
-	for step: int in UPGRADE_COST_STEPS:
-		if rating >= step:
-			cost += 1
-	return cost
+	## 2 points below 60, then +1 every 5 rating points (60: 3 ... 95: 10).
+	return UPGRADE_COST_MIN + maxi(rating - UPGRADE_COST_FROM, 0) / UPGRADE_COST_STEP
 
 
 func can_upgrade(key: String) -> bool:
@@ -253,11 +268,41 @@ func character() -> String:
 
 
 func appearance() -> Dictionary:
-	## Extra CafCharacter colours for the created fighter.
-	var out: Dictionary = {"skin_tint": SKIN_SHADES[skin_shade]}
+	## Extra CafCharacter colours for the created fighter (skin, hair, gear).
+	var out: Dictionary = {
+		"skin_tint": SKIN_SHADES[skin_shade],
+		"rashguard": gear_color("rashguard"),
+		"trunks": gear_color("trunks"),
+	}
 	if hair_color > 0:
 		out["hair"] = HAIR_COLORS[hair_color]
+	if hair_style > 0:
+		out["hair_style"] = hair_style
 	return out
+
+
+func gear_hsv(key: String) -> Vector3:
+	return trunks_hsv if key == "trunks" else rashguard_hsv
+
+
+func gear_color(key: String) -> Color:
+	## Example: gear_color("rashguard") -> the rash guard colour (Color.from_hsv).
+	var hsv: Vector3 = gear_hsv(key)
+	return Color.from_hsv(hsv.x / 360.0, hsv.y / 100.0, hsv.z / 100.0)
+
+
+func change_gear(key: String, channel: int, step: float) -> void:
+	## Hue wraps round the wheel; saturation and brightness stop at 0 and 100.
+	## Example: change_gear("trunks", 0, 10.0) turns the trunks' hue by 10 degrees.
+	var hsv: Vector3 = gear_hsv(key)
+	if channel == 0:
+		hsv.x = fposmod(hsv.x + step, 360.0)
+	else:
+		hsv[channel] = clampf(hsv[channel] + step, 0.0, 100.0)
+	if key == "trunks":
+		trunks_hsv = hsv
+	else:
+		rashguard_hsv = hsv
 
 
 func cycle_appearance(key: String, step: int) -> void:
@@ -268,6 +313,8 @@ func cycle_appearance(key: String, step: int) -> void:
 			skin_shade = posmod(skin_shade + step, SKIN_SHADES.size())
 		"hair":
 			hair_color = posmod(hair_color + step, HAIR_COLORS.size())
+		"hair_style":
+			hair_style = posmod(hair_style + step, CafHairStyles.count() + 1)
 
 
 func apply_to(rig: FighterRig) -> int:
@@ -287,6 +334,9 @@ func to_dict() -> Dictionary:
 		"face": face,
 		"skin_shade": skin_shade,
 		"hair_color": hair_color,
+		"hair_style": hair_style,
+		"rashguard_hsv": [rashguard_hsv.x, rashguard_hsv.y, rashguard_hsv.z],
+		"trunks_hsv": [trunks_hsv.x, trunks_hsv.y, trunks_hsv.z],
 		"skill_points": skill_points,
 		"upgrades": upgrades,
 		"record": [wins, losses, draws],
@@ -305,6 +355,9 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.face = int(data.get("face", profile.face))
 	profile.skin_shade = int(data.get("skin_shade", profile.skin_shade))
 	profile.hair_color = int(data.get("hair_color", profile.hair_color))
+	profile.hair_style = int(data.get("hair_style", 0))
+	profile.rashguard_hsv = _hsv_from(data.get("rashguard_hsv", []), DEFAULT_RASHGUARD_HSV)
+	profile.trunks_hsv = _hsv_from(data.get("trunks_hsv", []), DEFAULT_TRUNKS_HSV)
 	profile.skill_points = maxi(int(data.get("skill_points", 0)), 0)
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:
@@ -319,6 +372,17 @@ static func from_dict(data: Dictionary) -> CafProfile:
 		profile.physique_cell = Vector2i(int(cell[0]), int(cell[1]))
 	profile.clamp_values()
 	return profile
+
+
+static func _hsv_from(values: Variant, fallback: Vector3) -> Vector3:
+	## Saved [hue, saturation, brightness]; the fallback for older saves.
+	if not values is Array or (values as Array).size() != 3:
+		return fallback
+	var list: Array = values
+	return Vector3(
+		fposmod(float(list[0]), 360.0), clampf(float(list[1]), 0.0, 100.0),
+		clampf(float(list[2]), 0.0, 100.0)
+	)
 
 
 func save(path: String = SAVE_PATH) -> Error:

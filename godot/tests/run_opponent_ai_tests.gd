@@ -29,6 +29,7 @@ func _run() -> void:
 	_test_red_takedown_sprawled_by_player()
 	_test_cpu_blocks_blue_transition()
 	_test_cpu_acts_alone()
+	_test_steer_dead_band()
 	_test_cpu_closes_distance()
 	_arena.free()
 	print("Godot opponent AI tests: %d passed, %d failed" % [_passed, _failures])
@@ -324,6 +325,14 @@ func _test_cpu_acts_alone() -> void:
 	_expect(
 		_arena.is_transitioning and _arena.transition_by_red, "CPU starts an action after thinking"
 	)
+
+
+func _test_steer_dead_band() -> void:
+	# Regression (operator 29/11/2026): a few cm off range made the CPU shuffle.
+	_expect(OpponentDriver.steer_radial(1.05, 1.0) == 0.0, "a few cm off range: no step")
+	_expect(OpponentDriver.steer_radial(0.95, 1.0) == 0.0, "a few cm too close: no step")
+	_expect(OpponentDriver.steer_radial(2.0, 1.0) > 0.5, "far: walks in")
+	_expect(OpponentDriver.steer_radial(0.5, 1.0) < -0.3, "too close: backs off")
 
 
 func _test_cpu_closes_distance() -> void:

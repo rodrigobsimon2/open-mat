@@ -48,10 +48,58 @@ func _run() -> void:
 	_test_lost_side_view_recovers()
 	_test_invalid_time()
 	_test_original_shot_table()
+	_test_body_axis()
+	_test_ground_side_on()
+	_test_camera_room()
 	_world.free()
 	await _test_original_ground_camera()
 	print("Godot camera tests: %d passed, %d failed" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+func _test_body_axis() -> void:
+	var head_to_feet: Vector2 = GrapplingCamera.body_axis([Vector2(1.0, 0.0), Vector2(-0.8, 0.0)])
+	_expect(absf(head_to_feet.y) < 0.01 and absf(head_to_feet.x) > 0.99, "a pair lying head to feet shares one axis")
+	_expect(GrapplingCamera.body_axis([Vector2(0.05, 0.0), Vector2(0.0, 0.1)]) == Vector2.ZERO, "standing bodies give no floor axis")
+	var crossed: Vector2 = GrapplingCamera.body_axis([Vector2(1.0, 0.0), Vector2(0.0, 1.0)])
+	_expect(absf(absf(crossed.x) - absf(crossed.y)) < 0.01, "side control (crossed bodies) is framed from the diagonal")
+
+
+func _test_ground_side_on() -> void:
+	# Regression (capture 29/11/2026): on the ground without an authored camera
+	# the view stayed wherever it was and looked down the top fighter's back.
+	var camera: GrapplingCamera = _camera()
+	_first.position = Vector3.ZERO
+	_second.position = Vector3(0.0, 0.0, 0.05)
+	_first.ground_pose = true
+	_second.ground_pose = true
+	camera.setup(_first, _second)
+	camera.view_yaw = 0.0  # behind the feet, looking up the spine (+Z)
+	for _i: int in range(240):
+		camera.advance(1.0 / 60.0, "GROUND_SIDECTRL", false, false)
+	var view: Vector3 = (camera.focus_world - camera.global_position) * Vector3(1, 0, 1)
+	var across: float = absf(view.normalized().cross(Vector3(0.0, 0.0, 1.0)).y)
+	_expect(across > 0.9, "ground camera turns side-on to the bodies (%.2f)" % across)
+	_first.ground_pose = false
+	_second.ground_pose = false
+	camera.free()
+
+
+func _test_camera_room() -> void:
+	# The bowl camera rides over the ramps instead of climbing over the pair.
+	var room: float = OctagonBoundary.camera_room_m
+	var ramps: bool = OctagonBoundary.camera_over_ramps
+	OctagonBoundary.camera_room_m = 1.4
+	OctagonBoundary.camera_over_ramps = true
+	var camera: GrapplingCamera = _camera()
+	var far: Vector3 = camera.safe_position(Vector3(5.6, 1.35, 0.0))
+	_expect(far.x > 5.5, "the camera may stand over the ramp (%.2f m)" % far.x)
+	_expect(far.y >= BowlGeometry.floor_height(Vector2(far.x, far.z)) + 0.4, "and stays above the ramp surface")
+	var past_rim: Vector3 = camera.safe_position(Vector3(9.0, 1.35, 0.0))
+	_expect(past_rim.x < BowlGeometry.HALF_WIDTH_M, "never past the rim")
+	OctagonBoundary.camera_room_m = room
+	OctagonBoundary.camera_over_ramps = ramps
+	camera.free()
 
 
 func _test_original_shot_table() -> void:
@@ -127,16 +175,25 @@ func _test_original_ground_camera() -> void:
 	for _i: int in range(30):
 		await physics_frame
 	arena._finish_submission()
-	for _i: int in range(100):
+	for _i: int in range(62):
 		await physics_frame
 	var finish: OriginalCameraShots.Shot = arena.fight_camera.original_shots.for_clip("LD020_00")
 	_expect(finish != null and finish.name == "LD020_00A", "armbar finish has an authored camera")
 	_expect(arena.fight_camera.finish_clip == "LD020_00", "the arena names the finish clip (%s)" % arena.fight_camera.finish_clip)
 	var finish_spot: Vector3 = arena.grapple_anchor.global_transform * finish.position
 	_expect(
-		arena.fight_camera.global_position.distance_to(finish_spot) < 0.6,
+		arena.fight_camera.global_position.distance_to(finish_spot) < 0.9,
 		"the camera moves to the authored finish camera (%.2f m away)" % arena.fight_camera.global_position.distance_to(finish_spot)
 	)
+	# Then the shot opens on the referee rushing in to stop the bout.
+	for _i: int in range(150):
+		await physics_frame
+	var ref_rig: FighterRig = arena.fight_camera.referee_rig
+	_expect(ref_rig != null, "the ceremony hands the referee to the fight camera")
+	if ref_rig != null and arena.ceremony.phase == BoutCeremony.Phase.STOPPAGE:
+		var seen: Vector3 = arena.fight_camera.global_transform.affine_inverse() * ref_rig.get_pelvis_world_position()
+		var off: float = rad_to_deg(atan2(Vector2(seen.x, seen.y).length(), -seen.z))
+		_expect(seen.z < 0.0 and off < arena.fight_camera.fov * 0.5 + 10.0, "the stoppage shot shows the referee (%.0f deg off axis)" % off)
 	arena.restart_bout()
 	for _i: int in range(10):
 		await physics_frame

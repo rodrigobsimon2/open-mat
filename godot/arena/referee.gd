@@ -99,10 +99,12 @@ func _ready() -> void:
 	rig.name = "RefereeRig"
 	add_child(rig)
 	rig.setup(TINT)
-	# Original UFC referee (chara/990/990.prm) built from CAF parts; the painted
-	# stand-in only remains when the exported character is missing.
-	if CafCharacter.dress(rig, CHARACTER, {"shirt": OFFICIAL_BLACK, "trunks": OFFICIAL_BLACK, "trousers": OFFICIAL_BLACK, "socks": OFFICIAL_BLACK}) == 0:
-		RefereeOutfit.apply(rig)
+	# Generic head (CAF record 990) in the original UFC referee's polo, trousers
+	# and latex gloves (RefereeOutfit.dress_uniform); the T-shirt version and the
+	# painted stand-in remain as fallbacks when the exports are missing.
+	if RefereeOutfit.dress_uniform(rig) == 0:
+		if CafCharacter.dress(rig, CHARACTER, {"shirt": OFFICIAL_BLACK, "trunks": OFFICIAL_BLACK, "trousers": OFFICIAL_BLACK, "socks": OFFICIAL_BLACK}) == 0:
+			RefereeOutfit.apply(rig)
 	CameraFade.apply(rig)  # he melts away when he ends up right in front of the camera
 	ExtraMotion.install(rig, LIBRARY_PATH)
 	walk = DirectionalWalk.new(rig, [IDLE_CLIP, WATCH_CLIP], WALK_CLIP_FORMAT, WALK_CYCLE_SEC)

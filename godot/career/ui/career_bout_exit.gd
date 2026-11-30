@@ -31,7 +31,8 @@ func _ready() -> void:
 	prompt.stripe = BroadcastStyle.RED
 	prompt.position = Vector2((1920.0 - 520.0) * 0.5, 120.0)
 	prompt.size = Vector2(520.0, 52.0)
-	var caption: Label = BroadcastStyle.label("✕  CONTINUE TO POST-FIGHT SUMMARY", 22, Color.WHITE, true)
+	var caption: RichTextLabel = PadGlyphs.rich("✕  CONTINUE TO POST-FIGHT SUMMARY", 22, Color.WHITE, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
+	caption.fit_content = false
 	caption.size = prompt.size
 	prompt.add_child(caption)
 	prompt.visible = false

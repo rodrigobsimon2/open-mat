@@ -37,6 +37,10 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 @export var blue_country: String = "br"
 @export var red_name: String = "Ryan Cole"
 @export var red_country: String = "us"
+## Roster athlete in the red corner (AthleteRoster id, "" = the default red
+## fighter): his own model when assets/athletes/<id>/model.glb exists, else a
+## generic CAF body; name, flag and ratings come from the roster.
+@export var red_athlete_id: String = ""
 @export var weight_class: String = "Lightweight / 155 lbs"
 ## Career fight day: share of the blue fighter's stamina ceiling at the bell
 ## (CareerWeek.stamina_ceiling); 1.0 outside the career.
@@ -74,6 +78,8 @@ var scoreboard: ScoreboardHud
 var area_restarts: int = 0
 ## IBJJF points scoreboard (replaces `scoreboard` under points rulesets).
 var ibjjf_scoreboard: IbjjfScoreboardHud
+var adcc_scoreboard: AdccScoreboardHud
+var adcc_guard_pull: bool = false
 var corner_advice_hud: CornerAdviceHud
 ## True during the rest between rounds (fighters wait, controls frozen).
 var interval: bool = false
@@ -131,12 +137,15 @@ func _ready() -> void:
 	else:
 		fighter_a.setup(Color(0.18, 0.42, 0.82), BLUE_CHARACTER)
 	_apply_caf_profile()
+	if BoutRules.named(ruleset).is_adcc():
+		var entered_weight: float = caf_profile.weight_lbs if caf_profile != null else 155.0
+		weight_class = AdccScoring.division(entered_weight, not ruleset.begins_with(BoutRules.ADCC_OPEN))
 	fighter_a.clip_finished.connect(_on_fighter_a_clip_finished)
 
 	fighter_b = FighterRig.new()
 	fighter_b.name = "FighterB"
 	grapple_anchor.add_child(fighter_b)
-	fighter_b.setup(Color(0.82, 0.22, 0.22), RED_CHARACTER)
+	_setup_red_fighter()
 	locomotion.setup(fighter_a, fighter_b)
 	opponent = OpponentDriver.new(self, OpponentBrain.new(opponent_level))
 	SubmissionFinish.install(fighter_a)
@@ -170,12 +179,13 @@ func _ready() -> void:
 	fighter_b.advance_pose(0.0)
 	_clamp_fighters_above_tatame()
 	fight_camera = $Camera3D as GrapplingCamera
+	fight_camera.adcc_broadcast = adcc_scoreboard != null
 	fight_camera.setup(fighter_a, fighter_b)
 	fight_camera.original_shots = OriginalCameraShots.load_default()
 	fight_camera.clip_space = grapple_anchor
 	MatchPresence.install(self)  # referee + original fight SFX (docs/sfx_juiz.md)
 	ceremony = BoutCeremony.create(self)  # after the referee (docs/cerimonia_pos_luta.md)
-	bout = BoutDirector.create(self, BoutRules.named(ruleset))  # rounds and judges (docs/regras_ufc_bjj.md)
+	bout = BoutDirector.create(self, event_rules())
 	intro = BoutIntro.create(self)
 	PauseMenu.create(self)
 	RenderBudget.install(self)  # steady frame cadence on slow GPUs
@@ -199,6 +209,12 @@ func event_rules() -> BoutRules:
 func _install_scoreboard() -> void:
 	## UFC BJJ broadcast graphic, or the IBJJF points board for points rulesets.
 	var rules: BoutRules = event_rules()
+	if rules.is_adcc():
+		adcc_scoreboard = AdccScoreboardHud.new()
+		$CanvasLayer.add_child(adcc_scoreboard)
+		adcc_scoreboard.set_fighters(red_name, red_country, blue_name, blue_country)
+		stamina_hud.place(AdccScoreboardHud.red_rect(), AdccScoreboardHud.blue_rect(), true)
+		return
 	if not rules.uses_points():
 		scoreboard = ScoreboardHud.new()
 		$CanvasLayer.add_child(scoreboard)
@@ -207,11 +223,15 @@ func _install_scoreboard() -> void:
 	$CanvasLayer.add_child(ibjjf_scoreboard)
 	ibjjf_scoreboard.configure(rules.broadcast, rules.event_title, rules.mat_label)
 	stamina_hud.place(
-		IbjjfScoreboardHud.stamina_rect(false), IbjjfScoreboardHud.stamina_rect(true)
+		IbjjfScoreboardHud.stamina_rect(false), IbjjfScoreboardHud.stamina_rect(true), true
 	)
 
 
 func _physics_process(delta: float) -> void:
+	if bout != null and bout.adcc != null and bout.adcc.stoppage_left > 0.0:
+		bout.adcc.stoppage_left = maxf(0.0, bout.adcc.stoppage_left - delta)
+		_update_hud()
+		return
 	frame_counter += 1
 	var in_intro: bool = intro != null and intro.active()
 	if is_transitioning:
@@ -470,6 +490,16 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 		turtle_side.side = previous_side
 		last_defense_msg = "Animation unavailable: %s -> %s (expected an A/B pair)." % [clip, idle]
 		return
+	if bout != null and bout.adcc != null:
+		var foul: String = str(entry.get("adcc_foul", ""))
+		var label: String = str(entry.get("label", "")).to_lower()
+		if foul.is_empty() and "slam" in label:
+			foul = "slam"
+		var escaping: bool = cur.begins_with("SUBMIT_") and by_red != submission_by_red
+		if not AdccScoring.legal(foul, escaping):
+			turtle_side.side = previous_side
+			bout.adcc.report_foul(int(by_red), foul, escaping)
+			return
 	var actor: GrapplingAttributes = attributes_b if by_red else attributes_a
 	var pool: StaminaPool = state_machine.stamina_b if by_red else state_machine.stamina_a
 	var cost: float = GrapplingEffort.transition_cost(actor)
@@ -495,6 +525,11 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	is_transitioning = true
 	transition_frames = 0
 	transition_by_red = by_red
+	adcc_guard_pull = (
+		IbjjfScoring.is_guard(next_st)
+		and not cur.begins_with("GROUND_")
+		and str(entry.get("then", "A")) == "B"
+	)
 	transition_serial += 1
 	pending_state = next_st
 	pending_slot = slot
@@ -601,8 +636,13 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 
 
 func _check_area_exit() -> void:
-	## IBJJF: out of the match area, the referee restarts the bout in the centre.
-	if bout.points == null or bout_finished or interval or not bout.is_fighting():
+	## In the square-mat venues, the referee can restart a bout at the centre.
+	if bout_finished or interval or not bout.is_fighting():
+		return
+	if bout.adcc != null:
+		AdccAreaExit.check(self)
+		return
+	if bout.points == null:
 		return
 	var center: Vector2 = IbjjfAreaExit.pair_center(_pair_landmarks())
 	var restart: IbjjfAreaExit.Restart = IbjjfAreaExit.restart_for(
@@ -652,6 +692,9 @@ func _update_hud() -> void:
 	if ibjjf_scoreboard != null:
 		ibjjf_scoreboard.visible = not in_intro
 		ibjjf_scoreboard.refresh(bout, get_physics_process_delta_time())
+	if adcc_scoreboard != null:
+		adcc_scoreboard.visible = not in_intro
+		adcc_scoreboard.refresh(bout, get_physics_process_delta_time())
 	if corner_advice_hud != null:
 		corner_advice_hud.refresh(bout)
 
@@ -799,7 +842,7 @@ func _round_cut(caption: String) -> void:
 	_round_cut_tween.tween_property(caption_label, "modulate:a", 0.0, ROUND_CUT_FADE_SEC)
 
 
-func end_by_decision(winner: int, _kind: String) -> void:
+func end_by_decision(winner: int, kind: String) -> void:
 	## Judges' decision (winner 0 = blue, 1 = red, -1 = draw) ends the bout.
 	if contest != null:
 		contest.cancel()
@@ -808,6 +851,8 @@ func end_by_decision(winner: int, _kind: String) -> void:
 	bout_finished = true
 	winner_red = winner == 1
 	finish_method = "draw" if winner < 0 else "decision"
+	if bout != null and bout.adcc != null and kind == "dq":
+		finish_method = "dq"
 	_award_caf_points()
 	_update_hud()
 	_ring_round(FightSfx.ROUND_END_CUE)
@@ -822,6 +867,20 @@ func _award_caf_points() -> void:
 		result = -1 if winner_red else 1
 	caf_points_awarded = caf_profile.award_bout(result, finish_method == "submission")
 	caf_profile.save()
+
+
+func _setup_red_fighter() -> void:
+	var athlete: RosterAthlete = AthleteRoster.by_id(red_athlete_id) if not red_athlete_id.is_empty() else null
+	if athlete == null:
+		fighter_b.setup(Color(0.82, 0.22, 0.22), RED_CHARACTER)
+		return
+	fighter_b.setup(Color(0.82, 0.22, 0.22), AthleteAssets.character(athlete), AthleteAssets.appearance(athlete))
+	var profile: CafProfile = athlete.to_profile()
+	if not AthleteAssets.has_model(athlete.id):
+		profile.apply_to(fighter_b)  # generic body: the athlete's height and build
+	attributes_b = profile.build_attributes()
+	red_name = athlete.name
+	red_country = athlete.flag_code()
 
 
 func _apply_caf_profile() -> void:
@@ -864,6 +923,7 @@ func _reset_positions(fresh_stamina: bool) -> void:
 	if contest != null:
 		contest.cancel()
 	transition_by_red = false
+	adcc_guard_pull = false
 	submission_by_red = false
 	if opponent != null:
 		opponent.reset()

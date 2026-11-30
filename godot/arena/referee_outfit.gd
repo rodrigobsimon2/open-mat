@@ -55,7 +55,67 @@ const FABRIC_SCALE_M: float = 0.1
 const TUCK_SCALE_M: float = 0.15
 const PROFILE_BINS: int = 10
 
+## The referee's uniform (operator 30/11/2026: black polo and trousers like the
+## original UFC referee): generic CAF head and arms ("referee_polo") plus the
+## original's polo, trousers with belt, shoes and grey latex gloves
+## (tools/export_referee_outfit.py; his head and face are not used).
+const POLO_CHARACTER: String = "referee_polo"
+const UNIFORM_GLB: String = "res://assets/referee/outfit/polo_outfit.glb"
+const UNIFORM_COLOR: String = "res://assets/referee/outfit/polo_color.png"
+const UNIFORM_NORMAL: String = "res://assets/referee/outfit/polo_normal.png"
+const UNIFORM_GROW_M: float = 0.012
+## Skin ring between the generic forearm and hand (the original's wrist mesh),
+## in the generic body's skin tone (referee_polo.json "skin_tone").
+const WRISTS_GLB: String = "res://assets/referee/outfit/polo_wrists.glb"
+const POLO_REPORT: String = "res://assets/caf/characters/referee_polo.json"
+
 static var _shader: Shader
+static var _uniform_material: StandardMaterial3D
+static var _wrist_material: StandardMaterial3D
+
+
+static func dress_uniform(rig: FighterRig) -> int:
+	## Meshes attached (0 when the exported parts are missing).
+	## Example: RefereeOutfit.dress_uniform(referee.rig)
+	if not ResourceLoader.exists(UNIFORM_GLB) or not CafCharacter.exists(POLO_CHARACTER):
+		return 0
+	var body: int = CafCharacter.dress(rig, POLO_CHARACTER, {})
+	if body == 0:
+		return 0
+	var extra: int = CafCharacter.attach_extra(rig, UNIFORM_GLB, uniform_material())
+	extra += CafCharacter.attach_extra(rig, WRISTS_GLB, wrist_material())
+	return body + extra
+
+
+static func wrist_material() -> StandardMaterial3D:
+	if _wrist_material == null:
+		_wrist_material = StandardMaterial3D.new()
+		var tone: Color = Color(0.776, 0.6, 0.475)
+		var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(POLO_REPORT)) if FileAccess.file_exists(POLO_REPORT) else null
+		if report is Dictionary and (report as Dictionary).has("skin_tone"):
+			var rgb: Array = report["skin_tone"]
+			tone = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+		_wrist_material.albedo_color = tone
+		FighterRig.add_skin_response(_wrist_material, CafCharacter.CAF_SKIN_ROUGHNESS)
+		# The original's ring is a little wider than the generic forearm.
+		_wrist_material.grow = true
+		_wrist_material.grow_amount = -0.006
+	return _wrist_material
+
+
+static func uniform_material() -> StandardMaterial3D:
+	if _uniform_material == null:
+		_uniform_material = StandardMaterial3D.new()
+		_uniform_material.albedo_texture = load(UNIFORM_COLOR) as Texture2D
+		_uniform_material.normal_enabled = true
+		_uniform_material.normal_texture = load(UNIFORM_NORMAL) as Texture2D
+		_uniform_material.normal_scale = 0.4
+		_uniform_material.roughness = 0.85
+		# The generic arms are a little thicker than the original's: the fabric
+		# stands off the skin along the normals so the sleeves are not pierced.
+		_uniform_material.grow = true
+		_uniform_material.grow_amount = UNIFORM_GROW_M
+	return _uniform_material
 
 
 static func _fabric_at(bone: String, point: Vector3, skeleton: Skeleton3D) -> float:

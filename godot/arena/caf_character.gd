@@ -7,6 +7,10 @@ extends RefCounted
 ## from the rig's own rest (the vertex stays put at rest and follows its bone).
 ## Materials: skin tone, hair colour, clothing colours (rash guard / trunks / shirt /
 ## trousers) over the original part meshes; eye and eyelash keep the rig materials.
+## `character` is a CAF record name ("face_03") or, for a roster athlete's own
+## model, a full path without extension ("res://assets/athletes/<id>/model",
+## AthleteAssets): same skeleton contract, and colours {"keep_materials": true}
+## keep the model's own materials.
 ## Example: CafCharacter.dress(rig, "referee_ufc", {"shirt": Color.BLACK})
 
 const CAF_SKIN_ROUGHNESS: float = 0.6
@@ -18,6 +22,8 @@ const HAIR_COLOR: Color = Color(0.11, 0.08, 0.06)
 const HAIR_ALPHA_CUT: float = 0.35
 const HIDDEN_PARTS: PackedStringArray = []
 const FALLBACK_BONE: String = "Bip Head"
+## Meshes added by attach_extra carry the model they came from.
+const EXTRA_META: StringName = &"caf_extra_source"
 ## Covers a fighter in any pose (standing, scrambles, ground) in rig space.
 const BODY_AABB: AABB = AABB(Vector3(-1.6, -0.4, -1.6), Vector3(3.2, 2.8, 3.2))
 const OFFICIAL_LEG_ROUGHNESS: float = 0.85
@@ -25,25 +31,52 @@ const CLOTH_NORMAL_SCALE: float = 0.15
 const SKIN_NORMAL_SCALE: float = 0.2
 
 
+static func base_path(character: String) -> String:
+	## "face_03" -> ROOT + "face_03"; a "res://" path is taken as it is.
+	return character if character.begins_with("res://") else ROOT + character
+
+
 static func exists(character: String) -> bool:
-	return ResourceLoader.exists(ROOT + character + ".glb")
+	return ResourceLoader.exists(base_path(character) + ".glb")
 
 
 static func dress(rig: FighterRig, character: String, colors: Dictionary = {}) -> int:
 	## Returns the number of CAF meshes attached (0 when the character is missing).
 	if rig == null or rig.skeleton == null or not exists(character):
 		return 0
-	var packed: PackedScene = load(ROOT + character + ".glb") as PackedScene
+	var packed: PackedScene = load(base_path(character) + ".glb") as PackedScene
 	var source: Node = packed.instantiate()
 	colors = colors.duplicate()
 	_add_record_colors(character, colors)
+	# Another haircut (Create A Fighter HAIR STYLE): its meshes, strands and the
+	# face's atlas composed with it (CafHairStyles) replace the face's own.
+	var style: int = int(colors.get("hair_style", 0))
+	if not CafHairStyles.available(character, style):
+		style = 0
+	if style > 0:
+		colors["skin_texture"] = load(CafHairStyles.skin_path(character, style)) as Texture2D
+		colors.erase("hair_texture")
+		var strands: Texture2D = CafHairStyles.strands(style)
+		if strands != null:
+			colors["hair_texture"] = strands
 	for old: MeshInstance3D in _meshes(rig.get_node("ModelRoot")):
 		old.get_parent().remove_child(old)
 		old.free()
+	var attached: int = _attach(rig, source, colors, style > 0)
+	source.free()
+	if style > 0:
+		var haircut: Node = CafHairStyles.scene(style).instantiate()
+		attached += _attach(rig, haircut, colors, false)
+		haircut.free()
+	return attached
+
+
+static func _attach(rig: FighterRig, source: Node, colors: Dictionary, skip_hair: bool) -> int:
+	## Move the meshes of `source` onto the rig's skeleton with their materials.
 	var attached: int = 0
 	for mesh: MeshInstance3D in _meshes(source):
 		var part: String = part_of(mesh.mesh.resource_name)
-		if part in HIDDEN_PARTS:
+		if part in HIDDEN_PARTS or (skip_hair and part.begins_with("ha")):
 			continue
 		mesh.owner = null
 		mesh.get_parent().remove_child(mesh)
@@ -54,25 +87,30 @@ static func dress(rig: FighterRig, character: String, colors: Dictionary = {}) -
 		mesh.transform = Transform3D.IDENTITY
 		mesh.skeleton = NodePath("..")
 		mesh.skin = _rebound_skin(mesh.skin, rig.skeleton)
-		mesh.material_override = material_for(rig, mesh.mesh.resource_name, part, colors)
+		if not bool(colors.get("keep_materials", false)):
+			mesh.material_override = material_for(rig, mesh.mesh.resource_name, part, colors)
 		attached += 1
-	source.free()
 	return attached
 
 
 static func _add_record_colors(character: String, colors: Dictionary) -> void:
 	## Composed skin atlas and the record's hair colour (tools/caf_skin.py).
-	var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROOT + character + ".json"))
+	## Files named in the report sit next to it.
+	var report_path: String = base_path(character) + ".json"
+	if not FileAccess.file_exists(report_path):
+		return
+	var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(report_path))
 	if not report is Dictionary:
 		return
+	var dir: String = report_path.get_base_dir() + "/"
 	if report.has("skin") and not colors.has("skin_texture"):
-		colors["skin_texture"] = load(ROOT + String(report["skin"])) as Texture2D
+		colors["skin_texture"] = load(dir + String(report["skin"])) as Texture2D
 	if report.has("cloth"):
 		colors["cloth"] = report["cloth"]
 	if report.has("skin_normal"):
-		colors["skin_normal"] = load(ROOT + String(report["skin_normal"])) as Texture2D
+		colors["skin_normal"] = load(dir + String(report["skin_normal"])) as Texture2D
 	if report.has("hair"):
-		colors["hair_texture"] = load(ROOT + String(report["hair"])) as Texture2D
+		colors["hair_texture"] = load(dir + String(report["hair"])) as Texture2D
 	if report.has("hair_color") and not colors.has("hair"):
 		var rgb: Array = report["hair_color"]
 		colors["hair"] = Color(rgb[0], rgb[1], rgb[2])
@@ -83,6 +121,43 @@ static func part_of(mesh_name: String) -> String:
 	var tail: String = mesh_name.get_slice("_mesh_", 1)
 	var after_index: String = tail.substr(tail.find("_") + 1)
 	return after_index.substr(0, after_index.rfind("_y")) if after_index.rfind("_y") > 0 else after_index
+
+
+static func attach_extra(rig: FighterRig, glb_path: String, material: Material, keep_binds: bool = true) -> int:
+	## Adds the skinned meshes of another model (e.g. the referee's uniform,
+	## tools/export_referee_outfit.py) on top of what the rig wears, with one
+	## material. `keep_binds`: the model's own inverse binds are kept and only
+	## the bone indices are remapped by name, so clothing modelled on the
+	## original's rest pose still sits on this rig's bones.
+	if rig == null or rig.skeleton == null or not ResourceLoader.exists(glb_path):
+		return 0
+	var source: Node = (load(glb_path) as PackedScene).instantiate()
+	var attached: int = 0
+	for mesh: MeshInstance3D in _meshes(source):
+		mesh.owner = null
+		mesh.get_parent().remove_child(mesh)
+		rig.skeleton.add_child(mesh)
+		mesh.custom_aabb = BODY_AABB
+		mesh.transform = Transform3D.IDENTITY
+		mesh.skeleton = NodePath("..")
+		mesh.skin = _renamed_skin(mesh.skin, rig.skeleton) if keep_binds else _rebound_skin(mesh.skin, rig.skeleton)
+		mesh.material_override = material
+		mesh.set_meta(EXTRA_META, glb_path)
+		attached += 1
+	source.free()
+	return attached
+
+
+static func _renamed_skin(skin: Skin, skeleton: Skeleton3D) -> Skin:
+	## Same bind poses, bone indices looked up by name on `skeleton`.
+	var renamed: Skin = skin.duplicate() as Skin
+	for bind: int in range(renamed.get_bind_count()):
+		var bone: int = skeleton.find_bone(String(renamed.get_bind_name(bind)))
+		if bone < 0:
+			bone = skeleton.find_bone(FALLBACK_BONE)
+			renamed.set_bind_name(bind, FALLBACK_BONE)
+		renamed.set_bind_bone(bind, bone)
+	return renamed
 
 
 static func _rebound_skin(skin: Skin, skeleton: Skeleton3D) -> Skin:

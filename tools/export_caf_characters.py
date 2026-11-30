@@ -127,9 +127,10 @@ HAIR_GRAY = 150  # strands keep their natural shading (colour x gray, like the g
 HAIR_SLOT = 9  # (3, 0): hair item; its th0 folder holds had.dds (strands + card alpha)
 
 
-def hair_texture(name: str, record: bytes, catalog: Catalog, caf: bytes, leaves: dict) -> str | None:
+def hair_texture(name: str, record: bytes, catalog: Catalog, caf: bytes, leaves: dict,
+                 output: Path = OUTPUT) -> str | None:
     """Gray strands normalised to a bright mean (tinted by the record hair colour in Godot)
-    with the original card alpha, 512 wide RGBA."""
+    with the original card alpha, 512 wide RGBA, written to `output`."""
     item = catalog.item(3, 0, record_slots(record)[(3, 0)][0])
     path = f"root/texture/th0/{item.texture:05d}/had.dds" if item and item.texture else None
     if path is None or path not in leaves:
@@ -146,7 +147,7 @@ def hair_texture(name: str, record: bytes, catalog: Catalog, caf: bytes, leaves:
         out += bytes((v, v, v, rgba[i + 3]))
     w, h, small = _shrink(width, height, bytes(out), 4, 512)
     file_name = f"{name}_hair_d.png"
-    write_png(OUTPUT / file_name, w, h, small, 4)
+    write_png(output / file_name, w, h, small, 4)
     return file_name
 
 
@@ -222,6 +223,11 @@ OFFICIAL_ITEMS = {(5, 0): 8001}
 # Standard equipment (operator): every fighter wears the same plain compression short
 # (08001 LL spats) under the rash guard; board shorts had frayed hems and sponsor stains.
 FIGHTER_ITEMS = {(5, 0): 8001, (17, 2): 8001}
+# Referee in the original UFC referee's uniform (operator 30/11/2026: polo and
+# trousers "assim como está o herb dean"): the CAF gives only the generic head,
+# ears, hair and arms; the polo, trousers, shoes and gloved hands come from
+# tools/export_referee_outfit.py. "polo" is a pseudo stem hiding the body under it.
+POLO_PARTS = {"bo", "le", "re", "ha"}
 # name -> (record, visible part stems). 7xx records are generic career fighters.
 # Short hair only (operator: long hair "down to the backside").
 FACE_RECORDS = (700, 712, 718, 723, 730, 744, 708, 757, 770, 806, 714, 732)
@@ -232,6 +238,7 @@ CHARACTERS = {
     "fighter_red": ("DAT/chara/723/723.prm", FIGHTER_PARTS),
     "referee_ufc": ("DAT/chara/990/990.prm", OFFICIAL_PARTS),
     "referee_pride": ("DAT/chara/991/991.prm", OFFICIAL_PARTS),
+    "referee_polo": ("DAT/chara/990/990.prm", POLO_PARTS),
     "corner_a": ("DAT/chara/903/903.prm", OFFICIAL_PARTS),
     "corner_b": ("DAT/chara/905/905.prm", OFFICIAL_PARTS),
     # Create A Fighter faces: generic opponents (no real fighter) with full hair or shaved.
@@ -257,6 +264,10 @@ class Disc:
 COVERED_BODY = {
     "rg": {0, 1, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18},
     "sh": {10},  # belly only: V-necks and hoodies show the chest
+    # Under the referee's polo: shoulders, belly, chest and upper chest
+    # and the wrist band piece (it carries the tape look). Arms, hands, neck and
+    # head stay (no gloves, operator 30/11/2026).
+    "polo": {1, 10, 11, 12, 15},
 }
 
 
@@ -331,6 +342,8 @@ def export_character(name: str, record: bytes, allowed: set[str], catalog: Catal
                      leaves: dict, regions: list | None = None, dirs: list | None = None) -> dict[str, object]:
     parts = resolve(record, catalog, allowed)
     worn = {part.stem for part in parts}
+    if allowed is POLO_PARTS:
+        worn.add("polo")
     models = []
     listing = []
     for part in parts:
@@ -364,7 +377,8 @@ def export_character(name: str, record: bytes, allowed: set[str], catalog: Catal
         write_png(OUTPUT / f"{name}_skin_n.png", SKIN_SIZE, SKIN_SIZE,
                   normal_atlas(record, catalog, caf, leaves, regions, dirs), 3)
         report["skin_normal"] = f"{name}_skin_n.png"
-        report["cloth"] = cloth_textures(name, record, catalog, caf, leaves, dirs)
+        # The polo referee wears no CAF clothing (his uniform is the original's).
+        report["cloth"] = {} if allowed is POLO_PARTS else cloth_textures(name, record, catalog, caf, leaves, dirs)
         hair = hair_texture(name, record, catalog, caf, leaves)
         if hair:
             report["hair"] = hair

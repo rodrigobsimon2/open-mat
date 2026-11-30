@@ -68,10 +68,7 @@ func _ready() -> void:
 			line.add_child(button)
 			buttons.append(button)
 		_keys.append(buttons)
-	var hint: Label = Label.new()
-	hint.text = "✕ TYPE  ·  □ DELETE  ·  △ SPACE  ·  L1 / R1 OR \"NEXT FIELD\": CHANGE FIELD  ·  OPTIONS DONE"
-	hint.add_theme_font_size_override("font_size", 15)
-	hint.add_theme_color_override("font_color", Color(0.7, 0.72, 0.78))
+	var hint: RichTextLabel = PadGlyphs.rich("✕ TYPE    □ DELETE    △ SPACE    L1 R1 OR \"NEXT FIELD\": CHANGE FIELD    OPTIONS DONE", 15, Color(0.7, 0.72, 0.78))
 	stack.add_child(hint)
 	reset_size()
 	position = (Vector2(1920.0, 1080.0) - size) * 0.5 + Vector2(0.0, 120.0)

@@ -12,17 +12,17 @@ var report: CareerWeek.MonthReport
 static func create(owner_hub: CareerHub, month_report: CareerWeek.MonthReport) -> CareerMonthReport:
 	var modal: CareerMonthReport = CareerMonthReport.new()
 	modal.report = month_report
-	modal.setup(owner_hub, "MONTH-END REPORT", 760.0, CareerStyle.GREEN)
+	modal.setup(owner_hub, "MONTH-END REPORT", 760.0, CareerStyle.GREEN, "modal-phone.jpg")
 	return modal
 
 
 func build() -> void:
-	body.add_child(CareerStyle.label("INCOME", 18, CareerStyle.GREEN, true))
+	body.add_child(CareerFifa.text("INCOME", 18, CareerStyle.GREEN, true))
 	if report.income.is_empty():
-		body.add_child(CareerStyle.label("—", 18, CareerStyle.MUTED))
+		body.add_child(CareerFifa.text("—", 18, CareerStyle.MUTED))
 	for key: String in report.income:
 		body.add_child(_line(key, int(report.income[key]), CareerStyle.GREEN))
-	body.add_child(CareerStyle.label("EXPENSES", 18, CareerStyle.ALERT, true))
+	body.add_child(CareerFifa.text("EXPENSES", 18, CareerStyle.ALERT, true))
 	for key: String in report.expenses:
 		body.add_child(_line(key, -int(report.expenses[key]), CareerStyle.ALERT))
 	var debt: bool = report.balance < 0
@@ -30,21 +30,22 @@ func build() -> void:
 	(balance.get_child(1) as Label).add_theme_font_size_override("font_size", 38)
 	body.add_child(balance)
 	if debt:
-		body.add_child(CareerStyle.label("⚠ IN DEBT: OPEN ENTRIES AND PHYSIO BLOCKED UNTIL PAID", 18, CareerStyle.ALERT, true))
+		body.add_child(CareerFifa.text("⚠ IN DEBT: OPEN ENTRIES AND PHYSIO BLOCKED UNTIL PAID", 18, CareerStyle.ALERT, true))
 	var carried: String = "FATIGUE CARRIED: %d" % report.fatigue_carried
 	if report.fatigue_carried > 0:
 		carried += "  (OVERTRAINING)"
-	body.add_child(CareerStyle.label(carried, 18, CareerStyle.AMBER if report.fatigue_carried > 0 else CareerStyle.MUTED, true))
-	var ok: Button = CareerStyle.action_button("✕  CONTINUE", CareerStyle.FOCUS, 300.0)
+	body.add_child(CareerFifa.text(carried, 18, CareerStyle.AMBER if report.fatigue_carried > 0 else CareerStyle.MUTED, true))
+	var ok: Button = CareerFifa.option("✕  CONTINUE", CareerStyle.FOCUS, 300.0)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(close)
 	body.add_child(ok)
+	body.add_child(CareerFifa.pad_prompt(["✕ CONTINUE", "○ CLOSE"], 17))
 
 
 func _line(caption: String, amount: int, color: Color) -> HBoxContainer:
 	var row: HBoxContainer = CareerStyle.hbox(10)
-	var left: Label = CareerStyle.label(caption, 19, CareerStyle.TEXT, true)
+	var left: Label = CareerFifa.text(caption, 19, CareerStyle.TEXT, true)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
-	row.add_child(CareerStyle.label(CareerStyle.money(amount), 26, color, true))
+	row.add_child(CareerFifa.text(CareerStyle.money(amount), 26, color, true))
 	return row

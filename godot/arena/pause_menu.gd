@@ -18,7 +18,7 @@ var arena: GrapplingArena
 var buttons: Array[Button] = []
 var main_page: VBoxContainer
 var moves_page: VBoxContainer
-var moves_label: Label
+var moves_label: RichTextLabel
 var opened: bool = false
 
 
@@ -69,13 +69,12 @@ func _ready() -> void:
 	moves_page.add_child(_header("MOVES", MOVES_WIDTH))
 	var moves_box: PanelContainer = _moves_panel()
 	moves_page.add_child(moves_box)
-	moves_label = BroadcastStyle.label("", 18, Color.WHITE)
-	moves_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	moves_label = PadGlyphs.rich("", 18, Color.WHITE, BroadcastStyle.font(false))
 	moves_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	moves_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	moves_box.add_child(moves_label)
 	moves_label.custom_minimum_size = Vector2(MOVES_WIDTH - MOVES_PADDING_X * 2.0, 0.0)
-	var back: Label = BroadcastStyle.label("○ BACK  ·  START RESUME", 16, Color(0.8, 0.81, 0.84))
+	var back: RichTextLabel = PadGlyphs.rich("○ BACK      OPTIONS RESUME", 16, Color(0.8, 0.81, 0.84), BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
 	moves_page.add_child(back)
 	visible = false
 
@@ -120,22 +119,11 @@ static func _moves_panel() -> PanelContainer:
 
 
 static func _style_button(button: Button) -> void:
-	## Charcoal slanted buttons; the focused one turns broadcast red.
+	## Charcoal slanted buttons; the focused one is solid cyan with dark text
+	## (UiFocus, the same focus on every menu; red is for the header only).
 	button.add_theme_font_override("font", BroadcastStyle.font(true))
 	button.add_theme_font_size_override("font_size", 24)
-	button.add_theme_color_override("font_color", Color(0.86, 0.87, 0.9))
-	button.add_theme_color_override("font_focus_color", Color.WHITE)
-	button.add_theme_color_override("font_hover_color", Color.WHITE)
-	button.add_theme_color_override("font_pressed_color", Color.WHITE)
-	for state: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
-		var box: StyleBoxFlat = StyleBoxFlat.new()
-		box.skew = Vector2(0.25, 0.0)
-		box.bg_color = BroadcastStyle.RED if state != "normal" else BroadcastStyle.PANEL
-		box.border_width_left = 6
-		box.border_color = (
-			BroadcastStyle.RED.lightened(0.2) if state != "normal" else Color(0.3, 0.3, 0.32)
-		)
-		button.add_theme_stylebox_override(state, box)
+	UiFocus.style_list_button(button, BroadcastStyle.PANEL, Color(0.86, 0.87, 0.9), Color(0.3, 0.3, 0.32), 0.25)
 
 
 func _page(parent: Control) -> VBoxContainer:
@@ -194,7 +182,7 @@ func choose(index: int) -> void:
 			close()
 			arena.restart_bout()
 		2:
-			moves_label.text = ArenaStatusText.moves(arena)
+			PadGlyphs.set_text(moves_label, ArenaStatusText.moves(arena))
 			main_page.get_parent().visible = false
 			moves_page.get_parent().visible = true
 		3:

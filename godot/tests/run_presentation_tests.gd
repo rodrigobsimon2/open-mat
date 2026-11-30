@@ -192,6 +192,9 @@ func _test_title_presentation() -> void:
 		"boots into event logos + legal disclaimer screen"
 	)
 	_expect(title.event_logo_rects.size() == 4, "all 4 event logos displayed on disclaimer screen")
+	for panel: PanelContainer in title.disclaimer_screen.find_children("*", "PanelContainer", true, false):
+		_expect((panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a == 0, "opening logos and notice on black")
+	_expect(title.disclaimer_label.get_theme_color("font_color") == Color.WHITE, "readable notice on black")
 	var disclaimer: String = title.disclaimer_label.text.to_lower()
 	_expect(
 		(
@@ -229,7 +232,7 @@ func _test_title_presentation() -> void:
 	_expect(title.buttons.size() == 5, "five main menu options (play, career, create, events, quit)")
 	title.choose(TitlePresentation.MENU_EVENTS)
 	var picker: EventShowcase = title.event_showcase
-	_expect(picker != null and picker.cards.size() == 2 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
+	_expect(picker != null and picker.cards.size() == 4 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
 	picker.cards[1].focus_entered.emit()
 	_expect(picker.focused == 1 and "IBJJF" in (picker.detail.get_child(1) as Label).text, "focusing a card shows its event")
 	picker.closed.emit()
@@ -240,6 +243,9 @@ func _test_title_presentation() -> void:
 	title.event_showcase.choose(1)
 	_expect(title.selected_ruleset == "ibjjf_open" and title.pending_ruleset == "ibjjf_open", "picking the IBJJF Open selects it")
 	_expect(title.phase == TitlePresentation.Phase.LOADING and "IBJJF" in title.loading_header_label.text, "picking an event goes straight to its loading screen")
+	_expect((title.loading_screen as ColorRect).color == Color.BLACK, "event loading backdrop is black")
+	var loading_panel: PanelContainer = title.loading_names_label.get_parent().get_parent()
+	_expect((loading_panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a == 0 and title.loading_names_label.get_theme_color("font_color") == Color.WHITE, "loading match text sits directly on black")
 	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
 	title.selected_ruleset = "ufc_bjj"
 	var ibjjf_tex: Texture2D = load(TitlePresentation.IBJJF_LOGO_PATH) as Texture2D
@@ -307,7 +313,7 @@ func _test_title_presentation() -> void:
 
 func _test_soundtrack() -> void:
 	var rows: Array[Dictionary] = SoundtrackPlayer.load_catalog(SoundtrackPlayer.CSV_PATH)
-	_expect(rows.size() == 22, "soundtrack CSV lists 22 curated tracks")
+	_expect(rows.size() == 25, "soundtrack CSV lists 25 curated tracks")
 	_expect(rows[0]["title"] == "Playsom" and rows[0]["artist"] == "BaianaSystem", "CSV columns")
 	_expect(String(rows[0]["category"]).begins_with("Pressão"), "BOM stripped, category kept")
 	SoundtrackPlayer.attach_files(
@@ -361,7 +367,7 @@ func _test_soundtrack() -> void:
 	_expect(player.card.visible, "NOW PLAYING card slides in")
 	_expect(player.card.position.y > 900.0, "NOW PLAYING card sits at the bottom")
 	_expect("QUAL É? — MARCELO D2" in player.card_title.text, "card shows track and artist")
-	_expect("R3" in player.card_detail.text, "card advertises R3 skip")
+	_expect(PadGlyphs.path("R3") in player.card_detail.text and "NEXT TRACK" in player.card_detail.text, "card advertises R3 skip (glyph)")
 	player._animate_card(SoundtrackPlayer.CARD_HOLD_SECONDS + SoundtrackPlayer.CARD_SLIDE_SECONDS)
 	player._animate_card(0.01)
 	_expect(not player.card.visible, "NOW PLAYING card hides after hold")

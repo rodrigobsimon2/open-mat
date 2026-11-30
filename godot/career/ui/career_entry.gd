@@ -6,7 +6,9 @@ extends Control
 ## Create a Fighter opens first when no fighter is saved (the career fighter
 ## is the CafProfile). The origin gym is the neighborhood academy (spec v1.5
 ## §5): the screen explains the verbal bond and the Creonte rule before the
-## first week.
+## first week. Career UI v2 look: the empty academy behind the menu and the
+## class lining up behind the origin gym (photos career-entry-gym and
+## origin-gym-lineup), square cyan-focus options.
 ## Example: get_tree().root.add_child(CareerEntry.new())
 
 signal back_requested
@@ -16,67 +18,77 @@ var origin_page: Control
 var menu_page: Control
 var create_a_fighter: CreateAFighter
 var start_button: Button
+var _menu_column: VBoxContainer
 var save_path: String = CareerState.SAVE_PATH
 
 
 func _ready() -> void:
 	CareerHub.ensure_pad_actions()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var back: ColorRect = ColorRect.new()
-	back.color = CareerStyle.CANVAS
-	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(back)
 	_build_menu()
 	_build_origin()
 	show_menu()
 
 
+func _page(photo: String, focal: Vector2) -> Control:
+	## A full-screen page: the photo under a wash darker on the left.
+	var page: Control = Control.new()
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(page)
+	CareerFifa.backdrop(page, photo, focal, Color(0.02, 0.03, 0.06, 0.92), 90.0)
+	return page
+
+
 func _build_menu() -> void:
-	menu_page = CareerStyle.vbox(16)
-	menu_page.position = Vector2(140.0, 300.0)
-	add_child(menu_page)
-	menu_page.add_child(CareerStyle.header("OPEN MAT 26 · CAREER MODE", CareerStyle.FOCUS, 560.0))
+	menu_page = _page("career-entry-gym.jpg", Vector2(0.5, 0.6))
+	var column: VBoxContainer = CareerStyle.vbox(16)
+	column.position = Vector2(140.0, 280.0)
+	menu_page.add_child(column)
+	column.add_child(CareerFifa.title("CAREER MODE", 96, Color.WHITE, 800))
+	column.add_child(CareerFifa.section("OPEN MAT 26 · FREE AGENT BLACK BELT", CareerFifa.CYAN, 560.0))
+	_menu_column = column
 	var has_save: bool = CareerState.has_save(save_path)
 	if has_save:
-		_menu_button("CONTINUE", _continue)
-	_menu_button("NEW CAREER" + ("  (OVERWRITES SAVE)" if has_save else ""), _new_career)
-	_menu_button("BACK", _back)
-	menu_page.add_child(CareerStyle.wrap("Free Agent black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, UFC BJJ Opens and invite-only cards. Every choice shows its cost before you confirm.", 20, CareerStyle.MUTED, 560.0))
+		_menu_button("✕  CONTINUE", _continue)
+	_menu_button("✕  NEW CAREER" + ("  (OVERWRITES SAVE)" if has_save else ""), _new_career)
+	_menu_button("○  BACK", _back)
+	column.add_child(CareerFifa.wrap("Free Agent black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm.", 20, CareerFifa.MUTED_LIGHT, 560.0))
+	column.add_child(CareerFifa.pad_prompt(["✕ SELECT", "○ BACK TO MAIN MENU"], 17))
 
 
 func _menu_button(text: String, action: Callable) -> void:
-	var button: Button = Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(560.0, 56.0)
-	PauseMenu._style_button(button)
+	var button: Button = CareerFifa.option(text, CareerFifa.CYAN, 560.0)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.pressed.connect(action)
-	menu_page.add_child(button)
+	_menu_column.add_child(button)
 	menu_buttons.append(button)
 
 
 func _build_origin() -> void:
-	origin_page = CareerStyle.vbox(18)
-	origin_page.position = Vector2(140.0, 180.0)
-	add_child(origin_page)
-	origin_page.add_child(CareerStyle.header("ORIGIN GYM SELECT", CareerStyle.BLUE, 1100.0))
+	origin_page = _page("origin-gym-lineup.jpg", Vector2(0.5, 0.5))
+	var column: VBoxContainer = CareerStyle.vbox(18)
+	column.position = Vector2(140.0, 180.0)
+	origin_page.add_child(column)
+	column.add_child(CareerFifa.title("ORIGIN GYM SELECT", 72, Color.WHITE, 800))
 	var row: HBoxContainer = CareerStyle.hbox(26)
 	var gym: Dictionary = CareerCatalog.gym(CareerCatalog.ORIGIN_GYM)
 	row.add_child(CareerBadge.crest(str(gym["id"]), str(gym["abbr"]), gym["color"], 160.0))
 	var text: VBoxContainer = CareerStyle.vbox(6)
-	text.add_child(CareerStyle.label(str(gym["name"]).to_upper(), 40, CareerStyle.TEXT, true))
-	text.add_child(CareerStyle.label("%s · %s/mo · %s" % [gym["city"], CareerStyle.money(int(gym["cost"])), gym["bonus_text"]], 20, CareerStyle.MUTED, true))
+	text.add_child(CareerFifa.text(str(gym["name"]).to_upper(), 40, CareerStyle.TEXT, true))
+	text.add_child(CareerFifa.text("%s · %s/mo · %s" % [gym["city"], CareerStyle.money(int(gym["cost"])), gym["bonus_text"]], 20, CareerStyle.MUTED, true))
 	row.add_child(text)
-	origin_page.add_child(row)
+	column.add_child(row)
 	for line: String in [
 		"The academy that made you a black belt. Teaching classes here waives the fee but locks one weekly block.",
 		"Verbal bond: leaving after 6+ months for a bigger team is natural. Leaving before 12 months, or twice in 24 months, tags you CREONTE.",
 		"IBJJF ranking points are yours: they follow you through every team switch.",
 	]:
-		origin_page.add_child(CareerStyle.wrap("•  " + line, 20, CareerStyle.TEXT, 1100.0))
-	start_button = CareerStyle.action_button("✕  START CAREER", CareerStyle.FOCUS, 420.0)
+		column.add_child(CareerFifa.wrap("•  " + line, 20, CareerStyle.TEXT, 1100.0))
+	start_button = CareerFifa.option("✕  START CAREER", CareerFifa.CYAN, 420.0)
 	start_button.pressed.connect(start_career)
-	origin_page.add_child(start_button)
-	origin_page.add_child(CareerStyle.label("○ BACK", 18, CareerStyle.MUTED, true))
+	column.add_child(start_button)
+	column.add_child(CareerFifa.pad_prompt(["✕ START CAREER", "○ BACK"], 17))
 
 
 func show_menu() -> void:

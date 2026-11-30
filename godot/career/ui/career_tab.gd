@@ -1,8 +1,9 @@
 class_name CareerTab
 extends Control
 ## One of the hub's five screens (and the fight-day view). The hub owns the
-## shell and routes the DualSense: ✕ / ○ through Godot focus (ui_accept /
-## ui_cancel), △ to primary(), □ to secondary(), L2 / R2 to month_step().
+## shell and routes the DualSense: ✕ through Godot focus (ui_accept), □ to
+## primary() (ADVANCE WEEK / FIGHT DAY), △ to the OFFICE, ○ back to CENTRAL,
+## L2 / R2 to month_step().
 ## Content area: 1824 x 840 px under the header (CareerHub.CONTENT_RECT).
 ## Example: class_name CareerCalendarTab extends CareerTab
 
@@ -32,7 +33,7 @@ func focus_default() -> void:
 
 
 func prompts() -> String:
-	return "✕ SELECT    ○ BACK    △ ADVANCE WEEK    □ CONTEXT ACTION"
+	return CareerHub.pad_prompts(hub.session.fight_event() != null)
 
 
 func primary() -> void:

@@ -25,17 +25,18 @@ static func create(owner_hub: CareerHub, target_gym: String, from_directory: Car
 
 
 func build() -> void:
-	body.add_child(CareerStyle.wrap("Leaving %s for %s now breaks the verbal bond and tags you CREONTE." % [hub.session.state.gym()["name"], CareerCatalog.gym(gym_id)["name"]], 21, CareerStyle.TEXT, 820.0))
+	body.add_child(CareerFifa.wrap("Leaving %s for %s now breaks the verbal bond and tags you CREONTE." % [hub.session.state.gym()["name"], CareerCatalog.gym(gym_id)["name"]], 21, CareerStyle.TEXT, 820.0))
 	for line: String in PUNISHMENTS:
-		body.add_child(CareerStyle.wrap("•  " + line, 18, CareerStyle.ALERT.lightened(0.25), 820.0))
+		body.add_child(CareerFifa.wrap("•  " + line, 18, CareerStyle.ALERT.lightened(0.25), 820.0))
 	var row: HBoxContainer = CareerStyle.hbox(16)
-	var stay: Button = CareerStyle.action_button("○  STAY LOYAL", CareerStyle.BLUE, 400.0)
+	var stay: Button = CareerFifa.option("○  STAY LOYAL", CareerStyle.BLUE, 400.0)
 	stay.pressed.connect(close)
 	row.add_child(stay)
-	var leave: Button = CareerStyle.action_button("✕  LEAVE ANYWAY", CareerStyle.ALERT, 400.0)
+	var leave: Button = CareerFifa.option("✕  LEAVE ANYWAY", CareerStyle.ALERT, 400.0)
 	leave.pressed.connect(_leave)
 	row.add_child(leave)
 	body.add_child(row)
+	body.add_child(CareerFifa.pad_prompt(["✕ CONFIRM SWITCH", "○ STAY LOYAL"], 17))
 
 
 func _leave() -> void:

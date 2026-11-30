@@ -22,7 +22,7 @@ var title_label: Label
 var reading_label: Label
 var stats_label: Label
 var positive_label: Label
-var improve_label: Label
+var improve_label: RichTextLabel
 var _header: BroadcastPanel
 var _body: PanelContainer
 
@@ -68,7 +68,9 @@ func _build_body() -> void:
 	_body.add_child(rows)
 	stats_label = _line_label(17, MUTED_COLOR, true)
 	positive_label = _line_label(19, Color.WHITE, false)
-	improve_label = _line_label(19, Color.WHITE, false)
+	improve_label = PadGlyphs.rich("", 19, Color.WHITE, BroadcastStyle.font(false))
+	improve_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	improve_label.custom_minimum_size = Vector2(PANEL_WIDTH - 60.0, 0.0)
 	rows.add_child(stats_label)
 	rows.add_child(_section_tag("WHAT WENT WELL (POSITIVE)", POSITIVE_COLOR))
 	rows.add_child(positive_label)
@@ -124,7 +126,7 @@ func refresh(director: BoutDirector) -> void:
 	reading_label.text = round_reading_text(director, blue, red)
 	stats_label.text = round_stats_text(blue, stamina)
 	positive_label.text = positive_feedback(blue, red)
-	improve_label.text = improvement_feedback(blue, red, stamina)
+	PadGlyphs.set_text(improve_label, improvement_feedback(blue, red, stamina))
 
 
 static func round_reading_text(

@@ -3,7 +3,8 @@ extends Control
 ## Elimination tree of a CareerTournament: one column per round (round of 16 /
 ## quarterfinals -> final -> champion), a box per bout with both names and
 ## overalls, the winner in white and the loser dimmed, bouts not yet fought as
-## TBD. The player's entries are blue with a red edge (their path).
+## TBD. The player's entries are royal blue with a cyan edge (their path).
+## Career UI v2: Barlow Condensed, square boxes, cyan for the athlete.
 ## Example: add_child(CareerBracketView.create(cup, Vector2(1180, 760)))
 
 const BOX_HEIGHT: float = 84.0
@@ -25,7 +26,7 @@ static func create(tournament: CareerTournament, size_px: Vector2) -> CareerBrac
 
 
 func _ready() -> void:
-	_font = BroadcastStyle.font(true)
+	_font = CareerFifa.title_font(700)
 
 
 func columns() -> int:
@@ -41,8 +42,8 @@ func _draw() -> void:
 		var slots: int = cup.rounds[0].size() >> column
 		var x: float = column * (width + COLUMN_GAP)
 		var title: String = _column_title(slots)
-		draw_string(_font, Vector2(x, 24.0), title, HORIZONTAL_ALIGNMENT_LEFT, width, TITLE_PX, CareerStyle.MUTED)
-		draw_rect(Rect2(x, 32.0, width, 2.0), CareerStyle.BORDER)
+		draw_string(_font, Vector2(x, 24.0), title, HORIZONTAL_ALIGNMENT_LEFT, width, TITLE_PX, CareerFifa.CYAN)
+		draw_rect(Rect2(x, 32.0, width, 2.0), Color(1, 1, 1, 0.18))
 		for pair: int in range(maxi(1, slots / 2)):
 			_draw_bout(column, pair, slots, Rect2(x, 0.0, width, size.y))
 
@@ -68,8 +69,8 @@ func _draw_bout(column: int, pair: int, slots: int, area: Rect2) -> void:
 		_draw_link(Vector2(area.position.x, y + box_height(rows, area.size.y) * (0.5 if slots > 1 else 0.25)))
 	var tall: float = box_height(rows, area.size.y)
 	var box: Rect2 = Rect2(area.position.x, y, area.size.x, tall if slots > 1 else tall * 0.5)
-	draw_rect(box, CareerStyle.PANEL_SOLID)
-	draw_rect(box, CareerStyle.BORDER, false, 1.0)
+	draw_rect(box, Color(0.075, 0.095, 0.14, 0.96))
+	draw_rect(box, Color(1, 1, 1, 0.12), false, 1.0)
 	var entries: PackedInt32Array = PackedInt32Array([_entrant_at(column, 0)])
 	if slots > 1:
 		entries = PackedInt32Array([_entrant_at(column, pair * 2), _entrant_at(column, pair * 2 + 1)])
@@ -101,8 +102,8 @@ func _draw_entry(index: int, winner: int, rect: Rect2) -> void:
 		return
 	var entrant: CareerTournament.Entrant = cup.entrants[index]
 	if entrant.is_player:
-		draw_rect(rect, Color(CareerStyle.BLUE, 0.55))
-		draw_rect(Rect2(rect.position, Vector2(5.0, rect.size.y)), CareerStyle.FOCUS)
+		draw_rect(rect, Color(CareerFifa.ROYAL, 0.85))
+		draw_rect(Rect2(rect.position, Vector2(5.0, rect.size.y)), CareerFifa.CYAN)
 	var lost: bool = winner >= 0 and winner != index
 	var color: Color = CareerStyle.DIM if lost else CareerStyle.TEXT
 	var text: String = "%s%s" % [entrant.name.to_upper(), " (YOU)" if entrant.is_player else ""]

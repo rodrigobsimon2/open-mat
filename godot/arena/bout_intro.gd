@@ -11,8 +11,9 @@ extends Node
 ## Pressing Cross (✕) creates an immediate smooth cut to Round 1.
 ## Example: BoutIntro.create(arena)
 
-enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE }
+enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE, ARENA_PAN }
 
+const PAN_SECONDS: float = 2.4
 const CORNER_SECONDS: float = 2.8
 const TAPE_SECONDS: float = 3.2
 const FADE_SECONDS: float = 0.45
@@ -61,7 +62,7 @@ func _ready() -> void:
 
 
 func active() -> bool:
-	return phase in [Phase.RED_CORNER, Phase.BLUE_CORNER, Phase.TALE_OF_THE_TAPE]
+	return phase in [Phase.RED_CORNER, Phase.BLUE_CORNER, Phase.TALE_OF_THE_TAPE, Phase.ARENA_PAN]
 
 
 func begin() -> void:
@@ -69,7 +70,14 @@ func begin() -> void:
 		return
 	layer.visible = true
 	intro_camera.current = true
-	_enter(Phase.RED_CORNER)
+	if arena.bout.rules.is_adcc():
+		phase = Phase.ARENA_PAN
+		elapsed = 0.0
+		fighter_card.hide()
+		tape_card.hide()
+		_pan_arena()
+	else:
+		_enter(Phase.RED_CORNER)
 
 
 func finish() -> void:
@@ -96,6 +104,11 @@ func _physics_process(delta: float) -> void:
 	if not active():
 		return
 	elapsed += delta
+	if phase == Phase.ARENA_PAN:
+		_pan_arena()
+		if elapsed >= PAN_SECONDS:
+			_enter(Phase.RED_CORNER)
+		return
 	_update_card_fade()
 	match phase:
 		Phase.RED_CORNER:
@@ -112,6 +125,19 @@ func _physics_process(delta: float) -> void:
 				finish()
 
 
+func _pan_arena() -> void:
+	var progress: float = smoothstep(0.0, 1.0, clampf(elapsed / PAN_SECONDS, 0.0, 1.0))
+	if arena.bout.rules.venue == BoutRules.VENUE_ADCC_WORLDS:
+		var offset: float = (2 - arena.bout.rules.mat_label.right(2).to_int()) * AdccWorldsVenue.PITCH
+		intro_camera.fov = 64.0
+		intro_camera.global_position = Vector3(19,16,32+offset).lerp(Vector3(9,8,19+offset),progress)
+		intro_camera.look_at(Vector3(0,4,-14+offset))
+		return
+	intro_camera.fov = 72.0
+	intro_camera.global_position = Vector3(20, 14.9, 42).lerp(Vector3(16, 12, 31), progress)
+	intro_camera.look_at(Vector3(AdccArenaVenue.COLUMN_X, 0.0, -1.0))
+
+
 func reset() -> void:
 	phase = Phase.IDLE
 	elapsed = 0.0
@@ -124,6 +150,7 @@ func reset() -> void:
 func _enter(next: Phase) -> void:
 	phase = next
 	elapsed = 0.0
+	intro_camera.fov = 46.0
 	arena.grapple_anchor.global_transform = Transform3D.IDENTITY
 	var corners: CornerTeam = arena.get_node_or_null("Corners") as CornerTeam
 	var blue_dir: Vector2 = corners.blue_direction if corners != null else Vector2(-1.0, 0.0)
@@ -227,6 +254,10 @@ func _show_tape_card() -> void:
 	tape_blue_name.text = arena.blue_name.to_upper()
 	tape_red_flag.texture = BroadcastStyle.flag(arena.red_country)
 	tape_blue_flag.texture = BroadcastStyle.flag(arena.blue_country)
+	if arena.bout.rules.is_adcc():
+		var minutes: int = int(arena.bout.rules.round_seconds) / 60
+		tape_format_label.text = "%d:00 REGULATION  ·  UP TO %d × %d:00 OT" % [minutes, arena.bout.rules.max_overtimes, minutes / 2]
+		return
 	var rounds_count: int = arena.bout.rules.rounds if arena.bout != null else 3
 	tape_format_label.text = (
 		"%d ROUNDS × 5:00  ·  10-POINT MUST  ·  SUBMISSION FINISH" % rounds_count
@@ -241,8 +272,8 @@ func _build_hud() -> void:
 	add_child(layer)
 	_build_fighter_card()
 	_build_tape_card()
-	var skip: Label = BroadcastStyle.label(
-		"✕  SKIP PRESENTATION", 17, Color(0.82, 0.84, 0.88), true
+	var skip: RichTextLabel = PadGlyphs.rich(
+		"✕  SKIP PRESENTATION", 17, Color(0.82, 0.84, 0.88), BroadcastStyle.font(true)
 	)
 	skip.position = Vector2(1580.0, 1020.0)
 	skip.size = Vector2(280.0, 32.0)

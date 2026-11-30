@@ -12,6 +12,13 @@ static var apothem_m: float = WALL_APOTHEM_M
 ## IBJJF mat, IbjjfArenaVenue). Example: face_limit(Vector2(1, 0)) -> apothem_m
 static var diagonal_scale: float = 1.0
 const SQUARE_DIAGONAL_SCALE: float = 1.5
+## How far past the fighters' limit the fight camera may go, and whether the
+## floor out there is the bowl ramp (venues set both). Held at the fighters'
+## limit, a camera pressed by the wall had to climb until it looked straight
+## down on the pair (capture 29/11/2026); the bowl walls are open ramps 0.9 m
+## high, so the camera rides over them instead.
+static var camera_room_m: float = 0.0
+static var camera_over_ramps: bool = false
 const CAGE_SENSOR_RADIUS_M: float = 4.60
 const INNER_MARGIN_M: float = 4.50
 const CAGE_TRIGGER_DIST_M: float = 0.55

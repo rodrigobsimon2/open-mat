@@ -5,7 +5,8 @@ extends RefCounted
 ## Condensed (BroadcastStyle fonts), graphite canvas #0E1116, panels #181D26
 ## at 92% with a #2A3241 border and slanted headers, focus red #D92332,
 ## institutional blue #1E62D0, green gains, amber fatigue, alert red debt /
-## injury / CREONTE. Everything focused by the D-pad turns red.
+## injury / CREONTE. What the D-pad focuses follows UiFocus (cyan), like
+## every other menu.
 ## Example: CareerStyle.label("HUB", 22, CareerStyle.TEXT, true)
 
 const CANVAS: Color = Color("#0e1116")
@@ -89,18 +90,20 @@ static func header(text: String, accent: Color = FOCUS, width: float = 0.0) -> B
 
 
 static func card_button(min_size: Vector2) -> Button:
-	## Focusable card: graphite at rest, red border + tint when the D-pad lands.
+	## Focusable card: graphite at rest, thick cyan frame + cyan wash when the
+	## D-pad lands (UiFocus, the one focus language of every menu).
 	var button: Button = Button.new()
 	button.custom_minimum_size = min_size
 	button.focus_mode = Control.FOCUS_ALL
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_contents = true
 	var rest: StyleBoxFlat = box_style(PANEL_SOLID)
-	var focused: StyleBoxFlat = box_style(Color(0.24, 0.08, 0.11, 0.96), FOCUS, 3)
-	for state: String in ["normal", "disabled"]:
+	var focused: StyleBoxFlat = box_style(Color(UiFocus.COLOR, 0.22), UiFocus.COLOR, UiFocus.BORDER)
+	for state: String in ["normal", "disabled", "hover"]:
 		button.add_theme_stylebox_override(state, rest)
-	for state: String in ["focus", "hover", "pressed", "hover_pressed"]:
+	for state: String in ["pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, focused)
+	CareerFifa.focus_frame(button, Color(UiFocus.COLOR, 0.22))
 	button.add_theme_font_override("font", BroadcastStyle.font(true))
 	button.add_theme_font_size_override("font_size", readable(20))
 	return button
@@ -113,15 +116,8 @@ static func action_button(text: String, accent: Color = FOCUS, width: float = 32
 	button.custom_minimum_size = Vector2(width, 56.0)
 	button.add_theme_font_override("font", BroadcastStyle.font(true))
 	button.add_theme_font_size_override("font_size", 24)
-	button.add_theme_color_override("font_color", TEXT)
-	button.add_theme_color_override("font_focus_color", TEXT)
-	for state: String in ["normal", "disabled", "focus", "hover", "pressed", "hover_pressed"]:
-		var box: StyleBoxFlat = StyleBoxFlat.new()
-		box.skew = Vector2(0.2, 0.0)
-		box.bg_color = accent.darkened(0.45) if state in ["normal", "disabled"] else accent
-		box.border_color = accent.lightened(0.3)
-		box.set_border_width_all(2 if state == "focus" else 0)
-		button.add_theme_stylebox_override(state, box)
+	UiFocus.style_list_button(button, accent.darkened(0.45), TEXT, accent, 0.2)
+	PadGlyphs.decorate_button(button, 24)
 	return button
 
 
@@ -178,6 +174,17 @@ static func gym_mark(gym_id: String, size: float) -> Control:
 		return logo(path, Vector2(size, size))
 	var gym: Dictionary = CareerCatalog.gym(gym_id)
 	return CareerBadge.crest(gym_id, str(gym.get("abbr", "?")), gym.get("color", BLUE), size)
+
+
+static func sponsor_mark(sponsor_id: String, size: Vector2) -> Control:
+	## The sponsor's logo (with a light plate for dark marks), its Tier-1 icon
+	## (CareerIcons sponsor_<id>), or a shield fallback.
+	var path: String = CareerCatalog.sponsor_logo(sponsor_id)
+	if not path.is_empty():
+		return logo(path, size)
+	var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
+	var side: float = minf(size.x, size.y)
+	return CareerBadge.crest("sponsor_" + sponsor_id, str(entry.get("abbr", "?")), entry.get("color", BLUE), side)
 
 
 static func org_mark(org: String, size: Vector2) -> Control:

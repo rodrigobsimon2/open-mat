@@ -32,7 +32,10 @@ const RAMP_LOGOS: PackedStringArray = [
 ## in 7 blocks around the bowl (8 face directions minus the entrance).
 ## Original canvas weave; the texture averages mid grey, so the colour is doubled.
 const CANVAS_WEAVE_PATH: String = "res://assets/cage/textures/mat_noize.dds"
-const CANVAS_WEAVE_GAIN: float = 2.0
+## 1.6 rather than 2.0: at 2.0 the canvas read 190-208 (8-bit luminance, median)
+## against 160-165 in the original frames (DAT/mov/mode_hlr.wmv, 29/11/2026), and the
+## fighters washed out on a near-white floor.
+const CANVAS_WEAVE_GAIN: float = 1.6
 const CANVAS_WEAVE_STRENGTH: float = 0.45
 const CANVAS_WEAVE_PER_M: float = 3.0
 ## Lighting (prototype values tuned against original frames; the original
@@ -40,7 +43,10 @@ const CANVAS_WEAVE_PER_M: float = 3.0
 const AMBIENT_COLOR: Color = Color("#aab6d6")
 const AMBIENT_ENERGY: float = 0.3
 const KEY_HEIGHT_M: float = 9.0
-const KEY_ANGLE_DEG: float = 44.0
+## A tighter cone with a soft edge pools the light on the centre and lets the
+## ramps fall off, as on the original canvas (brighter centre, darker edges).
+const KEY_ANGLE_DEG: float = 40.0
+const KEY_ANGLE_ATTENUATION: float = 1.6
 const KEY_ENERGY: float = 2.6
 const FILL_ENERGY: float = 0.8
 const SEAT_COLUMNS: int = 5
@@ -562,7 +568,7 @@ func _build_key_light() -> void:
 	key.light_energy = KEY_ENERGY
 	key.spot_range = KEY_HEIGHT_M * 2.2
 	key.spot_angle = KEY_ANGLE_DEG
-	key.spot_angle_attenuation = 0.7
+	key.spot_angle_attenuation = KEY_ANGLE_ATTENUATION
 	key.spot_attenuation = 0.5
 	key.shadow_enabled = true
 	key.shadow_blur = 2.0

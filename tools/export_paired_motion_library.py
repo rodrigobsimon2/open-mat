@@ -84,6 +84,11 @@ REFEREE_CLIPS: tuple[str, ...] = (
     "JA050_04", "JA050_05", "JA050_06", "JA050_07",
     "JA400_00", "JA404_00", "JA408_00", "JA409_00", "JA410_00",
     "JA411_00", "JA412_00", "JA416_00", "JA417_00", "JA418_00",
+    # Announcement family (0x82e94378, juiz+0x76a8 1..5): JA406/JA407/JA413
+    # and the rest of JA4xx, exported 30/11/2026 to find the hold of both
+    # fighters' wrists before the raise (operator's screenshot of the original).
+    "JA401_00", "JA402_00", "JA403_00", "JA405_00", "JA406_00", "JA407_00",
+    "JA407_01", "JA413_00", "JA414_00", "JA415_00",
 )
 # Post-bout ceremony (common_9.mpc J/B, single track A; sys/acno 900-919):
 # acms 104 = JB000/JB001 standing settle (guard -> hands down), JB05x and JB15x

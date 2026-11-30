@@ -1,3 +1,193 @@
+# Retomada — ADCC World Championship (30/11/2026)
+
+Checkpoint mais recente; as seções abaixo são históricas. Continua a sessão
+do Codex `01a22cd2`, interrompida pelo limite de uso no meio do Worlds.
+
+O Events Showcase tem quatro cartões em 2 × 2. No cartão do Worlds, △
+percorre superluta, eliminatória, final, final do absoluto e terceiro
+lugar. Na carreira, o Worlds de agosto dos anos pares exige a
+classificação nos Trials, que vale só para esse Worlds, e tem disputa de
+bronze. O Events Showcase tem fundo preto. A eliminatória dura
+10:00 com uma prorrogação, e a final ou superluta dura 20:00 com até
+duas. A saída de área considera 5 m.
+
+O estádio tem plataforma preta de 18 × 44 m, três tatames brancos de 10 m,
+selo do campeonato no Mat 02, corners nas pontas diagonais, dois anéis de
+arquibancada lotados em penumbra vermelha, telão, rampa de walkout,
+jumbotron octogonal e feixes de luz falsos sobre os tatames. Na final, os
+tatames laterais ficam a 25 %. O cartão mostra uma captura do Mat 02.
+
+[Regras, arena, iluminação e limitações](adcc_worlds.md).
+**Falta o operador ver no Windows** (visual, desempenho da arquibancada e
+feixes transparentes).
+
+---
+
+# Retomada — ADCC Opens e Trials (30/11/2026)
+
+O Events Showcase oferece o ADCC Open. A carreira inclui Open e Trials.
+Use △ no Showcase para alternar entre eliminatória e final. Mat 03 em
+ginásio próprio de 12 tatames, câmera panorâmica e tarja ADCC. Regras com
+duas fases, pontos líquidos, prorrogação, decisão e reinício preservando
+a posição. A vitória em Trials grava a classificação no save.
+
+Os tatames usam placas chanfradas com vinil em relevo. A luz cruzada
+incide no Mat 03. O carregamento tem fundo preto e o cartão do Open
+mostra uma captura de luta no ginásio lotado, com os corners nas pontas.
+A marca Fuji é branca. As fotos de carreira aparecem no cartão de próximo
+evento ADCC e no calendário, nos dias de ADCC e de treino. A abertura e o
+aviso de marcas usam texto claro sobre preto.
+
+[Regras, arena, fontes e validação](adcc_opens_trials.md).
+
+---
+
+# Retomada — alinhamento do juiz no anúncio (30/11/2026)
+
+O trabalho local posterior ao checkpoint abaixo já separava os atletas a
+0,85 m de cada lado, animava a espera no trecho de idle de `JB050` e usava
+polo, calça e mãos sem luvas para o juiz.
+
+A regressão da cerimônia mediu até 17,6 cm de desvio lateral do juiz durante
+a pegada. O anúncio agora compensa a translação horizontal do clipe e alinha
+o juiz ao ponto médio entre as raízes animadas dos atletas. A distância de
+8 cm atrás da linha da luta é a posição planejada para o juiz.
+
+O teste mede os pulsos nas palmas antes da subida e o desvio lateral do juiz
+em `skeleton_updated`, com as poses efetivas após o IK. `./tools/test` passou
+com 261 testes Python e 27 suítes Godot (114 verificações na cerimônia).
+A validação visual no Windows segue com o operador.
+
+---
+
+# Retomada — juiz de polo e anúncio como no original (30/11/2026)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+Pedido: juízes de polo e calça "como o Herb Dean" do original, o juiz
+segurando os dois atletas e o braço erguido (duas fotos do operador).
+Feito: uniforme do árbitro 501 (só roupa e luvas, textura mascarada) sobre a
+cabeça genérica 990; pegada dos dois pulsos por 2,5 s no quadro do evento
+212 do `JA408`/`JA409`, com os braços do juiz abertos; braço do vencedor a
+35° da vertical. Detalhes e medições:
+[cerimonia_pos_luta.md](cerimonia_pos_luta.md#juiz-segurando-os-dois-e-braço-erguido-como-no-original-30112026).
+Visto em captura offscreen (pegada e braço no alto). **Falta o operador ver
+no Windows.**
+
+---
+
+# Retomada — roster de atletas reais estruturado (30/11/2026)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+Pedido: estruturar os 66 atletas do plano do operador e as categorias para
+os modelos 3D entrarem plug and play. Feito: fonte em `docs/roster/`,
+`tools/build_roster.py` → `godot/data/roster/athletes.json` (7 divisões
+Nogipedia ligadas às classes do CAF e às divisões IBJJF; campos de design
+preservados ao regerar), `RosterAthlete` / `AthleteRoster` / `AthleteAssets`
+em `godot/career/roster/`, `CafCharacter` aceitando caminho completo e
+`keep_materials`, `GrapplingArena.red_athlete_id`. Contrato dos modelos e
+pendências (chaves e ranking da carreira ainda fictícios, bandeiras novas):
+[roster.md](roster.md). Testes: `tests/run_roster_tests.gd` (Godot) e
+`tests/test_build_roster.py`.
+
+Depois, a pedido do operador: retratos fora do contrato (só `model.glb` e,
+opcional, `card.png`); pacote `flag-icons` 7.6.0 inteiro (271 bandeiras, MIT)
+em `assets/hud/broadcast/flags`, Inglaterra e Escócia com bandeira própria;
+HUD IBJJF quadrado (o painel inclinado deixava pontas além das bordas azul e
+branca) com barras de estamina retas alinhadas à tarja; L2/R2 do calendário
+com histerese (aperta > 0,6, rearma < 0,25, 220 ms entre passos) e limite de
+12 meses à frente.
+
+---
+
+# Retomada — ajustes do operador: foco, glifos, banners e SP (30/11/2026)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+**Sessão anterior (agy, 29/11 à noite), sem registro aqui até agora:** capa
+nova e paleta mais clara, enquadramento do menu principal, troca de estilo e
+categorias de peso no Create a Fighter, margem nas opções da carreira,
+ícones nos modais, banners no calendário, logos certas nas ofertas de
+patrocínio, alerta ao avançar com blocos livres (`CareerFreeBlocksModal`) e
+Jocko Fuel como patrocinador Tier 3.
+
+**Esta sessão (`ajustes.txt`):**
+
+| Pedido | Feito | Onde ler |
+| --- | --- | --- |
+| Tirar os banners do calendário (só nas arenas) | Logo da organização no CALENDAR e no NEXT EVENT | [modo_carreira.md](modo_carreira.md#ajustes-de-30112026-ajustestxt-do-operador) |
+| Contraste e lógica do foco nos menus | Foco ciano único em todos os menus + autoload `FocusRing` (contorno pulsante que segue o foco); nada em repouso usa ciano | idem |
+| Botões PlayStation: oficiais ou desenhados | Glifos SVG próprios no visual DualSense, usados em todos os prompts (`PadGlyphs`) | idem |
+| Subir de overall está fácil | Menos SP por treino e por luta, custo de nota crescente, camp com fadiga 75+ rende metade | idem |
+
+**Testes:** `./tools/test` verde (todas as suítes Godot; carreira 252, CAF 130, apresentação 89). **Visto em capturas offscreen** (Xvfb +
+llvmpipe no Linux, nada abre no Windows): as cinco abas, modal de blocos
+livres, menu principal, CAF, showcase, entrada da carreira e a folha de
+glifos. **Falta o operador jogar** com o DualSense: o deslize do anel de
+foco e o ritmo da nova progressão de SP.
+
+Capturas offscreen: `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path
+godot --rendering-driver opengl3 --resolution 1920x1080 -s <script>.gd`
+(script fora do repositório que monta a tela e salva
+`root.get_texture().get_image()`).
+
+---
+
+# Retomada — QoL: trilha e modo carreira v2 (29/11/2026, madrugada)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+| Pedido | Feito | Onde ler |
+| --- | --- | --- |
+| +3 músicas na playlist (`~/om-soundtrack`) | Copiadas para `assets/music/tracks` (fora do git) e no CSV: Glass Animals "Take A Slice" (2016, das tags), Saint Motel "My Type" (2014, das tags), 509-E "Oitavo Anjo" (2000, dado pelo operador). Estilos do CSV em inglês (o cartão NOW PLAYING os mostra) | `assets/music/trilha_sonora_open_mat-v2.csv` |
+| UI e UX da carreira v2 (FIFA style) | Cinco abas novas, cabeçalho e rodapé do spec; modais, dia de luta (chave e resumo pós-luta), entrada da carreira e carregamento atualizados para o visual v2 com 7 fotos novas; Rival / Champion trocados por dados do jogo; ADCC, ONE e Opens do UFC BJJ fora | [modo_carreira.md](modo_carreira.md#ui-e-ux-v2--fifa-2021-style-29112026-madrugada) |
+| Jogo em inglês | Texto de tela já em inglês; só sobravam os estilos do CSV | — |
+
+**Testes:** `./tools/test` verde (255 Python; todas as 26 suítes Godot passando, carreira 246).
+**Visto em capturas do Windows:** as cinco abas. **Falta o operador validar**
+no Windows com o DualSense (entrada, modais, dia de luta, carregamento, foco do D-pad entre os tiles e □/△/○ novos).
+
+---
+
+# Retomada — luta, câmera, luz e anúncio do vencedor (29/11/2026, madrugada)
+
+Checkpoint mais recente; as seções abaixo são históricas.
+
+Pedido do operador: foco total em jogabilidade, fluidez, câmeras e
+iluminação da luta, pós-luta com o juiz interrompendo e levantando o braço do
+vencedor, e o Create a Fighter ("tá tudo muito embolado"). No meio: trocar a
+capa, "os lutadores não ficam parados em idle", "o braço sobe todo torto",
+"ainda atravessa tudo" e REA do anúncio.
+
+| Ponto | Feito | Onde ler |
+| --- | --- | --- |
+| Capa | `assets/presentation/open-mat-26-presentation-screen.jpg` substituída pela arte nova (2752×1536) | — |
+| Luz da luta | Lona do bowl com mediana de luminância 190–208 contra 160–165 no original (`mode_hlr.wmv`): ganho da trama 2,0 → 1,6, luz principal com cone de 40° e borda mais suave | `tools/build_bowl_arena.gd` |
+| Câmera de chão | Nas posições sem câmera autoral (100 kg, variantes com pegada, costas, guarda fechada) ela olhava pelas costas de quem está por cima: agora fica de lado para o eixo dos corpos (`GrapplingCamera.body_axis`) e um pouco mais alta | `godot/arena/grappling_camera.gd` |
+| Câmera presa na parede | Podia subir até olhar de cima; agora passa por cima das rampas do bowl (e da faixa no IBJJF) | `OctagonBoundary.camera_room_m` |
+| CPU parado | Sem zona morta, o CPU dava passinhos a cada 2–3 cm de erro de distância: zona morta de 12 cm e empurrão mínimo | `OpponentDriver.steer_radial` |
+| Pós-luta | REA do anúncio, espaçamento do original, braço reto, juiz visível na interrupção, luz nas câmeras da cerimônia, comemoração depois do anúncio | [cerimonia_pos_luta.md](cerimonia_pos_luta.md#anúncio-do-vencedor-no-original-e-correções-29112026-noite) |
+
+**Testes:** `./tools/test` verde (252 Python; câmera 500, cerimônia 107, IA 178).
+**Visto em capturas do Windows** (script temporário de captura com IA nos dois
+lados, fora do repositório): chão, interrupção, corte, replay e anúncio.
+**Falta o operador jogar.**
+
+| Create a Fighter | Tela no formato do original (categorias do `caf.ytx` à esquerda, lutador no centro sem giro automático, ficha no canto), cores de rash guard e short em HUE / SATURATION / BRIGHTNESS, 12 penteados (registro do rosto com o item de cabelo trocado, mesmo compositor; o próprio cabelo sai idêntico ao atlas atual nos 12 rostos) | [criar_lutador.md](criar_lutador.md#tela-no-formato-do-original-e-customização-29112026-madrugada) |
+
+**Testes depois do CAF:** `./tools/test` verde (255 Python; CAF 129).
+
+**Não alterado de propósito:** o juiz sai cortado no alto em algumas tomadas
+de chão. A posição dele vem de `sys/refd_ufc` e a câmera é a autoral inclinada
+45–53°, e a regra de escolha entre os candidatos não está decodificada.
+
+**Lacunas do CAF:** cor do cabelo pintado no couro cabeludo segue a do
+registro do rosto (as paletas tingem só os fios); barba, sobrancelha e HSV da
+pele; PERFORMANCE e AI FIGHT STYLE sem equivalente.
+
+---
+
 # Retomada — ajustes do operador sobre IBJJF e carreira (29/11/2026, noite)
 
 Checkpoint mais recente; as seções abaixo são históricas.

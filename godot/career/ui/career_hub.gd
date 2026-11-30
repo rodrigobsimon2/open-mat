@@ -1,28 +1,40 @@
 class_name CareerHub
 extends Control
-## Career mode shell (operator specs "UX e fluxo de telas" and "composicao de
-## telas e UI", 29/11/2026): persistent header (tabs + resources), the active
-## screen, contextual DualSense prompts in the footer, modals and the
-## fight-day flow. Controller only (AGENTS.md):
-##   D-pad / LS navigate · L1 / R1 tabs · L2 / R2 months · ✕ confirm · ○ back
-##   △ ADVANCE WEEK / FIGHT DAY · □ context action · OPTIONS save & main menu.
-## No cutscenes: the story is told by screens, invites and headlines.
+## Career mode shell, UI v2 (operator specs "UI, Design System e Mapeamento de
+## Assets v2" and "UX e Fluxo de Telas v2 — FIFA 20/21 Style", 29/11/2026):
+## the persistent header (athlete and resource plates, five tabs), the active
+## screen, the DualSense prompts in the footer, modals and the fight-day flow.
+## Controller only (AGENTS.md):
+##   D-pad / LS navigate · L1 / R1 tabs · L2 / R2 months (CALENDAR) · ✕ select
+##   ○ back to CENTRAL / close · □ ADVANCE WEEK / FIGHT DAY (the second
+##   answer inside a modal) · △ OFFICE (inbox) · OPTIONS save & main menu.
+## No cutscenes: the story is told by tiles, the inbox and the interviews.
 ## Example: get_tree().root.add_child(CareerHub.create(CareerSession.current))
 
-const CONTENT_RECT: Rect2 = Rect2(48.0, 156.0, 1824.0, 846.0)
+const CONTENT_RECT: Rect2 = CareerFifa.CONTENT
+## Footer prompt size (glyphs scale with it: PadGlyphs.SCALE).
+const FOOTER_PX: int = 19
+const BACKGROUND: String = CareerFifa.PHOTO_DIR + "bjj-mat-bg_blurred.jpg"
 const ARENA_SCENE_PATH: String = "res://arena/grappling_arena.tscn"
 const TITLE_SCENE_PATH: String = "res://arena/title_presentation.tscn"
 const TAB_PREV: StringName = &"career_tab_prev"
 const TAB_NEXT: StringName = &"career_tab_next"
 const MONTH_PREV: StringName = &"career_month_prev"
 const MONTH_NEXT: StringName = &"career_month_next"
+## L2 / R2 are analog: one pull crossed the 0.5 deadzone several times and
+## flew through the months (operator, 30/11/2026: "vai pra 2036 rápido
+## demais"). A trigger steps once when pulled past TRIGGER_PRESS and re-arms
+## only below TRIGGER_RELEASE, at most one step per MONTH_COOLDOWN_MS.
+const TRIGGER_PRESS: float = 0.6
+const TRIGGER_RELEASE: float = 0.25
+const MONTH_COOLDOWN_MS: int = 220
 const PRIMARY: StringName = &"career_primary"
 const SECONDARY: StringName = &"career_secondary"
 const LOADING_SECONDS: float = 1.8
-## Track name docked at the right end of the resources row (CareerHeader).
+## Track name docked between the two header plates.
 const NOW_PLAYING_WIDTH: float = 330.0
 const NOW_PLAYING_ORIGIN: Vector2 = Vector2(
-	CareerStyle.WIDTH - CareerStyle.MARGIN_X - NOW_PLAYING_WIDTH - 4.0, CareerHeader.ROW2_Y + 4.0
+	CareerFifa.LEFT + (CareerFifa.SAFE_WIDTH - NOW_PLAYING_WIDTH) * 0.5, CareerFifa.HEADER_Y + 9.0
 )
 
 var session: CareerSession
@@ -31,13 +43,13 @@ var tabs: Array[CareerTab] = []
 var active_tab: int = 0
 var fight_day: CareerFightDayView
 var modals: Array[CareerModal] = []
-var footer_label: Label
-var toast_label: Label
+var footer_label: RichTextLabel
+var _trigger_held: Dictionary = {}
+var _last_month_ms: int = -100000
 var content: Control
 var loading: Control = null
 ## Shows the post-fight summary first (returning from the arena).
 var show_summary_on_ready: bool = false
-var _toast_time: float = 0.0
 var _loading_time: float = -1.0
 
 
@@ -54,7 +66,7 @@ static func ensure_pad_actions() -> void:
 	PauseMenu.ensure_pad_buttons()
 	var buttons: Array = [
 		[TAB_PREV, JOY_BUTTON_LEFT_SHOULDER], [TAB_NEXT, JOY_BUTTON_RIGHT_SHOULDER],
-		[PRIMARY, JOY_BUTTON_Y], [SECONDARY, JOY_BUTTON_X],
+		[PRIMARY, JOY_BUTTON_X], [SECONDARY, JOY_BUTTON_Y],
 	]
 	for pair: Array in buttons:
 		_ensure_action(pair[0])
@@ -93,8 +105,9 @@ func _ready() -> void:
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(content)
 	header = CareerHeader.new()
+	header.session = session
 	add_child(header)
-	for script: GDScript in [CareerHubTab, CareerCalendarTab, CareerGymTab, CareerBusinessTab, CareerFeedTab]:
+	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab]:
 		var tab: CareerTab = script.new() as CareerTab
 		content.add_child(tab)
 		tab.setup(self)
@@ -118,40 +131,45 @@ func _exit_tree() -> void:
 
 
 func _build_backdrop() -> void:
+	## The gym photo, blurred, desaturated, darkened and vignetted offline
+	## (spec §4 #1: blur 5 px, saturation 0.75, brightness 0.72): no GPU cost.
 	var canvas: ColorRect = ColorRect.new()
-	canvas.color = CareerStyle.CANVAS
+	canvas.color = Color(0.08, 0.14, 0.25)
 	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(canvas)
 	var art: TextureRect = TextureRect.new()
-	art.texture = load(TitlePresentation.COVER_SCREEN_PATH) as Texture2D
+	art.texture = load(BACKGROUND) as Texture2D
+	art.modulate = Color(1.18, 1.20, 1.24, 1.0)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	art.modulate = Color(0.2, 0.22, 0.28, 0.35)  # dark blur-like wash over the art
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(art)
 
 
 func _build_footer() -> void:
-	var strip: ColorRect = ColorRect.new()
-	strip.color = Color(0.055, 0.067, 0.086, 0.95)
-	strip.position = Vector2(CareerStyle.MARGIN_X, CareerStyle.HEIGHT - CareerStyle.MARGIN_Y - 42.0)
-	strip.size = Vector2(CareerStyle.WIDTH - CareerStyle.MARGIN_X * 2.0, 42.0)
-	add_child(strip)
-	footer_label = CareerStyle.label("", 18, CareerStyle.MUTED, true)
-	footer_label.position = Vector2(20.0, 0.0)
-	footer_label.size = Vector2(strip.size.x - 40.0, 42.0)
-	strip.add_child(footer_label)
-	var right: Label = CareerStyle.label("[L1 / R1] SWITCH TAB    OPTIONS  SAVE & MENU", 18, CareerStyle.MUTED, true)
+	## Clean transparent prompt bar over the background (spec §2).
+	footer_label = CareerFifa.pad_prompt(PackedStringArray(), FOOTER_PX)
+	footer_label.position = Vector2(CareerFifa.LEFT, CareerFifa.FOOTER_Y)
+	footer_label.size = Vector2(CareerFifa.SAFE_WIDTH * 0.65, 32.0)
+	add_child(footer_label)
+	var right: RichTextLabel = CareerFifa.pad_prompt(PackedStringArray(), FOOTER_PX)
 	right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.position = Vector2(strip.size.x - 620.0, 0.0)
-	right.size = Vector2(600.0, 42.0)
-	strip.add_child(right)
-	toast_label = BroadcastStyle.label("", 24, Color.WHITE, true)
-	toast_label.position = Vector2(0.0, CareerStyle.HEIGHT - 140.0)
-	toast_label.size = Vector2(CareerStyle.WIDTH, 40.0)
-	toast_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	toast_label.add_theme_constant_override("outline_size", 6)
-	add_child(toast_label)
+	right.text = PadGlyphs.bbcode("L1 R1 TABS      OPTIONS SAVE & EXIT", FOOTER_PX)
+	right.position = Vector2(CareerFifa.LEFT + CareerFifa.SAFE_WIDTH * 0.6, CareerFifa.FOOTER_Y)
+	right.size = Vector2(CareerFifa.SAFE_WIDTH * 0.4, 32.0)
+	add_child(right)
+
+
+static func pad_prompts(fight: bool, select: String = "✕ SELECT", extra: String = "") -> String:
+	## The footer line with the DualSense glyphs (PadGlyphs), e.g.
+	## "✕ SELECT   ○ BACK   □ ADVANCE WEEK   △ INBOX".
+	var parts: PackedStringArray = [
+		select, "○ BACK", "□ %s" % ("FIGHT DAY" if fight else "ADVANCE WEEK"), "△ INBOX"
+	]
+	if not extra.is_empty():
+		parts.append(extra)
+	return CareerFifa.format_pad_prompts(parts, FOOTER_PX)
 
 
 func current_view() -> CareerTab:
@@ -163,8 +181,6 @@ func switch_tab(index: int) -> void:
 	fight_day.visible = false
 	for tab_index: int in range(tabs.size()):
 		tabs[tab_index].visible = tab_index == active_tab
-	if active_tab == 4:
-		session.state.unread_feed = 0
 	refresh_all()
 	tabs[active_tab].focus_default()
 
@@ -182,6 +198,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not modals.is_empty():
 		_modal_input(event)
 		return
+	var month: int = month_input(event)
+	if month != 0 or _is_trigger(event):
+		if month != 0:
+			current_view().month_step(month)
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(PauseMenu.ACTION):
 		save_and_quit()
 	elif event.is_action_pressed(TAB_PREV) and not fight_day.visible:
@@ -189,24 +211,55 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(TAB_NEXT) and not fight_day.visible:
 		switch_tab(active_tab + 1)
 	elif event.is_action_pressed(PRIMARY):
-		current_view().primary()
-	elif event.is_action_pressed(SECONDARY):
-		current_view().secondary()
-	elif event.is_action_pressed(MONTH_PREV):
-		current_view().month_step(-1)
-	elif event.is_action_pressed(MONTH_NEXT):
-		current_view().month_step(1)
+		# □: ADVANCE WEEK / FIGHT DAY on the tabs, the second answer on fight day.
+		if fight_day.visible:
+			fight_day.secondary()
+		else:
+			current_view().primary()
+	elif event.is_action_pressed(SECONDARY) and not fight_day.visible:
+		switch_tab(CareerHeader.OFFICE_TAB)  # △: straight to the inbox
+	elif event.is_action_pressed(&"ui_cancel") and not fight_day.visible and active_tab != 0:
+		switch_tab(0)  # ○: back to CENTRAL
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+static func _is_trigger(event: InputEvent) -> bool:
+	return event is InputEventJoypadMotion and (event as InputEventJoypadMotion).axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]
+
+
+func month_input(event: InputEvent) -> int:
+	## -1 / +1 for one L2 / R2 pull (latched, see TRIGGER_PRESS), 0 otherwise.
+	## Keyboard or action events (tests) step on each press.
+	var step: int = 0
+	if _is_trigger(event):
+		var motion: InputEventJoypadMotion = event as InputEventJoypadMotion
+		var held: bool = bool(_trigger_held.get(motion.axis, false))
+		if held and motion.axis_value < TRIGGER_RELEASE:
+			_trigger_held[motion.axis] = false
+		elif not held and motion.axis_value > TRIGGER_PRESS:
+			_trigger_held[motion.axis] = true
+			step = -1 if motion.axis == JOY_AXIS_TRIGGER_LEFT else 1
+	elif event.is_action_pressed(MONTH_PREV):
+		step = -1
+	elif event.is_action_pressed(MONTH_NEXT):
+		step = 1
+	if step == 0:
+		return 0
+	var now: int = Time.get_ticks_msec()
+	if now - _last_month_ms < MONTH_COOLDOWN_MS:
+		return 0
+	_last_month_ms = now
+	return step
 
 
 func _modal_input(event: InputEvent) -> void:
 	var top: CareerModal = modals[modals.size() - 1]
 	if event.is_action_pressed(&"ui_cancel") and top.closable:
 		top.close()
-	elif event.is_action_pressed(SECONDARY):
-		top.secondary()
+	elif event.is_action_pressed(PRIMARY):
+		top.secondary()  # □: the second answer
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -218,7 +271,6 @@ func open_modal(modal: CareerModal) -> CareerModal:
 		open.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	modals.append(modal)
 	add_child(modal)
-	move_child(toast_label, -1)
 	modal.focus_default()
 	return modal
 
@@ -237,31 +289,28 @@ func close_modal(modal: CareerModal) -> void:
 	top.focus_default()
 
 
-func toast(text: String) -> void:
-	toast_label.text = text
-	_toast_time = 2.4
-
-
 func _process(delta: float) -> void:
-	if _toast_time > 0.0:
-		_toast_time -= delta
-		toast_label.modulate.a = clampf(_toast_time / 0.4, 0.0, 1.0)
 	if _loading_time >= 0.0:
 		_loading_time += delta
 		if _loading_time >= LOADING_SECONDS:
 			launch_bout()
 
 
-func advance_or_fight() -> void:
-	## △: FIGHT DAY in an event week, else run the three blocks and move on.
+func advance_or_fight(force: bool = false) -> void:
+	## □ / ADVANCE tile: FIGHT DAY in an event week; if weekly camp blocks are
+	## still free and `force` is false, warn with CareerFreeBlocksModal first.
 	if session.fight_event() != null:
 		open_fight_day(false)
 		return
+	if not force and not CareerWeek.slots_full(session.state):
+		open_modal(CareerFreeBlocksModal.create(self))
+		return
+	# The week is applied at once and played back by the sim screen
+	# (CareerWeekSim), which opens the month-end report when it closes.
+	var before: CareerWeekSim.Snapshot = CareerWeekSim.Snapshot.take(session)
 	var report: CareerWeek.MonthReport = session.advance_week()
 	switch_tab(active_tab)
-	toast("WEEK ADVANCED · %s" % session.state.date_text())
-	if report != null:
-		open_modal(CareerMonthReport.create(self, report))
+	open_modal(CareerWeekSim.create(self, before, report))
 
 
 func open_fight_day(summary: bool) -> void:

@@ -1,0 +1,105 @@
+{
+ "name": "referee_polo",
+ "parts": [
+  {
+   "file": "model/mb0/00001/00/bo.dat",
+   "item": "00001_Body",
+   "category": 0
+  },
+  {
+   "file": "model/mb0/00001/00/bo_e.dat",
+   "item": "00001_Body",
+   "category": 0
+  },
+  {
+   "file": "model/mb0/00001/00/bo_t.dat",
+   "item": "00001_Body",
+   "category": 0
+  },
+  {
+   "file": "model/mh0/00058/00/ha.dat",
+   "item": "0058_short_stand",
+   "category": 3
+  },
+  {
+   "file": "model/mh0/00058/00/ha_t.dat",
+   "item": "0058_short_stand",
+   "category": 3
+  },
+  {
+   "file": "model/me0/00001/00/le.dat",
+   "item": "00001_Normal",
+   "category": 15
+  },
+  {
+   "file": "model/me0/00001/00/re.dat",
+   "item": "00001_Normal",
+   "category": 16
+  }
+ ],
+ "meshes": [
+  {
+   "mesh": 0,
+   "part": "bo",
+   "shader": "bo_yVFighterSkin",
+   "texture": "skin_d"
+  },
+  {
+   "mesh": 1,
+   "part": "bo_e",
+   "shader": "bo_e_yVFighterEye",
+   "texture": "skin_d"
+  },
+  {
+   "mesh": 2,
+   "part": "bo_e",
+   "shader": "bo_e_yVFighterSkin",
+   "texture": "skin_d"
+  },
+  {
+   "mesh": 3,
+   "part": "bo_t",
+   "shader": "bo_t_yVFighterEasy",
+   "texture": "lashes_d"
+  },
+  {
+   "mesh": 4,
+   "part": "ha",
+   "shader": "ha_yVFighterSkin",
+   "texture": "hair_d"
+  },
+  {
+   "mesh": 5,
+   "part": "ha_t",
+   "shader": "ha_t_yVFighterHair",
+   "texture": "hair_d"
+  },
+  {
+   "mesh": 6,
+   "part": "le",
+   "shader": "le_yVFighterSkin",
+   "texture": "skin_d"
+  },
+  {
+   "mesh": 7,
+   "part": "re",
+   "shader": "re_yVFighterSkin",
+   "texture": "skin_d"
+  }
+ ],
+ "bones": 146,
+ "skin": "referee_polo_skin.png",
+ "skin_tone": [
+  0.7764705882352941,
+  0.6,
+  0.4745098039215686
+ ],
+ "hair_color": [
+  0.47058823529411764,
+  0.3764705882352941,
+  0.1607843137254902
+ ],
+ "skin_normal": "referee_polo_skin_n.png",
+ "cloth": {},
+ "hair": "referee_polo_hair_d.png"
+}

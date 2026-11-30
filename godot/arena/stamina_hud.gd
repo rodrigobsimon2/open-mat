@@ -18,13 +18,16 @@ func _ready() -> void:
 	red_bar = _make_bar(true, BroadcastStyle.RED.lightened(0.15), "left_S_barSub.dds")
 
 
-func place(red_rect: Rect2, blue_rect: Rect2) -> void:
+func place(red_rect: Rect2, blue_rect: Rect2, flat: bool = false) -> void:
 	## Moves the bars above other name panels (IbjjfScoreboardHud puts blue left).
+	## `flat`: square bars filling the rect exactly (the IBJJF strip is square).
 	for pair: Array in [[red_bar, red_rect], [blue_bar, blue_rect]]:
 		var bar: StaminaBar = pair[0]
 		var panel: Rect2 = pair[1]
-		bar.position = Vector2(panel.position.x + 10.0, panel.position.y - BAR_GAP - BAR_HEIGHT)
-		bar.size = Vector2(panel.size.x - 20.0, BAR_HEIGHT)
+		var inset: float = 0.0 if flat else 10.0
+		bar.flat = flat
+		bar.position = Vector2(panel.position.x + inset, panel.position.y - BAR_GAP - BAR_HEIGHT)
+		bar.size = Vector2(panel.size.x - inset * 2.0, BAR_HEIGHT)
 		bar.reversed = panel.get_center().x > 960.0  # drains toward the centre
 		bar.queue_redraw()
 

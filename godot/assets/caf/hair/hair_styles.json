@@ -1,0 +1,241 @@
+{
+ "styles": [
+  {
+   "item": 9,
+   "name": "0009_Demian_Maia",
+   "glb": "hair_00009.glb",
+   "skins": {
+    "face_00": "face_00_hair_00009_skin.png",
+    "face_01": "face_01_hair_00009_skin.png",
+    "face_02": "face_02_hair_00009_skin.png",
+    "face_03": "face_03_hair_00009_skin.png",
+    "face_04": "face_04_hair_00009_skin.png",
+    "face_05": "face_05_hair_00009_skin.png",
+    "face_06": "face_06_hair_00009_skin.png",
+    "face_07": "face_07_hair_00009_skin.png",
+    "face_08": "face_08_hair_00009_skin.png",
+    "face_09": "face_09_hair_00009_skin.png",
+    "face_10": "face_10_hair_00009_skin.png",
+    "face_11": "face_11_hair_00009_skin.png"
+   },
+   "hair": "hair_00009_hair_d.png"
+  },
+  {
+   "item": 5,
+   "name": "0005_shaved_L",
+   "glb": "hair_00005.glb",
+   "skins": {
+    "face_00": "face_00_hair_00005_skin.png",
+    "face_01": "face_01_hair_00005_skin.png",
+    "face_02": "face_02_hair_00005_skin.png",
+    "face_03": "face_03_hair_00005_skin.png",
+    "face_04": "face_04_hair_00005_skin.png",
+    "face_05": "face_05_hair_00005_skin.png",
+    "face_06": "face_06_hair_00005_skin.png",
+    "face_07": "face_07_hair_00005_skin.png",
+    "face_08": "face_08_hair_00005_skin.png",
+    "face_09": "face_09_hair_00005_skin.png",
+    "face_10": "face_10_hair_00005_skin.png",
+    "face_11": "face_11_hair_00005_skin.png"
+   }
+  },
+  {
+   "item": 21,
+   "name": "0021_Yushin_Okami",
+   "glb": "hair_00021.glb",
+   "skins": {
+    "face_00": "face_00_hair_00021_skin.png",
+    "face_01": "face_01_hair_00021_skin.png",
+    "face_02": "face_02_hair_00021_skin.png",
+    "face_03": "face_03_hair_00021_skin.png",
+    "face_04": "face_04_hair_00021_skin.png",
+    "face_05": "face_05_hair_00021_skin.png",
+    "face_06": "face_06_hair_00021_skin.png",
+    "face_07": "face_07_hair_00021_skin.png",
+    "face_08": "face_08_hair_00021_skin.png",
+    "face_09": "face_09_hair_00021_skin.png",
+    "face_10": "face_10_hair_00021_skin.png",
+    "face_11": "face_11_hair_00021_skin.png"
+   },
+   "hair": "hair_00021_hair_d.png"
+  },
+  {
+   "item": 46,
+   "name": "0046_short",
+   "glb": "hair_00046.glb",
+   "skins": {
+    "face_00": "face_00_hair_00046_skin.png",
+    "face_01": "face_01_hair_00046_skin.png",
+    "face_02": "face_02_hair_00046_skin.png",
+    "face_03": "face_03_hair_00046_skin.png",
+    "face_04": "face_04_hair_00046_skin.png",
+    "face_05": "face_05_hair_00046_skin.png",
+    "face_06": "face_06_hair_00046_skin.png",
+    "face_07": "face_07_hair_00046_skin.png",
+    "face_08": "face_08_hair_00046_skin.png",
+    "face_09": "face_09_hair_00046_skin.png",
+    "face_10": "face_10_hair_00046_skin.png",
+    "face_11": "face_11_hair_00046_skin.png"
+   },
+   "hair": "hair_00046_hair_d.png"
+  },
+  {
+   "item": 37,
+   "name": "0037_side",
+   "glb": "hair_00037.glb",
+   "skins": {
+    "face_00": "face_00_hair_00037_skin.png",
+    "face_01": "face_01_hair_00037_skin.png",
+    "face_02": "face_02_hair_00037_skin.png",
+    "face_03": "face_03_hair_00037_skin.png",
+    "face_04": "face_04_hair_00037_skin.png",
+    "face_05": "face_05_hair_00037_skin.png",
+    "face_06": "face_06_hair_00037_skin.png",
+    "face_07": "face_07_hair_00037_skin.png",
+    "face_08": "face_08_hair_00037_skin.png",
+    "face_09": "face_09_hair_00037_skin.png",
+    "face_10": "face_10_hair_00037_skin.png",
+    "face_11": "face_11_hair_00037_skin.png"
+   },
+   "hair": "hair_00037_hair_d.png"
+  },
+  {
+   "item": 4,
+   "name": "0004_Thiago_silva",
+   "glb": "hair_00004.glb",
+   "skins": {
+    "face_00": "face_00_hair_00004_skin.png",
+    "face_01": "face_01_hair_00004_skin.png",
+    "face_02": "face_02_hair_00004_skin.png",
+    "face_03": "face_03_hair_00004_skin.png",
+    "face_04": "face_04_hair_00004_skin.png",
+    "face_05": "face_05_hair_00004_skin.png",
+    "face_06": "face_06_hair_00004_skin.png",
+    "face_07": "face_07_hair_00004_skin.png",
+    "face_08": "face_08_hair_00004_skin.png",
+    "face_09": "face_09_hair_00004_skin.png",
+    "face_10": "face_10_hair_00004_skin.png",
+    "face_11": "face_11_hair_00004_skin.png"
+   }
+  },
+  {
+   "item": 47,
+   "name": "0047_short_wave",
+   "glb": "hair_00047.glb",
+   "skins": {
+    "face_00": "face_00_hair_00047_skin.png",
+    "face_01": "face_01_hair_00047_skin.png",
+    "face_02": "face_02_hair_00047_skin.png",
+    "face_03": "face_03_hair_00047_skin.png",
+    "face_04": "face_04_hair_00047_skin.png",
+    "face_05": "face_05_hair_00047_skin.png",
+    "face_06": "face_06_hair_00047_skin.png",
+    "face_07": "face_07_hair_00047_skin.png",
+    "face_08": "face_08_hair_00047_skin.png",
+    "face_09": "face_09_hair_00047_skin.png",
+    "face_10": "face_10_hair_00047_skin.png",
+    "face_11": "face_11_hair_00047_skin.png"
+   },
+   "hair": "hair_00047_hair_d.png"
+  },
+  {
+   "item": 1,
+   "name": "skinhead",
+   "glb": "hair_00001.glb",
+   "skins": {
+    "face_00": "face_00_hair_00001_skin.png",
+    "face_01": "face_01_hair_00001_skin.png",
+    "face_02": "face_02_hair_00001_skin.png",
+    "face_03": "face_03_hair_00001_skin.png",
+    "face_04": "face_04_hair_00001_skin.png",
+    "face_05": "face_05_hair_00001_skin.png",
+    "face_06": "face_06_hair_00001_skin.png",
+    "face_07": "face_07_hair_00001_skin.png",
+    "face_08": "face_08_hair_00001_skin.png",
+    "face_09": "face_09_hair_00001_skin.png",
+    "face_10": "face_10_hair_00001_skin.png",
+    "face_11": "face_11_hair_00001_skin.png"
+   }
+  },
+  {
+   "item": 40,
+   "name": "0040_Josh_Koscheck",
+   "glb": "hair_00040.glb",
+   "skins": {
+    "face_00": "face_00_hair_00040_skin.png",
+    "face_01": "face_01_hair_00040_skin.png",
+    "face_02": "face_02_hair_00040_skin.png",
+    "face_03": "face_03_hair_00040_skin.png",
+    "face_04": "face_04_hair_00040_skin.png",
+    "face_05": "face_05_hair_00040_skin.png",
+    "face_06": "face_06_hair_00040_skin.png",
+    "face_07": "face_07_hair_00040_skin.png",
+    "face_08": "face_08_hair_00040_skin.png",
+    "face_09": "face_09_hair_00040_skin.png",
+    "face_10": "face_10_hair_00040_skin.png",
+    "face_11": "face_11_hair_00040_skin.png"
+   },
+   "hair": "hair_00040_hair_d.png"
+  },
+  {
+   "item": 20,
+   "name": "0020_Tyson_Griffin",
+   "glb": "hair_00020.glb",
+   "skins": {
+    "face_00": "face_00_hair_00020_skin.png",
+    "face_01": "face_01_hair_00020_skin.png",
+    "face_02": "face_02_hair_00020_skin.png",
+    "face_03": "face_03_hair_00020_skin.png",
+    "face_04": "face_04_hair_00020_skin.png",
+    "face_05": "face_05_hair_00020_skin.png",
+    "face_06": "face_06_hair_00020_skin.png",
+    "face_07": "face_07_hair_00020_skin.png",
+    "face_08": "face_08_hair_00020_skin.png",
+    "face_09": "face_09_hair_00020_skin.png",
+    "face_10": "face_10_hair_00020_skin.png",
+    "face_11": "face_11_hair_00020_skin.png"
+   },
+   "hair": "hair_00020_hair_d.png"
+  },
+  {
+   "item": 58,
+   "name": "0058_short_stand",
+   "glb": "hair_00058.glb",
+   "skins": {
+    "face_00": "face_00_hair_00058_skin.png",
+    "face_01": "face_01_hair_00058_skin.png",
+    "face_02": "face_02_hair_00058_skin.png",
+    "face_03": "face_03_hair_00058_skin.png",
+    "face_04": "face_04_hair_00058_skin.png",
+    "face_05": "face_05_hair_00058_skin.png",
+    "face_06": "face_06_hair_00058_skin.png",
+    "face_07": "face_07_hair_00058_skin.png",
+    "face_08": "face_08_hair_00058_skin.png",
+    "face_09": "face_09_hair_00058_skin.png",
+    "face_10": "face_10_hair_00058_skin.png",
+    "face_11": "face_11_hair_00058_skin.png"
+   },
+   "hair": "hair_00058_hair_d.png"
+  },
+  {
+   "item": 33,
+   "name": "0033_Matt_Arroyo",
+   "glb": "hair_00033.glb",
+   "skins": {
+    "face_00": "face_00_hair_00033_skin.png",
+    "face_01": "face_01_hair_00033_skin.png",
+    "face_02": "face_02_hair_00033_skin.png",
+    "face_03": "face_03_hair_00033_skin.png",
+    "face_04": "face_04_hair_00033_skin.png",
+    "face_05": "face_05_hair_00033_skin.png",
+    "face_06": "face_06_hair_00033_skin.png",
+    "face_07": "face_07_hair_00033_skin.png",
+    "face_08": "face_08_hair_00033_skin.png",
+    "face_09": "face_09_hair_00033_skin.png",
+    "face_10": "face_10_hair_00033_skin.png",
+    "face_11": "face_11_hair_00033_skin.png"
+   },
+   "hair": "hair_00033_hair_d.png"
+  }
+ ]
+}

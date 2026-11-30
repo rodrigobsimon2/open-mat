@@ -292,3 +292,119 @@ cena não foi decodificada.
 executa enquanto o juiz segura o pulso não foi decodificado; o fim por tempo
 ainda usa a mistura de poses (`_stand_up`); validação visual do operador
 pendente.
+
+## Anúncio do vencedor no original e correções (29/11/2026, noite)
+
+Reclamação do operador: "ainda atravessa tudo" e "o braço sobe todo torto";
+pediu para ver no REA como o original faz o anúncio.
+
+**Recortes REA** (Ghidra 12.1.3, linguagem `PowerPC:BE:64:Xenon`, sementes em
+`seeds.tsv`):
+
+| Recorte | Carrier | Evidence |
+| --- | --- | --- |
+| `announce_link_probe` (`0x82d7a9e8`, `0x82dc6ce0`, `0x82dc8fb8`, `0x82c26120`, `0x82bb7838`, `0x82e94378`, `0x82cb7468`) | `def8375ce5d7…` | `ev_f089baecd43b1d9d961edf3f0299cd66529934bd7097fd73d2174abef81fc3c3` |
+| `announce_place_probe` (`0x82cb66d8`, `0x82cbe808`, `0x82b7baa8`, `0x82b7fe00`) | `2b4c5dcb06b8…` | `ev_eb6cefbb66cadd7c1e8c34ba2934d508617bd7edf36e1f9823f127777dbd1c10` |
+| `referee_event_probe` (`0x82cf0870`, `0x82cf0b00`) | `1eed502aff5b…` | `ev_d7b1fa2ba53d53e71de9c7e199841e9e5ab23d6c1c660b8eca43996b4de18d16` |
+
+Os candidatos saíram de uma varredura estática do executável: chamadas a
+`0x8223a410`/`0x82c5f870` com o tipo de evento no registrador e comparações
+com 243/212/204.
+
+**Observado:**
+- Eventos YATR dos clipes (lidos com `tools/yanm_chunks.py`): `JB102_00`
+  tem 26 (`a = 2`) no quadro 0, 243 e 244 no quadro 21 e 223 com as chaves
+  20/21 de `sys/jatb`, que dão a **ação 1** (guarda em pé). `JA408` tem 212 no
+  quadro 23, 204 no quadro 48 (0,8 s, o começo da subida do braço) e 98 no fim.
+- `0x82c26120` (despachante de eventos do lutador para 0xe7/0x10/0x21/0x5c/
+  0xf3/0xf4): 243 abre e 244 fecha uma janela de encadeamento (métodos
+  virtuais `+0x84`/`+0x7c`, consulta do evento 0xdf). Não liga o lutador ao juiz.
+- `0x82d7a9e8` (evento 244 em `0x82c2d700`) conta tentativas e emite uma
+  mensagem `0x2a`; `0x82dc8fb8` escolhe a próxima ação depois de um
+  reinício. Também não são do anúncio.
+- `0x82e94378` (anúncio): `0x82cb66d8` só grava `juiz+0x76a8 = 4` (espera) e
+  o juiz toca `JA406`–`JA409`/`JA413`. `0x82cbe808` encerra o modo
+  (`+0x76a8 = 0`).
+- Medido no rig: `JB102` leva o lutador da espera à guarda (mãos de 0,95 para
+  1,28 m, passo de 12 cm).
+
+**Inferência:** o original não tem clipe pareado juiz + vencedor nem vínculo
+de corpo no anúncio. O juiz toca o gesto sozinho; os lutadores esperam em
+`JB050` (902/903) e `JB102` é a volta à guarda depois de um reinício. O que
+mantém os corpos separados é o cilindro de 40 cm por personagem
+(`0x82d6bc68`); com as mãos do `JA408`, os lutadores ficam a ~0,72 m do juiz.
+
+**Aplicado:**
+
+| Antes | Agora |
+| --- | --- |
+| Vencedor a 0,56 m do juiz (corpos um dentro do outro) | 0,72 m dos dois lados, como no original; linha dos lutadores onde o juiz termina o passo do `JA408` (`LINEUP_FRONT_M` 0,3) |
+| Pulso do vencedor seguia a palma do juiz, que seguia um ponto acima do ombro do vencedor (atraso de um quadro, braço dobrado para dentro, cotovelo a 135°) | O vencedor conduz: braço reto (99% do comprimento) inclinado 25° para o juiz (`raised_grip_point`); a mão do juiz vai ao pulso dele |
+| Mão segurada pelo nome do lado | A mão do lutador mais próxima da do juiz (`nearest_hand`): no rig vermelho o idle tem as mãos invertidas |
+| Espera em `JB050` em laço (baixa e sobe a guarda sem parar) | `JB050` uma vez e segura a pose final |
+| Depois do braço erguido, todos parados | Vencedor comemora com os braços para cima (`JB150`/`JB051`) e o perdedor sai (`JB100`); depois cada um assenta na espera (`CeremonyFinale`) |
+| Câmera de finalização fechada só nos lutadores | Câmera autoral por 1,1 s, depois abre para mostrar o juiz entrando e parando a luta |
+| Rostos escuros no anúncio | Luz frontal suave presa às câmeras da cerimônia (sem sombra) |
+| Câmera do replay saía do bowl | Presa ao espaço de câmera do local |
+
+Testes novos em `run_ceremony_tests.gd`: braço erguido quase reto (cotovelo
+> 150°), pulso perto da vertical do ombro, juiz e vencedor com pelves a mais de
+0,5 m, pulsos nas palmas do juiz.
+
+## Juiz segurando os dois e braço erguido como no original (30/11/2026)
+
+Pedido do operador, com duas fotos do original: o juiz segura os dois
+atletas pelos pulsos (braços abertos, mãos na altura do quadril deles) e
+depois ergue o braço do vencedor esticado na diagonal; "busque a animação
+original de como o juiz levanta a mão e fica segurando os dois atletas e
+como os atletas ficam também".
+
+**Clipes do juiz** (`referee.mpc`, família `JA4xx`, agora toda exportada em
+`assets/referee/referee.res`; medidos no rig, eventos YATR):
+
+| Clipe | 212 (pega) | 204 (sobe) | Mãos |
+| --- | --- | --- | --- |
+| `JA408` (vencedor à esquerda) | 0,38 s | 0,80 s | sobe a 1,52–1,57 m, 0,6 m para o lado; a outra segura o perdedor a 1,04–1,12 m |
+| `JA409` (vencedor à direita) | 0,35 s | 0,37 s | sobe a 1,41–1,44 m, 0,85 m para o lado; a outra a 0,9–1,16 m |
+| `JA406` | 0,73 s | 0,88 s | as duas mãos juntas à frente a 1,4 m (empate, provável) |
+| `JA407`, `JA407_01`, `JA413` | — | — | curvado ou de lado: não são o anúncio |
+
+**Lutadores:** a família `JB` (`common_9.mpc`) está completa e não tem clipe
+de "braço seguro"; o original deixa os dois em `JB050` e o braço do
+vencedor é levado pela mão do juiz (sem clipe pareado, como já visto em
+29/11).
+
+**Aplicado (`WinnerHandRaise`):**
+- **Pegada:** o clipe do juiz pausa logo depois do evento 212
+  (`HOLD_AT`: 0,45 s no `JA408`, 0,42 s no `JA409`) por `HOLD_SEC` 2,5 s,
+  com a pegada cheia. Um IK abre os dois braços dele para os lados, ~45°
+  para baixo (`SPREAD_OUT_M`/`SPREAD_DROP_M` 0,36 m), e os pulsos dos
+  lutadores vão às palmas dele.
+- **Subida:** braço do vencedor esticado a 35° da vertical em direção ao
+  juiz (`RAISE_TILT_DEG`; era 25°, lia como reto para cima com o braço do
+  juiz cruzando a cabeça). Mais que isso passaria por cima do ombro do juiz
+  no espaçamento original de 0,72 m.
+- Teste novo: o juiz segura os dois antes de subir (> 30 quadros).
+
+## Uniforme do juiz (30/11/2026)
+
+O operador mostrou o Herb Dean do original: polo preta, calça com cinto,
+sapato e luva cinza de látex. Os árbitros do UFC original são modelos
+inteiros em `DAT/chara/500`–`507` (pele `yVHumanSkin`, roupa
+`yVFurSurface`); o 501 tem a polo lisa, sem logo, e as luvas cinza. O 507,
+de camisa branca, é o do Pride.
+
+- `tools/export_referee_outfit.py` → `assets/referee/outfit/`: só a roupa
+  (`501.ymx` malhas 0 e 1: polo, calça, cinto e sapatos) e as mãos com
+  luva (`501_g.ymx`). A textura é mascarada aos texels dessas malhas
+  (o rosto e a pele dele ficam zerados), então nenhuma semelhança vai para
+  o projeto.
+- `referee_polo` (`tools/export_caf_characters.py`): a cabeça, as orelhas,
+  o cabelo e os braços genéricos do registro 990; o pseudo-item `polo`
+  esconde ombros, barriga, peito e mãos do corpo.
+- `RefereeOutfit.dress_uniform` veste os dois; `CafCharacter.attach_extra`
+  religa a roupa ao rig pelo nome do osso mantendo as poses de ligação
+  originais, e o material cresce 1,2 cm ao longo das normais para os braços
+  genéricos não furarem a manga. Vale para o juiz da luta e para os juízes
+  das lutas de fundo da IBJJF; a camiseta e o juiz pintado ficam como
+  reserva se as exportações faltarem.

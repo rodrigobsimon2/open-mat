@@ -13,7 +13,9 @@ extends Control
 ## banner reads the result at the end. A stream watermark sits top-right.
 ## While points are being stabilized, a "+N · 3-SECOND COUNT" bar fills over
 ## the scorer's name (IbjjfMatch.stabilizing_share), like the referee's count.
-## Stamina bars go just above each name (StaminaHud.place).
+## Stamina bars go just above each name (StaminaHud.place, flat). Everything
+## here is square: the slanted UFC panel left its tips past the blue and
+## white edges (operator, 30/11/2026: "tem pontas sobrando").
 ## Example: hud.refresh(director)
 
 const STRIP_WIDTH: float = 1400.0
@@ -69,9 +71,10 @@ static func name_rect(blue_side: bool) -> Rect2:
 
 
 static func stamina_rect(blue_side: bool) -> Rect2:
-	## Strip above the outer part of a name, clear of the centred banner.
-	var start: float = left_edge() + EDGE_WIDTH + 8.0
-	var width: float = (1920.0 - BANNER_WIDTH) * 0.5 - 20.0 - start
+	## Strip above the outer part of a name, from the strip's outer edge to
+	## just short of the centred banner.
+	var start: float = left_edge()
+	var width: float = (1920.0 - BANNER_WIDTH) * 0.5 - 12.0 - start
 	var x: float = start if blue_side else 1920.0 - start - width
 	return Rect2(x, STRIP_TOP, width, STRIP_HEIGHT)
 
@@ -93,11 +96,7 @@ func _ready() -> void:
 
 
 func _build_strip() -> void:
-	var strip: BroadcastPanel = BroadcastPanel.new()
-	strip.fill = STRIP_FILL
-	strip.position = Vector2(left_edge(), STRIP_TOP)
-	strip.size = Vector2(STRIP_WIDTH, STRIP_HEIGHT)
-	add_child(strip)
+	var strip: ColorRect = _box(self, Rect2(left_edge(), STRIP_TOP, STRIP_WIDTH, STRIP_HEIGHT), STRIP_FILL)
 	_box(strip, Rect2(0.0, 0.0, EDGE_WIDTH, STRIP_HEIGHT), ROYAL_BLUE)
 	_box(strip, Rect2(STRIP_WIDTH - EDGE_WIDTH, 0.0, EDGE_WIDTH, STRIP_HEIGHT), Color.WHITE)
 	var middle: float = STRIP_WIDTH * 0.5

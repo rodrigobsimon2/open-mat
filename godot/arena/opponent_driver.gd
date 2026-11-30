@@ -12,6 +12,10 @@ var _think_left: int = 0
 ## single leg the instant the round restarted).
 const OPENING_FRAMES: int = 90
 var hold_frames: int = 0
+## Footwork dead band: range error ignored, and the smallest push walked (the
+## player's stick dead zone is StandingLocomotion.DEADZONE = 0.2).
+const RANGE_DEADBAND_M: float = 0.12
+const MIN_STEER: float = 0.25
 var _last_state: String = ""
 var _watched_serial: int = -1
 var _reaction: int = 0
@@ -128,6 +132,21 @@ func _steer(delta: float) -> void:
 	if distance < 0.01:
 		return
 	var forward: Vector3 = to_blue / distance
-	var radial: float = clampf((distance - _plan.x) * 2.0, -0.7, 1.0)
-	var desired: Vector3 = forward * radial + forward.cross(Vector3.UP) * _plan.y * 0.6
+	var desired: Vector3 = (
+		forward * steer_radial(distance, _plan.x) + forward.cross(Vector3.UP) * _plan.y * 0.6
+	)
+	if desired.length() < MIN_STEER:
+		desired = Vector3.ZERO  # at range: stand in the stance instead of shuffling
 	arena.locomotion.advance_second(desired.limit_length(1.0), delta)
+
+
+static func steer_radial(distance_m: float, range_m: float) -> float:
+	## Stick push towards (+) or away from (-) the opponent to hold `range_m`.
+	## Within RANGE_DEADBAND_M it is zero: the push used to be proportional all
+	## the way down, so a 2-3 cm error became a tiny step every frame and the
+	## CPU never stood still (operator 29/11/2026: "os lutadores não ficam
+	## parados em idle"). Example: steer_radial(1.05, 1.0) -> 0.0
+	var error: float = distance_m - range_m
+	if absf(error) < RANGE_DEADBAND_M:
+		return 0.0
+	return clampf((error - signf(error) * RANGE_DEADBAND_M) * 2.0, -0.7, 1.0)

@@ -43,7 +43,7 @@ var player: AudioStreamPlayer
 var card_layer: CanvasLayer
 var card: Control
 var card_title: Label
-var card_detail: Label
+var card_detail: RichTextLabel
 var _card_time: float = -1.0
 ## Where the card rests (top-left) and whether it is the one-line version the
 ## career screens dock in their header (dock_card / undock_card).
@@ -334,7 +334,7 @@ func show_now_playing(row: Dictionary) -> void:
 		if not String(row[key]).is_empty():
 			details.append(String(row[key]).to_upper())
 	details.append("R3  NEXT TRACK")
-	card_detail.text = "  ·  ".join(details)
+	PadGlyphs.set_text(card_detail, "  ·  ".join(details))
 	_card_time = 0.0
 
 
@@ -435,8 +435,8 @@ func _build_card() -> void:
 	card_title.position = Vector2(22.0, 4.0)
 	card_title.size = Vector2(CARD_WIDTH - 36.0, 32.0)
 	body.add_child(card_title)
-	card_detail = BroadcastStyle.label("", 15, Color(0.76, 0.78, 0.84), false)
-	card_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card_detail = PadGlyphs.rich("", 15, Color(0.76, 0.78, 0.84), BroadcastStyle.font(false))
+	card_detail.fit_content = false
 	card_detail.position = Vector2(22.0, 34.0)
 	card_detail.size = Vector2(CARD_WIDTH - 36.0, 26.0)
 	body.add_child(card_detail)

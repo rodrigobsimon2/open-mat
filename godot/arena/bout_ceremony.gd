@@ -43,12 +43,21 @@ const REPLAY_TURN_RAD_PER_SEC: float = 0.25
 ## Announcement line-up around the bowl centre (referee frame: +Z towards camera).
 ## JA408 steps 0.52 m forward, so he ends just behind the fighters' line, and its
 ## hands reach the wrists of fighters 0.72 m to each side (WinnerHandRaise).
-const LINEUP_BACK_M: float = 0.25
-const LINEUP_FRONT_M: float = 0.55
-const HELD_SIDE_M: float = 0.72
-## The winner stands shoulder to shoulder with him: from 0.72 m the referee
-## cannot reach above the winner's shoulder and the raised arm bent sideways.
-const WINNER_SIDE_M: float = 0.56
+## The referee starts LINEUP_BACK_M behind the centre and JA408 steps him
+## 0.52 m forward: the fighters' line is where he ends, so nobody stands in
+## front of or behind the other (REA 29/11/2026: the original has no paired
+## fighter clip for this; the bodies keep apart by their collision cylinders).
+## Operator 30/11/2026 ("separe mais os atletas e posicione o juiz no meio
+## como é feito no original"): WinnerHandRaise cancels the clip's forward step,
+## so the referee stays on the line, a little behind the fighters
+## (LINEUP_BACK_M), and they stand 0.85 m to each side.
+const LINEUP_BACK_M: float = 0.08
+const LINEUP_FRONT_M: float = 0.0
+const HELD_SIDE_M: float = 0.85
+## The winner stands as far as the loser, as in the original: at 0.56 m the
+## two bodies went through each other (operator 29/11/2026). The raised arm
+## leans towards the referee instead (WinnerHandRaise.RAISE_TILT_DEG).
+const WINNER_SIDE_M: float = 0.85
 ## A draw: nobody is held, they stand wider.
 const LINEUP_SIDE_M: float = 0.9
 const ANNOUNCE_DELAY_SEC: float = 1.2
@@ -70,6 +79,7 @@ var banner: CanvasLayer
 var hand_raise: WinnerHandRaise
 var cut: SceneCut
 var winner_camera: WinnerCamera
+var finale: CeremonyFinale
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _was_finished: bool = false
 var _since_finish: float = 0.0
@@ -100,7 +110,10 @@ func _ready() -> void:
 	hand_raise = WinnerHandRaise.create(self)
 	cut = SceneCut.create(self)
 	winner_camera = WinnerCamera.create(self)
-	banner = _make_banner()
+	finale = CeremonyFinale.create(self)
+	if referee != null and arena.fight_camera != null:
+		arena.fight_camera.referee_rig = referee.rig  # the stoppage is framed with him
+	banner = CeremonyFinale.make_replay_banner(self)
 
 
 func _camera(node_name: String, fov: float) -> Camera3D:
@@ -109,24 +122,6 @@ func _camera(node_name: String, fov: float) -> Camera3D:
 	camera.fov = fov
 	add_child(camera)
 	return camera
-
-
-func _make_banner() -> CanvasLayer:
-	var layer: CanvasLayer = CanvasLayer.new()
-	layer.name = "ReplayBanner"
-	layer.layer = 5
-	layer.visible = false
-	add_child(layer)
-	var label: Label = BroadcastStyle.label("REPLAY", 30, Color.WHITE)
-	var panel: PanelContainer = BroadcastStyle.panel(BroadcastStyle.RED)
-	panel.add_child(label)
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -230.0
-	panel.offset_right = -40.0
-	panel.offset_top = 40.0
-	layer.add_child(panel)
-	return layer
 
 
 func rigs() -> Array[FighterRig]:
@@ -169,6 +164,7 @@ func reset() -> void:
 	_since_finish = 0.0
 	banner.visible = false
 	hand_raise.end()
+	finale.light_off()
 	winner_camera.release()
 	if referee != null:
 		referee.rig.transform = Transform3D.IDENTITY
@@ -302,6 +298,7 @@ func _winner_gets_up() -> void:
 		aside = PostBoutSpots.aside_spot(spot, away, _floor(referee.global_position))
 		referee.stand_at(aside)
 	winner_camera.frame(winner, _loser(), Vector3(aside.x, 0.0, aside.y))
+	finale.light_from(winner_camera)
 	cut.dip()
 
 
@@ -392,6 +389,7 @@ func _start_replay() -> void:
 	if referee != null:
 		referee.hold = true
 	replay_camera.current = true
+	finale.light_off()
 	banner.visible = true
 
 
@@ -412,7 +410,9 @@ func step_replay(delta: float) -> void:
 	if start_dir.length() < 0.01:
 		start_dir = Vector3.BACK
 	var orbit: Vector3 = start_dir.normalized().rotated(Vector3.UP, 0.5 + _replay_angle)
-	replay_camera.global_position = (
+	# Inside the camera room and over the ramp: the orbit went out past the rim
+	# and filmed the outside of the bowl (capture 29/11/2026).
+	replay_camera.global_position = arena.fight_camera.safe_position(
 		middle + orbit * REPLAY_ORBIT_M + Vector3(0.0, REPLAY_HEIGHT_M, 0.0)
 	)
 	replay_camera.look_at(middle + Vector3(0.0, 0.1, 0.0))
@@ -445,14 +445,19 @@ func _camera_direction() -> Vector2:
 
 
 func _line_up(toward_camera: Vector2) -> void:
-	## Both wait in the original JB050 pair (actions 902/903).
+	## Both wait in the original JB050 pair (actions 902/903) as the original
+	## plays it: the guard comes down once (frames 0-30 / 0-25) and the idle
+	## loops on the clip's YATR window (events 0/1: frames 30-202 of JB050_00,
+	## 25-253 of JB050_01; AnimationCycle). Looping the whole clip lowered and
+	## raised the guard over and over, holding the last frame froze them
+	## (operator 29-30/11/2026: an idle waiting for the decision).
 	var left: Vector2 = Vector2(toward_camera.y, -toward_camera.x)  # referee +X (his left)
 	var draw: bool = arena.finish_method == "draw"
 	var front: Vector2 = toward_camera * LINEUP_FRONT_M
 	var winner_side: Vector2 = left * (LINEUP_SIDE_M if draw else WINNER_SIDE_M)
 	var loser_side: Vector2 = left * (LINEUP_SIDE_M if draw else HELD_SIDE_M)
-	_stand_in_line(_winner(), front + winner_side, toward_camera, PostBoutClips.WAIT_CLIPS[0])
-	_stand_in_line(_loser(), front - loser_side, toward_camera, PostBoutClips.WAIT_CLIPS[1])
+	_stand_in_line(_winner(), front + winner_side, toward_camera, PostBoutClips.WAIT_CLIPS[0], true)
+	_stand_in_line(_loser(), front - loser_side, toward_camera, PostBoutClips.WAIT_CLIPS[1], true)
 
 
 static func _stand_in_line(
@@ -472,6 +477,7 @@ func _frame_announcement(toward_camera: Vector2) -> void:
 	)
 	announce_camera.look_at(Vector3(0.0, 1.3, 0.0) + forward * 0.2)
 	announce_camera.current = true
+	finale.light_from(announce_camera)
 
 
 func _advance_announce() -> void:
@@ -491,8 +497,8 @@ func _advance_announce() -> void:
 
 
 func _after_announcement() -> void:
-	## A decision winner only celebrates once the result is announced.
-	if arena.finish_method == "submission":
-		phase = Phase.DONE
-	else:
-		_celebrate()
+	## Hand down: the winner celebrates and the other walks off, after a finish
+	## as after a decision (CeremonyFinale.cheer).
+	celebration = finale.cheer(_winner(), _loser(), _rng)
+	loser_clip = PostBoutClips.DECISION_LOSER_CLIP
+	phase = Phase.DONE

@@ -1,0 +1,21 @@
+{
+ "source": "DAT/chara/501/501.pac",
+ "parts": [
+  {
+   "file": "501.ymx",
+   "meshes": [
+    0,
+    1
+   ]
+  }
+ ],
+ "meshes": 2,
+ "bones": 111,
+ "covered_texels": 852736,
+ "files": {
+  "polo_outfit.glb": "35371e03470ccd1bcc0df33ac091dd1d241fb1cd25f8da835fd74e0be69b96a8",
+  "polo_wrists.glb": "9783a1df9ba80707c766cf9c3881b121722d37c2d5f2931137be15ed1f2f0684",
+  "polo_color.png": "d6bc9a05c3ff7cd577d02f5bb70369633fdfd2580f148664efd7172bcc114393",
+  "polo_normal.png": "56c2783a0315e9575eaf20dfd1911714adf43974571355313666daab933bcaa3"
+ }
+}

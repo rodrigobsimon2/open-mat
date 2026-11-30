@@ -36,9 +36,9 @@ const GYMS: Array[Dictionary] = [
 
 ## slots: how many weekly blocks it fills; slot_only: the one slot it allows (proto).
 const ACTIONS: Array[Dictionary] = [
-	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "sp": 2, "hype": 0, "area": "submission", "icon": "drill"},
-	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -35, "fatigue": 22, "sp": 3, "hype": 25, "area": "cardio", "icon": "sparring"},
-	{"id": "wrestling", "name": "Wrestling & Takedown Clinic", "category": "TRAIN", "cash": 0, "energy": -30, "fatigue": 16, "sp": 2, "hype": 10, "area": "takedown", "icon": "drill"},
+	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "sp": 1, "hype": 0, "area": "submission", "icon": "drill"},
+	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -35, "fatigue": 22, "sp": 2, "hype": 25, "area": "cardio", "icon": "sparring"},
+	{"id": "wrestling", "name": "Wrestling & Takedown Clinic", "category": "TRAIN", "cash": 0, "energy": -30, "fatigue": 16, "sp": 1, "hype": 10, "area": "takedown", "icon": "drill"},
 	{"id": "private_class", "name": "Private Class", "category": "SIDE HUSTLE", "cash": 120, "energy": -20, "fatigue": 15, "sp": 0, "hype": 0, "icon": "private_class"},
 	{"id": "referee", "name": "Referee a Regional Open", "category": "SIDE HUSTLE", "cash": 200, "energy": -25, "fatigue": 18, "sp": 0, "hype": 10, "slot_only": 2, "icon": "referee"},
 	{"id": "seminar", "name": "Seminar", "category": "SIDE HUSTLE", "cash": 800, "energy": -15, "fatigue": 10, "sp": 0, "hype": 60, "hype_min": 500, "icon": "seminar"},
@@ -64,6 +64,7 @@ const SPONSORS: Array[Dictionary] = [
 	{"id": "monster", "name": "Monster Energy", "tier": 3, "slot": "SUPPLEMENT", "monthly": 6000, "goal": "subs", "goal_target": 3, "hype_min": 6000, "logo": BOWL_LOGOS + "monster.png"},
 	{"id": "red_bull", "name": "Red Bull", "tier": 3, "slot": "SUPPLEMENT", "monthly": 8000, "goal": "wins", "goal_target": 4, "hype_min": 7500},
 	{"id": "gatorade", "name": "Gatorade", "tier": 3, "slot": "SUPPLEMENT", "monthly": 3000, "goal": "wins", "goal_target": 3, "hype_min": 4000},
+	{"id": "jocko_fuel", "name": "Jocko Fuel", "tier": 3, "slot": "SUPPLEMENT", "monthly": 4500, "goal": "subs", "goal_target": 2, "hype_min": 4500},
 	{"id": "growth", "name": "Growth Supplements", "tier": 3, "slot": "SUPPLEMENT", "monthly": 2000, "goal": "wins", "goal_target": 2, "hype_min": 3000},
 	{"id": "adidas", "name": "Adidas", "tier": 3, "slot": "GEAR", "monthly": 5000, "goal": "podiums", "goal_target": 3, "hype_min": 5000},
 	{"id": "reebok", "name": "Reebok", "tier": 3, "slot": "GEAR", "monthly": 4000, "goal": "wins", "goal_target": 3, "hype_min": 4500},
@@ -103,7 +104,7 @@ const DARK_LOGOS: PackedStringArray = [
 	"unity", "adidas", "oakley", "reebok", "albino_and_preto", "tatami", "gatorade",
 	"jitsmagazine", "shoyoroll", "venum", "kingz", "fight_sports", "push_press_bjj",
 	"six_blades", "bjj_mental_models", "red_bull", "b_team", "bjj_heroes", "youtube_one",
-	"vf_comunica", "hayabusa", "10th_planet",
+	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel",
 ]
 ## Fixed monthly living cost (housing + food), proto.
 const LIVING_COST: int = 850

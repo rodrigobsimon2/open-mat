@@ -1,0 +1,104 @@
+class_name CafMenuList
+extends PanelContainer
+## Left column of the Create A Fighter screen: the CAF TOP categories, or the
+## rows of one category with their values (original layout, DAT/mov/mode_car.wmv
+## at 0 s: a column of red/white bars on the left, the fighter in the middle).
+## Shows at most VISIBLE_ROWS rows and scrolls with the cursor.
+## Example: list.show_rows("GEAR", ["HUE"], ["218"], 0, true)
+
+const WIDTH: float = 590.0
+const ROW_HEIGHT: float = 50.0
+const VISIBLE_ROWS: int = 13
+## The selected row uses the shared focus language (UiFocus): solid cyan,
+## dark text and a white edge; red stays for the title only.
+const SELECTED_FILL: Color = UiFocus.COLOR
+const IDLE_FILL: Color = Color(0.92, 0.92, 0.93, 0.94)
+const IDLE_TEXT: Color = Color(0.10, 0.10, 0.12)
+const DIM_FILL: Color = Color(0.20, 0.20, 0.23, 0.9)
+
+var title_label: Label
+var hint_label: Label
+var _stack: VBoxContainer
+var _bars: Array[PanelContainer] = []
+var _names: Array[Label] = []
+var _values: Array[Label] = []
+
+
+func _ready() -> void:
+	custom_minimum_size = Vector2(WIDTH, 0.0)
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.03, 0.045, 0.78)
+	style.set_content_margin_all(18.0)
+	add_theme_stylebox_override("panel", style)
+	_stack = VBoxContainer.new()
+	_stack.add_theme_constant_override("separation", 8)
+	add_child(_stack)
+	title_label = BroadcastStyle.label("", 26, BroadcastStyle.RED, true)
+	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_stack.add_child(title_label)
+	for _i: int in range(VISIBLE_ROWS):
+		_add_bar()
+	hint_label = BroadcastStyle.label("", 16, Color(0.70, 0.72, 0.78), true)
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_stack.add_child(hint_label)
+
+
+func _add_bar() -> void:
+	var bar: PanelContainer = PanelContainer.new()
+	bar.custom_minimum_size = Vector2(WIDTH - 36.0, ROW_HEIGHT)
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 12)
+	bar.add_child(line)
+	var name_label: Label = BroadcastStyle.label("", 21, IDLE_TEXT, true)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.clip_text = true
+	line.add_child(name_label)
+	var value_label: Label = BroadcastStyle.label("", 20, IDLE_TEXT, true)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.custom_minimum_size = Vector2(280.0, 0.0)
+	value_label.clip_text = true
+	line.add_child(value_label)
+	_stack.add_child(bar)
+	_bars.append(bar)
+	_names.append(name_label)
+	_values.append(value_label)
+
+
+func show_rows(
+	title: String, names: PackedStringArray, values: PackedStringArray, selected: int, steps: bool
+) -> void:
+	## Fill the bars; `steps` puts ◀ ▶ round the selected value.
+	title_label.text = title
+	var first: int = clampi(selected - VISIBLE_ROWS / 2, 0, maxi(names.size() - VISIBLE_ROWS, 0))
+	for slot: int in range(VISIBLE_ROWS):
+		var index: int = first + slot
+		var shown: bool = index < names.size()
+		_bars[slot].visible = shown
+		if not shown:
+			continue
+		var on: bool = index == selected
+		var text: String = values[index] if index < values.size() else ""
+		if on and steps and not text.is_empty():
+			text = "◀  %s  ▶" % text
+		_names[slot].text = names[index]
+		_values[slot].text = text
+		_paint(slot, on)
+	hint_label.text = "▲ ▼  %d / %d" % [selected + 1, names.size()] if names.size() > VISIBLE_ROWS else ""
+
+
+func _paint(slot: int, on: bool) -> void:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = SELECTED_FILL if on else IDLE_FILL
+	style.skew = Vector2(-0.18, 0.0)
+	style.content_margin_left = 22.0
+	style.content_margin_right = 22.0
+	if on:
+		style.border_width_left = 8
+		style.border_color = Color.WHITE
+		style.expand_margin_left = 6.0
+		style.expand_margin_right = 6.0
+	_bars[slot].add_theme_stylebox_override("panel", style)
+	var text_color: Color = UiFocus.TEXT if on else IDLE_TEXT
+	_names[slot].add_theme_color_override("font_color", text_color)
+	_values[slot].add_theme_color_override("font_color", text_color)

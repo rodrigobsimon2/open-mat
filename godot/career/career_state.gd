@@ -19,6 +19,9 @@ var cash: int = START_CASH
 var debt: int = 0
 var weekly_energy: int = 100
 var monthly_fatigue: int = 0
+## Fraction of a skill point carried between weeks (gym bonuses and the
+## overtraining cut make training pay fractions: CareerWeek.run_week).
+var sp_progress: float = 0.0
 var hype: int = 150
 var origin_gym_id: String = CareerCatalog.ORIGIN_GYM
 var active_gym_id: String = CareerCatalog.ORIGIN_GYM
@@ -90,7 +93,7 @@ func is_free_agent() -> bool:
 
 
 func post(outlet: String, text: String, hype_delta: int) -> void:
-	feed.push_front({"outlet": outlet, "text": text, "hype": hype_delta, "stamp": stamp()})
+	feed.push_front({"outlet": outlet, "text": text, "hype": hype_delta, "stamp": stamp(), "read": false})
 	unread_feed += 1
 	if feed.size() > 40:
 		feed.resize(40)
@@ -120,6 +123,8 @@ func _assign(key: String, value: Variant) -> void:
 		set(key, int(value))
 	elif current is bool:
 		set(key, bool(value))
+	elif current is float:
+		set(key, float(value))
 	elif current is PackedInt32Array:
 		set(key, PackedInt32Array(value as Array))
 	elif current is PackedStringArray:
@@ -141,7 +146,7 @@ static func _fields() -> PackedStringArray:
 		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank", "one_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
-		"season_subs", "season_podiums", "rival_name",
+		"season_subs", "season_podiums", "rival_name", "sp_progress",
 	])
 
 

@@ -49,21 +49,25 @@ class Pair:
 
 
 var pairs: Array[Pair] = []
+var mat_centers: Array[Vector2] = []
+var adaptive_pose_rate: bool = false
 var _accumulator: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-static func create(parent: Node3D) -> IbjjfBackgroundBouts:
+static func create(parent: Node3D, centers: Array[Vector2] = [], adaptive: bool = false) -> IbjjfBackgroundBouts:
 	var bouts: IbjjfBackgroundBouts = IbjjfBackgroundBouts.new()
 	bouts.name = "LutasFundo"
+	bouts.mat_centers = MAT_CENTERS if centers.is_empty() else centers
+	bouts.adaptive_pose_rate = adaptive
 	parent.add_child(bouts)
 	return bouts
 
 
 func _ready() -> void:
 	_rng.seed = 2026
-	for index: int in range(MAT_CENTERS.size()):
-		pairs.append(_make_pair(MAT_CENTERS[index], index))
+	for index: int in range(mat_centers.size()):
+		pairs.append(_make_pair(mat_centers[index], index))
 	ShadowBudget.stop_casting(self)
 	simplify(self)
 
@@ -129,7 +133,8 @@ func _make_referee(center: Vector2) -> FighterRig:
 	rig.setup(Referee.TINT)
 	var black: Color = Referee.OFFICIAL_BLACK
 	if (
-		CafCharacter.dress(
+		RefereeOutfit.dress_uniform(rig) == 0
+		and CafCharacter.dress(
 			rig,
 			Referee.CHARACTER,
 			{"shirt": black, "trunks": black, "trousers": black, "socks": black}
@@ -156,8 +161,15 @@ func _restart(pair: Pair) -> void:
 
 
 func _process(delta: float) -> void:
+	var pose_step: float = POSE_STEP_SEC
+	if adaptive_pose_rate:
+		var render_scale: float = get_viewport().scaling_3d_scale
+		if render_scale <= 0.62:
+			return
+		if render_scale <= 0.75:
+			pose_step *= 2.0
 	_accumulator += delta
-	if _accumulator < POSE_STEP_SEC:
+	if _accumulator < pose_step:
 		return
 	var step: float = _accumulator
 	_accumulator = 0.0

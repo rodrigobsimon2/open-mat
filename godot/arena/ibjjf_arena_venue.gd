@@ -11,6 +11,10 @@ extends RefCounted
 ## Example: IbjjfArenaVenue.install(arena, "IBJJF RIO NO-GI OPEN") -> the hall Node3D.
 
 
+## Camera room past the hard limit (5.5 m): still short of the next mat.
+const CAMERA_ROOM_M: float = 1.0
+
+
 static func install(
 	parent: Node3D, event_title: String = IbjjfPavilion.DEFAULT_EVENT_TITLE, event_art: String = ""
 ) -> Node3D:
@@ -20,4 +24,7 @@ static func install(
 	IbjjfBackgroundBouts.create(hall)  # simulated bouts on the neighbouring mats
 	OctagonBoundary.apothem_m = IbjjfAreaExit.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M
 	OctagonBoundary.diagonal_scale = OctagonBoundary.SQUARE_DIAGONAL_SCALE
+	# Flat floor: the camera may stand over the band past the hard limit.
+	OctagonBoundary.camera_room_m = CAMERA_ROOM_M
+	OctagonBoundary.camera_over_ramps = false
 	return hall

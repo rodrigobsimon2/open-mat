@@ -7,7 +7,10 @@ extends Camera3D
 ##   var camera: WinnerCamera = WinnerCamera.create(ceremony)
 ##   camera.frame(winner, loser)
 
-const DISTANCE_M: float = 3.4
+## 3.9 m and aimed between the two: at 3.4 m on the winner alone the other
+## fighter stood outside the frame (capture 29/11/2026).
+const DISTANCE_M: float = 3.9
+const TOWARDS_OTHER_AIM: float = 0.35
 const TOWARDS_OTHER_M: float = 1.3
 const HEIGHT_M: float = 1.45
 const AIM_HEIGHT_M: float = 1.15
@@ -15,6 +18,7 @@ const LENS_DEG: float = 40.0
 const AIM_RESPONSE: float = 4.0
 
 var _winner: FighterRig
+var _other: FighterRig
 var _aim: Vector3 = Vector3.ZERO
 
 
@@ -30,7 +34,7 @@ static func create(parent: Node) -> WinnerCamera:
 static func spot(winner: Vector3, other: Vector3, avoid: Vector3) -> Vector3:
 	## Beside the line between the two, towards the other fighter, on the side
 	## away from `avoid` (the referee, who stood in front of the lens).
-	## Example: spot(Vector3.ZERO, Vector3(2, 0, 0), Vector3(1, 0, -1)) -> (1.3, 1.45, 3.4)
+	## Example: spot(Vector3.ZERO, Vector3(2, 0, 0), Vector3(1, 0, -1)) -> (1.3, 1.45, 3.9)
 	var along: Vector3 = Vector3(other.x - winner.x, 0.0, other.z - winner.z)
 	along = along.normalized() if along.length() > 0.05 else Vector3.RIGHT
 	var beside: Vector3 = Vector3(-along.z, 0.0, along.x)
@@ -42,6 +46,7 @@ static func spot(winner: Vector3, other: Vector3, avoid: Vector3) -> Vector3:
 
 func frame(winner: FighterRig, other: FighterRig, avoid: Vector3) -> void:
 	_winner = winner
+	_other = other
 	global_position = spot(
 		winner.get_pelvis_world_position(), other.get_pelvis_world_position(), avoid
 	)
@@ -65,4 +70,6 @@ func _physics_process(delta: float) -> void:
 
 func _target() -> Vector3:
 	var pelvis: Vector3 = _winner.get_pelvis_world_position()
+	if _other != null and is_instance_valid(_other):
+		pelvis = pelvis.lerp(_other.get_pelvis_world_position(), TOWARDS_OTHER_AIM)
 	return Vector3(pelvis.x, AIM_HEIGHT_M, pelvis.z)

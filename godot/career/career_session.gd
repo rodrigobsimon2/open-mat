@@ -142,6 +142,20 @@ func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
 	return true
 
 
+func unregister(event: CareerCalendar.CareerEvent) -> bool:
+	## CALENDAR ✕ on a registered event (career UI v2: REGISTER / UNREGISTER):
+	## the entry fee and the travel paid come back while the event is ahead.
+	if not state.registrations.has(event.id) or event.id in state.fought_events:
+		return false
+	if weeks_until(event) <= 0:
+		return false
+	var travel: String = str(state.registrations[event.id])
+	state.cash += event.fee + (0 if event.invite_only else travel_cost(travel))
+	state.registrations.erase(event.id)
+	save()
+	return true
+
+
 func begin_fight_day() -> CareerTournament:
 	var event: CareerCalendar.CareerEvent = fight_event()
 	if event == null:
@@ -158,8 +172,16 @@ func setup_arena(arena: GrapplingArena) -> void:
 	## Ruleset, opponent card, AI level and starting ceiling of the next bout.
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
-	arena.ruleset = event.ruleset
-	arena.event_title = event.name
+	var final: bool = event.bracket_size > 2 and cup.current_round().size() == 2
+	var adcc_final: bool = final and BoutRules.named(event.ruleset).is_adcc()
+	arena.ruleset = event.ruleset + (BoutRules.ADCC_FINAL_SUFFIX if adcc_final else "")
+	arena.event_title = event.name + (" · FINAL" if adcc_final else "")
+	if event.ruleset == BoutRules.ADCC_WORLDS:
+		if cup.bronze_rival >= 0:
+			arena.ruleset = BoutRules.WORLDS_BRONZE
+		elif not final and cup.rounds.size() % 2 == 0:
+			arena.ruleset = BoutRules.WORLDS_MAT3
+		arena.event_title = BoutRules.named(arena.ruleset).event_title
 	arena.event_art = CareerCalendar.art_path(event)
 	arena.red_name = rival.name
 	arena.red_country = rival.country

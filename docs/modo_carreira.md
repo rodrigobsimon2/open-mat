@@ -28,7 +28,7 @@ contexto, OPTIONS salva e volta ao menu. Nenhum atalho de teclado.
 
 Nome, notas, pontos de habilidade e cartel continuam no `CafProfile`: GYM &
 SKILLS gasta os mesmos pontos do Create a Fighter, e a arena já os credita
-(3 + 2 vitória + 1 finalização).
+(1 por luta + 2 vitória + 1 finalização; ver "Progressão mais lenta" abaixo).
 
 ## Implementado conforme a especificação
 
@@ -129,3 +129,85 @@ navegação com o DualSense continua sem validação do operador.
   marcado, tem a tecla `NEXT FIELD` e o painel avisa `□ EDIT NAMES`. Não
   reproduzi uma falha de L1 / R1 no controle: se o operador apertava e não
   trocava, isso continua sem explicação.
+
+## UI e UX v2 — FIFA 20/21 style (29/11/2026, madrugada)
+
+Specs do operador: `composi_o_de_telas_ui_e_assets_modo_carreira_v2_fifa_style.md`,
+`ux_e_fluxo_de_telas_modo_carreira_v2_fifa_style.md` e o protótipo
+`open_mat_career_fifa_ui_v2` (renderizado em 1920×1080 para comparar).
+
+| Peça | Arquivo |
+| --- | --- |
+| Tokens (cantos retos, gap 8 px, ciano só no foco — ver ajustes de 30/11, paleta), fontes Barlow Condensed + Inter (SIL OFL, `assets/career/fonts`), tiles com foto enquadrada como `object-position` e degradês | `career/ui/career_fifa.gd` |
+| Placa do atleta e de recursos com corte diagonal (só caixa, ENERGY, HYPE), 5 abas contíguas com selo de não lidos no OFFICE | `career_header.gd` |
+| CENTRAL · TRAINING · CALENDAR · OFFICE · RANKING | `career_central_tab.gd`, `career_training_tab.gd`, `career_calendar_tab.gd`, `career_office_tab.gd`, `career_ranking_tab.gd` |
+| Todas as 13 notas (DRILL FOCUS ✕) | `career_ratings_modal.gd` |
+| Dar aulas na academia (antes na aba GYM & SKILLS) | `career_gym_modal.gd` |
+| Modais v2 (cantos retos, linha superior branca, faixa de foto opcional: aeroporto na viagem, celular nos convites e no relatório mensal) | `career_modal.gd`, `career_travel_modal.gd`, `career_decision_modal.gd`, `career_month_report.gd`, `career_creonte_modal.gd` |
+| Dia de luta v2 (ginásio ao fundo da chave redesenhada em azul royal com borda ciano; árbitro erguendo o braço atrás do resumo pós-luta) | `career_fight_day_view.gd`, `career_bracket_view.gd` |
+| Entrada da carreira e carregamento v2 (academia vazia atrás do menu, turma alinhada na escolha da academia de origem; encarada no carregamento com placas diagonais e barra ciano) | `career_entry.gd`, `career_loading.gd` |
+
+**Controles (UX §1):** L1/R1 abas, ✕ seleciona, ○ volta à CENTRAL / fecha
+modal, □ ADVANCE WEEK / FIGHT DAY (nos modais, a segunda resposta), △ OFFICE,
+L2/R2 mês no calendário, OPTIONS salva e volta ao menu.
+
+**Mudanças de comportamento:**
+- WEEKLY CAMP: ✕ no bloco troca a atividade no lugar (sem modal), pulando as
+  que a semana não permite; a projeção da semana fica no rodapé do tile.
+- CALENDAR: grade 7×4; o evento da semana n fica no sábado dessa semana (o
+  jogo avança de semana em semana), domingo é descanso. ✕ registra ou cancela
+  (`CareerSession.unregister`: devolve taxa e viagem até a semana anterior).
+- OFFICE: cada post tem a própria marca `read`; ✕ marca como lido e atualiza
+  o contador (selo e NOTIFICATIONS = posts não lidos + convites).
+- RANKING: no lugar de *Division Rival* e *UFC BJJ Champion* (pediriam
+  atletas reais), SEASON AWARDS (posição, distância ao próximo e ao pódio,
+  prêmio se a temporada fechasse agora) e SEASON RESULTS.
+- Fora da carreira (operador): ADCC, ONE e os Opens do UFC BJJ. O UFC BJJ
+  fica com as Fight Nights por convite; os construtores ficam no código.
+- Removidas as abas antigas HUB, GYM & SKILLS, BUSINESS e MATFEED e os
+  modais de ação e de ranking.
+
+**Assets:** `assets/career/backgrounds` (18 fotos do operador: 11 para as cinco
+abas + 7 para entrada, academia de origem, chave do torneio, carregamento,
+resumo pós-luta e modais; os `.avif` convertidos para JPG; o fundo desfocado,
+dessaturado, escurecido e com vinheta já na imagem). As fotos de
+`joao-miyao-nogi`, `mikey-ufc-bjj` e a do pódio em retrato não entraram.
+
+**Preservado:** `CareerStyle` permanece intacto para o `EventShowcase` do menu
+principal, enquanto a carreira inteira usa os construtores v2 de `CareerFifa`.
+
+## Ajustes de 30/11/2026 (`ajustes.txt` do operador)
+
+| Pedido | Feito | Onde |
+| --- | --- | --- |
+| "Remova os banners do calendário (deixe só nas arenas)" | Células de evento e inspetor do CALENDAR, e o tile NEXT EVENT da CENTRAL, mostram o logo da organização (`CareerStyle.org_mark`). Os banners IBJJF ficam nas arenas; dia de luta e carregamento ainda usam `event_mark` | `career_calendar_tab.gd`, `career_central_tab.gd` |
+| Contraste e lógica do foco ("não sei onde estou clicando") | Uma linguagem só em todos os menus (`UiFocus`): o item focado é ciano sólido com texto escuro (linhas e botões) ou moldura ciana de 6 px com véu (tiles e cards), e o autoload `FocusRing` desenha um contorno ciano e branco pulsante que desliza até o novo item, acima dos modais. O ciano saiu de tudo que fica em repouso: aba ativa (agora grafite), RUN CAMP e REGISTER (escuros; REGISTER nem recebe foco), borda das células de evento, tags, faixa de hoje, linha do jogador no ranking (dourada), borda dos modais. O menu principal, a pausa e o CAF trocaram o foco vermelho (a mesma cor dos títulos) pelo ciano | `arena/ui_focus.gd`, `arena/focus_ring.gd` (autoload em `project.godot`), `career_fifa.gd`, `career_header.gd`, `title_presentation.gd`, `pause_menu.gd`, `caf_menu_list.gd`, `career_style.gd` |
+| Botões oficiais do PlayStation ou desenhados em Godot | **Decisão: glifos vetoriais próprios** no visual DualSense (botão grafite, aro claro, símbolo na cor do PlayStation; L1/R1/L2/R2, LS/RS/L3/R3, OPTIONS e D-pad com letras em traço, sem fonte). Os ícones oficiais da Sony têm licença restrita; os SVG gerados escalam sem perder nitidez. Todo prompt passa por `PadGlyphs` (rodapés, botões, tags, legendas dos tiles, modais, menu principal, CAF, pausa e lista de golpes, intro da luta, conselho do córner, teclado, cartão NOW PLAYING). START virou OPTIONS (o DualSense não tem START) e o "X" das dicas virou ✕ | `tools/build_pad_glyphs.py` → `assets/ui/pad/*.svg`, `arena/pad_glyphs.gd` |
+| "Está muito fácil subir de overall" | Ver abaixo | `caf_profile.gd`, `career_catalog.gd`, `career_week.gd` |
+
+**Progressão mais lenta.** Antes: ~6 SP por semana de treino, até 6 SP por
+luta e 1 SP por ponto de nota abaixo de 70, ou seja, ~3 de overall por mês
+(13 notas = 1 de overall). Agora:
+- treino técnico e wrestling dão 1 SP, sparring 2 (eram 2/3/2), vezes o
+  bônus da academia; a fração sobra em `CareerState.sp_progress` (salvo) e
+  vira ponto inteiro nas semanas seguintes (10th Planet: 1,3 SP por drill);
+- com fadiga mensal 75+ o camp rende metade (`OVERTRAINED_SP_SCALE`);
+- luta: 1 + 2 vitória + 1 finalização (era 3/2/1);
+- +1 numa nota custa 2 SP abaixo de 60 e +1 a cada 5 pontos (60: 3, 70: 5,
+  80: 7, 90: 9).
+Estimativa com ~28 SP/mês (camp + um evento): 60 → ~68 no 1º ano, ~74 no
+2º, ~78 no 3º. Os números são ponto de partida para o operador ajustar
+jogando.
+
+## Simulação da semana (30/11/2026)
+
+Operador: "sempre que for avançar uma semana faça meio que uma simulação,
+tá saindo só um tooltip na tela branco". `CareerWeekSim`
+(`career/ui/career_week_sim.gd`): a semana é aplicada de uma vez
+(`CareerSession.advance_week`) e a tela a reproduz em 3,5 s — os sete dias
+acendem um a um (blocos SEG–TER, QUA–QUI, SEX–SÁB e o domingo de descanso),
+cada bloco terminado entra no CAMP LOG com o que rendeu, e caixa, hype,
+fadiga e skill points correm do valor antigo ao novo. No fim, WEEK COMPLETE
+com a nova data, posts e convites novos, lesão e fechamento do mês. ✕ pula a
+animação e depois continua; o relatório do mês abre em seguida quando a
+semana fechou o mês. O aviso de texto do rodapé saiu.

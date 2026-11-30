@@ -1,176 +1,211 @@
 class_name CareerHeader
 extends Control
-## Persistent two-row top bar of the career hub (spec "composicao" §2):
-##   [L1] HUB  CALENDAR  GYM & SKILLS  BUSINESS  MATFEED(n) [R1]   SEASON 2026
-##   2026 · M03 W2 | CASH $1,240 | ENERGY [bar] 80 | FATIGUE [bar] 30 | HYPE 1,450
-## Cash turns red in debt, FATIGUE pulses red from 75, and the focused action's
-## change shows as ghost segments and blinking deltas (preview / clear_preview).
-## Example: header.refresh(state, 0); header.preview(CareerWeek.preview(state, action))
+## Persistent shell of the career UI v2 (spec §2): the athlete plate top left
+## (OPEN MAT crest with a cyan base line, name, academy · division, grey OVR
+## block, right edge cut on the diagonal), the resource plate top right (only
+## cash, ENERGY and HYPE, left edge cut) and the contiguous tab strip (58% of
+## the width, 40 px, the active tab cyan with dark text, OFFICE with its unread
+## badge). Tabs change with L1 / R1 only, so the strip takes no focus.
+## Example: header.session = session; header.refresh(session.state, 0)
 
-const TABS: PackedStringArray = ["HUB", "CALENDAR", "GYM & SKILLS", "BUSINESS", "MATFEED"]
-const ROW1_Y: float = CareerStyle.MARGIN_Y
-const ROW2_Y: float = CareerStyle.MARGIN_Y + 58.0
-const ROW_HEIGHT: float = 48.0
+const TABS: PackedStringArray = ["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING"]
+const OFFICE_TAB: int = 3
+## The plate ends just past the OVR block, cut on the diagonal (spec §2).
+const OVR_X: float = 446.0
+const OVR_WIDTH: float = 76.0
+const PLATE_CUT_PX: float = 44.0
+const ATHLETE_WIDTH: float = OVR_X + OVR_WIDTH + PLATE_CUT_PX
+const RESOURCE_WIDTH: float = 560.0
+const TAB_STRIP_SHARE: float = 0.58
 
-var tab_labels: Array[Label] = []
-var tab_plates: Array[ColorRect] = []
-var feed_badge: Label
-var year_label: Label
-var date_label: Label
+var session: CareerSession
+var name_label: Label
+var gym_label: Label
+var ovr_label: Label
 var cash_label: Label
-var cash_ghost: Label
-var energy_meter: CareerMeter
 var energy_label: Label
-var fatigue_meter: CareerMeter
-var fatigue_label: Label
 var hype_label: Label
-var hype_ghost: Label
-var _time: float = 0.0
+var cash_ghost: Label
+var energy_ghost: Label
+var tab_plates: Array[ColorRect] = []
+var tab_labels: Array[Label] = []
+var office_badge: PanelContainer
+var office_badge_label: Label
+
+
+class SlantPlate:
+	extends Control
+	## A flat plate whose right (or left) edge is cut on the diagonal (CSS
+	## clip-path polygon(0 0, 100% 0, 92% 100%, 0 100%) and its mirror).
+	var fill: Color = CareerFifa.PLATE
+	var cut_right: bool = true
+	var cut_px: float = 44.0
+
+	func _draw() -> void:
+		var w: float = size.x
+		var h: float = size.y
+		var inset: float = cut_px
+		var points: PackedVector2Array = (
+			PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w - inset, h), Vector2(0, h)])
+			if cut_right
+			else PackedVector2Array([Vector2(inset, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
+		)
+		draw_colored_polygon(points, fill)
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_build_athlete_plate()
+	_build_resource_plate()
 	_build_tabs()
-	_build_resources()
+
+
+func _build_athlete_plate() -> void:
+	var plate: SlantPlate = SlantPlate.new()
+	plate.position = Vector2(CareerFifa.LEFT, CareerFifa.HEADER_Y)
+	plate.size = Vector2(ATHLETE_WIDTH, CareerFifa.PLATE_HEIGHT)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(plate)
+	var crest: Control = CareerFifa.panel(Vector2(44.0, 44.0), CareerFifa.GRAPHITE)
+	CareerFifa.place(plate, crest, Vector2(10.0, 7.0))
+	var mark: Label = CareerFifa.title("OPEN\nMAT", 13, Color.WHITE, 800)
+	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	CareerFifa.place(crest, mark, Vector2.ZERO, Vector2(44.0, 40.0))
+	var line: ColorRect = ColorRect.new()
+	line.color = CareerFifa.RED
+	CareerFifa.place(crest, line, Vector2(0.0, 40.0), Vector2(44.0, 4.0))
+	name_label = CareerFifa.title("", 30, CareerFifa.GRAPHITE, 800)
+	name_label.clip_text = true
+	CareerFifa.place(plate, name_label, Vector2(66.0, 2.0), Vector2(OVR_X - 76.0, 34.0))
+	gym_label = CareerFifa.body("", 13, CareerFifa.MUTED_DARK, 500)
+	gym_label.clip_text = true
+	CareerFifa.place(plate, gym_label, Vector2(66.0, 34.0), Vector2(OVR_X - 76.0, 18.0))
+	var ovr: Control = CareerFifa.panel(Vector2(OVR_WIDTH, CareerFifa.PLATE_HEIGHT), CareerFifa.OVR_GREY)
+	CareerFifa.place(plate, ovr, Vector2(OVR_X, 0.0))
+	var caption: Label = CareerFifa.title("OVR", 13, Color(1, 1, 1, 0.8), 700)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	CareerFifa.place(ovr, caption, Vector2(0.0, 4.0), Vector2(76.0, 16.0))
+	ovr_label = CareerFifa.title("", 34, Color.WHITE, 800)
+	ovr_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	CareerFifa.place(ovr, ovr_label, Vector2(0.0, 16.0), Vector2(76.0, 38.0))
+
+
+func _build_resource_plate() -> void:
+	var plate: SlantPlate = SlantPlate.new()
+	plate.cut_right = false
+	plate.position = Vector2(CareerFifa.LEFT + CareerFifa.SAFE_WIDTH - RESOURCE_WIDTH, CareerFifa.HEADER_Y)
+	plate.size = Vector2(RESOURCE_WIDTH, CareerFifa.PLATE_HEIGHT)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(plate)
+	var items: HBoxContainer = CareerFifa.row(18)
+	items.alignment = BoxContainer.ALIGNMENT_END
+	CareerFifa.place(plate, items, Vector2(60.0, 0.0), Vector2(RESOURCE_WIDTH - 80.0, CareerFifa.PLATE_HEIGHT))
+	var dollar: PanelContainer = CareerFifa.tag("$", CareerFifa.GRAPHITE, Color.WHITE, 18)
+	dollar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	items.add_child(dollar)
+	cash_label = _resource(items, "")
+	cash_ghost = _ghost(items)
+	items.add_child(_divider())
+	_resource(items, "ENERGY:", CareerFifa.MUTED_DARK)
+	energy_label = _resource(items, "")
+	energy_ghost = _ghost(items)
+	items.add_child(_divider())
+	_resource(items, "HYPE:", CareerFifa.MUTED_DARK)
+	hype_label = _resource(items, "")
+
+
+static func _resource(parent: Control, text: String, color: Color = CareerFifa.GRAPHITE) -> Label:
+	var label: Label = CareerFifa.title(text, 26, color, 800 if color == CareerFifa.GRAPHITE else 700)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size_flags_vertical = Control.SIZE_FILL
+	parent.add_child(label)
+	return label
+
+
+static func _ghost(parent: Control) -> Label:
+	## What the focused option would change (travel choice), shown in red/green.
+	var label: Label = CareerFifa.title("", 18, CareerFifa.CRIMSON, 700)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size_flags_vertical = Control.SIZE_FILL
+	parent.add_child(label)
+	return label
+
+
+static func _divider() -> Control:
+	var line: ColorRect = ColorRect.new()
+	line.color = Color(0, 0, 0, 0.18)
+	line.custom_minimum_size = Vector2(2.0, 28.0)
+	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return line
 
 
 func _build_tabs() -> void:
-	var strip: ColorRect = _strip(ROW1_Y)
-	var row: HBoxContainer = CareerStyle.hbox(6)
-	row.position = Vector2(14.0, 0.0)
-	row.size = Vector2(1300.0, ROW_HEIGHT)
-	strip.add_child(row)
-	var brand: Label = CareerStyle.label("OPEN MAT 26", 20, CareerStyle.TEXT, true)
-	brand.custom_minimum_size = Vector2(150.0, ROW_HEIGHT)
-	row.add_child(brand)
-	row.add_child(_chip("L1"))
+	var width: float = floorf(CareerFifa.SAFE_WIDTH * TAB_STRIP_SHARE / TABS.size())
 	for index: int in range(TABS.size()):
 		var plate: ColorRect = ColorRect.new()
-		plate.custom_minimum_size = Vector2(_tab_width(TABS[index]), ROW_HEIGHT - 10.0)
-		plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var caption: Label = BroadcastStyle.label(TABS[index], 20, CareerStyle.MUTED, true)
-		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		plate.add_child(caption)
-		row.add_child(plate)
+		plate.position = Vector2(roundf(CareerFifa.LEFT) + width * index, CareerFifa.TABS_Y)
+		plate.size = Vector2(width, CareerFifa.TAB_HEIGHT)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(plate)
+		var caption: Label = CareerFifa.title(TABS[index], 22, CareerFifa.GRAPHITE, 700)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		CareerFifa.place(plate, caption, Vector2.ZERO, plate.size)
 		tab_plates.append(plate)
 		tab_labels.append(caption)
-	feed_badge = BroadcastStyle.label("", 14, Color.WHITE, true)
-	feed_badge.size = Vector2(22.0, 18.0)
-	feed_badge.position = Vector2(tab_plates[4].custom_minimum_size.x - 20.0, -2.0)
-	tab_plates[4].add_child(feed_badge)
-	row.add_child(_chip("R1"))
-	year_label = CareerStyle.label("", 20, CareerStyle.AMBER, true)
-	year_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	year_label.position = Vector2(strip.size.x - 420.0, 0.0)
-	year_label.size = Vector2(400.0, ROW_HEIGHT)
-	strip.add_child(year_label)
-
-
-static func _tab_width(text: String) -> float:
-	return 40.0 + text.length() * 11.0
-
-
-func _chip(text: String) -> Control:
-	var chip: ColorRect = ColorRect.new()
-	chip.color = Color(0.2, 0.23, 0.29)
-	chip.custom_minimum_size = Vector2(38.0, 26.0)
-	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var caption: Label = BroadcastStyle.label(text, 15, CareerStyle.TEXT, true)
-	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	chip.add_child(caption)
-	return chip
-
-
-func _strip(y: float) -> ColorRect:
-	var strip: ColorRect = ColorRect.new()
-	strip.color = Color(0.055, 0.067, 0.086, 0.95)
-	strip.position = Vector2(CareerStyle.MARGIN_X, y)
-	strip.size = Vector2(CareerStyle.WIDTH - CareerStyle.MARGIN_X * 2.0, ROW_HEIGHT)
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(strip)
-	return strip
-
-
-func _build_resources() -> void:
-	var strip: ColorRect = _strip(ROW2_Y)
-	strip.color = Color(0.094, 0.114, 0.149, 0.95)
-	var row: HBoxContainer = CareerStyle.hbox(26)
-	row.position = Vector2(20.0, 0.0)
-	row.size = Vector2(strip.size.x - 40.0, ROW_HEIGHT)
-	strip.add_child(row)
-	date_label = _value(row, "", 22, CareerStyle.TEXT)
-	date_label.custom_minimum_size.x = 190.0
-	row.add_child(_caption("CASH"))
-	cash_label = _value(row, "", 24, CareerStyle.GREEN)
-	cash_ghost = _value(row, "", 18, CareerStyle.GREEN)
-	cash_ghost.custom_minimum_size.x = 70.0
-	row.add_child(_caption("ENERGY"))
-	energy_meter = CareerMeter.create(CareerStyle.BLUE, Vector2(240.0, 16.0))
-	energy_meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(energy_meter)
-	energy_label = _value(row, "", 22, CareerStyle.TEXT)
-	row.add_child(_caption("FATIGUE"))
-	fatigue_meter = CareerMeter.create(CareerStyle.AMBER, Vector2(240.0, 16.0))
-	fatigue_meter.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	fatigue_meter.pulse_from = CareerWeek.HIGH_FATIGUE
-	row.add_child(fatigue_meter)
-	fatigue_label = _value(row, "", 22, CareerStyle.TEXT)
-	row.add_child(_caption("HYPE"))
-	hype_label = _value(row, "", 24, CareerStyle.TEXT)
-	hype_ghost = _value(row, "", 18, CareerStyle.BLUE)
-
-
-func _caption(text: String) -> Label:
-	var caption: Label = CareerStyle.label(text, 16, CareerStyle.MUTED, true)
-	caption.custom_minimum_size.y = ROW_HEIGHT
-	return caption
-
-
-func _value(row: HBoxContainer, text: String, size_px: int, color: Color) -> Label:
-	var value: Label = CareerStyle.label(text, size_px, color, true)
-	value.custom_minimum_size.y = ROW_HEIGHT
-	row.add_child(value)
-	return value
+	office_badge = CareerFifa.tag("", CareerFifa.CRIMSON, Color.WHITE, 15)
+	add_child(office_badge)
+	office_badge.position = Vector2(CareerFifa.LEFT + width * (OFFICE_TAB + 0.78), CareerFifa.TABS_Y + 9.0)
+	office_badge_label = office_badge.get_child(0) as Label
 
 
 func refresh(state: CareerState, active_tab: int) -> void:
-	for index: int in range(tab_labels.size()):
-		var active: bool = index == active_tab
-		tab_plates[index].color = CareerStyle.FOCUS if active else Color(0, 0, 0, 0)
-		tab_labels[index].add_theme_color_override("font_color", CareerStyle.TEXT if active else CareerStyle.MUTED)
-	var unread: int = state.invites.size()
-	feed_badge.text = str(unread) if unread > 0 else ""
-	year_label.text = "SEASON %d" % state.year
-	date_label.text = state.date_text()
-	cash_label.text = CareerStyle.money(state.cash)
-	cash_label.add_theme_color_override("font_color", CareerStyle.ALERT if state.cash < 0 else CareerStyle.GREEN)
-	var energy: int = CareerWeek.planned_energy(state)
-	energy_meter.set_value(energy)
-	energy_label.text = str(energy)
-	fatigue_meter.set_value(state.monthly_fatigue)
-	fatigue_label.text = str(state.monthly_fatigue)
-	hype_label.text = CareerStyle.money(state.hype).trim_prefix("$")
+	if session != null:
+		name_label.text = _short_name(session.athlete_name())
+		gym_label.text = "%s · %s" % [str(state.gym()["name"]), session.profile.weight_class()]
+		ovr_label.text = str(session.overall())
+	cash_label.text = CareerStyle.money(state.cash) if state.debt <= 0 else "-%s" % CareerStyle.money(state.debt)
+	cash_label.add_theme_color_override("font_color", CareerFifa.GRAPHITE if state.debt <= 0 else CareerFifa.CRIMSON)
+	energy_label.text = str(state.weekly_energy)
+	hype_label.text = _thousands(state.hype)
+	for index: int in range(tab_plates.size()):
+		var on: bool = index == active_tab
+		# The open tab is graphite with white text: cyan is only the D-pad focus,
+		# and a cyan tab read as a second selection next to the focused tile.
+		tab_plates[index].color = CareerFifa.GRAPHITE if on else CareerFifa.LIGHT
+		tab_labels[index].add_theme_color_override("font_color", Color.WHITE if on else CareerFifa.GRAPHITE)
+	var unread: int = CareerOfficeTab.unread_count(state)
+	office_badge.visible = unread > 0
+	office_badge_label.text = str(unread)
+
+
+static func _short_name(full: String) -> String:
+	## "Ana Silva" -> "A. SILVA" (the prototype's plate); one word stays whole.
+	var parts: PackedStringArray = full.strip_edges().split(" ", false)
+	if parts.size() < 2:
+		return full.to_upper()
+	return ("%s. %s" % [parts[0].left(1), " ".join(parts.slice(1))]).to_upper()
+
+
+static func _thousands(value: int) -> String:
+	## 1450 -> "1,450".
+	var digits: String = str(absi(value))
+	var out: String = ""
+	while digits.length() > 3:
+		out = "," + digits.right(3) + out
+		digits = digits.left(digits.length() - 3)
+	return ("-" if value < 0 else "") + digits + out
 
 
 func preview(delta: CareerWeek.Delta) -> void:
-	energy_meter.preview(delta.energy if delta != null else 0)
-	fatigue_meter.preview(delta.fatigue if delta != null else 0)
-	if delta == null:
-		cash_ghost.text = ""
-		hype_ghost.text = ""
-		return
-	cash_ghost.text = "" if delta.cash == 0 else ("+" if delta.cash > 0 else "") + CareerStyle.money(delta.cash)
-	cash_ghost.add_theme_color_override("font_color", CareerStyle.GREEN if delta.cash > 0 else CareerStyle.ALERT)
-	hype_ghost.text = "" if delta.hype == 0 else CareerStyle.signed(delta.hype)
+	## Ghost values of a focused option (CareerTravelModal), cleared by clear_preview().
+	cash_ghost.text = CareerStyle.signed(delta.cash) if delta.cash != 0 else ""
+	energy_ghost.text = CareerStyle.signed(delta.energy) if delta.energy != 0 else ""
 
 
 func clear_preview() -> void:
-	preview(null)
-
-
-func _process(delta: float) -> void:
-	_time += delta
-	var blink: float = 0.6 + 0.4 * sin(_time * 7.0)
-	cash_ghost.modulate.a = blink
-	hype_ghost.modulate.a = blink
+	cash_ghost.text = ""
+	energy_ghost.text = ""

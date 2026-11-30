@@ -11,26 +11,28 @@ var invite: Dictionary
 static func create(owner_hub: CareerHub, entry: Dictionary) -> CareerDecisionModal:
 	var modal: CareerDecisionModal = CareerDecisionModal.new()
 	modal.invite = entry
-	modal.setup(owner_hub, str(entry["title"]).to_upper(), 820.0, CareerStyle.BLUE)
+	modal.setup(owner_hub, str(entry["title"]).to_upper(), 820.0, CareerStyle.BLUE, "modal-phone.jpg")
 	return modal
 
 
 func build() -> void:
-	var outlet: Dictionary = CareerCatalog.OUTLETS.get(str(invite["outlet"]), {})
-	if not outlet.is_empty():
-		body.add_child(CareerStyle.logo(str(outlet["logo"]), Vector2(260.0, 80.0)))
 	if str(invite["kind"]) == "sponsor":
-		body.add_child(CareerStyle.logo(CareerCatalog.sponsor_logo(str(invite["sponsor"])), Vector2(260.0, 80.0)))
-	body.add_child(CareerStyle.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
-	body.add_child(CareerStyle.label("DEADLINE: %d WEEK(S)" % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
+		body.add_child(CareerStyle.sponsor_mark(str(invite["sponsor"]), Vector2(260.0, 96.0)))
+	else:
+		var outlet: Dictionary = CareerCatalog.OUTLETS.get(str(invite["outlet"]), {})
+		if not outlet.is_empty():
+			body.add_child(CareerStyle.logo(str(outlet["logo"]), Vector2(260.0, 80.0)))
+	body.add_child(CareerFifa.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
+	body.add_child(CareerFifa.text("DEADLINE: %d WEEK(S)" % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
 	var row: HBoxContainer = CareerStyle.hbox(16)
-	var first: Button = CareerStyle.action_button("✕  %s" % invite["a_label"], CareerStyle.BLUE, 380.0)
+	var first: Button = CareerFifa.option("✕  %s" % invite["a_label"], CareerStyle.BLUE, 380.0)
 	first.pressed.connect(_answer.bind(true))
 	row.add_child(first)
-	var second: Button = CareerStyle.action_button("□  %s" % invite["b_label"], CareerStyle.FOCUS, 380.0)
+	var second: Button = CareerFifa.option("□  %s" % invite["b_label"], CareerStyle.FOCUS, 380.0)
 	second.pressed.connect(_answer.bind(false))
 	row.add_child(second)
 	body.add_child(row)
+	body.add_child(CareerFifa.pad_prompt(["✕ %s" % invite["a_label"], "□ %s" % invite["b_label"], "○ LATER"], 17))
 
 
 func secondary() -> void:
@@ -41,5 +43,5 @@ func _answer(first: bool) -> void:
 	var text: String = CareerMedia.resolve_invite(hub.session.state, str(invite["id"]), first)
 	hub.session.save()
 	if not text.is_empty():
-		hub.toast("NEW MATFEED POST")
+		pass
 	close()

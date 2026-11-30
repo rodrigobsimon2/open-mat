@@ -13,7 +13,7 @@ extends Node
 ## disqualifies, and time-up goes to IbjjfScoring.decision.
 ## Example: BoutDirector.create(arena, BoutRules.named("ufc_bjj"))
 
-enum Phase { ROUND, REST, CHAMPIONSHIP_REST, CHAMPIONSHIP, OVER }
+enum Phase { ROUND, REST, CHAMPIONSHIP_REST, CHAMPIONSHIP, OVER, ADCC_OVERTIME }
 
 const KIND_TITLES: Dictionary = {
 	"unanimous": "unanimous decision",
@@ -39,6 +39,7 @@ var round_cards: Array = []
 var result: Dictionary = {}
 ## Open IBJJF scoreboard (null under judges' scoring).
 var points: IbjjfMatch = null
+var adcc: AdccMatch = null
 var _previous_state: String = "NEUTRAL"
 var _previous_blue_top: bool = true
 var _attempt_owner: int = -1
@@ -64,6 +65,9 @@ func reset() -> void:
 	round_cards.clear()
 	result = {}
 	points = IbjjfMatch.new() if rules.uses_points() else null
+	adcc = AdccMatch.new() if rules.is_adcc() else null
+	if adcc != null and rules.opening_negatives:
+		adcc.set_stage(AdccMatch.Stage.NEGATIVES_ONLY)
 	if points != null and arena != null:
 		points.reset(
 			arena.state_machine.current_state, arena.blue_track == "A", arena.transition_serial
@@ -79,7 +83,7 @@ func _new_round_stats() -> void:
 
 
 func is_fighting() -> bool:
-	return phase == Phase.ROUND or phase == Phase.CHAMPIONSHIP
+	return phase in [Phase.ROUND, Phase.CHAMPIONSHIP, Phase.ADCC_OVERTIME]
 
 
 func advance(delta: float) -> void:
@@ -87,6 +91,9 @@ func advance(delta: float) -> void:
 		return
 	if arena.bout_finished:
 		_finish_by_submission()
+		return
+	if adcc != null:
+		_advance_adcc(delta)
 		return
 	if points != null and points.disqualified >= 0:
 		_finish(1 - points.disqualified, "dq")
@@ -105,6 +112,46 @@ func advance(delta: float) -> void:
 			_start_round(round_number + 1, rules.championship_seconds, Phase.CHAMPIONSHIP)
 		Phase.CHAMPIONSHIP:
 			_end_championship()
+
+
+func _advance_adcc(delta: float) -> void:
+	if adcc.disqualified >= 0:
+		_finish(1 - adcc.disqualified, "dq")
+		return
+	var sample: IbjjfMatch.Sample = _points_sample()
+	adcc.observe(sample, delta, arena.adcc_guard_pull)
+	_adcc_standing_knees(sample, delta)
+	_observe(delta)
+	time_left = maxf(0.0, time_left - delta * rules.clock_scale)
+	if adcc.stage < AdccMatch.Stage.POINTS and time_left <= rules.round_seconds * 0.5:
+		adcc.set_stage(AdccMatch.Stage.POINTS)
+	if time_left <= 0.0:
+		_end_adcc()
+
+
+func _adcc_standing_knees(sample: IbjjfMatch.Sample, delta: float) -> void:
+	var standing: bool = sample.state == "NEUTRAL" or sample.state.begins_with("CLINCH_")
+	standing = standing and not sample.transitioning and sample.state != "CLINCH_SINGLELEG"
+	for side: int in range(2):
+		var fighter: FighterRig = arena.fighter_a if side == 0 else arena.fighter_b
+		var knee_height: float = minf(fighter.get_bone_world_position("Bip L Calf").y,
+			fighter.get_bone_world_position("Bip R Calf").y)
+		adcc.observe_kneeling(side, standing and knee_height < 0.16, delta)
+
+
+func _end_adcc() -> void:
+	var winner: int = adcc.points_winner()
+	if winner >= 0:
+		_finish(winner, "points")
+	elif round_number <= rules.max_overtimes:
+		phase = Phase.ADCC_OVERTIME
+		round_number += 1
+		time_left = rules.championship_seconds
+		adcc.set_stage(AdccMatch.Stage.OVERTIME)
+		adcc.stoppage_left = AdccMatch.RESTART_SECONDS
+		arena._round_cut("OVERTIME")
+	else:
+		_finish(adcc.referee_winner(), "referee")
 
 
 func _start_round(number: int, seconds: float, next: Phase) -> void:
@@ -285,6 +332,8 @@ func result_text() -> String:
 
 
 func _totals_text() -> String:
+	if adcc != null:
+		return "%d–%d PTS" % [adcc.cards[0].net(), adcc.cards[1].net()]
 	if points != null:
 		var blue: IbjjfScoring.Card = points.cards[0]
 		var red: IbjjfScoring.Card = points.cards[1]

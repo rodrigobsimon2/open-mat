@@ -103,12 +103,14 @@ static func panel_color(panel: MatPanel) -> Color:
 	return base.lightened(spread) if spread > 0.0 else base.darkened(-spread)
 
 
-static func panel_mesh(length_m: float) -> ArrayMesh:
+static func panel_mesh(length_m: float, flat_faces: bool = false) -> ArrayMesh:
 	## Top face inset by the bevel plus four chamfers going down to the seam.
 	var half: Vector2 = Vector2(length_m * 0.5, 0.5)
 	var inner: Vector2 = half - Vector2(BEVEL_M, BEVEL_M)
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if flat_faces:
+		tool.set_smooth_group(-1)
 	var corners: PackedVector2Array = [
 		Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)
 	]

@@ -127,9 +127,10 @@ Evidence: `ev_4bbcc73b8e06b1ed8387b5a6cc36742066f52940f51a3c83358b92e3dd332a21`.
   Mat com o formato do archetype, deslocada para **média 60**. O físico troca
   força por cardio/explosão com soma zero (±5).
 - `CafProfile`: notas = base do archetype + upgrades (teto 99); overall = média
-  das 13 notas. Pontos por luta: 3 + 2 pela vitória + 1 se por finalização.
-  Custo de +1: 1 ponto abaixo de 70, 2 a partir de 70, 3 de 80, 4 de 90
-  (faixas do selo original). Gastar um ponto trava o archetype. Cartel
+  das 13 notas. Pontos por luta: 1 + 2 pela vitória + 1 se por finalização.
+  Custo de +1: 2 pontos abaixo de 60 e +1 a cada 5 pontos de nota (60: 3,
+  65: 4, 70: 5, 80: 7, 90: 9, 95: 10). Até 30/11/2026 eram 3/2/1 por luta e
+  custo 1 abaixo de 70; o operador achou fácil demais subir de overall. Gastar um ponto trava o archetype. Cartel
   vitórias-derrotas-empates salvo no perfil.
 - Tela CREATE A FIGHTER: △ troca o archetype; D-pad ↕ escolhe a nota, →
   compra, ← desfaz compras desta visita; painel com overall, pontos e cartel,
@@ -150,3 +151,54 @@ Evidence: `ev_4bbcc73b8e06b1ed8387b5a6cc36742066f52940f51a3c83358b92e3dd332a21`.
 3. **Níveis de técnica na luta**: ligar o nível 1–3 das técnicas do archetype
    às chances/custos das transições e finalizações, e permitir comprar níveis.
 4. **Carreira**: `DAT/careermode/*.bin` (agenda, treinos, ranking, patrocínios).
+
+## Tela no formato do original e customização (29/11/2026, madrugada)
+
+Reclamação do operador: "tá tudo muito embolado" (uma tela só com tudo).
+
+**Referências do original (dados, não suposição):**
+- quadro de `DAT/mov/mode_car.wmv` em 0 s: coluna de barras à esquerda (BASIC
+  INFORMATION, PHYSICAL APPEARANCE, HAIR, TATTOO/SCAR, AI FIGHT STYLE, SAVE AND
+  CONTINUE), lutador grande no centro, ficha no canto superior direito
+  (categoria em amarelo, nome, bandeira, cidade, OVERALL);
+- `DAT/ytx/EN/caf.ytx` (`tools/ytx_reader.py`): CAF TOP = BASIC INFORMATION,
+  PERFORMANCE, FIGHTER ABILITIES, PHYSICAL APPEARANCE, HAIR, TATTOO/SCAR, GEAR,
+  AI FIGHT STYLE, FINISHED; linhas FIRST NAME, WEIGHT CLASS, STYLE, STATS,
+  TECHNIQUE, HEIGHT/PHYSIQUE, FACE TYPE PRESET, SKIN TONE, HAIR STYLE, HAIR
+  COLOR, TRUNKS COLOR, SHIRT COLOR, e a edição de cor em HUE / SATURATION /
+  BRIGHTNESS.
+
+**Implementação:**
+
+| Peça | Arquivo |
+| --- | --- |
+| Categorias e linhas (nomes do `caf.ytx`; sem TATTOO/SCAR, PERFORMANCE e AI FIGHT STYLE pelo escopo) | `godot/arena/caf_edit_rows.gd` |
+| Coluna da esquerda com rolagem | `caf_menu_list.gd` |
+| Ficha do lutador | `caf_fighter_card.gd` |
+| Painel do que se edita: grade HEIGHT/PHYSIQUE, notas e técnicas, amostras de cor | `caf_detail_panel.gd` |
+| Lutador no centro: sem giro automático, RS ◀▶ gira, plano fechado no rosto em FACE / SKIN / HAIR | `caf_preview.gd` |
+| Tela | `create_a_fighter.gd` |
+
+Controles: D-pad ▲▼ escolhe, ◀▶ muda (segurar repete), ✕ abre / edita, ○
+volta; em HEIGHT/PHYSIQUE o LS move a grade e o RS ▲▼ a altura, como no texto
+original. Nomes pelo teclado da tela (✕ na linha ou □).
+
+**GEAR:** cores da rash guard e do short em HUE / SATURATION / BRIGHTNESS
+(`CafProfile.rashguard_hsv` / `trunks_hsv`). Os padrões são exatamente o azul
+que o lutador sempre vestiu (217,5° / 78% / 82% e 45%). Só há um modelo de
+cada (`rashguard_01`, `08001_LL_spats`, decisão de escopo).
+
+**HAIR STYLE:** no original o cabelo é o item da categoria 3 do registro; ele
+traz as malhas (`mh0/<item>/00`: `ha` e `ha_t`) e a camada `th0` que é composta
+no atlas da pele junto com o rosto. `tools/export_caf_hair_styles.py` refaz isso:
+o registro de cada rosto com só o item de cabelo trocado (`override_items`),
+composto pelo mesmo compositor (`tools/caf_skin.py`). Conferido: `face_00` com o
+próprio cabelo sai idêntico pixel a pixel ao `face_00_skin.png` atual. São 12
+cortes curtos (os dos registros já usados, mais o do corner 905), mostrados
+como STYLE 01..12; 0 = o do próprio rosto (caminho antigo, sem mudança).
+`CafHairStyles` + `CafCharacter.dress` (`hair_style` nas cores) trocam malhas,
+fios e atlas.
+
+**Lacunas:** PERFORMANCE e AI FIGHT STYLE não têm equivalente; barba, sobrancelha
+e cor por HSV da pele e do cabelo (o original tinge cada camada por HSV) ainda
+são paletas; outros modelos de short.

@@ -43,6 +43,8 @@ const MAX_FOV_DEG: float = 78.0
 ## the same day were dropped: a 30 degree lens with a pull-back (field 4
 ## misread) and a high camera measured on mode_hlr.wmv, which is a replay.
 const ORIGINAL_LENS_DEG: float = 36.0
+const ADCC_BROADCAST_FOV: float = 43.0
+const ADCC_BROADCAST_TILT: float = 35.0
 ## Room kept around heads, hands and feet before the lens opens. In the
 ## original gameplay the standing fighters reach from the bottom edge to just
 ## under the top one, so the margins are small (they were 0.25 and 0.30 m plus
@@ -52,9 +54,19 @@ const FRAME_MARGIN_SIDE_M: float = 0.15
 const STANDING_DISTANCE_M: float = 3.2
 const STANDING_HEIGHT_M: float = 1.35
 ## Ground positions without an authored camera: prototype values in the range
-## of the authored ground cameras (1.3 to 2.0 m high, 1 to 2.6 m away).
-const GROUND_DISTANCE_M: float = 2.2
-const GROUND_HEIGHT_M: float = 1.4
+## of the authored ground cameras. Measured on them (29/11/2026, open guard,
+## half guard, mount): 1.2-1.8 m from the pair, 1.3-2.0 m high, 32-53 degrees
+## down. 2.2 m / 1.4 m looked along the mat at the top fighter's back.
+const GROUND_DISTANCE_M: float = 2.1
+const GROUND_HEIGHT_M: float = 1.75
+## Clearance kept above the bowl ramp when the camera rides over it.
+const RAMP_CLEARANCE_M: float = 0.45
+## Finish: the original finish camera of the tap clip holds this long, then the
+## shot opens to take in the referee rushing in to stop the bout (operator
+## 29/11/2026: "pós luta com o juiz interrompendo"; the close finish camera
+## never showed him).
+const AUTHORED_FINISH_SEC: float = 1.1
+const REFEREE_FRAMING_BONES: PackedStringArray = ["Bip Pelvis", "Bip Head", "Bip L Foot", "Bip R Foot"]
 
 
 class ShotParameters:
@@ -75,6 +87,7 @@ var focus_world: Vector3 = Vector3.ZERO
 var filtered_velocity: Vector3 = Vector3.ZERO
 var view_yaw: float = 0.6
 var shot_kind: String = "standing"
+var adcc_broadcast: bool = false
 ## Set by the arena: the original shots, the node carrying the paired clip
 ## space, and the family of the position being held ("" = prototype framing).
 var original_shots: OriginalCameraShots
@@ -82,6 +95,9 @@ var clip_space: Node3D
 var shot_family: String = ""
 ## Set by the arena while a submission finish clip plays ("" = none), e.g. "LD020_00".
 var finish_clip: String = ""
+## Set by BoutCeremony: the referee joins the framing once the bout is over.
+var referee_rig: FighterRig = null
+var _finish_time: float = 0.0
 var _previous_center: Vector3 = Vector3.ZERO
 var _configured: bool = false
 
@@ -101,7 +117,7 @@ func setup(first_fighter: FighterRig, second_fighter: FighterRig) -> void:
 	var shot: ShotParameters = _shot_for("NEUTRAL", false, false)
 	global_position = _camera_destination(shot)
 	look_at(focus_world, Vector3.UP)
-	fov = maxf(shot.fov_deg, _required_fov(points))
+	fov = maxf(_broadcast_fov(shot), _required_fov(points))
 	_configured = true
 
 
@@ -109,8 +125,9 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	## Call after animation/grounding each physics tick; never reads player input.
 	if not _configured or not is_finite(delta) or delta <= 0.0:
 		return
-	var points: PackedVector3Array = framing_points()
+	_finish_time = _finish_time + delta if bout_finished else 0.0
 	var shot: ShotParameters = _shot_for(state, transitioning, bout_finished)
+	var points: PackedVector3Array = framing_points()
 	_update_focus(points, delta)
 	var authored: OriginalCameraShots.Shot = _authored_shot(transitioning, bout_finished)
 	if authored != null:
@@ -123,17 +140,21 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 		view_yaw += clampf(yaw_delta * blend_weight(response, delta), -limit, limit)
 	var target: Vector3 = _camera_destination(shot)
 	global_position = global_position.lerp(target, blend_weight(POSITION_RESPONSE, delta))
-	global_position = _safe_position(global_position)
+	global_position = safe_position(global_position)
 	look_at(focus_world, Vector3.UP)
-	fov = eased_lens(fov, maxf(shot.fov_deg, _required_fov(points)), delta)
+	fov = eased_lens(fov, maxf(_broadcast_fov(shot), _required_fov(points)), delta)
+
+
+func _broadcast_fov(shot: ShotParameters) -> float:
+	return maxf(shot.fov_deg, ADCC_BROADCAST_FOV) if adcc_broadcast else shot.fov_deg
 
 
 func _authored_shot(transitioning: bool, bout_finished: bool) -> OriginalCameraShots.Shot:
 	if original_shots == null or clip_space == null:
 		return null
-	if bout_finished and finish_clip != "":
+	if bout_finished and finish_clip != "" and _finish_time < AUTHORED_FINISH_SEC:
 		return original_shots.for_clip(finish_clip)  # the original finish camera
-	if transitioning or bout_finished:
+	if transitioning or bout_finished or adcc_broadcast:
 		return null
 	if shot_kind != "ground" or not original_shots.has_family(shot_family):
 		return null
@@ -172,7 +193,14 @@ func framing_points() -> PackedVector3Array:
 	for fighter: FighterRig in [fighter_a, fighter_b]:
 		for bone_name: String in FRAMING_BONES:
 			points.append(fighter.get_bone_world_position(bone_name))
+	if _frames_referee():
+		for bone_name: String in REFEREE_FRAMING_BONES:
+			points.append(referee_rig.get_bone_world_position(bone_name))
 	return points
+
+
+func _frames_referee() -> bool:
+	return shot_kind == "finish" and referee_rig != null and is_instance_valid(referee_rig)
 
 
 func _subject_center(points: PackedVector3Array) -> Vector3:
@@ -180,6 +208,10 @@ func _subject_center(points: PackedVector3Array) -> Vector3:
 	if points.size() >= 8:
 		var stride: int = FRAMING_BONES.size()
 		var core: Vector3 = (points[0] + points[1] + points[stride] + points[stride + 1]) * 0.25
+		if points.size() >= stride * 2 + 2:
+			# The referee pulls the middle a third of the way towards him.
+			var referee_core: Vector3 = (points[stride * 2] + points[stride * 2 + 1]) * 0.5
+			core = core.lerp(referee_core, 1.0 / 3.0)
 		core.y = maxf(core.y + 0.04, 0.35)
 		return core
 	var minimum: Vector3 = points[0]
@@ -202,17 +234,60 @@ func _update_focus(points: PackedVector3Array, delta: float) -> void:
 
 
 func _desired_yaw() -> float:
+	## Side-on to the pair: across the line between the pelvises when standing,
+	## across the bodies' long axis on the ground (there the pelvises sit on top
+	## of each other, and the camera kept whatever side it had: in side control
+	## and the clinch variants it looked down the top fighter's back, capture of
+	## 29/11/2026).
 	var separation: Vector3 = (
 		fighter_b.get_pelvis_world_position() - fighter_a.get_pelvis_world_position()
 	)
 	separation.y = 0.0
-	if separation.length() < 0.35:
+	if _frames_referee():
+		# Side-on to the line from the pair to the referee: all three in a row.
+		var middle: Vector3 = (
+			fighter_a.get_pelvis_world_position() + fighter_b.get_pelvis_world_position()
+		) * 0.5
+		var to_referee: Vector3 = referee_rig.get_pelvis_world_position() - middle
+		to_referee.y = 0.0
+		if to_referee.length() > 0.5:
+			separation = to_referee
+	elif shot_kind == "ground" or shot_kind == "submission":
+		var axis: Vector2 = body_axis(
+			[_spine(fighter_a), _spine(fighter_b)]
+		)
+		if axis != Vector2.ZERO:
+			separation = Vector3(axis.x, 0.0, axis.y)
+	if separation.length() < 0.35 and shot_kind != "ground" and shot_kind != "submission":
+		return view_yaw
+	if separation.length() < 0.001:
 		return view_yaw
 	var side: Vector3 = Vector3(-separation.z, 0.0, separation.x).normalized()
 	var previous_side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
 	if side.dot(previous_side) < 0.0:
 		side = -side
 	return atan2(side.x, side.z)
+
+
+func _spine(fighter: FighterRig) -> Vector2:
+	var spine: Vector3 = fighter.get_bone_world_position("Bip Head") - fighter.get_pelvis_world_position()
+	return Vector2(spine.x, spine.z)
+
+
+static func body_axis(spines: Array[Vector2]) -> Vector2:
+	## Mean direction of the bodies' long axes (head to pelvis, on the floor),
+	## averaged as undirected lines: a pair lying head to feet still has one axis.
+	## Returns a unit vector (x, z), or zero when every spine is upright.
+	## Example: body_axis([Vector2(1, 0), Vector2(-1, 0)]) -> Vector2(1, 0)
+	var doubled: Vector2 = Vector2.ZERO
+	for spine: Vector2 in spines:
+		var length: float = spine.length()
+		if length < 0.15:
+			continue  # standing: no axis on the floor
+		doubled += Vector2.from_angle(spine.angle() * 2.0) * length
+	if doubled.length() < 0.05:
+		return Vector2.ZERO
+	return Vector2.from_angle(doubled.angle() * 0.5)
 
 
 func _shot_for(state: String, transitioning: bool, bout_finished: bool) -> ShotParameters:
@@ -264,10 +339,12 @@ func _camera_destination(shot: ShotParameters) -> Vector3:
 	var side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
 	var target: Vector3 = focus_world + side * shot.distance_m
 	target.y = shot.height_m + focus_world.y * 0.2
+	if adcc_broadcast:
+		target.y = focus_world.y + shot.distance_m * tan(deg_to_rad(ADCC_BROADCAST_TILT))
 	# The lift belongs to the destination only: applied to the camera itself it
 	# moved it up to 1.6 m in one frame when a ground transition began
 	# (measured 29/11/2026; the old 3 m floor did the same).
-	return lifted(_safe_position(target), focus_world, shot.distance_m)
+	return lifted(safe_position(target), focus_world, shot.distance_m)
 
 
 static func lifted(position: Vector3, focus: Vector3, distance_m: float) -> Vector3:
@@ -282,9 +359,16 @@ static func lifted(position: Vector3, focus: Vector3, distance_m: float) -> Vect
 	return Vector3(position.x, maxf(position.y, lifted_y), position.z)
 
 
-func _safe_position(target: Vector3) -> Vector3:
-	var safe: Vector3 = OctagonBoundary.clamp_inside(target, CAGE_CLEARANCE_M)
-	safe.y = maxf(safe.y, MIN_CAMERA_HEIGHT_M)
+func safe_position(target: Vector3) -> Vector3:
+	## Inside the venue's camera room (past the fighters' limit where the walls
+	## are open ramps or there is no wall) and above the floor under it.
+	var safe: Vector3 = OctagonBoundary.clamp_inside(
+		target, CAGE_CLEARANCE_M - OctagonBoundary.camera_room_m
+	)
+	var floor_y: float = 0.0
+	if OctagonBoundary.camera_over_ramps:
+		floor_y = BowlGeometry.floor_height(Vector2(safe.x, safe.z)) + RAMP_CLEARANCE_M
+	safe.y = maxf(safe.y, maxf(MIN_CAMERA_HEIGHT_M, floor_y))
 	return safe
 
 

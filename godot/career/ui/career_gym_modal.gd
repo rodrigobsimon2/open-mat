@@ -7,10 +7,13 @@ extends CareerModal
 ## Example: hub.open_modal(CareerGymModal.create(hub))
 
 const COLUMNS: int = 4
-const CARD_SIZE: Vector2 = Vector2(330.0, 170.0)
+const CARD_SIZE: Vector2 = Vector2(330.0, 150.0)
 
 var warning: Label
 var gym_buttons: Array[Button] = []
+## Teaching at the current gym (moved here from the old GYM & SKILLS tab, career
+## UI v2): fee waived, block 01 locked to the classes.
+var teach_button: Button
 var _time: float = 0.0
 
 
@@ -22,9 +25,12 @@ static func create(owner_hub: CareerHub) -> CareerGymModal:
 
 func build() -> void:
 	var state: CareerState = hub.session.state
-	warning = CareerStyle.label("", 20, CareerStyle.ALERT, true)
+	warning = CareerFifa.text("", 20, CareerStyle.ALERT, true)
 	body.add_child(warning)
-	body.add_child(CareerStyle.label("LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)" % [state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
+	body.add_child(CareerFifa.text("LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)" % [state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
+	teach_button = CareerFifa.option(_teach_text(state), CareerStyle.BLUE, 640.0)
+	teach_button.pressed.connect(_toggle_teaching)
+	body.add_child(teach_button)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 12)
@@ -32,25 +38,40 @@ func build() -> void:
 	body.add_child(grid)
 	for gym: Dictionary in CareerCatalog.GYMS:
 		grid.add_child(_card(gym))
-	body.add_child(CareerStyle.label("✕ JOIN    ○ CLOSE", 16, CareerStyle.MUTED, true))
+	body.add_child(CareerFifa.pad_prompt(["✕ JOIN / TOGGLE TEACHING", "○ CLOSE"], 17))
+
+
+static func _teach_text(state: CareerState) -> String:
+	return "TEACH CLASSES AT %s: %s  (FEE WAIVED · BLOCK 01 LOCKED)" % [
+		str(state.gym()["name"]).to_upper(), "ON" if state.teaching_at_gym else "OFF"
+	]
+
+
+func _toggle_teaching() -> void:
+	CareerLoyalty.teach(hub.session.state, not hub.session.state.teaching_at_gym)
+	hub.session.save()
+	teach_button.text = _teach_text(hub.session.state)
+	hub.refresh_all()
+	teach_button.grab_focus()
 
 
 func _card(gym: Dictionary) -> Button:
 	var state: CareerState = hub.session.state
 	var gym_id: String = str(gym["id"])
-	var button: Button = CareerStyle.card_button(CARD_SIZE)
+	var button: Button = CareerFifa.card(CARD_SIZE)
 	var row: HBoxContainer = CareerStyle.hbox(12)
 	row.position = Vector2(12.0, 10.0)
 	row.size = CARD_SIZE - Vector2(24.0, 20.0)
 	button.add_child(row)
 	row.add_child(CareerStyle.gym_mark(gym_id, 84.0))
 	var text: VBoxContainer = CareerStyle.vbox(2)
-	text.add_child(CareerStyle.wrap(str(gym["name"]).to_upper(), 18, CareerStyle.TEXT, 200.0))
-	text.add_child(CareerStyle.wrap("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 14, CareerStyle.MUTED, 200.0))
-	text.add_child(CareerStyle.wrap(str(gym["bonus_text"]), 14, CareerStyle.BLUE.lightened(0.35), 200.0))
+	var width: float = CARD_SIZE.x - 24.0 - 84.0 - 12.0
+	text.add_child(CareerFifa.fine(str(gym["name"]).to_upper(), 19, CareerStyle.TEXT, width, true))
+	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
+	text.add_child(CareerFifa.fine(str(gym["bonus_text"]), 13, CareerStyle.BLUE.lightened(0.35), width))
 	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id)
 	if not reason.is_empty():
-		text.add_child(CareerStyle.label(reason, 14, CareerStyle.AMBER if reason != "CURRENT GYM" else CareerStyle.GREEN, true))
+		text.add_child(CareerFifa.fine(reason, 14, CareerStyle.AMBER if reason != "CURRENT GYM" else CareerStyle.GREEN, width, true))
 		button.modulate = Color(1, 1, 1, 0.75)
 	row.add_child(text)
 	CareerStyle.ignore_mouse(button)
@@ -74,7 +95,6 @@ func _process(delta: float) -> void:
 func _on_pick(gym_id: String) -> void:
 	var reason: String = CareerLoyalty.switch_block_reason(hub.session.state, gym_id)
 	if not reason.is_empty():
-		hub.toast(reason)
 		return
 	if CareerLoyalty.would_trigger_creonte(hub.session.state, gym_id):
 		hub.open_modal(CareerCreonteModal.create(hub, gym_id, self))
@@ -85,5 +105,4 @@ func _on_pick(gym_id: String) -> void:
 func join(gym_id: String) -> void:
 	CareerLoyalty.switch_gym(hub.session.state, gym_id)
 	hub.session.save()
-	hub.toast("NEW TEAM · %s" % str(CareerCatalog.gym(gym_id)["name"]).to_upper())
 	close()

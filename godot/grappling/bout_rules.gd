@@ -80,6 +80,16 @@ const RULESETS: Dictionary = {
 }
 const VENUE_BOWL: String = "bowl"
 const VENUE_IBJJF_MAT: String = "ibjjf_mat"
+const VENUE_ADCC_MAT: String = "adcc_mat"
+const VENUE_ADCC_WORLDS: String = "adcc_worlds_stadium"
+const ADCC_WORLDS: String = "adcc_worlds"
+const WORLDS_SUPERFIGHT: String = "adcc_worlds_superfight"
+const WORLDS_BRONZE: String = "adcc_worlds_bronze"
+const WORLDS_ABSOLUTE_FINAL: String = "adcc_worlds_absolute_final"
+const WORLDS_MAT3: String = "adcc_worlds_mat3"
+const ADCC_OPEN: String = "adcc_open"
+const ADCC_TRIALS: String = "adcc_trials"
+const ADCC_FINAL_SUFFIX: String = "_final"
 const DEFAULT_RULESET: String = "ufc_bjj"
 
 var id: String = DEFAULT_RULESET
@@ -87,6 +97,9 @@ var title: String = ""
 var rounds: int = 3
 var round_seconds: float = 300.0
 var rest_seconds: float = 60.0
+var max_overtimes: int = 1
+var mat_half_m: float = 4.0
+var opening_negatives: bool = false
 var judges: int = 3
 var scoring: String = "ten_point_must"
 ## Closed scoring (UFC BJJ, like MMA): judges' cards stay hidden until the decision.
@@ -112,7 +125,47 @@ func uses_points() -> bool:
 	return scoring == "points"
 
 
+func is_adcc() -> bool:
+	return scoring == "adcc"
+
+
+static func _adcc(ruleset: String) -> BoutRules:
+	var rules: BoutRules = BoutRules.new()
+	var final_bout: bool = ruleset.ends_with(ADCC_FINAL_SUFFIX)
+	rules.opening_negatives = final_bout
+	rules.id = ruleset
+	rules.venue = VENUE_ADCC_MAT
+	rules.scoring = "adcc"
+	rules.open_scoring = true
+	rules.rounds = 1
+	rules.judges = 0
+	rules.rest_seconds = 0.0
+	rules.round_seconds = 480.0 if final_bout else 360.0
+	rules.championship_seconds = rules.round_seconds * 0.5
+	rules.clock_scale = 2.5
+	rules.broadcast = "flograppling"
+	rules.title = "ADCC Trials" if ruleset.begins_with(ADCC_TRIALS) else "ADCC Open"
+	rules.event_title = rules.title.to_upper() + (" · FINAL" if final_bout else "")
+	rules.mat_label = "MAT 03"
+	return rules
+
+
 static func named(ruleset: String) -> BoutRules:
+	if ruleset in [ADCC_WORLDS, ADCC_WORLDS + ADCC_FINAL_SUFFIX, WORLDS_MAT3, WORLDS_BRONZE, WORLDS_SUPERFIGHT, WORLDS_ABSOLUTE_FINAL]:
+		var world: BoutRules = _adcc(ruleset)
+		world.venue = VENUE_ADCC_WORLDS
+		world.mat_half_m = 5.0
+		world.opening_negatives = ruleset.ends_with(ADCC_FINAL_SUFFIX) or ruleset == WORLDS_SUPERFIGHT
+		world.round_seconds = 1200.0 if world.opening_negatives else 600.0
+		world.championship_seconds = world.round_seconds * 0.5
+		world.max_overtimes = 2 if world.opening_negatives else 1
+		world.mat_label = "MAT 02" if world.opening_negatives or ruleset == WORLDS_BRONZE else ("MAT 03" if ruleset == WORLDS_MAT3 else "MAT 01")
+		world.title = "ADCC World Championship"
+		var stage: String = {WORLDS_BRONZE: "THIRD PLACE", WORLDS_SUPERFIGHT: "SUPERFIGHT", WORLDS_ABSOLUTE_FINAL: "ABSOLUTE FINAL", ADCC_WORLDS + ADCC_FINAL_SUFFIX: "FINAL"}.get(ruleset, "QUALIFIER")
+		world.event_title = world.title.to_upper() + " · " + stage
+		return world
+	if ruleset.trim_suffix(ADCC_FINAL_SUFFIX) in [ADCC_OPEN, ADCC_TRIALS]:
+		return _adcc(ruleset)
 	var rules: BoutRules = BoutRules.new()
 	var data: Dictionary = RULESETS.get(ruleset, RULESETS[DEFAULT_RULESET]) as Dictionary
 	rules.id = ruleset if RULESETS.has(ruleset) else DEFAULT_RULESET

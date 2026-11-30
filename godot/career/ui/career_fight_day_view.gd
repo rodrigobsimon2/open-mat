@@ -9,7 +9,12 @@ extends CareerTab
 ##   skill points, hype) and, at the end of the event (podium or finish), the
 ##   PUSH PRESS BJJ post-event interview: ✕ HUMBLE / RESPECTFUL or □ CALLOUT /
 ##   TRASH TALK, which posts the MatFeed headline at once.
+## Career UI v2 look: the tournament hall behind the bracket and the referee
+## raising the winner's arm behind the summary (photos tournament-hall and
+## post-fight-hand-raise), square panels, cyan calls to action.
 ## Example: hub.open_fight_day(false)
+
+const PANEL_FILL: Color = Color(0.04, 0.06, 0.10, 0.80)
 
 var show_summary: bool = false
 var step_button: Button
@@ -21,8 +26,13 @@ var headline_label: Label
 
 func prompts() -> String:
 	if show_summary:
-		return "✕ SELECT    □ CALLOUT / TRASH TALK" if not interview_buttons.is_empty() else "✕ CONTINUE"
-	return "✕ STEP ON THE MAT"
+		return CareerFifa.format_pad_prompts(
+			["✕ HUMBLE / RESPECTFUL", "□ CALLOUT / TRASH TALK"]
+			if not interview_buttons.is_empty()
+			else ["✕ CONTINUE"],
+			CareerHub.FOOTER_PX
+		)
+	return CareerFifa.format_pad_prompts(["✕ STEP ON THE MAT"], CareerHub.FOOTER_PX)
 
 
 func refresh() -> void:
@@ -53,12 +63,14 @@ func _event() -> CareerCalendar.CareerEvent:
 func _build_bracket() -> void:
 	var cup: CareerTournament = hub.session.cup
 	var event: CareerCalendar.CareerEvent = _event()
-	var tree: PanelContainer = CareerStyle.panel(Vector2(size.x * 0.66, size.y))
+	CareerFifa.photo(self, "tournament-hall.jpg", Rect2(Vector2.ZERO, size), Vector2(0.5, 0.45))
+	CareerFifa.gradient(self, Rect2(Vector2.ZERO, size), Color(CareerFifa.NAVY, 0.82), Color(CareerFifa.NAVY, 0.45), 90.0)
+	var tree: PanelContainer = CareerFifa.box(Vector2(size.x * 0.66, size.y), PANEL_FILL)
 	tree.size = Vector2(size.x * 0.66, size.y)
 	add_child(tree)
 	var stack: VBoxContainer = CareerStyle.vbox(12)
 	tree.add_child(stack)
-	stack.add_child(CareerStyle.header("TOURNAMENT BRACKET · %s · %s" % [event.name, hub.session.profile.event_weight_class(event.org)], CareerStyle.BLUE, size.x * 0.66 - 36.0))
+	stack.add_child(CareerFifa.section("TOURNAMENT BRACKET · %s · %s" % [event.name, event.division(hub.session.profile)], CareerStyle.BLUE, size.x * 0.66 - 36.0))
 	var view: CareerBracketView = CareerBracketView.create(cup, Vector2(size.x * 0.66 - 36.0, size.y - 80.0))
 	stack.add_child(view)
 	_build_opponent(cup)
@@ -66,7 +78,7 @@ func _build_bracket() -> void:
 
 func _build_opponent(cup: CareerTournament) -> void:
 	var width: float = size.x * 0.34 - 16.0
-	var side: PanelContainer = CareerStyle.panel(Vector2(width, size.y))
+	var side: PanelContainer = CareerFifa.box(Vector2(width, size.y), Color(CareerFifa.DARK, 0.92))
 	side.position = Vector2(size.x * 0.66 + 16.0, 0.0)
 	side.size = Vector2(width, size.y)
 	add_child(side)
@@ -74,19 +86,19 @@ func _build_opponent(cup: CareerTournament) -> void:
 	side.add_child(stack)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
 	stack.add_child(_event_strip(_event(), width - 36.0))
-	stack.add_child(CareerStyle.header("NEXT OPPONENT · %s" % cup.round_title(), CareerStyle.FOCUS, width - 36.0))
+	stack.add_child(CareerFifa.section("NEXT OPPONENT · %s" % cup.round_title(), CareerStyle.FOCUS, width - 36.0))
 	if rival != null:
-		stack.add_child(CareerStyle.label(rival.name.to_upper(), 36, CareerStyle.TEXT, true))
-		stack.add_child(CareerStyle.label("%s · OVR %d · %s ARCHETYPE" % [rival.gym.to_upper(), rival.overall, rival.archetype.to_upper()], 18, CareerStyle.MUTED, true))
-		stack.add_child(CareerStyle.label("YOU: OVR %d · %s" % [hub.session.overall(), str(hub.session.state.gym()["name"]).to_upper()], 18, CareerStyle.BLUE.lightened(0.3), true))
-	stack.add_child(CareerStyle.label("YOUR STAMINA CEILING", 18, CareerStyle.MUTED, true))
+		stack.add_child(CareerFifa.text(rival.name.to_upper(), 36, CareerStyle.TEXT, true))
+		stack.add_child(CareerFifa.text("%s · OVR %d · %s ARCHETYPE" % [rival.gym.to_upper(), rival.overall, rival.archetype.to_upper()], 18, CareerStyle.MUTED, true))
+		stack.add_child(CareerFifa.text("YOU: OVR %d · %s" % [hub.session.overall(), str(hub.session.state.gym()["name"]).to_upper()], 18, CareerStyle.BLUE.lightened(0.3), true))
+	stack.add_child(CareerFifa.text("YOUR STAMINA CEILING", 18, CareerStyle.MUTED, true))
 	var meter: CareerMeter = CareerMeter.create(CareerStyle.GREEN if cup.stamina_ceiling >= 0.9 else CareerStyle.AMBER, Vector2(width - 60.0, 18.0), 100.0)
 	meter.set_value(cup.stamina_ceiling * 100.0)
 	stack.add_child(meter)
-	stack.add_child(CareerStyle.label("%d%%" % roundi(cup.stamina_ceiling * 100.0), 34, CareerStyle.TEXT, true))
+	stack.add_child(CareerFifa.text("%d%%" % roundi(cup.stamina_ceiling * 100.0), 34, CareerStyle.TEXT, true))
 	for line: String in _ceiling_reasons(cup):
-		stack.add_child(CareerStyle.label(line, 16, CareerStyle.AMBER, true))
-	step_button = CareerStyle.action_button("✕  STEP ON THE MAT", CareerStyle.FOCUS, width - 36.0)
+		stack.add_child(CareerFifa.text(line, 16, CareerStyle.AMBER, true))
+	step_button = CareerFifa.option("✕  STEP ON THE MAT", CareerFifa.CYAN, width - 36.0)
 	step_button.pressed.connect(hub.step_on_the_mat)
 	stack.add_child(step_button)
 
@@ -97,10 +109,10 @@ func _event_strip(event: CareerCalendar.CareerEvent, width: float) -> Control:
 	row.add_child(CareerStyle.event_mark(event, Vector2(190.0, 190.0)))
 	var text: VBoxContainer = CareerStyle.vbox(6)
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	text.add_child(CareerStyle.wrap(event.name, 26, CareerStyle.TEXT, width - 220.0))
-	text.add_child(CareerStyle.label("%s  ·  %s %d" % [event.city.to_upper(), CareerCalendar.month_name(event.month), event.year], 17, CareerStyle.MUTED, true))
+	text.add_child(CareerFifa.wrap(event.name, 26, CareerStyle.TEXT, width - 220.0))
+	text.add_child(CareerFifa.text("%s  ·  %s %d" % [event.city.to_upper(), CareerCalendar.month_name(event.month), event.year], 17, CareerStyle.MUTED, true))
 	text.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[event.stream]["logo"]), Vector2(150.0, 46.0)))
-	text.add_child(CareerStyle.wrap(event.rules_text, 15, CareerStyle.MUTED, width - 220.0))
+	text.add_child(CareerFifa.wrap(event.rules_text, 15, CareerStyle.MUTED, width - 220.0))
 	row.add_child(text)
 	return row
 
@@ -137,7 +149,9 @@ func focus_default() -> void:
 func _build_summary() -> void:
 	var summary: CareerResults.Summary = hub.session.last_summary
 	var width: float = size.x * 0.5 - 8.0
-	var card: PanelContainer = CareerStyle.panel(Vector2(width, size.y))
+	CareerFifa.photo(self, "post-fight-hand-raise.jpg", Rect2(0.0, 0.0, width, size.y), Vector2(0.62, 0.3))
+	CareerFifa.gradient(self, Rect2(0.0, 0.0, width, size.y), Color(0.03, 0.05, 0.09, 0.9), Color(0.03, 0.05, 0.09, 0.6), 180.0)
+	var card: PanelContainer = CareerFifa.box(Vector2(width, size.y), Color(0, 0, 0, 0.0))
 	card.size = Vector2(width, size.y)
 	add_child(card)
 	var stack: VBoxContainer = CareerStyle.vbox(12)
@@ -152,27 +166,27 @@ func _build_summary() -> void:
 func _fill_result(stack: VBoxContainer, summary: CareerResults.Summary, width: float) -> void:
 	var event: CareerCalendar.CareerEvent = _event()
 	var title: String = ("VICTORY · " if summary.won else "DEFEAT · ") + ("SUBMISSION" if summary.method == "submission" else summary.method.to_upper())
-	stack.add_child(CareerStyle.header("POST-FIGHT SUMMARY · %s" % event.name, CareerStyle.GREEN if summary.won else CareerStyle.ALERT, width))
+	stack.add_child(CareerFifa.section("POST-FIGHT SUMMARY · %s" % event.name, CareerStyle.GREEN if summary.won else CareerStyle.ALERT, width))
 	var names: String = "%s DEF. %s" % [hub.session.athlete_name().to_upper(), summary.opponent.to_upper()] if summary.won else "%s DEF. %s" % [summary.opponent.to_upper(), hub.session.athlete_name().to_upper()]
 	var top: HBoxContainer = CareerStyle.hbox(22)
 	top.add_child(CareerStyle.event_mark(event, Vector2(210.0, 210.0)))
 	var result: VBoxContainer = CareerStyle.vbox(8)
 	result.alignment = BoxContainer.ALIGNMENT_CENTER
-	result.add_child(CareerStyle.label(title, 44, CareerStyle.GREEN if summary.won else CareerStyle.ALERT, true))
-	result.add_child(CareerStyle.wrap(names, 26, CareerStyle.TEXT, width - 250.0))
-	result.add_child(CareerStyle.label("%s  ·  %s" % [hub.session.profile.event_weight_class(event.org), event.city.to_upper()], 17, CareerStyle.MUTED, true))
+	result.add_child(CareerFifa.text(title, 44, CareerStyle.GREEN if summary.won else CareerStyle.ALERT, true))
+	result.add_child(CareerFifa.wrap(names, 26, CareerStyle.TEXT, width - 250.0))
+	result.add_child(CareerFifa.text("%s  ·  %s" % [event.division(hub.session.profile), event.city.to_upper()], 17, CareerStyle.MUTED, true))
 	top.add_child(result)
 	stack.add_child(top)
 	if summary.event_over and summary.placement > 0:
 		var podium: HBoxContainer = CareerStyle.hbox(12)
 		podium.add_child(CareerBadge.medal(summary.placement, 44.0))
 		var points: String = "  ·  +%d IBJJF PTS" % summary.ranking_points if summary.ranking_points > 0 else ""
-		podium.add_child(CareerStyle.label("%s MEDAL%s" % [["GOLD", "SILVER", "BRONZE"][summary.placement - 1], points], 26, CareerStyle.GOLD, true))
+		podium.add_child(CareerFifa.text("%s MEDAL%s" % [["GOLD", "SILVER", "BRONZE"][summary.placement - 1], points], 26, CareerStyle.GOLD, true))
 		stack.add_child(podium)
 	stack.add_child(_tile("NET EARNINGS", CareerStyle.money(summary.net()), ", ".join(PackedStringArray(summary.earnings.keys())) if not summary.earnings.is_empty() else "No purse at this event", CareerStyle.GREEN))
-	stack.add_child(_tile("SKILL POINTS", "+%d SP" % summary.skill_points, "3 base + 2 win + 1 submission", CareerStyle.BLUE.lightened(0.3)))
+	stack.add_child(_tile("SKILL POINTS", "+%d SP" % summary.skill_points, "%d per bout + %d win + %d submission" % [CafProfile.POINTS_PER_BOUT, CafProfile.POINTS_PER_WIN, CafProfile.POINTS_PER_SUBMISSION_WIN], CareerStyle.BLUE.lightened(0.3)))
 	stack.add_child(_tile("HYPE", CareerStyle.signed(summary.hype), "Highlight finish" if summary.method == "submission" and summary.won else "Broadcast exposure", CareerStyle.AMBER))
-	continue_button = CareerStyle.action_button("✕  %s" % ("CONTINUE TO NEXT BOUT" if not summary.event_over and summary.won else "RETURN TO CAREER HUB"), CareerStyle.FOCUS, width)
+	continue_button = CareerFifa.option("✕  %s" % ("CONTINUE TO NEXT BOUT" if not summary.event_over else "RETURN TO CENTRAL"), CareerFifa.CYAN, width)
 	continue_button.pressed.connect(_continue)
 	stack.add_child(continue_button)
 
@@ -181,11 +195,11 @@ func _tile(caption: String, value: String, detail: String, color: Color) -> Cont
 	var row: HBoxContainer = CareerStyle.hbox(16)
 	var left: VBoxContainer = CareerStyle.vbox(0)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_child(CareerStyle.label(caption, 16, CareerStyle.MUTED, true))
-	left.add_child(CareerStyle.label(detail, 15, CareerStyle.MUTED))
+	left.add_child(CareerFifa.text(caption, 16, CareerStyle.MUTED, true))
+	left.add_child(CareerFifa.text(detail, 15, CareerStyle.MUTED))
 	row.add_child(left)
-	row.add_child(CareerStyle.label(value, 40, color, true))
-	var box: PanelContainer = CareerStyle.panel(Vector2.ZERO, Color(0.07, 0.085, 0.11, 0.75))
+	row.add_child(CareerFifa.text(value, 40, color, true))
+	var box: PanelContainer = CareerFifa.box(Vector2.ZERO, Color(0.04, 0.06, 0.10, 0.82))
 	box.add_child(row)
 	return box
 
@@ -197,7 +211,7 @@ func _interview_due(summary: CareerResults.Summary) -> bool:
 
 
 func _right_panel(width: float) -> VBoxContainer:
-	var panel_box: PanelContainer = CareerStyle.panel(Vector2(width, size.y))
+	var panel_box: PanelContainer = CareerFifa.box(Vector2(width, size.y), Color(CareerFifa.DARK, 0.96))
 	panel_box.position = Vector2(size.x - width, 0.0)
 	panel_box.size = Vector2(width, size.y)
 	add_child(panel_box)
@@ -208,29 +222,29 @@ func _right_panel(width: float) -> VBoxContainer:
 
 func _build_interview(summary: CareerResults.Summary, width: float) -> void:
 	var stack: VBoxContainer = _right_panel(width)
-	stack.add_child(CareerStyle.header("PUSH PRESS BJJ — POST-EVENT INTERVIEW", CareerStyle.FOCUS, width - 36.0))
+	stack.add_child(CareerFifa.section("PUSH PRESS BJJ — POST-EVENT INTERVIEW", CareerStyle.FOCUS, width - 36.0))
 	stack.add_child(CareerStyle.logo(CareerCatalog.MEDIA_DIR + "push_press_bjj.png", Vector2(420.0, 96.0)))
-	stack.add_child(CareerStyle.wrap("\"%s\"" % CareerMedia.interview_question(summary, _event().name), 26, CareerStyle.TEXT, width - 36.0))
-	var humble: Button = CareerStyle.action_button("✕  HUMBLE / RESPECTFUL", CareerStyle.BLUE, width - 36.0)
+	stack.add_child(CareerFifa.wrap("\"%s\"" % CareerMedia.interview_question(summary, _event().name), 26, CareerStyle.TEXT, width - 36.0))
+	var humble: Button = CareerFifa.option("✕  HUMBLE / RESPECTFUL", CareerStyle.BLUE, width - 36.0)
 	humble.pressed.connect(_answer.bind(true))
 	stack.add_child(humble)
-	var callout: Button = CareerStyle.action_button("□  CALLOUT / TRASH TALK", CareerStyle.FOCUS, width - 36.0)
+	var callout: Button = CareerFifa.option("□  CALLOUT / TRASH TALK", CareerStyle.FOCUS, width - 36.0)
 	callout.pressed.connect(_answer.bind(false))
 	stack.add_child(callout)
 	interview_buttons.assign([humble, callout])
-	headline_label = CareerStyle.wrap("MATFEED HEADLINE PREVIEW: " + summary.headline, 18, CareerStyle.MUTED, width - 36.0)
+	headline_label = CareerFifa.wrap("MATFEED HEADLINE PREVIEW: " + summary.headline, 18, CareerStyle.MUTED, width - 36.0)
 	stack.add_child(headline_label)
 
 
 func _build_headline_only(summary: CareerResults.Summary, width: float) -> void:
 	var stack: VBoxContainer = _right_panel(width)
-	stack.add_child(CareerStyle.header("MATFEED HEADLINE PREVIEW", CareerStyle.BLUE, width - 36.0))
+	stack.add_child(CareerFifa.section("MATFEED HEADLINE PREVIEW", CareerStyle.BLUE, width - 36.0))
 	var outlet: Dictionary = CareerCatalog.OUTLETS[summary.outlet]
 	stack.add_child(CareerStyle.logo(str(outlet["logo"]), Vector2(220.0, 90.0)))
-	stack.add_child(CareerStyle.label("%s · JUST NOW" % outlet["name"], 18, CareerStyle.TEXT, true))
-	stack.add_child(CareerStyle.wrap("\"%s\"" % summary.headline, 26, CareerStyle.TEXT, width - 36.0))
+	stack.add_child(CareerFifa.text("%s · JUST NOW" % outlet["name"], 18, CareerStyle.TEXT, true))
+	stack.add_child(CareerFifa.wrap("\"%s\"" % summary.headline, 26, CareerStyle.TEXT, width - 36.0))
 	if not summary.event_over and summary.won:
-		stack.add_child(CareerStyle.wrap("Your stamina ceiling recovers only partially before the next match (-5% per fight won today).", 17, CareerStyle.AMBER, width - 36.0))
+		stack.add_child(CareerFifa.wrap("Your stamina ceiling recovers only partially before the next match (-5% per fight won today).", 17, CareerStyle.AMBER, width - 36.0))
 
 
 func _answer(humble: bool) -> void:
@@ -251,7 +265,7 @@ func _answer(humble: bool) -> void:
 
 func _continue() -> void:
 	var summary: CareerResults.Summary = hub.session.last_summary
-	if summary != null and not summary.event_over and summary.won:
+	if summary != null and not summary.event_over:
 		hub.session.last_summary = null
 		hub.open_fight_day(false)
 		return
