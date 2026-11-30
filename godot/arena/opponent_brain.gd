@@ -13,13 +13,32 @@ const LEVEL_EXTRA_WAIT: Array[int] = [30, 12, 0, 0, 0]
 const ATTACK_WAIT_FRAMES: int = 60
 ## Adaptation: the player always gets a first chance after each settle.
 const MIN_THINK_FRAMES: int = 12
-## Adaptation: original TRB rates are per check; scaled so level 0 rarely blocks.
-const LEVEL_DEFENSE_SCALE: Array[float] = [0.30, 0.50, 0.70, 0.85, 1.0]
+## TRB_Ctr has no per-level scale beyond its fast-reaction bonus (x1.5/x2 at
+## level >= 3); the 0.30..1.0 scale used before made passes too easy (operator
+## 30/11/2026) and was removed.
 ## Share of GrdAction's 764 weighted leaves enabled per level (150/266/489/673/647
 ## of 756 at level 5; analysis/ai/grd_action_tree.json): narrower repertoire when easy.
 const LEVEL_REPERTOIRE: Array[float] = [0.20, 0.35, 0.65, 0.89, 0.86]
 const TRANSITION_WEIGHT: float = 100.0  # most GrdAction leaves weigh 100
 const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth"]
+## Top positions ranked by the IBJJF points of the rules module (mount and back
+## 4, pass to side control/north-south/turtle top 3 + control, guard 0).
+## Adaptation (operator 30/11/2026: "não estabiliza numa posição boa, não para
+## de se mexer e gasta toda energia"): the original GrdAction tree's conditions
+## are not decoded, so on top of a rank >= HOLD_RANK position the CPU only
+## submits or advances; otherwise it holds and recovers.
+const TOP_RANK: Dictionary = {
+	"GROUND_OPENGUARD": 1,
+	"GROUND_OPENGUARDCLINCH": 1,
+	"GROUND_HALFGUARD": 2,
+	"GROUND_SPRAWLNORMAL": 2,
+	"GROUND_BACKSIDECTRL": 3,
+	"GROUND_SIDECTRL": 3,
+	"GROUND_NORTHSOUTHNORMAL": 3,
+	"GROUND_MOUNT": 4,
+	"GROUND_BACKMOUNTNORMAL": 4,
+}
+const HOLD_RANK: int = 3
 ## Fatigue (prototype, operator 27/11/2026: "even without energy he does
 ## everything"): a tired CPU rests instead of attacking, thinks slower and
 ## defends less. Stamina ratio where it stops acting / acts at full rate.
@@ -81,9 +100,7 @@ func block_chance(
 	)
 	if reaction <= 10:
 		rate *= 1.5 if level >= 3 and reaction <= 4 else 1.2
-	rate *= (
-		lerpf(TIRED_BLOCK_SCALE, 1.0, clampf(defender_ratio, 0.0, 1.0)) * LEVEL_DEFENSE_SCALE[level]
-	)
+	rate *= lerpf(TIRED_BLOCK_SCALE, 1.0, clampf(defender_ratio, 0.0, 1.0))
 	return clampf(rate, 0.0, 100.0) / 100.0
 
 
@@ -116,6 +133,24 @@ func choose_slot(
 	if slots.is_empty():
 		return ""
 	return slots[rng.rand_weighted(PackedFloat32Array(weights))]
+
+
+static func dominant_routes(routes: Dictionary, state: String) -> Dictionary:
+	## On top of a dominant position keep only submissions and moves to a better
+	## top position. Example: side control keeps "sub" and the mount route.
+	var rank: int = int(TOP_RANK.get(state, 0))
+	if rank < HOLD_RANK:
+		return routes
+	var kept: Dictionary = {}
+	for slot: String in routes:
+		var route: Dictionary = routes[slot] as Dictionary
+		var advances: bool = (
+			int(TOP_RANK.get(str(route.get("next", "")), 0)) > rank
+			and str(route.get("then", "A")) != "B"
+		)
+		if slot in SUB_SLOTS or advances:
+			kept[slot] = route
+	return kept
 
 
 func known_slots(routes: Dictionary, state: String) -> Array[String]:

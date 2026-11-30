@@ -44,6 +44,14 @@ const MIN_LEVER: float = 0.4
 const MAX_PUSH_M: float = 0.12
 
 
+static func radius_scale(rig: FighterRig, bone: String) -> float:
+	## How much thicker this fighter's `bone` is than the body the radii were
+	## measured on (CafPhysique.contact_scales; 1.0 without a CAF build).
+	if rig == null or not rig.has_meta(CafPhysique.CONTACT_SCALE_META):
+		return 1.0
+	return float((rig.get_meta(CafPhysique.CONTACT_SCALE_META) as Dictionary).get(bone, 1.0))
+
+
 static func capsules_of(rig: FighterRig) -> Array:
 	## [from, to, radius at from, is a limb, radius at to] of every body part,
 	## in world space: the trunk as the spheres of TrunkContact (it is 0.21 to
@@ -58,9 +66,9 @@ static func capsules_of(rig: FighterRig) -> Array:
 			[
 				rig.get_bone_world_position(part[0]),
 				rig.get_bone_world_position(part[1]),
-				part[2],
+				float(part[2]) * radius_scale(rig, part[0]),
 				true,
-				part[3]
+				float(part[3]) * radius_scale(rig, part[0])
 			]
 		)
 	return capsules
@@ -93,14 +101,17 @@ static func segment_push(
 
 
 static func limb_pushes(
-	root: Vector3, middle: Vector3, end: Vector3, is_arm: bool, capsules: Array
+	root: Vector3, middle: Vector3, end: Vector3, is_arm: bool, capsules: Array,
+	scale: float = 1.0
 ) -> Array[Vector3]:
 	## [middle joint push, end joint push] that free both segments of one limb.
 	## The root joint (shoulder, hip) stays: only the elbow/knee and wrist/ankle move.
 	## PASSES rounds over the capsules. Measured 29/11/2026 on the 30 holds: two
 	## or three rounds remove 2% more overlap than one and make the feet step
 	## 6 cm in a frame at loop seams, so one round is used.
-	var radii: PackedFloat32Array = ARM_RADII if is_arm else LEG_RADII
+	var radii: PackedFloat32Array = (ARM_RADII if is_arm else LEG_RADII).duplicate()
+	for index: int in range(radii.size()):
+		radii[index] *= scale
 	var pushes: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 	for _pass: int in range(PASSES):
 		for capsule: Array in capsules:

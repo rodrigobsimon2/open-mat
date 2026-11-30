@@ -68,6 +68,11 @@ static func spheres_of(rig: FighterRig) -> Array[Vector4]:
 		CHEST_HALF_WIDTH_M,
 		CHEST_RADIUS_M
 	)
+	# A heavier or taller CAF body has a thicker trunk (CafPhysique.contact_scales).
+	var thick: float = SegmentContact.radius_scale(rig, "Bip Spine1")
+	if not is_equal_approx(thick, 1.0):
+		for index: int in range(spheres.size()):
+			spheres[index].w *= thick
 	return spheres
 
 

@@ -65,7 +65,7 @@ static func apply_bout(
 		_close_event(state, event, cup, summary)
 	state.cash += summary.net()
 	state.hype = clampi(state.hype + summary.hype, 0, 10000)
-	summary.headline = headline(summary, event)
+	summary.headline = headline(summary, event, state.athlete_label())
 	state.post(summary.outlet, summary.headline, summary.hype)
 	return summary
 
@@ -144,20 +144,22 @@ static func _advance_sponsor_goals(state: CareerState) -> void:
 		state.sponsors[slot]["progress"] = progress
 
 
-static func headline(summary: Summary, event: CareerCalendar.CareerEvent) -> String:
+static func headline(
+	summary: Summary, event: CareerCalendar.CareerEvent, athlete: String = "The new black belt"
+) -> String:
 	var how: String = "by submission" if summary.method == "submission" else "on the scorecards"
 	if summary.method == "dq":
 		how = "by disqualification"
 	if summary.event_over and summary.placement == 1:
-		return "GOLD! The Free Agent wins %s, finishing the final %s." % [event.name, how]
+		return "GOLD! %s wins %s, finishing the final %s." % [athlete, event.name, how]
 	if summary.event_over and summary.placement > 1:
 		return (
-			"Podium at %s: %s for the Free Agent."
-			% [event.name, ["", "silver", "bronze"][mini(summary.placement - 1, 2)]]
+			"Podium at %s: %s for %s."
+			% [event.name, ["", "silver", "bronze"][mini(summary.placement - 1, 2)], athlete]
 		)
 	if summary.won:
-		return "Free Agent beats %s %s at %s and advances." % [summary.opponent, how, event.name]
-	return "%s eliminates the Free Agent at %s." % [summary.opponent, event.name]
+		return "%s beats %s %s at %s and advances." % [athlete, summary.opponent, how, event.name]
+	return "%s eliminates %s at %s." % [summary.opponent, athlete, event.name]
 
 
 static func opponent_level(

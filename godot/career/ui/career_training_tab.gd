@@ -192,7 +192,7 @@ func _hype(rect: Rect2) -> Button:
 
 
 static func hype_line(state: CareerState) -> String:
-	var status: String = "FREE AGENT" if state.is_free_agent() else "%s CONTRACT" % state.active_contract["org"]
+	var status: String = state.athlete_label().to_upper() if state.is_free_agent() else "%s CONTRACT" % state.active_contract["org"]
 	return "HYPE %s · %s" % [CareerHeader._thousands(state.hype), status]
 
 

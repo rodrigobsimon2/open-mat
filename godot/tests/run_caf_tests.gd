@@ -267,7 +267,10 @@ func _test_title_menu() -> void:
 	root.add_child(title)
 	await process_frame
 	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_CREATE] == "CREATE A FIGHTER", "menu entry")
-	_expect("TEST FIGHTER (BRA)" in title.featured_label.text, "featured bout shows created fighter")
+	_expect(
+		"TEST FIGHTER (BRA)" in title.loading_names_label.text,
+		"loading matchup shows created fighter"
+	)
 	title.choose(TitlePresentation.MENU_CREATE)
 	var screen: CreateAFighter = title.create_a_fighter
 	_expect(screen != null and not title.main_menu_layer.visible, "CAF replaces the menu")

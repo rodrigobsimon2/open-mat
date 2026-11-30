@@ -11,8 +11,14 @@ extends RefCounted
 ## wrist/ankle of each limb are moved out of the other trunk's capsules, whole
 ## limb segments out of the other fighter's segments (SegmentContact), and the
 ## limb is re-solved with two-bone IK, eased over a few frames. Radii are
-## calibrated on the original holds, not read from the Havok shapes; which arm group is the left one is not decoded, so an
-## exemption for one arm (or leg) exempts both.
+## calibrated on the original holds, not read from the Havok shapes.
+## Exemptions are per limb (30/11/2026): the group table 0x83334158 lists the
+## body parts of each group (27 trunk {1,10,11,12}; 28 {2,4,23,6,8} and 29
+## {3,5,24,7,9} the arms; 30 {15,17,19,25,21} and 31 {16,18,20,26,22} the legs;
+## 7-26 one part each) and the mirror table 0x821502c0 swaps 28/29, 30/31,
+## 7-11/12-16 and 17-21/22-26 in mirrored clips. sys/ragd lists every pair
+## left first, so the first group of each pair is read as the left limb
+## (inference). Before, one arm's exemption exempted both arms.
 ## Example:
 ##   var contact: LimbDepenetration = LimbDepenetration.new()
 ##   contact.restore()  # before the rigs sample their clips
@@ -22,6 +28,15 @@ const EXEMPT_EVENT: int = 253
 const RESTORE_EVENT: int = 254
 const ARM_GROUPS: PackedInt32Array = [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29]
 const LEG_GROUPS: PackedInt32Array = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 30, 31]
+## Groups of each limb, in LIMBS order (left arm, right arm, left leg, right leg).
+const LIMB_GROUPS: Array = [
+	[17, 18, 19, 20, 21, 28],
+	[22, 23, 24, 25, 26, 29],
+	[7, 8, 9, 10, 11, 30],
+	[12, 13, 14, 15, 16, 31],
+]
+## Mirrored clips swap the limbs: left arm <-> right arm, left leg <-> right leg.
+const MIRRORED_LIMB: PackedInt32Array = [1, 0, 3, 2]
 ## [upper bone, lower bone, end bone, is an arm].
 const LIMBS: Array = [
 	["Bip L UpperArm", "Bip L Forearm", "Bip L Hand", true],
@@ -43,6 +58,12 @@ const MIN_PUSH_M: float = 0.002
 const ROOT_BONE: String = "Bip"
 ## Deepest correction of one joint: beyond it the clip itself is off.
 const MAX_PUSH_M: float = 0.2
+## No distance cut-off: the original stores only the point ids and the 15-frame
+## blend (0x82d81370, 0x82d7dea8); the limb's own length limits the reach
+## (bend() straightens it towards a target out of range). MAX_GRIP_M only
+## guards against a broken point (a target metres away).
+const MAX_GRIP_M: float = 1.5
+const GRIP_PASSES: int = 2
 ## Share of the remaining correction taken per 60 Hz frame.
 const EASE_PER_FRAME: float = 0.35
 
@@ -75,6 +96,25 @@ static func exempt_limbs(events: Array, frame: float) -> Vector2i:
 		arms = maxi(arms, int(group in ARM_GROUPS))
 		legs = maxi(legs, int(group in LEG_GROUPS))
 	return Vector2i(arms, legs)
+
+
+static func exempt_mask(events: Array, frame: float, mirrored: bool = false) -> int:
+	## Bit per LIMBS entry exempt at `frame` (bit 0 left arm ... bit 3 right
+	## leg). Example: [{kind = 253, frame = 0, a = 28}] -> 1; mirrored -> 2.
+	var active: Dictionary = {}
+	for event: Dictionary in events:
+		if float(event["frame"]) > frame:
+			continue
+		if int(event["kind"]) == EXEMPT_EVENT:
+			active[int(event["a"])] = true
+		elif int(event["kind"]) == RESTORE_EVENT:
+			active.erase(int(event["a"]))
+	var mask: int = 0
+	for limb: int in range(LIMB_GROUPS.size()):
+		for group: int in active:
+			if group in (LIMB_GROUPS[limb] as Array):
+				mask |= 1 << (MIRRORED_LIMB[limb] if mirrored else limb)
+	return mask
 
 
 static func push_out(point: Vector3, radius: float, capsules: Array) -> Vector3:
@@ -137,6 +177,45 @@ func apply(first: FighterRig, second: FighterRig, delta: float) -> void:
 	var second_body: Array = SegmentContact.capsules_of(second)
 	_free_limbs(first, second, second_body, delta)
 	_free_limbs(second, first, first_body, delta)
+	# Last, so a grip wins over the push: the original IK holds the limb on its
+	# point of the partner's body (GripPoints, events 225/226).
+	# Twice: a hand held on the other's hand (or its own) chases a limb that
+	# is itself corrected by a grip; the second pass lands it (4-10 cm left).
+	for _pass: int in range(GRIP_PASSES):
+		hold_grips(first, second)
+		hold_grips(second, first)
+
+
+func hold_grips(rig: FighterRig, partner: FighterRig) -> void:
+	## Bring each gripping limb's own point onto its target point.
+	for grip: GripPoints.Grip in GripPoints.active(rig.current_clip(), rig.current_position() * 60.0):
+		var own: Vector3 = GripPoints.world_point(rig, grip.own_point)
+		var target: Vector3 = GripPoints.world_point(rig if grip.on_self else partner, grip.target_point)
+		if not own.is_finite() or not target.is_finite():
+			continue
+		var gap: Vector3 = target - own
+		if gap.length() > MAX_GRIP_M:
+			continue  # not a real grip: a point on the far side of the arena
+		_reach(rig, grip, own, gap * grip.weight)
+
+
+func _reach(rig: FighterRig, grip: GripPoints.Grip, own: Vector3, gap: Vector3) -> void:
+	if gap.length() < MIN_PUSH_M:
+		return
+	var chain: Array = GripPoints.LIMB_CHAINS[grip.limb]
+	var bone: String = str(GripPoints.point(grip.own_point)["bone"])
+	var root: Vector3 = rig.get_bone_world_position(chain[0])
+	if bone == chain[0]:
+		_turn(rig, chain[0], own - root, own + gap - root)
+		return
+	if bone != chain[1] and bone != chain[2]:
+		return
+	var middle: Vector3 = rig.get_bone_world_position(chain[1])
+	var end: Vector3 = rig.get_bone_world_position(chain[2])
+	var target: Vector3 = end + gap
+	var joint: Vector3 = bend(root, middle + gap * 0.5, target, root.distance_to(middle), middle.distance_to(end))
+	_turn(rig, chain[0], middle - root, joint - root)
+	_turn(rig, chain[1], rig.get_bone_world_position(chain[2]) - joint, target - joint)
 
 
 func _separate_trunks(first: FighterRig, second: FighterRig, delta: float) -> void:
@@ -189,20 +268,28 @@ func _pin_limb(rig: FighterRig, names: Array, target: Vector3, offset: Vector3) 
 
 
 func _free_limbs(mover: FighterRig, other: FighterRig, body: Array, delta: float) -> void:
-	## The exemption events sit on the other fighter's clip and name the
-	## partner's (the mover's) part groups.
-	var exempt: Vector2i = exempt_limbs(
-		AnimationCycle.events_for(other.current_clip()), other.current_position() * 60.0
-	)
-	var own: Vector2i = exempt_limbs(
-		AnimationCycle.events_for(mover.current_clip()), mover.current_position() * 60.0
-	)
+	## Each limb leaves out only the parts its clip pairs exempt (ContactPairs:
+	## event 253 {a, b}); before, one exemption freed it from the whole body.
+	var exempt: Dictionary = ContactPairs.of(mover, other)
 	var trunk: Array = _trunk_capsules(other)
 	var ease: float = 1.0 - pow(1.0 - EASE_PER_FRAME, maxf(delta, 0.0) * 60.0)
 	for index: int in range(LIMBS.size()):
-		var is_arm: bool = LIMBS[index][3]
-		var free: bool = (exempt.x + own.x > 0) if is_arm else (exempt.y + own.y > 0)
-		_free_limb(mover, index, [] if free else trunk, body, ease)
+		var free_trunk: bool = ContactPairs.frees(exempt, index, ContactPairs.TRUNK)
+		_free_limb(mover, index, [] if free_trunk else trunk, _kept_capsules(body, exempt, index), ease)
+
+
+static func _kept_capsules(body: Array, exempt: Dictionary, limb: int) -> Array:
+	## SegmentContact.capsules_of order: trunk spheres, then two segments per
+	## limb (left arm, right arm, left leg, right leg).
+	if not exempt.has(limb):
+		return body
+	var trunk_count: int = body.size() - SegmentContact.SEGMENTS.size()
+	var kept: Array = []
+	for index: int in range(body.size()):
+		var part: int = ContactPairs.TRUNK if index < trunk_count else (index - trunk_count) / 2
+		if not ContactPairs.frees(exempt, limb, part):
+			kept.append(body[index])
+	return kept
 
 
 func _free_limb(rig: FighterRig, index: int, trunk: Array, body: Array, ease: float) -> void:
@@ -210,7 +297,9 @@ func _free_limb(rig: FighterRig, index: int, trunk: Array, body: Array, ease: fl
 	var root: Vector3 = rig.get_bone_world_position(names[0])
 	var middle: Vector3 = rig.get_bone_world_position(names[1])
 	var end: Vector3 = rig.get_bone_world_position(names[2])
-	var whole: Array[Vector3] = SegmentContact.limb_pushes(root, middle, end, names[3], body)
+	var whole: Array[Vector3] = SegmentContact.limb_pushes(
+		root, middle, end, names[3], body, SegmentContact.radius_scale(rig, names[0])
+	)
 	var wanted: Array[Vector3] = [
 		(push_out(middle, JOINT_RADIUS_M, trunk) + whole[0]).limit_length(MAX_PUSH_M),
 		(push_out(end, JOINT_RADIUS_M, trunk) + whole[1]).limit_length(MAX_PUSH_M)

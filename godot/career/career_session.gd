@@ -29,7 +29,7 @@ var profile_path: String = CafProfile.SAVE_PATH
 static func start_new(fighter: CafProfile, origin_gym: String = CareerCatalog.ORIGIN_GYM) -> CareerSession:
 	var session: CareerSession = CareerSession.new()
 	session.profile = fighter if fighter != null else CafProfile.new()
-	session.state = CareerState.new_career(origin_gym)
+	session.state = CareerState.new_career(origin_gym, session.profile.display_name())
 	CareerMedia.weekly_invites(session.state)
 	current = session
 	return session
@@ -45,6 +45,8 @@ static func continue_saved(path: String = CareerState.SAVE_PATH) -> CareerSessio
 	session.profile = CafProfile.load_saved()
 	if session.profile == null:
 		session.profile = CafProfile.new()
+	if not session.profile.display_name().is_empty():
+		session.state.athlete = session.profile.display_name()
 	current = session
 	return session
 
@@ -57,7 +59,7 @@ func save() -> void:
 
 func athlete_name() -> String:
 	var name: String = profile.display_name() if profile != null else ""
-	return name if not name.is_empty() else "Free Agent"
+	return name if not name.is_empty() else state.athlete_label()
 
 
 func overall() -> int:
@@ -114,8 +116,6 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		return "INVITE ONLY"
 	if event.needs_qualification and not state.adcc_qualified:
 		return "QUALIFICATION REQUIRED"
-	if CareerWeek.in_debt(state) and not event.invite_only:
-		return "CLEAR YOUR DEBT FIRST"
 	if state.cash < event.fee + (0 if event.local() or event.invite_only else BUDGET_TRAVEL):
 		return "NOT ENOUGH CASH"
 	return ""
@@ -203,7 +203,7 @@ func record_bout(won: bool, method: String, skill_points: int) -> CareerResults.
 func _count_contract_fight() -> void:
 	state.active_contract["fights_left"] = int(state.active_contract.get("fights_left", 1)) - 1
 	if int(state.active_contract["fights_left"]) <= 0:
-		state.post("flo_news", "Contract with %s completed: Free Agent again." % state.active_contract["org"], 0)
+		state.post("flo_news", "Contract with %s completed: %s is open to offers again." % [state.active_contract["org"], state.athlete_label()], 0)
 		state.active_contract = {}
 
 

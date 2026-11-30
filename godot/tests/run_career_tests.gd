@@ -57,7 +57,9 @@ func _session() -> CareerSession:
 func _test_new_career() -> void:
 	var state: CareerState = CareerState.new_career()
 	_expect(state.year == 2026 and state.month == 1 and state.week == 1, "career starts 2026 M01 W1")
-	_expect(state.cash == 600 and state.is_free_agent(), "$600, Free Agent")
+	_expect(state.cash == 600 and state.is_free_agent(), "$600, no contract")
+	var named: CareerState = CareerState.new_career(CareerCatalog.ORIGIN_GYM, "Rodrigo Simon")
+	_expect("Rodrigo Simon" in str(named.feed[0]) and not "Free Agent" in str(named.feed[0]), "the news uses the CAF name, not \"Free Agent\"")
 	_expect(state.active_gym_id == "local_gym" and state.origin_gym_id == "local_gym", "starts at the neighborhood academy")
 	_expect(state.adcc_year(), "2026 is an ADCC Worlds year")
 	_expect(state.date_text() == "2026 · M01 W1", "header date format")
@@ -107,8 +109,13 @@ func _test_month_close() -> void:
 		report = CareerWeek.advance_week(state, null)
 	_expect(report != null and state.month == 2 and state.week == 1, "week 4 closes the month")
 	_expect(int(report.expenses["LIVING COST"]) == CareerCatalog.LIVING_COST and int(report.expenses["GYM FEE"]) == 100, "living cost and gym fee debited")
-	_expect(state.cash == 600 - CareerCatalog.LIVING_COST - 100 and state.debt == 350, "negative balance becomes debt")
-	_expect(CareerWeek.in_debt(state), "in debt")
+	# Operator 30/11/2026: money never goes negative and has to grow. A month
+	# of only training used to leave a new fighter $350 in debt.
+	_expect(int(report.income[CareerWeek.COACHING_LINE]) == CareerCatalog.LIVING_COST + 100 + CareerWeek.COACHING_MARGIN, "the classes you teach pay living cost, gym fee and a margin")
+	_expect(state.cash == 600 + CareerWeek.COACHING_MARGIN and state.debt == 0, "a training-only month still grows the cash")
+	_expect(not CareerWeek.in_debt(state), "never in debt")
+	var broke: CareerState = CareerState.from_dict({"cash": -400, "debt": 400})
+	_expect(broke.cash == 0 and broke.debt == 0, "an old save with debt loads at $0")
 	_expect(report.fatigue_carried == 20 and state.monthly_fatigue == 20, "fatigue above 60 carries over")
 	var teacher: CareerState = CareerState.new_career()
 	CareerLoyalty.teach(teacher, true)
@@ -183,8 +190,8 @@ func _test_registration() -> void:
 	_expect(session.register_block_reason(ufc_card) == "", "under UFC BJJ contract the card opens")
 	_expect(session.register_block_reason(CareerCalendar._adcc(2026, 8)) == "LOCKED BY CONTRACT", "exclusive UFC contract blocks Worlds registration")
 	session.state.active_contract = {}
-	session.state.cash = -50
-	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "CLEAR YOUR DEBT FIRST", "debt blocks entries")
+	session.state.cash = 0
+	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "NOT ENOUGH CASH", "an empty wallet blocks entries")
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
 	_expect(rio.local(), "the Rio Open is local")
 	session.state.cash = 600
@@ -383,6 +390,16 @@ func _test_hub_screens() -> void:
 	_expect("PROJECTED" in str(training.slot_buttons[0].get_parent().get_children().map(func(n: Node) -> String: return (n as Label).text if n is Label else "")), "the camp projects the week")
 	_expect(CareerTrainingTab.next_action(session.state, 2) == "drill", "a free block starts at the first drill")
 	session.state.slots[0] = ""
+	hub.refresh_all()
+	# Operator 30/11/2026 ("a energy nunca é gasta"): planned blocks spend it.
+	_expect(
+		CareerWeek.planned_energy(session.state) == 80 and hub.header.energy_label.text == "80",
+		"the header shows the energy the planned blocks leave (private class -20)"
+	)
+	var spent: CareerState = CareerState.new()
+	spent.slots = PackedStringArray(["drill", "sparring", ""])
+	CareerWeek.run_week(spent, null)
+	_expect(spent.weekly_energy == 40, "running the week spends the blocks' energy")
 	hub.advance_or_fight()
 	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerFreeBlocksModal and session.state.week == 1, "advancing with free blocks warns first instead of advancing immediately")
 	(hub.modals[0] as CareerFreeBlocksModal).secondary()
@@ -399,6 +416,11 @@ func _test_hub_screens() -> void:
 	sim._process(CareerWeekSim.total_sec())
 	_expect(sim.finished and sim.log_box.get_child_count() == 3 and sim.closable, "the whole week logged, then it can close")
 	_expect((sim.counters["cash"]["value"] as Label).text == "$720", "the counters end on the new values")
+	_expect(
+		(sim.counters["energy"]["value"] as Label).text == "80"
+		and session.state.weekly_energy == CareerState.FULL_ENERGY,
+		"the sim drains energy to 80; the new week starts full"
+	)
 	sim.continue_button.pressed.emit()
 	_expect(hub.modals.is_empty(), "✕ CONTINUE returns to the hub")
 	training.drill_tile.pressed.emit()
@@ -425,6 +447,28 @@ func _test_hub_screens() -> void:
 	_expect(session.state.active_gym_id == "checkmat" and session.state.creonte_flag, "leave anyway: new gym, Creonte tag")
 	hub.switch_tab(2)
 	var calendar: CareerCalendarTab = hub.tabs[2] as CareerCalendarTab
+	# Operator 30/11/2026: opening the calendar lands on the current week.
+	var monday: int = (session.state.week - 1) * CareerCalendarTab.COLUMNS + 1
+	_expect(
+		calendar.focused_day == monday and calendar.day_buttons[monday - 1].has_focus(),
+		"opening the calendar puts the cursor on this week's Monday"
+	)
+	_expect(
+		calendar.week_frame != null
+		and _tag_text(calendar.today_tag) == "THIS WEEK · W%d" % session.state.week,
+		"this week's row is framed and tagged by the month"
+	)
+	var ufc: CareerCalendar.CareerEvent = null
+	for month: int in range(1, 13):
+		for candidate: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month):
+			if candidate.org == "UFC BJJ" and ufc == null:
+				ufc = candidate
+	if ufc != null:
+		calendar.focus_event(ufc)
+		_expect(_contains_photo(calendar._inspector, "ufc-bjj-event.jpg"), "UFC BJJ events show the Fuji-mat photo")
+	else:
+		_expect(false, "the 2026 calendar has a UFC BJJ event")
+	hub.switch_tab(2)
 	calendar.show_day(1)
 	_expect(_contains_photo(calendar._inspector, "lachlan-giles-teaching.jpg"), "camp day shows a technical lesson")
 	for day: int in calendar._events_by_day:
@@ -441,6 +485,12 @@ func _test_hub_screens() -> void:
 	_expect(CareerCalendarTab.rest_day(7) and not CareerCalendarTab.rest_day(6), "Sundays are rest days")
 	calendar.month_step(1)
 	_expect(calendar.view_month == 2 and "FEBRUARY" in calendar.month_label.text, "R2 moves the calendar to February")
+	_expect(
+		calendar.week_frame == null and _tag_text(calendar.today_tag).begins_with("TODAY · W"),
+		"other months point back to today instead of framing a week"
+	)
+	hub.switch_tab(2)
+	_expect(calendar.view_month == session.state.month, "reopening the calendar returns to the current month")
 	calendar.month_step(-5)
 	_expect(calendar.view_month == 1, "the calendar never goes into the past")
 	calendar.month_step(40)
@@ -488,6 +538,13 @@ func _test_hub_screens() -> void:
 	_expect(CareerOfficeTab.unread_count(session.state) == unread - 1 and bool(session.state.feed[0]["read"]), "✕ on a post marks it read")
 	office.invite_buttons[0].pressed.emit()
 	_expect(hub.modals[0] is CareerDecisionModal, "✕ on an invite opens the decision card")
+	_expect(
+		_contains_photo(hub.modals[0], "sponsor-handshake.jpg") and not _contains_photo(hub.modals[0], "modal-phone.jpg"),
+		"a sponsor contract shows the handshake, not the phone"
+	)
+	var podcast: CareerDecisionModal = CareerDecisionModal.create(hub, CareerMedia._podcast(hub.session.state, "push_press", 10, 20))
+	_expect(_contains_photo(podcast, "modal-phone.jpg"), "a podcast invite keeps the phone")
+	podcast.free()
 	(hub.modals[0] as CareerDecisionModal)._answer(true)
 	_expect(session.state.sponsors.has("LOCAL"), "accepting signs the barter sponsor")
 	hub.switch_tab(4)
@@ -496,6 +553,11 @@ func _test_hub_screens() -> void:
 	_expect(not CareerRankingTab.award_lines(session).is_empty(), "SEASON AWARDS replaces the real-athlete spotlights")
 	hub.queue_free()
 	await process_frame
+
+
+static func _tag_text(tag: Control) -> String:
+	var labels: Array[Node] = tag.find_children("*", "Label", true, false) if tag != null else []
+	return (labels[0] as Label).text if not labels.is_empty() else ""
 
 
 func _test_fight_day_flow() -> void:
@@ -509,6 +571,17 @@ func _test_fight_day_flow() -> void:
 	await process_frame
 	_expect(hub.fight_day.visible and hub.fight_day.step_button != null, "bracket with STEP ON THE MAT")
 	_expect(session.cup != null and session.cup.round_title() == "QUARTERFINAL", "Rio Open bracket")
+	hub.fight_day.step_button.grab_focus()
+	hub.fight_day.step_button.pressed.emit()
+	var first_loading: CareerLoading = hub.loading as CareerLoading
+	hub._process(0.5)
+	hub.fight_day.step_button.pressed.emit()
+	var screens: int = hub.get_children().filter(func(node: Node) -> bool: return node is CareerLoading).size()
+	_expect(
+		first_loading != null and hub.loading == first_loading and screens == 1 and hub._loading_time >= 0.5,
+		"✕ on the loading screen neither restarts the bar nor stacks a second screen"
+	)
+	_expect(hub.get_viewport().gui_get_focus_owner() == null, "no menu focus (or FocusRing) over the loading screen")
 	var arena: GrapplingArena = hub.launch_bout()
 	await process_frame
 	_expect(arena.ruleset == "ibjjf_open" and arena.red_name == session.cup.next_opponent().name, "arena gets the IBJJF ruleset and the opponent")
@@ -616,7 +689,7 @@ func _test_forecast_and_week_total() -> void:
 	_expect(state.cash == cash and state.month == 1, "the forecast does not touch the state")
 	_expect(int(report.income["HAYABUSA"]) == 600 and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: sponsors and royalties")
 	_expect(int(report.expenses["LIVING COST"]) == CareerWeek.living_cost(state) and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
-	_expect(CareerWeek.forecast_net(report) == 1020 - CareerWeek.fixed_cost(state), "net = income - expenses")
+	_expect(CareerWeek.forecast_net(report) == 1020 + CareerWeek.COACHING_MARGIN, "net = income (with classes) - expenses")
 	_expect(CareerTrainingTab.week_total(state).energy == 0, "empty week: nothing planned")
 	state.slots = PackedStringArray(["drill", "private_class", ""])
 	var total: CareerWeek.Delta = CareerTrainingTab.week_total(state)

@@ -383,8 +383,8 @@ func _test_submission_ceremony() -> void:
 		"both wrists stay in the referee's palms before the lift (%.3f m)" % held.widest_open_grip
 	)
 	_expect(
-		held.widest_center_offset < 0.05,
-		"the referee stays between the two fighters (%.3f m)" % held.widest_center_offset
+		held.closest_body_gap >= 0.4,
+		"held fighters stand clear of the referee's 40 cm cylinder (0x82d6bc68): %.2f m" % held.closest_body_gap
 	)
 	_expect(held.samples > 30, "the arm stays up for a while (%d frames)" % held.samples)
 	_expect(

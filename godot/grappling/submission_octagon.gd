@@ -1,68 +1,281 @@
 class_name SubmissionOctagon
 extends RefCounted
-## Reconstructed structure: REA 0x82cf5420 (RS/deadzone), 0x82cf5d50
-## (fractional overlap), 0x82cf5b58 (shrinking arc), 0x82cf3450 (endpoints),
-## 0x82e32408 (20 stages). Rates/widths below are prototype tuning: original
-## runtime-loaded coefficients are not established statically.
+## SUBMIT_LINEAR chase ported from the original (REA/Ghidra, Xenon; recortes
+## sub_octagon_math_probe, submission_octagon_probe, sub_meter_announce_probe,
+## sub_meter2_probe; docs/finalizacoes.md "Matemática original").
+## Every tuning value is the original sys/prtb parameter copied by the loader
+## 0x82edc01c into the globals 0x8333b7xx/0x8333b9xx (key[sub] noted beside it):
+## - 0x82cf4810 start: bar angles, widths and per-frame gains;
+## - 0x82e341e8 per frame: attacker arc shrink (0x82cf5b58), bar motion
+##   (0x82cf55f0 attacker, 0x82cf58c0 defender, 0x82cf7bd8 defender speed);
+## - 0x82cf7898 / 0x82cf79f8 meter accumulators, 0x82cf45c0 meter = sum of the
+##   attacker's minus the defender's, clamped to +-100 (0x82cf3450).
+## Levels are 0..100 attributes: the attacker's submission offense (byte +0xdc4)
+## and the defender's submission defense (+0xdc5 / 0x82ee6308). Per-technique
+## coefficients from the runtime table 0x83576fd8 (0x82cf35d8, field 0x1f) and the
+## opening bias of 0x82cf3ff8 are not decoded and count as 0.
 
-const STICK_DEADZONE: float = 0.7
+const FRAME_RATE: float = 60.0
+const STICK_DEADZONE: float = 0.7  ## 0x8333b824
 const METER_LIMIT: float = 100.0
 const SMOOTH_FRAMES: float = 10.0
-const MIN_ATTACK_WIDTH_DEG: float = 20.0
+const ATTACKER_START_DEG: float = 270.0  ## N418[0]
+const DEFENDER_START_DEG: float = 90.0  ## N418[1]
+const DEFENDER_WIDTH_DEG: float = 75.0  ## N415[0]
+const ATTACK_WIDTH_RANK: float = 10.0  ## N425[2] x technique rank (1 when unset)
+const ATTACK_WIDTH_OWN_STAMINA: float = 70.0  ## N425[0]
+const ATTACK_WIDTH_TARGET_FATIGUE: float = 60.0  ## N425[3]
+const ATTACK_WIDTH_LEVEL_GAP: float = 1.5  ## N425[1]
+const MIN_START_WIDTH_DEG: float = 80.0  ## N425[4]
+const MAX_ATTACK_WIDTH_DEG: float = 130.0  ## N425[5]
+const MIN_ATTACK_WIDTH_DEG: float = 13.0  ## N426[3]
+const SHRINK_DEG_PER_FRAME: float = 0.123  ## N426[0]; N426[1] 0.12 when the defender is empty
+const SHRINK_EMPTY_DEG_PER_FRAME: float = 0.12
+const ATTACK_SPEED_BASE: float = 1.75  ## N419[0], degrees per frame
+const ATTACK_SPEED_STAMINA: float = 0.6  ## N419[1]
+const ATTACK_SPEED_LEVEL: float = 0.006  ## N419[2]
+const ATTACK_SPEED_NARROW: float = 0.55  ## N419[6] at <= 80 deg
+const ATTACK_SPEED_WIDE: float = -0.1  ## N419[5] at 130 deg
+const ATTACK_ACCEL_FRAMES: float = 30.0  ## N429[0]
+const ATTACK_ACCEL_MIN_WIDTH: float = 16.0  ## N429[1]
+const DEFEND_SPEED_BASE: float = 2.15  ## N420[0]
+const DEFEND_SPEED_STAMINA: float = 0.65  ## N420[1]
+const DEFEND_SPEED_LEVEL: float = 0.008  ## N420[2]
+const DEFEND_ACCEL_FRAMES: float = 10.0  ## N430[0]
+const CAUGHT_OVERLAP: float = 0.05  ## N433[5] %
+const CAUGHT_SLOW: float = -1.7  ## N433[0] and N433[3]
+const CAUGHT_SLOW_MAX: float = -1.85  ## N433[4]
+const CAUGHT_SLOW_LEVEL_GAP: float = -0.01  ## N433[1]
+const CAUGHT_SLOW_RANK: float = -0.05  ## N433[2]
+const CAUGHT_GRACE_FRAMES: float = 40.0  ## N433[6]
+const CAUGHT_RECOVERY: float = 0.0125  ## N433[7] per frame after the grace
+const GAIN_MIN: float = 0.01  ## N416[0]
+const GAIN_MAX: float = 0.17  ## N416[1]
+const GAIN_PER_ELAPSED_FRAME: float = 0.0002  ## N416[2]
+const GAIN_BASE: float = 1.05  ## N405[0] (param 0x293)
+const GAIN_LEVEL: float = 0.012  ## N405[2] (param 0x295)
+const REGAIN_MIN: float = 0.175  ## N417[0]
+const REGAIN_MAX: float = 0.21  ## N417[1]
+const REGAIN_RAMP_FRAMES: float = 40.0  ## N417[2]
+const REGAIN_BASE: float = 1.0  ## N405[1] (param 0x294)
+const REGAIN_LEVEL: float = 0.012  ## N405[3] (param 0x296)
+const DIR_NEGATIVE: int = 0
+const DIR_POSITIVE: int = 1
+const DIR_NONE: int = 3
 
-var attacker_angle_deg: float = 0.0
-var defender_angle_deg: float = 180.0
-var attacker_bar_width_deg: float = 60.0
-var defender_bar_width_deg: float = 45.0
+var attacker_angle_deg: float = ATTACKER_START_DEG
+var defender_angle_deg: float = DEFENDER_START_DEG
+var attacker_bar_width_deg: float = MAX_ATTACK_WIDTH_DEG
+var defender_bar_width_deg: float = DEFENDER_WIDTH_DEG
 var meter: float = 0.0
 var smoothed_progress: float = 0.0
 var active: bool = false
 var elapsed_seconds: float = 0.0
-var attack_rate: float = 42.0
-var escape_rate: float = 32.0
-var shrink_rate: float = 3.0
+var attacker_stamina: float = 1.0
+var defender_stamina: float = 1.0
+var attacker_level: float = 50.0
+var defender_level: float = 50.0
+var technique_rank: float = 1.0
+var attack_total: float = 0.0
+var defense_total: float = 0.0
+var _attacker: BarMotion = BarMotion.new()
+var _defender: BarMotion = BarMotion.new()
+var _frame_debt: float = 0.0
+var _elapsed_frames: float = 0.0
+var _caught_frames: float = 0.0
+var _free_frames: float = 0.0
+var _slow: float = 0.0
 
 
-func start(attacker_stamina: float, defender_stamina: float, attack_score: float = 0.5, defense_score: float = 0.5) -> void:
-	## Start a chase; normalized attribute scores, e.g. start(0.8, 0.5, 0.65, 0.4).
-	attacker_angle_deg = 0.0
-	defender_angle_deg = 180.0
-	var skill_gap: float = clampf(attack_score - defense_score, -1.0, 1.0)
-	attacker_bar_width_deg = clampf(45.0 + attacker_stamina * 35.0 + (1.0 - defender_stamina) * 20.0 + skill_gap * 25.0, 25.0, 120.0)
-	defender_bar_width_deg = clampf(35.0 + defender_stamina * 35.0 - skill_gap * 15.0, 20.0, 90.0)
+class BarMotion:
+	extends RefCounted
+	## Velocity state of one bar (0x82cf55f0 / 0x82cf58c0).
+	var velocity: float = 0.0
+	var direction: int = DIR_NONE
+	var same_direction_frames: float = 0.0
+
+
+func start(
+	attacker_ratio: float,
+	defender_ratio: float,
+	attack_level: float = 50.0,
+	defense_level: float = 50.0
+) -> void:
+	## Opens a chase (0x82cf4810). Ratios are stamina current/ceiling, levels
+	## 0..100. Example: start(0.9, 0.4, 80.0, 60.0) -> attacker arc 128 deg.
+	update_factors(attacker_ratio, defender_ratio, attack_level, defense_level)
+	attacker_angle_deg = ATTACKER_START_DEG
+	defender_angle_deg = DEFENDER_START_DEG
+	attacker_bar_width_deg = start_attack_width(
+		attacker_stamina, defender_stamina, attacker_level, defender_level, technique_rank
+	)
+	defender_bar_width_deg = DEFENDER_WIDTH_DEG
 	meter = 0.0
 	smoothed_progress = 0.0
 	elapsed_seconds = 0.0
+	attack_total = 0.0
+	defense_total = 0.0
+	_attacker = BarMotion.new()
+	_defender = BarMotion.new()
+	_frame_debt = 0.0
+	_elapsed_frames = 0.0
+	_caught_frames = 0.0
+	_free_frames = 0.0
+	_slow = 0.0
 	active = true
-	update_factors(attacker_stamina, defender_stamina, attack_score, defense_score)
 
 
-func update_factors(attacker_stamina: float, defender_stamina: float, attack_score: float, defense_score: float) -> void:
-	## Refresh pressure as stamina is spent, preserving meter and current arcs.
-	attack_rate = 28.0 + 20.0 * clampf(attack_score, 0.0, 1.0) + 8.0 * clampf(attacker_stamina, 0.0, 1.0)
-	escape_rate = 24.0 + 16.0 * clampf(defense_score, 0.0, 1.0) + 8.0 * clampf(defender_stamina, 0.0, 1.0)
-	shrink_rate = 2.0 + 2.0 * clampf(defense_score, 0.0, 1.0)
+static func start_attack_width(
+	attacker_ratio: float, defender_ratio: float, attack_level: float, defense_level: float,
+	rank: float = 1.0
+) -> float:
+	## 0x82cf4810: N425 terms, clamped to [80, 130] degrees.
+	## Example: start_attack_width(1.0, 1.0, 50.0, 50.0) -> 80.0
+	var width: float = (
+		ATTACK_WIDTH_RANK * rank
+		+ attacker_ratio * ATTACK_WIDTH_OWN_STAMINA
+		+ (1.0 - defender_ratio) * ATTACK_WIDTH_TARGET_FATIGUE
+		+ (attack_level - defense_level) * ATTACK_WIDTH_LEVEL_GAP
+	)
+	return clampf(width, MIN_START_WIDTH_DEG, MAX_ATTACK_WIDTH_DEG)
+
+
+func update_factors(
+	attacker_ratio: float, defender_ratio: float, attack_level: float, defense_level: float
+) -> void:
+	## Refresh the live inputs each tick; arcs and meter are kept.
+	attacker_stamina = clampf(attacker_ratio, 0.0, 1.0)
+	defender_stamina = clampf(defender_ratio, 0.0, 1.0)
+	attacker_level = clampf(attack_level, 0.0, 100.0)
+	defender_level = clampf(defense_level, 0.0, 100.0)
 
 
 func step(attacker_stick: Vector2, defender_stick: Vector2, delta_seconds: float) -> String:
-	## Chase/escape with RS; returns active, tapout, escape, or inactive.
+	## Advance whole 60 Hz frames; returns active, tapout, escape or inactive.
 	if not active:
 		return "inactive"
 	if not is_finite(delta_seconds) or delta_seconds <= 0.0:
 		return "active"
-	attacker_angle_deg = _stick_to_angle_deg(attacker_stick, attacker_angle_deg)
-	defender_angle_deg = _stick_to_angle_deg(defender_stick, defender_angle_deg)
 	elapsed_seconds += delta_seconds
-	attacker_bar_width_deg = maxf(MIN_ATTACK_WIDTH_DEG, attacker_bar_width_deg - shrink_rate * delta_seconds)
-	var fraction: float = overlap_fraction()
-	meter = clampf(meter + (attack_rate * fraction - escape_rate * (1.0 - fraction)) * delta_seconds, -METER_LIMIT, METER_LIMIT)
-	var smoothing: float = 1.0 - pow(1.0 - 1.0 / SMOOTH_FRAMES, delta_seconds * 60.0)
+	_frame_debt += delta_seconds * FRAME_RATE
+	while _frame_debt >= 1.0 - 0.000001 and active:
+		_frame_debt -= 1.0
+		_tick(attacker_stick, defender_stick)
+	var smoothing: float = 1.0 - pow(1.0 - 1.0 / SMOOTH_FRAMES, delta_seconds * FRAME_RATE)
 	smoothed_progress = lerpf(smoothed_progress, meter / METER_LIMIT, smoothing)
-	if absf(meter) < METER_LIMIT:
+	if active:
 		return "active"
-	active = false
 	smoothed_progress = meter / METER_LIMIT
 	return "tapout" if meter >= METER_LIMIT else "escape"
+
+
+func _tick(attacker_stick: Vector2, defender_stick: Vector2) -> void:
+	_elapsed_frames += 1.0
+	var shrink: float = SHRINK_DEG_PER_FRAME if defender_stamina > 0.0 else SHRINK_EMPTY_DEG_PER_FRAME
+	attacker_bar_width_deg = maxf(MIN_ATTACK_WIDTH_DEG, attacker_bar_width_deg - shrink)
+	attacker_angle_deg = _move_bar(
+		_attacker, attacker_angle_deg, attacker_stick, attacker_speed(), attacker_accel_frames(),
+		ATTACK_ACCEL_FRAMES
+	)
+	_slow = _caught_slow()
+	defender_angle_deg = _move_bar(
+		_defender, defender_angle_deg, defender_stick, defender_speed(), DEFEND_ACCEL_FRAMES,
+		DEFEND_ACCEL_FRAMES
+	)
+	_accumulate(overlap_fraction())
+	meter = clampf(float(int(attack_total - defense_total)), -METER_LIMIT, METER_LIMIT)
+	if absf(meter) >= METER_LIMIT:
+		active = false
+
+
+func attacker_speed() -> float:
+	## 0x82cf5b58: degrees per frame; a wide arc moves slower.
+	var wide: float = clampf(
+		(attacker_bar_width_deg - MIN_START_WIDTH_DEG) / (MAX_ATTACK_WIDTH_DEG - MIN_START_WIDTH_DEG),
+		0.0, 1.0
+	)
+	return (
+		ATTACK_SPEED_BASE + attacker_stamina * ATTACK_SPEED_STAMINA
+		+ attacker_level * ATTACK_SPEED_LEVEL
+		+ lerpf(ATTACK_SPEED_NARROW, ATTACK_SPEED_WIDE, wide)
+	)
+
+
+func attacker_accel_frames() -> float:
+	## 0x82cf55f0: reversal sluggishness grows with the arc (0 = instant).
+	var frames: float = (
+		(attacker_bar_width_deg - ATTACK_ACCEL_MIN_WIDTH)
+		/ (MAX_ATTACK_WIDTH_DEG - ATTACK_ACCEL_MIN_WIDTH) * ATTACK_ACCEL_FRAMES
+	)
+	return frames if frames >= 1.0 else 0.0
+
+
+func defender_speed() -> float:
+	## 0x82cf7bd8: fresher and better defenders move faster; caught, much slower.
+	var speed: float = (
+		DEFEND_SPEED_BASE + defender_stamina * DEFEND_SPEED_STAMINA
+		+ defender_level * DEFEND_SPEED_LEVEL + _slow
+	)
+	return maxf(0.0, speed)
+
+
+func _caught_slow() -> float:
+	if overlap_fraction() <= CAUGHT_OVERLAP:
+		_caught_frames = 0.0
+		return 0.0
+	var slow: float = (
+		CAUGHT_SLOW + (attacker_level - defender_level) * CAUGHT_SLOW_LEVEL_GAP
+		+ CAUGHT_SLOW_RANK * technique_rank
+	)
+	slow = clampf(slow, CAUGHT_SLOW_MAX, CAUGHT_SLOW)
+	if _caught_frames > CAUGHT_GRACE_FRAMES:
+		slow = minf(0.0, CAUGHT_RECOVERY * (_caught_frames - CAUGHT_GRACE_FRAMES) + slow)
+	_caught_frames += 1.0
+	return slow
+
+
+func _accumulate(fraction: float) -> void:
+	## 0x82cf7898 while the arcs overlap, 0x82cf79f8 while they are apart.
+	if fraction > 0.0:
+		_free_frames = 0.0
+		var gain: float = GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction
+		attack_total += (
+			GAIN_BASE * gain + _elapsed_frames * GAIN_PER_ELAPSED_FRAME
+			+ attacker_level * GAIN_LEVEL * gain
+		)
+		return
+	var regain: float = REGAIN_MIN + (REGAIN_MAX - REGAIN_MIN) * (_free_frames / REGAIN_RAMP_FRAMES)
+	defense_total += REGAIN_BASE * regain + defender_level * REGAIN_LEVEL * regain
+	_free_frames = minf(_free_frames + 1.0, REGAIN_RAMP_FRAMES)
+
+
+static func _move_bar(
+	bar: BarMotion, angle: float, stick: Vector2, speed: float, accel_frames: float,
+	snap_frames: float
+) -> float:
+	## 0x82cf55f0 / 0x82cf58c0: chase the stick angle; reversing decelerates over
+	## `accel_frames`; after `snap_frames` in one direction the bar may overshoot.
+	var target: float = fposmod(rad_to_deg(atan2(stick.y, stick.x)), 360.0)
+	var offset: float = wrapf(target - angle, -180.0, 180.0)
+	var step: float = speed / accel_frames if accel_frames > 0.0 else INF
+	if stick.length() + 0.000001 < STICK_DEADZONE:
+		bar.velocity = 0.0 if absf(bar.velocity) <= step else bar.velocity - signf(bar.velocity) * step
+	elif offset > 0.0:
+		var keep: bool = accel_frames == 0.0 or bar.direction == DIR_POSITIVE
+		bar.velocity = speed if keep else bar.velocity + step
+	elif offset < 0.0:
+		var keep_back: bool = accel_frames == 0.0 or bar.direction == DIR_NEGATIVE
+		bar.velocity = -speed if keep_back else bar.velocity - step
+	var previous: int = bar.direction
+	bar.direction = DIR_NONE if bar.velocity == 0.0 else (DIR_POSITIVE if bar.velocity > 0.0 else DIR_NEGATIVE)
+	bar.same_direction_frames = bar.same_direction_frames + 1.0 if previous == bar.direction else 0.0
+	var may_snap: bool = accel_frames == 0.0 or bar.direction == DIR_NONE or bar.same_direction_frames <= snap_frames
+	var overshoots: bool = (offset > 0.0 and offset < bar.velocity) or (offset < 0.0 and bar.velocity < offset)
+	if may_snap and overshoots:
+		bar.velocity = 0.0
+		bar.direction = DIR_NONE
+		return target
+	return fposmod(angle + bar.velocity, 360.0)
 
 
 func overlap_fraction() -> float:
@@ -71,9 +284,9 @@ func overlap_fraction() -> float:
 	if smaller_width <= 0.0:
 		return 0.0
 	var distance: float = absf(wrapf(attacker_angle_deg - defender_angle_deg, -180.0, 180.0))
-	var start: float = maxf(-attacker_bar_width_deg * 0.5, distance - defender_bar_width_deg * 0.5)
+	var start_deg: float = maxf(-attacker_bar_width_deg * 0.5, distance - defender_bar_width_deg * 0.5)
 	var finish: float = minf(attacker_bar_width_deg * 0.5, distance + defender_bar_width_deg * 0.5)
-	return clampf((finish - start) / smaller_width, 0.0, 1.0)
+	return clampf((finish - start_deg) / smaller_width, 0.0, 1.0)
 
 
 func is_overlapping() -> bool:

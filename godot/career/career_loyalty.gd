@@ -69,10 +69,10 @@ static func switch_gym(state: CareerState, target_gym: String) -> bool:
 		state.creonte_flag = true
 		state.creonte_months = 0
 		state.creonte_big_events = 0
-		state.post("bjj_heroes", "CREONTE? The Free Agent switches teams again. The community is not happy.", -150)
+		state.post("bjj_heroes", "CREONTE? %s switches teams again. The community is not happy." % state.athlete_label(), -150)
 		state.hype = maxi(0, state.hype - 150)
 	else:
-		state.post("graciemag", "New flag: the Free Agent joins %s." % CareerCatalog.gym(target_gym)["name"], 50)
+		state.post("graciemag", "New flag: %s joins %s." % [state.athlete_label(), CareerCatalog.gym(target_gym)["name"]], 50)
 	return tagged
 
 

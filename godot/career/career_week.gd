@@ -4,10 +4,16 @@ extends RefCounted
 ## - three action blocks per week; each costs/gives cash, weekly energy,
 ##   monthly fatigue, skill points (to the CafProfile) and hype;
 ## - weekly energy refills every week; fatigue accumulates over the month;
+##   the planned blocks spend it as they are slotted (planned_energy, shown in
+##   the header) and run_week deducts it before the refill (operator,
+##   30/11/2026: "a energy nunca é gasta");
 ## - week 4 closes the month: living cost + gym fee (none while teaching),
-##   sponsors and instructional royalties credited; a negative balance is
-##   debt and blocks Open entries and physio; fatigue above 60 carries over
-##   (overtraining); month 12 pays the IBJJF ranking prizes;
+##   sponsors and instructional royalties credited; the classes the athlete
+##   teaches pay the fixed costs plus COACHING_MARGIN, so money always grows
+##   and never goes below zero (operator, 30/11/2026: "dinheiro não pode
+##   ficar no negativo, e tem que aumentar"; before, a new fighter who only
+##   trained fell $350 into debt in the first month); fatigue above 60 carries
+##   over (overtraining); month 12 pays the IBJJF ranking prizes;
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
 ##   80+ -25% (+ camp injury risk), budget travel another -15%.
 ## - skill points (operator, 30/11/2026: harder to raise the overall): drills
@@ -22,6 +28,9 @@ const HIGH_FATIGUE: int = 75
 const INJURY_FATIGUE: int = 80
 const TEACHING_MARK: String = "teaching"
 const OVERTRAINED_SP_SCALE: float = 0.5
+## What a month of teaching classes leaves after living cost and gym fee.
+const COACHING_MARGIN: int = 200
+const COACHING_LINE: String = "CLASSES YOU TEACH"
 
 
 class Delta:
@@ -99,7 +108,7 @@ static func planned_energy(state: CareerState, skip_slot: int = -1) -> int:
 		if index == skip_slot or state.slots[index].is_empty():
 			continue
 		energy += int(CareerCatalog.action(state.slots[index]).get("energy", 0))
-	return mini(energy, 100)
+	return mini(energy, CareerState.FULL_ENERGY)
 
 
 static func assign(state: CareerState, slot: int, action_id: String) -> bool:
@@ -144,7 +153,8 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 			}
 		)
 		state.post("bjj_fanatics", "New instructional out now on BJJ Fanatics.", total.hype)
-	state.cash += total.cash
+	state.cash = maxi(0, state.cash + total.cash)
+	state.weekly_energy = clampi(state.weekly_energy + total.energy, 0, CareerState.FULL_ENERGY)
 	state.monthly_fatigue = clampi(state.monthly_fatigue + total.fatigue, 0, 100)
 	state.hype = clampi(state.hype + total.hype, 0, 10000)
 	if profile != null:
@@ -175,7 +185,7 @@ static func advance_week(state: CareerState, profile: CafProfile) -> MonthReport
 	state.slots = PackedStringArray(["", "", ""])
 	if state.teaching_at_gym:
 		state.slots[0] = TEACHING_MARK
-	state.weekly_energy = 100
+	state.weekly_energy = CareerState.FULL_ENERGY
 	_expire_invites(state)
 	if state.week < 4:
 		state.week += 1
@@ -220,6 +230,7 @@ static func month_forecast(state: CareerState) -> MonthReport:
 	report.expenses["LIVING COST"] = living_cost(state)
 	if not state.teaching_at_gym:
 		report.expenses["GYM FEE"] = int(state.gym()["cost"])
+	report.income[COACHING_LINE] = coaching_income(state)
 	for slot: String in state.sponsors:
 		var entry: Dictionary = CareerCatalog.sponsor(str(state.sponsors[slot]["id"]))
 		if int(entry.get("monthly", 0)) > 0:
@@ -230,6 +241,11 @@ static func month_forecast(state: CareerState) -> MonthReport:
 	if royalties > 0:
 		report.income["INSTRUCTIONAL ROYALTIES"] = royalties
 	return report
+
+
+static func coaching_income(state: CareerState) -> int:
+	## Fixed costs plus COACHING_MARGIN. Example: hometown gym -> 850 + 100 + 200.
+	return fixed_cost(state) + COACHING_MARGIN
 
 
 static func forecast_net(report: MonthReport) -> int:
@@ -271,7 +287,7 @@ static func _pay_season(state: CareerState, profile: CafProfile, report: MonthRe
 		report.income["IBJJF RANKING #%d PRIZE" % report.ranking_position] = report.season_prize
 		state.post(
 			"flo_news",
-			"Season closes: IBJJF No-Gi ranking #%d for the Free Agent." % report.ranking_position,
+			"Season closes: IBJJF No-Gi ranking #%d for %s." % [report.ranking_position, state.athlete_label()],
 			300
 		)
 
@@ -283,8 +299,8 @@ static func _settle(state: CareerState, report: MonthReport) -> void:
 		income += amount
 	for amount: int in report.expenses.values():
 		expenses += amount
-	state.cash += income - expenses
-	state.debt = maxi(0, -state.cash)
+	state.cash = maxi(0, state.cash + income - expenses)
+	state.debt = 0
 	report.balance = state.cash
 	var fatigue: int = (
 		state.monthly_fatigue - 10
@@ -303,7 +319,8 @@ static func _has_perk(state: CareerState, perk: String) -> bool:
 
 
 static func in_debt(state: CareerState) -> bool:
-	return state.cash < 0
+	## Always false now that cash cannot go below zero (kept for old saves).
+	return state.cash < 0 or state.debt > 0
 
 
 static func fatigue_factor(fatigue: int) -> float:

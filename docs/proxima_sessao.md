@@ -1,3 +1,63 @@
+# Retomada — vermelho de costas no em pé, dinheiro e nome do CAF (30/11/2026, noite, 3)
+
+- **Vermelho de costas antes de atacar em pé (achado e corrigido).** Um ataque
+  em pé do vermelho toca o vermelho na trilha A e o azul na B. Quando o golpe
+  voltava ao em pé com as trilhas trocadas (saída da chave de pé `KJ030`;
+  antes, soltar o single leg `EL700`), `StandingLocomotion._face_opponent`,
+  que soma 180° ao vermelho por supor que ele está na trilha B, girava o
+  vermelho de costas em 1,5 s (de 1,00 para −0,90). `_enter_idle_state("NEUTRAL")`
+  agora volta o par para azul A / vermelho B. Teste em
+  `run_body_lock_tests.gd`. O print do card do UFC BJJ no Showcase mostra esse
+  estado e deve ser recapturado.
+- **Dinheiro da carreira:** renda das aulas (`CLASSES YOU TEACH` = custo de
+  vida + academia + $200), saldo nunca abaixo de zero, sem dívida.
+- **"Free Agent" → nome do CAF** em notícias, manchetes e status.
+- Chave de pé a partir do clinch: `CE800`/`CE810` testados; `13131` (costas em
+  pé → kneebar, `inverts_role`) exportado em `leg_locks` e ligado como `sub_alt`
+  de quem está na frente (`BOTTOM_TRANSITIONS["CLINCH_BACK"]`): a trilha B do
+  clipe termina exatamente na trilha A do `LA000` (0,00 m).
+- Card do UFC BJJ no Showcase recapturado offscreen (Xvfb, renderizador de
+  compatibilidade), com os dois de perfil se encarando.
+
+---
+
+# Retomada — pegadas presas e cápsulas por corpo (30/11/2026, noite, 2)
+
+O operador descartou o modo 30 FPS e pediu para melhorar o que der nos corpos
+entrelaçados. Feito: IK de pegada do original (eventos 225/226 + pontos de
+`sys/cost`) e raios de contato proporcionais ao físico/altura do CAF. Depois: sem corte de
+distância na pegada (o original não tem), e isenção de colisão por par de
+grupos (evento 253 `{a, b}`, `ContactPairs`).
+[desempenho_corpos.md](desempenho_corpos.md#décima-primeira-rodada-30112026-pegadas-presas-como-no-original).
+**Falta o operador ver no Windows.**
+
+---
+
+# Retomada — single leg fora, minigame e IA pelo original, anúncio pela pegada (30/11/2026, noite)
+
+Checkpoint mais recente; as seções abaixo são históricas. Pedidos do operador
+(com "não invente nada, descubra via REA"):
+
+1. **Single leg removido** (entrada, estado e quedas). Cinturada continua pela
+   dupla esgrima. [single_leg_cinturada.md](single_leg_cinturada.md).
+2. **Dificuldade:** as constantes do minigame vêm de `sys/prtb` pelo
+   carregador `0x82edc01c` (antes tidas como desconhecidas). `SubmissionOctagon`
+   usa a matemática original (barras, velocidades, medidor).
+   [finalizacoes.md](finalizacoes.md#matemática-original-do-minigame-30112026).
+   IA: sem a escala de bloqueio por nível que não existe no `TRB_Ctr`; por cima
+   em posição dominante só finaliza ou avança (adaptação, documentada).
+   [ia_oponente.md](ia_oponente.md#dificuldade-30112026).
+3. **Anúncio:** lutadores no `JB050_00` (braços soltos), cada um onde o pulso
+   pendente encontra a palma do juiz na pegada do `JA408`; Events Showcase volta
+   ao menu sozinho. Lacuna: como o original ergue o braço do vencedor.
+   [cerimonia_pos_luta.md](cerimonia_pos_luta.md#espaçamento-pela-pegada-do-ja408-e-volta-ao-menu-30112026).
+4. **Contatos:** isenção de colisão por membro pela tabela `0x83334158`.
+   [desempenho_corpos.md](desempenho_corpos.md).
+
+**Falta o operador ver no Windows.**
+
+---
+
 # Retomada — ADCC World Championship (30/11/2026)
 
 Checkpoint mais recente; as seções abaixo são históricas. Continua a sessão

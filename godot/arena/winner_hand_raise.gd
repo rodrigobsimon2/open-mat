@@ -199,15 +199,13 @@ func update(clip_time: float) -> void:
 
 
 func _stay_in_line() -> void:
-	## Keep the animated referee centered on the fighters. Referencing the
-	## previous idle pose preserved its lateral root offset during the gesture.
+	## Keep the referee's root where the line-up put him: the fighters stand on
+	## his palms at the grip (BoutCeremony._held_spot), so neither the clip's
+	## 0.52 m step nor its sway may carry him away from them.
 	var lineup: Node3D = _referee_rig.get_parent_node_3d()
-	var winner_root: Vector3 = _holds[0].fighter.get_bip_world_position()
-	var loser_root: Vector3 = _holds[1].fighter.get_bip_world_position()
-	var middle: Vector3 = lineup.to_local(winner_root.lerp(loser_root, 0.5))
 	var root: Vector3 = lineup.to_local(_referee_rig.get_bip_world_position())
 	var animated_offset: Vector3 = root - _referee_rig.position
-	_referee_rig.position = Vector3(middle.x - animated_offset.x, 0.0, -animated_offset.z)
+	_referee_rig.position = Vector3(-animated_offset.x, 0.0, -animated_offset.z)
 
 
 func holding() -> bool:

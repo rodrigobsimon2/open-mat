@@ -91,3 +91,44 @@ reinício, bloqueio de teclado, HUD, treino defensivo e resultados atingíveis c
 
 Validação humana pendente: visibilidade do octógono, leitura das barras,
 controle DualSense, ritmo da disputa e adequação dos pesos para no-gi.
+
+## Matemática original do minigame (30/11/2026)
+
+Reclamação do operador: finalizações, passagens e gasto de energia "muito
+fáceis"; "chego no final e finalizo sempre".
+
+**Achado:** as constantes que este documento dava como "zeradas, carregadas em
+execução" (`0x8333b7xx`/`0x8333b9xx`) são parâmetros de `sys/prtb` copiados
+pelo carregador `0x82edc01c`. Tabela decodificada e scripts em
+`analysis/grappling_tables/prtb_params/`. Recortes REA (Xenon):
+`sub_meter_announce_probe` (`ev_0b295fd6…`) e `sub_meter2_probe`
+(`ev_47219e1a…`), mais os já existentes `sub_octagon_math_probe` e
+`submission_octagon_probe`.
+
+| Função | O que faz (valores de `sys/prtb`) |
+| --- | --- |
+| `0x82cf4810` | início: atacante a 270°, defensor a 90° (`N418`); barra do defensor 75° (`N415`); barra do atacante = 10·rank + 70·fôlego próprio + 60·(1 − fôlego do alvo) + 1,5·(nível − nível do alvo), presa em 80–130° (`N425`) |
+| `0x82e341e8` | por quadro: encolhe a barra do atacante 0,123°/quadro (0,12 com o alvo sem fôlego, `N426`) até 13° |
+| `0x82cf5b58` | velocidade do atacante = 1,75 + 0,6·fôlego + 0,006·nível + 0,55 (barra ≤ 80°) a −0,1 (130°) °/quadro (`N419`) |
+| `0x82cf7bd8` | velocidade do defensor = 2,15 + 0,65·fôlego + 0,008·nível (`N420`); pego (sobreposição > 5 %), −1,7 a −1,85 °/quadro, recuperando 0,0125/quadro depois de 40 quadros (`N433`) |
+| `0x82cf55f0`/`0x82cf58c0` | a barra persegue o ângulo do RS (zona morta 0,7); inverter o sentido desacelera em 30·(largura−16)/114 quadros (atacante) ou 10 (defensor) |
+| `0x82cf7898` | sobrepostas: ganho 0,01→0,17 por quadro conforme a sobreposição, × (1,05 + 0,012·nível) + 0,0002 × quadros decorridos (`N416`, `N405`) |
+| `0x82cf79f8` | separadas: o defensor recupera 0,175→0,21 por quadro (rampa de 40 quadros) × (1 + 0,012·nível) (`N417`, `N405`) |
+| `0x82cf45c0` | medidor = int(soma do atacante − soma do defensor), ±100 encerra |
+
+**Aplicado:** `SubmissionOctagon` reescrito com esses valores, quadro a quadro
+a 60 Hz (acumulador; o resultado não depende da taxa de quadros). Nível do
+atacante = `submission_offense`, do defensor = `submission_defense` (bytes
+`+0xdc4`/`+0xdc5` no original; leitura). O adversário de treino vê a barra do
+jogador com o atraso `ReactSway(4)` do `GrdAction.lua` (4–8 quadros) e foge
+dela ou a persegue: só o atraso é original.
+
+Simulado (atacante perseguindo perfeitamente): defensor descansado que reage
+em 0–10 quadros escapa em 4–5 s; defensor com 10 % de fôlego e reação de 20
+quadros é finalizado em 10–13 s. Antes, a IA era finalizada sempre em ~7 s.
+
+**Lacunas:** coeficientes por técnica da tabela `0x83576fd8` (campo 0x1f,
+`0x82cf35d8`), viés de abertura de `0x82cf3ff8` e os bônus por tipo de
+finalização (`N421`–`N428`) não entram (0). O gasto de estamina durante a
+chave continua o do protótipo. Como a CPU original move o RS no minigame não
+foi decodificado.

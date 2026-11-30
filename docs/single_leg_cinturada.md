@@ -1,5 +1,11 @@
 # Single leg e cinturada (body lock) — 24/11/2026
 
+> **30/11/2026: single leg removido** a pedido do operador ("tem causado bastante
+> bug"): saem a entrada em pé (`EL000`), o estado `CLINCH_SINGLELEG` e as quedas
+> `63100`/`63102`/`EL402`/`EL700`. A cinturada fica, vinda da dupla esgrima
+> (`CD501`, original). Testes: `godot/tests/run_body_lock_tests.gd`. O texto
+> abaixo é histórico.
+
 Pedido do operador: single leg sem grade; no single leg, R1+RS vai para a
 cinturada.
 

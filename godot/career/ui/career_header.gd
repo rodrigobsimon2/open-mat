@@ -169,7 +169,7 @@ func refresh(state: CareerState, active_tab: int) -> void:
 		ovr_label.text = str(session.overall())
 	cash_label.text = CareerStyle.money(state.cash) if state.debt <= 0 else "-%s" % CareerStyle.money(state.debt)
 	cash_label.add_theme_color_override("font_color", CareerFifa.GRAPHITE if state.debt <= 0 else CareerFifa.CRIMSON)
-	energy_label.text = str(state.weekly_energy)
+	energy_label.text = str(CareerWeek.planned_energy(state))  # what the planned blocks leave
 	hype_label.text = _thousands(state.hype)
 	for index: int in range(tab_plates.size()):
 		var on: bool = index == active_tab

@@ -1,0 +1,11 @@
+{
+  "scope": "SUBMIT_LINEAR meter accumulators",
+  "carrier_sha256": "d6964b7ddbb55cc94cfaa51af00cac8a43f834a614b92d1f6f6c3c1a8e7b23a9",
+  "language": "PowerPC:BE:64:Xenon",
+  "capture_evidence_id": "ev_47219e1a1f8bc1721b69280d116d92f3e35d7a1a40f767e013f8a47b0dc9b37a",
+  "observations": {
+    "0x82cf7898": "overlap f>0: g = 0.01 + 0.16 f; +0x38 += (param 0x293 1.05 + tbl) g + elapsed_frames*0.0002; +0x3c += (level + x) (param 0x295 0.012 + tbl) g",
+    "0x82cf79f8": "no overlap: h = 0.175 + 0.035 t/40 (t frames apart, cap 40); +0x54 += (param 0x294 1.0 + tbl) h; +0x58 += (x + level) (param 0x296 0.012 + tbl) h",
+    "vtable": "0x82143d4c +4 -> 0x82cf7898, +8 -> 0x82cf79f8 (derived 0x82143e28 stubs branch to them)"
+  }
+}

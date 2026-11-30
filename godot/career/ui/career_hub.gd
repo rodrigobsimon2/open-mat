@@ -181,6 +181,7 @@ func switch_tab(index: int) -> void:
 	fight_day.visible = false
 	for tab_index: int in range(tabs.size()):
 		tabs[tab_index].visible = tab_index == active_tab
+	tabs[active_tab].entered()
 	refresh_all()
 	tabs[active_tab].focus_default()
 
@@ -333,6 +334,12 @@ func close_fight_day() -> void:
 
 func step_on_the_mat() -> void:
 	## Loading screen, then the arena (CareerBoutExit brings the result back).
+	## The STEP ON THE MAT button loses focus: kept, it framed the FocusRing over
+	## the loading screen and every ✕ restarted the bar (operator, 30/11/2026).
+	if loading != null:
+		return
+	get_viewport().gui_release_focus()
+	content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	loading = CareerLoading.create(session)
 	add_child(loading)
 	_loading_time = 0.0

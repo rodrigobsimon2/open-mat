@@ -220,6 +220,40 @@ func _test_showcase() -> void:
 	await process_frame
 
 
+func _check_call_plate(arena: GrapplingArena, bout: BoutDirector, hud: AdccScoreboardHud) -> void:
+	_expect(not hud.call_plate.visible, "no call plate while nothing was called")
+	bout.adcc.cards[1].points += 2
+	bout.adcc._call("+2  ·  TAKEDOWN", 1)
+	hud.refresh(bout, 0.0)
+	_expect(
+		hud.call_plate.visible and hud.call_label.text.begins_with(arena.red_name.to_upper())
+		and hud.call_accent.color.r > hud.call_accent.color.b,
+		"a call sits on a plate, led by the scorer's name in their corner colour"
+	)
+	_expect(
+		hud.call_plate.position.y + hud.call_plate.size.y < hud.phase_label.position.y,
+		"call plate clears the stage tab"
+	)
+	hud.refresh(bout, AdccScoreboardHud.CALL_SECONDS + 0.1)
+	_expect(not hud.call_plate.visible, "the call plate leaves after its time")
+	bout.result = {"winner": 1, "kind": "submission", "round": 1, "time": 31.0}
+	bout.phase = BoutDirector.Phase.OVER
+	hud.refresh(bout, 0.0)
+	_expect(
+		hud.call_label.text == "%s WINS BY SUBMISSION  ·  0:31" % arena.red_name.to_upper()
+		and hud.phase_label.text == "FINAL",
+		"result names the winner without a round number; the stage tab reads FINAL"
+	)
+	bout.result = {"winner": 1, "kind": "points", "round": 2}
+	_expect(
+		AdccScoreboardHud.result_line(bout, hud.names).ends_with("ON POINTS  ·  2–0"),
+		"points result shows the winner's score first"
+	)
+	bout.adcc.cards[1].points -= 2
+	bout.result = {}
+	bout.phase = BoutDirector.Phase.ROUND
+
+
 func _test_arena() -> void:
 	var arena: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate()
 	arena.ruleset = BoutRules.ADCC_TRIALS + BoutRules.ADCC_FINAL_SUFFIX
@@ -240,6 +274,7 @@ func _test_arena() -> void:
 		hud.red.name_label.text == arena.red_name.to_upper() and hud.blue.flag.texture != null,
 		"red on left, blue flag"
 	)
+	_check_call_plate(arena, bout, hud)
 	var venue: AdccArenaVenue = arena.get_node("ArenaADCCTrials")
 	var marks: Node = venue.get_node("Geometry_Static/MatIsland/MatDecals")
 	var active: Marker3D = venue.get_node("Geometry_Static/MatIsland/ActiveMat_Marker")

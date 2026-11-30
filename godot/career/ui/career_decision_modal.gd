@@ -3,7 +3,12 @@ extends CareerModal
 ## Quick decision card of an invite (spec "composicao" §3.5): outlet logo,
 ## title, description, deadline and two answers — ✕ the first (HUMBLE /
 ## ACCEPT / SIGN), □ the second (TRASH TALK / DECLINE).
+## Sponsor offers show a handshake (operator, 30/11/2026); the other invites
+## keep the phone.
 ## Example: hub.open_modal(CareerDecisionModal.create(hub, invite))
+
+const PHONE_PHOTO: String = "modal-phone.jpg"
+const SPONSOR_PHOTO: String = "sponsor-handshake.jpg"
 
 var invite: Dictionary
 
@@ -11,7 +16,15 @@ var invite: Dictionary
 static func create(owner_hub: CareerHub, entry: Dictionary) -> CareerDecisionModal:
 	var modal: CareerDecisionModal = CareerDecisionModal.new()
 	modal.invite = entry
-	modal.setup(owner_hub, str(entry["title"]).to_upper(), 820.0, CareerStyle.BLUE, "modal-phone.jpg")
+	var sponsor: bool = str(entry.get("kind", "")) == "sponsor"
+	modal.setup(
+		owner_hub,
+		str(entry["title"]).to_upper(),
+		820.0,
+		CareerStyle.BLUE,
+		SPONSOR_PHOTO if sponsor else PHONE_PHOTO,
+		Vector2(0.5, 0.5) if sponsor else Vector2(0.5, 0.45)
+	)
 	return modal
 
 

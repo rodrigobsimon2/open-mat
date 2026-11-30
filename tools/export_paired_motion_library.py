@@ -35,8 +35,10 @@ from tools.ycx_reader import extract_pac_entry
 # hook (both start standing; DB25x/59001 start with a fighter already down).
 # L{A,P,Q,R}000 hold idle, 020 tapout, 040 release, 060 chain to sibling lock;
 # KJ020 tapout, KJ030 escape, KJ060 chain to kneebar (KJ000 is in the GLB).
+# 13131: CLINCH_BACK -> SUBMIT_LINEAR_HOLD_KNEEBAR (inverts_role), the third
+# original leg lock entry from a clinch (operator 30/11/2026).
 LEG_LOCK_CLIPS: tuple[str, ...] = (
-    "HA250_00", "HA253_00", "HA254_00", "HA255_00",
+    "HA250_00", "HA253_00", "HA254_00", "HA255_00", "13131_00",
     "59000_00", "KJ020_00", "KJ030_00", "KJ060_00",
     "LA000_00", "LA020_00", "LA040_00", "LA060_00",
     "LP000_00", "LP020_00", "LP040_00", "LP060_00",

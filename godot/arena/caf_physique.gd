@@ -17,6 +17,11 @@ const GRID_CELLS: int = 40
 const GRID_STEP: float = 2.5
 const CM_TO_M: float = 0.01
 const ORIGINAL_BINDS_META: StringName = &"caf_original_binds"
+## Bone -> how much thicker this body is than the default one (grid centre,
+## 185 cm), read by the contact capsules (SegmentContact.radius_scale).
+const CONTACT_SCALE_META: StringName = &"caf_contact_scale"
+const REFERENCE_CELL_VALUE: float = 50.0
+const REFERENCE_HEIGHT_CM: int = 185
 
 static var _table: Dictionary = {}
 
@@ -108,10 +113,28 @@ static func apply(rig: FighterRig, x: float, y: float, height_cm: int) -> int:
 	if model != null:
 		model.scale = Vector3.ONE * height_scale(height_cm)
 	var by_bone: Dictionary = slot_transforms(x, y)
+	rig.set_meta(CONTACT_SCALE_META, contact_scales(x, y, height_cm))
 	var changed: int = 0
 	for mesh: MeshInstance3D in _skinned_meshes(rig):
 		changed += _reshape_skin(mesh, rig.skeleton, by_bone)
 	return changed
+
+
+static func contact_scales(x: float, y: float, height_cm: int) -> Dictionary:
+	## Bone -> cross-section scale of this body over the default body: the
+	## slot's Y/Z scale (0x827eb6a8) times the height scale (0x827e85b8).
+	## Example: contact_scales(50.0, 50.0, 185)["Bip L Thigh"] -> 1.0
+	var reference: Dictionary = slot_transforms(REFERENCE_CELL_VALUE, REFERENCE_CELL_VALUE)
+	var height: float = height_scale(height_cm) / height_scale(REFERENCE_HEIGHT_CM)
+	var shaped: Dictionary = slot_transforms(x, y)
+	var scales: Dictionary = {}
+	for bone: String in shaped.keys():
+		var body: Vector3 = (shaped[bone] as Transform3D).basis.get_scale()
+		var base: Vector3 = (reference[bone] as Transform3D).basis.get_scale()
+		var across: float = absf(body.y) + absf(body.z)
+		var base_across: float = absf(base.y) + absf(base.z)
+		scales[bone] = (across / base_across if base_across > 0.0001 else 1.0) * height
+	return scales
 
 
 static func _skinned_meshes(root: Node) -> Array[MeshInstance3D]:

@@ -7,7 +7,8 @@ extends CareerModal
 ## - the seven days light up one by one (blocks: MON–TUE, WED–THU, FRI–SAT,
 ##   SUNDAY rest), each finished block logs what it gave;
 ## - cash, hype, fatigue and skill points count from the old values to the
-##   new ones while the days run;
+##   new ones while the days run, and energy drains as the blocks spend it
+##   (it refills for the next week);
 ## - at the end, WEEK COMPLETE with what reached the inbox, injuries and the
 ##   new date. ✕ skips the playback, then continues (the month-end report
 ##   follows when the week closed the month).
@@ -19,6 +20,10 @@ const DAYS: PackedStringArray = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"
 const SLOT_DAYS: Array = [[0, 1], [2, 3], [4, 5]]
 const WIDTH: float = 1400.0
 const LOG_COLOR: Color = Color(0.86, 0.89, 0.95)
+## Operator's photo for the camp/week sim (30/11/2026): athletes sitting on the
+## mat between rounds; the focal point keeps their faces in the strip.
+const PHOTO: String = "camp-week-sim.jpg"
+const PHOTO_FOCAL: Vector2 = Vector2(0.5, 0.36)
 
 
 class Snapshot:
@@ -29,6 +34,9 @@ class Snapshot:
 	var cash: int = 0
 	var hype: int = 0
 	var fatigue: int = 0
+	## Energy at the start of the week and what the planned blocks leave.
+	var energy: int = 0
+	var energy_left: int = 0
 	var skill_points: int = 0
 	var feed_size: int = 0
 	var invites: int = 0
@@ -44,6 +52,8 @@ class Snapshot:
 		shot.cash = state.cash
 		shot.hype = state.hype
 		shot.fatigue = state.monthly_fatigue
+		shot.energy = state.weekly_energy
+		shot.energy_left = CareerWeek.planned_energy(state)
 		shot.skill_points = session.profile.skill_points
 		shot.feed_size = state.feed.size()
 		shot.invites = state.invites.size()
@@ -96,7 +106,9 @@ static func create(owner_hub: CareerHub, snapshot: Snapshot, month_report: Caree
 	modal.before = snapshot
 	modal.report = month_report
 	modal.closable = false
-	modal.setup(owner_hub, "SIMULATING · %s" % snapshot.label, WIDTH, CareerFifa.RED, "pawel-training.jpg")
+	modal.setup(
+		owner_hub, "SIMULATING · %s" % snapshot.label, WIDTH, CareerFifa.RED, PHOTO, PHOTO_FOCAL
+	)
 	return modal
 
 
@@ -162,6 +174,7 @@ func _counter_column() -> Control:
 	for row: Array in [
 		["cash", "CASH", before.cash, state.cash],
 		["hype", "HYPE", before.hype, state.hype],
+		["energy", "ENERGY", before.energy, before.energy_left],
 		["fatigue", "FATIGUE", before.fatigue, state.monthly_fatigue],
 		["sp", "SKILL POINTS", before.skill_points, hub.session.profile.skill_points],
 	]:
@@ -257,6 +270,8 @@ static func news(snapshot: Snapshot, session: CareerSession) -> PackedStringArra
 		out.append("⚠ Training injury: book physio before your next event")
 	elif snapshot.injured and not state.injured:
 		out.append("Injury cleared")
+	if snapshot.energy_left < CareerState.FULL_ENERGY:
+		out.append("Energy back to %d for the new week" % CareerState.FULL_ENERGY)
 	if state.month != snapshot.month:
 		out.append("Month closed: see the month-end report")
 	return out

@@ -88,7 +88,7 @@ func _test_live_bout_finish() -> void:
 		arena._enter_idle_state(state)
 		arena.contest = SubmissionContest.new(arena.submission_minigame, arena.attributes_a, arena.attributes_b, arena.state_machine.stamina_a, arena.state_machine.stamina_b)
 		arena.contest.begin()
-		arena.submission_minigame.meter = 99.9
+		arena.submission_minigame.attack_total = 99.9  # meter = int(attack - defense totals), 0x82cf45c0
 		arena.submission_minigame.attacker_angle_deg = 0.0
 		arena.submission_minigame.defender_angle_deg = 0.0
 		arena._advance_submission(0.1)

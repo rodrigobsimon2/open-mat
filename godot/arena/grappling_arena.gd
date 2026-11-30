@@ -672,6 +672,12 @@ func _enter_idle_state(new_state: String) -> void:
 	if new_state == "NEUTRAL":
 		# AA000_00 places Fighter B exactly 1.0 m ahead; footwork offsets start from there.
 		stand_dist_m = 1.0
+		# Standing is symmetric and the footwork expects Blue on track A, Red on
+		# B (StandingLocomotion turns Red by 180 deg). A Red standing attack plays
+		# Red on A; when it came back to standing with the tracks still swapped
+		# (leg lock escape KJ030, single leg release EL700), the footwork turned
+		# Red's back to Blue before his next attack (operator 30/11/2026).
+		blue_track = "A"
 	_play_paired_aligned(idle_base, true, false, blue_track)
 
 

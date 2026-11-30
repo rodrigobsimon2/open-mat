@@ -1,15 +1,21 @@
 class_name CareerCalendarTab
 extends CareerTab
 ## CALENDAR (spec v2 §3.3 / UX §2.3), 66% | 34%:
-## - the month as a FIFA 21 grid of 7 x 4 days on the blue-purple panel: rest
-##   days (Sundays) neon green, camp days dark, event days blue with a cyan
-##   border. The career runs a week at a time, so an event of week n sits on
-##   that week's Saturday (CareerCalendar.CareerEvent.week);
+## - the month as a FIFA 21 grid of 7 x 4 days on a graphite panel: camp days
+##   dark slate, rest days (Sundays) deep green with a neon caption, event days
+##   light plates with the org's logo and a strip in its colour (operator,
+##   30/11/2026: the blue cells fought the IBJJF and ADCC logos, and the UFC
+##   BJJ mark uses its light-plate variant). The career runs a week at a time,
+##   so an event of week n sits on that week's Saturday (CareerEvent.week);
 ## - the inspector: the hero picture, the organization badge, DIVISION,
 ##   RULESET, ENTRY / PURSE and STATUS of the day under the cursor, and the
 ##   REGISTER / UNREGISTER call. ✕ on an event registers (away events ask for
 ##   the travel, CareerTravelModal) or unregisters; L2 / R2 change the month.
-## Event and camp photographs follow the selected day. Example: calendar.month_step(1)
+## Event and camp photographs follow the selected day (UFC BJJ events: the
+## operator's Fuji-mat photo). Opening the tab lands on the current week
+## (operator, 30/11/2026): the cursor on its Monday, a white frame around its
+## row and a THIS WEEK tag by the month (TODAY · W n MONTH on other months).
+## Example: calendar.month_step(1)
 
 const MONTHS_AHEAD: int = 12
 const COLUMNS: int = 7
@@ -20,9 +26,14 @@ const MONTHS: PackedStringArray = [
 	"JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER",
 	"OCTOBER", "NOVEMBER", "DECEMBER",
 ]
-const PANEL_FROM: Color = Color("#1B2458")
-const PANEL_TO: Color = Color("#24194A")
-const CAMP_FILL: Color = Color("#141A3C")
+const PANEL_FROM: Color = Color("#1C2029")
+const PANEL_TO: Color = Color("#12151C")
+const CAMP_FILL: Color = Color("#272D39")
+const REST_FILL: Color = Color("#123A2E")
+const EVENT_FILL: Color = Color("#EEF0F4")
+const EVENT_STRIP: float = 7.0
+const INSPECTOR_FILL: Color = Color("#171B23")
+const WEEK_FRAME: Color = Color(1, 1, 1, 0.9)
 
 var view_year: int = 0
 var view_month: int = 0
@@ -32,6 +43,8 @@ var event_buttons: Array[Button] = []
 var focused_event: CareerCalendar.CareerEvent = null
 var focused_day: int = 1
 var register_button: Button
+var week_frame: Panel
+var today_tag: Control
 var _inspector: Control
 var _events_by_day: Dictionary = {}
 
@@ -57,9 +70,22 @@ func refresh() -> void:
 		_events_by_day[day] = event
 	var columns: PackedFloat32Array = CareerFifa.split(size.x, [0.66, 0.34])
 	_grid(Rect2(0.0, 0.0, columns[0], size.y))
-	_inspector = CareerFifa.panel(Vector2(columns[1], size.y), CareerFifa.DARK)
+	_inspector = CareerFifa.panel(Vector2(columns[1], size.y), INSPECTOR_FILL)
 	CareerFifa.place(self, _inspector, Vector2(columns[0] + CareerFifa.GAP, 0.0))
 	show_day(keep)
+
+
+func entered() -> void:
+	## Back to today: the current month with the cursor on this week's Monday.
+	var state: CareerState = hub.session.state
+	view_year = state.year
+	view_month = state.month
+	focused_day = (state.week - 1) * COLUMNS + 1
+
+
+func viewing_today() -> bool:
+	var state: CareerState = hub.session.state
+	return view_year == state.year and view_month == state.month
 
 
 func _before_today(year: int, month: int) -> bool:
@@ -131,14 +157,39 @@ func _grid(rect: Rect2) -> void:
 		var at: Vector2 = Vector2(24.0 + ((day - 1) % COLUMNS) * (cell_width + CareerFifa.GAP), top + ((day - 1) / COLUMNS) * (cell_height + CareerFifa.GAP))
 		day_buttons.append(_cell(panel, day, Rect2(at, Vector2(cell_width, cell_height))))
 	_link_grid()
+	_mark_today(panel, top, cell_width, cell_height)
+
+
+func _mark_today(panel: Control, top: float, cell_width: float, cell_height: float) -> void:
+	## THIS WEEK by the month title, and a white frame around the week's row
+	## (white: cyan is only the D-pad focus).
+	var state: CareerState = hub.session.state
+	var text: String = "THIS WEEK · W%d" % state.week
+	if not viewing_today():
+		text = "TODAY · W%d %s" % [state.week, CareerCalendar.month_name(state.month)]
+	today_tag = CareerFifa.tag(text, CareerFifa.WHITE, CareerFifa.GRAPHITE, 18)
+	var title_width: float = month_label.get_minimum_size().x
+	CareerFifa.place(panel, today_tag, Vector2(24.0 + title_width + 18.0, 30.0))
+	week_frame = null
+	if not viewing_today():
+		return
+	var row: float = top + (state.week - 1) * (cell_height + CareerFifa.GAP)
+	var outset: float = CareerFifa.GAP * 0.5
+	week_frame = Panel.new()
+	week_frame.name = "ThisWeekFrame"
+	week_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style: StyleBoxFlat = CareerFifa.flat(Color.TRANSPARENT, WEEK_FRAME, 3)
+	week_frame.add_theme_stylebox_override("panel", style)
+	var width: float = COLUMNS * cell_width + (COLUMNS - 1) * CareerFifa.GAP
+	CareerFifa.place(panel, week_frame, Vector2(24.0 - outset, row - outset), Vector2(width + outset * 2.0, cell_height + outset * 2.0))
 
 
 func _legend(panel: Control, rect: Rect2) -> void:
 	var legend: HBoxContainer = CareerFifa.row(14)
-	for pair: Array in [[CareerFifa.NEON, "REST DAY"], [CAMP_FILL, "CAMP"], [CareerFifa.EVENT_BLUE, "EVENT"]]:
+	for pair: Array in [[REST_FILL, "REST DAY"], [CAMP_FILL, "CAMP"], [EVENT_FILL, "EVENT"]]:
 		var swatch: ColorRect = ColorRect.new()
 		swatch.color = pair[0]
-		swatch.custom_minimum_size = Vector2(14.0, 14.0)
+		swatch.custom_minimum_size = Vector2(16.0, 16.0)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		legend.add_child(swatch)
 		legend.add_child(CareerFifa.title(str(pair[1]), 18, Color.WHITE, 700))
@@ -147,26 +198,30 @@ func _legend(panel: Control, rect: Rect2) -> void:
 
 func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	var event: CareerCalendar.CareerEvent = _events_by_day.get(day) as CareerCalendar.CareerEvent
-	var fill: Color = CareerFifa.EVENT_BLUE if event != null else (CareerFifa.NEON if rest_day(day) else CAMP_FILL)
-	var ink: Color = CareerFifa.GRAPHITE if fill == CareerFifa.NEON else Color.WHITE
+	var fill: Color = EVENT_FILL if event != null else (REST_FILL if rest_day(day) else CAMP_FILL)
+	var ink: Color = CareerFifa.GRAPHITE if event != null else Color.WHITE
+	var caption_ink: Color = CareerFifa.NEON if event == null and rest_day(day) else ink
+	if event == null and not rest_day(day):
+		caption_ink = CareerFifa.MUTED_LIGHT
 	var button: Button = CareerFifa.tile(rect.size, fill)
-	if event != null:
-		# White edge at rest: cyan is only the D-pad focus (UiFocus).
-		button.add_theme_stylebox_override("normal", CareerFifa.flat(fill, Color(1, 1, 1, 0.8), 2))
-		button.add_theme_stylebox_override("hover", CareerFifa.flat(fill, Color(1, 1, 1, 0.8), 2))
 	CareerFifa.place(panel, button, rect.position, rect.size)
 	CareerFifa.place(button, CareerFifa.title(str(day), 30, ink), Vector2(10.0, 6.0))
 	if event != null:
 		# The organization's logo, not the event banner: banners live in the
-		# arenas only (operator, 30/11/2026).
-		var mark_size: Vector2 = Vector2(rect.size.x - 24.0, rect.size.y - 84.0)
-		CareerFifa.place(button, CareerStyle.org_mark(event.org, mark_size), Vector2(12.0, 44.0), mark_size)
+		# arenas only (operator, 30/11/2026). Its colour runs along the foot.
+		var mark_size: Vector2 = Vector2(rect.size.x - 24.0, rect.size.y - 92.0)
+		CareerFifa.place(button, CareerStyle.org_mark(event.org, mark_size, true), Vector2(12.0, 44.0), mark_size)
+		var strip: ColorRect = ColorRect.new()
+		strip.color = CareerCatalog.ORGS.get(event.org, {}).get("color", CareerFifa.GRAPHITE)
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		CareerFifa.place(button, strip, Vector2(0.0, rect.size.y - EVENT_STRIP), Vector2(rect.size.x, EVENT_STRIP))
 	var caption: String = event_line(event) if event != null else ("REST DAY" if rest_day(day) else "TRAINING")
-	var label: Label = CareerFifa.title(caption, 15, ink, 700)
+	var label: Label = CareerFifa.title(caption, 15, caption_ink, 700)
 	label.clip_text = true
-	CareerFifa.place(button, label, Vector2(10.0, rect.size.y - 26.0), Vector2(rect.size.x - 16.0, 20.0))
+	var caption_y: float = rect.size.y - (32.0 if event != null else 26.0)
+	CareerFifa.place(button, label, Vector2(10.0, caption_y), Vector2(rect.size.x - 16.0, 20.0))
 	if event != null and hub.session.state.registrations.has(event.id):
-		CareerFifa.place(button, CareerFifa.tag("✓", CareerFifa.WHITE, CareerFifa.GRAPHITE, 14), Vector2(rect.size.x - 30.0, 8.0))
+		CareerFifa.place(button, CareerFifa.tag("✓", CareerFifa.GRAPHITE, Color.WHITE, 14), Vector2(rect.size.x - 30.0, 8.0))
 	button.focus_entered.connect(show_day.bind(day))
 	button.pressed.connect(_on_day_pressed.bind(day))
 	if event != null:
@@ -204,11 +259,14 @@ func show_day(day: int) -> void:
 	if focused_event != null and focused_event.org == "ADCC":
 		file = "gordon-adcc.jpg"
 		focal = Vector2(0.5, 0.08)
+	elif focused_event != null and focused_event.org == "UFC BJJ":
+		file = "ufc-bjj-event.jpg"
+		focal = Vector2(0.5, 0.6)
 	elif focused_event == null and not rest_day(focused_day):
 		file = "lachlan-giles-teaching.jpg"
 		focal = Vector2(0.75, 0.77)
 	CareerFifa.photo(_inspector, file, Rect2(0.0, 0.0, width, hero), focal)
-	CareerFifa.gradient(_inspector, Rect2(0.0, hero * 0.55, width, hero * 0.45), Color(CareerFifa.DARK, 0.0), CareerFifa.DARK, 180.0)
+	CareerFifa.gradient(_inspector, Rect2(0.0, hero * 0.55, width, hero * 0.45), Color(INSPECTOR_FILL, 0.0), INSPECTOR_FILL, 180.0)
 	if focused_event != null:
 		_inspect_event(focused_event, width, hero)
 	else:

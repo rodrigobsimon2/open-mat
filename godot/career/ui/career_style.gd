@@ -187,11 +187,12 @@ static func sponsor_mark(sponsor_id: String, size: Vector2) -> Control:
 	return CareerBadge.crest("sponsor_" + sponsor_id, str(entry.get("abbr", "?")), entry.get("color", BLUE), side)
 
 
-static func org_mark(org: String, size: Vector2) -> Control:
+static func org_mark(org: String, size: Vector2, on_light: bool = false) -> Control:
+	## `on_light`: the variant made for light plates when the org has one.
 	var entry: Dictionary = CareerCatalog.ORGS.get(org, {})
 	if entry.is_empty():
 		return CareerBadge.tag(org, DIM, size)
-	return logo(str(entry["logo"]), size)
+	return logo(str(entry.get("logo_light", entry["logo"]) if on_light else entry["logo"]), size)
 
 
 static func event_mark(event: CareerCalendar.CareerEvent, size: Vector2) -> Control:

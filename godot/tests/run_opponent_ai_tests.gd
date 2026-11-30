@@ -15,6 +15,7 @@ func _run() -> void:
 	_test_level_mask()
 	_test_think_frames()
 	_test_block_chance()
+	_test_dominant_hold()
 	_test_fatigue()
 	_test_reversal_chance()
 	_test_slot_choice()
@@ -106,7 +107,7 @@ func _test_block_chance() -> void:
 		"better defender blocks more"
 	)
 	_expect(
-		easy.block_chance(strong, weak, 1.0, 12) < hard.block_chance(strong, weak, 1.0, 12),
+		easy.block_chance(weak, strong, 1.0, 4) < hard.block_chance(weak, strong, 1.0, 4),
 		"low level blocks less"
 	)
 	_expect(
@@ -117,6 +118,23 @@ func _test_block_chance() -> void:
 		hard.block_chance(strong, weak, 0.0, 12) <= hard.block_chance(strong, weak, 1.0, 12) * 0.06,
 		"spent defender almost never blocks"
 	)
+
+
+func _test_dominant_hold() -> void:
+	## Operator 30/11/2026: on top the CPU kept switching positions and burned out.
+	var side: Dictionary = {
+		"sub": {"clip": "x", "next": "SUBMIT_KIMURA_SIDE"},
+		"major": {"clip": "y", "next": "GROUND_MOUNT"},
+		"minor": {"clip": "z", "next": "GROUND_HALFGUARD"},
+		"escape": {"clip": "w", "next": "NEUTRAL"},
+	}
+	var kept: Dictionary = OpponentBrain.dominant_routes(side, "GROUND_SIDECTRL")
+	_expect(kept.has("sub") and kept.has("major"), "side control keeps the submission and the mount")
+	_expect(not kept.has("minor") and not kept.has("escape"), "side control drops moves to worse spots")
+	var mount: Dictionary = {"minor": {"clip": "a", "next": "GROUND_SIDECTRL"}}
+	_expect(OpponentBrain.dominant_routes(mount, "GROUND_MOUNT").is_empty(), "nothing better than mount: hold")
+	var guard: Dictionary = {"minor": {"clip": "a", "next": "NEUTRAL"}}
+	_expect(OpponentBrain.dominant_routes(guard, "GROUND_OPENGUARD").size() == 1, "inside the guard it still works")
 
 
 func _test_fatigue() -> void:

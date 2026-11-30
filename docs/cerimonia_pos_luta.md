@@ -408,3 +408,44 @@ de camisa branca, é o do Pride.
   genéricos não furarem a manga. Vale para o juiz da luta e para os juízes
   das lutas de fundo da IBJJF; a camiseta e o juiz pintado ficam como
   reserva se as exportações faltarem.
+
+## Espaçamento pela pegada do `JA408` e volta ao menu (30/11/2026)
+
+Pedido do operador: "ajuste de uma vez por todas" o braço erguido; os lutadores
+ficam numa animação que não é a guarda de luta, com um espaçamento que deixa o
+juiz segurar os pulsos; e o Events Showcase deve voltar sozinho ao menu.
+
+**REA** (`sub_meter_announce_probe`, `ev_0b295fd6…`):
+- `0x82cbe5b8`: tipo de anúncio pelo registro de resultado do lutador
+  (`+2`): 5 → tipo 2 (`JA408`/`JA409`), 6/7 → tipo 1 (`JA406`), 8/9 → tipo 3
+  (`JA407`).
+- `0x82cbeee0`: nos tipos 2 e 5 o juiz vai a um ponto a 150 cm do ponto médio
+  dos lutadores, perpendicular à linha entre eles (o lado mais perto dele), e
+  para quando chega a 80 cm (limiares em `0x8333abd0…`: 155/80/170/120/120 cm
+  por tipo). Os lutadores não são reposicionados pelo juiz.
+
+**Medido no rig (clipes originais):** na pegada do `JA408` (evento 212 no
+quadro 23, pose de mão 25 do quadro 25; 0,45 s) as palmas do juiz estão na
+altura do quadril, 0,29 m à esquerda/0,27 m à direita e 0,12–0,14 m à frente da
+raiz dele. No `JB050_00` as mãos pendem a 0,93 m; no `JB050_01` ficam juntas à
+frente, a 1,2 m.
+
+**Aplicado:**
+- `BoutCeremony._held_spot`: cada lutador fica onde o pulso pendente (a mão do
+  lado do juiz, no `JB050_00` no instante da pegada) coincide com a palma do
+  juiz. Antes eram 0,85 m fixos e o IK esticava os braços até lá.
+- Os dois esperam no `JB050_00` (braços soltos). O original sorteia
+  `JB050_00`/`_01` (`+0x39dc`), mas no `_01` as mãos ficam fora do alcance da
+  pegada baixa.
+- `WinnerHandRaise._stay_in_line`: o juiz fica onde foi posto (o passo de
+  0,52 m e o balanço do clipe não o levam para longe das mãos).
+- `ShowcaseBoutExit`: luta do Events Showcase volta ao menu principal 4 s
+  depois da cerimônia terminar (limite de 45 s após o fim), sem esperar START.
+
+**Lacunas:** a subida do braço continua a do protótipo (IK do braço do juiz
+até acima do ombro, 35° da vertical): no rig, a mão do `JA408` só chega a
+1,55 m, 0,5 m à frente, e nenhum clipe de lutador ergue o braço. Como o
+original leva o pulso do vencedor até lá não foi decodificado. A formação
+"lado a lado de frente para a câmera" segue o pedido anterior do operador; o
+código indica o juiz vindo pelo lado da linha dos dois. Validação no Windows
+pendente.

@@ -102,3 +102,18 @@ O operador relatou que a IA fazia tudo mesmo sem energia. Detalhes em
 - `think_frames(razão)`: pensa até 3× mais devagar;
 - a chance de bloqueio vai a 5% com a barra vazia;
 - em contato, a recuperação cai para 30%.
+
+## Dificuldade (30/11/2026)
+
+Operador: passagens fáceis; a IA "não estabiliza numa posição boa, não para de
+se mexer e gasta toda energia".
+
+- **Bloqueio de transições:** saiu a escala por nível `[.30 .50 .70 .85 1]`, que
+  não existe no `TRB_Ctr` original (só o bônus de reação rápida ×1,5/×2 no nível
+  ≥ 3). Com isso a IA bloqueia passagens na taxa do script original.
+- **Segurar posição (adaptação):** por cima de 100 kg, norte-sul, turtle,
+  montada ou costas, o vermelho só finaliza ou avança para posição melhor
+  (ordem pelos pontos IBJJF); sem isso, segura e recupera fôlego
+  (`OpponentBrain.dominant_routes`). As condições da árvore `GrdAction` que
+  decidem isso no original não estão decodificadas.
+- **Minigame:** ver [finalizacoes.md](finalizacoes.md#matemática-original-do-minigame-30112026).

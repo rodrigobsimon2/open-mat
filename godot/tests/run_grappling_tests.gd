@@ -49,7 +49,7 @@ func _test_submission_octagon() -> void:
 	sub.start(1.0, 0.5)
 	_expect(sub.linear_stage_index() == 10, "neutral progress maps to stage 10")
 	var outcome: String = "active"
-	for _i: int in range(200):
+	for _i: int in range(1200):
 		outcome = sub.step(Vector2(1.0, 0.0), Vector2(1.0, 0.0), 1.0 / 60.0)
 		if outcome != "active":
 			break

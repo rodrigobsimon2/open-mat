@@ -229,7 +229,18 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 5, "five main menu options (play, career, create, events, quit)")
+	_expect(title.buttons.size() == 4, "four main menu options (events, career, create, quit)")
+	_expect(
+		(
+			title.buttons[0].text == "EVENTS SHOWCASE"
+			and not "PLAY MATCH" in TitlePresentation.MENU_ITEMS
+		),
+		"EVENTS SHOWCASE takes PLAY MATCH's place at the top"
+	)
+	_expect(
+		title.main_menu_layer.find_children("*", "TextureRect", true, false).is_empty(),
+		"no event preview card beside the menu"
+	)
 	title.choose(TitlePresentation.MENU_EVENTS)
 	var picker: EventShowcase = title.event_showcase
 	_expect(picker != null and picker.cards.size() == 4 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
@@ -238,7 +249,10 @@ func _test_title_presentation() -> void:
 	picker.closed.emit()
 	await process_frame
 	_expect(title.event_showcase == null and title.main_menu_layer.visible, "○ backs out to the menu")
-	_expect("UFC BJJ" in title.preview_title.text, "PLAY MATCH preview shows the UFC BJJ default")
+	_expect(
+		title.buttons[TitlePresentation.MENU_EVENTS].has_focus(),
+		"○ returns focus to EVENTS SHOWCASE"
+	)
 	title.open_event_showcase()
 	title.event_showcase.choose(1)
 	_expect(title.selected_ruleset == "ibjjf_open" and title.pending_ruleset == "ibjjf_open", "picking the IBJJF Open selects it")
@@ -254,10 +268,11 @@ func _test_title_presentation() -> void:
 		ibjjf_img != null and ibjjf_img.get_pixel(91, 148).a < 0.05,
 		"IBJJF upper counter of letter B is transparent (no stray white fill)"
 	)
-	title.choose(TitlePresentation.MENU_PLAY)
+	title.choose(TitlePresentation.MENU_EVENTS)
+	title.event_showcase.choose(0)
 	_expect(
 		title.phase == TitlePresentation.Phase.LOADING and title.loading_screen.visible,
-		"choosing Play Match opens the broadcast Loading Screen first"
+		"picking UFC BJJ in the showcase opens the broadcast Loading Screen first"
 	)
 	title._process(TitlePresentation.LOADING_SECONDS * 0.5)
 	_expect(
@@ -268,7 +283,7 @@ func _test_title_presentation() -> void:
 	await process_frame
 	_expect(
 		launched != null and launched.ruleset == "ufc_bjj",
-		"completing Loading Screen launches GrapplingArena with the UFC BJJ ruleset (Play Match)"
+		"completing Loading Screen launches GrapplingArena with the UFC BJJ ruleset"
 	)
 	_expect(
 		(
@@ -306,6 +321,32 @@ func _test_title_presentation() -> void:
 		),
 		"finishing pre-fight presentation activates fight camera, HUD, and Round 1"
 	)
+	# Regression (operator 30/11/2026): after a showcase bout the arena waited
+	# for START; it must go back to the main menu once the post-fight ends.
+	var exit: ShowcaseBoutExit = launched.get_node_or_null("ShowcaseBoutExit") as ShowcaseBoutExit
+	_expect(exit != null, "showcase bouts install the automatic return to the main menu")
+	if exit != null:
+		exit.set_process(false)
+		exit.advance(60.0)
+		_expect(not exit._done, "no return while the bout is still on")
+		launched.bout.phase = BoutDirector.Phase.OVER
+		if launched.ceremony != null:
+			launched.ceremony.phase = BoutCeremony.Phase.DONE
+		exit.advance(1.0)
+		_expect(not exit._done, "the post-fight scene settles before leaving")
+		var title_back: TitlePresentation = null
+		exit.advance(ShowcaseBoutExit.AFTER_CEREMONY_SECONDS)
+		var left: bool = exit._done
+		await process_frame
+		title_back = current_scene as TitlePresentation
+		_expect(
+			left and title_back != null and title_back.phase == TitlePresentation.Phase.MAIN_MENU,
+			"after the ceremony it lands on the main menu, no START needed"
+		)
+		if title_back != null:
+			title_back.free()
+		await process_frame
+		return
 	if launched != null:
 		launched.free()
 	await process_frame

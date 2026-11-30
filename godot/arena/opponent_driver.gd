@@ -79,12 +79,21 @@ func _act() -> void:
 	var routes: Dictionary = arena.routes_for_red(state)
 	if state == "NEUTRAL":
 		routes = _reachable(routes)
+	if red_on_top():
+		routes = OpponentBrain.dominant_routes(routes, state)
+		if routes.is_empty():
+			return  # holds the position and recovers (stamina contact rate)
 	var stamina: StaminaPool = arena.state_machine.stamina_b
 	var slot: String = brain.choose_slot(
 		routes, state, arena.attributes_b, stamina.ratio(), arena.state_machine.stamina_a.ratio()
 	)
 	if slot != "":
 		arena.trigger_red_action(slot)
+
+
+func red_on_top() -> bool:
+	## Blue underneath (track B) on the ground means Red holds the top.
+	return arena.blue_track == "B" and arena.state_machine.current_state.begins_with("GROUND_")
 
 
 func _reachable(routes: Dictionary) -> Dictionary:

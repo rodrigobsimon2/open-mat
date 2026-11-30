@@ -1,0 +1,23 @@
+{
+  "scope": "SUBMIT_LINEAR meter/bar motion and referee announcement placement",
+  "target": "extracted/default.memory.bin (default.xex sha256 39fb34cb...d8e8)",
+  "carrier_sha256": "96888602e7d4cf504af41fdc90277b17d05c382e4824a3a5298a1343ab96e009",
+  "language": "PowerPC:BE:64:Xenon",
+  "rea_version": "6.8.0",
+  "ghidra_version": "12.1.3",
+  "capture_evidence_id": "ev_0b295fd6788ac3114aae303ad9769a58ee6b08126c2e0a2c35c3e4b94f0bbdd4",
+  "observations": {
+    "0x82cf45c0": "meter (+0x94) = int(sum attacker accumulators - sum defender accumulators), clamped +-100",
+    "0x82cf55f0": "attacker bar chases RS angle: deadzone 0.7, reversal accel divisor = 30*(width-16)/114 (0 if <1), snap unless >30 frames same direction",
+    "0x82cf58c0": "defender bar: same with divisor N430[0]=10",
+    "0x82cf7bd8": "defender speed = 2.15 + 0.65*stamina + 0.008*level + caught slow clamp[-1.85,-1.7] when overlap >5%, recovering 0.0125/frame after 40 frames",
+    "0x82cbe5b8": "announce type from fighter result record +2: 5 -> 2 (JA408/409), 6/7 -> 1 (JA406), 8/9 -> 3 (JA407)",
+    "0x82cbeee0": "types 2/5: referee target = fighters' midpoint +-150 cm perpendicular to their line (closer side); done within threshold 0x8333abd0.. = 155/80/170/120/120 cm by type"
+  },
+  "parameter_source": "analysis/grappling_tables/prtb_params (loader 0x82edc01c)",
+  "limitations": [
+    "static pseudocode, not execution",
+    "per-technique table 0x83576fd8 field 0x1f and 0x82cf3ff8 opening bias not decoded (treated as 0)",
+    "VMX128 vector code in 0x82cbeee0 is partially opaque; the 150 cm perpendicular target is read from scalar parts"
+  ]
+}

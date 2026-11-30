@@ -51,12 +51,19 @@ const REPLAY_TURN_RAD_PER_SEC: float = 0.25
 ## como é feito no original"): WinnerHandRaise cancels the clip's forward step,
 ## so the referee stays on the line, a little behind the fighters
 ## (LINEUP_BACK_M), and they stand 0.85 m to each side.
-const LINEUP_BACK_M: float = 0.08
+const LINEUP_BACK_M: float = 0.0
 const LINEUP_FRONT_M: float = 0.0
+## "Perfect spacing" (operator 30/11/2026): each fighter stands where his hanging
+## wrist in JB050_00 meets the referee's palm at the JA408 grip (YATR 212 at
+## frame 23, hand pose 25 from frame 25). Palms relative to the referee's root
+## at 0.45 s, measured on the rig (x = his left, y = towards the camera):
+## left (0.29, 0.12), right (-0.27, 0.14). The spots are solved on the rigs in
+## _held_spot, so no IK has to stretch an arm to reach (it did at 0.85 m).
+const HOLD_PALM_LEFT: Vector2 = Vector2(0.29, 0.12)
+const HOLD_PALM_RIGHT: Vector2 = Vector2(-0.27, 0.14)
+## JB050_00 time when the referee grips: ANNOUNCE_DELAY_SEC + HOLD_AT 0.45 s.
+const HOLD_WAIT_TIME: float = 1.65
 const HELD_SIDE_M: float = 0.85
-## The winner stands as far as the loser, as in the original: at 0.56 m the
-## two bodies went through each other (operator 29/11/2026). The raised arm
-## leans towards the referee instead (WinnerHandRaise.RAISE_TILT_DEG).
 const WINNER_SIDE_M: float = 0.85
 ## A draw: nobody is held, they stand wider.
 const LINEUP_SIDE_M: float = 0.9
@@ -445,19 +452,41 @@ func _camera_direction() -> Vector2:
 
 
 func _line_up(toward_camera: Vector2) -> void:
-	## Both wait in the original JB050 pair (actions 902/903) as the original
-	## plays it: the guard comes down once (frames 0-30 / 0-25) and the idle
-	## loops on the clip's YATR window (events 0/1: frames 30-202 of JB050_00,
-	## 25-253 of JB050_01; AnimationCycle). Looping the whole clip lowered and
-	## raised the guard over and over, holding the last frame froze them
-	## (operator 29-30/11/2026: an idle waiting for the decision).
+	## Both wait in the original JB050 (actions 902/903). The guard comes down once
+	## (frames 0-30) and the idle loops on the clip's YATR window (events 0/1,
+	## AnimationCycle). Both use JB050_00, the one with the arms hanging: in
+	## JB050_01 the hands are clasped in front at 1.2 m and the referee's grip
+	## at hip height cannot reach them (measured 30/11/2026).
 	var left: Vector2 = Vector2(toward_camera.y, -toward_camera.x)  # referee +X (his left)
-	var draw: bool = arena.finish_method == "draw"
-	var front: Vector2 = toward_camera * LINEUP_FRONT_M
-	var winner_side: Vector2 = left * (LINEUP_SIDE_M if draw else WINNER_SIDE_M)
-	var loser_side: Vector2 = left * (LINEUP_SIDE_M if draw else HELD_SIDE_M)
-	_stand_in_line(_winner(), front + winner_side, toward_camera, PostBoutClips.WAIT_CLIPS[0], true)
-	_stand_in_line(_loser(), front - loser_side, toward_camera, PostBoutClips.WAIT_CLIPS[1], true)
+	var wait: String = PostBoutClips.WAIT_CLIPS[0]
+	if arena.finish_method == "draw":
+		_stand_in_line(_winner(), left * LINEUP_SIDE_M, toward_camera, wait, true)
+		_stand_in_line(_loser(), -left * LINEUP_SIDE_M, toward_camera, wait, true)
+		return
+	var winner_spot: Vector2 = _held_spot(_winner(), wait, HOLD_PALM_LEFT, toward_camera)
+	var loser_spot: Vector2 = _held_spot(_loser(), wait, HOLD_PALM_RIGHT, toward_camera)
+	_stand_in_line(_winner(), winner_spot, toward_camera, wait, true)
+	_stand_in_line(_loser(), loser_spot, toward_camera, wait, true)
+
+
+static func _held_spot(rig: FighterRig, clip: String, palm: Vector2, toward_camera: Vector2) -> Vector2:
+	## Where to stand so the hand nearer the referee hangs exactly on his palm at
+	## the grip. Example: winner -> about (0.67, 0.16) in the referee's frame.
+	var left: Vector2 = Vector2(toward_camera.y, -toward_camera.x)
+	var target: Vector2 = left * palm.x + toward_camera * palm.y
+	_put(rig, Vector2.ZERO, toward_camera)
+	rig.pose_clip_at(clip, true, HOLD_WAIT_TIME)
+	# The hand on the referee's side is the inner one: the winner (on his left)
+	# offers the hand with the smallest left coordinate, the loser the largest.
+	var best: Vector2 = Vector2.ZERO
+	var best_side: float = INF
+	for side: String in ["L", "R"]:
+		var hand: Vector2 = _floor(rig.get_bone_world_position("Bip %s Hand" % side))
+		var inward: float = hand.dot(left) * signf(palm.x)
+		if inward < best_side:
+			best_side = inward
+			best = hand
+	return target - best
 
 
 static func _stand_in_line(

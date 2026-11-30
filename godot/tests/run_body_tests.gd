@@ -203,6 +203,42 @@ func _test_limb_depenetration() -> void:
 	_expect(
 		LimbDepenetration.exempt_limbs([], 0.0) == Vector2i.ZERO, "no events: every limb collides"
 	)
+	_expect(
+		LimbDepenetration.exempt_mask([{"kind": 253, "frame": 0, "a": 28}], 1.0) == 1,
+		"group 28 exempts only the left arm (0x83334158), not both"
+	)
+	_expect(
+		LimbDepenetration.exempt_mask([{"kind": 253, "frame": 0, "a": 28}], 1.0, true) == 2,
+		"a mirrored clip moves the exemption to the right arm (0x821502c0)"
+	)
+	_expect(
+		LimbDepenetration.exempt_mask([{"kind": 253, "frame": 0, "a": 13}], 1.0) == 8,
+		"single right-leg part 13 exempts only the right leg"
+	)
+	var pairs: Array[Vector2i] = ContactPairs.active_pairs(
+		[
+			{"kind": 253, "frame": 0, "a": 31, "b": 27},
+			{"kind": 253, "frame": 0, "a": 17, "b": 0},
+			{"kind": 254, "frame": 10, "a": 17},
+		],
+		12.0
+	)
+	_expect(pairs == [Vector2i(31, 27)], "event 253 keeps its second group; 254 restores only its own (%s)" % str(pairs))
+	_expect(ContactPairs.group_kind(31, false) == 3 and ContactPairs.group_kind(31, true) == 2, "group 31 is the right leg, left when mirrored")
+	_expect(ContactPairs.group_kind(27, false) == ContactPairs.TRUNK and ContactPairs.group_kind(5, false) == ContactPairs.TRUNK, "27 and the single trunk parts are the trunk")
+	var exempt: Dictionary = {3: {ContactPairs.TRUNK: true}}
+	_expect(ContactPairs.frees(exempt, 3, ContactPairs.TRUNK) and not ContactPairs.frees(exempt, 3, 0), "a leg freed from the trunk still collides with the arms")
+	var base: Dictionary = CafPhysique.contact_scales(50.0, 50.0, 185)
+	_expect(
+		is_equal_approx(float(base.get("Bip L Thigh", 0.0)), 1.0),
+		"the default CAF body keeps the calibrated contact radii"
+	)
+	var tall: Dictionary = CafPhysique.contact_scales(50.0, 50.0, 200)
+	_expect(float(tall["Bip L Thigh"]) > 1.05, "a taller body gets thicker capsules (height scale)")
+	var spread: Array[float] = []
+	for corner: Vector2 in [Vector2(0, 0), Vector2(100, 0), Vector2(0, 100), Vector2(100, 100)]:
+		spread.append(float(CafPhysique.contact_scales(corner.x, corner.y, 185)["Bip L Thigh"]))
+	_expect(spread.max() - spread.min() > 0.03, "the physique grid changes the thigh capsule (about ±2.5%%: %s)" % str(spread))
 	var capsule: Array = [[Vector3.ZERO, Vector3.UP, 0.1]]
 	_expect(
 		LimbDepenetration.push_out(Vector3(0.1, 0.5, 0.0), 0.05, capsule).is_equal_approx(

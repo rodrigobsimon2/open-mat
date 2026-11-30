@@ -421,7 +421,8 @@ func _test_submission_escape_at_zero_stamina() -> void:
 	_enter_submission_hold()
 	_arena.state_machine.stamina_a.current = 0.0
 	_arena.state_machine.stamina_b.current = 0.0
-	_arena.submission_minigame.meter = -99.9
+	_arena.submission_minigame.defense_total = 99.9  # meter = int(attack - defense totals)
+	_arena.submission_minigame.defender_angle_deg = fposmod(_arena.submission_minigame.attacker_angle_deg + 180.0, 360.0)
 	_arena._advance_submission(0.1)
 	_expect(_arena.is_transitioning and _arena.pending_slot == "escape", "automatic escape animates even with no stamina")
 	_expect(not _arena.submission_minigame.active, "escape stops pressure")
@@ -431,7 +432,7 @@ func _test_submission_escape_at_zero_stamina() -> void:
 
 func _test_submission_tapout_and_reset() -> void:
 	_enter_submission_hold()
-	_arena.submission_minigame.meter = 99.9
+	_arena.submission_minigame.attack_total = 99.9  # meter = int(attack - defense totals)
 	_arena.submission_minigame.attacker_angle_deg = 0.0
 	_arena.submission_minigame.defender_angle_deg = 0.0
 	_arena._advance_submission(0.1)
@@ -456,7 +457,7 @@ func _test_submission_controller_and_training() -> void:
 	Input.parse_input_event(key)
 	Input.flush_buffered_events()
 	_arena._advance_submission(0.1)
-	_expect(_arena.submission_minigame.attacker_angle_deg == 0.0, "keyboard cannot control octagon attacker")
+	_expect(_arena.submission_minigame.attacker_angle_deg == SubmissionOctagon.ATTACKER_START_DEG, "keyboard cannot control octagon attacker")
 	_expect("setas" not in _arena.submission_hud.instructions.text, "HUD only advertises controller")
 	var release: InputEventKey = key.duplicate() as InputEventKey
 	release.pressed = false

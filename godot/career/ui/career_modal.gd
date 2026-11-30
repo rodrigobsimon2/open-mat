@@ -20,7 +20,12 @@ var closable: bool = true
 
 
 func setup(
-	owner_hub: CareerHub, title: String, width: float, accent: Color = CareerFifa.CYAN, photo: String = ""
+	owner_hub: CareerHub,
+	title: String,
+	width: float,
+	accent: Color = CareerFifa.CYAN,
+	photo: String = "",
+	photo_focal: Vector2 = Vector2(0.5, 0.45)
 ) -> void:
 	hub = owner_hub
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -39,18 +44,18 @@ func setup(
 	body = CareerStyle.vbox(14)
 	panel.add_child(body)
 	if not photo.is_empty():
-		body.add_child(_photo_strip(photo, width - 44.0))
+		body.add_child(_photo_strip(photo, width - 44.0, photo_focal))
 	body.add_child(CareerFifa.section(title, accent if accent != CareerFifa.CYAN else CareerFifa.RED, width - 44.0))
 	build()
 
 
-static func _photo_strip(file: String, width: float) -> Control:
+static func _photo_strip(file: String, width: float, focal: Vector2) -> Control:
 	var strip: Control = Control.new()
 	strip.custom_minimum_size = Vector2(width, PHOTO_HEIGHT)
 	strip.clip_contents = true
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rect: Rect2 = Rect2(0.0, 0.0, width, PHOTO_HEIGHT)
-	CareerFifa.photo(strip, file, rect, Vector2(0.5, 0.45))
+	CareerFifa.photo(strip, file, rect, focal)
 	CareerFifa.gradient(strip, Rect2(0.0, PHOTO_HEIGHT * 0.45, width, PHOTO_HEIGHT * 0.55), Color(PANEL_FILL, 0.0), PANEL_FILL, 180.0)
 	return strip
 

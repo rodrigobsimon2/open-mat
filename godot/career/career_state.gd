@@ -3,13 +3,14 @@ extends RefCounted
 ## Typed career save (spec v1.5 §1), linked to the created fighter (CafProfile:
 ## name, ratings, skill points and record live there, so Gym & Skills spends
 ## the same points as Create a Fighter). Starts in 2026 (even years have the
-## ADCC Worlds), $600 cash, Free Agent, at the neighborhood academy.
+## ADCC Worlds), $600 cash, no contract, at the neighborhood academy.
 ## Example: var career := CareerState.new_career(); career.save()
 
 const SAVE_PATH: String = "user://open_mat/career_save.json"
 const START_YEAR: int = 2026
 const START_CASH: int = 600
 const SLOT_COUNT: int = 3
+const FULL_ENERGY: int = 100
 const SLOT_TITLES: PackedStringArray = ["SLOT 1 · MON–TUE", "SLOT 2 · WED–THU", "SLOT 3 · FRI–SAT"]
 
 var year: int = START_YEAR
@@ -17,7 +18,7 @@ var month: int = 1
 var week: int = 1
 var cash: int = START_CASH
 var debt: int = 0
-var weekly_energy: int = 100
+var weekly_energy: int = FULL_ENERGY
 var monthly_fatigue: int = 0
 ## Fraction of a skill point carried between weeks (gym bonuses and the
 ## overtraining cut make training pay fractions: CareerWeek.run_week).
@@ -40,7 +41,7 @@ var ibjjf_results: Array[Dictionary] = []
 var ufc_bjj_rank: int = 0
 var one_rank: int = 0
 var adcc_qualified: bool = false
-## Contract: {} = Free Agent, else {"org": "UFC BJJ"/"ONE", "fights_left", "show", "win", "sub_bonus"}.
+## Contract: {} = none (IBJJF Opens), else {"org": "UFC BJJ"/"ONE", "fights_left", "show", "win", "sub_bonus"}.
 var active_contract: Dictionary = {}
 ## Sponsors by slot ("GEAR", "SUPPLEMENT", "LOCAL"): {"id", "progress"}.
 var sponsors: Dictionary = {}
@@ -61,14 +62,25 @@ var season_wins: int = 0
 var season_subs: int = 0
 var season_podiums: int = 0
 var rival_name: String = ""
+## The created fighter's name (CafProfile.display_name), used in the news feed.
+var athlete: String = ""
 
 
-static func new_career(origin_gym: String = CareerCatalog.ORIGIN_GYM) -> CareerState:
+static func new_career(
+	origin_gym: String = CareerCatalog.ORIGIN_GYM, athlete_name: String = ""
+) -> CareerState:
 	var state: CareerState = CareerState.new()
 	state.origin_gym_id = origin_gym
 	state.active_gym_id = origin_gym
-	state.post("vf_comunica", "A new black belt joins the No-Gi circuit. Free Agent, no sponsors, big plans.", 0)
+	state.athlete = athlete_name
+	state.post("vf_comunica", "%s joins the No-Gi circuit as a black belt: no sponsors, big plans." % state.athlete_label(), 0)
 	return state
+
+
+func athlete_label() -> String:
+	## The created fighter's name in news lines (operator 30/11/2026: no more
+	## "Free Agent"). Example: athlete_label() -> "Rodrigo Simon"
+	return athlete if not athlete.is_empty() else "The new black belt"
 
 
 func date_text() -> String:
@@ -114,6 +126,9 @@ static func from_dict(data: Dictionary) -> CareerState:
 			state._assign(key, data[key])
 	if state.slots.size() != SLOT_COUNT:
 		state.slots = PackedStringArray(["", "", ""])
+	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
+	state.cash = maxi(0, state.cash)
+	state.debt = 0
 	return state
 
 
@@ -146,7 +161,7 @@ static func _fields() -> PackedStringArray:
 		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank", "one_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
-		"season_subs", "season_podiums", "rival_name", "sp_progress",
+		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete",
 	])
 
 

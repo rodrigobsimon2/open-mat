@@ -73,7 +73,12 @@ const SPONSORS: Array[Dictionary] = [
 
 const ORGS: Dictionary = {
 	"IBJJF": {"logo": "res://assets/presentation/ibjjf-logo.svg", "color": Color("#1e62d0")},
-	"UFC BJJ": {"logo": "res://assets/presentation/ufc-bjj-logo.png", "color": Color("#d92332")},
+	"UFC BJJ": {
+		"logo": "res://assets/presentation/ufc-bjj-logo.png",
+		# White "BJJ" turned graphite for light plates (the calendar's events).
+		"logo_light": "res://assets/presentation/ufc-bjj-logo-on-light.png",
+		"color": Color("#d92332"),
+	},
 	"ADCC": {"logo": "res://assets/presentation/adcc-logo.png", "color": Color("#d97706")},
 	"ONE": {"logo": "res://assets/presentation/one-championship-logo.png", "color": Color("#059669")},
 }

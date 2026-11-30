@@ -33,27 +33,20 @@ const EVENT_TITLES: PackedStringArray = [
 	"IBJJF NO-GI",
 	"ONE SUBMISSION GRAPPLING",
 ]
-const EVENT_SUMMARIES: PackedStringArray = [
-	"3 ROUNDS × 5:00  ·  10-POINT MUST  ·  CLOSED SCORING  ·  BOWL ARENA",
-	"FEATURED EVENT FORMAT  ·  SUBMISSION & WRESTLING SCORING",
-	"1 × 10:00  ·  POINTS, ADVANTAGES & PENALTIES  ·  IBJJF HALL  ·  PLAYABLE",
-	"FEATURED EVENT FORMAT  ·  1 ROUND × 10:00  ·  CAGE SUBMISSION RULES",
-]
 ## Operator, 28/11/2026: only four entries; CAREER MODE joined on 29/11/2026
 ## with the career specs. EVENTS SHOWCASE picks the event (EventShowcase) and
-## loads it; PLAY MATCH replays the last picked event (UFC BJJ by default).
+## loads it; on 30/11/2026 it took PLAY MATCH's place at the top, and the
+## preview card beside the menu went away.
 const MENU_ITEMS: PackedStringArray = [
-	"PLAY MATCH",
+	"EVENTS SHOWCASE",
 	"CAREER MODE",
 	"CREATE A FIGHTER",
-	"EVENTS SHOWCASE",
 	"QUIT GAME",
 ]
-const MENU_PLAY: int = 0
+const MENU_EVENTS: int = 0
 const MENU_CAREER: int = 1
 const MENU_CREATE: int = 2
-const MENU_EVENTS: int = 3
-const MENU_QUIT: int = 4
+const MENU_QUIT: int = 3
 const ORG_LOGOS: Dictionary = {
 	"UFC BJJ": UFC_BJJ_LOGO_PATH, "ADCC": ADCC_LOGO_PATH, "IBJJF": IBJJF_LOGO_PATH, "ONE": ONE_LOGO_PATH
 }
@@ -84,14 +77,12 @@ const CROSSFADE_SECONDS: float = 0.65
 const MENU_WIDTH: float = 440.0
 ## Below the OPEN MAT logo of the cover art (logo ends near y = 280 at 1080p).
 const MENU_TOP: float = 360.0
-const PREVIEW_WIDTH: float = 520.0
 const LOADING_BAR_WIDTH: float = 980.0
 
 var skip_to_main_menu: bool = false
 var phase: Phase = Phase.EVENTS_DISCLAIMER
 var elapsed: float = 0.0
-var showcased_event: int = 0
-## Event of PLAY MATCH: the last one picked in EVENTS SHOWCASE.
+## Last event picked in EVENTS SHOWCASE: the picker reopens on it.
 var selected_ruleset: String = "ufc_bjj"
 var event_showcase: EventShowcase
 var loading_event_logo: TextureRect
@@ -111,10 +102,6 @@ var loading_bar_fill: ColorRect
 var disclaimer_label: Label
 var event_logo_rects: Array[TextureRect] = []
 var buttons: Array[Button] = []
-var preview_logo: TextureRect
-var preview_title: Label
-var preview_summary: Label
-var featured_label: Label
 var loading_division: Label
 var loading_names_label: Label
 var create_a_fighter: CreateAFighter
@@ -250,7 +237,6 @@ func _enter_phase(next: Phase) -> void:
 	if next == Phase.MAIN_MENU and not buttons.is_empty():
 		main_menu_layer.modulate.a = 0.0
 		buttons[0].grab_focus()
-		_refresh_preview(0)
 		# The soundtrack starts only once ✕ opens the main menu (operator, 28/11/2026).
 		SoundtrackPlayer.ensure(get_tree()).play_context(SoundtrackPlayer.CONTEXT_MENU)
 	elif next == Phase.LOADING:
@@ -389,7 +375,7 @@ func _build_main_menu_layer() -> void:
 	cover_screen.add_child(main_menu_layer)
 	var shade: Panel = Panel.new()
 	shade.position = Vector2(56.0, MENU_TOP - 28.0)
-	shade.size = Vector2(MENU_WIDTH + 64.0, 444.0)
+	shade.size = Vector2(MENU_WIDTH + 64.0, 376.0)
 	var shade_style: StyleBoxFlat = StyleBoxFlat.new()
 	shade_style.bg_color = Color(0.06, 0.11, 0.21, 0.78)
 	shade_style.border_width_top = 4
@@ -397,7 +383,6 @@ func _build_main_menu_layer() -> void:
 	shade.add_theme_stylebox_override("panel", shade_style)
 	main_menu_layer.add_child(shade)
 	_build_menu_buttons()
-	_build_preview_card()
 	var footer: BroadcastPanel = _make_bar(
 		"▲▼ LS  NAVIGATE      ✕  SELECT      ○  TITLE SCREEN      R3  NEXT TRACK",
 		900.0,
@@ -419,7 +404,6 @@ func _build_menu_buttons() -> void:
 		button.custom_minimum_size = Vector2(MENU_WIDTH, 54.0)
 		_style_menu_button(button)
 		button.pressed.connect(choose.bind(index))
-		button.focus_entered.connect(_on_button_focused.bind(index))
 		stack.add_child(button)
 		buttons.append(button)
 
@@ -431,26 +415,6 @@ static func _style_menu_button(button: Button) -> void:
 	button.add_theme_font_override("font", BroadcastStyle.font(true))
 	button.add_theme_font_size_override("font_size", 24)
 	UiFocus.style_list_button(button, Color(0.91, 0.92, 0.95, 0.96), Color(0.08, 0.10, 0.14), BroadcastStyle.BLUE, 0.25)
-
-
-func _build_preview_card() -> void:
-	var card: PanelContainer = _card_box(Vector2(PREVIEW_WIDTH, 340.0), Color(0.91, 0.92, 0.95, 0.96))
-	card.position = Vector2(1920.0 - PREVIEW_WIDTH - 88.0, 560.0)
-	main_menu_layer.add_child(card)
-	var stack: VBoxContainer = VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 12)
-	card.add_child(stack)
-	preview_logo = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(460.0, 150.0))
-	stack.add_child(preview_logo)
-	preview_title = BroadcastStyle.label("UFC BJJ", 26, Color(0.08, 0.10, 0.14), true)
-	stack.add_child(preview_title)
-	preview_summary = BroadcastStyle.label("", 17, Color(0.22, 0.26, 0.33), false)
-	preview_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	preview_summary.custom_minimum_size = Vector2(PREVIEW_WIDTH - 56.0, 52.0)
-	stack.add_child(preview_summary)
-	featured_label = BroadcastStyle.label("", 17, BroadcastStyle.RED, true)
-	stack.add_child(featured_label)
-	_refresh_matchup()
 
 
 func _build_loading_screen() -> void:
@@ -500,40 +464,14 @@ func _populate_loading_card(card: PanelContainer) -> void:
 	stack.add_child(loading_tip_label)
 
 
-func _on_button_focused(index: int) -> void:
-	if index == MENU_PLAY or index == MENU_EVENTS:
-		_refresh_selected_preview()
-	else:
-		_refresh_preview(0)
-
-
-func _refresh_selected_preview() -> void:
-	## Preview card of the event PLAY MATCH will load.
-	var entry: Dictionary = EventShowcase.EVENTS[EventShowcase.index_of(selected_ruleset)]
-	preview_logo.texture = load(str(ORG_LOGOS.get(str(entry["org"]), UFC_BJJ_LOGO_PATH))) as Texture2D
-	preview_title.text = str(entry["title"])
-	preview_summary.text = "%s  ·  %s" % [entry["format"], entry["scoring"]]
-
-
-func _refresh_preview(event_index: int) -> void:
-	var clamped: int = posmod(event_index, EVENT_LOGOS.size())
-	preview_logo.texture = load(EVENT_LOGOS[clamped]) as Texture2D
-	preview_title.text = EVENT_TITLES[clamped]
-	preview_summary.text = EVENT_SUMMARIES[clamped]
-
-
 func choose(index: int) -> GrapplingArena:
 	match index:
-		MENU_PLAY:
-			pending_ruleset = selected_ruleset
-			pending_defense = false
-			_enter_phase(Phase.LOADING)
+		MENU_EVENTS:
+			open_event_showcase()
 		MENU_CAREER:
 			open_career()
 		MENU_CREATE:
 			open_create_a_fighter()
-		MENU_EVENTS:
-			open_event_showcase()
 		MENU_QUIT:
 			get_tree().quit()
 	return null
@@ -572,14 +510,14 @@ func _close_event_showcase() -> void:
 		event_showcase = null
 	main_menu_layer.visible = true
 	buttons[MENU_EVENTS].grab_focus()
-	_refresh_selected_preview()
 
 
 func _on_event_picked(ruleset: String) -> void:
 	selected_ruleset = ruleset
-	showcased_event = EventShowcase.index_of(ruleset)
 	_close_event_showcase()
-	choose(MENU_PLAY)
+	pending_ruleset = ruleset
+	pending_defense = false
+	_enter_phase(Phase.LOADING)
 
 
 func open_career() -> CareerEntry:
@@ -621,8 +559,6 @@ static func blue_corner_label() -> String:
 
 func _refresh_matchup() -> void:
 	var blue: String = blue_corner_label()
-	if featured_label != null:
-		featured_label.text = "FEATURED BOUT: %s  VS  %s" % [blue, RED_CORNER_LABEL]
 	if loading_names_label != null:
 		loading_names_label.text = "%s     VS     %s" % [RED_CORNER_LABEL, blue]
 
@@ -640,6 +576,8 @@ func launch_bout(selected_ruleset: String, defense_drill: bool) -> GrapplingAren
 	if get_tree() != null:
 		get_tree().root.add_child(arena)
 		get_tree().current_scene = arena
+	# EVENTS SHOWCASE: back to the main menu once the post-fight scene ends.
+	ShowcaseBoutExit.install(arena)
 	queue_free()
 	return arena
 

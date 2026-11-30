@@ -46,14 +46,14 @@ func _build_menu() -> void:
 	column.position = Vector2(140.0, 280.0)
 	menu_page.add_child(column)
 	column.add_child(CareerFifa.title("CAREER MODE", 96, Color.WHITE, 800))
-	column.add_child(CareerFifa.section("OPEN MAT 26 · FREE AGENT BLACK BELT", CareerFifa.CYAN, 560.0))
+	column.add_child(CareerFifa.section("OPEN MAT 26 · BLACK BELT CAREER", CareerFifa.CYAN, 560.0))
 	_menu_column = column
 	var has_save: bool = CareerState.has_save(save_path)
 	if has_save:
 		_menu_button("✕  CONTINUE", _continue)
 	_menu_button("✕  NEW CAREER" + ("  (OVERWRITES SAVE)" if has_save else ""), _new_career)
 	_menu_button("○  BACK", _back)
-	column.add_child(CareerFifa.wrap("Free Agent black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm.", 20, CareerFifa.MUTED_LIGHT, 560.0))
+	column.add_child(CareerFifa.wrap("Your Create A Fighter black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm.", 20, CareerFifa.MUTED_LIGHT, 560.0))
 	column.add_child(CareerFifa.pad_prompt(["✕ SELECT", "○ BACK TO MAIN MENU"], 17))
 
 

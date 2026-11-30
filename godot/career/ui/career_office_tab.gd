@@ -98,7 +98,7 @@ func _contracts(rect: Rect2) -> void:
 
 static func status_text(state: CareerState) -> String:
 	if state.is_free_agent():
-		return "FREE AGENT (IBJJF OPEN)"
+		return "%s · NO CONTRACT (IBJJF OPEN)" % state.athlete_label().to_upper()
 	return "%s EXCLUSIVE · %d FIGHTS LEFT" % [state.active_contract["org"], int(state.active_contract.get("fights_left", 0))]
 
 

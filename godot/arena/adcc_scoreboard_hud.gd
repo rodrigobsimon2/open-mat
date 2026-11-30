@@ -2,6 +2,9 @@ class_name AdccScoreboardHud
 extends Control
 ## Broadcast strip from the operator's ADCC reference. Red sits left and blue
 ## right. Small stacked cells show warnings (green) and deductions (red).
+## Referee calls and the result sit on a plate above the strip, led by the
+## fighter's name and a bar in their corner colour; the stage reads on a tab
+## over the clock (operator, 30/11/2026: the bare text over the mat was messy).
 
 const LEFT: float = 185.0
 const TOP: float = 976.0
@@ -14,6 +17,16 @@ const RED: Color = Color("#bf1730")
 const BLUE: Color = Color("#1551ac")
 const PLATE: Color = Color("#111214")
 const LOGO: String = "res://assets/presentation/adcc-logo.png"
+const STAGE_TEXT: PackedStringArray = [
+	"NO POINTS", "NEGATIVE POINTS ONLY", "POINTS ACTIVE", "OVERTIME"
+]
+const TAB_HEIGHT: float = 30.0
+const CALL_HEIGHT: float = 46.0
+const CALL_FONT: int = 24
+const CALL_PAD: float = 28.0
+const CALL_ACCENT: float = 7.0
+const CALL_SECONDS: float = 2.5
+const NEUTRAL_ACCENT: Color = Color(1, 1, 1, 0.55)
 
 
 class CornerDisplay:
@@ -29,9 +42,14 @@ var blue: CornerDisplay
 var clock_label: Label
 var phase_label: Label
 var call_label: Label
+var call_plate: Panel
+var call_accent: ColorRect
 var count_bar: ProgressBar
+## Upper-case names by fighter index (0 blue, 1 red) for calls and the result.
+var names: PackedStringArray = ["BLUE", "RED"]
 var _call_serial: int = 0
 var _call_time: float = 0.0
+var _call_center_x: float = 960.0
 
 
 static func red_rect() -> Rect2:
@@ -51,8 +69,12 @@ func _ready() -> void:
 	_plate(middle, PLATE)
 	_texture(load(LOGO) as Texture2D, Rect2(middle.position + Vector2(51, 8), Vector2(112, 46)))
 	clock_label = _text(Rect2(middle.position + Vector2(168, 0), Vector2(140, HEIGHT)), 36)
-	phase_label = _text(Rect2(middle.position - Vector2(0, 34), Vector2(CLOCK_WIDTH, 30)), 21)
-	call_label = _text(Rect2(380, TOP - 79, 1160, 35), 24)
+	var tab: Rect2 = Rect2(
+		middle.position - Vector2(0, TAB_HEIGHT + 4.0), Vector2(CLOCK_WIDTH, TAB_HEIGHT)
+	)
+	_plate(tab, Color(PLATE, 0.92))
+	phase_label = _text(tab, 18, Color(1, 1, 1, 0.86))
+	_build_call(middle.get_center().x, tab.position.y - 10.0 - CALL_HEIGHT)
 	count_bar = ProgressBar.new()
 	count_bar.position = Vector2(LEFT, TOP + HEIGHT + 4.0)
 	count_bar.size = Vector2(CORNER_WIDTH, 5.0)
@@ -66,6 +88,7 @@ func _ready() -> void:
 func set_fighters(red_name: String, red_country: String, blue_name: String, blue_country: String) -> void:
 	red.name_label.text = red_name.to_upper()
 	blue.name_label.text = blue_name.to_upper()
+	names = PackedStringArray([blue_name.to_upper(), red_name.to_upper()])
 	red.flag.texture = BroadcastStyle.flag(red_country)
 	blue.flag.texture = BroadcastStyle.flag(blue_country)
 
@@ -78,17 +101,78 @@ func refresh(bout: BoutDirector, delta: float) -> void:
 	_show_card(blue, match_state.cards[0])
 	var remaining: int = ceili(bout.time_left)
 	clock_label.text = "%02d:%02d" % [remaining / 60, remaining % 60]
-	phase_label.text = ["NO POINTS", "NEGATIVE POINTS ONLY", "POINTS ACTIVE", "OVERTIME"][match_state.stage]
+	var over: bool = bout.phase == BoutDirector.Phase.OVER
+	phase_label.text = "FINAL" if over else STAGE_TEXT[match_state.stage]
 	if match_state.call_serial != _call_serial:
 		_call_serial = match_state.call_serial
-		_call_time = 2.5 if _call_serial > 0 else 0.0
+		_call_time = CALL_SECONDS if _call_serial > 0 else 0.0
 	_call_time = maxf(0.0, _call_time - delta)
-	call_label.text = match_state.last_call if _call_time > 0.0 else ""
-	if bout.phase == BoutDirector.Phase.OVER:
-		call_label.text = bout.result_text()
+	if over:
+		show_call(result_line(bout, names), int(bout.result.get("winner", -1)))
+	elif _call_time > 0.0:
+		var who: int = match_state.last_call_fighter
+		var text: String = match_state.last_call
+		show_call(text if who < 0 else "%s   %s" % [names[who], text], who)
+	else:
+		show_call("", -1)
 	count_bar.visible = match_state.pending_fighter >= 0 and bout.phase != BoutDirector.Phase.OVER
 	count_bar.position.x = LEFT if match_state.pending_fighter == 1 else 1920.0 - LEFT - CORNER_WIDTH
 	count_bar.value = match_state.pending_seconds
+
+
+## "LINDQVIST WINS BY SUBMISSION  ·  0:31": names, not corners, and no round
+## number (ADCC has one regulation period; overtimes are counted).
+static func result_line(bout: BoutDirector, fighter_names: PackedStringArray) -> String:
+	if bout.result.is_empty():
+		return ""
+	var winner: int = int(bout.result["winner"])
+	if winner < 0:
+		return "DRAW"
+	var line: String = "%s WINS" % fighter_names[winner]
+	match str(bout.result["kind"]):
+		"submission":
+			var at: int = int(bout.result.get("time", 0.0))
+			var overtime: int = int(bout.result["round"]) - bout.rules.rounds
+			var period: String = "OVERTIME %d  " % overtime if overtime > 0 else ""
+			return "%s BY SUBMISSION  ·  %s%d:%02d" % [line, period, at / 60, at % 60]
+		"points":
+			var cards: Array[AdccMatch.Card] = bout.adcc.cards
+			return "%s ON POINTS  ·  %d–%d" % [line, cards[winner].net(), cards[1 - winner].net()]
+		"referee":
+			return "%s BY REFEREE DECISION" % line
+		"dq":
+			return "%s BY DISQUALIFICATION" % line
+	return "%s BY %s" % [line, str(bout.result["kind"]).to_upper()]
+
+
+func show_call(text: String, who: int) -> void:
+	## Plate sized to the text, centred over the clock; hidden when empty.
+	call_plate.visible = not text.is_empty()
+	if text.is_empty():
+		return
+	call_label.text = text
+	var font: Font = call_label.get_theme_font("font")
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, CALL_FONT).x
+	width = minf(width + CALL_PAD * 2.0 + CALL_ACCENT, 1500.0)
+	call_plate.position.x = _call_center_x - width * 0.5
+	call_plate.size.x = width
+	call_label.size.x = width - CALL_ACCENT
+	var accent: Color = BLUE if who == 0 else (RED if who == 1 else NEUTRAL_ACCENT)
+	call_accent.color = accent.lightened(0.15) if who >= 0 else accent
+
+
+func _build_call(center_x: float, top: float) -> void:
+	call_plate = _plate(Rect2(center_x - 200.0, top, 400.0, CALL_HEIGHT), Color(PLATE, 0.94))
+	_call_center_x = center_x
+	call_accent = ColorRect.new()
+	call_accent.size = Vector2(CALL_ACCENT, CALL_HEIGHT)
+	call_accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	call_plate.add_child(call_accent)
+	call_label = BroadcastStyle.label("", CALL_FONT, Color.WHITE, true)
+	call_label.position = Vector2(CALL_ACCENT, 0.0)
+	call_label.size = Vector2(400.0 - CALL_ACCENT, CALL_HEIGHT)
+	call_plate.add_child(call_label)
+	call_plate.hide()
 
 
 func _corner(rect: Rect2, accent: Color, left: bool) -> CornerDisplay:
@@ -118,7 +202,7 @@ static func _show_card(corner: CornerDisplay, card: AdccMatch.Card) -> void:
 	corner.penalties.text = str(card.penalties)
 
 
-func _plate(rect: Rect2, tint: Color) -> void:
+func _plate(rect: Rect2, tint: Color) -> Panel:
 	var panel: Panel = Panel.new()
 	panel.position = rect.position
 	panel.size = rect.size
@@ -128,6 +212,7 @@ func _plate(rect: Rect2, tint: Color) -> void:
 	style.set_corner_radius_all(5)
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
+	return panel
 
 
 func _text(rect: Rect2, size_px: int, tint: Color = Color.WHITE) -> Label:

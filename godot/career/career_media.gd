@@ -28,9 +28,9 @@ static func weekly_invites(state: CareerState) -> void:
 	var stamp: int = state.stamp()
 	if state.hype >= 400 and stamp % PODCAST_EVERY_WEEKS == 0:
 		var outlet: String = PODCASTS[(stamp / PODCAST_EVERY_WEEKS) % PODCASTS.size()]
-		_add(state, _podcast(outlet, 120, 280))
+		_add(state, _podcast(state, outlet, 120, 280))
 	if state.hype >= 6000 and stamp % 13 == 0:
-		_add(state, _podcast("rogan", 1500, 1500))
+		_add(state, _podcast(state, "rogan", 1500, 1500))
 	if state.month == 1 and state.week == 1 and state.sponsors.is_empty():
 		_add(state, sponsor_offer(state, "acai"))
 	if state.week == 2:
@@ -48,7 +48,7 @@ static func _add(state: CareerState, invite: Dictionary) -> void:
 	state.unread_feed += 1
 
 
-static func _podcast(outlet: String, humble_hype: int, trash_hype: int) -> Dictionary:
+static func _podcast(state: CareerState, outlet: String, humble_hype: int, trash_hype: int) -> Dictionary:
 	var name: String = str(CareerCatalog.OUTLETS[outlet]["name"])
 	return {
 		"id": "pod_%s" % outlet, "kind": "podcast", "outlet": outlet, "weeks_left": 2,
@@ -57,7 +57,7 @@ static func _podcast(outlet: String, humble_hype: int, trash_hype: int) -> Dicti
 		"a_label": "HUMBLE (+SPONSORS)", "a_hype": humble_hype,
 		"a_post": "Respectful words on %s: coaches, partners and sponsors thanked." % name,
 		"b_label": "TRASH TALK (+2X HYPE)", "b_hype": trash_hype,
-		"b_post": "Fireworks on %s: the Free Agent calls out the division's top 5!" % name,
+		"b_post": "Fireworks on %s: %s calls out the division's top 5!" % [name, state.athlete_label()],
 	}
 
 
@@ -82,7 +82,7 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 		"id": "sponsor_%s" % sponsor_id, "kind": "sponsor", "outlet": "flo_news", "weeks_left": 3,
 		"sponsor": sponsor_id, "title": "Sponsor Offer · %s" % entry["name"],
 		"desc": "%s slot · Tier %d · %s" % [entry["slot"], entry["tier"], value],
-		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": "%s signs the Free Agent." % entry["name"],
+		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": "%s signs %s." % [entry["name"], state.athlete_label()],
 		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
 	}
 
@@ -136,7 +136,7 @@ static func contract_offers(state: CareerState, wins: int) -> Array[Dictionary]:
 
 static func sign_contract(state: CareerState, offer: Dictionary) -> void:
 	state.active_contract = offer.duplicate()
-	state.post("flo_news", "SIGNED: the Free Agent joins %s (%d fights)." % [offer["org"], int(offer["fights_left"])], 300)
+	state.post("flo_news", "SIGNED: %s joins %s (%d fights)." % [state.athlete_label(), offer["org"], int(offer["fights_left"])], 300)
 	state.hype = mini(10000, state.hype + 300)
 
 
@@ -170,9 +170,9 @@ static func answer_interview(state: CareerState, summary: CareerResults.Summary,
 	## Push Press BJJ: humble +60 hype; callout doubles the bout's hype and names a rival.
 	var gain: int = 60 if humble else maxi(120, absi(summary.hype) * 2)
 	var text: String = (
-		"Push Press BJJ: the Free Agent stays humble and thanks the team after facing %s." % summary.opponent
+		"Push Press BJJ: %s stays humble and thanks the team after facing %s." % [state.athlete_label(), summary.opponent]
 		if humble
-		else "Push Press BJJ: \"Run it back, %s!\" The Free Agent starts a rivalry." % summary.opponent
+		else "Push Press BJJ: \"Run it back, %s!\" %s starts a rivalry." % [summary.opponent, state.athlete_label()]
 	)
 	if not humble:
 		state.rival_name = summary.opponent

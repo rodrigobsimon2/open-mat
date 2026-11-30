@@ -32,7 +32,6 @@ const STATE_IDLE_CLIPS: Dictionary = {
 	"SUBMIT_KIMURA_GUARD": "LK000_00",
 	"SUBMIT_OMOPLATA": "LS000_00",
 	"SUBMIT_ARMBAR_GUARD": "LH000_00",
-	"CLINCH_SINGLELEG": "EL010_00",
 	"CLINCH_BODYLOCK": "CG010_00",
 }
 
@@ -67,7 +66,6 @@ const STATE_ROLE_TITLES: Dictionary = {
 	"SUBMIT_KIMURA_GUARD": "Submission Locked In: Kimura from Guard",
 	"SUBMIT_OMOPLATA": "Submission Locked In: Omoplata",
 	"SUBMIT_ARMBAR_GUARD": "Submission Locked In: Armbar from Guard",
-	"CLINCH_SINGLELEG": "Single Leg (Segurando uma Perna)",
 	"CLINCH_BODYLOCK": "Clinch: Body Lock",
 }
 
@@ -84,9 +82,8 @@ const STATE_TRANSITIONS: Dictionary = {
 		"takedown": {"clip": "MD100_00", "next": "GROUND_SIDECTRL", "label": "Takedown Entry (Double Leg -> Side Control)"},
 		# Original 59000: both start standing, end in inside heel hook (S27).
 		# Needs space: the roll is a dive from outside clinch range (operator, 24/11/2026).
-		# Single leg exists only at the cage in the original (CLINCH_SINGLELEG_CAGE);
-		# open-mat entry is an adaptation and EL000 starts already level-changed.
-		"pull": {"clip": "EL000_00", "next": "CLINCH_SINGLELEG", "max_range_m": 1.8, "label": "Single Leg Entry"},
+		# Single leg removed (operator 30/11/2026): it only exists at the cage in the
+		# original (CLINCH_SINGLELEG_CAGE) and the open-mat adaptation kept breaking.
 		"sub_alt": {"clip": "59000_00", "next": "SUBMIT_INSIDE_HEELHOOK", "min_range_m": 1.0, "max_range_m": 1.8, "label": "Roll to Inside Heel Hook (Imanari Roll, 1.0–1.8 m)"},
 	},
 	"CLINCH_L_SCT": {
@@ -121,14 +118,6 @@ const STATE_TRANSITIONS: Dictionary = {
 		"major": {"clip": "12101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Land on Top in Side Control"},
 		"takedown": {"clip": "12101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Side Control"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch"},
-	},
-	"CLINCH_SINGLELEG": {
-		# 63102 ends on mirrored side control (0.01 m from the mirrored HG000).
-		"minor": {"clip": "63102_00", "side": -1, "next": "GROUND_SIDECTRL", "label": "Single Leg Takedown -> Side Control"},
-		"major": {"clip": "63100_00", "next": "GROUND_OPENGUARDCLINCH", "label": "Single Leg Takedown -> Inside Closed Guard"},
-		# Original EL402 goes to double underhooks at the cage; ends 0.16 m from CG010.
-		"r1": {"clip": "EL402_00", "next": "CLINCH_BODYLOCK", "label": "Climb the Leg -> Body Lock"},
-		"escape": {"clip": "EL700_00", "next": "NEUTRAL", "label": "Let Go of the Leg -> Back to Standing"},
 	},
 	"CLINCH_BODYLOCK": {
 		"minor": {"clip": "14101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Side Control"},
@@ -257,6 +246,12 @@ const STATE_TRANSITIONS: Dictionary = {
 ## default to "A"). Pelvis heights measured 24/11/2026: in HB226/227 the bottom
 ## fighter is track B and ends on top; in HB260/261/262 the bottom attacker is A.
 const BOTTOM_TRANSITIONS: Dictionary = {
+	# Original 13131 (CLINCH_BACK -> SUBMIT_LINEAR_HOLD_KNEEBAR, inverts_role):
+	# the fighter whose back is taken drops on a leg. Track B of the clip ends
+	# exactly on the kneebar's attacker track A (0.00 m, measured 30/11/2026).
+	"CLINCH_BACK": {
+		"sub_alt": {"clip": "13131_00", "blue": "B", "then": "A", "next": "SUBMIT_KNEEBAR", "label": "Drop on the Leg -> Kneebar (Back Taken Standing)"},
+	},
 	"GROUND_OPENGUARDCLINCH": {
 		"minor": {"clip": "HB226_00", "blue": "B", "side": 1, "next": "GROUND_SIDECTRL", "label": "Sweep -> Land on Top in Side Control"},
 		# HB227 is HB226 mirrored: Blue lands on the left; side control stays mirrored.

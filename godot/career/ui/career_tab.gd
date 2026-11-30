@@ -26,6 +26,11 @@ func refresh() -> void:
 	pass
 
 
+func entered() -> void:
+	## The hub switched to this tab (before refresh and focus_default).
+	pass
+
+
 func focus_default() -> void:
 	var first: Control = _first_focusable(self)
 	if first != null:

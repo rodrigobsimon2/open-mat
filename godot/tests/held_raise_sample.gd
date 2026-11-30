@@ -5,6 +5,8 @@ var samples: int = 0
 var open_samples: int = 0
 var widest_open_grip: float = 0.0
 var widest_center_offset: float = 0.0
+## Closest horizontal pelvis distance between the referee and a held fighter.
+var closest_body_gap: float = INF
 var lowest_wrist_above_head: float = INF
 var widest_winner_grip: float = 0.0
 ## Shoulder-elbow-wrist angle of the raised arm (180 = straight).
@@ -63,6 +65,9 @@ func take_open_grip(hand_raise: WinnerHandRaise) -> void:
 	var lateral: Vector3 = _rigs[2].global_basis.x
 	var offset: float = lateral.dot(_at(_rigs[2], "Bip") - middle)
 	widest_center_offset = maxf(widest_center_offset, absf(offset))
+	for index: int in range(2):
+		var gap: Vector3 = _at(_rigs[index], "Bip") - _at(_rigs[2], "Bip")
+		closest_body_gap = minf(closest_body_gap, Vector2(gap.x, gap.z).length())
 
 
 func take() -> void:

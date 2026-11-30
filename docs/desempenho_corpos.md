@@ -599,3 +599,120 @@ das 30 posições seguradas; soma dos pares acima de 3 cm.
   só movendo os troncos. Soma nas 30 posições: 533 para 485 cm; montada pelas
   costas 62 para 50 cm; armlock da guarda igual (56 cm). Maior passo de junta
   nas posições seguradas: 4,5 cm/quadro.
+
+## Décima rodada (30/11/2026): isenção de colisão por membro
+
+Operador: "muita posição atravessando ainda e escorregando".
+
+**Observado no XEX:** a tabela `0x83334158` lista as partes de cada grupo dos
+eventos 253/254 (registros de 6 palavras terminados em −1): 27 = {1,10,11,12}
+(tronco), 28 = {2,4,23,6,8} e 29 = {3,5,24,7,9} (braços), 30 =
+{15,17,19,25,21} e 31 = {16,18,20,26,22} (pernas), 1–26 uma parte cada. A
+tabela de espelho `0x821502c0` troca 28↔29, 30↔31, 7–11↔12–16 e 17–21↔22–26.
+
+**Inferência:** `sys/ragd` lista todo par esquerdo antes do direito, então o
+primeiro grupo de cada par é o membro esquerdo.
+
+**Aplicado:** `LimbDepenetration.exempt_mask` isenta só o membro nomeado
+(trocado em clipes `mirror/`). Antes, a isenção de um braço liberava os dois,
+e o outro braço atravessava o tronco do adversário.
+
+Configurações de renderização não foram mexidas: as últimas medições na Iris
+Xe do operador (Mobile, MSAA 2×) estão no limite do orçamento de GPU.
+
+## Décima primeira rodada (30/11/2026): pegadas presas como no original
+
+Operador: "quando estão entrelaçados sempre atravessa alguma coisa ou
+escorrega".
+
+**Observado no XEX** (recorte `limb_ik_probe`, `ev_7ae011a3…`; despachante
+`0x82c2d700`):
+- eventos de clipe **225** e **250** `{a = membro, b = ponto próprio, c = ponto
+  alvo}` chamam `0x82d81370(…, lutador, parceiro, membro, liga = 1, {b, c})`;
+  **226** e **251** chamam com `liga = 0`. O 250 usa o próprio corpo como alvo;
+- `0x82d81370` guarda por membro (0 a 4, 0xb0 bytes em `+0xd30`) o alvo, o
+  índice do parceiro e a mistura de **15 quadros** (`DAT_8333ab78`);
+- em clipe espelhado troca o membro (0↔1, 2↔3) e o último dígito dos IDs
+  (`0x82e16eb0`: 0↔1).
+
+**Observado nos dados:** `static_x sys/cost` tem 175 pontos (registros de 64
+bytes: hash do osso do ragdoll, ID, deslocamento em cm, quatérnio, escala):
+mãos 0–61, antebraços 130–231, braços 210–291, pés 300–391, pernas 340–531,
+tronco 600–741, cabeça e pescoço 802–931. `sys/ikpt`/`sikpt` repetem parte
+deles. 2.984 eventos 225 nos clipes de clinch, chão e finalização
+(`analysis/grappling_tables/ikpt/`).
+
+**Medido no rig:** com o deslocamento lido como (x, −y, −z) no osso `Bip` (a
+mesma troca de base `diag(1,−1,−1)` do `CafPhysique`), o ponto próprio fica a
+2–9 cm do alvo nas posições paradas (mata-leão, armlock da guarda, clinch,
+norte-sul); nenhuma outra ordem de eixos chega perto nos 69 eventos. As
+folgas restantes, de até ~25 cm nas transições, são a diferença entre o corpo
+do clipe e o do lutador, que o IK do original corrige.
+
+**Aplicado:**
+- `tools/export_grip_points.py` → `godot/assets/fighters/grip_points.json`;
+- `GripPoints` lê os eventos do clipe em curso (espelho incluído) e
+  `LimbDepenetration.hold_grips` leva o ponto do membro ao ponto do parceiro
+  por IK de dois ossos, com entrada e saída de 15 quadros, depois do
+  empurrão (a pegada ganha). Duas passadas por quadro para mão sobre mão.
+  Folga acima de 30 cm é ignorada (o clipe não alcança nesse corpo);
+- cápsulas proporcionais ao corpo: `CafPhysique.contact_scales` (escala Y/Z do
+  slot de `0x827eb6a8` × escala de altura `0x827e85b8`, relativa ao corpo
+  padrão 50/50 de 185 cm) multiplica os raios dos membros e do tronco. A
+  variação pela grade de físico é de ±5 a 12 % por osso; a altura soma até
+  ±13 %.
+
+**Testes:** `run_grip_tests.gd` (pontos, espelho, mistura e, em seis posições,
+o ponto da mão a menos de 4 cm do alvo); `run_body_tests.gd` (escalas).
+Custo medido: contato inteiro 0,55–0,64 ms por quadro, as pegadas ~0,07 ms.
+
+### As quatro lacunas da pegada (30/11/2026)
+
+Recortes `grip_ik_probe` (`ev_0eb3d196…`), `grip_solver_probe`
+(`ev_d2473f71…`) e `grip_solver2_probe` (`ev_fdf876a8…`).
+
+1. **Dosagem:** `0x82d7dea8` liga o IK com peso `lerp(0, 1, t)` em 15 quadros
+   (`DAT_8333ab78/7c/80` = 15, 0, 1, copiados para `+0x6778…`), vezes o peso
+   fixo da cadeia (`0x82e16fb8`). A soltura (`0x82d76a68`) usa os mesmos 15
+   quadros. É o que o protótipo faz (mistura linear de 15 quadros na entrada e
+   na saída).
+2. **Distância:** nenhum limite no caminho evento → slot → solucionador
+   (`0x82d81370`, `0x82d7dea8`, `0x82e16f48`). O corte de 30 cm do protótipo
+   era invenção e saiu: agora só o comprimento do membro limita o alcance
+   (`bend()` estica o membro rumo a um alvo fora do alcance). Fica uma trava
+   de 1,5 m contra ponto quebrado.
+3. **Membro 4:** o código aceita membros 0–4, mas nenhum evento 225/250 dos
+   clipes usa `a = 4` (só 0–3 e dois valores inválidos, 29 e 391). Não há o
+   que tratar.
+4. **Rotação da mão:** `0x82e18120` devolve o registro do ponto (64 bytes, com
+   o quatérnio em `+0x20`) já transformado; os solucionadores são três objetos
+   de comportamento do Havok criados em `0x82e17998` (0x60/0x50/0x100 bytes), e
+   o executável tem os campos `enforceEndPosition`/`enforceEndRotation`. Não
+   consegui ligar esses campos às pegadas, então a rotação da mão **não** é
+   aplicada (só a posição).
+
+Também observado: quando o alvo está na perna do parceiro (partes 15–26),
+`0x82d77d00` pode cancelar o IK conforme o estado das pernas dele; a regra
+não foi decodificada e não está no protótipo.
+
+### Isenção por par de grupos (30/11/2026)
+
+O evento 253 é `{a = grupo, b = segundo grupo}` (`0x82c2d700` →
+`0x82c1d560(parceiro + 0xbbfc, a, liga, b)`), com `b = 0` para "contra
+tudo"; o 254 `{a}` restaura os pares desse `a`. Nos 137 eventos 253 dos clipes,
+74 têm `b ≠ 0`. Exemplo, mata-leão `LE000_00_A`: `a = 4, 3, 2` contra
+`b = 27` (tronco), `a = 31` contra `b = 5, 12, 27`, e `a = 17, 18, 22, 23`
+contra tudo.
+
+Antes o protótipo lia só o `a` e liberava o membro contra o corpo inteiro do
+outro. Agora `ContactPairs` libera cada membro só contra as partes do par
+(tronco ou o membro nomeado), e as cápsulas restantes continuam valendo.
+Leitura mantida: `a` é grupo do parceiro de quem toca o clipe e `b` do próprio
+dono; o par vale nos dois sentidos. As partes isoladas (1–26) contam pelo
+membro a que pertencem; qual parte é qual osso dentro do membro não foi
+decodificado.
+
+**Não implementado:** a regra de `0x82d77d00` (pegada na perna do parceiro).
+Ela percorre 17 objetos pelo método virtual `+0x120` e testa estados 1/3/4 num
+vetor indexado pelo lado; não deu para dizer com segurança de quem é esse
+estado, então ficou fora para não inventar.

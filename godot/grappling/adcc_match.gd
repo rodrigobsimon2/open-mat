@@ -34,7 +34,10 @@ var pending_move: AdccScoring.Move = AdccScoring.Move.NONE
 var pending_fighter: int = -1
 var pending_seconds: float = 0.0
 var disqualified: int = -1
+## Referee call for the broadcast strip; the HUD puts the fighter's name in
+## front of it (last_call_fighter: 0 blue, 1 red, -1 nobody).
 var last_call: String = ""
+var last_call_fighter: int = -1
 var call_serial: int = 0
 var stoppage_left: float = 0.0
 var _state: String = "NEUTRAL"
@@ -188,7 +191,7 @@ func _confirm_score() -> void:
 		_back_scored[pending_fighter] = 1
 	if pending_move == AdccScoring.Move.KNEE:
 		_knee_scored[pending_fighter] = 1
-	_call("+%d  ·  %s" % [value, AdccScoring.caption(pending_move)])
+	_call("+%d  ·  %s" % [value, AdccScoring.caption(pending_move)], pending_fighter)
 	_clear_pending()
 
 
@@ -211,7 +214,7 @@ func _advance_passivity(state: String, seconds: float) -> void:
 func _passivity_call(who: int, card: Card) -> void:
 	if card.warnings < 2 and card.penalties == 0:
 		card.warnings += 1
-		_call("WARNING PASSIVITY  ·  %s" % _corner(who))
+		_call("WARNING  ·  PASSIVITY", who)
 	elif stage == Stage.SUBMISSION_ONLY:
 		card.queued_minus = true
 	else:
@@ -236,7 +239,7 @@ func restart_for_exit(who: int, in_submission: bool) -> void:
 func report_foul(who: int, foul: String, escaping_submission: bool) -> void:
 	if not AdccScoring.legal(foul, escaping_submission):
 		disqualified = who
-		_call("DISQUALIFICATION  ·  %s" % _corner(who))
+		_call("DISQUALIFICATION", who)
 
 
 func observe_kneeling(who: int, is_kneeling: bool, delta: float) -> void:
@@ -272,17 +275,14 @@ func _clear_pending() -> void:
 
 func _minus(who: int, reason: String) -> void:
 	cards[who].penalties += 1
-	_call("−1  ·  %s  ·  %s" % [_corner(who), reason])
+	_call("−1  ·  %s" % reason, who)
 
 
-func _call(text: String) -> void:
+func _call(text: String, who: int = -1) -> void:
 	last_call = text
+	last_call_fighter = who
 	call_serial += 1
 
 
 static func _side(sample: IbjjfMatch.Sample) -> int:
 	return 0 if sample.blue_top else 1
-
-
-static func _corner(who: int) -> String:
-	return "BLUE" if who == 0 else "RED"
