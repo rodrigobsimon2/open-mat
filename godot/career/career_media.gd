@@ -3,7 +3,7 @@ extends RefCounted
 ## MatFeed invites, the Push Press BJJ post-event interview, sponsor offers
 ## and organization contracts (spec v1.5 §4, §6, §7). Every invite has a
 ## deadline in weeks and two answers; the answer posts a headline:
-## - podcasts (hype 400+): HUMBLE (+sponsor respect) or TRASH TALK (2x hype,
+## - podcasts (hype 400+): HUMBLE (+hype) or TRASH TALK (2x hype,
 ##   names a rival);
 ## - magazine cover (after a Grand Slam / ADCC / belt win): +600 hype;
 ## - Joe Rogan Experience (hype 6000+): +1500 hype;
@@ -54,7 +54,7 @@ static func _podcast(state: CareerState, outlet: String, humble_hype: int, trash
 		"id": "pod_%s" % outlet, "kind": "podcast", "outlet": outlet, "weeks_left": 2,
 		"title": "%s · Episode Invite" % name,
 		"desc": "A 45-minute episode about your game and your next event.",
-		"a_label": "HUMBLE (+SPONSORS)", "a_hype": humble_hype,
+		"a_label": "HUMBLE (+HYPE)", "a_hype": humble_hype,
 		"a_post": "Respectful words on %s: coaches, partners and sponsors thanked." % name,
 		"b_label": "TRASH TALK (+2X HYPE)", "b_hype": trash_hype,
 		"b_post": "Fireworks on %s: %s calls out the division's top 5!" % [name, state.athlete_label()],
@@ -72,28 +72,41 @@ static func offer_cover(state: CareerState, event_name: String) -> void:
 
 static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 	var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
-	if entry.is_empty() or state.sponsors.has(str(entry["slot"])):
+	if entry.is_empty() or not _open_for(state, entry):
 		return {}
 	var monthly: int = int(entry["monthly"])
 	if int(entry["tier"]) == 2:
 		monthly = roundi(monthly * CareerLoyalty.tier2_factor(state))
 	var value: String = str(entry.get("perk", "")) if monthly == 0 else "%s / month" % CareerStyle.money(monthly)
+	if monthly > 0:
+		value += " · $%d per win · %d %s earns %s once" % [
+			CareerResults.sponsor_win_bonus(entry), entry["goal_target"], entry["goal"], CareerStyle.money(monthly)]
+	var signed: Dictionary = state.sponsors.get(entry["slot"], {})
+	if not signed.is_empty():
+		value += " · replaces %s" % CareerCatalog.sponsor(signed["id"])["name"]
 	return {
 		"id": "sponsor_%s" % sponsor_id, "kind": "sponsor", "outlet": "flo_news", "weeks_left": 3,
-		"sponsor": sponsor_id, "title": "Sponsor Offer · %s" % entry["name"],
+		"sponsor": sponsor_id, "monthly": monthly, "title": "Sponsor Offer · %s" % entry["name"],
 		"desc": "%s slot · Tier %d · %s" % [entry["slot"], entry["tier"], value],
 		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": "%s signs %s." % [entry["name"], state.athlete_label()],
 		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
 	}
 
 
+static func _open_for(state: CareerState, entry: Dictionary) -> bool:
+	var signed: Dictionary = state.sponsors.get(entry["slot"], {})
+	return signed.is_empty() or int(CareerCatalog.sponsor(signed["id"])["tier"]) < int(entry["tier"])
+
+
 static func _offer_next_sponsor(state: CareerState) -> void:
-	## Best sponsor the athlete qualifies for in an empty slot.
+	## Offer the highest eligible tier, rotating brands across months.
 	for tier: int in [3, 2, 1]:
-		for entry: Dictionary in CareerCatalog.SPONSORS:
+		for index: int in range(CareerCatalog.SPONSORS.size()):
+			var offset: int = state.stamp() / 4
+			var entry: Dictionary = CareerCatalog.SPONSORS[(index + offset) % CareerCatalog.SPONSORS.size()]
 			if int(entry["tier"]) != tier or state.hype < int(entry["hype_min"]):
 				continue
-			if state.sponsors.has(str(entry["slot"])):
+			if not _open_for(state, entry):
 				continue
 			_add(state, sponsor_offer(state, str(entry["id"])))
 			return
@@ -112,7 +125,11 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 	var hype: int = int(invite[key + "_hype"])
 	var text: String = str(invite[key + "_post"])
 	if str(invite["kind"]) == "sponsor" and accept_first:
-		state.sponsors[str(CareerCatalog.sponsor(str(invite["sponsor"]))["slot"])] = {"id": str(invite["sponsor"]), "progress": 0}
+		var entry: Dictionary = CareerCatalog.sponsor(str(invite["sponsor"]))
+		if not _open_for(state, entry):
+			return ""
+		var terms: Dictionary = sponsor_offer(state, str(entry["id"]))
+		state.sponsors[entry["slot"]] = {"id": entry["id"], "progress": 0, "monthly": invite.get("monthly", terms["monthly"])}
 	if str(invite["kind"]) == "podcast":
 		state.weekly_energy = maxi(0, state.weekly_energy - 10)
 		state.monthly_fatigue = mini(100, state.monthly_fatigue + 5)

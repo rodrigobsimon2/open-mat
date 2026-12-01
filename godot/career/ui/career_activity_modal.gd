@@ -1,0 +1,76 @@
+class_name CareerActivityModal
+extends CareerModal
+## Choose a camp block with the pad. Opening or cancelling preserves the plan.
+
+var slot: int
+var options: Dictionary[String, Button] = {}
+
+
+static func create(owner_hub: CareerHub, block: int) -> CareerActivityModal:
+	var modal: CareerActivityModal = CareerActivityModal.new()
+	modal.slot = block
+	modal.setup(owner_hub, "WEEKLY CAMP · " + CareerState.SLOT_TITLES[block], 1420.0)
+	return modal
+
+
+func build() -> void:
+	var session: CareerSession = hub.session
+	body.add_child(
+		CareerFifa.title(
+			(
+				"%d HYPE   ·   %d OVR   ·   %d WINS"
+				% [session.state.hype, session.overall(), session.career_wins()]
+			),
+			24,
+			Color.WHITE
+		)
+	)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	body.add_child(grid)
+	for entry: Dictionary in CareerCatalog.ACTIONS:
+		var reason: String = CareerWeek.block_reason(session.state, slot, entry, session.profile)
+		var delta: CareerWeek.Delta = CareerWeek.preview(session.state, entry)
+		var detail: String = (
+			"%s · %s FATIGUE"
+			% [CareerTrainingTab.delta_text(delta), CareerStyle.signed(delta.fatigue)]
+		)
+		_add_option(
+			grid,
+			entry["id"],
+			entry["name"],
+			detail if reason.is_empty() else reason,
+			reason.is_empty()
+		)
+	_add_option(grid, "", "Free Block", "Leave this block open", true)
+	body.add_child(CareerFifa.pad_prompt(["✕ SELECT", "○ CANCEL"], 17))
+
+
+func _add_option(
+	grid: GridContainer, id: String, title: String, detail: String, available: bool
+) -> void:
+	var button: Button = CareerFifa.option(title.to_upper() + "\n" + detail, CareerFifa.RED, 678.0)
+	button.custom_minimum_size.y = 86.0
+	button.disabled = not available
+	grid.add_child(button)
+	options[id] = button
+	button.pressed.connect(_select.bind(id))
+
+
+func focus_default() -> void:
+	var current: String = hub.session.state.slots[slot]
+	var button: Button = options.get(current, options[""])
+	if current.is_empty() or button.disabled:
+		for choice: Button in options.values():
+			if not choice.disabled:
+				button = choice
+				break
+	button.grab_focus()
+
+
+func _select(id: String) -> void:
+	var session: CareerSession = hub.session
+	if not CareerWeek.assign(session.state, slot, id, session.profile):
+		return
+	session.save()
+	close()

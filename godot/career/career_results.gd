@@ -82,6 +82,9 @@ static func apply_bout(
 	summary.event_over = cup.finished()
 	if summary.event_over:
 		_close_event(state, event, cup, summary)
+	_advance_sponsor_goals(state, summary)
+	state.bout_results.push_front({"date": state.date_text(), "event": event.name, "opponent": opponent,
+		"won": won, "method": method, "placement": summary.placement, "sp": skill_points, "cash": summary.net()})
 	state.cash += summary.net()
 	state.hype = clampi(state.hype + summary.hype, 0, 10000)
 	summary.headline = headline(summary, event, state.athlete_label())
@@ -126,10 +129,17 @@ static func _bonuses(state: CareerState, summary: Summary) -> void:
 		return
 	var bonus: int = 0
 	for slot: String in state.sponsors:
-		var tier: int = int(CareerCatalog.sponsor(str(state.sponsors[slot]["id"])).get("tier", 1))
-		bonus += T3_WIN_BONUS if tier == 3 else (T2_WIN_BONUS if tier == 2 else 0)
+		bonus += sponsor_win_bonus(CareerCatalog.sponsor(state.sponsors[slot]["id"]))
 	if bonus > 0:
 		summary.earnings["SPONSOR BONUS"] = bonus
+
+
+static func sponsor_win_bonus(entry: Dictionary) -> int:
+	## Cash per victory under a signed deal. Example: Tier 2 pays $100.
+	match int(entry.get("tier", 1)):
+		2: return T2_WIN_BONUS
+		3: return T3_WIN_BONUS
+	return 0
 
 
 static func _bout_hype(state: CareerState, summary: Summary) -> int:
@@ -175,20 +185,23 @@ static func _close_event(
 		var position: int = IbjjfRanking.player_position(rows)
 		if position > 0 and position <= 10 and state.reach_milestone("ibjjf_top10"):
 			summary.new_slots.append("ibjjf_top10")
-	_advance_sponsor_goals(state)
 	if summary.placement == 1 and event.stars >= 4:
 		CareerMedia.offer_cover(state, event.name)
 
 
-static func _advance_sponsor_goals(state: CareerState) -> void:
+static func _advance_sponsor_goals(state: CareerState, summary: Summary) -> void:
 	for slot: String in state.sponsors:
-		var entry: Dictionary = CareerCatalog.sponsor(str(state.sponsors[slot]["id"]))
-		var goal: String = str(entry.get("goal", ""))
-		var progress: int = (
-			{"wins": state.season_wins, "subs": state.season_subs, "podiums": state.season_podiums}
-			. get(goal, 0)
-		)
-		state.sponsors[slot]["progress"] = progress
+		var signed: Dictionary = state.sponsors[slot]
+		var entry: Dictionary = CareerCatalog.sponsor(signed["id"])
+		var target: int = int(entry.get("goal_target", 0))
+		var progress: int = int(signed.get("progress", 0))
+		if progress >= target:
+			continue
+		var earned: Dictionary = {"wins": summary.won, "subs": summary.won and summary.method == "submission", "podiums": summary.placement > 0}
+		if earned.get(entry.get("goal", ""), false):
+			signed["progress"] = progress + 1
+			if progress + 1 == target:
+				summary.earnings["%s GOAL" % str(entry["name"]).to_upper()] = int(signed.get("monthly", entry["monthly"]))
 
 
 static func headline(

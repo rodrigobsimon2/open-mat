@@ -69,9 +69,6 @@ class Snapshot:
 		for index: int in range(CareerState.SLOT_COUNT):
 			var action_id: String = state.slots[index]
 			var days: Array = SLOT_DAYS[index]
-			if event != null and index == CareerWeek.event_slot(state):
-				out.append({"id": "event", "days": days.duplicate(), "name": "EVENT WEEKEND", "line": "%s · -%d ENERGY" % [event.name, CareerWeek.EVENT_ENERGY]})
-				continue
 			if not out.is_empty() and not action_id.is_empty() and str(out[-1].get("id", "")) == action_id \
 					and int(CareerCatalog.action(action_id).get("slots", 1)) > 1:
 				out[-1]["days"] = [int(out[-1]["days"][0]), int(days[1])]
@@ -88,6 +85,8 @@ class Snapshot:
 				entry["name"] = str(action.get("name", action_id)).to_upper()
 				entry["line"] = CareerTrainingTab.delta_text(CareerWeek.preview(state, action))
 			out.append(entry)
+		if event != null:
+			out.append({"id": "event", "days": [5, 5], "name": "EVENT WEEKEND", "line": "%s · -%d ENERGY" % [event.name, CareerWeek.EVENT_ENERGY]})
 		return out
 
 
@@ -245,7 +244,8 @@ func _apply(share: float) -> void:
 func _log_block(block: Dictionary) -> void:
 	var first: String = DAYS[int(block["days"][0])]
 	var last: String = DAYS[int(block["days"][1])]
-	var line: Label = CareerFifa.body("%s–%s  ·  %s  ·  %s" % [first, last, block["name"], block["line"]], 17, LOG_COLOR, 600)
+	var period: String = "WEEKEND" if block["id"] == "event" else "%s–%s" % [first, last]
+	var line: Label = CareerFifa.body("%s  ·  %s  ·  %s" % [period, block["name"], block["line"]], 17, LOG_COLOR, 600)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.custom_minimum_size = Vector2((WIDTH - 44.0) * 0.6, 0.0)
 	log_box.add_child(line)

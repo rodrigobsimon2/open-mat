@@ -25,8 +25,6 @@ const GRAND_SLAMS: Dictionary = {
 }
 const ADCC_TRIAL_MONTHS: PackedInt32Array = [3, 6, 9, 11]
 const ADCC_WORLDS_MONTH: int = 8
-## The career's home city: local events need no travel.
-const HOME_CITY: String = "Rio"
 const PLAYABLE_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ", "ADCC"]
 const ENABLED_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ", "ADCC"]
 ## Artwork of the IBJJF events (operator's banners, assets/career/events).
@@ -54,9 +52,6 @@ class CareerEvent:
 
 	func playable() -> bool:
 		return org in PLAYABLE_ORGS
-
-	func local() -> bool:
-		return city == HOME_CITY
 
 	func division(profile: CafProfile) -> String:
 		if org == "ADCC":

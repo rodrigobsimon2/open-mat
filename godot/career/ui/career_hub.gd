@@ -333,10 +333,15 @@ func open_fight_day(summary: bool) -> void:
 
 
 func close_fight_day() -> void:
-	session.last_summary = null
-	if session.fight_event() == null:
+	var report: CareerWeek.MonthReport = null
+	if session.last_summary != null and session.last_summary.event_over:
+		report = session.finish_event_week()
 		session.cup = null
+		session.event_id = ""
+	session.last_summary = null
 	switch_tab(0)
+	if report != null:
+		open_modal(CareerMonthReport.create(self, report))
 
 
 func step_on_the_mat() -> void:

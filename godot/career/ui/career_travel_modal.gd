@@ -1,12 +1,12 @@
 class_name CareerTravelModal
 extends CareerModal
 ## "EVENT REGISTRATION · SELECT TRAVEL LOGISTICS" (spec "composicao" §3.2):
-## BUDGET TRAVEL $180 (overnight bus + shared room, -15% starting stamina
+## BUDGET TRAVEL $180 (economy travel + shared room, -15% starting stamina
 ## ceiling) or PRO TRAVEL $650 (flight + hotel, full ceiling), side by side.
 ## A home-city event shows one LOCAL card: the entry fee is still paid here, so
 ## every registration shows its cost (operator 30/11/2026: "se eu me inscrever
 ## em um open da ibjjf tem que ter gasto"). The wear line says what the event
-## takes: the weekend block, its energy and the fatigue of each bout.
+## takes: its own weekend entry, its energy and the fatigue of each bout.
 ## Example: hub.open_modal(CareerTravelModal.create(hub, event))
 
 var event: CareerCalendar.CareerEvent
@@ -16,29 +16,30 @@ var options: Array[Button] = []
 static func create(owner_hub: CareerHub, target: CareerCalendar.CareerEvent) -> CareerTravelModal:
 	var modal: CareerTravelModal = CareerTravelModal.new()
 	modal.event = target
-	var title: String = "EVENT REGISTRATION · CONFIRM ENTRY" if target.local() else "EVENT REGISTRATION · SELECT TRAVEL LOGISTICS"
+	var title: String = "EVENT REGISTRATION · CONFIRM ENTRY" if owner_hub.session.is_local_event(target) else "EVENT REGISTRATION · SELECT TRAVEL LOGISTICS"
 	modal.setup(owner_hub, title, 900.0, CareerFifa.CYAN, "modal-airport.jpg")
 	return modal
 
 
 func build() -> void:
 	body.add_child(CareerFifa.text("%s · %s · ENTRY %s" % [event.name, event.city.to_upper(), CareerStyle.money(event.fee)], 20, CareerStyle.TEXT, true))
+	body.add_child(CareerFifa.text("GYM BASE · %s" % str(hub.session.state.gym()["city"]).to_upper(), 18, CareerStyle.MUTED, true))
 	body.add_child(CareerFifa.text(wear_line(), 18, CareerStyle.AMBER, true))
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:
 		body.add_child(CareerFifa.text("⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY" % fatigue, 18, CareerStyle.ALERT, true))
 	var row: HBoxContainer = CareerStyle.hbox(18)
-	if event.local():
-		row.add_child(_option("local", "LOCAL EVENT", 0, "Home city · Sleep at home", "100% Initial Stamina Ceiling (Fully Rested)", CareerStyle.GREEN))
+	if hub.session.is_local_event(event):
+		row.add_child(_option("local", "LOCAL EVENT", 0, "Near your gym · Sleep at home", "100% Initial Stamina Ceiling (Fully Rested)", CareerStyle.GREEN))
 	else:
-		row.add_child(_option("budget", "BUDGET TRAVEL", CareerSession.BUDGET_TRAVEL, "Overnight Bus + Shared Hostel Room", "-15% Initial Stamina Ceiling on Fight Day", CareerStyle.AMBER))
+		row.add_child(_option("budget", "BUDGET TRAVEL", CareerSession.BUDGET_TRAVEL, "Economy Travel + Shared Room", "-15% Initial Stamina Ceiling on Fight Day", CareerStyle.AMBER))
 		row.add_child(_option("pro", "PRO TRAVEL", CareerSession.PRO_TRAVEL, "Direct Flight + Hotel Near Venue", "100% Initial Stamina Ceiling (Fully Rested)", CareerStyle.GREEN))
 	body.add_child(row)
-	body.add_child(CareerFifa.pad_prompt(["✕ CONFIRM ENTRY" if event.local() else "✕ CONFIRM TRAVEL", "○ CANCEL"], 17))
+	body.add_child(CareerFifa.pad_prompt(["✕ CONFIRM ENTRY" if hub.session.is_local_event(event) else "✕ CONFIRM TRAVEL", "○ CANCEL"], 17))
 
 
 static func wear_line() -> String:
-	return "EVENT WEEKEND (BLOCK 03) · -%d ENERGY · +%d FATIGUE PER BOUT" % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]
+	return "EVENT WEEKEND (EXTRA SLOT 04) · -%d ENERGY · +%d FATIGUE PER BOUT" % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]
 
 
 func _option(travel: String, title: String, cost: int, detail: String, effect: String, accent: Color) -> Button:

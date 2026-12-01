@@ -1,3 +1,20 @@
+# Retomada — camp e semana de competição
+
+A agenda de competição tem três blocos de atividades e uma quarta entrada para
+o evento. Continuar no resumo final abre a próxima semana. Validar esse retorno
+no controle após eliminação e pódio.
+
+---
+
+# Retomada — patrocínios, resultados e camp (01/12/2026)
+
+O Office ganhou painéis de acordos e histórico de lutas. Em Training, ✕ abre
+o seletor do bloco com pesos e requisitos para trabalhos externos. Validar
+no controle a navegação entre os blocos, os acordos e as páginas de resultados.
+[Regras e valores da carreira](modo_carreira.md#patrocínios-resultados-e-atividades-do-camp).
+
+---
+
 # Retomada — traits, notas por área e IA por archetype (01/12/2026)
 
 - **Traits:** 27, comprados com SP em TRAINING → TRAITS. Sobem a II e III com

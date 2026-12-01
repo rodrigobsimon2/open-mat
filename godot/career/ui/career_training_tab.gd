@@ -1,10 +1,7 @@
 class_name CareerTrainingTab
 extends CareerTab
 ## TRAINING (spec v2 §3.2 / UX §2.2), two columns 51% | 49%:
-## - WEEKLY CAMP: the three blocks 01-03. ✕ on a block switches it straight
-##   to the next activity it can take (no stacked modals), skipping those the
-##   week does not allow (CareerWeek.block_reason); the footer projects the
-##   week (energy, skill points, cash, hype) and RUN CAMP & ADVANCE WEEK runs it;
+## - WEEKLY CAMP: pick and preview an activity in the block's modal;
 ## - FIGHTER HYPE & MILESTONES: hype, the next milestones and the academy
 ##   (✕ opens the academy directory, where teaching is switched on and off);
 ## - TRAITS: the equipped traits and the slots (01/12/2026, docs/traits.md);
@@ -43,7 +40,7 @@ func refresh() -> void:
 	drill_tile = _drill_focus(Rect2(right_x, rows[0] + rows[1] + CareerFifa.GAP * 2.0, columns[1], rows[2]))
 	_link_focus()
 	if keep >= 0 and keep < slot_buttons.size():
-		slot_buttons[keep].grab_focus.call_deferred()
+		_focused_slot = keep
 
 
 func _focused() -> int:
@@ -55,11 +52,11 @@ func _focused() -> int:
 
 func focus_default() -> void:
 	if not slot_buttons.is_empty():
-		slot_buttons[0].grab_focus()
+		slot_buttons[maxi(0, _focused_slot)].grab_focus()
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ CHANGE DRILL")
+	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ CHOOSE ACTIVITY")
 
 
 func _camp(rect: Rect2) -> void:
@@ -72,10 +69,17 @@ func _camp(rect: Rect2) -> void:
 	var planned: int = 0
 	for action_id: String in state.slots:
 		planned += int(not action_id.is_empty())
-	CareerFifa.place(tile, CareerFifa.glyph_text("(%d/3 BLOCKS) · ✕ ON A BLOCK CHANGES THE DRILL" % planned, 24, Color(1, 1, 1, 0.85), 700), Vector2(24.0, 70.0))
-	var row_height: float = minf(96.0, (rect.size.y - 330.0) / 3.0)
+	CareerFifa.place(tile, CareerFifa.glyph_text("(%d/3 BLOCKS) · ✕ CHOOSE AN ACTIVITY" % planned, 24, Color(1, 1, 1, 0.85), 700), Vector2(24.0, 70.0))
+	var row_height: float = minf(96.0, (rect.size.y - 334.0) / 4.0)
 	for index: int in range(CareerState.SLOT_COUNT):
 		slot_buttons.append(_slot(tile, index, Rect2(24.0, 190.0 + index * (row_height + 10.0), rect.size.x - 48.0, row_height)))
+	var event: CareerCalendar.CareerEvent = CareerWeek.week_event(state)
+	if event != null:
+		var fourth: Control = CareerFifa.panel(Vector2(rect.size.x - 48.0, row_height), CareerFifa.GRAPHITE)
+		CareerFifa.place(tile, fourth, Vector2(24.0, 190.0 + 3 * (row_height + 10.0)))
+		CareerFifa.place(fourth, CareerFifa.title("04   ·   " + event.name, 30, Color.WHITE), Vector2(20, 8))
+		var wear: String = "EVENT WEEKEND   ·   -%d ENERGY   ·   +%d FATIGUE PER BOUT" % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]
+		CareerFifa.place(fourth, CareerFifa.title(wear, 18, CareerFifa.MUTED_LIGHT), Vector2(20, 48))
 	_projection(tile, rect)
 
 
@@ -88,36 +92,29 @@ func _slot(tile: Control, index: int, rect: Rect2) -> Button:
 	CareerFifa.place(button, accent, Vector2.ZERO, Vector2(4.0, rect.size.y))
 	CareerFifa.place(button, CareerFifa.title("%02d" % (index + 1), 46, Color.WHITE), Vector2(20.0, rect.size.y * 0.5 - 28.0))
 	var locked: bool = index == CareerWeek.locked_slot(state)
-	var event: CareerCalendar.CareerEvent = CareerWeek.week_event(state) if index == CareerWeek.event_slot(state) else null
-	var action_id: String = state.slots[index] if event == null else ""
+	var action_id: String = state.slots[index]
 	var entry: Dictionary = CareerCatalog.action(action_id) if not action_id.is_empty() else {}
 	var name: String = "TEACHING AT THE GYM" if locked else (str(entry["name"]) if not entry.is_empty() else "FREE BLOCK")
-	if event != null:
-		name = "EVENT · %s" % event.name
 	CareerFifa.place(button, CareerFifa.title(name, 30, Color.WHITE), Vector2(100.0, 12.0), Vector2(rect.size.x - 120.0, 34.0))
 	var meta: String = CareerState.SLOT_TITLES[index]
 	if not entry.is_empty():
 		meta = "%s · %s" % [meta, delta_text(CareerWeek.preview(state, entry))]
-	elif event != null:
-		meta = "%s · TRAVEL, WEIGH-IN, BOUTS · -%d ENERGY · +%d FATIGUE PER BOUT" % [meta, CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]
 	elif locked:
 		meta = "%s · LOCKED WHILE YOU TEACH" % meta
 	else:
-		meta = "%s · ✕ PICK A DRILL" % meta
+		meta = "%s · ✕ CHOOSE ACTIVITY" % meta
 	CareerFifa.place(button, CareerFifa.glyph_text(meta.to_upper(), 15, CareerFifa.MUTED_LIGHT, 700, false), Vector2(100.0, 48.0))
 	var ratio: float = 0.0 if entry.is_empty() else clampf(absf(float(entry["energy"])) / 40.0, 0.1, 1.0)
-	if event != null:
-		ratio = clampf(CareerWeek.EVENT_ENERGY / 40.0, 0.1, 1.0)
 	CareerFifa.place(button, CareerFifa.bar(Vector2(rect.size.x * 0.6, 4.0), ratio, Color.WHITE, Color(1, 1, 1, 0.18)), Vector2(100.0, rect.size.y - 14.0))
-	button.pressed.connect(cycle_slot.bind(index))
+	button.pressed.connect(open_block.bind(index))
 	return button
 
 
 static func delta_text(delta: CareerWeek.Delta) -> String:
 	## "+2 SP · -25 ENERGY · +$120" for a block or a whole week.
 	var parts: PackedStringArray = []
-	if delta.sp != 0:
-		parts.append("%s SP" % CareerStyle.signed(delta.sp))
+	if delta.sp_exact > 0:
+		parts.append("+%s SP" % String.num(delta.sp_exact, 1).trim_suffix(".0"))
 	parts.append("%s ENERGY" % CareerStyle.signed(delta.energy))
 	if delta.cash != 0:
 		parts.append(CareerStyle.signed(delta.cash).replace("+", "+$").replace("-", "-$"))
@@ -129,47 +126,30 @@ static func delta_text(delta: CareerWeek.Delta) -> String:
 static func week_total(state: CareerState) -> CareerWeek.Delta:
 	## Sum of the planned blocks' previews (what RUN CAMP & ADVANCE WEEK applies).
 	var total: CareerWeek.Delta = CareerWeek.Delta.new()
-	if CareerWeek.event_slot(state) >= 0:
+	if CareerWeek.week_event(state) != null:
 		total.energy -= CareerWeek.EVENT_ENERGY
 	for index: int in range(CareerState.SLOT_COUNT):
 		var action_id: String = state.slots[index]
-		if action_id.is_empty() or index == CareerWeek.event_slot(state):
+		if action_id == "instructional" and index > 0:
+			continue
+		if action_id.is_empty():
 			continue
 		var delta: CareerWeek.Delta = CareerWeek.preview(state, CareerCatalog.action(action_id))
 		total.cash += delta.cash
 		total.energy += delta.energy
 		total.fatigue += delta.fatigue
-		total.sp += delta.sp
+		total.sp_exact += delta.sp_exact
+		total.sp = roundi(total.sp_exact)
 		total.hype += delta.hype
 	return total
 
 
-static func next_action(state: CareerState, slot: int) -> String:
-	## The activity after the slot's current one that the week allows, in
-	## catalog order, ending on a free block. Example: "" -> "drill".
-	var cycle: PackedStringArray = PackedStringArray()
-	for entry: Dictionary in CareerCatalog.ACTIONS:
-		cycle.append(str(entry["id"]))
-	cycle.append("")
-	var start: int = cycle.find(state.slots[slot])
-	for step: int in range(1, cycle.size() + 1):
-		var candidate: String = cycle[(start + step) % cycle.size()]
-		if candidate.is_empty() or CareerWeek.block_reason(state, slot, CareerCatalog.action(candidate)).is_empty():
-			return candidate
-	return ""
-
-
-func cycle_slot(index: int) -> void:
+func open_block(index: int) -> void:
 	var state: CareerState = hub.session.state
 	if CareerWeek.reserved(state, index) or CareerWeek.camp_done(state):
 		return
-	var action_id: String = next_action(state, index)
-	if action_id.is_empty():
-		state.slots[index] = ""
-	elif not CareerWeek.assign(state, index, action_id):
-		return
 	_focused_slot = index
-	hub.refresh_all()
+	hub.open_modal(CareerActivityModal.create(hub, index))
 
 
 func _projection(tile: Control, rect: Rect2) -> void:

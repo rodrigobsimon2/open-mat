@@ -206,7 +206,7 @@ func _fill_result(stack: VBoxContainer, summary: CareerResults.Summary, width: f
 	stack.add_child(_tile("NET EARNINGS", CareerStyle.money(summary.net()), ", ".join(PackedStringArray(summary.earnings.keys())) if not summary.earnings.is_empty() else "No purse at this event", CareerStyle.GREEN))
 	stack.add_child(_tile("SKILL POINTS", "+%d SP" % summary.skill_points, "%d per bout + %d win + %d submission" % [CafProfile.POINTS_PER_BOUT, CafProfile.POINTS_PER_WIN, CafProfile.POINTS_PER_SUBMISSION_WIN], CareerStyle.BLUE.lightened(0.3)))
 	stack.add_child(_tile("HYPE", CareerStyle.signed(summary.hype), "Highlight finish" if summary.method == "submission" and summary.won else "Broadcast exposure", CareerStyle.AMBER))
-	continue_button = CareerFifa.option("✕  %s" % ("CONTINUE TO NEXT BOUT" if not summary.event_over else "RETURN TO CENTRAL"), CareerFifa.CYAN, width)
+	continue_button = CareerFifa.option("✕  %s" % ("CONTINUE TO NEXT BOUT" if not summary.event_over else "CONTINUE TO NEXT WEEK"), CareerFifa.CYAN, width)
 	continue_button.pressed.connect(_continue)
 	stack.add_child(continue_button)
 

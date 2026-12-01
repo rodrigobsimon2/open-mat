@@ -5,7 +5,7 @@ extends RefCounted
 ## fought with its bracket, and the last bout's summary for the post-fight
 ## screen. `current` survives scene changes (static).
 ## Registration (spec "UX e fluxo" §3.2): entry fee + travel (local: none;
-## BUDGET $180 bus + shared room, -15% starting ceiling; PRO $650 flight +
+## BUDGET $180 economy travel + shared room, -15% starting ceiling; PRO $650 flight +
 ## hotel, full ceiling). Invite-only cards need a contract with that
 ## organization (travel paid). Debt blocks entries.
 ## Example: CareerSession.start_new(profile).register(event, "budget")
@@ -46,8 +46,14 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 	session.profile = CafProfile.load_saved(fighter_path)
 	if session.profile == null:
 		session.profile = CafProfile.new()
+	if not CareerWeek.camp_done(saved):
+		for slot: int in range(saved.slots.size()):
+			var entry: Dictionary = CareerCatalog.action(saved.slots[slot])
+			if not CareerWeek.activity_requirement(saved, entry, session.profile).is_empty():
+				saved.slots[slot] = ""
 	if not session.profile.display_name().is_empty():
 		session.state.athlete = session.profile.display_name()
+	session.finish_event_week()
 	current = session
 	return session
 
@@ -72,6 +78,15 @@ func advance_week() -> CareerWeek.MonthReport:
 	CareerMedia.weekly_invites(state)
 	save()
 	return last_report
+
+
+func finish_event_week() -> CareerWeek.MonthReport:
+	## Final summary dismissed, or an older save resumed after finishing its event.
+	if CareerWeek.camp_done(state):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in_week(state.year, state.month, state.week):
+			if event.id in state.fought_events:
+				return advance_week()
+	return null
 
 
 func fight_ready() -> bool:
@@ -117,6 +132,11 @@ static func _week_index(event: CareerCalendar.CareerEvent) -> int:
 	return ((event.year - CareerState.START_YEAR) * 12 + event.month - 1) * 4 + event.week - 1
 
 
+func is_local_event(event: CareerCalendar.CareerEvent) -> bool:
+	## A venue within commuting range of the active gym, e.g. Checkmat HQ to Anaheim.
+	return event.city in state.gym()["local_venues"]
+
+
 func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 	if event.id in state.fought_events:
 		return "COMPLETED"
@@ -134,9 +154,12 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		return "QUALIFICATION REQUIRED"
 	if _week_taken(event):
 		return "ANOTHER EVENT THAT WEEK"
-	if event.week == state.week and _week_index(event) == state.stamp() and CareerWeek.camp_done(state):
-		return "CAMP ALREADY RUN"
-	if state.cash < event.fee + (0 if event.local() or event.invite_only else BUDGET_TRAVEL):
+	if weeks_until(event) == 0:
+		if CareerWeek.camp_done(state):
+			return "CAMP ALREADY RUN"
+		if CareerWeek.planned_energy(state) < CareerWeek.EVENT_ENERGY:
+			return "ADJUST CAMP · NEED %d ENERGY FOR EVENT" % CareerWeek.EVENT_ENERGY
+	if state.cash < event.fee + (0 if is_local_event(event) or event.invite_only else BUDGET_TRAVEL):
 		return "NOT ENOUGH CASH"
 	return ""
 
@@ -160,28 +183,17 @@ func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
 		return false
 	if event.invite_only:
 		travel = "pro"
-	elif event.local():
+	elif is_local_event(event):
 		travel = "local"
+	elif travel not in ["budget", "pro"]:
+		return false
 	var cost: int = event.fee + (0 if event.invite_only else travel_cost(travel))
 	if state.cash < cost:
 		return false
 	state.cash -= cost
 	state.registrations[event.id] = travel
-	if _week_index(event) == state.stamp():
-		_free_event_weekend()
 	save()
 	return true
-
-
-func _free_event_weekend() -> void:
-	## Registering for this week's event: the weekend block becomes the event, so
-	## a drill planned there (or a three-block activity) comes off the plan.
-	for index: int in range(CareerState.SLOT_COUNT):
-		var action_id: String = state.slots[index]
-		if action_id.is_empty() or action_id == CareerWeek.TEACHING_MARK:
-			continue
-		if index == CareerWeek.EVENT_SLOT or int(CareerCatalog.action(action_id).get("slots", 1)) > 1:
-			state.slots[index] = ""
 
 
 func unregister(event: CareerCalendar.CareerEvent) -> bool:

@@ -12,15 +12,45 @@ houver lutador → FIGHTER BUILD → ORIGIN GYM SELECT) → CAREER HUB`. Dia de 
 `△ FIGHT DAY → TOURNAMENT BRACKET → LOADING → GrapplingArena → ✕ CONTINUE →
 POST-FIGHT SUMMARY (+ PUSH PRESS BJJ no fim do evento) → próxima luta ou HUB`.
 
-Só controle: D-pad/LS navegam, L1/R1 abas (e categorias no modal de ações),
-L2/R2 meses, ✕ confirma, ○ volta, △ avança a semana / dia de luta, □ ação de
-contexto, OPTIONS salva e volta ao menu. Nenhum atalho de teclado.
+Só controle: D-pad/LS navegam, L1/R1 mudam de aba,
+L2/R2 mudam o mês, ✕ confirma, ○ volta, □ avança a semana / dia de luta, △ abre o Office, OPTIONS salva e volta ao menu. Nenhum atalho de teclado.
+
+## Patrocínios, resultados e atividades do camp
+
+Em **Office → Sponsors & Partnerships**, cada categoria mostra a marca e o acordo
+vigente. As permutas reduzem o custo de vida em 25% ou a fadiga em 10 no
+fechamento do mês. O desconto de custo de vida fica no caixa do lutador.
+Marcas de nível 2 e 3 pagam mensalidade e, respectivamente, $100 e $500 por
+vitória. A meta do acordo conta vitórias, finalizações vitoriosas ou pódios
+desde a assinatura. Ao completar a meta, o lutador recebe uma mensalidade extra,
+uma vez. Ofertas de nível superior podem substituir uma marca na mesma categoria.
+O valor oferecido já inclui a redução por Creonte e vale pelo acordo assinado.
+O painel também mostra o número de instrucionais e os royalties do BJJ Fanatics.
+
+**Office → Career Results** mostra o cartel e as lutas oficiais mais recentes
+primeiro, com adversário, método, evento, colocação quando houver, SP e ganhos.
+Saves anteriores preservam o cartel e passam a registrar os detalhes a partir da próxima luta.
+
+Em **Training → Weekly Camp**, escolha o bloco com ✕, navegue pelas atividades e
+confirme com ✕ ou cancele com ○. O treino com pesos custa 20 de energia, soma
+14 de fadiga e rende 1 SP. Cada atividade paga no máximo o SP de participação
+em uma luta. Para aula particular e seminário, basta atingir um dos requisitos.
+
+| Trabalho | Hype | Overall | Vitórias |
+| --- | ---: | ---: | ---: |
+| Aula particular | 250 | 75 | 1 |
+| Arbitrar Open regional (fim de semana) | — | 62 | — |
+| Seminário | 500 | 79 | 12 |
+
+Um título de Grand Slam da IBJJF também libera o seminário. Ouros de temporadas anteriores contam.
+
+A arbitragem paga $40 por Open regional e ocupa o bloco do fim de semana.
 
 ## Código
 
 | Camada | Arquivos (`godot/career/`) |
 | --- | --- |
-| Dados fixos | `career_catalog.gd` (12 academias, 10 ações, 18 patrocinadores, veículos, streamings) |
+| Dados fixos | `career_catalog.gd` (12 academias, 11 ações, 19 patrocinadores, veículos, streamings) |
 | Estado salvo | `career_state.gd` → `user://open_mat/career_save.json` |
 | Regras | `career_week.gd` (semana, mês, fadiga, teto de estamina), `career_loyalty.gd` (Creonte), `career_calendar.gd`, `career_tournament.gd`, `career_results.gd`, `career_media.gd`, `ibjjf_ranking.gd` |
 | Sessão entre cenas | `career_session.gd` (`CareerSession.current`) |
@@ -152,8 +182,7 @@ modal, □ ADVANCE WEEK / FIGHT DAY (nos modais, a segunda resposta), △ OFFICE
 L2/R2 mês no calendário, OPTIONS salva e volta ao menu.
 
 **Mudanças de comportamento:**
-- WEEKLY CAMP: ✕ no bloco troca a atividade no lugar (sem modal), pulando as
-  que a semana não permite; a projeção da semana fica no rodapé do tile.
+- WEEKLY CAMP: ✕ no bloco abre a lista de atividades com requisitos e prévia; a projeção da semana fica no rodapé do tile.
 - CALENDAR: grade 7×4; o evento da semana n fica no sábado dessa semana (o
   jogo avança de semana em semana), domingo é descanso. ✕ registra ou cancela
   (`CareerSession.unregister`: devolve taxa e viagem até a semana anterior).
@@ -188,7 +217,7 @@ principal, enquanto a carreira inteira usa os construtores v2 de `CareerFifa`.
 **Progressão mais lenta.** Antes: ~6 SP por semana de treino, até 6 SP por
 luta e 1 SP por ponto de nota abaixo de 70, ou seja, ~3 de overall por mês
 (13 notas = 1 de overall). Agora:
-- treino técnico e wrestling dão 1 SP, sparring 2 (eram 2/3/2), em qualquer
+- treino técnico, wrestling, sparring e pesos dão 1 SP por bloco, em qualquer
   academia (o bônus de academia saiu em 01/12/2026); a fração do camp
   overtrained sobra em `CareerState.sp_progress` (salvo) e vira ponto inteiro
   nas semanas seguintes;
@@ -220,6 +249,7 @@ energia também ... na maioria das vezes o atleta tem que escolher qual vai
 lutar, seja por desgaste físico, falta de dinheiro"; meses "com até 3 ou 4
 ... opens em diversos lugares, adcc".
 
+- A academia ativa define as cidades de evento locais por região metropolitana. Para a Checkmat HQ (Signal Hill), Los Angeles e Anaheim são locais. Rio e San Diego exigem viagem. Uma troca de academia vale para novas inscrições.
 - **Inscrição sempre mostra o gasto:** evento local também abre
   `CareerTravelModal` (cartão LOCAL EVENT, $0 de viagem, TOTAL WITH ENTRY), com
   a linha de desgaste e aviso de fadiga ≥ 50. Só cards de convite inscrevem
@@ -227,13 +257,12 @@ lutar, seja por desgaste físico, falta de dinheiro"; meses "com até 3 ou 4
 - **Camp antes do FIGHT DAY:** na semana do evento, □ é RUN CAMP
   (`CareerSession.advance_action`). O camp roda sem mudar a data
   (`CareerWeek.run_camp`, `CareerState.camp_stamp`), a simulação abre como
-  FIGHT CAMP e o CONTINUE vira FIGHT DAY. Depois da luta, avançar a semana não
-  roda o camp de novo, e o plano fica travado.
-- **Desgaste (valores de protótipo em `CareerWeek`):** o evento ocupa o bloco
-  03 (FRI–SAT) e gasta `EVENT_ENERGY` = 40 da semana; cada luta soma
+  FIGHT CAMP e o CONTINUE vira FIGHT DAY. Depois da última luta, continuar no
+  resumo abre a semana seguinte com um novo camp.
+- **Desgaste (valores de protótipo em `CareerWeek`):** o evento tem um quarto espaço próprio
+  além dos três blocos de atividades e gasta `EVENT_ENERGY` = 40 da semana; cada luta soma
   `BOUT_FATIGUE` = 10 de fadiga no mês (`CareerResults.apply_bout`), que já
-  corta o teto de stamina em 50+/80+ e o SP em 75+. Inscrever-se no evento da
-  semana atual libera o bloco 03 do plano.
+  corta o teto de stamina em 50+/80+ e o SP em 75+. Os três blocos continuam planejáveis dentro da energia disponível.
 - **Um evento por semana:** `register_block_reason` devolve "ANOTHER EVENT
   THAT WEEK"; o atleta escolhe. Também "CAMP ALREADY RUN" para o evento da
   semana depois que o camp rodou.

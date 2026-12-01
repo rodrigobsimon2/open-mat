@@ -125,23 +125,14 @@ func _sign(offer: Dictionary) -> void:
 
 
 func _sponsors(tile: Control, rect: Rect2) -> void:
-	var state: CareerState = hub.session.state
-	var strip: HBoxContainer = CareerFifa.row(8)
-	strip.add_child(CareerFifa.title("ACTIVE SPONSORS:", 20, Color.WHITE, 700))
-	if state.sponsors.is_empty():
-		strip.add_child(CareerFifa.tag("NONE YET · OFFERS ARRIVE IN THE INBOX", CareerFifa.GRAPHITE, CareerFifa.MUTED_LIGHT, 17))
-	for slot: String in state.sponsors:
-		var sponsor_id: String = str(state.sponsors[slot]["id"])
-		var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
-		var deal: String = "%s/MO" % CareerStyle.money(int(entry["monthly"])) if int(entry["monthly"]) > 0 else str(entry.get("perk", "BARTER"))
-		strip.add_child(CareerStyle.sponsor_mark(sponsor_id, Vector2(56.0, 28.0)))
-		strip.add_child(CareerFifa.tag("%s (%s)" % [str(entry["name"]).to_upper(), deal.to_upper()], CareerFifa.GRAPHITE, Color.WHITE, 17))
-	CareerFifa.place(tile, strip, Vector2(24.0, rect.size.y - 92.0), Vector2(rect.size.x - 48.0, 32.0))
-	var royalties: int = 0
-	for course: Dictionary in state.instructionals_owned:
-		royalties += int(course["monthly"])
-	var line: String = "INSTRUCTIONALS (BJJ FANATICS): %d · +%s/MO" % [state.instructionals_owned.size(), CareerStyle.money(royalties)]
-	CareerFifa.place(tile, CareerFifa.title(line, 18, CareerFifa.MUTED_LIGHT, 700), Vector2(24.0, rect.size.y - 48.0))
+	var width: float = rect.size.x - 48.0
+	var partners: Button = CareerFifa.option("SPONSORS & PARTNERSHIPS", CareerFifa.RED, width)
+	var results: Button = CareerFifa.option("CAREER RESULTS", CareerFifa.RED, width)
+	CareerFifa.place(tile, partners, Vector2(24, rect.size.y - 166), Vector2(width, 58))
+	CareerFifa.place(tile, results, Vector2(24, rect.size.y - 94), Vector2(width, 58))
+	partners.pressed.connect(func() -> void: hub.open_modal(CareerPartnersModal.create(hub)))
+	results.pressed.connect(func() -> void: hub.open_modal(CareerRecordModal.create(hub)))
+	offer_buttons.append_array([partners, results])
 
 
 static func last_interview(state: CareerState) -> Dictionary:

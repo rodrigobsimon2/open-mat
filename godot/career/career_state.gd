@@ -46,7 +46,7 @@ var one_rank: int = 0
 var adcc_qualified: bool = false
 ## Contract: {} = none (IBJJF Opens), else {"org": "UFC BJJ"/"ONE", "fights_left", "show", "win", "sub_bonus"}.
 var active_contract: Dictionary = {}
-## Sponsors by slot ("GEAR", "SUPPLEMENT", "LOCAL"): {"id", "progress"}.
+## Sponsors by slot ("GEAR", "SUPPLEMENT", "LOCAL"): {"id", "progress", "monthly"}.
 var sponsors: Dictionary = {}
 ## Instructionals: {"title", "monthly"}.
 var instructionals_owned: Array[Dictionary] = []
@@ -60,7 +60,7 @@ var fought_events: PackedStringArray = PackedStringArray()
 var feed: Array[Dictionary] = []
 var invites: Array[Dictionary] = []
 var unread_feed: int = 0
-## Season stats used by sponsor goals.
+## Season totals shown in Training.
 var season_wins: int = 0
 var season_subs: int = 0
 var season_podiums: int = 0
@@ -69,6 +69,7 @@ var rival_name: String = ""
 var athlete: String = ""
 ## Career milestones that open trait slots (docs/traits.md): "first_podium",
 ## "ibjjf_top10", "grand_slam_podium". 2 slots + 1 per milestone, 5 max.
+var bout_results: Array[Dictionary] = []
 var milestones: PackedStringArray = PackedStringArray()
 const SLOT_MILESTONES: PackedStringArray = ["first_podium", "ibjjf_top10", "grand_slam_podium"]
 const MILESTONE_TITLES: Dictionary = {
@@ -87,6 +88,14 @@ static func new_career(
 	state.athlete = athlete_name
 	state.post("vf_comunica", "%s joins the No-Gi circuit as a black belt: no sponsors, big plans." % state.athlete_label(), 0)
 	return state
+
+
+func has_grand_slam_title() -> bool:
+	## Career IBJJF podiums include 1-star Opens and 4/7-star Grand Slams.
+	for podium: Dictionary in ibjjf_results:
+		if int(podium.get("placement", 0)) == 1 and int(podium.get("stars", 0)) in [4, 7]:
+			return true
+	return false
 
 
 func trait_slots() -> int:
@@ -193,7 +202,7 @@ static func _fields() -> PackedStringArray:
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
-		"milestones",
+		"milestones", "bout_results",
 	])
 
 
