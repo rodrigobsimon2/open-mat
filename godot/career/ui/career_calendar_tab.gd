@@ -126,7 +126,7 @@ func focus_event(event: CareerCalendar.CareerEvent) -> void:
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.fight_event() != null, "✕ REGISTER", "L2 R2 MONTH")
+	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ REGISTER", "L2 R2 MONTH")
 
 
 func month_step(step: int) -> void:
@@ -287,6 +287,7 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 		["DIVISION", event.division(hub.session.profile)],
 		["RULESET", event.rules_text],
 		["ENTRY / PURSE", _money_line(event)],
+		["WEAR", "-%d ENERGY · +%d FATIGUE / BOUT" % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]],
 		["STATUS", "OPEN" if reason.is_empty() else reason],
 	]
 	_rows(rows, width, hero + 92.0)
@@ -374,9 +375,10 @@ func _on_register(event: CareerCalendar.CareerEvent) -> void:
 	var reason: String = hub.session.register_block_reason(event)
 	if not reason.is_empty():
 		return
-	if event.local() or event.invite_only:
+	if event.invite_only:
 		if hub.session.register(event, "local"):
 			hub.refresh_all()
 			focus_default()
 		return
+	# Local events too: the entry fee and the event's wear show before paying.
 	hub.open_modal(CareerTravelModal.create(hub, event))

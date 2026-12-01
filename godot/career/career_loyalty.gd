@@ -1,6 +1,9 @@
 class_name CareerLoyalty
 extends RefCounted
 ## Gym switches and the "Creonte" tag (spec v1.5 §5):
+## - a team only takes the athlete once the CafProfile overall reaches its
+##   overall_min and the hype its hype_min (operator 01/12/2026: "não deixe
+##   trocar de academia até atingir um certo overall e hype");
 ## - 1st switch: leaving the origin gym after 6+ months for a bigger team is
 ##   natural (no tag);
 ## - the tag triggers when leaving before 12 months at the current gym, or on
@@ -47,17 +50,26 @@ static func entry_hype(state: CareerState, target_gym: String) -> int:
 	return needed
 
 
-static func switch_block_reason(state: CareerState, target_gym: String) -> String:
+static func entry_overall(target_gym: String) -> int:
+	return int(CareerCatalog.gym(target_gym).get("overall_min", 0))
+
+
+static func switch_block_reason(state: CareerState, target_gym: String, overall: int) -> String:
+	## "" when the team takes the athlete. Example: overall 61, hype 150 ->
+	## "NEEDS OVR 63 · 300 HYPE" for Gracie Barra.
 	if target_gym == state.active_gym_id:
 		return "CURRENT GYM"
+	var missing: PackedStringArray = []
+	if overall < entry_overall(target_gym):
+		missing.append("OVR %d" % entry_overall(target_gym))
 	if state.hype < entry_hype(state, target_gym):
-		return "NEEDS %d HYPE" % entry_hype(state, target_gym)
-	return ""
+		missing.append("%d HYPE" % entry_hype(state, target_gym))
+	return "" if missing.is_empty() else "NEEDS " + " · ".join(missing)
 
 
-static func switch_gym(state: CareerState, target_gym: String) -> bool:
+static func switch_gym(state: CareerState, target_gym: String, overall: int) -> bool:
 	## Changes the flag; returns true when the move tags the athlete Creonte.
-	if not switch_block_reason(state, target_gym).is_empty():
+	if not switch_block_reason(state, target_gym, overall).is_empty():
 		return false
 	var tagged: bool = would_trigger_creonte(state, target_gym)
 	state.active_gym_id = target_gym

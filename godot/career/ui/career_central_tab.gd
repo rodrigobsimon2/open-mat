@@ -44,7 +44,7 @@ func focus_default() -> void:
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.fight_event() != null)
+	return CareerHub.pad_prompts(hub.session.advance_action())
 
 
 func _tile(rect: Rect2, fill: Color) -> Button:
@@ -57,7 +57,8 @@ func _advance(rect: Rect2) -> Button:
 	var state: CareerState = hub.session.state
 	var fight: CareerCalendar.CareerEvent = hub.session.fight_event()
 	var tile: Button = _tile(rect, CareerFifa.LIGHT)
-	CareerFifa.place(tile, CareerFifa.title("FIGHT DAY" if fight != null else "ADVANCE", 44, CareerFifa.CRIMSON), Vector2(24.0, 16.0))
+	var title: String = {"FIGHT DAY": "FIGHT DAY", "RUN CAMP": "FIGHT WEEK"}.get(hub.session.advance_action(), "ADVANCE")
+	CareerFifa.place(tile, CareerFifa.title(title, 44, CareerFifa.CRIMSON), Vector2(24.0, 16.0))
 	var date: HBoxContainer = CareerFifa.row(10)
 	date.alignment = BoxContainer.ALIGNMENT_END
 	date.add_child(CareerFifa.title("WEEK %d" % state.week, 28, CareerFifa.CRIMSON))

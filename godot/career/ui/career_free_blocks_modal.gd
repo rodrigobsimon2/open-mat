@@ -18,7 +18,7 @@ static func create(owner_hub: CareerHub) -> CareerFreeBlocksModal:
 static func free_count(state: CareerState) -> int:
 	var count: int = 0
 	for index: int in range(CareerState.SLOT_COUNT):
-		if state.slots[index].is_empty() and index != CareerWeek.locked_slot(state):
+		if state.slots[index].is_empty() and not CareerWeek.reserved(state, index):
 			count += 1
 	return count
 

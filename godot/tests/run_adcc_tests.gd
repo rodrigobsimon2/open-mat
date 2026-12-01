@@ -162,7 +162,7 @@ func _test_career() -> void:
 		"Worlds require qualification"
 	)
 	var cup: CareerTournament = CareerTournament.create(event, 62, "BTT")
-	var state: CareerState = CareerState.new_career("local_gym")
+	var state: CareerState = CareerState.new_career()
 	while not cup.finished():
 		CareerResults.apply_bout(state, event, cup, true, "decision", 0, "Rival")
 	_expect(
@@ -441,12 +441,12 @@ func _test_worlds_career() -> void:
 
 
 func _test_worlds_spot_lapses(worlds: CareerCalendar.CareerEvent) -> void:
-	var state: CareerState = CareerState.new_career("local_gym")
+	var state: CareerState = CareerState.new_career()
 	state.adcc_qualified = true
 	var cup: CareerTournament = CareerTournament.create(worlds, 67, "BTT")
 	CareerResults.apply_bout(state, worlds, cup, false, "points", 0, "Rival")
 	_expect(cup.finished() and not state.adcc_qualified, "fighting the Worlds uses the Trials spot")
-	var skipper: CareerState = CareerState.new_career("local_gym")
+	var skipper: CareerState = CareerState.new_career()
 	skipper.adcc_qualified = true
 	skipper.year = worlds.year
 	skipper.month = worlds.month - 1

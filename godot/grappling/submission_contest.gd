@@ -11,24 +11,40 @@ var attacker_stamina: StaminaPool
 var defender_stamina: StaminaPool
 var player_is_attacker: bool = true
 var outcome: String = "inactive"
+## RouteTags.SUB_ARM / SUB_CHOKE / SUB_LEG: CHOKE / ARM / LEG traits and IRON
+## DEFENSE change the chase levels (GrapplingAttributes.contest_*_level).
+var kind: String = RouteTags.SUB_ARM
 ## Player arc angles of the last frames, oldest first (CPU reaction delay).
 var _player_angles: Array[float] = []
 
 
-func _init(model: SubmissionOctagon, attack_attributes: GrapplingAttributes, defense_attributes: GrapplingAttributes, attack_pool: StaminaPool, defense_pool: StaminaPool) -> void:
+func _init(model: SubmissionOctagon, attack_attributes: GrapplingAttributes, defense_attributes: GrapplingAttributes, attack_pool: StaminaPool, defense_pool: StaminaPool, hold_kind: String = RouteTags.SUB_ARM) -> void:
 	octagon = model
+	kind = hold_kind
 	attacker = attack_attributes
 	defender = defense_attributes
 	attacker_stamina = attack_pool
 	defender_stamina = defense_pool
 
 
-func begin(player_attacks: bool = true) -> void:
+func begin(player_attacks: bool = true, carry: float = 0.0) -> void:
 	## Begin against AI; pass false for defensive training with the red fighter.
+	## `carry`: meter points kept from the previous hold (CHAIN ATTACKER).
 	player_is_attacker = player_attacks
 	outcome = "active"
 	_player_angles.clear()
-	octagon.start(attacker_stamina.ratio(), defender_stamina.ratio(), attacker.submission_offense, defender.submission_defense)
+	octagon.start(attacker_stamina.ratio(), defender_stamina.ratio(), attack_level(), defense_level())
+	if carry > 0.0:
+		octagon.attack_total = carry
+		octagon.meter = float(int(carry))
+
+
+func attack_level() -> float:
+	return attacker.contest_attack_level(kind)
+
+
+func defense_level() -> float:
+	return defender.contest_defense_level(kind)
 
 
 func advance(player_stick: Vector2, delta: float) -> String:
@@ -36,7 +52,7 @@ func advance(player_stick: Vector2, delta: float) -> String:
 	if not octagon.active or not is_finite(delta) or delta <= 0.0:
 		return outcome
 	_drain_effort(delta)
-	octagon.update_factors(attacker_stamina.ratio(), defender_stamina.ratio(), attacker.submission_offense, defender.submission_defense)
+	octagon.update_factors(attacker_stamina.ratio(), defender_stamina.ratio(), attack_level(), defense_level())
 	var attack_stick: Vector2 = player_stick if player_is_attacker else opponent_stick(delta)
 	var defense_stick: Vector2 = opponent_stick(delta) if player_is_attacker else player_stick
 	outcome = octagon.step(attack_stick, defense_stick, delta)

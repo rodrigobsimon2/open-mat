@@ -2,42 +2,42 @@ class_name GrapplingEffort
 extends RefCounted
 ## Explicit prototype balance around the recovered two-tier stamina structure.
 ## Formula weights/rates are configurable design choices; see atributos_grappling.md.
+## Since 01/12/2026 the efficiency uses the rating of the exchange's area
+## (RouteTags / GrapplingAttributes.TAG_AREAS) and traits scale the costs
+## (FighterTraits). Explosive scrambles (RouteTags.DYNAMIC) cost up to 12% more
+## for a low-cardio fighter and 4% less for a high-cardio one.
+
+const DYNAMIC_COST_LOW_CARDIO: float = 1.12
+const DYNAMIC_COST_HIGH_CARDIO: float = 0.96
 
 
-static func transition_cost(attributes: GrapplingAttributes, base_cost: float = 5.0) -> float:
+static func transition_cost(
+	attributes: GrapplingAttributes,
+	base_cost: float = 5.0,
+	tag: String = "",
+	opponent: GrapplingAttributes = null
+) -> float:
 	## Scale a technique's positive cost by conditioning and technical efficiency.
+	var area: String = str(GrapplingAttributes.TAG_AREAS.get(tag, ["grappling_offense"])[0])
 	var efficiency: float = (
-		(
-			attributes.cardio * 0.30
-			+ attributes.fight_iq * 0.20
-			+ attributes.grappling_offense * 0.50
-		)
+		(attributes.cardio * 0.30 + attributes.fight_iq * 0.20 + attributes.rating(area) * 0.50)
 		* 0.01
 	)
 	var cost: float = _positive_amount(base_cost) * lerpf(1.6, 0.4, efficiency)
-	return (
-		cost * GrapplingAttributes.BADGE_COST_FACTOR
-		if attributes.badge == GrapplingAttributes.Badge.SCRAMBLER
-		else cost
-	)
+	if tag in RouteTags.DYNAMIC:
+		cost *= lerpf(DYNAMIC_COST_LOW_CARDIO, DYNAMIC_COST_HIGH_CARDIO, attributes.cardio * 0.01)
+	return cost * FighterTraits.start_cost_factor(attributes, tag, opponent)
 
 
-static func defense_cost(attributes: GrapplingAttributes, base_cost: float = 4.0) -> float:
+static func defense_cost(attributes: GrapplingAttributes, base_cost: float = 4.0, tag: String = "") -> float:
 	## Apply conditioning, framing strength and defense technique to defensive effort.
+	var area: String = str(GrapplingAttributes.TAG_AREAS.get(tag, ["", "grappling_defense"])[1])
 	var efficiency: float = (
-		(
-			attributes.cardio * 0.30
-			+ attributes.grappling_defense * 0.50
-			+ attributes.strength * 0.20
-		)
+		(attributes.cardio * 0.30 + attributes.rating(area) * 0.50 + attributes.strength * 0.20)
 		* 0.01
 	)
 	var cost: float = _positive_amount(base_cost) * lerpf(1.6, 0.4, efficiency)
-	return (
-		cost * GrapplingAttributes.BADGE_COST_FACTOR
-		if attributes.badge == GrapplingAttributes.Badge.FRAMING
-		else cost
-	)
+	return cost * FighterTraits.block_cost_factor(attributes, tag)
 
 
 ## Share of the resting recovery kept while in contact (clinch or ground) but
@@ -49,10 +49,10 @@ static func regeneration_rate(
 	attributes: GrapplingAttributes, engaged: bool = false, contact: bool = false
 ) -> float:
 	## Recover 4..12 points/s standing apart, 30% of that in contact; active
-	## grappling (transitions, holds) recovers none.
+	## grappling (transitions, holds) recovers none. SECOND WIND speeds it up.
 	if engaged:
 		return 0.0
-	var rate: float = 4.0 + attributes.cardio * 0.08
+	var rate: float = (4.0 + attributes.cardio * 0.08) * FighterTraits.recovery_factor(attributes)
 	return rate * CONTACT_RECOVERY_SHARE if contact else rate
 
 
@@ -64,8 +64,8 @@ static func submission_drain_rate(attributes: GrapplingAttributes, attacking: bo
 		if attacking
 		else attributes.submission_defense_score(1.0)
 	)
-	if attacking and attributes.badge == GrapplingAttributes.Badge.FINISHER:
-		base_rate *= GrapplingAttributes.BADGE_COST_FACTOR
+	if attacking:
+		base_rate *= FighterTraits.hold_drain_factor(attributes)
 	return base_rate * lerpf(1.6, 0.4, technique) / attributes.endurance_factor()
 
 

@@ -91,7 +91,10 @@ func _test_think_frames() -> void:
 	var hard: OpponentBrain = _seeded_brain(4)
 	for _i: int in range(50):
 		_expect(easy.think_frames() >= 30, "level 0 adds DifficultyWait 30 frames")
-		_expect(hard.think_frames() == OpponentBrain.MIN_THINK_FRAMES, "level 4 skips WaitAttack")
+		_expect(
+			hard.think_frames() == roundi(OpponentBrain.MIN_THINK_FRAMES * OpponentBrain.read_pace),
+			"level 4 skips WaitAttack (then reads READ_PACE x longer)"
+		)
 
 
 func _test_block_chance() -> void:
@@ -321,8 +324,14 @@ func _test_player_defends_red_transition() -> void:
 
 func _test_red_takedown_sprawled_by_player() -> void:
 	_reset_position("NEUTRAL")
+	_arena.bout_stats = BoutStats.new()
 	_arena.trigger_red_action("takedown")
+	_expect(_arena.pending_tag == RouteTags.TAKEDOWN, "red's shot is tagged a takedown")
 	_arena._defend_active_transition()
+	_expect(
+		_arena.bout_stats.count(0, "takedown_stuffed") == 1 and _arena.bout_stats.attempts[1].get("takedown", 0) == 1,
+		"the sprawl counts a stuffed takedown for blue (SPRAWL WALL) and an attempt for red"
+	)
 	_expect(
 		_arena.active_clip == "MC101_00" and _arena.fighter_a.current_clip() == "MC101_00_A",
 		"blue sprawls on top of red's shot"
@@ -332,6 +341,7 @@ func _test_red_takedown_sprawled_by_player() -> void:
 		_arena.state_machine.current_state == "GROUND_SPRAWLNORMAL" and _arena.blue_track == "A",
 		"blue controls the front headlock"
 	)
+	_expect(_arena.bout_stats.done[1].is_empty(), "a sprawled shot is not a completed takedown")
 
 
 func _test_cpu_blocks_blue_transition() -> void:
@@ -357,7 +367,7 @@ func _test_cpu_blocks_blue_transition() -> void:
 func _test_cpu_acts_alone() -> void:
 	_reset_position("GROUND_SIDECTRL", "B")
 	var driver: OpponentDriver = OpponentDriver.new(_arena, _seeded_brain(4))
-	for _frame: int in range(120):
+	for _frame: int in range(360):
 		driver.tick(1.0 / 60.0)
 		if _arena.is_transitioning:
 			break

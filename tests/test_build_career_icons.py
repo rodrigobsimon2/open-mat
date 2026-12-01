@@ -18,6 +18,15 @@ class BuildCareerIconsTest(unittest.TestCase):
         self.assertTrue({"badge_creonte", "icon_yellow_card", "icon_hydration"} <= names)
         self.assertTrue({"icon_contract_lock", "local_gym", "sponsor_acai"} <= names)
         self.assertTrue({"sponsor_pharmacy", "sponsor_barber"} <= names)
+        traits = {
+            "pummeler", "shot_specialist", "clinch_thrower", "sprawl_wall", "guard_puller",
+            "pressure_passer", "speed_passer", "heavy_top", "back_taker", "quick_stabilizer",
+            "sweeper", "guard_retention", "framer", "escape_artist", "iron_defense",
+            "finisher", "choke_artist", "arm_hunter", "leg_locker", "chain_attacker",
+            "rolling_entry", "scrambler", "second_wind", "clutch", "point_fighter",
+            "tournament_grinder", "crowd_favorite",
+        }
+        self.assertTrue({f"trait_{name}" for name in traits} <= names)
 
     def test_writes_well_formed_square_svgs(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

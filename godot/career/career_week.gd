@@ -17,9 +17,9 @@ extends RefCounted
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
 ##   80+ -25% (+ camp injury risk), budget travel another -15%.
 ## - skill points (operator, 30/11/2026: harder to raise the overall): drills
-##   pay 1 SP and sparring 2, times the gym bonus, kept as fractions in
-##   CareerState.sp_progress; a camp run with monthly fatigue at 75+ pays
-##   half (OVERTRAINED_SP_SCALE).
+##   pay 1 SP and sparring 2 at every gym (no gym bonus since 01/12/2026);
+##   a camp run with monthly fatigue at 75+ pays half (OVERTRAINED_SP_SCALE),
+##   the fraction kept in CareerState.sp_progress.
 ## Prototype: the injury roll, seminar fee scaling and Tier-1 perks' sizes.
 ## Example: CareerWeek.preview(state, CareerCatalog.action("drill")).energy -> -25
 
@@ -27,6 +27,15 @@ const FATIGUE_CARRY: int = 60
 const HIGH_FATIGUE: int = 75
 const INJURY_FATIGUE: int = 80
 const TEACHING_MARK: String = "teaching"
+## Competing wears the athlete (operator 30/11/2026: "lutar um campeonato gasta
+## energia também ... o atleta tem que escolher qual vai lutar"). Prototype
+## sizes: in an event week the weekend block (slot 3, FRI–SAT) is the event
+## (travel, weigh-in, bouts) and takes EVENT_ENERGY of the week; every bout
+## fought adds BOUT_FATIGUE to the month (CareerResults.apply_bout), which cuts
+## the starting stamina ceiling at 50+/80+ and the skill points at 75+.
+const EVENT_SLOT: int = 2
+const EVENT_ENERGY: int = 40
+const BOUT_FATIGUE: int = 10
 const OVERTRAINED_SP_SCALE: float = 0.5
 ## What a month of teaching classes leaves after living cost and gym fee.
 const COACHING_MARGIN: int = 200
@@ -38,7 +47,7 @@ class Delta:
 	var energy: int = 0
 	var fatigue: int = 0
 	var sp: int = 0
-	## Exact skill points (gym bonus, overtraining); `sp` is it rounded for display.
+	## Exact skill points (overtraining halves them); `sp` is it rounded for display.
 	var sp_exact: float = 0.0
 	var hype: int = 0
 
@@ -61,22 +70,13 @@ static func preview(state: CareerState, entry: Dictionary) -> Delta:
 		delta.cash = mini(2500, 800 + state.hype / 4)
 	delta.energy = int(entry["energy"])
 	delta.fatigue = int(entry["fatigue"])
-	var multiplier: float = sp_multiplier(state.gym(), entry)
+	var multiplier: float = 1.0
 	if state.monthly_fatigue >= HIGH_FATIGUE:
 		multiplier *= OVERTRAINED_SP_SCALE
 	delta.sp_exact = int(entry["sp"]) * multiplier
 	delta.sp = roundi(delta.sp_exact)
-	delta.hype = roundi(int(entry["hype"]) * float(state.gym().get("bonus", {}).get("hype", 1.0)))
+	delta.hype = int(entry["hype"])
 	return delta
-
-
-static func sp_multiplier(gym: Dictionary, entry: Dictionary) -> float:
-	## Gym training bonus on drills and sparring (best matching bonus).
-	if str(entry.get("category", "")) != "TRAIN":
-		return 1.0
-	var bonus: Dictionary = gym.get("bonus", {})
-	var multiplier: float = float(bonus.get(str(entry.get("area", "")), 1.0))
-	return maxf(multiplier, float(bonus.get("fight_iq", 1.0)))
 
 
 static func locked_slot(state: CareerState) -> int:
@@ -84,17 +84,39 @@ static func locked_slot(state: CareerState) -> int:
 	return 0 if state.teaching_at_gym else -1
 
 
+static func week_event(state: CareerState) -> CareerCalendar.CareerEvent:
+	## The registered, not yet fought event of the current week (null = none).
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in_week(state.year, state.month, state.week):
+		if state.registrations.has(event.id) and not event.id in state.fought_events:
+			return event
+	return null
+
+
+static func event_slot(state: CareerState) -> int:
+	## The weekend block the event takes this week (-1 = no event).
+	return EVENT_SLOT if week_event(state) != null else -1
+
+
+static func reserved(state: CareerState, slot: int) -> bool:
+	## A block the player cannot plan: teaching or the event weekend.
+	return slot == locked_slot(state) or slot == event_slot(state)
+
+
 static func block_reason(state: CareerState, slot: int, entry: Dictionary) -> String:
 	## Why `entry` cannot go in `slot` ("" = allowed).
+	if camp_done(state):
+		return "CAMP DONE THIS WEEK"
 	if slot == locked_slot(state):
 		return "SLOT LOCKED · TEACHING AT GYM"
+	if slot == event_slot(state):
+		return "SLOT LOCKED · EVENT WEEKEND"
 	if int(entry.get("hype_min", 0)) > state.hype:
 		return "NEEDS %d HYPE" % int(entry["hype_min"])
 	if entry.has("slot_only") and int(entry["slot_only"]) != slot:
 		return "WEEKEND ONLY (SLOT 3)"
 	if bool(entry.get("heals", false)) and state.cash < 150:
 		return "NOT ENOUGH CASH"
-	if int(entry.get("slots", 1)) > 1 and locked_slot(state) >= 0:
+	if int(entry.get("slots", 1)) > 1 and (locked_slot(state) >= 0 or event_slot(state) >= 0):
 		return "NEEDS ALL 3 BLOCKS"
 	if planned_energy(state, slot) + int(entry["energy"]) < 0:
 		return "NOT ENOUGH ENERGY"
@@ -102,10 +124,13 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary) -> St
 
 
 static func planned_energy(state: CareerState, skip_slot: int = -1) -> int:
-	## Energy left after the blocks already planned this week.
-	var energy: int = state.weekly_energy
+	## Energy left after the blocks already planned this week (once the camp
+	## ran, its blocks and the event are already spent).
+	if camp_done(state):
+		return state.weekly_energy
+	var energy: int = state.weekly_energy - (EVENT_ENERGY if event_slot(state) >= 0 else 0)
 	for index: int in range(CareerState.SLOT_COUNT):
-		if index == skip_slot or state.slots[index].is_empty():
+		if index == skip_slot or state.slots[index].is_empty() or index == event_slot(state):
 			continue
 		energy += int(CareerCatalog.action(state.slots[index]).get("energy", 0))
 	return mini(energy, CareerState.FULL_ENERGY)
@@ -127,7 +152,7 @@ static func assign(state: CareerState, slot: int, action_id: String) -> bool:
 
 static func slots_full(state: CareerState) -> bool:
 	for index: int in range(CareerState.SLOT_COUNT):
-		if state.slots[index].is_empty() and index != locked_slot(state):
+		if state.slots[index].is_empty() and not reserved(state, index):
 			return false
 	return true
 
@@ -136,9 +161,10 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 	## Applies the planned blocks; returns the week's total.
 	var total: Delta = Delta.new()
 	var recorded_instructional: bool = false
+	var weekend: int = event_slot(state)
 	for index: int in range(CareerState.SLOT_COUNT):
 		var action_id: String = state.slots[index]
-		if action_id.is_empty() or (action_id == "instructional" and recorded_instructional):
+		if index == weekend or action_id.is_empty() or (action_id == "instructional" and recorded_instructional):
 			continue
 		recorded_instructional = recorded_instructional or action_id == "instructional"
 		var delta: Delta = preview(state, CareerCatalog.action(action_id))
@@ -154,6 +180,8 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 		)
 		state.post("bjj_fanatics", "New instructional out now on BJJ Fanatics.", total.hype)
 	state.cash = maxi(0, state.cash + total.cash)
+	if weekend >= 0:
+		total.energy -= EVENT_ENERGY
 	state.weekly_energy = clampi(state.weekly_energy + total.energy, 0, CareerState.FULL_ENERGY)
 	state.monthly_fatigue = clampi(state.monthly_fatigue + total.fatigue, 0, 100)
 	state.hype = clampi(state.hype + total.hype, 0, 10000)
@@ -179,9 +207,26 @@ static func _add(total: Delta, delta: Delta) -> void:
 	total.hype += delta.hype
 
 
+static func camp_done(state: CareerState) -> bool:
+	## True once this week's camp ran (event weeks run it before FIGHT DAY).
+	return state.camp_stamp == state.stamp()
+
+
+static func run_camp(state: CareerState, profile: CafProfile) -> Delta:
+	## Event week: apply the planned blocks now, without moving the date, so the
+	## fighter trains before the bouts. Running it twice does nothing.
+	if camp_done(state):
+		return Delta.new()
+	var total: Delta = run_week(state, profile)
+	state.camp_stamp = state.stamp()
+	return total
+
+
 static func advance_week(state: CareerState, profile: CafProfile) -> MonthReport:
-	## Runs the week and moves the date; returns the month report on week 4, else null.
-	run_week(state, profile)
+	## Runs the week (unless its camp already ran) and moves the date; returns the
+	## month report on week 4, else null.
+	if not camp_done(state):
+		run_week(state, profile)
 	state.slots = PackedStringArray(["", "", ""])
 	if state.teaching_at_gym:
 		state.slots[0] = TEACHING_MARK
@@ -244,7 +289,7 @@ static func month_forecast(state: CareerState) -> MonthReport:
 
 
 static func coaching_income(state: CareerState) -> int:
-	## Fixed costs plus COACHING_MARGIN. Example: hometown gym -> 850 + 100 + 200.
+	## Fixed costs plus COACHING_MARGIN. Example: Checkmat -> 850 + 500 + 200.
 	return fixed_cost(state) + COACHING_MARGIN
 
 

@@ -41,24 +41,24 @@ const ARCHETYPES: Array[Dictionary] = [
 		"name": "WRESTLER",
 		"style": "FREESTYLE WRESTLING",
 		"signature": "(?i)takedown|buster|slam|suplex",
-		"skills": {"clinch": [68, 66], "takedown": [85, 82], "top": [78, 72], "bottom": [55, 62], "submission": [55, 60]},
-		"physical": {"strength": 66, "cardio": 72, "explosion": 68},
+		"skills": {"clinch": [64, 62], "takedown": [86, 68], "top": [76, 76], "bottom": [58, 66], "submission": [58, 68]},
+		"physical": {"strength": 66, "cardio": 70, "explosion": 64},
 	},
 	{
 		"id": "clinch",
 		"name": "CLINCH FIGHTER",
 		"style": "GRECO-ROMAN WRESTLING",
 		"signature": "(?i)throw|suplex|trip|seoi|slam|buster|pummel",
-		"skills": {"clinch": [85, 80], "takedown": [76, 72], "top": [70, 66], "bottom": [52, 58], "submission": [55, 60]},
-		"physical": {"strength": 74, "cardio": 62, "explosion": 60},
+		"skills": {"clinch": [86, 66], "takedown": [74, 64], "top": [76, 80], "bottom": [58, 66], "submission": [62, 72]},
+		"physical": {"strength": 76, "cardio": 66, "explosion": 58},
 	},
 	{
 		"id": "judoka",
 		"name": "JUDOKA",
 		"style": "JUDO",
 		"signature": "(?i)judo|throw|gari|barai|seoi",
-		"skills": {"clinch": [80, 76], "takedown": [82, 76], "top": [68, 64], "bottom": [58, 62], "submission": [62, 62]},
-		"physical": {"strength": 64, "cardio": 62, "explosion": 70},
+		"skills": {"clinch": [76, 66], "takedown": [84, 68], "top": [74, 82], "bottom": [60, 68], "submission": [78, 74]},
+		"physical": {"strength": 64, "cardio": 64, "explosion": 66},
 	},
 	{
 		"id": "guard_player",
@@ -66,23 +66,23 @@ const ARCHETYPES: Array[Dictionary] = [
 		"style": "BRAZILIAN JIU-JITSU",
 		"shift": {"bottom": 1, "top": -1},
 		"signature": "(?i)bottom|triangle|gogoplata|sweep",
-		"skills": {"clinch": [58, 60], "takedown": [52, 58], "top": [60, 62], "bottom": [85, 78], "submission": [82, 74]},
-		"physical": {"strength": 56, "cardio": 66, "explosion": 60},
+		"skills": {"clinch": [64, 66], "takedown": [58, 66], "top": [64, 62], "bottom": [85, 74], "submission": [80, 70]},
+		"physical": {"strength": 58, "cardio": 66, "explosion": 62},
 	},
 	{
 		"id": "pressure_passer",
 		"name": "PRESSURE PASSER",
 		"style": "BRAZILIAN JIU-JITSU",
 		"shift": {"top": 1, "bottom": -1},
-		"skills": {"clinch": [60, 62], "takedown": [58, 62], "top": [85, 78], "bottom": [60, 66], "submission": [76, 72]},
-		"physical": {"strength": 68, "cardio": 64, "explosion": 56},
+		"skills": {"clinch": [64, 66], "takedown": [62, 66], "top": [85, 76], "bottom": [60, 66], "submission": [70, 68]},
+		"physical": {"strength": 70, "cardio": 62, "explosion": 58},
 	},
 	{
 		"id": "leg_locker",
 		"name": "LEG LOCKER",
 		"style": "SAMBO",
 		"signature": "(?i)heel|ankle|knee|toe",
-		"skills": {"clinch": [60, 62], "takedown": [64, 62], "top": [64, 64], "bottom": [70, 66], "submission": [84, 70]},
+		"skills": {"clinch": [62, 64], "takedown": [66, 70], "top": [64, 64], "bottom": [70, 66], "submission": [84, 68]},
 		"physical": {"strength": 60, "cardio": 62, "explosion": 72},
 	},
 ]
@@ -259,13 +259,16 @@ static func overall(ratings: Dictionary) -> int:
 
 
 static func attributes_from(ratings: Dictionary) -> GrapplingAttributes:
-	## Map the CAF ratings onto the simulation's seven fields (docs/atributos_grappling.md).
-	## Explosion has no simulation field yet; it only counts for the overall.
+	## Map the CAF ratings onto the simulation's seven fields (docs/atributos_grappling.md)
+	## and keep every rating by key: each exchange uses its own area and
+	## explosion weighs in the scrambles (RouteTags, 01/12/2026).
 	var s: Dictionary = {}
 	for area: String in SKILL_AREAS:
 		s[area + "_offense"] = ratings[area + "_offense"]
 		s[area + "_defense"] = ratings[area + "_defense"]
 	var attributes: GrapplingAttributes = GrapplingAttributes.new()
+	for key: String in ratings:
+		attributes.ratings[key] = float(ratings[key])
 	attributes.strength = ratings["strength"]
 	attributes.cardio = ratings["cardio"]
 	attributes.submission_offense = s["submission_offense"]

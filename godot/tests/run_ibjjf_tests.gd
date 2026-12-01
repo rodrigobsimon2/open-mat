@@ -24,6 +24,7 @@ func _run() -> void:
 	_test_near_score_and_attack()
 	_test_progressive_chain()
 	_test_count_runs_during_attempts()
+	_test_rulebook_review()
 	_test_stalling()
 	_test_stalling_exceptions()
 	_test_area_exit_rule()
@@ -117,6 +118,42 @@ func _hold(match_state: IbjjfMatch, sample: IbjjfMatch.Sample, seconds: float) -
 		match_state.observe(sample, DT)
 
 
+func _test_rulebook_review() -> void:
+	## IBJJF Rules Book v6.1 (June 2024), reviewed 01/12/2026.
+	_expect(IbjjfScoring.position_points("GROUND_BACKMOUNTFACEUP", "GROUND_BACKMOUNTFACEUPBODYTRIANGLE") == 0, "body triangle scores nothing (4.5: advantage only)")
+	_expect(IbjjfScoring.position_points("GROUND_BACKMOUNTFACEUPBODYTRIANGLE", "GROUND_BACKMOUNTNORMAL") == 0, "body triangle back to hooks is the same back, no new points")
+	_expect(not IbjjfScoring.is_guard("GROUND_SALLAVERYCLINCH") and IbjjfScoring.is_mount("GROUND_SALLAVERYCLINCH"), "the S-mount posture is a mount, not a guard")
+	_expect(IbjjfScoring.position_points("GROUND_SALLAVERYCLINCH", "GROUND_MOUNT") == 0, "S-mount back to mount scores nothing (was a phantom 3 + 4)")
+	_expect(IbjjfScoring.score_for("CLINCH_L_SCT", "GROUND_SPRAWLNORMAL", true) == 0, "a snapdown to the front headlock is not yet a takedown (4.1.2)")
+	_expect(IbjjfScoring.score_for("CLINCH_BODYLOCK", "GROUND_BACKSIDECTRL", true) == 2, "a takedown riding the back with a knee down scores 2")
+	var headlock: IbjjfMatch = IbjjfMatch.new()
+	headlock.reset()
+	_hold(headlock, _sample("GROUND_SPRAWLNORMAL", true, 0, 1), 3.2)
+	_expect(headlock.cards[0].points == 0, "holding the front headlock: no points yet")
+	_hold(headlock, _sample("GROUND_BACKSIDECTRL", true, 0, 2), 3.2)
+	_expect(headlock.cards[0].points == 2 and "TAKEDOWN" in headlock.last_call, "taking the back from it completes the takedown: 2")
+	var relinquish: IbjjfMatch = IbjjfMatch.new()
+	relinquish.reset("GROUND_SIDECTRL", true, 0)
+	_hold(relinquish, _sample("GROUND_MOUNT", true, 0, 1), 3.2)
+	_hold(relinquish, _sample("GROUND_SIDECTRL", true, 0, 2), 1.0)
+	_hold(relinquish, _sample("GROUND_MOUNT", true, 0, 3), 3.2)
+	_expect(relinquish.cards[0].points == 4, "a mount given up and taken again does not score twice (3.2)")
+	_hold(relinquish, _sample("GROUND_BACKMOUNTNORMAL", true, 0, 4), 3.2)
+	_expect(relinquish.cards[0].points == 8, "mount straight to the back: another 4 (4.4)")
+	var interrupted: IbjjfMatch = IbjjfMatch.new()
+	interrupted.reset("GROUND_HALFGUARD", true, 0)
+	_hold(interrupted, _sample("GROUND_MOUNT", true, 0, 1), 1.0)
+	var attack: IbjjfMatch.Sample = _sample("SUBMIT_KIMURA_HALF", true, 1, 2)
+	attack.attacker = 1
+	attack.progress = 0.1
+	_hold(interrupted, attack, 0.5)
+	_expect(interrupted.cards[0].advantages == 2 and interrupted.cards[0].points == 0, "a submission during the count: one advantage per position reached (3.3.2)")
+	var exit: IbjjfMatch = IbjjfMatch.new()
+	exit.reset()
+	exit.award_submission_exit(1)
+	_expect(exit.cards[1].points == 2, "fleeing a locked hold out of bounds gives the attacker 2 (3.1.1)")
+
+
 func _test_stabilization() -> void:
 	var match_state: IbjjfMatch = IbjjfMatch.new()
 	match_state.reset()
@@ -131,6 +168,10 @@ func _test_stabilization() -> void:
 	_hold(match_state, _sample("GROUND_OPENGUARD", true, 0, 4), 3.2)
 	_hold(match_state, _sample("GROUND_OPENGUARD", false, 1, 5), 3.2)
 	_expect(match_state.cards[1].points == 6, "bottom guard player comes on top: sweep 2")
+	var swept: IbjjfMatch = IbjjfMatch.new()
+	swept.reset("GROUND_OPENGUARDCLINCH", true, 0)
+	_hold(swept, _sample("GROUND_SIDECTRL", false, 1, 1), 3.2)
+	_expect(swept.cards[1].points == 2, "sweep straight into side control: the sweep only, no guard pass")
 
 
 func _test_near_score_and_attack() -> void:
@@ -350,7 +391,7 @@ func _check_lights(hall: Node) -> void:
 
 func _test_stalling_exceptions() -> void:
 	## Rulebook: no stalling call in the mount or on the back; the bottom of
-	## side control is defending. The referee warns ("LUTE!") before penalizing.
+	## side control is defending. The count shows before the referee's "Lute!" penalty.
 	_expect(not IbjjfScoring.can_stall("GROUND_MOUNT", true) and not IbjjfScoring.can_stall("GROUND_BACKMOUNTNORMAL", false), "mount and back: no stalling")
 	_expect(IbjjfScoring.can_stall("GROUND_SIDECTRL", true) and not IbjjfScoring.can_stall("GROUND_SIDECTRL", false), "side control: only the top must progress")
 	_expect(IbjjfScoring.can_stall("GROUND_OPENGUARD", false) and IbjjfScoring.can_stall("NEUTRAL", true), "guard and standing: both can stall")
@@ -361,7 +402,7 @@ func _test_stalling_exceptions() -> void:
 	var pinned: IbjjfMatch = IbjjfMatch.new()
 	pinned.reset("GROUND_SIDECTRL")
 	_hold(pinned, _sample("GROUND_SIDECTRL", true, 0, 0), IbjjfScoring.STALL_WARNING_SECONDS + 0.2)
-	_expect(pinned.stall_warned and "LUTE" in pinned.last_call and pinned.last_call_fighter == 0, "referee warns the top fighter first")
+	_expect(pinned.stall_warned and "STALLING COUNT" in pinned.last_call and pinned.last_call_fighter == 0, "the stalling count is shown on the top fighter first")
 	_expect(pinned.cards[0].penalties == 0, "the warning is not a penalty")
 	_hold(pinned, _sample("GROUND_SIDECTRL", true, 0, 0), IbjjfScoring.STALL_SECONDS - IbjjfScoring.STALL_WARNING_SECONDS)
 	_expect(pinned.cards[0].penalties == 1 and pinned.cards[1].penalties == 0, "side control: the top is penalized, the bottom is not")
@@ -376,7 +417,9 @@ func _test_area_exit_rule() -> void:
 	_expect(IbjjfAreaExit.restart_for("GROUND_MOUNT", false, Vector2(4.6, 0.0)) == IbjjfAreaExit.Restart.KEEP_POSITION, "out on the ground: same position in the centre")
 	_expect(IbjjfAreaExit.restart_for("NEUTRAL", false, Vector2(0.0, -4.6)) == IbjjfAreaExit.Restart.STANDING, "out standing: restart standing")
 	_expect(IbjjfAreaExit.restart_for("CLINCH_BODYLOCK", false, Vector2(4.6, 4.6)) == IbjjfAreaExit.Restart.STANDING, "out in the clinch: restart standing")
-	_expect(IbjjfAreaExit.restart_for("SUBMIT_ARMBAR_GUARD", false, Vector2(5.0, 0.0)) == IbjjfAreaExit.Restart.NONE, "a locked submission is never interrupted")
+	_expect(IbjjfAreaExit.restart_for("SUBMIT_ARMBAR_GUARD", false, Vector2(4.4, 0.0)) == IbjjfAreaExit.Restart.NONE, "a locked submission on the safety band goes on")
+	_expect(IbjjfAreaExit.restart_for("SUBMIT_ARMBAR_GUARD", false, Vector2(5.0, 0.0)) == IbjjfAreaExit.Restart.SUBMISSION_EXIT, "escaping a hold past the band: standing restart and 2 points (1.3.7)")
+	_expect(IbjjfAreaExit.restart_for("GROUND_MOUNT", false, Vector2(4.6, 0.0), 1.0) == IbjjfAreaExit.Restart.STANDING, "ground fighting not yet stabilized restarts standing (1.3.7)")
 	_expect(IbjjfAreaExit.restart_for("GROUND_MOUNT", true, Vector2(5.0, 0.0)) == IbjjfAreaExit.Restart.NONE, "the referee waits for the move to end")
 
 
@@ -397,10 +440,11 @@ func _check_center_restart(arena: GrapplingArena) -> void:
 	_expect(arena.area_restarts == 1 and center.length() < 0.05, "standing pair out of the area restarts in the centre")
 	_expect(arena.state_machine.current_state == "NEUTRAL" and arena.round_cut != null, "restart standing, behind a cut")
 	arena._enter_idle_state("GROUND_MOUNT")
+	arena.state_seconds = 4.0  # held: a stabilized position
 	arena.grapple_anchor.global_position += Vector3(0.0, 0.0, -5.0)
 	arena._check_area_exit()
 	center = IbjjfAreaExit.pair_center(arena._pair_landmarks())
-	_expect(arena.area_restarts == 2 and arena.state_machine.current_state == "GROUND_MOUNT" and center.length() < 0.05, "ground pair keeps the position in the centre")
+	_expect(arena.area_restarts == 2 and arena.state_machine.current_state == "GROUND_MOUNT" and center.length() < 0.05, "stabilized ground pair keeps the position in the centre")
 	arena._enter_idle_state("NEUTRAL")
 	await process_frame
 

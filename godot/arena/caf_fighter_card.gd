@@ -1,19 +1,17 @@
 class_name CafFighterCard
 extends PanelContainer
-## Top-right card of the Create A Fighter screen, after the original (weight
-## class in yellow, first name, nickname, last name, flag, home, OVERALL; frame
-## of DAT/mov/mode_car.wmv at 0 s), plus the Open Mat record and skill points.
+## Top-right card of the standalone Create A Fighter screen, after the original
+## (frame of DAT/mov/mode_car.wmv at 0 s): nickname, name, flag and country.
+## The original's weight class and OVERALL are career only (operator
+## 30/11/2026); the New Career build shows them in CafBuildView.
 ## Example: card.refresh(profile)
 
 const WIDTH: float = 470.0
-const CLASS_COLOR: Color = Color(1.0, 0.80, 0.30)
 
-var class_label: Label
 var name_label: Label
 var nickname_label: Label
 var flag_rect: TextureRect
 var country_label: Label
-var overall_label: Label
 
 
 func _ready() -> void:
@@ -27,7 +25,6 @@ func _ready() -> void:
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 4)
 	add_child(stack)
-	class_label = _line(stack, 20, CLASS_COLOR)
 	nickname_label = _line(stack, 20, Color(0.80, 0.82, 0.86))
 	name_label = _line(stack, 34, Color.WHITE)
 	flag_rect = TextureRect.new()
@@ -37,7 +34,6 @@ func _ready() -> void:
 	flag_rect.size_flags_horizontal = Control.SIZE_SHRINK_END
 	stack.add_child(flag_rect)
 	country_label = _line(stack, 18, Color(0.80, 0.82, 0.86))
-	overall_label = _line(stack, 22, Color.WHITE)
 
 
 static func _line(parent: Control, size: int, color: Color) -> Label:
@@ -49,11 +45,8 @@ static func _line(parent: Control, size: int, color: Color) -> Label:
 
 
 func refresh(profile: CafProfile) -> void:
-	class_label.text = profile.weight_class().to_upper()
 	nickname_label.text = '"%s"' % profile.nickname.to_upper() if not profile.nickname.is_empty() else ""
+	nickname_label.visible = not profile.nickname.is_empty()
 	name_label.text = profile.display_name().to_upper()
 	flag_rect.texture = BroadcastStyle.flag(profile.country)
 	country_label.text = String(CafEditRows.COUNTRY_NAMES.get(profile.country, profile.country.to_upper()))
-	overall_label.text = "OVERALL %d   ·   %s   ·   %d SP" % [
-		profile.overall(), profile.record_text(), profile.skill_points
-	]

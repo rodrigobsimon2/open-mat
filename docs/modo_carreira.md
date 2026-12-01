@@ -20,7 +20,7 @@ contexto, OPTIONS salva e volta ao menu. Nenhum atalho de teclado.
 
 | Camada | Arquivos (`godot/career/`) |
 | --- | --- |
-| Dados fixos | `career_catalog.gd` (13 academias, 10 ações, 18 patrocinadores, veículos, streamings) |
+| Dados fixos | `career_catalog.gd` (12 academias, 10 ações, 18 patrocinadores, veículos, streamings) |
 | Estado salvo | `career_state.gd` → `user://open_mat/career_save.json` |
 | Regras | `career_week.gd` (semana, mês, fadiga, teto de estamina), `career_loyalty.gd` (Creonte), `career_calendar.gd`, `career_tournament.gd`, `career_results.gd`, `career_media.gd`, `ibjjf_ranking.gd` |
 | Sessão entre cenas | `career_session.gd` (`CareerSession.current`) |
@@ -188,9 +188,10 @@ principal, enquanto a carreira inteira usa os construtores v2 de `CareerFifa`.
 **Progressão mais lenta.** Antes: ~6 SP por semana de treino, até 6 SP por
 luta e 1 SP por ponto de nota abaixo de 70, ou seja, ~3 de overall por mês
 (13 notas = 1 de overall). Agora:
-- treino técnico e wrestling dão 1 SP, sparring 2 (eram 2/3/2), vezes o
-  bônus da academia; a fração sobra em `CareerState.sp_progress` (salvo) e
-  vira ponto inteiro nas semanas seguintes (10th Planet: 1,3 SP por drill);
+- treino técnico e wrestling dão 1 SP, sparring 2 (eram 2/3/2), em qualquer
+  academia (o bônus de academia saiu em 01/12/2026); a fração do camp
+  overtrained sobra em `CareerState.sp_progress` (salvo) e vira ponto inteiro
+  nas semanas seguintes;
 - com fadiga mensal 75+ o camp rende metade (`OVERTRAINED_SP_SCALE`);
 - luta: 1 + 2 vitória + 1 finalização (era 3/2/1);
 - o preço de cada +1 soma a faixa da nota atual e o número de melhorias já
@@ -209,3 +210,103 @@ fadiga e skill points correm do valor antigo ao novo. No fim, WEEK COMPLETE
 com a nova data, posts e convites novos, lesão e fechamento do mês. ✕ pula a
 animação e depois continua; o relatório do mês abre em seguida quando a
 semana fechou o mês. O aviso de texto do rodapé saiu.
+
+## Camp antes das lutas, desgaste de competir e calendário cheio (30/11/2026)
+
+Pedidos do operador: "se eu me inscrever em um open da ibjjf tem que ter
+gasto, mesmo que ela seja na semana que eu estou no momento eu devo ser capaz
+de realizar o camp, tá indo direto para as lutas"; "lutar um campeonato gasta
+energia também ... na maioria das vezes o atleta tem que escolher qual vai
+lutar, seja por desgaste físico, falta de dinheiro"; meses "com até 3 ou 4
+... opens em diversos lugares, adcc".
+
+- **Inscrição sempre mostra o gasto:** evento local também abre
+  `CareerTravelModal` (cartão LOCAL EVENT, $0 de viagem, TOTAL WITH ENTRY), com
+  a linha de desgaste e aviso de fadiga ≥ 50. Só cards de convite inscrevem
+  direto.
+- **Camp antes do FIGHT DAY:** na semana do evento, □ é RUN CAMP
+  (`CareerSession.advance_action`). O camp roda sem mudar a data
+  (`CareerWeek.run_camp`, `CareerState.camp_stamp`), a simulação abre como
+  FIGHT CAMP e o CONTINUE vira FIGHT DAY. Depois da luta, avançar a semana não
+  roda o camp de novo, e o plano fica travado.
+- **Desgaste (valores de protótipo em `CareerWeek`):** o evento ocupa o bloco
+  03 (FRI–SAT) e gasta `EVENT_ENERGY` = 40 da semana; cada luta soma
+  `BOUT_FATIGUE` = 10 de fadiga no mês (`CareerResults.apply_bout`), que já
+  corta o teto de stamina em 50+/80+ e o SP em 75+. Inscrever-se no evento da
+  semana atual libera o bloco 03 do plano.
+- **Um evento por semana:** `register_block_reason` devolve "ANOTHER EVENT
+  THAT WEEK"; o atleta escolhe. Também "CAMP ALREADY RUN" para o evento da
+  semana depois que o camp rodou.
+- **Calendário:** cada mês ganhou um segundo IBJJF Open em outra cidade
+  (`CareerCalendar._second_open`, semana 4 nos meses ímpares e de Grand Slam,
+  semana 1 nos outros): 3–5 eventos por mês, com choques como Open × ADCC
+  Worlds (agosto) e Open × card do UFC BJJ (fevereiro, dezembro).
+- **Gastar skill points:** `CareerRatingsModal` usa as mesmas colunas da
+  montagem (`CafRatingColumns`), com verde para o que o treino comprou, ◀▶
+  escolhe a coluna (moldura ciano), ✕ compra +1 pelo preço da barra; saíram o
+  texto do trait e a lista de signature techniques.
+
+## Traits, rivais de verdade e chave simulada (01/12/2026)
+
+Especificação completa em [traits.md](traits.md); IA em
+[ia_oponente.md](ia_oponente.md#ia-por-archetype-e-simulação-sem-janela-01122026).
+
+- **TRAINING → TRAITS:** 27 traits.
+  - O nível I custa SP (15 +5 por trait possuído; naturais 2/3) e exige nota
+    65.
+  - Os níveis II e III sobem fazendo a ação em luta oficial, com nota 72 / 80.
+  - Vagas: 2 no início, +1 no primeiro pódio, no top 10 IBJJF e num pódio de
+    Grand Slam (máximo 5).
+- **Pós-luta:** "THIS BOUT · DONE / TRIED" com as ações por etiqueta,
+  "TRAIT PROGRESS" e "NEW TRAIT SLOT".
+- **Efeitos dos traits na carreira:**
+  - TOURNAMENT GRINDER corta a fadiga por luta (10 → 7 no ouro);
+  - CROWD FAVORITE soma hype nas vitórias.
+- **Rivais:**
+  - **archetype de verdade**, sorteado numa mistura plausível por
+    organização;
+  - **notas** do archetype no overall do rival;
+  - **traits** conforme o porte do evento.
+
+  O vermelho luta com essas notas e o plano do archetype. Antes, todos tinham
+  notas 50 e o overall só mudava o nível da IA.
+- **Dia de luta:** o scouting mostra o estilo, como ele luta e os traits.
+- **Lutas entre rivais:** simuladas por `BoutSim` (IA × IA sem janela, com
+  semente por evento e par). Antes, um sorteio pelo overall.
+
+## Academia de origem de verdade, sem bônus, troca por overall e hype (01/12/2026)
+
+Operador: "ao invés de começar numa academia de bairro já deixe a gente
+escolher uma academia mesmo", "remova os bonus de academia e não deixe trocar
+de academia até atingir um certo overall e hype".
+
+- **Academia de bairro removida.** O catálogo tem as 12 equipes com logo do
+  operador. ORIGIN GYM SELECT (`career_entry.gd`) é uma grade 4×3 com logo,
+  cidade e mensalidade; ✕ escolhe a equipe (marca "✓ ORIGIN GYM") e leva a
+  START CAREER AT <EQUIPE>. A escolha inicial não tem requisito.
+- **Sem bônus de academia:** drill, sparring e hype rendem igual em todas
+  (`CareerWeek.preview`, `CareerResults._bout_hype`). Equipes diferem por
+  mensalidade, prestígio e quem treina lá.
+- **Troca exige overall e hype** (`CareerLoyalty.switch_block_reason(state,
+  gym, overall)`): cada equipe tem `overall_min` e `hype_min`; o card do
+  diretório mostra "REQUIRES OVR x · y HYPE" e, se faltar, "NEEDS OVR x ·
+  y HYPE". O hype dobra nas tradicionais com selo Creonte, como antes.
+  O topo do diretório mostra o overall e o hype do atleta. Valores (proto):
+
+  | Equipe | OVR | Hype |
+  | --- | --- | --- |
+  | Gracie Barra HQ (padrão) | 63 | 300 |
+  | Checkmat HQ | 63 | 400 |
+  | BTT · 10th Planet HQ | 64 | 500 |
+  | Fight Sports · Six Blades | 65 | 600 |
+  | Unity | 65 | 700 |
+  | B-Team | 66 | 800 |
+  | Cobrinha BJJ (Alliance) | 67 | 900 |
+  | Atos HQ | 67 | 1000 |
+  | AOJ | 68 | 1000 |
+  | New Wave / Kingsway | 70 | 1500 |
+
+  O CAF começa com overall 60 e hype 150, então ninguém troca de equipe logo
+  de cara.
+- **Saves antigos** na academia de bairro carregam na Gracie Barra
+  (`CareerState.from_dict`).

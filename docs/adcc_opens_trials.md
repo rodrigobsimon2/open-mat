@@ -97,3 +97,35 @@ O cartão do ADCC Open usa uma captura em 1280 × 720 do renderizador Mobile, ju
   na carreira. As capturas offscreen em Linux confirmaram o plano da arena,
   a tarja durante a luta e as três lutas de fundo. A validação visual e de
   desempenho no Windows com DualSense fica com o operador.
+
+## Revisão das regras (01/12/2026)
+
+A página oficial ([adcombat.com/adcc-rules-regulations](https://adcombat.com/adcc-rules-regulations/))
+recusou a leitura automática (HTTP 403). A comparação foi feita com o guia
+secundário [GrapplerHQ, "ADCC Rules 2026"](https://www.grapplerhq.com/grappling/adcc-rules/),
+que diz ter sido conferido com as páginas oficiais.
+
+**Batem com o guia:**
+- **Tempos:** Trials / Opens 6 min (3 sem pontos + 3) e final 8 min (4 só
+  negativos + 4); Worlds 10 min (5 + 5) e finais / superluta 20 min
+  (10 + 10).
+- **Prorrogações:** 3, 4, 5 e 10 min, uma só (duas nas finais do Worlds).
+- **Pontos:** queda e raspagem 2 para a guarda e 4 para fora dela; passagem
+  3; costas 3; montada 2; joelho na barriga 2; 3 s de estabilização; cadeia
+  vale só a última posição (passagem → montada = 3).
+- **Negativos:** puxar guarda (com a exceção do shot de mais de 3 s),
+  passividade (dois avisos e depois −1), fugir do tatame repetidamente.
+- **Finais:** slam só para escapar de finalização encaixada; empate sem
+  pontos decidido pelo árbitro.
+
+**Ajustado:**
+- **Costas:** contam com ganchos **ou** triângulo de corpo (`AdccScoring.is_back`).
+  Isso precisou de definição própria, porque na IBJJF o triângulo virou só
+  vantagem.
+- **"Sallavery" (montada alta):** conta como montada, não como guarda.
+
+**A conferir no texto oficial:**
+- se a prorrogação é morte súbita;
+- os critérios exatos do árbitro;
+- a regra de ajoelhar para evitar a troca em pé (vem da especificação do
+  operador; o guia não a cita).

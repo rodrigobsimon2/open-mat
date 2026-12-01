@@ -66,7 +66,7 @@ func focus_default() -> void:
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.fight_event() != null, "✕ OPEN / SIGN")
+	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ OPEN / SIGN")
 
 
 func _contracts(rect: Rect2) -> void:

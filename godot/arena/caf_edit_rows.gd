@@ -30,27 +30,15 @@ const AREA_ROW_NAMES: Dictionary = {
 }
 
 
-static func badge_effect(badge: GrapplingAttributes.Badge) -> String:
-	## Show the same stamina discount used by the fight rules.
-	var actions: Dictionary = {
-		GrapplingAttributes.Badge.SCRAMBLER: "transitions",
-		GrapplingAttributes.Badge.FRAMING: "transition blocks",
-		GrapplingAttributes.Badge.FINISHER: "sustained submission attacks",
-	}
-	if not actions.has(badge):
-		return "Choose one fight badge in New Career."
-	return "%s  ·  %d%% less stamina for %s." % [
-		GrapplingAttributes.Badge.find_key(badge), GrapplingAttributes.BADGE_SAVING_PERCENT, actions[badge]
-	]
-
-
 static func rows(category: String) -> PackedStringArray:
 	## Row ids of a category, top to bottom.
 	match category:
 		"BASIC INFORMATION":
 			return ["first_name", "last_name", "nickname", "country"]
 		"CAREER BUILD":
-			return ["style", "weight_class", "weight", "height", "height_physique", "badge", "continue"]
+			## Weight and height come from the BODY composition (LS), not from ◀ ▶.
+			## Traits are bought in the career (TRAINING -> TRAITS), not chosen here.
+			return ["style", "body", "continue"]
 		"PHYSICAL APPEARANCE":
 			return ["face", "skin"]
 		"HAIR":
@@ -84,8 +72,7 @@ static func label(row: String) -> String:
 		return "%s  ·  %s" % [GEAR_ROW_NAMES.get(key, key.to_upper()), CafProfile.GEAR_CHANNELS[channel].to_upper()]
 	var names: Dictionary = {
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
-		"country": "COUNTRY", "weight_class": "WEIGHT CLASS", "weight": "WEIGHT",
-		"badge": "FIGHT BADGE", "style": "STYLE", "height_physique": "DISTRIBUTION", "height": "HEIGHT",
+		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "hair_color": "HAIR COLOR",
 		"hair_style": "HAIR STYLE",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
@@ -119,18 +106,10 @@ static func value(profile: CafProfile, row: String) -> String:
 			return profile.nickname if not profile.nickname.is_empty() else "—"
 		"country":
 			return String(COUNTRY_NAMES.get(profile.country, profile.country.to_upper()))
-		"weight_class":
-			return profile.weight_class().to_upper()
-		"weight":
-			return "%d LBS  (%s)" % [profile.weight_lbs, profile.ibjjf_weight_class()]
-		"badge":
-			return str(GrapplingAttributes.Badge.find_key(profile.badge))
+		"body":
+			return "%d LBS  ·  %d CM" % [profile.weight_lbs, profile.height_cm]
 		"style":
 			return profile.archetype().display_name()
-		"height_physique":
-			return "X %d  ·  Y %d" % [roundi(profile.physique_x()), roundi(profile.physique_y())]
-		"height":
-			return "%d CM  (%s)" % [profile.height_cm, profile.height_feet_inches()]
 		"face":
 			return "%d / %d" % [profile.face + 1, CafProfile.FACE_COUNT]
 		"skin":
@@ -144,7 +123,7 @@ static func value(profile: CafProfile, row: String) -> String:
 
 static func steps(row: String) -> bool:
 	## True when ◀ ▶ change the row in place (the others open a sub-screen).
-	return not row in ["first_name", "last_name", "nickname", "save", "continue", "height_physique"]
+	return not row in ["first_name", "last_name", "nickname", "save", "continue", "body"]
 
 
 static func change(profile: CafProfile, row: String, step: int) -> bool:
@@ -158,20 +137,10 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 		"country":
 			var index: int = CafProfile.COUNTRIES.find(profile.country)
 			profile.country = CafProfile.COUNTRIES[posmod(index + step, CafProfile.COUNTRIES.size())]
-		"weight_class":
-			profile.change_weight_class(step)
-		"weight":
-			profile.change_weight(step)
-		"badge":
-			profile.badge = posmod(profile.badge + step, GrapplingAttributes.Badge.size()) as GrapplingAttributes.Badge
 		"style":
 			if profile.archetype_locked():
 				return false
 			profile.cycle_archetype(step)
-		"height":
-			profile.height_cm = clampi(
-				profile.height_cm + step, CafProfile.HEIGHT_MIN_CM, CafProfile.HEIGHT_MAX_CM
-			)
 		"face":
 			profile.cycle_appearance("face", step)
 		"skin":

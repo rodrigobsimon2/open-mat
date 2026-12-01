@@ -2,9 +2,11 @@ class_name CafProfile
 extends RefCounted
 ## The operator's created fighter, saved to user://open_mat/caf_fighter.json.
 ## Ranges follow the original CAF record (0x827e85b8): names of 25/25/32 characters,
-## height 165..228 cm (6 bits + 165), weight 135..390 lbs (8 bits + 135), and the
-## HEIGHT/PHYSIQUE grid cell 0..40 per axis (0x82a3eb50). Weight classes are the
-## UFC BJJ divisions used by the bout card.
+## height 165..228 cm (6 bits + 165), weight 135..390 lbs (8 bits + 135). The body
+## is the New Career composition (operator 30/11/2026): X = weight, Y = height, and
+## the division follows the weight. The original HEIGHT/PHYSIQUE shape (0x82a3eb50)
+## comes from how heavy the fighter is for his height (body mass index).
+## Weight classes are the UFC BJJ divisions used by the bout card.
 ## Example: var me := CafProfile.load_saved(); if me: print(me.display_name())
 
 const SAVE_PATH: String = "user://open_mat/caf_fighter.json"
@@ -45,6 +47,12 @@ const POINTS_PER_SUBMISSION_WIN: int = 1
 const UPGRADE_COST_MIN: int = 2
 const UPGRADE_COST_FROM: int = 55
 const UPGRADE_COST_STEP: int = 5
+## Shape X of the original physique grid from the body mass index: the reference
+## 155 lb / 185 cm build (BMI 20.5) is the grid centre; each BMI point adds 5.
+const LBS_TO_KG: float = 0.45359237
+const REFERENCE_WEIGHT_LBS: int = 155
+const REFERENCE_HEIGHT_CM: int = 185
+const BULK_PER_BMI: float = 5.0
 ## Divisions of the fighter card (upper limit in lbs, name). Operator
 ## 29/11/2026: "deixe com mais categorias de peso" (there were five, from
 ## 155 lbs). The lower bound stays at the original's 135 lbs.
@@ -82,7 +90,6 @@ var nickname: String = ""
 var country: String = "br"
 var height_cm: int = 185
 var weight_lbs: int = 155
-var physique_cell: Vector2i = Vector2i(20, 20)
 var archetype_id: String = "wrestler"
 ## Appearance: generic face (original CAF opponent records, tools/export_caf_characters.py
 ## FACE_RECORDS), skin shade over the composed skin and hair colour (0 = the face's own).
@@ -100,7 +107,11 @@ var upgrades: Dictionary = {}
 var catalog_athlete: bool = false
 ## Existing careers retain their saved balance until a new build is confirmed.
 var career_build: bool = false
-var badge: GrapplingAttributes.Badge = GrapplingAttributes.Badge.NONE
+## Career traits (FighterTraits, docs/traits.md): id -> {"level", "progress"}.
+## Bought at level I with skill points, raised by actions in official bouts.
+var traits: Dictionary = {}
+## Traits taken into bouts (at most the career's unlocked slots, 5 max).
+var equipped: PackedStringArray = PackedStringArray()
 ## Receipts belong to this visit. Loading a profile starts a fresh undo history.
 var _purchase_prices: Dictionary[String, Array] = {}
 var wins: int = 0
@@ -108,13 +119,53 @@ var losses: int = 0
 var draws: int = 0
 
 
+static func body_mass_index(lbs: float, cm: float) -> float:
+	var metres: float = cm * 0.01
+	return lbs * LBS_TO_KG / (metres * metres)
+
+
 func physique_x() -> float:
-	return CafPhysique.cell_to_value(physique_cell.x)
+	## Original grid X (0..100, centre 50): heavier for the height = bulkier body,
+	## more strength, less cardio and explosion (CafArchetype.physical).
+	var reference: float = body_mass_index(REFERENCE_WEIGHT_LBS, REFERENCE_HEIGHT_CM)
+	var bmi: float = body_mass_index(weight_lbs, height_cm)
+	return clampf(50.0 + (bmi - reference) * BULK_PER_BMI, 0.0, 100.0)
 
 
 func physique_y() -> float:
-	## Grid rows grow downwards; the original stores Y = (40 - row) * 2.5.
-	return CafPhysique.cell_to_value(CafPhysique.GRID_CELLS - physique_cell.y)
+	## Y of the grid is height now; the shape keeps the centre row.
+	return 50.0
+
+
+func change_body(lbs: int, cm: int) -> bool:
+	## Composition stick: X adds weight, Y adds height. Returns true on a change.
+	var weight: int = clampi(weight_lbs + lbs, WEIGHT_MIN_LBS, WEIGHT_MAX_LBS)
+	var height: int = clampi(height_cm + cm, HEIGHT_MIN_CM, HEIGHT_MAX_CM)
+	if weight == weight_lbs and height == height_cm:
+		return false
+	weight_lbs = weight
+	height_cm = height
+	return true
+
+
+func body_point() -> Vector2:
+	## Where the body sits on the composition pad, 0..1 each way (Y up = taller).
+	return Vector2(
+		inverse_lerp(WEIGHT_MIN_LBS, WEIGHT_MAX_LBS, weight_lbs),
+		inverse_lerp(HEIGHT_MIN_CM, HEIGHT_MAX_CM, height_cm)
+	)
+
+
+func reset_progression() -> void:
+	## A new career starts from the build: no points, purchases or record.
+	skill_points = 0
+	upgrades.clear()
+	_purchase_prices.clear()
+	traits.clear()
+	equipped.clear()
+	wins = 0
+	losses = 0
+	draws = 0
 
 
 func display_name() -> String:
@@ -154,18 +205,6 @@ static func class_range(index: int) -> Vector2i:
 	return Vector2i(low, int(WEIGHT_CLASSES[index][0]))
 
 
-func change_weight_class(step: int) -> void:
-	## L2/R2: move to the next division and weigh in at its limit.
-	var index: int = clampi(weight_class_index() + step, 0, WEIGHT_CLASSES.size() - 1)
-	weight_lbs = class_range(index).y
-
-
-func change_weight(lbs: int) -> void:
-	## L1/R1: adjust inside the chosen division.
-	var limits: Vector2i = class_range(weight_class_index())
-	weight_lbs = clampi(weight_lbs + lbs, limits.x, limits.y)
-
-
 func height_feet_inches() -> String:
 	var inches: int = roundi(height_cm * 0.39370078)
 	return "%d'%d\"" % [inches / 12, inches % 12]
@@ -185,9 +224,6 @@ func clamp_values() -> void:
 	hair_style = clampi(hair_style, 0, CafHairStyles.count())
 	if not archetype_id in CafArchetype.ids():
 		archetype_id = CafArchetype.ids()[0]
-	physique_cell = physique_cell.clamp(
-		Vector2i.ZERO, Vector2i(CafPhysique.GRID_CELLS, CafPhysique.GRID_CELLS)
-	)
 
 
 func archetype() -> CafArchetype:
@@ -200,16 +236,15 @@ func cycle_archetype(step: int) -> void:
 
 
 func build_modifiers() -> Dictionary[String, int]:
-	## Open Mat trade-offs relative to 155 lb / 185 cm and a centered physique grid.
+	## Open Mat trade-offs relative to 155 lb / 185 cm: weight buys strength
+	## for cardio, height buys guard attacks for takedown defense.
 	if not career_build:
 		return {}
-	var mass: int = roundi(clampf((weight_lbs - 155.0) / 20.0, -3.0, 5.0))
-	var reach: int = roundi((height_cm - 185.0) / 8.0)
-	var distribution: int = roundi((physique_y() - 50.0) / 16.0)
+	var mass: int = roundi(clampf((weight_lbs - REFERENCE_WEIGHT_LBS) / 20.0, -3.0, 5.0))
+	var reach: int = roundi((height_cm - REFERENCE_HEIGHT_CM) / 8.0)
 	return {
 		"strength": mass, "cardio": -mass, "bottom_offense": reach,
-		"takedown_defense": -reach, "top_offense": distribution,
-		"bottom_defense": -distribution,
+		"takedown_defense": -reach,
 	}
 
 
@@ -308,8 +343,131 @@ func record_text() -> String:
 func build_attributes() -> GrapplingAttributes:
 	## Current ratings (archetype + upgrades; heavier physique = stronger, less cardio).
 	var attributes: GrapplingAttributes = CafArchetype.attributes_from(ratings())
-	attributes.badge = badge if career_build else GrapplingAttributes.Badge.NONE
+	if career_build:
+		attributes.traits = equipped_levels()
 	return attributes
+
+
+# --- Traits (career only) ---------------------------------------------------
+
+
+func fight_iq() -> int:
+	## FIGHT IQ shown for trait requirements: the mean of the ten skills, like
+	## the simulation's fight_iq (CafArchetype.attributes_from).
+	var values: Dictionary = ratings()
+	var total: float = 0.0
+	for area: String in CafArchetype.SKILL_AREAS:
+		total += float(values[area + "_offense"]) + float(values[area + "_defense"])
+	return roundi(total / (CafArchetype.SKILL_AREAS.size() * 2))
+
+
+func trait_rating(id: String) -> int:
+	## The rating a trait's levels require (100 when it has none).
+	var key: String = str(FighterTraits.definition(id).get("rating", ""))
+	if key.is_empty():
+		return 100
+	if key == "fight_iq":
+		return fight_iq()
+	return int(ratings().get(key, 0))
+
+
+func owns_trait(id: String) -> bool:
+	return traits.has(id)
+
+
+func trait_level(id: String) -> int:
+	return int((traits.get(id, {}) as Dictionary).get("level", 0))
+
+
+func trait_progress(id: String) -> int:
+	return int((traits.get(id, {}) as Dictionary).get("progress", 0))
+
+
+func trait_price(id: String) -> int:
+	## 15 SP for the first trait, +5 per trait owned; natural traits 2/3.
+	var price: float = FighterTraits.BASE_PRICE + FighterTraits.PRICE_STEP * traits.size()
+	if FighterTraits.natural_to(id, archetype_id):
+		price *= FighterTraits.NATURAL_SCALE
+	return roundi(price)
+
+
+func trait_block_reason(id: String) -> String:
+	## Why the trait cannot be bought now ("" = it can).
+	if FighterTraits.definition(id).is_empty():
+		return "UNKNOWN TRAIT"
+	if owns_trait(id):
+		return "OWNED"
+	var key: String = str(FighterTraits.definition(id)["rating"])
+	if not key.is_empty() and trait_rating(id) < FighterTraits.REQUIREMENT[1]:
+		return "NEEDS %s %d" % [FighterTraits.RATING_TITLES.get(key, key.to_upper()), FighterTraits.REQUIREMENT[1]]
+	if skill_points < trait_price(id):
+		return "NEEDS %d SP" % trait_price(id)
+	return ""
+
+
+func buy_trait(id: String) -> bool:
+	if trait_block_reason(id) != "":
+		return false
+	skill_points -= trait_price(id)
+	traits[id] = {"level": 1, "progress": 0}
+	return true
+
+
+func equip_trait(id: String, slot_limit: int) -> bool:
+	## Takes an owned trait into bouts while a slot is free.
+	if not owns_trait(id) or id in equipped or equipped.size() >= mini(slot_limit, FighterTraits.MAX_SLOTS):
+		return false
+	equipped.append(id)
+	return true
+
+
+func unequip_trait(id: String) -> bool:
+	var index: int = equipped.find(id)
+	if index < 0:
+		return false
+	equipped.remove_at(index)
+	return true
+
+
+func equipped_levels() -> Dictionary:
+	## id -> level of the equipped traits (GrapplingAttributes.traits).
+	var out: Dictionary = {}
+	for id: String in equipped:
+		if owns_trait(id):
+			out[id] = trait_level(id)
+	return out
+
+
+func add_trait_progress(counters: Dictionary) -> Array[Dictionary]:
+	## Official bout: every owned trait adds its counter (BoutStats). Returns
+	## [{"id", "gained", "progress", "level", "leveled"}] for traits that moved.
+	var out: Array[Dictionary] = []
+	for id: String in traits:
+		var key: String = str(FighterTraits.definition(id).get("counter", ""))
+		var gained: int = int(counters.get(key, 0))
+		var entry: Dictionary = traits[id]
+		var before: int = int(entry["level"])
+		entry["progress"] = int(entry["progress"]) + maxi(gained, 0)
+		entry["level"] = maxi(before, FighterTraits.level_for(id, int(entry["progress"]), trait_rating(id)))
+		if gained > 0 or int(entry["level"]) > before:
+			out.append({
+				"id": id, "gained": gained, "progress": int(entry["progress"]),
+				"level": int(entry["level"]), "leveled": int(entry["level"]) > before,
+			})
+	return out
+
+
+func refresh_trait_levels() -> PackedStringArray:
+	## After a rating purchase: levels whose actions were already done but
+	## waited for the rating. Returns the ids that went up.
+	var raised: PackedStringArray = []
+	for id: String in traits:
+		var entry: Dictionary = traits[id]
+		var reached: int = FighterTraits.level_for(id, int(entry["progress"]), trait_rating(id))
+		if reached > int(entry["level"]):
+			entry["level"] = reached
+			raised.append(id)
+	return raised
 
 
 func character() -> String:
@@ -367,8 +525,7 @@ func cycle_appearance(key: String, step: int) -> void:
 
 
 func apply_to(rig: FighterRig) -> int:
-	var weight_shift: float = (weight_lbs - 155.0) * 0.2 if career_build else 0.0
-	return CafPhysique.apply(rig, clampf(physique_x() + weight_shift, 0.0, 100.0), physique_y(), height_cm)
+	return CafPhysique.apply(rig, physique_x(), physique_y(), height_cm)
 
 
 func to_dict() -> Dictionary:
@@ -379,10 +536,10 @@ func to_dict() -> Dictionary:
 		"country": country,
 		"height_cm": height_cm,
 		"weight_lbs": weight_lbs,
-		"physique_cell": [physique_cell.x, physique_cell.y],
 		"archetype": archetype_id,
 		"career_build": career_build,
-		"badge": badge,
+		"traits": traits,
+		"equipped": Array(equipped),
 		"face": face,
 		"skin_shade": skin_shade,
 		"hair_color": hair_color,
@@ -405,9 +562,26 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.weight_lbs = int(data.get("weight_lbs", profile.weight_lbs))
 	profile.archetype_id = String(data.get("archetype", profile.archetype_id))
 	profile.career_build = bool(data.get("career_build", false))
-	var saved_badge: int = int(data.get("badge", 0))
-	if profile.career_build and saved_badge in GrapplingAttributes.Badge.values():
-		profile.badge = saved_badge as GrapplingAttributes.Badge
+	var saved_traits: Variant = data.get("traits", {})
+	if saved_traits is Dictionary:
+		for id: String in saved_traits:
+			var entry: Variant = saved_traits[id]
+			if FighterTraits.definition(id).is_empty() or not entry is Dictionary:
+				continue
+			profile.traits[id] = {
+				"level": clampi(int(entry.get("level", 1)), 1, FighterTraits.MAX_LEVEL),
+				"progress": maxi(int(entry.get("progress", 0)), 0),
+			}
+	for id: Variant in data.get("equipped", []):
+		if profile.traits.has(str(id)) and profile.equipped.size() < FighterTraits.MAX_SLOTS:
+			profile.equipped.append(str(id))
+	# Before 01/12/2026 the build chose one trait (int "badge" 1..3): it stays
+	# owned at level I and equipped.
+	var old_badge: String = str({1: "scrambler", 2: "framer", 3: "finisher"}.get(int(data.get("badge", 0)), ""))
+	if profile.career_build and old_badge != "" and not profile.traits.has(old_badge):
+		profile.traits[old_badge] = {"level": 1, "progress": 0}
+		if profile.equipped.size() < FighterTraits.START_SLOTS:
+			profile.equipped.append(old_badge)
 	profile.face = int(data.get("face", profile.face))
 	profile.skin_shade = int(data.get("skin_shade", profile.skin_shade))
 	profile.hair_color = int(data.get("hair_color", profile.hair_color))
@@ -423,9 +597,6 @@ static func from_dict(data: Dictionary) -> CafProfile:
 		profile.wins = int(record[0])
 		profile.losses = int(record[1])
 		profile.draws = int(record[2])
-	var cell: Array = data.get("physique_cell", [20, 20])
-	if cell.size() == 2:
-		profile.physique_cell = Vector2i(int(cell[0]), int(cell[1]))
 	profile.clamp_values()
 	return profile
 

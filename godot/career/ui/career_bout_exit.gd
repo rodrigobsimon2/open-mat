@@ -70,7 +70,9 @@ func finish() -> CareerHub:
 		return null
 	_done = true
 	var outcome: Dictionary = result()
-	session.record_bout(bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded))
+	session.record_bout(
+		bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded), arena.bout_stats
+	)
 	var hub: CareerHub = CareerHub.create(session, true)
 	var tree: SceneTree = get_tree()
 	tree.paused = false

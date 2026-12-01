@@ -8,9 +8,17 @@ extends RefCounted
 ## (about half of the two bodies outside; the rulebook says two thirds of the
 ## body, a prototype approximation with the pair treated as one). The referee
 ## waits for a move in progress to end and never stops a locked submission.
+## Rules Book v6.1, 1.3.7 (01/12/2026 review): a STABILIZED ground position
+## restarts as it was; ground fighting not yet stabilized restarts standing;
+## a submission hold in the safety band goes on, but when the defender's
+## escape takes the pair past the band the referee restarts standing and the
+## attacker gets 2 points (3.1.1).
 ## Example: IbjjfAreaExit.restart_for("GROUND_MOUNT", false, Vector2(4.8, 0)) -> KEEP_POSITION
 
-enum Restart { NONE, KEEP_POSITION, STANDING }
+enum Restart { NONE, KEEP_POSITION, STANDING, SUBMISSION_EXIT }
+
+## Seconds a ground position must have lasted to count as stabilized.
+const STABILIZED_SECONDS: float = 3.0
 
 ## Outer edge of the yellow band, square distance from the mat centre.
 const EXIT_REACH_M: float = 4.5
@@ -38,9 +46,13 @@ static func left_area(center: Vector2) -> bool:
 	return reach(center) > EXIT_REACH_M
 
 
-static func restart_for(state: String, transitioning: bool, center: Vector2) -> Restart:
-	if not left_area(center) or transitioning or state.begins_with("SUBMIT_"):
+static func restart_for(
+	state: String, transitioning: bool, center: Vector2, stable_seconds: float = INF
+) -> Restart:
+	if not left_area(center) or transitioning:
 		return Restart.NONE
+	if state.begins_with("SUBMIT_"):
+		return Restart.SUBMISSION_EXIT
 	if state.begins_with("GROUND_"):
-		return Restart.KEEP_POSITION
+		return Restart.KEEP_POSITION if stable_seconds >= STABILIZED_SECONDS else Restart.STANDING
 	return Restart.STANDING

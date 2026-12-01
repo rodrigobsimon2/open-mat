@@ -65,9 +65,13 @@ class Snapshot:
 		## What each block of the week does, merged when one activity takes
 		## all three (instructional).
 		var out: Array[Dictionary] = []
+		var event: CareerCalendar.CareerEvent = CareerWeek.week_event(state)
 		for index: int in range(CareerState.SLOT_COUNT):
 			var action_id: String = state.slots[index]
 			var days: Array = SLOT_DAYS[index]
+			if event != null and index == CareerWeek.event_slot(state):
+				out.append({"id": "event", "days": days.duplicate(), "name": "EVENT WEEKEND", "line": "%s · -%d ENERGY" % [event.name, CareerWeek.EVENT_ENERGY]})
+				continue
 			if not out.is_empty() and not action_id.is_empty() and str(out[-1].get("id", "")) == action_id \
 					and int(CareerCatalog.action(action_id).get("slots", 1)) > 1:
 				out[-1]["days"] = [int(out[-1]["days"][0]), int(days[1])]
@@ -89,6 +93,9 @@ class Snapshot:
 
 var before: Snapshot
 var report: CareerWeek.MonthReport
+## Event week: the sim plays the camp only (the date stays) and CONTINUE opens
+## FIGHT DAY (CareerHub.advance_or_fight).
+var camp_only: bool = false
 var elapsed: float = 0.0
 var finished: bool = false
 var day_tiles: Array[Control] = []
@@ -101,13 +108,14 @@ var news_box: VBoxContainer
 var _logged: Dictionary = {}
 
 
-static func create(owner_hub: CareerHub, snapshot: Snapshot, month_report: CareerWeek.MonthReport) -> CareerWeekSim:
+static func create(owner_hub: CareerHub, snapshot: Snapshot, month_report: CareerWeek.MonthReport, camp: bool = false) -> CareerWeekSim:
 	var modal: CareerWeekSim = CareerWeekSim.new()
 	modal.before = snapshot
 	modal.report = month_report
+	modal.camp_only = camp
 	modal.closable = false
 	modal.setup(
-		owner_hub, "SIMULATING · %s" % snapshot.label, WIDTH, CareerFifa.RED, PHOTO, PHOTO_FOCAL
+		owner_hub, "%s · %s" % ["FIGHT CAMP" if camp else "SIMULATING", snapshot.label], WIDTH, CareerFifa.RED, PHOTO, PHOTO_FOCAL
 	)
 	return modal
 
@@ -248,15 +256,19 @@ func _finish() -> void:
 	elapsed = total_sec()
 	_apply(1.0)
 	var state: CareerState = hub.session.state
-	news_box.add_child(CareerFifa.title("WEEK COMPLETE · NOW WEEK %d · %s %d" % [state.week, CareerCalendar.month_name(state.month), state.year], 22, Color.WHITE, 800))
-	for line: String in news(before, hub.session):
+	var event: CareerCalendar.CareerEvent = hub.session.fight_event()
+	var heading: String = "WEEK COMPLETE · NOW WEEK %d · %s %d" % [state.week, CareerCalendar.month_name(state.month), state.year]
+	if camp_only and event != null:
+		heading = "CAMP COMPLETE · NEXT: %s" % event.name
+	news_box.add_child(CareerFifa.title(heading, 22, Color.WHITE, 800))
+	for line: String in news(before, hub.session, camp_only):
 		news_box.add_child(CareerFifa.body(line, 17, CareerStyle.AMBER if line.begins_with("⚠") else LOG_COLOR, 600))
-	continue_button.text = "CONTINUE"
+	continue_button.text = "FIGHT DAY" if camp_only else "CONTINUE"
 	closable = true
 	continue_button.grab_focus()
 
 
-static func news(snapshot: Snapshot, session: CareerSession) -> PackedStringArray:
+static func news(snapshot: Snapshot, session: CareerSession, camp: bool = false) -> PackedStringArray:
 	## What happened besides the blocks: inbox, invites, injury, month close.
 	var state: CareerState = session.state
 	var out: PackedStringArray = []
@@ -270,7 +282,11 @@ static func news(snapshot: Snapshot, session: CareerSession) -> PackedStringArra
 		out.append("⚠ Training injury: book physio before your next event")
 	elif snapshot.injured and not state.injured:
 		out.append("Injury cleared")
-	if snapshot.energy_left < CareerState.FULL_ENERGY:
+	if camp:
+		if state.monthly_fatigue >= 50:
+			out.append("⚠ Fatigue %d: your stamina starts lower on fight day" % state.monthly_fatigue)
+		out.append("Every bout adds +%d fatigue for the rest of the month" % CareerWeek.BOUT_FATIGUE)
+	elif snapshot.energy_left < CareerState.FULL_ENERGY:
 		out.append("Energy back to %d for the new week" % CareerState.FULL_ENERGY)
 	if state.month != snapshot.month:
 		out.append("Month closed: see the month-end report")
@@ -291,8 +307,13 @@ func secondary() -> void:
 func close() -> void:
 	var owner: CareerHub = hub
 	var month: CareerWeek.MonthReport = report
+	var to_fight: bool = camp_only
 	super.close()
-	if month != null and owner != null:
+	if owner == null:
+		return
+	if to_fight and owner.session.fight_ready():
+		owner.open_fight_day(false)
+	elif month != null:
 		owner.open_modal(CareerMonthReport.create(owner, month))
 
 

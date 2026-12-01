@@ -132,3 +132,34 @@ Recorte `interval_advice_probe` (carrier SHA-256
 Todo o texto do jogo está em inglês (27/11/2026, pedido do operador): menu, placar,
 mensagens, HUD de finalização, nomes das posições e rótulos dos golpes
 (`grappling_routes.gd`). A documentação continua em português.
+
+## Revisão das regras (01/12/2026)
+
+Reconferido na página oficial [UFC BJJ Rules and Scoring](https://www.ufc.com.br/news/ufc-bjj-rules-and-scoring)
+(23/06/2025).
+
+**Bate com a página:** 3 rounds de 5 min com 1 min de descanso; round de
+campeonato de 3 min (2 min de descanso) só em empate de disputa de cinturão,
+julgado só por ele; 10-Point Must (10-9 / 10-8 / 10-7) e os três critérios na
+ordem.
+
+**Corrigido:**
+- **Passagem:** só conta quem sai da guarda do adversário para fora dela.
+  Antes, qualquer movimento por cima contava como passagem, até descer da
+  montada para o 100 kg.
+- **Montada e costas** passam a contar como ação ofensiva ("progression
+  towards bout ending techniques"), como queda, passagem e raspagem.
+- **Tempo de controle:** só conta por cima fora da guarda (100 kg, norte-sul,
+  montada, costas, turtle, front headlock), ou quem ataca a finalização.
+  Ficar dentro da guarda do adversário não é "controlar a posição e o ritmo".
+- **Puxada de guarda ilegal** ("pulling of the guard position that does not
+  result in immediate initiation of action"): quem puxa tem 4 s reais para
+  iniciar uma ação. A primeira vez é advertência; as seguintes tiram 1 ponto
+  daquele round em todos os cartões. A página deixa advertências e pontos
+  negativos a critério do árbitro, então os valores são escolha minha
+  (`BoutDirector.PULL_ACTION_SECONDS`, `FighterRound.deductions`).
+
+**A página não diz** (continua como estava): empate em luta sem cinturão
+(fica empate), legalidade de heel hook, regras de amarração e de saída de
+área. O slam é ilegal, menos para escapar de finalização encaixada; não há
+rota de slam no catálogo do tatame aberto.

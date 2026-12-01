@@ -1,7 +1,10 @@
 class_name CareerCalendar
 extends RefCounted
 ## Event calendar of a career year (spec v1.5 §3), weight division only:
-## - every month: an ADCC Open and an IBJJF regional Open or Grand Slam;
+## - every month: an ADCC Open, an IBJJF regional Open or Grand Slam and a
+##   second IBJJF Open in another city (operator 30/11/2026: "até 3 ou 4 ...
+##   opens em diversos lugares, adcc"), so a month has 3–5 events and some
+##   weeks offer two: one event per week, the athlete picks (CareerSession);
 ## - IBJJF No-Gi Grand Slams (FloGrappling, 4 stars): Euros (M2), Brasileiro
 ##   (M5), Pan (M9); Worlds (M12, 7 stars);
 ## - UFC BJJ main cards (even months): invite only or under contract.
@@ -70,6 +73,7 @@ static func events_in(year: int, month: int) -> Array[CareerEvent]:
 		events.append(_grand_slam(year, month))
 	else:
 		events.append(_ibjjf_open(year, month))
+	events.append(_second_open(year, month))
 	events.append(_adcc_open(year, month))
 	var adcc: CareerEvent = _adcc(year, month)
 	if adcc != null and adcc.playable():
@@ -125,6 +129,17 @@ static func _ibjjf_open(year: int, month: int) -> CareerEvent:
 	event.stars = 1
 	event.fee = 150
 	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
+	return event
+
+
+static func _second_open(year: int, month: int) -> CareerEvent:
+	## Another regional Open the same month, half a year round the city list:
+	## week 4 in odd and Grand Slam months, week 1 in the others.
+	var event: CareerEvent = _ibjjf_open(year, month)
+	event.id = "ibjjfopen2_%d_%d" % [year, month]
+	event.city = OPEN_CITIES[(month + 5) % OPEN_CITIES.size()]
+	event.name = "IBJJF %s NO-GI OPEN" % event.city.to_upper()
+	event.week = 4 if month % 2 == 1 or GRAND_SLAMS.has(month) else 1
 	return event
 
 

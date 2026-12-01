@@ -38,7 +38,7 @@ func focus_default() -> void:
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.fight_event() != null)
+	return CareerHub.pad_prompts(hub.session.advance_action())
 
 
 func primary() -> void:

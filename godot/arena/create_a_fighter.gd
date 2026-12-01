@@ -7,15 +7,16 @@ extends Control
 ## Operator 29/11/2026: the single screen with everything at once was "tudo
 ## muito embolado".
 ## Controls: D-pad ↕ choose · ◀ ▶ change · ✕ open / edit · ○ back · RS turn the
-## fighter. On HEIGHT/PHYSIQUE, as in the original ("<LS> adjusts physique,
-## <RS> adjusts height", caf.ytx): LS walks the 41x41 grid (0x82a3eb50) and RS ↕
-## sets the height. □ names (on-screen keyboard). Saved to CafProfile.SAVE_PATH.
+## fighter. □ names (on-screen keyboard). Saved to CafProfile.SAVE_PATH.
+## New Career (build_setup) swaps the columns for CafBuildView: STYLE, BODY
+## (LS: X = weight, Y = height; the division follows the weight), TRAIT and
+## CONTINUE, with the ratings as columns (operator 30/11/2026).
 ## Example: add_child(CreateAFighter.new()); screen.closed.connect(_on_closed)
 
 signal closed(saved: bool)
 
 const STICK_DEADZONE: float = 0.25
-const CELLS_PER_SECOND: float = 14.0
+const LBS_PER_SECOND: float = 40.0
 const CM_PER_SECOND: float = 16.0
 const REPEAT_DELAY_SEC: float = 0.35
 const REPEAT_EVERY_SEC: float = 0.07
@@ -25,7 +26,10 @@ const SELECT_NEXT: StringName = &"caf_select_next"
 const UPGRADE: StringName = &"caf_upgrade"
 const REFUND: StringName = &"caf_refund"
 const NAME_ROWS: PackedStringArray = ["first_name", "last_name", "nickname"]
-const CATEGORY_VIEWS: Dictionary = {"BASIC INFORMATION": "abilities", "GEAR": "gear", "CAREER BUILD": "abilities"}
+## Ratings, division and OVERALL are career only (operator 30/11/2026): the
+## standalone CAF shows identity and appearance, never the build.
+const CATEGORY_VIEWS: Dictionary = {"GEAR": "gear"}
+const BUILD_PREVIEW: Rect2 = Rect2(40.0, 90.0, 560.0, 900.0)
 
 ## New Career supplies its unsaved draft. Standalone CAF edits identity and appearance.
 var build_setup: bool = false
@@ -37,6 +41,7 @@ var preview_rig: FighterRig
 var menu_list: CafMenuList
 var card: CafFighterCard
 var detail: CafDetailPanel
+var build_view: CafBuildView
 var footer_label: RichTextLabel
 var first_name_edit: LineEdit
 var last_name_edit: LineEdit
@@ -45,8 +50,7 @@ var keyboard: OnScreenKeyboard
 ## -1 = the category column; otherwise the open category (CafEditRows.CATEGORIES).
 var category: int = -1
 var cursor: int = 0
-var _cell_accumulator: Vector2 = Vector2.ZERO
-var _height_accumulator: float = 0.0
+var _body_accumulator: Vector2 = Vector2.ZERO
 var _shape_dirty: bool = true
 var _dressed_appearance: String = ""
 var _held: int = 0
@@ -65,11 +69,14 @@ func _ready() -> void:
 		categories = PackedStringArray(["CAREER BUILD"])
 		category = 0
 	_build_backdrop()
-	preview = CafPreview.create(self, profile, Rect2(640.0, 70.0, 680.0, 910.0))
+	preview = CafPreview.create(self, profile, BUILD_PREVIEW if build_setup else Rect2(640.0, 70.0, 680.0, 910.0))
 	preview_rig = preview.rig
 	_dressed_appearance = _appearance_key()
-	_build_columns()
-	if not build_setup:
+	if build_setup:
+		build_view = CafBuildView.new()
+		add_child(build_view)
+	else:
+		_build_columns()
 		_build_name_fields()
 	_build_bars()
 	_refresh()
@@ -169,9 +176,9 @@ func _read_sticks(delta: float) -> void:
 		return
 	var left: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	var right: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if selected_row() == "height_physique":
-		move_physique(_dead(left) * CELLS_PER_SECOND * delta)
-		change_height(-_dead_axis(right.y) * CM_PER_SECOND * delta)
+	if selected_row() == "body":
+		var stick: Vector2 = _dead(left)
+		move_body(Vector2(stick.x * LBS_PER_SECOND, -stick.y * CM_PER_SECOND) * delta)
 	preview.turn(_dead_axis(right.x) * CafPreview.TURN_RAD_PER_SEC * delta)
 
 
@@ -265,35 +272,14 @@ func open_keyboard(field: int = 0) -> OnScreenKeyboard:
 	return keyboard
 
 
-func move_physique(cells: Vector2) -> void:
-	_cell_accumulator += cells
-	var step: Vector2i = Vector2i(int(_cell_accumulator.x), int(_cell_accumulator.y))
+func move_body(amount: Vector2) -> void:
+	## LS on BODY: amount.x pounds and amount.y centimetres (up = taller).
+	_body_accumulator += amount
+	var step: Vector2i = Vector2i(int(_body_accumulator.x), int(_body_accumulator.y))
 	if step == Vector2i.ZERO:
 		return
-	_cell_accumulator -= Vector2(step)
-	set_physique_cell(profile.physique_cell + step)
-
-
-func set_physique_cell(cell: Vector2i) -> void:
-	var clamped: Vector2i = cell.clamp(
-		Vector2i.ZERO, Vector2i(CafPhysique.GRID_CELLS, CafPhysique.GRID_CELLS)
-	)
-	if clamped == profile.physique_cell:
-		return
-	profile.physique_cell = clamped
-	_shape_dirty = true
-	_refresh()
-
-
-func change_height(cm: float) -> void:
-	_height_accumulator += cm
-	var step: int = int(_height_accumulator)
-	if step == 0:
-		return
-	_height_accumulator -= step
-	var next: int = clampi(profile.height_cm + step, CafProfile.HEIGHT_MIN_CM, CafProfile.HEIGHT_MAX_CM)
-	if next != profile.height_cm:
-		profile.height_cm = next
+	_body_accumulator -= Vector2(step)
+	if profile.change_body(step.x, step.y):
 		_shape_dirty = true
 		_refresh()
 
@@ -354,12 +340,17 @@ func _collect_text() -> void:
 
 
 func _refresh() -> void:
+	if build_view != null:
+		if build_view.columns != null:
+			build_view.refresh(profile, selected_row())
+			PadGlyphs.set_text(footer_label, _prompts())
+		return
 	if menu_list == null or menu_list.title_label == null:
 		return
 	_collect_text()
 	if category < 0:
 		menu_list.show_rows("CREATE A FIGHTER", CafEditRows.CATEGORIES, PackedStringArray(), cursor, false)
-		detail.show_view("abilities")
+		detail.show_view("")
 	else:
 		var name: String = categories[category]
 		var rows: PackedStringArray = CafEditRows.rows(name)
@@ -370,7 +361,6 @@ func _refresh() -> void:
 			values.append(CafEditRows.value(profile, row))
 		menu_list.show_rows(name, labels, values, cursor, CafEditRows.steps(selected_row()))
 		detail.show_view(String(CATEGORY_VIEWS.get(name, "")))
-	menu_list.show_distribution(selected_row() == "height_physique", profile.physique_cell)
 	detail.refresh(profile, selected_row())
 	card.refresh(profile)
 	PadGlyphs.set_text(footer_label, _prompts())
@@ -380,8 +370,8 @@ func _prompts() -> String:
 	var row: String = selected_row()
 	if category < 0:
 		return "▲▼ CATEGORY      ✕ SELECT      ○ EXIT      RS TURN"
-	if row == "height_physique":
-		return "LS DISTRIBUTION      RS HEIGHT      ▲▼ ITEM      ○ BACK"
+	if row == "body":
+		return "LS WEIGHT AND HEIGHT      ▲▼ ITEM      ○ BACK      RS TURN"
 	if row in NAME_ROWS:
 		return "✕ EDIT NAME      ▲▼ ITEM      ○ BACK      RS TURN"
 	if row == "continue":

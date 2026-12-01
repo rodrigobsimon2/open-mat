@@ -118,3 +118,174 @@ se mexer e gasta toda energia".
   (`OpponentBrain.dominant_routes`). As condições da árvore `GrdAction` que
   decidem isso no original não estão decodificadas.
 - **Minigame:** ver [finalizacoes.md](finalizacoes.md#matemática-original-do-minigame-30112026).
+
+## IA por archetype e simulação sem janela (01/12/2026)
+
+Operador: "vamos focar em simular real mesmo, levando em conta os archetypes,
+desenvolver a IA de combate". Etiquetas dos golpes e traits em
+[traits.md](traits.md).
+
+### O que a IA passou a fazer
+
+- **Plano de luta** (`godot/grappling/game_plan.gd`): um peso por etiqueta
+  multiplica a roleta (`OpponentBrain._situation`).
+  - Wrestler: queda ×3, costas ×1,8, nunca puxa guarda, levanta da guarda
+    para derrubar de novo (`reset` ×1,6).
+  - Guard player: puxar ×3, raspar ×2,4, trocar finalização ×2.
+  - Pressure passer: passar ×2,6, avançar ×2.
+  - Leg locker: pernas ×3, entrada direta ×2,5.
+  - Judoka e clinch: pegada e queda do clinch.
+
+  O ritmo também muda por estilo (`PACE`: o wrestler pensa 15% mais rápido).
+  Uma etiqueta com peso ≥ 1,5 está sempre no repertório
+  (`known_slots`); antes o repertório era um sorteio por hash. Traits
+  equipados empurram a etiqueta deles (+50% no ouro).
+- **Leitura da luta** (`OpponentBrain.BoutView`, preenchida por
+  `OpponentDriver.view` e `BoutSim._view`):
+  - por cima com pontos pendentes, **espera os 3 s** para garantir os pontos
+    (`should_hold`);
+  - **ganhando no fim** (último quarto), segura a posição até a metade do
+    relógio de amarração, guarda mais fôlego e evita entradas arriscadas;
+  - **perdendo no fim**, arrisca: finalizações, raspagens e costas ×2, e
+    gasta o tanque inteiro;
+  - **por baixo de posição ruim** (montada, costas, 100 kg, turtle, front
+    headlock), escapar, recuperar guarda e raspar pesam ×2,5;
+  - **adaptação:** cada golpe que o adversário parou (ou finalização de que
+    escapou) além dos que deram certo multiplica o peso dele por 0,75, até
+    0,3. Depois de três sprawls, o wrestler muda o plano.
+- **Defesa por etiqueta:** bloqueio e contra-ataque usam as notas da área do
+  golpe. O contra-ataque usa o ataque de resposta do defensor: raspagem depois
+  de parar uma passagem, queda depois de parar um shot.
+- **Reserva de fôlego** (`OpponentBrain.reserve` / `act_chance`): a IA não
+  inicia golpes abaixo de 35% (45% ganhando no fim; 8% perdendo no fim). Assim
+  ela sempre consegue bloquear. Responde à queixa de 30/11 ("gasta toda
+  energia").
+- **Bloqueio cansado:** a chance só cai abaixo de 35% de fôlego
+  (`TIRED_BLOCK_FULL`). A escala linear antiga cortava pela metade os
+  bloqueios com meio tanque.
+- **Tempo de leitura** (`OpponentBrain.read_pace` = 14): no nível 3+ o
+  original pensava de novo a cada 12 quadros (0,2 s). Agora soma um tempo de
+  leitura fixo, igual em todos os níveis: ~2,8 s reais entre decisões, cerca
+  de 7 s do relógio IBJJF (2,5×). É o ritmo em que as lutas terminam com
+  placar apertado, como no profissional. É uma mudança grande de sensação na
+  luta jogada: a IA ataca bem menos vezes e escolhe a hora. Se ficar passiva
+  demais, é o primeiro número a ajustar. As defesas da IA continuam
+  instantâneas.
+- **Não entrega posição:** por baixo, a IA não "foge" para uma rota que
+  termina com as costas tomadas ou ainda por baixo da montada
+  (`destination_factor`, peso 0,05). Essas viradas davam 4 pontos ao
+  adversário e eram a maior fonte de pontos do simulador.
+- **Finalizações:** entrar numa finalização pesa 45% do `StandardSubmittion`
+  original (`SUBMISSION_SHARE`). O original de MMA tentava finalizar em quase
+  metade das ações no chão. O peso continua dobrando com o adversário cansado.
+
+### BoutSim (`godot/grappling/bout_sim.gd`)
+
+Luta IA × IA sem janela, com as mesmas regras da arena: rotas, etiquetas,
+notas, traits, estamina, janela de defesa, cérebro, minigame e placar IBJJF.
+Faltam corpos, câmera e movimentação em pé (após cada reset há 1,5 s para
+encurtar a distância). Cada golpe dura o tamanho do seu clipe
+(`assets/clip_lengths.json`, gerado por `tools/dump_clip_lengths.gd`). Uma
+luta de 10 min (IBJJF, relógio 2,5×) leva ~0,15 s.
+
+Diferenças em relação à IA contra o jogador (calibração):
+
+- **Minigame:** duas IAs perfeitas nunca se encontram, porque a barra de
+  defesa é mais rápida. Cada stick erra o ângulo por um passeio aleatório
+  suave (`aim_noise` = 8°/quadro). O erro diminui com o **Fight IQ** e cresce
+  30% sem fôlego. O atacante antecipa o movimento da barra.
+  - Até 01/12 o erro dependia da nota de finalização, que já age no próprio
+    minigame: a diferença de nota contava duas vezes, e o especialista
+    finalizava quase toda tentativa.
+- **Bloqueio:** `block_scale` = 1,0, a chance da própria IA.
+
+Ferramentas:
+- `godot --headless --path godot -s tools/sim_matchups.gd -- 12 70`: matriz
+  de confrontos, finais, de onde vêm os pontos, margem e taxas de sucesso;
+- `tools/sim_detail.gd -- judoka guard_player 16`: um confronto em detalhe.
+
+### Equilíbrio entre archetypes (01/12/2026)
+
+Operador: "temos que fechar esse equilíbrio entre os archetypes" e "muitas
+lutas a nível pro terminam em pontos mesmo, finalizações acontecem em menos
+quantidades, e os placares são apertados também".
+
+**O que estava errado:**
+
+1. **Notas pesadas igualmente, usadas desigualmente.** A tabela iguala a soma
+   das 13 notas, mas a luta usa as áreas em proporções muito diferentes. Por
+   luta (as duas equipes juntas): por baixo × defesa por cima ~31 trocas,
+   finalização ~12 tentativas, por cima ~14, quedas ~1,3, clinch ~3. Quem
+   punha pontos em clinch e queda (clinch fighter, judoka) era ~8 pontos mais
+   fraco na conta ponderada pelo uso.
+2. **Diferença de finalização contada duas vezes** (acima).
+3. **Fugas que entregavam posição** (acima).
+4. **Regra:** a raspagem que caía no 100 kg somava passagem (2 + 3). Ver
+   [regras_ibjjf.md](regras_ibjjf.md).
+5. **Volume de ações e dificuldade igual para tudo:** placares de ~19 pontos
+   e margem de ~10.
+
+**O que mudou:**
+
+- **Dificuldade por ação** (`RouteTags.TAG_DIFFICULTY`, em pontos de nota no
+  ataque): passar −7, montar / avançar −12, pegar as costas −6, queda −1,
+  raspagem +3 (ajustado depois do pedido de "aumentar só um pouco a
+  quantidade de pontos": 4,4 → 5,3 por luta).
+- **Posição por baixo** (`BOTTOM_EDGE`): costas −10, montada −8, 100 kg e
+  turtle −5, front headlock −4.
+- **Ritmo:** tempo de leitura 14.
+- **Tabela de archetypes redistribuída** ([criar_lutador.md](criar_lutador.md)):
+  cada estilo mantém a especialidade como nota mais alta, mas as notas de
+  pouco uso que não são a especialidade cederam pontos às de muito uso.
+  Wrestler, clinch fighter e judoka ganharam defesa por cima (controle,
+  imobilização) e defesa de finalização; o judoka ganhou ataque de
+  finalização (juji-gatame, estrangulamentos).
+
+**Resultado** (360 lutas, overall 70, linha vence coluna). Depois do
+fechamento, o operador pediu cerca de **45% de finalizações**: `aim_noise`
+6 → 8, e o leg locker cedeu 2 pontos por baixo e 2 na defesa de finalização.
+
+| | wrestler | clinch | judoka | guard | pressure | leg | TOTAL |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| wrestler | - | 42% | 67% | 25% | 46% | 58% | 48% |
+| clinch | 58% | - | 42% | 42% | 38% | 67% | 49% |
+| judoka | 33% | 58% | - | 50% | 58% | 67% | 53% |
+| guard player | 75% | 58% | 50% | - | 75% | 29% | 58% |
+| pressure passer | 54% | 63% | 42% | 25% | - | 46% | 46% |
+| leg locker | 42% | 33% | 33% | 71% | 54% | - | 47% |
+
+- **Totais:** 46–58%. Cada estilo tem confrontos bons e ruins.
+- **Finais:** 48% por pontos, 47% por finalização, o resto por vantagem,
+  árbitro ou punição. Com 7,8–7,9 a amostra deu 40–41%: nessa faixa o
+  resultado oscila uns ±4 pontos com as sementes, e 8 fica perto de 45% em
+  média.
+- **Placar** de quem não é finalizado: ~4,3 pontos por luta, margem mediana
+  de 5, 26% por 2 pontos ou menos, 8% sem pontos.
+- **De onde vêm os pontos (por luta):** montada 1,3, costas 1,3, passagem
+  0,8, queda 0,6, raspagem 0,2.
+- **Taxa de sucesso por tentativa:** pegada ~31%, queda ~24%, costas ~15%,
+  avanço ~16%, recuperação de guarda ~10%, raspagem ~8%, passagem ~7%.
+- **Regressão:** `run_traits_tests.gd` exige que todo estilo vença o campo
+  entre 35% e 65%, de 30% a 60% de finalizações e menos de 9 pontos por luta.
+
+**Lacunas:**
+
+- A IA contra o jogador não recebeu o erro de mira do minigame: continua
+  lendo o stick do jogador com o atraso do Fight IQ.
+- As taxas de raspagem e passagem estão baixas por tentativa: o placar
+  apertado vem disso e da IA paciente. Se as lutas parecerem travadas no
+  controle, os números a mexer são `TAG_DIFFICULTY` e `read_pace`.
+
+
+### Mais pontos e revisão das regras (01/12/2026)
+
+- **Correções de regra** ([regras_ibjjf.md](regras_ibjjf.md)): o triângulo de
+  corpo, a queda para o front headlock e as posições largadas e retomadas
+  deixaram de pontuar. Com isso o placar caiu para 4,4 pontos por luta.
+- **Dificuldade suavizada** para subir os pontos: passar −7, avançar −12,
+  costas −6, queda −1, raspagem +3.
+- **Resultado** (360 lutas): 5,3 pontos por luta (montada 1,7, costas 1,4,
+  passagem 0,8, passagem + montada 0,5, queda 0,7, raspagem 0,3); 54% por
+  pontos e 41% por finalização; margem mediana de 6.
+- **Totais dos estilos:** 43–53%. Wrestler 53, clinch fighter 50, judoka
+  50, guard player 53, pressure passer 51, leg locker 43.

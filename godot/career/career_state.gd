@@ -3,7 +3,7 @@ extends RefCounted
 ## Typed career save (spec v1.5 §1), linked to the created fighter (CafProfile:
 ## name, ratings, skill points and record live there, so Gym & Skills spends
 ## the same points as Create a Fighter). Starts in 2026 (even years have the
-## ADCC Worlds), $600 cash, no contract, at the neighborhood academy.
+## ADCC Worlds), $600 cash, no contract, at the origin gym picked on entry.
 ## Example: var career := CareerState.new_career(); career.save()
 
 const SAVE_PATH: String = "user://open_mat/career_save.json"
@@ -20,8 +20,8 @@ var cash: int = START_CASH
 var debt: int = 0
 var weekly_energy: int = FULL_ENERGY
 var monthly_fatigue: int = 0
-## Fraction of a skill point carried between weeks (gym bonuses and the
-## overtraining cut make training pay fractions: CareerWeek.run_week).
+## Fraction of a skill point carried between weeks (the overtraining cut
+## makes training pay fractions: CareerWeek.run_week).
 var sp_progress: float = 0.0
 var hype: int = 150
 var origin_gym_id: String = CareerCatalog.ORIGIN_GYM
@@ -36,6 +36,9 @@ var creonte_months: int = 0
 var creonte_big_events: int = 0
 var teaching_at_gym: bool = false
 var injured: bool = false
+## Week stamp whose camp already ran (-1 = none). In an event week the camp runs
+## before FIGHT DAY (operator 30/11/2026); advancing that week does not run it again.
+var camp_stamp: int = -1
 ## IBJJF results: {"season": year, "placement": 1..3, "stars": 1/4/7, "event": name}.
 var ibjjf_results: Array[Dictionary] = []
 var ufc_bjj_rank: int = 0
@@ -64,6 +67,15 @@ var season_podiums: int = 0
 var rival_name: String = ""
 ## The created fighter's name (CafProfile.display_name), used in the news feed.
 var athlete: String = ""
+## Career milestones that open trait slots (docs/traits.md): "first_podium",
+## "ibjjf_top10", "grand_slam_podium". 2 slots + 1 per milestone, 5 max.
+var milestones: PackedStringArray = PackedStringArray()
+const SLOT_MILESTONES: PackedStringArray = ["first_podium", "ibjjf_top10", "grand_slam_podium"]
+const MILESTONE_TITLES: Dictionary = {
+	"first_podium": "FIRST PODIUM",
+	"ibjjf_top10": "IBJJF TOP 10",
+	"grand_slam_podium": "GRAND SLAM PODIUM",
+}
 
 
 static func new_career(
@@ -75,6 +87,19 @@ static func new_career(
 	state.athlete = athlete_name
 	state.post("vf_comunica", "%s joins the No-Gi circuit as a black belt: no sponsors, big plans." % state.athlete_label(), 0)
 	return state
+
+
+func trait_slots() -> int:
+	return mini(FighterTraits.START_SLOTS + milestones.size(), FighterTraits.MAX_SLOTS)
+
+
+func reach_milestone(id: String) -> bool:
+	## True the first time: a new trait slot opens.
+	if id in milestones or not id in SLOT_MILESTONES:
+		return false
+	milestones.append(id)
+	post("flo_news", "%s unlocks a new trait slot: %s." % [athlete_label(), MILESTONE_TITLES[id]], 0)
+	return true
 
 
 func athlete_label() -> String:
@@ -126,6 +151,12 @@ static func from_dict(data: Dictionary) -> CareerState:
 			state._assign(key, data[key])
 	if state.slots.size() != SLOT_COUNT:
 		state.slots = PackedStringArray(["", "", ""])
+	# The neighbourhood academy left the catalog (01/12/2026): saves still
+	# flying its flag move to the default origin gym.
+	if CareerCatalog.gym(state.origin_gym_id).is_empty():
+		state.origin_gym_id = CareerCatalog.ORIGIN_GYM
+	if CareerCatalog.gym(state.active_gym_id).is_empty():
+		state.active_gym_id = state.origin_gym_id
 	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
 	state.cash = maxi(0, state.cash)
 	state.debt = 0
@@ -161,7 +192,8 @@ static func _fields() -> PackedStringArray:
 		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank", "one_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
-		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete",
+		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
+		"milestones",
 	])
 
 

@@ -124,47 +124,50 @@ func _test_conditioning() -> void:
 
 
 func _test_fight_badges() -> void:
+	## The old build badges are now traits; their 25% is the gold (III) value
+	## and levels I / II give 40% / 70% of it (docs/traits.md).
 	var fighter: CafProfile = CafProfile.new()
 	fighter.career_build = true
 	var base: GrapplingAttributes = fighter.build_attributes()
-	for badge: GrapplingAttributes.Badge in GrapplingAttributes.Badge.values():
-		fighter.badge = badge
-		var attrs: GrapplingAttributes = fighter.build_attributes()
-		var move: float = 0.75 if badge == GrapplingAttributes.Badge.SCRAMBLER else 1.0
-		var block: float = 0.75 if badge == GrapplingAttributes.Badge.FRAMING else 1.0
-		var sub: float = 0.75 if badge == GrapplingAttributes.Badge.FINISHER else 1.0
-		_expect(
-			is_equal_approx(EFFORT.transition_cost(attrs), EFFORT.transition_cost(base) * move),
-			"badge move cost"
-		)
-		_expect(
-			is_equal_approx(EFFORT.defense_cost(attrs), EFFORT.defense_cost(base) * block),
-			"badge block cost"
-		)
-		_expect(
-			is_equal_approx(
-				EFFORT.submission_drain_rate(attrs, true),
-				EFFORT.submission_drain_rate(base, true) * sub
-			),
-			"badge attack drain"
-		)
-		_expect(
-			is_equal_approx(
-				EFFORT.submission_drain_rate(attrs, false),
-				EFFORT.submission_drain_rate(base, false)
-			),
-			"submission defense keeps its cost"
-		)
+	for level: int in [1, 2, 3]:
+		var saving: float = 0.25 * FighterTraits.share(level)
+		for id: String in ["scrambler", "framer", "finisher"]:
+			var attrs: GrapplingAttributes = fighter.build_attributes()
+			attrs.traits = {id: level}
+			var move: float = 1.0 - saving if id == "scrambler" else 1.0
+			var block: float = 1.0 - saving if id == "framer" else 1.0
+			var sub: float = 1.0 - saving if id == "finisher" else 1.0
+			_expect(
+				is_equal_approx(EFFORT.transition_cost(attrs), EFFORT.transition_cost(base) * move),
+				"%s %d move cost" % [id, level]
+			)
+			_expect(
+				is_equal_approx(EFFORT.defense_cost(attrs), EFFORT.defense_cost(base) * block),
+				"%s %d block cost" % [id, level]
+			)
+			_expect(
+				is_equal_approx(
+					EFFORT.submission_drain_rate(attrs, true),
+					EFFORT.submission_drain_rate(base, true) * sub
+				),
+				"%s %d attack drain" % [id, level]
+			)
+			_expect(
+				is_equal_approx(
+					EFFORT.submission_drain_rate(attrs, false),
+					EFFORT.submission_drain_rate(base, false)
+				),
+				"submission defense keeps its cost"
+			)
+	_expect(CafProfile.from_dict({}).traits.is_empty(), "legacy saves have no traits")
+	var migrated: CafProfile = CafProfile.from_dict({"career_build": true, "badge": 3})
 	_expect(
-		CafProfile.from_dict({}).badge == GrapplingAttributes.Badge.NONE,
-		"legacy saves have no badge"
+		migrated.trait_level("finisher") == 1 and "finisher" in migrated.equipped,
+		"the old FINISHER badge becomes an owned, equipped level I trait"
 	)
 	_expect(
-		(
-			CafProfile.from_dict({"career_build": true, "badge": 42}).badge
-			== GrapplingAttributes.Badge.NONE
-		),
-		"unknown badges fall back to none"
+		CafProfile.from_dict({"career_build": true, "badge": 42}).traits.is_empty(),
+		"unknown badges are dropped"
 	)
 
 

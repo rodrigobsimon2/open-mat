@@ -30,6 +30,12 @@ class Summary:
 	var placement: int = 0
 	var ranking_points: int = 0
 	var event_over: bool = false
+	## Trait progress of this bout (CafProfile.add_trait_progress rows) and
+	## the trait slots it opened (CareerState milestones).
+	var trait_lines: Array[Dictionary] = []
+	var new_slots: PackedStringArray = PackedStringArray()
+	## The bout's action lines for the summary (BoutStats.lines).
+	var action_lines: Array[String] = []
 
 	func net() -> int:
 		var total: int = 0
@@ -45,21 +51,34 @@ static func apply_bout(
 	won: bool,
 	method: String,
 	skill_points: int,
-	opponent: String
+	opponent: String,
+	profile: CafProfile = null,
+	stats: BoutStats = null
 ) -> Summary:
 	var summary: Summary = Summary.new()
 	summary.won = won
 	summary.method = method
 	summary.opponent = opponent
 	summary.skill_points = skill_points
+	var same_day: bool = cup.rounds.size() > 1 or cup.bronze_rival >= 0
 	_purse(state, event, summary)
 	_bonuses(state, summary)
 	summary.hype = _bout_hype(state, summary)
+	if won and profile != null:
+		var favorite: int = equipped_level(profile, "crowd_favorite")
+		summary.hype = roundi(summary.hype * FighterTraits.hype_factor(favorite))
+	apply_trait_progress(profile, stats, same_day, summary)
 	if won:
 		state.season_wins += 1
 		if method == "submission":
 			state.season_subs += 1
 	cup.record_player(won, method)
+	# Every bout wears the athlete for the rest of the month (CareerWeek.BOUT_FATIGUE),
+	# less with TOURNAMENT GRINDER.
+	var grinder: int = equipped_level(profile, "tournament_grinder") if profile != null else 0
+	state.monthly_fatigue = mini(
+		100, state.monthly_fatigue + FighterTraits.bout_fatigue(CareerWeek.BOUT_FATIGUE, grinder)
+	)
 	summary.event_over = cup.finished()
 	if summary.event_over:
 		_close_event(state, event, cup, summary)
@@ -68,6 +87,24 @@ static func apply_bout(
 	summary.headline = headline(summary, event, state.athlete_label())
 	state.post(summary.outlet, summary.headline, summary.hype)
 	return summary
+
+
+static func equipped_level(profile: CafProfile, id: String) -> int:
+	return profile.trait_level(id) if profile != null and id in profile.equipped else 0
+
+
+static func apply_trait_progress(
+	profile: CafProfile, stats: BoutStats, same_day: bool, summary: Summary
+) -> void:
+	## Official bout: the player's BoutStats counters (fighter 0) raise every
+	## owned trait (CafProfile.add_trait_progress), equipped or not.
+	if profile == null or stats == null:
+		return
+	var counters: Dictionary = stats.counters[0].duplicate()
+	if same_day:
+		counters["same_day_bouts"] = 1
+	summary.trait_lines = profile.add_trait_progress(counters)
+	summary.action_lines = stats.lines(0)
 
 
 static func _purse(state: CareerState, event: CareerCalendar.CareerEvent, summary: Summary) -> void:
@@ -99,7 +136,7 @@ static func _bout_hype(state: CareerState, summary: Summary) -> int:
 	var gain: int = WIN_HYPE + (SUB_HYPE if summary.method == "submission" else 0)
 	if not summary.won:
 		gain = LOSS_HYPE * (2 if state.creonte_flag else 1)
-	return roundi(gain * float(state.gym().get("bonus", {}).get("hype", 1.0)))
+	return gain
 
 
 static func _close_event(
@@ -117,6 +154,10 @@ static func _close_event(
 	if summary.placement == 1 and event.ruleset == BoutRules.ADCC_TRIALS:
 		state.adcc_qualified = true
 	state.season_podiums += 1
+	if state.reach_milestone("first_podium"):
+		summary.new_slots.append("first_podium")
+	if event.grand_slam_or_adcc() and state.reach_milestone("grand_slam_podium"):
+		summary.new_slots.append("grand_slam_podium")
 	summary.hype += PODIUM_HYPE[summary.placement] * maxi(1, event.stars)
 	if event.org == "IBJJF" and event.stars > 0:
 		state.ibjjf_results.append(
@@ -128,6 +169,12 @@ static func _close_event(
 			}
 		)
 		summary.ranking_points = IbjjfRanking.points(summary.placement, event.stars, 0)
+		var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
+			state.athlete_label(), str(state.gym().get("name", "")), state.ibjjf_results, state.year
+		)
+		var position: int = IbjjfRanking.player_position(rows)
+		if position > 0 and position <= 10 and state.reach_milestone("ibjjf_top10"):
+			summary.new_slots.append("ibjjf_top10")
 	_advance_sponsor_goals(state)
 	if summary.placement == 1 and event.stars >= 4:
 		CareerMedia.offer_cover(state, event.name)

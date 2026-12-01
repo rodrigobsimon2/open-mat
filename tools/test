@@ -66,3 +66,4 @@ run_suite tests/run_ibjjf_tests.gd
 run_suite tests/run_career_tests.gd
 run_suite tests/run_roster_tests.gd
 run_suite tests/run_adcc_tests.gd
+run_suite tests/run_traits_tests.gd

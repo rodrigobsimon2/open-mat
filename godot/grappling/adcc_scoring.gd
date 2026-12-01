@@ -1,6 +1,8 @@
 class_name AdccScoring
 extends RefCounted
 ## Converts stable gameplay positions into ADCC scoring actions.
+## Back control counts with hooks or a body triangle (3); mount 2; takedown /
+## sweep 2 into guard, 4 past it; pass 3 (01/12/2026 review).
 
 const HOLD_SECONDS: float = 3.0
 const TURTLE: String = "GROUND_BACKSIDECTRL"
@@ -18,7 +20,7 @@ static func classify(before: String, after: String, changed_top: bool, actor_on_
 		return Move.NONE if is_turtle(after) else Move.TAKEDOWN
 	if changed_top:
 		return Move.NONE if is_turtle(after) else Move.REVERSAL
-	if IbjjfScoring.is_back(after) and not IbjjfScoring.is_back(before):
+	if is_back(after) and not is_back(before):
 		return Move.BACK
 	if IbjjfScoring.is_guard(before) and (after in PASS_STATES or IbjjfScoring.is_mount(after)):
 		return Move.PASS
@@ -27,6 +29,12 @@ static func classify(before: String, after: String, changed_top: bool, actor_on_
 	if is_knee(after) and not is_knee(before):
 		return Move.KNEE
 	return Move.NONE
+
+
+static func is_back(state: String) -> bool:
+	## ADCC back control: hooks OR body triangle (unlike IBJJF, where the
+	## triangle is only an advantage).
+	return IbjjfScoring.is_back_family(state)
 
 
 static func is_turtle(state: String) -> bool:

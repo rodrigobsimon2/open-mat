@@ -2,7 +2,9 @@ class_name CareerTournament
 extends RefCounted
 ## Fight-day bracket of one event (spec "composicao de telas" §4): 8 or 16 men
 ## in the weight division (1 for an invite-only card), the player seeded
-## first; the other bouts are decided by overall with a seeded roll. IBJJF
+## first; the other bouts are simulated (BoutSim: both rivals' archetypes,
+## ratings and traits, AI vs AI, 01/12/2026; before, a seeded roll on the
+## overall). IBJJF
 ## gives two bronzes, so losing a semifinal is 3rd place; losing earlier
 ## places nobody. Multi-fight days wear the stamina ceiling down (-5% per
 ## won fight, proto). Opponents are fictional generic fighters (no real
@@ -20,7 +22,13 @@ const LAST_NAMES: PackedStringArray = [
 	"Vidal", "Marsh",
 ]
 const COUNTRIES: PackedStringArray = ["br", "us", "ca", "gb", "jp"]
-const ARCHETYPES: PackedStringArray = ["wrestler", "guard player", "leg locker", "pressure passer", "back taker"]
+## Rival styles are the CAF archetypes (CafArchetype ids), drawn with a
+## plausible no-gi mix: IBJJF brackets lean on guard players and passers, the
+## UFC BJJ cards on leg lockers and wrestlers (Open Mat design weights).
+const ARCHETYPE_MIX: Dictionary = {
+	"IBJJF": {"guard_player": 25, "pressure_passer": 22, "leg_locker": 18, "wrestler": 15, "judoka": 10, "clinch": 10},
+	"UFC BJJ": {"leg_locker": 22, "wrestler": 22, "guard_player": 18, "pressure_passer": 18, "judoka": 10, "clinch": 10},
+}
 const GYM_NAMES: PackedStringArray = [
 	"BTT", "Atos HQ", "Checkmat", "10th Planet", "AOJ", "B-Team", "Unity", "Fight Sports",
 	"Six Blades", "Gracie Barra", "Alliance", "New Wave",
@@ -35,6 +43,25 @@ class Entrant:
 	var country: String = "us"
 	var archetype: String = "wrestler"
 	var is_player: bool = false
+	## Rival traits: id -> level (natural to the archetype, more and higher at
+	## bigger events; docs/traits.md).
+	var traits: Dictionary = {}
+
+	func ratings() -> Dictionary:
+		## The archetype's shape moved to this overall (13 CAF ratings).
+		var out: Dictionary = CafArchetype.named(archetype).base_ratings(50.0)
+		var shift: int = overall - roundi(CafArchetype.STARTING_OVERALL)
+		for key: String in out:
+			out[key] = clampi(int(out[key]) + shift, 1, CafArchetype.RATING_MAX)
+		return out
+
+	func attributes() -> GrapplingAttributes:
+		var attrs: GrapplingAttributes = CafArchetype.attributes_from(ratings())
+		attrs.traits = traits.duplicate()
+		return attrs
+
+	func style_name() -> String:
+		return CafArchetype.named(archetype).display_name()
 
 
 var event_id: String = ""
@@ -48,12 +75,17 @@ var player_alive: bool = true
 var stamina_ceiling: float = 1.0
 var travel: String = "local"
 var last_method: String = ""
+## Ruleset the other bouts are simulated under, and how each ended
+## (entrant index of the winner -> method), for the bracket.
+var ruleset: String = "ibjjf_open"
+var npc_methods: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 static func create(event: CareerCalendar.CareerEvent, player_overall: int, player_gym: String, player_name: String = "YOU") -> CareerTournament:
 	var cup: CareerTournament = CareerTournament.new()
 	cup.event_id = event.id
+	cup.ruleset = event.ruleset
 	cup.contested_bronze = event.ruleset == BoutRules.ADCC_WORLDS
 	cup._rng.seed = hash(event.id)
 	var field: int = maxi(2, event.bracket_size if event.bracket_size > 1 else 2)
@@ -64,20 +96,63 @@ static func create(event: CareerCalendar.CareerEvent, player_overall: int, playe
 	player.is_player = true
 	cup.entrants.append(player)
 	var level: int = 58 + event.stars * 2 + (6 if event.invite_only else 0)
+	var tier: int = 2 if event.invite_only else (1 if event.stars >= 4 else 0)
 	for index: int in range(field - 1):
-		cup.entrants.append(cup._make_rival(level))
+		cup.entrants.append(cup._make_rival(level, event.org, tier))
 	cup.rounds.append(PackedInt32Array(range(field)))
 	return cup
 
 
-func _make_rival(level: int) -> Entrant:
+func _make_rival(level: int, org: String = "IBJJF", tier: int = 0) -> Entrant:
 	var rival: Entrant = Entrant.new()
 	rival.name = "%s %s" % [FIRST_NAMES[_rng.randi() % FIRST_NAMES.size()], LAST_NAMES[_rng.randi() % LAST_NAMES.size()]]
 	rival.gym = GYM_NAMES[_rng.randi() % GYM_NAMES.size()]
 	rival.overall = clampi(level + _rng.randi_range(-4, 6), 50, 92)
 	rival.country = COUNTRIES[_rng.randi() % COUNTRIES.size()]
-	rival.archetype = ARCHETYPES[_rng.randi() % ARCHETYPES.size()]
+	rival.archetype = draw_archetype(org, _rng)
+	rival.traits = rival_traits(rival, tier, _rng)
 	return rival
+
+
+static func draw_archetype(org: String, rng: RandomNumberGenerator) -> String:
+	var mix: Dictionary = ARCHETYPE_MIX.get(org, ARCHETYPE_MIX["IBJJF"])
+	var ids: Array = mix.keys()
+	var weights: PackedFloat32Array = PackedFloat32Array()
+	for id: String in ids:
+		weights.append(float(mix[id]))
+	return str(ids[rng.rand_weighted(weights)])
+
+
+static func rival_traits(rival: Entrant, tier: int, rng: RandomNumberGenerator) -> Dictionary:
+	## Opens: 0-1 bronze; Grand Slams: 1-2 up to silver; invitation cards:
+	## 2-3 up to gold. Natural traits first, held back by the rival's ratings
+	## like the player's (FighterTraits.REQUIREMENT).
+	var count: int = [rng.randi_range(0, 1), rng.randi_range(1, 2), rng.randi_range(2, 3)][clampi(tier, 0, 2)]
+	var top_level: int = clampi(tier + 1, 1, FighterTraits.MAX_LEVEL)
+	var pool: Array = Array(FighterTraits.naturals(rival.archetype))
+	pool.sort_custom(func(a: String, b: String) -> bool: return hash(a + rival.name) < hash(b + rival.name))
+	var ratings: Dictionary = rival.ratings()
+	var out: Dictionary = {}
+	for id: String in pool:
+		if out.size() >= count:
+			break
+		var key: String = str(FighterTraits.definition(id)["rating"])
+		var value: int = 100 if key.is_empty() else int(ratings.get(key, _skill_mean(ratings)))
+		var wanted: int = rng.randi_range(1, top_level)
+		var allowed: int = 0
+		for candidate: int in range(1, wanted + 1):
+			if value >= FighterTraits.REQUIREMENT[candidate]:
+				allowed = candidate
+		if allowed > 0:
+			out[id] = allowed
+	return out
+
+
+static func _skill_mean(ratings: Dictionary) -> int:
+	var total: float = 0.0
+	for area: String in CafArchetype.SKILL_AREAS:
+		total += float(ratings[area + "_offense"]) + float(ratings[area + "_defense"])
+	return roundi(total / (CafArchetype.SKILL_AREAS.size() * 2))
 
 
 func current_round() -> PackedInt32Array:
@@ -138,8 +213,17 @@ func record_player(won: bool, method: String) -> void:
 
 
 func _simulate(a: int, b: int) -> int:
-	var edge: float = float(entrants[a].overall - entrants[b].overall) / 20.0
-	return a if _rng.randf() < clampf(0.5 + edge, 0.15, 0.85) else b
+	## The rivals fight it out headless (BoutSim); the seed comes from the
+	## event and the pair, so a reloaded bracket repeats the same results.
+	var seed_value: int = hash("%s/%d/%d" % [event_id, a, b])
+	var sim: BoutSim = BoutSim.run(
+		entrants[a].attributes(), entrants[a].archetype,
+		entrants[b].attributes(), entrants[b].archetype,
+		seed_value, ruleset if BoutRules.named(ruleset).uses_points() else "ibjjf_open"
+	)
+	var winner: int = a if sim.winner != 1 else b
+	npc_methods[winner] = sim.method
+	return winner
 
 
 func placement() -> int:

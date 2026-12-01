@@ -167,7 +167,7 @@ func _advance_control(sample: IbjjfMatch.Sample, seconds: float) -> void:
 	else:
 		cards[_top].control_seconds += seconds
 	for who: int in range(2):
-		_back_off[who] = _away_time(_back_off[who], who == _top and IbjjfScoring.is_back(_state), seconds)
+		_back_off[who] = _away_time(_back_off[who], who == _top and AdccScoring.is_back(_state), seconds)
 		_knee_off[who] = _away_time(_knee_off[who], who == _top and AdccScoring.is_knee(_state), seconds)
 		if _back_off[who] >= AdccScoring.HOLD_SECONDS:
 			_back_scored[who] = 0

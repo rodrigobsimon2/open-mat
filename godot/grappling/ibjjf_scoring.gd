@@ -21,6 +21,13 @@ extends RefCounted
 ## - the referee warns first ("LUTE!", STALL_WARNING_SECONDS) and penalizes
 ##   at STALL_SECONDS.
 ## Knee on belly scores 2 in the rulebook but the game has no such position.
+## Rule review against the IBJJF Rules Book v6.1 (June 2024), 01/12/2026:
+## - back control needs both heels inside the thighs; the body triangle
+##   (figure-four) is only an advantage (4.5, 5.6.5);
+## - a takedown that leaves the opponent on all fours scores only once the
+##   back is controlled (4.1.2): landing in the front headlock is not yet a
+##   takedown;
+## - "Sallavery" (high / S-mount posture) is a mount, not a guard.
 ## Example: IbjjfScoring.score_for("GROUND_OPENGUARD", "GROUND_SIDECTRL", true) -> 3
 
 const STABILIZE_SECONDS: float = 3.0
@@ -33,7 +40,7 @@ const BACK_POINTS: int = 4
 const PASS_POINTS: int = 3
 const TAKEDOWN_POINTS: int = 2
 const SWEEP_POINTS: int = 2
-const GUARD_MARKERS: PackedStringArray = ["GUARD", "SALLAVERY"]
+const GUARD_MARKERS: PackedStringArray = ["GUARD"]
 const PASS_STATES: PackedStringArray = ["GROUND_SIDECTRL", "GROUND_NORTHSOUTHNORMAL"]
 
 
@@ -60,18 +67,38 @@ static func is_guard(state: String) -> bool:
 
 
 static func is_mount(state: String) -> bool:
-	return state.begins_with("GROUND_MOUNT")
+	return state.begins_with("GROUND_MOUNT") or "SALLAVERY" in state
 
 
 static func is_back(state: String) -> bool:
+	## Back control that scores: hooks in, no body triangle (IBJJF 4.5).
+	return is_back_family(state) and not is_body_triangle(state)
+
+
+static func is_back_family(state: String) -> bool:
+	## On the opponent's back, hooks or body triangle.
 	return state.begins_with("GROUND_BACKMOUNT")
+
+
+static func is_body_triangle(state: String) -> bool:
+	return "BODYTRIANGLE" in state
+
+
+static func is_front_headlock(state: String) -> bool:
+	return "SPRAWL" in state
+
+
+static func controls_back(state: String) -> bool:
+	## Back controlled with at least one knee down, hooks not needed (IBJJF
+	## 4.1.2): the turtle ride, the crucifix or any back mount.
+	return is_back_family(state) or "BACKSIDECTRL" in state or "CRUCIFIX" in state
 
 
 static func position_points(previous: String, current: String) -> int:
 	## Points the top fighter earns for holding `current` (reached from `previous`).
 	if is_mount(current) and not is_mount(previous):
 		return MOUNT_POINTS + (PASS_POINTS if is_guard(previous) else 0)
-	if is_back(current) and not is_back(previous):
+	if is_back(current) and not is_back_family(previous):
 		return BACK_POINTS
 	if current in PASS_STATES and is_guard(previous):
 		return PASS_POINTS
@@ -86,7 +113,9 @@ static func score_for(previous: String, current: String, initiator_on_top: bool)
 	if not current.begins_with("GROUND_"):
 		return 0
 	if not previous.begins_with("GROUND_"):
-		return TAKEDOWN_POINTS if initiator_on_top else 0
+		if not initiator_on_top or is_front_headlock(current):
+			return 0  # a guard pull, or the opponent on all fours without back control
+		return TAKEDOWN_POINTS
 	return position_points(previous, current)
 
 
@@ -127,6 +156,14 @@ static func decision(blue: Card, red: Card) -> Dictionary:
 	if blue.penalties != red.penalties:
 		return {"winner": 0 if blue.penalties < red.penalties else 1, "kind": "penalties"}
 	return {"winner": referee_pick(blue, red), "kind": "referee"}
+
+
+static func behind(mine: Card, theirs: Card) -> bool:
+	## Losing right now on points, then advantages (penalties and the referee
+	## are left out: the fighter cannot read them as a deficit).
+	if mine.points != theirs.points:
+		return mine.points < theirs.points
+	return mine.advantages < theirs.advantages
 
 
 static func referee_pick(blue: Card, red: Card) -> int:

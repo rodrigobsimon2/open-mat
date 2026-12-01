@@ -1,10 +1,10 @@
 class_name CareerCatalog
 extends RefCounted
 ## Fixed career data from the operator's spec "especificacao_do_modo_carreira_v1_5"
-## (29/11/2026): No-Gi gyms with monthly fee and training bonus, the weekly
+## (29/11/2026): No-Gi gyms with monthly fee and entry requirements, the weekly
 ## action blocks, sponsor tiers, media outlets and organizations. Logos are the
 ## operator's files (assets/career, assets/presentation, assets/venues/bowl/logos);
-## the ones the checklist still misses (local gym, Tier 1 sponsors, icons) are
+## the ones the checklist still misses (Tier 1 sponsors, icons) are
 ## drawn by CareerStyle. Numbers not in the spec are prototype choices and are
 ## marked "proto" below.
 ## Example: CareerCatalog.gym("checkmat")["cost"] -> 500
@@ -13,25 +13,29 @@ const GYM_DIR: String = "res://assets/career/gyms/"
 const SPONSOR_DIR: String = "res://assets/career/sponsors/"
 const MEDIA_DIR: String = "res://assets/career/media/"
 const BOWL_LOGOS: String = "res://assets/venues/bowl/logos/"
-const ORIGIN_GYM: String = "local_gym"
+## Default origin when none is picked (and for saves from the old
+## neighbourhood academy, removed 01/12/2026).
+const ORIGIN_GYM: String = "gracie_barra"
 const CATEGORIES: PackedStringArray = ["TRAIN", "SIDE HUSTLE", "MEDIA", "RECOVERY"]
 
-## bonus: GrapplingAttributes-style rating key -> multiplier on drill/sparring SP
-## (the spec's "+25% strength" read as +25% skill points toward that area).
+## No training bonus (operator 01/12/2026: "remova os bonus de academia"): a
+## team differs by fee, prestige and who trains there. The career starts at
+## any of them (the academy that made you a black belt); switching later needs
+## overall_min (CafProfile overall) and hype_min (doubled for traditional teams
+## while tagged Creonte). Ordered by entry requirement. Requirements are proto.
 const GYMS: Array[Dictionary] = [
-	{"id": "local_gym", "name": "Neighborhood Academy", "city": "Hometown", "cost": 100, "bonus_text": "Base 1.0x · Free if you teach", "bonus": {}, "traditional": false, "hype_min": 0, "abbr": "NA", "color": Color("#64748b")},
-	{"id": "new_wave", "name": "New Wave / Kingsway", "city": "Austin, TX", "cost": 700, "bonus_text": "+30% Sub Offense & Fight IQ", "bonus": {"submission": 1.3, "fight_iq": 1.3}, "traditional": true, "hype_min": 1500, "abbr": "NW", "color": Color("#d92332")},
-	{"id": "b_team", "name": "B-Team Jiu-Jitsu", "city": "Austin, TX", "cost": 550, "bonus_text": "+25% Grappling Offense · +20% Hype", "bonus": {"takedown": 1.25, "hype": 1.2}, "traditional": false, "hype_min": 800, "abbr": "BT", "color": Color("#f59e0b")},
-	{"id": "atos_hq", "name": "Atos HQ", "city": "San Diego, CA", "cost": 600, "bonus_text": "+25% Passing & Cardio", "bonus": {"top": 1.25, "cardio": 1.25}, "traditional": true, "hype_min": 1000, "abbr": "AT", "color": Color("#1e62d0")},
-	{"id": "aoj", "name": "AOJ (Art of Jiu-Jitsu)", "city": "Costa Mesa, CA", "cost": 650, "bonus_text": "+25% Fight IQ & Guard Defense", "bonus": {"fight_iq": 1.25, "bottom": 1.25}, "traditional": true, "hype_min": 1000, "abbr": "AOJ", "color": Color("#94a3b8")},
-	{"id": "fight_sports", "name": "Fight Sports", "city": "Miami, FL", "cost": 550, "bonus_text": "+25% Strength & Finishing Pace", "bonus": {"strength": 1.25, "submission": 1.1}, "traditional": false, "hype_min": 600, "abbr": "FS", "color": Color("#ef4444")},
-	{"id": "six_blades", "name": "Six Blades Jiu-Jitsu", "city": "Austin, TX / San Diego", "cost": 550, "bonus_text": "+25% Defense & Heavy Pressure", "bonus": {"bottom": 1.25, "top": 1.1}, "traditional": true, "hype_min": 600, "abbr": "6B", "color": Color("#38bdf8")},
-	{"id": "gracie_barra", "name": "Gracie Barra HQ", "city": "Irvine, CA", "cost": 550, "bonus_text": "+25% Fundamentals & Cardio · Seminar network", "bonus": {"cardio": 1.25, "clinch": 1.15}, "traditional": true, "hype_min": 300, "abbr": "GB", "color": Color("#dc2626")},
-	{"id": "btt", "name": "BTT (Brazilian Top Team)", "city": "Boca Raton, FL", "cost": 500, "bonus_text": "+25% Takedowns & Top Pressure", "bonus": {"takedown": 1.25, "top": 1.1}, "traditional": true, "hype_min": 500, "abbr": "BTT", "color": Color("#10b981")},
-	{"id": "checkmat", "name": "Checkmat HQ", "city": "Signal Hill, CA", "cost": 500, "bonus_text": "+25% Strength & Positional Control", "bonus": {"strength": 1.25, "top": 1.1}, "traditional": false, "hype_min": 400, "abbr": "CM", "color": Color("#1e62d0")},
-	{"id": "cobrinha_alliance", "name": "Cobrinha BJJ (Alliance)", "city": "Los Angeles, CA", "cost": 600, "bonus_text": "+25% Cardio & Guard Defense", "bonus": {"cardio": 1.25, "bottom": 1.25}, "traditional": true, "hype_min": 900, "abbr": "AL", "color": Color("#eab308")},
-	{"id": "10th_planet", "name": "10th Planet HQ", "city": "Los Angeles, CA", "cost": 500, "bonus_text": "+30% Sub Offense (Rubber Guard & Leg Locks)", "bonus": {"submission": 1.3}, "traditional": false, "hype_min": 500, "abbr": "10P", "color": Color("#a855f7")},
-	{"id": "unity", "name": "Unity Jiu-Jitsu", "city": "New York, NY", "cost": 550, "bonus_text": "+25% Cardio & Grit Under Pressure", "bonus": {"cardio": 1.25, "explosion": 1.1}, "traditional": true, "hype_min": 700, "abbr": "UN", "color": Color("#ec4899")},
+	{"id": "gracie_barra", "name": "Gracie Barra HQ", "city": "Irvine, CA", "cost": 550, "traditional": true, "overall_min": 63, "hype_min": 300, "abbr": "GB", "color": Color("#dc2626")},
+	{"id": "checkmat", "name": "Checkmat HQ", "city": "Signal Hill, CA", "cost": 500, "traditional": false, "overall_min": 63, "hype_min": 400, "abbr": "CM", "color": Color("#1e62d0")},
+	{"id": "btt", "name": "BTT (Brazilian Top Team)", "city": "Boca Raton, FL", "cost": 500, "traditional": true, "overall_min": 64, "hype_min": 500, "abbr": "BTT", "color": Color("#10b981")},
+	{"id": "10th_planet", "name": "10th Planet HQ", "city": "Los Angeles, CA", "cost": 500, "traditional": false, "overall_min": 64, "hype_min": 500, "abbr": "10P", "color": Color("#a855f7")},
+	{"id": "fight_sports", "name": "Fight Sports", "city": "Miami, FL", "cost": 550, "traditional": false, "overall_min": 65, "hype_min": 600, "abbr": "FS", "color": Color("#ef4444")},
+	{"id": "six_blades", "name": "Six Blades Jiu-Jitsu", "city": "Austin, TX / San Diego", "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 600, "abbr": "6B", "color": Color("#38bdf8")},
+	{"id": "unity", "name": "Unity Jiu-Jitsu", "city": "New York, NY", "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 700, "abbr": "UN", "color": Color("#ec4899")},
+	{"id": "b_team", "name": "B-Team Jiu-Jitsu", "city": "Austin, TX", "cost": 550, "traditional": false, "overall_min": 66, "hype_min": 800, "abbr": "BT", "color": Color("#f59e0b")},
+	{"id": "cobrinha_alliance", "name": "Cobrinha BJJ (Alliance)", "city": "Los Angeles, CA", "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 900, "abbr": "AL", "color": Color("#eab308")},
+	{"id": "atos_hq", "name": "Atos HQ", "city": "San Diego, CA", "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 1000, "abbr": "AT", "color": Color("#1e62d0")},
+	{"id": "aoj", "name": "AOJ (Art of Jiu-Jitsu)", "city": "Costa Mesa, CA", "cost": 650, "traditional": true, "overall_min": 68, "hype_min": 1000, "abbr": "AOJ", "color": Color("#94a3b8")},
+	{"id": "new_wave", "name": "New Wave / Kingsway", "city": "Austin, TX", "cost": 700, "traditional": true, "overall_min": 70, "hype_min": 1500, "abbr": "NW", "color": Color("#d92332")},
 ]
 
 ## slots: how many weekly blocks it fills; slot_only: the one slot it allows (proto).
@@ -143,7 +147,7 @@ static func actions_in(category: String) -> Array[Dictionary]:
 
 
 static func gym_logo(gym_id: String) -> String:
-	## Empty for the origin gym (CareerStyle draws a generic shield).
+	## Empty when the gym has no logo file (CareerStyle draws a shield).
 	var path: String = GYM_DIR + gym_id + ".png"
 	return path if ResourceLoader.exists(path) else ""
 

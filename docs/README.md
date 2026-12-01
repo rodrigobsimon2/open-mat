@@ -29,6 +29,8 @@ no topo. Testes: `./tools/test`.
 - [movimentacao_livre.md](movimentacao_livre.md) e [locomocao_grade.md](locomocao_grade.md):
   movimentação em pé.
 - [ia_oponente.md](ia_oponente.md): IA do oponente.
+- [traits.md](traits.md): traits da carreira (27, compra com SP, níveis por ação),
+  etiquetas dos golpes, notas por área e IA por archetype.
 - [regras_ufc_bjj.md](regras_ufc_bjj.md): rounds, juízes, menu Start e relógio.
 - [desempenho_corpos.md](desempenho_corpos.md): 60 FPS, corpos que não se atravessam,
   bermudas, transições e juiz.

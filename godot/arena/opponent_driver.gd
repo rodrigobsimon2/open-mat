@@ -19,6 +19,8 @@ const MIN_STEER: float = 0.25
 var _last_state: String = ""
 var _watched_serial: int = -1
 var _reaction: int = 0
+var _watched_tag: String = ""
+var _watched_from: String = ""
 var _decided: bool = true
 ## Standing plan from OpponentBrain.standing_plan(): range_m, lateral, frames left.
 var _plan: Vector3 = Vector3.ZERO
@@ -57,7 +59,7 @@ func tick(delta: float) -> void:
 	_think_left -= 1
 	if _think_left <= 0:
 		_think_left = brain.think_frames(_own_ratio())
-		if brain.rng.randf() < OpponentBrain.act_chance(_own_ratio()):
+		if brain.rng.randf() < OpponentBrain.act_chance(_own_ratio(), brain.reserve(view())):
 			_act()  # otherwise it rests this tick to recover stamina
 
 
@@ -74,8 +76,33 @@ func _track_settle() -> void:
 		_think_left = brain.think_frames(_own_ratio())
 
 
+func view() -> OpponentBrain.BoutView:
+	## The bout as the red CPU reads it: role, score, clock, stalling, stats.
+	var out: OpponentBrain.BoutView = OpponentBrain.BoutView.new()
+	out.own_track = arena.actor_track(true)
+	out.me = 1
+	out.stats = arena.bout_stats
+	var director: BoutDirector = arena.bout
+	if director == null:
+		return out
+	if director.rules != null and director.rules.round_seconds > 0.0:
+		out.time_left_share = clampf(director.time_left / director.rules.round_seconds, 0.0, 1.0)
+	var points: IbjjfMatch = director.points
+	if points != null:
+		out.points_rules = true
+		var red: IbjjfScoring.Card = points.cards[1]
+		var blue: IbjjfScoring.Card = points.cards[0]
+		out.score_diff = (red.points - blue.points) * 10 + (red.advantages - blue.advantages)
+		out.stabilizing = points.pending_fighter == 1
+		out.stall_share = points.stall_seconds / IbjjfScoring.STALL_SECONDS
+	return out
+
+
 func _act() -> void:
 	var state: String = arena.state_machine.current_state
+	var bout_view: OpponentBrain.BoutView = view()
+	if brain.should_hold(state, bout_view):
+		return  # banks the position / rides the lead, recovering in contact
 	var routes: Dictionary = arena.routes_for_red(state)
 	if state == "NEUTRAL":
 		routes = _reachable(routes)
@@ -85,7 +112,8 @@ func _act() -> void:
 			return  # holds the position and recovers (stamina contact rate)
 	var stamina: StaminaPool = arena.state_machine.stamina_b
 	var slot: String = brain.choose_slot(
-		routes, state, arena.attributes_b, stamina.ratio(), arena.state_machine.stamina_a.ratio()
+		routes, state, arena.attributes_b, stamina.ratio(), arena.state_machine.stamina_a.ratio(),
+		bout_view
 	)
 	if slot != "":
 		arena.trigger_red_action(slot)
@@ -110,6 +138,8 @@ func _watch_transition() -> void:
 		return
 	if arena.transition_serial != _watched_serial:
 		_watched_serial = arena.transition_serial
+		_watched_tag = arena.pending_tag
+		_watched_from = arena.pending_from
 		_reaction = maxi(4, brain.reaction_frames(arena.attributes_b))
 		_decided = false
 	if _decided or arena.transition_frames < _reaction:
@@ -118,14 +148,22 @@ func _watch_transition() -> void:
 	if arena.defense_window_open() and brain.rng.randf() < _block_chance():
 		arena._defend_active_transition()
 		var counter: bool = (
-			brain.rng.randf() < brain.reversal_chance(arena.attributes_b, arena.attributes_a)
+			brain.rng.randf()
+			< brain.reversal_chance(
+				arena.attributes_b, arena.attributes_a, _watched_tag, _watched_from
+			)
 		)
 		_think_left = 1 if counter else brain.think_frames(_own_ratio())
 
 
 func _block_chance() -> float:
 	return brain.block_chance(
-		arena.attributes_b, arena.attributes_a, arena.state_machine.stamina_b.ratio(), _reaction
+		arena.attributes_b,
+		arena.attributes_a,
+		arena.state_machine.stamina_b.ratio(),
+		_reaction,
+		_watched_tag,
+		_watched_from
 	)
 
 

@@ -48,14 +48,70 @@ const FRESH_RATIO: float = 0.5
 const TIRED_THINK_SCALE: float = 3.0
 ## Block chance multiplier at zero stamina (1.0 when fresh).
 const TIRED_BLOCK_SCALE: float = 0.05
+## Stamina share from which the CPU blocks at its full rate.
+const TIRED_BLOCK_FULL: float = 0.35
+## Stamina share the CPU keeps to block with (reserve), and when ahead late.
+const RESERVE: float = 0.35
+const RESERVE_AHEAD: float = 0.45
+
+## Late in the bout (share of the clock left) the score changes the plan.
+const LATE_SHARE: float = 0.25
+## Bad bottom positions: escaping them comes first.
+const BAD_BOTTOM: PackedStringArray = ["mount", "back", "side", "turtle", "front_headlock"]
+## Each own attempt of a tag the opponent stopped (more than it worked)
+## multiplies its weight by this, down to ADAPT_FLOOR (B5 adaptation).
+const ADAPT_STEP: float = 0.75
+const ADAPT_FLOOR: float = 0.3
+## Position before submission: tagged holds weigh this share of the original
+## StandardSubmittion weight (the MMA original went for one on half of its
+## ground actions; submission_weight still doubles on a tired target).
+const SUBMISSION_SHARE: float = 0.45
+## Weight of an "escape" that ends underneath in the mount or the back.
+const BLUNDER_SCALE: float = 0.05
+
+## Reading time (operator 01/12/2026: "simular real"): the original CPU
+## thinks again every 12 frames at level 3+ and burned its tank by mid-bout.
+## Real grapplers set up each attempt; READ_PACE stretches the think time:
+## 14 = ~2.8 s between decisions, about 7 s of the 2.5x IBJJF clock, the pace
+## at which pro bouts end on close scores (tools/sim_matchups.gd calibration
+## 01/12/2026, docs/ia_oponente.md).
+static var read_pace: float = 14.0
 
 var level: int = 2
 var rng: RandomNumberGenerator
+## Archetype game plan (GamePlan); neutral when the opponent has none.
+var plan: GamePlan = GamePlan.for_archetype("")
 
 
-func _init(com_level: int = 2, random: RandomNumberGenerator = null) -> void:
+class BoutView:
+	## What the CPU reads from the bout (the arena or BoutSim fills it).
+	extends RefCounted
+	var own_track: String = "A"
+	## Points rules: own score minus the opponent's (points x 10 + advantages).
+	var score_diff: int = 0
+	var points_rules: bool = false
+	## Share of the bout clock left (1 at the bell, 0 at the end).
+	var time_left_share: float = 1.0
+	## Own scoring position still being stabilized (IbjjfMatch pending).
+	var stabilizing: bool = false
+	## Share of the stalling clock run while this fighter is the passive one.
+	var stall_share: float = 0.0
+	## Own BoutStats index and the bout's stats (adaptation), or null.
+	var me: int = 1
+	var stats: BoutStats = null
+
+	func leading_late() -> bool:
+		return points_rules and score_diff > 0 and time_left_share < OpponentBrain.LATE_SHARE
+
+	func behind_late() -> bool:
+		return points_rules and score_diff < 0 and time_left_share < OpponentBrain.LATE_SHARE
+
+
+func _init(com_level: int = 2, random: RandomNumberGenerator = null, game_plan: GamePlan = null) -> void:
 	level = clampi(com_level, 0, 4)
 	rng = random if random != null else RandomNumberGenerator.new()
+	if game_plan != null:
+		plan = game_plan
 
 
 static func level_enabled(mask: int, com_level: int) -> bool:
@@ -71,13 +127,32 @@ func think_frames(own_ratio: float = 1.0) -> int:
 		wait = 0
 	var fatigue: float = clampf(own_ratio / FRESH_RATIO, 0.0, 1.0)
 	var frames: int = maxi(MIN_THINK_FRAMES, wait + LEVEL_EXTRA_WAIT[level])
-	return roundi(frames * lerpf(TIRED_THINK_SCALE, 1.0, fatigue))
+	# Reading time is added once, the same at every level (multiplying the
+	# easy levels' extra wait by it left a level 0 CPU idle for 10 s).
+	var reading: float = MIN_THINK_FRAMES * maxf(read_pace - 1.0, 0.0)
+	return maxi(
+		MIN_THINK_FRAMES,
+		roundi((frames + reading) * lerpf(TIRED_THINK_SCALE, 1.0, fatigue) * plan.pace)
+	)
 
 
-static func act_chance(own_ratio: float) -> float:
-	## Chance to act on a think tick: ~0 when spent (it rests to recover),
-	## 1 from FRESH_RATIO up.
-	return smoothstep(REST_RATIO, FRESH_RATIO, clampf(own_ratio, 0.0, 1.0))
+static func act_chance(own_ratio: float, reserve: float = REST_RATIO) -> float:
+	## Chance to act on a think tick: ~0 at the reserve (it rests to recover),
+	## 1 from reserve + (FRESH_RATIO - REST_RATIO) up.
+	return smoothstep(reserve, reserve + FRESH_RATIO - REST_RATIO, clampf(own_ratio, 0.0, 1.0))
+
+
+func reserve(view: BoutView) -> float:
+	## Stamina kept for defending (operator: the CPU "gasta toda energia" and
+	## then cannot block anything): RESERVE normally, all in when behind late,
+	## a bigger cushion when ahead late. Without a view: the original REST_RATIO.
+	if view == null:
+		return REST_RATIO
+	if view.behind_late():
+		return REST_RATIO
+	if view.leading_late():
+		return RESERVE_AHEAD
+	return RESERVE
 
 
 func reaction_frames(defender: GrapplingAttributes) -> int:
@@ -90,11 +165,19 @@ func block_chance(
 	defender: GrapplingAttributes,
 	attacker: GrapplingAttributes,
 	defender_ratio: float,
-	reaction: int
+	reaction: int,
+	tag: String = "",
+	from_state: String = ""
 ) -> float:
 	## TRB_Ctr: contested roll keeps the full rate, otherwise 80%; fast reactions boost.
-	var defense: float = defender.transition_defense_score() * 100.0
-	var offense: float = attacker.transition_attack_score() * 100.0
+	## With a tag, the exchange's own area ratings meet (a wrestler stuffs shots,
+	## not necessarily sweeps).
+	var defense: float = (
+		defender.defense_score(tag, from_state) if tag != "" else defender.transition_defense_score()
+	) * 100.0
+	var offense: float = (
+		attacker.attack_score(tag, from_state) if tag != "" else attacker.transition_attack_score()
+	) * 100.0
 	var rate: float = (
 		defense if _contest(defense * 2.0 - offense, offense * 2.0 - defense) else defense * 0.8
 	)
@@ -102,19 +185,53 @@ func block_chance(
 		rate *= 1.5 if level >= 3 and reaction <= 4 else 1.2
 	# Open Mat balance: a 40-point positional edge doubles the fresh block rate.
 	rate = minf(100.0, rate * pow(2.0, (defense - offense) / 40.0))
-	rate *= lerpf(TIRED_BLOCK_SCALE, 1.0, clampf(defender_ratio, 0.0, 1.0))
+	# Tired defenders block less, but only once really spent: the linear scale
+	# halved the blocks at half a tank (01/12/2026 calibration, BoutSim).
+	rate *= lerpf(TIRED_BLOCK_SCALE, 1.0, smoothstep(0.0, TIRED_BLOCK_FULL, clampf(defender_ratio, 0.0, 1.0)))
 	return clampf(rate, 0.0, 100.0) / 100.0
 
 
-func reversal_chance(defender: GrapplingAttributes, attacker: GrapplingAttributes) -> float:
+func reversal_chance(
+	defender: GrapplingAttributes, attacker: GrapplingAttributes, tag: String = "", from_state: String = ""
+) -> float:
 	## TRR_Ctr: skill bonus d*d/250+10; winning the roll gives 30% (40% at level 4) of sweep.
-	var defense: float = defender.transition_defense_score() * 100.0
-	var offense: float = attacker.transition_attack_score() * 100.0
-	var sweep: float = defender.grappling_offense
+	## The counter uses the defender's own attack in the reply: a sweep after a
+	## stopped pass, a takedown after a stopped shot, a re-pass after a stopped sweep.
+	var defense: float = (
+		defender.defense_score(tag, from_state) if tag != "" else defender.transition_defense_score()
+	) * 100.0
+	var offense: float = (
+		attacker.attack_score(tag, from_state) if tag != "" else attacker.transition_attack_score()
+	) * 100.0
+	var sweep: float = (
+		defender.attack_score(counter_tag(tag), from_state) * 100.0 if tag != "" else defender.grappling_offense
+	)
 	var own: float = (defense * 2.0 - offense + defense * defense / 250.0 + 10.0) * sweep / 100.0
 	if _contest(own, offense * 2.0 - defense):
 		return sweep * (0.4 if level >= 4 else 0.3) / 100.0
 	return sweep * 0.1 / 100.0 if level >= 4 else 0.0
+
+
+static func counter_tag(tag: String) -> String:
+	## The reply after blocking `tag`.
+	match tag:
+		RouteTags.PASS, RouteTags.ADVANCE, RouteTags.BACK_TAKE:
+			return RouteTags.SWEEP
+		RouteTags.SWEEP, RouteTags.ESCAPE, RouteTags.GUARD_RECOVERY:
+			return RouteTags.PASS
+	return RouteTags.TAKEDOWN
+
+
+func should_hold(state: String, view: BoutView) -> bool:
+	## Waits instead of acting: banks a scoring position for the 3 s (IBJJF),
+	## or, ahead late on top, rides the lead until the referee is about to
+	## call stalling.
+	if view == null:
+		return false
+	var on_top: bool = view.own_track == "A" and state.begins_with("GROUND_")
+	if view.stabilizing and on_top:
+		return true
+	return view.leading_late() and on_top and view.stall_share < 0.5
 
 
 func choose_slot(
@@ -122,13 +239,17 @@ func choose_slot(
 	state: String,
 	own: GrapplingAttributes,
 	own_ratio: float,
-	target_ratio: float
+	target_ratio: float,
+	view: BoutView = null
 ) -> String:
 	## Weighted roulette (0x82d938f0) over the slots the red role can play now.
 	var slots: Array[String] = []
 	var weights: Array[float] = []
-	for slot: String in known_slots(routes, state):
-		var weight: float = slot_weight(slot, state, own, own_ratio, target_ratio)
+	var track: String = view.own_track if view != null else "A"
+	for slot: String in known_slots(routes, state, track):
+		var weight: float = slot_weight(
+			slot, state, own, own_ratio, target_ratio, routes[slot] as Dictionary, view
+		)
 		if weight > 0.0:
 			slots.append(slot)
 			weights.append(weight)
@@ -155,11 +276,13 @@ static func dominant_routes(routes: Dictionary, state: String) -> Dictionary:
 	return kept
 
 
-func known_slots(routes: Dictionary, state: String) -> Array[String]:
-	## Stable per-technique subset sized by LEVEL_REPERTOIRE; all when none is known.
+func known_slots(routes: Dictionary, state: String, own_track: String = "A") -> Array[String]:
+	## Stable per-technique subset sized by LEVEL_REPERTOIRE, plus every move of
+	## the archetype's core tags (GamePlan.is_core); all when none is known.
 	var known: Array[String] = []
 	for slot: String in routes:
-		if absi(hash(state + "/" + slot)) % 100 < roundi(LEVEL_REPERTOIRE[level] * 100.0):
+		var tag: String = RouteTags.tag_of(state, routes[slot] as Dictionary, own_track)
+		if plan.is_core(tag) or absi(hash(state + "/" + slot)) % 100 < roundi(LEVEL_REPERTOIRE[level] * 100.0):
 			known.append(slot)
 	if known.is_empty():
 		known.assign(routes.keys())
@@ -167,14 +290,67 @@ func known_slots(routes: Dictionary, state: String) -> Array[String]:
 
 
 func slot_weight(
-	slot: String, state: String, own: GrapplingAttributes, own_ratio: float, target_ratio: float
+	slot: String,
+	state: String,
+	own: GrapplingAttributes,
+	own_ratio: float,
+	target_ratio: float,
+	route: Dictionary = {},
+	view: BoutView = null
 ) -> float:
 	## Submissions follow StandardSubmittion's submit_cons; releases only when spent.
+	## The archetype plan, what already failed in this bout and the score scale it.
 	if slot == "escape" and state.begins_with("SUBMIT_"):
 		return TRANSITION_WEIGHT if own_ratio < 0.15 else 0.0
-	if slot in SUB_SLOTS:
-		return submission_weight(own, own_ratio, target_ratio)
-	return TRANSITION_WEIGHT * lerpf(0.75, 1.25, own.grappling_offense / 100.0)
+	var tag: String = ""
+	if not route.is_empty():
+		tag = RouteTags.tag_of(state, route, view.own_track if view != null else "A")
+	if slot in SUB_SLOTS and (tag == "" or tag.begins_with("sub_") or tag == RouteTags.ENTRY):
+		var sub_share: float = SUBMISSION_SHARE if tag != "" else 1.0
+		return submission_weight(own, own_ratio, target_ratio) * sub_share * _situation(tag, state, view)
+	if tag == "":
+		return TRANSITION_WEIGHT * lerpf(0.75, 1.25, own.grappling_offense / 100.0)
+	var skill: float = lerpf(0.75, 1.25, clampf(own.attack_score(tag, state), 0.0, 1.0))
+	return TRANSITION_WEIGHT * skill * _situation(tag, state, view) * destination_factor(state, route, view)
+
+
+static func destination_factor(state: String, route: Dictionary, view: BoutView) -> float:
+	## A pro never "escapes" into giving the back or the mount (4 points for
+	## the opponent): from underneath, routes that end still underneath in the
+	## mount or with the back taken weigh BLUNDER_SCALE (01/12/2026 balance:
+	## those turns gave away most of the points in BoutSim).
+	if view == null or view.own_track != "B" or route.is_empty():
+		return 1.0
+	var next: String = str(route.get("next", state))
+	var still_under: bool = str(route.get("then", "A")) == "B"
+	var where: String = RouteTags.position(next)
+	if still_under and where in ["back", "mount"] and RouteTags.position(state) != where:
+		return BLUNDER_SCALE
+	return 1.0
+
+
+func _situation(tag: String, state: String, view: BoutView) -> float:
+	## Plan weight x adaptation x score: escapes first from a bad bottom, risk
+	## when behind late, safety when ahead late.
+	if tag == "":
+		return 1.0
+	var factor: float = plan.weight(tag)
+	if view == null:
+		return factor
+	if view.stats != null:
+		var stopped: int = int(view.stats.stopped[1 - view.me].get(tag, 0))
+		var worked: int = int(view.stats.done[view.me].get(tag, 0))
+		factor *= maxf(ADAPT_FLOOR, pow(ADAPT_STEP, maxi(0, stopped - worked)))
+	var bottom: bool = view.own_track == "B" and state.begins_with("GROUND_")
+	if bottom and RouteTags.position(state) in BAD_BOTTOM and tag in [RouteTags.ESCAPE, RouteTags.GUARD_RECOVERY, RouteTags.SWEEP]:
+		factor *= 2.5
+	if view.behind_late():
+		if tag.begins_with("sub_") or tag in [RouteTags.ENTRY, RouteTags.SWEEP, RouteTags.BACK_TAKE]:
+			factor *= 2.0
+	elif view.leading_late():
+		if tag in [RouteTags.ENTRY, RouteTags.SUB_LEG, RouteTags.GUARD_PULL]:
+			factor *= 0.3
+	return factor
 
 
 func submission_weight(own: GrapplingAttributes, own_ratio: float, target_ratio: float) -> float:

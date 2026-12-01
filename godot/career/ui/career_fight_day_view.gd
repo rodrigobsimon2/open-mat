@@ -89,7 +89,9 @@ func _build_opponent(cup: CareerTournament) -> void:
 	stack.add_child(CareerFifa.section("NEXT OPPONENT · %s" % cup.round_title(), CareerStyle.FOCUS, width - 36.0))
 	if rival != null:
 		stack.add_child(CareerFifa.text(rival.name.to_upper(), 36, CareerStyle.TEXT, true))
-		stack.add_child(CareerFifa.text("%s · OVR %d · %s ARCHETYPE" % [rival.gym.to_upper(), rival.overall, rival.archetype.to_upper()], 18, CareerStyle.MUTED, true))
+		stack.add_child(CareerFifa.text("%s · OVR %d · %s" % [rival.gym.to_upper(), rival.overall, rival.style_name()], 18, CareerStyle.MUTED, true))
+		stack.add_child(CareerFifa.wrap("SCOUTING: " + GamePlan.summary(rival.archetype), 16, CareerStyle.TEXT, width - 36.0))
+		stack.add_child(scouting_traits(rival))
 		stack.add_child(CareerFifa.text("YOU: OVR %d · %s" % [hub.session.overall(), str(hub.session.state.gym()["name"]).to_upper()], 18, CareerStyle.BLUE.lightened(0.3), true))
 	stack.add_child(CareerFifa.text("YOUR STAMINA CEILING", 18, CareerStyle.MUTED, true))
 	var meter: CareerMeter = CareerMeter.create(CareerStyle.GREEN if cup.stamina_ceiling >= 0.9 else CareerStyle.AMBER, Vector2(width - 60.0, 18.0), 100.0)
@@ -101,6 +103,24 @@ func _build_opponent(cup: CareerTournament) -> void:
 	step_button = CareerFifa.option("✕  STEP ON THE MAT", CareerFifa.CYAN, width - 36.0)
 	step_button.pressed.connect(hub.step_on_the_mat)
 	stack.add_child(step_button)
+
+
+static func scouting_traits(rival: CareerTournament.Entrant) -> Control:
+	## The rival's traits with their level (I / II / III), or "NO TRAITS".
+	var row: HBoxContainer = CareerStyle.hbox(10)
+	if rival.traits.is_empty():
+		row.add_child(CareerFifa.text("TRAITS: NONE", 16, CareerStyle.MUTED, true))
+		return row
+	row.add_child(CareerFifa.text("TRAITS:", 16, CareerStyle.MUTED, true))
+	for id: String in rival.traits:
+		var picture: TextureRect = TextureRect.new()
+		picture.texture = CareerIcons.texture(FighterTraits.icon(id), 40.0)
+		picture.custom_minimum_size = Vector2(40.0, 40.0)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(picture)
+		row.add_child(CareerFifa.text("%s %s" % [FighterTraits.display_name(id), ["", "I", "II", "III"][int(rival.traits[id])]], 15, CareerStyle.TEXT, true))
+	return row
 
 
 func _event_strip(event: CareerCalendar.CareerEvent, width: float) -> Control:
@@ -234,6 +254,7 @@ func _build_interview(summary: CareerResults.Summary, width: float) -> void:
 	interview_buttons.assign([humble, callout])
 	headline_label = CareerFifa.wrap("MATFEED HEADLINE PREVIEW: " + summary.headline, 18, CareerStyle.MUTED, width - 36.0)
 	stack.add_child(headline_label)
+	_bout_report(stack, summary, width - 36.0)
 
 
 func _build_headline_only(summary: CareerResults.Summary, width: float) -> void:
@@ -245,6 +266,34 @@ func _build_headline_only(summary: CareerResults.Summary, width: float) -> void:
 	stack.add_child(CareerFifa.wrap("\"%s\"" % summary.headline, 26, CareerStyle.TEXT, width - 36.0))
 	if not summary.event_over and summary.won:
 		stack.add_child(CareerFifa.wrap("Your stamina ceiling recovers only partially before the next match (-5% per fight won today).", 17, CareerStyle.AMBER, width - 36.0))
+	_bout_report(stack, summary, width - 36.0)
+
+
+static func trait_line(row: Dictionary) -> String:
+	## "SWEEPER +2 · 5 / 8 FOR LEVEL II" or "SWEEPER LEVEL II!"
+	var id: String = str(row["id"])
+	var level: int = int(row["level"])
+	var name: String = FighterTraits.display_name(id)
+	if bool(row["leveled"]):
+		return "%s REACHED LEVEL %s!" % [name, ["", "I", "II", "III"][level]]
+	if level >= FighterTraits.MAX_LEVEL:
+		return "%s +%d (GOLD)" % [name, int(row["gained"])]
+	return "%s +%d  ·  %d / %d FOR LEVEL %s" % [
+		name, int(row["gained"]), int(row["progress"]), FighterTraits.next_goal(id, level), ["", "I", "II", "III"][level + 1]
+	]
+
+
+func _bout_report(stack: VBoxContainer, summary: CareerResults.Summary, width: float) -> void:
+	## What the fighter did (BoutStats) and what it gave the traits.
+	if not summary.action_lines.is_empty():
+		stack.add_child(CareerFifa.section("THIS BOUT · DONE / TRIED", CareerStyle.BLUE, width))
+		stack.add_child(CareerFifa.wrap("   ".join(PackedStringArray(summary.action_lines.slice(0, 8))), 16, CareerStyle.TEXT, width))
+	if not summary.trait_lines.is_empty() or not summary.new_slots.is_empty():
+		stack.add_child(CareerFifa.section("TRAIT PROGRESS", CareerStyle.GOLD, width))
+		for row: Dictionary in summary.trait_lines:
+			stack.add_child(CareerFifa.text(trait_line(row), 17, CareerStyle.GOLD if bool(row["leveled"]) else CareerStyle.TEXT, true))
+		for milestone: String in summary.new_slots:
+			stack.add_child(CareerFifa.text("NEW TRAIT SLOT · %s" % CareerState.MILESTONE_TITLES.get(milestone, milestone), 17, CareerStyle.GREEN, true))
 
 
 func _answer(humble: bool) -> void:

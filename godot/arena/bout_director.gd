@@ -43,6 +43,16 @@ var adcc: AdccMatch = null
 var _previous_state: String = "NEUTRAL"
 var _previous_blue_top: bool = true
 var _attempt_owner: int = -1
+## UFC BJJ: "pulling of the guard position that does not result in immediate
+## initiation of action" is illegal (ufc.com.br, 23/06/2025). The puller has
+## PULL_ACTION_SECONDS (real) to start an action; the first time is a caution,
+## each later one a point off that round on every card (prototype values: the
+## page leaves cautions and negative points to the referee).
+const PULL_ACTION_SECONDS: float = 4.0
+var cautions: PackedInt32Array = PackedInt32Array([0, 0])
+var _puller: int = -1
+var _pull_seconds: float = 0.0
+var _pull_serial: int = -1
 
 
 static func create(owner_arena: GrapplingArena, bout_rules: BoutRules) -> BoutDirector:
@@ -68,10 +78,13 @@ func reset() -> void:
 	adcc = AdccMatch.new() if rules.is_adcc() else null
 	if adcc != null and rules.opening_negatives:
 		adcc.set_stage(AdccMatch.Stage.NEGATIVES_ONLY)
+	cautions = PackedInt32Array([0, 0])
+	_puller = -1
 	if points != null and arena != null:
 		points.reset(
 			arena.state_machine.current_state, arena.blue_track == "A", arena.transition_serial
 		)
+		IbjjfMatch.apply_traits(points, arena.attributes_a, arena.attributes_b)
 	_new_round_stats()
 
 
@@ -248,11 +261,45 @@ func _observe(delta: float) -> void:
 		_attempt_owner = -1
 		if state != _previous_state and not arena.is_transitioning:
 			_credit_action(_previous_state, state, _previous_blue_top, blue_top)
-		if state.begins_with("GROUND_") and not arena.is_transitioning:
+		if dominant_control(state) and not arena.is_transitioning:
 			stats[0 if blue_top else 1].control_seconds += delta
+	if points == null and adcc == null:
+		_watch_guard_pull(state, delta)
 	if not arena.is_transitioning:
 		_previous_state = state
 		_previous_blue_top = blue_top
+
+
+static func dominant_control(state: String) -> bool:
+	## Control the judges credit: on top past the guard (side, north-south,
+	## mount, back, turtle ride, front headlock). Sitting in a guard is not
+	## controlling the pace.
+	return state.begins_with("GROUND_") and not IbjjfScoring.is_guard(state)
+
+
+func _watch_guard_pull(state: String, delta: float) -> void:
+	## UFC BJJ illegal guard pull: no action right after pulling.
+	if _puller < 0:
+		return
+	if arena.is_transitioning:
+		if arena.transition_serial != _pull_serial and (1 if arena.transition_by_red else 0) == _puller:
+			_puller = -1  # the puller attacked: legal
+		return
+	if not state.begins_with("GROUND_"):
+		_puller = -1
+		return
+	_pull_seconds += delta
+	if _pull_seconds < PULL_ACTION_SECONDS:
+		return
+	var who: int = _puller
+	_puller = -1
+	cautions[who] += 1
+	var name: String = "BLUE" if who == 0 else "RED"
+	if cautions[who] > 1:
+		stats[who].deductions += 1
+		arena.last_defense_msg = "POINT DEDUCTED · %s PULLED GUARD WITHOUT ACTION" % name
+	else:
+		arena.last_defense_msg = "CAUTION · %s PULLED GUARD WITHOUT ACTION" % name
 
 
 func _points_sample() -> IbjjfMatch.Sample:
@@ -273,6 +320,8 @@ func _points_sample() -> IbjjfMatch.Sample:
 func _credit_action(
 	previous: String, current: String, blue_top_before: bool, blue_top_after: bool
 ) -> void:
+	## Offense the UFC BJJ judges count: takedowns, sweeps from guard, guard
+	## passes, and the advances toward a finish (mount, back).
 	if not current.begins_with("GROUND_") or previous.begins_with("SUBMIT_"):
 		return
 	var initiator: int = 1 if arena.transition_by_red else 0
@@ -280,12 +329,23 @@ func _credit_action(
 	if not previous.begins_with("GROUND_"):
 		if initiator == top_after:
 			stats[initiator].takedowns += 1
+		elif IbjjfScoring.is_guard(current):
+			_puller = initiator  # pulled guard: must start an action now
+			_pull_seconds = 0.0
+			_pull_serial = arena.transition_serial
 		return
 	var top_before: int = 0 if blue_top_before else 1
 	if initiator != top_before and initiator == top_after:
-		stats[initiator].sweeps += 1
+		if IbjjfScoring.is_guard(previous):
+			stats[initiator].sweeps += 1
 	elif initiator == top_before and initiator == top_after:
-		stats[initiator].passes += 1
+		if IbjjfScoring.is_guard(previous) and not IbjjfScoring.is_guard(current):
+			stats[initiator].passes += 1
+		elif (
+			(IbjjfScoring.is_mount(current) and not IbjjfScoring.is_mount(previous))
+			or (IbjjfScoring.is_back_family(current) and not IbjjfScoring.is_back_family(previous))
+		):
+			stats[initiator].advances += 1
 
 
 func clock_text() -> String:

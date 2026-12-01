@@ -112,3 +112,21 @@ verificações de normalização de todas as notas, finitude, pontuação por
 ataque/defesa, efeito da estamina, capacidade e resistência, custos,
 recuperação bloqueada durante esforço e integração com os dois níveis
 de `StaminaPool`. Nenhuma verificação implica aprovação visual humana.
+
+## Notas por área e etiquetas (01/12/2026)
+
+Os 7 campos agregados continuam valendo para o que não tem etiqueta.
+Cada golpe da arena, porém, tem uma etiqueta (`RouteTags`), e a disputa usa:
+
+- `attack_score(tag)` / `defense_score(tag)`: a nota da área do golpe
+  misturada com força, Fight IQ e explosão (`TAG_WEIGHTS` /
+  `DEFENSE_WEIGHTS`);
+- **traits** (`FighterTraits`, em pontos de nota);
+- **peso da posição** (`RouteTags.position_edge`: escapar das costas −15, da
+  montada −12, passar a guarda fechada −6).
+
+Custos: `transition_cost(attrs, base, tag, oponente)` e
+`defense_cost(attrs, base, tag)` usam a nota da área. Os golpes dinâmicos
+custam até 12% mais com cardio baixo. Sem perfil CAF (perfis de demonstração,
+testes) as áreas caem nas médias antigas, então nada muda para eles. Tabela
+completa em [traits.md](traits.md).

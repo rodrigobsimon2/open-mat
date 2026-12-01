@@ -161,12 +161,10 @@ func _build_footer() -> void:
 	add_child(right)
 
 
-static func pad_prompts(fight: bool, select: String = "✕ SELECT", extra: String = "") -> String:
+static func pad_prompts(action: String, select: String = "✕ SELECT", extra: String = "") -> String:
 	## The footer line with the DualSense glyphs (PadGlyphs), e.g.
-	## "✕ SELECT   ○ BACK   □ ADVANCE WEEK   △ INBOX".
-	var parts: PackedStringArray = [
-		select, "○ BACK", "□ %s" % ("FIGHT DAY" if fight else "ADVANCE WEEK"), "△ INBOX"
-	]
+	## "✕ SELECT   ○ BACK   □ ADVANCE WEEK   △ INBOX". action: CareerSession.advance_action().
+	var parts: PackedStringArray = [select, "○ BACK", "□ %s" % action, "△ INBOX"]
 	if not extra.is_empty():
 		parts.append(extra)
 	return CareerFifa.format_pad_prompts(parts, FOOTER_PX)
@@ -298,13 +296,22 @@ func _process(delta: float) -> void:
 
 
 func advance_or_fight(force: bool = false) -> void:
-	## □ / ADVANCE tile: FIGHT DAY in an event week; if weekly camp blocks are
-	## still free and `force` is false, warn with CareerFreeBlocksModal first.
-	if session.fight_event() != null:
+	## □ / ADVANCE tile. In an event week the camp runs first (operator
+	## 30/11/2026: "devo ser capaz de realizar o camp, tá indo direto para as
+	## lutas"): the sim plays the camp and its CONTINUE opens FIGHT DAY; once the
+	## camp ran, □ goes to FIGHT DAY. If camp blocks are still free and `force`
+	## is false, CareerFreeBlocksModal warns first.
+	if session.fight_ready():
 		open_fight_day(false)
 		return
 	if not force and not CareerWeek.slots_full(session.state):
 		open_modal(CareerFreeBlocksModal.create(self))
+		return
+	if session.fight_event() != null:
+		var snapshot: CareerWeekSim.Snapshot = CareerWeekSim.Snapshot.take(session)
+		session.run_camp()
+		switch_tab(active_tab)
+		open_modal(CareerWeekSim.create(self, snapshot, null, true))
 		return
 	# The week is applied at once and played back by the sim screen
 	# (CareerWeekSim), which opens the month-end report when it closes.

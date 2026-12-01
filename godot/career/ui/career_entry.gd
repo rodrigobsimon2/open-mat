@@ -4,14 +4,18 @@ extends Control
 ##   NEW CAREER -> [CREATE A FIGHTER] -> [FIGHTER BUILD] -> [ORIGIN GYM SELECT] -> [CAREER HUB]
 ##   CONTINUE ----------------------------------------------> [CAREER HUB]
 ## Create a Fighter opens first when no fighter is saved (the career fighter
-## is the CafProfile). The origin gym is the neighborhood academy (spec v1.5
-## §5): the screen explains the verbal bond and the Creonte rule before the
-## first week. Career UI v2 look: the empty academy behind the menu and the
+## is the CafProfile). The origin gym is any team of the catalog, picked on
+## a grid of its cards (01/12/2026; before, a fixed neighbourhood academy);
+## the screen explains the switch requirements, the verbal bond and the
+## Creonte rule (spec v1.5 §5) before the first week. Career UI v2 look: the empty academy behind the menu and the
 ## class lining up behind the origin gym (photos career-entry-gym and
 ## origin-gym-lineup), square cyan-focus options.
 ## Example: get_tree().root.add_child(CareerEntry.new())
 
 signal back_requested
+
+const ORIGIN_COLUMNS: int = 4
+const ORIGIN_CARD: Vector2 = Vector2(340.0, 112.0)
 
 var menu_buttons: Array[Button] = []
 var origin_page: Control
@@ -19,6 +23,9 @@ var menu_page: Control
 var create_a_fighter: CreateAFighter
 var draft: CafProfile
 var start_button: Button
+## Origin gym picked on ORIGIN GYM SELECT (id -> card in origin_buttons).
+var origin_gym_id: String = CareerCatalog.ORIGIN_GYM
+var origin_buttons: Dictionary = {}
 var _menu_column: VBoxContainer
 var profile_path: String = CafProfile.SAVE_PATH
 var save_path: String = CareerState.SAVE_PATH
@@ -68,29 +75,70 @@ func _menu_button(text: String, action: Callable) -> void:
 
 
 func _build_origin() -> void:
+	## The 12 teams of the catalog (operator 01/12/2026: "ao invés de começar
+	## numa academia de bairro já deixe a gente escolher uma academia mesmo").
+	## ✕ on a card picks it and moves to START CAREER; no entry requirement
+	## here, those apply to switching later (CareerLoyalty).
 	origin_page = _page("origin-gym-lineup.jpg", Vector2(0.5, 0.5))
-	var column: VBoxContainer = CareerStyle.vbox(18)
-	column.position = Vector2(140.0, 180.0)
+	var column: VBoxContainer = CareerStyle.vbox(14)
+	column.position = Vector2(140.0, 110.0)
 	origin_page.add_child(column)
 	column.add_child(CareerFifa.title("ORIGIN GYM SELECT", 72, Color.WHITE, 800))
-	var row: HBoxContainer = CareerStyle.hbox(26)
-	var gym: Dictionary = CareerCatalog.gym(CareerCatalog.ORIGIN_GYM)
-	row.add_child(CareerBadge.crest(str(gym["id"]), str(gym["abbr"]), gym["color"], 160.0))
-	var text: VBoxContainer = CareerStyle.vbox(6)
-	text.add_child(CareerFifa.text(str(gym["name"]).to_upper(), 40, CareerStyle.TEXT, true))
-	text.add_child(CareerFifa.text("%s · %s/mo · %s" % [gym["city"], CareerStyle.money(int(gym["cost"])), gym["bonus_text"]], 20, CareerStyle.MUTED, true))
-	row.add_child(text)
-	column.add_child(row)
+	column.add_child(CareerFifa.text("The academy that made you a black belt. No training bonus: teams differ by fee, prestige and who trains there.", 20, CareerStyle.MUTED, false))
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = ORIGIN_COLUMNS
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	column.add_child(grid)
+	for gym: Dictionary in CareerCatalog.GYMS:
+		grid.add_child(_origin_card(gym))
 	for line: String in [
-		"The academy that made you a black belt. Teaching classes here waives the fee but locks one weekly block.",
+		"Switching teams later needs overall and hype: each team lists its demand in the gym directory.",
 		"Verbal bond: leaving after 6+ months for a bigger team is natural. Leaving before 12 months, or twice in 24 months, tags you CREONTE.",
-		"IBJJF ranking points are yours: they follow you through every team switch.",
+		"Teaching classes waives the fee but locks one weekly block. IBJJF ranking points follow you through every team switch.",
 	]:
-		column.add_child(CareerFifa.wrap("•  " + line, 20, CareerStyle.TEXT, 1100.0))
-	start_button = CareerFifa.option("✕  START CAREER", CareerFifa.CYAN, 420.0)
+		column.add_child(CareerFifa.wrap("•  " + line, 18, CareerStyle.TEXT, 1400.0))
+	start_button = CareerFifa.option("", CareerFifa.CYAN, 640.0)
 	start_button.pressed.connect(start_career)
 	column.add_child(start_button)
-	column.add_child(CareerFifa.pad_prompt(["✕ START CAREER", "○ BACK"], 17))
+	column.add_child(CareerFifa.pad_prompt(["✕ PICK TEAM · CONFIRM", "○ BACK"], 17))
+	select_origin(origin_gym_id)
+
+
+func _origin_card(gym: Dictionary) -> Button:
+	var gym_id: String = str(gym["id"])
+	var button: Button = CareerFifa.card(ORIGIN_CARD)
+	var row: HBoxContainer = CareerStyle.hbox(12)
+	row.position = Vector2(12.0, 10.0)
+	row.size = ORIGIN_CARD - Vector2(24.0, 20.0)
+	button.add_child(row)
+	row.add_child(CareerStyle.gym_mark(gym_id, 80.0))
+	var text: VBoxContainer = CareerStyle.vbox(2)
+	var width: float = ORIGIN_CARD.x - 24.0 - 80.0 - 12.0
+	text.add_child(CareerFifa.fine(str(gym["name"]).to_upper(), 19, CareerStyle.TEXT, width, true))
+	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
+	var picked: Label = CareerFifa.fine("✓ ORIGIN GYM", 14, CareerStyle.GREEN, width, true)
+	picked.name = "Picked"
+	text.add_child(picked)
+	row.add_child(text)
+	CareerStyle.ignore_mouse(button)
+	button.pressed.connect(_on_origin_pressed.bind(gym_id))
+	origin_buttons[gym_id] = button
+	return button
+
+
+func _on_origin_pressed(gym_id: String) -> void:
+	select_origin(gym_id)
+	start_button.grab_focus()
+
+
+func select_origin(gym_id: String) -> void:
+	if CareerCatalog.gym(gym_id).is_empty():
+		return
+	origin_gym_id = gym_id
+	for id: String in origin_buttons:
+		(origin_buttons[id] as Button).find_child("Picked", true, false).visible = id == gym_id
+	start_button.text = "✕  START CAREER AT %s" % str(CareerCatalog.gym(gym_id)["name"]).to_upper()
 
 
 func show_menu() -> void:
@@ -102,7 +150,7 @@ func show_menu() -> void:
 func show_origin() -> void:
 	menu_page.visible = false
 	origin_page.visible = true
-	start_button.grab_focus()
+	(origin_buttons[origin_gym_id] as Button).grab_focus()
 
 
 func _continue() -> void:
@@ -133,8 +181,11 @@ func _on_fighter_created(saved: bool) -> void:
 
 
 func _show_build() -> void:
-	## Work on the in-memory profile until START CAREER confirms it.
+	## Work on the in-memory profile until START CAREER confirms it. A new
+	## career starts from the build alone: no points, purchases or record from
+	## an earlier career (operator 30/11/2026).
 	draft.career_build = true
+	draft.reset_progression()
 	menu_page.hide()
 	origin_page.hide()
 	create_a_fighter = CreateAFighter.new()
@@ -155,7 +206,7 @@ func _on_build_closed(accepted: bool) -> void:
 
 
 func start_career() -> CareerHub:
-	var session: CareerSession = CareerSession.start_new(draft)
+	var session: CareerSession = CareerSession.start_new(draft, origin_gym_id)
 	session.save_path = save_path
 	session.profile_path = profile_path
 	session.save()

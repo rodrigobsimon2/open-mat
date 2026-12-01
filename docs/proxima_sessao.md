@@ -1,3 +1,41 @@
+# Retomada — traits, notas por área e IA por archetype (01/12/2026)
+
+- **Traits:** 27, comprados com SP em TRAINING → TRAITS. Sobem a II e III com
+  ações em luta oficial e nota 72 / 80. Até 5 equipados (2 + marcos). Saiu a
+  escolha de trait da montagem.
+- **Etiquetas:** cada golpe tem uma (queda, passagem, raspagem…), e a disputa
+  usa a nota daquela área, com explosão e peso da posição.
+- **IA:**
+  - plano por archetype;
+  - espera os 3 s para garantir pontos;
+  - lê placar e relógio, adapta-se ao que falhou;
+  - guarda fôlego para defender;
+  - pensa ~1 s entre decisões.
+- **Rivais da carreira:** archetype, notas e traits de verdade; as lutas entre
+  eles na chave são simuladas por `BoutSim`.
+- **Equilíbrio fechado:** os seis estilos vencem o campo entre 46% e 58%;
+  cerca de 45% das lutas terminam por finalização (pedido do operador) e as
+  outras por pontos, com placar apertado. Para
+  isso: tabela de archetypes redistribuída, dificuldade por ação, IA que não
+  entrega posição, raspagem para o 100 kg valendo só a raspagem, e IA lendo
+  ~2,8 s entre decisões.
+- **Pendente:**
+  - o operador validar no controle a IA paciente (`OpponentBrain.read_pace`
+    = 14) e as passagens mais difíceis;
+  - confirmar a leitura da regra da raspagem para o 100 kg.
+- **Regras revisadas:**
+  - **IBJJF**, pelo livro v6.1: triângulo de corpo, queda para o front
+    headlock, posição largada, saída de área, fuga de finalização, "Lute!";
+  - **ADCC**, pelo guia secundário (o site oficial bloqueou a leitura);
+  - **UFC BJJ**, pela página oficial: passagem, controle, puxada de guarda
+    ilegal.
+
+  Ver os três `docs/regras_*` / `adcc_*`. Pontos por luta: 4,4 → 5,3.
+
+[traits.md](traits.md) · [ia_oponente.md](ia_oponente.md)
+
+---
+
 # Retomada — comparação de builds e badges
 
 Fighter Build mostra os ganhos e perdas de peso, altura e distribuição e a

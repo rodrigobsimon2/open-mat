@@ -1,0 +1,478 @@
+class_name BoutSim
+extends RefCounted
+## Headless AI vs AI bout (operator 01/12/2026, docs/ia_oponente.md): the same
+## routes, tags, ratings, traits, stamina, defense window, CPU brain, submission
+## chase and IBJJF scoreboard as the arena, without rigs, cameras or footwork.
+## Transitions last their clip's length (assets/clip_lengths.json, written by
+## tools/dump_clip_lengths.gd). Used to calibrate the archetypes
+## (tools/sim_matchups.gd) and to decide the other bouts of a career bracket
+## (CareerTournament). Standing range is not simulated: after every reset the
+## fighters need ENGAGE_SECONDS to close the distance. Judges' rulesets are
+## decided on the IBJJF card (no rounds), an approximation for brackets.
+## Fighter 0 plays the arena's blue track (blue_track), fighter 1 the other.
+## Example: var result := BoutSim.run(attrs_a, "wrestler", attrs_b, "guard_player", 7)
+
+const FRAME: float = 1.0 / 60.0
+const DEFAULT_CLIP_SECONDS: float = 1.4
+const ENGAGE_SECONDS: float = 1.5
+const OPENING_FRAMES: int = 90
+const HOLD_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth", "escape"]
+const SPRAWL_CLIP: String = "MC101_00"
+## Two CPUs both steering the chase perfectly never meet: the defender's bar is
+## faster (SubmissionOctagon), so every hold would be escaped untouched. Each
+## stick here misses its ideal angle by a smooth random error whose size falls
+## with the chase level and grows when tired, like a human reading the arc.
+## aim_noise is the per-frame step (degrees) at Fight IQ 50 and full stamina:
+## 8.0 makes about 45% of the bouts end by submission (operator 01/12/2026).
+static var aim_noise: float = 8.0
+const AIM_DECAY: float = 0.96
+const LEAD_FRAMES: float = 20.0
+## Multiplier of both fighters' CPU block chance (OpponentBrain.block_chance,
+## the original TRB_Ctr). 1.0 since 01/12/2026: with the action difficulties
+## (RouteTags.TAG_DIFFICULTY) the plain CPU rate gives pro-level success rates
+## (takedown ~24%, pass ~6%, sweep ~9%) and close scores; kept for calibration.
+static var block_scale: float = 1.0
+
+static var _clip_seconds: Dictionary = {}
+
+var attrs: Array[GrapplingAttributes] = []
+var brains: Array[OpponentBrain] = []
+var pools: Array[StaminaPool] = []
+var rules: BoutRules
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var points: IbjjfMatch = IbjjfMatch.new()
+var stats: BoutStats = BoutStats.new()
+var trailed: PackedInt32Array = PackedInt32Array([0, 0])
+var state: String = "NEUTRAL"
+## Track of fighter 0 on the ground ("A" = top), like GrapplingArena.blue_track.
+var blue_track: String = "A"
+var time_left: float = 0.0
+var serial: int = 0
+var over: bool = false
+var winner: int = -1
+var method: String = ""
+# Running transition.
+var moving: bool = false
+var actor: int = 0
+var slot: String = ""
+var tag: String = ""
+var from_state: String = ""
+var next_state: String = ""
+var then_track: String = "A"
+var frames: int = 0
+var length_frames: int = 0
+var block_frame: int = -1
+var _block_decided: bool = false
+var _sprawl: bool = false
+# Submission chase.
+var octagon: SubmissionOctagon = SubmissionOctagon.new()
+var sub_attacker: int = -1
+var sub_kind: String = ""
+var _angles: Array[Array] = [[], []]
+## Aim error of each CPU stick in the chase, degrees (smooth random walk).
+var _aim_error: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+## Calibration hook (tools): replaces AIM_NOISE when positive.
+var _noise_override: float = 0.0
+## Calibration counters (tools): why transitions were not blocked.
+var debug: Dictionary = {}
+var _think: PackedInt32Array = PackedInt32Array([OPENING_FRAMES, OPENING_FRAMES])
+var _engage_left: float = ENGAGE_SECONDS
+
+
+static func run(
+	a: GrapplingAttributes,
+	a_archetype: String,
+	b: GrapplingAttributes,
+	b_archetype: String,
+	seed_value: int,
+	ruleset: String = "ibjjf_open",
+	level: int = 3
+) -> BoutSim:
+	## One whole bout; read winner, method, points and stats afterwards.
+	var sim: BoutSim = BoutSim.new()
+	sim.setup(a, a_archetype, b, b_archetype, seed_value, ruleset, level)
+	while not sim.over:
+		sim.step()
+	return sim
+
+
+static func clip_seconds(clip: String) -> float:
+	if _clip_seconds.is_empty():
+		var text: String = FileAccess.get_file_as_string("res://assets/clip_lengths.json")
+		var parsed: Variant = JSON.parse_string(text) if not text.is_empty() else null
+		_clip_seconds = parsed if parsed is Dictionary else {"": DEFAULT_CLIP_SECONDS}
+	return float(_clip_seconds.get(clip, DEFAULT_CLIP_SECONDS))
+
+
+func setup(
+	a: GrapplingAttributes,
+	a_archetype: String,
+	b: GrapplingAttributes,
+	b_archetype: String,
+	seed_value: int,
+	ruleset: String = "ibjjf_open",
+	level: int = 3
+) -> void:
+	rng.seed = seed_value
+	attrs = [a, b]
+	for index: int in range(2):
+		var brain_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		brain_rng.seed = seed_value * 31 + index
+		var archetype_id: String = a_archetype if index == 0 else b_archetype
+		brains.append(OpponentBrain.new(level, brain_rng, GamePlan.for_archetype(archetype_id, attrs[index].traits)))
+		var pool: StaminaPool = StaminaPool.new(attrs[index].stamina_capacity())
+		pools.append(pool)
+	rules = BoutRules.named(ruleset)
+	time_left = rules.round_seconds
+	points.reset("NEUTRAL", true, 0)
+	IbjjfMatch.apply_traits(points, a, b)
+
+
+func track_of(fighter: int) -> String:
+	if state == "NEUTRAL":
+		return "A"
+	return blue_track if fighter == 0 else _other(blue_track)
+
+
+func on_top(fighter: int) -> bool:
+	return state.begins_with("GROUND_") and track_of(fighter) == "A"
+
+
+func step() -> void:
+	## One 60 Hz frame.
+	if over:
+		return
+	if state.begins_with("SUBMIT_") and not moving and octagon.active:
+		_advance_chase()
+	elif moving:
+		_advance_transition()
+	else:
+		_think_and_act()
+	if over:
+		return
+	var engaged: bool = moving or octagon.active
+	var contact: bool = state != "NEUTRAL"
+	for index: int in range(2):
+		pools[index].regenerate(FRAME, GrapplingEffort.regeneration_rate(attrs[index], engaged, contact))
+	points.observe(_sample(), FRAME)
+	if points.disqualified >= 0:
+		_finish(1 - points.disqualified, "dq")
+		return
+	_update_clutch()
+	time_left -= FRAME * rules.clock_scale
+	if time_left <= 0.0:
+		var verdict: Dictionary = points.decision()
+		_finish(int(verdict["winner"]), str(verdict["kind"]))
+
+
+# --- Acting -------------------------------------------------------------------
+
+
+func _think_and_act() -> void:
+	if state == "NEUTRAL" and _engage_left > 0.0:
+		_engage_left -= FRAME
+		return
+	var first: int = 0 if rng.randf() < 0.5 else 1
+	for fighter: int in [first, 1 - first]:
+		_think[fighter] -= 1
+		if _think[fighter] > 0 or moving:
+			continue
+		var ratio: float = pools[fighter].ratio()
+		_think[fighter] = brains[fighter].think_frames(ratio)
+		if rng.randf() >= OpponentBrain.act_chance(ratio, brains[fighter].reserve(_view(fighter))):
+			continue
+		_act(fighter)
+
+
+func _act(fighter: int) -> void:
+	var view: OpponentBrain.BoutView = _view(fighter)
+	if brains[fighter].should_hold(state, view):
+		return
+	var routes: Dictionary = _routes(fighter)
+	if state == "NEUTRAL":
+		routes = _standing_reachable(routes)
+	if on_top(fighter):
+		routes = OpponentBrain.dominant_routes(routes, state)
+		if routes.is_empty():
+			return
+	var choice: String = brains[fighter].choose_slot(
+		routes, state, attrs[fighter], pools[fighter].ratio(), pools[1 - fighter].ratio(), view
+	)
+	if choice != "":
+		trigger(fighter, choice, routes[choice] as Dictionary)
+
+
+func trigger(fighter: int, chosen: String, entry: Dictionary) -> bool:
+	## Starts `entry` for `fighter` (same costs and checks as the arena).
+	var route_tag: String = RouteTags.tag_of(state, entry, track_of(fighter))
+	var cost: float = GrapplingEffort.transition_cost(attrs[fighter], 5.0, route_tag, attrs[1 - fighter])
+	if state.begins_with("SUBMIT_") and chosen == "escape":
+		cost = 0.0
+	if pools[fighter].current < cost:
+		return false
+	var clip: String = str(entry.get("clip", ""))
+	pools[fighter].apply_drain(
+		cost, GrapplingEffort.max_stamina_drain_ratio(attrs[fighter], StaminaErosion.ratio_for(clip, state))
+	)
+	stats.attempted(fighter, route_tag)
+	var next: String = str(entry.get("next", state))
+	if chosen.begins_with("sub") and next.begins_with("SUBMIT_"):
+		var carry: float = 0.0
+		if state.begins_with("SUBMIT_") and octagon.active:
+			carry = maxf(octagon.meter, 0.0) * FighterTraits.chain_carry(attrs[fighter])
+		_begin_chase(fighter, RouteTags.sub_kind(next), carry)
+	elif state.begins_with("SUBMIT_"):
+		octagon.active = false
+		stats.chase_ended("cancelled")
+	moving = true
+	actor = fighter
+	slot = chosen
+	tag = route_tag
+	from_state = state
+	next_state = next
+	then_track = str(entry.get("then", "A"))
+	frames = 0
+	length_frames = maxi(1, roundi(clip_seconds(clip) * 60.0))
+	_block_decided = false
+	_sprawl = false
+	block_frame = maxi(4, brains[1 - fighter].reaction_frames(attrs[1 - fighter]))
+	serial += 1
+	return true
+
+
+func _advance_transition() -> void:
+	frames += 1
+	var defender: int = 1 - actor
+	if not _block_decided and not _sprawl and frames >= block_frame:
+		_block_decided = true
+		if not _window_open():
+			debug["closed"] = int(debug.get("closed", 0)) + 1
+		elif rng.randf() < _block_chance(defender):
+			if pools[defender].current < GrapplingEffort.defense_cost(attrs[defender], 4.0, tag):
+				debug["tired"] = int(debug.get("tired", 0)) + 1
+			if _block(defender):
+				return
+		else:
+			debug["missed"] = int(debug.get("missed", 0)) + 1
+	if frames < length_frames:
+		return
+	moving = false
+	if _sprawl:
+		state = "GROUND_SPRAWLNORMAL"
+		blue_track = "A" if defender == 0 else "B"
+		_settled()
+		return
+	stats.completed(actor, tag, from_state)
+	state = next_state
+	blue_track = then_track if actor == 0 else _other(then_track)
+	if state == "NEUTRAL":
+		blue_track = "A"
+		_engage_left = ENGAGE_SECONDS
+	_settled()
+
+
+func _window_open() -> bool:
+	if slot in HOLD_SLOTS:
+		return false
+	var window: int = GrapplingArena.defense_window_for(
+		attrs[actor], attrs[1 - actor], pools[actor].ratio(), pools[1 - actor].ratio(), tag, from_state
+	)
+	return frames >= 4 and frames <= window
+
+
+func _block_chance(defender: int) -> float:
+	return minf(1.0, block_scale * brains[defender].block_chance(
+		attrs[defender], attrs[actor], pools[defender].ratio(), block_frame, tag, from_state
+	))
+
+
+func _block(defender: int) -> bool:
+	## The defender pays and stops the transition; a stopped shot is sprawled
+	## to the front headlock. Returns true when the transition is over.
+	var cost: float = GrapplingEffort.defense_cost(attrs[defender], 4.0, tag)
+	if pools[defender].current < cost:
+		return false
+	pools[defender].apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(attrs[defender]))
+	stats.blocked(defender, tag)
+	if tag == RouteTags.TAKEDOWN and RouteTags.is_standing(from_state):
+		_sprawl = true
+		frames = 0
+		length_frames = roundi(clip_seconds(SPRAWL_CLIP) * 60.0)
+		return false
+	moving = false
+	if brains[defender].rng.randf() < brains[defender].reversal_chance(attrs[defender], attrs[actor], tag, from_state):
+		_think[defender] = 1
+	_settled(defender)
+	return true
+
+
+func _settled(skip: int = -1) -> void:
+	## New position: both think again (OpponentDriver._track_settle).
+	for fighter: int in range(2):
+		if fighter != skip:
+			_think[fighter] = brains[fighter].think_frames(pools[fighter].ratio())
+
+
+# --- Submission chase ---------------------------------------------------------
+
+
+func _begin_chase(attacker: int, kind: String, carry: float) -> void:
+	sub_attacker = attacker
+	sub_kind = kind
+	stats.chase_started(attacker, kind)
+	octagon.start(
+		pools[attacker].ratio(), pools[1 - attacker].ratio(),
+		attrs[attacker].contest_attack_level(kind), attrs[1 - attacker].contest_defense_level(kind)
+	)
+	if carry > 0.0:
+		octagon.attack_total = carry
+		octagon.meter = float(int(carry))
+	_angles = [[], []]
+	_aim_error = PackedFloat32Array([0.0, 0.0])
+
+
+func _advance_chase() -> void:
+	var attacker: int = sub_attacker
+	var defender: int = 1 - attacker
+	pools[attacker].apply_drain(
+		GrapplingEffort.submission_drain_rate(attrs[attacker], true) * FRAME,
+		GrapplingEffort.max_stamina_drain_ratio(attrs[attacker])
+	)
+	pools[defender].apply_drain(
+		GrapplingEffort.submission_drain_rate(attrs[defender], false) * FRAME,
+		GrapplingEffort.max_stamina_drain_ratio(attrs[defender])
+	)
+	octagon.update_factors(
+		pools[attacker].ratio(), pools[defender].ratio(),
+		attrs[attacker].contest_attack_level(sub_kind), attrs[defender].contest_defense_level(sub_kind)
+	)
+	# Each side sees the other's arc ReactSway frames late (SubmissionContest).
+	var seen_by_attacker: float = _seen(attacker, octagon.defender_angle_deg)
+	var seen_by_defender: float = _seen(defender, octagon.attacker_angle_deg)
+	# The attacker leads the defender's bar by its last motion (a human cuts
+	# the angle instead of chasing the tail), more so with skill.
+	var history: Array = _angles[attacker]
+	var drift: float = 0.0
+	if history.size() >= 2:
+		drift = angle_difference(deg_to_rad(float(history[history.size() - 2])), deg_to_rad(float(history[history.size() - 1])))
+	var lead: float = LEAD_FRAMES * lerpf(0.5, 1.5, clampf(attrs[attacker].fight_iq / 100.0, 0.0, 1.0))
+	var attack_aim: float = seen_by_attacker + rad_to_deg(drift) * lead + _aim(attacker)
+	var defense_aim: float = seen_by_defender + 180.0 + _aim(defender)
+	var result: String = octagon.step(
+		Vector2.from_angle(deg_to_rad(attack_aim)),
+		Vector2.from_angle(deg_to_rad(defense_aim)),
+		FRAME
+	)
+	stats.chase_tick(clampf(octagon.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0), FRAME)
+	if result == "tapout":
+		stats.chase_ended("tapout")
+		_finish(attacker, "submission")
+		return
+	if result == "escape":
+		stats.chase_ended("escape")
+		_release(attacker)
+		return
+	# A spent attacker lets go (OpponentBrain.slot_weight releases below 15%).
+	if pools[attacker].ratio() < 0.15 and rng.randf() < 0.02:
+		octagon.active = false
+		stats.chase_ended("cancelled")
+		_release(attacker)
+
+
+func _aim(fighter: int) -> float:
+	## Smooth aim error: reading the arc is fight IQ (Fight IQ 100 halves it,
+	## 0 makes it 1.5x); an empty tank adds 30%. The submission ratings already
+	## act through the chase itself (SubmissionOctagon arc width and speeds):
+	## scaling the aim by them too made a rating gap count twice and every
+	## submission specialist finish almost every hold (01/12/2026 balance).
+	var skill: float = clampf(attrs[fighter].fight_iq / 100.0, 0.0, 1.0)
+	var base: float = _noise_override if _noise_override > 0.0 else aim_noise
+	var noise: float = base * lerpf(1.5, 0.5, skill) * lerpf(1.3, 1.0, pools[fighter].ratio())
+	_aim_error[fighter] = _aim_error[fighter] * AIM_DECAY + rng.randfn(0.0, noise)
+	return _aim_error[fighter]
+
+
+func _seen(fighter: int, angle: float) -> float:
+	var history: Array = _angles[fighter]
+	history.append(angle)
+	var delay: int = roundi(4.0 * ((100.0 - attrs[fighter].fight_iq) / 100.0 + 1.0))
+	while history.size() > delay + 1:
+		history.remove_at(0)
+	return float(history[0])
+
+
+func _release(attacker: int) -> void:
+	## The hold ends: the attacker plays its release route.
+	octagon.active = false
+	var routes: Dictionary = _routes(attacker)
+	if routes.has("escape"):
+		trigger(attacker, "escape", routes["escape"] as Dictionary)
+	else:
+		state = "GROUND_OPENGUARD"
+		_settled()
+
+
+# --- Bout view, scoreboard -----------------------------------------------------
+
+
+func _routes(fighter: int) -> Dictionary:
+	return GrapplingArena._routes_for_track(state, track_of(fighter))
+
+
+static func _standing_reachable(routes: Dictionary) -> Dictionary:
+	## Once engaged every standing entry is in reach: the CPU stands at
+	## 1.0-1.2 m (OpponentBrain.standing_plan), inside the shot and the
+	## Imanari roll's 1.0-1.8 m.
+	return routes
+
+
+func _view(fighter: int) -> OpponentBrain.BoutView:
+	var view: OpponentBrain.BoutView = OpponentBrain.BoutView.new()
+	view.own_track = track_of(fighter)
+	view.me = fighter
+	view.stats = stats
+	view.points_rules = true
+	view.time_left_share = clampf(time_left / rules.round_seconds, 0.0, 1.0)
+	var mine: IbjjfScoring.Card = points.cards[fighter]
+	var theirs: IbjjfScoring.Card = points.cards[1 - fighter]
+	view.score_diff = (mine.points - theirs.points) * 10 + (mine.advantages - theirs.advantages)
+	view.stabilizing = points.pending_fighter == fighter
+	view.stall_share = points.stall_seconds / IbjjfScoring.STALL_SECONDS
+	return view
+
+
+func _sample() -> IbjjfMatch.Sample:
+	var sample: IbjjfMatch.Sample = IbjjfMatch.Sample.new()
+	sample.state = state
+	sample.blue_top = blue_track == "A"
+	sample.transitioning = moving
+	sample.initiator = actor
+	sample.serial = serial
+	if state.begins_with("SUBMIT_") and octagon.active:
+		sample.attacker = sub_attacker
+		sample.progress = clampf(octagon.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0)
+	return sample
+
+
+func _update_clutch() -> void:
+	for fighter: int in range(2):
+		attrs[fighter].clutch_active = false
+		if IbjjfScoring.behind(points.cards[fighter], points.cards[1 - fighter]):
+			trailed[fighter] = 1
+			attrs[fighter].clutch_active = time_left <= FighterTraits.CLUTCH_SECONDS
+
+
+func _finish(who: int, kind: String) -> void:
+	over = true
+	winner = who
+	method = kind
+	moving = false
+	octagon.active = false
+	for fighter: int in range(2):
+		attrs[fighter].clutch_active = false
+		stats.add(fighter, "positions_scored", points.banked[fighter])
+	stats.finish(who, kind, kind not in ["submission", "dq"], trailed)
+
+
+static func _other(track: String) -> String:
+	return "B" if track == "A" else "A"

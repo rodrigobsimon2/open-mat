@@ -74,12 +74,27 @@ func advance_week() -> CareerWeek.MonthReport:
 	return last_report
 
 
+func fight_ready() -> bool:
+	## An event this week and its camp already done: □ opens FIGHT DAY.
+	return fight_event() != null and CareerWeek.camp_done(state)
+
+
+func advance_action() -> String:
+	## What □ does now: "FIGHT DAY", "RUN CAMP" (event week, camp first) or "ADVANCE WEEK".
+	if fight_ready():
+		return "FIGHT DAY"
+	return "RUN CAMP" if fight_event() != null else "ADVANCE WEEK"
+
+
+func run_camp() -> CareerWeek.Delta:
+	var total: CareerWeek.Delta = CareerWeek.run_camp(state, profile)
+	save()
+	return total
+
+
 func fight_event() -> CareerCalendar.CareerEvent:
 	## Registered, not yet fought event of the current week (null = none).
-	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in_week(state.year, state.month, state.week):
-		if state.registrations.has(event.id) and not event.id in state.fought_events:
-			return event
-	return null
+	return CareerWeek.week_event(state)
 
 
 func next_registered() -> CareerCalendar.CareerEvent:
@@ -117,9 +132,22 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		return "INVITE ONLY"
 	if event.needs_qualification and not state.adcc_qualified:
 		return "QUALIFICATION REQUIRED"
+	if _week_taken(event):
+		return "ANOTHER EVENT THAT WEEK"
+	if event.week == state.week and _week_index(event) == state.stamp() and CareerWeek.camp_done(state):
+		return "CAMP ALREADY RUN"
 	if state.cash < event.fee + (0 if event.local() or event.invite_only else BUDGET_TRAVEL):
 		return "NOT ENOUGH CASH"
 	return ""
+
+
+func _week_taken(event: CareerCalendar.CareerEvent) -> bool:
+	## One event per week: the athlete picks which one to fight.
+	for event_key: String in state.registrations:
+		var other: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_key)
+		if other != null and other.id != event.id and _week_index(other) == _week_index(event):
+			return true
+	return false
 
 
 static func travel_cost(travel: String) -> int:
@@ -139,8 +167,21 @@ func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
 		return false
 	state.cash -= cost
 	state.registrations[event.id] = travel
+	if _week_index(event) == state.stamp():
+		_free_event_weekend()
 	save()
 	return true
+
+
+func _free_event_weekend() -> void:
+	## Registering for this week's event: the weekend block becomes the event, so
+	## a drill planned there (or a three-block activity) comes off the plan.
+	for index: int in range(CareerState.SLOT_COUNT):
+		var action_id: String = state.slots[index]
+		if action_id.is_empty() or action_id == CareerWeek.TEACHING_MARK:
+			continue
+		if index == CareerWeek.EVENT_SLOT or int(CareerCatalog.action(action_id).get("slots", 1)) > 1:
+			state.slots[index] = ""
 
 
 func unregister(event: CareerCalendar.CareerEvent) -> bool:
@@ -186,15 +227,23 @@ func setup_arena(arena: GrapplingArena) -> void:
 	arena.event_art = CareerCalendar.art_path(event)
 	arena.red_name = rival.name
 	arena.red_country = rival.country
+	# The rival fights with his archetype's ratings, game plan and traits.
+	arena.attributes_b = rival.attributes()
+	arena.opponent_archetype = rival.archetype
 	arena.opponent_level = CareerResults.opponent_level(state, rival, overall())
 	arena.starting_ceiling = cup.stamina_ceiling
 	arena.caf_profile = profile
 
 
-func record_bout(won: bool, method: String, skill_points: int) -> CareerResults.Summary:
+func record_bout(
+	won: bool, method: String, skill_points: int, stats: BoutStats = null
+) -> CareerResults.Summary:
+	## `stats`: the bout's BoutStats (official bout: trait progress).
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
-	last_summary = CareerResults.apply_bout(state, event, cup, won, method, skill_points, rival.name if rival != null else "")
+	last_summary = CareerResults.apply_bout(
+		state, event, cup, won, method, skill_points, rival.name if rival != null else "", profile, stats
+	)
 	if last_summary.event_over and event.invite_only and not state.is_free_agent():
 		_count_contract_fight()
 	save()

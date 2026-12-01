@@ -136,29 +136,50 @@ Evidence: `ev_4bbcc73b8e06b1ed8387b5a6cc36742066f52940f51a3c83358b92e3dd332a21`.
   Cada luta rende 1 SP, com mais 2 pela vitória e 1 pela vitória por finalização.
 - O perfil guarda os níveis comprados ao mudar de estilo ou carregar um
   save anterior. A nota usada na luta respeita o teto do arquétipo ativo.
-- O CAF exibe as notas na abertura e em BASIC INFORMATION. New Career exibe as 13 notas,
-  tetos e preços enquanto o jogador ajusta o físico e o arquétipo. As compras
-  ficam no treino da carreira.
+- O CAF avulso não exibe notas. New Career exibe as 13 notas e tetos em
+  colunas enquanto o jogador ajusta o corpo e o arquétipo (ver "Montagem do
+  New Career" abaixo). Preços em SP e compras ficam no treino da carreira.
 - No balanceamento do Open Mat, o peso desloca força e cardio em sentidos
   opostos (1 ponto por 20 lb a partir de 155, arredondado, até +5 de força).
   A altura desloca ataque por baixo e defesa de queda em sentidos opostos
-  (1 ponto por 8 cm a partir de 185). Na distribuição, X favorece força
-  ou cardio/explosão e Y troca defesa por baixo por ataque por cima. Peso,
-  altura e Y ajustam também os tetos das notas correspondentes. Só a
+  (1 ponto por 8 cm a partir de 185). O formato do corpo vem do IMC (peso
+  para a altura): 155 lb / 185 cm é o centro da grade original e cada ponto de
+  IMC soma 5 no X, que troca cardio/explosão por força. Peso e altura ajustam
+  também os tetos das notas correspondentes. Só a
   especialidade do arquétipo pode chegar a 99. Carreiras antigas conservam
   seu balanceamento ao continuar.
-- Em New Career, as colunas de nota e teto mostram diferenças assinadas em
-  relação ao mesmo arquétipo com 155 lb, 185 cm, grade central e os mesmos
-  pontos investidos. O guia de ganhos e perdas permanece visível ao editar.
-- O jogador pode equipar um badge ao criar a carreira. **Scrambler** reduz em
-  25% o gasto nas transições, **Framing** nos bloqueios e **Finisher** no
-  gasto contínuo do atacante durante a finalização. O desconto se aplica
-  depois da eficiência técnica. Cada badge ocupa a única vaga. Perfis antigos
-  começam sem badge.
-- Arena: `attributes_a` do corner azul vem do perfil (força, cardio,
-  ataque/defesa de finalização, média posicional de ataque/defesa, QI = média
-  das skills); explosão ainda não tem campo na simulação. Ao fim da luta
-  (finalização ou decisão) os pontos são creditados uma vez e o perfil é salvo.
+- Em New Career, cada coluna mostra em verde o que o corpo soma e em vermelho
+  o que tira, em relação ao mesmo arquétipo com 155 lb, 185 cm e os mesmos
+  pontos investidos.
+- **Traits (01/12/2026):** não se escolhem mais na montagem. São 27,
+  comprados com skill points na carreira (TRAINING → TRAITS) e sobem de nível
+  em luta oficial. Detalhes em [traits.md](traits.md). Quem tinha o badge
+  antigo fica com ele no nível I.
+- Arena: `attributes_a` do corner azul vem do perfil. Desde 01/12/2026 as 13
+  notas seguem por chave (`GrapplingAttributes.ratings`), e cada disputa usa a
+  nota da área do golpe (queda usa TAKEDOWN, raspagem usa BOTTOM). A
+  **explosão** entra nos golpes dinâmicos. Continuam também os 7 campos
+  agregados (força, cardio, finalização, médias posicionais, QI = média das
+  skills) para o que não tem etiqueta. Ao fim da luta (finalização ou
+  decisão) os pontos são creditados uma vez e o perfil é salvo.
+- **Tabela de archetypes redistribuída (01/12/2026, equilíbrio pelo
+  `BoutSim`):** a soma continua igual (overall 60 na criação), mas as notas
+  passaram a respeitar o quanto cada área é usada numa luta de BJJ. A
+  especialidade continua sendo a nota mais alta de cada estilo. Notas de
+  desenho (antes do deslocamento para a média 60):
+
+  | Estilo | Clinch | Takedown | Top | Bottom | Submission | Força / Cardio / Explosão |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Wrestler | 64 / 62 | **86** / 68 | 76 / 76 | 58 / 66 | 58 / 68 | 66 / 70 / 64 |
+  | Clinch Fighter | **86** / 66 | 74 / 64 | 76 / 80 | 58 / 66 | 62 / 72 | 76 / 66 / 58 |
+  | Judoka | 76 / 66 | **84** / 68 | 74 / 82 | 60 / 68 | 78 / 74 | 64 / 64 / 66 |
+  | Guard Player | 64 / 66 | 58 / 66 | 64 / 62 | **85** / 74 | 80 / 70 | 58 / 66 / 62 |
+  | Pressure Passer | 64 / 66 | 62 / 66 | **85** / 76 | 60 / 66 | 70 / 68 | 70 / 62 / 58 |
+  | Leg Locker | 62 / 64 | 66 / 70 | 64 / 64 | 70 / 66 | **84** / 68 | 60 / 62 / 72 |
+
+  Resultado e motivos em [ia_oponente.md](ia_oponente.md#equilíbrio-entre-archetypes-01122026).
+  Carreiras em andamento passam a usar a nova tabela (as compras de nota
+  ficam por cima).
 
 ## Próximas etapas do CAF
 
@@ -198,6 +219,31 @@ Reclamação do operador: "tá tudo muito embolado" (uma tela só com tudo).
 | Painel do que se edita: notas, tetos, preços em SP e amostras de cor | `caf_detail_panel.gd` |
 | Lutador no centro: sem giro automático, RS ◀▶ gira, plano fechado no rosto em FACE / SKIN / HAIR | `caf_preview.gd` |
 | Tela | `create_a_fighter.gd` |
+
+**Só na carreira (operador, 30/11/2026):** divisão de peso, OVERALL e as notas
+aparecem apenas na montagem do New Career (`build_setup`). O Create a Fighter
+avulso mostra só identidade e aparência: a ficha fica com nome, apelido e país,
+e o painel da direita só aparece em GEAR, com as amostras de cor.
+
+## Montagem do New Career (30/11/2026)
+
+Pedido do operador: atributos "tipo nba2k em colunas", adaptando a tela de
+archetype do NBA 2K "pro nosso estilo de game e hud"; sem a coluna NEXT SP,
+sem a tabela BODY CHOICE, sem cartel; peso e altura pela composição, não por
+◀▶; fight badge vira trait, com ícone e o que melhora ou não.
+
+| Peça | Arquivo |
+| --- | --- |
+| Tela: estilo grande com anterior/próximo, legenda, colunas, BODY, GAME PLAN, CONTINUE, lutador com OVR e divisão | `godot/arena/caf_build_view.gd` |
+| 13 colunas segmentadas (3 pontos por segmento, preenchimento exato): amarelo até a nota, verde/vermelho do corpo, cinza até o teto, linha branca no teto; grupos PHYSICAL, CLINCH, TAKEDOWN, GROUND TOP, GROUND BOTTOM, SUBMISSION | `caf_rating_columns.gd` |
+| Composição: LS X = peso (135–300 lb), Y = altura (165–228 cm); faixas das divisões, a atual acesa | `caf_body_pad.gd` |
+| GAME PLAN: como o estilo luta e os traits naturais (1/3 mais baratos na carreira) | `GamePlan.summary`, `FighterTraits.naturals` |
+
+Linhas da montagem: STYLE (◀▶), BODY (só LS) e CONTINUE. A linha TRAIT
+saiu em 01/12/2026 (operador: "remova trait escolhido na montagem"). A
+divisão segue o peso. O OVERALL é o da nova montagem: New Career zera SP,
+compras e cartel herdados de uma carreira anterior
+(`CafProfile.reset_progression`); o save só muda em START CAREER.
 
 Controles: D-pad ▲▼ escolhe, ◀▶ muda (segurar repete), ✕ abre / edita, ○
 volta; em HEIGHT/PHYSIQUE o LS move a grade e o RS ▲▼ a altura, como no texto

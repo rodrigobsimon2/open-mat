@@ -1,0 +1,162 @@
+class_name BoutStats
+extends RefCounted
+## What each fighter did in one bout, by RouteTags tag (operator 01/12/2026,
+## docs/traits.md): attempts, completions, blocks, submission chases and the
+## counters that raise trait levels (FighterTraits.CATALOG "counter"). The
+## arena and BoutSim feed it; the career reads it after official bouts
+## (CareerResults.apply_trait_progress) and the post-fight summary shows it.
+## Fighter 0 = blue (the player in the arena), 1 = red.
+## Example: stats.completed(0, "sweep", "GROUND_OPENGUARDCLINCH")
+
+## counters[fighter]: BoutStats / FighterTraits counter key -> int.
+var counters: Array[Dictionary] = [{}, {}]
+## attempts[fighter][tag] / done[fighter][tag] / stopped[fighter][tag]
+## (stopped = the fighter blocked the opponent's tag).
+var attempts: Array[Dictionary] = [{}, {}]
+var done: Array[Dictionary] = [{}, {}]
+var stopped: Array[Dictionary] = [{}, {}]
+## Submission chases: [fighter] -> Array of {"kind", "peak" 0..1, "result"}.
+var chases: Array[Array] = [[], []]
+var hold_seconds: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+## Running chase (attacker index, kind, peak meter), -1 = none.
+var _chase_attacker: int = -1
+var _chase_kind: String = ""
+var _chase_peak: float = 0.0
+
+
+func add(fighter: int, key: String, amount: int = 1) -> void:
+	var side: Dictionary = counters[clampi(fighter, 0, 1)]
+	side[key] = int(side.get(key, 0)) + amount
+
+
+func count(fighter: int, key: String) -> int:
+	return int(counters[clampi(fighter, 0, 1)].get(key, 0))
+
+
+func attempted(fighter: int, tag: String) -> void:
+	_bump(attempts, fighter, tag)
+
+
+func completed(fighter: int, tag: String, from_state: String) -> void:
+	## A transition the fighter started reached its end.
+	_bump(done, fighter, tag)
+	if tag != RouteTags.RELEASE and tag != RouteTags.RESET:
+		add(fighter, "transitions_done")
+	match tag:
+		RouteTags.GRIP:
+			add(fighter, "grip_won")
+		RouteTags.TAKEDOWN:
+			add(fighter, "takedown_far" if from_state == "NEUTRAL" else "takedown_clinch")
+		RouteTags.GUARD_PULL:
+			add(fighter, "guard_pull")
+		RouteTags.PASS:
+			add(fighter, "pass_" + RouteTags.pass_style(from_state))
+		RouteTags.BACK_TAKE:
+			add(fighter, "back_take")
+		RouteTags.SWEEP:
+			add(fighter, "sweep")
+		RouteTags.GUARD_RECOVERY:
+			add(fighter, "guard_retained")
+		RouteTags.ESCAPE:
+			add(fighter, "escape")
+		RouteTags.SUB_CHAIN:
+			add(fighter, "sub_chain")
+		RouteTags.ENTRY:
+			add(fighter, "entry")
+
+
+func blocked(defender: int, tag: String) -> void:
+	## The defender stopped the opponent's tagged transition.
+	_bump(stopped, defender, tag)
+	add(defender, "blocks")
+	match tag:
+		RouteTags.TAKEDOWN:
+			add(defender, "takedown_stuffed")
+		RouteTags.PASS:
+			add(defender, "guard_retained")
+		RouteTags.SWEEP, RouteTags.ESCAPE, RouteTags.GUARD_RECOVERY:
+			add(defender, "escape_blocked")
+
+
+func position_scored(fighter: int) -> void:
+	add(fighter, "positions_scored")
+
+
+func chase_started(attacker: int, kind: String) -> void:
+	_close_chase("cancelled")
+	_chase_attacker = attacker
+	_chase_kind = kind
+	_chase_peak = 0.0
+
+
+func chase_tick(meter_share: float, delta: float) -> void:
+	if _chase_attacker < 0:
+		return
+	_chase_peak = maxf(_chase_peak, meter_share)
+	hold_seconds[_chase_attacker] += delta
+
+
+func chase_ended(result: String) -> void:
+	## "tapout", "escape" or "cancelled" (released / switched).
+	_close_chase(result)
+
+
+func _close_chase(result: String) -> void:
+	if _chase_attacker < 0:
+		return
+	var attacker: int = _chase_attacker
+	chases[attacker].append({"kind": _chase_kind, "peak": _chase_peak, "result": result})
+	var real: bool = _chase_peak >= IbjjfScoring.ADVANTAGE_PROGRESS or result == "tapout"
+	var key: String = _chase_kind.trim_prefix("sub_") + "_scored"
+	if real:
+		add(attacker, key)
+	if result == "tapout":
+		add(attacker, key, 2)  # a finish counts 3
+	if result == "escape":
+		add(1 - attacker, "sub_escaped")
+		_bump(stopped, 1 - attacker, _chase_kind)  # the CPU adapts to escaped holds too
+	_chase_attacker = -1
+	_chase_kind = ""
+	_chase_peak = 0.0
+
+
+func finish(winner: int, method: String, went_distance: bool, trailed: PackedInt32Array) -> void:
+	## Bout over: per-fighter result counters. `trailed[i]` = 1 when fighter i
+	## was behind on points at some point. method: submission, points,
+	## advantages, penalties, referee, decision, dq, draw.
+	_close_chase("cancelled")
+	for fighter: int in range(2):
+		add(fighter, "hold_seconds", int(hold_seconds[fighter]))
+		if went_distance:
+			add(fighter, "full_time_bouts")
+	if winner < 0 or winner > 1:
+		return
+	if method == "submission":
+		add(winner, "sub_wins")
+	elif method in ["points", "advantages", "penalties", "referee", "decision"]:
+		add(winner, "points_wins")
+	if trailed.size() > winner and trailed[winner] > 0:
+		add(winner, "comeback_wins")
+
+
+func success_rate(fighter: int, tag: String) -> float:
+	## Completed / attempted for one tag (0 with no attempts).
+	var tries: int = int(attempts[fighter].get(tag, 0))
+	return float(done[fighter].get(tag, 0)) / tries if tries > 0 else 0.0
+
+
+func lines(fighter: int) -> Array[String]:
+	## Post-fight rows: "SWEEPS  2 / 3" for every tag the fighter tried.
+	var out: Array[String] = []
+	for tag: String in RouteTags.ALL:
+		if tag in [RouteTags.RELEASE, RouteTags.RESET]:
+			continue
+		var tries: int = int(attempts[fighter].get(tag, 0))
+		if tries > 0:
+			out.append("%s  %d / %d" % [RouteTags.title(tag), int(done[fighter].get(tag, 0)), tries])
+	return out
+
+
+static func _bump(table: Array[Dictionary], fighter: int, tag: String) -> void:
+	var side: Dictionary = table[clampi(fighter, 0, 1)]
+	side[tag] = int(side.get(tag, 0)) + 1

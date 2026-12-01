@@ -29,7 +29,11 @@ class FighterRound:
 	var takedowns: int = 0
 	var passes: int = 0
 	var sweeps: int = 0
+	## Mount and back taken (progression toward a finish).
+	var advances: int = 0
 	var control_seconds: float = 0.0
+	## Points the referee took off this round (illegal guard pull, UFC BJJ).
+	var deductions: int = 0
 
 	func submission_value() -> float:
 		var value: float = 0.0
@@ -38,7 +42,7 @@ class FighterRound:
 		return value
 
 	func actions() -> int:
-		return takedowns + passes + sweeps
+		return takedowns + passes + sweeps + advances
 
 	func near_finish() -> bool:
 		for progress: float in attempts:
@@ -97,12 +101,15 @@ static func loser_points(winner: FighterRound, loser: FighterRound) -> int:
 static func score_round(
 	blue: FighterRound, red: FighterRound, judge: Dictionary
 ) -> PackedInt32Array:
+	var card: PackedInt32Array = PackedInt32Array([10, 10])
 	match round_winner(blue, red, judge):
 		0:
-			return PackedInt32Array([10, loser_points(blue, red)])
+			card = PackedInt32Array([10, loser_points(blue, red)])
 		1:
-			return PackedInt32Array([loser_points(red, blue), 10])
-	return PackedInt32Array([10, 10])
+			card = PackedInt32Array([loser_points(red, blue), 10])
+	card[0] -= blue.deductions
+	card[1] -= red.deductions
+	return card
 
 
 static func decision(cards: Array[PackedInt32Array]) -> Dictionary:

@@ -1,7 +1,8 @@
 class_name CareerGymModal
 extends CareerModal
-## NO-GI GYM DIRECTORY (spec "composicao" §3.3): a grid of the 13 gym cards
-## (logo, city, fee, bonus, hype needed). While the focused move would tag
+## NO-GI GYM DIRECTORY (spec "composicao" §3.3): a grid of the gym cards
+## (logo, city, fee, overall and hype needed; no training bonus since
+## 01/12/2026). While the focused move would tag
 ## the athlete, a red banner blinks: WARNING: LEAVING NOW WILL TRIGGER THE
 ## "CREONTE" TAG. ✕ on such a card asks again (CareerCreonteModal).
 ## Example: hub.open_modal(CareerGymModal.create(hub))
@@ -27,7 +28,7 @@ func build() -> void:
 	var state: CareerState = hub.session.state
 	warning = CareerFifa.text("", 20, CareerStyle.ALERT, true)
 	body.add_child(warning)
-	body.add_child(CareerFifa.text("LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)" % [state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
+	body.add_child(CareerFifa.text("YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)" % [hub.session.overall(), state.hype, state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
 	teach_button = CareerFifa.option(_teach_text(state), CareerStyle.BLUE, 640.0)
 	teach_button.pressed.connect(_toggle_teaching)
 	body.add_child(teach_button)
@@ -68,8 +69,8 @@ func _card(gym: Dictionary) -> Button:
 	var width: float = CARD_SIZE.x - 24.0 - 84.0 - 12.0
 	text.add_child(CareerFifa.fine(str(gym["name"]).to_upper(), 19, CareerStyle.TEXT, width, true))
 	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
-	text.add_child(CareerFifa.fine(str(gym["bonus_text"]), 13, CareerStyle.BLUE.lightened(0.35), width))
-	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id)
+	text.add_child(CareerFifa.fine("REQUIRES OVR %d · %d HYPE" % [CareerLoyalty.entry_overall(gym_id), CareerLoyalty.entry_hype(state, gym_id)], 13, CareerStyle.BLUE.lightened(0.35), width))
+	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id, hub.session.overall())
 	if not reason.is_empty():
 		text.add_child(CareerFifa.fine(reason, 14, CareerStyle.AMBER if reason != "CURRENT GYM" else CareerStyle.GREEN, width, true))
 		button.modulate = Color(1, 1, 1, 0.75)
@@ -93,7 +94,7 @@ func _process(delta: float) -> void:
 
 
 func _on_pick(gym_id: String) -> void:
-	var reason: String = CareerLoyalty.switch_block_reason(hub.session.state, gym_id)
+	var reason: String = CareerLoyalty.switch_block_reason(hub.session.state, gym_id, hub.session.overall())
 	if not reason.is_empty():
 		return
 	if CareerLoyalty.would_trigger_creonte(hub.session.state, gym_id):
@@ -103,6 +104,6 @@ func _on_pick(gym_id: String) -> void:
 
 
 func join(gym_id: String) -> void:
-	CareerLoyalty.switch_gym(hub.session.state, gym_id)
+	CareerLoyalty.switch_gym(hub.session.state, gym_id, hub.session.overall())
 	hub.session.save()
 	close()

@@ -29,6 +29,8 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 ## Original CPU levels 0..4 (Player.GetSt(324)); 2 is the middle setting.
 @export_range(0, 4) var opponent_level: int = 2
 @export var opponent_ai: bool = true
+## CafArchetype id of the red CPU's game plan (GamePlan); "" = the neutral CPU.
+@export var opponent_archetype: String = ""
 @export var play_pre_fight_intro: bool = false
 ## Federation/event format (BoutRules.RULESETS); UFC BJJ by default.
 @export var ruleset: String = BoutRules.DEFAULT_RULESET
@@ -117,6 +119,15 @@ var opponent: OpponentDriver
 var transition_by_red: bool = false
 var submission_by_red: bool = false
 var transition_serial: int = 0
+## RouteTags tag and start state of the running transition (docs/traits.md).
+var pending_tag: String = ""
+var pending_from: String = ""
+## What each fighter did this bout (BoutStats; career trait progress).
+var bout_stats: BoutStats = BoutStats.new()
+## 1 once that fighter was behind on the IBJJF scoreboard (CLUTCH comebacks).
+var trailed: PackedInt32Array = PackedInt32Array([0, 0])
+## Seconds the current idle position has lasted (IBJJF out-of-bounds restarts).
+var state_seconds: float = 0.0
 const HOLD_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth", "escape"]
 
 
@@ -147,7 +158,12 @@ func _ready() -> void:
 	grapple_anchor.add_child(fighter_b)
 	_setup_red_fighter()
 	locomotion.setup(fighter_a, fighter_b)
-	opponent = OpponentDriver.new(self, OpponentBrain.new(opponent_level))
+	opponent = OpponentDriver.new(
+		self,
+		OpponentBrain.new(
+			opponent_level, null, GamePlan.for_archetype(opponent_archetype, attributes_b.traits)
+		)
+	)
 	SubmissionFinish.install(fighter_a)
 	SubmissionFinish.install(fighter_b)
 	TurtleSide.install(fighter_a)
@@ -236,6 +252,8 @@ func _physics_process(delta: float) -> void:
 	var in_intro: bool = intro != null and intro.active()
 	if is_transitioning:
 		transition_frames += 1
+	else:
+		state_seconds += delta
 	if not in_intro:
 		_poll_controls(delta)
 	if opponent_ai and not interval and not in_intro:
@@ -274,6 +292,7 @@ func _physics_process(delta: float) -> void:
 	)
 	if bout != null and not in_intro:
 		bout.advance(delta)
+		update_clutch()
 		_check_area_exit()
 	_update_hud()
 
@@ -437,11 +456,13 @@ func _defend_active_transition() -> void:
 		state_machine.stamina_a if transition_by_red else state_machine.stamina_b
 	)
 	var who: String = "You" if transition_by_red else "Red"
-	var cost: float = GrapplingEffort.defense_cost(defender)
+	var cost: float = GrapplingEffort.defense_cost(defender, 4.0, pending_tag)
 	if pool.current < cost:
 		last_defense_msg = "%s is too tired to defend the transition." % who
 		return
 	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(defender))
+	bout_stats.blocked(0 if transition_by_red else 1, pending_tag)
+	pending_tag = ""
 	if (
 		pending_slot == "takedown"
 		and (
@@ -502,7 +523,10 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 			return
 	var actor: GrapplingAttributes = attributes_b if by_red else attributes_a
 	var pool: StaminaPool = state_machine.stamina_b if by_red else state_machine.stamina_a
-	var cost: float = GrapplingEffort.transition_cost(actor)
+	var tag: String = RouteTags.tag_of(cur, entry, actor_track(by_red))
+	var cost: float = GrapplingEffort.transition_cost(
+		actor, 5.0, tag, attributes_a if by_red else attributes_b
+	)
 	if cur.begins_with("SUBMIT_") and slot == "escape":
 		cost = 0.0  # An exhausted defender must still be able to leave the hold.
 	if pool.current < cost:
@@ -513,13 +537,19 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	var erosion: float = StaminaErosion.ratio_for(clip, cur)  # original wdat+0x28 ratio
 	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(actor, erosion))
 	last_defense_msg = "Red: %s" % str(entry.get("label", slot)) if by_red else ""
-	if slot.begins_with("sub"):
-		_begin_contest(by_red)
+	bout_stats.attempted(1 if by_red else 0, tag)
+	if slot.begins_with("sub") and next_st.begins_with("SUBMIT_"):
+		var carry: float = 0.0
+		if cur.begins_with("SUBMIT_") and submission_minigame.active:
+			carry = maxf(submission_minigame.meter, 0.0) * FighterTraits.chain_carry(actor)
+		_begin_contest(by_red, RouteTags.sub_kind(next_st), carry)
 	elif cur.begins_with("SUBMIT_"):
 		if contest != null and submission_minigame.active:
 			contest.cancel()
+		bout_stats.chase_ended("cancelled")
 		submission_minigame.active = false
 	if clip == "":
+		bout_stats.completed(1 if by_red else 0, tag, cur)
 		_enter_idle_state(next_st)
 		return
 	is_transitioning = true
@@ -533,6 +563,8 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	transition_serial += 1
 	pending_state = next_st
 	pending_slot = slot
+	pending_tag = tag
+	pending_from = cur
 	# Entry tracks belong to whoever acts; Blue takes the other one when Red acts.
 	var actor_track: String = str(entry.get("blue", "A"))
 	var then_track: String = str(entry.get("then", "A"))
@@ -545,9 +577,18 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	)
 
 
-func _begin_contest(by_red: bool) -> void:
+func actor_track(by_red: bool) -> String:
+	## The idle track the acting fighter plays now (A = top on the ground).
+	if state_machine.current_state == "NEUTRAL":
+		return "A"
+	return _other_track(blue_track) if by_red else blue_track
+
+
+func _begin_contest(by_red: bool, kind: String = RouteTags.SUB_ARM, carry: float = 0.0) -> void:
 	## The attacker's ratings and pool drive the chase; the player plays their side.
+	## `carry`: meter kept from the previous hold (CHAIN ATTACKER).
 	submission_by_red = by_red
+	bout_stats.chase_started(1 if by_red else 0, kind)
 	var pools: Array = (
 		[state_machine.stamina_b, state_machine.stamina_a]
 		if by_red
@@ -558,9 +599,10 @@ func _begin_contest(by_red: bool) -> void:
 		attributes_b if by_red else attributes_a,
 		attributes_a if by_red else attributes_b,
 		pools[0],
-		pools[1]
+		pools[1],
+		kind
 	)
-	contest.begin(false if by_red else not train_submission_defense)
+	contest.begin(false if by_red else not train_submission_defense, carry)
 
 
 func entry_in_range(slot: String, entry: Dictionary) -> bool:
@@ -629,8 +671,11 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 		return
 	if is_transitioning and pending_state != "":
 		var target: String = pending_state
+		if pending_tag != "":
+			bout_stats.completed(1 if transition_by_red else 0, pending_tag, pending_from)
 		pending_state = ""
 		pending_slot = ""
+		pending_tag = ""
 		blue_track = _pending_track
 		_enter_idle_state(target)
 
@@ -644,11 +689,22 @@ func _check_area_exit() -> void:
 		return
 	if bout.points == null:
 		return
+	if bout.points.restart_standing and not is_transitioning:
+		bout.points.restart_standing = false
+		restart_in_center(false)
+		return
 	var center: Vector2 = IbjjfAreaExit.pair_center(_pair_landmarks())
 	var restart: IbjjfAreaExit.Restart = IbjjfAreaExit.restart_for(
-		state_machine.current_state, is_transitioning, center
+		state_machine.current_state, is_transitioning, center, state_seconds
 	)
-	if restart != IbjjfAreaExit.Restart.NONE:
+	if restart == IbjjfAreaExit.Restart.SUBMISSION_EXIT:
+		bout.points.award_submission_exit(1 if submission_by_red else 0)
+		if contest != null:
+			contest.cancel()
+		bout_stats.chase_ended("cancelled")
+		submission_minigame.active = false
+		restart_in_center(false)
+	elif restart != IbjjfAreaExit.Restart.NONE:
 		restart_in_center(restart == IbjjfAreaExit.Restart.KEEP_POSITION)
 
 
@@ -664,6 +720,8 @@ func restart_in_center(keep_position: bool) -> void:
 
 
 func _enter_idle_state(new_state: String) -> void:
+	if new_state != state_machine.current_state:
+		state_seconds = 0.0
 	is_transitioning = false
 	transition_frames = 0
 	state_machine.current_state = new_state
@@ -716,14 +774,28 @@ func defense_window_open() -> bool:
 
 
 func _defense_window_frames() -> int:
-	var attack: float = (
-		(attributes_b if transition_by_red else attributes_a).transition_attack_score()
-		* (state_machine.stamina_b if transition_by_red else state_machine.stamina_a).ratio()
+	return defense_window_for(
+		attributes_b if transition_by_red else attributes_a,
+		attributes_a if transition_by_red else attributes_b,
+		(state_machine.stamina_b if transition_by_red else state_machine.stamina_a).ratio(),
+		(state_machine.stamina_a if transition_by_red else state_machine.stamina_b).ratio(),
+		pending_tag,
+		pending_from
 	)
-	var defense: float = (
-		(attributes_a if transition_by_red else attributes_b).transition_defense_score()
-		* (state_machine.stamina_a if transition_by_red else state_machine.stamina_b).ratio()
-	)
+
+
+static func defense_window_for(
+	attacker: GrapplingAttributes,
+	defender: GrapplingAttributes,
+	attacker_ratio: float,
+	defender_ratio: float,
+	tag: String,
+	from_state: String
+) -> int:
+	## Frames the defender has to block: the tag's area ratings and stamina
+	## (shared with BoutSim). Equal 50s at full stamina give 18 frames.
+	var attack: float = attacker.attack_score(tag, from_state) * attacker_ratio
+	var defense: float = defender.defense_score(tag, from_state) * defender_ratio
 	return clampi(roundi(DEFENSE_WINDOW_FRAMES + (defense - attack) * 40.0), 7, 32)
 
 
@@ -733,9 +805,14 @@ func _advance_submission(delta: float) -> void:
 		var result: String = contest.advance(
 			PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y), delta
 		)
+		bout_stats.chase_tick(
+			clampf(submission_minigame.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0), delta
+		)
 		if result == "tapout":
+			bout_stats.chase_ended("tapout")
 			_finish_submission()
 		elif result == "escape":
+			bout_stats.chase_ended("escape")
 			_trigger_action("escape", Vector2.ZERO, submission_by_red)
 			last_defense_msg = (
 				"ESCAPE! %s escaped the submission." % ("You" if submission_by_red else "Red")
@@ -763,6 +840,7 @@ func _finish_submission() -> void:
 	if clip != "" and _has_paired_clip(clip):
 		_play_paired_aligned(clip, false, false, blue_track)
 	last_defense_msg = "TAPOUT! %s won by submission." % ("Red" if submission_by_red else "Blue")
+	_close_bout_stats(1 if winner_red else 0, "submission")
 	_award_caf_points()
 
 
@@ -859,9 +937,38 @@ func end_by_decision(winner: int, kind: String) -> void:
 	finish_method = "draw" if winner < 0 else "decision"
 	if bout != null and bout.adcc != null and kind == "dq":
 		finish_method = "dq"
+	_close_bout_stats(winner, kind)
 	_award_caf_points()
 	_update_hud()
 	_ring_round(FightSfx.ROUND_END_CUE)
+
+
+func _close_bout_stats(winner: int, kind: String) -> void:
+	## Result counters (BoutStats.finish) and the IBJJF positions banked.
+	if bout != null and bout.points != null:
+		for fighter: int in range(2):
+			bout_stats.add(fighter, "positions_scored", bout.points.banked[fighter])
+	else:
+		for fighter: int in range(2):
+			for tag: String in [RouteTags.TAKEDOWN, RouteTags.SWEEP, RouteTags.BACK_TAKE, RouteTags.PASS]:
+				bout_stats.add(fighter, "positions_scored", int(bout_stats.done[fighter].get(tag, 0)))
+	var distance: bool = kind not in ["submission", "dq"]
+	bout_stats.finish(winner, kind, distance, trailed)
+
+
+func update_clutch() -> void:
+	## CLUTCH: behind on the IBJJF scoreboard with a minute or less on the clock.
+	## Also remembers who trailed (comeback wins).
+	attributes_a.clutch_active = false
+	attributes_b.clutch_active = false
+	if bout == null or bout.points == null or not bout.is_fighting():
+		return
+	var cards: Array[IbjjfScoring.Card] = bout.points.cards
+	for fighter: int in range(2):
+		if IbjjfScoring.behind(cards[fighter], cards[1 - fighter]):
+			trailed[fighter] = 1
+			if bout.time_left <= FighterTraits.CLUTCH_SECONDS:
+				(attributes_a if fighter == 0 else attributes_b).clutch_active = true
 
 
 func _award_caf_points() -> void:
@@ -909,6 +1016,8 @@ func reset_bout() -> void:
 	if ceremony != null:
 		ceremony.reset()
 	_reset_positions(true)
+	bout_stats = BoutStats.new()
+	trailed = PackedInt32Array([0, 0])
 	bout_finished = false
 	area_restarts = 0
 	interval = false
@@ -942,6 +1051,7 @@ func _reset_positions(fresh_stamina: bool) -> void:
 		state_machine.stamina_a.start_at_ceiling(starting_ceiling)
 	pending_state = ""
 	pending_slot = ""
+	pending_tag = ""
 	_enter_idle_state("NEUTRAL")
 	# A reset is a cut, not a motion: blending from a ground pose to the standing
 	# start dragged one body through the other for 0.3 s (27/11/2026).

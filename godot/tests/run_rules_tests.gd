@@ -18,6 +18,7 @@ func _run() -> void:
 	_test_margins()
 	_test_decisions()
 	_test_corner_advice()
+	_test_ufc_review()
 	await _test_bout_in_arena()
 	await _test_championship_round()
 	await _test_pause_menu()
@@ -120,6 +121,20 @@ func _test_decisions() -> void:
 	_expect(RoundJudging.decision(majority)["kind"] == "majority", "2 + even card is majority")
 	var draw: Array[PackedInt32Array] = [[29, 28], [28, 29], [28, 28]]
 	_expect(RoundJudging.decision(draw)["winner"] == -1, "1-1-even is a draw")
+
+
+func _test_ufc_review() -> void:
+	## UFC BJJ rules page (ufc.com.br, 23/06/2025), reviewed 01/12/2026.
+	var blue: RoundJudging.FighterRound = RoundJudging.FighterRound.new()
+	var red: RoundJudging.FighterRound = RoundJudging.FighterRound.new()
+	blue.takedowns = 1
+	_expect(RoundJudging.score_round(blue, red, RoundJudging.JUDGES[0]) == PackedInt32Array([10, 9]), "a takedown wins a quiet round 10-9")
+	blue.deductions = 1
+	_expect(RoundJudging.score_round(blue, red, RoundJudging.JUDGES[0]) == PackedInt32Array([9, 9]), "a referee's point deduction comes off that round's card")
+	var mount: RoundJudging.FighterRound = RoundJudging.FighterRound.new()
+	mount.advances = 1
+	_expect(mount.actions() == 1, "mount and back taken count as offense toward a finish")
+	_expect(not BoutDirector.dominant_control("GROUND_OPENGUARDCLINCH") and BoutDirector.dominant_control("GROUND_SIDECTRL"), "sitting in a guard is not control; side control is")
 
 
 func _test_corner_advice() -> void:

@@ -1,14 +1,25 @@
 class_name CareerRatingsModal
 extends CareerModal
-## ALL RATINGS (TRAINING > DRILL FOCUS, career UI v2): the 13 ratings of the
-## created fighter (the same ones Create a Fighter shows), ✕ buys +1 with the
-## skill points earned in bouts and drills, at the progressive CAF price; and the archetype's signature techniques.
+## ALL RATINGS (TRAINING > DRILL FOCUS): the 13 ratings of the created fighter
+## as the same segmented columns as the New Career build (CafRatingColumns,
+## operator 30/11/2026: "essa tela tem que mudar também pra se adequar àquela
+## de criar a build ... tire esses tooltips"). Yellow is the starting level,
+## green what training already bought, grey the room to the cap, white the
+## cap. ◀ ▶ choose a column, ✕ buys +1 at the progressive CAF price shown in
+## the bar under the columns, ○ closes. No technique list; the corner shows
+## how many traits are equipped (TRAINING > TRAITS). A purchase can unlock a
+## trait level that was waiting for the rating (CafProfile.refresh_trait_levels).
 ## Example: hub.open_modal(CareerRatingsModal.create(hub))
 
-const ROW_SIZE: Vector2 = Vector2(560.0, 46.0)
+const COLUMNS_SIZE: Vector2 = Vector2(1196.0, 440.0)
 
-var rating_buttons: Array[Button] = []
+var columns: CafRatingColumns
 var points_label: Label
+var trait_name: Label
+var selected_name: Label
+var selected_value: Label
+var selected_price: Label
+var selected: int = 0
 
 
 static func create(owner_hub: CareerHub) -> CareerRatingsModal:
@@ -17,71 +28,115 @@ static func create(owner_hub: CareerHub) -> CareerRatingsModal:
 	return modal
 
 
+static func keys() -> PackedStringArray:
+	## Column order, left to right (the same as the build).
+	var out: PackedStringArray = []
+	for group: Array in CafRatingColumns.groups():
+		out.append_array(group[1])
+	return out
+
+
 func build() -> void:
-	points_label = CareerFifa.text("", 22, CareerStyle.GREEN, true)
-	body.add_child(points_label)
-	var columns: HBoxContainer = CareerStyle.hbox(24)
+	var top: HBoxContainer = CareerStyle.hbox(18)
+	body.add_child(top)
+	points_label = CareerFifa.text("", 26, CareerStyle.GREEN, true)
+	points_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(points_label)
+	trait_name = CareerFifa.text("", 20, CareerStyle.TEXT, true)
+	top.add_child(trait_name)
+	columns = CafRatingColumns.new()
+	columns.custom_minimum_size = COLUMNS_SIZE
 	body.add_child(columns)
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 8)
-	columns.add_child(grid)
-	for key: String in CafEditRows.rating_keys():
-		grid.add_child(_rating(key))
-	body.add_child(_techniques())
-	body.add_child(CareerFifa.pad_prompt(["✕ BUY +1 ATTRIBUTE", "○ CLOSE"], 17))
+	var bar: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.03, 0.045, 0.9)
+	style.border_width_left = UiFocus.BORDER
+	style.border_color = UiFocus.COLOR
+	style.content_margin_left = 20.0
+	style.content_margin_right = 20.0
+	style.content_margin_top = 8.0
+	style.content_margin_bottom = 8.0
+	bar.add_theme_stylebox_override("panel", style)
+	body.add_child(bar)
+	var line: HBoxContainer = CareerStyle.hbox(24)
+	bar.add_child(line)
+	selected_name = CareerFifa.text("", 26, Color.WHITE, true)
+	selected_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(selected_name)
+	selected_value = CareerFifa.text("", 26, CafRatingColumns.LEVEL, true)
+	line.add_child(selected_value)
+	selected_price = CareerFifa.text("", 26, CareerStyle.GREEN, true)
+	line.add_child(selected_price)
+	body.add_child(CareerFifa.pad_prompt(["◀▶ ATTRIBUTE", "✕ BUY +1", "○ CLOSE"], 17))
 	_refresh()
 
 
-func _rating(key: String) -> Button:
-	var button: Button = CareerFifa.card(ROW_SIZE)
-	var line: HBoxContainer = CareerStyle.hbox(10)
-	line.position = Vector2(14.0, 6.0)
-	line.size = ROW_SIZE - Vector2(28.0, 12.0)
-	button.add_child(line)
-	var name: Label = CareerFifa.text(CafEditRows.rating_label(key), 18, CareerStyle.TEXT, true)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(name)
-	var value: Label = CareerFifa.text("", 18, CareerStyle.GREEN, true)
-	value.name = "Value"
-	line.add_child(value)
-	CareerStyle.ignore_mouse(button)
-	button.set_meta("rating", key)
-	button.pressed.connect(_buy.bind(key, rating_buttons.size()))
-	rating_buttons.append(button)
-	return button
+func focus_default() -> void:
+	## Columns are driven by ◀ ▶ / ✕ in _unhandled_input; nothing to focus.
+	get_viewport().gui_release_focus()
 
 
-func _techniques() -> Control:
-	var profile: CafProfile = hub.session.profile
-	var box: VBoxContainer = CareerStyle.vbox(4)
-	box.add_child(CareerFifa.text("SIGNATURE TECHNIQUES · %s" % profile.archetype().display_name().to_upper(), 18, CareerStyle.BLUE.lightened(0.3), true))
-	var names: PackedStringArray = []
-	for technique: Array in profile.archetype().signature_levels(6):
-		names.append("%s (LV %d)" % [str(technique[0]).to_upper(), int(technique[1])])
-	box.add_child(CareerFifa.wrap("  ·  ".join(names), 15, CareerStyle.MUTED, 1180.0))
-	return box
+func select(index: int) -> void:
+	selected = posmod(index, keys().size())
+	_refresh()
+
+
+func selected_key() -> String:
+	return keys()[selected]
+
+
+func buy_selected() -> bool:
+	## ✕: +1 on the chosen rating when the fighter can pay and is below the cap.
+	if not hub.session.profile.upgrade(selected_key()):
+		return false
+	hub.session.profile.refresh_trait_levels()
+	hub.session.save()
+	_refresh()
+	return true
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if hub == null or hub.modals.is_empty() or hub.modals[hub.modals.size() - 1] != self:
+		return
+	if event.is_action_pressed(&"ui_left", true):
+		select(selected - 1)
+	elif event.is_action_pressed(&"ui_right", true):
+		select(selected + 1)
+	elif event.is_action_pressed(&"ui_accept"):
+		buy_selected()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func trained(profile: CafProfile) -> Dictionary:
+	## The ratings before training: what the columns draw green is what SP bought.
+	var current: Dictionary = profile.ratings()
+	var out: Dictionary = {}
+	for key: String in current:
+		out[key] = maxi(int(current[key]) - int(profile.upgrades.get(key, 0)), 1)
+	return out
 
 
 func _refresh() -> void:
 	var profile: CafProfile = hub.session.profile
 	points_label.text = "AVAILABLE: %d SKILL POINTS" % profile.skill_points
-	if profile.badge != GrapplingAttributes.Badge.NONE:
-		points_label.text += "    ·    " + CafEditRows.badge_effect(profile.badge)
-	var ratings: Dictionary = profile.ratings()
-	for button: Button in rating_buttons:
-		var key: String = str(button.get_meta("rating"))
-		var current: int = int(ratings[key])
-		var value: Label = button.find_child("Value", true, false) as Label
-		var cap: int = profile.rating_cap(key)
-		var price: String = "%d SP" % profile.next_upgrade_cost(key) if current < cap else "MAX"
-		value.text = "%d / %d   ·   %s" % [current, cap, price]
-
-
-func _buy(key: String, index: int) -> void:
-	if not hub.session.profile.upgrade(key):
-		return
-	hub.session.save()
-	_refresh()
-	rating_buttons[index].grab_focus()
+	trait_name.text = "TRAITS  %d / %d EQUIPPED" % [profile.equipped.size(), hub.session.state.trait_slots()]
+	var caps: Dictionary = {}
+	for key: String in keys():
+		caps[key] = profile.rating_cap(key)
+	columns.selected = selected_key()
+	columns.show_ratings(profile.ratings(), trained(profile), caps)
+	var key: String = selected_key()
+	var current: int = int(profile.ratings()[key])
+	selected_name.text = CafEditRows.rating_label(key)
+	selected_value.text = "%d / %d" % [current, profile.rating_cap(key)]
+	if current >= profile.rating_cap(key):
+		selected_price.text = "MAX"
+		selected_price.add_theme_color_override("font_color", CareerStyle.MUTED)
+	else:
+		var price: int = profile.next_upgrade_cost(key)
+		selected_price.text = "+1  ·  %d SP" % price
+		selected_price.add_theme_color_override(
+			"font_color", CareerStyle.GREEN if profile.skill_points >= price else CafRatingColumns.LOSS
+		)
