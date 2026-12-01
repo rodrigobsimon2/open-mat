@@ -19,21 +19,18 @@ const CELLS_PER_SECOND: float = 14.0
 const CM_PER_SECOND: float = 16.0
 const REPEAT_DELAY_SEC: float = 0.35
 const REPEAT_EVERY_SEC: float = 0.07
-const WEIGHT_DOWN: StringName = &"caf_weight_down"
-const WEIGHT_UP: StringName = &"caf_weight_up"
-const ARCHETYPE_NEXT: StringName = &"caf_archetype_next"
 const KEYBOARD: StringName = &"caf_keyboard"
-const CLASS_PREV: StringName = &"caf_class_prev"
-const CLASS_NEXT: StringName = &"caf_class_next"
 const SELECT_PREV: StringName = &"caf_select_prev"
 const SELECT_NEXT: StringName = &"caf_select_next"
 const UPGRADE: StringName = &"caf_upgrade"
 const REFUND: StringName = &"caf_refund"
 const NAME_ROWS: PackedStringArray = ["first_name", "last_name", "nickname"]
-const CATEGORY_VIEWS: Dictionary = {
-	"BASIC INFORMATION": "abilities", "FIGHTER ABILITIES": "abilities", "PHYSICAL APPEARANCE": "physique", "GEAR": "gear"
-}
+const CATEGORY_VIEWS: Dictionary = {"BASIC INFORMATION": "abilities", "GEAR": "gear", "CAREER BUILD": "abilities"}
 
+## New Career supplies its unsaved draft. Standalone CAF edits identity and appearance.
+var build_setup: bool = false
+var profile_path: String = CafProfile.SAVE_PATH
+var categories: PackedStringArray = CafEditRows.CATEGORIES
 var profile: CafProfile
 var preview: CafPreview
 var preview_rig: FighterRig
@@ -48,12 +45,6 @@ var keyboard: OnScreenKeyboard
 ## -1 = the category column; otherwise the open category (CafEditRows.CATEGORIES).
 var category: int = -1
 var cursor: int = 0
-## Readouts kept as properties for callers of the previous screen.
-var height_label: Label
-var weight_label: Label
-var archetype_label: Label
-var signature_labels: Array[Label] = []
-var _session_upgrades: Dictionary = {}
 var _cell_accumulator: Vector2 = Vector2.ZERO
 var _height_accumulator: float = 0.0
 var _shape_dirty: bool = true
@@ -65,45 +56,31 @@ var _held_for: float = 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	PauseMenu.ensure_pad_buttons()
-	_ensure_weight_actions()
-	profile = CafProfile.load_saved()
+	_ensure_pad_actions()
+	if profile == null:
+		profile = CafProfile.load_saved(profile_path)
 	if profile == null:
 		profile = CafProfile.new()
+	if build_setup:
+		categories = PackedStringArray(["CAREER BUILD"])
+		category = 0
 	_build_backdrop()
 	preview = CafPreview.create(self, profile, Rect2(640.0, 70.0, 680.0, 910.0))
 	preview_rig = preview.rig
 	_dressed_appearance = _appearance_key()
 	_build_columns()
-	_build_name_fields()
+	if not build_setup:
+		_build_name_fields()
 	_build_bars()
 	_refresh()
 
 
-static func _ensure_weight_actions() -> void:
-	## Pad bindings of the screen (and the keys the previous screen had).
+static func _ensure_pad_actions() -> void:
 	var bindings: Array = [
-		[WEIGHT_DOWN, JOY_BUTTON_LEFT_SHOULDER, KEY_Q],
-		[WEIGHT_UP, JOY_BUTTON_RIGHT_SHOULDER, KEY_E],
-		[ARCHETYPE_NEXT, JOY_BUTTON_Y, KEY_R],
-		[SELECT_PREV, JOY_BUTTON_DPAD_UP, KEY_I],
-		[SELECT_NEXT, JOY_BUTTON_DPAD_DOWN, KEY_K],
-		[UPGRADE, JOY_BUTTON_DPAD_RIGHT, KEY_L],
-		[REFUND, JOY_BUTTON_DPAD_LEFT, KEY_J],
-		[KEYBOARD, JOY_BUTTON_X, KEY_TAB],
+		[SELECT_PREV, JOY_BUTTON_DPAD_UP], [SELECT_NEXT, JOY_BUTTON_DPAD_DOWN],
+		[UPGRADE, JOY_BUTTON_DPAD_RIGHT], [REFUND, JOY_BUTTON_DPAD_LEFT],
+		[KEYBOARD, JOY_BUTTON_X],
 	]
-	for pair: Array in [[CLASS_PREV, JOY_AXIS_TRIGGER_LEFT, KEY_Z], [CLASS_NEXT, JOY_AXIS_TRIGGER_RIGHT, KEY_C]]:
-		var trigger_action: StringName = pair[0]
-		if InputMap.has_action(trigger_action):
-			continue
-		InputMap.add_action(trigger_action, 0.5)
-		var trigger: InputEventJoypadMotion = InputEventJoypadMotion.new()
-		trigger.axis = pair[1]
-		trigger.axis_value = 1.0
-		trigger.device = -1
-		InputMap.action_add_event(trigger_action, trigger)
-		var trigger_key: InputEventKey = InputEventKey.new()
-		trigger_key.physical_keycode = pair[2]
-		InputMap.action_add_event(trigger_action, trigger_key)
 	for pair: Array in bindings:
 		var action: StringName = pair[0]
 		if InputMap.has_action(action):
@@ -113,9 +90,6 @@ static func _ensure_weight_actions() -> void:
 		pad.button_index = pair[1]
 		pad.device = -1
 		InputMap.action_add_event(action, pad)
-		var key: InputEventKey = InputEventKey.new()
-		key.physical_keycode = pair[2]
-		InputMap.action_add_event(action, key)
 
 
 func _build_backdrop() -> void:
@@ -141,10 +115,6 @@ func _build_columns() -> void:
 	detail = CafDetailPanel.new()
 	detail.position = Vector2(1920.0 - CafDetailPanel.WIDTH - 72.0, 420.0)
 	add_child(detail)
-	height_label = detail.height_label
-	weight_label = detail.weight_label
-	archetype_label = detail.archetype_label
-	signature_labels = detail.signature_labels
 
 
 func _build_name_fields() -> void:
@@ -167,7 +137,7 @@ static func _line_edit(parent: Control, value: String, max_length: int) -> LineE
 
 func _build_bars() -> void:
 	var header: BroadcastPanel = TitlePresentation._make_bar(
-		"OPEN MAT 26  ·  CREATE A FIGHTER", 760.0, BroadcastStyle.RED
+		"NEW CAREER  ·  FIGHTER BUILD" if build_setup else "OPEN MAT 26  ·  CREATE A FIGHTER", 760.0, BroadcastStyle.RED
 	)
 	header.position = Vector2(72.0, 56.0)
 	add_child(header)
@@ -230,14 +200,14 @@ func selected_row() -> String:
 	## The row under the cursor ("" in the category column).
 	if category < 0:
 		return ""
-	var list: PackedStringArray = CafEditRows.rows(CafEditRows.CATEGORIES[category])
+	var list: PackedStringArray = CafEditRows.rows(categories[category])
 	return list[clampi(cursor, 0, list.size() - 1)] if not list.is_empty() else ""
 
 
 func open_category(index: int) -> void:
 	category = index
 	cursor = 0
-	if CafEditRows.CATEGORIES[index] == "FINISHED":
+	if categories[index] == "FINISHED":
 		close(true)
 		return
 	_refresh()
@@ -245,7 +215,7 @@ func open_category(index: int) -> void:
 
 func back() -> void:
 	## ○: from a category to the column; from the column out of the screen.
-	if category < 0:
+	if category < 0 or build_setup:
 		close(false)
 		return
 	cursor = category
@@ -255,9 +225,9 @@ func back() -> void:
 
 func move_cursor(step: int) -> void:
 	var count: int = (
-		CafEditRows.CATEGORIES.size()
+		categories.size()
 		if category < 0
-		else CafEditRows.rows(CafEditRows.CATEGORIES[category]).size()
+		else CafEditRows.rows(categories[category]).size()
 	)
 	cursor = posmod(cursor + step, count)
 	_refresh()
@@ -266,8 +236,6 @@ func move_cursor(step: int) -> void:
 func change_row(step: int) -> bool:
 	## ◀ ▶ on the selected row.
 	var row: String = selected_row()
-	if row.begins_with("rating:"):
-		return upgrade_rating(row.trim_prefix("rating:")) if step > 0 else refund_rating(row.trim_prefix("rating:"))
 	if not CafEditRows.change(profile, row, step):
 		return false
 	_shape_dirty = true
@@ -276,15 +244,12 @@ func change_row(step: int) -> bool:
 
 
 func activate_row() -> void:
-	## ✕ on a row: names open the keyboard on that field, ratings are bought,
-	## and cyclable rows (style, weight class, country, face, hair) step forward.
+	## Open the name keyboard, accept the build, or advance the selected option.
 	var row: String = selected_row()
 	if row in NAME_ROWS:
 		open_keyboard(NAME_ROWS.find(row))
-	elif row == "save":
+	elif row in ["save", "continue"]:
 		close(true)
-	elif row.begins_with("rating:"):
-		upgrade_rating(row.trim_prefix("rating:"))
 	elif CafEditRows.steps(row):
 		change_row(1)
 
@@ -333,42 +298,6 @@ func change_height(cm: float) -> void:
 		_refresh()
 
 
-func change_weight(lbs: int) -> void:
-	profile.change_weight(lbs)
-	_refresh()
-
-
-func change_weight_class(step: int) -> void:
-	profile.change_weight_class(step)
-	_refresh()
-
-
-func change_archetype(step: int) -> void:
-	profile.cycle_archetype(step)
-	_refresh()
-
-
-static func rating_keys() -> PackedStringArray:
-	return CafEditRows.rating_keys()
-
-
-func upgrade_rating(key: String) -> bool:
-	if not profile.upgrade(key):
-		return false
-	_session_upgrades[key] = int(_session_upgrades.get(key, 0)) + 1
-	_refresh()
-	return true
-
-
-func refund_rating(key: String) -> bool:
-	## Only purchases made on this visit can be undone (○ out of the screen discards them).
-	if int(_session_upgrades.get(key, 0)) <= 0 or not profile.refund(key):
-		return false
-	_session_upgrades[key] = int(_session_upgrades[key]) - 1
-	_refresh()
-	return true
-
-
 func _appearance_key() -> String:
 	return var_to_str(profile.appearance()) + profile.character()
 
@@ -380,7 +309,7 @@ func redress_preview() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _typing():
+	if _typing() or not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
 		return
 	if event.is_action_pressed(SELECT_PREV, true):
 		move_cursor(-1)
@@ -390,18 +319,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		change_row(1)
 	elif event.is_action_pressed(REFUND, true) and category >= 0:
 		change_row(-1)
-	elif event.is_action_pressed(KEYBOARD):
+	elif not build_setup and event.is_action_pressed(KEYBOARD):
 		open_keyboard()
-	elif event.is_action_pressed(WEIGHT_DOWN, true):
-		change_weight(-1)
-	elif event.is_action_pressed(WEIGHT_UP, true):
-		change_weight(1)
-	elif event.is_action_pressed(CLASS_PREV):
-		change_weight_class(-1)
-	elif event.is_action_pressed(CLASS_NEXT):
-		change_weight_class(1)
-	elif event.is_action_pressed(ARCHETYPE_NEXT):
-		change_archetype(1)
 	elif event.is_action_pressed(&"ui_accept"):
 		if category < 0:
 			open_category(cursor)
@@ -415,9 +334,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func close(save: bool) -> void:
-	if save:
+	if save and not build_setup:
 		_collect_text()
-		profile.save()
+		var error: Error = profile.save(profile_path)
+		if error != OK:
+			PadGlyphs.set_text(footer_label, "COULD NOT SAVE FIGHTER  ·  %s" % error_string(error))
+			return
 	closed.emit(save)
 	queue_free()
 
@@ -437,9 +359,9 @@ func _refresh() -> void:
 	_collect_text()
 	if category < 0:
 		menu_list.show_rows("CREATE A FIGHTER", CafEditRows.CATEGORIES, PackedStringArray(), cursor, false)
-		detail.show_view("")
+		detail.show_view("abilities")
 	else:
-		var name: String = CafEditRows.CATEGORIES[category]
+		var name: String = categories[category]
 		var rows: PackedStringArray = CafEditRows.rows(name)
 		var labels: PackedStringArray = []
 		var values: PackedStringArray = []
@@ -448,6 +370,7 @@ func _refresh() -> void:
 			values.append(CafEditRows.value(profile, row))
 		menu_list.show_rows(name, labels, values, cursor, CafEditRows.steps(selected_row()))
 		detail.show_view(String(CATEGORY_VIEWS.get(name, "")))
+	menu_list.show_distribution(selected_row() == "height_physique", profile.physique_cell)
 	detail.refresh(profile, selected_row())
 	card.refresh(profile)
 	PadGlyphs.set_text(footer_label, _prompts())
@@ -458,12 +381,11 @@ func _prompts() -> String:
 	if category < 0:
 		return "▲▼ CATEGORY      ✕ SELECT      ○ EXIT      RS TURN"
 	if row == "height_physique":
-		return "LS PHYSIQUE      RS HEIGHT      ▲▼ ITEM      ○ BACK"
+		return "LS DISTRIBUTION      RS HEIGHT      ▲▼ ITEM      ○ BACK"
 	if row in NAME_ROWS:
 		return "✕ EDIT NAME      ▲▼ ITEM      ○ BACK      RS TURN"
-	if row.begins_with("rating:"):
-		var cost: int = CafProfile.upgrade_cost(int(profile.ratings().get(row.trim_prefix("rating:"), 0)))
-		return "▶ BUY +1 (%d SP)      ◀ UNDO      %d SP LEFT      ○ BACK" % [cost, profile.skill_points]
+	if row == "continue":
+		return "✕ CONTINUE TO ORIGIN GYM      ○ BACK"
 	if row == "save":
 		return "✕ SAVE AND CONTINUE      ○ BACK"
 	return "▲▼ ITEM      ◀▶ CHANGE      ○ BACK      RS TURN"

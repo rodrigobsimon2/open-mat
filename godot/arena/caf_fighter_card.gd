@@ -54,6 +54,6 @@ func refresh(profile: CafProfile) -> void:
 	name_label.text = profile.display_name().to_upper()
 	flag_rect.texture = BroadcastStyle.flag(profile.country)
 	country_label.text = String(CafEditRows.COUNTRY_NAMES.get(profile.country, profile.country.to_upper()))
-	overall_label.text = "OVERALL %d   ·   %s   ·   %d PTS" % [
+	overall_label.text = "OVERALL %d   ·   %s   ·   %d SP" % [
 		profile.overall(), profile.record_text(), profile.skill_points
 	]

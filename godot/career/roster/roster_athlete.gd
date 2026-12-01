@@ -110,6 +110,7 @@ func to_profile() -> CafProfile:
 	## look, and every rating shifted so the overall lands on `overall`
 	## (then the JSON overrides).
 	var profile: CafProfile = CafProfile.new()
+	profile.catalog_athlete = true
 	profile.first_name = first_name()
 	profile.last_name = last_name() if " " in name else ""
 	profile.nickname = nickname

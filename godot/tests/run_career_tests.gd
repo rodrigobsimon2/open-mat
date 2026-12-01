@@ -35,6 +35,7 @@ func _run() -> void:
 	await _test_hub_screens()
 	await _test_fight_day_flow()
 	await _test_entry_and_title()
+	await _test_first_career_build()
 	print("Godot career tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -428,8 +429,16 @@ func _test_hub_screens() -> void:
 	var ratings: CareerRatingsModal = hub.modals[0] as CareerRatingsModal
 	_expect(ratings.rating_buttons.size() == 13, "13 ratings as in Create a Fighter")
 	session.profile.skill_points = 20
-	ratings.rating_buttons[0].pressed.emit()
-	_expect(session.profile.skill_points < 20, "✕ on a rating spends skill points")
+	var first_rating: Button = ratings.rating_buttons[0]
+	var key: String = str(first_rating.get_meta("rating"))
+	var price: int = session.profile.next_upgrade_cost(key)
+	first_rating.pressed.emit()
+	_expect(session.profile.skill_points == 20 - price, "✕ charges the quoted SP price")
+	var value_label: Label = first_rating.find_child("Value", true, false) as Label
+	var quote: String = "%d / %d   ·   %d SP" % [
+		session.profile.ratings()[key], session.profile.rating_cap(key), session.profile.next_upgrade_cost(key)
+	]
+	_expect(value_label.text == quote, "career refreshes the rating, ceiling and next price")
 	ratings.close()
 	training.hype_tile.pressed.emit()
 	var directory: CareerGymModal = hub.modals[0] as CareerGymModal
@@ -621,16 +630,75 @@ func _test_entry_and_title() -> void:
 	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_CAREER] == "CAREER MODE", "main menu has CAREER MODE")
 	var entry: CareerEntry = CareerEntry.new()
 	entry.save_path = SAVE
+	entry.profile_path = FIGHTER
 	root.add_child(entry)
 	await process_frame
 	_expect(entry.menu_buttons.size() == 3 and "CONTINUE" in entry.menu_buttons[0].text, "a save offers CONTINUE")
-	entry.show_origin()
-	_expect(entry.origin_page.visible and entry.start_button.has_focus(), "origin gym select")
-	entry.queue_free()
+	var original: CafProfile = CafProfile.new()
+	original.first_name = "Alex"
+	original.save(FIGHTER)
+	entry._new_career()
+	entry.create_a_fighter.change_row(1)
+	entry.create_a_fighter.back()
+	_expect(entry.menu_page.visible and CafProfile.load_saved(FIGHTER).archetype_id == original.archetype_id, "cancel discards the build draft")
+	entry._new_career()
+	var build: CreateAFighter = entry.create_a_fighter
+	_expect(build.build_setup and build.selected_row() == "style", "New Career opens the build with a saved CAF")
+	build.change_row(1)
+	build.move_cursor(1)
+	build.change_row(1)
+	_expect(entry.draft.weight_lbs == 170 and entry.draft.archetype_id == "clinch", "build edits division and style")
+	build.move_cursor(2)
+	build.change_row(8)
+	build.move_cursor(1)
+	build.move_physique(Vector2(4, -8))
 	await process_frame
-	var continued: CareerSession = CareerSession.continue_saved(SAVE)
+	await process_frame
+	_expect(build.menu_list.physique_grid.visible, "distribution opens the body grid")
+	_expect(build.menu_list.get_rect().end.y <= 990 and build.detail.get_rect().end.y <= 990, "grid, ratings and badge stay above the controller prompts")
+	_expect(entry.draft.height_cm == 193 and entry.draft.physique_cell == Vector2i(24, 12), "height and distribution are editable")
+	var mods: Dictionary = entry.draft.build_modifiers()
+	_expect(mods["bottom_offense"] == 1 and mods["top_offense"] == 1 and mods["strength"] == 1, "measurements affect the chosen archetype")
+	_expect(entry.draft.rating_cap("strength") == int(entry.draft.archetype().rating_caps()["strength"]) + 1, "build affects career ceilings")
+	_expect(build.detail.rating_rows.size() == 13 and "SP" in build.detail.price_rows["strength"].text, "build previews ratings, ceilings and next costs")
+	_expect(CafProfile.load_saved(FIGHTER).height_cm == original.height_cm, "draft leaves saved career untouched")
+	_expect(build.menu_list.build_guide.visible and "+1" in build.detail.cap_rows["strength"].text, "body guide and signed cap delta are visible")
+	_expect("-1" in build.detail.cap_rows["cardio"].text, "cardio loss is visible beside its ceiling")
+	build.move_cursor(1)
+	build.change_row(-1)
+	_expect(build.selected_row() == "badge" and entry.draft.badge == GrapplingAttributes.Badge.FINISHER, "left wraps to the submission badge")
+	_expect("25%" in build.detail.badge_label.text, "selected badge describes its combat effect")
+	build.move_cursor(1)
+	build.activate_row()
+	_expect(entry.origin_page.visible and entry.start_button.has_focus(), "origin gym select")
+	var hub: CareerHub = entry.start_career()
+	await process_frame
+	hub.queue_free()
+	await process_frame
+	var continued: CareerSession = CareerSession.continue_saved(SAVE, FIGHTER)
+	_expect(continued.profile.build_attributes().badge == GrapplingAttributes.Badge.FINISHER, "saved selection reaches the battle attributes")
+	_expect(continued.profile.height_cm == 193 and continued.profile.career_build, "Continue restores confirmed build")
+	_expect(continued.profile.first_name == "Alex" and continued.profile.archetype_id == "clinch", "identity and style survive confirmation")
 	_expect(continued != null and continued.state.week >= 1, "CONTINUE reloads the career")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(FIGHTER))
+
+
+func _test_first_career_build() -> void:
+	var entry: CareerEntry = CareerEntry.new()
+	entry.save_path = SAVE
+	entry.profile_path = FIGHTER
+	root.add_child(entry)
+	entry._new_career()
+	_expect(not entry.create_a_fighter.build_setup, "first career opens the identity editor")
+	entry.create_a_fighter.first_name_edit.text = "Sam"
+	entry.create_a_fighter.close(true)
+	_expect(entry.create_a_fighter.build_setup and entry.draft.first_name == "Sam", "saving initial identity opens the build")
+	entry.create_a_fighter.change_row(1)
+	entry.create_a_fighter.back()
+	_expect(not CafProfile.load_saved(FIGHTER).career_build, "cancelling keeps the identity without committing a build")
+	entry.queue_free()
+	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(FIGHTER))
 
 

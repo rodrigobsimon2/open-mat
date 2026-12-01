@@ -35,14 +35,15 @@ static func start_new(fighter: CafProfile, origin_gym: String = CareerCatalog.OR
 	return session
 
 
-static func continue_saved(path: String = CareerState.SAVE_PATH) -> CareerSession:
+static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: String = CafProfile.SAVE_PATH) -> CareerSession:
 	var saved: CareerState = CareerState.load_saved(path)
 	if saved == null:
 		return null
 	var session: CareerSession = CareerSession.new()
 	session.state = saved
 	session.save_path = path
-	session.profile = CafProfile.load_saved()
+	session.profile_path = fighter_path
+	session.profile = CafProfile.load_saved(fighter_path)
 	if session.profile == null:
 		session.profile = CafProfile.new()
 	if not session.profile.display_name().is_empty():

@@ -37,12 +37,8 @@ const GEAR_KEYS: PackedStringArray = ["rashguard", "trunks"]
 const GEAR_CHANNELS: PackedStringArray = ["hue", "saturation", "brightness"]
 const DEFAULT_RASHGUARD_HSV: Vector3 = Vector3(217.5, 78.04878, 82.0)
 const DEFAULT_TRUNKS_HSV: Vector3 = Vector3(217.5, 78.04878, 45.1)
-## Skill points per bout (Open Mat design): every bout pays, winning and
-## finishing pay more. Upgrade cost grows at the original 70/80/90 rating badges.
-## Overall went up too easily (operator, 30/11/2026: "dificulte mais o ganho
-## de SP"): a bout pays 1 + 2 for a win + 1 for a submission win (was 3/2/1)
-## and +1 on a rating costs 2 SP below 60, then one more every 5 rating
-## points (60: 3, 70: 5, 80: 7, 90: 9; was 1 below 70 and 2/3/4 above).
+## Each bout pays 1 SP, plus 2 for a win and 1 for a submission win.
+## Purchase price combines the current rating tier and prior upgrades in that rating.
 const POINTS_PER_BOUT: int = 1
 const POINTS_PER_WIN: int = 2
 const POINTS_PER_SUBMISSION_WIN: int = 1
@@ -100,6 +96,13 @@ var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
 ## Career progression: points earned per bout, spent +1 at a time on a rating.
 var skill_points: int = 0
 var upgrades: Dictionary = {}
+## Catalog athletes have authored match ratings independent of CAF progression.
+var catalog_athlete: bool = false
+## Existing careers retain their saved balance until a new build is confirmed.
+var career_build: bool = false
+var badge: GrapplingAttributes.Badge = GrapplingAttributes.Badge.NONE
+## Receipts belong to this visit. Loading a profile starts a fresh undo history.
+var _purchase_prices: Dictionary[String, Array] = {}
 var wins: int = 0
 var losses: int = 0
 var draws: int = 0
@@ -196,11 +199,32 @@ func cycle_archetype(step: int) -> void:
 	archetype_id = all_ids[posmod(all_ids.find(archetype_id) + step, all_ids.size())]
 
 
-func ratings() -> Dictionary:
-	## Archetype starting ratings + spent upgrades, capped at 99.
-	var out: Dictionary = archetype().base_ratings(physique_x())
+func build_modifiers() -> Dictionary[String, int]:
+	## Open Mat trade-offs relative to 155 lb / 185 cm and a centered physique grid.
+	if not career_build:
+		return {}
+	var mass: int = roundi(clampf((weight_lbs - 155.0) / 20.0, -3.0, 5.0))
+	var reach: int = roundi((height_cm - 185.0) / 8.0)
+	var distribution: int = roundi((physique_y() - 50.0) / 16.0)
+	return {
+		"strength": mass, "cardio": -mass, "bottom_offense": reach,
+		"takedown_defense": -reach, "top_offense": distribution,
+		"bottom_defense": -distribution,
+	}
+
+
+func ratings(neutral_body: bool = false) -> Dictionary:
+	## Investments persist when editing the style. Its ceilings apply immediately.
+	var style: CafArchetype = archetype()
+	var out: Dictionary = style.base_ratings(50.0 if neutral_body else physique_x())
+	var caps: Dictionary = {} if catalog_athlete else style.rating_caps()
+	var modifiers: Dictionary[String, int] = {}
+	if not neutral_body:
+		modifiers = build_modifiers()
 	for key: String in out:
-		out[key] = mini(int(out[key]) + int(upgrades.get(key, 0)), CafArchetype.RATING_MAX)
+		var modifier: int = modifiers.get(key, 0)
+		var cap: int = _build_cap(int(caps.get(key, CafArchetype.RATING_MAX)), modifier)
+		out[key] = clampi(int(out[key]) + modifier + int(upgrades.get(key, 0)), 1, cap)
 	return out
 
 
@@ -218,25 +242,48 @@ static func upgrade_cost(rating: int) -> int:
 	return UPGRADE_COST_MIN + maxi(rating - UPGRADE_COST_FROM, 0) / UPGRADE_COST_STEP
 
 
+func rating_cap(key: String) -> int:
+	## The highest playable rating for this style, e.g. wrestler submission offense is 69.
+	if catalog_athlete:
+		return CafArchetype.RATING_MAX
+	var cap: int = int(archetype().rating_caps().get(key, 0))
+	var modifier: int = build_modifiers().get(key, 0) if career_build else 0
+	return _build_cap(cap, modifier) if cap > 0 else 0
+
+
+static func _build_cap(style_cap: int, modifier: int) -> int:
+	var maximum: int = 99 if style_cap == 99 else 98
+	return clampi(style_cap + modifier, 1, maximum)
+
+
+func next_upgrade_cost(key: String) -> int:
+	## Every point already bought in this attribute adds 1 SP to its current tier price.
+	return upgrade_cost(int(ratings().get(key, 0))) + maxi(int(upgrades.get(key, 0)), 0)
+
+
 func can_upgrade(key: String) -> bool:
 	var current: int = int(ratings().get(key, CafArchetype.RATING_MAX))
-	return current < CafArchetype.RATING_MAX and skill_points >= upgrade_cost(current)
+	return current < rating_cap(key) and skill_points >= next_upgrade_cost(key)
 
 
 func upgrade(key: String) -> bool:
 	if not can_upgrade(key):
 		return false
-	skill_points -= upgrade_cost(int(ratings()[key]))
+	var price: int = next_upgrade_cost(key)
+	skill_points -= price
+	if not _purchase_prices.has(key):
+		_purchase_prices[key] = []
+	_purchase_prices[key].append(price)
 	upgrades[key] = int(upgrades.get(key, 0)) + 1
 	return true
 
 
 func refund(key: String) -> bool:
 	## Undo one upgrade bought in the current editing session.
-	if int(upgrades.get(key, 0)) <= 0:
+	if not _purchase_prices.has(key) or _purchase_prices[key].is_empty():
 		return false
 	upgrades[key] = int(upgrades[key]) - 1
-	skill_points += upgrade_cost(int(ratings()[key]))
+	skill_points += int(_purchase_prices[key].pop_back())
 	return true
 
 
@@ -260,7 +307,9 @@ func record_text() -> String:
 
 func build_attributes() -> GrapplingAttributes:
 	## Current ratings (archetype + upgrades; heavier physique = stronger, less cardio).
-	return CafArchetype.attributes_from(ratings())
+	var attributes: GrapplingAttributes = CafArchetype.attributes_from(ratings())
+	attributes.badge = badge if career_build else GrapplingAttributes.Badge.NONE
+	return attributes
 
 
 func character() -> String:
@@ -318,7 +367,8 @@ func cycle_appearance(key: String, step: int) -> void:
 
 
 func apply_to(rig: FighterRig) -> int:
-	return CafPhysique.apply(rig, physique_x(), physique_y(), height_cm)
+	var weight_shift: float = (weight_lbs - 155.0) * 0.2 if career_build else 0.0
+	return CafPhysique.apply(rig, clampf(physique_x() + weight_shift, 0.0, 100.0), physique_y(), height_cm)
 
 
 func to_dict() -> Dictionary:
@@ -331,6 +381,8 @@ func to_dict() -> Dictionary:
 		"weight_lbs": weight_lbs,
 		"physique_cell": [physique_cell.x, physique_cell.y],
 		"archetype": archetype_id,
+		"career_build": career_build,
+		"badge": badge,
 		"face": face,
 		"skin_shade": skin_shade,
 		"hair_color": hair_color,
@@ -352,6 +404,10 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.height_cm = int(data.get("height_cm", profile.height_cm))
 	profile.weight_lbs = int(data.get("weight_lbs", profile.weight_lbs))
 	profile.archetype_id = String(data.get("archetype", profile.archetype_id))
+	profile.career_build = bool(data.get("career_build", false))
+	var saved_badge: int = int(data.get("badge", 0))
+	if profile.career_build and saved_badge in GrapplingAttributes.Badge.values():
+		profile.badge = saved_badge as GrapplingAttributes.Badge
 	profile.face = int(data.get("face", profile.face))
 	profile.skin_shade = int(data.get("skin_shade", profile.skin_shade))
 	profile.hair_color = int(data.get("hair_color", profile.hair_color))

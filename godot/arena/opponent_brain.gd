@@ -100,6 +100,8 @@ func block_chance(
 	)
 	if reaction <= 10:
 		rate *= 1.5 if level >= 3 and reaction <= 4 else 1.2
+	# Open Mat balance: a 40-point positional edge doubles the fresh block rate.
+	rate = minf(100.0, rate * pow(2.0, (defense - offense) / 40.0))
 	rate *= lerpf(TIRED_BLOCK_SCALE, 1.0, clampf(defender_ratio, 0.0, 1.0))
 	return clampf(rate, 0.0, 100.0) / 100.0
 

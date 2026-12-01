@@ -14,6 +14,8 @@ func _init() -> void:
 	_test_transition_scores()
 	_test_conditioning()
 	_test_effort_costs()
+	_test_fight_badges()
+	_test_positional_efficiency()
 	_test_recovery_and_drain()
 	_test_two_tier_integration()
 	_test_original_round_stamina()
@@ -121,6 +123,51 @@ func _test_conditioning() -> void:
 	_expect(is_equal_approx(ratings.endurance_factor(), 1.25), "maximum endurance remains finite")
 
 
+func _test_fight_badges() -> void:
+	var fighter: CafProfile = CafProfile.new()
+	fighter.career_build = true
+	var base: GrapplingAttributes = fighter.build_attributes()
+	for badge: GrapplingAttributes.Badge in GrapplingAttributes.Badge.values():
+		fighter.badge = badge
+		var attrs: GrapplingAttributes = fighter.build_attributes()
+		var move: float = 0.75 if badge == GrapplingAttributes.Badge.SCRAMBLER else 1.0
+		var block: float = 0.75 if badge == GrapplingAttributes.Badge.FRAMING else 1.0
+		var sub: float = 0.75 if badge == GrapplingAttributes.Badge.FINISHER else 1.0
+		_expect(
+			is_equal_approx(EFFORT.transition_cost(attrs), EFFORT.transition_cost(base) * move),
+			"badge move cost"
+		)
+		_expect(
+			is_equal_approx(EFFORT.defense_cost(attrs), EFFORT.defense_cost(base) * block),
+			"badge block cost"
+		)
+		_expect(
+			is_equal_approx(
+				EFFORT.submission_drain_rate(attrs, true),
+				EFFORT.submission_drain_rate(base, true) * sub
+			),
+			"badge attack drain"
+		)
+		_expect(
+			is_equal_approx(
+				EFFORT.submission_drain_rate(attrs, false),
+				EFFORT.submission_drain_rate(base, false)
+			),
+			"submission defense keeps its cost"
+		)
+	_expect(
+		CafProfile.from_dict({}).badge == GrapplingAttributes.Badge.NONE,
+		"legacy saves have no badge"
+	)
+	_expect(
+		(
+			CafProfile.from_dict({"career_build": true, "badge": 42}).badge
+			== GrapplingAttributes.Badge.NONE
+		),
+		"unknown badges fall back to none"
+	)
+
+
 func _test_effort_costs() -> void:
 	var ratings: GrapplingAttributes = ATTRIBUTES.new()
 	_expect(is_equal_approx(EFFORT.transition_cost(ratings), 5.0), "neutral transition cost")
@@ -131,16 +178,25 @@ func _test_effort_costs() -> void:
 	ratings.fight_iq = 100.0
 	ratings.grappling_offense = 100.0
 	_expect(
-		is_equal_approx(EFFORT.transition_cost(ratings), 3.75), "efficient transitions spend less"
+		is_equal_approx(EFFORT.transition_cost(ratings), 2.0), "efficient transitions spend less"
 	)
 	ratings.grappling_defense = 100.0
 	ratings.strength = 100.0
-	_expect(is_equal_approx(EFFORT.defense_cost(ratings), 3.0), "efficient defense spends less")
+	_expect(is_equal_approx(EFFORT.defense_cost(ratings), 1.6), "efficient defense spends less")
 	_expect(
 		is_equal_approx(EFFORT.max_stamina_drain_ratio(ratings, 0.008), 0.006),
 		"cardio reduces ceiling erosion"
 	)
 	_expect(EFFORT.max_stamina_drain_ratio(ratings, NAN) == 0.0, "nonfinite erosion is rejected")
+
+
+func _test_positional_efficiency() -> void:
+	var specialist: GrapplingAttributes = ATTRIBUTES.new()
+	specialist.grappling_offense = 80.0
+	_expect(is_equal_approx(EFFORT.transition_cost(specialist), 4.1), "passing skill saves effort")
+	_expect(is_equal_approx(EFFORT.defense_cost(specialist), 4.0), "passing skill only aids attack")
+	specialist.grappling_defense = 80.0
+	_expect(is_equal_approx(EFFORT.defense_cost(specialist), 3.28), "retention skill saves effort")
 
 
 func _test_recovery_and_drain() -> void:
@@ -160,6 +216,14 @@ func _test_recovery_and_drain() -> void:
 		is_equal_approx(EFFORT.submission_drain_rate(ratings, false), 1.4),
 		"neutral defending effort"
 	)
+	ratings.submission_offense = 90.0
+	_expect(EFFORT.submission_drain_rate(ratings, true) < 1.3, "specialist sustains the attack")
+	_expect(
+		is_equal_approx(EFFORT.submission_drain_rate(ratings, false), 1.4), "role-specific effort"
+	)
+	ratings.submission_defense = 90.0
+	_expect(EFFORT.submission_drain_rate(ratings, false) < 1.0, "specialist sustains the defense")
+	ratings.submission_defense = 50.0
 	ratings.cardio = 100.0
 	_expect(EFFORT.regeneration_rate(ratings) > 8.0, "cardio improves resting recovery")
 	_expect(EFFORT.submission_drain_rate(ratings, true) < 1.8, "cardio reduces submission fatigue")

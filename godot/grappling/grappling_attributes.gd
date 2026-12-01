@@ -3,6 +3,13 @@ extends Resource
 ## Editable no-gi ratings. Names/weights are prototype design choices, not
 ## recovered XEX attribute IDs. Stamina weighting follows REA 0x82cf3ff8.
 
+## Career picks one specialization. Integer IDs are stable in saved profiles.
+enum Badge { NONE = 0, SCRAMBLER = 1, FRAMING = 2, FINISHER = 3 }
+const BADGE_SAVING_PERCENT: int = 25
+const BADGE_COST_FACTOR: float = 1.0 - BADGE_SAVING_PERCENT / 100.0
+
+var badge: Badge = Badge.NONE
+
 @export_range(0.0, 100.0, 1.0) var strength: float = 50.0:
 	set(value):
 		strength = bounded_rating(value)

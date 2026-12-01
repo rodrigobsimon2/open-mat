@@ -2,8 +2,7 @@ class_name CareerRatingsModal
 extends CareerModal
 ## ALL RATINGS (TRAINING > DRILL FOCUS, career UI v2): the 13 ratings of the
 ## created fighter (the same ones Create a Fighter shows), ✕ buys +1 with the
-## skill points earned in bouts and drills, at the original 70/80/90 costs
-## (CafProfile.upgrade_cost); and the archetype's signature techniques.
+## skill points earned in bouts and drills, at the progressive CAF price; and the archetype's signature techniques.
 ## Example: hub.open_modal(CareerRatingsModal.create(hub))
 
 const ROW_SIZE: Vector2 = Vector2(560.0, 46.0)
@@ -68,12 +67,16 @@ func _techniques() -> Control:
 func _refresh() -> void:
 	var profile: CafProfile = hub.session.profile
 	points_label.text = "AVAILABLE: %d SKILL POINTS" % profile.skill_points
+	if profile.badge != GrapplingAttributes.Badge.NONE:
+		points_label.text += "    ·    " + CafEditRows.badge_effect(profile.badge)
 	var ratings: Dictionary = profile.ratings()
 	for button: Button in rating_buttons:
 		var key: String = str(button.get_meta("rating"))
 		var current: int = int(ratings[key])
 		var value: Label = button.find_child("Value", true, false) as Label
-		value.text = "%d   ·   +1 = %d SP" % [current, CafProfile.upgrade_cost(current)] if current < CafArchetype.RATING_MAX else "%d   ·   MAX" % current
+		var cap: int = profile.rating_cap(key)
+		var price: String = "%d SP" % profile.next_upgrade_cost(key) if current < cap else "MAX"
+		value.text = "%d / %d   ·   %s" % [current, cap, price]
 
 
 func _buy(key: String, index: int) -> void:

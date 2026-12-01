@@ -87,6 +87,7 @@ const ARCHETYPES: Array[Dictionary] = [
 	},
 ]
 
+static var _caps_by_style: Dictionary = {}
 static var _data: Dictionary = {}
 
 var definition: Dictionary
@@ -173,6 +174,19 @@ func base_ratings(physique_x: float) -> Dictionary:
 	var out: Dictionary = physical(physique_x)
 	out.merge(skills())
 	return out
+
+
+func rating_caps() -> Dictionary:
+	## Preserve the template's spread at its peak. Wrestler takedown offense reaches 99.
+	var id: String = definition["id"]
+	if not _caps_by_style.has(id):
+		var caps: Dictionary = base_ratings(50.0)
+		var peak: int = int(caps.values().max())
+		for key: String in caps:
+			caps[key] = RATING_MAX - peak + int(caps[key])
+		caps.make_read_only()
+		_caps_by_style[id] = caps
+	return _caps_by_style[id]
 
 
 func total_rating(physique_x: float = 50.0) -> int:

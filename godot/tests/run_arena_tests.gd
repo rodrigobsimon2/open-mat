@@ -68,7 +68,7 @@ func _reset_position(state: String, blue: String = "A") -> void:
 	_arena.submission_minigame.active = false
 	_arena._enter_idle_state(state)
 	_arena.grapple_anchor.transform = Transform3D.IDENTITY
-	var idle: String = str(GrapplingArena.STATE_IDLE_CLIPS[state])
+	var idle: String = GrapplingArena.idle_clip(state)
 	_arena.fighter_a.pose_clip_at(idle + "_" + blue, true, 0.0)
 	_arena.fighter_b.pose_clip_at(idle + "_" + GrapplingArena._other_track(blue), true, 0.0)
 
@@ -169,7 +169,7 @@ func _complete_route(clip: String, destination: String) -> void:
 	_arena.fighter_a.advance_pose(duration + 0.01)
 	_expect(not _arena.is_transitioning, "%s completes via animation signal" % clip)
 	_expect(_arena.state_machine.current_state == destination, "%s reaches destination" % clip)
-	var idle: String = _arena.turtle_side.idle_for(destination, str(GrapplingArena.STATE_IDLE_CLIPS[destination]))
+	var idle: String = _arena.turtle_side.idle_for(destination, GrapplingArena.idle_clip(destination))
 	var blue: String = _arena.blue_track
 	_expect(_arena.fighter_a.current_clip() == idle + "_" + blue, "%s enters idle as Blue %s" % [clip, blue])
 	_expect(_arena.fighter_b.current_clip() == idle + "_" + GrapplingArena._other_track(blue), "%s enters idle as Red" % clip)

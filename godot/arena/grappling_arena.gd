@@ -724,7 +724,7 @@ func _defense_window_frames() -> int:
 		(attributes_a if transition_by_red else attributes_b).transition_defense_score()
 		* (state_machine.stamina_a if transition_by_red else state_machine.stamina_b).ratio()
 	)
-	return clampi(roundi(DEFENSE_WINDOW_FRAMES + (defense - attack) * 10.0), 10, 28)
+	return clampi(roundi(DEFENSE_WINDOW_FRAMES + (defense - attack) * 40.0), 7, 32)
 
 
 func _advance_submission(delta: float) -> void:

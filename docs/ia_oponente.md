@@ -59,7 +59,7 @@ Os arquivos ficam em `extracted/DAT/ai/`, e os itens desempacotados em
 |---|---|---|
 | Espera antes de agir | `WaitAttack` (`Random(60)`, zerado se ≤ nível×20) + `DifficultyWait` (+30/+12/0) | `think_frames()`, mínimo de 12 quadros (adaptação) |
 | Reação à transição | `ReactSway(4)` + `Sway_Waiting` (5 − nível) | `reaction_frames()` |
-| Bloqueio de transição | `TRB_Ctr`: disputa `Random(2d−a) ≥ Random(2a−d)`, 100% ou 80% da taxa, ×1,2/×1,5 se rápido | `block_chance()` × fôlego × escala de nível `[.30,.50,.70,.85,1]` (adaptação) |
+| Bloqueio de transição | `TRB_Ctr`: disputa `Random(2d−a) ≥ Random(2a−d)`, 100% ou 80% da taxa, ×1,2/×1,5 se rápido | `block_chance()` × fôlego × fator da diferença entre defesa e ataque (adaptação) |
 | Contra-ataque | `TRR_Ctr`: bônus d²/250+10, 30% (40% no nível 4) do sweep | `reversal_chance()`; no protótipo vira ação imediata após o bloqueio |
 | Finalização | `submit_cons = Param(25) + St(370) − alvo.St(369)`; alvo < 30 de fôlego | `submission_weight()`, dobra com o alvo abaixo de 30% |
 | Roleta | `0x82d938f0` | `choose_slot()` com `rand_weighted` |
@@ -110,7 +110,8 @@ se mexer e gasta toda energia".
 
 - **Bloqueio de transições:** saiu a escala por nível `[.30 .50 .70 .85 1]`, que
   não existe no `TRB_Ctr` original (só o bônus de reação rápida ×1,5/×2 no nível
-  ≥ 3). Com isso a IA bloqueia passagens na taxa do script original.
+  ≥ 3). A taxa de bloqueio do Open Mat também leva em conta a diferença entre
+  as notas posicionais. [Balanceamento dos atributos](atributos_grappling.md).
 - **Segurar posição (adaptação):** por cima de 100 kg, norte-sul, turtle,
   montada ou costas, o vermelho só finaliza ou avança para posição melhor
   (ordem pelos pontos IBJJF); sem isso, segura e recupera fôlego

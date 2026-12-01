@@ -8,26 +8,36 @@ static func transition_cost(attributes: GrapplingAttributes, base_cost: float = 
 	## Scale a technique's positive cost by conditioning and technical efficiency.
 	var efficiency: float = (
 		(
-			attributes.cardio * 0.55
-			+ attributes.fight_iq * 0.30
-			+ attributes.grappling_offense * 0.15
+			attributes.cardio * 0.30
+			+ attributes.fight_iq * 0.20
+			+ attributes.grappling_offense * 0.50
 		)
 		* 0.01
 	)
-	return _positive_amount(base_cost) * lerpf(1.25, 0.75, efficiency)
+	var cost: float = _positive_amount(base_cost) * lerpf(1.6, 0.4, efficiency)
+	return (
+		cost * GrapplingAttributes.BADGE_COST_FACTOR
+		if attributes.badge == GrapplingAttributes.Badge.SCRAMBLER
+		else cost
+	)
 
 
 static func defense_cost(attributes: GrapplingAttributes, base_cost: float = 4.0) -> float:
 	## Apply conditioning, framing strength and defense technique to defensive effort.
 	var efficiency: float = (
 		(
-			attributes.cardio * 0.50
-			+ attributes.grappling_defense * 0.30
+			attributes.cardio * 0.30
+			+ attributes.grappling_defense * 0.50
 			+ attributes.strength * 0.20
 		)
 		* 0.01
 	)
-	return _positive_amount(base_cost) * lerpf(1.25, 0.75, efficiency)
+	var cost: float = _positive_amount(base_cost) * lerpf(1.6, 0.4, efficiency)
+	return (
+		cost * GrapplingAttributes.BADGE_COST_FACTOR
+		if attributes.badge == GrapplingAttributes.Badge.FRAMING
+		else cost
+	)
 
 
 ## Share of the resting recovery kept while in contact (clinch or ground) but
@@ -49,7 +59,14 @@ static func regeneration_rate(
 static func submission_drain_rate(attributes: GrapplingAttributes, attacking: bool) -> float:
 	## Continuous effort points/s; e.g. neutral attacker spends 1.8 per second.
 	var base_rate: float = 1.8 if attacking else 1.4
-	return base_rate / attributes.endurance_factor()
+	var technique: float = (
+		attributes.submission_attack_score(1.0)
+		if attacking
+		else attributes.submission_defense_score(1.0)
+	)
+	if attacking and attributes.badge == GrapplingAttributes.Badge.FINISHER:
+		base_rate *= GrapplingAttributes.BADGE_COST_FACTOR
+	return base_rate * lerpf(1.6, 0.4, technique) / attributes.endurance_factor()
 
 
 static func max_stamina_drain_ratio(

@@ -1,3 +1,40 @@
+# Retomada — comparação de builds e badges
+
+Fighter Build mostra os ganhos e perdas de peso, altura e distribuição e a
+diferença nas 13 notas e tetos contra o mesmo estilo de físico neutro.
+A escolha de um badge afeta a estamina nas lutas e acompanha o save.
+[Efeitos dos badges](criar_lutador.md). Validação visual no controle pendente.
+
+---
+
+# Retomada — configuração física em New Career (30/11/2026)
+
+CAF edita identidade, aparência e equipamento. New Career abre a configuração
+do lutador antes da academia de origem, com prévia de notas, tetos e SP.
+START CAREER confirma as escolhas. Continue preserva o físico anterior.
+[Influência das medidas](criar_lutador.md). Validação visual no controle pendente.
+
+---
+
+# Retomada — progressão e tetos do CAF (30/11/2026)
+
+O preço de cada +1 cresce com o investimento no atributo. Os seis arquétipos
+têm tetos próprios nas 13 notas, usados no treino, no editor e na luta.
+Os perfis antigos conservam os investimentos e passam a usar os novos tetos.
+[Custos e exemplos por estilo](criar_lutador.md).
+
+---
+
+# Retomada — peso dos atributos nas ações (30/11/2026)
+
+A vantagem posicional agora pesa mais no prazo para bloquear e na chance
+de bloqueio da IA. A técnica específica reduz o gasto de estamina nas
+transições, nos bloqueios e durante a disputa de finalização. As fórmulas
+e um exemplo com 20 pontos de diferença estão em
+[atributos de grappling](atributos_grappling.md). Falta avaliar o ritmo no controle.
+
+---
+
 # Retomada — vermelho de costas no em pé, dinheiro e nome do CAF (30/11/2026, noite, 3)
 
 - **Vermelho de costas antes de atacar em pé (achado e corrigido).** Um ataque

@@ -1,7 +1,7 @@
 class_name CareerEntry
 extends Control
 ## CAREER MODE entry (spec "UX e fluxo" §1):
-##   NEW CAREER -> [CREATE A FIGHTER] -> [ORIGIN GYM SELECT] -> [CAREER HUB]
+##   NEW CAREER -> [CREATE A FIGHTER] -> [FIGHTER BUILD] -> [ORIGIN GYM SELECT] -> [CAREER HUB]
 ##   CONTINUE ----------------------------------------------> [CAREER HUB]
 ## Create a Fighter opens first when no fighter is saved (the career fighter
 ## is the CafProfile). The origin gym is the neighborhood academy (spec v1.5
@@ -17,8 +17,10 @@ var menu_buttons: Array[Button] = []
 var origin_page: Control
 var menu_page: Control
 var create_a_fighter: CreateAFighter
+var draft: CafProfile
 var start_button: Button
 var _menu_column: VBoxContainer
+var profile_path: String = CafProfile.SAVE_PATH
 var save_path: String = CareerState.SAVE_PATH
 
 
@@ -104,33 +106,58 @@ func show_origin() -> void:
 
 
 func _continue() -> void:
-	var session: CareerSession = CareerSession.continue_saved(save_path)
+	var session: CareerSession = CareerSession.continue_saved(save_path, profile_path)
 	if session != null:
 		_open_hub(session)
 
 
 func _new_career() -> void:
-	if CafProfile.load_saved() != null:
-		show_origin()
+	draft = CafProfile.load_saved(profile_path)
+	if draft != null:
+		_show_build()
 		return
 	menu_page.visible = false
 	create_a_fighter = CreateAFighter.new()
+	create_a_fighter.profile_path = profile_path
 	create_a_fighter.closed.connect(_on_fighter_created)
 	add_child(create_a_fighter)
 
 
 func _on_fighter_created(saved: bool) -> void:
 	create_a_fighter = null
-	if saved or CafProfile.load_saved() != null:
-		show_origin()
+	if saved:
+		draft = CafProfile.load_saved(profile_path)
+		_show_build()
 	else:
 		show_menu()
 
 
+func _show_build() -> void:
+	## Work on the in-memory profile until START CAREER confirms it.
+	draft.career_build = true
+	menu_page.hide()
+	origin_page.hide()
+	create_a_fighter = CreateAFighter.new()
+	create_a_fighter.profile_path = profile_path
+	create_a_fighter.profile = draft
+	create_a_fighter.build_setup = true
+	create_a_fighter.closed.connect(_on_build_closed)
+	add_child(create_a_fighter)
+
+
+func _on_build_closed(accepted: bool) -> void:
+	create_a_fighter = null
+	if accepted:
+		show_origin()
+	else:
+		draft = null
+		show_menu()
+
+
 func start_career() -> CareerHub:
-	var profile: CafProfile = CafProfile.load_saved()
-	var session: CareerSession = CareerSession.start_new(profile)
+	var session: CareerSession = CareerSession.start_new(draft)
 	session.save_path = save_path
+	session.profile_path = profile_path
 	session.save()
 	return _open_hub(session)
 
@@ -157,6 +184,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if origin_page.visible:
-		show_menu()
+		_show_build()
 	else:
 		_back()

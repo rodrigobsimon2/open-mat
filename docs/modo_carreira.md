@@ -8,7 +8,7 @@ Fontes: especificações do operador em `Downloads/specs`
 ## Fluxo
 
 `MAIN MENU → CAREER MODE → (CONTINUE | NEW CAREER → CREATE A FIGHTER se não
-houver lutador → ORIGIN GYM SELECT) → CAREER HUB`. Dia de evento:
+houver lutador → FIGHTER BUILD → ORIGIN GYM SELECT) → CAREER HUB`. Dia de evento:
 `△ FIGHT DAY → TOURNAMENT BRACKET → LOADING → GrapplingArena → ✕ CONTINUE →
 POST-FIGHT SUMMARY (+ PUSH PRESS BJJ no fim do evento) → próxima luta ou HUB`.
 
@@ -193,11 +193,9 @@ luta e 1 SP por ponto de nota abaixo de 70, ou seja, ~3 de overall por mês
   vira ponto inteiro nas semanas seguintes (10th Planet: 1,3 SP por drill);
 - com fadiga mensal 75+ o camp rende metade (`OVERTRAINED_SP_SCALE`);
 - luta: 1 + 2 vitória + 1 finalização (era 3/2/1);
-- +1 numa nota custa 2 SP abaixo de 60 e +1 a cada 5 pontos (60: 3, 70: 5,
-  80: 7, 90: 9).
-Estimativa com ~28 SP/mês (camp + um evento): 60 → ~68 no 1º ano, ~74 no
-2º, ~78 no 3º. Os números são ponto de partida para o operador ajustar
-jogando.
+- o preço de cada +1 soma a faixa da nota atual e o número de melhorias já
+  compradas naquele atributo. A tela de treino mostra a nota, o teto do
+  arquétipo e o preço da próxima compra. [Progressão do CAF](criar_lutador.md).
 
 ## Simulação da semana (30/11/2026)
 

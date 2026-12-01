@@ -14,7 +14,7 @@ extends RefCounted
 ##   CafEditRows.change(profile, "rashguard:0", 1)  # hue +HUE_STEP
 
 const CATEGORIES: PackedStringArray = [
-	"BASIC INFORMATION", "FIGHTER ABILITIES", "PHYSICAL APPEARANCE", "HAIR", "GEAR", "FINISHED"
+	"BASIC INFORMATION", "PHYSICAL APPEARANCE", "HAIR", "GEAR", "FINISHED"
 ]
 const HUE_STEP: float = 6.0
 const LEVEL_STEP: float = 4.0
@@ -30,18 +30,29 @@ const AREA_ROW_NAMES: Dictionary = {
 }
 
 
+static func badge_effect(badge: GrapplingAttributes.Badge) -> String:
+	## Show the same stamina discount used by the fight rules.
+	var actions: Dictionary = {
+		GrapplingAttributes.Badge.SCRAMBLER: "transitions",
+		GrapplingAttributes.Badge.FRAMING: "transition blocks",
+		GrapplingAttributes.Badge.FINISHER: "sustained submission attacks",
+	}
+	if not actions.has(badge):
+		return "Choose one fight badge in New Career."
+	return "%s  ·  %d%% less stamina for %s." % [
+		GrapplingAttributes.Badge.find_key(badge), GrapplingAttributes.BADGE_SAVING_PERCENT, actions[badge]
+	]
+
+
 static func rows(category: String) -> PackedStringArray:
 	## Row ids of a category, top to bottom.
 	match category:
 		"BASIC INFORMATION":
-			return ["first_name", "last_name", "nickname", "country", "style", "weight_class", "weight"]
-		"FIGHTER ABILITIES":
-			var list: PackedStringArray = ["style"]
-			for key: String in rating_keys():
-				list.append("rating:" + key)
-			return list
+			return ["first_name", "last_name", "nickname", "country"]
+		"CAREER BUILD":
+			return ["style", "weight_class", "weight", "height", "height_physique", "badge", "continue"]
 		"PHYSICAL APPEARANCE":
-			return ["height_physique", "height", "face", "skin"]
+			return ["face", "skin"]
 		"HAIR":
 			return ["hair_style", "hair_color"]
 		"GEAR":
@@ -74,10 +85,10 @@ static func label(row: String) -> String:
 	var names: Dictionary = {
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
 		"country": "COUNTRY", "weight_class": "WEIGHT CLASS", "weight": "WEIGHT",
-		"style": "STYLE", "height_physique": "HEIGHT/PHYSIQUE", "height": "HEIGHT",
+		"badge": "FIGHT BADGE", "style": "STYLE", "height_physique": "DISTRIBUTION", "height": "HEIGHT",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "hair_color": "HAIR COLOR",
 		"hair_style": "HAIR STYLE",
-		"save": "SAVE AND CONTINUE",
+		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
 	}
 	return String(names.get(row, row.to_upper()))
 
@@ -94,7 +105,8 @@ static func rating_label(key: String) -> String:
 static func value(profile: CafProfile, row: String) -> String:
 	## What the row shows on the right, e.g. "UNITED STATES" or "185 CM (6'1\")".
 	if row.begins_with("rating:"):
-		return str(int(profile.ratings().get(row.trim_prefix("rating:"), 0)))
+		var key: String = row.trim_prefix("rating:")
+		return "%d / %d" % [int(profile.ratings().get(key, 0)), profile.rating_cap(key)]
 	if ":" in row:
 		var hsv: Vector3 = profile.gear_hsv(row.get_slice(":", 0))
 		return str(roundi(hsv[int(row.get_slice(":", 1))]))
@@ -111,6 +123,8 @@ static func value(profile: CafProfile, row: String) -> String:
 			return profile.weight_class().to_upper()
 		"weight":
 			return "%d LBS  (%s)" % [profile.weight_lbs, profile.ibjjf_weight_class()]
+		"badge":
+			return str(GrapplingAttributes.Badge.find_key(profile.badge))
 		"style":
 			return profile.archetype().display_name()
 		"height_physique":
@@ -130,7 +144,7 @@ static func value(profile: CafProfile, row: String) -> String:
 
 static func steps(row: String) -> bool:
 	## True when ◀ ▶ change the row in place (the others open a sub-screen).
-	return not row in ["first_name", "last_name", "nickname", "save", "height_physique"]
+	return not row in ["first_name", "last_name", "nickname", "save", "continue", "height_physique"]
 
 
 static func change(profile: CafProfile, row: String, step: int) -> bool:
@@ -148,6 +162,8 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 			profile.change_weight_class(step)
 		"weight":
 			profile.change_weight(step)
+		"badge":
+			profile.badge = posmod(profile.badge + step, GrapplingAttributes.Badge.size()) as GrapplingAttributes.Badge
 		"style":
 			if profile.archetype_locked():
 				return false

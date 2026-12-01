@@ -66,13 +66,13 @@ identidade. O centro da grade (50, 50) é a média.
   Altura: `ModelRoot.scale = altura·0,0054054055`. O slot 14 não é aplicado,
   porque o rig usa a cabeça do lutador 001, não a cabeça modular do CAF.
 - `godot/arena/caf_profile.gd` (`CafProfile`): nome, sobrenome, apelido,
-  país, altura 165–228 cm, peso 135–390 lb, célula da grade; salvo em
+  país, altura 165–228 cm, peso 135–300 lb, célula da grade; salvo em
   `user://open_mat/caf_fighter.json`. A categoria vem do peso (divisões
   do UFC BJJ).
 - `godot/arena/create_a_fighter.gd` (`CreateAFighter`): tela do menu
-  principal (**CREATE A FIGHTER**) com prévia 3D. Analógico esquerdo move o
-  cursor do físico, analógico direito a altura (como no texto original
-  "<LS> physique, <RS> height"), L1/R1 o peso, ✕ salva e ○ volta.
+  principal (**CREATE A FIGHTER**) com prévia 3D para editar identidade e aparência.
+  New Career reutiliza a prévia para escolher arquétipo, divisão, peso,
+  altura e distribuição corporal antes da academia de origem.
 - O lutador salvo vira o corner azul: físico, altura, nome, bandeira e
   categoria na arena, no cartão de destaque e na tela de loading.
 
@@ -126,15 +126,35 @@ Evidence: `ev_4bbcc73b8e06b1ed8387b5a6cc36742066f52940f51a3c83358b92e3dd332a21`.
   explosão — adaptação do Speed — e 10 skills) são tabela de design do Open
   Mat com o formato do archetype, deslocada para **média 60**. O físico troca
   força por cardio/explosão com soma zero (±5).
-- `CafProfile`: notas = base do archetype + upgrades (teto 99); overall = média
-  das 13 notas. Pontos por luta: 1 + 2 pela vitória + 1 se por finalização.
-  Custo de +1: 2 pontos abaixo de 60 e +1 a cada 5 pontos de nota (60: 3,
-  65: 4, 70: 5, 80: 7, 90: 9, 95: 10). Até 30/11/2026 eram 3/2/1 por luta e
-  custo 1 abaixo de 70; o operador achou fácil demais subir de overall. Gastar um ponto trava o archetype. Cartel
-  vitórias-derrotas-empates salvo no perfil.
-- Tela CREATE A FIGHTER: △ troca o archetype; D-pad ↕ escolhe a nota, →
-  compra, ← desfaz compras desta visita; painel com overall, pontos e cartel,
-  e as técnicas de assinatura do template.
+- O CAF começa com overall 60. O teto de cada nota preserva a distância
+  até a especialidade no arquétipo de físico neutro. A melhor nota chega a
+  99. No Wrestler, ataque de queda chega a 99 e ataque de finalização a 69.
+  No Guard Player, o ataque por baixo chega a 99 e o ataque de queda a 66.
+- Cada +1 custa o preço da faixa da nota atual mais 1 SP por melhoria
+  anterior naquele atributo. Para uma nota inicial de 60, as compras
+  até 65 custam 3, 4, 5, 6 e 7 SP. A compra de 65 para 66 custa 9 SP.
+  Cada luta rende 1 SP, com mais 2 pela vitória e 1 pela vitória por finalização.
+- O perfil guarda os níveis comprados ao mudar de estilo ou carregar um
+  save anterior. A nota usada na luta respeita o teto do arquétipo ativo.
+- O CAF exibe as notas na abertura e em BASIC INFORMATION. New Career exibe as 13 notas,
+  tetos e preços enquanto o jogador ajusta o físico e o arquétipo. As compras
+  ficam no treino da carreira.
+- No balanceamento do Open Mat, o peso desloca força e cardio em sentidos
+  opostos (1 ponto por 20 lb a partir de 155, arredondado, até +5 de força).
+  A altura desloca ataque por baixo e defesa de queda em sentidos opostos
+  (1 ponto por 8 cm a partir de 185). Na distribuição, X favorece força
+  ou cardio/explosão e Y troca defesa por baixo por ataque por cima. Peso,
+  altura e Y ajustam também os tetos das notas correspondentes. Só a
+  especialidade do arquétipo pode chegar a 99. Carreiras antigas conservam
+  seu balanceamento ao continuar.
+- Em New Career, as colunas de nota e teto mostram diferenças assinadas em
+  relação ao mesmo arquétipo com 155 lb, 185 cm, grade central e os mesmos
+  pontos investidos. O guia de ganhos e perdas permanece visível ao editar.
+- O jogador pode equipar um badge ao criar a carreira. **Scrambler** reduz em
+  25% o gasto nas transições, **Framing** nos bloqueios e **Finisher** no
+  gasto contínuo do atacante durante a finalização. O desconto se aplica
+  depois da eficiência técnica. Cada badge ocupa a única vaga. Perfis antigos
+  começam sem badge.
 - Arena: `attributes_a` do corner azul vem do perfil (força, cardio,
   ataque/defesa de finalização, média posicional de ataque/defesa, QI = média
   das skills); explosão ainda não tem campo na simulação. Ao fim da luta
@@ -175,7 +195,7 @@ Reclamação do operador: "tá tudo muito embolado" (uma tela só com tudo).
 | Categorias e linhas (nomes do `caf.ytx`; sem TATTOO/SCAR, PERFORMANCE e AI FIGHT STYLE pelo escopo) | `godot/arena/caf_edit_rows.gd` |
 | Coluna da esquerda com rolagem | `caf_menu_list.gd` |
 | Ficha do lutador | `caf_fighter_card.gd` |
-| Painel do que se edita: grade HEIGHT/PHYSIQUE, notas e técnicas, amostras de cor | `caf_detail_panel.gd` |
+| Painel do que se edita: notas, tetos, preços em SP e amostras de cor | `caf_detail_panel.gd` |
 | Lutador no centro: sem giro automático, RS ◀▶ gira, plano fechado no rosto em FACE / SKIN / HAIR | `caf_preview.gd` |
 | Tela | `create_a_fighter.gd` |
 

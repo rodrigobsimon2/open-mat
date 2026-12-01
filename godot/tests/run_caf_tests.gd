@@ -130,30 +130,7 @@ func _test_screen() -> void:
 	var screen: CreateAFighter = CreateAFighter.new()
 	root.add_child(screen)
 	await process_frame
-	screen.set_physique_cell(Vector2i(20, 20))
-	screen.move_physique(Vector2(3.4, -2.0))
-	_expect(screen.profile.physique_cell == Vector2i(23, 18), "LS walks whole grid cells")
-	var height: int = screen.profile.height_cm
-	screen.change_height(2.5)
-	_expect(screen.profile.height_cm == mini(height + 2, CafProfile.HEIGHT_MAX_CM), "RS changes cm")
-	screen.profile.weight_lbs = 150
-	var weight: int = screen.profile.weight_lbs
-	screen.change_weight(1)
-	_expect(screen.profile.weight_lbs == weight + 1, "R1 adds a pound")
-	screen.change_weight(20)
-	_expect(screen.profile.weight_lbs == 155, "R1 stays inside the division")
-	screen.change_weight_class(1)
-	_expect(screen.profile.weight_class().begins_with("Welterweight") and screen.profile.weight_lbs == 170, "R2 moves up a division")
-	screen.change_weight_class(-5)
-	_expect(screen.profile.weight_class().begins_with("Bantamweight") and screen.profile.weight_lbs == 135, "L2 moves down to the lightest division")
-	screen.change_weight_class(20)
-	_expect(screen.profile.weight_class().begins_with("Super Heavyweight") and screen.profile.weight_lbs == 300, "R2 stops at the heaviest division")
-	_expect(CafProfile.WEIGHT_CLASSES.size() == 9, "nine divisions on the fighter card")
-	_expect(screen.profile.ibjjf_weight_class() == "ULTRA HEAVY" and screen.profile.event_weight_class("IBJJF") == "ULTRA HEAVY", "IBJJF names its own divisions")
-	_expect(screen.profile.event_weight_class("UFC BJJ").begins_with("SUPER HEAVYWEIGHT"), "other organizations use the card's division")
-	screen.profile.weight_lbs = 170
-	_expect(screen.profile.ibjjf_weight_class() == "MIDDLE", "170 lbs is an IBJJF middleweight")
-	screen.profile.weight_lbs = 155
+	_expect(screen.detail.abilities_view.visible and screen.detail.rating_rows.size() == 13, "CAF opens with the read-only career ratings")
 	# Original layout (caf.ytx CAF TOP): categories first, rows inside each.
 	_expect(screen.category == -1 and screen.selected_row() == "", "the screen opens on the category column")
 	_expect(CafEditRows.CATEGORIES[0] == "BASIC INFORMATION" and "FINISHED" in CafEditRows.CATEGORIES, "original category names")
@@ -206,15 +183,7 @@ func _test_screen() -> void:
 	_expect(haircut_meshes > 0 and own_hair_meshes == 0, "the chosen haircut replaces the face's own (%d / %d)" % [haircut_meshes, own_hair_meshes])
 	screen.profile.hair_style = 0
 	screen.back()
-	screen.open_category(CafEditRows.CATEGORIES.find("FIGHTER ABILITIES"))
-	screen.profile.skill_points = 20
-	screen.cursor = CafEditRows.rows("FIGHTER ABILITIES").find("rating:cardio")
-	var cardio: int = int(screen.profile.ratings()["cardio"])
-	_expect(screen.change_row(1) and int(screen.profile.ratings()["cardio"]) == cardio + 1, "▶ buys a rating point")
-	_expect(screen.change_row(-1) and int(screen.profile.ratings()["cardio"]) == cardio, "◀ undoes this visit's purchase")
-	_expect(not screen.change_row(-1), "nothing older can be undone")
-	screen.profile.skill_points = 0
-	screen.back()
+	_expect("FIGHTER ABILITIES" not in CafEditRows.CATEGORIES, "SP purchases belong in career training")
 	screen.open_category(CafEditRows.CATEGORIES.find("BASIC INFORMATION"))
 	var board: OnScreenKeyboard = screen.open_keyboard(0)
 	screen.first_name_edit.text = ""
@@ -243,20 +212,16 @@ func _test_screen() -> void:
 		is_equal_approx(model.scale.x, CafPhysique.height_scale(screen.profile.height_cm)),
 		"preview follows the edited height"
 	)
-	_expect("CM" in screen.height_label.text and "LBS" in screen.weight_label.text, "readouts")
-	screen.profile.archetype_id = "wrestler"
-	screen.open_category(CafEditRows.CATEGORIES.find("BASIC INFORMATION"))
-	screen.cursor = CafEditRows.rows("BASIC INFORMATION").find("style")
-	screen.activate_row()
-	_expect(screen.archetype_label.text == "CLINCH FIGHTER", "✕ or ▶ on STYLE in BASIC INFORMATION cycles the archetype")
-	_expect(screen.signature_labels[0].text != "", "signature techniques listed")
+	var prior_style: String = screen.profile.archetype_id
+	_expect("style" not in CafEditRows.rows("BASIC INFORMATION"), "CAF only edits identity and appearance")
+	_expect("height_physique" not in CafEditRows.rows("PHYSICAL APPEARANCE"), "body build belongs in New Career")
 	screen.first_name_edit.text = "Test"
 	screen.last_name_edit.text = "Fighter"
 	screen.close(true)
 	await process_frame
 	var saved: CafProfile = CafProfile.load_saved()
 	_expect(saved != null and saved.display_name() == "Test Fighter", "✕ saves the fighter")
-	_expect(saved != null and saved.archetype_id == "clinch", "archetype saved with the fighter")
+	_expect(saved != null and saved.archetype_id == prior_style, "cosmetic edits preserve career style")
 
 
 func _test_title_menu() -> void:
@@ -355,6 +320,8 @@ func _test_archetypes() -> void:
 		"positional mean"
 	)
 	_test_progression()
+	_test_purchase_at_cap()
+	_test_career_body_ratings()
 	_expect(CafArchetype.named("unknown").definition["id"] == "wrestler", "unknown id falls back")
 	var techniques: Array = CafArchetype.data()["techniques"]
 	_expect(techniques.size() > 100 and Array(techniques[0]["costs"]).map(func(v: Variant) -> int: return int(v)) == [100, 200, 300], "original level costs")
@@ -372,19 +339,61 @@ func _test_progression() -> void:
 	_expect(CafProfile.upgrade_cost(69) == 4 and CafProfile.upgrade_cost(70) == 5, "cost tier 70")
 	_expect(CafProfile.upgrade_cost(85) == 8 and CafProfile.upgrade_cost(95) == 10, "cost tiers 85/95")
 	var before: int = profile.ratings()["strength"]
+	var paid: int = profile.next_upgrade_cost("strength")
 	_expect(profile.upgrade("strength") and profile.ratings()["strength"] == before + 1, "+1 rating")
 	_expect(profile.skill_points == 12 - CafProfile.upgrade_cost(before), "points spent")
 	_expect(not profile.archetype_locked(), "style remains unlocked so the fighter can switch styles freely")
 	profile.cycle_archetype(1)
 	_expect(profile.archetype_id == "clinch", "style changes even after spending points")
+	_expect(profile.next_upgrade_cost("strength") > paid, "new purchase reflects investment and current style")
+	_expect(profile.refund("strength") and profile.skill_points == 12, "undo after style switch returns exactly the paid price")
 	profile.cycle_archetype(-1)
+	_expect(profile.upgrade("strength"), "rating can be bought again after undo")
+	_expect(profile.next_upgrade_cost("strength") >= paid + 1, "even consecutive upgrades within one tier grow in price")
 	_expect(profile.refund("strength") and profile.skill_points == 12, "undo refunds the cost")
 	profile.upgrades = {"cardio": 200}
-	_expect(profile.ratings()["cardio"] == 99, "ratings cap at 99")
+	_expect(profile.ratings()["cardio"] == 86, "wrestler cardio stops at its style cap")
 	profile.skill_points = 50
-	_expect(not profile.can_upgrade("cardio"), "no upgrade past 99")
+	_expect(not profile.can_upgrade("cardio"), "no purchase past the style cap")
 	var copy: CafProfile = CafProfile.from_dict(profile.to_dict())
+	_expect(copy.ratings()["cardio"] == 86 and not copy.refund("cardio"), "legacy investment is capped and cannot be cashed out")
+	for style: String in CafArchetype.ids():
+		copy.archetype_id = style
+		var caps: Dictionary = copy.archetype().rating_caps()
+		_expect(caps.size() == 13 and caps.values().count(99) == 1, "%s reserves 99 for its specialty" % style)
 	_expect(copy.skill_points == 50 and copy.upgrades["cardio"] == 200 and copy.wins == 1, "progress saved")
+
+
+func _test_purchase_at_cap() -> void:
+	var profile: CafProfile = CafProfile.new()
+	var key: String = "submission_offense"
+	var cap: int = profile.rating_cap(key)
+	profile.upgrades[key] = cap - int(profile.ratings()[key]) - 1
+	var price: int = profile.next_upgrade_cost(key)
+	profile.skill_points = price - 1
+	_expect(not profile.upgrade(key) and profile.skill_points == price - 1, "insufficient SP preserves balance")
+	profile.skill_points = 1000
+	_expect(profile.upgrade(key) and profile.ratings()[key] == cap, "last point reaches the ceiling")
+	_expect(not profile.upgrade(key) and profile.skill_points == 1000 - price, "cap rejects purchase with SP to spare")
+	_expect(profile.refund(key) and profile.skill_points == 1000, "undo at cap restores the final price")
+
+
+func _test_career_body_ratings() -> void:
+	var profile: CafProfile = CafProfile.new()
+	profile.change_weight_class(20)
+	profile.height_cm = 201
+	_expect(profile.weight_lbs == 300 and profile.ibjjf_weight_class() == "ULTRA HEAVY", "division ends at the heavy limit")
+	var legacy: Dictionary = profile.ratings()
+	profile.career_build = true
+	_expect(profile.ratings()["strength"] == legacy["strength"] + 5, "career weight changes playable strength")
+	_expect(profile.build_attributes().cardio == legacy["cardio"] - 5, "career weight trades cardio for strength")
+	_expect(profile.ratings()["takedown_defense"] == legacy["takedown_defense"] - 2, "height trades takedown defense for guard offense")
+	profile.change_weight_class(-20)
+	profile.change_weight(-1)
+	_expect(profile.weight_lbs == 135 and profile.weight_class_index() == 0, "weigh-in stays inside the lightest division")
+	var saved: Dictionary = profile.to_dict()
+	saved.erase("career_build")
+	_expect(CafProfile.from_dict(saved).build_modifiers().is_empty(), "older saves keep their previous ratings")
 
 
 func _test_generic_characters() -> void:

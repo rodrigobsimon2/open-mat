@@ -64,18 +64,27 @@ Pesos, escala e identidade desses campos são escolhas de balanceamento;
 somente o vínculo dos escores de finalização com a fração de estamina
 está corroborado pelo recorte estático acima.
 
+Na arena, a janela de bloqueio abre no quadro 4. Seu último quadro é
+`18 + 40 × (defesa efetiva − ataque efetivo)`, arredondado e limitado a
+7..32. Cada escore posicional é multiplicado pela fração de estamina do
+respectivo lutador. Com ambos descansados, ataque 70 contra defesa 50
+fecha a janela no quadro 10. Na situação inversa, ela fecha no quadro 26.
+A IA também multiplica a chance de bloqueio por `2^((defesa − ataque)/40)`
+com as notas posicionais em 0..100, limita o resultado a 100% e aplica a fadiga.
+
 Estamina e esforço:
 
 - Capacidade inicial = `80 + cardio × 0,4`: 80..120 pontos, 100 no perfil neutro.
 - Divisor de esforço contínuo = `0,75 + cardio × 0,005`.
-- Custo de transição = custo-base × interpolação `1,25..0,75`, por eficiência
-  `55% cardio + 30% QI + 15% ataque de grappling`.
-- Custo de defesa = custo-base × interpolação `1,25..0,75`, por eficiência
-  `50% cardio + 30% defesa de grappling + 20% força`.
+- Custo de transição = custo-base × interpolação `1,6..0,4`, por eficiência
+  `30% cardio + 20% QI + 50% ataque de grappling`.
+- Custo de defesa = custo-base × interpolação `1,6..0,4`, por eficiência
+  `30% cardio + 50% defesa de grappling + 20% força`.
 - Recuperação em descanso = `4 + cardio × 0,08` pontos/s; durante esforço
   ativo a taxa é zero. Isso evita regeneração gratuita cancelar o gasto.
 - Esforço de finalização = 1,8 pontos/s para atacante e 1,4 para defensor,
-  divididos pelo fator de resistência.
+  multiplicados pela interpolação `1,6..0,4` segundo o escore técnico do
+  papel (avaliado com estamina cheia) e divididos pelo fator de resistência.
 - Erosão do teto = razão-base da técnica × interpolação `1,25..0,75` por cardio.
 
 Exemplo de integração:
@@ -99,7 +108,7 @@ não incluem dano por golpes porque o escopo atual é grappling sem kimono.
 ## Validação
 
 `godot --headless --path godot -s tests/run_attribute_tests.gd` executa
-67 verificações: normalização de todas as notas, finitude, pontuação por
+verificações de normalização de todas as notas, finitude, pontuação por
 ataque/defesa, efeito da estamina, capacidade e resistência, custos,
 recuperação bloqueada durante esforço e integração com os dois níveis
 de `StaminaPool`. Nenhuma verificação implica aprovação visual humana.

@@ -24,6 +24,7 @@ func _run() -> void:
 	_arena = packed.instantiate() as GrapplingArena
 	root.add_child(_arena)
 	_arena.set_physics_process(false)
+	_test_positional_matchup()
 	_test_red_standing_action()
 	_test_red_submission_and_escape()
 	_test_player_defends_red_transition()
@@ -118,6 +119,26 @@ func _test_block_chance() -> void:
 		hard.block_chance(strong, weak, 0.0, 12) <= hard.block_chance(strong, weak, 1.0, 12) * 0.06,
 		"spent defender almost never blocks"
 	)
+
+
+func _test_positional_matchup() -> void:
+	_reset_position("GROUND_SIDECTRL")
+	var original_blue: GrapplingAttributes = _arena.attributes_a
+	var original_red: GrapplingAttributes = _arena.attributes_b
+	_arena.attributes_a = _ratings(70.0)
+	_arena.attributes_b = _ratings(50.0)
+	_arena.transition_by_red = false
+	_expect(_arena._defense_window_frames() == 10, "20-point attack edge closes at frame 10")
+	_arena.transition_by_red = true
+	_expect(_arena._defense_window_frames() == 26, "20-point defense edge closes at frame 26")
+	var cpu: OpponentBrain = _seeded_brain(2)
+	var defender: GrapplingAttributes = _ratings(60.0)
+	var vs_expert: float = cpu.block_chance(defender, _ratings(80.0), 1.0, 12)
+	var vs_novice: float = cpu.block_chance(defender, _ratings(40.0), 1.0, 12)
+	_expect(vs_novice >= vs_expert * 1.5, "same defender blocks a weaker attacker more often")
+	_arena.attributes_a = original_blue
+	_arena.attributes_b = original_red
+	_arena.transition_by_red = false
 
 
 func _test_dominant_hold() -> void:
