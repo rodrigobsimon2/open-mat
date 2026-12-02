@@ -1,9 +1,15 @@
 ---
 name: kit-adaptation
-description: Adapt a 2D rash guard or fight shorts artwork (front | back, from an image generator fed with a product photo) onto the Create A Fighter garments of Open Mat — the long-sleeve rashguard_01 (rg) and the 3001 Middle trunks (pa_s) — and ship it as a RASH GUARD KIT / TRUNKS KIT. Use when the operator sends a rash guard or shorts image to put on the fighter, asks for the generator prompt, or asks to fix how a kit looks in game.
+description: Adapt a 2D rash guard or fight shorts artwork (front | back, from an image generator fed with a product photo) onto the Create A Fighter garments of Open Mat — the long-sleeve rashguard_01 (rg) and the 3001 Middle trunks (pa_s) — and ship it as a kit for sale in the career STORE. Use when the operator sends a rash guard or shorts image (or a folder of them) to put on the fighter, asks for the generator prompt, or asks to fix how a kit looks in game.
 ---
 
 # Kit adaptation (rash guard and shorts)
+
+Any agent can follow this skill: it is also at `.agents/skills/kit-adaptation/`
+(same folder) and as a doc in `docs/skill_kit_adaptation.md`. After editing
+this file run `python3 -m tools.export_skill kit-adaptation` (a test fails
+while the doc is stale); `--out DIR` also writes the `kit-adaptation.skill`
+zip to import elsewhere. Paths below are relative to the repository root.
 
 Full reference: `docs/kits_rashguard.md`. Tool: `tools/rashguard_kit` (Rust).
 This skill is the working order and the pitfalls already paid for.
@@ -142,6 +148,25 @@ upright, no paper or outline at the edges, side panels joined.
   0.00–0.62, as big as the short sleeve allows; 0.66 touches the hem). Template:
   `inputs/rashguard_kits/kingz_brasil_short_points.txt`.
 
+When `erase` is not enough (it leaves letter edges as a ghost, or the print
+runs over the outline), paint the art itself with the scripts in `scripts/`
+and say in the points file what changed (the generator's original stays with
+the operator). Each takes ART OUT FABRIC_RGB then its boxes:
+
+- `paint_sleeve.py ART OUT R,G,B L|R x0,y0,x1,y1 ...`: a sleeve band refilled
+  with the fabric, grey grid lines kept, the outline redrawn on a smooth fit
+  of the edge (`R` = paper to the right of the sleeve). For a print over the
+  outline (A&P Apex "AXPWW").
+- `erase_light_print.py ART OUT R,G,B x0,y0,x1,y1 ...`: light print on dark
+  cloth -> fabric, grown 2 px, no ghost (A&P Ranked "a&pww"). Sample the
+  fabric with care: 2-3 levels off shows as a ghost.
+- `fill_slits.py ART OUT R,G,B x0,y0,x1,y1 ...`: white enclosed inside a hem
+  slit (paper on the leg in 3D) -> the colour beside it.
+
+A decal source is any RGBA image whose alpha is the print (white or any
+colour; the tint gives the colour): crop a clean copy of the wordmark from the
+art (e.g. a back patch) and key its letters into alpha with ffmpeg `geq`.
+
 ## 6. Put it in the game (career STORE)
 
 Kits are not picked in the CAF: they are sold in the career STORE
@@ -161,7 +186,9 @@ Add the entry to the garment's JSON (`{"id", "name", "texture"}`, plus
 arms (part `ba`) and the alpha scissor; name = the product name the operator
 gives, shown on the STORE card), then import:
 `godot --headless --path godot --editor --import`. No code change is needed.
-With a kit on, that garment's CAF colour rows show `KIT`.
+With a kit on, that garment's CAF colour rows show `KIT`. Names are in
+English, "Product | Brand" (operator 02/12/2026), e.g. "Slide Rash Guard |
+Kingz", even when the operator gives the product name in Portuguese.
 
 ## 7. Check in game (offscreen, never open a window on Windows)
 
@@ -176,6 +203,9 @@ ffmpeg -v error -y -i <scratch>/kit_000.png -i <scratch>/kit_045.png -i <scratch
 `-` for a plain garment. Read `angles.png`, then copy the shots the operator
 should see to `/mnt/c/Users/rodrigosimon/Downloads` (they ask for prints there).
 Before capturing, check Windows has free RAM (VkResult -2 = out of memory).
+Re-import after every rebuilt texture (`godot --headless --path godot
+--editor --import`): the game reads the imported copy, so a capture without
+it shows the previous texture (02/12/2026: three "fixes" looked identical).
 
 ## 8. Tests and commit
 
@@ -186,6 +216,13 @@ tests take the first kit. Commit only the kit's files (art, points, texture +
 stage by path and check `rtk proxy git diff --cached --stat`.
 
 ## Pitfalls already solved (do not reintroduce)
+
+- Shorts: a print touching the leg outline (side edge of the front or back
+  face) comes out smeared into streaks across the side by the edge bleed.
+  Move it at least ~15 px inside the outline (A&P NoGi "a&pww", moved 20 px).
+- Decal on the right arm: a wordmark came out mirrored ("q" for "p");
+  flipping the source top-bottom (`vflip`) fixed it (A&P Ranked,
+  `inputs/rashguard_kits/ap_apww_flip.png`). Read the letters in the 90° shot.
 
 - Front neck points: `neck_c` at the BOTTOM edge of the collar band at the
   centre, `neck_l/_r` on the band's outer edge halfway between its top and

@@ -40,6 +40,10 @@ Fixe a versão do motor ao criar o projeto. Depois, use `godot --path godot --ed
 - Preserve comentários de intenção e proveniência ao refatorar. Explique o porquê; documente funções públicas com intenção e exemplo. Cite issues, commits ou evidências quando relevantes.
 - Logs técnicos em JSON estruturado; texto simples para saída CLI destinada ao usuário.
 
+## Skills do projeto
+Procedimentos repetíveis ficam como skills em `.claude/skills/<nome>/SKILL.md`, também visíveis em `.agents/skills/<nome>/` (link para a mesma pasta, padrão aberto de skills lido por Codex e outros agentes) e como doc em `docs/skill_<nome>.md`. Qualquer agente deve ler a skill antes da tarefa que ela cobre e seguir seus passos e armadilhas. Após editar uma skill, regenere a doc com `python3 -m tools.export_skill <nome>` (há teste de sincronia); `--out DIR` gera o pacote `<nome>.skill` (zip) para importar em outro lugar.
+- `kit-adaptation`: adaptar a arte de uma rash guard ou de um short (foto do produto -> gerador -> textura) e vendê-la na STORE da carreira.
+
 ## Testes e contribuições
 Cada função nova deve ter teste; correções exigem regressão. Testes devem ser rápidos, independentes, repetíveis, autoverificáveis e escritos com a implementação. Simule I/O externo com classes fake nomeadas. Disponibilize um comando único, como `./tools/test`, quando a suíte for criada.
 
