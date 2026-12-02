@@ -9,6 +9,9 @@ extends PanelContainer
 const WIDTH: float = 590.0
 const ROW_HEIGHT: float = 50.0
 const VISIBLE_ROWS: int = 13
+## The value column takes the width of its text up to this, so short values
+## ("KIT", "78") leave the row name room ("RASH GUARD  ·  SATURATION").
+const VALUE_MAX_WIDTH: float = 280.0
 ## The selected row uses the shared focus language (UiFocus): solid cyan,
 ## dark text and a white edge; red stays for the title only.
 const SELECTED_FILL: Color = UiFocus.COLOR
@@ -56,7 +59,7 @@ func _add_bar() -> void:
 	line.add_child(name_label)
 	var value_label: Label = BroadcastStyle.label("", 20, IDLE_TEXT, true)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.custom_minimum_size = Vector2(280.0, 0.0)
+	value_label.custom_minimum_size = Vector2(VALUE_MAX_WIDTH, 0.0)
 	value_label.clip_text = true
 	line.add_child(value_label)
 	_stack.add_child(bar)
@@ -83,10 +86,18 @@ func show_rows(
 			text = "◀  %s  ▶" % text
 		_names[slot].text = names[index]
 		_values[slot].text = text
+		_fit_value(_values[slot])
 		_paint(slot, on)
 	hint_label.text = "▲ ▼  %d / %d" % [selected + 1, names.size()] if names.size() > VISIBLE_ROWS else ""
 
 	hint_label.visible = not hint_label.text.is_empty()
+
+
+static func _fit_value(label: Label) -> void:
+	var font: Font = label.get_theme_font("font")
+	var size: int = label.get_theme_font_size("font_size")
+	var width: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 6.0
+	label.custom_minimum_size.x = minf(width, VALUE_MAX_WIDTH)
 
 
 func _paint(slot: int, on: bool) -> void:

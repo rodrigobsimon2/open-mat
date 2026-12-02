@@ -102,6 +102,15 @@ func _test_profile() -> void:
 		"profile round trip"
 	)
 	_expect(loaded != null and loaded.rashguard_hsv == Vector3(10.0, 50.0, 60.0), "gear colours saved")
+	# RASH GUARD KIT (docs/kits_rashguard.md): plain colour, then each kit.
+	_expect("kingz_brasil" in CafRashKits.ids(), "the Kingz Brasil kit is listed")
+	_expect(CafRashKits.cycle("", 1) == CafRashKits.ids()[0] and CafRashKits.cycle("", -1) == CafRashKits.ids()[-1], "kits wrap after the plain colour")
+	_expect(not profile.appearance().has("rashguard_kit"), "no kit by default")
+	profile.cycle_appearance("rashguard_kit", 1)
+	_expect(profile.appearance().get("rashguard_kit", "") == CafRashKits.ids()[0], "the kit goes into the appearance")
+	_expect(CafEditRows.value(profile, "rashguard:0") == "KIT" and not CafEditRows.change(profile, "rashguard:0", 1), "the kit covers the rash guard colour rows")
+	_expect(profile.save(path) == OK and CafProfile.load_saved(path).rashguard_kit == CafRashKits.ids()[0], "kit saved")
+	_expect(CafProfile.from_dict({"rashguard_kit": "missing"}).rashguard_kit == "", "an unknown kit falls back to the plain colour")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -161,6 +170,8 @@ func _test_screen() -> void:
 	screen.back()
 	_expect(screen.category == -1, "○ goes back to the category column")
 	screen.open_category(CafEditRows.CATEGORIES.find("GEAR"))
+	_expect(screen.selected_row() == "rashguard_kit", "GEAR opens on RASH GUARD KIT")
+	screen.cursor = CafEditRows.rows("GEAR").find("rashguard:0")
 	var hue: float = screen.profile.rashguard_hsv.x
 	screen.change_row(1)
 	_expect(is_equal_approx(screen.profile.rashguard_hsv.x, fposmod(hue + CafEditRows.HUE_STEP, 360.0)), "▶ turns the rash guard hue")
@@ -171,6 +182,16 @@ func _test_screen() -> void:
 		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name).begins_with("rg"):
 			rash_tinted = rash_tinted or material.albedo_color.is_equal_approx(screen.profile.gear_color("rashguard"))
 	_expect(rash_tinted, "the preview wears the new rash guard colour")
+	screen.cursor = 0
+	screen.change_row(1)
+	screen._process(0.016)
+	var kit_worn: bool = false
+	for mesh: Node in screen.preview_rig.skeleton.get_children():
+		var material: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D if mesh is MeshInstance3D else null
+		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name) == "rg" and material.albedo_texture == CafRashKits.texture(screen.profile.rashguard_kit):
+			kit_worn = material.detail_enabled and material.detail_albedo != null
+	_expect(kit_worn, "the preview wears the kit with the original seams over it")
+	screen.change_row(-1)
 	screen.back()
 	# HAIR STYLE: the face record with another hair item (tools/export_caf_hair_styles.py).
 	_expect(CafHairStyles.count() >= 12, "the short haircuts are listed (%d)" % CafHairStyles.count())

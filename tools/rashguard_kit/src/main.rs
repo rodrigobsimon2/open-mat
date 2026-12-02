@@ -1,0 +1,125 @@
+//! Open Mat rash guard kits (operator 01/12/2026).
+//!
+//!   rashguard_kit template OUT.png            blank 2048x1024 sheet (front | back)
+//!   rashguard_kit fit ART.png POINTS.txt OUT.png
+//!                                             flat artwork (front | back, arms
+//!                                             down) -> kit sheet (src/fit.rs)
+//!   rashguard_kit bake SHEET.png OUT.png      kit sheet -> 1024x1024 UV texture
+//!   rashguard_kit kit ART.png POINTS.txt OUT.png
+//!                                             flat artwork -> UV texture: torso
+//!                                             through the sheet, sleeves round
+//!                                             the arm, decals (src/sleeve.rs)
+//!   rashguard_kit preview TEXTURE.png OUT.png front | back render of a texture
+//!
+//! Option `--model PATH.glb` (default: the CAF face_04 character) and
+//! `--mesh N` (default 4, the rg fabric in face_04.json).
+//! Run: cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml -- bake ...
+
+mod fit;
+mod kit;
+mod mesh;
+mod raster;
+mod sleeve;
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage: rashguard_kit [--model PATH.glb] [--mesh N] template OUT.png | fit ART.png POINTS.txt OUT.png | kit ART.png POINTS.txt OUT.png | bake SHEET.png OUT.png | preview TEXTURE.png OUT.png";
+const DEFAULT_MESH: usize = 4;
+
+struct Options {
+    model: PathBuf,
+    mesh: usize,
+    command: Vec<String>,
+}
+
+fn main() -> ExitCode {
+    match parse(std::env::args().skip(1).collect()).and_then(|options| run(&options)) {
+        Ok(message) => {
+            println!("{message}");
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn parse(args: Vec<String>) -> Result<Options, String> {
+    let default_model = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../godot/assets/caf/characters/face_04.glb");
+    let mut options = Options { model: default_model, mesh: DEFAULT_MESH, command: Vec::new() };
+    let mut rest = args.into_iter();
+    while let Some(arg) = rest.next() {
+        match arg.as_str() {
+            "--model" => options.model = rest.next().ok_or("--model needs a .glb path")?.into(),
+            "--mesh" => options.mesh = rest.next().and_then(|n| n.parse().ok()).ok_or("--mesh needs a mesh index")?,
+            _ => options.command.push(arg),
+        }
+    }
+    Ok(options)
+}
+
+fn run(options: &Options) -> Result<String, String> {
+    let mesh = mesh::load(&options.model, options.mesh)?;
+    let args: Vec<&str> = options.command.iter().map(String::as_str).collect();
+    let (image, out) = match args.as_slice() {
+        ["template", out] => (kit::template(&mesh), *out),
+        ["fit", art, points, out] => {
+            let (art, points, _) = open_kit(art, points)?;
+            (fit::fit(&art, &points, &kit::template(&mesh)), *out)
+        }
+        ["kit", art, points, out] => {
+            let (art, points, decals) = open_kit(art, points)?;
+            let sheet = fit::fit(&art, &points, &kit::template(&mesh));
+            let sleeves = sleeve::SleeveArt::new(&mesh, fit::fabric_bled(&art), points, decals);
+            (kit::bake_with(&mesh, &sheet, Some(&sleeves)), *out)
+        }
+        ["bake", sheet, out] => (kit::bake(&mesh, &open_sheet(sheet)?), *out),
+        ["preview", texture, out] => (kit::preview(&mesh, &open_rgb(texture)?), *out),
+        _ => return Err(format!("invalid arguments {:?}; {USAGE}", options.command)),
+    };
+    image.save(out).map_err(|e| format!("cannot write {out}: {e}"))?;
+    Ok(format!("wrote {out} ({}x{})", image.width(), image.height()))
+}
+
+/// Artwork with its erase rectangles applied, its landmarks and decals.
+fn open_kit(art: &str, points: &str) -> Result<(image::RgbImage, fit::ArtPoints, Vec<sleeve::Decal>), String> {
+    let text = std::fs::read_to_string(points).map_err(|e| format!("cannot read {points}: {e}"))?;
+    let landmarks = fit::parse_points(&text).map_err(|e| format!("{points}: {e}"))?;
+    let (erases, specs) = fit::parse_extras(&text).map_err(|e| format!("{points}: {e}"))?;
+    let mut decals = Vec::new();
+    for spec in specs {
+        let arm = sleeve::Arm::parse(&spec.arm).ok_or_else(|| format!("{points}: decal arm {} is not left_arm or right_arm", spec.arm))?;
+        let logo = image::open(&spec.image).map_err(|e| format!("cannot read {}: {e}", spec.image))?.to_rgba8();
+        let [x0, y0, x1, y1] = spec.rect;
+        if x1 <= x0 || y1 <= y0 || x1 > logo.width() || y1 > logo.height() {
+            return Err(format!("{points}: decal rect {:?} outside {} ({}x{})", spec.rect, spec.image, logo.width(), logo.height()));
+        }
+        let mut image = image::imageops::crop_imm(&logo, x0, y0, x1 - x0, y1 - y0).to_image();
+        if spec.turn {
+            image = image::imageops::rotate90(&image);
+        }
+        decals.push(sleeve::Decal { arm, image, along: spec.along, tint: spec.tint });
+    }
+    Ok((fit::erase(&open_rgb(art)?, &erases), landmarks, decals))
+}
+
+fn open_sheet(path: &str) -> Result<image::RgbImage, String> {
+    let sheet = open_rgb(path)?;
+    let (w, h) = sheet.dimensions();
+    if (w as f32 / h as f32 - 2.0).abs() > 0.02 {
+        return Err(format!("{path} is {w}x{h}; a kit sheet is 2:1 (2048x1024: front | back)"));
+    }
+    Ok(sheet)
+}
+
+fn open_rgb(path: &str) -> Result<image::RgbImage, String> {
+    let image = image::open(path).map_err(|e| format!("cannot read {path}: {e} (expected a PNG)"))?;
+    let rgb = image.to_rgb8();
+    let (w, h) = rgb.dimensions();
+    if w == 0 || h == 0 {
+        return Err(format!("{path} is empty ({w}x{h})"));
+    }
+    Ok(rgb)
+}

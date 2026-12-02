@@ -10,7 +10,7 @@ extends RefCounted
 ## gloves and other gear; the fighting style is the grappling archetype.
 ## PERFORMANCE and AI FIGHT STYLE have no counterpart in Open Mat yet.
 ## Example:
-##   CafEditRows.rows("GEAR")  # -> ["rashguard:0", "rashguard:1", ...]
+##   CafEditRows.rows("GEAR")  # -> ["rashguard_kit", "rashguard:0", ...]
 ##   CafEditRows.change(profile, "rashguard:0", 1)  # hue +HUE_STEP
 
 const CATEGORIES: PackedStringArray = [
@@ -44,7 +44,9 @@ static func rows(category: String) -> PackedStringArray:
 		"HAIR":
 			return ["hair_style", "hair_color"]
 		"GEAR":
-			var gear: PackedStringArray = []
+			# RASH GUARD KIT first (docs/kits_rashguard.md); with a kit on, the
+			# rash guard HUE / SATURATION / BRIGHTNESS rows wait (value "KIT").
+			var gear: PackedStringArray = ["rashguard_kit"]
 			for key: String in CafProfile.GEAR_KEYS:
 				for channel: int in range(3):
 					gear.append("%s:%d" % [key, channel])
@@ -74,7 +76,7 @@ static func label(row: String) -> String:
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "hair_color": "HAIR COLOR",
-		"hair_style": "HAIR STYLE",
+		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD KIT",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
 	}
 	return String(names.get(row, row.to_upper()))
@@ -95,6 +97,8 @@ static func value(profile: CafProfile, row: String) -> String:
 		var key: String = row.trim_prefix("rating:")
 		return "%d / %d" % [int(profile.ratings().get(key, 0)), profile.rating_cap(key)]
 	if ":" in row:
+		if _kit_covers(profile, row):
+			return "KIT"
 		var hsv: Vector3 = profile.gear_hsv(row.get_slice(":", 0))
 		return str(roundi(hsv[int(row.get_slice(":", 1))]))
 	match row:
@@ -118,6 +122,8 @@ static func value(profile: CafProfile, row: String) -> String:
 			return CafProfile.HAIR_NAMES[profile.hair_color]
 		"hair_style":
 			return "FACE PRESET" if profile.hair_style == 0 else "STYLE %02d" % profile.hair_style
+		"rashguard_kit":
+			return CafRashKits.display_name(profile.rashguard_kit)
 	return ""
 
 
@@ -130,6 +136,8 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 	## ◀ (-1) / ▶ (+1) on a row. Ratings are bought by the screen (it keeps
 	## which purchases this visit can undo). Returns true when something changed.
 	if ":" in row and not row.begins_with("rating:"):
+		if _kit_covers(profile, row):
+			return false
 		var channel: int = int(row.get_slice(":", 1))
 		profile.change_gear(row.get_slice(":", 0), channel, step * (HUE_STEP if channel == 0 else LEVEL_STEP))
 		return true
@@ -149,9 +157,18 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 			profile.cycle_appearance("hair", step)
 		"hair_style":
 			profile.cycle_appearance("hair_style", step)
+		"rashguard_kit":
+			if CafRashKits.ids().is_empty():
+				return false
+			profile.cycle_appearance("rashguard_kit", step)
 		_:
 			return false
 	return true
+
+
+static func _kit_covers(profile: CafProfile, row: String) -> bool:
+	## A rash guard colour row while a kit is worn: the kit's own colours show.
+	return row.begins_with("rashguard:") and CafRashKits.exists(profile.rashguard_kit)
 
 
 static func head_close_up(row: String) -> bool:

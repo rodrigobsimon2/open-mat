@@ -27,3 +27,6 @@ __pycache__/
 # Operator-supplied soundtrack audio (copyrighted); only the CSV and .gdignore are tracked.
 /godot/assets/music/tracks/*
 !/godot/assets/music/tracks/.gdignore
+
+# Rust build output of the rash guard kit tool.
+/tools/rashguard_kit/target/

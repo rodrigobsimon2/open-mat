@@ -99,6 +99,8 @@ var hair_color: int = 0
 ## HAIR STYLE: 0 = the face's own haircut, 1..N = CafHairStyles.
 var hair_style: int = 0
 var rashguard_hsv: Vector3 = DEFAULT_RASHGUARD_HSV
+## RASH GUARD KIT (CafRashKits id); "" wears the plain rashguard_hsv colour.
+var rashguard_kit: String = ""
 var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
 ## Career progression: points earned per bout, spent +1 at a time on a rating.
 var skill_points: int = 0
@@ -222,6 +224,8 @@ func clamp_values() -> void:
 	skin_shade = clampi(skin_shade, 0, SKIN_SHADES.size() - 1)
 	hair_color = clampi(hair_color, 0, HAIR_COLORS.size() - 1)
 	hair_style = clampi(hair_style, 0, CafHairStyles.count())
+	if not CafRashKits.exists(rashguard_kit):
+		rashguard_kit = ""
 	if not archetype_id in CafArchetype.ids():
 		archetype_id = CafArchetype.ids()[0]
 
@@ -481,6 +485,8 @@ func appearance() -> Dictionary:
 		"rashguard": gear_color("rashguard"),
 		"trunks": gear_color("trunks"),
 	}
+	if CafRashKits.exists(rashguard_kit):
+		out["rashguard_kit"] = rashguard_kit
 	if hair_color > 0:
 		out["hair"] = HAIR_COLORS[hair_color]
 	if hair_style > 0:
@@ -522,6 +528,8 @@ func cycle_appearance(key: String, step: int) -> void:
 			hair_color = posmod(hair_color + step, HAIR_COLORS.size())
 		"hair_style":
 			hair_style = posmod(hair_style + step, CafHairStyles.count() + 1)
+		"rashguard_kit":
+			rashguard_kit = CafRashKits.cycle(rashguard_kit, step)
 
 
 func apply_to(rig: FighterRig) -> int:
@@ -545,6 +553,7 @@ func to_dict() -> Dictionary:
 		"hair_color": hair_color,
 		"hair_style": hair_style,
 		"rashguard_hsv": [rashguard_hsv.x, rashguard_hsv.y, rashguard_hsv.z],
+		"rashguard_kit": rashguard_kit,
 		"trunks_hsv": [trunks_hsv.x, trunks_hsv.y, trunks_hsv.z],
 		"skill_points": skill_points,
 		"upgrades": upgrades,
@@ -588,6 +597,7 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.hair_style = int(data.get("hair_style", 0))
 	profile.rashguard_hsv = _hsv_from(data.get("rashguard_hsv", []), DEFAULT_RASHGUARD_HSV)
 	profile.trunks_hsv = _hsv_from(data.get("trunks_hsv", []), DEFAULT_TRUNKS_HSV)
+	profile.rashguard_kit = str(data.get("rashguard_kit", ""))
 	profile.skill_points = maxi(int(data.get("skill_points", 0)), 0)
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:

@@ -1,0 +1,148 @@
+# Kits de rash guard
+
+Pedido do operador (01/12/2026): kits de rash guard desenhados por um gerador
+de imagem e aplicados ao rash guard do CAF (`rashguard_01`, manga longa, pose A,
+malha `rg` = mesh 4 de `face_04.glb`).
+
+## Por que uma folha frente | costas
+
+O UV dessa malha divide as costas em duas metades espelhadas nas bordas da
+textura, com a frente no centro da metade de baixo e as mangas na metade de
+cima. Um gerador de imagem não acerta esse molde. Por isso o artista desenha
+uma **folha 2:1** (2048×1024): **frente** na metade esquerda e **costas vistas
+por trás** na direita, sobre a silhueta exata do modelo
+(`inputs/rashguard_kits/kit_sheet_template.png`). A ferramenta
+`tools/rashguard_kit` (Rust: `gltf` 1.4.1 e `image` 0.25.10) projeta as duas
+vistas ortográficas na malha e grava a textura UV 1024×1024.
+
+## Arte com os braços para baixo (`fit`)
+
+O gerador entrega a foto de produto de costume: frente e costas lado a lado,
+braços para baixo (ex.: `inputs/rashguard_kits/kingz_brasil_art.png`, a rash
+guard Kingz Brasil enviada pelo operador). O gabarito tem os braços abertos
+(pose A). `fit` leva essa arte para a folha:
+
+- 22 pontos com nome (gola, ombros, axilas, cintura, barra, centro do peito
+  e da cintura; cotovelo e punho de cada manga, borda de cima `_up` = lado
+  externo do braço e borda de baixo `_lo` = lado interno). As posições no
+  gabarito estão em `src/fit.rs` (`LANDMARKS`); as da arte vão num arquivo
+  de texto por kit (`kingz_brasil_points.txt`), medidos na arte com grade.
+- Cada triângulo do gabarito vai por transformação afim para o mesmo
+  triângulo da arte: o tronco mantém a estampa, e as mangas giram sem rasgar
+  nas arestas comuns. Pixel fora de todos os triângulos (contorno curvo)
+  usa o triângulo mais próximo.
+- Na arte, o papel, o contorno e as bordas serrilhadas saem (4 px para dentro
+  do tecido), e a cor do tecido é espalhada 48 px para fora.
+- Manga: o lado externo do braço caído (onde fica o texto "KINGZ") fica
+  virado para cima na pose A, de perfil para as duas vistas, e ali a frente
+  e as costas se misturavam (texto virava borrão). A borda externa da arte
+  entra 12% da largura da manga para dentro da borda de cima do gabarito
+  (`SLEEVE_WRAP`). O ombro da manga é uma cópia do ponto do ombro, para o
+  deslocamento não entortar o peito (bandeira e coroa).
+- Curvatura da manga (02/12/2026, operador: letras do KINGZ largas e
+  achatadas): a arte é um desenho chapado (a largura da manga é a largura do
+  tecido), mas a vista do gabarito vê um braço redondo, comprimido perto das
+  bordas. Cada manga é uma faixa de quadriláteros com cinco colunas por corte
+  (borda externa, 1/4, 1/2, 3/4, borda interna da arte); no gabarito as
+  colunas seguem um cilindro visto de lado, `(1 - cos(pi * s)) / 2`. A
+  estampa fica com a proporção da arte em volta do braço.
+- Gola: os pontos da gola na frente ficam na faixa verde da frente, não no
+  topo do anel de trás. Assim a gola sai como uma faixa verde, sem o
+  interior da gola da arte.
+
+## Mangas em volta do braço e estampas (`kit`, 02/12/2026)
+
+Operador: as estampas da manga ainda não estavam boas. Na arte, tanto o
+"KINGZ" (braço esquerdo) quanto a coroa (braço direito) estão desenhados
+sobre a linha lateral do braço: cada vista mostra metade, cortada pelo
+contorno. Na pose A essa linha fica virada para cima, de perfil para as duas
+vistas do gabarito. Por isso `kit` faz as mangas direto da arte, em 3D
+(`src/sleeve.rs`):
+
+- Eixo de cada braço: centros da raiz, do cotovelo e do punho (pontos do
+  gabarito; a profundidade é a média dos vértices da malha naquele ponto).
+- Cada texel da manga ganha `along` (0 raiz, 1 cotovelo, 2 punho) e o
+  ângulo `phi` em volta do braço: 0 na linha lateral (para cima na pose A),
+  +90 na frente, ±180 na linha de dentro. A manga da frente da arte cobre
+  `phi` 0..180 e a de trás 0..-180, com a largura da manga da arte sendo a
+  largura do tecido. As duas metades se encontram exatamente na lateral, e a
+  faixa verde de dentro do braço se fecha embaixo.
+- O que é manga e o que é tronco segue a divisão do `fit` (linha
+  ombro–axila). O tronco continua vindo da folha.
+- O "KINGZ" desenhado não forma letras quando as metades se juntam (cada
+  vista mostra a haste das letras na borda), e a coroa perdia o meio no
+  contorno. As duas estampas são apagadas da arte (`erase`: a estampa no
+  retângulo vira a cor dominante do tecido) e entram como decalques do logo
+  da Kingz que já está no jogo (`godot/assets/career/sponsors/kingz.png`):
+  - "KiNGZ" no braço esquerdo, de `along` 0,08 a 1,05, lendo do cotovelo
+    para o ombro, topo das letras para a frente, azul da estampa
+    (28, 64, 104);
+  - coroa no alto do braço direito (`along` 0,06 a 0,34), pontas para o
+    ombro (`turn`), azul da coroa (28, 82, 140).
+
+  O decalque fica centrado na linha lateral. A largura em volta do braço
+  mantém a proporção da imagem, calculada sobre o raio medido do braço.
+- Linhas no arquivo de pontos:
+  `erase front|back x0 y0 x1 y1` e
+  `decal left_arm|right_arm IMAGEM x0 y0 x1 y1 along0 along1 R G B [turn]`
+  (caminho da imagem relativo à raiz do repositório).
+
+## Comandos
+
+```sh
+K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
+$K template inputs/rashguard_kits/kit_sheet_template.png   # gabarito
+$K kit inputs/rashguard_kits/kingz_brasil_art.png inputs/rashguard_kits/kingz_brasil_points.txt godot/assets/caf/rash_kits/kingz_brasil.png
+$K fit inputs/rashguard_kits/kingz_brasil_art.png inputs/rashguard_kits/kingz_brasil_points.txt inputs/rashguard_kits/kingz_brasil_sheet.png   # só a folha, para conferir
+$K bake inputs/rashguard_kits/<kit>_sheet.png <saida>_rg_d.png
+$K preview <saida>_rg_d.png <saida>_preview.png            # conferência
+```
+
+- A câmera de cada metade é a mesma no gabarito, na projeção e na prévia
+  (`Camera::fit`: quadrado centrado na malha, margem de 8%).
+- Antes de projetar, o contorno do gabarito, o fundo e as bordas da arte saem
+  (6 px para dentro da silhueta), e a cor do tecido é espalhada 96 px para
+  fora. O espalhamento usa a média dos vizinhos já pintados; antes copiava o
+  primeiro vizinho e deixava riscos verde e amarelo embaixo das mangas, onde
+  a borda alterna de cor. Faces de perfil (axila, lateral da manga) nunca pegam papel nem
+  contorno. Fora das ilhas UV, 16 px de margem.
+- Frente ou costas por face: peso pela normal (Z do glTF), com transição
+  suave nas laterais.
+- Folha fora de 2:1 é recusada com a mensagem do tamanho esperado.
+
+## No jogo (02/12/2026)
+
+- Kits ficam em `godot/assets/caf/rash_kits/` (textura 1024×1024 do `bake`)
+  e são listados em `rash_kits.json` (`id`, `name`, `texture`). Para incluir
+  um kit novo: `bake` da folha para essa pasta e uma entrada no JSON; não
+  precisa mexer em código. Entrada com textura ausente é ignorada.
+- `CafRashKits` lê o catálogo. `CafProfile.rashguard_kit` guarda o id
+  (`""` = cor lisa); vai no save e em `appearance()`. Id desconhecido em um
+  save volta para a cor lisa.
+- Create A Fighter, GEAR: primeira linha **RASH GUARD KIT** (◀ ▶ alterna
+  PLAIN COLOR e os kits). Com kit, as linhas HUE / SATURATION / BRIGHTNESS
+  da rash guard mostram `KIT` e não mudam; o painel da direita mostra o nome
+  do kit.
+- Material (`CafCharacter._wear_kit`): o kit é a difusa, com cor branca, e
+  a difusa cinza original (`rg_d`: costuras e sombreamento, a mesma nos 12
+  rostos) entra como camada de detalhe multiplicada, nos mesmos UVs. A cor
+  lisa usa a mesma difusa cinza, então o tecido tem o mesmo sombreado nos
+  dois casos. Na difusa cinza o tronco é um pouco mais escuro que as
+  mangas, então o tronco sai um pouco mais escuro que a cor desenhada.
+- Kit no catálogo: `kingz_brasil` (KINGZ BRASIL).
+- Testes no CAF: catálogo, ciclo, save, linhas cobertas e a prévia vestindo
+  o kit com a camada de costura.
+
+## Limites
+
+- Só o lutador criado veste kit; adversários da carreira e lutas de fundo
+  seguem com cor lisa.
+- O kit vale para a malha `rashguard_01`; outra malha precisa de outro
+  gabarito.
+- O "KiNGZ" e a coroa das mangas são o logo da Kingz, não o desenho da
+  arte (que só tem metades). O `preview` (frente | costas) não mostra a
+  lateral do braço; conferir no jogo, de lado.
+- A folha do `fit` ainda traz as mangas pela projeção antiga, só para
+  conferência; a textura do jogo sai do `kit`.
+- Conferido em captura offscreen (llvmpipe) frente e costas; falta ver no
+  Windows com a iluminação da arena.

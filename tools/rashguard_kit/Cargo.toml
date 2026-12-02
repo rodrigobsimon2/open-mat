@@ -1,0 +1,10 @@
+[package]
+name = "rashguard_kit"
+version = "0.1.0"
+edition = "2021"
+description = "Open Mat rash guard kits: template sheet and front/back sheet -> UV texture"
+publish = false
+
+[dependencies]
+gltf = { version = "=1.4.1", default-features = false, features = ["utils"] }
+image = { version = "=0.25.10", default-features = false, features = ["png"] }

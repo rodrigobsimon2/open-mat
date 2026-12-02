@@ -213,8 +213,12 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 					material.alpha_scissor_threshold = HAIR_ALPHA_CUT
 					material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"rg", "rn":
-			material.albedo_color = colors.get("rashguard", Color(0.12, 0.12, 0.13))
 			material.roughness = 0.55
+			var kit: Texture2D = CafRashKits.texture(String(colors.get("rashguard_kit", ""))) if kind == "rg" else null
+			if kit == null:
+				material.albedo_color = colors.get("rashguard", Color(0.12, 0.12, 0.13))
+			else:
+				_wear_kit(material, kit)
 		"pa":
 			material.albedo_color = colors.get("trunks", Color(0.1, 0.1, 0.11))
 			# Officials: same fabric as the painted legs so the spats edge does not show.
@@ -239,6 +243,20 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 				material.normal_scale = SKIN_NORMAL_SCALE
 			FighterRig.add_skin_response(material, CAF_SKIN_ROUGHNESS)
 	return material
+
+
+static func _wear_kit(material: StandardMaterial3D, kit: Texture2D) -> void:
+	## Rash guard kit (CafRashKits): the kit's own colours as albedo, and the
+	## original grey diffuse (seams, shading), which tints the plain colour,
+	## multiplied over it as the detail layer on the same UVs.
+	var seams: Texture2D = material.albedo_texture
+	material.albedo_texture = kit
+	material.albedo_color = Color.WHITE
+	if seams != null:
+		material.detail_enabled = true
+		material.detail_albedo = seams
+		material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+		material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
 
 
 static func _apply_cloth_textures(material: StandardMaterial3D, part: String, colors: Dictionary) -> void:
