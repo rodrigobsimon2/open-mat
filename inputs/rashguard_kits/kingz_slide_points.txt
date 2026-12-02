@@ -1,0 +1,40 @@
+# Landmarks of kingz_slide_art.png (1024x1024: front on the left, back on the
+# right, arms down), drawn with short sleeves, for `rashguard_kit kit`
+# (docs/kits_rashguard.md). Elbows and cuffs sit where a long sleeve would
+# reach on the line of the drawn sleeve (SKILL.md step 3): drawn hem y ~488,
+# elbow = armpit + 2.5 x (hem - armpit), cuff = elbow + 2 x (elbow - armpit);
+# the cuff points only steer the part cut away past the hem.
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         194 284           703 257
+neck_c         262 314           761 265
+neck_r         330 284           819 257
+shoulder_l      80 320           579 320
+shoulder_r     445 320           943 320
+armpit_l       123 414           621 414
+armpit_r       402 414           900 414
+waist_l        147 590           645 590
+waist_r        378 590           877 590
+hem_l          120 748           618 748
+hem_c          262 768           761 768
+hem_r          406 748           904 748
+chest_c        262 414           761 414
+waist_c        262 590           761 590
+elbow_l_up      -5 599           492 599
+elbow_l_lo      80 599           578 599
+cuff_l_up      -20 969           480 969
+cuff_l_lo       30 969           530 969
+elbow_r_up     530 599          1028 599
+elbow_r_lo     445 599           944 599
+cuff_r_up      545 969          1043 969
+cuff_r_lo      495 969           993 969
+
+# Sleeve prints. The big white "K" on the right sleeve and the "HEAVY LIES THE
+# CROWN" text on the left one were drawn across the outer outline (cut in
+# half); both were painted out of this art (fabric 34 34 30, outline redrawn)
+# and `kit` stamps the "K" of the sponsor logo upright on the right sleeve.
+# kingz_k_180.png is that K (godot/assets/career/sponsors/kingz.png crop
+# 14 365 76x77) turned 180 degrees: with `turn` the logo's own K came out
+# upside down on this arm.
+decal right_arm inputs/rashguard_kits/kingz_k_180.png 0 0 76 77  0.08 0.48  245 245 245  turn

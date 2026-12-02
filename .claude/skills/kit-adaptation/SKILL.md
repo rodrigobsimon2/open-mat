@@ -176,6 +176,16 @@ stage by path and check `rtk proxy git diff --cached --stat`.
 
 ## Pitfalls already solved (do not reintroduce)
 
+- Front neck points: `neck_c` at the BOTTOM edge of the collar band at the
+  centre, `neck_l/_r` on the band's outer edge halfway between its top and
+  `neck_c`. All three at the top of the collar gave a polo-collar flap.
+- A sleeve print that touches or crosses the outline: `erase` leaves its
+  near-black letter edges as a ghost on dark fabric. Paint it out of the art
+  (fabric colour, outline redrawn) and say so in the points file; see the
+  Kore V2, MI-K and Slide points files (docs, "Lote Kingz").
+- `decal right_arm ... turn` comes out upside down: for a letter use a copy
+  turned 180° (`inputs/rashguard_kits/kingz_k_180.png`).
+
 - Paper is only near-white connected to the image border; white print inside
   the outline is fabric. (Before, the shorts' white "KINGZ" vanished.)
 - The rash guard sleeves come from the art in 3D round the arm (`kit`), not

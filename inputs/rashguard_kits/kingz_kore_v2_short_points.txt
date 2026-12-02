@@ -1,0 +1,30 @@
+# Landmarks of kingz_kore_v2_short_art.png (1024x1024: front on the left, back
+# on the right, arms down), drawn with short sleeves, for `rashguard_kit kit`
+# (docs/kits_rashguard.md). Elbows and cuffs sit where a long sleeve would
+# reach on the line of the drawn sleeve (SKILL.md step 3): drawn hem y ~505,
+# elbow = armpit + 2.5 x (hem - armpit), cuff = elbow + 2 x (elbow - armpit).
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         196 294           697 267
+neck_c         267 324           757 276
+neck_r         338 294           818 268
+shoulder_l     100 320           588 320
+shoulder_r     434 320           924 320
+armpit_l       135 470           623 470
+armpit_r       400 470           889 470
+waist_l        145 600           633 600
+waist_r        390 600           878 600
+hem_l          132 740           620 740
+hem_c          268 758           756 758
+hem_r          404 740           892 740
+chest_c        267 470           756 470
+waist_c        267 600           756 600
+elbow_l_up      27 557           516 557
+elbow_l_lo     113 557           602 557
+cuff_l_up        1 732           494 732
+cuff_l_lo       51 732           544 732
+elbow_r_up     509 557           996 557
+elbow_r_lo     423 557           910 557
+cuff_r_up      535 732          1018 732
+cuff_r_lo      485 732           968 732

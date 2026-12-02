@@ -1,0 +1,41 @@
+# Landmarks of kingz_mik_onca_art.png (1024x1024: front on the left, back on
+# the right, arms down), drawn with short sleeves, for `rashguard_kit kit`
+# (docs/kits_rashguard.md). Elbows and cuffs sit where a long sleeve would
+# reach on the line of the drawn sleeve (SKILL.md step 3): drawn hem y ~480,
+# elbow = armpit + 2.5 x (hem - armpit), cuff = elbow + 2 x (elbow - armpit);
+# the cuff points only steer the part cut away past the hem.
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         186 260           697 232
+neck_c         262 291           762 240
+neck_r         338 260           826 232
+shoulder_l      71 300           572 300
+shoulder_r     453 300           952 300
+armpit_l       115 410           617 410
+armpit_r       407 410           907 410
+waist_l        130 580           630 580
+waist_r        393 580           893 580
+hem_l          111 765           611 765
+hem_c          262 788           762 788
+hem_r          412 765           913 765
+chest_c        262 410           762 410
+waist_c        262 580           762 580
+elbow_l_up       5 585           507 585
+elbow_l_lo      90 585           592 585
+cuff_l_up        5 935           507 935
+cuff_l_lo       55 935           557 935
+elbow_r_up     516 585          1017 585
+elbow_r_lo     431 585           931 585
+cuff_r_up      516 935          1016 935
+cuff_r_lo      466 935           966 935
+
+# Sleeve prints, the same layout as kingz_brasil: the yellow "KiNGZ" runs down
+# the left sleeve from the shoulder and the crown sits on the right sleeve,
+# both on the outer side line and cut by the outline. They were painted out
+# of this art (warm pixels -> fabric 54 60 63; `erase` left their dark edges
+# as a ghost) and `kit` stamps the sponsor logo
+# (godot/assets/career/sponsors/kingz.png) in the print yellow (240 203 47);
+# the wordmark ends by along 0.62, before the short hem.
+decal left_arm  godot/assets/career/sponsors/kingz.png 14 365 326 441  0.00 0.62  240 203 47
+decal right_arm godot/assets/career/sponsors/kingz.png  4   5 336 342  0.06 0.34  240 203 47  turn

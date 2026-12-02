@@ -130,8 +130,10 @@ $K preview <saida>_rg_d.png <saida>_preview.png            # conferência
   lisa usa a mesma difusa cinza, então o tecido tem o mesmo sombreado nos
   dois casos. Na difusa cinza o tronco é um pouco mais escuro que as
   mangas, então o tronco sai um pouco mais escuro que a cor desenhada.
-- Kits no catálogo: `kingz_brasil` ("Rashguard Brasil Jersey Manga Longa | Kingz")
-  e `kingz_brasil_short` ("Rashguard Brasil Jersey Manga Curta | Kingz"),
+- Kits no catálogo: `kingz_brasil` ("Rashguard Brasil Jersey Manga Longa | Kingz"),
+  `kingz_brasil_short` ("Rashguard Brasil Jersey Manga Curta | Kingz") e,
+  desde 02/12/2026, `kingz_kore_v2` (manga longa), `kingz_kore_v2_short`,
+  `kingz_mik_onca` e `kingz_slide` (as três desenhadas já em manga curta),
   nomes dos produtos dados pelo operador.
 - Testes no CAF: catálogo, ciclo, save, linhas cobertas, a prévia vestindo
   o kit com a camada de costura e, na manga curta, os braços do corpo e o
@@ -174,6 +176,30 @@ são camisetas soltas). A manga curta usa a mesma malha:
 - O brilho claro na borda do braço logo abaixo da barra é a mesma luz de
   contorno do resto da silhueta (mão, antebraço), não um defeito do corte.
 
+## Lote Kingz de 02/12/2026 (Kore V2, MI-K, Slide)
+
+- **Pontos da gola.** `neck_c` da frente é a borda de baixo da gola no
+  centro (a linha mais baixa do colarinho), e `neck_l`/`neck_r` ficam na
+  borda de fora da gola, na metade da altura entre o topo e `neck_c`, uns
+  6–10 px para dentro do canto. Com os três no topo da gola o colarinho da
+  frente saía em "abas" de gola polo. Nas costas os três ficam no topo.
+- **Estampa no contorno.** Quando a estampa da manga encosta ou passa do
+  contorno, o `erase` deixa a borda escura das letras como fantasma (ele só
+  troca pixels a mais de 30 da cor do tecido; as bordas pretas no tecido
+  preto/cinza ficam). Nesses kits a estampa foi pintada fora da própria
+  arte, com o contorno da manga redesenhado, e o comentário do arquivo de
+  pontos diz o que mudou (a arte original do gerador fica com o operador):
+  as costas do "KiNGZ" da Kore V2 longa (o gerador desenhou o wordmark
+  inteiro nas duas vistas), o "KiNGZ" e a coroa amarelos da MI-K, o "K" e o
+  "HEAVY LIES THE CROWN" da Slide.
+- **Decal de letra.** Com `turn` no braço direito a imagem sai de cabeça
+  para baixo (a coroa do Brasil é simétrica e não mostra). Para o "K" da
+  Slide a fonte é `inputs/rashguard_kits/kingz_k_180.png`, o K do logo
+  girado 180°.
+- **Manga curta desenhada.** Cotovelo e punho pela regra do SKILL.md; quando
+  a manga desenhada abre muito, o punho cai fora da imagem (x negativo ou
+  > 1023), o que o `kit` aceita: só guia a parte cortada.
+
 ## Limites
 
 - Só o lutador criado veste kit; adversários da carreira e lutas de fundo
@@ -215,8 +241,9 @@ continuam com o spats por baixo da calça). O tecido é a malha `pa_s`
   `CafRashKits`), `CafProfile.trunks_kit` no save e em `appearance()`, linha
   **TRUNKS KIT** na GEAR antes das cores do short (com kit, elas mostram
   `KIT`), e o material da `pa_s` com o kit + costuras originais
-  (`_wear_kit`). Kit no catálogo: `kingz` ("Shorts Masculino Kore V2 Azul |
-  Kingz", nome do produto).
+  (`_wear_kit`). Kits no catálogo: `kingz` ("Shorts Masculino Kore V2 Azul |
+  Kingz", nome do produto) e, desde 02/12/2026, `kingz_kore_v2_preto`,
+  `kingz_mik_roots` e `kingz_slide`.
 
 ```sh
 K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
