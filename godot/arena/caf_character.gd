@@ -220,7 +220,11 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 			else:
 				_wear_kit(material, kit)
 		"pa":
-			material.albedo_color = colors.get("trunks", Color(0.1, 0.1, 0.11))
+			var trunks_kit: Texture2D = CafTrunksKits.texture(String(colors.get("trunks_kit", ""))) if part == "pa_s" else null
+			if trunks_kit != null:
+				_wear_kit(material, trunks_kit)
+			else:
+				material.albedo_color = colors.get("trunks", Color(0.1, 0.1, 0.11))
 			# Officials: same fabric as the painted legs so the spats edge does not show.
 			material.roughness = OFFICIAL_LEG_ROUGHNESS if colors.has("trousers") else 0.75
 		"sh":
@@ -246,7 +250,7 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 
 
 static func _wear_kit(material: StandardMaterial3D, kit: Texture2D) -> void:
-	## Rash guard kit (CafRashKits): the kit's own colours as albedo, and the
+	## Rash guard or trunks kit (CafRashKits, CafTrunksKits): the kit's own colours as albedo, and the
 	## original grey diffuse (seams, shading), which tints the plain colour,
 	## multiplied over it as the detail layer on the same UVs.
 	var seams: Texture2D = material.albedo_texture

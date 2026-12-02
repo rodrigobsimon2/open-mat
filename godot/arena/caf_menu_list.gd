@@ -12,6 +12,9 @@ const VISIBLE_ROWS: int = 13
 ## The value column takes the width of its text up to this, so short values
 ## ("KIT", "78") leave the row name room ("RASH GUARD  ·  SATURATION").
 const VALUE_MAX_WIDTH: float = 280.0
+## Value font size, and the smallest a long value shrinks to.
+const VALUE_FONT: int = 20
+const VALUE_MIN_FONT: int = 14
 ## The selected row uses the shared focus language (UiFocus): solid cyan,
 ## dark text and a white edge; red stays for the title only.
 const SELECTED_FILL: Color = UiFocus.COLOR
@@ -57,7 +60,7 @@ func _add_bar() -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	line.add_child(name_label)
-	var value_label: Label = BroadcastStyle.label("", 20, IDLE_TEXT, true)
+	var value_label: Label = BroadcastStyle.label("", VALUE_FONT, IDLE_TEXT, true)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.custom_minimum_size = Vector2(VALUE_MAX_WIDTH, 0.0)
 	value_label.clip_text = true
@@ -94,9 +97,16 @@ func show_rows(
 
 
 static func _fit_value(label: Label) -> void:
+	## Long values (kit product names) shrink their font to fit the column
+	## instead of losing their start.
 	var font: Font = label.get_theme_font("font")
-	var size: int = label.get_theme_font_size("font_size")
+	var size: int = VALUE_FONT
+	label.add_theme_font_size_override("font_size", size)
 	var width: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 6.0
+	if width > VALUE_MAX_WIDTH:
+		var smaller: int = maxi(floori(size * VALUE_MAX_WIDTH / width), VALUE_MIN_FONT)
+		label.add_theme_font_size_override("font_size", smaller)
+		width = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, smaller).x + 6.0
 	label.custom_minimum_size.x = minf(width, VALUE_MAX_WIDTH)
 
 

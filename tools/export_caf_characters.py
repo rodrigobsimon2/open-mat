@@ -220,9 +220,10 @@ OFFICIAL_PARTS = {"bo", "le", "re", "lf", "rf", "lk", "rk", "ha", "sh", "pa"}  #
 # Officials wear black trousers: the CAF has no long trousers, so the trunks slot uses
 # the tight LL spats (to the knee) and the bare legs below are painted (CafCharacter).
 OFFICIAL_ITEMS = {(5, 0): 8001}
-# Standard equipment (operator): every fighter wears the same plain compression short
-# (08001 LL spats) under the rash guard; board shorts had frayed hems and sponsor stains.
-FIGHTER_ITEMS = {(5, 0): 8001, (17, 2): 8001}
+# Standard equipment (operator): every fighter wears the same short under the rash
+# guard. Until 02/12/2026 the compression 08001 LL spats (to the knee); the operator
+# asked for a short fight short, no compression: 3001 Middle (mid-thigh).
+FIGHTER_ITEMS = {(5, 0): 3001, (17, 2): 3001}
 # Referee in the original UFC referee's uniform (operator 30/11/2026: polo and
 # trousers "assim como está o herb dean"): the CAF gives only the generic head,
 # ears, hair and arms; the polo, trousers, shoes and gloved hands come from

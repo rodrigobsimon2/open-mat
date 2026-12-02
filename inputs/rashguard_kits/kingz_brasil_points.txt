@@ -34,5 +34,8 @@ erase front 380 165 480 352
 erase back  545 160 648 355
 erase front  52 262  92 312
 erase back  938 262 976 312
+# White crown on the green patch at the back of the neck: until 02/12/2026 every
+# white pixel counted as paper and it was lost; the approved kit has none.
+erase back  748 172 776 201
 decal left_arm  godot/assets/career/sponsors/kingz.png 14 365 326 441  0.08 1.05  28 64 104
 decal right_arm godot/assets/career/sponsors/kingz.png  4   5 336 342  0.06 0.34  28 82 140  turn

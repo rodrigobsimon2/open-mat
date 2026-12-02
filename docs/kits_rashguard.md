@@ -129,7 +129,7 @@ $K preview <saida>_rg_d.png <saida>_preview.png            # conferência
   lisa usa a mesma difusa cinza, então o tecido tem o mesmo sombreado nos
   dois casos. Na difusa cinza o tronco é um pouco mais escuro que as
   mangas, então o tronco sai um pouco mais escuro que a cor desenhada.
-- Kit no catálogo: `kingz_brasil` (KINGZ BRASIL).
+- Kit no catálogo: `kingz_brasil` ("Rashguard Brasil Jersey Manga Curta | Kingz", nome do produto dado pelo operador).
 - Testes no CAF: catálogo, ciclo, save, linhas cobertas e a prévia vestindo
   o kit com a camada de costura.
 
@@ -146,3 +146,43 @@ $K preview <saida>_rg_d.png <saida>_preview.png            # conferência
   conferência; a textura do jogo sai do `kit`.
 - Conferido em captura offscreen (llvmpipe) frente e costas; falta ver no
   Windows com a iluminação da arena.
+
+## Short (02/12/2026)
+
+Operador: o short padrão deixou de ser o spats de compressão (`08001_LL_spats`)
+e passou a ser o **`3001_Middle`**, short de luta na metade da coxa, sem
+compressão (`FIGHTER_ITEMS` em `tools/export_caf_characters.py`; os 12 rostos
+e `fighter_blue` / `fighter_red` foram exportados de novo; juiz e corners
+continuam com o spats por baixo da calça). O tecido é a malha `pa_s`
+(mesh 9 de `face_04.glb`).
+
+- Arte: o mesmo prompt da rash guard, com a foto do short anexada; o
+  gerador redesenha no corte do `3001_Middle`, frente à esquerda e costas à
+  direita (ex.: `inputs/trunks_kits/kingz_art.png`).
+- `--garment shorts` (`src/shorts.rs`): 11 pontos (cós esquerdo / centro /
+  direito, laterais e centro do quadril, gancho, cantos de dentro e de fora
+  da barra de cada perna) e 10 triângulos. As pernas do gabarito ficam um
+  pouco abertas (pose do modelo); as da arte, retas. Sem mangas, então
+  `kit` é a folha encaixada e projetada. `erase` vale; `decal` não.
+- Papel (02/12/2026): antes todo pixel quase branco era papel, e o "KINGZ"
+  branco do short sumia. Agora papel é só o branco ligado à borda da imagem;
+  branco cercado pelo contorno é estampa. Na rash guard isso traria de volta
+  uma coroa branca pequena na nuca das costas, que o kit aprovado não tem:
+  ela é apagada com `erase back 748 172 776 201`.
+- No jogo: `godot/assets/caf/trunks_kits/` + `trunks_kits.json`,
+  `CafTrunksKits` (o catálogo comum é `CafKitCatalog`, também usado por
+  `CafRashKits`), `CafProfile.trunks_kit` no save e em `appearance()`, linha
+  **TRUNKS KIT** na GEAR antes das cores do short (com kit, elas mostram
+  `KIT`), e o material da `pa_s` com o kit + costuras originais
+  (`_wear_kit`). Kit no catálogo: `kingz` ("Shorts Masculino Kore V2 Azul |
+  Kingz", nome do produto).
+
+```sh
+K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
+$K --garment shorts template inputs/trunks_kits/shorts_template.png
+$K --garment shorts kit inputs/trunks_kits/kingz_art.png inputs/trunks_kits/kingz_points.txt godot/assets/caf/trunks_kits/kingz.png
+$K --garment shorts preview godot/assets/caf/trunks_kits/kingz.png <saida>.png
+```
+
+- Limite: o short era pano simulado (Havok) no original; aqui é malha presa
+  ao esqueleto. Falta conferir no chão (guarda aberta).

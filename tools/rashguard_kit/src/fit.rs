@@ -129,8 +129,17 @@ pub struct ArtPoints {
 
 /// Reads the landmark file; every name of LANDMARKS must appear once.
 pub fn parse_points(text: &str) -> Result<ArtPoints, String> {
-    let mut front = vec![None; LANDMARKS.len()];
-    let mut back = vec![None; LANDMARKS.len()];
+    let names: Vec<&str> = LANDMARKS.iter().map(|(name, _)| *name).collect();
+    let (front, back) = parse_named(text, &names)?;
+    Ok(ArtPoints { front: expand(&front, false), back: expand(&back, false) })
+}
+
+/// Front and back artwork points of every name in `names`, in that order,
+/// from `name front_x front_y back_x back_y` lines (`erase` and `decal`
+/// lines are skipped).
+pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f32; 2]>), String> {
+    let mut front = vec![None; names.len()];
+    let mut back = vec![None; names.len()];
     for (number, line) in text.lines().enumerate() {
         let line = line.split('#').next().unwrap_or("").trim();
         if line.is_empty() {
@@ -144,24 +153,27 @@ pub fn parse_points(text: &str) -> Result<ArtPoints, String> {
         if fields.len() != 5 || values.len() != 4 {
             return Err(format!("line {}: expected `name front_x front_y back_x back_y`", number + 1));
         }
-        let index = LANDMARKS.iter().position(|(name, _)| *name == fields[0]).ok_or_else(|| format!("line {}: unknown landmark {}", number + 1, fields[0]))?;
+        let index = names.iter().position(|name| *name == fields[0]).ok_or_else(|| format!("line {}: unknown landmark {}", number + 1, fields[0]))?;
         front[index] = Some([values[0], values[1]]);
         back[index] = Some([values[2], values[3]]);
     }
-    let missing: Vec<&str> = LANDMARKS.iter().zip(&front).filter(|(_, p)| p.is_none()).map(|((name, _), _)| *name).collect();
+    let missing: Vec<&str> = names.iter().zip(&front).filter(|(_, p)| p.is_none()).map(|(name, _)| *name).collect();
     if !missing.is_empty() {
         return Err(format!("missing landmarks: {}", missing.join(", ")));
     }
-    let full = |points: Vec<Option<[f32; 2]>>| expand(&points.into_iter().flatten().collect::<Vec<_>>(), false);
-    Ok(ArtPoints { front: full(front), back: full(back) })
+    Ok((front.into_iter().flatten().collect(), back.into_iter().flatten().collect()))
 }
 
 /// The artwork fitted onto a template-sized sheet; paper stays where the
 /// template is paper.
 pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage) -> RgbImage {
+    fit_mesh(art, points, &template_points(), &triangles(), template)
+}
+
+/// Any garment: each triangle of `template_points` maps affinely onto the
+/// same triangle of the artwork's front / back points.
+pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: &[[f32; 2]], triangles: &[[usize; 3]], template: &RgbImage) -> RgbImage {
     let art = fabric_bled(art);
-    let template_points = template_points();
-    let triangles = triangles();
     let paper = Rgb([255, 255, 255]);
     let mut sheet = RgbImage::from_pixel(HALF * 2, HALF, paper);
     for (half, art_points) in [&points.front, &points.back].into_iter().enumerate() {
@@ -172,7 +184,7 @@ pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage) -> RgbImage 
                     continue;
                 }
                 let p = [x as f32 + 0.5, y as f32 + 0.5];
-                let (tri, w) = locate(&template_points, &triangles, p);
+                let (tri, w) = locate(template_points, triangles, p);
                 let source: [f32; 2] = std::array::from_fn(|c| (0..3).map(|k| art_points[tri[k]][c] * w[k]).sum());
                 let (aw, ah) = art.dimensions();
                 let color = sample(&art, source[0] / aw as f32, source[1] / ah as f32);
@@ -326,10 +338,31 @@ pub fn fabric_bled(art: &RgbImage) -> RgbImage {
     out
 }
 
+/// Paper: near-white pixels connected to the image border. White print inside
+/// the garment's outline (the shorts' white "KINGZ") stays fabric.
+fn paper(art: &RgbImage) -> Vec<bool> {
+    let (w, h) = art.dimensions();
+    let white: Vec<bool> = art.pixels().map(|p| p.0.iter().all(|&c| c >= PAPER_MIN)).collect();
+    let mut paper = vec![false; white.len()];
+    let mut stack: Vec<(u32, u32)> = (0..w).flat_map(|x| [(x, 0), (x, h - 1)]).chain((0..h).flat_map(|y| [(0, y), (w - 1, y)])).collect();
+    while let Some((x, y)) = stack.pop() {
+        let i = (y * w + x) as usize;
+        if paper[i] || !white[i] {
+            continue;
+        }
+        paper[i] = true;
+        if x > 0 { stack.push((x - 1, y)); }
+        if y > 0 { stack.push((x, y - 1)); }
+        if x + 1 < w { stack.push((x + 1, y)); }
+        if y + 1 < h { stack.push((x, y + 1)); }
+    }
+    paper
+}
+
 /// Fabric texels at least OUTLINE_ERODE pixels away from paper.
 fn fabric_interior(art: &RgbImage) -> Vec<bool> {
     let (w, h) = art.dimensions();
-    let fabric: Vec<bool> = art.pixels().map(|p| p.0.iter().any(|&c| c < PAPER_MIN)).collect();
+    let fabric: Vec<bool> = paper(art).into_iter().map(|paper| !paper).collect();
     let inside = |x: i32, y: i32| x >= 0 && y >= 0 && x < w as i32 && y < h as i32 && fabric[(y as u32 * w + x as u32) as usize];
     (0..h as i32)
         .flat_map(|y| (0..w as i32).map(move |x| (x, y)))
@@ -343,6 +376,19 @@ mod tests {
 
     fn points_text(offset: f32) -> String {
         LANDMARKS.iter().zip(template_points()).map(|((name, _), p)| format!("{name} {} {} {} {}\n", p[0], p[1], p[0] + offset, p[1])).collect()
+    }
+
+    #[test]
+    fn white_print_inside_the_outline_is_fabric() {
+        // White paper, a dark ring (outline) and white print inside it.
+        let art = RgbImage::from_fn(64, 64, |x, y| {
+            let d = ((x as i32 - 32).pow(2) + (y as i32 - 32).pow(2)) as f32;
+            Rgb(if d < 100.0 { [255, 255, 255] } else if d < 400.0 { [20, 60, 90] } else { [255, 255, 255] })
+        });
+        let paper = paper(&art);
+        assert!(paper[0] && paper[(5 * 64 + 60) as usize]);
+        assert!(!paper[(32 * 64 + 32) as usize], "print inside the outline");
+        assert_eq!(*fabric_bled(&art).get_pixel(32, 32), Rgb([255, 255, 255]));
     }
 
     #[test]

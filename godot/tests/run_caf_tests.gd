@@ -111,6 +111,15 @@ func _test_profile() -> void:
 	_expect(CafEditRows.value(profile, "rashguard:0") == "KIT" and not CafEditRows.change(profile, "rashguard:0", 1), "the kit covers the rash guard colour rows")
 	_expect(profile.save(path) == OK and CafProfile.load_saved(path).rashguard_kit == CafRashKits.ids()[0], "kit saved")
 	_expect(CafProfile.from_dict({"rashguard_kit": "missing"}).rashguard_kit == "", "an unknown kit falls back to the plain colour")
+	# TRUNKS KIT: the same, on the 3001 Middle fight shorts.
+	_expect("kingz" in CafTrunksKits.ids(), "the Kingz shorts kit is listed")
+	_expect(not profile.appearance().has("trunks_kit"), "no shorts kit by default")
+	profile.cycle_appearance("trunks_kit", 1)
+	_expect(profile.appearance().get("trunks_kit", "") == CafTrunksKits.ids()[0], "the shorts kit goes into the appearance")
+	_expect(CafEditRows.value(profile, "trunks:2") == "KIT" and not CafEditRows.change(profile, "trunks:2", 1), "the shorts kit covers the trunks colour rows")
+	_expect(CafEditRows.value(profile, "trunks_kit") == "Shorts Masculino Kore V2 Azul | Kingz", "TRUNKS KIT shows the kit name")
+	_expect(profile.save(path) == OK and CafProfile.load_saved(path).trunks_kit == CafTrunksKits.ids()[0], "shorts kit saved")
+	_expect(CafProfile.from_dict({"trunks_kit": "missing"}).trunks_kit == "", "an unknown shorts kit falls back to the plain colour")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
@@ -191,6 +200,16 @@ func _test_screen() -> void:
 		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name) == "rg" and material.albedo_texture == CafRashKits.texture(screen.profile.rashguard_kit):
 			kit_worn = material.detail_enabled and material.detail_albedo != null
 	_expect(kit_worn, "the preview wears the kit with the original seams over it")
+	screen.change_row(-1)
+	screen.cursor = CafEditRows.rows("GEAR").find("trunks_kit")
+	screen.change_row(1)
+	screen._process(0.016)
+	var shorts_worn: bool = false
+	for mesh: Node in screen.preview_rig.skeleton.get_children():
+		var material: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D if mesh is MeshInstance3D else null
+		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name) == "pa_s":
+			shorts_worn = material.albedo_texture == CafTrunksKits.texture(screen.profile.trunks_kit) and material.detail_enabled
+	_expect(shorts_worn, "the preview wears the shorts kit with the original seams over it")
 	screen.change_row(-1)
 	screen.back()
 	# HAIR STYLE: the face record with another hair item (tools/export_caf_hair_styles.py).

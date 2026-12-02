@@ -11,25 +11,35 @@
 //!                                             the arm, decals (src/sleeve.rs)
 //!   rashguard_kit preview TEXTURE.png OUT.png front | back render of a texture
 //!
-//! Option `--model PATH.glb` (default: the CAF face_04 character) and
-//! `--mesh N` (default 4, the rg fabric in face_04.json).
+//! Option `--model PATH.glb` (default: the CAF face_04 character),
+//! `--garment rashguard|shorts` (default rashguard; shorts = the 3001 Middle
+//! fight shorts, src/shorts.rs) and `--mesh N` (default: the garment's
+//! fabric in face_04.json, 4 = rg, 9 = pa_s).
 //! Run: cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml -- bake ...
 
 mod fit;
 mod kit;
 mod mesh;
 mod raster;
+mod shorts;
 mod sleeve;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: rashguard_kit [--model PATH.glb] [--mesh N] template OUT.png | fit ART.png POINTS.txt OUT.png | kit ART.png POINTS.txt OUT.png | bake SHEET.png OUT.png | preview TEXTURE.png OUT.png";
+const USAGE: &str = "usage: rashguard_kit [--model PATH.glb] [--garment rashguard|shorts] [--mesh N] template OUT.png | fit ART.png POINTS.txt OUT.png | kit ART.png POINTS.txt OUT.png | bake SHEET.png OUT.png | preview TEXTURE.png OUT.png";
 const DEFAULT_MESH: usize = 4;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Garment {
+    Rashguard,
+    Shorts,
+}
 
 struct Options {
     model: PathBuf,
-    mesh: usize,
+    garment: Garment,
+    mesh: Option<usize>,
     command: Vec<String>,
 }
 
@@ -48,12 +58,19 @@ fn main() -> ExitCode {
 
 fn parse(args: Vec<String>) -> Result<Options, String> {
     let default_model = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../godot/assets/caf/characters/face_04.glb");
-    let mut options = Options { model: default_model, mesh: DEFAULT_MESH, command: Vec::new() };
+    let mut options = Options { model: default_model, garment: Garment::Rashguard, mesh: None, command: Vec::new() };
     let mut rest = args.into_iter();
     while let Some(arg) = rest.next() {
         match arg.as_str() {
             "--model" => options.model = rest.next().ok_or("--model needs a .glb path")?.into(),
-            "--mesh" => options.mesh = rest.next().and_then(|n| n.parse().ok()).ok_or("--mesh needs a mesh index")?,
+            "--mesh" => options.mesh = Some(rest.next().and_then(|n| n.parse().ok()).ok_or("--mesh needs a mesh index")?),
+            "--garment" => {
+                options.garment = match rest.next().as_deref() {
+                    Some("rashguard") => Garment::Rashguard,
+                    Some("shorts") => Garment::Shorts,
+                    other => return Err(format!("--garment {other:?}: expected rashguard or shorts")),
+                }
+            }
             _ => options.command.push(arg),
         }
     }
@@ -61,8 +78,12 @@ fn parse(args: Vec<String>) -> Result<Options, String> {
 }
 
 fn run(options: &Options) -> Result<String, String> {
-    let mesh = mesh::load(&options.model, options.mesh)?;
+    let default_mesh = if options.garment == Garment::Shorts { shorts::MESH } else { DEFAULT_MESH };
+    let mesh = mesh::load(&options.model, options.mesh.unwrap_or(default_mesh))?;
     let args: Vec<&str> = options.command.iter().map(String::as_str).collect();
+    if options.garment == Garment::Shorts {
+        return run_shorts(&mesh, &args).map_err(|e| if e.is_empty() { format!("invalid arguments {:?}; {USAGE}", options.command) } else { e });
+    }
     let (image, out) = match args.as_slice() {
         ["template", out] => (kit::template(&mesh), *out),
         ["fit", art, points, out] => {
@@ -78,6 +99,32 @@ fn run(options: &Options) -> Result<String, String> {
         ["bake", sheet, out] => (kit::bake(&mesh, &open_sheet(sheet)?), *out),
         ["preview", texture, out] => (kit::preview(&mesh, &open_rgb(texture)?), *out),
         _ => return Err(format!("invalid arguments {:?}; {USAGE}", options.command)),
+    };
+    image.save(out).map_err(|e| format!("cannot write {out}: {e}"))?;
+    Ok(format!("wrote {out} ({}x{})", image.width(), image.height()))
+}
+
+/// Shorts: no sleeves, so `kit` is the fitted sheet baked; erase lines apply.
+fn run_shorts(mesh: &mesh::RashMesh, args: &[&str]) -> Result<String, String> {
+    let open = |art: &str, points: &str| -> Result<(image::RgbImage, fit::ArtPoints), String> {
+        let text = std::fs::read_to_string(points).map_err(|e| format!("cannot read {points}: {e}"))?;
+        let landmarks = shorts::parse_points(&text).map_err(|e| format!("{points}: {e}"))?;
+        let (erases, _) = fit::parse_extras(&text).map_err(|e| format!("{points}: {e}"))?;
+        Ok((fit::erase(&open_rgb(art)?, &erases), landmarks))
+    };
+    let (image, out) = match args {
+        ["template", out] => (kit::template(mesh), *out),
+        ["fit", art, points, out] => {
+            let (art, points) = open(art, points)?;
+            (shorts::fit(&art, &points, &kit::template(mesh)), *out)
+        }
+        ["kit", art, points, out] => {
+            let (art, points) = open(art, points)?;
+            (kit::bake(mesh, &shorts::fit(&art, &points, &kit::template(mesh))), *out)
+        }
+        ["bake", sheet, out] => (kit::bake(mesh, &open_sheet(sheet)?), *out),
+        ["preview", texture, out] => (kit::preview(mesh, &open_rgb(texture)?), *out),
+        _ => return Err(String::new()),
     };
     image.save(out).map_err(|e| format!("cannot write {out}: {e}"))?;
     Ok(format!("wrote {out} ({}x{})", image.width(), image.height()))

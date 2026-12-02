@@ -10,7 +10,7 @@ extends RefCounted
 ## gloves and other gear; the fighting style is the grappling archetype.
 ## PERFORMANCE and AI FIGHT STYLE have no counterpart in Open Mat yet.
 ## Example:
-##   CafEditRows.rows("GEAR")  # -> ["rashguard_kit", "rashguard:0", ...]
+##   CafEditRows.rows("GEAR")  # -> ["rashguard_kit", "rashguard:0", ..., "trunks_kit", ...]
 ##   CafEditRows.change(profile, "rashguard:0", 1)  # hue +HUE_STEP
 
 const CATEGORIES: PackedStringArray = [
@@ -44,10 +44,12 @@ static func rows(category: String) -> PackedStringArray:
 		"HAIR":
 			return ["hair_style", "hair_color"]
 		"GEAR":
-			# RASH GUARD KIT first (docs/kits_rashguard.md); with a kit on, the
-			# rash guard HUE / SATURATION / BRIGHTNESS rows wait (value "KIT").
-			var gear: PackedStringArray = ["rashguard_kit"]
+			# Each garment's KIT row before its colour rows (docs/kits_rashguard.md);
+			# with a kit on, that garment's HUE / SATURATION / BRIGHTNESS rows wait
+			# (value "KIT").
+			var gear: PackedStringArray = []
 			for key: String in CafProfile.GEAR_KEYS:
+				gear.append(key + "_kit")
 				for channel: int in range(3):
 					gear.append("%s:%d" % [key, channel])
 			return gear
@@ -76,7 +78,7 @@ static func label(row: String) -> String:
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "hair_color": "HAIR COLOR",
-		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD KIT",
+		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD KIT", "trunks_kit": "TRUNKS KIT",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
 	}
 	return String(names.get(row, row.to_upper()))
@@ -124,6 +126,8 @@ static func value(profile: CafProfile, row: String) -> String:
 			return "FACE PRESET" if profile.hair_style == 0 else "STYLE %02d" % profile.hair_style
 		"rashguard_kit":
 			return CafRashKits.display_name(profile.rashguard_kit)
+		"trunks_kit":
+			return CafTrunksKits.display_name(profile.trunks_kit)
 	return ""
 
 
@@ -161,14 +165,20 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 			if CafRashKits.ids().is_empty():
 				return false
 			profile.cycle_appearance("rashguard_kit", step)
+		"trunks_kit":
+			if CafTrunksKits.ids().is_empty():
+				return false
+			profile.cycle_appearance("trunks_kit", step)
 		_:
 			return false
 	return true
 
 
 static func _kit_covers(profile: CafProfile, row: String) -> bool:
-	## A rash guard colour row while a kit is worn: the kit's own colours show.
-	return row.begins_with("rashguard:") and CafRashKits.exists(profile.rashguard_kit)
+	## A garment colour row while its kit is worn: the kit's own colours show.
+	if row.begins_with("rashguard:"):
+		return CafRashKits.exists(profile.rashguard_kit)
+	return row.begins_with("trunks:") and CafTrunksKits.exists(profile.trunks_kit)
 
 
 static func head_close_up(row: String) -> bool:

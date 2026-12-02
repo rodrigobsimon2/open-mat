@@ -101,6 +101,8 @@ var hair_style: int = 0
 var rashguard_hsv: Vector3 = DEFAULT_RASHGUARD_HSV
 ## RASH GUARD KIT (CafRashKits id); "" wears the plain rashguard_hsv colour.
 var rashguard_kit: String = ""
+## TRUNKS KIT (CafTrunksKits id); "" wears the plain trunks_hsv colour.
+var trunks_kit: String = ""
 var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
 ## Career progression: points earned per bout, spent +1 at a time on a rating.
 var skill_points: int = 0
@@ -226,6 +228,8 @@ func clamp_values() -> void:
 	hair_style = clampi(hair_style, 0, CafHairStyles.count())
 	if not CafRashKits.exists(rashguard_kit):
 		rashguard_kit = ""
+	if not CafTrunksKits.exists(trunks_kit):
+		trunks_kit = ""
 	if not archetype_id in CafArchetype.ids():
 		archetype_id = CafArchetype.ids()[0]
 
@@ -516,6 +520,8 @@ func change_gear(key: String, channel: int, step: float) -> void:
 		trunks_hsv = hsv
 	else:
 		rashguard_hsv = hsv
+	if CafTrunksKits.exists(trunks_kit):
+		out["trunks_kit"] = trunks_kit
 
 
 func cycle_appearance(key: String, step: int) -> void:
@@ -559,6 +565,8 @@ func to_dict() -> Dictionary:
 		"upgrades": upgrades,
 		"record": [wins, losses, draws],
 	}
+		"trunks_kit":
+			trunks_kit = CafTrunksKits.cycle(trunks_kit, step)
 
 
 static func from_dict(data: Dictionary) -> CafProfile:
@@ -584,6 +592,7 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	for id: Variant in data.get("equipped", []):
 		if profile.traits.has(str(id)) and profile.equipped.size() < FighterTraits.MAX_SLOTS:
 			profile.equipped.append(str(id))
+		"trunks_kit": trunks_kit,
 	# Before 01/12/2026 the build chose one trait (int "badge" 1..3): it stays
 	# owned at level I and equipped.
 	var old_badge: String = str({1: "scrambler", 2: "framer", 3: "finisher"}.get(int(data.get("badge", 0)), ""))
@@ -627,6 +636,7 @@ func save(path: String = SAVE_PATH) -> Error:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
+	profile.trunks_kit = str(data.get("trunks_kit", ""))
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(to_dict(), "\t"))
 	return OK

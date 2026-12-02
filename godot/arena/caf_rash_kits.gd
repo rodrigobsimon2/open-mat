@@ -11,54 +11,30 @@ extends RefCounted
 
 const ROOT: String = "res://assets/caf/rash_kits/"
 const MANIFEST: String = ROOT + "rash_kits.json"
-const PLAIN_NAME: String = "PLAIN COLOR"
+const PLAIN_NAME: String = CafKitCatalog.PLAIN_NAME
 
-static var _kits: Array = []
-static var _loaded: bool = false
+static var catalog: CafKitCatalog = CafKitCatalog.new(ROOT, "rash_kits.json")
 
 
 static func kits() -> Array:
-	if not _loaded:
-		_loaded = true
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
-		if parsed is Dictionary:
-			for entry: Variant in (parsed as Dictionary).get("kits", []):
-				if entry is Dictionary and ResourceLoader.exists(ROOT + String(entry.get("texture", ""))):
-					_kits.append(entry)
-		else:
-			push_warning("CafRashKits: unreadable %s" % MANIFEST)
-	return _kits
+	return catalog.kits()
 
 
 static func ids() -> PackedStringArray:
-	var out: PackedStringArray = []
-	for entry: Dictionary in kits():
-		out.append(String(entry["id"]))
-	return out
-
-
-static func _entry(id: String) -> Dictionary:
-	for entry: Dictionary in kits():
-		if String(entry["id"]) == id:
-			return entry
-	return {}
+	return catalog.ids()
 
 
 static func exists(id: String) -> bool:
-	return not _entry(id).is_empty()
+	return catalog.exists(id)
 
 
 static func display_name(id: String) -> String:
-	return String(_entry(id).get("name", PLAIN_NAME))
+	return catalog.display_name(id)
 
 
 static func texture(id: String) -> Texture2D:
-	var entry: Dictionary = _entry(id)
-	return null if entry.is_empty() else load(ROOT + String(entry["texture"])) as Texture2D
+	return catalog.texture(id)
 
 
 static func cycle(id: String, step: int) -> String:
-	## Plain colour, then each kit in manifest order, wrapping round.
-	var options: PackedStringArray = [""]
-	options.append_array(ids())
-	return options[posmod(options.find(id) + step, options.size())]
+	return catalog.cycle(id, step)

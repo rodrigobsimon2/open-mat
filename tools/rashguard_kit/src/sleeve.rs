@@ -298,7 +298,7 @@ mod tests {
     fn the_kingz_file_erases_the_drawn_halves_and_stamps_the_logo() {
         let text = include_str!("../../../inputs/rashguard_kits/kingz_brasil_points.txt");
         let (erases, decals) = fit::parse_extras(text).unwrap();
-        assert_eq!(erases.len(), 4);
+        assert_eq!(erases.len(), 5); // four drawn halves and the neck crown
         assert_eq!(decals.iter().map(|d| (d.arm.as_str(), d.turn)).collect::<Vec<_>>(), [("left_arm", false), ("right_arm", true)]);
         assert!(fit::parse_extras("decal left_arm x.png 0 0 1 1 0 1 0 0").is_err());
     }

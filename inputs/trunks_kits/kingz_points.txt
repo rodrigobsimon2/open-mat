@@ -1,0 +1,15 @@
+# Landmarks of kingz_art.png (1024x1024: front on the left, back on the
+# right) for `rashguard_kit --garment shorts kit` (docs/kits_rashguard.md).
+# The image-left leg of the front is the fighter's right leg.
+# name        front_x front_y   back_x back_y
+waist_l        100 142           590 142
+waist_c        280 137           755 138
+waist_r        462 142           920 142
+side_l          62 310           558 310
+hip_c          280 310           757 310
+side_r         478 310           958 310
+crotch         268 390           757 400
+hem_l_out       40 528           527 528
+hem_l_in       242 550           735 550
+hem_r_in       295 550           785 550
+hem_r_out      500 528           988 528

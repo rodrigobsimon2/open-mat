@@ -8,8 +8,8 @@ const WIDTH: float = 470.0
 
 var gear_view: VBoxContainer
 var swatches: Dictionary = {}
-## Name of the rash guard kit over its swatch ("" with the plain colour).
-var kit_label: Label
+## Name of each garment's kit over its swatch ("" with the plain colour).
+var kit_labels: Dictionary = {}
 var titles: Dictionary = {}
 
 
@@ -31,11 +31,11 @@ func _ready() -> void:
 		swatch.custom_minimum_size = Vector2(WIDTH - 40.0, 70.0)
 		gear_view.add_child(swatch)
 		swatches[key] = swatch
-		if key == "rashguard":
-			kit_label = BroadcastStyle.label("", 22, Color.WHITE, true)
-			kit_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			kit_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			swatch.add_child(kit_label)
+		var kit_label: Label = BroadcastStyle.label("", 22, Color.WHITE, true)
+		kit_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		kit_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		swatch.add_child(kit_label)
+		kit_labels[key] = kit_label
 	show_view("")
 
 
@@ -47,8 +47,15 @@ func show_view(view_name: String) -> void:
 func refresh(profile: CafProfile, _row: String) -> void:
 	for key: String in swatches:
 		(swatches[key] as ColorRect).color = profile.gear_color(key)
-	var kit: bool = CafRashKits.exists(profile.rashguard_kit)
-	kit_label.text = CafRashKits.display_name(profile.rashguard_kit) if kit else ""
-	(titles["rashguard"] as Label).text = "RASH GUARD KIT" if kit else String(CafEditRows.GEAR_TITLES["rashguard"])
-	if kit:
-		(swatches["rashguard"] as ColorRect).color = Color(0.08, 0.08, 0.1)
+	var kits: Dictionary = {
+		"rashguard": [CafRashKits.catalog, profile.rashguard_kit, "RASH GUARD KIT"],
+		"trunks": [CafTrunksKits.catalog, profile.trunks_kit, "TRUNKS KIT"],
+	}
+	for key: String in kits:
+		var catalog: CafKitCatalog = kits[key][0]
+		var id: String = kits[key][1]
+		var kit: bool = catalog.exists(id)
+		(kit_labels[key] as Label).text = catalog.display_name(id) if kit else ""
+		(titles[key] as Label).text = String(kits[key][2]) if kit else String(CafEditRows.GEAR_TITLES[key])
+		if kit:
+			(swatches[key] as ColorRect).color = Color(0.08, 0.08, 0.1)
