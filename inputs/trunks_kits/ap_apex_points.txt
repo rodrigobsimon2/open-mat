@@ -1,0 +1,19 @@
+# Landmarks of ap_apex_art.png (A&P Apex Shorts Black, 1024x1024: front on the
+# left, back on the right) for `rashguard_kit --garment shorts kit`
+# (docs/kits_rashguard.md). The image-left leg of the front is the fighter's
+# right leg.
+# name        front_x front_y   back_x back_y
+waist_l         95 292           589 290
+waist_c        265 289           757 292
+waist_r        435 292           927 290
+side_l          57 472           549 472
+hip_c          265 472           757 472
+side_r         475 472           964 472
+crotch         265 548           757 555
+hem_l_out       28 700           519 695
+hem_l_in       250 725           747 722
+hem_r_in       277 725           769 722
+hem_r_out      505 700           999 695
+
+# The white inside of the two front hem slits showed as paper on the leg; it
+# was painted the green of the side panels (141 226 72) in this art.

@@ -843,7 +843,13 @@ func _test_store() -> void:
 		_expect(int(entry["price"]) > 0 and not CareerCatalog.sponsor(str(entry["brand"])).is_empty(), "%s has a price and a catalog brand" % entry["key"])
 		_expect(ResourceLoader.exists(str(entry["thumb"])), "%s has a store picture" % entry["key"])
 	_expect(CareerStore.filtered("", "trunks").size() == CafTrunksKits.ids().size(), "TYPE filter: shorts only")
-	_expect(CareerStore.filtered("kingz", "").size() == items.size(), "BRAND filter: Kingz")
+	var by_brand: int = 0
+	for brand: String in CareerStore.brands():
+		for entry: Dictionary in CareerStore.filtered(brand, ""):
+			by_brand += 1
+			_expect(str(entry["brand"]) == brand, "BRAND filter keeps only %s" % brand)
+	_expect(by_brand == items.size(), "every item is under one BRAND")
+	_expect(CareerStore.filtered("albino_and_preto", "trunks").size() == 2, "Albino & Preto: two shorts")
 	_expect(CareerStore.filtered("venum", "").is_empty(), "a brand with nothing on sale")
 	_expect(CareerStore.brands().slice(0, 1) == PackedStringArray(["kingz"]) and "streetx" in CareerStore.brands() and "braus" in CareerStore.brands(), "STORE brands: from the kits, then the store sponsors without kits")
 	for brand: String in CareerStore.brands():

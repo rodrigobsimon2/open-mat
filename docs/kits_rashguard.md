@@ -131,11 +131,13 @@ $K preview <saida>_rg_d.png <saida>_preview.png            # conferência
   lisa usa a mesma difusa cinza, então o tecido tem o mesmo sombreado nos
   dois casos. Na difusa cinza o tronco é um pouco mais escuro que as
   mangas, então o tronco sai um pouco mais escuro que a cor desenhada.
-- Kits no catálogo: `kingz_brasil` ("Rashguard Brasil Jersey Manga Longa | Kingz"),
-  `kingz_brasil_short` ("Rashguard Brasil Jersey Manga Curta | Kingz") e,
-  desde 02/12/2026, `kingz_kore_v2` (manga longa), `kingz_kore_v2_short`,
+- Kits no catálogo: `kingz_brasil`, `kingz_brasil_short` e, desde
+  02/12/2026, `kingz_kore_v2` (manga longa), `kingz_kore_v2_short`,
   `kingz_mik_onca` e `kingz_slide` (as três desenhadas já em manga curta),
-  nomes dos produtos dados pelo operador.
+  `ap_apex` (manga longa) e `ap_ranked_ss` (manga curta desenhada), da
+  Albino & Preto. Os nomes são os dos produtos, em inglês (pedido do
+  operador, 02/12/2026), no formato "Produto | Marca", ex.: "Brasil Jersey
+  Long Sleeve Rash Guard | Kingz".
 - Testes no CAF: catálogo, ciclo, save, linhas cobertas, a prévia vestindo
   o kit com a camada de costura e, na manga curta, os braços do corpo e o
   corte por alpha.
@@ -241,9 +243,9 @@ continuam com o spats por baixo da calça). O tecido é a malha `pa_s`
   `CafTrunksKits` (o catálogo comum é `CafKitCatalog`, também usado por
   `CafRashKits`), `CafProfile.trunks_kit` no save e em `appearance()`, à venda
   na STORE da carreira (com kit, as cores do short na GEAR mostram `KIT`), e o material da `pa_s` com o kit + costuras originais
-  (`_wear_kit`). Kits no catálogo: `kingz` ("Shorts Masculino Kore V2 Azul |
-  Kingz", nome do produto) e, desde 02/12/2026, `kingz_kore_v2_preto`,
-  `kingz_mik_roots` e `kingz_slide`.
+  (`_wear_kit`). Kits no catálogo: `kingz` ("Kore V2 Men's Shorts Blue |
+  Kingz") e, desde 02/12/2026, `kingz_kore_v2_preto`, `kingz_mik_roots`,
+  `kingz_slide`, `ap_apex` e `ap_nogi_loose` (Albino & Preto).
 
 ```sh
 K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
@@ -254,3 +256,21 @@ $K --garment shorts preview godot/assets/caf/trunks_kits/kingz.png <saida>.png
 
 - Limite: o short era pano simulado (Havok) no original; aqui é malha presa
   ao esqueleto. Falta conferir no chão (guarda aberta).
+
+## Lote Albino & Preto de 02/12/2026
+
+Quatro artes do operador (`Downloads/equipments`, .webp convertidos para PNG),
+à venda na STORE com `"brand": "albino_and_preto"`:
+
+| Kit | Peça | O que precisou |
+| --- | --- | --- |
+| `ap_apex` | Rash guard manga longa | "AXPWW" amarelo e "3" do punho na linha lateral, pintados fora da arte; decalque `inputs/rashguard_kits/ap_axpww.png` (letras da etiqueta das costas) no braço esquerdo |
+| `ap_ranked_ss` | Rash guard manga curta desenhada | "a&pww" branco na linha lateral da manga direita, pintado fora; decalque `inputs/rashguard_kits/ap_apww_flip.png` (o "a&pww" das costas do NoGi, endireitado e virado de cima para baixo: sem isso saía espelhado no braço direito) de `along` 0 a 0,62 |
+| `ap_apex` (short) | Short 3001 Middle | Miolo branco das fendas da frente pintado do verde do painel |
+| `ap_nogi_loose` | Short 3001 Middle | Miolo branco das fendas da barra pintado do preto do tecido; o "a&pww" das costas encostava no contorno e o preenchimento da borda esticava as letras em riscos: apagado e recolocado 20 px para dentro |
+
+Pintura das mangas (scripts de rascunho, descritos nos arquivos de pontos):
+faixa da manga preenchida com o tecido, grade cinza mantida, contorno
+redesenhado sobre um ajuste suave da borda (a estampa passava por cima do
+contorno e `erase` deixaria serrilhado). Letra clara em tecido escuro: pixels
+claros não ligados ao papel, crescidos 2 px, viram tecido (sem fantasma).

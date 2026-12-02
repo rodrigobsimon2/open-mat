@@ -1,0 +1,35 @@
+# Landmarks of ap_apex_art.png (A&P Apex Rashguard Black, 1024x1024: front on
+# the left, back on the right, arms down) for `rashguard_kit kit`
+# (docs/kits_rashguard.md).
+# name        front_x front_y   back_x back_y
+neck_l         202 136           686 137
+neck_c         260 168           755 146
+neck_r         320 136           824 136
+shoulder_l      82 200           577 200
+shoulder_r     438 200           933 200
+armpit_l       126 360           621 360
+armpit_r       394 360           889 360
+waist_l        142 500           627 500
+waist_r        380 500           888 500
+hem_l          125 667           626 672
+hem_c          260 687           759 690
+hem_r          400 667           899 672
+chest_c        260 360           757 360
+waist_c        260 500           757 500
+elbow_l_up      33 450           531 450
+elbow_l_lo     100 450           597 450
+cuff_l_up       32 650           531 650
+cuff_l_lo       74 650           575 650
+elbow_r_up     489 450           994 450
+elbow_r_lo     420 450           925 450
+cuff_r_up      490 650           996 650
+cuff_r_lo      447 650           948 650
+
+# Sleeve prints. The generator drew the yellow "AXPWW" on the outer side line
+# of the left sleeve (half in each view) and a teal "3" on the side line of the
+# right cuff. Both were painted out of this art (scratch sleeve.py: sleeve band
+# refilled with the fabric 60 60 60, grey grid lines kept, outline redrawn on a
+# smooth fit of the edge) and `kit` stamps the wordmark of the back patch
+# (inputs/rashguard_kits/ap_axpww.png, its yellow letters as alpha) round the
+# left arm in the print yellow.
+decal left_arm  inputs/rashguard_kits/ap_axpww.png 0 0 568 120  0.10 1.00  226 240 52

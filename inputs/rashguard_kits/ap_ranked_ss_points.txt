@@ -1,0 +1,40 @@
+# Landmarks of ap_ranked_ss_art.png (A&PWW SS Ranked Rashguard Black,
+# 1024x1024: front on the left, back on the right, arms down), drawn with short
+# sleeves, for `rashguard_kit kit` (docs/kits_rashguard.md). Elbows and cuffs
+# sit where a long sleeve would reach on the line of the drawn sleeve (SKILL.md
+# step 3): armpit y 400, drawn hem y ~475, elbow y 587, cuff y 961 (off the
+# image on the outer side, which `kit` accepts).
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         202 217           696 219
+neck_c         265 250           758 228
+neck_r         327 217           821 219
+shoulder_l      80 275           575 275
+shoulder_r     450 275           941 275
+armpit_l       122 400           612 400
+armpit_r       410 400           904 400
+waist_l        125 560           624 560
+waist_r        405 560           894 560
+hem_l          120 775           611 775
+hem_c          265 782           759 787
+hem_r          415 775           906 775
+chest_c        265 400           758 400
+waist_c        265 560           759 560
+elbow_l_up      -5 587           488 587
+elbow_l_lo     123 587           616 587
+cuff_l_up      -60 961           433 961
+cuff_l_lo      110 961           603 961
+elbow_r_up     535 587          1028 587
+elbow_r_lo     407 587           900 587
+cuff_r_up      590 961          1083 961
+cuff_r_lo      420 961           913 961
+
+# Sleeve print. The generator drew the white "a&pww" on the outer side line of
+# the right sleeve (half in each view, the letters cut by the outline). It was
+# painted out of this art (scratch letters.py: light pixels not connected to
+# the paper, grown 2 px, -> fabric 32 32 29) and `kit` stamps the wordmark
+# (inputs/rashguard_kits/ap_apww.png, from the back of the NoGi Loose shorts
+# art, deskewed, flipped top-bottom: on the right arm the plain image came out
+# mirrored, "q" for "p") round the right arm, ending before the short hem.
+decal right_arm inputs/rashguard_kits/ap_apww_flip.png 0 0 790 184  0.00 0.62  242 242 238

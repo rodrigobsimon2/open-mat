@@ -125,7 +125,7 @@ func _test_profile() -> void:
 	profile.cycle_appearance("trunks_kit", 1)
 	_expect(profile.appearance().get("trunks_kit", "") == CafTrunksKits.ids()[0], "the shorts kit goes into the appearance")
 	_expect(CafEditRows.value(profile, "trunks:2") == "KIT" and not CafEditRows.change(profile, "trunks:2", 1), "the shorts kit covers the trunks colour rows")
-	_expect(CafEditRows.value(profile, "trunks_kit") == "Shorts Masculino Kore V2 Azul | Kingz", "TRUNKS KIT shows the kit name")
+	_expect(CafEditRows.value(profile, "trunks_kit") == "Kore V2 Men's Shorts Blue | Kingz", "TRUNKS KIT shows the kit name (English)")
 	_expect(profile.save(path) == OK and CafProfile.load_saved(path).trunks_kit == CafTrunksKits.ids()[0], "shorts kit saved")
 	_expect(CafProfile.from_dict({"trunks_kit": "missing"}).trunks_kit == "", "an unknown shorts kit falls back to the plain colour")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
