@@ -5,10 +5,14 @@ extends CareerModal
 ## operator 30/11/2026: "essa tela tem que mudar também pra se adequar àquela
 ## de criar a build ... tire esses tooltips"). Yellow is the starting level,
 ## green what training already bought, grey the room to the cap, white the
-## cap. ◀ ▶ choose a column, ✕ buys +1 at the progressive CAF price shown in
-## the bar under the columns, ○ closes. No technique list; the corner shows
-## how many traits are equipped (TRAINING > TRAITS). A purchase can unlock a
-## trait level that was waiting for the rating (CafProfile.refresh_trait_levels).
+## cap. ◀ ▶ choose a column, ✕ adds +1 at the progressive CAF price shown in
+## the bar under the columns (cyan = pending), □ takes back one pending point
+## of that column, △ confirms and saves the pending points, ○ closes and
+## refunds whatever was not confirmed (operator 01/12/2026: "tem que ser
+## possível confirmar a compra dos atributos e ... remover antes de confirmar").
+## No technique list; the corner shows how many traits are equipped
+## (TRAINING > TRAITS). A confirmed purchase can unlock a trait level that was
+## waiting for the rating (CafProfile.refresh_trait_levels).
 ## Example: hub.open_modal(CareerRatingsModal.create(hub))
 
 const COLUMNS_SIZE: Vector2 = Vector2(1196.0, 440.0)
@@ -19,6 +23,7 @@ var trait_name: Label
 var selected_name: Label
 var selected_value: Label
 var selected_price: Label
+var pending_label: Label
 var selected: int = 0
 
 
@@ -42,6 +47,8 @@ func build() -> void:
 	points_label = CareerFifa.text("", 26, CareerStyle.GREEN, true)
 	points_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(points_label)
+	pending_label = CareerFifa.text("", 22, CafRatingColumns.PENDING, true)
+	top.add_child(pending_label)
 	trait_name = CareerFifa.text("", 20, CareerStyle.TEXT, true)
 	top.add_child(trait_name)
 	columns = CafRatingColumns.new()
@@ -67,7 +74,11 @@ func build() -> void:
 	line.add_child(selected_value)
 	selected_price = CareerFifa.text("", 26, CareerStyle.GREEN, true)
 	line.add_child(selected_price)
-	body.add_child(CareerFifa.pad_prompt(["◀▶ ATTRIBUTE", "✕ BUY +1", "○ CLOSE"], 17))
+	body.add_child(
+		CareerFifa.pad_prompt(["◀▶ ATTRIBUTE", "✕ ADD +1", "□ REMOVE", "△ CONFIRM", "○ CANCEL"], 17)
+	)
+	# Only what this screen adds can be taken back with □.
+	hub.session.profile.commit_purchases()
 	_refresh()
 
 
@@ -86,13 +97,43 @@ func selected_key() -> String:
 
 
 func buy_selected() -> bool:
-	## ✕: +1 on the chosen rating when the fighter can pay and is below the cap.
+	## ✕: +1 pending on the chosen rating when the fighter can pay and is below
+	## the cap. Nothing is saved until △ confirm_purchases().
 	if not hub.session.profile.upgrade(selected_key()):
 		return false
-	hub.session.profile.refresh_trait_levels()
+	_refresh()
+	return true
+
+
+func remove_selected() -> bool:
+	## □: take back the last pending point of the chosen rating (SP refunded).
+	if not hub.session.profile.refund(selected_key()):
+		return false
+	_refresh()
+	return true
+
+
+func secondary() -> void:
+	remove_selected()
+
+
+func confirm_purchases() -> bool:
+	## △: keep the pending points, unlock trait levels waiting for them, save.
+	var profile: CafProfile = hub.session.profile
+	if profile.pending_cost() == 0:
+		return false
+	profile.commit_purchases()
+	profile.refresh_trait_levels()
 	hub.session.save()
 	_refresh()
 	return true
+
+
+func close() -> void:
+	## ○: leaving without △ refunds the pending points.
+	if hub != null:
+		hub.session.profile.discard_purchases()
+	super.close()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -104,6 +145,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		select(selected + 1)
 	elif event.is_action_pressed(&"ui_accept"):
 		buy_selected()
+	elif event.is_action_pressed(CareerHub.SECONDARY):
+		confirm_purchases()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -121,16 +164,25 @@ func trained(profile: CafProfile) -> Dictionary:
 func _refresh() -> void:
 	var profile: CafProfile = hub.session.profile
 	points_label.text = "AVAILABLE: %d SKILL POINTS" % profile.skill_points
+	var spent: int = profile.pending_cost()
+	pending_label.text = "PENDING  %d SP  ·  △ CONFIRM" % spent if spent > 0 else ""
 	trait_name.text = "TRAITS  %d / %d EQUIPPED" % [profile.equipped.size(), hub.session.state.trait_slots()]
 	var caps: Dictionary = {}
 	for key: String in keys():
 		caps[key] = profile.rating_cap(key)
 	columns.selected = selected_key()
+	var pending: Dictionary = {}
+	for key: String in keys():
+		pending[key] = profile.pending_upgrades(key)
+	columns.pending = pending
 	columns.show_ratings(profile.ratings(), trained(profile), caps)
 	var key: String = selected_key()
 	var current: int = int(profile.ratings()[key])
 	selected_name.text = CafEditRows.rating_label(key)
+	var held: int = profile.pending_upgrades(key)
 	selected_value.text = "%d / %d" % [current, profile.rating_cap(key)]
+	if held > 0:
+		selected_value.text += "  (+%d)" % held
 	if current >= profile.rating_cap(key):
 		selected_price.text = "MAX"
 		selected_price.add_theme_color_override("font_color", CareerStyle.MUTED)

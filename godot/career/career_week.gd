@@ -58,6 +58,8 @@ class MonthReport:
 	var fatigue_carried: int = 0
 	var season_prize: int = 0
 	var ranking_position: int = 0
+	## Sponsor breaches of the month ("VENUM: MISSED POST 1/2 · STRIKE 1/2").
+	var notes: PackedStringArray = PackedStringArray()
 
 
 static func preview(state: CareerState, entry: Dictionary) -> Delta:
@@ -280,6 +282,8 @@ static func _expire_invites(state: CareerState) -> void:
 		invite["weeks_left"] = int(invite.get("weeks_left", 2)) - 1
 		if int(invite["weeks_left"]) > 0:
 			kept.append(invite)
+		elif str(invite.get("kind", "")) == "sponsor_call":
+			CareerSponsorship.call_expired(state, invite)  # unanswered: a strike
 	state.invites = kept
 
 
@@ -334,6 +338,7 @@ static func close_month(state: CareerState, profile: CafProfile) -> MonthReport:
 	var report: MonthReport = month_forecast(state)
 	if state.month == 12:
 		_pay_season(state, profile, report)
+	CareerSponsorship.close_month(state, report)
 	_settle(state, report)
 	CareerLoyalty.month_passed(state)
 	expire_adcc_qualification(state)

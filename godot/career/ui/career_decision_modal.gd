@@ -16,7 +16,7 @@ var invite: Dictionary
 static func create(owner_hub: CareerHub, entry: Dictionary) -> CareerDecisionModal:
 	var modal: CareerDecisionModal = CareerDecisionModal.new()
 	modal.invite = entry
-	var sponsor: bool = str(entry.get("kind", "")) == "sponsor"
+	var sponsor: bool = entry.has("sponsor")
 	modal.setup(
 		owner_hub,
 		str(entry["title"]).to_upper(),
@@ -29,13 +29,16 @@ static func create(owner_hub: CareerHub, entry: Dictionary) -> CareerDecisionMod
 
 
 func build() -> void:
-	if str(invite["kind"]) == "sponsor":
+	if invite.has("sponsor"):
 		body.add_child(CareerStyle.sponsor_mark(str(invite["sponsor"]), Vector2(260.0, 96.0)))
 	else:
 		var outlet: Dictionary = CareerCatalog.OUTLETS.get(str(invite["outlet"]), {})
 		if not outlet.is_empty():
 			body.add_child(CareerStyle.logo(str(outlet["logo"]), Vector2(260.0, 80.0)))
-	body.add_child(CareerFifa.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
+	if str(invite["kind"]) == "sponsor":
+		_sponsor_terms()
+	else:
+		body.add_child(CareerFifa.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
 	body.add_child(CareerFifa.text("DEADLINE: %d WEEK(S)" % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
 	var row: HBoxContainer = CareerStyle.hbox(16)
 	var first: Button = CareerFifa.option("✕  %s" % invite["a_label"], CareerStyle.BLUE, 380.0)
@@ -46,6 +49,22 @@ func build() -> void:
 	row.add_child(second)
 	body.add_child(row)
 	body.add_child(CareerFifa.pad_prompt(["✕ %s" % invite["a_label"], "□ %s" % invite["b_label"], "○ LATER"], 17))
+
+
+func _sponsor_terms() -> void:
+	## Sponsor offers: what the deal pays and what it asks, one line each.
+	var entry: Dictionary = CareerCatalog.sponsor(str(invite["sponsor"]))
+	for line: PackedStringArray in CareerSponsorship.offer_rows(entry, int(invite.get("monthly", 0))):
+		var row: HBoxContainer = CareerStyle.hbox(12)
+		var caption: Label = CareerFifa.text(line[0], 17, CareerStyle.MUTED, true)
+		caption.custom_minimum_size = Vector2(110.0, 0.0)
+		row.add_child(caption)
+		row.add_child(CareerFifa.wrap(line[1], 19, CareerStyle.TEXT, 660.0))
+		body.add_child(row)
+	for rival: String in CareerSponsorship.conflicts(hub.session.state, entry):
+		var old: String = str(CareerCatalog.sponsor(rival)["name"]).to_upper()
+		var shared: String = " / ".join(CareerSponsorship.niches(entry))
+		body.add_child(CareerFifa.text("CONFLICT: SIGNING ENDS YOUR %s DEAL (%s)" % [old, shared], 17, CareerStyle.AMBER, true))
 
 
 func secondary() -> void:

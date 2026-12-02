@@ -11,8 +11,8 @@ preta adulto No-Gi, versão de gameplay, sem absoluto) e o mockup
 | `ibjjf_open` | IBJJF Open regional | YouTube (`▶ YOUTUBE LIVE`) | `IBJJF RIO NO-GI OPEN \| MAT 08` |
 | `ibjjf_grand_slam` | Euros, Brasileiro, Pan, Worlds | FloGrappling (`FLO \| GRAPPLING`) | `IBJJF PAN NO-GI CHAMPIONSHIP \| MAT 08` |
 
-Uma luta de 10 min (`rounds = 1`, sem juízes), `clock_scale = 2.5` (4 min
-reais), placar aberto, `venue = ibjjf_mat`. `BoutRules.uses_points()` troca o
+Uma luta de 10 min (`rounds = 1`, sem juízes), `clock_scale = GAME_CLOCK_SCALE` (4×,
+2:30 reais; era 2,5× até 01/12/2026), placar aberto, `venue = ibjjf_mat`. `BoutRules.uses_points()` troca o
 caminho dos juízes pelo placar de pontos no `BoutDirector`.
 
 ## O que a especificação define (implementado em `IbjjfScoring` / `IbjjfMatch`)
@@ -75,7 +75,7 @@ joelho na barriga continua fora.
 ## Escolhas minhas (a especificação não dá números)
 
 - Estabilização e falta de combatividade correm em segundos reais, não no
-  relógio 2,5×.
+  relógio 4×.
 - A punição vai para quem iniciou menos ações na janela de 20 s; empate pune os
   dois (comum em pé). Qualquer mudança de posição ou ataque real reinicia a janela.
 - Raspagem só conta saindo de uma guarda; inverter por baixo do side control

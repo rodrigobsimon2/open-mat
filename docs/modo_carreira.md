@@ -17,13 +17,59 @@ L2/R2 mudam o mês, ✕ confirma, ○ volta, □ avança a semana / dia de luta,
 
 ## Patrocínios, resultados e atividades do camp
 
-Em **Office → Sponsors & Partnerships**, cada categoria mostra a marca e o acordo
-vigente. As permutas reduzem o custo de vida em 25% ou a fadiga em 10 no
-fechamento do mês. O desconto de custo de vida fica no caixa do lutador.
-Marcas de nível 2 e 3 pagam mensalidade e, respectivamente, $100 e $500 por
-vitória. A meta do acordo conta vitórias, finalizações vitoriosas ou pódios
-desde a assinatura. Ao completar a meta, o lutador recebe uma mensalidade extra,
-uma vez. Ofertas de nível superior podem substituir uma marca na mesma categoria.
+Em **Office → Sponsors & Partnerships** aparecem só os contratos do lutador
+(operador, 01/12/2026: "mostre somente os sponsors que o usuário tem"): tier,
+pagamento e bônus, ligações do mês atendidas/perdidas, meses restantes,
+strikes e a exclusividade, com as marcas rivais que ela impede. As propostas
+chegam na caixa de entrada do Office. Regras em `career_sponsorship.gd`.
+
+**Conflitos por nicho** (operador: "tem de haver conflitos com os sponsors ...
+quais são do mesmo nicho"). Cada marca exige exclusividade no nicho dela, e
+duas marcas do mesmo nicho nunca assinam juntas:
+
+| Nicho | Marcas |
+| --- | --- |
+| KIT (o que se veste no tatame) | Shoyoroll, Kingz, Tatami, Albino & Preto, LevelXBlack, Venum, Hayabusa, Adidas, Reebok |
+| BEVERAGE | Monster, Red Bull, Gatorade, Jocko Fuel |
+| SUPPLEMENTS | Growth Supplements, Compounding Pharmacy, Jocko Fuel |
+| MATS | Fuji Mats |
+| EYEWEAR | Oakley |
+| FOOD | Local Açaí Bar |
+| GROOMING | Corner Barbershop |
+
+Jocko Fuel vende bebida e suplemento e conflita com os dois nichos. Uma
+proposta de tier superior substitui a marca rival (a tela da proposta avisa
+"CONFLICT: SIGNING ENDS YOUR … DEAL"); de tier igual ou menor, a marca nem
+oferece. No máximo 4 contratos ao mesmo tempo. Os três slots antigos (GEAR,
+SUPPLEMENT, LOCAL) saíram; saves antigos passam a indexar os contratos pela
+marca.
+
+| Tier | Paga | Ligações por mês | Prazo |
+| --- | --- | --- | --- |
+| 1 · Permuta local | perk: −25% custo de vida (Açaí), −10 fadiga (Farmácia), +40 hype (Barbearia) | 1: post | 6 meses |
+| 2 · Marca regional | mensalidade, $150/vitória, $300/pódio, meta única | 2: post, evento | 6 meses |
+| 3 · Marca global | mensalidade, $500/vitória, $1.000/pódio, +60 hype/mês, meta única | 3: post, aparição, evento | 12 meses |
+
+Os compromissos chegam como **ligação da marca** na caixa de entrada, em
+semanas sorteadas por marca e mês (operador, 01/12/2026: "tem que ser numa
+semana aleatória e o sponsor que faz o call"; antes eram contadores mensais
+de Content Day e eventos, e ele perdia contratos mesmo cumprindo). A ativação
+de evento vem na semana do evento em que o lutador está inscrito; sem evento
+no mês, vira aparição. ✕ ACEITAR cumpre na hora: post −10 energia, +3 fadiga,
++40 hype; aparição −15 energia, +6 fadiga, +$150, +50 hype; evento −5 energia,
++60 hype. □ RECUSAR ou deixar vencer (2 semanas) é ligação perdida: strike.
+No fechamento do mês, contrato com ligação perdida paga metade (aparece no
+relatório do mês); mês limpo tira um strike; dois strikes encerram o acordo
+com −150 de hype. Saves anteriores perdem os strikes dados pelo sistema
+antigo. No fim do prazo o slot abre e um acordo sem strikes volta como
+proposta de renovação. A meta do acordo conta vitórias, finalizações
+vitoriosas ou pódios desde a assinatura e paga uma mensalidade extra, uma vez.
+Ofertas de tier superior podem substituir uma marca na mesma categoria; a
+proposta lista tier, pagamento, bônus, ligações e prazo.
+
+Em **Training → Drill Focus** o ✕ adiciona +1 pendente (ciano), □ remove um
+ponto pendente da coluna, △ confirma e salva, ○ sai devolvendo o que não foi
+confirmado.
 O valor oferecido já inclui a redução por Creonte e vale pelo acordo assinado.
 O painel também mostra o número de instrucionais e os royalties do BJJ Fanatics.
 
@@ -46,13 +92,50 @@ Um título de Grand Slam da IBJJF também libera o seminário. Ouros de temporad
 
 A arbitragem paga $40 por Open regional e ocupa o bloco do fim de semana.
 
+## STORE: equipamento comprado com $ (02/12/2026)
+
+Pedido do operador: os kits de rash guard e short saem do Create a Fighter e
+passam a ser vendidos na aba STORE da carreira (6ª aba, depois de RANKING).
+No CAF fica só a cor lisa.
+
+- Cabeçalho "PRO SHOP" sobre a foto da loja (`assets/career/backgrounds/fight-shop.jpg`).
+  À direita ficam os contratos do atleta com marcas da loja (até 3), com o
+  nível e o desconto de cada um.
+- Filtros com ✕: BRAND (todas → cada marca) e TYPE (todos → RASH GUARD → SHORTS).
+  Grade de 5x2 cards com L2/R2 para mudar de página.
+- O card de um item mostra a foto, o tipo, o nome, a marca e o preço. Com
+  desconto aparece também "WAS $x".
+  - ✕ num item que o atleta não tem abre o card de compra: ✕ BUY & WEAR, □ BUY, ○ BACK.
+  - ✕ num item que ele já tem veste o kit ou tira (volta à cor lisa).
+- Desconto pelo nível do contrato com a marca (`CareerSponsorship.level`):
+
+| Nível | Desconto | Como chega |
+| --- | ---: | --- |
+| LVL 1 | -25% | Ao assinar |
+| LVL 2 | -50% | 3 meses limpos seguidos (sem chamada perdida) |
+| LVL 3 | grátis | Mais 3 meses limpos |
+
+  - Uma chamada perdida zera a contagem, mas o atleta não perde nível.
+  - A renovação mantém o nível.
+  - O nível aparece em PARTNERS ("DEAL LVL n · STORE: …").
+- O que o atleta comprou fica com ele mesmo depois que o contrato acaba
+  (`CareerState.gear_owned`).
+  - Ao começar ou continuar uma carreira, o lutador tira os kits que não comprou.
+- Marcas: vêm dos dados, não de uma lista no código.
+  - Toda marca citada em `"brand"` nos manifests de kits entra na loja.
+  - Patrocinadores com `"store": true` entram antes de ter kit; no filtro
+    aparecem como "COMING SOON". Hoje são StreetX, Braus (vestuário oficial
+    do ADCC), LevelXBlack, Tatami e Albino & Preto.
+- Kit novo: veja o passo 6 da skill `kit-adaptation`. Ele precisa de
+  `"brand"`, `"price"` e da foto em `assets/caf/shop/`.
+
 ## Código
 
 | Camada | Arquivos (`godot/career/`) |
 | --- | --- |
-| Dados fixos | `career_catalog.gd` (12 academias, 11 ações, 19 patrocinadores, veículos, streamings) |
+| Dados fixos | `career_catalog.gd` (12 academias, 11 ações, 21 patrocinadores, veículos, streamings) |
 | Estado salvo | `career_state.gd` → `user://open_mat/career_save.json` |
-| Regras | `career_week.gd` (semana, mês, fadiga, teto de estamina), `career_loyalty.gd` (Creonte), `career_calendar.gd`, `career_tournament.gd`, `career_results.gd`, `career_media.gd`, `ibjjf_ranking.gd` |
+| Regras | `career_week.gd` (semana, mês, fadiga, teto de estamina), `career_loyalty.gd` (Creonte), `career_calendar.gd`, `career_tournament.gd`, `career_results.gd`, `career_media.gd`, `ibjjf_ranking.gd`, `career_sponsorship.gd`, `career_store.gd` (STORE) |
 | Sessão entre cenas | `career_session.gd` (`CareerSession.current`) |
 | Telas (`ui/`) | `career_hub.gd` (moldura), `career_header.gd`, abas `career_*_tab.gd`, modais `career_*_modal.gd`, `career_fight_day_view.gd`, `career_bracket_view.gd`, `career_loading.gd`, `career_entry.gd`, `career_bout_exit.gd` (na arena) |
 

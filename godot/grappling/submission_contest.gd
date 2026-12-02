@@ -20,6 +20,7 @@ var _player_angles: Array[float] = []
 
 func _init(model: SubmissionOctagon, attack_attributes: GrapplingAttributes, defense_attributes: GrapplingAttributes, attack_pool: StaminaPool, defense_pool: StaminaPool, hold_kind: String = RouteTags.SUB_ARM) -> void:
 	octagon = model
+	octagon.player_feel = true  # operator 01/12/2026 adaptations (SubmissionOctagon)
 	kind = hold_kind
 	attacker = attack_attributes
 	defender = defense_attributes

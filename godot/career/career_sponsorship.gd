@@ -1,0 +1,388 @@
+class_name CareerSponsorship
+extends RefCounted
+## Sponsor tiers, what each deal pays and what it asks back (operator
+## 01/12/2026: "separe os sponsors em tiers ... quais compromissos eu tenho que
+## ter com eles"; then "tem que ser numa semana aleatória e o sponsor que faz
+## o call": the brand calls, the athlete answers). Prototype sizes:
+## - Tier 1 LOCAL BARTER: no cash, a perk (CareerCatalog.SPONSORS "perk");
+##   calls once a month (post); 6-month deal.
+## - Tier 2 REGIONAL BRAND: monthly fee, $150 per win, $300 per event podium,
+##   a one-time goal bonus; calls twice (post, event activation); 6 months.
+## - Tier 3 GLOBAL BRAND: monthly fee, $500 per win, $1,000 per podium,
+##   +60 hype a month of exposure, goal bonus; calls three times (post,
+##   appearance, event activation); 12 months.
+## Each call lands in the inbox in a week drawn per brand and month
+## (call_weeks); the event activation comes in the week of an event the
+## athlete is registered for that month, else it turns into an appearance.
+## ✕ ACCEPT does it on the spot (CALLS: energy, fatigue, cash, hype);
+## □ DECLINE or letting it expire is a missed call: a strike. At the month
+## close a deal with a missed call pays half; a clean month clears one strike
+## and gives the exposure hype; STRIKES_TO_DROP ends the deal (hype penalty).
+## When the term runs out the deal ends; one with no strikes comes back as a
+## renewal offer. Conflicts: brands sharing a niche (CareerCatalog "niches")
+## never sign together; a higher-tier offer replaces the lower-tier rival, at
+## most MAX_DEALS deals at once.
+## Deal level (operator 02/12/2026, the brand's STORE discount): every deal
+## starts at LVL 1 and climbs one level after LEVEL_UP_MONTHS clean months in a
+## row (no missed call), up to LVL 3; a missed call restarts the count, and a
+## renewal keeps the level. CareerStore.DISCOUNTS: LVL 1 -25%, LVL 2 -50%,
+## LVL 3 free gear of the brand.
+## Example: CareerSponsorship.duty_text(CareerCatalog.sponsor("adidas"))
+##   -> "3 CALLS / MONTH: POST · APPEARANCE · EVENT"
+
+const TIERS: Dictionary = {
+	1: {"name": "TIER 1 · LOCAL BARTER", "months": 6, "win": 0, "podium": 0, "hype_month": 0,
+		"calls": ["post"]},
+	2: {"name": "TIER 2 · REGIONAL BRAND", "months": 6, "win": 150, "podium": 300, "hype_month": 0,
+		"calls": ["post", "event"]},
+	3: {"name": "TIER 3 · GLOBAL BRAND", "months": 12, "win": 500, "podium": 1000, "hype_month": 60,
+		"calls": ["post", "appearance", "event"]},
+}
+## What answering a call costs and gives (CareerState fields).
+const CALLS: Dictionary = {
+	"post": {"title": "Sponsored Post", "desc": "%s needs a sponsored post on your socials this week.",
+		"energy": -10, "fatigue": 3, "cash": 0, "hype": 40},
+	"appearance": {"title": "Store Appearance & Shoot", "desc": "%s books you for a store visit and a photo shoot.",
+		"energy": -15, "fatigue": 6, "cash": 150, "hype": 50},
+	"event": {"title": "Event Activation", "desc": "%s wants you to walk out in the brand at %s and post the walkout.",
+		"energy": -5, "fatigue": 0, "cash": 0, "hype": 60},
+}
+const CALL_NAMES: Dictionary = {"post": "POST", "appearance": "APPEARANCE", "event": "EVENT"}
+const CALL_WEEKS_LEFT: int = 2
+## Deals held at once; brands sharing a niche (CareerCatalog "niches") never
+## sign together.
+const MAX_DEALS: int = 4
+const STRIKES_TO_DROP: int = 2
+const BREACH_PAY: float = 0.5
+const DROP_HYPE: int = -150
+const MAX_LEVEL: int = 3
+const LEVEL_UP_MONTHS: int = 3
+
+
+static func tier_terms(entry: Dictionary) -> Dictionary:
+	return TIERS.get(int(entry.get("tier", 1)), TIERS[1])
+
+
+static func calls(entry: Dictionary) -> Array:
+	## Call kinds a month. Example: calls(adidas) -> ["post", "appearance", "event"].
+	return tier_terms(entry)["calls"]
+
+
+static func win_bonus(entry: Dictionary) -> int:
+	return int(tier_terms(entry)["win"])
+
+
+static func podium_bonus(entry: Dictionary) -> int:
+	return int(tier_terms(entry)["podium"])
+
+
+static func term_months(entry: Dictionary) -> int:
+	return int(tier_terms(entry)["months"])
+
+
+static func new_deal(entry: Dictionary, monthly: int, level: int = 1) -> Dictionary:
+	## The signed record kept in CareerState.sponsors[id]; answered / missed /
+	## sent count this month's calls; level / clean_months drive the deal level.
+	return {
+		"id": entry["id"], "progress": 0, "monthly": monthly, "months_left": term_months(entry),
+		"strikes": 0, "answered": 0, "missed": 0, "sent": [],
+		"level": clampi(level, 1, MAX_LEVEL), "clean_months": 0,
+	}
+
+
+static func level(state: CareerState, sponsor_id: String) -> int:
+	## The deal level with a brand, 0 when not signed. Example: level(state, "kingz") -> 2.
+	if not state.sponsors.has(sponsor_id):
+		return 0
+	return clampi(int((state.sponsors[sponsor_id] as Dictionary).get("level", 1)), 1, MAX_LEVEL)
+
+
+static func level_text(signed: Dictionary) -> String:
+	## "LVL 2 · 1/3 CLEAN MONTHS TO LVL 3" or "LVL 3 · MAX".
+	var current: int = clampi(int(signed.get("level", 1)), 1, MAX_LEVEL)
+	if current >= MAX_LEVEL:
+		return "LVL %d · MAX" % current
+	return "LVL %d · %d/%d CLEAN MONTHS TO LVL %d" % [current, int(signed.get("clean_months", 0)), LEVEL_UP_MONTHS, current + 1]
+
+
+static func duty_text(entry: Dictionary) -> String:
+	var kinds: PackedStringArray = []
+	for kind: String in calls(entry):
+		kinds.append(CALL_NAMES[kind])
+	var count: int = kinds.size()
+	return "%d CALL%s / MONTH: %s" % [count, "" if count == 1 else "S", " · ".join(kinds)]
+
+
+static func bonus_text(entry: Dictionary) -> String:
+	## What the deal pays besides the monthly fee (or the Tier 1 perk).
+	var terms: Dictionary = tier_terms(entry)
+	if entry.has("perk"):
+		return str(entry["perk"])
+	var parts: PackedStringArray = [
+		"%s / WIN" % CareerStyle.money(int(terms["win"])),
+		"%s / PODIUM" % CareerStyle.money(int(terms["podium"])),
+	]
+	if int(terms["hype_month"]) > 0:
+		parts.append("+%d HYPE / MONTH" % int(terms["hype_month"]))
+	if entry.has("goal"):
+		parts.append("%d %s: +1 MONTH ONCE" % [int(entry["goal_target"]), str(entry["goal"]).to_upper()])
+	return " · ".join(parts)
+
+
+static func niches(entry: Dictionary) -> PackedStringArray:
+	## Exclusive categories of a brand. Example: niches(jocko_fuel) -> ["BEVERAGE", "SUPPLEMENTS"].
+	return PackedStringArray(entry.get("niches", []))
+
+
+static func shares_niche(first: Dictionary, second: Dictionary) -> bool:
+	for niche: String in niches(first):
+		if niche in niches(second):
+			return true
+	return false
+
+
+static func conflicts(state: CareerState, entry: Dictionary) -> PackedStringArray:
+	## Signed brands that share a niche with `entry` (signing it ends them).
+	## Example: Venum signed, offer from Adidas -> ["venum"] (both KIT).
+	var out: PackedStringArray = []
+	for sponsor_id: String in state.sponsors:
+		if sponsor_id != str(entry["id"]) and shares_niche(CareerCatalog.sponsor(sponsor_id), entry):
+			out.append(sponsor_id)
+	return out
+
+
+static func rivals(entry: Dictionary) -> PackedStringArray:
+	## Catalog brands this one never signs alongside, by name.
+	var out: PackedStringArray = []
+	for other: Dictionary in CareerCatalog.SPONSORS:
+		if other["id"] != entry["id"] and shares_niche(other, entry):
+			out.append(str(other["name"]))
+	return out
+
+
+static func can_offer(state: CareerState, entry: Dictionary) -> bool:
+	## Not signed yet, every conflicting deal is a lower tier (it would be
+	## replaced) and the deal fits under MAX_DEALS once those are gone.
+	if entry.is_empty() or state.sponsors.has(str(entry["id"])):
+		return false
+	var clashing: PackedStringArray = conflicts(state, entry)
+	for sponsor_id: String in clashing:
+		if int(CareerCatalog.sponsor(sponsor_id)["tier"]) >= int(entry["tier"]):
+			return false
+	return state.sponsors.size() - clashing.size() < MAX_DEALS
+
+
+static func sign(state: CareerState, entry: Dictionary, monthly: int, start_level: int = 1) -> PackedStringArray:
+	## Signs `entry` at `start_level` (a renewal keeps the old level), ending
+	## the conflicting deals; returns their ids.
+	var ended: PackedStringArray = conflicts(state, entry)
+	for sponsor_id: String in ended:
+		state.sponsors.erase(sponsor_id)
+	state.sponsors[str(entry["id"])] = new_deal(entry, monthly, start_level)
+	return ended
+
+
+static func offer_rows(entry: Dictionary, monthly: int) -> Array[PackedStringArray]:
+	## [caption, value] lines of a sponsor offer (CareerDecisionModal).
+	var rows: Array[PackedStringArray] = [
+		PackedStringArray(["TIER", str(tier_terms(entry)["name"])]),
+		PackedStringArray(["PAYS", "BARTER" if monthly == 0 else "%s / MONTH" % CareerStyle.money(monthly)]),
+		PackedStringArray(["BONUSES", bonus_text(entry).to_upper()]),
+		PackedStringArray(["DUTIES", duty_text(entry) + " · THE BRAND CALLS, ANY WEEK"]),
+		PackedStringArray(["EXCLUSIVE", "NO OTHER %s BRAND WHILE SIGNED" % " / ".join(niches(entry))]),
+		PackedStringArray(["TERM", "%d MONTHS · DECLINE OR MISS A CALL: STRIKE + HALF PAY · %d STRIKES: DROPPED" % [term_months(entry), STRIKES_TO_DROP]]),
+	]
+	return rows
+
+
+static func call_weeks(state: CareerState, sponsor_id: String) -> PackedInt32Array:
+	## The weeks (1-4) this brand calls this month, one per call kind, drawn
+	## from the brand and the date so a reload keeps them.
+	var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
+	var weeks: Array[int] = [1, 2, 3, 4]
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash("%s/%d/%d" % [sponsor_id, state.year, state.month])
+	for index: int in range(weeks.size() - 1, 0, -1):
+		var other: int = rng.randi_range(0, index)
+		var kept: int = weeks[index]
+		weeks[index] = weeks[other]
+		weeks[other] = kept
+	var out: PackedInt32Array = []
+	for index: int in range(calls(entry).size()):
+		out.append(weeks[index])
+	return out
+
+
+static func weekly_calls(state: CareerState) -> void:
+	## Start of a week: every brand whose call falls on it rings the inbox.
+	var event: CareerCalendar.CareerEvent = registered_event_this_month(state)
+	for sponsor_id: String in state.sponsors:
+		var signed: Dictionary = state.sponsors[sponsor_id]
+		var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
+		var weeks: PackedInt32Array = call_weeks(state, str(entry["id"]))
+		var kinds: Array = calls(entry)
+		for index: int in range(kinds.size()):
+			var kind: String = str(kinds[index])
+			var week: int = weeks[index]
+			if kind == "event" and event != null:
+				week = event.week
+			elif kind == "event":
+				kind = "appearance"
+			if week == state.week:
+				_send_call(state, signed, entry, kind, event, index)
+
+
+static func registered_event_this_month(state: CareerState) -> CareerCalendar.CareerEvent:
+	## First event of this month the athlete entered (or already fought), else
+	## null: its week is when the event activation call comes.
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, state.month):
+		if state.registrations.has(event.id) or event.id in state.fought_events:
+			return event
+	return null
+
+
+static func _send_call(
+	state: CareerState, signed: Dictionary, entry: Dictionary, kind: String,
+	event: CareerCalendar.CareerEvent, index: int
+) -> void:
+	## One call per index and month: a late registration never adds a call.
+	var call_id: String = "call_%s_%d_%d" % [entry["id"], index, state.year * 12 + state.month]
+	var sent: Array = signed.get("sent", [])
+	if call_id in sent:
+		return
+	sent.append(call_id)
+	signed["sent"] = sent
+	var terms: Dictionary = CALLS[kind]
+	var desc: String = (
+		str(terms["desc"]) % [entry["name"], event.name] if kind == "event"
+		else str(terms["desc"]) % entry["name"]
+	)
+	CareerMedia.add_invite(state, {
+		"id": call_id, "kind": "sponsor_call", "call": kind, "sponsor": entry["id"],
+		"outlet": "flo_news", "weeks_left": CALL_WEEKS_LEFT,
+		"title": "%s · %s" % [entry["name"], terms["title"]],
+		"desc": "%s  %s" % [desc, cost_text(kind)],
+		"a_label": "ACCEPT", "a_hype": 0, "a_post": "",
+		"b_label": "DECLINE (STRIKE)", "b_hype": 0, "b_post": "",
+	})
+
+
+static func cost_text(kind: String) -> String:
+	## "-10 ENERGY · +3 FATIGUE · +40 HYPE".
+	var terms: Dictionary = CALLS[kind]
+	var parts: PackedStringArray = ["%d ENERGY" % int(terms["energy"])]
+	if int(terms["fatigue"]) > 0:
+		parts.append("+%d FATIGUE" % int(terms["fatigue"]))
+	if int(terms["cash"]) > 0:
+		parts.append("+%s" % CareerStyle.money(int(terms["cash"])))
+	parts.append("+%d HYPE" % int(terms["hype"]))
+	return " · ".join(parts)
+
+
+static func answer_call(state: CareerState, invite: Dictionary, accept: bool) -> void:
+	## ✕ does the job now; □ is a missed call (strike).
+	var signed: Dictionary = _deal_of(state, str(invite.get("sponsor", "")))
+	if signed.is_empty():
+		return
+	if not accept:
+		_miss(signed)
+		return
+	var terms: Dictionary = CALLS.get(str(invite.get("call", "post")), CALLS["post"])
+	state.weekly_energy = clampi(state.weekly_energy + int(terms["energy"]), 0, CareerState.FULL_ENERGY)
+	state.monthly_fatigue = clampi(state.monthly_fatigue + int(terms["fatigue"]), 0, 100)
+	state.cash += int(terms["cash"])
+	state.hype = clampi(state.hype + int(terms["hype"]), 0, 10000)
+	signed["answered"] = int(signed.get("answered", 0)) + 1
+	var entry: Dictionary = CareerCatalog.sponsor(str(signed["id"]))
+	state.post("flo_news", "%s · %s: %s delivers." % [entry["name"], terms["title"], state.athlete_label()], int(terms["hype"]))
+
+
+static func call_expired(state: CareerState, invite: Dictionary) -> void:
+	## A call left unanswered past its deadline (CareerWeek._expire_invites).
+	var signed: Dictionary = _deal_of(state, str(invite.get("sponsor", "")))
+	if not signed.is_empty():
+		_miss(signed)
+
+
+static func _miss(signed: Dictionary) -> void:
+	signed["missed"] = int(signed.get("missed", 0)) + 1
+	signed["strikes"] = int(signed.get("strikes", 0)) + 1
+
+
+static func _deal_of(state: CareerState, sponsor_id: String) -> Dictionary:
+	return state.sponsors.get(sponsor_id, {})
+
+
+static func close_month(state: CareerState, report: CareerWeek.MonthReport) -> void:
+	## Month close: half pay after a missed call, clean-month strike relief and
+	## exposure hype, term countdown, drops and renewals.
+	for sponsor_id: String in state.sponsors.keys():
+		var signed: Dictionary = state.sponsors[sponsor_id]
+		var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
+		var missed: int = int(signed.get("missed", 0))
+		if missed == 0:
+			signed["strikes"] = maxi(int(signed.get("strikes", 0)) - 1, 0)
+			state.hype = clampi(state.hype + monthly_hype(entry), 0, 10000)
+			_clean_month(state, entry, signed, report)
+		else:
+			signed["clean_months"] = 0
+			_breach(report, entry, signed, missed)
+		signed["months_left"] = int(signed.get("months_left", term_months(entry))) - 1
+		signed["answered"] = 0
+		signed["missed"] = 0
+		signed["sent"] = []
+		if int(signed.get("strikes", 0)) >= STRIKES_TO_DROP:
+			_drop(state, sponsor_id, entry)
+		elif int(signed["months_left"]) <= 0:
+			_expire(state, sponsor_id, entry, signed)
+
+
+static func _clean_month(state: CareerState, entry: Dictionary, signed: Dictionary, report: CareerWeek.MonthReport) -> void:
+	## LEVEL_UP_MONTHS clean months in a row raise the deal one level.
+	var current: int = clampi(int(signed.get("level", 1)), 1, MAX_LEVEL)
+	if current >= MAX_LEVEL:
+		signed["clean_months"] = 0
+		return
+	signed["clean_months"] = int(signed.get("clean_months", 0)) + 1
+	if int(signed["clean_months"]) < LEVEL_UP_MONTHS:
+		return
+	signed["level"] = current + 1
+	signed["clean_months"] = 0
+	var line: String = "%s DEAL UP TO LVL %d" % [str(entry["name"]).to_upper(), current + 1]
+	if report != null:
+		report.notes.append(line)
+	state.post("flo_news", "%s and %s step up the partnership (LVL %d)." % [entry["name"], state.athlete_label(), current + 1], 0)
+
+
+static func monthly_hype(entry: Dictionary) -> int:
+	## Tier 3 exposure plus a Tier 1 hype perk (Corner Barbershop).
+	return int(tier_terms(entry)["hype_month"]) + int(entry.get("perk_hype", 0))
+
+
+static func _breach(report: CareerWeek.MonthReport, entry: Dictionary, signed: Dictionary, missed: int) -> void:
+	var line: String = str(entry["name"]).to_upper()
+	if report.income.has(line):
+		var paid: int = roundi(int(report.income[line]) * BREACH_PAY)
+		report.income.erase(line)
+		report.income["%s (BREACH -50%%)" % line] = paid
+	report.notes.append("%s: %d MISSED CALL%s · STRIKE %d/%d" % [line, missed, "" if missed == 1 else "S", int(signed["strikes"]), STRIKES_TO_DROP])
+
+
+static func _drop(state: CareerState, sponsor_id: String, entry: Dictionary) -> void:
+	state.sponsors.erase(sponsor_id)
+	state.hype = clampi(state.hype + DROP_HYPE, 0, 10000)
+	state.post("flo_news", "%s drops %s after missed sponsor calls." % [entry["name"], state.athlete_label()], DROP_HYPE)
+
+
+static func _expire(state: CareerState, sponsor_id: String, entry: Dictionary, signed: Dictionary) -> void:
+	state.sponsors.erase(sponsor_id)
+	if int(signed.get("strikes", 0)) > 0:
+		state.post("flo_news", "%s and %s part ways at the end of the deal." % [entry["name"], state.athlete_label()], 0)
+		return
+	var renewal: Dictionary = CareerMedia.sponsor_offer(state, str(entry["id"]))
+	if renewal.is_empty():
+		return
+	renewal["id"] = "renewal_%s_%d" % [entry["id"], state.stamp()]
+	renewal["level"] = clampi(int(signed.get("level", 1)), 1, MAX_LEVEL)
+	renewal["title"] = "Renewal Offer · %s" % entry["name"]
+	CareerMedia.add_invite(state, renewal)

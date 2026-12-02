@@ -14,6 +14,7 @@ func _init() -> void:
 	_test_training_opponent()
 	_test_playable_outcomes()
 	_test_ring_geometry()
+	_test_tip_contact()
 	print("Godot submission tests: %d passed, %d failed" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -40,6 +41,37 @@ func _test_overlap_fraction() -> void:
 	_expect(is_equal_approx(model.overlap_fraction(), 2.0 / 3.0), "overlap wraps across zero degrees")
 	model.attacker_bar_width_deg = 0.0
 	_expect(model.overlap_fraction() == 0.0, "zero-width bars never divide by zero")
+
+
+func _test_tip_contact() -> void:
+	## Operator 01/12/2026: a tip contact barely slows the defender's arc nor
+	## feeds the meter; better defenders are slowed less once caught deep.
+	_expect(SubmissionOctagon.caught_depth(SubmissionOctagon.CAUGHT_OVERLAP) == 0.0, "no slowdown at the tip")
+	_expect(SubmissionOctagon.caught_depth(1.0) == 1.0, "full slowdown on a deep overlap")
+	_expect(is_equal_approx(SubmissionOctagon.overlap_gain(1.0), SubmissionOctagon.GAIN_MAX), "full overlap keeps the original gain")
+	_expect(SubmissionOctagon.overlap_gain(0.2) < SubmissionOctagon.GAIN_MIN + (SubmissionOctagon.GAIN_MAX - SubmissionOctagon.GAIN_MIN) * 0.2 * 0.5, "a tip contact gains less than half the linear rate")
+	var slows: Array[float] = []
+	for defense: float in [50.0, 80.0]:
+		var model: SubmissionOctagon = SubmissionOctagon.new()
+		model.player_feel = true
+		model.start(1.0, 1.0, 60.0, defense)
+		model.attacker_angle_deg = model.defender_angle_deg
+		model.step(Vector2.ZERO, Vector2.ZERO, 1.0 / 60.0)
+		slows.append(model._slow)
+	_expect(slows[0] < slows[1] and slows[1] < 0.0, "a better defender is slowed less when caught")
+	var tip: SubmissionOctagon = SubmissionOctagon.new()
+	tip.player_feel = true
+	tip.start(1.0, 1.0, 60.0, 60.0)
+	tip.attacker_angle_deg = tip.defender_angle_deg + (tip.attacker_bar_width_deg + tip.defender_bar_width_deg) * 0.5 - 4.0
+	tip.step(Vector2.ZERO, Vector2.ZERO, 1.0 / 60.0)
+	_expect(tip.is_overlapping() and tip._slow > -0.3, "the tip of the arcs barely slows the defender")
+	var original: SubmissionOctagon = SubmissionOctagon.new()
+	original.start(1.0, 1.0, 60.0, 60.0)
+	original.attacker_angle_deg = tip.attacker_angle_deg
+	original.step(Vector2.ZERO, Vector2.ZERO, 1.0 / 60.0)
+	_expect(original._slow <= SubmissionOctagon.CAUGHT_SLOW, "BoutSim keeps the original full slowdown even at the tip")
+	var contest: SubmissionContest = SubmissionContest.new(SubmissionOctagon.new(), GrapplingAttributes.new(), GrapplingAttributes.new(), StaminaPool.new(), StaminaPool.new())
+	_expect(contest.octagon.player_feel, "the playable chase turns the adaptations on")
 
 
 func _test_deadzone_and_angles() -> void:

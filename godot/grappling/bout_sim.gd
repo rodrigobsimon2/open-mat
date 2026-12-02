@@ -65,6 +65,10 @@ var block_frame: int = -1
 var _block_decided: bool = false
 var _sprawl: bool = false
 # Submission chase.
+## The sim keeps the 2.5x pace its realism calibration was tuned on (~45%
+## finishes, docs/ia_oponente.md); the playable clock (BoutRules.GAME_CLOCK_SCALE)
+## went to 4x on 01/12/2026.
+const SIM_CLOCK_SCALE: float = 2.5
 var octagon: SubmissionOctagon = SubmissionOctagon.new()
 var sub_attacker: int = -1
 var sub_kind: String = ""
@@ -159,7 +163,7 @@ func step() -> void:
 		_finish(1 - points.disqualified, "dq")
 		return
 	_update_clutch()
-	time_left -= FRAME * rules.clock_scale
+	time_left -= FRAME * SIM_CLOCK_SCALE
 	if time_left <= 0.0:
 		var verdict: Dictionary = points.decision()
 		_finish(int(verdict["winner"]), str(verdict["kind"]))

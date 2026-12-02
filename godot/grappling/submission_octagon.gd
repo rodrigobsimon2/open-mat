@@ -14,6 +14,15 @@ extends RefCounted
 ## and the defender's submission defense (+0xdc5 / 0x82ee6308). Per-technique
 ## coefficients from the runtime table 0x83576fd8 (0x82cf35d8, field 0x1f) and the
 ## opening bias of 0x82cf3ff8 are not decoded and count as 0.
+## Adaptations (operator 01/12/2026: "estou sendo finalizado muito fácil mesmo
+## sendo guard player, a barrinha gira muito devagar, se estiver na ponta o
+## tempo deve correr mais devagar"): the caught slowdown grows with how deep
+## the arcs overlap and the defense gap may soften it down to CAUGHT_SLOW_MIN;
+## the meter gain grows with the square of the overlap and the elapsed-time
+## term only counts in proportion to it, so a tip contact barely moves it.
+## Only the playable chase turns them on (`player_feel`, SubmissionContest):
+## BoutSim keeps the original math its ~45% finish calibration rests on
+## (sim_matchups 01/12/2026: 42% submissions before, 18% with them on).
 
 const FRAME_RATE: float = 60.0
 const STICK_DEADZONE: float = 0.7  ## 0x8333b824
@@ -45,6 +54,8 @@ const DEFEND_ACCEL_FRAMES: float = 10.0  ## N430[0]
 const CAUGHT_OVERLAP: float = 0.05  ## N433[5] %
 const CAUGHT_SLOW: float = -1.7  ## N433[0] and N433[3]
 const CAUGHT_SLOW_MAX: float = -1.85  ## N433[4]
+const CAUGHT_SLOW_MIN: float = -1.1  ## adaptation: the original clamps at -1.7
+const CAUGHT_FULL_OVERLAP: float = 0.6  ## adaptation: full slowdown from 60% overlap
 const CAUGHT_SLOW_LEVEL_GAP: float = -0.01  ## N433[1]
 const CAUGHT_SLOW_RANK: float = -0.05  ## N433[2]
 const CAUGHT_GRACE_FRAMES: float = 40.0  ## N433[6]
@@ -76,6 +87,8 @@ var defender_stamina: float = 1.0
 var attacker_level: float = 50.0
 var defender_level: float = 50.0
 var technique_rank: float = 1.0
+## Operator adaptations on (tip contact, depth-scaled slowdown); see header.
+var player_feel: bool = false
 var attack_total: float = 0.0
 var defense_total: float = 0.0
 var _attacker: BarMotion = BarMotion.new()
@@ -220,29 +233,43 @@ func defender_speed() -> float:
 
 
 func _caught_slow() -> float:
-	if overlap_fraction() <= CAUGHT_OVERLAP:
+	var fraction: float = overlap_fraction()
+	if fraction <= CAUGHT_OVERLAP:
 		_caught_frames = 0.0
 		return 0.0
 	var slow: float = (
 		CAUGHT_SLOW + (attacker_level - defender_level) * CAUGHT_SLOW_LEVEL_GAP
 		+ CAUGHT_SLOW_RANK * technique_rank
 	)
-	slow = clampf(slow, CAUGHT_SLOW_MAX, CAUGHT_SLOW)
+	if player_feel:
+		slow = clampf(slow, CAUGHT_SLOW_MAX, CAUGHT_SLOW_MIN) * caught_depth(fraction)
+	else:
+		slow = clampf(slow, CAUGHT_SLOW_MAX, CAUGHT_SLOW)
 	if _caught_frames > CAUGHT_GRACE_FRAMES:
 		slow = minf(0.0, CAUGHT_RECOVERY * (_caught_frames - CAUGHT_GRACE_FRAMES) + slow)
 	_caught_frames += 1.0
 	return slow
 
 
+static func caught_depth(fraction: float) -> float:
+	## Share of the caught slowdown at this overlap: 0 at the tip, 1 from
+	## CAUGHT_FULL_OVERLAP. Example: caught_depth(0.6) -> 1.0.
+	return clampf(inverse_lerp(CAUGHT_OVERLAP, CAUGHT_FULL_OVERLAP, fraction), 0.0, 1.0)
+
+
+static func overlap_gain(fraction: float) -> float:
+	## 0x82cf7898 gain factor, squared on the overlap (adaptation): a tip
+	## contact feeds the meter far less. Example: overlap_gain(1.0) -> 0.17.
+	return GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction * fraction
+
+
 func _accumulate(fraction: float) -> void:
 	## 0x82cf7898 while the arcs overlap, 0x82cf79f8 while they are apart.
 	if fraction > 0.0:
 		_free_frames = 0.0
-		var gain: float = GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction
-		attack_total += (
-			GAIN_BASE * gain + _elapsed_frames * GAIN_PER_ELAPSED_FRAME
-			+ attacker_level * GAIN_LEVEL * gain
-		)
+		var gain: float = overlap_gain(fraction) if player_feel else GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction
+		var elapsed: float = _elapsed_frames * GAIN_PER_ELAPSED_FRAME * (fraction if player_feel else 1.0)
+		attack_total += GAIN_BASE * gain + elapsed + attacker_level * GAIN_LEVEL * gain
 		return
 	var regain: float = REGAIN_MIN + (REGAIN_MAX - REGAIN_MIN) * (_free_frames / REGAIN_RAMP_FRAMES)
 	defense_total += REGAIN_BASE * regain + defender_level * REGAIN_LEVEL * regain

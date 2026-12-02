@@ -46,8 +46,12 @@ var one_rank: int = 0
 var adcc_qualified: bool = false
 ## Contract: {} = none (IBJJF Opens), else {"org": "UFC BJJ"/"ONE", "fights_left", "show", "win", "sub_bonus"}.
 var active_contract: Dictionary = {}
-## Sponsors by slot ("GEAR", "SUPPLEMENT", "LOCAL"): {"id", "progress", "monthly"}.
+## Sponsors by brand id: CareerSponsorship.new_deal
+## ({"id", "progress", "monthly", "months_left", "strikes", "answered", "missed", "sent"}).
 var sponsors: Dictionary = {}
+## STORE gear bought with cash (CareerStore keys "rashguard/<kit id>",
+## "trunks/<kit id>"); only owned kits can be worn in the career.
+var gear_owned: PackedStringArray = PackedStringArray()
 ## Instructionals: {"title", "monthly"}.
 var instructionals_owned: Array[Dictionary] = []
 ## This week's three blocks (action ids, "" = free).
@@ -166,10 +170,30 @@ static func from_dict(data: Dictionary) -> CareerState:
 		state.origin_gym_id = CareerCatalog.ORIGIN_GYM
 	if CareerCatalog.gym(state.active_gym_id).is_empty():
 		state.active_gym_id = state.origin_gym_id
+	state._migrate_sponsor_deals()
 	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
 	state.cash = maxi(0, state.cash)
 	state.debt = 0
 	return state
+
+
+func _migrate_sponsor_deals() -> void:
+	## Deals saved before the sponsor calls (01/12/2026) lose the strikes the
+	## monthly duty counters gave them: the operator was losing deals while
+	## doing the work. They get this month's call counters.
+	var by_id: Dictionary = {}
+	for key: String in sponsors:  # saves before 01/12/2026 keyed deals by slot
+		var deal: Dictionary = sponsors[key]
+		by_id[str(deal.get("id", key))] = deal
+	sponsors = by_id
+	for sponsor_id: String in sponsors:
+		var signed: Dictionary = sponsors[sponsor_id]
+		if signed.has("sent"):
+			continue
+		signed["strikes"] = 0
+		signed["answered"] = 0
+		signed["missed"] = 0
+		signed["sent"] = []
 
 
 func _assign(key: String, value: Variant) -> void:
@@ -202,7 +226,7 @@ static func _fields() -> PackedStringArray:
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
-		"milestones", "bout_results",
+		"milestones", "bout_results", "gear_owned",
 	])
 
 

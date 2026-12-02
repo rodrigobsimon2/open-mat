@@ -107,7 +107,7 @@ func _ready() -> void:
 	header = CareerHeader.new()
 	header.session = session
 	add_child(header)
-	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab]:
+	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab, CareerStoreTab]:
 		var tab: CareerTab = script.new() as CareerTab
 		content.add_child(tab)
 		tab.setup(self)

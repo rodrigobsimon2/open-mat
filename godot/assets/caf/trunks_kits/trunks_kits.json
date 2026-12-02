@@ -1,8 +1,8 @@
 {
 	"kits": [
-		{"id": "kingz", "name": "Shorts Masculino Kore V2 Azul | Kingz", "texture": "kingz.png"},
-		{"id": "kingz_kore_v2_preto", "name": "Shorts Masculino Kore V2 Preto | Kingz", "texture": "kingz_kore_v2_preto.png"},
-		{"id": "kingz_mik_roots", "name": "Shorts MI-K Roots Onça Pintada | Kingz", "texture": "kingz_mik_roots.png"},
-		{"id": "kingz_slide", "name": "Shorts Slide | Kingz", "texture": "kingz_slide.png"}
+		{"id": "kingz", "name": "Shorts Masculino Kore V2 Azul | Kingz", "texture": "kingz.png", "brand": "kingz", "price": 120},
+		{"id": "kingz_kore_v2_preto", "name": "Shorts Masculino Kore V2 Preto | Kingz", "texture": "kingz_kore_v2_preto.png", "brand": "kingz", "price": 120},
+		{"id": "kingz_mik_roots", "name": "Shorts MI-K Roots Onça Pintada | Kingz", "texture": "kingz_mik_roots.png", "brand": "kingz", "price": 140},
+		{"id": "kingz_slide", "name": "Shorts Slide | Kingz", "texture": "kingz_slide.png", "brand": "kingz", "price": 130}
 	]
 }

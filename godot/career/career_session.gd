@@ -30,6 +30,7 @@ static func start_new(fighter: CafProfile, origin_gym: String = CareerCatalog.OR
 	var session: CareerSession = CareerSession.new()
 	session.profile = fighter if fighter != null else CafProfile.new()
 	session.state = CareerState.new_career(origin_gym, session.profile.display_name())
+	CareerStore.strip_unowned(session.state, session.profile)  # kits come from the STORE
 	CareerMedia.weekly_invites(session.state)
 	current = session
 	return session
@@ -53,6 +54,7 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 				saved.slots[slot] = ""
 	if not session.profile.display_name().is_empty():
 		session.state.athlete = session.profile.display_name()
+	CareerStore.strip_unowned(saved, session.profile)
 	session.finish_event_week()
 	current = session
 	return session

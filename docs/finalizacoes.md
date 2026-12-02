@@ -81,6 +81,28 @@ hold pareados já existentes. Não foi implementado o blend esquelético origina
 dos 20 estágios nem o sistema de escolhas `SUBMIT_ISOLATION`. Não foi executado
 o jogo Xbox 360. Testes headless não substituem a validação visual do operador.
 
+### Ajuste de jogabilidade do operador (01/12/2026)
+
+"Estou sendo finalizado muito fácil mesmo sendo guard player, a barrinha gira
+muito devagar, se estiver na ponta o tempo deve correr mais devagar." Na
+simulação (CPU atacando com o atraso ReactSway × defensor com 170–250 ms de
+reação) a defesa quase não pesava: 80×80 finalizava tanto quanto 60×60, e
+qualquer contato acima de 5% cortava a velocidade do defensor pela metade por
+~3 s. Só no minigame jogável (`SubmissionOctagon.player_feel`, ligado pelo
+`SubmissionContest`):
+
+- a lentidão de "pego" cresce com a profundidade da sobreposição (zero na
+  ponta, total a partir de 60%) e a vantagem de defesa pode reduzi-la até
+  −1,1°/quadro (o original trava em −1,7);
+- o ganho do medidor cresce com o quadrado da sobreposição e o termo de tempo
+  decorrido só conta na proporção dela: contato na ponta quase não enche a
+  barra.
+
+Defensor 70 contra ataque 60 caiu de 18% para 0% de finalizações na simulação
+(reação de 250 ms); níveis iguais, de 36% para 33%. O BoutSim continua com a
+matemática original: com os ajustes ligados ele caía de 42% para 18% de
+finalizações (`tools/sim_matchups.gd`) e perdia a calibração de realismo.
+
 ## Verificação
 
 `./tools/test` inclui regras, atributos, matemática do minigame e integração

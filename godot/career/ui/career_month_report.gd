@@ -3,7 +3,7 @@ extends CareerModal
 ## MONTH-END REPORT (spec "UX e fluxo" §4): income (purses, sponsors,
 ## instructional royalties, ranking prize), expenses (living cost, gym fee),
 ## final balance with a debt alert, and the fatigue carried into next month
-## (overtraining above 60).
+## (overtraining above 60), and the sponsor duties missed (CareerSponsorship).
 ## Example: hub.open_modal(CareerMonthReport.create(hub, report))
 
 var report: CareerWeek.MonthReport
@@ -35,6 +35,8 @@ func build() -> void:
 	if report.fatigue_carried > 0:
 		carried += "  (OVERTRAINING)"
 	body.add_child(CareerFifa.text(carried, 18, CareerStyle.AMBER if report.fatigue_carried > 0 else CareerStyle.MUTED, true))
+	for note: String in report.notes:
+		body.add_child(CareerFifa.wrap("⚠ " + note, 18, CareerStyle.ALERT, 700.0))
 	var ok: Button = CareerFifa.option("✕  CONTINUE", CareerStyle.FOCUS, 300.0)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(close)

@@ -8,7 +8,8 @@ extends RefCounted
 ## - magazine cover (after a Grand Slam / ADCC / belt win): +600 hype;
 ## - Joe Rogan Experience (hype 6000+): +1500 hype;
 ## - sponsors: Tier 1 barter from the start, Tier 2 / Tier 3 by hype (Tier 2
-##   offers -25% for a Creonte);
+##   offers -25% for a Creonte); terms, bonuses and the brands' calls
+##   (answered here, resolve_invite) in CareerSponsorship;
 ## - contracts: UFC BJJ exclusive (blocks ADCC and ONE) and ONE semi-exclusive
 ##   (blocks UFC BJJ), offered once the athlete has hype and wins.
 ## Podcasts take no weekly block here (proto; the spec says 1 block): they
@@ -35,6 +36,12 @@ static func weekly_invites(state: CareerState) -> void:
 		_add(state, sponsor_offer(state, "acai"))
 	if state.week == 2:
 		_offer_next_sponsor(state)
+	CareerSponsorship.weekly_calls(state)
+
+
+static func add_invite(state: CareerState, invite: Dictionary) -> void:
+	## Public door for other rules (CareerSponsorship renewals).
+	_add(state, invite)
 
 
 static func _add(state: CareerState, invite: Dictionary) -> void:
@@ -79,23 +86,21 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 		monthly = roundi(monthly * CareerLoyalty.tier2_factor(state))
 	var value: String = str(entry.get("perk", "")) if monthly == 0 else "%s / month" % CareerStyle.money(monthly)
 	if monthly > 0:
-		value += " · $%d per win · %d %s earns %s once" % [
-			CareerResults.sponsor_win_bonus(entry), entry["goal_target"], entry["goal"], CareerStyle.money(monthly)]
-	var signed: Dictionary = state.sponsors.get(entry["slot"], {})
-	if not signed.is_empty():
-		value += " · replaces %s" % CareerCatalog.sponsor(signed["id"])["name"]
+		value += " · " + CareerSponsorship.bonus_text(entry).to_lower()
+	value += " · duties: %s · %d months" % [CareerSponsorship.duty_text(entry).to_lower(), CareerSponsorship.term_months(entry)]
+	for rival: String in CareerSponsorship.conflicts(state, entry):
+		value += " · replaces %s" % CareerCatalog.sponsor(rival)["name"]
 	return {
 		"id": "sponsor_%s" % sponsor_id, "kind": "sponsor", "outlet": "flo_news", "weeks_left": 3,
 		"sponsor": sponsor_id, "monthly": monthly, "title": "Sponsor Offer · %s" % entry["name"],
-		"desc": "%s slot · Tier %d · %s" % [entry["slot"], entry["tier"], value],
+		"desc": "%s · Tier %d · %s" % [" / ".join(CareerSponsorship.niches(entry)), entry["tier"], value],
 		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": "%s signs %s." % [entry["name"], state.athlete_label()],
 		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
 	}
 
 
 static func _open_for(state: CareerState, entry: Dictionary) -> bool:
-	var signed: Dictionary = state.sponsors.get(entry["slot"], {})
-	return signed.is_empty() or int(CareerCatalog.sponsor(signed["id"])["tier"]) < int(entry["tier"])
+	return CareerSponsorship.can_offer(state, entry)
 
 
 static func _offer_next_sponsor(state: CareerState) -> void:
@@ -129,7 +134,10 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 		if not _open_for(state, entry):
 			return ""
 		var terms: Dictionary = sponsor_offer(state, str(entry["id"]))
-		state.sponsors[entry["slot"]] = {"id": entry["id"], "progress": 0, "monthly": invite.get("monthly", terms["monthly"])}
+		for ended: String in CareerSponsorship.sign(state, entry, int(invite.get("monthly", terms["monthly"])), int(invite.get("level", 1))):
+			state.post("flo_news", "%s ends with %s: %s signs a rival brand." % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
+	if str(invite["kind"]) == "sponsor_call":
+		CareerSponsorship.answer_call(state, invite, accept_first)
 	if str(invite["kind"]) == "podcast":
 		state.weekly_energy = maxi(0, state.weekly_energy - 10)
 		state.monthly_fatigue = mini(100, state.monthly_fatigue + 5)

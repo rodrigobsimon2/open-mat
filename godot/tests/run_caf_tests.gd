@@ -131,6 +131,13 @@ func _test_profile() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
+func _wear_in_preview(screen: CreateAFighter) -> void:
+	## What change_row does after a change: rebuild the preview.
+	screen._shape_dirty = true
+	screen._refresh()
+	screen._process(0.016)
+
+
 func _test_rig_shape() -> void:
 	var rig: FighterRig = FighterRig.new()
 	var other: FighterRig = FighterRig.new()
@@ -187,7 +194,8 @@ func _test_screen() -> void:
 	screen.back()
 	_expect(screen.category == -1, "○ goes back to the category column")
 	screen.open_category(CafEditRows.CATEGORIES.find("GEAR"))
-	_expect(screen.selected_row() == "rashguard_kit", "GEAR opens on RASH GUARD KIT")
+	_expect(screen.selected_row() == "rashguard:0", "GEAR opens on the rash guard colour")
+	_expect(not "rashguard_kit" in CafEditRows.rows("GEAR") and not "trunks_kit" in CafEditRows.rows("GEAR"), "kits are not picked in the CAF (career STORE)")
 	screen.cursor = CafEditRows.rows("GEAR").find("rashguard:0")
 	var hue: float = screen.profile.rashguard_hsv.x
 	screen.change_row(1)
@@ -199,9 +207,9 @@ func _test_screen() -> void:
 		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name).begins_with("rg"):
 			rash_tinted = rash_tinted or material.albedo_color.is_equal_approx(screen.profile.gear_color("rashguard"))
 	_expect(rash_tinted, "the preview wears the new rash guard colour")
-	screen.cursor = 0
-	screen.change_row(1)
-	screen._process(0.016)
+	# Kits come from the career STORE (CareerStore.wear): put one on the profile.
+	screen.profile.rashguard_kit = CafRashKits.ids()[0]
+	_wear_in_preview(screen)
 	var kit_worn: bool = false
 	for mesh: Node in screen.preview_rig.skeleton.get_children():
 		var material: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D if mesh is MeshInstance3D else null
@@ -210,8 +218,8 @@ func _test_screen() -> void:
 	_expect(kit_worn, "the preview wears the kit with the original seams over it")
 	_expect(not CafRashKits.short_sleeves(screen.profile.rashguard_kit) and _rig_parts(screen.preview_rig).count(CafCharacter.ARMS_PART) == 0, "a long-sleeve kit leaves the body's arms off")
 	# Short-sleeve kit: the sleeve is cut in the texture alpha and the body's arms show.
-	screen.change_row(1)
-	screen._process(0.016)
+	screen.profile.rashguard_kit = "kingz_brasil_short"
+	_wear_in_preview(screen)
 	_expect(screen.profile.rashguard_kit == "kingz_brasil_short" and CafRashKits.short_sleeves(screen.profile.rashguard_kit), "the short-sleeve kit follows the long one")
 	_expect(_rig_parts(screen.preview_rig).count(CafCharacter.ARMS_PART) > 0, "a short-sleeve kit shows the body's arms")
 	var sleeve_cut: bool = false
@@ -220,18 +228,17 @@ func _test_screen() -> void:
 		if material != null and material.albedo_texture == CafRashKits.texture(screen.profile.rashguard_kit):
 			sleeve_cut = material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and material.cull_mode == BaseMaterial3D.CULL_DISABLED
 	_expect(sleeve_cut, "the short sleeve is cut by alpha scissor")
-	screen.change_row(-1)
-	screen.change_row(-1)
-	screen.cursor = CafEditRows.rows("GEAR").find("trunks_kit")
-	screen.change_row(1)
-	screen._process(0.016)
+	screen.profile.rashguard_kit = ""
+	screen.profile.trunks_kit = CafTrunksKits.ids()[0]
+	_wear_in_preview(screen)
 	var shorts_worn: bool = false
 	for mesh: Node in screen.preview_rig.skeleton.get_children():
 		var material: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D if mesh is MeshInstance3D else null
 		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name) == "pa_s":
 			shorts_worn = material.albedo_texture == CafTrunksKits.texture(screen.profile.trunks_kit) and material.detail_enabled
 	_expect(shorts_worn, "the preview wears the shorts kit with the original seams over it")
-	screen.change_row(-1)
+	screen.profile.trunks_kit = ""
+	_wear_in_preview(screen)
 	screen.back()
 	# HAIR STYLE: the face record with another hair item (tools/export_caf_hair_styles.py).
 	_expect(CafHairStyles.count() >= 12, "the short haircuts are listed (%d)" % CafHairStyles.count())

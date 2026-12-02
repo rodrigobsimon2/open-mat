@@ -26,9 +26,11 @@ UFC BJJ está implementado.
 
 ## Relógio de jogo (27/11/2026)
 
-O placar mostra os 5:00 oficiais, mas o relógio corre 2,5× mais rápido
-(`BoutRules.clock_scale`): um round dura 2 min reais e o intervalo, 24 s. O operador
-pediu um ritmo de videogame. O tempo de controle dos juízes continua em tempo real.
+O placar mostra os 5:00 oficiais, mas o relógio corre 4× mais rápido
+(`BoutRules.GAME_CLOCK_SCALE`, 2,5× até 01/12/2026, quando o operador pediu
+"acelere mais o relógio"): um round dura 1:15 real e o intervalo, 15 s. O
+operador pediu um ritmo de videogame. O BoutSim (CPU × CPU) segue em 2,5×,
+ritmo em que a calibração de realismo foi feita (`BoutSim.SIM_CLOCK_SCALE`). O tempo de controle dos juízes continua em tempo real.
 
 ## O que é escolha minha (a página não dá números)
 

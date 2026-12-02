@@ -142,15 +142,26 @@ upright, no paper or outline at the edges, side panels joined.
   0.00–0.62, as big as the short sleeve allows; 0.66 touches the hem). Template:
   `inputs/rashguard_kits/kingz_brasil_short_points.txt`.
 
-## 6. Put it in the game
+## 6. Put it in the game (career STORE)
+
+Kits are not picked in the CAF: they are sold in the career STORE
+(`godot/career/career_store.gd`, docs/modo_carreira.md "STORE"). Each kit
+entry also needs `"brand"` (a `CareerCatalog.SPONSORS` id; a new brand needs
+a sponsor entry and its logo in `godot/assets/career/sponsors/<id>.png`, dark
+marks listed in `DARK_LOGOS`) and `"price"` in $. The store picture is
+`godot/assets/caf/shop/<rashguard|trunks>_<id>.png`, the front view of the art:
+`python3 -I .claude/skills/kit-adaptation/scripts/thumb.py ART.png OUT.png`
+(left half of the art, back painted white, bounding box padded to a square,
+384 px). A brand with kits shows in
+the STORE by itself; `"store": true` in its sponsor entry lists it before it
+has kits ("coming soon").
 
 Add the entry to the garment's JSON (`{"id", "name", "texture"}`, plus
 `"sleeves": "short"` for a short-sleeve rash guard, which turns on the body's
 arms (part `ba`) and the alpha scissor; name = the product name the operator
-gives, shown on the KIT row), then import:
+gives, shown on the STORE card), then import:
 `godot --headless --path godot --editor --import`. No code change is needed.
-The KIT row cycles PLAIN COLOR then the kits; with a kit on, that garment's
-colour rows show `KIT`.
+With a kit on, that garment's CAF colour rows show `KIT`.
 
 ## 7. Check in game (offscreen, never open a window on Windows)
 

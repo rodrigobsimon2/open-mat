@@ -330,6 +330,35 @@ func refund(key: String) -> bool:
 	return true
 
 
+func pending_upgrades(key: String) -> int:
+	## Points bought since the last commit_purchases(): still refundable.
+	## Example: upgrade("cardio") twice -> pending_upgrades("cardio") == 2.
+	var receipts: Array = _purchase_prices.get(key, [])
+	return receipts.size()
+
+
+func pending_cost() -> int:
+	## SP held by the pending purchases of every rating.
+	var total: int = 0
+	for key: String in _purchase_prices:
+		for price: int in _purchase_prices[key]:
+			total += price
+	return total
+
+
+func commit_purchases() -> void:
+	## Confirm the pending purchases (career spend screen △): no more refunds.
+	_purchase_prices.clear()
+
+
+func discard_purchases() -> void:
+	## Refund every pending purchase (career spend screen ○ with nothing confirmed).
+	for key: String in _purchase_prices.keys():
+		while refund(key):
+			pass
+	_purchase_prices.clear()
+
+
 func award_bout(result: int, by_submission: bool) -> int:
 	## result: 1 win, 0 draw, -1 loss. Returns the skill points earned.
 	var earned: int = POINTS_PER_BOUT
@@ -491,6 +520,8 @@ func appearance() -> Dictionary:
 	}
 	if CafRashKits.exists(rashguard_kit):
 		out["rashguard_kit"] = rashguard_kit
+	if CafTrunksKits.exists(trunks_kit):
+		out["trunks_kit"] = trunks_kit
 	if hair_color > 0:
 		out["hair"] = HAIR_COLORS[hair_color]
 	if hair_style > 0:
@@ -520,8 +551,6 @@ func change_gear(key: String, channel: int, step: float) -> void:
 		trunks_hsv = hsv
 	else:
 		rashguard_hsv = hsv
-	if CafTrunksKits.exists(trunks_kit):
-		out["trunks_kit"] = trunks_kit
 
 
 func cycle_appearance(key: String, step: int) -> void:
@@ -536,6 +565,8 @@ func cycle_appearance(key: String, step: int) -> void:
 			hair_style = posmod(hair_style + step, CafHairStyles.count() + 1)
 		"rashguard_kit":
 			rashguard_kit = CafRashKits.cycle(rashguard_kit, step)
+		"trunks_kit":
+			trunks_kit = CafTrunksKits.cycle(trunks_kit, step)
 
 
 func apply_to(rig: FighterRig) -> int:
@@ -561,12 +592,11 @@ func to_dict() -> Dictionary:
 		"rashguard_hsv": [rashguard_hsv.x, rashguard_hsv.y, rashguard_hsv.z],
 		"rashguard_kit": rashguard_kit,
 		"trunks_hsv": [trunks_hsv.x, trunks_hsv.y, trunks_hsv.z],
+		"trunks_kit": trunks_kit,
 		"skill_points": skill_points,
 		"upgrades": upgrades,
 		"record": [wins, losses, draws],
 	}
-		"trunks_kit":
-			trunks_kit = CafTrunksKits.cycle(trunks_kit, step)
 
 
 static func from_dict(data: Dictionary) -> CafProfile:
@@ -592,7 +622,6 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	for id: Variant in data.get("equipped", []):
 		if profile.traits.has(str(id)) and profile.equipped.size() < FighterTraits.MAX_SLOTS:
 			profile.equipped.append(str(id))
-		"trunks_kit": trunks_kit,
 	# Before 01/12/2026 the build chose one trait (int "badge" 1..3): it stays
 	# owned at level I and equipped.
 	var old_badge: String = str({1: "scrambler", 2: "framer", 3: "finisher"}.get(int(data.get("badge", 0)), ""))
@@ -607,6 +636,7 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.rashguard_hsv = _hsv_from(data.get("rashguard_hsv", []), DEFAULT_RASHGUARD_HSV)
 	profile.trunks_hsv = _hsv_from(data.get("trunks_hsv", []), DEFAULT_TRUNKS_HSV)
 	profile.rashguard_kit = str(data.get("rashguard_kit", ""))
+	profile.trunks_kit = str(data.get("trunks_kit", ""))
 	profile.skill_points = maxi(int(data.get("skill_points", 0)), 0)
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:
@@ -636,7 +666,6 @@ func save(path: String = SAVE_PATH) -> Error:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-	profile.trunks_kit = str(data.get("trunks_kit", ""))
 		return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(to_dict(), "\t"))
 	return OK

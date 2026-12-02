@@ -32,8 +32,8 @@ Passividade recebe dois avisos em janelas de 15 segundos de jogo e depois
 deduções de um ponto por janela. A fase sem pontos pode acumular a primeira
 dedução para o início da segunda metade. Puxada voluntária e ajoelhar em pé
 são aferidas após três segundos. Uma tentativa sustentada de single leg antes
-da puxada isenta o atacante na adaptação atual. O relógio usa a escala 2,5×
-já usada nos outros eventos e as contagens de controle usam tempo de jogo.
+da puxada isenta o atacante na adaptação atual. O relógio usa a escala 4×
+(`BoutRules.GAME_CLOCK_SCALE`) dos outros eventos e as contagens de controle usam tempo de jogo.
 
 O árbitro pausa por 0,75 s quando a luta cruza a borda do quadrado de 8 m.
 Em pé sem contato, a saída é individual e os atletas voltam em guarda no

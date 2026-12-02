@@ -10,7 +10,7 @@ extends RefCounted
 ## gloves and other gear; the fighting style is the grappling archetype.
 ## PERFORMANCE and AI FIGHT STYLE have no counterpart in Open Mat yet.
 ## Example:
-##   CafEditRows.rows("GEAR")  # -> ["rashguard_kit", "rashguard:0", ..., "trunks_kit", ...]
+##   CafEditRows.rows("GEAR")  # -> ["rashguard:0", "rashguard:1", "rashguard:2", "trunks:0", ...]
 ##   CafEditRows.change(profile, "rashguard:0", 1)  # hue +HUE_STEP
 
 const CATEGORIES: PackedStringArray = [
@@ -44,12 +44,11 @@ static func rows(category: String) -> PackedStringArray:
 		"HAIR":
 			return ["hair_style", "hair_color"]
 		"GEAR":
-			# Each garment's KIT row before its colour rows (docs/kits_rashguard.md);
-			# with a kit on, that garment's HUE / SATURATION / BRIGHTNESS rows wait
-			# (value "KIT").
+			# Kits are not picked here (operator 02/12/2026): they are bought and
+			# worn in the career STORE (CareerStore). With a kit on, that
+			# garment's HUE / SATURATION / BRIGHTNESS rows wait (value "KIT").
 			var gear: PackedStringArray = []
 			for key: String in CafProfile.GEAR_KEYS:
-				gear.append(key + "_kit")
 				for channel: int in range(3):
 					gear.append("%s:%d" % [key, channel])
 			return gear
@@ -161,14 +160,6 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 			profile.cycle_appearance("hair", step)
 		"hair_style":
 			profile.cycle_appearance("hair_style", step)
-		"rashguard_kit":
-			if CafRashKits.ids().is_empty():
-				return false
-			profile.cycle_appearance("rashguard_kit", step)
-		"trunks_kit":
-			if CafTrunksKits.ids().is_empty():
-				return false
-			profile.cycle_appearance("trunks_kit", step)
 		_:
 			return false
 	return true

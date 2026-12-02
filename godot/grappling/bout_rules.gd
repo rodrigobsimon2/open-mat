@@ -18,6 +18,10 @@ extends RefCounted
 ## Slams on FloGrappling.
 ## Example: var rules := BoutRules.named("ufc_bjj_title"); rules.round_seconds -> 300.0
 
+## Game clock speed of every ruleset: 2.5x since 27/11/2026, 4x since
+## 01/12/2026 (operator: "acelere mais o relógio"): a 10:00 IBJJF match takes
+## 2:30 real, a 5:00 UFC BJJ round 1:15.
+const GAME_CLOCK_SCALE: float = 4.0
 const RULESETS: Dictionary = {
 	"ufc_bjj":
 	{
@@ -29,7 +33,7 @@ const RULESETS: Dictionary = {
 		"scoring": "ten_point_must",
 		"open_scoring": false,
 		"championship": false,
-		"clock_scale": 2.5,
+		"clock_scale": GAME_CLOCK_SCALE,
 	},
 	"ufc_bjj_title":
 	{
@@ -43,7 +47,7 @@ const RULESETS: Dictionary = {
 		"championship": true,
 		"championship_seconds": 180.0,
 		"championship_rest_seconds": 120.0,
-		"clock_scale": 2.5,
+		"clock_scale": GAME_CLOCK_SCALE,
 	},
 	"ibjjf_open":
 	{
@@ -54,7 +58,7 @@ const RULESETS: Dictionary = {
 		"judges": 0,
 		"scoring": "points",
 		"open_scoring": true,
-		"clock_scale": 2.5,
+		"clock_scale": GAME_CLOCK_SCALE,
 		"venue": "ibjjf_mat",
 		"broadcast": "youtube",
 		"event_title": "IBJJF RIO NO-GI OPEN",
@@ -70,7 +74,7 @@ const RULESETS: Dictionary = {
 		"judges": 0,
 		"scoring": "points",
 		"open_scoring": true,
-		"clock_scale": 2.5,
+		"clock_scale": GAME_CLOCK_SCALE,
 		"venue": "ibjjf_mat",
 		"broadcast": "flograppling",
 		"event_title": "IBJJF PAN NO-GI CHAMPIONSHIP",
@@ -107,8 +111,8 @@ var open_scoring: bool = false
 var championship: bool = false
 var championship_seconds: float = 0.0
 var championship_rest_seconds: float = 0.0
-## Game clock speed: the official 5:00 shows, but runs 2.5x faster (2:00 real),
-## like a sports game's quarter length (operator 27/11/2026).
+## Game clock speed: the official 5:00 shows, but runs GAME_CLOCK_SCALE faster,
+## like a sports game's quarter length (operator 27/11/2026, 01/12/2026).
 var clock_scale: float = 1.0
 ## Where the bout happens (VENUE_BOWL or VENUE_IBJJF_MAT) and who streams it.
 var venue: String = VENUE_BOWL
@@ -142,7 +146,7 @@ static func _adcc(ruleset: String) -> BoutRules:
 	rules.rest_seconds = 0.0
 	rules.round_seconds = 480.0 if final_bout else 360.0
 	rules.championship_seconds = rules.round_seconds * 0.5
-	rules.clock_scale = 2.5
+	rules.clock_scale = GAME_CLOCK_SCALE
 	rules.broadcast = "flograppling"
 	rules.title = "ADCC Trials" if ruleset.begins_with(ADCC_TRIALS) else "ADCC Open"
 	rules.event_title = rules.title.to_upper() + (" · FINAL" if final_bout else "")

@@ -10,8 +10,6 @@ extends RefCounted
 
 const UFC_OPEN_SHOW: int = 300
 const UFC_OPEN_WIN: int = 300
-const T2_WIN_BONUS: int = 100
-const T3_WIN_BONUS: int = 500
 const WIN_HYPE: int = 80
 const SUB_HYPE: int = 70
 const LOSS_HYPE: int = -40
@@ -135,11 +133,16 @@ static func _bonuses(state: CareerState, summary: Summary) -> void:
 
 
 static func sponsor_win_bonus(entry: Dictionary) -> int:
-	## Cash per victory under a signed deal. Example: Tier 2 pays $100.
-	match int(entry.get("tier", 1)):
-		2: return T2_WIN_BONUS
-		3: return T3_WIN_BONUS
-	return 0
+	## Cash per victory under a signed deal. Example: Tier 2 pays $150.
+	return CareerSponsorship.win_bonus(entry)
+
+
+static func _podium_bonus(state: CareerState, summary: Summary) -> void:
+	var bonus: int = 0
+	for slot: String in state.sponsors:
+		bonus += CareerSponsorship.podium_bonus(CareerCatalog.sponsor(state.sponsors[slot]["id"]))
+	if bonus > 0:
+		summary.earnings["SPONSOR PODIUM BONUS"] = bonus
 
 
 static func _bout_hype(state: CareerState, summary: Summary) -> int:
@@ -161,6 +164,7 @@ static func _close_event(
 		state.adcc_qualified = false  # a Trials win is good for one Worlds only
 	if summary.placement <= 0:
 		return
+	_podium_bonus(state, summary)
 	if summary.placement == 1 and event.ruleset == BoutRules.ADCC_TRIALS:
 		state.adcc_qualified = true
 	state.season_podiums += 1

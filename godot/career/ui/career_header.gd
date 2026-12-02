@@ -8,7 +8,7 @@ extends Control
 ## badge). Tabs change with L1 / R1 only, so the strip takes no focus.
 ## Example: header.session = session; header.refresh(session.state, 0)
 
-const TABS: PackedStringArray = ["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING"]
+const TABS: PackedStringArray = ["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING", "STORE"]
 const OFFICE_TAB: int = 3
 ## The plate ends just past the OVR block, cut on the diagonal (spec §2).
 const OVR_X: float = 446.0

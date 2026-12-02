@@ -120,10 +120,11 @@ $K preview <saida>_rg_d.png <saida>_preview.png            # conferência
 - `CafRashKits` lê o catálogo. `CafProfile.rashguard_kit` guarda o id
   (`""` = cor lisa); vai no save e em `appearance()`. Id desconhecido em um
   save volta para a cor lisa.
-- Create A Fighter, GEAR: primeira linha **RASH GUARD KIT** (◀ ▶ alterna
-  PLAIN COLOR e os kits). Com kit, as linhas HUE / SATURATION / BRIGHTNESS
-  da rash guard mostram `KIT` e não mudam; o painel da direita mostra o nome
-  do kit.
+- Desde 02/12/2026 o CAF não tem mais as linhas de kit: os kits são
+  comprados na aba STORE da carreira (docs/modo_carreira.md, "STORE"). No
+  JSON, cada kit leva também `"brand"` (id do patrocinador) e `"price"` ($),
+  e a foto da loja fica em `godot/assets/caf/shop/`. Com kit vestido, as
+  linhas HUE / SATURATION / BRIGHTNESS da rash guard mostram `KIT`.
 - Material (`CafCharacter._wear_kit`): o kit é a difusa, com cor branca, e
   a difusa cinza original (`rg_d`: costuras e sombreamento, a mesma nos 12
   rostos) entra como camada de detalhe multiplicada, nos mesmos UVs. A cor
@@ -238,9 +239,8 @@ continuam com o spats por baixo da calça). O tecido é a malha `pa_s`
   ela é apagada com `erase back 748 172 776 201`.
 - No jogo: `godot/assets/caf/trunks_kits/` + `trunks_kits.json`,
   `CafTrunksKits` (o catálogo comum é `CafKitCatalog`, também usado por
-  `CafRashKits`), `CafProfile.trunks_kit` no save e em `appearance()`, linha
-  **TRUNKS KIT** na GEAR antes das cores do short (com kit, elas mostram
-  `KIT`), e o material da `pa_s` com o kit + costuras originais
+  `CafRashKits`), `CafProfile.trunks_kit` no save e em `appearance()`, à venda
+  na STORE da carreira (com kit, as cores do short na GEAR mostram `KIT`), e o material da `pa_s` com o kit + costuras originais
   (`_wear_kit`). Kits no catálogo: `kingz` ("Shorts Masculino Kore V2 Azul |
   Kingz", nome do produto) e, desde 02/12/2026, `kingz_kore_v2_preto`,
   `kingz_mik_roots` e `kingz_slide`.

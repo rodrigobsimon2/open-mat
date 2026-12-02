@@ -53,27 +53,38 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": "physio", "name": "Physio & Cryotherapy", "category": "RECOVERY", "cash": -150, "energy": 25, "fatigue": -35, "sp": 0, "hype": 0, "heals": true, "icon": "recovery"},
 ]
 
-## slot: GEAR / SUPPLEMENT / LOCAL; monthly: $ per month; perk for Tier 1.
+## niches: the categories the brand wants exclusive (operator 01/12/2026: "tem
+## de haver conflitos com os sponsors ... quais são do mesmo nicho"): two
+## brands sharing one never sign together (CareerSponsorship.conflicts). KIT is
+## what the athlete wears on the mat (BJJ labels, fight gear, sportswear);
+## BEVERAGE energy and sports drinks; Jocko Fuel sells drinks and supplements.
+## monthly: $ per month; perk for Tier 1. Tier terms, bonuses and calls:
+## CareerSponsorship.TIERS.
 const SPONSORS: Array[Dictionary] = [
-	{"id": "acai", "name": "Local Açaí Bar", "tier": 1, "slot": "LOCAL", "monthly": 0, "perk": "-25% Living Cost", "hype_min": 0, "abbr": "AÇ", "color": Color("#7c3aed")},
-	{"id": "pharmacy", "name": "Compounding Pharmacy", "tier": 1, "slot": "SUPPLEMENT", "monthly": 0, "perk": "-10 Fatigue / month", "hype_min": 0, "abbr": "RX", "color": Color("#059669")},
-	{"id": "barber", "name": "Corner Barbershop", "tier": 1, "slot": "LOCAL", "monthly": 0, "perk": "-25% Living Cost", "hype_min": 0, "abbr": "BB", "color": Color("#b45309")},
-	{"id": "shoyoroll", "name": "Shoyoroll", "tier": 2, "slot": "GEAR", "monthly": 800, "goal": "wins", "goal_target": 2, "hype_min": 1200},
-	{"id": "venum", "name": "Venum", "tier": 2, "slot": "GEAR", "monthly": 700, "goal": "wins", "goal_target": 2, "hype_min": 1000},
-	{"id": "hayabusa", "name": "Hayabusa", "tier": 2, "slot": "GEAR", "monthly": 600, "goal": "podiums", "goal_target": 2, "hype_min": 900, "logo": BOWL_LOGOS + "hayabusa.png"},
-	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "slot": "GEAR", "monthly": 400, "goal": "wins", "goal_target": 1, "hype_min": 600},
-	{"id": "levelxblack", "name": "LevelXBlack", "tier": 2, "slot": "GEAR", "monthly": 500, "goal": "subs", "goal_target": 1, "hype_min": 700},
-	{"id": "kingz", "name": "Kingz", "tier": 2, "slot": "GEAR", "monthly": 900, "goal": "podiums", "goal_target": 2, "hype_min": 1400},
-	{"id": "albino_and_preto", "name": "Albino & Preto", "tier": 2, "slot": "GEAR", "monthly": 500, "goal": "wins", "goal_target": 1, "hype_min": 600},
-	{"id": "fuji_mats", "name": "Fuji Mats", "tier": 2, "slot": "LOCAL", "monthly": 1200, "goal": "podiums", "goal_target": 2, "hype_min": 1800, "logo": BOWL_LOGOS + "fuji_mats.png"},
-	{"id": "monster", "name": "Monster Energy", "tier": 3, "slot": "SUPPLEMENT", "monthly": 6000, "goal": "subs", "goal_target": 3, "hype_min": 6000, "logo": BOWL_LOGOS + "monster.png"},
-	{"id": "red_bull", "name": "Red Bull", "tier": 3, "slot": "SUPPLEMENT", "monthly": 8000, "goal": "wins", "goal_target": 4, "hype_min": 7500},
-	{"id": "gatorade", "name": "Gatorade", "tier": 3, "slot": "SUPPLEMENT", "monthly": 3000, "goal": "wins", "goal_target": 3, "hype_min": 4000},
-	{"id": "jocko_fuel", "name": "Jocko Fuel", "tier": 3, "slot": "SUPPLEMENT", "monthly": 4500, "goal": "subs", "goal_target": 2, "hype_min": 4500},
-	{"id": "growth", "name": "Growth Supplements", "tier": 3, "slot": "SUPPLEMENT", "monthly": 2000, "goal": "wins", "goal_target": 2, "hype_min": 3000},
-	{"id": "adidas", "name": "Adidas", "tier": 3, "slot": "GEAR", "monthly": 5000, "goal": "podiums", "goal_target": 3, "hype_min": 5000},
-	{"id": "reebok", "name": "Reebok", "tier": 3, "slot": "GEAR", "monthly": 4000, "goal": "wins", "goal_target": 3, "hype_min": 4500},
-	{"id": "oakley", "name": "Oakley", "tier": 3, "slot": "LOCAL", "monthly": 2500, "goal": "podiums", "goal_target": 2, "hype_min": 3500},
+	{"id": "acai", "name": "Local Açaí Bar", "tier": 1, "niches": ["FOOD"], "monthly": 0, "perk": "-25% Living Cost", "hype_min": 0, "abbr": "AÇ", "color": Color("#7c3aed")},
+	{"id": "pharmacy", "name": "Compounding Pharmacy", "tier": 1, "niches": ["SUPPLEMENTS"], "monthly": 0, "perk": "-10 Fatigue / month", "hype_min": 0, "abbr": "RX", "color": Color("#059669")},
+	{"id": "barber", "name": "Corner Barbershop", "tier": 1, "niches": ["GROOMING"], "monthly": 0, "perk": "+40 Hype / month", "perk_hype": 40, "hype_min": 0, "abbr": "BB", "color": Color("#b45309")},
+	{"id": "shoyoroll", "name": "Shoyoroll", "tier": 2, "niches": ["KIT"], "monthly": 800, "goal": "wins", "goal_target": 2, "hype_min": 1200},
+	{"id": "venum", "name": "Venum", "tier": 2, "niches": ["KIT"], "monthly": 700, "goal": "wins", "goal_target": 2, "hype_min": 1000},
+	{"id": "hayabusa", "name": "Hayabusa", "tier": 2, "niches": ["KIT"], "monthly": 600, "goal": "podiums", "goal_target": 2, "hype_min": 900, "logo": BOWL_LOGOS + "hayabusa.png"},
+	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "niches": ["KIT"], "monthly": 400, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},
+	{"id": "levelxblack", "name": "LevelXBlack", "tier": 2, "niches": ["KIT"], "monthly": 500, "goal": "subs", "goal_target": 1, "hype_min": 700, "store": true},
+	{"id": "kingz", "name": "Kingz", "tier": 2, "niches": ["KIT"], "monthly": 900, "goal": "podiums", "goal_target": 2, "hype_min": 1400},
+	{"id": "albino_and_preto", "name": "Albino & Preto", "tier": 2, "niches": ["KIT"], "monthly": 500, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},
+	# Operator 02/12/2026: StreetX and Braus (official apparel of the ADCC).
+	# "store": true lists a brand in the career STORE before it has kits
+	# (CareerStore.brands); brands with kits are listed by their kits.
+	{"id": "streetx", "name": "StreetX", "tier": 2, "niches": ["KIT"], "monthly": 600, "goal": "wins", "goal_target": 2, "hype_min": 800, "store": true},
+	{"id": "fuji_mats", "name": "Fuji Mats", "tier": 2, "niches": ["MATS"], "monthly": 1200, "goal": "podiums", "goal_target": 2, "hype_min": 1800, "logo": BOWL_LOGOS + "fuji_mats.png"},
+	{"id": "monster", "name": "Monster Energy", "tier": 3, "niches": ["BEVERAGE"], "monthly": 6000, "goal": "subs", "goal_target": 3, "hype_min": 6000, "logo": BOWL_LOGOS + "monster.png"},
+	{"id": "red_bull", "name": "Red Bull", "tier": 3, "niches": ["BEVERAGE"], "monthly": 8000, "goal": "wins", "goal_target": 4, "hype_min": 7500},
+	{"id": "gatorade", "name": "Gatorade", "tier": 3, "niches": ["BEVERAGE"], "monthly": 3000, "goal": "wins", "goal_target": 3, "hype_min": 4000},
+	{"id": "jocko_fuel", "name": "Jocko Fuel", "tier": 3, "niches": ["BEVERAGE", "SUPPLEMENTS"], "monthly": 4500, "goal": "subs", "goal_target": 2, "hype_min": 4500},
+	{"id": "growth", "name": "Growth Supplements", "tier": 3, "niches": ["SUPPLEMENTS"], "monthly": 2000, "goal": "wins", "goal_target": 2, "hype_min": 3000},
+	{"id": "adidas", "name": "Adidas", "tier": 3, "niches": ["KIT"], "monthly": 5000, "goal": "podiums", "goal_target": 3, "hype_min": 5000},
+	{"id": "reebok", "name": "Reebok", "tier": 3, "niches": ["KIT"], "monthly": 4000, "goal": "wins", "goal_target": 3, "hype_min": 4500},
+	{"id": "braus", "name": "Braus", "tier": 3, "niches": ["KIT"], "monthly": 3500, "goal": "podiums", "goal_target": 2, "hype_min": 4000, "store": true},
+	{"id": "oakley", "name": "Oakley", "tier": 3, "niches": ["EYEWEAR"], "monthly": 2500, "goal": "podiums", "goal_target": 2, "hype_min": 3500},
 ]
 
 const ORGS: Dictionary = {
@@ -111,7 +122,7 @@ const OUTLETS: Dictionary = {
 ## Logos whose mark is dark (mean luminance < 0.25, measured 29/11/2026):
 ## CareerStyle puts them on a light plate so they read on the charcoal panels.
 const DARK_LOGOS: PackedStringArray = [
-	"unity", "adidas", "oakley", "reebok", "albino_and_preto", "tatami", "gatorade",
+	"unity", "adidas", "oakley", "streetx", "braus", "reebok", "albino_and_preto", "tatami", "gatorade",
 	"jitsmagazine", "shoyoroll", "venum", "kingz", "fight_sports", "push_press_bjj",
 	"six_blades", "bjj_mental_models", "red_bull", "b_team", "bjj_heroes", "youtube_one",
 	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel",

@@ -184,7 +184,7 @@ func _inbox(rect: Rect2) -> void:
 		var title: String = "%s · %d WK LEFT" % [str(invite["title"]), int(invite["weeks_left"])]
 		var mark: Control = (
 			CareerStyle.sponsor_mark(str(invite["sponsor"]), Vector2(64.0, row_height - 10.0))
-			if str(invite.get("kind", "")) == "sponsor"
+			if invite.has("sponsor")
 			else CareerStyle.logo(str(CareerCatalog.OUTLETS.get(str(invite.get("outlet", "")), {}).get("logo", "")), Vector2(64.0, row_height - 10.0))
 		)
 		invite_buttons.append(_message(tile, Rect2(24.0, y, rect.size.x - 48.0, row_height), title, str(invite.get("desc", "")), true, mark))

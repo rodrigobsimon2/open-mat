@@ -20,6 +20,7 @@ const BARS_HEIGHT: float = 290.0
 const LEVEL: Color = Color(1.0, 0.80, 0.30)
 const GAIN: Color = Color("#84e5a3")
 const LOSS: Color = Color("#ff6f5e")
+const PENDING: Color = Color("#5ad1ff")
 const ROOM: Color = Color(1, 1, 1, 0.34)
 const EMPTY: Color = Color(1, 1, 1, 0.07)
 const MUTED: Color = Color(0.70, 0.72, 0.78)
@@ -34,6 +35,9 @@ const GROUP_NAMES: Dictionary = {
 var ratings: Dictionary = {}
 var neutral: Dictionary = {}
 var caps: Dictionary = {}
+## Rating key -> points bought but not confirmed yet (career spend screen),
+## drawn in PENDING on top of the rating.
+var pending: Dictionary = {}
 ## Rating key framed in cyan (the career's spend screen); "" frames none.
 var selected: String = ""
 
@@ -81,6 +85,8 @@ func point_color(point: int, key: String) -> Color:
 	## Colour of the bar at rating `point` (0 = bottom) of a column.
 	var rating: int = int(ratings.get(key, 0))
 	var base: int = int(neutral.get(key, rating))
+	if point < rating and point >= rating - int(pending.get(key, 0)):
+		return PENDING
 	if point < mini(rating, base):
 		return LEVEL
 	if point < rating:
@@ -105,6 +111,9 @@ func _draw() -> void:
 		var rating: int = int(ratings.get(key, 0))
 		var change: int = rating - int(neutral.get(key, rating))
 		var number_color: Color = LEVEL if change == 0 else (GAIN if change > 0 else LOSS)
+		var held_points: int = int(pending.get(key, 0))
+		if held_points > 0:
+			number_color = PENDING
 		_centered(font, "%d" % rating, Vector2(x - 14.0, NUMBER_TOP + 24.0), 26, number_color)
 		_centered(font, "/ %d" % int(caps.get(key, 0)), Vector2(x + 20.0, NUMBER_TOP + 24.0), 18, Color.WHITE)
 		if change != 0:
@@ -113,7 +122,8 @@ func _draw() -> void:
 		var base: int = int(neutral.get(key, rating))
 		var cap: int = int(caps.get(key, 0))
 		var top_point: int = SEGMENTS * POINTS_PER_SEGMENT
-		var marks: Array[int] = [0, mini(rating, base), rating, base, cap, top_point]
+		var held: int = rating - int(pending.get(key, 0))
+		var marks: Array[int] = [0, mini(rating, base), held, rating, base, cap, top_point]
 		marks.sort()
 		for index: int in range(marks.size() - 1):
 			if marks[index + 1] > marks[index]:
@@ -121,6 +131,8 @@ func _draw() -> void:
 				draw_rect(Rect2(left, y_top, BAR_WIDTH, value_y(marks[index]) - y_top), point_color(marks[index], key))
 		for index: int in range(1, SEGMENTS):
 			draw_rect(Rect2(left, bottom - index * step - GAP_PX * 0.5, BAR_WIDTH, GAP_PX), GAP_COLOR)
+		if held_points > 0:
+			_frame_pending(left, held, rating)
 		var cap_y: float = value_y(cap)
 		draw_line(Vector2(x - BAR_WIDTH * 0.5 - 6.0, cap_y), Vector2(x + BAR_WIDTH * 0.5 + 6.0, cap_y), Color.WHITE, 3.0)
 		var chosen: bool = key == selected
@@ -135,6 +147,13 @@ func _draw() -> void:
 		var right: float = float(centers[keys[keys.size() - 1]]) + width * 0.5 - 6.0
 		draw_rect(Rect2(left, bottom + 40.0, right - left, 4.0), BroadcastStyle.RED)
 		_centered(font, String(GROUP_NAMES[group[0]]), Vector2((left + right) * 0.5, bottom + 68.0), 17, MUTED)
+
+
+func _frame_pending(left: float, from_point: int, to_point: int) -> void:
+	## A cyan frame around the unconfirmed points, at least 10 px tall so +1 shows.
+	var y_top: float = value_y(to_point)
+	var height: float = maxf(value_y(from_point) - y_top, 10.0)
+	draw_rect(Rect2(left - 4.0, y_top - 2.0, BAR_WIDTH + 8.0, height + 4.0), PENDING, false, 3.0)
 
 
 func _centered(font: Font, text: String, baseline: Vector2, font_size: int, color: Color) -> void:

@@ -1,10 +1,10 @@
 {
 	"kits": [
-		{"id": "kingz_brasil", "name": "Rashguard Brasil Jersey Manga Longa | Kingz", "texture": "kingz_brasil.png"},
-		{"id": "kingz_brasil_short", "name": "Rashguard Brasil Jersey Manga Curta | Kingz", "texture": "kingz_brasil_short.png", "sleeves": "short"},
-		{"id": "kingz_kore_v2", "name": "Rashguard Kore V2 Manga Longa | Kingz", "texture": "kingz_kore_v2.png"},
-		{"id": "kingz_kore_v2_short", "name": "Rashguard Kore V2 Manga Curta | Kingz", "texture": "kingz_kore_v2_short.png", "sleeves": "short"},
-		{"id": "kingz_mik_onca", "name": "Rashguard MI-K Onça Pintada | Kingz", "texture": "kingz_mik_onca.png", "sleeves": "short"},
-		{"id": "kingz_slide", "name": "Rash Guard Slide | Kingz", "texture": "kingz_slide.png", "sleeves": "short"}
+		{"id": "kingz_brasil", "name": "Rashguard Brasil Jersey Manga Longa | Kingz", "texture": "kingz_brasil.png", "brand": "kingz", "price": 180},
+		{"id": "kingz_brasil_short", "name": "Rashguard Brasil Jersey Manga Curta | Kingz", "texture": "kingz_brasil_short.png", "sleeves": "short", "brand": "kingz", "price": 160},
+		{"id": "kingz_kore_v2", "name": "Rashguard Kore V2 Manga Longa | Kingz", "texture": "kingz_kore_v2.png", "brand": "kingz", "price": 150},
+		{"id": "kingz_kore_v2_short", "name": "Rashguard Kore V2 Manga Curta | Kingz", "texture": "kingz_kore_v2_short.png", "sleeves": "short", "brand": "kingz", "price": 130},
+		{"id": "kingz_mik_onca", "name": "Rashguard MI-K Onça Pintada | Kingz", "texture": "kingz_mik_onca.png", "sleeves": "short", "brand": "kingz", "price": 170},
+		{"id": "kingz_slide", "name": "Rash Guard Slide | Kingz", "texture": "kingz_slide.png", "sleeves": "short", "brand": "kingz", "price": 140}
 	]
 }
