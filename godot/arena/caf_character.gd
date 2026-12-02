@@ -21,6 +21,8 @@ const HAIR_COLOR: Color = Color(0.11, 0.08, 0.06)
 ## "ha_t" cards are cut out by the texture alpha.
 const HAIR_ALPHA_CUT: float = 0.35
 const HIDDEN_PARTS: PackedStringArray = []
+## The body's arms exported under the rash guard (tools/export_caf_characters.py).
+const ARMS_PART: String = "ba"
 const FALLBACK_BONE: String = "Bip Head"
 ## Meshes added by attach_extra carry the model they came from.
 const EXTRA_META: StringName = &"caf_extra_source"
@@ -77,6 +79,10 @@ static func _attach(rig: FighterRig, source: Node, colors: Dictionary, skip_hair
 	for mesh: MeshInstance3D in _meshes(source):
 		var part: String = part_of(mesh.mesh.resource_name)
 		if part in HIDDEN_PARTS or (skip_hair and part.begins_with("ha")):
+			continue
+		# The body's arms under the rash guard sleeves only show with a
+		# short-sleeve kit (CafRashKits.short_sleeves).
+		if part == ARMS_PART and not CafRashKits.short_sleeves(String(colors.get("rashguard_kit", ""))):
 			continue
 		mesh.owner = null
 		mesh.get_parent().remove_child(mesh)
@@ -219,6 +225,12 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 				material.albedo_color = colors.get("rashguard", Color(0.12, 0.12, 0.13))
 			else:
 				_wear_kit(material, kit)
+				if CafRashKits.short_sleeves(String(colors.get("rashguard_kit", ""))):
+					# The sleeve past the hem is alpha 0; both faces show, so the
+					# inside of the sleeve is seen past the hem.
+					material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+					material.alpha_scissor_threshold = 0.5
+					material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"pa":
 			var trunks_kit: Texture2D = CafTrunksKits.texture(String(colors.get("trunks_kit", ""))) if part == "pa_s" else null
 			if trunks_kit != null:

@@ -272,6 +272,149 @@ COVERED_BODY = {
 }
 
 
+# Short-sleeve rash guard kits (operator 02/12/2026, docs/kits_rashguard.md): the CAF
+# has one rash guard mesh (rashguard_01, long sleeves). A short-sleeve kit cuts the
+# sleeve in its texture alpha past SHORT_SLEEVE_T (0 shoulder joint, 1 elbow joint);
+# the body's arms (regions 13 and 14), which rg hides, are exported as part "ba"
+# from SLEEVE_TUCK_T under the hem down, and Godot shows them only with such a kit.
+SHORT_SLEEVE_T = 0.55
+SLEEVE_TUCK_T = 0.12
+# Body arms (13, 14) and region 1, the shoulder caps plus the band between the
+# forearm and the wrist (the arms stop 3-4 cm short of the wrist ring).
+ARM_REGIONS = (13, 14, 1)
+# The body's wrists (region 0), which the long sleeve's cuff covered: without
+# them a short sleeve left a gap between the forearm and the rash guard's hands.
+WRIST_REGION = 0
+ARM_RADIUS_CM = 9.0
+# The hem rises toward the shoulder on the underside of the arm (as a real short
+# sleeve): t + SLEEVE_UNDERSIDE_T x the downward part of the offset from the arm's
+# axis, so the hem is not a square ring round the arm.
+SLEEVE_UNDERSIDE_T = 0.45
+# The forearm segment (elbow->wrist) counts from a little before the elbow to
+# past the wrist, so the cuff is cut whatever the bend of the rest pose.
+FOREARM_FROM = -0.1
+FOREARM_TO = 1.5
+# Under the sleeve the arm skin is pulled toward the arm's axis so it never shows
+# through the fabric: full at the hem, easing out SLEEVE_TUCK_EASE_T past it.
+SLEEVE_TUCK_CM = 0.8
+SLEEVE_TUCK_EASE_T = 0.08
+SLEEVES_JSON = Path("godot/assets/caf/rash_kits/sleeves.json")
+
+
+def arm_joints(model) -> dict[str, tuple[tuple[float, float, float], ...]]:
+    """Shoulder, elbow and wrist of each arm (cm, model space): centroid of the
+    vertices shared between the bones on either side of the joint (weights over
+    0.25 each)."""
+    names = {bone.index: bone.name for bone in model.bones}
+
+    def centroid(side: str, upper: tuple[str, ...], lower: tuple[str, ...]) -> tuple[float, float, float]:
+        points = []
+        for mesh in model.meshes:
+            for position, joints, weights in zip(mesh.positions_cm, mesh.joints, mesh.weights):
+                bone_weight: dict[str, float] = {}
+                for joint, weight in zip(joints, weights):
+                    key = names.get(joint, "")
+                    bone_weight[key] = bone_weight.get(key, 0.0) + weight
+                a = sum(bone_weight.get(f"Bip {side} {n}", 0.0) for n in upper)
+                b = sum(bone_weight.get(f"Bip {side} {n}", 0.0) for n in lower)
+                if a > 0.25 and b > 0.25:
+                    points.append(position)
+        return tuple(sum(p[i] for p in points) / len(points) for i in range(3))
+
+    return {
+        side: (
+            centroid(side, ("Clavicle",), ("UpperArm", "UpArmTwis")),
+            centroid(side, ("UpperArm", "UpArmTwis"), ("Forearm", "ForeTwist")),
+            centroid(side, ("Forearm", "ForeTwist"), ("Hand",)),
+        )
+        for side in "LR"
+    }
+
+
+def _segment(position, start, end):
+    """(s along start->end, closest point on its line, distance to it)."""
+    axis = [e - a for a, e in zip(start, end)]
+    s = sum((p - a) * x for p, a, x in zip(position, start, axis)) / sum(x * x for x in axis)
+    closest = [a + x * s for a, x in zip(start, axis)]
+    return s, closest, sum((p - c) ** 2 for p, c in zip(position, closest)) ** 0.5
+
+
+def _arm_point(position, joints):
+    """(t, closest point on the arm's axis) or None off the arms. Upper arm:
+    t 0 shoulder to 1 elbow, plus the underside rise (SLEEVE_UNDERSIDE_T).
+    Forearm: 1 + the part of elbow->wrist, within ARM_RADIUS_CM of it (the cuff
+    sits off the upper arm line once the elbow bends). Model space: +y is down."""
+    best = None
+    for shoulder, elbow, wrist in joints.values():
+        along, closest, distance = _segment(position, elbow, wrist)
+        if FOREARM_FROM <= along <= FOREARM_TO and distance < ARM_RADIUS_CM and (best is None or 1.0 + along > best[0]):
+            best = (1.0 + along, closest)
+        t, closest, distance = _segment(position, shoulder, elbow)
+        if t > 0.0 and distance < ARM_RADIUS_CM * max(1.0, t):
+            down = max(0.0, (position[1] - closest[1]) / distance) if distance > 1e-6 else 0.0
+            t_hem = t + SLEEVE_UNDERSIDE_T * down
+            if best is None or t_hem > best[0]:
+                best = (t_hem, closest)
+    return best
+
+
+def sleeve_t(position, joints) -> float:
+    """Along the arm, 0 at the shoulder joint and 1 at the elbow, risen on the
+    underside; 0 off the arms (behind the shoulder or farther than
+    ARM_RADIUS_CM from the upper arm line). Same rule as src/cut.rs."""
+    hit = _arm_point(position, joints)
+    return 0.0 if hit is None else hit[0]
+
+
+def short_sleeve_arms(body, joints):
+    """The body's arm regions from SLEEVE_TUCK_T under the short sleeve's hem down,
+    and its wrists (WRIST_REGION)."""
+    from dataclasses import replace
+
+    from tools.jboy_to_glb import JboyModel
+
+    meshes = []
+    for index in ARM_REGIONS + (WRIST_REGION,):
+        mesh = body.meshes[index]
+        t = [sleeve_t(p, joints) for p in mesh.positions_cm]
+        positions = []
+        for p in mesh.positions_cm:
+            hit = _arm_point(p, joints)
+            if hit is None:
+                positions.append(p)
+                continue
+            t_p, closest = hit
+            ease = min(1.0, max(0.0, (SHORT_SLEEVE_T + SLEEVE_TUCK_EASE_T - t_p) / SLEEVE_TUCK_EASE_T))
+            out = [a - c for a, c in zip(p, closest)]
+            length = sum(o * o for o in out) ** 0.5 or 1.0
+            positions.append(tuple(a - o / length * SLEEVE_TUCK_CM * ease for a, o in zip(p, out)))
+        tris = mesh.triangles
+        kept = []
+        for i in range(0, len(tris), 3):
+            a, b, c = tris[i : i + 3]
+            if index == WRIST_REGION or max(t[a], t[b], t[c]) >= SHORT_SLEEVE_T - SLEEVE_TUCK_T:
+                kept += [a, b, c]
+        meshes.append(replace(mesh, positions_cm=tuple(positions), triangles=tuple(kept)))
+    return JboyModel(bones=body.bones, meshes=tuple(meshes), textures=body.textures)
+
+
+def write_sleeves(joints) -> None:
+    """Joints in glb space (m; x, -y, -z as build_glb writes) for tools/rashguard_kit."""
+    from tools.jboy_to_glb import CM_TO_METERS
+
+    def glb(p):
+        return [round(p[0] * CM_TO_METERS, 5), round(-p[1] * CM_TO_METERS, 5), round(-p[2] * CM_TO_METERS, 5)]
+
+    data = {
+        "short_t": SHORT_SLEEVE_T,
+        "underside_t": SLEEVE_UNDERSIDE_T,
+        "arm_radius_m": ARM_RADIUS_CM * CM_TO_METERS,
+        "forearm_s": [FOREARM_FROM, FOREARM_TO],
+        "arms": {side: {"shoulder": glb(s), "elbow": glb(e), "wrist": glb(w)} for side, (s, e, w) in joints.items()},
+    }
+    SLEEVES_JSON.write_text(json.dumps(data, indent=1) + "\n")
+
+
 def visible_body(model, worn: set[str]):
     from tools.jboy_to_glb import JboyModel
 
@@ -347,15 +490,24 @@ def export_character(name: str, record: bytes, allowed: set[str], catalog: Catal
         worn.add("polo")
     models = []
     listing = []
+    arms = None
     for part in parts:
         for path in part_files(leaves, part.directory, part.stem):
             leaf = leaves[path]
             model = parse_jboy(caf[leaf.offset : leaf.offset + leaf.size])
             label = Path(path).stem
             if label == "bo":
+                if "rg" in worn:
+                    # Last, so the other meshes keep their indices (rashguard_kit --mesh).
+                    joints = arm_joints(model)
+                    arms = ("ba", short_sleeve_arms(model, joints))
+                    if allowed is FIGHTER_PARTS:
+                        write_sleeves(joints)
                 model = visible_body(model, worn)
             models.append((label, model))
             listing.append({"file": path[5:], "item": part.item.name, "category": part.category})
+    if arms is not None:
+        models.append(arms)
     merged = merge_by_material(merge_rigged_models(models))
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / f"{name}.glb").write_bytes(build_glb(merged))

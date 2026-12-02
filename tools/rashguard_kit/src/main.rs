@@ -17,6 +17,7 @@
 //! fabric in face_04.json, 4 = rg, 9 = pa_s).
 //! Run: cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml -- bake ...
 
+mod cut;
 mod fit;
 mod kit;
 mod mesh;
@@ -29,6 +30,8 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage: rashguard_kit [--model PATH.glb] [--garment rashguard|shorts] [--mesh N] template OUT.png | fit ART.png POINTS.txt OUT.png | kit ART.png POINTS.txt OUT.png | bake SHEET.png OUT.png | preview TEXTURE.png OUT.png";
 const DEFAULT_MESH: usize = 4;
+/// Arm joints and the short-sleeve hem, written by tools/export_caf_characters.py.
+const SLEEVES_JSON: &str = "../../godot/assets/caf/rash_kits/sleeves.json";
 
 #[derive(Clone, Copy, PartialEq)]
 enum Garment {
@@ -90,11 +93,18 @@ fn run(options: &Options) -> Result<String, String> {
             let (art, points, _) = open_kit(art, points)?;
             (fit::fit(&art, &points, &kit::template(&mesh)), *out)
         }
-        ["kit", art, points, out] => {
-            let (art, points, decals) = open_kit(art, points)?;
+        ["kit", art, points_path, out] => {
+            let (art, points, decals) = open_kit(art, points_path)?;
             let sheet = fit::fit(&art, &points, &kit::template(&mesh));
             let sleeves = sleeve::SleeveArt::new(&mesh, fit::fabric_bled(&art), points, decals);
-            (kit::bake_with(&mesh, &sheet, Some(&sleeves)), *out)
+            let texture = kit::bake_with(&mesh, &sheet, Some(&sleeves));
+            if short_sleeves(points_path)? {
+                let cut = cut::SleeveCut::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join(SLEEVES_JSON))?;
+                let image = cut.apply(&mesh, &texture);
+                image.save(out).map_err(|e| format!("cannot write {out}: {e}"))?;
+                return Ok(format!("wrote {out} ({}x{}, short sleeves)", image.width(), image.height()));
+            }
+            (texture, *out)
         }
         ["bake", sheet, out] => (kit::bake(&mesh, &open_sheet(sheet)?), *out),
         ["preview", texture, out] => (kit::preview(&mesh, &open_rgb(texture)?), *out),
@@ -102,6 +112,21 @@ fn run(options: &Options) -> Result<String, String> {
     };
     image.save(out).map_err(|e| format!("cannot write {out}: {e}"))?;
     Ok(format!("wrote {out} ({}x{})", image.width(), image.height()))
+}
+
+/// `sleeves short` in a points file (src/cut.rs); any other `sleeves` value is an error.
+fn short_sleeves(points: &str) -> Result<bool, String> {
+    let text = std::fs::read_to_string(points).map_err(|e| format!("cannot read {points}: {e}"))?;
+    for line in text.lines() {
+        let fields: Vec<&str> = line.split('#').next().unwrap_or("").split_whitespace().collect();
+        match fields.as_slice() {
+            ["sleeves", "short"] => return Ok(true),
+            ["sleeves", "long"] => return Ok(false),
+            ["sleeves", ..] => return Err(format!("{points}: expected `sleeves short` or `sleeves long`")),
+            _ => {}
+        }
+    }
+    Ok(false)
 }
 
 /// Shorts: no sleeves, so `kit` is the fitted sheet baked; erase lines apply.

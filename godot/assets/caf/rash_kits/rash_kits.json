@@ -1,5 +1,6 @@
 {
 	"kits": [
-		{"id": "kingz_brasil", "name": "Rashguard Brasil Jersey Manga Curta | Kingz", "texture": "kingz_brasil.png"}
+		{"id": "kingz_brasil", "name": "Rashguard Brasil Jersey Manga Longa | Kingz", "texture": "kingz_brasil.png"},
+		{"id": "kingz_brasil_short", "name": "Rashguard Brasil Jersey Manga Curta | Kingz", "texture": "kingz_brasil_short.png", "sleeves": "short"}
 	]
 }

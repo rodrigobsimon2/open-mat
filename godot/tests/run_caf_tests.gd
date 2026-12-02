@@ -24,6 +24,14 @@ func _run() -> void:
 	quit(1 if _failed else 0)
 
 
+func _rig_parts(rig: FighterRig) -> Array[String]:
+	var parts: Array[String] = []
+	for mesh: Node in rig.skeleton.get_children():
+		if mesh is MeshInstance3D and (mesh as MeshInstance3D).mesh != null:
+			parts.append(CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name))
+	return parts
+
+
 func _expect(condition: bool, message: String) -> void:
 	if condition:
 		_passed += 1
@@ -200,6 +208,19 @@ func _test_screen() -> void:
 		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name) == "rg" and material.albedo_texture == CafRashKits.texture(screen.profile.rashguard_kit):
 			kit_worn = material.detail_enabled and material.detail_albedo != null
 	_expect(kit_worn, "the preview wears the kit with the original seams over it")
+	_expect(not CafRashKits.short_sleeves(screen.profile.rashguard_kit) and _rig_parts(screen.preview_rig).count(CafCharacter.ARMS_PART) == 0, "a long-sleeve kit leaves the body's arms off")
+	# Short-sleeve kit: the sleeve is cut in the texture alpha and the body's arms show.
+	screen.change_row(1)
+	screen._process(0.016)
+	_expect(screen.profile.rashguard_kit == "kingz_brasil_short" and CafRashKits.short_sleeves(screen.profile.rashguard_kit), "the short-sleeve kit follows the long one")
+	_expect(_rig_parts(screen.preview_rig).count(CafCharacter.ARMS_PART) > 0, "a short-sleeve kit shows the body's arms")
+	var sleeve_cut: bool = false
+	for mesh: Node in screen.preview_rig.skeleton.get_children():
+		var material: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D if mesh is MeshInstance3D else null
+		if material != null and material.albedo_texture == CafRashKits.texture(screen.profile.rashguard_kit):
+			sleeve_cut = material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and material.cull_mode == BaseMaterial3D.CULL_DISABLED
+	_expect(sleeve_cut, "the short sleeve is cut by alpha scissor")
+	screen.change_row(-1)
 	screen.change_row(-1)
 	screen.cursor = CafEditRows.rows("GEAR").find("trunks_kit")
 	screen.change_row(1)

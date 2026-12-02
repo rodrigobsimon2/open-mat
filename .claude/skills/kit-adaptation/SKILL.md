@@ -10,7 +10,7 @@ This skill is the working order and the pitfalls already paid for.
 
 | Garment | `--garment` | Mesh (face_04.glb) | Art + points | Game folder / catalog |
 |---|---|---|---|---|
-| Rash guard, long sleeve | `rashguard` (default) | 4 `rg` | `inputs/rashguard_kits/` | `godot/assets/caf/rash_kits/rash_kits.json` |
+| Rash guard, long or short sleeve | `rashguard` (default) | 4 `rg` (+ 16 `ba`, the body's arms, for short) | `inputs/rashguard_kits/` | `godot/assets/caf/rash_kits/rash_kits.json` |
 | Fight shorts 3001 Middle | `shorts` | 9 `pa_s` | `inputs/trunks_kits/` | `godot/assets/caf/trunks_kits/trunks_kits.json` |
 
 ```sh
@@ -63,6 +63,14 @@ and add: "Sleeve prints sit on the front of the sleeve, never on the outer
 side line." (Prints drawn on the side line arrive cut in half in each view;
 see step 5.)
 
+Short-sleeve rash guard (the product photo has short sleeves): the full
+prompt, ready to paste, is `references/prompt_rash_short.txt`. It draws the
+sleeve ending halfway to the elbow with a plain hem (no contrast band: the
+cut in 3D does not follow the drawn hem to the pixel, so a band at the
+opening comes out half cut) and keeps sleeve prints in the sleeve's upper
+half. A long-sleeve product can also become a short-sleeve kit from its long
+art (step 5, `sleeves short`), as `kingz_brasil_short` did.
+
 ## 2. Save the art
 
 `inputs/<garment>_kits/<id>_art.png` (rash guard: `inputs/rashguard_kits/`,
@@ -89,6 +97,14 @@ write `inputs/<garment>_kits/<id>_points.txt`:
   armpits, waist l/c/r, hem l/c/r, chest_c, and per sleeve
   `elbow_*_up/_lo`, `cuff_*_up/_lo` (`_up` = outer side of the hanging arm).
   Template: `inputs/rashguard_kits/kingz_brasil_points.txt`.
+- Short-sleeve art (drawn short): the tool still wants elbows and cuffs.
+  Put them where a long sleeve would reach, on the line of the sleeve:
+  `elbow = armpit + 2.5 x (drawn hem - armpit)` and
+  `cuff = elbow + 2 x (elbow - armpit)` (same x drift as the sleeve edges).
+  The 3D hem then falls at ~0.33-0.38 of armpit->elbow, i.e. 80-95 % down
+  the drawn sleeve, inside the fabric; the paper past the drawn hem is cut
+  away. Measured 02/12/2026 by painting a hem band on the Kingz art: a band
+  at the drawn hem came out mostly cut. Add `sleeves short` to the file.
 - The tool refuses a file with a missing or unknown name. For shorts the Rust
   test `the_kingz_points_keep_every_triangle_upright` shows what to check:
   every triangle must keep its orientation (no crossed points).
@@ -117,11 +133,21 @@ upright, no paper or outline at the edges, side panels joined.
   erase both halves, stamp the brand logo (e.g.
   `godot/assets/career/sponsors/kingz.png`). Shorts: not supported; redo the
   art instead.
+- `sleeves short` (rash guard only): short-sleeve version of the same art.
+  The texture comes out RGBA with alpha 0 on the sleeve past the hem (mid
+  upper arm, rising under the arm; `src/cut.rs` with the joints in
+  `godot/assets/caf/rash_kits/sleeves.json`). Keep the long kit's points in
+  their own file and make `<id>_short_points.txt` with this line; a sleeve
+  decal must end by `along` ~0.62 or the hem cuts it (Kingz wordmark:
+  0.00–0.62, as big as the short sleeve allows; 0.66 touches the hem). Template:
+  `inputs/rashguard_kits/kingz_brasil_short_points.txt`.
 
 ## 6. Put it in the game
 
-Add the entry to the garment's JSON (`{"id", "name", "texture"}`; name in
-capitals, shown on the KIT row), then import:
+Add the entry to the garment's JSON (`{"id", "name", "texture"}`, plus
+`"sleeves": "short"` for a short-sleeve rash guard, which turns on the body's
+arms (part `ba`) and the alpha scissor; name = the product name the operator
+gives, shown on the KIT row), then import:
 `godot --headless --path godot --editor --import`. No code change is needed.
 The KIT row cycles PLAIN COLOR then the kits; with a kit on, that garment's
 colour rows show `KIT`.
@@ -162,3 +188,17 @@ stage by path and check `rtk proxy git diff --cached --stat`.
 - The game texture is the kit as albedo with the original grey diffuse
   multiplied as detail (seams); a kit looks slightly darker than the art.
 - Only the created fighter wears kits; opponents use plain colours.
+- Short sleeve: the `t` field must cover the whole texture, not only a margin
+  round the UV islands; far texels left opaque showed, through the mipmaps,
+  as a line down the sleeve seam past the hem. The light edge under the hem
+  is the scene's rim light (the hand has it too), not the cut.
+- Short sleeve: the cut follows the forearm too (elbow->wrist): the rest pose
+  bends the elbow, and with only the shoulder->elbow line the cuff stayed
+  yellow at the wrist.
+- Short sleeve: `ba` is body regions 13, 14 (arms), 1 (shoulder caps and the
+  forearm-to-wrist band) and 0 (wrists). Without 1 and 0 the wrist had a hole
+  (the background showed as a dark band) where the long cuff used to be.
+- Short sleeve: the body's arms (`ba`) come from the exporter. After a change
+  to the joints, the cut or the tuck, re-export every character
+  (`python3 -m tools.export_caf_characters fighter_blue fighter_red face_00 … face_11`,
+  ~3 min), then rebuild the texture (`sleeves.json` comes from the exporter).

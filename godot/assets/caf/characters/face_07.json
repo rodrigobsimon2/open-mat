@@ -157,6 +157,12 @@
    "part": "re",
    "shader": "re_yVFighterSkin",
    "texture": "skin_d"
+  },
+  {
+   "mesh": 15,
+   "part": "ba",
+   "shader": "ba_yVFighterSkin",
+   "texture": "skin_d"
   }
  ],
  "bones": 146,

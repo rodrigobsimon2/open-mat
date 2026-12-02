@@ -62,6 +62,11 @@ func texture(id: String) -> Texture2D:
 	return null if entry.is_empty() else load(_root + String(entry["texture"])) as Texture2D
 
 
+func value(id: String, key: String, default: Variant = null) -> Variant:
+	## Another field of a kit's entry, e.g. value("kingz_brasil_short", "sleeves") -> "short".
+	return _entry(id).get(key, default)
+
+
 func cycle(id: String, step: int) -> String:
 	## Plain colour, then each kit in manifest order, wrapping round.
 	var options: PackedStringArray = [""]

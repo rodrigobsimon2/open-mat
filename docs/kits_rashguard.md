@@ -93,6 +93,7 @@ vistas do gabarito. Por isso `kit` faz as mangas direto da arte, em 3D
 K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
 $K template inputs/rashguard_kits/kit_sheet_template.png   # gabarito
 $K kit inputs/rashguard_kits/kingz_brasil_art.png inputs/rashguard_kits/kingz_brasil_points.txt godot/assets/caf/rash_kits/kingz_brasil.png
+$K kit inputs/rashguard_kits/kingz_brasil_art.png inputs/rashguard_kits/kingz_brasil_short_points.txt godot/assets/caf/rash_kits/kingz_brasil_short.png   # manga curta (RGBA)
 $K fit inputs/rashguard_kits/kingz_brasil_art.png inputs/rashguard_kits/kingz_brasil_points.txt inputs/rashguard_kits/kingz_brasil_sheet.png   # só a folha, para conferir
 $K bake inputs/rashguard_kits/<kit>_sheet.png <saida>_rg_d.png
 $K preview <saida>_rg_d.png <saida>_preview.png            # conferência
@@ -129,9 +130,49 @@ $K preview <saida>_rg_d.png <saida>_preview.png            # conferência
   lisa usa a mesma difusa cinza, então o tecido tem o mesmo sombreado nos
   dois casos. Na difusa cinza o tronco é um pouco mais escuro que as
   mangas, então o tronco sai um pouco mais escuro que a cor desenhada.
-- Kit no catálogo: `kingz_brasil` ("Rashguard Brasil Jersey Manga Curta | Kingz", nome do produto dado pelo operador).
-- Testes no CAF: catálogo, ciclo, save, linhas cobertas e a prévia vestindo
-  o kit com a camada de costura.
+- Kits no catálogo: `kingz_brasil` ("Rashguard Brasil Jersey Manga Longa | Kingz")
+  e `kingz_brasil_short` ("Rashguard Brasil Jersey Manga Curta | Kingz"),
+  nomes dos produtos dados pelo operador.
+- Testes no CAF: catálogo, ciclo, save, linhas cobertas, a prévia vestindo
+  o kit com a camada de costura e, na manga curta, os braços do corpo e o
+  corte por alpha.
+
+## Manga curta (02/12/2026)
+
+O CAF só tem uma malha de rash guard (`rashguard_01`, manga longa; as `ms0`
+são camisetas soltas). A manga curta usa a mesma malha:
+
+- **Corte na textura.** A linha `sleeves short` no arquivo de pontos faz o
+  `kit` gravar RGBA: alpha 0 na manga depois da barra. A posição ao longo
+  do braço é `t` (0 no ombro, 1 no cotovelo, juntas de
+  `godot/assets/caf/rash_kits/sleeves.json`) e a barra fica em `short_t`
+  0,55, meio do braço. Na parte de baixo do braço a barra sobe
+  (`underside_t` 0,45 × quanto o ponto está abaixo do eixo), como numa manga
+  de verdade. No antebraço o `t` segue o segmento cotovelo→pulso (1 + a
+  fração dele): na pose de repouso o cotovelo é dobrado, o punho fica 14 cm à
+  frente do eixo do braço e, só com a reta ombro→cotovelo, o punho da manga
+  escapava do corte e aparecia amarelo no pulso. Fora das ilhas de UV o `t` continua anel a anel até cobrir a
+  textura inteira (`src/cut.rs`). Com só 16 px de margem, os texels de
+  longe ficavam opacos e o mipmap desenhava uma linha na costura da manga.
+- **Braços do corpo.** O exportador (`tools/export_caf_characters.py`)
+  exporta como a parte `ba` (a última malha do glb), a partir de 0,12 de `t`
+  acima da barra, as regiões do corpo que a rash esconde: 13 e 14 (braços)
+  e 1 (calotas dos ombros e a faixa entre antebraço e pulso; os braços
+  param 3 a 4 cm antes do pulso). Também entra inteira a região 0 (pulsos).
+  Sem a 1 e a 0 ficava um buraco no pulso, entre o antebraço e as mãos da
+  rash, que o punho da manga longa cobria.
+  Debaixo da manga a pele é puxada 0,8 cm para o eixo do braço, para não
+  atravessar o tecido. Ele também grava `sleeves.json`, a mesma regra de
+  `t` usada pela ferramenta Rust.
+- **No jogo.** O kit com `"sleeves": "short"` no `rash_kits.json` liga a
+  parte `ba` (`CafCharacter.ARMS_PART`). O material da rash usa alpha
+  scissor 0,5 com as duas faces. Kit de manga longa não mostra `ba`.
+- **Ao mudar as juntas ou o corte:** reexportar todos os personagens e
+  depois gerar de novo a textura (o `sleeves.json` sai do exportador).
+- Logo "KiNGZ" do braço esquerdo: `along` 0,00–0,62, do ombro até perto da
+  barra (na manga longa vai até o cotovelo).
+- O brilho claro na borda do braço logo abaixo da barra é a mesma luz de
+  contorno do resto da silhueta (mão, antebraço), não um defeito do corte.
 
 ## Limites
 

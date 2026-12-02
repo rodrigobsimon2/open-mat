@@ -1,0 +1,46 @@
+# Short-sleeve version of kingz_brasil (operator 02/12/2026): the same art and
+# landmarks; the sleeve ends at short_t of godot/assets/caf/rash_kits/sleeves.json
+# (src/cut.rs), so the arm wordmark is shorter to end before the hem.
+sleeves short
+
+# Landmarks of kingz_brasil_art.png (1024x1024: front on the left, back on the
+# right, arms down) for `rashguard_kit fit` (docs/kits_rashguard.md).
+# name        front_x front_y   back_x back_y
+neck_l         196 160           699 137
+neck_c         256 184           762 142
+neck_r         316 158           824 137
+shoulder_l      75 200           587 195
+shoulder_r     440 195           937 195
+armpit_l       122 345           627 355
+armpit_r       398 345           897 355
+waist_l        126 500           643 500
+waist_r        396 500           881 500
+hem_l          125 667           626 667
+hem_c          256 690           762 690
+hem_r          400 667           899 667
+chest_c        258 345           762 355
+waist_c        260 500           762 500
+elbow_l_up      27 450           534 450
+elbow_l_lo     105 450           604 450
+cuff_l_up       31 657           532 657
+cuff_l_lo       78 657           577 657
+elbow_r_up     495 450           989 450
+elbow_r_lo     407 450           919 450
+cuff_r_up      500 657           992 657
+cuff_r_lo      446 657           947 657
+
+# Sleeve prints. Both are drawn on the lateral line of the arm, half in
+# each view and cut by the outline, so `kit` erases them and stamps the
+# sponsor logo instead (godot/assets/career/sponsors/kingz.png): the "KiNGZ"
+# wordmark along the left arm, reading from the elbow up, in the print blue
+# (28 64 104); the crown high on the right arm, points to the shoulder, in
+# the crown blue (28 82 140). `along`: 0 root of the sleeve, 1 elbow.
+erase front 380 165 480 352
+erase back  545 160 648 355
+erase front  52 262  92 312
+erase back  938 262 976 312
+# White crown on the green patch at the back of the neck: until 02/12/2026 every
+# white pixel counted as paper and it was lost; the approved kit has none.
+erase back  748 172 776 201
+decal left_arm godot/assets/career/sponsors/kingz.png 14 365 326 441  0.00 0.62  28 64 104
+decal right_arm godot/assets/career/sponsors/kingz.png  4   5 336 342  0.06 0.34  28 82 140  turn

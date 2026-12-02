@@ -1,0 +1,28 @@
+Use the attached photo as the design reference. Recreate exactly this
+rash guard (same colors, panels, logos, text and their positions) as a flat
+technical fashion illustration (vector flat sketch), shown twice side by
+side on a pure white background: FRONT view on the left half, BACK view on
+the right half, same scale, same height, both centered, not overlapping.
+Square image, 1024x1024.
+
+Shape: always draw it as a short-sleeve compression rash guard, crew neck,
+hem at the hips, sleeves ending halfway between the shoulder and the elbow,
+arms hanging straight down beside the body with a small gap between sleeve
+and torso, even if the photo shows a different cut. Laid flat, perfectly
+symmetrical, seen straight on, no perspective, no model, no body, no
+mannequin, no hanger.
+
+Sleeves: the sleeve opening is plain, in the sleeve's own color, with no
+contrast band, trim, stripe or cuff at the opening. Sleeve prints sit on the
+front of the sleeve, in its upper half near the shoulder, never on the outer
+side line and never near the sleeve opening.
+
+If the photo does not show the back, draw a back that matches the front's
+colors and panels, with only the brand logo or wordmark on it.
+
+Style: clean flat colors, thin dark outline, no shading, no wrinkles, no
+folds, no shadows, no gradients, no fabric texture, not photorealistic.
+Every logo and text fully inside the front or back face of the rash guard,
+upright and readable, never cut by the outline and never wrapping around the
+side edges or over the shoulders; side panels may be plain color stripes
+only. Nothing else in the image: no labels, no measurements, no watermark.
