@@ -11,6 +11,9 @@
 		{"id": "tatami_pro_v2_red", "name": "Pro V2 Grappling Shorts Red | Tatami", "texture": "tatami_pro_v2_red.png", "brand": "tatami", "price": 120},
 		{"id": "braus_adcc_bloody_white", "name": "ADCC Bloody No-Gi Fight Shorts White | Braus", "texture": "braus_adcc_bloody_white.png", "brand": "braus", "price": 140},
 		{"id": "braus_australian_black", "name": "Australian No-Gi Shorts Black | Braus", "texture": "braus_australian_black.png", "brand": "braus", "price": 120},
-		{"id": "braus_chess", "name": "Chess No-Gi Shorts | Braus", "texture": "braus_chess.png", "brand": "braus", "price": 130}
+		{"id": "braus_chess", "name": "Chess No-Gi Shorts | Braus", "texture": "braus_chess.png", "brand": "braus", "price": 130},
+		{"id": "streetx_land_of_the_ad", "name": "Land of the AD Grapple Short | StreetX", "texture": "streetx_land_of_the_ad.png", "brand": "streetx", "price": 130},
+		{"id": "streetx_ad_blackout", "name": "StreetXAD Blackout Grapple Short | StreetX", "texture": "streetx_ad_blackout.png", "brand": "streetx", "price": 120},
+		{"id": "streetx_ad_kaizen", "name": "StreetXAD Kaizen Grapple Short | StreetX", "texture": "streetx_ad_kaizen.png", "brand": "streetx", "price": 140}
 	]
 }

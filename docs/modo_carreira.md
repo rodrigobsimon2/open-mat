@@ -124,9 +124,9 @@ No CAF fica só a cor lisa.
 - Marcas: vêm dos dados, não de uma lista no código.
   - Toda marca citada em `"brand"` nos manifests de kits entra na loja.
   - Patrocinadores com `"store": true` entram antes de ter kit; no filtro
-    aparecem como "COMING SOON". StreetX e LevelXBlack ainda aguardam
-    peças. Kingz, Albino & Preto, Tatami Fightwear e Braus (vestuário
-    oficial do ADCC) têm itens à venda.
+    aparecem como "COMING SOON". Kingz, Albino & Preto, Tatami Fightwear,
+    Braus (vestuário oficial do ADCC) e StreetX têm itens à venda.
+    LevelXBlack segue no catálogo de patrocínios da carreira.
 - Kit novo: veja o passo 6 da skill `kit-adaptation`. Ele precisa de
   `"brand"`, `"price"` e da foto em `assets/caf/shop/`.
 

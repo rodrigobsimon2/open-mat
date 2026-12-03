@@ -329,3 +329,20 @@ O comando `kit` refaz a grade sobre a curvatura das laterais do tronco e
 em torno de cada perna. A projeção frontal e traseira alongava os quadrados
 nessas regiões. O ajuste mantém as mangas, os painéis azuis e os logotipos da
 rash guard, além do cós e do emblema do short.
+
+## Lote StreetX de 03/12/2026
+
+As seis artes WebP do operador foram adaptadas a uma tela de 1024 × 1024
+mantendo a proporção. Cada peça é vendida separadamente na STORE e recebe o
+desconto do patrocínio `streetx`.
+
+| Linha | Rash guard de manga curta | Grapple Short |
+| --- | ---: | ---: |
+| Land of the AD | $160 | $130 |
+| StreetXAD Blackout | $140 | $120 |
+| StreetXAD Kaizen | $170 | $140 |
+
+Nas peças Land of the AD, as estrelas mais próximas da lateral foram
+atenuadas para evitar riscos na costura. No short Kaizen, os dois letreiros
+das costas foram recuados 20 px. As miniaturas usam as frentes originais.
+A validação visual no controle fica com o operador.

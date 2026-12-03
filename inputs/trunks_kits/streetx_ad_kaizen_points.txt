@@ -1,0 +1,17 @@
+# StreetX artwork supplied by the operator, fitted to a 1024x1024 canvas.
+# Landmarks use image-side coordinates for the front and back views.
+# name        front_x front_y   back_x back_y
+waist_l         87 285         592 286
+waist_c        258 286         765 292
+waist_r        434 285         934 286
+side_l          51 448         551 448
+hip_c          258 448         766 448
+side_r         470 448         974 448
+crotch         258 563         767 564
+hem_l_out       15 685         519 685
+hem_l_in       239 729         743 727
+hem_r_in       281 729         787 728
+hem_r_out      510 685        1010 686
+
+# The two lower back prints were moved 20 px inward
+# to keep them out of the UV projection across the leg seam.

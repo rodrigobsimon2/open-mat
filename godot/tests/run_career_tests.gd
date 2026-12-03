@@ -858,7 +858,12 @@ func _test_store() -> void:
 	_expect(braus_rashguards.size() == 3 and CareerStore.filtered("braus", "trunks").size() == 3, "Braus: three rash guards and three shorts")
 	for entry: Dictionary in braus_rashguards:
 		_expect(CafRashKits.short_sleeves(str(entry["id"])), "%s exposes the fighter's forearms" % entry["key"])
+	var streetx_rashguards: Array[Dictionary] = CareerStore.filtered("streetx", "rashguard")
+	_expect(streetx_rashguards.size() == 3 and CareerStore.filtered("streetx", "trunks").size() == 3, "StreetX: three rash guards and three shorts")
+	for entry: Dictionary in streetx_rashguards:
+		_expect(CafRashKits.short_sleeves(str(entry["id"])), "%s exposes the fighter's forearms" % entry["key"])
 	_expect(CareerStore.filtered("venum", "").is_empty(), "a brand with nothing on sale")
+	_expect("levelxblack" not in CareerStore.brands() and not CareerCatalog.sponsor("levelxblack").is_empty(), "LevelXBlack is a sponsor without a STORE listing")
 	_expect(CareerStore.brands().slice(0, 1) == PackedStringArray(["kingz"]) and "streetx" in CareerStore.brands() and "braus" in CareerStore.brands(), "STORE brands: from the kits, then the store sponsors without kits")
 	for brand: String in CareerStore.brands():
 		_expect(not CareerCatalog.sponsor(brand).is_empty() and not CareerCatalog.sponsor_logo(brand).is_empty(), "%s is a sponsor with a logo" % brand)

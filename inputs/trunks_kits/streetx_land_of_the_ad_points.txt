@@ -1,0 +1,16 @@
+# StreetX artwork supplied by the operator, fitted to a 1024x1024 canvas.
+# Landmarks use image-side coordinates for the front and back views.
+# name        front_x front_y   back_x back_y
+waist_l         84 286         593 285
+waist_c        258 287         767 293
+waist_r        432 286         945 285
+side_l          46 445         553 445
+hip_c          258 445         766 445
+side_r         471 445         978 445
+crotch         257 568         765 568
+hem_l_out       14 695         522 697
+hem_l_in       237 732         747 733
+hem_r_in       278 732         786 732
+hem_r_out      501 695        1010 696
+
+# Stars nearest the side seam fade into navy to avoid stretching across the curve.

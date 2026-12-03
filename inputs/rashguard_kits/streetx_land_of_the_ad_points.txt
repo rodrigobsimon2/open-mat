@@ -1,0 +1,29 @@
+# StreetX artwork supplied by the operator, fitted to a 1024x1024 canvas.
+# Landmarks use image-side coordinates for the front and back views.
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         197 279         684 280
+neck_c         265 329         756 291
+neck_r         337 279         828 281
+shoulder_l      87 333         583 336
+shoulder_r     445 333         935 333
+armpit_l       137 444         626 443
+armpit_r       396 440         889 442
+waist_l        140 600         634 600
+waist_r        360 600         884 600
+hem_l          131 742         622 743
+hem_c          265 758         757 758
+hem_r          401 742         893 744
+chest_c        264 416         756 415
+waist_c        263 600         756 600
+elbow_l_up      21 557         509 556
+elbow_l_lo     114 545         605 546
+cuff_l_up     -110 1006        360 996
+cuff_l_lo       68 748         562 752
+elbow_r_up     515 556        1004 557
+elbow_r_lo     420 547         909 546
+cuff_r_up      655 1002       1141 1006
+cuff_r_lo      469 761         949 755
+
+# Stars nearest the side seam fade into navy to avoid stretching across the curve.
