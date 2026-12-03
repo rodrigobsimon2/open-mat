@@ -1,0 +1,32 @@
+# Braus artwork supplied by the operator, fitted to a 1024x1024 canvas.
+# Landmarks use image-side coordinates for the front and back views.
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         179 272         689 267
+neck_c         257 323         765 278
+neck_r         335 272         841 267
+shoulder_l      77 321         587 322
+shoulder_r     437 321         947 323
+armpit_l       117 438         624 439
+armpit_r       396 438         906 438
+waist_l        136 596         646 596
+waist_r        377 596         890 596
+hem_l          125 750         634 750
+hem_c          257 767         766 767
+hem_r          389 750         899 750
+chest_c        256 414         765 414
+waist_c        256 596         766 596
+elbow_l_up       5 571         513 571
+elbow_l_lo     110 541         620 540
+cuff_l_up     -139 1071        366 1068
+cuff_l_lo       95 747         611 743
+elbow_r_up     509 572        1018 572
+elbow_r_lo     402 541         912 541
+cuff_r_up      653 1075       1159 1069
+cuff_r_lo      414 747         924 747
+
+# The orange sleeve rings hit the lateral seam. The complete ring from
+# the front-left sleeve is stamped on both arms, with the right arm mirrored.
+decal left_arm inputs/rashguard_kits/braus_ranked_sleeve_left.png 0 0 54 54  0.12 0.49  234 135 68
+decal right_arm inputs/rashguard_kits/braus_ranked_sleeve_right.png 0 0 54 54  0.12 0.49  234 135 68

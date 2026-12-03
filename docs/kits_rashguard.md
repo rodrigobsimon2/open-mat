@@ -297,3 +297,27 @@ ajustes para regenerar as texturas.
 
 Capturas no Godot em cinco ângulos por conjunto. Validação visual no controle
 pendente com o operador.
+
+## Lote Braus de 03/12/2026
+
+Seis artes WebP fornecidas pelo operador, adaptadas a uma tela de 1024 × 1024
+sem alterar a proporção. A STORE vende as seis peças separadamente, com
+miniaturas da frente das artes e desconto pelo patrocínio `braus`.
+
+| Peça | Preço base |
+| --- | ---: |
+| ADCC Bloody Rash Guard White | $170 |
+| Chess No-Gi Short Sleeve Rash Guard | $150 |
+| Ranked No-Gi Short Sleeve Rash Guard | $140 |
+| ADCC Bloody No-Gi Fight Shorts White | $140 |
+| Australian No-Gi Shorts Black | $120 |
+| Chess No-Gi Shorts | $130 |
+
+As três rash guards usam o corte de manga curta. Na Ranked, os anéis laranja
+foram refeitos como decalques em torno das mangas. Os shorts usam a malha
+3001 Middle. As etiquetas que saíam da silhueta foram retiradas da textura,
+os logotipos do Australian foram deslocados 16 px para dentro da perna e
+a estampa do short ADCC Bloody foi suavizada junto à costura lateral.
+Os arquivos `braus_*_points.txt` registram a adaptação.
+
+A validação visual no controle fica com o operador.

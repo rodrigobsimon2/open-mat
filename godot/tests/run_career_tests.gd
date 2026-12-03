@@ -854,6 +854,10 @@ func _test_store() -> void:
 	_expect(tatami_rashguards.size() == 3 and CareerStore.filtered("tatami", "trunks").size() == 3, "Tatami: three rash guards and three shorts")
 	for entry: Dictionary in tatami_rashguards:
 		_expect(CafRashKits.short_sleeves(str(entry["id"])), "%s exposes the fighter's forearms" % entry["key"])
+	var braus_rashguards: Array[Dictionary] = CareerStore.filtered("braus", "rashguard")
+	_expect(braus_rashguards.size() == 3 and CareerStore.filtered("braus", "trunks").size() == 3, "Braus: three rash guards and three shorts")
+	for entry: Dictionary in braus_rashguards:
+		_expect(CafRashKits.short_sleeves(str(entry["id"])), "%s exposes the fighter's forearms" % entry["key"])
 	_expect(CareerStore.filtered("venum", "").is_empty(), "a brand with nothing on sale")
 	_expect(CareerStore.brands().slice(0, 1) == PackedStringArray(["kingz"]) and "streetx" in CareerStore.brands() and "braus" in CareerStore.brands(), "STORE brands: from the kits, then the store sponsors without kits")
 	for brand: String in CareerStore.brands():

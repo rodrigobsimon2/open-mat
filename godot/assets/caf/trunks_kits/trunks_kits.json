@@ -8,6 +8,9 @@
 		{"id": "ap_nogi_loose", "name": "5\" NoGi Loose Shorts | A&PWW", "texture": "ap_nogi_loose.png", "brand": "albino_and_preto", "price": 110},
 		{"id": "tatami_nomad_pink_black", "name": "Nomad Shorts Pink & Black | Tatami", "texture": "tatami_nomad_pink_black.png", "brand": "tatami", "price": 130},
 		{"id": "tatami_pro_white_on_black", "name": "Pro Grappling Shorts White on Black | Tatami", "texture": "tatami_pro_white_on_black.png", "brand": "tatami", "price": 120},
-		{"id": "tatami_pro_v2_red", "name": "Pro V2 Grappling Shorts Red | Tatami", "texture": "tatami_pro_v2_red.png", "brand": "tatami", "price": 120}
+		{"id": "tatami_pro_v2_red", "name": "Pro V2 Grappling Shorts Red | Tatami", "texture": "tatami_pro_v2_red.png", "brand": "tatami", "price": 120},
+		{"id": "braus_adcc_bloody_white", "name": "ADCC Bloody No-Gi Fight Shorts White | Braus", "texture": "braus_adcc_bloody_white.png", "brand": "braus", "price": 140},
+		{"id": "braus_australian_black", "name": "Australian No-Gi Shorts Black | Braus", "texture": "braus_australian_black.png", "brand": "braus", "price": 120},
+		{"id": "braus_chess", "name": "Chess No-Gi Shorts | Braus", "texture": "braus_chess.png", "brand": "braus", "price": 130}
 	]
 }

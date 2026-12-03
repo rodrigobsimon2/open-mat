@@ -10,6 +10,9 @@
 		{"id": "ap_ranked_ss", "name": "SS Ranked Rash Guard Black | A&PWW", "texture": "ap_ranked_ss.png", "sleeves": "short", "brand": "albino_and_preto", "price": 140},
 		{"id": "tatami_nomad_pink_black", "name": "Nomad Rash Guard Pink & Black | Tatami", "texture": "tatami_nomad_pink_black.png", "sleeves": "short", "brand": "tatami", "price": 150},
 		{"id": "tatami_pro_red", "name": "Pro Rash Guard Red | Tatami", "texture": "tatami_pro_red.png", "sleeves": "short", "brand": "tatami", "price": 140},
-		{"id": "tatami_pro_white_on_black", "name": "Pro Rash Guard White on Black | Tatami", "texture": "tatami_pro_white_on_black.png", "sleeves": "short", "brand": "tatami", "price": 140}
+		{"id": "tatami_pro_white_on_black", "name": "Pro Rash Guard White on Black | Tatami", "texture": "tatami_pro_white_on_black.png", "sleeves": "short", "brand": "tatami", "price": 140},
+		{"id": "braus_adcc_bloody_white", "name": "ADCC Bloody Rash Guard White | Braus", "texture": "braus_adcc_bloody_white.png", "sleeves": "short", "brand": "braus", "price": 170},
+		{"id": "braus_chess", "name": "Chess No-Gi Short Sleeve Rash Guard | Braus", "texture": "braus_chess.png", "sleeves": "short", "brand": "braus", "price": 150},
+		{"id": "braus_ranked", "name": "Ranked No-Gi Short Sleeve Rash Guard | Braus", "texture": "braus_ranked.png", "sleeves": "short", "brand": "braus", "price": 140}
 	]
 }

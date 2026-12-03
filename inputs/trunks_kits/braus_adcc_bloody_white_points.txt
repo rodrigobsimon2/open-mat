@@ -1,0 +1,17 @@
+# Braus artwork supplied by the operator, fitted to a 1024x1024 canvas.
+# Landmarks use image-side coordinates for the front and back views.
+# name        front_x front_y   back_x back_y
+waist_l         85 285         593 285
+waist_c        258 271         764 271
+waist_r        429 285         937 285
+side_l          54 457         558 457
+hip_c          258 457         764 457
+side_r         467 457         967 457
+crotch         258 568         766 568
+hem_l_out       16 723         524 723
+hem_l_in       233 732         741 731
+hem_r_in       280 732         790 731
+hem_r_out      500 723        1008 723
+
+# The illustrated loose side tags were removed from the UV artwork.
+# The red print fades just inside the front side seam to avoid UV streaks.
