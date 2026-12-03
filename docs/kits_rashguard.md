@@ -321,3 +321,11 @@ a estampa do short ADCC Bloody foi suavizada junto à costura lateral.
 Os arquivos `braus_*_points.txt` registram a adaptação.
 
 A validação visual no controle fica com o operador.
+
+### Quadriculado Chess
+
+Os arquivos de pontos da rash guard e do short Chess usam `checkers chess`.
+O comando `kit` refaz a grade sobre a curvatura das laterais do tronco e
+em torno de cada perna. A projeção frontal e traseira alongava os quadrados
+nessas regiões. O ajuste mantém as mangas, os painéis azuis e os logotipos da
+rash guard, além do cós e do emblema do short.

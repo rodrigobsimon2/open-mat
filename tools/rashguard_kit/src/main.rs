@@ -17,6 +17,7 @@
 //! fabric in face_04.json, 4 = rg, 9 = pa_s).
 //! Run: cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml -- bake ...
 
+mod checkers;
 mod cut;
 mod fit;
 mod kit;
@@ -98,6 +99,7 @@ fn run(options: &Options) -> Result<String, String> {
             let sheet = fit::fit(&art, &points, &kit::template(&mesh));
             let sleeves = sleeve::SleeveArt::new(&mesh, fit::fabric_bled(&art), points, decals);
             let texture = kit::bake_with(&mesh, &sheet, Some(&sleeves));
+            let texture = wrap_checkers(&mesh, texture, points_path, false)?;
             if short_sleeves(points_path)? {
                 let cut = cut::SleeveCut::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join(SLEEVES_JSON))?;
                 let image = cut.apply(&mesh, &texture);
@@ -112,6 +114,18 @@ fn run(options: &Options) -> Result<String, String> {
     };
     image.save(out).map_err(|e| format!("cannot write {out}: {e}"))?;
     Ok(format!("wrote {out} ({}x{})", image.width(), image.height()))
+}
+
+/// Wrap the Chess print only when the landmark file requests it.
+fn wrap_checkers(mesh: &mesh::RashMesh, texture: image::RgbImage, points: &str, shorts: bool) -> Result<image::RgbImage, String> {
+    let text = std::fs::read_to_string(points).map_err(|e| format!("cannot read {points}: {e}"))?;
+    for line in text.lines() {
+        let directive = line.split('#').next().unwrap_or("").trim();
+        if directive == "checkers chess" {
+            return Ok(checkers::wrap(mesh, &texture, shorts));
+        }
+    }
+    Ok(texture)
 }
 
 /// `sleeves short` in a points file (src/cut.rs); any other `sleeves` value is an error.
@@ -143,9 +157,10 @@ fn run_shorts(mesh: &mesh::RashMesh, args: &[&str]) -> Result<String, String> {
             let (art, points) = open(art, points)?;
             (shorts::fit(&art, &points, &kit::template(mesh)), *out)
         }
-        ["kit", art, points, out] => {
-            let (art, points) = open(art, points)?;
-            (kit::bake(mesh, &shorts::fit(&art, &points, &kit::template(mesh))), *out)
+        ["kit", art, points_path, out] => {
+            let (art, points) = open(art, points_path)?;
+            let texture = kit::bake(mesh, &shorts::fit(&art, &points, &kit::template(mesh)));
+            (wrap_checkers(mesh, texture, points_path, true)?, *out)
         }
         ["bake", sheet, out] => (kit::bake(mesh, &open_sheet(sheet)?), *out),
         ["preview", texture, out] => (kit::preview(mesh, &open_rgb(texture)?), *out),

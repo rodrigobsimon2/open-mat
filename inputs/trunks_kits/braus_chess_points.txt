@@ -1,5 +1,6 @@
 # Braus artwork supplied by the operator, fitted to a 1024x1024 canvas.
 # Landmarks use image-side coordinates for the front and back views.
+checkers chess
 # name        front_x front_y   back_x back_y
 waist_l         84 300         594 299
 waist_c        258 294         768 297

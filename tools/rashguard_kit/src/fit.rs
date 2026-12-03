@@ -135,8 +135,8 @@ pub fn parse_points(text: &str) -> Result<ArtPoints, String> {
 }
 
 /// Front and back artwork points of every name in `names`, in that order,
-/// from `name front_x front_y back_x back_y` lines (`erase` and `decal`
-/// lines are skipped).
+/// from `name front_x front_y back_x back_y` lines. The other kit directives
+/// are processed alongside the landmarks.
 pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f32; 2]>), String> {
     let mut front = vec![None; names.len()];
     let mut back = vec![None; names.len()];
@@ -146,7 +146,7 @@ pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f3
             continue;
         }
         let fields: Vec<&str> = line.split_whitespace().collect();
-        if matches!(fields[0], "erase" | "decal" | "sleeves") {
+        if matches!(fields[0], "erase" | "decal" | "sleeves" | "checkers") {
             continue;
         }
         let values: Vec<f32> = fields.iter().skip(1).filter_map(|v| v.parse().ok()).collect();
