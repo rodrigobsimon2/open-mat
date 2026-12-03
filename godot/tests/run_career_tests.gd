@@ -850,6 +850,10 @@ func _test_store() -> void:
 			_expect(str(entry["brand"]) == brand, "BRAND filter keeps only %s" % brand)
 	_expect(by_brand == items.size(), "every item is under one BRAND")
 	_expect(CareerStore.filtered("albino_and_preto", "trunks").size() == 2, "Albino & Preto: two shorts")
+	var tatami_rashguards: Array[Dictionary] = CareerStore.filtered("tatami", "rashguard")
+	_expect(tatami_rashguards.size() == 3 and CareerStore.filtered("tatami", "trunks").size() == 3, "Tatami: three rash guards and three shorts")
+	for entry: Dictionary in tatami_rashguards:
+		_expect(CafRashKits.short_sleeves(str(entry["id"])), "%s exposes the fighter's forearms" % entry["key"])
 	_expect(CareerStore.filtered("venum", "").is_empty(), "a brand with nothing on sale")
 	_expect(CareerStore.brands().slice(0, 1) == PackedStringArray(["kingz"]) and "streetx" in CareerStore.brands() and "braus" in CareerStore.brands(), "STORE brands: from the kits, then the store sponsors without kits")
 	for brand: String in CareerStore.brands():
@@ -914,7 +918,11 @@ func _test_store_screen() -> void:
 	_expect(store.cards.size() == mini(CareerStore.items().size(), CareerStoreTab.PAGE_SIZE), "a page of cards")
 	_expect(store.cards[0].has_focus(), "the first card takes the cursor")
 	store.type_button.pressed.emit()
-	_expect(store.type_filter == "rashguard" and store.cards.size() == CafRashKits.ids().size(), "TYPE filter shows rash guards")
+	var rashguard_ids: PackedStringArray = CafRashKits.ids()
+	_expect(store.type_filter == "rashguard" and store.cards.size() == mini(rashguard_ids.size(), CareerStoreTab.PAGE_SIZE), "TYPE filter shows a page of rash guards")
+	if rashguard_ids.size() > CareerStoreTab.PAGE_SIZE:
+		store.month_step(1)
+		_expect(store.page == 1 and store.cards[0].get_meta("key") == "rashguard/" + rashguard_ids[CareerStoreTab.PAGE_SIZE], "TYPE filter reaches the next page of rash guards")
 	store.type_button.pressed.emit()
 	store.type_button.pressed.emit()
 	_expect(store.type_filter == "" and store.cards.size() == mini(CareerStore.items().size(), CareerStoreTab.PAGE_SIZE), "TYPE back to ALL")

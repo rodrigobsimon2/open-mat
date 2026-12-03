@@ -7,6 +7,9 @@
 		{"id": "kingz_mik_onca", "name": "MI-K Jaguar Print Rash Guard | Kingz", "texture": "kingz_mik_onca.png", "sleeves": "short", "brand": "kingz", "price": 170},
 		{"id": "kingz_slide", "name": "Slide Rash Guard | Kingz", "texture": "kingz_slide.png", "sleeves": "short", "brand": "kingz", "price": 140},
 		{"id": "ap_apex", "name": "Apex Rash Guard Black | Albino & Preto", "texture": "ap_apex.png", "brand": "albino_and_preto", "price": 160},
-		{"id": "ap_ranked_ss", "name": "SS Ranked Rash Guard Black | A&PWW", "texture": "ap_ranked_ss.png", "sleeves": "short", "brand": "albino_and_preto", "price": 140}
+		{"id": "ap_ranked_ss", "name": "SS Ranked Rash Guard Black | A&PWW", "texture": "ap_ranked_ss.png", "sleeves": "short", "brand": "albino_and_preto", "price": 140},
+		{"id": "tatami_nomad_pink_black", "name": "Nomad Rash Guard Pink & Black | Tatami", "texture": "tatami_nomad_pink_black.png", "sleeves": "short", "brand": "tatami", "price": 150},
+		{"id": "tatami_pro_red", "name": "Pro Rash Guard Red | Tatami", "texture": "tatami_pro_red.png", "sleeves": "short", "brand": "tatami", "price": 140},
+		{"id": "tatami_pro_white_on_black", "name": "Pro Rash Guard White on Black | Tatami", "texture": "tatami_pro_white_on_black.png", "sleeves": "short", "brand": "tatami", "price": 140}
 	]
 }

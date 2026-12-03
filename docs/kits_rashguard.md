@@ -274,3 +274,26 @@ faixa da manga preenchida com o tecido, grade cinza mantida, contorno
 redesenhado sobre um ajuste suave da borda (a estampa passava por cima do
 contorno e `erase` deixaria serrilhado). Letra clara em tecido escuro: pixels
 claros não ligados ao papel, crescidos 2 px, viram tecido (sem fantasma).
+
+## Lote Tatami Fightwear de 02/12/2026
+
+As seis artes do operador vieram em WebP, com frente e costas na mesma
+imagem. Foram convertidas para PNG e ajustadas a uma tela de 1024 × 1024,
+mantendo a proporção. A STORE usa a frente fornecida nas miniaturas e o
+patrocinador `tatami` para aplicar os descontos.
+
+| Linha e cor | Rash guard de manga curta | Short 3001 Middle |
+| --- | ---: | ---: |
+| Nomad Pink & Black | $150 | $130 |
+| Pro White on Black | $140 | $120 |
+| Pro Red | $140 | $120 (Pro V2) |
+
+Os emblemas cortados pela lateral das mangas foram recompostos com decalques
+extraídos do peito e das costas. No short Nomad, os grafismos rosas foram
+recuados da borda. Nos dois shorts Pro, o logotipo vertical das costas foi
+movido para dentro da perna para evitar que as letras se esticassem na
+costura. Os arquivos `tatami_*_points.txt` registram as coordenadas e os
+ajustes para regenerar as texturas.
+
+Capturas no Godot em cinco ângulos por conjunto. Validação visual no controle
+pendente com o operador.

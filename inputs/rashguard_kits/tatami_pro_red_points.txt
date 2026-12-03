@@ -1,0 +1,32 @@
+# Tatami Fightwear artwork supplied by the operator, padded to 1024x1024.
+# Landmarks are in artwork pixels, with image sides for each view.
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         195 263         699 266
+neck_c         259 313         763 277
+neck_r         325 263         828 266
+shoulder_l      88 312         592 312
+shoulder_r     431 312         935 312
+armpit_l       130 425         633 425
+armpit_r       390 425         894 425
+waist_l        143 586         646 586
+waist_r        376 586         879 586
+hem_l          125 753         628 753
+hem_c          259 770         763 770
+hem_r          395 753         899 753
+chest_c        259 411         763 411
+waist_c        259 586         763 586
+elbow_l_up      17 540         521 540
+elbow_l_lo     121 509         624 509
+cuff_l_up     -125 995         379 995
+cuff_l_lo      104 677         607 677
+elbow_r_up     503 540        1007 540
+elbow_r_lo     399 509         903 509
+cuff_r_up      648 995        1152 995
+cuff_r_lo      416 677         920 677
+
+# Partial outer-sleeve marks are painted out and replaced with complete
+# Tatami marks extracted from the torso artwork as alpha decals.
+decal left_arm inputs/rashguard_kits/tatami_pro_red_sleeve_left.png 0 0 85 96  0.04 0.58  209 153 99
+decal right_arm inputs/rashguard_kits/tatami_pro_red_sleeve_right.png 0 0 85 96  0.04 0.58  209 153 99

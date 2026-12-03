@@ -5,6 +5,9 @@
 		{"id": "kingz_mik_roots", "name": "MI-K Roots Jaguar Print Shorts | Kingz", "texture": "kingz_mik_roots.png", "brand": "kingz", "price": 140},
 		{"id": "kingz_slide", "name": "Slide Shorts | Kingz", "texture": "kingz_slide.png", "brand": "kingz", "price": 130},
 		{"id": "ap_apex", "name": "Apex Shorts Black | Albino & Preto", "texture": "ap_apex.png", "brand": "albino_and_preto", "price": 130},
-		{"id": "ap_nogi_loose", "name": "5\" NoGi Loose Shorts | A&PWW", "texture": "ap_nogi_loose.png", "brand": "albino_and_preto", "price": 110}
+		{"id": "ap_nogi_loose", "name": "5\" NoGi Loose Shorts | A&PWW", "texture": "ap_nogi_loose.png", "brand": "albino_and_preto", "price": 110},
+		{"id": "tatami_nomad_pink_black", "name": "Nomad Shorts Pink & Black | Tatami", "texture": "tatami_nomad_pink_black.png", "brand": "tatami", "price": 130},
+		{"id": "tatami_pro_white_on_black", "name": "Pro Grappling Shorts White on Black | Tatami", "texture": "tatami_pro_white_on_black.png", "brand": "tatami", "price": 120},
+		{"id": "tatami_pro_v2_red", "name": "Pro V2 Grappling Shorts Red | Tatami", "texture": "tatami_pro_v2_red.png", "brand": "tatami", "price": 120}
 	]
 }

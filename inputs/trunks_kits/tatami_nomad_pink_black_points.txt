@@ -1,0 +1,16 @@
+# Tatami Fightwear artwork supplied by the operator, padded to 1024x1024.
+# Landmarks are in artwork pixels, with image sides for each view.
+# name        front_x front_y   back_x back_y
+waist_l         85 287         595 287
+waist_c        257 279         783 279
+waist_r        429 287         971 287
+side_l          56 453         564 453
+hip_c          257 453         765 453
+side_r         458 453         968 453
+crotch         257 582         765 582
+hem_l_out       16 697         524 697
+hem_l_in       232 743         741 742
+hem_r_in       283 743         790 742
+hem_r_out      499 697        1007 697
+
+# Pink side graphics moved 19 px inward to keep them out of the UV edge bleed.
