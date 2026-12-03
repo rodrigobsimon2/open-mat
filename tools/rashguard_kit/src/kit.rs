@@ -144,6 +144,27 @@ pub fn bake_with(mesh: &RashMesh, sheet: &RgbImage, sleeves: Option<&SleeveArt>)
     texture
 }
 
+/// Repaint UV texels using their bind-pose position, then refresh island padding.
+pub fn repaint(
+    mesh: &RashMesh,
+    source: &RgbImage,
+    color: impl Fn([f32; 3], [f32; 3]) -> [f32; 3],
+) -> RgbImage {
+    let mut output = source.clone();
+    let mut filled = vec![false; (TEXTURE * TEXTURE) as usize];
+    for triangle in &mesh.triangles {
+        let uv = triangle.map(|i| mesh.uvs[i].map(|value| value * TEXTURE as f32));
+        let positions = triangle.map(|i| mesh.positions[i]);
+        rasterize(uv, TEXTURE, TEXTURE, |x, y, weights| {
+            let original = source.get_pixel(x, y).0.map(f32::from);
+            output.put_pixel(x, y, to_pixel(color(blend(positions, weights), original)));
+            filled[(y * TEXTURE + x) as usize] = true;
+        });
+    }
+    dilate(&mut output, &mut filled, MARGIN);
+    output
+}
+
 /// The sheet at template size with only the fabric kept and bled outward.
 fn fabric_only(mesh: &RashMesh, camera: &Camera, sheet: &RgbImage) -> RgbImage {
     let mut out = image::imageops::resize(sheet, HALF * 2, HALF, image::imageops::FilterType::Triangle);

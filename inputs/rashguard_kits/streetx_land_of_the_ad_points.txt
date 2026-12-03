@@ -26,4 +26,5 @@ elbow_r_lo     420 547         909 546
 cuff_r_up      655 1002       1141 1006
 cuff_r_lo      469 761         949 755
 
-# Stars nearest the side seam fade into navy to avoid stretching across the curve.
+# The green guide marks the flag fabric. Wrap the tile around its surface.
+surface flag inputs/rashguard_kits/streetx_land_flag_tile.png

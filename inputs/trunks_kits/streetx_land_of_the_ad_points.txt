@@ -13,4 +13,5 @@ hem_l_in       237 732         747 733
 hem_r_in       278 732         786 732
 hem_r_out      501 695        1010 696
 
-# Stars nearest the side seam fade into navy to avoid stretching across the curve.
+# The green guide marks the flag fabric. Wrap the tile around its surface.
+surface flag inputs/rashguard_kits/streetx_land_flag_tile.png

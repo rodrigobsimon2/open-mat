@@ -124,7 +124,7 @@ pub struct Decal {
     pub arm: Arm,
     pub image: RgbaImage,
     pub along: (f32, f32),
-    pub tint: [f32; 3],
+    pub tint: Option<[f32; 3]>,
 }
 
 pub struct SleeveArt {
@@ -211,14 +211,15 @@ fn stamp(color: &mut [f32; 3], decal: &Decal, arc: f32, on: OnArm) {
     }
     let u = (a1 - on.along) / (a1 - a0);
     let v = (arc * 0.5 - on.phi) / arc;
-    let alpha = coverage(&decal.image, u, v);
+    let [r, g, b, alpha] = decal_color(&decal.image, u, v);
+    let ink = decal.tint.map_or([r, g, b], |tint| tint.map(|channel| channel * alpha));
     for c in 0..3 {
-        color[c] = color[c] * (1.0 - alpha) + decal.tint[c] * alpha;
+        color[c] = color[c] * (1.0 - alpha) + ink[c];
     }
 }
 
-/// Bilinear alpha of `image` at normalized (u, v), 0 outside.
-fn coverage(image: &RgbaImage, u: f32, v: f32) -> f32 {
+/// Bilinear premultiplied ink and coverage at normalized (u, v), 0 outside.
+pub fn decal_color(image: &RgbaImage, u: f32, v: f32) -> [f32; 4] {
     let (w, h) = image.dimensions();
     let (x, y) = (u * w as f32 - 0.5, v * h as f32 - 0.5);
     let (x0, y0) = (x.floor(), y.floor());
@@ -226,13 +227,18 @@ fn coverage(image: &RgbaImage, u: f32, v: f32) -> f32 {
     let at = |dx: f32, dy: f32| {
         let (px, py) = (x0 + dx, y0 + dy);
         if px < 0.0 || py < 0.0 || px >= w as f32 || py >= h as f32 {
-            return 0.0;
+            return [0.0; 4];
         }
-        image.get_pixel(px as u32, py as u32).0[3] as f32 / 255.0
+        let [r, g, b, a] = image.get_pixel(px as u32, py as u32).0.map(f32::from);
+        let a = a / 255.0;
+        [r * a, g * a, b * a, a]
     };
-    let top = at(0.0, 0.0) * (1.0 - fx) + at(1.0, 0.0) * fx;
-    let bottom = at(0.0, 1.0) * (1.0 - fx) + at(1.0, 1.0) * fx;
-    top * (1.0 - fy) + bottom * fy
+    let corners = [at(0.0, 0.0), at(1.0, 0.0), at(0.0, 1.0), at(1.0, 1.0)];
+    std::array::from_fn(|c| {
+        let top = corners[0][c] * (1.0 - fx) + corners[1][c] * fx;
+        let bottom = corners[2][c] * (1.0 - fx) + corners[3][c] * fx;
+        top * (1.0 - fy) + bottom * fy
+    })
 }
 
 fn add(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
@@ -301,6 +307,16 @@ mod tests {
         assert_eq!(erases.len(), 5); // four drawn halves and the neck crown
         assert_eq!(decals.iter().map(|d| (d.arm.as_str(), d.turn)).collect::<Vec<_>>(), [("left_arm", false), ("right_arm", true)]);
         assert!(fit::parse_extras("decal left_arm x.png 0 0 1 1 0 1 0 0").is_err());
+    }
+
+    #[test]
+    fn full_color_decals_keep_ink_and_ignore_transparent_pixels() {
+        let art = RgbaImage::from_fn(2, 1, |x, _| {
+            if x == 0 { image::Rgba([200, 20, 40, 255]) } else { image::Rgba([0, 90, 255, 0]) }
+        });
+        assert_eq!(decal_color(&art, 0.5, 0.5), [100.0, 10.0, 20.0, 0.5]);
+        let (_, specs) = fit::parse_extras("decal left_arm x.png 0 0 2 1 0 1").unwrap();
+        assert_eq!(specs[0].tint, None);
     }
 
     #[test]

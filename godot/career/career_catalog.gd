@@ -68,7 +68,6 @@ const SPONSORS: Array[Dictionary] = [
 	{"id": "venum", "name": "Venum", "tier": 2, "niches": ["KIT"], "monthly": 700, "goal": "wins", "goal_target": 2, "hype_min": 1000},
 	{"id": "hayabusa", "name": "Hayabusa", "tier": 2, "niches": ["KIT"], "monthly": 600, "goal": "podiums", "goal_target": 2, "hype_min": 900, "logo": BOWL_LOGOS + "hayabusa.png"},
 	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "niches": ["KIT"], "monthly": 400, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},
-	{"id": "levelxblack", "name": "LevelXBlack", "tier": 2, "niches": ["KIT"], "monthly": 500, "goal": "subs", "goal_target": 1, "hype_min": 700},
 	{"id": "kingz", "name": "Kingz", "tier": 2, "niches": ["KIT"], "monthly": 900, "goal": "podiums", "goal_target": 2, "hype_min": 1400},
 	{"id": "albino_and_preto", "name": "Albino & Preto", "tier": 2, "niches": ["KIT"], "monthly": 500, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},
 	# Operator 02/12/2026: StreetX and Braus (official apparel of the ADCC).

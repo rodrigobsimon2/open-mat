@@ -3,9 +3,8 @@
 //! Keep the artwork's panels, waistband and marks from the flat-art bake,
 //! and draw the checks across those panels in surface coordinates.
 
-use crate::kit::{MARGIN, TEXTURE};
+use crate::kit;
 use crate::mesh::RashMesh;
-use crate::raster::{blend, dilate, rasterize, to_pixel};
 use image::RgbImage;
 use std::f32::consts::TAU;
 
@@ -17,20 +16,7 @@ const SHORTS_CHECK_M: f32 = 0.054;
 /// Uses the fitted art as the mask for the checker fabric. The shirts' blue
 /// panels and marks, and the shorts' waistband and woven badge, stay fitted.
 pub fn wrap(mesh: &RashMesh, source: &RgbImage, shorts: bool) -> RgbImage {
-    let mut output = source.clone();
-    let mut filled = vec![false; (TEXTURE * TEXTURE) as usize];
-    for triangle in &mesh.triangles {
-        let uv = triangle.map(|i| mesh.uvs[i].map(|value| value * TEXTURE as f32));
-        let positions = triangle.map(|i| mesh.positions[i]);
-        rasterize(uv, TEXTURE, TEXTURE, |x, y, weights| {
-            let original = source.get_pixel(x, y).0.map(f32::from);
-            let color = recolor(blend(positions, weights), original, shorts);
-            output.put_pixel(x, y, to_pixel(color));
-            filled[(y * TEXTURE + x) as usize] = true;
-        });
-    }
-    dilate(&mut output, &mut filled, MARGIN);
-    output
+    kit::repaint(mesh, source, |p, original| recolor(p, original, shorts))
 }
 
 fn recolor(p: [f32; 3], original: [f32; 3], shorts: bool) -> [f32; 3] {

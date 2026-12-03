@@ -538,12 +538,15 @@ func _test_save_roundtrip() -> void:
 	state.week = 2
 	state.creonte_flag = true
 	state.slots = PackedStringArray(["drill", "", "rest"])
-	state.sponsors = {"venum": {"id": "venum", "progress": 1}}
+	state.sponsors = {"venum": {"id": "venum", "progress": 1}, "kit": {"id": "levelxblack"}}
+	CareerMedia.add_invite(state, {"id": "renewal_levelxblack", "kind": "sponsor", "sponsor": "levelxblack"})
+	state.post("flo_news", "Old LevelXBlack partnership.", 0)
 	_expect(state.save(SAVE) == OK, "career saved")
 	var loaded: CareerState = CareerState.load_saved(SAVE)
 	_expect(loaded != null and loaded.cash == 1240 and loaded.date_text() == "2026 · M03 W2", "cash and date survive the save")
 	_expect(loaded.creonte_flag and loaded.slots[0] == "drill" and str(loaded.sponsors["venum"]["id"]) == "venum", "flags, slots and sponsors survive")
 	_expect(loaded.feed.size() == 1 and loaded.feed[0] is Dictionary, "typed feed reloads")
+	_expect(loaded.sponsors.size() == 1 and loaded.invites.is_empty() and loaded.unread_feed == 1, "retired sponsor messages are removed without affecting the unread welcome post")
 	state.slots[1] = "seminar"
 	state.save(SAVE)
 	var resumed: CareerSession = CareerSession.continue_saved(SAVE, FIGHTER)
@@ -863,7 +866,7 @@ func _test_store() -> void:
 	for entry: Dictionary in streetx_rashguards:
 		_expect(CafRashKits.short_sleeves(str(entry["id"])), "%s exposes the fighter's forearms" % entry["key"])
 	_expect(CareerStore.filtered("venum", "").is_empty(), "a brand with nothing on sale")
-	_expect("levelxblack" not in CareerStore.brands() and not CareerCatalog.sponsor("levelxblack").is_empty(), "LevelXBlack is a sponsor without a STORE listing")
+	_expect("levelxblack" not in CareerStore.brands() and CareerCatalog.sponsor("levelxblack").is_empty(), "retired sponsor is out of the catalog and STORE")
 	_expect(CareerStore.brands().slice(0, 1) == PackedStringArray(["kingz"]) and "streetx" in CareerStore.brands() and "braus" in CareerStore.brands(), "STORE brands: from the kits, then the store sponsors without kits")
 	for brand: String in CareerStore.brands():
 		_expect(not CareerCatalog.sponsor(brand).is_empty() and not CareerCatalog.sponsor_logo(brand).is_empty(), "%s is a sponsor with a logo" % brand)

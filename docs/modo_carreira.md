@@ -29,7 +29,7 @@ duas marcas do mesmo nicho nunca assinam juntas:
 
 | Nicho | Marcas |
 | --- | --- |
-| KIT (o que se veste no tatame) | Shoyoroll, Kingz, Tatami, Albino & Preto, LevelXBlack, Venum, Hayabusa, Adidas, Reebok |
+| KIT (o que se veste no tatame) | Shoyoroll, Kingz, Tatami, Albino & Preto, Venum, Hayabusa, Adidas, Reebok, StreetX, Braus |
 | BEVERAGE | Monster, Red Bull, Gatorade, Jocko Fuel |
 | SUPPLEMENTS | Growth Supplements, Compounding Pharmacy, Jocko Fuel |
 | MATS | Fuji Mats |
@@ -126,7 +126,8 @@ No CAF fica só a cor lisa.
   - Patrocinadores com `"store": true` entram antes de ter kit; no filtro
     aparecem como "COMING SOON". Kingz, Albino & Preto, Tatami Fightwear,
     Braus (vestuário oficial do ADCC) e StreetX têm itens à venda.
-    LevelXBlack segue no catálogo de patrocínios da carreira.
+  - A remoção da LVL XBLACK aposenta os acordos e convites da marca em
+    carreiras salvas. A arena IBJJF usa a faixa da StreetX nesse lugar.
 - Kit novo: veja o passo 6 da skill `kit-adaptation`. Ele precisa de
   `"brand"`, `"price"` e da foto em `assets/caf/shop/`.
 

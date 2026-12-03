@@ -25,3 +25,9 @@ elbow_r_up     518 581        1020 581
 elbow_r_lo     415 552         922 552
 cuff_r_up      705 1094       1189 1094
 cuff_r_lo      471 765         978 765
+
+# The print groups are placed at uniform scale on the torso; the sleeve
+# art joins its front and back halves and uses the whole Japanese flag.
+surface torso inputs/rashguard_kits/streetx_kaizen_front_print.png inputs/rashguard_kits/streetx_kaizen_back_print.png
+decal left_arm inputs/rashguard_kits/streetx_kaizen_left_sleeve.png 0 0 114 98 0.09 0.55
+decal right_arm inputs/rashguard_kits/streetx_kaizen_right_sleeve.png 0 0 114 98 0.06 0.55

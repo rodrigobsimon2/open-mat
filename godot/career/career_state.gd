@@ -171,10 +171,27 @@ static func from_dict(data: Dictionary) -> CareerState:
 	if CareerCatalog.gym(state.active_gym_id).is_empty():
 		state.active_gym_id = state.origin_gym_id
 	state._migrate_sponsor_deals()
+	state._remove_retired_sponsor_messages()
 	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
 	state.cash = maxi(0, state.cash)
 	state.debt = 0
 	return state
+
+
+func _remove_retired_sponsor_messages() -> void:
+	# Retiring a sponsor also retires its pending calls and old headlines.
+	var invite_count: int = invites.size()
+	invites = invites.filter(func(invite: Dictionary) -> bool:
+		var sponsor_id: String = str(invite.get("sponsor", ""))
+		return sponsor_id.is_empty() or not CareerCatalog.sponsor(sponsor_id).is_empty()
+	)
+	var removed_unread: int = invite_count - invites.size()
+	for index: int in range(feed.size() - 1, -1, -1):
+		var post: Dictionary = feed[index]
+		if "levelxblack" in str(post.get("text", "")).to_lower():
+			removed_unread += int(not bool(post.get("read", index >= unread_feed)))
+			feed.remove_at(index)
+	unread_feed = maxi(0, unread_feed - removed_unread)
 
 
 func _migrate_sponsor_deals() -> void:
@@ -184,7 +201,9 @@ func _migrate_sponsor_deals() -> void:
 	var by_id: Dictionary = {}
 	for key: String in sponsors:  # saves before 01/12/2026 keyed deals by slot
 		var deal: Dictionary = sponsors[key]
-		by_id[str(deal.get("id", key))] = deal
+		var sponsor_id: String = str(deal.get("id", key))
+		if not CareerCatalog.sponsor(sponsor_id).is_empty():
+			by_id[sponsor_id] = deal
 	sponsors = by_id
 	for sponsor_id: String in sponsors:
 		var signed: Dictionary = sponsors[sponsor_id]

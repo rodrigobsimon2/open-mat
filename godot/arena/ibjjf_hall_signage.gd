@@ -35,7 +35,7 @@ const SIDE_BRANDS: PackedStringArray = [
 	"res://assets/career/sponsors/venum.png",
 	"res://assets/career/sponsors/tatami.png",
 	"res://assets/career/sponsors/albino_and_preto.png",
-	"res://assets/career/sponsors/levelxblack.png",
+	"res://assets/career/sponsors/streetx.png",
 	"res://assets/career/media/bjj_fanatics.png",
 ]
 const BOARD_SIZE: Vector2 = Vector2(2.44, 0.9)

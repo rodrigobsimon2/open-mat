@@ -342,7 +342,15 @@ desconto do patrocínio `streetx`.
 | StreetXAD Blackout | $140 | $120 |
 | StreetXAD Kaizen | $170 | $140 |
 
-Nas peças Land of the AD, as estrelas mais próximas da lateral foram
-atenuadas para evitar riscos na costura. No short Kaizen, os dois letreiros
-das costas foram recuados 20 px. As miniaturas usam as frentes originais.
-A validação visual no controle fica com o operador.
+Nas peças Land of the AD, o arquivo de pontos usa `surface flag` para
+repetir a bandeira inteira seguindo a curvatura do painel lateral e da perna.
+O verde na arte marca a área da estampa. A textura final conserva o cós e o
+painel azul sob o logotipo traseiro.
+
+Na rash guard Kaizen, `surface torso` usa uma escala comum para a altura e
+a largura das estampas do peito e das costas. Os decalques RGBA das mangas
+preservam as cores e usam a bandeira japonesa inteira. No short Kaizen, os
+dois letreiros das costas foram recuados 20 px.
+
+As miniaturas usam as frentes originais. A validação visual no controle fica
+com o operador.

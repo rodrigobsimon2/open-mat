@@ -146,7 +146,7 @@ pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f3
             continue;
         }
         let fields: Vec<&str> = line.split_whitespace().collect();
-        if matches!(fields[0], "erase" | "decal" | "sleeves" | "checkers") {
+        if matches!(fields[0], "erase" | "decal" | "sleeves" | "checkers" | "surface") {
             continue;
         }
         let values: Vec<f32> = fields.iter().skip(1).filter_map(|v| v.parse().ok()).collect();
@@ -216,7 +216,7 @@ pub struct Erase {
 }
 
 /// A decal line: `decal left_arm|right_arm IMAGE.png x0 y0 x1 y1 along0 along1 R G B [turn]`
-/// (the image crop, where it goes on the arm, its tint; `turn` rotates the
+/// (the image crop, where it goes on the arm, its optional tint; `turn` rotates the
 /// crop a quarter turn clockwise first, so an upright logo points up the arm).
 #[derive(Debug, Clone, PartialEq)]
 pub struct DecalSpec {
@@ -224,7 +224,7 @@ pub struct DecalSpec {
     pub image: String,
     pub rect: [u32; 4],
     pub along: (f32, f32),
-    pub tint: [f32; 3],
+    pub tint: Option<[f32; 3]>,
     pub turn: bool,
 }
 
@@ -245,15 +245,15 @@ pub fn parse_extras(text: &str) -> Result<(Vec<Erase>, Vec<DecalSpec>), String> 
             Some(&"decal") => {
                 let turn = fields.last() == Some(&"turn");
                 let n = numbers(3);
-                if fields.len() != 12 + usize::from(turn) || n.len() != 9 {
-                    return Err(format!("line {}: expected `decal ARM IMAGE x0 y0 x1 y1 along0 along1 R G B`", number + 1));
+                if !matches!(n.len(), 6 | 9) || fields.len() != n.len() + 3 + usize::from(turn) {
+                    return Err(format!("line {}: expected `decal ARM IMAGE x0 y0 x1 y1 along0 along1 [R G B] [turn]`", number + 1));
                 }
                 decals.push(DecalSpec {
                     arm: fields[1].to_string(),
                     image: fields[2].to_string(),
                     rect: [n[0] as u32, n[1] as u32, n[2] as u32, n[3] as u32],
                     along: (n[4], n[5]),
-                    tint: [n[6], n[7], n[8]],
+                    tint: (n.len() == 9).then(|| [n[6], n[7], n[8]]),
                     turn,
                 });
             }

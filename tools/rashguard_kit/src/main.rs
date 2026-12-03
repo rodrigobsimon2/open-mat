@@ -25,6 +25,7 @@ mod mesh;
 mod raster;
 mod shorts;
 mod sleeve;
+mod streetx;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -99,7 +100,7 @@ fn run(options: &Options) -> Result<String, String> {
             let sheet = fit::fit(&art, &points, &kit::template(&mesh));
             let sleeves = sleeve::SleeveArt::new(&mesh, fit::fabric_bled(&art), points, decals);
             let texture = kit::bake_with(&mesh, &sheet, Some(&sleeves));
-            let texture = wrap_checkers(&mesh, texture, points_path, false)?;
+            let texture = surface_print(&mesh, texture, points_path, false)?;
             if short_sleeves(points_path)? {
                 let cut = cut::SleeveCut::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join(SLEEVES_JSON))?;
                 let image = cut.apply(&mesh, &texture);
@@ -116,13 +117,20 @@ fn run(options: &Options) -> Result<String, String> {
     Ok(format!("wrote {out} ({}x{})", image.width(), image.height()))
 }
 
-/// Wrap the Chess print only when the landmark file requests it.
-fn wrap_checkers(mesh: &mesh::RashMesh, texture: image::RgbImage, points: &str, shorts: bool) -> Result<image::RgbImage, String> {
+/// Apply the optional mesh-space print defined in a kit's landmark file.
+fn surface_print(mesh: &mesh::RashMesh, texture: image::RgbImage, points: &str, shorts: bool) -> Result<image::RgbImage, String> {
     let text = std::fs::read_to_string(points).map_err(|e| format!("cannot read {points}: {e}"))?;
     for line in text.lines() {
-        let directive = line.split('#').next().unwrap_or("").trim();
-        if directive == "checkers chess" {
-            return Ok(checkers::wrap(mesh, &texture, shorts));
+        let fields: Vec<&str> = line.split('#').next().unwrap_or("").split_whitespace().collect();
+        match fields.as_slice() {
+            ["checkers", "chess"] => return Ok(checkers::wrap(mesh, &texture, shorts)),
+            ["surface", "flag", tile] => return Ok(streetx::flags(mesh, &texture, &open_rgb(tile)?, shorts)),
+            ["surface", "torso", front, back] if !shorts => {
+                let read = |path: &str| image::open(path).map(|art| art.to_rgba8()).map_err(|e| format!("cannot read {path}: {e}"));
+                return Ok(streetx::torso(mesh, &texture, &read(front)?, &read(back)?));
+            }
+            ["surface", ..] => return Err(format!("{points}: expected surface flag TILE or surface torso FRONT BACK (rash guard)")),
+            _ => {}
         }
     }
     Ok(texture)
@@ -160,7 +168,7 @@ fn run_shorts(mesh: &mesh::RashMesh, args: &[&str]) -> Result<String, String> {
         ["kit", art, points_path, out] => {
             let (art, points) = open(art, points_path)?;
             let texture = kit::bake(mesh, &shorts::fit(&art, &points, &kit::template(mesh)));
-            (wrap_checkers(mesh, texture, points_path, true)?, *out)
+            (surface_print(mesh, texture, points_path, true)?, *out)
         }
         ["bake", sheet, out] => (kit::bake(mesh, &open_sheet(sheet)?), *out),
         ["preview", texture, out] => (kit::preview(mesh, &open_rgb(texture)?), *out),
