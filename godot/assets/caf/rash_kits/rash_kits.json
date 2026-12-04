@@ -16,6 +16,8 @@
 		{"id": "braus_ranked", "name": "Ranked No-Gi Short Sleeve Rash Guard | Braus", "texture": "braus_ranked.png", "sleeves": "short", "brand": "braus", "price": 140},
 		{"id": "streetx_land_of_the_ad", "name": "Land of the AD Rash Guard | StreetX", "texture": "streetx_land_of_the_ad.png", "sleeves": "short", "brand": "streetx", "price": 160},
 		{"id": "streetx_ad_blackout", "name": "StreetXAD Blackout Rash Guard | StreetX", "texture": "streetx_ad_blackout.png", "sleeves": "short", "brand": "streetx", "price": 140},
-		{"id": "streetx_ad_kaizen", "name": "StreetXAD Kaizen Rash Guard | StreetX", "texture": "streetx_ad_kaizen.png", "sleeves": "short", "brand": "streetx", "price": 170}
+		{"id": "streetx_ad_kaizen", "name": "StreetXAD Kaizen Rash Guard | StreetX", "texture": "streetx_ad_kaizen.png", "sleeves": "short", "brand": "streetx", "price": 170},
+		{"id": "ufc_bjj_blue", "name": "UFC BJJ Long Sleeve Rash Guard Blue | Hayabusa", "texture": "ufc_bjj_blue.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "blue"},
+		{"id": "ufc_bjj_red", "name": "UFC BJJ Long Sleeve Rash Guard Red | Hayabusa", "texture": "ufc_bjj_red.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "red"}
 	]
 }

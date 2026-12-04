@@ -5,6 +5,9 @@ extends RefCounted
 ## "texture"}]} next to them. Entries whose texture is missing are skipped.
 ## A fighter without a kit ("") wears the plain HUE / SATURATION / BRIGHTNESS
 ## colour. Used by CafRashKits and CafTrunksKits.
+## An entry with "event" (e.g. "ufc_bjj") and "corner" ("blue" / "red") is an
+## event uniform (EventKits): never sold in the STORE nor cycled in the CAF,
+## worn by both fighters at that event (operator 03/12/2026).
 ## Example:
 ##   var kits := CafKitCatalog.new("res://assets/caf/trunks_kits/", "trunks_kits.json")
 ##   kits.cycle("", 1)  # -> first kit id
@@ -14,6 +17,7 @@ const PLAIN_NAME: String = "PLAIN COLOR"
 var _root: String
 var _manifest: String
 var _kits: Array = []
+var _all: Array = []
 var _loaded: bool = false
 
 
@@ -23,16 +27,34 @@ func _init(root: String, manifest: String) -> void:
 
 
 func kits() -> Array:
-	if not _loaded:
-		_loaded = true
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_manifest))
-		if parsed is Dictionary:
-			for entry: Variant in (parsed as Dictionary).get("kits", []):
-				if entry is Dictionary and ResourceLoader.exists(_root + String(entry.get("texture", ""))):
-					_kits.append(entry)
-		else:
-			push_warning("CafKitCatalog: unreadable %s" % _manifest)
+	## Kits a fighter can own (STORE, CAF); event uniforms left out.
+	_load()
 	return _kits
+
+
+func _load() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(_manifest))
+	if not parsed is Dictionary:
+		push_warning("CafKitCatalog: unreadable %s" % _manifest)
+		return
+	for entry: Variant in (parsed as Dictionary).get("kits", []):
+		if entry is Dictionary and ResourceLoader.exists(_root + String(entry.get("texture", ""))):
+			_all.append(entry)
+			if String(entry.get("event", "")).is_empty():
+				_kits.append(entry)
+
+
+func event_kit(event: String, corner: String) -> String:
+	## The uniform of `event` for that corner, "" when it has none.
+	## Example: event_kit("ufc_bjj", "red") -> "ufc_bjj_red"
+	_load()
+	for entry: Dictionary in _all:
+		if String(entry.get("event", "")) == event and String(entry.get("corner", "")) == corner:
+			return String(entry["id"])
+	return ""
 
 
 func ids() -> PackedStringArray:
@@ -43,7 +65,8 @@ func ids() -> PackedStringArray:
 
 
 func _entry(id: String) -> Dictionary:
-	for entry: Dictionary in kits():
+	_load()
+	for entry: Dictionary in _all:
 		if String(entry["id"]) == id:
 			return entry
 	return {}

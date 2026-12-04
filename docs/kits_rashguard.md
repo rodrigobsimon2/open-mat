@@ -354,3 +354,25 @@ dois letreiros das costas foram recuados 20 px.
 
 As miniaturas usam as frentes originais. A validação visual no controle fica
 com o operador.
+
+## Uniformes do UFC BJJ (Hayabusa), 03/12/2026
+
+O operador enviou quatro artes do gerador: rash guard manga longa e short em
+azul e vermelho (`inputs/rashguard_kits/ufc_bjj_{blue,red}_art.png`,
+`inputs/trunks_kits/ufc_bjj_{blue,red}_art.png`). Os pontos foram medidos pelas
+linhas da silhueta. No rash guard azul, a abertura entre manga e tronco começa
+em y 425 e os punhos ficam em y 750. No vermelho, esses valores são 473 e 770.
+Nos shorts, a linha do quadril fica a 40% entre a cintura e a barra. Nenhuma
+arte precisou de `erase` nem de `decal`.
+
+Eles não são vendidos na STORE nem escolhidos no CAF: são uniformes do evento.
+As entradas dos manifestos levam `"event": "ufc_bjj"` e `"corner": "blue" | "red"`.
+`CafKitCatalog.kits()` as deixa de fora, mas `exists()`, `texture()` e
+`event_kit()` as encontram. Em toda luta com regra `ufc_bjj` ou `ufc_bjj_title`,
+`EventKits.dress` veste o canto azul com o uniforme azul e o vermelho com o
+vermelho, por cima do kit que o atleta tenha comprado. Isso vale também para o
+Learn to Play, que usa a regra UFC BJJ. IBJJF, ADCC e ONE mantêm o kit próprio.
+A regra `one` não existe em `BoutRules.RULESETS` e cai no padrão UFC BJJ, por
+isso o teste usa o id cru da regra. Atletas com modelo próprio
+(`keep_materials`) não mudam. Testes em `run_caf_tests.gd` (`_test_event_kits`
+e a arena padrão).

@@ -1,0 +1,16 @@
+# Landmarks of ufc_bjj_blue_art.png (1024x1024: front on the left, back on
+# the right) for `rashguard_kit --garment shorts kit` (docs/kits_rashguard.md).
+# Measured from the silhouette rows; hip line at 40 % of waist -> hem.
+# Event kit: UFC BJJ blue corner (Hayabusa), not sold in the STORE.
+# name        front_x front_y   back_x back_y
+waist_l         92 180           597 180
+waist_c        261 176           763 176
+waist_r        430 180           928 180
+side_l          53 387           556 387
+hip_c          261 387           763 387
+side_r         468 387           970 387
+crotch         258 478           762 478
+hem_l_out       19 672           522 672
+hem_l_in       236 688           741 688
+hem_r_in       280 688           784 688
+hem_r_out      501 672          1005 672

@@ -14,6 +14,8 @@
 		{"id": "braus_chess", "name": "Chess No-Gi Shorts | Braus", "texture": "braus_chess.png", "brand": "braus", "price": 130},
 		{"id": "streetx_land_of_the_ad", "name": "Land of the AD Grapple Short | StreetX", "texture": "streetx_land_of_the_ad.png", "brand": "streetx", "price": 130},
 		{"id": "streetx_ad_blackout", "name": "StreetXAD Blackout Grapple Short | StreetX", "texture": "streetx_ad_blackout.png", "brand": "streetx", "price": 120},
-		{"id": "streetx_ad_kaizen", "name": "StreetXAD Kaizen Grapple Short | StreetX", "texture": "streetx_ad_kaizen.png", "brand": "streetx", "price": 140}
+		{"id": "streetx_ad_kaizen", "name": "StreetXAD Kaizen Grapple Short | StreetX", "texture": "streetx_ad_kaizen.png", "brand": "streetx", "price": 140},
+		{"id": "ufc_bjj_blue", "name": "UFC BJJ Grappling Shorts Blue | Hayabusa", "texture": "ufc_bjj_blue.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "blue"},
+		{"id": "ufc_bjj_red", "name": "UFC BJJ Grappling Shorts Red | Hayabusa", "texture": "ufc_bjj_red.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "red"}
 	]
 }

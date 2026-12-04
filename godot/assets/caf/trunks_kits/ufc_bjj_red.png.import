@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmsc4ue8r72lv"
-path="res://.godot/imported/one-championship-logo.png-97ffccb21967351a921c289da6d67555.ctex"
+uid="uid://tmfaff7da7rk"
+path="res://.godot/imported/ufc_bjj_red.png-2adba49dfc4e0f9005c734bc0896da8c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/presentation/one-championship-logo.png"
-dest_files=["res://.godot/imported/one-championship-logo.png-97ffccb21967351a921c289da6d67555.ctex"]
+source_file="res://assets/caf/trunks_kits/ufc_bjj_red.png"
+dest_files=["res://.godot/imported/ufc_bjj_red.png-2adba49dfc4e0f9005c734bc0896da8c.ctex"]
 
 [params]
 

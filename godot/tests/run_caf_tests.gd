@@ -15,6 +15,7 @@ func _run() -> void:
 	_test_slot_transforms()
 	_test_profile()
 	_test_archetypes()
+	_test_event_kits()
 	await _test_generic_characters()
 	await _test_rig_shape()
 	await _test_screen()
@@ -356,6 +357,7 @@ func _test_arena_blue_corner() -> void:
 		is_equal_approx((scene.fighter_b.get_node("ModelRoot") as Node3D).scale.x, 1.0),
 		"red corner untouched"
 	)
+	_expect(_wears(scene.fighter_a, "ufc_bjj_blue") and _wears(scene.fighter_b, "ufc_bjj_red"), "UFC BJJ athletes wear the event rash guards by corner")
 	scene.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CafProfile.SAVE_PATH))
 	await process_frame
@@ -505,3 +507,27 @@ func _test_generic_characters() -> void:
 	_expect(CafPhysique.apply(rig, 100, 100, 190) > 0, "physique still reshapes CAF meshes")
 	rig.free()
 	await process_frame
+
+
+func _wears(rig: FighterRig, kit: String) -> bool:
+	## True when one of the rig's meshes shows that rash guard kit's texture.
+	var texture: Texture2D = CafRashKits.texture(kit)
+	for mesh: Node in rig.skeleton.get_children():
+		if mesh is MeshInstance3D and (mesh as MeshInstance3D).material_override is StandardMaterial3D:
+			if ((mesh as MeshInstance3D).material_override as StandardMaterial3D).albedo_texture == texture:
+				return true
+	return false
+
+
+func _test_event_kits() -> void:
+	## UFC BJJ uniforms: worn at the event, never sold nor picked in the CAF.
+	_expect(not "ufc_bjj_blue" in CafRashKits.ids() and not "ufc_bjj_red" in CafTrunksKits.ids(), "event kits stay out of the CAF cycle")
+	for entry: Dictionary in CareerStore.items():
+		_expect(not str(entry["id"]).begins_with("ufc_bjj"), "STORE never sells %s" % entry["id"])
+	_expect(CafRashKits.exists("ufc_bjj_red") and CafTrunksKits.texture("ufc_bjj_blue") != null, "event kits load")
+	var red: Dictionary = EventKits.dress({"rashguard_kit": "kingz_slide"}, "ufc_bjj_title", true)
+	_expect(red["rashguard_kit"] == "ufc_bjj_red" and red["trunks_kit"] == "ufc_bjj_red", "title bout: red corner uniform over the owned kit")
+	_expect(EventKits.dress({}, "ufc_bjj", false)["trunks_kit"] == "ufc_bjj_blue", "blue corner uniform")
+	for other: String in ["ibjjf_open", "adcc_open", "unknown_event"]:
+		_expect(EventKits.dress({"rashguard_kit": "kingz_slide"}, other, false) == {"rashguard_kit": "kingz_slide"}, "%s keeps the athlete's own kit" % other)
+	_expect(not EventKits.dress({"keep_materials": true}, "ufc_bjj", true).has("rashguard_kit"), "own-model athletes keep their gear")
