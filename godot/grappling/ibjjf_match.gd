@@ -61,6 +61,14 @@ var pending_seconds: float = 0.0
 ## "TAKEDOWN + PASS + MOUNT" for the call when the chain is confirmed.
 var pending_label: String = ""
 var stall_seconds: float = 0.0
+## Event knobs (OpensMatch changes them): value of the guard pass, when the
+## referee warns and penalizes stalling, and whether positive points count
+## right now (off in the submission-only regulation of an Opens final).
+var pass_points: int = IbjjfScoring.PASS_POINTS
+var stall_warning_seconds: float = IbjjfScoring.STALL_WARNING_SECONDS
+var stall_penalty_seconds: float = IbjjfScoring.STALL_SECONDS
+var stall_warning_call: String = "STALLING COUNT"
+var scoring_open: bool = true
 ## True once the stalling count was shown in the current window (the referee's
 ## "Lute!" comes with the penalty itself, Rules Book 7.3.1).
 var stall_warned: bool = false
@@ -165,14 +173,11 @@ func _observe_attack(sample: Sample) -> void:
 
 func _on_position_change(sample: Sample) -> void:
 	var top_after: int = 0 if sample.blue_top else 1
-	var points: int = transition_points(sample)
+	var points: int = transition_points(sample) if scoring_open else 0
 	var label: String = segment_name(sample, points)
 	_track_progression(sample, top_after)
 	if pending_fighter >= 0 and not _keeps_control(sample, top_after):
-		## Reached but not held for 3 s: a near-score is an advantage.
-		cards[pending_fighter].advantages += 1
-		_call("ADVANTAGE  ·  NEAR SCORE", pending_fighter)
-		_clear_pending()
+		_near_score()
 	if pending_fighter >= 0:
 		pending_state = sample.state
 		if points > 0:
@@ -188,6 +193,18 @@ func _on_position_change(sample: Sample) -> void:
 	_stable_state = sample.state
 	_stable_blue_top = sample.blue_top
 	_restart_stall_window()
+
+
+func _near_score() -> void:
+	## Reached but not held for 3 s: a near-score is an advantage.
+	cards[pending_fighter].advantages += 1
+	_call("ADVANTAGE  ·  NEAR SCORE", pending_fighter)
+	_clear_pending()
+
+
+func stall_share() -> float:
+	## 0..1 of the way to the next stalling penalty (the AI reads it).
+	return clampf(stall_seconds / stall_penalty_seconds, 0.0, 1.0)
 
 
 func _keeps_control(sample: Sample, top_after: int) -> bool:
@@ -229,7 +246,7 @@ func segment_name(sample: Sample, points: int) -> String:
 	if _headlock_takedown >= 0 and IbjjfScoring.controls_back(sample.state):
 		var rest: int = points - IbjjfScoring.TAKEDOWN_POINTS
 		return "TAKEDOWN" if rest <= 0 else "TAKEDOWN + " + score_name(rest, sample.state)
-	var position: int = IbjjfScoring.position_points(_stable_state, sample.state)
+	var position: int = IbjjfScoring.position_points(_stable_state, sample.state, pass_points)
 	var name: String = score_name(position, sample.state) if position > 0 else ""
 	if position > IbjjfScoring.MOUNT_POINTS:
 		name = "GUARD PASS + " + name  # passed straight into the mount
@@ -252,7 +269,7 @@ func transition_points(sample: Sample) -> int:
 	var initiator_on_top: bool = sample.initiator == top_after
 	if not _stable_state.begins_with("GROUND_") or not sample.state.begins_with("GROUND_"):
 		return IbjjfScoring.score_for(_stable_state, sample.state, initiator_on_top)
-	var points: int = IbjjfScoring.position_points(_stable_state, sample.state)
+	var points: int = IbjjfScoring.position_points(_stable_state, sample.state, pass_points)
 	if top_before == top_after and points > 0:
 		# Given up on his own and taken again: no new points (Rules Book 3.2).
 		if IbjjfScoring.is_mount(sample.state) and _relinquished[top_after].has("mount"):
@@ -306,12 +323,12 @@ func _advance_stall(sample: Sample, delta: float) -> void:
 	var scale: float = INF
 	for fighter: int in passive:
 		scale = minf(scale, stall_scale[fighter])
-	if not stall_warned and stall_seconds >= IbjjfScoring.STALL_WARNING_SECONDS * scale:
+	if not stall_warned and stall_seconds >= stall_warning_seconds * scale:
 		stall_warned = true
-		_call("STALLING COUNT", passive[0] if passive.size() == 1 else -1)
+		_call(stall_warning_call, passive[0] if passive.size() == 1 else -1)
 	var penalized: int = 0
 	for fighter: int in passive:
-		if disqualified < 0 and stall_seconds >= IbjjfScoring.STALL_SECONDS * stall_scale[fighter]:
+		if disqualified < 0 and stall_seconds >= stall_penalty_seconds * stall_scale[fighter]:
 			_penalize(fighter)
 			penalized += 1
 	if penalized == 2 and cards[0].penalties == 3 and cards[1].penalties == 3:
@@ -362,10 +379,12 @@ func award_submission_exit(attacker: int) -> void:
 	## The defender escaped a locked hold past the safety band: 2 points to the
 	## attacker and a standing restart (Rules Book 1.3.7, 3.1.1).
 	_clear_pending()
+	_attack_owner = -1
+	if not scoring_open:
+		return
 	cards[attacker].points += IbjjfScoring.TAKEDOWN_POINTS
 	history.append([attacker, IbjjfScoring.TAKEDOWN_POINTS, "SUBMISSION ESCAPED OUT OF BOUNDS"])
 	_call("+2  ·  SUBMISSION ESCAPED OUT OF BOUNDS", attacker)
-	_attack_owner = -1
 
 
 func decision() -> Dictionary:

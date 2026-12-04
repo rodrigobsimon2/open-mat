@@ -94,7 +94,7 @@ func view() -> OpponentBrain.BoutView:
 		var blue: IbjjfScoring.Card = points.cards[0]
 		out.score_diff = (red.points - blue.points) * 10 + (red.advantages - blue.advantages)
 		out.stabilizing = points.pending_fighter == 1
-		out.stall_share = points.stall_seconds / IbjjfScoring.STALL_SECONDS
+		out.stall_share = points.stall_share()
 	return out
 
 

@@ -241,7 +241,7 @@ func _test_title_presentation() -> void:
 	)
 	title.choose(TitlePresentation.MENU_EVENTS)
 	var picker: EventShowcase = title.event_showcase
-	_expect(picker != null and picker.cards.size() == 4 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
+	_expect(picker != null and picker.cards.size() == 5 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
 	picker.cards[1].focus_entered.emit()
 	_expect(picker.focused == 1 and "IBJJF" in (picker.detail.get_child(1) as Label).text, "focusing a card shows its event")
 	picker.closed.emit()

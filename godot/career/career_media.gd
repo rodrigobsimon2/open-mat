@@ -36,6 +36,7 @@ static func weekly_invites(state: CareerState) -> void:
 	if state.week == 2:
 		_offer_next_sponsor(state)
 	CareerSponsorship.weekly_calls(state)
+	CareerUfcInvite.weekly_check(state)
 
 
 static func add_invite(state: CareerState, invite: Dictionary) -> void:
@@ -135,6 +136,8 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 		var terms: Dictionary = sponsor_offer(state, str(entry["id"]))
 		for ended: String in CareerSponsorship.sign(state, entry, int(invite.get("monthly", terms["monthly"])), int(invite.get("level", 1))):
 			state.post("flo_news", "%s ends with %s: %s signs a rival brand." % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
+	if str(invite["kind"]) == CareerUfcInvite.KIND and accept_first:
+		CareerUfcInvite.accept(state, invite)
 	if str(invite["kind"]) == "sponsor_call":
 		CareerSponsorship.answer_call(state, invite, accept_first)
 	if str(invite["kind"]) == "podcast":

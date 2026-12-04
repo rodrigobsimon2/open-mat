@@ -18,7 +18,8 @@ func _run() -> void:
 	_test_all_routes()
 	_test_guard_pull_bottom_roles()
 	_test_mirrored_sweep_keeps_side()
-	_test_imanari_roll_needs_space()
+	_test_kani_basami_needs_space()
+	_test_standing_entries()
 	_test_stale_completion()
 	_test_missing_partner_clip()
 	_test_missing_destination_idle()
@@ -126,13 +127,13 @@ func _test_mirrored_sweep_keeps_side() -> void:
 	_expect(_arena.turtle_side.side == -1 and _arena.fighter_a.current_clip() == "mirror/HJ000_00_A", "mount keeps the mirrored side")
 
 
-func _test_imanari_roll_needs_space() -> void:
+func _test_kani_basami_needs_space() -> void:
 	for case: Array in [[-0.15, false], [0.4, true], [0.95, false]]:
 		_reset_position("NEUTRAL")
 		_arena.fighter_b.position = Vector3(0.0, 0.0, float(case[0]))
 		var distance: float = _arena._fighter_distance_m()
 		_arena._trigger_action("sub_alt")
-		_expect(_arena.is_transitioning == bool(case[1]), "Imanari roll at %.2f m accepted=%s" % [distance, case[1]])
+		_expect(_arena.is_transitioning == bool(case[1]), "kani basami at %.2f m accepted=%s" % [distance, case[1]])
 	_expect(_arena.active_clip != "59000_00" or _arena.is_transitioning, "rejection keeps the stance")
 
 
@@ -154,14 +155,33 @@ func _test_guard_pull_bottom_roles() -> void:
 
 func _check_route(state: String, slot: String, route: Dictionary, blue: String = "A") -> void:
 	_reset_position(state, blue)
+	if route.has("min_range_m"):
+		_arena.fighter_b.position.z = float(route["min_range_m"]) - 0.9
 	_arena._trigger_action(slot)
 	_expect(_arena.is_transitioning, "%s/%s starts" % [state, slot])
+	_run_standing_entry()
 	var clip: String = str(route["clip"])
 	var track: String = str(route.get("blue", "A"))
 	_expect(_arena.fighter_a.current_clip() == clip + "_" + track, "%s Blue plays track %s" % [clip, track])
 	_expect(_arena.fighter_b.current_clip() == clip + "_" + GrapplingArena._other_track(track), "%s Red plays other track" % clip)
+	if route.has("finish"):
+		# Two paired clips in one transition: play the first to its end.
+		var first: float = _arena.fighter_a.anim_player.current_animation_length + 0.01
+		_arena.fighter_b.advance_pose(first)
+		_arena.fighter_a.advance_pose(first)
+		clip = str(route["finish"])
 	_complete_route(clip, str(route["next"]))
 	_expect(_arena.blue_track == str(route.get("then", "A")), "%s leaves Blue on track %s" % [clip, route.get("then", "A")])
+
+
+func _finish_double_leg() -> void:
+	## FC000 (legs caught) chains into FC010 (the finish), then the closed guard.
+	_expect(_arena.active_clip == "FC000_00", "the shot hands over to the legs-caught clip, not the waist lift")
+	var duration: float = _arena.fighter_a.anim_player.current_animation_length
+	_arena.fighter_b.advance_pose(duration + 0.01)
+	_arena.fighter_a.advance_pose(duration + 0.01)
+	_expect(_arena.active_clip == "FC010_00" and _arena.is_transitioning, "the drive chains into the finish in the same transition (%s)" % _arena.active_clip)
+	_complete_route("FC010_00", "GROUND_OPENGUARDCLINCH")
 
 
 func _complete_route(clip: String, destination: String) -> void:
@@ -227,8 +247,8 @@ func _test_defense_paths() -> void:
 	_reset_position("NEUTRAL")
 	_arena._trigger_action("takedown")
 	_arena._defend_active_transition()
-	_expect(_arena.active_clip == "MC101_00", "takedown defense plays sprawl")
-	_arena._on_fighter_a_clip_finished("61200_00_A")
+	_expect(_arena.active_clip == "MC101_00" and not _arena.standing_entry.active(), "takedown defense plays sprawl")
+	_arena._on_fighter_a_clip_finished("FC000_00_A")
 	_expect(_arena.is_transitioning, "interrupted takedown cannot finish sprawl")
 	_complete_route("MC101_00", "GROUND_SPRAWLNORMAL")
 	_reset_position("GROUND_SIDECTRL")
@@ -257,7 +277,7 @@ func _test_walking_gesture() -> void:
 
 
 func _test_shot_range() -> void:
-	## Double leg (61200) starts from 1.80 m; collar tie still needs clinch range.
+	## Double leg (40000, FC000, FC010) starts from 1.80 m; collar tie still needs clinch range.
 	_reset_position("NEUTRAL")
 	_arena.fighter_b.position = Vector3(0.0, 0.0, 0.6)
 	var distance: float = _arena._fighter_distance_m()
@@ -265,8 +285,53 @@ func _test_shot_range() -> void:
 	_arena._trigger_action("minor")
 	_expect(not _arena.is_transitioning, "collar tie rejected outside clinch range")
 	_arena._trigger_action("takedown")
-	_expect(_arena.is_transitioning and _arena.active_clip == "61200_00", "double leg shot accepted at %.2f m" % distance)
-	_complete_route("61200_00", "GROUND_OPENGUARDCLINCH")
+	_expect(_arena.is_transitioning and _arena.active_clip == "40000_00", "double leg shot accepted at %.2f m" % distance)
+	_run_standing_entry()
+	_finish_double_leg()
+	_reset_position("NEUTRAL")
+	_arena.fighter_b.position = Vector3(0.0, 0.0, -0.12)
+	_arena._trigger_action("takedown")
+	_expect(not _arena.is_transitioning, "no room to shoot from inside the clinch")
+
+
+func _run_standing_entry() -> void:
+	## Plays the solo entry to its junction frame, as _physics_process does.
+	var guard: int = 0
+	while _arena.standing_entry.active() and guard < 200:
+		guard += 1
+		_arena.fighter_b.advance_pose(1.0 / 60.0)
+		_arena.fighter_a.advance_pose(1.0 / 60.0)
+		if _arena.standing_entry.advance():
+			_arena._finish_standing_entry()
+
+
+func _test_standing_entries() -> void:
+	## The shot and the kani basami start standing (operator 03/12/2026: both
+	## looked cut) and reach the paired clip's first frame from any range.
+	_expect(is_equal_approx(StandingEntry.slide_for(1.6, 1.3), 0.3), "the attacker covers the extra ground")
+	for case: Array in [["takedown", "40000_00", "FC000_00", 0.2], ["takedown", "40000_00", "FC000_00", 0.7], ["sub_alt", "59000_10", "59000_00", 0.5]]:
+		_reset_position("NEUTRAL")
+		_arena.fighter_b.position = Vector3(0.0, 0.0, float(case[3]))
+		var defender_start: Vector3 = _arena.fighter_b.get_pelvis_world_position()
+		_arena._trigger_action(str(case[0]))
+		_expect(_arena.active_clip == case[1] and _arena.standing_entry.active(), "%s starts with the solo entry %s" % [case[0], case[1]])
+		_expect(_arena.fighter_a.current_clip() == str(case[1]) + "_A", "the attacker plays the entry")
+		_expect(_arena.fighter_b.current_clip() == StandingEntry.DEFENDER_IDLE, "the defender keeps the stance")
+		_expect(_arena.fighter_a.get_pelvis_world_position().y > 0.7 and _arena.fighter_b.get_pelvis_world_position().y > 0.7, "both start on their feet")
+		_expect(_arena.fighter_b.get_pelvis_world_position().distance_to(defender_start) < 0.05, "the defender does not slide when the entry starts")
+		_run_standing_entry()
+		_expect(_arena.active_clip == case[2] and _arena.is_transitioning, "%s hands over to %s" % [case[1], case[2]])
+		var gap: float = _arena._fighter_distance_m()
+		_arena.fighter_a.pose_blend.duration = 0.0
+		_arena.fighter_b.pose_blend.duration = 0.0
+		_arena.fighter_a.advance_pose(0.0)
+		_arena.fighter_b.advance_pose(0.0)
+		_expect(absf(_arena._fighter_distance_m() - gap) < 0.12, "%s: the pair is already at the paired clip's distance (%.2f -> %.2f m)" % [case[1], gap, _arena._fighter_distance_m()])
+	_reset_position("NEUTRAL")
+	_arena._trigger_action("takedown", Vector2.ZERO, true)
+	_expect(_arena.fighter_b.current_clip() == "40000_00_A" and _arena.fighter_a.current_clip() == StandingEntry.DEFENDER_IDLE, "Red shoots with the same entry")
+	_arena._defend_active_transition()
+	_expect(not _arena.standing_entry.active() and _arena.active_clip == "MC101_00", "a sprawl interrupts the entry")
 
 
 func _test_planar_alignment() -> void:
@@ -382,7 +447,7 @@ func _test_mount_submission_inputs() -> void:
 		_set_test_action("grapple_major_mod", false)
 	_reset_position("GROUND_MOUNT")
 	_arena._update_hud()
-	_expect("L1 + X" in ArenaStatusText.moves(_arena), "HUD shows primary submission chord")
+	_expect("L1 + ✕" in ArenaStatusText.moves(_arena), "HUD shows primary submission chord")
 	_expect("L1 + △" in ArenaStatusText.moves(_arena), "HUD shows alternate submission chord")
 
 
@@ -558,7 +623,7 @@ func _test_practice_controls() -> void:
 	_expect(coach.lesson == PracticeCoach.WALK, "D-pad left goes back a lesson")
 	coach.mark_done(PracticeCoach.WALK)
 	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
-	_expect(coach.list_open and coach.get_tree().paused, "D-pad down opens the paused lesson list")
+	_expect(coach.list_open and not coach.get_tree().paused, "D-pad down opens the lesson list without pausing the game")
 	_expect(coach.list_box.get_child(0).text.begins_with("✓"), "completed lessons carry a check mark")
 	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
 	coach._unhandled_input(_pad(JOY_BUTTON_A))
@@ -576,8 +641,14 @@ func _test_practice_controls() -> void:
 	_set_test_action("submission_triangle", false)
 	_expect(not _arena.is_transitioning, "△ alone no longer shoots")
 	_arena._trigger_action("takedown")
-	_expect(_arena.active_clip == "61200_00", "the shot plays the standing double leg")
-	_complete_route("61200_00", "GROUND_OPENGUARDCLINCH")
+	_expect(not _arena.is_transitioning, "the lesson starts out of range: the shot waits for the step in")
+	PracticeDrills.set_distance(_arena, 1.67 - _arena._fighter_distance_m() + StandingEntry.DEFENDER_IDLE_GAP_M)
+	_arena.stand_dist_m = _arena._fighter_distance_m()
+	_expect(is_equal_approx(_arena.stand_dist_m, 1.67), "stepped into the green band: %.2f m" % _arena.stand_dist_m)
+	_arena._trigger_action("takedown")
+	_expect(_arena.active_clip == "40000_00", "the shot starts with the standing entry")
+	_run_standing_entry()
+	_finish_double_leg()
 	coach._physics_process(0.016)
 	_expect(coach.complete, "double leg lands and completes drill")
 	coach.select(PracticeCoach.EXIT)
@@ -599,9 +670,134 @@ func _test_practice_controls() -> void:
 	_set_test_action("submission_cross")
 	_arena._poll_controls(0.016)
 	_set_test_action("submission_cross", false)
-	_expect(_arena.pending_state == "SUBMIT_KIMURA_SIDE", "cross attacks from side control")
+	_expect(not _arena.is_transitioning, "✕ alone does nothing: submissions are always L1 + face")
+	_set_test_action("grapple_major_mod")
+	_set_test_action("submission_cross")
+	_arena._poll_controls(0.016)
+	_set_test_action("submission_cross", false)
+	_set_test_action("grapple_major_mod", false)
+	_expect(_arena.pending_state == "SUBMIT_KIMURA_SIDE", "L1 + ✕ attacks from side control")
 	_test_advanced_lessons(coach)
 	coach.free()
+
+func _finish_move(coach: PracticeCoach) -> void:
+	## Plays the transition in progress to its end and lets the coach look.
+	if _arena.standing_entry.active():
+		_run_standing_entry()
+	var length: float = _arena.fighter_a.anim_player.current_animation_length + 0.01
+	_arena.fighter_b.advance_pose(length)
+	_arena.fighter_a.advance_pose(length)
+	coach._physics_process(0.016)
+
+
+func _walk_lesson(coach: PracticeCoach, index: int) -> void:
+	## Does a table lesson the way its card says and expects it to complete.
+	var entry: Dictionary = PracticeLessons.TABLE[index]
+	var title: String = str(entry["title"])
+	coach.select(index)
+	_expect(_arena.state_machine.current_state == PracticeLessons.start_state(entry), "%s starts in %s" % [title, PracticeLessons.start_state(entry)])
+	for step: Dictionary in entry["steps"]:
+		if not step.has("slot"):
+			continue
+		_expect(PracticeLessons.keys_for(entry, step) != "", "%s: the card names an input for %s" % [title, step["slot"]])
+		if step.get("alt", false):
+			continue
+		_expect(not coach.complete, "%s is not complete before %s" % [title, step["slot"]])
+		_arena._trigger_action(str(step["slot"]))
+		_expect(_arena.is_transitioning, "%s starts %s" % [title, step["slot"]])
+		_finish_move(coach)
+	_expect(coach.complete, "%s completes (now %s, Blue on %s)" % [title, _arena.state_machine.current_state, _arena.blue_track])
+
+
+func _test_new_lessons(coach: PracticeCoach) -> void:
+	## Operator 03/12/2026: lessons teach concepts (takedowns, throws, passes,
+	## back takes, sweeps, escapes and reversals) and the card always names the
+	## input the arena reads.
+	_expect(PracticeLessons.TABLE.size() == PracticeCoach.FREE + 1, "one table row per lesson")
+	var walked: int = 0
+	for index: int in range(PracticeLessons.TABLE.size()):
+		if PracticeLessons.TABLE[index].has("goal") and index != PracticeCoach.GRIP:
+			_walk_lesson(coach, index)
+			walked += 1
+	_expect(walked >= 16, "most lessons are plain routes checked end to end (%d)" % walked)
+	for check: Array in [
+		[PracticeCoach.TURTLE_BACK, "GROUND_BACKMOUNTNORMAL", "A"],
+		[PracticeCoach.MOUNT, "GROUND_MOUNT", "A"],
+		[PracticeCoach.MOUNT_TO_BACK, "GROUND_BACKMOUNTNORMAL", "A"],
+		[PracticeCoach.HALF_SWEEP, "GROUND_HALFGUARD", "A"],
+		[PracticeCoach.TURTLE_ESCAPE, "GROUND_SIDECTRL", "A"],
+		[PracticeCoach.MOUNT_ESCAPE, "GROUND_HALFGUARD", "B"],
+		[PracticeCoach.THROW, "GROUND_SIDECTRL", "A"],
+	]:
+		_walk_lesson(coach, check[0])
+		_expect(_arena.state_machine.current_state == check[1] and _arena.blue_track == check[2], "%s ends in %s with Blue on %s" % [PracticeCoach.title_of(check[0]), check[1], check[2]])
+	_test_lesson_inputs(coach)
+	coach.select(PracticeCoach.SHOT)
+	_expect(is_equal_approx(_arena._fighter_distance_m(), 2.4), "the shot lesson starts out of range")
+	coach._physics_process(0.016)
+	_expect("Step closer" in coach.status.text, "out of range the coach says to step in: %s" % coach.status.text)
+
+
+func _flick(direction: Vector2, action: String = "") -> void:
+	## One RS flick through the arena's real input path, with an optional modifier.
+	if action != "":
+		_set_test_action(action)
+	_arena.stick_gesture.armed = true
+	_arena._flick_move(direction, _arena.state_machine.current_state == "NEUTRAL")
+	if action != "":
+		_set_test_action(action, false)
+
+
+func _test_lesson_inputs(coach: PracticeCoach) -> void:
+	## Regressions (operator 03/12/2026): the three lessons whose gesture was
+	## read as another move, played through the stick instead of the slot.
+	for case: Array in [
+		[PracticeCoach.TURTLE_BACK, "GROUND_BACKMOUNTNORMAL", "the turtle lesson takes the back, not the crucifix"],
+		[PracticeCoach.MOUNT, "GROUND_MOUNT", "side control goes to full mount, not the S-mount"],
+		[PracticeCoach.MOUNT_TO_BACK, "GROUND_BACKMOUNTNORMAL", "mount goes to the back, not to side control"],
+	]:
+		coach.select(case[0])
+		var entry: Dictionary = PracticeLessons.TABLE[case[0]]
+		var keys: String = PracticeLessons.keys_for(entry, entry["steps"][0])
+		_expect(keys == "RS ↑", "%s: the card asks for RS ↑ (%s)" % [entry["title"], keys])
+		_flick(Vector2.UP)
+		_expect(_arena.pending_state == case[1], "%s (pending %s)" % [case[2], _arena.pending_state])
+		_flick(Vector2.UP, "grapple_major_mod")
+	for state: String in ["GROUND_BACKSIDECTRL", "GROUND_SIDECTRL", "GROUND_MOUNT", "GROUND_BACKMOUNTNORMAL"]:
+		for track: String in ["A", "B"]:
+			for slot: String in GrapplingArena._routes_for_track(state, track):
+				var next: String = str(GrapplingArena._routes_for_track(state, track)[slot]["next"])
+				_expect(next != "GROUND_CRUCIFIX", "%s/%s %s no longer leads to the crucifix" % [state, track, slot])
+	coach.select(PracticeCoach.SUBMIT)
+	_arena._finish_submission()
+	coach.select(PracticeCoach.COLLAR_TAKEDOWN)
+	_expect(_arena.state_machine.current_state == "CLINCH_L_SCT" and not _arena.bout_finished and not _arena.submission_minigame.active, "a lesson after a tapout starts clean in its own position")
+
+
+func _test_lesson_cut(coach: PracticeCoach) -> void:
+	## Regression (operator 03/12/2026: "os modelos 3d só caem na posição"):
+	## a lesson starts as a cut, in the centre, behind the black caption card.
+	coach.select(PracticeCoach.WALK)
+	_arena._apply_footwork_motion(Vector2.RIGHT, 1.5)
+	_arena._apply_footwork_motion(Vector2.UP, 1.0)
+	var wandered: Vector2 = IbjjfAreaExit.pair_center(_arena._pair_landmarks())
+	_expect(wandered.length() > 0.5, "footwork takes the pair away from the centre (%.2f m)" % wandered.length())
+	for lesson: int in [PracticeCoach.MOUNT, PracticeCoach.BACK, PracticeCoach.SWEEP, PracticeCoach.SHOT]:
+		coach.select(lesson)
+		var name: String = PracticeCoach.title_of(lesson)
+		var middle: Vector2 = IbjjfAreaExit.pair_center(_arena._pair_landmarks())
+		_expect(middle.length() < 0.02, "%s starts at the centre of the arena (%.3f m off)" % [name, middle.length()])
+		var blending: bool = _arena.fighter_a.pose_blend.duration > 0.0 or _arena.fighter_b.pose_blend.duration > 0.0
+		_expect(not blending, "%s starts without a pose blend" % name)
+		var before: Vector3 = _arena.fighter_a.get_bip_world_position()
+		_arena.fighter_a.advance_pose(0.1)
+		_arena.fighter_b.advance_pose(0.1)
+		_expect(_arena.fighter_a.get_bip_world_position().distance_to(before) < 0.05, "%s: the body is already in place, it does not travel there" % name)
+		var card: ColorRect = _arena.round_cut.get_node("Black") as ColorRect
+		var caption: Label = _arena.round_cut.get_node("Caption") as Label
+		_expect(is_equal_approx(card.modulate.a, 1.0) and caption.text == name.to_upper(), "%s opens behind the black card with its name" % name)
+	_expect(_arena.blue_track == "A", "after the cuts the last standing lesson has Blue on track A")
+
 
 func _pad(button: JoyButton) -> InputEventJoypadButton:
 	var event: InputEventJoypadButton = InputEventJoypadButton.new()
@@ -615,6 +811,7 @@ func _test_advanced_lessons(coach: PracticeCoach) -> void:
 	_arena._trigger_action("sub")
 	coach._physics_process(0.016)
 	_expect(not coach.complete and coach.choose_step == 0, "the wrong finish does not count")
+	_expect("triangle.svg" in coach.status.text, "the hint names the input from the control scheme: %s" % coach.status.text)
 	coach._physics_process(1.7)
 	_expect(_arena.state_machine.current_state == "GROUND_MOUNT", "a wrong pick resets to mount")
 	for slot: String in ["sub_alt", "sub"]:
@@ -623,30 +820,17 @@ func _test_advanced_lessons(coach: PracticeCoach) -> void:
 		if not coach.complete:
 			coach._physics_process(1.7)
 	_expect(coach.complete, "armbar then arm triangle completes the choice drill")
-	for drill: Array in [
-		[PracticeCoach.PULL, ["pull"]],
-		[PracticeCoach.BACK, ["minor", "cmd1008"]],
-		[PracticeCoach.SWEEP, ["minor"]],
-		[PracticeCoach.RECOVER, ["cmd1006"]],
-		[PracticeCoach.CHAIN, ["sub", "sub_fourth"]],
-	]:
-		coach.select(drill[0])
-		for slot: String in drill[1]:
-			_arena._trigger_action(slot)
-			_expect(_arena.is_transitioning, "%s starts %s" % [coach.TITLES[coach.lesson], slot])
-			var length: float = _arena.fighter_a.anim_player.current_animation_length + 0.01
-			_arena.fighter_b.advance_pose(length)
-			_arena.fighter_a.advance_pose(length)
-			coach._physics_process(0.016)
-		_expect(coach.complete, "%s recognizes the completed route" % coach.TITLES[coach.lesson])
+	coach.select(PracticeCoach.CHAIN)
+	for slot: String in ["sub", "sub_fourth"]:
+		_arena._trigger_action(slot)
+		_expect(_arena.is_transitioning, "chain lesson starts %s" % slot)
+		_finish_move(coach)
+	_expect(coach.complete, "triangle then armbar completes the chain drill")
 	coach.select(PracticeCoach.STANDING_LEG)
-	_arena._apply_footwork_motion(Vector2.DOWN, 0.2)
+	_expect(is_equal_approx(_arena._fighter_distance_m(), 1.5), "the roll lesson starts inside its range: %.2f m" % _arena._fighter_distance_m())
+	coach._physics_process(0.016)
+	_expect("Go now" in coach.status.text, "the coach reads the range: %s" % coach.status.text)
 	_arena._trigger_action("sub_alt")
 	_expect(_arena.pending_state == "SUBMIT_INSIDE_HEELHOOK", "standing leg lesson reaches rolling entry")
-	coach.select(PracticeCoach.POSTURE)
-	coach._physics_process(2.1)
-	_expect(_arena.transition_by_red and _arena.pending_state == "GROUND_OPENGUARD", "partner tries to posture up")
-	_arena.transition_frames = 5
-	_arena._defend_active_transition()
-	coach._physics_process(0.016)
-	_expect(coach.complete and _arena.blue_track == "B", "denying posture keeps bottom closed guard")
+	_test_new_lessons(coach)
+	_test_lesson_cut(coach)

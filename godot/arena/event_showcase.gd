@@ -5,7 +5,8 @@ extends Control
 ## A row of event cards (D-pad ◀ ▶) and a detail panel of the focused one:
 ## organization and stream logos, format, scoring, venue, and a picture of the
 ## venue taken from the game itself (assets/presentation/venues, captured on
-## Windows without HUD). ✕ fights it, ○ goes back. △ changes the ADCC bracket stage.
+## Windows without HUD). ✕ fights it, ○ goes back. △ changes the bracket stage
+## of the ADCC events and of the UFC BJJ Opens (bracket match / gold medal final).
 ## Example: var picker := EventShowcase.new(); picker.picked.connect(func(r): print(r))
 
 signal picked(ruleset: String)
@@ -54,6 +55,16 @@ const EVENTS: Array[Dictionary] = [
 		"stream": "flograppling",
 		"playable": true
 	},
+	{
+		"ruleset": BoutRules.UFC_OPENS,
+		"org": "UFC BJJ",
+		"title": "UFC BJJ OPENS",
+		"format": "1 × 6:00  ·  FINAL: 6:00 SUB-ONLY + 4:00 OT",
+		"scoring": "POINTS AFTER 3 S  ·  NEGATIVE POINTS  ·  LAST POINT BREAKS TIES",
+		"venue": "ARENA FLOOR  ·  OCTAGON 2",
+		"stream": "ufc_fight_pass",
+		"playable": true
+	},
 ]
 const WORLD_FORMATS: Array[String] = [
 	BoutRules.WORLDS_SUPERFIGHT,
@@ -62,8 +73,10 @@ const WORLD_FORMATS: Array[String] = [
 	BoutRules.WORLDS_ABSOLUTE_FINAL,
 	BoutRules.WORLDS_BRONZE
 ]
-const CARD_SIZE: Vector2 = Vector2(842.0, 120.0)
-const PICTURE_SIZE: Vector2 = Vector2(768.0, 432.0)
+## Three rows of cards since the fifth event (UFC BJJ Opens, 03/12/2026): the
+## cards and the venue picture shrank so the screen still fits 1080 lines.
+const CARD_SIZE: Vector2 = Vector2(842.0, 96.0)
+const PICTURE_SIZE: Vector2 = Vector2(704.0, 396.0)
 const VENUE_ART_DIR: String = "res://assets/presentation/venues/"
 const VENUE_ART: Dictionary = {
 	"ufc_bjj": "ufc_bjj_bowl.jpg",
@@ -76,6 +89,7 @@ var cards: Array[Button] = []
 var focused: int = 0
 var world_format: int = 0
 var adcc_final: bool = false
+var opens_final: bool = false
 var detail: VBoxContainer
 var picture: TextureRect
 
@@ -235,6 +249,15 @@ func show_detail(index: int) -> void:
 				BroadcastStyle.font(true)
 			)
 		)
+	elif entry["ruleset"] == BoutRules.UFC_OPENS:
+		var round_line: String = (
+			"GOLD MEDAL FINAL · 6:00 SUB-ONLY + 4:00 OT" if opens_final else "BRACKET MATCH · 6:00 POINTS"
+		)
+		detail.add_child(
+			PadGlyphs.rich(
+				"△  %s      ✕  FIGHT" % round_line, 25, CareerStyle.TEXT, BroadcastStyle.font(true)
+			)
+		)
 	elif BoutRules.named(str(entry["ruleset"])).is_adcc():
 		var stage: String = "FINAL · 8:00 + 4:00 OT" if adcc_final else "QUALIFIER · 6:00 + 3:00 OT"
 		detail.add_child(
@@ -260,6 +283,8 @@ func choose(index: int) -> void:
 		ruleset = WORLD_FORMATS[world_format]
 	elif adcc_final and BoutRules.named(ruleset).is_adcc():
 		ruleset += BoutRules.ADCC_FINAL_SUFFIX
+	elif opens_final and ruleset == BoutRules.UFC_OPENS:
+		ruleset = BoutRules.UFC_OPENS_FINAL
 	picked.emit(ruleset)
 
 
@@ -267,6 +292,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		closed.emit()
+	elif event.is_action_pressed(&"submission_triangle") and EVENTS[focused]["ruleset"] == BoutRules.UFC_OPENS:
+		get_viewport().set_input_as_handled()
+		opens_final = not opens_final
+		show_detail(focused)
 	elif (
 		event.is_action_pressed(&"submission_triangle")
 		and BoutRules.named(str(EVENTS[focused]["ruleset"])).is_adcc()
@@ -282,6 +311,8 @@ func _unhandled_input(event: InputEvent) -> void:
 static func index_of(ruleset: String) -> int:
 	if BoutRules.named(ruleset).venue == BoutRules.VENUE_ADCC_WORLDS:
 		ruleset = BoutRules.ADCC_WORLDS
+	if BoutRules.named(ruleset).is_opens():
+		ruleset = BoutRules.UFC_OPENS
 	for index: int in range(EVENTS.size()):
 		if str(EVENTS[index]["ruleset"]) == ruleset.trim_suffix(BoutRules.ADCC_FINAL_SUFFIX):
 			return index

@@ -16,6 +16,9 @@ extends Control
 ## Stamina bars go just above each name (StaminaHud.place, flat). Everything
 ## here is square: the slanted UFC panel left its tips past the blue and
 ## white edges (operator, 30/11/2026: "tem pontas sobrando").
+## UFC BJJ Opens (operator 03/12/2026) reuse the strip until the event gets its
+## own HUD: no advantages there, so the ADV boxes hide and PEN reads NEG
+## (negative points, already taken off PTS) - use_opens_columns().
 ## Example: hud.refresh(director)
 
 const STRIP_WIDTH: float = 1400.0
@@ -39,7 +42,9 @@ const STREAM_LOGOS: Dictionary = {
 	"flograppling": "res://assets/career/media/flograppling.png",
 	"youtube": "res://assets/career/media/youtube_one.png",
 }
-const STREAM_TITLES: Dictionary = {"flograppling": "FLO | GRAPPLING", "youtube": "▶ YOUTUBE LIVE"}
+const STREAM_TITLES: Dictionary = {
+	"flograppling": "FLO | GRAPPLING", "youtube": "▶ YOUTUBE LIVE", "ufc_fight_pass": "UFC FIGHT PASS"
+}
 
 var clock_label: Label
 var banner_label: Label
@@ -50,6 +55,8 @@ var name_labels: Array[Label] = []
 var points_labels: Array[Label] = []
 var advantage_labels: Array[Label] = []
 var penalty_labels: Array[Label] = []
+var advantage_boxes: Array[ColorRect] = []
+var penalty_captions: Array[Label] = []
 var watermark: TextureRect
 var count_box: ColorRect
 var count_fill: ColorRect
@@ -129,6 +136,8 @@ func _build_side(strip: Control, blue_side: bool, inner_x: float) -> void:
 	var pen_box: ColorRect = first_box if blue_side else second_box
 	var adv: Label = _counter(adv_box, "ADV", Color(0, 0, 0, 0.8))
 	var pen: Label = _counter(pen_box, "PEN", Color(1, 1, 1, 0.85))
+	advantage_boxes.append(adv_box)
+	penalty_captions.append(pen_box.get_child(0) as Label)
 	var name_width: float = absf(x - (EDGE_WIDTH if blue_side else STRIP_WIDTH - EDGE_WIDTH))
 	var name: Label = BroadcastStyle.label("", 28, Color.WHITE, true)
 	name.clip_text = true
@@ -236,6 +245,29 @@ func configure(stream: String, event_title: String, mat_label: String) -> void:
 	banner_label.text = _banner_text
 
 
+func use_opens_columns() -> void:
+	## UFC BJJ Opens board: points and negative points only.
+	for box: ColorRect in advantage_boxes:
+		box.visible = false
+	for caption: Label in penalty_captions:
+		caption.text = "NEG"
+
+
+static func period_line(director: BoutDirector) -> String:
+	## What an Opens gold medal final is in right now ("" for other bouts).
+	## Example: period_line(director) -> "REGULATION · SUBMISSION ONLY"
+	if not director.rules.submission_only_regulation:
+		return ""
+	match director.phase:
+		BoutDirector.Phase.ROUND:
+			return "REGULATION · SUBMISSION ONLY"
+		BoutDirector.Phase.CHAMPIONSHIP_REST:
+			return "REST · OVERTIME WITH POINTS NEXT"
+		BoutDirector.Phase.CHAMPIONSHIP:
+			return "OVERTIME · POINTS"
+	return ""
+
+
 func set_fighters(blue: String, red: String) -> void:
 	name_labels[0].text = blue.to_upper()
 	name_labels[1].text = red.to_upper()
@@ -257,7 +289,8 @@ func refresh(director: BoutDirector, delta: float = 0.0) -> void:
 	show_cards(director.points.cards)
 	clock_label.text = director.clock_text()
 	var over: bool = director.phase == BoutDirector.Phase.OVER
-	banner_label.text = director.result_text() if over else _banner_text
+	var period: String = period_line(director)
+	banner_label.text = _banner_text if period.is_empty() else "UFC BJJ OPENS  |  " + period
 	if over and arena != null:
 		banner_label.text = _named_result(director, arena)
 	_show_call(director.points, delta)

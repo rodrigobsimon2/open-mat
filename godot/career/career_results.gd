@@ -10,6 +10,8 @@ extends RefCounted
 
 const UFC_OPEN_SHOW: int = 300
 const UFC_OPEN_WIN: int = 300
+const UFC_GUEST_SHOW: int = 2000
+const UFC_GUEST_WIN: int = 2000
 const WIN_HYPE: int = 80
 const SUB_HYPE: int = 70
 const LOSS_HYPE: int = -40
@@ -70,6 +72,7 @@ static func apply_bout(
 		state.season_wins += 1
 		if method == "submission":
 			state.season_subs += 1
+			state.career_subs += 1
 	cup.record_player(won, method)
 	# Every bout wears the athlete for the rest of the month (CareerWeek.BOUT_FATIGUE),
 	# less with TOURNAMENT GRINDER.
@@ -115,6 +118,12 @@ static func _purse(state: CareerState, event: CareerCalendar.CareerEvent, summar
 			summary.earnings["WIN PURSE"] = int(state.active_contract.get("win", 0))
 		if summary.won and summary.method == "submission":
 			summary.earnings["SUB BONUS"] = int(state.active_contract.get("sub_bonus", 0))
+		return
+	if event.invite_only:
+		# Invited without a contract (CareerUfcInvite): a guest purse.
+		summary.earnings["SHOW PURSE"] = UFC_GUEST_SHOW
+		if summary.won:
+			summary.earnings["WIN PURSE"] = UFC_GUEST_WIN
 		return
 	if event.org == "UFC BJJ":
 		summary.earnings["SHOW PURSE"] = UFC_OPEN_SHOW

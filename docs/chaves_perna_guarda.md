@@ -104,6 +104,12 @@ idle, kimura/tapout espelhados, montada volta ao canônico.
 rolamento. A rota agora exige 1,0–1,8 m (`min_range_m`/`max_range_m`),
 com aviso "Perto demais" no HUD. Teste `_test_imanari_roll_needs_space`.
 
+**Entrada do rolamento (03/12/2026).** O `59000_00` sozinho começava com o
+atacante já no ar ("animação cortada"). O original tem a folha solo
+`59000_10_A`: o quadro 20 dela é igual ao quadro 0 do `59000_00`, deslocado
+0,52 m. O jogo toca os 20 quadros do `59000_10` e depois o `59000_00`
+(`StandingEntry`); a faixa passou a 1,2–1,9 m, em torno do 1,52 m do clip.
+
 ## Flying armbar e armlock da guarda (24/11/2026)
 
 **Observações** (`grappling_catalog.json`, alturas de pélvis medidas no rig real):

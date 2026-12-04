@@ -5,70 +5,47 @@ extends PanelContainer
 ## title, one command per line with the drawn DualSense glyphs, live status and
 ## a lesson list with a check mark on every completed drill.
 ## D-pad: ◀ ▶ change lesson, ▲ repeats, ▼ opens the list (▲ ▼ move, ✕ start,
-## ○ close). Example: coach.select(PracticeCoach.SHOT)
+## ○ close). Every lesson starts as a cut at the centre of the arena
+## (PracticeDrills.stage). What a lesson asks and what completes it live in
+## PracticeLessons.TABLE, in this enum's order; the inputs on the card come
+## from ControlScheme.
+## Example: coach.select(PracticeCoach.SHOT)
 enum {
 	WALK,
 	GRIP,
 	SHOT,
-	PASS,
-	EXIT,
 	BLOCK,
-	SUBMIT,
-	SURVIVE,
-	CHOOSE,
-	PULL,
-	STANDING_LEG,
+	EXIT,
+	COLLAR_TAKEDOWN,
+	THROW,
 	BACK,
+	PULL,
+	GUARD_PASS,
+	HALF_PASS,
+	MOUNT,
+	MOUNT_TO_BACK,
+	TURTLE_BACK,
 	SWEEP,
+	HALF_SWEEP,
 	RECOVER,
-	POSTURE,
+	MOUNT_ESCAPE,
+	TURTLE_ESCAPE,
+	BACK_ESCAPE,
+	SUBMIT,
+	CHOOSE,
 	CHAIN,
+	FLYING_ARMBAR,
+	STANDING_LEG,
+	SURVIVE,
 	FREE
 }
-const TITLES: PackedStringArray = [
-	"Footwork",
-	"First grip",
-	"Double leg",
-	"Side control to north-south",
-	"Break the grip",
-	"Sprawl",
-	"Finish a submission",
-	"Escape a submission",
-	"Choose a submission",
-	"Pull guard",
-	"Standing leg entry",
-	"Take the back standing",
-	"Sweep from guard",
-	"Escape side control",
-	"Break the posture",
-	"Chain two submissions",
-	"Free practice",
-]
-## One command per line: glyphs first, then what the body does.
-const CUES: PackedStringArray = [
-	"LS   Step around the mat.\nThe camera sets the direction.",
-	"LS   Close the distance to Red.\n□   Take a collar tie: one hand behind the neck.",
-	"LS   Step in to 1.8 m or closer.\nL2 + RS ↑   Shoot: drop your level, drive through both legs.\nYou land on top, inside Red's closed guard.",
-	"You are on top in side control, chest across Red.\nRS ↑   Walk your hips around Red's head.\nYou settle in north-south: chest on chest, facing the hips.\nLet RS return to center after each flick.",
-	"You hold a collar tie.\n○   Push off and break the grip.\nYou are back on your feet, out of reach.",
-	"Red shoots every few seconds.\nR2   Squeeze as the shot starts: you sprawl and stay up.",
-	"✕   Isolate the arm for the kimura.\nRS   Push fully to chase Red's arc with yours.\nEase off to stay centered on it until Red taps.",
-	"Red has a kimura locked.\nRS   Steer your blue arc away from Red's arc.\nA full push runs, a light push adjusts. Stay clear.",
-	"Mount offers two finishes:\n✕   Arm triangle\nL1 + △   Armbar",
-	"You hold a collar tie.\nL1 + L2 + RS ↑   Sit down and pull closed guard.\nYou finish underneath with your legs locked.",
-	"LS   Set the distance to 1.0–1.8 m.\nL1 + △   Imanari roll into the inside heel hook.",
-	"You hold a collar tie.\n□   Pummel inside for double underhooks.\nRS ↙ or RS ↘   Circle behind Red.",
-	"You are underneath in closed guard.\n□   Off-balance Red and sweep.\nYou come up on top in side control.",
-	"Red holds side control on top of you.\nRS ↙ or RS ↘   Shrimp away and recover closed guard.",
-	"Red is in your closed guard and will sit up to open it.\nR2   Squeeze as Red starts: you pull the head down\nand the guard stays closed.",
-	"You are underneath in closed guard.\n✕   Lock the triangle.\nL1 + □   Once it is locked, switch to the armbar.",
-	"Play freely with your partner.\nOPTIONS   Moves lists this position's commands.",
-]
 ## Choose a submission: what the drill asks for, in order.
 const CHOOSE_TARGETS: Array[Dictionary] = [
-	{"state": "SUBMIT_ARMBAR_MOUNT", "name": "ARMBAR", "keys": "L1 + △"},
-	{"state": "SUBMIT_KATAGATAME_MOUNT", "name": "ARM TRIANGLE", "keys": "✕"},
+	{"state": "SUBMIT_ARMBAR_MOUNT", "name": "ARMBAR", "slot": "sub_alt"},
+	{"state": "SUBMIT_KATAGATAME_MOUNT", "name": "ARM TRIANGLE", "slot": "sub"},
 ]
+## v2: the lesson list changed on 03/12/2026, so older progress is not read.
+const SAVE_KEY: String = "done_v2"
 const SAVE_PATH: String = "user://learn_to_play.cfg"
 const WIDTH_PX: float = 450.0
 const MARGIN_PX: float = 24.0
@@ -88,6 +65,8 @@ var list_open: bool = false
 var list_cursor: int = 0
 var choose_step: int = 0
 var _choose_wait: float = -1.0
+## Positions the pair went through in this lesson (a lesson's "via").
+var visited: Dictionary = {}
 var header: Label
 var title: Label
 var cue: RichTextLabel
@@ -150,26 +129,27 @@ func _rich(font_size: int, color: Color) -> RichTextLabel:
 	return result
 
 
+static func title_of(index: int) -> String:
+	return str(PracticeLessons.TABLE[index]["title"])
+
+
 ## Start any lesson with fresh positions and stamina, e.g. select(lesson).
 func select(index: int) -> void:
 	lesson = wrapi(index, WALK, FREE + 1)
-	arena.reset_bout()
-	arena.blue_track = "B" if lesson in [SURVIVE, SWEEP, RECOVER, POSTURE, CHAIN] else "A"
-	match lesson:
-		PASS, SUBMIT, RECOVER:
-			arena._enter_idle_state("GROUND_SIDECTRL")
-		EXIT, BACK, PULL:
-			arena._enter_idle_state("CLINCH_L_SCT")
-		CHOOSE:
-			arena._enter_idle_state("GROUND_MOUNT")
-		SWEEP, POSTURE, CHAIN:
-			arena._enter_idle_state("GROUND_OPENGUARDCLINCH")
-		SURVIVE:
-			arena._enter_idle_state("SUBMIT_KIMURA_SIDE")
-			arena._begin_contest(true)
+	var entry: Dictionary = PracticeLessons.TABLE[lesson]
+	PracticeDrills.stage(
+		arena,
+		PracticeLessons.start_state(entry),
+		bool(entry.get("bottom", false)),
+		float(entry.get("distance", StandingEntry.DEFENDER_IDLE_GAP_M)),
+		title_of(lesson)
+	)
+	if lesson == SURVIVE:
+		arena._begin_contest(true)
 	if lesson != CHOOSE:
 		choose_step = 0
 	_choose_wait = -1.0
+	visited = {}
 	start_position = arena.fighter_a.global_position
 	elapsed = 0.0
 	complete = false
@@ -177,13 +157,40 @@ func select(index: int) -> void:
 	_set_status("")
 
 
+func reached_goal(state: String) -> bool:
+	## Table lessons: Blue in a goal position, in the lesson's role.
+	if arena.is_transitioning or arena.submission_by_red:
+		return false
+	return PracticeLessons.reached(PracticeLessons.TABLE[lesson], state, arena.blue_track, visited)
+
+
+func range_status(slot: String) -> void:
+	## Live reading of the range meter for the standing attack `slot`.
+	var route: Dictionary = arena.routes_for("NEUTRAL").get(slot, {})
+	var measure: StandingRange.Quality = StandingRange.quality(slot, route, arena.stand_dist_m)
+	var advice: String = "Go now!"
+	match measure:
+		StandingRange.Quality.TOO_FAR:
+			advice = "Step closer"
+		StandingRange.Quality.TOO_CLOSE:
+			advice = "Too close: step back"
+		StandingRange.Quality.EDGE:
+			advice = "In reach, not ideal yet"
+	_set_status(
+		"Distance %.1f m   %s" % [arena.stand_dist_m, advice],
+		DONE if measure == StandingRange.Quality.GOOD else WARN
+	)
+
+
 func _refresh_text() -> void:
-	header.text = "LEARN TO PLAY   %d / %d   ·   %d done" % [lesson + 1, TITLES.size(), done.size()]
-	title.text = ("✓  " if done.has(lesson) else "") + TITLES[lesson]
-	var text: String = CUES[lesson]
+	var entry: Dictionary = PracticeLessons.TABLE[lesson]
+	header.text = "LEARN TO PLAY   %d / %d   ·   %s" % [
+		lesson + 1, PracticeLessons.TABLE.size(), PracticeLessons.GROUPS[int(entry["group"])]
+	]
+	title.text = ("✓  " if done.has(lesson) else "") + title_of(lesson)
+	var text: String = PracticeLessons.cue(entry)
 	if lesson == CHOOSE:
-		var target: Dictionary = CHOOSE_TARGETS[choose_step]
-		text += "\nThe drill asks for: %s   (%s)" % [target["name"], target["keys"]]
+		text += "\nThe drill asks for: %s" % CHOOSE_TARGETS[choose_step]["name"]
 	PadGlyphs.set_text(cue, text)
 	PadGlyphs.set_text(footer, "◀ ▶  Lesson     ▲  Repeat     ▼  All lessons")
 
@@ -198,9 +205,10 @@ func _set_status(text: String, color: Color = WARN) -> void:
 
 
 func open_list() -> void:
+	## The drill keeps running behind the list (operator 04/12/2026: "não
+	## deveria travar o game"); the D-pad is not used by the fight.
 	list_open = true
 	list_cursor = lesson
-	get_tree().paused = true
 	cue.visible = false
 	list_box.visible = true
 	_refresh_list()
@@ -210,7 +218,6 @@ func open_list() -> void:
 
 func close_list() -> void:
 	list_open = false
-	get_tree().paused = false
 	cue.visible = true
 	list_box.visible = false
 	_refresh_text()
@@ -225,11 +232,11 @@ func _refresh_list() -> void:
 	for child: Node in list_box.get_children():
 		list_box.remove_child(child)
 		child.queue_free()
-	for index: int in range(TITLES.size()):
-		var row: Label = _label(17, Color.WHITE, index == list_cursor)
+	for index: int in range(PracticeLessons.TABLE.size()):
+		var row: Label = _label(16, Color.WHITE, index == list_cursor)
 		row.autowrap_mode = TextServer.AUTOWRAP_OFF
 		var mark: String = "✓" if done.has(index) else "·"
-		row.text = "%s   %2d   %s" % [mark, index + 1, TITLES[index]]
+		row.text = "%s   %2d   %s" % [mark, index + 1, title_of(index)]
 		if index == list_cursor:
 			row.add_theme_color_override("font_color", ACCENT)
 		elif done.has(index):
@@ -283,7 +290,7 @@ func mark_done(index: int) -> void:
 	if save_path.is_empty():
 		return
 	var file: ConfigFile = ConfigFile.new()
-	file.set_value("learn_to_play", "done", done.keys())
+	file.set_value("learn_to_play", SAVE_KEY, done.keys())
 	file.save(save_path)
 
 
@@ -293,14 +300,14 @@ func _load_done() -> void:
 	var file: ConfigFile = ConfigFile.new()
 	if file.load(save_path) != OK:
 		return
-	for index: Variant in file.get_value("learn_to_play", "done", []):
+	for index: Variant in file.get_value("learn_to_play", SAVE_KEY, []):
 		if int(index) >= WALK and int(index) <= FREE:
 			done[int(index)] = true
 
 
 func _physics_process(delta: float) -> void:
 	if list_open or get_tree().paused:
-		return
+		return  # the list replaces the cue text; the arena itself keeps running
 	# The submission card sits below in the same corner: keep only the status.
 	var chase: bool = arena.submission_minigame.active
 	for part: Control in [header, title, cue, footer]:
@@ -310,6 +317,9 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	var state: String = arena.state_machine.current_state
+	if not arena.is_transitioning:
+		visited[state] = true
+	complete = reached_goal(state)
 	match lesson:
 		WALK:
 			complete = (
@@ -317,23 +327,10 @@ func _physics_process(delta: float) -> void:
 				and not arena.is_transitioning
 				and arena.fighter_a.global_position.distance_to(start_position) > 0.25
 			)
-		GRIP:
-			complete = state == "CLINCH_L_SCT"
 		SHOT:
 			complete = arena.bout_stats.count(0, "takedown_far") > 0
 			if state == "NEUTRAL" and not arena.is_transitioning:
-				var near: bool = arena.stand_dist_m <= GrapplingArena.SHOT_RANGE_M
-				_set_status(
-					(
-						"Distance %.1f m   %s"
-						% [arena.stand_dist_m, "Shoot now!" if near else "Step closer"]
-					),
-					DONE if near else WARN
-				)
-		PASS:
-			complete = state == "GROUND_NORTHSOUTHNORMAL"
-		EXIT:
-			complete = state == "NEUTRAL"
+				range_status("takedown")
 		SURVIVE:
 			complete = arena.contest != null and arena.contest.outcome == "escape"
 		BLOCK:
@@ -344,31 +341,14 @@ func _physics_process(delta: float) -> void:
 			complete = arena.bout_finished and not arena.winner_red
 		CHOOSE:
 			_practice_choose(delta)
-		PULL, RECOVER:
-			complete = state == "GROUND_OPENGUARDCLINCH" and arena.blue_track == "B"
 		STANDING_LEG:
 			complete = state == "SUBMIT_INSIDE_HEELHOOK"
 			if state == "NEUTRAL" and not arena.is_transitioning:
-				var ready: bool = arena.stand_dist_m >= 1.0 and arena.stand_dist_m <= 1.8
-				_set_status(
-					(
-						"Distance %.1f m   %s"
-						% [arena.stand_dist_m, "In range!" if ready else "Adjust with LS"]
-					),
-					DONE if ready else WARN
-				)
-		BACK:
-			complete = state == "CLINCH_BACK" and arena.blue_track == "A"
-		SWEEP:
-			complete = state == "GROUND_SIDECTRL" and arena.blue_track == "A"
+				range_status("sub_alt")
 		CHAIN:
 			complete = (
 				state == "SUBMIT_ARMBAR_GUARD" and arena.pending_from == "SUBMIT_TRIANGLE_GUARD"
 			)
-		POSTURE:
-			complete = state == "GROUND_OPENGUARDCLINCH" and arena.bout_stats.count(0, "blocks") > 0
-			if not complete:
-				_practice_block(state)
 	if complete:
 		mark_done(lesson)
 		_refresh_text()
@@ -377,7 +357,7 @@ func _physics_process(delta: float) -> void:
 	if arena.bout_finished:
 		_set_status(("You tapped." if arena.winner_red else "Bout over.") + "     ▲  Try again")
 	elif (
-		lesson in [SUBMIT, CHAIN, STANDING_LEG]
+		lesson in [SUBMIT, CHAIN, STANDING_LEG, FLYING_ARMBAR]
 		and arena.contest != null
 		and arena.contest.outcome == "escape"
 	):
@@ -405,7 +385,8 @@ func _practice_choose(delta: float) -> void:
 			return
 		_set_status("Correct: %s.   Next one coming…" % target["name"], DONE)
 	else:
-		_set_status("That one is not the %s.   Use %s." % [target["name"], target["keys"]])
+		var keys: String = PracticeLessons.keys_for(PracticeLessons.TABLE[CHOOSE], {"slot": target["slot"]})
+		_set_status("That one is not the %s.   Use %s." % [target["name"], keys])
 	_choose_wait = 1.6
 
 
@@ -414,13 +395,12 @@ func _practice_block(state: String) -> void:
 		if arena.transition_by_red:
 			_set_status("R2   Now!")
 		return
-	var posture: bool = lesson == POSTURE
-	if state != ("GROUND_OPENGUARDCLINCH" if posture else "NEUTRAL"):
+	if state != "NEUTRAL":
 		if elapsed > 3.5:
 			select(lesson)
 		else:
 			_set_status("Red got through. Watch for the next attempt.")
 	elif elapsed >= 2.0:
 		_set_status("Get ready…")
-		arena.trigger_red_action("minor" if posture else "takedown")
+		arena.trigger_red_action("takedown")
 		elapsed = 0.0

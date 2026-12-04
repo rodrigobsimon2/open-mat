@@ -24,6 +24,7 @@ static func install(
 	IbjjfBackgroundBouts.create(hall)  # simulated bouts on the neighbouring mats
 	OctagonBoundary.apothem_m = IbjjfAreaExit.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M
 	OctagonBoundary.diagonal_scale = OctagonBoundary.SQUARE_DIAGONAL_SCALE
+	IbjjfAreaExit.use_area(IbjjfAreaExit.EXIT_REACH_M, false)  # back to the square after an Opens bout
 	# Flat floor: the camera may stand over the band past the hard limit.
 	OctagonBoundary.camera_room_m = CAMERA_ROOM_M
 	OctagonBoundary.camera_over_ramps = false

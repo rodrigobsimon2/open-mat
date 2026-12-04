@@ -9,12 +9,12 @@ static func moves(arena: GrapplingArena) -> String:
 	var hints: PackedStringArray = PackedStringArray()
 	if arena.submission_minigame.active:
 		if arena.contest != null and arena.contest.player_is_attacker:
-			return "RS: full push catches the red arc, a light push stays on it. L3 releases.\n" + "\n".join(ArenaHints.for_state(arena.routes_for(cur), cur == "NEUTRAL"))
+			return "RS: full push catches the red arc, a light push stays on it.\n" + "\n".join(ArenaHints.for_state(arena.routes_for(cur), cur))
 		return "Submission defense   •   RS: steer your blue arc away from the red arc."
-	if cur == "NEUTRAL":
-		hints.append("  • [Left Stick (LS)] Move freely around the arena")
-	hints.append_array(ArenaHints.for_state(arena.routes_for(cur), cur == "NEUTRAL"))
-	hints.append("  • [R2 during Red's transition] Defend the Pass / Sprawl on a Takedown")
+	if ControlScheme.upright(cur):
+		hints.append("  • [LS] Walk")
+	hints.append_array(ArenaHints.for_state(arena.routes_for(cur), cur))
+	hints.append("  • [R2] Defend, as Red starts a move")
 	return (
 		"Position: %s\n\nAvailable moves (DualSense):\n%s"
 		% [role_title(cur, arena.blue_track), "\n".join(hints)]

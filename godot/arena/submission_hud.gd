@@ -16,6 +16,13 @@ var progress: ProgressBar
 var instructions: RichTextLabel
 var title: Label
 var state_tag: Label
+## The player's SubmissionProfile, as three readouts under the meter.
+var factors: Array[Label] = []
+const FACTOR_TOP: float = 354.0
+const FACTOR_NAMES: PackedStringArray = ["SPEED", "POWER", "EFFORT"]
+const BETTER: Color = Color(0.45, 0.90, 0.55)
+const WORSE: Color = Color(1.0, 0.55, 0.45)
+const EVEN: Color = Color(0.82, 0.83, 0.86)
 
 
 func configure(octagon: SubmissionOctagon) -> void:
@@ -24,7 +31,7 @@ func configure(octagon: SubmissionOctagon) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	position = Vector2(get_viewport_rect().size.x - 360.0, 110.0)
-	size = Vector2(340.0, 440.0)
+	size = Vector2(340.0, 474.0)
 	var header: BroadcastPanel = BroadcastPanel.new()
 	header.stripe = BroadcastStyle.RED
 	header.shade = BroadcastStyle.RED_SHADE
@@ -50,15 +57,40 @@ func configure(octagon: SubmissionOctagon) -> void:
 	add_child(status)
 	instructions = PadGlyphs.rich("", 15, Color.WHITE, BroadcastStyle.font(false))
 	instructions.fit_content = false
-	instructions.position = Vector2(14.0, 354.0)
+	instructions.position = Vector2(14.0, 388.0)
 	instructions.size = Vector2(312.0, 84.0)
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(instructions)
+	for index: int in range(FACTOR_NAMES.size()):
+		var readout: Label = BroadcastStyle.label("", 15, EVEN, true)
+		readout.position = Vector2(14.0 + index * 104.0, FACTOR_TOP)
+		readout.size = Vector2(104.0, 26.0)
+		add_child(readout)
+		factors.append(readout)
 	progress = ProgressBar.new()  # value holder for tests; drawn by _draw_meter
 	progress.max_value = 200.0
 	progress.visible = false
 	add_child(progress)
 	visible = false
+
+
+static func factor_color(value: float, higher_is_better: bool) -> Color:
+	## Green when the factor helps the player, red when it hurts (3% dead band).
+	if absf(value - 1.0) < 0.03:
+		return EVEN
+	return BETTER if (value > 1.0) == higher_is_better else WORSE
+
+
+func show_factors(profile: SubmissionProfile, cost_per_second: float) -> void:
+	## What the player's ratings, stamina and traits are doing to this chase:
+	## arc speed and meter speed in percent, stamina spent per second.
+	## Example: hud.show_factors(contest.player_profile(), contest.player_cost())
+	var values: Array[float] = [profile.cursor, profile.power, profile.effort]
+	for index: int in range(factors.size()):
+		factors[index].add_theme_color_override("font_color", factor_color(values[index], index < 2))
+	factors[0].text = "SPEED %d%%" % roundi(profile.cursor * 100.0)
+	factors[1].text = "POWER %d%%" % roundi(profile.power * 100.0)
+	factors[2].text = "EFFORT %.1f/s" % cost_per_second
 
 
 func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> void:

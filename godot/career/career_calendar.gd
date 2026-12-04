@@ -7,7 +7,10 @@ extends RefCounted
 ##   weeks offer two: one event per week, the athlete picks (CareerSession);
 ## - IBJJF No-Gi Grand Slams (FloGrappling, 4 stars): Euros (M2), Brasileiro
 ##   (M5), Pan (M9); Worlds (M12, 7 stars);
-## - UFC BJJ main cards (even months): invite only or under contract.
+## - UFC BJJ main cards (even months): under contract, or by invitation
+##   (CareerUfcInvite: submission wins, events fought and hype);
+## - UFC BJJ Opens (odd months, docs/regras_ufc_bjj_opens.md): open entry on
+##   the arena floor, points with negatives, submission-only final;
 ## ADCC Trials use the existing career cycle. Dates, cities and entry fees are
 ## simulated, and the calendar only displays playable events.
 ## Example: CareerCalendar.events_in(2026, 3)[0].name -> "IBJJF RIO NO-GI OPEN"
@@ -75,6 +78,8 @@ static func events_in(year: int, month: int) -> Array[CareerEvent]:
 		events.append(adcc)
 	if month % 2 == 0:
 		events.append(_card(year, month))  # UFC BJJ fight night, even months
+	else:
+		events.append(_ufc_open(year, month))  # UFC BJJ Opens, odd months
 	events = events.filter(func(event: CareerEvent) -> bool: return event.org in ENABLED_ORGS)
 	events.sort_custom(func(a: CareerEvent, b: CareerEvent) -> bool: return a.week < b.week)
 	return events
@@ -156,12 +161,12 @@ static func _grand_slam(year: int, month: int) -> CareerEvent:
 static func _ufc_open(year: int, month: int) -> CareerEvent:
 	var event: CareerEvent = _base("ufcopen", "UFC BJJ", year, month)
 	event.city = UFC_OPEN_CITIES[(month - 1) % UFC_OPEN_CITIES.size()]
-	event.name = "UFC BJJ %s OPEN" % event.city.to_upper()
-	event.week = 4
-	event.ruleset = "ufc_bjj"
+	event.name = "UFC BJJ OPENS %s" % event.city.to_upper()
+	event.week = 3
+	event.ruleset = BoutRules.UFC_OPENS
 	event.stream = "ufc_fight_pass"
 	event.fee = 120
-	event.rules_text = "3 × 5:00 · 10-POINT MUST · BOWL ARENA"
+	event.rules_text = "6:00 · POINTS + NEGATIVES · FINAL: SUB ONLY + 4:00 OT"
 	return event
 
 

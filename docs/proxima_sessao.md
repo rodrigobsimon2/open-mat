@@ -1,3 +1,78 @@
+# Retomada — terceira rodada: passos no clinch, double leg em três clips, meia-lua (04/12/2026)
+
+Retorno do operador sobre a rodada de 03/12: controles "super intuitivos" e
+quedas de judô "perfeitas". Corrigido nesta rodada, **falta validar no Windows**:
+
+- **Clinch:** LS toca os passos em dupla do original (`x020`–`x033`), os pés
+  andam. Conferir os quatro sentidos e o encadeamento.
+- **Double leg:** `40000_00` (até o quadro 28) → `FC000_00` → `FC010_00`, na
+  guarda fechada. Conferir se lê como entrada nas pernas e o recuo quando o
+  tiro sai de perto.
+- **Distância:** meia-lua de três segmentos sob os pés do jogador
+  (clinch · double leg · kani basami). Prompts de comando na tela removidos.
+- **Kani basami:** novo nome da entrada antes chamada Imanari roll.
+- **Lista de aulas:** não pausa mais o jogo.
+- **Finalização:** roçar não conta mais (menos de 20% de sobreposição: sem
+  barra para o atacante, defensor recupera a 50%). Conferir se finalizar não
+  ficou difícil demais. O alvo encolher ficou para depois, por decisão do
+  operador. [finalizacoes.md](finalizacoes.md#roçar-não-conta-04122026).
+  [controles.md](controles.md).
+
+---
+
+# Retomada — controles refeitos, double leg pelas pernas, judô, aulas e convite do UFC BJJ (03/12/2026, noite)
+
+Segunda rodada do dia, sobre o retorno do operador. Tudo passou nos testes
+headless e **falta validação visual no Windows**:
+
+- **Controles:** um esquema só (`ControlScheme`): RS muda de posição, L2 + RS
+  derruba, L1 + botão finaliza, ○ solta, RS ↓ puxa guarda, □ / △ pegam em pé.
+  Prompts sempre na tela (`MovePromptHud`). Conferir se quatro direções bastam e
+  se os prompts não poluem. [controles.md](controles.md#esquema-de-controles-refeito-em-03122026).
+- **Double leg:** `40000_00` → `FC300_00` (pelas pernas, termina na meia-guarda
+  com a cabeça controlada). Conferir a emenda do tiro solo com o `FC300`.
+- **Judô:** o-goshi e ouchi gari no over-under, osoto gari no collar tie, tani
+  otoshi pelas costas. Nomes vindos da cinemática: conferir se parecem o que o
+  rótulo diz. Sobram exportados sem rota: `12103`, `12111`, `13100`, `13101`,
+  `11700`, `11701`, `FD002`.
+- **Snapdown:** não existe no original; rota e aula removidas.
+- **Clinch:** LS anda com a dupla. Os pés não andam (sem clip original de
+  passada em clinch identificado).
+- **Distância:** três barrinhas sob os pés de Red no lugar do painel e do arco.
+- **Learn to Play:** 27 aulas em quatro blocos, com raspagem de meia, fuga da
+  montada, inversão da tartaruga e fuga das costas. Crucifixo fora do jogo.
+- **Carreira:** UFC BJJ Opens nos meses ímpares; convite para o Fight Night com
+  3 finalizações, 3 eventos e 1000 de hype (protótipo).
+  [regras_ufc_bjj_opens.md](regras_ufc_bjj_opens.md#carreira-03122026).
+- Pendências: `grappling_arena.gd` está com 1.200 linhas (limite do guia: 500);
+  a suíte completa `./tools/test` ainda não rodou de uma vez só.
+
+---
+
+# Retomada — entradas em pé, medidor, perfil de finalização, UFC BJJ Opens e Learn to Play (03/12/2026)
+
+Tudo abaixo passou nos testes headless e **falta validação visual no Windows**:
+
+- **Double leg e Imanari roll:** agora tocam a entrada solo original antes do
+  clip em dupla (`40000_00` → `61200_00`; `59000_10` → `59000_00`). Conferir se
+  o tiro sai em pé sem corte e se a emenda no quadro 22 / 20 não dá tranco.
+  [controles.md](controles.md#medidor-de-distância-03122026).
+- **Medidor de distância:** três faixas no canto inferior esquerdo e arco no
+  tatame. Conferir leitura, posição e se o bônus de 4 quadros se sente.
+- **Finalização:** `SubmissionProfile` (SPEED, POWER, EFFORT, GRIP) sobre a
+  disputa de antes. Conferir se cansaço, força e posição se sentem sem tornar
+  impossível. [finalizacoes.md](finalizacoes.md#perfil-da-disputa-03122026).
+- **UFC BJJ Opens:** quinto cartão do EVENTS SHOWCASE (△ = final de ouro).
+  Conferir cenário, luz e o octógono de 8 m. Falta: imagem do cartão, HUD
+  próprio, carreira. [regras_ufc_bjj_opens.md](regras_ufc_bjj_opens.md).
+- **Learn to Play:** 28 aulas (11 novas), cada uma abre com corte em tela preta
+  no centro da arena. Conferir os botões escritos nas aulas novas. Quedas de
+  judô: não identifiquei quais clips do original são arremessos de quadril;
+  candidatos ainda não exportados: `12110`–`12113` (over-under) e
+  `13100`–`13102`, `13130` (pelas costas).
+
+---
+
 # Retomada — Learn to Play, queda e finalização (03/12/2026)
 
 Abrir Learn to Play e validar no DualSense: o cartão compacto no canto superior

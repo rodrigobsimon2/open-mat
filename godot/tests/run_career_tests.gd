@@ -351,8 +351,10 @@ func _test_calendar() -> void:
 	var march: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in(2026, 3)
 	var open: CareerCalendar.CareerEvent = _find(march, "IBJJF")
 	_expect(open != null and open.stars == 1 and open.stream == "youtube" and open.ruleset == "ibjjf_open", "monthly IBJJF Open on YouTube")
-	# Operator 29/11/2026 (career UI v2): UFC BJJ Opens are out; ONE left on 03/12/2026.
-	_expect(_find(march, "UFC BJJ") == null and CareerCalendar._ufc_open(2026, 3) != null, "no UFC BJJ Open on the calendar; builder kept")
+	# Operator 03/12/2026: the UFC BJJ Opens are in the career (odd months).
+	var opens: CareerCalendar.CareerEvent = _find(march, "UFC BJJ")
+	_expect(opens != null and opens.ruleset == BoutRules.UFC_OPENS and not opens.invite_only, "UFC BJJ Opens on the calendar with its own rules")
+	_expect(BoutRules.named(opens.ruleset).venue == BoutRules.VENUE_UFC_OPENS, "the Opens are fought on the arena floor")
 	var euros: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 2), "IBJJF")
 	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 2 (4 stars, Flo)")
 	var worlds: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 12), "IBJJF")
@@ -363,7 +365,7 @@ func _test_calendar() -> void:
 	_expect(CareerCalendar._adcc(2026, 8) != null, "ADCC Worlds builder kept")
 	for month: int in range(1, 13):
 		var card: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, month), "UFC BJJ")
-		_expect((card != null) == (month % 2 == 0), "UFC BJJ fight night in even months only (%d)" % month)
+		_expect(card != null and card.invite_only == (month % 2 == 0), "UFC BJJ: fight night in even months, Opens in odd ones (%d)" % month)
 	_expect(not CareerCatalog.ORGS.has("ONE") and not "ONE" in CareerCalendar.ENABLED_ORGS, "ONE Championship is out of the game")
 	_expect(CareerCalendar.art_path(open).ends_with("ibjjf_open.png") and CareerCalendar.art_path(euros).ends_with("ibjjf_euros.png"), "IBJJF events carry the operator's banners")
 	_expect(CareerCalendar.art_path(worlds).ends_with("ibjjf_worlds.png") and CareerCalendar.art_path(CareerCalendar._card(2026, 4)).is_empty(), "Worlds banner; none for UFC BJJ")
@@ -383,7 +385,9 @@ func _test_registration() -> void:
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 4):
 		if event.invite_only:
 			ufc_card = event
-	_expect(session.register_block_reason(ufc_card) == "INVITE ONLY", "UFC BJJ card is invite only")
+	_expect(session.register_block_reason(ufc_card).begins_with("INVITE ONLY"), "UFC BJJ card is invite only")
+	_expect("3 SUB WINS (0)" in session.register_block_reason(ufc_card), "the card says what earns the invitation: %s" % session.register_block_reason(ufc_card))
+	_test_ufc_invitation(session, ufc_card)
 	session.state.active_contract = CareerMedia.UFC_OFFER.duplicate()
 	_expect(session.register_block_reason(ufc_card) == "", "under UFC BJJ contract the card opens")
 	_expect(session.register_block_reason(CareerCalendar._adcc(2026, 8)) == "LOCKED BY CONTRACT", "exclusive UFC contract blocks Worlds registration")
@@ -532,6 +536,48 @@ func _test_media() -> void:
 	CareerMedia.sign_contract(state, offers[0])
 	_expect(CareerMedia.blocked_orgs(state) == PackedStringArray(["ADCC"]), "the UFC BJJ contract blocks ADCC Opens and Trials")
 	_expect(CareerMedia.enabled_only(PackedStringArray(["ADCC", "UFC BJJ"])) == PackedStringArray(["ADCC", "UFC BJJ"]), "enabled_only keeps the calendar's organizations")
+
+
+func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEvent) -> void:
+	## Operator 03/12/2026: submission wins + events fought + hype earn an
+	## invitation to a UFC BJJ card.
+	var state: CareerState = CareerState.new_career()
+	state.month = 2
+	state.week = 1
+	state.career_subs = CareerUfcInvite.SUB_WINS
+	state.fought_events = PackedStringArray(["a", "b", "c"])
+	state.hype = CareerUfcInvite.HYPE - 1
+	CareerUfcInvite.weekly_check(state)
+	_expect(state.invites.is_empty() and not CareerUfcInvite.met(state), "one mark short: no invitation")
+	state.hype = CareerUfcInvite.HYPE
+	_expect(CareerUfcInvite.next_card(state).id == "ufccard_2026_2", "the next card is this month's while it is still ahead")
+	CareerUfcInvite.weekly_check(state)
+	CareerUfcInvite.weekly_check(state)
+	_expect(state.invites.size() == 1 and str(state.invites[0]["kind"]) == CareerUfcInvite.KIND, "the three marks bring one invitation")
+	var hype: int = state.hype
+	CareerMedia.resolve_invite(state, str(state.invites[0]["id"]), true)
+	_expect(CareerUfcInvite.invited(state, "ufccard_2026_2") and state.hype == hype + 250, "accepting opens that card and raises hype")
+	CareerUfcInvite.weekly_check(state)
+	_expect(state.invites.is_empty(), "a card is offered only once")
+	state.week = 4
+	_expect(CareerUfcInvite.next_card(state).id == "ufccard_2026_4", "in the card's own week the next one is two months on")
+	var saved: CareerState = session.state
+	session.state = state
+	state.week = 1
+	state.cash = 5000
+	var booked: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufccard_2026_2")
+	_expect(not session.register_block_reason(booked).begins_with("INVITE ONLY"), "the invited athlete may register: '%s'" % session.register_block_reason(booked))
+	_expect(session.register_block_reason(CareerCalendar.event_by_id("ufccard_2026_4")).begins_with("INVITE ONLY"), "other cards stay closed")
+	session.state = saved
+	var declined: CareerState = CareerState.new_career()
+	declined.career_subs = 5
+	declined.fought_events = PackedStringArray(["a", "b", "c"])
+	declined.hype = 2000
+	CareerUfcInvite.weekly_check(declined)
+	CareerMedia.resolve_invite(declined, str(declined.invites[0]["id"]), false)
+	_expect(declined.ufc_invites.is_empty(), "declining keeps the card closed")
+	var restored: CareerState = CareerState.from_dict(state.to_dict())
+	_expect(restored.career_subs == state.career_subs and restored.ufc_invites == state.ufc_invites, "invitation state survives a save")
 
 
 func _test_save_roundtrip() -> void:
@@ -1251,7 +1297,7 @@ func _test_screen_polish() -> void:
 	var slam_mark: Control = CareerStyle.event_mark(slam, Vector2(100.0, 100.0))
 	_expect(slam_mark != null and CareerCalendar.art_path(slam).ends_with("ibjjf_pans.png"), "Pan uses its own banner")
 	slam_mark.free()
-	_expect(EventShowcase.EVENTS.size() == 4 and EventShowcase.EVENTS[3]["ruleset"] == BoutRules.ADCC_WORLDS and EventShowcase.EVENTS[2]["ruleset"] == BoutRules.ADCC_OPEN and str(EventShowcase.EVENTS[0]["ruleset"]) == "ufc_bjj" and str(EventShowcase.EVENTS[1]["ruleset"]) == "ibjjf_open", "showcase: UFC BJJ, IBJJF Open and ADCC Open")
+	_expect(EventShowcase.EVENTS.size() == 5 and EventShowcase.EVENTS[4]["ruleset"] == BoutRules.UFC_OPENS and EventShowcase.EVENTS[3]["ruleset"] == BoutRules.ADCC_WORLDS and EventShowcase.EVENTS[2]["ruleset"] == BoutRules.ADCC_OPEN and str(EventShowcase.EVENTS[0]["ruleset"]) == "ufc_bjj" and str(EventShowcase.EVENTS[1]["ruleset"]) == "ibjjf_open", "showcase: UFC BJJ, IBJJF Open, ADCC Open, ADCC Worlds and UFC BJJ Opens")
 	_expect(ResourceLoader.exists(EventShowcase.venue_art("ufc_bjj")), "bowl picture imported")
 	var picker: EventShowcase = EventShowcase.new()
 	root.add_child(picker)

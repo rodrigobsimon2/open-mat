@@ -16,6 +16,11 @@ extends RefCounted
 ## scoring with points / advantages / penalties (IbjjfScoring), heel hooks
 ## legal, square mat in a convention hall. Opens stream on YouTube, Grand
 ## Slams on FloGrappling.
+## UFC BJJ Opens ("UFC BJJ Opens Rulebook" V4, docs/regras_ufc_bjj_opens.md,
+## operator 03/12/2026): open tournaments on octagons drawn on white mats on
+## an arena floor. Adult black belt: one 6-min round with positive and
+## negative points (OpensMatch); the gold medal final is 6 min submission-only
+## (negative points only), 1 min rest and a 4-min overtime with points.
 ## Example: var rules := BoutRules.named("ufc_bjj_title"); rules.round_seconds -> 300.0
 
 ## Game clock speed of every ruleset: 2.5x since 27/11/2026, 4x since
@@ -81,7 +86,46 @@ const RULESETS: Dictionary = {
 		"event_art": "res://assets/career/events/ibjjf_pans.png",
 		"mat_label": "MAT 08",
 	},
+	"ufc_bjj_opens":
+	{
+		"title": "UFC BJJ Opens",
+		"rounds": 1,
+		"round_seconds": 360.0,
+		"rest_seconds": 0.0,
+		"judges": 0,
+		"scoring": "points",
+		"points_board": POINTS_BOARD_OPENS,
+		"open_scoring": true,
+		"clock_scale": GAME_CLOCK_SCALE,
+		"venue": "ufc_opens_floor",
+		"broadcast": "ufc_fight_pass",
+		"event_title": "UFC BJJ OPENS · BLACK BELT ADULT",
+		"mat_label": "OCTAGON 2",
+	},
+	"ufc_bjj_opens_final":
+	{
+		"title": "UFC BJJ Opens — Gold Medal Final",
+		"rounds": 1,
+		"round_seconds": 360.0,
+		"rest_seconds": 0.0,
+		"judges": 0,
+		"scoring": "points",
+		"points_board": POINTS_BOARD_OPENS,
+		"submission_only_regulation": true,
+		"championship_seconds": 240.0,
+		"championship_rest_seconds": 60.0,
+		"open_scoring": true,
+		"clock_scale": GAME_CLOCK_SCALE,
+		"venue": "ufc_opens_floor",
+		"broadcast": "ufc_fight_pass",
+		"event_title": "UFC BJJ OPENS · GOLD MEDAL FINAL",
+		"mat_label": "OCTAGON 2",
+	},
 }
+const POINTS_BOARD_OPENS: String = "ufc_opens"
+const UFC_OPENS: String = "ufc_bjj_opens"
+const UFC_OPENS_FINAL: String = "ufc_bjj_opens_final"
+const VENUE_UFC_OPENS: String = "ufc_opens_floor"
 const VENUE_BOWL: String = "bowl"
 const VENUE_IBJJF_MAT: String = "ibjjf_mat"
 const VENUE_ADCC_MAT: String = "adcc_mat"
@@ -109,6 +153,11 @@ var scoring: String = "ten_point_must"
 ## Closed scoring (UFC BJJ, like MMA): judges' cards stay hidden until the decision.
 var open_scoring: bool = false
 var championship: bool = false
+## Which points board a "points" ruleset keeps ("" = IBJJF, POINTS_BOARD_OPENS).
+var points_board: String = ""
+## Opens gold medal final: no positive points in regulation; if nobody taps,
+## championship_rest_seconds of rest and championship_seconds of overtime.
+var submission_only_regulation: bool = false
 var championship_seconds: float = 0.0
 var championship_rest_seconds: float = 0.0
 ## Game clock speed: the official 5:00 shows, but runs GAME_CLOCK_SCALE faster,
@@ -131,6 +180,11 @@ func uses_points() -> bool:
 
 func is_adcc() -> bool:
 	return scoring == "adcc"
+
+
+func is_opens() -> bool:
+	## UFC BJJ Opens board: positive and negative points, no advantages.
+	return points_board == POINTS_BOARD_OPENS
 
 
 static func _adcc(ruleset: String) -> BoutRules:
@@ -181,6 +235,8 @@ static func named(ruleset: String) -> BoutRules:
 	rules.scoring = str(data["scoring"])
 	rules.open_scoring = bool(data.get("open_scoring", false))
 	rules.championship = bool(data.get("championship", false))
+	rules.points_board = str(data.get("points_board", ""))
+	rules.submission_only_regulation = bool(data.get("submission_only_regulation", false))
 	rules.championship_seconds = float(data.get("championship_seconds", 0.0))
 	rules.championship_rest_seconds = float(data.get("championship_rest_seconds", 0.0))
 	rules.clock_scale = float(data.get("clock_scale", 1.0))

@@ -25,6 +25,8 @@ const KIND_TITLES: Dictionary = {
 	"penalties": "fewer penalties",
 	"referee": "referee decision",
 	"dq": "disqualification",
+	"last_point": "last point scored",
+	"last_negative": "opponent's most recent negative point",
 }
 
 var arena: GrapplingArena
@@ -74,7 +76,7 @@ func reset() -> void:
 		totals.append(PackedInt32Array([0, 0]))
 	round_cards.clear()
 	result = {}
-	points = IbjjfMatch.new() if rules.uses_points() else null
+	points = OpensMatch.for_rules(rules) if rules.uses_points() else null
 	adcc = AdccMatch.new() if rules.is_adcc() else null
 	if adcc != null and rules.opening_negatives:
 		adcc.set_stage(AdccMatch.Stage.NEGATIVES_ONLY)
@@ -123,6 +125,8 @@ func advance(delta: float) -> void:
 			_start_round(round_number + 1, rules.round_seconds, Phase.ROUND)
 		Phase.CHAMPIONSHIP_REST:
 			_start_round(round_number + 1, rules.championship_seconds, Phase.CHAMPIONSHIP)
+			if points is OpensMatch:
+				(points as OpensMatch).open_scoring_period()
 		Phase.CHAMPIONSHIP:
 			_end_championship()
 
@@ -182,9 +186,11 @@ func _rest(seconds: float, next: Phase) -> void:
 
 
 func _end_round() -> void:
+	if points != null and rules.submission_only_regulation:
+		_rest(rules.championship_rest_seconds, Phase.CHAMPIONSHIP_REST)  # nobody tapped: overtime
+		return
 	if points != null:
-		var verdict_points: Dictionary = points.decision()
-		_finish(int(verdict_points["winner"]), str(verdict_points["kind"]))
+		_finish_on_points()
 		return
 	var cards: Array[PackedInt32Array] = []
 	for judge: int in range(rules.judges):
@@ -205,8 +211,17 @@ func _end_round() -> void:
 	_finish(int(verdict["winner"]), str(verdict["kind"]))
 
 
+func _finish_on_points() -> void:
+	var verdict: Dictionary = points.decision()
+	_finish(int(verdict["winner"]), str(verdict["kind"]))
+
+
 func _end_championship() -> void:
-	## Judges pick the winner solely on the championship round.
+	## Judges pick the winner solely on the championship round; an Opens final
+	## ends on the points of its overtime.
+	if points != null:
+		_finish_on_points()
+		return
 	var votes: PackedInt32Array = PackedInt32Array([0, 0])
 	for judge: int in range(rules.judges):
 		var pick: int = RoundJudging.round_winner(
@@ -263,7 +278,7 @@ func _observe(delta: float) -> void:
 			_credit_action(_previous_state, state, _previous_blue_top, blue_top)
 		if dominant_control(state) and not arena.is_transitioning:
 			stats[0 if blue_top else 1].control_seconds += delta
-	if points == null and adcc == null:
+	if adcc == null and (points == null or points is OpensMatch):
 		_watch_guard_pull(state, delta)
 	if not arena.is_transitioning:
 		_previous_state = state
@@ -295,7 +310,9 @@ func _watch_guard_pull(state: String, delta: float) -> void:
 	_puller = -1
 	cautions[who] += 1
 	var name: String = "BLUE" if who == 0 else "RED"
-	if cautions[who] > 1:
+	if cautions[who] > 1 and points is OpensMatch:
+		(points as OpensMatch).negative_point(who, "ILLEGAL GUARD PULL")
+	elif cautions[who] > 1:
 		stats[who].deductions += 1
 		arena.last_defense_msg = "POINT DEDUCTED · %s PULLED GUARD WITHOUT ACTION" % name
 	else:
@@ -394,6 +411,8 @@ func result_text() -> String:
 func _totals_text() -> String:
 	if adcc != null:
 		return "%d–%d PTS" % [adcc.cards[0].net(), adcc.cards[1].net()]
+	if points is OpensMatch:
+		return "%d-%d PTS" % [points.cards[0].points, points.cards[1].points]
 	if points != null:
 		var blue: IbjjfScoring.Card = points.cards[0]
 		var red: IbjjfScoring.Card = points.cards[1]

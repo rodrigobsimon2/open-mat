@@ -16,6 +16,10 @@ func _init() -> void:
 	_test_ring_geometry()
 	_test_tip_contact()
 	_test_tilt_and_balance()
+	_test_profile()
+	_test_profile_traits()
+	_test_profile_in_the_chase()
+	_test_graze_does_not_hold()
 	print("Godot submission tests: %d passed, %d failed" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -235,6 +239,126 @@ func _chase(attack: bool, guided: bool, tilt: float, cpu_level: float) -> String
 	return result
 
 
+func _rated(strength: float = 50.0, explosion: float = 50.0, fight_iq: float = 50.0) -> GrapplingAttributes:
+	var result: GrapplingAttributes = GrapplingAttributes.new()
+	result.strength = strength
+	result.fight_iq = fight_iq
+	result.ratings = {"explosion": explosion}
+	return result
+
+
+func _test_profile() -> void:
+	## Operator 03/12/2026: attributes, current energy and abilities change the
+	## cursor speed, the cost and the speed of the progress bar.
+	var even: GrapplingAttributes = _rated()
+	var fresh: StaminaPool = StaminaPool.new()
+	var neutral: SubmissionProfile = SubmissionProfile.build(even, even, fresh, true)
+	for value: float in [neutral.cursor, neutral.power, neutral.effort, neutral.grip]:
+		_expect(is_equal_approx(value, 1.0), "even ratings at full stamina keep the original chase, got %.3f" % value)
+	_expect(SubmissionProfile.build(_rated(50.0, 90.0), even, fresh, true).cursor > 1.1, "explosion turns the arc faster")
+	_expect(SubmissionProfile.build(_rated(50.0, 50.0, 90.0), even, fresh, false).cursor > 1.05, "fight IQ turns the arc faster")
+	var worn: StaminaPool = StaminaPool.new()
+	worn.apply_drain(100.0, 0.6)
+	worn.current = worn.current_max
+	_expect(worn.current_max < 60.0 and SubmissionProfile.build(even, even, worn, true).cursor < 0.92, "a worn-out ceiling slows the arc even with the bar refilled")
+	var strong: SubmissionProfile = SubmissionProfile.build(_rated(90.0), even, fresh, true)
+	var weak: SubmissionProfile = SubmissionProfile.build(even, _rated(90.0), fresh, false)
+	_expect(strong.power > 1.1 and weak.power < 0.9, "the stronger fighter moves the meter faster, the weaker one slower")
+	_expect(is_equal_approx(strong.effort, 1.0) and weak.effort > 1.15, "fighting a stronger rival costs more stamina")
+	_expect(strong.grip < 1.0 and SubmissionProfile.build(_rated(10.0), even, fresh, true).grip > 1.0, "strength keeps the lock from narrowing")
+	var empty: StaminaPool = StaminaPool.new()
+	empty.current = 5.0
+	var spent: SubmissionProfile = SubmissionProfile.build(even, even, empty, true)
+	_expect(spent.power < 0.7 and spent.grip > 1.2, "with no gas the squeeze is weak and the lock slips")
+	var back: SubmissionProfile = SubmissionProfile.build(even, even, fresh, true, RouteTags.SUB_CHOKE, "GROUND_BACKMOUNTNORMAL")
+	var half: SubmissionProfile = SubmissionProfile.build(even, even, fresh, true, RouteTags.SUB_ARM, "GROUND_HALFGUARD")
+	_expect(back.power > half.power and is_equal_approx(half.power, 1.0), "a hold from the back squeezes harder than one from half guard")
+	_expect(is_equal_approx(SubmissionProfile.build(even, even, fresh, false, RouteTags.SUB_CHOKE, "GROUND_BACKMOUNTNORMAL").power, 1.0), "the position only helps the attacker")
+	_expect(SubmissionProfile.push_cost(0.0, 0.0) < SubmissionProfile.push_cost(1.0, 0.0), "a full push costs more than holding still")
+	_expect(SubmissionProfile.push_cost(1.0, 10.0) > SubmissionProfile.push_cost(1.0, 0.0), "a long hold tires")
+	_expect(is_equal_approx(SubmissionProfile.push_cost(1.0, 60.0), SubmissionProfile.push_cost(1.0, 600.0)), "the hold fatigue is capped")
+
+
+func _test_profile_traits() -> void:
+	var even: GrapplingAttributes = _rated()
+	var fresh: StaminaPool = StaminaPool.new()
+	var hunter: GrapplingAttributes = _rated()
+	hunter.traits = {"arm_hunter": 3, "finisher": 3}
+	var on_arm: SubmissionProfile = SubmissionProfile.build(hunter, even, fresh, true, RouteTags.SUB_ARM)
+	var on_leg: SubmissionProfile = SubmissionProfile.build(hunter, even, fresh, true, RouteTags.SUB_LEG)
+	_expect(on_arm.cursor > 1.05 and on_arm.power > 1.05, "ARM HUNTER speeds the arc and the meter on arm locks")
+	_expect(is_equal_approx(on_leg.cursor, 1.0) and is_equal_approx(on_leg.power, 1.0), "ARM HUNTER does nothing on a leg lock")
+	_expect(on_arm.grip < 0.9 and on_leg.grip < 0.9, "FINISHER keeps any lock from narrowing")
+	var iron: GrapplingAttributes = _rated()
+	iron.traits = {"iron_defense": 1}
+	var gold: GrapplingAttributes = _rated()
+	gold.traits = {"iron_defense": 3}
+	var bronze: SubmissionProfile = SubmissionProfile.build(iron, even, fresh, false, RouteTags.SUB_CHOKE)
+	var best: SubmissionProfile = SubmissionProfile.build(gold, even, fresh, false, RouteTags.SUB_CHOKE)
+	_expect(bronze.power > 1.0 and best.power > bronze.power, "IRON DEFENSE grows with its level")
+	_expect(is_equal_approx(SubmissionProfile.build(gold, even, fresh, true, RouteTags.SUB_CHOKE).power, 1.0), "IRON DEFENSE does not help attacking")
+	var clutch: GrapplingAttributes = _rated()
+	clutch.traits = {"clutch": 3}
+	_expect(is_equal_approx(SubmissionProfile.build(clutch, even, fresh, true).cursor, 1.0), "CLUTCH waits for the last minute behind")
+	clutch.clutch_active = true
+	_expect(SubmissionProfile.build(clutch, even, fresh, true).cursor > 1.04, "CLUTCH lifts the chase while active")
+
+
+func _frames_until(chase: SubmissionContest, attack: bool, tilt: float) -> int:
+	## Frames the same 12-frame-late player needs to end the chase his way
+	## (9999 when the chase ends the other way or not at all).
+	chase.begin(attack)
+	var seen: Array[float] = []
+	for frame: int in range(3600):
+		var model: SubmissionOctagon = chase.octagon
+		seen.append(model.defender_angle_deg if attack else model.attacker_angle_deg + 180.0)
+		if seen.size() > 13:
+			seen.remove_at(0)
+		var result: String = chase.advance(Vector2.from_angle(deg_to_rad(seen[0])) * tilt, 1.0 / 60.0)
+		if result != "active":
+			return frame if result == ("tapout" if attack else "escape") else 9999
+	return 9999
+
+
+func _test_profile_in_the_chase() -> void:
+	var contest: SubmissionContest = _contest()
+	contest.attacker.strength = 90.0
+	contest.from_state = "GROUND_MOUNT"
+	contest.begin()
+	_expect(contest.octagon.attacker_power > 1.2 and contest.octagon.defender_power < 0.9, "the chase applies both profiles")
+	contest.advance(Vector2.ZERO, 1.0 / 60.0)
+	var resting: float = contest.player_cost()
+	contest.advance(Vector2.RIGHT, 1.0 / 60.0)
+	_expect(contest.player_cost() > resting * 1.8, "pushing RS fully costs far more than waiting (%.2f vs %.2f /s)" % [contest.player_cost(), resting])
+	_expect(contest.defense_cost > GrapplingEffort.submission_drain_rate(contest.defender, false) * 0.9, "the weaker defender pays for the strength gap")
+	var hud: SubmissionHud = SubmissionHud.new()
+	root.add_child(hud)
+	hud.configure(contest.octagon)
+	hud.show_factors(contest.player_profile(), contest.player_cost())
+	_expect(hud.factors[1].text.begins_with("POWER 1") and "/s" in hud.factors[2].text, "the HUD shows what the ratings are doing to the chase: %s" % hud.factors[1].text)
+	_expect(SubmissionHud.factor_color(1.2, true) == SubmissionHud.BETTER and SubmissionHud.factor_color(1.2, false) == SubmissionHud.WORSE, "green helps the player, red hurts")
+	_expect(SubmissionHud.factor_color(1.01, true) == SubmissionHud.EVEN, "an even factor stays neutral")
+	hud.free()
+	var plain: SubmissionOctagon = SubmissionOctagon.new()
+	plain.attacker_power = 2.0
+	plain.start(1.0, 1.0)
+	_expect(plain.attacker_power == 1.0 and plain.attacker_cursor == 1.0 and plain.attacker_grip == 1.0, "a chase without profiles keeps the original math (BoutSim)")
+	var even: int = _frames_until(_contest(), true, 1.0)
+	var strong: SubmissionContest = _contest()
+	strong.attacker.strength = 85.0
+	var quick: int = _frames_until(strong, true, 1.0)
+	_expect(quick < even, "a stronger attacker finishes sooner (%d vs %d frames)" % [quick, even])
+	var tired: SubmissionContest = _contest()
+	tired.attacker_stamina.apply_drain(100.0, 0.6)
+	tired.attacker_stamina.current = tired.attacker_stamina.current_max * 0.4
+	_expect(_frames_until(tired, true, 1.0) > even, "a tired attacker takes longer or loses the hold")
+	var slippery: SubmissionContest = _contest()
+	slippery.defender.ratings = {"explosion": 90.0}
+	slippery.defender.fight_iq = 85.0
+	var escape_even: int = _frames_until(_contest(), false, 1.0)
+	_expect(_frames_until(slippery, false, 1.0) < escape_even, "an explosive, smart defender escapes sooner")
+
+
 func _test_tilt_and_balance() -> void:
 	var model: SubmissionOctagon = SubmissionOctagon.new()
 	_expect(model.tilt_scale(Vector2(0.5, 0)) == 1.0, "BoutSim keeps full speed at any tilt")
@@ -247,3 +371,33 @@ func _test_tilt_and_balance() -> void:
 	_expect(_chase(true, false, 1.0, 80.0) == "escape", "a better defender survives the same chase")
 	_expect(_chase(false, false, 0.75, 80.0) == "tapout", "a half-hearted defense loses to a better attacker")
 	_expect(_chase(true, true, 0.75, 50.0) == "tapout", "drills let a lighter push finish")
+
+
+func _grazing(player_feel: bool, distance_deg: float) -> SubmissionOctagon:
+	## A chase one frame into an overlap set by the distance between the arcs.
+	var octagon: SubmissionOctagon = SubmissionOctagon.new()
+	octagon.start(1.0, 1.0)
+	octagon.player_feel = player_feel
+	octagon.attacker_bar_width_deg = 80.0
+	octagon.defender_bar_width_deg = 75.0
+	octagon.attacker_angle_deg = 0.0
+	octagon.defender_angle_deg = distance_deg
+	octagon._accumulate(octagon.overlap_fraction())
+	return octagon
+
+
+func _test_graze_does_not_hold() -> void:
+	## Regression (operator 04/12/2026: "mesmo ele pegando na pontinha continua
+	## vivo"): in the playable chase a tip contact no longer counts as a hold.
+	var graze: SubmissionOctagon = _grazing(true, 70.0)
+	var fraction: float = graze.overlap_fraction()
+	_expect(fraction > 0.0 and fraction < SubmissionOctagon.GRAZE_OVERLAP, "fixture: the arcs touch by %.0f%%" % (fraction * 100.0))
+	_expect(graze.attack_total == 0.0, "a graze feeds no meter")
+	_expect(graze.defense_total > 0.0, "the defender recovers through a graze")
+	var free: SubmissionOctagon = _grazing(true, 120.0)
+	_expect(free.overlap_fraction() == 0.0 and is_equal_approx(graze.defense_total, free.defense_total * SubmissionOctagon.GRAZE_REGAIN), "at half the rate of a free arc (%.3f vs %.3f)" % [graze.defense_total, free.defense_total])
+	_expect(is_equal_approx(graze._free_frames, SubmissionOctagon.GRAZE_REGAIN) and is_equal_approx(free._free_frames, 1.0), "and the recovery ramp builds slower")
+	var held: SubmissionOctagon = _grazing(true, 40.0)
+	_expect(held.overlap_fraction() > SubmissionOctagon.GRAZE_OVERLAP and held.attack_total > 0.0 and held.defense_total == 0.0, "past the threshold the hold counts as before")
+	var original: SubmissionOctagon = _grazing(false, 70.0)
+	_expect(original.attack_total > 0.0 and original.defense_total == 0.0, "the original math (CPU vs CPU) still counts any contact")

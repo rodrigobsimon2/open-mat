@@ -40,6 +40,10 @@ const MAX_ATTACK_WIDTH_DEG: float = 130.0  ## N425[5]
 const MIN_ATTACK_WIDTH_DEG: float = 13.0  ## N426[3]
 const SHRINK_DEG_PER_FRAME: float = 0.123  ## N426[0]; N426[1] 0.12 when the defender is empty
 const SHRINK_EMPTY_DEG_PER_FRAME: float = 0.12
+## Playable chase only (prototype values): below this share of the smaller arc
+## the contact is a graze, and the defender recovers at this share of the rate.
+const GRAZE_OVERLAP: float = 0.20
+const GRAZE_REGAIN: float = 0.5
 const ATTACK_SPEED_BASE: float = 1.75  ## N419[0], degrees per frame
 const ATTACK_SPEED_STAMINA: float = 0.6  ## N419[1]
 const ATTACK_SPEED_LEVEL: float = 0.006  ## N419[2]
@@ -100,6 +104,13 @@ var player_feel: bool = false
 ## Degrees per frame the player's bar is pulled while the arcs touch (player_feel).
 var attacker_assist: float = 0.0
 var defender_assist: float = 0.0
+## SubmissionProfile multipliers of the playable chase (1.0 = original math):
+## arc speed and meter speed of each side, and the attacker's arc shrink.
+var attacker_cursor: float = 1.0
+var defender_cursor: float = 1.0
+var attacker_power: float = 1.0
+var defender_power: float = 1.0
+var attacker_grip: float = 1.0
 var attack_total: float = 0.0
 var defense_total: float = 0.0
 var _attacker: BarMotion = BarMotion.new()
@@ -146,6 +157,7 @@ func start(
 	_caught_frames = 0.0
 	_free_frames = 0.0
 	_slow = 0.0
+	apply_profiles(null, null)
 	active = true
 
 
@@ -177,6 +189,15 @@ func update_factors(
 	defender_level = clampf(defense_level, 0.0, 100.0)
 
 
+func apply_profiles(attack: SubmissionProfile, defense: SubmissionProfile) -> void:
+	## Playable chase only; null keeps the original math (BoutSim).
+	attacker_cursor = attack.cursor if attack != null else 1.0
+	attacker_power = attack.power if attack != null else 1.0
+	attacker_grip = attack.grip if attack != null else 1.0
+	defender_cursor = defense.cursor if defense != null else 1.0
+	defender_power = defense.power if defense != null else 1.0
+
+
 func step(attacker_stick: Vector2, defender_stick: Vector2, delta_seconds: float) -> String:
 	## Advance whole 60 Hz frames; returns active, tapout, escape or inactive.
 	if not active:
@@ -201,13 +222,15 @@ func _tick(attacker_stick: Vector2, defender_stick: Vector2) -> void:
 	var shrink: float = (
 		SHRINK_DEG_PER_FRAME if defender_stamina > 0.0 else SHRINK_EMPTY_DEG_PER_FRAME
 	)
-	attacker_bar_width_deg = maxf(MIN_ATTACK_WIDTH_DEG, attacker_bar_width_deg - shrink)
+	attacker_bar_width_deg = maxf(
+		MIN_ATTACK_WIDTH_DEG, attacker_bar_width_deg - shrink * attacker_grip
+	)
 	var deadzone: float = FEEL_DEADZONE if player_feel else STICK_DEADZONE
 	attacker_angle_deg = _move_bar(
 		_attacker,
 		attacker_angle_deg,
 		attacker_stick,
-		attacker_speed() * tilt_scale(attacker_stick),
+		attacker_speed() * tilt_scale(attacker_stick) * attacker_cursor,
 		attacker_accel_frames(),
 		ATTACK_ACCEL_FRAMES,
 		deadzone
@@ -217,7 +240,7 @@ func _tick(attacker_stick: Vector2, defender_stick: Vector2) -> void:
 		_defender,
 		defender_angle_deg,
 		defender_stick,
-		defender_speed() * tilt_scale(defender_stick),
+		defender_speed() * tilt_scale(defender_stick) * defender_cursor,
 		DEFEND_ACCEL_FRAMES,
 		DEFEND_ACCEL_FRAMES,
 		deadzone
@@ -321,9 +344,18 @@ static func overlap_gain(fraction: float) -> float:
 	return GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction * fraction
 
 
+func grip_threshold() -> float:
+	## Overlap the attacker needs before the hold counts. The original (and the
+	## CPU-vs-CPU sim) count any contact; in the playable chase a tip contact
+	## kept the attacker alive, since it froze the defender's recovery over more
+	## than half the circle (operator 04/12/2026: "mesmo ele pegando na pontinha
+	## continua vivo"). Example: grip_threshold() -> 0.2 with player_feel.
+	return GRAZE_OVERLAP if player_feel else 0.0
+
+
 func _accumulate(fraction: float) -> void:
 	## 0x82cf7898 while the arcs overlap, 0x82cf79f8 while they are apart.
-	if fraction > 0.0:
+	if fraction > grip_threshold():
 		_free_frames = 0.0
 		var gain: float = (
 			overlap_gain(fraction) if player_feel else GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction
@@ -331,11 +363,17 @@ func _accumulate(fraction: float) -> void:
 		var elapsed: float = (
 			_elapsed_frames * GAIN_PER_ELAPSED_FRAME * (fraction if player_feel else 1.0)
 		)
-		attack_total += GAIN_BASE * gain + elapsed + attacker_level * GAIN_LEVEL * gain
+		attack_total += (
+			(GAIN_BASE * gain + elapsed + attacker_level * GAIN_LEVEL * gain) * attacker_power
+		)
 		return
 	var regain: float = REGAIN_MIN + (REGAIN_MAX - REGAIN_MIN) * (_free_frames / REGAIN_RAMP_FRAMES)
-	defense_total += REGAIN_BASE * regain + defender_level * REGAIN_LEVEL * regain
-	_free_frames = minf(_free_frames + 1.0, REGAIN_RAMP_FRAMES)
+	# A graze (some contact, below the threshold) only slows the defender down.
+	var share: float = GRAZE_REGAIN if fraction > 0.0 else 1.0
+	defense_total += (
+		(REGAIN_BASE * regain + defender_level * REGAIN_LEVEL * regain) * defender_power * share
+	)
+	_free_frames = minf(_free_frames + share, REGAIN_RAMP_FRAMES)
 
 
 static func _move_bar(

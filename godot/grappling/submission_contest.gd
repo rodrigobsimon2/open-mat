@@ -16,6 +16,14 @@ var outcome: String = "inactive"
 var kind: String = RouteTags.SUB_ARM
 ## Learn to Play drills: the CPU pushes softer and reads the player worse.
 var guided: bool = false
+## Position the hold was locked from (SubmissionProfile.POSITION_POWER).
+var from_state: String = ""
+## What each side brings beyond the level, refreshed every tick.
+var attack_profile: SubmissionProfile = SubmissionProfile.new()
+var defense_profile: SubmissionProfile = SubmissionProfile.new()
+## Stamina points per second each side is paying right now (HUD).
+var attack_cost: float = 0.0
+var defense_cost: float = 0.0
 ## Player arc angles of the last frames, oldest first (CPU reaction delay).
 var _player_angles: Array[float] = []
 var _cpu_clock: float = 0.0
@@ -48,6 +56,7 @@ func begin(player_attacks: bool = true, carry: float = 0.0) -> void:
 	octagon.start(
 		attacker_stamina.ratio(), defender_stamina.ratio(), attack_level(), defense_level()
 	)
+	refresh_profiles()
 	if carry > 0.0:
 		octagon.attack_total = carry
 		octagon.meter = float(int(carry))
@@ -65,7 +74,11 @@ func advance(player_stick: Vector2, delta: float) -> String:
 	## Spend effort, refresh scores, and simulate one tick of the chase.
 	if not octagon.active or not is_finite(delta) or delta <= 0.0:
 		return outcome
-	_drain_effort(delta)
+	_cpu_clock += delta
+	var attack_stick: Vector2 = player_stick if player_is_attacker else opponent_stick(delta)
+	var defense_stick: Vector2 = opponent_stick(delta) if player_is_attacker else player_stick
+	refresh_profiles()
+	_drain_effort(delta, attack_stick, defense_stick)
 	octagon.update_factors(
 		attacker_stamina.ratio(), defender_stamina.ratio(), attack_level(), defense_level()
 	)
@@ -79,11 +92,27 @@ func advance(player_stick: Vector2, delta: float) -> String:
 		if player_is_attacker
 		else SubmissionOctagon.assist_for(defense_level(), defender_stamina.ratio())
 	)
-	_cpu_clock += delta
-	var attack_stick: Vector2 = player_stick if player_is_attacker else opponent_stick(delta)
-	var defense_stick: Vector2 = opponent_stick(delta) if player_is_attacker else player_stick
 	outcome = octagon.step(attack_stick, defense_stick, delta)
 	return outcome
+
+
+func refresh_profiles() -> void:
+	## Ratings, both stamina tiers, traits and the position, for both sides.
+	attack_profile = SubmissionProfile.build(
+		attacker, defender, attacker_stamina, true, kind, from_state
+	)
+	defense_profile = SubmissionProfile.build(
+		defender, attacker, defender_stamina, false, kind, from_state
+	)
+	octagon.apply_profiles(attack_profile, defense_profile)
+
+
+func player_profile() -> SubmissionProfile:
+	return attack_profile if player_is_attacker else defense_profile
+
+
+func player_cost() -> float:
+	return attack_cost if player_is_attacker else defense_cost
 
 
 func cancel() -> void:
@@ -140,12 +169,29 @@ func _seen_player_angle() -> float:
 	return _player_angles[0]
 
 
-func _drain_effort(delta: float) -> void:
+func _drain_effort(delta: float, attack_stick: Vector2, defense_stick: Vector2) -> void:
+	## Effort follows the push: steering hard, a stronger rival and a long hold
+	## all cost more (SubmissionProfile.effort / push_cost).
+	attack_cost = _cost_rate(attacker, attack_profile, attack_stick, true)
+	defense_cost = _cost_rate(defender, defense_profile, defense_stick, false)
 	attacker_stamina.apply_drain(
-		GrapplingEffort.submission_drain_rate(attacker, true) * delta,
-		GrapplingEffort.max_stamina_drain_ratio(attacker)
+		attack_cost * delta, GrapplingEffort.max_stamina_drain_ratio(attacker)
 	)
 	defender_stamina.apply_drain(
-		GrapplingEffort.submission_drain_rate(defender, false) * delta,
-		GrapplingEffort.max_stamina_drain_ratio(defender)
+		defense_cost * delta, GrapplingEffort.max_stamina_drain_ratio(defender)
+	)
+
+
+func _cost_rate(
+	fighter: GrapplingAttributes, profile: SubmissionProfile, stick: Vector2, attacking: bool
+) -> float:
+	var tilt: float = clampf(
+		inverse_lerp(SubmissionOctagon.FEEL_DEADZONE, SubmissionOctagon.FEEL_FULL_TILT, stick.length()),
+		0.0,
+		1.0
+	)
+	return (
+		GrapplingEffort.submission_drain_rate(fighter, attacking)
+		* profile.effort
+		* SubmissionProfile.push_cost(tilt, octagon.elapsed_seconds)
 	)

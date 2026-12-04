@@ -94,14 +94,17 @@ static func controls_back(state: String) -> bool:
 	return is_back_family(state) or "BACKSIDECTRL" in state or "CRUCIFIX" in state
 
 
-static func position_points(previous: String, current: String) -> int:
+static func position_points(
+	previous: String, current: String, pass_points: int = PASS_POINTS
+) -> int:
 	## Points the top fighter earns for holding `current` (reached from `previous`).
+	## `pass_points`: value of the guard pass in this event (UFC BJJ Opens: 2).
 	if is_mount(current) and not is_mount(previous):
-		return MOUNT_POINTS + (PASS_POINTS if is_guard(previous) else 0)
+		return MOUNT_POINTS + (pass_points if is_guard(previous) else 0)
 	if is_back(current) and not is_back_family(previous):
 		return BACK_POINTS
 	if current in PASS_STATES and is_guard(previous):
-		return PASS_POINTS
+		return pass_points
 	return 0
 
 

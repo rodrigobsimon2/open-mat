@@ -7,10 +7,10 @@ extends Node3D
 ## attacks, defends and submits too. Every transition is a real animated YANM clip (including releasing submissions and removing hooks from Back Mount)
 ## aligned and blended in world space, with shared YCX contact against the mat.
 
-const CLINCH_RANGE_M: float = 1.28
-## Prototype adaptation: shots start from striking distance; the paired MD100
-## alignment closes the remaining gap during the penetration step.
-const SHOT_RANGE_M: float = 1.80
+const CLINCH_RANGE_M: float = StandingRange.CLINCH_REACH_M
+## Prototype adaptation: shots start from striking distance; the solo entry
+## (StandingEntry) covers the remaining gap during the penetration step.
+const SHOT_RANGE_M: float = StandingRange.SHOT_REACH_M
 const MIN_BODY_SEPARATION_M: float = StandingLocomotion.BODY_DISTANCE_M
 ## Original 16-frame link blend window (+0x6c40 = 16.0f at 60 fps in 0x82ba8618,
 ## 0x82ba15d0 and 0x82d6bc68); paired animations run at 1.0x speed (0x82c64bf0).
@@ -109,6 +109,17 @@ var stand_dist_m: float = 1.00
 var locomotion: StandingLocomotion = StandingLocomotion.new()
 var limb_contact: LimbDepenetration = LimbDepenetration.new()
 var turtle_side: TurtleSide = TurtleSide.new()
+## Solo first half of the standing shot and the kani basami (StandingEntry).
+var standing_entry: StandingEntry = StandingEntry.new()
+var _entry_route: Dictionary = {}
+## Frames the measure of the running standing entry adds to the block window.
+var pending_range_frames: int = 0
+var range_arc: RangeArc
+var clinch_walk: ClinchWalk = ClinchWalk.new()
+## Second paired clip of the transition in progress and the clip it follows.
+var _chain_clip: String = ""
+var _chain_after: String = ""
+var _entry_blue_track: String = "A"
 var _submission_buttons_held: Array[bool] = [false, false, false, false]
 ## Track ("A"/"B") Blue plays in the current idle; "B" after pulling guard.
 var blue_track: String = "A"
@@ -186,6 +197,8 @@ func _ready() -> void:
 	submission_hud = SubmissionHud.new()
 	$CanvasLayer.add_child(submission_hud)
 	submission_hud.configure(submission_minigame)
+	range_arc = RangeArc.new()
+	add_child(range_arc)
 	stamina_hud = StaminaHud.new()
 	$CanvasLayer.add_child(stamina_hud)
 	stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
@@ -249,6 +262,8 @@ func _install_scoreboard() -> void:
 	ibjjf_scoreboard = IbjjfScoreboardHud.new()
 	$CanvasLayer.add_child(ibjjf_scoreboard)
 	ibjjf_scoreboard.configure(rules.broadcast, rules.event_title, rules.mat_label)
+	if rules.is_opens():
+		ibjjf_scoreboard.use_opens_columns()
 	stamina_hud.place(
 		IbjjfScoreboardHud.stamina_rect(false), IbjjfScoreboardHud.stamina_rect(true), true
 	)
@@ -265,6 +280,8 @@ func _physics_process(delta: float) -> void:
 		transition_frames += 1
 	else:
 		state_seconds += delta
+	if standing_entry.active() and standing_entry.advance():
+		_finish_standing_entry()
 	if not in_intro:
 		_poll_controls(delta)
 	if opponent_ai and not interval and not in_intro:
@@ -398,6 +415,7 @@ func _poll_controls(delta: float) -> void:
 		_apply_footwork_motion(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), delta)
 		active_clip = fighter_a.current_clip().trim_suffix("_A")
 
+	_walk_clinch(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y))
 	var rs: Vector2 = PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
 	var standing: bool = state_machine.current_state == "NEUTRAL"
 	var flicked: bool = stick_gesture.consume(
@@ -427,36 +445,65 @@ func _poll_controls(delta: float) -> void:
 		_trigger_action("escape")
 		return
 	if face_slot != "":
-		_trigger_action(face_slot)
+		_press_face(face_slot, standing)
 		return
 	if flicked:
-		if standing:
-			# Standing, RS only shoots (L2 + RS ↑); grips come from □, never a flick
-			# (operator 03/12/2026: "o flick com o RS ainda chega no clinch").
-			if PadModifiers.l2_held() and rs.y < -absf(rs.x):
-				_trigger_action("takedown", rs)
-			return
-		var cmd: int = InputRingBuffer.map_dualsense_flick(
-			rs, PadModifiers.l1_held(), PadModifiers.l2_held()
-		)
-		var original: int = OriginalRoutes.flick_command(
-			rs, PadModifiers.l1_held(), PadModifiers.l2_held(), PadModifiers.r1_held()
-		)
-		if routes_for(state_machine.current_state).has("cmd%d" % original):
-			input_buffer.push_command(original, frame_counter)
-			_trigger_action("cmd%d" % original, rs)
-		elif cmd != -1:
-			input_buffer.push_command(cmd, frame_counter)
-			if PadModifiers.r1_held():
-				_trigger_action("r1", rs)
-			elif cmd >= 1050:
-				_trigger_action("pull", rs)
-			elif cmd >= 1020:
-				_trigger_action("takedown", rs)
-			elif cmd >= 1010:
-				_trigger_action("major", rs)
-			else:
-				_trigger_action("minor", rs)
+		_flick_move(rs, standing)
+
+
+func _walk_clinch(ls: Vector2) -> void:
+	## LS in a grip starts one of the original's paired steps (ClinchWalk).
+	var busy: bool = is_transitioning or submission_minigame.active or clinch_walk.stepping
+	var toward: Vector3 = ClinchWalk.heading(ls, fight_camera.global_basis)
+	if toward == Vector3.ZERO or not ClinchWalk.allowed(state_machine.current_state, busy):
+		return
+	var ahead: Vector3 = grapple_anchor.global_position + toward * ClinchWalk.CLEARANCE_M
+	if not OctagonBoundary.clamp_inside(ahead).is_equal_approx(ahead):
+		return  # no room for a whole step: the pair stays inside the area
+	var clip: String = ClinchWalk.clip_for(
+		idle_clip(state_machine.current_state),
+		blue_track,
+		grapple_anchor.global_basis.inverse() * toward
+	)
+	if not _has_paired_clip(clip):
+		return
+	_play_paired_aligned(clip, false, false, blue_track)
+	clinch_walk.stepping = true
+
+
+func _finish_clinch_step() -> void:
+	## Back to the grip, or straight into the next step while LS is held.
+	_enter_idle_state(state_machine.current_state)
+	_walk_clinch(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y))
+
+
+func _press_face(face_slot: String, standing: bool) -> void:
+	## L1 + face is a submission anywhere; alone, □ and △ only take the two
+	## standing grips and ○ lets go (ControlScheme).
+	if not face_slot.begins_with(PadModifiers.GRIP_PREFIX):
+		_trigger_action(face_slot)
+	elif standing:
+		_trigger_action(face_slot.trim_prefix(PadModifiers.GRIP_PREFIX))
+
+
+func _flick_move(rs: Vector2, standing: bool) -> void:
+	## RS moves the position, L2 + RS takes down, L1 + RS is the second page.
+	var l2: bool = PadModifiers.l2_held()
+	if standing and not (l2 and rs.y < -absf(rs.x)):
+		return  # standing apart, RS only shoots (operator 03/12/2026)
+	var state: String = state_machine.current_state
+	var slot: String = ControlScheme.slot_for(
+		ControlScheme.layout(routes_for(state), state),
+		ControlScheme.TAKEDOWN if l2 else ControlScheme.MOVE,
+		1 if PadModifiers.l1_held() and not l2 else 0,
+		ControlScheme.quantize(rs)
+	)
+	if slot == "":
+		return
+	input_buffer.push_command(
+		OriginalRoutes.flick_command(rs, PadModifiers.l1_held(), l2, false), frame_counter
+	)
+	_trigger_action(slot, rs)
 
 
 func _submission_slot() -> String:
@@ -474,6 +521,7 @@ func _defend_active_transition() -> void:
 	if pool.current < cost:
 		last_defense_msg = "%s is too tired to defend the transition." % who
 		return
+	standing_entry.cancel()
 	pool.apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(defender))
 	bout_stats.blocked(0 if transition_by_red else 1, pending_tag)
 	pending_tag = ""
@@ -556,7 +604,8 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 		var carry: float = 0.0
 		if cur.begins_with("SUBMIT_") and submission_minigame.active:
 			carry = maxf(submission_minigame.meter, 0.0) * FighterTraits.chain_carry(actor)
-		_begin_contest(by_red, RouteTags.sub_kind(next_st), carry)
+		var origin: String = contest.from_state if cur.begins_with("SUBMIT_") and contest != null else cur
+		_begin_contest(by_red, RouteTags.sub_kind(next_st), carry, origin)
 	elif cur.begins_with("SUBMIT_"):
 		if contest != null and submission_minigame.active:
 			contest.cancel()
@@ -579,15 +628,66 @@ func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bo
 	pending_slot = slot
 	pending_tag = tag
 	pending_from = cur
+	pending_range_frames = 0
+	_chain_after = clip
+	_chain_clip = str(entry.get("finish", ""))
+	if cur == "NEUTRAL":
+		pending_range_frames = StandingRange.window_frames(
+			StandingRange.quality(slot, entry, _fighter_distance_m())
+		)
 	# Entry tracks belong to whoever acts; Blue takes the other one when Red acts.
 	var actor_track: String = str(entry.get("blue", "A"))
 	var then_track: String = str(entry.get("then", "A"))
 	_pending_track = _other_track(then_track) if by_red else then_track
+	var blue_plays: String = _other_track(actor_track) if by_red else actor_track
+	if StandingEntry.has_entry(entry) and _has_entry_clip(entry["entry"] as Dictionary):
+		_play_standing_entry(entry, by_red, blue_plays)
+		return
+	_play_paired_aligned(clip, false, bool(entry.get("reverse", false)), blue_plays)
+
+
+func _has_entry_clip(solo: Dictionary) -> bool:
+	return fighter_a.has_clip(str(solo.get("clip", "")) + "_A")
+
+
+func _play_standing_entry(route: Dictionary, by_red: bool, blue_plays: String) -> void:
+	## The attacker plays the solo entry on track A while the defender keeps the
+	## stance where he stands; the paired clip takes over at the junction frame.
+	var solo: Dictionary = route["entry"]
+	var attacker: FighterRig = fighter_b if by_red else fighter_a
+	var defender: FighterRig = fighter_a if by_red else fighter_b
+	var distance: float = _fighter_distance_m()
+	var old_a: Array[Transform3D] = fighter_a.snapshot_world_pose()
+	var old_b: Array[Transform3D] = fighter_b.snapshot_world_pose()
+	var target_points: PackedVector3Array = _pair_landmarks()
+	for fighter: FighterRig in [fighter_a, fighter_b]:
+		fighter.position = Vector3.ZERO
+		fighter.rotation = Vector3.ZERO
+	active_clip = str(solo["clip"])
+	_clip_track = "B" if by_red else "A"
+	attacker.pose_clip_at(active_clip + "_A", false, 0.0)
+	defender.pose_clip_at(StandingEntry.DEFENDER_IDLE, true, 0.0)
+	defender.position.z = distance - StandingEntry.DEFENDER_IDLE_GAP_M
+	grapple_anchor.global_transform = (
+		PAIR_ALIGNMENT.fit(_pair_landmarks(), target_points) * grapple_anchor.global_transform
+	)
+	attacker.crossfade_to(active_clip + "_A", false, 0.0)
+	defender.crossfade_to(StandingEntry.DEFENDER_IDLE, true, 0.0)
+	fighter_a.blend_from_world(old_a, TRANSITION_BLEND_SEC)
+	fighter_b.blend_from_world(old_b, TRANSITION_BLEND_SEC)
+	_entry_route = route
+	_entry_blue_track = blue_plays
+	standing_entry.begin(attacker, solo, distance)
+
+
+func _finish_standing_entry() -> void:
+	## Junction frame: the paired clip starts from the pose the entry reached.
+	standing_entry.cancel()
 	_play_paired_aligned(
-		clip,
+		str(_entry_route.get("clip", "")),
 		false,
-		bool(entry.get("reverse", false)),
-		_other_track(actor_track) if by_red else actor_track
+		bool(_entry_route.get("reverse", false)),
+		_entry_blue_track
 	)
 
 
@@ -598,9 +698,12 @@ func actor_track(by_red: bool) -> String:
 	return _other_track(blue_track) if by_red else blue_track
 
 
-func _begin_contest(by_red: bool, kind: String = RouteTags.SUB_ARM, carry: float = 0.0) -> void:
+func _begin_contest(
+	by_red: bool, kind: String = RouteTags.SUB_ARM, carry: float = 0.0, origin: String = ""
+) -> void:
 	## The attacker's ratings and pool drive the chase; the player plays their side.
-	## `carry`: meter kept from the previous hold (CHAIN ATTACKER).
+	## `carry`: meter kept from the previous hold (CHAIN ATTACKER); `origin`: the
+	## position the first hold of the chain was locked from.
 	submission_by_red = by_red
 	bout_stats.chase_started(1 if by_red else 0, kind)
 	var pools: Array = (
@@ -617,6 +720,7 @@ func _begin_contest(by_red: bool, kind: String = RouteTags.SUB_ARM, carry: float
 		kind
 	)
 	contest.guided = practice and coach != null and coach.lesson != PracticeCoach.FREE
+	contest.from_state = origin
 	contest.begin(false if by_red else not train_submission_defense, carry)
 
 
@@ -629,11 +733,11 @@ func entry_in_range(slot: String, entry: Dictionary) -> bool:
 
 
 static func _entry_reach(slot: String, entry: Dictionary) -> float:
-	return float(entry.get("max_range_m", SHOT_RANGE_M if slot == "takedown" else CLINCH_RANGE_M))
+	return StandingRange.reach(slot, entry)
 
 
 func _in_entry_range(slot: String, entry: Dictionary) -> bool:
-	## Shots reach farther; the Imanari roll also needs space to dive (min_range_m).
+	## Shots reach farther; the kani basami also needs space to dive (min_range_m).
 	var distance: float = _fighter_distance_m()
 	var reach: float = _entry_reach(slot, entry)
 	var minimum: float = float(entry.get("min_range_m", 0.0))
@@ -685,6 +789,8 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 	if finished_name != active_clip + "_" + _clip_track:
 		return
 	if is_transitioning and pending_state != "":
+		if _play_chained_finish():
+			return
 		var target: String = pending_state
 		if pending_tag != "":
 			bout_stats.completed(1 if transition_by_red else 0, pending_tag, pending_from)
@@ -693,6 +799,20 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 		pending_tag = ""
 		blue_track = _pending_track
 		_enter_idle_state(target)
+	elif clinch_walk.stepping:
+		_finish_clinch_step()
+
+
+func _play_chained_finish() -> bool:
+	## A route's "finish" clip follows its "clip" in the same transition (the
+	## double leg: FC000 legs caught and driven, then FC010 the finish). A
+	## defended move plays another clip, so nothing chains after it.
+	if _chain_clip == "" or active_clip != _chain_after or not _has_paired_clip(_chain_clip):
+		return false
+	var finish: String = _chain_clip
+	_chain_clip = ""
+	_play_paired_aligned(finish, false, false, _clip_track)
+	return true
 
 
 func _check_area_exit() -> void:
@@ -739,6 +859,8 @@ func _enter_idle_state(new_state: String) -> void:
 		state_seconds = 0.0
 	is_transitioning = false
 	transition_frames = 0
+	clinch_walk.stepping = false
+	standing_entry.cancel()
 	state_machine.current_state = new_state
 	turtle_side.settle(new_state)
 	var idle_base: String = turtle_side.idle_for(new_state, idle_clip(new_state, "AA000_00"))
@@ -760,8 +882,26 @@ func _apply_footwork_motion(ls: Vector2, delta: float) -> void:
 	stand_dist_m = _fighter_distance_m()
 
 
+func _update_range_hud(in_intro: bool) -> void:
+	## Half-moon under Blue's feet: only while both stand apart and may attack.
+	var standing: bool = (
+		state_machine.current_state == "NEUTRAL"
+		and not is_transitioning
+		and not bout_finished
+		and not interval
+		and not in_intro
+	)
+	var blue: Vector3 = fighter_a.get_bip_world_position()
+	var red: Vector3 = fighter_b.get_bip_world_position()
+	blue.y = fighter_a.global_position.y
+	red.y = fighter_b.global_position.y
+	range_arc.refresh(standing, blue, red, routes_for("NEUTRAL") if standing else {})
+
+
 func _update_hud() -> void:
 	var in_intro: bool = intro != null and intro.active()
+	if range_arc != null:
+		_update_range_hud(in_intro)
 	if stamina_hud != null:
 		stamina_hud.visible = not in_intro
 		stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
@@ -789,7 +929,7 @@ func defense_window_open() -> bool:
 
 
 func _defense_window_frames() -> int:
-	return defense_window_for(
+	return pending_range_frames + defense_window_for(
 		attributes_b if transition_by_red else attributes_a,
 		attributes_a if transition_by_red else attributes_b,
 		(state_machine.stamina_b if transition_by_red else state_machine.stamina_a).ratio(),
@@ -835,6 +975,8 @@ func _advance_submission(delta: float) -> void:
 	if submission_hud != null:
 		var player_attacks: bool = contest.player_is_attacker if contest != null else true
 		var ceremony_clear: bool = ceremony == null or ceremony.shows_submission_hud()
+		if contest != null:
+			submission_hud.show_factors(contest.player_profile(), contest.player_cost())
 		submission_hud.refresh(
 			(in_hold or bout_finished) and ceremony_clear,
 			player_attacks,

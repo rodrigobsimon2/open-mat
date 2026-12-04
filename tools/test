@@ -45,6 +45,8 @@ run_suite() {
 }
 run_suite tests/run_grappling_tests.gd
 run_suite tests/run_arena_tests.gd
+run_suite tests/run_standing_range_tests.gd
+run_suite tests/run_control_scheme_tests.gd
 run_suite tests/run_attribute_tests.gd
 run_suite tests/run_submission_tests.gd
 run_suite tests/run_camera_tests.gd
@@ -72,4 +74,5 @@ run_suite tests/run_ibjjf_tests.gd
 run_suite tests/run_career_tests.gd
 run_suite tests/run_roster_tests.gd
 run_suite tests/run_adcc_tests.gd
+run_suite tests/run_ufc_opens_tests.gd
 run_suite tests/run_traits_tests.gd

@@ -150,8 +150,8 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		return "RULESET IN DEVELOPMENT"
 	if event.org in CareerMedia.blocked_orgs(state):
 		return "LOCKED BY CONTRACT"
-	if event.invite_only and str(state.active_contract.get("org", "")) != event.org:
-		return "INVITE ONLY"
+	if event.invite_only and not _may_fight_card(event):
+		return "INVITE ONLY · " + CareerUfcInvite.progress_text(state)
 	if event.needs_qualification and not state.adcc_qualified:
 		return "QUALIFICATION REQUIRED"
 	if _week_taken(event):
@@ -164,6 +164,12 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 	if state.cash < event.fee + (0 if is_local_event(event) or event.invite_only else BUDGET_TRAVEL):
 		return "NOT ENOUGH CASH"
 	return ""
+
+
+func _may_fight_card(event: CareerCalendar.CareerEvent) -> bool:
+	## Invite-only cards: under contract with the organization, or invited to this one.
+	var signed: bool = str(state.active_contract.get("org", "")) == event.org
+	return signed or CareerUfcInvite.invited(state, event.id)
 
 
 func _week_taken(event: CareerCalendar.CareerEvent) -> bool:
@@ -231,6 +237,8 @@ func setup_arena(arena: GrapplingArena) -> void:
 	var final: bool = event.bracket_size > 2 and cup.current_round().size() == 2
 	var adcc_final: bool = final and BoutRules.named(event.ruleset).is_adcc()
 	arena.ruleset = event.ruleset + (BoutRules.ADCC_FINAL_SUFFIX if adcc_final else "")
+	if final and event.ruleset == BoutRules.UFC_OPENS:
+		arena.ruleset = BoutRules.UFC_OPENS_FINAL  # gold: submission only, then overtime
 	arena.event_title = event.name + (" · FINAL" if adcc_final else "")
 	if event.ruleset == BoutRules.ADCC_WORLDS:
 		if cup.bronze_rival >= 0:

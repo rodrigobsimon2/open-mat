@@ -4,10 +4,14 @@ extends RefCounted
 ## Example: if PadModifiers.r1_held(): arena._trigger_action("r1", rs)
 
 
+## Face buttons without L1 (ControlScheme): □ and △ are the two standing
+## grips, ○ lets go, ✕ does nothing. Before 03/12/2026 ✕ alone attacked and □
+## alone moved on the ground too, on top of the L1 and RS versions.
+const GRIP_PREFIX: String = "grip:"
 const QUICK_MOVES: Dictionary[String, String] = {
-	"submission_square": "minor",
-	"submission_triangle": "",
-	"submission_cross": "sub",
+	"submission_square": "grip:minor",
+	"submission_triangle": "grip:major",
+	"submission_cross": "",
 	"submission_circle": "escape",
 }
 

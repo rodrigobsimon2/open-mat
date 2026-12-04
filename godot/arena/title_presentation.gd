@@ -167,6 +167,8 @@ func _venue_caption() -> String:
 	match BoutRules.named(pending_ruleset).venue:
 		BoutRules.VENUE_IBJJF_MAT:
 			return "IBJJF CONVENTION HALL"
+		BoutRules.VENUE_UFC_OPENS:
+			return "ARENA FLOOR"
 		BoutRules.VENUE_ADCC_WORLDS:
 			return "ADCC WORLD CHAMPIONSHIP STADIUM"
 		BoutRules.VENUE_ADCC_MAT:
@@ -249,6 +251,8 @@ func _enter_phase(next: Phase) -> void:
 func _prepare_loading_view() -> void:
 	var mode_title: String = "UFC BJJ — OFFICIAL BOUT"
 	if BoutRules.named(pending_ruleset).is_adcc():
+		mode_title = BoutRules.named(pending_ruleset).event_title
+	elif BoutRules.named(pending_ruleset).is_opens():
 		mode_title = BoutRules.named(pending_ruleset).event_title
 	elif pending_ruleset.begins_with("ibjjf"):
 		mode_title = "IBJJF NO-GI — %s" % BoutRules.named(pending_ruleset).event_title

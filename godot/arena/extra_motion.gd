@@ -9,7 +9,12 @@ const GUARD_ATTACKS_PATH: String = "res://assets/motion_extra/guard_attacks.res"
 const SINGLE_LEG_PATH: String = "res://assets/motion_extra/single_leg.res"
 const NAVIGATION_PATH: String = "res://assets/motion_extra/navigation.res"
 const ORIGINAL_GRAPH_PATH: String = "res://assets/motion_extra/original_graph.res"
-const LIBRARY_PATHS: Array[String] = ["res://assets/motion_extra/double_leg.res", LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH]
+const STANDING_ENTRIES_PATH: String = "res://assets/motion_extra/standing_entries.res"
+## FC double legs and the clinch throws (preset standing_throws).
+const STANDING_THROWS_PATH: String = "res://assets/motion_extra/standing_throws.res"
+## Paired stepping clips of the six grips (preset clinch_walk).
+const CLINCH_WALK_PATH: String = "res://assets/motion_extra/clinch_walk.res"
+const LIBRARY_PATHS: Array[String] = ["res://assets/motion_extra/double_leg.res", STANDING_ENTRIES_PATH, LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH, STANDING_THROWS_PATH, CLINCH_WALK_PATH]
 
 
 static func install(rig: FighterRig, library_path: String) -> void:

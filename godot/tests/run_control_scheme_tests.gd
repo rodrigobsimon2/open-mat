@@ -1,0 +1,274 @@
+extends SceneTree
+## One control scheme for every position (operator 03/12/2026: "revise, crie
+## novamente todos os controles"): layout rules, the arena's stick input, the
+## on-screen prompts and walking in the clinch.
+## Run with: ./tools/godot_test run_control_scheme_tests
+
+var _arena: GrapplingArena
+var _passed: int = 0
+var _failures: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_test_rules()
+	_test_every_position_fits()
+	_test_prompts()
+	_test_clinch_walk_step()
+	var packed: PackedScene = load("res://arena/grappling_arena.tscn") as PackedScene
+	_arena = packed.instantiate() as GrapplingArena
+	root.add_child(_arena)
+	_arena.set_physics_process(false)
+	_test_stick_input()
+	_test_face_buttons()
+	_test_clinch_walk_in_arena()
+	_test_keyboard_ignored()
+	_arena.free()
+	print("Godot control scheme tests: %d passed, %d failed" % [_passed, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failures += 1
+	push_error("FAIL: " + message)
+
+
+func _routes(state: String, track: String = "A") -> Dictionary:
+	return GrapplingArena._routes_for_track(state, track)
+
+
+func _test_rules() -> void:
+	_expect(ControlScheme.quantize(Vector2.UP) == 0 and ControlScheme.quantize(Vector2.RIGHT) == 1, "up and right")
+	_expect(ControlScheme.quantize(Vector2.LEFT) == 2 and ControlScheme.quantize(Vector2.DOWN) == 3, "left and down")
+	_expect(ControlScheme.quantize(Vector2(0.6, -0.7)) == 0, "a diagonal resolves to its dominant axis")
+	var side: Dictionary = _routes("GROUND_SIDECTRL")
+	_expect(ControlScheme.glyph(side, "GROUND_SIDECTRL", "major") == "RS ↑", "the position's main move is RS ↑")
+	_expect(ControlScheme.glyph(side, "GROUND_SIDECTRL", "sub") == "L1 + ✕", "submissions are L1 + face")
+	var tie: Dictionary = _routes("CLINCH_L_SCT")
+	_expect(ControlScheme.glyph(tie, "CLINCH_L_SCT", "pull") == "RS ↓", "pulling guard is RS ↓ in the clinch")
+	_expect(ControlScheme.glyph(_routes("CLINCH_OVERUNDER"), "CLINCH_OVERUNDER", "pull") == "RS ↓", "and in every clinch")
+	_expect(ControlScheme.glyph(tie, "CLINCH_L_SCT", "takedown").begins_with("L2 + RS"), "takedowns are L2 + RS")
+	_expect(ControlScheme.glyph(tie, "CLINCH_L_SCT", "escape") == "○", "○ lets go")
+	var standing: Dictionary = _routes("NEUTRAL")
+	_expect(ControlScheme.glyph(standing, "NEUTRAL", "minor") == "□" and ControlScheme.glyph(standing, "NEUTRAL", "major") == "△", "standing apart, □ and △ take the grips")
+	_expect(ControlScheme.glyph(standing, "NEUTRAL", "takedown") == "L2 + RS ↑", "the shot is L2 + RS ↑")
+	_expect(ControlScheme.group_of("CLINCH_OVERUNDER", "trip", _routes("CLINCH_OVERUNDER")["trip"]) == ControlScheme.TAKEDOWN, "a clinch move that lands on top is a takedown")
+	_expect(ControlScheme.group_of("CLINCH_L_SCT", "pull", tie["pull"]) == ControlScheme.MOVE, "pulling guard is not")
+	_expect(ControlScheme.upright("CLINCH_BACK") and not ControlScheme.upright("GROUND_MOUNT"), "upright positions")
+	_expect(ControlScheme.ordered_slots({"cmd1005": {}, "minor": {}, "major": {}})[0] == "major", "curated moves take the first directions")
+
+
+func _all_states() -> PackedStringArray:
+	var states: Dictionary = {}
+	for state: String in GrapplingArena.ROUTES.STATE_TRANSITIONS:
+		states[state] = true
+	for state: String in GrapplingArena.ROUTES.BOTTOM_TRANSITIONS:
+		states[state] = true
+	for route: Dictionary in OriginalRoutes.data().get("routes", []):
+		states[str(route["state"])] = true
+	return PackedStringArray(states.keys())
+
+
+func _test_every_position_fits() -> void:
+	var checked: int = 0
+	for state: String in _all_states():
+		for track: String in ["A", "B"]:
+			var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(_routes(state, track), state)
+			var inputs: Dictionary = {}
+			for entry: ControlScheme.Binding in bindings:
+				if entry.input == "":
+					_expect(state == "NEUTRAL", "%s/%s: %s has an input" % [state, track, entry.slot])
+					continue
+				_expect(not inputs.has(entry.input), "%s/%s: %s is one move only (%s, %s)" % [state, track, entry.input, entry.slot, inputs.get(entry.input, "")])
+				inputs[entry.input] = entry.slot
+				_expect("R1" not in entry.input and "L3" not in entry.input and "↗" not in entry.input, "%s/%s: no R1, L3 or diagonal (%s)" % [state, track, entry.input])
+			checked += 1
+	_expect(checked > 80, "every position and role was laid out (%d)" % checked)
+	for state: String in _all_states():
+		for track: String in ["A", "B"]:
+			for slot: String in _routes(state, track):
+				_expect(str(_routes(state, track)[slot]["next"]) != "GROUND_CRUCIFIX", "%s/%s %s: the crucifix is out of the game" % [state, track, slot])
+
+
+func _test_prompts() -> void:
+	## The Start menu's Moves list is the only prompt (the on-screen lines of
+	## 03/12/2026 were removed at the operator's request the next day).
+	var side: String = "\n".join(ArenaHints.for_state(_routes("GROUND_SIDECTRL"), "GROUND_SIDECTRL"))
+	_expect("[RS ↑] Slide the Knee -> Full Mount" in side and "[L1 + ✕]" in side, "side control list: %s" % side)
+	var tie: String = "\n".join(ArenaHints.for_state(_routes("CLINCH_L_SCT"), "CLINCH_L_SCT"))
+	_expect("[L2 + RS ↑] Collar Tie Takedown" in tie and "Outside Reap" in tie, "clinch takedowns are listed: %s" % tie)
+	_expect("[RS ↓] Pull Closed Guard" in tie and "[○] Break the Clinch" in tie, "guard pull and release are named")
+	_expect("Snapdown" not in tie, "the false snapdown is gone")
+	var standing: String = "\n".join(ArenaHints.for_state(_routes("NEUTRAL"), "NEUTRAL"))
+	_expect("Kani Basami" in standing and "Imanari" not in standing, "the standing leg entry is called kani basami: %s" % standing)
+	for word: String in ["Shift", "Space", "Enter", "WASD", "Key"]:
+		_expect(word not in side + tie + standing, "no keyboard word '%s' in the list" % word)
+	_expect(not ResourceLoader.exists("res://arena/move_prompt_hud.gd"), "no always-on prompt lines")
+
+
+func _test_clinch_walk_step() -> void:
+	_expect(ClinchWalk.allowed("CLINCH_L_SCT", false) and not ClinchWalk.allowed("CLINCH_L_SCT", true), "walking needs a settled grip")
+	_expect(not ClinchWalk.allowed("GROUND_MOUNT", false) and not ClinchWalk.allowed("NEUTRAL", false), "only in the clinch")
+	_expect(ClinchWalk.heading(Vector2(0.1, 0.1), Basis.IDENTITY) == Vector3.ZERO, "stick drift starts no step")
+	_expect(ClinchWalk.heading(Vector2.UP, Basis.IDENTITY).is_equal_approx(Vector3(0, 0, -1)), "LS up walks away from the camera")
+	var turned: Vector3 = ClinchWalk.heading(Vector2.UP, Basis(Vector3.UP, PI * 0.5))
+	_expect(absf(turned.x) > 0.99 and is_zero_approx(turned.y), "the camera sets the direction: %s" % turned)
+	for case: Array in [
+		["CB010_00", "A", Vector3(0, 0, 1), "CB020_00", "A drives forward"],
+		["CB010_00", "A", Vector3(0, 0, -1), "CB022_00", "A backs up"],
+		["CB010_00", "A", Vector3(-1, 0, 0.2), "CB021_00", "A circles to -X"],
+		["CE010_02", "A", Vector3(1, 0, 0), "CE023_00", "A circles to +X, over-under family"],
+		["CB010_00", "B", Vector3(0, 0, -1), "CB030_00", "B drives forward (his forward is -Z)"],
+		["CB010_00", "B", Vector3(0, 0, 1), "CB032_00", "B backs up"],
+		["CH010_00", "B", Vector3(0, 0, 1), "CH030_00", "in the back clinch B's forward is +Z"],
+	]:
+		_expect(ClinchWalk.clip_for(case[0], case[1], case[2]) == case[3], "%s -> %s" % [case[4], case[3]])
+
+
+func _flick(direction: Vector2, actions: PackedStringArray = PackedStringArray()) -> void:
+	for action: String in actions:
+		_press(action)
+	_arena._flick_move(direction, _arena.state_machine.current_state == "NEUTRAL")
+	for action: String in actions:
+		_press(action, false)
+
+
+func _press(action: String, pressed: bool = true) -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _stage(state: String, bottom: bool = false) -> void:
+	PracticeDrills.stage(_arena, state, bottom, 1.0, "test")
+
+
+func _test_stick_input() -> void:
+	for case: Array in [
+		["GROUND_BACKSIDECTRL", Vector2.UP, [], "GROUND_BACKMOUNTNORMAL", "RS ↑ on the turtle takes the back"],
+		["GROUND_BACKSIDECTRL", Vector2.UP, ["grapple_major_mod"], "", "L1 + RS ↑ on the turtle no longer goes to the crucifix"],
+		["GROUND_SIDECTRL", Vector2.UP, [], "GROUND_MOUNT", "RS ↑ in side control goes to full mount"],
+		["GROUND_MOUNT", Vector2.UP, [], "GROUND_BACKMOUNTNORMAL", "RS ↑ in mount goes to the back"],
+		["CLINCH_L_SCT", Vector2.DOWN, [], "GROUND_OPENGUARDCLINCH", "RS ↓ pulls guard"],
+		["CLINCH_L_SCT", Vector2.UP, ["grapple_takedown_mod"], "GROUND_SIDECTRL", "L2 + RS ↑ takes down from the collar tie"],
+		["CLINCH_OVERUNDER", Vector2.UP, ["grapple_takedown_mod"], "GROUND_SIDECTRL", "L2 + RS ↑ is the hip throw"],
+		["CLINCH_OVERUNDER", Vector2.RIGHT, ["grapple_takedown_mod"], "GROUND_HALFGUARD", "L2 + RS → is the inside trip"],
+		["CLINCH_L_SCT", Vector2.UP, [], "CLINCH_D_UNDER", "RS ↑ in the collar tie pummels, it does not take down"],
+	]:
+		_stage(case[0])
+		_flick(case[1], PackedStringArray(case[2]))
+		_expect(_arena.pending_state == case[3], "%s (pending '%s')" % [case[4], _arena.pending_state])
+	_stage("CLINCH_OVERUNDER")
+	_flick(Vector2.UP, PackedStringArray(["grapple_takedown_mod"]))
+	_expect(_arena.active_clip == "12112_00", "the hip throw plays 12112, not the old 12101 (%s)" % _arena.active_clip)
+	_stage("NEUTRAL")
+	_flick(Vector2.UP)
+	_expect(not _arena.is_transitioning and not _arena.standing_entry.active(), "standing apart, RS alone does nothing")
+	_flick(Vector2.RIGHT, PackedStringArray(["grapple_takedown_mod"]))
+	_expect(not _arena.standing_entry.active(), "only L2 + RS ↑ shoots")
+	PracticeDrills.set_distance(_arena, 1.67)
+	_flick(Vector2.UP, PackedStringArray(["grapple_takedown_mod"]))
+	_expect(_arena.standing_entry.active() and _arena.pending_state == "GROUND_OPENGUARDCLINCH", "L2 + RS ↑ shoots the double leg")
+	var shot: Dictionary = _routes("NEUTRAL")["takedown"]
+	_expect(str(shot["clip"]) == "FC000_00" and str(shot["finish"]) == "FC010_00" and _arena._has_paired_clip("FC010_00"), "the double leg is FC000 then FC010 (hands on the legs), not the 61200 waist lift")
+
+
+func _test_face_buttons() -> void:
+	var held: Array[bool] = [false, false, false, false]
+	_stage("GROUND_SIDECTRL")
+	_press("submission_cross")
+	_expect(PadModifiers.submission_slot(held, true) == "", "✕ alone does nothing")
+	_press("submission_cross", false)
+	PadModifiers.submission_slot(held, true)
+	_press("submission_square")
+	var square: String = PadModifiers.submission_slot(held, true)
+	_arena._press_face(square, false)
+	_expect(square == "grip:minor" and not _arena.is_transitioning, "□ alone does nothing on the ground")
+	_press("submission_square", false)
+	PadModifiers.submission_slot(held, true)
+	_stage("NEUTRAL")
+	_arena._press_face("grip:major", true)
+	_expect(_arena.pending_state == "CLINCH_OVERUNDER", "△ standing takes the over-under")
+	_stage("CLINCH_L_SCT")
+	_press("submission_circle")
+	_expect(PadModifiers.submission_slot(held, true) == "escape", "○ lets go")
+	_press("submission_circle", false)
+	PadModifiers.submission_slot(held, true)
+
+
+func _finish_step() -> void:
+	var length: float = _arena.fighter_a.anim_player.current_animation_length + 0.01
+	_arena.fighter_b.advance_pose(length)
+	_arena.fighter_a.advance_pose(length)
+
+
+func _feet_travel(rig: FighterRig, clip: String) -> float:
+	## Longest distance a foot is from where it started, over the clip.
+	var start: Vector3 = rig.get_bone_world_position("Bip L Foot")
+	var far: float = 0.0
+	var length: float = rig.anim_player.get_animation(clip).length
+	for frame: int in range(1, int(length * 60.0)):
+		rig.advance_pose(1.0 / 60.0)
+		far = maxf(far, rig.get_bone_world_position("Bip L Foot").distance_to(start))
+	return far
+
+
+func _test_clinch_walk_in_arena() -> void:
+	## Regression (operator 04/12/2026: "andar não está movendo os pés, eles
+	## ficam deslizando no tatame"): walking plays the original paired steps.
+	for state: String in ["CLINCH_MUE", "CLINCH_L_SCT", "CLINCH_D_UNDER", "CLINCH_OVERUNDER", "CLINCH_BODYLOCK", "CLINCH_BACK"]:
+		for number: String in ["020", "021", "022", "023", "030", "031", "032", "033"]:
+			var clip: String = GrapplingArena.idle_clip(state).substr(0, 2) + number + "_00"
+			_expect(_arena._has_paired_clip(clip), "%s has the stepping clip %s" % [state, clip])
+	_stage("CLINCH_L_SCT")
+	var before: Vector2 = IbjjfAreaExit.pair_center(_arena._pair_landmarks())
+	_arena._walk_clinch(Vector2(0.1, 0.1))
+	_expect(not _arena.clinch_walk.stepping, "stick drift starts no step")
+	var toward: Vector3 = _arena.grapple_anchor.global_basis.z
+	var camera: Basis = _arena.fight_camera.global_basis
+	var stick: Vector2 = Vector2(toward.dot(Vector3(camera.x.x, 0, camera.x.z).normalized()), toward.dot(Vector3(camera.z.x, 0, camera.z.z).normalized()))
+	_arena._walk_clinch(stick)
+	_expect(_arena.clinch_walk.stepping and _arena.active_clip == "CB020_00", "LS toward the opponent plays the forward step (%s)" % _arena.active_clip)
+	_expect(_arena.state_machine.current_state == "CLINCH_L_SCT" and not _arena.is_transitioning, "the grip is kept and R2 / RS stay available")
+	PracticeDrills.cut_pose(_arena)
+	_expect(_feet_travel(_arena.fighter_a, "CB020_00_A") > 0.4, "the feet step: the foot leaves its place during the clip")
+	_finish_step()
+	var after: Vector2 = IbjjfAreaExit.pair_center(_arena._pair_landmarks())
+	_expect(not _arena.clinch_walk.stepping and _arena.active_clip == "CB010_00", "the step ends back in the grip")
+	_expect(after.distance_to(before) > 0.8, "one step carries the pair %.2f m" % after.distance_to(before))
+	_arena._walk_clinch(stick)
+	_arena._trigger_action("takedown")
+	_expect(_arena.is_transitioning and _arena.pending_state == "GROUND_SIDECTRL", "a takedown can be thrown out of a step")
+	_finish_step()
+	_expect(not _arena.clinch_walk.stepping and _arena.state_machine.current_state == "GROUND_SIDECTRL", "the takedown lands; no step is left pending")
+	_arena._walk_clinch(stick)
+	_expect(not _arena.clinch_walk.stepping, "LS does not walk a ground position")
+	_stage("CLINCH_L_SCT")
+	var edge: Vector3 = OctagonBoundary.clamp_inside(_arena.grapple_anchor.global_position + toward * 50.0)
+	_arena.grapple_anchor.global_position += edge - _arena.grapple_anchor.global_position - toward * 0.3
+	_arena._walk_clinch(stick)
+	_expect(not _arena.clinch_walk.stepping, "no step toward the edge without room for it")
+
+
+func _test_keyboard_ignored() -> void:
+	_stage("GROUND_SIDECTRL")
+	for keycode: Key in [KEY_UP, KEY_W, KEY_SPACE, KEY_ENTER, KEY_X]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = keycode
+		event.physical_keycode = keycode
+		event.pressed = true
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		_arena._poll_controls(1.0 / 60.0)
+		event.pressed = false
+		Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	_expect(not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL", "keyboard keys start nothing")

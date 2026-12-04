@@ -79,26 +79,46 @@ const STATE_TRANSITIONS: Dictionary = {
 	"NEUTRAL": {
 		"minor": {"clip": "FB055_00", "next": "CLINCH_L_SCT", "label": "Go for Single Collar Tie"},
 		"major": {"clip": "FB052_00", "next": "CLINCH_OVERUNDER", "label": "Go for Over-Under"},
-		"takedown": {"clip": "61200_00", "next": "GROUND_OPENGUARDCLINCH", "label": "Double Leg -> Top Closed Guard"},
+		# Original standing shot 40000_00 (solo: level change and penetration
+		# step), then FC000 (legs caught, defender upright and driven back, hands
+		# 0.14-0.17 m from his knees) and FC010 (the finish, into the closed guard,
+		# HB000_02, error 0.06 m). FC000's last frame is FC010's first.
+		# Observed: FC is in move.mpc / acno 11000-11021 but not in wdat, so the
+		# catalog missed it; 0x82e47318 queues FC010 after the shot's hit test and
+		# 0x82c8ad30 tabulates FC010-013, FC030/031, FC300/301 as outcomes.
+		# Inferred: that the original plays FC000 before FC010 on the open mat.
+		# History: 61200 (until 03/12/2026) is the cage lift, arms round the waist;
+		# FC300 alone (03/12) drops the defender in 16 frames while the pair flies
+		# 1.7 m (operator 04/12: "parece que estamos nos jogando").
+		# Junction at solo frame 28: his pelvis is at 0.58 m, FC000 starts at 0.55.
+		# gap_m = solo pelvis z at 28 (0.80) + FC000's own gap (0.87).
+		"takedown": {"clip": "FC000_00", "finish": "FC010_00", "entry": {"clip": "40000_00", "frames": 28, "gap_m": 1.67}, "min_range_m": 0.95, "next": "GROUND_OPENGUARDCLINCH", "label": "Double Leg -> Top Closed Guard"},
 		# Original 59000: both start standing, end in inside heel hook (S27).
+		# Called Imanari roll until 04/12/2026; the operator: "claramente não é um
+		# imanari roll, pode até mudar o nome para kanibasami" (flying scissor).
 		# Needs space: the roll is a dive from outside clinch range (operator, 24/11/2026).
 		# Single leg removed (operator 30/11/2026): it only exists at the cage in the
 		# original (CLINCH_SINGLELEG_CAGE) and the open-mat adaptation kept breaking.
-		"sub_alt": {"clip": "59000_00", "next": "SUBMIT_INSIDE_HEELHOOK", "min_range_m": 1.0, "max_range_m": 1.8, "label": "Roll to Inside Heel Hook (Imanari Roll, 1.0–1.8 m)"},
+		# 59000_10 is the solo dive: its frame 20 equals frame 0 of the paired
+		# 59000_00, which alone began in mid-air (operator 03/12/2026).
+		"sub_alt": {"clip": "59000_00", "entry": {"clip": "59000_10", "frames": 20, "gap_m": 1.52}, "next": "SUBMIT_INSIDE_HEELHOOK", "min_range_m": 1.2, "max_range_m": 1.9, "label": "Kani Basami -> Inside Heel Hook"},
 	},
 	"CLINCH_L_SCT": {
 		"pull": {"clip": "10600_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Pull Closed Guard (You End Up on Bottom)"},
 		"minor": {"clip": "CB501_00", "next": "CLINCH_D_UNDER", "label": "Pummel Inside -> Double Underhooks"},
 		# Original CB800 (S: ARMBAR_FROM_B): end pose equals LH000's start, attacker on A.
 		"sub": {"clip": "CB800_00", "next": "SUBMIT_ARMBAR_GUARD", "label": "Flying Armbar"},
-		"major": {"clip": "MC101_00", "next": "GROUND_SPRAWLNORMAL", "label": "Snapdown -> Front Headlock (Sprawl)"},
-		"takedown": {"clip": "11601_00", "next": "GROUND_SIDECTRL", "label": "Collar Tie Takedown -> Land on Top in Side Control"},
+		# No snapdown here any more: MC101 is the sprawl on a shot (defender
+		# kneeling on frame 0 and travelling 1.16 m), and the original has no clip
+		# that drops an upright head to the mat (search of 03/12/2026).
+		"takedown": {"clip": "11601_00", "next": "GROUND_SIDECTRL", "label": "Collar Tie Takedown -> Side Control"},
+		# 10601: attacker's leg swings to 0.95 m, defender is not lifted.
+		"reap": {"clip": "10601_00", "side": -1, "next": "GROUND_SIDECTRL", "label": "Outside Reap (Osoto Gari) -> Side Control"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch (Push Away)"},
 	},
 	"CLINCH_MUE": {
 		"pull": {"clip": "10302_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Pull Closed Guard (You End Up on Bottom)"},
 		"minor": {"clip": "CB501_00", "next": "CLINCH_D_UNDER", "label": "Pummel Inside -> Double Underhooks"},
-		"major": {"clip": "MC101_00", "next": "GROUND_SPRAWLNORMAL", "label": "Snapdown -> Front Headlock"},
 		"takedown": {"clip": "11601_00", "next": "GROUND_SIDECTRL", "label": "Takedown -> Land on Top in Side Control"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch"},
 	},
@@ -106,7 +126,12 @@ const STATE_TRANSITIONS: Dictionary = {
 		"pull": {"clip": "12105_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Pull Closed Guard (You End Up on Bottom)"},
 		"minor": {"clip": "CE501_00", "next": "CLINCH_L_SCT", "label": "Change Grip -> Single Collar Tie"},
 		"major": {"clip": "CE502_00", "next": "CLINCH_D_UNDER", "label": "Win Double Underhooks"},
-		"takedown": {"clip": "12101_00", "next": "GROUND_SIDECTRL", "label": "Underhook Takedown -> Land on Top in Side Control"},
+		# Throws named from measured kinematics (03/12/2026), not from the game's
+		# data. 12112: defender's pelvis rises to 1.06 m and both feet leave the mat
+		# for 13 frames while the attacker's head drops to 0.62 m.
+		"takedown": {"clip": "12112_00", "side": -1, "next": "GROUND_SIDECTRL", "label": "Hip Throw (O-Goshi) -> Side Control"},
+		# 12110: defender sinks in place (0.16 m of travel), ends in half guard.
+		"trip": {"clip": "12110_00", "side": -1, "next": "GROUND_HALFGUARD", "label": "Inside Trip (Ouchi Gari) -> Top Half Guard"},
 		# Original CE800: jumping inside heel hook from over-under (S27).
 		"sub": {"clip": "CE800_00", "next": "SUBMIT_INSIDE_HEELHOOK", "label": "Jump to Inside Heel Hook"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch (Push)"},
@@ -118,6 +143,10 @@ const STATE_TRANSITIONS: Dictionary = {
 		"major": {"clip": "12101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Land on Top in Side Control"},
 		"takedown": {"clip": "12101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Side Control"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch"},
+	},
+	"CLINCH_BACK": {
+		# 13102: the attacker sits by frame 23 and the defender falls over him by 50.
+		"takedown": {"clip": "13102_00", "next": "GROUND_SIDECTRL", "label": "Valley Drop (Tani Otoshi) -> Side Control"},
 	},
 	"CLINCH_BODYLOCK": {
 		"minor": {"clip": "14101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Side Control"},

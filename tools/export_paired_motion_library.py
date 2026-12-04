@@ -10,6 +10,7 @@ python3 -m tools.export_paired_motion_library guard_attacks
 python3 -m tools.export_paired_motion_library single_leg
 python3 -m tools.export_paired_motion_library referee --output-dir godot/assets/referee
 python3 -m tools.export_paired_motion_library ceremony
+python3 -m tools.export_paired_motion_library standing_entries
 python3 -m tools.export_paired_motion_library original_graph   # after tools.original_commands
 """
 
@@ -110,9 +111,46 @@ NAVIGATION_CLIPS: tuple[str, ...] = (
     "AK100_00", "AK100_01", "AK100_02", "AK100_03",
     "AK100_04", "AK100_05", "AK100_06", "AK100_07",
 )
+# Standing entries (move.mpc, single track A): the solo half the original plays
+# before the paired clip takes over. 40000_00 is the standing shot (level change
+# and penetration step; pelvis 0.63 m ahead with the head at 0.95 m on frame 22,
+# measured 03/12/2026), 59000_10 the dive of the Imanari roll (frame 20 equals
+# frame 0 of the paired 59000_00, 0.52 m further on).
+STANDING_ENTRY_CLIPS: tuple[str, ...] = ("40000_00", "59000_10")
+# Standing takedowns never exported before (03/12/2026, measured on the rig).
+# FC (move.mpc, sys/acno 11000-11021, absent from wdat): the open-mat double leg.
+# 0x82e47318 queues action 0x2b02 (11010 = FC010) once the shot 40000 lands and
+# 0x82c8ad30 tabulates its outcomes (FC010-012, FC030/031, FC300/301, FD002/003).
+# FC000 penetration and drive (defender in his AA000 stance on frame 0), FC010
+# dump -> closed guard, FC011 -> half guard, FC012/013 -> side control, FC030
+# defender sprawls -> front headlock, FC300/301 direct double -> half guard;
+# the attacker's hands close to 0.14-0.17 m from the defender's knees.
+# FD002 duck under -> CLINCH_BACK. Clinch throws: 12112/12103 hip throws,
+# 12113 outside reap, 12111 sacrifice throw (12110 trip -> half guard and
+# 10601, the collar-tie reap, already ship in the fighter GLB),
+# 13100-13102 from the back (suplex, lift and turn, valley drop), 13130/13132
+# and 11700-11702 thrown by track B (inverts_role).
+STANDING_THROW_CLIPS: tuple[str, ...] = (
+    "FC000_00", "FC010_00", "FC011_00", "FC012_00", "FC013_00", "FC030_00",
+    "FC300_00", "FC301_00", "FD002_00",
+    "12103_00", "12111_00", "12112_00", "12113_00",
+    "13100_00", "13101_00", "13102_00", "13130_00", "13132_00",
+    "11700_00", "11701_00", "11702_00",
+)
+# Walking while tied up (04/12/2026): every clinch family has eight paired
+# stepping clips that start and end in its grip pose. Measured on CB: 020 the
+# A fighter drives forward (pair travels 1.42 m in 74 frames), 022 he backs up,
+# 021 / 023 he circles to his left / right around B; 030-033 are the same four
+# driven by B. Families: CA double collar tie, CB single collar tie, CD double
+# underhooks, CE over-under, CG body lock, CH back.
+CLINCH_WALK_CLIPS: tuple[str, ...] = tuple(
+    f"C{family}{number}_00"
+    for family in "ABDEGH"
+    for number in ("020", "021", "022", "023", "030", "031", "032", "033")
+)
 # Presets whose leaves have only track A (the root-motion footwork experiment
 # of 24/11/2026 was replaced by procedural stance steps).
-SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony", "navigation"})
+SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony", "navigation", "standing_entries"})
 PRESETS: dict[str, tuple[str, ...]] = {
     "double_leg": ("61200_00",),
     "single_leg": SINGLE_LEG_CLIPS,
@@ -122,6 +160,9 @@ PRESETS: dict[str, tuple[str, ...]] = {
     "referee": REFEREE_CLIPS,
     "ceremony": CEREMONY_CLIPS,
     "navigation": NAVIGATION_CLIPS,
+    "standing_entries": STANDING_ENTRY_CLIPS,
+    "standing_throws": STANDING_THROW_CLIPS,
+    "clinch_walk": CLINCH_WALK_CLIPS,
 }
 
 

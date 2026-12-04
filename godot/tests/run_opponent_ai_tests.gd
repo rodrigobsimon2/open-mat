@@ -325,8 +325,12 @@ func _test_player_defends_red_transition() -> void:
 func _test_red_takedown_sprawled_by_player() -> void:
 	_reset_position("NEUTRAL")
 	_arena.bout_stats = BoutStats.new()
+	# The shot measures the real distance between the bodies (StandingRange):
+	# pose the standing idle, without the blend from the previous test's
+	# ground position, before asking for it.
+	PracticeDrills.cut_pose(_arena)
 	_arena.trigger_red_action("takedown")
-	_expect(_arena.pending_tag == RouteTags.TAKEDOWN, "red's shot is tagged a takedown")
+	_expect(_arena.pending_tag == RouteTags.TAKEDOWN, "red's shot is tagged a takedown (distance %.3f m: %s)" % [_arena._fighter_distance_m(), _arena.last_defense_msg])
 	_arena._defend_active_transition()
 	_expect(
 		_arena.bout_stats.count(0, "takedown_stuffed") == 1 and _arena.bout_stats.attempts[1].get("takedown", 0) == 1,

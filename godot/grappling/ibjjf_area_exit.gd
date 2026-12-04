@@ -25,11 +25,27 @@ const EXIT_REACH_M: float = 4.5
 ## Bodies cannot go past this (neighbouring mat's band, front barricades).
 const HARD_LIMIT_M: float = 5.5
 const CAPTION: String = "OUT OF BOUNDS"
+## Active venue's match area (the venues set both, like OctagonBoundary): the
+## IBJJF square by default; the UFC BJJ Opens draw an octagon on the mat
+## ("any area outside of the octagon boundary is out of bounds").
+static var exit_reach_m: float = EXIT_REACH_M
+static var octagonal: bool = false
+const DIAGONAL: float = 0.70710678
+
+
+static func use_area(reach_m: float, octagon: bool) -> void:
+	## Example: IbjjfAreaExit.use_area(4.0, true)  # Opens octagon, 8 m across
+	exit_reach_m = reach_m
+	octagonal = octagon
 
 
 static func reach(point: Vector2) -> float:
-	## Square distance from the mat centre: the larger of |x| and |z|.
-	return maxf(absf(point.x), absf(point.y))
+	## Distance from the mat centre along the nearest boundary face: the larger
+	## of |x| and |z| on a square, the diagonals too on an octagon.
+	var square: float = maxf(absf(point.x), absf(point.y))
+	if not octagonal:
+		return square
+	return maxf(square, (absf(point.x) + absf(point.y)) * DIAGONAL)
 
 
 static func pair_center(points: PackedVector3Array) -> Vector2:
@@ -43,7 +59,7 @@ static func pair_center(points: PackedVector3Array) -> Vector2:
 
 
 static func left_area(center: Vector2) -> bool:
-	return reach(center) > EXIT_REACH_M
+	return reach(center) > exit_reach_m
 
 
 static func restart_for(

@@ -108,6 +108,9 @@ func _advance(frames: int, footwork: bool = false) -> void:
 	for _i: int in range(frames):
 		if footwork:
 			_arena.locomotion.advance(Vector2.ZERO, 1.0 / 60.0, _arena.fight_camera.global_basis)
+		# Solo entries (StandingEntry) hand over to the paired clip as the arena does.
+		if _arena.standing_entry.active() and _arena.standing_entry.advance():
+			_arena._finish_standing_entry()
 		_arena.fighter_b.advance_pose(1.0 / 60.0)
 		_arena.fighter_a.advance_pose(1.0 / 60.0)
 
@@ -120,6 +123,7 @@ func _test_red_back_never_turns_after_standing_return() -> void:
 	_arena.restart_bout()
 	_arena.opponent_ai = false
 	_advance(1)
+	PracticeDrills.set_distance(_arena, 1.5)  # the roll needs 1.2-1.9 m since 03/12/2026
 	_arena.trigger_red_action("sub_alt")
 	_expect(_arena.is_transitioning, "Red starts the standing roll")
 	for _f: int in range(400):

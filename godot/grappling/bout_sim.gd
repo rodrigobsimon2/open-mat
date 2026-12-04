@@ -426,7 +426,7 @@ func _routes(fighter: int) -> Dictionary:
 static func _standing_reachable(routes: Dictionary) -> Dictionary:
 	## Once engaged every standing entry is in reach: the CPU stands at
 	## 1.0-1.2 m (OpponentBrain.standing_plan), inside the shot and the
-	## Imanari roll's 1.0-1.8 m.
+	## kani basami's 1.2-1.9 m.
 	return routes
 
 
@@ -441,7 +441,7 @@ func _view(fighter: int) -> OpponentBrain.BoutView:
 	var theirs: IbjjfScoring.Card = points.cards[1 - fighter]
 	view.score_diff = (mine.points - theirs.points) * 10 + (mine.advantages - theirs.advantages)
 	view.stabilizing = points.pending_fighter == fighter
-	view.stall_share = points.stall_seconds / IbjjfScoring.STALL_SECONDS
+	view.stall_share = points.stall_share()
 	return view
 
 

@@ -76,7 +76,7 @@ func _test_tag_examples() -> void:
 	var standing: Dictionary = GrapplingArena.STATE_TRANSITIONS["NEUTRAL"]
 	_expect(RouteTags.tag_of("NEUTRAL", standing["takedown"], "A") == RouteTags.TAKEDOWN, "double leg is a takedown")
 	_expect(RouteTags.tag_of("NEUTRAL", standing["minor"], "A") == RouteTags.GRIP, "collar tie is a grip exchange")
-	_expect(RouteTags.tag_of("NEUTRAL", standing["sub_alt"], "A") == RouteTags.ENTRY, "Imanari roll is a direct entry")
+	_expect(RouteTags.tag_of("NEUTRAL", standing["sub_alt"], "A") == RouteTags.ENTRY, "kani basami is a direct entry")
 	var collar: Dictionary = GrapplingArena.STATE_TRANSITIONS["CLINCH_L_SCT"]
 	_expect(RouteTags.tag_of("CLINCH_L_SCT", collar["pull"], "A") == RouteTags.GUARD_PULL, "pulling closed guard")
 	var bottom: Dictionary = GrapplingArena.BOTTOM_TRANSITIONS["GROUND_OPENGUARDCLINCH"]

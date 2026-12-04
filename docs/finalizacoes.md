@@ -46,6 +46,41 @@ original e a calibração de cerca de 45% de finalizações.
 - No editor, `GrapplingArena.train_submission_defense = true` habilita treino
   defensivo: o jogador controla a barra vermelha e a IA persegue com a azul.
 
+### Perfil da disputa (03/12/2026)
+
+O operador pediu um algoritmo que leve em conta "os atributos, a energia atual,
+as abilities, tudo", porque isso muda a velocidade do cursor, o gasto e a
+velocidade da barra. `SubmissionProfile` calcula, a cada quadro e para cada
+lado, quatro multiplicadores em torno de 1,0. Dois lutadores de nota 50,
+descansados e sem traits ficam exatamente em 1,0, isto é, na disputa de antes.
+Vale só para a disputa jogável; o BoutSim continua na matemática original.
+
+| Fator | O que muda | De onde vem |
+| --- | --- | --- |
+| **SPEED** (cursor) | Velocidade do arco | Explosão (±18%) e QI de luta (±12%); cai até 78% com o teto de estamina no piso (luta longa e dura), mesmo com a barra cheia |
+| **POWER** (barra) | Ganho da barra do atacante / recuperação do defensor | Força contra a força do rival (±40% por 100 pontos de diferença); posição de origem para o atacante (costas +10%, montada +8%, lateral +4%, tartaruga +3%, front headlock +2%); QI de luta para o defensor (±12%); cai até 65% sem estamina de curto prazo |
+| **EFFORT** (gasto) | Estamina por segundo | Gasto base de `GrapplingEffort` × rival mais forte (até +50%) × inclinação do RS (55% parado, 130% com o RS todo inclinado) × tempo de pegada (+2,5% por segundo, até +60%) |
+| **GRIP** (pegada) | Ritmo em que o arco do atacante encolhe | Força (encolhe 20% mais devagar com 100, 20% mais rápido com 0) e estamina atual (até 30% mais rápido sem estamina) |
+
+Traits: o especialista da pegada (CHOKE ARTIST, ARM HUNTER ou LEG LOCKER,
+conforme o tipo) e IRON DEFENSE na defesa somam até +8% em SPEED e +10% em
+POWER no nível III (40% e 70% disso nos níveis I e II). FINISHER reduz o
+encolhimento do arco em até 15%. CLUTCH, enquanto ativo, soma até +5% nos dois.
+CHAIN ATTACKER continua levando parte da barra para a pegada seguinte, e a
+posição de origem da primeira pegada vale para a cadeia inteira.
+
+Leitura prática: empurrar o RS até o fim alcança o arco, mas custa mais que o
+dobro de ficar parado; segurar uma pegada por muito tempo cansa; um atacante
+cansado vê o arco encolher e a barra andar devagar; atacar das costas ou da
+montada rende mais que da meia-guarda. O HUD mostra SPEED e POWER em
+porcentagem e EFFORT em pontos de estamina por segundo.
+
+Os valores são de protótipo (sem equivalente medido no original) e ficam em
+constantes nomeadas em `submission_profile.gd`. Testes: `_test_profile`,
+`_test_profile_traits` e `_test_profile_in_the_chase` em
+`run_submission_tests.gd`; os resultados de referência acima (50 × 50 e
+50 × 80) continuam valendo.
+
 O oponente automático usa movimento determinístico e reação limitada pelo QI
 do perfil; essa IA é uma adaptação de treino. O cronômetro começa no encaixe,
 nunca durante a animação de entrada. A fuga executa a saída animada da posição
@@ -180,3 +215,19 @@ quadros é finalizado em 10–13 s. Antes, a IA era finalizada sempre em ~7 s.
 finalização (`N421`–`N428`) não entram (0). O gasto de estamina durante a
 chave continua o do protótipo. Como a CPU original move o RS no minigame não
 foi decodificado.
+
+## Roçar não conta (04/12/2026)
+
+Relato do operador: "mesmo ele pegando na pontinha continua vivo". Confirmado no
+código: qualquer sobreposição, mesmo de 1%, zerava a recuperação do defensor, e
+com alvo de 75° e arco do atacante de até 130° havia contato em mais da metade
+do círculo.
+
+Na disputa jogável (`player_feel`), abaixo de **20% de sobreposição do arco
+menor** (`GRAZE_OVERLAP`) o contato é um roçar: o atacante não ganha barra e o
+defensor recupera a **50% da taxa** de arco livre (`GRAZE_REGAIN`), com a rampa
+de recuperação crescendo na mesma proporção. Acima de 20% nada muda. A simulação
+CPU × CPU mantém a regra do original (qualquer contato conta). Os dois valores
+são de protótipo.
+
+Ficou para depois, por decisão do operador: o alvo encolher ao longo da disputa.

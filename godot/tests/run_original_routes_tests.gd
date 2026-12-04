@@ -52,7 +52,7 @@ func _test_curated_slots_win() -> void:
 	_arena.blue_track = "A"
 	var routes: Dictionary = _arena.routes_for("GROUND_SIDECTRL")
 	_expect(str(routes["sub"]["clip"]) == "HG250_00", "curated kimura keeps L1+X in side control")
-	_expect(str(routes.get("cmd1001", {}).get("clip", "")) == "HG200_00", "RS up in side control is original HG200 (north-south)")
+	_expect(str(routes.get("cmd1001", {}).get("clip", "")) == "HG200_00", "the original HG200 (north-south) route is still in side control")
 
 
 func _test_new_states_have_idles() -> void:
@@ -65,7 +65,7 @@ func _test_new_states_have_idles() -> void:
 
 func _test_hud_lists_directions() -> void:
 	_arena.blue_track = "A"
-	var hints: String = "\n".join(ArenaHints.for_state(_arena.routes_for("GROUND_SIDECTRL")))
+	var hints: String = "\n".join(ArenaHints.for_state(_arena.routes_for("GROUND_SIDECTRL"), "GROUND_SIDECTRL"))
 	_expect("RS ↑" in hints, "HUD shows RS ↑ for side control")
 
 

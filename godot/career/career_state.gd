@@ -65,6 +65,11 @@ var invites: Array[Dictionary] = []
 var unread_feed: int = 0
 ## Season totals shown in Training.
 var season_wins: int = 0
+## Submission wins of the whole career (CareerUfcInvite's first mark).
+var career_subs: int = 0
+## UFC BJJ cards the athlete accepted an invitation to / was already offered.
+var ufc_invites: PackedStringArray = PackedStringArray()
+var ufc_offered: PackedStringArray = PackedStringArray()
 var season_subs: int = 0
 var season_podiums: int = 0
 var rival_name: String = ""
@@ -244,7 +249,7 @@ static func _fields() -> PackedStringArray:
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
-		"milestones", "bout_results", "gear_owned",
+		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
 	])
 
 
