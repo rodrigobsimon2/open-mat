@@ -245,6 +245,23 @@ func _link_grid() -> void:
 		CareerCentralTab._neighbours(day_buttons[index], day_buttons[up], day_buttons[down], day_buttons[left], day_buttons[right])
 
 
+static func hero_photo(event: CareerCalendar.CareerEvent, rest: bool) -> Array:
+	## [file in assets/career/backgrounds, focal point] of the inspector's photo.
+	## Operator 04/12/2026: IBJJF events show the no-gi match on the blue mat and
+	## ADCC events the Fabricio Andrey photo that IBJJF used until then.
+	## hero_photo(null, true) -> ["fabricio-andrey.jpg", Vector2(0.38, 0.36)]
+	if event == null:
+		if rest:
+			return ["fabricio-andrey.jpg", Vector2(0.38, 0.36)]
+		return ["lachlan-giles-teaching.jpg", Vector2(0.75, 0.77)]
+	match event.org:
+		"IBJJF":
+			return ["ibjjf-nogi-match.jpg", Vector2(0.45, 0.42)]
+		"UFC BJJ":
+			return ["ufc-bjj-event.jpg", Vector2(0.5, 0.6)]
+	return ["fabricio-andrey.jpg", Vector2(0.38, 0.36)]
+
+
 func show_day(day: int) -> void:
 	## Fill the inspector with the day under the cursor.
 	focused_day = clampi(day, 1, COLUMNS * WEEKS)
@@ -254,17 +271,9 @@ func show_day(day: int) -> void:
 		child.queue_free()
 	var width: float = _inspector.size.x
 	var hero: float = _inspector.size.y * 0.44
-	var file: String = "fabricio-andrey.jpg"
-	var focal: Vector2 = Vector2(0.38, 0.36)
-	if focused_event != null and focused_event.org == "ADCC":
-		file = "gordon-adcc.jpg"
-		focal = Vector2(0.5, 0.08)
-	elif focused_event != null and focused_event.org == "UFC BJJ":
-		file = "ufc-bjj-event.jpg"
-		focal = Vector2(0.5, 0.6)
-	elif focused_event == null and not rest_day(focused_day):
-		file = "lachlan-giles-teaching.jpg"
-		focal = Vector2(0.75, 0.77)
+	var picture: Array = hero_photo(focused_event, rest_day(focused_day))
+	var file: String = picture[0]
+	var focal: Vector2 = picture[1]
 	CareerFifa.photo(_inspector, file, Rect2(0.0, 0.0, width, hero), focal)
 	CareerFifa.gradient(_inspector, Rect2(0.0, hero * 0.55, width, hero * 0.45), Color(INSPECTOR_FILL, 0.0), INSPECTOR_FILL, 180.0)
 	if focused_event != null:

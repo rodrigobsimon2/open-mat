@@ -355,6 +355,13 @@ func _test_calendar() -> void:
 	var opens: CareerCalendar.CareerEvent = _find(march, "UFC BJJ")
 	_expect(opens != null and opens.ruleset == BoutRules.UFC_OPENS and not opens.invite_only, "UFC BJJ Opens on the calendar with its own rules")
 	_expect(BoutRules.named(opens.ruleset).venue == BoutRules.VENUE_UFC_OPENS, "the Opens are fought on the arena floor")
+	# Operator 04/12/2026: calendar photos per organization.
+	var adcc_event: CareerCalendar.CareerEvent = _find(march, "ADCC")
+	_expect(CareerCalendarTab.hero_photo(open, false)[0] == "ibjjf-nogi-match.jpg", "IBJJF events show the no-gi match photo")
+	_expect(CareerCalendarTab.hero_photo(adcc_event, false)[0] == "fabricio-andrey.jpg", "ADCC events show the Fabricio Andrey photo")
+	_expect(CareerCalendarTab.hero_photo(opens, false)[0] == "ufc-bjj-event.jpg", "UFC BJJ keeps its photo")
+	for picture: Array in [CareerCalendarTab.hero_photo(open, false), CareerCalendarTab.hero_photo(null, true), CareerCalendarTab.hero_photo(null, false)]:
+		_expect(ResourceLoader.exists(CareerFifa.PHOTO_DIR + str(picture[0])), "%s is in the project" % picture[0])
 	var euros: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 2), "IBJJF")
 	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 2 (4 stars, Flo)")
 	var worlds: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 12), "IBJJF")
@@ -806,7 +813,7 @@ func _test_hub_screens() -> void:
 		var selected: CareerCalendar.CareerEvent = calendar._events_by_day[day]
 		if selected.org == "ADCC":
 			calendar.show_day(day)
-			_expect(_contains_photo(calendar._inspector, "gordon-adcc.jpg"), "ADCC calendar portrait")
+			_expect(_contains_photo(calendar._inspector, "fabricio-andrey.jpg"), "ADCC calendar photo is Fabricio Andrey's (operator 04/12/2026)")
 			session.state.registrations[selected.id] = "local"
 			central.refresh()
 			_expect(_contains_photo(central, "luta-adcc.jpg"), "next ADCC event shows the clinch")
