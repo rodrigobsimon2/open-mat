@@ -10,8 +10,8 @@ extends RefCounted
 ## - sponsors: Tier 1 barter from the start, Tier 2 / Tier 3 by hype (Tier 2
 ##   offers -25% for a Creonte); terms, bonuses and the brands' calls
 ##   (answered here, resolve_invite) in CareerSponsorship;
-## - contracts: UFC BJJ exclusive (blocks ADCC and ONE) and ONE semi-exclusive
-##   (blocks UFC BJJ), offered once the athlete has hype and wins.
+## - contracts: UFC BJJ exclusive (blocks ADCC), offered once the athlete has
+##   hype and wins (ONE Championship left the game on 03/12/2026).
 ## Podcasts take no weekly block here (proto; the spec says 1 block): they
 ## cost 10 energy and 5 fatigue when answered.
 ## Example: CareerMedia.weekly_invites(state)
@@ -19,7 +19,6 @@ extends RefCounted
 const PODCAST_EVERY_WEEKS: int = 5
 const PODCASTS: PackedStringArray = ["mental_models", "connect_cast"]
 const UFC_OFFER: Dictionary = {"org": "UFC BJJ", "fights_left": 4, "show": 15000, "win": 15000, "sub_bonus": 0, "months": 18}
-const ONE_OFFER: Dictionary = {"org": "ONE", "fights_left": 3, "show": 10000, "win": 10000, "sub_bonus": 50000, "months": 12}
 const CONTRACT_HYPE: int = 2500
 const CONTRACT_WINS: int = 4
 
@@ -153,7 +152,7 @@ static func contract_offers(state: CareerState, wins: int) -> Array[Dictionary]:
 	if not state.is_free_agent() or state.hype < CONTRACT_HYPE or wins < CONTRACT_WINS:
 		return []
 	var offers: Array[Dictionary] = []
-	for offer: Dictionary in [UFC_OFFER, ONE_OFFER]:
+	for offer: Dictionary in [UFC_OFFER]:
 		if str(offer["org"]) in CareerCalendar.ENABLED_ORGS:
 			offers.append(offer.duplicate())
 	return offers
@@ -168,9 +167,7 @@ static func sign_contract(state: CareerState, offer: Dictionary) -> void:
 static func blocked_orgs(state: CareerState) -> PackedStringArray:
 	match str(state.active_contract.get("org", "")):
 		"UFC BJJ":
-			return enabled_only(PackedStringArray(["ADCC", "ONE"]))
-		"ONE":
-			return enabled_only(PackedStringArray(["UFC BJJ"]))
+			return enabled_only(PackedStringArray(["ADCC"]))
 	return PackedStringArray()
 
 

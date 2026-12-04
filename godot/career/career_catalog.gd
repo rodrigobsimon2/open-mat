@@ -95,7 +95,6 @@ const ORGS: Dictionary = {
 		"color": Color("#d92332"),
 	},
 	"ADCC": {"logo": "res://assets/presentation/adcc-logo.png", "color": Color("#d97706")},
-	"ONE": {"logo": "res://assets/presentation/one-championship-logo.png", "color": Color("#059669")},
 }
 const STREAMS: Dictionary = {
 	"youtube": {"name": "YouTube", "logo": MEDIA_DIR + "youtube_one.png"},

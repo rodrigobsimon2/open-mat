@@ -157,8 +157,8 @@ SKILLS gasta os mesmos pontos do Create a Fighter, e a arena já os credita
   −15%; desgaste por luta no mesmo dia (`StaminaPool.start_at_ceiling`).
 - Calendário: Open IBJJF e Open UFC BJJ todo mês; Grand Slams nos meses 2, 5,
   9 e 12; ADCC Trials nos anos ímpares (3, 6, 9, 11) e Worlds no mês 8 dos
-  pares; cards ONE / UFC BJJ só por convite ou contrato.
-- Contratos UFC BJJ (exclusivo: bloqueia ADCC e ONE) e ONE (bloqueia UFC BJJ).
+  pares; Fight Nights do UFC BJJ nos meses pares, só por convite ou contrato.
+- Contrato UFC BJJ (exclusivo: bloqueia ADCC).
 - Academias, lealdade verbal e selo Creonte (gatilhos, punições, limpeza).
 - Mídia: entrevista Push Press BJJ (humilde × callout), podcasts, capa da
   GracieMag, Joe Rogan, instrucionais BJJ Fanatics, posts dos portais.
@@ -173,9 +173,8 @@ SKILLS gasta os mesmos pontos do Create a Fighter, e a arena já os credita
 - Podcast respondido custa 10 de energia e 5 de fadiga em vez de 1 bloco.
 - Adversários e rivais do ranking são fictícios; o chaveamento é semeado pelo
   id do evento e as outras lutas são decididas pelo overall.
-- ADCC e ONE aparecem no calendário como `RULESET IN DEVELOPMENT` (as regras
-  deles não existem ainda no jogo); o teste de hidratação e o cartão amarelo
-  ficam para quando o ONE for implementado.
+- Eventos com regra ainda não implementada aparecem no calendário como
+  `RULESET IN DEVELOPMENT`.
 - Ícones, escudo da academia de bairro, Tier 1 e medalhas desenhados em código
   (`CareerBadge`), já que o checklist ainda não tem esses arquivos.
 - Sair pela pausa no meio de uma luta da carreira não registra resultado; o
@@ -424,3 +423,16 @@ de academia até atingir um certo overall e hype".
   de cara.
 - **Saves antigos** na academia de bairro carregam na Gracie Barra
   (`CareerState.from_dict`).
+
+## ONE Championship removido (03/12/2026)
+
+O operador tirou o ONE do jogo ("não precisamos dela, já temos 3 eventos
+incríveis"): UFC BJJ, ADCC e IBJJF. Saíram o logo e o título da abertura e o
+aviso legal (`TitlePresentation`), a organização de `CareerCatalog.ORGS`, a
+oferta de contrato (`CareerMedia.ONE_OFFER`), o card "ONE FIGHT NIGHT" de
+`CareerCalendar._card` (agora só a Fight Night do UFC BJJ, nos meses pares,
+como antes, quando o ONE ocupava os ímpares e era filtrado) e o campo
+`one_rank` de `CareerState`. Saves antigos carregam normalmente, porque o
+campo é simplesmente ignorado. O arquivo `assets/presentation/one-championship-logo.png`
+foi apagado. As biografias reais dos atletas no roster continuam citando o
+ONE, porque registram a carreira deles.

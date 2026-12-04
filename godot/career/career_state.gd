@@ -42,9 +42,8 @@ var camp_stamp: int = -1
 ## IBJJF results: {"season": year, "placement": 1..3, "stars": 1/4/7, "event": name}.
 var ibjjf_results: Array[Dictionary] = []
 var ufc_bjj_rank: int = 0
-var one_rank: int = 0
 var adcc_qualified: bool = false
-## Contract: {} = none (IBJJF Opens), else {"org": "UFC BJJ"/"ONE", "fights_left", "show", "win", "sub_bonus"}.
+## Contract: {} = none (IBJJF Opens), else {"org": "UFC BJJ", "fights_left", "show", "win", "sub_bonus"}.
 var active_contract: Dictionary = {}
 ## Sponsors by brand id: CareerSponsorship.new_deal
 ## ({"id", "progress", "monthly", "months_left", "strikes", "answered", "missed", "sent"}).
@@ -241,7 +240,7 @@ static func _fields() -> PackedStringArray:
 		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "hype",
 		"origin_gym_id", "active_gym_id", "months_at_current_gym", "switch_months",
 		"team_switches", "creonte_flag", "creonte_months", "creonte_big_events",
-		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank", "one_rank",
+		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",

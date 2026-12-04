@@ -5,7 +5,6 @@ extends SceneTree
 ##   outside the black-bordered emblem and wordmark);
 ## - ufc-bjj-logo.jpg -> ufc-bjj-logo.png (unmixes red/white logo from black);
 ## - adcc-logo.jpg -> adcc-logo.png (unmixes red/white emblem and lettering from black);
-## - one-championship-logo.png -> one-championship-logo.png (unmixes white logo from black).
 ## Run: godot --headless --path godot -s tools/prepare_presentation_logos.gd
 
 const DIR: String = "res://assets/presentation/"
@@ -18,7 +17,6 @@ func _init() -> void:
 
 func _run() -> void:
 	_process_unmixed_black("ufc-bjj-logo.jpg", "ufc-bjj-logo.png", false)
-	_process_unmixed_black("one-championship-logo.png", "one-championship-logo.png", true)
 	_process_unmixed_black("adcc-logo.jpg", "adcc-logo.png", false)
 	_process_open_mat("open-mat-logo.jpg", "open-mat-logo.png")
 	print("presentation logos prepared")

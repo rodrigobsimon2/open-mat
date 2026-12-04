@@ -73,7 +73,8 @@ static func events_in(year: int, month: int) -> Array[CareerEvent]:
 	var adcc: CareerEvent = _adcc(year, month)
 	if adcc != null and adcc.playable():
 		events.append(adcc)
-	events.append(_card(year, month, "ONE" if month % 2 == 1 else "UFC BJJ"))
+	if month % 2 == 0:
+		events.append(_card(year, month))  # UFC BJJ fight night, even months
 	events = events.filter(func(event: CareerEvent) -> bool: return event.org in ENABLED_ORGS)
 	events.sort_custom(func(a: CareerEvent, b: CareerEvent) -> bool: return a.week < b.week)
 	return events
@@ -198,22 +199,17 @@ static func _adcc(year: int, month: int) -> CareerEvent:
 	return event
 
 
-static func _card(year: int, month: int, org: String) -> CareerEvent:
-	var one: bool = org == "ONE"
-	var event: CareerEvent = _base("one" if one else "ufccard", org, year, month)
-	event.name = "ONE FIGHT NIGHT: GRAPPLING" if one else "UFC BJJ FIGHT NIGHT %d" % (month + 10)
-	event.city = "Bangkok" if one else "Las Vegas"
-	event.week = 3 if one else 4
-	event.ruleset = "one" if one else "ufc_bjj"
-	event.stream = "prime_video" if one else "ufc_fight_pass"
+static func _card(year: int, month: int) -> CareerEvent:
+	var event: CareerEvent = _base("ufccard", "UFC BJJ", year, month)
+	event.name = "UFC BJJ FIGHT NIGHT %d" % (month + 10)
+	event.city = "Las Vegas"
+	event.week = 4
+	event.ruleset = "ufc_bjj"
+	event.stream = "ufc_fight_pass"
 	event.fee = 0
 	event.bracket_size = 1
 	event.invite_only = true
-	event.rules_text = (
-		"10:00 · YELLOW CARD · HYDRATION TEST · $50K SUB BONUS"
-		if one
-		else "3 × 5:00 · 10-POINT MUST · BOWL ARENA"
-	)
+	event.rules_text = "3 × 5:00 · 10-POINT MUST · BOWL ARENA"
 	return event
 
 

@@ -351,7 +351,7 @@ func _test_calendar() -> void:
 	var march: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in(2026, 3)
 	var open: CareerCalendar.CareerEvent = _find(march, "IBJJF")
 	_expect(open != null and open.stars == 1 and open.stream == "youtube" and open.ruleset == "ibjjf_open", "monthly IBJJF Open on YouTube")
-	# Operator 29/11/2026 (career UI v2): UFC BJJ Opens are out with ADCC and ONE.
+	# Operator 29/11/2026 (career UI v2): UFC BJJ Opens are out; ONE left on 03/12/2026.
 	_expect(_find(march, "UFC BJJ") == null and CareerCalendar._ufc_open(2026, 3) != null, "no UFC BJJ Open on the calendar; builder kept")
 	var euros: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 2), "IBJJF")
 	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 2 (4 stars, Flo)")
@@ -360,9 +360,13 @@ func _test_calendar() -> void:
 	for month: int in range(1, 13):
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month) + CareerCalendar.events_in(2027, month):
 			_expect(event.org in CareerCalendar.ENABLED_ORGS, "only supported organizations on the calendar: %s" % event.name)
-	_expect(CareerCalendar._adcc(2026, 8) != null and CareerCalendar._card(2026, 3, "ONE").org == "ONE", "ADCC Worlds and ONE builders kept for later")
+	_expect(CareerCalendar._adcc(2026, 8) != null, "ADCC Worlds builder kept")
+	for month: int in range(1, 13):
+		var card: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, month), "UFC BJJ")
+		_expect((card != null) == (month % 2 == 0), "UFC BJJ fight night in even months only (%d)" % month)
+	_expect(not CareerCatalog.ORGS.has("ONE") and not "ONE" in CareerCalendar.ENABLED_ORGS, "ONE Championship is out of the game")
 	_expect(CareerCalendar.art_path(open).ends_with("ibjjf_open.png") and CareerCalendar.art_path(euros).ends_with("ibjjf_euros.png"), "IBJJF events carry the operator's banners")
-	_expect(CareerCalendar.art_path(worlds).ends_with("ibjjf_worlds.png") and CareerCalendar.art_path(CareerCalendar._card(2026, 4, "UFC BJJ")).is_empty(), "Worlds banner; none for UFC BJJ")
+	_expect(CareerCalendar.art_path(worlds).ends_with("ibjjf_worlds.png") and CareerCalendar.art_path(CareerCalendar._card(2026, 4)).is_empty(), "Worlds banner; none for UFC BJJ")
 	for month: int in CareerCalendar.GRAND_SLAM_ART:
 		_expect(ResourceLoader.exists(CareerCalendar.EVENT_ART_DIR + str(CareerCalendar.GRAND_SLAM_ART[month]) + ".png"), "banner imported for month %d" % month)
 	_expect(CareerCalendar.event_by_id(open.id).name == open.name, "events rebuild from their id")
@@ -375,7 +379,6 @@ func _test_registration() -> void:
 	_expect(not session.is_local_event(away) and session.register_block_reason(away) == "", "an away IBJJF Open is open to a Free Agent")
 	_expect(session.register(away, "budget") and session.state.cash == 600 - away.fee - 180, "fee + $180 bus paid")
 	_expect(session.register_block_reason(away) == "REGISTERED", "registered once")
-	_expect(session.register_block_reason(CareerCalendar._card(2026, 3, "ONE")) == "RULESET IN DEVELOPMENT", "a ONE card would not be playable")
 	var ufc_card: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 4), "UFC BJJ")
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 4):
 		if event.invite_only:
@@ -525,7 +528,7 @@ func _test_media() -> void:
 	_expect(CareerMedia.contract_offers(state, 1).is_empty(), "no contracts without hype and wins")
 	state.hype = 3000
 	var offers: Array[Dictionary] = CareerMedia.contract_offers(state, 5)
-	_expect(offers.size() == 1 and str(offers[0]["org"]) == "UFC BJJ", "only the UFC BJJ offer while ONE is out")
+	_expect(offers.size() == 1 and str(offers[0]["org"]) == "UFC BJJ", "the UFC BJJ contract is the only offer")
 	CareerMedia.sign_contract(state, offers[0])
 	_expect(CareerMedia.blocked_orgs(state) == PackedStringArray(["ADCC"]), "the UFC BJJ contract blocks ADCC Opens and Trials")
 	_expect(CareerMedia.enabled_only(PackedStringArray(["ADCC", "UFC BJJ"])) == PackedStringArray(["ADCC", "UFC BJJ"]), "enabled_only keeps the calendar's organizations")
