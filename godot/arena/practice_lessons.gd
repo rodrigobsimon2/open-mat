@@ -109,11 +109,11 @@ static func cue(lesson: Dictionary) -> String:
 	## Card text: intro, then one "<input>   <what the body does>" per step.
 	var lines: PackedStringArray = PackedStringArray()
 	if lesson.has("intro"):
-		lines.append(str(lesson["intro"]))
+		lines.append(LocalText.message(str(lesson["intro"])))
 	for step: Dictionary in lesson["steps"]:
-		lines.append("%s   %s" % [keys_for(lesson, step), step["do"]])
+		lines.append("%s   %s" % [keys_for(lesson, step), LocalText.message(str(step["do"]))])
 	if lesson.has("outro"):
-		lines.append(str(lesson["outro"]))
+		lines.append(LocalText.message(str(lesson["outro"])))
 	return "\n".join(lines)
 
 

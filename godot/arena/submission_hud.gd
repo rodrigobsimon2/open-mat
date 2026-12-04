@@ -88,9 +88,9 @@ func show_factors(profile: SubmissionProfile, cost_per_second: float) -> void:
 	var values: Array[float] = [profile.cursor, profile.power, profile.effort]
 	for index: int in range(factors.size()):
 		factors[index].add_theme_color_override("font_color", factor_color(values[index], index < 2))
-	factors[0].text = "SPEED %d%%" % roundi(profile.cursor * 100.0)
-	factors[1].text = "POWER %d%%" % roundi(profile.power * 100.0)
-	factors[2].text = "EFFORT %.1f/s" % cost_per_second
+	factors[0].text = LocalText.message("SPEED %d%%") % roundi(profile.cursor * 100.0)
+	factors[1].text = LocalText.message("POWER %d%%") % roundi(profile.power * 100.0)
+	factors[2].text = LocalText.message("EFFORT %.1f/s") % cost_per_second
 
 
 func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> void:
@@ -101,7 +101,7 @@ func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> 
 		return
 	state_tag.text = final_result if final_result != "" else "STRUGGLE"
 	status.text = (
-		"STAGE %02d/19  ·  CONTACT %.0f%%"
+		LocalText.message("STAGE %02d/19  ·  CONTACT %.0f%%")
 		% [model.linear_stage_index(), model.overlap_fraction() * 100.0]
 	)
 	# The player's arc is always drawn blue (_draw swaps the colours).

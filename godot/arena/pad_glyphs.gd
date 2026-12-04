@@ -92,12 +92,13 @@ static func rich(text: String, font_size: int, color: Color, font: Font = null, 
 		label.add_theme_font_override("normal_font", font)
 	label.add_theme_font_size_override("normal_font_size", font_size)
 	label.add_theme_color_override("default_color", color)
-	label.text = bbcode(text, font_size)
+	set_text(label, text)
 	return label
 
 
 static func set_text(label: RichTextLabel, text: String) -> void:
-	label.text = bbcode(text, label.get_theme_font_size("normal_font_size"))
+	label.set_meta(&"pad_source", text)
+	label.text = bbcode(LocalText.message(text), label.get_theme_font_size("normal_font_size"))
 
 
 static func decorate_button(button: Button, font_size: int = 24) -> void:

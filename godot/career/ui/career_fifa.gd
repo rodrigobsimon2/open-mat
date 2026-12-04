@@ -389,7 +389,10 @@ static func pad_prompt(parts: PackedStringArray, size: int = 17) -> RichTextLabe
 
 static func format_pad_prompts(parts: PackedStringArray, size: int = 17) -> String:
 	## BBCode of a prompt line, glyphs inline: "✕ SELECT      ○ BACK".
-	return PadGlyphs.bbcode("      ".join(parts), size)
+	var localized: PackedStringArray = []
+	for part: String in parts:
+		localized.append(LocalText.message(part))
+	return PadGlyphs.bbcode("      ".join(localized), size)
 
 
 static func glyph_text(text: String, size: int, color: Color, weight: int = 700, title_face: bool = true) -> RichTextLabel:

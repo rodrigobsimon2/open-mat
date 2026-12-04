@@ -90,7 +90,7 @@ func _contracts(rect: Rect2) -> void:
 		offer_buttons.append(_offer(tile, offer, Rect2(24.0, y, rect.size.x - 48.0, 76.0)))
 		y += 84.0
 	if offers.is_empty() and state.is_free_agent():
-		var hint: Label = CareerFifa.body("Contract offers arrive at %s hype with %d+ pro wins (now %s hype · %d wins)." % [CareerHeader._thousands(CareerMedia.CONTRACT_HYPE), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.hype), hub.session.career_wins()], 15, CareerFifa.MUTED_LIGHT, 600)
+		var hint: Label = CareerFifa.body(LocalText.message("Contract offers arrive at %s hype with %d+ pro wins (now %s hype · %d wins).") % [CareerHeader._thousands(CareerMedia.CONTRACT_HYPE), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.hype), hub.session.career_wins()], 15, CareerFifa.MUTED_LIGHT, 600)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		CareerFifa.place(tile, hint, Vector2(24.0, y), Vector2(rect.size.x - 48.0, 0.0))
 	_sponsors(tile, rect)
@@ -98,8 +98,8 @@ func _contracts(rect: Rect2) -> void:
 
 static func status_text(state: CareerState) -> String:
 	if state.is_free_agent():
-		return "%s · NO CONTRACT (IBJJF OPEN)" % state.athlete_label().to_upper()
-	return "%s EXCLUSIVE · %d FIGHTS LEFT" % [state.active_contract["org"], int(state.active_contract.get("fights_left", 0))]
+		return LocalText.message("%s · NO CONTRACT (IBJJF OPEN)") % state.athlete_label().to_upper()
+	return LocalText.message("%s EXCLUSIVE · %d FIGHTS LEFT") % [state.active_contract["org"], int(state.active_contract.get("fights_left", 0))]
 
 
 func _offer(tile: Control, offer: Dictionary, rect: Rect2) -> Button:
@@ -109,7 +109,7 @@ func _offer(tile: Control, offer: Dictionary, rect: Rect2) -> Button:
 	accent.color = CareerFifa.RED
 	CareerFifa.place(button, accent, Vector2.ZERO, Vector2(4.0, rect.size.y))
 	CareerFifa.place(button, CareerFifa.title(str(offer["org"]), 28, Color.WHITE), Vector2(18.0, 8.0))
-	var details: String = "Exclusive · %d Fights · %s / bout · %d months · IBJJF stays open" % [int(offer["fights_left"]), CareerStyle.money(int(offer["show"])), int(offer["months"])]
+	var details: String = LocalText.message("Exclusive · %d Fights · %s / bout · %d months · IBJJF stays open") % [int(offer["fights_left"]), CareerStyle.money(int(offer["show"])), int(offer["months"])]
 	CareerFifa.place(button, CareerFifa.body(details, 14, Color.WHITE, 600), Vector2(18.0, 44.0))
 	var sign: PanelContainer = CareerFifa.tag("✕ SIGN", CareerFifa.RED, Color.WHITE, 20)
 	CareerFifa.place(button, sign, Vector2(rect.size.x - 104.0, 20.0))
@@ -181,7 +181,7 @@ func _inbox(rect: Rect2) -> void:
 	for invite: Dictionary in state.invites:
 		if shown >= INBOX_ROWS:
 			break
-		var title: String = "%s · %d WK LEFT" % [str(invite["title"]), int(invite["weeks_left"])]
+		var title: String = LocalText.message("%s · %d WK LEFT") % [str(invite["title"]), int(invite["weeks_left"])]
 		var mark: Control = (
 			CareerStyle.sponsor_mark(str(invite["sponsor"]), Vector2(64.0, row_height - 10.0))
 			if invite.has("sponsor")

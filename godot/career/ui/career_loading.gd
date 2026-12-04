@@ -31,7 +31,7 @@ func _build(session: CareerSession) -> void:
 	top.add_child(CareerStyle.event_mark(event, Vector2(200.0, 200.0)))
 	top.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[event.stream]["logo"]), Vector2(220.0, 90.0)))
 	CareerFifa.place(self, top, Vector2(0.0, 90.0), Vector2(1920.0, 200.0))
-	var heading: Label = CareerFifa.title("%s  ·  %s  ·  %s" % [event.name, event.division(session.profile), session.cup.round_title()], 34, CareerFifa.CYAN, 800)
+	var heading: Label = CareerFifa.title("%s  ·  %s  ·  %s" % [event.name, LocalText.division(event.division(session.profile)), session.cup.round_title()], 34, CareerFifa.CYAN, 800)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CareerFifa.place(self, heading, Vector2(0.0, 318.0), Vector2(1920.0, 44.0))
 	var blue: String = str(session.state.gym()["name"])
@@ -48,7 +48,7 @@ func _build(session: CareerSession) -> void:
 	bar_fill.color = CareerFifa.CYAN
 	bar_fill.size = Vector2(0.0, 8.0)
 	track.add_child(bar_fill)
-	var ceiling: Label = CareerFifa.title("STARTING STAMINA CEILING %d%%" % roundi(session.cup.stamina_ceiling * 100.0), 24, CareerStyle.AMBER if session.cup.stamina_ceiling < 0.9 else Color.WHITE, 700)
+	var ceiling: Label = CareerFifa.title(LocalText.message("STARTING STAMINA CEILING %d%%") % roundi(session.cup.stamina_ceiling * 100.0), 24, CareerStyle.AMBER if session.cup.stamina_ceiling < 0.9 else Color.WHITE, 700)
 	ceiling.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CareerFifa.place(self, ceiling, Vector2(0.0, 708.0), Vector2(1920.0, 32.0))
 

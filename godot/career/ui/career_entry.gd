@@ -138,7 +138,7 @@ func select_origin(gym_id: String) -> void:
 	origin_gym_id = gym_id
 	for id: String in origin_buttons:
 		(origin_buttons[id] as Button).find_child("Picked", true, false).visible = id == gym_id
-	start_button.text = "✕  START CAREER AT %s" % str(CareerCatalog.gym(gym_id)["name"]).to_upper()
+	start_button.text = LocalText.message("✕  START CAREER AT %s") % str(CareerCatalog.gym(gym_id)["name"]).to_upper()
 
 
 func show_menu() -> void:

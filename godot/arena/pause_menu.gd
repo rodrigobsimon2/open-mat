@@ -84,17 +84,18 @@ func _ready() -> void:
 
 
 func _header(text: String, width: float = MAIN_WIDTH) -> Control:
-	## Slanted charcoal bar with the UFC BJJ logo and the page title.
+	## Slanted charcoal bar with the Open Mat logo and the page title.
 	var bar: BroadcastPanel = BroadcastPanel.new()
 	bar.stripe = BroadcastStyle.RED
 	bar.shade = BroadcastStyle.RED_SHADE
 	bar.custom_minimum_size = Vector2(width, HEADER_HEIGHT)
 	var logo: TextureRect = TextureRect.new()
-	logo.texture = load(BroadcastStyle.LOGO) as Texture2D
+	logo.name = "OpenMatLogo"
+	logo.texture = preload("res://assets/presentation/open-mat-pause-logo.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.position = Vector2(26.0, 12.0)
-	logo.size = Vector2(120.0, 32.0)
+	logo.position = Vector2(26.0, 6.0)
+	logo.size = Vector2(104.0, 44.0)
 	bar.add_child(logo)
 	var title: Label = BroadcastStyle.label(text, 30, Color.WHITE, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

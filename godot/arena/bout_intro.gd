@@ -239,7 +239,7 @@ func _show_fighter_card(red_side: bool) -> void:
 	card_name.text = fighter_name.to_upper()
 	card_flag.texture = BroadcastStyle.flag(country)
 	card_subtitle.text = (
-		"%s  ·  %s  ·  NO-GI SUBMISSION GRAPPLING" % [corner_title, arena.weight_class.to_upper()]
+		LocalText.message("%s  ·  %s  ·  NO-GI SUBMISSION GRAPPLING") % [corner_title, LocalText.division(arena.weight_class)]
 	)
 
 
@@ -248,7 +248,7 @@ func _show_tape_card() -> void:
 	tape_card.visible = true
 	var rules_title: String = arena.bout.rules.title.to_upper() if arena.bout != null else "UFC BJJ"
 	tape_header_label.text = (
-		"%s  ·  TALE OF THE TAPE  ·  %s" % [rules_title, arena.weight_class.to_upper()]
+		LocalText.message("%s  ·  TALE OF THE TAPE  ·  %s") % [rules_title, LocalText.division(arena.weight_class)]
 	)
 	tape_red_name.text = arena.red_name.to_upper()
 	tape_blue_name.text = arena.blue_name.to_upper()
@@ -256,11 +256,11 @@ func _show_tape_card() -> void:
 	tape_blue_flag.texture = BroadcastStyle.flag(arena.blue_country)
 	if arena.bout.rules.is_adcc():
 		var minutes: int = int(arena.bout.rules.round_seconds) / 60
-		tape_format_label.text = "%d:00 REGULATION  ·  UP TO %d × %d:00 OT" % [minutes, arena.bout.rules.max_overtimes, minutes / 2]
+		tape_format_label.text = LocalText.message("%d:00 REGULATION  ·  UP TO %d × %d:00 OT") % [minutes, arena.bout.rules.max_overtimes, minutes / 2]
 		return
 	var rounds_count: int = arena.bout.rules.rounds if arena.bout != null else 3
 	tape_format_label.text = (
-		"%d ROUNDS × 5:00  ·  10-POINT MUST  ·  SUBMISSION FINISH" % rounds_count
+		LocalText.message("%d ROUNDS × 5:00  ·  10-POINT MUST  ·  SUBMISSION FINISH") % rounds_count
 	)
 
 

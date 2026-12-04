@@ -265,9 +265,9 @@ func refresh(profile: CafProfile, row: String) -> void:
 		(box.get_child(0) as Label).add_theme_color_override("font_color", UiFocus.TEXT if row == "style" else Color.WHITE)
 	columns.show_ratings(profile.ratings(), profile.ratings(true), _caps(profile))
 	body_pad.show_body(profile, row == "body")
-	weight_label.text = "%d LBS" % profile.weight_lbs
+	weight_label.text = LocalText.weight(profile.weight_lbs)
 	division_label.text = profile.weight_class().get_slice(" /", 0).to_upper()
-	height_label.text = "%d CM  %s" % [profile.height_cm, profile.height_feet_inches()]
+	height_label.text = LocalText.height(profile.height_cm, profile.height_feet_inches())
 	plan_text.text = GamePlan.summary(profile.archetype_id)
 	_show_naturals(profile.archetype_id)
 	for section: String in panels:
@@ -275,7 +275,7 @@ func refresh(profile: CafProfile, row: String) -> void:
 	overall_label.text = str(profile.overall())
 	fighter_name.text = profile.display_name().to_upper()
 	flag_rect.texture = BroadcastStyle.flag(profile.country)
-	fighter_division.text = profile.weight_class().to_upper()
+	fighter_division.text = LocalText.division(profile.weight_class())
 
 
 static func _style_box_look(focused: bool) -> StyleBoxFlat:

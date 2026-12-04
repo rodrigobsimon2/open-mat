@@ -2,7 +2,7 @@ class_name RangeArc
 extends Node3D
 ## Range cue for the standing entries: a thin half-moon on the mat under the
 ## player's feet, opened toward the opponent and cut in three segments, left to
-## right clinch grip, double leg and kani basami. A segment is off out of
+## right clinch grip, double leg and kani basami. A segment is red out of
 ## reach, dim amber inside the reach and lit green at the distance the entry
 ## was authored for (StandingRange). No text and no glyphs. Third version of
 ## 03/12-04/12/2026: the operator rejected the RANGE panel, then the bars with
@@ -20,7 +20,7 @@ const STEPS: int = 10
 const LIFT_M: float = 0.012
 const GOOD: Color = Color(0.36, 0.92, 0.50, 0.90)
 const EDGE: Color = Color(1.0, 0.78, 0.30, 0.40)
-const OFF: Color = Color(1.0, 1.0, 1.0, 0.12)
+const OFF: Color = Color(0.95, 0.12, 0.17, 0.55)
 
 var qualities: Array[StandingRange.Quality] = []
 var _materials: Array[StandardMaterial3D] = []

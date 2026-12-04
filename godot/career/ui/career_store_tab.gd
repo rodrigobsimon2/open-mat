@@ -84,14 +84,14 @@ func _header(rect: Rect2) -> void:
 	var line: String = "FIGHTWEAR FOR THE MAT · SPONSOR DEALS CUT THE PRICE: LVL 1 -25% · LVL 2 -50% · LVL 3 FREE"
 	CareerFifa.place(tile, CareerFifa.title(line, 20, CareerFifa.MUTED_LIGHT, 700), Vector2(30.0, 86.0))
 	CareerFifa.place(tile, _brand_deals(state), Vector2(rect.size.x - 640.0, 16.0), Vector2(612.0, 150.0))
-	brand_button = CareerFifa.option("BRAND: %s" % CareerStore.brand_name(brand_filter), CareerFifa.RED, 420.0)
-	type_button = CareerFifa.option("TYPE: %s" % CareerStore.type_name(type_filter), CareerFifa.RED, 420.0)
+	brand_button = CareerFifa.option(LocalText.message("BRAND: %s") % CareerStore.brand_name(brand_filter), CareerFifa.RED, 420.0)
+	type_button = CareerFifa.option(LocalText.message("TYPE: %s") % CareerStore.type_name(type_filter), CareerFifa.RED, 420.0)
 	CareerFifa.place(tile, brand_button, Vector2(28.0, rect.size.y - 82.0), Vector2(420.0, 58.0))
 	CareerFifa.place(tile, type_button, Vector2(460.0, rect.size.y - 82.0), Vector2(420.0, 58.0))
 	brand_button.pressed.connect(_cycle_brand)
 	type_button.pressed.connect(_cycle_type)
 	var count: int = shown().size()
-	var info: String = "%d ITEM%s · PAGE %d/%d · %d OWNED" % [count, "" if count == 1 else "S", page + 1, page_count(), state.gear_owned.size()]
+	var info: String = LocalText.message("%d ITEM%s · PAGE %d/%d · %d OWNED") % [count, "" if count == 1 else "S", page + 1, page_count(), state.gear_owned.size()]
 	var summary: Label = CareerFifa.title(info, 22, Color.WHITE, 700)
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	CareerFifa.place(tile, summary, Vector2(rect.size.x - 620.0, rect.size.y - 68.0), Vector2(592.0, 30.0))
@@ -119,7 +119,7 @@ func _brand_deals(state: CareerState) -> Control:
 		var color: Color = CareerFifa.MUTED_LIGHT
 		if level > 0:
 			var off: int = roundi(float(CareerStore.DISCOUNTS[level]) * 100.0)
-			text = "SPONSOR LVL %d · %s" % [level, "FREE GEAR" if off >= 100 else "-%d%%" % off]
+			text = LocalText.message("SPONSOR LVL %d · %s") % [level, "FREE GEAR" if off >= 100 else "-%d%%" % off]
 			color = CareerFifa.NEON
 		var label: Label = CareerFifa.title(text, 21, color, 800)
 		label.custom_minimum_size = Vector2(250.0, 0.0)
@@ -138,7 +138,7 @@ func _grid(rect: Rect2) -> void:
 	if items.is_empty():
 		var text: String = "NOTHING ON SALE FOR THIS FILTER"
 		if brand_filter != CareerStore.ALL:
-			text = "%s GEAR · COMING SOON" % CareerStore.brand_name(brand_filter)
+			text = LocalText.message("%s GEAR · COMING SOON") % CareerStore.brand_name(brand_filter)
 		var empty: Label = CareerFifa.title(text, 30, CareerFifa.MUTED_LIGHT)
 		CareerFifa.place(self, empty, rect.position + Vector2(28.0, 28.0))
 		return
@@ -184,7 +184,7 @@ func _card(entry: Dictionary, rect: Rect2) -> Button:
 	price.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	CareerFifa.place(card, price, Vector2(100.0, rect.size.y - 48.0), Vector2(rect.size.x - 114.0, 38.0))
 	if not owned and CareerStore.discount(state, entry) > 0.0:
-		var was: Label = CareerFifa.body("WAS %s" % CareerStyle.money(int(entry["price"])), 13, CareerFifa.MUTED_DARK, 700)
+		var was: Label = CareerFifa.body(LocalText.message("WAS %s") % CareerStyle.money(int(entry["price"])), 13, CareerFifa.MUTED_DARK, 700)
 		was.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		CareerFifa.place(card, was, Vector2(100.0, rect.size.y - 66.0), Vector2(rect.size.x - 114.0, 18.0))
 	card.pressed.connect(_pick.bind(entry))

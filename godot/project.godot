@@ -22,6 +22,11 @@ boot_splash/bg_color=Color(0, 0, 0, 1)
 [autoload]
 
 FocusRing="*res://arena/focus_ring.gd"
+Preferences="*res://arena/game_preferences.gd"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://assets/localization/pt_BR.po")
 
 [display]
 

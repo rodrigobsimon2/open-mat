@@ -33,6 +33,12 @@ const GYM_NAMES: PackedStringArray = [
 	"BTT", "Atos HQ", "Checkmat", "10th Planet", "AOJ", "B-Team", "Unity", "Fight Sports",
 	"Six Blades", "Gracie Barra", "Alliance", "New Wave",
 ]
+const GYM_IDS: Dictionary = {
+	"BTT": "btt", "Atos HQ": "atos_hq", "Checkmat": "checkmat",
+	"10th Planet": "10th_planet", "AOJ": "aoj", "B-Team": "b_team",
+	"Unity": "unity", "Fight Sports": "fight_sports", "Six Blades": "six_blades",
+	"Gracie Barra": "gracie_barra", "Alliance": "cobrinha_alliance", "New Wave": "new_wave",
+}
 const WEAR_PER_WIN: float = 0.05
 
 

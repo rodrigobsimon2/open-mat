@@ -130,7 +130,7 @@ func _rich(font_size: int, color: Color) -> RichTextLabel:
 
 
 static func title_of(index: int) -> String:
-	return str(PracticeLessons.TABLE[index]["title"])
+	return LocalText.message(str(PracticeLessons.TABLE[index]["title"]))
 
 
 ## Start any lesson with fresh positions and stamina, e.g. select(lesson).
@@ -184,13 +184,13 @@ func range_status(slot: String) -> void:
 
 func _refresh_text() -> void:
 	var entry: Dictionary = PracticeLessons.TABLE[lesson]
-	header.text = "LEARN TO PLAY   %d / %d   ·   %s" % [
-		lesson + 1, PracticeLessons.TABLE.size(), PracticeLessons.GROUPS[int(entry["group"])]
+	header.text = LocalText.message("LEARN TO PLAY   %d / %d   ·   %s") % [
+		lesson + 1, PracticeLessons.TABLE.size(), LocalText.message(PracticeLessons.GROUPS[int(entry["group"])])
 	]
 	title.text = ("✓  " if done.has(lesson) else "") + title_of(lesson)
 	var text: String = PracticeLessons.cue(entry)
 	if lesson == CHOOSE:
-		text += "\nThe drill asks for: %s" % CHOOSE_TARGETS[choose_step]["name"]
+		text += "\n" + LocalText.message("The drill asks for: %s") % LocalText.message(str(CHOOSE_TARGETS[choose_step]["name"]))
 	PadGlyphs.set_text(cue, text)
 	PadGlyphs.set_text(footer, "◀ ▶  Lesson     ▲  Repeat     ▼  All lessons")
 
@@ -383,10 +383,10 @@ func _practice_choose(delta: float) -> void:
 			choose_step = 0
 			complete = true
 			return
-		_set_status("Correct: %s.   Next one coming…" % target["name"], DONE)
+		_set_status(LocalText.message("Correct: %s.   Next one coming…") % target["name"], DONE)
 	else:
 		var keys: String = PracticeLessons.keys_for(PracticeLessons.TABLE[CHOOSE], {"slot": target["slot"]})
-		_set_status("That one is not the %s.   Use %s." % [target["name"], keys])
+		_set_status(LocalText.message("That one is not the %s.   Use %s.") % [target["name"], keys])
 	_choose_wait = 1.6
 
 

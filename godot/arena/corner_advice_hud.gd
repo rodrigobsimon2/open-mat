@@ -122,7 +122,7 @@ func refresh(director: BoutDirector) -> void:
 	var stamina: StaminaPool = (
 		director.arena.state_machine.stamina_a if director.arena != null else null
 	)
-	title_label.text = "BLUE CORNER — ROUND %d REPORT" % director.round_number
+	title_label.text = LocalText.message("BLUE CORNER — ROUND %d REPORT") % director.round_number
 	reading_label.text = round_reading_text(director, blue, red)
 	stats_label.text = round_stats_text(blue, stamina)
 	positive_label.text = positive_feedback(blue, red)

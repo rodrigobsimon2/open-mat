@@ -43,6 +43,10 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 ## fighter): his own model when assets/athletes/<id>/model.glb exists, else a
 ## generic CAF body; name, flag and ratings come from the roster.
 @export var red_athlete_id: String = ""
+var blue_gym_id: String = ""
+var red_gym_id: String = ""
+## Official invitation bouts may use their event-issued gear.
+var event_uniform: bool = false
 @export var weight_class: String = "Lightweight / 155 lbs"
 ## Career fight day: share of the blue fighter's stamina ceiling at the bell
 ## (CareerWeek.stamina_ceiling); 1.0 outside the career.
@@ -159,10 +163,10 @@ func _ready() -> void:
 	grapple_anchor.add_child(fighter_a)
 	if caf_profile != null:
 		fighter_a.setup(
-			Color(0.18, 0.42, 0.82), caf_profile.character(), EventKits.dress(caf_profile.appearance(), ruleset, false)
+			Color(0.18, 0.42, 0.82), caf_profile.character(), _bout_appearance(caf_profile.appearance(), false, blue_gym_id)
 		)
 	else:
-		fighter_a.setup(Color(0.18, 0.42, 0.82), BLUE_CHARACTER, EventKits.dress({}, ruleset, false))
+		fighter_a.setup(Color(0.18, 0.42, 0.82), BLUE_CHARACTER, _bout_appearance({}, false, blue_gym_id))
 	_apply_caf_profile()
 	if BoutRules.named(ruleset).is_adcc():
 		var entered_weight: float = caf_profile.weight_lbs if caf_profile != null else 155.0
@@ -1142,13 +1146,22 @@ func _award_caf_points() -> void:
 	caf_profile.save()
 
 
+func _bout_appearance(base: Dictionary, red: bool, gym_id: String) -> Dictionary:
+	var light: bool = red and (caf_profile == null or caf_profile.gear_color("rashguard").v < 0.6)
+	var out: Dictionary = CafStandardUniform.appearance(base, light, gym_id)
+	return EventKits.dress(out, ruleset, red) if event_uniform else out
+
+
 func _setup_red_fighter() -> void:
 	var athlete: RosterAthlete = AthleteRoster.by_id(red_athlete_id) if not red_athlete_id.is_empty() else null
 	if athlete == null:
-		fighter_b.setup(Color(0.82, 0.22, 0.22), RED_CHARACTER, EventKits.dress({}, ruleset, true))
+		fighter_b.setup(Color(0.82, 0.22, 0.22), RED_CHARACTER, _bout_appearance({}, true, red_gym_id))
 		return
+	var appearance: Dictionary = AthleteAssets.appearance(athlete)
+	appearance.erase("rashguard")
+	appearance.erase("trunks")
 	fighter_b.setup(
-		Color(0.82, 0.22, 0.22), AthleteAssets.character(athlete), EventKits.dress(AthleteAssets.appearance(athlete), ruleset, true)
+		Color(0.82, 0.22, 0.22), AthleteAssets.character(athlete), _bout_appearance(appearance, true, athlete.gym_id)
 	)
 	var profile: CafProfile = athlete.to_profile()
 	if not AthleteAssets.has_model(athlete.id):

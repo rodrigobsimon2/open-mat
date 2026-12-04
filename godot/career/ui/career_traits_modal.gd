@@ -79,6 +79,7 @@ func build() -> void:
 	detail_action = CareerFifa.text("", 24, CareerStyle.GREEN, true)
 	head.add_child(detail_action)
 	detail_effect = CareerFifa.text("", 20, CafRatingColumns.LEVEL, false)
+	detail_effect.clip_text = true
 	detail.add_child(detail_effect)
 	detail_progress = CareerFifa.text("", 18, CareerFifa.MUTED_LIGHT, false)
 	detail.add_child(detail_progress)
@@ -190,11 +191,11 @@ static func action_text(profile: CafProfile, state: CareerState, id: String) -> 
 	## What ✕ does on this trait now, or why it cannot.
 	if not profile.owns_trait(id):
 		var reason: String = profile.trait_block_reason(id)
-		return "✕ BUY  %d SP" % profile.trait_price(id) if reason.is_empty() else reason
+		return LocalText.message("✕ BUY  %d SP") % profile.trait_price(id) if reason.is_empty() else reason
 	if id in profile.equipped:
 		return "✕ UNEQUIP"
 	if profile.equipped.size() >= state.trait_slots():
-		return "ALL %d SLOTS IN USE" % state.trait_slots()
+		return LocalText.message("ALL %d SLOTS IN USE") % state.trait_slots()
 	return "✕ EQUIP"
 
 
@@ -203,17 +204,17 @@ static func progress_text(profile: CafProfile, id: String) -> String:
 	var entry: Dictionary = FighterTraits.definition(id)
 	var level: int = profile.trait_level(id)
 	var key: String = str(entry["rating"])
-	var parts: PackedStringArray = ["RAISED BY %s IN OFFICIAL BOUTS" % str(entry["act"]).to_upper()]
+	var parts: PackedStringArray = [LocalText.message("RAISED BY %s IN OFFICIAL BOUTS") % LocalText.message(str(entry["act"])).to_upper()]
 	if level >= FighterTraits.MAX_LEVEL:
 		parts.append("GOLD")
 	elif level > 0:
 		var goal: int = FighterTraits.next_goal(id, level)
-		parts.append("%d / %d FOR %s" % [profile.trait_progress(id), goal, LEVEL_NAMES[level + 1]])
+		parts.append(LocalText.message("%d / %d FOR %s") % [profile.trait_progress(id), goal, LEVEL_NAMES[level + 1]])
 		var needed: int = FighterTraits.REQUIREMENT[level + 1]
 		if not key.is_empty() and profile.trait_rating(id) < needed:
-			parts.append("NEEDS %s %d" % [FighterTraits.RATING_TITLES.get(key, key), needed])
+			parts.append(LocalText.message("NEEDS %s %d") % [FighterTraits.RATING_TITLES.get(key, key), needed])
 	elif not key.is_empty():
-		parts.append("REQUIRES %s %d / %d / %d" % [
+		parts.append(LocalText.message("REQUIRES %s %d / %d / %d") % [
 			FighterTraits.RATING_TITLES.get(key, key),
 			FighterTraits.REQUIREMENT[1], FighterTraits.REQUIREMENT[2], FighterTraits.REQUIREMENT[3],
 		])
@@ -223,8 +224,8 @@ static func progress_text(profile: CafProfile, id: String) -> String:
 func _refresh() -> void:
 	var profile: CafProfile = hub.session.profile
 	var state: CareerState = hub.session.state
-	points_label.text = "AVAILABLE: %d SKILL POINTS" % profile.skill_points
-	slots_label.text = "EQUIPPED %d / %d%s" % [profile.equipped.size(), state.trait_slots(), _next_slot_text(state)]
+	points_label.text = LocalText.message("AVAILABLE: %d SKILL POINTS") % profile.skill_points
+	slots_label.text = LocalText.message("EQUIPPED %d / %d%s") % [profile.equipped.size(), state.trait_slots(), _next_slot_text(state)]
 	_show_slots(profile, state)
 	var chosen: String = selected_id()
 	for id: String in cards:
@@ -244,7 +245,7 @@ func _refresh() -> void:
 		(card.find_child("Level", true, false) as ColorRect).color = LEVEL_COLORS[level]
 		var status: Label = card.find_child("Status", true, false) as Label
 		if level == 0:
-			status.text = "%d SP" % profile.trait_price(id) + ("  ·  NATURAL" if FighterTraits.natural_to(id, profile.archetype_id) else "")
+			status.text = LocalText.message("%d SP") % profile.trait_price(id) + ("  ·  NATURAL" if FighterTraits.natural_to(id, profile.archetype_id) else "")
 		else:
 			status.text = LEVEL_NAMES[level] + ("  ·  EQUIPPED" if equipped else "")
 		var holder: Control = card.find_child("Progress", true, false) as Control
@@ -254,11 +255,11 @@ func _refresh() -> void:
 			var ratio: float = float(profile.trait_progress(id)) / maxf(1.0, FighterTraits.next_goal(id, level))
 			holder.add_child(CareerFifa.bar(holder.custom_minimum_size, clampf(ratio, 0.0, 1.0), LEVEL_COLORS[level + 1], Color(1, 1, 1, 0.15)))
 	var level_now: int = profile.trait_level(chosen)
-	detail_name.text = "%s  ·  %s" % [FighterTraits.display_name(chosen), LEVEL_NAMES[level_now]]
-	var effect: String = "NOW: " + FighterTraits.effect_text(chosen, level_now) if level_now > 0 else "LEVEL I: " + FighterTraits.effect_text(chosen, 1)
-	if level_now < FighterTraits.MAX_LEVEL:
-		effect += "   ·   GOLD: " + FighterTraits.effect_text(chosen, FighterTraits.MAX_LEVEL)
-	detail_effect.text = effect.to_upper()
+	detail_name.text = "%s  ·  %s" % [LocalText.message(FighterTraits.display_name(chosen)), LocalText.message(LEVEL_NAMES[level_now])]
+	var effect: String = LocalText.message("NOW: ") + FighterTraits.effect_text(chosen, level_now) if level_now > 0 else LocalText.message("LEVEL I: ") + FighterTraits.effect_text(chosen, 1)
+	# Keep the second line reserved when the selected trait has reached Gold.
+	var gold: String = LocalText.message("GOLD: ") + FighterTraits.effect_text(chosen, FighterTraits.MAX_LEVEL) if level_now < FighterTraits.MAX_LEVEL else " "
+	detail_effect.text = ("%s\n%s" % [effect, gold]).to_upper()
 	detail_progress.text = progress_text(profile, chosen)
 	detail_action.text = action_text(profile, state, chosen)
 

@@ -152,7 +152,7 @@ func set_fighters(
 	blue_name.text = blue.to_upper()
 	red_flag.texture = BroadcastStyle.flag(red_country)
 	blue_flag.texture = BroadcastStyle.flag(blue_country)
-	_weight_class = weight_class.to_upper()
+	_weight_class = LocalText.division(weight_class)
 	tag.text = _weight_class
 
 
@@ -179,7 +179,7 @@ func refresh(director: BoutDirector) -> void:
 			headline.text = director.clock_text()
 			round_label.text = "CR"
 		BoutDirector.Phase.REST, BoutDirector.Phase.CHAMPIONSHIP_REST:
-			headline.text = "REST %s" % director.clock_text()
+			headline.text = LocalText.message("REST %s") % director.clock_text()
 		BoutDirector.Phase.OVER:
 			headline.text = "FINAL"
 	tag.text = result_tag(director) if director.phase == BoutDirector.Phase.OVER else _weight_class

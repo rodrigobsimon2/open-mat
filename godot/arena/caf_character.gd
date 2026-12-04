@@ -80,9 +80,8 @@ static func _attach(rig: FighterRig, source: Node, colors: Dictionary, skip_hair
 		var part: String = part_of(mesh.mesh.resource_name)
 		if part in HIDDEN_PARTS or (skip_hair and part.begins_with("ha")):
 			continue
-		# The body's arms under the rash guard sleeves only show with a
-		# short-sleeve kit (CafRashKits.short_sleeves).
-		if part == ARMS_PART and not CafRashKits.short_sleeves(String(colors.get("rashguard_kit", ""))):
+		# Expose the body's arms wherever the rash guard has a short sleeve.
+		if part == ARMS_PART and not _short_sleeves(colors):
 			continue
 		mesh.owner = null
 		mesh.get_parent().remove_child(mesh)
@@ -221,22 +220,20 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 		"rg", "rn":
 			material.roughness = 0.55
 			var kit: Texture2D = CafRashKits.texture(String(colors.get("rashguard_kit", ""))) if kind == "rg" else null
-			if kit == null:
-				material.albedo_color = colors.get("rashguard", Color(0.12, 0.12, 0.13))
-			else:
+			if kit != null:
 				_wear_kit(material, kit)
-				if CafRashKits.short_sleeves(String(colors.get("rashguard_kit", ""))):
-					# The sleeve past the hem is alpha 0; both faces show, so the
-					# inside of the sleeve is seen past the hem.
-					material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-					material.alpha_scissor_threshold = 0.5
-					material.cull_mode = BaseMaterial3D.CULL_DISABLED
+			else:
+				_wear_standard(material, colors, kind == "rg", "rashguard")
+			if kind == "rg" and _short_sleeves(colors):
+				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				material.alpha_scissor_threshold = 0.5
+				material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"pa":
 			var trunks_kit: Texture2D = CafTrunksKits.texture(String(colors.get("trunks_kit", ""))) if part == "pa_s" else null
 			if trunks_kit != null:
 				_wear_kit(material, trunks_kit)
 			else:
-				material.albedo_color = colors.get("trunks", Color(0.1, 0.1, 0.11))
+				_wear_standard(material, colors, part == "pa_s", "trunks")
 			# Officials: same fabric as the painted legs so the spats edge does not show.
 			material.roughness = OFFICIAL_LEG_ROUGHNESS if colors.has("trousers") else 0.75
 		"sh":
@@ -259,6 +256,25 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 				material.normal_scale = SKIN_NORMAL_SCALE
 			FighterRig.add_skin_response(material, CAF_SKIN_ROUGHNESS)
 	return material
+
+
+static func _short_sleeves(colors: Dictionary) -> bool:
+	if bool(colors.get("keep_materials", false)):
+		return false
+	var id: String = String(colors.get("rashguard_kit", ""))
+	return not CafRashKits.exists(id) or CafRashKits.short_sleeves(id)
+
+
+static func _wear_standard(material: StandardMaterial3D, colors: Dictionary, uses_standard_uv: bool, garment: String) -> void:
+	var fabric: Color = colors.get(garment, CafStandardUniform.DARK)
+	var logo: Texture2D = colors.get("team_logo") as Texture2D
+	var rash: bool = garment == "rashguard"
+	if uses_standard_uv and bool(colors.get("standard_uniform", false)):
+		_wear_kit(material, CafStandardUniform.garment_texture(logo, fabric, rash))
+	else:
+		if uses_standard_uv and rash:
+			_wear_kit(material, CafStandardUniform.SLEEVE_MASK)
+		material.albedo_color = fabric
 
 
 static func _wear_kit(material: StandardMaterial3D, kit: Texture2D) -> void:

@@ -31,7 +31,7 @@ func build() -> void:
 	body.add_child(balance)
 	if debt:
 		body.add_child(CareerFifa.text("⚠ IN DEBT: OPEN ENTRIES AND PHYSIO BLOCKED UNTIL PAID", 18, CareerStyle.ALERT, true))
-	var carried: String = "FATIGUE CARRIED: %d" % report.fatigue_carried
+	var carried: String = LocalText.message("FATIGUE CARRIED: %d") % report.fatigue_carried
 	if report.fatigue_carried > 0:
 		carried += "  (OVERTRAINING)"
 	body.add_child(CareerFifa.text(carried, 18, CareerStyle.AMBER if report.fatigue_carried > 0 else CareerStyle.MUTED, true))

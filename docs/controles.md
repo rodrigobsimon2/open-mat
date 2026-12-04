@@ -72,7 +72,7 @@ deslizavam.
 
 Em pé e separados, uma meia-lua fina no tatame, sob os pés do **seu** lutador e
 aberta para o adversário, com três segmentos: esquerda = pegada de clinch,
-meio = double leg, direita = kani basami. Apagado fora de alcance, âmbar fraco
+meio = double leg, direita = kani basami. Vermelho fora de alcance, âmbar fraco
 dentro do alcance, verde na distância ideal (`RangeArc`). Sem texto e sem
 ícones. É a terceira versão: o painel RANGE e depois as barrinhas com ícones
 sob o adversário foram recusados; a referência é o anel de pés do NBA 2K.
@@ -250,3 +250,10 @@ o jogador passava a guarda. A rota agora usa o clip original `61200` do
 catálogo de double leg, em que os dois começam em pé, e termina por cima na
 guarda fechada (`GROUND_OPENGUARDCLINCH`). No original, esse clip pertence ao
 estado `CLINCH_DOUBLELEG_CAGE`. No tatame, a validação visual cabe ao operador.
+
+## Idioma e unidades de medida
+
+No menu principal, abra **Options** e selecione **Português (Brasil)** com
+✕ ou com o direcional horizontal. A seleção ativa centímetros e quilos.
+Use **Unidades de medida** para escolher outro sistema. As preferências
+ficam salvas em `user://options.cfg`.

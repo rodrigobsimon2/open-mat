@@ -380,6 +380,9 @@ func _test_pause_menu() -> void:
 		"Moves lists the moves"
 	)
 	var moves_header: Control = menu.moves_page.get_child(0) as Control
+	for header: Node in [menu.main_page.get_child(0), moves_header]:
+		var logo: TextureRect = header.get_node_or_null("OpenMatLogo") as TextureRect
+		_expect(logo != null and logo.texture != null and logo.texture.resource_path == "res://assets/presentation/open-mat-pause-logo.png", "Pause and Moves headers use the Open Mat logo")
 	var moves_panel: PanelContainer = menu.moves_page.get_child(1) as PanelContainer
 	var panel_style: StyleBoxFlat = moves_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	_expect(

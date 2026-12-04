@@ -57,7 +57,8 @@ func _test_measure() -> void:
 func _test_meter_geometry() -> void:
 	## Operator 04/12/2026: a half-moon under the player's feet, no glyphs.
 	_expect(RangeArc.color_for(StandingRange.Quality.GOOD) == RangeArc.GOOD, "the ideal distance lights a segment green")
-	_expect(RangeArc.color_for(StandingRange.Quality.TOO_FAR).a < 0.2, "out of reach the segment is off")
+	var out_of_range: Color = RangeArc.color_for(StandingRange.Quality.TOO_FAR)
+	_expect(out_of_range.r > out_of_range.g * 2.0 and out_of_range.r > out_of_range.b * 2.0 and out_of_range.a > 0.4, "the segment is visibly red out of reach")
 	_expect(RangeArc.color_for(StandingRange.Quality.EDGE).a < RangeArc.GOOD.a, "inside the reach it is dimmer")
 	var middle: Vector2 = RangeArc.segment_span(1)
 	_expect(is_zero_approx(middle.x + middle.y), "the middle segment points at the opponent")
@@ -84,7 +85,7 @@ func _test_meter_follows_distance() -> void:
 	var arc: RangeArc = _arena.range_arc
 	_expect(arc.visible and arc.get_child_count() == 3, "the half-moon shows while standing")
 	_expect(arc.qualities[1] == StandingRange.Quality.GOOD, "the double leg segment is lit at its distance")
-	_expect(arc.qualities[0] == StandingRange.Quality.TOO_FAR, "the clinch segment is off at 1.6 m")
+	_expect(arc.qualities[0] == StandingRange.Quality.TOO_FAR, "the clinch segment is red at 1.6 m")
 	_expect(arc.qualities[2] == StandingRange.Quality.GOOD, "the kani basami segment is lit at 1.6 m")
 	var blue: Vector3 = _arena.fighter_a.get_bip_world_position()
 	var red: Vector3 = _arena.fighter_b.get_bip_world_position()

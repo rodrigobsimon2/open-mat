@@ -91,16 +91,21 @@ func _test_profile() -> void:
 	_expect(not body.change_body(1, -1), "no change past the corner")
 	profile.weight_lbs = 170
 	_expect(profile.weight_class().begins_with("Welterweight"), "170 lbs is welterweight")
-	# GEAR colours (HUE / SATURATION / BRIGHTNESS): the defaults are the blue corner
-	# colours the fighter always wore, so unedited fighters look the same.
+	# Standard presets and the existing HUE / SATURATION / BRIGHTNESS controls.
 	var fresh: CafProfile = CafProfile.new()
-	_expect(fresh.gear_color("rashguard").is_equal_approx(Color(0.18, 0.42, 0.82)), "default rash guard is the blue corner colour")
-	_expect(fresh.gear_color("trunks").is_equal_approx(Color(0.18, 0.42, 0.82).darkened(0.45)), "default trunks are the darker blue")
-	fresh.change_gear("trunks", 0, 350.0)
-	_expect(is_equal_approx(fresh.trunks_hsv.x, fposmod(217.5 + 350.0, 360.0)), "hue wraps round the wheel")
+	_expect(fresh.gear_color("rashguard").is_equal_approx(CafStandardUniform.DARK), "standard rash guard is black")
+	_expect(fresh.gear_color("trunks").is_equal_approx(CafStandardUniform.DARK), "standard fight shorts are black")
+	_expect(not fresh.appearance().has("team_logo"), "the CAF has no team badge")
+	_expect(CafEditRows.change(fresh, "uniform", 1) and CafEditRows.value(fresh, "uniform") == "WHITE", "GEAR can select the white uniform")
+	_expect(fresh.gear_color("trunks").is_equal_approx(CafStandardUniform.LIGHT), "white preset applies to both garments")
+	_expect(CafEditRows.change(fresh, "uniform", -1) and CafEditRows.value(fresh, "uniform") == "BLACK", "GEAR can return to the black uniform")
+	fresh.change_gear("trunks", 0, -10.0)
+	_expect(is_equal_approx(fresh.trunks_hsv.x, 350.0), "hue wraps round the wheel")
 	fresh.change_gear("trunks", 2, 500.0)
 	_expect(is_equal_approx(fresh.trunks_hsv.z, 100.0), "brightness stops at 100")
 	_expect(CafProfile.from_dict({}).rashguard_hsv == CafProfile.DEFAULT_RASHGUARD_HSV, "older saves keep the default gear")
+	var old: CafProfile = CafProfile.from_dict({"rashguard_hsv": [217.5, 78.04878, 82.0], "trunks_hsv": [217.5, 78.04878, 45.1]})
+	_expect(old.gear_color("rashguard").is_equal_approx(CafStandardUniform.DARK) and old.gear_color("trunks").is_equal_approx(CafStandardUniform.DARK), "the old default blue kit migrates to black")
 	profile.rashguard_hsv = Vector3(10.0, 50.0, 60.0)
 	var path: String = "user://caf_test/fighter.json"
 	profile.first_name = "Rodrigo"
@@ -205,9 +210,15 @@ func _test_screen() -> void:
 	var rash_tinted: bool = false
 	for mesh: Node in screen.preview_rig.skeleton.get_children():
 		var material: StandardMaterial3D = (mesh as MeshInstance3D).material_override as StandardMaterial3D if mesh is MeshInstance3D else null
-		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name).begins_with("rg"):
-			rash_tinted = rash_tinted or material.albedo_color.is_equal_approx(screen.profile.gear_color("rashguard"))
-	_expect(rash_tinted, "the preview wears the new rash guard colour")
+		if material != null and CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name) == "rg" and material.albedo_texture != null:
+			var atlas: Image = material.albedo_texture.get_image()
+			var fabric: Color = atlas.get_pixel(512, 890)
+			var badge: Color = atlas.get_pixelv(CafStandardUniform.OPEN_MAT_CHEST.get_center())
+			var expected: Color = screen.profile.gear_color("rashguard")
+			var same_color: bool = Vector3(fabric.r, fabric.g, fabric.b).distance_to(Vector3(expected.r, expected.g, expected.b)) < 0.008
+			rash_tinted = rash_tinted or (same_color and badge != fabric)
+	_expect(rash_tinted, "the preview wears the selected rash guard colour and chest badge")
+	_expect(CafCharacter.ARMS_PART in _rig_parts(screen.preview_rig), "the default rash guard exposes the forearms")
 	# Kits come from the career STORE (CareerStore.wear): put one on the profile.
 	screen.profile.rashguard_kit = CafRashKits.ids()[0]
 	_wear_in_preview(screen)
@@ -357,7 +368,8 @@ func _test_arena_blue_corner() -> void:
 		is_equal_approx((scene.fighter_b.get_node("ModelRoot") as Node3D).scale.x, 1.0),
 		"red corner untouched"
 	)
-	_expect(_wears(scene.fighter_a, "ufc_bjj_blue") and _wears(scene.fighter_b, "ufc_bjj_red"), "UFC BJJ athletes wear the event rash guards by corner")
+	_expect(CafCharacter.ARMS_PART in _rig_parts(scene.fighter_a) and CafCharacter.ARMS_PART in _rig_parts(scene.fighter_b), "the default bout uses short sleeves in both corners")
+	_expect(not _wears(scene.fighter_a, "ufc_bjj_blue") and not _wears(scene.fighter_b, "ufc_bjj_red"), "the default bout uses standard uniforms")
 	scene.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CafProfile.SAVE_PATH))
 	await process_frame

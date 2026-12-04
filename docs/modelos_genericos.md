@@ -114,3 +114,17 @@ adversários genéricos). A torcida fica como está.
 
 - Cor de cabelo do CAF só tinge as mechas; o cabelo raspado vem pintado no atlas.
 - Emenda fina no joelho da calça dos oficiais (malhas `pa`/`lk` separadas).
+
+## Uniforme padrão (04/12/2026)
+
+O CAF começa com rash guard preta de manga curta e bermuda de luta preta
+`3001 Middle`. Em **Gear → Standard Uniform**, o controle alterna o conjunto
+entre preto e branco. O símbolo do Open Mat vai no peito esquerdo e na perna
+direita. Nas lutas da carreira, o escudo da academia atual vai no centro das
+costas e na perna esquerda. No CAF, o conjunto leva só os símbolos do Open Mat.
+O adversário genérico usa a cor de contraste. Kits comprados e uniformes
+emitidos em lutas oficiais por convite têm prioridade.
+
+A máscara `short_sleeve_mask.png` usa o canal alfa do kit
+`kingz_brasil_short.png` e RGB branco, com o mesmo corte exportado para os
+braços (`ba`). A validação visual em jogo está pendente.

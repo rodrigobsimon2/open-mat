@@ -1,0 +1,2885 @@
+msgid ""
+msgstr "Language: pt_BR\nContent-Type: text/plain; charset=UTF-8\n"
+
+msgid "     ▲  Try again"
+msgstr "     ▲  Tentar de novo"
+
+msgid "   GOAL %d/%d"
+msgstr "   META %d/%d"
+
+msgid "   ·   PLACE #%d"
+msgstr "   ·   POSIÇÃO #%d"
+
+msgid "   ·   ⚠ STRIKE %d/%d: MISS AGAIN AND THE DEAL ENDS"
+msgstr "   ·   ⚠ AVISO %d/%d: OUTRA FALHA ENCERRA O ACORDO"
+
+msgid "  (OVERTRAINING)"
+msgstr "  (EXCESSO DE TREINO)"
+
+msgid "  (OVERWRITES SAVE)"
+msgstr "  (SUBSTITUI JOGO SALVO)"
+
+msgid "  ·  +%d IBJJF PTS"
+msgstr "  ·  +%d PTS IBJJF"
+
+msgid "  ·  EQUIPPED"
+msgstr "  ·  EQUIPADA"
+
+msgid "  ·  NATURAL"
+msgstr "  ·  NATURAL"
+
+msgid "  ·  NEXT SLOT: %s"
+msgstr "  ·  PRÓXIMO ESPAÇO: %s"
+
+msgid "  ·  SWEEPS %d  ·  TOP CONTROL %ds  ·  STAMINA CAP %d%%"
+msgstr "  ·  RASPAGENS %d  ·  CONTROLE POR CIMA %ds  ·  LIMITE DE FÔLEGO %d%%"
+
+msgid "  • [LS] Walk"
+msgstr "  • [LS] Andar"
+
+msgid "  • [R2] Defend, as Red starts a move"
+msgstr "  • [R2] Defender quando o adversário iniciar um golpe"
+
+msgid " (YOU)"
+msgstr " (VOCÊ)"
+
+msgid " · SHORT SLEEVE"
+msgstr " · MANGA CURTA"
+
+msgid "%d / %d FOR %s"
+msgstr "%d / %d PARA %s"
+
+msgid "%d HYPE   ·   %d OVR   ·   %d WINS"
+msgstr "%d HYPE   ·   %d GERAL   ·   %d VITÓRIAS"
+
+msgid "%d ITEM%s · PAGE %d/%d · %d OWNED"
+msgstr "%d ITEM%s · PÁGINA %d/%d · %d ADQUIRIDOS"
+
+msgid "%d MONTH"
+msgstr "%d MÊS"
+
+msgid "%d MONTHS"
+msgstr "%d MESES"
+
+msgid "%d NEW"
+msgstr "%d NOVAS"
+
+msgid "%d ROUNDS × 5:00  ·  10-POINT MUST  ·  SUBMISSION FINISH"
+msgstr "%d ROUNDS × 5:00  ·  SISTEMA DE 10 PONTOS  ·  FIM POR FINALIZAÇÃO"
+
+msgid "%d SP"
+msgstr "%d PH"
+
+msgid "%d new invite%s waiting in the OFFICE"
+msgstr "%d convite%s no ESCRITÓRIO"
+
+msgid "%d-%d OFFICIAL STANDINGS (WEIGHT DIVISION ONLY)"
+msgstr "CLASSIFICAÇÃO OFICIAL %d-%d (SÓ CATEGORIA DE PESO)"
+
+msgid "%d:00 REGULATION  ·  UP TO %d × %d:00 OT"
+msgstr "%d:00 REGULAMENTARES  ·  ATÉ %d × %d:00 DE PRORROGAÇÃO"
+
+msgid "%d★ RANK PTS"
+msgstr "%d★ PTS NO RANKING"
+
+msgid "%d★ WORLDS"
+msgstr "%d★ MUNDIAL"
+
+msgid "%s   ·   %s%s   ·   %d SP   ·   %s"
+msgstr "%s   ·   %s%s   ·   %d PH   ·   %s"
+
+msgid "%s  ·  %s  ·  NO-GI SUBMISSION GRAPPLING"
+msgstr "%s  ·  %s  ·  GRAPPLING SEM QUIMONO"
+
+msgid "%s  ·  TALE OF THE TAPE  ·  %s"
+msgstr "%s  ·  COMPARATIVO DOS LUTADORES  ·  %s"
+
+msgid "%s (YOU)"
+msgstr "%s (VOCÊ)"
+
+msgid "%s +%d  ·  %d / %d FOR LEVEL %s"
+msgstr "%s +%d  ·  %d / %d PARA NÍVEL %s"
+
+msgid "%s +%d (GOLD)"
+msgstr "%s +%d (OURO)"
+
+msgid "%s BY %s"
+msgstr "%s POR %s"
+
+msgid "%s BY DISQUALIFICATION"
+msgstr "%s POR DESCLASSIFICAÇÃO"
+
+msgid "%s BY REFEREE DECISION"
+msgstr "%s POR DECISÃO DO ÁRBITRO"
+
+msgid "%s BY SUBMISSION  ·  %s%d:%02d"
+msgstr "%s POR FINALIZAÇÃO  ·  %s%d:%02d"
+
+msgid "%s Broadcast · %s · %s"
+msgstr "Transmissão %s · %s · %s"
+
+msgid "%s CONTRACT"
+msgstr "CONTRATO %s"
+
+msgid "%s DEF. %s"
+msgstr "%s VENCEU %s"
+
+msgid "%s ENERGY"
+msgstr "%s ENERGIA"
+
+msgid "%s EXCLUSIVE · %d FIGHTS LEFT"
+msgstr "%s EXCLUSIVO · %d LUTAS RESTANTES"
+
+msgid "%s GEAR · COMING SOON"
+msgstr "EQUIPAMENTOS %s · EM BREVE"
+
+msgid "%s MEDAL%s"
+msgstr "MEDALHA %s%s"
+
+msgid "%s ON POINTS  ·  %d–%d"
+msgstr "%s POR PONTOS  ·  %d–%d"
+
+msgid "%s REACHED LEVEL %s!"
+msgstr "%s CHEGOU AO NÍVEL %s!"
+
+msgid "%s WINS"
+msgstr "%s VENCE"
+
+msgid "%s faster stamina recovery"
+msgstr "recuperação de fôlego %s mais rápida"
+
+msgid "%s less monthly fatigue per bout"
+msgstr "%s menos fadiga mensal por luta"
+
+msgid "%s less stamina blocking transitions"
+msgstr "%s menos fôlego ao bloquear transições"
+
+msgid "%s less stamina holding a submission"
+msgstr "%s menos fôlego ao manter uma finalização"
+
+msgid "%s less stamina on transitions you start"
+msgstr "%s menos fôlego nas transições que você inicia"
+
+msgid "%s more hype per win"
+msgstr "%s mais hype por vitória"
+
+msgid "%s · %d WK LEFT"
+msgstr "%s · %d SEM. RESTANTES"
+
+msgid "%s · %s FATIGUE"
+msgstr "%s · %s FADIGA"
+
+msgid "%s · %s · ENTRY %s"
+msgstr "%s · %s · INSCRIÇÃO %s"
+
+msgid "%s · -%d ENERGY"
+msgstr "%s · -%d ENERGIA"
+
+msgid "%s · JUST NOW"
+msgstr "%s · AGORA MESMO"
+
+msgid "%s · LOCKED WHILE YOU TEACH"
+msgstr "%s · BLOQUEADO ENQUANTO VOCÊ DÁ AULAS"
+
+msgid "%s · NO CONTRACT (IBJJF OPEN)"
+msgstr "%s · SEM CONTRATO (IBJJF OPEN)"
+
+msgid "%s · OVR %d · %s"
+msgstr "%s · GERAL %d · %s"
+
+msgid "%s · ✕ CHOOSE ACTIVITY"
+msgstr "%s · ✕ ESCOLHER ATIVIDADE"
+
+msgid "(%d/3 BLOCKS) · ✕ CHOOSE AN ACTIVITY"
+msgstr "(%d/3 BLOCOS) · ✕ ESCOLHER ATIVIDADE"
+
+msgid "+%d  ·  3-SECOND COUNT"
+msgstr "+%d  ·  CONTAGEM DE 3 SEGUNDOS"
+
+msgid "+%d SP"
+msgstr "+%d PH"
+
+msgid "+%s SP"
+msgstr "+%s PH"
+
+msgid "+%s defending takedowns and a cheaper sprawl"
+msgstr "+%s na defesa de quedas e menor custo do sprawl"
+
+msgid "+%s defending the submission chase"
+msgstr "+%s ao defender a disputa de finalização"
+
+msgid "+%s escaping mount, back and side control"
+msgstr "+%s ao escapar da montada, das costas e do controle lateral"
+
+msgid "+%s holding top; escapes and sweeps under you cost more"
+msgstr "+%s no controle por cima. Escapes e raspagens contra você custam mais."
+
+msgid "+%s in clinch grip exchanges, attacking and defending"
+msgstr "+%s em trocas de pegada no clinch, atacando e defendendo"
+
+msgid "+%s in every exchange when behind in the last minute"
+msgstr "+%s em todas as trocas quando você está atrás no último minuto"
+
+msgid "+%s in the chase of arm locks"
+msgstr "+%s na disputa de chaves de braço"
+
+msgid "+%s in the chase of chokes"
+msgstr "+%s na disputa de estrangulamentos"
+
+msgid "+%s in the chase of leg locks"
+msgstr "+%s na disputa de chaves de perna"
+
+msgid "+%s on flying and rolling submission entries"
+msgstr "+%s nas entradas voadoras e em rolamento para finalizar"
+
+msgid "+%s on takedowns from the clinch and the body lock"
+msgstr "+%s em quedas do clinch ou do abraço de cintura"
+
+msgid "+%s on takedowns shot from distance"
+msgstr "+%s em quedas iniciadas de longe"
+
+msgid "+%s passing closed and half guard"
+msgstr "+%s ao passar guarda fechada ou meia-guarda"
+
+msgid "+%s passing open guard (knee slice, toreando)"
+msgstr "+%s ao passar guarda aberta (joelho cortando e toreando)"
+
+msgid "+%s pulling guard, which also costs less stamina"
+msgstr "+%s ao puxar para a guarda, com menor gasto de fôlego"
+
+msgid "+%s recovering guard and defending passes"
+msgstr "+%s ao recuperar a guarda ou defender passagens"
+
+msgid "+%s sweeping"
+msgstr "+%s nas raspagens"
+
+msgid "+%s taking the back"
+msgstr "+%s ao pegar as costas"
+
+msgid "+1  ·  %d SP"
+msgstr "+1  ·  %d PH"
+
+msgid "-%d ENERGY · +%d FATIGUE / BOUT"
+msgstr "-%d ENERGIA · +%d FADIGA / LUTA"
+
+msgid "-%d%% ON THE BRAND'S GEAR"
+msgstr "-%d%% NOS EQUIPAMENTOS DA MARCA"
+
+msgid "-%s ENTRY · %s"
+msgstr "-%s INSCRIÇÃO · %s"
+
+msgid "1 × 10:00  ·  BLACK BELT ADULT"
+msgstr "1 × 10:00  ·  ADULTO FAIXA-PRETA"
+
+msgid "1 × 6:00  ·  FINAL: 6:00 SUB-ONLY + 4:00 OT"
+msgstr "1 × 6:00  ·  FINAL: 6:00 SÓ FINALIZAÇÃO + 4:00 PRORROGAÇÃO"
+
+msgid "10-POINT MUST  ·  CLOSED SCORING  ·  3 JUDGES"
+msgstr "SISTEMA DE 10 PONTOS  ·  PONTUAÇÃO FECHADA  ·  3 JUÍZES"
+
+msgid "10:00 QUALIFIER  ·  20:00 FINAL / SUPERFIGHT"
+msgstr "10:00 CLASSIFICATÓRIA  ·  20:00 FINAL / SUPERLUTA"
+
+msgid "1ST %s · 2ND %s · 3RD %s"
+msgstr "1º %s · 2º %s · 3º %s"
+
+msgid "3 ROUNDS × 5:00  ·  1:00 REST"
+msgstr "3 ROUNDS × 5:00  ·  1:00 DE INTERVALO"
+
+msgid "3-SECOND CONTROL  ·  POSITIVE AND NEGATIVE POINTS"
+msgstr "CONTROLE DE 3 SEGUNDOS  ·  PONTOS POSITIVOS E NEGATIVOS"
+
+msgid "6:00 QUALIFIER  ·  8:00 FINAL"
+msgstr "6:00 CLASSIFICATÓRIA  ·  8:00 FINAL"
+
+msgid "ACADEMY"
+msgstr "ACADEMIA"
+
+msgid "ACADEMY: %s  ·  ✕ CHANGE ACADEMY"
+msgstr "ACADEMIA: %s  ·  ✕ TROCAR DE ACADEMIA"
+
+msgid "ADCC GYM"
+msgstr "ACADEMIA DO ADCC"
+
+msgid "ADCC GYM  ·  MAT 03"
+msgstr "ACADEMIA DO ADCC  ·  TATAME 03"
+
+msgid "ADCC WORLD CHAMPIONSHIP"
+msgstr "MUNDIAL DO ADCC"
+
+msgid "ADCC WORLD CHAMPIONSHIP STADIUM"
+msgstr "ESTÁDIO DO MUNDIAL DO ADCC"
+
+msgid "ADVANCE"
+msgstr "AVANÇAR"
+
+msgid "ALL %d SLOTS IN USE"
+msgstr "TODOS OS %d ESPAÇOS OCUPADOS"
+
+msgid "ALL READ"
+msgstr "TUDO LIDO"
+
+msgid "APR"
+msgstr "ABR"
+
+msgid "APRIL"
+msgstr "ABRIL"
+
+msgid "ARENA FLOOR"
+msgstr "ÁREA DE COMPETIÇÃO"
+
+msgid "ARENA FLOOR  ·  OCTAGON 2"
+msgstr "ÁREA DE COMPETIÇÃO  ·  OCTÓGONO 2"
+
+msgid "ARM HUNTER"
+msgstr "CAÇADOR DE BRAÇOS"
+
+msgid "ARM TRIANGLE"
+msgstr "TRIÂNGULO DE BRAÇO"
+
+msgid "ARMBAR"
+msgstr "CHAVE DE BRAÇO"
+
+msgid "ATHLETE"
+msgstr "ATLETA"
+
+msgid "AUG"
+msgstr "AGO"
+
+msgid "AUGUST"
+msgstr "AGOSTO"
+
+msgid "AVAILABLE: %d SKILL POINTS"
+msgstr "DISPONÍVEIS: %d PONTOS DE HABILIDADE"
+
+msgid "Advance from North-South -> Full Mount"
+msgstr "Avance do norte-sul → montada"
+
+msgid "All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) — are registered trademarks of their respective owners.\nOpen Mat is a personal, non-commercial, non-profit project created strictly for educational and research purposes. It is not affiliated with, endorsed by, or sponsored by any featured organization."
+msgstr "Todos os nomes, marcas e logotipos de eventos exibidos, incluindo UFC BJJ, ADCC Submission Fighting World Federation e International Brazilian Jiu-Jitsu Federation (IBJJF), são marcas registradas de seus respectivos proprietários.\nOpen Mat é um projeto pessoal, educacional e de pesquisa, sem fins comerciais ou lucrativos. O projeto não tem vínculo, apoio ou patrocínio das organizações apresentadas."
+
+msgid "Arm triangle"
+msgstr "Triângulo de braço"
+
+msgid "Arm-In Guillotine"
+msgstr "Guilhotina com braço"
+
+msgid "Arm-Trap Rear Naked Choke"
+msgstr "Mata-leão com braço preso"
+
+msgid "Armbar"
+msgstr "Chave de braço"
+
+msgid "Attack Achilles Lock from Open Guard"
+msgstr "Ataque a chave reta de pé da guarda aberta"
+
+msgid "Attack Armbar"
+msgstr "Ataque a chave de braço"
+
+msgid "Attack Armbar from Mount"
+msgstr "Ataque a chave de braço da montada"
+
+msgid "Attack Heel Hook from Open Guard"
+msgstr "Ataque a chave de calcanhar da guarda aberta"
+
+msgid "Attack Kimura"
+msgstr "Ataque a kimura"
+
+msgid "Attack Kimura from Guard"
+msgstr "Ataque a kimura da guarda"
+
+msgid "Attack Kimura from Top Half Guard"
+msgstr "Ataque a kimura por cima na meia-guarda"
+
+msgid "Attack Kneebar from Open Guard"
+msgstr "Ataque a chave de joelho da guarda aberta"
+
+msgid "Attack Omoplata"
+msgstr "Ataque a omoplata"
+
+msgid "Attack Toe Hold from Open Guard"
+msgstr "Ataque a chave de pé em figura quatro da guarda aberta"
+
+msgid "BACK"
+msgstr "VOLTAR"
+
+msgid "BACK MOUNT"
+msgstr "CONTROLE DAS COSTAS"
+
+msgid "BACK TAKER"
+msgstr "CAÇADOR DE COSTAS"
+
+msgid "BALANCE"
+msgstr "SALDO"
+
+msgid "BANTAMWEIGHT"
+msgstr "PESO GALO"
+
+msgid "BARTER: %s   ·   %s"
+msgstr "PERMUTA: %s   ·   %s"
+
+msgid "BASIC INFORMATION"
+msgstr "INFORMAÇÕES BÁSICAS"
+
+msgid "BJJ FANATICS   ·   %d COURSES   ·   %s / MONTH"
+msgstr "BJJ FANATICS   ·   %d CURSOS   ·   %s / MÊS"
+
+msgid "BLACK"
+msgstr "PRETO"
+
+msgid "BLOCK"
+msgstr "BLOCO"
+
+msgid "BLUE CORNER"
+msgstr "CÓRNER AZUL"
+
+msgid "BLUE CORNER — ROUND %d REPORT"
+msgstr "CÓRNER AZUL — RELATÓRIO DO ROUND %d"
+
+msgid "BLUE CORNER — ROUND 1 REPORT"
+msgstr "CÓRNER AZUL — RELATÓRIO DO ROUND 1"
+
+msgid "BODY"
+msgstr "CORPO"
+
+msgid "BODY GAIN"
+msgstr "GANHO FÍSICO"
+
+msgid "BODY LOSS"
+msgstr "PERDA FÍSICA"
+
+msgid "BOTTOM DEF"
+msgstr "DEFESA POR BAIXO"
+
+msgid "BOTTOM OFF"
+msgstr "ATAQUE POR BAIXO"
+
+msgid "BOWL ARENA"
+msgstr "ARENA BOWL"
+
+msgid "BRACKET MATCH · 6:00 POINTS"
+msgstr "LUTA DA CHAVE · 6:00 COM PONTOS"
+
+msgid "BRAND: %s"
+msgstr "MARCA: %s"
+
+msgid "BRAZIL"
+msgstr "BRASIL"
+
+msgid "BRAZILIAN JIU-JITSU"
+msgstr "JIU-JÍTSU BRASILEIRO"
+
+msgid "BRIGHTNESS"
+msgstr "BRILHO"
+
+msgid "BRONZE"
+msgstr "BRONZE"
+
+msgid "BROWN"
+msgstr "MARROM"
+
+msgid "BUDGET TRAVEL"
+msgstr "VIAGEM ECONÔMICA"
+
+msgid "Back Away from the Legs -> Return to Standing"
+msgstr "Afaste-se das pernas → volte a ficar em pé"
+
+msgid "Back Control"
+msgstr "Controle das costas"
+
+msgid "Back Control with Body Triangle"
+msgstr "Controle das costas com triângulo no corpo"
+
+msgid "Back Control, Face Up"
+msgstr "Controle das costas, de barriga para cima"
+
+msgid "Back to Over-Under"
+msgstr "Volte à posição de uma esgrima"
+
+msgid "Back: Back Mount with Hooks"
+msgstr "Costas: controle com ganchos"
+
+msgid "Behind the Opponent, Standing"
+msgstr "Nas costas, em pé"
+
+msgid "Body Lock Takedown -> Land on Top in Side Control"
+msgstr "Queda do abraço de cintura → caia por cima no controle lateral"
+
+msgid "Body Lock Takedown -> On Top of the Turtle"
+msgstr "Queda do abraço de cintura → por cima da tartaruga"
+
+msgid "Body Lock Takedown -> Side Control"
+msgstr "Queda do abraço de cintura → controle lateral"
+
+msgid "Body Lock Trip -> Top of Open Guard"
+msgstr "Gancho do abraço de cintura → por cima na guarda aberta"
+
+msgid "Bottom: %s"
+msgstr "Por baixo: %s"
+
+msgid "Bottom: Closed Guard (You Pulled Guard)"
+msgstr "Por baixo: guarda fechada (você puxou)"
+
+msgid "Bottom: Open Guard"
+msgstr "Por baixo: guarda aberta"
+
+msgid "Bout over."
+msgstr "Luta encerrada."
+
+msgid "Bracket: %d athletes"
+msgstr "Chave com %d atletas"
+
+msgid "Break the Clinch"
+msgstr "Solte o clinch"
+
+msgid "Break the Clinch (Push Away)"
+msgstr "Solte o clinch (empurre)"
+
+msgid "Break the Clinch (Push)"
+msgstr "Solte o clinch (empurre)"
+
+msgid "Butterfly Guard"
+msgstr "Guarda borboleta"
+
+msgid "CALENDAR"
+msgstr "CALENDÁRIO"
+
+msgid "CALLS THIS MONTH   %d ANSWERED · %d MISSED   ·   TIME LEFT: %s"
+msgstr "CONTATOS DO MÊS   %d RESPONDIDOS · %d PERDIDOS   ·   PRAZO RESTANTE: %s"
+
+msgid "CAMP COMPLETE · NEXT: %s"
+msgstr "CAMP CONCLUÍDO · A SEGUIR: %s"
+
+msgid "CAMP DAY"
+msgstr "DIA DE TREINO"
+
+msgid "CAMP LOG"
+msgstr "DIÁRIO DE TREINO"
+
+msgid "CANADA"
+msgstr "CANADÁ"
+
+msgid "CARDIO"
+msgstr "CARDIO"
+
+msgid "CAREER BUILD"
+msgstr "PERFIL DA CARREIRA"
+
+msgid "CAREER MODE"
+msgstr "MODO CARREIRA"
+
+msgid "CAREER RESULTS"
+msgstr "RESULTADOS DA CARREIRA"
+
+msgid "CASH AFTER"
+msgstr "SALDO FINAL"
+
+msgid "CENTRAL"
+msgstr "CENTRAL"
+
+msgid "CHAIN ATTACKER"
+msgstr "ATAQUES ENCADEADOS"
+
+msgid "CHAMPION"
+msgstr "CAMPEÃO"
+
+msgid "CHOKE ARTIST"
+msgstr "ESTRANGULADOR"
+
+msgid "CHOOSE YOUR STYLE"
+msgstr "ESCOLHA SEU ESTILO"
+
+msgid "CLINCH"
+msgstr "CLINCH"
+
+msgid "CLINCH DEF"
+msgstr "DEFESA NO CLINCH"
+
+msgid "CLINCH FIGHTER"
+msgstr "ESPECIALISTA EM CLINCH"
+
+msgid "CLINCH GRAPPLE"
+msgstr "LUTA NO CLINCH"
+
+msgid "CLINCH OFF"
+msgstr "ATAQUE NO CLINCH"
+
+msgid "CLINCH THROWER"
+msgstr "PROJEÇÕES NO CLINCH"
+
+msgid "CLOSED GUARD"
+msgstr "GUARDA FECHADA"
+
+msgid "CLUTCH"
+msgstr "DECISIVO"
+
+msgid "COMING SOON"
+msgstr "EM BREVE"
+
+msgid "CONFLICT: SIGNING ENDS YOUR %s DEAL (%s)"
+msgstr "CONFLITO: ASSINAR ENCERRA O ACORDO COM %s (%s)"
+
+msgid "CONTENT DAY (SOCIAL MEDIA)"
+msgstr "DIA DE CONTEÚDO (REDES SOCIAIS)"
+
+msgid "CONTINUE"
+msgstr "CONTINUAR"
+
+msgid "CONTINUE CAREER"
+msgstr "CONTINUAR CARREIRA"
+
+msgid "CONTINUE TO CAREER"
+msgstr "CONTINUAR PARA A CARREIRA"
+
+msgid "CONTINUE TO NEXT BOUT"
+msgstr "CONTINUAR PARA A PRÓXIMA LUTA"
+
+msgid "CONTINUE TO NEXT WEEK"
+msgstr "CONTINUAR PARA A PRÓXIMA SEMANA"
+
+msgid "CONTRACTS & SPONSORS"
+msgstr "CONTRATOS E PATROCÍNIOS"
+
+msgid "CONVENTION HALL  ·  MAT 08"
+msgstr "CENTRO DE CONVENÇÕES  ·  TATAME 08"
+
+msgid "CORNER READING: EVEN ROUND"
+msgstr "ANÁLISE DO CÓRNER: ROUND EQUILIBRADO"
+
+msgid "CORNER READING: RED EDGED THE ROUND"
+msgstr "ANÁLISE DO CÓRNER: VANTAGEM DO VERMELHO"
+
+msgid "CORNER READING: YOU TOOK THE ROUND"
+msgstr "ANÁLISE DO CÓRNER: VOCÊ LEVOU O ROUND"
+
+msgid "COULD NOT SAVE FIGHTER  ·  %s"
+msgstr "FALHA AO SALVAR O LUTADOR  ·  %s"
+
+msgid "COUNTRY"
+msgstr "PAÍS"
+
+msgid "CREATE A FIGHTER"
+msgstr "CRIAR LUTADOR"
+
+msgid "CROWD FAVORITE"
+msgstr "FAVORITO DA TORCIDA"
+
+msgid "CRUISERWEIGHT"
+msgstr "PESO CRUZADOR"
+
+msgid "CURRENT GYM"
+msgstr "ACADEMIA ATUAL"
+
+msgid "CURRENT STATUS:"
+msgstr "STATUS ATUAL:"
+
+msgid "CUSTOM"
+msgstr "PERSONALIZADO"
+
+msgid "Chain two submissions"
+msgstr "Encadeie duas finalizações"
+
+msgid "Change Grip -> Single Collar Tie"
+msgstr "Troque a pegada → pegada simples na nuca"
+
+msgid "Choose a submission"
+msgstr "Escolha uma finalização"
+
+msgid "Circle the Turtle -> Side Control"
+msgstr "Circule a tartaruga → controle lateral"
+
+msgid "Clinch: Body Lock"
+msgstr "Clinch: abraço de cintura"
+
+msgid "Clinch: Double Collar Tie"
+msgstr "Clinch: pegada dupla na nuca"
+
+msgid "Clinch: Double Underhooks"
+msgstr "Clinch: esgrima dupla"
+
+msgid "Clinch: Over-Under (50/50)"
+msgstr "Clinch: uma esgrima (50/50)"
+
+msgid "Clinch: Single Collar Tie"
+msgstr "Clinch: pegada simples na nuca"
+
+msgid "Close the Guard"
+msgstr "Feche a guarda"
+
+msgid "Close the distance: the half-moon at your feet lights up in range."
+msgstr "Encurte a distância até a meia-lua aos seus pés indicar alcance."
+
+msgid "Closed Guard"
+msgstr "Guarda fechada"
+
+msgid "Coach Strategy & Invites"
+msgstr "Estratégia do treinador e convites"
+
+msgid "Collar Tie Takedown -> Side Control"
+msgstr "Queda com pegada na nuca → controle lateral"
+
+msgid "Collar tie takedown"
+msgstr "Queda a partir do collar tie"
+
+msgid "Collar tie: one hand behind the neck."
+msgstr "Collar tie: ponha uma mão atrás da nuca."
+
+msgid "Contract offers arrive at %s hype with %d+ pro wins (now %s hype · %d wins)."
+msgstr "Ofertas de contrato chegam com %s de hype e %d ou mais vitórias profissionais (agora %s de hype · %d vitórias)."
+
+msgid "Contract offers at %s hype and %d pro wins (%s / %d)"
+msgstr "Ofertas de contrato com %s de hype e %d vitórias profissionais (%s / %d)"
+
+msgid "Correct: %s.   Next one coming…"
+msgstr "Certo: %s.   Prepare-se para a próxima…"
+
+msgid "D-PAD  CHOOSE EVENT      ✕  FIGHT      ○  BACK"
+msgstr "DIRECIONAL  ESCOLHER EVENTO      ✕  LUTAR      ○  VOLTAR"
+
+msgid "DARK"
+msgstr "ESCURA"
+
+msgid "DARK BROWN"
+msgstr "CASTANHO ESCURO"
+
+msgid "DEADLINE: %d WEEK(S)"
+msgstr "PRAZO: %d SEMANA(S)"
+
+msgid "DEAL %s   ·   STORE: %s"
+msgstr "ACORDO %s   ·   LOJA: %s"
+
+msgid "DEC"
+msgstr "DEZ"
+
+msgid "DECEMBER"
+msgstr "DEZEMBRO"
+
+msgid "DEFEAT · "
+msgstr "DERROTA · "
+
+msgid "DEFENSE"
+msgstr "DEFESA"
+
+msgid "DIVISION"
+msgstr "CATEGORIA"
+
+msgid "DRILL"
+msgstr "EXERCÍCIO"
+
+msgid "DRILL FOCUS"
+msgstr "FOCO DO TREINO"
+
+msgid "DRILL POSITIONS"
+msgstr "TREINAR POSIÇÕES"
+
+msgid "Defending: %s"
+msgstr "Defendendo: %s"
+
+msgid "Don't get caught in submissions: defend early with RS or press R1 to escape."
+msgstr "Defenda cedo com RS para evitar a finalização ou aperte R1 para escapar."
+
+msgid "Double Collar Tie"
+msgstr "Pegada dupla na nuca"
+
+msgid "Double Leg -> Top Closed Guard"
+msgstr "Double leg → por cima na guarda fechada"
+
+msgid "Double Underhooks"
+msgstr "Esgrima dupla"
+
+msgid "Double leg"
+msgstr "Double leg"
+
+msgid "Drag Red down. You finish on top of the turtle."
+msgstr "Puxe o adversário para baixo e termine por cima da tartaruga."
+
+msgid "Drop on the Leg -> Kneebar (Back Taken Standing)"
+msgstr "Caia sobre a perna → chave de joelho (costas tomadas em pé)"
+
+msgid "Duck under the arm and circle behind Red."
+msgstr "Passe por baixo do braço e circule até as costas."
+
+msgid "EFFORT"
+msgstr "ESFORÇO"
+
+msgid "EFFORT %.1f/s"
+msgstr "ESFORÇO %.1f/s"
+
+msgid "ENERGY"
+msgstr "ENERGIA"
+
+msgid "ENERGY:"
+msgstr "ENERGIA:"
+
+msgid "ENTRY / PURSE"
+msgstr "INSCRIÇÃO / BOLSA"
+
+msgid "EQUIPPED %d / %d  ·  OWNED %d / %d"
+msgstr "EQUIPADAS %d / %d  ·  ADQUIRIDAS %d / %d"
+
+msgid "EQUIPPED %d / %d%s"
+msgstr "EQUIPADAS %d / %d%s"
+
+msgid "ESCAPE ARTIST"
+msgstr "ESPECIALISTA EM ESCAPES"
+
+msgid "EVENT REGISTRATION · CONFIRM ENTRY"
+msgstr "INSCRIÇÃO · CONFIRMAR PARTICIPAÇÃO"
+
+msgid "EVENT REGISTRATION · SELECT TRAVEL LOGISTICS"
+msgstr "INSCRIÇÃO · ESCOLHER A VIAGEM"
+
+msgid "EVENT WEEKEND"
+msgstr "FIM DE SEMANA DO EVENTO"
+
+msgid "EVENT WEEKEND   ·   -%d ENERGY   ·   +%d FATIGUE PER BOUT"
+msgstr "FIM DE SEMANA DO EVENTO   ·   -%d ENERGIA   ·   +%d FADIGA POR LUTA"
+
+msgid "EVENT WEEKEND (EXTRA SLOT 04) · -%d ENERGY · +%d FATIGUE PER BOUT"
+msgstr "FIM DE SEMANA DO EVENTO (BLOCO EXTRA 04) · -%d ENERGIA · +%d FADIGA POR LUTA"
+
+msgid "EVENTS SHOWCASE"
+msgstr "VITRINE DE EVENTOS"
+
+msgid "EVENTS SHOWCASE  ·  CHOOSE YOUR EVENT"
+msgstr "VITRINE DE EVENTOS  ·  ESCOLHA SEU EVENTO"
+
+msgid "EXCLUSIVE %s: NO %s"
+msgstr "EXCLUSIVIDADE %s: SEM %s"
+
+msgid "EXCLUSIVE %s: NO RIVAL BRAND IN THE GAME"
+msgstr "EXCLUSIVIDADE %s: SEM MARCAS RIVAIS NO JOGO"
+
+msgid "EXPENSES"
+msgstr "DESPESAS"
+
+msgid "EXPLOSION"
+msgstr "EXPLOSÃO"
+
+msgid "Ease Pressure -> Drop to Side Control"
+msgstr "Alivie a pressão → volte ao controle lateral"
+
+msgid "Escape a submission"
+msgstr "Escape de uma finalização"
+
+msgid "Escape side control"
+msgstr "Saia do controle lateral"
+
+msgid "Escape the back"
+msgstr "Escape das costas"
+
+msgid "Escape the mount"
+msgstr "Saia da montada"
+
+msgid "Exclusive · %d Fights · %s / bout · %d months · IBJJF stays open"
+msgstr "Exclusivo · %d lutas · %s / luta · %d meses · IBJJF continua disponível"
+
+msgid "FACE PRESET"
+msgstr "MODELO DE ROSTO"
+
+msgid "FACE TYPE PRESET"
+msgstr "MODELO DE ROSTO"
+
+msgid "FAIR"
+msgstr "CLARA"
+
+msgid "FATIGUE"
+msgstr "FADIGA"
+
+msgid "FATIGUE CARRIED: %d"
+msgstr "FADIGA ACUMULADA: %d"
+
+msgid "FEATHER"
+msgstr "PESO PENA"
+
+msgid "FEATHERWEIGHT"
+msgstr "PESO PENA"
+
+msgid "FEATURED GRAPPLING EVENTS"
+msgstr "EVENTOS DE GRAPPLING EM DESTAQUE"
+
+msgid "FEB"
+msgstr "FEV"
+
+msgid "FEBRUARY"
+msgstr "FEVEREIRO"
+
+msgid "FIGHT CAMP"
+msgstr "CAMP DE TREINO"
+
+msgid "FIGHT DAY"
+msgstr "DIA DE LUTA"
+
+msgid "FIGHT IQ"
+msgstr "INTELIGÊNCIA DE LUTA"
+
+msgid "FIGHT NIGHT · INVITE ONLY"
+msgstr "FIGHT NIGHT · POR CONVITE"
+
+msgid "FIGHT WEEK"
+msgstr "SEMANA DE LUTA"
+
+msgid "FIGHT WEEK · REGISTERED"
+msgstr "SEMANA DE LUTA · INSCRITO"
+
+msgid "FIGHTER HYPE &\nMILESTONES"
+msgstr "HYPE E MARCOS\nDO LUTADOR"
+
+msgid "FIGHTWEAR FOR THE MAT · SPONSOR DEALS CUT THE PRICE: LVL 1 -25% · LVL 2 -50% · LVL 3 FREE"
+msgstr "EQUIPAMENTOS DE LUTA · DESCONTO DE PATROCÍNIO: NÍVEL 1 -25% · NÍVEL 2 -50% · NÍVEL 3 GRÁTIS"
+
+msgid "FINAL · 8:00 + 4:00 OT"
+msgstr "FINAL · 8:00 + 4:00 DE PRORROGAÇÃO"
+
+msgid "FINISHED"
+msgstr "CONCLUIR"
+
+msgid "FINISHER"
+msgstr "FINALIZADOR"
+
+msgid "FIRST NAME"
+msgstr "NOME"
+
+msgid "FIRST PODIUM"
+msgstr "PRIMEIRO PÓDIO"
+
+msgid "FORMAT:  "
+msgstr "FORMATO:  "
+
+msgid "FRAMER"
+msgstr "BARREIRA DEFENSIVA"
+
+msgid "FREE BLOCK"
+msgstr "BLOCO LIVRE"
+
+msgid "FREE BRAND GEAR"
+msgstr "EQUIPAMENTO GRÁTIS DA MARCA"
+
+msgid "FREE GEAR"
+msgstr "EQUIPAMENTO GRÁTIS"
+
+msgid "FREE SLOT"
+msgstr "ESPAÇO LIVRE"
+
+msgid "FREESTYLE WRESTLING"
+msgstr "LUTA LIVRE OLÍMPICA"
+
+msgid "FRI"
+msgstr "SEX"
+
+msgid "FULL MOUNT"
+msgstr "MONTADA"
+
+msgid "Finish a submission"
+msgstr "Conclua uma finalização"
+
+msgid "Finish it."
+msgstr "Conclua a finalização."
+
+msgid "Flying Armbar"
+msgstr "Chave de braço voadora"
+
+msgid "Flying armbar"
+msgstr "Chave de braço voadora"
+
+msgid "Follow as Red turns away and put your hooks in."
+msgstr "Acompanhe o giro do adversário e coloque os ganchos."
+
+msgid "Foot Lock Locked In: Achilles Lock"
+msgstr "Chave de pé encaixada: chave reta de pé"
+
+msgid "Foot Lock Locked In: Heel Hook"
+msgstr "Chave de pé encaixada: chave de calcanhar"
+
+msgid "Foot Lock Locked In: Inside Heel Hook"
+msgstr "Chave de pé encaixada: chave de calcanhar por dentro"
+
+msgid "Foot Lock Locked In: Toe Hold"
+msgstr "Chave de pé encaixada: chave de pé em figura quatro"
+
+msgid "Footwork"
+msgstr "Movimentação"
+
+msgid "Former teammates in your bracket fight one AI level harder."
+msgstr "Ex-companheiros de equipe na sua chave lutam um nível de dificuldade acima."
+
+msgid "Free practice"
+msgstr "Treino livre"
+
+msgid "Free the Knee -> Pass to Side Control"
+msgstr "Solte o joelho → passe para o controle lateral"
+
+msgid "Free the knee and flatten Red in side control."
+msgstr "Libere o joelho e estabilize o adversário no controle lateral."
+
+msgid "From behind, the other takedown is the valley drop to side control."
+msgstr "Pelas costas, você também pode usar o tani otoshi para cair no controle lateral."
+
+msgid "Front Headlock"
+msgstr "Controle frontal da cabeça"
+
+msgid "Full Mount"
+msgstr "Montada"
+
+msgid "GAME PLAN"
+msgstr "ESTRATÉGIA"
+
+msgid "GEAR"
+msgstr "VESTUÁRIO"
+
+msgid "GOLD"
+msgstr "OURO"
+
+msgid "GOLD MEDAL FINAL · 6:00 SUB-ONLY + 4:00 OT"
+msgstr "FINAL PELO OURO · 6:00 SÓ FINALIZAÇÃO + 4:00 PRORROGAÇÃO"
+
+msgid "GOLD MEDAL MATCH"
+msgstr "DISPUTA PELO OURO"
+
+msgid "GOLD: "
+msgstr "OURO: "
+
+msgid "GRAPPLING ATTRIBUTES · SPEND SKILL POINTS"
+msgstr "ATRIBUTOS DE GRAPPLING · GASTE PONTOS DE HABILIDADE"
+
+msgid "GREAT BRITAIN"
+msgstr "GRÃ-BRETANHA"
+
+msgid "GRECO-ROMAN WRESTLING"
+msgstr "LUTA GRECO-ROMANA"
+
+msgid "GRIP"
+msgstr "PEGADA"
+
+msgid "GROUND BOTTOM"
+msgstr "SOLO POR BAIXO"
+
+msgid "GROUND GRAPPLE BOTTOM"
+msgstr "LUTA DE SOLO POR BAIXO"
+
+msgid "GROUND GRAPPLE TOP"
+msgstr "LUTA DE SOLO POR CIMA"
+
+msgid "GROUND TOP"
+msgstr "SOLO POR CIMA"
+
+msgid "GUARD & DEFENSE"
+msgstr "GUARDA E DEFESA"
+
+msgid "GUARD PLAYER"
+msgstr "GUARDEIRO"
+
+msgid "GUARD PULLER"
+msgstr "PUXADOR DE GUARDA"
+
+msgid "GUARD RETENTION"
+msgstr "RETENÇÃO DE GUARDA"
+
+msgid "GYM BASE · %s"
+msgstr "ACADEMIA-BASE · %s"
+
+msgid "Get ready…"
+msgstr "Prepare-se…"
+
+msgid "Get under Red and roll through. You come up on top."
+msgstr "Entre por baixo do adversário e role para subir por cima."
+
+msgid "Go for Over-Under"
+msgstr "Entre com uma esgrima"
+
+msgid "Go for Single Collar Tie"
+msgstr "Faça uma pegada simples na nuca"
+
+msgid "Grow Attributes, Stamina and\nFight IQ in up to 3 Sessions per week."
+msgstr "Melhore atributos, fôlego e inteligência\nde luta em até 3 sessões por semana."
+
+msgid "Guillotine"
+msgstr "Guilhotina"
+
+msgid "HAIR"
+msgstr "CABELO"
+
+msgid "HAIR COLOR"
+msgstr "COR DO CABELO"
+
+msgid "HAIR STYLE"
+msgstr "CORTE DE CABELO"
+
+msgid "HALF GUARD"
+msgstr "MEIA-GUARDA"
+
+msgid "HEAVY"
+msgstr "PESO PESADO"
+
+msgid "HEAVY TOP"
+msgstr "PRESSÃO POR CIMA"
+
+msgid "HEAVYWEIGHT"
+msgstr "PESO PESADO"
+
+msgid "HUE"
+msgstr "MATIZ"
+
+msgid "Half Guard"
+msgstr "Meia-guarda"
+
+msgid "Half Guard, Head Controlled"
+msgstr "Meia-guarda com controle da cabeça"
+
+msgid "Hip Throw (O-Goshi) -> Side Control"
+msgstr "Projeção de quadril (o-goshi) → controle lateral"
+
+msgid "Hip throw: turn in and load Red over your hip."
+msgstr "Projeção de quadril: gire e carregue o adversário sobre o quadril."
+
+msgid "IBJJF ADULT BLACK BELT NO-GI · %s"
+msgstr "IBJJF ADULTO FAIXA-PRETA SEM QUIMONO · %s"
+
+msgid "IBJJF CONVENTION HALL"
+msgstr "CENTRO DE CONVENÇÕES DA IBJJF"
+
+msgid "IBJJF NO-GI"
+msgstr "IBJJF SEM QUIMONO"
+
+msgid "IBJJF NO-GI OPEN"
+msgstr "OPEN IBJJF SEM QUIMONO"
+
+msgid "IBJJF NO-GI — %s"
+msgstr "IBJJF SEM QUIMONO — %s"
+
+msgid "IBJJF RIO NO-GI OPEN"
+msgstr "RIO OPEN IBJJF SEM QUIMONO"
+
+msgid "IBJJF Top 3: season prize %s"
+msgstr "Top 3 IBJJF: prêmio da temporada %s"
+
+msgid "IBJJF Weight Division\n& Season Awards"
+msgstr "Categoria IBJJF e prêmios\nda temporada"
+
+msgid "INBOX & COACH NOTES"
+msgstr "MENSAGENS E NOTAS DO TREINADOR"
+
+msgid "INCOME"
+msgstr "RECEITAS"
+
+msgid "INTERNATIONAL "
+msgstr "INTERNACIONAL "
+
+msgid "INVITE ONLY · CONTRACT PURSE"
+msgstr "POR CONVITE · BOLSA CONTRATUAL"
+
+msgid "IRON DEFENSE"
+msgstr "DEFESA DE FERRO"
+
+msgid "Insert Hooks -> Take the Back"
+msgstr "Insira os ganchos → pegue as costas"
+
+msgid "Insert your hooks one at a time, chest glued to Red."
+msgstr "Coloque um gancho de cada vez, com o peito colado nas costas."
+
+msgid "Inside Heel Hook"
+msgstr "Chave de calcanhar por dentro"
+
+msgid "Inside Trip (Ouchi Gari) -> Top Half Guard"
+msgstr "Gancho por dentro (ouchi gari) → por cima na meia-guarda"
+
+msgid "Inside trip: hook the leg and drive Red back."
+msgstr "Gancho por dentro: enganche a perna e empurre o adversário para trás."
+
+msgid "Isolate Arm and Head -> Lock In Arm Triangle from Mount"
+msgstr "Isole o braço e a cabeça → encaixe o triângulo de braço da montada"
+
+msgid "Isolate the Arm -> Attack Kimura from Side Control"
+msgstr "Isole o braço → ataque a kimura do controle lateral"
+
+msgid "Isolate the arm for the kimura."
+msgstr "Isole o braço para a kimura."
+
+msgid "JAN"
+msgstr "JAN"
+
+msgid "JANUARY"
+msgstr "JANEIRO"
+
+msgid "JAPAN"
+msgstr "JAPÃO"
+
+msgid "JUDOKA"
+msgstr "JUDOCA"
+
+msgid "JUL"
+msgstr "JUL"
+
+msgid "JULY"
+msgstr "JULHO"
+
+msgid "JUN"
+msgstr "JUN"
+
+msgid "JUNE"
+msgstr "JUNHO"
+
+msgid "Judo throws"
+msgstr "Quedas de judô"
+
+msgid "Jump to Inside Heel Hook"
+msgstr "Salte para a chave de calcanhar por dentro"
+
+msgid "Jump: swing a leg over Red's head and hang on the arm."
+msgstr "Salte com uma perna sobre a cabeça do adversário e segure o braço."
+
+msgid "Kani Basami -> Inside Heel Hook"
+msgstr "Kani basami → chave de calcanhar por dentro"
+
+msgid "Kani basami"
+msgstr "Kani basami"
+
+msgid "Keep the right end of the half-moon green."
+msgstr "Mantenha a ponta direita da meia-lua verde."
+
+msgid "Kimura from Half Guard"
+msgstr "Kimura da meia-guarda"
+
+msgid "Knee Slice -> Enter Half Guard"
+msgstr "Corte com o joelho → entre na meia-guarda"
+
+msgid "L1 + a face button attacks. Mount offers two finishes:"
+msgstr "L1 + um botão frontal ataca. Na montada, há duas finalizações:"
+
+msgid "L1 R1 TABS      OPTIONS SAVE & EXIT"
+msgstr "L1 R1 ABAS      OPTIONS SALVAR E SAIR"
+
+msgid "L2 + RS takes Red down from any clinch."
+msgstr "L2 + RS derruba o adversário a partir de qualquer clinch."
+
+msgid "L2 R2 MONTH"
+msgstr "L2 R2 MÊS"
+
+msgid "L2 R2 PAGE"
+msgstr "L2 R2 PÁGINA"
+
+msgid "LANGUAGE"
+msgstr "IDIOMA"
+
+msgid "LAST NAME"
+msgstr "SOBRENOME"
+
+msgid "LEARN TO PLAY"
+msgstr "APRENDA A JOGAR"
+
+msgid "LEARN TO PLAY   %d / %d   ·   %s"
+msgstr "APRENDA A JOGAR   %d / %d   ·   %s"
+
+msgid "LEAVING %S FOR %S NOW BREAKS THE VERBAL BOND AND TAGS YOU CREONTE."
+msgstr "SAIR DE %S POR %S AGORA ROMPE O ACORDO VERBAL E MARCA VOCÊ COMO CREONTE."
+
+msgid "LEG LOCKER"
+msgstr "ESPECIALISTA EM CHAVES DE PERNA"
+
+msgid "LEVEL "
+msgstr "NÍVEL "
+
+msgid "LEVEL I"
+msgstr "NÍVEL I"
+
+msgid "LEVEL I: "
+msgstr "NÍVEL I: "
+
+msgid "LEVEL II"
+msgstr "NÍVEL II"
+
+msgid "LEVEL III"
+msgstr "NÍVEL III"
+
+msgid "LIGHT"
+msgstr "LEVE"
+
+msgid "LIGHT FEATHER"
+msgstr "PESO PLUMA"
+
+msgid "LIGHT HEAVYWEIGHT"
+msgstr "PESO MEIO-PESADO"
+
+msgid "LIGHTWEIGHT"
+msgstr "PESO LEVE"
+
+msgid "LIST PRICE"
+msgstr "PREÇO DE TABELA"
+
+msgid "LOADING  ·  %s"
+msgstr "CARREGANDO  ·  %s"
+
+msgid "LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... %d%%"
+msgstr "CARREGANDO %s, LUTADORES E TRANSMISSÃO... %d%%"
+
+msgid "LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... 0%%"
+msgstr "CARREGANDO %s, LUTADORES E TRANSMISSÃO... 0%%"
+
+msgid "LOCAL EVENT"
+msgstr "EVENTO LOCAL"
+
+msgid "LOCKED · "
+msgstr "BLOQUEADO · "
+
+msgid "LS WEIGHT AND HEIGHT      ▲▼ ITEM      ○ BACK      RS TURN"
+msgstr "LS PESO E ALTURA      ▲▼ ITEM      ○ VOLTAR      RS GIRAR"
+
+msgid "Leaving %s for %s now breaks the verbal bond and tags you CREONTE."
+msgstr "Sair de %s por %s agora rompe o acordo verbal e marca você como CREONTE."
+
+msgid "Leg Lock Locked In: Kneebar"
+msgstr "Chave de perna encaixada: chave de joelho"
+
+msgid "Lock In Guillotine / Anaconda from Front Headlock"
+msgstr "Encaixe a guilhotina / anaconda do controle frontal"
+
+msgid "Lock In North-South Choke"
+msgstr "Encaixe o estrangulamento do norte-sul"
+
+msgid "Lock In Rear Naked Choke"
+msgstr "Encaixe o mata-leão"
+
+msgid "Lock In Triangle"
+msgstr "Encaixe o triângulo"
+
+msgid "Lock In Triangle from Guard"
+msgstr "Encaixe o triângulo da guarda"
+
+msgid "Lock the Hands -> Body Lock"
+msgstr "Junte as mãos → abraço de cintura"
+
+msgid "Lock the triangle."
+msgstr "Feche o triângulo."
+
+msgid "Low Mount (Chest to Chest)"
+msgstr "Montada baixa (peito com peito)"
+
+msgid "MAR"
+msgstr "MAR"
+
+msgid "MARCH"
+msgstr "MARÇO"
+
+msgid "MAT 01"
+msgstr "TATAME 01"
+
+msgid "MATFEED HEADLINE PREVIEW"
+msgstr "PRÉVIA DA MANCHETE DO MATFEED"
+
+msgid "MATFEED HEADLINE PREVIEW: "
+msgstr "PRÉVIA DA MANCHETE DO MATFEED: "
+
+msgid "MAY"
+msgstr "MAIO"
+
+msgid "MEASUREMENT UNITS"
+msgstr "UNIDADES DE MEDIDA"
+
+msgid "MEDIA"
+msgstr "MÍDIA"
+
+msgid "MEDIUM"
+msgstr "MÉDIO"
+
+msgid "MEDIUM HEAVY"
+msgstr "PESO MEIO-PESADO"
+
+msgid "MIDDLE"
+msgstr "PESO MÉDIO"
+
+msgid "MIDDLEWEIGHT"
+msgstr "PESO MÉDIO"
+
+msgid "MON"
+msgstr "SEG"
+
+msgid "MONTH-END REPORT"
+msgstr "RELATÓRIO MENSAL"
+
+msgid "MOVES"
+msgstr "GOLPES"
+
+msgid "Mount to the back"
+msgstr "Da montada às costas"
+
+msgid "Moves lists this position's commands."
+msgstr "Em Golpes, veja os comandos da posição atual."
+
+msgid "NATURAL TRAITS  ·  1/3 OFF IN THE CAREER"
+msgstr "CARACTERÍSTICAS NATURAIS  ·  1/3 DE DESCONTO NA CARREIRA"
+
+msgid "NEEDS %d SP"
+msgstr "EXIGE %d PH"
+
+msgid "NEEDS %s %d"
+msgstr "EXIGE %s %d"
+
+msgid "NEGATIVE POINTS ONLY"
+msgstr "SÓ PONTOS NEGATIVOS"
+
+msgid "NET EARNINGS"
+msgstr "GANHO LÍQUIDO"
+
+msgid "NEW CAREER"
+msgstr "NOVA CARREIRA"
+
+msgid "NEW CAREER  ·  FIGHTER BUILD"
+msgstr "NOVA CARREIRA  ·  PERFIL DO LUTADOR"
+
+msgid "NEW TRAIT SLOT · %s"
+msgstr "NOVO ESPAÇO DE CARACTERÍSTICA · %s"
+
+msgid "NEWER BOUTS"
+msgstr "LUTAS RECENTES"
+
+msgid "NEXT EVENT:"
+msgstr "PRÓXIMO EVENTO:"
+
+msgid "NEXT OPPONENT · %s"
+msgstr "PRÓXIMO ADVERSÁRIO · %s"
+
+msgid "NICKNAME"
+msgstr "APELIDO"
+
+msgid "NO DEAL WITH %s · FULL PRICE"
+msgstr "SEM ACORDO COM %s · PREÇO INTEGRAL"
+
+msgid "NO DEAL · FULL PRICE"
+msgstr "SEM ACORDO · PREÇO INTEGRAL"
+
+msgid "NO EVENT OPEN"
+msgstr "SEM EVENTOS ABERTOS"
+
+msgid "NO INTERVIEW YET"
+msgstr "SEM ENTREVISTAS"
+
+msgid "NO POINTS"
+msgstr "SEM PONTOS"
+
+msgid "NO SPONSOR DEALS · FULL PRICE"
+msgstr "SEM PATROCÍNIO · PREÇO INTEGRAL"
+
+msgid "NO SPONSORS YET"
+msgstr "SEM PATROCINADORES"
+
+msgid "NO-GI GYM DIRECTORY (%d ACADEMIES) · SWITCH TEAM BANNER"
+msgstr "ACADEMIAS SEM QUIMONO (%d) · TROCAR DE EQUIPE"
+
+msgid "NO-GI SUBMISSION GRAPPLING  ·  EDUCATIONAL PROTOTYPE"
+msgstr "GRAPPLING SEM QUIMONO  ·  PROTÓTIPO EDUCACIONAL"
+
+msgid "NOT ENOUGH CASH (%s)"
+msgstr "SALDO INSUFICIENTE (%s)"
+
+msgid "NOT ENOUGH CASH: %s SHORT"
+msgstr "SALDO INSUFICIENTE: FALTAM %s"
+
+msgid "NOT OWNED"
+msgstr "NÃO ADQUIRIDO"
+
+msgid "NOTHING ON SALE FOR THIS FILTER"
+msgstr "NENHUM ITEM À VENDA NESTE FILTRO"
+
+msgid "NOTIFICATIONS"
+msgstr "NOTIFICAÇÕES"
+
+msgid "NOV"
+msgstr "NOV"
+
+msgid "NOVEMBER"
+msgstr "NOVEMBRO"
+
+msgid "NOW: "
+msgstr "ATUAL: "
+
+msgid "Next Milestone: Top 3 IBJJF Weight Division (now #%d)"
+msgstr "Próximo marco: top 3 da categoria IBJJF (atual #%d)"
+
+msgid "Next place: +%d pts to pass %s"
+msgstr "Próxima posição: +%d pts para passar %s"
+
+msgid "Next trait slot: %s (%d / %d open)"
+msgstr "Próximo espaço de característica: %s (%d / %d disponíveis)"
+
+msgid "No podium yet in the ranking window.\nIBJJF Opens score 1★, Grand Slams 4★, Worlds 7★."
+msgstr "Você ainda não tem pódios no período do ranking.\nOpens IBJJF valem 1★, Grand Slams 4★, Mundiais 7★."
+
+msgid "No trait equipped yet: buy one with skill points."
+msgstr "Nenhuma característica equipada. Compre uma com pontos de habilidade."
+
+msgid "North-South"
+msgstr "Norte-sul"
+
+msgid "OCT"
+msgstr "OUT"
+
+msgid "OCTOBER"
+msgstr "OUTUBRO"
+
+msgid "OFFENSE"
+msgstr "ATAQUE"
+
+msgid "OFFICE"
+msgstr "ESCRITÓRIO"
+
+msgid "OLDER BOUTS"
+msgstr "LUTAS ANTERIORES"
+
+msgid "ON THE FEET"
+msgstr "EM PÉ"
+
+msgid "ON TOP"
+msgstr "POR CIMA"
+
+msgid "OPEN FOR REGISTRATION"
+msgstr "INSCRIÇÕES ABERTAS"
+
+msgid "OPEN GUARD"
+msgstr "GUARDA ABERTA"
+
+msgid "OPEN MAT 26  ·  CREATE A FIGHTER"
+msgstr "OPEN MAT 26  ·  CRIAR LUTADOR"
+
+msgid "OPEN MAT 26  ·  MAIN MENU"
+msgstr "OPEN MAT 26  ·  MENU PRINCIPAL"
+
+msgid "OPEN MAT 26 · BLACK BELT CAREER"
+msgstr "OPEN MAT 26 · CARREIRA DE FAIXA-PRETA"
+
+msgid "OPEN · ADULT ADVANCED"
+msgstr "OPEN · ADULTO AVANÇADO"
+
+msgid "OPTIONS"
+msgstr "OPÇÕES"
+
+msgid "ORIGIN GYM"
+msgstr "ACADEMIA DE ORIGEM"
+
+msgid "ORIGIN GYM SELECT"
+msgstr "ESCOLHA A ACADEMIA DE ORIGEM"
+
+msgid "ORIGINAL"
+msgstr "ORIGINAL"
+
+msgid "OVERTIME"
+msgstr "PRORROGAÇÃO"
+
+msgid "OVERTIME %d  "
+msgstr "PRORROGAÇÃO %d"
+
+msgid "OVERTIME · POINTS"
+msgstr "PRORROGAÇÃO · PONTOS"
+
+msgid "Off-balance Red and come up on top."
+msgstr "Desequilibre o adversário e suba por cima."
+
+msgid "Once it is locked, switch to the armbar."
+msgstr "Depois de encaixar o triângulo, transicione para a chave de braço."
+
+msgid "Open Guard"
+msgstr "Guarda aberta"
+
+msgid "Open and pass the guard"
+msgstr "Abra e passe a guarda"
+
+msgid "Open the Guard -> Enter Half Guard"
+msgstr "Abra a guarda → entre na meia-guarda"
+
+msgid "Or reap the outside leg (osoto gari)."
+msgstr "Ou ceife a perna de fora com o osoto gari."
+
+msgid "Or roll to your back and recover the guard."
+msgstr "Ou role de costas e recupere a guarda."
+
+msgid "Outside Reap (Osoto Gari) -> Side Control"
+msgstr "Ceifada por fora (osoto gari) → controle lateral"
+
+msgid "Over-Under"
+msgstr "Uma esgrima"
+
+msgid "Over-under: one arm under, one over."
+msgstr "Over-under: passe um braço por baixo e outro por cima."
+
+msgid "PAID AT THE MONTH-12 CLOSE · TIME LEFT: %s"
+msgstr "PAGO AO FIM DO 12º MÊS · PRAZO RESTANTE: %s"
+
+msgid "PASSING"
+msgstr "PASSAGEM DE GUARDA"
+
+msgid "PASSING & TOP"
+msgstr "PASSAGEM E CONTROLE POR CIMA"
+
+msgid "PAUSED"
+msgstr "PAUSADO"
+
+msgid "PAYS %s / MONTH · %s%s"
+msgstr "PAGA %s / MÊS · %s%s"
+
+msgid "PENALTY: %s FROM CAMP FATIGUE (%d)"
+msgstr "PENALIDADE: %s POR FADIGA NO CAMP (%d)"
+
+msgid "PENALTY: -10% FROM INJURY"
+msgstr "PENALIDADE: -10% POR LESÃO"
+
+msgid "PENALTY: -15% FROM BUDGET BUS TRAVEL"
+msgstr "PENALIDADE: -15% PELA VIAGEM ECONÔMICA DE ÔNIBUS"
+
+msgid "PENDING  %d SP  ·  △ CONFIRM"
+msgstr "PENDENTES  %d PH  ·  △ CONFIRMAR"
+
+msgid "PHYSICAL"
+msgstr "FÍSICO"
+
+msgid "PHYSICAL & MENTAL"
+msgstr "FÍSICO E MENTAL"
+
+msgid "PHYSICAL APPEARANCE"
+msgstr "APARÊNCIA FÍSICA"
+
+msgid "PHYSIO & CRYOTHERAPY"
+msgstr "FISIOTERAPIA E CRIOTERAPIA"
+
+msgid "PLAIN COLOR"
+msgstr "COR LISA"
+
+msgid "PLAN"
+msgstr "PLANO"
+
+msgid "PLANNED ON THAT WEEK"
+msgstr "PROGRAMADO PARA ESSA SEMANA"
+
+msgid "PLAYABLE"
+msgstr "DISPONÍVEL"
+
+msgid "POINT FIGHTER"
+msgstr "ESTRATEGISTA DE PONTOS"
+
+msgid "POINTS"
+msgstr "PONTOS"
+
+msgid "POINTS  ·  ADVANTAGES  ·  PENALTIES  ·  HEEL HOOKS LEGAL"
+msgstr "PONTOS  ·  VANTAGENS  ·  PUNIÇÕES  ·  CHAVES DE CALCANHAR PERMITIDAS"
+
+msgid "POINTS ACTIVE"
+msgstr "PONTUAÇÃO ATIVA"
+
+msgid "POINTS AFTER 3 S  ·  NEGATIVE POINTS  ·  LAST POINT BREAKS TIES"
+msgstr "PONTOS APÓS 3 S  ·  PONTOS NEGATIVOS  ·  ÚLTIMO PONTO DESEMPATA"
+
+msgid "POINTS TO IMPROVE (CORNER ADVICE)"
+msgstr "O QUE MELHORAR"
+
+msgid "POST-FIGHT SUMMARY · %s"
+msgstr "RESUMO PÓS-LUTA · %s"
+
+msgid "POSTED TO MATFEED: "
+msgstr "PUBLICADO NO MATFEED: "
+
+msgid "POWER %d%%"
+msgstr "POTÊNCIA %d%%"
+
+msgid "PRESS  ✕  OR  OPTIONS  TO  BEGIN"
+msgstr "PRESSIONE  ✕  OU  OPTIONS  PARA COMEÇAR"
+
+msgid "PRESSURE PASSER"
+msgstr "PASSADOR DE PRESSÃO"
+
+msgid "PRIVATE CLASS"
+msgstr "AULA PARTICULAR"
+
+msgid "PRIZE PURSE"
+msgstr "PREMIAÇÃO"
+
+msgid "PRO SHOP"
+msgstr "LOJA DE EQUIPAMENTOS"
+
+msgid "PRO TRAVEL"
+msgstr "VIAGEM PROFISSIONAL"
+
+msgid "PROJECTED: %s"
+msgstr "PROJEÇÃO: %s"
+
+msgid "PUMMELER"
+msgstr "DISPUTA DE PEGADAS"
+
+msgid "PUSH PRESS BJJ · POST-EVENT INTERVIEW"
+msgstr "PUSH PRESS BJJ · ENTREVISTA PÓS-EVENTO"
+
+msgid "PUSH PRESS BJJ — POST-EVENT INTERVIEW"
+msgstr "PUSH PRESS BJJ — ENTREVISTA PÓS-EVENTO"
+
+msgid "Pass Straight to Full Mount"
+msgstr "Passe direto para a montada"
+
+msgid "Pass the half guard"
+msgstr "Passe a meia-guarda"
+
+msgid "Play freely with your partner."
+msgstr "Treine à vontade com seu parceiro."
+
+msgid "Podium: +%d pts to reach #3"
+msgstr "Pódio: +%d pts para chegar ao 3º lugar"
+
+msgid "Position: %s\n\nAvailable moves (DualSense):\n%s"
+msgstr "Posição: %s\n\nGolpes disponíveis (DualSense):\n%s"
+
+msgid "Posture Up and Open the Closed Guard"
+msgstr "Endireite a postura e abra a guarda fechada"
+
+msgid "Posture up and open Red's legs."
+msgstr "Endireite a postura e abra as pernas do adversário."
+
+msgid "Prize if the season closed now: %s"
+msgstr "Prêmio se a temporada acabasse agora: %s"
+
+msgid "Pull Closed Guard (You End Up on Bottom)"
+msgstr "Puxe para a guarda fechada (você fica por baixo)"
+
+msgid "Pull guard"
+msgstr "Puxe para a guarda"
+
+msgid "Pummel Inside -> Double Underhooks"
+msgstr "Ganhe espaço por dentro → esgrima dupla"
+
+msgid "Push Press BJJ Interviews: %s Hype"
+msgstr "Entrevistas com Push Press BJJ: %s hype"
+
+msgid "Push fully to chase Red's arc with yours.\nEase off to stay on it until Red taps."
+msgstr "Empurre RS até o fim para perseguir o arco adversário.\nAlivie para acompanhar o arco até ele bater."
+
+msgid "Push off and break the grip."
+msgstr "Empurre para soltar a pegada."
+
+msgid "QUALIFIER · 6:00 + 3:00 OT"
+msgstr "CLASSIFICATÓRIA · 6:00 + 3:00 DE PRORROGAÇÃO"
+
+msgid "QUARTERFINALS"
+msgstr "QUARTAS DE FINAL"
+
+msgid "QUICK STABILIZER"
+msgstr "ESTABILIZAÇÃO RÁPIDA"
+
+msgid "QUIT GAME"
+msgstr "SAIR DO JOGO"
+
+msgid "QUIT TO MAIN MENU"
+msgstr "VOLTAR AO MENU PRINCIPAL"
+
+msgid "R2   Now!"
+msgstr "R2   Agora!"
+
+msgid "RAISED BY %s IN OFFICIAL BOUTS"
+msgstr "EVOLUI COM %s EM LUTAS OFICIAIS"
+
+msgid "RANKING"
+msgstr "RANKING"
+
+msgid "RASH GUARD"
+msgstr "RASH GUARD"
+
+msgid "RASH GUARD COLOR"
+msgstr "COR DA RASH GUARD"
+
+msgid "RASH GUARD KIT"
+msgstr "KIT DE RASH GUARD"
+
+msgid "RASH GUARD · SHORT SLEEVE"
+msgstr "RASH GUARD · MANGA CURTA"
+
+msgid "RECORD INSTRUCTIONAL (BJJ FANATICS)"
+msgstr "GRAVAR CURSO (BJJ FANATICS)"
+
+msgid "RECOVERY"
+msgstr "RECUPERAÇÃO"
+
+msgid "RECOVERY · NO CAMP BLOCK"
+msgstr "RECUPERAÇÃO · SEM BLOCO DE TREINO"
+
+msgid "RED CORNER"
+msgstr "CÓRNER VERMELHO"
+
+msgid "REFEREE A REGIONAL OPEN"
+msgstr "ARBITRAR UM OPEN REGIONAL"
+
+msgid "REGISTER"
+msgstr "INSCREVER-SE"
+
+msgid "REGISTERED TRADEMARKS — NON-PROFIT EDUCATIONAL PROJECT"
+msgstr "MARCAS REGISTRADAS — PROJETO EDUCACIONAL SEM FINS LUCRATIVOS"
+
+msgid "REGULATION · SUBMISSION ONLY"
+msgstr "TEMPO REGULAMENTAR · SÓ FINALIZAÇÃO"
+
+msgid "REPLAY"
+msgstr "REPLAY"
+
+msgid "REQUIRES %s %d / %d / %d"
+msgstr "EXIGE %s %d / %d / %d"
+
+msgid "REQUIRES OVR %d · %d HYPE"
+msgstr "EXIGE GERAL %d · %d HYPE"
+
+msgid "REST %s"
+msgstr "INTERVALO %s"
+
+msgid "REST AT HOME"
+msgstr "DESCANSAR EM CASA"
+
+msgid "REST DAY"
+msgstr "DIA DE DESCANSO"
+
+msgid "REST · OVERTIME WITH POINTS NEXT"
+msgstr "INTERVALO · A SEGUIR, PRORROGAÇÃO COM PONTOS"
+
+msgid "RESTART"
+msgstr "REINICIAR"
+
+msgid "RESUME"
+msgstr "CONTINUAR"
+
+msgid "ROLL"
+msgstr "ROLAMENTO"
+
+msgid "ROLLING ENTRY"
+msgstr "ENTRADAS EM ROLAMENTO"
+
+msgid "ROOM TO CAP"
+msgstr "MARGEM ATÉ O LIMITE"
+
+msgid "ROUND OF %d"
+msgstr "FASE DE %d LUTADORES"
+
+msgid "RS: full push catches the red arc, a light push stays on it.\n"
+msgstr "RS: empurre até o fim para alcançar o arco vermelho e de leve para acompanhar.\n"
+
+msgid "RULESET"
+msgstr "REGRAS"
+
+msgid "RULESET IN DEVELOPMENT — COMING SOON"
+msgstr "REGRAS EM DESENVOLVIMENTO — EM BREVE"
+
+msgid "RUN CAMP"
+msgstr "REALIZAR CAMP"
+
+msgid "RUN CAMP & ADVANCE WEEK"
+msgstr "REALIZAR CAMP E AVANÇAR SEMANA"
+
+msgid "RUN CAMP · THEN FIGHT DAY"
+msgstr "REALIZAR CAMP · DEPOIS, DIA DE LUTA"
+
+msgid "Reach an event podium to sit down with Push Press BJJ."
+msgstr "Chegue ao pódio de um evento para dar entrevista à Push Press BJJ."
+
+msgid "Rear Naked Choke"
+msgstr "Mata-leão"
+
+msgid "Red got through. Watch for the next attempt."
+msgstr "O adversário passou pela defesa. Observe a próxima tentativa."
+
+msgid "Red has a kimura locked."
+msgstr "O adversário encaixou uma kimura."
+
+msgid "Red shoots every few seconds."
+msgstr "O adversário tenta uma queda a cada poucos segundos."
+
+msgid "Red slipped away.     ▲  Try again"
+msgstr "O adversário escapou.     ▲  Tentar de novo"
+
+msgid "Release Achilles -> Open Guard"
+msgstr "Solte a chave reta de pé → guarda aberta"
+
+msgid "Release Arm Triangle -> Back to Full Mount"
+msgstr "Solte o triângulo de braço → volte à montada"
+
+msgid "Release Armbar -> Back to Mount"
+msgstr "Solte a chave de braço → volte à montada"
+
+msgid "Release Armbar -> Bottom Open Guard"
+msgstr "Solte a chave de braço → por baixo na guarda aberta"
+
+msgid "Release Choke -> Keep North-South"
+msgstr "Solte o estrangulamento → mantenha o norte-sul"
+
+msgid "Release Guillotine -> Keep Front Headlock"
+msgstr "Solte a guilhotina → mantenha o controle frontal da cabeça"
+
+msgid "Release Heel Hook -> Open Guard"
+msgstr "Solte a chave de calcanhar → guarda aberta"
+
+msgid "Release Inside Heel Hook -> Back to Standing"
+msgstr "Solte a chave de calcanhar por dentro → fique em pé"
+
+msgid "Release Kimura -> Back to Side Control"
+msgstr "Solte a kimura → volte ao controle lateral"
+
+msgid "Release Kimura -> Bottom Open Guard"
+msgstr "Solte a kimura → por baixo na guarda aberta"
+
+msgid "Release Kimura -> Pass and Settle in Side Control"
+msgstr "Solte a kimura → passe e estabilize o controle lateral"
+
+msgid "Release Kneebar -> Open Guard"
+msgstr "Solte a chave de joelho → guarda aberta"
+
+msgid "Release Omoplata -> Back to Closed Guard"
+msgstr "Solte a omoplata → volte à guarda fechada"
+
+msgid "Release Rear Naked Choke -> Keep Back Control"
+msgstr "Solte o mata-leão → mantenha o controle das costas"
+
+msgid "Release Toe Hold -> Open Guard"
+msgstr "Solte a chave de pé em figura quatro → guarda aberta"
+
+msgid "Release Triangle -> Bottom Open Guard"
+msgstr "Solte o triângulo → por baixo na guarda aberta"
+
+msgid "Remove Hooks -> Control the Turtle"
+msgstr "Retire os ganchos → controle a tartaruga"
+
+msgid "Return from North-South -> Side Control"
+msgstr "Volte do norte-sul → controle lateral"
+
+msgid "Reverse from the turtle"
+msgstr "Inverta da tartaruga"
+
+msgid "Roll Back -> Return to Turtle"
+msgstr "Role para trás → volte à tartaruga"
+
+msgid "Roll to the Side -> Return to Turtle"
+msgstr "Role de lado → volte à tartaruga"
+
+msgid "Rubber Guard"
+msgstr "Guarda de borracha"
+
+msgid "S-Mount (Elbow Trapped)"
+msgstr "Montada em S (cotovelo preso)"
+
+msgid "SAT"
+msgstr "SÁB"
+
+msgid "SATURATION"
+msgstr "SATURAÇÃO"
+
+msgid "SAVE AND CONTINUE"
+msgstr "SALVAR E CONTINUAR"
+
+msgid "SCORING:  "
+msgstr "PONTUAÇÃO:  "
+
+msgid "SCOUTING: "
+msgstr "ANÁLISE: "
+
+msgid "SCRAMBLER"
+msgstr "ESPECIALISTA EM TRANSIÇÕES"
+
+msgid "SEASON AWARDS"
+msgstr "PRÊMIOS DA TEMPORADA"
+
+msgid "SEASON RESULTS"
+msgstr "RESULTADOS DA TEMPORADA"
+
+msgid "SECOND WIND"
+msgstr "SEGUNDO FÔLEGO"
+
+msgid "SELECT MESSAGE"
+msgstr "SELECIONAR MENSAGEM"
+
+msgid "SEMIFINALS"
+msgstr "SEMIFINAIS"
+
+msgid "SEMINAR"
+msgstr "SEMINÁRIO"
+
+msgid "SEP"
+msgstr "SET"
+
+msgid "SEPTEMBER"
+msgstr "SETEMBRO"
+
+msgid "SHORTS"
+msgstr "BERMUDA"
+
+msgid "SHOT SPECIALIST"
+msgstr "ESPECIALISTA EM ENTRADAS"
+
+msgid "SIDE CONTROL"
+msgstr "CONTROLE LATERAL"
+
+msgid "SIDE HUSTLE"
+msgstr "RENDA EXTRA"
+
+msgid "SILVER"
+msgstr "PRATA"
+
+msgid "SIMULATING"
+msgstr "SIMULANDO"
+
+msgid "SKILL POINTS"
+msgstr "PONTOS DE HABILIDADE"
+
+msgid "SKILL POINTS: %d  ·  ✕ ALL 13 RATINGS"
+msgstr "PONTOS DE HABILIDADE: %d  ·  ✕ TODOS OS 13 ATRIBUTOS"
+
+msgid "SKIN TONE"
+msgstr "TOM DE PELE"
+
+msgid "SLOT 1 · MON–TUE"
+msgstr "BLOCO 1 · SEG–TER"
+
+msgid "SLOT 2 · WED–THU"
+msgstr "BLOCO 2 · QUA–QUI"
+
+msgid "SLOT 3 · FRI–SAT"
+msgstr "BLOCO 3 · SEX–SÁB"
+
+msgid "SPARRING / OPEN MAT"
+msgstr "SPARRING / TREINO LIVRE"
+
+msgid "SPEED %d%%"
+msgstr "VELOCIDADE %d%%"
+
+msgid "SPEED PASSER"
+msgstr "PASSADOR VELOZ"
+
+msgid "SPONSOR"
+msgstr "PATROCINADOR"
+
+msgid "SPONSOR LVL %d · %s"
+msgstr "PATROCÍNIO NÍVEL %d · %s"
+
+msgid "SPONSORS & PARTNERSHIPS"
+msgstr "PATROCÍNIOS E PARCERIAS"
+
+msgid "SPRAWL WALL"
+msgstr "SPRAWL SÓLIDO"
+
+msgid "STAGE %02d/19  ·  CONTACT %.0f%%"
+msgstr "ETAPA %02d/19  ·  CONTATO %.0f%%"
+
+msgid "STANDARD UNIFORM"
+msgstr "UNIFORME PADRÃO"
+
+msgid "STANDING"
+msgstr "EM PÉ"
+
+msgid "STARTING LEVEL"
+msgstr "NÍVEL INICIAL"
+
+msgid "STARTING STAMINA CEILING %d%%"
+msgstr "LIMITE INICIAL DE FÔLEGO %d%%"
+
+msgid "STATUS"
+msgstr "STATUS"
+
+msgid "STORE"
+msgstr "LOJA"
+
+msgid "STRENGTH"
+msgstr "FORÇA"
+
+msgid "STRENGTH & PERFORMANCE TRAINING"
+msgstr "TREINO DE FORÇA E DESEMPENHO"
+
+msgid "STRUGGLE"
+msgstr "DISPUTA"
+
+msgid "STYLE"
+msgstr "ESTILO"
+
+msgid "STYLE %02d"
+msgstr "ESTILO %02d"
+
+msgid "SUB ATTEMPTS %d (%d%% PEAK)  ·  TAKEDOWNS %d  ·  PASSES %d"
+msgstr "TENTATIVAS DE FINALIZAÇÃO %d (PICO %d%%)  ·  QUEDAS %d  ·  PASSAGENS %d"
+
+msgid "SUB DEF"
+msgstr "DEFESA DE FINALIZAÇÃO"
+
+msgid "SUB OFF"
+msgstr "ATAQUE DE FINALIZAÇÃO"
+
+msgid "SUBMISSION"
+msgstr "FINALIZAÇÃO"
+
+msgid "SUBMISSIONS"
+msgstr "FINALIZAÇÕES"
+
+msgid "SUN"
+msgstr "DOM"
+
+msgid "SUPER HEAVY"
+msgstr "PESO SUPER-PESADO"
+
+msgid "SUPER HEAVYWEIGHT"
+msgstr "PESO SUPER-PESADO"
+
+msgid "SWEEPER"
+msgstr "RASPADOR"
+
+msgid "Scissor Red's legs and fall into the inside heel hook."
+msgstr "Tesoure as pernas do adversário e caia na chave de calcanhar por dentro."
+
+msgid "Season: %d wins · %d submissions · %d podiums"
+msgstr "Temporada: %d vitórias · %d finalizações · %d pódios"
+
+msgid "Shoot: drop your level and drive through both legs."
+msgstr "Entre na queda: abaixe o nível e avance sobre as duas pernas."
+
+msgid "Shrimp away and put Red back in your guard."
+msgstr "Faça a fuga de quadril e recupere a guarda."
+
+msgid "Side Control"
+msgstr "Controle lateral"
+
+msgid "Side control to mount"
+msgstr "Do controle lateral à montada"
+
+msgid "Single Collar Tie"
+msgstr "Pegada simples na nuca"
+
+msgid "Single bout"
+msgstr "Luta única"
+
+msgid "Sit down and pull closed guard.\nRS ↓ pulls guard from every clinch."
+msgstr "Sente-se e puxe para a guarda fechada.\nUse RS ↓ em qualquer clinch."
+
+msgid "Sit through and come out on top in side control."
+msgstr "Passe sentado por baixo e termine por cima no controle lateral."
+
+msgid "Slide Off to the Side -> Control the Turtle"
+msgstr "Deslize para o lado → controle a tartaruga"
+
+msgid "Slide the Knee -> Full Mount"
+msgstr "Deslize o joelho → montada"
+
+msgid "Slide your knee across the belly and sit up in full mount."
+msgstr "Deslize o joelho sobre a barriga e estabilize a montada."
+
+msgid "Slide your shoulders to the mat and turn in.\nYou come up inside Red's guard."
+msgstr "Deslize os ombros até o tatame e vire de frente.\nVocê sobe dentro da guarda do adversário."
+
+msgid "Spin Around the Back -> Take the Back with Hooks"
+msgstr "Circule pelas costas → pegue as costas com ganchos"
+
+msgid "Spin to the Front -> Front Headlock"
+msgstr "Gire para a frente → controle frontal da cabeça"
+
+msgid "Sprawl"
+msgstr "Sprawl"
+
+msgid "Squeeze as the shot starts: you sprawl and stay up."
+msgstr "Aperte quando ele entrar na queda para fazer o sprawl e ficar em pé."
+
+msgid "Standing (Hand Fighting / Footwork)"
+msgstr "Em pé (disputa de pegadas e movimentação)"
+
+msgid "Standing Rear Naked Choke"
+msgstr "Mata-leão em pé"
+
+msgid "Steer your blue arc away from Red's arc.\nA full push runs, a light push adjusts."
+msgstr "Afaste seu arco azul do arco adversário.\nEmpurre RS até o fim para fugir e de leve para ajustar."
+
+msgid "Step across and take Red down."
+msgstr "Cruze o passo e derrube o adversário."
+
+msgid "Step around the mat. The camera sets the direction."
+msgstr "Ande pelo tatame. A câmera define a direção."
+
+msgid "Step in until the middle of the half-moon at your feet turns green."
+msgstr "Aproxime-se até o meio da meia-lua ficar verde."
+
+msgid "Submission Locked In: Arm Triangle from Mount"
+msgstr "Finalização encaixada: triângulo de braço da montada"
+
+msgid "Submission Locked In: Armbar from Guard"
+msgstr "Finalização encaixada: chave de braço da guarda"
+
+msgid "Submission Locked In: Armbar from Mount"
+msgstr "Finalização encaixada: chave de braço da montada"
+
+msgid "Submission Locked In: Guillotine / Anaconda from Front Headlock"
+msgstr "Finalização encaixada: guilhotina / anaconda do controle frontal"
+
+msgid "Submission Locked In: Kimura from Guard"
+msgstr "Finalização encaixada: kimura da guarda"
+
+msgid "Submission Locked In: Kimura from Half Guard"
+msgstr "Finalização encaixada: kimura da meia-guarda"
+
+msgid "Submission Locked In: Kimura from Side Control"
+msgstr "Finalização encaixada: kimura do controle lateral"
+
+msgid "Submission Locked In: North-South Choke"
+msgstr "Finalização encaixada: estrangulamento do norte-sul"
+
+msgid "Submission Locked In: Omoplata"
+msgstr "Finalização encaixada: omoplata"
+
+msgid "Submission Locked In: Rear Naked Choke"
+msgstr "Finalização encaixada: mata-leão"
+
+msgid "Submission Locked In: Triangle from Guard"
+msgstr "Finalização encaixada: triângulo da guarda"
+
+msgid "Submission defense   •   RS: steer your blue arc away from the red arc."
+msgstr "Defesa de finalização   •   RS: afaste seu arco azul do arco vermelho."
+
+msgid "Sweep -> Land on Top in Side Control"
+msgstr "Raspe → caia por cima no controle lateral"
+
+msgid "Sweep from half guard"
+msgstr "Raspe da meia-guarda"
+
+msgid "Sweep from the guard"
+msgstr "Raspe da guarda"
+
+msgid "Sweep to the Other Side -> Side Control"
+msgstr "Raspe para o outro lado → controle lateral"
+
+msgid "Switch to Achilles Lock"
+msgstr "Troque para a chave reta de pé"
+
+msgid "Switch to Armbar"
+msgstr "Troque para a chave de braço"
+
+msgid "Switch to Heel Hook"
+msgstr "Troque para a chave de calcanhar"
+
+msgid "Switch to Kneebar"
+msgstr "Troque para a chave de joelho"
+
+msgid "Switch to Toe Hold"
+msgstr "Troque para a chave de pé em figura quatro"
+
+msgid "Switch to Triangle"
+msgstr "Troque para o triângulo"
+
+msgid "TAKE OFF"
+msgstr "RETIRAR"
+
+msgid "TAKEDOWN"
+msgstr "QUEDA"
+
+msgid "TAKEDOWN DEF"
+msgstr "DEFESA DE QUEDA"
+
+msgid "TAKEDOWN OFF"
+msgstr "ATAQUE DE QUEDA"
+
+msgid "TAKEDOWNS"
+msgstr "QUEDAS"
+
+msgid "TAN"
+msgstr "MORENA"
+
+msgid "TEACH CLASSES AT %s: %s  (FEE WAIVED · BLOCK 01 LOCKED)"
+msgstr "DAR AULAS EM %s: %s  (MENSALIDADE ISENTA · BLOCO 01 OCUPADO)"
+
+msgid "TEACHING AT THE GYM"
+msgstr "DANDO AULAS NA ACADEMIA"
+
+msgid "THE BOWL"
+msgstr "THE BOWL"
+
+msgid "THIS BOUT · DONE / TRIED"
+msgstr "NESTA LUTA · FEITAS / TENTADAS"
+
+msgid "THIS WEEK"
+msgstr "ESTA SEMANA"
+
+msgid "THIS WEEK · W%d"
+msgstr "ESTA SEMANA · SEM %d"
+
+msgid "THU"
+msgstr "QUI"
+
+msgid "TIP: Between rounds, check your corner report for strengths and controller adjustments."
+msgstr "DICA: Entre os rounds, confira o relatório do córner com seus pontos fortes e ajustes de controle."
+
+msgid "TIP: Pace explosive transitions — eroding your stamina cap makes submission defense harder."
+msgstr "DICA: Dose as transições explosivas. Perder o limite de fôlego dificulta a defesa de finalizações."
+
+msgid "TIP: Tap □ for a grip, L2 + RS ↑ for a double leg, ✕ for a submission. Squeeze R2 as Red attacks."
+msgstr "DICA: Use □ para uma pegada, L2 + RS ↑ para o double leg e ✕ para finalizar. Aperte R2 quando o adversário atacar."
+
+msgid "TODAY · W%d %s"
+msgstr "HOJE · SEM %d %s"
+
+msgid "TOP DEF"
+msgstr "DEFESA POR CIMA"
+
+msgid "TOP OFF"
+msgstr "ATAQUE POR CIMA"
+
+msgid "TOTAL WITH ENTRY: %s"
+msgstr "TOTAL COM INSCRIÇÃO: %s"
+
+msgid "TOURNAMENT BRACKET · %s · %s"
+msgstr "CHAVE DO TORNEIO · %s · %s"
+
+msgid "TOURNAMENT GRINDER"
+msgstr "RESISTÊNCIA DE TORNEIO"
+
+msgid "TRAIN"
+msgstr "TREINAR"
+
+msgid "TRAINING"
+msgstr "TREINO"
+
+msgid "TRAIT PROGRESS"
+msgstr "PROGRESSO DAS CARACTERÍSTICAS"
+
+msgid "TRAITS"
+msgstr "CARACTERÍSTICAS"
+
+msgid "TRAITS  %d / %d EQUIPPED"
+msgstr "CARACTERÍSTICAS  %d / %d EQUIPADAS"
+
+msgid "TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS"
+msgstr "CARACTERÍSTICAS · COMPRE COM PONTOS E EVOLUA EM LUTAS OFICIAIS"
+
+msgid "TRAITS:"
+msgstr "CARACTERÍSTICAS:"
+
+msgid "TRAITS: NONE"
+msgstr "CARACTERÍSTICAS: NENHUMA"
+
+msgid "TRIALS"
+msgstr "SELETIVA"
+
+msgid "TRUNKS"
+msgstr "BERMUDA"
+
+msgid "TRUNKS COLOR"
+msgstr "COR DA BERMUDA"
+
+msgid "TRUNKS KIT"
+msgstr "KIT DE BERMUDA"
+
+msgid "TUE"
+msgstr "TER"
+
+msgid "TURTLE"
+msgstr "TARTARUGA"
+
+msgid "TYPE: %s"
+msgstr "TIPO: %s"
+
+msgid "Take a grip"
+msgstr "Faça uma pegada"
+
+msgid "Take the Back from Mount"
+msgstr "Pegue as costas a partir da montada"
+
+msgid "Take the back from the turtle"
+msgstr "Pegue as costas da tartaruga"
+
+msgid "Take the back standing"
+msgstr "Pegue as costas em pé"
+
+msgid "Take the fight to the ground: shoot with L2 + RS or pull guard with L1 + L2 + RS."
+msgstr "Leve a luta ao solo: entre com L2 + RS ou puxe para a guarda com L1 + L2 + RS."
+
+msgid "Takedown -> Land on Top in Side Control"
+msgstr "Queda → caia por cima no controle lateral"
+
+msgid "Teaching classes waives the fee but locks one weekly block. IBJJF ranking points follow you through every team switch."
+msgstr "Dar aulas isenta a mensalidade e ocupa um bloco semanal. Os pontos no ranking da IBJJF acompanham você se trocar de equipe."
+
+msgid "That one is not the %s.   Use %s."
+msgstr "Essa finalização não é %s.   Use %s."
+
+msgid "The drill asks for: %s"
+msgstr "O exercício pede: %s"
+
+msgid "This Week"
+msgstr "Nesta semana"
+
+msgid "Throw the legs aside and pass to side control."
+msgstr "Jogue as pernas para o lado e passe para o controle lateral."
+
+msgid "Top of the Turtle"
+msgstr "Por cima da tartaruga"
+
+msgid "Top: Front Headlock / Sprawl"
+msgstr "Por cima: controle frontal da cabeça / sprawl"
+
+msgid "Top: Full Mount"
+msgstr "Por cima: montada"
+
+msgid "Top: Inside Closed Guard"
+msgstr "Por cima: dentro da guarda fechada"
+
+msgid "Top: North-South"
+msgstr "Por cima: norte-sul"
+
+msgid "Top: Passing Half Guard"
+msgstr "Por cima: passando a meia-guarda"
+
+msgid "Top: Passing Open Guard"
+msgstr "Por cima: passando a guarda aberta"
+
+msgid "Top: Side Control"
+msgstr "Por cima: controle lateral"
+
+msgid "Toreando Pass -> Side Control"
+msgstr "Passagem toreando → controle lateral"
+
+msgid "Traditional teams (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) double their entry demands."
+msgstr "As equipes tradicionais (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) dobram as exigências de entrada."
+
+msgid "Transition to North-South"
+msgstr "Transicione para o norte-sul"
+
+msgid "Trap a leg with your knees: half guard."
+msgstr "Prenda uma das pernas entre os joelhos para recuperar a meia-guarda."
+
+msgid "Triangle"
+msgstr "Triângulo"
+
+msgid "Turtle: Top Control without Hooks"
+msgstr "Tartaruga: controle por cima sem ganchos"
+
+msgid "UFC BJJ — CHAMPIONSHIP TITLE BOUT"
+msgstr "UFC BJJ — DISPUTA DE CINTURÃO"
+
+msgid "UFC BJJ — OFFICIAL BOUT"
+msgstr "UFC BJJ — LUTA OFICIAL"
+
+msgid "UFC BJJ — SUBMISSION DEFENSE DRILL"
+msgstr "UFC BJJ — TREINO DE DEFESA DE FINALIZAÇÃO"
+
+msgid "ULTRA HEAVY"
+msgstr "PESO PESADÍSSIMO"
+
+msgid "UNDERNEATH"
+msgstr "POR BAIXO"
+
+msgid "UNITED STATES"
+msgstr "ESTADOS UNIDOS"
+
+msgid "UNKNOWN TRAIT"
+msgstr "CARACTERÍSTICA DESCONHECIDA"
+
+msgid "UNREGISTER"
+msgstr "CANCELAR INSCRIÇÃO"
+
+msgid "VENUE:  %s   ·   STREAM: %s"
+msgstr "LOCAL:  %s   ·   TRANSMISSÃO: %s"
+
+msgid "VICTORY · "
+msgstr "VITÓRIA · "
+
+msgid "Valley Drop (Tani Otoshi) -> Side Control"
+msgstr "Tani otoshi → controle lateral"
+
+msgid "Verbal bond: leaving after 6+ months for a bigger team is natural. Leaving before 12 months, or twice in 24 months, tags you CREONTE."
+msgstr "Compromisso verbal: sair após 6 meses para uma equipe maior é esperado. Sair antes de 12 meses ou trocar duas vezes em 24 meses rende a marca CREONTE."
+
+msgid "WAS %s"
+msgstr "ERA %s"
+
+msgid "WEAR IT"
+msgstr "VESTIR"
+
+msgid "WEAR: -5% PER FIGHT ALREADY WON TODAY"
+msgstr "DESGASTE: -5% POR LUTA JÁ VENCIDA HOJE"
+
+msgid "WEARING"
+msgstr "EM USO"
+
+msgid "WED"
+msgstr "QUA"
+
+msgid "WEEK"
+msgstr "SEMANA"
+
+msgid "WEEK %d"
+msgstr "SEMANA %d"
+
+msgid "WEEK %d · %s %d"
+msgstr "SEMANA %d · %s %d"
+
+msgid "WEEK COMPLETE · NOW WEEK %d · %s %d"
+msgstr "SEMANA CONCLUÍDA · AGORA SEMANA %d · %s %d"
+
+msgid "WEEKEND"
+msgstr "FIM DE SEMANA"
+
+msgid "WEEKLY CAMP"
+msgstr "TREINO SEMANAL"
+
+msgid "WEEKLY CAMP · "
+msgstr "TREINO SEMANAL · "
+
+msgid "WEIGHT ▶"
+msgstr "PESO ▶"
+
+msgid "WELTERWEIGHT"
+msgstr "PESO MEIO-MÉDIO"
+
+msgid "WHAT WENT WELL (POSITIVE)"
+msgstr "O QUE DEU CERTO"
+
+msgid "WHITE"
+msgstr "BRANCO"
+
+msgid "WORLD CHAMPIONSHIP STADIUM"
+msgstr "ESTÁDIO DO CAMPEONATO MUNDIAL"
+
+msgid "WRESTLER"
+msgstr "WRESTLER"
+
+msgid "WRESTLING & TAKEDOWN CLINIC"
+msgstr "CLÍNICA DE WRESTLING E QUEDAS"
+
+msgid "Walk Red around the mat without letting go."
+msgstr "Conduza o adversário pelo tatame sem soltar a pegada."
+
+msgid "Walk and break the clinch"
+msgstr "Ande e solte o clinch"
+
+msgid "Win Double Underhooks"
+msgstr "Ganhe a esgrima dupla"
+
+msgid "Work to reverse from the bottom: use RS or L1 + RS to sweep and reclaim top position."
+msgstr "Trabalhe para inverter por baixo: use RS ou L1 + RS para raspar e voltar por cima."
+
+msgid "YOU PAY"
+msgstr "VOCÊ PAGA"
+
+msgid "YOU: BLUE ARC, ATTACKING\nRS  Full push catches Red's arc, a light push stays on it.\nL3  Release"
+msgstr "VOCÊ: ARCO AZUL, ATACANDO\nRS  Empurre até o fim para alcançar o arco adversário. Alivie para acompanhar.\nL3  Soltar"
+
+msgid "YOU: BLUE ARC, DEFENDING\nRS  Steer away from Red's arc. Full push runs, light push adjusts."
+msgstr "VOCÊ: ARCO AZUL, DEFENDENDO\nRS  Afaste-se do arco adversário. Empurre até o fim para fugir e de leve para ajustar."
+
+msgid "YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)"
+msgstr "VOCÊ: GERAL %d · %d HYPE  ·  LEALDADE: %d / 12 MESES  ·  TROCAS: %d (%d EM 24 MESES)"
+
+msgid "YOU: OVR %d · %s"
+msgstr "VOCÊ: GERAL %d · %s"
+
+msgid "YOUR DEALS   ·   %d / %d"
+msgstr "SEUS ACORDOS   ·   %d / %d"
+
+msgid "YOUR STAMINA CEILING"
+msgstr "SEU LIMITE DE FÔLEGO"
+
+msgid "You tapped."
+msgstr "Você bateu."
+
+msgid "Your Create A Fighter black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
+msgstr "Comece com seu faixa-preta, US$ 600 no banco e três blocos por semana. Dispute Opens e Grand Slams da IBJJF e receba convites para UFC BJJ Fight Nights. O custo de cada escolha aparece antes da confirmação."
+
+msgid "back takes"
+msgstr "pegadas de costas"
+
+msgid "bouts that go the distance"
+msgstr "lutas que chegam ao fim do tempo"
+
+msgid "comeback wins"
+msgstr "vitórias de virada"
+
+msgid "direct entries"
+msgstr "entradas diretas"
+
+msgid "escapes"
+msgstr "escapes"
+
+msgid "escapes and sweeps blocked on top"
+msgstr "escapes e raspagens bloqueados por cima"
+
+msgid "grip exchanges won"
+msgstr "trocas de pegada vencidas"
+
+msgid "guards pulled"
+msgstr "puxadas para a guarda"
+
+msgid "guards recovered and passes stopped"
+msgstr "guardas recuperadas e passagens defendidas"
+
+msgid "none"
+msgstr "nenhum"
+
+msgid "passes from closed / half guard"
+msgstr "passagens de guarda fechada ou meia-guarda"
+
+msgid "passes from open guard"
+msgstr "passagens de guarda aberta"
+
+msgid "positions score after %s instead of 3 s"
+msgstr "as posições pontuam após %s em vez de 3 s"
+
+msgid "positions scored"
+msgstr "posições pontuadas"
+
+msgid "real arm lock attacks (finish = 3)"
+msgstr "ataques de chave de braço (finalização = 3)"
+
+msgid "real choke attacks (finish = 3)"
+msgstr "ataques de estrangulamento (finalização = 3)"
+
+msgid "real leg lock attacks (finish = 3)"
+msgstr "ataques de chave de perna (finalização = 3)"
+
+msgid "second or later bouts of the day"
+msgstr "segunda luta do dia em diante"
+
+msgid "seconds holding submissions"
+msgstr "segundos mantendo finalizações"
+
+msgid "submission switches"
+msgstr "trocas de finalização"
+
+msgid "submission wins"
+msgstr "vitórias por finalização"
+
+msgid "submissions escaped"
+msgstr "escapes de finalização"
+
+msgid "sweeps"
+msgstr "raspagens"
+
+msgid "switching submissions keeps %s of the meter and costs less"
+msgstr "trocar de finalização conserva %s da barra e custa menos"
+
+msgid "takedowns from distance"
+msgstr "quedas iniciadas de longe"
+
+msgid "takedowns from the clinch"
+msgstr "quedas a partir do clinch"
+
+msgid "takedowns stuffed"
+msgstr "quedas defendidas"
+
+msgid "the referee takes %s longer to call you for stalling"
+msgstr "o árbitro demora %s a mais para punir você por falta de combatividade"
+
+msgid "transitions blocked"
+msgstr "transições bloqueadas"
+
+msgid "transitions completed"
+msgstr "transições concluídas"
+
+msgid "wins on points or advantages"
+msgstr "vitórias por pontos ou vantagens"
+
+msgid "□  ADVANCE WEEK ANYWAY"
+msgstr "□  AVANÇAR SEMANA ASSIM MESMO"
+
+msgid "□  BUY"
+msgstr "□  COMPRAR"
+
+msgid "□  CALLOUT / TRASH TALK"
+msgstr "□  DESAFIAR / PROVOCAR"
+
+msgid "□ ADVANCE ANYWAY"
+msgstr "□ AVANÇAR ASSIM MESMO"
+
+msgid "□ BUY"
+msgstr "□ COMPRAR"
+
+msgid "□ CALLOUT / TRASH TALK"
+msgstr "□ DESAFIAR / PROVOCAR"
+
+msgid "□ REMOVE"
+msgstr "□ REMOVER"
+
+msgid "▲ HEIGHT"
+msgstr "▲ ALTURA"
+
+msgid "▲▼  Move     ✕  Start     ○  Close"
+msgstr "▲▼  Navegar     ✕  Iniciar     ○  Fechar"
+
+msgid "▲▼ CATEGORY      ✕ SELECT      ○ EXIT      RS TURN"
+msgstr "▲▼ CATEGORIA      ✕ SELECIONAR      ○ SAIR      RS GIRAR"
+
+msgid "▲▼ ITEM      ◀▶ CHANGE      ○ BACK      RS TURN"
+msgstr "▲▼ ITEM      ◀▶ ALTERAR      ○ VOLTAR      RS GIRAR"
+
+msgid "▲▼ LS  NAVIGATE      ✕  SELECT      ○  TITLE SCREEN      R3  NEXT TRACK"
+msgstr "▲▼ LS  NAVEGAR      ✕  SELECIONAR      ○  TELA INICIAL      R3  PRÓXIMA FAIXA"
+
+msgid "△  %s      ✕  FIGHT"
+msgstr "△  %s      ✕  LUTAR"
+
+msgid "△  %s · %s · %d:00      ✕  FIGHT"
+msgstr "△  %s · %s · %d:00      ✕  LUTAR"
+
+msgid "△ CONFIRM"
+msgstr "△ CONFIRMAR"
+
+msgid "△ INBOX"
+msgstr "△ MENSAGENS"
+
+msgid "◀ ▶  Lesson     ▲  Repeat     ▼  All lessons"
+msgstr "◀ ▶  Aula     ▲  Repetir     ▼  Todas as aulas"
+
+msgid "◀▶ ATTRIBUTE"
+msgstr "◀▶ ATRIBUTO"
+
+msgid "○  BACK"
+msgstr "○  VOLTAR"
+
+msgid "○  STAY LOYAL"
+msgstr "○  FICAR NA EQUIPE"
+
+msgid "○ BACK"
+msgstr "○ VOLTAR"
+
+msgid "○ BACK      OPTIONS RESUME"
+msgstr "○ VOLTAR      OPTIONS CONTINUAR"
+
+msgid "○ BACK TO MAIN MENU"
+msgstr "○ VOLTAR AO MENU PRINCIPAL"
+
+msgid "○ CANCEL"
+msgstr "○ CANCELAR"
+
+msgid "○ CLOSE"
+msgstr "○ FECHAR"
+
+msgid "○ LATER"
+msgstr "○ MAIS TARDE"
+
+msgid "○ STAY LOYAL"
+msgstr "○ FICAR NA EQUIPE"
+
+msgid "⚠ CREONTE WARNING"
+msgstr "⚠ AVISO DE CREONTE"
+
+msgid "⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY"
+msgstr "⚠ FADIGA %d: MENOS FÔLEGO NO INÍCIO DA LUTA"
+
+msgid "⚠ FREE CAMP BLOCKS REMAINING"
+msgstr "⚠ AINDA HÁ BLOCOS DE TREINO LIVRES"
+
+msgid "⚠ IN DEBT: OPEN ENTRIES AND PHYSIO BLOCKED UNTIL PAID"
+msgstr "⚠ EM DÍVIDA: INSCRIÇÕES EM OPENS E FISIOTERAPIA BLOQUEADAS ATÉ O PAGAMENTO"
+
+msgid "⚠ WARNING: LEAVING NOW WILL TRIGGER THE \"CREONTE\" TAG"
+msgstr "⚠ AVISO: SAIR AGORA MARCA VOCÊ COMO CREONTE"
+
+msgid "✓  Complete!     ▶  Next lesson"
+msgstr "✓  Concluída!     ▶  Próxima aula"
+
+msgid "✓ ORIGIN GYM"
+msgstr "✓ ACADEMIA DE ORIGEM"
+
+msgid "✕  BUY & WEAR"
+msgstr "✕  COMPRAR E VESTIR"
+
+msgid "✕  CONTINUE"
+msgstr "✕  CONTINUAR"
+
+msgid "✕  CONTINUE TO POST-FIGHT SUMMARY"
+msgstr "✕  CONTINUAR PARA O RESUMO PÓS-LUTA"
+
+msgid "✕  FIGHT THIS EVENT"
+msgstr "✕  LUTAR NESTE EVENTO"
+
+msgid "✕  HUMBLE / RESPECTFUL"
+msgstr "✕  HUMILDE / RESPEITOSO"
+
+msgid "✕  LEAVE ANYWAY"
+msgstr "✕  SAIR ASSIM MESMO"
+
+msgid "✕  NEW CAREER"
+msgstr "✕  NOVA CARREIRA"
+
+msgid "✕  PLAN TRAINING CAMP"
+msgstr "✕  PLANEJAR CAMP DE TREINO"
+
+msgid "✕  SKIP PRESENTATION"
+msgstr "✕  PULAR APRESENTAÇÃO"
+
+msgid "✕  SKIP SIMULATION"
+msgstr "✕  PULAR SIMULAÇÃO"
+
+msgid "✕  START CAREER AT %s"
+msgstr "✕  COMEÇAR CARREIRA EM %s"
+
+msgid "✕  STEP ON THE MAT"
+msgstr "✕  ENTRAR NO TATAME"
+
+msgid "✕ / OPTIONS  CONTINUE"
+msgstr "✕ / OPTIONS  CONTINUAR"
+
+msgid "✕ ADD +1"
+msgstr "✕ ADICIONAR +1"
+
+msgid "✕ BUY  %d SP"
+msgstr "✕ COMPRAR  %d PH"
+
+msgid "✕ BUY & WEAR"
+msgstr "✕ COMPRAR E VESTIR"
+
+msgid "✕ BUY / EQUIP"
+msgstr "✕ COMPRAR / EQUIPAR"
+
+msgid "✕ BUY / WEAR"
+msgstr "✕ COMPRAR / VESTIR"
+
+msgid "✕ BUY, EQUIP AND LEVEL UP TRAITS"
+msgstr "✕ COMPRAR, EQUIPAR E EVOLUIR CARACTERÍSTICAS"
+
+msgid "✕ CHOOSE ACTIVITY"
+msgstr "✕ ESCOLHER ATIVIDADE"
+
+msgid "✕ CONFIRM ENTRY"
+msgstr "✕ CONFIRMAR INSCRIÇÃO"
+
+msgid "✕ CONFIRM SWITCH"
+msgstr "✕ CONFIRMAR TROCA"
+
+msgid "✕ CONFIRM TRAVEL"
+msgstr "✕ CONFIRMAR VIAGEM"
+
+msgid "✕ CONTINUE"
+msgstr "✕ CONTINUAR"
+
+msgid "✕ CONTINUE TO ORIGIN GYM      ○ BACK"
+msgstr "✕ CONTINUAR PARA A ACADEMIA DE ORIGEM      ○ VOLTAR"
+
+msgid "✕ EDIT NAME      ▲▼ ITEM      ○ BACK      RS TURN"
+msgstr "✕ EDITAR NOME      ▲▼ ITEM      ○ VOLTAR      RS GIRAR"
+
+msgid "✕ EQUIP"
+msgstr "✕ EQUIPAR"
+
+msgid "✕ HUMBLE / RESPECTFUL"
+msgstr "✕ HUMILDE / RESPEITOSO"
+
+msgid "✕ JOIN / TOGGLE TEACHING"
+msgstr "✕ ENTRAR / ALTERNAR AULAS"
+
+msgid "✕ OPEN / SIGN"
+msgstr "✕ ABRIR / ASSINAR"
+
+msgid "✕ PICK TEAM · CONFIRM"
+msgstr "✕ ESCOLHER EQUIPE · CONFIRMAR"
+
+msgid "✕ PLAN TRAINING"
+msgstr "✕ PLANEJAR TREINO"
+
+msgid "✕ REGISTER"
+msgstr "✕ INSCREVER-SE"
+
+msgid "✕ SAVE AND CONTINUE      ○ BACK"
+msgstr "✕ SALVAR E CONTINUAR      ○ VOLTAR"
+
+msgid "✕ SELECT"
+msgstr "✕ SELECIONAR"
+
+msgid "✕ SIGN"
+msgstr "✕ ASSINAR"
+
+msgid "✕ STEP ON THE MAT"
+msgstr "✕ ENTRAR NO TATAME"
+
+msgid "✕ UNEQUIP"
+msgstr "✕ DESEQUIPAR"
+
+msgid "✛ TRAIT"
+msgstr "✛ CARACTERÍSTICA"

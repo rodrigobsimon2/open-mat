@@ -58,7 +58,7 @@ func _column_title(slots: int) -> String:
 			return "SEMIFINALS"
 		8:
 			return "QUARTERFINALS"
-	return "ROUND OF %d" % slots
+	return LocalText.message("ROUND OF %d") % slots
 
 
 func _draw_bout(column: int, pair: int, slots: int, area: Rect2) -> void:

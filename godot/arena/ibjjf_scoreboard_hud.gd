@@ -230,7 +230,7 @@ func show_count(match_state: IbjjfMatch) -> void:
 		return
 	var rect: Rect2 = stamina_rect(match_state.pending_fighter == 0)
 	count_box.position = Vector2(rect.get_center().x - 150.0, STRIP_TOP - 58.0)
-	count_label.text = "+%d  ·  3-SECOND COUNT" % match_state.pending_points
+	count_label.text = LocalText.message("+%d  ·  3-SECOND COUNT") % match_state.pending_points
 	count_fill.size.x = 300.0 * share
 
 

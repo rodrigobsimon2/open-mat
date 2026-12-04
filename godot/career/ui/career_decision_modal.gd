@@ -39,7 +39,7 @@ func build() -> void:
 		_sponsor_terms()
 	else:
 		body.add_child(CareerFifa.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
-	body.add_child(CareerFifa.text("DEADLINE: %d WEEK(S)" % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
+	body.add_child(CareerFifa.text(LocalText.message("DEADLINE: %d WEEK(S)") % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
 	var row: HBoxContainer = CareerStyle.hbox(16)
 	var first: Button = CareerFifa.option("✕  %s" % invite["a_label"], CareerStyle.BLUE, 380.0)
 	first.pressed.connect(_answer.bind(true))
@@ -64,7 +64,7 @@ func _sponsor_terms() -> void:
 	for rival: String in CareerSponsorship.conflicts(hub.session.state, entry):
 		var old: String = str(CareerCatalog.sponsor(rival)["name"]).to_upper()
 		var shared: String = " / ".join(CareerSponsorship.niches(entry))
-		body.add_child(CareerFifa.text("CONFLICT: SIGNING ENDS YOUR %s DEAL (%s)" % [old, shared], 17, CareerStyle.AMBER, true))
+		body.add_child(CareerFifa.text(LocalText.message("CONFLICT: SIGNING ENDS YOUR %s DEAL (%s)") % [old, shared], 17, CareerStyle.AMBER, true))
 
 
 func secondary() -> void:

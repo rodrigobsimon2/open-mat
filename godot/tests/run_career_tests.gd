@@ -748,6 +748,13 @@ func _test_hub_screens() -> void:
 	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerTraitsModal, "✕ on TRAITS opens the trait shop")
 	var shop: CareerTraitsModal = hub.modals[0] as CareerTraitsModal
 	_expect(shop.cards.size() == 27 and shop.selected_id() == "pummeler", "27 cards, the cursor on the first")
+	await process_frame
+	var trait_panel_rect: Rect2 = shop.panel.get_rect()
+	for id: String in shop.cards:
+		shop.select(id)
+		await process_frame
+		_expect(shop.panel.get_rect() == trait_panel_rect, "Trait selection keeps the panel size and position: " + id)
+	shop.select("pummeler")
 	shop.move(Vector2i(0, 1))
 	_expect(shop.selected_id() == "pressure_passer", "▼ goes to the next group")
 	shop.select("shot_specialist")
@@ -757,6 +764,13 @@ func _test_hub_screens() -> void:
 	_expect(shop.act() and session.profile.trait_level("shot_specialist") == 1 and "shot_specialist" in session.profile.equipped, "✕ buys level I and equips it")
 	_expect(shop.detail_action.text == "✕ UNEQUIP" and "LEVEL I" in shop.detail_name.text, "owned and equipped")
 	_expect("RAISED BY" in shop.detail_progress.text, "the bar says how it levels up")
+	await process_frame
+	_expect(shop.panel.get_rect() == trait_panel_rect, "Purchasing and equipping a trait keeps the panel size and position")
+	session.profile.traits["shot_specialist"]["level"] = FighterTraits.MAX_LEVEL
+	shop.select("shot_specialist")
+	await process_frame
+	_expect(shop.panel.get_rect() == trait_panel_rect, "A Gold trait keeps the reserved effect space")
+	session.profile.traits["shot_specialist"]["level"] = 1
 	shop.select("guard_puller")
 	_expect(shop.detail_action.text.begins_with("NEEDS BOTTOM OFF"), "a wrestler lacks the rating for GUARD PULLER")
 	shop.close()
@@ -1053,6 +1067,24 @@ func _test_fight_day_flow() -> void:
 	var arena: GrapplingArena = hub.launch_bout()
 	await process_frame
 	_expect(arena.ruleset == "ibjjf_open" and arena.red_name == session.cup.next_opponent().name, "arena gets the IBJJF ruleset and the opponent")
+	_expect(arena.blue_gym_id == session.state.active_gym_id and not arena.red_gym_id.is_empty(), "the bout receives both athletes' affiliations")
+	var uniform: Dictionary = CafStandardUniform.appearance({}, false, arena.blue_gym_id)
+	var logo: Texture2D = uniform["team_logo"] as Texture2D
+	_expect(logo.resource_path == CareerCatalog.gym_logo(arena.blue_gym_id), "the career uniform uses the active team's badge")
+	var rash: Image = CafStandardUniform.garment_texture(logo, CafStandardUniform.DARK, true).get_image()
+	var shorts: Image = CafStandardUniform.garment_texture(logo, CafStandardUniform.LIGHT, false).get_image()
+	_expect(rash.get_used_rect().has_area() and rash.detect_alpha() != Image.ALPHA_NONE, "the team rash guard keeps the short sleeve cut")
+	var caf_rash: Image = CafStandardUniform.garment_texture(null, CafStandardUniform.DARK, true).get_image()
+	var caf_shorts: Image = CafStandardUniform.garment_texture(null, CafStandardUniform.LIGHT, false).get_image()
+	for offset: int in [0, CafStandardUniform.ATLAS_SIZE - 86]:
+		var seam_half: Rect2i = Rect2i(offset, CafStandardUniform.TEAM_BACK.position.y, 86, CafStandardUniform.TEAM_BACK.size.y)
+		_expect(rash.get_region(seam_half).get_data() != caf_rash.get_region(seam_half).get_data(), "the team logo crosses both sides of the back seam")
+	var chest: Rect2i = CafStandardUniform.OPEN_MAT_CHEST
+	_expect(rash.get_region(chest).get_data() == caf_rash.get_region(chest).get_data(), "the chest badge is independent of the team")
+	var thigh: Rect2i = CafStandardUniform.OPEN_MAT_THIGH
+	_expect(shorts.get_region(thigh).get_data() == caf_shorts.get_region(thigh).get_data(), "the Open Mat badge stays on the opposite leg")
+	var team_thigh: Rect2i = CafStandardUniform.TEAM_THIGH
+	_expect(shorts.get_region(team_thigh).get_data() != caf_shorts.get_region(team_thigh).get_data(), "the team logo is visible on its own leg")
 	_expect(arena.get_node_or_null("CareerBoutExit") != null, "career exit installed")
 	arena.set_physics_process(false)
 	arena.bout.result = {"winner": 0, "kind": "submission", "round": 1}

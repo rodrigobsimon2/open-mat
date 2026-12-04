@@ -57,7 +57,7 @@ func _add_bout(bout: Dictionary) -> void:
 		"%s   ·   %s   ·   %s" % [outcome, bout["opponent"], str(bout["method"]).to_upper()]
 	)
 	rows.add_child(CareerFifa.title(heading, 26, Color.WHITE))
-	var place: String = "   ·   PLACE #%d" % bout["placement"] if int(bout["placement"]) > 0 else ""
+	var place: String = LocalText.message("   ·   PLACE #%d") % bout["placement"] if int(bout["placement"]) > 0 else ""
 	var details: String = (
 		"%s   ·   %s%s   ·   %d SP   ·   %s"
 		% [bout["date"], bout["event"], place, bout["sp"], CareerStyle.money(bout["cash"])]

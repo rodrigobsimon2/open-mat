@@ -59,11 +59,11 @@ func _table(rect: Rect2) -> void:
 	CareerFifa.place(self, tile, rect.position)
 	var head: Control = CareerFifa.panel(Vector2(rect.size.x, 96.0), CareerFifa.ROYAL)
 	CareerFifa.place(tile, head, Vector2.ZERO)
-	CareerFifa.place(head, CareerFifa.title(SEASON_LABEL % [state.year, state.year + 1], 18, CareerFifa.CYAN, 700), Vector2(20.0, 12.0))
+	CareerFifa.place(head, CareerFifa.title(LocalText.message(SEASON_LABEL) % [state.year, state.year + 1], 18, CareerFifa.CYAN, 700), Vector2(20.0, 12.0))
 	var division: String = hub.session.profile.ibjjf_weight_class()
-	CareerFifa.place(head, CareerFifa.title("IBJJF ADULT BLACK BELT NO-GI · %s" % division, 40, Color.WHITE), Vector2(20.0, 36.0))
+	CareerFifa.place(head, CareerFifa.title(LocalText.message("IBJJF ADULT BLACK BELT NO-GI · %s") % division, 40, Color.WHITE), Vector2(20.0, 36.0))
 	var prizes: PackedInt32Array = IbjjfRanking.SEASON_PRIZES
-	var prize_tag: PanelContainer = CareerFifa.tag("1ST %s · 2ND %s · 3RD %s" % [CareerStyle.money(prizes[0]), CareerStyle.money(prizes[1]), CareerStyle.money(prizes[2])], Color(0.0, 0.08, 0.2, 0.75), Color.WHITE, 19)
+	var prize_tag: PanelContainer = CareerFifa.tag(LocalText.message("1ST %s · 2ND %s · 3RD %s") % [CareerStyle.money(prizes[0]), CareerStyle.money(prizes[1]), CareerStyle.money(prizes[2])], Color(0.0, 0.08, 0.2, 0.75), Color.WHITE, 19)
 	CareerFifa.place(head, prize_tag, Vector2(rect.size.x - 360.0, 46.0))
 	var columns_y: float = 96.0
 	var heading: Control = CareerFifa.panel(Vector2(rect.size.x, 42.0), Color("#D5DAE3"))
@@ -80,7 +80,7 @@ func _table(rect: Rect2) -> void:
 		var fill: Color = Color("#FFE08A") if player else (Color.WHITE if index % 2 == 0 else Color("#EEF1F5"))
 		var line: Control = CareerFifa.panel(Vector2(rect.size.x, height), fill)
 		CareerFifa.place(tile, line, Vector2(0.0, top + index * height))
-		var name: String = "%s (YOU)" % row["name"] if player else str(row["name"])
+		var name: String = LocalText.message("%s (YOU)") % row["name"] if player else str(row["name"])
 		_cells(line, [str(row["position"]), name, str(row["gym"]), str(row["points"])], rect.size.x, CareerFifa.GRAPHITE, 22, false)
 		table_rows.append(line)
 
@@ -115,7 +115,8 @@ func _awards(rect: Rect2) -> void:
 		lines.add_child(CareerFifa.title(text, 24, Color.WHITE, 600, false))
 	CareerFifa.place(tile, lines, Vector2(24.0, 112.0))
 	var months: int = 12 - state.month
-	CareerFifa.place(tile, CareerFifa.body("PAID AT THE MONTH-12 CLOSE · %d MONTH%s LEFT" % [months, "" if months == 1 else "S"], 14, CareerFifa.MUTED_LIGHT, 700), Vector2(24.0, rect.size.y - 34.0))
+	var payout: String = LocalText.message("PAID AT THE MONTH-12 CLOSE · TIME LEFT: %s") % LocalText.months(months)
+	CareerFifa.place(tile, CareerFifa.body(payout, 14, CareerFifa.MUTED_LIGHT, 700), Vector2(24.0, rect.size.y - 34.0))
 
 
 static func award_lines(session: CareerSession) -> PackedStringArray:
@@ -126,13 +127,13 @@ static func award_lines(session: CareerSession) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if position > 1:
 		var above: Dictionary = rows[position - 2]
-		out.append("Next place: +%d pts to pass %s" % [int(above["points"]) - points + 1, above["name"]])
+		out.append(LocalText.message("Next place: +%d pts to pass %s") % [int(above["points"]) - points + 1, above["name"]])
 	else:
 		out.append("Leading the division")
 	if position > 3:
-		out.append("Podium: +%d pts to reach #3" % (int(rows[2]["points"]) - points + 1))
+		out.append(LocalText.message("Podium: +%d pts to reach #3") % (int(rows[2]["points"]) - points + 1))
 	var prize: int = IbjjfRanking.season_prize(position)
-	out.append("Prize if the season closed now: %s" % (CareerStyle.money(prize) if prize > 0 else "none"))
+	out.append(LocalText.message("Prize if the season closed now: %s") % (CareerStyle.money(prize) if prize > 0 else LocalText.message("none")))
 	return out
 
 

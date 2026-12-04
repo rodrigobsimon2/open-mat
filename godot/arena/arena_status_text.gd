@@ -9,15 +9,15 @@ static func moves(arena: GrapplingArena) -> String:
 	var hints: PackedStringArray = PackedStringArray()
 	if arena.submission_minigame.active:
 		if arena.contest != null and arena.contest.player_is_attacker:
-			return "RS: full push catches the red arc, a light push stays on it.\n" + "\n".join(ArenaHints.for_state(arena.routes_for(cur), cur))
-		return "Submission defense   •   RS: steer your blue arc away from the red arc."
+			return LocalText.message("RS: full push catches the red arc, a light push stays on it.\n") + "\n".join(ArenaHints.for_state(arena.routes_for(cur), cur))
+		return LocalText.message("Submission defense   •   RS: steer your blue arc away from the red arc.")
 	if ControlScheme.upright(cur):
-		hints.append("  • [LS] Walk")
+		hints.append(LocalText.message("  • [LS] Walk"))
 	hints.append_array(ArenaHints.for_state(arena.routes_for(cur), cur))
-	hints.append("  • [R2] Defend, as Red starts a move")
+	hints.append(LocalText.message("  • [R2] Defend, as Red starts a move"))
 	return (
-		"Position: %s\n\nAvailable moves (DualSense):\n%s"
-		% [role_title(cur, arena.blue_track), "\n".join(hints)]
+		LocalText.message("Position: %s\n\nAvailable moves (DualSense):\n%s")
+		% [LocalText.message(role_title(cur, arena.blue_track)), "\n".join(hints)]
 	)
 
 
@@ -28,7 +28,7 @@ static func role_title(state: String, blue_track: String) -> String:
 	if GrapplingArena.ROUTES.BOTTOM_ROLE_TITLES.has(state):
 		return str(GrapplingArena.ROUTES.BOTTOM_ROLE_TITLES[state])
 	if state.begins_with("SUBMIT_"):
-		return "Defending: %s" % OriginalRoutes.title(state)
+		return LocalText.message("Defending: %s") % OriginalRoutes.title(state)
 	if state.begins_with("GROUND_"):
-		return "Bottom: %s" % OriginalRoutes.title(state)
+		return LocalText.message("Bottom: %s") % OriginalRoutes.title(state)
 	return str(GrapplingArena.STATE_ROLE_TITLES.get(state, OriginalRoutes.title(state)))

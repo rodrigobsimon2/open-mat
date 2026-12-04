@@ -227,7 +227,24 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 5 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
+	_expect(title.buttons.size() == 6 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
+	title.choose(TitlePresentation.MENU_OPTIONS)
+	var options: OptionsPanel = title.options_panel
+	_expect(options != null and options.language.has_focus(), "Options opens with controller focus on language")
+	options.language.pressed.emit()
+	_expect(TranslationServer.get_locale() == "pt_BR" and GamePreferences.metric, "PT-BR selects metric display")
+	_expect(title.buttons[TitlePresentation.MENU_CAREER].tr("CAREER MODE") == "MODO CARREIRA", "Portuguese catalog is active")
+	_expect(LocalText.weight(155) == "70,3 kg" and LocalText.height(185, "6'1\"") == "185 cm", "metric display uses kg and cm")
+	_expect(LocalText.division("Lightweight / 155 lbs") == "PESO LEVE / 70,3 kg", "division caption is localized and converted")
+	_expect(LocalText.division("LIGHT") == "LEVE" and LocalText.division("−65.9 KG") == "−65,9 kg", "IBJJF names and ADCC limits use their own display formats")
+	_expect("Ande pelo tatame" in PracticeLessons.cue(PracticeLessons.TABLE[0]), "lesson steps are localized")
+	options.units.pressed.emit()
+	_expect(LocalText.weight(155) == "155 lbs" and LocalText.height(185, "6'1\"") == "6'1\"", "imperial override applies to both displayed measurements")
+	var saved: ConfigFile = ConfigFile.new()
+	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("display", "language") == "pt_BR" and not saved.get_value("display", "metric"), "unit override persists separately")
+	options.language.pressed.emit()
+	options.closed.emit()
+	_expect(title.options_panel == null and title.buttons[TitlePresentation.MENU_OPTIONS].has_focus(), "closing Options restores controller focus")
 	_expect(
 		(
 			title.buttons[0].text == "EVENTS SHOWCASE"

@@ -22,12 +22,12 @@ static func create(owner_hub: CareerHub, target: CareerCalendar.CareerEvent) -> 
 
 
 func build() -> void:
-	body.add_child(CareerFifa.text("%s · %s · ENTRY %s" % [event.name, event.city.to_upper(), CareerStyle.money(event.fee)], 20, CareerStyle.TEXT, true))
-	body.add_child(CareerFifa.text("GYM BASE · %s" % str(hub.session.state.gym()["city"]).to_upper(), 18, CareerStyle.MUTED, true))
+	body.add_child(CareerFifa.text(LocalText.message("%s · %s · ENTRY %s") % [event.name, event.city.to_upper(), CareerStyle.money(event.fee)], 20, CareerStyle.TEXT, true))
+	body.add_child(CareerFifa.text(LocalText.message("GYM BASE · %s") % str(hub.session.state.gym()["city"]).to_upper(), 18, CareerStyle.MUTED, true))
 	body.add_child(CareerFifa.text(wear_line(), 18, CareerStyle.AMBER, true))
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:
-		body.add_child(CareerFifa.text("⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY" % fatigue, 18, CareerStyle.ALERT, true))
+		body.add_child(CareerFifa.text(LocalText.message("⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY") % fatigue, 18, CareerStyle.ALERT, true))
 	var row: HBoxContainer = CareerStyle.hbox(18)
 	if hub.session.is_local_event(event):
 		row.add_child(_option("local", "LOCAL EVENT", 0, "Near your gym · Sleep at home", "100% Initial Stamina Ceiling (Fully Rested)", CareerStyle.GREEN))
@@ -39,7 +39,7 @@ func build() -> void:
 
 
 static func wear_line() -> String:
-	return "EVENT WEEKEND (EXTRA SLOT 04) · -%d ENERGY · +%d FATIGUE PER BOUT" % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]
+	return LocalText.message("EVENT WEEKEND (EXTRA SLOT 04) · -%d ENERGY · +%d FATIGUE PER BOUT") % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]
 
 
 func _option(travel: String, title: String, cost: int, detail: String, effect: String, accent: Color) -> Button:
@@ -53,9 +53,9 @@ func _option(travel: String, title: String, cost: int, detail: String, effect: S
 	stack.add_child(CareerFifa.fine(detail, 16, CareerStyle.MUTED, 374.0))
 	stack.add_child(CareerFifa.fine(effect, 16, accent, 374.0))
 	var total: int = event.fee + cost
-	stack.add_child(CareerFifa.fine("TOTAL WITH ENTRY: %s" % CareerStyle.money(total), 18, CareerStyle.TEXT, 374.0, true))
+	stack.add_child(CareerFifa.fine(LocalText.message("TOTAL WITH ENTRY: %s") % CareerStyle.money(total), 18, CareerStyle.TEXT, 374.0, true))
 	if hub.session.state.cash < total:
-		stack.add_child(CareerFifa.fine("NOT ENOUGH CASH (%s)" % CareerStyle.money(total), 16, CareerStyle.ALERT, 374.0, true))
+		stack.add_child(CareerFifa.fine(LocalText.message("NOT ENOUGH CASH (%s)") % CareerStyle.money(total), 16, CareerStyle.ALERT, 374.0, true))
 	CareerStyle.ignore_mouse(button)
 	button.focus_entered.connect(_preview.bind(total))
 	button.pressed.connect(_choose.bind(travel))

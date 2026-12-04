@@ -32,13 +32,14 @@ const SKIN_NAMES: PackedStringArray = ["FAIR", "LIGHT", "MEDIUM", "TAN", "BROWN"
 ## GEAR (caf.ytx: TRUNKS COLOR / SHIRT COLOR edited as HUE, SATURATION,
 ## BRIGHTNESS; the original record keeps hue in degrees and saturation/value as
 ## signed bytes x 0.01, rec + (index + 0x60) * 4, tools/caf_skin.py). Stored
-## here as (hue 0-359 deg, saturation 0-100, brightness 0-100). The defaults are
-## the blue corner colours the fighter always wore (FighterRig.setup tint and
-## the trunks 45% darker), so an unedited fighter looks the same.
+## here as (hue 0-359 deg, saturation 0-100, brightness 0-100).
 const GEAR_KEYS: PackedStringArray = ["rashguard", "trunks"]
 const GEAR_CHANNELS: PackedStringArray = ["hue", "saturation", "brightness"]
-const DEFAULT_RASHGUARD_HSV: Vector3 = Vector3(217.5, 78.04878, 82.0)
-const DEFAULT_TRUNKS_HSV: Vector3 = Vector3(217.5, 78.04878, 45.1)
+const DEFAULT_RASHGUARD_HSV: Vector3 = Vector3(0.0, 0.0, 10.0)
+const DEFAULT_TRUNKS_HSV: Vector3 = DEFAULT_RASHGUARD_HSV
+const WHITE_UNIFORM_HSV: Vector3 = Vector3(0.0, 0.0, 94.0)
+const LEGACY_RASHGUARD_HSV: Vector3 = Vector3(217.5, 78.04878, 82.0)
+const LEGACY_TRUNKS_HSV: Vector3 = Vector3(217.5, 78.04878, 45.1)
 ## Each bout pays 1 SP, plus 2 for a win and 1 for a submission win.
 ## Purchase price combines the current rating tier and prior upgrades in that rating.
 const POINTS_PER_BOUT: int = 1
@@ -436,9 +437,9 @@ func trait_block_reason(id: String) -> String:
 		return "OWNED"
 	var key: String = str(FighterTraits.definition(id)["rating"])
 	if not key.is_empty() and trait_rating(id) < FighterTraits.REQUIREMENT[1]:
-		return "NEEDS %s %d" % [FighterTraits.RATING_TITLES.get(key, key.to_upper()), FighterTraits.REQUIREMENT[1]]
+		return LocalText.message("NEEDS %s %d") % [FighterTraits.RATING_TITLES.get(key, key.to_upper()), FighterTraits.REQUIREMENT[1]]
 	if skill_points < trait_price(id):
-		return "NEEDS %d SP" % trait_price(id)
+		return LocalText.message("NEEDS %d SP") % trait_price(id)
 	return ""
 
 
@@ -517,6 +518,7 @@ func appearance() -> Dictionary:
 		"skin_tint": SKIN_SHADES[skin_shade],
 		"rashguard": gear_color("rashguard"),
 		"trunks": gear_color("trunks"),
+		"standard_uniform": true,
 	}
 	if CafRashKits.exists(rashguard_kit):
 		out["rashguard_kit"] = rashguard_kit
@@ -635,6 +637,9 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.hair_style = int(data.get("hair_style", 0))
 	profile.rashguard_hsv = _hsv_from(data.get("rashguard_hsv", []), DEFAULT_RASHGUARD_HSV)
 	profile.trunks_hsv = _hsv_from(data.get("trunks_hsv", []), DEFAULT_TRUNKS_HSV)
+	if profile.rashguard_hsv.is_equal_approx(LEGACY_RASHGUARD_HSV) and profile.trunks_hsv.is_equal_approx(LEGACY_TRUNKS_HSV):
+		profile.rashguard_hsv = DEFAULT_RASHGUARD_HSV
+		profile.trunks_hsv = DEFAULT_TRUNKS_HSV
 	profile.rashguard_kit = str(data.get("rashguard_kit", ""))
 	profile.trunks_kit = str(data.get("trunks_kit", ""))
 	profile.skill_points = maxi(int(data.get("skill_points", 0)), 0)

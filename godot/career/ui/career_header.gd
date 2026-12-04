@@ -165,7 +165,7 @@ func _build_tabs() -> void:
 func refresh(state: CareerState, active_tab: int) -> void:
 	if session != null:
 		name_label.text = _short_name(session.athlete_name())
-		gym_label.text = "%s · %s" % [str(state.gym()["name"]), session.profile.weight_class()]
+		gym_label.text = "%s · %s" % [str(state.gym()["name"]), LocalText.division(session.profile.weight_class())]
 		ovr_label.text = str(session.overall())
 	cash_label.text = CareerStyle.money(state.cash) if state.debt <= 0 else "-%s" % CareerStyle.money(state.debt)
 	cash_label.add_theme_color_override("font_color", CareerFifa.GRAPHITE if state.debt <= 0 else CareerFifa.CRIMSON)

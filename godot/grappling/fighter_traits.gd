@@ -200,7 +200,7 @@ static func effect_text(id: String, at_level: int) -> String:
 	## Example: effect_text("sweeper", 3) -> "+10 sweeping"
 	var gold: String = str(definition(id).get("gold", ""))
 	var value: String = value_text(id, maxi(at_level, 1))
-	return gold % value.trim_prefix("+")
+	return LocalText.message(gold) % value.trim_prefix("+")
 
 
 # --- Exchange effects --------------------------------------------------------

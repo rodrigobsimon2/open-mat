@@ -145,7 +145,7 @@ func _grid(rect: Rect2) -> void:
 	var panel: Control = CareerFifa.panel(rect.size, PANEL_FROM)
 	CareerFifa.place(self, panel, rect.position)
 	CareerFifa.gradient(panel, Rect2(Vector2.ZERO, rect.size), PANEL_FROM, PANEL_TO, 135.0)
-	month_label = CareerFifa.title("%s %d" % [MONTHS[view_month - 1], view_year], 46, Color.WHITE)
+	month_label = CareerFifa.title("%s %d" % [LocalText.message(MONTHS[view_month - 1]), view_year], 46, Color.WHITE)
 	CareerFifa.place(panel, month_label, Vector2(24.0, 16.0))
 	_legend(panel, rect)
 	var cell_width: float = (rect.size.x - 48.0 - CareerFifa.GAP * (COLUMNS - 1)) / COLUMNS
@@ -164,9 +164,9 @@ func _mark_today(panel: Control, top: float, cell_width: float, cell_height: flo
 	## THIS WEEK by the month title, and a white frame around the week's row
 	## (white: cyan is only the D-pad focus).
 	var state: CareerState = hub.session.state
-	var text: String = "THIS WEEK · W%d" % state.week
+	var text: String = LocalText.message("THIS WEEK · W%d") % state.week
 	if not viewing_today():
-		text = "TODAY · W%d %s" % [state.week, CareerCalendar.month_name(state.month)]
+		text = LocalText.message("TODAY · W%d %s") % [state.week, LocalText.message(CareerCalendar.month_name(state.month))]
 	today_tag = CareerFifa.tag(text, CareerFifa.WHITE, CareerFifa.GRAPHITE, 18)
 	var title_width: float = month_label.get_minimum_size().x
 	CareerFifa.place(panel, today_tag, Vector2(24.0 + title_width + 18.0, 30.0))
@@ -293,10 +293,10 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 	CareerFifa.place(_inspector, CareerFifa.body("Broadcast: %s · %s" % [stream, event.city], 15, CareerFifa.CYAN, 700), Vector2(24.0, hero + 56.0))
 	var reason: String = hub.session.register_block_reason(event)
 	var rows: Array = [
-		["DIVISION", event.division(hub.session.profile)],
+		["DIVISION", LocalText.division(event.division(hub.session.profile))],
 		["RULESET", event.rules_text],
 		["ENTRY / PURSE", _money_line(event)],
-		["WEAR", "-%d ENERGY · +%d FATIGUE / BOUT" % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]],
+		["WEAR", LocalText.message("-%d ENERGY · +%d FATIGUE / BOUT") % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]],
 		["STATUS", "OPEN" if reason.is_empty() else reason],
 	]
 	_rows(rows, width, hero + 92.0)
@@ -310,18 +310,18 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 func _money_line(event: CareerCalendar.CareerEvent) -> String:
 	if event.invite_only:
 		return "INVITE ONLY · CONTRACT PURSE"
-	var points: String = "%d★ RANK PTS" % event.stars if event.stars > 0 else "PRIZE PURSE"
-	return "-%s ENTRY · %s" % [CareerStyle.money(event.fee), points]
+	var points: String = LocalText.message("%d★ RANK PTS") % event.stars if event.stars > 0 else "PRIZE PURSE"
+	return LocalText.message("-%s ENTRY · %s") % [CareerStyle.money(event.fee), points]
 
 
 func _inspect_day(day: int, width: float, hero: float) -> void:
 	var rest: bool = rest_day(day)
 	CareerFifa.place(_inspector, CareerFifa.tag("REST DAY" if rest else "CAMP DAY", CareerFifa.NEON if rest else CareerFifa.WHITE, CareerFifa.GRAPHITE, 18), Vector2(14.0, 14.0))
 	var weekday: String = WEEKDAYS[(day - 1) % COLUMNS]
-	CareerFifa.place(_inspector, CareerFifa.title("%s %d %s" % [weekday, day, MONTHS[view_month - 1]], 40, Color.WHITE), Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 46.0))
+	CareerFifa.place(_inspector, CareerFifa.title("%s %d %s" % [LocalText.message(weekday), day, LocalText.message(MONTHS[view_month - 1])], 40, Color.WHITE), Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 46.0))
 	var state: CareerState = hub.session.state
 	var week: int = (day - 1) / COLUMNS + 1
-	var rows: Array = [["WEEK", "W%d · %s %d" % [week, CareerCalendar.month_name(view_month), view_year]]]
+	var rows: Array = [["WEEK", "W%d · %s %d" % [week, LocalText.message(CareerCalendar.month_name(view_month)), view_year]]]
 	if rest:
 		rows.append(["PLAN", "RECOVERY · NO CAMP BLOCK"])
 	else:

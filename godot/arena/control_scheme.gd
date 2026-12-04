@@ -186,5 +186,5 @@ static func lines(bindings: Array[Binding]) -> PackedStringArray:
 	for group: String in [GRIP, MOVE, TAKEDOWN, SUBMISSION, RELEASE]:
 		for entry: Binding in bindings:
 			if entry.group == group and entry.input != "":
-				out.append("  • [%s] %s" % [entry.input, entry.label])
+				out.append("  • [%s] %s" % [entry.input, LocalText.message(entry.label)])
 	return out

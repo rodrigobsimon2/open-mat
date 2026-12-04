@@ -255,14 +255,14 @@ func show_detail(index: int) -> void:
 		)
 		detail.add_child(
 			PadGlyphs.rich(
-				"△  %s      ✕  FIGHT" % round_line, 25, CareerStyle.TEXT, BroadcastStyle.font(true)
+				LocalText.message("△  %s      ✕  FIGHT") % round_line, 25, CareerStyle.TEXT, BroadcastStyle.font(true)
 			)
 		)
 	elif BoutRules.named(str(entry["ruleset"])).is_adcc():
 		var stage: String = "FINAL · 8:00 + 4:00 OT" if adcc_final else "QUALIFIER · 6:00 + 3:00 OT"
 		detail.add_child(
 			PadGlyphs.rich(
-				"△  %s      ✕  FIGHT" % stage, 25, CareerStyle.TEXT, BroadcastStyle.font(true)
+				LocalText.message("△  %s      ✕  FIGHT") % stage, 25, CareerStyle.TEXT, BroadcastStyle.font(true)
 			)
 		)
 	elif playable:

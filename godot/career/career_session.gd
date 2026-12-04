@@ -249,6 +249,9 @@ func setup_arena(arena: GrapplingArena) -> void:
 	arena.event_art = CareerCalendar.art_path(event)
 	arena.red_name = rival.name
 	arena.red_country = rival.country
+	arena.blue_gym_id = state.active_gym_id
+	arena.red_gym_id = str(CareerTournament.GYM_IDS.get(rival.gym, ""))
+	arena.event_uniform = event.invite_only
 	# The rival fights with his archetype's ratings, game plan and traits.
 	arena.attributes_b = rival.attributes()
 	arena.opponent_archetype = rival.archetype

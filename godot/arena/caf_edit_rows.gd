@@ -51,6 +51,7 @@ static func rows(category: String) -> PackedStringArray:
 			for key: String in CafProfile.GEAR_KEYS:
 				for channel: int in range(3):
 					gear.append("%s:%d" % [key, channel])
+			gear.append("uniform")
 			return gear
 		"FINISHED":
 			return ["save"]
@@ -78,6 +79,7 @@ static func label(row: String) -> String:
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "hair_color": "HAIR COLOR",
 		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD KIT", "trunks_kit": "TRUNKS KIT",
+		"uniform": "STANDARD UNIFORM",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
 	}
 	return String(names.get(row, row.to_upper()))
@@ -103,6 +105,12 @@ static func value(profile: CafProfile, row: String) -> String:
 		var hsv: Vector3 = profile.gear_hsv(row.get_slice(":", 0))
 		return str(roundi(hsv[int(row.get_slice(":", 1))]))
 	match row:
+		"uniform":
+			if profile.rashguard_hsv == CafProfile.WHITE_UNIFORM_HSV and profile.trunks_hsv == CafProfile.WHITE_UNIFORM_HSV:
+				return "WHITE"
+			if profile.rashguard_hsv == CafProfile.DEFAULT_RASHGUARD_HSV and profile.trunks_hsv == CafProfile.DEFAULT_TRUNKS_HSV:
+				return "BLACK"
+			return "CUSTOM"
 		"first_name":
 			return profile.first_name
 		"last_name":
@@ -112,7 +120,7 @@ static func value(profile: CafProfile, row: String) -> String:
 		"country":
 			return String(COUNTRY_NAMES.get(profile.country, profile.country.to_upper()))
 		"body":
-			return "%d LBS  ·  %d CM" % [profile.weight_lbs, profile.height_cm]
+			return "%s  ·  %s" % [LocalText.weight(profile.weight_lbs), LocalText.height(profile.height_cm, profile.height_feet_inches())]
 		"style":
 			return profile.archetype().display_name()
 		"face":
@@ -122,7 +130,7 @@ static func value(profile: CafProfile, row: String) -> String:
 		"hair_color":
 			return CafProfile.HAIR_NAMES[profile.hair_color]
 		"hair_style":
-			return "FACE PRESET" if profile.hair_style == 0 else "STYLE %02d" % profile.hair_style
+			return "FACE PRESET" if profile.hair_style == 0 else LocalText.message("STYLE %02d") % profile.hair_style
 		"rashguard_kit":
 			return CafRashKits.display_name(profile.rashguard_kit)
 		"trunks_kit":
@@ -145,6 +153,10 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 		profile.change_gear(row.get_slice(":", 0), channel, step * (HUE_STEP if channel == 0 else LEVEL_STEP))
 		return true
 	match row:
+		"uniform":
+			var color: Vector3 = CafProfile.DEFAULT_RASHGUARD_HSV if value(profile, row) == "WHITE" else CafProfile.WHITE_UNIFORM_HSV
+			profile.rashguard_hsv = color
+			profile.trunks_hsv = color
 		"country":
 			var index: int = CafProfile.COUNTRIES.find(profile.country)
 			profile.country = CafProfile.COUNTRIES[posmod(index + step, CafProfile.COUNTRIES.size())]

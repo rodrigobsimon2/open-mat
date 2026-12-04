@@ -47,7 +47,7 @@ class Snapshot:
 	static func take(session: CareerSession) -> Snapshot:
 		var shot: Snapshot = Snapshot.new()
 		var state: CareerState = session.state
-		shot.label = "WEEK %d · %s %d" % [state.week, CareerCalendar.month_name(state.month), state.year]
+		shot.label = LocalText.message("WEEK %d · %s %d") % [state.week, LocalText.message(CareerCalendar.month_name(state.month)), state.year]
 		shot.month = state.month
 		shot.cash = state.cash
 		shot.hype = state.hype
@@ -257,9 +257,9 @@ func _finish() -> void:
 	_apply(1.0)
 	var state: CareerState = hub.session.state
 	var event: CareerCalendar.CareerEvent = hub.session.fight_event()
-	var heading: String = "WEEK COMPLETE · NOW WEEK %d · %s %d" % [state.week, CareerCalendar.month_name(state.month), state.year]
+	var heading: String = LocalText.message("WEEK COMPLETE · NOW WEEK %d · %s %d") % [state.week, LocalText.message(CareerCalendar.month_name(state.month)), state.year]
 	if camp_only and event != null:
-		heading = "CAMP COMPLETE · NEXT: %s" % event.name
+		heading = LocalText.message("CAMP COMPLETE · NEXT: %s") % event.name
 	news_box.add_child(CareerFifa.title(heading, 22, Color.WHITE, 800))
 	for line: String in news(before, hub.session, camp_only):
 		news_box.add_child(CareerFifa.body(line, 17, CareerStyle.AMBER if line.begins_with("⚠") else LOG_COLOR, 600))
@@ -277,7 +277,7 @@ static func news(snapshot: Snapshot, session: CareerSession, camp: bool = false)
 		out.append("%d new post%s in the inbox" % [posts, "" if posts == 1 else "s"])
 	var invites: int = state.invites.size() - snapshot.invites
 	if invites > 0:
-		out.append("%d new invite%s waiting in the OFFICE" % [invites, "" if invites == 1 else "s"])
+		out.append(LocalText.message("%d new invite%s waiting in the OFFICE") % [invites, "" if invites == 1 else "s"])
 	if state.injured and not snapshot.injured:
 		out.append("⚠ Training injury: book physio before your next event")
 	elif snapshot.injured and not state.injured:

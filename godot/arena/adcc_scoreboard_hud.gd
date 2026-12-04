@@ -128,21 +128,21 @@ static func result_line(bout: BoutDirector, fighter_names: PackedStringArray) ->
 	var winner: int = int(bout.result["winner"])
 	if winner < 0:
 		return "DRAW"
-	var line: String = "%s WINS" % fighter_names[winner]
+	var line: String = LocalText.message("%s WINS") % fighter_names[winner]
 	match str(bout.result["kind"]):
 		"submission":
 			var at: int = int(bout.result.get("time", 0.0))
 			var overtime: int = int(bout.result["round"]) - bout.rules.rounds
-			var period: String = "OVERTIME %d  " % overtime if overtime > 0 else ""
-			return "%s BY SUBMISSION  ·  %s%d:%02d" % [line, period, at / 60, at % 60]
+			var period: String = LocalText.message("OVERTIME %d  ") % overtime if overtime > 0 else ""
+			return LocalText.message("%s BY SUBMISSION  ·  %s%d:%02d") % [line, period, at / 60, at % 60]
 		"points":
 			var cards: Array[AdccMatch.Card] = bout.adcc.cards
-			return "%s ON POINTS  ·  %d–%d" % [line, cards[winner].net(), cards[1 - winner].net()]
+			return LocalText.message("%s ON POINTS  ·  %d–%d") % [line, cards[winner].net(), cards[1 - winner].net()]
 		"referee":
-			return "%s BY REFEREE DECISION" % line
+			return LocalText.message("%s BY REFEREE DECISION") % line
 		"dq":
-			return "%s BY DISQUALIFICATION" % line
-	return "%s BY %s" % [line, str(bout.result["kind"]).to_upper()]
+			return LocalText.message("%s BY DISQUALIFICATION") % line
+	return LocalText.message("%s BY %s") % [line, str(bout.result["kind"]).to_upper()]
 
 
 func show_call(text: String, who: int) -> void:

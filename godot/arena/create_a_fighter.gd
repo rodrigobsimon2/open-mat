@@ -324,7 +324,7 @@ func close(save: bool) -> void:
 		_collect_text()
 		var error: Error = profile.save(profile_path)
 		if error != OK:
-			PadGlyphs.set_text(footer_label, "COULD NOT SAVE FIGHTER  ·  %s" % error_string(error))
+			PadGlyphs.set_text(footer_label, LocalText.message("COULD NOT SAVE FIGHTER  ·  %s") % error_string(error))
 			return
 	closed.emit(save)
 	queue_free()

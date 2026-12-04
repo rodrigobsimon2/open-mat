@@ -61,9 +61,9 @@ func _advance(rect: Rect2) -> Button:
 	CareerFifa.place(tile, CareerFifa.title(title, 44, CareerFifa.CRIMSON), Vector2(24.0, 16.0))
 	var date: HBoxContainer = CareerFifa.row(10)
 	date.alignment = BoxContainer.ALIGNMENT_END
-	date.add_child(CareerFifa.title("WEEK %d" % state.week, 28, CareerFifa.CRIMSON))
+	date.add_child(CareerFifa.title(LocalText.message("WEEK %d") % state.week, 28, CareerFifa.CRIMSON))
 	date.add_child(CareerFifa.title("|", 28, CareerFifa.MUTED_DARK, 600))
-	date.add_child(CareerFifa.title("%s %d" % [CareerCalendar.month_name(state.month), state.year], 28, CareerFifa.GRAPHITE))
+	date.add_child(CareerFifa.title("%s %d" % [LocalText.message(CareerCalendar.month_name(state.month)), state.year], 28, CareerFifa.GRAPHITE))
 	CareerFifa.place(tile, date, Vector2(rect.size.x - 424.0, 22.0), Vector2(400.0, 34.0))
 	if fight != null:
 		CareerFifa.place(tile, CareerFifa.title(fight.name, 24, CareerFifa.GRAPHITE, 700), Vector2(24.0, 70.0), Vector2(rect.size.x - 48.0, 28.0))
@@ -106,7 +106,7 @@ func _notifications(rect: Rect2) -> Button:
 	CareerFifa.place(tile, CareerFifa.title("NOTIFICATIONS", 40, CareerFifa.CRIMSON), Vector2(22.0, 16.0))
 	CareerFifa.place(tile, CareerFifa.title("Coach Strategy & Invites", 26, CareerFifa.GRAPHITE, 600, false), Vector2(22.0, 62.0))
 	var unread: int = CareerOfficeTab.unread_count(hub.session.state)
-	var count: PanelContainer = CareerFifa.tag("%d NEW" % unread if unread > 0 else "ALL READ", CareerFifa.CRIMSON if unread > 0 else CareerFifa.OVR_GREY, Color.WHITE, 17)
+	var count: PanelContainer = CareerFifa.tag(LocalText.message("%d NEW") % unread if unread > 0 else "ALL READ", CareerFifa.CRIMSON if unread > 0 else CareerFifa.OVR_GREY, Color.WHITE, 17)
 	CareerFifa.place(tile, count, Vector2(22.0, 98.0))
 	tile.pressed.connect(hub.switch_tab.bind(CareerHeader.OFFICE_TAB))
 	return tile
@@ -155,7 +155,7 @@ func _next_event(rect: Rect2) -> Button:
 	CareerFifa.place(tile, CareerStyle.org_mark(event.org, mark_size), Vector2(rect.size.x - mark_size.x - 24.0, 22.0), mark_size)
 	var details: VBoxContainer = CareerFifa.column(4)
 	var stream: String = str(CareerCatalog.STREAMS.get(event.stream, {}).get("name", event.stream))
-	details.add_child(CareerFifa.body("%s Broadcast · %s · %s" % [stream, event.city, event.division(hub.session.profile)], 16, Color.WHITE, 600))
+	details.add_child(CareerFifa.body(LocalText.message("%s Broadcast · %s · %s") % [stream, event.city, LocalText.division(event.division(hub.session.profile))], 16, Color.WHITE, 600))
 	details.add_child(CareerFifa.body("%s · %s" % [_bracket_text(event), _countdown(event)], 16, Color.WHITE, 700))
 	CareerFifa.place(tile, details, Vector2(24.0, 126.0))
 	var tags: HBoxContainer = CareerFifa.row(8)
@@ -173,20 +173,20 @@ static func event_tier(event: CareerCalendar.CareerEvent) -> String:
 	if event.org == "ADCC":
 		return "TRIALS" if event.ruleset == BoutRules.ADCC_TRIALS else "OPEN · ADULT ADVANCED"
 	if event.stars >= 7:
-		return "%d★ WORLDS" % event.stars
+		return LocalText.message("%d★ WORLDS") % event.stars
 	if event.stars >= 4:
 		return "%d★ GRAND SLAM" % event.stars
 	return "%d★ OPEN" % event.stars if event.stars > 0 else event.org
 
 
 static func _bracket_text(event: CareerCalendar.CareerEvent) -> String:
-	return "Bracket: %d athletes" % event.bracket_size if event.bracket_size > 1 else "Single bout"
+	return LocalText.message("Bracket: %d athletes") % event.bracket_size if event.bracket_size > 1 else LocalText.message("Single bout")
 
 
 func _countdown(event: CareerCalendar.CareerEvent) -> String:
 	var weeks: int = hub.session.weeks_until(event)
 	if weeks <= 0:
-		return "This Week"
+		return LocalText.message("This Week")
 	return "%d Week%s Out" % [weeks, "" if weeks == 1 else "s"]
 
 

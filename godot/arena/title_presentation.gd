@@ -40,13 +40,15 @@ const MENU_ITEMS: PackedStringArray = [
 	"CAREER MODE",
 	"CREATE A FIGHTER",
 	"LEARN TO PLAY",
+	"OPTIONS",
 	"QUIT GAME",
 ]
 const MENU_EVENTS: int = 0
 const MENU_CAREER: int = 1
 const MENU_CREATE: int = 2
 const MENU_LEARN: int = 3
-const MENU_QUIT: int = 4
+const MENU_OPTIONS: int = 4
+const MENU_QUIT: int = 5
 const ORG_LOGOS: Dictionary = {
 	"UFC BJJ": UFC_BJJ_LOGO_PATH, "ADCC": ADCC_LOGO_PATH, "IBJJF": IBJJF_LOGO_PATH
 }
@@ -105,6 +107,7 @@ var buttons: Array[Button] = []
 var loading_division: Label
 var loading_names_label: Label
 var create_a_fighter: CreateAFighter
+var options_panel: OptionsPanel
 var career_entry: CareerEntry
 var _transition_curtain: ColorRect
 var _curtain_alpha: float = 1.0
@@ -212,7 +215,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif phase == Phase.PRESS_START and confirm:
 		_enter_phase(Phase.MAIN_MENU)
 		get_viewport().set_input_as_handled()
-	elif phase == Phase.MAIN_MENU and event.is_action_pressed(&"ui_cancel"):
+	elif phase == Phase.MAIN_MENU and options_panel == null and event.is_action_pressed(&"ui_cancel"):
 		_enter_phase(Phase.PRESS_START)
 		get_viewport().set_input_as_handled()
 
@@ -255,18 +258,20 @@ func _prepare_loading_view() -> void:
 	elif BoutRules.named(pending_ruleset).is_opens():
 		mode_title = BoutRules.named(pending_ruleset).event_title
 	elif pending_ruleset.begins_with("ibjjf"):
-		mode_title = "IBJJF NO-GI — %s" % BoutRules.named(pending_ruleset).event_title
+		mode_title = LocalText.message("IBJJF NO-GI — %s") % BoutRules.named(pending_ruleset).event_title
 	if pending_defense:
 		mode_title = "UFC BJJ — SUBMISSION DEFENSE DRILL"
 	elif pending_ruleset == "ufc_bjj_title":
 		mode_title = "UFC BJJ — CHAMPIONSHIP TITLE BOUT"
-	loading_division.text = BoutRules.named(pending_ruleset).mat_label + "  ·  " + _venue_caption() if BoutRules.named(pending_ruleset).is_adcc() else "LIGHTWEIGHT / 155 LBS  ·  " + _venue_caption()
-	loading_header_label.text = "LOADING  ·  %s" % mode_title
+	var rules: BoutRules = BoutRules.named(pending_ruleset)
+	var division_caption: String = LocalText.message(rules.mat_label) if rules.is_adcc() else LocalText.division("Lightweight / 155 lbs")
+	loading_division.text = "%s  ·  %s" % [division_caption, LocalText.message(_venue_caption())]
+	loading_header_label.text = LocalText.message("LOADING  ·  %s") % LocalText.message(mode_title)
 	var org: String = str(EventShowcase.EVENTS[EventShowcase.index_of(pending_ruleset)]["org"])
 	loading_event_logo.texture = load(str(ORG_LOGOS.get(org, UFC_BJJ_LOGO_PATH))) as Texture2D
 	loading_bar_fill.size.x = 0.0
 	loading_status_label.text = (
-		"LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... 0%%" % _venue_caption()
+		LocalText.message("LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... 0%%") % _venue_caption()
 	)
 	var tip_index: int = 1 if pending_ruleset == "ufc_bjj_title" else (2 if pending_defense else 0)
 	PadGlyphs.set_text(loading_tip_label, LOADING_TIPS[tip_index])
@@ -449,7 +454,7 @@ func _populate_loading_card(card: PanelContainer) -> void:
 	stack.add_theme_constant_override("separation", 18)
 	card.add_child(stack)
 	loading_division = BroadcastStyle.label(
-		"LIGHTWEIGHT / 155 LBS  ·  BOWL ARENA", 22, Color("#ff6874"), true
+		LocalText.division("Lightweight / 155 lbs") + "  ·  " + LocalText.message("BOWL ARENA"), 22, Color("#ff6874"), true
 	)
 	stack.add_child(loading_division)
 	loading_names_label = BroadcastStyle.label("", 38, Color.WHITE, true)
@@ -482,9 +487,29 @@ func choose(index: int) -> GrapplingArena:
 			open_create_a_fighter()
 		MENU_LEARN:
 			return launch_bout("ufc_bjj", false, true)
+		MENU_OPTIONS:
+			open_options()
 		MENU_QUIT:
 			get_tree().quit()
 	return null
+
+
+func open_options() -> void:
+	main_menu_layer.hide()
+	options_panel = OptionsPanel.new()
+	options_panel.closed.connect(_close_options)
+	add_child(options_panel)
+	move_child(_transition_curtain, -1)
+
+
+func _close_options() -> void:
+	options_panel.queue_free()
+	options_panel = null
+	for node: Node in find_children("*", "RichTextLabel", true, false):
+		if node.has_meta(&"pad_source"):
+			PadGlyphs.set_text(node as RichTextLabel, str(node.get_meta(&"pad_source")))
+	main_menu_layer.show()
+	buttons[MENU_OPTIONS].grab_focus()
 
 
 func open_create_a_fighter() -> CreateAFighter:

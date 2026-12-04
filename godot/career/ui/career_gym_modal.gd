@@ -20,7 +20,7 @@ var _time: float = 0.0
 
 static func create(owner_hub: CareerHub) -> CareerGymModal:
 	var modal: CareerGymModal = CareerGymModal.new()
-	modal.setup(owner_hub, "NO-GI GYM DIRECTORY (%d ACADEMIES) · SWITCH TEAM BANNER" % CareerCatalog.GYMS.size(), 1440.0)
+	modal.setup(owner_hub, LocalText.message("NO-GI GYM DIRECTORY (%d ACADEMIES) · SWITCH TEAM BANNER") % CareerCatalog.GYMS.size(), 1440.0)
 	return modal
 
 
@@ -28,7 +28,7 @@ func build() -> void:
 	var state: CareerState = hub.session.state
 	warning = CareerFifa.text("", 20, CareerStyle.ALERT, true)
 	body.add_child(warning)
-	body.add_child(CareerFifa.text("YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)" % [hub.session.overall(), state.hype, state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
+	body.add_child(CareerFifa.text(LocalText.message("YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)") % [hub.session.overall(), state.hype, state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
 	teach_button = CareerFifa.option(_teach_text(state), CareerStyle.BLUE, 640.0)
 	teach_button.pressed.connect(_toggle_teaching)
 	body.add_child(teach_button)
@@ -43,7 +43,7 @@ func build() -> void:
 
 
 static func _teach_text(state: CareerState) -> String:
-	return "TEACH CLASSES AT %s: %s  (FEE WAIVED · BLOCK 01 LOCKED)" % [
+	return LocalText.message("TEACH CLASSES AT %s: %s  (FEE WAIVED · BLOCK 01 LOCKED)") % [
 		str(state.gym()["name"]).to_upper(), "ON" if state.teaching_at_gym else "OFF"
 	]
 
@@ -69,7 +69,7 @@ func _card(gym: Dictionary) -> Button:
 	var width: float = CARD_SIZE.x - 24.0 - 84.0 - 12.0
 	text.add_child(CareerFifa.fine(str(gym["name"]).to_upper(), 19, CareerStyle.TEXT, width, true))
 	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
-	text.add_child(CareerFifa.fine("REQUIRES OVR %d · %d HYPE" % [CareerLoyalty.entry_overall(gym_id), CareerLoyalty.entry_hype(state, gym_id)], 13, CareerStyle.BLUE.lightened(0.35), width))
+	text.add_child(CareerFifa.fine(LocalText.message("REQUIRES OVR %d · %d HYPE") % [CareerLoyalty.entry_overall(gym_id), CareerLoyalty.entry_hype(state, gym_id)], 13, CareerStyle.BLUE.lightened(0.35), width))
 	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id, hub.session.overall())
 	if not reason.is_empty():
 		text.add_child(CareerFifa.fine(reason, 14, CareerStyle.AMBER if reason != "CURRENT GYM" else CareerStyle.GREEN, width, true))
