@@ -79,7 +79,7 @@ const STATE_TRANSITIONS: Dictionary = {
 	"NEUTRAL": {
 		"minor": {"clip": "FB055_00", "next": "CLINCH_L_SCT", "label": "Go for Single Collar Tie"},
 		"major": {"clip": "FB052_00", "next": "CLINCH_OVERUNDER", "label": "Go for Over-Under"},
-		"takedown": {"clip": "MD100_00", "next": "GROUND_SIDECTRL", "label": "Takedown Entry (Double Leg -> Side Control)"},
+		"takedown": {"clip": "61200_00", "next": "GROUND_OPENGUARDCLINCH", "label": "Double Leg -> Top Closed Guard"},
 		# Original 59000: both start standing, end in inside heel hook (S27).
 		# Needs space: the roll is a dive from outside clinch range (operator, 24/11/2026).
 		# Single leg removed (operator 30/11/2026): it only exists at the cage in the

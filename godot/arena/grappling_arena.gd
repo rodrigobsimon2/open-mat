@@ -114,6 +114,9 @@ var _submission_buttons_held: Array[bool] = [false, false, false, false]
 var blue_track: String = "A"
 var _clip_track: String = "A"
 var _pending_track: String = "A"
+var practice_start: int = 0
+var practice: bool = false
+var coach: PracticeCoach
 var opponent: OpponentDriver
 ## Who started the running transition / the current submission hold.
 var transition_by_red: bool = false
@@ -144,9 +147,11 @@ func _ready() -> void:
 	fighter_a.name = "FighterA"
 	grapple_anchor.add_child(fighter_a)
 	if caf_profile != null:
-		fighter_a.setup(Color(0.18, 0.42, 0.82), caf_profile.character(), caf_profile.appearance())
+		fighter_a.setup(
+			Color(0.18, 0.42, 0.82), caf_profile.character(), EventKits.dress(caf_profile.appearance(), ruleset, false)
+		)
 	else:
-		fighter_a.setup(Color(0.18, 0.42, 0.82), BLUE_CHARACTER)
+		fighter_a.setup(Color(0.18, 0.42, 0.82), BLUE_CHARACTER, EventKits.dress({}, ruleset, false))
 	_apply_caf_profile()
 	if BoutRules.named(ruleset).is_adcc():
 		var entered_weight: float = caf_profile.weight_lbs if caf_profile != null else 155.0
@@ -199,12 +204,18 @@ func _ready() -> void:
 	fight_camera.setup(fighter_a, fighter_b)
 	fight_camera.original_shots = OriginalCameraShots.load_default()
 	fight_camera.clip_space = grapple_anchor
-	MatchPresence.install(self)  # referee + original fight SFX (docs/sfx_juiz.md)
-	ceremony = BoutCeremony.create(self)  # after the referee (docs/cerimonia_pos_luta.md)
+	if not practice:
+		MatchPresence.install(self)
+	if not practice:
+		ceremony = BoutCeremony.create(self)  # after the referee (docs/cerimonia_pos_luta.md)
 	bout = BoutDirector.create(self, event_rules())
 	intro = BoutIntro.create(self)
 	PauseMenu.create(self)
 	RenderBudget.install(self)  # steady frame cadence on slow GPUs
+	if practice:
+		coach = PracticeCoach.new()
+		coach.arena = self
+		$CanvasLayer.add_child(coach)
 	if play_pre_fight_intro:
 		intro.begin()
 		_update_hud()
@@ -290,7 +301,7 @@ func _physics_process(delta: float) -> void:
 	state_machine.stamina_b.regenerate(
 		delta, GrapplingEffort.regeneration_rate(attributes_b, engaged, contact)
 	)
-	if bout != null and not in_intro:
+	if bout != null and not in_intro and not practice:
 		bout.advance(delta)
 		update_clutch()
 		_check_area_exit()
@@ -392,7 +403,7 @@ func _poll_controls(delta: float) -> void:
 	var flicked: bool = stick_gesture.consume(
 		rs, PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), standing, PadModifiers.l2_held()
 	)
-	var submission_slot: String = _submission_slot()
+	var face_slot: String = PadModifiers.submission_slot(_submission_buttons_held, true)
 
 	if is_transitioning:
 		# R2 defends only the red fighter's transitions; the CPU defends its own.
@@ -404,24 +415,27 @@ func _poll_controls(delta: float) -> void:
 			_defend_active_transition()
 		return
 
+	if submission_minigame.active:
+		# RS steers the chase. Only the attacker may release or switch holds.
+		if contest != null and contest.player_is_attacker:
+			if face_slot.begins_with("sub") or face_slot == "escape":
+				_trigger_action(face_slot)
+			elif Input.is_action_just_pressed("grapple_escape"):
+				_trigger_action("escape")
+		return
 	if Input.is_action_just_pressed("grapple_escape") and not submission_by_red:
 		_trigger_action("escape")
 		return
-	if submission_slot != "":
-		_trigger_action(submission_slot)
-		return
-	if Input.is_action_just_pressed("clip_next"):
-		if PadModifiers.l2_held():
-			_trigger_action("takedown")
-		elif PadModifiers.l1_held():
-			_trigger_action("major")
-		else:
-			_trigger_action("minor")
-		return
-	if Input.is_action_just_pressed("clip_prev"):
-		_trigger_action("takedown")
+	if face_slot != "":
+		_trigger_action(face_slot)
 		return
 	if flicked:
+		if standing:
+			# Standing, RS only shoots (L2 + RS ↑); grips come from □, never a flick
+			# (operator 03/12/2026: "o flick com o RS ainda chega no clinch").
+			if PadModifiers.l2_held() and rs.y < -absf(rs.x):
+				_trigger_action("takedown", rs)
+			return
 		var cmd: int = InputRingBuffer.map_dualsense_flick(
 			rs, PadModifiers.l1_held(), PadModifiers.l2_held()
 		)
@@ -602,6 +616,7 @@ func _begin_contest(by_red: bool, kind: String = RouteTags.SUB_ARM, carry: float
 		pools[1],
 		kind
 	)
+	contest.guided = practice and coach != null and coach.lesson != PracticeCoach.FREE
 	contest.begin(false if by_red else not train_submission_defense, carry)
 
 
@@ -751,15 +766,15 @@ func _update_hud() -> void:
 		stamina_hud.visible = not in_intro
 		stamina_hud.refresh(state_machine.stamina_a, state_machine.stamina_b)
 	if scoreboard != null:
-		scoreboard.visible = not in_intro
+		scoreboard.visible = not in_intro and not practice
 		scoreboard.refresh(bout)
 	if ibjjf_scoreboard != null:
-		ibjjf_scoreboard.visible = not in_intro
+		ibjjf_scoreboard.visible = not in_intro and not practice
 		ibjjf_scoreboard.refresh(bout, get_physics_process_delta_time())
 	if adcc_scoreboard != null:
-		adcc_scoreboard.visible = not in_intro
+		adcc_scoreboard.visible = not in_intro and not practice
 		adcc_scoreboard.refresh(bout, get_physics_process_delta_time())
-	if corner_advice_hud != null:
+	if corner_advice_hud != null and not practice:
 		corner_advice_hud.refresh(bout)
 
 
@@ -846,6 +861,9 @@ func _finish_submission() -> void:
 
 func restart_bout() -> void:
 	## Start menu "Restart": a new bout from round 1 with fresh stamina.
+	if coach != null:
+		coach.select(coach.lesson)
+		return
 	reset_bout()
 	if bout != null:
 		bout.reset()
@@ -985,9 +1003,11 @@ func _award_caf_points() -> void:
 func _setup_red_fighter() -> void:
 	var athlete: RosterAthlete = AthleteRoster.by_id(red_athlete_id) if not red_athlete_id.is_empty() else null
 	if athlete == null:
-		fighter_b.setup(Color(0.82, 0.22, 0.22), RED_CHARACTER)
+		fighter_b.setup(Color(0.82, 0.22, 0.22), RED_CHARACTER, EventKits.dress({}, ruleset, true))
 		return
-	fighter_b.setup(Color(0.82, 0.22, 0.22), AthleteAssets.character(athlete), AthleteAssets.appearance(athlete))
+	fighter_b.setup(
+		Color(0.82, 0.22, 0.22), AthleteAssets.character(athlete), EventKits.dress(AthleteAssets.appearance(athlete), ruleset, true)
+	)
 	var profile: CafProfile = athlete.to_profile()
 	if not AthleteAssets.has_model(athlete.id):
 		profile.apply_to(fighter_b)  # generic body: the athlete's height and build

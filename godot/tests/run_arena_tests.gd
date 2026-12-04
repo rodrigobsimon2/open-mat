@@ -40,6 +40,7 @@ func _run() -> void:
 	_test_grappling_stamina_limits()
 	_test_controller_only_bindings()
 	_test_empty_stadium()
+	_test_practice_controls()
 	_test_real_camera_framing()
 	_arena.free()
 	print("Godot arena tests: %d passed, %d failed" % [_passed, _failures])
@@ -227,7 +228,7 @@ func _test_defense_paths() -> void:
 	_arena._trigger_action("takedown")
 	_arena._defend_active_transition()
 	_expect(_arena.active_clip == "MC101_00", "takedown defense plays sprawl")
-	_arena._on_fighter_a_clip_finished("MD100_00_A")
+	_arena._on_fighter_a_clip_finished("61200_00_A")
 	_expect(_arena.is_transitioning, "interrupted takedown cannot finish sprawl")
 	_complete_route("MC101_00", "GROUND_SPRAWLNORMAL")
 	_reset_position("GROUND_SIDECTRL")
@@ -256,7 +257,7 @@ func _test_walking_gesture() -> void:
 
 
 func _test_shot_range() -> void:
-	## Double leg (MD100) starts from 1.80 m; collar tie still needs clinch range.
+	## Double leg (61200) starts from 1.80 m; collar tie still needs clinch range.
 	_reset_position("NEUTRAL")
 	_arena.fighter_b.position = Vector3(0.0, 0.0, 0.6)
 	var distance: float = _arena._fighter_distance_m()
@@ -264,8 +265,8 @@ func _test_shot_range() -> void:
 	_arena._trigger_action("minor")
 	_expect(not _arena.is_transitioning, "collar tie rejected outside clinch range")
 	_arena._trigger_action("takedown")
-	_expect(_arena.is_transitioning and _arena.active_clip == "MD100_00", "double leg shot accepted at %.2f m" % distance)
-	_complete_route("MD100_00", "GROUND_SIDECTRL")
+	_expect(_arena.is_transitioning and _arena.active_clip == "61200_00", "double leg shot accepted at %.2f m" % distance)
+	_complete_route("61200_00", "GROUND_OPENGUARDCLINCH")
 
 
 func _test_planar_alignment() -> void:
@@ -466,8 +467,9 @@ func _test_submission_controller_and_training() -> void:
 	_arena.train_submission_defense = true
 	_enter_submission_hold()
 	_arena._advance_submission(0.1)
-	_expect(not _arena.contest.player_is_attacker, "defense training assigns player to red arc")
-	_expect("RED" in _arena.submission_hud.instructions.text, "training role visible")
+	_expect(not _arena.contest.player_is_attacker, "defense training gives the player the defending arc")
+	_expect("DEFENDING" in _arena.submission_hud.instructions.text, "training role visible")
+	_expect("YOU: RED" not in _arena.submission_hud.instructions.text, "the player's arc is called blue, as drawn")
 	_arena.train_submission_defense = false
 
 
@@ -543,3 +545,108 @@ func _test_rejected_turtle_side() -> void:
 	_arena._trigger_action("minor", Vector2.LEFT)
 	_expect(_arena.turtle_side.side == 1, "rejected left release cannot change persistent side")
 	_expect(not _arena.is_transitioning and _arena.fighter_a.current_clip() == "HM000_00_A", "rejected release preserves current pose")
+
+func _test_practice_controls() -> void:
+	var coach: PracticeCoach = PracticeCoach.new()
+	coach.arena = _arena
+	coach.save_path = ""
+	_arena.add_child(coach)
+	_expect(coach.lesson == PracticeCoach.WALK, "practice starts with movement")
+	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_RIGHT))
+	_expect(coach.lesson == PracticeCoach.GRIP, "D-pad right advances to grip drill")
+	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_LEFT))
+	_expect(coach.lesson == PracticeCoach.WALK, "D-pad left goes back a lesson")
+	coach.mark_done(PracticeCoach.WALK)
+	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
+	_expect(coach.list_open and coach.get_tree().paused, "D-pad down opens the paused lesson list")
+	_expect(coach.list_box.get_child(0).text.begins_with("✓"), "completed lessons carry a check mark")
+	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
+	coach._unhandled_input(_pad(JOY_BUTTON_A))
+	_expect(not coach.list_open and not coach.get_tree().paused and coach.lesson == PracticeCoach.GRIP, "✕ starts the chosen lesson")
+	_set_test_action("submission_square")
+	_arena._poll_controls(0.016)
+	_expect(_arena.pending_state == "CLINCH_L_SCT", "square starts grip without a modifier")
+	_set_test_action("submission_square", false)
+	_arena._enter_idle_state("CLINCH_L_SCT")
+	coach._physics_process(0.016)
+	_expect(coach.complete, "coach recognizes completed grip")
+	coach.select(PracticeCoach.SHOT)
+	_set_test_action("submission_triangle")
+	_arena._poll_controls(0.016)
+	_set_test_action("submission_triangle", false)
+	_expect(not _arena.is_transitioning, "△ alone no longer shoots")
+	_arena._trigger_action("takedown")
+	_expect(_arena.active_clip == "61200_00", "the shot plays the standing double leg")
+	_complete_route("61200_00", "GROUND_OPENGUARDCLINCH")
+	coach._physics_process(0.016)
+	_expect(coach.complete, "double leg lands and completes drill")
+	coach.select(PracticeCoach.EXIT)
+	_set_test_action("submission_circle")
+	_arena._poll_controls(0.016)
+	_set_test_action("submission_circle", false)
+	_expect(_arena.pending_state == "NEUTRAL", "circle breaks collar tie")
+	coach.select(PracticeCoach.BLOCK)
+	coach._physics_process(2.1)
+	_expect(_arena.is_transitioning and _arena.transition_by_red, "partner shoots in defense drill")
+	_arena.transition_frames = 5
+	_set_test_action("grapple_block")
+	_arena._poll_controls(0.016)
+	_set_test_action("grapple_block", false)
+	coach._physics_process(0.016)
+	_expect(coach.complete, "timed defense completes drill")
+	coach.select(PracticeCoach.SUBMIT)
+	_expect(_arena.state_machine.current_state == "GROUND_SIDECTRL" and not coach.complete, "submission lesson resets to side control")
+	_set_test_action("submission_cross")
+	_arena._poll_controls(0.016)
+	_set_test_action("submission_cross", false)
+	_expect(_arena.pending_state == "SUBMIT_KIMURA_SIDE", "cross attacks from side control")
+	_test_advanced_lessons(coach)
+	coach.free()
+
+func _pad(button: JoyButton) -> InputEventJoypadButton:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.pressed = true
+	event.button_index = button
+	return event
+
+
+func _test_advanced_lessons(coach: PracticeCoach) -> void:
+	coach.select(PracticeCoach.CHOOSE)
+	_arena._trigger_action("sub")
+	coach._physics_process(0.016)
+	_expect(not coach.complete and coach.choose_step == 0, "the wrong finish does not count")
+	coach._physics_process(1.7)
+	_expect(_arena.state_machine.current_state == "GROUND_MOUNT", "a wrong pick resets to mount")
+	for slot: String in ["sub_alt", "sub"]:
+		_arena._trigger_action(slot)
+		coach._physics_process(0.016)
+		if not coach.complete:
+			coach._physics_process(1.7)
+	_expect(coach.complete, "armbar then arm triangle completes the choice drill")
+	for drill: Array in [
+		[PracticeCoach.PULL, ["pull"]],
+		[PracticeCoach.BACK, ["minor", "cmd1008"]],
+		[PracticeCoach.SWEEP, ["minor"]],
+		[PracticeCoach.RECOVER, ["cmd1006"]],
+		[PracticeCoach.CHAIN, ["sub", "sub_fourth"]],
+	]:
+		coach.select(drill[0])
+		for slot: String in drill[1]:
+			_arena._trigger_action(slot)
+			_expect(_arena.is_transitioning, "%s starts %s" % [coach.TITLES[coach.lesson], slot])
+			var length: float = _arena.fighter_a.anim_player.current_animation_length + 0.01
+			_arena.fighter_b.advance_pose(length)
+			_arena.fighter_a.advance_pose(length)
+			coach._physics_process(0.016)
+		_expect(coach.complete, "%s recognizes the completed route" % coach.TITLES[coach.lesson])
+	coach.select(PracticeCoach.STANDING_LEG)
+	_arena._apply_footwork_motion(Vector2.DOWN, 0.2)
+	_arena._trigger_action("sub_alt")
+	_expect(_arena.pending_state == "SUBMIT_INSIDE_HEELHOOK", "standing leg lesson reaches rolling entry")
+	coach.select(PracticeCoach.POSTURE)
+	coach._physics_process(2.1)
+	_expect(_arena.transition_by_red and _arena.pending_state == "GROUND_OPENGUARD", "partner tries to posture up")
+	_arena.transition_frames = 5
+	_arena._defend_active_transition()
+	coach._physics_process(0.016)
+	_expect(coach.complete and _arena.blue_track == "B", "denying posture keeps bottom closed guard")

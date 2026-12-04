@@ -5,7 +5,7 @@ extends SceneTree
 ## Run: godot --headless --path godot -s tests/run_traits_tests.gd
 
 const PROFILE_PATH: String = "user://open_mat/test_traits_fighter.json"
-const BALANCE_BOUTS: int = 6
+const BALANCE_BOUTS: int = 10
 
 var _passed: int = 0
 var _failures: int = 0
@@ -370,7 +370,7 @@ func _test_archetype_balance() -> void:
 	## Every style beats the field 35-65% of the time at the same overall,
 	## about 45% of bouts end by submission and the rest on close points
 	## (operator 01/12/2026). Fixed seeds, BALANCE_BOUTS per pairing and corner
-	## (60 bouts per style: about ±6% of noise; tools/sim_matchups.gd for more).
+	## (100 bouts per style: about ±5% of noise; tools/sim_matchups.gd for more).
 	var ids: PackedStringArray = CafArchetype.ids()
 	var won: Dictionary = {}
 	var subs: int = 0

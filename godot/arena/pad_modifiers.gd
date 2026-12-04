@@ -4,6 +4,14 @@ extends RefCounted
 ## Example: if PadModifiers.r1_held(): arena._trigger_action("r1", rs)
 
 
+const QUICK_MOVES: Dictionary[String, String] = {
+	"submission_square": "minor",
+	"submission_triangle": "",
+	"submission_cross": "sub",
+	"submission_circle": "escape",
+}
+
+
 static func l1_held() -> bool:
 	return Input.is_action_pressed("grapple_major_mod") or _button_on_any_pad(JOY_BUTTON_LEFT_SHOULDER)
 
@@ -13,6 +21,8 @@ static func r1_held() -> bool:
 
 
 static func l2_held() -> bool:
+	if Input.is_action_pressed("grapple_takedown_mod"):
+		return true
 	for dev: int in Input.get_connected_joypads():
 		var trig: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_LEFT)
 		# Ignore uninitialized resting value -1.0; require an intentional pull > 0.55.
@@ -41,14 +51,17 @@ static func stick(axis_x: JoyAxis, axis_y: JoyAxis) -> Vector2:
 	return Vector2.ZERO
 
 
-static func submission_slot(held: Array[bool]) -> String:
+static func submission_slot(held: Array[bool], quick_moves: bool = false) -> String:
 	## L1 + a newly pressed face button picks one submission slot; held buttons do not repeat.
 	var actions: PackedStringArray = ["submission_cross", "submission_triangle", "submission_circle", "submission_square"]
 	var slots: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth"]
 	var selected: String = ""
 	for index: int in range(actions.size()):
 		var pressed: bool = Input.is_action_pressed(actions[index])
-		if pressed and not held[index] and l1_held() and selected == "":
-			selected = slots[index]
+		if pressed and not held[index] and selected == "":
+			if l1_held():
+				selected = slots[index]
+			elif quick_moves:
+				selected = QUICK_MOVES[actions[index]]
 		held[index] = pressed
 	return selected

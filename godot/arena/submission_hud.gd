@@ -13,7 +13,7 @@ var model: SubmissionOctagon
 var player_attacks: bool = true
 var status: Label
 var progress: ProgressBar
-var instructions: Label
+var instructions: RichTextLabel
 var title: Label
 var state_tag: Label
 
@@ -48,9 +48,10 @@ func configure(octagon: SubmissionOctagon) -> void:
 	status.position = Vector2(18.0, HEADER_HEIGHT + 4.0)
 	status.size = Vector2(304.0, 24.0)
 	add_child(status)
-	instructions = BroadcastStyle.label("", 16, Color.WHITE)
-	instructions.position = Vector2(14.0, 356.0)
-	instructions.size = Vector2(312.0, 76.0)
+	instructions = PadGlyphs.rich("", 15, Color.WHITE, BroadcastStyle.font(false))
+	instructions.fit_content = false
+	instructions.position = Vector2(14.0, 354.0)
+	instructions.size = Vector2(312.0, 84.0)
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(instructions)
 	progress = ProgressBar.new()  # value holder for tests; drawn by _draw_meter
@@ -71,9 +72,17 @@ func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> 
 		"STAGE %02d/19  ·  CONTACT %.0f%%"
 		% [model.linear_stage_index(), model.overlap_fraction() * 100.0]
 	)
-	instructions.text = (
-		"%s\nL3 RELEASE  ·  START MENU"
-		% ("YOU: BLUE  ·  RS TO CHASE" if attacking else "YOU: RED  ·  RS TO ESCAPE")
+	# The player's arc is always drawn blue (_draw swaps the colours).
+	(
+		PadGlyphs
+		. set_text(
+			instructions,
+			(
+				"YOU: BLUE ARC, ATTACKING\nRS  Full push catches Red's arc, a light push stays on it.\nL3  Release"
+				if attacking
+				else "YOU: BLUE ARC, DEFENDING\nRS  Steer away from Red's arc. Full push runs, light push adjusts."
+			)
+		)
 	)
 	progress.value = model.meter + 100.0
 	queue_redraw()

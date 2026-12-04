@@ -141,20 +141,10 @@ func close() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_echo() and not (event is InputEventKey or event is InputEventJoypadButton):
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
 		return
 	var handled: bool = true
-	if event is InputEventKey and event.pressed and (
-		(event as InputEventKey).unicode >= 32 or (event as InputEventKey).keycode == KEY_BACKSPACE
-	):
-		# A physical keyboard still types directly.
-		var key: InputEventKey = event
-		if key.keycode == KEY_BACKSPACE:
-			press("DEL")
-		else:
-			_type(char(key.unicode))
-			_refresh()
-	elif event.is_action_pressed(&"ui_up", true):
+	if event.is_action_pressed(&"ui_up", true):
 		move(Vector2i(0, -1))
 	elif event.is_action_pressed(&"ui_down", true):
 		move(Vector2i(0, 1))

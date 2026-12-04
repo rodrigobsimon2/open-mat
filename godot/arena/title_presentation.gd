@@ -3,7 +3,8 @@ extends Control
 ## NBA 2K-style startup presentation, main menu, and loading screen for Open Mat 26.
 ## Sequence (controller-only, DualSense):
 ## 1. EVENTS_DISCLAIMER: featured grappling organization logos with transparent
-##    backgrounds (UFC BJJ, ADCC, IBJJF, ONE Championship) + legal disclaimer;
+##    backgrounds (UFC BJJ, ADCC, IBJJF) + legal disclaimer. ONE Championship
+##    left the game on 03/12/2026 (operator: "já temos 3 eventos incríveis");
 ## 2. STUDIO_LOGO: transparent Open Mat project splash logo with smooth fade & scale;
 ## 3. PRESS_START: Open Mat 26 cover art with smooth crossfade and pulsing prompt;
 ## 4. MAIN_MENU: NBA 2K-style blade menu sliding & fading over the cover art;
@@ -19,19 +20,16 @@ const COVER_SCREEN_PATH: String = PRESENTATION_DIR + "open-mat-26-presentation-s
 const UFC_BJJ_LOGO_PATH: String = PRESENTATION_DIR + "ufc-bjj-logo.png"
 const ADCC_LOGO_PATH: String = PRESENTATION_DIR + "adcc-logo.png"
 const IBJJF_LOGO_PATH: String = PRESENTATION_DIR + "ibjjf-logo.svg"
-const ONE_LOGO_PATH: String = PRESENTATION_DIR + "one-championship-logo.png"
 
 const EVENT_LOGOS: PackedStringArray = [
 	UFC_BJJ_LOGO_PATH,
 	ADCC_LOGO_PATH,
 	IBJJF_LOGO_PATH,
-	ONE_LOGO_PATH,
 ]
 const EVENT_TITLES: PackedStringArray = [
 	"UFC BJJ",
 	"ADCC SUBMISSION FIGHTING",
 	"IBJJF NO-GI",
-	"ONE SUBMISSION GRAPPLING",
 ]
 ## Operator, 28/11/2026: only four entries; CAREER MODE joined on 29/11/2026
 ## with the career specs. EVENTS SHOWCASE picks the event (EventShowcase) and
@@ -41,25 +39,27 @@ const MENU_ITEMS: PackedStringArray = [
 	"EVENTS SHOWCASE",
 	"CAREER MODE",
 	"CREATE A FIGHTER",
+	"LEARN TO PLAY",
 	"QUIT GAME",
 ]
 const MENU_EVENTS: int = 0
 const MENU_CAREER: int = 1
 const MENU_CREATE: int = 2
-const MENU_QUIT: int = 3
+const MENU_LEARN: int = 3
+const MENU_QUIT: int = 4
 const ORG_LOGOS: Dictionary = {
-	"UFC BJJ": UFC_BJJ_LOGO_PATH, "ADCC": ADCC_LOGO_PATH, "IBJJF": IBJJF_LOGO_PATH, "ONE": ONE_LOGO_PATH
+	"UFC BJJ": UFC_BJJ_LOGO_PATH, "ADCC": ADCC_LOGO_PATH, "IBJJF": IBJJF_LOGO_PATH
 }
 const DISCLAIMER_TEXT: String = (
 	"All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting "
-	+ "World Federation, International Brazilian Jiu-Jitsu Federation (IBJJF), and ONE Championship "
+	+ "World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) "
 	+ "— are registered trademarks of their respective owners.\n"
 	+ "Open Mat is a personal, non-commercial, non-profit project created strictly for educational "
 	+ "and research purposes. It is not affiliated with, endorsed by, or sponsored by any "
 	+ "featured organization."
 )
 const LOADING_TIPS: PackedStringArray = [
-	"TIP: Shoot with L2 + RS, sprawl with R2, and attack submissions with L1 + ✕ / △ / ○ / □.",
+	"TIP: Tap □ for a grip, L2 + RS ↑ for a double leg, ✕ for a submission. Squeeze R2 as Red attacks.",
 	"TIP: Pace explosive transitions — eroding your stamina cap makes submission defense harder.",
 	"TIP: Between rounds, check your corner report for strengths and controller adjustments.",
 ]
@@ -382,7 +382,10 @@ func _build_main_menu_layer() -> void:
 	shade_style.border_color = BroadcastStyle.RED  # cyan is only the focus
 	shade.add_theme_stylebox_override("panel", shade_style)
 	main_menu_layer.add_child(shade)
-	_build_menu_buttons()
+	var stack: VBoxContainer = _build_menu_buttons()
+	# The box follows the list: a new menu entry grows it (operator 03/12/2026).
+	stack.resized.connect(func() -> void: shade.size.y = stack.size.y + 56.0)
+	shade.size.y = stack.get_combined_minimum_size().y + 56.0
 	var footer: BroadcastPanel = _make_bar(
 		"▲▼ LS  NAVIGATE      ✕  SELECT      ○  TITLE SCREEN      R3  NEXT TRACK",
 		900.0,
@@ -392,7 +395,7 @@ func _build_main_menu_layer() -> void:
 	main_menu_layer.add_child(footer)
 
 
-func _build_menu_buttons() -> void:
+func _build_menu_buttons() -> VBoxContainer:
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.position = Vector2(88.0, MENU_TOP)
 	stack.add_theme_constant_override("separation", 14)
@@ -406,6 +409,7 @@ func _build_menu_buttons() -> void:
 		button.pressed.connect(choose.bind(index))
 		stack.add_child(button)
 		buttons.append(button)
+	return stack
 
 
 static func _style_menu_button(button: Button) -> void:
@@ -472,6 +476,8 @@ func choose(index: int) -> GrapplingArena:
 			open_career()
 		MENU_CREATE:
 			open_create_a_fighter()
+		MENU_LEARN:
+			return launch_bout("ufc_bjj", false, true)
 		MENU_QUIT:
 			get_tree().quit()
 	return null
@@ -563,13 +569,16 @@ func _refresh_matchup() -> void:
 		loading_names_label.text = "%s     VS     %s" % [RED_CORNER_LABEL, blue]
 
 
-func launch_bout(selected_ruleset: String, defense_drill: bool) -> GrapplingArena:
+func launch_bout(selected_ruleset: String, defense_drill: bool, practice: bool = false) -> GrapplingArena:
 	var packed: PackedScene = load(ARENA_SCENE_PATH) as PackedScene
 	var arena: GrapplingArena = packed.instantiate() as GrapplingArena
 	arena.ruleset = selected_ruleset
 	arena.train_submission_defense = defense_drill
-	arena.play_pre_fight_intro = true
-	arena.caf_profile = CafProfile.load_saved()
+	arena.practice = practice
+	arena.opponent_ai = not practice
+	arena.play_pre_fight_intro = not practice
+	if not practice:
+		arena.caf_profile = CafProfile.load_saved()
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())
 	if soundtrack != null:
 		soundtrack.fade_out()
@@ -577,7 +586,8 @@ func launch_bout(selected_ruleset: String, defense_drill: bool) -> GrapplingAren
 		get_tree().root.add_child(arena)
 		get_tree().current_scene = arena
 	# EVENTS SHOWCASE: back to the main menu once the post-fight scene ends.
-	ShowcaseBoutExit.install(arena)
+	if not practice:
+		ShowcaseBoutExit.install(arena)
 	queue_free()
 	return arena
 

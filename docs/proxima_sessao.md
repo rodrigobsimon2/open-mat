@@ -1,3 +1,15 @@
+# Retomada — Learn to Play, queda e finalização (03/12/2026)
+
+Abrir Learn to Play e validar no DualSense: o cartão compacto no canto superior
+direito, ◀ ▶ entre aulas e ▼ para a lista com ✓; a double leg com L2 + RS ↑
+(clip `61200`, os dois começam em pé); a aula de norte-sul; e a disputa de
+finalização, que agora depende da inclinação do RS, dos atributos e da estamina.
+Conferir se finalizar e escapar ficaram possíveis sem ficarem fáceis contra uma
+CPU melhor. Em pé, o RS só dispara a queda. [Mapa de controles](controles.md),
+[ajuste do cursor](finalizacoes.md#velocidade-e-ajuste-do-cursor-adaptação-de-03122026).
+
+---
+
 # Retomada — camp e semana de competição
 
 A agenda de competição tem três blocos de atividades e uma quarta entrada para

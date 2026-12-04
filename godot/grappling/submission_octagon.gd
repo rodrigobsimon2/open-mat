@@ -70,6 +70,14 @@ const REGAIN_MAX: float = 0.21  ## N417[1]
 const REGAIN_RAMP_FRAMES: float = 40.0  ## N417[2]
 const REGAIN_BASE: float = 1.0  ## N405[1] (param 0x294)
 const REGAIN_LEVEL: float = 0.012  ## N405[3] (param 0x296)
+## Playable feel (operator 03/12/2026, "balanço entre velocidade e ajuste, tipo
+## arremesso no NBA 2K"): stick tilt sets the bar speed, so a full push chases
+## and a light push fine-tunes; the player's own ratings and stamina pull the
+## bar a little toward (attack) or away from (defense) the other arc.
+const FEEL_DEADZONE: float = 0.3
+const FEEL_FULL_TILT: float = 0.95
+const FEEL_MIN_SPEED: float = 0.4
+const ASSIST_MAX_DEG: float = 0.6  ## per frame at level 100 and full stamina
 const DIR_NEGATIVE: int = 0
 const DIR_POSITIVE: int = 1
 const DIR_NONE: int = 3
@@ -89,6 +97,9 @@ var defender_level: float = 50.0
 var technique_rank: float = 1.0
 ## Operator adaptations on (tip contact, depth-scaled slowdown); see header.
 var player_feel: bool = false
+## Degrees per frame the player's bar is pulled while the arcs touch (player_feel).
+var attacker_assist: float = 0.0
+var defender_assist: float = 0.0
 var attack_total: float = 0.0
 var defense_total: float = 0.0
 var _attacker: BarMotion = BarMotion.new()
@@ -139,7 +150,10 @@ func start(
 
 
 static func start_attack_width(
-	attacker_ratio: float, defender_ratio: float, attack_level: float, defense_level: float,
+	attacker_ratio: float,
+	defender_ratio: float,
+	attack_level: float,
+	defense_level: float,
 	rank: float = 1.0
 ) -> float:
 	## 0x82cf4810: N425 terms, clamped to [80, 130] degrees.
@@ -184,31 +198,71 @@ func step(attacker_stick: Vector2, defender_stick: Vector2, delta_seconds: float
 
 func _tick(attacker_stick: Vector2, defender_stick: Vector2) -> void:
 	_elapsed_frames += 1.0
-	var shrink: float = SHRINK_DEG_PER_FRAME if defender_stamina > 0.0 else SHRINK_EMPTY_DEG_PER_FRAME
+	var shrink: float = (
+		SHRINK_DEG_PER_FRAME if defender_stamina > 0.0 else SHRINK_EMPTY_DEG_PER_FRAME
+	)
 	attacker_bar_width_deg = maxf(MIN_ATTACK_WIDTH_DEG, attacker_bar_width_deg - shrink)
+	var deadzone: float = FEEL_DEADZONE if player_feel else STICK_DEADZONE
 	attacker_angle_deg = _move_bar(
-		_attacker, attacker_angle_deg, attacker_stick, attacker_speed(), attacker_accel_frames(),
-		ATTACK_ACCEL_FRAMES
+		_attacker,
+		attacker_angle_deg,
+		attacker_stick,
+		attacker_speed() * tilt_scale(attacker_stick),
+		attacker_accel_frames(),
+		ATTACK_ACCEL_FRAMES,
+		deadzone
 	)
 	_slow = _caught_slow()
 	defender_angle_deg = _move_bar(
-		_defender, defender_angle_deg, defender_stick, defender_speed(), DEFEND_ACCEL_FRAMES,
-		DEFEND_ACCEL_FRAMES
+		_defender,
+		defender_angle_deg,
+		defender_stick,
+		defender_speed() * tilt_scale(defender_stick),
+		DEFEND_ACCEL_FRAMES,
+		DEFEND_ACCEL_FRAMES,
+		deadzone
 	)
+	if player_feel and overlap_fraction() > 0.0:
+		var gap: float = wrapf(defender_angle_deg - attacker_angle_deg, -180.0, 180.0)
+		attacker_angle_deg = fposmod(
+			attacker_angle_deg + clampf(gap, -attacker_assist, attacker_assist), 360.0
+		)
+		defender_angle_deg = fposmod(
+			defender_angle_deg + (defender_assist if gap >= 0.0 else -defender_assist), 360.0
+		)
 	_accumulate(overlap_fraction())
 	meter = clampf(float(int(attack_total - defense_total)), -METER_LIMIT, METER_LIMIT)
 	if absf(meter) >= METER_LIMIT:
 		active = false
 
 
+func tilt_scale(stick: Vector2) -> float:
+	## Speed share for this stick tilt; 1.0 outside the playable feel.
+	## Example: tilt_scale(Vector2(0.5, 0)) -> 0.59 with player_feel.
+	if not player_feel:
+		return 1.0
+	var tilt: float = clampf(inverse_lerp(FEEL_DEADZONE, FEEL_FULL_TILT, stick.length()), 0.0, 1.0)
+	return lerpf(FEEL_MIN_SPEED, 1.0, tilt)
+
+
+static func assist_for(level: float, stamina_ratio: float) -> float:
+	## Player aim help per frame. Example: assist_for(100.0, 1.0) -> 0.6.
+	return ASSIST_MAX_DEG * clampf(level / 100.0, 0.0, 1.0) * clampf(stamina_ratio, 0.0, 1.0)
+
+
 func attacker_speed() -> float:
 	## 0x82cf5b58: degrees per frame; a wide arc moves slower.
 	var wide: float = clampf(
-		(attacker_bar_width_deg - MIN_START_WIDTH_DEG) / (MAX_ATTACK_WIDTH_DEG - MIN_START_WIDTH_DEG),
-		0.0, 1.0
+		(
+			(attacker_bar_width_deg - MIN_START_WIDTH_DEG)
+			/ (MAX_ATTACK_WIDTH_DEG - MIN_START_WIDTH_DEG)
+		),
+		0.0,
+		1.0
 	)
 	return (
-		ATTACK_SPEED_BASE + attacker_stamina * ATTACK_SPEED_STAMINA
+		ATTACK_SPEED_BASE
+		+ attacker_stamina * ATTACK_SPEED_STAMINA
 		+ attacker_level * ATTACK_SPEED_LEVEL
 		+ lerpf(ATTACK_SPEED_NARROW, ATTACK_SPEED_WIDE, wide)
 	)
@@ -218,7 +272,8 @@ func attacker_accel_frames() -> float:
 	## 0x82cf55f0: reversal sluggishness grows with the arc (0 = instant).
 	var frames: float = (
 		(attacker_bar_width_deg - ATTACK_ACCEL_MIN_WIDTH)
-		/ (MAX_ATTACK_WIDTH_DEG - ATTACK_ACCEL_MIN_WIDTH) * ATTACK_ACCEL_FRAMES
+		/ (MAX_ATTACK_WIDTH_DEG - ATTACK_ACCEL_MIN_WIDTH)
+		* ATTACK_ACCEL_FRAMES
 	)
 	return frames if frames >= 1.0 else 0.0
 
@@ -226,8 +281,10 @@ func attacker_accel_frames() -> float:
 func defender_speed() -> float:
 	## 0x82cf7bd8: fresher and better defenders move faster; caught, much slower.
 	var speed: float = (
-		DEFEND_SPEED_BASE + defender_stamina * DEFEND_SPEED_STAMINA
-		+ defender_level * DEFEND_SPEED_LEVEL + _slow
+		DEFEND_SPEED_BASE
+		+ defender_stamina * DEFEND_SPEED_STAMINA
+		+ defender_level * DEFEND_SPEED_LEVEL
+		+ _slow
 	)
 	return maxf(0.0, speed)
 
@@ -238,7 +295,8 @@ func _caught_slow() -> float:
 		_caught_frames = 0.0
 		return 0.0
 	var slow: float = (
-		CAUGHT_SLOW + (attacker_level - defender_level) * CAUGHT_SLOW_LEVEL_GAP
+		CAUGHT_SLOW
+		+ (attacker_level - defender_level) * CAUGHT_SLOW_LEVEL_GAP
 		+ CAUGHT_SLOW_RANK * technique_rank
 	)
 	if player_feel:
@@ -267,8 +325,12 @@ func _accumulate(fraction: float) -> void:
 	## 0x82cf7898 while the arcs overlap, 0x82cf79f8 while they are apart.
 	if fraction > 0.0:
 		_free_frames = 0.0
-		var gain: float = overlap_gain(fraction) if player_feel else GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction
-		var elapsed: float = _elapsed_frames * GAIN_PER_ELAPSED_FRAME * (fraction if player_feel else 1.0)
+		var gain: float = (
+			overlap_gain(fraction) if player_feel else GAIN_MIN + (GAIN_MAX - GAIN_MIN) * fraction
+		)
+		var elapsed: float = (
+			_elapsed_frames * GAIN_PER_ELAPSED_FRAME * (fraction if player_feel else 1.0)
+		)
 		attack_total += GAIN_BASE * gain + elapsed + attacker_level * GAIN_LEVEL * gain
 		return
 	var regain: float = REGAIN_MIN + (REGAIN_MAX - REGAIN_MIN) * (_free_frames / REGAIN_RAMP_FRAMES)
@@ -277,16 +339,23 @@ func _accumulate(fraction: float) -> void:
 
 
 static func _move_bar(
-	bar: BarMotion, angle: float, stick: Vector2, speed: float, accel_frames: float,
-	snap_frames: float
+	bar: BarMotion,
+	angle: float,
+	stick: Vector2,
+	speed: float,
+	accel_frames: float,
+	snap_frames: float,
+	deadzone: float = STICK_DEADZONE
 ) -> float:
 	## 0x82cf55f0 / 0x82cf58c0: chase the stick angle; reversing decelerates over
 	## `accel_frames`; after `snap_frames` in one direction the bar may overshoot.
 	var target: float = fposmod(rad_to_deg(atan2(stick.y, stick.x)), 360.0)
 	var offset: float = wrapf(target - angle, -180.0, 180.0)
 	var step: float = speed / accel_frames if accel_frames > 0.0 else INF
-	if stick.length() + 0.000001 < STICK_DEADZONE:
-		bar.velocity = 0.0 if absf(bar.velocity) <= step else bar.velocity - signf(bar.velocity) * step
+	if stick.length() + 0.000001 < deadzone:
+		bar.velocity = (
+			0.0 if absf(bar.velocity) <= step else bar.velocity - signf(bar.velocity) * step
+		)
 	elif offset > 0.0:
 		var keep: bool = accel_frames == 0.0 or bar.direction == DIR_POSITIVE
 		bar.velocity = speed if keep else bar.velocity + step
@@ -294,10 +363,18 @@ static func _move_bar(
 		var keep_back: bool = accel_frames == 0.0 or bar.direction == DIR_NEGATIVE
 		bar.velocity = -speed if keep_back else bar.velocity - step
 	var previous: int = bar.direction
-	bar.direction = DIR_NONE if bar.velocity == 0.0 else (DIR_POSITIVE if bar.velocity > 0.0 else DIR_NEGATIVE)
-	bar.same_direction_frames = bar.same_direction_frames + 1.0 if previous == bar.direction else 0.0
-	var may_snap: bool = accel_frames == 0.0 or bar.direction == DIR_NONE or bar.same_direction_frames <= snap_frames
-	var overshoots: bool = (offset > 0.0 and offset < bar.velocity) or (offset < 0.0 and bar.velocity < offset)
+	bar.direction = (
+		DIR_NONE if bar.velocity == 0.0 else (DIR_POSITIVE if bar.velocity > 0.0 else DIR_NEGATIVE)
+	)
+	bar.same_direction_frames = (
+		bar.same_direction_frames + 1.0 if previous == bar.direction else 0.0
+	)
+	var may_snap: bool = (
+		accel_frames == 0.0 or bar.direction == DIR_NONE or bar.same_direction_frames <= snap_frames
+	)
+	var overshoots: bool = (
+		(offset > 0.0 and offset < bar.velocity) or (offset < 0.0 and bar.velocity < offset)
+	)
 	if may_snap and overshoots:
 		bar.velocity = 0.0
 		bar.direction = DIR_NONE
@@ -311,7 +388,9 @@ func overlap_fraction() -> float:
 	if smaller_width <= 0.0:
 		return 0.0
 	var distance: float = absf(wrapf(attacker_angle_deg - defender_angle_deg, -180.0, 180.0))
-	var start_deg: float = maxf(-attacker_bar_width_deg * 0.5, distance - defender_bar_width_deg * 0.5)
+	var start_deg: float = maxf(
+		-attacker_bar_width_deg * 0.5, distance - defender_bar_width_deg * 0.5
+	)
 	var finish: float = minf(attacker_bar_width_deg * 0.5, distance + defender_bar_width_deg * 0.5)
 	return clampf((finish - start_deg) / smaller_width, 0.0, 1.0)
 

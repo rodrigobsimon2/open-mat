@@ -33,6 +33,10 @@ static func create(owner_arena: GrapplingArena) -> PauseMenu:
 static func ensure_pad_buttons() -> void:
 	## Godot's default ui_accept/ui_cancel have no joypad buttons: add Cross/A
 	## to confirm and Circle/B to go back, so the menu works on the DualSense.
+	for action: StringName in [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev", &"ui_select"]:
+		for event: InputEvent in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				InputMap.action_erase_event(action, event)
 	_ensure_button(&"ui_accept", JOY_BUTTON_A)
 	_ensure_button(&"ui_cancel", JOY_BUTTON_B)
 

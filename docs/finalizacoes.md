@@ -8,12 +8,38 @@ com octógono, barras de ataque/defesa, progresso, fuga e tapout. O escopo jogá
 
 O jogo é exclusivo para controle. Não há atalhos de teclado.
 
-- L1+X inicia a técnica principal; L1+Triângulo inicia a alternativa quando
+- ✕ inicia a técnica principal com um toque. L1 + ✕ também inicia essa técnica; L1 + △ inicia a alternativa quando
   disponível. Na montada: katagatame e armlock, respectivamente.
-- Após terminar a animação de entrada, use somente RS para
-  levar a barra azul até a vermelha. A sobreposição aumenta a pressão;
-  separação favorece a fuga. A barra azul diminui progressivamente.
-- L3 solta a finalização. Também funciona com estamina zerada.
+- Após terminar a animação de entrada, use somente RS. O arco do jogador é
+  sempre azul, no ataque e na defesa. No ataque, leve o arco azul até o vermelho;
+  a sobreposição aumenta a pressão. Na defesa, afaste o arco azul do vermelho;
+  a separação favorece a fuga. O arco de ataque diminui progressivamente.
+- L3 ou ○ solta voluntariamente a finalização no ataque. Também funciona com estamina zerada.
+
+### Velocidade e ajuste do cursor (adaptação de 03/12/2026)
+
+O operador relatou que não conseguia finalizar nem escapar. Pediu um equilíbrio
+entre a velocidade do cursor e o ajuste fino, como no arremesso do NBA 2K, com
+base no ataque ou na defesa de finalização e na energia. As regras abaixo valem
+apenas para a disputa jogável (`player_feel`). O BoutSim mantém a matemática
+original e a calibração de cerca de 45% de finalizações.
+
+- A inclinação do RS define a velocidade do arco. Abaixo de 0,3 o arco não se
+  move. Com o RS todo inclinado, o arco anda na velocidade cheia; com toque leve,
+  a velocidade cai até 40%. O empurrão completo serve para alcançar o outro arco,
+  e o toque leve para ficar centrado nele.
+- Enquanto os arcos se tocam, o arco do jogador recebe ajuda de mira de até
+  0,6° por quadro. No ataque, ele é puxado para o centro do arco rival; na defesa,
+  é empurrado para longe. A ajuda é proporcional ao atributo de ataque ou de
+  defesa de finalização e à estamina atual.
+- A CPU inclina o RS conforme o próprio nível e a estamina. Na defesa, a
+  inclinação vai de 0,55 a 0,90; no ataque, de 0,65 a 1,0. A CPU também erra a
+  leitura do arco do jogador em até 40° × (1 − QI de luta / 100). Nas aulas do
+  Learn to Play, a CPU empurra 20% mais fraco e erra mais 25°.
+- Resultados de referência (`run_submission_tests.gd`), com o jogador reagindo
+  12 quadros atrasado e atributos 50: com o RS todo inclinado, finaliza e escapa
+  de uma CPU de nível 50. Contra nível 80, o mesmo ataque não finaliza, e a defesa
+  com 75% de inclinação é finalizada.
 - Tapout reproduz a desistência do oponente uma vez e encerra a luta.
   A pose terminal permanece até Menu/Start reiniciar posições e estamina.
   Clips e evidências: [desistencia_animada.md](desistencia_animada.md).

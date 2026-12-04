@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_playable_outcomes()
 	_test_ring_geometry()
 	_test_tip_contact()
+	_test_tilt_and_balance()
 	print("Godot submission tests: %d passed, %d failed" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -157,7 +158,7 @@ func _test_training_opponent() -> void:
 	first.begin()
 	second.begin()
 	_expect(first.opponent_stick(0.1).is_equal_approx(second.opponent_stick(0.1)), "training opponent deterministic")
-	_expect(is_equal_approx(first.opponent_stick(0.1).length(), 1.0), "AI returns unit stick")
+	_expect(is_equal_approx(first.opponent_stick(0.1).length(), first.cpu_tilt()), "AI pushes RS as hard as its rating allows")
 	first.begin(false)
 	first.advance(Vector2.LEFT, 0.1)
 	_expect(first.octagon.defender_angle_deg > SubmissionOctagon.DEFENDER_START_DEG, "defensive training moves the defender towards the stick")
@@ -207,3 +208,42 @@ func _test_playable_outcomes() -> void:
 			break
 	_expect(evade.outcome == "escape", "evasive defensive training can escape")
 	_expect(fresh.reaction_frames() == 5, "ReactSway(4) at fight IQ 80 is 5 frames")
+
+
+func _chase(attack: bool, guided: bool, tilt: float, cpu_level: float) -> String:
+	## A player who reads the other arc 12 frames late, at a fixed RS tilt.
+	var cpu: GrapplingAttributes = GrapplingAttributes.new()
+	cpu.submission_offense = cpu_level
+	cpu.submission_defense = cpu_level
+	cpu.fight_iq = cpu_level
+	var me: GrapplingAttributes = GrapplingAttributes.new()
+	var contest: SubmissionContest = SubmissionContest.new(
+		SubmissionOctagon.new(), me if attack else cpu, cpu if attack else me, StaminaPool.new(), StaminaPool.new()
+	)
+	contest.guided = guided
+	contest.begin(attack)
+	var seen: Array[float] = []
+	var result: String = "active"
+	for _frame: int in range(3600):
+		var model: SubmissionOctagon = contest.octagon
+		seen.append(model.defender_angle_deg if attack else model.attacker_angle_deg + 180.0)
+		if seen.size() > 13:
+			seen.remove_at(0)
+		result = contest.advance(Vector2.from_angle(deg_to_rad(seen[0])) * tilt, 1.0 / 60.0)
+		if result != "active":
+			break
+	return result
+
+
+func _test_tilt_and_balance() -> void:
+	var model: SubmissionOctagon = SubmissionOctagon.new()
+	_expect(model.tilt_scale(Vector2(0.5, 0)) == 1.0, "BoutSim keeps full speed at any tilt")
+	model.player_feel = true
+	_expect(is_equal_approx(model.tilt_scale(Vector2.RIGHT), 1.0), "full tilt chases at full speed")
+	_expect(model.tilt_scale(Vector2(0.5, 0)) < 0.7, "a light push fine-tunes the arc")
+	_expect(SubmissionOctagon.assist_for(100.0, 0.5) < SubmissionOctagon.assist_for(100.0, 1.0), "fatigue weakens the aim help")
+	_expect(_chase(true, false, 1.0, 50.0) == "tapout", "even player can finish an even CPU at full tilt")
+	_expect(_chase(false, false, 1.0, 50.0) == "escape", "even player can escape an even CPU")
+	_expect(_chase(true, false, 1.0, 80.0) == "escape", "a better defender survives the same chase")
+	_expect(_chase(false, false, 0.75, 80.0) == "tapout", "a half-hearted defense loses to a better attacker")
+	_expect(_chase(true, true, 0.75, 50.0) == "tapout", "drills let a lighter push finish")

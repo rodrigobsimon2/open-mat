@@ -120,14 +120,14 @@ def options() -> str:
 
 
 def dpad(lit: str) -> str:
-    """D-pad; `lit` is "", "ud" (up/down arms white), "lr", "left" or "right"."""
+    """D-pad; `lit` is "", "ud" (up/down arms white), "lr", "up", "down", "left" or "right"."""
     arms = {
         "up": "M26 10 H38 V24 L32 30 L26 24 Z",
         "down": "M26 54 H38 V40 L32 34 L26 40 Z",
         "left": "M10 26 V38 H24 L30 32 L24 26 Z",
         "right": "M54 26 V38 H40 L34 32 L40 26 Z",
     }
-    bright = {"ud": ("up", "down"), "lr": ("left", "right"), "left": ("left",), "right": ("right",)}.get(lit, ())
+    bright = {"ud": ("up", "down"), "lr": ("left", "right"), "up": ("up",), "down": ("down",), "left": ("left",), "right": ("right",)}.get(lit, ())
     body = disc()
     for name, path in arms.items():
         fill = INK if name in bright else DIM_ARM
@@ -147,6 +147,8 @@ def glyphs() -> dict[str, str]:
     out["dpad"] = dpad("")
     out["dpad_ud"] = dpad("ud")
     out["dpad_lr"] = dpad("lr")
+    out["dpad_up"] = dpad("up")
+    out["dpad_down"] = dpad("down")
     out["dpad_left"] = dpad("left")
     out["dpad_right"] = dpad("right")
     return out

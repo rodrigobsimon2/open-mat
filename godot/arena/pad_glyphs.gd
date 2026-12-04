@@ -7,7 +7,7 @@ extends RefCounted
 ## turned into inline images here.
 ## Tokens: ✕ ○ □ △, L1 R1 L2 R2, LS RS L3 R3, OPTIONS (START is shown as
 ## OPTIONS, the DualSense has no START), D-PAD, ▲▼ / ↕ (D-pad up / down),
-## ◀▶ / ◀ ▶ (D-pad left / right), ◀ or ▶ alone and an "X" after "+ " ("L1 + X").
+## ◀▶ / ◀ ▶ (D-pad left / right), ▲ ▼ ◀ ▶ alone and an "X" after "+ " ("L1 + X").
 ## Example: PadGlyphs.rich("✕ SELECT    ○ BACK", 18, Color.WHITE)
 
 const DIR: String = "res://assets/ui/pad/"
@@ -16,11 +16,11 @@ const TOKENS: Dictionary = {
 	"L1": "l1", "R1": "r1", "L2": "l2", "R2": "r2",
 	"LS": "ls", "RS": "rs", "L3": "l3", "R3": "r3",
 	"OPTIONS": "options", "START": "options",
-	"D-PAD": "dpad", "▲▼": "dpad_ud", "↕": "dpad_ud", "◀▶": "dpad_lr", "◀ ▶": "dpad_lr", "◀": "dpad_left", "▶": "dpad_right", "X": "cross",
+	"D-PAD": "dpad", "▲▼": "dpad_ud", "↕": "dpad_ud", "◀▶": "dpad_lr", "◀ ▶": "dpad_lr", "▲": "dpad_up", "▼": "dpad_down", "◀": "dpad_left", "▶": "dpad_right", "X": "cross",
 }
 ## Glyph height relative to the text's font size.
 const SCALE: float = 1.3
-const PATTERN: String = "◀ ?▶|[◀▶]|▲▼|↕|[✕○□△]|\\bD-PAD\\b|\\b[LR][123S]\\b|\\bOPTIONS\\b|\\bSTART\\b|(?<=\\+ )X\\b"
+const PATTERN: String = "◀ ?▶|[◀▶]|▲▼|[▲▼]|↕|[✕○□△]|\\bD-PAD\\b|\\b[LR][123S]\\b|\\bOPTIONS\\b|\\bSTART\\b|(?<=\\+ )X\\b"
 
 static var _regex: RegEx = null
 static var _cache: Dictionary = {}

@@ -114,6 +114,7 @@ NAVIGATION_CLIPS: tuple[str, ...] = (
 # of 24/11/2026 was replaced by procedural stance steps).
 SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony", "navigation"})
 PRESETS: dict[str, tuple[str, ...]] = {
+    "double_leg": ("61200_00",),
     "single_leg": SINGLE_LEG_CLIPS,
     "leg_locks": LEG_LOCK_CLIPS,
     "guard_pull": GUARD_PULL_CLIPS,

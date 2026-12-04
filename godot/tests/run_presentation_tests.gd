@@ -164,14 +164,12 @@ func _test_title_presentation() -> void:
 		TitlePresentation.UFC_BJJ_LOGO_PATH,
 		TitlePresentation.ADCC_LOGO_PATH,
 		TitlePresentation.IBJJF_LOGO_PATH,
-		TitlePresentation.ONE_LOGO_PATH,
 	]:
 		_expect(load(path) is Texture2D, "presentation texture loads: " + path)
 	for logo_path: String in [
 		TitlePresentation.OPEN_MAT_LOGO_PATH,
 		TitlePresentation.UFC_BJJ_LOGO_PATH,
 		TitlePresentation.ADCC_LOGO_PATH,
-		TitlePresentation.ONE_LOGO_PATH,
 	]:
 		var tex: Texture2D = load(logo_path) as Texture2D
 		var img: Image = tex.get_image() if tex != null else null
@@ -191,7 +189,7 @@ func _test_title_presentation() -> void:
 		),
 		"boots into event logos + legal disclaimer screen"
 	)
-	_expect(title.event_logo_rects.size() == 4, "all 4 event logos displayed on disclaimer screen")
+	_expect(title.event_logo_rects.size() == 3, "the 3 event logos (UFC BJJ, ADCC, IBJJF) on the disclaimer screen")
 	for panel: PanelContainer in title.disclaimer_screen.find_children("*", "PanelContainer", true, false):
 		_expect((panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a == 0, "opening logos and notice on black")
 	_expect(title.disclaimer_label.get_theme_color("font_color") == Color.WHITE, "readable notice on black")
@@ -229,7 +227,7 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 4, "four main menu options (events, career, create, quit)")
+	_expect(title.buttons.size() == 5 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
 	_expect(
 		(
 			title.buttons[0].text == "EVENTS SHOWCASE"
@@ -344,7 +342,22 @@ func _test_title_presentation() -> void:
 			"after the ceremony it lands on the main menu, no START needed"
 		)
 		if title_back != null:
-			title_back.free()
+			var shade: Panel = title_back.main_menu_layer.get_child(0) as Panel
+			var last: Button = title_back.buttons[title_back.buttons.size() - 1]
+			_expect(
+				shade != null and last.position.y + last.size.y + TitlePresentation.MENU_TOP <= shade.position.y + shade.size.y,
+				"the main menu box grows with its options"
+			)
+			var gym: GrapplingArena = title_back.choose(TitlePresentation.MENU_LEARN)
+			_expect(gym.coach != null and gym.practice and not gym.opponent_ai, "menu opens guided practice")
+			var seconds: float = gym.bout.time_left
+			gym._physics_process(0.5)
+			_expect(gym.bout.time_left == seconds and not gym.scoreboard.visible, "practice has no clock pressure")
+			gym.coach.select(PracticeCoach.SURVIVE)
+			_expect(gym.submission_minigame.active and not gym.contest.player_is_attacker, "defensive chase uses RS as defender")
+			gym.restart_bout()
+			_expect(gym.coach.lesson == PracticeCoach.SURVIVE and gym.submission_minigame.active, "restart repeats current exercise")
+			gym.free()
 		await process_frame
 		return
 	if launched != null:
