@@ -104,7 +104,7 @@ func _light_photo_tile(rect: Rect2, file: String, photo_share: float, focal: Vec
 func _notifications(rect: Rect2) -> Button:
 	var tile: Button = _light_photo_tile(rect, "john-danaher-gordon-ryan.jpg", 0.68, Vector2(0.58, 0.14))
 	CareerFifa.place(tile, CareerFifa.title("NOTIFICATIONS", 40, CareerFifa.CRIMSON), Vector2(22.0, 16.0))
-	CareerFifa.place(tile, CareerFifa.title("Coach Strategy & Invites", 26, CareerFifa.GRAPHITE, 600, false), Vector2(22.0, 62.0))
+	CareerFifa.place(tile, CareerFifa.title("News & Invites", 26, CareerFifa.GRAPHITE, 600, false), Vector2(22.0, 62.0))
 	var unread: int = CareerOfficeTab.unread_count(hub.session.state)
 	var count: PanelContainer = CareerFifa.tag(LocalText.message("%d NEW") % unread if unread > 0 else "ALL READ", CareerFifa.CRIMSON if unread > 0 else CareerFifa.OVR_GREY, Color.WHITE, 17)
 	CareerFifa.place(tile, count, Vector2(22.0, 98.0))

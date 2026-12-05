@@ -115,8 +115,6 @@ static func buy(state: CareerState, entry: Dictionary) -> bool:
 	var paid: int = price(state, entry)
 	state.cash -= paid
 	state.gear_owned.append(str(entry["key"]))
-	var how: String = "free from the sponsor" if paid == 0 else "for %s" % CareerStyle.money(paid)
-	state.post("flo_news", "%s picks up the %s (%s)." % [state.athlete_label(), entry["name"], how], 0)
 	return true
 
 

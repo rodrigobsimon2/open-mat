@@ -23,7 +23,7 @@ func _ready() -> void:
 	gear_view.add_theme_constant_override("separation", 6)
 	add_child(gear_view)
 	for key: String in CafProfile.GEAR_KEYS:
-		var title: Label = BroadcastStyle.label(String(CafEditRows.GEAR_TITLES[key]), 20, BroadcastStyle.RED, true)
+		var title: Label = BroadcastStyle.label(CafEditRows.label(key + "_kit"), 20, BroadcastStyle.RED, true)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		gear_view.add_child(title)
 		titles[key] = title
@@ -56,6 +56,6 @@ func refresh(profile: CafProfile, _row: String) -> void:
 		var id: String = kits[key][1]
 		var kit: bool = catalog.exists(id)
 		(kit_labels[key] as Label).text = catalog.display_name(id) if kit else ""
-		(titles[key] as Label).text = String(kits[key][2]) if kit else String(CafEditRows.GEAR_TITLES[key])
+		(titles[key] as Label).text = CafEditRows.label(key + "_kit")
 		if kit:
 			(swatches[key] as ColorRect).color = Color(0.08, 0.08, 0.1)

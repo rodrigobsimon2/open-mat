@@ -68,16 +68,20 @@ um HUD próprio do evento fica para depois (decisão do operador sobre HUDs).
 
 Testes: `godot/tests/run_ufc_opens_tests.gd` (81).
 
-## Carreira (03/12/2026)
+## Carreira (03–05/12/2026)
 
 - **UFC BJJ Opens** entram no calendário nos meses ímpares, semana 3, com
-  inscrição aberta (US$ 120), regras `ufc_bjj_opens` e final `ufc_bjj_opens_final`
-  (`CareerCalendar._ufc_open`, `CareerSession`).
-- **Convite para o UFC BJJ Fight Night** (meses pares, antes só com contrato):
-  `CareerUfcInvite` confere toda semana três marcas e, com as três, o convite do
-  próximo card chega à caixa de entrada: **3 vitórias por finalização na
-  carreira, 3 eventos disputados e 1000 de hype**. Aceitar libera só aquele card
-  (+250 hype); a bolsa de convidado é US$ 2.000 + US$ 2.000 pela vitória. O card
-  bloqueado mostra o progresso: `INVITE ONLY · 3 SUB WINS (1) · …`.
-- As três marcas e as bolsas são valores de protótipo. O contrato (2500 de hype,
-  4 vitórias) continua existindo e paga mais.
+  inscrição aberta (US$ 120), regras `ufc_bjj_opens`, final `ufc_bjj_opens_final`
+  e prêmio de US$ 600 pelo ouro, sem bolsa por luta (`CareerCalendar._ufc_open`,
+  `CareerResults._close_event`).
+- **Convite de 1 luta para o UFC BJJ Fight Night** (meses pares, mantendo status
+  de agente livre): `CareerUfcInvite` exige **ouro classificatório** (UFC BJJ
+  Open, Grand Slam IBJJF ou ADCC Trials/Mundial), **3 vitórias por finalização**,
+  **3 eventos disputados** e **1000 de hype**. Aceitar reserva automaticamente o
+  card (`FIGHT CONFIRMED`, viagem paga, +250 hype), estorna inscrições futuras e
+  bloqueia todos os Opens (IBJJF, ADCC e UFC BJJ) e eventos do ADCC até a luta
+  acontecer. A bolsa avulsa é US$ 2.000 + US$ 2.000 pela vitória.
+- **Contrato exclusivo de elenco do UFC BJJ** (4 lutas, US$ 15.000 + US$ 15.000):
+  exige ouro classificatório, **2 vitórias em Fight Nights**, **2.500 de hype**
+  e **4 vitórias profissionais**. Reserva cada Fight Night automaticamente e
+  bloqueia IBJJF, ADCC e UFC BJJ Opens durante o contrato.

@@ -24,10 +24,6 @@ boot_splash/bg_color=Color(0, 0, 0, 1)
 FocusRing="*res://arena/focus_ring.gd"
 Preferences="*res://arena/game_preferences.gd"
 
-[internationalization]
-
-locale/translations=PackedStringArray("res://assets/localization/pt_BR.po")
-
 [display]
 
 window/size/viewport_width=1920
@@ -97,6 +93,10 @@ pause_menu={
 "events": [Object(InputEventJoypadButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"button_index":6,"pressure":0.0,"pressed":true,"script":null)
 ]
 }
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://assets/localization/pt_BR.po")
 
 [rendering]
 

@@ -30,7 +30,6 @@ class Snapshot:
 	extends RefCounted
 	## The career right before the week runs (and the plan being run).
 	var label: String = ""
-	var month: int = 0
 	var cash: int = 0
 	var hype: int = 0
 	var fatigue: int = 0
@@ -40,7 +39,6 @@ class Snapshot:
 	var skill_points: int = 0
 	var feed_size: int = 0
 	var invites: int = 0
-	var injured: bool = false
 	## One entry per block: {"days": [first, last], "name": String, "line": String}.
 	var blocks: Array[Dictionary] = []
 
@@ -48,7 +46,6 @@ class Snapshot:
 		var shot: Snapshot = Snapshot.new()
 		var state: CareerState = session.state
 		shot.label = LocalText.message("WEEK %d · %s %d") % [state.week, LocalText.message(CareerCalendar.month_name(state.month)), state.year]
-		shot.month = state.month
 		shot.cash = state.cash
 		shot.hype = state.hype
 		shot.fatigue = state.monthly_fatigue
@@ -57,7 +54,6 @@ class Snapshot:
 		shot.skill_points = session.profile.skill_points
 		shot.feed_size = state.feed.size()
 		shot.invites = state.invites.size()
-		shot.injured = state.injured
 		shot.blocks = plan(state)
 		return shot
 
@@ -261,15 +257,15 @@ func _finish() -> void:
 	if camp_only and event != null:
 		heading = LocalText.message("CAMP COMPLETE · NEXT: %s") % event.name
 	news_box.add_child(CareerFifa.title(heading, 22, Color.WHITE, 800))
-	for line: String in news(before, hub.session, camp_only):
+	for line: String in news(before, hub.session):
 		news_box.add_child(CareerFifa.body(line, 17, CareerStyle.AMBER if line.begins_with("⚠") else LOG_COLOR, 600))
 	continue_button.text = "FIGHT DAY" if camp_only else "CONTINUE"
 	closable = true
 	continue_button.grab_focus()
 
 
-static func news(snapshot: Snapshot, session: CareerSession, camp: bool = false) -> PackedStringArray:
-	## What happened besides the blocks: inbox, invites, injury, month close.
+static func news(snapshot: Snapshot, session: CareerSession) -> PackedStringArray:
+	## Public headlines and invitations received this week.
 	var state: CareerState = session.state
 	var out: PackedStringArray = []
 	var posts: int = state.feed.size() - snapshot.feed_size
@@ -278,18 +274,6 @@ static func news(snapshot: Snapshot, session: CareerSession, camp: bool = false)
 	var invites: int = state.invites.size() - snapshot.invites
 	if invites > 0:
 		out.append(LocalText.message("%d new invite%s waiting in the OFFICE") % [invites, "" if invites == 1 else "s"])
-	if state.injured and not snapshot.injured:
-		out.append("⚠ Training injury: book physio before your next event")
-	elif snapshot.injured and not state.injured:
-		out.append("Injury cleared")
-	if camp:
-		if state.monthly_fatigue >= 50:
-			out.append("⚠ Fatigue %d: your stamina starts lower on fight day" % state.monthly_fatigue)
-		out.append("Every bout adds +%d fatigue for the rest of the month" % CareerWeek.BOUT_FATIGUE)
-	elif snapshot.energy_left < CareerState.FULL_ENERGY:
-		out.append("Energy back to %d for the new week" % CareerState.FULL_ENERGY)
-	if state.month != snapshot.month:
-		out.append("Month closed: see the month-end report")
 	return out
 
 

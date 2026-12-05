@@ -259,7 +259,7 @@ static func _send_call(
 	)
 	CareerMedia.add_invite(state, {
 		"id": call_id, "kind": "sponsor_call", "call": kind, "sponsor": entry["id"],
-		"outlet": "flo_news", "weeks_left": CALL_WEEKS_LEFT,
+		"outlet": "flo_news", "weeks_left": 1 if kind == "event" else CALL_WEEKS_LEFT,
 		"title": "%s · %s" % [entry["name"], terms["title"]],
 		"desc": "%s  %s" % [desc, cost_text(kind)],
 		"a_label": "ACCEPT", "a_hype": 0, "a_post": "",

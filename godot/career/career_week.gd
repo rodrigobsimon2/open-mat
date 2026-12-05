@@ -12,7 +12,7 @@ extends RefCounted
 ##   teaches pay the fixed costs plus COACHING_MARGIN, so money always grows
 ##   and never goes below zero (operator, 30/11/2026: "dinheiro não pode
 ##   ficar no negativo, e tem que aumentar"; before, a new fighter who only
-##   trained fell $350 into debt in the first month); fatigue above 60 carries
+##   trained fell $350 into debt in the first month); accumulated fatigue carries
 ##   over (overtraining); month 12 pays the IBJJF ranking prizes;
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
 ##   80+ -25% (+ camp injury risk), budget travel another -15%.
@@ -23,7 +23,6 @@ extends RefCounted
 ## Prototype: the injury roll, seminar fee scaling and Tier-1 perks' sizes.
 ## Example: CareerWeek.preview(state, CareerCatalog.action("drill")).energy -> -25
 
-const FATIGUE_CARRY: int = 60
 const HIGH_FATIGUE: int = 75
 const INJURY_FATIGUE: int = 80
 const TEACHING_MARK: String = "teaching"
@@ -198,23 +197,20 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 				"monthly": clampi(300 + state.hype / 10, 300, 1500)
 			}
 		)
-		state.post("bjj_fanatics", "New instructional out now on BJJ Fanatics.", total.hype)
 	state.cash = maxi(0, state.cash + total.cash)
 	if week_event(state) != null:
 		total.energy -= EVENT_ENERGY
 	state.weekly_energy = clampi(state.weekly_energy + total.energy, 0, CareerState.FULL_ENERGY)
-	state.monthly_fatigue = clampi(state.monthly_fatigue + total.fatigue, 0, 100)
+	var already_injured: bool = state.injured
+	state.monthly_fatigue += total.fatigue
 	state.hype = clampi(state.hype + total.hype, 0, 10000)
 	if profile != null:
 		state.sp_progress += total.sp_exact
 		var whole: int = floori(state.sp_progress + 0.0001)
 		profile.skill_points += whole
 		state.sp_progress = maxf(state.sp_progress - whole, 0.0)
-	if state.monthly_fatigue >= INJURY_FATIGUE + 10 and not state.injured:
+	if state.monthly_fatigue >= INJURY_FATIGUE + 10 and not already_injured:
 		state.injured = true  # overtraining camp injury (proto threshold)
-		state.post(
-			"bjj_heroes", "Reports of a training injury after a brutal camp. Physio needed.", 0
-		)
 	return total
 
 
@@ -268,14 +264,7 @@ static func advance_week(state: CareerState, profile: CafProfile) -> MonthReport
 
 
 static func _expire_invites(state: CareerState) -> void:
-	var kept: Array[Dictionary] = []
-	for invite: Dictionary in state.invites:
-		invite["weeks_left"] = int(invite.get("weeks_left", 2)) - 1
-		if int(invite["weeks_left"]) > 0:
-			kept.append(invite)
-		elif str(invite.get("kind", "")) == "sponsor_call":
-			CareerSponsorship.call_expired(state, invite)  # unanswered: a strike
-	state.invites = kept
+	CareerMedia.prune_invites(state, 1)
 
 
 static func living_cost(state: CareerState) -> int:
@@ -375,8 +364,8 @@ static func _settle(state: CareerState, report: MonthReport) -> void:
 		if _has_perk(state, "-10 Fatigue / month")
 		else state.monthly_fatigue
 	)
-	report.fatigue_carried = maxi(0, fatigue - FATIGUE_CARRY)
-	state.monthly_fatigue = report.fatigue_carried
+	state.monthly_fatigue = fatigue
+	report.fatigue_carried = state.monthly_fatigue
 
 
 static func _has_perk(state: CareerState, perk: String) -> bool:

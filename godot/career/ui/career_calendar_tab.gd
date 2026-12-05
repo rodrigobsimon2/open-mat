@@ -126,7 +126,7 @@ func focus_event(event: CareerCalendar.CareerEvent) -> void:
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ REGISTER", "L2 R2 MONTH")
+	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ SELECT", "L2 R2 MONTH")
 
 
 func month_step(step: int) -> void:
@@ -300,6 +300,9 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 		["STATUS", "OPEN" if reason.is_empty() else reason],
 	]
 	_rows(rows, width, hero + 92.0)
+	if reason == "FIGHT CONFIRMED":
+		_call(reason, width, false)
+		return
 	var registered: bool = hub.session.state.registrations.has(event.id)
 	# Feedback lives here, not in a toast (operator 30/11/2026).
 	var fight_week: bool = registered and hub.session.fight_event() != null and hub.session.fight_event().id == event.id

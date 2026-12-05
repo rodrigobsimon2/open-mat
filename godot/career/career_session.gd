@@ -55,6 +55,7 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 	if not session.profile.display_name().is_empty():
 		session.state.athlete = session.profile.display_name()
 	CareerStore.strip_unowned(saved, session.profile)
+	CareerUfcInvite.restore_booking(saved)
 	session.finish_event_week()
 	current = session
 	return session
@@ -142,16 +143,20 @@ func is_local_event(event: CareerCalendar.CareerEvent) -> bool:
 func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 	if event.id in state.fought_events:
 		return "COMPLETED"
+	if weeks_until(event) >= 0:
+		var card: CareerCalendar.CareerEvent = CareerUfcInvite.booked_card(state)
+		if card != null:
+			return "FIGHT CONFIRMED" if card.id == event.id else "LOCKED BY UFC BJJ FIGHT"
 	if state.registrations.has(event.id):
 		return "REGISTERED"
 	if weeks_until(event) < 0:
 		return "PAST EVENT"
 	if not event.playable():
 		return "RULESET IN DEVELOPMENT"
-	if event.org in CareerMedia.blocked_orgs(state):
+	if event.org in CareerMedia.blocked_orgs(state) or (str(state.active_contract.get("org", "")) == "UFC BJJ" and not event.invite_only):
 		return "LOCKED BY CONTRACT"
 	if event.invite_only and not _may_fight_card(event):
-		return "INVITE ONLY · " + CareerUfcInvite.progress_text(state)
+		return LocalText.message("INVITE ONLY · %s") % CareerUfcInvite.progress_text(state)
 	if event.needs_qualification and not state.adcc_qualified:
 		return "QUALIFICATION REQUIRED"
 	if _week_taken(event):
@@ -207,7 +212,7 @@ func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
 func unregister(event: CareerCalendar.CareerEvent) -> bool:
 	## CALENDAR ✕ on a registered event (career UI v2: REGISTER / UNREGISTER):
 	## the entry fee and the travel paid come back while the event is ahead.
-	if not state.registrations.has(event.id) or event.id in state.fought_events:
+	if event.invite_only or not state.registrations.has(event.id) or event.id in state.fought_events:
 		return false
 	if weeks_until(event) <= 0:
 		return false
@@ -272,6 +277,7 @@ func record_bout(
 	)
 	if last_summary.event_over and event.invite_only and not state.is_free_agent():
 		_count_contract_fight()
+		CareerUfcInvite.restore_booking(state)
 	save()
 	return last_summary
 
@@ -279,7 +285,6 @@ func record_bout(
 func _count_contract_fight() -> void:
 	state.active_contract["fights_left"] = int(state.active_contract.get("fights_left", 1)) - 1
 	if int(state.active_contract["fights_left"]) <= 0:
-		state.post("flo_news", "Contract with %s completed: %s is open to offers again." % [state.active_contract["org"], state.athlete_label()], 0)
 		state.active_contract = {}
 
 

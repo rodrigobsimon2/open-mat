@@ -21,10 +21,12 @@ const PODCASTS: PackedStringArray = ["mental_models", "connect_cast"]
 const UFC_OFFER: Dictionary = {"org": "UFC BJJ", "fights_left": 4, "show": 15000, "win": 15000, "sub_bonus": 0, "months": 18}
 const CONTRACT_HYPE: int = 2500
 const CONTRACT_WINS: int = 4
+const ROSTER_FIGHT_NIGHT_WINS: int = 2
 
 
 static func weekly_invites(state: CareerState) -> void:
 	## New invites at the start of each week (deterministic by date).
+	prune_invites(state)
 	var stamp: int = state.stamp()
 	if state.hype >= 400 and stamp % PODCAST_EVERY_WEEKS == 0:
 		var outlet: String = PODCASTS[(stamp / PODCAST_EVERY_WEEKS) % PODCASTS.size()]
@@ -51,8 +53,42 @@ static func _add(state: CareerState, invite: Dictionary) -> void:
 		if str(existing["id"]) == str(invite["id"]):
 			return
 	invite["weeks_left"] = int(invite.get("weeks_left", 2))
+	invite["expires_at"] = state.stamp() + int(invite["weeks_left"])
 	state.invites.append(invite)
 	state.unread_feed += 1
+
+
+static func prune_invites(state: CareerState, advance: int = 0) -> void:
+	## Use the career date for deadlines, including saves reopened mid-week.
+	var seen: Dictionary = {}
+	var kept: Array[Dictionary] = []
+	var now: int = state.stamp() + advance
+	for invite: Dictionary in state.invites:
+		var kind: String = str(invite.get("kind", ""))
+		var key: String = str(invite.get("id", ""))
+		var expires: int = int(invite.get("expires_at", state.stamp() + int(invite.get("weeks_left", 2))))
+		invite["expires_at"] = expires
+		invite["weeks_left"] = expires - now
+		if expires <= now:
+			if kind == "sponsor_call" and not seen.has(key):
+				CareerSponsorship.call_expired(state, invite)
+			seen[key] = true
+			continue
+		if kind == CareerUfcInvite.KIND:
+			key = kind
+			if not CareerUfcInvite.available(state, str(invite.get("event", "")), now):
+				continue
+		if kind == "sponsor":
+			key = "offer_" + str(invite.get("sponsor", ""))
+			if not _open_for(state, CareerCatalog.sponsor(str(invite.get("sponsor", "")))):
+				continue
+		if kind == "sponsor_call" and not state.sponsors.has(invite.get("sponsor", "")):
+			continue
+		if not seen.has(key):
+			kept.append(invite)
+			seen[key] = true
+	state.unread_feed = maxi(0, state.unread_feed - (state.invites.size() - kept.size()))
+	state.invites = kept
 
 
 static func _podcast(state: CareerState, outlet: String, humble_hype: int, trash_hype: int) -> Dictionary:
@@ -119,6 +155,7 @@ static func _offer_next_sponsor(state: CareerState) -> void:
 
 static func resolve_invite(state: CareerState, invite_id: String, accept_first: bool) -> String:
 	## Applies the chosen answer; returns the posted headline ("" = none).
+	prune_invites(state)
 	var invite: Dictionary = {}
 	for entry: Dictionary in state.invites:
 		if str(entry["id"]) == invite_id:
@@ -126,6 +163,7 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 	if invite.is_empty():
 		return ""
 	state.invites.erase(invite)
+	state.unread_feed = maxi(0, state.unread_feed - 1)
 	var key: String = "a" if accept_first else "b"
 	var hype: int = int(invite[key + "_hype"])
 	var text: String = str(invite[key + "_post"])
@@ -146,13 +184,24 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 		if not accept_first:
 			state.rival_name = "Division Top 5"
 	state.hype = clampi(state.hype + hype, 0, 10000)
-	if not text.is_empty():
+	if not text.is_empty() and str(invite["kind"]) in ["sponsor", "sponsor_call", CareerUfcInvite.KIND, "cover"]:
 		state.post(str(invite["outlet"]), text, hype)
+	prune_invites(state)
 	return text
+
+
+static func fight_night_wins(state: CareerState) -> int:
+	var wins: int = 0
+	for result: Dictionary in state.bout_results:
+		if bool(result.get("won", false)) and str(result.get("event", "")).begins_with("UFC BJJ FIGHT NIGHT "):
+			wins += 1
+	return wins
 
 
 static func contract_offers(state: CareerState, wins: int) -> Array[Dictionary]:
 	if not state.is_free_agent() or state.hype < CONTRACT_HYPE or wins < CONTRACT_WINS:
+		return []
+	if not CareerUfcInvite.has_qualifying_gold(state) or fight_night_wins(state) < ROSTER_FIGHT_NIGHT_WINS:
 		return []
 	var offers: Array[Dictionary] = []
 	for offer: Dictionary in [UFC_OFFER]:
@@ -163,14 +212,15 @@ static func contract_offers(state: CareerState, wins: int) -> Array[Dictionary]:
 
 static func sign_contract(state: CareerState, offer: Dictionary) -> void:
 	state.active_contract = offer.duplicate()
-	state.post("flo_news", "SIGNED: %s joins %s (%d fights)." % [state.athlete_label(), offer["org"], int(offer["fights_left"])], 300)
+	prune_invites(state)
+	CareerUfcInvite.restore_booking(state)
 	state.hype = mini(10000, state.hype + 300)
 
 
 static func blocked_orgs(state: CareerState) -> PackedStringArray:
 	match str(state.active_contract.get("org", "")):
 		"UFC BJJ":
-			return enabled_only(PackedStringArray(["ADCC"]))
+			return enabled_only(PackedStringArray(["IBJJF", "ADCC"]))
 	return PackedStringArray()
 
 
@@ -202,5 +252,6 @@ static func answer_interview(state: CareerState, summary: CareerResults.Summary,
 	if not humble:
 		state.rival_name = summary.opponent
 	state.hype = clampi(state.hype + gain, 0, 10000)
-	state.post("push_press", text, gain)
+	state.latest_interview = {"text": text, "hype": gain}
+	state.interview_hype += gain
 	return text

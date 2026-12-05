@@ -10,7 +10,7 @@ extends RefCounted
 ## gloves and other gear; the fighting style is the grappling archetype.
 ## PERFORMANCE and AI FIGHT STYLE have no counterpart in Open Mat yet.
 ## Example:
-##   CafEditRows.rows("GEAR")  # -> ["rashguard:0", "rashguard:1", "rashguard:2", "trunks:0", ...]
+##   CafEditRows.rows("GEAR")  # -> ["rashguard_kit", "trunks_kit"]
 ##   CafEditRows.change(profile, "rashguard:0", 1)  # hue +HUE_STEP
 
 const CATEGORIES: PackedStringArray = [
@@ -44,15 +44,7 @@ static func rows(category: String) -> PackedStringArray:
 		"HAIR":
 			return ["hair_style", "hair_color"]
 		"GEAR":
-			# Kits are not picked here (operator 02/12/2026): they are bought and
-			# worn in the career STORE (CareerStore). With a kit on, that
-			# garment's HUE / SATURATION / BRIGHTNESS rows wait (value "KIT").
-			var gear: PackedStringArray = []
-			for key: String in CafProfile.GEAR_KEYS:
-				for channel: int in range(3):
-					gear.append("%s:%d" % [key, channel])
-			gear.append("uniform")
-			return gear
+			return ["rashguard_kit", "trunks_kit"]
 		"FINISHED":
 			return ["save"]
 	return PackedStringArray()
@@ -78,7 +70,7 @@ static func label(row: String) -> String:
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "hair_color": "HAIR COLOR",
-		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD KIT", "trunks_kit": "TRUNKS KIT",
+		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD", "trunks_kit": "SHORTS",
 		"uniform": "STANDARD UNIFORM",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
 	}

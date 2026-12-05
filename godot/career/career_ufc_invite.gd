@@ -21,12 +21,26 @@ static func met(state: CareerState) -> bool:
 		state.career_subs >= SUB_WINS
 		and state.fought_events.size() >= EVENTS
 		and state.hype >= HYPE
+		and has_qualifying_gold(state)
 	)
+
+
+static func has_qualifying_gold(state: CareerState) -> bool:
+	## Recognize podium records already stored in existing careers.
+	if state.has_grand_slam_title():
+		return true
+	for result: Dictionary in state.bout_results:
+		if int(result.get("placement", 0)) != 1:
+			continue
+		var event: String = str(result.get("event", ""))
+		if event.begins_with("UFC BJJ OPENS ") or event in ["ADCC TRIALS", "ADCC WORLD CHAMPIONSHIP"]:
+			return true
+	return false
 
 
 static func progress_text(state: CareerState) -> String:
 	## "3 SUB WINS (1) · 3 EVENTS (2) · 1000 HYPE (450)": target, then current.
-	return "%d SUB WINS (%d) · %d EVENTS (%d) · %d HYPE (%d)" % [
+	return LocalText.message("GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS · %d SUB WINS (%d) · %d EVENTS (%d) · %d HYPE (%d)") % [
 		SUB_WINS, state.career_subs, EVENTS, state.fought_events.size(), HYPE, state.hype
 	]
 
@@ -46,31 +60,46 @@ static func next_card(state: CareerState) -> CareerCalendar.CareerEvent:
 	return null
 
 
+static func available(state: CareerState, event_id: String, week_stamp: int) -> bool:
+	var card: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
+	if card == null or not card.invite_only or card.org != "UFC BJJ":
+		return false
+	var date: int = CareerSession._week_index(card)
+	if date < week_stamp or (date == state.stamp() and CareerWeek.camp_done(state)):
+		return false
+	if event_id in state.fought_events or state.registrations.has(event_id):
+		return false
+	return state.is_free_agent() and has_qualifying_gold(state) and not invited(state, event_id)
+
+
 static func invited(state: CareerState, event_id: String) -> bool:
 	return event_id in state.ufc_invites
 
 
 static func weekly_check(state: CareerState) -> void:
 	## One invitation per card, only for free agents who meet the three marks.
-	if not state.is_free_agent() or not met(state):
+	if not state.is_free_agent() or not met(state) or booked_card(state) != null:
 		return
 	var card: CareerCalendar.CareerEvent = next_card(state)
 	if card == null or invited(state, card.id) or card.id in state.ufc_offered:
 		return
+	for pending: Dictionary in state.invites:
+		if pending.get("kind") == KIND:
+			return
 	state.ufc_offered.append(card.id)
 	CareerMedia.add_invite(state, offer(state, card))
 
 
 static func offer(state: CareerState, card: CareerCalendar.CareerEvent) -> Dictionary:
 	return {
-		"id": "ufc_%s" % card.id, "kind": KIND, "outlet": "flo_news", "weeks_left": 3,
+		"id": "ufc_%s" % card.id, "kind": KIND, "outlet": "flo_news", "weeks_left": mini(3, CareerSession._week_index(card) - state.stamp() + 1),
 		"event": card.id,
-		"title": "%s · Fight Offer" % card.name,
-		"desc": "The matchmakers saw the finishes. One bout in %s, %s, week %d." % [
-			card.city, CareerCalendar.month_name(card.month), card.week
+		"title": LocalText.message("%s · Fight Offer") % card.name,
+		"desc": LocalText.message("One-fight contract in %s, %s, week %d. You remain a free agent.") % [
+			card.city, LocalText.message(CareerCalendar.month_name(card.month)), card.week
 		],
 		"a_label": "ACCEPT (+250 HYPE)", "a_hype": 250,
-		"a_post": "%s steps into the bowl: booked for %s." % [state.athlete_label(), card.name],
+		"a_post": LocalText.message("%s steps into the bowl: booked for %s.") % [state.athlete_label(), card.name],
 		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
 	}
 
@@ -78,5 +107,48 @@ static func offer(state: CareerState, card: CareerCalendar.CareerEvent) -> Dicti
 static func accept(state: CareerState, invite: Dictionary) -> void:
 	## Opens the card named in the invite for registration.
 	var event_id: String = str(invite.get("event", ""))
-	if event_id != "" and not invited(state, event_id):
+	if available(state, event_id, state.stamp()):
 		state.ufc_invites.append(event_id)
+		book(state, CareerCalendar.event_by_id(event_id))
+
+
+static func booked_card(state: CareerState) -> CareerCalendar.CareerEvent:
+	for id: String in state.registrations:
+		if id.begins_with("ufccard_") and not id in state.fought_events:
+			var card: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
+			if card != null and CareerSession._week_index(card) >= state.stamp():
+				return card
+	return null
+
+
+static func book(state: CareerState, card: CareerCalendar.CareerEvent) -> void:
+	## Reserve the bout and refund upcoming entries locked out by the UFC BJJ fight.
+	var min_week: int = state.stamp() + (1 if CareerWeek.camp_done(state) else 0)
+	for id: String in state.registrations.keys():
+		var other: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
+		if other == null or other.invite_only:
+			continue
+		if CareerSession._week_index(other) >= min_week:
+			state.cash += other.fee + CareerSession.travel_cost(str(state.registrations[id]))
+			state.registrations.erase(id)
+	state.registrations[card.id] = "pro"
+	if CareerSession._week_index(card) == state.stamp() and not CareerWeek.camp_done(state):
+		for slot: int in range(CareerState.SLOT_COUNT - 1, -1, -1):
+			if CareerWeek.planned_energy(state) < 0 and not CareerWeek.reserved(state, slot):
+				state.slots[slot] = ""
+
+
+static func restore_booking(state: CareerState) -> void:
+	## Recover the pending fight from career saves that only recorded permission to enter.
+	var card: CareerCalendar.CareerEvent = booked_card(state)
+	if card == null:
+		for id: String in state.ufc_invites:
+			var candidate: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
+			if candidate == null or id in state.fought_events or CareerSession._week_index(candidate) < state.stamp():
+				continue
+			if card == null or CareerSession._week_index(candidate) < CareerSession._week_index(card):
+				card = candidate
+	if card == null and state.active_contract.get("org") == "UFC BJJ":
+		card = next_card(state)
+	if card != null:
+		book(state, card)

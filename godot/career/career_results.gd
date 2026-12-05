@@ -73,7 +73,7 @@ static func apply_bout(
 			state.season_subs += 1
 			state.career_subs += 1
 	cup.record_player(won, method)
-	# Every bout wears the athlete for the rest of the month (CareerWeek.BOUT_FATIGUE),
+	# Every bout adds persistent fatigue (CareerWeek.BOUT_FATIGUE),
 	# less with TOURNAMENT GRINDER.
 	var grinder: int = equipped_level(profile, "tournament_grinder") if profile != null else 0
 	state.monthly_fatigue = mini(

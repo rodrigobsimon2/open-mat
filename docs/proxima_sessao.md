@@ -1,3 +1,31 @@
+# Retomada — carreira: fadiga contínua, caixa de entrada, My Fighter e contratos UFC BJJ (05/12/2026)
+
+Continuação da sessão do Codex `01a243f0-05cf-70b0-9562-9dfed08079e8` (pós-commit `823ec1b`).
+Passou nas suítes headless e **falta validar no Windows**:
+
+- **Fadiga:** não zera no fim do mês; fica entre **1 e 100** e causa lesão ao
+  atingir **100** (`CareerWeek`, `CareerState`).
+- **Notícias e caixa de entrada (`Office`):** o feed exibe apenas patrocínios,
+  convites e resultados de competições (limpando mensagens pessoais/lesões/compras
+  em saves antigos). Lista com rolagem por ↑/↓; **✕** expande a notícia inteira
+  no painel superior mantendo o foco; cartão da Central renomeado para
+  **News & Invites**. Convites vencidos ou duplicados expiram pelo calendário;
+  convites do UFC BJJ usam a logo do UFC BJJ e os de patrocínio usam a marca do
+  patrocinador.
+- **My Fighter:** abre direto no editor de lutador, e **Gear** tem apenas
+  **Rash Guard** e **Shorts** (◀/▶ alterna entre o padrão e os kits comprados).
+- **UFC BJJ Fight Night e elenco:** convite avulso (contrato de **1 luta**,
+  mantendo status de agente livre) exige **ouro classificatório** (UFC BJJ Open,
+  Grand Slam IBJJF ou ADCC Trials/Mundial) + 3 finalizações + 3 eventos + 1.000
+  de hype. Aceitar já confirma a luta no calendário (`FIGHT CONFIRMED`), estorna
+  inscrições futuras e bloqueia qualquer Open (IBJJF, ADCC e UFC BJJ) e eventos
+  do ADCC até o evento terminar. O contrato exclusivo de elenco (4 lutas) exige
+  ouro classificatório + **2 vitórias em Fight Nights** + 2.500 de hype + 4
+  vitórias, reserva os cards automaticamente e bloqueia Opens e ADCC.
+  [modo_carreira.md](modo_carreira.md) · [regras_ufc_bjj_opens.md](regras_ufc_bjj_opens.md#carreira-0305122026).
+
+---
+
 # Retomada — terceira rodada: passos no clinch, double leg em três clips, meia-lua (04/12/2026)
 
 Retorno do operador sobre a rodada de 03/12: controles "super intuitivos" e

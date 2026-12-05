@@ -36,6 +36,7 @@ var build_setup: bool = false
 var profile_path: String = CafProfile.SAVE_PATH
 var categories: PackedStringArray = CafEditRows.CATEGORIES
 var profile: CafProfile
+var wardrobe: CareerState
 var preview: CafPreview
 var preview_rig: FighterRig
 var menu_list: CafMenuList
@@ -203,6 +204,19 @@ func _repeat_held(delta: float) -> void:
 		change_row(direction)
 
 
+func _change_kit(row: String, step: int) -> bool:
+	var garment: String = row.trim_suffix("_kit")
+	var ids: PackedStringArray = [""]
+	for entry: Dictionary in CareerStore.filtered(CareerStore.ALL, garment):
+		if CareerStore.owns(wardrobe, entry):
+			ids.append(str(entry["id"]))
+	if ids.size() == 1:
+		return false
+	var index: int = ids.find(str(profile.get(row)))
+	profile.set(row, ids[posmod(index + step, ids.size())])
+	return true
+
+
 func selected_row() -> String:
 	## The row under the cursor ("" in the category column).
 	if category < 0:
@@ -243,7 +257,10 @@ func move_cursor(step: int) -> void:
 func change_row(step: int) -> bool:
 	## ◀ ▶ on the selected row.
 	var row: String = selected_row()
-	if not CafEditRows.change(profile, row, step):
+	if wardrobe != null and row in ["rashguard_kit", "trunks_kit"]:
+		if not _change_kit(row, step):
+			return false
+	elif not CafEditRows.change(profile, row, step):
 		return false
 	_shape_dirty = true
 	_refresh()

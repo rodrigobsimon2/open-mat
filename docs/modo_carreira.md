@@ -80,15 +80,15 @@ Saves anteriores preservam o cartel e passam a registrar os detalhes a partir da
 Em **Training → Weekly Camp**, escolha o bloco com ✕, navegue pelas atividades e
 confirme com ✕ ou cancele com ○. O treino com pesos custa 20 de energia, soma
 14 de fadiga e rende 1 SP. Cada atividade paga no máximo o SP de participação
-em uma luta. Para aula particular e seminário, basta atingir um dos requisitos.
+em uma luta. Para aula particular e seminário, os requisitos são cumulativos:
 
-| Trabalho | Hype | Overall | Vitórias |
-| --- | ---: | ---: | ---: |
-| Aula particular | 250 | 75 | 1 |
-| Arbitrar Open regional (fim de semana) | — | 62 | — |
-| Seminário | 500 | 79 | 12 |
+| Trabalho | Hype | Overall | Vitórias | Título exigido |
+| --- | ---: | ---: | ---: | --- |
+| Aula particular | 1.500 | 75 | 8 | — |
+| Arbitrar Open regional (fim de semana) | — | 62 | — | — |
+| Seminário | 4.000 | 79 | 24 | 1 Grand Slam IBJJF |
 
-Um título de Grand Slam da IBJJF também libera o seminário. Ouros de temporadas anteriores contam.
+Ouros de temporadas anteriores contam.
 
 A arbitragem paga $40 por Open regional e ocupa o bloco do fim de semana.
 
@@ -147,18 +147,18 @@ SKILLS gasta os mesmos pontos do Create a Fighter, e a arena já os credita
 
 ## Implementado conforme a especificação
 
-- Data, caixa ($600), energia semanal, fadiga mensal, hype; 3 blocos por
+- Data, caixa ($600), energia semanal, fadiga acumulada, hype; 3 blocos por
   semana com prévia-fantasma nas barras antes de confirmar.
 - Fechamento do mês: custo fixo + mensalidade (zerada dando aula, que trava o
   slot 1), patrocínios e royalties; saldo negativo vira dívida e bloqueia
-  inscrições; fadiga acima de 60 passa para o mês seguinte; mês 12 paga o
+  inscrições; a fadiga passa para o mês seguinte, com piso de 1 e lesão ao atingir 100; mês 12 paga o
   ranking IBJJF.
 - Fadiga no teto de estamina da luta: 50–79 −10%, 80+ −25%; viagem econômica
   −15%; desgaste por luta no mesmo dia (`StaminaPool.start_at_ceiling`).
 - Calendário: Open IBJJF e Open UFC BJJ todo mês; Grand Slams nos meses 2, 5,
   9 e 12; ADCC Trials nos anos ímpares (3, 6, 9, 11) e Worlds no mês 8 dos
   pares; Fight Nights do UFC BJJ nos meses pares, só por convite ou contrato.
-- Contrato UFC BJJ (exclusivo: bloqueia ADCC).
+- Contrato UFC BJJ (exclusivo: bloqueia IBJJF, ADCC e UFC BJJ Opens; reserva automaticamente o próximo Fight Night).
 - Academias, lealdade verbal e selo Creonte (gatilhos, punições, limpeza).
 - Mídia: entrevista Push Press BJJ (humilde × callout), podcasts, capa da
   GracieMag, Joe Rogan, instrucionais BJJ Fanatics, posts dos portais.
@@ -167,9 +167,9 @@ SKILLS gasta os mesmos pontos do Create a Fighter, e a arena já os credita
 
 ## Escolhas de protótipo
 
-- Valores sem número na especificação: custo de vida $850, bolsas dos Opens
-  UFC BJJ ($300 + $300), bônus de patrocinador por vitória, hype por
-  resultado, limiar de lesão (fadiga 90), cachê do seminário (800 + hype/4).
+- Valores sem número na especificação: custo de vida $850, prêmio de ouro nos Opens
+  UFC BJJ ($600), bônus de patrocinador por vitória, hype por
+  resultado, lesão ao atingir fadiga 100, cachê do seminário (800 + hype/4).
 - Podcast respondido custa 10 de energia e 5 de fadiga em vez de 1 bloco.
 - Adversários e rivais do ranking são fictícios; o chaveamento é semeado pelo
   id do evento e as outras lutas são decididas pelo overall.

@@ -200,12 +200,9 @@ func _test_screen() -> void:
 	screen.back()
 	_expect(screen.category == -1, "○ goes back to the category column")
 	screen.open_category(CafEditRows.CATEGORIES.find("GEAR"))
-	_expect(screen.selected_row() == "rashguard:0", "GEAR opens on the rash guard colour")
-	_expect(not "rashguard_kit" in CafEditRows.rows("GEAR") and not "trunks_kit" in CafEditRows.rows("GEAR"), "kits are not picked in the CAF (career STORE)")
-	screen.cursor = CafEditRows.rows("GEAR").find("rashguard:0")
-	var hue: float = screen.profile.rashguard_hsv.x
-	screen.change_row(1)
-	_expect(is_equal_approx(screen.profile.rashguard_hsv.x, fposmod(hue + CafEditRows.HUE_STEP, 360.0)), "▶ turns the rash guard hue")
+	_expect(screen.selected_row() == "rashguard_kit", "GEAR opens on rash guard")
+	_expect(CafEditRows.rows("GEAR") == PackedStringArray(["rashguard_kit", "trunks_kit"]), "GEAR only offers rash guard and shorts")
+	_expect(not screen.change_row(1), "a new fighter starts with the standard kit")
 	screen._process(0.016)
 	var rash_tinted: bool = false
 	for mesh: Node in screen.preview_rig.skeleton.get_children():

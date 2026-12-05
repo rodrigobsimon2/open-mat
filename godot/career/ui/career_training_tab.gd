@@ -197,13 +197,9 @@ static func milestones(session: CareerSession) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var standing: Vector2i = CareerRankingTab.standing(session)
 	out.append(LocalText.message("Next Milestone: Top 3 IBJJF Weight Division (now #%d)") % standing.x if standing.x > 3 else LocalText.message("IBJJF Top 3: season prize %s") % CareerStyle.money(IbjjfRanking.season_prize(standing.x)))
-	var push_press: int = 0
-	for post: Dictionary in state.feed:
-		if str(post.get("outlet", "")) == "push_press":
-			push_press += int(post.get("hype", 0))
-	out.append(LocalText.message("Push Press BJJ Interviews: %s Hype") % CareerStyle.signed(push_press))
+	out.append(LocalText.message("Push Press BJJ Interviews: %s Hype") % CareerStyle.signed(state.interview_hype))
 	if state.is_free_agent():
-		out.append(LocalText.message("Contract offers at %s hype and %d pro wins (%s / %d)") % [CareerHeader._thousands(CareerMedia.CONTRACT_HYPE), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.hype), session.career_wins()])
+		out.append(LocalText.message("UFC BJJ roster: qualifying gold, 2 Fight Night wins, %s hype and %d pro wins (%s / %d)") % [CareerHeader._thousands(CareerMedia.CONTRACT_HYPE), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.hype), session.career_wins()])
 	out.append(LocalText.message("Season: %d wins · %d submissions · %d podiums") % [state.season_wins, state.season_subs, state.season_podiums])
 	for id: String in CareerState.SLOT_MILESTONES:
 		if not id in state.milestones:

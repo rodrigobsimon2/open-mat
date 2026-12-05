@@ -187,6 +187,16 @@ static func sponsor_mark(sponsor_id: String, size: Vector2) -> Control:
 	return CareerBadge.crest("sponsor_" + sponsor_id, str(entry.get("abbr", "?")), entry.get("color", BLUE), side)
 
 
+static func invite_mark(invite: Dictionary, size: Vector2, on_light: bool = false) -> Control:
+	## The sender identifies the invitation in the office and its decision card.
+	if invite.has("sponsor"):
+		return sponsor_mark(str(invite["sponsor"]), size)
+	if invite.get("kind") == CareerUfcInvite.KIND:
+		return org_mark("UFC BJJ", size, on_light)
+	var outlet: Dictionary = CareerCatalog.OUTLETS.get(str(invite.get("outlet", "")), {})
+	return logo(str(outlet["logo"]), size) if outlet.has("logo") else null
+
+
 static func org_mark(org: String, size: Vector2, on_light: bool = false) -> Control:
 	## `on_light`: the variant made for light plates when the org has one.
 	var entry: Dictionary = CareerCatalog.ORGS.get(org, {})

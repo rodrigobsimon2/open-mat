@@ -19,7 +19,13 @@ var week: int = 1
 var cash: int = START_CASH
 var debt: int = 0
 var weekly_energy: int = FULL_ENERGY
-var monthly_fatigue: int = 0
+const MIN_FATIGUE: int = 1
+const MAX_FATIGUE: int = 100
+var monthly_fatigue: int = MIN_FATIGUE:
+	set(value):
+		monthly_fatigue = clampi(value, MIN_FATIGUE, MAX_FATIGUE)
+		if monthly_fatigue == MAX_FATIGUE:
+			injured = true
 ## Fraction of a skill point carried between weeks (the overtraining cut
 ## makes training pay fractions: CareerWeek.run_week).
 var sp_progress: float = 0.0
@@ -62,6 +68,8 @@ var fought_events: PackedStringArray = PackedStringArray()
 ## MatFeed: {"outlet", "text", "hype", "stamp"} newest first; inbox invites.
 var feed: Array[Dictionary] = []
 var invites: Array[Dictionary] = []
+var latest_interview: Dictionary = {}
+var interview_hype: int = 0
 var unread_feed: int = 0
 ## Season totals shown in Training.
 var season_wins: int = 0
@@ -94,7 +102,6 @@ static func new_career(
 	state.origin_gym_id = origin_gym
 	state.active_gym_id = origin_gym
 	state.athlete = athlete_name
-	state.post("vf_comunica", "%s joins the No-Gi circuit as a black belt: no sponsors, big plans." % state.athlete_label(), 0)
 	return state
 
 
@@ -115,7 +122,6 @@ func reach_milestone(id: String) -> bool:
 	if id in milestones or not id in SLOT_MILESTONES:
 		return false
 	milestones.append(id)
-	post("flo_news", "%s unlocks a new trait slot: %s." % [athlete_label(), MILESTONE_TITLES[id]], 0)
 	return true
 
 
@@ -147,7 +153,7 @@ func is_free_agent() -> bool:
 
 
 func post(outlet: String, text: String, hype_delta: int) -> void:
-	feed.push_front({"outlet": outlet, "text": text, "hype": hype_delta, "stamp": stamp(), "read": false})
+	feed.push_front({"career_news": true, "outlet": outlet, "text": text, "hype": hype_delta, "stamp": stamp(), "read": false})
 	unread_feed += 1
 	if feed.size() > 40:
 		feed.resize(40)
@@ -166,6 +172,8 @@ static func from_dict(data: Dictionary) -> CareerState:
 	for key: String in _fields():
 		if data.has(key):
 			state._assign(key, data[key])
+	if state.monthly_fatigue == MAX_FATIGUE:
+		state.injured = true
 	if state.slots.size() != SLOT_COUNT:
 		state.slots = PackedStringArray(["", "", ""])
 	# The neighbourhood academy left the catalog (01/12/2026): saves still
@@ -176,6 +184,7 @@ static func from_dict(data: Dictionary) -> CareerState:
 		state.active_gym_id = state.origin_gym_id
 	state._migrate_sponsor_deals()
 	state._remove_retired_sponsor_messages()
+	CareerMedia.prune_invites(state)
 	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
 	state.cash = maxi(0, state.cash)
 	state.debt = 0
@@ -193,10 +202,23 @@ func _remove_retired_sponsor_messages() -> void:
 	for index: int in range(feed.size() - 1, -1, -1):
 		var post: Dictionary = feed[index]
 		var headline: String = str(post.get("text", "")).to_lower()
-		if "levelxblack" in headline or "venum" in headline or post.get("outlet") == "venum":
+		var legacy: bool = not post.has("career_news")
+		var interview: bool = legacy and headline.begins_with("push press bjj:")
+		if interview:
+			latest_interview = post.duplicate()
+			interview_hype += int(post.get("hype", 0))
+		if interview or (legacy and _private_headline(headline)) or "levelxblack" in headline or "venum" in headline or post.get("outlet") == "venum":
 			removed_unread += int(not bool(post.get("read", index >= unread_feed)))
 			feed.remove_at(index)
 	unread_feed = maxi(0, unread_feed - removed_unread)
+
+
+static func _private_headline(headline: String) -> bool:
+	## Older saves stored only the rendered headline.
+	for prefix: String in ["reports of a training injury", "new instructional out now", "creonte?", "new flag:", "name cleared:", "contract with ", "signed:", "respectful words on ", "fireworks on "]:
+		if headline.begins_with(prefix):
+			return true
+	return " picks up the " in headline or " joins the no-gi circuit as a black belt:" in headline or " unlocks a new trait slot:" in headline
 
 
 func _migrate_sponsor_deals() -> void:
@@ -248,7 +270,7 @@ static func _fields() -> PackedStringArray:
 		"team_switches", "creonte_flag", "creonte_months", "creonte_big_events",
 		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
-		"registrations", "fought_events", "feed", "invites", "unread_feed", "season_wins",
+		"registrations", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
 	])

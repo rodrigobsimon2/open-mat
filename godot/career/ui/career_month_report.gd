@@ -32,9 +32,9 @@ func build() -> void:
 	if debt:
 		body.add_child(CareerFifa.text("⚠ IN DEBT: OPEN ENTRIES AND PHYSIO BLOCKED UNTIL PAID", 18, CareerStyle.ALERT, true))
 	var carried: String = LocalText.message("FATIGUE CARRIED: %d") % report.fatigue_carried
-	if report.fatigue_carried > 0:
+	if report.fatigue_carried >= CareerWeek.HIGH_FATIGUE:
 		carried += "  (OVERTRAINING)"
-	body.add_child(CareerFifa.text(carried, 18, CareerStyle.AMBER if report.fatigue_carried > 0 else CareerStyle.MUTED, true))
+	body.add_child(CareerFifa.text(carried, 18, CareerStyle.AMBER if report.fatigue_carried >= CareerWeek.HIGH_FATIGUE else CareerStyle.MUTED, true))
 	for note: String in report.notes:
 		body.add_child(CareerFifa.wrap("⚠ " + note, 18, CareerStyle.ALERT, 700.0))
 	var ok: Button = CareerFifa.option("✕  CONTINUE", CareerStyle.FOCUS, 300.0)

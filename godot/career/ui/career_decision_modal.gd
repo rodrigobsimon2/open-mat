@@ -29,26 +29,25 @@ static func create(owner_hub: CareerHub, entry: Dictionary) -> CareerDecisionMod
 
 
 func build() -> void:
-	if invite.has("sponsor"):
-		body.add_child(CareerStyle.sponsor_mark(str(invite["sponsor"]), Vector2(260.0, 96.0)))
-	else:
-		var outlet: Dictionary = CareerCatalog.OUTLETS.get(str(invite["outlet"]), {})
-		if not outlet.is_empty():
-			body.add_child(CareerStyle.logo(str(outlet["logo"]), Vector2(260.0, 80.0)))
+	var mark: Control = CareerStyle.invite_mark(invite, Vector2(260, 96))
+	if mark != null:
+		body.add_child(mark)
 	if str(invite["kind"]) == "sponsor":
 		_sponsor_terms()
 	else:
 		body.add_child(CareerFifa.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
 	body.add_child(CareerFifa.text(LocalText.message("DEADLINE: %d WEEK(S)") % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
+	var first_label: String = LocalText.message(str(invite["a_label"]))
+	var second_label: String = LocalText.message(str(invite["b_label"]))
 	var row: HBoxContainer = CareerStyle.hbox(16)
-	var first: Button = CareerFifa.option("✕  %s" % invite["a_label"], CareerStyle.BLUE, 380.0)
+	var first: Button = CareerFifa.option("✕  %s" % first_label, CareerStyle.BLUE, 380.0)
 	first.pressed.connect(_answer.bind(true))
 	row.add_child(first)
-	var second: Button = CareerFifa.option("□  %s" % invite["b_label"], CareerStyle.FOCUS, 380.0)
+	var second: Button = CareerFifa.option("□  %s" % second_label, CareerStyle.FOCUS, 380.0)
 	second.pressed.connect(_answer.bind(false))
 	row.add_child(second)
 	body.add_child(row)
-	body.add_child(CareerFifa.pad_prompt(["✕ %s" % invite["a_label"], "□ %s" % invite["b_label"], "○ LATER"], 17))
+	body.add_child(CareerFifa.pad_prompt(["✕ %s" % first_label, "□ %s" % second_label, "○ LATER"], 17))
 
 
 func _sponsor_terms() -> void:

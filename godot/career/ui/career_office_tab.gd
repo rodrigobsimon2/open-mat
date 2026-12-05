@@ -10,7 +10,8 @@ extends CareerTab
 ##   before it count as unread while they are among the newest unread_feed.
 ## Photos: contract-sign, cj-post-interview. Example: CareerOfficeTab.unread_count(state)
 
-const INBOX_ROWS: int = 6
+var selected_post: Dictionary = {}
+var inbox_scroll: ScrollContainer
 
 var offer_buttons: Array[Button] = []
 var invite_buttons: Array[Button] = []
@@ -54,7 +55,11 @@ func refresh() -> void:
 	var rows: PackedFloat32Array = CareerFifa.split(size.y, [0.52, 0.48])
 	var right_x: float = columns[0] + CareerFifa.GAP
 	_contracts(Rect2(0.0, 0.0, columns[0], size.y))
-	_interview(Rect2(right_x, 0.0, columns[1], rows[0]))
+	var reader_rect: Rect2 = Rect2(right_x, 0.0, columns[1], rows[0])
+	if selected_post.is_empty() or not hub.session.state.feed.has(selected_post):
+		_interview(reader_rect)
+	else:
+		_article(reader_rect)
 	_inbox(Rect2(right_x, rows[0] + CareerFifa.GAP, columns[1], rows[1]))
 	_link_focus()
 
@@ -90,7 +95,7 @@ func _contracts(rect: Rect2) -> void:
 		offer_buttons.append(_offer(tile, offer, Rect2(24.0, y, rect.size.x - 48.0, 76.0)))
 		y += 84.0
 	if offers.is_empty() and state.is_free_agent():
-		var hint: Label = CareerFifa.body(LocalText.message("Contract offers arrive at %s hype with %d+ pro wins (now %s hype · %d wins).") % [CareerHeader._thousands(CareerMedia.CONTRACT_HYPE), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.hype), hub.session.career_wins()], 15, CareerFifa.MUTED_LIGHT, 600)
+		var hint: Label = CareerFifa.body(LocalText.message("UFC BJJ roster: qualifying gold, 2 Fight Night wins, then %s hype with %d+ pro wins (now %s hype · %d wins).") % [CareerHeader._thousands(CareerMedia.CONTRACT_HYPE), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.hype), hub.session.career_wins()], 15, CareerFifa.MUTED_LIGHT, 600)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		CareerFifa.place(tile, hint, Vector2(24.0, y), Vector2(rect.size.x - 48.0, 0.0))
 	_sponsors(tile, rect)
@@ -98,7 +103,7 @@ func _contracts(rect: Rect2) -> void:
 
 static func status_text(state: CareerState) -> String:
 	if state.is_free_agent():
-		return LocalText.message("%s · NO CONTRACT (IBJJF OPEN)") % state.athlete_label().to_upper()
+		return LocalText.message("%s · FREE AGENT") % state.athlete_label().to_upper()
 	return LocalText.message("%s EXCLUSIVE · %d FIGHTS LEFT") % [state.active_contract["org"], int(state.active_contract.get("fights_left", 0))]
 
 
@@ -109,7 +114,7 @@ func _offer(tile: Control, offer: Dictionary, rect: Rect2) -> Button:
 	accent.color = CareerFifa.RED
 	CareerFifa.place(button, accent, Vector2.ZERO, Vector2(4.0, rect.size.y))
 	CareerFifa.place(button, CareerFifa.title(str(offer["org"]), 28, Color.WHITE), Vector2(18.0, 8.0))
-	var details: String = LocalText.message("Exclusive · %d Fights · %s / bout · %d months · IBJJF stays open") % [int(offer["fights_left"]), CareerStyle.money(int(offer["show"])), int(offer["months"])]
+	var details: String = LocalText.message("Exclusive · %d Fights · %s / bout · %d months · Fight Nights only") % [int(offer["fights_left"]), CareerStyle.money(int(offer["show"])), int(offer["months"])]
 	CareerFifa.place(button, CareerFifa.body(details, 14, Color.WHITE, 600), Vector2(18.0, 44.0))
 	var sign: PanelContainer = CareerFifa.tag("✕ SIGN", CareerFifa.RED, Color.WHITE, 20)
 	CareerFifa.place(button, sign, Vector2(rect.size.x - 104.0, 20.0))
@@ -136,10 +141,7 @@ func _sponsors(tile: Control, rect: Rect2) -> void:
 
 
 static func last_interview(state: CareerState) -> Dictionary:
-	for post: Dictionary in state.feed:
-		if str(post.get("outlet", "")) == "push_press":
-			return post
-	return {}
+	return state.latest_interview
 
 
 func _interview(rect: Rect2) -> void:
@@ -159,12 +161,23 @@ func _interview(rect: Rect2) -> void:
 	bottom.add_child(headline)
 	var sub: String = "Reach an event podium to sit down with Push Press BJJ."
 	if not post.is_empty():
-		sub = "Repercussion on the MatFeed (%s Hype)." % CareerStyle.signed(int(post.get("hype", 0)))
+		sub = "%s Hype" % CareerStyle.signed(int(post.get("hype", 0)))
 	var sub_label: Label = CareerFifa.title(sub, 24, Color.WHITE, 600, false)
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub_label.custom_minimum_size = Vector2(width, 0.0)
 	bottom.add_child(sub_label)
 	CareerFifa.place(tile, bottom, Vector2(24.0, rect.size.y * 0.42), Vector2(width, 0.0))
+
+
+func _article(rect: Rect2) -> void:
+	## Show the full selected article above the inbox.
+	var tile: Control = CareerFifa.panel(rect.size, CareerFifa.DARK)
+	CareerFifa.place(self, tile, rect.position)
+	var outlet: Dictionary = CareerCatalog.OUTLETS.get(selected_post["outlet"], {})
+	var column: VBoxContainer = CareerFifa.column(18)
+	CareerFifa.place(tile, column, Vector2(24, 24), Vector2(rect.size.x - 48, 0))
+	column.add_child(CareerFifa.title(str(outlet.get("name", "NEWS")), 24, CareerFifa.CYAN))
+	column.add_child(CareerFifa.wrap(str(selected_post["text"]), 30, Color.WHITE, rect.size.x - 48))
 
 
 func _inbox(rect: Rect2) -> void:
@@ -175,33 +188,27 @@ func _inbox(rect: Rect2) -> void:
 	var hint: Label = CareerFifa.title("SELECT MESSAGE", 18, CareerFifa.MUTED_DARK, 700)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	CareerFifa.place(tile, hint, Vector2(24.0, 26.0), Vector2(rect.size.x - 48.0, 24.0))
-	var row_height: float = minf(52.0, (rect.size.y - 84.0) / INBOX_ROWS - 6.0)
-	var y: float = 72.0
-	var shown: int = 0
+	inbox_scroll = ScrollContainer.new()
+	inbox_scroll.follow_focus = true
+	inbox_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	CareerFifa.place(tile, inbox_scroll, Vector2(24, 72), rect.size - Vector2(48, 84))
+	var list: VBoxContainer = CareerFifa.column(6)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inbox_scroll.add_child(list)
+	var row_height: float = 52.0
+	var row: Rect2 = Rect2(0, 0, rect.size.x - 70, row_height)
 	for invite: Dictionary in state.invites:
-		if shown >= INBOX_ROWS:
-			break
 		var title: String = LocalText.message("%s · %d WK LEFT") % [str(invite["title"]), int(invite["weeks_left"])]
-		var mark: Control = (
-			CareerStyle.sponsor_mark(str(invite["sponsor"]), Vector2(64.0, row_height - 10.0))
-			if invite.has("sponsor")
-			else CareerStyle.logo(str(CareerCatalog.OUTLETS.get(str(invite.get("outlet", "")), {}).get("logo", "")), Vector2(64.0, row_height - 10.0))
-		)
-		invite_buttons.append(_message(tile, Rect2(24.0, y, rect.size.x - 48.0, row_height), title, str(invite.get("desc", "")), true, mark))
+		var mark: Control = CareerStyle.invite_mark(invite, Vector2(64, row_height - 10), true)
+		invite_buttons.append(_message(list, row, title, str(invite.get("desc", "")), true, mark))
 		invite_buttons[-1].pressed.connect(_open_invite.bind(invite))
-		y += row_height + 6.0
-		shown += 1
 	for index: int in range(state.feed.size()):
-		if shown >= INBOX_ROWS:
-			break
 		var post: Dictionary = state.feed[index]
 		var outlet_entry: Dictionary = CareerCatalog.OUTLETS.get(str(post["outlet"]), {"name": "FEED"})
 		var outlet: String = str(outlet_entry["name"])
 		var post_mark: Control = CareerStyle.logo(str(outlet_entry.get("logo", "")), Vector2(64.0, row_height - 10.0)) if outlet_entry.has("logo") else null
-		post_buttons.append(_message(tile, Rect2(24.0, y, rect.size.x - 48.0, row_height), outlet, str(post["text"]), post_unread(state, index), post_mark))
+		post_buttons.append(_message(list, row, outlet, str(post["text"]), post_unread(state, index), post_mark))
 		post_buttons[-1].pressed.connect(_read.bind(index))
-		y += row_height + 6.0
-		shown += 1
 
 
 func _message(tile: Control, rect: Rect2, head: String, text: String, unread: bool, mark: Control = null) -> Button:
@@ -228,11 +235,14 @@ func _open_invite(invite: Dictionary) -> void:
 
 
 func _read(index: int) -> void:
+	selected_post = hub.session.state.feed[index]
+	var offset: int = inbox_scroll.scroll_vertical
 	mark_read(hub.session.state, index)
 	hub.session.save()
 	hub.refresh_all()
 	if index < post_buttons.size():
 		post_buttons[index].grab_focus()
+		inbox_scroll.set_deferred("scroll_vertical", offset)
 
 
 func _link_focus() -> void:

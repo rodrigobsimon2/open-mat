@@ -181,8 +181,8 @@ msgstr "%s · AGORA MESMO"
 msgid "%s · LOCKED WHILE YOU TEACH"
 msgstr "%s · BLOQUEADO ENQUANTO VOCÊ DÁ AULAS"
 
-msgid "%s · NO CONTRACT (IBJJF OPEN)"
-msgstr "%s · SEM CONTRATO (IBJJF OPEN)"
+msgid "%s · FREE AGENT"
+msgstr "%s · AGENTE LIVRE"
 
 msgid "%s · OVR %d · %s"
 msgstr "%s · GERAL %d · %s"
@@ -712,8 +712,8 @@ msgstr "Encurte a distância até a meia-lua aos seus pés indicar alcance."
 msgid "Closed Guard"
 msgstr "Guarda fechada"
 
-msgid "Coach Strategy & Invites"
-msgstr "Estratégia do treinador e convites"
+msgid "News & Invites"
+msgstr "Notícias e convites"
 
 msgid "Collar Tie Takedown -> Side Control"
 msgstr "Queda com pegada na nuca → controle lateral"
@@ -724,11 +724,11 @@ msgstr "Queda a partir do collar tie"
 msgid "Collar tie: one hand behind the neck."
 msgstr "Collar tie: ponha uma mão atrás da nuca."
 
-msgid "Contract offers arrive at %s hype with %d+ pro wins (now %s hype · %d wins)."
-msgstr "Ofertas de contrato chegam com %s de hype e %d ou mais vitórias profissionais (agora %s de hype · %d vitórias)."
+msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, then %s hype with %d+ pro wins (now %s hype · %d wins)."
+msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s de hype e %d ou mais vitórias profissionais (agora %s de hype · %d vitórias)."
 
-msgid "Contract offers at %s hype and %d pro wins (%s / %d)"
-msgstr "Ofertas de contrato com %s de hype e %d vitórias profissionais (%s / %d)"
+msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, %s hype and %d pro wins (%s / %d)"
+msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s de hype e %d vitórias profissionais (%s / %d)"
 
 msgid "Correct: %s.   Next one coming…"
 msgstr "Certo: %s.   Prepare-se para a próxima…"
@@ -871,8 +871,8 @@ msgstr "Escape das costas"
 msgid "Escape the mount"
 msgstr "Saia da montada"
 
-msgid "Exclusive · %d Fights · %s / bout · %d months · IBJJF stays open"
-msgstr "Exclusivo · %d lutas · %s / luta · %d meses · IBJJF continua disponível"
+msgid "Exclusive · %d Fights · %s / bout · %d months · Fight Nights only"
+msgstr "Exclusivo · %d lutas · %s / luta · %d meses · Só Fight Nights"
 
 msgid "FACE PRESET"
 msgstr "MODELO DE ROSTO"
@@ -2889,3 +2889,42 @@ msgstr "PADRÃO"
 
 msgid "GOLD MEDAL PRIZE"
 msgstr "PRÊMIO PELO OURO"
+
+msgid "GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS · %d SUB WINS (%d) · %d EVENTS (%d) · %d HYPE (%d)"
+msgstr "OURO NO UFC BJJ OPEN, GRAND SLAM IBJJF OU ADCC TRIALS/MUNDIAL · %d FINALIZAÇÕES (%d) · %d EVENTOS (%d) · %d HYPE (%d)"
+
+msgid "One-fight contract in %s, %s, week %d. You remain a free agent."
+msgstr "Contrato de uma luta em %s, %s, semana %d. Você continua como agente livre."
+
+msgid "FIGHT CONFIRMED"
+msgstr "LUTA CONFIRMADA"
+
+msgid "LOCKED BY UFC BJJ FIGHT"
+msgstr "BLOQUEADO PELA LUTA DO UFC BJJ"
+
+msgid "INVITE ONLY · %s"
+msgstr "POR CONVITE · %s"
+
+msgid "%s · Fight Offer"
+msgstr "%s · Proposta de Luta"
+
+msgid "%s steps into the bowl: booked for %s."
+msgstr "%s entra no bowl: luta confirmada no %s."
+
+msgid "ACCEPT (+250 HYPE)"
+msgstr "ACEITAR (+250 HYPE)"
+
+msgid "ACCEPT (+600 HYPE)"
+msgstr "ACEITAR (+600 HYPE)"
+
+msgid "SIGN DEAL"
+msgstr "ASSINAR ACORDO"
+
+msgid "DECLINE"
+msgstr "RECUSAR"
+
+msgid "HUMBLE (+HYPE)"
+msgstr "HUMILDE (+HYPE)"
+
+msgid "TRASH TALK (+2X HYPE)"
+msgstr "PROVOCAR (+2X HYPE)"

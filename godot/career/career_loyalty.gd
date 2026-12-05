@@ -81,10 +81,7 @@ static func switch_gym(state: CareerState, target_gym: String, overall: int) -> 
 		state.creonte_flag = true
 		state.creonte_months = 0
 		state.creonte_big_events = 0
-		state.post("bjj_heroes", "CREONTE? %s switches teams again. The community is not happy." % state.athlete_label(), -150)
 		state.hype = maxi(0, state.hype - 150)
-	else:
-		state.post("graciemag", "New flag: %s joins %s." % [state.athlete_label(), CareerCatalog.gym(target_gym)["name"]], 50)
 	return tagged
 
 
@@ -97,7 +94,6 @@ static func month_passed(state: CareerState) -> void:
 	state.creonte_months += 1
 	if state.creonte_months >= CLEAR_MONTHS and state.creonte_big_events >= CLEAR_BIG_EVENTS:
 		state.creonte_flag = false
-		state.post("vf_comunica", "Name cleared: two years of loyalty end the Creonte talk.", 200)
 
 
 static func record_big_event(state: CareerState, weight: int) -> void:

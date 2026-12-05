@@ -175,7 +175,11 @@ func current_view() -> CareerTab:
 
 
 func switch_tab(index: int) -> void:
-	active_tab = posmod(index, tabs.size())
+	var next_tab: int = posmod(index, tabs.size())
+	if tabs[next_tab] is CareerMyFighterTab:
+		(tabs[next_tab] as CareerMyFighterTab).open_editor()
+		return
+	active_tab = next_tab
 	fight_day.visible = false
 	for tab_index: int in range(tabs.size()):
 		tabs[tab_index].visible = tab_index == active_tab
@@ -185,6 +189,7 @@ func switch_tab(index: int) -> void:
 
 
 func refresh_all() -> void:
+	CareerMedia.prune_invites(session.state)
 	header.refresh(session.state, active_tab if not fight_day.visible else -1)
 	header.clear_preview()
 	current_view().refresh()
