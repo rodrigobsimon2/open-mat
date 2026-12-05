@@ -38,17 +38,15 @@ const EVENT_TITLES: PackedStringArray = [
 const MENU_ITEMS: PackedStringArray = [
 	"EVENTS SHOWCASE",
 	"CAREER MODE",
-	"CREATE A FIGHTER",
 	"LEARN TO PLAY",
 	"OPTIONS",
 	"QUIT GAME",
 ]
 const MENU_EVENTS: int = 0
 const MENU_CAREER: int = 1
-const MENU_CREATE: int = 2
-const MENU_LEARN: int = 3
-const MENU_OPTIONS: int = 4
-const MENU_QUIT: int = 5
+const MENU_LEARN: int = 2
+const MENU_OPTIONS: int = 3
+const MENU_QUIT: int = 4
 const ORG_LOGOS: Dictionary = {
 	"UFC BJJ": UFC_BJJ_LOGO_PATH, "ADCC": ADCC_LOGO_PATH, "IBJJF": IBJJF_LOGO_PATH
 }
@@ -106,7 +104,6 @@ var event_logo_rects: Array[TextureRect] = []
 var buttons: Array[Button] = []
 var loading_division: Label
 var loading_names_label: Label
-var create_a_fighter: CreateAFighter
 var options_panel: OptionsPanel
 var career_entry: CareerEntry
 var _transition_curtain: ColorRect
@@ -483,8 +480,6 @@ func choose(index: int) -> GrapplingArena:
 			open_event_showcase()
 		MENU_CAREER:
 			open_career()
-		MENU_CREATE:
-			open_create_a_fighter()
 		MENU_LEARN:
 			return launch_bout("ufc_bjj", false, true)
 		MENU_OPTIONS:
@@ -510,18 +505,6 @@ func _close_options() -> void:
 			PadGlyphs.set_text(node as RichTextLabel, str(node.get_meta(&"pad_source")))
 	main_menu_layer.show()
 	buttons[MENU_OPTIONS].grab_focus()
-
-
-func open_create_a_fighter() -> CreateAFighter:
-	## The created fighter becomes the blue corner of every bout (CafProfile).
-	get_viewport().gui_release_focus()
-	main_menu_layer.visible = false
-	create_a_fighter = CreateAFighter.new()
-	create_a_fighter.name = "CreateAFighter"
-	create_a_fighter.closed.connect(_on_create_a_fighter_closed)
-	add_child(create_a_fighter)
-	move_child(_transition_curtain, -1)
-	return create_a_fighter
 
 
 func open_event_showcase() -> EventShowcase:
@@ -573,14 +556,6 @@ func _on_career_back() -> void:
 		career_entry = null
 	main_menu_layer.visible = true
 	buttons[MENU_CAREER].grab_focus()
-
-
-func _on_create_a_fighter_closed(_saved: bool) -> void:
-	create_a_fighter = null
-	_refresh_matchup()
-	if phase == Phase.MAIN_MENU:
-		main_menu_layer.visible = true
-		buttons[MENU_CREATE].grab_focus()
 
 
 static func blue_corner_label() -> String:

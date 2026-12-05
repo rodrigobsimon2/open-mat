@@ -143,7 +143,7 @@ static func shares_niche(first: Dictionary, second: Dictionary) -> bool:
 
 static func conflicts(state: CareerState, entry: Dictionary) -> PackedStringArray:
 	## Signed brands that share a niche with `entry` (signing it ends them).
-	## Example: Venum signed, offer from Adidas -> ["venum"] (both KIT).
+	## Example: Kingz signed, offer from Adidas -> ["kingz"] (both KIT).
 	var out: PackedStringArray = []
 	for sponsor_id: String in state.sponsors:
 		if sponsor_id != str(entry["id"]) and shares_niche(CareerCatalog.sponsor(sponsor_id), entry):

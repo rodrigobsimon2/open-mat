@@ -62,7 +62,7 @@ func _build_menu() -> void:
 		_menu_button("✕  CONTINUE", _continue)
 	_menu_button("✕  NEW CAREER" + ("  (OVERWRITES SAVE)" if has_save else ""), _new_career)
 	_menu_button("○  BACK", _back)
-	column.add_child(CareerFifa.wrap("Your Create A Fighter black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm.", 20, CareerFifa.MUTED_LIGHT, 560.0))
+	column.add_child(CareerFifa.wrap("Your black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm.", 20, CareerFifa.MUTED_LIGHT, 560.0))
 	column.add_child(CareerFifa.pad_prompt(["✕ SELECT", "○ BACK TO MAIN MENU"], 17))
 
 

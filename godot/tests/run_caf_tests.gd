@@ -323,17 +323,11 @@ func _test_title_menu() -> void:
 	title.skip_to_main_menu = true
 	root.add_child(title)
 	await process_frame
-	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_CREATE] == "CREATE A FIGHTER", "menu entry")
+	_expect(not "CREATE A FIGHTER" in TitlePresentation.MENU_ITEMS, "menu entry")
 	_expect(
 		"TEST FIGHTER (BRA)" in title.loading_names_label.text,
 		"loading matchup shows created fighter"
 	)
-	title.choose(TitlePresentation.MENU_CREATE)
-	var screen: CreateAFighter = title.create_a_fighter
-	_expect(screen != null and not title.main_menu_layer.visible, "CAF replaces the menu")
-	screen.close(false)
-	await process_frame
-	_expect(title.main_menu_layer.visible, "○ returns to the main menu")
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(self)
 	if soundtrack != null:
 		soundtrack.player.stop()
@@ -357,6 +351,9 @@ func _test_arena_blue_corner() -> void:
 		"blue ratings come from the created fighter"
 	)
 	var points_before: int = scene.caf_profile.skill_points
+	scene._award_caf_points()
+	_expect(scene.caf_points_awarded == -1 and scene.caf_profile.skill_points == points_before, "showcase cannot advance the career record")
+	scene.career_profile_path = CafProfile.SAVE_PATH
 	scene.end_by_decision(0, "decision")
 	scene.end_by_decision(0, "decision")
 	_expect(scene.caf_points_awarded == 3, "decision win pays 1 + 2 points")

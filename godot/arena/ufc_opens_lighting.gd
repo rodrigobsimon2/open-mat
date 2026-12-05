@@ -1,9 +1,6 @@
 class_name UfcOpensLighting
 extends RefCounted
-## Lighting of the UFC BJJ Opens (photos "ufc-bjj-open-1..4", operator
-## 03/12/2026): the arena's house lights are down, so stands and roof fall to
-## near black, and the white mats glow under the floor rig. Same recipe as the
-## IBJJF hall (IbjjfLighting) with a brighter, whiter rig:
+## Neutral house lighting keeps the stands and floor visible throughout the Open.
 ## - OCTAGON 2 (in play): one shadow-casting key from above, a cool rim from
 ##   the far side and two shadowless fills;
 ## - every other octagon gets its own pool, so the floor reads as six lit
@@ -13,9 +10,9 @@ extends RefCounted
 ## Only the key casts shadows (fighters and referee, ShadowBudget).
 ## Example: UfcOpensLighting.build(venue_root)
 
-const BACKGROUND: Color = Color("#040508")
-const AMBIENT_COLOR: Color = Color("#b4c0dc")
-const AMBIENT_ENERGY: float = 0.26
+const BACKGROUND: Color = Color("#949ca6")
+const AMBIENT_COLOR: Color = Color("#fff8ef")
+const AMBIENT_ENERGY: float = 1.0
 const RIG_HEIGHT_M: float = 11.0
 const KEY_ENERGY: float = 2.6
 const KEY_ANGLE_DEG: float = 40.0
@@ -23,10 +20,10 @@ const POOL_ENERGY: float = 2.0
 const POOL_ANGLE_DEG: float = 36.0
 const RIM_ENERGY: float = 2.0
 const FILL_ENERGY: float = 1.1
-const STAND_WASH_ENERGY: float = 0.9
+const STAND_WASH_ENERGY: float = 1.8
 const RIG_WHITE: Color = Color("#f4f6ff")  # ~6000 K arena LEDs
 const RIM_COLOR: Color = Color("#cfe0ff")
-const STAND_WASH_COLOR: Color = Color("#4f6fd0")
+const STAND_WASH_COLOR: Color = Color("#f5f6ff")
 
 
 static func build(root: Node3D) -> void:

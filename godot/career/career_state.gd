@@ -192,7 +192,8 @@ func _remove_retired_sponsor_messages() -> void:
 	var removed_unread: int = invite_count - invites.size()
 	for index: int in range(feed.size() - 1, -1, -1):
 		var post: Dictionary = feed[index]
-		if "levelxblack" in str(post.get("text", "")).to_lower():
+		var headline: String = str(post.get("text", "")).to_lower()
+		if "levelxblack" in headline or "venum" in headline or post.get("outlet") == "venum":
 			removed_unread += int(not bool(post.get("read", index >= unread_feed)))
 			feed.remove_at(index)
 	unread_feed = maxi(0, unread_feed - removed_unread)

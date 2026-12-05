@@ -44,9 +44,9 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -35, "fatigue": 22, "sp": 1, "hype": 25, "area": "cardio", "icon": "sparring"},
 	{"id": "wrestling", "name": "Wrestling & Takedown Clinic", "category": "TRAIN", "cash": 0, "energy": -30, "fatigue": 16, "sp": 1, "hype": 10, "area": "takedown", "icon": "drill"},
 	{"id": "weights", "name": "Strength & Performance Training", "category": "TRAIN", "cash": 0, "energy": -20, "fatigue": 14, "sp": 1, "hype": 0, "icon": "drill"},
-	{"id": "private_class", "name": "Private Class", "category": "SIDE HUSTLE", "cash": 120, "energy": -20, "fatigue": 15, "sp": 0, "hype": 0, "hype_min": 250, "overall_min": 75, "wins_min": 1, "icon": "private_class"},
+	{"id": "private_class", "name": "Private Class", "category": "SIDE HUSTLE", "cash": 120, "energy": -20, "fatigue": 15, "sp": 0, "hype": 0, "hype_min": 1500, "overall_min": 75, "wins_min": 8, "icon": "private_class"},
 	{"id": "referee", "name": "Referee a Regional Open", "category": "SIDE HUSTLE", "cash": 40, "energy": -25, "fatigue": 18, "sp": 0, "hype": 10, "overall_min": 62, "slot_only": 2, "icon": "referee"},
-	{"id": "seminar", "name": "Seminar", "category": "SIDE HUSTLE", "cash": 800, "energy": -15, "fatigue": 10, "sp": 0, "hype": 60, "hype_min": 500, "overall_min": 79, "wins_min": 12, "grand_slam_title": true, "icon": "seminar"},
+	{"id": "seminar", "name": "Seminar", "category": "SIDE HUSTLE", "cash": 800, "energy": -15, "fatigue": 10, "sp": 0, "hype": 60, "hype_min": 4000, "overall_min": 79, "wins_min": 24, "grand_slam_title": true, "icon": "seminar"},
 	{"id": "content", "name": "Content Day (Social Media)", "category": "MEDIA", "cash": 0, "energy": -10, "fatigue": 5, "sp": 0, "hype": 70, "icon": "podcast"},
 	{"id": "instructional", "name": "Record Instructional (BJJ Fanatics)", "category": "MEDIA", "cash": 0, "energy": -40, "fatigue": 20, "sp": 0, "hype": 120, "hype_min": 1500, "slots": 3, "icon": "instructional"},
 	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "sp": 0, "hype": 0, "icon": "recovery"},
@@ -65,7 +65,6 @@ const SPONSORS: Array[Dictionary] = [
 	{"id": "pharmacy", "name": "Compounding Pharmacy", "tier": 1, "niches": ["SUPPLEMENTS"], "monthly": 0, "perk": "-10 Fatigue / month", "hype_min": 0, "abbr": "RX", "color": Color("#059669")},
 	{"id": "barber", "name": "Corner Barbershop", "tier": 1, "niches": ["GROOMING"], "monthly": 0, "perk": "+40 Hype / month", "perk_hype": 40, "hype_min": 0, "abbr": "BB", "color": Color("#b45309")},
 	{"id": "shoyoroll", "name": "Shoyoroll", "tier": 2, "niches": ["KIT"], "monthly": 800, "goal": "wins", "goal_target": 2, "hype_min": 1200},
-	{"id": "venum", "name": "Venum", "tier": 2, "niches": ["KIT"], "monthly": 700, "goal": "wins", "goal_target": 2, "hype_min": 1000},
 	{"id": "hayabusa", "name": "Hayabusa", "tier": 2, "niches": ["KIT"], "monthly": 600, "goal": "podiums", "goal_target": 2, "hype_min": 900, "logo": BOWL_LOGOS + "hayabusa.png"},
 	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "niches": ["KIT"], "monthly": 400, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},
 	{"id": "kingz", "name": "Kingz", "tier": 2, "niches": ["KIT"], "monthly": 900, "goal": "podiums", "goal_target": 2, "hype_min": 1400},
@@ -121,7 +120,7 @@ const OUTLETS: Dictionary = {
 ## CareerStyle puts them on a light plate so they read on the charcoal panels.
 const DARK_LOGOS: PackedStringArray = [
 	"unity", "adidas", "oakley", "streetx", "braus", "reebok", "albino_and_preto", "tatami", "gatorade",
-	"jitsmagazine", "shoyoroll", "venum", "kingz", "fight_sports", "push_press_bjj",
+	"jitsmagazine", "shoyoroll", "kingz", "fight_sports", "push_press_bjj",
 	"six_blades", "bjj_mental_models", "red_bull", "b_team", "bjj_heroes", "youtube_one",
 	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel",
 ]

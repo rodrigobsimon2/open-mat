@@ -257,7 +257,7 @@ func _test_presence() -> void:
 	_expect(hud.red_name.text == arena.red_name.to_upper(), "red corner name on the left panel")
 	_expect(hud.blue_name.text == arena.blue_name.to_upper(), "blue corner name on the right panel")
 	_expect(hud.red_flag.texture != null and hud.blue_flag.texture != null, "country flags")
-	_expect(hud.tag.text == arena.weight_class.to_upper(), "weight class tag under the clock")
+	_expect(hud.tag.text == LocalText.division(arena.weight_class), "weight class tag under the clock")
 	_expect(hud.round_label.text == "R1" and ":" in hud.headline.text, "clock and round box")
 	_expect(
 		ScoreboardHud.name_panel_rect(true).position.x < ScoreboardHud.name_panel_rect(false).position.x,

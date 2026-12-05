@@ -6,7 +6,7 @@ extends RefCounted
 ## - wall banners: the federation, the event title and Zebra (the official
 ##   mat supplier whose logo is printed on the mats) on the back and front
 ##   walls, and the grappling brands and media of the career mode (Push Press
-##   BJJ, Kingz, Shoyoroll, Venum, Tatami...) on the side walls. A streaming
+##   BJJ, Kingz, Shoyoroll, Tatami...) on the side walls. A streaming
 ##   service is a broadcaster, not a hall sponsor: it stays in the HUD only;
 ## - a LED wall on the back wall with the event title;
 ## - low advertising boards along the back edge of the mats, the backdrop of
@@ -32,7 +32,7 @@ const SIDE_BRANDS: PackedStringArray = [
 	"res://assets/career/media/push_press_bjj.png",
 	"res://assets/career/sponsors/kingz.png",
 	"res://assets/career/sponsors/shoyoroll.png",
-	"res://assets/career/sponsors/venum.png",
+	"res://assets/career/sponsors/braus.png",
 	"res://assets/career/sponsors/tatami.png",
 	"res://assets/career/sponsors/albino_and_preto.png",
 	"res://assets/career/sponsors/streetx.png",

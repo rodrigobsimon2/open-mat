@@ -67,6 +67,8 @@ var _round_cut_tween: Tween = null
 const RED_CHARACTER: String = "fighter_red"
 ## Created fighter (CREATE A FIGHTER menu) for the blue corner; null keeps the defaults.
 var caf_profile: CafProfile = null
+## Only official career bouts advance the saved record.
+var career_profile_path: String = ""
 ## Skill points the created fighter earned in this bout (-1 = not awarded yet).
 var caf_points_awarded: int = -1
 
@@ -1137,13 +1139,13 @@ func update_clutch() -> void:
 
 func _award_caf_points() -> void:
 	## Career progression: the blue (created) fighter banks skill points once per bout.
-	if caf_profile == null or caf_points_awarded >= 0:
+	if career_profile_path.is_empty() or caf_profile == null or caf_points_awarded >= 0:
 		return
 	var result: int = 0
 	if finish_method != "draw":
 		result = -1 if winner_red else 1
 	caf_points_awarded = caf_profile.award_bout(result, finish_method == "submission")
-	caf_profile.save()
+	caf_profile.save(career_profile_path)
 
 
 func _bout_appearance(base: Dictionary, red: bool, gym_id: String) -> Dictionary:

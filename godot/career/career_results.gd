@@ -1,15 +1,14 @@
 class_name CareerResults
 extends RefCounted
 ## What a bout and an event give the career (spec v1.5 §4, §6, §7; screens
-## "POST-FIGHT SUMMARY"): purse (UFC BJJ Opens and contract bouts), sponsor
+## "POST-FIGHT SUMMARY"): Open gold prizes, Fight Night purses, sponsor
 ## win/sub bonuses, hype, IBJJF ranking points at the podium, sponsor goals,
 ## Creonte progress and the portals' headline. Skill points come from the
 ## arena (CafProfile.award_bout: 1 per bout + 2 win + 1 submission).
 ## Proto values: purses, bonuses and hype sizes (the spec gives none for Opens).
 ## Example: var summary := CareerResults.apply_bout(state, event, cup, true, "submission", 6, "Ryan Cole")
 
-const UFC_OPEN_SHOW: int = 300
-const UFC_OPEN_WIN: int = 300
+const UFC_OPEN_GOLD: int = 600
 const UFC_GUEST_SHOW: int = 2000
 const UFC_GUEST_WIN: int = 2000
 const WIN_HYPE: int = 80
@@ -124,11 +123,6 @@ static func _purse(state: CareerState, event: CareerCalendar.CareerEvent, summar
 		summary.earnings["SHOW PURSE"] = UFC_GUEST_SHOW
 		if summary.won:
 			summary.earnings["WIN PURSE"] = UFC_GUEST_WIN
-		return
-	if event.org == "UFC BJJ":
-		summary.earnings["SHOW PURSE"] = UFC_OPEN_SHOW
-		if summary.won:
-			summary.earnings["WIN PURSE"] = UFC_OPEN_WIN
 
 
 static func _bonuses(state: CareerState, summary: Summary) -> void:
@@ -165,6 +159,8 @@ static func _close_event(
 	state: CareerState, event: CareerCalendar.CareerEvent, cup: CareerTournament, summary: Summary
 ) -> void:
 	summary.placement = cup.placement()
+	if event.ruleset == BoutRules.UFC_OPENS and summary.placement == 1:
+		summary.earnings["GOLD MEDAL PRIZE"] = UFC_OPEN_GOLD
 	state.fought_events.append(event.id)
 	state.registrations.erase(event.id)
 	if event.grand_slam_or_adcc():

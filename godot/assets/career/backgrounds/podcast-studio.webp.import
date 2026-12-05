@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1h1l8l7l2hpa"
-path="res://.godot/imported/venum.png-8da5ec9b6f03f3be7fe364fe451c42e0.ctex"
+uid="uid://c3n4d4uwrudyl"
+path="res://.godot/imported/podcast-studio.webp-2a963932d94e7edc16351090d4649a3e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/career/sponsors/venum.png"
-dest_files=["res://.godot/imported/venum.png-8da5ec9b6f03f3be7fe364fe451c42e0.ctex"]
+source_file="res://assets/career/backgrounds/podcast-studio.webp"
+dest_files=["res://.godot/imported/podcast-studio.webp-2a963932d94e7edc16351090d4649a3e.ctex"]
 
 [params]
 

@@ -58,7 +58,7 @@ class MonthReport:
 	var fatigue_carried: int = 0
 	var season_prize: int = 0
 	var ranking_position: int = 0
-	## Sponsor breaches of the month ("VENUM: MISSED POST 1/2 · STRIKE 1/2").
+	## Sponsor breaches of the month ("KINGZ: MISSED POST 1/2 · STRIKE 1/2").
 	var notes: PackedStringArray = PackedStringArray()
 
 
@@ -121,26 +121,17 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary, profi
 
 
 static func activity_requirement(state: CareerState, entry: Dictionary, profile: CafProfile) -> String:
-	## Any listed career milestone unlocks the activity, e.g. 250 hype OR one win.
+	## List every outstanding qualification for the selected activity.
 	var missing: PackedStringArray = []
-	if entry.has("hype_min"):
-		if state.hype >= int(entry["hype_min"]):
-			return ""
+	if entry.has("hype_min") and state.hype < int(entry["hype_min"]):
 		missing.append("%d HYPE" % entry["hype_min"])
-	if entry.has("overall_min"):
-		if profile != null and profile.overall() >= int(entry["overall_min"]):
-			return ""
+	if entry.has("overall_min") and (profile == null or profile.overall() < int(entry["overall_min"])):
 		missing.append("%d OVR" % entry["overall_min"])
-	if entry.has("wins_min"):
-		var wins: int = int(entry["wins_min"])
-		if profile != null and profile.wins >= wins:
-			return ""
-		missing.append("%d WIN%s" % [wins, "" if wins == 1 else "S"])
-	if entry.get("grand_slam_title", false):
-		if state.has_grand_slam_title():
-			return ""
+	if entry.has("wins_min") and (profile == null or profile.wins < int(entry["wins_min"])):
+		missing.append("%d WINS" % entry["wins_min"])
+	if entry.get("grand_slam_title", false) and not state.has_grand_slam_title():
 		missing.append("1 GRAND SLAM TITLE")
-	return "" if missing.is_empty() else "NEEDS " + " OR ".join(missing)
+	return "" if missing.is_empty() else "NEEDS " + " + ".join(missing)
 
 
 static func planned_energy(state: CareerState, skip_slot: int = -1) -> int:

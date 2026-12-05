@@ -247,7 +247,7 @@ func _test_arena_bout() -> void:
 		shadows += 1 if (light as Light3D).shadow_enabled else 0
 	_expect(shadows == 1 and venue.find_children("Pool*", "SpotLight3D", true, false).size() == 5, "one shadow-casting key, five pools")
 	var world: WorldEnvironment = venue.find_child("Environment", true, false) as WorldEnvironment
-	_expect(world != null and world.environment.background_color.get_luminance() < 0.05 and world.environment.ambient_light_energy < 0.35, "house lights down: dark stands, bright mats")
+	_expect(world != null and world.environment.background_color.get_luminance() > 0.45 and world.environment.ambient_light_energy >= 1.0, "house lighting reaches the stands")
 	_expect(is_equal_approx(OctagonBoundary.apothem_m, UfcOpensVenue.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M) and is_equal_approx(OctagonBoundary.diagonal_scale, 1.0), "octagonal hard limit past the line")
 	_expect(IbjjfAreaExit.octagonal and is_equal_approx(IbjjfAreaExit.exit_reach_m, UfcOpensVenue.OCTAGON_APOTHEM_M), "out of bounds is the drawn octagon")
 	_expect(arena.bout.points is OpensMatch and arena.scoreboard == null, "the Opens board keeps the score")

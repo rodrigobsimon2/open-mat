@@ -144,7 +144,7 @@ static func _line_edit(parent: Control, value: String, max_length: int) -> LineE
 
 func _build_bars() -> void:
 	var header: BroadcastPanel = TitlePresentation._make_bar(
-		"NEW CAREER  ·  FIGHTER BUILD" if build_setup else "OPEN MAT 26  ·  CREATE A FIGHTER", 760.0, BroadcastStyle.RED
+		"NEW CAREER  ·  FIGHTER BUILD" if build_setup else "MY FIGHTER", 760.0, BroadcastStyle.RED
 	)
 	header.position = Vector2(72.0, 56.0)
 	add_child(header)
@@ -349,7 +349,7 @@ func _refresh() -> void:
 		return
 	_collect_text()
 	if category < 0:
-		menu_list.show_rows("CREATE A FIGHTER", CafEditRows.CATEGORIES, PackedStringArray(), cursor, false)
+		menu_list.show_rows("MY FIGHTER", CafEditRows.CATEGORIES, PackedStringArray(), cursor, false)
 		detail.show_view("")
 	else:
 		var name: String = categories[category]

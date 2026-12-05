@@ -107,7 +107,7 @@ func _ready() -> void:
 	header = CareerHeader.new()
 	header.session = session
 	add_child(header)
-	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab, CareerStoreTab]:
+	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab, CareerStoreTab, CareerMyFighterTab]:
 		var tab: CareerTab = script.new() as CareerTab
 		content.add_child(tab)
 		tab.setup(self)
@@ -192,7 +192,7 @@ func refresh_all() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if loading != null:
+	if loading != null or not visible:
 		return
 	if not modals.is_empty():
 		_modal_input(event)

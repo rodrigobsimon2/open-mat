@@ -22,7 +22,7 @@ static func create(owner_hub: CareerHub, entry: Dictionary) -> CareerDecisionMod
 		str(entry["title"]).to_upper(),
 		820.0,
 		CareerStyle.BLUE,
-		SPONSOR_PHOTO if sponsor else PHONE_PHOTO,
+		SPONSOR_PHOTO if sponsor else ("podcast-studio.webp" if entry.get("kind") == "podcast" else PHONE_PHOTO),
 		Vector2(0.5, 0.5) if sponsor else Vector2(0.5, 0.45)
 	)
 	return modal

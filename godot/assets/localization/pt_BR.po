@@ -658,8 +658,8 @@ msgstr "FALHA AO SALVAR O LUTADOR  ·  %s"
 msgid "COUNTRY"
 msgstr "PAÍS"
 
-msgid "CREATE A FIGHTER"
-msgstr "CRIAR LUTADOR"
+msgid "MY FIGHTER"
+msgstr "MEU LUTADOR"
 
 msgid "CROWD FAVORITE"
 msgstr "FAVORITO DA TORCIDA"
@@ -1537,8 +1537,8 @@ msgstr "INSCRIÇÕES ABERTAS"
 msgid "OPEN GUARD"
 msgstr "GUARDA ABERTA"
 
-msgid "OPEN MAT 26  ·  CREATE A FIGHTER"
-msgstr "OPEN MAT 26  ·  CRIAR LUTADOR"
+msgid "EDIT FIGHTER"
+msgstr "EDITAR LUTADOR"
 
 msgid "OPEN MAT 26  ·  MAIN MENU"
 msgstr "OPEN MAT 26  ·  MENU PRINCIPAL"
@@ -2569,7 +2569,7 @@ msgstr "SEU LIMITE DE FÔLEGO"
 msgid "You tapped."
 msgstr "Você bateu."
 
-msgid "Your Create A Fighter black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
+msgid "Your black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
 msgstr "Comece com seu faixa-preta, US$ 600 no banco e três blocos por semana. Dispute Opens e Grand Slams da IBJJF e receba convites para UFC BJJ Fight Nights. O custo de cada escolha aparece antes da confirmação."
 
 msgid "back takes"
@@ -2883,3 +2883,9 @@ msgstr "✕ DESEQUIPAR"
 
 msgid "✛ TRAIT"
 msgstr "✛ CARACTERÍSTICA"
+
+msgid "STANDARD"
+msgstr "PADRÃO"
+
+msgid "GOLD MEDAL PRIZE"
+msgstr "PRÊMIO PELO OURO"
