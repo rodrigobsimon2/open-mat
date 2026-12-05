@@ -29,7 +29,12 @@ const GRIP: String = "grip"
 const ARROWS: PackedStringArray = ["↑", "→", "←", "↓"]
 const DOWN: int = 3
 const FACES: PackedStringArray = ["✕", "△", "○", "□"]
-const SUB_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth"]
+## L1 + face, then L1 + L2 + face: the second page, like L1 + L2 + RS for
+## takedowns, only where a position has more than four holds (05/12/2026).
+const SUB_SLOTS: PackedStringArray = [
+	"sub", "sub_alt", "sub_third", "sub_fourth",
+	"sub_page2", "sub_page2_alt", "sub_page2_third", "sub_page2_fourth",
+]
 ## Standing apart: which face button takes which grip.
 const GRIPS: Dictionary = {"minor": "□", "major": "△"}
 ## Curated slots first (the position's main moves), then the original's.
@@ -104,7 +109,7 @@ static func layout(routes: Dictionary, state: String) -> Array[Binding]:
 		var route: Dictionary = routes[slot]
 		var kind: String = group_of(state, slot, route)
 		var entry: Binding = Binding.new(kind, "", slot, str(route.get("label", slot)))
-		var key: String = "%s|%s|%s|%s" % [kind, route.get("next", ""), route.get("then", "A"), route.get("side", 0)]
+		var key: String = "%s|%s|%s|%d" % [kind, route.get("next", ""), route.get("then", "A"), end_side(route)]
 		if _goes_nowhere(routes, state, slot, kind):
 			continue
 		if kind != RELEASE and seen.has(key):
@@ -114,7 +119,7 @@ static func layout(routes: Dictionary, state: String) -> Array[Binding]:
 			RELEASE:
 				entry.input = "○"
 			SUBMISSION:
-				entry.input = "L1 + " + FACES[SUB_SLOTS.find(slot)]
+				entry.input = submission_input(SUB_SLOTS.find(slot))
 			GRIP:
 				entry.input = str(GRIPS[slot])
 			_:
@@ -122,21 +127,34 @@ static func layout(routes: Dictionary, state: String) -> Array[Binding]:
 				continue
 		out.append(entry)
 	_place(moves, "RS", "L1 + RS", state == "NEUTRAL")
-	_place(takedowns, "L2 + RS", "L2 + RS", false)
+	_place(takedowns, "L2 + RS", "L1 + L2 + RS", false)
 	out.append_array(moves)
 	out.append_array(takedowns)
 	return out
 
 
+static func end_side(route: Dictionary) -> int:
+	## Side the move ends on relative to the start: curated "side", original
+	## "side_rel" (the same field GrapplingArena multiplies TurtleSide by).
+	return int(route.get("side", route.get("side_rel", 1)))
+
+
+static func submission_input(index: int) -> String:
+	## submission_input(1) -> "L1 + △"; submission_input(5) -> "L1 + L2 + △".
+	return ("L1 + " if index < PAGE_SIZE else "L1 + L2 + ") + FACES[index % PAGE_SIZE]
+
+
 static func _goes_nowhere(routes: Dictionary, state: String, slot: String, kind: String) -> bool:
 	## The original's "settle" commands (same position, same role) and moves
-	## that only repeat what ○ already does.
+	## that only repeat what ○ already does. A sweep that lands on top in the
+	## place ○ escapes to underneath (HK225, HQ225, HR222…) is a different move.
 	var route: Dictionary = routes[slot]
 	var next: String = str(route.get("next", ""))
 	if next == state and (kind == RELEASE or route.get("role", "?") == route.get("then", "")):
 		return true
 	var release: Dictionary = routes.get("escape", {})
-	return kind == MOVE and slot != "escape" and release.get("next", "") == next and next != state
+	var same_role: bool = release.get("then", "A") == route.get("then", "A")
+	return kind == MOVE and slot != "escape" and release.get("next", "") == next and next != state and same_role
 
 
 static func _place(entries: Array[Binding], keys: String, second_page_keys: String, hidden: bool) -> void:

@@ -166,7 +166,7 @@ func _end_adcc() -> void:
 		time_left = rules.championship_seconds
 		adcc.set_stage(AdccMatch.Stage.OVERTIME)
 		adcc.stoppage_left = AdccMatch.RESTART_SECONDS
-		arena._round_cut("OVERTIME")
+		ArenaHud.round_cut(arena, "OVERTIME")
 	else:
 		_finish(adcc.referee_winner(), "referee")
 

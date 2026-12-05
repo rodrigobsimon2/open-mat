@@ -21,8 +21,12 @@ do grafo original é implementado.
 - ID → registro `wdat`: cada dígito base 36 vira um nibble hex (`J05400` →
   `1305400`, conforme `0x82ef1268`) → motion (`HG200`).
 - `campo_c` = `{condição, camada, código[2], extra[2]}`. Condição `0` =
-  sempre; `K/F/G/H/I/L/M/S…` são variantes condicionais (`F` = grade) e
-  ficam de fora. Camada `1` = L1 (+10), `2` = L2 (+20). Códigos usados por
+  sempre. Desde 05/12/2026 entram também `K` (lado/simetria) e `N`..`R`
+  (base/lado no clinch), com o campo `condition`; ficam de fora a grade
+  (`F`..`I`) e o rocked (`L`, `M`, `S`) — evidências em
+  `docs/movimentos_faltantes_rea.md` 2.1. A linha `0` vence a condicional no
+  mesmo comando, e a condicional que repete o clipe de uma linha `0` é
+  descartada. O protótipo ainda não avalia a condição. Camada `1` = L1 (+10), `2` = L2 (+20). Códigos usados por
   `T`/`U`: `01`, `05`, `06`, `08`; `E` = `90` (L3).
 - Tabela do controle em `0x821504e8` (147 × `{cmd, máscara, gatilho}`, lida
   da imagem): gatilho `0x10+k` (direção `k` do RS) → `1001, 1005, 1004, 1006,
@@ -42,10 +46,10 @@ esquerda, como nos rótulos já registrados. Logo `T0` = RS ↑, `U0` = ↗,
 ## Pipeline
 
 1. `python3 -m tools.original_commands` → `godot/assets/original_commands.json`
-   (255 comandos; estados novos com idle `XY000`, finalizações novas com
+   (385 comandos desde 05/12/2026, 14 deles `K`; estados novos com idle `XY000`, finalizações novas com
    `L?000`/`L?020`, solturas `L?040` no L3 e trocas `L?060`). O campo `blue`
    vem de `wdat` → `wdms` para as classes de chão 606/607.
-2. `python3 -m tools.export_paired_motion_library original_graph` → 354 clipes.
+2. `python3 -m tools.export_paired_motion_library original_graph` → 556 clipes.
 3. `godot --headless --path godot -s tools/measure_original_routes.gd` →
    `godot/assets/original_routes.json`. Para cada clipe, por ajuste rígido de
    giro vertical (8 ossos × 2), mede o encaixe no início e resolve a trilha
@@ -90,6 +94,44 @@ da ferramenta, não variantes de pose:
   Com `CH010`, `CD502` (dupla esgrima → costas) encaixa a 0,015 m.
 
 Resultado: 253 de 255 rotas jogáveis.
+
+## Condições `K` e `N`..`R` (05/12/2026)
+
+`python3 -m tools.original_commands` passou de 255 para 271 comandos: 16
+finalizações `K` (kneebar, toe hold e Achilles por cima, gogoplata da
+montada, Peruvian necktie, katagatame do 100 kg, armbars das costas, do
+norte-sul, da meia-guarda e da guarda aberta por baixo). `N`..`R` não resolvem
+técnica sem grade no catálogo e não geram comando. Medidas: 257 rotas de 271
+(antes 255 de 255); entram `HJ251_00` (armbar da montada) e `HA262_00`
+(armbar por baixo da guarda aberta). As outras 14 esperam a exportação dos
+clipes `L?*` da Fase 2.
+
+## Catálogo, escapes e segunda página (05/12/2026)
+
+- `catalog_commands()` importa as arestas `wdat` do catálogo que nenhuma
+  linha do `wazatbl` cobre:
+  - tipo `S` quando vão para `SUBMIT_`; senão `T`, com cmd sintético 1100+;
+  - papel por `catalog_role` (famílias `H`) ou medido (`?`);
+  - de fora: entradas de `NEUTRAL`, saídas de `SUBMIT_` e contra-quedas de
+    clinch com `inverts_role`.
+- `submission_exits()` emite, para cada finalização:
+  - `R` (soltura `L?040`);
+  - `C` (troca `L?060`);
+  - `D` (escape do defensor `L?031`/`030`/`032`/`070`/`072`, papel `B`, cmd
+    3000+).
+
+  `D` não vira botão: `OriginalRoutes.counter()` o toca quando o defensor
+  vence a disputa (`0x82e32af8`).
+- Totais:
+  - 385 comandos (14 `K`);
+  - 556 clipes em `original_graph`;
+  - 385 rotas, 355 jogáveis.
+- `SUB_SLOTS` tem 8 slots: L1 + face e L1 + L2 + face.
+- Bloqueio e reversão:
+  - `python3 -m tools.export_paired_motion_library transition_defense`
+    exporta `X_01`/`X_02` das transições jogáveis;
+  - `godot/tools/measure_transition_defense.gd` mede onde terminam;
+  - resultado em `godot/assets/transition_defense.json`.
 
 ## Retida
 

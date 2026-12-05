@@ -17,6 +17,7 @@ python3 -m tools.export_paired_motion_library original_graph   # after tools.ori
 from __future__ import annotations
 
 import argparse
+import re
 import hashlib
 import json
 import os
@@ -178,6 +179,28 @@ def missing_command_clips(commands: dict[str, object], present: set[str]) -> tup
     return tuple(sorted(v for v in variants if f"{v}_A" not in present))
 
 
+CURATED_ROUTES = Path("godot/arena/grappling_routes.gd")
+ROUTES_JSON = Path("godot/assets/original_routes.json")
+DEFENSE_VARIANTS = ("01", "02")  # paired block / active reversal (0x82dc9680, 0x82e62378)
+
+
+def defense_variants(routes: dict[str, object], curated_source: str, leaf_paths: set[str]) -> tuple[str, ...]:
+    """X_01 / X_02 of every playable transition clip X_00 with both roles as leaves.
+
+    defense_variants({"routes": [{"clip": "HA200_00", "kind": "T", "playable": True}]}, "", paths)
+    -> ("HA200_01", "HA200_02") when H/A200/01A, 01B, 02A and 02B are leaves.
+    """
+    clips = {str(r["clip"]) for r in routes["routes"] if r["kind"] in ("T", "U") and r["playable"]}
+    clips |= set(re.findall(r'"clip": "([0-9A-Z]{5}_00)"', curated_source))
+    out = []
+    for clip in sorted(clips):
+        for number in DEFENSE_VARIANTS:
+            leaf = f"{clip[0]}/{clip[1:5]}/{number}"
+            if clip.endswith("_00") and {leaf + "A", leaf + "B"} <= leaf_paths:
+                out.append(f"{clip[:5]}_{number}")
+    return tuple(out)
+
+
 def _shipped_clips(output_dir: Path, preset: str) -> set[str]:
     present = set(json.loads(GLB_EVENTS.read_text()))
     for manifest in output_dir.glob("*.json"):
@@ -281,7 +304,7 @@ def manifest_of(motion: dict[str, object], preset: str) -> dict[str, object]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("preset", choices=sorted(PRESETS) + ["original_graph"])
+    parser.add_argument("preset", choices=sorted(PRESETS) + ["original_graph", "transition_defense"])
     parser.add_argument("--output-dir", type=Path, default=Path("godot/assets/motion_extra"))
     args = parser.parse_args()
     leaves = json.loads(Path("analysis/motion_assets/motion_leaves.json").read_text())
@@ -292,8 +315,12 @@ def main() -> None:
             cache[name] = (Path("extracted/DAT/motion") / name).read_bytes()
         return cache[name]
 
-    variants = PRESETS.get(args.preset) or missing_command_clips(
-        json.loads(COMMANDS.read_text()), _shipped_clips(args.output_dir, args.preset))
+    if args.preset == "transition_defense":
+        leaf_paths = {str(r["path"]) for rows in leaves.values() if isinstance(rows, list) for r in rows}
+        variants = defense_variants(json.loads(ROUTES_JSON.read_text()), CURATED_ROUTES.read_text(), leaf_paths)
+    else:
+        variants = PRESETS.get(args.preset) or missing_command_clips(
+            json.loads(COMMANDS.read_text()), _shipped_clips(args.output_dir, args.preset))
     roles = ("A",) if args.preset in SOLO_PRESETS else ("A", "B")
     motion = export_clips(variants, index_leaves(leaves), read_mpc, _fighter_model(), roles)
     output = args.output_dir / f"{args.preset}.res"

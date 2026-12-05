@@ -174,7 +174,7 @@ func _test_original_ground_camera() -> void:
 	arena.submission_by_red = false
 	for _i: int in range(30):
 		await physics_frame
-	arena._finish_submission()
+	ArenaBoutFlow.finish_submission(arena)
 	for _i: int in range(62):
 		await physics_frame
 	var finish: OriginalCameraShots.Shot = arena.fight_camera.original_shots.for_clip("LD020_00")

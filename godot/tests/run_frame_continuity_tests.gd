@@ -64,7 +64,7 @@ func _run_action(slot: String) -> void:
 
 func _frame(tag: String, stick: Vector2) -> void:
 	if _arena.state_machine.current_state == "NEUTRAL" and not _arena.is_transitioning:
-		_arena._apply_footwork_motion(stick, DT)
+		ArenaControls.apply_footwork(_arena, stick, DT)
 	_arena.fighter_b.advance_pose(DT)
 	_arena.fighter_a.advance_pose(DT)
 	_arena._clamp_fighters_above_tatame()

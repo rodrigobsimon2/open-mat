@@ -18,7 +18,7 @@ var arena: GrapplingArena
 var buttons: Array[Button] = []
 var main_page: VBoxContainer
 var moves_page: VBoxContainer
-var moves_label: RichTextLabel
+var moves_sheet: MovesSheet
 var opened: bool = false
 
 
@@ -73,12 +73,10 @@ func _ready() -> void:
 	moves_page.add_child(_header("MOVES", MOVES_WIDTH))
 	var moves_box: PanelContainer = _moves_panel()
 	moves_page.add_child(moves_box)
-	moves_label = PadGlyphs.rich("", 18, Color.WHITE, BroadcastStyle.font(false))
-	moves_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	moves_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	moves_box.add_child(moves_label)
-	moves_label.custom_minimum_size = Vector2(MOVES_WIDTH - MOVES_PADDING_X * 2.0, 0.0)
-	var back: RichTextLabel = PadGlyphs.rich("○ BACK      OPTIONS RESUME", 16, Color(0.8, 0.81, 0.84), BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
+	moves_sheet = MovesSheet.new()
+	moves_box.add_child(moves_sheet)
+	var back: CenterContainer = CenterContainer.new()
+	back.add_child(HudRows.hints([["◀ ▶", "Category"], ["○", "Back"], ["OPTIONS", "Resume"]], 16))
 	moves_page.add_child(back)
 	visible = false
 
@@ -148,9 +146,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif opened and moves_page.get_parent().visible and event.is_action_pressed(&"ui_cancel"):
 		show_main()
 		get_viewport().set_input_as_handled()
+	elif opened and moves_page.get_parent().visible and _tab_step(event) != 0:
+		moves_sheet.switch_tab(_tab_step(event))
+		get_viewport().set_input_as_handled()
 	elif opened and main_page.get_parent().visible and event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
+
+
+static func _tab_step(event: InputEvent) -> int:
+	## D-pad ◀ ▶ on the Moves page: -1 / +1, 0 for anything else.
+	if event.is_action_pressed(&"ui_left"):
+		return -1
+	return 1 if event.is_action_pressed(&"ui_right") else 0
 
 
 func toggle() -> void:
@@ -187,7 +195,7 @@ func choose(index: int) -> void:
 			close()
 			arena.restart_bout()
 		2:
-			PadGlyphs.set_text(moves_label, ArenaStatusText.moves(arena))
+			moves_sheet.show_for(arena)
 			main_page.get_parent().visible = false
 			moves_page.get_parent().visible = true
 		3:

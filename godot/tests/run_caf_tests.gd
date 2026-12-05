@@ -348,7 +348,7 @@ func _test_arena_blue_corner() -> void:
 		"blue ratings come from the created fighter"
 	)
 	var points_before: int = scene.caf_profile.skill_points
-	scene._award_caf_points()
+	ArenaBoutFlow.award_caf_points(scene)
 	_expect(scene.caf_points_awarded == -1 and scene.caf_profile.skill_points == points_before, "showcase cannot advance the career record")
 	scene.career_profile_path = CafProfile.SAVE_PATH
 	scene.end_by_decision(0, "decision")

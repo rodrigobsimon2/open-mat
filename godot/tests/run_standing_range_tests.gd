@@ -72,11 +72,11 @@ func _test_meter_geometry() -> void:
 
 
 func _place(gap_m: float) -> void:
-	_arena._reset_positions(true)
+	ArenaBoutFlow.reset_positions(_arena, true)
 	_arena.fighter_b.position.z += gap_m - _arena._fighter_distance_m()
 	_arena.fighter_a.advance_pose(0.0)
 	_arena.fighter_b.advance_pose(0.0)
-	_arena._update_hud()
+	ArenaHud.refresh(_arena)
 
 
 func _test_meter_follows_distance() -> void:
@@ -97,20 +97,20 @@ func _test_meter_follows_distance() -> void:
 	_expect(arc.qualities[0] != StandingRange.Quality.TOO_FAR, "stepping in lights the clinch segment")
 	_place(1.6)
 	_arena._trigger_action("takedown")
-	_arena._update_hud()
+	ArenaHud.refresh(_arena)
 	_expect(not arc.visible, "it hides once the entry starts")
 
 
 func _test_measure_changes_block_window() -> void:
 	_place(1.6)
 	_arena._trigger_action("takedown")
-	var good: int = _arena._defense_window_frames()
+	var good: int = TransitionDefense.window_frames(_arena)
 	_expect(_arena.pending_range_frames == StandingRange.GOOD_WINDOW_FRAMES, "a measured shot carries the good bonus")
 	_place(1.25)
 	_arena._trigger_action("takedown")
-	var stretched: int = _arena._defense_window_frames()
+	var stretched: int = TransitionDefense.window_frames(_arena)
 	_expect(stretched - good == StandingRange.EDGE_WINDOW_FRAMES - StandingRange.GOOD_WINDOW_FRAMES, "a badly measured shot leaves %d more frames to sprawl" % (stretched - good))
-	_arena._reset_positions(true)
+	ArenaBoutFlow.reset_positions(_arena, true)
 	_arena._enter_idle_state("GROUND_SIDECTRL")
 	_arena._trigger_action("major")
 	_expect(_arena.pending_range_frames == 0, "ground transitions have no range measure")

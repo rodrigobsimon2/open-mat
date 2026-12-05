@@ -1,3 +1,239 @@
+# Aulas e HUD do tutorial refeitos (05/12/2026)
+
+- **Aulas:**
+  - 5 novas: bloquear passagem, reverter movimento, levantar, chaves de perna
+    com a segunda página e estrangulamentos da gravata.
+  - Nova categoria Defesa.
+  - Textos atualizados para as mecânicas das Fases 3 a 5.
+- **HUD:** cartão com chips de comando, navegador de aulas por categoria (◀ ▶) e
+  Moves da pausa em abas.
+- Detalhes em `docs/controles.md` ("Aulas e HUD refeitos").
+- **Falta validar no Windows pelo operador:** legibilidade e tamanho do cartão.
+
+# Progresso — Fases 0 a 7 do plano abaixo (05/12/2026)
+
+Implementado sem commit; `./tools/test` (Python + suítes headless) no fim desta sessão.
+**Falta validar no Windows**: bloqueio `_01`, reversão `_02`, escapes do defensor e os
+desfechos do double leg só foram vistos em teste headless.
+
+- **Fase 0 (modularização):** `godot/arena/grappling_arena.gd` caiu de 1.237 para 488 linhas sem
+  mudar o comportamento. Os módulos novos ficam em `godot/arena/`:
+  `arena_bout_flow.gd`, `arena_hud.gd`, `arena_setup.gd`, `transition_defense.gd`,
+  `arena_controls.gd` e `arena_actions.gd`.
+- **Fase 1 (alcance e condições):**
+  - `ControlScheme`: `_goes_nowhere()` compara `then`; a chave usa `end_side()`.
+  - Quedas ganharam a segunda página **L1 + L2 + RS**.
+  - `tools/original_commands.py` mantém `K` e `N`..`R` no campo `condition`; `N`..`R` não geram
+    técnica sem grade.
+  - **Para o operador:** com `side_rel` na chave, a montada passa a ter dois movimentos para o
+    mesmo destino, um por lado. Se confundir, volte a chave a ignorar o lado.
+- **Fase 2 (finalizações):**
+  - O importador lê também as arestas do catálogo `wdat` que nenhuma linha do `wazatbl` cobre
+    (`catalog_commands`).
+  - Ficam de fora:
+    - linhas que não são `_00`;
+    - laços;
+    - saídas de `SUBMIT_`;
+    - entradas de `NEUTRAL`, que precisam de entrada solo;
+    - contra-quedas de clinch com `inverts_role`, que respondem ao ataque do outro e não são
+      botão.
+  - Resultado:
+    - **385 comandos** (14 `K`);
+    - `original_graph` com **556 clipes**;
+    - **385 rotas, 355 jogáveis**.
+  - Finalizações novas com nome e `pt_BR`: D'Arce, gogoplata da montada, Peruvian necktie,
+    kneebar, heel hooks, Achilles e toe hold.
+  - **Segunda página de finalização: L1 + L2 + ✕ △ ○ □** (`ControlScheme.SUB_SLOTS` com 8 slots).
+    Com ela, nenhuma finalização jogável fica sem botão.
+  - Clipe que a rota curada já toca não entra duas vezes (`_repeats_clip`; ex.: `HG200`,
+    `10601`).
+- **Fase 3 (double leg):** `DoubleLegFinish` escolhe o fim que segue o `FC000`. Encaixes medidos a
+  partir do último quadro do `FC000`:
+
+  | Qualidade (ataque − defesa, com stamina) | Clipe | Encaixe | Destino |
+  | --- | --- | ---: | --- |
+  | ≥ 0,25 (limpa) | `FC013` | 0,07 m | 100 kg |
+  | ≤ −0,10 (disputada) | `FC011` | 0,03 m | meia colada |
+  | entre os dois | `FC010` | 0,11 m | guarda fechada |
+
+  Os limiares são de protótipo: o original lê a reação do defensor, e a regra exata não foi
+  recuperada.
+  - `FC030` (sprawl do original) começa a 0,30 m do `FC000`. O `MC101` continua.
+  - `FC300`/`FC301` começam a 0,27–0,32 m e ficam de fora.
+  - `FC302`/`FC32x`/`FC34x` não têm destino medido.
+- **Fase 4 (saídas de finalização):**
+  - Quando o defensor vence a disputa, toca o **escape dele** (`L?031`/`030`/`032`/`070`/`072`,
+    tipo `D`, `OriginalRoutes.counter()`).
+  - Exemplos: `LC031` → meia-guarda; `LH031`/`LF031` → 100 kg.
+  - O ○ do atacante (`L?040`) só toca quando a posição não tem escape. Hoje isso acontece nas
+    chaves de perna (kneebar, heel hooks, Achilles, toe hold).
+  - Código: `ArenaActions.defender_escapes`.
+- **Fase 5 (bloqueio e reversão):**
+  - O preset `transition_defense` exporta `X_01`/`X_02` (600 clipes).
+  - `godot/tools/measure_transition_defense.gd` grava `godot/assets/transition_defense.json`:
+    151 transições, 147 bloqueios e 151 reversões, fim ≤ 0,30 m do idle. A ferramenta
+    reaproveita `godot/tools/pose_fit.gd`.
+  - O R2 toca o `_01` pareado e volta à posição.
+  - **R2 com o RS inclinado** na primeira metade da janela toca o `_02` (custo dobrado). O
+    defensor passa a ser o autor da transição e termina onde a medição indica.
+  - A CPU reverte quando sorteia `reversal_chance`.
+  - Sem `_01` medido, corta para o idle como antes.
+  - Para o operador: o RS na reversão não escolhe a direção. Basta inclinar.
+- **Fase 6 (posições de clinch):** não implementada; os dados contradizem a premissa.
+  - Os `ED*`/`EE*` (Double Overhooks/Whizzer) começam em `CLINCH_MUE_CAGE` e
+    `CLINCH_SINGLECOLLARTIE_CAGE`, ou seja, só existem na grade.
+  - As linhas `B05`/`B07` do `wazatbl` não são de grappling.
+  - Fora da grade, o catálogo não tem outro estado faltante além das finalizações da Fase 2.
+- **Fase 7 (`SUBMIT_ISOLATION_*`):** o operador aprovou, mas não foi implementada porque os
+  dados do original mostram que a fase não é usada. Verificado em 05/12/2026:
+  - **`technique_graph.json`** (3.640 técnicas): nenhuma começa ou termina nos estados
+    `400..453`. Por isso `grappling_catalog.json` tem 0 técnicas `submission_isolation`.
+  - **`motion_leaves.json`**: nenhum clipe de animação da família `R`.
+  - **`wazatbl000`**: há 364 linhas `R??` (`B0`/`S0`/`S1`/`T0`/`T1`/`D0`/`D1`/`D2`).
+    - 355 delas não apontam para técnica alguma (`????????`).
+    - As outras 9 são do `R03` (kimura da meia-guarda) e apontam para códigos `R0350000..R0350600`,
+      que não são chaves de técnica do `wdat`.
+    - As tabelas por lutador (`wazatbl001..999`) não têm nenhuma linha `R`.
+  - **Leitura:** o código (`0x82ea22d8`, `0x82ea1d78`) existe, mas o jogo lançado nunca entra
+    nesses estados; as finalizações vão direto para `SUBMIT_LINEAR` / octógono.
+  - Implementar seria inventar mecânica e animação, contra a regra de fidelidade. Só faz
+    sentido como design próprio, se o operador quiser.
+- **Rotas retidas recuperadas** (pedido do operador, 05/12/2026): 383 das 385 rotas originais
+  estão jogáveis.
+  - O limite de encaixe no início passou de 0,30 m para 0,50 m. Acima de 0,30 m, a mistura é
+    proporcional ao erro (`OriginalRoutes.blend_sec`: 16 quadros até 0,30 m; 0,45 m dá 24).
+    Entraram:
+    - quedas de clinch `11601`/`11603`/`11730`/`11731`/`12101`/`12113`/`14230`;
+    - chaves de perna `HD251`/`HD253`/`28200`/`28201`/`29700`;
+    - armbars das costas `34600`/`39100`;
+    - `HK226`/`HK227`;
+    - `HA222_01`/`HA223_01`/`HB224_01`/`HB225_01`/`HR221_01`/`HW221_01`. São comandos reais do
+      original que ficam na mesma posição, não bloqueios.
+  - Levantar do chão (`HA224`/`HG226`/`HJ226`) aceita até 0,50 m no fim, porque termina em pé e a
+    movimentação absorve a diferença. A mistura para o idle também fica mais longa
+    (`settle_sec`).
+  - Levantar passou a ser **○** ("sair") por baixo, quando o ○ está livre
+    (`OriginalRoutes.stands_up`). Por baixo da montada havia 9 movimentos para 8 direções.
+    Efeito colateral: como outras saídas, o levantar não pode ser bloqueado pelo R2.
+  - `run_original_routes_tests`: as 269 emendas medidas continuam abaixo de 0,25 m.
+  - Ficam de fora duas rotas:
+    - `59000_00`: já está no jogo pela rota curada com a entrada solo `59000_10`.
+    - `DB250_00`: no primeiro quadro, o defensor já está caído (0,82 m da base em pé). É ataque a
+      adversário derrubado (striking), fora do escopo.
+  - **Validar no Windows:** a mistura mais longa dessas rotas.
+
+---
+
+# Retomada — auditoria REA e plano de implementação dos movimentos e conexões sem grade (05/12/2026)
+
+Auditoria estática no binário Xenon (`default.xex`, SHA-256 `39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8`, ISO SHA-256 `227cf4fe6c2a36857fe654d3c8413dd20a83eb1493d53f2e8a4ef469f56812dd`) com **REA 6.8.0 + Ghidra 12.1.3** (`PowerPC:BE:64:Xenon`), excluindo grade (`*_CAGE` e condições `'F'..'I'` em `0x82db1918`) e striking/atordoamento (`*STRIKE*`, `*ROCKED*`, `DOWN`, `PIYORI`, `DAMAGE`, condições `'L'`, `'M'`, `'S'` em `0x82db0a28`). Evidências completas em [movimentos_faltantes_rea.md](movimentos_faltantes_rea.md) e nas sondas `analysis/motion_assets/grappling_gap_probe` (`ev_ef3722f8f9c82aeb0c226734f0046d16a6d997ef892056e72d3f7e3a45c6f0c6`) e `analysis/motion_assets/grappling_cond2_probe` (`ev_68f4cd19e4d101a838edfe443fd189660f12eec47fb965d12eb9e73385a38e16`).
+
+## Diagnóstico consolidado (sem grade e sem striking)
+
+- **Estados base (`0x83334570`):** **48 de 88** alcançáveis no controle (**40 ausentes**: 27 `SUBMIT_ISOLATION_*`, 8 posições de clinch/sprawl em pé e 5 estados `SUBMIT_LINEAR_*` distintos).
+- **Arestas `wdat` únicas `(origem, clipe, destino)`:** **187 de 423** alcançáveis no controle (**236 ausentes**: **42** já entram em `OriginalRoutes.merge()` mas caem em `ControlScheme.layout()`, e **194** ainda não estão nas rotas Godot).
+- **Conexões distintas `estado_origem -> estado_destino`:** **121 de 206** presentes (**85 ausentes**).
+
+### O que falta implementar
+
+1. **Mecânicas sistêmicas de conexão identificadas no REA:**
+   - **Bloqueio pareado (`_01`) e reversão ativa de transição (`_02`)** (`0x82dc9680`, `0x82db7ef0`, `0x82dcf808`, `0x82e62378 -> 0x82e61fa8`): hoje `_defend_active_transition` corta para o idle sem tocar `_01` (`HA200_01`, `HD201_01`, `HG203_01`…) e não implementa contra-raspagens/reversões `_02` (`HA200_02`, `HA202_02`, `HD201_02`, `HG200_02`, `HJ228_02`, `CB501_02`, `CG501_02`…).
+   - **Condições `wazatbl` sem grade omitidas por `tools/original_commands.py`** (`0x82d83d48`, `0x82db0a28`, `0x82dc8048 -> 0x82dc21c8`): `'K'` (`0x14`, lado/simetria `*(+0x3c7c) == 1`, que habilita 20 linhas de chão/finalização em `wazatbl000`) e `'N'..'R'` (`0x17..0x1b`, postura/base `0x72f0`/`0x72f4` no clinch).
+   - **Desfechos ramificados do Double-Leg e Sprawl dedicado** (`0x82c8ad30`, `0x82e47318`, `0x82dbff70`): variações `FC011`/`FC300`/`FC301` (meia colada), `FC013`/`FC015`/`FC320` (100 kg), `FC322` (norte-sul), `FC302`/`FC340` (tartaruga), `CH000_00`/`CH002_00` (costas em pé) e sprawls `FC030_00`/`FC130_00`/`FA200_00`.
+   - **Saídas de escape/inversão pós-minigame de finalização** (`0x82e32af8`): separar soltura voluntária do atacante (`L?040_00`) da vitória do defensor (`L?030`/`L?031`/`L?032`/`L?070`, ex.: escapar de armlock/triângulo/omoplata passando para 100 kg via `LH031`/`LF031`/`LS031`, virar por cima do armlock da montada via `LD031`, raspar de omoplata para as costas via `LS070`, avançar da americana via `LW070`/`LX070`).
+   - **Fase `SUBMIT_ISOLATION_*` (`400..453`, `0x82ea22d8`):** 27 estados pré-minigame de isolamento de membro/pescoço (avaliar conveniência de design).
+
+2. **Posições sem grade ausentes:**
+   - `CLINCH_D_OVER` (`B05`, Double Overhooks, `ED*`), `CLINCH_L_OVER` / `CLINCH_R_OVER` (`B07`, Overhook / Whizzer, `EE*` com quedas de quadril e Flying Armbar `EE800_00`), `CLINCH_DOUBLELEG` (`120/121`), `CLINCH_L_UNDER` / `CLINCH_R_UNDER`, `CLINCH_R_SCT` e `SPRAWL` em pé (`10`, `A03`). *(Crucifixo `GC*` e single-leg `EL*` permanecem fora por decisão anterior do operador.)*
+
+3. **Finalizações e encadeamentos sem grade ausentes ou fundidos:**
+   - **D'Arce Choke** (`SUBMIT_LINEAR_DARCECHORKE`, `LU*`: `HD252_00` da meia-guarda, `HE251_00` da meia colada);
+   - **Separação do Front Headlock (`GROUND_SPRAWLNORMAL`):** **Anaconda Choke** (`LT*`), **Peruvian Necktie** (`HR251_00`, `HR252_00`, e `HT252_00` da tartaruga -> `LZ*`), **Arm-In Guillotine** (`35701_00` -> `KG*`) e **Guilhotina** (`HR250_00`/`35700_00` -> `LJ*`);
+   - **Gogoplata da Montada** (`SUBMIT_LINEAR_GOGOPLATA_FROM_A`, `KH*`: `HJ252_00`, condição `'K'`);
+   - **Chaves de perna por cima na meia-guarda (condição `'K'`):** **Kneebar** (`HD251_00`), **Toe Hold** (`HD253_00`) e **Achilles Lock** (`29700_00`);
+   - **Armbars faltantes:** por baixo na meia-guarda (`HD260_00`, `'K'`), na montada colada (`32600_00`/`32601_00`) e nas 3 variantes de costas (`33700_00`, `34600_00`, `39100_00`); por cima nas 3 variantes de costas (`HM251_00`, `HP251_00`, `HZ251_00`), norte-sul (`HQ251_00`), 100 kg (`31201_00`) e montada colada (`HK251_00`, mais Kimura `HK250_00`);
+   - **100 kg / Costas / Tartaruga / Em pé:** Katagatame do 100 kg (`HG251_00`), Guilhotina do 100 kg (`31200_00`), Arm-Trap RNC da tartaruga (`HT253_00`), Piggyback Choke no chão (`33701_00`, `36701_00`), entradas em pé (`MC102_00` Guilhotina, `59001_00` Heel Hook);
+   - **Encadeamento (`L?060_00`):** Kimura do 100 kg -> Armbar (`LL060_00`).
+
+4. **Conexões de posição (quedas, raspagens e levantadas) ausentes ou descartadas:**
+   - **Quedas e contra-quedas do clinch:** `CLINCH_OVERUNDER` (`12131/33/38/39/40_00`), `CLINCH_D_UNDER` (`11631/33_00`, `11730/31_00`), `CLINCH_BODYLOCK` (`14100/03/04/31/32_00`), `CLINCH_BACK` (`13130_00`), `CLINCH_L_SCT` (`10631_00`), e em pé `MC103_00` (`NEUTRAL -> CLINCH_BACK`) / `MD100_00` (`NEUTRAL -> GROUND_SIDECTRL`).
+   - **Raspagens, reposições e levantadas de chão:** `GROUND_MOUNT` baixo (`HJ225_00` borboleta, `HJ226_00` levantada, `HJ228_00` raspagem guarda aberta, `HJ229_00` raspagem guarda fechada), `GROUND_RUBBERGUARDCLINCH` (`HW223_00` raspagem montada, `HW220_00` guarda fechada), `GROUND_BUTTERFLYGUARDCLINCH` (`HV220/221_00`), `GROUND_SALLAVERYCLINCH` (`HX222_00`), `GROUND_SIDECTRL` (`HG226_00` levantada), `GROUND_SPRAWLNORMAL` (`HR223_00` inversão 100 kg) e `GROUND_OPENGUARD` (`HA224_00` levantada, erro atual `0,407 m`).
+   - **42 rotas descartadas em `ControlScheme.layout()`:** inversões onde muda `then` para o mesmo `next` ou colidem com `escape` (`HD224_00`, `HQ225_00`, `HK225_00`, `HM223/HP223/HZ223_00`, `HR222_00`, `HT224_00`, `HW222_00`, `CA511/512_00`, `CD512/514_00`, `CB511_00`, `CG510_00`, `HG221/223/224_00`) e slots secundários (`CB800_00`, `CE800_00`, `HR251_00`).
+
+---
+
+## Plano de Implementação para as Próximas Sessões
+
+Regras transversais: **exclusivo para controle DualSense** (zero atalhos de teclado), cada arquivo novo ou editado **abaixo de 500 linhas** (`AGENTS.md`), testes unitários/headless escritos junto com cada fase e validação visual no Windows registrada ao final.
+
+### Fase 0 — Modularização de `grappling_arena.gd` (< 500 linhas)
+- **Objetivo:** quitar o débito de tamanho de `godot/arena/grappling_arena.gd` (1.237 linhas) antes de plugar novos fluxos de defesa, reversão e finalização.
+- **Entregas:**
+  - Extrair de `grappling_arena.gd` módulos focados (4–20 linhas por função): ciclo de rounds/cortes e saída de área, alinhamento/execução de clipes pareados e despacho de defesa/finalização.
+  - Garantir zero mudança comportamental com as suítes existentes (`python3 -m unittest discover -s tests` e suítes headless do Godot).
+
+### Fase 1 — Destravamento do `ControlScheme` + Extração das Condições `'K'` e `'N'..'R'`
+- **Objetivo:** recuperar imediatamente as **42 rotas já mescladas** e as **20+ rotas de chão/clinch** ocultas pelas condições sem grade em `wazatbl`.
+- **Entregas:**
+  1. Em `godot/arena/control_scheme.gd` e `godot/arena/grappling_arena.gd`:
+     - Comparar `then` em `_goes_nowhere()` para que uma raspagem/inversão (`then = "A"`) não seja suprimida pelo `escape` (`then = "B"`) que leva ao mesmo estado;
+     - Unificar `side` / `side_rel` na chave `seen` de `layout()`;
+     - Habilitar a 2ª página de quedas (`L1 + L2 + RS`) em `_place()` e `_flick_move()` (hoje `and not l2` bloqueia `page = 1` de `TAKEDOWN`).
+  2. Em `tools/original_commands.py`:
+     - Incluir `campo_c[0]` em `{'0', 'K', 'N', 'O', 'P', 'Q', 'R'}` (mantendo `'F'..'I'` de grade e `'L'`, `'M'`, `'S'` de rocked excluídos) com metadado de condição;
+     - Rodar `tools/measure_original_routes.gd` para atualizar `godot/assets/original_routes.json` e regenerar `docs/comandos_originais.md`.
+  3. **Testes:** regressões em `tests/` para o filtro de condições de `original_commands.py` e testes GDScript para `ControlScheme.layout()` garantindo que inversões (`HD224`, `HQ225`, `HK225`, `HM223`…) e `L1 + L2 + RS` fiquem alcançáveis no controle.
+
+### Fase 2 — Finalizações Sem Grade Faltantes, Separação do Front Headlock e `LL060_00`
+- **Objetivo:** fechar todo o catálogo de finalizações sem grade e suas regras por federação.
+- **Entregas:**
+  1. Exportar por `tools/export_paired_motion_library.py` uma biblioteca `res://assets/motion_extra/missing_submissions.res` (registrada em `ExtraMotion` e `SubmissionFinish`) contendo idles `L?000_00`, entradas, finalizações `L?020_00`, solturas `L?040_00` e `LL060_00`.
+  2. Criar/conectar estados distintos em `grappling_routes.gd`, `original_routes.gd`, `submission_finish.gd` e `RouteTags`:
+     - `SUBMIT_LINEAR_DARCECHORKE` (`HD252_00`, `HE251_00` -> `LU000`/`LU020`/`LU040`);
+     - Separar em `GROUND_SPRAWLNORMAL`: Guilhotina (`HR250_00`/`35700_00` -> `LJ*`), Arm-In Guillotine (`35701_00` -> `KG*`), Peruvian Necktie (`HR251_00`/`HR252_00` + `HT252_00` -> `LZ*`) e Anaconda (`LT*`);
+     - `SUBMIT_LINEAR_GOGOPLATA_FROM_A` (`HJ252_00` -> `KH*`), `SUBMIT_LINEAR_HOLD_ARM_TRIANGLECHOKE` do 100 kg (`HG251_00` -> `LC*`), Kneebar/Toe Hold/Achilles da meia-guarda (`HD251_00`, `HD253_00`, `29700_00`), Armbar por baixo na meia (`HD260_00`), Armbars das costas/norte-sul/100 kg/montada colada, Arm-Trap RNC (`HT253_00`), Piggyback (`33701_00`, `36701_00`), entradas em pé (`MC102_00`, `59001_00`) e encadeamento `LL060_00` (`SUBMIT_KIMURA_SIDE -> SUBMIT_ARMBAR_MOUNT`).
+  3. Atualizar legalidade/faltas em `IbjjfScoring` / `AdccScoring` (ex.: heel hook/toe hold/kneebar conforme regulamento), pesos da IA (`OpponentBrain`, `BoutSim`) e traduções em `pt_BR.po`.
+  4. **Testes:** cobertura de cada entrada -> idle -> tap (`L?020_00`) -> release (`L?040_00`) e regras de falta IBJJF/ADCC.
+
+### Fase 3 — Raspagens, Levantadas, Quedas/Contra-Quedas do Clinch e Ramificações de Double-Leg
+- **Objetivo:** completar as 85 conexões `estado -> estado` ausentes entre posições já existentes.
+- **Entregas:**
+  1. Exportar `res://assets/motion_extra/missing_transitions.res` via `tools/export_paired_motion_library.py`.
+  2. Conectar e medir erro de pose (`<= 0,30 m`, usando `MirrorBaker` onde necessário) para:
+     - Chão: `HJ225_00`, `HJ226_00`, `HJ228_00`, `HJ229_00` (`GROUND_MOUNT` B), `HW220_00`, `HW223_00` (`GROUND_RUBBERGUARDCLINCH`), `HV220_00`, `HV221_00` (`GROUND_BUTTERFLYGUARDCLINCH`), `HX222_00` (`GROUND_SALLAVERYCLINCH`), `HG226_00` (`GROUND_SIDECTRL`), `HR223_00` (`GROUND_SPRAWLNORMAL`) e ajuste de `HA224_00` (`GROUND_OPENGUARD -> NEUTRAL`);
+     - Clinch e em pé: `13130_00`, `14100/03/04/31/32_00`, `11631/33_00`, `11730/31_00`, `10631_00`, `12131/33/38/39/40_00`, `MC103_00`, `MD100_00`;
+     - Ramificações de Double-Leg (`FC011`/`FC300` meia colada, `FC013`/`FC320` 100 kg, `FC322` norte-sul, `FC302` tartaruga e sprawl dedicado `FC030_00`) selecionadas por direção/qualidade da entrada (`StandingRange` / atributos).
+  3. **Testes:** verificação automática de continuidade de pose (`start_error_m` / `end_error_m`), inversão de papel (`blue_track`) e pontuação IBJJF/ADCC/UFC BJJ (quedas, raspagens e levantadas).
+
+### Fase 4 — Saídas Diferenciadas de Finalização (`0x82e32af8`: Soltura vs. Escape com Inversão)
+- **Objetivo:** reproduzir a diferença entre o atacante largar a posição (`○` -> `L?040_00`) e o defensor vencer a disputa (`meter <= -100` -> `L?030`/`L?031`/`L?032`/`L?070`).
+- **Entregas:**
+  - Novo módulo `godot/arena/submission_exit.gd` mapeando por estado `SUBMIT_*` o clipe e `then` do **escape do defensor** (`LH031_00`/`LF031_00`/`LS031_00 -> GROUND_SIDECTRL`, `LD031_00 -> GROUND_SIDECTRL`, `LS070_00 -> GROUND_BACKSIDECTRL`, `LJ031_00`/`LM031_00 -> GROUND_OPENGUARDCLINCH`, `LW031_00`/`LX031_00 -> GROUND_HALFGUARD`, etc.), separado do slot `escape` (`○`) do atacante.
+  - Exportar os clipes `L?031`/`L?032`/`L?070` correspondentes e pontuar inversão/fuga conforme regulamento ativo.
+  - **Testes:** simulação de `result == "escape"` vs. botão `○` para atacante Azul e Vermelho verificando estado final e `blue_track`.
+
+### Fase 5 — Bloqueio Animado (`_01`) e Reversão Ativa de Transições (`_02`) (`0x82dc9680` / `0x82e62378`)
+- **Objetivo:** substituir o corte seco de bloqueio pela animação pareada `_01` e implementar contra-raspagens/inversões de timing `_02`.
+- **Entregas:**
+  - Exportar variantes `_01` (bloqueio) e `_02` (reversão) das transições principais de chão e clinch (`HA200`, `HA202`, `HD201`, `HD203`, `HG200`, `HG201`, `HG203`, `HJ201`, `HJ228`, `HK220`, `CB501`, `CG501`…).
+  - Novo módulo `godot/arena/transition_defense.gd`:
+    - `R2` simples na janela de defesa toca `<clip>_01` (retornando ao estado de origem ao fim do clipe, ou fallback limpo caso `_01` não exista);
+    - `R2 + flick RS` na subjanela de reversão (dependente de atributos/estamina e trait `SCRAMBLER`/`SWEEPER`) dispara `<clip>_02` ou a contra-rota mapeada em `0x82e61fa8`, invertendo a posição.
+  - Atualizar `OpponentDriver` para defender com `_01` e tentar reversões ocasionais em níveis altos, mais nova aula em `PracticeCoach` (Learn to Play).
+  - **Testes:** testes determinísticos de janela de bloqueio vs. janela de reversão, consumo de estamina e troca de `blue_track`.
+
+### Fase 6 — Novas Posições de Clinch Sem Grade (`CLINCH_D_OVER`, `CLINCH_L_OVER`/`R_OVER`, `CLINCH_DOUBLELEG`, `UNDER`, `SPRAWL`)
+- **Objetivo:** incorporar as famílias `ED*` (Double Overhooks) e `EE*` (Overhook / Whizzer) e estados intermediários em pé.
+- **Entregas:**
+  - Exportar idles (`ED010`, `EE010`, etc.), passos pareados em `ClinchWalk` (`x020`–`x033`), pummeling para/de `CLINCH_OVERUNDER`, `CLINCH_MUE` (`EE551_00`, `EE561_00`) e `CLINCH_L_SCT` (`ED530/531/540/541_00`), quedas de quadril/whizzer e `EE800_00` (Flying Armbar).
+  - Integrar em `OriginalCameraShots`, `ControlScheme`, `OpponentBrain`, `BoutSim` e aulas de clinch/judô do `PracticeCoach`.
+  - **Testes:** alcançabilidade a partir de `NEUTRAL`/clinches vizinhos, caminhada com LS, quedas e simulação da IA.
+
+### Fase 7 (Decisão de Design com o Operador) — Isolamento Pré-Minigame (`SUBMIT_ISOLATION_*`)
+- **Objetivo:** validar com o operador se vale introduzir um estágio curto dos 27 estados `SUBMIT_ISOLATION_*` (`0x82ea22d8`: quebrar pegada vs. avançar para o minigame ou encadear `T0/T1`) ou manter a entrada direta em `SubmissionOctagon` calibrada por `SubmissionProfile`.
+
+---
+
 # Retomada — carreira: fadiga contínua, caixa de entrada, My Fighter e contratos UFC BJJ (05/12/2026)
 
 Continuação da sessão do Codex `01a243f0-05cf-70b0-9562-9dfed08079e8` (pós-commit `823ec1b`).

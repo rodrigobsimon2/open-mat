@@ -131,9 +131,9 @@ func _test_positional_matchup() -> void:
 	_arena.attributes_a = _ratings(70.0)
 	_arena.attributes_b = _ratings(50.0)
 	_arena.transition_by_red = false
-	_expect(_arena._defense_window_frames() == 10, "20-point attack edge closes at frame 10")
+	_expect(TransitionDefense.window_frames(_arena) == 10, "20-point attack edge closes at frame 10")
 	_arena.transition_by_red = true
-	_expect(_arena._defense_window_frames() == 26, "20-point defense edge closes at frame 26")
+	_expect(TransitionDefense.window_frames(_arena) == 26, "20-point defense edge closes at frame 26")
 	var cpu: OpponentBrain = _seeded_brain(2)
 	var defender: GrapplingAttributes = _ratings(60.0)
 	var vs_expert: float = cpu.block_chance(defender, _ratings(80.0), 1.0, 12)
@@ -314,9 +314,9 @@ func _test_player_defends_red_transition() -> void:
 	_expect(routes.has("major") and _arena.transition_by_red, "red attacks from side control")
 	_arena.transition_frames = 6
 	_expect(_arena.defense_window_open(), "player's defense window opens on red's transition")
-	_arena._defend_active_transition()
+	TransitionDefense.defend(_arena)
 	_expect(
-		not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL",
+		_arena.pending_slot == TransitionDefense.BLOCK_SLOT and _arena.pending_state == "GROUND_SIDECTRL",
 		"player block keeps side control"
 	)
 	_expect(_arena.state_machine.stamina_a.current < 100.0, "blocking costs blue's stamina")
@@ -331,7 +331,7 @@ func _test_red_takedown_sprawled_by_player() -> void:
 	PracticeDrills.cut_pose(_arena)
 	_arena.trigger_red_action("takedown")
 	_expect(_arena.pending_tag == RouteTags.TAKEDOWN, "red's shot is tagged a takedown (distance %.3f m: %s)" % [_arena._fighter_distance_m(), _arena.last_defense_msg])
-	_arena._defend_active_transition()
+	TransitionDefense.defend(_arena)
 	_expect(
 		_arena.bout_stats.count(0, "takedown_stuffed") == 1 and _arena.bout_stats.attempts[1].get("takedown", 0) == 1,
 		"the sprawl counts a stuffed takedown for blue (SPRAWL WALL) and an attempt for red"
@@ -357,11 +357,11 @@ func _test_cpu_blocks_blue_transition() -> void:
 	for frame: int in range(30):
 		_arena.transition_frames = frame
 		driver.tick(1.0 / 60.0)
-		if not _arena.is_transitioning:
+		if _arena.pending_slot in [TransitionDefense.BLOCK_SLOT, TransitionDefense.REVERSAL_SLOT]:
 			break
 	_expect(
-		not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL",
-		"dominant CPU blocks blue's pass"
+		_arena.pending_slot in [TransitionDefense.BLOCK_SLOT, TransitionDefense.REVERSAL_SLOT],
+		"dominant CPU blocks blue's pass (%s)" % _arena.pending_slot
 	)
 	_expect(_arena.state_machine.stamina_b.current < 100.0, "CPU block costs red's stamina")
 	_arena.attributes_a = GrapplingAttributes.new()

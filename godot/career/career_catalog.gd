@@ -39,17 +39,18 @@ const GYMS: Array[Dictionary] = [
 ]
 
 ## slots: how many weekly blocks it fills; slot_only: the one slot it allows (proto).
+## invite_only: needs an accepted invite (CareerMedia.booking_invite), operator
+## 05/12/2026: "pra gravar instrucional e dar seminário tem que ser convidado".
+## The same day Private Class, Content Day and the Wrestling & Takedown Clinic
+## left ("tá com muita coisa pra ganhar hype") and resting at home costs hype.
 const ACTIONS: Array[Dictionary] = [
 	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "sp": 1, "hype": 0, "area": "submission", "icon": "drill"},
 	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -35, "fatigue": 22, "sp": 1, "hype": 25, "area": "cardio", "icon": "sparring"},
-	{"id": "wrestling", "name": "Wrestling & Takedown Clinic", "category": "TRAIN", "cash": 0, "energy": -30, "fatigue": 16, "sp": 1, "hype": 10, "area": "takedown", "icon": "drill"},
 	{"id": "weights", "name": "Strength & Performance Training", "category": "TRAIN", "cash": 0, "energy": -20, "fatigue": 14, "sp": 1, "hype": 0, "icon": "drill"},
-	{"id": "private_class", "name": "Private Class", "category": "SIDE HUSTLE", "cash": 120, "energy": -20, "fatigue": 15, "sp": 0, "hype": 0, "hype_min": 1500, "overall_min": 75, "wins_min": 8, "icon": "private_class"},
 	{"id": "referee", "name": "Referee a Regional Open", "category": "SIDE HUSTLE", "cash": 40, "energy": -25, "fatigue": 18, "sp": 0, "hype": 10, "overall_min": 62, "slot_only": 2, "icon": "referee"},
-	{"id": "seminar", "name": "Seminar", "category": "SIDE HUSTLE", "cash": 800, "energy": -15, "fatigue": 10, "sp": 0, "hype": 60, "hype_min": 4000, "overall_min": 79, "wins_min": 24, "grand_slam_title": true, "icon": "seminar"},
-	{"id": "content", "name": "Content Day (Social Media)", "category": "MEDIA", "cash": 0, "energy": -10, "fatigue": 5, "sp": 0, "hype": 70, "icon": "podcast"},
-	{"id": "instructional", "name": "Record Instructional (BJJ Fanatics)", "category": "MEDIA", "cash": 0, "energy": -40, "fatigue": 20, "sp": 0, "hype": 120, "hype_min": 1500, "slots": 3, "icon": "instructional"},
-	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "sp": 0, "hype": 0, "icon": "recovery"},
+	{"id": "seminar", "name": "Seminar", "category": "SIDE HUSTLE", "cash": 800, "energy": -15, "fatigue": 10, "sp": 0, "hype": 60, "hype_min": 4000, "overall_min": 79, "wins_min": 24, "grand_slam_title": true, "invite_only": true, "icon": "seminar"},
+	{"id": "instructional", "name": "Record Instructional (BJJ Fanatics)", "category": "MEDIA", "cash": 0, "energy": -40, "fatigue": 20, "sp": 0, "hype": 120, "hype_min": 1500, "slots": 3, "invite_only": true, "icon": "instructional"},
+	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "sp": 0, "hype": -15, "icon": "recovery"},
 	{"id": "physio", "name": "Physio & Cryotherapy", "category": "RECOVERY", "cash": -150, "energy": 25, "fatigue": -35, "sp": 0, "hype": 0, "heals": true, "icon": "recovery"},
 ]
 
@@ -102,7 +103,18 @@ const STREAMS: Dictionary = {
 	"prime_video": {"name": "Prime Video", "logo": MEDIA_DIR + "prime_video.png"},
 	"canal_combate": {"name": "Canal Combate", "logo": MEDIA_DIR + "canal_combate.png"},
 }
+## Who breaks the news (operator 05/12/2026): FloGrappling covers its own
+## events, IBJJF and ADCC (Opens and Grand Slams alike); the rest (UFC BJJ,
+## sponsors, career moves) comes from the general press.
+const FLO_NEWS: String = "flo_news"
+const GENERAL_NEWS: String = "vf_comunica"
+const FLO_ORGS: PackedStringArray = ["IBJJF", "ADCC"]
 ## MatFeed outlets (portals, magazines, podcasts, interviews).
+static func news_outlet(org: String) -> String:
+	## news_outlet("ADCC") -> "flo_news"; news_outlet("UFC BJJ") -> "vf_comunica"
+	return FLO_NEWS if org in FLO_ORGS else GENERAL_NEWS
+
+
 const OUTLETS: Dictionary = {
 	"flo_news": {"name": "FLOGRAPPLING NEWS", "logo": MEDIA_DIR + "flograppling.png"},
 	"bjj_heroes": {"name": "BJJ HEROES", "logo": MEDIA_DIR + "bjj_heroes.png"},

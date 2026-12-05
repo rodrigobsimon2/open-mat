@@ -76,7 +76,9 @@ func _test_armbar_release_to_bottom_open_guard() -> void:
 	_run_route("escape", "GROUND_OPENGUARD")
 	_expect(_arena.blue_track == "B", "LH040 inverts roles: Blue underneath in open guard")
 	_blue_below_red("open guard after armbar release")
-	_expect(not _arena.routes_for("GROUND_OPENGUARD").has("escape"), "bottom open guard hides top-only routes")
+	# ○ underneath is the bottom's own stand-up (HA224, 05/12/2026), not a top route.
+	var escape: Dictionary = _arena.routes_for("GROUND_OPENGUARD").get("escape", {})
+	_expect(str(escape.get("clip", "")) == "HA224_00", "bottom open guard hides top-only routes")
 
 
 func _test_open_guard_bottom_attacks() -> void:

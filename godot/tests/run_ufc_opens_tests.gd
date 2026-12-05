@@ -255,7 +255,7 @@ func _test_arena_bout() -> void:
 	_expect(board != null and not board.advantage_boxes[0].visible and board.penalty_captions[0].text == "NEG", "scoreboard without advantages, with negative points")
 	_expect("OCTAGON 2" in board.banner_label.text and board.stream_label.text == "UFC FIGHT PASS", "event banner and stream")
 	arena.grapple_anchor.global_position = Vector3(3.2, 0.0, 3.2)
-	arena._check_area_exit()
+	ArenaBoutFlow.check_area_exit(arena)
 	_expect(arena.area_restarts == 1 and arena.state_machine.current_state == "NEUTRAL", "crossing a diagonal of the octagon restarts in the centre")
 	(arena.bout.points as OpensMatch).negative_point(1, "STALLING")
 	arena.bout.points.cards[0].points = 2

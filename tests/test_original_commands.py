@@ -8,6 +8,7 @@ import unittest
 from tools.original_commands import (
     Command,
     build,
+    catalog_commands,
     command_id,
     is_cut,
     parse_tmlist,
@@ -36,7 +37,10 @@ class OriginalCommandTests(unittest.TestCase):
         self.assertEqual(command_id("U", "010500"), 1015)  # L1 + RS up-right
         self.assertEqual(command_id("E", "009000"), 2000)  # L3
         self.assertEqual(command_id("S", "010900"), 1010)
-        self.assertIsNone(command_id("T", "K00100"))  # conditional variant
+        self.assertEqual(command_id("T", "K00100"), 1001)  # side variant, no cage
+        self.assertEqual(command_id("S", "N00900"), 1000)  # clinch base variant
+        self.assertIsNone(command_id("T", "F00100"))  # cage
+        self.assertIsNone(command_id("T", "L00100"))  # rocked
         self.assertIsNone(command_id("T", "000010"))  # not an RS direction code
 
     def test_tmlist_fills_wildcards_with_most_frequent(self) -> None:
@@ -60,6 +64,20 @@ class OriginalCommandTests(unittest.TestCase):
         # The catalog variant survives (HA222_01 is the self-loop, not HA222_00).
         self.assertEqual([c.motion for c in commands], ["HA222_01", "HG200_00"])
         self.assertEqual((commands[1].role, commands[1].cmd), ("A", 1001))
+
+    def test_plain_row_wins_and_conditional_rows_keep_their_condition(self) -> None:
+        waza = [["J050T0??", "J0540100", "K00100"], ["J050T0??", "J0540000", "000100"],
+                ["J050T1??", "J0540100", "K00200"]]
+        techniques = {"1305400": ("HG200_00", "GROUND_SIDECTRL", "GROUND_NORTHSOUTHNORMAL", False),
+                      "1305401": ("HG201_00", "GROUND_SIDECTRL", "GROUND_MOUNT", False)}
+        commands = {c.cmd: c for c in build(waza, techniques, {})}
+        self.assertEqual((commands[1001].motion, commands[1001].condition), ("HG200_00", None))
+        self.assertEqual((commands[1002].motion, commands[1002].condition), ("HG201_00", "K"))
+
+    def test_conditional_row_repeating_a_plain_motion_is_dropped(self) -> None:
+        waza = [["J050S0??", "J0540000", "000900"], ["J050S1??", "J0540000", "K10900"]]
+        techniques = {"1305400": ("HG251_00", "GROUND_SIDECTRL", "SUBMIT_KIMURA_SIDE", False)}
+        self.assertEqual([c.action for c in build(waza, techniques, {})], ["S0"])
 
     def test_ground_tracks_follow_selected_technique_metadata(self) -> None:
         records: list[WdatRecord] = []
@@ -99,7 +117,23 @@ class OriginalCommandTests(unittest.TestCase):
         states = {"SUBMIT_LINEAR_GUILLOTINECHOKE": {"idle": "LJ000_00"}}
         edges = [("LJ040_00", "SUBMIT_LINEAR_GUILLOTINECHOKE", "GROUND_OPENGUARD", True), ("LJ031_00", "SUBMIT_LINEAR_GUILLOTINECHOKE", "GROUND_OPENGUARD", True)]
         exits = submission_exits(states, edges)
-        self.assertEqual([(e.kind, e.cmd, e.motion) for e in exits], [("R", 2000, "LJ040_00")])
+        # L?031 is the defender's winning escape (kind D, role B), not a button.
+        self.assertEqual([(e.kind, e.role, e.cmd, e.motion) for e in exits],
+                         [("D", "B", 3000, "LJ031_00"), ("R", "A", 2000, "LJ040_00")])
+
+    def test_catalog_edges_fill_what_no_command_reaches(self) -> None:
+        rows = [
+            {"variant": "32600_00", "start_state": "GROUND_MOUNTCLINCH", "end_state": "SUBMIT_LINEAR_ARMBAR_FROM_B", "inverts_role": False},
+            {"variant": "HK225_00", "start_state": "GROUND_MOUNTCLINCH", "end_state": "GROUND_OPENGUARDCLINCH", "inverts_role": True},
+            {"variant": "HK200_00", "start_state": "GROUND_MOUNTCLINCH", "end_state": "GROUND_MOUNT", "inverts_role": False},
+            {"variant": "10631_00", "start_state": "CLINCH_L_SCT", "end_state": "GROUND_BACKSIDECTRL", "inverts_role": True},
+            {"variant": "MC102_00", "start_state": "NEUTRAL", "end_state": "SUBMIT_LINEAR_GUILLOTINECHOKE", "inverts_role": False},
+            {"variant": "HA200_01", "start_state": "GROUND_OPENGUARD", "end_state": "GROUND_HALFGUARD", "inverts_role": False},
+        ]
+        existing = [Command("GROUND_MOUNTCLINCH", "A", "T0", "T", 1001, "HK200_00", "GROUND_MOUNT", False, ())]
+        added = catalog_commands(rows, existing)
+        self.assertEqual([(c.motion, c.kind, c.role, c.cmd) for c in added],
+                         [("32600_00", "S", "?", 1000), ("HK225_00", "T", "B", 1100)])
 
 
 if __name__ == "__main__":

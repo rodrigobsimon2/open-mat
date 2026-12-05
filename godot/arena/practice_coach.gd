@@ -1,11 +1,12 @@
 class_name PracticeCoach
 extends PanelContainer
 ## Learn to Play: guided drills on the arena's normal movement, routes and
-## contest. Compact card in the top-right corner (operator 03/12/2026): lesson
-## title, one command per line with the drawn DualSense glyphs, live status and
-## a lesson list with a check mark on every completed drill.
-## D-pad: ◀ ▶ change lesson, ▲ repeats, ▼ opens the list (▲ ▼ move, ✕ start,
-## ○ close). Every lesson starts as a cut at the centre of the arena
+## contest. Compact card in the top-right corner (operator 03/12/2026); since
+## 05/12/2026 the card shows a category tag and progress, each command as an
+## input chip beside what the body does (HudRows), and ▼ opens PracticeMenu,
+## the lessons grouped by category.
+## D-pad: ◀ ▶ change lesson, ▲ repeats, ▼ opens the browser (◀ ▶ category,
+## ▲ ▼ lesson, ✕ start, ○ close). Every lesson starts as a cut at the centre of the arena
 ## (PracticeDrills.stage). What a lesson asks and what completes it live in
 ## PracticeLessons.TABLE, in this enum's order; the inputs on the card come
 ## from ControlScheme.
@@ -37,7 +38,12 @@ enum {
 	FLYING_ARMBAR,
 	STANDING_LEG,
 	SURVIVE,
-	FREE
+	FREE,
+	GUARD_BLOCK,
+	REVERSE,
+	STAND_UP,
+	LEG_LOCKS,
+	FRONT_HEADLOCK,
 }
 ## Choose a submission: what the drill asks for, in order.
 const CHOOSE_TARGETS: Array[Dictionary] = [
@@ -47,7 +53,8 @@ const CHOOSE_TARGETS: Array[Dictionary] = [
 ## v2: the lesson list changed on 03/12/2026, so older progress is not read.
 const SAVE_KEY: String = "done_v2"
 const SAVE_PATH: String = "user://learn_to_play.cfg"
-const WIDTH_PX: float = 450.0
+const WIDTH_PX: float = 484.0
+const INNER_PX: float = WIDTH_PX - 32.0
 const MARGIN_PX: float = 24.0
 const ACCENT: Color = Color(0.55, 0.78, 1.0)
 const DONE: Color = Color(0.45, 0.90, 0.55)
@@ -62,31 +69,22 @@ var complete: bool
 var done: Dictionary = {}
 var save_path: String = SAVE_PATH
 var list_open: bool = false
-var list_cursor: int = 0
 var choose_step: int = 0
 var _choose_wait: float = -1.0
 ## Positions the pair went through in this lesson (a lesson's "via").
 var visited: Dictionary = {}
-var header: Label
+var header: HBoxContainer
 var title: Label
-var cue: RichTextLabel
+var cue: VBoxContainer
 var status: RichTextLabel
-var footer: RichTextLabel
-var list_box: VBoxContainer
+var footer: HBoxContainer
+var list_box: PracticeMenu
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = BroadcastStyle.PANEL
-	style.border_color = BroadcastStyle.BLUE
-	style.border_width_left = 4
-	style.content_margin_left = 16.0
-	style.content_margin_right = 16.0
-	style.content_margin_top = 10.0
-	style.content_margin_bottom = 10.0
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", _card_style())
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	custom_minimum_size.x = WIDTH_PX
@@ -94,38 +92,39 @@ func _ready() -> void:
 	offset_left = -MARGIN_PX - WIDTH_PX
 	offset_top = MARGIN_PX
 	var rows: VBoxContainer = VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 6)
+	rows.add_theme_constant_override("separation", 8)
 	add_child(rows)
-	header = _label(15, ACCENT, false)
+	header = HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
 	rows.add_child(header)
-	title = _label(24, Color.WHITE, true)
+	title = HudRows.text("", 26, Color.WHITE, true)
 	rows.add_child(title)
-	cue = _rich(18, Color(0.92, 0.93, 0.95))
+	cue = VBoxContainer.new()
+	cue.add_theme_constant_override("separation", 6)
 	rows.add_child(cue)
-	list_box = VBoxContainer.new()
-	list_box.add_theme_constant_override("separation", 1)
+	list_box = PracticeMenu.new()
 	list_box.visible = false
 	rows.add_child(list_box)
 	status = _rich(18, WARN)
 	rows.add_child(status)
-	footer = _rich(16, Color(0.70, 0.73, 0.80))
+	footer = HBoxContainer.new()
 	rows.add_child(footer)
 	_load_done()
 	select(WALK)
 
 
-func _label(font_size: int, color: Color, bold: bool) -> Label:
-	var result: Label = BroadcastStyle.label("", font_size, color, bold)
-	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return result
+static func _card_style() -> StyleBoxFlat:
+	var style: StyleBoxFlat = HudRows.box(BroadcastStyle.PANEL, 8, 16.0, 12.0)
+	style.border_color = BroadcastStyle.BLUE
+	style.border_width_left = 4
+	return style
 
 
 func _rich(font_size: int, color: Color) -> RichTextLabel:
 	var result: RichTextLabel = PadGlyphs.rich("", font_size, color, BroadcastStyle.font(false))
 	result.fit_content = true
 	result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	result.custom_minimum_size.x = WIDTH_PX - 32.0
+	result.custom_minimum_size.x = INNER_PX
 	return result
 
 
@@ -135,7 +134,7 @@ static func title_of(index: int) -> String:
 
 ## Start any lesson with fresh positions and stamina, e.g. select(lesson).
 func select(index: int) -> void:
-	lesson = wrapi(index, WALK, FREE + 1)
+	lesson = wrapi(index, 0, PracticeLessons.TABLE.size())
 	var entry: Dictionary = PracticeLessons.TABLE[lesson]
 	PracticeDrills.stage(
 		arena,
@@ -184,15 +183,41 @@ func range_status(slot: String) -> void:
 
 func _refresh_text() -> void:
 	var entry: Dictionary = PracticeLessons.TABLE[lesson]
-	header.text = LocalText.message("LEARN TO PLAY   %d / %d   ·   %s") % [
-		lesson + 1, PracticeLessons.TABLE.size(), LocalText.message(PracticeLessons.GROUPS[int(entry["group"])])
-	]
+	_refresh_header(entry)
 	title.text = ("✓  " if done.has(lesson) else "") + title_of(lesson)
-	var text: String = PracticeLessons.cue(entry)
+	HudRows.clear(cue)
+	if entry.has("intro"):
+		cue.add_child(HudRows.text(str(entry["intro"]), 17, HudRows.MUTED))
+	var shown_or: bool = false
+	for row: Dictionary in PracticeLessons.rows(entry):
+		if row["alt"] and not shown_or:
+			cue.add_child(HudRows.caption("or"))
+			shown_or = true
+		cue.add_child(HudRows.command(str(row["keys"]), str(row["do"]), INNER_PX))
 	if lesson == CHOOSE:
-		text += "\n" + LocalText.message("The drill asks for: %s") % LocalText.message(str(CHOOSE_TARGETS[choose_step]["name"]))
-	PadGlyphs.set_text(cue, text)
-	PadGlyphs.set_text(footer, "◀ ▶  Lesson     ▲  Repeat     ▼  All lessons")
+		var target: String = LocalText.message(str(CHOOSE_TARGETS[choose_step]["name"]))
+		cue.add_child(HudRows.text(LocalText.message("The drill asks for: %s") % target, 17, ACCENT, true))
+	if entry.has("outro"):
+		cue.add_child(HudRows.text(str(entry["outro"]), 17, HudRows.MUTED))
+	_set_footer([["◀ ▶", "Lesson"], ["▲", "Repeat"], ["▼", "All lessons"]])
+
+
+func _refresh_header(entry: Dictionary) -> void:
+	## Category tag, then this lesson's place in it and the overall progress.
+	HudRows.clear(header)
+	var group: int = int(entry["group"])
+	header.add_child(HudRows.tab(PracticeLessons.GROUPS[group], false, 14))
+	var lessons: Array[int] = PracticeLessons.in_group(group)
+	var place: Label = HudRows.text("%d / %d" % [lessons.find(lesson) + 1, lessons.size()], 15, HudRows.MUTED, true)
+	header.add_child(place)
+	var total: Label = HudRows.text(LocalText.message("%d of %d done") % [done.size(), PracticeLessons.TABLE.size()], 15, HudRows.DONE)
+	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	header.add_child(total)
+
+
+func _set_footer(pairs: Array) -> void:
+	HudRows.clear(footer)
+	footer.add_child(HudRows.hints(pairs))
 
 
 func _set_status(text: String, color: Color = WARN) -> void:
@@ -208,40 +233,24 @@ func open_list() -> void:
 	## The drill keeps running behind the list (operator 04/12/2026: "não
 	## deveria travar o game"); the D-pad is not used by the fight.
 	list_open = true
-	list_cursor = lesson
-	cue.visible = false
+	for part: Control in [header, cue, title]:
+		part.visible = false
 	list_box.visible = true
-	_refresh_list()
-	PadGlyphs.set_text(footer, "▲▼  Move     ✕  Start     ○  Close")
+	list_box.open(lesson, done)
+	_set_footer([["◀ ▶", "Category"], ["▲▼", "Lesson"], ["✕", "Start"], ["○", "Close"]])
 	_set_status("")
 
 
 func close_list() -> void:
 	list_open = false
-	cue.visible = true
+	for part: Control in [header, cue, title]:
+		part.visible = true
 	list_box.visible = false
 	_refresh_text()
 
 
 func move_list(step: int) -> void:
-	list_cursor = wrapi(list_cursor + step, WALK, FREE + 1)
-	_refresh_list()
-
-
-func _refresh_list() -> void:
-	for child: Node in list_box.get_children():
-		list_box.remove_child(child)
-		child.queue_free()
-	for index: int in range(PracticeLessons.TABLE.size()):
-		var row: Label = _label(16, Color.WHITE, index == list_cursor)
-		row.autowrap_mode = TextServer.AUTOWRAP_OFF
-		var mark: String = "✓" if done.has(index) else "·"
-		row.text = "%s   %2d   %s" % [mark, index + 1, title_of(index)]
-		if index == list_cursor:
-			row.add_theme_color_override("font_color", ACCENT)
-		elif done.has(index):
-			row.add_theme_color_override("font_color", DONE)
-		list_box.add_child(row)
+	list_box.move(step)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -255,9 +264,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				move_list(-1)
 			JOY_BUTTON_DPAD_DOWN:
 				move_list(1)
+			JOY_BUTTON_DPAD_LEFT:
+				list_box.switch_group(-1)
+			JOY_BUTTON_DPAD_RIGHT:
+				list_box.switch_group(1)
 			JOY_BUTTON_A:
+				var picked: int = list_box.chosen()
 				close_list()
-				select(list_cursor)
+				select(picked)
 			JOY_BUTTON_B:
 				close_list()
 			_:
@@ -267,9 +281,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		match button:
 			JOY_BUTTON_DPAD_LEFT:
-				select(lesson - 1)
+				select(neighbour(-1))
 			JOY_BUTTON_DPAD_RIGHT:
-				select(lesson + 1)
+				select(neighbour(1))
 			JOY_BUTTON_DPAD_UP:
 				select(lesson)
 			JOY_BUTTON_DPAD_DOWN:
@@ -278,6 +292,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				handled = false
 	if handled:
 		get_viewport().set_input_as_handled()
+
+
+func neighbour(step: int) -> int:
+	## Previous / next lesson in the browser's order (category by category).
+	var order: Array[int] = PracticeLessons.order()
+	return order[wrapi(order.find(lesson) + step, 0, order.size())]
 
 
 ## Progress ---------------------------------------------------------------
@@ -301,7 +321,7 @@ func _load_done() -> void:
 	if file.load(save_path) != OK:
 		return
 	for index: Variant in file.get_value("learn_to_play", SAVE_KEY, []):
-		if int(index) >= WALK and int(index) <= FREE:
+		if int(index) >= 0 and int(index) < PracticeLessons.TABLE.size():
 			done[int(index)] = true
 
 
@@ -333,10 +353,6 @@ func _physics_process(delta: float) -> void:
 				range_status("takedown")
 		SURVIVE:
 			complete = arena.contest != null and arena.contest.outcome == "escape"
-		BLOCK:
-			complete = arena.bout_stats.count(0, "blocks") > 0
-			if not complete:
-				_practice_block(state)
 		SUBMIT:
 			complete = arena.bout_finished and not arena.winner_red
 		CHOOSE:
@@ -349,6 +365,11 @@ func _physics_process(delta: float) -> void:
 			complete = (
 				state == "SUBMIT_ARMBAR_GUARD" and arena.pending_from == "SUBMIT_TRIANGLE_GUARD"
 			)
+	var entry: Dictionary = PracticeLessons.TABLE[lesson]
+	if entry.get("defense", "") == "block":
+		complete = arena.bout_stats.count(0, "blocks") > 0
+	if not complete and entry.has("red_slot"):
+		_practice_defense(state, entry)
 	if complete:
 		mark_done(lesson)
 		_refresh_text()
@@ -390,17 +411,18 @@ func _practice_choose(delta: float) -> void:
 	_choose_wait = 1.6
 
 
-func _practice_block(state: String) -> void:
+func _practice_defense(state: String, entry: Dictionary) -> void:
+	## Red attacks from the lesson's start every two seconds; R2 drills.
 	if arena.is_transitioning:
 		if arena.transition_by_red:
-			_set_status("R2   Now!")
+			_set_status(str(entry["steps"][0]["keys"]) + "   " + LocalText.message("Now!"))
 		return
-	if state != "NEUTRAL":
+	if state != PracticeLessons.start_state(entry) or arena.blue_track != ("B" if entry.get("bottom", false) else "A"):
 		if elapsed > 3.5:
 			select(lesson)
 		else:
 			_set_status("Red got through. Watch for the next attempt.")
 	elif elapsed >= 2.0:
 		_set_status("Get ready…")
-		arena.trigger_red_action("takedown")
+		arena.trigger_red_action(str(entry["red_slot"]))
 		elapsed = 0.0

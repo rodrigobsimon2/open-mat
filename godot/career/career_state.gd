@@ -59,6 +59,8 @@ var sponsors: Dictionary = {}
 var gear_owned: PackedStringArray = PackedStringArray()
 ## Instructionals: {"title", "monthly"}.
 var instructionals_owned: Array[Dictionary] = []
+## Accepted invites to invite-only actions: {"seminar": last stamp it can be planned}.
+var bookings: Dictionary = {}
 ## This week's three blocks (action ids, "" = free).
 var slots: PackedStringArray = PackedStringArray(["", "", ""])
 ## Registered events: {"event_id": travel ("budget"/"pro"/"local")}.
@@ -183,12 +185,25 @@ static func from_dict(data: Dictionary) -> CareerState:
 	if CareerCatalog.gym(state.active_gym_id).is_empty():
 		state.active_gym_id = state.origin_gym_id
 	state._migrate_sponsor_deals()
+	state._drop_retired_actions()
 	state._remove_retired_sponsor_messages()
 	CareerMedia.prune_invites(state)
 	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
 	state.cash = maxi(0, state.cash)
 	state.debt = 0
 	return state
+
+
+func booked(action_id: String) -> bool:
+	return int(bookings.get(action_id, -1)) >= stamp()
+
+
+func _drop_retired_actions() -> void:
+	# Saves planned before 05/12/2026 may hold Private Class, Content Day or
+	# the Wrestling Clinic in a block: the block is freed.
+	for index: int in range(slots.size()):
+		if not slots[index].is_empty() and CareerCatalog.action(slots[index]).is_empty():
+			slots[index] = ""
 
 
 func _remove_retired_sponsor_messages() -> void:
@@ -272,7 +287,7 @@ static func _fields() -> PackedStringArray:
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
-		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
+		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered", "bookings",
 	])
 
 

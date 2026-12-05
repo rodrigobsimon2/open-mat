@@ -313,7 +313,7 @@ func _test_bout_in_arena() -> void:
 		bout.stats[1].attempts.size() == 1 and bout.stats[1].near_finish(),
 		"hold is a near-finish attempt for red"
 	)
-	arena._finish_submission()
+	ArenaBoutFlow.finish_submission(arena)
 	bout.advance(0.1)
 	_expect(
 		bout.result["kind"] == "submission" and bout.result["winner"] == 1,
@@ -376,9 +376,12 @@ func _test_pause_menu() -> void:
 	)
 	menu.choose(2)
 	_expect(
-		menu.moves_page.get_parent().visible and "Available moves" in menu.moves_label.text,
+		menu.moves_page.get_parent().visible and menu.moves_sheet.rows_box.get_child_count() > 0,
 		"Moves lists the moves"
 	)
+	var first_tab: String = menu.moves_sheet.tab_title()
+	menu.moves_sheet.switch_tab(1)
+	_expect(menu.moves_sheet.sections.size() < 2 or menu.moves_sheet.tab_title() != first_tab, "◀ ▶ switch the Moves category (%s)" % first_tab)
 	var moves_header: Control = menu.moves_page.get_child(0) as Control
 	for header: Node in [menu.main_page.get_child(0), moves_header]:
 		var logo: TextureRect = header.get_node_or_null("OpenMatLogo") as TextureRect

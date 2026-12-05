@@ -22,19 +22,30 @@ pelos prompts na tela, pela lista Moves e pelos cartões do Learn to Play:
 | Mudar de posição (transição, troca de pegada, raspagem, fuga) | RS ↑ → ← ↓ | Clinch e chão |
 | Derrubar | L2 + RS ↑ → ← | Em pé e no clinch |
 | Finalizar | L1 + ✕ △ ○ □ | Qualquer posição |
-| Soltar / sair | ○ | Clinch, finalização, guarda aberta |
+| Finalização da segunda página | L1 + L2 + ✕ △ ○ □ | Posições com mais de quatro finalizações |
+| Soltar / sair | ○ | Clinch, finalização, guarda aberta; por baixo no chão, levantar |
 | Puxar guarda | RS ↓ | Todo clinch |
 | Pegadas em pé | □ (collar tie), △ (over-under) | Em pé, separados |
 | Andar | LS | Em pé e no clinch (no clinch, passos em dupla do original) |
 | Defender | R2 | Quando o adversário inicia uma transição |
+| Reverter | R2 + RS (qualquer direção) | Primeira metade da janela de defesa, custo dobrado |
 | Conduzir a finalização | RS | Durante a disputa |
 
 - RS ↑ é sempre o movimento principal da posição (o curado); as outras direções
   seguem a ordem fixa → ← ↓. L1 + RS é a segunda página, só onde a posição tem
-  mais de quatro movimentos (hoje nenhuma precisa).
+  mais de quatro movimentos. Desde 05/12/2026 (Fase 1 de
+  `docs/proxima_sessao.md`) várias posições de chão usam: um movimento que
+  termina do outro lado (`side_rel`) não é mais fundido com o do mesmo
+  destino, e a raspagem que chega por cima onde ○ chega por baixo (`HK224`,
+  `HQ225`, `HR222`, `HW222`…) não é mais escondida pelo ○. A mesma regra vale
+  para as quedas: L1 + L2 + RS é a segunda página de L2 + RS (hoje nenhuma
+  posição tem mais de quatro quedas).
+- R2 toca o bloqueio pareado do original (`_01`) e volta à posição. R2 com o
+  RS inclinado, cedo, toca a reversão (`_02`): quem defendia termina a
+  transição (05/12/2026, `TransitionDefense`).
 - Em pé e separados, o RS sozinho não faz nada; só L2 + RS ↑ dispara a queda.
-- ✕ sozinho e □ sozinho no chão não fazem mais nada. R1 + RS, L1 + L2 + RS e L3
-  saíram do jogo.
+- ✕ sozinho e □ sozinho no chão não fazem mais nada. R1 + RS e L3 saíram do
+  jogo; L1 + L2 + RS só existe como segunda página das quedas.
 - As 8 direções do original viraram 4 (escolha de protótipo: as diagonais eram a
   maior fonte de golpe errado). Dois comandos que levam ao mesmo lugar ocupam
   uma direção só, e os comandos "acomodar" do original (mesma posição, mesmo
@@ -158,7 +169,7 @@ cerimônia, por isso o modo abre mais rápido que uma luta.
 | --- | --- |
 | ◀ / ▶ | Aula anterior / próxima |
 | ▲ | Repetir a aula |
-| ▼ | Lista de aulas, com ✓ nas concluídas (▲▼ move, ✕ começa, ○ fecha) |
+| ▼ | Navegador de aulas por categoria (◀ ▶ categoria, ▲▼ aula, ✕ começa, ○ fecha) |
 
 A lista de aulas (▼) não pausa mais o jogo (04/12/2026).
 
@@ -204,6 +215,51 @@ tabela abaixo foi gerada dessa mesma fonte.
 | 25 | Finalizações | Kani basami | Em pé, a 1,5 m | LS, L1 + △ |
 | 26 | Finalizações | Escape a submission | Kimura encaixada por Red | RS |
 | 27 | — | Free practice | Em pé | OPTIONS → Moves |
+
+### Aulas e HUD refeitos (05/12/2026)
+
+Pedido do operador: "adapt all in the tutorials, and remake the tutorial hud by
+categorizing the moves, put in sub menus… now looks a html list".
+
+- **Categorias:** seis blocos, cada um uma aba: Em pé, Por cima, Por baixo,
+  **Defesa** (novo), Finalizações e Treino livre.
+  - O Sprawl e o Escape de uma finalização foram para Defesa.
+  - O ◀ ▶ do cartão segue a ordem das categorias (`PracticeLessons.order()`).
+  - As aulas novas entram no fim da tabela, então o progresso salvo (`done_v2`)
+    continua valendo.
+- **Aulas novas** (agora são 32):
+
+  | Bloco | Aula | Começa em | Comandos |
+  | --- | --- | --- | --- |
+  | Defesa | Block a pass | Controle lateral, por baixo (Red tenta montar) | R2 |
+  | Defesa | Reverse a move | Controle lateral, por baixo | R2 + RS, cedo; termina por cima |
+  | Por baixo | Stand back up | Guarda aberta, por baixo | ○ |
+  | Finalizações | Leg locks | Meia-guarda, por cima | L1 + △, L1 + □, L1 + L2 + ✕ (segunda página) |
+  | Finalizações | Front headlock chokes | Sprawl, por cima | L1 + ○, L1 + ✕, L1 + △, L1 + □ |
+
+  As aulas de R2 usam a mesma rotina: Red ataca da posição inicial a cada 2 s
+  (campo `red_slot` da tabela).
+- **Textos novos em aulas existentes:**
+  - Double leg: onde a queda termina (limpa → 100 kg, disputada → meia-guarda).
+  - Escape de uma finalização: vencer a disputa leva à sua própria posição.
+- **HUD** (`HudRows`, `PracticeMenu`, `MovesSheet`), no lugar das listas de texto:
+  - **Cartão:**
+    - etiqueta da categoria, posição na categoria e total feito;
+    - cada comando como "chip" com os glifos do DualSense ao lado do texto;
+    - alternativas sob um "OU";
+    - rodapé com glifos.
+  - **Navegador (▼):**
+    - uma categoria por vez (◀ ▶), com pontos de posição e progresso "2/4 ✓";
+    - linhas com ✓, nome e onde a aula começa;
+    - a linha sob o D-pad em ciano (`UiFocus`).
+  - **Moves (pausa):**
+    - posição no topo;
+    - abas Posições / Quedas / Finalizações / Defesa, cada uma com a contagem
+      (◀ ▶ troca);
+    - comandos em chips;
+    - R2 e R2 + RS ficam na aba Defesa.
+- Textos traduzidos em `pt_BR.po`. Capturas no Windows conferidas (cartão,
+  navegador, Moves, em inglês e português); **falta a validação do operador**.
 
 Saíram: norte-sul, quebra de postura, queda pelo underhook, body lock, e o
 snapdown (não existe no original). As três aulas que iam para a posição errada

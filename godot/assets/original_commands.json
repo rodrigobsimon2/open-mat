@@ -610,6 +610,19 @@
   {
    "state": "GROUND_BACKMOUNTFACEUP",
    "role": "A",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HP251_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_BACKMOUNTFACEUP",
+   "role": "A",
    "action": "T0",
    "kind": "T",
    "cmd": 1001,
@@ -754,6 +767,19 @@
   {
    "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
    "role": "A",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HZ251_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
+   "role": "A",
    "action": "T0",
    "kind": "T",
    "cmd": 1001,
@@ -874,6 +900,19 @@
   {
    "state": "GROUND_BACKMOUNTNORMAL",
    "role": "A",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HM251_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_BACKMOUNTNORMAL",
+   "role": "A",
    "action": "T4",
    "kind": "T",
    "cmd": 1011,
@@ -990,6 +1029,21 @@
    "inverts_role": false,
    "alternatives": [],
    "blue": "A"
+  },
+  {
+   "state": "GROUND_BACKSIDECTRL",
+   "role": "A",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HT252_00",
+   "next_state": "SUBMIT_LINEAR_PERUVIANNECKTIE",
+   "inverts_role": false,
+   "alternatives": [
+    "HT253_00"
+   ],
+   "blue": "A",
+   "condition": "K"
   },
   {
    "state": "GROUND_BACKSIDECTRL",
@@ -1330,6 +1384,19 @@
   {
    "state": "GROUND_HALFGUARD",
    "role": "A",
+   "action": "S1",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HD251_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_KNEEBAR",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_HALFGUARD",
+   "role": "A",
    "action": "S3",
    "kind": "S",
    "cmd": 1010,
@@ -1338,6 +1405,19 @@
    "inverts_role": false,
    "alternatives": [],
    "blue": "A"
+  },
+  {
+   "state": "GROUND_HALFGUARD",
+   "role": "A",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HD253_00",
+   "next_state": "SUBMIT_LINEAR_TOEHOLD",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
   },
   {
    "state": "GROUND_HALFGUARD",
@@ -1402,6 +1482,19 @@
   {
    "state": "GROUND_HALFGUARD",
    "role": "B",
+   "action": "S1",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HD262_00",
+   "next_state": "GROUND_HALFGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_HALFGUARD",
+   "role": "B",
    "action": "S3",
    "kind": "S",
    "cmd": 1010,
@@ -1410,6 +1503,19 @@
    "inverts_role": false,
    "alternatives": [],
    "blue": "A"
+  },
+  {
+   "state": "GROUND_HALFGUARD",
+   "role": "B",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HD260_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
   },
   {
    "state": "GROUND_HALFGUARD",
@@ -1630,6 +1736,32 @@
    "inverts_role": false,
    "alternatives": [],
    "blue": "A"
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "A",
+   "action": "S1",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HJ251_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "A",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HJ252_00",
+   "next_state": "SUBMIT_LINEAR_GOGOPLATA_FROM_A",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
   },
   {
    "state": "GROUND_MOUNT",
@@ -1974,6 +2106,19 @@
   {
    "state": "GROUND_NORTHSOUTHNORMAL",
    "role": "A",
+   "action": "S1",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HQ251_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_NORTHSOUTHNORMAL",
+   "role": "A",
    "action": "T0",
    "kind": "T",
    "cmd": 1001,
@@ -2195,6 +2340,21 @@
     "HA261_00"
    ],
    "blue": "A"
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "B",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HA262_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": [
+    "HA263_00"
+   ],
+   "blue": "A",
+   "condition": "K"
   },
   {
    "state": "GROUND_OPENGUARD",
@@ -2643,6 +2803,19 @@
   {
    "state": "GROUND_SIDECTRL",
    "role": "A",
+   "action": "S1",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HG251_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARM_TRIANGLECHOKE",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_SIDECTRL",
+   "role": "A",
    "action": "S3",
    "kind": "S",
    "cmd": 1010,
@@ -2803,6 +2976,19 @@
   {
    "state": "GROUND_SPRAWLNORMAL",
    "role": "A",
+   "action": "S4",
+   "kind": "S",
+   "cmd": 1010,
+   "motion": "HR252_00",
+   "next_state": "SUBMIT_LINEAR_PERUVIANNECKTIE",
+   "inverts_role": false,
+   "alternatives": [],
+   "blue": "A",
+   "condition": "K"
+  },
+  {
+   "state": "GROUND_SPRAWLNORMAL",
+   "role": "A",
    "action": "T0",
    "kind": "T",
    "cmd": 1001,
@@ -2949,6 +3135,809 @@
    ]
   },
   {
+   "state": "CLINCH_L_SCT",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "10601_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_OVERUNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "12101_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_OVERUNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "12103_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_OVERUNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "12110_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_OVERUNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1103,
+   "motion": "12113_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_OVERUNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1104,
+   "motion": "12112_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_OVERUNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1105,
+   "motion": "12111_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_D_UNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "11601_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_D_UNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "11603_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_D_UNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "11731_00",
+   "next_state": "GROUND_BACKSIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_D_UNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1103,
+   "motion": "11730_00",
+   "next_state": "GROUND_BACKSIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_D_UNDER",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1104,
+   "motion": "11732_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BODYLOCK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "14101_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BODYLOCK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "14103_00",
+   "next_state": "GROUND_HALFGUARDCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BODYLOCK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "14102_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BODYLOCK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1103,
+   "motion": "14104_00",
+   "next_state": "GROUND_HALFGUARDCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BODYLOCK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1104,
+   "motion": "14230_00",
+   "next_state": "GROUND_BACKSIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BODYLOCK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1105,
+   "motion": "14231_00",
+   "next_state": "GROUND_BACKSIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BACK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "13100_00",
+   "next_state": "GROUND_BACKSIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BACK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "13101_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "CLINCH_BACK",
+   "role": "?",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "13102_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "A",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HA202_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "A",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HA203_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "A",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HA253_00",
+   "next_state": "SUBMIT_LINEAR_HEELHOOK",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "A",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HA255_00",
+   "next_state": "SUBMIT_LINEAR_TOEHOLD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "28200_00",
+   "next_state": "SUBMIT_LINEAR_ACHILLESLOCK",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "28201_00",
+   "next_state": "SUBMIT_LINEAR_ACHILLESLOCK",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "B",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HA261_00",
+   "next_state": "SUBMIT_LINEAR_OMOPLATA",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "B",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HA263_00",
+   "next_state": "SUBMIT_LINEAR_TRIANGLECHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "B",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HA265_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARD",
+   "role": "B",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HA266_00",
+   "next_state": "SUBMIT_LINEAR_TRIANGLECHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HB222_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HB223_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "HB226_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1103,
+   "motion": "HB227_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_OPENGUARDCLINCH",
+   "role": "B",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HB261_00",
+   "next_state": "SUBMIT_LINEAR_TRIANGLECHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_RUBBERGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HW220_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_RUBBERGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HW223_00",
+   "next_state": "GROUND_MOUNT",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_RUBBERGUARDCLINCH",
+   "role": "B",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HW262_00",
+   "next_state": "SUBMIT_LINEAR_GOGOPLATA_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_HALFGUARD",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "29700_00",
+   "next_state": "SUBMIT_LINEAR_ACHILLESLOCK",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_HALFGUARD",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HD223_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_HALFGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HE220_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BUTTERFLYGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HV220_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BUTTERFLYGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HV221_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "32201_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "32200_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HJ225_00",
+   "next_state": "GROUND_BUTTERFLYGUARDCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HJ229_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "HJ228_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNT",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1103,
+   "motion": "HJ226_00",
+   "next_state": "NEUTRAL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNTCLINCH",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "32600_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNTCLINCH",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "32601_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNTCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HK228_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNTCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HK226_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_MOUNTCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "HK227_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SIDECTRL",
+   "role": "A",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HG205_00",
+   "next_state": "GROUND_MOUNTCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SIDECTRL",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HG220_00",
+   "next_state": "GROUND_NORTHSOUTHNORMAL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SIDECTRL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "31201_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SIDECTRL",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1102,
+   "motion": "HG226_00",
+   "next_state": "NEUTRAL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SIDECTRL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "31200_00",
+   "next_state": "SUBMIT_LINEAR_GUILLOTINECHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SALLAVERYCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HX222_00",
+   "next_state": "GROUND_BACKSIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SPRAWLNORMAL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "35700_00",
+   "next_state": "SUBMIT_LINEAR_GUILLOTINECHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SPRAWLNORMAL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "35701_00",
+   "next_state": "SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SPRAWLNORMAL",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HR223_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKSIDECTRL",
+   "role": "A",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "HT253_00",
+   "next_state": "SUBMIT_LINEAR_ARMTRAPREARNAKEDCHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKSIDECTRL",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1100,
+   "motion": "HT220_00",
+   "next_state": "GROUND_SPRAWLNORMAL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKSIDECTRL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "36700_00",
+   "next_state": "SUBMIT_LINEAR_REA_NAKEDCHOKE_FACING_UPWARD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKSIDECTRL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "36701_00",
+   "next_state": "SUBMIT_LINEAR_PIGGYBACKCHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKMOUNTNORMAL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "33700_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKMOUNTNORMAL",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "33701_00",
+   "next_state": "SUBMIT_LINEAR_PIGGYBACKCHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKMOUNTFACEUP",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "34600_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
+   "role": "?",
+   "action": "SC",
+   "kind": "S",
+   "cmd": 1000,
+   "motion": "39100_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_ARMTRAPREARNAKEDCHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "KE031_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
    "state": "SUBMIT_LINEAR_ARMTRAPREARNAKEDCHOKE",
    "role": "A",
    "action": "040",
@@ -2957,6 +3946,28 @@
    "motion": "KE040_00",
    "next_state": "GROUND_BACKMOUNTFACEUP",
    "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_PIGGYBACKCHOKE",
+   "role": "B",
+   "action": "030",
+   "kind": "D",
+   "cmd": 3001,
+   "motion": "KF030_00",
+   "next_state": "CLINCH_D_UNDER",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_PIGGYBACKCHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "KF031_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
    "alternatives": []
   },
   {
@@ -2972,6 +3983,17 @@
   },
   {
    "state": "SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "KG031_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE",
    "role": "A",
    "action": "040",
    "kind": "R",
@@ -2979,6 +4001,160 @@
    "motion": "KG040_00",
    "next_state": "CLINCH_OVERUNDER",
    "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_GOGOPLATA_FROM_A",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "KH031_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_GOGOPLATA_FROM_A",
+   "role": "A",
+   "action": "040",
+   "kind": "R",
+   "cmd": 2000,
+   "motion": "KH040_00",
+   "next_state": "GROUND_MOUNTCLINCH",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_INSIDE_HEELHOOK",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "KJ060_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_KNEEBAR",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HOLD_KNEEBAR",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LA060_00",
+   "next_state": "SUBMIT_LINEAR_TOEHOLD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HOLD_KIMURA_FROM_HALF_GUALD",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LB031_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HOLD_KIMURA_FROM_HALF_GUALD",
+   "role": "B",
+   "action": "070",
+   "kind": "D",
+   "cmd": 3003,
+   "motion": "LB070_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HOLD_ARM_TRIANGLECHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LC031_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HOLD_ARM_TRIANGLECHOKE",
+   "role": "B",
+   "action": "070",
+   "kind": "D",
+   "cmd": 3003,
+   "motion": "LC070_00",
+   "next_state": "GROUND_MOUNT",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LD031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HOLD_REA_NAKEDCHOKE_FACING_DOWNWARD",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LE031_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_TRIANGLECHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LF031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_TRIANGLECHOKE",
+   "role": "B",
+   "action": "032",
+   "kind": "D",
+   "cmd": 3002,
+   "motion": "LF032_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_TRIANGLECHOKE",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LF060_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_KIMURA_FROM_HALF_GUALD_B",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LG031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
    "alternatives": []
   },
   {
@@ -2993,6 +4169,72 @@
    "alternatives": []
   },
   {
+   "state": "SUBMIT_LINEAR_KIMURA_FROM_HALF_GUALD_B",
+   "role": "B",
+   "action": "070",
+   "kind": "D",
+   "cmd": 3003,
+   "motion": "LG070_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LH031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "role": "B",
+   "action": "032",
+   "kind": "D",
+   "cmd": 3002,
+   "motion": "LH032_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LH060_00",
+   "next_state": "SUBMIT_LINEAR_TRIANGLECHOKE",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_GUILLOTINECHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LJ031_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_GUILLOTINECHOKE",
+   "role": "B",
+   "action": "032",
+   "kind": "D",
+   "cmd": 3002,
+   "motion": "LJ032_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
    "state": "SUBMIT_LINEAR_GUILLOTINECHOKE",
    "role": "A",
    "action": "040",
@@ -3000,6 +4242,50 @@
    "cmd": 2000,
    "motion": "LJ040_00",
    "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LK031_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LL031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LL060_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_REA_NAKEDCHOKE_FACING_UPWARD",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LM031_00",
+   "next_state": "GROUND_OPENGUARDCLINCH",
    "inverts_role": true,
    "alternatives": []
   },
@@ -3026,6 +4312,116 @@
    "alternatives": []
   },
   {
+   "state": "SUBMIT_LINEAR_NORTHSOUTHCHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LN031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_HEELHOOK",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LP060_00",
+   "next_state": "SUBMIT_LINEAR_ACHILLESLOCK",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_ACHILLESLOCK",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LQ060_00",
+   "next_state": "SUBMIT_LINEAR_HEELHOOK",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_TOEHOLD",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LR060_00",
+   "next_state": "SUBMIT_LINEAR_HOLD_KNEEBAR",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_OMOPLATA",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LS031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_OMOPLATA",
+   "role": "A",
+   "action": "060",
+   "kind": "C",
+   "cmd": 1000,
+   "motion": "LS060_00",
+   "next_state": "SUBMIT_LINEAR_ARMBAR_FROM_B",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_OMOPLATA",
+   "role": "B",
+   "action": "070",
+   "kind": "D",
+   "cmd": 3003,
+   "motion": "LS070_00",
+   "next_state": "GROUND_BACKSIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_ANACONDACHOKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LT031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_DARCECHORKE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LU031_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_GOGOPLATA_FROM_B",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LV031_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
    "state": "SUBMIT_LINEAR_GOGOPLATA_FROM_B",
    "role": "A",
    "action": "040",
@@ -3033,6 +4429,17 @@
    "cmd": 2000,
    "motion": "LV040_00",
    "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_AMERICANA_FROM_HALFGUARD_A",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LW031_00",
+   "next_state": "GROUND_HALFGUARD",
    "inverts_role": true,
    "alternatives": []
   },
@@ -3048,6 +4455,28 @@
    "alternatives": []
   },
   {
+   "state": "SUBMIT_LINEAR_AMERICANA_FROM_HALFGUARD_A",
+   "role": "B",
+   "action": "070",
+   "kind": "D",
+   "cmd": 3003,
+   "motion": "LW070_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_AMERICANA_FROM_SIDECONTROL_A",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LX031_00",
+   "next_state": "GROUND_HALFGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
    "state": "SUBMIT_LINEAR_AMERICANA_FROM_SIDECONTROL_A",
    "role": "A",
    "action": "040",
@@ -3056,6 +4485,39 @@
    "motion": "LX040_00",
    "next_state": "GROUND_SIDECTRL",
    "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_AMERICANA_FROM_SIDECONTROL_A",
+   "role": "B",
+   "action": "070",
+   "kind": "D",
+   "cmd": 3003,
+   "motion": "LX070_00",
+   "next_state": "GROUND_MOUNT",
+   "inverts_role": false,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_PERUVIANNECKTIE",
+   "role": "B",
+   "action": "031",
+   "kind": "D",
+   "cmd": 3000,
+   "motion": "LZ031_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "SUBMIT_LINEAR_PERUVIANNECKTIE",
+   "role": "A",
+   "action": "040",
+   "kind": "R",
+   "cmd": 2000,
+   "motion": "LZ040_00",
+   "next_state": "GROUND_OPENGUARD",
+   "inverts_role": true,
    "alternatives": []
   }
  ],
@@ -3153,6 +4615,14 @@
    "idle": "KE000_00",
    "finish": "KE020_00"
   },
+  "SUBMIT_LINEAR_DARCECHORKE": {
+   "idle": "LU000_00",
+   "finish": "LU020_00"
+  },
+  "SUBMIT_LINEAR_GOGOPLATA_FROM_A": {
+   "idle": "KH000_00",
+   "finish": "KH020_00"
+  },
   "SUBMIT_LINEAR_GOGOPLATA_FROM_B": {
    "idle": "LV000_00",
    "finish": "LV020_00"
@@ -3160,6 +4630,9 @@
   "SUBMIT_LINEAR_GUILLOTINECHOKE": {
    "idle": "LJ000_00",
    "finish": "LJ020_00"
+  },
+  "SUBMIT_LINEAR_HEELHOOK": {
+   "alias": "SUBMIT_HEELHOOK"
   },
   "SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A": {
    "alias": "SUBMIT_ARMBAR_MOUNT"
@@ -3199,6 +4672,10 @@
   "SUBMIT_LINEAR_OMOPLATA": {
    "alias": "SUBMIT_OMOPLATA"
   },
+  "SUBMIT_LINEAR_PERUVIANNECKTIE": {
+   "idle": "LZ000_00",
+   "finish": "LZ020_00"
+  },
   "SUBMIT_LINEAR_PIGGYBACKCHOKE": {
    "idle": "KF000_00",
    "finish": "KF020_00"
@@ -3206,6 +4683,9 @@
   "SUBMIT_LINEAR_REA_NAKEDCHOKE_FACING_UPWARD": {
    "idle": "LM000_00",
    "finish": "LM020_00"
+  },
+  "SUBMIT_LINEAR_TOEHOLD": {
+   "alias": "SUBMIT_TOEHOLD"
   },
   "SUBMIT_LINEAR_TRIANGLECHOKE": {
    "alias": "SUBMIT_TRIANGLE_GUARD"

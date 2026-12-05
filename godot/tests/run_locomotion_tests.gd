@@ -88,7 +88,7 @@ func _test_stick_separation() -> void:
 
 
 func _step(stick: Vector2) -> void:
-	_arena._apply_footwork_motion(stick, 1.0 / 60.0)
+	ArenaControls.apply_footwork(_arena, stick, 1.0 / 60.0)
 	_arena.fighter_b.advance_pose(1.0 / 60.0)
 	_arena.fighter_a.advance_pose(1.0 / 60.0)
 	_arena._clamp_fighters_above_tatame()

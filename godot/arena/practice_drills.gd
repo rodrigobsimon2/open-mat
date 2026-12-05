@@ -22,7 +22,7 @@ static func stage(
 		set_distance(arena, distance_m)
 	cut_pose(arena)
 	center_pair(arena)
-	arena._round_cut(caption.to_upper())
+	ArenaHud.round_cut(arena, caption.to_upper())
 
 
 static func set_distance(arena: GrapplingArena, distance_m: float) -> void:

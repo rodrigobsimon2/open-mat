@@ -309,6 +309,12 @@ func advance_or_fight(force: bool = false) -> void:
 	if session.fight_ready():
 		open_fight_day(false)
 		return
+	var pending: Dictionary = session.pending_invite()
+	if not pending.is_empty():
+		# The week waits for the inbox: open the oldest invite to answer it.
+		switch_tab(CareerHeader.OFFICE_TAB)
+		open_modal(CareerDecisionModal.create(self, pending))
+		return
 	if not force and not CareerWeek.slots_full(session.state):
 		open_modal(CareerFreeBlocksModal.create(self))
 		return

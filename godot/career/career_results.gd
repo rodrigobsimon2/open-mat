@@ -25,7 +25,7 @@ class Summary:
 	var skill_points: int = 0
 	var hype: int = 0
 	var headline: String = ""
-	var outlet: String = "flo_news"
+	var outlet: String = CareerCatalog.GENERAL_NEWS
 	var placement: int = 0
 	var ranking_points: int = 0
 	var event_over: bool = false
@@ -88,6 +88,7 @@ static func apply_bout(
 	state.cash += summary.net()
 	state.hype = clampi(state.hype + summary.hype, 0, 10000)
 	summary.headline = headline(summary, event, state.athlete_label())
+	summary.outlet = CareerCatalog.news_outlet(event.org)
 	state.post(summary.outlet, summary.headline, summary.hype)
 	return summary
 

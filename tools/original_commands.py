@@ -5,8 +5,13 @@ Chain (data, 24/11/2026; see docs/comandos_originais.md):
   digit (0 = A/top, 1 = B/bottom), key[4:6] = action (T*/U* transitions,
   S* submissions, E* exit, V* clinch break); field_b[:6] = technique id
   ("????????" = filled per fighter from static_x:sys/tmlist, keyed by action);
-- field_c = {condition, layer, code[2], extra[2]}; condition "0" = always
-  (K/F/G/H/I/... are conditional variants and are skipped here);
+- field_c = {condition, layer, code[2], extra[2]}; condition "0" = always.
+  Conditional rows kept (docs/movimentos_faltantes_rea.md 2.1): "K" (0x14,
+  side/symmetry *(fighter+0x3c7c) == 1, 0x82db0a28) and "N".."R" (0x17..0x1b,
+  base/side 0x72f0/0x72f4 via 0x82dc8048 -> 0x82dc21c8). Skipped: cage
+  "F".."I" (0x82db1918) and rocked "L", "M", "S" (0x82db0a28). A plain row
+  wins over a conditional one on the same command; the prototype does not
+  evaluate the condition yet, it only records it;
 - technique id -> wdat key (base 36 digits as hex nibbles, 0x82ef1268) -> motion;
 - controller table 0x821504e8: RS direction k -> cmd 1001,1005,1004,1006,1002,
   1008,1003,1007; layer adds +10 (L1) / +20 (L2); E = L3 (2000).
@@ -40,6 +45,8 @@ DIRECTION_OF_CODE = {1: "up", 5: "up_right", 4: "right", 6: "down_right",
                      2: "down", 8: "down_left", 3: "left", 7: "up_left"}
 GROUND_TRANSITION_CLASS = 606
 GROUND_SUBMISSION_CLASS = 607
+PLAIN_CONDITION = "0"
+KEPT_CONDITIONS = PLAIN_CONDITION + "KNOPQR"
 
 
 @dataclass(frozen=True)
@@ -54,6 +61,7 @@ class Command:
     inverts_role: bool
     alternatives: tuple[str, ...]
     blue: str | None = None
+    condition: str | None = None  # wazatbl field_c[0] when not "0"
 
 
 def wdat_key(technique: str) -> str | None:
@@ -65,8 +73,8 @@ def wdat_key(technique: str) -> str | None:
 
 
 def command_id(kind: str, field_c: str) -> int | None:
-    """Controller cmd_id for plain (condition "0") rows; None when conditional."""
-    if field_c[0] != "0":
+    """Controller cmd_id of a kept row (KEPT_CONDITIONS); None for cage/rocked rows."""
+    if field_c[0] not in KEPT_CONDITIONS:
         return None
     layer = int(field_c[1]) * 10
     if kind == "E":
@@ -147,8 +155,10 @@ def build(
     """techniques: wdat key (hex) -> catalog edge; the catalog keeps the clip variant
     ("HA222_01"), which the 5-character wdat motion name does not."""
     commands: dict[tuple[str, str, str], Command] = {}
+    motions: set[tuple[str, str, str, str]] = set()
     track_classes = track_classes or {}
-    for key, field_b, field_c in waza:
+    # Plain rows first: setdefault below keeps them over conditional variants.
+    for key, field_b, field_c in sorted(waza, key=lambda row: row[2][:1] != PLAIN_CONDITION):
         if len(key) < 6 or key[4] not in "TUSEV" or key[3] not in "01":
             continue
         cmd = command_id(key[4], field_c)
@@ -162,10 +172,16 @@ def build(
         role = "A" if key[3] == "0" else "B"
         alt = tuple(e[0] for t in alternatives if (e := techniques.get(wdat_key(t) or "")))
         blue = ground_track(edge[1], role, key[4], track_classes.get(technique_key))
+        condition = None if field_c[0] == PLAIN_CONDITION else field_c[0]
         command = Command(
-            edge[1], role, key[4:6], key[4], cmd, edge[0], edge[2], edge[3], alt, blue
+            edge[1], role, key[4:6], key[4], cmd, edge[0], edge[2], edge[3], alt, blue, condition
         )
-        commands.setdefault((edge[1], role, key[4:6] if key[4] == "S" else str(cmd)), command)
+        if condition is not None and (edge[1], role, key[4], edge[0]) in motions:
+            continue  # a conditional row repeating a plain row's motion adds no move
+        slot = (edge[1], role, key[4:6] if key[4] == "S" else str(cmd))
+        if slot not in commands:
+            commands[slot] = command
+            motions.add((edge[1], role, key[4], edge[0]))
     return sorted(commands.values(), key=lambda c: (c.state, c.role, c.kind, c.cmd, c.action))
 
 
@@ -201,20 +217,75 @@ def state_table(commands: list[Command], family: dict[str, str], prototype: dict
     return table
 
 
+SUBMISSION_ESCAPES = ("031", "030", "032", "070", "072")  # defender wins, preference order
+OUT_OF_SCOPE_STATES = ("CLINCH_SINGLELEG", "GROUND_CRUCIFIX")  # operator decisions, see docstring
+
+
 def submission_exits(states: dict[str, dict[str, str]], edges: list[Edge]) -> list[Command]:
-    """Original L?040 release (L3, kind R) and L?060 chain (kind C) for new holds."""
+    """Exits of a hold (0x82e32af8): L?040 attacker release (L3, kind R, new holds
+    only), L?060 chain (kind C) and the defender's winning escape L?030/031/032/
+    070/072 (kind D, role B, often reversing; docs/movimentos_faltantes_rea.md 2.4)."""
     exits = []
     for motion, start, end, inverts in sorted(set(edges)):
-        if "idle" in states.get(start, {}) and start.startswith("SUBMIT_") and motion[2:5] in ("040", "060") and not is_cut(end):
-            kind = "R" if motion[2:5] == "040" else "C"
-            exits.append(Command(start, "A", motion[2:5], kind, 2000 if kind == "R" else 1000, motion, end, inverts, ()))
+        number = motion[2:5]
+        if not start.startswith("SUBMIT_") or is_cut(end) or not motion.endswith("_00"):
+            continue
+        if number == "040" and "idle" in states.get(start, {}):
+            exits.append(Command(start, "A", number, "R", 2000, motion, end, inverts, ()))
+        elif number == "060":
+            exits.append(Command(start, "A", number, "C", 1000, motion, end, inverts, ()))
+        elif number in SUBMISSION_ESCAPES:
+            rank = SUBMISSION_ESCAPES.index(number)
+            exits.append(Command(start, "B", number, "D", 3000 + rank, motion, end, inverts, ()))
     return exits
+
+
+def catalog_commands(rows: list[dict[str, object]], commands: list[Command]) -> list[Command]:
+    """wdat edges no wazatbl row reaches (tmlist/counter clips such as 32600,
+    13130, HR251): one command each, kind S into a hold, else T with a free
+    synthetic cmd (1100+). Role: ground H families name it (H?20x/21x/25x top,
+    H?22x/26x bottom); otherwise "?" and measure_original_routes.gd picks the
+    role whose idle the clip's track A starts from (the executor plays A)."""
+    used = {(c.state, c.motion) for c in commands}
+    next_cmd: dict[str, int] = defaultdict(lambda: 1100)
+    out: list[Command] = []
+    for row in rows:
+        motion, start, end = str(row["variant"]), str(row["start_state"]), str(row["end_state"])
+        if not _importable(motion, start, end) or (start, motion) in used:
+            continue
+        if bool(row["inverts_role"]) and start.startswith("CLINCH_"):
+            continue  # counter-throws answer the other's attack (0x82e61fa8), not a button
+            continue
+        used.add((start, motion))
+        kind = "S" if end.startswith("SUBMIT_") else "T"
+        cmd = 1000 if kind == "S" else next_cmd[start]
+        next_cmd[start] += 0 if kind == "S" else 1
+        role = catalog_role(motion)
+        out.append(Command(start, role, kind + "C", kind, cmd, motion, end, bool(row["inverts_role"]), ()))
+    return out
+
+
+def _importable(motion: str, start: str, end: str) -> bool:
+    # NEUTRAL clips (MC10x, DB25x, stand-to-clinch) start engaged, not from AA000.
+    if not motion.endswith("_00") or start == end or start.startswith(("SUBMIT_", "NEUTRAL")):
+        return False
+    if is_cut(start) or is_cut(end) or "ISOLATION" in start + end:
+        return False
+    return start not in OUT_OF_SCOPE_STATES and end not in OUT_OF_SCOPE_STATES
+
+
+def catalog_role(motion: str) -> str:
+    """"HK225_00" -> "B" (bottom), "HG251_00" -> "A"; non-H families -> "?"."""
+    if motion[0] != "H" or not motion[2:5].isdigit():
+        return "?"
+    return "A" if motion[3] in "015" else "B"
 
 
 def main() -> None:
     waza = json.loads(WAZA.read_text())["wazatbl000"]
     techniques: dict[str, Edge] = {}
-    for row in json.loads(CATALOG.read_text())["techniques"]:
+    catalog_rows = json.loads(CATALOG.read_text())["techniques"]
+    for row in catalog_rows:
         if row["variant"] and row["start_state"] and row["end_state"]:
             techniques[format(row["technique_key"], "x")] = (row["variant"], row["start_state"], row["end_state"], bool(row["inverts_role"]))
     edges = list(techniques.values())
@@ -227,6 +298,8 @@ def main() -> None:
     leaves = json.loads(LEAVES.read_text())
     leaf_paths = {r["path"] for rows in leaves.values() if isinstance(rows, list) for r in rows}
     family = state_family(edges)
+    states = state_table(commands, family, prototype, leaf_paths)
+    commands += catalog_commands(catalog_rows, commands)
     states = state_table(commands, family, prototype, leaf_paths)
     commands += submission_exits(states, edges)
     states = state_table(commands, family, prototype, leaf_paths)

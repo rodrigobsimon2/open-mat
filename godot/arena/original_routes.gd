@@ -9,11 +9,21 @@ const ROUTES_PATH: String = "res://assets/original_routes.json"
 ## Original controller table 0x821504e8: RS direction k (0 = up, clockwise).
 const DIRECTION_COMMANDS: Array[int] = [1001, 1005, 1004, 1006, 1002, 1008, 1003, 1007]
 const ARROWS: Dictionary = {1: "↑", 5: "↗", 4: "→", 6: "↘", 2: "↓", 8: "↙", 3: "←", 7: "↖"}
-const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth"]
+const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth", "sub_page2", "sub_page2_alt", "sub_page2_third", "sub_page2_fourth"]  # = ControlScheme.SUB_SLOTS
+## The hold's defender winning the chase (0x82e32af8: L?031/030/032/070/072),
+## not a button: ArenaActions plays it instead of the attacker's release.
+const COUNTER_SLOT: String = "counter"
 ## Routes whose end pose misses every destination idle we ship would snap; they
 ## stay listed in docs/comandos_originais.md until idle variants exist.
+## Up to 0.30 m the standard 16-frame blend hides the seam; beyond it, up to
+## MAX_START_ERROR_M, the blend lengthens with the error (blend_sec, operator
+## 05/12/2026: "pode implementar todas" — clinch takedowns 0.30-0.44 m, leg
+## locks, back armbars). Stand-ups end in NEUTRAL, whose footwork settles any
+## distance, so they get the same allowance at the end.
+const SMOOTH_ERROR_M: float = 0.30
 const MAX_END_ERROR_M: float = 0.30
-const MAX_START_ERROR_M: float = 0.30
+const MAX_START_ERROR_M: float = 0.50
+const MAX_STANDING_END_ERROR_M: float = 0.50
 ## Positions taken out of the game: nothing attacks or advances from the
 ## crucifix (operator 03/12/2026: "podemos tirar do game já que não tem como
 ## evoluir de lá"), so no route leads there any more.
@@ -54,6 +64,18 @@ const TITLES: Dictionary = {
 	"SUBMIT_ARMBAR_MOUNT": "Armbar",
 	"SUBMIT_KATAGATAME_MOUNT": "Arm Triangle",
 	"SUBMIT_KIMURA_SIDE": "Kimura",
+	"SUBMIT_KIMURA_HALF": "Kimura from Half Guard",
+	"SUBMIT_KIMURA_GUARD": "Kimura",
+	"SUBMIT_OMOPLATA": "Omoplata",
+	"SUBMIT_TRIANGLE_GUARD": "Triangle",
+	"SUBMIT_KNEEBAR": "Kneebar",
+	"SUBMIT_HEELHOOK": "Heel Hook",
+	"SUBMIT_INSIDE_HEELHOOK": "Inside Heel Hook",
+	"SUBMIT_ACHILLES": "Achilles Lock",
+	"SUBMIT_TOEHOLD": "Toe Hold",
+	"SUBMIT_LINEAR_DARCECHORKE": "D'Arce Choke",
+	"SUBMIT_LINEAR_GOGOPLATA_FROM_A": "Gogoplata from Mount",
+	"SUBMIT_LINEAR_PERUVIANNECKTIE": "Peruvian Necktie",
 }
 static var _data: Dictionary = {}
 
@@ -80,7 +102,11 @@ static func merge(curated: Dictionary, state: String, role: String) -> Dictionar
 	for route: Dictionary in data().get("routes", []):
 		if route["state"] != state or route["role"] != role or not playable(route):
 			continue
+		if str(route["kind"]) == "D":
+			continue  # counter(): not a button
 		if str(route["next"]) in REMOVED_STATES:
+			continue
+		if _repeats_hold(route, merged) or _repeats_clip(route, curated):
 			continue
 		var slot: String = _slot_for(route, merged, free_subs)
 		if slot != "":
@@ -88,15 +114,56 @@ static func merge(curated: Dictionary, state: String, role: String) -> Dictionar
 	return merged
 
 
+static func counter(state: String, role: String) -> Dictionary:
+	## Defender's winning escape of a hold for the defender's idle track, the
+	## original's preferred one first (lowest cmd); {} = only the release.
+	## Example: counter("SUBMIT_ARMBAR_GUARD", "B").next -> "GROUND_SIDECTRL"
+	var best: Dictionary = {}
+	for route: Dictionary in data().get("routes", []):
+		if route["state"] != state or route["role"] != role or str(route["kind"]) != "D":
+			continue
+		if playable(route) and (best.is_empty() or int(route["cmd"]) < int(best["cmd"])):
+			best = route
+	return {} if best.is_empty() else to_entry(best)
+
+
+static func _repeats_clip(route: Dictionary, curated: Dictionary) -> bool:
+	## A catalog clip a curated route already plays (10601 is the curated reap).
+	for entry: Variant in curated.values():
+		if str((entry as Dictionary).get("clip", "")) == str(route["clip"]):
+			return true
+	return false
+
+
+static func _repeats_hold(route: Dictionary, merged: Dictionary) -> bool:
+	## A submission into a hold some L1 + face already locks keeps that face
+	## free for a hold the position does not have yet (only four faces).
+	if str(route["kind"]) != "S":
+		return false
+	for slot: String in SUB_SLOTS:
+		if merged.has(slot) and str((merged[slot] as Dictionary).get("next", "")) == str(route["next"]):
+			return true
+	return false
+
+
 static func playable(route: Dictionary) -> bool:
 	## Mirrored ends are fine since MirrorBaker; unmatched end poses snap, and a
 	## clip that does not start in the state's pose (e.g. DB25x from standing
 	## starts with a fighter already down) is not that state's move.
-	return float(route["end_error_m"]) <= MAX_END_ERROR_M and float(route.get("start_error_m", 0.0)) <= MAX_START_ERROR_M
+	var end_limit: float = MAX_STANDING_END_ERROR_M if str(route["next"]) == "NEUTRAL" else MAX_END_ERROR_M
+	return float(route["end_error_m"]) <= end_limit and float(route.get("start_error_m", 0.0)) <= MAX_START_ERROR_M
+
+
+static func blend_sec(error_m: float) -> float:
+	## Blend into or out of a clip: 16 frames up to 0.30 m, longer in proportion
+	## beyond. blend_sec(0.45) -> 0.4 (24 frames)
+	return GrapplingArena.TRANSITION_BLEND_SEC * maxf(1.0, error_m / SMOOTH_ERROR_M)
 
 
 static func _slot_for(route: Dictionary, merged: Dictionary, free_subs: Array[String]) -> String:
 	var kind: String = str(route["kind"])
+	if kind in ["T", "U", "V"] and stands_up(route) and not merged.has("escape"):
+		return "escape"  # ○ = leave (ControlScheme): getting up off the mat
 	if kind in ["T", "U", "V"]:
 		var slot: String = "cmd%d" % int(route["cmd"])
 		return "" if merged.has(slot) else slot
@@ -105,11 +172,18 @@ static func _slot_for(route: Dictionary, merged: Dictionary, free_subs: Array[St
 	return free_subs.pop_front() if not free_subs.is_empty() else ""
 
 
+static func stands_up(route: Dictionary) -> bool:
+	## HA224 / HG226 / HJ226: the fighter underneath gets up to standing.
+	return str(route["state"]).begins_with("GROUND_") and str(route["next"]) == "NEUTRAL"
+
+
 static func to_entry(route: Dictionary) -> Dictionary:
 	return {
 		"clip": route["clip"], "next": route["next"], "blue": route["blue"], "then": route["then"],
 		"side_rel": int(route["side"]), "label": label(route), "role": route["role"],
 		"original_cmd": int(route["cmd"]),
+		"blend_sec": blend_sec(float(route.get("start_error_m", 0.0))),
+		"settle_sec": blend_sec(float(route.get("end_error_m", 0.0))),
 	}
 
 

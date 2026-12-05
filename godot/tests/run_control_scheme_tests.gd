@@ -15,6 +15,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_rules()
+	_test_recovered_layout()
 	_test_every_position_fits()
 	_test_prompts()
 	_test_clinch_walk_step()
@@ -23,6 +24,7 @@ func _run() -> void:
 	root.add_child(_arena)
 	_arena.set_physics_process(false)
 	_test_stick_input()
+	_test_recovered_sweeps()
 	_test_face_buttons()
 	_test_clinch_walk_in_arena()
 	_test_keyboard_ignored()
@@ -134,7 +136,7 @@ func _test_clinch_walk_step() -> void:
 func _flick(direction: Vector2, actions: PackedStringArray = PackedStringArray()) -> void:
 	for action: String in actions:
 		_press(action)
-	_arena._flick_move(direction, _arena.state_machine.current_state == "NEUTRAL")
+	ArenaControls.flick_move(_arena, direction, _arena.state_machine.current_state == "NEUTRAL")
 	for action: String in actions:
 		_press(action, false)
 
@@ -145,6 +147,64 @@ func _press(action: String, pressed: bool = true) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+
+func _test_recovered_layout() -> void:
+	## Phase 1 (docs/proxima_sessao.md, 05/12/2026): routes the layout used to drop.
+	var guard: Dictionary = {
+		"escape": {"next": "GROUND_OPENGUARD", "then": "B"},
+		"cmd1001": {"next": "GROUND_OPENGUARD", "then": "A", "label": "Sweep"},
+		"cmd1002": {"next": "GROUND_OPENGUARD", "then": "B", "label": "Same as ○"},
+	}
+	var inputs: Dictionary = _inputs(ControlScheme.layout(guard, "GROUND_MOUNTCLINCH"))
+	_expect(inputs.get("cmd1001", "") == "RS ↑", "a sweep to where ○ escapes underneath keeps its input")
+	_expect(not inputs.has("cmd1002"), "a move that only repeats ○ stays hidden")
+	var sides: Dictionary = {
+		"major": {"next": "GROUND_SIDECTRL", "side": 1},
+		"cmd1001": {"next": "GROUND_SIDECTRL", "side_rel": 1},
+		"cmd1005": {"next": "GROUND_SIDECTRL", "side_rel": -1},
+	}
+	inputs = _inputs(ControlScheme.layout(sides, "GROUND_MOUNT"))
+	_expect(not inputs.has("cmd1001"), "curated side and original side_rel on the same side share one input")
+	_expect(inputs.get("cmd1005", "") == "RS →", "ending on the other side is its own input")
+	var throws: Dictionary = {}
+	for index: int in range(5):
+		throws["cmd10%d" % (21 + index)] = {"next": "GROUND_STATE_%d" % index, "label": str(index)}
+	var holds: Dictionary = {}
+	for index: int in range(5):
+		holds[ControlScheme.SUB_SLOTS[index]] = {"next": "SUBMIT_HOLD_%d" % index}
+	inputs = _inputs(ControlScheme.layout(holds, "GROUND_MOUNT"))
+	_expect(inputs.get("sub_fourth", "") == "L1 + □" and inputs.get("sub_page2", "") == "L1 + L2 + ✕", "the fifth hold is L1 + L2 + ✕")
+	_press("grapple_major_mod")
+	_press("grapple_takedown_mod")
+	_press("submission_triangle")
+	var held: Array[bool] = [false, false, false, false]
+	_expect(PadModifiers.submission_slot(held) == "sub_page2_alt", "L1 + L2 + △ picks the second page")
+	for action: String in ["submission_triangle", "grapple_takedown_mod", "grapple_major_mod"]:
+		_press(action, false)
+	var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(throws, "CLINCH_L_SCT")
+	_expect(_inputs(bindings).get("cmd1025", "") == "L1 + L2 + RS ↑", "the fifth takedown is L1 + L2 + RS ↑")
+	_expect(ControlScheme.slot_for(bindings, ControlScheme.TAKEDOWN, 1, 0) == "cmd1025", "and the stick reaches it on page 1")
+
+
+func _inputs(bindings: Array[ControlScheme.Binding]) -> Dictionary:
+	var out: Dictionary = {}
+	for entry: ControlScheme.Binding in bindings:
+		if entry.input != "":
+			out[entry.slot] = entry.input
+	return out
+
+
+func _test_recovered_sweeps() -> void:
+	## Original reversals that ○ used to hide (HK224 = HK225, HR222): Blue underneath.
+	for case: Array in [
+		["GROUND_MOUNTCLINCH", Vector2.DOWN, "HK224_00", "GROUND_OPENGUARDCLINCH"],
+		["GROUND_SPRAWLNORMAL", Vector2.RIGHT, "HR222_00", "GROUND_OPENGUARD"],
+	]:
+		_stage(case[0], true)
+		_flick(case[1])
+		_expect(_arena.active_clip == case[2] and _arena.pending_state == case[3], "%s from below plays %s (%s)" % [case[0], case[2], _arena.active_clip])
+		_expect(_arena._pending_track == "A", "%s ends with Blue on top" % case[2])
 
 
 func _stage(state: String, bottom: bool = false) -> void:
@@ -190,12 +250,12 @@ func _test_face_buttons() -> void:
 	PadModifiers.submission_slot(held, true)
 	_press("submission_square")
 	var square: String = PadModifiers.submission_slot(held, true)
-	_arena._press_face(square, false)
+	ArenaControls.press_face(_arena, square, false)
 	_expect(square == "grip:minor" and not _arena.is_transitioning, "□ alone does nothing on the ground")
 	_press("submission_square", false)
 	PadModifiers.submission_slot(held, true)
 	_stage("NEUTRAL")
-	_arena._press_face("grip:major", true)
+	ArenaControls.press_face(_arena, "grip:major", true)
 	_expect(_arena.pending_state == "CLINCH_OVERUNDER", "△ standing takes the over-under")
 	_stage("CLINCH_L_SCT")
 	_press("submission_circle")
@@ -230,12 +290,12 @@ func _test_clinch_walk_in_arena() -> void:
 			_expect(_arena._has_paired_clip(clip), "%s has the stepping clip %s" % [state, clip])
 	_stage("CLINCH_L_SCT")
 	var before: Vector2 = IbjjfAreaExit.pair_center(_arena._pair_landmarks())
-	_arena._walk_clinch(Vector2(0.1, 0.1))
+	ArenaControls.walk_clinch(_arena, Vector2(0.1, 0.1))
 	_expect(not _arena.clinch_walk.stepping, "stick drift starts no step")
 	var toward: Vector3 = _arena.grapple_anchor.global_basis.z
 	var camera: Basis = _arena.fight_camera.global_basis
 	var stick: Vector2 = Vector2(toward.dot(Vector3(camera.x.x, 0, camera.x.z).normalized()), toward.dot(Vector3(camera.z.x, 0, camera.z.z).normalized()))
-	_arena._walk_clinch(stick)
+	ArenaControls.walk_clinch(_arena, stick)
 	_expect(_arena.clinch_walk.stepping and _arena.active_clip == "CB020_00", "LS toward the opponent plays the forward step (%s)" % _arena.active_clip)
 	_expect(_arena.state_machine.current_state == "CLINCH_L_SCT" and not _arena.is_transitioning, "the grip is kept and R2 / RS stay available")
 	PracticeDrills.cut_pose(_arena)
@@ -244,17 +304,17 @@ func _test_clinch_walk_in_arena() -> void:
 	var after: Vector2 = IbjjfAreaExit.pair_center(_arena._pair_landmarks())
 	_expect(not _arena.clinch_walk.stepping and _arena.active_clip == "CB010_00", "the step ends back in the grip")
 	_expect(after.distance_to(before) > 0.8, "one step carries the pair %.2f m" % after.distance_to(before))
-	_arena._walk_clinch(stick)
+	ArenaControls.walk_clinch(_arena, stick)
 	_arena._trigger_action("takedown")
 	_expect(_arena.is_transitioning and _arena.pending_state == "GROUND_SIDECTRL", "a takedown can be thrown out of a step")
 	_finish_step()
 	_expect(not _arena.clinch_walk.stepping and _arena.state_machine.current_state == "GROUND_SIDECTRL", "the takedown lands; no step is left pending")
-	_arena._walk_clinch(stick)
+	ArenaControls.walk_clinch(_arena, stick)
 	_expect(not _arena.clinch_walk.stepping, "LS does not walk a ground position")
 	_stage("CLINCH_L_SCT")
 	var edge: Vector3 = OctagonBoundary.clamp_inside(_arena.grapple_anchor.global_position + toward * 50.0)
 	_arena.grapple_anchor.global_position += edge - _arena.grapple_anchor.global_position - toward * 0.3
-	_arena._walk_clinch(stick)
+	ArenaControls.walk_clinch(_arena, stick)
 	_expect(not _arena.clinch_walk.stepping, "no step toward the edge without room for it")
 
 
@@ -267,7 +327,7 @@ func _test_keyboard_ignored() -> void:
 		event.pressed = true
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
-		_arena._poll_controls(1.0 / 60.0)
+		ArenaControls.poll(_arena, 1.0 / 60.0)
 		event.pressed = false
 		Input.parse_input_event(event)
 	Input.flush_buffered_events()

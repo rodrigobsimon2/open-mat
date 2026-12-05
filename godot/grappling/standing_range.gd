@@ -15,7 +15,7 @@ const SHOT_REACH_M: float = 1.80
 const SWEET_HALF_WIDTH_M: float = 0.20
 ## A grip is well measured this far inside its reach (bent arm, not a lunge).
 const GRIP_SWEET_INSET_M: float = 0.18
-## Frames added to the defender's block window (GrapplingArena.defense_window_for).
+## Frames added to the defender's block window (TransitionDefense.window_for).
 const GOOD_WINDOW_FRAMES: int = -4
 const EDGE_WINDOW_FRAMES: int = 3
 

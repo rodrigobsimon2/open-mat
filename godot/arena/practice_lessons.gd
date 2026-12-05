@@ -17,9 +17,15 @@ extends RefCounted
 ##                              "alt" marks another way to do the same step
 ##   goal / top / via           positions that complete it, Blue's role there
 ##                              (default on top), position to pass through
+##   red_slot                   Red attacks with this route every few seconds
+##                              (the R2 drills); "defense": "block" completes
+##                              on the first block, otherwise the goal does
+## Since 05/12/2026 the browser groups lessons by GROUPS (order()), and lessons
+## added later are appended to the table so saved progress keeps its indices.
 ## Example: PracticeLessons.cue(PracticeLessons.TABLE[2])
 
-const GROUPS: PackedStringArray = ["ON THE FEET", "ON TOP", "UNDERNEATH", "SUBMISSIONS"]
+const GROUPS: PackedStringArray = ["ON THE FEET", "ON TOP", "UNDERNEATH", "DEFENSE", "SUBMISSIONS", "FREE PLAY"]
+const DEFENSE_GROUP: int = 3
 const TABLE: Array[Dictionary] = [
 	{"title": "Footwork", "group": 0, "steps": [{"keys": "LS", "do": "Step around the mat. The camera sets the direction."}]},
 	{"title": "Take a grip", "group": 0, "goal": ["CLINCH_L_SCT", "CLINCH_OVERUNDER"],
@@ -28,8 +34,9 @@ const TABLE: Array[Dictionary] = [
 			{"alt": true, "slot": "major", "do": "Over-under: one arm under, one over."}]},
 	{"title": "Double leg", "group": 0, "distance": 2.4,
 		"steps": [{"keys": "LS", "do": "Step in until the middle of the half-moon at your feet turns green."},
-			{"slot": "takedown", "do": "Shoot: drop your level and drive through both legs."}]},
-	{"title": "Sprawl", "group": 0, "intro": "Red shoots every few seconds.",
+			{"slot": "takedown", "do": "Shoot: drop your level and drive through both legs."}],
+		"outro": "A clean shot lands in side control; a scrambled one, in half guard."},
+	{"title": "Sprawl", "group": 3, "intro": "Red shoots every few seconds.", "red_slot": "takedown", "defense": "block",
 		"steps": [{"keys": "R2", "do": "Squeeze as the shot starts: you sprawl and stay up."}]},
 	{"title": "Walk and break the clinch", "group": 0, "start": "CLINCH_L_SCT", "goal": ["NEUTRAL"],
 		"steps": [{"keys": "LS", "do": "Walk Red around the mat without letting go."},
@@ -71,25 +78,68 @@ const TABLE: Array[Dictionary] = [
 			{"alt": true, "slot": "cmd1001", "do": "Or roll to your back and recover the guard."}]},
 	{"title": "Escape the back", "group": 2, "start": "GROUND_BACKMOUNTNORMAL", "bottom": true, "goal": ["GROUND_OPENGUARD"],
 		"steps": [{"slot": "cmd1011", "do": "Slide your shoulders to the mat and turn in.\nYou come up inside Red's guard."}]},
-	{"title": "Finish a submission", "group": 3, "start": "GROUND_SIDECTRL",
+	{"title": "Finish a submission", "group": 4, "start": "GROUND_SIDECTRL",
 		"steps": [{"slot": "sub", "do": "Isolate the arm for the kimura."},
 			{"keys": "RS", "do": "Push fully to chase Red's arc with yours.\nEase off to stay on it until Red taps."}]},
-	{"title": "Choose a submission", "group": 3, "start": "GROUND_MOUNT", "intro": "L1 + a face button attacks. Mount offers two finishes:",
+	{"title": "Choose a submission", "group": 4, "start": "GROUND_MOUNT", "intro": "L1 + a face button attacks. Mount offers two finishes:",
 		"steps": [{"slot": "sub", "do": "Arm triangle"}, {"alt": true, "slot": "sub_alt", "do": "Armbar"}]},
-	{"title": "Chain two submissions", "group": 3, "start": "GROUND_OPENGUARDCLINCH", "bottom": true,
+	{"title": "Chain two submissions", "group": 4, "start": "GROUND_OPENGUARDCLINCH", "bottom": true,
 		"steps": [{"slot": "sub", "do": "Lock the triangle."},
 			{"slot": "sub_fourth", "at": "SUBMIT_TRIANGLE_GUARD", "track": "A", "do": "Once it is locked, switch to the armbar."}]},
-	{"title": "Flying armbar", "group": 3, "start": "CLINCH_L_SCT", "goal": ["SUBMIT_ARMBAR_GUARD"],
+	{"title": "Flying armbar", "group": 4, "start": "CLINCH_L_SCT", "goal": ["SUBMIT_ARMBAR_GUARD"],
 		"steps": [{"slot": "sub", "do": "Jump: swing a leg over Red's head and hang on the arm."},
 			{"keys": "RS", "do": "Finish it."}]},
-	{"title": "Kani basami", "group": 3, "distance": 1.5,
+	{"title": "Kani basami", "group": 4, "distance": 1.5,
 		"steps": [{"keys": "LS", "do": "Keep the right end of the half-moon green."},
 			{"slot": "sub_alt", "do": "Scissor Red's legs and fall into the inside heel hook."}]},
 	{"title": "Escape a submission", "group": 3, "start": "SUBMIT_KIMURA_SIDE", "bottom": true, "intro": "Red has a kimura locked.",
-		"steps": [{"keys": "RS", "do": "Steer your blue arc away from Red's arc.\nA full push runs, a light push adjusts."}]},
-	{"title": "Free practice", "group": 3, "intro": "Play freely with your partner.",
+		"steps": [{"keys": "RS", "do": "Steer your blue arc away from Red's arc.\nA full push runs, a light push adjusts."}],
+		"outro": "Win the chase and you escape into your own position, often on top."},
+	{"title": "Free practice", "group": 5, "intro": "Play freely with your partner.",
 		"steps": [{"keys": "OPTIONS", "do": "Moves lists this position's commands."}]},
+	{"title": "Block a pass", "group": 3, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "defense": "block",
+		"intro": "Red tries to mount you every few seconds.",
+		"steps": [{"keys": "R2", "do": "Squeeze as Red moves: you stop it and stay put."}]},
+	{"title": "Reverse a move", "group": 3, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "goal": ["GROUND_SIDECTRL"],
+		"intro": "Red tries to mount you every few seconds.",
+		"steps": [{"keys": "R2 + RS", "do": "Push the stick as you squeeze, early: you turn the move around and end on top."}],
+		"outro": "Late, R2 + RS only blocks. It costs twice the stamina."},
+	{"title": "Stand back up", "group": 2, "start": "GROUND_OPENGUARD", "bottom": true, "goal": ["NEUTRAL"],
+		"steps": [{"slot": "escape", "do": "Post a hand, pull your hips out and stand up."}]},
+	{"title": "Leg locks", "group": 4, "start": "GROUND_HALFGUARD", "goal": ["SUBMIT_KNEEBAR", "SUBMIT_TOEHOLD", "SUBMIT_ACHILLES"],
+		"intro": "On top in half guard, L1 attacks the legs. L1 + L2 opens a second page.",
+		"steps": [{"slot": "sub_alt", "do": "Kneebar"}, {"alt": true, "slot": "sub_fourth", "do": "Toe hold"},
+			{"alt": true, "slot": "sub_page2", "do": "Achilles lock"}]},
+	{"title": "Front headlock chokes", "group": 4, "start": "GROUND_SPRAWLNORMAL",
+		"goal": ["SUBMIT_GUILLOTINE_SPRAWL", "SUBMIT_LINEAR_GUILLOTINECHOKE", "SUBMIT_LINEAR_PERUVIANNECKTIE", "SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE"],
+		"intro": "After a sprawl you hold Red's head. Four chokes from here:",
+		"steps": [{"slot": "sub_third", "do": "Peruvian necktie"}, {"alt": true, "slot": "sub", "do": "Anaconda"},
+			{"alt": true, "slot": "sub_alt", "do": "Guillotine"}, {"alt": true, "slot": "sub_fourth", "do": "Arm-in guillotine"}]},
 ]
+
+
+static func order() -> Array[int]:
+	## Lesson indices as the browser lists them: by group, then table order.
+	var out: Array[int] = []
+	for group: int in range(GROUPS.size()):
+		out.append_array(in_group(group))
+	return out
+
+
+static func in_group(group: int) -> Array[int]:
+	var out: Array[int] = []
+	for index: int in range(TABLE.size()):
+		if int(TABLE[index]["group"]) == group:
+			out.append(index)
+	return out
+
+
+static func rows(lesson: Dictionary) -> Array[Dictionary]:
+	## The card's command rows: {"keys", "do", "alt"} with the pad input resolved.
+	var out: Array[Dictionary] = []
+	for step: Dictionary in lesson["steps"]:
+		out.append({"keys": keys_for(lesson, step), "do": str(step["do"]), "alt": bool(step.get("alt", false))})
+	return out
 
 
 static func start_state(lesson: Dictionary) -> String:

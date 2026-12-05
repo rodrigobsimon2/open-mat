@@ -9,7 +9,6 @@ extends SceneTree
 const COMMANDS_PATH: String = "res://assets/original_commands.json"
 const OUTPUT_PATH: String = "res://assets/original_routes.json"
 const AMBIGUOUS_TRACK_M: float = 0.02
-const BONES: Array[String] = ["Bip Pelvis", "Bip Head", "Bip L Hand", "Bip R Hand", "Bip L Foot", "Bip R Foot", "Bip L Calf", "Bip R Calf"]
 var _rig: FighterRig
 
 
@@ -66,6 +65,8 @@ func _measure(command: Dictionary, states: Dictionary) -> Dictionary:
 	if not (_pair(clip) and _pair(source) and _pair(target)):
 		return {}
 	var role: String = str(command["role"])
+	if role == "?":
+		role = _executor_role(clip, source)
 	var idle_pose: PackedVector3Array = _pose(source, role, 0.0, false)
 	var error_a: float = _dist(_pose(clip, "A", 0.0, false), idle_pose)
 	var error_b: float = _dist(_pose(clip, "B", 0.0, false), idle_pose)
@@ -94,6 +95,14 @@ func _measure(command: Dictionary, states: Dictionary) -> Dictionary:
 	}
 
 
+func _executor_role(clip: String, source: String) -> String:
+	## Catalog edges without a command row: the executor plays track A, so the
+	## role is the idle track the clip's A starts from (0x82ba8618, 0x8223c920).
+	var start: PackedVector3Array = _pose(clip, "A", 0.0, false)
+	var from_a: float = _dist(start, _pose(source, "A", 0.0, false))
+	return "A" if from_a <= _dist(start, _pose(source, "B", 0.0, false)) else "B"
+
+
 func _pair(base: String) -> bool:
 	return base != "" and _rig.has_clip(base + "_A") and _rig.has_clip(base + "_B")
 
@@ -103,46 +112,8 @@ func _length(base: String) -> float:
 
 
 func _pose(base: String, blue: String, time: float, mirrored: bool) -> PackedVector3Array:
-	## Blue's bones then Red's in clip space; distances use a yaw-only rigid fit.
-	var points: PackedVector3Array = PackedVector3Array()
-	for track: String in [blue, "B" if blue == "A" else "A"]:
-		_rig.pose_clip_at(base + "_" + track, false, time)
-		for bone: String in BONES:
-			points.append(_rig.get_bone_world_position(bone))
-	return _mirror(points) if mirrored else points
-
-
-func _mirror(points: PackedVector3Array) -> PackedVector3Array:
-	## X-reflection with left/right bones swapped (BONES lists L before R).
-	var out: PackedVector3Array = points.duplicate()
-	for index: int in range(points.size()):
-		var bone: String = BONES[index % BONES.size()]
-		var source: int = index + 1 if " L " in bone else (index - 1 if " R " in bone else index)
-		out[index] = Vector3(-points[source].x, points[source].y, points[source].z)
-	return out
+	return PoseFit.pose(_rig, base, blue, time, mirrored)
 
 
 func _dist(p: PackedVector3Array, q: PackedVector3Array) -> float:
-	## RMS after the best rotation about Y plus horizontal translation (like PAIR_ALIGNMENT).
-	var cp: Vector3 = _centroid(p)
-	var cq: Vector3 = _centroid(q)
-	var cross: float = 0.0
-	var dot: float = 0.0
-	for index: int in range(p.size()):
-		var a: Vector3 = p[index] - cp
-		var b: Vector3 = q[index] - cq
-		cross += a.z * b.x - a.x * b.z
-		dot += a.x * b.x + a.z * b.z
-	var turn: Basis = Basis(Vector3.UP, atan2(cross, dot))
-	var total: float = 0.0
-	for index: int in range(p.size()):
-		total += (turn * (p[index] - cp)).distance_squared_to(q[index] - cq)
-	return sqrt(total / p.size())
-
-
-func _centroid(points: PackedVector3Array) -> Vector3:
-	var sum: Vector3 = Vector3.ZERO
-	for point: Vector3 in points:
-		sum += point
-	sum /= points.size()
-	return Vector3(sum.x, 0.0, sum.z)
+	return PoseFit.distance(p, q)

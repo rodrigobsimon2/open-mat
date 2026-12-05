@@ -1,0 +1,182 @@
+class_name TransitionDefense
+extends RefCounted
+## R2 block of the opponent's running transition: the window it is open and
+## what blocking does (sprawl to the front headlock, or stay in the position).
+## The block plays the original's paired `_01` (0x82dc9680 +0x4c = 1) and
+## R2 + RS reverses with `_02` (0x82e62378 -> 0x82e61fa8), 05/12/2026.
+
+const DEFENSE_WINDOW_FRAMES: int = 18
+## Measured by tools/measure_transition_defense.gd.
+const DATA_PATH: String = "res://assets/transition_defense.json"
+const BLOCK_SLOT: String = "block"
+const REVERSAL_SLOT: String = "reversal"
+static var _cache: Dictionary = {}
+## Holds and releases are not transitions: R2 cannot block them.
+const HOLD_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth", "sub_page2", "sub_page2_alt", "sub_page2_third", "sub_page2_fourth", "escape", "counter", "block", "reversal"]  # ControlScheme.SUB_SLOTS, escape, OriginalRoutes.COUNTER_SLOT
+
+
+static func key(state: String, track: String, clip: String) -> String:
+	## Lookup key of tools/measure_transition_defense.gd. key("GROUND_MOUNT", "B", "HJ228_00")
+	return "%s|%s|%s" % [state, track, clip]
+
+
+static func window_open(arena: GrapplingArena) -> bool:
+	## Blocks fit between frame 4 and the rating/stamina window; holds cannot be blocked.
+	return (
+		arena.is_transitioning
+		and arena.pending_slot not in HOLD_SLOTS
+		and arena.transition_frames >= 4
+		and arena.transition_frames <= window_frames(arena)
+	)
+
+
+static func window_frames(arena: GrapplingArena) -> int:
+	var by_red: bool = arena.transition_by_red
+	var machine: GrappleStateMachine = arena.state_machine
+	return arena.pending_range_frames + window_for(
+		arena.attributes_b if by_red else arena.attributes_a,
+		arena.attributes_a if by_red else arena.attributes_b,
+		(machine.stamina_b if by_red else machine.stamina_a).ratio(),
+		(machine.stamina_a if by_red else machine.stamina_b).ratio(),
+		arena.pending_tag,
+		arena.pending_from
+	)
+
+
+static func window_for(
+	attacker: GrapplingAttributes,
+	defender: GrapplingAttributes,
+	attacker_ratio: float,
+	defender_ratio: float,
+	tag: String,
+	from_state: String
+) -> int:
+	## Frames the defender has to block: the tag's area ratings and stamina
+	## (shared with BoutSim). Equal 50s at full stamina give 18 frames.
+	var attack: float = attacker.attack_score(tag, from_state) * attacker_ratio
+	var defense: float = defender.defense_score(tag, from_state) * defender_ratio
+	return clampi(roundi(DEFENSE_WINDOW_FRAMES + (defense - attack) * 40.0), 7, 32)
+
+
+static func defend(arena: GrapplingArena, reverse: bool = false) -> void:
+	## The fighter who did not start the transition pays and blocks it: the
+	## original's paired block (_01) back to the start, or, when `reverse` and
+	## still early in the window, the active reversal (_02) at double cost.
+	var by_red: bool = arena.transition_by_red
+	var defender: GrapplingAttributes = arena.attributes_a if by_red else arena.attributes_b
+	var pool: StaminaPool = arena.state_machine.stamina_a if by_red else arena.state_machine.stamina_b
+	var who: String = "You" if by_red else "Red"
+	var cost: float = GrapplingEffort.defense_cost(defender, 4.0, arena.pending_tag)
+	if pool.current < cost:
+		arena.last_defense_msg = "%s is too tired to defend the transition." % who
+		return
+	var answer: Dictionary = measured(arena)
+	var reversing: bool = (
+		reverse and answer.has("reverse") and reversal_open(arena) and pool.current >= cost * 2.0
+	)
+	arena.standing_entry.cancel()
+	pool.apply_drain(cost * (2.0 if reversing else 1.0), GrapplingEffort.max_stamina_drain_ratio(defender))
+	arena.bout_stats.blocked(0 if by_red else 1, arena.pending_tag)
+	arena.pending_tag = ""
+	if _stuffs_takedown(arena):
+		_sprawl(arena, who)
+	elif reversing:
+		_reverse(arena, answer, who)
+	elif answer.has("block"):
+		_block(arena, answer, who)
+	else:
+		_cut_back(arena, who)
+
+
+static func measured(arena: GrapplingArena) -> Dictionary:
+	## The running route's _01 / _02 (assets/transition_defense.json), {} if none.
+	var route: Dictionary = arena.pending_route
+	var routes: Dictionary = _data().get("routes", {})
+	return routes.get(key(arena.pending_from, str(route.get("actor_track", "A")), str(route.get("clip", ""))), {})
+
+
+static func reversal_open(arena: GrapplingArena) -> bool:
+	## The reversal needs the first half of the block window (timing, 0x82e62378).
+	return arena.transition_frames <= 4 + (window_frames(arena) - 4) / 2
+
+
+static func _cut_back(arena: GrapplingArena, who: String) -> void:
+	## No paired block measured for this clip: straight back to the start.
+	arena.last_defense_msg = (
+		"%s DEFENDED THE TRANSITION! (Stays in %s)"
+		% [who.to_upper(), arena.state_machine.current_state]
+	)
+	arena.pending_state = ""
+	arena.pending_slot = ""
+	arena._enter_idle_state(arena.state_machine.current_state)
+
+
+static func _block(arena: GrapplingArena, answer: Dictionary, who: String) -> void:
+	arena.last_defense_msg = (
+		"%s DEFENDED THE TRANSITION! (Stays in %s)"
+		% [who.to_upper(), arena.state_machine.current_state]
+	)
+	var clip: String = _from_start_side(arena, str(answer["block"]), int(answer["block_side"]))
+	arena.pending_state = arena.pending_from
+	arena.pending_slot = BLOCK_SLOT
+	arena._pending_track = arena.blue_track
+	_play_answer(arena, clip)
+
+
+static func _reverse(arena: GrapplingArena, answer: Dictionary, who: String) -> void:
+	## The defender takes the move over: the attacker's end track is reverse_then.
+	arena.last_defense_msg = "REVERSAL! %s turned the transition around." % who
+	var clip: String = _from_start_side(arena, str(answer["reverse"]), int(answer["reverse_side"]))
+	var attacker_then: String = str(answer["reverse_then"])
+	var by_red: bool = arena.transition_by_red
+	var defender_then: String = GrapplingArena._other_track(attacker_then)
+	var defender_track: String = GrapplingArena._other_track(str(arena.pending_route.get("actor_track", "A")))
+	var next: String = str(answer["reverse_next"])
+	arena.pending_state = next
+	arena.pending_slot = REVERSAL_SLOT
+	arena._pending_track = defender_then if by_red else attacker_then  # Blue's end track
+	arena.transition_by_red = not by_red
+	arena.transition_serial += 1
+	arena.pending_tag = RouteTags.tag_of(arena.pending_from, {"next": next, "then": defender_then}, defender_track)
+	arena.bout_stats.attempted(1 if arena.transition_by_red else 0, arena.pending_tag)
+	_play_answer(arena, clip)
+
+
+static func _from_start_side(arena: GrapplingArena, canonical: String, end_side: int) -> String:
+	## Undo the running route's end side, orient the answer from the start side,
+	## then apply the answer's own end side (TurtleSide, MirrorBaker).
+	var start_side: int = arena.turtle_side.side * int(arena.pending_route.get("side_rel", 1))
+	arena.turtle_side.side = start_side
+	var clip: String = arena.turtle_side.oriented_finish(canonical)
+	arena.turtle_side.side = start_side * end_side
+	return clip
+
+
+static func _play_answer(arena: GrapplingArena, clip: String) -> void:
+	arena.transition_frames = window_frames(arena) + 1  # closes the window
+	arena._chain_clip = ""
+	arena._play_paired_aligned(clip, false, false, arena._clip_track)
+
+
+static func _data() -> Dictionary:
+	if _cache.is_empty():
+		_cache = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH)) as Dictionary
+	return _cache
+
+
+static func _stuffs_takedown(arena: GrapplingArena) -> bool:
+	var state: String = arena.state_machine.current_state
+	return (
+		arena.pending_slot == "takedown"
+		and (state == "NEUTRAL" or state.begins_with("CLINCH_"))
+	)
+
+
+static func _sprawl(arena: GrapplingArena, who: String) -> void:
+	arena.last_defense_msg = "SPRAWL! %s stuffed the takedown -> Front Headlock!" % who
+	arena.pending_state = "GROUND_SPRAWLNORMAL"
+	arena.pending_slot = "sprawl"
+	arena.transition_frames = window_frames(arena) + 1
+	# MC101 track A ends on top: the sprawling defender (fixed 27/11/2026).
+	arena._pending_track = "A" if arena.transition_by_red else "B"
+	arena._play_paired_aligned("MC101_00", false, false, arena._pending_track)

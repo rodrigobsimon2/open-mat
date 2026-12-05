@@ -2377,8 +2377,8 @@ msgstr "Pegue as costas da tartaruga"
 msgid "Take the back standing"
 msgstr "Pegue as costas em pé"
 
-msgid "Take the fight to the ground: shoot with L2 + RS or pull guard with L1 + L2 + RS."
-msgstr "Leve a luta ao solo: entre com L2 + RS ou puxe para a guarda com L1 + L2 + RS."
+msgid "Take the fight to the ground: shoot with L2 + RS or pull guard with RS ↓ from the clinch."
+msgstr "Leve a luta ao solo: entre com L2 + RS ou puxe para a guarda com RS ↓ no clinch."
 
 msgid "Takedown -> Land on Top in Side Control"
 msgstr "Queda → caia por cima no controle lateral"
@@ -2928,3 +2928,144 @@ msgstr "HUMILDE (+HYPE)"
 
 msgid "TRASH TALK (+2X HYPE)"
 msgstr "PROVOCAR (+2X HYPE)"
+
+msgid "Kneebar"
+msgstr "Chave de joelho"
+
+msgid "Heel Hook"
+msgstr "Chave de calcanhar"
+
+msgid "Achilles Lock"
+msgstr "Chave de pé reta"
+
+msgid "Toe Hold"
+msgstr "Torção de pé (toe hold)"
+
+msgid "D'Arce Choke"
+msgstr "Estrangulamento D'Arce"
+
+msgid "Gogoplata from Mount"
+msgstr "Gogoplata da montada"
+
+msgid "Peruvian Necktie"
+msgstr "Gravata peruana"
+
+msgid "FREE PLAY"
+msgstr "TREINO LIVRE"
+
+msgid "Lesson"
+msgstr "Aula"
+
+msgid "Repeat"
+msgstr "Repetir"
+
+msgid "All lessons"
+msgstr "Todas as aulas"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Start"
+msgstr "Começar"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Resume"
+msgstr "Continuar"
+
+msgid "OR"
+msgstr "OU"
+
+msgid "%d of %d done"
+msgstr "%d de %d feitas"
+
+msgid " · bottom"
+msgstr " · por baixo"
+
+msgid "Standing"
+msgstr "Em pé"
+
+msgid "Now!"
+msgstr "Agora!"
+
+msgid "POSITIONS"
+msgstr "POSIÇÕES"
+
+msgid "Position: %s"
+msgstr "Posição: %s"
+
+msgid "Walk"
+msgstr "Andar"
+
+msgid "Block, as Red starts a move"
+msgstr "Bloquear, quando o Red começa um movimento"
+
+msgid "Reverse it, early in the move"
+msgstr "Reverter, no começo do movimento"
+
+msgid "Steer your blue arc away from the red arc"
+msgstr "Afaste seu arco azul do arco vermelho"
+
+msgid "Full push catches the red arc, a light push stays on it"
+msgstr "Empurrão total alcança o arco vermelho, um leve fica nele"
+
+msgid "A clean shot lands in side control; a scrambled one, in half guard."
+msgstr "Uma queda limpa cai no 100 kg; uma disputada, na meia-guarda."
+
+msgid "Win the chase and you escape into your own position, often on top."
+msgstr "Vença a disputa e você escapa para a sua posição, muitas vezes por cima."
+
+msgid "Block a pass"
+msgstr "Bloquear uma passagem"
+
+msgid "Red tries to mount you every few seconds."
+msgstr "O Red tenta montar em você a cada poucos segundos."
+
+msgid "Squeeze as Red moves: you stop it and stay put."
+msgstr "Aperte quando o Red se mexer: você trava e fica onde está."
+
+msgid "Reverse a move"
+msgstr "Reverter um movimento"
+
+msgid "Push the stick as you squeeze, early: you turn the move around and end on top."
+msgstr "Empurre o analógico junto com o gatilho, cedo: você vira o movimento e termina por cima."
+
+msgid "Late, R2 + RS only blocks. It costs twice the stamina."
+msgstr "Tarde, R2 + RS só bloqueia. Custa o dobro de fôlego."
+
+msgid "Stand back up"
+msgstr "Levantar"
+
+msgid "Post a hand, pull your hips out and stand up."
+msgstr "Apoie a mão, tire o quadril e levante."
+
+msgid "Leg locks"
+msgstr "Chaves de perna"
+
+msgid "On top in half guard, L1 attacks the legs. L1 + L2 opens a second page."
+msgstr "Por cima na meia-guarda, L1 ataca as pernas. L1 + L2 abre uma segunda página."
+
+msgid "Toe hold"
+msgstr "Torção de pé (toe hold)"
+
+msgid "Achilles lock"
+msgstr "Chave de tornozelo"
+
+msgid "Front headlock chokes"
+msgstr "Estrangulamentos da gravata"
+
+msgid "After a sprawl you hold Red's head. Four chokes from here:"
+msgstr "Depois do sprawl você segura a cabeça do Red. Quatro estrangulamentos daqui:"
+
+msgid "Peruvian necktie"
+msgstr "Gravata peruana"
+
+msgid "Anaconda"
+msgstr "Anaconda"
+
+msgid "Arm-in guillotine"
+msgstr "Guilhotina com braço"

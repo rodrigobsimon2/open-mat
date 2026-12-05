@@ -58,13 +58,13 @@ static func stick(axis_x: JoyAxis, axis_y: JoyAxis) -> Vector2:
 static func submission_slot(held: Array[bool], quick_moves: bool = false) -> String:
 	## L1 + a newly pressed face button picks one submission slot; held buttons do not repeat.
 	var actions: PackedStringArray = ["submission_cross", "submission_triangle", "submission_circle", "submission_square"]
-	var slots: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth"]
+	var page: int = ControlScheme.PAGE_SIZE if l2_held() else 0  # L1 + L2 + face: second page
 	var selected: String = ""
 	for index: int in range(actions.size()):
 		var pressed: bool = Input.is_action_pressed(actions[index])
 		if pressed and not held[index] and selected == "":
 			if l1_held():
-				selected = slots[index]
+				selected = ControlScheme.SUB_SLOTS[page + index]
 			elif quick_moves:
 				selected = QUICK_MOVES[actions[index]]
 		held[index] = pressed

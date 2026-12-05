@@ -20,7 +20,7 @@ const MIN_THINK_FRAMES: int = 12
 ## of 756 at level 5; analysis/ai/grd_action_tree.json): narrower repertoire when easy.
 const LEVEL_REPERTOIRE: Array[float] = [0.20, 0.35, 0.65, 0.89, 0.86]
 const TRANSITION_WEIGHT: float = 100.0  # most GrdAction leaves weigh 100
-const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth"]
+const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth", "sub_page2", "sub_page2_alt", "sub_page2_third", "sub_page2_fourth"]  # = ControlScheme.SUB_SLOTS
 ## Top positions ranked by the IBJJF points of the rules module (mount and back
 ## 4, pass to side control/north-south/turtle top 3 + control, guard 0).
 ## Adaptation (operator 30/11/2026: "não estabiliza numa posição boa, não para

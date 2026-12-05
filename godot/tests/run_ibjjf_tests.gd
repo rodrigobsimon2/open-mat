@@ -435,14 +435,14 @@ func _check_square_area() -> void:
 func _check_center_restart(arena: GrapplingArena) -> void:
 	## Out of bounds: the referee restarts in the centre (operator spec 2.5).
 	arena.grapple_anchor.global_position += Vector3(4.9, 0.0, 0.0)
-	arena._check_area_exit()
+	ArenaBoutFlow.check_area_exit(arena)
 	var center: Vector2 = IbjjfAreaExit.pair_center(arena._pair_landmarks())
 	_expect(arena.area_restarts == 1 and center.length() < 0.05, "standing pair out of the area restarts in the centre")
 	_expect(arena.state_machine.current_state == "NEUTRAL" and arena.round_cut != null, "restart standing, behind a cut")
 	arena._enter_idle_state("GROUND_MOUNT")
 	arena.state_seconds = 4.0  # held: a stabilized position
 	arena.grapple_anchor.global_position += Vector3(0.0, 0.0, -5.0)
-	arena._check_area_exit()
+	ArenaBoutFlow.check_area_exit(arena)
 	center = IbjjfAreaExit.pair_center(arena._pair_landmarks())
 	_expect(arena.area_restarts == 2 and arena.state_machine.current_state == "GROUND_MOUNT" and center.length() < 0.05, "stabilized ground pair keeps the position in the centre")
 	arena._enter_idle_state("NEUTRAL")

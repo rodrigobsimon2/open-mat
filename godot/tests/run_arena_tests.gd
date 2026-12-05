@@ -36,6 +36,7 @@ func _run() -> void:
 	_test_mount_submission_inputs()
 	_test_submission_entry_and_fatigue()
 	_test_submission_escape_at_zero_stamina()
+	_test_submission_escape_without_counter()
 	await _test_submission_tapout_and_reset()
 	_test_submission_controller_and_training()
 	_test_grappling_stamina_limits()
@@ -115,7 +116,7 @@ func _test_mirrored_sweep_keeps_side() -> void:
 	_expect(_arena.active_clip == "mirror/HG250_00", "kimura from mirrored side control is mirrored")
 	_complete_route("mirror/HG250_00", "SUBMIT_KIMURA_SIDE")
 	_expect(_arena.fighter_a.current_clip() == "mirror/LL000_00_A", "mirrored kimura hold")
-	_arena._finish_submission()
+	ArenaBoutFlow.finish_submission(_arena)
 	_expect(_arena.active_clip == "mirror/LL020_00", "mirrored kimura tapout")
 	_arena.bout_finished = false
 	_reset_position("GROUND_OPENGUARDCLINCH", "B")
@@ -182,6 +183,9 @@ func _finish_double_leg() -> void:
 	_arena.fighter_a.advance_pose(duration + 0.01)
 	_expect(_arena.active_clip == "FC010_00" and _arena.is_transitioning, "the drive chains into the finish in the same transition (%s)" % _arena.active_clip)
 	_complete_route("FC010_00", "GROUND_OPENGUARDCLINCH")
+	_expect(DoubleLegFinish.pick(0.9, 0.3) == ["FC013_00", "GROUND_SIDECTRL"], "a clean shot lands in side control")
+	_expect(DoubleLegFinish.pick(0.3, 0.6) == ["FC011_00", "GROUND_HALFGUARDCLINCH"], "a scrambled shot lands in half guard")
+	_expect(DoubleLegFinish.pick(0.5, 0.5)[0] == "FC010_00", "an even shot lands in the closed guard")
 
 
 func _complete_route(clip: String, destination: String) -> void:
@@ -246,17 +250,40 @@ func _test_duplicate_action() -> void:
 func _test_defense_paths() -> void:
 	_reset_position("NEUTRAL")
 	_arena._trigger_action("takedown")
-	_arena._defend_active_transition()
+	TransitionDefense.defend(_arena)
 	_expect(_arena.active_clip == "MC101_00" and not _arena.standing_entry.active(), "takedown defense plays sprawl")
 	_arena._on_fighter_a_clip_finished("FC000_00_A")
 	_expect(_arena.is_transitioning, "interrupted takedown cannot finish sprawl")
 	_complete_route("MC101_00", "GROUND_SPRAWLNORMAL")
 	_reset_position("GROUND_SIDECTRL")
 	_arena._trigger_action("major")
-	_arena._defend_active_transition()
-	_expect(not _arena.is_transitioning, "ground defense cancels transition")
-	_expect(_arena.state_machine.current_state == "GROUND_SIDECTRL", "ground defense keeps position")
-	_expect(_arena.fighter_a.current_clip() == "HG000_00_A", "ground defense restores idle")
+	var block: String = str(TransitionDefense.measured(_arena).get("block", ""))
+	TransitionDefense.defend(_arena)
+	# The original's paired block (_01) plays back into the start (0x82dc9680).
+	_expect(block != "" and _arena.active_clip.ends_with(block) and _arena.pending_slot == "block", "ground defense plays the paired block %s" % block)
+	_expect(not TransitionDefense.window_open(_arena), "the block cannot be blocked")
+	_complete_route(_arena.active_clip, "GROUND_SIDECTRL")
+	_expect(_arena.blue_track == "A", "ground defense keeps Blue on top")
+	_test_reversal()
+
+
+func _test_reversal() -> void:
+	## R2 + RS early in the window: the defender plays _02 and ends where it measured.
+	_reset_position("GROUND_SIDECTRL")
+	_arena._trigger_action("major")
+	var answer: Dictionary = TransitionDefense.measured(_arena)
+	_arena.transition_frames = 5
+	_expect(TransitionDefense.reversal_open(_arena), "the reversal window is open early")
+	TransitionDefense.defend(_arena, true)
+	_expect(_arena.pending_slot == "reversal" and _arena.transition_by_red, "Red takes the transition over")
+	_expect(_arena.active_clip.ends_with(str(answer["reverse"])), "the reversal plays %s" % answer["reverse"])
+	_complete_route(_arena.active_clip, str(answer["reverse_next"]))
+	_expect(_arena.blue_track == str(answer["reverse_then"]), "Blue ends on the measured track %s" % answer["reverse_then"])
+	_reset_position("GROUND_SIDECTRL")
+	_arena._trigger_action("major")
+	_arena.transition_frames = TransitionDefense.window_frames(_arena)
+	TransitionDefense.defend(_arena, true)
+	_expect(_arena.pending_slot == "block", "late R2 + RS only blocks")
 
 
 func _test_walking_gesture() -> void:
@@ -330,7 +357,7 @@ func _test_standing_entries() -> void:
 	_reset_position("NEUTRAL")
 	_arena._trigger_action("takedown", Vector2.ZERO, true)
 	_expect(_arena.fighter_b.current_clip() == "40000_00_A" and _arena.fighter_a.current_clip() == StandingEntry.DEFENDER_IDLE, "Red shoots with the same entry")
-	_arena._defend_active_transition()
+	TransitionDefense.defend(_arena)
 	_expect(not _arena.standing_entry.active() and _arena.active_clip == "MC101_00", "a sprawl interrupts the entry")
 
 
@@ -397,7 +424,7 @@ func _test_keyboard_cannot_control_fighter() -> void:
 	key.pressed = true
 	Input.parse_input_event(key)
 	Input.flush_buffered_events()
-	_arena._poll_controls(0.1)
+	ArenaControls.poll(_arena, 0.1)
 	_expect(_arena.stand_dist_m == 1.0, "keyboard cannot move fighter")
 	_expect(_arena.active_clip == "AA000_00", "keyboard cannot select footwork")
 	_expect(not _arena.is_transitioning, "keyboard cannot attempt collar tie")
@@ -405,11 +432,11 @@ func _test_keyboard_cannot_control_fighter() -> void:
 	released.pressed = false
 	Input.parse_input_event(released)
 	Input.flush_buffered_events()
-	_arena._poll_controls(0.1)
+	ArenaControls.poll(_arena, 0.1)
 	_expect(_arena.active_clip == "AA000_00", "release returns to standing idle")
-	_arena._apply_footwork_motion(Vector2.DOWN, 10.0)
+	ArenaControls.apply_footwork(_arena, Vector2.DOWN, 10.0)
 	_expect(_arena.stand_dist_m > 2.60, "retreat is free across arena rather than tethered to opponent")
-	_arena._apply_footwork_motion(Vector2.UP, 10.0)
+	ArenaControls.apply_footwork(_arena, Vector2.UP, 10.0)
 	_expect(_arena.stand_dist_m >= _arena.MIN_BODY_SEPARATION_M - 0.01, "approach cannot overlap bodies")
 
 
@@ -422,12 +449,12 @@ func _test_submission_face_buttons() -> void:
 		var event: InputEventJoypadButton = InputMap.action_get_events(action)[0] as InputEventJoypadButton
 		_expect(event.button_index == buttons[index], "%s maps to correct DualSense button" % action)
 		_set_test_action(action)
-		_expect(_arena._submission_slot() == "", "face button alone cannot start submission")
+		_expect(ArenaControls.submission_slot(_arena) == "", "face button alone cannot start submission")
 		_set_test_action(action, false)
 		_set_test_action("grapple_major_mod")
 		_set_test_action(action)
-		_expect(_arena._submission_slot() == slots[index], "%s selects independent submission slot" % action)
-		_expect(_arena._submission_slot() == "", "holding face button cannot repeat submission")
+		_expect(ArenaControls.submission_slot(_arena) == slots[index], "%s selects independent submission slot" % action)
+		_expect(ArenaControls.submission_slot(_arena) == "", "holding face button cannot repeat submission")
 		_set_test_action(action, false)
 		_set_test_action("grapple_major_mod", false)
 	_expect(not InputMap.has_action("grapple_submission"), "R3 submission binding removed")
@@ -440,13 +467,13 @@ func _test_mount_submission_inputs() -> void:
 		_reset_position("GROUND_MOUNT")
 		_set_test_action("grapple_major_mod")
 		_set_test_action(actions[index])
-		_arena._poll_controls(1.0 / 60.0)
+		ArenaControls.poll(_arena, 1.0 / 60.0)
 		_expect(_arena.pending_state == targets[index], "L1 + face button starts intended mount submission")
 		_expect(_arena.submission_minigame.active, "face-button submission initializes minigame")
 		_set_test_action(actions[index], false)
 		_set_test_action("grapple_major_mod", false)
 	_reset_position("GROUND_MOUNT")
-	_arena._update_hud()
+	ArenaHud.refresh(_arena)
 	_expect("L1 + ✕" in ArenaStatusText.moves(_arena), "HUD shows primary submission chord")
 	_expect("L1 + △" in ArenaStatusText.moves(_arena), "HUD shows alternate submission chord")
 
@@ -458,7 +485,7 @@ func _set_test_action(action: String, pressed: bool = true) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	if not pressed:
-		_arena._submission_slot()
+		ArenaControls.submission_slot(_arena)
 
 
 func _enter_submission_hold() -> void:
@@ -490,10 +517,20 @@ func _test_submission_escape_at_zero_stamina() -> void:
 	_arena.submission_minigame.defense_total = 99.9  # meter = int(attack - defense totals)
 	_arena.submission_minigame.defender_angle_deg = fposmod(_arena.submission_minigame.attacker_angle_deg + 180.0, 360.0)
 	_arena._advance_submission(0.1)
-	_expect(_arena.is_transitioning and _arena.pending_slot == "escape", "automatic escape animates even with no stamina")
+	# The defender's own escape of the original (0x82e32af8), not the attacker's release.
+	_expect(_arena.is_transitioning and _arena.pending_slot == OriginalRoutes.COUNTER_SLOT, "automatic escape animates even with no stamina")
 	_expect(not _arena.submission_minigame.active, "escape stops pressure")
-	_complete_route("LC070_00", "GROUND_MOUNT")
+	_complete_route("LC031_00", "GROUND_HALFGUARD")
 	_expect(not _arena.bout_finished, "escape continues bout")
+
+
+func _test_submission_escape_without_counter() -> void:
+	## Leg locks have no original L?03x/07x: the attacker's release plays instead.
+	_reset_position("SUBMIT_KNEEBAR")
+	_arena.submission_by_red = false
+	_expect(OriginalRoutes.counter("SUBMIT_KNEEBAR", _arena.actor_track(true)).is_empty(), "the kneebar has no defender escape")
+	ArenaActions.defender_escapes(_arena)
+	_expect(_arena.is_transitioning and _arena.pending_slot == "escape" and not _arena.transition_by_red, "the attacker lets go instead")
 
 
 func _test_submission_tapout_and_reset() -> void:
@@ -544,11 +581,11 @@ func _test_grappling_stamina_limits() -> void:
 	_arena._trigger_action("major")
 	_expect(not _arena.is_transitioning, "exhausted fighter cannot start a costly transition")
 	_arena.state_machine.stamina_a.current = 100.0
-	var rested_window: int = _arena._defense_window_frames()
+	var rested_window: int = TransitionDefense.window_frames(_arena)
 	_arena.state_machine.stamina_b.current = 0.0
-	_expect(_arena._defense_window_frames() < rested_window, "defender fatigue shortens defensive window")
+	_expect(TransitionDefense.window_frames(_arena) < rested_window, "defender fatigue shortens defensive window")
 	_arena._trigger_action("major")
-	_arena._defend_active_transition()
+	TransitionDefense.defend(_arena)
 	_expect(_arena.is_transitioning, "defender without stamina cannot cancel the transition")
 
 
@@ -624,12 +661,16 @@ func _test_practice_controls() -> void:
 	coach.mark_done(PracticeCoach.WALK)
 	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
 	_expect(coach.list_open and not coach.get_tree().paused, "D-pad down opens the lesson list without pausing the game")
-	_expect(coach.list_box.get_child(0).text.begins_with("✓"), "completed lessons carry a check mark")
+	_expect(coach.list_box.group_progress(0).begins_with("1/"), "completed lessons count in their category")
+	_expect(coach.list_box.group == 0 and coach.list_box.chosen() == PracticeCoach.WALK, "the browser opens on the current lesson")
+	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_RIGHT))
+	_expect(coach.list_box.group == 1 and coach.list_open, "◀ ▶ switch category inside the browser")
+	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_LEFT))
 	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
 	coach._unhandled_input(_pad(JOY_BUTTON_A))
 	_expect(not coach.list_open and not coach.get_tree().paused and coach.lesson == PracticeCoach.GRIP, "✕ starts the chosen lesson")
 	_set_test_action("submission_square")
-	_arena._poll_controls(0.016)
+	ArenaControls.poll(_arena, 0.016)
 	_expect(_arena.pending_state == "CLINCH_L_SCT", "square starts grip without a modifier")
 	_set_test_action("submission_square", false)
 	_arena._enter_idle_state("CLINCH_L_SCT")
@@ -637,7 +678,7 @@ func _test_practice_controls() -> void:
 	_expect(coach.complete, "coach recognizes completed grip")
 	coach.select(PracticeCoach.SHOT)
 	_set_test_action("submission_triangle")
-	_arena._poll_controls(0.016)
+	ArenaControls.poll(_arena, 0.016)
 	_set_test_action("submission_triangle", false)
 	_expect(not _arena.is_transitioning, "△ alone no longer shoots")
 	_arena._trigger_action("takedown")
@@ -653,7 +694,7 @@ func _test_practice_controls() -> void:
 	_expect(coach.complete, "double leg lands and completes drill")
 	coach.select(PracticeCoach.EXIT)
 	_set_test_action("submission_circle")
-	_arena._poll_controls(0.016)
+	ArenaControls.poll(_arena, 0.016)
 	_set_test_action("submission_circle", false)
 	_expect(_arena.pending_state == "NEUTRAL", "circle breaks collar tie")
 	coach.select(PracticeCoach.BLOCK)
@@ -661,19 +702,19 @@ func _test_practice_controls() -> void:
 	_expect(_arena.is_transitioning and _arena.transition_by_red, "partner shoots in defense drill")
 	_arena.transition_frames = 5
 	_set_test_action("grapple_block")
-	_arena._poll_controls(0.016)
+	ArenaControls.poll(_arena, 0.016)
 	_set_test_action("grapple_block", false)
 	coach._physics_process(0.016)
 	_expect(coach.complete, "timed defense completes drill")
 	coach.select(PracticeCoach.SUBMIT)
 	_expect(_arena.state_machine.current_state == "GROUND_SIDECTRL" and not coach.complete, "submission lesson resets to side control")
 	_set_test_action("submission_cross")
-	_arena._poll_controls(0.016)
+	ArenaControls.poll(_arena, 0.016)
 	_set_test_action("submission_cross", false)
 	_expect(not _arena.is_transitioning, "✕ alone does nothing: submissions are always L1 + face")
 	_set_test_action("grapple_major_mod")
 	_set_test_action("submission_cross")
-	_arena._poll_controls(0.016)
+	ArenaControls.poll(_arena, 0.016)
 	_set_test_action("submission_cross", false)
 	_set_test_action("grapple_major_mod", false)
 	_expect(_arena.pending_state == "SUBMIT_KIMURA_SIDE", "L1 + ✕ attacks from side control")
@@ -713,10 +754,12 @@ func _test_new_lessons(coach: PracticeCoach) -> void:
 	## Operator 03/12/2026: lessons teach concepts (takedowns, throws, passes,
 	## back takes, sweeps, escapes and reversals) and the card always names the
 	## input the arena reads.
-	_expect(PracticeLessons.TABLE.size() == PracticeCoach.FREE + 1, "one table row per lesson")
+	_expect(PracticeLessons.TABLE.size() == PracticeCoach.FRONT_HEADLOCK + 1, "one table row per lesson")
+	_expect(PracticeLessons.order().size() == PracticeLessons.TABLE.size(), "every lesson sits in one category")
 	var walked: int = 0
 	for index: int in range(PracticeLessons.TABLE.size()):
-		if PracticeLessons.TABLE[index].has("goal") and index != PracticeCoach.GRIP:
+		var entry: Dictionary = PracticeLessons.TABLE[index]
+		if entry.has("goal") and index != PracticeCoach.GRIP and not entry.has("red_slot"):
 			_walk_lesson(coach, index)
 			walked += 1
 	_expect(walked >= 16, "most lessons are plain routes checked end to end (%d)" % walked)
@@ -732,10 +775,32 @@ func _test_new_lessons(coach: PracticeCoach) -> void:
 		_walk_lesson(coach, check[0])
 		_expect(_arena.state_machine.current_state == check[1] and _arena.blue_track == check[2], "%s ends in %s with Blue on %s" % [PracticeCoach.title_of(check[0]), check[1], check[2]])
 	_test_lesson_inputs(coach)
+	_test_defense_lessons(coach)
 	coach.select(PracticeCoach.SHOT)
 	_expect(is_equal_approx(_arena._fighter_distance_m(), 2.4), "the shot lesson starts out of range")
 	coach._physics_process(0.016)
 	_expect("Step closer" in coach.status.text, "out of range the coach says to step in: %s" % coach.status.text)
+
+
+func _test_defense_lessons(coach: PracticeCoach) -> void:
+	## R2 drills on the ground (05/12/2026): Red mounts every two seconds;
+	## R2 blocks it, R2 + RS early reverses it and Blue ends on top.
+	coach.select(PracticeCoach.GUARD_BLOCK)
+	coach._physics_process(2.1)
+	_expect(_arena.is_transitioning and _arena.transition_by_red, "Red tries to mount in the block drill")
+	_arena.transition_frames = 5
+	TransitionDefense.defend(_arena)
+	coach._physics_process(0.016)
+	_expect(coach.complete, "a block completes Block a pass")
+	coach.select(PracticeCoach.REVERSE)
+	coach._physics_process(2.1)
+	_arena.transition_frames = 5
+	TransitionDefense.defend(_arena, true)
+	_expect(_arena.pending_slot == TransitionDefense.REVERSAL_SLOT, "R2 + RS reverses Red's move")
+	_finish_move(coach)
+	_expect(coach.complete and _arena.blue_track == "A", "the reversal completes the lesson with Blue on top")
+	_expect(PracticeLessons.keys_for(PracticeLessons.TABLE[PracticeCoach.LEG_LOCKS], {"slot": "sub_page2"}) == "L1 + L2 + ✕", "the leg lock lesson shows the second page")
+	_expect(PracticeLessons.keys_for(PracticeLessons.TABLE[PracticeCoach.STAND_UP], {"slot": "escape"}) == "○", "standing up from underneath is ○")
 
 
 func _flick(direction: Vector2, action: String = "") -> void:
@@ -743,7 +808,7 @@ func _flick(direction: Vector2, action: String = "") -> void:
 	if action != "":
 		_set_test_action(action)
 	_arena.stick_gesture.armed = true
-	_arena._flick_move(direction, _arena.state_machine.current_state == "NEUTRAL")
+	ArenaControls.flick_move(_arena, direction, _arena.state_machine.current_state == "NEUTRAL")
 	if action != "":
 		_set_test_action(action, false)
 
@@ -769,7 +834,7 @@ func _test_lesson_inputs(coach: PracticeCoach) -> void:
 				var next: String = str(GrapplingArena._routes_for_track(state, track)[slot]["next"])
 				_expect(next != "GROUND_CRUCIFIX", "%s/%s %s no longer leads to the crucifix" % [state, track, slot])
 	coach.select(PracticeCoach.SUBMIT)
-	_arena._finish_submission()
+	ArenaBoutFlow.finish_submission(_arena)
 	coach.select(PracticeCoach.COLLAR_TAKEDOWN)
 	_expect(_arena.state_machine.current_state == "CLINCH_L_SCT" and not _arena.bout_finished and not _arena.submission_minigame.active, "a lesson after a tapout starts clean in its own position")
 
@@ -778,8 +843,8 @@ func _test_lesson_cut(coach: PracticeCoach) -> void:
 	## Regression (operator 03/12/2026: "os modelos 3d só caem na posição"):
 	## a lesson starts as a cut, in the centre, behind the black caption card.
 	coach.select(PracticeCoach.WALK)
-	_arena._apply_footwork_motion(Vector2.RIGHT, 1.5)
-	_arena._apply_footwork_motion(Vector2.UP, 1.0)
+	ArenaControls.apply_footwork(_arena, Vector2.RIGHT, 1.5)
+	ArenaControls.apply_footwork(_arena, Vector2.UP, 1.0)
 	var wandered: Vector2 = IbjjfAreaExit.pair_center(_arena._pair_landmarks())
 	_expect(wandered.length() > 0.5, "footwork takes the pair away from the centre (%.2f m)" % wandered.length())
 	for lesson: int in [PracticeCoach.MOUNT, PracticeCoach.BACK, PracticeCoach.SWEEP, PracticeCoach.SHOT]:

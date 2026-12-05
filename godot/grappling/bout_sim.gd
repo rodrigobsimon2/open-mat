@@ -16,7 +16,7 @@ const FRAME: float = 1.0 / 60.0
 const DEFAULT_CLIP_SECONDS: float = 1.4
 const ENGAGE_SECONDS: float = 1.5
 const OPENING_FRAMES: int = 90
-const HOLD_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth", "escape"]
+const HOLD_SLOTS: PackedStringArray = TransitionDefense.HOLD_SLOTS
 const SPRAWL_CLIP: String = "MC101_00"
 ## Two CPUs both steering the chase perfectly never meet: the defender's bar is
 ## faster (SubmissionOctagon), so every hold would be escaped untouched. Each
@@ -278,7 +278,7 @@ func _advance_transition() -> void:
 func _window_open() -> bool:
 	if slot in HOLD_SLOTS:
 		return false
-	var window: int = GrapplingArena.defense_window_for(
+	var window: int = TransitionDefense.window_for(
 		attrs[actor], attrs[1 - actor], pools[actor].ratio(), pools[1 - actor].ratio(), tag, from_state
 	)
 	return frames >= 4 and frames <= window

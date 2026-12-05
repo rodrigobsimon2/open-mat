@@ -146,13 +146,13 @@ func _watch_transition() -> void:
 		return
 	_decided = true
 	if arena.defense_window_open() and brain.rng.randf() < _block_chance():
-		arena._defend_active_transition()
 		var counter: bool = (
 			brain.rng.randf()
 			< brain.reversal_chance(
 				arena.attributes_b, arena.attributes_a, _watched_tag, _watched_from
 			)
 		)
+		TransitionDefense.defend(arena, counter)  # a counter reverses when it can (_02)
 		_think_left = 1 if counter else brain.think_frames(_own_ratio())
 
 

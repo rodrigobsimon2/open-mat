@@ -121,6 +121,8 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary, profi
 
 static func activity_requirement(state: CareerState, entry: Dictionary, profile: CafProfile) -> String:
 	## List every outstanding qualification for the selected activity.
+	if entry.get("invite_only", false) and not state.booked(str(entry["id"])):
+		return "BY INVITATION ONLY"
 	var missing: PackedStringArray = []
 	if entry.has("hype_min") and state.hype < int(entry["hype_min"]):
 		missing.append("%d HYPE" % entry["hype_min"])
@@ -186,6 +188,7 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 		if not activity_requirement(state, entry, profile).is_empty():
 			continue
 		recorded_instructional = recorded_instructional or action_id == "instructional"
+		state.bookings.erase(action_id)  # an invite is good for one booking
 		var delta: Delta = preview(state, entry)
 		_add(total, delta)
 		if action_id == "physio":
@@ -343,7 +346,7 @@ static func _pay_season(state: CareerState, profile: CafProfile, report: MonthRe
 	if report.season_prize > 0:
 		report.income["IBJJF RANKING #%d PRIZE" % report.ranking_position] = report.season_prize
 		state.post(
-			"flo_news",
+			CareerCatalog.news_outlet("IBJJF"),
 			"Season closes: IBJJF No-Gi ranking #%d for %s." % [report.ranking_position, state.athlete_label()],
 			300
 		)

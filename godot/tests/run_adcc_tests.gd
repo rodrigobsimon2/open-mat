@@ -377,7 +377,7 @@ func _test_spectators(venue: AdccArenaVenue) -> void:
 func _test_restart(arena: GrapplingArena) -> void:
 	arena._enter_idle_state("GROUND_MOUNT")
 	arena.grapple_anchor.global_position.x += 4.7
-	arena._check_area_exit()
+	ArenaBoutFlow.check_area_exit(arena)
 	var center: Vector2 = IbjjfAreaExit.pair_center(arena._pair_landmarks())
 	_expect(
 		arena.area_restarts == 1 and arena.state_machine.current_state == "GROUND_MOUNT",

@@ -92,6 +92,14 @@ func finish_event_week() -> CareerWeek.MonthReport:
 	return null
 
 
+func pending_invite() -> Dictionary:
+	## The oldest unanswered invite or brand call ({} = none). Operator
+	## 05/12/2026: "não me deixe avançar semana se tiver notificações de
+	## convite/compromissos".
+	CareerMedia.prune_invites(state)
+	return {} if state.invites.is_empty() else state.invites[0]
+
+
 func fight_ready() -> bool:
 	## An event this week and its camp already done: □ opens FIGHT DAY.
 	return fight_event() != null and CareerWeek.camp_done(state)
@@ -146,7 +154,13 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 	if weeks_until(event) >= 0:
 		var card: CareerCalendar.CareerEvent = CareerUfcInvite.booked_card(state)
 		if card != null:
-			return "FIGHT CONFIRMED" if card.id == event.id else "LOCKED BY UFC BJJ FIGHT"
+			if card.id == event.id:
+				return "FIGHT CONFIRMED"
+			# A contract books its next card as soon as a bout ends (operator
+			# 05/12/2026: "mesmo após acabar o evento do ufc bjj eu ainda estou
+			# locked"): the lock that remains is the contract's, below.
+			if state.is_free_agent():
+				return "LOCKED BY UFC BJJ FIGHT"
 	if state.registrations.has(event.id):
 		return "REGISTERED"
 	if weeks_until(event) < 0:

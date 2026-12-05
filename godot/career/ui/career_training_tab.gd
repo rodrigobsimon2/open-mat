@@ -213,6 +213,9 @@ func _traits(rect: Rect2) -> Button:
 	var state: CareerState = hub.session.state
 	var tile: Button = CareerFifa.tile(rect.size, Color("#0B1424"))
 	CareerFifa.place(self, tile, rect.position, rect.size)
+	# Operator 05/12/2026: the Legion leg entanglement photo behind the card.
+	CareerFifa.photo(tile, "legion-leg-entanglement.jpg", Rect2(Vector2.ZERO, rect.size), Vector2(0.5, 0.45))
+	CareerFifa.gradient(tile, Rect2(Vector2.ZERO, rect.size), Color(0.04, 0.08, 0.14, 0.94), Color(0.04, 0.08, 0.14, 0.45), 90.0)
 	CareerFifa.place(tile, CareerFifa.title("TRAITS", 34, Color.WHITE), Vector2(24.0, 12.0))
 	CareerFifa.place(tile, CareerFifa.title(LocalText.message("EQUIPPED %d / %d  ·  OWNED %d / %d") % [profile.equipped.size(), state.trait_slots(), profile.traits.size(), FighterTraits.CATALOG.size()], 20, CareerFifa.CYAN, 700), Vector2(200.0, 22.0))
 	var icons: HBoxContainer = CareerFifa.row(12)

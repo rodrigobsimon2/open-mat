@@ -253,7 +253,7 @@ func _test_presence() -> void:
 	)
 	_expect(Crowd.BED_DB <= -30.0, "crowd bed kept low")
 	var hud: ScoreboardHud = arena.scoreboard
-	arena._update_hud()
+	ArenaHud.refresh(arena)
 	_expect(hud.red_name.text == arena.red_name.to_upper(), "red corner name on the left panel")
 	_expect(hud.blue_name.text == arena.blue_name.to_upper(), "blue corner name on the right panel")
 	_expect(hud.red_flag.texture != null and hud.blue_flag.texture != null, "country flags")
@@ -278,7 +278,7 @@ func _test_submission_ceremony() -> void:
 	arena._enter_idle_state("SUBMIT_ARMBAR_MOUNT")
 	arena.submission_by_red = false
 	await _wait(30)
-	arena._finish_submission()
+	ArenaBoutFlow.finish_submission(arena)
 	var phases: Array[int] = []
 	# Modifiers (TwoBoneIK3D) run in each skeleton's update and are rolled back
 	# afterwards: every rig is sampled inside its own skeleton_updated.

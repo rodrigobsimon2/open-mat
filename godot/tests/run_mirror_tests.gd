@@ -91,7 +91,7 @@ func _test_sallaverry_keeps_mirrored_side() -> void:
 
 func _test_mount_keeps_mirrored_side() -> void:
 	_enter_mirrored_side_control()
-	var jump: float = _finish("cmd1015", "GROUND_MOUNT")  # L1 + RS up-right: original HG203
+	var jump: float = _finish("major", "GROUND_MOUNT")  # HG203, curated (no longer merged twice as cmd1015)
 	_expect(_arena.turtle_side.side == -1 and _arena.fighter_a.current_clip() == "mirror/HJ000_00_A", "mount stays on the sweep side")
 	_expect(jump < 0.25, "no cut entering the mirrored mount (%.2f m)" % jump)
 

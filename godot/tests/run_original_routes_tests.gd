@@ -19,6 +19,7 @@ func _run() -> void:
 	_arena.set_physics_process(false)
 	_test_flick_directions()
 	_test_curated_slots_win()
+	_test_slow_blends_and_stand_ups()
 	_test_new_states_have_idles()
 	_test_hud_lists_directions()
 	for route: Dictionary in OriginalRoutes.data()["routes"]:
@@ -48,11 +49,27 @@ func _test_flick_directions() -> void:
 	_expect(OriginalRoutes.button(1015) == "L1 + RS ↗", "HUD names L1 + up-right")
 
 
+func _test_slow_blends_and_stand_ups() -> void:
+	## Routes 0.30-0.50 m off blend longer instead of being dropped (05/12/2026).
+	_expect(is_equal_approx(OriginalRoutes.blend_sec(0.1), GrapplingArena.TRANSITION_BLEND_SEC), "close routes keep the 16-frame blend")
+	_expect(is_equal_approx(OriginalRoutes.blend_sec(0.45), GrapplingArena.TRANSITION_BLEND_SEC * 1.5), "a 0.45 m route blends 24 frames")
+	_expect(not OriginalRoutes.playable({"next": "GROUND_MOUNT", "start_error_m": 0.6, "end_error_m": 0.0}), "0.6 m off is still out")
+	_expect(not OriginalRoutes.playable({"next": "GROUND_MOUNT", "start_error_m": 0.0, "end_error_m": 0.45}), "only standing tolerates a far end")
+	var mount: Dictionary = OriginalRoutes.merge({}, "GROUND_MOUNT", "B")
+	_expect(str(mount.get("escape", {}).get("clip", "")) == "HJ226_00", "getting up from under the mount is ○")
+	var takedown: Dictionary = OriginalRoutes.merge({}, "CLINCH_OVERUNDER", "A")
+	var found: bool = false
+	for slot: String in takedown:
+		found = found or str(takedown[slot]["clip"]) == "12113_00" and float(takedown[slot]["blend_sec"]) > GrapplingArena.TRANSITION_BLEND_SEC
+	_expect(found, "the 0.44 m over-under throw 12113 is in, with a longer blend")
+
+
 func _test_curated_slots_win() -> void:
 	_arena.blue_track = "A"
 	var routes: Dictionary = _arena.routes_for("GROUND_SIDECTRL")
 	_expect(str(routes["sub"]["clip"]) == "HG250_00", "curated kimura keeps L1+X in side control")
-	_expect(str(routes.get("cmd1001", {}).get("clip", "")) == "HG200_00", "the original HG200 (north-south) route is still in side control")
+	# HG200 is the curated "minor": the original cmd1001 copy is not merged twice (05/12/2026).
+	_expect(str(routes["minor"]["clip"]) == "HG200_00" and not routes.has("cmd1001"), "HG200 (north-south) stays once, as the curated route")
 
 
 func _test_new_states_have_idles() -> void:

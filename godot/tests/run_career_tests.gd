@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_tournament()
 	_test_results()
 	_test_media()
+	_test_booking_invites()
 	_test_save_roundtrip()
 	_test_capture_regressions()
 	_test_icons_and_type()
@@ -233,8 +234,12 @@ func _test_actions() -> void:
 	_expect(is_equal_approx(CareerWeek.preview(state, CareerCatalog.action("drill")).sp_exact, 0.5), "an overtrained camp pays half")
 	state.monthly_fatigue = 0
 	_expect(CareerWeek.preview(state, CareerCatalog.action("referee")).cash == 40, "regional refereeing pays a $40 emergency fee")
-	_expect(CareerCatalog.action("private_class")["overall_min"] == 75, "75 overall is required for private teaching")
-	_expect(CareerWeek.preview(state, CareerCatalog.action("private_class")).cash == 120, "private class pays $120")
+	# Operator 05/12/2026: fewer ways to farm hype, some actions cost it.
+	for retired: String in ["private_class", "content", "wrestling"]:
+		_expect(CareerCatalog.action(retired).is_empty(), "%s left the week planner" % retired)
+	_expect(CareerWeek.preview(state, CareerCatalog.action("rest")).hype < 0, "a week resting at home costs hype")
+	_expect(CareerWeek.block_reason(state, 0, CareerCatalog.action("seminar")) == "BY INVITATION ONLY", "seminars need an invitation")
+	state.bookings["seminar"] = state.stamp() + 1
 	_expect(CareerWeek.block_reason(state, 0, CareerCatalog.action("referee")) == "WEEKEND ONLY (SLOT 3)", "refereeing is a weekend job")
 	_expect(CareerWeek.block_reason(state, 0, CareerCatalog.action("seminar")) == "NEEDS 4000 HYPE + 79 OVR + 24 WINS + 1 GRAND SLAM TITLE", "seminar prompt lists the cumulative requirements")
 	_expect(CareerWeek.assign(state, 0, "sparring") and CareerWeek.assign(state, 1, "sparring"), "two sparring blocks fit")
@@ -256,12 +261,9 @@ func _test_actions() -> void:
 	_expect(CareerWeek.assign(state, 2, "referee", qualified), "refereeing accepts zero hype and zero wins")
 	state.hype = 4000
 	qualified.wins = 24
-	_expect(CareerWeek.assign(state, 2, "private_class", qualified), "established fighter can teach")
 	_expect(not CareerWeek.assign(state, 2, "seminar", qualified), "seminar also needs a title")
 	state.ibjjf_results.append({"placement": 1, "stars": 4})
 	_expect(CareerWeek.assign(state, 2, "seminar", qualified), "all seminar requirements met")
-	qualified.wins = 0
-	_expect(not CareerWeek.assign(state, 2, "private_class", qualified), "hype alone cannot unlock teaching")
 	var tired: CareerState = CareerState.new_career()
 	tired.monthly_fatigue = CareerWeek.HIGH_FATIGUE
 	tired.slots = PackedStringArray(["drill", "", ""])
@@ -277,12 +279,15 @@ func _test_actions() -> void:
 	_expect(tired.injured and tired.feed.is_empty(), "a camp injury stays out of the news")
 	var instructional: CareerState = CareerState.new_career()
 	instructional.hype = 2000
+	_expect(not CareerWeek.assign(instructional, 1, "instructional"), "recording needs a BJJ Fanatics invitation")
+	instructional.bookings["instructional"] = instructional.stamp() + 1
 	_expect(CareerWeek.assign(instructional, 1, "instructional") and instructional.slots[0] == "instructional" and instructional.slots[2] == "instructional", "an instructional takes all 3 blocks")
 	_expect(CareerWeek.planned_energy(instructional) == 60 and CareerTrainingTab.week_total(instructional).hype == 120, "an instructional is projected once across three blocks")
 	_expect(CareerWeek.assign(instructional, 1, "") and instructional.slots == PackedStringArray(["", "", ""]), "clearing a full-week course releases every block")
 	CareerWeek.assign(instructional, 2, "instructional")
 	CareerWeek.run_week(instructional, null)
 	_expect(instructional.instructionals_owned.size() == 1, "recording one gives one course")
+	_expect(not instructional.booked("instructional"), "an invitation is good for one recording")
 
 
 func _test_month_close() -> void:
@@ -485,11 +490,16 @@ func _test_results() -> void:
 	_expect(summary.net() == 0 and state.cash == 600, "UFC BJJ Open: no per-bout purse")
 	_expect(summary.hype == 150 and state.season_subs == 1, "submission win hype")
 	_expect(not state.feed.is_empty() and "Ryan Cole" in str(state.feed[0]["text"]), "headline posted to the MatFeed")
+	# Operator 05/12/2026: FloGrappling breaks IBJJF and ADCC news only.
+	_expect(state.feed[0]["outlet"] == "vf_comunica", "UFC BJJ news comes from the general press")
 	var slam: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 9), "IBJJF")
 	var slam_cup: CareerTournament = CareerTournament.create(slam, 70, "NA")
 	for index: int in range(3):
 		summary = CareerResults.apply_bout(state, slam, slam_cup, true, "points", 5, "X")
 	_expect(summary.event_over and summary.placement == 1 and summary.ranking_points == 108, "Pan gold: 108 ranking points")
+	_expect(summary.outlet == "flo_news" and state.feed[0]["outlet"] == "flo_news", "IBJJF results come from FloGrappling")
+	var adcc: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 3), "ADCC")
+	_expect(CareerCatalog.news_outlet(adcc.org) == "flo_news", "ADCC Opens are FloGrappling news too")
 	_expect(state.ibjjf_results.size() == 1 and slam.id in state.fought_events, "result stored, event done")
 	var history: Array[Dictionary] = CareerState.from_dict(state.to_dict()).bout_results
 	_expect(history.size() == 4 and history[0]["placement"] == 1 and history[3]["opponent"] == "Ryan Cole", "career results survive reload in reverse order")
@@ -513,6 +523,23 @@ func _test_results() -> void:
 	var rival: CareerTournament.Entrant = CareerTournament.Entrant.new()
 	rival.overall = 75
 	_expect(CareerResults.opponent_level(state, rival, 60) == 4, "a stronger opponent fights at a higher AI level")
+
+
+func _test_booking_invites() -> void:
+	var state: CareerState = CareerState.new_career()
+	state.hype = 2000
+	var invite: Dictionary = CareerMedia.booking_invite(state, "instructional")
+	CareerMedia.add_invite(state, invite)
+	CareerMedia.resolve_invite(state, str(invite["id"]), true)
+	_expect(state.booked("instructional") and invite["outlet"] == "bjj_fanatics", "accepting BJJ Fanatics books the recording")
+	invite = CareerMedia.booking_invite(state, "seminar")
+	CareerMedia.add_invite(state, invite)
+	CareerMedia.resolve_invite(state, str(invite["id"]), false)
+	_expect(state.hype == 2000 + CareerMedia.DECLINE_HYPE and not state.booked("seminar"), "declining a seminar costs hype")
+	state.week += CareerMedia.BOOKING_WEEKS + 1
+	_expect(not state.booked("instructional"), "a booking expires")
+	var legacy: CareerState = CareerState.from_dict({"slots": ["content", "drill", "private_class"]})
+	_expect(legacy.slots == PackedStringArray(["", "drill", ""]), "saves with retired actions free those blocks")
 
 
 func _test_media() -> void:
@@ -626,6 +653,9 @@ func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEve
 	state.month = 3
 	state.week = 1
 	_expect(session.register_block_reason(march_ufc_open) == "", "once the one-fight card finishes, Opens reopen for the free agent")
+	state.active_contract = CareerMedia.UFC_OFFER.duplicate()
+	CareerUfcInvite.restore_booking(state)
+	_expect(CareerUfcInvite.booked_card(state) != null and session.register_block_reason(march_ufc_open) == "LOCKED BY CONTRACT", "under contract the next card is booked, and the Opens show the contract lock")
 	state.fought_events.remove_at(state.fought_events.find(booked.id))
 	state.month = 2
 	state.week = 4
@@ -746,7 +776,7 @@ func _test_hub_screens() -> void:
 	_expect(training.slot_buttons.size() == 3, "three weekly blocks")
 	training.slot_buttons[0].pressed.emit()
 	var picker: CareerActivityModal = hub.modals[0] as CareerActivityModal
-	_expect(session.state.slots[0].is_empty() and picker.options["private_class"].disabled, "opening shows choices and locked work")
+	_expect(session.state.slots[0].is_empty() and picker.options["seminar"].disabled, "opening shows choices and locked work")
 	picker.options["drill"].pressed.emit()
 	_expect(session.state.slots[0] == "drill" and hub.modals.is_empty(), "confirm assigns the chosen activity")
 	training.slot_buttons[1].pressed.emit()
@@ -760,12 +790,19 @@ func _test_hub_screens() -> void:
 	# Operator 30/11/2026 ("a energy nunca é gasta"): planned blocks spend it.
 	_expect(
 		CareerWeek.planned_energy(session.state) == 80 and hub.header.energy_label.text == "80",
-		"the header shows the energy the planned blocks leave (private class -20)"
+		"the header shows the energy the planned blocks leave (weights -20)"
 	)
 	var spent: CareerState = CareerState.new()
 	spent.slots = PackedStringArray(["drill", "sparring", ""])
 	CareerWeek.run_week(spent, null)
 	_expect(spent.weekly_energy == 40, "running the week spends the blocks' energy")
+	# Operator 05/12/2026: the week waits for unanswered invites and calls.
+	session.state.invites.clear()  # the opening Açaí offer
+	CareerMedia.add_invite(session.state, CareerMedia.booking_invite(session.state, "seminar"))
+	hub.advance_or_fight(true)
+	_expect(session.state.week == 1 and hub.active_tab == CareerHeader.OFFICE_TAB and hub.modals.size() == 1 and hub.modals[0] is CareerDecisionModal, "a pending invite blocks the week and opens in the inbox")
+	(hub.modals[0] as CareerDecisionModal).secondary()
+	_expect(session.pending_invite().is_empty(), "answering the invite clears the way")
 	hub.advance_or_fight()
 	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerFreeBlocksModal and session.state.week == 1, "advancing with free blocks warns first instead of advancing immediately")
 	(hub.modals[0] as CareerFreeBlocksModal).secondary()
@@ -1137,6 +1174,7 @@ func _test_fight_day_flow() -> void:
 	var session: CareerSession = _session()
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
 	session.register(rio, "budget")
+	session.state.invites.clear()  # an unanswered invite would hold the week
 	var hub: CareerHub = _hub(session)
 	await process_frame
 	# Operator 30/11/2026: "devo ser capaz de realizar o camp, tá indo direto para as lutas".
@@ -1391,9 +1429,9 @@ func _test_forecast_and_week_total() -> void:
 	_expect(int(report.expenses["LIVING COST"]) == CareerWeek.living_cost(state) and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
 	_expect(CareerWeek.forecast_net(report) == 1020 + CareerWeek.COACHING_MARGIN, "net = income (with classes) - expenses")
 	_expect(CareerTrainingTab.week_total(state).energy == 0, "empty week: nothing planned")
-	state.slots = PackedStringArray(["drill", "private_class", ""])
+	state.slots = PackedStringArray(["drill", "", "referee"])
 	var total: CareerWeek.Delta = CareerTrainingTab.week_total(state)
-	_expect(total.cash == 120 and total.energy == -45 and total.fatigue == 27, "week total sums the planned blocks")
+	_expect(total.cash == 40 and total.energy == -50 and total.fatigue == 30, "week total sums the planned blocks")
 
 
 func _test_screen_polish() -> void:
@@ -1468,6 +1506,7 @@ func _test_competition_wear() -> void:
 	_expect(schedule.size() == 4 and schedule[2]["id"] == "sparring" and schedule[3]["id"] == "event", "competition has its own fourth entry")
 	_expect(CareerWeek.planned_energy(session.state) == 15, "three activities and the event reserve their actual energy")
 	session.state.hype = 1500
+	session.state.bookings["instructional"] = session.state.stamp() + 1
 	_expect(CareerWeek.assign(session.state, 0, "instructional"), "event allows a full three-block activity")
 	var full_week: Array[Dictionary] = CareerWeekSim.Snapshot.plan(session.state)
 	_expect(full_week.size() == 2 and full_week[1]["id"] == "event", "instructional and event each appear once")

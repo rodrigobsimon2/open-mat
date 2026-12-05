@@ -21,7 +21,7 @@ func _run() -> void:
 	_test_eye_rig(arena.fighter_a, Color(0.18, 0.42, 0.82))
 	_test_eye_rig(arena.fighter_b, Color(0.82, 0.22, 0.22))
 	arena.reset_bout()
-	arena._update_hud()
+	ArenaHud.refresh(arena)
 	_expect(
 		is_equal_approx(arena.stamina_hud.blue_bar.current_fraction, 1.0),
 		"reset refreshes new blue pool"
@@ -80,7 +80,7 @@ func _test_stamina_values(arena: GrapplingArena) -> void:
 	pool.base_max = 100.0
 	pool.current_max = 60.0
 	pool.current = 50.0
-	arena._update_hud()
+	ArenaHud.refresh(arena)
 	_expect(
 		is_equal_approx(arena.stamina_hud.blue_bar.current_fraction, 0.5),
 		"current divided by base, not ceiling"
@@ -99,7 +99,7 @@ func _test_stamina_values(arena: GrapplingArena) -> void:
 	)
 	_expect(not "Stamina" in ArenaStatusText.moves(arena), "no numeric stamina readout")
 	pool.current = 0.0
-	arena._update_hud()
+	ArenaHud.refresh(arena)
 	_expect(
 		is_zero_approx(arena.stamina_hud.blue_bar.current_fraction), "empty bar at zero stamina"
 	)

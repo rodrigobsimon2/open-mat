@@ -108,6 +108,6 @@ func _test_live_terminal_pair(arena: GrapplingArena, state: String) -> void:
 	_expect(arena.fighter_b.current_position() > 0.6, "tap animation advances after bout ends")
 	arena.fighter_a.advance_pose(20.0)
 	arena.fighter_b.advance_pose(20.0)
-	arena._poll_controls(0.1)
+	ArenaControls.poll(arena, 0.1)
 	_expect(arena.fighter_b.current_clip() == expected + "_B", "completion retains final pose instead of escape or idle")
 	_expect(arena.pending_state == "" and not arena.is_transitioning, "completion cannot resolve into a gameplay transition")

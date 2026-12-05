@@ -259,7 +259,7 @@ static func _send_call(
 	)
 	CareerMedia.add_invite(state, {
 		"id": call_id, "kind": "sponsor_call", "call": kind, "sponsor": entry["id"],
-		"outlet": "flo_news", "weeks_left": 1 if kind == "event" else CALL_WEEKS_LEFT,
+		"outlet": CareerCatalog.GENERAL_NEWS, "weeks_left": 1 if kind == "event" else CALL_WEEKS_LEFT,
 		"title": "%s · %s" % [entry["name"], terms["title"]],
 		"desc": "%s  %s" % [desc, cost_text(kind)],
 		"a_label": "ACCEPT", "a_hype": 0, "a_post": "",
@@ -294,7 +294,7 @@ static func answer_call(state: CareerState, invite: Dictionary, accept: bool) ->
 	state.hype = clampi(state.hype + int(terms["hype"]), 0, 10000)
 	signed["answered"] = int(signed.get("answered", 0)) + 1
 	var entry: Dictionary = CareerCatalog.sponsor(str(signed["id"]))
-	state.post("flo_news", "%s · %s: %s delivers." % [entry["name"], terms["title"], state.athlete_label()], int(terms["hype"]))
+	state.post(CareerCatalog.GENERAL_NEWS, "%s · %s: %s delivers." % [entry["name"], terms["title"], state.athlete_label()], int(terms["hype"]))
 
 
 static func call_expired(state: CareerState, invite: Dictionary) -> void:
@@ -351,7 +351,7 @@ static func _clean_month(state: CareerState, entry: Dictionary, signed: Dictiona
 	var line: String = "%s DEAL UP TO LVL %d" % [str(entry["name"]).to_upper(), current + 1]
 	if report != null:
 		report.notes.append(line)
-	state.post("flo_news", "%s and %s step up the partnership (LVL %d)." % [entry["name"], state.athlete_label(), current + 1], 0)
+	state.post(CareerCatalog.GENERAL_NEWS, "%s and %s step up the partnership (LVL %d)." % [entry["name"], state.athlete_label(), current + 1], 0)
 
 
 static func monthly_hype(entry: Dictionary) -> int:
@@ -371,13 +371,13 @@ static func _breach(report: CareerWeek.MonthReport, entry: Dictionary, signed: D
 static func _drop(state: CareerState, sponsor_id: String, entry: Dictionary) -> void:
 	state.sponsors.erase(sponsor_id)
 	state.hype = clampi(state.hype + DROP_HYPE, 0, 10000)
-	state.post("flo_news", "%s drops %s after missed sponsor calls." % [entry["name"], state.athlete_label()], DROP_HYPE)
+	state.post(CareerCatalog.GENERAL_NEWS, "%s drops %s after missed sponsor calls." % [entry["name"], state.athlete_label()], DROP_HYPE)
 
 
 static func _expire(state: CareerState, sponsor_id: String, entry: Dictionary, signed: Dictionary) -> void:
 	state.sponsors.erase(sponsor_id)
 	if int(signed.get("strikes", 0)) > 0:
-		state.post("flo_news", "%s and %s part ways at the end of the deal." % [entry["name"], state.athlete_label()], 0)
+		state.post(CareerCatalog.GENERAL_NEWS, "%s and %s part ways at the end of the deal." % [entry["name"], state.athlete_label()], 0)
 		return
 	var renewal: Dictionary = CareerMedia.sponsor_offer(state, str(entry["id"]))
 	if renewal.is_empty():

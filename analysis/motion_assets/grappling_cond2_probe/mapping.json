@@ -1,0 +1,108 @@
+{
+  "authority": "analyst-selected static fixture; not original executable",
+  "language_id": "PowerPC:BE:64:Xenon",
+  "carrier_sha256": "0728416a144f7059361d7ea72fdf63c11b6d8711bf7bc0e4e043bb2d11eda771",
+  "requested_functions": [
+    "0x82dc21c8",
+    "0x82dbfad8",
+    "0x82dc44a8",
+    "0x82b7fe00",
+    "0x82edae60",
+    "0x82dcef50",
+    "0x82e61ad8",
+    "0x82e61fa8"
+  ],
+  "requested_globals": [],
+  "seeds": [
+    "0x82b7fe00",
+    "0x82dbfad8",
+    "0x82dc21c8",
+    "0x82dc44a8",
+    "0x82dcef50",
+    "0x82e61ad8",
+    "0x82e61fa8",
+    "0x82edae60"
+  ],
+  "segments": [
+    {
+      "name": ".rdata",
+      "rva": 1536,
+      "size": 1811836,
+      "flags": 1073741888,
+      "elf_offset": 4096,
+      "address": 2181039616
+    },
+    {
+      "name": ".data",
+      "rva": 19285504,
+      "size": 3440476,
+      "flags": 3221225536,
+      "elf_offset": 1815932,
+      "address": 2200323584
+    },
+    {
+      "name": "probe_82b7fe00",
+      "rva": 12058112,
+      "size": 128,
+      "flags": 1610612768,
+      "elf_offset": 5256408,
+      "address": 2193096192
+    },
+    {
+      "name": "probe_82dbfad8",
+      "rva": 14416600,
+      "size": 4096,
+      "flags": 1610612768,
+      "elf_offset": 5256536,
+      "address": 2195454680
+    },
+    {
+      "name": "probe_82dc21c8",
+      "rva": 14426568,
+      "size": 604,
+      "flags": 1610612768,
+      "elf_offset": 5260632,
+      "address": 2195464648
+    },
+    {
+      "name": "probe_82dc44a8",
+      "rva": 14435496,
+      "size": 240,
+      "flags": 1610612768,
+      "elf_offset": 5261236,
+      "address": 2195473576
+    },
+    {
+      "name": "probe_82dcef50",
+      "rva": 14479184,
+      "size": 512,
+      "flags": 1610612768,
+      "elf_offset": 5261476,
+      "address": 2195517264
+    },
+    {
+      "name": "probe_82e61ad8",
+      "rva": 15080152,
+      "size": 5328,
+      "flags": 1610612768,
+      "elf_offset": 5261988,
+      "address": 2196118232
+    },
+    {
+      "name": "probe_82edae60",
+      "rva": 15576672,
+      "size": 320,
+      "flags": 1610612768,
+      "elf_offset": 5267316,
+      "address": 2196614752
+    },
+    {
+      "name": "probe_82efc800",
+      "rva": 15714304,
+      "size": 8192,
+      "flags": 1610612768,
+      "elf_offset": 5267636,
+      "address": 2196752384
+    }
+  ]
+}

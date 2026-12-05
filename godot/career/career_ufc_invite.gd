@@ -92,7 +92,7 @@ static func weekly_check(state: CareerState) -> void:
 
 static func offer(state: CareerState, card: CareerCalendar.CareerEvent) -> Dictionary:
 	return {
-		"id": "ufc_%s" % card.id, "kind": KIND, "outlet": "flo_news", "weeks_left": mini(3, CareerSession._week_index(card) - state.stamp() + 1),
+		"id": "ufc_%s" % card.id, "kind": KIND, "outlet": CareerCatalog.news_outlet("UFC BJJ"), "weeks_left": mini(3, CareerSession._week_index(card) - state.stamp() + 1),
 		"event": card.id,
 		"title": LocalText.message("%s · Fight Offer") % card.name,
 		"desc": LocalText.message("One-fight contract in %s, %s, week %d. You remain a free agent.") % [

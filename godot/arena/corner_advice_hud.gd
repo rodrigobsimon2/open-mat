@@ -227,7 +227,7 @@ static func improvement_feedback(
 		)
 	if blue.takedowns == 0 and blue.control_seconds < 10.0:
 		points.append(
-			"Take the fight to the ground: shoot with L2 + RS or pull guard with L1 + L2 + RS."
+			"Take the fight to the ground: shoot with L2 + RS or pull guard with RS ↓ from the clinch."
 		)
 	if blue.attempts.is_empty():
 		points.append(

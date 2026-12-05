@@ -436,3 +436,73 @@ como antes, quando o ONE ocupava os ímpares e era filtrado) e o campo
 campo é simplesmente ignorado. O arquivo `assets/presentation/one-championship-logo.png`
 foi apagado. As biografias reais dos atletas no roster continuam citando o
 ONE, porque registram a carreira deles.
+
+## Quem dá a notícia (05/12/2026)
+
+Pedido do operador: em eventos da FloGrappling quem noticia é a FloGrappling,
+com a logo dela; nas outras notícias, os outros meios (ex.: VF Comunica).
+`CareerCatalog.news_outlet(org)` decide:
+
+- **IBJJF e ADCC** (Opens, Grand Slams, Worlds, Trials): FLOGRAPPLING NEWS.
+  Inclui o fechamento do ranking IBJJF da temporada.
+- **O resto** (`CareerCatalog.GENERAL_NEWS` = VF COMUNICA):
+  - resultados do UFC BJJ e convites do UFC BJJ;
+  - patrocínios: ofertas, chamadas, metas, subida de nível, dispensa e fim de
+    contrato.
+
+Podcasts e capa da GracieMag continuam com o próprio veículo.
+
+Posts gravados em saves antigos mantêm o veículo da época.
+
+## Semana: menos hype fácil, convites e perdas (05/12/2026)
+
+Pedido do operador:
+
+> pra gravar instrucional e dar seminário tem que ser convidado, remova private
+> class, content day, wrestling & takedown clinic das opções tá com muita coisa
+> pra ganhar hype e faça perder hype também com algumas ações
+
+- **Saíram do planejador:** Private Class, Content Day (Social Media) e
+  Wrestling & Takedown Clinic.
+  - Saves com essas atividades num bloco carregam com o bloco livre
+    (`CareerState._drop_retired_actions`).
+- **Só por convite** (`invite_only` em `CareerCatalog.ACTIONS`):
+  - **Seminário:** convite a cada 6 semanas para quem tem 4000+ hype e um
+    título de Grand Slam. Os requisitos de OVR e vitórias continuam.
+  - **Instrucional:** convite da BJJ Fanatics a cada 8 semanas com 1500+ hype.
+  - **Aceitar:** libera a atividade por 4 semanas (`CareerState.bookings`). Cada
+    convite vale uma vez: rodar a semana consome a reserva.
+  - **Sem convite:** o planejador mostra "BY INVITATION ONLY".
+- **Ações que tiram hype:**
+
+  | Ação | Hype |
+  | --- | --- |
+  | Rest at Home (por bloco) | −15 |
+  | Recusar convite de seminário ou instrucional | −40 |
+  | Recusar a capa da GracieMag | −80 |
+
+  O hype não fica abaixo de zero.
+- Valores de protótipo, a ajustar na validação.
+
+## Caixa de entrada segura a semana (05/12/2026)
+
+Pedido do operador:
+
+> não me deixe avançar semana se tiver notificações de convite/compromissos
+
+- Com convite ou ligação de marca sem resposta, □ ADVANCE / RUN CAMP abre a
+  OFFICE com o convite mais antigo para responder (`CareerSession.pending_invite`).
+- O FIGHT DAY de uma semana com camp já feito não é bloqueado.
+
+## Trava do UFC BJJ sob contrato (05/12/2026)
+
+Relato do operador:
+
+> mesmo após acabar o evento do ufc bjj eu ainda estou locked by ufc bjj fight
+
+- **Causa:** o contrato reserva o próximo Fight Night assim que a luta acaba.
+  Com isso, todos os eventos continuavam com "LOCKED BY UFC BJJ FIGHT".
+- **Correção:**
+  - "LOCKED BY UFC BJJ FIGHT" agora vale só para o convite avulso (agente livre).
+  - Sob contrato, os Opens mostram "LOCKED BY CONTRACT", que é a regra de
+    exclusividade já descrita acima.
