@@ -142,6 +142,7 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
 | Pegadas em pé | □ collar tie, △ over-under |
 | Andar | LS (no clinch, passos em dupla originais, `ClinchWalk`) |
 | Defender transição | R2 (toca o bloqueio `_01`) |
+| Segurar a posição (chão) | ✕ segurado: bloqueia as transições do adversário ao abrir a janela do R2, gasta estamina por segundo e por bloqueio, não inicia movimento próprio (`PositionHold`) |
 | Reverter transição | R2 + RS inclinado na primeira metade da janela (toca `_02`, custo dobrado) |
 | Disputa de finalização | RS |
 
@@ -210,6 +211,16 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   = `(x, z, −y)` no osso do Godot.
 - Grupos (`0x83334158`): 27 pelve/espinhas; 28/29 pernas E/D; 30/31 braços.
   Isenções 253/254 por parte (`ContactPairs`).
+- Membro preso do lado errado (adaptação, 06/12/2026): corpo a mais de 12 cm
+  do alvo por mais de 4 quadros deixa o grupo atravessar o outro lutador até
+  todos voltarem a 4 cm (`RagdollBodies.CAUGHT_M`). A tensão do original
+  (`relieve()`) não passava de ~1000 numa perna presa; HG221 (100 kg por
+  baixo → meia guarda) deixava a panturrilha a 23–31 cm, agora 1,3 cm.
+- Mãos desenhadas com o punho do clipe (`CLIP_ROTATION_BONES`; o operador
+  achou as mãos "soltas e moles"); o corpo da mão segue colidindo. Custo: a
+  sobreposição desenhada nas 31 posições sobe de 14,4 para 18,0 cm (mediana).
+- Tatame com atrito 1,0 e `rough` (vence o 0,3 dos corpos; o material do
+  chão no original não foi lido): corpos deitados deslizam 12–15% menos.
 - Cada osso mapeado toma lugar e rotação do corpo (como o `+0xf8` do original).
   Gravidade e chão ligados; `speculative_contact_distance = 0`. Juntas como
   rótulas (cones do arquivo pioram a medição); mão com torção travada; punho e
@@ -227,6 +238,11 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
 
 ### Finalizações (`SubmissionOctagon`, `SubmissionContest`)
 
+- O perseguidor esgota (operador, 06/12/2026, jogando o original): no arco
+  mínimo do atacante (13°) correm 10 s (`N426[4]`, `0x8333b990`, `+0x74`
+  gasto em `0x82cf5b58`, fim em `0x82cf35b8` → `0x82e341e8`) e a disputa
+  acaba em fuga mesmo em cima do alvo. O HUD mostra a reserva sob a barra
+  de progresso (`attacker_reserve()`).
 - Matemática `SUBMIT_LINEAR` do original. O jogador é sempre o arco azul:
   no ataque alcança o vermelho, na defesa foge dele. Inclinação abaixo de 0,3
   não move; toque leve vai a 40% da velocidade; ajuda de mira até 0,6°/quadro
