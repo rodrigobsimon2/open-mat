@@ -71,6 +71,28 @@ func _test_picture_quality() -> void:
 		int(ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d")) == 2,
 		"edges are smoothed with MSAA 4x"
 	)
+	# 06/12/2026 (analysis/graphics_gap/README.md): overhead, the key hid the
+	# fighters' shadows under their own bodies and left the faces dark.
+	var key: SpotLight3D = venue.get_node("LuzPrincipal") as SpotLight3D
+	var aim: Vector3 = -key.basis.z
+	var tilt_deg: float = rad_to_deg(aim.angle_to(Vector3.DOWN))
+	_expect(
+		tilt_deg > 15.0 and tilt_deg < 40.0,
+		"key light off the vertical so shadows fall beside the fighters (%.1f deg)" % tilt_deg
+	)
+	var hit: Vector3 = key.position + aim * (key.position.y / -aim.y)
+	_expect(hit.length() < 0.05, "key light still aims at the centre of the mat (%s)" % hit)
+	for fill_name: String in ["LuzTatame0", "LuzTatame3"]:
+		var fill: OmniLight3D = venue.get_node(fill_name) as OmniLight3D
+		_expect(
+			fill.position.y < 4.0 and not fill.shadow_enabled,
+			"%s lights the fighters from the side, without a shadow map" % fill_name
+		)
+	_expect(
+		world.environment.adjustment_saturation > 1.0
+		and world.environment.adjustment_saturation <= 1.2,
+		"colours slightly fuller than neutral, as in the original captures"
+	)
 	venue.free()
 
 

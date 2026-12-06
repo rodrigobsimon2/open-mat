@@ -7,8 +7,9 @@ extends RefCounted
 ## more skin weight than Forearm).
 ## Inference, not read from the original: the runtime code that drives these
 ## helper bones is not decoded. This is the usual Biped twist-link rule, half of
-## the roll on the twist bone, and it never moves the keyed child bones in the
-## world (hands, feet, forearms stay where the clip puts them).
+## the roll on the twist bone (all of it on the wrist and ankle: BODY_SHARE,
+## measured), and it never moves the keyed child bones in the world (hands,
+## feet, forearms stay where the clip puts them).
 ## Example:
 ##   var twist: TwistBones = TwistBones.new(rig.skeleton)
 ##   twist.restore()  # every frame, before the pose is sampled or captured
@@ -22,13 +23,21 @@ const PROXIMAL: Array = [
 	["Bip L Thigh", "Bip L ThighTwis"],
 	["Bip R Thigh", "Bip R ThighTwis"],
 ]
-## Twist bone above a keyed end bone: it takes part of that bone's roll.
+## Share of the ragdoll's own twist bones (its "Wrist" and "Ankle" bodies).
+## Measured on the running original (session3, 06/12/2026, animated target
+## +0xfc of 768 arms and legs, engaged or not): the wrist turns about the
+## forearm by -77..68 degrees and the hand never twists against it (largest
+## departure 0.9 degrees), the ankle likewise under the foot (0.0): they carry
+## all of the roll. With SHARE the hand's hinge chain chased a wrist that kept
+## none of it while the hand kept all.
+const BODY_SHARE: float = 1.0
+## Twist bone above a keyed end bone: it takes this share of that bone's roll.
 const DISTAL: Array = [
-	["Bip L ForeTwist", "Bip L Hand"],
-	["Bip R ForeTwist", "Bip R Hand"],
-	["Bip L CalfTwist", "Bip L Foot"],
-	["Bip R CalfTwist", "Bip R Foot"],
-	["Bip NeckTwist", "Bip Head"],
+	["Bip L ForeTwist", "Bip L Hand", BODY_SHARE],
+	["Bip R ForeTwist", "Bip R Hand", BODY_SHARE],
+	["Bip L CalfTwist", "Bip L Foot", BODY_SHARE],
+	["Bip R CalfTwist", "Bip R Foot", BODY_SHARE],
+	["Bip NeckTwist", "Bip Head", SHARE],
 ]
 
 var skeleton: Skeleton3D
@@ -40,6 +49,8 @@ class TwistLink:
 	var keyed: int
 	var twist: int
 	var proximal: bool
+	var share: float
+	var on_body: bool  # the twist bone is a ragdoll body (RagdollShapes.PART_BONES)
 	var axis: Vector3
 	var keyed_rest: Quaternion
 	var twist_rest: Quaternion
@@ -53,9 +64,9 @@ class TwistLink:
 func _init(target: Skeleton3D) -> void:
 	skeleton = target
 	for names: Array in PROXIMAL:
-		_add_link(names[0], names[1], true)
+		_add_link(names[0], names[1], true, SHARE)
 	for names: Array in DISTAL:
-		_add_link(names[1], names[0], false)
+		_add_link(names[1], names[0], false, float(names[2]))
 
 
 static func twist_about(rotation: Quaternion, axis: Vector3) -> Quaternion:
@@ -86,8 +97,13 @@ func restore() -> void:
 		link.seen = false
 
 
-func apply() -> void:
+func apply(on_bodies: bool = true, others: bool = true) -> void:
+	## Spread the roll. The ragdoll chases the wrist and ankle bones as spread
+	## and then puts them on its bodies: apply(true, false) before it steps,
+	## apply(false, true) after it showed the bodies.
 	for link: TwistLink in _links:
+		if not (on_bodies if link.on_body else others):
+			continue
 		var current: Quaternion = skeleton.get_bone_pose_rotation(link.keyed)
 		if not link.seen or not current.is_equal_approx(link.written):
 			link.authored = current
@@ -102,7 +118,7 @@ func _spread_proximal(link: TwistLink) -> void:
 	## limb = rest * swing * roll: keep (1 - SHARE) of the roll on the limb bone
 	## and give SHARE to its twist child, whose children end up where they were.
 	var roll: Quaternion = twist_about(link.keyed_rest.inverse() * link.authored, link.axis)
-	var part: Quaternion = Quaternion.IDENTITY.slerp(roll, SHARE)
+	var part: Quaternion = Quaternion.IDENTITY.slerp(roll, link.share)
 	link.written = link.authored * part.inverse()
 	skeleton.set_bone_pose_rotation(link.keyed, link.written)
 	skeleton.set_bone_pose_rotation(link.twist, part * link.twist_rest)
@@ -113,13 +129,13 @@ func _spread_distal(link: TwistLink) -> void:
 	## SHARE of the roll and the end bone gives it back.
 	var relative: Quaternion = link.authored * link.keyed_rest.inverse()
 	var roll: Quaternion = twist_about(relative.inverse(), link.axis).inverse()
-	var part: Quaternion = Quaternion.IDENTITY.slerp(roll, SHARE)
+	var part: Quaternion = Quaternion.IDENTITY.slerp(roll, link.share)
 	link.written = part.inverse() * link.authored
 	skeleton.set_bone_pose_rotation(link.keyed, link.written)
 	skeleton.set_bone_pose_rotation(link.twist, link.twist_rest * part)
 
 
-func _add_link(keyed_name: String, twist_name: String, proximal: bool) -> void:
+func _add_link(keyed_name: String, twist_name: String, proximal: bool, share: float) -> void:
 	var keyed: int = skeleton.find_bone(keyed_name)
 	var twist: int = skeleton.find_bone(twist_name)
 	if keyed < 0 or twist < 0:
@@ -135,6 +151,8 @@ func _add_link(keyed_name: String, twist_name: String, proximal: bool) -> void:
 	link.keyed = keyed
 	link.twist = twist
 	link.proximal = proximal
+	link.share = share
+	link.on_body = RagdollShapes.PART_BONES.has(twist_name)
 	link.axis = offset.normalized()
 	link.keyed_rest = skeleton.get_bone_rest(keyed).basis.get_rotation_quaternion()
 	link.twist_rest = skeleton.get_bone_rest(twist).basis.get_rotation_quaternion()

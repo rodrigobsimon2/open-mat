@@ -110,9 +110,10 @@ func _test_twist_bones_on_rig() -> void:
 		skeleton.get_bone_rest(twist).basis.get_rotation_quaternion().inverse()
 		* skeleton.get_bone_pose_rotation(twist)
 	)
+	# The original's target (+0xfc, session3): the wrist carries all of the hand's roll.
 	_expect(
-		absf(twist_roll.get_angle() - 0.6) < 0.01,
-		"the forearm twist bone takes half of the hand roll (%.2f rad)" % twist_roll.get_angle()
+		absf(twist_roll.get_angle() - 1.2) < 0.01,
+		"the forearm twist bone takes all of the hand roll (%.2f rad)" % twist_roll.get_angle()
 	)
 	var upper_twist: int = skeleton.find_bone("Bip L UpArmTwis")
 	var upper_roll: Quaternion = (
@@ -122,6 +123,23 @@ func _test_twist_bones_on_rig() -> void:
 	_expect(
 		absf(upper_roll.get_angle() - 0.4) < 0.01,
 		"the upper arm twist bone takes half of the arm roll (%.2f rad)" % upper_roll.get_angle()
+	)
+	# The ragdoll's order: wrist and ankle before it steps, the others after.
+	rig.twist_bones.restore()
+	rig.twist_bones.apply(true, false)
+	var upper_rest: Quaternion = skeleton.get_bone_rest(upper_twist).basis.get_rotation_quaternion()
+	_expect(
+		skeleton.get_bone_pose_rotation(upper_twist).is_equal_approx(upper_rest)
+		and not skeleton.get_bone_pose_rotation(twist).is_equal_approx(skeleton.get_bone_rest(twist).basis.get_rotation_quaternion()),
+		"apply(true, false) rolls the wrist and leaves the upper arm's twist bone"
+	)
+	var wrist_rolled: Quaternion = skeleton.get_bone_pose_rotation(twist)
+	skeleton.set_bone_pose_rotation(hand, hand_rest)  # as when the ragdoll puts the bone on its body
+	rig.twist_bones.apply(false, true)
+	_expect(
+		skeleton.get_bone_pose_rotation(twist).is_equal_approx(wrist_rolled)
+		and not skeleton.get_bone_pose_rotation(upper_twist).is_equal_approx(upper_rest),
+		"apply(false, true) spreads the others and keeps the wrist where the ragdoll left it"
 	)
 	rig.free()
 
@@ -272,6 +290,17 @@ func _test_ragdoll_assembly() -> void:
 	_expect(knee is HingeJoint3D and is_equal_approx(calf.global_position.x, 0.4087), "the knee is the file's hinge at the end of the thigh (%.3f)" % calf.global_position.x)
 	var hip: Joint3D = RagdollAssembly.join(holder, thigh, calf, records[2]["joint"], 1.0)
 	_expect(hip is PinJoint3D, "a ragdoll constraint is a ball socket")
+	# The running game's tensor (tools/export_ragdoll.py RUNNING_INERTIA), not the file's 0.036.
+	_expect(is_equal_approx(thigh.inertia.x, 0.570177), "a body takes the running game's inertia (%.4f)" % thigh.inertia.x)
+	var wrist_socket: Joint3D = RagdollAssembly.socket(RagdollShapes.PART_BONES.find("Bip L Hand"))
+	var hip_socket: Joint3D = RagdollAssembly.socket(RagdollShapes.PART_BONES.find("Bip L Thigh"))
+	_expect(
+		wrist_socket is ConeTwistJoint3D and is_zero_approx((wrist_socket as ConeTwistJoint3D).get_param(ConeTwistJoint3D.PARAM_TWIST_SPAN))
+		and is_equal_approx((wrist_socket as ConeTwistJoint3D).get_param(ConeTwistJoint3D.PARAM_SWING_SPAN), PI) and hip_socket is PinJoint3D,
+		"the hand's socket bends freely and does not twist; the others are ball sockets"
+	)
+	wrist_socket.free()
+	hip_socket.free()
 	var ball: CollisionShape3D = RagdollAssembly.make_shape(Vector3.ZERO, Vector3.ZERO, 0.05)
 	var capsule: CollisionShape3D = RagdollAssembly.make_shape(Vector3.ZERO, Vector3(0.2, 0, 0), 0.05)
 	_expect(ball.shape is SphereShape3D and is_equal_approx((capsule.shape as CapsuleShape3D).height, 0.3) and capsule.position.is_equal_approx(Vector3(0.1, 0, 0)), "coincident ends make a sphere, others a capsule between them")
@@ -563,6 +592,7 @@ func _test_ragdolls_keep_bodies_apart(arena: GrapplingArena) -> void:
 	_expect(arena.ragdolls.size() == 2 and arena.ragdolls[0].bodies.size() == 27, "one ragdoll of 27 bodies per fighter")
 	_expect(arena.ragdolls[0].lag_m() < 0.2, "the bodies stay with the clip (%.2f m)" % arena.ragdolls[0].lag_m())
 	_test_ragdoll_world(arena.ragdolls[0], arena.fighter_a)
+	_test_wrist_follows_its_body(arena.ragdolls[0])
 	# The original has no grip IK between the clip and the ragdoll's target.
 	arena._enter_idle_state("SUBMIT_RNC")
 	for _frame: int in range(40):
@@ -573,6 +603,25 @@ func _test_ragdolls_keep_bodies_apart(arena: GrapplingArena) -> void:
 		await physics_frame
 	_expect(not arena.limb_contact._turned.is_empty(), "switched on (the measuring tool's ik=1), it does")
 	arena.limb_contact.before_ragdoll = false
+
+
+func _test_wrist_follows_its_body(ragdoll: RagdollBodies) -> void:
+	# Regression: spreading the roll again after the ragdoll turned the drawn
+	# wrist back to the forearm and the hand with it. Original, session3: the
+	# hand twists 0.0 (p90 0.9-1.6) degrees against its wrist body.
+	var parts: PackedInt32Array = ragdoll.parts()
+	var wrist: int = parts.find(RagdollShapes.PART_BONES.find("Bip L ForeTwist"))
+	var hand: int = parts.find(RagdollShapes.PART_BONES.find("Bip L Hand"))
+	var drawn: Basis = ragdoll.bone_pose(wrist).basis
+	var off: float = drawn.get_rotation_quaternion().angle_to(ragdoll.bodies[wrist].global_basis.get_rotation_quaternion())
+	# The body has stepped once since it was drawn: a degree or so, not the wrist's roll.
+	_expect(ragdoll._stepped and off < 0.05, "the drawn wrist is the wrist body after the twist bones were spread (%.3f rad)" % off)
+	var rest: Basis = ragdoll.rig.skeleton.get_bone_rest(ragdoll._bones[hand]).basis.orthonormalized()
+	var against: Basis = ragdoll.bodies[wrist].global_basis.inverse() * ragdoll.bodies[hand].global_basis * rest.inverse()
+	var roll: float = TwistBones.twist_about(against.get_rotation_quaternion(), Vector3.RIGHT).get_angle()
+	_expect(roll < 0.09, "the hand does not twist against its wrist body (%.3f rad)" % roll)
+	var target: Basis = ragdoll.poses[wrist].basis.inverse() * ragdoll.poses[hand].basis * rest.inverse()
+	_expect(TwistBones.twist_about(target.get_rotation_quaternion(), Vector3.RIGHT).get_angle() < 0.01, "nor in the pose the bodies chase")
 
 
 func _test_ragdoll_world(ragdoll: RagdollBodies, rig: FighterRig) -> void:

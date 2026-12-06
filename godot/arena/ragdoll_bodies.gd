@@ -1,7 +1,7 @@
 class_name RagdollBodies
 extends Node3D
 ## One fighter's original ragdoll, simulated: the 27 rigid bodies of sys/ragd
-## (RagdollShapes, masses and inertia from the file) chase the animated pose and
+## (RagdollShapes, masses from the file, inertia as the game runs it) chase the animated pose and
 ## collide with the other fighter's bodies; the skeleton then shows the bodies.
 ## What the original does (REA ragdoll_drive_probe, 05/12/2026): 0x82ca64b0
 ## samples the clip, applies the grip IK (static reading; the running game
@@ -100,6 +100,9 @@ static func step_fighters(
 		ragdolls.append_array([RagdollBodies.new(), RagdollBodies.new()])
 		parent.add_child(ragdolls[0])
 		parent.add_child(ragdolls[1])
+	for fighter: FighterRig in [first, second]:
+		if fighter.twist_bones != null:  # the wrist and ankle bodies chase the rolled bones
+			fighter.twist_bones.apply(true, false)
 	ragdolls[0].setup(first, 1 << 10, 1 << 11)
 	if ragdolls[1].setup(second, 1 << 11, 1 << 10):
 		ragdolls[0]._free.clear()  # its exceptions named the bodies just replaced
@@ -129,13 +132,15 @@ func settle_for(technique: int, blending: bool) -> void:
 		_settle = maxi(_settle, 2)  # drive() counts one down before it looks
 
 
-static func set_twist(rigs: Array[FighterRig], spread: bool) -> void:
+static func set_twist(rigs: Array[FighterRig], spread: bool, shown: bool = false) -> void:
 	## The ragdoll and the grip IK work on the clip's own limb rotations: take
 	## the roll back from the twist bones before them (false) and spread it
 	## again after (true). Hinges read the roll as the knee leaving its axis.
+	## `shown`: the ragdolls stepped this tick, the wrist and ankle bones are
+	## where step_fighters() left them (on the bodies) and keep that.
 	for fighter: FighterRig in rigs:
 		if fighter.twist_bones != null and spread:
-			fighter.twist_bones.apply()
+			fighter.twist_bones.apply(not shown)
 		elif fighter.twist_bones != null:
 			fighter.twist_bones.restore()
 

@@ -1,7 +1,8 @@
 """Export the original fighter ragdoll (game_x sys/ragd) for Godot.
 
 sys/ragd is a Havok 2010.1 big-endian packfile ("HAVOK_Fighter"): 27 rigid
-bodies named "Ragdoll_Bip ...", their capsule/sphere shapes, inverse inertia and
+bodies named "Ragdoll_Bip ...", their capsule/sphere shapes, inverse inertia
+("file_inertia"; "inertia" is what the running game uses, RUNNING_INERTIA) and
 mass, and 26 constraints (ragdoll or limited hinge) to the parent body. The
 bodies map by name to the Bip bones; "Wrist" and "Ankle" are the lower halves
 of the forearm and calf ("ForeTwist", "CalfTwist" in the file's own Bip
@@ -20,6 +21,43 @@ SOURCE = Path("extracted/mpc_catalogs/game_x/root/sys/ragd")
 MAGIC = b"\x57\xe0\xe0\x57"
 RENAME = {"Wrist": "ForeTwist", "Ankle": "CalfTwist"}
 Capsule = list[float]  # ax, ay, az, bx, by, bz, radius (Godot bone frame)
+# Inertia (kg m2, body frame x, y, z) of each body in the running game: 1 / the
+# inverse inertia at hkpRigidBody +0x1a0, read from the Xenia heap dumps of
+# session3 (06/12/2026; heap_00, 05 and 13; both fighters' ragdolls agree to
+# the last digit; the referee's differ). The game does not simulate with the
+# file's tensors: it raises them 2 to 140 times (hand 10x, wrist 19-71x, root
+# 20000x), which is what makes contact translate a hand instead of turning it.
+# The code that computes them was not read (it looks like Havok's
+# hkpInertiaTensorComputer::optimizeInertiasOfConstraintTree after a scale).
+RUNNING_INERTIA: dict[str, tuple[float, float, float]] = {
+    "Ragdoll_Bip": (0.207137, 0.207137, 0.207137),
+    "Ragdoll_Bip Pelvis": (2.58922, 0.414275, 0.414275),
+    "Ragdoll_Bip L Thigh": (0.570177, 0.68713, 0.686789),
+    "Ragdoll_Bip R Thigh": (0.570177, 0.686694, 0.690458),
+    "Ragdoll_Bip Spine": (1.6083, 0.257328, 0.257328),
+    "Ragdoll_Bip R Calf": (0.393745, 0.607214, 0.608188),
+    "Ragdoll_Bip L Calf": (0.393745, 0.607214, 0.608189),
+    "Ragdoll_Bip Spine1": (1.49066, 0.238506, 0.238506),
+    "Ragdoll_Bip L Ankle": (0.393745, 0.393745, 0.393745),
+    "Ragdoll_Bip R Ankle": (0.393745, 0.393745, 0.393745),
+    "Ragdoll_Bip Spine2": (1.49066, 0.238506, 0.238506),
+    "Ragdoll_Bip R Foot": (0.363, 0.138001, 0.363),
+    "Ragdoll_Bip L Foot": (0.363, 0.138001, 0.363),
+    "Ragdoll_Bip L Clavicle": (0.573319, 0.573319, 0.573319),
+    "Ragdoll_Bip Neck": (0.404149, 0.404149, 0.404149),
+    "Ragdoll_Bip R Clavicle": (0.573319, 0.573319, 0.573319),
+    "Ragdoll_Bip L UpperArm": (0.266633, 0.30577, 0.30577),
+    "Ragdoll_Bip L Toe0": (0.013767, 0.030745, 0.030745),
+    "Ragdoll_Bip Head": (0.057751, 3.37344, 0.538865),
+    "Ragdoll_Bip R Toe0": (0.013767, 0.030745, 0.030745),
+    "Ragdoll_Bip R UpperArm": (0.266591, 0.30577, 0.30577),
+    "Ragdoll_Bip L Forearm": (0.156196, 0.175724, 0.177755),
+    "Ragdoll_Bip R Forearm": (0.156206, 0.175722, 0.177727),
+    "Ragdoll_Bip L Wrist": (0.156196, 0.156196, 0.156196),
+    "Ragdoll_Bip R Wrist": (0.156206, 0.156206, 0.156206),
+    "Ragdoll_Bip L Hand": (0.078349, 0.156196, 0.144904),
+    "Ragdoll_Bip R Hand": (0.078357, 0.156206, 0.144908),
+}
 
 
 class Packfile:
@@ -114,7 +152,8 @@ def body_record(pack: Packfile, at: int) -> dict:
     return {
         "bone": bone_name(pack.text(at + 120)),
         "mass": round(1.0 / inverse[3], 4),
-        "inertia": [round(1.0 / inverse[axis], 6) for axis in (0, 2, 1)],  # a diagonal has no sign
+        "inertia": [RUNNING_INERTIA[pack.text(at + 120)][axis] for axis in (0, 2, 1)],  # a diagonal has no sign
+        "file_inertia": [round(1.0 / inverse[axis], 6) for axis in (0, 2, 1)],
         "friction": round(pack.floats(at + 0x90, 1)[0], 4),
         "restitution": round(pack.floats(at + 0x94, 1)[0], 4),
         "capsules": [to_godot(tuple(c[0:3])) + to_godot(tuple(c[3:6])) + [round(c[6], 5)] for c in capsules],

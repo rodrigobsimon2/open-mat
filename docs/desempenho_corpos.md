@@ -1015,3 +1015,52 @@ trilhas para 27 corpos). Ficamos mais perto em cm e sobrepomos mais (13,1
 contra 9,3). A raiz é presa com mais força que a do original (3,0/5,9 cm de
 deriva lá).
 
+
+### Oitava passada (06/12/2026, noite): torção das mãos — inércia em execução e punho
+
+Operador, no Windows: "melhorou mas percebi torções nas mãos".
+
+**Observado no original** (session3, alvo `+0xfc`, 768 membros; 14 dumps):
+- Ordem do buffer conferida por comprimentos (Forearm→Wrist→Hand 13,2 + 13,2 cm).
+- O punho (Wrist) é dobradiça pura em torno do antebraço e carrega **100 %**
+  do rolamento da mão (mão × punho: no máximo 0,9° de torção); tornozelo idem.
+- Nos corpos, mão × punho: torção 0,0 / 0,9–1,6° (mediana / p90), dobra
+  5–6 / 19–25°, até 97° contra um cone de 45° no arquivo: a torção é presa,
+  o cone não.
+- Mãos, punhos, pés e tornozelos **colidem** com o adversário (109 de 114
+  pares A–B penetrantes têm agente; os 5 sem agente levam o bit 30). Igual às
+  nossas camadas: nada mudou aí.
+- Inércia dos corpos em execução (`+0x1a0`) é 2–140× a do arquivo: mão 10×,
+  punho 19–71×, antebraço 10–37×, raiz 20000×.
+
+**Nosso, antes:** alvo do punho com 0 % do rolamento (mão torcida 43/61°
+contra ele já no alvo); com os tensores do arquivo, o contato girava a mão 11°.
+
+**Mudanças:** `RUNNING_INERTIA` em `tools/export_ragdoll.py` (JSON regenerado;
+`file_inertia` preservado); `TwistBones.BODY_SHARE = 1.0` para
+ForeTwist/CalfTwist, rolados antes do passo do ragdoll; junta da mão com
+torção travada e balanço livre (efeito marginal, mantida por fidelidade).
+
+| mediana/p90 | parado antes | parado depois | transição antes | transição depois |
+|---|---|---|---|---|
+| mão | 2,1/4,3 cm 11,9/27,4° | 2,3/4,6 5,7/17,6° | 2,1/5,5 16,5/73,4° | 2,5/6,9 8,6/27,3° |
+| antebraço | 1,6/3,9 4,6/14,9° | 1,9/4,2 3,1/9,4° | 1,7/4,6 4,7/19,9° | 2,0/5,7 3,5/12,3° |
+| pé | 6,3/17,5° | 2,3/9,6° | 6,4/26,1° | 2,5/12,4° |
+| tronco | 4,5/15,6° | 2,8/9,9° | 4,6/15,5° | 2,6/10,3° |
+| cabeça | 4,5/16,3° | 1,6/9,9° | 5,3/18,7° | 1,6/9,7° |
+| sobreposição dos corpos | 13,1/25,0 cm | 13,9/26,5 | 4,5/16,5 | 4,4/17,2 |
+
+**Lacunas:** mão 5,7° contra 3,9°; sobreposição 13,9 contra 9,3 cm (subiu
+0,8); cedemos menos em posição (0,3–2,3 cm contra 0,5–4,4). O código que
+calcula a inércia em execução não foi lido (inferência: fator do Havok ou
+ajuste do jogo). Próximo teste: folga de penetração e Baumgarte do Jolt,
+rejeitados antes sob a inércia errada. A mudança do punho também altera o
+skinning de antebraço e panturrilha em pé. Validação visual pendente.
+
+### Gráficos, primeiro lote (06/12/2026)
+
+Comparação e propostas em `analysis/graphics_gap/README.md`. Só no bowl:
+luz principal inclinada ~25° (sombra visível), preenchimentos baixos
+frio/quente, ambiente quente, saturação 1,1, pele mais brilhante e com mais
+relevo. GPU 10,1 → 10,7 ms (Iris Xe, montada, variantes intercaladas).
+Validação visual pendente.

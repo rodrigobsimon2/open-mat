@@ -1,3 +1,23 @@
+# Checkpoint de 06/12/2026 (noite) — ler primeiro
+
+Operador depois do teste com o segundo bloco do ragdoll: "melhorou mas
+percebi torções nas mãos, e os gráficos ainda parecem de PS2".
+- **Mãos:** causa medida (inércia em execução 2–140× a do arquivo; punho
+  carrega 100 % do rolamento da mão). Corrigido: mão 11,9°/27° → 5,7°/18°
+  parado, 16,5°/73° → 8,6°/27° em transição (original 3,9°/20°). Detalhe em
+  `docs/desempenho_corpos.md`, oitava passada. Não visto no Windows.
+- **Gráficos:** primeiro lote só no bowl (luz inclinada com sombra,
+  preenchimentos baixos, pele); propostas e decisões pendentes em
+  `analysis/graphics_gap/README.md`. Não visto pelo operador.
+- **Aberto no ragdoll:** sobreposição 13,9 contra 9,3 cm (testar folga de
+  penetração/Baumgarte do Jolt sob a inércia nova); ler o código que calcula
+  a inércia em execução.
+- **Fila que resta:** posições/transições (cruzar as 36 de
+  `analysis/original_action_list/positions.json` com o grafo), fluidez,
+  conteúdo gráfico (uniformes com arte, cabelo, ginásio claro), receita de
+  luz nas outras arenas.
+- Nada commitado desde `38d6bea`.
+
 # Fila do operador depois do teste de 06/12/2026 (tarde)
 
 Teste no Windows com os ossos seguindo os corpos: **"não percebi

@@ -256,7 +256,7 @@ func _physics_process(delta: float) -> void:
 			limb_contact.apply(fighter_a, fighter_b, delta)
 		if engaged:
 			RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
-		RagdollBodies.set_twist([fighter_a, fighter_b], true)
+		RagdollBodies.set_twist([fighter_a, fighter_b], true, engaged)
 		if ceremony != null and not in_intro:
 			ceremony.record()
 	if not in_intro:

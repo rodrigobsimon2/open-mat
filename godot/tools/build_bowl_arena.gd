@@ -40,15 +40,34 @@ const CANVAS_WEAVE_STRENGTH: float = 0.45
 const CANVAS_WEAVE_PER_M: float = 3.0
 ## Lighting (prototype values tuned against original frames; the original
 ## per-stage light values are not decoded).
-const AMBIENT_COLOR: Color = Color("#aab6d6")
+## Neutral-warm since 06/12/2026: the shadow side of the skin in the original
+## captures is warm brown, not blue (analysis/graphics_gap/README.md, item 2).
+const AMBIENT_COLOR: Color = Color("#d6cdc8")
 const AMBIENT_ENERGY: float = 0.3
 const KEY_HEIGHT_M: float = 9.0
 ## A tighter cone with a soft edge pools the light on the centre and lets the
 ## ramps fall off, as on the original canvas (brighter centre, darker edges).
 const KEY_ANGLE_DEG: float = 40.0
 const KEY_ANGLE_ATTENUATION: float = 1.6
-const KEY_ENERGY: float = 2.6
-const FILL_ENERGY: float = 0.8
+const KEY_ENERGY: float = 3.0
+## The key sits off the vertical (about 25 degrees): straight overhead, the
+## fighters' shadows fell under their own bodies and nothing tied them to the
+## mat; the original shows a soft shadow beside the bodies in every capture
+## (analysis/graphics_gap/README.md, item 1). Costs about 0.6 ms of GPU on the
+## operator's Iris Xe (10.1 -> 10.7 ms, interleaved, 06/12/2026).
+const KEY_OFFSET_M: Vector3 = Vector3(3.2, 0.0, 2.6)
+const KEY_SHADOW_BLUR: float = 1.2
+## Two low shadowless lights instead of two overhead fills: a cool kicker
+## opposite the key and a weak warm fill from the front, so faces and torsos
+## are lit from the side (item 2). Same light count, no measurable cost.
+const KICKER_POSITION_M: Vector3 = Vector3(-5.5, 3.2, -4.5)
+const KICKER_ENERGY: float = 1.8
+const KICKER_COLOR: Color = Color("#dfe8ff")
+const FRONT_FILL_POSITION_M: Vector3 = Vector3(-4.5, 3.0, 5.0)
+const FRONT_FILL_ENERGY: float = 0.9
+const FRONT_FILL_COLOR: Color = Color("#ffe9d6")
+## The original's colours are fuller than ours were (red mat print, skin).
+const SATURATION: float = 1.1
 const SEAT_COLUMNS: int = 5
 const SEAT_ROWS: int = 3
 const SEAT_SPACING_M: float = 0.78
@@ -551,6 +570,7 @@ func _build_environment() -> void:
 	environment.glow_hdr_threshold = 1.0
 	environment.adjustment_enabled = true
 	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = SATURATION
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = environment
 	world.name = "Ambiente"
@@ -571,30 +591,33 @@ func _build_key_light() -> void:
 	key.spot_angle_attenuation = KEY_ANGLE_ATTENUATION
 	key.spot_attenuation = 0.5
 	key.shadow_enabled = true
-	key.shadow_blur = 2.0
+	key.shadow_blur = KEY_SHADOW_BLUR
 	# No light size: it turns on the penumbra search (PCSS), the costliest part of
 	# the frame on the operator's integrated GPU (29/11/2026); the blur softens.
 	key.light_size = 0.0
 	key.shadow_bias = 0.04
-	_place(key, _root, "LuzPrincipal", Vector3(0.0, KEY_HEIGHT_M, 0.0))
-	key.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	var at: Vector3 = KEY_OFFSET_M + Vector3(0.0, KEY_HEIGHT_M, 0.0)
+	_place(key, _root, "LuzPrincipal", at)
+	key.basis = Basis.looking_at(-at, Vector3.UP)
 
 
 func _build_fill_lights() -> void:
-	## Four weak shadowless fills (the original skin shader takes four point
-	## lights: g_f4PointLghPos/Col); they keep the shadow side readable.
-	## Only two of them are placed, on opposite corners and twice as strong:
-	## the twelve point lights of the venue cost 3.4 of 14.1 ms per frame on the
-	## operator's integrated GPU (29/11/2026).
+	## Two shadowless point lights (the original skin shader takes four:
+	## g_f4PointLghPos/Col); the twelve of the first venue cost 3.4 of 14.1 ms
+	## per frame on the operator's integrated GPU (29/11/2026). The node names
+	## are kept from the overhead fills they replaced (06/12/2026).
 	var k: float = BowlGeometry.STUDIO_SCALE
-	for index: int in [0, 3]:
-		var light: OmniLight3D = OmniLight3D.new()
-		light.light_color = Color("#dfe8ff")
-		light.light_energy = FILL_ENERGY * 2.0
-		light.omni_range = 10.2 * k
-		_place(
-			light,
-			_root,
-			"LuzTatame" + str(index),
-			Vector3(-3.0 if index % 2 == 0 else 3.0, 5.0, -2.0 if index < 2 else 2.0) * k
-		)
+	_fill_light("LuzTatame0", KICKER_POSITION_M, KICKER_ENERGY, KICKER_COLOR, 10.2 * k)
+	_fill_light(
+		"LuzTatame3", FRONT_FILL_POSITION_M, FRONT_FILL_ENERGY, FRONT_FILL_COLOR, 10.2 * k
+	)
+
+
+func _fill_light(
+	node_name: String, at: Vector3, energy: float, color: Color, range_m: float
+) -> void:
+	var light: OmniLight3D = OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = range_m
+	_place(light, _root, node_name, at)

@@ -7,8 +7,28 @@ extends RefCounted
 ##   var body: RigidBody3D = RagdollAssembly.make_body(record, 1.0, 1 << 10, 1 << 11)
 ##   RagdollAssembly.join(holder, body, parent_body, record["joint"], 1.0)
 
+## Parts (RagdollShapes.PART_BONES) whose socket keeps the file's twist limit
+## [0, 0]: the hands, on the wrist bodies. Measured on the running original
+## (session3, 06/12/2026, 424 hands in contact, bodies against target +0xfc):
+## the hand never turns about the forearm against its wrist body (median 0.0,
+## p90 0.9-1.6 degrees) while it bends 5-6 / 19-25 degrees away from the target
+## and up to 97 degrees in all (file cone: 45): the twist limit holds, the cone
+## does not, and the roll goes through the wrist's hinge. Here, after: 0.1 /
+## 0.5 degrees. With the running game's inertia (ragdoll_bodies.json) the lock
+## moves the tracking table little: hand, transitions, 9.5 / 30 -> 8.6 / 27
+## degrees, forearm 3.3 / 11.5 -> 3.5 / 12.3; the 31 holds within 0.5.
+## The clavicles also have [0, 0] in the file but the original's own target
+## twists them by up to 14 degrees and its bodies follow: not locked.
+const TWIST_LOCKED_PARTS: PackedInt32Array = [21, 22]
+
+
 static func make_body(record: Dictionary, scale: float, layer: int, mask: int) -> RigidBody3D:
-	## A body with the file's mass, inertia, friction and capsules.
+	## A body with the file's mass, friction and capsules and the inertia the
+	## running game gives it (record["inertia"], tools/export_ragdoll.py
+	## RUNNING_INERTIA: 2 to 140 times the file's). Measured 06/12/2026 against
+	## the file's tensors, 31 holds, hand median / p90: 11.9 / 27 -> 5.7 / 18
+	## degrees (original 3.9 / 20), 2.1 / 4.3 -> 2.3 / 4.6 cm; every group turns
+	## less; bodies' overlap 13.1 -> 13.9 cm, as drawn 14.8 -> 14.4.
 	var body: RigidBody3D = RigidBody3D.new()
 	body.name = str(record["bone"]).replace(" ", "_")
 	body.mass = float(record["mass"])
@@ -75,13 +95,25 @@ static func join(holder: Node, child: RigidBody3D, parent: RigidBody3D, record: 
 	# The limits are measured from the pose in which both frames coincide.
 	child.global_transform = anchor * Transform3D(frame(record["frame_in_child"]).inverse(), Vector3.ZERO)
 	var hinged: bool = record["kind"] == "hinge"
-	var joint: Joint3D = hinge(record) if hinged else PinJoint3D.new()
+	var joint: Joint3D = hinge(record) if hinged else socket(int(child.get_meta("part", -1)))
 	holder.add_child(joint)
 	# A hinge turns about its own Z; the file's axis is the frame's first column.
 	var turned: Basis = Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT) if hinged else Basis.IDENTITY
 	joint.global_transform = anchor * Transform3D(turned, Vector3.ZERO)
 	joint.node_a = joint.get_path_to(parent)
 	joint.node_b = joint.get_path_to(child)
+	return joint
+
+
+static func socket(part: int) -> Joint3D:
+	## The joint of a ragdoll constraint: a ball socket, or for
+	## TWIST_LOCKED_PARTS one that bends freely and does not turn about its own
+	## X, the file frame's twist axis. Example: socket(21) is a ConeTwistJoint3D.
+	if part not in TWIST_LOCKED_PARTS:
+		return PinJoint3D.new()
+	var joint: ConeTwistJoint3D = ConeTwistJoint3D.new()
+	joint.set_param(ConeTwistJoint3D.PARAM_SWING_SPAN, PI)
+	joint.set_param(ConeTwistJoint3D.PARAM_TWIST_SPAN, 0.0)
 	return joint
 
 

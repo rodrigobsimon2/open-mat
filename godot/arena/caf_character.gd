@@ -13,6 +13,8 @@ extends RefCounted
 ## keep the model's own materials.
 ## Example: CafCharacter.dress(rig, "referee_ufc", {"shirt": Color.BLACK})
 
+## 0.45 since 06/12/2026: the original skin shows a broad highlight on shoulders,
+## back and thighs (analysis/graphics_gap/README.md, item 3).
 const CAF_SKIN_ROUGHNESS: float = 0.6
 const ROOT: String = "res://assets/caf/characters/"
 const SKIN_TONE: Color = Color(0.76, 0.57, 0.45)
@@ -32,8 +34,9 @@ const EXTRA_META: StringName = &"caf_extra_source"
 ## Covers a fighter in any pose (standing, scrambles, ground) in rig space.
 const BODY_AABB: AABB = AABB(Vector3(-1.6, -0.4, -1.6), Vector3(3.2, 2.8, 3.2))
 const OFFICIAL_LEG_ROUGHNESS: float = 0.85
-const CLOTH_NORMAL_SCALE: float = 0.15
-const SKIN_NORMAL_SCALE: float = 0.2
+## 0.3 since 06/12/2026 (item 3); at 0.75 the skin relief reads as veins.
+const CLOTH_NORMAL_SCALE: float = 0.3
+const SKIN_NORMAL_SCALE: float = 0.3
 
 
 static func base_path(character: String) -> String:
