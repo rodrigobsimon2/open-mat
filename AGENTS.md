@@ -395,14 +395,12 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   ("Ragdoll_Bip …"), rotação `+0xf0`, posição `+0x120`, inércia `+0x1a0`.
   Coleta: `XENIA_DIR=<pasta> XENIA_PROC=ufc3 python3 -m
   tools.xenia.sample_fighters <saída> <segundos>`.
-- **Dirigir o original** (autorizado pelo operador em 06/12/2026): ViGEmBus
-  1.22.0; `tools/xenia/pad.ps1` cria um controle virtual que executa passos de
-  `C:\Users\rodrigosimon\vigem\pad_cmd.txt`; `tools/xenia/act.sh "<passos>"
-  [espera] [png]`; `shot.ps1` fotografa a janela. O jogo só lê o controle com
-  a janela em foco (`focus.ps1`), e o DualSense do operador precisa estar
-  desligado. Caminho até o treino: Start → A → A → ↑↑ Tutorial → Practice →
-  A×5. A pausa do free practice tem Action List, Position Table e Position
-  Change.
+- **Quem joga o original é o operador**, com o DualSense; eu só leio a
+  memória. Não dirigir o jogo por controle virtual (ViGEm, `pad.ps1`,
+  `act.sh`): já deu errado e o operador vetou em 06/12/2026. A pausa do free
+  practice tem Action List, Position Table e Position Change (põe os dois em
+  qualquer posição). O clipe tocado se identifica pela pose capturada contra a
+  biblioteca de clipes decodificados.
 
 ## Coding guide
 
