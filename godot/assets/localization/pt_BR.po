@@ -3069,3 +3069,21 @@ msgstr "Anaconda"
 
 msgid "Arm-in guillotine"
 msgstr "Guilhotina com braço"
+
+msgid "Pummel Inside -> Over-Under"
+msgstr "Esgrime por dentro → clinch over-under"
+
+msgid "Advance from North-South -> Low Mount"
+msgstr "Avance do norte-sul → montada baixa"
+
+msgid "Open the Guard -> Half Guard, Head Controlled"
+msgstr "Abra a guarda → meia-guarda com controle da cabeça"
+
+msgid "Release One Grip -> Single Collar Tie"
+msgstr "Solte uma pegada → gravata simples"
+
+msgid "From the single collar tie, step across for the outside reap."
+msgstr "Da gravata simples, dê um passo cruzado para a rasteira por fora."
+
+msgid "Reap the outside leg (osoto gari)."
+msgstr "Varra a perna por fora (osoto gari)."

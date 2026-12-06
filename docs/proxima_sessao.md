@@ -1,3 +1,157 @@
+# Onde paramos (06/12/2026, tarde) — ler primeiro
+
+Operador: jogabilidade 4/10; atravessamento e travas que não fecham em todas
+as posições; quer o resultado do original e aceita trocar qualquer abordagem.
+
+**Fatos medidos no original rodando** (detalhe em `docs/desempenho_corpos.md`,
+quarta e quinta passadas): clipes e decodificador certos; sem IK separado
+(pose do núcleo = alvo do ragdoll); o alvo se atravessa (45 cm) e o ragdoll
+com colisão entre lutadores reduz a 9 cm, ficando a 3–4 cm / 5–7° do alvo;
+gravidade −9,81 no mundo Havok.
+
+**Estado do protótipo:** ragdoll com dobradiças do arquivo, rótulas no resto
+(cones removidos hoje: contradiziam a medição), raiz por keyframe, 5 quadros
+de snap por técnica, alívio, atrito 0. Sobreposição 467 cm contra 1.524 dos
+clipes (razão 0,31; original 0,21). Suíte de corpo passa; nada validado no
+Windows desde a troca; nada commitado.
+
+**Próximos passos, em ordem:**
+1. Tirar o IK das pegadas (`LimbDepenetration.hold_grips`): o original não
+   tem essa etapa e ela aumenta a sobreposição (1.524 → 1.771). Medir com e
+   sem (a ferramenta `measure_body_overlap.gd` aplica o IK por conta própria,
+   linha 57: parametrizar).
+2. Gravidade e chão nos corpos; atrito lido do `sys/ragd`.
+3. Medir no protótipo a mesma tabela do original (desvio por grupo de corpo
+   contra o alvo) e calibrar o Jolt até bater: 3–4 cm, 5–7°, razão 0,21.
+4. Só depois: grafo de posições (aperto com RS, raspagens, desfechos de
+   finalização) com a captura dirigida no original.
+- `analysis/original_action_list/`: transcrição parcial dos menus do original
+  (posições de chão do Position Change); utilidade secundária.
+
+# Original jogável e legível: versão nativa (06/12/2026, manhã)
+
+- **`360recomper/UFC3ReX` v1.2.2** (recompilação estática do jogo, não
+  emulação; zip sha256 `0de06225…476e56`) em
+  `C:\Users\rodrigosimon\UFC3-Recomp\UFC3-Recomp-v1.2.2`. Roda em velocidade
+  cheia na máquina do operador. Memória do jogo no mesmo lugar do Xenia
+  (hóspede + `0x100000000`, processo `ufc3.exe`).
+- Captura: `XENIA_DIR=<pasta> XENIA_PROC=ufc3 python3 -m
+  tools.xenia.sample_fighters analysis/motion_assets/xenia_runtime/session3 570`
+  (alvo do ragdoll, corpos, esforço e filtros a cada ~5 s + retratos da
+  memória com os lutadores engajados). `session3` tem 10 min de free practice.
+- **Observado pelo operador jogando o original** (a conferir com dados):
+  segurar RS → ou ← fecha o cadeado da guarda fechada e da meia guarda, e dá
+  mão com mão nas posições de domínio; raspagens de meia guarda; single leg
+  sem grade; toda finalização que falha termina em reposição de guarda,
+  inversão ou raspagem do oponente; nenhum atravessamento nem giro.
+  Avaliação dele: o protótipo está "muito longe" disso.
+- **Eu dirijo o jogo** (autorizado pelo operador em 06/12): driver ViGEmBus
+  1.22.0 instalado; `tools/xenia/pad.ps1` cria um controle de Xbox virtual e
+  executa passos escritos em `C:\Users\rodrigosimon\vigem\pad_cmd.txt`
+  (formato no cabeçalho do script; cliente .NET em `vigem\client`);
+  `tools/xenia/shot.ps1` salva um PNG só da janela do jogo (PrintWindow).
+  **Funciona (06/12, confirmado sozinho até o free practice):** iniciar o
+  alimentador (`powershell -File pad.ps1 -Dll …\Nefarius.ViGEm.Client.dll
+  -Commands …\pad_cmd.txt`), abrir `ufc3.exe`, e usar
+  `tools/xenia/act.sh "<passos>" [espera] [png]`. Armadilhas: o jogo só lê o
+  controle com a janela em foco (`focus.ps1`, toque de ALT antes); o DualSense
+  do operador precisa estar desligado (vira jogador 2 e mistura entradas); na
+  biblioteca os métodos são `SetButtonState`/`SetAxisValue`/`SetSliderValue`
+  da interface `IXbox360Controller` e nada sai sem `SubmitReport`. Caminho:
+  Start → A → A → menu principal, ↑↑ = Tutorial → Practice → A×5 (padrões).
+  Pausa do free practice: **Action List** (comandos por posição, "1/86"),
+  **Position Table**, **Position Change** (põe os dois em qualquer posição). Com o coletor de memória fecha o ciclo
+  comando → tela → poses sem o operador jogar.
+- **Próximo:** terminar a análise alvo × ragdoll de `session3`; depois
+  registrar, com o jogo rodando, qual ação/clipe cada comando dispara
+  (despacho `0x82e74ee0`) para montar a lista do que falta no protótipo.
+
+# Referência em execução: Xenia (06/12/2026)
+
+O operador vê atravessamento e travas que não fecham em todas as posições.
+Medições e hipóteses em `docs/desempenho_corpos.md` ("Terceira passada"): os
+clipes crus não encaixam sozinhos; falta saber se é decodificação ou se o
+original fecha tudo em execução.
+
+- **Xenia Canary** (`02d2cb5`, sha256 do zip `1adbb2c1…`) em
+  `C:\Users\rodrigosimon\xenia-canary` (portátil) abre a ISO e chega à luta
+  na Iris Xe, muito lento mas jogável.
+- Memória do jogo: endereço do hóspede + `0x100000000` no processo
+  `xenia_canary.exe`. `tools/xenia/dump.ps1 -Ranges "82000000:40,…" -Out f`
+  lê faixas; `scan.ps1` copia as páginas existentes de um intervalo (o heap
+  físico fica em `0xA0000000–0xC0000000`).
+- **Observado em execução:** `0x8333a0dc` = 1 (a chave global do ragdoll).
+  Corpos `hkpRigidBody` achados pelo ponteiro de nome em `+120`
+  ("Ragdoll_Bip …"), rotação em `+0xf0`, posição em `+0x120`, como no arquivo.
+- **Capturado (06/12, 00:09–00:15):** 5 min do free practice do original,
+  corpos dos dois lutadores ~1 vez por segundo
+  (`analysis/motion_assets/xenia_runtime/poses.jsonl`, coletor
+  `python3 -m tools.xenia.sample_ragdolls`, análise `overlap_of_capture.py`).
+  O operador confirmou a leitura (clinch em pé, terceiro corpo = árbitro).
+  Com as cápsulas do `sys/ragd`, **sem isenções**: sobreposição somada
+  mediana 12,7 cm, p90 25 cm; par mais fundo mediana 3,8 cm, máx. 10 cm,
+  quase sempre mão sobre tronco/cabeça. Mãos do mesmo lutador chegam a
+  6–10 cm (origens dos corpos, ou seja, mãos fechadas). Deitado, a origem da
+  pelve fica a 0,10 m do chão. Os nossos clipes crus dão 44–108 cm por
+  posição e pegadas próprias abertas a 18–24 cm: **o que o original mostra
+  não é o que nós mostramos.** Falta separar decodificação de correção em
+  execução: ler também a pose-alvo (antes do ragdoll) no mesmo instante.
+- **Antes disso, não capturado:** nenhuma pose em luta. O primeiro retrato pegou só os
+  moldes em pose de repouso e o coletor por varredura completa era lento
+  demais (uma amostra em minutos); o emulador foi fechado antes.
+- **Próximo passo:** abrir o Xenia, achar os corpos uma vez durante a luta e
+  depois ler só esses endereços (milissegundos) enquanto o operador joga uma
+  luta; comparar com os nossos clipes osso a osso; achar também as matrizes de
+  osso mostradas. Plano B: executar a rotina de amostragem do jogo isolada.
+- O ragdoll simulado continua ligado no protótipo e desfaz pegadas que o IK
+  fecha; decidir depois da captura se fica.
+
+# Ragdoll do original simulado (05/12/2026, segunda parte)
+
+Pedido do operador: acabar com o atravessamento, "quero que seja o original".
+
+- O original mostra um ragdoll Havok dinâmico que persegue o clipe e colide
+  com o do outro lutador. Agora o protótipo faz o mesmo sobre o Jolt:
+  `RagdollBodies` + `RagdollShapes`, dados de `sys/ragd`
+  (`tools/export_ragdoll.py`). Evidência, fórmula, números e lacunas em
+  `docs/desempenho_corpos.md` ("Décima segunda rodada").
+- Corrigido: grupos de isenção 253/254 com braços e pernas trocados.
+- Removidos `TrunkContact`, `SegmentContact` e os empurrões calibrados.
+- Medição: `godot --headless --path godot -s tools/measure_body_overlap.gd`.
+- **Pendente:** validação visual no Windows (nada foi visto rodando); limites
+  angulares das juntas; alívio `0x82be4080`; condição `0x82b97648`;
+  autocolisão e gravidade; `CafPhysique.contact_scales` ficou sem uso.
+- Armadilha do Godot 4.7.2: constante `Array[PackedInt32Array]` devolveu lixo
+  ao ser lida (ver `ContactPairs.GROUP_PARTS`).
+
+# Conexões, lados e encadeamento revisados (05/12/2026)
+
+Pedido do operador: conexões mais fluidas, sem parar no idle entre uma técnica
+e outra; espelhamento coerente; passagens de guarda e posições sem saída.
+
+- **Encadeamento:** o original libera o lutador no evento `0xf4` do clipe,
+  antes do fim. `ChainWindow` usa esse quadro: um comando guardado durante a
+  transição começa ali. Evidência e lacunas em `docs/grappling.md` ("Árvore de
+  decisão e janela de encadeamento"); recorte `chain_window_probe`.
+- **Lados:** pares espelhados em RS → / RS ←; as setas trocam quando a posição
+  está espelhada. `docs/controles.md`.
+- **Passagens:** as rotas originais de quem está por cima de uma guarda agora
+  aparecem como "Pass the Guard -> …", para os dois lados.
+- **Grafo:** `godot --headless --path godot -s tools/dump_position_graph.gd`
+  lista posição, papel, entrada, clipe, destino e lado.
+- **Conferido:** as rotas curadas batem com o lado e o papel medidos em
+  `original_routes.json`. O catálogo do original (sem grade e sem golpes) não
+  tem aresta `_00` de chão que falte no jogo.
+- **Posições com poucas saídas são assim no original:** S-mount por cima (só
+  volta à montada), borboleta por baixo (só fecha a guarda), costas em pé por
+  baixo (só gira para a dupla esgrima), costas por cima (só solta para a
+  tartaruga, um clipe por lado). Dar mais saídas a elas é design próprio.
+- **Ficam de fora:** `MC103` (em pé → costas em pé), `MD100` (em pé → 100 kg)
+  e `MC102` (guilhotina em pé) começam com os dois já agarrados e precisam de
+  entrada solo; as contra-quedas de clinch são resposta do defensor.
+- **Falta validar no Windows:** a emenda no `0xf4` (mistura de 16 quadros a
+  partir da pose do corte) e as setas trocadas na posição espelhada.
+
 # Aulas e HUD do tutorial refeitos (05/12/2026)
 
 - **Aulas:**

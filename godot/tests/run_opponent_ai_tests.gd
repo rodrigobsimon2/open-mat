@@ -295,7 +295,7 @@ func _test_red_submission_and_escape() -> void:
 	)
 	_arena._trigger_action("escape")
 	_expect(not _arena.is_transitioning, "player escape button does nothing in red's hold")
-	_arena._trigger_action("escape", Vector2.ZERO, true)
+	_arena._trigger_action("escape", true)
 	_expect(
 		_arena.is_transitioning and _arena.active_clip == "LC070_00",
 		"contest escape releases red's hold"

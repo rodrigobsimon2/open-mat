@@ -6,26 +6,25 @@ extends RefCounted
 ## escape of a hold. Split from grappling_arena.gd (05/12/2026).
 
 
-static func trigger(arena: GrapplingArena, slot: String, direction: Vector2 = Vector2.ZERO, by_red: bool = false) -> void:
+static func trigger(arena: GrapplingArena, slot: String, by_red: bool = false) -> void:
 	if arena.is_transitioning or arena.bout_finished:
 		return
 	var cur: String = arena.state_machine.current_state
 	var table: Dictionary = arena.routes_for_red(cur) if by_red else arena.routes_for(cur)
 	if not table.has(slot):
 		return
-	perform(arena, slot, table[slot], direction, by_red)
+	perform(arena, slot, table[slot], by_red)
 
 
-static func perform(
-	arena: GrapplingArena, slot: String, entry: Dictionary, direction: Vector2, by_red: bool
-) -> void:
+static func perform(arena: GrapplingArena, slot: String, entry: Dictionary, by_red: bool) -> void:
 	## Plays one route entry for either fighter; trigger() looks it up by slot.
 	var cur: String = arena.state_machine.current_state
 	if cur == "NEUTRAL" and not ArenaControls.explain_range(arena, slot, entry):
 		return
 	var previous_side: int = arena.turtle_side.side
-	var clip: String = arena.turtle_side.select_clip(cur, slot, direction, str(entry.get("clip", "")))
-	arena.turtle_side.side *= int(entry.get("side", entry.get("side_rel", 1)))  # end side relative to the start
+	var clip: String = arena.turtle_side.select_clip(
+		str(entry.get("clip", "")), int(entry.get("clip_side", 1)), ControlScheme.end_side(entry)
+	)
 	var tag: String = RouteTags.tag_of(cur, entry, arena.actor_track(by_red))
 	if not _route_allowed(arena, entry, clip, by_red) or not _pay_route(arena, slot, clip, tag, by_red):
 		arena.turtle_side.side = previous_side
@@ -38,7 +37,7 @@ static func perform(
 		arena.bout_stats.completed(1 if by_red else 0, tag, cur)
 		arena._enter_idle_state(next_st)
 		return
-	_start_transition(arena, slot, entry, clip, tag, by_red)
+	_start_transition(arena, slot, entry, clip, tag, by_red, previous_side)
 
 
 static func _route_allowed(arena: GrapplingArena, entry: Dictionary, clip: String, by_red: bool) -> bool:
@@ -100,7 +99,7 @@ static func _carry_submission(arena: GrapplingArena, slot: String, next_st: Stri
 
 static func _start_transition(
 	arena: GrapplingArena,
-	slot: String, entry: Dictionary, clip: String, tag: String, by_red: bool
+	slot: String, entry: Dictionary, clip: String, tag: String, by_red: bool, previous_side: int
 ) -> void:
 	var cur: String = arena.state_machine.current_state
 	var next_st: String = str(entry.get("next", cur))
@@ -121,8 +120,9 @@ static func _start_transition(
 	arena._chain_after = clip
 	arena._chain_clip = str(entry.get("finish", ""))
 	arena.pending_route = {
-		"clip": str(entry.get("clip", "")),
-		"side_rel": int(entry.get("side", entry.get("side_rel", 1))),
+		"clip": clip.trim_prefix(MirrorBaker.PREFIX),
+		"start_side": previous_side,
+		"clip_side": -1 if clip.begins_with(MirrorBaker.PREFIX) else 1,
 		"actor_track": arena.actor_track(by_red),
 	}
 	if cur == "NEUTRAL":
@@ -238,9 +238,9 @@ static func defender_escapes(arena: GrapplingArena) -> void:
 	var state: String = arena.state_machine.current_state
 	var counter: Dictionary = OriginalRoutes.counter(state, arena.actor_track(defender_red))
 	if not counter.is_empty():
-		perform(arena, OriginalRoutes.COUNTER_SLOT, counter, Vector2.ZERO, defender_red)
+		perform(arena, OriginalRoutes.COUNTER_SLOT, counter, defender_red)
 	if not arena.is_transitioning:
-		trigger(arena, "escape", Vector2.ZERO, arena.submission_by_red)
+		trigger(arena, "escape", arena.submission_by_red)
 
 
 static func advance_submission(arena: GrapplingArena, delta: float) -> void:

@@ -46,16 +46,16 @@ func _expect(condition: bool, message: String) -> void:
 
 func _test_selection() -> void:
 	var selection: TurtleSide = TurtleSide.new()
-	_expect(selection.select_clip("GROUND_BACKMOUNTNORMAL", "minor", Vector2.LEFT, "HM200_00") == "HM201_00", "left RS uses native left release")
+	_expect(selection.select_clip("HM201_00", 1, -1) == "HM201_00", "the left release is the native HM201")
 	_expect(selection.idle_for("GROUND_BACKSIDECTRL", "HT000_00") == "mirror/HT000_00", "left turtle idle persists")
-	_expect(selection.select_clip("GROUND_BACKSIDECTRL", "escape", Vector2.ZERO, "HT200_00") == "mirror/HT200_00", "headlock entry keeps left side")
+	_expect(selection.select_clip("HT200_00") == "mirror/HT200_00", "headlock entry keeps left side")
 	_expect(selection.idle_for("GROUND_SPRAWLNORMAL", "HR000_00") == "mirror/HR000_00", "headlock idle keeps side")
-	_expect(selection.select_clip("GROUND_SPRAWLNORMAL", "escape", Vector2.ZERO, "HT200_00") == "mirror/HT200_00", "reverse headlock return keeps side")
+	_expect(selection.select_clip("HT200_00") == "mirror/HT200_00", "reverse headlock return keeps side")
 	# Sides are relative since runtime mirroring: from the left (mirrored) back
 	# mount the right release is the mirror of HM200 and stays on the left.
-	_expect(selection.select_clip("GROUND_BACKMOUNTNORMAL", "minor", Vector2.RIGHT, "HM200_00") == "mirror/HM200_00", "right RS from mirrored back mount mirrors HM200")
+	_expect(selection.select_clip("HM200_00") == "mirror/HM200_00", "the right release from the mirrored back mount mirrors HM200")
 	_expect(selection.idle_for("GROUND_BACKSIDECTRL", "HT000_00") == "mirror/HT000_00", "side persists after mirrored release")
-	_expect(selection.select_clip("GROUND_BACKMOUNTNORMAL", "minor", Vector2.LEFT, "HM200_00") == "mirror/HM201_00", "left RS from mirrored back mount mirrors HM201")
+	_expect(selection.select_clip("HM201_00", 1, -1) == "mirror/HM201_00", "the left release from the mirrored back mount mirrors HM201")
 	_expect(selection.idle_for("GROUND_BACKSIDECTRL", "HT000_00") == "HT000_00", "two left releases return to the native side")
 	_expect(PairedMotionMirror.opposite_bone("Bip L Hand") == "Bip R Hand", "anatomical side swap")
 	_expect(PairedMotionMirror.opposite_bone("Bip Spine") == "Bip Spine", "central bones unchanged")
@@ -133,7 +133,7 @@ func _test_live_roundtrip() -> void:
 	for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
 		arena.reset_bout()
 		arena._enter_idle_state("GROUND_BACKMOUNTNORMAL")
-		arena._trigger_action("minor", direction)
+		arena._trigger_action("major" if direction.x < 0.0 else "minor")
 		_complete(arena)
 		_expect(arena.state_machine.current_state == "GROUND_BACKSIDECTRL", "hook release reaches turtle")
 		_check_live_side(arena, direction.x)
@@ -153,7 +153,7 @@ func _test_live_roundtrip() -> void:
 	arena.reset_bout()
 	arena._enter_idle_state("GROUND_BACKMOUNTNORMAL")
 	arena.state_machine.stamina_a.current = 0.0
-	arena._trigger_action("minor", Vector2.LEFT)
+	arena._trigger_action("major")
 	_expect(not arena.is_transitioning and arena.turtle_side.side == 1, "rejected effort does not commit new side")
 	arena.state_machine.stamina_a.current = 100.0
 	# MirrorBaker would rebuild a missing mirror, so drop its source too.
@@ -162,7 +162,7 @@ func _test_live_roundtrip() -> void:
 	for library: AnimationLibrary in libraries:
 		missing.append(library.get_animation("HT000_00_A"))
 		library.remove_animation("HT000_00_A")
-	arena._trigger_action("minor", Vector2.LEFT)
+	arena._trigger_action("major")
 	_expect(not arena.is_transitioning and arena.turtle_side.side == 1, "unavailable destination does not commit side")
 	for index: int in range(libraries.size()):
 		libraries[index].add_animation("HT000_00_A", missing[index])

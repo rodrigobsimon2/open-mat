@@ -355,7 +355,7 @@ func _test_standing_entries() -> void:
 		_arena.fighter_b.advance_pose(0.0)
 		_expect(absf(_arena._fighter_distance_m() - gap) < 0.12, "%s: the pair is already at the paired clip's distance (%.2f -> %.2f m)" % [case[1], gap, _arena._fighter_distance_m()])
 	_reset_position("NEUTRAL")
-	_arena._trigger_action("takedown", Vector2.ZERO, true)
+	_arena._trigger_action("takedown", true)
 	_expect(_arena.fighter_b.current_clip() == "40000_00_A" and _arena.fighter_a.current_clip() == StandingEntry.DEFENDER_IDLE, "Red shoots with the same entry")
 	TransitionDefense.defend(_arena)
 	_expect(not _arena.standing_entry.active() and _arena.active_clip == "MC101_00", "a sprawl interrupts the entry")
@@ -644,7 +644,7 @@ func _check_camera_contains_bodies(state: String) -> void:
 func _test_rejected_turtle_side() -> void:
 	_reset_position("GROUND_BACKMOUNTNORMAL")
 	_arena.state_machine.stamina_a.current = 0.0
-	_arena._trigger_action("minor", Vector2.LEFT)
+	_arena._trigger_action("major")
 	_expect(_arena.turtle_side.side == 1, "rejected left release cannot change persistent side")
 	_expect(not _arena.is_transitioning and _arena.fighter_a.current_clip() == "HM000_00_A", "rejected release preserves current pose")
 

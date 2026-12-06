@@ -31,8 +31,20 @@ pelos prompts na tela, pela lista Moves e pelos cartões do Learn to Play:
 | Reverter | R2 + RS (qualquer direção) | Primeira metade da janela de defesa, custo dobrado |
 | Conduzir a finalização | RS | Durante a disputa |
 
-- RS ↑ é sempre o movimento principal da posição (o curado); as outras direções
-  seguem a ordem fixa → ← ↓. L1 + RS é a segunda página, só onde a posição tem
+- **Lados (05/12/2026):** o mesmo movimento para cada lado fica em RS → e
+  RS ← da mesma página (ex.: guarda aberta por cima, RS → passa para um lado e
+  RS ← para o outro). → termina do lado em que a posição está, ← cruza. Com a
+  posição espelhada, → e ← trocam, como o original faz
+  (`0x82e98138`, `0x82d70ff8`); a lista Moves mostra a seta já trocada. O
+  terceiro par de uma posição, quando não há página livre, entra como
+  movimento comum. `TurtleSide.select_clip` perdeu o caso especial das costas:
+  `HM200`/`HM201` são um par como os outros.
+- **Encadear (05/12/2026):** um comando dado até 20 quadros antes do fim de
+  uma transição começa no quadro em que o original libera o lutador (`0xf4`),
+  sem passar pelo idle. Vale também ao sair de uma finalização. Detalhes em
+  [grappling.md](grappling.md), "Árvore de decisão e janela de encadeamento".
+- RS ↑ é o movimento principal da posição (o curado) quando ele não tem par
+  de lado; as outras direções seguem a ordem fixa → ← ↓. L1 + RS é a segunda página, só onde a posição tem
   mais de quatro movimentos. Desde 05/12/2026 (Fase 1 de
   `docs/proxima_sessao.md`) várias posições de chão usam: um movimento que
   termina do outro lado (`side_rel`) não é mais fundido com o do mesmo

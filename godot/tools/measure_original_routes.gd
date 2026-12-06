@@ -9,6 +9,11 @@ extends SceneTree
 const COMMANDS_PATH: String = "res://assets/original_commands.json"
 const OUTPUT_PATH: String = "res://assets/original_routes.json"
 const AMBIGUOUS_TRACK_M: float = 0.02
+## Symmetric guards support authored left/right variants. Preserve their native
+## choice unless reflection saves at least 5 cm and 20% of the residual.
+## For example, reflecting 14230 would duplicate the opposite throw 14231.
+const START_SIDE_MARGIN_M: float = 0.05
+const START_SIDE_RATIO: float = 0.8
 var _rig: FighterRig
 
 
@@ -76,6 +81,10 @@ func _measure(command: Dictionary, states: Dictionary) -> Dictionary:
 	var blue: String = str(command.get("blue", pose_blue))
 	if blue != pose_blue and absf(error_a - error_b) >= AMBIGUOUS_TRACK_M:
 		push_warning("%s %s %s declares track %s, pose prefers %s" % [source, role, clip, blue, pose_blue])
+	var start: PackedVector3Array = _pose(clip, blue, 0.0, false)
+	var direct_start: float = error_a if blue == "A" else error_b
+	var reflected_start: float = _dist(PoseFit.mirror(start), idle_pose)
+	var clip_side: int = -1 if reflected_start < minf(direct_start - START_SIDE_MARGIN_M, direct_start * START_SIDE_RATIO) else 1
 	var end_pose: PackedVector3Array = _pose(clip, blue, _length(clip), false)
 	var best: Array = [INF, "A", 1]
 	var direct: float = INF
@@ -89,8 +98,8 @@ func _measure(command: Dictionary, states: Dictionary) -> Dictionary:
 	return {
 		"state": game_state(str(command["state"]), states), "role": role, "kind": command["kind"],
 		"cmd": int(command["cmd"]), "action": command["action"], "clip": clip,
-		"next": game_state(str(command["next_state"]), states), "blue": blue, "then": best[1], "side": best[2],
-		"start_error_m": snappedf(error_a if blue == "A" else error_b, 0.001), "end_error_m": snappedf(float(best[0]), 0.001), "end_error_direct_m": snappedf(direct, 0.001),
+		"next": game_state(str(command["next_state"]), states), "blue": blue, "then": best[1], "side": int(best[2]) * clip_side,
+		"clip_side": clip_side, "start_error_m": snappedf(reflected_start if clip_side < 0 else direct_start, 0.001), "end_error_m": snappedf(float(best[0]), 0.001), "end_error_direct_m": snappedf(direct, 0.001),
 		"start_track_margin_m": snappedf(absf(error_a - error_b), 0.001),
 	}
 

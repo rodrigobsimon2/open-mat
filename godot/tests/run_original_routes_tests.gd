@@ -23,7 +23,9 @@ func _run() -> void:
 	_test_new_states_have_idles()
 	_test_hud_lists_directions()
 	for route: Dictionary in OriginalRoutes.data()["routes"]:
-		_test_route(route)
+		_test_route(route, 1)
+		if TurtleSide.keeps_side(str(route["state"])):
+			_test_route(route, -1)
 	print("Godot original route tests: %d passed, %d failed (%d seams measured)" % [_passed, _failed, _seams_checked])
 	_arena.free()
 	quit(1 if _failed > 0 else 0)
@@ -84,10 +86,13 @@ func _test_hud_lists_directions() -> void:
 	_arena.blue_track = "A"
 	var hints: String = "\n".join(ArenaHints.for_state(_arena.routes_for("GROUND_SIDECTRL"), "GROUND_SIDECTRL"))
 	_expect("RS ↑" in hints, "HUD shows RS ↑ for side control")
+	var guard: String = "\n".join(ArenaHints.for_state(_arena.routes_for("GROUND_BUTTERFLYGUARDCLINCH"), "GROUND_BUTTERFLYGUARDCLINCH"))
+	_expect("[L1 + RS →] Pass the Guard -> Side Control" in guard and "[L1 + RS ←] Pass the Guard -> Side Control" in guard, "a pass is named and offered to both sides: %s" % guard)
+	_expect("Pass the Guard" not in hints, "moves between top positions are not passes")
 
 
-func _enter(state: String, blue: String) -> void:
-	_arena.turtle_side.side = 1
+func _enter(state: String, blue: String, side: int) -> void:
+	_arena.turtle_side.side = side
 	_arena.blue_track = blue
 	_arena.grapple_anchor.transform = Transform3D.IDENTITY
 	_arena.fighter_a.position = Vector3.ZERO
@@ -105,9 +110,9 @@ func _slot_of(route: Dictionary) -> String:
 	return ""
 
 
-func _test_route(route: Dictionary) -> void:
+func _test_route(route: Dictionary, side: int) -> void:
 	var label: String = "%s/%s %s -> %s" % [route["state"], route["role"], route["clip"], route["next"]]
-	_enter(str(route["state"]), str(route["role"]))
+	_enter(str(route["state"]), str(route["role"]), side)
 	var slot: String = _slot_of(route)
 	if not OriginalRoutes.playable(route):
 		_expect(slot == "", label + " withheld (would snap)")
@@ -116,6 +121,8 @@ func _test_route(route: Dictionary) -> void:
 		return  # a curated route owns this command; the curated suite covers it
 	_arena._trigger_action(slot)
 	_expect(_arena.is_transitioning, label + " starts")
+	var reflected: bool = side * int(route.get("clip_side", 1)) < 0
+	_expect(_arena.active_clip.begins_with("mirror/") == reflected, label + " orients the attack at the source")
 	var expected_track: String = "_" + str(route["blue"])
 	_expect(_arena.fighter_a.current_clip().ends_with(expected_track), label + " starts on Blue's assigned track")
 	var duration: float = _arena.fighter_a.anim_player.current_animation_length
@@ -126,6 +133,8 @@ func _test_route(route: Dictionary) -> void:
 		rig.advance_pose(0.03)
 	_expect(_arena.state_machine.current_state == str(route["next"]), label + " reaches destination")
 	_expect(_arena.blue_track == str(route["then"]), label + " leaves Blue on measured track")
+	var target_side: int = side * int(route["side"]) if TurtleSide.keeps_side(str(route["next"])) else 1
+	_expect(_arena.turtle_side.side == target_side, label + " settles on the measured side")
 	if float(route["end_error_m"]) > 0.10:
 		return  # residual: listed in docs/comandos_originais.md
 	for rig: FighterRig in [_arena.fighter_a, _arena.fighter_b]:

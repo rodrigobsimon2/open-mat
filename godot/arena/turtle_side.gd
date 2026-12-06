@@ -22,15 +22,14 @@ static func install(rig: FighterRig) -> void:
 		rig.anim_player.add_animation_library("mirror", load(LIBRARY_PATH) as AnimationLibrary)
 
 
-func select_clip(state: String, slot: String, direction: Vector2, canonical: String) -> String:
-	## Native HM200/HM201 release to opposite sides, both with role A on top;
-	## from a mirrored back mount the chosen release is mirrored too.
-	if state == "GROUND_BACKMOUNTNORMAL" and slot in ["minor", "major"]:
-		var release: int = (-1 if direction.x < 0.0 else 1) if absf(direction.x) > 0.20 else (-1 if slot == "major" else 1)
-		var clip: String = _oriented("HM201_00" if release < 0 else "HM200_00")
-		side *= release
-		return clip
-	return _oriented(canonical)
+func select_clip(canonical: String, clip_side: int = 1, end_side: int = 1) -> String:
+	## Orient a route's clip from the current side, then turn to the side it
+	## ends on. The back mount's two releases (HM200 right, HM201 left) are
+	## ordinary mirror twins on RS → / ← (ControlScheme) since 05/12/2026.
+	## Example: side -1, select_clip("HM200_00") -> "mirror/HM200_00"
+	var selected: String = _oriented(canonical, clip_side)
+	side *= end_side
+	return selected
 
 
 static func keeps_side(state: String) -> bool:
@@ -52,5 +51,5 @@ func oriented_finish(canonical: String) -> String:
 	return _oriented(canonical)
 
 
-func _oriented(canonical: String) -> String:
-	return MirrorBaker.PREFIX + canonical if side < 0 and canonical != "" else canonical
+func _oriented(canonical: String, clip_side: int = 1) -> String:
+	return MirrorBaker.PREFIX + canonical if side * clip_side < 0 and canonical != "" else canonical

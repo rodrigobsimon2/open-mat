@@ -251,11 +251,11 @@ def catalog_commands(rows: list[dict[str, object]], commands: list[Command]) -> 
     out: list[Command] = []
     for row in rows:
         motion, start, end = str(row["variant"]), str(row["start_state"]), str(row["end_state"])
-        if not _importable(motion, start, end) or (start, motion) in used:
+        inverts = bool(row["inverts_role"])
+        if not _importable(motion, start, end, inverts) or (start, motion) in used:
             continue
-        if bool(row["inverts_role"]) and start.startswith("CLINCH_"):
+        if inverts and start.startswith("CLINCH_") and start != end:
             continue  # counter-throws answer the other's attack (0x82e61fa8), not a button
-            continue
         used.add((start, motion))
         kind = "S" if end.startswith("SUBMIT_") else "T"
         cmd = 1000 if kind == "S" else next_cmd[start]
@@ -265,9 +265,9 @@ def catalog_commands(rows: list[dict[str, object]], commands: list[Command]) -> 
     return out
 
 
-def _importable(motion: str, start: str, end: str) -> bool:
+def _importable(motion: str, start: str, end: str, inverts: bool) -> bool:
     # NEUTRAL clips (MC10x, DB25x, stand-to-clinch) start engaged, not from AA000.
-    if not motion.endswith("_00") or start == end or start.startswith(("SUBMIT_", "NEUTRAL")):
+    if not motion.endswith("_00") or (start == end and not inverts) or start.startswith(("SUBMIT_", "NEUTRAL")):
         return False
     if is_cut(start) or is_cut(end) or "ISOLATION" in start + end:
         return False

@@ -95,6 +95,8 @@ var intro: BoutIntro
 var state_machine: GrappleStateMachine = GrappleStateMachine.new()
 var input_buffer: InputRingBuffer = InputRingBuffer.new()
 var submission_minigame: SubmissionOctagon = SubmissionOctagon.new()
+var follow_up: ArenaControls.FollowUp
+var follow_up_ready: bool = false
 var active_clip: String = "AA000_00"
 var is_transitioning: bool = false
 var pending_state: String = ""
@@ -108,6 +110,7 @@ var stick_gesture: StickGesture = STICK_GESTURE.new()
 var stand_dist_m: float = 1.00
 var locomotion: StandingLocomotion = StandingLocomotion.new()
 var limb_contact: LimbDepenetration = LimbDepenetration.new()
+var ragdolls: Array[RagdollBodies] = []  # the original's simulated bodies, [a, b]
 var turtle_side: TurtleSide = TurtleSide.new()
 ## Solo first half of the standing shot and the kani basami (StandingEntry).
 var standing_entry: StandingEntry = StandingEntry.new()
@@ -234,14 +237,21 @@ func _physics_process(delta: float) -> void:
 	if ceremony != null and ceremony.replaying():
 		ceremony.step_replay(delta)  # recorded poses replace sampling and contact
 	else:
+		RagdollBodies.restore_all(ragdolls)
 		limb_contact.restore()
 		fighter_b.advance_pose(delta)
 		fighter_a.advance_pose(delta)
 		_separate_bodies()
 		_clamp_fighters_above_tatame()
-		# Holds and transitions alike: with the twist bones restored before each
-		# blend (TwistBones.restore) the push no longer bends the entries.
+		# As the original (0x82ca64b0): grip IK on the clip's pose, then the
+		# ragdoll chases that pose and the skeleton shows the ragdoll.
+		RagdollBodies.set_twist([fighter_a, fighter_b], false)
 		limb_contact.apply(fighter_a, fighter_b, delta)
+		# Engaged pairs only: apart, the original's single cylinder
+		# (FighterSeparation) is what keeps them from crossing.
+		if state_machine.current_state != "NEUTRAL" or is_transitioning:
+			RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
+		RagdollBodies.set_twist([fighter_a, fighter_b], true)
 		if ceremony != null and not in_intro:
 			ceremony.record()
 	if not in_intro:
@@ -356,11 +366,11 @@ func _compute_aligned_anchor(clip_base: String, looped: bool, backwards: bool = 
 
 func trigger_red_action(slot: String) -> void:
 	## CPU entry point: same routes, costs and checks as the player, red's role.
-	_trigger_action(slot, Vector2.ZERO, true)
+	_trigger_action(slot, true)
 
 
-func _trigger_action(slot: String, direction: Vector2 = Vector2.ZERO, by_red: bool = false) -> void:
-	ArenaActions.trigger(self, slot, direction, by_red)
+func _trigger_action(slot: String, by_red: bool = false) -> void:
+	ArenaActions.trigger(self, slot, by_red)
 
 
 func _begin_contest(
@@ -422,16 +432,17 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 		var target: String = pending_state
 		if pending_tag != "":
 			bout_stats.completed(1 if transition_by_red else 0, pending_tag, pending_from)
+		var link_ready: bool = ArenaControls.can_link(self)
 		pending_state = ""
 		pending_slot = ""
 		pending_tag = ""
 		blue_track = _pending_track
-		_enter_idle_state(target)
+		_enter_idle_state(target, link_ready)
 	elif clinch_walk.stepping:
 		ArenaControls.finish_clinch_step(self)
 
 
-func _enter_idle_state(new_state: String) -> void:
+func _enter_idle_state(new_state: String, link_ready: bool = false) -> void:
 	if new_state != state_machine.current_state:
 		state_seconds = 0.0
 	is_transitioning = false
@@ -440,7 +451,6 @@ func _enter_idle_state(new_state: String) -> void:
 	standing_entry.cancel()
 	state_machine.current_state = new_state
 	turtle_side.settle(new_state)
-	var idle_base: String = turtle_side.idle_for(new_state, idle_clip(new_state, "AA000_00"))
 	if new_state == "NEUTRAL":
 		# AA000_00 places Fighter B exactly 1.0 m ahead; footwork offsets start from there.
 		stand_dist_m = 1.0
@@ -450,6 +460,11 @@ func _enter_idle_state(new_state: String) -> void:
 		# (leg lock escape KJ030, single leg release EL700), the footwork turned
 		# Red's back to Blue before his next attack (operator 30/11/2026).
 		blue_track = "A"
+	follow_up_ready = link_ready
+	if link_ready:
+		return
+	follow_up = null
+	var idle_base: String = turtle_side.idle_for(new_state, idle_clip(new_state, "AA000_00"))
 	_play_paired_aligned(idle_base, true, false, blue_track, settle_sec)
 	settle_sec = TRANSITION_BLEND_SEC
 

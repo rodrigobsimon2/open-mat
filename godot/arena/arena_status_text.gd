@@ -32,7 +32,7 @@ static func sections(arena: GrapplingArena) -> Array[Dictionary]:
 	var cur: String = arena.state_machine.current_state
 	if arena.submission_minigame.active:
 		return [_hold_section(arena, cur)]
-	var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(arena.routes_for(cur), cur)
+	var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(arena.routes_for(cur), cur, arena.turtle_side.side)
 	var out: Array[Dictionary] = []
 	for tab: Array in TAB_GROUPS:
 		var rows: Array = []
@@ -53,7 +53,7 @@ static func _hold_section(arena: GrapplingArena, cur: String) -> Dictionary:
 	if arena.contest == null or not arena.contest.player_is_attacker:
 		return {"title": "SUBMISSION", "rows": [["RS", "Steer your blue arc away from the red arc"]]}
 	var rows: Array = [["RS", "Full push catches the red arc, a light push stays on it"]]
-	for entry: ControlScheme.Binding in ControlScheme.layout(arena.routes_for(cur), cur):
+	for entry: ControlScheme.Binding in ControlScheme.layout(arena.routes_for(cur), cur, arena.turtle_side.side):
 		if entry.input != "":
 			rows.append([entry.input, entry.label])
 	return {"title": "SUBMISSION", "rows": rows}

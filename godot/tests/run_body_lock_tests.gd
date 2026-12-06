@@ -131,7 +131,7 @@ func _test_red_back_never_turns_after_standing_return() -> void:
 		if not _arena.is_transitioning:
 			break
 	_expect(_arena.state_machine.current_state == "SUBMIT_INSIDE_HEELHOOK", "Red's roll reaches the inside heel hook")
-	_arena._trigger_action("escape", Vector2.ZERO, true)
+	_arena._trigger_action("escape", true)
 	var jump: float = 0.0
 	var before: Vector3 = _arena.fighter_a.get_pelvis_world_position()
 	for _f: int in range(200):

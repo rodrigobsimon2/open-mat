@@ -98,6 +98,10 @@ pause_menu={
 
 locale/translations=PackedStringArray("res://assets/localization/pt_BR.po")
 
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
 [rendering]
 
 renderer/rendering_method="mobile"

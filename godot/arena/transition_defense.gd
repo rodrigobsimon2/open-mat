@@ -106,6 +106,7 @@ static func _cut_back(arena: GrapplingArena, who: String) -> void:
 		"%s DEFENDED THE TRANSITION! (Stays in %s)"
 		% [who.to_upper(), arena.state_machine.current_state]
 	)
+	arena.turtle_side.side = int(arena.pending_route.get("start_side", 1))
 	arena.pending_state = ""
 	arena.pending_slot = ""
 	arena._enter_idle_state(arena.state_machine.current_state)
@@ -143,13 +144,12 @@ static func _reverse(arena: GrapplingArena, answer: Dictionary, who: String) -> 
 
 
 static func _from_start_side(arena: GrapplingArena, canonical: String, end_side: int) -> String:
-	## Undo the running route's end side, orient the answer from the start side,
-	## then apply the answer's own end side (TurtleSide, MirrorBaker).
-	var start_side: int = arena.turtle_side.side * int(arena.pending_route.get("side_rel", 1))
-	arena.turtle_side.side = start_side
+	## Paired variants are measured in the attack clip's native frame.
+	arena.turtle_side.side = int(arena.pending_route.get("clip_side", 1))
 	var clip: String = arena.turtle_side.oriented_finish(canonical)
-	arena.turtle_side.side = start_side * end_side
+	arena.turtle_side.side *= end_side
 	return clip
+
 
 
 static func _play_answer(arena: GrapplingArena, clip: String) -> void:
@@ -179,4 +179,6 @@ static func _sprawl(arena: GrapplingArena, who: String) -> void:
 	arena.transition_frames = window_frames(arena) + 1
 	# MC101 track A ends on top: the sprawling defender (fixed 27/11/2026).
 	arena._pending_track = "A" if arena.transition_by_red else "B"
-	arena._play_paired_aligned("MC101_00", false, false, arena._pending_track)
+	arena.turtle_side.side = int(arena.pending_route.get("start_side", 1))
+	var clip: String = arena.turtle_side.oriented_finish("MC101_00")
+	arena._play_paired_aligned(clip, false, false, arena._pending_track)

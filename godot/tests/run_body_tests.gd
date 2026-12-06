@@ -20,8 +20,8 @@ func _run() -> void:
 	_test_twist_bones_on_rig()
 	_test_hand_poses()
 	_test_limb_depenetration()
-	_test_trunk_contact()
-	_test_segment_contact()
+	_test_original_shapes()
+	_test_ragdoll_controller()
 	_test_twist_restore()
 	_test_shadow_budget()
 	_test_render_budget()
@@ -182,39 +182,6 @@ func _test_hand_poses() -> void:
 
 
 func _test_limb_depenetration() -> void:
-	# Exemptions read from the clip events (original 253 on / 254 off).
-	var events: Array = [
-		{"kind": 253, "frame": 0, "a": 30, "b": 27, "c": 0},
-		{"kind": 253, "frame": 10, "a": 17, "b": 0, "c": 0},
-		{"kind": 254, "frame": 20, "a": 30, "b": 0, "c": 0},
-	]
-	_expect(
-		LimbDepenetration.exempt_limbs(events, 5.0) == Vector2i(0, 1),
-		"a leg group exempts the legs"
-	)
-	_expect(
-		LimbDepenetration.exempt_limbs(events, 12.0) == Vector2i(1, 1),
-		"an arm part exempts the arms too"
-	)
-	_expect(
-		LimbDepenetration.exempt_limbs(events, 25.0) == Vector2i(1, 0),
-		"event 254 restores the legs"
-	)
-	_expect(
-		LimbDepenetration.exempt_limbs([], 0.0) == Vector2i.ZERO, "no events: every limb collides"
-	)
-	_expect(
-		LimbDepenetration.exempt_mask([{"kind": 253, "frame": 0, "a": 28}], 1.0) == 1,
-		"group 28 exempts only the left arm (0x83334158), not both"
-	)
-	_expect(
-		LimbDepenetration.exempt_mask([{"kind": 253, "frame": 0, "a": 28}], 1.0, true) == 2,
-		"a mirrored clip moves the exemption to the right arm (0x821502c0)"
-	)
-	_expect(
-		LimbDepenetration.exempt_mask([{"kind": 253, "frame": 0, "a": 13}], 1.0) == 8,
-		"single right-leg part 13 exempts only the right leg"
-	)
 	var pairs: Array[Vector2i] = ContactPairs.active_pairs(
 		[
 			{"kind": 253, "frame": 0, "a": 31, "b": 27},
@@ -224,47 +191,6 @@ func _test_limb_depenetration() -> void:
 		12.0
 	)
 	_expect(pairs == [Vector2i(31, 27)], "event 253 keeps its second group; 254 restores only its own (%s)" % str(pairs))
-	_expect(ContactPairs.group_kind(31, false) == 3 and ContactPairs.group_kind(31, true) == 2, "group 31 is the right leg, left when mirrored")
-	_expect(ContactPairs.group_kind(27, false) == ContactPairs.TRUNK and ContactPairs.group_kind(5, false) == ContactPairs.TRUNK, "27 and the single trunk parts are the trunk")
-	var exempt: Dictionary = {3: {ContactPairs.TRUNK: true}}
-	_expect(ContactPairs.frees(exempt, 3, ContactPairs.TRUNK) and not ContactPairs.frees(exempt, 3, 0), "a leg freed from the trunk still collides with the arms")
-	var base: Dictionary = CafPhysique.contact_scales(50.0, 50.0, 185)
-	_expect(
-		is_equal_approx(float(base.get("Bip L Thigh", 0.0)), 1.0),
-		"the default CAF body keeps the calibrated contact radii"
-	)
-	var tall: Dictionary = CafPhysique.contact_scales(50.0, 50.0, 200)
-	_expect(float(tall["Bip L Thigh"]) > 1.05, "a taller body gets thicker capsules (height scale)")
-	var spread: Array[float] = []
-	for corner: Vector2 in [Vector2(0, 0), Vector2(100, 0), Vector2(0, 100), Vector2(100, 100)]:
-		spread.append(float(CafPhysique.contact_scales(corner.x, corner.y, 185)["Bip L Thigh"]))
-	_expect(spread.max() - spread.min() > 0.03, "the physique grid changes the thigh capsule (about ±2.5%%: %s)" % str(spread))
-	var capsule: Array = [[Vector3.ZERO, Vector3.UP, 0.1]]
-	_expect(
-		LimbDepenetration.push_out(Vector3(0.1, 0.5, 0.0), 0.05, capsule).is_equal_approx(
-			Vector3(0.05, 0.0, 0.0)
-		),
-		"a joint inside a capsule is pushed to its surface"
-	)
-	_expect(
-		LimbDepenetration.push_out(Vector3(0.4, 0.5, 0.0), 0.05, capsule) == Vector3.ZERO,
-		"a joint outside is left alone"
-	)
-	_expect(
-		LimbDepenetration.push_out(Vector3(0.0, 0.5, 0.0), 0.05, capsule).length() > 0.14,
-		"a joint dead on the axis still gets out"
-	)
-	_expect(
-		(
-			(
-				LimbDepenetration
-				. push_out(Vector3(0.01, 0.5, 0.0), 0.05, [[Vector3.ZERO, Vector3.UP, 0.5]])
-				. length()
-			)
-			<= LimbDepenetration.MAX_PUSH_M + 0.0001
-		),
-		"a joint is never pushed further than the limit"
-	)
 	var elbow: Vector3 = LimbDepenetration.bend(
 		Vector3.ZERO, Vector3(0.3, 0.1, 0.0), Vector3(0.5, 0.0, 0.0), 0.3, 0.3
 	)
@@ -276,70 +202,46 @@ func _test_limb_depenetration() -> void:
 		),
 		"two-bone bend keeps both lengths and the hinted side (%s)" % elbow
 	)
-	# On the rigs: put the second fighter's trunk on the first one's left wrist.
-	var mover: FighterRig = FighterRig.new()
-	var other: FighterRig = FighterRig.new()
-	for rig: FighterRig in [mover, other]:
-		root.add_child(rig)
-		rig.setup(Color.WHITE)
-		rig.play_clip("AA000_00_A", true, 0.0)
-		rig.advance_pose(0.1)
-	var wrist_before: Vector3 = mover.get_bone_world_position("Bip L Hand")
-	var forearm_m: float = mover.get_bone_world_position("Bip L Forearm").distance_to(wrist_before)
-	# The other fighter's flank overlaps the wrist by a few centimetres.
-	other.global_position += (
-		wrist_before - other.get_bone_world_position("Bip Spine1") + Vector3(0.14, 0.0, 0.0)
-	)
-	var contact: LimbDepenetration = LimbDepenetration.new()
-	for _frame: int in range(30):
-		contact.restore()
-		contact.apply(mover, other, 1.0 / 60.0)
-	var wrist_after: Vector3 = mover.get_bone_world_position("Bip L Hand")
-	var left: Array[Vector3] = SegmentContact.limb_pushes(
-		mover.get_bone_world_position("Bip L UpperArm"),
-		mover.get_bone_world_position("Bip L Forearm"),
-		wrist_after,
-		true,
-		SegmentContact.capsules_of(other)
-	)
-	_expect(
-		# The push is capped at 0.12 m and the rig starts 0.14 m deep.
-		left[0].length() + left[1].length() < 0.04,
-		(
-			"the arm ends outside the other body (%.3f m still asked, wrist moved %.2f m)"
-			% [left[0].length() + left[1].length(), wrist_after.distance_to(wrist_before)]
-		)
-	)
-	_expect(wrist_after.distance_to(wrist_before) > 0.02, "it really was inside before")
-	_expect(
-		(
-			absf(
-				mover.get_bone_world_position("Bip L Forearm").distance_to(wrist_after) - forearm_m
-			)
-			< 0.002
-		),
-		"the forearm keeps its length"
-	)
-	# Regression (29/11/2026): with both the trunk pin and the limb push turning
-	# the same bones, restore must give back the clip's pose exactly.
-	other.global_position = mover.global_position + Vector3(0.22, 0.0, 0.0)
-	for _frame: int in range(10):
-		contact.restore()
-		contact.apply(mover, other, 1.0 / 60.0)
-	_expect(
-		contact.trunk_push.length() > 0.01,
-		(
-			"two trunks standing inside each other are moved apart (%.3f m)"
-			% contact.trunk_push.length()
-		)
-	)
-	contact.restore()
-	_expect(
-		mover.get_bone_world_position("Bip L Hand").distance_to(wrist_before) < 0.001,
-		"restore gives back the clip's pose"
-	)
-	mover.free()
-	other.free()
+
+func _test_original_shapes() -> void:
+	# Groups of events 253/254 name body parts (tables 0x83334158, 0x83333f18).
+	_expect(ContactPairs.parts_of(28, false) == PackedInt32Array([2, 4, 23, 6, 8]), "group 28 is the left leg: thigh, calf, ankle, foot, toe")
+	_expect(ContactPairs.parts_of(28, true) == PackedInt32Array([3, 5, 24, 7, 9]), "mirrored, group 28 is the right leg (0x821502c0)")
+	_expect(ContactPairs.parts_of(30, false) == PackedInt32Array([15, 17, 19, 25, 21]), "group 30 is the left arm")
+	_expect(ContactPairs.parts_of(9, false) == PackedInt32Array([19]) and RagdollShapes.PART_BONES[19] == "Bip L Forearm", "single group 9 is the left forearm")
+	_expect(ContactPairs.parts_of(0, false).size() == 27 and ContactPairs.parts_of(40, false).is_empty(), "group 0 is every part; unknown groups name none")
+	var capsules: Array = RagdollShapes.local_capsules()
+	_expect(capsules.size() == 65, "sys/ragd: 65 capsules and spheres on 27 bodies (%d)" % capsules.size())
+	var near: Array = [0, Vector3.ZERO, Vector3.ZERO, 0.1]
+	var far: Array = [1, Vector3(0.15, 0.0, 0.0), Vector3(0.15, 1.0, 0.0), 0.1]
+	_expect(is_equal_approx(RagdollShapes.depth_m(near, far), 0.05), "two 0.1 m shapes 0.15 m apart sink 5 cm")
+	var free: PackedByteArray = PackedByteArray()
+	free.resize(RagdollShapes.PART_COUNT * RagdollShapes.PART_COUNT)
+	_expect(is_equal_approx(RagdollShapes.overlap_m([near], [far], free), 0.05), "a colliding pair counts")
+	free[0 * RagdollShapes.PART_COUNT + 1] = 1
+	_expect(RagdollShapes.overlap_m([near], [far], free) == 0.0, "a pair the clip frees does not")
+
+
+func _test_ragdoll_controller() -> void:
+	# hkaKeyFrameHierarchyUtility::applyKeyFrame as read at 0x82648fe8.
+	var still: Vector3 = RagdollBodies.chase(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(1.8, 0, 0), Vector3(1.8, 0, 0), 1.4, 0.3, 0.18)
+	_expect(is_equal_approx(still.x, 0.09 + 0.171), "3 cm off a still target at 60 Hz: position 0.09 then snap 0.171 m/s (%.3f)" % still.x)
+	var moving: Vector3 = RagdollBodies.chase(Vector3.ZERO, Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 0), 1.4, 0.3, 0.18)
+	_expect(is_equal_approx(moving.x, 0.6 + 0.02 + 0.038), "a body at rest takes 60%% of the clip's speed, then the gains on what is left (%.3f)" % moving.x)
+	var far: Vector3 = RagdollBodies.chase(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3(60, 0, 0), Vector3(60, 0, 0), 1.4, 0.3, 0.18)
+	_expect(is_equal_approx(far.x, 1.4 + 0.3 * 0.18 / 5.86), "a metre away: position clamped to 1.4, snap fades as 1/length (%.4f)" % far.x)
+	var quarter: Vector3 = RagdollBodies.turn_between(Basis.IDENTITY, Basis(Vector3.UP, PI * 0.5))
+	_expect(quarter.is_equal_approx(Vector3.UP * 2.0 * sin(PI * 0.25)), "rotation error is axis * 2 sin(angle / 2) (%s)" % quarter)
+	var faded: Vector3 = RagdollBodies.limit_snap(Vector3(6, 0, 0), 0.3, 0.18)
+	_expect(is_equal_approx(faded.x, 0.009), "a snap far past its reach fades as 1/length (%.4f)" % faded.x)
+	var knee: HingeJoint3D = RagdollBodies._hinge({"min": -1.1868, "max": 1.3963})
+	_expect(is_equal_approx(knee.get_param(HingeJoint3D.PARAM_LIMIT_UPPER), 1.3963), "the knee keeps the file's hinge limits")
+	knee.free()
+	var ragdoll: RagdollBodies = RagdollBodies.new()
+	ragdoll._settle = RagdollBodies.SETTLE_FRAMES
+	ragdoll.drive(1.0 / 60.0)
+	_expect(ragdoll._settle == 4 and not ragdoll._stepped, "a new technique snaps the bodies to the clip for 5 frames")
+	ragdoll.free()
 
 
 func _test_shadow_budget() -> void:
@@ -529,145 +431,6 @@ func _test_render_budget() -> void:
 	holder.free()
 
 
-func _test_trunk_contact() -> void:
-	var one: Array[Vector4] = [Vector4(0.0, 0.0, 0.0, 0.1)]
-	var near: Array[Vector4] = [Vector4(-0.1, 0.0, 0.0, 0.1)]
-	var push: Vector3 = TrunkContact.separation(one, near)
-	_expect(
-		push.is_equal_approx(Vector3(0.2 * TrunkContact.SQUEEZE - 0.1, 0.0, 0.0)),
-		"two overlapping trunk spheres ask for the missing distance (%s)" % push
-	)
-	var far: Array[Vector4] = [Vector4(-0.5, 0.0, 0.0, 0.1)]
-	_expect(TrunkContact.separation(one, far) == Vector3.ZERO, "trunks apart are left alone")
-	var deep: Array[Vector4] = [Vector4(-0.001, 0.0, 0.0, 0.3)]
-	_expect(
-		TrunkContact.separation(one, deep).length() <= TrunkContact.MAX_SEPARATION_M + 0.0001,
-		"the separation is capped"
-	)
-	var parts: Array[Vector3] = TrunkContact.shares(Vector3(0.0, 0.1, 0.0), 0.6, 0.2)
-	_expect(
-		parts[0].is_equal_approx(Vector3(0.0, 0.1, 0.0)) and parts[1] == Vector3.ZERO,
-		"the fighter lying on the mat is not pushed down into it"
-	)
-	parts = TrunkContact.shares(Vector3(0.1, 0.0, 0.0), 0.3, 0.3)
-	_expect(
-		(
-			parts[0].is_equal_approx(Vector3(0.05, 0.0, 0.0))
-			and parts[1].is_equal_approx(Vector3(-0.05, 0.0, 0.0))
-		),
-		"sideways each takes half"
-	)
-	var rig: FighterRig = FighterRig.new()
-	root.add_child(rig)
-	rig.setup(Color.WHITE)
-	var spheres: Array[Vector4] = TrunkContact.spheres_of(rig)
-	var with_thighs: Array[Vector4] = TrunkContact.with_limb_roots(rig)
-	var hip: Vector3 = rig.get_bone_world_position("Bip R Thigh")
-	var knee: Vector3 = rig.get_bone_world_position("Bip R Calf")
-	var last: Vector4 = with_thighs[with_thighs.size() - 1]
-	_expect(
-		with_thighs.size() == spheres.size() + 2,
-		"trunk separation also sees the start of both thighs"
-	)
-	_expect(
-		Vector3(last.x, last.y, last.z).is_equal_approx(
-			hip.lerp(knee, TrunkContact.THIGH_ROOT_SHARE)
-		),
-		"the thigh sphere sits a third of the way to the knee"
-	)
-	_expect(
-		spheres.size() == 12,
-		"hips, waist, chest, shoulders, neck and head (%d spheres)" % spheres.size()
-	)
-	var widest: float = 0.0
-	for sphere: Vector4 in spheres:
-		widest = maxf(widest, absf(sphere.x - rig.global_position.x) + sphere.w)
-	_expect(
-		widest > 0.2 and widest < 0.3,
-		"the row is as wide as the dressed trunk (%.2f m half width)" % widest
-	)
-	rig.free()
-
-
-func _test_segment_contact() -> void:
-	var calf: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.045, true, 0.045]
-	var crossing: Array = SegmentContact.segment_push(
-		Vector3(-0.2, 0.02, 0.0), Vector3(0.2, 0.02, 0.0), 0.035, 0.035, calf
-	)
-	var wanted: float = (
-		((0.035 + 0.045) * SegmentContact.SQUEEZE - 0.02) * SegmentContact.LIMB_SHARE
-	)
-	_expect(
-		(crossing[0] as Vector3).is_equal_approx(Vector3(0.0, wanted, 0.0)),
-		(
-			"a forearm crossing a calf takes half of the way out, straight off its axis (%s)"
-			% crossing[0]
-		)
-	)
-	_expect(
-		is_equal_approx(float(crossing[1]), 0.5),
-		"the contact is found in the middle of the forearm"
-	)
-	var trunk: Array = [Vector3(0.0, 0.0, -0.3), Vector3(0.0, 0.0, 0.3), 0.11, false, 0.11]
-	var against_trunk: Array = SegmentContact.segment_push(
-		Vector3(-0.2, 0.05, 0.0), Vector3(0.2, 0.05, 0.0), 0.035, 0.035, trunk
-	)
-	_expect(
-		is_equal_approx(
-			(against_trunk[0] as Vector3).y, (0.035 + 0.11) * SegmentContact.SQUEEZE - 0.05
-		),
-		"a trunk does not give way: the limb takes the whole push"
-	)
-	var tapered: Array = SegmentContact.segment_push(
-		Vector3(-0.2, 0.05, 0.0), Vector3(0.2, 0.05, 0.0), 0.08, 0.04, trunk
-	)
-	_expect(
-		is_equal_approx((tapered[0] as Vector3).y, (0.06 + 0.11) * SegmentContact.SQUEEZE - 0.05),
-		"a tapering limb uses its thickness at the place of contact"
-	)
-	var apart: Array = SegmentContact.segment_push(
-		Vector3(-0.2, 0.3, 0.0), Vector3(0.2, 0.3, 0.0), 0.035, 0.035, calf
-	)
-	_expect(apart[0] == Vector3.ZERO, "segments that do not touch are left alone")
-	var root_joint: Vector3 = Vector3(-0.3, 0.02, 0.0)
-	var pushes: Array[Vector3] = SegmentContact.limb_pushes(
-		root_joint, Vector3(0.0, 0.02, 0.0), Vector3(0.3, 0.02, 0.0), true, [calf]
-	)
-	_expect(
-		pushes[0].y > 0.0 and pushes[1].y >= 0.0, "elbow and wrist move away from the crossed limb"
-	)
-	_expect(
-		(
-			pushes[0].length() <= SegmentContact.MAX_PUSH_M + 0.0001
-			and pushes[1].length() <= SegmentContact.MAX_PUSH_M + 0.0001
-		),
-		"no joint is pushed further than the limit"
-	)
-	_expect(
-		(
-			SegmentContact.limb_pushes(
-				root_joint, Vector3(0.0, 0.5, 0.0), Vector3(0.3, 0.5, 0.0), true, [calf]
-			)
-			== ([Vector3.ZERO, Vector3.ZERO] as Array[Vector3])
-		),
-		"a limb away from every segment gets no push"
-	)
-	var rig: FighterRig = FighterRig.new()
-	root.add_child(rig)
-	rig.setup(Color.WHITE)
-	var capsules: Array = SegmentContact.capsules_of(rig)
-	var trunk_parts: int = TrunkContact.spheres_of(rig).size()
-	_expect(
-		capsules.size() == trunk_parts + 8,
-		"the trunk spheres plus eight limb segments (%d)" % capsules.size()
-	)
-	_expect(
-		not bool(capsules[0][3]) and bool(capsules[trunk_parts][3]),
-		"trunk and limb parts are told apart"
-	)
-	rig.free()
-
-
 func _test_twist_restore() -> void:
 	# Regression (29/11/2026): a blend started from a twisted pose took the limb
 	# roll off twice; the foot jumped 30 cm at every loop seam and clip change.
@@ -726,6 +489,8 @@ func _test_hold_loop_is_steady(arena: GrapplingArena) -> void:
 	# Regression (operator 29/11/2026: rear naked choke "fica com posição estranha"):
 	# through two loops of the hold no joint jumps and both roles stay in step.
 	arena._enter_idle_state("SUBMIT_RNC")
+	for _settle: int in range(30):  # the cut into the hold is not part of its loop
+		await physics_frame
 	var fastest: float = 0.0
 	var last: Vector3 = arena.fighter_a.get_bone_world_position("Bip L Foot")
 	for _frame: int in range(170):
@@ -746,6 +511,22 @@ func _test_hold_loop_is_steady(arena: GrapplingArena) -> void:
 	)
 
 
+func _test_ragdolls_keep_bodies_apart(arena: GrapplingArena) -> void:
+	# Operator 05/12/2026: "muitas posições ainda geram atravessamento". The
+	# mount clip alone sinks the original shapes 120 cm in all (measure_body_overlap).
+	arena._enter_idle_state("GROUND_MOUNT")
+	for _frame: int in range(90):
+		await physics_frame
+	var overlap: float = RagdollShapes.overlap_m(
+		RagdollShapes.world_capsules(arena.fighter_a),
+		RagdollShapes.world_capsules(arena.fighter_b),
+		ContactPairs.free_parts(arena.fighter_a, arena.fighter_b)
+	)
+	_expect(overlap < 0.45, "mount: the simulated bodies keep out of each other (%.2f m of overlap left)" % overlap)
+	_expect(arena.ragdolls.size() == 2 and arena.ragdolls[0].bodies.size() == 27, "one ragdoll of 27 bodies per fighter")
+	_expect(arena.ragdolls[0].lag_m() < 0.2, "the bodies stay with the clip (%.2f m)" % arena.ragdolls[0].lag_m())
+
+
 func _test_arena() -> void:
 	var arena: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
 	arena.opponent_ai = false
@@ -754,6 +535,7 @@ func _test_arena() -> void:
 		await physics_frame
 	_expect(arena.fighter_a.pose_blend.bones.size() < 40, "pose blend limited to keyed bones")
 	await _test_hold_loop_is_steady(arena)
+	await _test_ragdolls_keep_bodies_apart(arena)
 	arena._enter_idle_state("NEUTRAL")
 	_expect(
 		ShadowBudget.stop_casting(null) == 0 and _casts_no_shadow(arena.get_node("Crowd")),

@@ -3597,6 +3597,17 @@
    "alternatives": []
   },
   {
+   "state": "GROUND_HALFGUARDCLINCH",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1101,
+   "motion": "HE224_00",
+   "next_state": "GROUND_HALFGUARDCLINCH",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
    "state": "GROUND_BUTTERFLYGUARDCLINCH",
    "role": "B",
    "action": "TC",
@@ -3778,6 +3789,17 @@
    "action": "TC",
    "kind": "T",
    "cmd": 1102,
+   "motion": "HG225_00",
+   "next_state": "GROUND_SIDECTRL",
+   "inverts_role": true,
+   "alternatives": []
+  },
+  {
+   "state": "GROUND_SIDECTRL",
+   "role": "B",
+   "action": "TC",
+   "kind": "T",
+   "cmd": 1103,
    "motion": "HG226_00",
    "next_state": "NEUTRAL",
    "inverts_role": true,

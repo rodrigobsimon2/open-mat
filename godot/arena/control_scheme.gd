@@ -27,6 +27,8 @@ const SUBMISSION: String = "submission"
 const RELEASE: String = "release"
 const GRIP: String = "grip"
 const ARROWS: PackedStringArray = ["↑", "→", "←", "↓"]
+const RIGHT: int = 1
+const LEFT: int = 2
 const DOWN: int = 3
 const FACES: PackedStringArray = ["✕", "△", "○", "□"]
 ## L1 + face, then L1 + L2 + face: the second page, like L1 + L2 + RS for
@@ -98,9 +100,12 @@ static func ordered_slots(routes: Dictionary) -> PackedStringArray:
 	return out
 
 
-static func layout(routes: Dictionary, state: String) -> Array[Binding]:
+static func layout(routes: Dictionary, state: String, side: int = 1) -> Array[Binding]:
 	## Every input of a position. Two routes to the same place share one input
-	## (the curated one wins); the guard pull is always RS ↓.
+	## (the curated one wins); the guard pull is always RS ↓. The same move to
+	## either side sits on RS → and RS ←, and on a mirrored position (`side`
+	## -1, TurtleSide) the two swap, as the original mirrors its stick commands
+	## by side (0x82e98138, 0x82d70ff8; docs/grappling.md).
 	var out: Array[Binding] = []
 	var seen: Dictionary = {}
 	var moves: Array[Binding] = []
@@ -126,8 +131,10 @@ static func layout(routes: Dictionary, state: String) -> Array[Binding]:
 				(takedowns if kind == TAKEDOWN else moves).append(entry)
 				continue
 		out.append(entry)
-	_place(moves, "RS", "L1 + RS", state == "NEUTRAL")
-	_place(takedowns, "L2 + RS", "L1 + L2 + RS", false)
+	_place(moves, routes, side)
+	_place(takedowns, routes, side)
+	_write_inputs(moves, "RS", "L1 + RS", state == "NEUTRAL")
+	_write_inputs(takedowns, "L2 + RS", "L1 + L2 + RS", false)
 	out.append_array(moves)
 	out.append_array(takedowns)
 	return out
@@ -150,28 +157,79 @@ static func _goes_nowhere(routes: Dictionary, state: String, slot: String, kind:
 	## place ○ escapes to underneath (HK225, HQ225, HR222…) is a different move.
 	var route: Dictionary = routes[slot]
 	var next: String = str(route.get("next", ""))
-	if next == state and (kind == RELEASE or route.get("role", "?") == route.get("then", "")):
+	if next == state and end_side(route) == 1 and (kind == RELEASE or route.get("role", "?") == route.get("then", "")):
 		return true
 	var release: Dictionary = routes.get("escape", {})
 	var same_role: bool = release.get("then", "A") == route.get("then", "A")
-	return kind == MOVE and slot != "escape" and release.get("next", "") == next and next != state and same_role
+	return kind == MOVE and slot != "escape" and release.get("next", "") == next and next != state and same_role and end_side(route) == end_side(release)
 
 
-static func _place(entries: Array[Binding], keys: String, second_page_keys: String, hidden: bool) -> void:
-	## Gives each entry a direction: ↑ → ← ↓, then the second page. "pull" is
-	## pinned to ↓ and the others skip it. Standing apart RS moves nothing.
-	var free: Array[int] = []
+static func _place(entries: Array[Binding], routes: Dictionary, side: int) -> void:
+	## Gives each entry a page and a direction. Mirror twins take → and ← of one
+	## page; the rest fill ↑ → ← ↓ in order, then the second page. "pull" is
+	## pinned to ↓ and the others skip it.
 	var has_pull: bool = entries.any(func(entry: Binding) -> bool: return entry.slot == "pull")
+	var free: Array[int] = []
 	for index: int in range(PAGE_SIZE * 2):
 		if not (has_pull and index == DOWN):
 			free.append(index)
+	var spots: Dictionary[String, int] = _twin_spots(entries, routes, free)
 	for entry: Binding in entries:
-		var spot: int = DOWN if entry.slot == "pull" else (free.pop_front() if not free.is_empty() else -1)
-		if spot < 0 or hidden:
-			entry.input = ""
+		var spot: int = DOWN if entry.slot == "pull" else int(spots.get(entry.slot, -1))
+		if spot < 0 and entry.slot != "pull" and not free.is_empty():
+			spot = free.pop_front()
+		if spot < 0:
 			continue
 		entry.page = spot / PAGE_SIZE
-		entry.direction = spot % PAGE_SIZE
+		entry.direction = _facing(spot % PAGE_SIZE, side)
+
+
+static func _twin_spots(entries: Array[Binding], routes: Dictionary, free: Array[int]) -> Dictionary[String, int]:
+	## Slot -> spot of each mirror pair: → ends on the side the position is on,
+	## ← on the other one. Pairs that find no page with both sides free are
+	## placed like any other move.
+	var spots: Dictionary[String, int] = {}
+	for entry: Binding in entries:
+		var twin: Binding = _twin(entries, routes, entry, spots)
+		for page: int in range(2 if twin != null else 0):
+			var right: int = page * PAGE_SIZE + RIGHT
+			if right in free and right + 1 in free:
+				var keeps_side: bool = end_side(routes[entry.slot]) > 0
+				spots[entry.slot] = right if keeps_side else right + 1
+				spots[twin.slot] = right + 1 if keeps_side else right
+				free.erase(right)
+				free.erase(right + 1)
+				break
+	return spots
+
+
+static func _twin(entries: Array[Binding], routes: Dictionary, entry: Binding, taken: Dictionary[String, int]) -> Binding:
+	## The same move ending on the other side (the original's T/U pairs, e.g.
+	## HA202 / HA203 pass the open guard to either side); null when it has none.
+	var route: Dictionary = routes[entry.slot]
+	if entry.slot == "pull" or taken.has(entry.slot):
+		return null
+	for other: Binding in entries:
+		var mirrored: Dictionary = routes[other.slot]
+		if other == entry or other.slot == "pull" or taken.has(other.slot) or end_side(mirrored) != -end_side(route):
+			continue
+		if mirrored.get("next") == route.get("next") and mirrored.get("then", "A") == route.get("then", "A"):
+			return other
+	return null
+
+
+static func _facing(direction: int, side: int) -> int:
+	## → and ← trade places on a mirrored position. _facing(RIGHT, -1) -> LEFT
+	return RIGHT + LEFT - direction if side < 0 and direction in [RIGHT, LEFT] else direction
+
+
+static func _write_inputs(entries: Array[Binding], keys: String, second_page_keys: String, hidden: bool) -> void:
+	## "RS ↑", "L1 + RS →"… Standing apart RS moves nothing (hidden).
+	for entry: Binding in entries:
+		if entry.direction < 0 or hidden:
+			entry.input = ""
+			entry.direction = -1
+			continue
 		entry.input = "%s %s" % [keys if entry.page == 0 else second_page_keys, ARROWS[entry.direction]]
 
 
@@ -183,16 +241,20 @@ static func slot_for(bindings: Array[Binding], group: String, page: int, directi
 	return ""
 
 
-static func glyph(routes: Dictionary, state: String, slot: String) -> String:
+static func glyph(routes: Dictionary, state: String, slot: String, side: int = 1) -> String:
 	## Input that performs `slot` in this position ("" = not reachable). A route
 	## that shares its destination with an earlier one answers with that input.
 	var route: Dictionary = routes.get(slot, {})
-	for entry: Binding in layout(routes, state):
+	if route.is_empty():
+		return ""
+	var kind: String = group_of(state, slot, route)
+	for entry: Binding in layout(routes, state, side):
 		if entry.slot == slot:
 			return entry.input
-	for entry: Binding in layout(routes, state):
-		var other: Dictionary = routes.get(entry.slot, {})
-		if not route.is_empty() and other.get("next", "") == route.get("next", "") and entry.group == group_of(state, slot, route):
+		var other: Dictionary = routes[entry.slot]
+		if other.get("next") != route.get("next") or other.get("then", "A") != route.get("then", "A"):
+			continue
+		if entry.group == kind and end_side(route) == end_side(other):
 			return entry.input
 	return ""
 

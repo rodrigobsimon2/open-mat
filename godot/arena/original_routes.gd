@@ -102,8 +102,8 @@ static func merge(curated: Dictionary, state: String, role: String) -> Dictionar
 	for route: Dictionary in data().get("routes", []):
 		if route["state"] != state or route["role"] != role or not playable(route):
 			continue
-		if str(route["kind"]) == "D":
-			continue  # counter(): not a button
+		if str(route["kind"]) == "D" or str(route["clip"]).ends_with("_01"):
+			continue  # Defender responses are played by the contest or TransitionDefense.
 		if str(route["next"]) in REMOVED_STATES:
 			continue
 		if _repeats_hold(route, merged) or _repeats_clip(route, curated):
@@ -164,7 +164,7 @@ static func _slot_for(route: Dictionary, merged: Dictionary, free_subs: Array[St
 	var kind: String = str(route["kind"])
 	if kind in ["T", "U", "V"] and stands_up(route) and not merged.has("escape"):
 		return "escape"  # ○ = leave (ControlScheme): getting up off the mat
-	if kind in ["T", "U", "V"]:
+	if kind in ["T", "U", "V"] or (kind == "S" and not str(route["next"]).begins_with("SUBMIT_")):
 		var slot: String = "cmd%d" % int(route["cmd"])
 		return "" if merged.has(slot) else slot
 	if kind in ["E", "R"]:
@@ -180,7 +180,7 @@ static func stands_up(route: Dictionary) -> bool:
 static func to_entry(route: Dictionary) -> Dictionary:
 	return {
 		"clip": route["clip"], "next": route["next"], "blue": route["blue"], "then": route["then"],
-		"side_rel": int(route["side"]), "label": label(route), "role": route["role"],
+		"clip_side": int(route.get("clip_side", 1)), "side_rel": int(route["side"]), "label": label(route), "role": route["role"],
 		"original_cmd": int(route["cmd"]),
 		"blend_sec": blend_sec(float(route.get("start_error_m", 0.0))),
 		"settle_sec": blend_sec(float(route.get("end_error_m", 0.0))),
@@ -189,7 +189,7 @@ static func to_entry(route: Dictionary) -> Dictionary:
 
 static func label(route: Dictionary) -> String:
 	## What the move gives: a hold by name, a reversal ("Reverse -> Side Control,
-	## on Top") or the position reached.
+	## on Top"), a guard pass ("Pass the Guard -> Side Control") or the position reached.
 	var next: String = str(route["next"])
 	if next.begins_with("SUBMIT_"):
 		return title(next)
@@ -197,6 +197,8 @@ static func label(route: Dictionary) -> String:
 		return "Reverse -> %s, on Top" % title(next)
 	if str(route["then"]) == "B":
 		return "-> %s, Underneath" % title(next)
+	if IbjjfScoring.is_guard(str(route["state"])) and next.begins_with("GROUND_") and not IbjjfScoring.is_guard(next):
+		return "Pass the Guard -> %s" % title(next)  # top fighter clears the legs
 	return "-> %s" % title(next)
 
 

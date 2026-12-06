@@ -135,6 +135,15 @@ class OriginalCommandTests(unittest.TestCase):
         self.assertEqual([(c.motion, c.kind, c.role, c.cmd) for c in added],
                          [("32600_00", "S", "?", 1000), ("HK225_00", "T", "B", 1100)])
 
+    def test_same_position_sweep_is_a_new_role(self) -> None:
+        state = "GROUND_HALFGUARDCLINCH"
+        rows = [
+            {"variant": "HE224_00", "start_state": state, "end_state": state, "inverts_role": True},
+            {"variant": "HE500_00", "start_state": state, "end_state": state, "inverts_role": False},
+        ]
+        added = catalog_commands(rows, [])
+        self.assertEqual([(c.motion, c.role, c.inverts_role) for c in added], [("HE224_00", "B", True)])
+
 
 if __name__ == "__main__":
     unittest.main()

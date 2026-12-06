@@ -1,0 +1,6 @@
+{
+  "source": "UFC Undisputed 3 (Xbox 360) pause menu screenshots, scratchpad/rec, 138 PNGs, read 2026-12-06",
+  "status": "empty",
+  "reason": "None of the 138 screenshots shows an ACTION LIST screen (fighter name / position n/86 / category / LEVEL - SKILL NAME - COMMAND rows). The recording only contains boot and main-menu screens, loading screens, and the pause-menu POSITION CHANGE screen (see positions.json).",
+  "positions": []
+}

@@ -19,6 +19,8 @@ func _run() -> void:
 	_test_baked_clip_is_reflection()
 	_test_sallaverry_keeps_mirrored_side()
 	_test_mount_keeps_mirrored_side()
+	_test_omoplata_chain_sides()
+	_test_mirrored_entry_and_block()
 	_test_standing_resets_side()
 	_test_live_mirror_matches_the_baked_clip()
 	print("Godot mirror tests: %d passed, %d failed" % [_passed, _failed])
@@ -94,6 +96,35 @@ func _test_mount_keeps_mirrored_side() -> void:
 	var jump: float = _finish("major", "GROUND_MOUNT")  # HG203, curated (no longer merged twice as cmd1015)
 	_expect(_arena.turtle_side.side == -1 and _arena.fighter_a.current_clip() == "mirror/HJ000_00_A", "mount stays on the sweep side")
 	_expect(jump < 0.25, "no cut entering the mirrored mount (%.2f m)" % jump)
+
+
+func _test_omoplata_chain_sides() -> void:
+	for start: int in [1, -1]:
+		_arena.turtle_side.side = start
+		_arena.blue_track = "B"
+		_arena.state_machine.stamina_a = StaminaPool.new()
+		_arena._enter_idle_state("GROUND_OPENGUARD")
+		_finish("sub_third", "SUBMIT_OMOPLATA")
+		_expect(_arena.turtle_side.side == -start, "HA261 lands in the opposite omoplata")
+		_finish("sub_fourth", "SUBMIT_ARMBAR_GUARD")
+		_expect(_arena.turtle_side.side == start, "LS060 crosses back for the armbar")
+		_finish("escape", "GROUND_OPENGUARD")
+		_expect(_arena.blue_track == "B" and _arena.turtle_side.side == start, "release retains guard side and bottom role")
+
+
+func _test_mirrored_entry_and_block() -> void:
+	for start: int in [1, -1]:
+		_arena.turtle_side.side = start
+		_arena.blue_track = "A"
+		_arena.state_machine.stamina_a = StaminaPool.new()
+		_arena.state_machine.stamina_b = StaminaPool.new()
+		_arena._enter_idle_state("CLINCH_OVERUNDER")
+		_arena._trigger_action("minor")
+		var expected: String = ("mirror/" if start == -1 else "") + "CE501_00"
+		_expect(_arena.active_clip == expected, "over-under grip change starts on the grip side")
+		_expect(_arena.turtle_side.side == -start, "destination reflects the grip change")
+		TransitionDefense._cut_back(_arena, "Red")
+		_expect(_arena.turtle_side.side == start, "a stopped grip change restores the source side")
 
 
 func _test_standing_resets_side() -> void:

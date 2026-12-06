@@ -1095,6 +1095,90 @@ Recortes Xenon concluídos sem falhas:
 - **Formato de `game_x:sys/comb` (`0x82efbe48` → `0x82efb798`):**
   - 5 subtabelas (`b000` base + `p000..p003` por estilo/lutador); cada subtabela tem `u16 num_nos`, `N × 24 B` nós de origem (com herança `parent_id` até 100 saltos) e arestas de `12 B` `{match_val, variant, match_type, flags, s8 inicio, s8 fim, pad}`. `match_type`: `1` = grupo de combo em `wdat` (`+0x84 & 0x3f` tipo 1, `+0x58 & 0x3f` tipo 2), `2` = chave exata `wdat`, `3` = motion de 5 chars.
 
+## Árvore de decisão e janela de encadeamento (05/12/2026)
+
+Pergunta do operador: como o original decide o que acontece no grappling, e
+por que nele uma técnica emenda na outra sem parar no idle.
+
+Recorte `analysis/motion_assets/chain_window_probe` (REA 6.8.0 + Ghidra
+12.1.3, `PowerPC:BE:64:Xenon`, 10 seeds, 51 funções, carrier `f180f81f5658…`,
+evidence `ev_3c86413bfa75341630cbb3cc21a0c49778682b210cbfe8c1ea59b03d59b99183`).
+Reaproveita `announce_link_probe` (`0x82c26120`), `input_cmd_probe`,
+`cmd_map_final_probe`, `grappling_gap_probe` e `grappling_cond2_probe`.
+Análise estática; nenhuma execução foi observada.
+
+### A árvore, na ordem em que o jogo decide
+
+1. **Controle → comando.** `0x82d83ad0` → `0x82d83358` → tabela `0x821504e8`:
+   RS em 8 direções = `1001..1008`, L1 `+10`, L2 `+20`, R3 = `1000`
+   (finalização), L3 = `2000` (sair). Esquerda e direita trocam conforme o lado
+   do lutador (`0x82e98138`, `0x82d70ff8`).
+2. **Buffer.** `0x82c1d0d0` grava `{comando, quadro}` em três buffers
+   (`lutador+0x5220/+0x524c/+0x5278`). O comando não é executado na hora.
+3. **A animação atual diz quando o comando vale** (eventos `YATR` do clipe):
+   - `0xdd`, ou o primeiro `0xec` com `a = 1`: abertura do buffer. Nas
+     transições de chão e clinch fica no quadro 0;
+   - `0xec` com `a = 2`: fim da janela de defesa (quadro 29 nas transições);
+   - `0xf4`: a técnica está resolvida e o lutador pode encadear;
+   - `0xdf`: último quadro; entrega ao idle da posição (`jatb` → `acno`).
+4. **Comando → técnica.** O controlador do estado (chão `0x82dc2960`, clinch e
+   em pé `0x82db2068`) monta a chave do `wazatbl`: posição + papel + ação.
+   `0x82d83d48` acrescenta a condição: `0` sempre, `K` lado, `N`..`R` base no
+   clinch, `F`..`I` grade, `L`/`M`/`S` atordoado. A linha vem da tabela do
+   lutador (`tmlist`) ou da base, e aponta o registro `wdat` e o clipe `_00`.
+5. **Resposta do defensor.** `0x82dcf808`: dentro da janela, `1` = bloqueio
+   (clipe `_01`), `2`/`3` = reversão (clipe `_02`).
+6. **Fim da técnica.** Posição nova, ou finalização (`SUBMIT_LINEAR_*`), em que
+   `0x82e32af8` escolhe entre a soltura do atacante (`L?040`) e o escape do
+   defensor (`L?03x`/`L?07x`).
+
+### Observado nesta sessão
+
+- `0x82c26120` (despachante de eventos do lutador), no evento `0xf4`: procura
+  o quadro do `0xdf` da motion atual (`lutador+0x6ee4`). Se o `0xdf` já passou,
+  retorna. Se ainda está à frente, chama o método virtual `+0x7c` (ou `+0x88`
+  em um ramo condicional) e marca `objeto+0xbc4 = 1`.
+- `0x82dc8fb8` (controlador de chão): procura o `0xec` com `a = 2` e o último
+  `0xf4` da motion e grava a diferença em `motion+0xbb0`.
+- Nos clipes (lidos com `tools/yanm_chunks.py`), o `0xf4` vem antes do `0xdf`:
+
+  | Clipe (trilha A) | `0xec` a=2 | `0xf4` | `0xdf` (fim) |
+  | --- | ---: | ---: | ---: |
+  | `HA200_00` (guarda aberta → meia) | 29 | 50 | 60 |
+  | `HG203_00` (100 kg → montada) | 29 | 60 | 75 |
+  | `HT203_00` (tartaruga → costas) | 29 | 50 | 65 |
+  | `HJ221_00` (montada → costas) | 29 | 55 | 70 |
+  | `CE502_00` (troca de pegada) | 29 | 55 | 60 |
+  | `LC031_00` (escape do katagatame) | — | 90 | 103 |
+  | `LH040_00` (soltura do armlock) | — | 75 | 76 |
+
+- Os idles não têm `0xf4`. Eles têm `0x00`/`0x01` (janela de repetição).
+
+### Inferido
+
+- Do `0xf4` ao `0xdf` o clipe só acomoda o corpo para o idle. Um comando no
+  buffer assume no `0xf4`, e o idle não chega a tocar. Isso explica a emenda
+  contínua do original.
+- A tolerância do buffer nesse caminho é a mesma de `0x82e97840` (20 quadros).
+
+### Lacunas
+
+- O alvo de `+0x7c` não foi identificado com segurança. A vtable `0x82139924`
+  tem `0x8223d2b8` nesse slot, que copia poses e não parece um tratador de
+  evento; `docs/cerimonia_pos_luta.md` aponta `0x82c2d700` (961 linhas). O
+  início real da vtable do objeto fica por conferir.
+- O evento `0x12` no quadro 0 traz um valor por clipe (5 a 16). Pode ser a
+  duração da mistura de entrada. Não foi rastreado; o protótipo segue com 16
+  quadros fixos.
+
+### No protótipo
+
+`ChainWindow` (`godot/arena/chain_window.gd`) lê o `0xf4` do clipe que o Azul
+toca. `ArenaControls.poll` conclui a transição nesse quadro quando há um
+comando guardado e válido (`can_link`), e o comando começa a partir da pose
+atual. Sem comando, o clipe toca até o fim como antes. Clipes tocados de trás
+para a frente e quedas com segundo clipe (`FC000` → `FC01x`) não cortam.
+
 ## Defesa de transição, reversões e sistema de finalizações (23/11/2026)
 
 Recortes Xenon (todos com `exit 0` e `0` falhas; escopo estrito de **grappling puro / BJJ sem kimono**, excluindo golpes/striking):

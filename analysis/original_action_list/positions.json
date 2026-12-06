@@ -1,0 +1,48 @@
+{
+  "source": "UFC Undisputed 3 pause menu, POSITION CHANGE screen (tabs LB/RB)",
+  "note": "type_options lists the TYPE values in pip order (first pip, second pip). A single entry means the row showed no pips / one fixed value.",
+  "tabs": {
+    "STANDING": [
+      {"position_name": "Both Standing, Striking Range", "type_options": ["OFFENSE"]},
+      {"position_name": "Both Standing, Clinch Range", "type_options": ["OFFENSE"]}
+    ],
+    "CLINCH": [
+      {"position_name": "Single Collar Tie", "type_options": ["OFFENSE"]},
+      {"position_name": "Single Collar Tie Cage", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Muay Thai Clinch", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Muay Thai Clinch Cage", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Over/Under Hook", "type_options": ["OFFENSE"]},
+      {"position_name": "Over/Under Hook Cage", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Double Underhook", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Double Underhook Cage", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Body Lock", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Body Lock Cage", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Back Clinch", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Back Clinch Cage", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Double Leg Clinch Cage", "type_options": ["OFFENSE", "DEFENSE"]},
+      {"position_name": "Single Leg Clinch Cage", "type_options": ["OFFENSE", "DEFENSE"]}
+    ],
+    "GROUND": [
+      {"position_name": "Open Guard", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Open Guard Clinch", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Open Guard Cage", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Half Guard", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Half Guard Clinch", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Half Guard Cage", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Butterfly Guard", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Mount", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Mount Clinch", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Side Control", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "North/South", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Sprawl", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Back Side Control", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Crucifix", "type_options": ["BOTTOM"]},
+      {"position_name": "Back Mount", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Back Mount Face Up", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Back Mount Face Up Body Triangle", "type_options": ["TOP"]},
+      {"position_name": "Up/Down Far", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Up/Down Near", "type_options": ["TOP", "BOTTOM"]},
+      {"position_name": "Up/Down Nearer", "type_options": ["TOP", "BOTTOM"]}
+    ]
+  }
+}

@@ -18,7 +18,7 @@ const GRID_STEP: float = 2.5
 const CM_TO_M: float = 0.01
 const ORIGINAL_BINDS_META: StringName = &"caf_original_binds"
 ## Bone -> how much thicker this body is than the default one (grid centre,
-## 185 cm), read by the contact capsules (SegmentContact.radius_scale).
+## 185 cm), once read by the calibrated contact capsules (removed 05/12/2026; unused).
 const CONTACT_SCALE_META: StringName = &"caf_contact_scale"
 const REFERENCE_CELL_VALUE: float = 50.0
 const REFERENCE_HEIGHT_CM: int = 185

@@ -22,6 +22,9 @@ func _run() -> void:
 	_test_open_guard_bottom_attacks()
 	_test_armbar_triangle_chain()
 	_test_armbar_has_original_tapout()
+	_test_escape_link()
+	_test_expired_or_defended_link()
+	_test_chain_cuts_the_settle()
 	_arena.free()
 	print("Godot guard attack tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -105,3 +108,66 @@ func _test_armbar_triangle_chain() -> void:
 func _test_armbar_has_original_tapout() -> void:
 	_expect(SubmissionFinish.clip_for_state("SUBMIT_ARMBAR_GUARD") == "LH020_00", "armbar from guard finishes with original LH020")
 	_expect(_arena.fighter_a.has_clip("LH020_00_A") and _arena.fighter_b.has_clip("LH020_00_B"), "LH020 pair installed from guard_attacks.res")
+
+func _test_escape_link() -> void:
+	_enter("SUBMIT_ARMBAR_GUARD")
+	_arena._trigger_action("escape")
+	Input.action_press("grapple_major_mod")
+	Input.action_press("submission_cross")
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	Input.action_release("submission_cross")
+	Input.action_release("grapple_major_mod")
+	var duration: float = _arena.fighter_a.anim_player.current_animation_length
+	_arena.fighter_b.advance_pose(duration + 0.01)
+	_arena.fighter_a.advance_pose(duration + 0.01)
+	_expect(_arena.state_machine.current_state == "GROUND_OPENGUARD" and _arena.blue_track == "B", "scoring sees the release land with the armbar attacker underneath")
+	_expect(_arena.follow_up_ready and _arena.active_clip.get_file() == "LH040_00", "hold the release's final pose instead of starting the guard idle")
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.pending_state == "SUBMIT_TRIANGLE_GUARD" and _arena.is_transitioning, "the saved face press uses the bottom fighter's guard attack")
+	_expect(_arena.follow_up == null, "one press chains only once")
+
+
+func _test_expired_or_defended_link() -> void:
+	_enter("SUBMIT_KATAGATAME_MOUNT")
+	_arena.submission_by_red = false
+	ArenaActions.defender_escapes(_arena)
+	ArenaControls.buffer_follow_up(_arena, "", Vector2.UP)
+	_expect(ArenaControls.can_link(_arena), "the real defender escape accepts the next RS move before landing")
+	_arena.pending_slot = "reversal"
+	_expect(not ArenaControls.can_link(_arena), "a changed outcome invalidates the earlier command")
+	_arena.pending_slot = OriginalRoutes.COUNTER_SLOT
+	_arena.frame_counter += _arena.input_buffer.tolerance_frames + 1
+	_expect(not ArenaControls.can_link(_arena), "a gesture older than the input window expires")
+	var duration: float = _arena.fighter_a.anim_player.current_animation_length
+	_arena.fighter_b.advance_pose(duration + 0.01)
+	_arena.fighter_a.advance_pose(duration + 0.01)
+	_expect(_arena.active_clip.get_file() == GrapplingArena.idle_clip("GROUND_HALFGUARD"), "an expired command settles the completed escape in half guard")
+
+
+func _advance_to_chain_frame() -> float:
+	var chain: float = ChainWindow.seconds(_arena.active_clip + "_" + _arena._clip_track)
+	_arena.fighter_b.advance_pose(chain + 0.02)
+	_arena.fighter_a.advance_pose(chain + 0.02)
+	return chain
+
+
+func _test_chain_cuts_the_settle() -> void:
+	# Original 0xf4: HA202 settles at frame 50 of 60; a buffered move starts there.
+	_expect(is_equal_approx(ChainWindow.seconds("mirror/HG203_00_A"), 1.0), "HG203 chains at frame 60, mirrored or not")
+	_expect(ChainWindow.seconds("HG000_00_A") < 0.0, "an idle has no chain frame")
+	_enter("GROUND_OPENGUARD")
+	_arena._trigger_action("major")
+	var chain: float = _advance_to_chain_frame()
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(chain > 0.0 and _arena.is_transitioning and _arena.pending_state == "GROUND_SIDECTRL", "with nothing buffered the pass plays to its end")
+	_enter("GROUND_OPENGUARD")
+	_arena._trigger_action("major")
+	ArenaControls.buffer_follow_up(_arena, "", Vector2.UP)
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.pending_state == "GROUND_SIDECTRL", "before the chain frame the pass keeps playing")
+	_advance_to_chain_frame()
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.state_machine.current_state == "GROUND_SIDECTRL" and _arena.follow_up_ready, "the pass lands at its chain frame")
+	_expect(_arena.active_clip.get_file() != GrapplingArena.idle_clip("GROUND_SIDECTRL"), "and the side control idle never starts")
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.is_transitioning and _arena.pending_state == "GROUND_MOUNT", "RS up buffered during the pass goes straight on to the mount")

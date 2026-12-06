@@ -17,6 +17,7 @@ func _run() -> void:
 	_test_rules()
 	_test_recovered_layout()
 	_test_every_position_fits()
+	_test_position_paths()
 	_test_prompts()
 	_test_clinch_walk_step()
 	var packed: PackedScene = load("res://arena/grappling_arena.tscn") as PackedScene
@@ -98,13 +99,62 @@ func _test_every_position_fits() -> void:
 				_expect(str(_routes(state, track)[slot]["next"]) != "GROUND_CRUCIFIX", "%s/%s %s: the crucifix is out of the game" % [state, track, slot])
 
 
+func _test_position_paths() -> void:
+	# A position can be entered by either fighter. For B in a hold the
+	# contest resolves the escape, while the holder can release or chain.
+	var forward: Dictionary[String, PackedStringArray] = {}
+	var backward: Dictionary[String, PackedStringArray] = {}
+	for state: String in _all_states():
+		if state in OriginalRoutes.REMOVED_STATES:
+			continue
+		for actor: String in ["A", "B"]:
+			var routes: Dictionary = _routes(state, actor)
+			for binding: ControlScheme.Binding in ControlScheme.layout(routes, state):
+				if binding.input.is_empty():
+					continue
+				var entry: Dictionary = routes[binding.slot]
+				for red: bool in [false, true]:
+					var source: String = _position_key(state, actor, red)
+					var target: String = _position_key(entry.next, entry.get("then", "A"), red)
+					forward.get_or_add(source, PackedStringArray()).append(target)
+					backward.get_or_add(target, PackedStringArray()).append(source)
+	var reached: Dictionary = _reachable(forward)
+	var exits: Dictionary = _reachable(backward)
+	for state: String in _all_states():
+		# HF251 starts in the rocked half guard outside the open-mat graph.
+		if state in OriginalRoutes.REMOVED_STATES or state == "SUBMIT_LINEAR_DARCECHORKE":
+			continue
+		for track: String in ["A", "B"]:
+			var key: String = _position_key(state, track, false)
+			_expect(reached.has(key), "%s can be reached from standing by the pad" % key)
+			_expect(exits.has(key), "%s has a playable path back to standing" % key)
+
+
+func _position_key(state: String, actor: String, red: bool) -> String:
+	if state == "NEUTRAL":
+		return state
+	return state + "/" + (GrapplingArena._other_track(actor) if red else actor)
+
+
+func _reachable(graph: Dictionary[String, PackedStringArray]) -> Dictionary:
+	var frontier: Array[String] = ["NEUTRAL"]
+	var visited: Dictionary[String, bool] = {"NEUTRAL": true}
+	while not frontier.is_empty():
+		var state: String = frontier.pop_back()
+		for target: String in graph.get(state, PackedStringArray()):
+			if not visited.has(target):
+				visited[target] = true
+				frontier.append(target)
+	return visited
+
+
 func _test_prompts() -> void:
 	## The Start menu's Moves list is the only prompt (the on-screen lines of
 	## 03/12/2026 were removed at the operator's request the next day).
 	var side: String = "\n".join(ArenaHints.for_state(_routes("GROUND_SIDECTRL"), "GROUND_SIDECTRL"))
 	_expect("[RS ↑] Slide the Knee -> Full Mount" in side and "[L1 + ✕]" in side, "side control list: %s" % side)
 	var tie: String = "\n".join(ArenaHints.for_state(_routes("CLINCH_L_SCT"), "CLINCH_L_SCT"))
-	_expect("[L2 + RS ↑] Collar Tie Takedown" in tie and "Outside Reap" in tie, "clinch takedowns are listed: %s" % tie)
+	_expect("[L2 + RS ↑] Outside Reap" in tie and "Outside Reap" in tie, "clinch takedowns are listed: %s" % tie)
 	_expect("[RS ↓] Pull Closed Guard" in tie and "[○] Break the Clinch" in tie, "guard pull and release are named")
 	_expect("Snapdown" not in tie, "the false snapdown is gone")
 	var standing: String = "\n".join(ArenaHints.for_state(_routes("NEUTRAL"), "NEUTRAL"))
@@ -155,9 +205,12 @@ func _test_recovered_layout() -> void:
 		"escape": {"next": "GROUND_OPENGUARD", "then": "B"},
 		"cmd1001": {"next": "GROUND_OPENGUARD", "then": "A", "label": "Sweep"},
 		"cmd1002": {"next": "GROUND_OPENGUARD", "then": "B", "label": "Same as ○"},
+		"cmd1003": {"next": "GROUND_OPENGUARD", "then": "B", "side_rel": -1},
 	}
 	var inputs: Dictionary = _inputs(ControlScheme.layout(guard, "GROUND_MOUNTCLINCH"))
 	_expect(inputs.get("cmd1001", "") == "RS ↑", "a sweep to where ○ escapes underneath keeps its input")
+	_expect(inputs.has("cmd1003"), "an escape to the opposite side keeps its own input")
+	_expect(ControlScheme.glyph(guard, "GROUND_MOUNTCLINCH", "cmd1002") == "", "the hidden escape never advertises a sweep input")
 	_expect(not inputs.has("cmd1002"), "a move that only repeats ○ stays hidden")
 	var sides: Dictionary = {
 		"major": {"next": "GROUND_SIDECTRL", "side": 1},
@@ -166,7 +219,16 @@ func _test_recovered_layout() -> void:
 	}
 	inputs = _inputs(ControlScheme.layout(sides, "GROUND_MOUNT"))
 	_expect(not inputs.has("cmd1001"), "curated side and original side_rel on the same side share one input")
-	_expect(inputs.get("cmd1005", "") == "RS →", "ending on the other side is its own input")
+	_expect(inputs.get("major", "") == "RS →" and inputs.get("cmd1005", "") == "RS ←", "the same move to either side is RS → and RS ←")
+	inputs = _inputs(ControlScheme.layout(sides, "GROUND_MOUNT", -1))
+	_expect(inputs.get("major", "") == "RS ←" and inputs.get("cmd1005", "") == "RS →", "on a mirrored position the two trade places")
+	_expect(ControlScheme.glyph(sides, "GROUND_MOUNT", "major", -1) == "RS ←", "and the prompt follows")
+	var guard_top: Dictionary = _routes("GROUND_OPENGUARD")
+	_expect(ControlScheme.glyph(guard_top, "GROUND_OPENGUARD", "major") == "RS →", "the toreando passes to this side on RS →")
+	_expect(_inputs(ControlScheme.layout(guard_top, "GROUND_OPENGUARD")).find_key("RS ←") != "major", "and RS ← is its twin")
+	for state: String in _all_states():
+		for track: String in ["A", "B"]:
+			_test_twins_face_each_other(state, track)
 	var throws: Dictionary = {}
 	for index: int in range(5):
 		throws["cmd10%d" % (21 + index)] = {"next": "GROUND_STATE_%d" % index, "label": str(index)}
@@ -185,6 +247,24 @@ func _test_recovered_layout() -> void:
 	var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(throws, "CLINCH_L_SCT")
 	_expect(_inputs(bindings).get("cmd1025", "") == "L1 + L2 + RS ↑", "the fifth takedown is L1 + L2 + RS ↑")
 	_expect(ControlScheme.slot_for(bindings, ControlScheme.TAKEDOWN, 1, 0) == "cmd1025", "and the stick reaches it on page 1")
+
+
+func _test_twins_face_each_other(state: String, track: String) -> void:
+	## Whatever sits on → and ← of one page either mirrors the other (same
+	## destination, opposite side) or is unrelated; never the same side twice.
+	var routes: Dictionary = _routes(state, track)
+	var by_spot: Dictionary = {}
+	for entry: ControlScheme.Binding in ControlScheme.layout(routes, state):
+		if entry.direction in [ControlScheme.RIGHT, ControlScheme.LEFT]:
+			by_spot["%s|%d|%d" % [entry.group, entry.page, entry.direction]] = routes[entry.slot]
+	for spot: String in by_spot:
+		if not spot.ends_with("|%d" % ControlScheme.RIGHT):
+			continue
+		var right: Dictionary = by_spot[spot]
+		var left: Dictionary = by_spot.get(spot.left(-1) + str(ControlScheme.LEFT), {})
+		if left.get("next") != right.get("next") or left.get("then", "A") != right.get("then", "A"):
+			continue
+		_expect(ControlScheme.end_side(right) == 1 and ControlScheme.end_side(left) == -1, "%s/%s: → keeps the side and ← crosses (%s)" % [state, track, spot])
 
 
 func _inputs(bindings: Array[ControlScheme.Binding]) -> Dictionary:
@@ -221,7 +301,7 @@ func _test_stick_input() -> void:
 		["CLINCH_L_SCT", Vector2.UP, ["grapple_takedown_mod"], "GROUND_SIDECTRL", "L2 + RS ↑ takes down from the collar tie"],
 		["CLINCH_OVERUNDER", Vector2.UP, ["grapple_takedown_mod"], "GROUND_SIDECTRL", "L2 + RS ↑ is the hip throw"],
 		["CLINCH_OVERUNDER", Vector2.RIGHT, ["grapple_takedown_mod"], "GROUND_HALFGUARD", "L2 + RS → is the inside trip"],
-		["CLINCH_L_SCT", Vector2.UP, [], "CLINCH_D_UNDER", "RS ↑ in the collar tie pummels, it does not take down"],
+		["CLINCH_L_SCT", Vector2.UP, [], "CLINCH_OVERUNDER", "RS ↑ pummels from the collar tie to over-under"],
 	]:
 		_stage(case[0])
 		_flick(case[1], PackedStringArray(case[2]))
@@ -229,6 +309,12 @@ func _test_stick_input() -> void:
 	_stage("CLINCH_OVERUNDER")
 	_flick(Vector2.UP, PackedStringArray(["grapple_takedown_mod"]))
 	_expect(_arena.active_clip == "12112_00", "the hip throw plays 12112, not the old 12101 (%s)" % _arena.active_clip)
+	for side: int in [1, -1]:
+		_stage("GROUND_OPENGUARD")
+		_arena.turtle_side.side = side
+		_flick(Vector2.RIGHT)
+		var pass_right: String = "HA202_00" if side == 1 else "mirror/HA203_00"
+		_expect(_arena.active_clip == pass_right and _arena.turtle_side.side == 1, "RS → passes to the same side of the mat from side %d (%s)" % [side, _arena.active_clip])
 	_stage("NEUTRAL")
 	_flick(Vector2.UP)
 	_expect(not _arena.is_transitioning and not _arena.standing_entry.active(), "standing apart, RS alone does nothing")

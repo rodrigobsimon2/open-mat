@@ -716,3 +716,226 @@ decodificado.
 Ela percorre 17 objetos pelo método virtual `+0x120` e testa estados 1/3/4 num
 vetor indexado pelo lado; não deu para dizer com segurança de quem é esse
 estado, então ficou fora para não inventar.
+
+## Décima segunda rodada (05/12/2026): o ragdoll do original, simulado
+
+Operador: "muitas posições ainda geram atravessamento, no game original nada
+disso acontece" e "não quero me aproximar do original, quero que seja o
+original".
+
+Recortes: `ragdoll_drive_probe` (carrier `71f048c6…`, `ev_cbb41293…`) e
+`keyframe_controller_probe` (carrier `f0f695fd…`, `ev_feebe7d6…`).
+
+**Observado no código e nos dados:**
+- `0x82ca64b0`, por quadro: amostra o clipe, aplica o IK das pegadas, conduz o
+  ragdoll (`0x82bf1100` → `0x82bedf60` → `0x82648fe8`) e `0x82bec6e0` copia a
+  pose do ragdoll para todo osso mapeado, **sem peso de mistura**. O que se vê
+  no original é o ragdoll, não o clipe.
+- O ragdoll é dinâmico: `0x82be1e48` preenche os ganhos padrão do controlador
+  de corpos rígidos do Havok (`hkaKeyFrameHierarchyUtility`: hierarquia 0,17,
+  aceleração 1, velocidade 0,6, posição 0,05, máx. 1,4 m/s e 1,8 rad/s, snap
+  0,1, máx. 0,3 / 0,3, distâncias 0,03 m / 0,1 rad).
+- `0x82648fe8`, lido das instruções: conduz o centro de massa; `v = v·(1 −
+  amortecimento)`; `v += ganhoAcel·(vClipe − vClipeAnterior)`; `v +=
+  ganhoVel·(vClipe − v)`; `p = ganhoPos·(erro/dt − v)`, limitado; `s =
+  ganhoSnap·(erroAnimado/dt − v)`, limitado a 0,3 e, além de
+  `distMáx·ganhoSnap/dt`, caindo com 1/comprimento. O erro de rotação é
+  `2·sen(θ/2)`. O alvo da posição mistura 17 % da pose levada pelo corpo real
+  do pai (`0x82648c10`); o snap usa a pose animada pura.
+- `sys/ragd` (Havok 2010.1): 27 corpos com 65 cápsulas/esferas, massa e
+  inércia, 26 juntas com limites. `tools/export_ragdoll.py` →
+  `godot/assets/fighters/ragdoll_bodies.json`. Eixos: vetor do corpo Havok
+  `(x, y, z)` = `(x, z, −y)` no osso do Godot (conferido na pose de repouso).
+- Tabela de corpos `0x83333f18` e de grupos `0x83334158`: grupo 27 = pelve e
+  espinhas; **28/29 = pernas esquerda/direita; 30/31 = braços**; 1–6 tronco,
+  pescoço, cabeça; 7–11 e 12–16 as partes dos braços; 17–21 e 22–26 as das
+  pernas. **O protótipo tinha braços e pernas trocados** desde a décima
+  rodada: quando o clipe liberava uma perna contra o tronco, liberávamos um
+  braço.
+- Alívio (`0x82be4080`, `sys/hkpenet` 7000/4000): soma, por grupo, a saída do
+  controlador (`|snap|²/0,3²`, suavizada a 10 %); acima do limite por mais de 4
+  quadros, mexe no filtro de colisão do grupo. Pelas contas, só erros da ordem
+  de um metro chegam a 4000: na prática não dispara (inferência).
+
+**Aplicado:**
+- `RagdollBodies`: 27 `RigidBody3D` por lutador com as formas, massas e
+  inércia do arquivo, conduzidos pela fórmula acima com os ganhos do original;
+  o esqueleto mostra os corpos. Motor de física: Jolt (`project.godot`).
+  Isenções 253/254 por parte do corpo (`ContactPairs.free_parts`).
+- Removidos: `TrunkContact`, `SegmentContact` e os empurrões de
+  `LimbDepenetration` (raios calibrados à mão). `LimbDepenetration` ficou só
+  com o IK das pegadas.
+- `RagdollShapes` + `godot/tools/measure_body_overlap.gd`: soma, por par de
+  partes que deve colidir, de quanto as formas originais afundam.
+
+**Medido** (31 posições paradas, 90 quadros, soma em cm): clipes crus 1.524;
+com o IK das pegadas 1.771; com o ragdoll **456**. O contato antigo, medido
+antes de sair (com as isenções ainda trocadas), dava 1.478. Exemplos: montada
+120 → 25; guarda aberta 75 → 5; cem quilos 11 → 1; omoplata 113 → 12.
+
+**Diferenças conhecidas em relação ao original (lacunas):**
+- o solucionador é o Jolt, não o Havok; sobra de 456 cm é o que ele deixa em
+  contato apertado (folga de penetração) mais os pares em que o controlador e
+  o contato se equilibram;
+- juntas como rótulas simples: os limites angulares do arquivo estão no JSON
+  e ainda não são aplicados;
+- sem colisão do corpo consigo mesmo e sem gravidade nos corpos (o filtro em
+  execução e a gravidade do mundo não foram lidos);
+- o alívio de `0x82be4080` e a troca de ganhos por grupo (`0x82be1818`,
+  predefinição 27) não estão implementados;
+- a condição `0x82b97648` que liga o ragdoll (float em `+0x3f60`) não foi
+  decodificada: aqui ele roda só com o par engajado; em pé, soltos, continua
+  o cilindro de `0x82d6bc68`;
+- corpos de tamanho diferente: as formas escalam só com a altura do modelo;
+- bermudas continuam sem tecido.
+
+**Não validado:** nada foi visto rodando. Só medição e testes headless
+(`run_body_tests.gd`: formas, grupos, controlador, montada com o ragdoll).
+Falta ver no Windows transições rápidas (o ragdoll segue o clipe com atraso,
+como no original, mas o quanto não foi comparado) e o custo de CPU.
+
+### Segunda passada (05/12/2026, noite): giro de membros e pescoço
+
+Operador, vendo no Windows: "ficou mais estranho, ainda tem atravessamento,
+giro de membros, pescoço numa posição super estranha".
+
+**Medido** (erro de rotação de cada corpo contra o clipe, 6 posições): sem
+colisão entre os lutadores 1–3°; com colisão, mãos, pés e antebraços a
+80–180°, presos. O defeito era o contato, não o controlador.
+
+**Observado** (`ragdoll_gate_probe`, carrier `56b9a76d…`):
+- `0x82b97648`: temporizador em `+0x3f60` > 0 → SNAP (`0x82649688`, corpos no
+  clipe, velocidade zero, clipe mostrado); ≤ 0 → DRIVE. O único valor não nulo
+  vem de `0x82e7744c`: técnica em dupla (ação ≥ 900098) arma `5·dt`. Ou seja:
+  **5 quadros de clipe puro no começo de cada técnica**, que também desfazem
+  qualquer corpo preso; no resto do tempo vale o ragdoll dinâmico.
+- `0x82bedf60`: máscara 1, só o corpo 0 (raiz) é levado por keyframe rígido
+  (`0x82605398`); os outros 26 perseguem pelo controlador.
+- As juntas entram no mundo (`0x82649750`, inferido pelo layout do Havok).
+- Dobradiças do arquivo (joelho, cotovelo, torção de canela e antebraço,
+  dedos): os clipes ficam dentro dos eixos e limites (desvio de eixo 0–1°).
+  Juntas de cone: os clipes passam dos limites (quadril 1,58 rad contra 0,79;
+  cabeça 0,76 contra 0,17). A mão tem torção 0 sobre o corpo do punho, cuja
+  dobradiça vai a ±90°: é assim que o antebraço divide o giro da mão.
+
+**Aplicado:** dobradiças e cones/torção do arquivo (`HingeJoint3D`,
+`ConeTwistJoint3D`); raiz por keyframe rígido; 5 quadros de snap a cada
+`transition_serial`; alívio `relieve()` (limites 7000/4000, > 4 quadros);
+torção dos ossos auxiliares desfeita antes do ragdoll e refeita depois;
+atrito 0 nos corpos (**não lido do original**: com o padrão 1 do Godot o
+movimento de respiração rolava mãos e pés).
+
+**Medido depois:** sobreposição total 570 cm (era 456 sem limites, 1.524 nos
+clipes). Mãos ainda ficam a 50–90° do clipe em contato; parte disso é o
+limite da junta segurando (o clipe pede 82° de punho, o arquivo dá 45°).
+
+**Lacunas novas:** limites de plano das juntas de cone; atrito e
+restituição do arquivo; se o filtro do original liga colisão entre os dois
+lutadores (`isCollisionEnabled` não achado); se o original realmente segura a
+pose abaixo do clipe nas juntas de cone ou relaxa os limites ao conduzir.
+**Não validado visualmente.**
+
+### Terceira passada (05/12/2026): os clipes puros não encaixam
+
+Operador, no Windows: sem giro de membros, mas atravessamento em todas as
+posições e travas que não fecham (triângulo de corpo, triângulo, armlock,
+kimura).
+
+**Medido** (clipes crus, sem IK nem ragdoll):
+- Descartados: esqueleto (26 pivôs do `sys/ragd` iguais aos nossos a 0,01 mm),
+  importação (≤ 0,56° contra `tools/yanm_decoder.py`), posição relativa (trilha
+  `root_B` do próprio clipe), sincronia (0,0000 s), espelho (≤ 1,3 cm) e um
+  deslocamento rígido único (ajuste de 6 graus não melhora de forma coerente).
+- Os clipes crus se atravessam em toda posição (mata-leão 44 cm, montada 108,
+  triângulo 74) e **as pegadas do próprio lutador ficam abertas** (mãos da
+  cinturada a 24 cm, figura-quatro da kimura a 18 cm). Troncos deitados
+  afundam 2,5–6 cm no chão; pés em pé a 0,0–0,1 cm.
+- O ragdoll desfaz as pegadas que o IK fecha (mata-leão 0,1–1,1 cm → 5–13 cm)
+  e, mesmo sem colisão, deixa corpos a 2–20 cm do clipe.
+- Alturas diferentes (185 × 170 cm) abrem as pegadas para 11–15 cm
+  (`caf_physique.gd:114`).
+- Emendas de rota: mediana 12 cm, p90 28 cm (`original_routes.json`).
+
+**Lacuna decisiva:** não se sabe se os clipes são assim no original (e o
+jogo fecha tudo em execução com IK + ragdoll) ou se sobra erro de
+decodificação nos canais de braço/coluna. Só uma pose capturada do original
+rodando resolve.
+
+### Quarta passada (06/12/2026): o original rodando no Xenia
+
+Captura e método em `docs/proxima_sessao.md` e
+`analysis/motion_assets/xenia_runtime/` (scripts em `forensics/`).
+
+**Medido em execução:**
+- **O decodificador está certo.** Os corpos do árbitro batem com
+  `referee.mpc:J/A400/00A` q.130 a ≤ 0,3° em 18 de 20 ossos. Nos lutadores,
+  em 35 de 126 amostras os dois lados escolhem sozinhos os dois papéis do
+  mesmo clipe, a 0–2 quadros um do outro.
+- **O original se afasta do clipe em execução:** resíduo mediano de 6,4°;
+  canela/antebraço 2,6–3,4°, coluna/mão/pé/cabeça 4–6°, coxa 6–7°, clavícula
+  8°, braço 9–10° (p90 20–28°). Sem deslocamento constante por osso: é
+  correção em execução (IK, atraso do ragdoll, contato), não erro de canal.
+- **Mundo Havok:** gravidade (0, −9,81, 0); os dois lutadores no mesmo mundo e
+  na mesma ilha de 54 corpos dinâmicos; o árbitro fora. Palavra de filtro
+  `(lutador<<16)|(corpo<<4)|8`, raiz com bit 31. 110 pares de agentes A–B
+  contra 7 A–A e 7 B–B: colisão entre lutadores ligada, autocolisão quase
+  toda desligada (inferido dos agentes; a regra do filtro `0x8200395c` não
+  foi lida).
+- Sobreposição recalculada com os grupos certos: mediana 14,9 cm, p90 29,
+  máx. 56; par mais fundo mediana 3,7 cm, máx. 10.
+
+**Estruturas para o coletor** (endereços desta sessão; achar pelo vtable):
+objeto ragdoll vtable `0x82136e54` (`+0x0c` instância Havok, vtable
+`0x820db57c`, `+8` = 27 ponteiros de corpo; `+0xf4/+0xf8/+0xfc` poses 28×32 B,
+quat xyzw + pos em cm, espaço do modelo; `+0xbb6c` esforço por corpo); pose
+animada do núcleo 23×0x50 B na ordem das trilhas; matrizes 4×4 de 168 ossos
+(local e mundo); `hkpWorld` com gravidade e filtro em `+0x7c`; filtro do
+corpo em `+0x2c`.
+
+**Lacuna:** o retrato de memória pegou os lutadores ainda em pose de
+repouso, então alvo × resultado no mesmo quadro não foi medido. Falta uma
+captura com núcleo, `+0xf8` e corpos juntos para separar IK de ragdoll.
+
+**Consequência para o protótipo:** o ragdoll conduzido com colisão entre os
+lutadores é o caminho do original; faltam nele a gravidade, o chão e a etapa
+de IK completa. Corrigir o decodificador não é o trabalho.
+
+### Quinta passada (06/12/2026): alvo × ragdoll medidos no original
+
+Captura `session3` (versão nativa, free practice, 128 amostras, 14 retratos),
+scripts `forensics/s3e.py`, `s3f.py`, `s3g.py`.
+
+**Medido:**
+- `+0xfc` do objeto ragdoll = **alvo animado** (mundo, cm); é igual à pose do
+  núcleo (23×0x50) a 0,0° de mediana. `+0xf8` = ragdoll lido de volta (mundo),
+  `+0xf4` = o mesmo em local. Corrige a rotulagem da quarta passada.
+- **Não há etapa de IK separada** entre o clipe e o alvo. Clipe decodificado
+  × núcleo, com um clipe só tocando: 0,5–1,2° de média (`H/E000/00`,
+  `H/Q201/00`, `H/J250/10A`, `F/C114/00A`). Decodificador certo.
+- **O alvo se atravessa como os nossos clipes crus; o ragdoll separa:**
+
+  | Pose | Sobreposição somada (mediana / p90 / máx.) | Par mais fundo (mediana / máx.) |
+  |---|---|---|
+  | Alvo `+0xfc` | 44,8 / 77 / 167 cm | 7,7 / 14,7 cm |
+  | Corpos do ragdoll | 9,3 / 22 / 35 cm | 4,8 / 11,4 cm |
+
+- **Quanto o ragdoll sai do alvo** (212 amostras engajadas, mediana / p90,
+  alinhado pela raiz): tronco 1,2 / 3,2 cm e 5° / 9°; coxa 0,5 cm; canela 2,9;
+  pé 3,4; cabeça 3,1 cm e 4,6° / 13°; braço 3,3 cm e 7,4° / 15°; antebraço
+  3,8; mão 4,4 / 8,9 cm e 3,9° / 20°. Raiz 3,0 / 5,9 cm no mundo.
+- Mãos do mesmo lutador: alvo 7,3 cm → ragdoll 8,8 cm. O ragdoll abre um
+  pouco as pegadas, não fecha.
+- Esforço (`+0xbb6c` é ponteiro para os 27 floats): tronco 8–11 de mediana,
+  mãos até 176; muito abaixo de 4000/7000. O bit 30 muda entre amostras (42
+  vezes); base: pescoço + uma espinha em cada lutador.
+- Objeto lutador vtable `0x8213c2b8`, ragdoll em `+0xbb4`. Nenhuma palavra
+  limpa de ação achada; identificar o clipe pela pose do núcleo.
+
+**Conclusão:** os nossos clipes estão certos e o desenho (ragdoll conduzido
+com colisão entre lutadores) é o do original. O defeito é a qualidade da
+nossa simulação: o original fica a 3–4 cm e 5–7° do alvo e reduz a
+sobreposição a 1/5; o nosso fica a 2–20 cm e reduz a 1/3. As rotações do
+original contra o alvo (cabeça p90 13°) mostram que os limites de cone do
+arquivo não estão segurando a pose: **tirar os cones que apliquei na segunda
+passada** e calibrar contra esta tabela (gravidade ligada, chão).
+

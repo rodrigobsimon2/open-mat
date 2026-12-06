@@ -1,7 +1,7 @@
 class_name PadModifiers
 extends RefCounted
 ## Controller-only shoulder/trigger modifiers for RS gestures (no keyboard path).
-## Example: if PadModifiers.r1_held(): arena._trigger_action("r1", rs)
+## Example: if PadModifiers.r1_held(): arena._trigger_action("r1")
 
 
 ## Face buttons without L1 (ControlScheme): □ and △ are the two standing

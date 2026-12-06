@@ -30,3 +30,4 @@ __pycache__/
 
 # Rust build output of the rash guard kit tool.
 /tools/rashguard_kit/target/
+analysis/motion_assets/xenia_runtime/**/*.bin*

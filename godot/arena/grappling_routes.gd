@@ -105,26 +105,24 @@ const STATE_TRANSITIONS: Dictionary = {
 	},
 	"CLINCH_L_SCT": {
 		"pull": {"clip": "10600_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Pull Closed Guard (You End Up on Bottom)"},
-		"minor": {"clip": "CB501_00", "next": "CLINCH_D_UNDER", "label": "Pummel Inside -> Double Underhooks"},
+		"minor": {"clip": "CB501_00", "side": -1, "next": "CLINCH_OVERUNDER", "label": "Pummel Inside -> Over-Under"},
 		# Original CB800 (S: ARMBAR_FROM_B): end pose equals LH000's start, attacker on A.
 		"sub": {"clip": "CB800_00", "next": "SUBMIT_ARMBAR_GUARD", "label": "Flying Armbar"},
 		# No snapdown here any more: MC101 is the sprawl on a shot (defender
 		# kneeling on frame 0 and travelling 1.16 m), and the original has no clip
 		# that drops an upright head to the mat (search of 03/12/2026).
-		"takedown": {"clip": "11601_00", "next": "GROUND_SIDECTRL", "label": "Collar Tie Takedown -> Side Control"},
 		# 10601: attacker's leg swings to 0.95 m, defender is not lifted.
-		"reap": {"clip": "10601_00", "side": -1, "next": "GROUND_SIDECTRL", "label": "Outside Reap (Osoto Gari) -> Side Control"},
+		"takedown": {"clip": "10601_00", "side": -1, "next": "GROUND_SIDECTRL", "label": "Outside Reap (Osoto Gari) -> Side Control"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch (Push Away)"},
 	},
 	"CLINCH_MUE": {
 		"pull": {"clip": "10302_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Pull Closed Guard (You End Up on Bottom)"},
-		"minor": {"clip": "CB501_00", "next": "CLINCH_D_UNDER", "label": "Pummel Inside -> Double Underhooks"},
-		"takedown": {"clip": "11601_00", "next": "GROUND_SIDECTRL", "label": "Takedown -> Land on Top in Side Control"},
+		"minor": {"clip": "CB502_00", "reverse": true, "next": "CLINCH_L_SCT", "label": "Release One Grip -> Single Collar Tie"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch"},
 	},
 	"CLINCH_OVERUNDER": {
 		"pull": {"clip": "12105_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Pull Closed Guard (You End Up on Bottom)"},
-		"minor": {"clip": "CE501_00", "next": "CLINCH_L_SCT", "label": "Change Grip -> Single Collar Tie"},
+		"minor": {"clip": "CE501_00", "side": -1, "next": "CLINCH_L_SCT", "label": "Change Grip -> Single Collar Tie"},
 		"major": {"clip": "CE502_00", "next": "CLINCH_D_UNDER", "label": "Win Double Underhooks"},
 		# Throws named from measured kinematics (03/12/2026), not from the game's
 		# data. 12112: defender's pelvis rises to 1.06 m and both feet leave the mat
@@ -138,10 +136,10 @@ const STATE_TRANSITIONS: Dictionary = {
 	},
 	"CLINCH_D_UNDER": {
 		"pull": {"clip": "11604_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Pull Closed Guard (You End Up on Bottom)"},
-		"minor": {"clip": "CE501_00", "next": "CLINCH_OVERUNDER", "label": "Back to Over-Under"},
+		"minor": {"clip": "CE502_00", "reverse": true, "next": "CLINCH_OVERUNDER", "label": "Back to Over-Under"},
 		"r1": {"clip": "CD501_00", "next": "CLINCH_BODYLOCK", "label": "Lock the Hands -> Body Lock"},
-		"major": {"clip": "12101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Land on Top in Side Control"},
-		"takedown": {"clip": "12101_00", "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Side Control"},
+		"major": {"clip": "11603_00", "side": -1, "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Side Control"},
+		"takedown": {"clip": "11603_00", "side": -1, "next": "GROUND_SIDECTRL", "label": "Body Lock Takedown -> Side Control"},
 		"escape": {"clip": "CB900_00", "next": "NEUTRAL", "label": "Break the Clinch"},
 	},
 	"CLINCH_BACK": {
@@ -161,7 +159,7 @@ const STATE_TRANSITIONS: Dictionary = {
 	},
 	"GROUND_OPENGUARDCLINCH": {
 		"minor": {"clip": "HB202_00", "next": "GROUND_OPENGUARD", "label": "Posture Up and Open the Closed Guard"},
-		"major": {"clip": "HA200_00", "next": "GROUND_HALFGUARD", "label": "Open the Guard -> Enter Half Guard"},
+		"major": {"clip": "HB200_00", "next": "GROUND_HALFGUARDCLINCH", "label": "Open the Guard -> Half Guard, Head Controlled"},
 	},
 	"GROUND_OPENGUARD": {
 		"minor": {"clip": "HA200_00", "next": "GROUND_HALFGUARD", "label": "Knee Slice -> Enter Half Guard"},
@@ -185,18 +183,18 @@ const STATE_TRANSITIONS: Dictionary = {
 	},
 	"GROUND_NORTHSOUTHNORMAL": {
 		"minor": {"clip": "HQ201_00", "next": "GROUND_SIDECTRL", "label": "Return from North-South -> Side Control"},
-		"major": {"clip": "HQ202_00", "next": "GROUND_MOUNT", "label": "Advance from North-South -> Full Mount"},
+		"major": {"clip": "HQ202_00", "next": "GROUND_MOUNTCLINCH", "label": "Advance from North-South -> Low Mount"},
 		"sub": {"clip": "HQ250_00", "next": "SUBMIT_CHOKENORTHSOUTH", "label": "Lock In North-South Choke"},
 	},
 	"GROUND_MOUNT": {
 		"minor": {"clip": "HJ201_00", "next": "GROUND_SIDECTRL", "label": "Ease Pressure -> Drop to Side Control"},
-		"major": {"clip": "HJ221_00", "next": "GROUND_BACKMOUNTNORMAL", "label": "Take the Back from Mount"},
+		"major": {"clip": "HJ221_00", "side": -1, "next": "GROUND_BACKMOUNTNORMAL", "label": "Take the Back from Mount"},
 		"sub": {"clip": "HJ250_00", "next": "SUBMIT_KATAGATAME_MOUNT", "label": "Isolate Arm and Head -> Lock In Arm Triangle from Mount"},
 		"sub_alt": {"clip": "HJ251_00", "next": "SUBMIT_ARMBAR_MOUNT", "label": "Attack Armbar from Mount"},
 	},
 	"GROUND_BACKMOUNTNORMAL": {
 		"minor": {"clip": "HM200_00", "next": "GROUND_BACKSIDECTRL", "label": "Remove Hooks -> Control the Turtle"},
-		"major": {"clip": "HM201_00", "next": "GROUND_BACKSIDECTRL", "label": "Slide Off to the Side -> Control the Turtle"},
+		"major": {"clip": "HM201_00", "side": -1, "next": "GROUND_BACKSIDECTRL", "label": "Slide Off to the Side -> Control the Turtle"},
 		"sub": {"clip": "HM250_00", "next": "SUBMIT_RNC", "label": "Lock In Rear Naked Choke"},
 	},
 	"GROUND_BACKSIDECTRL": {
@@ -260,7 +258,7 @@ const STATE_TRANSITIONS: Dictionary = {
 		"escape": {"clip": "LK040_00", "then": "B", "next": "GROUND_OPENGUARD", "label": "Release Kimura -> Bottom Open Guard"},
 	},
 	"SUBMIT_OMOPLATA": {
-		"sub_fourth": {"clip": "LS060_00", "next": "SUBMIT_ARMBAR_GUARD", "label": "Switch to Armbar"},
+		"sub_fourth": {"clip": "LS060_00", "side": -1, "next": "SUBMIT_ARMBAR_GUARD", "label": "Switch to Armbar"},
 		"escape": {"clip": "HB262_00", "reverse": true, "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Release Omoplata -> Back to Closed Guard"},
 	},
 	# LH040 inverts roles in the original: the attacker ends underneath in open guard.
@@ -295,7 +293,7 @@ const BOTTOM_TRANSITIONS: Dictionary = {
 		"minor": {"clip": "HA264_00", "then": "B", "next": "GROUND_OPENGUARDCLINCH", "label": "Close the Guard"},
 		"sub": {"clip": "HA263_00", "next": "SUBMIT_TRIANGLE_GUARD", "label": "Lock In Triangle"},
 		"sub_alt": {"clip": "HA260_00", "next": "SUBMIT_KIMURA_GUARD", "label": "Attack Kimura"},
-		"sub_third": {"clip": "HA261_00", "next": "SUBMIT_OMOPLATA", "label": "Attack Omoplata"},
+		"sub_third": {"clip": "HA261_00", "side": -1, "next": "SUBMIT_OMOPLATA", "label": "Attack Omoplata"},
 		"sub_fourth": {"clip": "HA262_00", "next": "SUBMIT_ARMBAR_GUARD", "label": "Attack Armbar"},
 	},
 }
