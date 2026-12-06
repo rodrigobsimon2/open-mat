@@ -1,11 +1,17 @@
 class_name PositionHold
 extends RefCounted
-## Holding the position on the ground: ✕ held locks the guard, the half
-## guard or the top grip (operator 06/12/2026 on the Mac: "segure a posição,
-## por exemplo fechar o cadeado na guarda fechada ou na meia guarda, mão com
-## mão no 100kg por cima, se proteja contra passagens e progressões, assim
-## como acontece no original").
-## Prototype rule, not read from the original: while ✕ is held, Red's
+## Holding the position on the ground with R2 held, as in the original: the
+## guard lock, the half guard lock, hand in hand on top of side control
+## (operator 06/12/2026 on the Mac, after a first try on ✕: "bloquear
+## posição com R2 ... não está com o clipe de fechar cadeado de guarda, dar
+## mão com mão").
+## Captured on the running original while the operator held R2 (hold1,
+## 06/12/2026, tools/clip_match): the holder plays a clip of his own and the
+## other fighter stays in the idle; HB065 under the guard clinch, HE065 under
+## the half guard clinch, HG080 under side control, HG070 on top of it. The
+## other positions' entries are the same families (X070 / X080, and X060 /
+## X065 in the clinch positions), not seen running.
+## Prototype rule, not read from the original: while R2 is held, Red's
 ## transitions are blocked as soon as the R2 window opens (TransitionDefense,
 ## the original's paired _01 block where one was measured), each block paid
 ## as an R2 block, and holding itself costs stamina every second; the holder
@@ -14,15 +20,37 @@ extends RefCounted
 ##   if PositionHold.blocks(PositionHold.pressed(), arena.pending_from, arena.transition_by_red, arena.defense_window_open()):
 ##       TransitionDefense.defend(arena)
 
-const BUTTON_ACTION: String = "submission_cross"
+## Hold clip of the fighter on top and of the one underneath, per position
+## (preset position_hold, one track: "<clip>_A" on whoever holds).
+# Plain arrays: typed packed-array values in a constant read back garbage (Godot 4.7.2).
+const HOLD_CLIPS: Dictionary = {
+	"GROUND_OPENGUARD": ["HA070_00", "HA080_00"],
+	"GROUND_OPENGUARDCLINCH": ["HB060_00", "HB065_00"],
+	"GROUND_HALFGUARD": ["HD070_00", "HD080_00"],
+	"GROUND_HALFGUARDCLINCH": ["HE060_00", "HE065_00"],
+	"GROUND_SIDECTRL": ["HG070_00", "HG080_00"],
+	"GROUND_MOUNT": ["HJ070_00", "HJ080_00"],
+	"GROUND_MOUNTCLINCH": ["HK060_00", "HK065_00"],
+}
+const BLEND_SEC: float = 0.25
+const BUTTON_ACTION: String = "grapple_block"
 ## Stamina per second while holding, before GrapplingEffort.defense_cost
 ## scales it by conditioning and defense (1.6x for a 0 rating, 0.4x for 100).
 const COST_PER_SECOND: float = 1.5
 
 
 static func pressed() -> bool:
-	## ✕ alone: L1 + ✕ stays the submission.
-	return Input.is_action_pressed(BUTTON_ACTION) and not PadModifiers.l1_held()
+	## R2 held (a tap still blocks a running move, ArenaControls._poll_block).
+	return Input.is_action_pressed(BUTTON_ACTION)
+
+
+static func hold_clip(state: String, on_top: bool) -> String:
+	## The holder's own loop; "" where the original has none.
+	## Example: hold_clip("GROUND_SIDECTRL", true) -> "HG070_00"
+	var pair: Array = HOLD_CLIPS.get(state, [])
+	if pair.is_empty():
+		return ""
+	return pair[0] if on_top else pair[1]
 
 
 static func applies_to(state: String) -> bool:
@@ -32,7 +60,7 @@ static func applies_to(state: String) -> bool:
 
 
 static func holding(held: bool, state: String, submission_active: bool) -> bool:
-	## The blue fighter holds while ✕ is down in a ground position outside a submission.
+	## The blue fighter holds while R2 is down in a ground position outside a submission.
 	return held and applies_to(state) and not submission_active
 
 

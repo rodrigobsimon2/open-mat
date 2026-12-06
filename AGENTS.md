@@ -142,7 +142,7 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
 | Pegadas em pé | □ collar tie, △ over-under |
 | Andar | LS (no clinch, passos em dupla originais, `ClinchWalk`) |
 | Defender transição | R2 (toca o bloqueio `_01`) |
-| Segurar a posição (chão) | ✕ segurado: bloqueia as transições do adversário ao abrir a janela do R2, gasta estamina por segundo e por bloqueio, não inicia movimento próprio (`PositionHold`) |
+| Segurar a posição (chão) | R2 segurado: quem segura toca o clipe de segurar do original e o outro fica no idle (`PositionHold`); bloqueia as transições do adversário ao abrir a janela, gasta estamina por segundo e por bloqueio, não inicia movimento próprio |
 | Reverter transição | R2 + RS inclinado na primeira metade da janela (toca `_02`, custo dobrado) |
 | Disputa de finalização | RS |
 
@@ -216,6 +216,12 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   todos voltarem a 4 cm (`RagdollBodies.CAUGHT_M`). A tensão do original
   (`relieve()`) não passava de ~1000 numa perna presa; HG221 (100 kg por
   baixo → meia guarda) deixava a panturrilha a 23–31 cm, agora 1,3 cm.
+- Segurar no original (captura `hold1`, 06/12/2026, operador segurando R2):
+  cadeado da guarda por baixo HB065, meia guarda com pegada HE065, 100 kg
+  por baixo HG080 e por cima HG070 (`02` entra, `00` repete, `01` sai); as
+  demais posições usam as mesmas famílias (X070/X080; X060/X065 nas
+  posições com pegada), não vistas rodando. A família X010 é a defesa de
+  soco e não entra.
 - Mãos desenhadas com o punho do clipe (`CLIP_ROTATION_BONES`; o operador
   achou as mãos "soltas e moles"); o corpo da mão segue colidindo. Custo: a
   sobreposição desenhada nas 31 posições sobe de 14,4 para 18,0 cm (mediana).

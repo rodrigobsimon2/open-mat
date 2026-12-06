@@ -12,6 +12,7 @@ python3 -m tools.export_paired_motion_library referee --output-dir godot/assets/
 python3 -m tools.export_paired_motion_library ceremony
 python3 -m tools.export_paired_motion_library standing_entries
 python3 -m tools.export_paired_motion_library original_graph   # after tools.original_commands
+python3 -m tools.export_paired_motion_library position_hold
 """
 
 from __future__ import annotations
@@ -149,9 +150,22 @@ CLINCH_WALK_CLIPS: tuple[str, ...] = tuple(
     for family in "ABDEGH"
     for number in ("020", "021", "022", "023", "030", "031", "032", "033")
 )
+# Holding the position (R2 held on the ground, PositionHold). Captured on
+# the running original (hold1, 06/12/2026, operator holding R2; clip_match):
+# the holder plays a clip of his own while the partner stays in the idle,
+# 02 entering, 00 looping, 01 leaving. Seen: HB065 under the guard clinch,
+# HE065 under the half guard clinch, HG080 under side control, HG070 on top
+# of it. The same families exist per position: X070 on top / X080 underneath
+# in A, D, G, J; X060 on top / X065 underneath in the clinch positions B, E, K.
+POSITION_HOLD_CLIPS: tuple[str, ...] = tuple(
+    f"H{family}{number}_00"
+    for family, numbers in (("A", "070080"), ("D", "070080"), ("G", "070080"), ("J", "070080"),
+                            ("B", "060065"), ("E", "060065"), ("K", "060065"))
+    for number in (numbers[:3], numbers[3:])
+)
 # Presets whose leaves have only track A (the root-motion footwork experiment
 # of 24/11/2026 was replaced by procedural stance steps).
-SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony", "navigation", "standing_entries"})
+SOLO_PRESETS: frozenset[str] = frozenset({"referee", "ceremony", "navigation", "standing_entries", "position_hold"})
 PRESETS: dict[str, tuple[str, ...]] = {
     "double_leg": ("61200_00",),
     "single_leg": SINGLE_LEG_CLIPS,
@@ -164,6 +178,7 @@ PRESETS: dict[str, tuple[str, ...]] = {
     "standing_entries": STANDING_ENTRY_CLIPS,
     "standing_throws": STANDING_THROW_CLIPS,
     "clinch_walk": CLINCH_WALK_CLIPS,
+    "position_hold": POSITION_HOLD_CLIPS,
 }
 
 

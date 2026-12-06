@@ -440,27 +440,38 @@ func _test_keyboard_ignored() -> void:
 
 
 func _test_position_hold_rules() -> void:
-	## Operator 06/12/2026: a face button holds the position on the ground.
+	## Operator 06/12/2026: R2 held holds the position on the ground, with the original's clip.
 	_expect(PositionHold.applies_to("GROUND_HALFGUARD") and not PositionHold.applies_to("CLINCH_L_SCT"), "only ground positions are held")
-	_expect(PositionHold.holding(true, "GROUND_OPENGUARD", false), "✕ held in the guard holds it")
+	_expect(PositionHold.holding(true, "GROUND_OPENGUARD", false), "R2 held in the guard holds it")
 	_expect(not PositionHold.holding(true, "GROUND_OPENGUARD", true), "not during a submission")
 	_expect(PositionHold.blocks(true, "GROUND_SIDECTRL", true, true), "a held position blocks Red's move")
 	_expect(not PositionHold.blocks(true, "GROUND_SIDECTRL", false, true), "never Blue's own move")
 	_expect(not PositionHold.blocks(true, "GROUND_SIDECTRL", true, false), "only inside the R2 window")
 	_expect(not PositionHold.blocks(true, "NEUTRAL", true, true), "standing has the sprawl on R2")
+	_expect(PositionHold.hold_clip("GROUND_SIDECTRL", true) == "HG070_00" and PositionHold.hold_clip("GROUND_SIDECTRL", false) == "HG080_00", "side control: the captured hold on top and underneath")
+	_expect(PositionHold.hold_clip("GROUND_OPENGUARDCLINCH", false) == "HB065_00" and PositionHold.hold_clip("NEUTRAL", true) == "", "the guard lock underneath; none standing")
 	var weak: GrapplingAttributes = GrapplingAttributes.new()
 	_expect(PositionHold.cost(weak, 1.0) > 0.0 and is_equal_approx(PositionHold.cost(weak, 2.0), PositionHold.cost(weak, 1.0) * 2.0), "holding costs stamina by the second")
 
 
 func _test_position_hold() -> void:
+	for state: String in PositionHold.HOLD_CLIPS:
+		for clip: String in PositionHold.HOLD_CLIPS[state]:
+			_expect(_arena.fighter_a.has_clip(clip + "_A"), "%s: hold %s is shipped" % [state, clip])
 	_stage("GROUND_SIDECTRL")
 	var before: float = _arena.state_machine.stamina_a.current
-	_press("submission_cross")
+	_press("grapple_block")
 	ArenaControls.poll(_arena, 1.0)
 	_expect(_arena.state_machine.stamina_a.current < before and not _arena.is_transitioning, "holding spends stamina and starts nothing")
+	_expect(_arena.fighter_a.current_clip() == "HG070_00_A" and _arena.fighter_b.current_clip() == "HG000_00_B", "on top of side control Blue holds (HG070), Red stays in the idle (%s / %s)" % [_arena.fighter_a.current_clip(), _arena.fighter_b.current_clip()])
 	_arena._trigger_action("major")
 	_arena.transition_by_red = true  # stands in for Red's move
 	_arena.transition_frames = 4
 	ArenaControls.poll(_arena, 1.0 / 60.0)
-	_expect(_arena.pending_slot == TransitionDefense.BLOCK_SLOT, "✕ held blocks Red's move as it starts (%s)" % _arena.pending_slot)
-	_press("submission_cross", false)
+	_expect(_arena.pending_slot == TransitionDefense.BLOCK_SLOT, "R2 held blocks Red's move as it starts (%s)" % _arena.pending_slot)
+	_stage("GROUND_OPENGUARDCLINCH", true)
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.fighter_a.current_clip().ends_with("HB065_00_A"), "under the guard clinch R2 held locks it (%s)" % _arena.fighter_a.current_clip())
+	_press("grapple_block", false)
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.fighter_a.current_clip().ends_with("HB000_02_B"), "letting go of R2 goes back to the idle (%s)" % _arena.fighter_a.current_clip())
