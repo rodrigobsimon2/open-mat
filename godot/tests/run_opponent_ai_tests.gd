@@ -31,6 +31,8 @@ func _run() -> void:
 	_test_red_takedown_sprawled_by_player()
 	_test_cpu_blocks_blue_transition()
 	_test_cpu_acts_alone()
+	_test_cpu_hold_choice()
+	_test_cpu_holds_position()
 	_test_steer_dead_band()
 	_test_cpu_closes_distance()
 	_arena.free()
@@ -403,3 +405,52 @@ func _test_cpu_closes_distance() -> void:
 			% [before, _arena._fighter_distance_m()]
 		)
 	)
+
+
+func _test_cpu_hold_choice() -> void:
+	## Operator 06/12/2026: the CPU holds too, and holding costs energy.
+	var cpu: OpponentBrain = _seeded_brain(2)
+	var under: OpponentBrain.BoutView = OpponentBrain.BoutView.new()
+	under.own_track = "B"
+	var holds: int = 0
+	for _turn: int in range(400):
+		holds += int(cpu.wants_position_hold("GROUND_SIDECTRL", under, 1.0, 50.0))
+	_expect(holds > 60 and holds < 140, "underneath it holds on about a quarter of its turns (%d of 400)" % holds)
+	_expect(not cpu.wants_position_hold("GROUND_SIDECTRL", under, OpponentBrain.HOLD_MIN_RATIO - 0.01, 50.0), "never without the stamina for it")
+	_expect(not cpu.wants_position_hold("NEUTRAL", under, 1.0, 50.0), "never standing")
+	var top: OpponentBrain.BoutView = OpponentBrain.BoutView.new()
+	top.own_track = "A"
+	_expect(not cpu.wants_position_hold("GROUND_SIDECTRL", top, 1.0, 50.0), "on top only while banking or riding a lead")
+	top.stabilizing = true
+	_expect(cpu.wants_position_hold("GROUND_SIDECTRL", top, 1.0, 50.0), "on top it holds to bank the position")
+
+
+func _test_cpu_holds_position() -> void:
+	_reset_position("GROUND_SIDECTRL")  # Blue on top, Red underneath
+	var driver: OpponentDriver = OpponentDriver.new(_arena, _seeded_brain(4))
+	driver.hold_frames = 0
+	_arena.attributes_b = _ratings(0.0)  # a weak defender: the hold, not the rating, blocks
+	_arena.attributes_a = _ratings(100.0)
+	driver.tick(1.0 / 60.0)  # settles on the position
+	driver.holding_frames = 120
+	var before: float = _arena.state_machine.stamina_b.current
+	for _frame: int in range(30):
+		driver.tick(1.0 / 60.0)
+	_expect(_arena.fighter_b.current_clip() == "HG080_00_A", "Red underneath plays the captured hold (%s)" % _arena.fighter_b.current_clip())
+	_expect(_arena.state_machine.stamina_b.current < before, "holding spends Red's stamina")
+	_arena._trigger_action("major")
+	for frame: int in range(4, 12):
+		_arena.transition_frames = frame
+		driver.tick(1.0 / 60.0)
+		if _arena.pending_slot == TransitionDefense.BLOCK_SLOT:
+			break
+	_expect(_arena.pending_slot == TransitionDefense.BLOCK_SLOT, "a holding CPU blocks Blue's pass as the window opens (%s)" % _arena.pending_slot)
+	_reset_position("GROUND_SIDECTRL")
+	driver.tick(1.0 / 60.0)
+	driver.holding_frames = 120
+	driver.tick(1.0 / 60.0)
+	_arena.state_machine.stamina_b.current = _arena.state_machine.stamina_b.current_max * (OpponentBrain.HOLD_STOP_RATIO - 0.05)
+	driver.tick(1.0 / 60.0)
+	_expect(driver.holding_frames == 0 and _arena.fighter_b.current_clip() == "HG000_00_B", "spent, it lets go (%s)" % _arena.fighter_b.current_clip())
+	_arena.attributes_a = GrapplingAttributes.new()
+	_arena.attributes_b = GrapplingAttributes.new()

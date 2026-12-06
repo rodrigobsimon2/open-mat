@@ -52,6 +52,16 @@ const TIRED_BLOCK_SCALE: float = 0.05
 const TIRED_BLOCK_FULL: float = 0.35
 ## Stamina share the CPU keeps to block with (reserve), and when ahead late.
 const RESERVE: float = 0.35
+## Holding the position (PositionHold, operator 06/12/2026: "coloque o CPU
+## para segurar, lembrando que isso gasta energia"). Prototype numbers: the
+## CPU holds only above HOLD_MIN_RATIO of its stamina and lets go below
+## HOLD_STOP_RATIO; underneath a bad position it holds on HOLD_CHANCE_BOTTOM
+## of its turns (QI raises it), on top while banking a position or riding a lead.
+const HOLD_MIN_RATIO: float = 0.4
+const HOLD_STOP_RATIO: float = 0.25
+const HOLD_CHANCE_BOTTOM: float = 0.25
+const HOLD_SECONDS_MIN: float = 1.5
+const HOLD_SECONDS_MAX: float = 4.0
 const RESERVE_AHEAD: float = 0.45
 
 ## Late in the bout (share of the clock left) the score changes the plan.
@@ -232,6 +242,25 @@ func should_hold(state: String, view: BoutView) -> bool:
 	if view.stabilizing and on_top:
 		return true
 	return view.leading_late() and on_top and view.stall_share < 0.5
+
+
+func wants_position_hold(state: String, view: BoutView, own_ratio: float, fight_iq: float) -> bool:
+	## Hold the position this turn (PositionHold) instead of moving or resting.
+	## Never without the stamina to pay for it, nor where no hold clip exists.
+	if view == null or own_ratio < HOLD_MIN_RATIO or not PositionHold.applies_to(state):
+		return false
+	var on_top: bool = view.own_track == "A"
+	if PositionHold.hold_clip(state, on_top) == "":
+		return false
+	if on_top:
+		return should_hold(state, view)
+	var chance: float = HOLD_CHANCE_BOTTOM * lerpf(0.6, 1.4, clampf(fight_iq / 100.0, 0.0, 1.0))
+	return rng.randf() < chance
+
+
+func hold_frames() -> int:
+	## How long one hold lasts, in physics frames.
+	return roundi(rng.randf_range(HOLD_SECONDS_MIN, HOLD_SECONDS_MAX) * 60.0)
 
 
 func choose_slot(

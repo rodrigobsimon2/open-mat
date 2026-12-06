@@ -273,6 +273,12 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   30%; no intervalo volta metade do perdido mais um ganho por atributo e
   rounds lutados (parâmetros de `sys/prtb`).
 - IA cansada: age menos, pensa até 3× mais devagar, bloqueia de 100% a 5%.
+- A CPU também segura a posição (`OpponentBrain.wants_position_hold`,
+  `OpponentDriver.holding_frames`): só com mais de 40% de estamina e solta
+  abaixo de 25%; por baixo em ~25% dos turnos (QI aumenta), por cima só ao
+  firmar pontos ou segurar a vantagem; 1,5–4 s por vez, pagando o mesmo
+  custo do jogador e bloqueando as transições dele ao abrir a janela.
+  O BoutSim não simula o segurar.
 
 ### IA e simulação
 

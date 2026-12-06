@@ -24,6 +24,9 @@ var _watched_from: String = ""
 var _decided: bool = true
 ## Standing plan from OpponentBrain.standing_plan(): range_m, lateral, frames left.
 var _plan: Vector3 = Vector3.ZERO
+## Frames left of a position hold (PositionHold): Red's own loop, stamina
+## spent, Blue's moves blocked as the window opens.
+var holding_frames: int = 0
 
 
 func _init(host: GrapplingArena, opponent_brain: OpponentBrain) -> void:
@@ -40,6 +43,7 @@ func reset() -> void:
 	_watched_serial = -1
 	_decided = true
 	_plan = Vector3.ZERO
+	holding_frames = 0
 
 
 func tick(delta: float) -> void:
@@ -51,6 +55,9 @@ func tick(delta: float) -> void:
 	if arena.state_machine.current_state.begins_with("SUBMIT_"):
 		return  # SubmissionContest drives both sticks during holds
 	_track_settle()
+	if holding_frames > 0:
+		_keep_holding(delta)
+		return
 	if arena.state_machine.current_state == "NEUTRAL":
 		_steer(delta)
 	if hold_frames > 0:
@@ -73,6 +80,7 @@ func _track_settle() -> void:
 	var state: String = arena.state_machine.current_state
 	if state != _last_state:
 		_last_state = state
+		holding_frames = 0  # the position it held is gone
 		_think_left = brain.think_frames(_own_ratio())
 
 
@@ -101,6 +109,9 @@ func view() -> OpponentBrain.BoutView:
 func _act() -> void:
 	var state: String = arena.state_machine.current_state
 	var bout_view: OpponentBrain.BoutView = view()
+	if brain.wants_position_hold(state, bout_view, _own_ratio(), arena.attributes_b.fight_iq):
+		holding_frames = brain.hold_frames()
+		return
 	if brain.should_hold(state, bout_view):
 		return  # banks the position / rides the lead, recovering in contact
 	var routes: Dictionary = arena.routes_for_red(state)
@@ -117,6 +128,18 @@ func _act() -> void:
 	)
 	if slot != "":
 		arena.trigger_red_action(slot)
+
+
+func _keep_holding(delta: float) -> void:
+	## One frame of Red's hold; it lets go when the time is up, the position
+	## changed or the stamina ran low.
+	holding_frames -= 1
+	var spent: bool = _own_ratio() < OpponentBrain.HOLD_STOP_RATIO
+	if holding_frames <= 0 or spent or not PositionHold.applies_to(arena.state_machine.current_state):
+		holding_frames = 0
+		PositionHold.release(arena, true)
+		return
+	PositionHold.hold(arena, true, delta)
 
 
 func red_on_top() -> bool:
@@ -142,6 +165,10 @@ func _watch_transition() -> void:
 		_watched_from = arena.pending_from
 		_reaction = maxi(4, brain.reaction_frames(arena.attributes_b))
 		_decided = false
+	if holding_frames > 0 and PositionHold.applies_to(arena.pending_from) and arena.defense_window_open():
+		_decided = true
+		TransitionDefense.defend(arena)  # held: blocked as the window opens
+		return
 	if _decided or arena.transition_frames < _reaction:
 		return
 	_decided = true

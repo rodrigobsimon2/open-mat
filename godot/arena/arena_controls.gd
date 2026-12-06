@@ -67,33 +67,13 @@ static func poll(arena: GrapplingArena, delta: float) -> void:
 
 
 static func _let_go(arena: GrapplingArena) -> bool:
-	## R2 released: the holder goes back from his hold loop to the idle.
-	if arena.fighter_a.current_clip() != _hold_track(arena):
-		return false
-	arena.fighter_a.crossfade_to(arena.active_clip + "_" + arena._clip_track, true, PositionHold.BLEND_SEC)
-	return true
-
-
-static func _hold_track(arena: GrapplingArena) -> String:
-	## Blue's hold clip in this position and side ("" where there is none).
-	var state: String = arena.state_machine.current_state
-	var clip: String = PositionHold.hold_clip(state, arena.blue_track == "A")
-	if clip == "":
-		return ""
-	return arena.turtle_side.idle_for(state, clip) + "_A"
+	## R2 released: Blue goes back from his hold loop to the idle.
+	return PositionHold.release(arena, false)
 
 
 static func _hold_position(arena: GrapplingArena, delta: float) -> void:
-	## R2 held on the ground: Blue's own hold loop while Red stays in the
-	## idle (as captured), no move of his own, stamina spent (PositionHold).
-	var track: String = _hold_track(arena)
-	if track != "" and arena.fighter_a.current_clip() != track:
-		MirrorBaker.ensure([arena.fighter_a, arena.fighter_b], track.trim_suffix("_A"))
-		arena.fighter_a.crossfade_to(track, true, PositionHold.BLEND_SEC)
-	var pool: StaminaPool = arena.state_machine.stamina_a
-	pool.apply_drain(
-		PositionHold.cost(arena.attributes_a, delta), GrapplingEffort.max_stamina_drain_ratio(arena.attributes_a)
-	)
+	## R2 held on the ground: no move of his own (PositionHold).
+	PositionHold.hold(arena, false, delta)
 
 
 static func _poll_block(arena: GrapplingArena, rs: Vector2) -> void:

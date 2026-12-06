@@ -73,3 +73,48 @@ static func blocks(held: bool, from_state: String, by_red: bool, window_open: bo
 static func cost(attributes: GrapplingAttributes, delta: float) -> float:
 	## Stamina spent holding for `delta` seconds.
 	return GrapplingEffort.defense_cost(attributes, COST_PER_SECOND) * delta
+
+
+static func track_for(arena: GrapplingArena, red: bool) -> String:
+	## The holder's clip track in this position and side ("" where there is none).
+	## Example: Blue on top of side control -> "HG070_00_A"
+	var state: String = arena.state_machine.current_state
+	var blue_on_top: bool = arena.blue_track == "A"
+	var clip: String = hold_clip(state, blue_on_top != red)
+	if clip == "":
+		return ""
+	return arena.turtle_side.idle_for(state, clip) + "_A"
+
+
+static func rig_of(arena: GrapplingArena, red: bool) -> FighterRig:
+	return arena.fighter_b if red else arena.fighter_a
+
+
+static func is_playing(arena: GrapplingArena, red: bool) -> bool:
+	## The fighter is in his hold loop.
+	var track: String = track_for(arena, red)
+	return track != "" and rig_of(arena, red).current_clip() == track
+
+
+static func hold(arena: GrapplingArena, red: bool, delta: float) -> void:
+	## One frame of holding: the holder's own loop (the other fighter stays in
+	## the idle, as captured) and the stamina it costs.
+	var track: String = track_for(arena, red)
+	var rig: FighterRig = rig_of(arena, red)
+	if track != "" and rig.current_clip() != track:
+		MirrorBaker.ensure([arena.fighter_a, arena.fighter_b], track.trim_suffix("_A"))
+		rig.crossfade_to(track, true, BLEND_SEC)
+	var attributes: GrapplingAttributes = arena.attributes_b if red else arena.attributes_a
+	var pool: StaminaPool = arena.state_machine.stamina_b if red else arena.state_machine.stamina_a
+	pool.apply_drain(cost(attributes, delta), GrapplingEffort.max_stamina_drain_ratio(attributes))
+
+
+static func release(arena: GrapplingArena, red: bool) -> bool:
+	## Back from the hold loop to the position's idle; false when not holding.
+	if not is_playing(arena, red):
+		return false
+	var track: String = arena._clip_track
+	if red:
+		track = GrapplingArena._other_track(track)
+	rig_of(arena, red).crossfade_to(arena.active_clip + "_" + track, true, BLEND_SEC)
+	return true
