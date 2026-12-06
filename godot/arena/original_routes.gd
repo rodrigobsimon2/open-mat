@@ -96,7 +96,8 @@ static func flick_command(stick: Vector2, l1: bool, l2: bool, r1: bool) -> int:
 
 
 static func merge(curated: Dictionary, state: String, role: String) -> Dictionary:
-	## Curated table plus original routes for Blue's role; curated slots win.
+	## Curated table plus original routes for Blue's role; curated slots keep
+	## their names, and ControlScheme places the original commands first.
 	var merged: Dictionary = curated.duplicate()
 	var free_subs: Array[String] = SUB_SLOTS.filter(func(s: String) -> bool: return not curated.has(s))
 	for route: Dictionary in data().get("routes", []):
@@ -106,7 +107,11 @@ static func merge(curated: Dictionary, state: String, role: String) -> Dictionar
 			continue  # Defender responses are played by the contest or TransitionDefense.
 		if str(route["next"]) in REMOVED_STATES:
 			continue
-		if _repeats_hold(route, merged) or _repeats_clip(route, curated):
+		if _repeats_hold(route, merged):
+			continue
+		var same_clip: String = _curated_slot_playing(route, curated)
+		if same_clip != "":
+			_tag_original_command(merged, same_clip, route)
 			continue
 		var slot: String = _slot_for(route, merged, free_subs)
 		if slot != "":
@@ -127,12 +132,24 @@ static func counter(state: String, role: String) -> Dictionary:
 	return {} if best.is_empty() else to_entry(best)
 
 
-static func _repeats_clip(route: Dictionary, curated: Dictionary) -> bool:
-	## A catalog clip a curated route already plays (10601 is the curated reap).
-	for entry: Variant in curated.values():
-		if str((entry as Dictionary).get("clip", "")) == str(route["clip"]):
-			return true
-	return false
+static func _curated_slot_playing(route: Dictionary, curated: Dictionary) -> String:
+	## Curated slot that already plays this original clip (10601 is the
+	## curated reap), "" when none does.
+	for slot: String in curated:
+		if str((curated[slot] as Dictionary).get("clip", "")) == str(route["clip"]):
+			return slot
+	return ""
+
+
+static func _tag_original_command(merged: Dictionary, slot: String, route: Dictionary) -> void:
+	## The curated twin of an original stick route answers on the original's
+	## command (ControlScheme.original_spot), not on a leftover direction.
+	var entry: Dictionary = merged[slot]
+	if entry.has("original_cmd") or not str(route["kind"]) in ["T", "U", "V"]:
+		return
+	entry = entry.duplicate()
+	entry["original_cmd"] = int(route["cmd"])
+	merged[slot] = entry
 
 
 static func _repeats_hold(route: Dictionary, merged: Dictionary) -> bool:

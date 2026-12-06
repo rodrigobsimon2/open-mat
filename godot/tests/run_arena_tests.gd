@@ -817,15 +817,17 @@ func _test_lesson_inputs(coach: PracticeCoach) -> void:
 	## Regressions (operator 03/12/2026): the three lessons whose gesture was
 	## read as another move, played through the stick instead of the slot.
 	for case: Array in [
-		[PracticeCoach.TURTLE_BACK, "GROUND_BACKMOUNTNORMAL", "the turtle lesson takes the back, not the crucifix"],
-		[PracticeCoach.MOUNT, "GROUND_MOUNT", "side control goes to full mount, not the S-mount"],
-		[PracticeCoach.MOUNT_TO_BACK, "GROUND_BACKMOUNTNORMAL", "mount goes to the back, not to side control"],
+		# Commands of the original (06/12/2026, 8 directions): HT203 = 1006,
+		# HG203 = 1015, the curated back take from mount on the first free axis.
+		[PracticeCoach.TURTLE_BACK, "GROUND_BACKMOUNTNORMAL", "the turtle lesson takes the back, not the crucifix", "RS ↘", Vector2(0.7, 0.7), ""],
+		[PracticeCoach.MOUNT, "GROUND_MOUNT", "side control goes to full mount, not the S-mount", "L1 + RS ↗", Vector2(0.7, -0.7), "grapple_major_mod"],
+		[PracticeCoach.MOUNT_TO_BACK, "GROUND_BACKMOUNTNORMAL", "mount goes to the back, not to side control", "RS →", Vector2.RIGHT, ""],
 	]:
 		coach.select(case[0])
 		var entry: Dictionary = PracticeLessons.TABLE[case[0]]
 		var keys: String = PracticeLessons.keys_for(entry, entry["steps"][0])
-		_expect(keys == "RS ↑", "%s: the card asks for RS ↑ (%s)" % [entry["title"], keys])
-		_flick(Vector2.UP)
+		_expect(keys == case[3], "%s: the card asks for %s (%s)" % [entry["title"], case[3], keys])
+		_flick(case[4], case[5])
 		_expect(_arena.pending_state == case[1], "%s (pending %s)" % [case[2], _arena.pending_state])
 		_flick(Vector2.UP, "grapple_major_mod")
 	for state: String in ["GROUND_BACKSIDECTRL", "GROUND_SIDECTRL", "GROUND_MOUNT", "GROUND_BACKMOUNTNORMAL"]:

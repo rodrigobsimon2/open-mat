@@ -2,23 +2,21 @@ class_name ControlScheme
 extends RefCounted
 ## The one place that says which pad input does what in a position (operator
 ## 03/12/2026: "revise, crie novamente todos os controles, tá tudo muito
-## confuso... controles pra todo lado"). Four rules, the same everywhere:
-##   RS direction        -> move the position (transition, grip change, sweep)
-##   L2 + RS direction   -> take the opponent down (standing and clinch)
-##   L1 + ✕ △ ○ □        -> submission
-##   ○                   -> let go / back out
-## Standing apart, □ and △ take the two grips and only L2 + RS ↑ shoots.
-## L1 + RS is the second page of moves, only where a position has more than
-## four. The arena's input, the Moves list of the Start menu and the Learn to
-## Play cues all read layout(), so a prompt can never name a
-## different move from the one the button does. Before, a curated "major"
-## (L1 + RS) lost to the original direction command on the same gesture:
-## L1 + RS ↑ from the turtle went to the crucifix instead of the back.
-## References: the original maps moves to RS directions with L1 / L2 layers
-## (AGENTS.md); EA UFC 5 shows the destination of each stick
-## direction on screen; NBA 2K keeps one gesture per intention.
-## The original's 8 directions became 4 (prototype choice): diagonals were the
-## main source of wrong moves on the pad.
+## confuso... controles pra todo lado"). The rules, the same everywhere:
+##   RS in 8 directions, alone or with L1 / L2 / L1 + L2 -> the position's moves
+##   L1 + ✕ △ ○ □ (L1 + L2 + face: second page)        -> submission
+##   ○                                                  -> let go / back out
+## Standing apart, □ and △ take the two grips and RS alone does nothing. The
+## arena's input, the Moves list of the Start menu and the Learn to Play cues
+## all read layout(), so a prompt can never name a different move from the
+## one the button does.
+## Directions and layers are the original's (operator 06/12/2026: "8 ao
+## invés de 4", original routes ahead of the curated ones): every original
+## route sits on the command its wazatbl row gives (cmd = 1000 + layer +
+## direction, controller table 0x821504e8: +10 L1, +20 L2, +50 L1 + L2;
+## directions 1 ↑ 5 ↗ 4 → 6 ↘ 2 ↓ 8 ↙ 3 ← 7 ↖). Curated moves take the
+## directions the original leaves free, main axes first, on RS for moves and
+## L2 + RS for takedowns, spilling to the L1 layer of each when it is full.
 ## Example: ControlScheme.glyph(arena.routes_for("GROUND_SIDECTRL"), "GROUND_SIDECTRL", "major") -> "RS ↑"
 
 const MOVE: String = "move"
@@ -26,21 +24,34 @@ const TAKEDOWN: String = "takedown"
 const SUBMISSION: String = "submission"
 const RELEASE: String = "release"
 const GRIP: String = "grip"
-const ARROWS: PackedStringArray = ["↑", "→", "←", "↓"]
-const RIGHT: int = 1
-const LEFT: int = 2
-const DOWN: int = 3
+## The eight stick directions, clockwise from up (OriginalRoutes.flick_command).
+const ARROWS: PackedStringArray = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"]
+const UP: int = 0
+const RIGHT: int = 2
+const DOWN: int = 4
+const LEFT: int = 6
+## Original direction code (cmd % 10) -> index into ARROWS.
+const ORIGINAL_DIRECTIONS: Dictionary = {1: 0, 5: 1, 4: 2, 6: 3, 2: 4, 8: 5, 3: 6, 7: 7}
+## Stick layers: what is held with RS. Original offsets +0 / +10 / +20 / +50.
+const LAYER_KEYS: PackedStringArray = ["RS", "L1 + RS", "L2 + RS", "L1 + L2 + RS"]
+const ORIGINAL_LAYERS: Dictionary = {0: 0, 10: 1, 20: 2, 50: 3}
+const LAYER_RS: int = 0
+const LAYER_L1: int = 1
+const LAYER_L2: int = 2
+## Free directions handed to curated moves: the four axes, then the diagonals.
+const FILL_ORDER: Array[int] = [UP, RIGHT, LEFT, DOWN, 1, 7, 3, 5]
 const FACES: PackedStringArray = ["✕", "△", "○", "□"]
-## L1 + face, then L1 + L2 + face: the second page, like L1 + L2 + RS for
-## takedowns, only where a position has more than four holds (05/12/2026).
+## L1 + face, then L1 + L2 + face: the second page, only where a position has
+## more than four holds (05/12/2026).
 const SUB_SLOTS: PackedStringArray = [
 	"sub", "sub_alt", "sub_third", "sub_fourth",
 	"sub_page2", "sub_page2_alt", "sub_page2_third", "sub_page2_fourth",
 ]
 ## Standing apart: which face button takes which grip.
 const GRIPS: Dictionary = {"minor": "□", "major": "△"}
-## Curated slots first (the position's main moves), then the original's.
+## Curated slots in priority order, after the original routes.
 const SLOT_ORDER: PackedStringArray = ["major", "minor", "takedown", "r1"]
+## Holds per face page.
 const PAGE_SIZE: int = 4
 
 
@@ -50,7 +61,7 @@ class Binding:
 	var input: String
 	var slot: String
 	var label: String
-	var page: int = 0
+	var layer: int = 0
 	var direction: int = -1
 
 	func _init(kind: String, keys: String, route_slot: String, text: String) -> void:
@@ -61,10 +72,11 @@ class Binding:
 
 
 static func quantize(stick: Vector2) -> int:
-	## Index into ARROWS of the stick's dominant axis. quantize(Vector2.UP) -> 0
-	if absf(stick.x) > absf(stick.y):
-		return 1 if stick.x > 0.0 else 2
-	return DOWN if stick.y > 0.0 else 0
+	## Index into ARROWS: eight 45° sectors from up, clockwise, as the
+	## original's 0x82bc3fb0 (OriginalRoutes.flick_command).
+	## Example: quantize(Vector2.UP) -> 0, quantize(Vector2(0.7, -0.7)) -> 1
+	var angle: float = fposmod(atan2(stick.x, -stick.y) + PI / 8.0, TAU)
+	return int(angle / (TAU / 8.0)) % 8
 
 
 static func upright(state: String) -> bool:
@@ -88,13 +100,20 @@ static func group_of(state: String, slot: String, route: Dictionary) -> String:
 
 
 static func ordered_slots(routes: Dictionary) -> PackedStringArray:
-	## Curated slots in SLOT_ORDER, then the rest by name (cmd1001, cmd1005...).
+	## Routes on a real original command first (by command), then the curated
+	## slots in SLOT_ORDER, then the rest by name (catalog routes with a
+	## synthetic 11xx command). The first route to a destination keeps the
+	## input, so the original wins a shared one.
 	var out: PackedStringArray = PackedStringArray()
-	var first: PackedStringArray = SLOT_ORDER + SUB_SLOTS
-	for slot: String in first:
-		if routes.has(slot):
+	var original: Array = routes.keys().filter(
+		func(slot: String) -> bool: return slot not in SUB_SLOTS and original_spot(routes[slot]) >= 0
+	)
+	original.sort()
+	out.append_array(PackedStringArray(original))
+	for slot: String in SLOT_ORDER + SUB_SLOTS:
+		if routes.has(slot) and slot not in out:
 			out.append(slot)
-	var rest: Array = routes.keys().filter(func(slot: String) -> bool: return slot not in first)
+	var rest: Array = routes.keys().filter(func(slot: String) -> bool: return slot not in out)
 	rest.sort()
 	out.append_array(PackedStringArray(rest))
 	return out
@@ -102,10 +121,10 @@ static func ordered_slots(routes: Dictionary) -> PackedStringArray:
 
 static func layout(routes: Dictionary, state: String, side: int = 1) -> Array[Binding]:
 	## Every input of a position. Two routes to the same place share one input
-	## (the curated one wins); the guard pull is always RS ↓. The same move to
-	## either side sits on RS → and RS ←, and on a mirrored position (`side`
-	## -1, TurtleSide) the two swap, as the original mirrors its stick commands
-	## by side (0x82e98138, 0x82d70ff8; AGENTS.md).
+	## (the original one wins). Original routes keep their own command; on a
+	## mirrored position (`side` -1, TurtleSide) the stick mirrors left-right,
+	## as the original mirrors its stick commands by side (0x82e98138,
+	## 0x82d70ff8; AGENTS.md).
 	var out: Array[Binding] = []
 	var seen: Dictionary = {}
 	var moves: Array[Binding] = []
@@ -131,10 +150,8 @@ static func layout(routes: Dictionary, state: String, side: int = 1) -> Array[Bi
 				(takedowns if kind == TAKEDOWN else moves).append(entry)
 				continue
 		out.append(entry)
-	_place(moves, routes, side)
-	_place(takedowns, routes, side)
-	_write_inputs(moves, "RS", "L1 + RS", state == "NEUTRAL")
-	_write_inputs(takedowns, "L2 + RS", "L1 + L2 + RS", false)
+	_place(moves + takedowns, routes, side)
+	_write_inputs(moves + takedowns, state == "NEUTRAL")
 	out.append_array(moves)
 	out.append_array(takedowns)
 	return out
@@ -164,43 +181,71 @@ static func _goes_nowhere(routes: Dictionary, state: String, slot: String, kind:
 	return kind == MOVE and slot != "escape" and release.get("next", "") == next and next != state and same_role and end_side(route) == end_side(release)
 
 
+static func original_spot(route: Dictionary) -> int:
+	## layer * 8 + direction of a route's original command, -1 when it has none
+	## (submission entries, synthetic 11xx catalog commands, R1).
+	## Example: original_spot({"original_cmd": 1015}) -> 9 (L1 + RS ↗)
+	var command: int = int(route.get("original_cmd", 0)) - 1000
+	if command < 0 or not ORIGINAL_LAYERS.has(command / 10 * 10) or not ORIGINAL_DIRECTIONS.has(command % 10):
+		return -1
+	return int(ORIGINAL_LAYERS[command / 10 * 10]) * 8 + int(ORIGINAL_DIRECTIONS[command % 10])
+
+
 static func _place(entries: Array[Binding], routes: Dictionary, side: int) -> void:
-	## Gives each entry a page and a direction. Mirror twins take → and ← of one
-	## page; the rest fill ↑ → ← ↓ in order, then the second page. "pull" is
-	## pinned to ↓ and the others skip it.
-	var has_pull: bool = entries.any(func(entry: Binding) -> bool: return entry.slot == "pull")
-	var free: Array[int] = []
-	for index: int in range(PAGE_SIZE * 2):
-		if not (has_pull and index == DOWN):
-			free.append(index)
-	var spots: Dictionary[String, int] = _twin_spots(entries, routes, free)
-	for entry: Binding in entries:
-		var spot: int = DOWN if entry.slot == "pull" else int(spots.get(entry.slot, -1))
-		if spot < 0 and entry.slot != "pull" and not free.is_empty():
-			spot = free.pop_front()
-		if spot < 0:
-			continue
-		entry.page = spot / PAGE_SIZE
-		entry.direction = _facing(spot % PAGE_SIZE, side)
-
-
-static func _twin_spots(entries: Array[Binding], routes: Dictionary, free: Array[int]) -> Dictionary[String, int]:
-	## Slot -> spot of each mirror pair: → ends on the side the position is on,
-	## ← on the other one. Pairs that find no page with both sides free are
-	## placed like any other move.
+	## Gives each entry a layer and a direction: its original command if free,
+	## else (curated moves) the guard pull on RS ↓, mirror twins on → and ←,
+	## and the first free direction of FILL_ORDER on its home layer, then on
+	## that layer with L1 held.
+	var taken: Dictionary[int, bool] = {}
 	var spots: Dictionary[String, int] = {}
 	for entry: Binding in entries:
-		var twin: Binding = _twin(entries, routes, entry, spots)
-		for page: int in range(2 if twin != null else 0):
-			var right: int = page * PAGE_SIZE + RIGHT
-			if right in free and right + 1 in free:
-				var keeps_side: bool = end_side(routes[entry.slot]) > 0
-				spots[entry.slot] = right if keeps_side else right + 1
-				spots[twin.slot] = right + 1 if keeps_side else right
-				free.erase(right)
-				free.erase(right + 1)
-				break
-	return spots
+		var spot: int = original_spot(routes[entry.slot])
+		if spot >= 0 and not taken.has(spot):
+			spots[entry.slot] = spot
+			taken[spot] = true
+	for entry: Binding in entries:
+		if spots.has(entry.slot):
+			continue
+		var home: int = LAYER_L2 if entry.group == TAKEDOWN else LAYER_RS
+		if entry.slot == "pull" and not taken.has(home * 8 + DOWN):
+			spots[entry.slot] = home * 8 + DOWN
+			taken[home * 8 + DOWN] = true
+			continue
+		_place_twins(entry, entries, routes, home, spots, taken)
+		if not spots.has(entry.slot):
+			_place_free(entry.slot, home, spots, taken)
+	for entry: Binding in entries:
+		if spots.has(entry.slot):
+			entry.layer = spots[entry.slot] / 8
+			entry.direction = _facing(spots[entry.slot] % 8, side)
+
+
+static func _place_free(slot: String, home: int, spots: Dictionary[String, int], taken: Dictionary[int, bool]) -> void:
+	for layer: int in [home, home + LAYER_L1]:
+		for direction: int in FILL_ORDER:
+			if not taken.has(layer * 8 + direction):
+				spots[slot] = layer * 8 + direction
+				taken[layer * 8 + direction] = true
+				return
+
+
+static func _place_twins(entry: Binding, entries: Array[Binding], routes: Dictionary, home: int, spots: Dictionary[String, int], taken: Dictionary[int, bool]) -> void:
+	## A curated move and its mirror twin take → (ends on the position's side)
+	## and ← (crosses) of the first layer where both are free.
+	var twin: Binding = _twin(entries, routes, entry, spots)
+	if twin == null:
+		return
+	for layer: int in [home, home + LAYER_L1]:
+		var right: int = layer * 8 + RIGHT
+		var left: int = layer * 8 + LEFT
+		if taken.has(right) or taken.has(left):
+			continue
+		var keeps_side: bool = end_side(routes[entry.slot]) > 0
+		spots[entry.slot] = right if keeps_side else left
+		spots[twin.slot] = left if keeps_side else right
+		taken[right] = true
+		taken[left] = true
+		return
 
 
 static func _twin(entries: Array[Binding], routes: Dictionary, entry: Binding, taken: Dictionary[String, int]) -> Binding:
@@ -219,24 +264,29 @@ static func _twin(entries: Array[Binding], routes: Dictionary, entry: Binding, t
 
 
 static func _facing(direction: int, side: int) -> int:
-	## → and ← trade places on a mirrored position. _facing(RIGHT, -1) -> LEFT
-	return RIGHT + LEFT - direction if side < 0 and direction in [RIGHT, LEFT] else direction
+	## Left and right trade places on a mirrored position. _facing(1, -1) -> 7 (↗ -> ↖)
+	return (8 - direction) % 8 if side < 0 else direction
 
 
-static func _write_inputs(entries: Array[Binding], keys: String, second_page_keys: String, hidden: bool) -> void:
-	## "RS ↑", "L1 + RS →"… Standing apart RS moves nothing (hidden).
+static func _write_inputs(entries: Array[Binding], standing_apart: bool) -> void:
+	## "RS ↑", "L1 + RS ↗"… Standing apart RS alone moves nothing.
 	for entry: Binding in entries:
-		if entry.direction < 0 or hidden:
+		if entry.direction < 0 or (standing_apart and entry.layer == LAYER_RS):
 			entry.input = ""
 			entry.direction = -1
 			continue
-		entry.input = "%s %s" % [keys if entry.page == 0 else second_page_keys, ARROWS[entry.direction]]
+		entry.input = "%s %s" % [LAYER_KEYS[entry.layer], ARROWS[entry.direction]]
 
 
-static func slot_for(bindings: Array[Binding], group: String, page: int, direction: int) -> String:
+static func layer_of(l1: bool, l2: bool) -> int:
+	## Stick layer from the held shoulder buttons. layer_of(true, true) -> 3
+	return (LAYER_L1 if l1 else 0) + (LAYER_L2 if l2 else 0)
+
+
+static func slot_for(bindings: Array[Binding], layer: int, direction: int) -> String:
 	## Route slot of a stick gesture, "" when that direction is empty.
 	for entry: Binding in bindings:
-		if entry.group == group and entry.page == page and entry.direction == direction and entry.input != "":
+		if entry.layer == layer and entry.direction == direction and entry.input != "":
 			return entry.slot
 	return ""
 

@@ -47,11 +47,17 @@ func _routes(state: String, track: String = "A") -> Dictionary:
 
 
 func _test_rules() -> void:
-	_expect(ControlScheme.quantize(Vector2.UP) == 0 and ControlScheme.quantize(Vector2.RIGHT) == 1, "up and right")
-	_expect(ControlScheme.quantize(Vector2.LEFT) == 2 and ControlScheme.quantize(Vector2.DOWN) == 3, "left and down")
-	_expect(ControlScheme.quantize(Vector2(0.6, -0.7)) == 0, "a diagonal resolves to its dominant axis")
+	_expect(ControlScheme.quantize(Vector2.UP) == 0 and ControlScheme.quantize(Vector2.RIGHT) == 2, "up and right")
+	_expect(ControlScheme.quantize(Vector2.LEFT) == 6 and ControlScheme.quantize(Vector2.DOWN) == 4, "left and down")
+	_expect(ControlScheme.quantize(Vector2(0.6, -0.7)) == 1 and ControlScheme.quantize(Vector2(-0.7, 0.7)) == 5, "diagonals are their own direction, as in the original")
+	_expect(ControlScheme.quantize(Vector2(0.2, -0.9)) == 0, "within 22.5° of an axis is that axis")
+	for k: int in range(8):
+		var stick: Vector2 = Vector2.UP.rotated(k * TAU / 8.0)
+		var command: int = OriginalRoutes.flick_command(stick, false, false, false)
+		_expect(ControlScheme.original_spot({"original_cmd": command}) == ControlScheme.quantize(stick), "direction %d reads like the original's 0x82bc3fb0 (%d)" % [k, command])
 	var side: Dictionary = _routes("GROUND_SIDECTRL")
-	_expect(ControlScheme.glyph(side, "GROUND_SIDECTRL", "major") == "RS ↑", "the position's main move is RS ↑")
+	_expect(ControlScheme.glyph(side, "GROUND_SIDECTRL", "major") == "L1 + RS ↗", "the knee slide to mount is on the original's command (HG203 = 1015)")
+	_expect(int(side["major"].get("original_cmd", 0)) == 1015, "the curated twin of an original clip takes its command")
 	_expect(ControlScheme.glyph(side, "GROUND_SIDECTRL", "sub") == "L1 + ✕", "submissions are L1 + face")
 	var tie: Dictionary = _routes("CLINCH_L_SCT")
 	_expect(ControlScheme.glyph(tie, "CLINCH_L_SCT", "pull") == "RS ↓", "pulling guard is RS ↓ in the clinch")
@@ -64,7 +70,14 @@ func _test_rules() -> void:
 	_expect(ControlScheme.group_of("CLINCH_OVERUNDER", "trip", _routes("CLINCH_OVERUNDER")["trip"]) == ControlScheme.TAKEDOWN, "a clinch move that lands on top is a takedown")
 	_expect(ControlScheme.group_of("CLINCH_L_SCT", "pull", tie["pull"]) == ControlScheme.MOVE, "pulling guard is not")
 	_expect(ControlScheme.upright("CLINCH_BACK") and not ControlScheme.upright("GROUND_MOUNT"), "upright positions")
-	_expect(ControlScheme.ordered_slots({"cmd1005": {}, "minor": {}, "major": {}})[0] == "major", "curated moves take the first directions")
+	var order: PackedStringArray = ControlScheme.ordered_slots({"cmd1100": {"original_cmd": 1100}, "cmd1005": {"original_cmd": 1005}, "minor": {}, "major": {}})
+	_expect(order == PackedStringArray(["cmd1005", "major", "minor", "cmd1100"]), "original commands first, then curated, then catalog fill (%s)" % order)
+	_expect(ControlScheme.original_spot({"original_cmd": 1015}) == 9 and ControlScheme.original_spot({"original_cmd": 1056}) == 27, "L1 + RS ↗ and L1 + L2 + RS ↘")
+	_expect(ControlScheme.original_spot({"original_cmd": 1100}) == -1 and ControlScheme.original_spot({"original_cmd": 1031}) == -1, "synthetic and R1 commands have no spot")
+	var mapped: Dictionary = _inputs(ControlScheme.layout({"cmd1015": {"next": "GROUND_MOUNT", "original_cmd": 1015}, "major": {"next": "GROUND_SIDECTRL"}}, "GROUND_HALFGUARD"))
+	_expect(mapped.get("cmd1015", "") == "L1 + RS ↗" and mapped.get("major", "") == "RS ↑", "an original route keeps its command, a curated one takes the first free axis")
+	mapped = _inputs(ControlScheme.layout({"cmd1015": {"next": "GROUND_MOUNT", "original_cmd": 1015}}, "GROUND_HALFGUARD", -1))
+	_expect(mapped.get("cmd1015", "") == "L1 + RS ↖", "a mirrored position mirrors the original command")
 
 
 func _all_states() -> PackedStringArray:
@@ -90,7 +103,7 @@ func _test_every_position_fits() -> void:
 					continue
 				_expect(not inputs.has(entry.input), "%s/%s: %s is one move only (%s, %s)" % [state, track, entry.input, entry.slot, inputs.get(entry.input, "")])
 				inputs[entry.input] = entry.slot
-				_expect("R1" not in entry.input and "L3" not in entry.input and "↗" not in entry.input, "%s/%s: no R1, L3 or diagonal (%s)" % [state, track, entry.input])
+				_expect("R1" not in entry.input and "L3" not in entry.input, "%s/%s: no R1 or L3 (%s)" % [state, track, entry.input])
 			checked += 1
 	_expect(checked > 80, "every position and role was laid out (%d)" % checked)
 	for state: String in _all_states():
@@ -152,7 +165,7 @@ func _test_prompts() -> void:
 	## The Start menu's Moves list is the only prompt (the on-screen lines of
 	## 03/12/2026 were removed at the operator's request the next day).
 	var side: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("GROUND_SIDECTRL"), "GROUND_SIDECTRL")))
-	_expect("[RS ↑] Slide the Knee -> Full Mount" in side and "[L1 + ✕]" in side, "side control list: %s" % side)
+	_expect("[L1 + RS ↗] Slide the Knee -> Full Mount" in side and "[L1 + ✕]" in side, "side control list: %s" % side)
 	var tie: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("CLINCH_L_SCT"), "CLINCH_L_SCT")))
 	_expect("[L2 + RS ↑] Outside Reap" in tie and "Outside Reap" in tie, "clinch takedowns are listed: %s" % tie)
 	_expect("[RS ↓] Pull Closed Guard" in tie and "[○] Break the Clinch" in tie, "guard pull and release are named")
@@ -230,7 +243,7 @@ func _test_recovered_layout() -> void:
 		for track: String in ["A", "B"]:
 			_test_twins_face_each_other(state, track)
 	var throws: Dictionary = {}
-	for index: int in range(5):
+	for index: int in range(9):
 		throws["cmd10%d" % (21 + index)] = {"next": "GROUND_STATE_%d" % index, "label": str(index)}
 	var holds: Dictionary = {}
 	for index: int in range(5):
@@ -245,8 +258,9 @@ func _test_recovered_layout() -> void:
 	for action: String in ["submission_triangle", "grapple_takedown_mod", "grapple_major_mod"]:
 		_press(action, false)
 	var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(throws, "CLINCH_L_SCT")
-	_expect(_inputs(bindings).get("cmd1025", "") == "L1 + L2 + RS ↑", "the fifth takedown is L1 + L2 + RS ↑")
-	_expect(ControlScheme.slot_for(bindings, ControlScheme.TAKEDOWN, 1, 0) == "cmd1025", "and the stick reaches it on page 1")
+	_expect(_inputs(bindings).get("cmd1025", "") == "L2 + RS ↗", "the fifth takedown takes the first diagonal")
+	_expect(_inputs(bindings).get("cmd1029", "") == "L1 + L2 + RS ↑", "the ninth spills to L1 + L2 + RS ↑")
+	_expect(ControlScheme.slot_for(bindings, ControlScheme.layer_of(true, true), ControlScheme.UP) == "cmd1029", "and the stick reaches it there")
 
 
 func _test_twins_face_each_other(state: String, track: String) -> void:
@@ -256,7 +270,7 @@ func _test_twins_face_each_other(state: String, track: String) -> void:
 	var by_spot: Dictionary = {}
 	for entry: ControlScheme.Binding in ControlScheme.layout(routes, state):
 		if entry.direction in [ControlScheme.RIGHT, ControlScheme.LEFT]:
-			by_spot["%s|%d|%d" % [entry.group, entry.page, entry.direction]] = routes[entry.slot]
+			by_spot["%s|%d|%d" % [entry.group, entry.layer, entry.direction]] = routes[entry.slot]
 	for spot: String in by_spot:
 		if not spot.ends_with("|%d" % ControlScheme.RIGHT):
 			continue
@@ -278,11 +292,12 @@ func _inputs(bindings: Array[ControlScheme.Binding]) -> Dictionary:
 func _test_recovered_sweeps() -> void:
 	## Original reversals that ○ used to hide (HK224 = HK225, HR222): Blue underneath.
 	for case: Array in [
-		["GROUND_MOUNTCLINCH", Vector2.DOWN, "HK224_00", "GROUND_OPENGUARDCLINCH"],
-		["GROUND_SPRAWLNORMAL", Vector2.RIGHT, "HR222_00", "GROUND_OPENGUARD"],
+		["GROUND_MOUNTCLINCH", Vector2.UP, "HK224_00", "GROUND_OPENGUARDCLINCH"],
+		["GROUND_SPRAWLNORMAL", Vector2.UP, "HR222_00", "GROUND_OPENGUARD"],
 	]:
+		# Both on L1 + RS ↑ in the original (wazatbl cmd 1011).
 		_stage(case[0], true)
-		_flick(case[1])
+		_flick(case[1], PackedStringArray(["grapple_major_mod"]))
 		_expect(_arena.active_clip == case[2] and _arena.pending_state == case[3], "%s from below plays %s (%s)" % [case[0], case[2], _arena.active_clip])
 		_expect(_arena._pending_track == "A", "%s ends with Blue on top" % case[2])
 
@@ -293,15 +308,17 @@ func _stage(state: String, bottom: bool = false) -> void:
 
 func _test_stick_input() -> void:
 	for case: Array in [
-		["GROUND_BACKSIDECTRL", Vector2.UP, [], "GROUND_BACKMOUNTNORMAL", "RS ↑ on the turtle takes the back"],
+		["GROUND_BACKSIDECTRL", Vector2(0.7, 0.7), [], "GROUND_BACKMOUNTNORMAL", "RS ↘ on the turtle takes the back (HT203, original 1006)"],
 		["GROUND_BACKSIDECTRL", Vector2.UP, ["grapple_major_mod"], "", "L1 + RS ↑ on the turtle no longer goes to the crucifix"],
-		["GROUND_SIDECTRL", Vector2.UP, [], "GROUND_MOUNT", "RS ↑ in side control goes to full mount"],
-		["GROUND_MOUNT", Vector2.UP, [], "GROUND_BACKMOUNTNORMAL", "RS ↑ in mount goes to the back"],
+		["GROUND_SIDECTRL", Vector2(0.7, -0.7), ["grapple_major_mod"], "GROUND_MOUNT", "L1 + RS ↗ in side control goes to full mount (HG203, 1015)"],
+		["GROUND_SIDECTRL", Vector2.UP, [], "GROUND_NORTHSOUTHNORMAL", "RS ↑ in side control goes to north-south (HG200, 1001)"],
+		["GROUND_MOUNT", Vector2.RIGHT, [], "GROUND_BACKMOUNTNORMAL", "RS → in mount goes to the back"],
 		["CLINCH_L_SCT", Vector2.DOWN, [], "GROUND_OPENGUARDCLINCH", "RS ↓ pulls guard"],
 		["CLINCH_L_SCT", Vector2.UP, ["grapple_takedown_mod"], "GROUND_SIDECTRL", "L2 + RS ↑ takes down from the collar tie"],
 		["CLINCH_OVERUNDER", Vector2.UP, ["grapple_takedown_mod"], "GROUND_SIDECTRL", "L2 + RS ↑ is the hip throw"],
 		["CLINCH_OVERUNDER", Vector2.RIGHT, ["grapple_takedown_mod"], "GROUND_HALFGUARD", "L2 + RS → is the inside trip"],
-		["CLINCH_L_SCT", Vector2.UP, [], "CLINCH_OVERUNDER", "RS ↑ pummels from the collar tie to over-under"],
+		["CLINCH_L_SCT", Vector2(-0.7, 0.7), [], "CLINCH_OVERUNDER", "RS ↙ pummels from the collar tie to over-under (CB501, 1008)"],
+		["CLINCH_L_SCT", Vector2.UP, [], "CLINCH_MUE", "RS ↑ takes the double collar tie (CB502, 1001)"],
 	]:
 		_stage(case[0])
 		_flick(case[1], PackedStringArray(case[2]))

@@ -87,7 +87,8 @@ func _test_hud_lists_directions() -> void:
 	var hints: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_arena.routes_for("GROUND_SIDECTRL"), "GROUND_SIDECTRL")))
 	_expect("RS ↑" in hints, "HUD shows RS ↑ for side control")
 	var guard: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_arena.routes_for("GROUND_BUTTERFLYGUARDCLINCH"), "GROUND_BUTTERFLYGUARDCLINCH")))
-	_expect("[L1 + RS →] Pass the Guard -> Side Control" in guard and "[L1 + RS ←] Pass the Guard -> Side Control" in guard, "a pass is named and offered to both sides: %s" % guard)
+	# The original's commands: HV203 = 1011, HV204 = 1015 (to the other side).
+	_expect("[L1 + RS ↑] Pass the Guard -> Side Control" in guard and "[L1 + RS ↗] Pass the Guard -> Side Control" in guard, "a pass is named and offered to both sides: %s" % guard)
 	_expect("Pass the Guard" not in hints, "moves between top positions are not passes")
 
 

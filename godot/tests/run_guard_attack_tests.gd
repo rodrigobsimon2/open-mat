@@ -170,4 +170,5 @@ func _test_chain_cuts_the_settle() -> void:
 	_expect(_arena.state_machine.current_state == "GROUND_SIDECTRL" and _arena.follow_up_ready, "the pass lands at its chain frame")
 	_expect(_arena.active_clip.get_file() != GrapplingArena.idle_clip("GROUND_SIDECTRL"), "and the side control idle never starts")
 	ArenaControls.poll(_arena, 1.0 / 60.0)
-	_expect(_arena.is_transitioning and _arena.pending_state == "GROUND_MOUNT", "RS up buffered during the pass goes straight on to the mount")
+	# RS ↑ in side control is HG200 to north-south (original 1001, 8 directions).
+	_expect(_arena.is_transitioning and _arena.pending_state == "GROUND_NORTHSOUTHNORMAL", "RS up buffered during the pass goes straight on to north-south")

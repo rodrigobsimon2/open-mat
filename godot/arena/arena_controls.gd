@@ -125,7 +125,7 @@ static func press_face(arena: GrapplingArena, face_slot: String, standing: bool)
 
 
 static func flick_move(arena: GrapplingArena, rs: Vector2, standing: bool) -> void:
-	## RS moves the position, L2 + RS takes down, L1 + RS is the second page.
+	## RS in 8 directions on the original's layers (ControlScheme).
 	var l2: bool = PadModifiers.l2_held()
 	var state: String = arena.state_machine.current_state
 	var slot: String = flick_slot(arena.routes_for(state), state, rs, standing, arena.turtle_side.side)
@@ -139,13 +139,13 @@ static func flick_move(arena: GrapplingArena, rs: Vector2, standing: bool) -> vo
 
 static func flick_slot(routes: Dictionary, state: String, rs: Vector2, standing: bool, side: int = 1) -> String:
 	## Resolve a gesture using the role, position and side where the move will begin.
+	## The original's layers: RS alone, L1, L2 or L1 + L2 with the stick.
 	var l2: bool = PadModifiers.l2_held()
-	if standing and not (l2 and rs.y < -absf(rs.x)):
+	if standing and not l2:
 		return ""
 	return ControlScheme.slot_for(
 		ControlScheme.layout(routes, state, side),
-		ControlScheme.TAKEDOWN if l2 else ControlScheme.MOVE,
-		1 if PadModifiers.l1_held() else 0,
+		ControlScheme.layer_of(PadModifiers.l1_held(), l2),
 		ControlScheme.quantize(rs)
 	)
 
