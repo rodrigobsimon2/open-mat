@@ -101,8 +101,8 @@ original). O operador testa num Mac M4: `gh repo clone rodrigobsimon2/open-mat
 conferido), cria o comando `godot`, importa e abre o editor.
 
 Editar: `godot --path godot --editor`. Rodar: `godot --path godot`. Cena
-inicial: `res://arena/title_presentation.tscn`. Renderizador **Mobile** (o
-Forward+ custava 15–17 ms na Iris Xe); física **Jolt**.
+inicial: `res://arena/title_presentation.tscn`. Renderizador **Forward+**
+(alvo M4 desde 06/12/2026; na Iris Xe custava 15–17 ms); física **Jolt**.
 
 ### Mapa do código Godot
 
@@ -132,21 +132,27 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
 
 | Intenção | Comando |
 | --- | --- |
-| Mudar de posição (transição, pegada, raspagem, fuga) | RS ↑ → ← ↓ (L1 + RS = segunda página) |
-| Derrubar (em pé e clinch) | L2 + RS ↑ → ← (L1 + L2 + RS = segunda página) |
+| Movimentos da posição (transição, pegada, raspagem, fuga, queda) | RS em 8 direções, sozinho ou com L1, L2 ou L1 + L2: o comando do original |
+| Derrubar em pé | L2 + RS |
 | Finalizar | L1 + ✕ △ ○ □ (L1 + L2 + ✕ △ ○ □ = segunda página) |
 | Soltar / sair / levantar por baixo | ○ |
-| Puxar guarda | RS ↓ no clinch |
+| Puxar guarda | RS ↓ no clinch, quando o original deixa livre |
 | Pegadas em pé | □ collar tie, △ over-under |
 | Andar | LS (no clinch, passos em dupla originais, `ClinchWalk`) |
 | Defender transição | R2 (toca o bloqueio `_01`) |
 | Reverter transição | R2 + RS inclinado na primeira metade da janela (toca `_02`, custo dobrado) |
 | Disputa de finalização | RS |
 
-- As 8 direções do original viraram 4. RS ↑ é o movimento principal da
-  posição; o mesmo movimento para cada lado fica em RS → / RS ← (→ termina do
-  lado da posição, ← cruza); com a posição espelhada as setas trocam, como no
-  original (`0x82e98138`, `0x82d70ff8`).
+- **8 direções e camadas do original** (06/12/2026): cada rota original fica
+  no comando da sua linha do `wazatbl` (cmd = 1000 + camada + direção; tabela
+  `0x821504e8`: +10 L1, +20 L2, +50 L1 + L2; direções 1 ↑ 5 ↗ 4 → 6 ↘ 2 ↓
+  8 ↙ 3 ← 7 ↖; setor de 45° como `0x82bc3fb0`). Uma rota curada que toca o
+  mesmo clipe de uma original herda o comando dela (`original_cmd`); as
+  outras curadas ocupam as direções livres (eixos, depois diagonais; RS para
+  movimentos, L2 + RS para quedas, depois a camada com L1). As do catálogo
+  com comando sintético (11xx) vêm por último. Com a posição espelhada a
+  direita e a esquerda trocam, como no original (`0x82e98138`,
+  `0x82d70ff8`). Ex.: cem quilos → montada = L1 + RS ↗ (`HG203`, 1015).
 - **Encadear:** comando dado até 20 quadros antes do fim de uma transição
   começa no evento `0xf4` do clipe, quando o original libera o lutador
   (`ChainWindow`).
@@ -166,9 +172,9 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
 
 ### Rotas e grafo de posições
 
-- Rotas curadas (`grappling_routes.gd`) têm prioridade; as originais
-  (`OriginalRoutes`, `godot/assets/original_routes.json`) preenchem direções e
-  botões livres. 383 de 385 rotas originais jogáveis. Encaixe aceito no início
+- Rotas originais (`OriginalRoutes`, `godot/assets/original_routes.json`)
+  ficam à frente: num destino repetido a original fica com a entrada; as
+  curadas (`grappling_routes.gd`) completam (ver Controles). 383 de 385 rotas originais jogáveis. Encaixe aceito no início
   até 0,50 m, com mistura proporcional ao erro (`blend_sec`).
 - Pipeline: `python3 -m tools.original_commands` →
   `godot/assets/original_commands.json`;
@@ -345,12 +351,18 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   (`AdccArenaVenue`) e Worlds (`AdccWorldsVenue`).
 - **Luz no bowl** (06/12/2026): chave inclinada ~25° com sombra, dois
   preenchimentos baixos sem sombra, ambiente quente, saturação 1,1 (+0,6 ms
-  de GPU). As outras arenas ainda têm a chave na vertical. Comparação com o
+  de GPU); IBJJF e UFC Opens com a mesma inclinação. Comparação com o
   original em `analysis/graphics_gap/README.md`; a pele voltou a rugosidade
   0,6 e borda 0,2 depois do teste do operador ("cera banhada a óleo"), só o
   relevo ficou em 0,3.
-- Sem MSAA (FXAA), sem SSS, sem bloom; `RenderBudget` e `ShadowBudget` seguram
-  o quadro.
+- **Qualidade M4** (`FullQualityLook`, aplicado por `EventVenue` em toda
+  arena): SSAO e SSIL, chave com tamanho de luz (sombra PCSS), espalhamento
+  na pele, sombras 8192, MSAA 4×, anisotrópico 16×; rash guard com
+  rugosidade 0,7 e cabelo 0,6 com anisotropia. Antes/depois:
+  `godot --path godot -s tools/capture_full_quality.gd -- <pasta>` (no Linux
+  com `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` e xvfb, só
+  imagem; ms só valem em GPU de verdade). `RenderBudget` ainda baixa a
+  resolução 3D se o quadro não couber.
 - **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
   progresso em `user://learn_to_play.cfg` (`done_v2`).
 
