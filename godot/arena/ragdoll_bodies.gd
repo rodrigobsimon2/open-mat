@@ -56,6 +56,16 @@ const STRAIN_GROUPS: Array = [
 const STRAIN_LIMITS: PackedFloat32Array = [7000.0, 4000.0, 4000.0, 4000.0, 4000.0]
 const STRAIN_FRAMES: int = 4
 const STRAIN_EASE: float = 0.1
+## A limb caught on the wrong side of the other fighter, by distance: a body of
+## the group further than CAUGHT_M from its target for more than STRAIN_FRAMES
+## frames lets the group through, until every body of it is back within
+## FREED_M. Prototype, not read from the original: there a body stays 3-4 cm
+## from the target (session3), while here the strain above never reaches
+## 4000 on a caught leg (HG221, side control bottom to half guard: summed
+## strain 500-1000 with the calf 22-31 cm off, operator 06/12/2026 "a perna
+## não está entrando, tá ficando pra fora").
+const CAUGHT_M: float = 0.12
+const FREED_M: float = 0.04
 ## The original's hkpWorld has gravity (0, -9.81, 0) (session3, 06/12/2026).
 # ponytail: Godot's default 9.8 stands in for 9.81 (0.1%).
 const GRAVITY_SCALE: float = 1.0
@@ -64,6 +74,22 @@ const GRAVITY_SCALE: float = 1.0
 ## up to 9.5 cm (06/12/2026); lowered 5-10 cm it no longer acted on them.
 const FLOOR_LAYER: int = 1 << 12
 const FLOOR_OFFSET_M: float = 0.0
+## Friction of a body on the mat. The file gives 0.3 to every body; the
+## mat's own material in the original was not read. Operator 06/12/2026 on
+## the Mac: "ajuste o atrito no solo, parece que eles estão flutuando".
+const MAT_FRICTION: float = 1.0
+## Bones that keep the clip's own rotation against their parent when the
+## skeleton is put on the bodies; their place still comes from the body.
+## Operator 06/12/2026 on the Mac: "as mãos parecem muito soltas e moles".
+## The hand bodies swing off the clip by 19-25 degrees p90 in holds (the
+## original too: 5-6 / 19-25, cone up to 97) and 73-94 p90 in transitions
+## here; drawn, the wrist read as limp. The bodies still collide as before.
+## Cost, measure_ragdoll_tracking.gd over the 31 holds, median overlap of the
+## skeletons as drawn: 14.4 cm on the bodies, 16.2 at half, 18.0 all clip (the
+## hands sink further into the other fighter).
+const CLIP_ROTATION_BONES: PackedStringArray = ["Bip L Hand", "Bip R Hand"]
+## Share of the clip's rotation in those bones; the rest is the body's.
+const CLIP_ROTATION_WEIGHT: float = 1.0
 
 var rig: FighterRig = null
 var bodies: Array[RigidBody3D] = []
@@ -81,6 +107,8 @@ var _size: float = 0.0
 var _stepped: bool = false
 var _stress: PackedFloat32Array = PackedFloat32Array()  # eased strain per body
 var _strained: PackedInt32Array = [0, 0, 0, 0, 0]  # frames over the limit, per group
+var _caught: PackedInt32Array = [0, 0, 0, 0, 0]  # frames a body of the group was CAUGHT_M off
+var _passing: PackedByteArray = [0, 0, 0, 0, 0]  # the group is going through by distance
 var _layer: int = 0
 var _mask: int = 0
 var _settle: int = 0
@@ -221,10 +249,21 @@ func _lay_floor() -> void:
 	floor_body = StaticBody3D.new()
 	floor_body.collision_layer = FLOOR_LAYER
 	floor_body.collision_mask = 0
+	floor_body.physics_material_override = mat_material()
 	var plane: CollisionShape3D = CollisionShape3D.new()
 	plane.shape = WorldBoundaryShape3D.new()
 	floor_body.add_child(plane)
 	add_child(floor_body)
+
+
+static func mat_material() -> PhysicsMaterial:
+	## The mat's grip on skin and cloth (MAT_FRICTION). `rough`: Godot takes
+	## the larger of the two frictions instead of the smaller, so the mat's
+	## wins over the bodies' 0.3. Example: floor.physics_material_override = mat_material()
+	var material: PhysicsMaterial = PhysicsMaterial.new()
+	material.friction = MAT_FRICTION
+	material.rough = true
+	return material
 
 
 func parts() -> PackedInt32Array:
@@ -384,11 +423,31 @@ func relieve() -> void:
 			if int(body.get_meta("part")) in (STRAIN_GROUPS[group] as Array):
 				total += _stress[bodies.find(body)]
 		_strained[group] = _strained[group] + 1 if total > STRAIN_LIMITS[group] else 0
-		var gives_way: bool = _strained[group] > STRAIN_FRAMES
+		var gives_way: bool = _strained[group] > STRAIN_FRAMES or _passes_through(group)
 		for body: RigidBody3D in bodies:
 			if int(body.get_meta("part")) in (STRAIN_GROUPS[group] as Array):
 				body.collision_layer = 0 if gives_way else _layer
 				body.collision_mask = FLOOR_LAYER if gives_way else _mask
+
+
+func _passes_through(group: int) -> bool:
+	## CAUGHT_M / FREED_M: a limb held off its target goes through the other fighter.
+	var farthest: float = group_distance(group)
+	_caught[group] = _caught[group] + 1 if farthest > CAUGHT_M else 0
+	if _caught[group] > STRAIN_FRAMES:
+		_passing[group] = 1
+	elif farthest < FREED_M:
+		_passing[group] = 0
+	return _passing[group] == 1
+
+
+func group_distance(group: int) -> float:
+	## Largest distance, in metres, of a body of the group from the pose it chases.
+	var farthest: float = 0.0
+	for index: int in range(mini(bodies.size(), poses.size())):
+		if int(bodies[index].get_meta("part")) in (STRAIN_GROUPS[group] as Array):
+			farthest = maxf(farthest, bodies[index].global_position.distance_to(poses[index].origin))
+	return farthest
 
 
 static func turn_between(from: Basis, to: Basis) -> Vector3:
@@ -434,8 +493,17 @@ func show_bodies() -> void:
 			frame = skeleton.get_bone_global_pose(parent).affine_inverse() * to_skeleton
 		_shown.append([bone, skeleton.get_bone_pose_rotation(bone), skeleton.get_bone_pose_position(bone)])
 		var basis: Basis = (frame.basis.orthonormalized() * bodies[index].global_basis).orthonormalized()
-		skeleton.set_bone_pose_rotation(bone, basis.get_rotation_quaternion())
+		var turned: Quaternion = basis.get_rotation_quaternion()
+		if keeps_clip_rotation(skeleton.get_bone_name(bone)):
+			turned = turned.slerp(skeleton.get_bone_pose_rotation(bone), CLIP_ROTATION_WEIGHT)
+		skeleton.set_bone_pose_rotation(bone, turned)
 		skeleton.set_bone_pose_position(bone, frame * bodies[index].global_position)
+
+
+static func keeps_clip_rotation(bone_name: String) -> bool:
+	## True for the bones drawn with the clip's wrist (CLIP_ROTATION_BONES).
+	## Example: keeps_clip_rotation("Bip L Hand") -> true
+	return CLIP_ROTATION_BONES.has(bone_name)
 
 
 func restore() -> void:

@@ -17,6 +17,9 @@ func _run() -> void:
 	_test_groups()
 	_test_capsules_at()
 	_test_tool_helpers()
+	_test_firm_hands()
+	_test_caught_limb_passes()
+	_test_mat_grip()
 	print("Godot ragdoll tracking tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -84,3 +87,40 @@ func _test_tool_helpers() -> void:
 	deg[1] = 100.0
 	var worst: String = tool.worst_parts(cm, deg, 10, 2)
 	_expect(worst == "1:L Hand 2.0/90, 0:Pelvis 0.0/10", "worst_parts: largest mean turn first, as fighter:bone cm/deg (%s)" % worst)
+
+
+func _test_firm_hands() -> void:
+	## Operator 06/12/2026: hands drawn on their bodies looked limp; they keep
+	## the clip's wrist, the rest of the arm stays on the bodies.
+	_expect(RagdollBodies.keeps_clip_rotation("Bip L Hand") and RagdollBodies.keeps_clip_rotation("Bip R Hand"), "hands keep the clip's wrist")
+	_expect(not RagdollBodies.keeps_clip_rotation("Bip L Forearm"), "the forearm is still drawn on its body")
+
+
+func _test_caught_limb_passes() -> void:
+	## Regression (operator 06/12/2026, half guard: "a perna não está
+	## entrando, tá ficando pra fora"): a leg held 12+ cm off its target goes
+	## through the other fighter until it is back within 4 cm.
+	var ragdoll: RagdollBodies = RagdollBodies.new()
+	root.add_child(ragdoll)
+	var calf: RigidBody3D = RigidBody3D.new()
+	calf.set_meta("part", 5)  # R Calf, group 4 (STRAIN_GROUPS)
+	ragdoll.add_child(calf)
+	ragdoll.bodies.append(calf)
+	ragdoll.poses.append(Transform3D(Basis.IDENTITY, Vector3(0.2, 0.0, 0.0)))
+	var passed: Array[bool] = []
+	for _frame: int in range(RagdollBodies.STRAIN_FRAMES + 1):
+		passed.append(ragdoll._passes_through(4))
+	_expect(not passed[RagdollBodies.STRAIN_FRAMES - 1] and passed[RagdollBodies.STRAIN_FRAMES], "20 cm off: caught for 4 frames, then through")
+	ragdoll.poses[0] = Transform3D(Basis.IDENTITY, Vector3(0.08, 0.0, 0.0))
+	_expect(ragdoll._passes_through(4), "still through at 8 cm")
+	ragdoll.poses[0] = Transform3D(Basis.IDENTITY, Vector3(0.02, 0.0, 0.0))
+	_expect(not ragdoll._passes_through(4), "back within 4 cm: collides again")
+	_expect(not ragdoll._passes_through(3), "the other leg was never caught")
+	ragdoll.free()
+
+
+func _test_mat_grip() -> void:
+	## Operator 06/12/2026: "parece que eles estão flutuando". The mat's
+	## friction wins over the bodies' 0.3 (rough takes the larger one).
+	var material: PhysicsMaterial = RagdollBodies.mat_material()
+	_expect(material.rough and material.friction > 0.3, "the mat grips harder than the bodies' own 0.3")
