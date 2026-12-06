@@ -3007,6 +3007,9 @@ msgstr "Bloquear, quando o Red começa um movimento"
 msgid "Reverse it, early in the move"
 msgstr "Reverter, no começo do movimento"
 
+msgid "Hold down to hold the position: blocks Red's moves, costs stamina"
+msgstr "Segure para segurar a posição: bloqueia os movimentos do Red, gasta estamina"
+
 msgid "Steer your blue arc away from the red arc"
 msgstr "Afaste seu arco azul do arco vermelho"
 

@@ -44,6 +44,8 @@ static func sections(arena: GrapplingArena) -> Array[Dictionary]:
 		if tab[0] == "DEFENSE":
 			rows.push_front(["R2 + RS", "Reverse it, early in the move"])
 			rows.push_front(["R2", "Block, as Red starts a move"])
+			if PositionHold.applies_to(cur):
+				rows.push_front(["✕", "Hold down to hold the position: blocks Red's moves, costs stamina"])
 		if not rows.is_empty():
 			out.append({"title": tab[0], "rows": rows})
 	return out

@@ -37,6 +37,10 @@ static func poll(arena: GrapplingArena, delta: float) -> void:
 	if arena.is_transitioning:
 		if Input.is_action_just_pressed("grapple_block"):
 			_poll_block(arena, rs)
+		elif PositionHold.blocks(
+			PositionHold.pressed(), arena.pending_from, arena.transition_by_red, TransitionDefense.window_open(arena)
+		):
+			TransitionDefense.defend(arena)
 		elif face_slot != "" or flicked:
 			buffer_follow_up(arena, face_slot, rs if flicked else Vector2.ZERO)
 		if can_link(arena) and ChainWindow.reached(arena):
@@ -50,11 +54,22 @@ static func poll(arena: GrapplingArena, delta: float) -> void:
 	if Input.is_action_just_pressed("grapple_escape") and not arena.submission_by_red:
 		arena._trigger_action("escape")
 		return
+	if PositionHold.holding(PositionHold.pressed(), arena.state_machine.current_state, false):
+		_hold_position(arena, delta)
+		return
 	if face_slot != "":
 		press_face(arena, face_slot, standing)
 		return
 	if flicked:
 		flick_move(arena, rs, standing)
+
+
+static func _hold_position(arena: GrapplingArena, delta: float) -> void:
+	## ✕ held on the ground: no move of one's own, stamina spent (PositionHold).
+	var pool: StaminaPool = arena.state_machine.stamina_a
+	pool.apply_drain(
+		PositionHold.cost(arena.attributes_a, delta), GrapplingEffort.max_stamina_drain_ratio(arena.attributes_a)
+	)
 
 
 static func _poll_block(arena: GrapplingArena, rs: Vector2) -> void:

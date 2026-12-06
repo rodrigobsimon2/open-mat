@@ -19,6 +19,7 @@ func _run() -> void:
 	_test_every_position_fits()
 	_test_position_paths()
 	_test_prompts()
+	_test_position_hold_rules()
 	_test_clinch_walk_step()
 	var packed: PackedScene = load("res://arena/grappling_arena.tscn") as PackedScene
 	_arena = packed.instantiate() as GrapplingArena
@@ -27,6 +28,7 @@ func _run() -> void:
 	_test_stick_input()
 	_test_recovered_sweeps()
 	_test_face_buttons()
+	_test_position_hold()
 	_test_clinch_walk_in_arena()
 	_test_keyboard_ignored()
 	_arena.free()
@@ -435,3 +437,30 @@ func _test_keyboard_ignored() -> void:
 		Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	_expect(not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL", "keyboard keys start nothing")
+
+
+func _test_position_hold_rules() -> void:
+	## Operator 06/12/2026: a face button holds the position on the ground.
+	_expect(PositionHold.applies_to("GROUND_HALFGUARD") and not PositionHold.applies_to("CLINCH_L_SCT"), "only ground positions are held")
+	_expect(PositionHold.holding(true, "GROUND_OPENGUARD", false), "✕ held in the guard holds it")
+	_expect(not PositionHold.holding(true, "GROUND_OPENGUARD", true), "not during a submission")
+	_expect(PositionHold.blocks(true, "GROUND_SIDECTRL", true, true), "a held position blocks Red's move")
+	_expect(not PositionHold.blocks(true, "GROUND_SIDECTRL", false, true), "never Blue's own move")
+	_expect(not PositionHold.blocks(true, "GROUND_SIDECTRL", true, false), "only inside the R2 window")
+	_expect(not PositionHold.blocks(true, "NEUTRAL", true, true), "standing has the sprawl on R2")
+	var weak: GrapplingAttributes = GrapplingAttributes.new()
+	_expect(PositionHold.cost(weak, 1.0) > 0.0 and is_equal_approx(PositionHold.cost(weak, 2.0), PositionHold.cost(weak, 1.0) * 2.0), "holding costs stamina by the second")
+
+
+func _test_position_hold() -> void:
+	_stage("GROUND_SIDECTRL")
+	var before: float = _arena.state_machine.stamina_a.current
+	_press("submission_cross")
+	ArenaControls.poll(_arena, 1.0)
+	_expect(_arena.state_machine.stamina_a.current < before and not _arena.is_transitioning, "holding spends stamina and starts nothing")
+	_arena._trigger_action("major")
+	_arena.transition_by_red = true  # stands in for Red's move
+	_arena.transition_frames = 4
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.pending_slot == TransitionDefense.BLOCK_SLOT, "✕ held blocks Red's move as it starts (%s)" % _arena.pending_slot)
+	_press("submission_cross", false)
