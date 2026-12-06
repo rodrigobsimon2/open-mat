@@ -1,10 +1,10 @@
 class_name ArenaSetup
 extends RefCounted
-## Builds GrapplingArena's two fighters: rigs, created/roster profiles, bout
+## Builds GrapplingArena's two fighters: rigs, the created fighter profile, bout
 ## gear, the CPU driver and the motion libraries. Split from
 ## grappling_arena.gd (05/12/2026).
 
-## Generic CAF characters (docs/modelos_genericos.md): no real roster fighter on the mat.
+## Generic CAF characters (AGENTS.md): no real roster fighter on the mat.
 const BLUE_CHARACTER: String = "fighter_blue"
 const RED_CHARACTER: String = "fighter_red"
 const BLUE_COLOR: Color = Color(0.18, 0.42, 0.82)
@@ -73,32 +73,13 @@ static func bout_appearance(
 
 
 static func _setup_red_fighter(arena: GrapplingArena) -> void:
-	var athlete: RosterAthlete = (
-		AthleteRoster.by_id(arena.red_athlete_id) if not arena.red_athlete_id.is_empty() else null
-	)
-	if athlete == null:
-		arena.fighter_b.setup(
-			RED_COLOR, RED_CHARACTER, bout_appearance(arena, {}, true, arena.red_gym_id)
-		)
-		return
-	var appearance: Dictionary = AthleteAssets.appearance(athlete)
-	appearance.erase("rashguard")
-	appearance.erase("trunks")
 	arena.fighter_b.setup(
-		RED_COLOR,
-		AthleteAssets.character(athlete),
-		bout_appearance(arena, appearance, true, athlete.gym_id)
+		RED_COLOR, RED_CHARACTER, bout_appearance(arena, {}, true, arena.red_gym_id)
 	)
-	var profile: CafProfile = athlete.to_profile()
-	if not AthleteAssets.has_model(athlete.id):
-		profile.apply_to(arena.fighter_b)  # generic body: the athlete's height and build
-	arena.attributes_b = profile.build_attributes()
-	arena.red_name = athlete.name
-	arena.red_country = athlete.flag_code()
 
 
 static func _apply_caf_profile(arena: GrapplingArena) -> void:
-	## Physique, height and bout-card identity of the created fighter (docs/criar_lutador.md).
+	## Physique, height and bout-card identity of the created fighter (AGENTS.md).
 	var profile: CafProfile = arena.caf_profile
 	if profile == null:
 		return

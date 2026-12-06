@@ -552,7 +552,7 @@ func _build_lighting() -> void:
 
 func _build_environment() -> void:
 	## Dark hall, tone mapping and glare as in the original post chain
-	## (DAT/shader/fxl.pac: yToneMap, yGlareEtc T_HighPass/T_Bloom; docs/render_original.md).
+	## (DAT/shader/fxl.pac: yToneMap, yGlareEtc T_HighPass/T_Bloom; AGENTS.md).
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color("#05060a")

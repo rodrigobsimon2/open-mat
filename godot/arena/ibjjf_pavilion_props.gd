@@ -10,7 +10,7 @@ extends RefCounted
 ## - open yellow barricades (1.1 m: rails, posts, bars) along the front and the right side, the
 ##   spectator walkway outside them and grey metal barricades on its edge;
 ## - a 3-row bleacher in the front walkway: its seats are named "Assento*" so
-##   Crowd seats the original audience there (docs/torcida.md). The plan shows
+##   Crowd seats the original audience there (AGENTS.md). The plan shows
 ##   a standing crowd; seated fans reuse the existing crowd states. A second
 ##   bleacher stands in the right walkway; one official sits at each table.
 ## Banners, boards, the LED wall and the podium are IbjjfHallSignage.

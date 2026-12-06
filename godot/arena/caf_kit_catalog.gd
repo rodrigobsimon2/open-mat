@@ -1,6 +1,6 @@
 class_name CafKitCatalog
 extends RefCounted
-## One garment's kits (docs/kits_rashguard.md): full-colour textures baked by
+## One garment's kits (AGENTS.md): full-colour textures baked by
 ## tools/rashguard_kit, listed in a manifest {"kits": [{"id", "name",
 ## "texture"}]} next to them. Entries whose texture is missing are skipped.
 ## A fighter without a kit ("") wears the plain HUE / SATURATION / BRIGHTNESS

@@ -1,7 +1,7 @@
 """Parse the game_x.mpc `sys/posTbl` and `sys/posMv` leaves.
 
 Layouts come from the loader setters decompiled with REA/Ghidra (Xenon
-language), see docs/grappling.md:
+language), see AGENTS.md:
 - posTbl  setter 0x82c87d50: u32 count at +0, 0x20-byte header, count x 8 B.
 - posMv   setter 0x82c87fb0: 0x20-byte header with u32 counts at words 1..6;
   two sides of 16 B records, two sides of 8 B records, two sides of 4 B words.

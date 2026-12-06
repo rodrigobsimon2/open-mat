@@ -1,7 +1,7 @@
 class_name IbjjfScoring
 extends RefCounted
 ## IBJJF No-Gi rules, gameplay version (operator spec
-## "regras_ranking_e_hud_ibjjf_no_gi", 29/11/2026; docs/regras_ibjjf.md):
+## "regras_ranking_e_hud_ibjjf_no_gi", 29/11/2026; AGENTS.md):
 ## - points need 3 s of stabilization: mount / back 4, guard pass (side control
 ##   or north-south reached from a guard) 3, takedown / sweep 2;
 ## - advantage (ADV, 1st tie-break): a real submission attempt (contest meter

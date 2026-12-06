@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export the original crowd (models, motions, config, sounds) to Godot.
 
-Evidence: docs/torcida.md (REA/Ghidra Xenon probes crowd_*_probe).
+Evidence: AGENTS.md (REA/Ghidra Xenon probes crowd_*_probe).
 
 - Models: ``DAT/audience/aud_000.pac`` -> 12 people (``model_h.ymx`` or
   ``model.ymx``) with their own ``texture.tex`` (4 colour variants each).
@@ -290,7 +290,7 @@ def main() -> None:
 
     report = {
         "source": f"{PEOPLE_PAC}, {MOTION_MPC}, game_x:sys/aud_config, game_x:sys/voltage, DAT/sound",
-        "evidence": "docs/torcida.md (crowd_probe, crowd_module_probe, crowd_anim_probe, crowd_motion_probe, crowd_comp_probe, crowd_euler_probe)",
+        "evidence": "AGENTS.md (crowd_probe, crowd_module_probe, crowd_anim_probe, crowd_motion_probe, crowd_comp_probe, crowd_euler_probe)",
         "people": {
             f"aud_{i:03d}": {
                 "skeleton": "female" if i in FEMALE else "male",

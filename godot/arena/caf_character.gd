@@ -1,16 +1,13 @@
 class_name CafCharacter
 extends RefCounted
 ## Dresses a FighterRig with a generic character built from the original CAF parts
-## (tools/export_caf_characters.py, docs/modelos_genericos.md): the roster mesh is
+## (tools/export_caf_characters.py, AGENTS.md): the roster mesh is
 ## dropped and the CAF meshes are re-bound to the rig's animated skeleton. Body bones
 ## share names and rest positions with the CAF skeleton, so every bind pose is taken
 ## from the rig's own rest (the vertex stays put at rest and follows its bone).
 ## Materials: skin tone, hair colour, clothing colours (rash guard / trunks / shirt /
 ## trousers) over the original part meshes; eye and eyelash keep the rig materials.
-## `character` is a CAF record name ("face_03") or, for a roster athlete's own
-## model, a full path without extension ("res://assets/athletes/<id>/model",
-## AthleteAssets): same skeleton contract, and colours {"keep_materials": true}
-## keep the model's own materials.
+## `character` is a CAF record name ("face_03").
 ## Example: CafCharacter.dress(rig, "referee_ufc", {"shirt": Color.BLACK})
 
 ## 0.45 since 06/12/2026: the original skin shows a broad highlight on shoulders,
@@ -40,8 +37,8 @@ const SKIN_NORMAL_SCALE: float = 0.3
 
 
 static func base_path(character: String) -> String:
-	## "face_03" -> ROOT + "face_03"; a "res://" path is taken as it is.
-	return character if character.begins_with("res://") else ROOT + character
+	## "face_03" -> ROOT + "face_03"
+	return ROOT + character
 
 
 static func exists(character: String) -> bool:
@@ -99,12 +96,11 @@ static func _attach(rig: FighterRig, source: Node, colors: Dictionary, skip_hair
 		mesh.transform = Transform3D.IDENTITY
 		mesh.skeleton = NodePath("..")
 		mesh.skin = _rebound_skin(mesh.skin, rig.skeleton)
-		if not bool(colors.get("keep_materials", false)):
-			mesh.material_override = material_for(rig, mesh.mesh.resource_name, part, colors)
+		mesh.material_override = material_for(rig, mesh.mesh.resource_name, part, colors)
 		worn[part] = mesh
 		attached += 1
-	# Fighters only: officials wear trousers, and an athlete's own model keeps its look.
-	if not colors.has("trousers") and not bool(colors.get("keep_materials", false)):
+	# Fighters only: officials wear trousers.
+	if not colors.has("trousers"):
 		CompressionShorts.wear(worn.get(LEGS_PART), worn.get(TRUNKS_PART))
 	return attached
 
@@ -273,8 +269,6 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 
 
 static func _short_sleeves(colors: Dictionary) -> bool:
-	if bool(colors.get("keep_materials", false)):
-		return false
 	var id: String = String(colors.get("rashguard_kit", ""))
 	return not CafRashKits.exists(id) or CafRashKits.short_sleeves(id)
 

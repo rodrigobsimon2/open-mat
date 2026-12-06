@@ -6,12 +6,12 @@ description: Adapt a 2D rash guard or fight shorts artwork (front | back, from a
 # Kit adaptation (rash guard and shorts)
 
 Any agent can follow this skill: it is also at `.agents/skills/kit-adaptation/`
-(same folder) and as a doc in `docs/skill_kit_adaptation.md`. After editing
-this file run `python3 -m tools.export_skill kit-adaptation` (a test fails
-while the doc is stale); `--out DIR` also writes the `kit-adaptation.skill`
-zip to import elsewhere. Paths below are relative to the repository root.
+(same folder). `python3 -m tools.export_skill kit-adaptation --out DIR` writes
+the `kit-adaptation.skill` zip to import elsewhere. Paths below are relative to
+the repository root.
 
-Full reference: `docs/kits_rashguard.md`. Tool: `tools/rashguard_kit` (Rust).
+Tool reference: `AGENTS.md` ("Kits de rash guard e short"). Tool:
+`tools/rashguard_kit` (Rust).
 This skill is the working order and the pitfalls already paid for.
 
 | Garment | `--garment` | Mesh (face_04.glb) | Art + points | Game folder / catalog |
@@ -170,7 +170,7 @@ art (e.g. a back patch) and key its letters into alpha with ffmpeg `geq`.
 ## 6. Put it in the game (career STORE)
 
 Kits are not picked in the CAF: they are sold in the career STORE
-(`godot/career/career_store.gd`, docs/modo_carreira.md "STORE"). Each kit
+(`godot/career/career_store.gd`, AGENTS.md "STORE"). Each kit
 entry also needs `"brand"` (a `CareerCatalog.SPONSORS` id; a new brand needs
 a sponsor entry and its logo in `godot/assets/career/sponsors/<id>.png`, dark
 marks listed in `DARK_LOGOS`) and `"price"` in $. The store picture is
@@ -212,7 +212,7 @@ it shows the previous texture (02/12/2026: three "fixes" looked identical).
 `./tools/test` (Python, cargo, Godot). Add the new kit to
 `godot/tests/run_caf_tests.gd` only if it changes behaviour; the catalog
 tests take the first kit. Commit only the kit's files (art, points, texture +
-`.import`, JSON, docs) — the working tree often has unrelated career work;
+`.import`, JSON) — the working tree often has unrelated career work;
 stage by path and check `rtk proxy git diff --cached --stat`.
 
 ## Pitfalls already solved (do not reintroduce)
@@ -230,7 +230,7 @@ stage by path and check `rtk proxy git diff --cached --stat`.
 - A sleeve print that touches or crosses the outline: `erase` leaves its
   near-black letter edges as a ghost on dark fabric. Paint it out of the art
   (fabric colour, outline redrawn) and say so in the points file; see the
-  Kore V2, MI-K and Slide points files (docs, "Lote Kingz").
+  Kore V2, MI-K and Slide points files.
 - `decal right_arm ... turn` comes out upside down: for a letter use a copy
   turned 180° (`inputs/rashguard_kits/kingz_k_180.png`).
 

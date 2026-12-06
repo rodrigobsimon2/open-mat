@@ -84,9 +84,9 @@ func _test_new_states_have_idles() -> void:
 
 func _test_hud_lists_directions() -> void:
 	_arena.blue_track = "A"
-	var hints: String = "\n".join(ArenaHints.for_state(_arena.routes_for("GROUND_SIDECTRL"), "GROUND_SIDECTRL"))
+	var hints: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_arena.routes_for("GROUND_SIDECTRL"), "GROUND_SIDECTRL")))
 	_expect("RS ↑" in hints, "HUD shows RS ↑ for side control")
-	var guard: String = "\n".join(ArenaHints.for_state(_arena.routes_for("GROUND_BUTTERFLYGUARDCLINCH"), "GROUND_BUTTERFLYGUARDCLINCH"))
+	var guard: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_arena.routes_for("GROUND_BUTTERFLYGUARDCLINCH"), "GROUND_BUTTERFLYGUARDCLINCH")))
 	_expect("[L1 + RS →] Pass the Guard -> Side Control" in guard and "[L1 + RS ←] Pass the Guard -> Side Control" in guard, "a pass is named and offered to both sides: %s" % guard)
 	_expect("Pass the Guard" not in hints, "moves between top positions are not passes")
 
@@ -136,7 +136,7 @@ func _test_route(route: Dictionary, side: int) -> void:
 	var target_side: int = side * int(route["side"]) if TurtleSide.keeps_side(str(route["next"])) else 1
 	_expect(_arena.turtle_side.side == target_side, label + " settles on the measured side")
 	if float(route["end_error_m"]) > 0.10:
-		return  # residual: listed in docs/comandos_originais.md
+		return  # residual: listed in AGENTS.md
 	for rig: FighterRig in [_arena.fighter_a, _arena.fighter_b]:
 		rig.advance_pose(0.25)
 	var jump: float = _arena.fighter_a.get_pelvis_world_position().distance_to(before)

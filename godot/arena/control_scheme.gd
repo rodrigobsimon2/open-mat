@@ -15,7 +15,7 @@ extends RefCounted
 ## (L1 + RS) lost to the original direction command on the same gesture:
 ## L1 + RS ↑ from the turtle went to the crucifix instead of the back.
 ## References: the original maps moves to RS directions with L1 / L2 layers
-## (docs/comandos_originais.md); EA UFC 5 shows the destination of each stick
+## (AGENTS.md); EA UFC 5 shows the destination of each stick
 ## direction on screen; NBA 2K keeps one gesture per intention.
 ## The original's 8 directions became 4 (prototype choice): diagonals were the
 ## main source of wrong moves on the pad.
@@ -105,7 +105,7 @@ static func layout(routes: Dictionary, state: String, side: int = 1) -> Array[Bi
 	## (the curated one wins); the guard pull is always RS ↓. The same move to
 	## either side sits on RS → and RS ←, and on a mirrored position (`side`
 	## -1, TurtleSide) the two swap, as the original mirrors its stick commands
-	## by side (0x82e98138, 0x82d70ff8; docs/grappling.md).
+	## by side (0x82e98138, 0x82d70ff8; AGENTS.md).
 	var out: Array[Binding] = []
 	var seen: Dictionary = {}
 	var moves: Array[Binding] = []

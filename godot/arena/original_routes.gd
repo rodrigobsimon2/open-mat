@@ -1,6 +1,6 @@
 class_name OriginalRoutes
 extends RefCounted
-## Routes recovered from the original command tables (docs/comandos_originais.md),
+## Routes recovered from the original command tables (AGENTS.md),
 ## measured by tools/measure_original_routes.gd. Curated routes keep priority;
 ## these fill RS directions ("cmd1001"…), free face buttons and L3.
 ## Example: OriginalRoutes.merge(curated, "GROUND_SIDECTRL", "A").has("cmd1001")
@@ -14,7 +14,7 @@ const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth", "
 ## not a button: ArenaActions plays it instead of the attacker's release.
 const COUNTER_SLOT: String = "counter"
 ## Routes whose end pose misses every destination idle we ship would snap; they
-## stay listed in docs/comandos_originais.md until idle variants exist.
+## stay listed in AGENTS.md until idle variants exist.
 ## Up to 0.30 m the standard 16-frame blend hides the seam; beyond it, up to
 ## MAX_START_ERROR_M, the blend lengthens with the error (blend_sec, operator
 ## 05/12/2026: "pode implementar todas" — clinch takedowns 0.30-0.44 m, leg

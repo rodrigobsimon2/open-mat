@@ -3,7 +3,7 @@ extends Node3D
 ## Standing-start no-gi BJJ grappling arena controlled with PS5 DualSense.
 ##
 ## You control the BLUE fighter (Fighter A); the RED fighter (Fighter B) is a CPU
-## modelled on the original AI scripts (OpponentDriver, docs/ia_oponente.md) that
+## modelled on the original AI scripts (OpponentDriver, AGENTS.md) that
 ## attacks, defends and submits too. Every transition is a real animated YANM clip (including releasing submissions and removing hooks from Back Mount)
 ## aligned and blended in world space, with shared YCX contact against the mat.
 
@@ -38,10 +38,6 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 @export var blue_country: String = "br"
 @export var red_name: String = "Ryan Cole"
 @export var red_country: String = "us"
-## Roster athlete in the red corner (AthleteRoster id, "" = the default red
-## fighter): his own model when assets/athletes/<id>/model.glb exists, else a
-## generic CAF body; name, flag and ratings come from the roster.
-@export var red_athlete_id: String = ""
 var blue_gym_id: String = ""
 var red_gym_id: String = ""
 ## Official invitation bouts may use their event-issued gear.
@@ -136,7 +132,7 @@ var opponent: OpponentDriver
 var transition_by_red: bool = false
 var submission_by_red: bool = false
 var transition_serial: int = 0
-## RouteTags tag and start state of the running transition (docs/traits.md).
+## RouteTags tag and start state of the running transition (AGENTS.md).
 var pending_tag: String = ""
 var pending_from: String = ""
 ## Canonical clip, its end side and the attacker's idle track (TransitionDefense).
@@ -191,7 +187,7 @@ func _setup_camera() -> void:
 func _install_bout_flow() -> void:
 	if not practice:
 		MatchPresence.install(self)
-		ceremony = BoutCeremony.create(self)  # after the referee (docs/cerimonia_pos_luta.md)
+		ceremony = BoutCeremony.create(self)  # after the referee (AGENTS.md)
 	bout = BoutDirector.create(self, event_rules())
 	intro = BoutIntro.create(self)
 	PauseMenu.create(self)

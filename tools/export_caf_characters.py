@@ -272,7 +272,7 @@ COVERED_BODY = {
 }
 
 
-# Short-sleeve rash guard kits (operator 02/12/2026, docs/kits_rashguard.md): the CAF
+# Short-sleeve rash guard kits (operator 02/12/2026, AGENTS.md): the CAF
 # has one rash guard mesh (rashguard_01, long sleeves). A short-sleeve kit cuts the
 # sleeve in its texture alpha past SHORT_SLEEVE_T (0 shoulder joint, 1 elbow joint);
 # the body's arms (regions 13 and 14), which rg hides, are exported as part "ba"

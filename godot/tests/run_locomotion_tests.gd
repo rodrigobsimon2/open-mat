@@ -9,7 +9,7 @@ var _failed: int = 0
 ## Mean drift of the slower toe per frame at 60 Hz. The decoded AK100 clips
 ## themselves still slide 3-20 mm per frame on the stance toe (the fine residual
 ## rotation of the wide navigation descriptors is not decoded yet,
-## docs/locomocao_papeis_xenon.md): this guards against making it worse.
+## AGENTS.md): this guards against making it worse.
 const MAX_MEAN_TOE_DRIFT_M: float = 0.015
 
 

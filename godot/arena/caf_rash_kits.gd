@@ -1,6 +1,6 @@
 class_name CafRashKits
 extends RefCounted
-## Rash guard kits (docs/kits_rashguard.md): full-colour textures baked by
+## Rash guard kits (AGENTS.md): full-colour textures baked by
 ## tools/rashguard_kit from a front | back sheet onto the rash guard UVs of
 ## rashguard_01 (the rg mesh every CAF face wears). Listed in
 ## assets/caf/rash_kits/rash_kits.json; a fighter without a kit ("") wears the

@@ -9,7 +9,7 @@ extends RefCounted
 ##   (M5), Pan (M9); Worlds (M12, 7 stars);
 ## - UFC BJJ main cards (even months): under contract, or by invitation
 ##   (CareerUfcInvite: submission wins, events fought and hype);
-## - UFC BJJ Opens (odd months, docs/regras_ufc_bjj_opens.md): open entry on
+## - UFC BJJ Opens (odd months, AGENTS.md): open entry on
 ##   the arena floor, points with negatives, submission-only final;
 ## ADCC Trials use the existing career cycle. Dates, cities and entry fees are
 ## simulated, and the calendar only displays playable events.

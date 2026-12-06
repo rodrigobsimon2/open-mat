@@ -5,7 +5,7 @@ extends RefCounted
 ## sys/careermove (costs 100/200/300 per level, skill group, position family).
 ## Each archetype starts from one of the five grappling styles (its technique
 ## levels = "habilidades"); the two BJJ archetypes shift that template towards
-## bottom or top play. Ratings are an Open Mat design table. See docs/criar_lutador.md.
+## bottom or top play. Ratings are an Open Mat design table. See AGENTS.md.
 ## Example: var a := CafArchetype.named("wrestler"); print(a.skills(Vector2(50, 50)))
 
 const TECHNIQUES_PATH: String = "res://assets/caf/caf_techniques.json"
@@ -259,7 +259,7 @@ static func overall(ratings: Dictionary) -> int:
 
 
 static func attributes_from(ratings: Dictionary) -> GrapplingAttributes:
-	## Map the CAF ratings onto the simulation's seven fields (docs/atributos_grappling.md)
+	## Map the CAF ratings onto the simulation's seven fields (AGENTS.md)
 	## and keep every rating by key: each exchange uses its own area and
 	## explosion weighs in the scrambles (RouteTags, 01/12/2026).
 	var s: Dictionary = {}

@@ -1,7 +1,7 @@
 """Export a pure no-gi BJJ / grappling catalog and PS5 DualSense input map.
 
 Strictly excludes striking (wdat kind 1 and any *_STRIKE* states).
-Sources verified via REA/Ghidra Xenon (docs/grappling.md):
+Sources verified via REA/Ghidra Xenon (AGENTS.md):
 - wdat(kind=2)+0x60 >> 25 (signed 7-bit): transition defense/reversal window
   in frames at 60 fps (0x82dcf808); -1 means fallback to YATR 0.
 - wdat(kind=2)+0x28: max-stamina drain ratios (bits 9..15 for clinch/sub,

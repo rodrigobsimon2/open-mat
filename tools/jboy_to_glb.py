@@ -2,7 +2,7 @@
 
 Verified on DAT/chara/001/001.pac -> 001.ymx (16 meshes, 167 bones, skinning)
 and DAT/stage/octagon_00.pac -> oct*.ymx (static cage meshes). See
-docs/fisica_animacao_3d.md. Zero third-party dependencies (stdlib only).
+AGENTS.md. Zero third-party dependencies (stdlib only).
 
 Example:
     python3 -m tools.jboy_to_glb 001.ymx 001.glb

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Traits, route tags, per-area ratings, BoutStats, archetype game plans, the
-## CPU's bout reading and BoutSim (operator 01/12/2026, docs/traits.md and
-## docs/ia_oponente.md).
+## CPU's bout reading and BoutSim (operator 01/12/2026, AGENTS.md and
+## AGENTS.md).
 ## Run: godot --headless --path godot -s tests/run_traits_tests.gd
 
 const PROFILE_PATH: String = "user://open_mat/test_traits_fighter.json"

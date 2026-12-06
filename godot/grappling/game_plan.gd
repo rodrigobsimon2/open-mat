@@ -1,6 +1,6 @@
 class_name GamePlan
 extends RefCounted
-## How a CPU archetype wants to fight (operator 01/12/2026, docs/ia_oponente.md):
+## How a CPU archetype wants to fight (operator 01/12/2026, AGENTS.md):
 ## a weight per RouteTags tag multiplies the roulette of OpponentBrain, the
 ## pace scales its think time, and the tags it likes are always in its
 ## repertoire. Equipped traits push their own tags further (B9). Values are

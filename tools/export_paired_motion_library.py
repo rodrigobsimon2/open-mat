@@ -77,7 +77,7 @@ SINGLE_LEG_CLIPS: tuple[str, ...] = (
 # sys/acms (via sys/acno 500000+): JA000 REF_NEUTRAL idle, JA020 REF_WATCH,
 # JA050_00..07 REF_WALK cycles in 8 directions (YATR 0/1 loop window 0..50);
 # direction order assumed equal to the fighters' AK100 (_00 front, _02 -X,
-# _04 back, _06 +X; docs/locomocao_papeis_xenon.md), pending visual check.
+# _04 back, _06 +X; AGENTS.md), pending visual check.
 # Gestures (recorte referee_gesture_probe, 0x82e952c0/0x82e93fb8/0x82e94378):
 # JA400 bout start (phase 6); JA404/JA412 stoppage standing/from the crouch
 # then JA410/JA411; JA416/JA418 for S26; JA417 stoppage at the chosen spot
@@ -107,7 +107,7 @@ CEREMONY_CLIPS: tuple[str, ...] = (
 # Standing walk (navigation.mpc A/K100, single track A; sys/acno 1012-1019 =
 # WALK state, eight directions, YATR 0/1 loop window 0..45). The original picks
 # the two neighbouring directions from the stick angle and blends them
-# (0x82d7b590, 0x82d7ab48, 0x82e47bf8; docs/locomocao_papeis_xenon.md).
+# (0x82d7b590, 0x82d7ab48, 0x82e47bf8; AGENTS.md).
 NAVIGATION_CLIPS: tuple[str, ...] = (
     "AK100_00", "AK100_01", "AK100_02", "AK100_03",
     "AK100_04", "AK100_05", "AK100_06", "AK100_07",

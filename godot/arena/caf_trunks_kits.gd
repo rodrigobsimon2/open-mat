@@ -1,6 +1,6 @@
 class_name CafTrunksKits
 extends RefCounted
-## Fight shorts kits (docs/kits_rashguard.md, "Short"): textures baked by
+## Fight shorts kits (AGENTS.md, "Short"): textures baked by
 ## `tools/rashguard_kit --garment shorts` onto the pa_s UVs of the 3001 Middle
 ## trunks every CAF fighter wears. Listed in
 ## assets/caf/trunks_kits/trunks_kits.json; "" = plain trunks colour.

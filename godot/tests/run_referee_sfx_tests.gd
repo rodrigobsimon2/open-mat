@@ -1,6 +1,6 @@
 extends SceneTree
 ## Referee positioning (0x82e808c0 candidates, sys/refd_ufc) and animation-driven
-## fight SFX (YATR 0x33 -> 0x82cf25b0 table). Evidence: docs/sfx_juiz.md.
+## fight SFX (YATR 0x33 -> 0x82cf25b0 table). Evidence: AGENTS.md.
 
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 

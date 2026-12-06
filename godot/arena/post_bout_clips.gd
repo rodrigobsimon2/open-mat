@@ -2,7 +2,7 @@ class_name PostBoutClips
 extends RefCounted
 ## The original post-bout fighter clips (common_9.mpc J/B, sys/acno 900-919) and
 ## which ones the game draws from, read from its code (REA post_bout_probe /
-## post_bout2_probe, 28/11/2026, docs/cerimonia_pos_luta.md).
+## post_bout2_probe, 28/11/2026, AGENTS.md).
 ## Example: PostBoutClips.choose_clear(frame, other, PostBoutClips.WALK_AWAY_CLIPS, "JB050_00_A", rng)
 
 ## Actions 900/901: the winner lowers his guard before celebrating.

@@ -33,7 +33,7 @@ var _turned: Array = []
 var enabled: bool = true
 ## Whether GrapplingArena also runs the grips while the ragdolls are stepped.
 ## Off: the running original has no IK stage between the clip and the ragdoll's
-## target (docs/desempenho_corpos.md "Quinta passada") and its ragdoll opens a
+## target (AGENTS.md "Quinta passada") and its ragdoll opens a
 ## fighter's own grips by 1.5 cm (7.3 -> 8.8). Measured 06/12/2026 over the 31
 ## holds (tools/measure_ragdoll_tracking.gd ik=0|1), target -> bodies: without
 ## the stage the bodies keep the clip's grips (own 9.3 -> 9.3 cm, all 9.4 ->

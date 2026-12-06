@@ -1,6 +1,6 @@
 """Export CAF grappling techniques and the original style templates to JSON.
 
-REA evidence (docs/criar_lutador.md, probe analysis/motion_assets/caf_tec_probe):
+REA evidence (AGENTS.md, probe analysis/motion_assets/caf_tec_probe):
 - 0x82ed7eb0 loads static_x.mpc:sys/careermove into DAT_83577bac; lookups 0x82ef45b8.
 - Record = 0x2c bytes after a 0x14-byte "Move" header (count at 0x0c). Code offsets are
   file offsets + 4: +0x1a/+0x1c/+0x1e level 1/2/3 cost (0x82a0f128), +0x22 skill group

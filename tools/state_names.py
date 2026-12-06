@@ -3,7 +3,7 @@
 The table at 0x83334570 holds {u32 id, char* name} records (8 bytes) and ends
 with {0xffffffff, "INVALID_PROC_NO"}. Its ids are the same position numbers
 used by sys/pptb, wdms/acms slot 0, the panel table at 0x821561c0 and the
-fighter fields +0x563c/+0x563e (see docs/grappling.md): 0..15 standing,
+fighter fields +0x563c/+0x563e (see AGENTS.md): 0..15 standing,
 50..54 cage, 100..141 clinch, 200..253 ground, 300..357 linear submissions,
 400..453 isolation submissions, 600..604 referee, 1000..1001 debug.
 Even ids end in _A and odd ids in _B. A "PROC_" prefix marks some states;

@@ -1,6 +1,6 @@
 class_name CareerTraitsModal
 extends CareerModal
-## TRAINING > TRAITS (operator 01/12/2026, docs/traits.md): the 27 traits in
+## TRAINING > TRAITS (operator 01/12/2026, AGENTS.md): the 27 traits in
 ## their five groups. Not owned: ✕ buys level I with skill points (rating 65+
 ## and the price; natural traits of the archetype 1/3 off). Owned: ✕ equips or
 ## unequips while a slot is free (2 slots, +1 per career milestone, 5 max).

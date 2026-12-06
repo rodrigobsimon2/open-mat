@@ -2,7 +2,7 @@
 
 Verified on DAT/stage/octagon_00.pac (octagon.ycx: 1 floor + 8 cage walls,
 apothem 463 cm, panel 420x20x200 cm) and DAT/chara/001/001.pac -> col.pac
-(0.ycx: 42 spheres, 1.ycx: 16 spheres). See docs/fisica_animacao_3d.md.
+(0.ycx: 42 spheres, 1.ycx: 16 spheres). See AGENTS.md.
 
 Coordinate conversion to Godot 4.x:
 - Game units are centimeters with -Y up.

@@ -2,7 +2,7 @@ class_name CinematicLens
 extends RefCounted
 ## Depth of field for the presentation cameras (intro, replay, announcement).
 ## The original post chain carries depth-of-field constants (g_f4DOFParam,
-## g_f4DOFParam2 in DAT/shader/fxl.pac, docs/render_original.md); their values
+## g_f4DOFParam2 in DAT/shader/fxl.pac, AGENTS.md); their values
 ## and which cameras use them are not decoded, so the amounts here are
 ## prototype choices. The fight camera stays sharp.
 ## Off since 29/11/2026 (ENABLED): on the operator's Iris Xe the blur costs

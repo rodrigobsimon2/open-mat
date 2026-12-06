@@ -1,5 +1,5 @@
 extends SceneTree
-## One archetype pairing in depth with BoutSim (docs/ia_oponente.md): wins,
+## One archetype pairing in depth with BoutSim (AGENTS.md): wins,
 ## endings, points, time on top / bottom / standing, and per tag what each side
 ## tried, landed and stopped, plus submission chases and taps.
 ## Run: godot --headless --path godot -s tools/sim_detail.gd -- wrestler guard_player [bouts] [overall]

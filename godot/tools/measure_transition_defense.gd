@@ -1,7 +1,7 @@
 extends SceneTree
 ## Where the paired block (X_01) and active reversal (X_02) of each transition
 ## X_00 end (0x82dc9680 grava +0x4c = 1 -> _01; 0x82e62378 -> 0x82e61fa8 -> _02;
-## docs/movimentos_faltantes_rea.md 2.2). Neither variant is a wdat edge, so the
+## AGENTS.md 2.2). Neither variant is a wdat edge, so the
 ## end pose is matched against every state's idle (both tracks, both sides).
 ## godot --headless --path godot -s tools/measure_transition_defense.gd
 

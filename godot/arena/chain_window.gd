@@ -6,7 +6,7 @@ extends RefCounted
 ## ahead; the ground controller measures the move from 0xec (a = 2) to 0xf4
 ## (0x82dc8fb8). From 0xf4 to the end the clip only settles into the idle, so
 ## a buffered command takes over there and the idle never shows
-## (docs/grappling.md, "Janela de encadeamento"; probe chain_window_probe).
+## (AGENTS.md, "Janela de encadeamento"; probe chain_window_probe).
 ## Example: ChainWindow.seconds("mirror/HG203_00_A") -> 1.0 (frame 60 of 75)
 
 const CHAIN_EVENT: int = 0xF4

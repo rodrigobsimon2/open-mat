@@ -2,7 +2,7 @@
 
 Reads analysis/motion_assets/grappling_catalog.json (original wazatbl/wdat edges)
 and the clip ids quoted in godot/arena/grappling_routes.gd, then writes
-docs/grafo_tecnicas.md: per start state, which original transitions are playable.
+analysis/grafo_tecnicas.md: per start state, which original transitions are playable.
 
 python3 -m tools.technique_coverage
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 
 CATALOG = Path("analysis/motion_assets/grappling_catalog.json")
 ROUTES = Path("godot/arena/grappling_routes.gd")
-OUTPUT = Path("docs/grafo_tecnicas.md")
+OUTPUT = Path("analysis/grafo_tecnicas.md")
 ORIGINAL_ROUTES = Path("godot/assets/original_routes.json")
 CUT_TOKENS = ("ROCKED", "CAGE")  # operator 24/11/2026: no strikes, no cage (yet)
 CLIP_PATTERN = re.compile(r'"clip":\s*"([0-9A-Z]{5}_\d\d)"')

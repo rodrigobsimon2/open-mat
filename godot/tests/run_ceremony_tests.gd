@@ -1,7 +1,7 @@
 extends SceneTree
 ## Post-bout ceremony (BoutCeremony, ReplayRecorder), corners (CornerTeam),
 ## referee outfit, sparse crowd and the broadcast scoreboard.
-## See docs/cerimonia_pos_luta.md.
+## See AGENTS.md.
 
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 const HeldRaiseSample = preload("res://tests/held_raise_sample.gd")

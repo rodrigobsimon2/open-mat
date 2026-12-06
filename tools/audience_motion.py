@@ -1,6 +1,6 @@
 """Decode the crowd's compressed motion clips (``DAT/motion/audience_comp.mpc``).
 
-Confirmed in the code (REA/Ghidra Xenon, docs/torcida.md):
+Confirmed in the code (REA/Ghidra Xenon, AGENTS.md):
 
 - ``0x82237548`` reads the header that follows the ``DUMY`` (16 B) and ``POF0``
   tags: ``u16 bones, u16 segments, u32 samples, u32 rotation_blocks,

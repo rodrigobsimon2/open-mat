@@ -1,6 +1,6 @@
 class_name FighterTraits
 extends RefCounted
-## Career traits (operator 01/12/2026, docs/traits.md): 27 traits in 5 groups,
+## Career traits (operator 01/12/2026, AGENTS.md): 27 traits in 5 groups,
 ## each tied to the existing actions (RouteTags). Level I is bought with skill
 ## points; levels II and III only rise by doing the trait's action in official
 ## career bouts (BoutStats counters), and each level needs the trait's rating

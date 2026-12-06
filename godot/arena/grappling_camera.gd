@@ -3,7 +3,7 @@ extends Camera3D
 ## Two-fighter broadcast framing. On the ground it uses the original authored
 ## cameras (OriginalCameraShots) when the position's family has them; everywhere
 ## else the parameters are prototype presentation choices.
-## See docs/cameras_grappling.md.
+## See AGENTS.md.
 
 const FRAMING_BONES: PackedStringArray = [
 	"Bip Pelvis", "Bip Head", "Bip L Foot", "Bip R Foot", "Bip L Hand", "Bip R Hand"

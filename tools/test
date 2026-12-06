@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 python3 -m unittest discover -s tests -v
-# Rash guard kit tool (Rust, docs/kits_rashguard.md).
+# Rash guard kit tool (Rust, AGENTS.md).
 if command -v cargo >/dev/null 2>&1; then
     cargo test --release --quiet --manifest-path tools/rashguard_kit/Cargo.toml
 else
@@ -74,7 +74,6 @@ run_suite tests/run_ceremony_tests.gd
 run_suite tests/run_body_tests.gd
 run_suite tests/run_ibjjf_tests.gd
 run_suite tests/run_career_tests.gd
-run_suite tests/run_roster_tests.gd
 run_suite tests/run_adcc_tests.gd
 run_suite tests/run_ufc_opens_tests.gd
 run_suite tests/run_traits_tests.gd

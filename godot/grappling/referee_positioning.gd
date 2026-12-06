@@ -1,6 +1,6 @@
 class_name RefereePositioning
 extends RefCounted
-## Original referee spot candidates (REA/Ghidra Xenon, docs/sfx_juiz.md).
+## Original referee spot candidates (REA/Ghidra Xenon, AGENTS.md).
 ## 0x82e808c0 builds 10 candidates relative to the fighters' axis A -> B:
 ## four around fighter A (±158°, ±100°) and four around fighter B (±22°, ±78°)
 ## at refd field 2 with clearance field 3, plus two at ±90° from the midpoint at

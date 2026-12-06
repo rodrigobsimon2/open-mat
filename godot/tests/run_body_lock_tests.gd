@@ -1,6 +1,6 @@
 extends SceneTree
 ## Body lock routes. The single leg (open-mat adaptation of CLINCH_SINGLELEG_CAGE)
-## was removed on 30/11/2026 at the operator's request; see docs/single_leg_cinturada.md.
+## was removed on 30/11/2026 at the operator's request; see AGENTS.md.
 
 var _arena: GrapplingArena
 var _passed: int = 0

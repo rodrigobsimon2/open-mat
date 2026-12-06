@@ -151,13 +151,13 @@ func _reachable(graph: Dictionary[String, PackedStringArray]) -> Dictionary:
 func _test_prompts() -> void:
 	## The Start menu's Moves list is the only prompt (the on-screen lines of
 	## 03/12/2026 were removed at the operator's request the next day).
-	var side: String = "\n".join(ArenaHints.for_state(_routes("GROUND_SIDECTRL"), "GROUND_SIDECTRL"))
+	var side: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("GROUND_SIDECTRL"), "GROUND_SIDECTRL")))
 	_expect("[RS ↑] Slide the Knee -> Full Mount" in side and "[L1 + ✕]" in side, "side control list: %s" % side)
-	var tie: String = "\n".join(ArenaHints.for_state(_routes("CLINCH_L_SCT"), "CLINCH_L_SCT"))
+	var tie: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("CLINCH_L_SCT"), "CLINCH_L_SCT")))
 	_expect("[L2 + RS ↑] Outside Reap" in tie and "Outside Reap" in tie, "clinch takedowns are listed: %s" % tie)
 	_expect("[RS ↓] Pull Closed Guard" in tie and "[○] Break the Clinch" in tie, "guard pull and release are named")
 	_expect("Snapdown" not in tie, "the false snapdown is gone")
-	var standing: String = "\n".join(ArenaHints.for_state(_routes("NEUTRAL"), "NEUTRAL"))
+	var standing: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("NEUTRAL"), "NEUTRAL")))
 	_expect("Kani Basami" in standing and "Imanari" not in standing, "the standing leg entry is called kani basami: %s" % standing)
 	for word: String in ["Shift", "Space", "Enter", "WASD", "Key"]:
 		_expect(word not in side + tie + standing, "no keyboard word '%s' in the list" % word)
@@ -200,7 +200,7 @@ func _press(action: String, pressed: bool = true) -> void:
 
 
 func _test_recovered_layout() -> void:
-	## Phase 1 (docs/proxima_sessao.md, 05/12/2026): routes the layout used to drop.
+	## Phase 1 (AGENTS.md, 05/12/2026): routes the layout used to drop.
 	var guard: Dictionary = {
 		"escape": {"next": "GROUND_OPENGUARD", "then": "B"},
 		"cmd1001": {"next": "GROUND_OPENGUARD", "then": "A", "label": "Sweep"},

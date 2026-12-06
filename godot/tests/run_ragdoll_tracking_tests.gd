@@ -1,6 +1,6 @@
 extends SceneTree
 ## RagdollTracking (bodies against the clip target, as measured on the running
-## original, docs/desempenho_corpos.md "Quinta passada") and the helpers the
+## original, AGENTS.md "Quinta passada") and the helpers the
 ## measuring tool tools/measure_ragdoll_tracking.gd relies on.
 
 var _passed: int = 0

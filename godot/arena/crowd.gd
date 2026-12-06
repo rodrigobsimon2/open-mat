@@ -2,7 +2,7 @@ class_name Crowd
 extends Node3D
 ## The original crowd in the operator's bowl seats (UFC BJJ: a small seated
 ## crowd close to the mat). Assets from tools/export_crowd_assets.py; evidence
-## and decoded logic in docs/torcida.md:
+## and decoded logic in AGENTS.md:
 ## - people: DAT/audience/aud_000.pac (12 models x 4 colour variants);
 ## - each fan draws a motion row from its sys/aud_config group (0x82d600c0) and
 ##   plays the clip of the current state (14 seated states, 0x82d5f280 ->

@@ -1,6 +1,6 @@
 class_name BoutSim
 extends RefCounted
-## Headless AI vs AI bout (operator 01/12/2026, docs/ia_oponente.md): the same
+## Headless AI vs AI bout (operator 01/12/2026, AGENTS.md): the same
 ## routes, tags, ratings, traits, stamina, defense window, CPU brain, submission
 ## chase and IBJJF scoreboard as the arena, without rigs, cameras or footwork.
 ## Transitions last their clip's length (assets/clip_lengths.json, written by
@@ -66,7 +66,7 @@ var _block_decided: bool = false
 var _sprawl: bool = false
 # Submission chase.
 ## The sim keeps the 2.5x pace its realism calibration was tuned on (~45%
-## finishes, docs/ia_oponente.md); the playable clock (BoutRules.GAME_CLOCK_SCALE)
+## finishes, AGENTS.md); the playable clock (BoutRules.GAME_CLOCK_SCALE)
 ## went to 4x on 01/12/2026.
 const SIM_CLOCK_SCALE: float = 2.5
 var octagon: SubmissionOctagon = SubmissionOctagon.new()

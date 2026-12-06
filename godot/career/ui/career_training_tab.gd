@@ -4,7 +4,7 @@ extends CareerTab
 ## - WEEKLY CAMP: pick and preview an activity in the block's modal;
 ## - FIGHTER HYPE & MILESTONES: hype, the next milestones and the academy
 ##   (✕ opens the academy directory, where teaching is switched on and off);
-## - TRAITS: the equipped traits and the slots (01/12/2026, docs/traits.md);
+## - TRAITS: the equipped traits and the slots (01/12/2026, AGENTS.md);
 ##   ✕ opens the trait shop (CareerTraitsModal);
 ## - DRILL FOCUS: PASSING (ground top offense), SUBMISSIONS and TAKEDOWNS
 ##   ratings; ✕ opens all 13 ratings to spend skill points.

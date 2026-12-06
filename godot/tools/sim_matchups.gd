@@ -1,5 +1,5 @@
 extends SceneTree
-## Archetype matchups with BoutSim (docs/ia_oponente.md): every pair of CAF
+## Archetype matchups with BoutSim (AGENTS.md): every pair of CAF
 ## archetypes at the same overall, both corners, N bouts each. Prints the win
 ## matrix (row beats column), how bouts end and what each style does.
 ## Run: godot --headless --path godot -s tools/sim_matchups.gd -- [bouts] [overall] [plans]

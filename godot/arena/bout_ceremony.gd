@@ -2,7 +2,7 @@ class_name BoutCeremony
 extends Node
 ## What happens after the bout ends. The order follows the original game's
 ## post-bout code (REA post_bout_probe / post_bout2_probe, 28/11/2026,
-## docs/cerimonia_pos_luta.md):
+## AGENTS.md):
 ## - a finish (submission): only the winner gets up. He lowers his guard
 ##   (JB000/JB001) and that clip's last-frame event chains a random celebration
 ##   from JB051-JB056 (0x82c63b10 -> 0x82b96d70). Nothing in the code read so

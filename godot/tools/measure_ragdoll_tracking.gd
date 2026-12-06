@@ -1,6 +1,6 @@
 extends SceneTree
 ## Measures the simulated ragdolls as the original was measured running
-## (docs/desempenho_corpos.md, "Quinta passada"), through the arena's own
+## (AGENTS.md, "Quinta passada"), through the arena's own
 ## _physics_process: per hold, summed capsule overlap between the fighters on
 ## the pose the ragdolls chase (target) and on the bodies, and the grip gaps on
 ## both; then, per body group, median and p90 of the root-aligned distance (cm)

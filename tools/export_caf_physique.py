@@ -1,6 +1,6 @@
 """Export the Create-A-Fighter physique table (DAT/caf/etcData.pac:c_p_b.cpb) to JSON.
 
-REA evidence (docs/criar_lutador.md, probes analysis/motion_assets/caf_figure*_probe):
+REA evidence (AGENTS.md, probes analysis/motion_assets/caf_figure*_probe):
 - 0x82a3eb50 (UpdateFigure): L-stick grid cell 0..40 -> X = cell*2.5, Y = (40-cell)*2.5.
 - 0x827dd8d0 stores X/Y in the CAF record (+0x177/+0x178) and 0x827eb5b8 derives four
   corner weights clamp((+-(X-50)) + (+-(Y-50)), 0, 100) into +0x172..+0x175.

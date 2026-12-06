@@ -860,7 +860,7 @@ func _test_hub_screens() -> void:
 	_expect(ratings.selected_key() == "submission_defense", "◀ wraps to the last column")
 	ratings.close()
 	_expect(session.profile.skill_points == 20 - price and int(session.profile.upgrades[key]) == 1, "○ refunds the unconfirmed point")
-	# TRAINING > TRAITS (01/12/2026, docs/traits.md).
+	# TRAINING > TRAITS (01/12/2026, AGENTS.md).
 	training = hub.tabs[1] as CareerTrainingTab
 	training.traits_tile.pressed.emit()
 	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerTraitsModal, "✕ on TRAITS opens the trait shop")

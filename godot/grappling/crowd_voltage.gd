@@ -1,6 +1,6 @@
 class_name CrowdVoltage
 extends RefCounted
-## The crowd's excitement meter ("voltage", director 0x82bdf430, docs/torcida.md)
+## The crowd's excitement meter ("voltage", director 0x82bdf430, AGENTS.md)
 ## and the seated-crowd state it selects (14 states, 0x82d5f280).
 ## Decoded: reaction types 0..9 from sys/voltage; types 0/1 set the meter to the
 ## per-type value, 8/9 start a hold (900/1000 frames in the code), the others add

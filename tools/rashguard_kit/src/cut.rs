@@ -1,4 +1,4 @@
-//! Short sleeves (operator 02/12/2026, docs/kits_rashguard.md): the CAF has
+//! Short sleeves (operator 02/12/2026, AGENTS.md): the CAF has
 //! only the long-sleeve rash guard, so a short-sleeve kit keeps the sleeve
 //! up to `short_t` (0 shoulder joint, 1 elbow joint) and is transparent past
 //! it (alpha 0; Godot cuts it with alpha scissor and shows the body's arms,

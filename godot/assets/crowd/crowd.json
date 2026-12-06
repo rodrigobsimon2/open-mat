@@ -1,6 +1,6 @@
 {
  "source": "DAT/audience/aud_000.pac, DAT/motion/audience_comp.mpc, game_x:sys/aud_config, game_x:sys/voltage, DAT/sound",
- "evidence": "docs/torcida.md (crowd_probe, crowd_module_probe, crowd_anim_probe, crowd_motion_probe, crowd_comp_probe, crowd_euler_probe)",
+ "evidence": "AGENTS.md (crowd_probe, crowd_module_probe, crowd_anim_probe, crowd_motion_probe, crowd_comp_probe, crowd_euler_probe)",
  "people": {
   "aud_000": {
    "skeleton": "male",

@@ -1,7 +1,7 @@
 class_name BoutStats
 extends RefCounted
 ## What each fighter did in one bout, by RouteTags tag (operator 01/12/2026,
-## docs/traits.md): attempts, completions, blocks, submission chases and the
+## AGENTS.md): attempts, completions, blocks, submission chases and the
 ## counters that raise trait levels (FighterTraits.CATALOG "counter"). The
 ## arena and BoutSim feed it; the career reads it after official bouts
 ## (CareerResults.apply_trait_progress) and the post-fight summary shows it.

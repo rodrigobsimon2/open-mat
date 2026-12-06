@@ -2,7 +2,7 @@
 
 No audience .ydp pools, characters, screen feeds or animated effects are loaded.
 The X-reflected seating half is an explicit reconstruction choice, not a claim
-about the game's runtime instancing. See docs/estadio_assets.md.
+about the game's runtime instancing. See AGENTS.md.
 
 Example: python3 -m tools.export_stadium_assets godot/assets/stadium
 """

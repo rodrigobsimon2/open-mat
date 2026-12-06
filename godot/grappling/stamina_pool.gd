@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Tracks short-term stamina (+0xf20) clamped to [0, current_max] and long-term
 ## max ceiling (+0xf1c) eroded by max_drain_ratio (wdat+0x28).
-## Original rules (REA 27/11/2026, docs/estamina_rounds.md; values from
+## Original rules (REA 27/11/2026, AGENTS.md; values from
 ## static_x:sys/prtb through the parameter table 0x83576fd0):
 ## - 0x82c79db8: ceiling loss = spent x (1 + C007 0.2 x current/ceiling) x the
 ##   technique's ratio; spending past zero takes the excess from the ceiling;

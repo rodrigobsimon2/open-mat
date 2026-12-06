@@ -1,6 +1,6 @@
 extends SceneTree
 ## UFC BJJ rules (BoutRules, RoundJudging, BoutDirector) and the Start menu.
-## Source: "UFC BJJ Rules and Scoring" (ufc.com.br); docs/regras_ufc_bjj.md.
+## Source: "UFC BJJ Rules and Scoring" (ufc.com.br); AGENTS.md.
 
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 

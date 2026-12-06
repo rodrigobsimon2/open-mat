@@ -39,7 +39,7 @@ class Sample:
 
 
 var cards: Array[IbjjfScoring.Card] = [IbjjfScoring.Card.new(), IbjjfScoring.Card.new()]
-## Per fighter (traits, docs/traits.md): seconds to stabilize a position
+## Per fighter (traits, AGENTS.md): seconds to stabilize a position
 ## (QUICK STABILIZER) and multiplier of the stalling clock (POINT FIGHTER).
 var stabilize_seconds: PackedFloat32Array = PackedFloat32Array(
 	[IbjjfScoring.STABILIZE_SECONDS, IbjjfScoring.STABILIZE_SECONDS]

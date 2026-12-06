@@ -112,7 +112,7 @@ var upgrades: Dictionary = {}
 var catalog_athlete: bool = false
 ## Existing careers retain their saved balance until a new build is confirmed.
 var career_build: bool = false
-## Career traits (FighterTraits, docs/traits.md): id -> {"level", "progress"}.
+## Career traits (FighterTraits, AGENTS.md): id -> {"level", "progress"}.
 ## Bought at level I with skill points, raised by actions in official bouts.
 var traits: Dictionary = {}
 ## Traits taken into bouts (at most the career's unlocked slots, 5 max).

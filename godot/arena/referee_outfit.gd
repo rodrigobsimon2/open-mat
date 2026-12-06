@@ -1,6 +1,6 @@
 class_name RefereeOutfit
 extends RefCounted
-## Dresses the stand-in referee (the fighter mesh, docs/sfx_juiz.md) as a BJJ
+## Dresses the stand-in referee (the fighter mesh, AGENTS.md) as a BJJ
 ## referee: black T-shirt, black trousers and black socks, skin on the head,
 ## neck, forearms and hands. The original referee model (chara/990-991 .prm)
 ## is not decoded yet, so the clothing is painted per vertex from the skin

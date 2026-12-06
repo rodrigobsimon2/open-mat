@@ -125,7 +125,7 @@ func _test_conditioning() -> void:
 
 func _test_fight_badges() -> void:
 	## The old build badges are now traits; their 25% is the gold (III) value
-	## and levels I / II give 40% / 70% of it (docs/traits.md).
+	## and levels I / II give 40% / 70% of it (AGENTS.md).
 	var fighter: CafProfile = CafProfile.new()
 	fighter.career_build = true
 	var base: GrapplingAttributes = fighter.build_attributes()
@@ -251,7 +251,7 @@ func _test_two_tier_integration() -> void:
 
 
 func _test_original_round_stamina() -> void:
-	## Original rules (docs/estamina_rounds.md): the ceiling wears down and only
+	## Original rules (AGENTS.md): the ceiling wears down and only
 	## part of it comes back between rounds.
 	var pool: StaminaPool = StaminaPool.new(100.0)
 	pool.apply_drain(10.0, 0.5)

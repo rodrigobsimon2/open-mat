@@ -1,6 +1,6 @@
 class_name OpponentBrain
 extends RefCounted
-## Red fighter decisions modelled on the original CPU (docs/ia_oponente.md).
+## Red fighter decisions modelled on the original CPU (AGENTS.md).
 ## Sources: DAT/ai/ai_script.pac GrdAction.lua (DifficultyWait, WaitAttack,
 ## ReactSway, TRB_Ctr, TRR_Ctr, StandardSubmittion, C1_BJJ standing loop) and
 ## default.xex via REA: 0x82d9a6d0 enables a tree node only when
@@ -74,7 +74,7 @@ const BLUNDER_SCALE: float = 0.05
 ## Real grapplers set up each attempt; READ_PACE stretches the think time:
 ## 14 = ~2.8 s between decisions, about 7 s of the 2.5x IBJJF clock, the pace
 ## at which pro bouts end on close scores (tools/sim_matchups.gd calibration
-## 01/12/2026, docs/ia_oponente.md).
+## 01/12/2026, AGENTS.md).
 static var read_pace: float = 14.0
 
 var level: int = 2

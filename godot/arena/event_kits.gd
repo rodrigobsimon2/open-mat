@@ -4,7 +4,6 @@ extends RefCounted
 ## the event's Hayabusa rash guard and shorts in their corner colour, over
 ## whatever kit they own. The kits are entries of the garment manifests with
 ## "event" and "corner" (CafKitCatalog.event_kit); the STORE never sells them.
-## Athletes with their own model (colours {"keep_materials": true}) keep it.
 ## Example: fighter_b.setup(tint, character, EventKits.dress(colors, "ufc_bjj", true))
 
 const UFC_BJJ: String = "ufc_bjj"
@@ -24,7 +23,7 @@ static func dress(appearance: Dictionary, ruleset: String, red: bool) -> Diction
 	## A copy of `appearance` with the event's kits for that corner.
 	var out: Dictionary = appearance.duplicate()
 	var event: String = event_of(ruleset)
-	if event.is_empty() or bool(out.get("keep_materials", false)):
+	if event.is_empty():
 		return out
 	var corner: String = "red" if red else "blue"
 	var rash: String = CafRashKits.catalog.event_kit(event, corner)

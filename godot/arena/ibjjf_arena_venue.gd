@@ -2,7 +2,7 @@ class_name IbjjfArenaVenue
 extends RefCounted
 ## Installs the IBJJF convention hall (IbjjfPavilion) for IBJJF rulesets and
 ## sets the limits of MAT 08. Leaving the area is logical at the IBJJF (no
-## wall, docs/arena_ibjjf.md): the fighters can cross the outer edge of the
+## wall, AGENTS.md): the fighters can cross the outer edge of the
 ## yellow band, and the referee then restarts the bout in the centre
 ## (IbjjfAreaExit). The hard limit only keeps bodies and camera off the
 ## neighbouring mats and the barricades: a square IbjjfAreaExit.HARD_LIMIT_M

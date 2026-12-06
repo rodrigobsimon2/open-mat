@@ -2,7 +2,7 @@ class_name SubmissionOctagon
 extends RefCounted
 ## SUBMIT_LINEAR chase ported from the original (REA/Ghidra, Xenon; recortes
 ## sub_octagon_math_probe, submission_octagon_probe, sub_meter_announce_probe,
-## sub_meter2_probe; docs/finalizacoes.md "Matemática original").
+## sub_meter2_probe; AGENTS.md "Matemática original").
 ## Every tuning value is the original sys/prtb parameter copied by the loader
 ## 0x82edc01c into the globals 0x8333b7xx/0x8333b9xx (key[sub] noted beside it):
 ## - 0x82cf4810 start: bar angles, widths and per-frame gains;

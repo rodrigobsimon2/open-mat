@@ -6,7 +6,7 @@ Code (REA/Ghidra, Xenon, recorte motion_to_action_probe):
   fighter side, converts it (0x82c1e4f8) and resolves it through
   0x82efae98(DAT_83577bd8 = sys/jatb, string 0x8215eadc);
 - 0x82c5f948 then writes the action record's position (+0) as the fighter
-  position (see docs/grappling.md).
+  position (see AGENTS.md).
 Action objects (0x82b994e8/0x82b99578) share the acno record layout:
 +0x10 u16 is the sys/acms index used when no wdat record is attached.
 

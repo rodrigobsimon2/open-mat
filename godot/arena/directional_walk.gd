@@ -2,7 +2,7 @@ class_name DirectionalWalk
 extends RefCounted
 ## Standing walk with the original eight-direction cycles (navigation.mpc
 ## A/K100_00..07, sys/acno 1012-1019 = WALK), blended as the original does
-## (docs/locomocao_papeis_xenon.md):
+## (AGENTS.md):
 ## - 0x82d7b590 / 0x82d7ab48: sector i = int(angle * 4 / PI) & 7, clips i and
 ##   (i + 1) & 7, fraction t inside the 45 degree sector;
 ## - 0x82e47bf8: t eased by 0.5 * (2t)^3 below one half, mirrored above.

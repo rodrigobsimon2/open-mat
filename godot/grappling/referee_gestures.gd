@@ -1,7 +1,7 @@
 class_name RefereeGestures
 extends RefCounted
 ## Which original referee gesture (referee.mpc JA4xx) plays at each moment of
-## the bout, as decided by the game (REA/Ghidra Xenon, docs/sfx_juiz.md):
+## the bout, as decided by the game (REA/Ghidra Xenon, AGENTS.md):
 ## - 0x82e952c0 phase 6 (bout start): JA400 in the default mode.
 ## - Bout won (`referee+0x74e0` 3/4), loser in a submission (acms class 14):
 ##   0x82cb61e0 gives type 15 for every S00..S27 code when 0x82cb64d0 found a

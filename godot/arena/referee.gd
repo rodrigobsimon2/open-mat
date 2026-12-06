@@ -6,7 +6,7 @@ extends Node3D
 ## eight directions, REF_WATCH JA020 when the fight is on the ground. The walk
 ## clips carry their own travel in the Bip track (measured 29/11/2026: 1.80 m/s
 ## straight, 1.52 m/s on the back diagonals, stance foot still): DirectionalWalk
-## moves him by that speed (docs/sfx_juiz.md). Gestures follow
+## moves him by that speed (AGENTS.md). Gestures follow
 ## RefereeGestures: JA400 at the start, the stoppage when a submission ends the
 ## bout (after walking to the stoppage spot) and the winner announcement.
 ## After the stoppage he waits where BoutCeremony sends him (STAND: beside the

@@ -1,7 +1,7 @@
 class_name OpensMatch
 extends IbjjfMatch
 ## Live scoreboard of a UFC BJJ Opens match ("UFC BJJ Opens Rulebook" V4,
-## docs/regras_ufc_bjj_opens.md). What changes from the IBJJF board it extends:
+## AGENTS.md). What changes from the IBJJF board it extends:
 ## - positive points after 3 s of control: takedown 2, sweep 2, guard pass 2,
 ##   mount 4, back 4, cumulative (a takedown straight into the mount is 6);
 ## - no advantages: a near-score or a submission attempt is worth nothing on

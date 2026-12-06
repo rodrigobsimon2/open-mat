@@ -1,7 +1,7 @@
 extends SceneTree
 ## Crowd: voltage meter rules (sys/voltage, 0x82bdf430), exported config and
 ## libraries (sys/aud_config, audience_comp.mpc), and the crowd in the arena.
-## Evidence: docs/torcida.md.
+## Evidence: AGENTS.md.
 
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 

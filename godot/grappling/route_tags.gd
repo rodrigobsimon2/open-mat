@@ -1,6 +1,6 @@
 class_name RouteTags
 extends RefCounted
-## What kind of grappling action a route is (operator 01/12/2026, docs/traits.md):
+## What kind of grappling action a route is (operator 01/12/2026, AGENTS.md):
 ## the tag picks which CAF ratings meet in the exchange (GrapplingAttributes.
 ## attack_score / defense_score), which traits apply (FighterTraits), what
 ## BoutStats counts and what the CPU game plan prefers (GamePlan).

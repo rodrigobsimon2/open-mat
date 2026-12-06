@@ -276,7 +276,7 @@ def main() -> None:
     eye = extract_pac_entry(textures, "001_eye.dds")
     print(json.dumps(export_eye(eye, args.output, args.original_output), indent=2))
     # The eyes part's yVMouthpiece mesh is the eyelash card; opaque it drew white
-    # crescents around both eyes (render check 24/11/2026, docs/olhos_lutadores.md).
+    # crescents around both eyes (render check 24/11/2026, AGENTS.md).
     lash = extract_pac_entry(textures, "001_eyelash.dds")
     lash_out = args.output.with_name("eyelash_diffuse.dds")
     lash_original = args.original_output.with_name("eyelash_diffuse_original.dds")

@@ -1,6 +1,6 @@
 """Compose a CAF character's 2048x2048 skin atlas from the original texture layers.
 
-REA evidence (docs/modelos_genericos.md, probes caf_parts*_probe, caf_compose_probe):
+REA evidence (AGENTS.md, probes caf_parts*_probe, caf_compose_probe):
 - static_x.mpc:sys/caftexlist ("DATA"): 27 named regions (face 2048x704 at 0,0; body
   1152x576 at 448,704; arm_l/r, hand_l/r, leg_l/r, foot_l/r ...) of {w, h, x, y} and up
   to 11 layers {0, 0, record slot << 8, 0, w, h, x, y} (w = 0: whole region). Per-slot

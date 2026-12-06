@@ -3,7 +3,7 @@ extends Node
 ## Original fight SFX driven by the animation timelines, as in the game:
 ## the YATR dispatcher 0x82c28058 sends kind 0x33 to 0x82cf25b0, which posts
 ## the Wwise event of a 29-entry table indexed by the event's `a` field
-## (docs/sfx_juiz.md; assets from tools/export_fight_audio.py). Every layer of
+## (AGENTS.md; assets from tools/export_fight_audio.py). Every layer of
 ## an event plays together; each layer picks one of its variations at random.
 ## Example: var sfx := FightSfx.new(); arena.add_child(sfx); sfx.track(rig).
 

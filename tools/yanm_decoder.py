@@ -1,6 +1,6 @@
 """Decode YANM skeletal animation chunks into quaternions and translations.
 
-Verified via REA/Ghidra Xenon (docs/fisica_animacao_3d.md):
+Verified via REA/Ghidra Xenon (AGENTS.md):
 - Header: {u16 version=0x0400, u16 num_tracks, u32 first_track_offset=0x08}.
   Compact headers in navigation.mpc store the count in the low byte of
   the first u16 (0x0218 or 0x021a), with the second u16 zero.

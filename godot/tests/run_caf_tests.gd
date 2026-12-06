@@ -1,5 +1,5 @@
 extends SceneTree
-## Create-A-Fighter: original physique math (docs/criar_lutador.md), profile and screens.
+## Create-A-Fighter: original physique math (AGENTS.md), profile and screens.
 
 var _passed: int = 0
 var _failed: int = 0
@@ -116,7 +116,7 @@ func _test_profile() -> void:
 		"profile round trip"
 	)
 	_expect(loaded != null and loaded.rashguard_hsv == Vector3(10.0, 50.0, 60.0), "gear colours saved")
-	# RASH GUARD KIT (docs/kits_rashguard.md): plain colour, then each kit.
+	# RASH GUARD KIT (AGENTS.md): plain colour, then each kit.
 	_expect("kingz_brasil" in CafRashKits.ids(), "the Kingz Brasil kit is listed")
 	_expect(CafRashKits.cycle("", 1) == CafRashKits.ids()[0] and CafRashKits.cycle("", -1) == CafRashKits.ids()[-1], "kits wrap after the plain colour")
 	_expect(not profile.appearance().has("rashguard_kit"), "no kit by default")
@@ -490,7 +490,7 @@ func _test_career_body_ratings() -> void:
 
 
 func _test_generic_characters() -> void:
-	## Generic CAF characters (docs/modelos_genericos.md) replace the roster mesh.
+	## Generic CAF characters (AGENTS.md) replace the roster mesh.
 	for character: String in ["fighter_blue", "fighter_red", "referee_ufc", "corner_a"]:
 		_expect(CafCharacter.exists(character), "%s exported" % character)
 	var rig: FighterRig = FighterRig.new()
@@ -536,4 +536,3 @@ func _test_event_kits() -> void:
 	_expect(EventKits.dress({}, "ufc_bjj", false)["trunks_kit"] == "ufc_bjj_blue", "blue corner uniform")
 	for other: String in ["ibjjf_open", "adcc_open", "unknown_event"]:
 		_expect(EventKits.dress({"rashguard_kit": "kingz_slide"}, other, false) == {"rashguard_kit": "kingz_slide"}, "%s keeps the athlete's own kit" % other)
-	_expect(not EventKits.dress({"keep_materials": true}, "ufc_bjj", true).has("rashguard_kit"), "own-model athletes keep their gear")

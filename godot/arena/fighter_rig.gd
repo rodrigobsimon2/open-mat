@@ -366,7 +366,7 @@ static func add_skin_response(material: StandardMaterial3D, roughness: float) ->
 	## Stand-in for the original yVFighterSkin sheen (T_Sweat,
 	## g_cookTorranceParam); its subsurface scattering (g_f4SSS1..6) is not shown.
 	## Prototype strengths: the original constants are not decoded
-	## (docs/render_original.md). Example: add_skin_response(material, 0.6)
+	## (AGENTS.md). Example: add_skin_response(material, 0.6)
 	# Screen-space scattering is off: with it, MSAA and glow the fight ran at
 	# 43 fps on the operator's integrated GPU (Intel Iris Xe, 1080p, 29/11/2026).
 	material.subsurf_scatter_enabled = false

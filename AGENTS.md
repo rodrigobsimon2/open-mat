@@ -1,52 +1,441 @@
-# Open Mat — Repository Guidelines
+# Open Mat — guia do repositório
+
+Única documentação do projeto. `CLAUDE.md` só importa este arquivo. Não crie
+pastas de docs, checkpoints nem listas de "próximos passos": o conhecimento que
+vale fica aqui, e o resto em comentários de intenção no código.
 
 **Open Mat** é o nome do projeto desde 27/11/2026 (antes `bjj-decomp`).
 
 ## Objetivo e escopo
-Projeto pessoal, educacional e não comercial para estudar jiu-jitsu sem kimono e desenvolver mecânicas de grappling em Godot. Use REA para engenharia reversa dos alvos definidos pelo operador; utilize Ghidra como provedor de análise pelo REA. A validação visual pertence ao operador humano.
 
-## Estado e organização
-O repositório contém ferramentas Python, evidências de engenharia reversa, entradas locais e um protótipo Godot. Leia primeiro o checkpoint mais recente em `docs/proxima_sessao.md`; as seções antigas registram estados históricos. A versão atual do motor está fixada em `godot/ENGINE_VERSION`. Preserve entradas e evidências existentes. Organização:
-- `docs/`: descobertas, decisões e validações.
-- `analysis/`: inventários, evidências e mapeamentos.
-- `tools/`: ferramentas reproduzíveis.
-- `godot/`: cenas, scripts e recursos do protótipo.
-- `tests/`: testes de ferramentas e mecânicas.
+Projeto pessoal, educacional e não comercial: um jogo de jiu-jitsu sem kimono
+(submission grappling) em Godot, construído sobre as animações, os dados e as
+regras recuperados do UFC Undisputed 3 (Xbox 360) por engenharia reversa com
+REA + Ghidra. A validação visual e de jogabilidade é do operador humano, no
+Windows, com DualSense.
 
-## Engenharia reversa e ferramentas
-Use uma instalação principal de REA e Ghidra, configurada separadamente do projeto. Confira versões e compatibilidade antes de analisar. Registre identidade do alvo, hashes, endereços, ferramentas e IDs de evidência. Reutilize resultados existentes e investigue questões específicas.
+### Decisões do operador (valem até ele mudar)
 
-Separe observações, inferências e lacunas. Análise estática não demonstra execução; pseudocódigo não é o código-fonte original. Documente limitações e configurações experimentais. Trabalhe incrementalmente em entradas, estados, transições, temporização, restrições físicas, animações, VFX e SFX.
+- **Sem golpes e sem grade.** Nada de ROCKED/DOWN/striking. Não existe
+  octógono: os locais são tatame quadrado (IBJJF, ADCC), o bowl do UFC BJJ e o
+  octógono pintado no chão dos UFC BJJ Opens. Arestas `*_CAGE` nunca entram
+  como estão.
+- **Sem posições ou animações novas** (DLR, X-guard, ashi, knee on belly,
+  single leg…). Realismo vem de simulação, archetypes, IA e dos clipes do
+  original.
+- **Fidelidade ao original:** usar animações e dados originais lidos por REA em
+  vez de aproximações. Mecânica que o jogo lançado não usa (ex.:
+  `SUBMIT_ISOLATION_*`) não se implementa sem pedido.
+- **Sem lutadores reais.** Não há roster: lutadores, árbitro e corners são
+  modelos genéricos montados das peças do CAF original (`cafdata_yz.mpc`). Nunca
+  citar o técnico Melqui Galvão em nada do projeto.
+- **CAF:** só rash guard e short (sem luvas, caneleiras, tatuagens);
+  customização peça por peça como o original; o estilo de luta vira
+  *archetype* de grappling. O CAF avulso edita só identidade e aparência:
+  atributos, divisão, OVERALL, cartel e SP só existem na carreira.
+- **Carreira:** calendário cheio (3–4 eventos/mês); competir custa (taxa,
+  viagem, energia, fadiga); o custo aparece antes de confirmar; numa semana de
+  evento o camp vem antes do fight day. Nada de luta grátis ou sem desgaste.
+- **Traits:** nenhum na montagem; nível I comprado com SP; II e III sobem só
+  fazendo a ação em luta oficial; 3 níveis; no máximo 5 equipados; requisito de
+  nota; a IA também tem traits.
+- **Realismo de nível pro:** maioria das lutas por pontos, ~45% de
+  finalizações, ~5 pontos por luta, margem mediana ~4; todo archetype entre
+  35% e 65% contra o campo (`godot/tools/sim_matchups.gd`, regressão em
+  `run_traits_tests.gd`). Ajuste a tabela de archetypes redistribuindo pontos
+  dentro do estilo (overall fica 60).
+- **Montagem da carreira estilo NBA 2K:** notas em colunas verticais
+  (`CafRatingColumns`), sem tabelas de texto miúdo; peso e altura pelo pad de
+  composição (X = peso, Y = altura); a divisão segue o peso; TRAIT com ícone.
+- **Só controle, só PlayStation.** Nenhum atalho de teclado (testes podem
+  injetar teclado para provar que é ignorado). Todo prompt usa os glifos
+  DualSense desenhados (`PadGlyphs`, `assets/ui/pad`,
+  `tools/build_pad_glyphs.py`); nunca mencionar Xbox, "A", "LB", "RT".
+- **Desempenho:** 30–60 FPS estáveis na Intel Iris Xe do operador (1080p).
+- **Qualidade acima de tamanho:** o tamanho do jogo não importa. Teste
+  passando não é jogabilidade validada.
+- **Responder só ao que foi pedido.** Não propor planos ou próximos passos sem
+  pedido; perguntar só quando a decisão é do operador e bloqueia o trabalho.
 
-## Desenvolvimento em Godot
-O jogo é exclusivo para controle. Não adicione atalhos ou alternativas de teclado; o minigame de finalizações usa apenas RS. HUD e instruções devem mostrar somente comandos do controle. Testes podem injetar teclado para verificar que ele é ignorado.
+## Como trabalhar
 
-Consulte a documentação oficial da versão utilizada:
-- [Boas práticas](https://docs.godotengine.org/en/stable/tutorials/best_practices/index.html).
-- [Organização de cenas](https://docs.godotengine.org/en/stable/tutorials/best_practices/scene_organization.html).
-- [Estilo GDScript](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html).
-- [Tipagem estática](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html).
+- Separe observação, inferência e lacuna. Pseudocódigo não é o código original;
+  análise estática não prova execução. Registre endereço, recorte REA e ID de
+  evidência quando a regra vier do original.
+- **Validação visual** é do operador no Windows. Para conferir UI sem abrir
+  janela na máquina dele, use captura offscreen no Linux:
+  `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path godot --rendering-driver opengl3 --resolution 1920x1080 -s <script>.gd`
+  (script no scratchpad que monta a tela e salva
+  `root.get_texture().get_image()`). Luz e aparência 3D só no Windows, e
+  pergunte antes.
+- **Captura no Windows** (`Godot_v4.7.2-stable_win64_console.exe`): `VkResult
+  -2` = Windows sem memória porque o WSL segura cache. Confira a memória livre
+  e peça ao operador para liberar (`wsl --shutdown` ou `drop_caches`).
+- **Blender** só headless: `~/rea-work/tools/blender/blender --background
+  --python <script>` (4.2.3 Linux; `~/.local/bin/blender` está quebrado).
+- Armadilhas do Godot 4.7.2: constante `Array[PackedInt32Array]` devolve lixo
+  ao ser lida (ver `ContactPairs.GROUP_PARTS`); `class_name` novo só entra no
+  cache depois de um import (`./tools/godot_test` faz isso).
 
-Fixe a versão do motor ao criar o projeto. Depois, use `godot --path godot --editor` para editar e `godot --path godot` para executar. Separe regras, apresentação e ferramentas; agrupe recursos relacionados por funcionalidade.
+## Organização
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `godot/` | O jogo (Godot 4.7.2, versão fixada em `godot/ENGINE_VERSION`). |
+| `tools/` | Ferramentas Python/Rust reproduzíveis (exportadores, leitores de formato, `tools/xenia`). |
+| `tests/` | Testes Python das ferramentas. |
+| `inputs/` | Arte dos kits (`rashguard_kits/`, `trunks_kits/`). |
+| `analysis/` | Evidências REA, decompilações, inventários e capturas do original. Preservar. |
+| `extracted/` | Dados extraídos da ISO (fora do git). Fonte dos exportadores. |
+| `UFC Undisputed 3 (…)/` | A ISO original (fora do git). Não modificar. |
+| `.claude/skills/`, `.agents/skills/` | Skills do projeto (mesma pasta). |
+
+Remoto: `rodrigobsimon2/open-mat` (privado: contém assets extraídos do
+original). O operador testa num Mac M4: `gh repo clone rodrigobsimon2/open-mat
+~/open-mat && ~/open-mat/tools/setup_mac.sh` instala o Godot fixado (SHA-512
+conferido), cria o comando `godot`, importa e abre o editor.
+
+Editar: `godot --path godot --editor`. Rodar: `godot --path godot`. Cena
+inicial: `res://arena/title_presentation.tscn`. Renderizador **Mobile** (o
+Forward+ custava 15–17 ms na Iris Xe); física **Jolt**.
+
+### Mapa do código Godot
+
+- `godot/arena/` — a luta e a apresentação (146 scripts). Entrada:
+  `GrapplingArena` (`grappling_arena.gd`), montada por `ArenaSetup`, com
+  `ArenaControls` (entrada), `ArenaActions` (o que uma rota faz),
+  `ArenaBoutFlow` (rounds, resultado, reinício) e `ArenaHud`.
+- `godot/grappling/` — regras puras: `GrappleStateMachine`, `BoutRules`,
+  placares (`IbjjfMatch`, `OpensMatch`, `AdccMatch`, `RoundJudging`),
+  `StaminaPool`, `GrapplingAttributes`, `SubmissionOctagon`, `BoutSim`,
+  `RouteTags`, `FighterTraits`, `GamePlan`.
+- `godot/career/` (+ `ui/`) — modo carreira: `CareerState` (save),
+  `CareerWeek`, `CareerCalendar`, `CareerTournament`, `CareerResults`,
+  `CareerSponsorship`, `CareerMedia`, `CareerStore`, `CareerHub` e as abas.
+- `godot/tools/` — medições e geradores headless (`measure_*`, `sim_*`,
+  `dump_position_graph.gd`, `build_bowl_arena.gd`).
+- `godot/tests/` — suítes headless `run_*_tests.gd`.
+- `godot/assets/` — tudo gerado pelos exportadores ou pelo operador; carregado
+  por caminho (muitos por nome montado: ícones `trait_<id>.svg`, bandeiras
+  `flags/<país>.svg`, arquibancada `seated_%03d.res`).
+
+## Sistemas do jogo
+
+### Controles (`ControlScheme`, `godot/arena/control_scheme.gd`)
+
+Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
+
+| Intenção | Comando |
+| --- | --- |
+| Mudar de posição (transição, pegada, raspagem, fuga) | RS ↑ → ← ↓ (L1 + RS = segunda página) |
+| Derrubar (em pé e clinch) | L2 + RS ↑ → ← (L1 + L2 + RS = segunda página) |
+| Finalizar | L1 + ✕ △ ○ □ (L1 + L2 + ✕ △ ○ □ = segunda página) |
+| Soltar / sair / levantar por baixo | ○ |
+| Puxar guarda | RS ↓ no clinch |
+| Pegadas em pé | □ collar tie, △ over-under |
+| Andar | LS (no clinch, passos em dupla originais, `ClinchWalk`) |
+| Defender transição | R2 (toca o bloqueio `_01`) |
+| Reverter transição | R2 + RS inclinado na primeira metade da janela (toca `_02`, custo dobrado) |
+| Disputa de finalização | RS |
+
+- As 8 direções do original viraram 4. RS ↑ é o movimento principal da
+  posição; o mesmo movimento para cada lado fica em RS → / RS ← (→ termina do
+  lado da posição, ← cruza); com a posição espelhada as setas trocam, como no
+  original (`0x82e98138`, `0x82d70ff8`).
+- **Encadear:** comando dado até 20 quadros antes do fim de uma transição
+  começa no evento `0xf4` do clipe, quando o original libera o lutador
+  (`ChainWindow`).
+- Em pé, o RS sozinho não faz nada. Sem prompts na tela: a lista de comandos
+  fica em OPTIONS → Moves (abas Posições / Quedas / Finalizações / Defesa).
+- Meia-lua de distância (`RangeArc`): esquerda clinch, meio double leg,
+  direita kani basami; entrada na distância ideal dá 4 quadros a menos de
+  defesa (`StandingRange`).
+- Double leg: `40000_00` (tiro solo) → `FC000_00` → final escolhido por
+  `DoubleLegFinish` (`FC013` limpa → 100 kg, `FC010` → guarda fechada,
+  `FC011` disputada → meia colada).
+- Não existe snapdown no original; crucifixo não tem rota de entrada
+  (`OriginalRoutes.REMOVED_STATES`).
+- Menus: direcional navega, ✕ confirma, ○ volta, L1/R1 trocam aba, L2/R2 mudam
+  o mês no calendário. Idioma e unidades em Options (`user://options.cfg`;
+  português ativa cm e kg).
+
+### Rotas e grafo de posições
+
+- Rotas curadas (`grappling_routes.gd`) têm prioridade; as originais
+  (`OriginalRoutes`, `godot/assets/original_routes.json`) preenchem direções e
+  botões livres. 383 de 385 rotas originais jogáveis. Encaixe aceito no início
+  até 0,50 m, com mistura proporcional ao erro (`blend_sec`).
+- Pipeline: `python3 -m tools.original_commands` →
+  `godot/assets/original_commands.json`;
+  `python3 -m tools.export_paired_motion_library original_graph` (clipes);
+  `godot --headless --path godot -s tools/measure_original_routes.gd` →
+  `original_routes.json`. Grafo legível:
+  `godot --headless --path godot -s tools/dump_position_graph.gd`.
+- Espelhamento em tempo de execução: `MirrorBaker` gera `mirror/<clipe>` na
+  primeira vez (~25 ms por segundo de animação); o lado persiste em todas as
+  posições (`TurtleSide`).
+- Bloqueio e reversão: preset `transition_defense`;
+  `godot/tools/measure_transition_defense.gd` grava
+  `godot/assets/transition_defense.json`.
+- Saída de finalização: quando o defensor vence, toca o escape dele
+  (`L?031/030/032/070/072`, `ArenaActions.defender_escapes`); o ○ do atacante
+  (`L?040`) só onde não há escape.
+- Posições com poucas saídas (S-mount por cima, borboleta por baixo, costas em
+  pé por baixo, costas por cima) são assim no original.
+- Referência do original: 36 posições do Position Change em
+  `analysis/original_action_list/positions.json`.
+
+### Corpos: o ragdoll do original
+
+- O original mostra um ragdoll Havok dinâmico que persegue o clipe
+  (`hkaKeyFrameHierarchyUtility`) e colide com o do outro lutador; a pose
+  final é a do ragdoll, sem mistura. O protótipo faz o mesmo sobre o Jolt:
+  `RagdollBodies` + `RagdollAssembly` + `RagdollShapes`, 27 corpos por
+  lutador com formas, massas, juntas, atrito 0,3 e **inércia em execução**
+  (2–140× a do arquivo) de `sys/ragd` (`tools/export_ragdoll.py` →
+  `godot/assets/fighters/ragdoll_bodies.json`). Eixos: vetor Havok `(x, y, z)`
+  = `(x, z, −y)` no osso do Godot.
+- Grupos (`0x83334158`): 27 pelve/espinhas; 28/29 pernas E/D; 30/31 braços.
+  Isenções 253/254 por parte (`ContactPairs`).
+- Cada osso mapeado toma lugar e rotação do corpo (como o `+0xf8` do original).
+  Gravidade e chão ligados; `speculative_contact_distance = 0`. Juntas como
+  rótulas (cones do arquivo pioram a medição); mão com torção travada; punho e
+  tornozelo carregam 100 % do rolamento (`TwistBones.BODY_SHARE`).
+- IK das pegadas (`LimbDepenetration`) fora do caminho engajado, como no
+  original (`before_ragdoll = false`).
+- Em pé e soltos: cilindro original de `0x82d6bc68` (`FighterSeparation`).
+- Medido no original (Xenia/recompilação): alvo = clipe puro (se atravessa
+  ~45 cm); o ragdoll reduz para ~9 cm e fica a 3–4 cm / 5–7° do alvo.
+  Protótipo: 42 → 13,9 cm; mão 5,7° parado (original 3,9°).
+- Medição: `godot --headless --path godot -s tools/measure_ragdoll_tracking.gd`
+  (opções `ik= gravity= floor= hz= few= quiet= parts= friction= cut=
+  transitions=`) e `tools/measure_body_overlap.gd`.
+- `CompressionShorts`: bermuda de compressão escura por baixo do short.
+
+### Finalizações (`SubmissionOctagon`, `SubmissionContest`)
+
+- Matemática `SUBMIT_LINEAR` do original. O jogador é sempre o arco azul:
+  no ataque alcança o vermelho, na defesa foge dele. Inclinação abaixo de 0,3
+  não move; toque leve vai a 40% da velocidade; ajuda de mira até 0,6°/quadro
+  pelo atributo e pela estamina.
+- `SubmissionProfile`: SPEED, POWER, EFFORT por atributos, energia e traits
+  (1,0 para dois lutadores 50 descansados). Vale só para a disputa jogável; o
+  BoutSim usa a matemática original.
+- CPU: inclinação 0,55–0,90 na defesa, 0,65–1,0 no ataque; erro de leitura até
+  40° × (1 − QI/100).
+
+### Atributos, esforço e estamina
+
+- `GrapplingAttributes`: notas 0–100; ataque/defesa de finalização e posicional
+  ponderados por técnica, QI e força, multiplicados pela fração de estamina.
+  Cada rota tem uma etiqueta (`RouteTags`: grip, takedown, guard_pull, pass,
+  advance, back_take, sweep, guard_recovery, escape, sub_*, entry, release) e
+  usa a nota da área correspondente.
+- Janela de bloqueio: abre no quadro 4, fecha em `18 + 40 × (defesa − ataque)`,
+  limitada a 7..32.
+- `StaminaPool` (`0x82c79db8`, `0x82c7b748`, `0x82c7b668`): reserva e teto; o
+  teto se gasta pela erosão da técnica (`StaminaErosion`, `wdat+0x28`), piso de
+  30%; no intervalo volta metade do perdido mais um ganho por atributo e
+  rounds lutados (parâmetros de `sys/prtb`).
+- IA cansada: age menos, pensa até 3× mais devagar, bloqueia de 100% a 5%.
+
+### IA e simulação
+
+- O original tem scripts Lua (`DAT/ai/ai_script.pac`) e árvores binárias
+  (`ai.pac`; `tools/ai_tree.py`): nó habilitado se
+  `(1 << (5 − nível)) & máscara`; sorteio ponderado (`0x82d938f0`).
+- `OpponentBrain`/`OpponentDriver` decidem pelo `GamePlan` do archetype.
+- `BoutSim`: CPU × CPU sem janela, mesmas regras; relógio de simulação 2,5×
+  (`SIM_CLOCK_SCALE`). Calibração: `godot --headless --path godot -s
+  tools/sim_matchups.gd -- 12 70`.
+
+### Regras e placares (`BoutRules.RULESETS`)
+
+Relógio de jogo 4× (`GAME_CLOCK_SCALE`). Estabilização de 3 s para pontuar.
+
+- **UFC BJJ** (`ufc_bjj`, `ufc_bjj_title`): 3 × 5 min, 1 min de intervalo, 3
+  juízes 10-Point Must (finalização efetiva > iniciativa > controle), placar
+  fechado; cinturão empatado vai a um round de campeonato de 3 min.
+- **IBJJF No-Gi** (`ibjjf_open`, `ibjjf_grand_slam`): 10 min; montada e costas
+  4, passagem 3, queda e raspagem 2; cadeia de posições pontua tudo ao
+  estabilizar a última; vantagem; punição após 20 s sem progressão. Ranking em
+  `IbjjfRanking`.
+- **UFC BJJ Opens** (`ufc_bjj_opens`, `ufc_bjj_opens_final`): 6 min, pontos
+  positivos e negativos, passagem 2, sem vantagens, amarração aos 10 s,
+  final de ouro só finalização com prorrogação; área octogonal de 4 m de
+  apótema.
+- **ADCC** Opens/Trials/Worlds (`AdccMatch`, `AdccScoring`): primeira metade
+  sem pontos (ou só negativos na final), prorrogações, decisão do árbitro;
+  área 8 × 8 m (Opens) ou 10 × 10 m (Worlds). Worlds exige vaga de Trials.
+- Saída de área: `IbjjfAreaExit`, `AdccAreaExit`; limites físicos por
+  `CageContact`/`OctagonBoundary`.
+
+### Carreira
+
+Fluxo: `MAIN MENU → CAREER MODE → (CONTINUE | NEW CAREER → CREATE A FIGHTER →
+FIGHTER BUILD → ORIGIN GYM) → CAREER HUB`; dia de evento: `FIGHT DAY →
+BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
+
+- Lutador criado começa com overall 60 e ganha SP por luta oficial.
+- Semana/mês em `CareerWeek` (energia, fadiga, camp, caixa de entrada que
+  segura a semana); eventos no `CareerCalendar`; chaves de 8 ou 16.
+- Patrocínios por nicho exclusivo (KIT, BEVERAGE, SUPPLEMENTS…), no máximo 4
+  contratos; propostas pela caixa de entrada do Office.
+- STORE: kits comprados com $ (`CareerStore`); o CAF não escolhe kit.
+- Contrato UFC BJJ: ouro qualificatório, 2 vitórias em Fight Night, hype e
+  vitórias profissionais (`CareerMedia`); contrato exclusivo trava outros
+  eventos.
+- Sem ONE Championship (removido 03/12/2026).
+
+### Create A Fighter e modelos genéricos
+
+- Personagens montados das peças de `DAT/caf/cafdata_yz.mpc` (esqueleto de 146
+  ossos `Bip …`) por `tools/export_caf_characters.py`; `CafCharacter` veste o
+  `FighterRig`. Registros `chara/NNN/NNN.prm` (990/991 árbitros, 900–909
+  corners): 18 categorias × 3 slots de 4 bytes em `rec+8`.
+- Físico como o original (`CafPhysique`): pad X/Y 0–100, quatro pesos de
+  canto (`0x827eb5b8`) sobre a tabela `c_p_b.cpb` (4 cantos × 27 slots × 7
+  floats); altura `(rec[4] >> 26) + 165` cm, escala altura/185; peso
+  `((rec[4] >> 18) & 0xFF) + 135` lb.
+- Uniforme padrão: rash guard de manga curta + short 3001 Middle
+  (`CafStandardUniform`); no UFC BJJ os dois vestem o uniforme do evento
+  (`EventKits`).
+- Save: `user://open_mat/caf_fighter.json` (`CafProfile`).
+
+### Kits de rash guard e short
+
+Procedimento completo na skill `kit-adaptation`. Ferramenta
+`tools/rashguard_kit` (Rust):
+
+```sh
+K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
+$K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
+```
+
+- A arte é frente | costas (braços para baixo); 22 pontos nomeados por kit
+  levam cada triângulo do gabarito para a arte; mangas feitas em 3D em volta
+  do eixo do braço (`src/sleeve.rs`); `erase` e `decal` no arquivo de pontos;
+  `sleeves short` grava alpha para manga curta.
+- Kits listados em `rash_kits.json` / manifesto do short (`id`, `name`,
+  `texture`, `brand`, `price`); foto da loja em `godot/assets/caf/shop/`. A
+  difusa cinza original (`rg_d`) entra multiplicada como detalhe de costura.
+
+### Apresentação
+
+- **Câmera** (`GrapplingCamera`): enquadramento de transmissão; no chão usa as
+  câmeras autorais do original (`OriginalCameraShots`,
+  `DAT/motion/CURCamera/*.mpc`, `sys/pcam_v3`).
+- **Pós-luta** (`BoutCeremony`): separação, comemoração e derrota originais
+  (`common_9.mpc`, `sys/acno` 900–919), replay, juiz segurando os dois pelo
+  pulso e erguendo o braço do vencedor (`WinnerHandRaise`, `JA408`), corners
+  (`CornerTeam`), HUD de transmissão (`ScoreboardHud`, `BroadcastStyle`).
+- **Juiz e som:** gestos `referee.mpc JA4xx` (`RefereeGestures`), posições
+  (`RefereePositioning`), SFX dos pacotes Wwise disparados pelas trilhas YATR
+  (`FightSfx`, tabela `0x82cf25b0`).
+- **Torcida** (`Crowd`, `CrowdVoltage`, diretor `0x82bdf430`): modelos e
+  animações originais (`audience_comp.mpc`).
+- **Arenas:** bowl do UFC BJJ (`BowlArenaVenue`, cena gerada por
+  `godot/tools/build_bowl_arena.gd`), pavilhão IBJJF (`IbjjfPavilion` e
+  módulos), UFC BJJ Opens (`UfcOpensVenue`), ADCC Opens/Trials
+  (`AdccArenaVenue`) e Worlds (`AdccWorldsVenue`).
+- **Luz no bowl** (06/12/2026): chave inclinada ~25° com sombra, dois
+  preenchimentos baixos sem sombra, ambiente quente, saturação 1,1 (+0,6 ms
+  de GPU). As outras arenas ainda têm a chave na vertical. Comparação com o
+  original em `analysis/graphics_gap/README.md`; a pele voltou a rugosidade
+  0,6 e borda 0,2 depois do teste do operador ("cera banhada a óleo"), só o
+  relevo ficou em 0,3.
+- Sem MSAA (FXAA), sem SSS, sem bloom; `RenderBudget` e `ShadowBudget` seguram
+  o quadro.
+- **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
+  progresso em `user://learn_to_play.cfg` (`done_v2`).
+
+## Engenharia reversa
+
+- **Alvo:** UFC Undisputed 3 (XDVDFS, 7.838.695.424 bytes; ISO SHA-256
+  `227cf4fe6c2a36857fe654d3c8413dd20a83eb1493d53f2e8a4ef469f56812dd`).
+  `default.xex` SHA-256
+  `39fb34cb7c42526469e85e2a1068a34eeddcb82abcd85e0937fc35b8b363d8e8`
+  (`VEGAS3Xenon_Master.exe`). Identidade em `analysis/evidence/`.
+- **Ferramentas:** REA 6.8.0 + Ghidra 12.1.3 (JDK 21), uma instalação
+  principal fora do projeto. Linguagem `PowerPC:BE:64:Xenon` (extensão
+  GhidraXenon em `~/tools/ghidra_12.1.3_PUBLIC/Ghidra/Extensions/`; rollback em
+  `analysis/evidence/xenon_extension_install.json`). O REA não abre XEX:
+  `python3 tools/xex_image.py extracted/default.xex` gera a imagem de memória
+  (base `0x82000000`, entrada `0x823c7e68`). Em
+  `capture_process_scenario` use `idle_timeout_ms ≈ timeout_ms` (o padrão de
+  30 s mata execuções silenciosas e deixa Java órfão).
+- **Recortes:** `analysis/motion_assets/<nome>_probe/` (seeds, mapping,
+  funções decompiladas). Reutilize antes de abrir sondas novas; decompilação
+  geral em `analysis/decompiled/` (não edite arquivos gerados).
+- **Formatos** (leitores em `tools/`): `.pac` (cabeçalho 16 B + entradas de
+  32 B), `.mpc` (`mpc_catalog.py`), `JBOY/YOBJ` malhas → GLB
+  (`jboy_to_glb.py`), `YANM/YATR` animações (`yanm_decoder.py`,
+  `yanm_chunks.py`), `YCX` colisão de 64 B/registro (`ycx_reader.py`),
+  texturas LZX (`lzx_texture.py`, `ytx_reader.py`), Wwise (`wwise_pck.py`,
+  `wwise_hirc.py`). Unidades do original: cm, Y negativo para cima.
+- **Tabelas de grappling:** `sys/wtbp`/`wdat` (técnicas; `wdat_table.py`),
+  `wazatbl` (comandos por posição/papel/direção; `waza_table.py`), `posMv`
+  (motion ↔ posição), `sys/alist`, `sys/acno`, `sys/tmlist`, `sys/ragd`
+  (ragdoll Havok 2010.1), `sys/prtb` (parâmetros de estamina). Catálogo em
+  `godot/assets/grappling_catalog.json` (`tools/grappling_catalog.py`).
+- **Endereços úteis:** despacho de comando `0x82e74ee0`; buffer de entrada
+  `0x82e97840`; espelhamento `0x82e98138`; por quadro do lutador `0x82ca64b0`
+  (clipe → IK → ragdoll `0x82bf1100` → `0x82648fe8` → cópia `0x82bec6e0`);
+  chave global do ragdoll `0x8333a0dc`; tabela de corpos `0x83333f18`.
+- **Original rodando** (só leitura de memória, ferramentas em `tools/xenia`):
+  Xenia Canary em `C:\Users\rodrigosimon\xenia-canary` e a recompilação
+  nativa `UFC3ReX` v1.2.2 em `C:\Users\rodrigosimon\UFC3-Recomp\…` (processo
+  `ufc3.exe`, velocidade cheia). Memória do jogo = endereço do hóspede +
+  `0x100000000`. Corpos `hkpRigidBody` pelo nome em `+120`
+  ("Ragdoll_Bip …"), rotação `+0xf0`, posição `+0x120`, inércia `+0x1a0`.
+  Coleta: `XENIA_DIR=<pasta> XENIA_PROC=ufc3 python3 -m
+  tools.xenia.sample_fighters <saída> <segundos>`.
+- **Dirigir o original** (autorizado pelo operador em 06/12/2026): ViGEmBus
+  1.22.0; `tools/xenia/pad.ps1` cria um controle virtual que executa passos de
+  `C:\Users\rodrigosimon\vigem\pad_cmd.txt`; `tools/xenia/act.sh "<passos>"
+  [espera] [png]`; `shot.ps1` fotografa a janela. O jogo só lê o controle com
+  a janela em foco (`focus.ps1`), e o DualSense do operador precisa estar
+  desligado. Caminho até o treino: Start → A → A → ↑↑ Tutorial → Practice →
+  A×5. A pausa do free practice tem Action List, Position Table e Position
+  Change.
 
 ## Coding guide
-- Uma tarefa por função e uma responsabilidade por módulo. Funções de 4–20 linhas, sem preenchimento artificial; arquivos abaixo de 500 linhas.
-- Nomes específicos; evite `data`, `handler` e `Manager`. Prefira nomes fáceis de localizar com `rg` e poucas ocorrências quando viável.
-- Tipos explícitos em parâmetros, retornos e variáveis; evite `any`, `Dict` e funções sem tipos. Prefira modelos tipados a estruturas genéricas.
-- Extraia lógica compartilhada. Prefira retornos antecipados e até dois níveis de aninhamento.
-- Erros devem informar o valor inválido e o formato esperado.
-- Injete dependências por construtor/parâmetro; em cenas, inicialize pelo pai. Encapsule bibliotecas externas em interfaces do projeto.
-- GDScript: tabulação, `snake_case` para arquivos/funções e `PascalCase` para classes. Use formatadores: `gdformat`, Black ou Prettier conforme a linguagem; fixe suas versões.
-- Preserve comentários de intenção e proveniência ao refatorar. Explique o porquê; documente funções públicas com intenção e exemplo. Cite issues, commits ou evidências quando relevantes.
-- Logs técnicos em JSON estruturado; texto simples para saída CLI destinada ao usuário.
+
+- Uma tarefa por função e uma responsabilidade por módulo. Funções de 4–20
+  linhas, sem preenchimento artificial; arquivos abaixo de 500 linhas.
+- Nomes específicos; evite `data`, `handler` e `Manager`. Prefira nomes fáceis
+  de localizar com `rg`.
+- Tipos explícitos em parâmetros, retornos e variáveis; prefira modelos
+  tipados a estruturas genéricas.
+- Extraia lógica compartilhada. Retornos antecipados, até dois níveis de
+  aninhamento.
+- Erros informam o valor inválido e o formato esperado.
+- Injete dependências por construtor/parâmetro; em cenas, inicialize pelo pai.
+- GDScript: tabulação, `snake_case` em arquivos/funções, `PascalCase` em
+  classes. Formatadores: `gdformat`, Black, Prettier.
+- Preserve comentários de intenção e proveniência (endereço, recorte, pedido do
+  operador com data). Documente funções públicas com intenção e exemplo.
+- Separe regras, apresentação e ferramentas; agrupe recursos por
+  funcionalidade. Referências: [boas práticas do Godot](https://docs.godotengine.org/en/stable/tutorials/best_practices/index.html),
+  [estilo GDScript](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html),
+  [tipagem estática](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html).
+
+## Testes e commits
+
+- `./tools/test`: Python (`tests/`), Rust (`tools/rashguard_kit`) e as suítes
+  Godot headless (exige a versão de `godot/ENGINE_VERSION`). `--python-only`
+  pula o Godot. Uma suíte: `./tools/godot_test run_<nome>_tests`.
+- Cada função nova tem teste; correção exige regressão. Testes rápidos,
+  independentes e autoverificáveis; I/O externo com fakes nomeados.
+- Commits em `main` como `godot: …` ou `analysis: …`, descrevendo mudança,
+  evidência, testes e limitações. Artefatos volumosos fora do git.
 
 ## Skills do projeto
-Procedimentos repetíveis ficam como skills em `.claude/skills/<nome>/SKILL.md`, também visíveis em `.agents/skills/<nome>/` (link para a mesma pasta, padrão aberto de skills lido por Codex e outros agentes) e como doc em `docs/skill_<nome>.md`. Qualquer agente deve ler a skill antes da tarefa que ela cobre e seguir seus passos e armadilhas. Após editar uma skill, regenere a doc com `python3 -m tools.export_skill <nome>` (há teste de sincronia); `--out DIR` gera o pacote `<nome>.skill` (zip) para importar em outro lugar.
-- `kit-adaptation`: adaptar a arte de uma rash guard ou de um short (foto do produto -> gerador -> textura) e vendê-la na STORE da carreira.
 
-## Testes e contribuições
-Cada função nova deve ter teste; correções exigem regressão. Testes devem ser rápidos, independentes, repetíveis, autoverificáveis e escritos com a implementação. Simule I/O externo com classes fake nomeadas. Disponibilize um comando único, como `./tools/test`, quando a suíte for criada.
+Procedimentos repetíveis ficam em `.claude/skills/<nome>/SKILL.md`, também
+visíveis em `.agents/skills/<nome>/` (link para a mesma pasta). Leia a skill
+antes da tarefa que ela cobre. `python3 -m tools.export_skill <nome> --out
+DIR` gera o pacote `<nome>.skill`.
 
-Teste estados e transições, entradas, temporização e estabilidade física. Prepare cenas e referências para validação visual humana; registre aprovação ou ajustes pendentes.
-
-O repositório git foi criado em 27/11/2026, em `main`. Prefira commits como `analysis: mapear transições` ou `godot: implementar controle`. Descreva alterações, evidências, testes e limitações nas contribuições. Mantenha artefatos volumosos fora dos commits.
+- `kit-adaptation`: adaptar a arte de uma rash guard ou de um short e vendê-la
+  na STORE da carreira.

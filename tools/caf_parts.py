@@ -1,6 +1,6 @@
 """Resolve a CAF record into the generic part meshes of DAT/caf/cafdata_yz.mpc.
 
-REA evidence (docs/modelos_genericos.md, probes analysis/motion_assets/caf_parts*_probe):
+REA evidence (AGENTS.md, probes analysis/motion_assets/caf_parts*_probe):
 - Record (chara/NNN/NNN.prm, 22488 B; the CAF save uses the same layout):
   18 categories x 3 slots of 4 bytes from rec+8 = {u16 item id, u8 variant, u8}.
 - 0x827f8d50 walks them: catalog (static_x.mpc:sys/cafdata, "DATA" + 15 records of

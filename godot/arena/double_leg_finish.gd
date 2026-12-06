@@ -1,7 +1,7 @@
 class_name DoubleLegFinish
 extends RefCounted
 ## Outcome of a landed double leg (0x82c8ad30 tabulates FC010-013 after the
-## shot; docs/movimentos_faltantes_rea.md 2.3). Seams measured 05/12/2026 from
+## shot; AGENTS.md 2.3). Seams measured 05/12/2026 from
 ## FC000's last frame: FC010 0.11 m -> closed guard, FC011 0.03 m -> half
 ## guard, FC013 0.07 m -> side control (all end with the shooter on track A).
 ## The original's selection reads the defender's reaction; here the attack and

@@ -50,7 +50,7 @@ class Entrant:
 	var archetype: String = "wrestler"
 	var is_player: bool = false
 	## Rival traits: id -> level (natural to the archetype, more and higher at
-	## bigger events; docs/traits.md).
+	## bigger events; AGENTS.md).
 	var traits: Dictionary = {}
 
 	func ratings() -> Dictionary:

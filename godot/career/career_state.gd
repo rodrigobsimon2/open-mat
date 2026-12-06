@@ -85,7 +85,7 @@ var season_podiums: int = 0
 var rival_name: String = ""
 ## The created fighter's name (CafProfile.display_name), used in the news feed.
 var athlete: String = ""
-## Career milestones that open trait slots (docs/traits.md): "first_podium",
+## Career milestones that open trait slots (AGENTS.md): "first_podium",
 ## "ibjjf_top10", "grand_slam_podium". 2 slots + 1 per milestone, 5 max.
 var bout_results: Array[Dictionary] = []
 var milestones: PackedStringArray = PackedStringArray()

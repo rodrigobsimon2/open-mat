@@ -11,12 +11,12 @@ extends RefCounted
 ## - championship bouts: if the 3 rounds end in a draw, one 3-min round after a
 ##   2-min rest, judged solely on that round; a submission ends it at once;
 ## - closed scoring: the cards are only read with the decision.
-## IBJJF No-Gi black belt adult (docs/regras_ibjjf.md, operator spec
+## IBJJF No-Gi black belt adult (AGENTS.md, operator spec
 ## "regras_ranking_e_hud_ibjjf_no_gi", 29/11/2026): one 10-min bout, open
 ## scoring with points / advantages / penalties (IbjjfScoring), heel hooks
 ## legal, square mat in a convention hall. Opens stream on YouTube, Grand
 ## Slams on FloGrappling.
-## UFC BJJ Opens ("UFC BJJ Opens Rulebook" V4, docs/regras_ufc_bjj_opens.md,
+## UFC BJJ Opens ("UFC BJJ Opens Rulebook" V4, AGENTS.md,
 ## operator 03/12/2026): open tournaments on octagons drawn on white mats on
 ## an arena floor. Adult black belt: one 6-min round with positive and
 ## negative points (OpensMatch); the gold medal final is 6 min submission-only

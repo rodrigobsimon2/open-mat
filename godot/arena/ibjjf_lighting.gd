@@ -3,7 +3,7 @@ extends RefCounted
 ## Event lighting of the IBJJF hall, after the UFC BJJ bowl (operator
 ## 29/11/2026: "uma iluminação melhor assim como tem nos eventos do ufc bjj",
 ## then "quero mais detalhismo e luzes"; tools/build_bowl_arena.gd and
-## docs/render_original.md). The hall stays dim so the eye goes to the bout:
+## AGENTS.md). The hall stays dim so the eye goes to the bout:
 ## - main mat (MAT 08): one blurred-shadow key spot from above, a cool rim
 ##   spot from behind that separates the fighters from the background, and
 ##   two shadowless fills for the shadow side;

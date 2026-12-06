@@ -1,6 +1,6 @@
 class_name CafPhysique
 extends RefCounted
-## Create-A-Fighter body shape, ported from the original (REA, docs/criar_lutador.md):
+## Create-A-Fighter body shape, ported from the original (REA, AGENTS.md):
 ## - 0x82a3eb50: the HEIGHT/PHYSIQUE grid is 41x41 cells, X = cell*2.5, Y = (40-cell)*2.5;
 ## - 0x827eb5b8: four corner weights clamp(±(X-50) ± (Y-50), 0, 100);
 ## - 0x827eb6a8: per slot, mean of the 4 corners + Σ weight*0.01*(corner - mean);

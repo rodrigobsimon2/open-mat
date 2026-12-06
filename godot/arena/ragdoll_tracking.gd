@@ -1,7 +1,7 @@
 class_name RagdollTracking
 extends RefCounted
 ## How far simulated ragdoll bodies sit from the clip pose they chase, measured
-## as on the running original (docs/desempenho_corpos.md, "Quinta passada":
+## as on the running original (AGENTS.md, "Quinta passada":
 ## +0xf8 bodies against +0xfc target, both taken relative to the root body).
 ## Reference medians there: trunk 1.2 cm / 5 deg, thigh 0.5 cm, calf 2.9, foot
 ## 3.4, head 3.1 cm / 4.6 deg, upper arm 3.3 cm / 7.4 deg, forearm 3.8, hand

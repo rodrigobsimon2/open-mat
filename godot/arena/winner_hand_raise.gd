@@ -8,7 +8,7 @@ extends Node3D
 ## side and 0.8 m ahead of where he started; the left hand holds at shoulder
 ## height (1.55 m), the right one at 1.05 m.
 ## Prototype on top of that clip (the original fighter clips for this moment
-## are not decoded, docs/cerimonia_pos_luta.md): each fighter's wrist follows
+## are not decoded, AGENTS.md): each fighter's wrist follows
 ## the referee's palm (TwoBoneIK3D), and a second IK lifts the referee's
 ## winner-side hand from the clip's hold to RAISED_ABOVE_SHOULDERS_M.
 ## Example:

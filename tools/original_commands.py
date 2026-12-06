@@ -1,12 +1,12 @@
 """Original command table: position + role + controller command -> technique motion.
 
-Chain (data, 24/11/2026; see docs/comandos_originais.md):
+Chain (data, 24/11/2026; see AGENTS.md):
 - wazatbl000 row {key[8], field_b[8], field_c[6]}: key[:4] = posTbl code + role
   digit (0 = A/top, 1 = B/bottom), key[4:6] = action (T*/U* transitions,
   S* submissions, E* exit, V* clinch break); field_b[:6] = technique id
   ("????????" = filled per fighter from static_x:sys/tmlist, keyed by action);
 - field_c = {condition, layer, code[2], extra[2]}; condition "0" = always.
-  Conditional rows kept (docs/movimentos_faltantes_rea.md 2.1): "K" (0x14,
+  Conditional rows kept (AGENTS.md 2.1): "K" (0x14,
   side/symmetry *(fighter+0x3c7c) == 1, 0x82db0a28) and "N".."R" (0x17..0x1b,
   base/side 0x72f0/0x72f4 via 0x82dc8048 -> 0x82dc21c8). Skipped: cage
   "F".."I" (0x82db1918) and rocked "L", "M", "S" (0x82db0a28). A plain row
@@ -135,7 +135,7 @@ def ground_track(
     """Infer the commander's clip track for measured ground action classes.
 
     For example, a bottom transition in class 606 keeps track B.
-    See docs/locomocao_papeis_xenon.md for coverage and limits.
+    See AGENTS.md for coverage and limits.
     """
     if not state.startswith("GROUND_"):
         return None
@@ -224,7 +224,7 @@ OUT_OF_SCOPE_STATES = ("CLINCH_SINGLELEG", "GROUND_CRUCIFIX")  # operator decisi
 def submission_exits(states: dict[str, dict[str, str]], edges: list[Edge]) -> list[Command]:
     """Exits of a hold (0x82e32af8): L?040 attacker release (L3, kind R, new holds
     only), L?060 chain (kind C) and the defender's winning escape L?030/031/032/
-    070/072 (kind D, role B, often reversing; docs/movimentos_faltantes_rea.md 2.4)."""
+    070/072 (kind D, role B, often reversing; AGENTS.md 2.4)."""
     exits = []
     for motion, start, end, inverts in sorted(set(edges)):
         number = motion[2:5]
@@ -304,7 +304,7 @@ def main() -> None:
     commands += submission_exits(states, edges)
     states = state_table(commands, family, prototype, leaf_paths)
     OUTPUT.write_text(json.dumps({
-        "source": "wazatbl000 + sys/tmlist + sys/wdat + grappling_catalog (docs/comandos_originais.md)",
+        "source": "wazatbl000 + sys/tmlist + sys/wdat + grappling_catalog (AGENTS.md)",
         "directions": {str(1000 + c): d for c, d in DIRECTION_OF_CODE.items()},
         "commands": [
             asdict(command, dict_factory=lambda fields: {k: v for k, v in fields if v is not None})
