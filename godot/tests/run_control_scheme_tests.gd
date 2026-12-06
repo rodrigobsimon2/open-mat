@@ -29,6 +29,7 @@ func _run() -> void:
 	_test_recovered_sweeps()
 	_test_face_buttons()
 	_test_position_hold()
+	_test_mirrored_hold_does_not_jump()
 	_test_clinch_walk_in_arena()
 	_test_keyboard_ignored()
 	_arena.free()
@@ -475,3 +476,25 @@ func _test_position_hold() -> void:
 	_press("grapple_block", false)
 	ArenaControls.poll(_arena, 1.0 / 60.0)
 	_expect(_arena.fighter_a.current_clip().ends_with("HB000_02_B"), "letting go of R2 goes back to the idle (%s)" % _arena.fighter_a.current_clip())
+
+
+func _test_mirrored_hold_does_not_jump() -> void:
+	## Regression (operator 06/12/2026, side control top: "de um lado funciona,
+	## do outro fica saltando"): the mirrored hold jumped 0.72 m in one frame.
+	_stage("GROUND_SIDECTRL")
+	_arena.turtle_side.side = -1
+	_arena._enter_idle_state("GROUND_SIDECTRL")
+	for _frame: int in range(20):
+		_arena.fighter_a.advance_pose(1.0 / 60.0)
+	var last: Vector3 = _arena.fighter_a.get_pelvis_world_position()
+	var step: float = 0.0
+	_press("grapple_block")
+	ArenaControls.poll(_arena, 1.0 / 60.0)
+	_expect(_arena.fighter_a.current_clip() == "mirror/HG070_00_A", "the mirrored side holds with the mirrored clip (%s)" % _arena.fighter_a.current_clip())
+	for _frame: int in range(30):
+		_arena.fighter_a.advance_pose(1.0 / 60.0)
+		var pelvis: Vector3 = _arena.fighter_a.get_pelvis_world_position()
+		step = maxf(step, pelvis.distance_to(last))
+		last = pelvis
+	_press("grapple_block", false)
+	_expect(step < 0.1, "no jump into the mirrored hold (largest pelvis step %.3f m)" % step)

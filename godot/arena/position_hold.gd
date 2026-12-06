@@ -103,7 +103,7 @@ static func hold(arena: GrapplingArena, red: bool, delta: float) -> void:
 	var rig: FighterRig = rig_of(arena, red)
 	if track != "" and rig.current_clip() != track:
 		MirrorBaker.ensure([arena.fighter_a, arena.fighter_b], track.trim_suffix("_A"))
-		rig.crossfade_to(track, true, BLEND_SEC)
+		switch(rig, track)
 	var attributes: GrapplingAttributes = arena.attributes_b if red else arena.attributes_a
 	var pool: StaminaPool = arena.state_machine.stamina_b if red else arena.state_machine.stamina_a
 	pool.apply_drain(cost(attributes, delta), GrapplingEffort.max_stamina_drain_ratio(attributes))
@@ -116,5 +116,16 @@ static func release(arena: GrapplingArena, red: bool) -> bool:
 	var track: String = arena._clip_track
 	if red:
 		track = GrapplingArena._other_track(track)
-	rig_of(arena, red).crossfade_to(arena.active_clip + "_" + track, true, BLEND_SEC)
+	switch(rig_of(arena, red), arena.active_clip + "_" + track)
 	return true
+
+
+static func switch(rig: FighterRig, clip: String) -> void:
+	## Change clip blending in world space, as the paired transitions do. The
+	## player's own crossfade started from the pose LiveMirror had already
+	## mirrored and mirrored it again: on the mirrored side of side control
+	## the hold jumped 0.72 m (operator 06/12/2026: "de um lado funciona, do
+	## outro fica saltando").
+	var visible: Array[Transform3D] = rig.snapshot_world_pose()
+	rig.crossfade_to(clip, true, 0.0)
+	rig.blend_from_world(visible, BLEND_SEC)
