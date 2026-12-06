@@ -40,6 +40,13 @@ const MAX_ATTACK_WIDTH_DEG: float = 130.0  ## N425[5]
 const MIN_ATTACK_WIDTH_DEG: float = 13.0  ## N426[3]
 const SHRINK_DEG_PER_FRAME: float = 0.123  ## N426[0]; N426[1] 0.12 when the defender is empty
 const SHRINK_EMPTY_DEG_PER_FRAME: float = 0.12
+## The chaser runs out (operator 06/12/2026, playing the original: "o
+## perseguidor esgota até se estiver em cima do alvo"): once the attacker's
+## arc is down to MIN_ATTACK_WIDTH_DEG, 0x82cf5b58 drains the octagon's +0x74
+## by the frame time, and 0x82e341e8 ends the hold when 0x82cf35b8 finds it at
+## 0, whatever the overlap. Start value N426[4] = 10 (0x8333b990, set by
+## 0x82cf4810; sys/prtb, int).
+const HOLD_SECONDS_AT_MIN: float = 10.0
 ## Playable chase only (prototype values): below this share of the smaller arc
 ## the contact is a graze, and the defender recovers at this share of the rate.
 const GRAZE_OVERLAP: float = 0.20
@@ -99,6 +106,10 @@ var defender_stamina: float = 1.0
 var attacker_level: float = 50.0
 var defender_level: float = 50.0
 var technique_rank: float = 1.0
+## Seconds the attacker still has once his arc is at its narrowest (+0x74).
+var hold_seconds_left: float = HOLD_SECONDS_AT_MIN
+## Arc width at the start, for attacker_reserve().
+var start_width_deg: float = MAX_ATTACK_WIDTH_DEG
 ## Operator adaptations on (tip contact, depth-scaled slowdown); see header.
 var player_feel: bool = false
 ## Degrees per frame the player's bar is pulled while the arcs touch (player_feel).
@@ -144,6 +155,8 @@ func start(
 	attacker_bar_width_deg = start_attack_width(
 		attacker_stamina, defender_stamina, attacker_level, defender_level, technique_rank
 	)
+	start_width_deg = attacker_bar_width_deg
+	hold_seconds_left = HOLD_SECONDS_AT_MIN
 	defender_bar_width_deg = DEFENDER_WIDTH_DEG
 	meter = 0.0
 	smoothed_progress = 0.0
@@ -225,6 +238,8 @@ func _tick(attacker_stick: Vector2, defender_stick: Vector2) -> void:
 	attacker_bar_width_deg = maxf(
 		MIN_ATTACK_WIDTH_DEG, attacker_bar_width_deg - shrink * attacker_grip
 	)
+	if attacker_bar_width_deg <= MIN_ATTACK_WIDTH_DEG:
+		hold_seconds_left = maxf(0.0, hold_seconds_left - 1.0 / FRAME_RATE)
 	var deadzone: float = FEEL_DEADZONE if player_feel else STICK_DEADZONE
 	attacker_angle_deg = _move_bar(
 		_attacker,
@@ -255,8 +270,17 @@ func _tick(attacker_stick: Vector2, defender_stick: Vector2) -> void:
 		)
 	_accumulate(overlap_fraction())
 	meter = clampf(float(int(attack_total - defense_total)), -METER_LIMIT, METER_LIMIT)
-	if absf(meter) >= METER_LIMIT:
+	if absf(meter) >= METER_LIMIT or hold_seconds_left <= 0.0:
 		active = false
+
+
+func attacker_reserve() -> float:
+	## What the chaser has left, 1 at the start and 0 when the hold runs out:
+	## the first half is the arc shrinking to its minimum, the second the
+	## HOLD_SECONDS_AT_MIN that follow. Example: attacker_reserve() -> 0.5 at the minimum.
+	var span: float = maxf(start_width_deg - MIN_ATTACK_WIDTH_DEG, 0.001)
+	var arc: float = clampf((attacker_bar_width_deg - MIN_ATTACK_WIDTH_DEG) / span, 0.0, 1.0)
+	return 0.5 * arc + 0.5 * hold_seconds_left / HOLD_SECONDS_AT_MIN
 
 
 func tilt_scale(stick: Vector2) -> float:

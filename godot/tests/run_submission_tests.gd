@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_profile_traits()
 	_test_profile_in_the_chase()
 	_test_graze_does_not_hold()
+	_test_chaser_runs_out()
 	print("Godot submission tests: %d passed, %d failed" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -401,3 +402,25 @@ func _test_graze_does_not_hold() -> void:
 	_expect(held.overlap_fraction() > SubmissionOctagon.GRAZE_OVERLAP and held.attack_total > 0.0 and held.defense_total == 0.0, "past the threshold the hold counts as before")
 	var original: SubmissionOctagon = _grazing(false, 70.0)
 	_expect(original.attack_total > 0.0 and original.defense_total == 0.0, "the original math (CPU vs CPU) still counts any contact")
+
+
+func _test_chaser_runs_out() -> void:
+	## Operator 06/12/2026 and the original (0x82cf5b58, 0x82cf35b8, N426[4]):
+	## at its narrowest the attacker's arc has 10 s left, even on the target.
+	var octagon: SubmissionOctagon = SubmissionOctagon.new()
+	octagon.start(1.0, 1.0)
+	_expect(is_equal_approx(octagon.attacker_reserve(), 1.0), "a full reserve at the start")
+	octagon.attacker_power = 0.0  # the meter stays put: only time can end it
+	octagon.defender_power = 0.0
+	octagon.attacker_bar_width_deg = SubmissionOctagon.MIN_ATTACK_WIDTH_DEG
+	octagon.defender_angle_deg = octagon.attacker_angle_deg
+	_expect(is_equal_approx(octagon.attacker_reserve(), 0.5), "half the reserve once the arc is at its minimum")
+	var result: String = "active"
+	for _frame: int in range(9 * 60):
+		result = octagon.step(Vector2.ZERO, Vector2.ZERO, 1.0 / 60.0)
+	_expect(result == "active" and octagon.is_overlapping(), "on the target, 9 s at the minimum still hold")
+	for _frame: int in range(2 * 60):
+		if result == "active":
+			result = octagon.step(Vector2.ZERO, Vector2.ZERO, 1.0 / 60.0)
+	_expect(result == "escape", "after 10 s at the minimum the hold ends, on the target or not (%s)" % result)
+	_expect(octagon.attacker_reserve() == 0.0, "and the reserve is empty")

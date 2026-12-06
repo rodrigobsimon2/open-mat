@@ -9,6 +9,9 @@ const ATTACK_COLOR: Color = BroadcastStyle.BLUE
 const DEFENSE_COLOR: Color = BroadcastStyle.RED
 const HEADER_HEIGHT: float = 40.0
 const METER_RECT: Rect2 = Rect2(24.0, 330.0, 292.0, 16.0)
+## The attacker's reserve under the meter (SubmissionOctagon.attacker_reserve):
+## the chaser runs out even on the target, so time matters as much as the meter.
+const RESERVE_RECT: Rect2 = Rect2(24.0, 348.0, 292.0, 5.0)
 var model: SubmissionOctagon
 var player_attacks: bool = true
 var status: Label
@@ -18,7 +21,7 @@ var title: Label
 var state_tag: Label
 ## The player's SubmissionProfile, as three readouts under the meter.
 var factors: Array[Label] = []
-const FACTOR_TOP: float = 354.0
+const FACTOR_TOP: float = 358.0
 const FACTOR_NAMES: PackedStringArray = ["SPEED", "POWER", "EFFORT"]
 const BETTER: Color = Color(0.45, 0.90, 0.55)
 const WORSE: Color = Color(1.0, 0.55, 0.45)
@@ -150,6 +153,16 @@ func _draw_meter(attack: Color, defense: Color) -> void:
 	draw_line(
 		Vector2(middle, rect.position.y - 3.0), Vector2(middle, rect.end.y + 3.0), Color.WHITE, 2.0
 	)
+	_draw_reserve(attack)
+
+
+func _draw_reserve(attack: Color) -> void:
+	## Shrinks from the right as the attacker's hold runs out.
+	draw_rect(RESERVE_RECT, Color(0.24, 0.24, 0.26))
+	var left: Rect2 = RESERVE_RECT
+	left.size.x *= clampf(model.attacker_reserve(), 0.0, 1.0)
+	if left.size.x > 0.5:
+		draw_rect(left, attack.lerp(Color.WHITE, 0.35))
 
 
 static func _slant(rect: Rect2, skew: float) -> PackedVector2Array:
