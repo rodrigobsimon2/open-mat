@@ -51,7 +51,12 @@ Windows, com DualSense.
   injetar teclado para provar que é ignorado). Todo prompt usa os glifos
   DualSense desenhados (`PadGlyphs`, `assets/ui/pad`,
   `tools/build_pad_glyphs.py`); nunca mencionar Xbox, "A", "LB", "RT".
-- **Desempenho:** 30–60 FPS estáveis na Intel Iris Xe do operador (1080p).
+- **Fidelidade total, alvo Mac M4 (06/12/2026):** gráficos e física
+  completos, mirando Apple M4 ou superior (60 FPS estáveis em 1080p, medidos
+  pelo operador no Mac); a Iris Xe deixa de ser o limite. Controles voltam às
+  8 direções e às camadas do original, e as rotas originais passam à frente das
+  curadas. O gabarito de cada sistema é o original rodando (UFC3ReX), capturado
+  da memória enquanto o operador joga no Windows.
 - **Qualidade acima de tamanho:** o tamanho do jogo não importa. Teste
   passando não é jogabilidade validada.
 - **Responder só ao que foi pedido.** Não propor planos ou próximos passos sem
