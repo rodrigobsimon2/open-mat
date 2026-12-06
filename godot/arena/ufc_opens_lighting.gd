@@ -26,6 +26,9 @@ const RIM_COLOR: Color = Color("#cfe0ff")
 const STAND_WASH_COLOR: Color = Color("#f5f6ff")
 
 
+## Key offset from the vertical, as the bowl (build_bowl_arena.gd, ~25°).
+const KEY_OFFSET_M: Vector3 = Vector3(3.2, 0.0, 2.6)
+
 static func build(root: Node3D) -> void:
 	var rig: Node3D = Node3D.new()
 	rig.name = "Lighting"
@@ -81,8 +84,9 @@ static func _spot(rig: Node3D, node_name: String, at: Vector3, aim: Vector3) -> 
 
 
 static func _key(rig: Node3D) -> void:
-	## The bowl's key recipe: blurred shadow map, no PCSS (light_size 0).
-	var key: SpotLight3D = _spot(rig, "Key", Vector3(0.0, RIG_HEIGHT_M, 0.0), Vector3.ZERO)
+	## The bowl's key: off the vertical so the shadows fall beside the fighters
+	## (analysis/graphics_gap item 8); FullQualityLook gives it a real size.
+	var key: SpotLight3D = _spot(rig, "Key", KEY_OFFSET_M + Vector3(0.0, RIG_HEIGHT_M, 0.0), Vector3.ZERO)
 	key.light_color = RIG_WHITE
 	key.light_energy = KEY_ENERGY
 	key.spot_range = RIG_HEIGHT_M * 2.0

@@ -5,6 +5,12 @@ extends RefCounted
 
 
 static func install(parent: Node3D, rules: BoutRules) -> Node3D:
+	var venue: Node3D = _build(parent, rules)
+	FullQualityLook.apply(parent)  # M4 picture on every arena (06/12/2026)
+	return venue
+
+
+static func _build(parent: Node3D, rules: BoutRules) -> Node3D:
 	if rules.venue == BoutRules.VENUE_ADCC_WORLDS:
 		return AdccWorldsVenue.install(parent, rules)
 	if rules.venue == BoutRules.VENUE_ADCC_MAT:

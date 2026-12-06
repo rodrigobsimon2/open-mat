@@ -49,6 +49,9 @@ const CROWD_SPOTS: Array = [
 ]
 
 
+## Key offset from the vertical, as the bowl (build_bowl_arena.gd, ~25°).
+const KEY_OFFSET_M: Vector3 = Vector3(3.2, 0.0, 2.6)
+
 static func build(root: Node3D) -> void:
 	_environment(root)
 	_key(root)
@@ -105,9 +108,10 @@ static func _spot(root: Node3D, node_name: String, at: Vector3, aim: Vector3) ->
 
 
 static func _key(root: Node3D) -> void:
-	## Same recipe as the bowl's key: blurred shadow map, no PCSS (light_size 0).
+	## The bowl's key: off the vertical so the shadows fall beside the fighters
+	## (analysis/graphics_gap item 8); FullQualityLook gives it a real size.
 	var key: SpotLight3D = _spot(
-		root, "LuzPrincipal", Vector3(0.0, KEY_HEIGHT_M, 0.0), Vector3.ZERO
+		root, "LuzPrincipal", KEY_OFFSET_M + Vector3(0.0, KEY_HEIGHT_M, 0.0), Vector3.ZERO
 	)
 	key.light_color = WARM_WHITE
 	key.light_energy = KEY_ENERGY

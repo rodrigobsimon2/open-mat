@@ -364,12 +364,12 @@ func _make_fighter_material(mesh_name: String, shorts_color: Color) -> StandardM
 
 static func add_skin_response(material: StandardMaterial3D, roughness: float) -> void:
 	## Stand-in for the original yVFighterSkin sheen (T_Sweat,
-	## g_cookTorranceParam); its subsurface scattering (g_f4SSS1..6) is not shown.
+	## g_cookTorranceParam) and its subsurface scattering (g_f4SSS1..6).
 	## Prototype strengths: the original constants are not decoded
 	## (AGENTS.md). Example: add_skin_response(material, 0.6)
-	# Screen-space scattering is off: with it, MSAA and glow the fight ran at
-	# 43 fps on the operator's integrated GPU (Intel Iris Xe, 1080p, 29/11/2026).
-	material.subsurf_scatter_enabled = false
+	# Scattering was off for the Iris Xe (43 fps, 29/11/2026); the target is
+	# now the M4 (06/12/2026), so the skin gets it back.
+	FullQualityLook.apply_skin(material, SKIN_SCATTER_STRENGTH)
 	material.rim_enabled = true
 	material.rim = SKIN_RIM
 	material.rim_tint = 0.6

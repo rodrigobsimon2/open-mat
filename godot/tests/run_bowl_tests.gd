@@ -13,6 +13,7 @@ func _run() -> void:
 	_test_profile()
 	_test_lift()
 	_test_picture_quality()
+	_test_full_quality_look()
 	await _test_fighters_rest_on_ramp()
 	print("Godot bowl tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -108,6 +109,38 @@ func _test_lift() -> void:
 		is_equal_approx(BowlGeometry.lift_for(on_ramp), BowlGeometry.floor_height(Vector2(x, 0.0))),
 		"lift follows the highest floor under any sphere"
 	)
+
+
+func _test_full_quality_look() -> void:
+	## M4 target (operator 06/12/2026): Forward+, SSAO/SSIL, soft key, skin scattering.
+	_expect(str(ProjectSettings.get_setting("rendering/renderer/rendering_method")) == "forward_plus", "Forward+ renderer")
+	var environment: Environment = Environment.new()
+	FullQualityLook.apply_environment(environment)
+	_expect(environment.ssao_enabled and environment.ssil_enabled, "contact occlusion and bounce light on")
+	var arena: Node3D = Node3D.new()
+	var world: WorldEnvironment = WorldEnvironment.new()
+	world.environment = Environment.new()
+	var key: SpotLight3D = SpotLight3D.new()
+	key.shadow_enabled = true
+	var fill: OmniLight3D = OmniLight3D.new()
+	var sun: DirectionalLight3D = DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	for node: Node in [world, key, fill, sun]:
+		arena.add_child(node)
+	FullQualityLook.apply(arena)
+	_expect(world.environment.ssao_enabled, "the venue's environment gets the look")
+	_expect(key.light_size > 0.0 and is_equal_approx(key.shadow_blur, FullQualityLook.KEY_SHADOW_BLUR), "the key casts a soft shadow from a light of real size")
+	_expect(sun.light_angular_distance > 0.0, "a sun key gets an angular size")
+	_expect(fill.light_size == 0.0, "shadowless fills are left alone")
+	arena.free()
+	var skin: StandardMaterial3D = StandardMaterial3D.new()
+	FighterRig.add_skin_response(skin, 0.6)
+	_expect(skin.subsurf_scatter_enabled and skin.subsurf_scatter_skin_mode, "skin scatters light")
+	var venue_parent: Node3D = Node3D.new()
+	EventVenue.install(venue_parent, BoutRules.named("ufc_bjj"))
+	var lit: Array[Node] = venue_parent.find_children("*", "WorldEnvironment", true, false)
+	_expect(not lit.is_empty() and (lit[0] as WorldEnvironment).environment.ssao_enabled, "every arena gets the look when installed")
+	venue_parent.free()
 
 
 func _test_fighters_rest_on_ramp() -> void:

@@ -16,6 +16,11 @@ const CAF_SKIN_ROUGHNESS: float = 0.6
 const ROOT: String = "res://assets/caf/characters/"
 const SKIN_TONE: Color = Color(0.76, 0.57, 0.45)
 const HAIR_COLOR: Color = Color(0.11, 0.08, 0.06)
+const HAIR_ROUGHNESS: float = 0.6
+const HAIR_ANISOTROPY: float = 0.6
+## Lycra: 0.55 left shapeless shiny blotches on the black rash guard
+## (analysis/graphics_gap item 5).
+const RASH_GUARD_ROUGHNESS: float = 0.7
 ## Hair: the record hair colour over the original strands (th0/<item>/had.dds); the
 ## "ha_t" cards are cut out by the texture alpha.
 const HAIR_ALPHA_CUT: float = 0.35
@@ -217,7 +222,10 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 	match kind:
 		"ha", "be", "mu":
 			material.albedo_color = colors.get("hair", HAIR_COLOR)
-			material.roughness = 0.85
+			# Strand sheen along the hair (analysis/graphics_gap item 6; M4, 06/12/2026).
+			material.roughness = HAIR_ROUGHNESS
+			material.anisotropy_enabled = true
+			material.anisotropy = HAIR_ANISOTROPY
 			if kind == "ha" and colors.get("hair_texture") is Texture2D:
 				material.albedo_texture = colors["hair_texture"]
 				if part == "ha_t":
@@ -225,7 +233,7 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 					material.alpha_scissor_threshold = HAIR_ALPHA_CUT
 					material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"rg", "rn":
-			material.roughness = 0.55
+			material.roughness = RASH_GUARD_ROUGHNESS
 			var kit: Texture2D = CafRashKits.texture(String(colors.get("rashguard_kit", ""))) if kind == "rg" else null
 			if kit != null:
 				_wear_kit(material, kit)
