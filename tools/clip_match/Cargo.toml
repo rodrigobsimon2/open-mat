@@ -1,0 +1,14 @@
+[package]
+name = "clip_match"
+version = "0.1.0"
+edition = "2021"
+description = "Identify which original clip and frame each captured ragdoll pose comes from."
+publish = false
+
+[dependencies]
+rayon = "1.10"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1

@@ -403,6 +403,16 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `+0xf4/+0xf8/+0xfc` e os 27 corpos por quadro); para no tempo ou ao criar
   `<pasta>/stop`. O coletor antigo em Python/PowerShell
   (`tools.xenia.sample_fighters`) lê ~2 vezes por segundo.
+  **Qual clipe tocou** (Rust, `tools/clip_match`): `python3 -m
+  tools.clip_library` decodifica uma vez os 9.005 clipes de lutador
+  (`analysis/cache/clip_library.bin/.tsv`); `cargo run --release
+  --manifest-path tools/clip_match/Cargo.toml -- <captura>
+  analysis/cache/clip_library <saída>.tsv` compara cada quadro de cada
+  lutador, normal e espelhado, com todos os quadros de todos os clipes
+  (rotações locais, sem pelve e espinha; ~1 min para 10 min de captura em 12
+  núcleos). Em `stream1` 91% dos quadros ficam abaixo de 9° por osso
+  (mediana 5,7°) e metade toca espelhada; linha do tempo em
+  `analysis/motion_assets/xenia_runtime/stream1/clips_timeline.txt`.
 - **Quem joga o original é o operador**, com o DualSense; eu só leio a
   memória. Não dirigir o jogo por controle virtual (ViGEm, `pad.ps1`,
   `act.sh`): já deu errado e o operador vetou em 06/12/2026. A pausa do free

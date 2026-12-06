@@ -7,6 +7,8 @@ if command -v cargo >/dev/null 2>&1; then
     cargo test --release --quiet --manifest-path tools/rashguard_kit/Cargo.toml
     # Memory reader of the original game (logic only; the exe is Windows).
     cargo test --release --quiet --manifest-path tools/ufc_reader/Cargo.toml
+    # Captured pose -> original clip matcher.
+    cargo test --release --quiet --manifest-path tools/clip_match/Cargo.toml
 else
     echo "cargo ausente: testes de tools/rashguard_kit pulados." >&2
 fi

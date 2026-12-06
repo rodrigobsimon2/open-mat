@@ -1,0 +1,723 @@
+# stream1: clipe original de cada trecho (tools/clip_match, erro médio por osso < 9°, trechos >= 0,2 s)
+# objeto 0: 91% dos quadros reconhecidos; mediana 5.8°; espelhado 50%
+# objeto 1: 91% dos quadros reconhecidos; mediana 5.6°; espelhado 53%
+
+linha do tempo, objeto 0:
+   0.0-   0.3s AK100_00 A esp  5.4°     FALTA fora do catálogo de técnicas
+   0.4-   1.0s AK100_07 A esp  4.5°     FALTA fora do catálogo de técnicas
+   1.0-   1.5s AK100_00 A esp  4.6°     FALTA fora do catálogo de técnicas
+   1.5-   2.2s AK100_01 A esp  5.1°     FALTA fora do catálogo de técnicas
+   2.3-   3.1s AK100_00 A esp  4.7°     FALTA fora do catálogo de técnicas
+   3.2-   3.7s AM103_00 A esp  4.7°     FALTA fora do catálogo de técnicas
+   3.7-   4.1s AM103_07 A esp  4.5°     FALTA fora do catálogo de técnicas
+   4.2-   4.6s AM103_00 A esp  4.1°     FALTA fora do catálogo de técnicas
+   4.7-   5.0s AA222_00 A esp  5.2°     FALTA fora do catálogo de técnicas
+   5.0-   5.5s CD000_00 A esp  5.7° par FALTA fora do catálogo de técnicas
+   5.5-   5.9s EG000_00 A esp  5.5° par FALTA fora do catálogo de técnicas
+   5.9-   6.1s EH403_02 B esp  5.5° par FALTA CLINCH_OVERUNDERHOOK_CAGE -> CLINCH_DOUBLEUNDERHOOK_CAGE (clinch_shift)
+   6.1-   7.2s EG011_00 A esp  7.8° par FALTA fora do catálogo de técnicas
+   7.7-   8.0s EH403_02 B esp  7.2°     FALTA CLINCH_OVERUNDERHOOK_CAGE -> CLINCH_DOUBLEUNDERHOOK_CAGE (clinch_shift)
+   8.1-   8.5s EG011_00 A esp  7.0° par FALTA fora do catálogo de técnicas
+   8.7-   9.1s EG650_00 A esp  4.3° par FALTA fora do catálogo de técnicas
+   9.2-   9.7s 63600_00 A esp  4.2° par FALTA CLINCH_DOUBLEUNDERHOOK_CAGE -> GROUND_OPENGUARDCLINCH (takedown)
+   9.8-  10.1s 63600_00 A esp  4.5° par FALTA CLINCH_DOUBLEUNDERHOOK_CAGE -> GROUND_OPENGUARDCLINCH (takedown)
+  10.4-  11.1s HB000_00 B esp  4.8° par nosso fora do catálogo de técnicas
+  11.1-  14.9s HB022_00 B esp  7.4° par FALTA fora do catálogo de técnicas
+  15.1-  15.6s HB000_00 B esp  4.9° par nosso fora do catálogo de técnicas
+  15.8-  16.1s HB065_01 A esp  7.1°     FALTA fora do catálogo de técnicas
+  16.1-  16.5s HB065_00 A esp  8.1°     FALTA fora do catálogo de técnicas
+  16.5-  16.7s HB065_01 A esp  4.7°     FALTA fora do catálogo de técnicas
+  16.9-  17.1s HB065_02 A esp  6.2°     FALTA fora do catálogo de técnicas
+  17.3-  17.5s HB065_00 A esp  5.9°     FALTA fora do catálogo de técnicas
+  17.6-  17.8s HB065_01 A esp  5.2°     FALTA fora do catálogo de técnicas
+  18.1-  18.3s HB224_10 A esp  6.1°     nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+  18.3-  18.9s HB224_00 B esp  3.8° par nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+  18.9-  19.3s HB224_00 B esp  2.5° par nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+  19.5-  19.7s DA000_00 A esp  2.4°     FALTA fora do catálogo de técnicas
+  19.8-  20.4s DA201_00 A esp  3.7°     FALTA fora do catálogo de técnicas
+  20.5-  21.6s AM103_00 A esp  3.9°     FALTA fora do catálogo de técnicas
+  21.7-  21.9s AA222_00 A esp  5.2°     FALTA fora do catálogo de técnicas
+  22.0-  22.6s CD000_00 A esp  5.9° par FALTA fora do catálogo de técnicas
+  22.6-  22.9s CD022_00 A esp  8.4°     FALTA fora do catálogo de técnicas
+  24.4-  24.8s CD624_00 A esp  6.4° par FALTA fora do catálogo de técnicas
+  24.8-  25.7s 11604_00 A esp  4.8° par nosso CLINCH_D_UNDER -> GROUND_OPENGUARDCLINCH (takedown)
+  26.0-  27.8s HB000_00 B esp  5.4° par nosso fora do catálogo de técnicas
+  27.9-  28.1s HB260_10 A esp  7.0°     nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+  28.2-  28.7s HB260_00 A esp  4.8° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+  29.6-  31.9s LK000_00 A esp  7.1° par nosso fora do catálogo de técnicas
+  32.8-  33.0s LK000_02 A esp  8.1°     nosso fora do catálogo de técnicas
+  33.5-  34.5s LK031_00 A esp  5.3° par nosso SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B -> GROUND_HALFGUARD (submission_linear)
+  34.8-  35.2s HD000_01 B      5.3° par nosso fora do catálogo de técnicas
+  35.4-  65.6s HD000_01 B      5.7° par nosso fora do catálogo de técnicas
+  65.6-  65.8s HA206_02 A esp  5.5°     nosso GROUND_OPENGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+  65.9-  66.3s HD000_01 B      5.5° par nosso fora do catálogo de técnicas
+  66.4-  66.7s HD223_10 A      6.8°     nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+  66.8-  67.2s HD223_00 B      6.0° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+  67.2-  67.4s HD223_02 B      6.5°     nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+  68.2-  68.8s HD223_00 B      6.1° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+  68.9-  69.1s HG000_02 A      5.1°     nosso fora do catálogo de técnicas
+  69.1- 103.7s HG000_01 A      6.6° par nosso fora do catálogo de técnicas
+ 104.1- 104.4s HG201_10 A      6.3°     nosso GROUND_SIDECTRL -> GROUND_MOUNTCLINCH (posture_change)
+ 104.4- 104.8s HG201_00 A      3.9° par nosso GROUND_SIDECTRL -> GROUND_MOUNTCLINCH (posture_change)
+ 104.8- 105.5s HG201_00 A      4.7° par nosso GROUND_SIDECTRL -> GROUND_MOUNTCLINCH (posture_change)
+ 106.1- 106.6s HK000_00 A      7.5° par nosso parado em GROUND_MOUNTCLINCH
+ 106.7- 107.2s HK000_00 A      8.2° par nosso parado em GROUND_MOUNTCLINCH
+ 107.4- 107.6s HE222_02 A      7.7°     nosso GROUND_HALFGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 107.6- 109.2s HK000_00 A      7.7° par nosso parado em GROUND_MOUNTCLINCH
+ 109.4- 109.6s HE222_02 A      7.8°     nosso GROUND_HALFGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 109.6- 111.2s HK000_00 A      7.6° par nosso parado em GROUND_MOUNTCLINCH
+ 111.4- 111.6s HE222_02 A      7.8°     nosso GROUND_HALFGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 111.6- 113.2s HK000_00 A      7.6° par nosso parado em GROUND_MOUNTCLINCH
+ 113.4- 144.8s HE222_02 A      8.5°     nosso GROUND_HALFGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 144.8- 145.5s HK000_00 A      7.2° par nosso parado em GROUND_MOUNTCLINCH
+ 145.8- 147.5s HK250_00 A      5.0° par nosso GROUND_MOUNTCLINCH -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 148.4- 150.1s LD000_00 A      6.0° par nosso fora do catálogo de técnicas
+ 150.2- 150.4s LL060_00 A      7.5°     nosso SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 150.4- 150.6s LD000_00 A      8.4°     nosso fora do catálogo de técnicas
+ 151.4- 152.1s LD000_02 A      6.3°     nosso fora do catálogo de técnicas
+ 152.1- 154.4s LD031_00 A      5.4° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 154.4- 169.7s HT224_00 A esp  4.8°     nosso GROUND_BACKSIDECTRL -> GROUND_SIDECTRL (ground_transition)
+ 170.6- 171.6s HG224_00 B esp  5.0° par nosso GROUND_SIDECTRL -> GROUND_BUTTERFLYGUARDCLINCH (posture_change)
+ 171.8- 181.9s HV000_00 B esp  7.0° par nosso parado em GROUND_BUTTERFLYGUARDCLINCH
+ 182.0- 182.2s HV260_10 A esp  8.1°     nosso GROUND_BUTTERFLYGUARDCLINCH -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 182.2- 183.4s HV260_00 A esp  4.2° par nosso GROUND_BUTTERFLYGUARDCLINCH -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 183.5- 183.7s HW260_00 A esp  6.2°     nosso GROUND_RUBBERGUARDCLINCH -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 184.1- 185.4s LF000_00 A esp  4.6°     nosso fora do catálogo de técnicas
+ 185.5- 186.8s LF000_00 A esp  5.6°     nosso fora do catálogo de técnicas
+ 186.8- 187.1s HA266_00 A      7.5°     nosso GROUND_OPENGUARD -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 187.3- 187.4s LF000_02 A esp  8.7°     nosso fora do catálogo de técnicas
+ 187.7- 188.1s LF000_02 A esp  7.7°     nosso fora do catálogo de técnicas
+ 188.2- 190.3s LF032_00 A esp  5.5° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> GROUND_OPENGUARD (submission_linear)
+ 190.5- 191.4s LF032_00 A esp  4.2° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> GROUND_OPENGUARD (submission_linear)
+ 191.7- 214.9s HA000_01 B esp  4.2° par nosso fora do catálogo de técnicas
+ 215.1- 215.6s HA220_00 B esp  3.8° par nosso GROUND_OPENGUARD -> GROUND_OPENGUARDCLINCH (posture_change)
+ 215.7- 216.0s HA220_00 B esp  5.4° par nosso GROUND_OPENGUARD -> GROUND_OPENGUARDCLINCH (posture_change)
+ 216.4- 228.2s HB000_00 B      5.4° par nosso fora do catálogo de técnicas
+ 228.5- 229.0s HB260_00 A      5.2° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+ 229.9- 232.1s LK000_00 A      7.0° par nosso fora do catálogo de técnicas
+ 233.1- 233.6s LK000_02 A      7.8°     nosso fora do catálogo de técnicas
+ 233.7- 234.7s LK031_00 A      5.2° par nosso SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B -> GROUND_HALFGUARD (submission_linear)
+ 235.0- 235.4s HD000_01 B esp  5.3° par nosso fora do catálogo de técnicas
+ 235.6- 235.9s HD000_01 B esp  5.7° par nosso fora do catálogo de técnicas
+ 236.2- 254.1s HD000_01 B esp  5.2° par nosso fora do catálogo de técnicas
+ 254.3- 254.8s HD000_01 B esp  5.4° par nosso fora do catálogo de técnicas
+ 255.3- 256.5s HD220_00 B esp  4.6° par nosso GROUND_HALFGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+ 256.7- 274.9s HE000_00 B esp  5.8° par nosso parado em GROUND_HALFGUARDCLINCH
+ 275.4- 276.3s HE222_00 B esp  5.4° par nosso GROUND_HALFGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 276.4- 283.0s HB000_00 B esp  4.9° par nosso fora do catálogo de técnicas
+ 283.3- 284.6s HB261_00 A esp  4.9° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 285.4- 286.9s LF000_00 A esp  5.0° par nosso fora do catálogo de técnicas
+ 286.9- 287.1s LF000_02 A esp  7.0°     nosso fora do catálogo de técnicas
+ 287.1- 287.9s LF060_00 A esp  5.4° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 288.3- 292.6s LF060_00 A esp  7.5° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 292.7- 293.0s LH000_00 A esp  8.3° par nosso fora do catálogo de técnicas
+ 297.4- 298.0s LH032_00 A esp  7.7°     nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 298.0- 299.3s LH032_00 A esp  4.8° par nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 314.5- 315.3s HG000_01 B      7.7° par nosso fora do catálogo de técnicas
+ 315.4- 315.6s 14101_00 B      8.3°     nosso CLINCH_BODYLOCK -> GROUND_SIDECTRL (takedown)
+ 315.8- 315.9s HG000_00 B      7.4°     nosso fora do catálogo de técnicas
+ 316.4- 317.5s HG221_00 B      5.2° par nosso GROUND_SIDECTRL -> GROUND_HALFGUARDCLINCH (posture_change)
+ 317.7- 319.0s HE000_00 B      6.3° par nosso parado em GROUND_HALFGUARDCLINCH
+ 319.3- 319.7s HE223_00 B      6.6° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 319.8- 320.5s HE223_00 B      5.8° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 320.7- 321.0s HV000_00 B      7.3° par nosso parado em GROUND_BUTTERFLYGUARDCLINCH
+ 321.5- 321.7s HV223_00 B      4.7°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 321.9- 322.1s HV223_00 B      2.4°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 322.5- 323.1s DA201_00 A esp  3.6°     FALTA fora do catálogo de técnicas
+ 323.1- 337.7s DB221_00 A esp  3.1°     FALTA fora do catálogo de técnicas
+ 337.8- 339.3s AM103_00 A esp  3.8°     FALTA fora do catálogo de técnicas
+ 339.3- 339.6s AA350_00 A esp  4.5°     FALTA fora do catálogo de técnicas
+ 339.9- 340.1s AA350_00 A      3.6°     FALTA fora do catálogo de técnicas
+ 340.3- 340.5s AA350_00 A esp  3.9°     FALTA fora do catálogo de técnicas
+ 340.7- 341.0s AA350_00 A      3.4°     FALTA fora do catálogo de técnicas
+ 341.1- 341.5s AJ010_00 A esp  3.9° par FALTA fora do catálogo de técnicas
+ 341.6- 341.8s AA350_00 A esp  4.2°     FALTA fora do catálogo de técnicas
+ 342.0- 342.3s AA350_00 A      3.4°     FALTA fora do catálogo de técnicas
+ 342.3- 357.8s JB102_01 A      2.6°     FALTA fora do catálogo de técnicas
+ 357.9- 358.3s AJ010_00 A esp  3.8° par FALTA fora do catálogo de técnicas
+ 358.3- 358.6s AA202_00 A esp  6.1°     FALTA fora do catálogo de técnicas
+ 358.6- 359.4s CD000_00 A esp  5.8° par FALTA fora do catálogo de técnicas
+ 359.4- 359.6s CE512_00 B esp  6.4°     nosso CLINCH_OVERUNDER -> CLINCH_D_UNDER (clinch_shift)
+ 359.7- 360.4s FD003_00 A esp  7.4°     FALTA fora do catálogo de técnicas
+ 360.8- 361.0s CD510_00 A esp  6.6°     nosso CLINCH_D_UNDER -> CLINCH_OVERUNDER (clinch_shift)
+ 361.0- 361.2s CE512_00 B esp  6.5°     nosso CLINCH_OVERUNDER -> CLINCH_D_UNDER (clinch_shift)
+ 361.3- 361.4s FD003_00 A esp  6.7°     FALTA fora do catálogo de técnicas
+ 361.7- 362.0s FD003_00 A esp  7.2°     FALTA fora do catálogo de técnicas
+ 362.1- 362.2s 11663_00 A      7.5°     FALTA CLINCH_D_UNDER -> CLINCH_D_UNDER (clinch_shift)
+ 362.3- 362.5s CD010_00 A esp  7.2°     nosso fora do catálogo de técnicas
+ 362.6- 362.9s CE512_00 B esp  6.5°     nosso CLINCH_OVERUNDER -> CLINCH_D_UNDER (clinch_shift)
+ 363.0- 363.3s FD003_00 A esp  7.1°     FALTA fora do catálogo de técnicas
+ 364.1- 364.5s CD210_01 A esp  5.9°     FALTA fora do catálogo de técnicas
+ 364.8- 364.9s CD000_10 A esp  7.1°     FALTA fora do catálogo de técnicas
+ 365.1- 365.3s CD502_10 A esp  5.5°     nosso CLINCH_D_UNDER -> CLINCH_BACK (clinch_shift)
+ 365.3- 366.6s CD502_00 A esp  4.7° par nosso CLINCH_D_UNDER -> CLINCH_BACK (clinch_shift)
+ 366.8- 369.2s CH010_00 A esp  5.0° par nosso parado em CLINCH_BACK
+ 369.4- 369.7s CH600_00 A esp  5.4° par FALTA fora do catálogo de técnicas
+ 369.9- 370.1s 13102_00 A esp  7.7° par nosso CLINCH_BACK -> GROUND_SIDECTRL (takedown)
+ 370.6- 371.4s 13102_00 A esp  4.9° par nosso CLINCH_BACK -> GROUND_SIDECTRL (takedown)
+ 371.7- 372.6s HG000_01 A esp  5.9°     nosso fora do catálogo de técnicas
+ 372.7- 372.9s HG204_10 A esp  7.7°     FALTA fora do catálogo de técnicas
+ 372.9- 373.5s HG204_00 A esp  6.6° par FALTA fora do catálogo de técnicas
+ 373.9- 374.6s AM103_04 A esp  4.5°     FALTA fora do catálogo de técnicas
+ 374.9- 375.6s AM103_00 A esp  4.6°     FALTA fora do catálogo de técnicas
+ 375.6- 376.0s AM103_01 A esp  5.3°     FALTA fora do catálogo de técnicas
+ 376.3- 376.7s DB210_00 A esp  5.9° par FALTA fora do catálogo de técnicas
+ 377.7- 378.1s HA207_00 A esp  5.6° par nosso GROUND_OPENGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+ 378.3- 378.6s HA206_00 A      5.6°     nosso GROUND_OPENGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+ 378.8- 388.6s HE000_00 A      4.9° par nosso parado em GROUND_HALFGUARDCLINCH
+ 388.9- 389.7s HE200_00 A      4.8° par nosso GROUND_HALFGUARDCLINCH -> GROUND_HALFGUARD (posture_change)
+ 390.1- 390.3s HD201_10 A      4.8°     nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+ 390.3- 390.8s HD201_00 A      5.9° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+ 390.8- 391.0s HD201_00 A      6.3° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+ 391.1- 391.5s HD201_00 A      4.3° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+ 391.7- 392.0s HG000_01 A      6.2°     nosso fora do catálogo de técnicas
+ 392.1- 392.3s HG200_10 A      6.3°     nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 392.3- 393.2s HG200_00 A      4.6° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 393.4- 395.4s HQ000_01 A      6.6° par nosso fora do catálogo de técnicas
+ 395.4- 395.7s HQ250_10 A      5.0°     nosso GROUND_NORTHSOUTHNORMAL -> SUBMIT_LINEAR_NORTHSOUTHCHOKE (submission_linear)
+ 395.8- 396.7s HQ250_00 A      5.2° par nosso GROUND_NORTHSOUTHNORMAL -> SUBMIT_LINEAR_NORTHSOUTHCHOKE (submission_linear)
+ 396.8- 398.7s LN000_00 A      7.2° par nosso fora do catálogo de técnicas
+ 398.9- 399.2s LN000_00 A      8.2°     nosso fora do catálogo de técnicas
+ 399.9- 400.6s LN000_02 A      6.7°     nosso fora do catálogo de técnicas
+ 400.7- 400.9s LN031_00 A      6.9° par nosso SUBMIT_LINEAR_NORTHSOUTHCHOKE -> GROUND_SIDECTRL (submission_linear)
+ 401.1- 402.0s LN031_00 A      4.9° par nosso SUBMIT_LINEAR_NORTHSOUTHCHOKE -> GROUND_SIDECTRL (submission_linear)
+ 403.0- 404.1s HG221_00 B      5.3° par nosso GROUND_SIDECTRL -> GROUND_HALFGUARDCLINCH (posture_change)
+ 404.3- 405.4s HE000_00 B      6.1° par nosso parado em GROUND_HALFGUARDCLINCH
+ 405.8- 406.1s HE223_00 B      6.6° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 406.2- 406.9s HE223_00 B      5.8° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 407.0- 407.2s HV223_10 A      5.5°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 408.0- 408.1s HV223_00 B      2.4°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 408.5- 410.8s DA010_06 A esp  2.6°     FALTA fora do catálogo de técnicas
+ 410.9- 411.9s DA010_00 A esp  3.7°     FALTA fora do catálogo de técnicas
+ 412.0- 412.5s DA000_00 A esp  2.8°     FALTA fora do catálogo de técnicas
+ 412.5- 413.1s DA201_00 A esp  3.8°     FALTA fora do catálogo de técnicas
+ 413.1- 413.3s DB221_00 A esp  3.2°     FALTA fora do catálogo de técnicas
+ 413.6- 413.8s JB102_01 A      2.3°     FALTA fora do catálogo de técnicas
+ 413.9- 414.7s AM103_07 A esp  4.5°     FALTA fora do catálogo de técnicas
+ 414.7- 415.1s AM103_00 A esp  3.9°     FALTA fora do catálogo de técnicas
+ 415.9- 416.0s AM503_01 A esp  4.8°     FALTA fora do catálogo de técnicas
+ 416.1- 416.4s AA222_00 A esp  7.2°     FALTA fora do catálogo de técnicas
+ 416.4- 417.0s CD000_00 A esp  5.7° par FALTA fora do catálogo de técnicas
+ 419.3- 428.2s CD022_00 A esp  8.6°     FALTA fora do catálogo de técnicas
+ 428.5- 428.9s FD003_00 A esp  8.0°     FALTA fora do catálogo de técnicas
+ 428.9- 429.3s CD010_00 A esp  7.1°     nosso fora do catálogo de técnicas
+ 429.5- 430.3s CD210_01 A esp  6.7°     FALTA fora do catálogo de técnicas
+ 430.4- 430.6s FD003_00 A esp  7.3°     FALTA fora do catálogo de técnicas
+ 430.6- 431.1s CD010_00 A esp  7.4°     nosso fora do catálogo de técnicas
+ 431.1- 431.5s CE512_00 B esp  6.5°     nosso CLINCH_OVERUNDER -> CLINCH_D_UNDER (clinch_shift)
+ 431.7- 432.0s CD022_00 A esp  8.3° par FALTA fora do catálogo de técnicas
+ 432.7- 432.9s AA150_00 A esp  5.4°     FALTA fora do catálogo de técnicas
+ 433.0- 433.4s FC100_00 A esp  5.9° par FALTA fora do catálogo de técnicas
+ 434.2- 434.9s FC114_00 A esp  7.2° par FALTA fora do catálogo de técnicas
+ 435.0- 435.2s FC114_00 A esp  7.2° par FALTA fora do catálogo de técnicas
+ 435.9- 436.1s HG010_04 A      8.0° par FALTA fora do catálogo de técnicas
+ 437.6- 439.1s HG010_01 A      4.5° par FALTA fora do catálogo de técnicas
+ 439.1- 439.7s 31020_00 A      6.0°     FALTA fora do catálogo de técnicas
+ 439.7- 440.3s HG010_01 A      4.6° par FALTA fora do catálogo de técnicas
+ 440.4- 440.6s HG200_10 A      7.1°     nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 440.6- 441.0s HG200_00 A      4.9° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 441.1- 441.6s HG200_00 A      4.3° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 441.8- 442.0s HQ203_10 A      4.4°     nosso GROUND_NORTHSOUTHNORMAL -> GROUND_MOUNTCLINCH (posture_change)
+ 442.0- 442.4s HQ203_00 A      5.4° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_MOUNTCLINCH (posture_change)
+ 442.5- 444.0s HQ203_00 A      5.0° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_MOUNTCLINCH (posture_change)
+ 444.0- 444.2s HE222_02 A      8.6°     nosso GROUND_HALFGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 444.3- 444.5s HK000_00 A      8.4° par nosso parado em GROUND_MOUNTCLINCH
+ 444.6- 445.1s HK000_00 A      7.6° par nosso parado em GROUND_MOUNTCLINCH
+ 445.5- 447.1s HK250_00 A      4.7° par nosso GROUND_MOUNTCLINCH -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 447.5- 447.8s HJ251_00 A      6.5°     nosso GROUND_MOUNT -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 448.0- 449.8s LD000_00 A      5.9° par nosso fora do catálogo de técnicas
+ 449.8- 450.0s LL060_00 A      7.5°     nosso SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 450.1- 450.3s LD000_00 A      8.4°     nosso fora do catálogo de técnicas
+ 451.0- 451.7s LD000_02 A      6.5°     nosso fora do catálogo de técnicas
+ 451.8- 454.1s LD031_00 A      5.4° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 454.1- 454.3s HT224_00 A esp  4.8°     nosso GROUND_BACKSIDECTRL -> GROUND_SIDECTRL (ground_transition)
+ 455.8- 456.6s HG000_01 B esp  7.6° par nosso fora do catálogo de técnicas
+ 456.6- 456.8s 14101_00 B esp  8.6°     nosso CLINCH_BODYLOCK -> GROUND_SIDECTRL (takedown)
+ 456.9- 457.2s HG000_00 B esp  7.8°     nosso fora do catálogo de técnicas
+ 457.5- 457.7s HG000_01 B esp  8.2° par nosso fora do catálogo de técnicas
+ 458.9- 464.7s HG000_01 B esp  7.6° par nosso fora do catálogo de técnicas
+ 465.0- 465.4s HG225_00 B esp  6.4° par nosso GROUND_SIDECTRL -> GROUND_SIDECTRL (ground_transition)
+ 465.7- 466.5s HG225_00 B esp  6.3° par nosso GROUND_SIDECTRL -> GROUND_SIDECTRL (ground_transition)
+ 466.7- 467.7s HG000_01 A esp  5.8°     nosso fora do catálogo de técnicas
+ 468.0- 468.2s HG070_02 A esp  7.2°     FALTA fora do catálogo de técnicas
+ 468.3- 468.6s HG070_00 A esp  8.0°     FALTA fora do catálogo de técnicas
+ 468.6- 468.8s HG070_01 A esp  7.1°     FALTA fora do catálogo de técnicas
+ 469.0- 469.1s HG200_10 A esp  6.1°     nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 469.2- 469.6s HG200_00 A esp  5.1° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 469.6- 470.1s HG200_00 A esp  4.2° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 470.6- 471.6s HQ200_00 A esp  4.6° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 471.6- 472.1s HQ200_00 A esp  4.5° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 472.4- 474.7s HG000_01 A      5.9° par nosso fora do catálogo de técnicas
+ 475.1- 477.7s HG250_00 A      5.3° par nosso GROUND_SIDECTRL -> SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A (submission_linear)
+ 477.9- 478.6s LL000_00 A      8.1° par nosso fora do catálogo de técnicas
+ 479.0- 480.3s LL060_00 A      5.2° par nosso SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 480.4- 482.2s LD000_00 A      6.0° par nosso fora do catálogo de técnicas
+ 482.2- 482.5s LL060_00 A      7.7°     nosso SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 483.2- 484.2s LD000_00 A      7.3° par nosso fora do catálogo de técnicas
+ 484.4- 485.6s LD000_00 A      7.0° par nosso fora do catálogo de técnicas
+ 485.9- 486.2s LD000_02 A      8.8°     nosso fora do catálogo de técnicas
+ 486.3- 487.9s LD000_02 A      7.7°     nosso fora do catálogo de técnicas
+ 488.5- 490.2s LD000_00 A      6.9° par nosso fora do catálogo de técnicas
+ 490.4- 491.4s LD000_00 A      5.9° par nosso fora do catálogo de técnicas
+ 491.4- 493.5s LD031_00 A      5.4° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 493.5- 493.7s HG080_01 A esp  4.0°     FALTA fora do catálogo de técnicas
+ 493.8- 494.8s HG223_00 B esp  5.0° par nosso GROUND_SIDECTRL -> GROUND_OPENGUARDCLINCH (posture_change)
+ 495.0- 502.6s HB000_00 B esp  6.1° par nosso fora do catálogo de técnicas
+ 503.0- 503.8s HB000_00 B esp  4.7° par nosso fora do catálogo de técnicas
+ 504.0- 504.3s HB065_01 A esp  7.8°     FALTA fora do catálogo de técnicas
+ 504.3- 504.6s HB065_00 A esp  6.7°     FALTA fora do catálogo de técnicas
+ 504.8- 505.0s HB065_02 A esp  5.6°     FALTA fora do catálogo de técnicas
+ 505.0- 505.2s HB065_01 A esp  5.7°     FALTA fora do catálogo de técnicas
+ 505.3- 505.7s HB000_00 B esp  6.2° par nosso fora do catálogo de técnicas
+ 506.1- 506.3s HB000_00 B esp  5.1° par nosso fora do catálogo de técnicas
+ 506.4- 506.6s HB225_10 A esp  7.1°     nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 506.6- 507.0s HB225_00 B esp  5.2° par nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 507.1- 507.7s HB225_00 B esp  3.5° par nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 507.7- 509.3s DA010_02 A esp  3.0°     FALTA fora do catálogo de técnicas
+ 509.4- 510.0s DA000_00 A esp  2.8°     FALTA fora do catálogo de técnicas
+ 510.0- 510.6s DA201_00 A esp  3.8°     FALTA fora do catálogo de técnicas
+ 510.8- 511.1s AM103_00 A esp  4.4°     FALTA fora do catálogo de técnicas
+ 511.1- 511.3s AM103_07 A esp  4.6°     FALTA fora do catálogo de técnicas
+ 511.4- 511.6s AM103_06 A esp  4.2°     FALTA fora do catálogo de técnicas
+ 511.9- 512.2s AM103_01 A esp  4.4°     FALTA fora do catálogo de técnicas
+ 512.3- 512.4s AM103_02 A esp  4.7°     FALTA fora do catálogo de técnicas
+ 512.5- 513.6s AM053_00 A esp  4.0°     FALTA fora do catálogo de técnicas
+ 513.9- 514.2s AA221_00 A esp  4.7°     FALTA fora do catálogo de técnicas
+ 514.2- 514.4s AM053_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 514.5- 514.7s AA221_00 A esp  5.5°     FALTA fora do catálogo de técnicas
+ 514.8- 515.3s CB000_00 A esp  5.3° par FALTA fora do catálogo de técnicas
+ 515.5- 522.3s CB010_00 A esp  7.1° par nosso fora do catálogo de técnicas
+ 524.0- 524.2s CB800_00 A esp  7.5° par nosso CLINCH_L_SCT -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 524.3- 524.5s CB810_00 A esp  7.5°     nosso CLINCH_L_SCT -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 524.7- 524.9s LH000_00 A esp  8.6° par nosso fora do catálogo de técnicas
+ 526.7- 527.7s LH060_00 A esp  5.0° par nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 528.4- 529.1s LF000_00 A esp  5.4°     nosso fora do catálogo de técnicas
+ 529.3- 530.1s LF060_00 A esp  5.3° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 530.5- 530.7s LF060_00 A esp  7.9° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 530.8- 531.1s LH000_00 A esp  8.3° par nosso fora do catálogo de técnicas
+ 531.5- 531.7s LH000_00 A esp  8.8° par nosso fora do catálogo de técnicas
+ 532.1- 532.3s LH000_00 A esp  8.9° par nosso fora do catálogo de técnicas
+ 535.7- 536.2s LH032_00 A esp  7.7°     nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 536.3- 537.6s LH032_00 A esp  4.8° par nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 538.5- 538.8s HG080_02 A      3.8°     FALTA fora do catálogo de técnicas
+ 538.8- 539.2s HG080_00 A      5.2°     FALTA fora do catálogo de técnicas
+ 539.2- 539.4s HG080_01 A      3.6°     FALTA fora do catálogo de técnicas
+ 539.5- 540.1s HG000_01 B      6.9° par nosso fora do catálogo de técnicas
+ 540.4- 540.7s HG000_00 B      7.8°     nosso fora do catálogo de técnicas
+ 541.1- 541.3s HG000_01 B      8.3° par nosso fora do catálogo de técnicas
+ 542.4- 542.9s HG000_01 B      7.0° par nosso fora do catálogo de técnicas
+ 543.0- 543.2s HG080_01 A      3.2°     FALTA fora do catálogo de técnicas
+ 543.5- 543.8s HG000_00 B      7.8°     nosso fora do catálogo de técnicas
+ 544.6- 545.7s HG221_00 B      5.1° par nosso GROUND_SIDECTRL -> GROUND_HALFGUARDCLINCH (posture_change)
+ 545.9- 546.9s HE000_00 B      6.2° par nosso parado em GROUND_HALFGUARDCLINCH
+ 547.3- 547.6s HE223_00 B      6.6° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 547.7- 548.1s HE223_00 B      6.2° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 548.3- 548.4s HV223_10 A      8.8°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 549.2- 549.4s HV223_00 B      2.4°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 549.8- 550.5s DA010_00 A esp  3.7°     FALTA fora do catálogo de técnicas
+ 550.6- 551.1s DA010_06 A esp  2.9°     FALTA fora do catálogo de técnicas
+ 551.6- 551.8s DA000_00 A esp  2.5°     FALTA fora do catálogo de técnicas
+ 551.9- 552.5s DA201_00 A esp  3.7°     FALTA fora do catálogo de técnicas
+ 552.8- 553.1s AM103_02 A esp  4.0°     FALTA fora do catálogo de técnicas
+ 553.2- 553.4s AM103_01 A esp  3.9°     FALTA fora do catálogo de técnicas
+ 553.4- 553.6s AM103_00 A esp  4.4°     FALTA fora do catálogo de técnicas
+ 553.8- 554.0s AM103_06 A esp  4.3°     FALTA fora do catálogo de técnicas
+ 554.1- 554.6s AA221_00 A esp  5.9°     FALTA fora do catálogo de técnicas
+ 554.7- 555.3s AM103_05 A esp  3.5°     FALTA fora do catálogo de técnicas
+ 555.4- 556.0s AA222_00 A esp  4.1°     FALTA fora do catálogo de técnicas
+ 556.1- 557.0s AM103_05 A esp  4.0°     FALTA fora do catálogo de técnicas
+ 557.0- 557.2s AM103_06 A esp  4.0°     FALTA fora do catálogo de técnicas
+ 557.4- 558.1s AM103_00 A esp  4.1°     FALTA fora do catálogo de técnicas
+ 558.1- 558.5s AA111_00 A esp  4.5°     FALTA fora do catálogo de técnicas
+ 558.6- 559.1s FC100_00 A esp  5.8° par FALTA fora do catálogo de técnicas
+ 559.8- 560.5s FC114_00 A esp  7.2° par FALTA fora do catálogo de técnicas
+ 560.6- 560.8s FC114_00 A esp  6.9° par FALTA fora do catálogo de técnicas
+ 563.2- 563.7s HG200_00 A      5.5° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 564.0- 564.2s HQ010_01 A      6.7° par FALTA fora do catálogo de técnicas
+ 564.6- 565.5s HQ201_00 A      4.4° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 565.6- 566.0s HQ201_00 A      5.6° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 566.1- 566.3s HG010_03 A      5.9°     FALTA fora do catálogo de técnicas
+ 566.4- 567.2s HG010_01 A      5.1° par FALTA fora do catálogo de técnicas
+ 567.2- 567.4s HG010_04 A      6.0° par FALTA fora do catálogo de técnicas
+ 567.4- 567.6s HG200_10 A      7.3°     nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 567.6- 568.0s HG200_00 A      4.9° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 568.1- 568.5s HG200_00 A      4.3° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 569.1- 570.0s HQ201_00 A      4.4° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 570.1- 570.6s HQ201_00 A      5.2° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 570.9- 584.1s HG000_01 A      6.3° par nosso fora do catálogo de técnicas
+ 584.2- 584.5s HG250_10 A      7.8°     nosso GROUND_SIDECTRL -> SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A (submission_linear)
+ 584.5- 587.2s HG250_00 A      5.3° par nosso GROUND_SIDECTRL -> SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A (submission_linear)
+ 587.3- 589.1s LL000_00 A      7.7° par nosso fora do catálogo de técnicas
+ 589.2- 589.6s LL000_00 A      7.9° par nosso fora do catálogo de técnicas
+ 589.8- 590.4s LL000_00 A      8.6° par nosso fora do catálogo de técnicas
+ 592.7- 593.6s LL000_01 A      6.7° par nosso fora do catálogo de técnicas
+ 593.6- 597.3s LL020_00 A      5.4° par FALTA fora do catálogo de técnicas
+ 597.4- 600.0s AK013_00 A esp  3.1°     FALTA fora do catálogo de técnicas
+
+linha do tempo, objeto 1:
+   0.0-   3.0s AK012_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+   3.1-   3.4s AM050_00 A esp  3.5°     FALTA fora do catálogo de técnicas
+   5.0-   5.5s CD000_00 B esp  4.0° par FALTA fora do catálogo de técnicas
+   5.5-   5.9s EG000_00 B esp  4.8° par FALTA fora do catálogo de técnicas
+   5.9-   6.1s EH403_02 A esp  6.7° par FALTA CLINCH_OVERUNDERHOOK_CAGE -> CLINCH_DOUBLEUNDERHOOK_CAGE (clinch_shift)
+   6.2-   7.5s EG011_00 B esp  6.7° par FALTA fora do catálogo de técnicas
+   7.5-   7.7s EE401_02 A esp  6.9°     FALTA CLINCH_SINGLECOLLARTIE_CAGE -> CLINCH_OVERUNDERHOOK_CAGE (clinch_shift)
+   7.8-   7.9s 63660_00 B esp  6.9°     FALTA CLINCH_DOUBLEUNDERHOOK_CAGE -> CLINCH_DOUBLEUNDERHOOK_CAGE (clinch_shift)
+   8.0-   8.6s EG011_00 B esp  6.3° par FALTA fora do catálogo de técnicas
+   8.7-   9.0s EG650_00 B esp  6.0° par FALTA fora do catálogo de técnicas
+   9.1-  10.1s 63600_00 B esp  4.6° par FALTA CLINCH_DOUBLEUNDERHOOK_CAGE -> GROUND_OPENGUARDCLINCH (takedown)
+  10.4-  11.1s HB000_00 A esp  6.1° par nosso fora do catálogo de técnicas
+  11.1-  15.0s HB022_00 A esp  5.4° par FALTA fora do catálogo de técnicas
+  15.1-  17.4s HB000_00 A esp  6.0° par nosso fora do catálogo de técnicas
+  17.5-  17.9s HB000_00 A esp  5.9°     nosso fora do catálogo de técnicas
+  18.1-  18.3s HB000_00 A esp  5.1°     nosso fora do catálogo de técnicas
+  18.4-  19.0s HB224_00 A esp  4.6° par nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+  19.3-  19.5s AC060_00 A esp  3.8°     FALTA fora do catálogo de técnicas
+  19.5-  19.7s AC001_00 A esp  3.3°     FALTA fora do catálogo de técnicas
+  20.1-  20.3s AM050_00 A esp  3.5°     FALTA fora do catálogo de técnicas
+  22.0-  22.5s CD000_00 B esp  3.8° par FALTA fora do catálogo de técnicas
+  23.0-  23.2s CD022_00 B esp  8.7°     FALTA fora do catálogo de técnicas
+  23.9-  24.3s CD022_00 B esp  5.6°     FALTA fora do catálogo de técnicas
+  24.4-  24.7s CD624_00 B esp  4.3° par FALTA fora do catálogo de técnicas
+  24.8-  25.7s 11604_00 B esp  4.9° par nosso CLINCH_D_UNDER -> GROUND_OPENGUARDCLINCH (takedown)
+  26.0-  28.1s HB000_00 A esp  5.9° par nosso fora do catálogo de técnicas
+  28.2-  28.5s HB260_00 B esp  4.6° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+  28.7-  28.9s HB260_00 B esp  7.1° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+  29.6-  31.7s LK000_00 B esp  5.6° par nosso fora do catálogo de técnicas
+  31.8-  32.0s 63132_00 A esp  7.4°     FALTA CLINCH_SINGLELEG_CAGE -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+  33.2-  33.5s LK000_02 B esp  8.5°     nosso fora do catálogo de técnicas
+  33.8-  34.5s LK031_00 B esp  4.7° par nosso SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B -> GROUND_HALFGUARD (submission_linear)
+  34.7-  66.5s HD000_01 A      4.9° par nosso fora do catálogo de técnicas
+  66.8-  67.9s HD223_00 A      5.9° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+  68.2-  68.4s HD223_00 A      7.2° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+  68.7-  69.0s HG000_00 B      5.7°     nosso fora do catálogo de técnicas
+  70.5-  71.3s HG000_01 B      7.8° par nosso fora do catálogo de técnicas
+  71.7- 103.5s HG205_01 B      8.7°     nosso GROUND_SIDECTRL -> GROUND_MOUNTCLINCH (posture_change)
+ 104.4- 104.8s HG201_00 B      5.0° par nosso GROUND_SIDECTRL -> GROUND_MOUNTCLINCH (posture_change)
+ 104.8- 105.4s HG201_00 B      5.6° par nosso GROUND_SIDECTRL -> GROUND_MOUNTCLINCH (posture_change)
+ 105.8- 106.0s HK000_00 B      8.1°     nosso parado em GROUND_MOUNTCLINCH
+ 106.1- 106.9s HK000_00 B      7.7° par nosso parado em GROUND_MOUNTCLINCH
+ 106.9- 107.1s HL350_00 B      7.7°     FALTA fora do catálogo de técnicas
+ 107.4- 107.5s HK460_00 A      7.3°     FALTA fora do catálogo de técnicas
+ 107.6- 108.0s HK000_00 B      7.9° par nosso parado em GROUND_MOUNTCLINCH
+ 108.1- 108.9s HK000_00 B      7.8° par nosso parado em GROUND_MOUNTCLINCH
+ 109.1- 109.3s HV203_02 A      7.4°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_SIDECTRL (posture_change)
+ 109.3- 109.5s HK460_00 A      7.3°     FALTA fora do catálogo de técnicas
+ 109.5- 110.0s HK000_00 B      7.9° par nosso parado em GROUND_MOUNTCLINCH
+ 110.1- 110.9s HK000_00 B      7.7° par nosso parado em GROUND_MOUNTCLINCH
+ 110.9- 111.1s HL350_00 B      7.6°     FALTA fora do catálogo de técnicas
+ 111.5- 112.0s HK000_00 B      7.9° par nosso parado em GROUND_MOUNTCLINCH
+ 112.1- 112.9s HK000_00 B      7.8° par nosso parado em GROUND_MOUNTCLINCH
+ 112.9- 113.1s HL350_00 B      7.6°     FALTA fora do catálogo de técnicas
+ 113.3- 144.7s HK460_00 A      7.3°     FALTA fora do catálogo de técnicas
+ 144.8- 145.2s HK000_00 B      7.9° par nosso parado em GROUND_MOUNTCLINCH
+ 145.3- 145.8s HK000_00 B      8.3° par nosso parado em GROUND_MOUNTCLINCH
+ 145.8- 146.8s HK250_00 B      3.2° par nosso GROUND_MOUNTCLINCH -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 148.3- 150.1s LD000_00 B      6.5° par nosso fora do catálogo de técnicas
+ 152.2- 152.4s LD031_00 B      7.6° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 152.5- 154.4s LD031_00 B      5.0° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 154.5- 169.7s HG224_01 A esp  5.6°     nosso GROUND_SIDECTRL -> GROUND_BUTTERFLYGUARDCLINCH (posture_change)
+ 169.7- 170.4s HG000_01 A esp  6.2°     nosso fora do catálogo de técnicas
+ 170.5- 170.6s HG000_00 A esp  7.2°     nosso fora do catálogo de técnicas
+ 170.7- 171.6s HG224_00 A esp  4.8° par nosso GROUND_SIDECTRL -> GROUND_BUTTERFLYGUARDCLINCH (posture_change)
+ 171.8- 182.2s HV000_00 A esp  5.5° par nosso parado em GROUND_BUTTERFLYGUARDCLINCH
+ 182.3- 183.4s HV260_00 B esp  4.2° par nosso GROUND_BUTTERFLYGUARDCLINCH -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 183.9- 184.3s DB262_00 B esp  7.2°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 184.3- 184.7s DB262_01 B      8.2°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 185.0- 185.3s DB262_01 B      8.4°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 185.3- 185.6s DB262_00 B esp  6.8°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 185.7- 187.6s DB262_01 B      7.4°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 188.2- 188.8s LF032_00 B esp  7.5° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> GROUND_OPENGUARD (submission_linear)
+ 189.8- 191.4s LF032_00 B esp  5.5° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> GROUND_OPENGUARD (submission_linear)
+ 191.7- 215.0s HA000_01 A esp  4.2° par nosso fora do catálogo de técnicas
+ 215.2- 215.7s HA220_00 A esp  5.0° par nosso GROUND_OPENGUARD -> GROUND_OPENGUARDCLINCH (posture_change)
+ 215.9- 216.2s HA220_00 A esp  4.3° par nosso GROUND_OPENGUARD -> GROUND_OPENGUARDCLINCH (posture_change)
+ 216.3- 228.5s HB000_00 A      6.8° par nosso fora do catálogo de técnicas
+ 228.5- 228.8s HB260_00 B      4.9° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+ 229.0- 229.2s HB260_00 B      7.0° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+ 229.9- 232.0s LK000_00 B      5.6° par nosso fora do catálogo de técnicas
+ 232.1- 232.3s 63132_00 A      7.9°     FALTA CLINCH_SINGLELEG_CAGE -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+ 233.9- 234.7s LK031_00 B      4.7° par nosso SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B -> GROUND_HALFGUARD (submission_linear)
+ 234.9- 253.9s HD000_01 A esp  4.6° par nosso fora do catálogo de técnicas
+ 254.2- 255.2s HD000_01 A esp  4.9° par nosso fora do catálogo de técnicas
+ 255.3- 256.5s HD220_00 A esp  3.9° par nosso GROUND_HALFGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+ 256.7- 275.2s HE000_00 A esp  4.7° par nosso parado em GROUND_HALFGUARDCLINCH
+ 275.2- 276.2s HE222_00 A esp  4.9° par nosso GROUND_HALFGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 276.4- 283.3s HB000_00 A esp  6.7° par nosso fora do catálogo de técnicas
+ 283.4- 284.7s HB261_00 B esp  6.0° par nosso GROUND_OPENGUARDCLINCH -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 285.3- 285.6s DB262_00 B esp  7.0°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 285.6- 286.1s DB262_01 B      8.3°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 286.1- 286.4s LF000_00 B esp  8.2° par nosso fora do catálogo de técnicas
+ 286.5- 286.7s DB262_01 B      7.6°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 286.8- 287.0s DB262_01 B      6.8°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 287.1- 292.6s LF060_00 B esp  7.4° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 292.8- 293.0s LH000_00 B esp  5.1° par nosso fora do catálogo de técnicas
+ 293.1- 293.3s LH000_00 B esp  7.0°     nosso fora do catálogo de técnicas
+ 293.4- 294.3s LH000_00 B esp  6.4°     nosso fora do catálogo de técnicas
+ 294.9- 295.5s LH032_00 B esp  8.2°     nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 295.5- 295.9s LH000_02 B esp  7.2°     nosso fora do catálogo de técnicas
+ 296.0- 296.3s LH000_02 B esp  6.6°     nosso fora do catálogo de técnicas
+ 296.3- 297.2s LH032_00 B esp  7.1°     nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 298.1- 299.4s LH032_00 B esp  4.8° par nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 299.7- 316.0s HG000_01 A      6.2° par nosso fora do catálogo de técnicas
+ 316.1- 316.3s HG000_01 A      6.2°     nosso fora do catálogo de técnicas
+ 316.4- 317.5s HG221_00 A      5.5° par nosso GROUND_SIDECTRL -> GROUND_HALFGUARDCLINCH (posture_change)
+ 317.5- 317.7s HE250_10 A      5.2°     nosso GROUND_HALFGUARDCLINCH -> SUBMIT_LINEAR_HOLD_KIMURA_FROM_HALF_GUALD (submission_linear)
+ 317.7- 319.3s HE000_00 A      5.5° par nosso parado em GROUND_HALFGUARDCLINCH
+ 319.3- 320.6s HE223_00 A      4.6° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 320.8- 321.2s HV000_00 A      5.7° par nosso parado em GROUND_BUTTERFLYGUARDCLINCH
+ 321.2- 321.8s HV222_00 A      4.2°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 322.1- 322.4s AC031_01 A      3.6°     FALTA fora do catálogo de técnicas
+ 323.0- 323.2s AM050_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 323.3- 337.7s AM050_00 A esp  3.5°     FALTA fora do catálogo de técnicas
+ 339.0- 339.2s AA350_00 A esp  3.7°     FALTA fora do catálogo de técnicas
+ 339.4- 341.6s AJ010_00 A esp  3.8° par FALTA fora do catálogo de técnicas
+ 341.7- 358.4s AJ010_00 A esp  3.6° par FALTA fora do catálogo de técnicas
+ 358.6- 359.4s CD000_00 B esp  4.3° par FALTA fora do catálogo de técnicas
+ 359.7- 360.1s CD023_00 B esp  6.5°     FALTA fora do catálogo de técnicas
+ 360.1- 360.7s CD010_02 B esp  5.9°     nosso fora do catálogo de técnicas
+ 361.0- 361.3s CD501_01 B esp  6.4°     nosso CLINCH_D_UNDER -> CLINCH_BODYLOCK (clinch_shift)
+ 361.3- 361.8s CD023_00 B esp  6.6°     FALTA fora do catálogo de técnicas
+ 361.8- 362.3s CD010_02 B esp  5.9°     nosso fora do catálogo de técnicas
+ 362.7- 363.0s CD501_01 B esp  6.5°     nosso CLINCH_D_UNDER -> CLINCH_BODYLOCK (clinch_shift)
+ 363.0- 363.3s CD023_00 B esp  6.5°     FALTA fora do catálogo de técnicas
+ 363.4- 364.5s CD010_02 B esp  5.6°     nosso fora do catálogo de técnicas
+ 364.6- 364.9s CD023_00 B esp  6.3°     FALTA fora do catálogo de técnicas
+ 365.0- 365.3s CD010_00 B esp  4.4°     nosso fora do catálogo de técnicas
+ 365.4- 366.8s CD502_00 B esp  4.3° par nosso CLINCH_D_UNDER -> CLINCH_BACK (clinch_shift)
+ 366.8- 369.3s CH010_00 B esp  5.5° par nosso parado em CLINCH_BACK
+ 369.4- 369.8s CH600_00 B esp  3.3° par FALTA fora do catálogo de técnicas
+ 369.9- 371.4s 13102_00 B esp  5.1° par nosso CLINCH_BACK -> GROUND_SIDECTRL (takedown)
+ 372.9- 373.8s HG204_00 B esp  5.2° par FALTA fora do catálogo de técnicas
+ 374.0- 374.4s DB020_00 A esp  3.0°     FALTA fora do catálogo de técnicas
+ 374.6- 375.8s DA000_00 A esp  3.0°     FALTA fora do catálogo de técnicas
+ 376.0- 376.3s DA021_00 A esp  2.5°     FALTA fora do catálogo de técnicas
+ 376.3- 376.7s DB210_00 B esp  3.8° par FALTA fora do catálogo de técnicas
+ 376.9- 377.4s HA010_01 B esp  5.0°     FALTA fora do catálogo de técnicas
+ 377.8- 378.0s HA207_00 B esp  4.8° par nosso GROUND_OPENGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+ 378.1- 378.2s HA206_00 B      5.4°     nosso GROUND_OPENGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+ 378.3- 378.6s HA207_00 B esp  4.6°     nosso GROUND_OPENGUARD -> GROUND_HALFGUARDCLINCH (posture_change)
+ 378.8- 388.7s HE000_00 B      6.5° par nosso parado em GROUND_HALFGUARDCLINCH
+ 388.9- 389.7s HE200_00 B      5.0° par nosso GROUND_HALFGUARDCLINCH -> GROUND_HALFGUARD (posture_change)
+ 389.9- 390.2s HD000_01 B      6.0°     nosso fora do catálogo de técnicas
+ 390.4- 391.5s HD201_00 B      4.5° par nosso GROUND_HALFGUARD -> GROUND_SIDECTRL (ground_transition)
+ 392.3- 393.2s HG200_00 B      4.4° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 393.4- 393.8s HQ000_01 B      5.6° par nosso fora do catálogo de técnicas
+ 393.8- 394.2s HQ010_01 B      5.6°     FALTA fora do catálogo de técnicas
+ 394.2- 394.4s HQ000_01 B      5.8° par nosso fora do catálogo de técnicas
+ 394.4- 394.6s HQ010_01 B      6.2°     FALTA fora do catálogo de técnicas
+ 394.7- 394.8s HQ000_01 B      6.2° par nosso fora do catálogo de técnicas
+ 394.9- 395.4s HQ000_01 B      6.4° par nosso fora do catálogo de técnicas
+ 395.8- 396.7s HQ250_00 B      5.5° par nosso GROUND_NORTHSOUTHNORMAL -> SUBMIT_LINEAR_NORTHSOUTHCHOKE (submission_linear)
+ 396.8- 398.7s LN000_00 B      6.4° par nosso fora do catálogo de técnicas
+ 400.7- 401.2s LN031_00 B      7.5° par nosso SUBMIT_LINEAR_NORTHSOUTHCHOKE -> GROUND_SIDECTRL (submission_linear)
+ 401.3- 402.0s LN031_00 B      4.0° par nosso SUBMIT_LINEAR_NORTHSOUTHCHOKE -> GROUND_SIDECTRL (submission_linear)
+ 402.3- 402.9s HG000_01 A      5.8°     nosso fora do catálogo de técnicas
+ 403.0- 404.1s HG221_00 A      5.3° par nosso GROUND_SIDECTRL -> GROUND_HALFGUARDCLINCH (posture_change)
+ 404.1- 404.3s HE250_10 A      5.3°     nosso GROUND_HALFGUARDCLINCH -> SUBMIT_LINEAR_HOLD_KIMURA_FROM_HALF_GUALD (submission_linear)
+ 404.3- 405.7s HE000_00 A      5.6° par nosso parado em GROUND_HALFGUARDCLINCH
+ 405.7- 407.0s HE223_00 A      4.6° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 407.0- 407.2s HV000_00 A      5.6°     nosso parado em GROUND_BUTTERFLYGUARDCLINCH
+ 407.5- 407.8s HV223_00 A      4.5°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 408.1- 408.5s AC031_01 A      3.6°     FALTA fora do catálogo de técnicas
+ 408.9- 409.2s AM050_00 A esp  3.9°     FALTA fora do catálogo de técnicas
+ 410.2- 410.4s AA350_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 410.4- 410.8s AA350_00 A esp  3.7°     FALTA fora do catálogo de técnicas
+ 411.1- 411.3s AA350_00 A esp  3.3°     FALTA fora do catálogo de técnicas
+ 411.8- 413.7s AM050_00 A esp  3.9°     FALTA fora do catálogo de técnicas
+ 413.7- 414.1s AM050_10 A esp  3.2°     FALTA fora do catálogo de técnicas
+ 415.2- 415.5s AA350_00 A esp  3.5°     FALTA fora do catálogo de técnicas
+ 415.6- 415.8s AA350_00 A esp  3.6°     FALTA fora do catálogo de técnicas
+ 415.9- 416.0s AA350_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 416.4- 417.1s CD000_00 B esp  4.2° par FALTA fora do catálogo de técnicas
+ 428.2- 428.6s CD023_00 B esp  6.4°     FALTA fora do catálogo de técnicas
+ 428.6- 429.2s CD010_02 B esp  5.8°     nosso fora do catálogo de técnicas
+ 429.2- 429.4s EG000_00 B esp  6.0°     FALTA fora do catálogo de técnicas
+ 429.4- 429.7s CD010_02 B esp  5.5°     nosso fora do catálogo de técnicas
+ 429.7- 430.1s CD023_00 B esp  5.6°     FALTA fora do catálogo de técnicas
+ 430.1- 430.8s CD010_02 B esp  5.6°     nosso fora do catálogo de técnicas
+ 431.0- 431.2s EG000_00 B esp  6.4°     FALTA fora do catálogo de técnicas
+ 431.4- 431.7s CD023_00 B esp  6.4°     FALTA fora do catálogo de técnicas
+ 431.7- 432.3s CD022_00 B esp  8.3° par FALTA fora do catálogo de técnicas
+ 433.0- 433.6s FC100_00 B esp  4.2° par FALTA fora do catálogo de técnicas
+ 433.7- 434.2s FC100_00 B esp  4.6°     FALTA fora do catálogo de técnicas
+ 434.3- 434.9s FC114_00 B esp  5.3° par FALTA fora do catálogo de técnicas
+ 435.0- 435.5s FC114_00 B esp  6.1° par FALTA fora do catálogo de técnicas
+ 435.9- 436.1s HG010_04 B      7.6° par FALTA fora do catálogo de técnicas
+ 437.7- 439.1s HG010_01 B      5.5° par FALTA fora do catálogo de técnicas
+ 439.2- 439.3s 31143_00 A      5.6°     FALTA fora do catálogo de técnicas
+ 439.5- 439.9s HG010_01 B      5.0° par FALTA fora do catálogo de técnicas
+ 440.1- 440.3s HG010_01 B      6.8° par FALTA fora do catálogo de técnicas
+ 440.3- 440.5s HG010_04 B      6.5°     FALTA fora do catálogo de técnicas
+ 440.6- 441.0s HG200_00 B      5.0° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 441.1- 441.6s HG200_00 B      4.1° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 441.8- 442.0s HQ000_01 B      6.0°     nosso fora do catálogo de técnicas
+ 442.1- 442.4s HQ203_00 B      2.8° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_MOUNTCLINCH (posture_change)
+ 442.7- 443.9s HQ203_00 B      4.1° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_MOUNTCLINCH (posture_change)
+ 444.3- 444.5s HK000_00 B      8.2° par nosso parado em GROUND_MOUNTCLINCH
+ 444.7- 445.3s HK000_00 B      7.8° par nosso parado em GROUND_MOUNTCLINCH
+ 445.4- 446.4s HK250_00 B      3.3° par nosso GROUND_MOUNTCLINCH -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 448.0- 449.7s LD000_00 B      6.6° par nosso fora do catálogo de técnicas
+ 451.8- 452.0s LD031_00 B      7.5° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 452.1- 454.1s LD031_00 B      5.0° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 454.4- 457.2s HG000_01 A esp  5.9° par nosso fora do catálogo de técnicas
+ 457.4- 465.0s HG000_01 A esp  5.3° par nosso fora do catálogo de técnicas
+ 465.1- 465.3s HG225_00 A esp  5.5° par nosso GROUND_SIDECTRL -> GROUND_SIDECTRL (ground_transition)
+ 465.7- 466.5s HG225_00 A esp  5.5° par nosso GROUND_SIDECTRL -> GROUND_SIDECTRL (ground_transition)
+ 468.2- 468.4s GA205_02 A      6.6°     FALTA GROUND_OPENGUARDCAGE -> GROUND_SIDECTRL (ground_transition)
+ 469.2- 469.6s HG200_00 B esp  5.0° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 469.6- 470.1s HG200_00 B esp  4.1° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 470.6- 471.5s HQ200_00 B esp  3.9° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 471.9- 472.1s HQ200_00 B esp  3.3° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 473.8- 474.5s HG000_01 B      7.8° par nosso fora do catálogo de técnicas
+ 474.9- 475.0s 65104_00 B esp  8.7°     FALTA CLINCH_BODYLOCKCAGE -> GROUND_SIDECTRL (takedown)
+ 475.1- 477.8s HG250_00 B      4.4° par nosso GROUND_SIDECTRL -> SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A (submission_linear)
+ 477.9- 478.7s LL000_00 B      6.5° par nosso fora do catálogo de técnicas
+ 479.0- 480.3s LL060_00 B      5.4° par nosso SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 480.4- 482.1s LD000_00 B      6.7° par nosso fora do catálogo de técnicas
+ 482.2- 482.4s HP251_00 B esp  8.1°     nosso GROUND_BACKMOUNTFACEUP -> SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A (submission_linear)
+ 483.2- 484.2s LD000_00 B      7.9° par nosso fora do catálogo de técnicas
+ 484.5- 485.9s LD000_00 B      7.7° par nosso fora do catálogo de técnicas
+ 488.6- 491.3s LD000_00 B      7.1° par nosso fora do catálogo de técnicas
+ 491.4- 493.5s LD031_00 B      5.5° par nosso SUBMIT_LINEAR_HOLD_ARMBAR_FROM_A -> GROUND_SIDECTRL (submission_linear)
+ 493.8- 494.5s HG223_00 A esp  4.8° par nosso GROUND_SIDECTRL -> GROUND_OPENGUARDCLINCH (posture_change)
+ 494.9- 502.1s HB000_00 A esp  6.5° par nosso fora do catálogo de técnicas
+ 502.3- 502.8s HB000_00 A esp  4.9° par nosso fora do catálogo de técnicas
+ 503.0- 505.3s HB000_00 A esp  6.2° par nosso fora do catálogo de técnicas
+ 505.4- 505.9s HB000_00 A esp  4.8° par nosso fora do catálogo de técnicas
+ 506.1- 506.6s HB000_00 A esp  5.3° par nosso fora do catálogo de técnicas
+ 506.6- 507.0s HB225_00 A esp  5.2° par nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 507.1- 507.3s HB225_00 A esp  4.6° par nosso GROUND_OPENGUARDCLINCH -> GROUND_OPENGUARDCLINCH (ground_transition)
+ 507.4- 508.1s AC061_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 508.4- 508.7s AM050_00 A esp  4.0°     FALTA fora do catálogo de técnicas
+ 509.7- 509.9s AA350_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 509.9- 510.3s AA350_00 A esp  3.7°     FALTA fora do catálogo de técnicas
+ 510.6- 510.8s AA350_00 A esp  3.3°     FALTA fora do catálogo de técnicas
+ 511.3- 513.2s AM050_00 A esp  3.5°     FALTA fora do catálogo de técnicas
+ 513.2- 513.6s AM050_10 A esp  3.3°     FALTA fora do catálogo de técnicas
+ 514.8- 515.3s CB000_00 B esp  5.2° par FALTA fora do catálogo de técnicas
+ 515.6- 522.6s CB010_00 B esp  7.1° par nosso fora do catálogo de técnicas
+ 523.9- 524.1s CB800_00 B esp  6.2° par nosso CLINCH_L_SCT -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 524.7- 525.0s LH000_00 B esp  4.9° par nosso fora do catálogo de técnicas
+ 525.0- 525.2s LH000_00 B esp  6.4°     nosso fora do catálogo de técnicas
+ 525.4- 526.3s LH000_00 B esp  6.3°     nosso fora do catálogo de técnicas
+ 526.7- 527.6s LH060_00 B esp  5.8° par nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 528.0- 528.2s HW260_00 B esp  8.1°     nosso GROUND_RUBBERGUARDCLINCH -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 528.2- 528.5s DB262_00 B esp  7.0°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 528.6- 529.1s DB262_01 B      7.9°     FALTA DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+ 529.3- 530.7s LF060_00 B esp  5.8° par nosso SUBMIT_LINEAR_TRIANGLECHOKE -> SUBMIT_LINEAR_ARMBAR_FROM_B (submission_linear)
+ 530.9- 531.1s LH000_00 B esp  5.3° par nosso fora do catálogo de técnicas
+ 531.6- 532.6s LH000_00 B esp  6.7° par nosso fora do catálogo de técnicas
+ 533.4- 533.6s LH032_00 B esp  8.3°     nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 533.7- 534.0s LH000_02 B esp  7.6°     nosso fora do catálogo de técnicas
+ 534.1- 534.6s LH000_02 B esp  6.7°     nosso fora do catálogo de técnicas
+ 534.6- 535.4s LH032_00 B esp  7.2°     nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 536.3- 537.7s LH032_00 B esp  4.8° par nosso SUBMIT_LINEAR_ARMBAR_FROM_B -> GROUND_SIDECTRL (submission_linear)
+ 537.9- 538.7s HG000_01 A      5.7°     nosso fora do catálogo de técnicas
+ 538.7- 539.4s HG000_00 A      4.3°     nosso fora do catálogo de técnicas
+ 539.4- 540.8s HG000_01 A      6.0° par nosso fora do catálogo de técnicas
+ 540.9- 543.8s HG000_01 A      5.8° par nosso fora do catálogo de técnicas
+ 544.0- 544.5s HG000_01 A      6.7°     nosso fora do catálogo de técnicas
+ 544.6- 545.6s HG221_00 A      5.3° par nosso GROUND_SIDECTRL -> GROUND_HALFGUARDCLINCH (posture_change)
+ 545.7- 545.9s HE250_10 A      5.3°     nosso GROUND_HALFGUARDCLINCH -> SUBMIT_LINEAR_HOLD_KIMURA_FROM_HALF_GUALD (submission_linear)
+ 545.9- 547.2s HE000_00 A      5.6° par nosso parado em GROUND_HALFGUARDCLINCH
+ 547.3- 548.1s HE223_00 A      4.7° par nosso GROUND_HALFGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 548.7- 548.9s HV223_00 A      4.7°     nosso GROUND_BUTTERFLYGUARDCLINCH -> GROUND_BUTTERFLYGUARDCLINCH (ground_transition)
+ 549.3- 549.7s AC031_01 A      3.6°     FALTA fora do catálogo de técnicas
+ 550.1- 550.4s AM050_00 A esp  4.1°     FALTA fora do catálogo de técnicas
+ 551.7- 552.0s AA350_00 A esp  3.9°     FALTA fora do catálogo de técnicas
+ 552.3- 552.5s AA350_00 A esp  3.5°     FALTA fora do catálogo de técnicas
+ 553.0- 554.9s AM050_00 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 555.0- 555.3s AM050_10 A esp  3.4°     FALTA fora do catálogo de técnicas
+ 556.4- 557.0s AA350_00 A esp  3.5°     FALTA fora do catálogo de técnicas
+ 557.8- 558.5s AM050_00 A esp  3.8°     FALTA fora do catálogo de técnicas
+ 558.6- 559.8s FC100_00 B esp  4.5° par FALTA fora do catálogo de técnicas
+ 559.9- 561.1s FC114_00 B esp  5.6° par FALTA fora do catálogo de técnicas
+ 563.0- 563.2s HG200_00 B      7.1°     nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 563.2- 563.7s HG200_00 B      4.4° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 563.8- 564.6s HQ010_01 B      5.9° par FALTA fora do catálogo de técnicas
+ 564.6- 565.0s HQ201_00 B      2.6° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 565.1- 565.5s HQ201_00 B      4.0° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 565.5- 565.7s HQ201_00 B      4.5° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 566.2- 567.1s HG010_01 B      5.2° par FALTA fora do catálogo de técnicas
+ 567.2- 567.4s HG010_04 B      5.8° par FALTA fora do catálogo de técnicas
+ 567.6- 568.0s HG200_00 B      5.1° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 568.1- 568.5s HG200_00 B      4.2° par nosso GROUND_SIDECTRL -> GROUND_NORTHSOUTHNORMAL (ground_transition)
+ 568.7- 568.9s HQ000_01 B      6.0°     nosso fora do catálogo de técnicas
+ 569.1- 569.5s HQ201_00 B      2.6° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 569.5- 569.9s HQ201_00 B      4.0° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 570.0- 570.2s HQ201_00 B      4.6° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 570.4- 570.6s HQ201_00 B      3.4° par nosso GROUND_NORTHSOUTHNORMAL -> GROUND_SIDECTRL (ground_transition)
+ 583.7- 584.2s HG000_01 B      7.8° par nosso fora do catálogo de técnicas
+ 584.6- 587.3s HG250_00 B      4.4° par nosso GROUND_SIDECTRL -> SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A (submission_linear)
+ 587.3- 588.2s LL000_00 B      6.3° par nosso fora do catálogo de técnicas
+ 588.3- 589.0s LL000_00 B      5.8° par nosso fora do catálogo de técnicas
+ 589.0- 589.2s HG250_00 B      5.2°     nosso GROUND_SIDECTRL -> SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A (submission_linear)
+ 589.3- 590.0s LL000_00 B      7.4° par nosso fora do catálogo de técnicas
+ 590.0- 590.2s HG250_00 B      6.7°     nosso GROUND_SIDECTRL -> SUBMIT_LINEAR_KIMURA_FROM_SIDE_CONTROL_A (submission_linear)
+ 592.9- 593.6s LL000_01 B      7.2° par nosso fora do catálogo de técnicas
+ 593.6- 594.6s LL020_00 B      4.8° par FALTA fora do catálogo de técnicas
+ 594.7- 595.2s LL020_00 B      4.8° par FALTA fora do catálogo de técnicas
+ 595.3- 596.2s LL020_00 B      4.9° par FALTA fora do catálogo de técnicas
+ 596.3- 597.2s LL020_00 B      4.8° par FALTA fora do catálogo de técnicas
+ 597.4- 600.0s AK012_00 A esp  2.5°     FALTA fora do catálogo de técnicas
+
+movimentos tocados: 131; no nosso jogo: 70; faltam: 61
+  FALTA / fora do catálogo: 52 movimentos, 228 s
+  FALTA / técnica: 9 movimentos, 10 s
+  nosso / fora do catálogo: 13 movimentos, 401 s
+  nosso / idle: 4 movimentos, 105 s
+  nosso / técnica: 53 movimentos, 252 s
+
+faltam (técnicas do catálogo):
+  DB262   5.7s DOWN -> SUBMIT_LINEAR_TRIANGLECHOKE (submission_linear)
+  63600   1.9s CLINCH_DOUBLEUNDERHOOK_CAGE -> GROUND_OPENGUARDCLINCH (takedown)
+  EH403   0.8s CLINCH_OVERUNDERHOOK_CAGE -> CLINCH_DOUBLEUNDERHOOK_CAGE (clinch_shift)
+  63132   0.5s CLINCH_SINGLELEG_CAGE -> SUBMIT_LINEAR_KIMURA_FROM_OPEN_GUALD_B (submission_linear)
+  11663   0.2s CLINCH_D_UNDER -> CLINCH_D_UNDER (clinch_shift)
+  EE401   0.2s CLINCH_SINGLECOLLARTIE_CAGE -> CLINCH_OVERUNDERHOOK_CAGE (clinch_shift)
+  63660   0.2s CLINCH_DOUBLEUNDERHOOK_CAGE -> CLINCH_DOUBLEUNDERHOOK_CAGE (clinch_shift)
+  GA205   0.2s GROUND_OPENGUARDCAGE -> GROUND_SIDECTRL (ground_transition)
+  65104   0.2s CLINCH_BODYLOCKCAGE -> GROUND_SIDECTRL (takedown)
+
+faltam (fora do catálogo):
+  HK460  31.8s
+  AM050  23.9s
+  AJ010  19.8s
+  JB102  15.7s
+  DB221  14.8s
+  AM103  12.1s
+  CD022  10.9s
+  HB022   7.7s
+  HG010   7.3s
+  LL020   7.2s
+  DA010   6.4s
+  AK012   5.6s
+  AA350   5.5s
+  CD000   5.2s
+  FC114   4.2s
+  EG011   3.5s
+  FC100   3.3s
+  DA201   3.2s
+  AK100   3.1s
+  DA000   3.1s
+  HB065   2.9s
+  CD023   2.8s
+  AK013   2.6s
+  FD003   2.2s
+  HG204   1.8s
+  HQ010   1.7s
+  AA222   1.5s
+  AM053   1.4s
+  HG080   1.3s
+  EG000   1.2s
+  CD210   1.2s
+  AC031   1.2s
+  AA221   1.1s
+  CB000   1.0s
+  DB210   0.9s
+  CH600   0.8s
+  HG070   0.8s
+  EG650   0.8s
+  AC061   0.8s
+  CD624   0.7s

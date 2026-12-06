@@ -1,0 +1,3 @@
+# Offline analysis on this machine only: use every SIMD unit of the CPU.
+[build]
+rustflags = ["-C", "target-cpu=native"]

@@ -31,6 +31,7 @@ __pycache__/
 # Rust build output of the rash guard kit tool.
 /tools/rashguard_kit/target/
 /tools/ufc_reader/target/
+/tools/clip_match/target/
 analysis/motion_assets/xenia_runtime/**/*.bin*
 
 # ufc_reader captures (~25 MB per minute); layout.json stays tracked.
