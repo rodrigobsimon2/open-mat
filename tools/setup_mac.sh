@@ -1,17 +1,21 @@
 #!/bin/sh
 # Prepare a Mac (Apple Silicon, M4 or later) to run and test Open Mat.
 #
-# 1. Clones the repository (skipped when run from inside a clone).
-# 2. Installs the Godot version pinned in godot/ENGINE_VERSION into
-#    ~/Applications, checking the official SHA-512.
+# 1. Clones the repository, or brings an existing clone up to date
+#    (git pull --ff-only).
+# 2. Uses a Godot of the version pinned in godot/ENGINE_VERSION already on
+#    the Mac (the `godot` command, ~/Applications, /Applications, Homebrew);
+#    downloads it into ~/Applications only when none is found, checking the
+#    official SHA-512.
 # 3. Puts a `godot` command in ~/.local/bin (./tools/test expects it).
 # 4. Imports the project once (builds godot/.godot/) and opens the editor.
 #
 # Example, on a fresh Mac (the repository is private: `gh auth login` first):
 #   gh repo clone rodrigobsimon2/open-mat ~/open-mat && ~/open-mat/tools/setup_mac.sh
-# Later updates: `git -C ~/open-mat pull`, then reopen the editor.
+# Later updates: run it again; it pulls, reimports and opens (no download).
 # Options (environment): OPEN_MAT_REPO (owner/name), OPEN_MAT_DIR (clone
-# folder, default ~/open-mat), NO_EDITOR=1 (do not open the editor).
+# folder, default ~/open-mat), NO_EDITOR=1 (do not open the editor),
+# PLAY=1 (start the game instead of the editor), NO_PULL=1 (keep the clone as is).
 set -eu
 
 OPEN_MAT_REPO="${OPEN_MAT_REPO:-rodrigobsimon2/open-mat}"
@@ -39,8 +43,12 @@ repo_root() {
     # The clone this script lives in, or a fresh clone at OPEN_MAT_DIR.
     here=$(cd "$(dirname "$0")" 2>/dev/null && git rev-parse --show-toplevel 2>/dev/null || true)
     if [ -n "$here" ] && [ -f "$here/godot/ENGINE_VERSION" ]; then
+        update_clone "$here"
         echo "$here"
         return
+    fi
+    if [ -d "$OPEN_MAT_DIR/.git" ]; then
+        update_clone "$OPEN_MAT_DIR"
     fi
     if [ ! -d "$OPEN_MAT_DIR/.git" ]; then
         echo "Cloning $OPEN_MAT_REPO into $OPEN_MAT_DIR" >&2
@@ -53,6 +61,12 @@ repo_root() {
     echo "$OPEN_MAT_DIR"
 }
 
+update_clone() {
+    [ "${NO_PULL:-0}" = "1" ] && return
+    echo "Updating $1" >&2
+    git -C "$1" pull --ff-only >&2 || echo "setup_mac: git pull failed; keeping the clone as it is." >&2
+}
+
 check_pinned_version() {
     pinned=$(cat "$1/godot/ENGINE_VERSION")
     case "$pinned" in
@@ -61,9 +75,35 @@ check_pinned_version() {
     esac
 }
 
+is_pinned_godot() {
+    # True when $1 runs and reports the pinned version (4.7.2.stable...).
+    [ -x "$1" ] || return 1
+    case "$("$1" --version 2>/dev/null)" in
+        "$GODOT_VERSION".stable*) return 0 ;;
+    esac
+    return 1
+}
+
+find_godot() {
+    # A Godot of the pinned version already on this Mac, or nothing.
+    for candidate in \
+        "$GODOT_BIN" \
+        "$(command -v godot 2>/dev/null || true)" \
+        "$HOME"/Applications/Godot*.app/Contents/MacOS/Godot \
+        /Applications/Godot*.app/Contents/MacOS/Godot \
+        /opt/homebrew/bin/godot; do
+        if [ -n "$candidate" ] && is_pinned_godot "$candidate"; then
+            echo "$candidate"
+            return
+        fi
+    done
+}
+
 install_godot() {
-    if [ -x "$GODOT_BIN" ]; then
-        echo "Godot $GODOT_VERSION already in $GODOT_APP"
+    found=$(find_godot)
+    if [ -n "$found" ]; then
+        GODOT_BIN=$(cd "$(dirname "$found")" && pwd -P)/$(basename "$found")
+        echo "Godot $GODOT_VERSION already installed: $GODOT_BIN"
         return
     fi
     work=$(mktemp -d)
@@ -80,7 +120,10 @@ install_godot() {
 
 link_command() {
     mkdir -p "$BIN_DIR"
-    ln -sf "$GODOT_BIN" "$BIN_DIR/godot"
+    # Keep a `godot` that already resolves to this binary (e.g. Homebrew's).
+    if [ "$(command -v godot 2>/dev/null || true)" != "$GODOT_BIN" ]; then
+        ln -sf "$GODOT_BIN" "$BIN_DIR/godot"
+    fi
     case ":$PATH:" in
         *":$BIN_DIR:"*) ;;
         *) echo "Add $BIN_DIR to PATH (e.g. echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.zshrc)." ;;
@@ -89,12 +132,14 @@ link_command() {
 
 import_and_open() {
     root="$1"
-    echo "Importing the project (first run takes a while)"
+    echo "Importing the project (only new or changed files after the first run)"
     "$GODOT_BIN" --headless --path "$root/godot" --editor --import >/dev/null 2>&1 \
         || fail "import failed; run '$GODOT_BIN --headless --path $root/godot --editor --import' to see why."
     echo "Ready: $("$GODOT_BIN" --version). Run the game with: godot --path $root/godot"
-    if [ "${NO_EDITOR:-0}" != "1" ]; then
-        open -a "$GODOT_APP" --args --path "$root/godot" --editor
+    if [ "${PLAY:-0}" = "1" ]; then
+        "$GODOT_BIN" --path "$root/godot"
+    elif [ "${NO_EDITOR:-0}" != "1" ]; then
+        "$GODOT_BIN" --path "$root/godot" --editor >/dev/null 2>&1 &
     fi
 }
 

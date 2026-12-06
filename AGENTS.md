@@ -97,8 +97,10 @@ Windows, com DualSense.
 
 Remoto: `rodrigobsimon2/open-mat` (privado: contém assets extraídos do
 original). O operador testa num Mac M4: `gh repo clone rodrigobsimon2/open-mat
-~/open-mat && ~/open-mat/tools/setup_mac.sh` instala o Godot fixado (SHA-512
-conferido), cria o comando `godot`, importa e abre o editor.
+~/open-mat && ~/open-mat/tools/setup_mac.sh` usa o Godot fixado que já
+estiver no Mac (só baixa, com SHA-512 conferido, se não houver), cria o
+comando `godot`, importa e abre o editor. Para atualizar, rodar o script de
+novo: faz `git pull`, reimporta e abre (`PLAY=1` abre o jogo direto).
 
 Editar: `godot --path godot --editor`. Rodar: `godot --path godot`. Cena
 inicial: `res://arena/title_presentation.tscn`. Renderizador **Forward+**
