@@ -1,0 +1,18 @@
+[package]
+name = "ufc_reader"
+version = "0.1.0"
+edition = "2021"
+description = "Read-only capture of the original game's ragdolls from process memory (UFC3ReX / Xenia)."
+publish = false
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Media",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+opt-level = 3

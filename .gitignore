@@ -21,7 +21,7 @@ __pycache__/
 *.tmp
 /UFC Undisputed 3*/
 
-# wwiser v20260808 dump of every bank (222 MB); regenerate with docs/sfx_juiz.md.
+# wwiser v20260808 dump of every bank (222 MB); regenerate per AGENTS.md.
 /analysis/audio/wwiser/
 
 # Operator-supplied soundtrack audio (copyrighted); only the CSV and .gdignore are tracked.
@@ -30,4 +30,5 @@ __pycache__/
 
 # Rust build output of the rash guard kit tool.
 /tools/rashguard_kit/target/
+/tools/ufc_reader/target/
 analysis/motion_assets/xenia_runtime/**/*.bin*

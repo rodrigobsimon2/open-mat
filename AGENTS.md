@@ -393,8 +393,16 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `ufc3.exe`, velocidade cheia). Memória do jogo = endereço do hóspede +
   `0x100000000`. Corpos `hkpRigidBody` pelo nome em `+120`
   ("Ragdoll_Bip …"), rotação `+0xf0`, posição `+0x120`, inércia `+0x1a0`.
-  Coleta: `XENIA_DIR=<pasta> XENIA_PROC=ufc3 python3 -m
-  tools.xenia.sample_fighters <saída> <segundos>`.
+  **Captura contínua** (Rust, `tools/ufc_reader`, só leitura): compilar no
+  WSL com `cargo build --release --target x86_64-pc-windows-gnu
+  --manifest-path tools/ufc_reader/Cargo.toml` (mingw-w64) e rodar
+  `tools/ufc_reader/target/x86_64-pc-windows-gnu/release/ufc_reader.exe
+  stream "$(wslpath -w <pasta>)" <segundos> [--hz 30]` com o jogo numa luta ou
+  no free practice. Acha os ragdolls (vtable `0x82136e54`) e grava
+  `layout.json` + `frames.bin` (carimbo em µs, cabeça do objeto, poses
+  `+0xf4/+0xf8/+0xfc` e os 27 corpos por quadro); para no tempo ou ao criar
+  `<pasta>/stop`. O coletor antigo em Python/PowerShell
+  (`tools.xenia.sample_fighters`) lê ~2 vezes por segundo.
 - **Quem joga o original é o operador**, com o DualSense; eu só leio a
   memória. Não dirigir o jogo por controle virtual (ViGEm, `pad.ps1`,
   `act.sh`): já deu errado e o operador vetou em 06/12/2026. A pausa do free
