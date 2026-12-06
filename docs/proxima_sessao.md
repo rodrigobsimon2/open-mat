@@ -1,3 +1,20 @@
+# Fila do operador depois do teste de 06/12/2026 (tarde)
+
+Teste no Windows com os ossos seguindo os corpos: **"não percebi
+atravessamentos agora"**, mas "longe do original ainda". O que ele apontou,
+nas palavras dele, em ordem de menção:
+1. Não tem todas as transições e posições mapeadas junto às animações
+   ("melhorou mas ainda não tem").
+2. Falta a fluidez do original.
+3. Gráficos "parecem de PS2".
+4. Shorts vazados: por baixo do short é tudo transparente; pôr uma bermuda de
+   compressão por baixo.
+Referências novas: 36 posições do Position Change do original em
+`analysis/original_action_list/positions.json`; 463 capturas do original em
+resolução cheia em `C:\Users\rodrigosimon\vigem\rec1` (fora do git).
+Em andamento: segundo bloco do ragdoll (mãos/pés, atrito, caudas, pegadas,
+medição de transições).
+
 # Onde paramos (06/12/2026, tarde) — ler primeiro
 
 Operador: jogabilidade 4/10; atravessamento e travas que não fecham em todas

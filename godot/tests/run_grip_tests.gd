@@ -26,6 +26,7 @@ func _run() -> void:
 	await process_frame
 	for state: String in HOLDS:
 		_test_hold_grips(state)
+	_test_grip_ik_switch()
 	_arena.free()
 	print("Godot grip tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -63,6 +64,22 @@ func _test_events() -> void:
 	for grip: GripPoints.Grip in mirrored:
 		swapped = swapped or (grip.limb == 0 and grip.own_point == 40 and grip.target_point == 250)
 	_expect(swapped, "a mirrored clip moves the grip to the right hand and the other arm")
+
+
+func _test_grip_ik_switch() -> void:
+	# The original has no IK stage: the measuring tool runs the pure clip (ik=0).
+	_arena._enter_idle_state("SUBMIT_RNC")
+	_arena.limb_contact.restore()
+	for _i: int in range(40):  # past the grips' 15-frame blend
+		_arena.fighter_b.advance_pose(1.0 / 60.0)
+		_arena.fighter_a.advance_pose(1.0 / 60.0)
+	_arena.limb_contact.enabled = false
+	_arena.limb_contact.apply(_arena.fighter_a, _arena.fighter_b, 1.0 / 60.0)
+	_expect(_arena.limb_contact._turned.is_empty(), "switched off, the grip IK turns no bone")
+	_arena.limb_contact.enabled = true
+	_arena.limb_contact.apply(_arena.fighter_a, _arena.fighter_b, 1.0 / 60.0)
+	_expect(not _arena.limb_contact._turned.is_empty(), "switched on, it reaches for the choke's grips")
+	_arena.limb_contact.restore()
 
 
 func _test_hold_grips(state: String) -> void:

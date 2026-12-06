@@ -939,3 +939,79 @@ original contra o alvo (cabeça p90 13°) mostram que os limites de cone do
 arquivo não estão segurando a pose: **tirar os cones que apliquei na segunda
 passada** e calibrar contra esta tabela (gravidade ligada, chão).
 
+### Sexta passada (06/12/2026, tarde): régua espelhada, gravidade, chão, ossos no lugar dos corpos
+
+Ferramenta nova `godot/tools/measure_ragdoll_tracking.gd` (laço real da
+arena; `--fixed-fps 60`; opções `ik= gravity= floor= hz= few= quiet=`) e
+`RagdollTracking`: mesma tabela tirada do original. `measure_body_overlap.gd`
+roda um laço próprio e sempre com IK (por isso o teste "sem IK" da manhã deu
+números idênticos).
+
+**Aplicado e medido** (31 posições, mediana por quadro, cm):
+- **Esqueleto desenhado = corpos.** `show_bodies` só girava os ossos; o
+  desenho tinha o dobro da sobreposição dos corpos (817 contra 413 somados).
+  Agora cada osso mapeado toma lugar e rotação do corpo, como o `+0xf8` do
+  original: sobreposição desenhada 13,4 contra 9,1 dos corpos; corpo a 0,2 cm
+  (p90 0,7) do osso.
+- **Gravidade e chão** (`GRAVITY_SCALE`, `_lay_floor` na altura do tatame):
+  sem ceder (nenhum grupo move mais de 1,5 cm só com gravidade).
+- **Jolt:** `speculative_contact_distance = 0`. Razão corpos/alvo 0,20–0,21,
+  igual à do original (alvo 46,7 → corpos 9,1–9,9). Rejeitados com números:
+  slop menor, Baumgarte, mais iterações, 120 Hz (todos separam *mais* que o
+  original, razão 0,03–0,12).
+- **IK de pegadas mantido** (`LimbDepenetration.enabled`): sem ele as pegadas
+  ficam 2 cm mais abertas depois do ragdoll (13,6 contra 11,4 cm).
+
+| grupo | original cm / ° | protótipo cm / ° (mediana) | protótipo p90 |
+|---|---|---|---|
+| tronco | 1,2 / 5,0 | 0,9 / 6,4 | 4,5 / 26 |
+| coxa | 0,5 / 4,9 | 0,9 / 5,0 | 5,7 / 28 |
+| canela | 2,9 / 4,1 | 1,7 / 4,8 | 11,4 / 26 |
+| pé | 3,4 / 2,7 | 1,8 / 8,2 | 8,7 / 37 |
+| cabeça | 3,1 / 4,6 | 2,2 / 5,8 | 7,5 / 35 |
+| braço | 3,3 / 7,4 | 2,1 / 8,9 | 7,2 / 38 |
+| antebraço | 3,8 / 6,0 | 2,8 / 8,8 | 11,5 / 43 |
+| mão | 4,4 / 3,9 | 3,8 / 26,6 | 14,9 / 98 |
+
+**O que ainda separa:** as medianas batem, as caudas não (p90 do original:
+3–9 cm e 9–20°); a mão gira 27° de mediana contra 3,9°; as pegadas abrem para
+10–11 cm (o original abre ~1,5 cm); `SUBMIT_KATAGATAME_MOUNT` tem o IK
+empurrando uma cápsula 39 cm abaixo do tatame; atrito ainda 0.
+
+### Sétima passada (06/12/2026, noite): caudas, atrito, pegadas sem IK, transições
+
+Régua: `measure_ragdoll_tracking.gd` (agora espera a mistura, faz o snap,
+assenta e só então amostra; opções novas `parts= friction= cut= transitions=`).
+
+- **As caudas eram em boa parte da própria régua:** ela pulava entre posições
+  sem relação com 16 quadros de mistura e sem snap, arrastando corpos por
+  dentro do parceiro. `RagdollBodies.settle_for()` segura o snap de início de
+  técnica enquanto dura a mistura de pose dessa técnica.
+- **Atrito lido do `sys/ragd`:** `hkpMaterial` no corpo `+0x8c`, atrito
+  `+0x90` = 0,3 nos 27, restituição `+0x94` = 0 (Spine2 0,8). Atrito
+  aplicado; restituição não (Godot soma pares, Havok tira raiz).
+- **Cones de novo rejeitados, com números** (só mãos, mãos + pés, todos):
+  pioram antebraço, pé ou cabeça. Rótulas ficam (`RagdollAssembly.join`).
+- **IK de pegadas fora do caminho engajado**
+  (`LimbDepenetration.before_ragdoll = false`), como no original. Sem IK o
+  ragdoll não abre as pegadas próprias (9,3 → 9,3 cm; original 7,3 → 8,8);
+  pegadas no parceiro ficam ~3,5 cm mais frouxas que com IK (10,0 contra
+  6,5). Katagatame: cápsula mais baixa de −39 para −4 cm.
+- **Posições paradas, mediana / p90** (original entre parênteses): tronco
+  0,7/2,9 cm 4,5/16° (1,2/3,2, 5/9°); coxa 0,6/2,4 3,7/10° (0,5/1,2,
+  4,9/11°); canela 1,5/3,7 3,7/11°; pé 1,5/3,5 6,3/18° (3,4/7,8, 2,7/8°);
+  cabeça 1,5/3,3 4,5/16°; braço 1,6/3,6 3,8/11° (3,3/6,1, 7,4/15°);
+  antebraço 1,6/3,9 4,6/15°; mão 2,1/4,3 11,9/27° (4,4/8,9, 3,9/20°).
+  Sobreposição alvo → corpos 42,1 → 13,1 (original 44,8 → 9,3).
+- **Transições (44 rotas, primeira medição):** braço 1,5/3,7 cm 4,2/13°;
+  antebraço 1,7/4,6 4,7/20°; mão 2,1/5,5 16,5/73°; sobreposição dos corpos
+  4,5 / 16,5 cm (mediana / p90), desenhada 5,1 / 20,1.
+
+**O que ainda separa:** rotação da mão (12°/27° parado, 16°/73° em
+transição, contra 3,9°/20°): resolvemos o contato girando, o original
+transladando. Candidatos não testados: regra do filtro `0x8200395c` (mãos
+colidem?) e o que os corpos de punho/tornozelo sem trilha perseguem (23
+trilhas para 27 corpos). Ficamos mais perto em cm e sobrepomos mais (13,1
+contra 9,3). A raiz é presa com mais força que a do original (3,0/5,9 cm de
+deriva lá).
+

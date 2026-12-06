@@ -101,6 +101,7 @@ locale/translations=PackedStringArray("res://assets/localization/pt_BR.po")
 [physics]
 
 3d/physics_engine="Jolt Physics"
+jolt_physics_3d/simulation/speculative_contact_distance=0.0
 
 [rendering]
 

@@ -30,6 +30,9 @@ class ExportRagdollTest(unittest.TestCase):
         self.assertEqual((hand["twist"], hand["cone"]), ([0.0, 0.0], 0.7854))
         self.assertTrue(all(value > 0.0 for body in bodies.values() for value in body["inertia"]))
         self.assertEqual(len(bodies["Bip Head"]["capsules"]), 11)
+        self.assertEqual({body["friction"] for body in bodies.values()}, {0.3})
+        self.assertEqual({bone for bone, body in bodies.items() if body["restitution"] > 0.0}, {"Bip Spine2"})
+        self.assertEqual(bodies["Bip Spine2"]["restitution"], 0.8)
 
 
 if __name__ == "__main__":

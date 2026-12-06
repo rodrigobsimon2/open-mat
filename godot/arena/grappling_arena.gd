@@ -243,13 +243,18 @@ func _physics_process(delta: float) -> void:
 		fighter_a.advance_pose(delta)
 		_separate_bodies()
 		_clamp_fighters_above_tatame()
-		# As the original (0x82ca64b0): grip IK on the clip's pose, then the
-		# ragdoll chases that pose and the skeleton shows the ragdoll.
-		RagdollBodies.set_twist([fighter_a, fighter_b], false)
-		limb_contact.apply(fighter_a, fighter_b, delta)
+		# As the original (0x82ca64b0): the ragdoll chases the clip's pose and the
+		# skeleton shows the ragdoll; no grip IK before it (LimbDepenetration).
 		# Engaged pairs only: apart, the original's single cylinder
 		# (FighterSeparation) is what keeps them from crossing.
-		if state_machine.current_state != "NEUTRAL" or is_transitioning:
+		# Not in the ceremony: the referee holds the winner's wrist there and
+		# bones now take the bodies' place (the grip opened to 8.9 cm).
+		RagdollBodies.set_twist([fighter_a, fighter_b], false)
+		var apart: bool = ceremony != null and ceremony.fighters_apart()
+		var engaged: bool = (state_machine.current_state != "NEUTRAL" or is_transitioning) and not apart
+		if not engaged or limb_contact.before_ragdoll:
+			limb_contact.apply(fighter_a, fighter_b, delta)
+		if engaged:
 			RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
 		RagdollBodies.set_twist([fighter_a, fighter_b], true)
 		if ceremony != null and not in_intro:

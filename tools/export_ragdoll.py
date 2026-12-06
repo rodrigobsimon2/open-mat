@@ -106,12 +106,17 @@ def bone_name(body_name: str) -> str:
 
 
 def body_record(pack: Packfile, at: int) -> dict:
+    """One hkpRigidBody. Its hkpMaterial sits at +0x8c: response type (1 byte),
+    friction at +0x90, restitution at +0x94. Checked on the file's 28 bodies:
+    the unnamed helper "Box01" holds Havok's defaults there (0.5, 0.4)."""
     inverse = pack.floats(at + 0x1A0, 4)
     capsules = capsules_of(pack, pack.pointers[at + 16])
     return {
         "bone": bone_name(pack.text(at + 120)),
         "mass": round(1.0 / inverse[3], 4),
         "inertia": [round(1.0 / inverse[axis], 6) for axis in (0, 2, 1)],  # a diagonal has no sign
+        "friction": round(pack.floats(at + 0x90, 1)[0], 4),
+        "restitution": round(pack.floats(at + 0x94, 1)[0], 4),
         "capsules": [to_godot(tuple(c[0:3])) + to_godot(tuple(c[3:6])) + [round(c[6], 5)] for c in capsules],
         "parent": "",
         "joint": {},

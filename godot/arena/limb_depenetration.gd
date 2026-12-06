@@ -29,6 +29,19 @@ const GRIP_PASSES: int = 2
 ## not sampled again, so the push has to be undone before the next frame or it
 ## would pile up (and the twist bones would read it as the clip's own pose).
 var _turned: Array = []
+## Master switch (tests).
+var enabled: bool = true
+## Whether GrapplingArena also runs the grips while the ragdolls are stepped.
+## Off: the running original has no IK stage between the clip and the ragdoll's
+## target (docs/desempenho_corpos.md "Quinta passada") and its ragdoll opens a
+## fighter's own grips by 1.5 cm (7.3 -> 8.8). Measured 06/12/2026 over the 31
+## holds (tools/measure_ragdoll_tracking.gd ik=0|1), target -> bodies: without
+## the stage the bodies keep the clip's grips (own 9.3 -> 9.3 cm, all 9.4 ->
+## 10.0) and sit nearer their targets (hand 12/27 degrees median/p90, upper arm
+## 4/11); with it the ragdoll opens what the IK closed (own 6.3 -> 8.3, all
+## 2.8 -> 6.5), the arms sit further off (hand 15/39, upper arm 6/19) and the
+## mounted arm triangle's forearm grip took the hand 38 cm under the mat.
+var before_ragdoll: bool = false
 
 
 static func bend(
@@ -64,7 +77,7 @@ func apply(first: FighterRig, second: FighterRig, _delta: float) -> void:
 	# simulated ragdoll's job (RagdollBodies), as in the original.
 	# Twice: a hand held on the other's hand (or its own) chases a limb that
 	# is itself corrected by a grip; the second pass lands it (4-10 cm left).
-	for _pass: int in range(GRIP_PASSES):
+	for _pass: int in range(GRIP_PASSES if enabled else 0):
 		hold_grips(first, second)
 		hold_grips(second, first)
 

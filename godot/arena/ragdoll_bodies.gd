@@ -4,15 +4,21 @@ extends Node3D
 ## (RagdollShapes, masses and inertia from the file) chase the animated pose and
 ## collide with the other fighter's bodies; the skeleton then shows the bodies.
 ## What the original does (REA ragdoll_drive_probe, 05/12/2026): 0x82ca64b0
-## samples the clip, applies the grip IK, drives a dynamic Havok ragdoll with
+## samples the clip, applies the grip IK (static reading; the running game
+## showed no such stage, see LimbDepenetration.before_ragdoll), drives a dynamic Havok ragdoll with
 ## the rigid-body controller (0x82bedf60 -> 0x82648fe8; 0x82be1e48 fills the
 ## Havok default gains below) and 0x82bec6e0 copies the ragdoll pose back to
 ## every mapped bone, with no blend weight. Clip events 253/254 switch collision
 ## off between part groups (ContactPairs).
 ## Here Jolt stands in for Havok's solver. Hinges and their limits come from
-## the file (cone limits are not applied, see _join); the relief of
-## 0x82be4080 is relieve(). Not from the original yet:
-## self-collision, gravity (off) and friction (0).
+## the file, as does friction (RagdollAssembly; cone limits: see its join());
+## the relief of 0x82be4080 is relieve(). Gravity and the mat are on as in the
+## original's Havok world (GRAVITY_SCALE, _lay_floor). Not from the original
+## yet: self-collision.
+## Calibrated 06/12/2026 (tools/measure_ragdoll_tracking.gd) against the
+## running original's overlap, 44.8 -> 9.3 cm: Jolt's defaults gave 46.7 ->
+## 7.6-7.9 cm, speculative_contact_distance = 0 (project.godot) 9.3-9.9 cm.
+## Solver steps, Baumgarte, slop and 120 Hz did not bring the bodies nearer.
 ## Example:
 ##   ragdoll.setup(rig, 1 << 10, 1 << 11)
 ##   ragdoll.drive(delta)   # after the rig was posed, each physics tick
@@ -50,15 +56,25 @@ const STRAIN_GROUPS: Array = [
 const STRAIN_LIMITS: PackedFloat32Array = [7000.0, 4000.0, 4000.0, 4000.0, 4000.0]
 const STRAIN_FRAMES: int = 4
 const STRAIN_EASE: float = 0.1
+## The original's hkpWorld has gravity (0, -9.81, 0) (session3, 06/12/2026).
+# ponytail: Godot's default 9.8 stands in for 9.81 (0.1%).
+const GRAVITY_SCALE: float = 1.0
+## The mat: a plane at the rig's own height that only ragdoll bodies touch.
+## Standing clips put the feet's capsules 0.6-2.2 cm under it, lying bodies
+## up to 9.5 cm (06/12/2026); lowered 5-10 cm it no longer acted on them.
+const FLOOR_LAYER: int = 1 << 12
+const FLOOR_OFFSET_M: float = 0.0
 
 var rig: FighterRig = null
 var bodies: Array[RigidBody3D] = []
+var poses: Array[Transform3D] = []  # the bone pose each body chased in the last drive()
+var floor_body: StaticBody3D = null
+var floor_offset_m: float = FLOOR_OFFSET_M  # floor height over the rig's own
 var _bones: PackedInt32Array = PackedInt32Array()
 var _parents: PackedInt32Array = PackedInt32Array()
 var _targets: Array[Transform3D] = []
 var _target_speeds: Array[Vector3] = []  # linear, angular per body
 var _shown: Array = []  # [bone, rotation] restored before the next sample
-var _root_position: Vector3 = Vector3.ZERO
 var _driven_frame: int = -1
 var _skeleton: Skeleton3D = null
 var _size: float = 0.0
@@ -69,6 +85,7 @@ var _layer: int = 0
 var _mask: int = 0
 var _settle: int = 0
 var _technique: int = -1
+var _seam: bool = false  # the technique's first pose is still blending in
 var _free: PackedByteArray = PackedByteArray()  # pairs excepted so far
 
 
@@ -87,10 +104,29 @@ static func step_fighters(
 	if ragdolls[1].setup(second, 1 << 11, 1 << 10):
 		ragdolls[0]._free.clear()  # its exceptions named the bodies just replaced
 	for ragdoll: RagdollBodies in ragdolls:
-		if ragdoll._technique != technique:
-			ragdoll._technique = technique
-			ragdoll._settle = SETTLE_FRAMES
+		ragdoll.settle_for(technique, ragdoll.rig.pose_blend.active())
 	step_pair(ragdolls[0], ragdolls[1], delta)
+
+
+func settle_for(technique: int, blending: bool) -> void:
+	## Arm the snap of a new technique (SETTLE_FRAMES) and hold it while the
+	## technique's first pose is still `blending` in. How the original joins a
+	## technique's clip to the hold was not read (inference: no blend, hence
+	## its snap); here the seam (median 12 cm, p90 28) closes over a 16-frame pose
+	## blend that dragged dynamic bodies through the partner and left them on
+	## the wrong side for the rest of the transition. Measured 06/12/2026 over
+	## 44 transitions (measure_ragdoll_tracking.gd transitions=3), stepped
+	## frames, p90 degrees: forearm 31 -> 20, upper arm 22 -> 13, hand 94 -> 73;
+	## overlap as drawn median 5.1 -> 5.1 cm, p90 16 -> 20. Snapping through
+	## the blend into the hold as well drew p90 37 cm of overlap: not kept.
+	## Example: settle_for(serial, rig.pose_blend.active()) before each drive().
+	if _technique != technique:
+		_technique = technique
+		_settle = SETTLE_FRAMES
+		_seam = true
+	_seam = _seam and blending
+	if _seam:
+		_settle = maxi(_settle, 2)  # drive() counts one down before it looks
 
 
 static func set_twist(rigs: Array[FighterRig], spread: bool) -> void:
@@ -131,7 +167,7 @@ func setup(fighter: FighterRig, layer: int, mask: int) -> bool:
 	_size = size
 	rig = fighter
 	_layer = layer
-	_mask = mask
+	_mask = mask | FLOOR_LAYER
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	var records: Array = JSON.parse_string(FileAccess.get_file_as_string(RagdollShapes.BODIES_PATH))
@@ -139,15 +175,17 @@ func setup(fighter: FighterRig, layer: int, mask: int) -> bool:
 	for record: Dictionary in records:
 		_bones.append(rig.skeleton.find_bone(str(record["bone"])))
 		_parents.append(_index_of(records, str(record["parent"])))
-		bodies.append(_make_body(record, scale, layer, mask))
+		bodies.append(RagdollAssembly.make_body(record, scale, layer, _mask))
 		add_child(bodies.back())
+	_lay_floor()
+	poses.resize(bodies.size())
 	_targets.resize(bodies.size())
 	_target_speeds.resize(bodies.size() * 2)
 	_stress.resize(bodies.size())
 	_stress.fill(0.0)
 	for index: int in range(bodies.size()):
 		if _parents[index] >= 0:
-			_join(bodies[index], bodies[_parents[index]], (records[index] as Dictionary)["joint"], scale)
+			RagdollAssembly.join(self, bodies[index], bodies[_parents[index]], (records[index] as Dictionary)["joint"], scale)
 	teleport()
 	return true
 
@@ -158,6 +196,7 @@ func _clear() -> void:
 		remove_child(child)
 		child.queue_free()
 	bodies.clear()
+	poses.clear()
 	_free.clear()
 	_bones.clear()
 	_parents.clear()
@@ -171,79 +210,32 @@ static func _index_of(records: Array, bone: String) -> int:
 	return -1
 
 
-static func _make_body(record: Dictionary, scale: float, layer: int, mask: int) -> RigidBody3D:
-	var body: RigidBody3D = RigidBody3D.new()
-	body.name = str(record["bone"]).replace(" ", "_")
-	body.mass = float(record["mass"])
-	var inertia: Array = record["inertia"]
-	body.inertia = Vector3(inertia[0], inertia[1], inertia[2])
-	body.gravity_scale = 0.0
-	body.physics_material_override = PhysicsMaterial.new()
-	# ponytail: no friction; with Godot's default of 1 the idle motion rolled
-	# hands and feet by 140 degrees. The file's own friction was not read.
-	body.physics_material_override.friction = 0.0
-	body.can_sleep = false
-	body.collision_layer = layer
-	body.collision_mask = mask
-	body.set_meta("part", RagdollShapes.PART_BONES.find(str(record["bone"])))
-	for c: Array in record["capsules"]:
-		body.add_child(_make_shape(Vector3(c[0], c[1], c[2]) * scale, Vector3(c[3], c[4], c[5]) * scale, float(c[6]) * scale))
-	return body
+func _lay_floor() -> void:
+	## The mat under this fighter's bodies. Gravity alone moved no group by more
+	## than 1.5 cm (hand 2.9 -> 4.4): the joints to the keyframed root carry it.
+	floor_body = StaticBody3D.new()
+	floor_body.collision_layer = FLOOR_LAYER
+	floor_body.collision_mask = 0
+	var plane: CollisionShape3D = CollisionShape3D.new()
+	plane.shape = WorldBoundaryShape3D.new()
+	floor_body.add_child(plane)
+	add_child(floor_body)
 
 
-static func _make_shape(from: Vector3, to: Vector3, radius: float) -> CollisionShape3D:
-	var node: CollisionShape3D = CollisionShape3D.new()
-	node.position = (from + to) * 0.5
-	if from.distance_to(to) < 0.0005:
-		var sphere: SphereShape3D = SphereShape3D.new()
-		sphere.radius = radius
-		node.shape = sphere
-		return node
-	var capsule: CapsuleShape3D = CapsuleShape3D.new()
-	capsule.radius = radius
-	capsule.height = from.distance_to(to) + radius * 2.0
-	node.shape = capsule
-	node.quaternion = Quaternion(Vector3.UP, (to - from).normalized())
-	return node
+func parts() -> PackedInt32Array:
+	## RagdollShapes part number of each body, in `bodies` order.
+	var numbers: PackedInt32Array = PackedInt32Array()
+	for body: RigidBody3D in bodies:
+		numbers.append(int(body.get_meta("part")))
+	return numbers
 
 
-static func _frame(columns: Array) -> Basis:
-	return Basis(
-		Vector3(columns[0][0], columns[0][1], columns[0][2]),
-		Vector3(columns[1][0], columns[1][1], columns[1][2]),
-		Vector3(columns[2][0], columns[2][1], columns[2][2])
-	)
-
-
-func _join(child: RigidBody3D, parent: RigidBody3D, record: Dictionary, scale: float) -> void:
-	## The file's constraint. A limited hinge (knee, elbow, the twist halves of
-	## calf and forearm, toes) keeps its axis and limits; a ragdoll constraint
-	## is a ball socket: measured on the running game (06/12/2026, session3) the
-	## ragdoll stays 3-4 cm and 5-7 degrees from a target that leaves the file's
-	## cones by up to 2x (head p90 13 degrees off), so those limits are not
-	## holding the driven pose.
-	var in_parent: Basis = _frame(record["frame_in_parent"])
-	var pivot: Array = record["pivot_in_parent"]
-	var anchor: Transform3D = parent.global_transform * Transform3D(in_parent, Vector3(pivot[0], pivot[1], pivot[2]) * scale)
-	# The limits are measured from the pose in which both frames coincide.
-	child.global_transform = anchor * Transform3D(_frame(record["frame_in_child"]).inverse(), Vector3.ZERO)
-	var hinged: bool = record["kind"] == "hinge"
-	var joint: Joint3D = _hinge(record) if hinged else PinJoint3D.new()
-	add_child(joint)
-	# A hinge turns about its own Z, a cone twists about its X: the file's
-	# axis is the frame's first column in both.
-	var turned: Basis = Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT) if hinged else Basis.IDENTITY
-	joint.global_transform = anchor * Transform3D(turned, Vector3.ZERO)
-	joint.node_a = joint.get_path_to(parent)
-	joint.node_b = joint.get_path_to(child)
-
-
-static func _hinge(record: Dictionary) -> HingeJoint3D:
-	var hinge: HingeJoint3D = HingeJoint3D.new()
-	hinge.set_flag(HingeJoint3D.FLAG_USE_LIMIT, true)
-	hinge.set_param(HingeJoint3D.PARAM_LIMIT_LOWER, float(record["min"]))
-	hinge.set_param(HingeJoint3D.PARAM_LIMIT_UPPER, float(record["max"]))
-	return hinge
+func body_poses() -> Array[Transform3D]:
+	## World pose of each body as simulated, in `bodies` order.
+	var found: Array[Transform3D] = []
+	for body: RigidBody3D in bodies:
+		found.append(body.global_transform)
+	return found
 
 
 func bone_pose(index: int) -> Transform3D:
@@ -277,8 +269,11 @@ func drive(delta: float) -> void:
 	_stepped = _settle == 0 and _driven_frame == Engine.get_physics_frames() - 1 and lag_m() <= TELEPORT_M
 	if not _stepped:
 		teleport()
-	for index: int in range(bodies.size()):
-		_drive_body(index, bone_pose(index), delta)
+	if floor_body != null and not is_equal_approx(floor_body.global_position.y, rig.global_position.y + floor_offset_m):
+		floor_body.global_position = Vector3(0.0, rig.global_position.y + floor_offset_m, 0.0)
+	for index: int in range(bodies.size()):  # parents first: _goal() reads the parent's pose
+		poses[index] = bone_pose(index)
+		_drive_body(index, poses[index], delta)
 	relieve()
 	_driven_frame = Engine.get_physics_frames()
 
@@ -333,7 +328,7 @@ func _goal(index: int, pose: Transform3D) -> Transform3D:
 	var parent: int = _parents[index]
 	if parent < 0:
 		return pose
-	var carried: Transform3D = bodies[parent].global_transform * (bone_pose(parent).affine_inverse() * pose)
+	var carried: Transform3D = bodies[parent].global_transform * (poses[parent].affine_inverse() * pose)
 	return pose.interpolate_with(carried, HIERARCHY_GAIN)
 
 
@@ -388,7 +383,7 @@ func relieve() -> void:
 		for body: RigidBody3D in bodies:
 			if int(body.get_meta("part")) in (STRAIN_GROUPS[group] as Array):
 				body.collision_layer = 0 if gives_way else _layer
-				body.collision_mask = 0 if gives_way else _mask
+				body.collision_mask = FLOOR_LAYER if gives_way else _mask
 
 
 static func turn_between(from: Basis, to: Basis) -> Vector3:
@@ -417,25 +412,25 @@ func set_free_parts(other: RagdollBodies, free: PackedByteArray) -> void:
 
 
 func show_bodies() -> void:
-	## Turn every mapped bone to its body (0x82bec6e0: no blend); the root also
-	## takes the body's place. Call after drive(); skipped on a tick that began
-	## with a teleport (no physics step since the bodies were last driven).
+	## Put every mapped bone on its body, place and rotation (0x82bec6e0: no
+	## blend; the game's read-back buffer +0xf8 holds a position per bone and
+	## the bodies match it to 0.3-1.7 cm). Turning the bones only drew a
+	## skeleton with twice the bodies' overlap (817 against 413 cm, 06/12/2026).
+	## Call after drive(); skipped on a tick that began with a teleport.
 	if not _stepped:
 		return
 	var skeleton: Skeleton3D = rig.skeleton
 	var to_skeleton: Transform3D = skeleton.global_transform.affine_inverse()
-	_root_position = skeleton.get_bone_pose_position(_bones[0])
 	for index: int in range(bodies.size()):
 		var bone: int = _bones[index]
 		var parent: int = skeleton.get_bone_parent(bone)
 		var frame: Transform3D = to_skeleton
 		if parent >= 0:
 			frame = skeleton.get_bone_global_pose(parent).affine_inverse() * to_skeleton
-		_shown.append([bone, skeleton.get_bone_pose_rotation(bone)])
+		_shown.append([bone, skeleton.get_bone_pose_rotation(bone), skeleton.get_bone_pose_position(bone)])
 		var basis: Basis = (frame.basis.orthonormalized() * bodies[index].global_basis).orthonormalized()
 		skeleton.set_bone_pose_rotation(bone, basis.get_rotation_quaternion())
-		if index == 0:
-			skeleton.set_bone_pose_position(bone, frame * bodies[index].global_position)
+		skeleton.set_bone_pose_position(bone, frame * bodies[index].global_position)
 
 
 func restore() -> void:
@@ -444,6 +439,6 @@ func restore() -> void:
 		return
 	for at: int in range(_shown.size() - 1, -1, -1):
 		rig.skeleton.set_bone_pose_rotation(_shown[at][0], _shown[at][1])
-	rig.skeleton.set_bone_pose_position(_bones[0], _root_position)
+		rig.skeleton.set_bone_pose_position(_shown[at][0], _shown[at][2])
 	_shown.clear()
 

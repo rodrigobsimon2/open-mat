@@ -52,6 +52,7 @@ run_suite tests/run_submission_tests.gd
 run_suite tests/run_camera_tests.gd
 run_suite tests/run_presentation_tests.gd
 run_suite tests/run_caf_tests.gd
+run_suite tests/run_compression_tests.gd
 run_suite tests/run_locomotion_tests.gd
 run_suite tests/run_eye_material_tests.gd
 run_suite tests/run_finish_tests.gd
@@ -60,6 +61,7 @@ run_suite tests/run_animation_cycle_tests.gd
 run_suite tests/run_guard_attack_tests.gd
 run_suite tests/run_body_lock_tests.gd
 run_suite tests/run_grip_tests.gd
+run_suite tests/run_ragdoll_tracking_tests.gd
 run_suite tests/run_original_routes_tests.gd
 run_suite tests/run_mirror_tests.gd
 run_suite tests/run_bowl_tests.gd

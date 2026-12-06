@@ -234,14 +234,51 @@ func _test_ragdoll_controller() -> void:
 	_expect(quarter.is_equal_approx(Vector3.UP * 2.0 * sin(PI * 0.25)), "rotation error is axis * 2 sin(angle / 2) (%s)" % quarter)
 	var faded: Vector3 = RagdollBodies.limit_snap(Vector3(6, 0, 0), 0.3, 0.18)
 	_expect(is_equal_approx(faded.x, 0.009), "a snap far past its reach fades as 1/length (%.4f)" % faded.x)
-	var knee: HingeJoint3D = RagdollBodies._hinge({"min": -1.1868, "max": 1.3963})
+	var knee: HingeJoint3D = RagdollAssembly.hinge({"min": -1.1868, "max": 1.3963})
 	_expect(is_equal_approx(knee.get_param(HingeJoint3D.PARAM_LIMIT_UPPER), 1.3963), "the knee keeps the file's hinge limits")
 	knee.free()
+	_test_ragdoll_assembly()
+	var seam: RagdollBodies = RagdollBodies.new()
+	seam.settle_for(7, true)
+	for _i: int in range(12):  # longer than SETTLE_FRAMES: the technique's first pose is still blending in
+		seam.settle_for(7, true)
+		seam.drive(1.0 / 60.0)
+	_expect(seam._settle >= 1, "the snap of a new technique lasts while its pose blends in (%d)" % seam._settle)
+	seam.settle_for(7, false)
+	seam.drive(1.0 / 60.0)
+	seam.settle_for(7, true)  # a later blend of the same technique (into the hold) does not snap
+	seam.drive(1.0 / 60.0)
+	_expect(seam._settle == 0, "and ends with the blend; the blend into the hold does not snap again (%d)" % seam._settle)
+	seam.free()
 	var ragdoll: RagdollBodies = RagdollBodies.new()
 	ragdoll._settle = RagdollBodies.SETTLE_FRAMES
 	ragdoll.drive(1.0 / 60.0)
 	_expect(ragdoll._settle == 4 and not ragdoll._stepped, "a new technique snaps the bodies to the clip for 5 frames")
 	ragdoll.free()
+
+
+func _test_ragdoll_assembly() -> void:
+	# sys/ragd as exported by tools/export_ragdoll.py: hkpMaterial friction 0.3 on every body.
+	var records: Array = JSON.parse_string(FileAccess.get_file_as_string(RagdollShapes.BODIES_PATH))
+	var holder: Node3D = Node3D.new()
+	root.add_child(holder)
+	var thigh: RigidBody3D = RagdollAssembly.make_body(records[2], 1.0, 1 << 10, 1 << 11)
+	var calf: RigidBody3D = RagdollAssembly.make_body(records[5], 1.0, 1 << 10, 1 << 11)
+	holder.add_child(thigh)
+	holder.add_child(calf)
+	_expect(is_equal_approx(thigh.physics_material_override.friction, 0.3) and is_equal_approx(thigh.mass, 10.0), "a body takes the file's friction and mass (%.2f)" % thigh.physics_material_override.friction)
+	_expect(thigh.get_child_count() == 3 and int(thigh.get_meta("part")) == RagdollShapes.PART_BONES.find("Bip L Thigh"), "and its capsules and part number")
+	var knee: Joint3D = RagdollAssembly.join(holder, calf, thigh, records[5]["joint"], 1.0)
+	_expect(knee is HingeJoint3D and is_equal_approx(calf.global_position.x, 0.4087), "the knee is the file's hinge at the end of the thigh (%.3f)" % calf.global_position.x)
+	var hip: Joint3D = RagdollAssembly.join(holder, thigh, calf, records[2]["joint"], 1.0)
+	_expect(hip is PinJoint3D, "a ragdoll constraint is a ball socket")
+	var ball: CollisionShape3D = RagdollAssembly.make_shape(Vector3.ZERO, Vector3.ZERO, 0.05)
+	var capsule: CollisionShape3D = RagdollAssembly.make_shape(Vector3.ZERO, Vector3(0.2, 0, 0), 0.05)
+	_expect(ball.shape is SphereShape3D and is_equal_approx((capsule.shape as CapsuleShape3D).height, 0.3) and capsule.position.is_equal_approx(Vector3(0.1, 0, 0)), "coincident ends make a sphere, others a capsule between them")
+	_expect(RagdollAssembly.frame([[0, 1, 0], [1, 0, 0], [0, 0, 1]]).x == Vector3(0, 1, 0), "frame() reads columns")
+	ball.free()
+	capsule.free()
+	holder.free()
 
 
 func _test_shadow_budget() -> void:
@@ -525,6 +562,35 @@ func _test_ragdolls_keep_bodies_apart(arena: GrapplingArena) -> void:
 	_expect(overlap < 0.45, "mount: the simulated bodies keep out of each other (%.2f m of overlap left)" % overlap)
 	_expect(arena.ragdolls.size() == 2 and arena.ragdolls[0].bodies.size() == 27, "one ragdoll of 27 bodies per fighter")
 	_expect(arena.ragdolls[0].lag_m() < 0.2, "the bodies stay with the clip (%.2f m)" % arena.ragdolls[0].lag_m())
+	_test_ragdoll_world(arena.ragdolls[0], arena.fighter_a)
+	# The original has no grip IK between the clip and the ragdoll's target.
+	arena._enter_idle_state("SUBMIT_RNC")
+	for _frame: int in range(40):
+		await physics_frame
+	_expect(not arena.limb_contact.before_ragdoll and arena.limb_contact._turned.is_empty(), "engaged, the grip IK turns no bone before the ragdoll")
+	arena.limb_contact.before_ragdoll = true
+	for _frame: int in range(2):
+		await physics_frame
+	_expect(not arena.limb_contact._turned.is_empty(), "switched on (the measuring tool's ik=1), it does")
+	arena.limb_contact.before_ragdoll = false
+
+
+func _test_ragdoll_world(ragdoll: RagdollBodies, rig: FighterRig) -> void:
+	# The original's Havok world has gravity (0, -9.81, 0) (session3, 06/12/2026).
+	var calf: RigidBody3D = ragdoll.bodies[5]
+	_expect(is_equal_approx(calf.gravity_scale, RagdollBodies.GRAVITY_SCALE) and RagdollBodies.GRAVITY_SCALE > 0.0, "the bodies have weight")
+	_expect(
+		ragdoll.floor_body.collision_layer == RagdollBodies.FLOOR_LAYER and calf.collision_mask & RagdollBodies.FLOOR_LAYER != 0,
+		"the bodies rest on a mat of their own"
+	)
+	_expect(is_equal_approx(ragdoll.floor_body.global_position.y, rig.global_position.y + RagdollBodies.FLOOR_OFFSET_M), "the mat is at the rig's height")
+	_expect(ragdoll.parts().size() == 27 and ragdoll.parts()[0] == 0 and ragdoll.parts()[5] == RagdollShapes.PART_BONES.find("Bip L Calf"), "parts() numbers the bodies as RagdollShapes does")
+	_expect(ragdoll.body_poses().size() == 27 and ragdoll.body_poses()[5] == calf.global_transform, "body_poses() are the simulated bodies")
+	var tracking: RagdollTracking = RagdollTracking.new()
+	tracking.sample(ragdoll)
+	var thigh: PackedFloat32Array = tracking.row(RagdollTracking.GROUP_NAMES.find("thigh"))
+	# Regression for sagging under gravity: the mount's thighs sat 0.4-1.2 cm off.
+	_expect(ragdoll.poses.size() == 27 and thigh[0] > 0.0 and thigh[0] < 6.0, "with weight the thighs stay on the clip (%.1f cm)" % thigh[0])
 
 
 func _test_arena() -> void:

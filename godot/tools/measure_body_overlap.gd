@@ -5,6 +5,10 @@ extends SceneTree
 ## (RagdollBodies); last, how far the ragdoll moved a body off the clip's pose.
 ## Centimetres. Run: godot --headless --path godot -s tools/measure_body_overlap.gd
 ## Optional: `-- <frames> [nomask] [few]` (no collision; four holds only).
+## This tool runs its own loop (the arena's _physics_process is switched off,
+## the grip IK is applied here and the twist bones are never taken back), so a
+## change in GrapplingArena does not show in its numbers; for the arena's real
+## loop and the with/without-IK comparison use measure_ragdoll_tracking.gd.
 
 const FRAMES: int = 40
 var sim_frames: int = 60

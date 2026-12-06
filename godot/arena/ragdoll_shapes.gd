@@ -52,6 +52,19 @@ static func world_capsules(rig: FighterRig) -> Array:
 	return placed
 
 
+static func capsules_at(parts: PackedInt32Array, poses: Array[Transform3D], scale: float) -> Array:
+	## Every capsule as [part, from, to, radius] in world space, with part
+	## `parts[i]` at the unscaled pose `poses[i]` (ragdoll bodies or their targets).
+	var placed: Array = []
+	for capsule: Array in local_capsules():
+		var at: int = parts.find(int(capsule[0]))
+		if at < 0:
+			continue
+		var pose: Transform3D = poses[at]
+		placed.append([capsule[0], pose * ((capsule[1] as Vector3) * scale), pose * ((capsule[2] as Vector3) * scale), float(capsule[3]) * scale])
+	return placed
+
+
 static func depth_m(first: Array, second: Array) -> float:
 	## How far two world capsules sink into each other; 0 when apart.
 	## Example: two 0.1 m spheres 0.15 m apart -> 0.05.

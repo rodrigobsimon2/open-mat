@@ -82,6 +82,9 @@ static func simplify(root: Node) -> int:
 	var replaced: int = 0
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh: MeshInstance3D = node as MeshInstance3D
+		if mesh.mesh != null and mesh.mesh.resource_name == CompressionShorts.THIGHS_NAME:
+			mesh.queue_free()  # nobody sees under the shorts from ten metres
+			continue
 		mesh.lod_bias = BACKGROUND_LOD_BIAS
 		var source: StandardMaterial3D = mesh.material_override as StandardMaterial3D
 		if source != null:
@@ -97,6 +100,7 @@ static func cheap_copy(source: StandardMaterial3D) -> StandardMaterial3D:
 	cheap.rim_enabled = false
 	cheap.subsurf_scatter_enabled = false
 	cheap.clearcoat_enabled = false
+	cheap.next_pass = null  # the trunks' lining (CompressionShorts)
 	cheap.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return cheap
 

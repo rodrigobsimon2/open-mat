@@ -23,6 +23,9 @@ const HAIR_ALPHA_CUT: float = 0.35
 const HIDDEN_PARTS: PackedStringArray = []
 ## The body's arms exported under the rash guard (tools/export_caf_characters.py).
 const ARMS_PART: String = "ba"
+## Bare legs and the fight shorts over them (CompressionShorts goes in between).
+const LEGS_PART: String = "pa"
+const TRUNKS_PART: String = "pa_s"
 const FALLBACK_BONE: String = "Bip Head"
 ## Meshes added by attach_extra carry the model they came from.
 const EXTRA_META: StringName = &"caf_extra_source"
@@ -76,6 +79,7 @@ static func dress(rig: FighterRig, character: String, colors: Dictionary = {}) -
 static func _attach(rig: FighterRig, source: Node, colors: Dictionary, skip_hair: bool) -> int:
 	## Move the meshes of `source` onto the rig's skeleton with their materials.
 	var attached: int = 0
+	var worn: Dictionary[String, MeshInstance3D] = {}
 	for mesh: MeshInstance3D in _meshes(source):
 		var part: String = part_of(mesh.mesh.resource_name)
 		if part in HIDDEN_PARTS or (skip_hair and part.begins_with("ha")):
@@ -94,7 +98,11 @@ static func _attach(rig: FighterRig, source: Node, colors: Dictionary, skip_hair
 		mesh.skin = _rebound_skin(mesh.skin, rig.skeleton)
 		if not bool(colors.get("keep_materials", false)):
 			mesh.material_override = material_for(rig, mesh.mesh.resource_name, part, colors)
+		worn[part] = mesh
 		attached += 1
+	# Fighters only: officials wear trousers, and an athlete's own model keeps its look.
+	if not colors.has("trousers") and not bool(colors.get("keep_materials", false)):
+		CompressionShorts.wear(worn.get(LEGS_PART), worn.get(TRUNKS_PART))
 	return attached
 
 
@@ -236,6 +244,9 @@ static func material_for(rig: FighterRig, mesh_name: String, part: String, color
 				_wear_standard(material, colors, part == "pa_s", "trunks")
 			# Officials: same fabric as the painted legs so the spats edge does not show.
 			material.roughness = OFFICIAL_LEG_ROUGHNESS if colors.has("trousers") else 0.75
+			if part == TRUNKS_PART and not colors.has("trousers"):
+				# The trunks are a single-sided shell: their inside was see-through.
+				material.next_pass = CompressionShorts.lining()
 		"sh":
 			# sh_u and sh_b (ms2) are the shirt's upper and lower halves, not trousers.
 			material.albedo_color = colors.get("shirt", Color(0.04, 0.04, 0.045))
