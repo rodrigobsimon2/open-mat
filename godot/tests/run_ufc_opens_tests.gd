@@ -23,7 +23,7 @@ func _run() -> void:
 	_test_decision_order()
 	_test_octagon_bounds()
 	_test_venue_layout()
-	_test_showcase()
+	await _test_showcase()
 	await _test_arena_bout()
 	await _test_gold_medal_final()
 	print("Godot UFC BJJ Opens tests: %d passed, %d failed" % [_passed, _failed])
@@ -225,8 +225,13 @@ func _test_showcase() -> void:
 	picker.show_detail(index)
 	picker.choose(index)
 	_expect(chosen == [BoutRules.UFC_OPENS, BoutRules.UFC_OPENS_FINAL], "△ switches between the bracket match and the gold medal final: %s" % str(chosen))
-	var height: float = 90.0 + 60.0 + 3 * EventShowcase.CARD_SIZE.y + 2 * 16.0 + EventShowcase.PICTURE_SIZE.y + 36.0 + 3 * 22.0 + 34.0
-	_expect(height <= 1080.0, "five cards and the detail panel fit the screen (%d px)" % int(height))
+	await process_frame
+	var outside: PackedStringArray = []
+	for node: Node in picker.find_children("*", "Label", true, false):
+		var label: Label = node as Label
+		if label.is_visible_in_tree() and not Rect2(0.0, 0.0, 1920.0, 1080.0).encloses(label.get_global_rect()):
+			outside.append(label.text)
+	_expect(outside.is_empty(), "the event list and the detail fit the screen: %s" % str(outside))
 	picker.free()
 
 

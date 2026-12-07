@@ -9,20 +9,22 @@ extends RefCounted
 ## every other menu.
 ## Example: CareerStyle.label("HUB", 22, CareerStyle.TEXT, true)
 
-const CANVAS: Color = Color("#0e1116")
-const PANEL: Color = Color(0.094, 0.114, 0.149, 0.92)
-const PANEL_SOLID: Color = Color("#181d26")
-const BORDER: Color = Color("#2a3241")
-const FOCUS: Color = Color("#d92332")
-const BLUE: Color = Color("#1e62d0")
-const GREEN: Color = Color("#22c55e")
-const AMBER: Color = Color("#f59e0b")
-const ALERT: Color = Color("#ef4444")
-const GOLD: Color = Color("#c89b2b")
-const TEXT: Color = Color("#f8fafc")
-const MUTED: Color = Color("#94a3b8")
-const DIM: Color = Color("#64748b")
-const PLATE: Color = Color("#e8ecf2")
+# Roles mapped onto the one system (UiTokens, Hallmark redesign 07/12/2026);
+# FOCUS no longer means red: headers are ink, red belongs to the red corner.
+const CANVAS: Color = UiTokens.PAPER
+const PANEL: Color = Color(UiTokens.PAPER_2, 0.96)
+const PANEL_SOLID: Color = UiTokens.PAPER_2
+const BORDER: Color = UiTokens.RULE
+const FOCUS: Color = UiTokens.INK_2
+const BLUE: Color = UiTokens.CORNER_BLUE
+const GREEN: Color = UiTokens.SUCCESS
+const AMBER: Color = UiTokens.WARNING
+const ALERT: Color = UiTokens.ERROR
+const GOLD: Color = UiTokens.WARNING
+const TEXT: Color = UiTokens.INK
+const MUTED: Color = UiTokens.MUTED
+const DIM: Color = UiTokens.MUTED
+const PLATE: Color = UiTokens.ACCENT
 const MARGIN_X: float = 48.0
 const MARGIN_Y: float = 32.0
 const WIDTH: float = 1920.0
@@ -41,8 +43,11 @@ static func readable(size: int) -> int:
 
 
 static func label(text: String, size: int, color: Color = TEXT, bold: bool = false) -> Label:
-	var result: Label = BroadcastStyle.label(text, readable(size), color, bold)
-	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	## Body face (Inter) for labels, the display face when `bold`.
+	var px: int = readable(size)
+	var result: Label = UiTokens.head(LocalText.label(text), px, color) if bold else UiTokens.text(LocalText.label(text), px, color)
+	result.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	result.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return result
 
 
@@ -55,14 +60,11 @@ static func wrap(text: String, size: int, color: Color, width: float) -> Label:
 
 
 static func box_style(fill: Color, border: Color = BORDER, width: int = 1) -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_color = border
-	style.set_border_width_all(width)
-	style.content_margin_left = 18.0
-	style.content_margin_right = 18.0
-	style.content_margin_top = 14.0
-	style.content_margin_bottom = 14.0
+	var style: StyleBoxFlat = UiTokens.box(fill, border, width)
+	style.content_margin_left = UiTokens.SPACE_LG
+	style.content_margin_right = UiTokens.SPACE_LG
+	style.content_margin_top = UiTokens.SPACE_MD
+	style.content_margin_bottom = UiTokens.SPACE_MD
 	return style
 
 
@@ -75,10 +77,12 @@ static func panel(min_size: Vector2 = Vector2.ZERO, fill: Color = PANEL) -> Pane
 
 
 static func header(text: String, accent: Color = FOCUS, width: float = 0.0) -> BroadcastPanel:
-	## Slanted section header with an accent stripe.
+	## Section header: a flat desk bar, the title in ink (the accent
+	## argument is kept for callers; the desk has no coloured stripes).
 	var bar: BroadcastPanel = BroadcastPanel.new()
-	bar.fill = Color(0.07, 0.085, 0.11, 0.96)
-	bar.stripe = accent
+	bar.square = true
+	bar.fill = UiTokens.PAPER_2
+	bar.stripe = Color.TRANSPARENT
 	bar.custom_minimum_size = Vector2(width, 42.0)
 	var caption: Label = label(text, 19, TEXT, true)
 	caption.position = Vector2(24.0, 0.0)
@@ -98,13 +102,13 @@ static func card_button(min_size: Vector2) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_contents = true
 	var rest: StyleBoxFlat = box_style(PANEL_SOLID)
-	var focused: StyleBoxFlat = box_style(Color(UiFocus.COLOR, 0.22), UiFocus.COLOR, UiFocus.BORDER)
+	var focused: StyleBoxFlat = box_style(Color(UiFocus.COLOR, 0.18), UiFocus.COLOR, UiFocus.BORDER)
 	for state: String in ["normal", "disabled", "hover"]:
 		button.add_theme_stylebox_override(state, rest)
 	for state: String in ["pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, focused)
-	CareerFifa.focus_frame(button, Color(UiFocus.COLOR, 0.22))
-	button.add_theme_font_override("font", BroadcastStyle.font(true))
+	CareerFifa.focus_frame(button, Color(UiFocus.COLOR, 0.18))
+	button.add_theme_font_override("font", UiTokens.body_font(600))
 	button.add_theme_font_size_override("font_size", readable(20))
 	return button
 
@@ -112,11 +116,12 @@ static func card_button(min_size: Vector2) -> Button:
 static func action_button(text: String, accent: Color = FOCUS, width: float = 320.0) -> Button:
 	## Solid slanted call to action ("△ ADVANCE WEEK", "✕ REGISTER").
 	var button: Button = Button.new()
-	button.text = text
+	button.text = LocalText.label(text)
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.custom_minimum_size = Vector2(width, 56.0)
-	button.add_theme_font_override("font", BroadcastStyle.font(true))
-	button.add_theme_font_size_override("font_size", 24)
-	UiFocus.style_list_button(button, accent.darkened(0.45), TEXT, accent, 0.2)
+	button.add_theme_font_override("font", UiTokens.body_font(600))
+	button.add_theme_font_size_override("font_size", UiTokens.BODY)
+	UiFocus.style_list_button(button, UiTokens.PAPER_3, TEXT, UiTokens.RULE)
 	PadGlyphs.decorate_button(button, 24)
 	return button
 

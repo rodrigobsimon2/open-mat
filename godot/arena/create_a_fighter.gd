@@ -101,27 +101,26 @@ static func _ensure_pad_actions() -> void:
 
 
 func _build_backdrop() -> void:
-	var art: TextureRect = TextureRect.new()
-	art.texture = load(TitlePresentation.COVER_SCREEN_PATH) as Texture2D
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(art)
-	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(0.06, 0.11, 0.21, 0.80)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
+	## The cover photograph behind the desk scrim (Hallmark redesign 07/12/2026).
+	var backdrop: Control = UiKit.backdrop(self, load(TitlePresentation.COVER_SCREEN_PATH) as Texture2D, 0.9)
+	if build_setup:
+		## The build is a data screen: the photograph stays a quiet ground.
+		var veil: ColorRect = ColorRect.new()
+		veil.color = Color(UiTokens.PAPER, 0.8)
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		backdrop.add_child(veil)
 
 
 func _build_columns() -> void:
 	menu_list = CafMenuList.new()
-	menu_list.position = Vector2(72.0, 140.0)
+	menu_list.position = Vector2(UiTokens.SAFE_X, 150.0)
 	add_child(menu_list)
 	card = CafFighterCard.new()
-	card.position = Vector2(1920.0 - CafFighterCard.WIDTH - 72.0, 140.0)
+	card.position = Vector2(1920.0 - CafFighterCard.WIDTH - UiTokens.SAFE_X, 150.0)
 	add_child(card)
 	detail = CafDetailPanel.new()
-	detail.position = Vector2(1920.0 - CafDetailPanel.WIDTH - 72.0, 420.0)
+	detail.position = Vector2(1920.0 - CafDetailPanel.WIDTH - UiTokens.SAFE_X, 420.0)
 	add_child(detail)
 
 
@@ -144,15 +143,15 @@ static func _line_edit(parent: Control, value: String, max_length: int) -> LineE
 
 
 func _build_bars() -> void:
-	var header: BroadcastPanel = TitlePresentation._make_bar(
-		"NEW CAREER  ·  FIGHTER BUILD" if build_setup else "MY FIGHTER", 760.0, BroadcastStyle.RED
-	)
-	header.position = Vector2(72.0, 56.0)
-	add_child(header)
-	var footer: BroadcastPanel = TitlePresentation._make_bar("", 1640.0, BroadcastStyle.BLUE, true)
-	footer.position = Vector2((1920.0 - 1640.0) * 0.5, 990.0)
-	add_child(footer)
-	footer_label = footer.get_child(0) as RichTextLabel
+	## Screen title top left and the DualSense prompts at the foot, no plates.
+	var heading: Label = UiKit.screen_title("New career: fighter build" if build_setup else "My fighter", UiTokens.SECTION)
+	heading.position = Vector2(UiTokens.SAFE_X, UiTokens.SAFE_Y + 24.0)
+	add_child(heading)
+	footer_label = UiKit.prompt_bar([])
+	footer_label.fit_content = false
+	footer_label.position = Vector2(UiTokens.SAFE_X, 1080.0 - UiTokens.SAFE_Y - 48.0)
+	footer_label.size = Vector2(1180.0, 48.0)
+	add_child(footer_label)
 
 
 func _process(delta: float) -> void:
@@ -341,7 +340,7 @@ func close(save: bool) -> void:
 		_collect_text()
 		var error: Error = profile.save(profile_path)
 		if error != OK:
-			PadGlyphs.set_text(footer_label, LocalText.message("COULD NOT SAVE FIGHTER  ·  %s") % error_string(error))
+			PadGlyphs.set_text(footer_label, LocalText.message("Could not save the fighter: %s") % error_string(error))
 			return
 	closed.emit(save)
 	queue_free()
@@ -366,7 +365,7 @@ func _refresh() -> void:
 		return
 	_collect_text()
 	if category < 0:
-		menu_list.show_rows("MY FIGHTER", CafEditRows.CATEGORIES, PackedStringArray(), cursor, false)
+		menu_list.show_rows("Categories", CafEditRows.CATEGORIES, PackedStringArray(), cursor, false)
 		detail.show_view("")
 	else:
 		var name: String = categories[category]
@@ -386,13 +385,13 @@ func _refresh() -> void:
 func _prompts() -> String:
 	var row: String = selected_row()
 	if category < 0:
-		return "▲▼ CATEGORY      ✕ SELECT      ○ EXIT      RS TURN"
+		return UiKit.prompt_text([["▲▼", "Category"], ["✕", "Select"], ["○", "Exit"], ["RS", "Turn"]])
 	if row == "body":
-		return "LS WEIGHT AND HEIGHT      ▲▼ ITEM      ○ BACK      RS TURN"
+		return UiKit.prompt_text([["LS", "Weight and height"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row in NAME_ROWS:
-		return "✕ EDIT NAME      ▲▼ ITEM      ○ BACK      RS TURN"
+		return UiKit.prompt_text([["✕", "Edit name"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row == "continue":
-		return "✕ CONTINUE TO ORIGIN GYM      ○ BACK"
+		return UiKit.prompt_text([["✕", "Continue to origin gym"], ["○", "Back"]])
 	if row == "save":
-		return "✕ SAVE AND CONTINUE      ○ BACK"
-	return "▲▼ ITEM      ◀▶ CHANGE      ○ BACK      RS TURN"
+		return UiKit.prompt_text([["✕", "Save and continue"], ["○", "Back"]])
+	return UiKit.prompt_text([["▲▼", "Item"], ["◀▶", "Change"], ["○", "Back"], ["RS", "Turn"]])

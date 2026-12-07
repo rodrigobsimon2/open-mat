@@ -42,8 +42,8 @@ func _draw() -> void:
 		var slots: int = cup.rounds[0].size() >> column
 		var x: float = column * (width + COLUMN_GAP)
 		var title: String = _column_title(slots)
-		draw_string(_font, Vector2(x, 24.0), title, HORIZONTAL_ALIGNMENT_LEFT, width, TITLE_PX, CareerFifa.CYAN)
-		draw_rect(Rect2(x, 32.0, width, 2.0), Color(1, 1, 1, 0.18))
+		draw_string(_font, Vector2(x, 24.0), LocalText.label(title), HORIZONTAL_ALIGNMENT_LEFT, width, TITLE_PX, UiTokens.INK_2)
+		draw_rect(Rect2(x, 32.0, width, 2.0), Color(UiTokens.INK, 0.18))
 		for pair: int in range(maxi(1, slots / 2)):
 			_draw_bout(column, pair, slots, Rect2(x, 0.0, width, size.y))
 
@@ -69,8 +69,8 @@ func _draw_bout(column: int, pair: int, slots: int, area: Rect2) -> void:
 		_draw_link(Vector2(area.position.x, y + box_height(rows, area.size.y) * (0.5 if slots > 1 else 0.25)))
 	var tall: float = box_height(rows, area.size.y)
 	var box: Rect2 = Rect2(area.position.x, y, area.size.x, tall if slots > 1 else tall * 0.5)
-	draw_rect(box, Color(0.075, 0.095, 0.14, 0.96))
-	draw_rect(box, Color(1, 1, 1, 0.12), false, 1.0)
+	draw_rect(box, Color(UiTokens.PAPER, 0.96))
+	draw_rect(box, Color(UiTokens.INK, 0.12), false, 1.0)
 	var entries: PackedInt32Array = PackedInt32Array([_entrant_at(column, 0)])
 	if slots > 1:
 		entries = PackedInt32Array([_entrant_at(column, pair * 2), _entrant_at(column, pair * 2 + 1)])
@@ -98,7 +98,7 @@ func _entrant_at(column: int, slot: int) -> int:
 
 func _draw_entry(index: int, winner: int, rect: Rect2) -> void:
 	if index < 0:
-		draw_string(_font, rect.position + Vector2(14.0, _baseline(rect)), "TBD", HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 20.0, NAME_PX, CareerStyle.DIM)
+		draw_string(_font, rect.position + Vector2(14.0, _baseline(rect)), LocalText.label("TBD"), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 20.0, NAME_PX, CareerStyle.DIM)
 		return
 	var entrant: CareerTournament.Entrant = cup.entrants[index]
 	if entrant.is_player:
@@ -106,7 +106,7 @@ func _draw_entry(index: int, winner: int, rect: Rect2) -> void:
 		draw_rect(Rect2(rect.position, Vector2(5.0, rect.size.y)), CareerFifa.CYAN)
 	var lost: bool = winner >= 0 and winner != index
 	var color: Color = CareerStyle.DIM if lost else CareerStyle.TEXT
-	var text: String = "%s%s" % [entrant.name.to_upper(), " (YOU)" if entrant.is_player else ""]
+	var text: String = ("%s%s" % [entrant.name, LocalText.message(" (you)") if entrant.is_player else ""]).to_upper()
 	draw_string(_font, rect.position + Vector2(14.0, _baseline(rect)), text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 70.0, NAME_PX, color)
 	draw_string(_font, rect.position + Vector2(rect.size.x - 46.0, _baseline(rect)), str(entrant.overall), HORIZONTAL_ALIGNMENT_LEFT, 40.0, NAME_PX, color)
 

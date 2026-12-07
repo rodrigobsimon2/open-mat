@@ -1,6 +1,7 @@
 extends SceneTree
 ## Render real menu and HUD states without starting a playable bout.
-## Usage: godot --headless --path godot -s tools/capture_ui_audit.gd -- /tmp/audit pt_BR
+## Usage: godot --headless --path godot -s tools/capture_ui_audit.gd -- /tmp/audit pt_BR [--png] [--only=title,caf]
+## --only limits the run to some groups (title, caf, career, arena, practice).
 
 const Snapshot: Script = preload("res://tools/ui_snapshot.gd")
 const TITLE: PackedScene = preload("res://arena/title_presentation.tscn")
@@ -13,6 +14,7 @@ var locale: String
 var surfaces: int = 0
 var failed: bool = false
 var include_png: bool = false
+var only: PackedStringArray = []
 
 
 func _initialize() -> void:
@@ -21,6 +23,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
+	for flag: String in args.duplicate():
+		if flag.begins_with("--only="):
+			only = flag.trim_prefix("--only=").split(",")
+			args.remove_at(args.find(flag))
 	include_png = args.size() == 3 and args[2] == "--png"
 	if args.size() != 2 and not include_png:
 		push_error("Expected an output directory and a locale, e.g. /tmp/ui-audit pt_BR [--png]")
@@ -40,14 +46,23 @@ func _run() -> void:
 		root.disable_3d = true
 	TranslationServer.set_locale(locale)
 	GamePreferences.metric = locale == "pt_BR"
-	await _title()
-	await _caf()
-	await _career()
-	for ruleset: String in ["ufc_bjj", "ibjjf_open", "ufc_bjj_opens", "adcc_open", "adcc_worlds"]:
-		await _arena(ruleset)
-	await _practice()
+	if _wants("title"):
+		await _title()
+	if _wants("caf"):
+		await _caf()
+	if _wants("career"):
+		await _career()
+	if _wants("arena"):
+		for ruleset: String in ["ufc_bjj", "ibjjf_open", "ufc_bjj_opens", "adcc_open", "adcc_worlds"]:
+			await _arena(ruleset)
+	if _wants("practice"):
+		await _practice()
 	print("UI snapshot %s: %d surfaces" % [locale, surfaces])
 	quit(1 if failed else 0)
+
+
+func _wants(group: String) -> bool:
+	return only.is_empty() or group in only
 
 
 func _save(surface: Node, id: String) -> void:
@@ -150,7 +165,7 @@ func _career() -> void:
 		hub.switch_tab(index)
 		var id: String = "career-" + str(CareerHeader.TABS[index]).to_lower().replace(" ", "-")
 		if hub.tabs[index] is CareerMyFighterTab:
-			var editor: CreateAFighter = root.get_child(-1) as CreateAFighter
+			var editor: CreateAFighter = _find_editor()
 			await _save(editor, id)
 			editor.close(false)
 		else:
@@ -158,6 +173,14 @@ func _career() -> void:
 	await _career_modals(hub)
 	await _career_fight(hub)
 	hub.free()
+
+
+func _find_editor() -> CreateAFighter:
+	## The MY FIGHTER editor opens as a sibling of the hub, not always last.
+	for child: Node in root.get_children():
+		if child is CreateAFighter:
+			return child as CreateAFighter
+	return null
 
 
 func _modal(hub: CareerHub, modal: CareerModal, id: String) -> void:
@@ -290,13 +313,22 @@ func _ufc_states(arena: GrapplingArena) -> void:
 	arena.ceremony.banner.hide()
 
 
+func _save_practice(arena: GrapplingArena, id: String) -> void:
+	## The lesson's black round cut would cover the coach UI in a still frame.
+	await process_frame
+	var cut: Node = arena.get_node_or_null("RoundCut")
+	if cut != null:
+		cut.set("visible", false)  # a CanvasLayer or a Control
+	await _save(arena, id)
+
+
 func _practice() -> void:
 	var arena: GrapplingArena = ARENA.instantiate()
 	arena.practice = true
 	arena.opponent_ai = false
 	root.add_child(arena)
 	arena.set_physics_process(false)
-	await _save(arena, "practice-lesson")
+	await _save_practice(arena, "practice-lesson")
 	arena.coach.open_list()
 	var picker: PracticeMenu = null
 	for child: Node in arena.coach.find_children("*", "VBoxContainer", true, false):
@@ -305,8 +337,8 @@ func _practice() -> void:
 			break
 	if picker != null:
 		for index: int in range(PracticeLessons.GROUPS.size()):
-			await _save(arena, "practice-picker-%d" % index)
+			await _save_practice(arena, "practice-picker-%d" % index)
 			picker.switch_group(1)
 	else:
-		await _save(arena, "practice-picker")
+		await _save_practice(arena, "practice-picker")
 	arena.free()

@@ -18,11 +18,11 @@ func build() -> void:
 	body.add_child(
 		CareerFifa.title(
 			(
-				"%d HYPE   ·   %d OVR   ·   %d WINS"
+				LocalText.message("%d HYPE   ·   %d OVR   ·   %d WINS")
 				% [session.state.hype, session.overall(), session.career_wins()]
 			),
 			24,
-			Color.WHITE
+			UiTokens.INK
 		)
 	)
 	var grid: GridContainer = GridContainer.new()
@@ -31,15 +31,12 @@ func build() -> void:
 	for entry: Dictionary in CareerCatalog.ACTIONS:
 		var reason: String = CareerWeek.block_reason(session.state, slot, entry, session.profile)
 		var delta: CareerWeek.Delta = CareerWeek.preview(session.state, entry)
-		var detail: String = (
-			"%s · %s FATIGUE"
-			% [CareerTrainingTab.delta_text(delta), CareerStyle.signed(delta.fatigue)]
-		)
+		var detail: String = "%s, %s" % [CareerTrainingTab.delta_text(delta), LocalText.message("%s FATIGUE") % CareerStyle.signed(delta.fatigue)]
 		_add_option(
 			grid,
 			entry["id"],
 			entry["name"],
-			detail if reason.is_empty() else reason,
+			detail if reason.is_empty() else CareerWeek.reason_text(reason),
 			reason.is_empty()
 		)
 	_add_option(grid, "", "Free Block", "Leave this block open", true)
@@ -49,7 +46,8 @@ func build() -> void:
 func _add_option(
 	grid: GridContainer, id: String, title: String, detail: String, available: bool
 ) -> void:
-	var button: Button = CareerFifa.option(title.to_upper() + "\n" + detail, CareerFifa.RED, 678.0)
+	## Name and detail are sentence-cased one by one (LocalText.label).
+	var button: Button = CareerFifa.option(LocalText.label(title) + "\n" + LocalText.label(detail), CareerFifa.RED, 678.0)
 	button.custom_minimum_size.y = 86.0
 	button.disabled = not available
 	grid.add_child(button)

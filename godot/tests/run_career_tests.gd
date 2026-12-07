@@ -917,8 +917,8 @@ func _test_hub_screens() -> void:
 	_expect(CareerStore.worn(CafProfile.load_saved(session.profile_path), owned), "saving the editor persists its kit")
 	hub.switch_tab(0)
 	_expect(hub.header.cash_label.text == "$600" and hub.header.energy_label.text == "100" and hub.header.hype_label.text == "150", "header shows only cash, energy and hype")
-	_expect("ADVANCE WEEK" in hub.footer_label.text and "INBOX" in hub.footer_label.text, "footer shows the DualSense prompts")
-	_expect(CareerHeader._short_name("Ana Silva") == "A. SILVA" and CareerHeader._thousands(1450) == "1,450", "plate name and thousands")
+	_expect("ADVANCE WEEK" in hub.footer_label.text.to_upper() and "INBOX" in hub.footer_label.text.to_upper(), "footer shows the DualSense prompts")
+	_expect(CareerHeader._short_name("Ana Silva") == "A. Silva" and CareerHeader._thousands(1450) == "1,450", "plate name and thousands")
 	_press(CareerHub.TAB_NEXT)
 	await process_frame
 	_expect(hub.active_tab == 1 and hub.tabs[1].visible, "R1 moves to TRAINING")
@@ -1040,7 +1040,7 @@ func _test_hub_screens() -> void:
 	var natural_price: int = session.profile.trait_price("shot_specialist")
 	_expect(shop.detail_action.text == "✕ BUY  %d SP" % natural_price and natural_price == 10, "the bar quotes the natural price")
 	_expect(shop.act() and session.profile.trait_level("shot_specialist") == 1 and "shot_specialist" in session.profile.equipped, "✕ buys level I and equips it")
-	_expect(shop.detail_action.text == "✕ UNEQUIP" and "LEVEL I" in shop.detail_name.text, "owned and equipped")
+	_expect(shop.detail_action.text == "✕ UNEQUIP" and "LEVEL I" in shop.detail_name.text, "owned and equipped: %s / %s" % [shop.detail_action.text, shop.detail_name.text])
 	_expect("RAISED BY" in shop.detail_progress.text, "the bar says how it levels up")
 	await process_frame
 	_expect(shop.panel.get_rect() == trait_panel_rect, "Purchasing and equipping a trait keeps the panel size and position")
@@ -1059,11 +1059,13 @@ func _test_hub_screens() -> void:
 	training.hype_tile.pressed.emit()
 	var directory: CareerGymModal = hub.modals[0] as CareerGymModal
 	_expect(directory.gym_buttons.size() == 12 and directory.teach_button != null, "✕ on HYPE opens the 12 academies, with teaching")
-	var teaching_quote: String = directory.teaching_forecast.text.trim_prefix("IF YOU START ")
-	_expect(directory.teaching_forecast.text.begins_with("IF YOU START THIS MONTH"), "the academy quotes the remaining month before opting in")
+	var music: SoundtrackPlayer = SoundtrackPlayer.find(hub.get_tree())
+	_expect(music != null and not music.card_layer.visible, "an open modal hides the now-playing card")
+	var teaching_quote: String = directory.teaching_forecast.text.trim_prefix("IF YOU OPT IN ").to_lower()
+	_expect(directory.teaching_forecast.text.begins_with("IF YOU OPT IN THIS MONTH"), "the academy quotes the remaining month before opting in: " + directory.teaching_forecast.text)
 	directory.teach_button.pressed.emit()
 	_expect(session.state.teaching_at_gym and CareerWeek.locked_slot(session.state) == 0, "teaching locks block 01")
-	_expect(directory.teaching_forecast.text == teaching_quote, "opting in applies the disclosed forecast")
+	_expect(directory.teaching_forecast.text.to_lower() == teaching_quote, "opting in applies the disclosed forecast")
 	directory.close()
 	training.slot_buttons[0].pressed.emit()
 	directory = hub.modals[0] as CareerGymModal
@@ -1092,7 +1094,7 @@ func _test_hub_screens() -> void:
 	)
 	_expect(
 		calendar.week_frame != null
-		and _tag_text(calendar.today_tag) == "THIS WEEK · W%d" % session.state.week,
+		and _tag_text(calendar.today_tag).to_upper() == "THIS WEEK, W%d" % session.state.week,
 		"this week's row is framed and tagged by the month"
 	)
 	var ufc: CareerCalendar.CareerEvent = null
@@ -1125,9 +1127,9 @@ func _test_hub_screens() -> void:
 	_expect(calendar._recovery_day(monday + 6), "planned weekend recovery appears on Sunday")
 	session.state.slots[CareerState.WEEKEND_SLOT] = ""
 	calendar.month_step(1)
-	_expect(calendar.view_month == 2 and "FEBRUARY" in calendar.month_label.text, "R2 moves the calendar to February")
+	_expect(calendar.view_month == 2 and "FEBRUARY" in calendar.month_label.text.to_upper(), "R2 moves the calendar to February")
 	_expect(
-		calendar.week_frame == null and _tag_text(calendar.today_tag).begins_with("TODAY · W"),
+		calendar.week_frame == null and _tag_text(calendar.today_tag).to_upper().begins_with("TODAY, W"),
 		"other months point back to today instead of framing a week"
 	)
 	hub.switch_tab(2)
@@ -1349,7 +1351,7 @@ func _test_fight_day_flow() -> void:
 	var hub: CareerHub = _hub(session)
 	await process_frame
 	# Operator 30/11/2026: "devo ser capaz de realizar o camp, tá indo direto para as lutas".
-	_expect("RUN CAMP" in hub.footer_label.text and session.advance_action() == "RUN CAMP", "event week: □ RUN CAMP first, not straight to the bouts")
+	_expect("RUN CAMP" in hub.footer_label.text.to_upper() and session.advance_action() == "RUN CAMP", "event week: □ RUN CAMP first, not straight to the bouts")
 	hub.advance_or_fight(true)
 	await process_frame
 	var camp: CareerWeekSim = hub.modals[0] as CareerWeekSim if not hub.modals.is_empty() else null
@@ -1444,13 +1446,13 @@ func _test_fight_day_flow() -> void:
 
 
 func _test_entry_and_title() -> void:
-	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_CAREER] == "CAREER MODE", "main menu has CAREER MODE")
+	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_CAREER] == "Career mode", "main menu has Career mode")
 	var entry: CareerEntry = CareerEntry.new()
 	entry.save_path = SAVE
 	entry.profile_path = FIGHTER
 	root.add_child(entry)
 	await process_frame
-	_expect(entry.menu_buttons.size() == 3 and "CONTINUE" in entry.menu_buttons[0].text, "a save offers CONTINUE")
+	_expect(entry.menu_buttons.size() == 3 and "CONTINUE" in entry.menu_buttons[0].text.to_upper(), "a save offers CONTINUE")
 	var original: CafProfile = CafProfile.new()
 	original.first_name = "Alex"
 	original.skill_points = 7
@@ -1474,7 +1476,7 @@ func _test_entry_and_title() -> void:
 	await process_frame
 	_expect(entry.draft.weight_lbs == 170 and entry.draft.height_cm == 193, "LS: X is weight, Y is height")
 	_expect(entry.draft.weight_class().begins_with("Welterweight"), "the division follows the weight")
-	_expect(build.build_view.body_pad.active and "WELTERWEIGHT" in build.build_view.division_label.text, "body pad and division readout follow the stick")
+	_expect(build.build_view.body_pad.active and "WELTERWEIGHT" in build.build_view.division_label.text.to_upper(), "body pad and division readout follow the stick")
 	var lowest: float = build.build_view.columns.get_rect().end.y
 	for section: String in build.build_view.panels:
 		lowest = maxf(lowest, build.build_view.panels[section].get_rect().end.y)
@@ -1497,7 +1499,7 @@ func _test_entry_and_title() -> void:
 	_expect(entry.origin_page.visible and entry.origin_buttons.size() == 12, "origin gym select lists the 12 teams")
 	_expect((entry.origin_buttons[CareerCatalog.ORIGIN_GYM] as Button).has_focus(), "the cursor starts on the default team")
 	(entry.origin_buttons["10th_planet"] as Button).pressed.emit()
-	_expect(entry.origin_gym_id == "10th_planet" and entry.start_button.has_focus() and "10TH PLANET" in entry.start_button.text, "✕ picks the team and moves to START CAREER")
+	_expect(entry.origin_gym_id == "10th_planet" and entry.start_button.has_focus() and "10TH PLANET" in entry.start_button.text.to_upper(), "✕ picks the team and moves to START CAREER")
 	var hub: CareerHub = entry.start_career()
 	await process_frame
 	hub.queue_free()
@@ -1621,8 +1623,8 @@ func _test_screen_polish() -> void:
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.ensure(self)
 	_expect(soundtrack.card_compact and is_equal_approx(soundtrack.card_origin.y, CareerHub.NOW_PLAYING_ORIGIN.y), "now-playing card docked in the header row")
 	_expect(soundtrack.card_origin.x + CareerHub.NOW_PLAYING_WIDTH <= CareerStyle.WIDTH - CareerStyle.MARGIN_X, "docked card inside the safe margin")
-	var row: Dictionary = {"title": "song", "artist": "band"}
-	_expect(SoundtrackPlayer.title_text(row, true) == "♪  SONG — BAND" and SoundtrackPlayer.title_text(row, false) == "SONG — BAND", "one-line card carries the note")
+	var row: Dictionary = {"title": "Song", "artist": "Band"}
+	_expect(SoundtrackPlayer.title_text(row, true) == "♪  Song — Band", "the card keeps the track's own case")
 	hub.switch_tab(CareerHeader.OFFICE_TAB)
 	var office: CareerOfficeTab = hub.tabs[CareerHeader.OFFICE_TAB] as CareerOfficeTab
 	session.state.sponsors = {"tatami": {"id": "tatami", "monthly": 300, "progress": 0}}
@@ -1652,6 +1654,7 @@ func _test_screen_polish() -> void:
 	slam_mark.free()
 	_expect(EventShowcase.EVENTS.size() == 5 and EventShowcase.EVENTS[4]["ruleset"] == BoutRules.UFC_OPENS and EventShowcase.EVENTS[3]["ruleset"] == BoutRules.ADCC_WORLDS and EventShowcase.EVENTS[2]["ruleset"] == BoutRules.ADCC_OPEN and str(EventShowcase.EVENTS[0]["ruleset"]) == "ufc_bjj" and str(EventShowcase.EVENTS[1]["ruleset"]) == "ibjjf_open", "showcase: UFC BJJ, IBJJF Open, ADCC Open, ADCC Worlds and UFC BJJ Opens")
 	_expect(ResourceLoader.exists(EventShowcase.venue_art("ufc_bjj")), "bowl picture imported")
+	_expect(ResourceLoader.exists(EventShowcase.venue_art("ufc_bjj_opens")) and BroadcastStyle.venue_photo("ufc_bjj_opens") == BroadcastStyle.OPENS_PHOTO, "UFC BJJ Opens has the print of its venue behind it")
 	var picker: EventShowcase = EventShowcase.new()
 	root.add_child(picker)
 	await process_frame

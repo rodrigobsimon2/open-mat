@@ -134,12 +134,12 @@ func _build_backdrop() -> void:
 	## The gym photo, blurred, desaturated, darkened and vignetted offline
 	## (spec §4 #1: blur 5 px, saturation 0.75, brightness 0.72): no GPU cost.
 	var canvas: ColorRect = ColorRect.new()
-	canvas.color = Color(0.08, 0.14, 0.25)
+	canvas.color = UiTokens.PAPER
 	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(canvas)
 	var art: TextureRect = TextureRect.new()
 	art.texture = load(BACKGROUND) as Texture2D
-	art.modulate = Color(1.18, 1.20, 1.24, 1.0)
+	art.modulate = Color(UiTokens.PHOTO_TINT, 0.35)  # a quiet ground under the desk
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -155,7 +155,7 @@ func _build_footer() -> void:
 	add_child(footer_label)
 	var right: RichTextLabel = CareerFifa.pad_prompt(PackedStringArray(), FOOTER_PX)
 	right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.text = PadGlyphs.bbcode("L1 R1 TABS      OPTIONS SAVE & EXIT", FOOTER_PX)
+	right.text = CareerFifa.format_pad_prompts(PackedStringArray(["L1 R1 TABS", "OPTIONS SAVE & EXIT"]), FOOTER_PX)
 	right.position = Vector2(CareerFifa.LEFT + CareerFifa.SAFE_WIDTH * 0.6, CareerFifa.FOOTER_Y)
 	right.size = Vector2(CareerFifa.SAFE_WIDTH * 0.4, 32.0)
 	add_child(right)
@@ -275,6 +275,7 @@ func open_modal(modal: CareerModal) -> CareerModal:
 		open.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	modals.append(modal)
 	add_child(modal)
+	SoundtrackPlayer.ensure(get_tree()).set_covered(true)
 	modal.focus_default()
 	return modal
 
@@ -284,6 +285,7 @@ func close_modal(modal: CareerModal) -> void:
 	header.clear_preview()
 	modal.queue_free()
 	if modals.is_empty():
+		SoundtrackPlayer.ensure(get_tree()).set_covered(false)
 		content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 		refresh_all()
 		current_view().focus_default()

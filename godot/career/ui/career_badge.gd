@@ -13,16 +13,17 @@ const ICON_LETTERS: Dictionary = {
 	"drill": "DR", "sparring": "SP", "private_class": "PC", "referee": "RF", "seminar": "SM",
 	"recovery": "RC", "podcast": "PD", "instructional": "IN", "teaching": "TC",
 }
+## Category hues; red and blue stay with the corners (DESIGN.md).
 const ICON_COLORS: Dictionary = {
-	"drill": Color("#1e62d0"), "sparring": Color("#d92332"), "private_class": Color("#22c55e"),
+	"drill": Color("#8fb3a2"), "sparring": Color("#d8b46a"), "private_class": Color("#22c55e"),
 	"referee": Color("#f59e0b"), "seminar": Color("#a855f7"), "recovery": Color("#14b8a6"),
-	"podcast": Color("#ec4899"), "instructional": Color("#d92332"), "teaching": Color("#64748b"),
+	"podcast": Color("#ec4899"), "instructional": Color("#d8b46a"), "teaching": Color("#64748b"),
 }
 const MEDAL_COLORS: Array[Color] = [Color("#e6b422"), Color("#c0c6cf"), Color("#b06d3b")]
 
 var shape: Shape = Shape.TAG
 var text: String = ""
-var tint: Color = Color.WHITE
+var tint: Color = UiTokens.INK
 var picture: Texture2D = null
 var _font: Font
 
@@ -51,7 +52,7 @@ static func picture_of(icon_name: String, size_px: float) -> CareerBadge:
 	var texture: Texture2D = CareerIcons.texture(icon_name, size_px)
 	if texture == null:
 		return null
-	var badge: CareerBadge = _make(Shape.PICTURE, "", Color.WHITE, Vector2(size_px, size_px))
+	var badge: CareerBadge = _make(Shape.PICTURE, "", UiTokens.INK, Vector2(size_px, size_px))
 	badge.picture = texture
 	return badge
 
@@ -124,7 +125,7 @@ func _draw_caption() -> void:
 	if _font == null or text.is_empty():
 		return
 	var font_size: int = int(minf(size.y * 0.5, size.x * 0.9 / maxf(text.length() * 0.55, 1.0)))
-	var color: Color = Color.BLACK if shape == Shape.MEDAL else Color.WHITE
+	var color: Color = UiTokens.PAPER if shape == Shape.MEDAL else UiTokens.INK
 	var width: float = _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var baseline: float = size.y * 0.5 + font_size * 0.36
 	draw_string(_font, Vector2((size.x - width) * 0.5, baseline), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

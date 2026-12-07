@@ -1,6 +1,7 @@
 # Open Mat — guia do repositório
 
-Única documentação do projeto. `CLAUDE.md` só importa este arquivo. Não crie
+Documentação do projeto, com `DESIGN.md` (sistema visual das telas, pedido
+do operador em 07/12/2026). `CLAUDE.md` só importa este arquivo. Não crie
 pastas de docs, checkpoints nem listas de "próximos passos": o conhecimento que
 vale fica aqui, e o resto em comentários de intenção no código.
 
@@ -389,6 +390,20 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `texture`, `brand`, `price`); foto da loja em `godot/assets/caf/shop/`. A
   difusa cinza original (`rg_d`) entra multiplicada como detalhe de costura.
 
+### Sistema visual (`DESIGN.md`)
+
+- Direção **Mesa de arbitragem** (operador, 07/12/2026) em toda tela fora da
+  luta: mesa grafite, creme só para foco, seleção e ação principal; vermelho
+  e azul só para os cantos. Tokens em `UiTokens`, peças em `UiKit`; não use
+  cor, fonte ou tamanho literal fora deles.
+- **Caixa alta** (operador, 07/12/2026): rótulos, botões, abas, títulos,
+  prompts e nomes em MAIÚSCULAS por `LocalText.label`; a prosa (frase ou
+  texto que quebra linha) mantém a caixa. Ao formatar, passe o modelo por
+  `LocalText.message`/`label` antes do `%` e traduza cada pedaço inserido;
+  texto que vai para o save (manchetes, propostas) sai traduzido na hora em
+  que é criado.
+- Glifo `START` é botão: não use a palavra em rótulo que passa por `label`.
+
 ### Apresentação
 
 - **Câmera** (`GrapplingCamera`): enquadramento de transmissão; no chão usa as
@@ -403,6 +418,10 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   (`FightSfx`, tabela `0x82cf25b0`).
 - **Torcida** (`Crowd`, `CrowdVoltage`, diretor `0x82bdf430`): modelos e
   animações originais (`audience_comp.mpc`).
+- **Foto da vitrine** sem fotografia real (UFC BJJ Opens): print da arena do
+  jogo, `godot --path godot --resolution 1920x1080 -s
+  tools/capture_venue_art.gd -- <ruleset> <saída.png>` (no Linux com xvfb e
+  lavapipe), salva em `assets/presentation/venues/`.
 - **Arenas:** bowl do UFC BJJ (`BowlArenaVenue`, cena gerada por
   `godot/tools/build_bowl_arena.gd`), pavilhão IBJJF (`IbjjfPavilion` e
   módulos), UFC BJJ Opens (`UfcOpensVenue`), ADCC Opens/Trials

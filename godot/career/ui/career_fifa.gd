@@ -14,23 +14,26 @@ extends RefCounted
 ##   object-position (CareerFifa.photo).
 ## Example: var tile: Button = CareerFifa.tile(Vector2(400, 200), CareerFifa.LIGHT)
 
-const CYAN: Color = Color("#00D4FF")
-const CYAN_TEXT: Color = Color("#091018")
-const LIGHT: Color = Color(0.925, 0.935, 0.953, 0.965)  # #ECEDF3 at 96.5%
-const PLATE: Color = Color("#F0F2F6")
-const GRAPHITE: Color = Color("#141923")
-const CRIMSON: Color = Color("#B50E27")
-const RED: Color = Color("#D41935")
-const RED_DARK: Color = Color("#B8112A")
-const NAVY: Color = Color("#12264E")
-const DARK: Color = Color("#131E36")
-const BLACK: Color = Color("#10172A")
-const ROYAL: Color = Color("#0043A4")
-const NEON: Color = Color("#00F08C")
-const OVR_GREY: Color = Color("#566070")
-const MUTED_DARK: Color = Color("#525B6C")
-const MUTED_LIGHT: Color = Color("#C4CDDC")
-const WHITE: Color = Color("#F5F7FA")
+# Palette roles of the career screens, mapped onto the one system (UiTokens,
+# Hallmark redesign 07/12/2026): the old FIFA names stay for the callers.
+const CYAN: Color = UiTokens.ACCENT
+const CYAN_TEXT: Color = UiTokens.ACCENT_INK
+const LIGHT: Color = UiTokens.PAPER_2
+const PLATE: Color = UiTokens.PAPER_3
+const GRAPHITE: Color = UiTokens.INK
+## Headings are ink and accents are the desk: red is kept for the corners.
+const CRIMSON: Color = UiTokens.INK
+const RED: Color = UiTokens.PAPER_3
+const RED_DARK: Color = UiTokens.PAPER_3
+const NAVY: Color = UiTokens.PAPER_2
+const DARK: Color = UiTokens.PAPER_2
+const BLACK: Color = UiTokens.PAPER
+const ROYAL: Color = UiTokens.PAPER_3
+const NEON: Color = UiTokens.SUCCESS
+const OVR_GREY: Color = UiTokens.PAPER_3
+const MUTED_DARK: Color = UiTokens.MUTED
+const MUTED_LIGHT: Color = UiTokens.INK_2
+const WHITE: Color = UiTokens.INK
 const GAP: float = 8.0
 const SCREEN: Vector2 = Vector2(1920.0, 1080.0)
 const SAFE_WIDTH: float = 1920.0 * 0.94
@@ -50,14 +53,13 @@ static var _fonts: Dictionary = {}
 
 
 static func title_font(weight: int = 800) -> Font:
-	## Barlow Condensed 600 / 700 / 800.
-	var file: String = {600: "SemiBold", 700: "Bold"}.get(weight, "ExtraBold")
-	return _cached("barlow_%d" % weight, FONT_DIR + "BarlowCondensed-%s.ttf" % file, 0)
+	## Barlow Condensed 600 / 700 / 800 (UiTokens.display_font).
+	return UiTokens.display_font(weight)
 
 
 static func body_font(weight: int = 600) -> Font:
-	## Inter (variable) at 500 / 600 / 700.
-	return _cached("inter_%d" % weight, FONT_DIR + "Inter-Variable.ttf", weight)
+	## Inter at 400 to 700 (UiTokens.body_font).
+	return UiTokens.body_font(weight)
 
 
 static func _cached(key: String, path: String, weight: int) -> Font:
@@ -74,20 +76,23 @@ static func _cached(key: String, path: String, weight: int) -> Font:
 	return font
 
 
-static func title(text: String, size: int, color: Color, weight: int = 800, upper: bool = true) -> Label:
-	## Barlow Condensed, upper case unless `upper` is false (the tiles' subtitles).
-	var label: Label = _label(text, size, color, title_font(weight))
+static func title(text: String, size: int, color: Color, weight: int = 800, upper: bool = false) -> Label:
+	## Barlow Condensed in the case it was written (Hallmark Floor 9: labels
+	## are never forced to capitals); `upper` is kept for scoreboard figures.
+	## Sentence case through LocalText.label unless `upper` (figures, plates).
+	var label: Label = _label(text if upper else LocalText.label(text), size, color, title_font(weight))
 	label.uppercase = upper
 	return label
 
 
 static func body(text: String, size: int, color: Color, weight: int = 600) -> Label:
-	return _label(text, size, color, body_font(weight))
+	return _label(LocalText.label(text), size, color, body_font(weight))
 
 
 static func _label(text: String, size: int, color: Color, font: Font) -> Label:
 	var label: Label = Label.new()
 	label.text = text
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", size)
@@ -118,8 +123,7 @@ static func tile(tile_size: Vector2, fill: Color) -> Button:
 	var rest: StyleBoxFlat = flat(fill)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		button.add_theme_stylebox_override(state, rest)
-	var focused_fill: Color = Color(CYAN, 0.34) if fill.v > 0.5 else Color(CYAN, 0.26)
-	focus_frame(button, focused_fill)
+	focus_frame(button, Color(CYAN, 0.18))
 	return button
 
 
@@ -134,6 +138,7 @@ static func focus_frame(button: Button, wash: Color) -> void:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	frame.add_theme_stylebox_override("panel", flat(wash, CYAN, FOCUS_BORDER))
+	# Hallmark Floor 6: the focus appears at once, never faded in.
 	frame.visible = false
 	button.add_child(frame)
 	button.focus_entered.connect(func() -> void:
@@ -203,7 +208,9 @@ static func gradient(parent: Control, rect: Rect2, from: Color, to: Color, angle
 
 
 static func tag(text: String, fill: Color, ink: Color, size: int = 18) -> PanelContainer:
-	## Sharp tag such as "4★ GRAND SLAM" or "REGISTERED".
+	## Sharp tag such as "4★ Grand Slam" or "Registered". The ink follows
+	## the fill's lightness so a light tag never carries light text.
+	ink = UiTokens.ACCENT_INK if fill.a > 0.5 and fill.get_luminance() > 0.5 else (ink if ink.get_luminance() > 0.5 or fill.a < 0.5 else UiTokens.INK)
 	var box: PanelContainer = PanelContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style: StyleBoxFlat = flat(fill)
@@ -284,46 +291,43 @@ static func fine(content: String, size: int, color: Color, width: float, heading
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(width, 0.0)
+	UiTokens.open_leading(label, size)
 	return label
 
 
 static func wrap(content: String, size: int, color: Color, width: float) -> Label:
 	var label: Label = text(content, size, color)
+	label.text = LocalText.undot(LocalText.message(content))  # prose keeps its case (only labels go to capitals)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(width, 0.0)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	UiTokens.open_leading(label, CareerStyle.readable(size))
 	return label
 
 
-static func box(min_size: Vector2 = Vector2.ZERO, fill: Color = Color(0.051, 0.075, 0.125, 0.94)) -> PanelContainer:
+static func box(min_size: Vector2 = Vector2.ZERO, fill: Color = Color(UiTokens.PAPER_2, 0.96)) -> PanelContainer:
 	## Square panel with the content margins of CareerStyle.box_style.
 	var panel_box: PanelContainer = PanelContainer.new()
 	panel_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel_box.custom_minimum_size = min_size
-	var style: StyleBoxFlat = flat(fill)
-	style.content_margin_left = 22.0
-	style.content_margin_right = 22.0
-	style.content_margin_top = 18.0
-	style.content_margin_bottom = 18.0
+	var style: StyleBoxFlat = flat(fill, UiTokens.RULE, UiTokens.RULE_WIDTH)
+	style.set_content_margin_all(UiTokens.SPACE_LG)
 	panel_box.add_theme_stylebox_override("panel", style)
 	return panel_box
 
 
 static func section(content: String, accent: Color = CYAN, width: float = 0.0) -> Control:
 	## Section title: a 5 px accent bar and the title in Barlow Condensed 800.
-	var line: HBoxContainer = row(12)
+	## The accent argument is kept for callers; the desk marks sections with
+	## type and a hairline, not a coloured bar.
+	var line: VBoxContainer = column(6)
 	line.custom_minimum_size = Vector2(width, 44.0)
-	var bar_mark: ColorRect = ColorRect.new()
-	bar_mark.color = accent
-	bar_mark.custom_minimum_size = Vector2(5.0, 34.0)
-	bar_mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(bar_mark)
-	var caption: Label = title(content, 30, Color.WHITE, 800)
+	var caption: Label = title(content, UiTokens.TITLE, UiTokens.INK, 700)
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	caption.clip_text = true
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(caption)
+	line.add_child(UiTokens.rule(width))
 	return line
 
 
@@ -331,20 +335,21 @@ static func option(content: String, accent: Color = CYAN, width: float = 320.0) 
 	## Call to action: graphite with an accent edge at rest, cyan with dark
 	## text under the cursor (spec: cyan focus), grey when disabled.
 	var button: Button = Button.new()
-	button.text = content
+	button.text = LocalText.label(content)
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.custom_minimum_size = Vector2(width, 58.0)
 	button.focus_mode = Control.FOCUS_ALL
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	button.add_theme_font_override("font", title_font(700))
-	button.add_theme_font_size_override("font_size", 24)
+	button.add_theme_font_override("font", body_font(600))
+	button.add_theme_font_size_override("font_size", UiTokens.BODY)
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		button.add_theme_color_override(state, Color.WHITE)
+		button.add_theme_color_override(state, UiTokens.INK)
 	button.add_theme_color_override("font_focus_color", CYAN_TEXT)
-	button.add_theme_color_override("font_disabled_color", MUTED_LIGHT)
-	var rest: StyleBoxFlat = flat(Color(0.11, 0.16, 0.27, 0.96))
-	rest.border_width_left = 5
-	rest.border_color = accent
+	button.add_theme_color_override("font_disabled_color", Color(UiTokens.INK, 0.72))
+	var rest: StyleBoxFlat = flat(UiTokens.PAPER_3, UiTokens.RULE, UiTokens.RULE_WIDTH)
+	rest.border_width_left = 4
+	rest.border_color = accent if accent != CYAN else UiTokens.RULE
 	rest.content_margin_left = 24.0
 	rest.content_margin_right = 24.0
 	for state: String in ["normal", "hover", "pressed"]:
@@ -353,7 +358,7 @@ static func option(content: String, accent: Color = CYAN, width: float = 320.0) 
 	focused.content_margin_left = 24.0
 	focused.content_margin_right = 24.0
 	button.add_theme_stylebox_override("focus", focused)
-	var disabled_box: StyleBoxFlat = flat(Color(0.22, 0.24, 0.28, 0.9))
+	var disabled_box: StyleBoxFlat = flat(UiTokens.PAPER_2, UiTokens.RULE, UiTokens.RULE_WIDTH)
 	disabled_box.content_margin_left = 24.0
 	disabled_box.content_margin_right = 24.0
 	button.add_theme_stylebox_override("disabled", disabled_box)
@@ -370,10 +375,10 @@ static func card(min_size: Vector2) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_contents = true
 	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var rest: StyleBoxFlat = flat(Color(0.10, 0.14, 0.24, 0.96))
+	var rest: StyleBoxFlat = flat(UiTokens.PAPER_2, UiTokens.RULE, UiTokens.RULE_WIDTH)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		button.add_theme_stylebox_override(state, rest)
-	focus_frame(button, Color(CYAN, 0.30))
+	focus_frame(button, Color(CYAN, 0.18))
 	button.add_theme_font_override("font", title_font(700))
 	button.add_theme_font_size_override("font_size", CareerStyle.readable(20))
 	return button
@@ -391,13 +396,13 @@ static func format_pad_prompts(parts: PackedStringArray, size: int = 17) -> Stri
 	## BBCode of a prompt line, glyphs inline: "✕ SELECT      ○ BACK".
 	var localized: PackedStringArray = []
 	for part: String in parts:
-		localized.append(LocalText.message(part))
+		localized.append(LocalText.prompt(part))
 	return PadGlyphs.bbcode("      ".join(localized), size)
 
 
 static func glyph_text(text: String, size: int, color: Color, weight: int = 700, title_face: bool = true) -> RichTextLabel:
 	## A tile caption that mentions a button ("✕ PICK A DRILL") with the glyph drawn.
-	return PadGlyphs.rich(text, size, color, title_font(weight) if title_face else body_font(weight))
+	return PadGlyphs.rich(LocalText.label(text), size, color, title_font(weight) if title_face else body_font(weight))
 
 
 static func backdrop(parent: Control, file: String, focal: Vector2, shade: Color, angle_deg: float = 90.0) -> void:
@@ -409,5 +414,6 @@ static func backdrop(parent: Control, file: String, focal: Vector2, shade: Color
 	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(canvas)
-	photo(parent, file, screen, focal)
-	gradient(parent, screen, shade, Color(shade, shade.a * 0.35), angle_deg)
+	var picture: TextureRect = photo(parent, file, screen, focal)
+	picture.modulate = UiTokens.PHOTO_TINT
+	gradient(parent, screen, Color(UiTokens.PAPER, maxf(shade.a, 0.94)), Color(UiTokens.PAPER, 0.78), angle_deg)

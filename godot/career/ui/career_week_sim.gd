@@ -16,7 +16,7 @@ extends CareerModal
 const DAY_SEC: float = 0.5
 const DAYS: PackedStringArray = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 const WIDTH: float = 1400.0
-const LOG_COLOR: Color = Color(0.86, 0.89, 0.95)
+const LOG_COLOR: Color = UiTokens.INK_2
 ## Operator's photo for the camp/week sim (30/11/2026): athletes sitting on the
 ## mat between rounds; the focal point keeps their faces in the strip.
 const PHOTO: String = "camp-week-sim.jpg"
@@ -75,7 +75,7 @@ class Snapshot:
 				entry["line"] = "Nothing planned"
 			else:
 				var action: Dictionary = CareerCatalog.action(action_id)
-				entry["name"] = str(action.get("name", action_id)).to_upper()
+				entry["name"] = str(action.get("name", action_id))
 				entry["line"] = CareerTrainingTab.delta_text(CareerWeek.preview(state, action))
 			out.append(entry)
 		if event != null:
@@ -107,7 +107,7 @@ static func create(owner_hub: CareerHub, snapshot: Snapshot, month_report: Caree
 	modal.camp_only = camp
 	modal.closable = false
 	modal.setup(
-		owner_hub, "%s · %s" % ["FIGHT CAMP" if camp else "SIMULATING", snapshot.label], WIDTH, CareerFifa.RED, PHOTO, PHOTO_FOCAL
+		owner_hub, "%s · %s" % [LocalText.message("FIGHT CAMP" if camp else "SIMULATING"), snapshot.label], WIDTH, CareerFifa.RED, PHOTO, PHOTO_FOCAL
 	)
 	return modal
 
@@ -119,7 +119,7 @@ static func total_sec() -> float:
 func build() -> void:
 	body.add_theme_constant_override("separation", 16)
 	body.add_child(_day_strip())
-	progress = CareerFifa.bar(Vector2(WIDTH - 44.0, 6.0), 0.0, CareerFifa.WHITE, Color(1, 1, 1, 0.15))
+	progress = CareerFifa.bar(Vector2(WIDTH - 44.0, 6.0), 0.0, CareerFifa.WHITE, Color(UiTokens.INK, 0.15))
 	progress.custom_minimum_size = Vector2(WIDTH - 44.0, 6.0)
 	progress_fill = progress.get_child(0) as ColorRect if progress.get_child_count() > 0 else null
 	body.add_child(progress)
@@ -145,9 +145,9 @@ func _day_strip() -> Control:
 	var strip: HBoxContainer = CareerStyle.hbox(8)
 	var width: float = (WIDTH - 44.0 - 8.0 * 6.0) / DAYS.size()
 	for index: int in range(DAYS.size()):
-		var tile: Control = CareerFifa.panel(Vector2(width, 84.0), Color(1, 1, 1, 0.06))
+		var tile: Control = CareerFifa.panel(Vector2(width, 84.0), Color(UiTokens.INK, 0.06))
 		tile.custom_minimum_size = Vector2(width, 84.0)
-		CareerFifa.place(tile, CareerFifa.title(DAYS[index], 24, Color.WHITE, 800), Vector2(14.0, 8.0))
+		CareerFifa.place(tile, CareerFifa.title(DAYS[index], 24, UiTokens.INK, 800), Vector2(14.0, 8.0))
 		# Short name on the tile ("HEAVY SPARRING / OPEN MAT" -> "HEAVY SPARRING");
 		# the log keeps the full one.
 		var block: String = LocalText.message(_block_name(index)).get_slice(" / ", 0).get_slice(" (", 0)
@@ -179,10 +179,10 @@ func _counter_column() -> Control:
 		["sp", "SKILL POINTS", before.skill_points, hub.session.profile.skill_points],
 	]:
 		var line: HBoxContainer = CareerStyle.hbox(10)
-		var key: Label = CareerFifa.title(str(row[1]), 24, Color.WHITE, 700)
+		var key: Label = CareerFifa.title(str(row[1]), 24, UiTokens.INK, 700)
 		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(key)
-		var value: Label = CareerFifa.title("", 30, Color.WHITE, 800)
+		var value: Label = CareerFifa.title("", 30, UiTokens.INK, 800)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.custom_minimum_size = Vector2(150.0, 0.0)
 		line.add_child(value)
@@ -210,7 +210,7 @@ func _apply(share: float) -> void:
 	for index: int in range(day_tiles.size()):
 		var done: bool = day_float >= index + 1.0 or finished
 		var current: bool = not done and day_float >= index
-		var fill: Color = Color(1, 1, 1, 0.06)
+		var fill: Color = Color(UiTokens.INK, 0.06)
 		if done:
 			fill = CareerFifa.NAVY
 		if current:
@@ -255,7 +255,7 @@ func _finish() -> void:
 	var heading: String = LocalText.message("WEEK COMPLETE · NOW WEEK %d · %s %d") % [state.week, LocalText.message(CareerCalendar.month_name(state.month)), state.year]
 	if camp_only and event != null:
 		heading = LocalText.message("CAMP COMPLETE · NEXT: %s") % event.name
-	news_box.add_child(CareerFifa.title(heading, 22, Color.WHITE, 800))
+	news_box.add_child(CareerFifa.title(heading, 22, UiTokens.INK, 800))
 	for line: String in news(before, hub.session):
 		news_box.add_child(CareerFifa.body(line, 17, CareerStyle.AMBER if line.begins_with("⚠") else LOG_COLOR, 600))
 	continue_button.text = "FIGHT DAY" if camp_only else "CONTINUE"
@@ -269,7 +269,7 @@ static func news(snapshot: Snapshot, session: CareerSession) -> PackedStringArra
 	var out: PackedStringArray = []
 	var posts: int = state.feed.size() - snapshot.feed_size
 	if posts > 0:
-		out.append("%d new post%s in the inbox" % [posts, "" if posts == 1 else "s"])
+		out.append(LocalText.message("1 new post in the inbox" if posts == 1 else "%d new posts in the inbox").replace("%d", str(posts)))
 	var invites: int = state.invites.size() - snapshot.invites
 	if invites > 0:
 		out.append(LocalText.message("%d new invite%s waiting in the OFFICE") % [invites, "" if invites == 1 else "s"])

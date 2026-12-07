@@ -50,7 +50,7 @@ msgid "%d / %d FOR %s"
 msgstr "%d / %d PARA %s"
 
 msgid "%d HYPE   ·   %d OVR   ·   %d WINS"
-msgstr "%d HYPE   ·   %d GERAL   ·   %d VITÓRIAS"
+msgstr "%d DE HYPE   ·   %d OVR   ·   %d VITÓRIAS"
 
 msgid "%d ITEM%s · PAGE %d/%d · %d OWNED"
 msgstr "%d ITEM%s · PÁGINA %d/%d · %d ADQUIRIDOS"
@@ -95,7 +95,7 @@ msgid "%s  ·  TALE OF THE TAPE  ·  %s"
 msgstr "%s  ·  COMPARATIVO DOS LUTADORES  ·  %s"
 
 msgid "%s (YOU)"
-msgstr "%s (VOCÊ)"
+msgstr "%s (você)"
 
 msgid "%s +%d  ·  %d / %d FOR LEVEL %s"
 msgstr "%s +%d  ·  %d / %d PARA NÍVEL %s"
@@ -122,7 +122,7 @@ msgid "%s CONTRACT"
 msgstr "CONTRATO %s"
 
 msgid "%s DEF. %s"
-msgstr "%s VENCEU %s"
+msgstr "%s venceu %s"
 
 msgid "%s ENERGY"
 msgstr "%s ENERGIA"
@@ -143,7 +143,7 @@ msgid "%s REACHED LEVEL %s!"
 msgstr "%s CHEGOU AO NÍVEL %s!"
 
 msgid "%s WINS"
-msgstr "%s VENCE"
+msgstr "%s VITÓRIAS"
 
 msgid "%s faster stamina recovery"
 msgstr "recuperação de fôlego %s mais rápida"
@@ -185,7 +185,7 @@ msgid "%s · FREE AGENT"
 msgstr "%s · AGENTE LIVRE"
 
 msgid "%s · OVR %d · %s"
-msgstr "%s · GERAL %d · %s"
+msgstr "%s · geral %d · %s"
 
 msgid "%s · ✕ CHOOSE ACTIVITY"
 msgstr "%s · ✕ ESCOLHER ATIVIDADE"
@@ -632,10 +632,10 @@ msgid "CONTINUE TO CAREER"
 msgstr "CONTINUAR PARA A CARREIRA"
 
 msgid "CONTINUE TO NEXT BOUT"
-msgstr "CONTINUAR PARA A PRÓXIMA LUTA"
+msgstr "SEGUIR PARA A PRÓXIMA LUTA"
 
 msgid "CONTINUE TO NEXT WEEK"
-msgstr "CONTINUAR PARA A PRÓXIMA SEMANA"
+msgstr "SEGUIR PARA A PRÓXIMA SEMANA"
 
 msgid "CONTRACTS & SPONSORS"
 msgstr "CONTRATOS E PATROCÍNIOS"
@@ -890,7 +890,7 @@ msgid "FATIGUE CARRIED: %d"
 msgstr "FADIGA ACUMULADA: %d"
 
 msgid "FEATHER"
-msgstr "PESO PENA"
+msgstr "PENA"
 
 msgid "FEATHERWEIGHT"
 msgstr "PESO PENA"
@@ -905,7 +905,7 @@ msgid "FEBRUARY"
 msgstr "FEVEREIRO"
 
 msgid "FIGHT CAMP"
-msgstr "CAMP DE TREINO"
+msgstr "CAMP DE LUTA"
 
 msgid "FIGHT DAY"
 msgstr "DIA DE LUTA"
@@ -1001,7 +1001,7 @@ msgid "Footwork"
 msgstr "Movimentação"
 
 msgid "Former teammates in your bracket fight one AI level harder."
-msgstr "Ex-companheiros de equipe na sua chave lutam um nível de dificuldade acima."
+msgstr "Ex-companheiros de equipe na sua chave lutam um nível de IA acima."
 
 msgid "Free practice"
 msgstr "Treino livre"
@@ -1034,7 +1034,7 @@ msgid "GOLD MEDAL FINAL · 6:00 SUB-ONLY + 4:00 OT"
 msgstr "FINAL PELO OURO · 6:00 SÓ FINALIZAÇÃO + 4:00 PRORROGAÇÃO"
 
 msgid "GOLD MEDAL MATCH"
-msgstr "DISPUTA PELO OURO"
+msgstr "FINAL"
 
 msgid "GOLD: "
 msgstr "OURO: "
@@ -1109,7 +1109,7 @@ msgid "HALF GUARD"
 msgstr "MEIA-GUARDA"
 
 msgid "HEAVY"
-msgstr "PESO PESADO"
+msgstr "PESADO"
 
 msgid "HEAVY TOP"
 msgstr "PRESSÃO POR CIMA"
@@ -1295,7 +1295,7 @@ msgid "LIGHT"
 msgstr "LEVE"
 
 msgid "LIGHT FEATHER"
-msgstr "PESO PLUMA"
+msgstr "PENA LEVE"
 
 msgid "LIGHT HEAVYWEIGHT"
 msgstr "PESO MEIO-PESADO"
@@ -1382,10 +1382,10 @@ msgid "MEDIUM"
 msgstr "MÉDIO"
 
 msgid "MEDIUM HEAVY"
-msgstr "PESO MEIO-PESADO"
+msgstr "MEIO-PESADO"
 
 msgid "MIDDLE"
-msgstr "PESO MÉDIO"
+msgstr "MÉDIO"
 
 msgid "MIDDLEWEIGHT"
 msgstr "PESO MÉDIO"
@@ -1847,7 +1847,7 @@ msgid "ROOM TO CAP"
 msgstr "MARGEM ATÉ O LIMITE"
 
 msgid "ROUND OF %d"
-msgstr "FASE DE %d LUTADORES"
+msgstr "FASE DE %d"
 
 msgid "RS: full push catches the red arc, a light push stays on it.\n"
 msgstr "RS: empurre até o fim para alcançar o arco vermelho e de leve para acompanhar.\n"
@@ -2108,7 +2108,7 @@ msgid "SUN"
 msgstr "DOM"
 
 msgid "SUPER HEAVY"
-msgstr "PESO SUPER-PESADO"
+msgstr "SUPERPESADO"
 
 msgid "SUPER HEAVYWEIGHT"
 msgstr "PESO SUPER-PESADO"
@@ -2384,7 +2384,7 @@ msgid "Takedown -> Land on Top in Side Control"
 msgstr "Queda → caia por cima no controle lateral"
 
 msgid "Teaching classes waives the fee but locks one weekly block. IBJJF ranking points follow you through every team switch."
-msgstr "Dar aulas isenta a mensalidade e ocupa um bloco semanal. Os pontos no ranking da IBJJF acompanham você se trocar de equipe."
+msgstr "Dar aulas isenta a mensalidade, mas ocupa um bloco por semana. Os pontos do ranking IBJJF acompanham você em toda troca de equipe."
 
 msgid "That one is not the %s.   Use %s."
 msgstr "Essa finalização não é %s.   Use %s."
@@ -2426,7 +2426,7 @@ msgid "Toreando Pass -> Side Control"
 msgstr "Passagem toreando → controle lateral"
 
 msgid "Traditional teams (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) double their entry demands."
-msgstr "As equipes tradicionais (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) dobram as exigências de entrada."
+msgstr "Equipes tradicionais (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) dobram a exigência de entrada."
 
 msgid "Transition to North-South"
 msgstr "Transicione para o norte-sul"
@@ -2450,7 +2450,7 @@ msgid "UFC BJJ — SUBMISSION DEFENSE DRILL"
 msgstr "UFC BJJ — TREINO DE DEFESA DE FINALIZAÇÃO"
 
 msgid "ULTRA HEAVY"
-msgstr "PESO PESADÍSSIMO"
+msgstr "PESADÍSSIMO"
 
 msgid "UNDERNEATH"
 msgstr "POR BAIXO"
@@ -2474,7 +2474,7 @@ msgid "Valley Drop (Tani Otoshi) -> Side Control"
 msgstr "Tani otoshi → controle lateral"
 
 msgid "Verbal bond: leaving after 6+ months for a bigger team is natural. Leaving before 12 months, or twice in 24 months, tags you CREONTE."
-msgstr "Compromisso verbal: sair após 6 meses para uma equipe maior é esperado. Sair antes de 12 meses ou trocar duas vezes em 24 meses rende a marca CREONTE."
+msgstr "Compromisso de palavra: sair depois de 6 meses ou mais para uma equipe maior é natural. Sair antes de 12 meses, ou duas vezes em 24 meses, rende o rótulo de CREONTE."
 
 msgid "WAS %s"
 msgstr "ERA %s"
@@ -2486,7 +2486,7 @@ msgid "WEAR: -5% PER FIGHT ALREADY WON TODAY"
 msgstr "DESGASTE: -5% POR LUTA JÁ VENCIDA HOJE"
 
 msgid "WEARING"
-msgstr "EM USO"
+msgstr "VESTINDO"
 
 msgid "WED"
 msgstr "QUA"
@@ -2558,7 +2558,7 @@ msgid "YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 
 msgstr "VOCÊ: GERAL %d · %d HYPE  ·  LEALDADE: %d / 12 MESES  ·  TROCAS: %d (%d EM 24 MESES)"
 
 msgid "YOU: OVR %d · %s"
-msgstr "VOCÊ: GERAL %d · %s"
+msgstr "Você: geral %d · %s"
 
 msgid "YOUR DEALS   ·   %d / %d"
 msgstr "SEUS ACORDOS   ·   %d / %d"
@@ -3205,7 +3205,7 @@ msgstr "AULAS MINISTRADAS"
 msgid "GYM FEE"
 msgstr "MENSALIDADE DA ACADEMIA"
 
-msgid "IF YOU START THIS MONTH · %s FROM CLASSES · %s GYM FEE"
+msgid "IF YOU OPT IN THIS MONTH · %s FROM CLASSES · %s GYM FEE"
 msgstr "SE COMEÇAR ESTE MÊS · %s EM AULAS · %s DE MENSALIDADE"
 
 msgid "✕ MANAGE CLASSES"
@@ -3305,3 +3305,959 @@ msgstr "Você está cansando rápido demais: dose as transições para preservar
 
 msgid "I don't see any bad areas — keep the pressure on and look for L1 + X / △ / ○ / □."
 msgstr "Não vejo pontos fracos: mantenha a pressão e procure L1 + X / △ / ○ / □."
+
+msgid "Events showcase"
+msgstr "Vitrine de eventos"
+
+msgid "Career mode"
+msgstr "Modo carreira"
+
+msgid "Learn to play"
+msgstr "Aprenda a jogar"
+
+msgid "Options"
+msgstr "Opções"
+
+msgid "Quit game"
+msgstr "Sair do jogo"
+
+msgid "Navigate"
+msgstr "Navegar"
+
+msgid "Select"
+msgstr "Selecionar"
+
+msgid "Title screen"
+msgstr "Tela inicial"
+
+msgid "Next track"
+msgstr "Próxima faixa"
+
+msgid "Press ✕ or OPTIONS to begin"
+msgstr "Aperte ✕ ou OPTIONS para começar"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Featured grappling events"
+msgstr "Eventos de grappling em destaque"
+
+msgid "ADCC Submission Fighting"
+msgstr "ADCC Submission Fighting"
+
+msgid "IBJJF No-Gi"
+msgstr "IBJJF Sem Quimono"
+
+msgid "Registered trademarks — non-profit educational project"
+msgstr "Marcas registradas — projeto educacional sem fins lucrativos"
+
+msgid "No-gi submission grappling, an educational prototype"
+msgstr "Grappling de finalização sem quimono, um protótipo educacional"
+
+msgid "Loading the venue and the fighters: %d%%"
+msgstr "Carregando o local e os lutadores: %d%%"
+
+msgid "IBJJF convention hall"
+msgstr "Pavilhão de convenções da IBJJF"
+
+msgid "Arena floor"
+msgstr "Piso da arena"
+
+msgid "ADCC World Championship stadium"
+msgstr "Estádio do Mundial ADCC"
+
+msgid "ADCC gym"
+msgstr "Ginásio do ADCC"
+
+msgid "Bowl arena"
+msgstr "Arena bowl"
+
+msgid "UFC BJJ — official bout"
+msgstr "UFC BJJ — luta oficial"
+
+msgid "IBJJF No-Gi — %s"
+msgstr "IBJJF Sem Quimono — %s"
+
+msgid "UFC BJJ — submission defense drill"
+msgstr "UFC BJJ — treino de defesa de finalização"
+
+msgid "UFC BJJ — championship title bout"
+msgstr "UFC BJJ — luta valendo cinturão"
+
+msgid "□ takes a collar tie, L2 + RS shoots a double leg and L1 + ✕ starts a submission. Squeeze R2 as Red attacks."
+msgstr "□ pega a nuca, L2 + RS entra no double leg e L1 + ✕ começa uma finalização. Aperte R2 quando o vermelho atacar."
+
+msgid "Pace explosive transitions: eroding your stamina cap makes submission defense harder."
+msgstr "Dose as transições explosivas: desgastar o limite de fôlego dificulta a defesa de finalizações."
+
+msgid "Between rounds, check your corner report for strengths and controller adjustments."
+msgstr "No intervalo, leia o relatório do córner para ver os acertos e os ajustes no controle."
+
+msgid "Change"
+msgstr "Alterar"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Measurement units"
+msgstr "Unidades de medida"
+
+msgid "Reduce motion"
+msgstr "Reduzir movimento"
+
+msgid "On"
+msgstr "Ligado"
+
+msgid "Off"
+msgstr "Desligado"
+
+msgid "UFC BJJ Fight Night"
+msgstr "UFC BJJ Fight Night"
+
+msgid "IBJJF Rio No-Gi Open"
+msgstr "Rio Open IBJJF Sem Quimono"
+
+msgid "ADCC Open"
+msgstr "ADCC Open"
+
+msgid "ADCC World Championship"
+msgstr "Mundial do ADCC"
+
+msgid "UFC BJJ Opens"
+msgstr "UFC BJJ Opens"
+
+msgid "3 rounds × 5:00, 1:00 rest"
+msgstr "3 rounds de 5:00, 1:00 de intervalo"
+
+msgid "10-point must, closed scoring, 3 judges"
+msgstr "10-point must, placar fechado, 3 juízes"
+
+msgid "The Bowl"
+msgstr "The Bowl"
+
+msgid "1 × 10:00, black belt adult"
+msgstr "1 × 10:00, adulto faixa-preta"
+
+msgid "Points, advantages and penalties; heel hooks legal"
+msgstr "Pontos, vantagens e punições; chave de calcanhar liberada"
+
+msgid "Convention hall, mat 08"
+msgstr "Pavilhão de convenções, tatame 08"
+
+msgid "6:00 qualifier, 8:00 final"
+msgstr "6:00 na classificatória, 8:00 na final"
+
+msgid "3-second control, positive and negative points"
+msgstr "Controle de 3 segundos, pontos positivos e negativos"
+
+msgid "ADCC gym, mat 03"
+msgstr "Ginásio do ADCC, tatame 03"
+
+msgid "10:00 qualifier, 20:00 final or superfight"
+msgstr "10:00 na classificatória, 20:00 na final ou superluta"
+
+msgid "World Championship stadium"
+msgstr "Estádio do Mundial"
+
+msgid "1 × 6:00; final 6:00 sub-only + 4:00 overtime"
+msgstr "1 × 6:00; final de 6:00 só finalização + 4:00 de prorrogação"
+
+msgid "Points after 3 s, negative points, last point breaks ties"
+msgstr "Pontos após 3 s, pontos negativos, o último ponto desempata"
+
+msgid "Arena floor, octagon 2"
+msgstr "Piso da arena, octógono 2"
+
+msgid "Choose event"
+msgstr "Escolher evento"
+
+msgid "Fight"
+msgstr "Lutar"
+
+msgid "Format"
+msgstr "Formato"
+
+msgid "Scoring"
+msgstr "Pontuação"
+
+msgid "Venue"
+msgstr "Local"
+
+msgid "Stream"
+msgstr "Transmissão"
+
+msgid "Gold medal final, 6:00 sub-only + 4:00 overtime"
+msgstr "Final do ouro, 6:00 só finalização + 4:00 de prorrogação"
+
+msgid "Bracket match, 6:00 points"
+msgstr "Luta da chave, 6:00 por pontos"
+
+msgid "Final, 8:00 + 4:00 overtime"
+msgstr "Final, 8:00 + 4:00 de prorrogação"
+
+msgid "Qualifier, 6:00 + 3:00 overtime"
+msgstr "Classificatória, 6:00 + 3:00 de prorrogação"
+
+msgid "Ruleset in development, coming soon"
+msgstr "Regras em desenvolvimento, em breve"
+
+msgid "Fight this event"
+msgstr "Lutar neste evento"
+
+msgid "Brazil"
+msgstr "Brasil"
+
+msgid "United States"
+msgstr "Estados Unidos"
+
+msgid "Canada"
+msgstr "Canadá"
+
+msgid "Great Britain"
+msgstr "Grã-Bretanha"
+
+msgid "Japan"
+msgstr "Japão"
+
+msgid "Categories"
+msgstr "Categorias"
+
+msgid "New career: fighter build"
+msgstr "Nova carreira: perfil do lutador"
+
+msgid "My fighter"
+msgstr "Meu lutador"
+
+msgid "Could not save the fighter: %s"
+msgstr "Não foi possível salvar o lutador: %s"
+
+msgid "Exit"
+msgstr "Sair"
+
+msgid "Turn"
+msgstr "Girar"
+
+msgid "Weight and height"
+msgstr "Peso e altura"
+
+msgid "Item"
+msgstr "Item"
+
+msgid "Edit name"
+msgstr "Editar nome"
+
+msgid "Continue to origin gym"
+msgstr "Continuar para a academia de origem"
+
+msgid "Save and continue"
+msgstr "Salvar e continuar"
+
+msgid "Now playing"
+msgstr "Tocando agora"
+
+msgid "Shoots from distance, rides the top, takes the back. Never pulls guard; escapes fast from the bottom."
+msgstr "Entra na perna de longe, cavalga por cima e pega as costas. Nunca puxa guarda; escapa rápido por baixo."
+
+msgid "Wins the tie-ups, throws from the clinch and the body lock, then holds heavy on top."
+msgstr "Vence as pegadas, projeta do clinch e do body lock e depois pesa por cima."
+
+msgid "Grips first, throws from the clinch and jumps to the back or the arm the moment you land."
+msgstr "Pega primeiro, projeta do clinch e salta para as costas ou o braço assim que você cai."
+
+msgid "Pulls guard, sweeps and chains triangle, armbar and omoplata from the bottom."
+msgstr "Puxa guarda, raspa e encadeia triângulo, chave de braço e omoplata por baixo."
+
+msgid "Grinds through closed and half guard, stabilizes every position, kimuras and arm triangles."
+msgstr "Passa a guarda fechada e a meia no desgaste, estabiliza cada posição e busca kimura e katagatame."
+
+msgid "Pulls guard or rolls in, dives on the legs and switches between heel hook, kneebar and toe hold."
+msgstr "Puxa guarda ou rola para dentro, mergulha nas pernas e alterna chave de calcanhar, joelho e dedão."
+
+msgid "Balanced: takes what the exchange gives."
+msgstr "Equilibrado: aproveita o que a troca oferece."
+
+msgid "Natural traits, a third off in the career"
+msgstr "Traits naturais, um terço mais baratos na carreira"
+
+msgid "Overall"
+msgstr "Geral"
+
+msgid "WEIGHT"
+msgstr "PESO"
+
+msgid "HEIGHT"
+msgstr "ALTURA"
+
+msgid "CAP"
+msgstr "LIMITE"
+
+msgid "Type"
+msgstr "Digitar"
+
+msgid "Delete"
+msgstr "Apagar"
+
+msgid "Space"
+msgstr "Espaço"
+
+msgid "Change field"
+msgstr "Trocar campo"
+
+msgid "Done"
+msgstr "Concluir"
+
+msgid "SHIFT"
+msgstr "MAIÚSC."
+
+msgid "SPACE"
+msgstr "ESPAÇO"
+
+msgid "NEXT FIELD"
+msgstr "PRÓXIMO CAMPO"
+
+msgid "DONE"
+msgstr "CONCLUIR"
+
+msgid "DEL"
+msgstr "APAGAR"
+
+msgid "NAME"
+msgstr "NOME"
+
+msgid "TABS"
+msgstr "ABAS"
+
+msgid "SAVE & EXIT"
+msgstr "SALVAR E SAIR"
+
+msgid "ADVANCE WEEK"
+msgstr "AVANÇAR SEMANA"
+
+msgid "INBOX"
+msgstr "MENSAGENS"
+
+msgid "SELECT"
+msgstr "SELECIONAR"
+
+msgid "Mon"
+msgstr "Seg"
+
+msgid "Tue"
+msgstr "Ter"
+
+msgid "Wed"
+msgstr "Qua"
+
+msgid "Thu"
+msgstr "Qui"
+
+msgid "Fri"
+msgstr "Sex"
+
+msgid "1 new"
+msgstr "1 nova"
+
+msgid "%d new"
+msgstr "%d novas"
+
+msgid "All read"
+msgstr "Tudo lido"
+
+msgid "Next event"
+msgstr "Próximo evento"
+
+msgid "No event open"
+msgstr "Nenhum evento aberto"
+
+msgid "%s broadcast, %s"
+msgstr "Transmissão %s, %s"
+
+msgid "Fight Night, invite only"
+msgstr "Fight Night, só por convite"
+
+msgid "Open, adult advanced"
+msgstr "Open, adulto avançado"
+
+msgid "1 week out"
+msgstr "Daqui a 1 semana"
+
+msgid "%d weeks out"
+msgstr "Daqui a %d semanas"
+
+msgid "Grow attributes, stamina and fight IQ in up to 3 sessions a week."
+msgstr "Melhore atributos, fôlego e inteligência de luta em até 3 sessões por semana."
+
+msgid "News and invites"
+msgstr "Notícias e convites"
+
+msgid "IBJJF division and season awards"
+msgstr "Categoria IBJJF e prêmios da temporada"
+
+msgid "%s, %d wk left"
+msgstr "%s, faltam %d sem."
+
+msgid "Run camp, then fight day"
+msgstr "Fazer o camp e depois o dia de luta"
+
+msgid "Run camp and advance week"
+msgstr "Fazer o camp e avançar a semana"
+
+msgid "Academy: %s"
+msgstr "Academia: %s"
+
+msgid "Team and teaching"
+msgstr "Equipe e aulas"
+
+msgid "✕ Team and teaching"
+msgstr "✕ Equipe e aulas"
+
+msgid "ALL BRANDS"
+msgstr "TODAS AS MARCAS"
+
+msgid "ALL GEAR"
+msgstr "TODOS OS EQUIPAMENTOS"
+
+msgid "1 item"
+msgstr "1 item"
+
+msgid "%d items"
+msgstr "%d itens"
+
+msgid "%s, page %d of %d, %d owned"
+msgstr "%s, página %d de %d, %d adquiridos"
+
+msgid "✕  Start career at %s"
+msgstr "✕  Começar a carreira na %s"
+
+msgid "The academy that made you a black belt. No training bonus: teams differ by fee, prestige and who trains there."
+msgstr "A academia que fez de você um faixa-preta. Nenhuma dá bônus de treino: as equipes diferem em mensalidade, prestígio e em quem treina lá."
+
+msgid "Switching teams later needs overall and hype: each team lists its demand in the gym directory."
+msgstr "Trocar de equipe depois exige geral e hype: cada equipe mostra a exigência no diretório de academias."
+
+msgid "Technical Drill"
+msgstr "Drill técnico"
+
+msgid "Heavy Sparring / Open Mat"
+msgstr "Sparring pesado / Open mat"
+
+msgid "Strength & Performance Training"
+msgstr "Preparação física"
+
+msgid "Referee a Regional Open"
+msgstr "Arbitrar um Open regional"
+
+msgid "Seminar"
+msgstr "Seminário"
+
+msgid "Record Instructional (BJJ Fanatics)"
+msgstr "Gravar instrucional (BJJ Fanatics)"
+
+msgid "Rest at Home"
+msgstr "Descanso em casa"
+
+msgid "Physio & Cryotherapy"
+msgstr "Fisioterapia e crioterapia"
+
+msgid "Free Block"
+msgstr "Bloco livre"
+
+msgid "Leave this block open"
+msgstr "Deixar este bloco livre"
+
+msgid "%s HYPE"
+msgstr "%s DE HYPE"
+
+msgid "%s OVR"
+msgstr "%s OVR"
+
+msgid "%s GRAND SLAM TITLE"
+msgstr "%s TÍTULO DE GRAND SLAM"
+
+msgid "NEEDS %s"
+msgstr "PRECISA DE %s"
+
+msgid "CAMP DONE THIS WEEK"
+msgstr "CAMP JÁ FEITO NESTA SEMANA"
+
+msgid "MANAGE TEACHING AT YOUR ACADEMY"
+msgstr "GERENCIAR AULAS NA SUA ACADEMIA"
+
+msgid "SLOT LOCKED · TEACHING AT GYM"
+msgstr "BLOCO OCUPADO · AULAS NA ACADEMIA"
+
+msgid "NOT ENOUGH CASH"
+msgstr "DINHEIRO INSUFICIENTE"
+
+msgid "NOT ENOUGH ENERGY"
+msgstr "ENERGIA INSUFICIENTE"
+
+msgid "BY INVITATION ONLY"
+msgstr "SÓ POR CONVITE"
+
+msgid "PAST EVENT"
+msgstr "EVENTO ENCERRADO"
+
+msgid "RULESET IN DEVELOPMENT"
+msgstr "REGRAS EM DESENVOLVIMENTO"
+
+msgid "LOCKED BY CONTRACT"
+msgstr "BLOQUEADO PELO CONTRATO"
+
+msgid "QUALIFICATION REQUIRED"
+msgstr "EXIGE CLASSIFICAÇÃO"
+
+msgid "ANOTHER EVENT THAT WEEK"
+msgstr "OUTRO EVENTO NA SEMANA"
+
+msgid "CAMP ALREADY RUN"
+msgstr "CAMP JÁ REALIZADO"
+
+msgid "ADJUST CAMP · NEED %d ENERGY FOR EVENT"
+msgstr "AJUSTE O CAMP · O EVENTO PEDE %d DE ENERGIA"
+
+msgid "Near your gym · Sleep at home"
+msgstr "Perto da academia · dormir em casa"
+
+msgid "100% Initial Stamina Ceiling (Fully Rested)"
+msgstr "100% do teto de fôlego inicial (descansado)"
+
+msgid "Economy Travel + Shared Room"
+msgstr "Viagem econômica + quarto dividido"
+
+msgid "-15% Initial Stamina Ceiling on Fight Day"
+msgstr "-15% do teto de fôlego inicial no dia da luta"
+
+msgid "Direct Flight + Hotel Near Venue"
+msgstr "Voo direto + hotel perto do local"
+
+
+msgid "Offers arrive in the Office inbox as your hype grows."
+msgstr "As propostas chegam à caixa de entrada do Escritório conforme o seu hype cresce."
+
+msgid "Your next official bout will appear here."
+msgstr "Sua próxima luta oficial vai aparecer aqui."
+
+msgid "WIN"
+msgstr "VITÓRIA"
+
+msgid "LOSS"
+msgstr "DERROTA"
+
+msgid "No purse at this event"
+msgstr "Sem bolsa neste evento"
+
+msgid "%d per bout + %d win + %d submission"
+msgstr "%d por luta + %d por vitória + %d por finalização"
+
+msgid "Highlight finish"
+msgstr "Finalização de destaque"
+
+msgid "Broadcast exposure"
+msgstr "Exposição na transmissão"
+
+msgid "Your stamina ceiling recovers only partially before the next match (-5% per fight won today)."
+msgstr "Seu teto de fôlego só se recupera em parte antes da próxima luta (-5% por luta vencida hoje)."
+
+msgid "Tier 2 sponsors cut their offers by 25%."
+msgstr "Patrocinadores de nível 2 cortam as propostas em 25%."
+
+msgid "Losses drain twice the hype."
+msgstr "Derrotas tiram o dobro de hype."
+
+msgid "Clear it: 24 straight months under one flag and 2 Grand Slams fought for it."
+msgstr "Para limpar: 24 meses seguidos sob a mesma bandeira e 2 Grand Slams lutados por ela."
+
+msgid "Picked"
+msgstr "Escolhida"
+
+msgid "Nothing planned"
+msgstr "Nada planejado"
+
+msgid "CASH"
+msgstr "DINHEIRO"
+
+
+msgid "THIRD PLACE"
+msgstr "DISPUTA DE 3º LUGAR"
+
+msgid "FINAL"
+msgstr "FINAL"
+
+msgid "MAIN CARD BOUT"
+msgstr "LUTA DO CARD PRINCIPAL"
+
+msgid "SEMIFINAL"
+msgstr "SEMIFINAL"
+
+msgid "QUARTERFINAL"
+msgstr "QUARTAS DE FINAL"
+
+msgid "Level"
+msgstr "Nível"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Status"
+msgstr "Situação"
+
+msgid "Progress"
+msgstr "Progresso"
+
+msgid "Icon"
+msgstr "Ícone"
+
+msgid "OWNED"
+msgstr "ADQUIRIDO"
+
+msgid "FREE"
+msgstr "GRÁTIS"
+
+msgid "TYPE"
+msgstr "TIPO"
+
+msgid "Leading the division"
+msgstr "Liderando a categoria"
+
+msgid "MAX"
+msgstr "MÁX."
+
+msgid "TBD"
+msgstr "A definir"
+
+msgid " (you)"
+msgstr " (você)"
+
+msgid "NEWS"
+msgstr "NOTÍCIAS"
+
+msgid "FEED"
+msgstr "FEED"
+
+msgid "Sponsor Offer · %s"
+msgstr "Proposta de patrocínio · %s"
+
+msgid "%s signs %s."
+msgstr "%s assina com %s."
+
+msgid "Seminar Invite"
+msgstr "Convite para seminário"
+
+msgid "A gym wants you to teach a seminar. Plan it in any block in the next %d weeks."
+msgstr "Uma academia quer que você dê um seminário. Planeje em qualquer bloco nas próximas %d semanas."
+
+msgid "ACCEPT"
+msgstr "ACEITAR"
+
+msgid "DECLINE (%d HYPE)"
+msgstr "RECUSAR (%d DE HYPE)"
+
+msgid "That finish at %s was nasty. Who do you want next?"
+msgstr "Que finalização em %s. Quem você quer em seguida?"
+
+msgid "Tough one at %s. How did you break him down?"
+msgstr "Luta dura em %s. Como você o quebrou?"
+
+msgid "Not your day at %s. What happened out there?"
+msgstr "Não foi seu dia em %s. O que aconteceu?"
+
+msgid "GOLD! %s wins %s, finishing the final %s."
+msgstr "OURO! %s vence %s e fecha a final %s."
+
+msgid "Podium at %s: %s for %s."
+msgstr "Pódio em %s: %s para %s."
+
+msgid "%s beats %s %s at %s and advances."
+msgstr "%s vence %s %s em %s e avança."
+
+msgid "%s eliminates %s at %s."
+msgstr "%s elimina %s em %s."
+
+msgid "by submission"
+msgstr "por finalização"
+
+msgid "on the scorecards"
+msgstr "nos pontos"
+
+msgid "by disqualification"
+msgstr "por desclassificação"
+
+msgid "The new black belt"
+msgstr "O novo faixa-preta"
+
+msgid "SHOW PURSE"
+msgstr "BOLSA DE PARTICIPAÇÃO"
+
+msgid "WIN PURSE"
+msgstr "BOLSA DE VITÓRIA"
+
+msgid "SUB BONUS"
+msgstr "BÔNUS DE FINALIZAÇÃO"
+
+msgid "SPONSOR BONUS"
+msgstr "BÔNUS DE PATROCÍNIO"
+
+msgid "SPONSOR PODIUM BONUS"
+msgstr "BÔNUS DE PÓDIO DO PATROCINADOR"
+
+msgid "LIVING COST"
+msgstr "CUSTO DE VIDA"
+
+msgid "INSTRUCTIONAL ROYALTIES"
+msgstr "ROYALTIES DE INSTRUCIONAL"
+
+msgid "-25% Living Cost"
+msgstr "-25% no custo de vida"
+
+msgid "-10 Fatigue / month"
+msgstr "-10 de fadiga por mês"
+
+msgid "TIER 1 · LOCAL BARTER"
+msgstr "NÍVEL 1 · PERMUTA LOCAL"
+
+msgid "TIER 2 · REGIONAL BRAND"
+msgstr "NÍVEL 2 · MARCA REGIONAL"
+
+msgid "TIER 3 · GLOBAL BRAND"
+msgstr "NÍVEL 3 · MARCA GLOBAL"
+
+msgid "POST"
+msgstr "POST"
+
+msgid "APPEARANCE"
+msgstr "PRESENÇA"
+
+msgid "EVENT"
+msgstr "EVENTO"
+
+msgid "TIER"
+msgstr "NÍVEL"
+
+msgid "BARTER"
+msgstr "PERMUTA"
+
+msgid "BONUSES"
+msgstr "BÔNUS"
+
+msgid "DUTIES"
+msgstr "COMPROMISSOS"
+
+msgid "EXCLUSIVE"
+msgstr "EXCLUSIVIDADE"
+
+msgid "TERM"
+msgstr "PRAZO"
+
+msgid "NO OTHER %s BRAND WHILE SIGNED"
+msgstr "NENHUMA OUTRA MARCA DE %s DURANTE O CONTRATO"
+
+msgid "%d CALL%s / MONTH: %s"
+msgstr "%d COMPROMISSO%s POR MÊS: %s"
+
+msgid "%s / MONTH"
+msgstr "%s POR MÊS"
+
+msgid "%s / WIN"
+msgstr "%s POR VITÓRIA"
+
+msgid "%s / PODIUM"
+msgstr "%s POR PÓDIO"
+
+msgid "+%d HYPE / MONTH"
+msgstr "+%d DE HYPE POR MÊS"
+
+msgid "Renewal Offer · %s"
+msgstr "Proposta de renovação · %s"
+
+msgid "FOOD"
+msgstr "ALIMENTAÇÃO"
+
+msgid "SUPPLEMENTS"
+msgstr "SUPLEMENTOS"
+
+msgid "GROOMING"
+msgstr "CUIDADOS PESSOAIS"
+
+msgid "KIT"
+msgstr "UNIFORME"
+
+msgid "MATS"
+msgstr "TATAMES"
+
+msgid "BEVERAGE"
+msgstr "BEBIDAS"
+
+msgid "EYEWEAR"
+msgstr "ÓCULOS"
+
+msgid "+40 Hype / month"
+msgstr "+40 de hype por mês"
+
+msgid "Season closes: IBJJF No-Gi ranking #%d for %s."
+msgstr "Fim de temporada: ranking IBJJF sem quimono #%d para %s."
+
+msgid "IBJJF RANKING #%d PRIZE"
+msgstr "PRÊMIO DO RANKING IBJJF #%d"
+
+msgid "Division Top 5"
+msgstr "Top 5 da categoria"
+
+msgid "GracieMag Cover Shoot"
+msgstr "Capa da GracieMag"
+
+msgid "Champion at %s: the cover is yours."
+msgstr "Campeão em %s: a capa é sua."
+
+msgid "A 45-minute episode about your game and your next event."
+msgstr "Um episódio de 45 minutos sobre o seu jogo e o seu próximo evento."
+
+msgid "%s · Episode Invite"
+msgstr "%s · convite para episódio"
+
+msgid "BJJ Fanatics · Record an Instructional"
+msgstr "BJJ Fanatics · gravar um instrucional"
+
+msgid "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
+msgstr "10:00 · PLACAR ABERTO · CHAVE DE CALCANHAR LIBERADA"
+
+msgid "6:00 · POINTS + NEGATIVES · FINAL: SUB ONLY + 4:00 OT"
+msgstr "6:00 · PONTOS + NEGATIVOS · FINAL: SÓ FINALIZAÇÃO + 4:00 DE PRORROGAÇÃO"
+
+msgid "6:00 (8:00 FINAL) · ONE OVERTIME IF TIED"
+msgstr "6:00 (8:00 NA FINAL) · UMA PRORROGAÇÃO SE EMPATAR"
+
+msgid "10:00 + 5:00 OT · FINAL 20:00 + UP TO 2 × 10:00 OT"
+msgstr "10:00 + 5:00 DE PRORROGAÇÃO · FINAL 20:00 + ATÉ 2 × 10:00"
+
+msgid "6:00 (8:00 FINAL) · NO POINTS 1ST HALF · -1 GUARD PULL"
+msgstr "6:00 (8:00 NA FINAL) · SEM PONTOS NA 1ª METADE · -1 POR PUXAR GUARDA"
+
+msgid "3 × 5:00 · 10-POINT MUST · BOWL ARENA"
+msgstr "3 × 5:00 · 10-POINT MUST · ARENA BOWL"
+
+msgid "1 new post in the inbox"
+msgstr "1 nova mensagem na caixa de entrada"
+
+msgid "%d new posts in the inbox"
+msgstr "%d novas mensagens na caixa de entrada"
+
+msgid "You still have 1 free weekly camp block. Advancing now leaves it unused (no skill points, money, or recovery earned)."
+msgstr "Você ainda tem 1 bloco livre no camp da semana. Avançar agora o deixa sem uso (sem pontos de habilidade, dinheiro ou recuperação)."
+
+msgid "You still have %d free weekly camp blocks. Advancing now leaves them unused (no skill points, money, or recovery earned)."
+msgstr "Você ainda tem %d blocos livres no camp da semana. Avançar agora os deixa sem uso (sem pontos de habilidade, dinheiro ou recuperação)."
+
+msgid "%s / month"
+msgstr "%s por mês"
+
+msgid " · duties: %s · %d months"
+msgstr " · compromissos: %s · %d meses"
+
+msgid " · replaces %s"
+msgstr " · substitui %s"
+
+msgid "%s · Tier %d · %s"
+msgstr "%s · nível %d · %s"
+
+msgid "Push Press BJJ: %s stays humble and thanks the team after facing %s."
+msgstr "Push Press BJJ: %s mantém a humildade e agradece à equipe depois de enfrentar %s."
+
+msgid "Push Press BJJ: \"Run it back, %s!\" %s starts a rivalry."
+msgstr "Push Press BJJ: \"Quero a revanche, %s!\" %s começa uma rivalidade."
+
+msgid "silver"
+msgstr "prata"
+
+msgid "bronze"
+msgstr "bronze"
+
+msgid "%d CALL / MONTH: %s"
+msgstr "%d COMPROMISSO POR MÊS: %s"
+
+msgid "%d CALLS / MONTH: %s"
+msgstr "%d COMPROMISSOS POR MÊS: %s"
+
+msgid "%d %s: +1 MONTH ONCE"
+msgstr "%d %s: +1 MÊS, UMA VEZ"
+
+msgid "WINS"
+msgstr "VITÓRIAS"
+
+msgid "SUBS"
+msgstr "FINALIZAÇÕES"
+
+msgid "PODIUMS"
+msgstr "PÓDIOS"
+
+msgid "%d MONTHS · DECLINE OR MISS A CALL: STRIKE + HALF PAY · %d STRIKES: DROPPED"
+msgstr "%d MESES · RECUSAR OU FALTAR A UM COMPROMISSO: ADVERTÊNCIA + METADE DO PAGAMENTO · %d ADVERTÊNCIAS: CONTRATO CORTADO"
+
+msgid "SCOUTING: %s"
+msgstr "ANÁLISE: %s"
+
+msgid "VICTORY · %s"
+msgstr "VITÓRIA · %s"
+
+msgid "DEFEAT · %s"
+msgstr "DERROTA · %s"
+
+msgid "DECISION"
+msgstr "DECISÃO"
+
+msgid "DQ"
+msgstr "DESCLASSIFICAÇÃO"
+
+msgid "MATFEED HEADLINE PREVIEW: %s"
+msgstr "PRÉVIA DA MANCHETE NO MATFEED: %s"
+
+msgid "NEW CAREER (OVERWRITES SAVE)"
+msgstr "NOVA CARREIRA (APAGA O SAVE)"
+
+msgid "Back to main menu"
+msgstr "Voltar ao menu principal"
+
+msgid " · %s · %d months"
+msgstr " · %s · %d meses"
+
+msgid "DRAW  (%s)"
+msgstr "EMPATE  (%s)"
+
+msgid "%s WINS BY SUBMISSION  (R%d %d:%02d)"
+msgstr "%s VENCE POR FINALIZAÇÃO  (R%d %d:%02d)"
+
+msgid "%s WINS BY %s%s"
+msgstr "%s VENCE POR %s%s"
+
+msgid "UNANIMOUS DECISION"
+msgstr "DECISÃO UNÂNIME"
+
+msgid "SPLIT DECISION"
+msgstr "DECISÃO DIVIDIDA"
+
+msgid "MAJORITY DECISION"
+msgstr "DECISÃO MAJORITÁRIA"
+
+msgid "DECISION IN THE CHAMPIONSHIP ROUND"
+msgstr "DECISÃO NO ROUND DE CAMPEONATO"
+
+msgid "ADVANTAGES"
+msgstr "VANTAGENS"
+
+msgid "FEWER PENALTIES"
+msgstr "MENOS PUNIÇÕES"
+
+msgid "REFEREE DECISION"
+msgstr "DECISÃO DO ÁRBITRO"
+
+msgid "DISQUALIFICATION"
+msgstr "DESCLASSIFICAÇÃO"
+
+msgid "LAST POINT SCORED"
+msgstr "ÚLTIMO PONTO MARCADO"
+
+msgid "OPPONENT'S MOST RECENT NEGATIVE POINT"
+msgstr "PONTO NEGATIVO MAIS RECENTE DO ADVERSÁRIO"
+
+msgid "NEXT SLOT: %s"
+msgstr "PRÓXIMO ESPAÇO: %s"

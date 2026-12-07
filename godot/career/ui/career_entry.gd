@@ -45,33 +45,37 @@ func _page(photo: String, focal: Vector2) -> Control:
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(page)
-	CareerFifa.backdrop(page, photo, focal, Color(0.02, 0.03, 0.06, 0.92), 90.0)
+	CareerFifa.backdrop(page, photo, focal, Color(UiTokens.PAPER, 0.92), 90.0)
 	return page
 
 
 func _build_menu() -> void:
+	## Same grammar as the main menu (UiKit): display head, one lead line,
+	## typographic rows with hairlines, the DualSense prompts at the foot.
 	menu_page = _page("career-entry-gym.jpg", Vector2(0.5, 0.6))
-	var column: VBoxContainer = CareerStyle.vbox(16)
-	column.position = Vector2(140.0, 280.0)
+	var column: VBoxContainer = CareerStyle.vbox(int(UiTokens.SPACE_LG))
+	column.position = Vector2(UiTokens.SAFE_X * 2.0, 300.0)
 	menu_page.add_child(column)
-	column.add_child(CareerFifa.title("CAREER MODE", 96, Color.WHITE, 800))
-	column.add_child(CareerFifa.section("OPEN MAT 26 · BLACK BELT CAREER", CareerFifa.CYAN, 560.0))
-	_menu_column = column
+	column.add_child(UiKit.screen_title(LocalText.label("CAREER MODE"), UiTokens.HERO))
+	column.add_child(UiTokens.text(LocalText.label("OPEN MAT 26 · BLACK BELT CAREER"), UiTokens.LEAD, UiTokens.INK_2, 600))
 	var has_save: bool = CareerState.has_save(save_path)
+	var captions: PackedStringArray = []
+	var actions: Array[Callable] = []
 	if has_save:
-		_menu_button("✕  CONTINUE", _continue)
-	_menu_button("✕  NEW CAREER" + ("  (OVERWRITES SAVE)" if has_save else ""), _new_career)
-	_menu_button("○  BACK", _back)
-	column.add_child(CareerFifa.wrap("Your black belt, $600 in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm.", 20, CareerFifa.MUTED_LIGHT, 560.0))
-	column.add_child(CareerFifa.pad_prompt(["✕ SELECT", "○ BACK TO MAIN MENU"], 17))
-
-
-func _menu_button(text: String, action: Callable) -> void:
-	var button: Button = CareerFifa.option(text, CareerFifa.CYAN, 560.0)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.pressed.connect(action)
-	_menu_column.add_child(button)
-	menu_buttons.append(button)
+		captions.append(LocalText.label("CONTINUE"))
+		actions.append(_continue)
+	captions.append(LocalText.label("NEW CAREER (OVERWRITES SAVE)" if has_save else "NEW CAREER"))
+	actions.append(_new_career)
+	captions.append(LocalText.label("BACK"))
+	actions.append(_back)
+	_menu_column = UiKit.menu_list(captions, 560.0)
+	column.add_child(_menu_column)
+	for index: int in range(captions.size()):
+		var button: Button = UiKit.buttons_of(_menu_column)[index]
+		button.pressed.connect(actions[index])
+		menu_buttons.append(button)
+	column.add_child(UiTokens.wrapped(LocalText.message("Your black belt, $600 in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."), UiTokens.BODY, UiTokens.INK_2, 560.0))
+	column.add_child(UiKit.prompt_bar([["✕", "Select"], ["○", "Back to main menu"]]))
 
 
 func _build_origin() -> void:
@@ -83,7 +87,7 @@ func _build_origin() -> void:
 	var column: VBoxContainer = CareerStyle.vbox(14)
 	column.position = Vector2(140.0, 110.0)
 	origin_page.add_child(column)
-	column.add_child(CareerFifa.title("ORIGIN GYM SELECT", 72, Color.WHITE, 800))
+	column.add_child(CareerFifa.title("ORIGIN GYM SELECT", 72, UiTokens.INK, 800))
 	column.add_child(CareerFifa.text("The academy that made you a black belt. No training bonus: teams differ by fee, prestige and who trains there.", 20, CareerStyle.MUTED, false))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = ORIGIN_COLUMNS
@@ -97,7 +101,7 @@ func _build_origin() -> void:
 		"Verbal bond: leaving after 6+ months for a bigger team is natural. Leaving before 12 months, or twice in 24 months, tags you CREONTE.",
 		"Teaching classes waives the fee but locks one weekly block. IBJJF ranking points follow you through every team switch.",
 	]:
-		column.add_child(CareerFifa.wrap("•  " + line, 18, CareerStyle.TEXT, 1400.0))
+		column.add_child(CareerFifa.wrap("•  " + LocalText.message(line), 18, CareerStyle.TEXT, 1400.0))
 	start_button = CareerFifa.option("", CareerFifa.CYAN, 640.0)
 	start_button.pressed.connect(start_career)
 	column.add_child(start_button)
@@ -115,7 +119,7 @@ func _origin_card(gym: Dictionary) -> Button:
 	row.add_child(CareerStyle.gym_mark(gym_id, 80.0))
 	var text: VBoxContainer = CareerStyle.vbox(2)
 	var width: float = ORIGIN_CARD.x - 24.0 - 80.0 - 12.0
-	text.add_child(CareerFifa.fine(str(gym["name"]).to_upper(), 19, CareerStyle.TEXT, width, true))
+	text.add_child(CareerFifa.fine(str(gym["name"]), 19, CareerStyle.TEXT, width, true))
 	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
 	var picked: Label = CareerFifa.fine("✓ ORIGIN GYM", 14, CareerStyle.GREEN, width, true)
 	picked.name = "Picked"
@@ -138,7 +142,7 @@ func select_origin(gym_id: String) -> void:
 	origin_gym_id = gym_id
 	for id: String in origin_buttons:
 		(origin_buttons[id] as Button).find_child("Picked", true, false).visible = id == gym_id
-	start_button.text = LocalText.message("✕  START CAREER AT %s") % str(CareerCatalog.gym(gym_id)["name"]).to_upper()
+	start_button.text = LocalText.message("✕  Start career at %s") % str(CareerCatalog.gym(gym_id)["name"])
 
 
 func show_menu() -> void:

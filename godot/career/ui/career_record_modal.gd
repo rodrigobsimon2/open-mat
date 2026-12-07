@@ -17,7 +17,7 @@ static func create(owner_hub: CareerHub) -> CareerRecordModal:
 
 func build() -> void:
 	body.add_child(
-		CareerFifa.title("W–L–D   " + hub.session.profile.record_text(), 32, Color.WHITE)
+		CareerFifa.title("W–L–D   " + hub.session.profile.record_text(), 32, UiTokens.INK)
 	)
 	rows = CareerFifa.column(12)
 	body.add_child(rows)
@@ -54,9 +54,9 @@ func show_page(step: int) -> void:
 func _add_bout(bout: Dictionary) -> void:
 	var outcome: String = "WIN" if bout["won"] else "LOSS"
 	var heading: String = (
-		"%s   ·   %s   ·   %s" % [outcome, bout["opponent"], str(bout["method"]).to_upper()]
+		"%s   ·   %s   ·   %s" % [outcome, bout["opponent"], str(bout["method"])]
 	)
-	rows.add_child(CareerFifa.title(heading, 26, Color.WHITE))
+	rows.add_child(CareerFifa.title(heading, 26, UiTokens.INK))
 	var place: String = LocalText.message("   ·   PLACE #%d") % bout["placement"] if int(bout["placement"]) > 0 else ""
 	var details: String = (
 		"%s   ·   %s%s   ·   %d SP   ·   %s"

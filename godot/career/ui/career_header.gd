@@ -1,5 +1,8 @@
 class_name CareerHeader
 extends Control
+## Hallmark redesign (07/12/2026): flat desk plates with a hairline, the
+## name in its own case, the open tab marked by a cream rule under ink text
+## (cream fill stays the D-pad focus), the OFFICE badge on the cream plate.
 ## Persistent shell of the career UI v2 (spec §2): the athlete plate top left
 ## (OPEN MAT crest with a cyan base line, name, academy · division, grey OVR
 ## block, right edge cut on the diagonal), the resource plate top right (only
@@ -37,9 +40,9 @@ class SlantPlate:
 	extends Control
 	## A flat plate whose right (or left) edge is cut on the diagonal (CSS
 	## clip-path polygon(0 0, 100% 0, 92% 100%, 0 100%) and its mirror).
-	var fill: Color = CareerFifa.PLATE
+	var fill: Color = Color(UiTokens.PAPER_2, 0.96)
 	var cut_right: bool = true
-	var cut_px: float = 44.0
+	var cut_px: float = 0.0
 
 	func _draw() -> void:
 		var w: float = size.x
@@ -51,6 +54,7 @@ class SlantPlate:
 			else PackedVector2Array([Vector2(inset, 0), Vector2(w, 0), Vector2(w, h), Vector2(0, h)])
 		)
 		draw_colored_polygon(points, fill)
+		draw_rect(Rect2(Vector2.ZERO, size), UiTokens.RULE, false, 1.0)
 
 
 func _ready() -> void:
@@ -67,27 +71,19 @@ func _build_athlete_plate() -> void:
 	plate.size = Vector2(ATHLETE_WIDTH, CareerFifa.PLATE_HEIGHT)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(plate)
-	var crest: Control = CareerFifa.panel(Vector2(44.0, 44.0), CareerFifa.GRAPHITE)
-	CareerFifa.place(plate, crest, Vector2(10.0, 7.0))
-	var mark: Label = CareerFifa.title("OPEN\nMAT", 13, Color.WHITE, 800)
-	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	CareerFifa.place(crest, mark, Vector2.ZERO, Vector2(44.0, 40.0))
-	var line: ColorRect = ColorRect.new()
-	line.color = CareerFifa.RED
-	CareerFifa.place(crest, line, Vector2(0.0, 40.0), Vector2(44.0, 4.0))
-	name_label = CareerFifa.title("", 30, CareerFifa.GRAPHITE, 800)
+	name_label = CareerFifa.title("", UiTokens.TITLE, UiTokens.INK, 700)
 	name_label.clip_text = true
-	CareerFifa.place(plate, name_label, Vector2(66.0, 2.0), Vector2(OVR_X - 76.0, 34.0))
-	gym_label = CareerFifa.body("", 13, CareerFifa.MUTED_DARK, 500)
+	CareerFifa.place(plate, name_label, Vector2(UiTokens.SPACE_LG, -2.0), Vector2(OVR_X - 40.0, 38.0))
+	gym_label = CareerFifa.body("", 16, UiTokens.INK_2, 500)
 	gym_label.clip_text = true
-	CareerFifa.place(plate, gym_label, Vector2(66.0, 34.0), Vector2(OVR_X - 76.0, 18.0))
-	var ovr: Control = CareerFifa.panel(Vector2(OVR_WIDTH, CareerFifa.PLATE_HEIGHT), CareerFifa.OVR_GREY)
+	gym_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	CareerFifa.place(plate, gym_label, Vector2(UiTokens.SPACE_LG, 34.0), Vector2(OVR_X - 40.0, 20.0))
+	var ovr: Control = CareerFifa.panel(Vector2(OVR_WIDTH, CareerFifa.PLATE_HEIGHT), UiTokens.ACCENT)
 	CareerFifa.place(plate, ovr, Vector2(OVR_X, 0.0))
-	var caption: Label = CareerFifa.title("OVR", 13, Color(1, 1, 1, 0.8), 700)
+	var caption: Label = CareerFifa.title("OVR", 13, UiTokens.ACCENT_INK, 700, true)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CareerFifa.place(ovr, caption, Vector2(0.0, 4.0), Vector2(76.0, 16.0))
-	ovr_label = CareerFifa.title("", 34, Color.WHITE, 800)
+	ovr_label = CareerFifa.title("", 34, UiTokens.ACCENT_INK, 800)
 	ovr_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	CareerFifa.place(ovr, ovr_label, Vector2(0.0, 16.0), Vector2(76.0, 38.0))
 
@@ -102,22 +98,20 @@ func _build_resource_plate() -> void:
 	var items: HBoxContainer = CareerFifa.row(18)
 	items.alignment = BoxContainer.ALIGNMENT_END
 	CareerFifa.place(plate, items, Vector2(60.0, 0.0), Vector2(RESOURCE_WIDTH - 80.0, CareerFifa.PLATE_HEIGHT))
-	var dollar: PanelContainer = CareerFifa.tag("$", CareerFifa.GRAPHITE, Color.WHITE, 18)
-	dollar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	items.add_child(dollar)
 	cash_label = _resource(items, "")
 	cash_ghost = _ghost(items)
 	items.add_child(_divider())
-	_resource(items, "ENERGY:", CareerFifa.MUTED_DARK)
+	_resource(items, "ENERGY", UiTokens.MUTED)
 	energy_label = _resource(items, "")
 	energy_ghost = _ghost(items)
 	items.add_child(_divider())
-	_resource(items, "HYPE:", CareerFifa.MUTED_DARK)
+	_resource(items, "HYPE", UiTokens.MUTED)
 	hype_label = _resource(items, "")
 
 
-static func _resource(parent: Control, text: String, color: Color = CareerFifa.GRAPHITE) -> Label:
-	var label: Label = CareerFifa.title(text, 26, color, 800 if color == CareerFifa.GRAPHITE else 700)
+static func _resource(parent: Control, text: String, color: Color = UiTokens.INK) -> Label:
+	## Figures in the display face, their names in the body face.
+	var label: Label = CareerFifa.title(text, 28, color, 700) if color == UiTokens.INK else CareerFifa.body(text, 18, color, 500)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.size_flags_vertical = Control.SIZE_FILL
 	parent.add_child(label)
@@ -135,7 +129,7 @@ static func _ghost(parent: Control) -> Label:
 
 static func _divider() -> Control:
 	var line: ColorRect = ColorRect.new()
-	line.color = Color(0, 0, 0, 0.18)
+	line.color = UiTokens.RULE
 	line.custom_minimum_size = Vector2(2.0, 28.0)
 	line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -150,44 +144,51 @@ func _build_tabs() -> void:
 		plate.size = Vector2(width, CareerFifa.TAB_HEIGHT)
 		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(plate)
-		var caption: Label = CareerFifa.title(TABS[index], 22, CareerFifa.GRAPHITE, 700)
+		var caption: Label = CareerFifa.body(TABS[index], UiTokens.BODY, UiTokens.INK_2, 600)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		CareerFifa.place(plate, caption, Vector2.ZERO, plate.size)
+		var underline: ColorRect = ColorRect.new()
+		underline.name = "Underline"
+		underline.color = UiTokens.ACCENT
+		underline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		CareerFifa.place(plate, underline, Vector2(0.0, CareerFifa.TAB_HEIGHT - 4.0), Vector2(width, 4.0))
 		tab_plates.append(plate)
 		tab_labels.append(caption)
-	office_badge = CareerFifa.tag("", CareerFifa.CRIMSON, Color.WHITE, 15)
+	office_badge = CareerFifa.tag("", UiTokens.ACCENT, UiTokens.ACCENT_INK, 15)
 	add_child(office_badge)
-	office_badge.position = Vector2(CareerFifa.LEFT + width * (OFFICE_TAB + 0.78), CareerFifa.TABS_Y + 9.0)
+	office_badge.position = Vector2(roundf(CareerFifa.LEFT) + width * (OFFICE_TAB + 1) - 30.0, CareerFifa.TABS_Y + 8.0)
 	office_badge_label = office_badge.get_child(0) as Label
 
 
 func refresh(state: CareerState, active_tab: int) -> void:
 	if session != null:
-		name_label.text = _short_name(session.athlete_name())
-		gym_label.text = "%s · %s" % [str(state.gym()["name"]), LocalText.division(session.profile.weight_class())]
+		name_label.text = _short_name(session.athlete_name()).to_upper()
+		var division: String = LocalText.division(session.profile.weight_class())
+		gym_label.text = ("%s, %s" % [str(state.gym()["name"]), division]).to_upper()
 		ovr_label.text = str(session.overall())
 	cash_label.text = CareerStyle.money(state.cash) if state.debt <= 0 else "-%s" % CareerStyle.money(state.debt)
-	cash_label.add_theme_color_override("font_color", CareerFifa.GRAPHITE if state.debt <= 0 else CareerFifa.CRIMSON)
+	cash_label.add_theme_color_override("font_color", UiTokens.INK if state.debt <= 0 else UiTokens.ERROR)
 	energy_label.text = str(CareerWeek.planned_energy(state))  # what the planned blocks leave
 	hype_label.text = _thousands(state.hype)
 	for index: int in range(tab_plates.size()):
 		var on: bool = index == active_tab
 		# The open tab is graphite with white text: cyan is only the D-pad focus,
 		# and a cyan tab read as a second selection next to the focused tile.
-		tab_plates[index].color = CareerFifa.GRAPHITE if on else CareerFifa.LIGHT
-		tab_labels[index].add_theme_color_override("font_color", Color.WHITE if on else CareerFifa.GRAPHITE)
+		tab_plates[index].color = UiTokens.PAPER_3 if on else Color(UiTokens.PAPER_2, 0.96)
+		(tab_plates[index].get_node("Underline") as CanvasItem).visible = on
+		tab_labels[index].add_theme_color_override("font_color", UiTokens.INK if on else UiTokens.MUTED)
 	var unread: int = CareerOfficeTab.unread_count(state)
 	office_badge.visible = unread > 0
 	office_badge_label.text = str(unread)
 
 
 static func _short_name(full: String) -> String:
-	## "Ana Silva" -> "A. SILVA" (the prototype's plate); one word stays whole.
+	## "Ana Silva" -> "A. Silva" (the prototype's plate); one word stays whole.
 	var parts: PackedStringArray = full.strip_edges().split(" ", false)
 	if parts.size() < 2:
-		return full.to_upper()
-	return ("%s. %s" % [parts[0].left(1), " ".join(parts.slice(1))]).to_upper()
+		return full.strip_edges()
+	return "%s. %s" % [parts[0].left(1).to_upper(), " ".join(parts.slice(1))]
 
 
 static func _thousands(value: int) -> String:

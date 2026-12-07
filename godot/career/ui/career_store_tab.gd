@@ -79,20 +79,21 @@ func _header(rect: Rect2) -> void:
 	var tile: Control = CareerFifa.panel(rect.size, CareerFifa.DARK)
 	CareerFifa.place(self, tile, rect.position)
 	CareerFifa.photo(tile, PHOTO, Rect2(Vector2.ZERO, rect.size), Vector2(0.5, 0.62))
-	CareerFifa.gradient(tile, Rect2(Vector2.ZERO, rect.size), Color(0.03, 0.05, 0.09, 0.94), Color(0.03, 0.05, 0.09, 0.25), 90.0)
-	CareerFifa.place(tile, CareerFifa.title("PRO SHOP", 64, Color.WHITE), Vector2(28.0, 14.0))
+	CareerFifa.gradient(tile, Rect2(Vector2.ZERO, rect.size), Color(UiTokens.PAPER, 0.94), Color(UiTokens.PAPER, 0.25), 90.0)
+	CareerFifa.place(tile, CareerFifa.title("PRO SHOP", 64, UiTokens.INK), Vector2(28.0, 14.0))
 	var line: String = "FIGHTWEAR FOR THE MAT · SPONSOR DEALS CUT THE PRICE: LVL 1 -25% · LVL 2 -50% · LVL 3 FREE"
 	CareerFifa.place(tile, CareerFifa.title(line, 20, CareerFifa.MUTED_LIGHT, 700), Vector2(30.0, 86.0))
 	CareerFifa.place(tile, _brand_deals(state), Vector2(rect.size.x - 640.0, 16.0), Vector2(612.0, 150.0))
-	brand_button = CareerFifa.option(LocalText.message("BRAND: %s") % CareerStore.brand_name(brand_filter), CareerFifa.RED, 420.0)
-	type_button = CareerFifa.option(LocalText.message("TYPE: %s") % CareerStore.type_name(type_filter), CareerFifa.RED, 420.0)
+	brand_button = CareerFifa.option(LocalText.message("BRAND: %s") % LocalText.message(CareerStore.brand_name(brand_filter)), CareerFifa.RED, 420.0)
+	type_button = CareerFifa.option(LocalText.message("TYPE: %s") % LocalText.message(CareerStore.type_name(type_filter)), CareerFifa.RED, 420.0)
 	CareerFifa.place(tile, brand_button, Vector2(28.0, rect.size.y - 82.0), Vector2(420.0, 58.0))
 	CareerFifa.place(tile, type_button, Vector2(460.0, rect.size.y - 82.0), Vector2(420.0, 58.0))
 	brand_button.pressed.connect(_cycle_brand)
 	type_button.pressed.connect(_cycle_type)
 	var count: int = shown().size()
-	var info: String = LocalText.message("%d ITEM%s · PAGE %d/%d · %d OWNED") % [count, "" if count == 1 else "S", page + 1, page_count(), state.gear_owned.size()]
-	var summary: Label = CareerFifa.title(info, 22, Color.WHITE, 700)
+	var items: String = LocalText.message("1 item") if count == 1 else LocalText.message("%d items") % count
+	var info: String = LocalText.message("%s, page %d of %d, %d owned") % [items, page + 1, page_count(), state.gear_owned.size()]
+	var summary: Label = CareerFifa.title(info, 22, UiTokens.INK, 700)
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	CareerFifa.place(tile, summary, Vector2(rect.size.x - 620.0, rect.size.y - 68.0), Vector2(592.0, 30.0))
 
@@ -156,11 +157,11 @@ func _card(entry: Dictionary, rect: Rect2) -> Button:
 	var state: CareerState = hub.session.state
 	var owned: bool = CareerStore.owns(state, entry)
 	var worn: bool = CareerStore.worn(hub.session.profile, entry)
-	var card: Button = CareerFifa.tile(rect.size, CareerFifa.LIGHT)
+	var card: Button = CareerFifa.tile(rect.size, UiTokens.PAPER_2)
 	card.set_meta("key", str(entry["key"]))
 	CareerFifa.place(self, card, rect.position, rect.size)
 	var picture_height: float = rect.size.y - 128.0
-	var plate: Control = CareerFifa.panel(Vector2(rect.size.x, picture_height), Color.WHITE)
+	var plate: Control = CareerFifa.panel(Vector2(rect.size.x, picture_height), UiTokens.INK)
 	CareerFifa.place(card, plate, Vector2.ZERO)
 	var picture: TextureRect = TextureRect.new()
 	picture.texture = CareerStyle.cached_texture(str(entry["thumb"]))
@@ -168,12 +169,12 @@ func _card(entry: Dictionary, rect: Rect2) -> Button:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	CareerFifa.place(plate, picture, Vector2(8.0, 6.0), Vector2(rect.size.x - 16.0, picture_height - 12.0))
-	var type_tag: PanelContainer = CareerFifa.tag(str(entry["type"]) + (" · SHORT SLEEVE" if bool(entry["short"]) else ""), CareerFifa.GRAPHITE, Color.WHITE, 15)
+	var type_tag: PanelContainer = CareerFifa.tag(str(entry["type"]) + (" · SHORT SLEEVE" if bool(entry["short"]) else ""), CareerFifa.GRAPHITE, UiTokens.INK, 15)
 	CareerFifa.place(card, type_tag, Vector2(10.0, 10.0))
 	if owned:
-		var state_tag: PanelContainer = CareerFifa.tag("WEARING" if worn else "OWNED", CareerFifa.ROYAL if worn else CareerFifa.MUTED_DARK, Color.WHITE, 15)
+		var state_tag: PanelContainer = CareerFifa.tag("WEARING" if worn else "OWNED", CareerFifa.ROYAL if worn else CareerFifa.MUTED_DARK, UiTokens.INK, 15)
 		CareerFifa.place(card, state_tag, Vector2(10.0, 40.0))
-	var name_label: Label = CareerFifa.title(str(entry["name"]), 21, CareerFifa.GRAPHITE, 800, false)
+	var name_label: Label = CareerFifa.title(str(entry["name"]), 21, UiTokens.INK, 700, false)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.max_lines_visible = 2
 	CareerFifa.place(card, name_label, Vector2(14.0, picture_height + 6.0), Vector2(rect.size.x - 28.0, 50.0))
@@ -203,7 +204,7 @@ static func _price_color(state: CareerState, entry: Dictionary, owned: bool) -> 
 		return CareerFifa.ROYAL
 	if CareerStore.discount(state, entry) > 0.0:
 		return Color("#0a8a4f")
-	return CareerFifa.GRAPHITE if state.cash >= CareerStore.price(state, entry) else CareerFifa.CRIMSON
+	return UiTokens.INK if state.cash >= CareerStore.price(state, entry) else UiTokens.ERROR
 
 
 func _pick(entry: Dictionary) -> void:

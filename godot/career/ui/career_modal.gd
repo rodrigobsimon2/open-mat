@@ -10,7 +10,7 @@ extends Control
 
 signal closed
 
-const PANEL_FILL: Color = Color(0.051, 0.075, 0.125, 0.98)
+const PANEL_FILL: Color = Color(UiTokens.PAPER, 0.98)
 const PHOTO_HEIGHT: float = 170.0
 
 var hub: CareerHub
@@ -30,7 +30,7 @@ func setup(
 	hub = owner_hub
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(0.0, 0.0, 0.0, 0.7)
+	dim.color = Color(UiTokens.PAPER, 0.7)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	var center: CenterContainer = CenterContainer.new()
@@ -39,7 +39,7 @@ func setup(
 	panel = CareerFifa.box(Vector2(width, 0.0), PANEL_FILL)
 	var style: StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
 	style.border_width_top = 5
-	style.border_color = Color.WHITE  # cyan is only the focused answer
+	style.border_color = UiTokens.INK  # cyan is only the focused answer
 	center.add_child(panel)
 	body = CareerStyle.vbox(14)
 	panel.add_child(body)

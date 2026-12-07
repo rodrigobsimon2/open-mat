@@ -56,7 +56,7 @@ func build() -> void:
 	body.add_child(columns)
 	var bar: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.03, 0.03, 0.045, 0.9)
+	style.bg_color = Color(UiTokens.PAPER, 0.9)
 	style.border_width_left = UiFocus.BORDER
 	style.border_color = UiFocus.COLOR
 	style.content_margin_left = 20.0
@@ -67,7 +67,7 @@ func build() -> void:
 	body.add_child(bar)
 	var line: HBoxContainer = CareerStyle.hbox(24)
 	bar.add_child(line)
-	selected_name = CareerFifa.text("", 26, Color.WHITE, true)
+	selected_name = CareerFifa.text("", 26, UiTokens.INK, true)
 	selected_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(selected_name)
 	selected_value = CareerFifa.text("", 26, CafRatingColumns.LEVEL, true)
@@ -178,7 +178,7 @@ func _refresh() -> void:
 	columns.show_ratings(profile.ratings(), trained(profile), caps)
 	var key: String = selected_key()
 	var current: int = int(profile.ratings()[key])
-	selected_name.text = CafEditRows.rating_label(key)
+	selected_name.text = LocalText.label(CafEditRows.rating_label(key))
 	var held: int = profile.pending_upgrades(key)
 	selected_value.text = "%d / %d" % [current, profile.rating_cap(key)]
 	if held > 0:

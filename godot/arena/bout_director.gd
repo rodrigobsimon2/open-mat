@@ -397,15 +397,15 @@ func result_text() -> String:
 	var winner: int = int(result["winner"])
 	var kind: String = str(result["kind"])
 	if winner < 0:
-		return "DRAW  (%s)" % _totals_text()
+		return LocalText.message("DRAW  (%s)") % _totals_text()
 	var name: String = "BLUE" if winner == 0 else "RED"
 	if kind == "submission":
 		var at: int = int(result.get("time", 0.0))
 		return (
-			"%s WINS BY SUBMISSION  (R%d %d:%02d)" % [name, int(result["round"]), at / 60, at % 60]
+			LocalText.message("%s WINS BY SUBMISSION  (R%d %d:%02d)") % [name, int(result["round"]), at / 60, at % 60]
 		)
 	var detail: String = "" if kind == "championship" else "  (%s)" % _totals_text()
-	return "%s WINS BY %s%s" % [name, str(KIND_TITLES.get(kind, kind)).to_upper(), detail]
+	return LocalText.message("%s WINS BY %s%s") % [name, LocalText.message(str(KIND_TITLES.get(kind, kind)).to_upper()), detail]
 
 
 func _totals_text() -> String:

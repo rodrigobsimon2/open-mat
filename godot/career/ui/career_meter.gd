@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect: Rect2 = Rect2(Vector2.ZERO, size)
-	draw_rect(rect, Color(0, 0, 0, 0.55))
+	draw_rect(rect, Color(UiTokens.PAPER, 0.55))
 	draw_rect(rect, CareerStyle.BORDER, false, 1.0)
 	var share: float = value / max_value
 	var color: Color = fill

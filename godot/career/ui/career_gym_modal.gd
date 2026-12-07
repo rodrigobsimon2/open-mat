@@ -57,13 +57,13 @@ func _refresh_teaching(state: CareerState) -> void:
 	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state, true)
 	var pay: String = CareerStyle.money(int(report.income.get(CareerWeek.COACHING_LINE, 0)))
 	var fee: String = CareerStyle.money(int(report.expenses.get("GYM FEE", 0)))
-	var forecast_text: String = "THIS MONTH · %s FROM CLASSES · %s GYM FEE" if state.teaching_at_gym else "IF YOU START THIS MONTH · %s FROM CLASSES · %s GYM FEE"
-	teaching_forecast.text = LocalText.message(forecast_text) % [pay, fee]
+	var forecast_text: String = "THIS MONTH · %s FROM CLASSES · %s GYM FEE" if state.teaching_at_gym else "IF YOU OPT IN THIS MONTH · %s FROM CLASSES · %s GYM FEE"
+	teaching_forecast.text = LocalText.label(forecast_text) % [pay, fee]
 	var reason: String = CareerLoyalty.teaching_change_reason(state, not state.teaching_at_gym)
 	var action: String = "STOP TEACHING" if state.teaching_at_gym else "START TEACHING"
 	if not state.teaching_at_gym and not state.slots[0].is_empty():
 		action = "START TEACHING · REPLACE BLOCK 01"
-	teach_button.text = LocalText.message(action if reason.is_empty() else reason)
+	teach_button.text = LocalText.label(action if reason.is_empty() else reason)
 	teach_button.disabled = not reason.is_empty()
 
 
@@ -88,13 +88,13 @@ func _card(gym: Dictionary) -> Button:
 	row.add_child(CareerStyle.gym_mark(gym_id, 84.0))
 	var text: VBoxContainer = CareerStyle.vbox(2)
 	var width: float = CARD_SIZE.x - 24.0 - 84.0 - 12.0
-	text.add_child(CareerFifa.fine(str(gym["name"]).to_upper(), 19, CareerStyle.TEXT, width, true))
+	text.add_child(CareerFifa.fine(str(gym["name"]), 19, CareerStyle.TEXT, width, true))
 	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
 	text.add_child(CareerFifa.fine(LocalText.message("REQUIRES OVR %d · %d HYPE") % [CareerLoyalty.entry_overall(gym_id), CareerLoyalty.entry_hype(state, gym_id)], 13, CareerStyle.BLUE.lightened(0.35), width))
 	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id, hub.session.overall())
 	if not reason.is_empty():
 		text.add_child(CareerFifa.fine(reason, 14, CareerStyle.AMBER if reason != "CURRENT GYM" else CareerStyle.GREEN, width, true))
-		button.modulate = Color(1, 1, 1, 0.75)
+		button.modulate = Color(1.0, 1.0, 1.0, 0.85)  # locked: faded, still readable (4.5:1)
 	row.add_child(text)
 	CareerStyle.ignore_mouse(button)
 	button.focus_entered.connect(_on_focus.bind(gym_id))

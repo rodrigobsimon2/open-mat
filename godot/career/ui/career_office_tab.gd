@@ -80,13 +80,13 @@ func _contracts(rect: Rect2) -> void:
 	CareerFifa.place(self, tile, rect.position)
 	CareerFifa.photo(tile, "contract-sign.jpg", Rect2(Vector2.ZERO, rect.size), Vector2(0.5, 0.5))
 	var overlay: ColorRect = ColorRect.new()
-	overlay.color = Color(0.05, 0.07, 0.12, 0.86)
+	overlay.color = Color(UiTokens.PAPER, 0.86)
 	CareerFifa.place(tile, overlay, Vector2.ZERO, rect.size)
-	CareerFifa.place(tile, CareerFifa.title("CONTRACTS & SPONSORS", 44, Color.WHITE), Vector2(24.0, 18.0))
-	var status: Control = CareerFifa.panel(Vector2(rect.size.x - 48.0, 48.0), Color(1, 1, 1, 0.07))
+	CareerFifa.place(tile, CareerFifa.title("CONTRACTS & SPONSORS", 44, UiTokens.INK), Vector2(24.0, 18.0))
+	var status: Control = CareerFifa.panel(Vector2(rect.size.x - 48.0, 48.0), Color(UiTokens.INK, 0.07))
 	CareerFifa.place(tile, status, Vector2(24.0, 82.0))
-	CareerFifa.place(status, CareerFifa.title("CURRENT STATUS:", 22, Color.WHITE, 700), Vector2(14.0, 10.0))
-	var value: Label = CareerFifa.title(status_text(state), 22, CareerFifa.CYAN, 700)
+	CareerFifa.place(status, CareerFifa.title("CURRENT STATUS:", 22, UiTokens.INK, 700), Vector2(14.0, 10.0))
+	var value: Label = CareerFifa.title(status_text(state), 22, UiTokens.INK_2, 700)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	CareerFifa.place(status, value, Vector2(14.0, 10.0), Vector2(rect.size.x - 76.0, 28.0))
 	var y: float = 146.0
@@ -103,20 +103,20 @@ func _contracts(rect: Rect2) -> void:
 
 static func status_text(state: CareerState) -> String:
 	if state.is_free_agent():
-		return LocalText.message("%s · FREE AGENT") % state.athlete_label().to_upper()
+		return LocalText.message("%s · FREE AGENT") % state.athlete_label()
 	return LocalText.message("%s EXCLUSIVE · %d FIGHTS LEFT") % [state.active_contract["org"], int(state.active_contract.get("fights_left", 0))]
 
 
 func _offer(tile: Control, offer: Dictionary, rect: Rect2) -> Button:
-	var button: Button = CareerFifa.tile(rect.size, Color(0.04, 0.05, 0.09, 0.9))
+	var button: Button = CareerFifa.tile(rect.size, Color(UiTokens.PAPER, 0.9))
 	CareerFifa.place(tile, button, rect.position, rect.size)
 	var accent: ColorRect = ColorRect.new()
 	accent.color = CareerFifa.RED
 	CareerFifa.place(button, accent, Vector2.ZERO, Vector2(4.0, rect.size.y))
-	CareerFifa.place(button, CareerFifa.title(str(offer["org"]), 28, Color.WHITE), Vector2(18.0, 8.0))
+	CareerFifa.place(button, CareerFifa.title(str(offer["org"]), 28, UiTokens.INK), Vector2(18.0, 8.0))
 	var details: String = LocalText.message("Exclusive · %d Fights · %s / bout · %d months · Fight Nights only") % [int(offer["fights_left"]), CareerStyle.money(int(offer["show"])), int(offer["months"])]
-	CareerFifa.place(button, CareerFifa.body(details, 14, Color.WHITE, 600), Vector2(18.0, 44.0))
-	var sign: PanelContainer = CareerFifa.tag("✕ SIGN", CareerFifa.RED, Color.WHITE, 20)
+	CareerFifa.place(button, CareerFifa.body(details, 14, UiTokens.INK, 600), Vector2(18.0, 44.0))
+	var sign: PanelContainer = CareerFifa.tag("✕ SIGN", CareerFifa.RED, UiTokens.INK, 20)
 	CareerFifa.place(button, sign, Vector2(rect.size.x - 104.0, 20.0))
 	button.pressed.connect(_sign.bind(offer))
 	return button
@@ -145,16 +145,16 @@ static func last_interview(state: CareerState) -> Dictionary:
 
 
 func _interview(rect: Rect2) -> void:
-	var tile: Control = CareerFifa.panel(rect.size, Color("#0B0F17"))
+	var tile: Control = CareerFifa.panel(rect.size, UiTokens.PAPER_2)
 	CareerFifa.place(self, tile, rect.position)
 	var photo_width: float = rect.size.x * 0.78
 	CareerFifa.photo(tile, "cj-post-interview.jpg", Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), Vector2(0.54, 0.16))
-	CareerFifa.gradient(tile, Rect2(0.0, 0.0, rect.size.x * 0.75, rect.size.y), Color("#0B0F17"), Color(0.04, 0.06, 0.09, 0.0), 90.0)
+	CareerFifa.gradient(tile, Rect2(0.0, 0.0, rect.size.x * 0.75, rect.size.y), UiTokens.PAPER_2, Color(UiTokens.PAPER, 0.0), 90.0)
 	var post: Dictionary = last_interview(hub.session.state)
 	var bottom: VBoxContainer = CareerFifa.column(6)
-	bottom.add_child(CareerFifa.title("PUSH PRESS BJJ · POST-EVENT INTERVIEW", 20, CareerFifa.CYAN, 700))
+	bottom.add_child(CareerFifa.title("PUSH PRESS BJJ · POST-EVENT INTERVIEW", 20, UiTokens.INK_2, 700))
 	var width: float = rect.size.x * 0.56
-	var headline: Label = CareerFifa.title('"%s"' % str(post["text"]) if not post.is_empty() else "NO INTERVIEW YET", 34, Color.WHITE)
+	var headline: Label = CareerFifa.title('"%s"' % str(post["text"]) if not post.is_empty() else "NO INTERVIEW YET", 34, UiTokens.INK)
 	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	headline.custom_minimum_size = Vector2(width, 0.0)
 	headline.max_lines_visible = 3
@@ -162,7 +162,7 @@ func _interview(rect: Rect2) -> void:
 	var sub: String = "Reach an event podium to sit down with Push Press BJJ."
 	if not post.is_empty():
 		sub = "%s Hype" % CareerStyle.signed(int(post.get("hype", 0)))
-	var sub_label: Label = CareerFifa.title(sub, 24, Color.WHITE, 600, false)
+	var sub_label: Label = CareerFifa.title(sub, 24, UiTokens.INK, 600, false)
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub_label.custom_minimum_size = Vector2(width, 0.0)
 	bottom.add_child(sub_label)
@@ -176,13 +176,13 @@ func _article(rect: Rect2) -> void:
 	var outlet: Dictionary = CareerCatalog.OUTLETS.get(selected_post["outlet"], {})
 	var column: VBoxContainer = CareerFifa.column(18)
 	CareerFifa.place(tile, column, Vector2(24, 24), Vector2(rect.size.x - 48, 0))
-	column.add_child(CareerFifa.title(str(outlet.get("name", "NEWS")), 24, CareerFifa.CYAN))
-	column.add_child(CareerFifa.wrap(str(selected_post["text"]), 30, Color.WHITE, rect.size.x - 48))
+	column.add_child(CareerFifa.title(str(outlet.get("name", "NEWS")), 24, UiTokens.INK_2))
+	column.add_child(CareerFifa.wrap(str(selected_post["text"]), 30, UiTokens.INK, rect.size.x - 48))
 
 
 func _inbox(rect: Rect2) -> void:
 	var state: CareerState = hub.session.state
-	var tile: Control = CareerFifa.panel(rect.size, CareerFifa.LIGHT)
+	var tile: Control = CareerFifa.panel(rect.size, UiTokens.PAPER_2)
 	CareerFifa.place(self, tile, rect.position)
 	CareerFifa.place(tile, CareerFifa.title("INBOX & COACH NOTES", 40, CareerFifa.CRIMSON), Vector2(24.0, 14.0))
 	var hint: Label = CareerFifa.title("SELECT MESSAGE", 18, CareerFifa.MUTED_DARK, 700)
@@ -198,7 +198,7 @@ func _inbox(rect: Rect2) -> void:
 	var row_height: float = 52.0
 	var row: Rect2 = Rect2(0, 0, rect.size.x - 70, row_height)
 	for invite: Dictionary in state.invites:
-		var title: String = LocalText.message("%s · %d WK LEFT") % [str(invite["title"]), int(invite["weeks_left"])]
+		var title: String = LocalText.message("%s, %d wk left") % [str(invite["title"]), int(invite["weeks_left"])]
 		var mark: Control = CareerStyle.invite_mark(invite, Vector2(64, row_height - 10), true)
 		invite_buttons.append(_message(list, row, title, str(invite.get("desc", "")), true, mark))
 		invite_buttons[-1].pressed.connect(_open_invite.bind(invite))
@@ -212,18 +212,18 @@ func _inbox(rect: Rect2) -> void:
 
 
 func _message(tile: Control, rect: Rect2, head: String, text: String, unread: bool, mark: Control = null) -> Button:
-	var button: Button = CareerFifa.tile(rect.size, Color.WHITE)
+	var button: Button = CareerFifa.tile(rect.size, UiTokens.PAPER_3)
 	CareerFifa.place(tile, button, rect.position, rect.size)
 	if unread:
 		var accent: ColorRect = ColorRect.new()
-		accent.color = CareerFifa.CRIMSON
+		accent.color = UiTokens.ACCENT  # unread
 		CareerFifa.place(button, accent, Vector2.ZERO, Vector2(4.0, rect.size.y))
 	var inset: float = 16.0
 	if mark != null:
 		CareerFifa.place(button, mark, Vector2(12.0, 5.0), Vector2(64.0, rect.size.y - 10.0))
 		inset = 86.0
-	CareerFifa.place(button, CareerFifa.title(head, 17, CareerFifa.CRIMSON if unread else CareerFifa.MUTED_DARK, 700), Vector2(inset, 4.0), Vector2(rect.size.x - inset - 16.0, 20.0))
-	var body: Label = CareerFifa.body(text, 14, CareerFifa.GRAPHITE, 600 if unread else 500)
+	CareerFifa.place(button, CareerFifa.body(head, 16, UiTokens.INK if unread else UiTokens.MUTED, 700 if unread else 500), Vector2(inset, 4.0), Vector2(rect.size.x - inset - 16.0, 20.0))
+	var body: Label = CareerFifa.body(text, 16, UiTokens.INK_2, 500)
 	body.clip_text = true
 	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	CareerFifa.place(button, body, Vector2(inset, 24.0), Vector2(rect.size.x - inset - 16.0, 20.0))

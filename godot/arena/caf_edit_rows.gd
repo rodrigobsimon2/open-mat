@@ -19,7 +19,7 @@ const CATEGORIES: PackedStringArray = [
 const HUE_STEP: float = 6.0
 const LEVEL_STEP: float = 4.0
 const COUNTRY_NAMES: Dictionary = {
-	"br": "BRAZIL", "us": "UNITED STATES", "ca": "CANADA", "gb": "GREAT BRITAIN", "jp": "JAPAN"
+	"br": "Brazil", "us": "United States", "ca": "Canada", "gb": "Great Britain", "jp": "Japan"
 }
 const GEAR_TITLES: Dictionary = {"rashguard": "RASH GUARD COLOR", "trunks": "TRUNKS COLOR"}
 ## Short row names that fit the column.
@@ -65,7 +65,7 @@ static func label(row: String) -> String:
 	if ":" in row:
 		var key: String = row.get_slice(":", 0)
 		var channel: int = int(row.get_slice(":", 1))
-		return "%s  ·  %s" % [GEAR_ROW_NAMES.get(key, key.to_upper()), CafProfile.GEAR_CHANNELS[channel].to_upper()]
+		return "%s, %s" % [GEAR_ROW_NAMES.get(key, key.to_upper()), CafProfile.GEAR_CHANNELS[channel].to_upper()]
 	var names: Dictionary = {
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
@@ -112,7 +112,7 @@ static func value(profile: CafProfile, row: String) -> String:
 		"country":
 			return String(COUNTRY_NAMES.get(profile.country, profile.country.to_upper()))
 		"body":
-			return "%s  ·  %s" % [LocalText.weight(profile.weight_lbs), LocalText.height(profile.height_cm, profile.height_feet_inches())]
+			return "%s, %s" % [LocalText.weight(profile.weight_lbs), LocalText.height(profile.height_cm, profile.height_feet_inches())]
 		"style":
 			return profile.archetype().display_name()
 		"face":

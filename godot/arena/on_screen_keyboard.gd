@@ -38,18 +38,14 @@ static func open(parent: Control, edits: Array[LineEdit], start: int = 0) -> OnS
 
 
 func _ready() -> void:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.065, 0.08, 0.97)
-	style.border_color = BroadcastStyle.RED
-	style.set_border_width_all(3)
-	style.set_content_margin_all(18.0)
-	add_theme_stylebox_override("panel", style)
+	## Hallmark redesign (07/12/2026): a desk panel, keys on PAPER_3 and the
+	## key under the cursor on the cream plate; captions in sentence case.
+	add_theme_stylebox_override("panel", UiTokens.box(UiTokens.PAPER_2, UiTokens.RULE, UiTokens.RULE_WIDTH, UiTokens.SPACE_LG))
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 8)
 	add_child(stack)
-	title_label = Label.new()
-	title_label.add_theme_font_override("font", BroadcastStyle.font(true))
-	title_label.add_theme_font_size_override("font_size", 22)
+	title_label = UiTokens.text("", UiTokens.BODY, UiTokens.INK, 500)
+	title_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	stack.add_child(title_label)
 	for row: Array in ROWS:
 		var line: HBoxContainer = HBoxContainer.new()
@@ -59,16 +55,17 @@ func _ready() -> void:
 		var buttons: Array = []
 		for key: String in row:
 			var button: Button = Button.new()
-			button.text = key
+			button.text = key if key.length() == 1 else LocalText.label(key)
+			button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			button.focus_mode = Control.FOCUS_NONE
 			button.custom_minimum_size = Vector2(KEY_SIZE.x * WIDE_KEYS.get(key, 1), KEY_SIZE.y)
-			button.add_theme_font_override("font", BroadcastStyle.font(true))
-			button.add_theme_font_size_override("font_size", 22)
+			button.add_theme_font_override("font", UiTokens.body_font(600))
+			button.add_theme_font_size_override("font_size", UiTokens.BODY if key.length() == 1 or WIDE_KEYS.has(key) else UiTokens.CAPTION)
 			button.pressed.connect(press.bind(key))
 			line.add_child(button)
 			buttons.append(button)
 		_keys.append(buttons)
-	var hint: RichTextLabel = PadGlyphs.rich("✕ TYPE    □ DELETE    △ SPACE    L1 R1 OR \"NEXT FIELD\": CHANGE FIELD    OPTIONS DONE", 15, Color(0.7, 0.72, 0.78))
+	var hint: RichTextLabel = UiKit.prompt_bar([["✕", "Type"], ["□", "Delete"], ["△", "Space"], ["L1 R1", "Change field"], ["OPTIONS", "Done"]], UiTokens.CAPTION)
 	stack.add_child(hint)
 	reset_size()
 	position = (Vector2(1920.0, 1080.0) - size) * 0.5 + Vector2(0.0, 120.0)
@@ -81,7 +78,7 @@ func fields_text() -> String:
 	for index: int in range(fields.size()):
 		var caption: String = FIELD_CAPTIONS[index] if index < FIELD_CAPTIONS.size() else "NAME"
 		var active: bool = index == field_index
-		lines.append("%s %s:  %s%s" % ["▶" if active else "   ", caption, fields[index].text, "_" if active else ""])
+		lines.append("%s %s:  %s%s" % ["▶" if active else "   ", LocalText.label(caption), fields[index].text, "_" if active else ""])
 	return "\n".join(lines)
 
 
@@ -186,6 +183,16 @@ func _refresh() -> void:
 			var key: String = ROWS[row][column]
 			if key.length() == 1:
 				button.text = key.to_lower() if lowercase else key
-			button.modulate = Color(1.0, 0.85, 0.3) if Vector2i(column, row) == cursor else Color.WHITE
+			_paint_key(button, Vector2i(column, row) == cursor)
 	for index: int in range(fields.size()):
-		fields[index].modulate = Color(1.0, 0.9, 0.5) if index == field_index else Color.WHITE
+		fields[index].modulate = Color.WHITE
+
+
+static func _paint_key(button: Button, on: bool) -> void:
+	## Cream plate and dark ink on the key under the cursor; PAPER_3 otherwise.
+	var look: StyleBoxFlat = UiTokens.box(UiTokens.ACCENT if on else UiTokens.PAPER_3)
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state, look)
+	var ink: Color = UiTokens.ACCENT_INK if on else UiTokens.INK
+	for role: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(role, ink)

@@ -1,6 +1,6 @@
 class_name EventShowcase
 extends Control
-## EVENTS SHOWCASE: pick the event of the next bout from the main menu
+## Events showcase: pick the event of the next bout from the main menu
 ## (operator 29/11/2026: "escolher o evento que vamos lutar no menu principal").
 ## A row of event cards (D-pad ◀ ▶) and a detail panel of the focused one:
 ## organization and stream logos, format, scoring, venue, and a picture of the
@@ -12,25 +12,27 @@ extends Control
 signal picked(ruleset: String)
 signal closed
 
-## The ADCC Open card offers a qualifier or a final.
+## The ADCC Open card offers a qualifier or a final. Facts are kept as found;
+## since the Hallmark redesign (07/12/2026) they are sentence case and joined
+## by commas, never by middle dots.
 const EVENTS: Array[Dictionary] = [
 	{
 		"ruleset": "ufc_bjj",
 		"org": "UFC BJJ",
-		"title": "UFC BJJ FIGHT NIGHT",
-		"format": "3 ROUNDS × 5:00  ·  1:00 REST",
-		"scoring": "10-POINT MUST  ·  CLOSED SCORING  ·  3 JUDGES",
-		"venue": "THE BOWL",
+		"title": "UFC BJJ Fight Night",
+		"format": "3 rounds × 5:00, 1:00 rest",
+		"scoring": "10-point must, closed scoring, 3 judges",
+		"venue": "The Bowl",
 		"stream": "ufc_fight_pass",
 		"playable": true
 	},
 	{
 		"ruleset": "ibjjf_open",
 		"org": "IBJJF",
-		"title": "IBJJF RIO NO-GI OPEN",
-		"format": "1 × 10:00  ·  BLACK BELT ADULT",
-		"scoring": "POINTS  ·  ADVANTAGES  ·  PENALTIES  ·  HEEL HOOKS LEGAL",
-		"venue": "CONVENTION HALL  ·  MAT 08",
+		"title": "IBJJF Rio No-Gi Open",
+		"format": "1 × 10:00, black belt adult",
+		"scoring": "Points, advantages and penalties; heel hooks legal",
+		"venue": "Convention hall, mat 08",
 		"stream": "youtube",
 		"playable": true,
 		"art": "res://assets/career/events/ibjjf_open.png"
@@ -38,30 +40,30 @@ const EVENTS: Array[Dictionary] = [
 	{
 		"ruleset": BoutRules.ADCC_OPEN,
 		"org": "ADCC",
-		"title": "ADCC OPEN",
-		"format": "6:00 QUALIFIER  ·  8:00 FINAL",
-		"scoring": "3-SECOND CONTROL  ·  POSITIVE AND NEGATIVE POINTS",
-		"venue": "ADCC GYM  ·  MAT 03",
+		"title": "ADCC Open",
+		"format": "6:00 qualifier, 8:00 final",
+		"scoring": "3-second control, positive and negative points",
+		"venue": "ADCC gym, mat 03",
 		"stream": "flograppling",
 		"playable": true
 	},
 	{
 		"ruleset": BoutRules.ADCC_WORLDS,
 		"org": "ADCC",
-		"title": "ADCC WORLD CHAMPIONSHIP",
-		"format": "10:00 QUALIFIER  ·  20:00 FINAL / SUPERFIGHT",
-		"scoring": "3-SECOND CONTROL  ·  POSITIVE AND NEGATIVE POINTS",
-		"venue": "WORLD CHAMPIONSHIP STADIUM",
+		"title": "ADCC World Championship",
+		"format": "10:00 qualifier, 20:00 final or superfight",
+		"scoring": "3-second control, positive and negative points",
+		"venue": "World Championship stadium",
 		"stream": "flograppling",
 		"playable": true
 	},
 	{
 		"ruleset": BoutRules.UFC_OPENS,
 		"org": "UFC BJJ",
-		"title": "UFC BJJ OPENS",
-		"format": "1 × 6:00  ·  FINAL: 6:00 SUB-ONLY + 4:00 OT",
-		"scoring": "POINTS AFTER 3 S  ·  NEGATIVE POINTS  ·  LAST POINT BREAKS TIES",
-		"venue": "ARENA FLOOR  ·  OCTAGON 2",
+		"title": "UFC BJJ Opens",
+		"format": "1 × 6:00; final 6:00 sub-only + 4:00 overtime",
+		"scoring": "Points after 3 s, negative points, last point breaks ties",
+		"venue": "Arena floor, octagon 2",
 		"stream": "ufc_fight_pass",
 		"playable": true
 	},
@@ -73,16 +75,21 @@ const WORLD_FORMATS: Array[String] = [
 	BoutRules.WORLDS_ABSOLUTE_FINAL,
 	BoutRules.WORLDS_BRONZE
 ]
-## Three rows of cards since the fifth event (UFC BJJ Opens, 03/12/2026): the
-## cards and the venue picture shrank so the screen still fits 1080 lines.
-const CARD_SIZE: Vector2 = Vector2(842.0, 96.0)
-const PICTURE_SIZE: Vector2 = Vector2(704.0, 396.0)
+## Hallmark redesign (07/12/2026): the venue's photograph fills the screen,
+## the events are a list on the desk at the left and the focused one's facts
+## sit at the lower right as a definition list.
+const LIST_WIDTH: float = 620.0
+const LOGO_SIZE: Vector2 = Vector2(112.0, 52.0)
+const DETAIL_X: float = 820.0
+const DETAIL_WIDTH: float = 1920.0 - DETAIL_X - UiTokens.SAFE_X
 const VENUE_ART_DIR: String = "res://assets/presentation/venues/"
 const VENUE_ART: Dictionary = {
 	"ufc_bjj": "ufc_bjj_bowl.jpg",
 	"ufc_bjj_title": "ufc_bjj_bowl.jpg",
 	"ibjjf_open": "ibjjf_hall.jpg",
 	"ibjjf_grand_slam": "ibjjf_hall.jpg",
+	"ufc_bjj_opens": "ufc_bjj_opens.jpg",  # print of the game's venue (tools/capture_venue_art.gd)
+	"ufc_bjj_opens_final": "ufc_bjj_opens.jpg",
 }
 
 var cards: Array[Button] = []
@@ -96,57 +103,31 @@ var picture: TextureRect
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim: ColorRect = ColorRect.new()
-	dim.color = Color.BLACK  # operator 30/11/2026: black behind the showcase, no navy
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
-	var column: VBoxContainer = CareerStyle.vbox(22)
-	column.position = Vector2(110.0, 90.0)
-	column.size = Vector2(1700.0, 900.0)
+	var backdrop: Control = UiKit.backdrop(self, null, 0.7)
+	picture = backdrop.get_child(1) as TextureRect
+	UiKit.bottom_scrim(backdrop, 380.0)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 0)
+	column.position = Vector2(UiTokens.SAFE_X, UiTokens.SAFE_Y + 24.0)
+	column.size = Vector2(LIST_WIDTH, 0.0)
 	add_child(column)
-	column.add_child(
-		CareerStyle.header("EVENTS SHOWCASE  ·  CHOOSE YOUR EVENT", CareerStyle.FOCUS, 1700.0)
-	)
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 16)
-	column.add_child(grid)
+	var heading: Label = UiKit.screen_title("Events showcase")
+	heading.custom_minimum_size = Vector2(LIST_WIDTH, 104.0)
+	column.add_child(heading)
 	for index: int in range(EVENTS.size()):
-		grid.add_child(_card(index))
-	var panel: PanelContainer = CareerStyle.panel(Vector2(1700.0, PICTURE_SIZE.y + 36.0))
-	column.add_child(panel)
-	var split: HBoxContainer = CareerStyle.hbox(28)
-	panel.add_child(split)
-	detail = CareerStyle.vbox(14)
-	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	split.add_child(detail)
-	split.add_child(_build_picture())
-	column.add_child(
-		PadGlyphs.rich(
-			"D-PAD  CHOOSE EVENT      ✕  FIGHT      ○  BACK",
-			20,
-			CareerStyle.MUTED,
-			BroadcastStyle.font(true)
-		)
-	)
+		column.add_child(UiTokens.rule(LIST_WIDTH))
+		column.add_child(_card(index))
+	detail = VBoxContainer.new()
+	detail.add_theme_constant_override("separation", int(UiTokens.SPACE_MD))
+	detail.position = Vector2(DETAIL_X, 520.0)
+	detail.size = Vector2(DETAIL_WIDTH, 0.0)
+	add_child(detail)
+	var prompts: RichTextLabel = UiKit.prompt_bar([["D-PAD", "Choose event"], ["✕", "Fight"], ["○", "Back"]])
+	prompts.fit_content = false
+	prompts.position = Vector2(UiTokens.SAFE_X, 1080.0 - UiTokens.SAFE_Y - 48.0)
+	prompts.size = Vector2(1100.0, 48.0)
+	add_child(prompts)
 	cards[0].grab_focus()
-
-
-func _build_picture() -> Control:
-	var frame: PanelContainer = CareerStyle.panel(
-		PICTURE_SIZE + Vector2(4.0, 4.0), Color("#0a0c10")
-	)
-	var style: StyleBoxFlat = CareerStyle.box_style(Color("#0a0c10"), CareerStyle.BORDER, 2)
-	style.set_content_margin_all(2.0)
-	frame.add_theme_stylebox_override("panel", style)
-	picture = TextureRect.new()
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.custom_minimum_size = PICTURE_SIZE
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(picture)
-	return frame
 
 
 static func venue_art(ruleset: String) -> String:
@@ -159,28 +140,21 @@ static func venue_art(ruleset: String) -> String:
 
 
 func _card(index: int) -> Button:
-	## Wide card: the event's mark on the left, title and status beside it.
+	## One list row: the event's mark and its name; the cream plate on focus.
 	var entry: Dictionary = EVENTS[index]
-	var button: Button = CareerStyle.card_button(CARD_SIZE)
-	var row: HBoxContainer = CareerStyle.hbox(26)
-	row.position = Vector2(22.0, 16.0)
-	row.size = CARD_SIZE - Vector2(44.0, 32.0)
+	var button: Button = UiKit.menu_row("", LIST_WIDTH)
+	button.custom_minimum_size.y = 80.0
+	var row: HBoxContainer = CareerStyle.hbox(int(UiTokens.SPACE_LG))
+	row.position = Vector2(UiTokens.SPACE_LG, 14.0)
+	row.size = Vector2(LIST_WIDTH - UiTokens.SPACE_LG * 2.0, 52.0)
 	button.add_child(row)
-	row.add_child(event_mark(entry, Vector2(118.0, CARD_SIZE.y - 32.0)))
-	var stack: VBoxContainer = CareerStyle.vbox(8)
-	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_child(CareerStyle.label(str(entry["title"]), 27, CareerStyle.TEXT, true))
-	stack.add_child(CareerStyle.label(str(entry["format"]), 18, CareerStyle.MUTED, true))
-	var playable: bool = bool(entry["playable"])
-	var tag: CareerBadge = CareerBadge.tag(
-		"PLAYABLE" if playable else "COMING SOON",
-		CareerStyle.GREEN.darkened(0.2) if playable else CareerStyle.DIM,
-		Vector2(190.0, 28.0)
-	)
-	tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	stack.add_child(tag)
-	row.add_child(stack)
+	row.add_child(event_mark(entry, LOGO_SIZE))
+	var name_label: Label = UiTokens.text(str(entry["title"]), UiTokens.LEAD, UiTokens.INK, 600)
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	button.focus_entered.connect(func() -> void: name_label.add_theme_color_override("font_color", UiTokens.ACCENT_INK))
+	button.focus_exited.connect(func() -> void: name_label.add_theme_color_override("font_color", UiTokens.INK))
 	CareerStyle.ignore_mouse(button)
 	button.focus_entered.connect(show_detail.bind(index))
 	button.pressed.connect(choose.bind(index))
@@ -203,76 +177,48 @@ func show_detail(index: int) -> void:
 		child.queue_free()
 	var entry: Dictionary = EVENTS[index]
 	picture.texture = CareerStyle.cached_texture(venue_art(str(entry["ruleset"])))
-	(picture.get_parent() as Control).modulate.a = 1.0 if picture.texture != null else 0.25
-	var logos: HBoxContainer = CareerStyle.hbox(40)
-	logos.add_child(event_mark(entry, Vector2(260.0, 150.0)))
-	logos.add_child(
-		CareerStyle.logo(
-			str(CareerCatalog.STREAMS[str(entry["stream"])]["logo"]), Vector2(220.0, 96.0)
-		)
-	)
+	var logos: HBoxContainer = CareerStyle.hbox(int(UiTokens.SPACE_XL))
+	logos.add_child(event_mark(entry, Vector2(200.0, 100.0)))
+	logos.add_child(CareerStyle.logo(str(CareerCatalog.STREAMS[str(entry["stream"])]["logo"]), Vector2(170.0, 64.0)))
 	detail.add_child(logos)
-	var text_width: float = 1700.0 - PICTURE_SIZE.x - 100.0
-	detail.add_child(CareerStyle.wrap(str(entry["title"]), 38, CareerStyle.TEXT, text_width))
-	detail.add_child(
-		CareerStyle.wrap("FORMAT:  " + str(entry["format"]), 22, CareerStyle.TEXT, text_width)
-	)
-	detail.add_child(
-		CareerStyle.wrap("SCORING:  " + str(entry["scoring"]), 22, CareerStyle.TEXT, text_width)
-	)
-	detail.add_child(
-		CareerStyle.wrap(
-			(
-				"VENUE:  %s   ·   STREAM: %s"
-				% [
-					entry["venue"],
-					str(CareerCatalog.STREAMS[str(entry["stream"])]["name"]).to_upper()
-				]
-			),
-			22,
-			CareerStyle.MUTED,
-			text_width
-		)
-	)
-	var playable: bool = bool(entry["playable"])
+	detail.add_child(UiTokens.head(str(entry["title"]), UiTokens.DISPLAY, UiTokens.INK, 700))
+	var facts: GridContainer = GridContainer.new()
+	facts.columns = 2
+	facts.add_theme_constant_override("h_separation", int(UiTokens.SPACE_LG))
+	facts.add_theme_constant_override("v_separation", int(UiTokens.SPACE_XS))
+	detail.add_child(facts)
+	_fact(facts, "Format", str(entry["format"]))
+	_fact(facts, "Scoring", str(entry["scoring"]))
+	_fact(facts, "Venue", str(entry["venue"]))
+	_fact(facts, "Stream", str(CareerCatalog.STREAMS[str(entry["stream"])]["name"]))
+	detail.add_child(_action_line(entry))
+
+
+func _fact(facts: GridContainer, term: String, value: String) -> void:
+	## One <dt>/<dd> pair: the term muted, the value in ink and wrapping.
+	var key: Label = UiTokens.text(term, UiTokens.BODY, UiTokens.MUTED, 500)
+	key.custom_minimum_size = Vector2(160.0, 0.0)
+	facts.add_child(key)
+	facts.add_child(UiTokens.wrapped(value, UiTokens.BODY, UiTokens.INK, DETAIL_WIDTH - 200.0))
+
+
+func _action_line(entry: Dictionary) -> Control:
+	## What ✕ (and △ where the event has stages) does for the focused event.
+	var line: Array = []
 	if entry["ruleset"] == BoutRules.ADCC_WORLDS:
 		var rules: BoutRules = BoutRules.named(WORLD_FORMATS[world_format])
 		var stage: String = rules.event_title.get_slice(" · ", 1)
-		detail.add_child(
-			PadGlyphs.rich(
-				(
-					"△  %s · %s · %d:00      ✕  FIGHT"
-					% [stage, rules.mat_label, int(rules.round_seconds / 60)]
-				),
-				25,
-				CareerStyle.TEXT,
-				BroadcastStyle.font(true)
-			)
-		)
+		line.append(["△", "%s, %s, %d:00" % [stage, rules.mat_label, int(rules.round_seconds / 60)]])
 	elif entry["ruleset"] == BoutRules.UFC_OPENS:
-		var round_line: String = (
-			"GOLD MEDAL FINAL · 6:00 SUB-ONLY + 4:00 OT" if opens_final else "BRACKET MATCH · 6:00 POINTS"
-		)
-		detail.add_child(
-			PadGlyphs.rich(
-				LocalText.message("△  %s      ✕  FIGHT") % round_line, 25, CareerStyle.TEXT, BroadcastStyle.font(true)
-			)
-		)
+		line.append(["△", "Gold medal final, 6:00 sub-only + 4:00 overtime" if opens_final else "Bracket match, 6:00 points"])
 	elif BoutRules.named(str(entry["ruleset"])).is_adcc():
-		var stage: String = "FINAL · 8:00 + 4:00 OT" if adcc_final else "QUALIFIER · 6:00 + 3:00 OT"
-		detail.add_child(
-			PadGlyphs.rich(
-				LocalText.message("△  %s      ✕  FIGHT") % stage, 25, CareerStyle.TEXT, BroadcastStyle.font(true)
-			)
-		)
-	elif playable:
-		detail.add_child(
-			PadGlyphs.rich("✕  FIGHT THIS EVENT", 26, CareerStyle.TEXT, BroadcastStyle.font(true))
-		)
-	else:
-		detail.add_child(
-			CareerStyle.label("RULESET IN DEVELOPMENT — COMING SOON", 26, CareerStyle.AMBER, true)
-		)
+		line.append(["△", "Final, 8:00 + 4:00 overtime" if adcc_final else "Qualifier, 6:00 + 3:00 overtime"])
+	if not bool(entry["playable"]):
+		return UiTokens.text("Ruleset in development, coming soon", UiTokens.LEAD, UiTokens.WARNING, 600)
+	line.append(["✕", "Fight this event"])
+	var action: RichTextLabel = UiKit.prompt_bar(line, UiTokens.LEAD)
+	action.add_theme_color_override("default_color", UiTokens.INK)
+	return action
 
 
 func choose(index: int) -> void:

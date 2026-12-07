@@ -81,7 +81,7 @@ static func tab(title: String, selected: bool, font_px: int = 16) -> PanelContai
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.add_theme_stylebox_override("panel", box(UiFocus.COLOR if selected else CHIP_FILL, 6, 10.0, 3.0))
 	var color: Color = UiFocus.TEXT if selected else MUTED
-	var label: Label = BroadcastStyle.label(LocalText.message(title), font_px, color, true)
+	var label: Label = BroadcastStyle.label(LocalText.label(title), font_px, color, true)
 	pill.add_child(label)
 	return pill
 
@@ -114,8 +114,12 @@ static func hints(pairs: Array, font_px: int = 17) -> HBoxContainer:
 	for pair: Array in pairs:
 		var item: HBoxContainer = HBoxContainer.new()
 		item.add_theme_constant_override("separation", 5)
-		item.add_child(PadGlyphs.rich(str(pair[0]), font_px, Color.WHITE, BroadcastStyle.font(true)))
-		item.add_child(BroadcastStyle.label(LocalText.message(str(pair[1])), font_px, MUTED))
+		var glyph: RichTextLabel = PadGlyphs.rich(str(pair[0]), font_px, Color.WHITE, BroadcastStyle.font(true))
+		glyph.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # "OPTIONS" is a glyph, not a word
+		item.add_child(glyph)
+		var caption: Label = BroadcastStyle.label(LocalText.label(str(pair[1])), font_px, MUTED)
+		caption.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		item.add_child(caption)
 		strip.add_child(item)
 	return strip
 

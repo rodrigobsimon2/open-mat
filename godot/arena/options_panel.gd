@@ -1,42 +1,54 @@
 class_name OptionsPanel
 extends Control
-## Controller-only display options opened from the title screen.
+## Controller-only display options opened from the title screen (Hallmark
+## redesign 07/12/2026): a desk panel with one row per setting, the setting
+## on the left and its value on the right; ◀ ▶ or ✕ change the value.
 
 signal closed
 
+const WIDTH: float = 760.0
+
 var language: Button
 var units: Button
+var motion: Button
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel: PanelContainer = CareerFifa.box(Vector2(660.0, 0.0))
-	center.add_child(panel)
-	var rows: VBoxContainer = CareerStyle.vbox(16)
-	panel.add_child(rows)
-	rows.add_child(BroadcastStyle.label("OPTIONS", 34, Color.WHITE, true))
+	var shade: ColorRect = ColorRect.new()
+	shade.color = UiTokens.SCRIM
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var rows: VBoxContainer = VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 0)
+	rows.position = Vector2(UiTokens.SAFE_X + 24.0, 300.0)
+	rows.size = Vector2(WIDTH, 0.0)
+	add_child(rows)
+	var heading: Label = UiKit.screen_title("Options")
+	heading.custom_minimum_size = Vector2(WIDTH, 96.0)
+	rows.add_child(heading)
 	language = _row(rows, _toggle_language)
 	units = _row(rows, _toggle_units)
-	rows.add_child(_row_button("BACK", closed.emit))
+	motion = _row(rows, _toggle_motion)
+	rows.add_child(UiTokens.rule(WIDTH))
+	var back: Button = UiKit.menu_row("Back", WIDTH)
+	back.pressed.connect(closed.emit)
+	rows.add_child(back)
+	var prompts: RichTextLabel = UiKit.prompt_bar([["◀ ▶", "Change"], ["✕", "Select"], ["○", "Back"]])
+	prompts.fit_content = false
+	prompts.position = Vector2(UiTokens.SAFE_X + 24.0, 1080.0 - UiTokens.SAFE_Y - 48.0)
+	prompts.size = Vector2(1100.0, 48.0)
+	add_child(prompts)
 	_refresh()
 	language.grab_focus()
 
 
 func _row(rows: VBoxContainer, action: Callable) -> Button:
-	var button: Button = _row_button("", action)
-	rows.add_child(button)
-	return button
-
-
-func _row_button(caption: String, action: Callable) -> Button:
-	var button: Button = Button.new()
-	button.text = caption
-	button.custom_minimum_size.y = 56.0
-	TitlePresentation._style_menu_button(button)
+	rows.add_child(UiTokens.rule(WIDTH))
+	var button: Button = UiKit.menu_row("", WIDTH)
 	button.pressed.connect(action)
+	rows.add_child(button)
 	return button
 
 
@@ -46,7 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		closed.emit()
 	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
 		var focused: Control = get_viewport().gui_get_focus_owner()
-		if focused == language or focused == units:
+		if focused in [language, units, motion]:
 			get_viewport().set_input_as_handled()
 			(focused as Button).pressed.emit()
 
@@ -62,7 +74,19 @@ func _toggle_units() -> void:
 	_refresh()
 
 
+func _toggle_motion() -> void:
+	GamePreferences.set_reduce_motion(not GamePreferences.reduce_motion)
+	_refresh()
+
+
 func _refresh() -> void:
 	var brazilian: bool = TranslationServer.get_locale() == GamePreferences.BRAZILIAN
-	language.text = "%s  ·  %s" % [LocalText.message("LANGUAGE"), "Português (Brasil)" if brazilian else "English"]
-	units.text = "%s  ·  %s" % [LocalText.message("MEASUREMENT UNITS"), "cm / kg" if GamePreferences.metric else "ft / lbs"]
+	language.text = setting_text("Language", "Português (Brasil)" if brazilian else "English")
+	units.text = setting_text("Measurement units", "cm / kg" if GamePreferences.metric else "ft / lbs")
+	motion.text = setting_text("Reduce motion", "On" if GamePreferences.reduce_motion else "Off")
+
+
+static func setting_text(setting: String, value: String) -> String:
+	## "Idioma: Português (Brasil)" — the setting, a colon, then its value.
+	## Example: OptionsPanel.setting_text("Language", "English") -> "Language: English"
+	return LocalText.label("%s: %s" % [LocalText.message(setting), LocalText.message(value)])

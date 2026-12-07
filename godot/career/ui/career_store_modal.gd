@@ -14,7 +14,7 @@ var buy_button: Button
 static func create(owner_hub: CareerHub, item: Dictionary) -> CareerStoreModal:
 	var modal: CareerStoreModal = CareerStoreModal.new()
 	modal.entry = item
-	modal.setup(owner_hub, str(item["name"]).to_upper(), WIDTH, CareerFifa.RED, CareerStoreTab.PHOTO, Vector2(0.5, 0.62))
+	modal.setup(owner_hub, str(item["name"]), WIDTH, CareerFifa.RED, CareerStoreTab.PHOTO, Vector2(0.5, 0.62))
 	return modal
 
 
@@ -22,7 +22,7 @@ func build() -> void:
 	var state: CareerState = hub.session.state
 	var row: HBoxContainer = CareerStyle.hbox(24)
 	body.add_child(row)
-	var plate: PanelContainer = CareerFifa.box(Vector2(300.0, 300.0), Color.WHITE)
+	var plate: PanelContainer = CareerFifa.box(Vector2(300.0, 300.0), UiTokens.INK)
 	var picture: TextureRect = TextureRect.new()
 	picture.texture = CareerStyle.cached_texture(str(entry["thumb"]))
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

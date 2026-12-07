@@ -217,19 +217,19 @@ static func _advance_sponsor_goals(state: CareerState, summary: Summary) -> void
 static func headline(
 	summary: Summary, event: CareerCalendar.CareerEvent, athlete: String = "The new black belt"
 ) -> String:
-	var how: String = "by submission" if summary.method == "submission" else "on the scorecards"
+	var how: String = LocalText.message("by submission" if summary.method == "submission" else "on the scorecards")
 	if summary.method == "dq":
-		how = "by disqualification"
+		how = LocalText.message("by disqualification")
 	if summary.event_over and summary.placement == 1:
-		return "GOLD! %s wins %s, finishing the final %s." % [athlete, event.name, how]
+		return LocalText.message("GOLD! %s wins %s, finishing the final %s.") % [athlete, event.name, how]
 	if summary.event_over and summary.placement > 1:
 		return (
-			"Podium at %s: %s for %s."
-			% [event.name, ["", "silver", "bronze"][mini(summary.placement - 1, 2)], athlete]
+			LocalText.message("Podium at %s: %s for %s.")
+			% [event.name, LocalText.message(["", "silver", "bronze"][mini(summary.placement - 1, 2)]), athlete]
 		)
 	if summary.won:
-		return "%s beats %s %s at %s and advances." % [athlete, summary.opponent, how, event.name]
-	return "%s eliminates %s at %s." % [summary.opponent, athlete, event.name]
+		return LocalText.message("%s beats %s %s at %s and advances.") % [athlete, summary.opponent, how, event.name]
+	return LocalText.message("%s eliminates %s at %s.") % [summary.opponent, athlete, event.name]
 
 
 static func opponent_level(

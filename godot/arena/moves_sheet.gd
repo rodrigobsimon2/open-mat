@@ -54,7 +54,7 @@ func refresh() -> void:
 		return
 	var titles: PackedStringArray = PackedStringArray()
 	for section: Dictionary in sections:
-		titles.append("%s  %d" % [LocalText.message(str(section["title"])), (section["rows"] as Array).size()])
+		titles.append("%s  %d" % [LocalText.label(str(section["title"])), (section["rows"] as Array).size()])
 	if sections.size() > 1:
 		tabs_box.add_child(PadGlyphs.rich("◀", 20, Color.WHITE))
 	tabs_box.add_child(HudRows.tabs(titles, tab, 18))

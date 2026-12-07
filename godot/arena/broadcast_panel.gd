@@ -11,6 +11,9 @@ var fill: Color = BroadcastStyle.PANEL
 var stripe: Color = Color(0, 0, 0, 0)
 var stripe_left: bool = true
 var shade: Color = Color(0, 0, 0, 0)
+## Menus (Hallmark redesign 07/12/2026) draw a plain rectangle: the slant
+## and the shade stay with the fight broadcast graphics.
+var square: bool = false
 
 
 func _ready() -> void:
@@ -19,7 +22,7 @@ func _ready() -> void:
 
 
 func corners(left: float, right: float) -> PackedVector2Array:
-	var skew: float = BroadcastStyle.SKEW_PX
+	var skew: float = 0.0 if square else BroadcastStyle.SKEW_PX
 	return PackedVector2Array(
 		[
 			Vector2(left + skew, 0.0),
@@ -32,7 +35,7 @@ func corners(left: float, right: float) -> PackedVector2Array:
 
 func _draw() -> void:
 	draw_colored_polygon(corners(0.0, size.x), fill)
-	if shade.a > 0.0:
+	if shade.a > 0.0 and not square:
 		var points: PackedVector2Array = corners(0.0, size.x)
 		var clear: Color = Color(shade.r, shade.g, shade.b, 0.0)
 		var colors: PackedColorArray = (

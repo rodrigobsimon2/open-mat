@@ -66,7 +66,7 @@ func _ready() -> void:
 	main_page.add_child(_header("PAUSED", MAIN_WIDTH))
 	for index: int in range(ITEMS.size()):
 		var button: Button = Button.new()
-		button.text = LocalText.message(ITEMS[index])
+		button.text = LocalText.label(ITEMS[index])
 		button.custom_minimum_size = Vector2(MAIN_WIDTH, 57.0)
 		_style_button(button)
 		_add_button_mark(button, MENU_MARKS[index])

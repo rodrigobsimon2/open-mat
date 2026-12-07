@@ -27,7 +27,7 @@ static func create(owner_hub: CareerHub, target_gym: String, from_directory: Car
 func build() -> void:
 	body.add_child(CareerFifa.wrap(LocalText.message("Leaving %s for %s now breaks the verbal bond and tags you CREONTE.") % [hub.session.state.gym()["name"], CareerCatalog.gym(gym_id)["name"]], 21, CareerStyle.TEXT, 820.0))
 	for line: String in PUNISHMENTS:
-		body.add_child(CareerFifa.wrap("•  " + line, 18, CareerStyle.ALERT.lightened(0.25), 820.0))
+		body.add_child(CareerFifa.wrap("•  " + LocalText.message(line), 18, CareerStyle.ALERT.lightened(0.25), 820.0))
 	var row: HBoxContainer = CareerStyle.hbox(16)
 	var stay: Button = CareerFifa.option("○  STAY LOYAL", CareerStyle.BLUE, 400.0)
 	stay.pressed.connect(close)

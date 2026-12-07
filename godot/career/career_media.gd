@@ -162,17 +162,17 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 	var monthly: int = int(entry["monthly"])
 	if int(entry["tier"]) == 2:
 		monthly = roundi(monthly * CareerLoyalty.tier2_factor(state))
-	var value: String = str(entry.get("perk", "")) if monthly == 0 else "%s / month" % CareerStyle.money(monthly)
+	var value: String = LocalText.message(str(entry.get("perk", ""))) if monthly == 0 else LocalText.message("%s / month") % CareerStyle.money(monthly)
 	if monthly > 0:
 		value += " · " + CareerSponsorship.bonus_text(entry).to_lower()
-	value += " · duties: %s · %d months" % [CareerSponsorship.duty_text(entry).to_lower(), CareerSponsorship.term_months(entry)]
+	value += LocalText.message(" · %s · %d months") % [CareerSponsorship.duty_text(entry).to_lower(), CareerSponsorship.term_months(entry)]
 	for rival: String in CareerSponsorship.conflicts(state, entry):
-		value += " · replaces %s" % CareerCatalog.sponsor(rival)["name"]
+		value += LocalText.message(" · replaces %s") % CareerCatalog.sponsor(rival)["name"]
 	return {
 		"id": "sponsor_%s" % sponsor_id, "kind": "sponsor", "outlet": CareerCatalog.GENERAL_NEWS, "weeks_left": 3,
-		"sponsor": sponsor_id, "monthly": monthly, "title": "Sponsor Offer · %s" % entry["name"],
-		"desc": "%s · Tier %d · %s" % [" / ".join(CareerSponsorship.niches(entry)), entry["tier"], value],
-		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": "%s signs %s." % [entry["name"], state.athlete_label()],
+		"sponsor": sponsor_id, "monthly": monthly, "title": LocalText.message("Sponsor Offer · %s") % entry["name"],
+		"desc": LocalText.message("%s · Tier %d · %s") % [" / ".join(Array(CareerSponsorship.niches(entry)).map(LocalText.label)), entry["tier"], value],
+		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": LocalText.message("%s signs %s.") % [entry["name"], state.athlete_label()],
 		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
 	}
 
@@ -282,19 +282,19 @@ static func enabled_only(orgs: PackedStringArray) -> PackedStringArray:
 
 static func interview_question(summary: CareerResults.Summary, event_name: String) -> String:
 	if summary.method == "submission" and summary.won:
-		return "That finish at %s was nasty. Who do you want next?" % event_name
+		return LocalText.message("That finish at %s was nasty. Who do you want next?") % event_name
 	if summary.won:
-		return "Tough one at %s. How did you break him down?" % event_name
-	return "Not your day at %s. What happened out there?" % event_name
+		return LocalText.message("Tough one at %s. How did you break him down?") % event_name
+	return LocalText.message("Not your day at %s. What happened out there?") % event_name
 
 
 static func answer_interview(state: CareerState, summary: CareerResults.Summary, humble: bool) -> String:
 	## Push Press BJJ: humble +60 hype; callout doubles the bout's hype and names a rival.
 	var gain: int = 60 if humble else maxi(120, absi(summary.hype) * 2)
 	var text: String = (
-		"Push Press BJJ: %s stays humble and thanks the team after facing %s." % [state.athlete_label(), summary.opponent]
+		LocalText.message("Push Press BJJ: %s stays humble and thanks the team after facing %s.") % [state.athlete_label(), summary.opponent]
 		if humble
-		else "Push Press BJJ: \"Run it back, %s!\" %s starts a rivalry." % [summary.opponent, state.athlete_label()]
+		else LocalText.message("Push Press BJJ: \"Run it back, %s!\" %s starts a rivalry.") % [summary.opponent, state.athlete_label()]
 	)
 	if not humble:
 		state.rival_name = summary.opponent

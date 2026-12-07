@@ -19,7 +19,7 @@ static func create(owner_hub: CareerHub, entry: Dictionary) -> CareerDecisionMod
 	var sponsor: bool = entry.has("sponsor")
 	modal.setup(
 		owner_hub,
-		str(entry["title"]).to_upper(),
+		str(entry["title"]),
 		820.0,
 		CareerStyle.BLUE,
 		SPONSOR_PHOTO if sponsor else ("podcast-studio.webp" if entry.get("kind") == "podcast" else PHONE_PHOTO),
@@ -74,7 +74,7 @@ func _sponsor_terms() -> void:
 		row.add_child(CareerFifa.wrap(line[1], 19, CareerStyle.TEXT, 660.0))
 		body.add_child(row)
 	for rival: String in CareerSponsorship.conflicts(hub.session.state, entry):
-		var old: String = str(CareerCatalog.sponsor(rival)["name"]).to_upper()
+		var old: String = str(CareerCatalog.sponsor(rival)["name"])
 		var shared: String = " / ".join(CareerSponsorship.niches(entry))
 		body.add_child(CareerFifa.text(LocalText.message("CONFLICT: SIGNING ENDS YOUR %s DEAL (%s)") % [old, shared], 17, CareerStyle.AMBER, true))
 

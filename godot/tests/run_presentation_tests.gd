@@ -34,6 +34,7 @@ func _run() -> void:
 	arena.free()
 	await _test_title_presentation()
 	_test_soundtrack()
+	_test_sentence_case_labels()
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(self)
 	if soundtrack != null:
 		soundtrack.player.stop()
@@ -42,6 +43,21 @@ func _run() -> void:
 	await process_frame
 	print("Godot presentation tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed else 0)
+
+
+func _test_sentence_case_labels() -> void:
+	## Operator 07/12/2026: labels back in CAPITALS; prose keeps its case,
+	## glyph tokens and format specifiers survive, middle dots become commas.
+	var locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	_expect(LocalText.label("Skin tone") == "SKIN TONE", "labels go to capitals")
+	_expect(LocalText.label("✕ Advance week      OPTIONS save") == "✕ ADVANCE WEEK      OPTIONS SAVE", "pad tokens survive")
+	_expect(LocalText.label("%d / %d for %s (R%d %d:%02d)") == "%d / %d FOR %s (R%d %d:%02d)", "format specifiers stay usable")
+	_expect(LocalText.label("Block 1 · mon–tue") == "BLOCK 1, MON–TUE", "middle dots become commas")
+	_expect(LocalText.label("Your next official bout will appear here.") == "Your next official bout will appear here.", "a sentence keeps its case")
+	_expect(LocalText.proper("Rio Open") == "RIO OPEN", "event names in capitals")
+	_expect(LocalText.prompt("L1 R1 Tabs") == "L1 R1 TABS", "prompts keep their glyphs")
+	TranslationServer.set_locale(locale)
 
 
 func _expect(condition: bool, message: String) -> void:
@@ -192,7 +208,7 @@ func _test_title_presentation() -> void:
 	_expect(title.event_logo_rects.size() == 3, "the 3 event logos (UFC BJJ, ADCC, IBJJF) on the disclaimer screen")
 	for panel: PanelContainer in title.disclaimer_screen.find_children("*", "PanelContainer", true, false):
 		_expect((panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a == 0, "opening logos and notice on black")
-	_expect(title.disclaimer_label.get_theme_color("font_color") == Color.WHITE, "readable notice on black")
+	_expect(title.disclaimer_label.get_theme_color("font_color") == UiTokens.INK_2, "readable notice on black")
 	var disclaimer: String = title.disclaimer_label.text.to_lower()
 	_expect(
 		(
@@ -233,7 +249,7 @@ func _test_title_presentation() -> void:
 	_expect(options != null and options.language.has_focus(), "Options opens with controller focus on language")
 	options.language.pressed.emit()
 	_expect(TranslationServer.get_locale() == "pt_BR" and GamePreferences.metric, "PT-BR selects metric display")
-	_expect(title.buttons[TitlePresentation.MENU_CAREER].tr("CAREER MODE") == "MODO CARREIRA", "Portuguese catalog is active")
+	_expect(title.buttons[TitlePresentation.MENU_CAREER].tr("Career mode") == "Modo carreira", "Portuguese catalog is active")
 	_expect(LocalText.weight(155) == "70,3 kg" and LocalText.height(185, "6'1\"") == "185 cm", "metric display uses kg and cm")
 	_expect(LocalText.division("Lightweight / 155 lbs") == "PESO LEVE / 70,3 kg", "division caption is localized and converted")
 	_expect(LocalText.division("LIGHT") == "LEVE" and LocalText.division("−65.9 KG") == "−65,9 kg", "IBJJF names and ADCC limits use their own display formats")
@@ -252,10 +268,10 @@ func _test_title_presentation() -> void:
 		),
 		"EVENTS SHOWCASE takes PLAY MATCH's place at the top"
 	)
-	_expect(
-		title.main_menu_layer.find_children("*", "TextureRect", true, false).is_empty(),
-		"no event preview card beside the menu"
+	var pictures: Array = title.main_menu_layer.find_children("*", "TextureRect", true, false).filter(
+		func(rect: TextureRect) -> bool: return not rect.texture is GradientTexture2D
 	)
+	_expect(pictures.is_empty(), "no event preview card beside the menu (only the desk scrim)")
 	title.choose(TitlePresentation.MENU_EVENTS)
 	var picker: EventShowcase = title.event_showcase
 	_expect(picker != null and picker.cards.size() == 5 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
@@ -272,9 +288,8 @@ func _test_title_presentation() -> void:
 	title.event_showcase.choose(1)
 	_expect(title.selected_ruleset == "ibjjf_open" and title.pending_ruleset == "ibjjf_open", "picking the IBJJF Open selects it")
 	_expect(title.phase == TitlePresentation.Phase.LOADING and "IBJJF" in title.loading_header_label.text, "picking an event goes straight to its loading screen")
-	_expect((title.loading_screen as ColorRect).color == Color.BLACK, "event loading backdrop is black")
-	var loading_panel: PanelContainer = title.loading_names_label.get_parent().get_parent()
-	_expect((loading_panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a == 0 and title.loading_names_label.get_theme_color("font_color") == Color.WHITE, "loading match text sits directly on black")
+	_expect(title.loading_photo.texture == BroadcastStyle.HALL_PHOTO, "event loading shows the venue's photograph")
+	_expect(title.loading_names_label.get_theme_color("font_color") == UiTokens.INK, "loading matchup is the ink display head")
 	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
 	title.selected_ruleset = "ufc_bjj"
 	var ibjjf_tex: Texture2D = load(TitlePresentation.IBJJF_LOGO_PATH) as Texture2D
@@ -359,11 +374,12 @@ func _test_title_presentation() -> void:
 			"after the ceremony it lands on the main menu, no START needed"
 		)
 		if title_back != null:
-			var shade: Panel = title_back.main_menu_layer.get_child(0) as Panel
+			# No box since the Hallmark redesign: the list must still end above
+			# the prompt line however many options it has.
 			var last: Button = title_back.buttons[title_back.buttons.size() - 1]
 			_expect(
-				shade != null and last.position.y + last.size.y + TitlePresentation.MENU_TOP <= shade.position.y + shade.size.y,
-				"the main menu box grows with its options"
+				last.get_global_rect().end.y <= 1080.0 - UiTokens.SAFE_Y - 48.0,
+				"the main menu list ends above the prompt line"
 			)
 			var gym: GrapplingArena = title_back.choose(TitlePresentation.MENU_LEARN)
 			_expect(gym.coach != null and gym.practice and not gym.opponent_ai, "menu opens guided practice")
@@ -437,7 +453,7 @@ func _test_soundtrack() -> void:
 	player._animate_card(SoundtrackPlayer.CARD_SLIDE_SECONDS)
 	_expect(player.card.visible, "NOW PLAYING card slides in")
 	_expect(player.card.position.y > 900.0, "NOW PLAYING card sits at the bottom")
-	_expect("QUAL É? — MARCELO D2" in player.card_title.text, "card shows track and artist")
+	_expect("Qual É? — Marcelo D2" in player.card_title.text, "card shows track and artist")
 	_expect(PadGlyphs.path("R3") in player.card_detail.text and "NEXT TRACK" in player.card_detail.text, "card advertises R3 skip (glyph)")
 	player._animate_card(SoundtrackPlayer.CARD_HOLD_SECONDS + SoundtrackPlayer.CARD_SLIDE_SECONDS)
 	player._animate_card(0.01)

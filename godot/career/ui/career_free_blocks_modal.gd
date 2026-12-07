@@ -23,13 +23,15 @@ static func free_count(state: CareerState) -> int:
 	return count
 
 
+const ONE_FREE: String = "You still have 1 free weekly camp block. Advancing now leaves it unused (no skill points, money, or recovery earned)."
+const MANY_FREE: String = "You still have %d free weekly camp blocks. Advancing now leaves them unused (no skill points, money, or recovery earned)."
+
+
 func build() -> void:
 	var count: int = free_count(hub.session.state)
 	body.add_child(
 		CareerFifa.wrap(
-			"You still have %d free weekly camp block%s. Advancing now leaves %s unused (no skill points, money, or recovery earned)." % [
-				count, "" if count == 1 else "s", "it" if count == 1 else "them"
-			],
+			LocalText.message(ONE_FREE if count == 1 else MANY_FREE).replace("%d", str(count)),
 			21,
 			CareerStyle.TEXT,
 			760.0

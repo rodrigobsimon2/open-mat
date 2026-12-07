@@ -56,19 +56,19 @@ func _tile(rect: Rect2, fill: Color) -> Button:
 func _advance(rect: Rect2) -> Button:
 	var state: CareerState = hub.session.state
 	var fight: CareerCalendar.CareerEvent = hub.session.fight_event()
-	var tile: Button = _tile(rect, CareerFifa.LIGHT)
+	var tile: Button = _tile(rect, UiTokens.PAPER_2)
 	var title: String = {"FIGHT DAY": "FIGHT DAY", "RUN CAMP": "FIGHT WEEK"}.get(hub.session.advance_action(), "ADVANCE")
 	CareerFifa.place(tile, CareerFifa.title(title, 44, CareerFifa.CRIMSON), Vector2(24.0, 16.0))
 	var date: HBoxContainer = CareerFifa.row(10)
 	date.alignment = BoxContainer.ALIGNMENT_END
 	date.add_child(CareerFifa.title(LocalText.message("WEEK %d") % state.week, 28, CareerFifa.CRIMSON))
 	date.add_child(CareerFifa.title("|", 28, CareerFifa.MUTED_DARK, 600))
-	date.add_child(CareerFifa.title("%s %d" % [LocalText.message(CareerCalendar.month_name(state.month)), state.year], 28, CareerFifa.GRAPHITE))
+	date.add_child(CareerFifa.title("%s %d" % [LocalText.message(CareerCalendar.month_name(state.month)), state.year], 28, UiTokens.INK))
 	CareerFifa.place(tile, date, Vector2(rect.size.x - 424.0, 22.0), Vector2(400.0, 34.0))
 	if fight != null:
-		CareerFifa.place(tile, CareerFifa.title(fight.name, 24, CareerFifa.GRAPHITE, 700), Vector2(24.0, 70.0), Vector2(rect.size.x - 48.0, 28.0))
+		CareerFifa.place(tile, CareerFifa.title(LocalText.proper(fight.name), 24, UiTokens.INK, 700), Vector2(24.0, 70.0), Vector2(rect.size.x - 48.0, 28.0))
 	var line: ColorRect = ColorRect.new()
-	line.color = CareerFifa.GRAPHITE
+	line.color = UiTokens.RULE
 	CareerFifa.place(tile, line, Vector2(24.0, rect.size.y * 0.55), Vector2(rect.size.x - 48.0, 2.0))
 	_day_strip(tile, Rect2(24.0, rect.size.y * 0.55 + 10.0, rect.size.x - 48.0, rect.size.y * 0.45 - 26.0))
 	tile.pressed.connect(hub.advance_or_fight)
@@ -85,16 +85,16 @@ func _day_strip(tile: Control, rect: Rect2) -> void:
 		var cell: Control = CareerFifa.panel(Vector2(width - 8.0, rect.size.y), Color(CareerFifa.GRAPHITE, 0.10) if today else Color.TRANSPARENT)
 		CareerFifa.place(tile, cell, rect.position + Vector2(width * index, 0.0))
 		CareerFifa.place(cell, CareerFifa.body(DAYS[index], 14, CareerFifa.MUTED_DARK, 600), Vector2(10.0, 6.0))
-		CareerFifa.place(cell, CareerFifa.title(str((state.week - 1) * 7 + index + 1), 32, CareerFifa.GRAPHITE), Vector2(10.0, 24.0))
+		CareerFifa.place(cell, CareerFifa.title(str((state.week - 1) * 7 + index + 1), 32, UiTokens.INK), Vector2(10.0, 24.0))
 		if today:
 			var mark: ColorRect = ColorRect.new()
-			mark.color = CareerFifa.CRIMSON  # today; cyan is only the focus
+			mark.color = UiTokens.INK  # today; cream is only the focus
 			CareerFifa.place(cell, mark, Vector2(0.0, rect.size.y - 4.0), Vector2(width - 8.0, 4.0))
 
 
 func _light_photo_tile(rect: Rect2, file: String, photo_share: float, focal: Vector2) -> Button:
 	## Light tile with the photo in its lower part fading in from the top.
-	var tile: Button = _tile(rect, CareerFifa.LIGHT)
+	var tile: Button = _tile(rect, UiTokens.PAPER_2)
 	var photo_rect: Rect2 = Rect2(0.0, rect.size.y * (1.0 - photo_share), rect.size.x, rect.size.y * photo_share)
 	CareerFifa.photo(tile, file, photo_rect, focal)
 	CareerFifa.gradient(tile, Rect2(photo_rect.position, Vector2(photo_rect.size.x, photo_rect.size.y * 0.35)), CareerFifa.LIGHT, Color(CareerFifa.LIGHT, 0.0), 180.0)
@@ -104,9 +104,10 @@ func _light_photo_tile(rect: Rect2, file: String, photo_share: float, focal: Vec
 func _notifications(rect: Rect2) -> Button:
 	var tile: Button = _light_photo_tile(rect, "john-danaher-gordon-ryan.jpg", 0.68, Vector2(0.58, 0.14))
 	CareerFifa.place(tile, CareerFifa.title("NOTIFICATIONS", 40, CareerFifa.CRIMSON), Vector2(22.0, 16.0))
-	CareerFifa.place(tile, CareerFifa.title("News & Invites", 26, CareerFifa.GRAPHITE, 600, false), Vector2(22.0, 62.0))
+	CareerFifa.place(tile, CareerFifa.body("News and invites", 20, UiTokens.INK_2, 500), Vector2(22.0, 62.0))
 	var unread: int = CareerOfficeTab.unread_count(hub.session.state)
-	var count: PanelContainer = CareerFifa.tag(LocalText.message("%d NEW") % unread if unread > 0 else "ALL READ", CareerFifa.CRIMSON if unread > 0 else CareerFifa.OVR_GREY, Color.WHITE, 17)
+	var news: String = LocalText.message("1 new") if unread == 1 else LocalText.message("%d new") % unread
+	var count: PanelContainer = CareerFifa.tag(news if unread > 0 else "All read", UiTokens.ACCENT if unread > 0 else UiTokens.PAPER_3, UiTokens.ACCENT_INK, 17)
 	CareerFifa.place(tile, count, Vector2(22.0, 98.0))
 	tile.pressed.connect(hub.switch_tab.bind(CareerHeader.OFFICE_TAB))
 	return tile
@@ -115,9 +116,9 @@ func _notifications(rect: Rect2) -> Button:
 func _ranking(rect: Rect2) -> Button:
 	var tile: Button = _light_photo_tile(rect, "ibjjf-medals.jpg", 0.66, Vector2(0.5, 0.5))
 	CareerFifa.place(tile, CareerFifa.title("RANKING", 40, CareerFifa.CRIMSON), Vector2(22.0, 16.0))
-	CareerFifa.place(tile, CareerFifa.title("IBJJF Weight Division\n& Season Awards", 26, CareerFifa.GRAPHITE, 600, false), Vector2(22.0, 62.0))
+	CareerFifa.place(tile, CareerFifa.body("IBJJF division and season awards", 20, UiTokens.INK_2, 500), Vector2(22.0, 62.0))
 	var standing: Vector2i = CareerRankingTab.standing(hub.session)
-	var pill: PanelContainer = CareerFifa.tag("#%d IBJJF · %d PTS" % [standing.x, standing.y], CareerFifa.ROYAL, Color.WHITE, 19)
+	var pill: PanelContainer = CareerFifa.tag("#%d IBJJF, %d pts" % [standing.x, standing.y], UiTokens.PAPER_3, UiTokens.INK, 19)
 	CareerFifa.place(tile, pill, Vector2(18.0, rect.size.y - 50.0))
 	tile.pressed.connect(hub.switch_tab.bind(4))
 	return tile
@@ -144,34 +145,38 @@ func _next_event(rect: Rect2) -> Button:
 	var file: String = "luta-adcc.jpg" if event != null and event.org == "ADCC" else "nogi-tournament.jpg"
 	CareerFifa.photo(tile, file, Rect2(Vector2.ZERO, rect.size), Vector2(0.5, 0.46))
 	CareerFifa.gradient(tile, Rect2(Vector2.ZERO, rect.size), Color(CareerFifa.NAVY, 0.94), Color(CareerFifa.NAVY, 0.15), 135.0)
-	CareerFifa.place(tile, CareerFifa.title("NEXT EVENT:", 36, Color.WHITE), Vector2(24.0, 18.0))
+	CareerFifa.place(tile, CareerFifa.title("Next event", 28, UiTokens.INK_2, 600), Vector2(24.0, 18.0))
 	if event == null:
-		CareerFifa.place(tile, CareerFifa.title("NO EVENT OPEN", 54, CareerFifa.CYAN), Vector2(24.0, 58.0))
+		CareerFifa.place(tile, CareerFifa.title("No event open", 54, UiTokens.INK), Vector2(24.0, 58.0))
 		tile.pressed.connect(hub.switch_tab.bind(2))
 		return tile
-	CareerFifa.place(tile, CareerFifa.title(event.name, 54, CareerFifa.CYAN), Vector2(24.0, 58.0), Vector2(rect.size.x - 220.0, 60.0))
+	CareerFifa.place(tile, CareerFifa.title(LocalText.proper(event.name), 54, UiTokens.INK), Vector2(24.0, 58.0), Vector2(rect.size.x - 220.0, 60.0))
 	# The organization's logo; event banners are for the arenas only.
 	var mark_size: Vector2 = Vector2(160.0, 90.0)
 	CareerFifa.place(tile, CareerStyle.org_mark(event.org, mark_size), Vector2(rect.size.x - mark_size.x - 24.0, 22.0), mark_size)
 	var details: VBoxContainer = CareerFifa.column(4)
 	var stream: String = str(CareerCatalog.STREAMS.get(event.stream, {}).get("name", event.stream))
-	details.add_child(CareerFifa.body(LocalText.message("%s Broadcast · %s · %s") % [stream, event.city, LocalText.division(event.division(hub.session.profile))], 16, Color.WHITE, 600))
-	details.add_child(CareerFifa.body("%s · %s" % [_bracket_text(event), _countdown(event)], 16, Color.WHITE, 700))
+	var division: String = LocalText.division(event.division(hub.session.profile))
+	details.add_child(CareerFifa.body(LocalText.message("%s broadcast, %s") % [stream, event.city], 18, UiTokens.INK, 500))
+	details.add_child(CareerFifa.body(LocalText.label(division.get_slice(" / ", 0)) + division.trim_prefix(division.get_slice(" / ", 0)), 18, UiTokens.INK, 500))
+	details.add_child(CareerFifa.body(_bracket_text(event), 18, UiTokens.INK, 500))
+	details.add_child(CareerFifa.body(_countdown(event), 18, UiTokens.INK, 600))
 	CareerFifa.place(tile, details, Vector2(24.0, 126.0))
 	var tags: HBoxContainer = CareerFifa.row(8)
-	tags.add_child(CareerFifa.tag(event_tier(event), CareerFifa.WHITE, CareerFifa.GRAPHITE, 20))
-	tags.add_child(CareerFifa.tag(_status(event), CareerFifa.GRAPHITE, Color.WHITE, 20))
+	tags.add_child(CareerFifa.tag(event_tier(event), UiTokens.PAPER_3, UiTokens.INK, 20))
+	tags.add_child(CareerFifa.tag(_status(event), UiTokens.PAPER_3, UiTokens.INK, 20))
 	CareerFifa.place(tile, tags, Vector2(24.0, rect.size.y - 56.0))
 	tile.pressed.connect(_open_calendar.bind(event))
 	return tile
 
 
 static func event_tier(event: CareerCalendar.CareerEvent) -> String:
-	## "4★ GRAND SLAM", "1★ OPEN", "7★ WORLDS" or "FIGHT NIGHT · INVITE ONLY".
+	## "4★ GRAND SLAM", "1★ OPEN", "7★ WORLDS" or "Fight Night, invite only"
+	## (shown in sentence case by the tag, LocalText.label).
 	if event.invite_only:
-		return "FIGHT NIGHT · INVITE ONLY"
+		return "Fight Night, invite only"
 	if event.org == "ADCC":
-		return "TRIALS" if event.ruleset == BoutRules.ADCC_TRIALS else "OPEN · ADULT ADVANCED"
+		return "TRIALS" if event.ruleset == BoutRules.ADCC_TRIALS else "Open, adult advanced"
 	if event.stars >= 7:
 		return LocalText.message("%d★ WORLDS") % event.stars
 	if event.stars >= 4:
@@ -187,7 +192,7 @@ func _countdown(event: CareerCalendar.CareerEvent) -> String:
 	var weeks: int = hub.session.weeks_until(event)
 	if weeks <= 0:
 		return LocalText.message("This Week")
-	return "%d Week%s Out" % [weeks, "" if weeks == 1 else "s"]
+	return LocalText.message("1 week out") if weeks == 1 else LocalText.message("%d weeks out") % weeks
 
 
 func _status(event: CareerCalendar.CareerEvent) -> String:
@@ -202,17 +207,13 @@ func _open_calendar(event: CareerCalendar.CareerEvent) -> void:
 
 
 func _training(rect: Rect2) -> Button:
-	var tile: Button = _tile(rect, CareerFifa.RED)
+	## Desk tile with the training photo on its right, melting into the desk.
+	var tile: Button = _tile(rect, UiTokens.PAPER_2)
 	var photo_width: float = rect.size.x * 0.62
-	CareerFifa.gradient(tile, Rect2(0.0, 0.0, rect.size.x - photo_width, rect.size.y), CareerFifa.RED_DARK, CareerFifa.RED, 90.0)
 	CareerFifa.photo(tile, "nogi-training.jpg", Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), Vector2(0.48, 0.22))
-	# The photo melts into the red: opaque at its left edge, a tint on its right.
-	CareerFifa.gradient(tile, Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), CareerFifa.RED, Color(CareerFifa.RED, 0.18), 90.0)
-	var accent: ColorRect = ColorRect.new()
-	accent.color = Color.WHITE
-	CareerFifa.place(tile, accent, Vector2(24.0, rect.size.y * 0.2), Vector2(5.0, rect.size.y * 0.6))
-	CareerFifa.place(tile, CareerFifa.title("TRAINING", 44, Color.WHITE), Vector2(46.0, rect.size.y * 0.24))
-	CareerFifa.place(tile, CareerFifa.title("Grow Attributes, Stamina and\nFight IQ in up to 3 Sessions per week.", 26, Color.WHITE, 600, false), Vector2(46.0, rect.size.y * 0.24 + 52.0))
+	CareerFifa.gradient(tile, Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), UiTokens.PAPER_2, Color(UiTokens.PAPER_2, 0.2), 90.0)
+	CareerFifa.place(tile, CareerFifa.title("TRAINING", 44, UiTokens.INK), Vector2(UiTokens.SPACE_LG, rect.size.y * 0.24))
+	CareerFifa.place(tile, CareerFifa.body("Grow attributes, stamina and fight IQ in up to 3 sessions a week.", 20, UiTokens.INK_2, 500), Vector2(UiTokens.SPACE_LG, rect.size.y * 0.24 + 56.0))
 	tile.pressed.connect(hub.switch_tab.bind(1))
 	return tile
 

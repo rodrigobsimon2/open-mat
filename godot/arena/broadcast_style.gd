@@ -32,6 +32,7 @@ const SCRIM: Color = Color("#101c24")
 const PHOTO_INK: Color = Color("#899faf")
 const BOWL_PHOTO: Texture2D = preload("res://assets/presentation/venues/ufc_bjj_bowl.jpg")
 const HALL_PHOTO: Texture2D = preload("res://assets/presentation/venues/ibjjf_hall.jpg")
+const OPENS_PHOTO: Texture2D = preload("res://assets/presentation/venues/ufc_bjj_opens.jpg")
 const TRIALS_PHOTO: Texture2D = preload("res://assets/venues/adcc/adcc_gym.webp")
 const WORLDS_PHOTO: Texture2D = preload("res://assets/venues/adcc/worlds_stadium.webp")
 
@@ -105,6 +106,8 @@ static func venue_photo(ruleset: String) -> Texture2D:
 			return WORLDS_PHOTO
 		"adcc_open", "adcc_trials":
 			return TRIALS_PHOTO
+		"ufc_bjj_opens", "ufc_bjj_opens_final":
+			return OPENS_PHOTO
 	return HALL_PHOTO
 
 

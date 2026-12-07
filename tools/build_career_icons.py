@@ -20,8 +20,12 @@ from pathlib import Path
 
 SIZE = 96
 DEFAULT_DIR = Path(__file__).resolve().parent.parent / "godot/assets/career/icons"
-STROKE = 'fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"'
-THIN = 'fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"'
+# Desk palette of the Hallmark redesign (07/12/2026, UiTokens / DESIGN.md).
+DESK = "#1f2f37"
+RULE = "#31434b"
+INK = "#eef2ef"
+STROKE = 'fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"'
+THIN = 'fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"'
 MEDALS = {
     "gold": ("#f2c230", "#a87908"),
     "silver": ("#d5dae2", "#7d8794"),
@@ -50,16 +54,23 @@ def star(center: tuple[float, float], outer: float, inner: float, tips: int = 5)
     return points(pairs)
 
 
-def tile(color: str, glyph: str) -> str:
-    """Rounded tile with a soft top-to-bottom shade and the glyph on top."""
+def tile(color: str, glyph: str, desk: bool = True) -> str:
+    """The referee's-desk tile (Hallmark redesign, 07/12/2026): a square
+    graphite plate with a hairline, the glyph in ink and the category colour
+    only as a short rule under it. `desk=False` keeps the coloured plate for
+    the three local sponsors, whose tiles stand in for their logos."""
+    if not desk:
+        return f'<rect x="2" y="2" width="92" height="92" fill="{color}"/>{glyph}'
     return (
-        '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#fff" stop-opacity="0.22"/>'
-        '<stop offset="1" stop-color="#000" stop-opacity="0.22"/></linearGradient></defs>'
-        f'<rect x="2" y="2" width="92" height="92" rx="18" fill="{color}"/>'
-        '<rect x="2" y="2" width="92" height="92" rx="18" fill="url(#g)"/>'
-        f"{glyph}"
+        f'<rect x="3" y="3" width="90" height="90" fill="{DESK}" stroke="{RULE}" stroke-width="2"/>'
+        f'<rect x="36" y="84" width="24" height="4" fill="{color}"/>'
+        + inked(glyph)
     )
+
+
+def inked(glyph: str) -> str:
+    """Glyph drawn in the desk's ink instead of pure white."""
+    return glyph.replace('"#fff"', f'"{INK}"')
 
 
 def document(body: str) -> str:
@@ -324,8 +335,10 @@ TRAIT_SHIELD = "M48 4 L88 16 V48 C88 70 70 84 48 94 C26 84 8 70 8 48 V16 Z"
 ## Trait groups (FighterTraits.GROUPS): the shield rim tells the group, the
 ## glyph the trait; the level is drawn by the game around the icon.
 TRAIT_GROUP_COLORS = {
-    "standing": "#1e62d0",
-    "top": "#d92332",
+    # Red and blue belong to the corners (DESIGN.md): the groups use the
+    # other hues of the desk.
+    "standing": "#8fb3a2",
+    "top": "#d8b46a",
     "guard": "#0d9488",
     "submission": "#9333ea",
     "physical": "#d97706",
@@ -338,10 +351,10 @@ def trait_shield(color: str, glyph: str) -> str:
         '<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0" stop-color="#fff" stop-opacity="0.16"/>'
         '<stop offset="1" stop-color="#000" stop-opacity="0.25"/></linearGradient></defs>'
-        f'<path d="{TRAIT_SHIELD}" fill="#1b1d22" stroke="{color}" stroke-width="6" stroke-linejoin="round"/>'
+        f'<path d="{TRAIT_SHIELD}" fill="{DESK}" stroke="{color}" stroke-width="5" stroke-linejoin="round"/>'
         f'<path d="M14 20 L48 9 L82 20 V27 L48 16 L14 27 Z" fill="{color}"/>'
         f'<path d="{TRAIT_SHIELD}" fill="url(#t)"/>'
-        f"{glyph}"
+        + inked(glyph)
     )
 
 
@@ -461,27 +474,27 @@ def glyph_trait_finisher() -> str:
 def icons() -> dict[str, str]:
     """File stem -> SVG body, following the operator's checklist names."""
     tiles = {
-        "act_drill": ("#1e62d0", glyph_drill()),
-        "act_sparring": ("#d92332", glyph_sparring()),
+        "act_drill": ("#8fb3a2", glyph_drill()),
+        "act_sparring": ("#d8b46a", glyph_sparring()),
         "act_private_class": ("#16a34a", glyph_private_class()),
         "act_referee": ("#d97706", glyph_referee()),
         "act_seminar": ("#9333ea", glyph_seminar()),
         "act_recovery": ("#0d9488", glyph_recovery()),
         "act_podcast": ("#db2777", glyph_podcast()),
-        "act_instructional": ("#b91c1c", glyph_instructional()),
+        "act_instructional": ("#d8b46a", glyph_instructional()),
         "act_teaching": ("#475569", glyph_teaching()),
         "icon_contract_lock": ("#334155", glyph_lock()),
         "icon_hydration": ("#0284c7", glyph_hydration()),
         "icon_alert": ("#d97706", glyph_alert()),
         "icon_offer": ("#16a34a", glyph_offer()),
-        "icon_invite": ("#1e62d0", glyph_invite()),
+        "icon_invite": ("#8fb3a2", glyph_invite()),
         "icon_contract": ("#334155", glyph_contract()),
-        "icon_money": ("#b91c1c", glyph_money()),
+        "icon_money": ("#d8b46a", glyph_money()),
         "sponsor_acai": ("#6d28d9", glyph_acai()),
         "sponsor_pharmacy": ("#047857", glyph_pharmacy()),
         "sponsor_barber": ("#92400e", glyph_barber()),
     }
-    result = {name: tile(color, glyph) for name, (color, glyph) in tiles.items()}
+    result = {name: tile(color, glyph, not name.startswith("sponsor_")) for name, (color, glyph) in tiles.items()}
     result.update({f"medal_{kind}": medal(kind) for kind in MEDALS})
     result.update(
         {

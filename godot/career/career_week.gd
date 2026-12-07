@@ -120,6 +120,18 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary, profi
 	return ""
 
 
+static func reason_text(reason: String) -> String:
+	## A block_reason() in the player's language: "NEEDS 600 HYPE + 70 OVR"
+	## -> "PRECISA DE 600 DE HYPE + 70 OVR"; fixed reasons are msgids.
+	if not reason.begins_with("NEEDS "):
+		return LocalText.message(reason)
+	var parts: PackedStringArray = []
+	for part: String in reason.trim_prefix("NEEDS ").split(" + "):
+		var number: String = part.get_slice(" ", 0)
+		parts.append(LocalText.message("%s " + part.trim_prefix(number + " ")) % number if part.contains(" ") else part)
+	return LocalText.message("NEEDS %s") % " + ".join(parts)
+
+
 static func activity_requirement(state: CareerState, entry: Dictionary, profile: CafProfile) -> String:
 	## List every outstanding qualification for the selected activity.
 	if entry.get("invite_only", false) and not state.booked(str(entry["id"])):

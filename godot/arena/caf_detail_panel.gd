@@ -15,23 +15,22 @@ var titles: Dictionary = {}
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(WIDTH, 0.0)
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.03, 0.03, 0.045, 0.78)
-	style.set_content_margin_all(20.0)
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", UiTokens.box(Color(UiTokens.PAPER_2, 0.92), UiTokens.RULE, UiTokens.RULE_WIDTH, UiTokens.SPACE_LG))
 	gear_view = VBoxContainer.new()
-	gear_view.add_theme_constant_override("separation", 6)
+	gear_view.add_theme_constant_override("separation", int(UiTokens.SPACE_XS))
 	add_child(gear_view)
 	for key: String in CafProfile.GEAR_KEYS:
-		var title: Label = BroadcastStyle.label(CafEditRows.label(key + "_kit"), 20, BroadcastStyle.RED, true)
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var title: Label = UiTokens.text(LocalText.label(CafEditRows.label(key + "_kit")), UiTokens.BODY, UiTokens.MUTED, 500)
+		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		gear_view.add_child(title)
 		titles[key] = title
 		var swatch: ColorRect = ColorRect.new()
-		swatch.custom_minimum_size = Vector2(WIDTH - 40.0, 70.0)
+		swatch.custom_minimum_size = Vector2(WIDTH - UiTokens.SPACE_LG * 2.0, 64.0)
 		gear_view.add_child(swatch)
 		swatches[key] = swatch
-		var kit_label: Label = BroadcastStyle.label("", 22, Color.WHITE, true)
+		var kit_label: Label = UiTokens.text("", UiTokens.BODY, UiTokens.INK, 600)
+		kit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		kit_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		kit_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		kit_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		swatch.add_child(kit_label)
@@ -56,6 +55,6 @@ func refresh(profile: CafProfile, _row: String) -> void:
 		var id: String = kits[key][1]
 		var kit: bool = catalog.exists(id)
 		(kit_labels[key] as Label).text = catalog.display_name(id) if kit else ""
-		(titles[key] as Label).text = CafEditRows.label(key + "_kit")
+		(titles[key] as Label).text = LocalText.label(CafEditRows.label(key + "_kit"))
 		if kit:
-			(swatches[key] as ColorRect).color = Color(0.08, 0.08, 0.1)
+			(swatches[key] as ColorRect).color = UiTokens.PAPER_3

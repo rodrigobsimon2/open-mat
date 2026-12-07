@@ -28,19 +28,20 @@ const EVENT_LOGOS: PackedStringArray = [
 ]
 const EVENT_TITLES: PackedStringArray = [
 	"UFC BJJ",
-	"ADCC SUBMISSION FIGHTING",
-	"IBJJF NO-GI",
+	"ADCC Submission Fighting",
+	"IBJJF No-Gi",
 ]
 ## Operator, 28/11/2026: only four entries; CAREER MODE joined on 29/11/2026
 ## with the career specs. EVENTS SHOWCASE picks the event (EventShowcase) and
 ## loads it; on 30/11/2026 it took PLAY MATCH's place at the top, and the
 ## preview card beside the menu went away.
+## Sentence case since the Hallmark redesign (07/12/2026).
 const MENU_ITEMS: PackedStringArray = [
-	"EVENTS SHOWCASE",
-	"CAREER MODE",
-	"LEARN TO PLAY",
-	"OPTIONS",
-	"QUIT GAME",
+	"Events showcase",
+	"Career mode",
+	"Learn to play",
+	"Options",
+	"Quit game",
 ]
 const MENU_EVENTS: int = 0
 const MENU_CAREER: int = 1
@@ -59,9 +60,9 @@ const DISCLAIMER_TEXT: String = (
 	+ "featured organization."
 )
 const LOADING_TIPS: PackedStringArray = [
-	"TIP: Tap □ for a grip, L2 + RS ↑ for a double leg, ✕ for a submission. Squeeze R2 as Red attacks.",
-	"TIP: Pace explosive transitions — eroding your stamina cap makes submission defense harder.",
-	"TIP: Between rounds, check your corner report for strengths and controller adjustments.",
+	"□ takes a collar tie, L2 + RS shoots a double leg and L1 + ✕ starts a submission. Squeeze R2 as Red attacks.",
+	"Pace explosive transitions: eroding your stamina cap makes submission defense harder.",
+	"Between rounds, check your corner report for strengths and controller adjustments.",
 ]
 const RED_CORNER_LABEL: String = "RYAN COLE (USA)"
 const DEFAULT_BLUE_LABEL: String = "LUCAS MORAES (BRA)"
@@ -74,9 +75,10 @@ const STUDIO_SECONDS: float = 3.8
 const LOADING_SECONDS: float = 2.2
 const FADE_SECONDS: float = 1.15
 const CROSSFADE_SECONDS: float = 0.65
-const MENU_WIDTH: float = 440.0
+const MENU_WIDTH: float = 520.0
 ## Below the OPEN MAT logo of the cover art (logo ends near y = 280 at 1080p).
-const MENU_TOP: float = 360.0
+const MENU_TOP: float = 380.0
+const MENU_PROMPTS: Array = [["▲▼ LS", "Navigate"], ["✕", "Select"], ["○", "Title screen"], ["R3", "Next track"]]
 const LOADING_BAR_WIDTH: float = 980.0
 
 var skip_to_main_menu: bool = false
@@ -104,6 +106,7 @@ var event_logo_rects: Array[TextureRect] = []
 var buttons: Array[Button] = []
 var loading_division: Label
 var loading_names_label: Label
+var loading_photo: TextureRect
 var options_panel: OptionsPanel
 var career_entry: CareerEntry
 var _transition_curtain: ColorRect
@@ -138,14 +141,9 @@ func _process(delta: float) -> void:
 		if elapsed >= STUDIO_SECONDS:
 			_enter_phase(Phase.PRESS_START)
 	elif phase == Phase.PRESS_START:
-		var enter_t: float = smoothstep(0.0, 1.0, clampf(elapsed / CROSSFADE_SECONDS, 0.0, 1.0))
-		cover_screen.modulate.a = enter_t
-		if press_start_banner != null:
-			press_start_banner.modulate.a = enter_t * (0.65 + 0.35 * sin(elapsed * 2.6))
+		UiKit.fade_in(cover_screen, elapsed / CROSSFADE_SECONDS)
 	elif phase == Phase.MAIN_MENU and main_menu_layer != null:
-		var menu_t: float = smoothstep(0.0, 1.0, clampf(elapsed / CROSSFADE_SECONDS, 0.0, 1.0))
-		main_menu_layer.modulate.a = menu_t
-		main_menu_layer.position.x = lerpf(-28.0, 0.0, menu_t)
+		UiKit.fade_in(main_menu_layer, elapsed / CROSSFADE_SECONDS)
 	elif phase == Phase.LOADING:
 		_advance_loading()
 
@@ -155,10 +153,7 @@ func _advance_loading() -> void:
 	if loading_bar_fill != null:
 		loading_bar_fill.size.x = LOADING_BAR_WIDTH * progress
 	if loading_status_label != null:
-		loading_status_label.text = (
-			"LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... %d%%"
-			% [_venue_caption(), roundi(progress * 100.0)]
-		)
+		loading_status_label.text = LocalText.message("Loading the venue and the fighters: %d%%") % roundi(progress * 100.0)
 	if elapsed >= LOADING_SECONDS:
 		complete_loading()
 
@@ -166,14 +161,14 @@ func _advance_loading() -> void:
 func _venue_caption() -> String:
 	match BoutRules.named(pending_ruleset).venue:
 		BoutRules.VENUE_IBJJF_MAT:
-			return "IBJJF CONVENTION HALL"
+			return "IBJJF convention hall"
 		BoutRules.VENUE_UFC_OPENS:
-			return "ARENA FLOOR"
+			return "Arena floor"
 		BoutRules.VENUE_ADCC_WORLDS:
-			return "ADCC WORLD CHAMPIONSHIP STADIUM"
+			return "ADCC World Championship stadium"
 		BoutRules.VENUE_ADCC_MAT:
-			return "ADCC GYM"
-	return "BOWL ARENA"
+			return "ADCC gym"
+	return "Bowl arena"
 
 
 func complete_loading() -> GrapplingArena:
@@ -186,6 +181,8 @@ func _animate_studio_logo() -> void:
 	if studio_logo == null:
 		return
 	var progress: float = clampf(elapsed / STUDIO_SECONDS, 0.0, 1.0)
+	if UiTokens.reduce_motion():
+		progress = 1.0
 	var scale_factor: float = lerpf(0.95, 1.02, smoothstep(0.0, 1.0, progress))
 	studio_logo.scale = Vector2(scale_factor, scale_factor)
 
@@ -249,27 +246,26 @@ func _enter_phase(next: Phase) -> void:
 
 
 func _prepare_loading_view() -> void:
-	var mode_title: String = "UFC BJJ — OFFICIAL BOUT"
+	var mode_title: String = "UFC BJJ — official bout"
 	if BoutRules.named(pending_ruleset).is_adcc():
 		mode_title = BoutRules.named(pending_ruleset).event_title
 	elif BoutRules.named(pending_ruleset).is_opens():
 		mode_title = BoutRules.named(pending_ruleset).event_title
 	elif pending_ruleset.begins_with("ibjjf"):
-		mode_title = LocalText.message("IBJJF NO-GI — %s") % BoutRules.named(pending_ruleset).event_title
+		mode_title = LocalText.message("IBJJF No-Gi — %s") % BoutRules.named(pending_ruleset).event_title
 	if pending_defense:
-		mode_title = "UFC BJJ — SUBMISSION DEFENSE DRILL"
+		mode_title = "UFC BJJ — submission defense drill"
 	elif pending_ruleset == "ufc_bjj_title":
-		mode_title = "UFC BJJ — CHAMPIONSHIP TITLE BOUT"
+		mode_title = "UFC BJJ — championship title bout"
 	var rules: BoutRules = BoutRules.named(pending_ruleset)
 	var division_caption: String = LocalText.message(rules.mat_label) if rules.is_adcc() else LocalText.division("Lightweight / 155 lbs")
-	loading_division.text = "%s  ·  %s" % [division_caption, LocalText.message(_venue_caption())]
-	loading_header_label.text = LocalText.message("LOADING  ·  %s") % LocalText.message(mode_title)
+	loading_division.text = "%s\n%s" % [division_caption, LocalText.message(_venue_caption())]
+	loading_header_label.text = LocalText.message(mode_title)
+	loading_photo.texture = BroadcastStyle.venue_photo(pending_ruleset)
 	var org: String = str(EventShowcase.EVENTS[EventShowcase.index_of(pending_ruleset)]["org"])
 	loading_event_logo.texture = load(str(ORG_LOGOS.get(org, UFC_BJJ_LOGO_PATH))) as Texture2D
 	loading_bar_fill.size.x = 0.0
-	loading_status_label.text = (
-		LocalText.message("LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... 0%%") % _venue_caption()
-	)
+	loading_status_label.text = LocalText.message("Loading the venue and the fighters: %d%%") % 0
 	var tip_index: int = 1 if pending_ruleset == "ufc_bjj_title" else (2 if pending_defense else 0)
 	PadGlyphs.set_text(loading_tip_label, LOADING_TIPS[tip_index])
 
@@ -284,14 +280,17 @@ func _build_curtain() -> void:
 
 
 func _build_disclaimer_screen() -> void:
+	## The three organisations on black, then the notice: one head, the
+	## logos on a line, the notice in body type (Hallmark redesign 07/12/2026).
 	disclaimer_screen = _full_backdrop(SPLASH_BG, "DisclaimerScreen")
-	var header: Label = BroadcastStyle.label("FEATURED GRAPPLING EVENTS", 24, Color.WHITE, true)
-	header.size = Vector2(760.0, 52.0)
-	header.position = Vector2((1920.0 - 760.0) * 0.5, 110.0)
+	var header: Label = UiTokens.head("Featured grappling events", UiTokens.SECTION, UiTokens.INK)
+	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	header.size = Vector2(1920.0, 60.0)
+	header.position = Vector2(0.0, 120.0)
 	disclaimer_screen.add_child(header)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 36)
+	row.add_theme_constant_override("separation", int(UiTokens.SPACE_2XL))
 	row.position = Vector2(160.0, 240.0)
 	row.size = Vector2(1600.0, 270.0)
 	disclaimer_screen.add_child(row)
@@ -300,41 +299,37 @@ func _build_disclaimer_screen() -> void:
 	_build_disclaimer_box()
 
 
-func _make_event_card(logo_path: String, title_text: String) -> PanelContainer:
-	var card: PanelContainer = _card_box(Vector2(340.0, 260.0), Color.TRANSPARENT)
+func _make_event_card(logo_path: String, title_text: String) -> VBoxContainer:
 	var stack: VBoxContainer = VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 14)
-	card.add_child(stack)
+	stack.add_theme_constant_override("separation", int(UiTokens.SPACE_MD))
+	stack.custom_minimum_size = Vector2(340.0, 260.0)
 	var rect: TextureRect = _texture_rect(logo_path, Vector2(280.0, 165.0))
 	stack.add_child(rect)
 	event_logo_rects.append(rect)
-	var caption: Label = BroadcastStyle.label(title_text, 18, Color.WHITE, true)
+	var caption: Label = UiTokens.text(title_text, UiTokens.BODY, UiTokens.INK_2, 600)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(caption)
-	return card
+	return stack
 
 
 func _build_disclaimer_box() -> void:
-	var box: PanelContainer = _card_box(Vector2(1420.0, 210.0), Color.TRANSPARENT)
-	box.position = Vector2((1920.0 - 1420.0) * 0.5, 610.0)
-	disclaimer_screen.add_child(box)
 	var stack: VBoxContainer = VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 10)
-	box.add_child(stack)
-	var heading: Label = BroadcastStyle.label(
-		"REGISTERED TRADEMARKS — NON-PROFIT EDUCATIONAL PROJECT", 20, Color("#ff6874"), true
+	stack.add_theme_constant_override("separation", int(UiTokens.SPACE_SM))
+	stack.position = Vector2((1920.0 - 1240.0) * 0.5, 600.0)
+	stack.size = Vector2(1240.0, 0.0)
+	disclaimer_screen.add_child(stack)
+	stack.add_child(UiTokens.rule(1240.0))
+	var heading: Label = UiTokens.text(
+		"Registered trademarks — non-profit educational project", UiTokens.LEAD, UiTokens.INK, 600
 	)
 	stack.add_child(heading)
-	disclaimer_label = BroadcastStyle.label(DISCLAIMER_TEXT, 18, Color.WHITE, false)
-	disclaimer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	disclaimer_label.custom_minimum_size = Vector2(1340.0, 110.0)
+	disclaimer_label = UiTokens.wrapped(DISCLAIMER_TEXT, UiTokens.BODY, UiTokens.INK_2, 1240.0)
 	stack.add_child(disclaimer_label)
-	var prompt: RichTextLabel = PadGlyphs.rich(
-		"✕ / OPTIONS  CONTINUE", 17, Color(0.86, 0.90, 0.96), BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER
-	)
+	var prompt: RichTextLabel = UiKit.prompt_bar([["✕ / OPTIONS", "Continue"]], UiTokens.BODY, HORIZONTAL_ALIGNMENT_CENTER)
 	prompt.fit_content = false
-	prompt.position = Vector2(0.0, 910.0)
-	prompt.size = Vector2(1920.0, 32.0)
+	prompt.position = Vector2(0.0, 940.0)
+	prompt.size = Vector2(1920.0, 40.0)
 	disclaimer_screen.add_child(prompt)
 
 
@@ -344,11 +339,12 @@ func _build_studio_screen() -> void:
 	studio_logo.position = Vector2((1920.0 - 980.0) * 0.5, (1080.0 - 520.0) * 0.5 - 24.0)
 	studio_logo.pivot_offset = Vector2(490.0, 260.0)
 	studio_screen.add_child(studio_logo)
-	var subtitle: Label = BroadcastStyle.label(
-		"NO-GI SUBMISSION GRAPPLING  ·  EDUCATIONAL PROTOTYPE", 22, Color(0.88, 0.91, 0.96), true
+	var subtitle: Label = UiTokens.text(
+		"No-gi submission grappling, an educational prototype", UiTokens.LEAD, UiTokens.INK_2, 500
 	)
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.position = Vector2(0.0, 910.0)
-	subtitle.size = Vector2(1920.0, 36.0)
+	subtitle.size = Vector2(1920.0, 40.0)
 	studio_screen.add_child(subtitle)
 
 
@@ -369,108 +365,101 @@ func _build_cover_screen() -> void:
 
 
 func _build_press_start_banner() -> void:
-	press_start_banner = _make_bar("PRESS  ✕  OR  OPTIONS  TO  BEGIN", 540.0, BroadcastStyle.BLUE)
-	press_start_banner.position = Vector2((1920.0 - 540.0) * 0.5, 920.0)
+	## One steady line on the cover: no plate, no pulse (motion is state only).
+	var prompt: RichTextLabel = PadGlyphs.rich(
+		"Press ✕ or OPTIONS to begin", UiTokens.LEAD, UiTokens.INK, UiTokens.body_font(600), HORIZONTAL_ALIGNMENT_CENTER
+	)
+	prompt.fit_content = false
+	prompt.position = Vector2(0.0, 930.0)
+	prompt.size = Vector2(1920.0, 48.0)
+	press_start_banner = Control.new()
+	press_start_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	press_start_banner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	UiKit.bottom_scrim(press_start_banner, 760.0, 0.88)
+	press_start_banner.add_child(prompt)
 	cover_screen.add_child(press_start_banner)
 
 
 func _build_main_menu_layer() -> void:
+	## The cover stays the picture; a desk scrim on the left carries a
+	## typographic list (Hallmark redesign 07/12/2026): rows split by
+	## hairlines, the cream plate only on the row under the D-pad.
 	main_menu_layer = Control.new()
 	main_menu_layer.name = "MainMenuLayer"
 	main_menu_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cover_screen.add_child(main_menu_layer)
-	var shade: Panel = Panel.new()
-	shade.position = Vector2(56.0, MENU_TOP - 28.0)
-	shade.size = Vector2(MENU_WIDTH + 64.0, 376.0)
-	var shade_style: StyleBoxFlat = StyleBoxFlat.new()
-	shade_style.bg_color = Color(0.06, 0.11, 0.21, 0.78)
-	shade_style.border_width_top = 4
-	shade_style.border_color = BroadcastStyle.RED  # cyan is only the focus
-	shade.add_theme_stylebox_override("panel", shade_style)
-	main_menu_layer.add_child(shade)
+	main_menu_layer.add_child(UiKit.scrim(0.55))
 	var stack: VBoxContainer = _build_menu_buttons()
-	# The box follows the list: a new menu entry grows it (operator 03/12/2026).
-	stack.resized.connect(func() -> void: shade.size.y = stack.size.y + 56.0)
-	shade.size.y = stack.get_combined_minimum_size().y + 56.0
-	var footer: BroadcastPanel = _make_bar(
-		"▲▼ LS  NAVIGATE      ✕  SELECT      ○  TITLE SCREEN      R3  NEXT TRACK",
-		900.0,
-		BroadcastStyle.BLUE
-	)
-	footer.position = Vector2(88.0, 960.0)
+	stack.position = Vector2(UiTokens.SAFE_X + 24.0, MENU_TOP)
+	var footer: RichTextLabel = UiKit.prompt_bar(MENU_PROMPTS)
+	footer.fit_content = false
+	footer.position = Vector2(UiTokens.SAFE_X + 24.0, 1080.0 - UiTokens.SAFE_Y - 48.0)
+	footer.size = Vector2(1100.0, 48.0)
 	main_menu_layer.add_child(footer)
 
 
 func _build_menu_buttons() -> VBoxContainer:
-	var stack: VBoxContainer = VBoxContainer.new()
-	stack.position = Vector2(88.0, MENU_TOP)
-	stack.add_theme_constant_override("separation", 14)
+	var stack: VBoxContainer = UiKit.menu_list(MENU_ITEMS, MENU_WIDTH)
 	main_menu_layer.add_child(stack)
-	stack.add_child(_make_bar("OPEN MAT 26  ·  MAIN MENU", MENU_WIDTH, BroadcastStyle.RED))
-	for index: int in range(MENU_ITEMS.size()):
-		var button: Button = Button.new()
-		button.text = MENU_ITEMS[index]
-		button.custom_minimum_size = Vector2(MENU_WIDTH, 54.0)
-		_style_menu_button(button)
-		button.pressed.connect(choose.bind(index))
-		stack.add_child(button)
-		buttons.append(button)
+	var rows: Array[Button] = UiKit.buttons_of(stack)
+	for index: int in range(rows.size()):
+		rows[index].pressed.connect(choose.bind(index))
+		buttons.append(rows[index])
 	return stack
 
 
 static func _style_menu_button(button: Button) -> void:
-	## Light silver blades matching the cover and career v2 palette; the focused
-	## one is solid cyan with dark text (UiFocus: red is the header bar's colour,
-	## so a red row read as a second selection).
-	button.add_theme_font_override("font", BroadcastStyle.font(true))
-	button.add_theme_font_size_override("font_size", 24)
-	UiFocus.style_list_button(button, Color(0.91, 0.92, 0.95, 0.96), Color(0.08, 0.10, 0.14), BroadcastStyle.BLUE, 0.25)
+	## Menu rows elsewhere (Options, Practice): the same look as UiKit.menu_row.
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_override("font", UiTokens.body_font(600))
+	button.add_theme_font_size_override("font_size", UiTokens.LEAD)
+	UiFocus.style_list_button(button, UiTokens.PAPER_2, UiTokens.INK, Color.TRANSPARENT, 0.0, UiTokens.SPACE_LG)
 
 
 func _build_loading_screen() -> void:
-	loading_screen = _full_backdrop(Color.BLACK, "LoadingScreen")
-	var left_logo: TextureRect = _texture_rect(OPEN_MAT_LOGO_PATH, Vector2(360.0, 160.0))
-	left_logo.position = Vector2(110.0, 72.0)
+	## The venue's photograph carries the wait; the matchup is the one head,
+	## the corners in their own colours (Hallmark redesign 07/12/2026).
+	loading_screen = Control.new()
+	loading_screen.name = "LoadingScreen"
+	loading_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(loading_screen)
+	var backdrop: Control = UiKit.backdrop(loading_screen, BroadcastStyle.BOWL_PHOTO, 0.8)
+	loading_photo = backdrop.get_child(1) as TextureRect
+	var left_logo: TextureRect = _texture_rect(OPEN_MAT_LOGO_PATH, Vector2(240.0, 108.0))
+	left_logo.position = Vector2(UiTokens.SAFE_X, UiTokens.SAFE_Y)
 	loading_screen.add_child(left_logo)
-	loading_event_logo = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(280.0, 140.0))
-	loading_event_logo.position = Vector2(1920.0 - 390.0, 82.0)
+	loading_event_logo = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(220.0, 110.0))
+	loading_event_logo.position = Vector2(UiTokens.SAFE_X, 420.0)
 	loading_screen.add_child(loading_event_logo)
-	loading_header_label = BroadcastStyle.label("", 24, Color.WHITE, true)
-	loading_header_label.size = Vector2(1040.0, 52.0)
-	loading_header_label.position = Vector2(440.0, 290.0)
-	loading_screen.add_child(loading_header_label)
-	var card: PanelContainer = _card_box(Vector2(1040.0, 310.0), Color.TRANSPARENT)
-	card.position = Vector2((1920.0 - 1040.0) * 0.5, 360.0)
-	loading_screen.add_child(card)
-	_populate_loading_card(card)
-
-
-func _populate_loading_card(card: PanelContainer) -> void:
 	var stack: VBoxContainer = VBoxContainer.new()
-	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 18)
-	card.add_child(stack)
-	loading_division = BroadcastStyle.label(
-		LocalText.division("Lightweight / 155 lbs") + "  ·  " + LocalText.message("BOWL ARENA"), 22, Color("#ff6874"), true
-	)
-	stack.add_child(loading_division)
-	loading_names_label = BroadcastStyle.label("", 38, Color.WHITE, true)
+	stack.add_theme_constant_override("separation", int(UiTokens.SPACE_LG))
+	stack.position = Vector2(UiTokens.SAFE_X, 560.0)
+	stack.size = Vector2(LOADING_BAR_WIDTH, 0.0)
+	loading_screen.add_child(stack)
+	_populate_loading_card(stack)
+
+
+func _populate_loading_card(stack: VBoxContainer) -> void:
+	loading_header_label = UiTokens.text("", UiTokens.LEAD, UiTokens.INK_2, 600)
+	stack.add_child(loading_header_label)
+	loading_names_label = UiTokens.head("", UiTokens.DISPLAY, UiTokens.INK, 700)
 	stack.add_child(loading_names_label)
+	loading_division = UiTokens.text(LocalText.division("Lightweight / 155 lbs"), UiTokens.BODY, UiTokens.INK_2)
+	stack.add_child(loading_division)
 	_refresh_matchup()
 	var track: ColorRect = ColorRect.new()
-	track.color = Color("#1d2930")
-	track.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 18.0)
-	track.size = Vector2(LOADING_BAR_WIDTH, 18.0)
+	track.color = UiTokens.RULE
+	track.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 6.0)
 	stack.add_child(track)
 	loading_bar_fill = ColorRect.new()
-	loading_bar_fill.color = Color("#00D4FF")
-	loading_bar_fill.size = Vector2(0.0, 18.0)
+	loading_bar_fill.color = UiTokens.ACCENT
+	loading_bar_fill.size = Vector2(0.0, 6.0)
 	track.add_child(loading_bar_fill)
-	loading_status_label = BroadcastStyle.label("", 18, Color.WHITE, true)
+	loading_status_label = UiTokens.text("", UiTokens.CAPTION, UiTokens.MUTED)
 	stack.add_child(loading_status_label)
-	loading_tip_label = PadGlyphs.rich("", 18, Color("#cbd7e0"), BroadcastStyle.font(false), HORIZONTAL_ALIGNMENT_CENTER)
+	loading_tip_label = PadGlyphs.rich("", UiTokens.BODY, UiTokens.INK_2, UiTokens.body_font(500))
 	loading_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	loading_tip_label.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 48.0)
+	loading_tip_label.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 60.0)
 	stack.add_child(loading_tip_label)
 
 
@@ -570,7 +559,7 @@ static func blue_corner_label() -> String:
 func _refresh_matchup() -> void:
 	var blue: String = blue_corner_label()
 	if loading_names_label != null:
-		loading_names_label.text = "%s     VS     %s" % [RED_CORNER_LABEL, blue]
+		loading_names_label.text = "%s  vs  %s" % [RED_CORNER_LABEL, blue]
 
 
 func launch_bout(selected_ruleset: String, defense_drill: bool, practice: bool = false) -> GrapplingArena:
@@ -603,43 +592,6 @@ func _full_backdrop(color: Color, node_name: String) -> Control:
 	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(rect)
 	return rect
-
-
-static func _make_bar(text: String, width: float, accent: Color, glyphs: bool = false) -> BroadcastPanel:
-	var bar: BroadcastPanel = BroadcastPanel.new()
-	bar.stripe = accent
-	bar.shade = (
-		BroadcastStyle.RED_SHADE if accent == BroadcastStyle.RED else BroadcastStyle.BLUE_SHADE
-	)
-	bar.custom_minimum_size = Vector2(width, 52.0)
-	bar.size = Vector2(width, 52.0)
-	## Bars that mention a button draw its glyph (PadGlyphs); plain titles stay Labels.
-	var label: Control
-	if glyphs or PadGlyphs.has_token(text):
-		var rich: RichTextLabel = PadGlyphs.rich(text, 22, Color.WHITE, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
-		rich.fit_content = false
-		label = rich
-	else:
-		label = BroadcastStyle.label(text, 22, Color.WHITE, true)
-	label.size = bar.size
-	bar.add_child(label)
-	return bar
-
-
-static func _card_box(min_size: Vector2, fill: Color) -> PanelContainer:
-	var box: PanelContainer = PanelContainer.new()
-	box.custom_minimum_size = min_size
-	box.size = min_size
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = fill
-	style.border_width_left = 6 if fill.a > 0 else 0
-	style.border_color = BroadcastStyle.RED
-	style.content_margin_left = 24.0
-	style.content_margin_right = 24.0
-	style.content_margin_top = 18.0
-	style.content_margin_bottom = 18.0
-	box.add_theme_stylebox_override("panel", style)
-	return box
 
 
 static func _texture_rect(path: String, min_size: Vector2) -> TextureRect:

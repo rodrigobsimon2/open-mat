@@ -28,7 +28,7 @@ const FADE_SECONDS: float = 1.2
 const CARD_HOLD_SECONDS: float = 5.5
 const CARD_SLIDE_SECONDS: float = 0.45
 const CARD_WIDTH: float = 560.0
-const CARD_HEIGHT: float = 104.0
+const CARD_HEIGHT: float = 92.0
 const CARD_MARGIN: float = 48.0
 const COMPACT_HEIGHT: float = 40.0
 ## Bottom-right, level with the main menu footer; slides up into place.
@@ -329,19 +329,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func show_now_playing(row: Dictionary) -> void:
 	card_title.text = title_text(row, card_compact)
-	var details: PackedStringArray = []
-	for key: String in ["style", "year"]:
-		if not String(row[key]).is_empty():
-			details.append(String(row[key]).to_upper())
-	details.append("R3  NEXT TRACK")
-	PadGlyphs.set_text(card_detail, "  ·  ".join(details))
+	PadGlyphs.set_text(card_detail, detail_text(row))
 	_card_time = 0.0
 
 
+static func detail_text(row: Dictionary) -> String:
+	## "Brazilian rap, 2000      R3 Próxima faixa" (no dot-joined meta).
+	var details: PackedStringArray = []
+	for key: String in ["style", "year"]:
+		if not String(row[key]).is_empty():
+			details.append(String(row[key]))
+	var skip: String = UiKit.prompt_text([["R3", "Next track"]])
+	return skip if details.is_empty() else "%s      %s" % [", ".join(details), skip]
+
+
 static func title_text(row: Dictionary, compact: bool) -> String:
-	## "TITLE — ARTIST"; the one-line card carries the note the tag has otherwise.
-	var text: String = "%s — %s" % [String(row["title"]).to_upper(), String(row["artist"]).to_upper()]
-	return "♪  " + text if compact else text
+	## "♪  Title — Artist" in the track's own case (Hallmark redesign 07/12/2026).
+	return "♪  %s — %s" % [String(row["title"]), String(row["artist"])]
 
 
 func dock_card(origin: Vector2, width: float) -> void:
@@ -350,6 +354,13 @@ func dock_card(origin: Vector2, width: float) -> void:
 	card_compact = true
 	card_origin = origin
 	_layout_card(width)
+
+
+func set_covered(covered: bool) -> void:
+	## A career modal is open: the docked card would sit over its title, so the
+	## whole card layer steps aside until the last modal closes.
+	if card_layer != null:
+		card_layer.visible = not covered
 
 
 func undock_card() -> void:
@@ -362,16 +373,12 @@ func undock_card() -> void:
 func _layout_card(width: float) -> void:
 	if card == null:
 		return
-	var tag: Control = card.get_node("Tag") as Control
-	var body: ColorRect = card.get_node("Body") as ColorRect
-	tag.visible = not card_compact
+	var body: Panel = card.get_node("Body") as Panel
 	card_detail.visible = not card_compact
-	body.position.y = 0.0 if card_compact else 38.0
-	body.size = Vector2(width, COMPACT_HEIGHT if card_compact else CARD_HEIGHT - 38.0)
-	(body.get_node("Stripe") as ColorRect).size.y = body.size.y
-	card_title.size = Vector2(width - 36.0, body.size.y if card_compact else 32.0)
-	card_title.position.y = 0.0 if card_compact else 4.0
-	card_title.add_theme_font_size_override("font_size", 18 if card_compact else 22)
+	body.size = Vector2(width, COMPACT_HEIGHT if card_compact else CARD_HEIGHT)
+	card_title.size = Vector2(width - 40.0, body.size.y if card_compact else 36.0)
+	card_title.position.y = 0.0 if card_compact else 12.0
+	card_title.add_theme_font_size_override("font_size", UiTokens.CAPTION if card_compact else UiTokens.BODY)
 	card.position = card_origin
 	if not current.is_empty():
 		card_title.text = title_text(current, card_compact)
@@ -389,8 +396,8 @@ func _animate_card(delta: float) -> void:
 	var t_out: float = clampf((total - _card_time) / CARD_SLIDE_SECONDS, 0.0, 1.0)
 	var shown: float = smoothstep(0.0, 1.0, minf(t_in, t_out))
 	card.visible = true
-	card.modulate.a = shown
-	card.position = card_origin + Vector2(0.0, (1.0 - shown) * (0.0 if card_compact else CARD_SLIDE_PX))
+	card.modulate.a = 1.0 if UiTokens.reduce_motion() else shown
+	card.position = card_origin
 	if _card_time >= total:
 		_card_time = -1.0
 
@@ -407,36 +414,21 @@ func _build_card() -> void:
 	card.position = Vector2(1920.0 - CARD_MARGIN - CARD_WIDTH, CARD_TOP)
 	card.visible = false
 	card_layer.add_child(card)
-	var tag: BroadcastPanel = BroadcastPanel.new()
-	tag.name = "Tag"
-	tag.stripe = BroadcastStyle.RED
-	tag.shade = BroadcastStyle.RED_SHADE
-	tag.size = Vector2(220.0, 34.0)
-	card.add_child(tag)
-	var tag_label: Label = BroadcastStyle.label("♪  NOW PLAYING", 18, Color.WHITE, true)
-	tag_label.size = tag.size
-	tag.add_child(tag_label)
-	var body: ColorRect = ColorRect.new()
+	var body: Panel = Panel.new()
 	body.name = "Body"
-	body.color = BroadcastStyle.PANEL
-	body.position = Vector2(0.0, 38.0)
-	body.size = Vector2(CARD_WIDTH, CARD_HEIGHT - 38.0)
+	body.size = Vector2(CARD_WIDTH, CARD_HEIGHT)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_theme_stylebox_override("panel", UiTokens.box(Color(UiTokens.PAPER_2, 0.94), UiTokens.RULE, UiTokens.RULE_WIDTH))
 	card.add_child(body)
-	var stripe: ColorRect = ColorRect.new()
-	stripe.name = "Stripe"
-	stripe.color = BroadcastStyle.BLUE
-	stripe.size = Vector2(6.0, body.size.y)
-	body.add_child(stripe)
-	card_title = BroadcastStyle.label("", 22, Color.WHITE, true)
-	card_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card_title = UiTokens.text("", UiTokens.BODY, UiTokens.INK, 600)
+	card_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	card_title.clip_text = true
 	card_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	card_title.position = Vector2(22.0, 4.0)
-	card_title.size = Vector2(CARD_WIDTH - 36.0, 32.0)
+	card_title.position = Vector2(20.0, 12.0)
+	card_title.size = Vector2(CARD_WIDTH - 40.0, 36.0)
 	body.add_child(card_title)
-	card_detail = PadGlyphs.rich("", 15, Color(0.76, 0.78, 0.84), BroadcastStyle.font(false))
+	card_detail = PadGlyphs.rich("", UiTokens.CAPTION, UiTokens.INK_2, UiTokens.body_font(500))
 	card_detail.fit_content = false
-	card_detail.position = Vector2(22.0, 34.0)
-	card_detail.size = Vector2(CARD_WIDTH - 36.0, 26.0)
+	card_detail.position = Vector2(20.0, 52.0)
+	card_detail.size = Vector2(CARD_WIDTH - 40.0, 30.0)
 	body.add_child(card_detail)

@@ -102,30 +102,30 @@ static func level_text(signed: Dictionary) -> String:
 	var current: int = clampi(int(signed.get("level", 1)), 1, MAX_LEVEL)
 	if current >= MAX_LEVEL:
 		return "LVL %d · MAX" % current
-	return "LVL %d · %d/%d CLEAN MONTHS TO LVL %d" % [current, int(signed.get("clean_months", 0)), LEVEL_UP_MONTHS, current + 1]
+	return LocalText.message("LVL %d · %d/%d CLEAN MONTHS TO LVL %d") % [current, int(signed.get("clean_months", 0)), LEVEL_UP_MONTHS, current + 1]
 
 
 static func duty_text(entry: Dictionary) -> String:
 	var kinds: PackedStringArray = []
 	for kind: String in calls(entry):
-		kinds.append(CALL_NAMES[kind])
+		kinds.append(LocalText.message(CALL_NAMES[kind]))
 	var count: int = kinds.size()
-	return "%d CALL%s / MONTH: %s" % [count, "" if count == 1 else "S", " · ".join(kinds)]
+	return LocalText.message("%d CALL / MONTH: %s" if count == 1 else "%d CALLS / MONTH: %s") % [count, " · ".join(kinds)]
 
 
 static func bonus_text(entry: Dictionary) -> String:
 	## What the deal pays besides the monthly fee (or the Tier 1 perk).
 	var terms: Dictionary = tier_terms(entry)
 	if entry.has("perk"):
-		return str(entry["perk"])
+		return LocalText.message(str(entry["perk"]))
 	var parts: PackedStringArray = [
-		"%s / WIN" % CareerStyle.money(int(terms["win"])),
-		"%s / PODIUM" % CareerStyle.money(int(terms["podium"])),
+		LocalText.message("%s / WIN") % CareerStyle.money(int(terms["win"])),
+		LocalText.message("%s / PODIUM") % CareerStyle.money(int(terms["podium"])),
 	]
 	if int(terms["hype_month"]) > 0:
-		parts.append("+%d HYPE / MONTH" % int(terms["hype_month"]))
+		parts.append(LocalText.message("+%d HYPE / MONTH") % int(terms["hype_month"]))
 	if entry.has("goal"):
-		parts.append("%d %s: +1 MONTH ONCE" % [int(entry["goal_target"]), str(entry["goal"]).to_upper()])
+		parts.append(LocalText.message("%d %s: +1 MONTH ONCE") % [int(entry["goal_target"]), LocalText.message(str(entry["goal"]).to_upper())])
 	return " · ".join(parts)
 
 
@@ -190,12 +190,12 @@ static func sign(state: CareerState, entry: Dictionary, monthly: int, start_leve
 static func offer_rows(entry: Dictionary, monthly: int) -> Array[PackedStringArray]:
 	## [caption, value] lines of a sponsor offer (CareerDecisionModal).
 	var rows: Array[PackedStringArray] = [
-		PackedStringArray(["TIER", str(tier_terms(entry)["name"])]),
-		PackedStringArray(["PAYS", "BARTER" if monthly == 0 else "%s / MONTH" % CareerStyle.money(monthly)]),
+		PackedStringArray(["TIER", LocalText.message(str(tier_terms(entry)["name"]))]),
+		PackedStringArray(["PAYS", LocalText.message("BARTER") if monthly == 0 else LocalText.message("%s / MONTH") % CareerStyle.money(monthly)]),
 		PackedStringArray(["BONUSES", bonus_text(entry).to_upper()]),
 		PackedStringArray(["DUTIES", duty_text(entry) + " · " + _call_fees(entry)]),
-		PackedStringArray(["EXCLUSIVE", "NO OTHER %s BRAND WHILE SIGNED" % " / ".join(niches(entry))]),
-		PackedStringArray(["TERM", "%d MONTHS · DECLINE OR MISS A CALL: STRIKE + HALF PAY · %d STRIKES: DROPPED" % [term_months(entry), STRIKES_TO_DROP]]),
+		PackedStringArray(["EXCLUSIVE", LocalText.message("NO OTHER %s BRAND WHILE SIGNED") % " / ".join(Array(niches(entry)).map(LocalText.message))]),
+		PackedStringArray(["TERM", LocalText.message("%d MONTHS · DECLINE OR MISS A CALL: STRIKE + HALF PAY · %d STRIKES: DROPPED") % [term_months(entry), STRIKES_TO_DROP]]),
 	]
 	return rows
 

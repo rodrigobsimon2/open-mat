@@ -17,16 +17,18 @@ const BAR_WIDTH: float = 46.0
 const NUMBER_TOP: float = 6.0
 const BARS_TOP: float = 64.0
 const BARS_HEIGHT: float = 290.0
-const LEVEL: Color = Color(1.0, 0.80, 0.30)
-const GAIN: Color = Color("#84e5a3")
-const LOSS: Color = Color("#ff6f5e")
-const PENDING: Color = Color("#5ad1ff")
-const ROOM: Color = Color(1, 1, 1, 0.34)
-const EMPTY: Color = Color(1, 1, 1, 0.07)
-const MUTED: Color = Color(0.70, 0.72, 0.78)
-const BACKDROP: Color = Color(0.03, 0.03, 0.045, 0.80)
+## Hallmark redesign (07/12/2026): desk tokens; the cream scorecard marks
+## the chosen column and the points not confirmed yet.
+const LEVEL: Color = UiTokens.INK_2
+const GAIN: Color = UiTokens.SUCCESS
+const LOSS: Color = UiTokens.ERROR
+const PENDING: Color = UiTokens.ACCENT
+const ROOM: Color = Color(UiTokens.INK, 0.24)
+const EMPTY: Color = Color(UiTokens.INK, 0.06)
+const MUTED: Color = UiTokens.MUTED
+const BACKDROP: Color = Color(UiTokens.PAPER_2, 0.92)
 const GAP_PX: float = 3.0
-const GAP_COLOR: Color = Color(0.03, 0.03, 0.045)
+const GAP_COLOR: Color = UiTokens.PAPER_2
 const GROUP_NAMES: Dictionary = {
 	"physical": "PHYSICAL", "clinch": "CLINCH", "takedown": "TAKEDOWN",
 	"top": "GROUND TOP", "bottom": "GROUND BOTTOM", "submission": "SUBMISSION",
@@ -101,7 +103,8 @@ func value_y(value: float) -> float:
 
 
 func _draw() -> void:
-	var font: Font = BroadcastStyle.font(true)
+	var font: Font = UiTokens.display_font(700)
+	var body: Font = UiTokens.body_font(600)
 	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
 	var centers: Dictionary = column_centers()
 	var step: float = BARS_HEIGHT / SEGMENTS
@@ -110,12 +113,12 @@ func _draw() -> void:
 		var x: float = centers[key]
 		var rating: int = int(ratings.get(key, 0))
 		var change: int = rating - int(neutral.get(key, rating))
-		var number_color: Color = LEVEL if change == 0 else (GAIN if change > 0 else LOSS)
+		var number_color: Color = UiTokens.INK if change == 0 else (GAIN if change > 0 else LOSS)
 		var held_points: int = int(pending.get(key, 0))
 		if held_points > 0:
 			number_color = PENDING
 		_centered(font, "%d" % rating, Vector2(x - 14.0, NUMBER_TOP + 24.0), 26, number_color)
-		_centered(font, "/ %d" % int(caps.get(key, 0)), Vector2(x + 20.0, NUMBER_TOP + 24.0), 18, Color.WHITE)
+		_centered(font, "/ %d" % int(caps.get(key, 0)), Vector2(x + 20.0, NUMBER_TOP + 24.0), 18, UiTokens.MUTED)
 		if change != 0:
 			_centered(font, "%+d" % change, Vector2(x, NUMBER_TOP + 48.0), 16, number_color)
 		var left: float = x - BAR_WIDTH * 0.5
@@ -134,9 +137,9 @@ func _draw() -> void:
 		if held_points > 0:
 			_frame_pending(left, held, rating)
 		var cap_y: float = value_y(cap)
-		draw_line(Vector2(x - BAR_WIDTH * 0.5 - 6.0, cap_y), Vector2(x + BAR_WIDTH * 0.5 + 6.0, cap_y), Color.WHITE, 3.0)
+		draw_line(Vector2(x - BAR_WIDTH * 0.5 - 6.0, cap_y), Vector2(x + BAR_WIDTH * 0.5 + 6.0, cap_y), UiTokens.INK, 2.0)
 		var chosen: bool = key == selected
-		_centered(font, column_label(key), Vector2(x, bottom + 26.0), 15, UiFocus.COLOR if chosen else Color.WHITE)
+		_centered(body, LocalText.label(column_label(key)), Vector2(x, bottom + 26.0), 15, UiFocus.COLOR if chosen else UiTokens.INK)
 		if chosen:
 			var half: float = column_width() * 0.5 - 2.0
 			draw_rect(Rect2(x - half, 2.0, half * 2.0, bottom + 34.0), UiFocus.COLOR, false, 3.0)
@@ -145,8 +148,8 @@ func _draw() -> void:
 		var keys: PackedStringArray = group[1]
 		var left: float = float(centers[keys[0]]) - width * 0.5 + 6.0
 		var right: float = float(centers[keys[keys.size() - 1]]) + width * 0.5 - 6.0
-		draw_rect(Rect2(left, bottom + 40.0, right - left, 4.0), BroadcastStyle.RED)
-		_centered(font, String(GROUP_NAMES[group[0]]), Vector2((left + right) * 0.5, bottom + 68.0), 17, MUTED)
+		draw_rect(Rect2(left, bottom + 40.0, right - left, 1.0), UiTokens.RULE)
+		_centered(body, LocalText.label(String(GROUP_NAMES[group[0]])), Vector2((left + right) * 0.5, bottom + 66.0), 17, MUTED)
 
 
 func _frame_pending(left: float, from_point: int, to_point: int) -> void:

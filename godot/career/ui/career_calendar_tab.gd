@@ -28,13 +28,13 @@ const MONTHS: PackedStringArray = [
 ]
 const PANEL_FROM: Color = Color("#1C2029")
 const PANEL_TO: Color = Color("#12151C")
-const CAMP_FILL: Color = Color("#272D39")
-const REST_FILL: Color = Color("#123A2E")
+const CAMP_FILL: Color = UiTokens.PAPER_3
+const REST_FILL: Color = Color("#1d3a2c")  # rest days: a green-tinted desk (SUCCESS caption)
 const EVENT_FILL: Color = Color("#EEF0F4")
 const SPONSOR_FILL: Color = Color("#EBDDFA")
 const EVENT_STRIP: float = 7.0
-const INSPECTOR_FILL: Color = Color("#171B23")
-const WEEK_FRAME: Color = Color(1, 1, 1, 0.9)
+const INSPECTOR_FILL: Color = UiTokens.PAPER_2
+const WEEK_FRAME: Color = Color(UiTokens.INK, 0.9)
 
 var view_year: int = 0
 var view_month: int = 0
@@ -163,14 +163,14 @@ func _grid(rect: Rect2) -> void:
 	var panel: Control = CareerFifa.panel(rect.size, PANEL_FROM)
 	CareerFifa.place(self, panel, rect.position)
 	CareerFifa.gradient(panel, Rect2(Vector2.ZERO, rect.size), PANEL_FROM, PANEL_TO, 135.0)
-	month_label = CareerFifa.title("%s %d" % [LocalText.message(MONTHS[view_month - 1]), view_year], 46, Color.WHITE)
+	month_label = CareerFifa.title("%s %d" % [LocalText.message(MONTHS[view_month - 1]), view_year], 46, UiTokens.INK)
 	CareerFifa.place(panel, month_label, Vector2(24.0, 16.0))
 	_legend(panel, rect)
 	var cell_width: float = (rect.size.x - 48.0 - CareerFifa.GAP * (COLUMNS - 1)) / COLUMNS
 	var top: float = 104.0
 	var cell_height: float = (rect.size.y - top - 20.0 - CareerFifa.GAP * (WEEKS - 1)) / WEEKS
 	for column: int in range(COLUMNS):
-		CareerFifa.place(panel, CareerFifa.title(WEEKDAYS[column], 17, Color(1, 1, 1, 0.7), 700), Vector2(24.0 + column * (cell_width + CareerFifa.GAP), top - 26.0))
+		CareerFifa.place(panel, CareerFifa.title(WEEKDAYS[column], 17, Color(UiTokens.INK, 0.7), 700), Vector2(24.0 + column * (cell_width + CareerFifa.GAP), top - 26.0))
 	for day: int in range(1, COLUMNS * WEEKS + 1):
 		var at: Vector2 = Vector2(24.0 + ((day - 1) % COLUMNS) * (cell_width + CareerFifa.GAP), top + ((day - 1) / COLUMNS) * (cell_height + CareerFifa.GAP))
 		day_buttons.append(_cell(panel, day, Rect2(at, Vector2(cell_width, cell_height))))
@@ -185,7 +185,7 @@ func _mark_today(panel: Control, top: float, cell_width: float, cell_height: flo
 	var text: String = LocalText.message("THIS WEEK · W%d") % state.week
 	if not viewing_today():
 		text = LocalText.message("TODAY · W%d %s") % [state.week, LocalText.message(CareerCalendar.month_name(state.month))]
-	today_tag = CareerFifa.tag(text, CareerFifa.WHITE, CareerFifa.GRAPHITE, 18)
+	today_tag = CareerFifa.tag(text, UiTokens.PAPER_3, UiTokens.INK, 18)
 	var title_width: float = month_label.get_minimum_size().x
 	CareerFifa.place(panel, today_tag, Vector2(24.0 + title_width + 18.0, 30.0))
 	week_frame = null
@@ -210,7 +210,7 @@ func _legend(panel: Control, rect: Rect2) -> void:
 		swatch.custom_minimum_size = Vector2(16.0, 16.0)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		legend.add_child(swatch)
-		legend.add_child(CareerFifa.title(LocalText.message(str(pair[1])), 18, Color.WHITE, 700))
+		legend.add_child(CareerFifa.title(LocalText.message(str(pair[1])), 18, UiTokens.INK, 700))
 	panel.add_child(legend)
 	legend.position = Vector2(rect.size.x - legend.get_combined_minimum_size().x - 24.0, 28.0)
 
@@ -221,7 +221,7 @@ func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	var booked_day: bool = event != null or not sponsor.is_empty()
 	var recovery: bool = _recovery_day(day)
 	var fill: Color = (EVENT_FILL if event != null else SPONSOR_FILL) if booked_day else (REST_FILL if recovery else CAMP_FILL)
-	var ink: Color = CareerFifa.GRAPHITE if booked_day else Color.WHITE
+	var ink: Color = UiTokens.ACCENT_INK if booked_day else UiTokens.INK  # booked days sit on a light plate (logos)
 	var caption_ink: Color = ink if booked_day else (CareerFifa.NEON if recovery else CareerFifa.MUTED_LIGHT)
 	var button: Button = CareerFifa.tile(rect.size, fill)
 	CareerFifa.place(panel, button, rect.position, rect.size)
@@ -235,7 +235,7 @@ func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	CareerFifa.place(button, label, Vector2(10.0, caption_y), Vector2(rect.size.x - 16.0, 20.0))
 	var registered: bool = event != null and hub.session.state.registrations.has(event.id)
 	if registered or sponsor.get("status") == "COMPLETED":
-		CareerFifa.place(button, CareerFifa.tag("✓", CareerFifa.GRAPHITE, Color.WHITE, 14), Vector2(rect.size.x - 30.0, 8.0))
+		CareerFifa.place(button, CareerFifa.tag("✓", UiTokens.PAPER, UiTokens.INK, 14), Vector2(rect.size.x - 30.0, 8.0))
 	button.focus_entered.connect(show_day.bind(day))
 	button.pressed.connect(_on_day_pressed.bind(day))
 	if event != null:
@@ -253,7 +253,7 @@ func _cell_booking(button: Button, cell: Vector2, event: CareerCalendar.CareerEv
 		strip.color = CareerCatalog.ORGS.get(event.org, {}).get("color", CareerFifa.GRAPHITE)
 	else:
 		mark = CareerStyle.sponsor_mark(str(sponsor["sponsor"]), mark_size)
-		strip.color = Color("#7B4DA9")
+		strip.color = UiTokens.INK_2  # sponsor duty: neutral rule, red/blue are the corners
 	CareerFifa.place(button, mark, Vector2(12.0, 44.0), mark_size)
 	CareerFifa.place(button, strip, Vector2(0.0, cell.y - EVENT_STRIP), Vector2(cell.x, EVENT_STRIP))
 	return event_line(event) if event != null else str(CareerSponsorship.CALLS[sponsor["call"]]["title"])
@@ -262,8 +262,8 @@ func _cell_booking(button: Button, cell: Vector2, event: CareerCalendar.CareerEv
 static func event_line(event: CareerCalendar.CareerEvent) -> String:
 	## Short caption of an event cell, with the city if needed.
 	var name: String = event.name.replace("INTERNATIONAL ", "").replace("IBJJF ", "")
-	var city: String = event.city.to_upper()
-	return name if city in name else "%s · %s" % [name, city]
+	var city: String = event.city
+	return name if city.to_upper() in name.to_upper() else "%s · %s" % [name, city]
 
 
 func _link_grid() -> void:
@@ -320,14 +320,14 @@ func show_day(day: int) -> void:
 
 
 func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float) -> void:
-	CareerFifa.place(_inspector, CareerFifa.tag("%s · %s" % [event.org, CareerCentralTab.event_tier(event)], CareerFifa.WHITE, CareerFifa.GRAPHITE, 18), Vector2(14.0, 14.0))
+	CareerFifa.place(_inspector, CareerFifa.tag("%s · %s" % [event.org, CareerCentralTab.event_tier(event)], UiTokens.PAPER_3, UiTokens.INK, 18), Vector2(14.0, 14.0))
 	var mark_size: Vector2 = Vector2(150.0, 90.0)
 	CareerFifa.place(_inspector, CareerStyle.org_mark(event.org, mark_size), Vector2(width - mark_size.x - 16.0, hero - mark_size.y - 14.0), mark_size)
-	var name: Label = CareerFifa.title(event.name, 34, Color.WHITE)
+	var name: Label = CareerFifa.title(LocalText.proper(event.name), 34, UiTokens.INK)
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CareerFifa.place(_inspector, name, Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 0.0))
 	var stream: String = str(CareerCatalog.STREAMS.get(event.stream, {}).get("name", event.stream))
-	CareerFifa.place(_inspector, CareerFifa.body(LocalText.message("Broadcast: %s · %s") % [stream, event.city], 15, CareerFifa.CYAN, 700), Vector2(24.0, hero + 78.0))
+	CareerFifa.place(_inspector, CareerFifa.body(LocalText.message("Broadcast: %s · %s") % [stream, event.city], 15, UiTokens.INK_2, 700), Vector2(24.0, hero + 78.0))
 	var reason: String = hub.session.register_block_reason(event)
 	var rows: Array = [
 		["DIVISION", LocalText.division(event.division(hub.session.profile))],
@@ -353,10 +353,10 @@ func _inspect_sponsor(call: Dictionary, width: float, hero: float) -> void:
 	var mark_size: Vector2 = Vector2(150.0, 76.0)
 	var mark: Control = CareerStyle.sponsor_mark(str(call["sponsor"]), mark_size)
 	CareerFifa.place(_inspector, mark, Vector2(width - mark_size.x - 16.0, hero - mark_size.y - 14.0), mark_size)
-	var title: Label = CareerFifa.title(CareerSponsorship.call_title(call), 34, Color.WHITE)
+	var title: Label = CareerFifa.title(CareerSponsorship.call_title(call), 34, UiTokens.INK)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CareerFifa.place(_inspector, title, Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 0.0))
-	var details: Label = CareerFifa.wrap(CareerSponsorship.call_description(call), 17, Color.WHITE, width - 48.0)
+	var details: Label = CareerFifa.wrap(CareerSponsorship.call_description(call), 17, UiTokens.INK, width - 48.0)
 	CareerFifa.place(_inspector, details, Vector2(24.0, hero + 84.0))
 	var kind: String = str(call["call"])
 	_rows([
@@ -377,9 +377,9 @@ func _money_line(event: CareerCalendar.CareerEvent) -> String:
 
 func _inspect_day(day: int, width: float, hero: float) -> void:
 	var rest: bool = _recovery_day(day)
-	CareerFifa.place(_inspector, CareerFifa.tag("REST DAY" if rest else "CAMP DAY", CareerFifa.NEON if rest else CareerFifa.WHITE, CareerFifa.GRAPHITE, 18), Vector2(14.0, 14.0))
+	CareerFifa.place(_inspector, CareerFifa.tag("REST DAY" if rest else "CAMP DAY", UiTokens.SUCCESS if rest else UiTokens.PAPER_3, UiTokens.INK, 18), Vector2(14.0, 14.0))
 	var weekday: String = WEEKDAYS[(day - 1) % COLUMNS]
-	CareerFifa.place(_inspector, CareerFifa.title("%s %d %s" % [LocalText.message(weekday), day, LocalText.message(MONTHS[view_month - 1])], 40, Color.WHITE), Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 46.0))
+	CareerFifa.place(_inspector, CareerFifa.title("%s %d %s" % [LocalText.message(weekday), day, LocalText.message(MONTHS[view_month - 1])], 40, UiTokens.INK), Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 46.0))
 	var state: CareerState = hub.session.state
 	var week: int = (day - 1) / COLUMNS + 1
 	var rows: Array = [["WEEK", "W%d · %s %d" % [week, LocalText.message(CareerCalendar.month_name(view_month)), view_year]]]
@@ -403,7 +403,7 @@ func _rows(rows: Array, width: float, top: float) -> void:
 		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(key)
-		var value: Label = CareerFifa.title(LocalText.message(str(pair[1])), 19, Color.WHITE, 700)
+		var value: Label = CareerFifa.title(LocalText.message(str(pair[1])), 19, UiTokens.INK, 700)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -411,7 +411,7 @@ func _rows(rows: Array, width: float, top: float) -> void:
 		line.add_child(value)
 		stack.add_child(line)
 		var rule: ColorRect = ColorRect.new()
-		rule.color = Color(1, 1, 1, 0.12)
+		rule.color = Color(UiTokens.INK, 0.12)
 		rule.custom_minimum_size = Vector2(width - 48.0, 1.0)
 		stack.add_child(rule)
 	CareerFifa.place(_inspector, stack, Vector2(24.0, top))
@@ -422,8 +422,8 @@ func _call(text: String, width: float, enabled: bool) -> void:
 	## (a cyan bar here read as a second cursor next to the focused cell).
 	register_button = CareerFifa.tile(Vector2(width - 48.0, 58.0), CareerFifa.NAVY if enabled else CareerFifa.OVR_GREY)
 	register_button.focus_mode = Control.FOCUS_NONE
-	register_button.add_theme_stylebox_override("normal", CareerFifa.flat(CareerFifa.NAVY if enabled else CareerFifa.OVR_GREY, Color(1, 1, 1, 0.55) if enabled else Color.TRANSPARENT, 2 if enabled else 0))
-	var caption: RichTextLabel = CareerFifa.glyph_text(("✕ " if enabled else "") + LocalText.message(text), 24, Color.WHITE, 800)
+	register_button.add_theme_stylebox_override("normal", CareerFifa.flat(CareerFifa.NAVY if enabled else CareerFifa.OVR_GREY, Color(UiTokens.INK, 0.55) if enabled else Color.TRANSPARENT, 2 if enabled else 0))
+	var caption: RichTextLabel = CareerFifa.glyph_text(("✕ " if enabled else "") + LocalText.message(text), 24, UiTokens.INK, 800)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.fit_content = false
 	CareerFifa.place(register_button, caption, Vector2.ZERO, Vector2(width - 48.0, 58.0))

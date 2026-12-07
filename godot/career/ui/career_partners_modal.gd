@@ -21,13 +21,13 @@ static func create(owner_hub: CareerHub) -> CareerPartnersModal:
 func build() -> void:
 	var state: CareerState = hub.session.state
 	var count: String = LocalText.message("YOUR DEALS   ·   %d / %d") % [state.sponsors.size(), CareerSponsorship.MAX_DEALS]
-	body.add_child(CareerFifa.title(count, 22, CareerFifa.CYAN, 700))
+	body.add_child(CareerFifa.title(count, 22, UiTokens.INK_2, 700))
 	if state.sponsors.is_empty():
 		body.add_child(CareerFifa.title("NO SPONSORS YET", 26, CareerFifa.MUTED_LIGHT))
 		body.add_child(CareerFifa.body("Offers arrive in the Office inbox as your hype grows.", 19, CareerFifa.MUTED_LIGHT))
 	for sponsor_id: String in sorted_deals(state):
 		body.add_child(_deal_row(state.sponsors[sponsor_id], CareerCatalog.sponsor(sponsor_id)))
-	body.add_child(CareerFifa.title(_royalties_text(state), 20, Color.WHITE))
+	body.add_child(CareerFifa.title(_royalties_text(state), 20, UiTokens.INK))
 	body.add_child(CareerFifa.pad_prompt(["○ BACK"], 17))
 
 
@@ -46,7 +46,7 @@ func _deal_row(signed: Dictionary, entry: Dictionary) -> Control:
 	row.add_child(terms)
 	var head: HBoxContainer = CareerFifa.row(14)
 	terms.add_child(head)
-	head.add_child(CareerFifa.title(str(entry["name"]), 24, Color.WHITE))
+	head.add_child(CareerFifa.title(str(entry["name"]), 24, UiTokens.INK))
 	var tier: int = int(entry["tier"])
 	head.add_child(CareerFifa.title(str(CareerSponsorship.TIERS[tier]["name"]), 20, TIER_COLORS[tier]))
 	terms.add_child(CareerFifa.body(deal_terms(entry, signed), 18, CareerFifa.MUTED_LIGHT))
@@ -59,7 +59,7 @@ func _deal_row(signed: Dictionary, entry: Dictionary) -> Control:
 static func deal_terms(entry: Dictionary, signed: Dictionary) -> String:
 	## "PAYS $700 / MONTH · $150 / WIN · ... GOAL 1/2" or the Tier 1 perk.
 	if entry.has("perk"):
-		return LocalText.message("BARTER: %s   ·   %s") % [str(entry["perk"]).to_upper(), CareerSponsorship.duty_text(entry)]
+		return LocalText.message("BARTER: %s   ·   %s") % [LocalText.message(str(entry["perk"])), CareerSponsorship.duty_text(entry)]
 	var monthly: String = CareerStyle.money(int(signed.get("monthly", entry["monthly"])))
 	var goal: String = LocalText.message("   GOAL %d/%d") % [int(signed.get("progress", 0)), int(entry["goal_target"])]
 	return LocalText.message("PAYS %s / MONTH · %s%s") % [monthly, CareerSponsorship.bonus_text(entry), goal]
@@ -90,8 +90,8 @@ static func exclusive_text(entry: Dictionary) -> String:
 	var rivals: PackedStringArray = CareerSponsorship.rivals(entry)
 	var niche: String = " / ".join(CareerSponsorship.niches(entry))
 	if rivals.is_empty():
-		return LocalText.message("EXCLUSIVE %s: NO RIVAL BRAND IN THE GAME") % niche
-	return LocalText.message("EXCLUSIVE %s: NO %s") % [niche, ", ".join(rivals).to_upper()]
+		return LocalText.label("EXCLUSIVE %s: NO RIVAL BRAND IN THE GAME") % LocalText.message(niche)
+	return LocalText.label("EXCLUSIVE %s: NO %s") % [LocalText.message(niche), ", ".join(rivals)]
 
 
 static func _royalties_text(state: CareerState) -> String:

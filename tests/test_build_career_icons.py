@@ -51,6 +51,15 @@ class BuildCareerIconsTest(unittest.TestCase):
         self.assertTrue(body.endswith("<circle/>"))
         self.assertIn("<svg", build_career_icons.document(body))
 
+    def test_desk_tile_inks_the_glyph_and_sponsors_keep_their_plate(self) -> None:
+        desk = build_career_icons.tile("#123456", '<circle fill="#fff"/>')
+        self.assertIn(build_career_icons.DESK, desk)
+        self.assertIn(f'fill="{build_career_icons.INK}"', desk)
+        self.assertNotIn('rx=', desk.split("<circle")[0])
+        plate = build_career_icons.tile("#123456", '<circle fill="#fff"/>', desk=False)
+        self.assertNotIn(build_career_icons.DESK, plate)
+        self.assertIn('fill="#fff"', plate)
+
     def test_main_prints_written_paths(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(build_career_icons.main(["tool", folder]), 0)

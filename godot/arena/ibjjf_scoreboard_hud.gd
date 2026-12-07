@@ -35,7 +35,7 @@ const PILL_HEIGHT: float = 30.0
 const CALL_SECONDS: float = 2.6
 const ROYAL_BLUE: Color = BroadcastStyle.EDGE_BLUE
 const GOLD: Color = Color("#443820")
-const PEN_RED: Color = Color("#592e31")
+const PEN_RED: Color = Color("#4a2629")  # penalty plate; CORNER_RED text on it reads 5.0:1
 const GOLD_INK: Color = Color("#ffe0a0")
 const STREAM_LOGOS: Dictionary = {
 	"flograppling": "res://assets/career/media/flograppling.png",

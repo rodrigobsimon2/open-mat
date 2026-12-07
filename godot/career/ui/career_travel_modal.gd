@@ -22,8 +22,8 @@ static func create(owner_hub: CareerHub, target: CareerCalendar.CareerEvent) -> 
 
 
 func build() -> void:
-	body.add_child(CareerFifa.text(LocalText.message("%s · %s · ENTRY %s") % [event.name, event.city.to_upper(), CareerStyle.money(event.fee)], 20, CareerStyle.TEXT, true))
-	body.add_child(CareerFifa.text(LocalText.message("GYM BASE · %s") % str(hub.session.state.gym()["city"]).to_upper(), 18, CareerStyle.MUTED, true))
+	body.add_child(CareerFifa.text(LocalText.message("%s · %s · ENTRY %s") % [event.name, event.city, CareerStyle.money(event.fee)], 20, CareerStyle.TEXT, true))
+	body.add_child(CareerFifa.text(LocalText.message("GYM BASE · %s") % str(hub.session.state.gym()["city"]), 18, CareerStyle.MUTED, true))
 	body.add_child(CareerFifa.text(wear_line(), 18, CareerStyle.AMBER, true))
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:

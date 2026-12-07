@@ -1,0 +1,33 @@
+[
+ {
+  "shape": "app-screens",
+  "theme": "custom: mesa de arbitragem",
+  "axes": {
+   "tone": "utilitarian",
+   "genre": "modern-minimal"
+  },
+  "hero": "menu column on venue photo",
+  "nav": "tabs L1/R1",
+  "footer": "DualSense prompt bar",
+  "imagery": "venue and academy photos under desk scrim",
+  "photos": [],
+  "entry": "godot/arena/ui_tokens.gd",
+  "fingerprint": "desk-cream-focus",
+  "sections": [
+   "title",
+   "options",
+   "showcase",
+   "caf",
+   "career hub",
+   "modals",
+   "fight day",
+   "pause",
+   "practice"
+  ],
+  "signature": "cream scorecard focus on graphite desk",
+  "waived": [],
+  "prompt": "redesign godot/ menus and career screens, new icons, background images",
+  "date": "2026-12-07",
+  "mode": "build"
+ }
+]
