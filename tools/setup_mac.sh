@@ -8,7 +8,8 @@
 #    downloads it into ~/Applications only when none is found, checking the
 #    official SHA-512.
 # 3. Puts a `godot` command in ~/.local/bin (./tools/test expects it).
-# 4. Imports the project once (builds godot/.godot/) and opens the editor.
+# 4. Fetches the official soundtrack with spotDL when local tracks are absent.
+# 5. Imports the project once (builds godot/.godot/) and opens the editor.
 #
 # Example, on a fresh Mac (the repository is private: `gh auth login` first):
 #   gh repo clone rodrigobsimon2/open-mat ~/open-mat && ~/open-mat/tools/setup_mac.sh
@@ -130,6 +131,44 @@ link_command() {
     esac
 }
 
+has_tracks() {
+    for track in "$1"/*.[mM][pP]3 "$1"/*.[oO][gG][gG] "$1"/*.[wW][aA][vV]; do
+        [ -f "$track" ] && [ -s "$track" ] && return 0
+    done
+    return 1
+}
+
+install_spotdl() (
+    mkdir -p "$BIN_DIR"
+    binary=$(mktemp "$BIN_DIR/.spotdl.XXXXXX")
+    trap 'rm -f "$binary"' EXIT
+    curl -fL --retry 3 -o "$binary" \
+        https://github.com/spotDL/spotify-downloader/releases/download/v4.6.0/spotdl-4.6.0-darwin
+    digest=$(shasum -a 256 "$binary" | cut -d' ' -f1)
+    [ "$digest" = "957bb335e773ab67fc7a65574b0465ad828849944025a84cdfc9466a4336e3bb" ] \
+        || fail "SHA-256 mismatch for spotDL 4.6.0."
+    chmod 755 "$binary"
+    mv "$binary" "$BIN_DIR/spotdl"
+)
+
+setup_soundtrack() (
+    cd "$1/godot/assets/music/tracks"
+    if [ ! -f .spotdl-pending ] && has_tracks .; then
+        echo "Using local soundtrack."
+        return
+    fi
+    PATH="$BIN_DIR:/opt/homebrew/bin:$PATH"
+    export PATH
+    command -v spotdl >/dev/null 2>&1 || install_spotdl
+    command -v ffmpeg >/dev/null 2>&1 || spotdl --download-ffmpeg
+    : > .spotdl-pending
+    : > .spotdl-errors
+    spotdl download 'https://open.spotify.com/playlist/5AjcuSRKzGv6MCJuztRXSw' \
+        --format mp3 --output '{artists} - {title}.{output-ext}' --overwrite skip --save-errors .spotdl-errors
+    [ ! -s .spotdl-errors ] && has_tracks . || fail "soundtrack incomplete; rerun setup to retry."
+    rm -f .spotdl-pending .spotdl-errors
+)
+
 import_and_open() {
     root="$1"
     echo "Importing the project (only new or changed files after the first run)"
@@ -149,6 +188,7 @@ main() {
     check_pinned_version "$root"
     install_godot
     link_command
+    setup_soundtrack "$root"
     import_and_open "$root"
 }
 
