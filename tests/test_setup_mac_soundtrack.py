@@ -37,15 +37,31 @@ class MacSoundtrackTest(unittest.TestCase):
         (self.tracks / "Artista - Título.OGG").write_bytes(b"audio")
         self.assertEqual(self.setup_music().returncode, 0)
 
-    def test_partial_download_retries_with_existing_spotdl(self):
+    def test_partial_download_is_kept_and_not_downloaded_again(self):
         self.command("ffmpeg", "exit 0")
         self.command("curl", "exit 9")
         self.command("spotdl", 'test "$1" = download\ntest "$2" = https://open.spotify.com/playlist/5AjcuSRKzGv6MCJuztRXSw\necho audio > track.mp3\necho missing > .spotdl-errors')
-        self.assertNotEqual(self.setup_music().returncode, 0)
+        result = self.setup_music()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1 track(s) not found", result.stderr)
+        self.assertFalse((self.tracks / ".spotdl-pending").exists())
+        self.command("spotdl", "exit 9")
+        self.assertEqual(self.setup_music().returncode, 0)
+
+    def test_interrupted_download_retries_with_existing_spotdl(self):
+        self.command("ffmpeg", "exit 0")
+        self.command("curl", "exit 9")
+        (self.tracks / "track.mp3").write_bytes(b"audio")
+        (self.tracks / ".spotdl-pending").write_bytes(b"")
         self.command("spotdl", 'test -f track.mp3\necho audio > second.mp3')
         self.assertEqual(self.setup_music().returncode, 0)
         self.assertTrue((self.tracks / "second.mp3").is_file())
         self.assertFalse((self.tracks / ".spotdl-pending").exists())
+
+    def test_music_failure_does_not_skip_the_import(self):
+        main = SETUP.read_text().split("main() {", 1)[1]
+        self.assertIn('setup_soundtrack "$root" || ', main)
+        self.assertLess(main.index("setup_soundtrack"), main.index("import_and_open"))
 
     def test_empty_folder_installs_verified_binary(self):
         self.command("curl", """while [ "$1" != -o ]; do shift; done

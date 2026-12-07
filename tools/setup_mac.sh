@@ -8,7 +8,8 @@
 #    downloads it into ~/Applications only when none is found, checking the
 #    official SHA-512.
 # 3. Puts a `godot` command in ~/.local/bin (./tools/test expects it).
-# 4. Fetches the official soundtrack with spotDL when local tracks are absent.
+# 4. Fetches the official soundtrack with spotDL when local tracks are absent
+#    (once: tracks spotDL cannot find are reported, not retried).
 # 5. Imports the project once (builds godot/.godot/) and opens the editor.
 #
 # Example, on a fresh Mac (the repository is private: `gh auth login` first):
@@ -165,8 +166,14 @@ setup_soundtrack() (
     : > .spotdl-errors
     spotdl download 'https://open.spotify.com/playlist/5AjcuSRKzGv6MCJuztRXSw' \
         --format mp3 --output '{artists} - {title}.{output-ext}' --overwrite skip --save-errors .spotdl-errors
-    [ ! -s .spotdl-errors ] && has_tracks . || fail "soundtrack incomplete; rerun setup to retry."
-    rm -f .spotdl-pending .spotdl-errors
+    # A track spotDL cannot find stays missing on every retry: report it once
+    # and keep what came down, so later runs neither download again nor stop
+    # before the import (operator 07/12/2026: "está rebaixando as músicas sempre").
+    if [ -s .spotdl-errors ]; then
+        echo "setup_mac: $(wc -l < .spotdl-errors | tr -d ' ') track(s) not found; listed in godot/assets/music/tracks/.spotdl-errors." >&2
+    fi
+    has_tracks . || fail "no soundtrack track downloaded; rerun setup to retry."
+    rm -f .spotdl-pending
 )
 
 import_and_open() {
@@ -188,7 +195,8 @@ main() {
     check_pinned_version "$root"
     install_godot
     link_command
-    setup_soundtrack "$root"
+    # The import registers new classes (class_name); music never blocks it.
+    setup_soundtrack "$root" || echo "setup_mac: continuing without the soundtrack." >&2
     import_and_open "$root"
 }
 
