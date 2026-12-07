@@ -110,7 +110,11 @@ static func _roof(root: Node3D) -> void:
 	var ceiling: Node3D = AdccArenaVenue.section(root, "Roof_Trusses")
 	var concrete: StandardMaterial3D = IbjjfPavilion.material(Color("#747f8a"), 0.88)
 	var steel: StandardMaterial3D = IbjjfPavilion.material(Color("#323d47"), 0.55)
-	IbjjfPavilion.box(ceiling, "Ceiling", Vector3(0, 17.8, 0), Vector3(86, 0.42, 80), concrete)
+	# The directional key represents indoor fixtures below this opaque roof.
+	var slab: MeshInstance3D = IbjjfPavilion.box(
+		ceiling, "Ceiling", Vector3(0, 17.8, 0), Vector3(86, 0.42, 80), concrete
+	)
+	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for side: float in [-1.0, 1.0]:
 		IbjjfPavilion.box(
 			ceiling, "SideWall", Vector3(side * 42.5, 9, 0), Vector3(0.42, 18, 80), concrete

@@ -35,7 +35,6 @@ func _ready() -> void:
 	AdccWorldsCorners.build(platform, PackedFloat32Array([-PITCH, 0.0, PITCH]))
 	AdccWorldsBowl.build(geometry)
 	AdccWorldsProduction.build(geometry, active)
-	ShadowBudget.stop_casting(geometry)
 	if active != 2 and DisplayServer.get_name() != "headless":
 		IbjjfBackgroundBouts.create(self, others, true)
 

@@ -247,6 +247,15 @@ func _test_arena_bout() -> void:
 	_expect(venue.find_children("Mat?", "MeshInstance3D", true, false).size() == 6 and venue.find_children("OctagonNumber*", "Label3D", true, false).size() == 6, "six numbered mats")
 	_expect(venue.find_child("BigScreen", true, false) != null and venue.find_child("TentRoofs", true, false) != null and venue.find_child("Barricades", true, false) != null, "big screen, tents and barricades")
 	_expect("UFC BJJ OPENS" in (venue.find_child("EventLine", true, false) as Label3D).text, "the screen names the event")
+	var pans: MultiMeshInstance3D = venue.find_child("SeatPans", true, false)
+	var mounts: MultiMeshInstance3D = venue.find_child("SeatMounts", true, false)
+	_expect(mounts.multimesh.instance_count == pans.multimesh.instance_count, "mounted stadium seats")
+	_expect(venue.find_children("AssentoFixoEquipe*", "MeshInstance3D", true, false).size() == 14, "two team observers per canopy")
+	var spectators: int = 0
+	for batch: MultiMeshInstance3D in venue.find_children("Fans*", "MultiMeshInstance3D", true, false):
+		spectators += batch.multimesh.instance_count
+	_expect(spectators > pans.multimesh.instance_count * 0.43, "Opens spectators occupy nearly half the seats")
+	_expect(venue.find_children("TimingCable", "MultiMeshInstance3D", true, false).size() == 6, "wired scoring desks at six mats")
 	var shadows: int = 0
 	for light: Node in venue.find_children("*", "Light3D", true, false):
 		shadows += 1 if (light as Light3D).shadow_enabled else 0

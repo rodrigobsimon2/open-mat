@@ -20,7 +20,6 @@ static func install(
 ) -> Node3D:
 	var hall: Node3D = IbjjfPavilion.build(event_title, event_art)
 	parent.add_child(hall)
-	ShadowBudget.stop_casting(hall)  # only fighters and referee cast shadows
 	IbjjfBackgroundBouts.create(hall)  # simulated bouts on the neighbouring mats
 	OctagonBoundary.apothem_m = IbjjfAreaExit.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M
 	OctagonBoundary.diagonal_scale = OctagonBoundary.SQUARE_DIAGONAL_SCALE

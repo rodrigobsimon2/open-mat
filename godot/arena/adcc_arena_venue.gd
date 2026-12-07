@@ -40,7 +40,6 @@ func _ready() -> void:
 	_build_mats(island)
 	AdccHallProps.build(geometry, centers(), event_title)
 	AdccHallLighting.build(geometry)
-	ShadowBudget.stop_casting(geometry)
 	if simulate_background:
 		IbjjfBackgroundBouts.create(self, nearby_mats(), true)
 

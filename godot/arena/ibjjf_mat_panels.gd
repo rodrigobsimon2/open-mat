@@ -115,16 +115,19 @@ static func panel_mesh(length_m: float, flat_faces: bool = false) -> ArrayMesh:
 		Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)
 	]
 	var top: PackedVector3Array = PackedVector3Array()
+	var shoulder: PackedVector3Array = PackedVector3Array()
 	var rim: PackedVector3Array = PackedVector3Array()
 	for corner: Vector2 in corners:
 		top.append(Vector3(corner.x * inner.x, 0.0, corner.y * inner.y))
+		shoulder.append(Vector3(corner.x * (half.x - BEVEL_M * 0.32), -BEVEL_M * 0.27, corner.y * (half.y - BEVEL_M * 0.32)))
 		rim.append(Vector3(corner.x * half.x, -BEVEL_M, corner.y * half.y))
 	_quad(tool, [top[0], top[1], top[2], top[3]], [1.0, 1.0, 1.0, 1.0])
 	for side: int in range(4):
 		var next: int = (side + 1) % 4
 		_quad(
-			tool, [rim[side], rim[next], top[next], top[side]], [SEAM_SHADE, SEAM_SHADE, 1.0, 1.0]
+			tool, [rim[side], rim[next], shoulder[next], shoulder[side]], [SEAM_SHADE, SEAM_SHADE, 0.86, 0.86]
 		)
+		_quad(tool, [shoulder[side], shoulder[next], top[next], top[side]], [0.86, 0.86, 1.0, 1.0])
 	tool.generate_normals()
 	tool.generate_tangents()
 	var mesh: ArrayMesh = tool.commit()

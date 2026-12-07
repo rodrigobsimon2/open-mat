@@ -28,6 +28,7 @@ static func build(root: Node3D) -> void:
 		IbjjfPavilion.multi(
 			group, "StadiumSeats", IbjjfPavilion.box_mesh(Vector3(0.49, 0.1, 0.46), chair), chairs
 		)
+		preload("res://arena/ringside_details.gd").seat_mounts(group, chairs)
 		AdccGrandstand._people(group, people)
 
 
@@ -76,7 +77,7 @@ static func _row(
 		var basis: Basis = Basis(Vector3.UP, atan2(-at.x, -at.y))
 		var foot: Transform3D = Transform3D(basis, Vector3(at.x, y, at.y))
 		chairs.append(foot.translated_local(Vector3(0, 0.41, 0)))
-		if rng.randf() < 0.96:
+		if rng.randf() < 0.985:
 			var variant: int = rng.randi_range(0, AdccGrandstand.VARIANTS - 1)
 			people[variant].append(
 				foot.rotated_local(Vector3.UP, rng.randf_range(-0.16, 0.16)).translated_local(

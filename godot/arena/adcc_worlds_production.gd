@@ -126,6 +126,7 @@ static func _desk(root: Node3D, side: int, mat: int, black: Material) -> void:
 	var desk: Node3D = AdccArenaVenue.section(root, "BroadcastPosition")
 	desk.position = Vector3(side * 12, -0.50, (mat - 1) * 12.5)
 	desk.rotation.y = -side * PI / 2
+	preload("res://arena/ringside_details.gd").scoring_kit(desk, Transform3D(Basis.IDENTITY, Vector3.UP * 0.84), 0.84)
 	IbjjfPavilion.box(desk, "Desk", Vector3(0, 0.42, 0), Vector3(2.35, 0.84, 0.88), black)
 	for x: float in [-0.62, 0.62]:
 		IbjjfPavilion.box(desk, "Monitor", Vector3(x, 1.12, 0.03), Vector3(0.64, 0.43, 0.11), black)

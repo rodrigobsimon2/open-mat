@@ -1,8 +1,7 @@
 class_name UfcOpensStands
 extends RefCounted
 ## The arena bowl around the floor of the UFC BJJ Opens: four banks of dark
-## seats rising from the floor, a thin crowd (an open tournament: teams and
-## families, most seats empty), the perimeter wall and the roof with its
+## seats rising from the floor, teams and families occupying about half the seats, the perimeter wall and the roof with its
 ## lighting grid. Seated people are the ADCC venue's crowd snapshots.
 ## Example: UfcOpensStands.build(venue_root)
 
@@ -12,7 +11,7 @@ const ROW_RISE_M: float = 0.42
 const SEAT_PITCH_M: float = 0.62
 ## Clear floor between the arena floor edge and the first row.
 const SETBACK_M: float = 1.5
-const OCCUPANCY: float = 0.22
+const OCCUPANCY: float = 0.49
 const ROOF_HEIGHT_M: float = 19.0
 const SEAT_BLUE: Color = Color("#141a2b")
 const CONCRETE: Color = Color("#202227")
@@ -64,7 +63,7 @@ static func build(root: Node3D) -> void:
 	rng.seed = 20261203
 	var seats: Array[Transform3D] = []
 	var people: Array[Array] = []
-	for model: int in PEOPLE_MODELS:
+	for variant: int in range(PEOPLE_MODELS.size() * 4):
 		people.append([])
 	var all: Array[Bank] = banks()
 	for index: int in range(all.size()):
@@ -117,6 +116,7 @@ static func _build_seats(stands: Node3D, seats: Array[Transform3D]) -> void:
 	for foot: Transform3D in seats:
 		pans.append(foot.translated_local(Vector3(0.0, 0.41, 0.0)))
 		backs.append(foot.translated_local(Vector3(0.0, 0.65, -0.21)))
+	preload("res://arena/ringside_details.gd").seat_mounts(stands, pans)
 	IbjjfPavilion.multi(
 		stands, "SeatPans", IbjjfPavilion.box_mesh(Vector3(0.50, 0.09, 0.44), shell), pans
 	)
@@ -126,9 +126,9 @@ static func _build_seats(stands: Node3D, seats: Array[Transform3D]) -> void:
 
 
 static func _build_people(stands: Node3D, people: Array[Array]) -> void:
-	for index: int in range(PEOPLE_MODELS.size()):
-		var id: int = PEOPLE_MODELS[index]
-		var mesh_path: String = "res://assets/venues/adcc/seated_%03d.res" % id
+	for index: int in range(people.size()):
+		var id: int = PEOPLE_MODELS[index % PEOPLE_MODELS.size()]
+		var mesh_path: String = "res://assets/venues/adcc/seated_detail_%03d.res" % id
 		if not ResourceLoader.exists(mesh_path):
 			continue
 		var placements: Array[Transform3D] = []
@@ -136,8 +136,9 @@ static func _build_people(stands: Node3D, people: Array[Array]) -> void:
 		var batch: MultiMeshInstance3D = IbjjfPavilion.multi(
 			stands, "Fans%02d" % index, load(mesh_path) as Mesh, placements
 		)
-		var shirt: StandardMaterial3D = IbjjfPavilion.material(Color.WHITE, 0.92)
-		shirt.albedo_texture = load("res://assets/crowd/textures/%03d_%02d.dds" % [id, index % 4])
+		var shirt: ShaderMaterial = ShaderMaterial.new()
+		shirt.shader = preload("res://arena/seated_audience.gdshader")
+		shirt.set_shader_parameter("clothing", load("res://assets/crowd/textures/%03d_%02d.dds" % [id, index / PEOPLE_MODELS.size()]))
 		batch.material_override = shirt
 
 

@@ -66,6 +66,7 @@ static func _build_tables(root: Node3D) -> void:
 	var laptops: Array[Transform3D] = []
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
 	for z: float in TABLE_ZS:
+		preload("res://arena/ringside_details.gd").scoring_kit(root, Transform3D(Basis(Vector3.UP, PI / 2), Vector3(TABLE_X, floor_y + 0.75, z)), 0.75)
 		tables.append(Transform3D(Basis(), Vector3(TABLE_X, floor_y + 0.375, z)))
 		laptops.append(Transform3D(Basis(), Vector3(TABLE_X + 0.1, floor_y + 0.77, z)))
 		for offset: float in [-0.45, 0.45]:
@@ -130,6 +131,7 @@ static func _build_tents(root: Node3D) -> void:
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
 	for index: int in range(TENT_XS.size()):
 		var center: Vector3 = Vector3(TENT_XS[index], floor_y, TENT_Z)
+		preload("res://arena/ringside_details.gd").observer_bench(root, center, Vector2(center.x, 0))
 		var roof: CylinderMesh = CylinderMesh.new()
 		roof.top_radius = 0.0
 		roof.bottom_radius = 2.12  # square pyramid over 3 x 3 m
@@ -245,6 +247,7 @@ static func _build_bleacher(root: Node3D) -> void:
 		var z: float = BLEACHER_FRONT_Z + row * BLEACHER_ROW_DEPTH_M
 		var top: float = floor_y + 0.42 + row * BLEACHER_ROW_RISE_M
 		IbjjfPavilion.box(root, "Arquibancada%d" % row, Vector3(0.0, (top + floor_y) * 0.5 - 0.05, z + 0.05), Vector3(width, top - floor_y - 0.1, BLEACHER_ROW_DEPTH_M), metal)
+		IbjjfPavilion.box(root, "StepEdge%d" % row, Vector3(0, top - 0.10, z - BLEACHER_ROW_DEPTH_M * 0.5 + 0.07), Vector3(width, 0.018, 0.05), seat_surface)
 		for seat: int in range(BLEACHER_SEATS):
 			var x: float = (seat - (BLEACHER_SEATS - 1) * 0.5) * SEAT_SPACING_M + (0.35 if row % 2 else 0.0)
 			IbjjfPavilion.box(root, "Assento%d_%d" % [row, seat], Vector3(x, top - 0.045, z), Vector3(0.5, 0.09, 0.42), seat_surface)
@@ -259,6 +262,7 @@ static func _build_side_bleacher(root: Node3D, metal: Material, seat_surface: Ma
 		var x: float = SIDE_BLEACHER_X + row * BLEACHER_ROW_DEPTH_M
 		var top: float = floor_y + 0.42 + row * BLEACHER_ROW_RISE_M
 		IbjjfPavilion.box(root, "ArquibancadaLado%d" % row, Vector3(x + 0.05, (top + floor_y) * 0.5 - 0.05, SIDE_BLEACHER_Z), Vector3(BLEACHER_ROW_DEPTH_M, top - floor_y - 0.1, length), metal)
+		IbjjfPavilion.box(root, "SideStepEdge%d" % row, Vector3(x - BLEACHER_ROW_DEPTH_M * 0.5 + 0.07, top - 0.10, SIDE_BLEACHER_Z), Vector3(0.05, 0.018, length), seat_surface)
 		for seat: int in range(SIDE_SEATS):
 			var z: float = SIDE_BLEACHER_Z + (seat - (SIDE_SEATS - 1) * 0.5) * SEAT_SPACING_M + (0.35 if row % 2 else 0.0)
 			IbjjfPavilion.box(root, "AssentoLado%d_%d" % [row, seat], Vector3(x, top - 0.045, z), Vector3(0.42, 0.09, 0.5), seat_surface)

@@ -432,6 +432,7 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   original em `analysis/graphics_gap/README.md`; a pele voltou a rugosidade
   0,6 e borda 0,2 depois do teste do operador ("cera banhada a óleo"), só o
   relevo ficou em 0,3.
+- **Produção das arenas** (07/12/2026): EventVenue instala uma treliça com dois bancos de luz cruzada sobre o tatame ativo. A geometria dos cinco locais pode projetar sombras. As arquibancadas em lote do ADCC e dos UFC Opens têm movimento de tronco no shader seated_audience. FightSfx aplica reverberação por local aos sons dos atletas e à campainha. O ADCC Worlds tem ambiência de público mais alta e reage também a eventos médios. Mesas de arbitragem recebem prancheta, console de tempo e cabos de energia e sinal até a caixa de conexão no chão. As tendas dos UFC Opens têm 14 observadores e as da IBJJF têm oito, sentados de frente para os tatames. O público dos Opens ocupa cerca de metade dos lugares e o bowl concentra mais gente nas primeiras filas. O gerador headless godot/tools/build_seated_audience.gd refina oito modelos da arquibancada e conserva a malha leve como LOD. Os pisos de vinil usam rugosidade derivada do relevo e os painéis compartilhados têm bordas arredondadas. A lona do bowl usa a trama existente como relevo. Desempenho em 1080p no M4 ainda aguarda medição.
 - **Qualidade M4** (`FullQualityLook`, aplicado por `EventVenue` em toda
   arena): SSAO e SSIL, chave com tamanho de luz (sombra PCSS), espalhamento
   na pele, sombras 8192, MSAA 4×, anisotrópico 16×; rash guard com

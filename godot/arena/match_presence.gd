@@ -10,6 +10,7 @@ extends RefCounted
 static func install(arena: GrapplingArena) -> void:
 	Referee.create(arena)
 	var sfx: FightSfx = FightSfx.new()
+	sfx.venue_layout = BoutRules.named(arena.ruleset).venue
 	sfx.name = "FightSfx"
 	arena.add_child(sfx)
 	sfx.track(arena.fighter_a)

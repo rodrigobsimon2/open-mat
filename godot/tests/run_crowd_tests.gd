@@ -118,8 +118,8 @@ func _test_crowd_in_arena() -> void:
 	var seats: int = Crowd.seats(arena).size()
 	_expect(seats >= 60 and seats <= 120, "few, spaced bowl seats (%d)" % seats)
 	_expect(
-		crowd.fans.size() >= 8 and crowd.fans.size() < seats * 0.5,
-		"small UFC BJJ audience, tennis-like (%d of %d)" % [crowd.fans.size(), seats]
+		crowd.fans.size() >= seats * 0.5 and crowd.fans.size() < seats,
+		"occupied UFC BJJ seats (%d of %d)" % [crowd.fans.size(), seats]
 	)
 	var fan: Crowd.Fan = crowd.fans[0]
 	var to_center: Vector3 = -fan.root.global_position

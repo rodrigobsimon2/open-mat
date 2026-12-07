@@ -17,6 +17,8 @@ const ROUND_END_CUE: String = "round_end"
 
 ## Voices started so far (tests and debug HUD).
 var played_total: int = 0
+var venue_layout: String = BoutRules.VENUE_BOWL
+var _room_bus: StringName
 var last_round_cue: String = ""
 var _catalog: Dictionary = {}
 var _streams: Dictionary = {}
@@ -39,9 +41,29 @@ func _ready() -> void:
 	if _catalog == null:
 		push_error("FightSfx: unreadable %s; run tools/export_fight_audio.py" % CATALOG_PATH)
 		_catalog = {}
+	_room_bus = StringName("ArenaRoom%d" % get_instance_id())
+	AudioServer.add_bus()
+	var index: int = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, _room_bus)
+	var reflections: AudioEffectReverb = AudioEffectReverb.new()
+	reflections.room_size = {
+		BoutRules.VENUE_BOWL: 0.35, BoutRules.VENUE_IBJJF_MAT: 0.65,
+		BoutRules.VENUE_UFC_OPENS: 0.52, BoutRules.VENUE_ADCC_MAT: 0.58,
+		BoutRules.VENUE_ADCC_WORLDS: 0.88,
+	}[venue_layout]
+	reflections.wet = 0.08 + reflections.room_size * 0.12
+	reflections.dry = 1.0
+	AudioServer.add_bus_effect(index, reflections)
 	_round_voice = AudioStreamPlayer.new()
+	_round_voice.bus = _room_bus
 	add_child(_round_voice)
 	_request_all()
+
+
+func _exit_tree() -> void:
+	var index: int = AudioServer.get_bus_index(_room_bus)
+	if index > 0:
+		AudioServer.remove_bus(index)
 
 
 static func catalog_files(node: Variant) -> PackedStringArray:
@@ -93,6 +115,7 @@ func track(rig: FighterRig) -> void:
 	listener.rig = rig
 	for _i: int in range(VOICES_PER_RIG):
 		var voice: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+		voice.bus = _room_bus
 		add_child(voice)
 		listener.voices.append(voice)
 	_listeners.append(listener)

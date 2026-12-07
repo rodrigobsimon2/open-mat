@@ -110,6 +110,7 @@ static func _scoring_flanks(root: Node3D, centers: Array[Vector2]) -> void:
 		var anchor: Vector3 = Vector3(side * TABLE_X, -0.05, z)
 		_desk_parts(anchor, side, tables, seats, monitors, rails, posts)
 		_desk_brand(root, anchor, side, index + 1)
+		preload("res://arena/ringside_details.gd").scoring_kit(root, Transform3D(Basis(Vector3.UP, side * PI / 2), anchor + Vector3.UP * 0.795), 0.795)
 		var cushion: Vector3 = anchor + Vector3(side * 0.83, 0.505, -0.49)
 		var seat: MeshInstance3D = IbjjfPavilion.box(
 			root,

@@ -102,6 +102,7 @@ static func _build_tents(props: Node3D) -> void:
 	var valances: Array[Transform3D] = []
 	var legs: Array[Transform3D] = []
 	for spot: Vector3 in tent_spots():
+		preload("res://arena/ringside_details.gd").observer_bench(props, spot - Vector3.UP * UfcOpensVenue.MAT_THICKNESS_M, Vector2(spot.x, 0))
 		var eave: Vector3 = spot + Vector3.UP * TENT_EAVE_M
 		roofs.append(Transform3D(Basis(Vector3.UP, PI * 0.25), eave + Vector3.UP * 0.45))
 		valances.append(Transform3D(Basis(), eave - Vector3.UP * 0.12))
@@ -140,6 +141,7 @@ static func _build_tables(props: Node3D) -> void:
 	var tops: Array[Transform3D] = []
 	var screens: Array[Transform3D] = []
 	for spot: Transform3D in table_spots():
+		preload("res://arena/ringside_details.gd").scoring_kit(props, spot.translated_local(Vector3.UP * 0.74), 0.74)
 		tops.append(spot.translated_local(Vector3(0.0, 0.37, 0.0)))
 		screens.append(spot.translated_local(Vector3(0.0, 1.0, 0.0)))
 	var cloth: BoxMesh = IbjjfPavilion.box_mesh(

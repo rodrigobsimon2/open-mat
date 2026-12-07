@@ -25,6 +25,7 @@ const NORMAL_SCALE: float = 0.75
 const ROUGHNESS: float = 0.58
 
 static var _albedo: ImageTexture = null
+static var _roughness: ImageTexture = null
 static var _normal: ImageTexture = null
 static var _material: StandardMaterial3D = null
 
@@ -42,6 +43,7 @@ static func material() -> StandardMaterial3D:
 	_material.normal_texture = _normal
 	_material.normal_scale = NORMAL_SCALE
 	_material.roughness = ROUGHNESS
+	_material.roughness_texture = _roughness
 	_material.uv1_scale = Vector3(1.0 / TEXTURE_SPAN_M, 1.0 / TEXTURE_SPAN_M, 1.0)
 	_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return _material
@@ -92,6 +94,14 @@ static func _bake() -> void:
 			heights[index] = int(clampf(value, 0.0, 1.0) * 255.0)
 	_albedo = _albedo_texture(heights)
 	_normal = _normal_texture(heights)
+	# Raised vinyl catches the raking light first. Grooves keep a matte finish.
+	var finish: PackedByteArray = PackedByteArray()
+	finish.resize(heights.size())
+	for index: int in range(heights.size()):
+		finish[index] = 255 - roundi(0.24 * heights[index])
+	var image: Image = Image.create_from_data(TEXTURE_PX, TEXTURE_PX, false, Image.FORMAT_L8, finish)
+	image.generate_mipmaps()
+	_roughness = ImageTexture.create_from_image(image)
 
 
 static func _albedo_texture(heights: PackedByteArray) -> ImageTexture:

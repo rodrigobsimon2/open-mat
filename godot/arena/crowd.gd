@@ -10,17 +10,15 @@ extends Node3D
 ## - sound: CROWD_BED loop (event 0x9de3b203) and sys/voltage reaction events.
 ## Prototype choices: seat occupancy, the seat height offset, volumes, and the
 ## arena event -> reaction mapping (CrowdVoltage).
-## UFC BJJ draws a small audience, closer to a tennis match than a sold-out
-## arena (operator, 27/11/2026): the front rows are partly filled, the back
-## rows nearly empty, and the sound stays low. The venue itself has few,
-## widely spaced seats (tools/build_bowl_arena.gd: 6 sectors x 3 rows x 5).
+## More spectators sit close to the mat than in the back rows. The bowl
+## keeps the quiet broadcast mix requested on 27/11/2026.
 ## Example: Crowd.create(arena) -> node added under `arena`.
 
 const CONFIG_PATH: String = "res://assets/crowd/crowd.json"
 const ASSET_ROOT: String = "res://assets/crowd/"
 ## Share of seats taken in the front row and in the back row (linear between).
-const FRONT_OCCUPANCY: float = 0.45
-const BACK_OCCUPANCY: float = 0.2
+const FRONT_OCCUPANCY: float = 0.83
+const BACK_OCCUPANCY: float = 0.48
 const SEAT_TOP_ABOVE_CENTER_M: float = 0.045  # seat box 9 cm thick (build_bowl_arena.gd)
 const PELVIS_ABOVE_SEAT_M: float = 0.42  # seated clips drop the pelvis 39 cm from the 92 cm bind
 const REACTING_SHARE: float = 0.6
@@ -58,6 +56,16 @@ var reactions_played: int = 0
 var _config: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _materials: Dictionary = {}
+## Gain above the intimate bowl mix, in dB for ambience and event reactions.
+const VENUE_GAIN_DB: Dictionary = {
+	BoutRules.VENUE_BOWL: Vector2.ZERO,
+	BoutRules.VENUE_IBJJF_MAT: Vector2(3, 2),
+	BoutRules.VENUE_UFC_OPENS: Vector2(4, 3),
+	BoutRules.VENUE_ADCC_MAT: Vector2(6, 4),
+	BoutRules.VENUE_ADCC_WORLDS: Vector2(9, 6),
+}
+var _venue_gain: Vector2 = Vector2.ZERO
+var _stadium: bool = false
 var _bed: AudioStreamPlayer
 var _bed_streams: Array[AudioStream] = []
 var _voices: Array[AudioStreamPlayer] = []
@@ -83,6 +91,9 @@ static func seats(root: Node) -> Array[Node3D]:
 
 
 func _ready() -> void:
+	var layout: String = BoutRules.named(arena.ruleset).venue
+	_venue_gain = VENUE_GAIN_DB[layout]
+	_stadium = layout == BoutRules.VENUE_ADCC_WORLDS
 	_rng.seed = 2011
 	_config = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_PATH)) as Dictionary
 	if _config == null:
@@ -156,6 +167,7 @@ func _material(texture: String) -> StandardMaterial3D:
 	if not _materials.has(texture):
 		var material: StandardMaterial3D = StandardMaterial3D.new()
 		material.albedo_texture = load(ASSET_ROOT + "textures/" + texture) as Texture2D
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		material.roughness = 0.9
 		_materials[texture] = material
 	return _materials[texture]
@@ -218,7 +230,7 @@ func _watch_arena() -> void:
 
 func react(kind: int) -> void:
 	voltage.react(kind)
-	if kind in AUDIBLE_REACTIONS:
+	if kind in AUDIBLE_REACTIONS or (_stadium and kind == CrowdVoltage.MEDIUM):
 		_play_event(str(REACTION_EVENTS.get(kind, "")))
 	if kind == CrowdVoltage.FINISH:
 		for fan: Fan in fans:
@@ -228,7 +240,8 @@ func react(kind: int) -> void:
 	if state < 0:
 		return
 	for fan: Fan in fans:
-		if _rng.randf() < REACTING_SHARE:
+		var share: float = REACTING_SHARE if kind == CrowdVoltage.BIG else REACTING_SHARE * 0.65
+		if _rng.randf() < share:
 			_play(fan, state, true)
 
 
@@ -238,12 +251,12 @@ func _setup_audio() -> void:
 		_bed_streams.append(load(ASSET_ROOT + path) as AudioStream)
 	_bed = AudioStreamPlayer.new()
 	_bed.name = "CrowdBed"
-	_bed.volume_db = BED_DB
+	_bed.volume_db = BED_DB + _venue_gain.x
 	add_child(_bed)
 	_bed.finished.connect(_next_bed)
 	for index: int in range(REACTION_VOICES):
 		var voice: AudioStreamPlayer = AudioStreamPlayer.new()
-		voice.volume_db = REACTION_DB
+		voice.volume_db = REACTION_DB + _venue_gain.y
 		add_child(voice)
 		_voices.append(voice)
 	_next_bed()

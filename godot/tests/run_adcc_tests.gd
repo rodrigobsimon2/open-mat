@@ -339,6 +339,10 @@ func _test_spectators(venue: AdccArenaVenue) -> void:
 			_expect(
 				absf(offset.x) > 4.6 and absf(offset.y) > 4.6, "corner outside both white lines"
 			)
+	for model: int in AdccGrandstand.MODELS:
+		var source: ArrayMesh = load("res://assets/venues/adcc/seated_%03d.res" % model)
+		var detail: ArrayMesh = load("res://assets/venues/adcc/seated_detail_%03d.res" % model)
+		_expect(detail.surface_get_array_index_len(0) == 4 * source.surface_get_array_index_len(0), "refined spectator silhouette %d" % model)
 	var total: int = 0
 	for sector: Node in venue.find_children("Seats_*", "Node3D", true, false):
 		var fans: int = 0
@@ -349,7 +353,7 @@ func _test_spectators(venue: AdccArenaVenue) -> void:
 			_expect(
 				(
 					batch.multimesh.mesh.get_aabb().size.y < 1.5
-					and batch.material_override.albedo_texture != null
+					and batch.material_override.get_shader_parameter("clothing") != null
 				),
 				"textured seated crowd"
 			)

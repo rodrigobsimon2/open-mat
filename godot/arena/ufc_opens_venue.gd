@@ -35,7 +35,6 @@ const FLOOR_GREY: Color = Color("#2a2d33")
 static func install(parent: Node3D, event_title: String, headless: bool) -> Node3D:
 	var venue: Node3D = build(event_title)
 	parent.add_child(venue)
-	ShadowBudget.stop_casting(venue)  # only fighters and referee cast shadows
 	if not headless:
 		IbjjfBackgroundBouts.create(venue, neighbour_centers(), true)
 	OctagonBoundary.apothem_m = HARD_LIMIT_M + CageContact.FACE_THICKNESS_M

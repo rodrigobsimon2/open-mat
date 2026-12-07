@@ -4,7 +4,7 @@ extends RefCounted
 ## bank keeps distant upper seats cheap and lets the camera cull the far wall.
 
 const MODELS: Array[int] = [0, 2, 3, 4, 6, 7, 9, 11]
-const VARIANTS: int = 16
+const VARIANTS: int = 32
 
 
 static func sector(
@@ -43,7 +43,7 @@ static func _fill_row(
 		var foot: Transform3D = Transform3D(inward, Vector3(xy.x, xy.y, z))
 		seats.append(foot.translated_local(Vector3(0, 0.41, 0)))
 		backs.append(foot.translated_local(Vector3(0, 0.65, -0.21)))
-		if rng.randf() < 0.97:
+		if rng.randf() < 0.985:
 			var yaw: float = rng.randf_range(-0.16, 0.16)
 			var person: Transform3D = foot.rotated_local(Vector3.UP, yaw)
 			people[rng.randi_range(0, VARIANTS - 1)].append(
@@ -77,14 +77,15 @@ static func _furniture(
 static func _people(root: Node3D, people: Array[Array]) -> void:
 	for index: int in range(VARIANTS):
 		var id: int = MODELS[index % MODELS.size()]
-		var mesh: Mesh = load("res://assets/venues/adcc/seated_%03d.res" % id)
+		var mesh: Mesh = load("res://assets/venues/adcc/seated_detail_%03d.res" % id)
 		var placements: Array[Transform3D] = []
 		placements.assign(people[index])
 		var batch: MultiMeshInstance3D = IbjjfPavilion.multi(
 			root, "Fans%02d" % index, mesh, placements
 		)
-		var shirt: StandardMaterial3D = IbjjfPavilion.material(Color.WHITE, 0.92)
-		shirt.albedo_texture = load(
+		var shirt: ShaderMaterial = ShaderMaterial.new()
+		shirt.shader = preload("res://arena/seated_audience.gdshader")
+		shirt.set_shader_parameter("clothing", load(
 			"res://assets/crowd/textures/%03d_%02d.dds" % [id, (index / MODELS.size() + id) % 4]
-		)
+		))
 		batch.material_override = shirt

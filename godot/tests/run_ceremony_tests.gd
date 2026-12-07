@@ -248,8 +248,8 @@ func _test_presence() -> void:
 	var crowd: Crowd = arena.get_node("Crowd") as Crowd
 	var seats: Array[Node3D] = Crowd.seats(arena)
 	_expect(
-		crowd.fans.size() < seats.size() * 0.5 and seats.size() <= 120,
-		"small UFC BJJ audience (%d of %d seats)" % [crowd.fans.size(), seats.size()]
+		crowd.fans.size() >= seats.size() * 0.5 and crowd.fans.size() < seats.size() and seats.size() <= 120,
+		"occupied UFC BJJ seats (%d of %d seats)" % [crowd.fans.size(), seats.size()]
 	)
 	_expect(Crowd.BED_DB <= -30.0, "crowd bed kept low")
 	var hud: ScoreboardHud = arena.scoreboard
