@@ -38,18 +38,23 @@ const GYMS: Array[Dictionary] = [
 	{"id": "new_wave", "name": "New Wave / Kingsway", "city": "Austin, TX", "local_venues": ["Austin"], "cost": 700, "traditional": true, "overall_min": 70, "hype_min": 1500, "abbr": "NW", "color": Color("#d92332")},
 ]
 
-## slots: how many weekly blocks it fills; slot_only: the one slot it allows (proto).
+## full_week occupies the whole camp; weekend_only uses the Sat–Sun block.
 ## invite_only: needs an accepted invite (CareerMedia.booking_invite), operator
 ## 05/12/2026: "pra gravar instrucional e dar seminário tem que ser convidado".
 ## The same day Private Class, Content Day and the Wrestling & Takedown Clinic
 ## left ("tá com muita coisa pra ganhar hype") and resting at home costs hype.
+const TEACHING: Dictionary = {
+	"id": "teaching", "name": "TEACHING AT THE GYM", "cash": 0,
+	"energy": -15, "fatigue": 5, "sp": 0, "hype": 0,
+}
+
 const ACTIONS: Array[Dictionary] = [
 	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "sp": 1, "hype": 0, "area": "submission", "icon": "drill"},
 	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -35, "fatigue": 22, "sp": 1, "hype": 25, "area": "cardio", "icon": "sparring"},
 	{"id": "weights", "name": "Strength & Performance Training", "category": "TRAIN", "cash": 0, "energy": -20, "fatigue": 14, "sp": 1, "hype": 0, "icon": "drill"},
-	{"id": "referee", "name": "Referee a Regional Open", "category": "SIDE HUSTLE", "cash": 40, "energy": -25, "fatigue": 18, "sp": 0, "hype": 10, "overall_min": 62, "slot_only": 2, "icon": "referee"},
+	{"id": "referee", "name": "Referee a Regional Open", "category": "SIDE HUSTLE", "cash": 40, "energy": -25, "fatigue": 18, "sp": 0, "hype": 10, "overall_min": 62, "weekend_only": true, "icon": "referee"},
 	{"id": "seminar", "name": "Seminar", "category": "SIDE HUSTLE", "cash": 800, "energy": -15, "fatigue": 10, "sp": 0, "hype": 60, "hype_min": 4000, "overall_min": 79, "wins_min": 24, "grand_slam_title": true, "invite_only": true, "icon": "seminar"},
-	{"id": "instructional", "name": "Record Instructional (BJJ Fanatics)", "category": "MEDIA", "cash": 0, "energy": -40, "fatigue": 20, "sp": 0, "hype": 120, "hype_min": 1500, "slots": 3, "invite_only": true, "icon": "instructional"},
+	{"id": "instructional", "name": "Record Instructional (BJJ Fanatics)", "category": "MEDIA", "cash": 0, "energy": -40, "fatigue": 20, "sp": 0, "hype": 120, "hype_min": 1500, "full_week": true, "invite_only": true, "icon": "instructional"},
 	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "sp": 0, "hype": -15, "icon": "recovery"},
 	{"id": "physio", "name": "Physio & Cryotherapy", "category": "RECOVERY", "cash": -150, "energy": 25, "fatigue": -35, "sp": 0, "hype": 0, "heals": true, "icon": "recovery"},
 ]
@@ -145,6 +150,8 @@ static func gym(gym_id: String) -> Dictionary:
 
 
 static func action(action_id: String) -> Dictionary:
+	if action_id == TEACHING["id"]:
+		return TEACHING
 	return _find(ACTIONS, action_id)
 
 

@@ -4,8 +4,7 @@ extends CareerModal
 ## faça meio que uma simulação, tá saindo só um tooltip na tela branco"), in
 ## the spirit of FIFA's career sim screen. The week is already applied
 ## (CareerSession.advance_week); this screen plays it back:
-## - the seven days light up one by one (blocks: MON–TUE, WED–THU, FRI–SAT,
-##   SUNDAY rest), each finished block logs what it gave;
+## - the seven days light up one by one, each finished block logs what it gave;
 ## - cash, hype, fatigue and skill points count from the old values to the
 ##   new ones while the days run, and energy drains as the blocks spend it
 ##   (it refills for the next week);
@@ -16,8 +15,6 @@ extends CareerModal
 
 const DAY_SEC: float = 0.5
 const DAYS: PackedStringArray = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
-## Days of each camp block (slot 0: MON–TUE ...); SUNDAY is the rest day.
-const SLOT_DAYS: Array = [[0, 1], [2, 3], [4, 5]]
 const WIDTH: float = 1400.0
 const LOG_COLOR: Color = Color(0.86, 0.89, 0.95)
 ## Operator's photo for the camp/week sim (30/11/2026): athletes sitting on the
@@ -59,20 +56,20 @@ class Snapshot:
 
 	static func plan(state: CareerState) -> Array[Dictionary]:
 		## What each block of the week does, merged when one activity takes
-		## all three (instructional).
+		## the whole week (instructional).
 		var out: Array[Dictionary] = []
 		var event: CareerCalendar.CareerEvent = CareerWeek.week_event(state)
 		for index: int in range(CareerState.SLOT_COUNT):
 			var action_id: String = state.slots[index]
-			var days: Array = SLOT_DAYS[index]
+			var days: Vector2i = CareerState.SLOT_DAYS[index]
 			if not out.is_empty() and not action_id.is_empty() and str(out[-1].get("id", "")) == action_id \
-					and int(CareerCatalog.action(action_id).get("slots", 1)) > 1:
-				out[-1]["days"] = [int(out[-1]["days"][0]), int(days[1])]
+					and CareerCatalog.action(action_id).get("full_week", false):
+				out[-1]["days"] = [int(out[-1]["days"][0]), days.y]
 				continue
-			var entry: Dictionary = {"id": action_id, "days": days.duplicate()}
+			var entry: Dictionary = {"id": action_id, "days": [days.x, days.y]}
 			if action_id == CareerWeek.TEACHING_MARK:
-				entry["name"] = "TEACHING AT THE GYM"
-				entry["line"] = "No gym fee this month"
+				entry["name"] = LocalText.message("TEACHING AT THE GYM")
+				entry["line"] = LocalText.message("%s · PAID AT MONTH END") % CareerTrainingTab.delta_text(CareerWeek.preview(state, CareerCatalog.TEACHING), true)
 			elif action_id.is_empty():
 				entry["name"] = "FREE BLOCK"
 				entry["line"] = "Nothing planned"
@@ -153,7 +150,7 @@ func _day_strip() -> Control:
 		CareerFifa.place(tile, CareerFifa.title(DAYS[index], 24, Color.WHITE, 800), Vector2(14.0, 8.0))
 		# Short name on the tile ("HEAVY SPARRING / OPEN MAT" -> "HEAVY SPARRING");
 		# the log keeps the full one.
-		var block: String = "REST DAY" if index == 6 else _block_name(index).get_slice(" / ", 0).get_slice(" (", 0)
+		var block: String = LocalText.message(_block_name(index)).get_slice(" / ", 0).get_slice(" (", 0)
 		var caption: Label = CareerFifa.body(block, 14, CareerFifa.MUTED_LIGHT, 700)
 		caption.clip_text = true
 		CareerFifa.place(tile, caption, Vector2(14.0, 46.0), Vector2(width - 24.0, 24.0))
@@ -238,9 +235,11 @@ func _apply(share: float) -> void:
 
 
 func _log_block(block: Dictionary) -> void:
-	var first: String = DAYS[int(block["days"][0])]
-	var last: String = DAYS[int(block["days"][1])]
-	var period: String = "WEEKEND" if block["id"] == "event" else "%s–%s" % [first, last]
+	var first: String = LocalText.message(DAYS[int(block["days"][0])])
+	var last: String = LocalText.message(DAYS[int(block["days"][1])])
+	var period: String = first if first == last else "%s–%s" % [first, last]
+	if block["id"] == "event":
+		period = LocalText.message("WEEKEND")
 	var line: Label = CareerFifa.body("%s  ·  %s  ·  %s" % [period, block["name"], block["line"]], 17, LOG_COLOR, 600)
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.custom_minimum_size = Vector2((WIDTH - 44.0) * 0.6, 0.0)

@@ -2,7 +2,7 @@ class_name CareerCalendarTab
 extends CareerTab
 ## CALENDAR (spec v2 §3.3 / UX §2.3), 66% | 34%:
 ## - the month as a FIFA 21 grid of 7 x 4 days on a graphite panel: camp days
-##   dark slate, rest days (Sundays) deep green with a neon caption, event days
+##   dark slate, planned recovery deep green with a neon caption, event days
 ##   light plates with the org's logo and a strip in its colour (operator,
 ##   30/11/2026: the blue cells fought the IBJJF and ADCC logos, and the UFC
 ##   BJJ mark uses its light-plate variant). The career runs a week at a time,
@@ -31,6 +31,7 @@ const PANEL_TO: Color = Color("#12151C")
 const CAMP_FILL: Color = Color("#272D39")
 const REST_FILL: Color = Color("#123A2E")
 const EVENT_FILL: Color = Color("#EEF0F4")
+const SPONSOR_FILL: Color = Color("#EBDDFA")
 const EVENT_STRIP: float = 7.0
 const INSPECTOR_FILL: Color = Color("#171B23")
 const WEEK_FRAME: Color = Color(1, 1, 1, 0.9)
@@ -47,6 +48,7 @@ var week_frame: Panel
 var today_tag: Control
 var _inspector: Control
 var _events_by_day: Dictionary = {}
+var _sponsors_by_day: Dictionary = {}
 
 
 func build() -> void:
@@ -62,17 +64,25 @@ func refresh() -> void:
 	clear()
 	day_buttons.clear()
 	event_buttons.clear()
-	_events_by_day.clear()
-	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(view_year, view_month):
-		var day: int = day_of(event)
-		while _events_by_day.has(day) and day > 1:
-			day -= 1  # two events in one week: the second one on the Friday
-		_events_by_day[day] = event
+	_schedule_cells(state)
 	var columns: PackedFloat32Array = CareerFifa.split(size.x, [0.66, 0.34])
 	_grid(Rect2(0.0, 0.0, columns[0], size.y))
 	_inspector = CareerFifa.panel(Vector2(columns[1], size.y), INSPECTOR_FILL)
 	CareerFifa.place(self, _inspector, Vector2(columns[0] + CareerFifa.GAP, 0.0))
 	show_day(keep)
+
+
+func _schedule_cells(state: CareerState) -> void:
+	_events_by_day.clear()
+	_sponsors_by_day.clear()
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(view_year, view_month):
+		var day: int = day_of(event)
+		while _events_by_day.has(day):
+			day -= 1
+		_events_by_day[day] = event
+	if viewing_today():
+		for call: Dictionary in CareerSponsorAgenda.month_plan(state):
+			_sponsors_by_day[int(call["day"])] = call
 
 
 func entered() -> void:
@@ -105,8 +115,16 @@ func _day_shown(event: CareerCalendar.CareerEvent) -> int:
 	return day_of(event)
 
 
-static func rest_day(day: int) -> bool:
-	return day % COLUMNS == 0
+func _planned_action(day: int) -> String:
+	var state: CareerState = hub.session.state
+	var week: int = (day - 1) / COLUMNS + 1
+	if not viewing_today() or state.week != week:
+		return ""
+	return state.slots[CareerState.slot_for_weekday((day - 1) % COLUMNS)]
+
+
+func _recovery_day(day: int) -> bool:
+	return _planned_action(day) in ["rest", "physio"]
 
 
 func focus_default() -> void:
@@ -186,41 +204,37 @@ func _mark_today(panel: Control, top: float, cell_width: float, cell_height: flo
 
 func _legend(panel: Control, rect: Rect2) -> void:
 	var legend: HBoxContainer = CareerFifa.row(14)
-	for pair: Array in [[REST_FILL, "REST DAY"], [CAMP_FILL, "CAMP"], [EVENT_FILL, "EVENT"]]:
+	for pair: Array in [[REST_FILL, "REST DAY"], [CAMP_FILL, "TRAINING"], [EVENT_FILL, "COMPETITION"], [SPONSOR_FILL, "BRAND"]]:
 		var swatch: ColorRect = ColorRect.new()
 		swatch.color = pair[0]
 		swatch.custom_minimum_size = Vector2(16.0, 16.0)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		legend.add_child(swatch)
-		legend.add_child(CareerFifa.title(str(pair[1]), 18, Color.WHITE, 700))
-	CareerFifa.place(panel, legend, Vector2(rect.size.x - 380.0, 28.0), Vector2(356.0, 24.0))
+		legend.add_child(CareerFifa.title(LocalText.message(str(pair[1])), 18, Color.WHITE, 700))
+	panel.add_child(legend)
+	legend.position = Vector2(rect.size.x - legend.get_combined_minimum_size().x - 24.0, 28.0)
 
 
 func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	var event: CareerCalendar.CareerEvent = _events_by_day.get(day) as CareerCalendar.CareerEvent
-	var fill: Color = EVENT_FILL if event != null else (REST_FILL if rest_day(day) else CAMP_FILL)
-	var ink: Color = CareerFifa.GRAPHITE if event != null else Color.WHITE
-	var caption_ink: Color = CareerFifa.NEON if event == null and rest_day(day) else ink
-	if event == null and not rest_day(day):
-		caption_ink = CareerFifa.MUTED_LIGHT
+	var sponsor: Dictionary = _sponsors_by_day.get(day, {})
+	var booked_day: bool = event != null or not sponsor.is_empty()
+	var recovery: bool = _recovery_day(day)
+	var fill: Color = (EVENT_FILL if event != null else SPONSOR_FILL) if booked_day else (REST_FILL if recovery else CAMP_FILL)
+	var ink: Color = CareerFifa.GRAPHITE if booked_day else Color.WHITE
+	var caption_ink: Color = ink if booked_day else (CareerFifa.NEON if recovery else CareerFifa.MUTED_LIGHT)
 	var button: Button = CareerFifa.tile(rect.size, fill)
 	CareerFifa.place(panel, button, rect.position, rect.size)
 	CareerFifa.place(button, CareerFifa.title(str(day), 30, ink), Vector2(10.0, 6.0))
-	if event != null:
-		# The organization's logo, not the event banner: banners live in the
-		# arenas only (operator, 30/11/2026). Its colour runs along the foot.
-		var mark_size: Vector2 = Vector2(rect.size.x - 24.0, rect.size.y - 92.0)
-		CareerFifa.place(button, CareerStyle.org_mark(event.org, mark_size, true), Vector2(12.0, 44.0), mark_size)
-		var strip: ColorRect = ColorRect.new()
-		strip.color = CareerCatalog.ORGS.get(event.org, {}).get("color", CareerFifa.GRAPHITE)
-		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		CareerFifa.place(button, strip, Vector2(0.0, rect.size.y - EVENT_STRIP), Vector2(rect.size.x, EVENT_STRIP))
-	var caption: String = event_line(event) if event != null else ("REST DAY" if rest_day(day) else "TRAINING")
-	var label: Label = CareerFifa.title(caption, 15, caption_ink, 700)
+	var caption: String = "REST DAY" if recovery else "TRAINING"
+	if booked_day:
+		caption = _cell_booking(button, rect.size, event, sponsor)
+	var label: Label = CareerFifa.title(LocalText.message(caption), 15, caption_ink, 700)
 	label.clip_text = true
-	var caption_y: float = rect.size.y - (32.0 if event != null else 26.0)
+	var caption_y: float = rect.size.y - (32.0 if booked_day else 26.0)
 	CareerFifa.place(button, label, Vector2(10.0, caption_y), Vector2(rect.size.x - 16.0, 20.0))
-	if event != null and hub.session.state.registrations.has(event.id):
+	var registered: bool = event != null and hub.session.state.registrations.has(event.id)
+	if registered or sponsor.get("status") == "COMPLETED":
 		CareerFifa.place(button, CareerFifa.tag("✓", CareerFifa.GRAPHITE, Color.WHITE, 14), Vector2(rect.size.x - 30.0, 8.0))
 	button.focus_entered.connect(show_day.bind(day))
 	button.pressed.connect(_on_day_pressed.bind(day))
@@ -229,10 +243,27 @@ func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	return button
 
 
+func _cell_booking(button: Button, cell: Vector2, event: CareerCalendar.CareerEvent, sponsor: Dictionary) -> String:
+	var mark_size: Vector2 = Vector2(cell.x - 24.0, cell.y - 92.0)
+	var mark: Control
+	var strip: ColorRect = ColorRect.new()
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if event != null:
+		mark = CareerStyle.org_mark(event.org, mark_size, true)
+		strip.color = CareerCatalog.ORGS.get(event.org, {}).get("color", CareerFifa.GRAPHITE)
+	else:
+		mark = CareerStyle.sponsor_mark(str(sponsor["sponsor"]), mark_size)
+		strip.color = Color("#7B4DA9")
+	CareerFifa.place(button, mark, Vector2(12.0, 44.0), mark_size)
+	CareerFifa.place(button, strip, Vector2(0.0, cell.y - EVENT_STRIP), Vector2(cell.x, EVENT_STRIP))
+	return event_line(event) if event != null else str(CareerSponsorship.CALLS[sponsor["call"]]["title"])
+
+
 static func event_line(event: CareerCalendar.CareerEvent) -> String:
-	## Short caption of an event cell, with the city: "RIO OPEN · RIO".
+	## Short caption of an event cell, with the city if needed.
 	var name: String = event.name.replace("INTERNATIONAL ", "").replace("IBJJF ", "")
-	return "%s · %s" % [name, event.city.to_upper()]
+	var city: String = event.city.to_upper()
+	return name if city in name else "%s · %s" % [name, city]
 
 
 func _link_grid() -> void:
@@ -266,18 +297,24 @@ func show_day(day: int) -> void:
 	## Fill the inspector with the day under the cursor.
 	focused_day = clampi(day, 1, COLUMNS * WEEKS)
 	focused_event = _events_by_day.get(focused_day) as CareerCalendar.CareerEvent
+	register_button = null
 	for child: Node in _inspector.get_children():
 		_inspector.remove_child(child)
 		child.queue_free()
 	var width: float = _inspector.size.x
-	var hero: float = _inspector.size.y * 0.44
-	var picture: Array = hero_photo(focused_event, rest_day(focused_day))
+	var hero: float = _inspector.size.y * 0.39
+	var picture: Array = hero_photo(focused_event, _recovery_day(focused_day))
+	var sponsor: Dictionary = _sponsors_by_day.get(focused_day, {})
+	if not sponsor.is_empty():
+		picture = [CareerDecisionModal.SPONSOR_PHOTO, Vector2(0.5, 0.5)]
 	var file: String = picture[0]
 	var focal: Vector2 = picture[1]
 	CareerFifa.photo(_inspector, file, Rect2(0.0, 0.0, width, hero), focal)
 	CareerFifa.gradient(_inspector, Rect2(0.0, hero * 0.55, width, hero * 0.45), Color(INSPECTOR_FILL, 0.0), INSPECTOR_FILL, 180.0)
 	if focused_event != null:
 		_inspect_event(focused_event, width, hero)
+	elif not sponsor.is_empty():
+		_inspect_sponsor(sponsor, width, hero)
 	else:
 		_inspect_day(focused_day, width, hero)
 
@@ -286,11 +323,11 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 	CareerFifa.place(_inspector, CareerFifa.tag("%s · %s" % [event.org, CareerCentralTab.event_tier(event)], CareerFifa.WHITE, CareerFifa.GRAPHITE, 18), Vector2(14.0, 14.0))
 	var mark_size: Vector2 = Vector2(150.0, 90.0)
 	CareerFifa.place(_inspector, CareerStyle.org_mark(event.org, mark_size), Vector2(width - mark_size.x - 16.0, hero - mark_size.y - 14.0), mark_size)
-	var name: Label = CareerFifa.title(event.name, 40, Color.WHITE)
+	var name: Label = CareerFifa.title(event.name, 34, Color.WHITE)
 	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	CareerFifa.place(_inspector, name, Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 0.0))
 	var stream: String = str(CareerCatalog.STREAMS.get(event.stream, {}).get("name", event.stream))
-	CareerFifa.place(_inspector, CareerFifa.body("Broadcast: %s · %s" % [stream, event.city], 15, CareerFifa.CYAN, 700), Vector2(24.0, hero + 56.0))
+	CareerFifa.place(_inspector, CareerFifa.body(LocalText.message("Broadcast: %s · %s") % [stream, event.city], 15, CareerFifa.CYAN, 700), Vector2(24.0, hero + 78.0))
 	var reason: String = hub.session.register_block_reason(event)
 	var rows: Array = [
 		["DIVISION", LocalText.division(event.division(hub.session.profile))],
@@ -299,7 +336,7 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 		["WEAR", LocalText.message("-%d ENERGY · +%d FATIGUE / BOUT") % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]],
 		["STATUS", "OPEN" if reason.is_empty() else reason],
 	]
-	_rows(rows, width, hero + 92.0)
+	_rows(rows, width, hero + 108.0)
 	if reason == "FIGHT CONFIRMED":
 		_call(reason, width, false)
 		return
@@ -310,29 +347,50 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 	_call(call, width, (registered and not fight_week) or reason.is_empty())
 
 
+func _inspect_sponsor(call: Dictionary, width: float, hero: float) -> void:
+	var tag: Control = CareerFifa.tag(LocalText.message("SPONSOR"), SPONSOR_FILL, CareerFifa.GRAPHITE, 18)
+	CareerFifa.place(_inspector, tag, Vector2(14.0, 14.0))
+	var mark_size: Vector2 = Vector2(150.0, 76.0)
+	var mark: Control = CareerStyle.sponsor_mark(str(call["sponsor"]), mark_size)
+	CareerFifa.place(_inspector, mark, Vector2(width - mark_size.x - 16.0, hero - mark_size.y - 14.0), mark_size)
+	var title: Label = CareerFifa.title(CareerSponsorship.call_title(call), 34, Color.WHITE)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	CareerFifa.place(_inspector, title, Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 0.0))
+	var details: Label = CareerFifa.wrap(CareerSponsorship.call_description(call), 17, Color.WHITE, width - 48.0)
+	CareerFifa.place(_inspector, details, Vector2(24.0, hero + 84.0))
+	var kind: String = str(call["call"])
+	_rows([
+		["PAYS", CareerSponsorship.reward_text(kind)],
+		["WEAR", CareerSponsorship.cost_text(kind)],
+		["STATUS", call["status"]],
+	], width, hero + 156.0)
+	if call["status"] == "PENDING":
+		_call(LocalText.message("VIEW COMMITMENT"), width, true)
+
+
 func _money_line(event: CareerCalendar.CareerEvent) -> String:
 	if event.invite_only:
 		return "INVITE ONLY · CONTRACT PURSE"
-	var points: String = LocalText.message("%d★ RANK PTS") % event.stars if event.stars > 0 else "PRIZE PURSE"
+	var points: String = LocalText.message("%d★ RANK PTS") % event.stars if event.stars > 0 else LocalText.message("PRIZE PURSE")
 	return LocalText.message("-%s ENTRY · %s") % [CareerStyle.money(event.fee), points]
 
 
 func _inspect_day(day: int, width: float, hero: float) -> void:
-	var rest: bool = rest_day(day)
+	var rest: bool = _recovery_day(day)
 	CareerFifa.place(_inspector, CareerFifa.tag("REST DAY" if rest else "CAMP DAY", CareerFifa.NEON if rest else CareerFifa.WHITE, CareerFifa.GRAPHITE, 18), Vector2(14.0, 14.0))
 	var weekday: String = WEEKDAYS[(day - 1) % COLUMNS]
 	CareerFifa.place(_inspector, CareerFifa.title("%s %d %s" % [LocalText.message(weekday), day, LocalText.message(MONTHS[view_month - 1])], 40, Color.WHITE), Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 46.0))
 	var state: CareerState = hub.session.state
 	var week: int = (day - 1) / COLUMNS + 1
 	var rows: Array = [["WEEK", "W%d · %s %d" % [week, LocalText.message(CareerCalendar.month_name(view_month)), view_year]]]
-	if rest:
-		rows.append(["PLAN", "RECOVERY · NO CAMP BLOCK"])
-	else:
-		var slot: int = mini(((day - 1) % COLUMNS) / 2, CareerState.SLOT_COUNT - 1)
-		rows.append(["BLOCK", CareerState.SLOT_TITLES[slot]])
-		var current: bool = view_year == state.year and view_month == state.month and week == state.week
-		var action_id: String = state.slots[slot] if current else ""
-		rows.append(["DRILL", str(CareerCatalog.action(action_id)["name"]).to_upper() if not action_id.is_empty() else ("FREE BLOCK" if current else "PLANNED ON THAT WEEK")])
+	var slot: int = CareerState.slot_for_weekday((day - 1) % COLUMNS)
+	rows.append(["BLOCK", CareerState.SLOT_TITLES[slot]])
+	var action_id: String = _planned_action(day)
+	var active_week: bool = viewing_today() and week == state.week
+	var plan: String = "FREE BLOCK" if active_week else "PLANNED ON THAT WEEK"
+	if not action_id.is_empty():
+		plan = str(CareerCatalog.action(action_id)["name"])
+	rows.append(["PLAN", plan])
 	_rows(rows, width, hero + 60.0)
 
 
@@ -341,13 +399,15 @@ func _rows(rows: Array, width: float, top: float) -> void:
 	for pair: Array in rows:
 		var line: HBoxContainer = CareerFifa.row(10)
 		line.custom_minimum_size = Vector2(width - 48.0, 40.0)
-		var key: Label = CareerFifa.title(str(pair[0]), 19, CareerFifa.MUTED_LIGHT, 700)
+		var key: Label = CareerFifa.title(LocalText.message(str(pair[0])), 19, CareerFifa.MUTED_LIGHT, 700)
 		key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(key)
-		var value: Label = CareerFifa.title(str(pair[1]), 19, Color.WHITE, 700)
+		var value: Label = CareerFifa.title(LocalText.message(str(pair[1])), 19, Color.WHITE, 700)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value.clip_text = true
-		value.custom_minimum_size = Vector2((width - 48.0) * 0.62, 0.0)
+		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		value.custom_minimum_size = Vector2((width - 48.0) * 0.68, 0.0)
 		line.add_child(value)
 		stack.add_child(line)
 		var rule: ColorRect = ColorRect.new()
@@ -363,7 +423,7 @@ func _call(text: String, width: float, enabled: bool) -> void:
 	register_button = CareerFifa.tile(Vector2(width - 48.0, 58.0), CareerFifa.NAVY if enabled else CareerFifa.OVR_GREY)
 	register_button.focus_mode = Control.FOCUS_NONE
 	register_button.add_theme_stylebox_override("normal", CareerFifa.flat(CareerFifa.NAVY if enabled else CareerFifa.OVR_GREY, Color(1, 1, 1, 0.55) if enabled else Color.TRANSPARENT, 2 if enabled else 0))
-	var caption: RichTextLabel = CareerFifa.glyph_text(("✕ " if enabled else "") + text, 24, Color.WHITE, 800)
+	var caption: RichTextLabel = CareerFifa.glyph_text(("✕ " if enabled else "") + LocalText.message(text), 24, Color.WHITE, 800)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.fit_content = false
 	CareerFifa.place(register_button, caption, Vector2.ZERO, Vector2(width - 48.0, 58.0))
@@ -372,9 +432,16 @@ func _call(text: String, width: float, enabled: bool) -> void:
 
 func _on_day_pressed(day: int) -> void:
 	var event: CareerCalendar.CareerEvent = _events_by_day.get(day) as CareerCalendar.CareerEvent
-	if event == null:
+	if event != null:
+		_on_register(event)
 		return
-	_on_register(event)
+	var call: Dictionary = _sponsors_by_day.get(day, {})
+	if call.get("status") != "PENDING":
+		return
+	for invite: Dictionary in hub.session.state.invites:
+		if invite["id"] == call["id"]:
+			hub.open_modal(CareerDecisionModal.create(hub, invite))
+			return
 
 
 func _on_register(event: CareerCalendar.CareerEvent) -> void:

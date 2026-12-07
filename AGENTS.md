@@ -319,9 +319,22 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
 
 - Lutador criado começa com overall 60 e ganha SP por luta oficial.
 - Semana/mês em `CareerWeek` (energia, fadiga, camp, caixa de entrada que
-  segura a semana); eventos no `CareerCalendar`; chaves de 8 ou 16.
+  segura a semana); cinco blocos de camp (seg–ter, qua, qui, sex, sáb–dom),
+  com a competição registrada em uma entrada própria. Eventos no
+  `CareerCalendar`; chaves de 8 ou 16.
 - Patrocínios por nicho exclusivo (KIT, BEVERAGE, SUPPLEMENTS…), no máximo 4
-  contratos; propostas pela caixa de entrada do Office.
+  contratos; propostas pela caixa de entrada do Office. `CareerSponsorAgenda`
+  distribui os compromissos ao longo do mês em dias úteis distintos. Uma
+  campanha promocional por semana de competição inscrita pode ser ligada à
+  luta. As demais campanhas são da marca. O atleta resolve os compromissos
+  da semana pelo calendário ou pela caixa de entrada. Cachês creditados ao
+  cumprir: post $75, presença em loja $200, campanha $300, inclusive nos
+  contratos locais com permuta. Datas emitidas e situações ficam no save.
+- Dar aulas na academia é opcional e começa desligado. Cada semana de aulas
+  ocupa o primeiro bloco do camp, custa 15 de energia e soma 5 de fadiga.
+  Quatro semanas rendem $1.050 no fechamento do mês. O pagamento é
+  proporcional às semanas trabalhadas, e cada semana dá desconto de ¼ na
+  mensalidade da própria academia.
 - STORE: kits comprados com $ (`CareerStore`); o CAF não escolhe kit.
 - Contrato UFC BJJ: ouro qualificatório, 2 vitórias em Fight Night, hype e
   vitórias profissionais (`CareerMedia`); contrato exclusivo trava outros

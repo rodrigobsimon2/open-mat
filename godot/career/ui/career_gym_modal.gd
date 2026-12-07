@@ -12,9 +12,8 @@ const CARD_SIZE: Vector2 = Vector2(330.0, 150.0)
 
 var warning: Label
 var gym_buttons: Array[Button] = []
-## Teaching at the current gym (moved here from the old GYM & SKILLS tab, career
-## UI v2): fee waived, block 01 locked to the classes.
 var teach_button: Button
+var teaching_forecast: Label
 var _time: float = 0.0
 
 
@@ -29,9 +28,7 @@ func build() -> void:
 	warning = CareerFifa.text("", 20, CareerStyle.ALERT, true)
 	body.add_child(warning)
 	body.add_child(CareerFifa.text(LocalText.message("YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)") % [hub.session.overall(), state.hype, state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
-	teach_button = CareerFifa.option(_teach_text(state), CareerStyle.BLUE, 640.0)
-	teach_button.pressed.connect(_toggle_teaching)
-	body.add_child(teach_button)
+	_build_teaching(state)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override("h_separation", 12)
@@ -42,16 +39,40 @@ func build() -> void:
 	body.add_child(CareerFifa.pad_prompt(["✕ JOIN / TOGGLE TEACHING", "○ CLOSE"], 17))
 
 
-static func _teach_text(state: CareerState) -> String:
-	return LocalText.message("TEACH CLASSES AT %s: %s  (FEE WAIVED · BLOCK 01 LOCKED)") % [
-		str(state.gym()["name"]).to_upper(), "ON" if state.teaching_at_gym else "OFF"
+func _build_teaching(state: CareerState) -> void:
+	var terms: CareerWeek.Delta = CareerWeek.preview(state, CareerCatalog.TEACHING)
+	var details: String = LocalText.message("%s / 4 WEEKS · GYM FEE DISCOUNT PER WEEK TAUGHT · BLOCK 01 · %s") % [
+		CareerStyle.money(CareerWeek.COACHING_MONTHLY), CareerTrainingTab.delta_text(terms, true),
 	]
+	body.add_child(CareerFifa.text(details, 19, CareerStyle.TEXT, true))
+	teaching_forecast = CareerFifa.text("", 18, CareerStyle.MUTED, true)
+	body.add_child(teaching_forecast)
+	teach_button = CareerFifa.option("", CareerStyle.BLUE, 640.0)
+	teach_button.pressed.connect(_toggle_teaching)
+	body.add_child(teach_button)
+	_refresh_teaching(state)
+
+
+func _refresh_teaching(state: CareerState) -> void:
+	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state, true)
+	var pay: String = CareerStyle.money(int(report.income.get(CareerWeek.COACHING_LINE, 0)))
+	var fee: String = CareerStyle.money(int(report.expenses.get("GYM FEE", 0)))
+	var forecast_text: String = "THIS MONTH · %s FROM CLASSES · %s GYM FEE" if state.teaching_at_gym else "IF YOU START THIS MONTH · %s FROM CLASSES · %s GYM FEE"
+	teaching_forecast.text = LocalText.message(forecast_text) % [pay, fee]
+	var reason: String = CareerLoyalty.teaching_change_reason(state, not state.teaching_at_gym)
+	var action: String = "STOP TEACHING" if state.teaching_at_gym else "START TEACHING"
+	if not state.teaching_at_gym and not state.slots[0].is_empty():
+		action = "START TEACHING · REPLACE BLOCK 01"
+	teach_button.text = LocalText.message(action if reason.is_empty() else reason)
+	teach_button.disabled = not reason.is_empty()
 
 
 func _toggle_teaching() -> void:
-	CareerLoyalty.teach(hub.session.state, not hub.session.state.teaching_at_gym)
+	var state: CareerState = hub.session.state
+	if not CareerLoyalty.teach(state, not state.teaching_at_gym):
+		return
 	hub.session.save()
-	teach_button.text = _teach_text(hub.session.state)
+	_refresh_teaching(state)
 	hub.refresh_all()
 	teach_button.grab_focus()
 

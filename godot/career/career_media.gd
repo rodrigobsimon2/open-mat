@@ -35,28 +35,36 @@ const DECLINE_HYPE: int = -40
 static func weekly_invites(state: CareerState) -> void:
 	## New invites at the start of each week (deterministic by date).
 	prune_invites(state)
-	var stamp: int = state.stamp()
-	if state.hype >= 400 and stamp % PODCAST_EVERY_WEEKS == 0:
-		var outlet: String = PODCASTS[(stamp / PODCAST_EVERY_WEEKS) % PODCASTS.size()]
-		_add(state, _podcast(state, outlet, 120, 280))
-	if state.hype >= 6000 and stamp % 13 == 0:
-		_add(state, _podcast(state, "rogan", 1500, 1500))
-	if state.month == 1 and state.week == 1 and state.sponsors.is_empty():
-		_add(state, sponsor_offer(state, "acai"))
-	if state.week == 2:
-		_offer_next_sponsor(state)
-	_booking_invites(state, stamp)
 	CareerSponsorship.weekly_calls(state)
 	CareerUfcInvite.weekly_check(state)
+	_add(state, _routine_invite(state))
 
 
-static func _booking_invites(state: CareerState, stamp: int) -> void:
-	## Seminar: hype 4000+ and a Grand Slam title; course: hype 1500+.
+static func _routine_invite(state: CareerState) -> Dictionary:
+	## One routine invitation per week. Keep rarer opportunities ahead of recurring podcasts.
+	var stamp: int = state.stamp()
+	if state.month == 1 and state.week == 1 and state.sponsors.is_empty():
+		return sponsor_offer(state, "acai")
+	var booking: Dictionary = _booking_invite_due(state, stamp)
+	if not booking.is_empty():
+		return booking
+	if state.hype >= 6000 and stamp % 13 == 0:
+		return _podcast(state, "rogan", 1500, 1500)
+	if state.hype >= 400 and stamp % PODCAST_EVERY_WEEKS == 0:
+		var outlet: String = PODCASTS[(stamp / PODCAST_EVERY_WEEKS) % PODCASTS.size()]
+		return _podcast(state, outlet, 120, 280)
+	return _next_sponsor_offer(state) if state.week == 2 else {}
+
+
+static func _booking_invite_due(state: CareerState, stamp: int) -> Dictionary:
 	var seminar: Dictionary = CareerCatalog.action("seminar")
 	if state.hype >= int(seminar["hype_min"]) and state.has_grand_slam_title() and stamp % SEMINAR_EVERY_WEEKS == 2:
-		_add(state, booking_invite(state, "seminar"))
+		var invite: Dictionary = booking_invite(state, "seminar")
+		if not invite.is_empty():
+			return invite
 	if state.hype >= int(CareerCatalog.action("instructional")["hype_min"]) and stamp % INSTRUCTIONAL_EVERY_WEEKS == 3:
-		_add(state, booking_invite(state, "instructional"))
+		return booking_invite(state, "instructional")
+	return {}
 
 
 static func booking_invite(state: CareerState, action_id: String) -> Dictionary:
@@ -68,7 +76,7 @@ static func booking_invite(state: CareerState, action_id: String) -> Dictionary:
 		"id": "booking_%s_%d" % [action_id, state.stamp()], "kind": "booking", "action": action_id,
 		"outlet": "bjj_fanatics" if course else CareerCatalog.GENERAL_NEWS, "weeks_left": 2,
 		"title": "BJJ Fanatics · Record an Instructional" if course else "Seminar Invite",
-		"desc": ("A full week in the studio (all 3 blocks): +hype now, royalties every month." if course
+		"desc": (LocalText.message("A full week in the studio (all 5 blocks): +hype now, royalties every month.") if course
 			else "A gym wants you to teach a seminar. Plan it in any block in the next %d weeks." % BOOKING_WEEKS),
 		"a_label": "ACCEPT", "a_hype": 0, "a_post": "",
 		"b_label": "DECLINE (%d HYPE)" % DECLINE_HYPE, "b_hype": DECLINE_HYPE, "b_post": "",
@@ -173,7 +181,7 @@ static func _open_for(state: CareerState, entry: Dictionary) -> bool:
 	return CareerSponsorship.can_offer(state, entry)
 
 
-static func _offer_next_sponsor(state: CareerState) -> void:
+static func _next_sponsor_offer(state: CareerState) -> Dictionary:
 	## Offer the highest eligible tier, rotating brands across months.
 	for tier: int in [3, 2, 1]:
 		for index: int in range(CareerCatalog.SPONSORS.size()):
@@ -183,8 +191,8 @@ static func _offer_next_sponsor(state: CareerState) -> void:
 				continue
 			if not _open_for(state, entry):
 				continue
-			_add(state, sponsor_offer(state, str(entry["id"])))
-			return
+			return sponsor_offer(state, str(entry["id"]))
+	return {}
 
 
 static func resolve_invite(state: CareerState, invite_id: String, accept_first: bool) -> String:
@@ -208,8 +216,10 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 		var terms: Dictionary = sponsor_offer(state, str(entry["id"]))
 		for ended: String in CareerSponsorship.sign(state, entry, int(invite.get("monthly", terms["monthly"])), int(invite.get("level", 1))):
 			state.post(CareerCatalog.GENERAL_NEWS, "%s ends with %s: %s signs a rival brand." % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
+		CareerSponsorAgenda.reschedule(state)
 	if str(invite["kind"]) == CareerUfcInvite.KIND and accept_first:
 		CareerUfcInvite.accept(state, invite)
+		CareerSponsorAgenda.reschedule(state)
 	if str(invite["kind"]) == "booking" and accept_first:
 		state.bookings[str(invite["action"])] = state.stamp() + BOOKING_WEEKS
 	if str(invite["kind"]) == "sponsor_call":
@@ -250,6 +260,7 @@ static func sign_contract(state: CareerState, offer: Dictionary) -> void:
 	state.active_contract = offer.duplicate()
 	prune_invites(state)
 	CareerUfcInvite.restore_booking(state)
+	CareerSponsorAgenda.reschedule(state)
 	state.hype = mini(10000, state.hype + 300)
 
 

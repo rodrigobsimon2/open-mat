@@ -46,7 +46,7 @@ func build() -> void:
 
 func _line(caption: String, amount: int, color: Color) -> HBoxContainer:
 	var row: HBoxContainer = CareerStyle.hbox(10)
-	var left: Label = CareerFifa.text(caption, 19, CareerStyle.TEXT, true)
+	var left: Label = CareerFifa.text(LocalText.message(caption), 19, CareerStyle.TEXT, true)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(left)
 	row.add_child(CareerFifa.text(CareerStyle.money(amount), 26, color, true))

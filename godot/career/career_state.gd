@@ -9,9 +9,16 @@ extends RefCounted
 const SAVE_PATH: String = "user://open_mat/career_save.json"
 const START_YEAR: int = 2026
 const START_CASH: int = 600
-const SLOT_COUNT: int = 3
+const SLOT_COUNT: int = 5
 const FULL_ENERGY: int = 100
-const SLOT_TITLES: PackedStringArray = ["SLOT 1 · MON–TUE", "SLOT 2 · WED–THU", "SLOT 3 · FRI–SAT"]
+const SLOT_TITLES: PackedStringArray = [
+	"SLOT 1 · MON–TUE", "SLOT 2 · WED", "SLOT 3 · THU", "SLOT 4 · FRI", "SLOT 5 · SAT–SUN",
+]
+## First and last weekday of each block, with Monday at index 0.
+const SLOT_DAYS: Array[Vector2i] = [
+	Vector2i(0, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(4, 4), Vector2i(5, 6),
+]
+const WEEKEND_SLOT: int = SLOT_COUNT - 1
 
 var year: int = START_YEAR
 var month: int = 1
@@ -41,6 +48,9 @@ var creonte_months: int = 0
 ## Grand Slams / ADCC fought for the current gym while flagged (clears the tag).
 var creonte_big_events: int = 0
 var teaching_at_gym: bool = false
+## Classes completed this month and the clubs that granted the fee discount.
+var coaching_weeks_by_gym: Dictionary = {}
+var last_coaching_stamp: int = -1
 var injured: bool = false
 ## Week stamp whose camp already ran (-1 = none). In an event week the camp runs
 ## before FIGHT DAY (operator 30/11/2026); advancing that week does not run it again.
@@ -54,6 +64,9 @@ var active_contract: Dictionary = {}
 ## Sponsors by brand id: CareerSponsorship.new_deal
 ## ({"id", "progress", "monthly", "months_left", "strikes", "answered", "missed", "sent"}).
 var sponsors: Dictionary = {}
+## Issued sponsor commitments by call id, with their agenda day and outcome.
+var sponsor_commitments: Dictionary = {}
+var sponsor_schedule_key: String = ""
 ## STORE gear bought with cash (CareerStore keys "rashguard/<kit id>",
 ## "trunks/<kit id>"); only owned kits can be worn in the career.
 var gear_owned: PackedStringArray = PackedStringArray()
@@ -61,8 +74,8 @@ var gear_owned: PackedStringArray = PackedStringArray()
 var instructionals_owned: Array[Dictionary] = []
 ## Accepted invites to invite-only actions: {"seminar": last stamp it can be planned}.
 var bookings: Dictionary = {}
-## This week's three blocks (action ids, "" = free).
-var slots: PackedStringArray = PackedStringArray(["", "", ""])
+## This week's camp blocks (action ids, "" = free).
+var slots: PackedStringArray = empty_slots()
 ## Registered events: {"event_id": travel ("budget"/"pro"/"local")}.
 var registrations: Dictionary = {}
 ## Events already fought (ids), so a week is not replayed.
@@ -176,8 +189,7 @@ static func from_dict(data: Dictionary) -> CareerState:
 			state._assign(key, data[key])
 	if state.monthly_fatigue == MAX_FATIGUE:
 		state.injured = true
-	if state.slots.size() != SLOT_COUNT:
-		state.slots = PackedStringArray(["", "", ""])
+	state._migrate_camp_slots()
 	# The neighbourhood academy left the catalog (01/12/2026): saves still
 	# flying its flag move to the default origin gym.
 	if CareerCatalog.gym(state.origin_gym_id).is_empty():
@@ -186,7 +198,9 @@ static func from_dict(data: Dictionary) -> CareerState:
 		state.active_gym_id = state.origin_gym_id
 	state._migrate_sponsor_deals()
 	state._drop_retired_actions()
+	state._restore_teaching_slot()
 	state._remove_retired_sponsor_messages()
+	CareerSponsorAgenda.restore(state)
 	CareerMedia.prune_invites(state)
 	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
 	state.cash = maxi(0, state.cash)
@@ -198,12 +212,56 @@ func booked(action_id: String) -> bool:
 	return int(bookings.get(action_id, -1)) >= stamp()
 
 
+static func empty_slots() -> PackedStringArray:
+	var empty: PackedStringArray = PackedStringArray()
+	empty.resize(SLOT_COUNT)
+	return empty
+
+
+static func slot_for_weekday(weekday: int) -> int:
+	## Monday (0) through Sunday (6). Example: Sunday belongs to block 5.
+	for index: int in range(SLOT_DAYS.size()):
+		var days: Vector2i = SLOT_DAYS[index]
+		if weekday >= days.x and weekday <= days.y:
+			return index
+	return -1
+
+
+func _migrate_camp_slots() -> void:
+	## Move the old Fri–Sat plan to Sat–Sun; full-week activities still cover all blocks.
+	if slots.size() == SLOT_COUNT:
+		return
+	var legacy: PackedStringArray = slots
+	slots = empty_slots()
+	if legacy.size() != 3:
+		return
+	if legacy.count("instructional") == 3:
+		slots.fill("instructional")
+		return
+	slots[0] = legacy[0]
+	slots[1] = legacy[1]
+	slots[WEEKEND_SLOT] = legacy[2]
+
+
 func _drop_retired_actions() -> void:
 	# Saves planned before 05/12/2026 may hold Private Class, Content Day or
 	# the Wrestling Clinic in a block: the block is freed.
 	for index: int in range(slots.size()):
 		if not slots[index].is_empty() and CareerCatalog.action(slots[index]).is_empty():
 			slots[index] = ""
+
+
+func _restore_teaching_slot() -> void:
+	## Older saves may have lost the reserved block during action cleanup.
+	if CareerWeek.camp_done(self):
+		return
+	if teaching_at_gym:
+		for index: int in range(1, slots.size()):
+			if CareerCatalog.action(slots[index]).get("full_week", false):
+				slots[index] = ""
+		slots[0] = CareerWeek.TEACHING_MARK
+	elif slots[0] == CareerWeek.TEACHING_MARK:
+		slots[0] = ""
 
 
 func _remove_retired_sponsor_messages() -> void:
@@ -283,8 +341,8 @@ static func _fields() -> PackedStringArray:
 		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "hype",
 		"origin_gym_id", "active_gym_id", "months_at_current_gym", "switch_months",
 		"team_switches", "creonte_flag", "creonte_months", "creonte_big_events",
-		"teaching_at_gym", "injured", "ibjjf_results", "ufc_bjj_rank",
-		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
+		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "ufc_bjj_rank",
+		"adcc_qualified", "active_contract", "sponsors", "sponsor_commitments", "sponsor_schedule_key", "instructionals_owned", "slots",
 		"registrations", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered", "bookings",

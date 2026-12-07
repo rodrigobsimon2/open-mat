@@ -77,6 +77,8 @@ static func switch_gym(state: CareerState, target_gym: String, overall: int) -> 
 	state.team_switches += 1
 	state.switch_months.append(0)
 	state.teaching_at_gym = false
+	if not CareerWeek.camp_done(state) and state.slots[0] == CareerWeek.TEACHING_MARK:
+		state.slots[0] = ""
 	if tagged:
 		state.creonte_flag = true
 		state.creonte_months = 0
@@ -106,7 +108,25 @@ static func tier2_factor(state: CareerState) -> float:
 	return 0.75 if state.creonte_flag else 1.0
 
 
-static func teach(state: CareerState, enabled: bool) -> void:
-	## Teaching waives the monthly fee but locks slot 1 every week.
+static func teaching_change_reason(state: CareerState, enabled: bool) -> String:
+	## A new class uses block one and must fit around the rest of the confirmed week.
+	if CareerWeek.camp_done(state):
+		return "CAMP DONE THIS WEEK"
+	if not enabled:
+		return ""
+	if CareerCatalog.action(state.slots[0]).get("full_week", false):
+		return "CLEAR THE FULL-WEEK ACTIVITY FIRST"
+	if CareerWeek.planned_energy(state, 0) + int(CareerCatalog.TEACHING["energy"]) < 0:
+		return "NOT ENOUGH ENERGY"
+	return ""
+
+
+static func teach(state: CareerState, enabled: bool) -> bool:
+	## Start or stop the weekly classes at the current academy.
+	if state.teaching_at_gym == enabled:
+		return true
+	if not teaching_change_reason(state, enabled).is_empty():
+		return false
 	state.teaching_at_gym = enabled
 	state.slots[0] = CareerWeek.TEACHING_MARK if enabled else ""
+	return true

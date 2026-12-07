@@ -36,6 +36,8 @@ func build() -> void:
 		_sponsor_terms()
 	else:
 		body.add_child(CareerFifa.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
+	if invite["kind"] == "sponsor_call":
+		_commitment_terms()
 	body.add_child(CareerFifa.text(LocalText.message("DEADLINE: %d WEEK(S)") % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
 	var first_label: String = LocalText.message(str(invite["a_label"]))
 	var second_label: String = LocalText.message(str(invite["b_label"]))
@@ -48,6 +50,17 @@ func build() -> void:
 	row.add_child(second)
 	body.add_child(row)
 	body.add_child(CareerFifa.pad_prompt(["✕ %s" % first_label, "□ %s" % second_label, "○ LATER"], 17))
+
+
+func _commitment_terms() -> void:
+	var kind: String = str(invite["call"])
+	var call: Dictionary = hub.session.state.sponsor_commitments.get(invite["id"], {})
+	if not call.is_empty():
+		var weekday: String = CareerCalendarTab.WEEKDAYS[(int(call["day"]) - 1) % 7]
+		var date: String = LocalText.message("%s %d · WEEK %d") % [LocalText.message(weekday), int(call["day"]), int(call["week"])]
+		body.add_child(CareerFifa.text(date, 18, CareerStyle.TEXT, true))
+	body.add_child(CareerFifa.text(CareerSponsorship.reward_text(kind), 20, CareerStyle.TEXT, true))
+	body.add_child(CareerFifa.text(CareerSponsorship.cost_text(kind), 18, CareerStyle.MUTED, true))
 
 
 func _sponsor_terms() -> void:

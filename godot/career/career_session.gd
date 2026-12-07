@@ -56,7 +56,8 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 		session.state.athlete = session.profile.display_name()
 	CareerStore.strip_unowned(saved, session.profile)
 	CareerUfcInvite.restore_booking(saved)
-	session.finish_event_week()
+	if session.finish_event_week() == null:
+		CareerSponsorship.weekly_calls(saved)
 	current = session
 	return session
 
@@ -219,6 +220,7 @@ func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
 		return false
 	state.cash -= cost
 	state.registrations[event.id] = travel
+	CareerSponsorAgenda.reschedule(state)
 	save()
 	return true
 
@@ -233,6 +235,7 @@ func unregister(event: CareerCalendar.CareerEvent) -> bool:
 	var travel: String = str(state.registrations[event.id])
 	state.cash += event.fee + (0 if event.invite_only else travel_cost(travel))
 	state.registrations.erase(event.id)
+	CareerSponsorAgenda.reschedule(state)
 	save()
 	return true
 

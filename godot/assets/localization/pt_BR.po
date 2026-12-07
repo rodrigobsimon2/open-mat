@@ -190,8 +190,8 @@ msgstr "%s · GERAL %d · %s"
 msgid "%s · ✕ CHOOSE ACTIVITY"
 msgstr "%s · ✕ ESCOLHER ATIVIDADE"
 
-msgid "(%d/3 BLOCKS) · ✕ CHOOSE AN ACTIVITY"
-msgstr "(%d/3 BLOCOS) · ✕ ESCOLHER ATIVIDADE"
+msgid "(%d/%d BLOCKS) · ✕ CHOOSE AN ACTIVITY"
+msgstr "(%d/%d BLOCOS) · ✕ ESCOLHER ATIVIDADE"
 
 msgid "+%d  ·  3-SECOND COUNT"
 msgstr "+%d  ·  CONTAGEM DE 3 SEGUNDOS"
@@ -2569,8 +2569,8 @@ msgstr "SEU LIMITE DE FÔLEGO"
 msgid "You tapped."
 msgstr "Você bateu."
 
-msgid "Your black belt, $600 in the bank, three blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
-msgstr "Comece com seu faixa-preta, US$ 600 no banco e três blocos por semana. Dispute Opens e Grand Slams da IBJJF e receba convites para UFC BJJ Fight Nights. O custo de cada escolha aparece antes da confirmação."
+msgid "Your black belt, $600 in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
+msgstr "Comece com seu faixa-preta, US$ 600 no banco e cinco blocos por semana. Dispute Opens e Grand Slams da IBJJF e receba convites para UFC BJJ Fight Nights. O custo de cada escolha aparece antes da confirmação."
 
 msgid "back takes"
 msgstr "pegadas de costas"
@@ -3090,3 +3090,144 @@ msgstr "Da gravata simples, dê um passo cruzado para a rasteira por fora."
 
 msgid "Reap the outside leg (osoto gari)."
 msgstr "Varra a perna por fora (osoto gari)."
+
+msgid "COMPLETE"
+msgstr "CUMPRIR"
+
+msgid "SCHEDULED"
+msgstr "AGENDADO"
+
+msgid "PENDING"
+msgstr "PENDENTE"
+
+msgid "COMPLETED"
+msgstr "CUMPRIDO"
+
+msgid "DECLINED"
+msgstr "RECUSADO"
+
+msgid "MISSED"
+msgstr "PERDIDO"
+
+msgid "CANCELED"
+msgstr "CANCELADO"
+
+msgid "PAYS"
+msgstr "CACHÊ"
+
+msgid "WEAR"
+msgstr "DESGASTE"
+
+msgid "VIEW COMMITMENT"
+msgstr "VER COMPROMISSO"
+
+msgid "%s %d · WEEK %d"
+msgstr "%s %d · SEMANA %d"
+
+msgid "Sponsored Post"
+msgstr "Post patrocinado"
+
+msgid "Brand Appearance"
+msgstr "Presença em loja"
+
+msgid "Event Campaign"
+msgstr "Campanha de evento"
+
+msgid "Publish a campaign post on your social channels."
+msgstr "Publique um post da campanha nas suas redes sociais."
+
+msgid "Meet fans at the brand's store and take part in a photo shoot."
+msgstr "Encontre fãs na loja da marca e participe de uma sessão de fotos."
+
+msgid "Produce a campaign post for the brand during the week of %s."
+msgstr "Produza um post para a marca na semana do evento %s."
+
+msgid "+%s · +%d HYPE"
+msgstr "+%s · +%d HYPE"
+
+msgid "%d ENERGY"
+msgstr "%d ENERGIA"
+
+msgid "+%d FATIGUE"
+msgstr "+%d FADIGA"
+
+msgid "DECLINE (STRIKE)"
+msgstr "RECUSAR (ADVERTÊNCIA)"
+
+msgid "BRAND"
+msgstr "MARCA"
+
+msgid "COMPETITION"
+msgstr "COMPETIÇÃO"
+
+msgid "Brand Campaign"
+msgstr "Campanha da marca"
+
+msgid "Record a short product feature for the brand's campaign."
+msgstr "Grave um vídeo curto de produto para a campanha da marca."
+
+msgid "Broadcast: %s · %s"
+msgstr "Transmissão: %s · %s"
+
+msgid "REGISTERED"
+msgstr "INSCRIÇÃO CONFIRMADA"
+
+msgid "%s / 4 WEEKS · GYM FEE DISCOUNT PER WEEK TAUGHT · BLOCK 01 · %s"
+msgstr "%s / 4 SEMANAS · DESCONTO NA MENSALIDADE POR SEMANA DE AULA · BLOCO 01 · %s"
+
+msgid "THIS MONTH · %s FROM CLASSES · %s GYM FEE"
+msgstr "ESTE MÊS · %s EM AULAS · %s DE MENSALIDADE"
+
+msgid "STOP TEACHING"
+msgstr "PARAR DE DAR AULAS"
+
+msgid "START TEACHING"
+msgstr "COMEÇAR A DAR AULAS"
+
+msgid "START TEACHING · REPLACE BLOCK 01"
+msgstr "DAR AULAS · SUBSTITUIR BLOCO 01"
+
+msgid "CLEAR THE FULL-WEEK ACTIVITY FIRST"
+msgstr "LIBERE A ATIVIDADE QUE OCUPA A SEMANA INTEIRA"
+
+msgid "ACADEMY: %s  ·  ✕ TEAM & TEACHING"
+msgstr "ACADEMIA: %s  ·  ✕ EQUIPE E AULAS"
+
+msgid "%s FATIGUE"
+msgstr "%s FADIGA"
+
+msgid "%s · PAID AT MONTH END"
+msgstr "%s · PAGAMENTO NO FIM DO MÊS"
+
+msgid "CLASSES YOU TEACH"
+msgstr "AULAS MINISTRADAS"
+
+msgid "GYM FEE"
+msgstr "MENSALIDADE DA ACADEMIA"
+
+msgid "IF YOU START THIS MONTH · %s FROM CLASSES · %s GYM FEE"
+msgstr "SE COMEÇAR ESTE MÊS · %s EM AULAS · %s DE MENSALIDADE"
+
+msgid "✕ MANAGE CLASSES"
+msgstr "✕ GERENCIAR AULAS"
+
+msgid "SLOT 2 · WED"
+msgstr "BLOCO 2 · QUA"
+
+msgid "SLOT 3 · THU"
+msgstr "BLOCO 3 · QUI"
+
+msgid "SLOT 4 · FRI"
+msgstr "BLOCO 4 · SEX"
+
+msgid "SLOT 5 · SAT–SUN"
+msgstr "BLOCO 5 · SÁB–DOM"
+
+msgid "WEEKEND ONLY (SLOT 5)"
+msgstr "SÓ NO FIM DE SEMANA (BLOCO 5)"
+
+msgid "NEEDS ALL 5 BLOCKS"
+msgstr "PRECISA DOS 5 BLOCOS"
+
+msgid "A full week in the studio (all 5 blocks): +hype now, royalties every month."
+msgstr "Uma semana inteira no estúdio (5 blocos). Hype na hora e royalties todo mês."

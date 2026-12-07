@@ -9,7 +9,7 @@ var options: Dictionary[String, Button] = {}
 static func create(owner_hub: CareerHub, block: int) -> CareerActivityModal:
 	var modal: CareerActivityModal = CareerActivityModal.new()
 	modal.slot = block
-	modal.setup(owner_hub, "WEEKLY CAMP · " + CareerState.SLOT_TITLES[block], 1420.0)
+	modal.setup(owner_hub, LocalText.message("WEEKLY CAMP") + " · " + LocalText.message(CareerState.SLOT_TITLES[block]), 1420.0)
 	return modal
 
 

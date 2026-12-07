@@ -1,19 +1,17 @@
 class_name CareerWeek
 extends RefCounted
 ## Weekly and monthly loop (spec v1.5 §2):
-## - three action blocks per week; each costs/gives cash, weekly energy,
+## - five action blocks per week; each costs/gives cash, weekly energy,
 ##   monthly fatigue, skill points (to the CafProfile) and hype;
 ## - weekly energy refills every week; fatigue accumulates over the month;
 ##   the planned blocks spend it as they are slotted (planned_energy, shown in
 ##   the header) and run_week deducts it before the refill (operator,
 ##   30/11/2026: "a energy nunca é gasta");
-## - week 4 closes the month: living cost + gym fee (none while teaching),
-##   sponsors and instructional royalties credited; the classes the athlete
-##   teaches pay the fixed costs plus COACHING_MARGIN, so money always grows
-##   and never goes below zero (operator, 30/11/2026: "dinheiro não pode
-##   ficar no negativo, e tem que aumentar"; before, a new fighter who only
-##   trained fell $350 into debt in the first month); accumulated fatigue carries
-##   over (overtraining); month 12 pays the IBJJF ranking prizes;
+## - week 4 closes the month: living cost and gym fee are charged, and
+##   optional coaching, sponsors and instructional royalties paid. Teaching
+##   earns cash and a gym fee discount for each week actually worked.
+##   Cash remains at or above zero, accumulated fatigue carries over, and
+##   month 12 pays the IBJJF ranking prizes.
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
 ##   80+ -25% (+ camp injury risk), budget travel another -15%.
 ## - skill points (operator, 30/11/2026: harder to raise the overall): drills
@@ -28,15 +26,16 @@ const INJURY_FATIGUE: int = 80
 const TEACHING_MARK: String = "teaching"
 ## Competing wears the athlete (operator 30/11/2026: "lutar um campeonato gasta
 ## energia também ... o atleta tem que escolher qual vai lutar"). Prototype
-## sizes: in an event week a fourth agenda entry holds the event
+## sizes: in an event week a separate agenda entry holds the competition
 ## (travel, weigh-in, bouts) and takes EVENT_ENERGY of the week; every bout
 ## fought adds BOUT_FATIGUE to the month (CareerResults.apply_bout), which cuts
 ## the starting stamina ceiling at 50+/80+ and the skill points at 75+.
 const EVENT_ENERGY: int = 40
 const BOUT_FATIGUE: int = 10
 const OVERTRAINED_SP_SCALE: float = 0.5
-## What a month of teaching classes leaves after living cost and gym fee.
-const COACHING_MARGIN: int = 200
+## Full four-week coaching pay, with each worked week worth a quarter.
+const WEEKS_PER_MONTH: int = 4
+const COACHING_MONTHLY: int = 1050
 const COACHING_LINE: String = "CLASSES YOU TEACH"
 
 
@@ -100,20 +99,22 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary, profi
 	## Why `entry` cannot go in `slot` ("" = allowed).
 	if camp_done(state):
 		return "CAMP DONE THIS WEEK"
+	if entry.get("id") == TEACHING_MARK:
+		return "MANAGE TEACHING AT YOUR ACADEMY"
 	if slot == locked_slot(state):
 		return "SLOT LOCKED · TEACHING AT GYM"
-	if entry.has("slot_only") and int(entry["slot_only"]) != slot:
-		return "WEEKEND ONLY (SLOT 3)"
+	if entry.get("weekend_only", false) and slot != CareerState.WEEKEND_SLOT:
+		return "WEEKEND ONLY (SLOT 5)"
 	var requirement: String = activity_requirement(state, entry, profile)
 	if not requirement.is_empty():
 		return requirement
 	if bool(entry.get("heals", false)) and state.cash < 150:
 		return "NOT ENOUGH CASH"
-	if int(entry.get("slots", 1)) > 1 and locked_slot(state) >= 0:
-		return "NEEDS ALL 3 BLOCKS"
+	if entry.get("full_week", false) and locked_slot(state) >= 0:
+		return "NEEDS ALL 5 BLOCKS"
 	var remaining: int = planned_energy(state, slot)
-	if int(entry.get("slots", 1)) > 1:
-		remaining = state.weekly_energy - (EVENT_ENERGY if week_event(state) != null else 0)
+	if entry.get("full_week", false):
+		remaining = _available_energy(state)
 	if remaining + int(entry["energy"]) < 0:
 		return "NOT ENOUGH ENERGY"
 	return ""
@@ -140,15 +141,20 @@ static func planned_energy(state: CareerState, skip_slot: int = -1) -> int:
 	## ran, its blocks and the event are already spent).
 	if camp_done(state):
 		return state.weekly_energy
-	var energy: int = state.weekly_energy - (EVENT_ENERGY if week_event(state) != null else 0)
+	var energy: int = _available_energy(state)
 	for index: int in range(CareerState.SLOT_COUNT):
 		if index == skip_slot or state.slots[index].is_empty():
 			continue
 		var entry: Dictionary = CareerCatalog.action(state.slots[index])
-		if int(entry.get("slots", 1)) > 1 and (index > 0 or skip_slot >= 0):
+		if entry.get("full_week", false) and (index > 0 or skip_slot >= 0):
 			continue
 		energy += int(entry.get("energy", 0))
 	return mini(energy, CareerState.FULL_ENERGY)
+
+
+static func _available_energy(state: CareerState) -> int:
+	var event_cost: int = EVENT_ENERGY if week_event(state) != null else 0
+	return state.weekly_energy - event_cost - CareerSponsorship.pending_energy(state)
 
 
 static func assign(state: CareerState, slot: int, action_id: String, profile: CafProfile = null) -> bool:
@@ -159,11 +165,11 @@ static func assign(state: CareerState, slot: int, action_id: String, profile: Ca
 		return false
 	if not entry.is_empty() and not block_reason(state, slot, entry, profile).is_empty():
 		return false
-	if int(entry.get("slots", 1)) > 1:
-		state.slots = PackedStringArray([action_id, action_id, action_id])
+	if entry.get("full_week", false):
+		state.slots.fill(action_id)
 		return true
 	for index: int in range(CareerState.SLOT_COUNT):
-		if int(CareerCatalog.action(state.slots[index]).get("slots", 1)) > 1:
+		if CareerCatalog.action(state.slots[index]).get("full_week", false):
 			state.slots[index] = ""
 	state.slots[slot] = action_id
 	return true
@@ -185,6 +191,8 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 		if action_id.is_empty() or (action_id == "instructional" and recorded_instructional):
 			continue
 		var entry: Dictionary = CareerCatalog.action(action_id)
+		if action_id == TEACHING_MARK and not _record_class(state, index):
+			continue
 		if not activity_requirement(state, entry, profile).is_empty():
 			continue
 		recorded_instructional = recorded_instructional or action_id == "instructional"
@@ -217,6 +225,16 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 	return total
 
 
+static func _record_class(state: CareerState, slot: int) -> bool:
+	## A completed class earns its share even if the athlete later quits or switches gyms.
+	if not reserved(state, slot) or state.last_coaching_stamp == state.stamp():
+		return false
+	var gym_id: String = state.active_gym_id
+	state.coaching_weeks_by_gym[gym_id] = int(state.coaching_weeks_by_gym.get(gym_id, 0)) + 1
+	state.last_coaching_stamp = state.stamp()
+	return true
+
+
 static func _add(total: Delta, delta: Delta) -> void:
 	total.cash += delta.cash
 	total.energy += delta.energy
@@ -246,12 +264,12 @@ static func advance_week(state: CareerState, profile: CafProfile) -> MonthReport
 	## month report on week 4, else null.
 	if not camp_done(state):
 		run_week(state, profile)
-	state.slots = PackedStringArray(["", "", ""])
+	state.slots = CareerState.empty_slots()
 	if state.teaching_at_gym:
 		state.slots[0] = TEACHING_MARK
 	state.weekly_energy = CareerState.FULL_ENERGY
 	_expire_invites(state)
-	if state.week < 4:
+	if state.week < WEEKS_PER_MONTH:
 		state.week += 1
 		return null
 	var report: MonthReport = close_month(state, profile)
@@ -279,17 +297,24 @@ static func living_cost(state: CareerState) -> int:
 
 
 static func fixed_cost(state: CareerState) -> int:
-	return living_cost(state) + (0 if state.teaching_at_gym else int(state.gym()["cost"]))
+	return living_cost(state) + _gym_fee(state, _upcoming_classes(state, state.teaching_at_gym))
 
 
-static func month_forecast(state: CareerState) -> MonthReport:
-	## Income and expense lines the next month closing will apply, state untouched.
-	## Example: CareerWeek.month_forecast(state).expenses["LIVING COST"] -> 850
+static func month_forecast(state: CareerState, preview_teaching: bool = false) -> MonthReport:
+	## Estimate the month close. The academy can quote opting in before the athlete chooses.
+	var teaching: bool = state.teaching_at_gym or preview_teaching
+	return _month_budget(state, _upcoming_classes(state, teaching))
+
+
+static func _month_budget(state: CareerState, upcoming_classes: int) -> MonthReport:
 	var report: MonthReport = MonthReport.new()
 	report.expenses["LIVING COST"] = living_cost(state)
-	if not state.teaching_at_gym:
-		report.expenses["GYM FEE"] = int(state.gym()["cost"])
-	report.income[COACHING_LINE] = coaching_income(state)
+	var gym_fee: int = _gym_fee(state, upcoming_classes)
+	if gym_fee > 0:
+		report.expenses["GYM FEE"] = gym_fee
+	var pay: int = _coaching_pay(state, upcoming_classes)
+	if pay > 0:
+		report.income[COACHING_LINE] = pay
 	for slot: String in state.sponsors:
 		var entry: Dictionary = CareerCatalog.sponsor(str(state.sponsors[slot]["id"]))
 		if int(entry.get("monthly", 0)) > 0:
@@ -302,9 +327,24 @@ static func month_forecast(state: CareerState) -> MonthReport:
 	return report
 
 
-static func coaching_income(state: CareerState) -> int:
-	## Fixed costs plus COACHING_MARGIN. Example: Checkmat -> 850 + 500 + 200.
-	return fixed_cost(state) + CareerCatalog.LIVING_COST - living_cost(state) + COACHING_MARGIN
+static func _upcoming_classes(state: CareerState, teaching: bool) -> int:
+	if not teaching:
+		return 0
+	var current_done: bool = camp_done(state) or state.last_coaching_stamp == state.stamp()
+	return WEEKS_PER_MONTH - state.week + int(not current_done)
+
+
+static func _coaching_pay(state: CareerState, upcoming_classes: int) -> int:
+	var weeks: int = upcoming_classes
+	for worked: int in state.coaching_weeks_by_gym.values():
+		weeks += worked
+	return roundi(float(COACHING_MONTHLY) * weeks / WEEKS_PER_MONTH)
+
+
+static func _gym_fee(state: CareerState, upcoming_classes: int) -> int:
+	var teaching_weeks: int = int(state.coaching_weeks_by_gym.get(state.active_gym_id, 0)) + upcoming_classes
+	var paid_weeks: int = maxi(0, WEEKS_PER_MONTH - teaching_weeks)
+	return roundi(float(state.gym()["cost"]) * paid_weeks / WEEKS_PER_MONTH)
 
 
 static func forecast_net(report: MonthReport) -> int:
@@ -318,11 +358,12 @@ static func forecast_net(report: MonthReport) -> int:
 
 
 static func close_month(state: CareerState, profile: CafProfile) -> MonthReport:
-	var report: MonthReport = month_forecast(state)
+	var report: MonthReport = _month_budget(state, 0)
 	if state.month == 12:
 		_pay_season(state, profile, report)
 	CareerSponsorship.close_month(state, report)
 	_settle(state, report)
+	state.coaching_weeks_by_gym.clear()
 	CareerLoyalty.month_passed(state)
 	expire_adcc_qualification(state)
 	return report
