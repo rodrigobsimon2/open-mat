@@ -69,9 +69,8 @@ const FREED_M: float = 0.04
 ## The original's hkpWorld has gravity (0, -9.81, 0) (session3, 06/12/2026).
 # ponytail: Godot's default 9.8 stands in for 9.81 (0.1%).
 const GRAVITY_SCALE: float = 1.0
-## The mat: a plane at the rig's own height that only ragdoll bodies touch.
-## Standing clips put the feet's capsules 0.6-2.2 cm under it, lying bodies
-## up to 9.5 cm (06/12/2026); lowered 5-10 cm it no longer acted on them.
+## Every playable mat is flat at world y = 0. The plane supports ragdolls
+## independently of animation root height and of the visual skin correction.
 const FLOOR_LAYER: int = 1 << 12
 const FLOOR_OFFSET_M: float = 0.0
 ## Friction of a body on the mat. The file gives 0.3 to every body; the
@@ -95,7 +94,7 @@ var rig: FighterRig = null
 var bodies: Array[RigidBody3D] = []
 var poses: Array[Transform3D] = []  # the bone pose each body chased in the last drive()
 var floor_body: StaticBody3D = null
-var floor_offset_m: float = FLOOR_OFFSET_M  # floor height over the rig's own
+var floor_offset_m: float = FLOOR_OFFSET_M  # world height of the plane
 var _bones: PackedInt32Array = PackedInt32Array()
 var _parents: PackedInt32Array = PackedInt32Array()
 var _targets: Array[Transform3D] = []
@@ -313,8 +312,8 @@ func drive(delta: float) -> void:
 	_stepped = _settle == 0 and _driven_frame == Engine.get_physics_frames() - 1 and lag_m() <= TELEPORT_M
 	if not _stepped:
 		teleport()
-	if floor_body != null and not is_equal_approx(floor_body.global_position.y, rig.global_position.y + floor_offset_m):
-		floor_body.global_position = Vector3(0.0, rig.global_position.y + floor_offset_m, 0.0)
+	if floor_body != null and not is_equal_approx(floor_body.global_position.y, floor_offset_m):
+		floor_body.global_position = Vector3(0.0, floor_offset_m, 0.0)
 	for index: int in range(bodies.size()):  # parents first: _goal() reads the parent's pose
 		poses[index] = bone_pose(index)
 		_drive_body(index, poses[index], delta)

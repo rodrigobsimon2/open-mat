@@ -135,15 +135,18 @@ func _test_walk_cycles() -> void:
 		var previous: Array[Vector3] = []
 		var drift: float = 0.0
 		var lowest: float = INF
+		var mat_gap: float = 0.0
 		for _frame: int in range(45):
 			_step(stick)
 			var toes: Array[Vector3] = [_arena.fighter_a.get_bone_world_position("Bip L Toe0"), _arena.fighter_a.get_bone_world_position("Bip R Toe0")]
 			if not previous.is_empty():
 				drift += minf(_floor_distance(toes[0], previous[0]), _floor_distance(toes[1], previous[1])) / 44.0
 			lowest = minf(lowest, _arena.fighter_a.get_pelvis_world_position().y)
+			mat_gap = maxf(mat_gap, absf(_arena._mat_a.lift()))
 			previous = toes
 		var speed: float = (_arena.fighter_a.global_position - start).length() / 0.75
 		_expect(speed > 1.25 and speed < 1.6, "LS %s: original walk speed (%.2f m/s)" % [stick, speed])
+		_expect(mat_gap < 0.005, "LS %s: visible foot stays supported through the stride (%.3f m)" % [stick, mat_gap])
 		_expect(drift < MAX_MEAN_TOE_DRIFT_M, "LS %s: the slower toe drifts no more than the decoded clip (%.4f m/frame)" % [stick, drift])
 		_expect(lowest > idle_pelvis - 0.08, "LS %s: no crouch (pelvis %.2f vs idle %.2f)" % [stick, lowest, idle_pelvis])
 		_expect(walk.moving() and not _arena.fighter_a.foot_lock.stepping(0), "LS %s: the cycle places the feet, not the procedural steps" % stick)
@@ -239,14 +242,11 @@ func _test_wall_contacts() -> void:
 			_expect(_inside_walls(_arena.fighter_a) and _inside_walls(_arena.fighter_b), "both fighters blocked by every cage wall: " + state)
 			if state != "NEUTRAL":
 				_expect(absf(_arena._fighter_distance_m() - distance) < 0.001, "wall correction preserves paired contact")
-			_expect(_rests_on_bowl(_arena.fighter_a, state) and _rests_on_bowl(_arena.fighter_b, state), "wall slide keeps both fighters on the bowl surface")
-
-
-func _rests_on_bowl(fighter: FighterRig, state: String) -> bool:
-	## No contact sphere below the bowl; standing fighters also touch it (paired
-	## fighters share one lift, so the lower partner may hover on a ramp).
-	var lift: float = BowlGeometry.lift_for(fighter.get_contact_world_spheres())
-	return lift <= -0.001 and (state != "NEUTRAL" or lift >= -0.003)
+			var lift_a: float = _arena._mat_a.lift()
+			var lift_b: float = _arena._mat_b.lift()
+			_expect(absf(maxf(lift_a, lift_b)) < 0.005, "wall slide leaves the pair in visible contact with the mat")
+			if state == "NEUTRAL":
+				_expect(absf(minf(lift_a, lift_b)) < 0.005, "both fighters find their own support when free")
 
 
 func _inside_walls(fighter: FighterRig) -> bool:

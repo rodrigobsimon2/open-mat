@@ -73,6 +73,16 @@ Windows, com DualSense.
   (script no scratchpad que monta a tela e salva
   `root.get_texture().get_image()`). Luz e aparência 3D só no Windows, e
   pergunte antes.
+- Para revisar as telas e o HUD no Impeccable, rode
+  `OPEN_MAT_IMPECCABLE=/caminho/impeccable tools/ui_bridge/audit /tmp/open-mat-audit`
+  com um destino vazio. O Godot instancia os estados em inglês e português.
+  A ponte Rust gera o índice HTML, a geometria e o relatório do detector.
+  Desenhos de `_draw()` e o fundo 3D exigem conferir a imagem nativa.
+  Para converter o HTML editado de volta, rode
+  `cargo run --manifest-path tools/ui_bridge/Cargo.toml -- to-godot tela.html godot/ui/nova.tscn res://ui/nova.gd`.
+  A saída é uma cena com controles, geometria, foco direcional e um sinal
+  para as ações declaradas em `data-action`. O formato usa CSS inline e
+  preserva a lógica de jogo nos scripts do Godot.
 - **Captura no Windows** (`Godot_v4.7.2-stable_win64_console.exe`): `VkResult
   -2` = Windows sem memória porque o WSL segura cache. Confira a memória livre
   e peça ao operador para liberar (`wsl --shutdown` ou `drop_caches`).
@@ -228,6 +238,11 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
 - Tatame com atrito 1,0 e `rough` (vence o 0,3 dos corpos; o material do
   chão no original não foi lido): corpos deitados deslizam 12–15% menos.
 - Cada osso mapeado toma lugar e rotação do corpo (como o `+0xf8` do original).
+  O plano físico fica no topo do tatame (Y = 0). `MatContact` usa amostras da
+  malha com os pesos dos ossos para assentar cada lutador em pé. Engajados,
+  os dois mantêm a altura relativa e o ajuste visual após a física não
+  realimenta o alvo do ragdoll. Na passada lateral a sola estava cerca de
+  5 cm acima do tatame com o apoio pelas esferas YCX.
   Gravidade e chão ligados; `speculative_contact_distance = 0`. Juntas como
   rótulas (cones do arquivo pioram a medição); mão com torção travada; punho e
   tornozelo carregam 100 % do rolamento (`TwistBones.BODY_SHARE`).

@@ -235,8 +235,7 @@ func _traits(rect: Rect2) -> Button:
 	# Operator 05/12/2026: the Legion leg entanglement photo behind the card.
 	CareerFifa.photo(tile, "legion-leg-entanglement.jpg", Rect2(Vector2.ZERO, rect.size), Vector2(0.5, 0.45))
 	CareerFifa.gradient(tile, Rect2(Vector2.ZERO, rect.size), Color(0.04, 0.08, 0.14, 0.94), Color(0.04, 0.08, 0.14, 0.45), 90.0)
-	CareerFifa.place(tile, CareerFifa.title("TRAITS", 34, Color.WHITE), Vector2(24.0, 12.0))
-	CareerFifa.place(tile, CareerFifa.title(LocalText.message("EQUIPPED %d / %d  ·  OWNED %d / %d") % [profile.equipped.size(), state.trait_slots(), profile.traits.size(), FighterTraits.CATALOG.size()], 20, CareerFifa.CYAN, 700), Vector2(200.0, 22.0))
+	_add_trait_heading(tile, profile, state)
 	var icons: HBoxContainer = CareerFifa.row(12)
 	for id: String in profile.equipped:
 		var picture: TextureRect = TextureRect.new()
@@ -251,6 +250,16 @@ func _traits(rect: Rect2) -> Button:
 	CareerFifa.place(tile, CareerFifa.glyph_text("✕ BUY, EQUIP AND LEVEL UP TRAITS", 16, CareerFifa.MUTED_LIGHT, 700, false), Vector2(24.0, rect.size.y - 34.0))
 	tile.pressed.connect(func() -> void: hub.open_modal(CareerTraitsModal.create(hub)))
 	return tile
+
+
+static func _add_trait_heading(tile: Button, profile: CafProfile, state: CareerState) -> void:
+	var heading: HBoxContainer = CareerFifa.row(20)
+	heading.add_child(CareerFifa.title("TRAITS", 34, Color.WHITE))
+	var summary: String = LocalText.message("EQUIPPED %d / %d  ·  OWNED %d / %d") % [
+		profile.equipped.size(), state.trait_slots(), profile.traits.size(), FighterTraits.CATALOG.size(),
+	]
+	heading.add_child(CareerFifa.title(summary, 20, CareerFifa.CYAN, 700))
+	CareerFifa.place(tile, heading, Vector2(24.0, 12.0))
 
 
 func _drill_focus(rect: Rect2) -> Button:

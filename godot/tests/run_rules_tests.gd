@@ -162,6 +162,22 @@ func _test_corner_advice() -> void:
 	_expect(
 		"I don't see any bad areas" in clean_imp, "flawless round falls back to original IA176 line"
 	)
+	_test_corner_advice_portuguese(blue, red, pool)
+
+
+func _test_corner_advice_portuguese(
+	blue: RoundJudging.FighterRound, red: RoundJudging.FighterRound, pool: StaminaPool
+) -> void:
+	## Regression (07/12/2026 audit): the round report stayed in English in pt_BR.
+	var prior_locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("pt_BR")
+	var quiet: String = CornerAdviceHud.positive_feedback(_fighter(), _fighter())
+	var stats: String = CornerAdviceHud.round_stats_text(blue, pool)
+	var tips: String = CornerAdviceHud.improvement_feedback(blue, red, pool)
+	TranslationServer.set_locale(prior_locale)
+	_expect(quiet.begins_with("Tenha paciência"), "pt_BR patience line: %s" % quiet)
+	_expect("RASPAGENS 1" in stats and "QUEDAS 2" in stats, "pt_BR round stats: %s" % stats)
+	_expect("R2" in tips and not ("block his" in tips), "pt_BR coaching tips: %s" % tips)
 
 
 func _short_rules(title: bool) -> BoutRules:

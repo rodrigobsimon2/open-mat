@@ -31,7 +31,7 @@ static func begin_interval(arena: GrapplingArena) -> void:
 	reset_positions(arena, false)
 	arena.interval = true
 	ArenaHud.round_cut(
-		arena, "END OF ROUND %d" % (arena.bout.round_number if arena.bout != null else 1)
+		arena, LocalText.message("END OF ROUND %d") % (arena.bout.round_number if arena.bout != null else 1)
 	)
 	var corners: CornerTeam = arena.get_node_or_null("Corners") as CornerTeam
 	if corners != null:
@@ -46,7 +46,7 @@ static func start_round(arena: GrapplingArena) -> void:
 	## corners to centre mat, recover between-round stamina and hear the bell.
 	arena.interval = false
 	reset_positions(arena, false)
-	ArenaHud.round_cut(arena, "ROUND %d" % (arena.bout.round_number if arena.bout != null else 1))
+	ArenaHud.round_cut(arena, LocalText.message("ROUND %d") % (arena.bout.round_number if arena.bout != null else 1))
 	if arena.opponent != null:
 		arena.opponent.reset()
 	var referee: Referee = arena.get_node_or_null("Referee") as Referee

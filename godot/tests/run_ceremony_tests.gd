@@ -259,6 +259,14 @@ func _test_presence() -> void:
 	_expect(hud.red_flag.texture != null and hud.blue_flag.texture != null, "country flags")
 	_expect(hud.tag.text == LocalText.division(arena.weight_class), "weight class tag under the clock")
 	_expect(hud.round_label.text == "R1" and ":" in hud.headline.text, "clock and round box")
+	var prior_locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("pt_BR")
+	arena.bout.phase = BoutDirector.Phase.REST
+	arena.bout.time_left = 60.0
+	hud.refresh(arena.bout)
+	_expect(hud.headline.text == "1:00" and hud.phase_label.text == "Intervalo", "localized interval and clock have independent labels")
+	_expect(not hud.headline.get_global_rect().intersects(hud.round_label.get_global_rect()), "round box leaves the full interval clock readable")
+	TranslationServer.set_locale(prior_locale)
 	_expect(
 		ScoreboardHud.name_panel_rect(true).position.x < ScoreboardHud.name_panel_rect(false).position.x,
 		"red left, blue right"

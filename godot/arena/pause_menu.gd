@@ -1,16 +1,19 @@
 class_name PauseMenu
 extends CanvasLayer
-## Start-button pause menu: Continuar (resume), Reiniciar (restart the bout),
-## Golpes (moves available in the current position). Pauses the scene tree;
-## navigation with the D-pad (ui_up/ui_down), Cross/A to confirm, Circle/B back.
+## Pauses the scene tree. Navigate with the directional pad, Cross confirms
+## and Circle goes back.
 ## Example: PauseMenu.create(arena)
 
 const ACTION: StringName = &"pause_menu"
 const TITLE_SCENE_PATH: String = "res://arena/title_presentation.tscn"
 const ITEMS: PackedStringArray = ["RESUME", "RESTART", "MOVES", "QUIT TO MAIN MENU"]
-const MAIN_WIDTH: float = 380.0
+const MAIN_WIDTH: float = 440.0
 const MOVES_WIDTH: float = 800.0
-const HEADER_HEIGHT: float = 56.0
+const HEADER_HEIGHT: float = 100.0
+const MENU_MARKS: Array[BroadcastStyle.Mark] = [
+	BroadcastStyle.Mark.PLAY, BroadcastStyle.Mark.RESTART,
+	BroadcastStyle.Mark.MOVES, BroadcastStyle.Mark.EXIT,
+]
 const MOVES_PADDING_X: float = 28.0
 const MOVES_PADDING_Y: float = 18.0
 
@@ -31,8 +34,7 @@ static func create(owner_arena: GrapplingArena) -> PauseMenu:
 
 
 static func ensure_pad_buttons() -> void:
-	## Godot's default ui_accept/ui_cancel have no joypad buttons: add Cross/A
-	## to confirm and Circle/B to go back, so the menu works on the DualSense.
+	## Install the DualSense confirm/back mapping and remove keyboard bindings.
 	for action: StringName in [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev", &"ui_select"]:
 		for event: InputEvent in InputMap.action_get_events(action):
 			if event is InputEventKey:
@@ -56,16 +58,18 @@ func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.0, 0.62)
+	shade.color = BroadcastStyle.SCRIM
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	main_page = _page(shade)
+	_build_backdrop(shade)
+	main_page = _page(shade, 0.48)
 	main_page.add_child(_header("PAUSED", MAIN_WIDTH))
 	for index: int in range(ITEMS.size()):
 		var button: Button = Button.new()
-		button.text = ITEMS[index]
-		button.custom_minimum_size = Vector2(MAIN_WIDTH, 50.0)
+		button.text = LocalText.message(ITEMS[index])
+		button.custom_minimum_size = Vector2(MAIN_WIDTH, 57.0)
 		_style_button(button)
+		_add_button_mark(button, MENU_MARKS[index])
 		button.pressed.connect(choose.bind(index))
 		main_page.add_child(button)
 		buttons.append(button)
@@ -81,24 +85,43 @@ func _ready() -> void:
 	visible = false
 
 
+func _build_backdrop(shade: ColorRect) -> void:
+	var ruleset: String = arena.ruleset if arena != null else "ufc_bjj"
+	var image: TextureRect = BroadcastStyle.photo(shade, BroadcastStyle.venue_photo(ruleset), Rect2())
+	image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	image.anchor_left = 0.48
+	var edge: ColorRect = BroadcastStyle.plate(shade, Rect2(), BroadcastStyle.CLOCK_PAPER)
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	edge.anchor_left = 0.48
+	edge.anchor_right = 0.48
+	edge.offset_right = 5.0
+
+
+static func _add_button_mark(button: Button, drawing: BroadcastStyle.Mark) -> void:
+	var icon: Control = BroadcastStyle.mark(button, drawing, Vector2(22, 17), Color.WHITE)
+	icon.modulate = BroadcastStyle.READOUT
+	button.focus_entered.connect(func() -> void: icon.modulate = UiFocus.TEXT)
+	button.focus_exited.connect(func() -> void: icon.modulate = BroadcastStyle.READOUT)
+
+
 func _header(text: String, width: float = MAIN_WIDTH) -> Control:
-	## Slanted charcoal bar with the Open Mat logo and the page title.
-	var bar: BroadcastPanel = BroadcastPanel.new()
-	bar.stripe = BroadcastStyle.RED
-	bar.shade = BroadcastStyle.RED_SHADE
+	var bar: ColorRect = ColorRect.new()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.color = BroadcastStyle.DESK
 	bar.custom_minimum_size = Vector2(width, HEADER_HEIGHT)
+	BroadcastStyle.plate(bar, Rect2(0, 96, width, 4), BroadcastStyle.CLOCK_PAPER)
 	var logo: TextureRect = TextureRect.new()
 	logo.name = "OpenMatLogo"
 	logo.texture = preload("res://assets/presentation/open-mat-pause-logo.png")
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.position = Vector2(26.0, 6.0)
-	logo.size = Vector2(104.0, 44.0)
+	logo.position = Vector2(22.0, 16.0)
+	logo.size = Vector2(117.0, 60.0)
 	bar.add_child(logo)
-	var title: Label = BroadcastStyle.label(text, 30, Color.WHITE, true)
+	var title: Label = BroadcastStyle.label(LocalText.message(text), 42, Color.WHITE, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title.position = Vector2(150.0, 0.0)
-	title.size = Vector2(width - 174.0, HEADER_HEIGHT)
+	title.size = Vector2(width - 177.0, HEADER_HEIGHT)
 	bar.add_child(title)
 	return bar
 
@@ -110,9 +133,9 @@ static func _moves_panel() -> PanelContainer:
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.custom_minimum_size = Vector2(MOVES_WIDTH, 0.0)
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = BroadcastStyle.PANEL
-	style.border_width_left = int(BroadcastPanel.STRIPE_PX)
-	style.border_color = BroadcastStyle.RED
+	style.bg_color = BroadcastStyle.DESK
+	style.border_width_left = 4
+	style.border_color = BroadcastStyle.DESK_RIM
 	style.content_margin_left = MOVES_PADDING_X
 	style.content_margin_right = MOVES_PADDING_X
 	style.content_margin_top = MOVES_PADDING_Y
@@ -122,16 +145,16 @@ static func _moves_panel() -> PanelContainer:
 
 
 static func _style_button(button: Button) -> void:
-	## Charcoal slanted buttons; the focused one is solid cyan with dark text
-	## (UiFocus, the same focus on every menu; red is for the header only).
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.add_theme_font_override("font", BroadcastStyle.font(true))
 	button.add_theme_font_size_override("font_size", 24)
-	UiFocus.style_list_button(button, BroadcastStyle.PANEL, Color(0.86, 0.87, 0.9), Color(0.3, 0.3, 0.32), 0.25)
+	UiFocus.style_list_button(button, BroadcastStyle.DESK, BroadcastStyle.READOUT, BroadcastStyle.DESK_RIM, 0.0, 60)
 
 
-func _page(parent: Control) -> VBoxContainer:
+func _page(parent: Control, right_anchor: float = 1.0) -> VBoxContainer:
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.anchor_right = right_anchor
 	parent.add_child(center)
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)

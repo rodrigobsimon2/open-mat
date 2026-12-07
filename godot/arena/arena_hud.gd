@@ -38,6 +38,7 @@ static func install_scoreboard(arena: GrapplingArena) -> void:
 	if not rules.uses_points():
 		arena.scoreboard = ScoreboardHud.new()
 		layer.add_child(arena.scoreboard)
+		arena.stamina_hud.place(ScoreboardHud.name_panel_rect(true), ScoreboardHud.name_panel_rect(false), true)
 		return
 	arena.ibjjf_scoreboard = IbjjfScoreboardHud.new()
 	layer.add_child(arena.ibjjf_scoreboard)

@@ -100,13 +100,14 @@ static func _fit_value(label: Label) -> void:
 	## Long values (kit product names) shrink their font to fit the column
 	## instead of losing their start.
 	var font: Font = label.get_theme_font("font")
+	var display_text: String = label.tr(label.text) if label.is_auto_translating() else label.text
 	var size: int = VALUE_FONT
 	label.add_theme_font_size_override("font_size", size)
-	var width: float = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 6.0
+	var width: float = font.get_string_size(display_text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 6.0
 	if width > VALUE_MAX_WIDTH:
 		var smaller: int = maxi(floori(size * VALUE_MAX_WIDTH / width), VALUE_MIN_FONT)
 		label.add_theme_font_size_override("font_size", smaller)
-		width = font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, smaller).x + 6.0
+		width = font.get_string_size(display_text, HORIZONTAL_ALIGNMENT_LEFT, -1, smaller).x + 6.0
 	label.custom_minimum_size.x = minf(width, VALUE_MAX_WIDTH)
 
 

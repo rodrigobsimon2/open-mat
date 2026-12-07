@@ -1,0 +1,312 @@
+extends SceneTree
+## Render real menu and HUD states without starting a playable bout.
+## Usage: godot --headless --path godot -s tools/capture_ui_audit.gd -- /tmp/audit pt_BR
+
+const Snapshot: Script = preload("res://tools/ui_snapshot.gd")
+const TITLE: PackedScene = preload("res://arena/title_presentation.tscn")
+const ARENA: PackedScene = preload("res://arena/grappling_arena.tscn")
+const AUDIT_SAVE: String = "user://ui-audit/career.json"
+const AUDIT_FIGHTER: String = "user://ui-audit/fighter.json"
+
+var output: String
+var locale: String
+var surfaces: int = 0
+var failed: bool = false
+var include_png: bool = false
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	include_png = args.size() == 3 and args[2] == "--png"
+	if args.size() != 2 and not include_png:
+		push_error("Expected an output directory and a locale, e.g. /tmp/ui-audit pt_BR [--png]")
+		quit(2)
+		return
+	output = args[0].path_join(args[1])
+	locale = args[1]
+	if DirAccess.make_dir_recursive_absolute(output) != OK:
+		quit(2)
+		return
+	if include_png and DisplayServer.get_name() == "headless":
+		push_error("--png requires an offscreen display such as Xvfb")
+		quit(2)
+		return
+	root.size = Vector2i(1920, 1080)
+	if include_png:
+		root.disable_3d = true
+	TranslationServer.set_locale(locale)
+	GamePreferences.metric = locale == "pt_BR"
+	await _title()
+	await _caf()
+	await _career()
+	for ruleset: String in ["ufc_bjj", "ibjjf_open", "ufc_bjj_opens", "adcc_open", "adcc_worlds"]:
+		await _arena(ruleset)
+	await _practice()
+	print("UI snapshot %s: %d surfaces" % [locale, surfaces])
+	quit(1 if failed else 0)
+
+
+func _save(surface: Node, id: String) -> void:
+	await process_frame
+	await process_frame
+	var shot: Dictionary = Snapshot.capture(surface, id)
+	shot["locale"] = locale
+	if shot["nodes"].is_empty():
+		push_error("No visible UI in %s" % id)
+		failed = true
+		return
+	var file: FileAccess = FileAccess.open(output.path_join(id + ".json"), FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot write %s" % id)
+		failed = true
+		return
+	file.store_string(JSON.stringify(shot))
+	if include_png:
+		await _save_frame(id)
+	surfaces += 1
+
+
+func _save_frame(id: String) -> void:
+	for child: Node in root.find_children("*", "SubViewport", true, false):
+		(child as SubViewport).disable_3d = true
+	await RenderingServer.frame_post_draw
+	var image: Image = root.get_texture().get_image()
+	if image.save_png(output.path_join(id + ".png")) != OK:
+		push_error("Cannot save offscreen UI frame for %s" % id)
+		failed = true
+
+
+func _title() -> void:
+	var title: TitlePresentation = TITLE.instantiate()
+	root.add_child(title)
+	title.set_process(false)
+	title._process(0.9)
+	await _save(title, "title-notice")
+	title._enter_phase(TitlePresentation.Phase.STUDIO_LOGO)
+	title._process(1.3)
+	await _save(title, "title-studio")
+	title._enter_phase(TitlePresentation.Phase.PRESS_START)
+	title._process(0.8)
+	await _save(title, "title-cover")
+	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
+	title._process(0.8)
+	await _save(title, "main-menu")
+	title.open_options()
+	await _save(title.options_panel, "options")
+	title._close_options()
+	var events: EventShowcase = title.open_event_showcase()
+	for index: int in range(EventShowcase.EVENTS.size()):
+		events.show_detail(index)
+		await _save(events, "showcase-" + str(EventShowcase.EVENTS[index]["ruleset"]))
+	title._close_event_showcase()
+	title._enter_phase(TitlePresentation.Phase.LOADING)
+	title._process(1.0)
+	await _save(title, "main-loading")
+	title.free()
+
+
+func _caf() -> void:
+	var fighter: CreateAFighter = CreateAFighter.new()
+	fighter.profile = CafProfile.new()
+	fighter.profile_path = AUDIT_FIGHTER
+	root.add_child(fighter)
+	await _save(fighter, "caf-index")
+	for index: int in range(CafEditRows.CATEGORIES.size() - 1):
+		fighter.open_category(index)
+		await _save(fighter, "caf-category-%d" % index)
+		fighter.back()
+	fighter.open_category(0)
+	fighter.open_keyboard()
+	await _save(fighter, "caf-keyboard")
+	fighter.free()
+	var build: CreateAFighter = CreateAFighter.new()
+	build.profile = CafProfile.new()
+	build.build_setup = true
+	root.add_child(build)
+	await _save(build, "career-fighter-build")
+	build.free()
+
+
+func _career() -> void:
+	var entry: CareerEntry = CareerEntry.new()
+	entry.save_path = AUDIT_SAVE
+	entry.profile_path = AUDIT_FIGHTER
+	root.add_child(entry)
+	await _save(entry, "career-entry")
+	entry.show_origin()
+	await _save(entry, "career-origin-gym")
+	entry.free()
+	var session: CareerSession = CareerSession.start_new(CafProfile.new())
+	session.save_path = AUDIT_SAVE
+	session.profile_path = AUDIT_FIGHTER
+	session.state.cash = 10000
+	var hub: CareerHub = CareerHub.create(session)
+	root.add_child(hub)
+	for index: int in range(CareerHeader.TABS.size()):
+		hub.switch_tab(index)
+		var id: String = "career-" + str(CareerHeader.TABS[index]).to_lower().replace(" ", "-")
+		if hub.tabs[index] is CareerMyFighterTab:
+			var editor: CreateAFighter = root.get_child(-1) as CreateAFighter
+			await _save(editor, id)
+			editor.close(false)
+		else:
+			await _save(hub, id)
+	await _career_modals(hub)
+	await _career_fight(hub)
+	hub.free()
+
+
+func _modal(hub: CareerHub, modal: CareerModal, id: String) -> void:
+	hub.open_modal(modal)
+	await _save(hub, id)
+	hub.close_modal(modal)
+
+
+func _career_modals(hub: CareerHub) -> void:
+	var session: CareerSession = hub.session
+	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(session.state.year, session.state.month)[0]
+	hub.switch_tab(CareerHeader.TABS.find("CALENDAR"))
+	await _modal(hub, CareerTravelModal.create(hub, event), "career-travel")
+	hub.switch_tab(CareerHeader.TABS.find("TRAINING"))
+	await _modal(hub, CareerActivityModal.create(hub, 0), "career-activity")
+	await _modal(hub, CareerFreeBlocksModal.create(hub), "career-free-blocks")
+	await _modal(hub, CareerRatingsModal.create(hub), "career-ratings")
+	await _modal(hub, CareerTraitsModal.create(hub), "career-traits")
+	var gym: CareerGymModal = CareerGymModal.create(hub)
+	hub.open_modal(gym)
+	await _save(hub, "career-gym")
+	await _modal(hub, CareerCreonteModal.create(hub, "checkmat", gym), "career-creonte")
+	hub.close_modal(gym)
+	hub.switch_tab(CareerHeader.OFFICE_TAB)
+	await _modal(hub, CareerRecordModal.create(hub), "career-record")
+	await _modal(hub, CareerPartnersModal.create(hub), "career-partners-empty")
+	var offer: Dictionary = CareerMedia.sponsor_offer(session.state, "acai")
+	await _modal(hub, CareerDecisionModal.create(hub, offer), "career-sponsor-offer")
+	await _sponsor_call(hub, offer)
+	hub.switch_tab(CareerHeader.OFFICE_TAB)
+	await _modal(hub, CareerPartnersModal.create(hub), "career-partners")
+	hub.switch_tab(CareerHeader.TABS.find("STORE"))
+	await _modal(hub, CareerStoreModal.create(hub, CareerStore.items()[0]), "career-purchase")
+	hub.switch_tab(CareerHeader.TABS.find("CENTRAL"))
+	await _modal(hub, CareerMonthReport.create(hub, CareerWeek.month_forecast(session.state)), "career-month-report")
+	await _modal(hub, CareerWeekSim.create(hub, CareerWeekSim.Snapshot.take(session), null), "career-week-sim")
+
+
+func _sponsor_call(hub: CareerHub, offer: Dictionary) -> void:
+	var state: CareerState = hub.session.state
+	CareerMedia.resolve_invite(state, str(offer["id"]), true)
+	for week: int in range(2, 5):
+		state.week = week
+		CareerSponsorship.weekly_calls(state)
+		for pending: Dictionary in state.invites:
+			if pending.get("kind") == "sponsor_call":
+				await _modal(hub, CareerDecisionModal.create(hub, pending), "career-sponsor-commitment")
+				var calendar: CareerCalendarTab = hub.tabs[2]
+				hub.switch_tab(2)
+				calendar.show_day(int(state.sponsor_commitments[pending["id"]]["day"]))
+				await _save(hub, "career-calendar-sponsor")
+				return
+	push_error("Sponsor fixture did not produce a commitment")
+	failed = true
+
+
+func _career_fight(hub: CareerHub) -> void:
+	var session: CareerSession = hub.session
+	session.state.week = 1
+	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(session.state.year, session.state.month)[0]
+	session.state.registrations[event.id] = "pro"
+	session.run_camp()
+	hub.open_fight_day(false)
+	await _save(hub, "career-bracket")
+	var loading: CareerLoading = CareerLoading.create(session)
+	hub.add_child(loading)
+	await _save(loading, "career-fight-loading")
+	loading.free()
+	session.record_bout(true, "submission", 3)
+	hub.open_fight_day(true)
+	await _save(hub, "career-post-fight")
+	while session.cup.next_opponent() != null and not session.last_summary.event_over:
+		session.record_bout(true, "submission", 3)
+	hub.open_fight_day(true)
+	await _save(hub, "career-podium-interview")
+
+
+func _arena(ruleset: String) -> void:
+	var arena: GrapplingArena = ARENA.instantiate()
+	arena.ruleset = ruleset
+	arena.opponent_ai = false
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	ArenaHud.refresh(arena)
+	await _save(arena, "hud-" + ruleset)
+	if ruleset == "ufc_bjj":
+		await _ufc_states(arena)
+	arena.bout.result = {"winner": 0, "kind": "submission", "round": 1, "time": 75.0}
+	arena.bout.phase = BoutDirector.Phase.OVER
+	arena.bout_finished = true
+	arena.finish_method = "submission"
+	ArenaHud.refresh(arena)
+	await _save(arena, "hud-result-" + ruleset)
+	arena.free()
+
+
+func _ufc_states(arena: GrapplingArena) -> void:
+	arena.intro.begin()
+	for phase: int in [BoutIntro.Phase.RED_CORNER, BoutIntro.Phase.BLUE_CORNER, BoutIntro.Phase.TALE_OF_THE_TAPE]:
+		arena.intro._enter(phase)
+		arena.intro._physics_process(0.5)
+		ArenaHud.refresh(arena)
+		await _save(arena, "broadcast-intro-%d" % phase)
+	arena.intro.finish()
+	ArenaHud.refresh(arena)
+	arena.submission_hud.refresh(true, true)
+	await _save(arena, "hud-submission-attack")
+	arena.submission_hud.refresh(true, false)
+	await _save(arena, "hud-submission-defense")
+	arena.submission_hud.refresh(false, true)
+	arena.bout._end_round()
+	await _save(arena.round_cut, "hud-end-round-cut")
+	arena.round_cut.hide()
+	arena.corner_advice_hud.refresh(arena.bout)
+	await _save(arena, "hud-round-break")
+	var pause: PauseMenu = arena.get_node("PauseMenu")
+	pause.open()
+	await _save(pause, "pause-menu")
+	pause.choose(2)
+	for index: int in range(pause.moves_sheet.sections.size()):
+		await _save(pause, "pause-moves-%d" % index)
+		pause.moves_sheet.switch_tab(1)
+	pause.close()
+	ArenaHud.round_cut(arena, LocalText.message("ROUND %d") % 2)
+	arena.round_cut.show()
+	await _save(arena.round_cut, "hud-round-cut")
+	arena.round_cut.hide()
+	arena.ceremony.banner.show()
+	await _save(arena.ceremony.banner, "hud-replay")
+	arena.ceremony.banner.hide()
+
+
+func _practice() -> void:
+	var arena: GrapplingArena = ARENA.instantiate()
+	arena.practice = true
+	arena.opponent_ai = false
+	root.add_child(arena)
+	arena.set_physics_process(false)
+	await _save(arena, "practice-lesson")
+	arena.coach.open_list()
+	var picker: PracticeMenu = null
+	for child: Node in arena.coach.find_children("*", "VBoxContainer", true, false):
+		if child is PracticeMenu:
+			picker = child
+			break
+	if picker != null:
+		for index: int in range(PracticeLessons.GROUPS.size()):
+			await _save(arena, "practice-picker-%d" % index)
+			picker.switch_group(1)
+	else:
+		await _save(arena, "practice-picker")
+	arena.free()

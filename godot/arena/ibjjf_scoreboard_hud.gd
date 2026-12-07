@@ -33,11 +33,10 @@ const BANNER_HEIGHT: float = 30.0
 const BANNER_WIDTH: float = 640.0
 const PILL_HEIGHT: float = 30.0
 const CALL_SECONDS: float = 2.6
-const ROYAL_BLUE: Color = Color(0.118, 0.384, 0.816)
-const GOLD: Color = Color(0.784, 0.608, 0.169)
-const PEN_RED: Color = Color(0.725, 0.11, 0.11)
-const STRIP_FILL: Color = Color(0.078, 0.094, 0.125, 0.96)
-const CLOCK_FILL: Color = Color(0.106, 0.125, 0.169, 1.0)
+const ROYAL_BLUE: Color = BroadcastStyle.EDGE_BLUE
+const GOLD: Color = Color("#443820")
+const PEN_RED: Color = Color("#592e31")
+const GOLD_INK: Color = Color("#ffe0a0")
 const STREAM_LOGOS: Dictionary = {
 	"flograppling": "res://assets/career/media/flograppling.png",
 	"youtube": "res://assets/career/media/youtube_one.png",
@@ -103,15 +102,17 @@ func _ready() -> void:
 
 
 func _build_strip() -> void:
-	var strip: ColorRect = _box(self, Rect2(left_edge(), STRIP_TOP, STRIP_WIDTH, STRIP_HEIGHT), STRIP_FILL)
+	var strip: ColorRect = _box(self, Rect2(left_edge(), STRIP_TOP, STRIP_WIDTH, STRIP_HEIGHT), BroadcastStyle.DESK)
 	_box(strip, Rect2(0.0, 0.0, EDGE_WIDTH, STRIP_HEIGHT), ROYAL_BLUE)
 	_box(strip, Rect2(STRIP_WIDTH - EDGE_WIDTH, 0.0, EDGE_WIDTH, STRIP_HEIGHT), Color.WHITE)
 	var middle: float = STRIP_WIDTH * 0.5
 	var clock_box: ColorRect = _box(
-		strip, Rect2(middle - CLOCK_WIDTH * 0.5, 0.0, CLOCK_WIDTH, STRIP_HEIGHT), CLOCK_FILL
+		strip, Rect2(middle - CLOCK_WIDTH * 0.5, 0.0, CLOCK_WIDTH, STRIP_HEIGHT), BroadcastStyle.CLOCK_PAPER
 	)
-	clock_label = BroadcastStyle.label("10:00", 34, Color.WHITE, true)
-	clock_label.size = clock_box.size
+	BroadcastStyle.mark(clock_box, BroadcastStyle.Mark.CLOCK, Vector2(12, 17), BroadcastStyle.CLOCK_INK)
+	clock_label = BroadcastStyle.label("10:00", 36, BroadcastStyle.CLOCK_INK, true)
+	clock_label.position.x = 36
+	clock_label.size = clock_box.size - Vector2(40, 0)
 	clock_box.add_child(clock_label)
 	_build_side(strip, true, middle - CLOCK_WIDTH * 0.5)
 	_build_side(strip, false, middle + CLOCK_WIDTH * 0.5)
@@ -121,7 +122,7 @@ func _build_side(strip: Control, blue_side: bool, inner_x: float) -> void:
 	## Boxes run outward from the clock: PTS, then PEN and ADV (mirrored per side).
 	var sign_x: float = -1.0 if blue_side else 1.0
 	var x: float = inner_x
-	var pts_box: ColorRect = _box(strip, _span(x, BOX_PTS, sign_x), Color.WHITE)
+	var pts_box: ColorRect = _box(strip, _span(x, BOX_PTS, sign_x), BroadcastStyle.DESK_RIM)
 	x += sign_x * BOX_PTS
 	var first: Array = [BOX_PEN, PEN_RED, "PEN"] if blue_side else [BOX_ADV, GOLD, "ADV"]
 	var second: Array = [BOX_ADV, GOLD, "ADV"] if blue_side else [BOX_PEN, PEN_RED, "PEN"]
@@ -129,18 +130,18 @@ func _build_side(strip: Control, blue_side: bool, inner_x: float) -> void:
 	x += sign_x * float(first[0])
 	var second_box: ColorRect = _box(strip, _span(x, second[0], sign_x), second[1])
 	x += sign_x * float(second[0])
-	var pts: Label = BroadcastStyle.label("0", 40, Color.BLACK, true)
+	var pts: Label = BroadcastStyle.label("0", 40, Color.WHITE, true)
 	pts.size = pts_box.size
 	pts_box.add_child(pts)
 	var adv_box: ColorRect = second_box if blue_side else first_box
 	var pen_box: ColorRect = first_box if blue_side else second_box
-	var adv: Label = _counter(adv_box, "ADV", Color(0, 0, 0, 0.8))
-	var pen: Label = _counter(pen_box, "PEN", Color(1, 1, 1, 0.85))
+	var adv: Label = _counter(adv_box, "Adv", GOLD_INK)
+	var pen: Label = _counter(pen_box, "Pen", BroadcastStyle.EDGE_RED)
 	advantage_boxes.append(adv_box)
 	penalty_captions.append(pen_box.get_child(0) as Label)
 	var name_width: float = absf(x - (EDGE_WIDTH if blue_side else STRIP_WIDTH - EDGE_WIDTH))
 	var name: Label = BroadcastStyle.label("", 28, Color.WHITE, true)
-	name.clip_text = true
+	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name.position = Vector2(EDGE_WIDTH if blue_side else x, 0.0)
 	name.size = Vector2(name_width, STRIP_HEIGHT)
 	strip.add_child(name)
@@ -182,10 +183,11 @@ func _build_banner() -> void:
 		Rect2(
 			(1920.0 - BANNER_WIDTH) * 0.5, STRIP_TOP - BANNER_HEIGHT, BANNER_WIDTH, BANNER_HEIGHT
 		),
-		Color(0.11, 0.14, 0.2, 0.95)
+		BroadcastStyle.DESK_RIM
 	)
 	banner_label = BroadcastStyle.label("", 18, Color(0.89, 0.91, 0.94), true)
 	banner_label.size = banner.size
+	banner_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	banner.add_child(banner_label)
 	var pill_width: float = 260.0
 	var pill: ColorRect = _box(
@@ -196,7 +198,7 @@ func _build_banner() -> void:
 			pill_width,
 			PILL_HEIGHT
 		),
-		Color(0.06, 0.075, 0.1, 0.95)
+		BroadcastStyle.DESK
 	)
 	stream_label = BroadcastStyle.label("", 15, Color.WHITE, true)
 	stream_label.size = pill.size
@@ -290,7 +292,7 @@ func refresh(director: BoutDirector, delta: float = 0.0) -> void:
 	clock_label.text = director.clock_text()
 	var over: bool = director.phase == BoutDirector.Phase.OVER
 	var period: String = period_line(director)
-	banner_label.text = _banner_text if period.is_empty() else "UFC BJJ OPENS  |  " + period
+	banner_label.text = _banner_text if period.is_empty() else "UFC BJJ OPENS  |  " + LocalText.message(period)
 	if over and arena != null:
 		banner_label.text = _named_result(director, arena)
 	_show_call(director.points, delta)

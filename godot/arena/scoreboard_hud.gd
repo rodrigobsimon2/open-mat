@@ -1,26 +1,20 @@
 class_name ScoreboardHud
 extends Control
-## Bottom-of-screen bout graphic in the UFC BJJ broadcast layout (operator
-## reference, 27/11/2026): red corner panel (flag + name) on the left, the
-## UFC BJJ logo, clock and round box in the middle, blue corner on the right,
-## and the red weight-class tag under the clock, which reads the result at the
-## end. Judges' cards appear (detail line) only during rests with open scoring;
-## UFC BJJ scoring is closed. Layout in the 1920x1080 canvas (stretch mode
-## canvas_items). Stamina bars sit just above the name panels (StaminaHud).
-## Example: hud.refresh(director)
+## UFC BJJ score desk: corner identity on the outside, then the clock and
+## round on their own faces. Official scoring stays closed during the bout.
 
-## Bottom of the screen (operator 27/11/2026): panels, then the tag below them.
-const TOP: float = 1080.0 - 46.0 - 34.0 - 8.0 - 26.0
-const HEIGHT: float = 46.0
-const NAME_WIDTH: float = 490.0
-const CENTER_WIDTH: float = 410.0
-const GAP: float = 16.0
+const TOP: float = 960.0
+const HEIGHT: float = 58.0
+const NAME_WIDTH: float = 424.0
+const CENTER_WIDTH: float = 340.0
+const GAP: float = 4.0
 const TAG_WIDTH: float = 300.0
 const TAG_HEIGHT: float = 34.0
 const CANVAS_WIDTH: float = 1920.0
 
-## Clock text ("04:56", "REST 0:45" or the result headline).
+## Clock digits use a separate label from the phase and round.
 var headline: Label
+var phase_label: Label
 ## Judges' cards line (open scoring only).
 var detail: Label
 var tag: Label
@@ -32,7 +26,7 @@ var blue_flag: TextureRect
 var round_pips: Control
 var _rounds: int = 3
 var _round: int = 1
-var _tag_panel: BroadcastPanel
+var _tag_panel: ColorRect
 var _weight_class: String = ""
 
 
@@ -64,13 +58,11 @@ func _ready() -> void:
 
 func _build_name_panel(red_side: bool) -> void:
 	var rect: Rect2 = name_panel_rect(red_side)
-	var panel: BroadcastPanel = BroadcastPanel.new()
-	panel.stripe = BroadcastStyle.RED if red_side else BroadcastStyle.BLUE
-	panel.shade = BroadcastStyle.RED_SHADE if red_side else BroadcastStyle.BLUE_SHADE
-	panel.stripe_left = red_side
-	panel.position = rect.position
-	panel.size = rect.size
-	add_child(panel)
+	var panel: ColorRect = BroadcastStyle.plate(self, rect, BroadcastStyle.DESK)
+	var accent: Color = BroadcastStyle.EDGE_RED if red_side else BroadcastStyle.EDGE_BLUE
+	var edge: float = 0.0 if red_side else rect.size.x - 6.0
+	BroadcastStyle.plate(panel, Rect2(edge, 0, 6, HEIGHT), accent)
+	BroadcastStyle.plate(panel, Rect2(0, HEIGHT - 2, rect.size.x, 2), BroadcastStyle.DESK_RIM)
 	var flag: TextureRect = TextureRect.new()
 	flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -83,7 +75,7 @@ func _build_name_panel(red_side: bool) -> void:
 	)
 	name.position = Vector2(84.0 if red_side else 36.0, 0.0)
 	name.size = Vector2(rect.size.x - 84.0 - 36.0, HEIGHT)
-	name.clip_text = true
+	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	panel.add_child(name)
 	if red_side:
 		red_flag = flag
@@ -94,55 +86,55 @@ func _build_name_panel(red_side: bool) -> void:
 
 
 func _build_center() -> void:
-	var panel: BroadcastPanel = BroadcastPanel.new()
-	panel.position = Vector2(left_edge() + NAME_WIDTH + GAP, TOP)
-	panel.size = Vector2(CENTER_WIDTH, HEIGHT)
-	add_child(panel)
+	var rect: Rect2 = Rect2(left_edge() + NAME_WIDTH + GAP, TOP, CENTER_WIDTH, HEIGHT)
+	var panel: ColorRect = BroadcastStyle.plate(self, rect, BroadcastStyle.DESK)
 	var logo: TextureRect = TextureRect.new()
 	logo.texture = load(BroadcastStyle.LOGO) as Texture2D
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.position = Vector2(26.0, 9.0)
-	logo.size = Vector2(130.0, HEIGHT - 18.0)
+	logo.position = Vector2(11, 11)
+	logo.size = Vector2(88, 36)
 	panel.add_child(logo)
-	headline = BroadcastStyle.label("", 32, Color.WHITE, true)
-	headline.position = Vector2(166.0, 0.0)
-	headline.size = Vector2(150.0, HEIGHT)
-	panel.add_child(headline)
-	var box: ColorRect = ColorRect.new()
-	box.color = BroadcastStyle.ROUND_BOX
-	box.position = Vector2(326.0, 8.0)
-	box.size = Vector2(40.0, HEIGHT - 16.0)
-	panel.add_child(box)
-	round_label = BroadcastStyle.label("R1", 20, BroadcastStyle.ROUND_TEXT, true)
-	round_label.size = box.size
+	_build_clock(panel)
+	var box: ColorRect = BroadcastStyle.plate(panel, Rect2(240, 0, 100, HEIGHT), BroadcastStyle.DESK)
+	BroadcastStyle.plate(box, Rect2(16, 42, 68, 2), BroadcastStyle.DESK_RIM)
+	round_label = BroadcastStyle.label("R1", 25, BroadcastStyle.READOUT, true)
+	round_label.size = Vector2(box.size.x, 41)
 	box.add_child(round_label)
 	round_pips = Control.new()
-	round_pips.position = Vector2(372.0, 8.0)
-	round_pips.size = Vector2(24.0, HEIGHT - 16.0)
+	round_pips.position = Vector2(16, 48)
+	round_pips.size = Vector2(68, 4)
 	round_pips.draw.connect(_draw_pips)
-	panel.add_child(round_pips)
+	box.add_child(round_pips)
+
+
+func _build_clock(parent: Control) -> void:
+	var dial: ColorRect = BroadcastStyle.plate(parent, Rect2(100, 0, 140, HEIGHT), BroadcastStyle.CLOCK_PAPER)
+	var rule: ColorRect = BroadcastStyle.plate(dial, Rect2(0, 0, 4, HEIGHT), BroadcastStyle.DESK_RIM)
+	rule.name = "ClockEdge"
+	headline = BroadcastStyle.label("5:00", 40, BroadcastStyle.CLOCK_INK, true)
+	headline.position = Vector2(4, -1)
+	headline.size = Vector2(132, 42)
+	dial.add_child(headline)
+	phase_label = BroadcastStyle.label("", 17, BroadcastStyle.CLOCK_INK)
+	phase_label.position = Vector2(4, 40)
+	phase_label.size = Vector2(132, 17)
+	dial.add_child(phase_label)
 
 
 func _draw_pips() -> void:
-	## One thin bar per round still to come.
-	for index: int in range(maxi(0, _rounds - _round)):
-		round_pips.draw_rect(
-			Rect2(index * 8.0, 0.0, 4.0, round_pips.size.y), BroadcastStyle.ROUND_PIP
-		)
+	var step: float = round_pips.size.x / maxi(_rounds, 1)
+	for index: int in range(_rounds):
+		var ink: Color = BroadcastStyle.READOUT if index < _round else BroadcastStyle.DESK_RIM
+		round_pips.draw_rect(Rect2(index * step, 0, step - 3.0, round_pips.size.y), ink)
 
 
 func _build_tag() -> void:
-	var panel: BroadcastPanel = BroadcastPanel.new()
-	panel.fill = Color(BroadcastStyle.RED, 0.92)
-	var center_x: float = left_edge() + NAME_WIDTH + GAP + CENTER_WIDTH * 0.5
-	panel.position = Vector2(center_x - TAG_WIDTH * 0.5, TOP + HEIGHT + 8.0)
-	panel.size = Vector2(TAG_WIDTH, TAG_HEIGHT)
-	add_child(panel)
-	tag = BroadcastStyle.label("", 18, Color.WHITE)
-	tag.size = panel.size
-	panel.add_child(tag)
-	_tag_panel = panel
+	var rect: Rect2 = Rect2((CANVAS_WIDTH - TAG_WIDTH) * 0.5, TOP + HEIGHT + 4, TAG_WIDTH, TAG_HEIGHT)
+	_tag_panel = BroadcastStyle.plate(self, rect, BroadcastStyle.DESK)
+	tag = BroadcastStyle.label("", 20, BroadcastStyle.READOUT)
+	tag.size = rect.size
+	_tag_panel.add_child(tag)
 
 
 func set_fighters(
@@ -171,17 +163,19 @@ func refresh(director: BoutDirector) -> void:
 	_rounds = director.rules.rounds
 	_round = director.round_number
 	round_pips.queue_redraw()
+	headline.text = director.clock_text()
+	phase_label.text = LocalText.message("Round")
 	match director.phase:
 		BoutDirector.Phase.ROUND:
-			headline.text = director.clock_text()
 			round_label.text = "R%d" % director.round_number
 		BoutDirector.Phase.CHAMPIONSHIP:
-			headline.text = director.clock_text()
+			phase_label.text = LocalText.message("Overtime")
 			round_label.text = "CR"
 		BoutDirector.Phase.REST, BoutDirector.Phase.CHAMPIONSHIP_REST:
-			headline.text = LocalText.message("REST %s") % director.clock_text()
+			phase_label.text = LocalText.message("Interval")
 		BoutDirector.Phase.OVER:
-			headline.text = "FINAL"
+			headline.text = "—"
+			phase_label.text = LocalText.message("Final")
 	tag.text = result_tag(director) if director.phase == BoutDirector.Phase.OVER else _weight_class
 	_tag_panel.size.x = maxf(TAG_WIDTH, tag.get_minimum_size().x + 40.0)
 	_tag_panel.position.x = (

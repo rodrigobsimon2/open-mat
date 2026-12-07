@@ -1,0 +1,7 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #181b22; color: #fff; }
+main[data-godot-screen] { position: relative; background: #10131a; overflow: hidden; }
+.item { position: absolute; display: flex; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; white-space: pre; line-height: 1.12; }
+.item:focus-visible, .item[data-focused="true"] { outline: 3px solid #00cde9; outline-offset: 2px; }
+button.item { font: inherit; text-align: inherit; }
+img.item, input.item { display: block; }

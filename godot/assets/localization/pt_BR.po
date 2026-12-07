@@ -1397,7 +1397,7 @@ msgid "MONTH-END REPORT"
 msgstr "RELATÓRIO MENSAL"
 
 msgid "MOVES"
-msgstr "GOLPES"
+msgstr "MOVIMENTOS"
 
 msgid "Mount to the back"
 msgstr "Da montada às costas"
@@ -3231,3 +3231,77 @@ msgstr "PRECISA DOS 5 BLOCOS"
 
 msgid "A full week in the studio (all 5 blocks): +hype now, royalties every month."
 msgstr "Uma semana inteira no estúdio (5 blocos). Hype na hora e royalties todo mês."
+msgid "Round"
+msgstr "Round"
+
+msgid "Interval"
+msgstr "Intervalo"
+
+msgid "Overtime"
+msgstr "Prorrogação"
+
+msgid "Final"
+msgstr "Final"
+
+msgid "Attacking"
+msgstr "Ataque"
+
+msgid "Defending"
+msgstr "Defesa"
+
+msgid "TAPOUT"
+msgstr "DESISTÊNCIA"
+
+msgid "END OF ROUND %d"
+msgstr "FIM DO ROUND %d"
+
+msgid "ROUND %d"
+msgstr "ROUND %d"
+
+msgid "IBJJF TOP 10"
+msgstr "TOP 10 DA IBJJF"
+
+msgid "GRAND SLAM PODIUM"
+msgstr "PÓDIO EM GRAND SLAM"
+
+msgid "TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS"
+msgstr "CARACTERÍSTICAS · COMPRE COM PONTOS DE HABILIDADE, EVOLUA EM LUTAS OFICIAIS"
+
+msgid "Keep trying — you almost finished the submission."
+msgstr "Continue tentando: você quase concluiu a finalização."
+
+msgid "Your submission attempts have been chosen well."
+msgstr "Você escolheu bem as tentativas de finalização."
+
+msgid "Excellent control with the takedown (%d landed)."
+msgstr "Ótimo controle nas quedas (%d concluída(s))."
+
+msgid "Great sweeps from the ground position (%d reversal(s))."
+msgstr "Ótimas raspagens no chão (%d inversão(ões))."
+
+msgid "Good job passing guard to advance position (%d pass(es))."
+msgstr "Bom trabalho passando a guarda para avançar (%d passagem(ns))."
+
+msgid "Strong top control dictating the pace (%ds on top)."
+msgstr "Controle forte por cima ditando o ritmo (%ds por cima)."
+
+msgid "Good job stopping your opponent's transitions."
+msgstr "Bom trabalho bloqueando as transições do adversário."
+
+msgid "Stay patient. Opportunity will come — look for your opening."
+msgstr "Tenha paciência. A oportunidade vai aparecer: procure a sua brecha."
+
+msgid "You are being taken down too easily: press R2 on Red's shots to sprawl."
+msgstr "Você está sendo derrubado com facilidade: aperte R2 nas entradas do vermelho para defender."
+
+msgid "You need to block his transitions: time R2 in the window to stop passes and sweeps."
+msgstr "Bloqueie as transições dele: acerte o R2 na janela para parar passagens e raspagens."
+
+msgid "Go for more submissions: attack with L1 + X / △ / ○ / □ after stabilizing control."
+msgstr "Busque mais finalizações: ataque com L1 + X / △ / ○ / □ depois de estabilizar o controle."
+
+msgid "You're getting gassed too easily: pace transitions to preserve your stamina cap."
+msgstr "Você está cansando rápido demais: dose as transições para preservar o limite de fôlego."
+
+msgid "I don't see any bad areas — keep the pressure on and look for L1 + X / △ / ○ / □."
+msgstr "Não vejo pontos fracos: mantenha a pressão e procure L1 + X / △ / ○ / □."

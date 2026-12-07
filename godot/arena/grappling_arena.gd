@@ -5,7 +5,7 @@ extends Node3D
 ## You control the BLUE fighter (Fighter A); the RED fighter (Fighter B) is a CPU
 ## modelled on the original AI scripts (OpponentDriver, AGENTS.md) that
 ## attacks, defends and submits too. Every transition is a real animated YANM clip (including releasing submissions and removing hooks from Back Mount)
-## aligned and blended in world space, with shared YCX contact against the mat.
+## aligned and blended in world space, with shared support against the mat.
 
 const CLINCH_RANGE_M: float = StandingRange.CLINCH_REACH_M
 ## Prototype adaptation: shots start from striking distance; the solo entry
@@ -107,6 +107,9 @@ var stand_dist_m: float = 1.00
 var locomotion: StandingLocomotion = StandingLocomotion.new()
 var limb_contact: LimbDepenetration = LimbDepenetration.new()
 var ragdolls: Array[RagdollBodies] = []  # the original's simulated bodies, [a, b]
+var _mat_a: MatContact
+var _mat_b: MatContact
+var _mat_display_lift: float = 0.0
 var turtle_side: TurtleSide = TurtleSide.new()
 ## Solo first half of the standing shot and the kani basami (StandingEntry).
 var standing_entry: StandingEntry = StandingEntry.new()
@@ -155,6 +158,8 @@ func _ready() -> void:
 	grapple_anchor.name = "GrappleAnchor"
 	add_child(grapple_anchor)
 	ArenaSetup.build_fighters(self)
+	_mat_a = MatContact.new(fighter_a)
+	_mat_b = MatContact.new(fighter_b)
 	fill_stamina()
 	StaminaErosion.preload_catalog()  # no JSON parse on the first transition
 	ArenaHud.install(self)
@@ -233,6 +238,8 @@ func _physics_process(delta: float) -> void:
 	if ceremony != null and ceremony.replaying():
 		ceremony.step_replay(delta)  # recorded poses replace sampling and contact
 	else:
+		grapple_anchor.position.y -= _mat_display_lift
+		_mat_display_lift = 0.0
 		RagdollBodies.restore_all(ragdolls)
 		limb_contact.restore()
 		fighter_b.advance_pose(delta)
@@ -253,6 +260,11 @@ func _physics_process(delta: float) -> void:
 		if engaged:
 			RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
 		RagdollBodies.set_twist([fighter_a, fighter_b], true, engaged)
+		if engaged:
+			# Collider shape differs from cloth and skin; align the displayed pair
+			# once, without feeding the correction back into the rigid-body target.
+			_mat_display_lift = maxf(_mat_a.lift(), _mat_b.lift())
+			grapple_anchor.position.y += _mat_display_lift
 		if ceremony != null and not in_intro:
 			ceremony.record()
 	if not in_intro:
@@ -294,7 +306,6 @@ func _separate_bodies() -> void:
 
 
 func _clamp_fighters_above_tatame() -> void:
-	# Limit first: the bowl floor height depends on where the pair ends up.
 	var apart: bool = (
 		(state_machine.current_state == "NEUTRAL" and not is_transitioning)
 		or (ceremony != null and ceremony.fighters_apart())
@@ -302,10 +313,10 @@ func _clamp_fighters_above_tatame() -> void:
 	CageContact.constrain(fighter_a, fighter_b, grapple_anchor, apart)
 	fighter_a.position.y = 0.0
 	fighter_b.position.y = 0.0
-	var lift_a: float = BowlGeometry.lift_for(fighter_a.get_contact_world_spheres())
-	var lift_b: float = BowlGeometry.lift_for(fighter_b.get_contact_world_spheres())
-	# Engaged pairs share one lift (keeps contact); standing fighters each rest on their spot.
-	grapple_anchor.position.y += 0.002 + (lift_a if apart else maxf(lift_a, lift_b))
+	var lift_a: float = _mat_a.lift()
+	var lift_b: float = _mat_b.lift()
+	# Paired clips keep their relative height; free fighters each need foot contact.
+	grapple_anchor.position.y += lift_a if apart else maxf(lift_a, lift_b)
 	if apart:
 		fighter_b.position.y = lift_b - lift_a
 

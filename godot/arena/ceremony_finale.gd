@@ -73,21 +73,27 @@ func cheer(winner: FighterRig, loser: FighterRig, rng: RandomNumberGenerator) ->
 
 
 static func make_replay_banner(parent: Node) -> CanvasLayer:
-	## The red REPLAY tag in the top right corner, hidden until the replay.
+	## Replay indicator on the same light face as the live clock.
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.name = "ReplayBanner"
 	layer.layer = 5
 	layer.visible = false
 	parent.add_child(layer)
-	var label: Label = BroadcastStyle.label("REPLAY", 30, Color.WHITE)
-	var panel: PanelContainer = BroadcastStyle.panel(BroadcastStyle.RED)
-	panel.add_child(label)
+	var panel: ColorRect = ColorRect.new()
+	panel.color = BroadcastStyle.CLOCK_PAPER
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.offset_left = -230.0
 	panel.offset_right = -40.0
 	panel.offset_top = 40.0
+	panel.offset_bottom = 88.0
 	layer.add_child(panel)
+	BroadcastStyle.mark(panel, BroadcastStyle.Mark.RESTART, Vector2(15, 12), BroadcastStyle.CLOCK_INK)
+	var label: Label = BroadcastStyle.label("REPLAY", 24, BroadcastStyle.CLOCK_INK, true)
+	label.position = Vector2(44, 0)
+	label.size = Vector2(131, 48)
+	panel.add_child(label)
 	return layer
 
 

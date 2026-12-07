@@ -15,7 +15,7 @@ const CLOCK_WIDTH: float = 324.0
 const GAP: float = 8.0
 const RED: Color = Color("#bf1730")
 const BLUE: Color = Color("#1551ac")
-const PLATE: Color = Color("#111214")
+const PLATE: Color = BroadcastStyle.DESK
 const LOGO: String = "res://assets/presentation/adcc-logo.png"
 const STAGE_TEXT: PackedStringArray = [
 	"NO POINTS", "NEGATIVE POINTS ONLY", "POINTS ACTIVE", "OVERTIME"
@@ -67,13 +67,15 @@ func _ready() -> void:
 	blue = _corner(blue_rect(), BLUE, false)
 	var middle: Rect2 = Rect2(LEFT + CORNER_WIDTH + GAP, TOP, CLOCK_WIDTH, HEIGHT)
 	_plate(middle, PLATE)
-	_texture(load(LOGO) as Texture2D, Rect2(middle.position + Vector2(51, 8), Vector2(112, 46)))
-	clock_label = _text(Rect2(middle.position + Vector2(168, 0), Vector2(140, HEIGHT)), 36)
+	_texture(load(LOGO) as Texture2D, Rect2(middle.position + Vector2(30, 8), Vector2(112, 46)))
+	var dial: ColorRect = BroadcastStyle.plate(self, Rect2(middle.position + Vector2(162, 0), Vector2(162, HEIGHT)), BroadcastStyle.CLOCK_PAPER)
+	BroadcastStyle.mark(dial, BroadcastStyle.Mark.CLOCK, Vector2(13, 19), BroadcastStyle.CLOCK_INK)
+	clock_label = _text(Rect2(dial.position + Vector2(36, 0), Vector2(122, HEIGHT)), 40, BroadcastStyle.CLOCK_INK)
 	var tab: Rect2 = Rect2(
 		middle.position - Vector2(0, TAB_HEIGHT + 4.0), Vector2(CLOCK_WIDTH, TAB_HEIGHT)
 	)
-	_plate(tab, Color(PLATE, 0.92))
-	phase_label = _text(tab, 18, Color(1, 1, 1, 0.86))
+	_plate(tab, BroadcastStyle.DESK_RIM)
+	phase_label = _text(tab, 19, BroadcastStyle.READOUT)
 	_build_call(middle.get_center().x, tab.position.y - 10.0 - CALL_HEIGHT)
 	count_bar = ProgressBar.new()
 	count_bar.position = Vector2(LEFT, TOP + HEIGHT + 4.0)
@@ -102,7 +104,7 @@ func refresh(bout: BoutDirector, delta: float) -> void:
 	var remaining: int = ceili(bout.time_left)
 	clock_label.text = "%02d:%02d" % [remaining / 60, remaining % 60]
 	var over: bool = bout.phase == BoutDirector.Phase.OVER
-	phase_label.text = "FINAL" if over else STAGE_TEXT[match_state.stage]
+	phase_label.text = "FINAL" if over else LocalText.message(STAGE_TEXT[match_state.stage])
 	if match_state.call_serial != _call_serial:
 		_call_serial = match_state.call_serial
 		_call_time = CALL_SECONDS if _call_serial > 0 else 0.0
@@ -179,7 +181,7 @@ func _corner(rect: Rect2, accent: Color, left: bool) -> CornerDisplay:
 	var corner: CornerDisplay = CornerDisplay.new()
 	var x: float = rect.position.x
 	var y: float = rect.position.y
-	_plate(rect, accent.darkened(0.77).lerp(PLATE, 0.35))
+	_plate(rect, PLATE)
 	_plate(Rect2(x if left else rect.end.x - 7.0, y, 7, HEIGHT), accent)
 	var name_x: float = x + 96.0
 	corner.flag = _texture(null, Rect2(x + 37.0, y + 15.0, 48, 32))
@@ -188,7 +190,7 @@ func _corner(rect: Rect2, accent: Color, left: bool) -> CornerDisplay:
 	corner.name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var score_x: float = rect.end.x + 28.0 if left else x - 94.0
 	var small_x: float = rect.end.x if left else x - 28.0
-	_plate(Rect2(score_x, y, 66, HEIGHT), accent)
+	_plate(Rect2(score_x, y, 66, HEIGHT), BroadcastStyle.DESK_RIM)
 	_plate(Rect2(small_x, y, 28, HEIGHT), PLATE)
 	corner.score = _text(Rect2(score_x, y, 66, HEIGHT), 42)
 	corner.warnings = _text(Rect2(small_x, y, 28, HEIGHT * 0.5), 18, Color("#8bd170"))

@@ -1,13 +1,12 @@
 class_name SubmissionHud
 extends Control
-## Octagon chase display in the broadcast style (BroadcastStyle: charcoal
-## slanted panels, Barlow type, red/blue corner colours): the attacker's arc in
-## his corner colour, the defender's in the other; parent injects the model.
+## The live grappling readout keeps the blue player arc distinct from red.
+## Progress toward a tap and the attacker's reserve have separate tracks.
 
 const CENTER: Vector2 = Vector2(170.0, 196.0)
-const ATTACK_COLOR: Color = BroadcastStyle.BLUE
-const DEFENSE_COLOR: Color = BroadcastStyle.RED
-const HEADER_HEIGHT: float = 40.0
+const ATTACK_COLOR: Color = BroadcastStyle.EDGE_BLUE
+const DEFENSE_COLOR: Color = BroadcastStyle.EDGE_RED
+const HEADER_HEIGHT: float = 48.0
 const METER_RECT: Rect2 = Rect2(24.0, 330.0, 292.0, 16.0)
 ## The attacker's reserve under the meter (SubmissionOctagon.attacker_reserve):
 ## the chaser runs out even on the target, so time matters as much as the meter.
@@ -21,7 +20,8 @@ var title: Label
 var state_tag: Label
 ## The player's SubmissionProfile, as three readouts under the meter.
 var factors: Array[Label] = []
-const FACTOR_TOP: float = 358.0
+const FACTOR_TOP: float = 365.0
+const SUB_INK: Color = Color("#e2eded")
 const FACTOR_NAMES: PackedStringArray = ["SPEED", "POWER", "EFFORT"]
 const BETTER: Color = Color(0.45, 0.90, 0.55)
 const WORSE: Color = Color(1.0, 0.55, 0.45)
@@ -33,35 +33,29 @@ func configure(octagon: SubmissionOctagon) -> void:
 	model = octagon
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	position = Vector2(get_viewport_rect().size.x - 360.0, 110.0)
-	size = Vector2(340.0, 474.0)
-	var header: BroadcastPanel = BroadcastPanel.new()
-	header.stripe = BroadcastStyle.RED
-	header.shade = BroadcastStyle.RED_SHADE
-	header.position = Vector2.ZERO
-	header.size = Vector2(size.x, HEADER_HEIGHT)
-	add_child(header)
-	title = BroadcastStyle.label("SUBMISSION", 24, Color.WHITE, true)
+	var canvas_width: float = get_viewport_rect().size.x if is_inside_tree() else 1920.0
+	position = Vector2(canvas_width - 360.0, 110.0)
+	size = Vector2(340.0, 520.0)
+	var header: ColorRect = BroadcastStyle.plate(self, Rect2(0, 0, size.x, HEADER_HEIGHT), BroadcastStyle.CLOCK_PAPER)
+	BroadcastStyle.mark(header, BroadcastStyle.Mark.GRIP, Vector2(14, 12), BroadcastStyle.CLOCK_INK)
+	title = BroadcastStyle.label("SUBMISSION", 24, BroadcastStyle.CLOCK_INK, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	title.position = Vector2(22.0, 0.0)
-	title.size = Vector2(200.0, HEADER_HEIGHT)
+	title.position = Vector2(47.0, 0.0)
+	title.size = Vector2(167.0, HEADER_HEIGHT)
 	header.add_child(title)
-	var tag_panel: BroadcastPanel = BroadcastPanel.new()
-	tag_panel.fill = Color(BroadcastStyle.RED, 0.95)
-	tag_panel.position = Vector2(size.x - 140.0, 7.0)
-	tag_panel.size = Vector2(122.0, HEADER_HEIGHT - 14.0)
-	header.add_child(tag_panel)
-	state_tag = BroadcastStyle.label("STRUGGLE", 16, Color.WHITE, true)
-	state_tag.size = tag_panel.size
-	tag_panel.add_child(state_tag)
-	status = BroadcastStyle.label("", 16, Color(0.82, 0.83, 0.86))
+	state_tag = BroadcastStyle.label("", 18, BroadcastStyle.CLOCK_INK)
+	state_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	state_tag.position = Vector2(216, 0)
+	state_tag.size = Vector2(106, HEADER_HEIGHT)
+	header.add_child(state_tag)
+	status = BroadcastStyle.label("", 19, SUB_INK)
 	status.position = Vector2(18.0, HEADER_HEIGHT + 4.0)
 	status.size = Vector2(304.0, 24.0)
 	add_child(status)
-	instructions = PadGlyphs.rich("", 15, Color.WHITE, BroadcastStyle.font(false))
+	instructions = PadGlyphs.rich("", 17, SUB_INK, BroadcastStyle.font(false))
 	instructions.fit_content = false
-	instructions.position = Vector2(14.0, 388.0)
-	instructions.size = Vector2(312.0, 84.0)
+	instructions.position = Vector2(24.0, 400.0)
+	instructions.size = Vector2(292.0, 112.0)
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(instructions)
 	for index: int in range(FACTOR_NAMES.size()):
@@ -102,7 +96,8 @@ func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> 
 	player_attacks = attacking
 	if not visible or model == null:
 		return
-	state_tag.text = final_result if final_result != "" else "STRUGGLE"
+	var role: String = "Attacking" if attacking else "Defending"
+	state_tag.text = LocalText.message(final_result if not final_result.is_empty() else role)
 	status.text = (
 		LocalText.message("STAGE %02d/19  ·  CONTACT %.0f%%")
 		% [model.linear_stage_index(), model.overlap_fraction() * 100.0]
@@ -127,29 +122,30 @@ func _draw() -> void:
 	if model == null:
 		return
 	draw_rect(
-		Rect2(Vector2(0.0, HEADER_HEIGHT), size - Vector2(0.0, HEADER_HEIGHT)), BroadcastStyle.PANEL
+		Rect2(Vector2(0.0, HEADER_HEIGHT), size - Vector2(0.0, HEADER_HEIGHT)), BroadcastStyle.DESK
 	)
 	var attack: Color = ATTACK_COLOR if player_attacks else DEFENSE_COLOR
 	var defense: Color = DEFENSE_COLOR if player_attacks else ATTACK_COLOR
-	_draw_arc(0.0, 360.0, 103.0, Color(0.24, 0.24, 0.26), 16.0)
+	_draw_arc(0.0, 360.0, 103.0, BroadcastStyle.DESK_RIM, 12.0)
+	_draw_arc(0.0, 360.0, 123.0, BroadcastStyle.DESK_RIM, 12.0)
 	_draw_arc(model.defender_angle_deg, model.defender_bar_width_deg, 103.0, defense, 12.0)
 	_draw_arc(model.attacker_angle_deg, model.attacker_bar_width_deg, 123.0, attack, 12.0)
-	draw_circle(CENTER, 5.0, Color.WHITE)
+	draw_line(CENTER - Vector2(13, 0), CENTER + Vector2(13, 0), BroadcastStyle.READOUT, 2, true)
+	draw_line(CENTER - Vector2(0, 13), CENTER + Vector2(0, 13), BroadcastStyle.READOUT, 2, true)
 	_draw_meter(attack, defense)
 
 
 func _draw_meter(attack: Color, defense: Color) -> void:
-	## Slanted meter: the attacker's colour fills from the centre toward the tap.
-	var skew: float = BroadcastStyle.SKEW_PX * 0.5
+	## Attack progress pushes from the centre toward the tap.
 	var rect: Rect2 = METER_RECT
-	draw_colored_polygon(_slant(rect, skew), Color(0.24, 0.24, 0.26))
+	draw_rect(rect, BroadcastStyle.DESK_RIM)
 	var middle: float = rect.position.x + rect.size.x * 0.5
 	var share: float = clampf(model.meter / 100.0, -1.0, 1.0)
 	var fill: Rect2 = Rect2(middle, rect.position.y, rect.size.x * 0.5 * absf(share), rect.size.y)
 	if share < 0.0:
 		fill.position.x = middle - fill.size.x
 	if fill.size.x > 0.5:
-		draw_colored_polygon(_slant(fill, skew), attack if share > 0.0 else defense)
+		draw_rect(fill, attack if share > 0.0 else defense)
 	draw_line(
 		Vector2(middle, rect.position.y - 3.0), Vector2(middle, rect.end.y + 3.0), Color.WHITE, 2.0
 	)
@@ -158,22 +154,11 @@ func _draw_meter(attack: Color, defense: Color) -> void:
 
 func _draw_reserve(attack: Color) -> void:
 	## Shrinks from the right as the attacker's hold runs out.
-	draw_rect(RESERVE_RECT, Color(0.24, 0.24, 0.26))
+	draw_rect(RESERVE_RECT, BroadcastStyle.DESK_RIM)
 	var left: Rect2 = RESERVE_RECT
 	left.size.x *= clampf(model.attacker_reserve(), 0.0, 1.0)
 	if left.size.x > 0.5:
 		draw_rect(left, attack.lerp(Color.WHITE, 0.35))
-
-
-static func _slant(rect: Rect2, skew: float) -> PackedVector2Array:
-	return PackedVector2Array(
-		[
-			Vector2(rect.position.x + skew, rect.position.y),
-			Vector2(rect.end.x + skew, rect.position.y),
-			Vector2(rect.end.x - skew, rect.end.y),
-			Vector2(rect.position.x - skew, rect.end.y),
-		]
-	)
 
 
 func _draw_arc(angle: float, width: float, radius: float, color: Color, thickness: float) -> void:

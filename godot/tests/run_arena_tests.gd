@@ -379,8 +379,8 @@ func _test_shared_grounding() -> void:
 		var relative_before: Vector3 = _arena.fighter_b.get_pelvis_world_position() - _arena.fighter_a.get_pelvis_world_position()
 		_arena.grapple_anchor.position.y = 0.5
 		_arena._clamp_fighters_above_tatame()
-		var lowest: float = minf(_arena.fighter_a.get_min_contact_world_y(), _arena.fighter_b.get_min_contact_world_y())
-		_expect(absf(lowest - 0.002) < 0.001, "%s rests on mat using skin-radius probes" % state)
+		var gap: float = maxf(_arena._mat_a.lift(), _arena._mat_b.lift())
+		_expect(absf(gap) < 0.001, "%s rests on the mat at the visible skin" % state)
 		var relative_after: Vector3 = _arena.fighter_b.get_pelvis_world_position() - _arena.fighter_a.get_pelvis_world_position()
 		_expect(relative_after.distance_to(relative_before) < 0.001, "%s preserves paired height" % state)
 		var anchor_y: float = _arena.grapple_anchor.position.y

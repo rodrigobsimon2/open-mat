@@ -9,7 +9,8 @@ extends Control
 ## instruction using controller-only prompts.
 ## Example: corner_advice_hud.refresh(bout)
 
-const PANEL_WIDTH: float = 880.0
+const PANEL_WIDTH: float = 1000.0
+const BODY_WIDTH: float = 780.0
 const HEADER_HEIGHT: float = 42.0
 const BODY_HEIGHT: float = 196.0
 const TOP_Y: float = 44.0
@@ -23,8 +24,9 @@ var reading_label: Label
 var stats_label: Label
 var positive_label: Label
 var improve_label: RichTextLabel
-var _header: BroadcastPanel
+var _header: ColorRect
 var _body: PanelContainer
+var _photo: TextureRect
 
 
 func _ready() -> void:
@@ -37,32 +39,31 @@ func _ready() -> void:
 
 func _build_header() -> void:
 	var left: float = (CANVAS_WIDTH - PANEL_WIDTH) * 0.5
-	_header = BroadcastPanel.new()
-	_header.stripe = BroadcastStyle.BLUE
-	_header.shade = BroadcastStyle.BLUE_SHADE
-	_header.stripe_left = true
-	_header.position = Vector2(left, TOP_Y)
-	_header.size = Vector2(PANEL_WIDTH, HEADER_HEIGHT)
-	add_child(_header)
+	_header = BroadcastStyle.plate(self, Rect2(left, TOP_Y, PANEL_WIDTH, HEADER_HEIGHT), BroadcastStyle.DESK)
+	BroadcastStyle.plate(_header, Rect2(0, 0, PANEL_WIDTH, 3), BroadcastStyle.EDGE_BLUE)
+	BroadcastStyle.mark(_header, BroadcastStyle.Mark.COACH, Vector2(16, 10), BroadcastStyle.EDGE_BLUE)
 	title_label = BroadcastStyle.label("BLUE CORNER — ROUND 1 REPORT", 22, Color.WHITE, true)
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	title_label.position = Vector2(28.0, 0.0)
-	title_label.size = Vector2(PANEL_WIDTH * 0.58, HEADER_HEIGHT)
+	title_label.position = Vector2(51.0, 0.0)
+	title_label.size = Vector2(PANEL_WIDTH * 0.5, HEADER_HEIGHT)
 	_header.add_child(title_label)
 	reading_label = BroadcastStyle.label("", 20, POSITIVE_COLOR, true)
 	reading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	reading_label.position = Vector2(PANEL_WIDTH * 0.52, 0.0)
-	reading_label.size = Vector2(PANEL_WIDTH * 0.48 - 28.0, HEADER_HEIGHT)
+	reading_label.position = Vector2(PANEL_WIDTH * 0.56, 0.0)
+	reading_label.size = Vector2(PANEL_WIDTH * 0.44 - 28.0, HEADER_HEIGHT)
 	_header.add_child(reading_label)
 
 
 func _build_body() -> void:
 	var left: float = (CANVAS_WIDTH - PANEL_WIDTH) * 0.5
 	_body = _make_box()
-	_body.position = Vector2(left - BroadcastStyle.SKEW_PX, TOP_Y + HEADER_HEIGHT + 6.0)
-	_body.custom_minimum_size = Vector2(PANEL_WIDTH, BODY_HEIGHT)
-	_body.size = Vector2(PANEL_WIDTH, BODY_HEIGHT)
+	_body.position = Vector2(left, TOP_Y + HEADER_HEIGHT + 3.0)
+	_body.custom_minimum_size = Vector2(BODY_WIDTH, BODY_HEIGHT)
+	_body.size = Vector2(BODY_WIDTH, BODY_HEIGHT)
 	add_child(_body)
+	var picture: Rect2 = Rect2(left + BODY_WIDTH, _body.position.y, PANEL_WIDTH - BODY_WIDTH, BODY_HEIGHT)
+	_photo = BroadcastStyle.photo(self, BroadcastStyle.BOWL_PHOTO, picture)
+	_body.resized.connect(func() -> void: _photo.size.y = _body.size.y)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 8)
 	_body.add_child(rows)
@@ -70,7 +71,7 @@ func _build_body() -> void:
 	positive_label = _line_label(19, Color.WHITE, false)
 	improve_label = PadGlyphs.rich("", 19, Color.WHITE, BroadcastStyle.font(false))
 	improve_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	improve_label.custom_minimum_size = Vector2(PANEL_WIDTH - 60.0, 0.0)
+	improve_label.custom_minimum_size = Vector2(BODY_WIDTH - 60.0, 0.0)
 	rows.add_child(stats_label)
 	rows.add_child(_section_tag("WHAT WENT WELL (POSITIVE)", POSITIVE_COLOR))
 	rows.add_child(positive_label)
@@ -82,9 +83,9 @@ static func _make_box() -> PanelContainer:
 	var box: PanelContainer = PanelContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = BroadcastStyle.PANEL
-	style.border_width_left = 6
-	style.border_color = BroadcastStyle.BLUE
+	style.bg_color = BroadcastStyle.DESK
+	style.border_width_left = 4
+	style.border_color = BroadcastStyle.EDGE_BLUE
 	style.content_margin_left = 24.0
 	style.content_margin_right = 24.0
 	style.content_margin_top = 12.0
@@ -117,6 +118,14 @@ func refresh(director: BoutDirector) -> void:
 	visible = resting
 	if not resting:
 		return
+	if director.arena != null:
+		var photo: Texture2D = BroadcastStyle.venue_photo(director.arena.ruleset)
+		if _photo.texture != photo:
+			_photo.texture = photo
+	_update_report(director)
+
+
+func _update_report(director: BoutDirector) -> void:
 	var blue: RoundJudging.FighterRound = director.stats[0]
 	var red: RoundJudging.FighterRound = director.stats[1]
 	var stamina: StaminaPool = (
@@ -163,8 +172,8 @@ static func round_stats_text(blue: RoundJudging.FighterRound, stamina: StaminaPo
 	var peak: int = roundi(_best_attempt(blue) * 100.0)
 	var ceiling: int = roundi(_ceiling_ratio(stamina) * 100.0)
 	var fmt: String = (
-		"SUB ATTEMPTS %d (%d%% PEAK)  ·  TAKEDOWNS %d  ·  PASSES %d"
-		+ "  ·  SWEEPS %d  ·  TOP CONTROL %ds  ·  STAMINA CAP %d%%"
+		LocalText.message("SUB ATTEMPTS %d (%d%% PEAK)  ·  TAKEDOWNS %d  ·  PASSES %d")
+		+ LocalText.message("  ·  SWEEPS %d  ·  TOP CONTROL %ds  ·  STAMINA CAP %d%%")
 	)
 	return (
 		fmt
@@ -186,23 +195,23 @@ static func positive_feedback(
 	## Original IAdvTbl positive bucket (flags & 4 != 0, 0x82c368d8): highest-priority strengths.
 	var points: PackedStringArray = PackedStringArray()
 	if blue.near_finish():
-		points.append("Keep trying — you almost finished the submission.")
+		points.append(LocalText.message("Keep trying — you almost finished the submission."))
 	elif blue.submission_value() > 0.0:
-		points.append("Your submission attempts have been chosen well.")
+		points.append(LocalText.message("Your submission attempts have been chosen well."))
 	if blue.takedowns > 0:
-		points.append("Excellent control with the takedown (%d landed)." % blue.takedowns)
+		points.append(LocalText.message("Excellent control with the takedown (%d landed).") % blue.takedowns)
 	if blue.sweeps > 0:
-		points.append("Great sweeps from the ground position (%d reversal(s))." % blue.sweeps)
+		points.append(LocalText.message("Great sweeps from the ground position (%d reversal(s)).") % blue.sweeps)
 	if blue.passes > 0:
-		points.append("Good job passing guard to advance position (%d pass(es))." % blue.passes)
+		points.append(LocalText.message("Good job passing guard to advance position (%d pass(es)).") % blue.passes)
 	if blue.control_seconds >= 15.0 or blue.control_seconds > red.control_seconds + 5.0:
 		points.append(
-			"Strong top control dictating the pace (%ds on top)." % roundi(blue.control_seconds)
+			LocalText.message("Strong top control dictating the pace (%ds on top).") % roundi(blue.control_seconds)
 		)
 	if red.takedowns == 0 and red.passes == 0 and red.attempts.is_empty() and blue.actions() > 0:
-		points.append("Good job stopping your opponent's transitions.")
+		points.append(LocalText.message("Good job stopping your opponent's transitions."))
 	if points.is_empty():
-		return "Stay patient. Opportunity will come — look for your opening."
+		return LocalText.message("Stay patient. Opportunity will come — look for your opening.")
 	return " ".join(points.slice(0, 2))
 
 
@@ -213,30 +222,30 @@ static func improvement_feedback(
 	var points: PackedStringArray = PackedStringArray()
 	if not red.attempts.is_empty():
 		points.append(
-			"Don't get caught in submissions: defend early with RS or press R1 to escape."
+			LocalText.message("Don't get caught in submissions: defend early with RS or press R1 to escape.")
 		)
 	if red.takedowns > 0:
-		points.append("You are being taken down too easily: press R2 on Red's shots to sprawl.")
+		points.append(LocalText.message("You are being taken down too easily: press R2 on Red's shots to sprawl."))
 	if red.passes > 0 or red.sweeps > 0:
 		points.append(
-			"You need to block his transitions: time R2 in the window to stop passes and sweeps."
+			LocalText.message("You need to block his transitions: time R2 in the window to stop passes and sweeps.")
 		)
 	if red.control_seconds > blue.control_seconds + 10.0:
 		points.append(
-			"Work to reverse from the bottom: use RS or L1 + RS to sweep and reclaim top position."
+			LocalText.message("Work to reverse from the bottom: use RS or L1 + RS to sweep and reclaim top position.")
 		)
 	if blue.takedowns == 0 and blue.control_seconds < 10.0:
 		points.append(
-			"Take the fight to the ground: shoot with L2 + RS or pull guard with RS ↓ from the clinch."
+			LocalText.message("Take the fight to the ground: shoot with L2 + RS or pull guard with RS ↓ from the clinch.")
 		)
 	if blue.attempts.is_empty():
 		points.append(
-			"Go for more submissions: attack with L1 + X / △ / ○ / □ after stabilizing control."
+			LocalText.message("Go for more submissions: attack with L1 + X / △ / ○ / □ after stabilizing control.")
 		)
 	if _ceiling_ratio(stamina) < 0.75:
 		points.append(
-			"You're getting gassed too easily: pace transitions to preserve your stamina cap."
+			LocalText.message("You're getting gassed too easily: pace transitions to preserve your stamina cap.")
 		)
 	if points.is_empty():
-		return "I don't see any bad areas — keep the pressure on and look for L1 + X / △ / ○ / □."
+		return LocalText.message("I don't see any bad areas — keep the pressure on and look for L1 + X / △ / ○ / □.")
 	return " ".join(points.slice(0, 2))

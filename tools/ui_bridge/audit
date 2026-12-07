@@ -1,0 +1,31 @@
+#!/bin/sh
+# Capture the real Godot UI in both languages and audit the HTML projection.
+set -eu
+repo=$(CDPATH='' cd "$(dirname "$0")/../.." && pwd)
+out=${1:?usage: OPEN_MAT_IMPECCABLE=/path/to/impeccable tools/ui_bridge/audit OUTPUT_DIRECTORY}
+mkdir -p "$out"
+out=$(CDPATH='' cd "$out" && pwd)
+if [ -n "$(ls -A "$out")" ]; then
+    printf 'Expected an empty output directory: %s\n' "$out" >&2
+    exit 1
+fi
+cd "$repo"
+export XDG_DATA_HOME="$out/godot-data"
+export XDG_CONFIG_HOME="$out/godot-config"
+export XDG_CACHE_HOME="$out/godot-cache"
+mkdir -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME"
+godot --headless --path godot --editor --import >"$out/godot-import.log" 2>&1
+for locale in en pt_BR; do
+    godot --headless --path godot -s tools/capture_ui_audit.gd -- "$out/snapshots" "$locale" >"$out/godot-$locale.log" 2>&1
+    if rg -q 'SCRIPT ERROR|^ERROR:' "$out/godot-$locale.log"; then
+        printf 'Capture reported an error: %s\n' "$out/godot-$locale.log" >&2
+        exit 1
+    fi
+done
+cargo run --quiet --manifest-path tools/ui_bridge/Cargo.toml -- to-html "$out/snapshots" "$out/html" "$repo/godot"
+result=0
+"${OPEN_MAT_IMPECCABLE:-impeccable}" detect --json "$out/html" >"$out/impeccable.json" || result=$?
+if [ "$result" != 0 ] && [ "$result" != 2 ]; then
+    exit "$result"
+fi
+printf 'Report: %s/impeccable.json\nGeometry: %s/html/geometry.json\nScreens: %s/html/index.html\n' "$out" "$out" "$out"

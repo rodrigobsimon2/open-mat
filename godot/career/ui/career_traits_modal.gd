@@ -33,7 +33,7 @@ var cursor: Vector2i = Vector2i.ZERO
 
 static func create(owner_hub: CareerHub) -> CareerTraitsModal:
 	var modal: CareerTraitsModal = CareerTraitsModal.new()
-	modal.setup(owner_hub, "TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS", WIDTH)
+	modal.setup(owner_hub, LocalText.message("TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS"), WIDTH)
 	return modal
 
 
@@ -269,8 +269,12 @@ func _next_slot_text(state: CareerState) -> String:
 		return ""
 	for id: String in CareerState.SLOT_MILESTONES:
 		if not id in state.milestones:
-			return "  ·  NEXT SLOT: %s" % CareerState.MILESTONE_TITLES[id]
+			return LocalText.message("  ·  NEXT SLOT: %s") % _milestone_title(id)
 	return ""
+
+
+static func _milestone_title(milestone: String) -> String:
+	return LocalText.message(str(CareerState.MILESTONE_TITLES.get(milestone, "")))
 
 
 func _show_slots(profile: CafProfile, state: CareerState) -> void:
@@ -303,4 +307,4 @@ func _show_slots(profile: CafProfile, state: CareerState) -> void:
 			)
 			var locked_index: int = index - state.trait_slots()
 			var milestone: String = str(remaining[mini(locked_index, remaining.size() - 1)]) if not remaining.is_empty() else ""
-			line.add_child(CareerFifa.title("LOCKED · " + str(CareerState.MILESTONE_TITLES.get(milestone, "")), 16, CareerFifa.MUTED_DARK, 700))
+			line.add_child(CareerFifa.title(LocalText.message("LOCKED · ") + _milestone_title(milestone), 16, CareerFifa.MUTED_LIGHT, 700))

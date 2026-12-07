@@ -591,7 +591,8 @@ func _test_ragdolls_keep_bodies_apart(arena: GrapplingArena) -> void:
 	_expect(overlap < 0.45, "mount: the simulated bodies keep out of each other (%.2f m of overlap left)" % overlap)
 	_expect(arena.ragdolls.size() == 2 and arena.ragdolls[0].bodies.size() == 27, "one ragdoll of 27 bodies per fighter")
 	_expect(arena.ragdolls[0].lag_m() < 0.2, "the bodies stay with the clip (%.2f m)" % arena.ragdolls[0].lag_m())
-	_test_ragdoll_world(arena.ragdolls[0], arena.fighter_a)
+	_test_ragdoll_world(arena.ragdolls[0])
+	_expect(absf(maxf(arena._mat_a.lift(), arena._mat_b.lift())) < 0.005, "the drawn mount reaches the mat after the ragdoll step")
 	_test_wrist_follows_its_body(arena.ragdolls[0])
 	# The original has no grip IK between the clip and the ragdoll's target.
 	arena._enter_idle_state("SUBMIT_RNC")
@@ -624,7 +625,7 @@ func _test_wrist_follows_its_body(ragdoll: RagdollBodies) -> void:
 	_expect(TwistBones.twist_about(target.get_rotation_quaternion(), Vector3.RIGHT).get_angle() < 0.01, "nor in the pose the bodies chase")
 
 
-func _test_ragdoll_world(ragdoll: RagdollBodies, rig: FighterRig) -> void:
+func _test_ragdoll_world(ragdoll: RagdollBodies) -> void:
 	# The original's Havok world has gravity (0, -9.81, 0) (session3, 06/12/2026).
 	var calf: RigidBody3D = ragdoll.bodies[5]
 	_expect(is_equal_approx(calf.gravity_scale, RagdollBodies.GRAVITY_SCALE) and RagdollBodies.GRAVITY_SCALE > 0.0, "the bodies have weight")
@@ -632,7 +633,7 @@ func _test_ragdoll_world(ragdoll: RagdollBodies, rig: FighterRig) -> void:
 		ragdoll.floor_body.collision_layer == RagdollBodies.FLOOR_LAYER and calf.collision_mask & RagdollBodies.FLOOR_LAYER != 0,
 		"the bodies rest on a mat of their own"
 	)
-	_expect(is_equal_approx(ragdoll.floor_body.global_position.y, rig.global_position.y + RagdollBodies.FLOOR_OFFSET_M), "the mat is at the rig's height")
+	_expect(is_equal_approx(ragdoll.floor_body.global_position.y, RagdollBodies.FLOOR_OFFSET_M), "the physical mat stays at its world height")
 	_expect(ragdoll.parts().size() == 27 and ragdoll.parts()[0] == 0 and ragdoll.parts()[5] == RagdollShapes.PART_BONES.find("Bip L Calf"), "parts() numbers the bodies as RagdollShapes does")
 	_expect(ragdoll.body_poses().size() == 27 and ragdoll.body_poses()[5] == calf.global_transform, "body_poses() are the simulated bodies")
 	var tracking: RagdollTracking = RagdollTracking.new()
