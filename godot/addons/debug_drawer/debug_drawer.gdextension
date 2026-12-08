@@ -1,0 +1,51 @@
+[configuration]
+
+entry_symbol = "debug_drawer_init"
+compatibility_minimum = "4.3"
+reloadable = false
+
+[libraries]
+macos.single.debug = "./bin/macos/libDebug-Drawer.macos.template_debug.dylib"
+macos.single.release = "./bin/macos/libDebug-Drawer.macos.template_release.dylib"
+
+ios.arm64.single.debug = "./bin/ios/libDebug-Drawer.ios.template_debug.arm64.dylib"
+ios.arm64.single.release = "./bin/ios/libDebug-Drawer.ios.template_release.arm64.dylib"
+
+windows.x86_32.single.debug = "./bin/windows/Debug-Drawer.windows.template_debug.x86_32.dll"
+windows.x86_32.single.release = "./bin/windows/Debug-Drawer.windows.template_release.x86_32.dll"
+
+windows.x86_64.single.debug = "./bin/windows/Debug-Drawer.windows.template_debug.x86_64.dll"
+windows.x86_64.single.release = "./bin/windows/Debug-Drawer.windows.template_release.x86_64.dll"
+
+windows.arm64.single.debug = "./bin/windows/Debug-Drawer.windows.template_debug.arm64.dll"
+windows.arm64.single.release = "./bin/windows/Debug-Drawer.windows.template_release.arm64.dll"
+
+linux.x86_32.single.debug = "./bin/linux/libDebug-Drawer.linux.template_debug.x86_32.so"
+linux.x86_32.single.release = "./bin/linux/libDebug-Drawer.linux.template_release.x86_32.so"
+
+linux.x86_64.single.debug = "./bin/linux/libDebug-Drawer.linux.template_debug.x86_64.so"
+linux.x86_64.single.release = "./bin/linux/libDebug-Drawer.linux.template_release.x86_64.so"
+
+linux.arm32.single.debug = "./bin/linux/libDebug-Drawer.linux.template_debug.arm32.so"
+linux.arm32.single.release = "./bin/linux/libDebug-Drawer.linux.template_release.arm32.so"
+
+linux.arm64.single.debug = "./bin/linux/libDebug-Drawer.linux.template_debug.arm64.so"
+linux.arm64.single.release = "./bin/linux/libDebug-Drawer.linux.template_release.arm64.so"
+
+android.x86_32.single.debug = "./bin/android/libDebug-Drawer.android.template_debug.x86_32.so"
+android.x86_32.single.release = "./bin/android/libDebug-Drawer.android.template_release.x86_32.so"
+
+android.x86_64.single.debug = "./bin/android/libDebug-Drawer.android.template_debug.x86_64.so"
+android.x86_64.single.release = "./bin/android/libDebug-Drawer.android.template_release.x86_64.so"
+
+android.arm32.single.debug = "./bin/android/libDebug-Drawer.android.template_debug.arm32.so"
+android.arm32.single.release = "./bin/android/libDebug-Drawer.android.template_release.arm32.so"
+
+android.arm64.single.debug = "./bin/android/libDebug-Drawer.android.template_debug.arm64.so"
+android.arm64.single.release = "./bin/android/libDebug-Drawer.android.template_release.arm64.so"
+
+web.wasm32.threads.single.debug = "./bin/web/libDebug-Drawer.web.template_debug.wasm32.wasm"
+web.wasm32.threads.single.release = "./bin/web/libDebug-Drawer.web.template_release.wasm32.wasm"
+
+[icons]
+DebugDrawer = "icons/drawer.svg"
