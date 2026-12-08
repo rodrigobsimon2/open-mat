@@ -64,7 +64,12 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 		anim_player.animation_finished.connect(_on_animation_finished)
 	_apply_debug_tint(root, tint)
 	if character != "" and skeleton != null:
-		var colors: Dictionary = {"rashguard": tint, "trunks": tint.darkened(0.45)}
+		# Every fighter wears the generated body (operator 08/12/2026: "esse
+		# corpo 3d tem que se tornar padrão"); the CAF body stays on the
+		# referee, the corners and the crowd, dressed without this rig setup.
+		var colors: Dictionary = {
+			"rashguard": tint, "trunks": tint.darkened(0.45), "base_body": true
+		}
 		colors.merge(appearance, true)
 		CafCharacter.dress(self, character, colors)
 	if skeleton != null:

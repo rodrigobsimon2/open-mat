@@ -52,6 +52,12 @@ class Entrant:
 	## Rival traits: id -> level (natural to the archetype, more and higher at
 	## bigger events; AGENTS.md).
 	var traits: Dictionary = {}
+	## How the rival arrives (operator 07/12/2026: rivals are tired too): his
+	## own camp fatigue and trip, read with the player's rule
+	## (CareerWeek.ceiling_for), then -5% per bout won on the day.
+	var camp_fatigue: int = 0
+	var travel: String = "local"
+	var stamina_ceiling: float = 1.0
 
 	func ratings() -> Dictionary:
 		## The archetype's shape moved to this overall (13 CAF ratings).
@@ -105,8 +111,31 @@ static func create(event: CareerCalendar.CareerEvent, player_overall: int, playe
 	var tier: int = 2 if event.invite_only else (1 if event.stars >= 4 else 0)
 	for index: int in range(field - 1):
 		cup.entrants.append(cup._make_rival(level, event.org, tier))
+	for index: int in range(1, cup.entrants.size()):
+		arrive_worn(cup.entrants[index], hash("%s/arrival/%d" % [event.id, index]))
 	cup.rounds.append(PackedInt32Array(range(field)))
 	return cup
+
+
+const RIVAL_FATIGUE_MIN: int = 10
+const RIVAL_FATIGUE_MAX: int = 90
+const RIVAL_BUDGET_CHANCE: float = 0.25
+
+
+static func arrive_worn(rival: Entrant, seed_value: int) -> void:
+	## Camp fatigue and travel of a rival, from his own seed (so the field's
+	## names and ratings drawn before stay the same). Most arrive fresh enough;
+	## about a third carry a heavy camp, some came by bus.
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value
+	rival.camp_fatigue = rng.randi_range(RIVAL_FATIGUE_MIN, RIVAL_FATIGUE_MAX)
+	rival.travel = "budget" if rng.randf() < RIVAL_BUDGET_CHANCE else "local"
+	rival.stamina_ceiling = CareerWeek.ceiling_for(rival.camp_fatigue, rival.travel, false)
+
+
+static func wear(entrant: Entrant) -> void:
+	## A won bout costs the winner 5% of the ceiling for the rest of the day.
+	entrant.stamina_ceiling = maxf(0.4, entrant.stamina_ceiling - WEAR_PER_WIN)
 
 
 func _make_rival(level: int, org: String = "IBJJF", tier: int = 0) -> Entrant:
@@ -208,6 +237,8 @@ func record_player(won: bool, method: String) -> void:
 	var alive: PackedInt32Array = current_round()
 	var next: PackedInt32Array = PackedInt32Array()
 	next.append(alive[0] if won else alive[1])
+	if not won:
+		wear(entrants[alive[1]])
 	for pair: int in range(1, alive.size() / 2):
 		next.append(_simulate(alive[pair * 2], alive[pair * 2 + 1]))
 	if contested_bronze and not won and alive.size() == 4:
@@ -225,9 +256,11 @@ func _simulate(a: int, b: int) -> int:
 	var sim: BoutSim = BoutSim.run(
 		entrants[a].attributes(), entrants[a].archetype,
 		entrants[b].attributes(), entrants[b].archetype,
-		seed_value, ruleset if BoutRules.named(ruleset).uses_points() else "ibjjf_open"
+		seed_value, ruleset if BoutRules.named(ruleset).uses_points() else "ibjjf_open",
+		3, PackedFloat32Array([entrants[a].stamina_ceiling, entrants[b].stamina_ceiling])
 	)
 	var winner: int = a if sim.winner != 1 else b
+	wear(entrants[winner])
 	npc_methods[winner] = sim.method
 	return winner
 

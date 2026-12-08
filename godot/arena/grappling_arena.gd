@@ -46,6 +46,9 @@ var event_uniform: bool = false
 ## Career fight day: share of the blue fighter's stamina ceiling at the bell
 ## (CareerWeek.stamina_ceiling); 1.0 outside the career.
 @export_range(0.4, 1.0) var starting_ceiling: float = 1.0
+## The red rival's share: he arrives with his own camp fatigue, trip and the
+## bouts he already won that day (CareerTournament.Entrant.stamina_ceiling).
+@export_range(0.4, 1.0) var opponent_ceiling: float = 1.0
 ## Career event being fought: its name and poster replace the ruleset's
 ## generic ones on the scoreboard and in the venue ("" = keep the ruleset's).
 @export var event_title: String = ""
@@ -179,6 +182,7 @@ func fill_stamina() -> void:
 	state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
 	state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
 	state_machine.stamina_a.start_at_ceiling(starting_ceiling)
+	state_machine.stamina_b.start_at_ceiling(opponent_ceiling)
 
 
 func _setup_camera() -> void:
@@ -187,6 +191,7 @@ func _setup_camera() -> void:
 	fight_camera.setup(fighter_a, fighter_b)
 	fight_camera.original_shots = OriginalCameraShots.load_default()
 	fight_camera.clip_space = grapple_anchor
+	MotionBlurLook.install(fight_camera)
 
 
 func _install_bout_flow() -> void:

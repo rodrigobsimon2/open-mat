@@ -90,11 +90,14 @@ static func run(
 	b_archetype: String,
 	seed_value: int,
 	ruleset: String = "ibjjf_open",
-	level: int = 3
+	level: int = 3,
+	ceilings: PackedFloat32Array = PackedFloat32Array()
 ) -> BoutSim:
 	## One whole bout; read winner, method, points and stats afterwards.
+	## `ceilings`: starting stamina ceiling share of each fighter (career
+	## fight day: camp fatigue, travel, wear); empty = both fresh.
 	var sim: BoutSim = BoutSim.new()
-	sim.setup(a, a_archetype, b, b_archetype, seed_value, ruleset, level)
+	sim.setup(a, a_archetype, b, b_archetype, seed_value, ruleset, level, ceilings)
 	while not sim.over:
 		sim.step()
 	return sim
@@ -115,7 +118,8 @@ func setup(
 	b_archetype: String,
 	seed_value: int,
 	ruleset: String = "ibjjf_open",
-	level: int = 3
+	level: int = 3,
+	ceilings: PackedFloat32Array = PackedFloat32Array()
 ) -> void:
 	rng.seed = seed_value
 	attrs = [a, b]
@@ -125,6 +129,8 @@ func setup(
 		var archetype_id: String = a_archetype if index == 0 else b_archetype
 		brains.append(OpponentBrain.new(level, brain_rng, GamePlan.for_archetype(archetype_id, attrs[index].traits)))
 		var pool: StaminaPool = StaminaPool.new(attrs[index].stamina_capacity())
+		if index < ceilings.size():
+			pool.start_at_ceiling(ceilings[index])
 		pools.append(pool)
 	rules = BoutRules.named(ruleset)
 	time_left = rules.round_seconds

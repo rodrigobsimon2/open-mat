@@ -24,6 +24,8 @@ func _run() -> void:
 	_test_optional_coaching()
 	_test_coaching_survives_reload()
 	_test_stamina_ceiling()
+	_test_rivals_arrive_worn()
+	_test_run_button_fits()
 	_test_calendar()
 	_test_registration()
 	_test_loyalty()
@@ -606,6 +608,47 @@ func _test_loyalty() -> void:
 	_expect(CareerLoyalty.switch_block_reason(low, CareerCatalog.ORIGIN_GYM, 60) == "CURRENT GYM", "the current team needs nothing")
 
 
+func _test_run_button_fits() -> void:
+	## Operator 07/12/2026: "FAZER O CAMP E AVANÇAR A SEMANA" was cut.
+	var locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("pt_BR")
+	var button: Button = CareerFifa.option("□  Run camp and advance week", UiTokens.INK, 390.0)
+	var font: Font = button.get_theme_font("font")
+	var text_width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+	_expect(CareerTrainingTab.run_width(button) >= text_width + 40.0, "the run camp button holds its whole caption: " + button.text)
+	TranslationServer.set_locale(locale)
+	button.free()
+
+
+func _test_rivals_arrive_worn() -> void:
+	## Operator 07/12/2026: the other fighters arrive tired too.
+	var cup: CareerTournament = _cup(16)
+	var worn: int = 0
+	for index: int in range(1, cup.entrants.size()):
+		var rival: CareerTournament.Entrant = cup.entrants[index]
+		_expect(is_equal_approx(rival.stamina_ceiling, CareerWeek.ceiling_for(rival.camp_fatigue, rival.travel, false)), "rival %d: the player's ceiling rule" % index)
+		worn += 1 if rival.stamina_ceiling < 1.0 else 0
+	_expect(worn > 0 and worn < cup.entrants.size() - 1, "some rivals arrive worn, not all (%d of 15)" % worn)
+	_expect(is_equal_approx(_cup(16).entrants[3].stamina_ceiling, cup.entrants[3].stamina_ceiling), "arrival is seeded by the event")
+	_expect(is_equal_approx(CareerWeek.ceiling_for(85, "budget", false), 0.6), "heavy camp and bus: 60%")
+	var winner: CareerTournament.Entrant = CareerTournament.Entrant.new()
+	winner.stamina_ceiling = 0.9
+	CareerTournament.wear(winner)
+	_expect(is_equal_approx(winner.stamina_ceiling, 0.85), "a won bout wears the winner 5%")
+	var before: Dictionary = {}
+	for index: int in cup.current_round():
+		before[index] = cup.entrants[index].stamina_ceiling
+	cup.record_player(true, "points")
+	for index: int in cup.current_round().slice(1):
+		_expect(is_equal_approx(cup.entrants[index].stamina_ceiling, maxf(0.4, float(before[index]) - CareerTournament.WEAR_PER_WIN)), "simulated winner %d carries the wear" % index)
+	var sim: BoutSim = BoutSim.new()
+	var attrs: GrapplingAttributes = GrapplingAttributes.new()
+	sim.setup(attrs, "wrestler", attrs, "wrestler", 7, "ibjjf_open", 3, PackedFloat32Array([1.0, 0.75]))
+	_expect(sim.pools[1].current < sim.pools[0].current, "BoutSim starts the worn rival below the fresh one")
+	var line: String = CareerFightDayView.rival_condition(winner)
+	_expect("85%" in line, "scouting shows the rival's stamina: " + line)
+
+
 func _cup(size: int) -> CareerTournament:
 	var event: CareerCalendar.CareerEvent = CareerCalendar.CareerEvent.new()
 	event.id = "test_%d" % size
@@ -995,6 +1038,9 @@ func _test_hub_screens() -> void:
 	ratings.select(1)
 	var key: String = ratings.selected_key()
 	_expect(ratings.columns.selected == key and key == "cardio", "◀ ▶ move the cyan frame across the columns")
+	_expect(ratings.selected_help.text == RatingGuide.explain("cardio") and "stamina" in ratings.selected_help.text, "the selected rating explains what it improves")
+	for rating_key: String in CareerRatingsModal.keys():
+		_expect(not RatingGuide.explain(rating_key).is_empty(), "rating %s has an explanation" % rating_key)
 	var price: int = session.profile.next_upgrade_cost(key)
 	var before: int = int(session.profile.ratings()[key])
 	_expect(ratings.selected_price.text == "+1  ·  %d SP" % price, "the bar quotes the next price")
@@ -1051,6 +1097,10 @@ func _test_hub_screens() -> void:
 	session.profile.traits["shot_specialist"]["level"] = 1
 	shop.select("guard_puller")
 	_expect(shop.detail_action.text.begins_with("NEEDS BOTTOM OFF"), "a wrestler lacks the rating for GUARD PULLER")
+	var locked_card: Control = shop.cards["guard_puller"]
+	_expect(locked_card.find_child("Lock", true, false).visible and (locked_card.find_child("Info", true, false) as CanvasItem).modulate.a < 0.5, "a trait out of reach is dimmed with a padlock")
+	_expect(not (shop.cards["shot_specialist"] as Control).find_child("Lock", true, false).visible, "an equipped trait has no padlock")
+	_expect(not CareerTraitsModal.can_use(session.profile, session.state, "guard_puller") and CareerTraitsModal.can_use(session.profile, session.state, "shot_specialist"), "can_use follows the rating, SP and slots")
 	shop.close()
 	await process_frame
 	_expect(CafProfile.load_saved(session.profile_path).owns_trait("shot_specialist"), "the purchase is saved")

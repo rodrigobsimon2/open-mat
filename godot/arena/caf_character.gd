@@ -78,6 +78,11 @@ static func dress(rig: FighterRig, character: String, colors: Dictionary = {}) -
 		var haircut: Node = CafHairStyles.scene(style).instantiate()
 		attached += _attach(rig, haircut, colors, false)
 		haircut.free()
+	# Generated generic body in place of the CAF skin (GenericBaseBody).
+	if colors.get("base_body", false):
+		colors["skin_tone"] = record_skin_tone(character)
+	if colors.get("base_body", false) and GenericBaseBody.wear(rig, colors, not _short_sleeves(colors)) != null:
+		attached += 1
 	return attached
 
 
@@ -131,6 +136,19 @@ static func _add_record_colors(character: String, colors: Dictionary) -> void:
 	if report.has("hair_color") and not colors.has("hair"):
 		var rgb: Array = report["hair_color"]
 		colors["hair"] = Color(rgb[0], rgb[1], rgb[2])
+
+
+static func record_skin_tone(character: String) -> Color:
+	## The record's skin tone (tools/caf_skin.py report), the colour its face
+	## atlas is painted in; SKIN_TONE when the report has none.
+	var report_path: String = base_path(character) + ".json"
+	if not FileAccess.file_exists(report_path):
+		return SKIN_TONE
+	var report: Variant = JSON.parse_string(FileAccess.get_file_as_string(report_path))
+	if not report is Dictionary or not (report as Dictionary).has("skin_tone"):
+		return SKIN_TONE
+	var rgb: Array = report["skin_tone"]
+	return Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 
 
 static func part_of(mesh_name: String) -> String:

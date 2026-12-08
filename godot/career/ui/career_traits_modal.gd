@@ -31,6 +31,9 @@ var detail_action: Label
 var cursor: Vector2i = Vector2i.ZERO
 
 
+const LOCK_PX: float = 24.0
+const LOCKED_TINT: Color = Color(1.0, 1.0, 1.0, 0.38)
+
 static func create(owner_hub: CareerHub) -> CareerTraitsModal:
 	var modal: CareerTraitsModal = CareerTraitsModal.new()
 	modal.setup(owner_hub, LocalText.message("TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS"), WIDTH)
@@ -102,11 +105,16 @@ func _card(id: String) -> Control:
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon_box.add_child(picture)
+	var lock: LockBadge = LockBadge.create(LOCK_PX)
+	lock.position = Vector2(ICON_PX - LOCK_PX + 4.0, -4.0)
+	lock.visible = false
+	picture.add_child(lock)
 	var level_strip: ColorRect = ColorRect.new()
 	level_strip.name = "Level"
 	level_strip.custom_minimum_size = Vector2(ICON_PX, 6.0)
 	icon_box.add_child(level_strip)
 	var info: VBoxContainer = CareerStyle.vbox(0)
+	info.name = "Info"
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(info)
 	var name_label: Label = CareerFifa.title(FighterTraits.display_name(id), 18, UiTokens.INK, 800)
@@ -187,6 +195,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+static func can_use(profile: CafProfile, state: CareerState, id: String) -> bool:
+	## True when ✕ does something on this trait now: buy it (rating and SP
+	## met), equip it (a slot free) or unequip it. Otherwise the card is
+	## dimmed with a padlock (operator 07/12/2026).
+	## Example: can_use(profile, state, "guard_puller") -> false for a wrestler
+	if not profile.owns_trait(id):
+		return profile.trait_block_reason(id).is_empty()
+	return id in profile.equipped or profile.equipped.size() < state.trait_slots()
+
+
 static func action_text(profile: CafProfile, state: CareerState, id: String) -> String:
 	## What ✕ does on this trait now, or why it cannot.
 	if not profile.owns_trait(id):
@@ -242,7 +260,12 @@ func _refresh() -> void:
 			style.set_border_width_all(UiFocus.BORDER)
 			style.border_color = UiFocus.COLOR
 		card.add_theme_stylebox_override("panel", style)
-		card.modulate = UiTokens.INK if level > 0 or profile.trait_block_reason(id).is_empty() else Color(1.0, 1.0, 1.0, 0.85)
+		var usable: bool = can_use(profile, state, id)
+		var tint: Color = Color.WHITE if usable else LOCKED_TINT  # the padlock itself stays bright
+		(card.find_child("Icon", true, false) as CanvasItem).self_modulate = tint
+		(card.find_child("Level", true, false) as CanvasItem).modulate = tint
+		(card.find_child("Info", true, false) as CanvasItem).modulate = tint
+		(card.find_child("Lock", true, false) as Control).visible = not usable
 		(card.find_child("Level", true, false) as ColorRect).color = LEVEL_COLORS[level]
 		var status: Label = card.find_child("Status", true, false) as Label
 		if level == 0:

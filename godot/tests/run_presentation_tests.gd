@@ -16,6 +16,7 @@ func _run() -> void:
 	root.add_child(arena)
 	arena.set_physics_process(false)
 	_test_eye_resource_paths()
+	_test_motion_blur(arena)
 	_test_bars(arena)
 	_test_stamina_values(arena)
 	_test_eye_rig(arena.fighter_a, Color(0.18, 0.42, 0.82))
@@ -460,3 +461,20 @@ func _test_soundtrack() -> void:
 	_expect(not player.card.visible, "NOW PLAYING card hides after hold")
 	_expect(InputMap.has_action(SoundtrackPlayer.SKIP_ACTION), "R3 skip action registered")
 	player.free()
+
+
+func _test_motion_blur(arena: GrapplingArena) -> void:
+	## Operator 07/12/2026: motion blur from the addon on the fight camera.
+	var look: MotionBlurLook = arena.fight_camera.get_node_or_null("MotionBlurLook") as MotionBlurLook
+	_expect(look != null and arena.fight_camera.compositor != null, "the fight camera carries the motion blur")
+	_expect(look != null and look.effect in arena.fight_camera.compositor.compositor_effects, "the blur is in the camera's compositor")
+	_expect(look != null and look.effect.needs_motion_vectors and is_equal_approx(float(look.effect.get("intensity")), MotionBlurLook.INTENSITY), "the effect reads motion vectors at a 180° shutter")
+	var base: Transform3D = Transform3D.IDENTITY
+	_expect(MotionBlurLook.is_jump(base, base.translated(Vector3(3.0, 0.0, 0.0))), "a 3 m camera step is a cut")
+	_expect(MotionBlurLook.is_jump(base, base.rotated(Vector3.UP, deg_to_rad(45.0))), "a 45° turn in one frame is a cut")
+	_expect(not MotionBlurLook.is_jump(base, base.translated(Vector3(0.05, 0.0, 0.0))), "a broadcast drift is not a cut")
+	var camera: Camera3D = Camera3D.new()
+	GamePreferences.reduce_motion = true
+	_expect(MotionBlurLook.install(camera) == null and camera.compositor == null, "Reduce motion keeps the picture sharp")
+	GamePreferences.reduce_motion = false
+	camera.free()

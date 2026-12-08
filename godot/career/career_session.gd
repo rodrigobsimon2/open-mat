@@ -279,6 +279,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 	arena.opponent_archetype = rival.archetype
 	arena.opponent_level = CareerResults.opponent_level(state, rival, overall())
 	arena.starting_ceiling = cup.stamina_ceiling
+	arena.opponent_ceiling = rival.stamina_ceiling
 	arena.caf_profile = profile
 	arena.career_profile_path = profile_path
 

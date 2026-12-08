@@ -446,9 +446,16 @@ static func fatigue_factor(fatigue: int) -> float:
 
 static func stamina_ceiling(state: CareerState, travel: String) -> float:
 	## Starting stamina ceiling share for a fight (1.0 = full).
-	var ceiling: float = fatigue_factor(state.monthly_fatigue)
+	return ceiling_for(state.monthly_fatigue, travel, state.injured)
+
+
+static func ceiling_for(fatigue: int, travel: String, injured: bool) -> float:
+	## The same rule for the player and for every rival (operator 07/12/2026:
+	## "os outros lutadores também precisam estar cansados quando chegarem").
+	## Example: ceiling_for(85, "budget", false) -> 0.6
+	var ceiling: float = fatigue_factor(fatigue)
 	if travel == "budget":
 		ceiling -= 0.15
-	if state.injured:
+	if injured:
 		ceiling -= 0.1
 	return clampf(ceiling, 0.4, 1.0)
