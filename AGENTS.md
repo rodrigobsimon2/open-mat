@@ -87,8 +87,9 @@ Windows, com DualSense.
 - **Captura no Windows** (`Godot_v4.7.2-stable_win64_console.exe`): `VkResult
   -2` = Windows sem memória porque o WSL segura cache. Confira a memória livre
   e peça ao operador para liberar (`wsl --shutdown` ou `drop_caches`).
-- **Blender** só headless: `~/rea-work/tools/blender/blender --background
-  --python <script>` (4.2.3 Linux; `~/.local/bin/blender` está quebrado).
+- **Blender** só headless: `~/tools/blender/blender --background --python
+  <script>` (4.2.23 LTS Linux, SHA-256 oficial conferido em 07/12/2026;
+  `~/.local/bin/blender` aponta para um Windows que não existe mais).
 - Armadilhas do Godot 4.7.2: constante `Array[PackedInt32Array]` devolve lixo
   ao ser lida (ver `ContactPairs.GROUP_PARTS`); `class_name` novo só entra no
   cache depois de um import (`./tools/godot_test` faz isso).
@@ -371,6 +372,68 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   (`CafStandardUniform`); no UFC BJJ os dois vestem o uniforme do evento
   (`EventKits`).
 - Save: `user://open_mat/caf_fighter.json` (`CafProfile`).
+- **Corpo-base genérico** (operador, 07/12/2026): corpo gerado por imagem →
+  3D (Tripo, sem esqueleto, 1 m de altura), riggado no esqueleto do CAF por
+  `~/tools/blender/blender --background --python
+  tools/blender/rig_generic_body.py -- <corpo.fbx> <personagem_caf.glb>
+  <saída.glb>`: escala à altura da referência, gira braços, coxas, mãos
+  e cada dedo da referência até casarem com os do corpo (`pose_match.py`: as
+  pontas dos dedos são os cinco picos da distância andada sobre a malha a
+  partir do punho), transfere os pesos, dobra o corpo de volta ao repouso
+  original e exporta com o esqueleto intacto. **Pesos** (`skin_weights.py`,
+  revisão de 08/12/2026): o vértice só copia a face mais próxima da
+  referência se ela estiver a até 3 cm e virada para o mesmo lado (35°); o
+  resto (axila, virilha, sob o short folgado: o CAF não tem pele ali) é
+  interpolado sobre a própria malha; até 4 ossos. Copiando sempre a face
+  mais próxima, as arestas esticavam até 13× nos clipes de chão e 9× no
+  punho original; agora 3,6× e 2,3× (a rash guard e o short do CAF chegam a
+  3,5× nos mesmos clipes). Medição: `SkinStretch` (`godot/tools`), regressão
+  em `run_caf_tests.gd`. O FBX do Tripo tem 24.659 vértices e 49.318
+  triângulos (os "50 mil" do gerador são faces); nada é decimado. A revisão
+  de 08/12 foi conferida só por captura offscreen no Linux. Resultado em
+  `godot/assets/caf/base/generic_body.glb` (referência `fighter_blue.glb`;
+  fonte `generic-model.zip` em Downloads do operador, fora do git). Veste o
+  rig com `CafCharacter.attach_extra(rig, …, material, false)`: revinculado
+  ao repouso do rig; com as binds do arquivo o rosto deforma. No jogo:
+  `CafCharacter.dress(..., {"base_body": true})` (`GenericBaseBody`) esconde
+  pele, olhos e cílios do CAF e veste o corpo por baixo da roupa e do cabelo
+  do CAF. **Roupa encaixada no corpo** (operador, 08/12/2026): onde a pele
+  gerada passa por fora da rash guard ou do short da referência (até 3 cm;
+  a nuca fica ~1–2 cm atrás da gola do CAF), o script empurra o vértice do
+  tecido para 4 mm acima da pele e grava `garment_fit` (posição de repouso
+  e deslocamento); `GenericBaseBody` aplica nas peças `rg` e `pa_s` de
+  qualquer personagem, casando por posição (mesma malha em todos). A faixa
+  em que as duas peças se sobrepõem (3 cm) não é empurrada: o cós do short
+  encosta na barra da rash guard sem folga, e empurrado vértice a vértice
+  ficava serrilhado, mostrando o forro preto do short. A pele desenhada que
+  ainda fica por fora do tecido opaco (até 3 cm; as peças têm poucas faces)
+  é recolhida para 1,5 mm abaixo dele (`garment_cover.py`): no cós era a
+  sunga pintada na textura do corpo aparecendo em dentes escuros. Depois
+  divide o corpo em superfícies pelo que o cobre (`skin`, `torso`,
+  `sleeves`, `shorts`, `scalp`): coberto é o vértice cuja linha da normal
+  cruza o tecido para dentro (até 9 cm) ou logo por fora (até 1,2 cm), em
+  todos os cantos da face; além da gola e da barra a linha não cruza nada.
+  Pele mais funda sob o tecido continua desenhada (pela gola folgada é o
+  pescoço que se vê). Manga curta pela máscara `short_sleeve_mask.png`,
+  lida no ponto do tecido sobre cada canto (por face do tecido sobrava uma
+  faixa de pele desenhada sob a barra). Nomes
+  de osso do CAF são cortados em 15 letras (`Bip L UpArmTwis`).
+  **Cabeça gerada mantida, cabelo do CAF encaixado** (operador, 07/12/2026):
+  o script mede o crânio das duas cabeças (vértices do osso Head acima da
+  metade da cabeça; no CAF entra o couro cabeludo, pois a pele não tem
+  crânio sob ele) e grava `hair_fit` (escala por eixo, deslocamento, 6% de
+  folga, `floor`). No jogo, cabelo, barba e bigode recebem o encaixe nas
+  binds (`bind * fit`); do couro cabeludo saem os triângulos abaixo de
+  `floor` (era barba pintada atravessando a mandíbula). Só sai do corpo a
+  pele que tem o couro cabeludo encaixado logo acima de cada vértice. O
+  corpo toma o tom de pele do registro do personagem (`skin_tone`, o mesmo
+  do atlas do rosto) vezes o tom do CAF. Conferido no Windows com
+  `fighter_blue` e três cortes de `face_03`; gola, nuca e mangas conferidas
+  em repouso, em luta e com kits de manga longa e curta. **Padrão de
+  todo lutador** (operador, 08/12/2026): `FighterRig.setup` e
+  `CafProfile.appearance` ligam `base_body`; o corpo do CAF fica só no juiz,
+  nos corners e na torcida. O rosto é o da cabeça gerada em todos: do
+  personagem do CAF ficam cabelo, barba e tom de pele.
 
 ### Kits de rash guard e short
 
@@ -441,6 +504,15 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   com `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` e xvfb, só
   imagem; ms só valem em GPU de verdade). `RenderBudget` ainda baixa a
   resolução 3D se o quadro não couber.
+- **Motion blur** (operador, 07/12/2026): `MotionBlurLook` põe na câmera
+  da luta o efeito `GuertinSphynxMotionBlur` do addon
+  `godot/addons/godot-motion-blur` (sphynx-owner, MIT; depende de
+  `godot/addons/easy-compositor`, plugins ligados no `project.godot`).
+  Usa os vetores de movimento do Godot (só Forward+): obturador de 180°
+  (intensidade 0,5), rotação da câmera 0,1, movimento da câmera 0,5,
+  objetos 1,0, 6 amostras. Um salto de câmera (mais de 1 m ou 20° num
+  quadro) desliga o efeito por 2 quadros; Reduce motion o desliga. Custo de
+  GPU só medido no M4.
 - **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
   progresso em `user://learn_to_play.cfg` (`done_v2`).
 

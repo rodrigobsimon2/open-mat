@@ -23,6 +23,8 @@ var trait_name: Label
 var selected_name: Label
 var selected_value: Label
 var selected_price: Label
+## What the selected rating improves and where it acts (RatingGuide).
+var selected_help: Label
 var pending_label: Label
 var selected: int = 0
 
@@ -74,6 +76,12 @@ func build() -> void:
 	line.add_child(selected_value)
 	selected_price = CareerFifa.text("", 26, CareerStyle.GREEN, true)
 	line.add_child(selected_price)
+	var column_box: VBoxContainer = CareerStyle.vbox(6)
+	bar.remove_child(line)
+	bar.add_child(column_box)
+	column_box.add_child(line)
+	selected_help = CareerFifa.wrap("", 19, UiTokens.INK_2, 1180.0)
+	column_box.add_child(selected_help)
 	body.add_child(
 		CareerFifa.pad_prompt(["◀▶ ATTRIBUTE", "✕ ADD +1", "□ REMOVE", "△ CONFIRM", "○ CANCEL"], 17)
 	)
@@ -179,6 +187,7 @@ func _refresh() -> void:
 	var key: String = selected_key()
 	var current: int = int(profile.ratings()[key])
 	selected_name.text = LocalText.label(CafEditRows.rating_label(key))
+	selected_help.text = RatingGuide.explain(key)
 	var held: int = profile.pending_upgrades(key)
 	selected_value.text = "%d / %d" % [current, profile.rating_cap(key)]
 	if held > 0:

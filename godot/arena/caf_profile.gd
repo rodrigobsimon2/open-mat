@@ -519,6 +519,7 @@ func appearance() -> Dictionary:
 		"rashguard": gear_color("rashguard"),
 		"trunks": gear_color("trunks"),
 		"standard_uniform": true,
+		"base_body": true,  # the fighters' body (GenericBaseBody)
 	}
 	if CafRashKits.exists(rashguard_kit):
 		out["rashguard_kit"] = rashguard_kit

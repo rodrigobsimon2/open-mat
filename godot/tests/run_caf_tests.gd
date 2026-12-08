@@ -18,6 +18,7 @@ func _run() -> void:
 	_test_event_kits()
 	await _test_generic_characters()
 	await _test_rig_shape()
+	_test_generic_base_body()
 	await _test_screen()
 	await _test_title_menu()
 	await _test_arena_blue_corner()
@@ -142,6 +143,163 @@ func _wear_in_preview(screen: CreateAFighter) -> void:
 	screen._shape_dirty = true
 	screen._refresh()
 	screen._process(0.016)
+
+
+func _test_generic_base_body() -> void:
+	## Operator 07/12/2026: the generated base body, rigged on the CAF skeleton
+	## (tools/blender/rig_generic_body.py), dresses a FighterRig by bone name.
+	const BODY: String = "res://assets/caf/base/generic_body.glb"
+	_expect(ResourceLoader.exists(BODY), "the rigged base body is in the project")
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	_expect(CafCharacter.attach_extra(rig, BODY, StandardMaterial3D.new(), false) == 1, "the base body dresses the rig")
+	var body: MeshInstance3D = null
+	for child: Node in rig.skeleton.get_children():
+		if child is MeshInstance3D and child.has_meta(CafCharacter.EXTRA_META):
+			body = child as MeshInstance3D
+	_expect(body != null and body.skin.get_bind_count() == 146, "skinned to the 146 CAF bones")
+	var missing: int = 0
+	for bind: int in range(body.skin.get_bind_count() if body != null else 0):
+		missing += int(rig.skeleton.find_bone(String(body.skin.get_bind_name(bind))) < 0)
+	_expect(body != null and missing == 0, "every bone of the base body exists on the rig (%d missing)" % missing)
+	_expect(body != null and absf(body.mesh.get_aabb().size.y - 1.83) < 0.05, "base body stands at the CAF height: %.2f m" % body.mesh.get_aabb().size.y)
+	rig.free()
+	_test_base_body_rules()
+	_test_base_body_dress()
+	_test_garment_fit()
+	_test_base_body_holds_together()
+
+
+func _test_base_body_rules() -> void:
+	_expect(GenericBaseBody.replaces("x_mesh_0_bo_yVFighterSkin", "bo"), "the base body replaces the CAF skin")
+	_expect(GenericBaseBody.replaces("x_mesh_1_bo_e_yVFighterEye", "bo_e"), "and the CAF eyes")
+	_expect(not GenericBaseBody.replaces("x_mesh_6_ha_yVFighterSkin", "ha"), "the haircut's cap stays")
+	_expect(not GenericBaseBody.replaces("x_mesh_4_rg_yVFurSurface", "rg"), "the rash guard stays")
+	_expect(not ("sleeves" in GenericBaseBody.visible_slots(true, true)), "long sleeves hide the arms")
+	_expect("sleeves" in GenericBaseBody.visible_slots(false, true), "short sleeves show them")
+	_expect(not ("torso" in GenericBaseBody.visible_slots(false, false)), "the torso always hides under the rash guard")
+	var mean: Color = GenericBaseBody._mean_skin()
+	var tinted: Color = GenericBaseBody.tint_for(Color(0.3, 0.2, 0.1))
+	_expect(absf(mean.r * tinted.r - 0.3) < 0.001 and absf(mean.b * tinted.b - 0.1) < 0.001, "the tint turns the texture's mean skin into the asked tone")
+	# Operator 07/12/2026: keep the generated head, fit the CAF hair to it.
+	var fit: Transform3D = GenericBaseBody.hair_fit()
+	_expect(fit != Transform3D.IDENTITY, "the report carries the haircut fit")
+	var scale: Vector3 = fit.basis.get_scale()
+	_expect(scale.x > 0.8 and scale.x < 1.25 and scale.y > 0.8 and scale.y < 1.25, "the fit stays a near-uniform skull change: %s" % scale)
+	_expect(GenericBaseBody.hair_floor() > 1.4 and GenericBaseBody.hair_floor() < 1.9, "the cap floor sits on the head: %.2f" % GenericBaseBody.hair_floor())
+	var points: PackedVector3Array = [Vector3(0, 1.5, 0), Vector3(0.1, 1.5, 0), Vector3(0, 1.55, 0), Vector3(0, 1.7, 0)]
+	var kept: PackedInt32Array = GenericBaseBody.keep_above(points, PackedInt32Array([0, 1, 2, 0, 1, 3]), Transform3D.IDENTITY, 1.6)
+	_expect(kept == PackedInt32Array([0, 1, 3]), "cap triangles wholly below the floor are dropped: %s" % kept)
+	var tone: Color = CafCharacter.record_skin_tone("face_03")
+	_expect(tone != CafCharacter.SKIN_TONE and tone.r > tone.b, "the record's skin tone is read: %s" % tone)
+	_expect(CafCharacter.record_skin_tone("missing") == CafCharacter.SKIN_TONE, "a missing record falls back to the default tone")
+
+
+func _test_base_body_dress() -> void:
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE, ArenaSetup.BLUE_CHARACTER, {"base_body": true})
+	var body: MeshInstance3D = rig.skeleton.get_node_or_null(GenericBaseBody.MESH_NAME) as MeshInstance3D
+	_expect(body != null and body.visible, "dress with base_body wears the generic body")
+	var shown_skin: int = 0
+	for child: Node in rig.skeleton.get_children():
+		var mesh: MeshInstance3D = child as MeshInstance3D
+		if mesh != null and mesh != body and mesh.visible and mesh.mesh != null:
+			shown_skin += int(GenericBaseBody.replaces(mesh.mesh.resource_name, CafCharacter.part_of(mesh.mesh.resource_name)))
+	_expect(shown_skin == 0, "no CAF skin part left showing (%d)" % shown_skin)
+	_expect(body != null and body.mesh.get_surface_count() < 5, "covered surfaces are dropped, not drawn")
+	# Operator 08/12/2026: the CAF collar showed in tufts on the generated neck.
+	var source: Node = (load(CafCharacter.base_path(ArenaSetup.BLUE_CHARACTER) + ".glb") as PackedScene).instantiate()
+	var moved: int = _moved_vertices(_part_mesh(source, "rg"), _part_mesh(rig.skeleton, "rg"))
+	_expect(moved > 300, "the rash guard is laid over the generated skin (%d vertices moved)" % moved)
+	source.free()
+	rig.free()
+
+
+func _test_base_body_holds_together() -> void:
+	## Operator review 08/12/2026: with the weights copied from the nearest CAF
+	## face, edges stretched up to 13x in the ground clips (spikes from the
+	## armpit and the crotch) and 9x in the original fist. The CAF rash guard
+	## and shorts themselves reach 3.5x in these clips.
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE, ArenaSetup.BLUE_CHARACTER, {"base_body": true})
+	var skin: Skin = (rig.skeleton.get_node(GenericBaseBody.MESH_NAME) as MeshInstance3D).skin
+	var source: Node = (load(GenericBaseBody.GLB_PATH) as PackedScene).instantiate()
+	var whole: Mesh = (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	_expect(SkinStretch.torn_edges(whole, skin, rig.skeleton, 1.1) == 0, "the base body rests undeformed on the rig")
+	for clip: String in ["HB000_02_B", "HM000_00_A", "LB000_00_A", "HG000_00_A"]:
+		rig.pose_clip_at(clip, true, 0.5)
+		var torn: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 4.5)
+		_expect(torn == 0, "no edge of the base body tears in %s (%d over 4.5x)" % [clip, torn])
+	rig.skeleton.reset_bone_poses()
+	for side: String in ["L", "R"]:
+		var fist: Dictionary = HandPoses.pose(side, 2)
+		for bone: String in fist:
+			rig.skeleton.set_bone_pose_rotation(rig.skeleton.find_bone(bone), fist[bone])
+	var torn_fist: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 3.0)
+	_expect(torn_fist == 0, "the original fist closes the generated hand without tearing (%d edges over 3x)" % torn_fist)
+	source.free()
+	rig.free()
+	# Operator 08/12/2026: the generated body is every fighter's body; the
+	# CAF body stays on the referee, the corners and the crowd.
+	var fighter: FighterRig = FighterRig.new()
+	root.add_child(fighter)
+	fighter.setup(Color.WHITE, ArenaSetup.RED_CHARACTER)
+	_expect(fighter.skeleton.has_node(GenericBaseBody.MESH_NAME), "a fighter wears the generated body by default")
+	_expect(CafProfile.new().appearance().get("base_body", false), "the created fighter wears it too")
+	var official: Referee = Referee.new()
+	root.add_child(official)
+	_expect(official.find_child(GenericBaseBody.MESH_NAME, true, false) == null, "the referee keeps the CAF body")
+	fighter.free()
+	official.free()
+
+
+func _part_mesh(root: Node, part: String) -> Mesh:
+	for child: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (child as MeshInstance3D).mesh
+		if mesh != null and CafCharacter.part_of(mesh.resource_name) == part and "yVFur" in mesh.resource_name:
+			return mesh
+	return null
+
+
+func _moved_vertices(before: Mesh, after: Mesh) -> int:
+	if before == null or after == null:
+		return 0
+	var moved: int = 0
+	for surface: int in range(mini(before.get_surface_count(), after.get_surface_count())):
+		var old: PackedVector3Array = before.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		var new: PackedVector3Array = after.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+		for index: int in range(mini(old.size(), new.size())):
+			moved += int(old[index].distance_to(new[index]) > 0.0005)
+	return moved
+
+
+func _test_garment_fit() -> void:
+	var cells: Dictionary = {Vector3i(0, 1600, 79): [[Vector3(0.0, 1.6, 0.0799996), Vector3(0, 0, 0.01)]]}
+	_expect(GenericBaseBody.offset_at(cells, Vector3(0.0, 1.6, 0.0799996)) == Vector3(0, 0, 0.01), "a recorded garment vertex gets its offset")
+	_expect(GenericBaseBody.offset_at(cells, Vector3(0.0, 1.6, 0.0800001)) == Vector3(0, 0, 0.01), "also across a cell border")
+	_expect(GenericBaseBody.offset_at(cells, Vector3(0.0, 1.6, 0.0810000)) == Vector3.ZERO, "an unrecorded vertex stays")
+	var report: Dictionary = GenericBaseBody.garment_fit()
+	var largest: float = 0.0
+	for cell: Vector3i in report:
+		for entry: Array in report[cell]:
+			largest = maxf(largest, (entry[1] as Vector3).length())
+	_expect(not report.is_empty() and largest < 0.05, "the report carries garment offsets of a few cm: %.3f m" % largest)
+	var mesh: ArrayMesh = ArrayMesh.new()
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(0.0, 1.6, 0.0799996), Vector3(0.1, 1.6, 0.08), Vector3(0, 1.7, 0.08)])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.resource_name = "x_mesh_4_rg_yVFurSurface"
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.mesh = mesh
+	GenericBaseBody.fit_garment(instance, cells)
+	var points: PackedVector3Array = instance.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	_expect(points[0].is_equal_approx(Vector3(0.0, 1.6, 0.0899996)) and points[1] == Vector3(0.1, 1.6, 0.08), "fit_garment moves only the recorded vertices: %s" % points)
+	_expect(instance.mesh.resource_name == mesh.resource_name, "the fitted garment keeps its part name")
+	instance.free()
 
 
 func _test_rig_shape() -> void:

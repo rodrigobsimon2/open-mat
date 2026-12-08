@@ -177,14 +177,25 @@ func _projection(tile: Control, rect: Rect2) -> void:
 	var text: String = LocalText.message("PROJECTED: %s") % delta_text(total, true)
 	var projection: Label = CareerFifa.title(text, 22, UiTokens.INK, 700)
 	projection.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CareerFifa.place(tile, projection, Vector2(24.0, rect.size.y - 74.0), Vector2(rect.size.x - 450.0, 0.0))
+	CareerFifa.place(tile, projection, Vector2(24.0, rect.size.y - 74.0), Vector2(rect.size.x - 560.0, 0.0))
 	# Dark call to action at rest, solid cyan only under the D-pad; □ is its shortcut.
 	var action: String = hub.session.advance_action()
 	var caption: String = {"FIGHT DAY": "FIGHT DAY", "RUN CAMP": "Run camp, then fight day"}.get(action, "Run camp and advance week")
 	run_button = CareerFifa.option("□  " + LocalText.message(caption), UiTokens.INK, 390.0)
 	run_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	CareerFifa.place(tile, run_button, Vector2(rect.size.x - 414.0, rect.size.y - 86.0), Vector2(390.0, 58.0))
+	var width: float = run_width(run_button)
+	CareerFifa.place(tile, run_button, Vector2(rect.size.x - width - 24.0, rect.size.y - 86.0), Vector2(width, 58.0))
 	run_button.pressed.connect(hub.advance_or_fight)
+
+
+static func run_width(button: Button) -> float:
+	## Wide enough for the whole caption in any language (operator 07/12/2026:
+	## "FAZER O CAMP E AVANÇAR A SEMANA" was cut), never narrower than 390 px.
+	## Example: run_width(run_button) -> 486.0 for the Portuguese caption
+	var font: Font = button.get_theme_font("font")
+	var size: int = button.get_theme_font_size("font_size")
+	var text_width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return maxf(390.0, ceilf(text_width) + 56.0)
 
 
 func _hype(rect: Rect2) -> Button:

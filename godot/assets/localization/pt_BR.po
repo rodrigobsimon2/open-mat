@@ -4261,3 +4261,51 @@ msgstr "PONTO NEGATIVO MAIS RECENTE DO ADVERSÁRIO"
 
 msgid "NEXT SLOT: %s"
 msgstr "PRÓXIMO ESPAÇO: %s"
+
+msgid "HEAVY CAMP"
+msgstr "CAMP PESADO"
+
+msgid "CAME BY BUS"
+msgstr "VEIO DE ÔNIBUS"
+
+msgid "RIVAL STAMINA %d%%"
+msgstr "FÔLEGO DO RIVAL %d%%"
+
+msgid "Grip fights and pressure passing. Weighs in every exchange and in the submission grip; a stronger rival is harder to finish."
+msgstr "Briga de pegada e passagem de pressão. Pesa em toda troca e na pegada da finalização; um rival mais forte é mais difícil de finalizar."
+
+msgid "Size of the stamina pool, how fast it refills and how much each move costs. Low cardio pays extra for scrambles: takedowns, sweeps, escapes and back takes."
+msgstr "Tamanho da reserva de fôlego, quanto ela se recupera e quanto cada movimento custa. Cardio baixo paga mais nas trocas rápidas: quedas, raspagens, fugas e pegadas de costas."
+
+msgid "Scrambles: takedowns, sweeps, escapes, back takes, guard recoveries and direct entries. Does not help in slow pressure exchanges."
+msgstr "Trocas rápidas: quedas, raspagens, fugas, pegadas de costas, reposições de guarda e entradas diretas. Não ajuda nas trocas lentas de pressão."
+
+msgid "Standing grips: collar tie, over-under and winning the clinch exchange before a takedown."
+msgstr "Pegadas em pé: collar tie, over-under e vencer a disputa no clinch antes da queda."
+
+msgid "Breaking the rival's standing grips and stopping guard pulls from the clinch."
+msgstr "Quebrar as pegadas do rival em pé e impedir que ele puxe para a guarda no clinch."
+
+msgid "Taking the fight down: double leg, trips and throws, standing or from the clinch."
+msgstr "Levar a luta para o chão: double leg, rasteiras e projeções, de longe ou no clinch."
+
+msgid "Sprawling and stopping takedowns; also slows a direct jump into a submission from standing."
+msgstr "Sprawl e defesa de queda; também atrapalha a entrada direta em finalização a partir de pé."
+
+msgid "Guard passes, top advances (side control, mount) and back takes from on top."
+msgstr "Passagens de guarda, avanços por cima (cem quilos, montada) e pegadas de costas por cima."
+
+msgid "Staying on top: stops the bottom fighter's sweeps, escapes and guard recoveries."
+msgstr "Ficar por cima: segura as raspagens, fugas e reposições de guarda de quem está embaixo."
+
+msgid "From underneath: sweeps, escapes, recovering the guard and pulling guard."
+msgstr "Por baixo: raspagens, fugas, reposição de guarda e puxar para a guarda."
+
+msgid "Guard retention: stops the top fighter's passes, advances and back takes."
+msgstr "Retenção de guarda: segura as passagens, avanços e pegadas de costas de quem está por cima."
+
+msgid "Entering and finishing holds (arm locks, chokes, leg locks) and the attacker's side of the submission chase."
+msgstr "Entrar e fechar finalizações (chaves de braço, estrangulamentos, chaves de perna) e o lado de quem ataca na disputa da finalização."
+
+msgid "Defending holds: the escaping side of the submission chase and resisting chains of attacks."
+msgstr "Defender finalizações: o lado de quem foge na disputa e a resistência a ataques encadeados."

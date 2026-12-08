@@ -92,6 +92,7 @@ func _build_opponent(cup: CareerTournament) -> void:
 		stack.add_child(CareerFifa.text(LocalText.message("%s · OVR %d · %s") % [rival.gym, rival.overall, LocalText.label(rival.style_name())], 18, CareerStyle.MUTED, false))
 		stack.add_child(CareerFifa.wrap(LocalText.message("SCOUTING: %s") % LocalText.message(GamePlan.summary(rival.archetype)), 16, CareerStyle.TEXT, width - 36.0))
 		stack.add_child(scouting_traits(rival))
+		stack.add_child(CareerFifa.text(rival_condition(rival), 16, CareerStyle.AMBER if rival.stamina_ceiling < 0.9 else CareerStyle.MUTED, true))
 		stack.add_child(CareerFifa.text(LocalText.message("YOU: OVR %d · %s") % [hub.session.overall(), str(hub.session.state.gym()["name"])], 18, CareerStyle.BLUE.lightened(0.3), true))
 	stack.add_child(CareerFifa.text("YOUR STAMINA CEILING", 18, CareerStyle.MUTED, true))
 	var meter: CareerMeter = CareerMeter.create(CareerStyle.GREEN if cup.stamina_ceiling >= 0.9 else CareerStyle.AMBER, Vector2(width - 60.0, 18.0), 100.0)
@@ -139,6 +140,18 @@ func _event_strip(event: CareerCalendar.CareerEvent, width: float) -> Control:
 
 static func _live(button: Button) -> bool:
 	return button != null and is_instance_valid(button) and button.is_inside_tree()
+
+
+static func rival_condition(rival: CareerTournament.Entrant) -> String:
+	## What the scouting knows about how the rival arrives: his stamina
+	## ceiling and why (camp fatigue, bus trip). Example: "RIVAL STAMINA 75%, HEAVY CAMP"
+	var reasons: PackedStringArray = []
+	if rival.camp_fatigue >= 50:
+		reasons.append(LocalText.label("HEAVY CAMP"))
+	if rival.travel == "budget":
+		reasons.append(LocalText.label("CAME BY BUS"))
+	var text: String = LocalText.label("RIVAL STAMINA %d%%") % roundi(rival.stamina_ceiling * 100.0)
+	return text if reasons.is_empty() else "%s, %s" % [text, ", ".join(reasons)]
 
 
 func _ceiling_reasons(cup: CareerTournament) -> PackedStringArray:
