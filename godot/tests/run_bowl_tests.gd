@@ -179,7 +179,7 @@ func _test_fighters_rest_on_ramp() -> void:
 					),
 					"%s body stays off the walls" % state
 				)
-		var gap: float = maxf(arena._mat_a.lift(), arena._mat_b.lift())
+		var gap: float = MatContact.pair_lift(arena._mat_a, arena._mat_b)
 		_expect(absf(gap) < 0.005, "%s pair rests on the flat centre at the wall foot (%.3f m)" % [state, gap])
 	var monster: MeshInstance3D = (
 		arena.get_node_or_null("BowlArena/Bowl/Rampa2_monster") as MeshInstance3D

@@ -24,6 +24,8 @@ func _run() -> void:
 	_test_ragdoll_controller()
 	_test_twist_restore()
 	_test_shadow_budget()
+	_test_mat_give()
+	_test_contact_shade()
 	_test_render_budget()
 	_test_pose_blend_keeps_its_side()
 	await _test_arena()
@@ -592,7 +594,7 @@ func _test_ragdolls_keep_bodies_apart(arena: GrapplingArena) -> void:
 	_expect(arena.ragdolls.size() == 2 and arena.ragdolls[0].bodies.size() == 27, "one ragdoll of 27 bodies per fighter")
 	_expect(arena.ragdolls[0].lag_m() < 0.2, "the bodies stay with the clip (%.2f m)" % arena.ragdolls[0].lag_m())
 	_test_ragdoll_world(arena.ragdolls[0])
-	_expect(absf(maxf(arena._mat_a.lift(), arena._mat_b.lift())) < 0.005, "the drawn mount reaches the mat after the ragdoll step")
+	_expect(absf(MatContact.pair_lift(arena._mat_a, arena._mat_b)) < 0.005, "the drawn mount reaches the mat after the ragdoll step")
 	_test_wrist_follows_its_body(arena.ragdolls[0])
 	# The original has no grip IK between the clip and the ragdoll's target.
 	arena._enter_idle_state("SUBMIT_RNC")
@@ -704,3 +706,46 @@ func _casts_no_shadow(root: Node) -> bool:
 		):
 			return false
 	return true
+
+
+func _test_mat_give() -> void:
+	# Operator 08/12/2026: "parece que estamos flutuando nos tatames". Lifted to
+	# the deepest skin of the two, the top fighter hung 3-4 cm over the mat.
+	_expect(is_equal_approx(MatContact.shared_lift(0.05, 0.03, 0.03), 0.03), "the pair comes down until the other fighter touches")
+	_expect(is_equal_approx(MatContact.shared_lift(0.0, 0.09, 0.03), 0.06), "the lying body never sinks more than the mat gives")
+	_expect(is_equal_approx(MatContact.shared_lift(0.05, 0.03, 0.0), 0.05), "standing feet do not sink")
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE, ArenaSetup.BLUE_CHARACTER)
+	var mat: MatContact = MatContact.new(rig)
+	_expect(not mat.lying(), "a fighter at rest stands")
+	rig.position.y = -0.7
+	_expect(not mat.lying(), "standing is read from the body, not from where the pair is")
+	rig.pose_clip_at("HG000_00_B", true, 0.5)
+	_expect(mat.lying(), "under side control the pelvis is near the lowest skin")
+	rig.free()
+
+
+func _test_contact_shade() -> void:
+	# The soles were on the mat and still looked afloat: nothing darkened under them.
+	_expect(is_equal_approx(ContactShade.strength_at(0.0), ContactShade.STRENGTH), "a part on the mat gets the full patch")
+	_expect(ContactShade.strength_at(ContactShade.REACH_M * 0.5) < ContactShade.STRENGTH * 0.51, "the patch fades as the part rises")
+	_expect(ContactShade.strength_at(ContactShade.REACH_M) == 0.0, "no patch under a part far over the mat")
+	_expect(ContactShade.patch_alpha(0.0) == 1.0 and ContactShade.patch_alpha(1.0) == 0.0, "the patch is dark at the centre and clear at the rim")
+	_expect(ContactShade.patch_alpha(0.5) > 0.7, "the patch stays dark past the part's own outline")
+	_expect(ContactShade.patch_texture().get_image().get_pixel(ContactShade.PATCH_PX / 2, 0).a < 0.1, "the patch texture fades out at its edge")
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE, ArenaSetup.BLUE_CHARACTER)
+	var shade: ContactShade = ContactShade.install(root, rig)
+	var foot: Decal = shade.get_child(ContactShade.BONES.find("Bip L Foot")) as Decal
+	var head: Decal = shade.get_child(ContactShade.BONES.find("Bip Head")) as Decal
+	_expect(foot.visible and foot.albedo_mix > 0.4, "standing: a patch under the foot (%.2f)" % foot.albedo_mix)
+	_expect(not head.visible, "standing: no patch under the head")
+	var ankle: Vector3 = rig.get_bone_world_position("Bip L Foot")
+	_expect(Vector2(foot.global_position.x - ankle.x, foot.global_position.z - ankle.z).length() < 0.001, "the patch lies under its bone")
+	rig.position.y = 0.5
+	shade.follow()
+	_expect(not foot.visible, "a fighter in the air leaves no patch")
+	shade.free()
+	rig.free()

@@ -476,5 +476,8 @@ func _test_motion_blur(arena: GrapplingArena) -> void:
 	var camera: Camera3D = Camera3D.new()
 	GamePreferences.reduce_motion = true
 	_expect(MotionBlurLook.install(camera) == null and camera.compositor == null, "Reduce motion keeps the picture sharp")
+	if look != null:
+		look._process(0.0)
+		_expect(not look.effect.enabled, "Reduce motion switched on mid-fight takes the blur off")
 	GamePreferences.reduce_motion = false
 	camera.free()

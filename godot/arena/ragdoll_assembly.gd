@@ -47,7 +47,7 @@ static func make_body(record: Dictionary, scale: float, layer: int, mask: int) -
 	body.collision_mask = mask
 	body.set_meta("part", RagdollShapes.PART_BONES.find(str(record["bone"])))
 	for c: Array in record["capsules"]:
-		body.add_child(make_shape(Vector3(c[0], c[1], c[2]) * scale, Vector3(c[3], c[4], c[5]) * scale, float(c[6]) * scale))
+		body.add_child(make_shape(Vector3(c[0], c[1], c[2]) * scale, Vector3(c[3], c[4], c[5]) * scale, (float(c[6]) + RagdollShapes.skin_margin_m()) * scale))
 	return body
 
 

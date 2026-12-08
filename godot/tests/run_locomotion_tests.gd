@@ -244,7 +244,9 @@ func _test_wall_contacts() -> void:
 				_expect(absf(_arena._fighter_distance_m() - distance) < 0.001, "wall correction preserves paired contact")
 			var lift_a: float = _arena._mat_a.lift()
 			var lift_b: float = _arena._mat_b.lift()
-			_expect(absf(maxf(lift_a, lift_b)) < 0.005, "wall slide leaves the pair in visible contact with the mat")
+			# Engaged, a lying body presses into the mat (MatContact.GIVE_M).
+			var rest: float = maxf(lift_a, lift_b) if state == "NEUTRAL" else MatContact.pair_lift(_arena._mat_a, _arena._mat_b)
+			_expect(absf(rest) < 0.005, "wall slide leaves the pair in visible contact with the mat")
 			if state == "NEUTRAL":
 				_expect(absf(minf(lift_a, lift_b)) < 0.005, "both fighters find their own support when free")
 

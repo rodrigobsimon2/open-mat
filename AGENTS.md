@@ -248,6 +248,32 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   Gravidade e chão ligados; `speculative_contact_distance = 0`. Juntas como
   rótulas (cones do arquivo pioram a medição); mão com torção travada; punho e
   tornozelo carregam 100 % do rolamento (`TwistBones.BODY_SHARE`).
+- **Cápsulas até a pele** (operador, 08/12/2026: "corrija os
+  atravessamentos"): os corpos simulados usam as cápsulas do arquivo com
+  2 cm a mais de raio (`RagdollShapes.SKIN_MARGIN_M`); a pele do corpo gerado
+  fica 2–7 cm fora delas (p90) e dois corpos encostados pelas cápsulas eram
+  desenhados um dentro do outro. Em dez posições, vértices de um corpo dentro
+  do outro: 11.873 → 5.167, zero em clinch, guarda aberta, meia e montada; o
+  que resta (costas, mata-leão, toe hold: coxa com coxa, 5–7 cm) é entre
+  partes que o clipe deixa encostar. Custo: corpos mais longe do clipe (mão
+  2,6 → 5,4 cm, tronco 0,4 → 0,9 cm); sobreposição desenhada 108 → 29 cm em
+  quatro posições. Medição: `godot --headless --fixed-fps 60 --path godot -s
+  tools/measure_skin_crossing.gd -- [POSIÇÃO…]` (`SKIN_MARGIN_M=0` no
+  ambiente simula o tamanho do arquivo). As tabelas de sobreposição seguem
+  com as cápsulas do arquivo.
+- **Apoio no tatame** (operador, 08/12/2026: "parece que estamos
+  flutuando"): engajado, o par desce até o segundo lutador tocar, e o corpo
+  deitado afunda no máximo 3 cm (`MatContact.pair_lift`, `GIVE_M`); antes o
+  par subia até a pele mais funda dos dois sair do tatame e quem estava por
+  cima ficava 3–4 cm no ar (no clipe do cem quilos as costas de quem está
+  por baixo ficam 5 cm abaixo da mão e do pé do outro). No original as
+  cápsulas apoiam em Y = 0 (`stream1`: pé em pé e tronco deitado a ±1 mm),
+  sem levantar o clipe. `ContactShade` desenha manchas escuras suaves no
+  tatame sob pés, joelhos, mãos, cotovelos, quadril, tronco e cabeça, que
+  somem a 18 cm de altura: em pé a sola já estava a 0,8 mm do tatame, mas a
+  única luz com sombra é a chave inclinada e nada escurecia o ponto de
+  apoio (o original usa `yPlaneShadowMap`). Conferido só por render em
+  software (lavapipe).
 - IK das pegadas (`LimbDepenetration`) fora do caminho engajado, como no
   original (`before_ragdoll = false`).
 - Em pé e soltos: cilindro original de `0x82d6bc68` (`FighterSeparation`).
@@ -511,8 +537,12 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Usa os vetores de movimento do Godot (só Forward+): obturador de 180°
   (intensidade 0,5), rotação da câmera 0,1, movimento da câmera 0,5,
   objetos 1,0, 6 amostras. Um salto de câmera (mais de 1 m ou 20° num
-  quadro) desliga o efeito por 2 quadros; Reduce motion o desliga. Custo de
-  GPU só medido no M4.
+  quadro) desliga o efeito por 2 quadros; Reduce motion o desliga, também
+  quando ligado no meio da luta. O addon só borra movimento acima de ~1,7%
+  da altura da tela por quadro a 60 FPS (`activation_threshold`, padrão
+  dele). Revisado em 08/12/2026 por render em software com o MSAA 4× da
+  arena: câmera a 30 cm por quadro borra o cenário e o HUD fica nítido.
+  Custo de GPU só medido no M4.
 - **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
   progresso em `user://learn_to_play.cfg` (`done_v2`).
 

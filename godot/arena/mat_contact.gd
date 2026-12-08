@@ -5,6 +5,16 @@ extends RefCounted
 ## weights at runtime. Collision spheres deliberately extend past the skin.
 
 const CLEARANCE_M: float = 0.002
+## How far a lying body presses into the mat (operator 08/12/2026: "parece que
+## estamos flutuando"). A paired clip was lifted until the deepest skin of the
+## two cleared the mat: under side control the bottom's back sits 5 cm below
+## the top's hand and foot in the clip, so the top hung 3-4 cm over the mat.
+## Flesh and mat give: the pair comes down until the other fighter touches,
+## at most this far.
+const GIVE_M: float = 0.03
+## Pelvis under this height over his lowest skin: the fighter is on the mat,
+## not on his feet.
+const LYING_PELVIS_M: float = 0.35
 const DIRECTIONS: Array[Vector3] = [
 	Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK,
 	Vector3(1, 1, 1), Vector3(1, 1, -1), Vector3(1, -1, 1), Vector3(1, -1, -1),
@@ -50,6 +60,31 @@ func lift() -> float:
 		lowest = minf(lowest, height)
 		first = end
 	return CLEARANCE_M - lowest
+
+
+func lying() -> bool:
+	## True when the pelvis is near the fighter's own lowest skin, whatever
+	## height the pair is at. Example: a fighter on his back -> true
+	var pelvis: int = skeleton.find_bone("Bip Pelvis")
+	var height: float = (skeleton.global_transform * skeleton.get_bone_global_pose(pelvis)).origin.y
+	return height + lift() < LYING_PELVIS_M
+
+
+static func pair_lift(first: MatContact, second: MatContact) -> float:
+	## Vertical translation that rests an engaged pair on the mat without
+	## changing their relative height.
+	## Example: grapple_anchor.position.y += MatContact.pair_lift(_mat_a, _mat_b)
+	var lift_first: float = first.lift()
+	var lift_second: float = second.lift()
+	var deepest: MatContact = first if lift_first >= lift_second else second
+	return shared_lift(lift_first, lift_second, GIVE_M if deepest.lying() else 0.0)
+
+
+static func shared_lift(lift_first: float, lift_second: float, give: float) -> float:
+	## Both touch when they can: the pair comes down to the shallower need, but
+	## the deeper fighter never sinks more than `give`.
+	## Example: shared_lift(0.05, 0.03, 0.03) -> 0.03; shared_lift(0.09, 0.0, 0.03) -> 0.06
+	return maxf(minf(lift_first, lift_second), maxf(lift_first, lift_second) - give)
 
 
 static func _height_plane(pose: Transform3D) -> Vector4:

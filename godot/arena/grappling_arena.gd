@@ -163,6 +163,8 @@ func _ready() -> void:
 	ArenaSetup.build_fighters(self)
 	_mat_a = MatContact.new(fighter_a)
 	_mat_b = MatContact.new(fighter_b)
+	ContactShade.install(self, fighter_a)
+	ContactShade.install(self, fighter_b)
 	fill_stamina()
 	StaminaErosion.preload_catalog()  # no JSON parse on the first transition
 	ArenaHud.install(self)
@@ -268,7 +270,7 @@ func _physics_process(delta: float) -> void:
 		if engaged:
 			# Collider shape differs from cloth and skin; align the displayed pair
 			# once, without feeding the correction back into the rigid-body target.
-			_mat_display_lift = maxf(_mat_a.lift(), _mat_b.lift())
+			_mat_display_lift = MatContact.pair_lift(_mat_a, _mat_b)
 			grapple_anchor.position.y += _mat_display_lift
 		if ceremony != null and not in_intro:
 			ceremony.record()
@@ -321,7 +323,7 @@ func _clamp_fighters_above_tatame() -> void:
 	var lift_a: float = _mat_a.lift()
 	var lift_b: float = _mat_b.lift()
 	# Paired clips keep their relative height; free fighters each need foot contact.
-	grapple_anchor.position.y += lift_a if apart else maxf(lift_a, lift_b)
+	grapple_anchor.position.y += lift_a if apart else MatContact.pair_lift(_mat_a, _mat_b)
 	if apart:
 		fighter_b.position.y = lift_b - lift_a
 

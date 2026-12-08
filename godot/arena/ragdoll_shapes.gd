@@ -21,7 +21,30 @@ const PART_BONES: PackedStringArray = [
 	"Bip R Hand", "Bip L CalfTwist", "Bip R CalfTwist", "Bip L ForeTwist", "Bip R ForeTwist",
 ]
 
+## The simulated bodies are these capsules grown towards the drawn skin
+## (operator 08/12/2026: "corrija os atravessamentos"). The generated body
+## lies outside the original capsules: 2-7 cm at the 90th percentile on pelvis,
+## trunk, shoulders, upper arms and legs, so
+## two bodies whose capsules touched were drawn inside each other. Measured
+## that day on ten holds (tools/measure_skin_crossing.gd), vertices of one
+## body inside the other: 11873 -> 5167, and none left in clinch, open guard,
+## half guard and mount; what remains is between parts the clip lets touch
+## (ContactPairs). Cost (measure_ragdoll_tracking.gd few=1): bodies off the
+## clip, hand 2.6 -> 5.4 cm, trunk 0.4 -> 0.9 cm; overlap as drawn 108 -> 29 cm.
+## With 1 cm on forearms and hands the hands stayed as far (4.7 cm) and 6268
+## vertices crossed. world_capsules() keeps the file's sizes: the overlap tables
+## stay comparable with the original's.
+const SKIN_MARGIN_M: float = 0.02
+
 static var _capsules: Array = []  # [part, from, to, radius] in the bone frame
+
+
+static func skin_margin_m() -> float:
+	## Radius added to every simulated capsule.
+	## Example: capsule.radius = file_radius + RagdollShapes.skin_margin_m()
+	if OS.has_environment("SKIN_MARGIN_M"):  # measuring tools: SKIN_MARGIN_M=0 is the file's size
+		return float(OS.get_environment("SKIN_MARGIN_M"))
+	return SKIN_MARGIN_M
 
 
 static func local_capsules() -> Array:

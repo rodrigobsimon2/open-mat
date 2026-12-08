@@ -69,5 +69,6 @@ func _process(_delta: float) -> void:
 	if is_jump(_last, now):
 		_hold = HOLD_FRAMES
 	_last = now
-	effect.enabled = _hold == 0
+	# Reduce motion switched on in the pause menu takes the blur off at once.
+	effect.enabled = _hold == 0 and not GamePreferences.reduce_motion
 	_hold = maxi(0, _hold - 1)
