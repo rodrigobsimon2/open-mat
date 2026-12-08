@@ -45,7 +45,6 @@ const LED_SIZE: Vector2 = Vector2(12.0, 3.4)
 const LED_CENTER: Vector3 = Vector3(0.0, 6.0, -20.2)
 const PODIUM_CENTER: Vector3 = Vector3(-21.5, 0.0, -18.6)
 const BACKDROP_SIZE: Vector2 = Vector2(6.4, 2.8)
-const PODIUM_STEPS: Array = [[0.0, 0.62, "1"], [-1.25, 0.42, "2"], [1.25, 0.28, "3"]]
 const SUBTITLE: String = "INTERNATIONAL BRAZILIAN JIU-JITSU FEDERATION"
 
 static var _sign_font: Font = null
@@ -56,7 +55,7 @@ static func build(root: Node3D, event_title: String, event_art: String = "") -> 
 	_build_posters(root, event_art)
 	_build_led_wall(root, event_title)
 	_build_boards(root, event_title)
-	_build_podium(root)
+	_build_podium(root, event_title)
 	_build_exits(root)
 
 
@@ -335,36 +334,11 @@ static func _build_boards(root: Node3D, event_title: String) -> void:
 		_face(holder, BOARD_SIZE, index % 3, event_title)
 
 
-static func _build_podium(root: Node3D) -> void:
+static func _build_podium(root: Node3D, event_title: String) -> void:
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
 	var holder: Node3D = _holder(root, "Podio", PODIUM_CENTER + Vector3(0.0, floor_y, 0.0), 0.0)
-	var white: StandardMaterial3D = IbjjfPavilion.material(WHITE, 0.6)
-	var blue: StandardMaterial3D = IbjjfPavilion.material(IbjjfPavilion.ROYAL_BLUE, 0.6)
-	for step: Array in PODIUM_STEPS:
-		var height: float = step[1]
-		IbjjfPavilion.box(
-			holder,
-			"Degrau" + str(step[2]),
-			Vector3(step[0], height * 0.5, 0.0),
-			Vector3(1.25, height, 1.0),
-			white
-		)
-		IbjjfPavilion.box(
-			holder,
-			"Frente" + str(step[2]),
-			Vector3(step[0], height * 0.5, 0.505),
-			Vector3(1.15, height - 0.08, 0.01),
-			blue
-		)
-		_text(
-			holder,
-			"Lugar" + str(step[2]),
-			str(step[2]),
-			minf(height * 0.55, 0.3),
-			Color.WHITE,
-			Vector3(step[0], height * 0.5, 0.52),
-			1.0
-		)
+	var model: String = "ibjjf-open" if "OPEN" in event_title.to_upper() else "ibjjf-world"
+	TripoVenueModel.place(holder, "podiums/" + model, Transform3D.IDENTITY, Vector3(3.75, 0.62, 1.0), -PI / 2.0)
 	_build_backdrop(holder)
 
 

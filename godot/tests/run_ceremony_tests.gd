@@ -1,10 +1,9 @@
 extends SceneTree
-## Post-bout ceremony (BoutCeremony, ReplayRecorder), corners (CornerTeam),
+## Post-bout ceremony (BoutCeremony), corners (CornerTeam),
 ## referee outfit, sparse crowd and the broadcast scoreboard.
 ## See AGENTS.md.
 
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
-const HeldRaiseSample = preload("res://tests/held_raise_sample.gd")
 
 var _passed: int = 0
 var _failed: int = 0
@@ -17,11 +16,8 @@ func _init() -> void:
 func _run() -> void:
 	_test_outfit_parts()
 	_test_celebration_choice()
-	_test_raise_weight()
-	_test_grip_geometry()
 	_test_aside_spot()
 	_test_cinematic_lens()
-	_test_recorder()
 	await _test_presence()
 	await _test_submission_ceremony()
 	await _test_decision_and_draw()
@@ -146,40 +142,6 @@ func _test_celebration_choice() -> void:
 	)
 
 
-func _test_raise_weight() -> void:
-	var window: Vector2 = Vector2(0.8, 3.6)
-	_expect(is_zero_approx(WinnerHandRaise.raise_weight(0.5, window)), "arm down before the gesture")
-	_expect(is_equal_approx(WinnerHandRaise.raise_weight(2.0, window), 1.0), "arm up during it")
-	_expect(is_zero_approx(WinnerHandRaise.raise_weight(4.5, window)), "arm down after it")
-	_expect(is_zero_approx(WinnerHandRaise.grip_weight(0.4, window)), "no grip before he reaches")
-	_expect(
-		is_equal_approx(WinnerHandRaise.grip_weight(0.8, window), 1.0), "wrist taken before the lift starts"
-	)
-	_expect(
-		WinnerHandRaise.grip_weight(0.8, window) > WinnerHandRaise.raise_weight(0.8, window),
-		"he grips first, then lifts"
-	)
-	_expect(is_zero_approx(WinnerHandRaise.grip_weight(4.5, window)), "wrist released at the end")
-
-
-func _test_grip_geometry() -> void:
-	# The winner's straight arm, leaning towards the referee (original spacing).
-	var referee_shoulder: Vector3 = Vector3(0.19, 1.45, 0.0)
-	var fighter_shoulder: Vector3 = Vector3(0.53, 1.45, 0.0)
-	var point: Vector3 = WinnerHandRaise.raised_grip_point(referee_shoulder, fighter_shoulder, 0.53)
-	_expect(is_equal_approx(point.distance_to(fighter_shoulder), 0.53), "the raised arm is straight")
-	_expect(
-		point.x < fighter_shoulder.x and point.x > referee_shoulder.x,
-		"it leans towards the referee, not past him"
-	)
-	_expect(point.y > 1.85, "the wrist ends above the head (%.2f m)" % point.y)
-	_expect(
-		point.distance_to(referee_shoulder) < 0.53,
-		"within the referee's reach (%.2f m)" % point.distance_to(referee_shoulder)
-	)
-	_expect(WinnerHandRaise.other_side("L") == "R", "his left hand takes the fighter's right wrist")
-
-
 func _test_aside_spot() -> void:
 	var a: Vector2 = Vector2(-1.0, 0.0)
 	var b: Vector2 = Vector2(1.0, 0.0)
@@ -212,24 +174,18 @@ func _test_cinematic_lens() -> void:
 	camera.free()
 
 
-func _test_recorder() -> void:
-	var recorder: ReplayRecorder = ReplayRecorder.new()
-	_expect(recorder.window(4.0, 1.5).y < 0, "empty recorder has no window")
-	_expect(recorder.capacity() == 480, "8 s at 60 Hz")
-
-
 func _test_presence() -> void:
 	var arena: GrapplingArena = _make_arena()
 	await _wait(2)
 	var referee: Referee = arena.get_node("Referee") as Referee
-	var shirt: bool = false
+	var tripo_uniform: bool = false
 	var roster_mesh: bool = false
 	for node: Node in referee.rig.find_children("*", "MeshInstance3D", true, false):
 		var mesh_name: String = (node as MeshInstance3D).mesh.resource_name
-		shirt = (shirt or str(node.get_meta(CafCharacter.EXTRA_META, "")) == RefereeOutfit.UNIFORM_GLB)
+		tripo_uniform = tripo_uniform or str(node.get_meta(CafCharacter.EXTRA_META, "")).ends_with("/referees/ufc-bjj-1.glb")
 		roster_mesh = roster_mesh or mesh_name.begins_with("fighter_001")
 	_expect(
-		shirt and not roster_mesh, "referee: generic CAF head (990) in the original referee's polo uniform"
+		tripo_uniform and not roster_mesh, "referee uses the Tripo uniform on the CAF rig"
 	)
 	var corners: CornerTeam = arena.get_node("Corners") as CornerTeam
 	_expect(
@@ -288,10 +244,6 @@ func _test_submission_ceremony() -> void:
 	await _wait(30)
 	ArenaBoutFlow.finish_submission(arena)
 	var phases: Array[int] = []
-	# Modifiers (TwoBoneIK3D) run in each skeleton's update and are rolled back
-	# afterwards: every rig is sampled inside its own skeleton_updated.
-	var held: HeldRaiseSample = HeldRaiseSample.new()
-	held.watch(arena.fighter_a, arena.fighter_b, referee.rig)
 	var hud_hidden_after_tap: bool = false
 	var loser_top_while_celebrating: float = 0.0
 	var winner_top_while_celebrating: float = 0.0
@@ -302,10 +254,6 @@ func _test_submission_ceremony() -> void:
 			phases.append(now)
 		if ceremony.phase == BoutCeremony.Phase.SEPARATE and not arena.submission_hud.visible:
 			hud_hidden_after_tap = true
-		if ceremony.hand_raise.holding() and ceremony.hand_raise.grip >= 0.99:
-			held.take_open_grip(ceremony.hand_raise)
-		if ceremony.hand_raise.lift >= 0.99:
-			held.take()
 		if ceremony.phase == BoutCeremony.Phase.CELEBRATE and ceremony.elapsed > 1.0:
 			loser_top_while_celebrating = maxf(
 				loser_top_while_celebrating, arena.fighter_b.get_head_world_position().y
@@ -315,24 +263,14 @@ func _test_submission_ceremony() -> void:
 			)
 		if ceremony.phase == BoutCeremony.Phase.DONE:
 			break
-	held.unwatch()
 	var expected: Array[int] = [
 		BoutCeremony.Phase.STOPPAGE,
 		BoutCeremony.Phase.SEPARATE,
 		BoutCeremony.Phase.CELEBRATE,
-		BoutCeremony.Phase.REPLAY,
-		BoutCeremony.Phase.ANNOUNCE,
 		BoutCeremony.Phase.DONE,
 	]
-	_expect(phases == expected, "stoppage -> separate -> celebrate -> replay -> announce (%s)" % str(phases))
+	_expect(phases == expected, "stoppage -> separate -> celebrate -> done (%s)" % str(phases))
 	_expect(hud_hidden_after_tap, "submission graphic cleared once they separate")
-	# After the hand raise the winner celebrates arms up and the other walks off
-	# (CeremonyFinale; before, both stood still once the arm came down).
-	_expect(ceremony.celebration in CeremonyFinale.CHEER_CLIPS, "winner celebrates after the hand raise")
-	_expect(
-		ceremony.loser_clip == PostBoutClips.DECISION_LOSER_CLIP,
-		"the loser walks off after the hand raise (%s)" % ceremony.loser_clip
-	)
 	_expect(
 		loser_top_while_celebrating > 1.4,
 		"the loser is standing while the winner celebrates (head %.2f m)" % loser_top_while_celebrating
@@ -383,47 +321,9 @@ func _test_submission_ceremony() -> void:
 		winner_top_while_celebrating > 1.4,
 		"the winner is on his feet (head %.2f m)" % winner_top_while_celebrating
 	)
-	_expect(ceremony.recorder.frozen and ceremony.recorder.finish_index >= 0, "finish kept for the replay")
-	_expect(ceremony.announce_clip == RefereeGestures.ANNOUNCE_LEFT, "winner at the referee's left: JA408")
-	_expect(held.open_samples > 30, "the referee holds both wrists before lifting")
-	_expect(
-		held.widest_open_grip < 0.08,
-		"both wrists stay in the referee's palms before the lift (%.3f m)" % held.widest_open_grip
-	)
-	_expect(
-		held.closest_body_gap >= 0.4,
-		"held fighters stand clear of the referee's 40 cm cylinder (0x82d6bc68): %.2f m" % held.closest_body_gap
-	)
-	_expect(held.samples > 30, "the arm stays up for a while (%d frames)" % held.samples)
-	_expect(
-		held.lowest_wrist_above_head > 0.1,
-		"the winner's wrist goes above his head (%.2f m)" % held.lowest_wrist_above_head
-	)
-	_expect(
-		held.widest_winner_grip < 0.08,
-		"the winner's wrist stays in the referee's palm (%.3f m)" % held.widest_winner_grip
-	)
-	# Regression (operator 29/11/2026: "o braço sobe todo torto"): the raised
-	# arm goes up nearly straight over his own shoulder.
-	_expect(
-		held.most_bent_elbow_deg > 150.0,
-		"the raised arm is nearly straight (elbow %.0f deg)" % held.most_bent_elbow_deg
-	)
-	# Original (operator's screenshot, 30/11/2026): straight, on the diagonal
-	# towards the referee (45 deg off the vertical: ~0.37 m off the shoulder).
-	_expect(
-		held.widest_lean_m > 0.25 and held.widest_lean_m < 0.45,
-		"the raised arm leans on the diagonal towards the referee (%.2f m off)" % held.widest_lean_m
-	)
-	_expect(
-		held.widest_loser_grip < 0.08,
-		"the loser's wrist stays in his other palm (%.3f m)" % held.widest_loser_grip
-	)
-	_expect(
-		held.closest_bodies > 0.5,
-		"referee and winner keep the original spacing, never inside each other (%.2f m)" % held.closest_bodies
-	)
-	_expect(not ceremony.hand_raise.active(), "the wrists are released when the gesture ends")
+	var relaxed_position: float = arena.fighter_a.current_position()
+	await _wait(3)
+	_expect(arena.fighter_a.current_clip() == PostBoutClips.WAIT_CLIPS[0] and arena.fighter_a.current_position() > relaxed_position, "winner stays animated in the post-bout relaxed hold")
 	arena.restart_bout()
 	await _wait(3)
 	_expect(
@@ -450,20 +350,11 @@ func _test_decision_and_draw() -> void:
 				phases.append(now)
 			if arena.ceremony.phase == BoutCeremony.Phase.DONE:
 				break
-		_expect(not BoutCeremony.Phase.REPLAY in phases, "no replay after a decision/draw")
 		_expect(phases[-1] == BoutCeremony.Phase.DONE, "ceremony completes (%s)" % str(phases))
 		if draw:
-			_expect(arena.ceremony.announce_clip == "", "a draw raises nobody's hand")
 			_expect(not BoutCeremony.Phase.CELEBRATE in phases, "nobody celebrates a draw")
 		else:
-			_expect(
-				arena.ceremony.celebration in CeremonyFinale.CHEER_CLIPS,
-				"decision winner celebrates arms up after the announcement"
-			)
-			_expect(
-				phases.find(BoutCeremony.Phase.ANNOUNCE) < phases.find(BoutCeremony.Phase.DONE),
-				"he celebrates once the result is announced (%s)" % str(phases)
-			)
+			_expect(BoutCeremony.Phase.CELEBRATE in phases, "decision winner celebrates without a line-up")
 			_expect(
 				arena.ceremony.loser_clip == PostBoutClips.DECISION_LOSER_CLIP,
 				"the other fighter plays JB100"

@@ -43,8 +43,6 @@ const MAX_FOV_DEG: float = 78.0
 ## the same day were dropped: a 30 degree lens with a pull-back (field 4
 ## misread) and a high camera measured on mode_hlr.wmv, which is a replay.
 const ORIGINAL_LENS_DEG: float = 36.0
-const ADCC_BROADCAST_FOV: float = 43.0
-const ADCC_BROADCAST_TILT: float = 35.0
 ## Room kept around heads, hands and feet before the lens opens. In the
 ## original gameplay the standing fighters reach from the bottom edge to just
 ## under the top one, so the margins are small (they were 0.25 and 0.30 m plus
@@ -87,7 +85,6 @@ var focus_world: Vector3 = Vector3.ZERO
 var filtered_velocity: Vector3 = Vector3.ZERO
 var view_yaw: float = 0.6
 var shot_kind: String = "standing"
-var adcc_broadcast: bool = false
 ## Set by the arena: the original shots, the node carrying the paired clip
 ## space, and the family of the position being held ("" = prototype framing).
 var original_shots: OriginalCameraShots
@@ -117,7 +114,7 @@ func setup(first_fighter: FighterRig, second_fighter: FighterRig) -> void:
 	var shot: ShotParameters = _shot_for("NEUTRAL", false, false)
 	global_position = _camera_destination(shot)
 	look_at(focus_world, Vector3.UP)
-	fov = maxf(_broadcast_fov(shot), _required_fov(points))
+	fov = maxf(shot.fov_deg, _required_fov(points))
 	_configured = true
 
 
@@ -142,11 +139,7 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	global_position = global_position.lerp(target, blend_weight(POSITION_RESPONSE, delta))
 	global_position = safe_position(global_position)
 	look_at(focus_world, Vector3.UP)
-	fov = eased_lens(fov, maxf(_broadcast_fov(shot), _required_fov(points)), delta)
-
-
-func _broadcast_fov(shot: ShotParameters) -> float:
-	return maxf(shot.fov_deg, ADCC_BROADCAST_FOV) if adcc_broadcast else shot.fov_deg
+	fov = eased_lens(fov, maxf(shot.fov_deg, _required_fov(points)), delta)
 
 
 func _authored_shot(transitioning: bool, bout_finished: bool) -> OriginalCameraShots.Shot:
@@ -154,7 +147,7 @@ func _authored_shot(transitioning: bool, bout_finished: bool) -> OriginalCameraS
 		return null
 	if bout_finished and finish_clip != "" and _finish_time < AUTHORED_FINISH_SEC:
 		return original_shots.for_clip(finish_clip)  # the original finish camera
-	if transitioning or bout_finished or adcc_broadcast:
+	if transitioning or bout_finished:
 		return null
 	if shot_kind != "ground" or not original_shots.has_family(shot_family):
 		return null
@@ -168,7 +161,7 @@ func _follow_authored(
 	## clip space, so it rides with the pair instead of chasing the bodies.
 	var frame: Transform3D = clip_space.global_transform
 	global_position = global_position.lerp(
-		frame * shot.position, blend_weight(POSITION_RESPONSE, delta)
+		safe_position(frame * shot.position), blend_weight(POSITION_RESPONSE, delta)
 	)
 	focus_world = focus_world.lerp(frame * shot.target, blend_weight(FOCUS_RESPONSE, delta))
 	look_at(focus_world, Vector3.UP)
@@ -339,8 +332,6 @@ func _camera_destination(shot: ShotParameters) -> Vector3:
 	var side: Vector3 = Vector3(sin(view_yaw), 0.0, cos(view_yaw))
 	var target: Vector3 = focus_world + side * shot.distance_m
 	target.y = shot.height_m + focus_world.y * 0.2
-	if adcc_broadcast:
-		target.y = focus_world.y + shot.distance_m * tan(deg_to_rad(ADCC_BROADCAST_TILT))
 	# The lift belongs to the destination only: applied to the camera itself it
 	# moved it up to 1.6 m in one frame when a ground transition began
 	# (measured 29/11/2026; the old 3 m floor did the same).

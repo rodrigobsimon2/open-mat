@@ -366,7 +366,7 @@ func _check_mat_panels(hall: Node) -> void:
 	_expect(IbjjfMatPanels.row_runs(PackedInt32Array([0, 0, 0]), true)[0] == Vector2i(0, 1), "staggered rows open with a 1 m piece")
 	var mesh: ArrayMesh = IbjjfMatPanels.panel_mesh(2.0)
 	_expect(is_equal_approx(mesh.get_aabb().size.x, 2.0) and is_equal_approx(mesh.get_aabb().size.y, IbjjfMatPanels.BEVEL_M), "2 m panel with a chamfered edge")
-	_expect(hall.find_children("ScoreSheet", "MeshInstance3D", true, false).size() == 5, "score sheet at each judging station")
+	_expect(hall.find_children("ibjjf_mat_side_desk*", "Node3D", true, false).size() == 5, "imported desk at each judging station")
 	var surface: StandardMaterial3D = mesh.surface_get_material(0) as StandardMaterial3D
 	_expect(surface.roughness_texture != null and mesh.surface_get_array_len(0) == 54, "embossed finish and rounded panel shoulder")
 	_expect(surface.normal_enabled and surface.albedo_texture == IbjjfTatamiSurface.albedo() and surface.vertex_color_use_as_albedo, "tatami finish with relief, colour per panel")

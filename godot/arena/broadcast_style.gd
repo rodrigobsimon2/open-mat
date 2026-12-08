@@ -56,7 +56,7 @@ static func label(text: String, size: int, color: Color, bold: bool = false) -> 
 
 
 static func panel(color: Color) -> PanelContainer:
-	## Plain rectangular box (replay banner, menus).
+	## Plain rectangular box for broadcast panels.
 	var box: PanelContainer = PanelContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style: StyleBoxFlat = StyleBoxFlat.new()

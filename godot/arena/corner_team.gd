@@ -127,16 +127,9 @@ func _team(direction: Vector2, shirt: Color) -> Array[Member]:
 
 
 func _add_step(spot: Vector2) -> void:
-	var step: MeshInstance3D = MeshInstance3D.new()
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(0.7, STEP_M, 0.55)
-	step.mesh = box
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color("#191b23")
-	step.material_override = material
-	add_child(step)
-	step.global_position = Vector3(spot.x, BowlGeometry.OUTER_FLOOR_Y_M + STEP_M * 0.5, spot.y)
-	step.rotation.y = atan2(-spot.x, -spot.y)
+	var basis: Basis = Basis(Vector3.UP, atan2(-spot.x, -spot.y))
+	var at: Vector3 = Vector3(spot.x, BowlGeometry.OUTER_FLOOR_Y_M, spot.y)
+	TripoVenueModel.place(self, "props/ufc-bjj-bowl-corner-step", Transform3D(basis, at), Vector3(0.7, STEP_M, 0.55), PI / 2.0)
 
 
 func _idle(member: Member) -> void:

@@ -99,18 +99,16 @@ static func _banner(
 
 
 static func _scoring_flanks(root: Node3D, centers: Array[Vector2]) -> void:
-	var tables: Array[Transform3D] = []
 	var seats: Array[Transform3D] = []
-	var monitors: Array[Transform3D] = []
 	var rails: Array[Transform3D] = []
 	var posts: Array[Transform3D] = []
 	for index: int in range(centers.size()):
 		var side: float = signf(centers[index].x)
 		var z: float = centers[index].y
 		var anchor: Vector3 = Vector3(side * TABLE_X, -0.05, z)
-		_desk_parts(anchor, side, tables, seats, monitors, rails, posts)
+		_desk_parts(anchor, side, seats, rails, posts)
+		TripoVenueModel.place(root, "props/adcc-mat-side-desk", Transform3D(Basis(Vector3.UP, PI if side > 0 else 0.0), anchor), Vector3(0.80, 1.16, 1.80))
 		_desk_brand(root, anchor, side, index + 1)
-		preload("res://arena/ringside_details.gd").scoring_kit(root, Transform3D(Basis(Vector3.UP, side * PI / 2), anchor + Vector3.UP * 0.795), 0.795)
 		var cushion: Vector3 = anchor + Vector3(side * 0.83, 0.505, -0.49)
 		var seat: MeshInstance3D = IbjjfPavilion.box(
 			root,
@@ -120,9 +118,7 @@ static func _scoring_flanks(root: Node3D, centers: Array[Vector2]) -> void:
 			IbjjfPavilion.material(BLACK)
 		)
 		seat.set_meta("face", centers[index] - AdccArenaVenue.ACTIVE_CENTER)
-	_batch(root, "ScoringTables_MM", Vector3(0.80, 0.79, 1.80), BLACK, tables)
 	_batch(root, "OfficialsChairs_MM", Vector3(0.43, 0.46, 0.44), GREY, seats)
-	_batch(root, "ScoreMonitors_MM", Vector3(0.19, 0.38, 0.64), Color("#20232c"), monitors)
 	_batch(root, "Stanchions_MM", Vector3(0.07, 1.04, 0.07), GREY, posts)
 	_batch(root, "BeltBarriers_MM", Vector3(2.7, 0.07, 0.055), BLACK, rails)
 
@@ -130,14 +126,10 @@ static func _scoring_flanks(root: Node3D, centers: Array[Vector2]) -> void:
 static func _desk_parts(
 	anchor: Vector3,
 	side: float,
-	tables: Array[Transform3D],
 	seats: Array[Transform3D],
-	monitors: Array[Transform3D],
 	rails: Array[Transform3D],
 	posts: Array[Transform3D]
 ) -> void:
-	tables.append(Transform3D(Basis.IDENTITY, anchor + Vector3(0, 0.40, 0)))
-	monitors.append(Transform3D(Basis.IDENTITY, anchor + Vector3(side * 0.04, 1.05, 0.31)))
 	for z: float in [-0.49, 0.49]:
 		seats.append(Transform3D(Basis.IDENTITY, anchor + Vector3(side * 0.83, 0.23, z)))
 	for z: float in [-1.40, 1.40]:
@@ -230,13 +222,8 @@ static func _podium(root: Node3D, title: String) -> void:
 		podium, "CenterMark", AdccArenaVenue.ADCC_MARK, Vector3(0, 2.18, -0.46), Vector2(2.4, 0.89)
 	)
 	venue_label(podium, title, Vector3(0, 1.46, -0.45), 0.45, WHITE)
-	for index: int in range(3):
-		var height: float = [0.41, 0.64, 0.26][index]
-		var x: float = (index - 1) * 1.1
-		IbjjfPavilion.box(
-			podium, "AwardStep", Vector3(x, height * 0.5, 0.43), Vector3(1.08, height, 1.05), black
-		)
-		venue_label(podium, ["2", "1", "3"][index], Vector3(x, height * 0.5, 0.965), 0.42, WHITE)
+	var model: String = "adcc-open" if "OPEN" in title.to_upper() else "adcc-trials"
+	TripoVenueModel.place(podium, "podiums/" + model, Transform3D(Basis(), Vector3(0, 0, 0.43)), Vector3(3.3, 0.64, 1.05), -PI / 2.0)
 
 
 static func _concourse(root: Node3D) -> void:

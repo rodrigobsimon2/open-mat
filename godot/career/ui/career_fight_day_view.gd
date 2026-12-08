@@ -11,7 +11,7 @@ extends CareerTab
 ##   TRASH TALK, which posts the MatFeed headline at once.
 ## Career UI v2 look: the tournament hall behind the bracket and the referee
 ## raising the winner's arm behind the summary (photos tournament-hall and
-## post-fight-hand-raise), square panels, cyan calls to action.
+## cj-post-interview), square panels, cyan calls to action.
 ## Example: hub.open_fight_day(false)
 
 const PANEL_FILL: Color = Color(UiTokens.PAPER, 0.80)
@@ -182,7 +182,7 @@ func focus_default() -> void:
 func _build_summary() -> void:
 	var summary: CareerResults.Summary = hub.session.last_summary
 	var width: float = size.x * 0.5 - 8.0
-	CareerFifa.photo(self, "post-fight-hand-raise.jpg", Rect2(0.0, 0.0, width, size.y), Vector2(0.62, 0.3))
+	CareerFifa.photo(self, "cj-post-interview.jpg", Rect2(0.0, 0.0, width, size.y), Vector2(0.62, 0.3))
 	CareerFifa.gradient(self, Rect2(0.0, 0.0, width, size.y), Color(UiTokens.PAPER, 0.9), Color(UiTokens.PAPER, 0.6), 180.0)
 	var card: PanelContainer = CareerFifa.box(Vector2(width, size.y), Color(UiTokens.PAPER, 0.0))
 	card.size = Vector2(width, size.y)

@@ -1,6 +1,6 @@
 class_name CinematicLens
 extends RefCounted
-## Depth of field for the presentation cameras (intro, replay, announcement).
+## Depth of field for the intro camera.
 ## The original post chain carries depth-of-field constants (g_f4DOFParam,
 ## g_f4DOFParam2 in DAT/shader/fxl.pac, AGENTS.md); their values
 ## and which cameras use them are not decoded, so the amounts here are
@@ -11,7 +11,7 @@ extends RefCounted
 ## RenderBudget dropped the 3D resolution to 60% for the whole post-bout
 ## sequence, in both venues. A sharp picture at full resolution wins over a
 ## blurred background at 60%; the lowest bokeh quality did not change it.
-## Example: CinematicLens.apply(announce_camera, 4.4)
+## Example: CinematicLens.apply(intro_camera, 4.4)
 
 const FAR_START_BEYOND_FOCUS_M: float = 2.0
 const FAR_TRANSITION_M: float = 7.0

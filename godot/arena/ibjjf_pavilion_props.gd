@@ -55,25 +55,17 @@ static func build(root: Node3D) -> void:
 
 
 static func _build_tables(root: Node3D) -> void:
-	var cloth: StandardMaterial3D = IbjjfPavilion.material(BLACK, 0.95)
 	var grey: StandardMaterial3D = IbjjfPavilion.material(Color("#4a4e55"), 0.5)
 	var screen: StandardMaterial3D = IbjjfPavilion.material(Color("#1b2a44"), 0.2)
 	screen.emission_enabled = true
 	screen.emission = Color("#2f5fb0")
 	screen.emission_energy_multiplier = 0.8
-	var tables: Array[Transform3D] = []
 	var chairs: Array[Transform3D] = []
-	var laptops: Array[Transform3D] = []
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
 	for z: float in TABLE_ZS:
-		preload("res://arena/ringside_details.gd").scoring_kit(root, Transform3D(Basis(Vector3.UP, PI / 2), Vector3(TABLE_X, floor_y + 0.75, z)), 0.75)
-		tables.append(Transform3D(Basis(), Vector3(TABLE_X, floor_y + 0.375, z)))
-		laptops.append(Transform3D(Basis(), Vector3(TABLE_X + 0.1, floor_y + 0.77, z)))
+		TripoVenueModel.place(root, "props/ibjjf-mat-side-desk", Transform3D(Basis(), Vector3(TABLE_X, floor_y, z)), Vector3(0.75, 1.12, 1.8))
 		for offset: float in [-0.45, 0.45]:
 			chairs.append(Transform3D(Basis(), Vector3(TABLE_X - 0.75, floor_y, z + offset)))
-	var table_mesh: BoxMesh = IbjjfPavilion.box_mesh(Vector3(0.75, 0.75, 1.8), cloth)
-	IbjjfPavilion.multi(root, "MesasArbitragem", table_mesh, tables)
-	IbjjfPavilion.multi(root, "Notebooks", IbjjfPavilion.box_mesh(Vector3(0.3, 0.03, 0.4), grey), laptops)
 	_build_chairs(root, chairs, grey)
 	_build_tv(root, screen, grey)
 

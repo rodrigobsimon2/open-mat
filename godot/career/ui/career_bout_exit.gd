@@ -2,8 +2,8 @@ class_name CareerBoutExit
 extends CanvasLayer
 ## Career bout in the arena: once the bout is over and the post-bout scene has
 ## played a while, a broadcast bar offers "✕ CONTINUE"; ✕ (or OPTIONS) records
-## the result in the career (CareerSession.record_bout) and returns to the hub
-## on the post-fight summary. The Start menu's quit also lands here.
+## the result in the career first. A medal opens the event's podium before
+## the post-fight summary. The Start menu's quit also lands here.
 ## Example: CareerBoutExit.install(arena, session)
 
 const PROMPT_DELAY_SECONDS: float = 5.0
@@ -70,9 +70,13 @@ func finish() -> CareerHub:
 		return null
 	_done = true
 	var outcome: Dictionary = result()
-	session.record_bout(
+	var summary: CareerResults.Summary = session.record_bout(
 		bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded), arena.bout_stats
 	)
+	var podium: String = TripoVenueModel.podium_id(arena.event_rules())
+	if summary.event_over and summary.placement > 0 and not podium.is_empty():
+		CareerPodiumCeremony.start(arena, session, podium)
+		return null
 	var hub: CareerHub = CareerHub.create(session, true)
 	var tree: SceneTree = get_tree()
 	tree.paused = false

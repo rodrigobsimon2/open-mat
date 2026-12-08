@@ -35,6 +35,7 @@ func _ready() -> void:
 	AdccWorldsCorners.build(platform, PackedFloat32Array([-PITCH, 0.0, PITCH]))
 	AdccWorldsBowl.build(geometry)
 	AdccWorldsProduction.build(geometry, active)
+	TripoVenueModel.place(geometry, "podiums/adcc-world", Transform3D(Basis(), Vector3(0, -0.5, -24)), Vector3(3.6, 0.48, 1.0), -PI / 2.0)
 	if active != 2 and DisplayServer.get_name() != "headless":
 		IbjjfBackgroundBouts.create(self, others, true)
 

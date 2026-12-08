@@ -54,18 +54,11 @@ static func barricade_spots() -> Array[Transform3D]:
 
 
 static func _build_barricades(props: Node3D) -> void:
-	var panel: BoxMesh = IbjjfPavilion.box_mesh(
-		Vector3(PANEL_M - 0.04, PANEL_HEIGHT_M, 0.06), IbjjfPavilion.material(BLACK, 0.6)
-	)
 	var spots: Array[Transform3D] = barricade_spots()
-	IbjjfPavilion.multi(props, "Barricades", panel, spots)
-	var feet: Array[Transform3D] = []
+	var floor_spots: Array[Transform3D] = []
 	for spot: Transform3D in spots:
-		feet.append(spot.translated_local(Vector3(0.0, -PANEL_HEIGHT_M * 0.5 + 0.02, 0.0)))
-	var foot: BoxMesh = IbjjfPavilion.box_mesh(
-		Vector3(0.08, 0.04, 0.7), IbjjfPavilion.material(Color("#3b3e45"), 0.5)
-	)
-	IbjjfPavilion.multi(props, "BarricadeFeet", foot, feet)
+		floor_spots.append(spot.translated(Vector3.DOWN * PANEL_HEIGHT_M * 0.5))
+	TripoVenueModel.batch(props, "props/ufc-bjj-opens-barrier", "Barricades", floor_spots, Vector3(PANEL_M - 0.04, PANEL_HEIGHT_M, 0.7), PI / 2.0)
 	for index: int in range(0, spots.size(), 2):
 		_banner(props, spots[index], index)
 
@@ -77,7 +70,7 @@ static func _banner(props: Node3D, spot: Transform3D, index: int) -> void:
 			props, BANNER_TEXT, Vector3.ZERO, 0.26, WHITE
 		)
 		label.name = "Banner%d_%d" % [index, int(face)]
-		label.transform = spot.translated_local(Vector3(0.0, 0.08, face * 0.035))
+		label.transform = spot.translated_local(Vector3(0.0, 0.08, face * 0.14))
 		if face < 0.0:
 			label.rotate_object_local(Vector3.UP, PI)
 

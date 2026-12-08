@@ -75,3 +75,14 @@ static func choose_clear(
 	if fitting.is_empty():
 		return fallback
 	return fitting[rng.randi_range(0, fitting.size() - 1)]
+
+
+static func settle(rig: FighterRig, alternate: bool = false) -> void:
+	## Blend into the authored relaxed loop, after its guard-lowering lead-in.
+	var visible: Array[Transform3D] = rig.snapshot_world_pose()
+	var before: Vector3 = rig.get_bip_world_position()
+	rig.crossfade_to(WAIT_CLIPS[1 if alternate else 0], true, 0.0)
+	rig.anim_player.seek(rig.animation_cycle.start_seconds, true)
+	var after: Vector3 = rig.get_bip_world_position()
+	rig.global_position += Vector3(before.x - after.x, 0.0, before.z - after.z)
+	rig.blend_from_world(visible, 0.3)

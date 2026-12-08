@@ -126,10 +126,8 @@ static func _desk(root: Node3D, side: int, mat: int, black: Material) -> void:
 	var desk: Node3D = AdccArenaVenue.section(root, "BroadcastPosition")
 	desk.position = Vector3(side * 12, -0.50, (mat - 1) * 12.5)
 	desk.rotation.y = -side * PI / 2
-	preload("res://arena/ringside_details.gd").scoring_kit(desk, Transform3D(Basis.IDENTITY, Vector3.UP * 0.84), 0.84)
-	IbjjfPavilion.box(desk, "Desk", Vector3(0, 0.42, 0), Vector3(2.35, 0.84, 0.88), black)
+	TripoVenueModel.place(desk, "props/adcc-worlds-broadcast-desk", Transform3D.IDENTITY, Vector3(2.35, 1.38, 0.88), PI / 2.0)
 	for x: float in [-0.62, 0.62]:
-		IbjjfPavilion.box(desk, "Monitor", Vector3(x, 1.12, 0.03), Vector3(0.64, 0.43, 0.11), black)
 		var seat: MeshInstance3D = IbjjfPavilion.box(
 			desk, "AssentoFixoOficial", Vector3(x, 0.42, -0.86), Vector3(0.5, 0.09, 0.47), black
 		)
@@ -138,21 +136,8 @@ static func _desk(root: Node3D, side: int, mat: int, black: Material) -> void:
 		IbjjfPavilion.box(
 			desk, "Backrest", Vector3(x, 0.67, -1.08), Vector3(0.5, 0.43, 0.07), black
 		)
-	var camera: Node3D = AdccArenaVenue.section(desk, "BroadcastCamera")
-	camera.position = Vector3(2.3, 0, 0)
-	var tripod: Material = IbjjfPavilion.material(Color("#68686b"), 0.42)
-	for leg: int in range(3):
-		var yaw: float = leg * TAU / 3
-		var post: MeshInstance3D = IbjjfPavilion.box(
-			camera,
-			"Tripod",
-			Vector3(sin(yaw) * 0.17, 0.69, cos(yaw) * 0.17),
-			Vector3(0.045, 1.4, 0.045),
-			tripod
-		)
-		post.rotation = Vector3(-0.23, yaw, 0)
-	IbjjfPavilion.box(camera, "Body", Vector3(0, 1.48, 0), Vector3(0.28, 0.32, 0.63), black)
-	IbjjfPavilion.box(camera, "LensHood", Vector3(0, 1.48, 0.38), Vector3(0.26, 0.23, 0.21), tripod)
+
+	TripoVenueModel.place(desk, "props/broadcast-tripod-camera", Transform3D(Basis(), Vector3(2.3, 0, 0)), Vector3(0.82, 1.65, 0.86), -PI / 2.0)
 
 
 ## South end camera riser facing the stage (reference render: black box behind the deck).

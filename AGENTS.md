@@ -158,7 +158,7 @@ headless e são a primeira opção para regressões do jogo.
 | `godot/` | O jogo (Godot 4.7.2, versão fixada em `godot/ENGINE_VERSION`). |
 | `tools/` | Ferramentas Python/Rust reproduzíveis (exportadores, leitores de formato, `tools/xenia`). |
 | `tests/` | Testes Python das ferramentas. |
-| `inputs/` | Arte dos kits (`rashguard_kits/`, `trunks_kits/`). |
+| `inputs/` | Arte dos kits (`rashguard_kits/`, `trunks_kits/`) e GLBs-fonte do Tripo (`referee_models/`, `podium_models/`, `arena_models/`). |
 | `analysis/` | Evidências REA, decompilações, inventários e capturas do original. Preservar. |
 | `extracted/` | Dados extraídos da ISO (fora do git). Fonte dos exportadores. |
 | `UFC Undisputed 3 (…)/` | A ISO original (fora do git). Não modificar. |
@@ -556,13 +556,13 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 
 ### Apresentação
 
-- **Câmera** (`GrapplingCamera`): enquadramento de transmissão; no chão usa as
-  câmeras autorais do original (`OriginalCameraShots`,
+- **Câmera** (`GrapplingCamera`): mesmo perfil de transmissão em todos os
+  eventos, com limites físicos de cada arena. No chão usa as câmeras autorais
+  do original (`OriginalCameraShots`,
   `DAT/motion/CURCamera/*.mpc`, `sys/pcam_v3`).
 - **Pós-luta** (`BoutCeremony`): separação, comemoração e derrota originais
-  (`common_9.mpc`, `sys/acno` 900–919), replay, juiz segurando os dois pelo
-  pulso e erguendo o braço do vencedor (`WinnerHandRaise`, `JA408`), corners
-  (`CornerTeam`), HUD de transmissão (`ScoreboardHud`, `BroadcastStyle`).
+  (`common_9.mpc`, `sys/acno` 900–919). Replay e cerimônia da mão levantada
+  foram removidos. Corners (`CornerTeam`), HUD de transmissão (`ScoreboardHud`, `BroadcastStyle`).
 - **Juiz e som:** gestos `referee.mpc JA4xx` (`RefereeGestures`), posições
   (`RefereePositioning`), SFX dos pacotes Wwise disparados pelas trilhas YATR
   (`FightSfx`, tabela `0x82cf25b0`).
@@ -575,7 +575,20 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 - **Arenas:** bowl do UFC BJJ (`BowlArenaVenue`, cena gerada por
   `godot/tools/build_bowl_arena.gd`), pavilhão IBJJF (`IbjjfPavilion` e
   módulos), UFC BJJ Opens (`UfcOpensVenue`), ADCC Opens/Trials
-  (`AdccArenaVenue`) e Worlds (`AdccWorldsVenue`).
+  (`AdccArenaVenue`) e Worlds (`AdccWorldsVenue`). Mesas, câmeras de
+  transmissão, barreiras, plataformas de corner e pódios usam os GLBs do
+  Tripo em `assets/venues/tripo/`. O importador do DCC Bridge prepara os
+  arquivos numa cópia isolada do projeto. Objetos repetidos na periferia do
+  UFC BJJ Opens continuam em MultiMesh.
+- **Premiação da carreira:** ao fechar a chave com medalha, o resultado é
+  salvo antes de abrir `CareerPodiumCeremony`. O pódio usa o modelo do evento
+  e a colocação do atleta, com os outros finalistas quando o resultado existe
+  na chave. Depois da comemoração, os atletas usam a parte de espera
+  relaxada dos clipes originais. ✕ ou o fim da apresentação abre o resumo
+  pós-luta.
+- **Árbitros por evento:** os quatro modelos genéricos gerados no Tripo usam
+  `tools/blender/rig_referee.py` para receber os pesos do CAF preservando os
+  materiais. Os gestos, a locomoção e o esqueleto continuam os mesmos.
 - **Luz no bowl** (06/12/2026): chave inclinada ~25° com sombra, dois
   preenchimentos baixos sem sombra, ambiente quente, saturação 1,1 (+0,6 ms
   de GPU); IBJJF e UFC Opens com a mesma inclinação. Comparação com o

@@ -87,7 +87,7 @@ var interval: bool = false
 ## Bout result: winner side and how ("submission", "decision", "draw").
 var winner_red: bool = false
 var finish_method: String = ""
-## Separation, celebration, replay and hand raise after the bout (BoutCeremony).
+## Separation and celebration after the bout (BoutCeremony).
 var ceremony: BoutCeremony
 var intro: BoutIntro
 
@@ -192,7 +192,6 @@ func fill_stamina() -> void:
 
 func _setup_camera() -> void:
 	fight_camera = $Camera3D as GrapplingCamera
-	fight_camera.adcc_broadcast = adcc_scoreboard != null
 	fight_camera.setup(fighter_a, fighter_b)
 	fight_camera.original_shots = OriginalCameraShots.load_default()
 	fight_camera.clip_space = grapple_anchor
@@ -245,38 +244,31 @@ func _physics_process(delta: float) -> void:
 		ArenaControls.poll(self, delta)
 	if opponent_ai and not interval and not in_intro:
 		opponent.tick(delta)
-	if ceremony != null and ceremony.replaying():
-		ceremony.step_replay(delta)  # recorded poses replace sampling and contact
-	else:
-		grapple_anchor.position.y -= _mat_display_lift
-		_mat_display_lift = 0.0
-		RagdollBodies.restore_all(ragdolls)
-		limb_contact.restore()
-		fighter_b.advance_pose(delta)
-		fighter_a.advance_pose(delta)
-		_separate_bodies()
-		_clamp_fighters_above_tatame()
-		# As the original (0x82ca64b0): the ragdoll chases the clip's pose and the
-		# skeleton shows the ragdoll; no grip IK before it (LimbDepenetration).
-		# Engaged pairs only: apart, the original's single cylinder
-		# (FighterSeparation) is what keeps them from crossing.
-		# Not in the ceremony: the referee holds the winner's wrist there and
-		# bones now take the bodies' place (the grip opened to 8.9 cm).
-		RagdollBodies.set_twist([fighter_a, fighter_b], false)
-		var apart: bool = ceremony != null and ceremony.fighters_apart()
-		var engaged: bool = (state_machine.current_state != "NEUTRAL" or is_transitioning) and not apart
-		if not engaged or limb_contact.before_ragdoll:
-			limb_contact.apply(fighter_a, fighter_b, delta)
-		if engaged:
-			RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
-		RagdollBodies.set_twist([fighter_a, fighter_b], true, engaged)
-		if engaged:
-			# Collider shape differs from cloth and skin; align the displayed pair
-			# once, without feeding the correction back into the rigid-body target.
-			_mat_display_lift = MatContact.pair_lift(_mat_a, _mat_b)
-			grapple_anchor.position.y += _mat_display_lift
-		if ceremony != null and not in_intro:
-			ceremony.record()
+	grapple_anchor.position.y -= _mat_display_lift
+	_mat_display_lift = 0.0
+	RagdollBodies.restore_all(ragdolls)
+	limb_contact.restore()
+	fighter_b.advance_pose(delta)
+	fighter_a.advance_pose(delta)
+	_separate_bodies()
+	_clamp_fighters_above_tatame()
+	# As the original (0x82ca64b0): the ragdoll chases the clip's pose and the
+	# skeleton shows the ragdoll; no grip IK before it (LimbDepenetration).
+	# Engaged pairs only: apart, the original's single cylinder
+	# (FighterSeparation) is what keeps them from crossing.
+	RagdollBodies.set_twist([fighter_a, fighter_b], false)
+	var apart: bool = ceremony != null and ceremony.fighters_apart()
+	var engaged: bool = (state_machine.current_state != "NEUTRAL" or is_transitioning) and not apart
+	if not engaged or limb_contact.before_ragdoll:
+		limb_contact.apply(fighter_a, fighter_b, delta)
+	if engaged:
+		RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
+	RagdollBodies.set_twist([fighter_a, fighter_b], true, engaged)
+	if engaged:
+		# Collider shape differs from cloth and skin; align the displayed pair
+		# once, without feeding the correction back into the rigid-body target.
+		_mat_display_lift = MatContact.pair_lift(_mat_a, _mat_b)
+		grapple_anchor.position.y += _mat_display_lift
 	if not in_intro:
 		_advance_submission(delta)
 		fight_camera.shot_family = OriginalCameraShots.family_of(
@@ -288,13 +280,13 @@ func _physics_process(delta: float) -> void:
 			else ""
 		)
 		fight_camera.advance(delta, state_machine.current_state, is_transitioning, bout_finished)
-	var engaged: bool = is_transitioning or submission_minigame.active or bout_finished
+	var exerting: bool = is_transitioning or submission_minigame.active or bout_finished
 	var contact: bool = state_machine.current_state != "NEUTRAL" and not interval
 	state_machine.stamina_a.regenerate(
-		delta, GrapplingEffort.regeneration_rate(attributes_a, engaged, contact)
+		delta, GrapplingEffort.regeneration_rate(attributes_a, exerting, contact)
 	)
 	state_machine.stamina_b.regenerate(
-		delta, GrapplingEffort.regeneration_rate(attributes_b, engaged, contact)
+		delta, GrapplingEffort.regeneration_rate(attributes_b, exerting, contact)
 	)
 	if bout != null and not in_intro and not practice:
 		bout.advance(delta)

@@ -223,23 +223,6 @@ static func _build_light_rig(root: Node3D) -> void:
 
 
 static func _build_broadcast_camera(root: Node3D) -> void:
-	var dark: StandardMaterial3D = IbjjfPavilion.material(Color("#16181c"), 0.45)
 	var at: Vector3 = Vector3(-CORNER_M - 0.6, IbjjfPavilion.MAT_TOP_Y, CORNER_M + 0.6)
-	var holder: Node3D = Node3D.new()
-	holder.name = "CameraTransmissao"
-	holder.position = at
-	holder.rotation.y = atan2(-at.x, -at.z) + PI
-	root.add_child(holder)
-	for leg: int in range(3):
-		var angle: float = TAU * leg / 3.0
-		var foot: MeshInstance3D = IbjjfPavilion.box(
-			holder,
-			"Perna%d" % leg,
-			Vector3(cos(angle) * 0.25, 0.7, sin(angle) * 0.25),
-			Vector3(0.03, 1.45, 0.03),
-			dark
-		)
-		foot.rotation = Vector3(sin(angle) * 0.17, 0.0, -cos(angle) * 0.17)
-	IbjjfPavilion.box(holder, "Corpo", Vector3(0.0, 1.55, 0.0), Vector3(0.22, 0.26, 0.5), dark)
-	IbjjfPavilion.box(holder, "Lente", Vector3(0.0, 1.57, 0.33), Vector3(0.14, 0.14, 0.2), dark)
-	IbjjfPavilion.box(holder, "Visor", Vector3(0.16, 1.62, -0.12), Vector3(0.08, 0.12, 0.16), dark)
+	var facing: Basis = Basis(Vector3.UP, atan2(-at.x, -at.z))
+	TripoVenueModel.place(root, "props/broadcast-tripod-camera", Transform3D(facing, at), Vector3(0.82, 1.65, 0.86), -PI / 2.0)

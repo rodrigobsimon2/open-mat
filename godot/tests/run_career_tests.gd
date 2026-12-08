@@ -1465,13 +1465,35 @@ func _test_fight_day_flow() -> void:
 	back.fight_day._continue()
 	await process_frame
 	_expect(back.fight_day.visible and not back.fight_day.show_summary, "continue: next bout bracket")
-	for index: int in range(2):
-		session.record_bout(true, "submission", 6)
-	back.open_fight_day(true)
+	session.record_bout(true, "submission", 6)
+	back.queue_free()
+	var final_arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate()
+	session.setup_arena(final_arena)
+	root.add_child(final_arena)
+	current_scene = final_arena
+	final_arena.set_physics_process(false)
+	final_arena.bout.result = {"winner": 0, "kind": "submission", "round": 1}
+	final_arena.bout.phase = BoutDirector.Phase.OVER
+	var final_exit: CareerBoutExit = CareerBoutExit.install(final_arena, session)
+	final_exit.finish()
 	await process_frame
+	var awards: CareerPodiumCeremony = current_scene as CareerPodiumCeremony
+	_expect(awards != null and awards.athletes.size() == 2 and awards.model_id == "ibjjf-open", "gold presents the real finalists on the event podium")
 	_expect(session.last_summary.event_over and session.last_summary.placement == 1, "three wins: gold")
+	if awards != null:
+		_expect(awards.athletes[0].position.y > 0.15 and awards.athletes[1].position.y > 0.35, "athletes stand on the imported steps")
+		var champion: FighterRig = awards.athletes[1]
+		champion.anim_player.seek(champion.animation_cycle.start_seconds, true)
+		awards._process(0.0)
+		var before: float = champion.current_position()
+		awards._process(0.25)
+		_expect(champion.current_clip() == PostBoutClips.WAIT_CLIPS[0] and champion.current_position() > before, "gold celebration flows into the moving relaxed hold")
+		awards._finish()
+	await process_frame
+	back = current_scene as CareerHub
+	_expect(back != null and back.fight_day.show_summary, "podium returns to the recorded summary")
 	_expect(back.fight_day.interview_buttons.size() == 2, "Push Press BJJ interview after the podium")
-	_expect(_contains_photo(back.fight_day, "post-fight-hand-raise.jpg"), "post-event interview uses the fight result photo")
+	_expect(_contains_photo(back.fight_day, "cj-post-interview.jpg"), "post-event interview uses the interview photo")
 	var hype: int = session.state.hype
 	back.fight_day._answer(false)
 	_expect(session.state.hype > hype and not session.state.latest_interview.is_empty() and session.state.feed[0]["outlet"] != "push_press", "callout stays in the interview tile")

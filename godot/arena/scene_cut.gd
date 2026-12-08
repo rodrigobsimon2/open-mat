@@ -19,7 +19,7 @@ var _left: float = 0.0
 static func create(parent: Node) -> SceneCut:
 	var cut: SceneCut = SceneCut.new()
 	cut.name = "SceneCut"
-	cut.layer = 4  # under the HUD and the replay banner
+	cut.layer = 4  # under the HUD
 	parent.add_child(cut)
 	return cut
 

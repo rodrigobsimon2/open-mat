@@ -8,15 +8,14 @@ extends Node3D
 ## straight, 1.52 m/s on the back diagonals, stance foot still): DirectionalWalk
 ## moves him by that speed (AGENTS.md). Gestures follow
 ## RefereeGestures: JA400 at the start, the stoppage when a submission ends the
-## bout (after walking to the stoppage spot) and the winner announcement.
+## bout (after walking to the stoppage spot).
 ## After the stoppage he waits where BoutCeremony sends him (STAND: beside the
-## fighters, then the announcement line-up) and is frozen during the replay (hold).
-## The original referee model is a parametric character (chara/990-991 .prm +
-## accessories), not decoded yet: the fighter mesh stands in, dressed by
-## RefereeOutfit in a black T-shirt, black trousers and black socks.
+## fighters).
+## Event uniforms use the Tripo officials fitted to the CAF skeleton.
+## The original CAF official and RefereeOutfit supply the fallback.
 ## Example: Referee.create(arena) -> node already added under `arena`.
 
-enum Phase { START, FOLLOW, STOPPAGE, STAND, ANNOUNCE }
+enum Phase { START, FOLLOW, STOPPAGE, STAND }
 
 const CHARACTER: String = "referee_ufc"
 const OFFICIAL_BLACK: Color = Color(0.04, 0.04, 0.045)
@@ -63,8 +62,6 @@ var rig: FighterRig
 var phase: Phase = Phase.START
 var arena: GrapplingArena
 var target: Vector2 = Vector2(START_POSITION.x, START_POSITION.z)
-## BoutCeremony drives the rig directly (replay playback): no logic, no sampling.
-var hold: bool = false
 ## STAND: where to wait and which way to face (Vector2.ZERO = face the fighters).
 var stand_target: Vector2 = Vector2.ZERO
 var stand_facing: Vector2 = Vector2.ZERO
@@ -99,10 +96,8 @@ func _ready() -> void:
 	rig.name = "RefereeRig"
 	add_child(rig)
 	rig.setup(TINT)
-	# Generic head (CAF record 990) in the original UFC referee's polo, trousers
-	# and latex gloves (RefereeOutfit.dress_uniform); the T-shirt version and the
-	# painted stand-in remain as fallbacks when the exports are missing.
-	if RefereeOutfit.dress_uniform(rig) == 0:
+	# Preserve a dressed CAF referee if an event model is unavailable.
+	if not _dress_tripo() and RefereeOutfit.dress_uniform(rig) == 0:
 		if CafCharacter.dress(rig, CHARACTER, {"shirt": OFFICIAL_BLACK, "trunks": OFFICIAL_BLACK, "trousers": OFFICIAL_BLACK, "socks": OFFICIAL_BLACK}) == 0:
 			RefereeOutfit.apply(rig)
 	CameraFade.apply(rig)  # he melts away when he ends up right in front of the camera
@@ -113,8 +108,26 @@ func _ready() -> void:
 	_perform(PackedStringArray([RefereeGestures.START]))
 
 
+func _dress_tripo() -> bool:
+	var rules: BoutRules = arena.event_rules()
+	var model: String = "ufc-bjj-1"
+	if rules.is_adcc():
+		model = "adcc"
+	elif rules.venue == BoutRules.VENUE_IBJJF_MAT:
+		model = "ibjjf"
+	elif rules.venue == BoutRules.VENUE_UFC_OPENS:
+		model = "ufc-bjj-2"
+	var old_meshes: Array[Node] = rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false)
+	var path: String = TripoVenueModel.ROOT + "referees/" + model + ".glb"
+	if CafCharacter.attach_extra(rig, path, null, false) == 0:
+		return false
+	for node: Node in old_meshes:
+		node.free()
+	return true
+
+
 func _physics_process(delta: float) -> void:
-	if arena == null or arena.fighter_a == null or hold:
+	if arena == null or arena.fighter_a == null:
 		return
 	_watch_bout()
 	if phase == Phase.FOLLOW:
@@ -135,7 +148,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_face_fighters(delta)
 	rig.advance_pose(delta)
-	# Touching is the gesture itself during the stoppage and the hand raise, and a
+	# Touching is the gesture itself during the stoppage, and a
 	# push during JA400 slid him without a step (operator 28/11/2026).
 	if phase == Phase.FOLLOW or phase == Phase.STAND:
 		_push_out_of_fighters()
@@ -152,8 +165,7 @@ func _watch_bout() -> void:
 
 func _begin_stoppage() -> void:
 	## Submission ended the bout: walk to the stoppage spot, then gesture.
-	## A decision or a draw skips the stoppage: he steps between the fighters
-	## and BoutCeremony calls announce() later (0x82e94378 phase 10).
+	## At time up, wait beside the fighters.
 	if arena.finish_method == "decision" or arena.finish_method == "draw":
 		_queue.clear()
 		_enter_stand()
@@ -188,11 +200,6 @@ func _on_clip_finished(clip: String) -> void:
 	rig.play_clip(IDLE_CLIP, true)
 	if phase == Phase.START:
 		phase = Phase.FOLLOW
-
-
-func _winner_local() -> Vector3:
-	var winner: FighterRig = arena.fighter_b if arena.winner_red else arena.fighter_a
-	return global_transform.affine_inverse() * winner.get_bip_world_position()
 
 
 func _enter_stand() -> void:
@@ -255,18 +262,8 @@ func _put_at(point: Vector2, facing: Vector2) -> void:
 	_stop_walking()
 
 
-func announce() -> String:
-	## Raise the winner's hand (JA408 left / JA409 right by the winner's side).
-	var clip: String = RefereeGestures.announce(_winner_local())
-	_stop_walking()
-	phase = Phase.ANNOUNCE
-	_perform(PackedStringArray([clip]))
-	return clip
-
-
 func release() -> void:
 	## Back to following the bout (new bout / restart).
-	hold = false
 	_queue.clear()
 	_stand_given = false
 	stand_facing = Vector2.ZERO

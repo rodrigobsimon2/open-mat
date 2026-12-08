@@ -283,7 +283,7 @@ func _test_arena() -> void:
 		"twelve mats with Mat 03 at origin"
 	)
 	_expect(
-		venue.find_child("ScoringTables_MM", true, false).multimesh.instance_count == 12,
+		venue.find_children("adcc_mat_side_desk*", "Node3D", true, false).size() == 12,
 		"tables on both flanks"
 	)
 	_test_spectators(venue)

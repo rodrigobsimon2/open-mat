@@ -309,13 +309,6 @@ func _test_gesture_rules() -> void:
 		RefereeGestures.stoppage("R07", true, false)[0] == "JA404_00_A",
 		"non-S code is type 11 even with a spot"
 	)
-	_expect(
-		(
-			RefereeGestures.announce(Vector3(1, 0, 1)) == "JA408_00_A"
-			and RefereeGestures.announce(Vector3(-1, 0, 1)) == "JA409_00_A"
-		),
-		"announcement by winner side (JA408 raises the left hand, +X)"
-	)
 
 
 func _test_referee_stoppage_flow() -> void:
