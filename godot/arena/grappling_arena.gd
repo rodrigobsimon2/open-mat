@@ -106,6 +106,10 @@ var frame_counter: int = 0
 const STICK_GESTURE: Script = preload("res://arena/stick_gesture.gd")
 const PAIR_ALIGNMENT: Script = preload("res://arena/paired_pose_alignment.gd")
 var stick_gesture: StickGesture = STICK_GESTURE.new()
+var submission_button_held: bool = false
+var release_button_held: bool = false
+var stand_up_button_held: bool = false
+@onready var submission_cue: AudioStreamPlayer = get_node_or_null("SubmissionCue") as AudioStreamPlayer
 var stand_dist_m: float = 1.00
 var locomotion: StandingLocomotion = StandingLocomotion.new()
 var limb_contact: LimbDepenetration = LimbDepenetration.new()
@@ -125,7 +129,6 @@ var clinch_walk: ClinchWalk = ClinchWalk.new()
 var _chain_clip: String = ""
 var _chain_after: String = ""
 var _entry_blue_track: String = "A"
-var _submission_buttons_held: Array[bool] = [false, false, false, false]
 ## Track ("A"/"B") Blue plays in the current idle; "B" after pulling guard.
 var blue_track: String = "A"
 var _clip_track: String = "A"
@@ -415,7 +418,7 @@ func actor_track(by_red: bool) -> String:
 
 func routes_for(state: String) -> Dictionary:
 	## Blue underneath (track B) only sees moves recovered for the bottom fighter;
-	## original command routes for Blue's role fill RS directions and free buttons.
+	## original routes for Blue's role supply the Amateur stick layout.
 	return _routes_for_track(state, blue_track)
 
 

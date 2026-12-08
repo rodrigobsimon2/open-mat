@@ -240,12 +240,12 @@ static func improvement_feedback(
 		)
 	if blue.attempts.is_empty():
 		points.append(
-			LocalText.message("Go for more submissions: attack with L1 + X / △ / ○ / □ after stabilizing control.")
+			LocalText.message("Go for more submissions: press R3 after stabilizing control.")
 		)
 	if _ceiling_ratio(stamina) < 0.75:
 		points.append(
 			LocalText.message("You're getting gassed too easily: pace transitions to preserve your stamina cap.")
 		)
 	if points.is_empty():
-		return LocalText.message("I don't see any bad areas — keep the pressure on and look for L1 + X / △ / ○ / □.")
+		return LocalText.message("Keep the pressure on and look for a submission with R3.")
 	return " ".join(points.slice(0, 2))

@@ -208,6 +208,8 @@ static func ring_round(arena: GrapplingArena, cue: String) -> void:
 
 
 static func reset_positions(arena: GrapplingArena, fresh_stamina: bool) -> void:
+	if arena.submission_cue != null:
+		arena.submission_cue.stop()
 	if arena.contest != null:
 		arena.contest.cancel()
 	arena.transition_by_red = false

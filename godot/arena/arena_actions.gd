@@ -214,6 +214,8 @@ static func begin_contest(
 	arena.contest.guided = arena.practice and arena.coach != null and arena.coach.lesson != PracticeCoach.FREE
 	arena.contest.from_state = origin
 	arena.contest.begin(false if by_red else not arena.train_submission_defense, carry)
+	if arena.submission_cue != null:
+		arena.submission_cue.play()
 
 
 static func play_chained_finish(arena: GrapplingArena) -> bool:

@@ -112,18 +112,16 @@ func _test_armbar_has_original_tapout() -> void:
 func _test_escape_link() -> void:
 	_enter("SUBMIT_ARMBAR_GUARD")
 	_arena._trigger_action("escape")
-	Input.action_press("grapple_major_mod")
-	Input.action_press("submission_cross")
+	Input.action_press("grapple_submission")
 	ArenaControls.poll(_arena, 1.0 / 60.0)
-	Input.action_release("submission_cross")
-	Input.action_release("grapple_major_mod")
+	Input.action_release("grapple_submission")
 	var duration: float = _arena.fighter_a.anim_player.current_animation_length
 	_arena.fighter_b.advance_pose(duration + 0.01)
 	_arena.fighter_a.advance_pose(duration + 0.01)
 	_expect(_arena.state_machine.current_state == "GROUND_OPENGUARD" and _arena.blue_track == "B", "scoring sees the release land with the armbar attacker underneath")
 	_expect(_arena.follow_up_ready and _arena.active_clip.get_file() == "LH040_00", "hold the release's final pose instead of starting the guard idle")
 	ArenaControls.poll(_arena, 1.0 / 60.0)
-	_expect(_arena.pending_state == "SUBMIT_TRIANGLE_GUARD" and _arena.is_transitioning, "the saved face press uses the bottom fighter's guard attack")
+	_expect(_arena.pending_state == "SUBMIT_TRIANGLE_GUARD" and _arena.is_transitioning, "the saved R3 press uses the bottom fighter's guard attack")
 	_expect(_arena.follow_up == null, "one press chains only once")
 
 

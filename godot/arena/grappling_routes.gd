@@ -224,7 +224,7 @@ const STATE_TRANSITIONS: Dictionary = {
 		"escape": {"clip": "LT040_00", "next": "GROUND_SPRAWLNORMAL", "label": "Release Guillotine -> Keep Front Headlock"},
 	},
 	# Leg locks: L?040 releases (original end Z99; prototype returns to open guard),
-	# L?060 chains to the sibling lock. Each face button always names one lock.
+	# L?060 chains to the sibling lock. R3 selects the available switch from the hold.
 	"SUBMIT_KNEEBAR": {
 		"sub_fourth": {"clip": "LA060_00", "next": "SUBMIT_TOEHOLD", "label": "Switch to Toe Hold"},
 		"escape": {"clip": "LA040_00", "next": "GROUND_OPENGUARD", "label": "Release Kneebar -> Open Guard"},

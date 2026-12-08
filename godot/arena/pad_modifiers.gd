@@ -4,18 +4,6 @@ extends RefCounted
 ## Example: if PadModifiers.r1_held(): arena._trigger_action("r1")
 
 
-## Face buttons without L1 (ControlScheme): □ and △ are the two standing
-## grips, ○ lets go, ✕ does nothing. Before 03/12/2026 ✕ alone attacked and □
-## alone moved on the ground too, on top of the L1 and RS versions.
-const GRIP_PREFIX: String = "grip:"
-const QUICK_MOVES: Dictionary[String, String] = {
-	"submission_square": "grip:minor",
-	"submission_triangle": "grip:major",
-	"submission_cross": "",
-	"submission_circle": "escape",
-}
-
-
 static func l1_held() -> bool:
 	return Input.is_action_pressed("grapple_major_mod") or _button_on_any_pad(JOY_BUTTON_LEFT_SHOULDER)
 
@@ -53,19 +41,3 @@ static func stick(axis_x: JoyAxis, axis_y: JoyAxis) -> Vector2:
 			continue
 		return value.limit_length() if value.length() <= 1.45 else Vector2.ZERO
 	return Vector2.ZERO
-
-
-static func submission_slot(held: Array[bool], quick_moves: bool = false) -> String:
-	## L1 + a newly pressed face button picks one submission slot; held buttons do not repeat.
-	var actions: PackedStringArray = ["submission_cross", "submission_triangle", "submission_circle", "submission_square"]
-	var page: int = ControlScheme.PAGE_SIZE if l2_held() else 0  # L1 + L2 + face: second page
-	var selected: String = ""
-	for index: int in range(actions.size()):
-		var pressed: bool = Input.is_action_pressed(actions[index])
-		if pressed and not held[index] and selected == "":
-			if l1_held():
-				selected = ControlScheme.SUB_SLOTS[page + index]
-			elif quick_moves:
-				selected = QUICK_MOVES[actions[index]]
-		held[index] = pressed
-	return selected

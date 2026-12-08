@@ -1,7 +1,7 @@
 class_name ArenaControls
 extends RefCounted
 ## DualSense input of the blue fighter in GrapplingArena (ControlScheme):
-## footwork, clinch steps, RS flicks, face buttons, R2 blocks and the range
+## footwork, clinch steps, vertical RS flicks, R3, R2 blocks and the range
 ## checks of standing entries. Split from grappling_arena.gd (05/12/2026).
 
 
@@ -19,6 +19,15 @@ class FollowUp:
 
 
 static func poll(arena: GrapplingArena, delta: float) -> void:
+	var submission_held: bool = Input.is_action_pressed("grapple_submission")
+	var release_held: bool = Input.is_action_pressed("grapple_escape")
+	var stand_up_held: bool = Input.is_action_pressed("grapple_stand_up")
+	var submit: bool = submission_held and not arena.submission_button_held
+	var release: bool = release_held and not arena.release_button_held
+	var stand_up: bool = stand_up_held and not arena.stand_up_button_held
+	arena.submission_button_held = submission_held
+	arena.release_button_held = release_held
+	arena.stand_up_button_held = stand_up_held
 	if arena.bout_finished or arena.interval:
 		return
 	if arena.follow_up_ready:
@@ -33,7 +42,6 @@ static func poll(arena: GrapplingArena, delta: float) -> void:
 	var flicked: bool = arena.stick_gesture.consume(
 		rs, ls, arena.pending_state == "NEUTRAL" if arena.is_transitioning else standing, PadModifiers.l2_held()
 	)
-	var face_slot: String = PadModifiers.submission_slot(arena._submission_buttons_held, true)
 	if arena.is_transitioning:
 		if Input.is_action_just_pressed("grapple_block"):
 			_poll_block(arena, rs)
@@ -41,17 +49,20 @@ static func poll(arena: GrapplingArena, delta: float) -> void:
 			PositionHold.pressed(), arena.pending_from, arena.transition_by_red, TransitionDefense.window_open(arena)
 		):
 			TransitionDefense.defend(arena)
-		elif face_slot != "" or flicked:
-			buffer_follow_up(arena, face_slot, rs if flicked else Vector2.ZERO)
+		elif submit or release or stand_up or flicked:
+			buffer_follow_up(arena, "escape" if release else "", rs if flicked else Vector2.ZERO, submit, rs, stand_up)
 		if can_link(arena) and ChainWindow.reached(arena):
 			# The move is settled (YATR 0xf4): land now, the buffered command
 			# replaces the clip's settle into the idle.
 			arena._on_fighter_a_clip_finished(arena.active_clip + "_" + arena._clip_track)
 		return
 	if arena.submission_minigame.active:
-		_poll_hold(arena, face_slot)
+		_poll_hold(arena, submit, release, rs)
 		return
-	if Input.is_action_just_pressed("grapple_escape") and not arena.submission_by_red:
+	if stand_up:
+		var state: String = arena.state_machine.current_state
+		release = release or ControlScheme.can_stand_up(arena.routes_for(state), state)
+	if release:
 		arena._trigger_action("escape")
 		return
 	if PositionHold.holding(PositionHold.pressed(), arena.state_machine.current_state, false):
@@ -59,11 +70,12 @@ static func poll(arena: GrapplingArena, delta: float) -> void:
 		return
 	if _let_go(arena):
 		return
-	if face_slot != "":
-		press_face(arena, face_slot, standing)
+	if submit:
+		var state: String = arena.state_machine.current_state
+		arena._trigger_action(_submission_slot(arena.routes_for(state), state, rs))
 		return
 	if flicked:
-		flick_move(arena, rs, standing)
+		flick_move(arena, rs)
 
 
 static func _let_go(arena: GrapplingArena) -> bool:
@@ -87,14 +99,15 @@ static func _poll_block(arena: GrapplingArena, rs: Vector2) -> void:
 		TransitionDefense.defend(arena, rs.length() >= REVERSAL_STICK)
 
 
-static func _poll_hold(arena: GrapplingArena, face_slot: String) -> void:
+static func _poll_hold(arena: GrapplingArena, submit: bool, release: bool, rs: Vector2) -> void:
 	# RS steers the chase. Only the attacker may release or switch holds.
 	if arena.contest == null or not arena.contest.player_is_attacker:
 		return
-	if face_slot.begins_with("sub") or face_slot == "escape":
-		arena._trigger_action(face_slot)
-	elif Input.is_action_just_pressed("grapple_escape"):
+	if release:
 		arena._trigger_action("escape")
+	elif submit:
+		var state: String = arena.state_machine.current_state
+		arena._trigger_action(_submission_slot(arena.routes_for(state), state, rs))
 
 
 static func apply_footwork(arena: GrapplingArena, ls: Vector2, delta: float) -> void:
@@ -134,54 +147,49 @@ static func finish_clinch_step(arena: GrapplingArena) -> void:
 		arena._enter_idle_state(arena.state_machine.current_state)
 
 
-static func press_face(arena: GrapplingArena, face_slot: String, standing: bool) -> void:
-	## L1 + face is a submission anywhere; alone, □ and △ only take the two
-	## standing grips and ○ lets go (ControlScheme).
-	if not face_slot.begins_with(PadModifiers.GRIP_PREFIX):
-		arena._trigger_action(face_slot)
-	elif standing:
-		arena._trigger_action(face_slot.trim_prefix(PadModifiers.GRIP_PREFIX))
-
-
-static func flick_move(arena: GrapplingArena, rs: Vector2, standing: bool) -> void:
-	## RS in 8 directions on the original's layers (ControlScheme).
-	var l2: bool = PadModifiers.l2_held()
+static func flick_move(arena: GrapplingArena, rs: Vector2) -> void:
+	## Amateur flick on the selected modifier layer.
 	var state: String = arena.state_machine.current_state
-	var slot: String = flick_slot(arena.routes_for(state), state, rs, standing, arena.turtle_side.side)
+	var routes: Dictionary = arena.routes_for(state)
+	var slot: String = flick_slot(routes, state, rs)
 	if slot == "":
 		return
-	arena.input_buffer.push_command(
-		OriginalRoutes.flick_command(rs, PadModifiers.l1_held(), l2, false), arena.frame_counter
-	)
+	var command: int = int(routes[slot].get("original_cmd", 0))
+	if command > 0:
+		arena.input_buffer.push_command(command, arena.frame_counter)
 	arena._trigger_action(slot)
 
 
-static func flick_slot(routes: Dictionary, state: String, rs: Vector2, standing: bool, side: int = 1) -> String:
-	## Resolve a gesture using the role, position and side where the move will begin.
-	## The original's layers: RS alone, L1, L2 or L1 + L2 with the stick.
+static func flick_slot(routes: Dictionary, state: String, rs: Vector2) -> String:
+	## Resolve a vertical gesture in the position and role where the move begins.
 	var l2: bool = PadModifiers.l2_held()
-	if standing and not l2:
+	if absf(rs.y) <= absf(rs.x):
 		return ""
 	return ControlScheme.slot_for(
-		ControlScheme.layout(routes, state, side),
+		ControlScheme.layout(routes, state),
 		ControlScheme.layer_of(PadModifiers.l1_held(), l2),
-		ControlScheme.quantize(rs)
+		ControlScheme.UP if rs.y < 0.0 else ControlScheme.DOWN
 	)
 
 
-static func buffer_follow_up(arena: GrapplingArena, face_slot: String, direction: Vector2) -> void:
-	## A gesture during an escape belongs to the position reached by the escape.
+static func buffer_follow_up(
+	arena: GrapplingArena, requested_slot: String, direction: Vector2,
+	submit: bool = false, stick: Vector2 = Vector2.ZERO, stand_up: bool = false
+) -> void:
+	## Resolve the buffered gesture against the position reached by the transition.
 	var state: String = arena.pending_state
 	if state.is_empty() or state.begins_with("SUBMIT_"):
 		return
 	var track: String = "A" if state == "NEUTRAL" else arena._pending_track
 	var routes: Dictionary = GrapplingArena._routes_for_track(state, track)
-	var slot: String = face_slot
-	if slot.begins_with(PadModifiers.GRIP_PREFIX) and state == "NEUTRAL":
-		slot = slot.trim_prefix(PadModifiers.GRIP_PREFIX)
-	if slot.is_empty() and direction != Vector2.ZERO:
-		# The running move already turned TurtleSide to the side it lands on.
-		slot = flick_slot(routes, state, direction, state == "NEUTRAL", arena.turtle_side.side)
+	var slot: String = requested_slot
+	if slot.is_empty():
+		if stand_up and ControlScheme.can_stand_up(routes, state):
+			slot = "escape"
+		elif submit:
+			slot = _submission_slot(routes, state, stick)
+		elif direction != Vector2.ZERO:
+			slot = flick_slot(routes, state, direction)
 	if not routes.has(slot):
 		return
 	var link: FollowUp = FollowUp.new()
@@ -215,8 +223,11 @@ static func consume_follow_up(arena: GrapplingArena) -> void:
 		arena._enter_idle_state(arena.state_machine.current_state)
 
 
-static func submission_slot(arena: GrapplingArena) -> String:
-	return PadModifiers.submission_slot(arena._submission_buttons_held)
+static func _submission_slot(routes: Dictionary, state: String, rs: Vector2) -> String:
+	return ControlScheme.submission_slot(
+		routes, state, ControlScheme.layer_of(PadModifiers.l1_held(), PadModifiers.l2_held()),
+		rs.x > 0.6 and rs.x > absf(rs.y)
+	)
 
 
 static func entry_in_range(arena: GrapplingArena, slot: String, entry: Dictionary) -> bool:

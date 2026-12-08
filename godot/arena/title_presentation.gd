@@ -60,7 +60,7 @@ const DISCLAIMER_TEXT: String = (
 	+ "featured organization."
 )
 const LOADING_TIPS: PackedStringArray = [
-	"□ takes a collar tie, L2 + RS shoots a double leg and L1 + ✕ starts a submission. Squeeze R2 as Red attacks.",
+	"RS ↑ takes an over-under grip. Add L1 for a collar tie or L2 for a double leg. Press R3 to start a submission and R2 to defend.",
 	"Pace explosive transitions: eroding your stamina cap makes submission defense harder.",
 	"Between rounds, check your corner report for strengths and controller adjustments.",
 ]

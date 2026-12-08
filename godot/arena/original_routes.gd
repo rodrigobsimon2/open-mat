@@ -2,7 +2,7 @@ class_name OriginalRoutes
 extends RefCounted
 ## Routes recovered from the original command tables (AGENTS.md),
 ## measured by tools/measure_original_routes.gd. Curated routes keep priority;
-## these fill RS directions ("cmd1001"…), free face buttons and L3.
+## ControlScheme reads these routes when assigning the Amateur inputs.
 ## Example: OriginalRoutes.merge(curated, "GROUND_SIDECTRL", "A").has("cmd1001")
 
 const ROUTES_PATH: String = "res://assets/original_routes.json"

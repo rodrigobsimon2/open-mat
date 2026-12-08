@@ -5,7 +5,7 @@ extends RefCounted
 ## friendly, now it looks like an html list"). An input is a dark chip with the
 ## drawn DualSense glyphs in a fixed column, the text sits beside it; tabs and
 ## rows follow UiFocus (solid cyan with dark text is the one under the D-pad).
-## Example: box.add_child(HudRows.command("L1 + ✕", "Kimura", 360.0))
+## Example: box.add_child(HudRows.command("L1 + R3", "Kimura", 360.0))
 
 const CHIP_FILL: Color = Color(1.0, 1.0, 1.0, 0.09)
 const ROW_FILL: Color = Color(1.0, 1.0, 1.0, 0.04)
@@ -29,7 +29,7 @@ static func box(fill: Color, radius: int = 6, pad_x: float = 10.0, pad_y: float 
 
 
 static func chip(input: String, font_px: int = FONT_PX, width: float = CHIP_PX) -> PanelContainer:
-	## "L1 + ✕" drawn as glyphs inside a dark pill of a fixed width.
+	## "L1 + R3" drawn as glyphs inside a dark pill of a fixed width.
 	var pill: PanelContainer = PanelContainer.new()
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.custom_minimum_size.x = width

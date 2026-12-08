@@ -25,7 +25,7 @@ static func install(rig: FighterRig) -> void:
 func select_clip(canonical: String, clip_side: int = 1, end_side: int = 1) -> String:
 	## Orient a route's clip from the current side, then turn to the side it
 	## ends on. The back mount's two releases (HM200 right, HM201 left) are
-	## ordinary mirror twins on RS → / ← (ControlScheme) since 05/12/2026.
+	## ordinary mirror twins selected by ControlScheme.
 	## Example: side -1, select_clip("HM200_00") -> "mirror/HM200_00"
 	var selected: String = _oriented(canonical, clip_side)
 	side *= end_side

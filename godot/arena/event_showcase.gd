@@ -235,15 +235,16 @@ func choose(index: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var triangle: bool = event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y and event.pressed
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		closed.emit()
-	elif event.is_action_pressed(&"submission_triangle") and EVENTS[focused]["ruleset"] == BoutRules.UFC_OPENS:
+	elif triangle and EVENTS[focused]["ruleset"] == BoutRules.UFC_OPENS:
 		get_viewport().set_input_as_handled()
 		opens_final = not opens_final
 		show_detail(focused)
 	elif (
-		event.is_action_pressed(&"submission_triangle")
+		triangle
 		and BoutRules.named(str(EVENTS[focused]["ruleset"])).is_adcc()
 	):
 		get_viewport().set_input_as_handled()

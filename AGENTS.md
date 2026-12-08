@@ -1,7 +1,8 @@
 # Open Mat — guia do repositório
 
 Documentação do projeto, com `DESIGN.md` (sistema visual das telas, pedido
-do operador em 07/12/2026). `CLAUDE.md` só importa este arquivo. Não crie
+do operador em 07/12/2026). `CLAUDE.md` importa este guia e indica como
+encontrar suas ferramentas. Não crie
 pastas de docs, checkpoints nem listas de "próximos passos": o conhecimento que
 vale fica aqui, e o resto em comentários de intenção no código.
 
@@ -54,9 +55,8 @@ Windows, com DualSense.
   `tools/build_pad_glyphs.py`); nunca mencionar Xbox, "A", "LB", "RT".
 - **Fidelidade total, alvo Mac M4 (06/12/2026):** gráficos e física
   completos, mirando Apple M4 ou superior (60 FPS estáveis em 1080p, medidos
-  pelo operador no Mac); a Iris Xe deixa de ser o limite. Controles voltam às
-  8 direções e às camadas do original, e as rotas originais passam à frente das
-  curadas. O gabarito de cada sistema é o original rodando (UFC3ReX), capturado
+  pelo operador no Mac); a Iris Xe deixa de ser o limite. O controle segue o modo Amateur do original com os ajustes
+  de grappling descritos abaixo. O gabarito de cada sistema é o original rodando (UFC3ReX), capturado
   da memória enquanto o operador joga no Windows.
 - **Qualidade acima de tamanho:** o tamanho do jogo não importa. Teste
   passando não é jogabilidade validada.
@@ -93,6 +93,63 @@ Windows, com DualSense.
 - Armadilhas do Godot 4.7.2: constante `Array[PackedInt32Array]` devolve lixo
   ao ser lida (ver `ContactPairs.GROUP_PARTS`); `class_name` novo só entra no
   cache depois de um import (`./tools/godot_test` faz isso).
+
+### Fluxo de desenvolvimento
+
+1. Localize a entrada real do recurso, seus testes e os geradores dos
+   assets envolvidos. Quando o comportamento vier do original, consulte o
+   recorte em `analysis/` e use a captura em execução para confirmar a regra.
+2. Leia as skills que cobrem a tarefa (ver **Skills do projeto**). Prefira
+   os MCPs disponíveis para inspecionar o projeto e executar operações que
+   eles suportam. Faça alterações persistentes pela fonte do recurso, seja
+   código, cena ou gerador versionado. Confira o diff de cenas salvas pelo MCP.
+3. Rode a suíte afetada e a medição do subsistema, quando houver. Para
+   alterações que cruzam sistemas, use `./tools/test`. Confira a versão em
+   `godot/ENGINE_VERSION` também antes da suíte isolada. Verifique o resumo
+   da suíte e o log de erros. Em mudanças de interface, confira o foco pelo
+   controle e os estados em português e inglês. Registre quais verificações
+   foram automatizadas e quais dependem do operador.
+
+**MCP do Godot.** Use `godot/` como diretório do projeto. Prefira
+`get_godot_version`, `get_project_info` e `get_uid` para conferir versão,
+projeto e referências específicas. As operações de cena servem para cenas
+editadas diretamente. Para cenas geradas, execute o gerador correspondente.
+`run_project` e `launch_editor` abrem janela. Use-os quando a execução
+gráfica estiver autorizada e encerre com `stop_project` a instância de jogo
+que o MCP abriu após colher o log. Para testes, simulações e medições, use
+os comandos headless deste guia. Corrija UIDs no menor escopo possível.
+
+**MCP do Blender.** Quando houver uma sessão gráfica autorizada e já
+conectada, prefira o MCP para inspecionar a cena, a malha e o rig, e para
+experimentar em uma cópia de trabalho. O addon exige uma sessão gráfica.
+Para o fluxo headless do projeto, faça a alteração reproduzível em
+`tools/blender/`, rode o Blender fixado e compare o GLB importado no
+Godot. Em corpo, roupa ou cabelo, confira os encaixes, pesos, binds e
+deformação nos clipes existentes com as medições do CAF.
+
+### Ferramentas da Godot Asset Store
+
+Debug Drawer 1.0.1, RunSheet 0.1.0 e Camera Composition Tools 1.0.0
+estão em `godot/addons/`. O Debug Drawer é uma GDExtension carregada na
+importação. Instancie `DebugDrawer` nas cenas de diagnóstico que precisam
+desenhar formas. RunSheet e Camera Composition Tools estão habilitados como
+plugins do editor. A barra do RunSheet pode criar um plano de exemplo.
+O menu de guias do Camera Composition Tools aparece nos controles do
+viewport 3D.
+
+Avalie addons em uma cópia isolada quando houver um caso de uso. Confira
+licença, versão, arquivos adicionados e compatibilidade com o Godot fixado e
+com as plataformas do projeto antes de incorporar uma dependência.
+
+| Ferramenta | Aplicação no Open Mat |
+| --- | --- |
+| [Debug Drawer](https://store.godotengine.org/asset/flown/debug-drawer/) | Desenhar alvos do ragdoll e pontos de contato sobre a luta em uma cena de diagnóstico. As medições em `godot/tools/` continuam fornecendo os números. |
+| [RunSheet](https://store.godotengine.org/asset/tamas7878/runsheet/) | Comparar tempo de quadro, física e draw calls ao variar densidade da torcida ou sombras. O autor testou no Windows com Godot 4.6. O uso no M4 com 4.7.2 precisa de confirmação. |
+| [Camera Composition Tools](https://store.godotengine.org/asset/cb-games/camera-composition-tools/) | Conferir guias de enquadramento em 16:9 no editor para fotos de arena e cenas de apresentação. Em luta, mantenha as tomadas autorais do original. |
+
+O [GdUnit4](https://store.godotengine.org/asset/mikeschulze/gdunit4-unit-testing-framework/)
+oferece parametrização e relatórios de CI. As suítes atuais já rodam em
+headless e são a primeira opção para regressões do jogo.
 
 ## Organização
 
@@ -146,33 +203,37 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
 
 | Intenção | Comando |
 | --- | --- |
-| Movimentos da posição (transição, pegada, raspagem, fuga, queda) | RS em 8 direções, sozinho ou com L1, L2 ou L1 + L2: o comando do original |
-| Derrubar em pé | L2 + RS |
-| Finalizar | L1 + ✕ △ ○ □ (L1 + L2 + ✕ △ ○ □ = segunda página) |
-| Soltar / sair / levantar por baixo | ○ |
-| Puxar guarda | RS ↓ no clinch, quando o original deixa livre |
-| Pegadas em pé | □ collar tie, △ over-under |
+| Movimentos da posição (transição, pegada, raspagem, fuga, queda) | RS ↑ para a transição menor e RS ↓ para a maior; L1 e L2 dão acesso a técnicas e variações |
+| Derrubar em pé | L2 + RS ↑ |
+| Finalizar ou trocar de chave | R3; L1 e L2 selecionam alternativas na posição |
+| Soltar / sair | ○ |
+| Levantar do chão onde houver saída para em pé | L3 ou ○ |
+| Puxar guarda | RS ↓ no clinch quando há rota de puxada |
+| Pegadas em pé | RS ↑ pega o tronco (over-under); L1 + RS ↑ pega a nuca (collar tie) |
 | Andar | LS (no clinch, passos em dupla originais, `ClinchWalk`) |
 | Defender transição | R2 (toca o bloqueio `_01`) |
 | Segurar a posição (chão) | R2 segurado: quem segura toca o clipe de segurar do original e o outro fica no idle (`PositionHold`); bloqueia as transições do adversário ao abrir a janela, gasta estamina por segundo e por bloqueio, não inicia movimento próprio |
 | Reverter transição | R2 + RS inclinado na primeira metade da janela (toca `_02`, custo dobrado) |
 | Disputa de finalização | RS |
 
-- **8 direções e camadas do original** (06/12/2026): cada rota original fica
-  no comando da sua linha do `wazatbl` (cmd = 1000 + camada + direção; tabela
-  `0x821504e8`: +10 L1, +20 L2, +50 L1 + L2; direções 1 ↑ 5 ↗ 4 → 6 ↘ 2 ↓
-  8 ↙ 3 ← 7 ↖; setor de 45° como `0x82bc3fb0`). Uma rota curada que toca o
-  mesmo clipe de uma original herda o comando dela (`original_cmd`); as
-  outras curadas ocupam as direções livres (eixos, depois diagonais; RS para
-  movimentos, L2 + RS para quedas, depois a camada com L1). As do catálogo
-  com comando sintético (11xx) vêm por último. Com a posição espelhada a
-  direita e a esquerda trocam, como no original (`0x82e98138`,
-  `0x82d70ff8`). Ex.: cem quilos → montada = L1 + RS ↗ (`HG203`, 1015).
+- **Amateur** (operador, 08/12/2026). O manual THQ fornecido pelo operador,
+  pp. 15, 18, 22–23, descreve clinch, transições e clique do RS para finalizar.
+  O modo Amateur usa gestos verticais (menor ↑, maior ↓), conforme a
+  [descrição do modo](https://www.gamespot.com/articles/ufc-undisputed-3-hands-on-preview/1100-6328906/).
+  A captura `analysis/original_action_list/README.md`, quadros 00217–00227,
+  também mostra a dica de finalização. Os IDs de `wazatbl` continuam como
+  evidência das rotas (`0x821504e8`, `0x82bc3fb0`).
+- **Adições do Open Mat:** puxar guarda conserva RS ↓ no clinch. L2 agrupa
+  as quedas principais em pé e no clinch. Rotas adicionais usam os espaços verticais
+  disponíveis com modificadores. Se houver mais de quatro finalizações,
+  segure RS → antes de clicar R3 para acessar as alternativas indicadas na
+  lista. O Kani Basami em pé usa L1 + R3. O clique também troca a chave
+  quando a posição oferece encadeamento. `SubmissionCue` toca um som próprio
+  ao iniciar a disputa, inclusive quando o adversário ataca.
 - **Encadear:** comando dado até 20 quadros antes do fim de uma transição
   começa no evento `0xf4` do clipe, quando o original libera o lutador
   (`ChainWindow`).
-- Em pé, o RS sozinho não faz nada. Sem prompts na tela: a lista de comandos
-  fica em OPTIONS → Moves (abas Posições / Quedas / Finalizações / Defesa).
+- A lista de comandos fica em OPTIONS → Moves (abas Posições / Quedas / Finalizações / Defesa).
 - Meia-lua de distância (`RangeArc`): esquerda clinch, meio double leg,
   direita kani basami; entrada na distância ideal dá 4 quadros a menos de
   defesa (`StandingRange`).
@@ -635,9 +696,10 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 
 ## Testes e commits
 
-- `./tools/test`: Python (`tests/`), Rust (`tools/rashguard_kit`) e as suítes
+- `./tools/test`: Python (`tests/`), Rust (crates em `tools/`) e as suítes
   Godot headless (exige a versão de `godot/ENGINE_VERSION`). `--python-only`
-  pula o Godot. Uma suíte: `./tools/godot_test run_<nome>_tests`.
+  pula o Godot e mantém os testes Rust quando o Cargo está instalado. Uma
+  suíte pode ser executada com `./tools/godot_test run_<nome>_tests`.
 - Cada função nova tem teste; correção exige regressão. Testes rápidos,
   independentes e autoverificáveis; I/O externo com fakes nomeados.
 - Commits em `main` como `godot: …` ou `analysis: …`, descrevendo mudança,
@@ -645,10 +707,30 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 
 ## Skills do projeto
 
-Procedimentos repetíveis ficam em `.claude/skills/<nome>/SKILL.md`, também
-visíveis em `.agents/skills/<nome>/` (link para a mesma pasta). Leia a skill
-antes da tarefa que ela cobre. `python3 -m tools.export_skill <nome> --out
-DIR` gera o pacote `<nome>.skill`.
+As skills próprias ficam em `.claude/skills/<nome>/SKILL.md` e têm link
+em `.agents/skills/<nome>/`. As skills de Godot instaladas no repo ficam
+em `.agents/skills/godot-*/SKILL.md`. As skills do Blender ficam no
+diretório de skills do usuário do Codex (`~/.codex/skills` nesta máquina)
+e podem ser lidas pelo caminho. Leia as skills relevantes antes de aplicar
+seus procedimentos. Os padrões do Open Mat valem para os exemplos das
+skills externas. `python3 -m tools.export_skill <nome> --out DIR` gera o
+pacote `<nome>.skill` de uma skill própria.
 
 - `kit-adaptation`: adaptar a arte de uma rash guard ou de um short e vendê-la
   na STORE da carreira.
+- GDScript e cenas usam `godot-gdscript`, `godot-nodes-scenes`,
+  `godot-signals-groups` ou `godot-resources` conforme o código tocado.
+  Física, clipes, câmera, materiais e som usam `godot-physics`,
+  `godot-animation`, `godot-3d-essentials`, `godot-shaders` e
+  `godot-audio` conforme o subsistema.
+- Menus e HUD usam `godot-ui-control` com `DESIGN.md`, `UiTokens`,
+  `UiKit` e `PadGlyphs`. Suítes e CI usam
+  `godot-gdscript-headless-testing` com os runners existentes.
+- Em trabalho novo no Blender, `blender-director` ajuda a escolher a
+  disciplina. Para ajustes de corpo e deformação, use `character-artist`
+  e `rigging`. Para geometria de arena, use `environment-artist`,
+  `scene-assembly` ou `prop-artist`. Para conferir um asset, use
+  `qa-review` e, quando precisar medir custo de malha, `asset-optimization`.
+- Há duas skills `godot-export`. Para gerar builds do jogo, leia
+  `.agents/skills/godot-export/SKILL.md`. Para exportar GLB do Blender,
+  leia a global em `~/.codex/skills/godot-export/SKILL.md`.

@@ -1243,8 +1243,8 @@ msgstr "Kimura da meia-guarda"
 msgid "Knee Slice -> Enter Half Guard"
 msgstr "Corte com o joelho → entre na meia-guarda"
 
-msgid "L1 + a face button attacks. Mount offers two finishes:"
-msgstr "L1 + um botão frontal ataca. Na montada, há duas finalizações:"
+msgid "Press R3 to attack. Hold L1 for the armbar from mount."
+msgstr "Aperte R3 para atacar. Na montada, segure L1 para a chave de braço."
 
 msgid "L1 R1 TABS      OPTIONS SAVE & EXIT"
 msgstr "L1 R1 ABAS      OPTIONS SALVAR E SAIR"
@@ -2140,8 +2140,8 @@ msgstr "Pegada simples na nuca"
 msgid "Single bout"
 msgstr "Luta única"
 
-msgid "Sit down and pull closed guard.\nRS ↓ pulls guard from every clinch."
-msgstr "Sente-se e puxe para a guarda fechada.\nUse RS ↓ em qualquer clinch."
+msgid "Sit down and pull closed guard."
+msgstr "Sente e puxe para a guarda fechada."
 
 msgid "Sit through and come out on top in side control."
 msgstr "Passe sentado por baixo e termine por cima no controle lateral."
@@ -3049,8 +3049,8 @@ msgstr "Apoie a mão, tire o quadril e levante."
 msgid "Leg locks"
 msgstr "Chaves de perna"
 
-msgid "On top in half guard, L1 attacks the legs. L1 + L2 opens a second page."
-msgstr "Por cima na meia-guarda, L1 ataca as pernas. L1 + L2 abre uma segunda página."
+msgid "From top half guard, use the indicated R3 command for each leg lock."
+msgstr "Por cima na meia-guarda, use o comando com R3 indicado para cada chave de perna."
 
 msgid "Toe hold"
 msgstr "Torção de pé (toe hold)"
@@ -3297,14 +3297,14 @@ msgstr "Você está sendo derrubado com facilidade: aperte R2 nas entradas do ve
 msgid "You need to block his transitions: time R2 in the window to stop passes and sweeps."
 msgstr "Bloqueie as transições dele: acerte o R2 na janela para parar passagens e raspagens."
 
-msgid "Go for more submissions: attack with L1 + X / △ / ○ / □ after stabilizing control."
-msgstr "Busque mais finalizações: ataque com L1 + X / △ / ○ / □ depois de estabilizar o controle."
+msgid "Go for more submissions: press R3 after stabilizing control."
+msgstr "Busque mais finalizações: aperte R3 depois de estabilizar o controle."
 
 msgid "You're getting gassed too easily: pace transitions to preserve your stamina cap."
 msgstr "Você está cansando rápido demais: dose as transições para preservar o limite de fôlego."
 
-msgid "I don't see any bad areas — keep the pressure on and look for L1 + X / △ / ○ / □."
-msgstr "Não vejo pontos fracos: mantenha a pressão e procure L1 + X / △ / ○ / □."
+msgid "Keep the pressure on and look for a submission with R3."
+msgstr "Mantenha a pressão e procure uma finalização com R3."
 
 msgid "Events showcase"
 msgstr "Vitrine de eventos"
@@ -3384,8 +3384,8 @@ msgstr "UFC BJJ — treino de defesa de finalização"
 msgid "UFC BJJ — championship title bout"
 msgstr "UFC BJJ — luta valendo cinturão"
 
-msgid "□ takes a collar tie, L2 + RS shoots a double leg and L1 + ✕ starts a submission. Squeeze R2 as Red attacks."
-msgstr "□ pega a nuca, L2 + RS entra no double leg e L1 + ✕ começa uma finalização. Aperte R2 quando o vermelho atacar."
+msgid "RS ↑ takes an over-under grip. Add L1 for a collar tie or L2 for a double leg. Press R3 to start a submission and R2 to defend."
+msgstr "RS ↑ pega o tronco. Segure L1 para pegar a nuca ou L2 para entrar no double leg. Aperte R3 para finalizar e R2 para defender."
 
 msgid "Pace explosive transitions: eroding your stamina cap makes submission defense harder."
 msgstr "Dose as transições explosivas: desgastar o limite de fôlego dificulta a defesa de finalizações."

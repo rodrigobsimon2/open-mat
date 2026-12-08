@@ -32,7 +32,7 @@ func _run() -> void:
 	_test_shared_grounding()
 	_test_north_south_roundtrip()
 	_test_keyboard_cannot_control_fighter()
-	_test_submission_face_buttons()
+	_test_submission_button()
 	_test_mount_submission_inputs()
 	_test_submission_entry_and_fatigue()
 	_test_submission_escape_at_zero_stamina()
@@ -440,42 +440,28 @@ func _test_keyboard_cannot_control_fighter() -> void:
 	_expect(_arena.stand_dist_m >= _arena.MIN_BODY_SEPARATION_M - 0.01, "approach cannot overlap bodies")
 
 
-func _test_submission_face_buttons() -> void:
-	var names: PackedStringArray = ["cross", "triangle", "circle", "square"]
-	var buttons: PackedInt32Array = [JOY_BUTTON_A, JOY_BUTTON_Y, JOY_BUTTON_B, JOY_BUTTON_X]
-	var slots: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth"]
-	for index: int in range(names.size()):
-		var action: String = "submission_" + names[index]
-		var event: InputEventJoypadButton = InputMap.action_get_events(action)[0] as InputEventJoypadButton
-		_expect(event.button_index == buttons[index], "%s maps to correct DualSense button" % action)
-		_set_test_action(action)
-		_expect(ArenaControls.submission_slot(_arena) == "", "face button alone cannot start submission")
-		_set_test_action(action, false)
-		_set_test_action("grapple_major_mod")
-		_set_test_action(action)
-		_expect(ArenaControls.submission_slot(_arena) == slots[index], "%s selects independent submission slot" % action)
-		_expect(ArenaControls.submission_slot(_arena) == "", "holding face button cannot repeat submission")
-		_set_test_action(action, false)
-		_set_test_action("grapple_major_mod", false)
-	_expect(not InputMap.has_action("grapple_submission"), "R3 submission binding removed")
+func _test_submission_button() -> void:
+	var event: InputEventJoypadButton = InputMap.action_get_events("grapple_submission")[0] as InputEventJoypadButton
+	_expect(event.button_index == JOY_BUTTON_RIGHT_STICK, "submission is bound to the DualSense R3 click")
 
 
 func _test_mount_submission_inputs() -> void:
-	var actions: PackedStringArray = ["submission_cross", "submission_triangle"]
 	var targets: PackedStringArray = ["SUBMIT_KATAGATAME_MOUNT", "SUBMIT_ARMBAR_MOUNT"]
-	for index: int in range(actions.size()):
+	for index: int in range(targets.size()):
 		_reset_position("GROUND_MOUNT")
-		_set_test_action("grapple_major_mod")
-		_set_test_action(actions[index])
+		_set_test_action("grapple_major_mod", index == 1)
+		_set_test_action("grapple_submission")
 		ArenaControls.poll(_arena, 1.0 / 60.0)
-		_expect(_arena.pending_state == targets[index], "L1 + face button starts intended mount submission")
-		_expect(_arena.submission_minigame.active, "face-button submission initializes minigame")
-		_set_test_action(actions[index], false)
-		_set_test_action("grapple_major_mod", false)
+		_expect(_arena.pending_state == targets[index], "R3 and L1 + R3 choose the intended mount hold")
+		_expect(_arena.submission_minigame.active, "clicking R3 initializes the minigame")
+		_expect(_arena.submission_cue.playing, "a submission starts its dedicated audio voice")
+		_set_test_action("grapple_submission", false)
+		ArenaControls.poll(_arena, 1.0 / 60.0)
+	_set_test_action("grapple_major_mod", false)
 	_reset_position("GROUND_MOUNT")
 	ArenaHud.refresh(_arena)
-	_expect("L1 + ✕" in ArenaStatusText.moves(_arena), "HUD shows primary submission chord")
-	_expect("L1 + △" in ArenaStatusText.moves(_arena), "HUD shows alternate submission chord")
+	_expect("[R3]" in ArenaStatusText.moves(_arena), "HUD shows primary submission action")
+	_expect("[L1 + R3]" in ArenaStatusText.moves(_arena), "HUD shows alternate submission action")
 
 
 func _set_test_action(action: String, pressed: bool = true) -> void:
@@ -484,8 +470,6 @@ func _set_test_action(action: String, pressed: bool = true) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
-	if not pressed:
-		ArenaControls.submission_slot(_arena)
 
 
 func _enter_submission_hold() -> void:
@@ -669,18 +653,14 @@ func _test_practice_controls() -> void:
 	coach._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
 	coach._unhandled_input(_pad(JOY_BUTTON_A))
 	_expect(not coach.list_open and not coach.get_tree().paused and coach.lesson == PracticeCoach.GRIP, "✕ starts the chosen lesson")
-	_set_test_action("submission_square")
-	ArenaControls.poll(_arena, 0.016)
-	_expect(_arena.pending_state == "CLINCH_L_SCT", "square starts grip without a modifier")
-	_set_test_action("submission_square", false)
+	_set_test_action("grapple_major_mod")
+	ArenaControls.flick_move(_arena, Vector2.UP)
+	_expect(_arena.pending_state == "CLINCH_L_SCT", "L1 + RS ↑ starts the collar tie")
+	_set_test_action("grapple_major_mod", false)
 	_arena._enter_idle_state("CLINCH_L_SCT")
 	coach._physics_process(0.016)
 	_expect(coach.complete, "coach recognizes completed grip")
 	coach.select(PracticeCoach.SHOT)
-	_set_test_action("submission_triangle")
-	ArenaControls.poll(_arena, 0.016)
-	_set_test_action("submission_triangle", false)
-	_expect(not _arena.is_transitioning, "△ alone no longer shoots")
 	_arena._trigger_action("takedown")
 	_expect(not _arena.is_transitioning, "the lesson starts out of range: the shot waits for the step in")
 	PracticeDrills.set_distance(_arena, 1.67 - _arena._fighter_distance_m() + StandingEntry.DEFENDER_IDLE_GAP_M)
@@ -693,9 +673,9 @@ func _test_practice_controls() -> void:
 	coach._physics_process(0.016)
 	_expect(coach.complete, "double leg lands and completes drill")
 	coach.select(PracticeCoach.EXIT)
-	_set_test_action("submission_circle")
+	_set_test_action("grapple_escape")
 	ArenaControls.poll(_arena, 0.016)
-	_set_test_action("submission_circle", false)
+	_set_test_action("grapple_escape", false)
 	_expect(_arena.pending_state == "NEUTRAL", "circle breaks collar tie")
 	coach.select(PracticeCoach.BLOCK)
 	coach._physics_process(2.1)
@@ -708,16 +688,10 @@ func _test_practice_controls() -> void:
 	_expect(coach.complete, "timed defense completes drill")
 	coach.select(PracticeCoach.SUBMIT)
 	_expect(_arena.state_machine.current_state == "GROUND_SIDECTRL" and not coach.complete, "submission lesson resets to side control")
-	_set_test_action("submission_cross")
+	_set_test_action("grapple_submission")
 	ArenaControls.poll(_arena, 0.016)
-	_set_test_action("submission_cross", false)
-	_expect(not _arena.is_transitioning, "✕ alone does nothing: submissions are always L1 + face")
-	_set_test_action("grapple_major_mod")
-	_set_test_action("submission_cross")
-	ArenaControls.poll(_arena, 0.016)
-	_set_test_action("submission_cross", false)
-	_set_test_action("grapple_major_mod", false)
-	_expect(_arena.pending_state == "SUBMIT_KIMURA_SIDE", "L1 + ✕ attacks from side control")
+	_set_test_action("grapple_submission", false)
+	_expect(_arena.pending_state == "SUBMIT_KIMURA_SIDE", "R3 attacks from side control")
 	_test_advanced_lessons(coach)
 	coach.free()
 
@@ -799,8 +773,8 @@ func _test_defense_lessons(coach: PracticeCoach) -> void:
 	_expect(_arena.pending_slot == TransitionDefense.REVERSAL_SLOT, "R2 + RS reverses Red's move")
 	_finish_move(coach)
 	_expect(coach.complete and _arena.blue_track == "A", "the reversal completes the lesson with Blue on top")
-	_expect(PracticeLessons.keys_for(PracticeLessons.TABLE[PracticeCoach.LEG_LOCKS], {"slot": "sub_page2"}) == "L1 + L2 + ✕", "the leg lock lesson shows the second page")
-	_expect(PracticeLessons.keys_for(PracticeLessons.TABLE[PracticeCoach.STAND_UP], {"slot": "escape"}) == "○", "standing up from underneath is ○")
+	_expect(PracticeLessons.keys_for(PracticeLessons.TABLE[PracticeCoach.LEG_LOCKS], {"slot": "sub_page2"}) == "RS → + R3", "the leg lock lesson shows the side-stick click")
+	_expect(PracticeLessons.keys_for(PracticeLessons.TABLE[PracticeCoach.STAND_UP], {"slot": "escape"}) == "L3 / ○", "standing up shows L3 and the Open Mat release shortcut")
 
 
 func _flick(direction: Vector2, action: String = "") -> void:
@@ -808,7 +782,7 @@ func _flick(direction: Vector2, action: String = "") -> void:
 	if action != "":
 		_set_test_action(action)
 	_arena.stick_gesture.armed = true
-	ArenaControls.flick_move(_arena, direction, _arena.state_machine.current_state == "NEUTRAL")
+	ArenaControls.flick_move(_arena, direction)
 	if action != "":
 		_set_test_action(action, false)
 
@@ -817,11 +791,10 @@ func _test_lesson_inputs(coach: PracticeCoach) -> void:
 	## Regressions (operator 03/12/2026): the three lessons whose gesture was
 	## read as another move, played through the stick instead of the slot.
 	for case: Array in [
-		# Commands of the original (06/12/2026, 8 directions): HT203 = 1006,
-		# HG203 = 1015, the curated back take from mount on the first free axis.
-		[PracticeCoach.TURTLE_BACK, "GROUND_BACKMOUNTNORMAL", "the turtle lesson takes the back, not the crucifix", "RS ↘", Vector2(0.7, 0.7), ""],
-		[PracticeCoach.MOUNT, "GROUND_MOUNT", "side control goes to full mount, not the S-mount", "L1 + RS ↗", Vector2(0.7, -0.7), "grapple_major_mod"],
-		[PracticeCoach.MOUNT_TO_BACK, "GROUND_BACKMOUNTNORMAL", "mount goes to the back, not to side control", "RS →", Vector2.RIGHT, ""],
+		# These are major transitions on the Amateur layout.
+		[PracticeCoach.TURTLE_BACK, "GROUND_BACKMOUNTNORMAL", "the turtle lesson takes the back, not the crucifix", "RS ↓", Vector2.DOWN, ""],
+		[PracticeCoach.MOUNT, "GROUND_MOUNT", "side control goes to full mount, not the S-mount", "RS ↓", Vector2.DOWN, ""],
+		[PracticeCoach.MOUNT_TO_BACK, "GROUND_BACKMOUNTNORMAL", "mount goes to the back, not to side control", "RS ↓", Vector2.DOWN, ""],
 	]:
 		coach.select(case[0])
 		var entry: Dictionary = PracticeLessons.TABLE[case[0]]
@@ -878,7 +851,7 @@ func _test_advanced_lessons(coach: PracticeCoach) -> void:
 	_arena._trigger_action("sub")
 	coach._physics_process(0.016)
 	_expect(not coach.complete and coach.choose_step == 0, "the wrong finish does not count")
-	_expect("triangle.svg" in coach.status.text, "the hint names the input from the control scheme: %s" % coach.status.text)
+	_expect("l1.svg" in coach.status.text and "r3.svg" in coach.status.text, "the hint names the input from the control scheme: %s" % coach.status.text)
 	coach._physics_process(1.7)
 	_expect(_arena.state_machine.current_state == "GROUND_MOUNT", "a wrong pick resets to mount")
 	for slot: String in ["sub_alt", "sub"]:
