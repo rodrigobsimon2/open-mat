@@ -43,8 +43,9 @@ const BOARD_Z: float = -15.95
 const BOARD_GAP_X: Vector2 = Vector2(-7.5, -2.5)  # warm-up entrance stays open
 const LED_SIZE: Vector2 = Vector2(12.0, 3.4)
 const LED_CENTER: Vector3 = Vector3(0.0, 6.0, -20.2)
-const PODIUM_CENTER: Vector3 = Vector3(-21.5, 0.0, -18.6)
-const BACKDROP_SIZE: Vector2 = Vector2(6.4, 2.8)
+## Awards on the front floor strip beside the stands, facing the mats (clear
+## of mat-edge banners; operator, 09/12/2026).
+const PODIUM_SPOT: Vector3 = Vector3(-19.5, 0.0, 7.5)
 const SUBTITLE: String = "INTERNATIONAL BRAZILIAN JIU-JITSU FEDERATION"
 
 static var _sign_font: Font = null
@@ -55,7 +56,7 @@ static func build(root: Node3D, event_title: String, event_art: String = "") -> 
 	_build_posters(root, event_art)
 	_build_led_wall(root, event_title)
 	_build_boards(root, event_title)
-	_build_podium(root, event_title)
+	_build_podium(root)
 	_build_exits(root)
 
 
@@ -334,35 +335,9 @@ static func _build_boards(root: Node3D, event_title: String) -> void:
 		_face(holder, BOARD_SIZE, index % 3, event_title)
 
 
-static func _build_podium(root: Node3D, event_title: String) -> void:
+static func _build_podium(root: Node3D) -> void:
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	var holder: Node3D = _holder(root, "Podio", PODIUM_CENTER + Vector3(0.0, floor_y, 0.0), 0.0)
-	var model: String = "ibjjf-open" if "OPEN" in event_title.to_upper() else "ibjjf-world"
-	TripoVenueModel.place(holder, "podiums/" + model, Transform3D.IDENTITY, Vector3(3.75, 0.62, 1.0), -PI / 2.0)
-	_build_backdrop(holder)
-
-
-static func _build_backdrop(holder: Node3D) -> void:
-	## Step-and-repeat: white wall with the federation mark in a staggered grid.
-	var center: Vector3 = Vector3(0.0, BACKDROP_SIZE.y * 0.5, -1.2)
-	IbjjfPavilion.box(
-		holder,
-		"Painel",
-		center,
-		Vector3(BACKDROP_SIZE.x, BACKDROP_SIZE.y, 0.06),
-		IbjjfPavilion.material(WHITE, 0.8)
-	)
-	var texture: Texture2D = IbjjfMatPrint.color_mark(IbjjfMatPrint.IBJJF_PATH)
-	if texture == null:
-		return
-	var first: MeshInstance3D = _logo(holder, texture, Vector2(0.62, 0.62), center)
-	var placements: Array[Transform3D] = []
-	for row: int in range(3):
-		for column: int in range(6):
-			var x: float = (column - 2.5) * 1.02 + (0.25 if row % 2 else -0.25)
-			placements.append(Transform3D(Basis(), center + Vector3(x, (row - 1.0) * 0.86, 0.04)))
-	IbjjfPavilion.multi(holder, "Marcas", first.mesh, placements)
-	first.free()
+	AwardsPodium.place(root, Transform3D(Basis(Vector3.UP, PI), PODIUM_SPOT + Vector3(0.0, floor_y, 0.0)))
 
 
 static func exit_spots() -> Array:

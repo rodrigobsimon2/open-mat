@@ -4309,3 +4309,9 @@ msgstr "Entrar e fechar finalizações (chaves de braço, estrangulamentos, chav
 
 msgid "Defending holds: the escaping side of the submission chase and resisting chains of attacks."
 msgstr "Defender finalizações: o lado de quem foge na disputa e a resistência a ataques encadeados."
+
+msgid "✕  STEP ON THE MAT"
+msgstr "✕  SUBIR NO TATAME"
+
+msgid "✕  GO TO THE PODIUM"
+msgstr "✕  SUBIR NO PÓDIO"

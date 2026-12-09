@@ -3,6 +3,10 @@ extends RefCounted
 ## Stage, technical positions and the broadcast lighting package of the Worlds.
 
 const BLACK: Color = Color("#16151a")
+## Walkout runway on z (stadium space): from the arena floor at the stage gap
+## (y -0.5) up to the deck edge (y -0.05), so athletes walk it (09/12/2026).
+const RAMP_Z: Vector2 = Vector2(-33.0, -22.0)
+const RAMP_TOP_Y: float = 0.08
 const LED: String = "res://assets/venues/adcc/worlds_led.svg"
 ## White silhouette of the ADCC mark: the red art disappears on the red LED walls.
 const WHITE_MARK: String = "res://assets/venues/adcc/adcc_white.png"
@@ -68,19 +72,22 @@ static func _stage(root: Node3D, black: Material, screen: Material) -> void:
 
 static func _walkout(root: Node3D, black: Material, red: Material) -> void:
 	var ramp: Node3D = AdccArenaVenue.section(root, "Walkout_Ramp")
-	ramp.position = Vector3(0, 0.10, -27.5)
-	ramp.rotation.x = atan2(0.46, 11)
-	IbjjfPavilion.box(
+	var length: float = RAMP_Z.y - RAMP_Z.x
+	ramp.position = Vector3(0, -0.275 - RAMP_TOP_Y, (RAMP_Z.x + RAMP_Z.y) * 0.5)
+	ramp.rotation.x = -atan2(0.45, length)
+	var runway: MeshInstance3D = IbjjfPavilion.box(
 		ramp,
 		"Runway",
 		Vector3.ZERO,
-		Vector3(3.2, 0.16, 11.04),
+		Vector3(3.2, 0.16, length + 0.04),
 		IbjjfPavilion.material(Color("#a51f33"), 0.5)
 	)
+	runway.set_meta(&"walk_over", true)
 	for side: float in [-1.0, 1.0]:
-		IbjjfPavilion.box(
-			ramp, "EdgeLight", Vector3(side * 1.53, 0.095, 0), Vector3(0.065, 0.04, 11), red
+		var strip: MeshInstance3D = IbjjfPavilion.box(
+			ramp, "EdgeLight", Vector3(side * 1.53, 0.095, 0), Vector3(0.065, 0.04, length), red
 		)
+		strip.set_meta(&"walk_over", true)  # a 4 cm strip, stepped over
 		for z: int in range(-5, 6, 2):
 			IbjjfPavilion.box(
 				ramp, "Footlight", Vector3(side * 1.82, 0, z), Vector3(0.25, 0.25, 0.32), black

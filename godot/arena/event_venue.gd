@@ -8,6 +8,12 @@ static func install(parent: Node3D, rules: BoutRules) -> Node3D:
 	var venue: Node3D = _build(parent, rules)
 	if venue != null:
 		install_broadcast_lights(venue, rules.venue)
+		for node: Node in venue.find_children("*", "Node3D", true, false):
+			if node.is_in_group(AwardsPodium.GROUP):
+				AwardsPodium.dress(node as Node3D, rules)
+		var way: VenueWalkway = VenueWalkway.for_rules(rules)
+		if way != null:
+			WarmupArea.build(venue, way)
 	FullQualityLook.apply(parent)  # M4 picture on every arena (06/12/2026)
 	return venue
 

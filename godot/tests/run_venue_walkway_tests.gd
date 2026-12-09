@@ -1,0 +1,193 @@
+extends SceneTree
+## Walkable career venues (VenueWalkway, operator 09/12/2026): every area is
+## clear of props, the warm-up area reaches the mat in play and the front of
+## the awards podium, and no step on the way is higher than a stair.
+
+const RULESETS: Array[String] = ["ibjjf_open", "ufc_bjj_opens", "adcc_open", "adcc_worlds"]
+## Props lower than this above the floor (prints, tape, mat seams) are walked over.
+const LOW_M: float = 0.06
+const HEAD_M: float = 2.0
+const CELL_M: float = 0.2
+const STEP_M: float = 0.3
+## Walked over or through: meshes tagged walk_over (the runway and its
+## light strip) and the visible light beams.
+const WALK_OVER_META: StringName = &"walk_over"
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_test_step_slides_along_edges()
+	_test_bowl_has_no_walkway()
+	for id: String in RULESETS:
+		await _test_venue(id)
+	await _test_walk_in_to_the_mat()
+	print("Godot venue walkway tests: %d passed, %d failed" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failed += 1
+	push_error("FAIL: " + message)
+
+
+func _test_step_slides_along_edges() -> void:
+	var way: VenueWalkway = VenueWalkway.new()
+	way.add_area("a", Vector2(0, 0), Vector2(4, 1))
+	_expect(way.step(Vector2(1, 0.5), Vector2(1.2, 0.6)) == Vector2(1.2, 0.6), "free step inside")
+	_expect(way.step(Vector2(1, 0.5), Vector2(1.2, 1.4)) == Vector2(1.2, 0.5), "slides along the edge")
+	way.add_level(Vector2(0, 0), Vector2(4, 1), 0.0, 1.0)
+	_expect(absf(way.floor_y(Vector2(2, 0.25)) - 0.25) < 0.001, "ramp height interpolates on z")
+
+
+func _test_bowl_has_no_walkway() -> void:
+	_expect(VenueWalkway.for_rules(BoutRules.named("ufc_bjj")) == null, "the UFC BJJ bowl is not walkable (operator 09/12/2026)")
+
+
+func _test_venue(id: String) -> void:
+	var rules: BoutRules = BoutRules.named(id)
+	var holder: Node3D = Node3D.new()
+	root.add_child(holder)
+	var venue: Node3D = EventVenue.install(holder, rules)
+	await process_frame
+	var way: VenueWalkway = VenueWalkway.for_rules(rules)
+	_expect(way != null, "%s has a walkway" % id)
+	if way == null:
+		holder.queue_free()
+		return
+	for label: String in way.areas:
+		var hits: PackedStringArray = _intrusions(venue, way, way.areas[label] as Rect2)
+		_expect(hits.is_empty(), "%s area %s is clear: %s" % [id, label, hits])
+	_expect(way.contains(way.warmup_start), "%s walk-in starts inside the warm-up area" % id)
+	var reach: Dictionary = _reachable(way, way.warmup_start)
+	_expect(reach.has(_cell(Vector2.ZERO)), "%s warm-up reaches the mat in play" % id)
+	_expect(reach.has(_cell(way.podium_mark)), "%s warm-up reaches the podium front %s" % [id, way.podium_mark])
+	_expect(_podium_mark_faces_podium(venue, way), "%s podium mark stands in front of the podium" % id)
+	holder.queue_free()
+	await process_frame
+
+
+func _intrusions(venue: Node3D, way: VenueWalkway, area: Rect2) -> PackedStringArray:
+	var hits: PackedStringArray = []
+	for item: Node in venue.find_children("*", "GeometryInstance3D", true, false):
+		var geometry: GeometryInstance3D = item as GeometryInstance3D
+		if not geometry.is_visible_in_tree() or geometry.get_meta(WALK_OVER_META, false) or String(geometry.name).ends_with("Beam"):
+			continue
+		for box: AABB in _pieces(geometry):
+			var world: AABB = geometry.global_transform * box
+			if _fenced(way, world):
+				continue
+			var flat: Rect2 = Rect2(Vector2(world.position.x, world.position.z), Vector2(world.size.x, world.size.z))
+			if not flat.intersects(area):
+				continue
+			var ground: float = way.floor_y(flat.intersection(area).get_center())
+			if world.end.y > ground + LOW_M and world.position.y < ground + HEAD_M:
+				hits.append("%s@%s" % [geometry.name, flat.intersection(area).get_center()])
+				break
+	return hits
+
+
+func _pieces(geometry: GeometryInstance3D) -> Array[AABB]:
+	# Headless MultiMeshes report an empty AABB: test each instance instead.
+	var multi: MultiMeshInstance3D = geometry as MultiMeshInstance3D
+	if multi == null:
+		return [geometry.get_aabb()] if geometry.get_aabb().size != Vector3.ZERO else []
+	var boxes: Array[AABB] = []
+	if multi.multimesh == null or multi.multimesh.mesh == null:
+		return boxes
+	var shape: AABB = multi.multimesh.mesh.get_aabb()
+	for placement: Transform3D in multi.get_meta(IbjjfPavilion.PLACEMENTS_META, []):
+		boxes.append(placement * shape)
+	return boxes
+
+
+static func _cell(point: Vector2) -> Vector2i:
+	return Vector2i(roundi(point.x / CELL_M), roundi(point.y / CELL_M))
+
+
+func _reachable(way: VenueWalkway, start: Vector2) -> Dictionary:
+	## Grid flood fill over the walkable union; a step higher than STEP_M blocks.
+	var seen: Dictionary = {_cell(start): true}
+	var queue: Array[Vector2i] = [_cell(start)]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_back()
+		var here: Vector2 = Vector2(cell) * CELL_M
+		for offset: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next: Vector2i = cell + offset
+			var there: Vector2 = Vector2(next) * CELL_M
+			if seen.has(next) or not way.contains(there):
+				continue
+			if absf(way.floor_y(there) - way.floor_y(here)) > STEP_M:
+				continue
+			seen[next] = true
+			queue.append(next)
+	return seen
+
+
+func _podium_mark_faces_podium(venue: Node3D, way: VenueWalkway) -> bool:
+	for node: Node in venue.find_children("*", "Node3D", true, false):
+		if not node.is_in_group(AwardsPodium.GROUP):
+			continue
+		var podium: Node3D = node as Node3D
+		var local: Vector3 = podium.to_local(Vector3(way.podium_mark.x, podium.global_position.y, way.podium_mark.y))
+		return local.z > AwardsPodium.SIZE.z * 0.5 and local.z < AwardsPodium.SIZE.z * 0.5 + 1.5 and absf(local.x) < 1.0
+	return false
+
+
+func _press(stroll: VenueStroll, action: StringName) -> void:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = JOY_BUTTON_A if action == &"ui_accept" else JOY_BUTTON_B
+	event.pressed = true
+	stroll._unhandled_input(event)
+
+
+func _test_walk_in_to_the_mat() -> void:
+	## Career intro in the IBJJF hall: he starts in the warm-up area, LS walks
+	## him, the walkway holds him in, ✕ only works in his corner's ring.
+	var arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate() as GrapplingArena
+	arena.ruleset = "ibjjf_open"
+	arena.play_pre_fight_intro = true
+	root.add_child(arena)
+	await process_frame
+	var stroll: VenueStroll = arena.get_node_or_null("VenueStroll") as VenueStroll
+	_expect(arena.intro.phase == BoutIntro.Phase.WALK_IN and stroll != null, "the IBJJF bout opens with the walk-in")
+	if stroll == null:
+		arena.queue_free()
+		return
+	_expect(not arena.fighter_a.visible and stroll.rig.visible, "a walking rig stands in for the waiting blue fighter")
+	_expect(stroll.way.areas[VenueWalkway.WARMUP].has_point(stroll.ground_point()), "he starts in the warm-up area")
+	_expect(stroll.camera.current, "the follow camera frames the walk")
+	var start: Vector2 = stroll.ground_point()
+	for frame: int in range(60):
+		stroll.walk(Vector2(0, -1), 1.0 / 60.0)
+	var walked: float = stroll.ground_point().distance_to(start)
+	_expect(walked > 1.0 and walked < 1.8, "full LS walks about the cycle speed in a second: %.2f m" % walked)
+	for frame: int in range(1200):
+		stroll.walk(Vector2(0, 1), 1.0 / 60.0)
+	_expect(stroll.way.contains(stroll.ground_point()), "the walkway holds him inside: %s" % stroll.ground_point())
+	var floor: float = stroll.way.floor_y(stroll.ground_point())
+	_expect(stroll.rig.global_position.y > floor - 0.1 and stroll.rig.global_position.y < floor + 0.15, "his feet stand on the floor (rig y %.3f, floor %.3f)" % [stroll.rig.global_position.y, floor])
+	_press(stroll, &"ui_accept")
+	_expect(arena.intro.phase == BoutIntro.Phase.WALK_IN, "✕ away from the ring does nothing")
+	stroll.place(stroll.target, Vector2(1, 0))
+	_press(stroll, &"ui_accept")
+	_expect(arena.intro.phase == BoutIntro.Phase.RED_CORNER and arena.fighter_a.visible, "✕ in his corner hands over to the presentation")
+	arena.queue_free()
+	await process_frame
+
+
+static func _fenced(way: VenueWalkway, world: AABB) -> bool:
+	## Warm-up furniture is fine where the walkway blocks its floor.
+	var flat: Rect2 = Rect2(Vector2(world.position.x, world.position.z), Vector2(world.size.x, world.size.z))
+	for rect: Rect2 in way.blocked:
+		if rect.grow(0.05).encloses(flat):
+			return true
+	return false

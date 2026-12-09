@@ -73,7 +73,7 @@ func finish() -> CareerHub:
 	var summary: CareerResults.Summary = session.record_bout(
 		bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded), arena.bout_stats
 	)
-	var podium: String = TripoVenueModel.podium_id(arena.event_rules())
+	var podium: String = AwardsPodium.skin(arena.event_rules())
 	if summary.event_over and summary.placement > 0 and not podium.is_empty():
 		CareerPodiumCeremony.start(arena, session, podium)
 		return null

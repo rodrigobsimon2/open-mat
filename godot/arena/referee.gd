@@ -59,6 +59,7 @@ const START_WALK_M: float = 0.5
 const WALK_BLEND_SEC: float = 0.3
 
 var rig: FighterRig
+var _mat_contact: MatContact
 var phase: Phase = Phase.START
 var arena: GrapplingArena
 var target: Vector2 = Vector2(START_POSITION.x, START_POSITION.z)
@@ -100,6 +101,7 @@ func _ready() -> void:
 	if not _dress_tripo() and RefereeOutfit.dress_uniform(rig) == 0:
 		if CafCharacter.dress(rig, CHARACTER, {"shirt": OFFICIAL_BLACK, "trunks": OFFICIAL_BLACK, "trousers": OFFICIAL_BLACK, "socks": OFFICIAL_BLACK}) == 0:
 			RefereeOutfit.apply(rig)
+	_mat_contact = MatContact.new(rig)
 	CameraFade.apply(rig)  # he melts away when he ends up right in front of the camera
 	ExtraMotion.install(rig, LIBRARY_PATH)
 	walk = DirectionalWalk.new(rig, [IDLE_CLIP, WATCH_CLIP], WALK_CLIP_FORMAT, WALK_CYCLE_SEC)
@@ -148,6 +150,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		_face_fighters(delta)
 	rig.advance_pose(delta)
+	# The official follows the original clips. Correct the shoe contact on
+	# their fitted skin without feeding a fight ragdoll into the referee.
+	var lift: float = rig.position.y + _mat_contact.lift()
+	rig.position.y = lerpf(rig.position.y, clampf(lift, -0.12, 0.12), 1.0 - exp(-delta * 22.0))
 	# Touching is the gesture itself during the stoppage, and a
 	# push during JA400 slid him without a step (operator 28/11/2026).
 	if phase == Phase.FOLLOW or phase == Phase.STAND:

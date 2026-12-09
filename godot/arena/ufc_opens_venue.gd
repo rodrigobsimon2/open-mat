@@ -53,7 +53,7 @@ static func build(event_title: String) -> Node3D:
 	_build_lines(root)
 	_build_numbers(root)
 	UfcOpensProps.build(root, event_title)
-	TripoVenueModel.place(root, "podiums/ufc-bjj-open", Transform3D(Basis(Vector3.UP, PI), Vector3(24, -MAT_THICKNESS_M, 5)), Vector3(3.6, 0.64, 1.0), -PI / 2.0)
+	AwardsPodium.place(root, Transform3D(Basis(), Vector3(0, -MAT_THICKNESS_M, 10.5)))
 	UfcOpensStands.build(root)
 	UfcOpensLighting.build(root)
 	return root

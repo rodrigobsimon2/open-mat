@@ -2,18 +2,24 @@ class_name CareerPodiumCeremony
 extends Node3D
 ## A medal presentation between the recorded tournament result and its summary.
 
-const PODIUM_SIZE: Vector3 = Vector3(4.5, 0.70, 1.20)
 const MEDAL_ORDER: Array[int] = [2, 1, 3]
+## Two IBJJF bronze medallists share the third step side by side.
+const SHARED_STEP_GAP_M: float = 0.62
 const DURATION_SECONDS: float = 7.0
 const PODIUM_CHEER: String = "JB150_00_A"
 
 var session: CareerSession
 var event_title: String
-var model_id: String
+## Podium texture of the event (AwardsPodium.skin).
+var skin: String
 var official_arena: GrapplingArena
 var athletes: Array[FighterRig] = []
+var _stage: Node3D
 var _elapsed: float = 0.0
 var _finished: bool = false
+## False while he walks from the mat to the podium (VenueStroll).
+var _presenting: bool = false
+var _podium: Node3D
 
 
 static func start(arena: GrapplingArena, career: CareerSession, asset: String) -> void:
@@ -21,91 +27,95 @@ static func start(arena: GrapplingArena, career: CareerSession, asset: String) -
 	ceremony.name = "CareerPodiumCeremony"
 	ceremony.session = career
 	ceremony.event_title = arena.event_rules().event_title
-	ceremony.model_id = asset
+	ceremony.skin = asset
 	ceremony.official_arena = arena
 	var tree: SceneTree = arena.get_tree()
 	tree.paused = false
 	arena.get_parent().remove_child(arena)
 	tree.root.add_child(ceremony)
 	tree.current_scene = ceremony
-	arena.queue_free()
 
 
 func _ready() -> void:
-	var podium: Node3D = TripoVenueModel.place(
-		self, "podiums/" + model_id, Transform3D.IDENTITY, PODIUM_SIZE, -PI / 2.0
+	# Keep the award podium, crowd and lights in their actual venue.
+	official_arena.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(official_arena)
+	official_arena.fighter_a.hide()
+	official_arena.fighter_b.hide()
+	for node: Node in official_arena.find_children("*", "CanvasLayer", true, false):
+		(node as CanvasLayer).hide()
+	var podium: Node3D
+	for node: Node in get_tree().get_nodes_in_group(AwardsPodium.GROUP):
+		if official_arena.is_ancestor_of(node):
+			podium = node as Node3D
+			break
+	if podium == null:
+		push_error("Missing awards podium for " + skin)
+		_finish.call_deferred()
+		return
+	_podium = podium
+	if not _walk_to_podium():
+		_present()
+
+
+func _walk_to_podium() -> bool:
+	## From the mat in play to the front of the podium (operator, 09/12/2026);
+	## ✕ in the ring or ○ starts the presentation.
+	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
+	if way == null:
+		return false
+	var walker: FighterRig = FighterRig.new()
+	walker.name = "PodiumWalker"
+	add_child(walker)
+	ArenaSetup.dress_like_blue(official_arena, walker)
+	var facing: Vector2 = way.podium_mark.normalized()
+	var stroll: VenueStroll = VenueStroll.create(
+		self, walker, way, Vector2.ZERO, facing, way.podium_mark, "✕  GO TO THE PODIUM"
 	)
-	var background: Color = Color("#152030")
-	var environment: WorldEnvironment = WorldEnvironment.new()
-	environment.environment = Environment.new()
-	environment.environment.background_mode = Environment.BG_COLOR
-	environment.environment.background_color = background
-	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color.WHITE
-	environment.environment.ambient_light_energy = 0.65
-	add_child(environment)
-	IbjjfPavilion.box(self, "AwardsFloor", Vector3(0, -0.06, 0), Vector3(26, 0.12, 26), IbjjfPavilion.material(background, 0.85))
-	var key: DirectionalLight3D = DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-38, -25, 0)
-	key.light_energy = 1.25
-	key.shadow_enabled = true
-	add_child(key)
+	var present: Callable = func() -> void:
+		walker.queue_free()
+		stroll.queue_free()
+		_present()
+	stroll.arrived.connect(present, CONNECT_ONE_SHOT)
+	stroll.skipped.connect(present, CONNECT_ONE_SHOT)
+	return true
+
+
+func _present() -> void:
+	_presenting = true
+	var podium: Node3D = _podium
+	_stage = Node3D.new()
+	add_child(_stage)
+	_stage.global_transform = podium.global_transform
 	var camera: Camera3D = Camera3D.new()
-	camera.fov = 40
-	add_child(camera)
-	camera.position = Vector3(0, 1.85, 6.5)
-	camera.look_at(Vector3(0, 1.25, 0))
+	camera.fov = 42.0
+	_stage.add_child(camera)
+	camera.position = Vector3(0.15, 1.67, 4.9)
+	camera.look_at(_stage.to_global(Vector3(0, 1.40, 0)))
 	camera.make_current()
-	var placements: Dictionary = _medalists()
+	var key: SpotLight3D = SpotLight3D.new()
+	_stage.add_child(key)
+	key.position = Vector3(0, 3.25, 3.2)
+	key.look_at(_stage.to_global(Vector3(0, 1.25, 0)))
+	key.spot_range = 9.0
+	key.spot_angle = 43.0
+	key.light_energy = 1.25
+	var placements: Dictionary = session.cup.podium_entrants()
 	for slot: int in range(MEDAL_ORDER.size()):
-		var place: int = MEDAL_ORDER[slot]
-		if placements.has(place):
-			var x: float = (slot - 1) * PODIUM_SIZE.x / 3.15
-			_add_athlete(int(placements[place]), Vector3(x, _step_height(podium, x), 0))
-	official_arena = null
+		var group: Array = placements.get(MEDAL_ORDER[slot], [])
+		var x: float = (slot - 1) * AwardsPodium.SIZE.x / 3.0
+		for index: int in range(group.size()):
+			var spot: float = x + (index - (group.size() - 1) * 0.5) * SHARED_STEP_GAP_M
+			_add_athlete(int(group[index]), Vector3(spot, AwardsPodium.step_height(podium, spot), 0))
 	_add_caption()
-
-
-func _medalists() -> Dictionary:
-	var cup: CareerTournament = session.cup
-	var medalists: Dictionary = {}
-	if cup != null and cup.rounds.size() >= 2:
-		var final_result: PackedInt32Array = cup.rounds[-1]
-		var finalists: PackedInt32Array = cup.rounds[-2]
-		if final_result.size() == 1 and finalists.size() == 2:
-			medalists[1] = final_result[0]
-			medalists[2] = finalists[0] if finalists[1] == final_result[0] else finalists[1]
-	medalists[session.last_summary.placement] = 0
-	return medalists
-
-
-func _step_height(podium: Node3D, x: float) -> float:
-	# Use the imported walking surface under the center of each step.
-	var highest: float = 0.0
-	for item: Node in podium.find_children("*", "MeshInstance3D", true, false):
-		var mesh: MeshInstance3D = item as MeshInstance3D
-		var inverse: Transform3D = mesh.global_transform.affine_inverse()
-		var from: Vector3 = inverse * Vector3(x, 2, 0)
-		var to: Vector3 = inverse * Vector3(x, -1, 0)
-		for surface: int in range(mesh.mesh.get_surface_count()):
-			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
-			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-			for index: int in range(0, indices.size(), 3):
-				var hit: Variant = Geometry3D.segment_intersects_triangle(
-					from, to, vertices[indices[index]], vertices[indices[index + 1]], vertices[indices[index + 2]]
-				)
-				if hit != null:
-					highest = maxf(highest, (mesh.global_transform * (hit as Vector3)).y)
-	return highest
 
 
 func _add_athlete(entrant: int, on_step: Vector3) -> void:
 	var player: bool = entrant == 0
 	var rig: FighterRig = FighterRig.new()
-	add_child(rig)
+	_stage.add_child(rig)
 	var profile: CafProfile = session.profile if player else null
-	var character: String = profile.character() if profile != null else (ArenaSetup.BLUE_CHARACTER if player else ArenaSetup.RED_CHARACTER)
+	var character: String = profile.character() if profile != null else "face_%02d" % (entrant % 12)
 	var appearance: Dictionary = ArenaSetup.bout_appearance(
 		official_arena, profile.appearance() if profile != null else {}, not player,
 		official_arena.blue_gym_id if player else ""
@@ -119,7 +129,7 @@ func _add_athlete(entrant: int, on_step: Vector3) -> void:
 	if not cheer:
 		rig.anim_player.seek(rig.animation_cycle.start_seconds, true)
 	rig.advance_pose(0)
-	rig.position = on_step + Vector3.UP * MatContact.new(rig).lift()
+	rig.position = on_step + Vector3.UP * (MatContact.new(rig).lift() + _stage.global_position.y)
 	athletes.append(rig)
 
 
@@ -139,6 +149,8 @@ func _add_caption() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _presenting:
+		return
 	for rig: FighterRig in athletes:
 		rig.advance_pose(delta)
 		if rig.current_clip() == PODIUM_CHEER and rig.current_position() >= rig.animation_cycle.start_seconds:
@@ -149,6 +161,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not _presenting:
+		return
 	if event is InputEventJoypadButton and event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		_finish()

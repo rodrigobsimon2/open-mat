@@ -26,6 +26,13 @@ const BARRICADE_HEIGHT_M: float = 1.1
 const BARRICADE_SEGMENT_M: float = 2.0
 const BARRICADE_BARS: int = 7
 const FRONT_BARRICADE_Z: float = 5.8
+## Awards entrance: the front barricade opens in front of the podium so the
+## ceremony camera sees it from the mat block (09/12/2026).
+const AWARDS_GAP_HALF_M: float = 4.0
+## Warm-up entrance: athletes walk from the warm-up area to the mats through
+## this opening (VenueWalkway, 09/12/2026).
+const WARMUP_GAP_X: float = 18.0
+const WARMUP_GAP_HALF_M: float = 1.5
 const SIDE_BARRICADE_X: float = 25.8
 const METAL_BARRICADE_Z: float = 10.3
 const METAL_BARRICADE_X: float = 29.8
@@ -175,7 +182,9 @@ static func _build_barricades(root: Node3D) -> void:
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
 	var x: float = IbjjfPavilion.BLOCK_MIN.x + 1.0
 	while x < IbjjfPavilion.BLOCK_MAX.x:
-		segments.append(Transform3D(Basis(), Vector3(x, floor_y, FRONT_BARRICADE_Z)))
+		var awards: bool = absf(x - IbjjfHallSignage.PODIUM_SPOT.x) <= AWARDS_GAP_HALF_M
+		if not awards and absf(x - WARMUP_GAP_X) > WARMUP_GAP_HALF_M:
+			segments.append(Transform3D(Basis(), Vector3(x, floor_y, FRONT_BARRICADE_Z)))
 		x += BARRICADE_SEGMENT_M
 	var z: float = IbjjfPavilion.BLOCK_MIN.y + 1.0
 	var turn: Basis = Basis(Vector3.UP, PI * 0.5)

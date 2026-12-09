@@ -1,0 +1,157 @@
+class_name WarmupArea
+extends RefCounted
+## Dresses the warm-up area of a walkable venue (VenueWalkway) with Tripo
+## props (operator, 09/12/2026: "pode gerar os modelos 3D que você não tiver
+## no Tripo para adicionar ainda mais detalhismo e realismo às arenas"):
+## roll-out mats on the floor, benches with bags and towels along the back,
+## a hydration table, stanchions around the open sides and a work light.
+## Example: WarmupArea.build(venue, VenueWalkway.for_rules(rules))
+
+const MAT_SIZE: Vector3 = Vector3(2.0, 0.04, 1.0)
+const BENCH_SIZE: Vector3 = Vector3(2.0, 0.75, 0.55)
+const TABLE_SIZE: Vector3 = Vector3(1.2, 1.15, 0.6)
+const POST_SIZE: Vector3 = Vector3(0.36, 1.0, 0.36)
+const POST_STEP_M: float = 2.4
+const MARGIN_M: float = 0.35
+
+
+static func build(venue: Node3D, way: VenueWalkway) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "WarmupArea"
+	venue.add_child(root)
+	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
+	var y: float = way.floor_y(area.get_center())
+	var along_x: bool = area.size.x >= area.size.y
+	_mats(root, area, y, along_x)
+	for spot: Transform3D in bench_spots(way):
+		TripoVenueModel.place(root, "props/warmup-bench", spot, BENCH_SIZE)
+	# The generated table is long along its own Z.
+	TripoVenueModel.place(root, "props/warmup-hydration", table_spot(way), TABLE_SIZE, PI * 0.5)
+	_stanchions(root, area, y, way)
+	_light(root, area, y)
+	return root
+
+
+## Long axis, short axis and the frame turning +X onto the long axis.
+static func _frame(along_x: bool) -> Basis:
+	return Basis() if along_x else Basis(Vector3.UP, PI * 0.5)
+
+
+static func _mats(root: Node3D, area: Rect2, y: float, along_x: bool) -> void:
+	var inner: Rect2 = area.grow(-MARGIN_M - 0.2)
+	var length: float = inner.size.x if along_x else inner.size.y
+	var depth: float = (inner.size.y if along_x else inner.size.x) - BENCH_SIZE.z - 0.3
+	var columns: int = maxi(1, int(length / MAT_SIZE.x))
+	var rows: int = maxi(1, int(depth / MAT_SIZE.z))
+	var spots: Array[Transform3D] = []
+	for column: int in range(columns):
+		for row: int in range(rows):
+			var u: float = (column - (columns - 1) * 0.5) * MAT_SIZE.x
+			var v: float = (row - (rows - 1) * 0.5) * MAT_SIZE.z + BENCH_SIZE.z * 0.5
+			spots.append(Transform3D(_frame(along_x), _on_floor(area, along_x, u, v, y)))
+	TripoVenueModel.batch(root, "props/warmup-mat", "WarmupMats", spots, MAT_SIZE, 0.0)
+
+
+static func bench_spots(way: VenueWalkway) -> Array[Transform3D]:
+	## Benches along the long side away from the field of play (the side
+	## whose outside is not walkable), facing the mats.
+	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
+	var along_x: bool = area.size.x >= area.size.y
+	var y: float = way.floor_y(area.get_center())
+	var back: float = _back_side(area, along_x, way)
+	var length: float = area.size.x if along_x else area.size.y
+	var count: int = maxi(1, int((length - 2.0 * MARGIN_M - TABLE_SIZE.x) / (BENCH_SIZE.x + 0.6)))
+	var v: float = back * ((area.size.y if along_x else area.size.x) * 0.5 - MARGIN_M - BENCH_SIZE.z * 0.5)
+	var facing: Basis = _frame(along_x) * Basis(Vector3.UP, PI if back > 0 else 0.0)
+	var spots: Array[Transform3D] = []
+	for index: int in range(count):
+		var u: float = -length * 0.5 + MARGIN_M + TABLE_SIZE.x + 0.6 + (index + 0.5) * (BENCH_SIZE.x + 0.6)
+		spots.append(Transform3D(facing, _on_floor(area, along_x, u, v, y)))
+	return spots
+
+
+static func table_spot(way: VenueWalkway) -> Transform3D:
+	## The hydration table in the back corner, before the benches.
+	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
+	var along_x: bool = area.size.x >= area.size.y
+	var back: float = _back_side(area, along_x, way)
+	var length: float = area.size.x if along_x else area.size.y
+	var depth: float = area.size.y if along_x else area.size.x
+	var u: float = -length * 0.5 + MARGIN_M + TABLE_SIZE.x * 0.5
+	var v: float = back * (depth * 0.5 - MARGIN_M - TABLE_SIZE.z * 0.5)
+	return Transform3D(_frame(along_x), _on_floor(area, along_x, u, v, way.floor_y(area.get_center())))
+
+
+static func footprints(way: VenueWalkway) -> Array[Rect2]:
+	## Floor rectangles of the benches and the table, grown by a step: the
+	## walker goes round them (VenueWalkway.blocked).
+	var out: Array[Rect2] = []
+	for spot: Transform3D in bench_spots(way):
+		out.append(_footprint(spot, BENCH_SIZE))
+	out.append(_footprint(table_spot(way), TABLE_SIZE))
+	return out
+
+
+static func _footprint(spot: Transform3D, size: Vector3) -> Rect2:
+	var half: Vector3 = (spot.basis * Vector3(size.x, 0, size.z)).abs() * 0.5
+	return Rect2(Vector2(spot.origin.x - half.x, spot.origin.z - half.z), Vector2(half.x, half.z) * 2.0).grow(0.25)
+
+
+static func _back_side(area: Rect2, along_x: bool, way: VenueWalkway) -> float:
+	var center: Vector2 = area.get_center()
+	var reach: float = (area.size.y if along_x else area.size.x) * 0.5 + 0.4
+	var probe: Vector2 = center + (Vector2(0, reach) if along_x else Vector2(reach, 0))
+	return -1.0 if way.contains(probe) or way.contains(probe + (Vector2(0, 0.6) if along_x else Vector2(0.6, 0))) else 1.0
+
+
+static func _stanchions(root: Node3D, area: Rect2, y: float, way: VenueWalkway) -> void:
+	## Posts just outside the edge, leaving out the openings to the lanes.
+	var spots: Array[Transform3D] = []
+	var ring: Rect2 = area.grow(0.2)
+	var corners: Array[Vector2] = [ring.position, Vector2(ring.end.x, ring.position.y), ring.end, Vector2(ring.position.x, ring.end.y)]
+	for side: int in range(4):
+		var from: Vector2 = corners[side]
+		var to: Vector2 = corners[(side + 1) % 4]
+		var count: int = maxi(1, int(from.distance_to(to) / POST_STEP_M))
+		for index: int in range(count + 1):
+			var at: Vector2 = from.lerp(to, float(index) / count)
+			if index == count or _opening(way, area, at):
+				continue
+			spots.append(Transform3D(Basis(), Vector3(at.x, y, at.y)))
+	TripoVenueModel.batch(root, "props/warmup-stanchion", "WarmupStanchions", spots, POST_SIZE, 0.0)
+
+
+static func _opening(way: VenueWalkway, area: Rect2, at: Vector2) -> bool:
+	var outward: Vector2 = (at - area.get_center()).normalized()
+	for reach: float in [0.0, 0.6, 1.2]:
+		var probe: Vector2 = at + outward * reach
+		if not area.has_point(probe) and way.contains(probe):
+			return true
+	return false
+
+
+static func _light(root: Node3D, area: Rect2, y: float) -> void:
+	var lamp: SpotLight3D = SpotLight3D.new()
+	lamp.name = "WarmupLight"
+	root.add_child(lamp)
+	var center: Vector2 = area.get_center()
+	lamp.position = Vector3(center.x, y + 6.0, center.y)
+	lamp.rotation = Vector3(-PI * 0.5, 0, 0)
+	lamp.spot_range = 12.0
+	lamp.spot_angle = rad_to_deg(atan2(area.size.length() * 0.5, 6.0))
+	lamp.light_energy = 2.0
+	lamp.light_color = Color("#fff4e2")
+	# Fill: behind the Worlds stage the hall light never reaches the floor.
+	var fill: OmniLight3D = OmniLight3D.new()
+	fill.name = "WarmupFill"
+	root.add_child(fill)
+	fill.position = Vector3(center.x, y + 3.2, center.y)
+	fill.omni_range = area.size.length() * 0.75
+	fill.light_energy = 1.2
+	fill.light_color = lamp.light_color
+
+
+static func _on_floor(area: Rect2, along_x: bool, u: float, v: float, y: float) -> Vector3:
+	## (u, v) in the area's long/short axes from its centre -> arena point.
+	var center: Vector2 = area.get_center()
+	return Vector3(center.x + u, y, center.y + v) if along_x else Vector3(center.x + v, y, center.y + u)

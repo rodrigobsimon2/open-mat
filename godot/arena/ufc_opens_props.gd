@@ -10,6 +10,9 @@ extends RefCounted
 const BARRICADE_GAP_M: float = 2.5
 const PANEL_M: float = 2.4
 const PANEL_HEIGHT_M: float = 1.05
+## Athletes' entrance: the front panel centred here is left out so they walk
+## from the warm-up area to the octagon (VenueWalkway, 09/12/2026).
+const ENTRANCE_X: float = -5.2
 const TENT_M: float = 3.0
 const TENT_EAVE_M: float = 2.3
 const TENT_ROW_Z: float = -23.5
@@ -42,7 +45,8 @@ static func barricade_spots() -> Array[Transform3D]:
 	var out: Array[Transform3D] = []
 	var x: float = line.position.x + PANEL_M * 0.5
 	while x < line.end.x:
-		out.append(Transform3D(Basis(), Vector3(x, PANEL_HEIGHT_M * 0.5, line.end.y)))
+		if absf(x - ENTRANCE_X) > PANEL_M * 0.5:
+			out.append(Transform3D(Basis(), Vector3(x, PANEL_HEIGHT_M * 0.5, line.end.y)))
 		x += PANEL_M
 	var quarter: Basis = Basis(Vector3.UP, PI * 0.5)
 	var z: float = line.position.y + PANEL_M * 0.5

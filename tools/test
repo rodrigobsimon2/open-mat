@@ -73,6 +73,10 @@ run_suite tests/run_bowl_tests.gd
 run_suite tests/run_frame_continuity_tests.gd
 run_suite tests/run_opponent_ai_tests.gd
 run_suite tests/run_referee_sfx_tests.gd
+run_suite tests/run_referee_asset_tests.gd
+run_suite tests/run_awards_podium_tests.gd
+run_suite tests/run_venue_walkway_tests.gd
+run_suite tests/run_corner_coaches_tests.gd
 run_suite tests/run_crowd_tests.gd
 run_suite tests/run_rules_tests.gd
 run_suite tests/run_ceremony_tests.gd

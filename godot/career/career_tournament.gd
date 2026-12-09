@@ -252,17 +252,54 @@ func record_player(won: bool, method: String) -> void:
 func _simulate(a: int, b: int) -> int:
 	## The rivals fight it out headless (BoutSim); the seed comes from the
 	## event and the pair, so a reloaded bracket repeats the same results.
+	var sim: BoutSim = _simulate_result(a, b)
+	var winner: int = a if sim.winner != 1 else b
+	wear(entrants[winner])
+	npc_methods[winner] = sim.method
+	return winner
+
+
+func _simulate_result(a: int, b: int) -> BoutSim:
 	var seed_value: int = hash("%s/%d/%d" % [event_id, a, b])
-	var sim: BoutSim = BoutSim.run(
+	return BoutSim.run(
 		entrants[a].attributes(), entrants[a].archetype,
 		entrants[b].attributes(), entrants[b].archetype,
 		seed_value, ruleset if BoutRules.named(ruleset).uses_points() else "ibjjf_open",
 		3, PackedFloat32Array([entrants[a].stamina_ceiling, entrants[b].stamina_ceiling])
 	)
-	var winner: int = a if sim.winner != 1 else b
-	wear(entrants[winner])
-	npc_methods[winner] = sim.method
-	return winner
+
+
+func podium_entrants() -> Dictionary:
+	## Resolve the rest of the bracket for the ceremony without applying wear or
+	## mutating the player's result. IBJJF puts both semifinal losers on bronze.
+	var out: Dictionary = {}
+	var finalists: PackedInt32Array
+	var semifinals: PackedInt32Array
+	var champion: int = -1
+	for index: int in range(rounds.size()):
+		match rounds[index].size():
+			4: semifinals = rounds[index]
+			2: finalists = rounds[index]
+			1: champion = rounds[index][0]
+	if finalists.size() != 2:
+		return out
+	if champion < 0:
+		champion = finalists[1] if _simulate_result(finalists[0], finalists[1]).winner == 1 else finalists[0]
+	out[1] = [champion]
+	out[2] = [finalists[0] if champion == finalists[1] else finalists[1]]
+	var bronze: Array[int] = []
+	for entrant: int in semifinals:
+		if not entrant in finalists:
+			bronze.append(entrant)
+	if bronze.size() == 2 and not ruleset.begins_with("ibjjf"):
+		var first: int = bronze[0]
+		var second: int = bronze[1]
+		if placement() == 3:
+			bronze = [0]
+		else:
+			bronze = [second if _simulate_result(first, second).winner == 1 else first]
+	out[3] = bronze
+	return out
 
 
 func placement() -> int:

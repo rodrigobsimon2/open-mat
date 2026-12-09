@@ -110,6 +110,24 @@ Windows, com DualSense.
    controle e os estados em português e inglês. Registre quais verificações
    foram automatizadas e quais dependem do operador.
 
+**MCP do Tripo** (operador, 09/12/2026). Todo modelo 3D novo é gerado
+pelo MCP do Tripo: modelo por texto ou imagem, textura nova sobre um
+modelo existente (`tripo_texture_model`), rig e exportação. O mesmo MCP
+gera e amplia imagens. Use uma chave de idempotência estável por intenção
+e guarde a fonte exportada em `inputs/`. O GLB exportado pelo Tripo usa
+`EXT_meshopt_compression`, que nem o Blender fixado nem o Godot 4.7 leem.
+Exporte FBX com texturas embutidas e converta com um script de
+`tools/blender/`.
+**Humanos** (operador, 09/12/2026). Lutador genérico, árbitros e coaches
+nascem de uma imagem de corpo inteiro em pose A (braços a 45°, fundo
+cinza liso, luz uniforme, fotorrealista, sem logo). O operador gera essas
+imagens a partir de prompts com um bloco de regras comum e salva em
+`Downloads\poses-a\`. O MCP do Tripo não gera imagem por texto, mas faz as
+outras vistas (`tripo_generate_multiview_images`) e o modelo
+(`multiview_to_model`). A torcida continua sendo a do original. Os
+coaches usam o rig `mixamo` do Tripo e tocam as animações de
+`Downloads\mixamo`. Lutador e árbitro continuam no esqueleto do CAF.
+
 **MCP do Godot.** Use `godot/` como diretório do projeto. Prefira
 `get_godot_version`, `get_project_info` e `get_uid` para conferir versão,
 projeto e referências específicas. As operações de cena servem para cenas
@@ -158,7 +176,7 @@ headless e são a primeira opção para regressões do jogo.
 | `godot/` | O jogo (Godot 4.7.2, versão fixada em `godot/ENGINE_VERSION`). |
 | `tools/` | Ferramentas Python/Rust reproduzíveis (exportadores, leitores de formato, `tools/xenia`). |
 | `tests/` | Testes Python das ferramentas. |
-| `inputs/` | Arte dos kits (`rashguard_kits/`, `trunks_kits/`) e GLBs-fonte do Tripo (`referee_models/`, `podium_models/`, `arena_models/`). |
+| `inputs/` | Arte dos kits (`rashguard_kits/`, `trunks_kits/`) e fontes do Tripo (`referee_models/`, `arena_models/`; FBX das texturas do pódio em `podium_models/`). |
 | `analysis/` | Evidências REA, decompilações, inventários e capturas do original. Preservar. |
 | `extracted/` | Dados extraídos da ISO (fora do git). Fonte dos exportadores. |
 | `UFC Undisputed 3 (…)/` | A ISO original (fora do git). Não modificar. |
@@ -576,19 +594,125 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `godot/tools/build_bowl_arena.gd`), pavilhão IBJJF (`IbjjfPavilion` e
   módulos), UFC BJJ Opens (`UfcOpensVenue`), ADCC Opens/Trials
   (`AdccArenaVenue`) e Worlds (`AdccWorldsVenue`). Mesas, câmeras de
-  transmissão, barreiras, plataformas de corner e pódios usam os GLBs do
-  Tripo em `assets/venues/tripo/`. O importador do DCC Bridge prepara os
+  transmissão, barreiras e plataformas de corner usam os GLBs do Tripo em
+  `assets/venues/tripo/`. O importador do DCC Bridge prepara os
   arquivos numa cópia isolada do projeto. Objetos repetidos na periferia do
   UFC BJJ Opens continuam em MultiMesh.
 - **Premiação da carreira:** ao fechar a chave com medalha, o resultado é
-  salvo antes de abrir `CareerPodiumCeremony`. O pódio usa o modelo do evento
-  e a colocação do atleta, com os outros finalistas quando o resultado existe
-  na chave. Depois da comemoração, os atletas usam a parte de espera
+  salvo antes de abrir `CareerPodiumCeremony` no pódio da própria arena.
+  **Pódio padrão** (operador, 09/12/2026). Todos os eventos usam o mesmo
+  modelo (`AwardsPodium`, 4,2 × 0,62 × 1,2 m) e mudam só a pintura. A
+  malha e a textura neutra cinza-clara são uma geração do Tripo sem
+  números, convertida por `tools/blender/podium_glb.py` para
+  `podiums/standard.glb` e `podiums/skins/neutral_*`. Pedidas ao Tripo, as
+  texturas por evento saíam desiguais, com degraus de cores diferentes e
+  topos pela metade. Por isso `awards_podium.gdshader` pinta a cor da
+  lateral e a do topo de cada família (`ibjjf`, `ufc-opens`, `adcc`,
+  `adcc-worlds`) sobre a textura neutra, pela normal. Os números dos
+  degraus são `Label3D`. Atrás fica o painel padrão `AwardsBackdrop`
+  (operador, 09/12/2026: a grade repetida parecia gerada), com o mesmo
+  esquema nas quatro famílias. O fundo e um grafismo vêm da arte da
+  própria organização: faixas amarelas e aro da IBJJF, octógono pintado do
+  UFC BJJ Opens, traço vermelho do ADCC e anéis do selo do Worlds. A marca
+  fica no canto superior direito, e a faixa do título no alto à esquerda
+  fica vazia na textura. O jogo escreve ali o nome do evento e, abaixo, a
+  fase (o título é dividido no " · "). As texturas são HTML desenhado com a
+  skill Hallmark em `tools/awards_backdrops/`, renderizado pelo Chrome
+  headless do Windows (`render.sh`) para `podiums/backdrops/`. Na IBJJF, o
+  selo Black Belt League ocupa o lugar da marca.
+  `godot/tools/build_awards_seal.gd` recorta o papel branco ligado à borda
+  de `inputs/event_seals/ibjjf_black_belt_league.png` e mantém o branco
+  das letras. Os pódios por evento tinham números errados,
+  ficavam enterrados no deck do ADCC Worlds e eram tapados pelas faixas de
+  borda do tatame IBJJF. Cada arena escolhe um lugar no próprio piso
+  com o palco livre até a câmera. Na IBJJF, a grade amarela da frente abre
+  uma passagem diante do pódio. `run_awards_podium_tests.gd` confere o
+  palco livre em cada evento, contando instâncias de MultiMesh. Em
+  headless, o MultiMesh não guarda as instâncias, então
+  `IbjjfPavilion.multi` copia as posições num metadado. A chave fornece ouro,
+  prata e bronze (dois bronzes na IBJJF). A simulação resolve as colocações
+  ainda abertas sem reaplicar desgaste nem reescrever a chave. Depois da comemoração, os atletas usam a parte de espera
   relaxada dos clipes originais. ✕ ou o fim da apresentação abre o resumo
   pós-luta.
+- **Arenas caminháveis** (operador, 09/12/2026). IBJJF, UFC BJJ Opens,
+  ADCC e ADCC Worlds. O bowl do UFC BJJ fica de fora. Antes da
+  apresentação da luta da carreira (`BoutWalkIn`), o atleta sai da área de
+  aquecimento e anda com LS até o canto dele no tatame. ✕ dentro do anel
+  passa para a apresentação, e ○ pula a caminhada. Depois da chave com
+  medalha, ele anda do tatame até a frente do pódio antes da cerimônia.
+  `VenueStroll` controla a caminhada: câmera atrás, RS gira a câmera, e um
+  anel creme com uma coluna de luz que some perto marca o destino. Um rig
+  próprio anda, porque a arena prende o `fighter_a` dentro do limite do
+  tatame. As áreas permitidas são retângulos por arena em
+  `VenueWalkwayLayouts`: aquecimento, corredor até o tatame e corredor até
+  o pódio. Elas foram traçadas no mapa de ocupação da geometria. A altura
+  do piso vem de níveis e rampas. Na IBJJF, a grade amarela da frente
+  ganhou a passagem do aquecimento (`WARMUP_GAP_X`). Nos UFC Opens, a
+  barreira da frente abre em `ENTRANCE_X`. No Worlds, a rampa de entrada
+  agora desce do vão do palco, no piso da arena, até o deck. Antes ela
+  terminava 0,9 m no ar. `WarmupArea` monta o aquecimento com props do
+  Tripo (`tools/blender/tripo_prop_glb.py`, fontes FBX em
+  `inputs/arena_models/warmup-*`): tatames de aquecimento, bancos com
+  bolsas, mesa de hidratação, pedestais e uma luz. Bancos e mesa bloqueiam
+  o piso (`VenueWalkway.blocked`). A caminhada usa o Walking do Mixamo
+  (`MixamoMotion`), convertido para o esqueleto do CAF por
+  `godot/tools/build_mixamo_motion.gd` a partir de `inputs/mixamo`. A
+  conversão casa a rotação de cada osso a partir do repouso e alinha o
+  T-pose do Mixamo ao repouso do CAF. Os clipes in place guardam a
+  velocidade medida pelo pé (1,57 m/s). Regressão em
+  `run_venue_walkway_tests.gd`: áreas livres de props entre 6 cm e 2 m,
+  aquecimento ligado ao tatame e ao pódio sem degrau acima de 30 cm, e a
+  caminhada pelo controle. Conferido só por captura offscreen no Linux.
+- **Coaches nas cadeiras** (operador, 09/12/2026: modelos da torcida
+  torcendo nas cadeiras de corner "tá estranho"). `CornerCoaches` senta
+  coaches nas seis cadeiras de técnico mais próximas da luta
+  (`AssentoFixoCorner`, `AssentoFixoTecnico`, `AssentoFixoEquipe`), e a
+  `Crowd` deixa essas cadeiras de lado. Os coaches ficam sentados (um quadro calmo do
+  Sitting Angry do Mixamo), gritam de vez em quando (Sitting Yell,
+  Sitting Angry) e, no fim, os do vencedor levantam para o Happy Idle.
+  Male Sitting Pose e Standing Up ficaram de fora porque são no chão, não
+  na cadeira.
+  Enquanto as imagens em pose A não chegam, o modelo é o cornerman do CAF
+  de `CornerTeam` na camisa do canto. Regressão em
+  `run_corner_coaches_tests.gd`.
 - **Árbitros por evento:** os quatro modelos genéricos gerados no Tripo usam
-  `tools/blender/rig_referee.py` para receber os pesos do CAF preservando os
-  materiais. Os gestos, a locomoção e o esqueleto continuam os mesmos.
+  `tools/blender/rig_referee.py` para receber os pesos do CAF. A correção de
+  eixo usa a matriz do objeto importado, que está em modo quaternion. O
+  gerador solda as costuras coincidentes, prende os controles faciais à
+  cabeça e reduz o relevo e o brilho da textura. `MatContact` assenta as
+  solas enquanto o árbitro toca os clipes originais de locomoção e gesto.
+  **Correção dos "monstros"** (operador, 09/12/2026). O lado da frente vem
+  do sapato: a ponta passa do tornozelo mais do que o calcanhar. O ponto
+  médio do sapato quase centrado tinha montado os quatro de costas no
+  esqueleto, com o rosto na nuca e as juntas dobrando ao contrário. Braço,
+  antebraço, mão, coxa e canela do CAF são alinhados ao membro reto do
+  Tripo. Antes só o úmero e a coxa giravam, e o antebraço copiava pesos da
+  mão ou do polegar, ficando como fita. Vértices a até 6 cm da superfície do
+  CAF copiam o peso mais próximo sem exigir a mesma normal. O teste de pele
+  (3 cm, 35°) rejeitava o braço inteiro, que é mais grosso que o do CAF e
+  fica sob a rash guard. Com isso, a interpolação caiu de ~75% para ~10% dos
+  vértices. Mandíbula e crânio seguem só `Bip Head`. Acima do pescoço, o
+  tronco deixa de puxar a pele, e o queixo não estica mais com Spine2.
+  A canela mira o tornozelo gerado, e não o centro da sola. Antes o
+  calcanhar ficava 15–19 cm atrás do pivô e agora fica 8–14 cm. A
+  interpolação caiu para 3–9% dos vértices. **Punhos rasgados** (operador,
+  09/12/2026: "tem que estar 100%"). Três erros juntos desfiavam o punho e
+  o relógio ou o punho da camisa já no repouso. O relógio do ufc-bjj-1 era
+  lido como cinco pontas de dedo a 2–3 cm do punho. Agora as pontas
+  precisam estar a pelo menos 7 cm, e a busca recomeça depois da pulseira.
+  Com os dedos juntos, a palma do ibjjf virava 176°. Um giro acima de 90°
+  é recusado, e a mão do CAF só aponta para as pontas. O peso do polegar e
+  do mínimo ficava no punho. Cada osso de dedo agora só puxa a pele à
+  frente da própria junta. A limpeza dos pesos (rosto, mandíbula, dedos e
+  suavização sobre as arestas da malha) roda antes de assar o repouso,
+  porque o assado move cada vértice por esses pesos. Regressão em
+  `run_referee_asset_tests.gd`, que falha com os GLBs de costas e com os
+  punhos rasgados (aresta de 7–14 cm junto ao punho, peso de dedo a
+  14–51 cm do osso). Conferido só por captura offscreen no Linux. Nos 18
+  clipes do juiz, o pico de arestas esticadas além de 3,5× ficou entre 6 e
+  32 por quadro, em malhas de 26–33 mil arestas. Elas se concentram na
+  axila com o braço erguido (`JA411`) e na virilha ajoelhado (`JA418`) e
+  não aparecem no render.
 - **Luz no bowl** (06/12/2026): chave inclinada ~25° com sombra, dois
   preenchimentos baixos sem sombra, ambiente quente, saturação 1,1 (+0,6 ms
   de GPU); IBJJF e UFC Opens com a mesma inclinação. Comparação com o

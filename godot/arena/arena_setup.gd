@@ -42,23 +42,25 @@ static func _install_motion(fighter: FighterRig) -> void:
 
 
 static func _setup_blue_fighter(arena: GrapplingArena) -> void:
-	var profile: CafProfile = arena.caf_profile
-	if profile != null:
-		arena.fighter_a.setup(
-			BLUE_COLOR,
-			profile.character(),
-			bout_appearance(arena, profile.appearance(), false, arena.blue_gym_id)
-		)
-	else:
-		arena.fighter_a.setup(
-			BLUE_COLOR, BLUE_CHARACTER, bout_appearance(arena, {}, false, arena.blue_gym_id)
-		)
+	dress_like_blue(arena, arena.fighter_a)
 	_apply_caf_profile(arena)
+	var profile: CafProfile = arena.caf_profile
 	if BoutRules.named(arena.ruleset).is_adcc():
 		var entered_weight: float = profile.weight_lbs if profile != null else 155.0
 		arena.weight_class = AdccScoring.division(
 			entered_weight, not arena.ruleset.begins_with(BoutRules.ADCC_OPEN)
 		)
+
+
+static func dress_like_blue(arena: GrapplingArena, rig: FighterRig) -> void:
+	## Character, kit and physique of the blue fighter on another rig (the one
+	## that walks the venue, VenueStroll). Example: dress_like_blue(arena, rig)
+	var profile: CafProfile = arena.caf_profile
+	var character: String = profile.character() if profile != null else BLUE_CHARACTER
+	var base: Dictionary = profile.appearance() if profile != null else {}
+	rig.setup(BLUE_COLOR, character, bout_appearance(arena, base, false, arena.blue_gym_id))
+	if profile != null and rig != arena.fighter_a:
+		profile.apply_to(rig)
 
 
 static func bout_appearance(

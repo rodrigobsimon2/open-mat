@@ -105,6 +105,8 @@ func _ready() -> void:
 	var all_seats: Array[Node3D] = seats(arena)
 	var reach: Vector2 = seat_reach(all_seats)
 	for seat: Node3D in all_seats:
+		if CornerCoaches.is_coach_seat(seat):
+			continue  # coaches, not fans (CornerCoaches)
 		if _rng.randf() < occupancy_for(seat, reach):
 			_seat_fan(seat, libraries)
 	_setup_audio()

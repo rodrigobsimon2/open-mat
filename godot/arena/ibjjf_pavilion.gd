@@ -92,6 +92,9 @@ static func plane(
 	return instance
 
 
+const PLACEMENTS_META: StringName = &"placements"
+
+
 static func multi(
 	parent: Node3D, node_name: String, mesh: Mesh, placements: Array[Transform3D]
 ) -> MultiMeshInstance3D:
@@ -105,6 +108,8 @@ static func multi(
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.name = node_name
 	instance.multimesh = batch
+	# Headless servers drop MultiMesh instance data; layout tests read this copy.
+	instance.set_meta(PLACEMENTS_META, placements)
 	parent.add_child(instance)
 	return instance
 

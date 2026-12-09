@@ -11,7 +11,7 @@ extends Node
 ## Pressing Cross (✕) creates an immediate smooth cut to Round 1.
 ## Example: BoutIntro.create(arena)
 
-enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE, ARENA_PAN }
+enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE, ARENA_PAN, WALK_IN }
 
 const PAN_SECONDS: float = 2.4
 const CORNER_SECONDS: float = 2.8
@@ -27,6 +27,9 @@ const TAPE_CAM_HEIGHT_M: float = 1.48
 
 var arena: GrapplingArena
 var phase: Phase = Phase.IDLE
+## Walk from the warm-up area to the mat first (BoutWalkIn) where the venue
+## has a walkway.
+var walk_in: bool = true
 var elapsed: float = 0.0
 var intro_camera: Camera3D
 var layer: CanvasLayer
@@ -62,12 +65,35 @@ func _ready() -> void:
 
 
 func active() -> bool:
-	return phase in [Phase.RED_CORNER, Phase.BLUE_CORNER, Phase.TALE_OF_THE_TAPE, Phase.ARENA_PAN]
+	return phase in [Phase.RED_CORNER, Phase.BLUE_CORNER, Phase.TALE_OF_THE_TAPE, Phase.ARENA_PAN, Phase.WALK_IN]
 
 
 func begin() -> void:
 	if arena == null or arena.fighter_a == null or arena.fighter_b == null:
 		return
+	if walk_in and _start_walk_in():
+		return
+	_present()
+
+
+func _start_walk_in() -> bool:
+	## Opponent and referee wait at their places while he walks to his corner.
+	_enter(Phase.RED_CORNER)
+	_pose_fighter(arena.fighter_b, -_blue_direction() * CornerTeam.REST_APOTHEM_M, _blue_direction(), CornerTeam.STAND_CLIP, true)
+	layer.visible = false
+	var corner: Vector2 = _blue_direction() * CornerTeam.REST_APOTHEM_M
+	if BoutWalkIn.start(arena, corner, _present) == null:
+		return false
+	phase = Phase.WALK_IN
+	return true
+
+
+func _blue_direction() -> Vector2:
+	var corners: CornerTeam = arena.get_node_or_null("Corners") as CornerTeam
+	return corners.blue_direction if corners != null else Vector2(-1.0, 0.0)
+
+
+func _present() -> void:
 	layer.visible = true
 	intro_camera.current = true
 	if arena.bout.rules.is_adcc():
@@ -93,7 +119,7 @@ func finish() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active():
+	if not active() or phase == Phase.WALK_IN:
 		return
 	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel"):
 		finish()
@@ -101,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not active():
+	if not active() or phase == Phase.WALK_IN:
 		return
 	elapsed += delta
 	if phase == Phase.ARENA_PAN:

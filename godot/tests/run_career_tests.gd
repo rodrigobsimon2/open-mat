@@ -671,6 +671,9 @@ func _test_tournament() -> void:
 	bronze.record_player(true, "points")
 	bronze.record_player(false, "points")
 	_expect(bronze.placement() == 3, "lost the semifinal: bronze")
+	var medals: Dictionary = bronze.podium_entrants()
+	_expect(medals[1].size() == 1 and medals[2].size() == 1 and medals[3].size() == 2 and 0 in medals[3], "IBJJF bronze presents both finalists and both semifinal losers")
+	_expect(bronze.rounds.size() == 3 and bronze.podium_entrants() == medals, "the simulated podium is repeatable and leaves the played bracket intact")
 	var out: CareerTournament = _cup(8)
 	out.record_player(false, "points")
 	_expect(out.finished() and out.placement() == 0, "lost the quarterfinal: no podium")
@@ -1478,9 +1481,17 @@ func _test_fight_day_flow() -> void:
 	final_exit.finish()
 	await process_frame
 	var awards: CareerPodiumCeremony = current_scene as CareerPodiumCeremony
-	_expect(awards != null and awards.athletes.size() == 2 and awards.model_id == "ibjjf-open", "gold presents the real finalists on the event podium")
+	var stroll: VenueStroll = awards.get_node_or_null("VenueStroll") as VenueStroll if awards != null else null
+	_expect(stroll != null and stroll.target.distance_to(VenueWalkway.for_rules(BoutRules.named("ibjjf_open")).podium_mark) < 0.01, "the medallist walks from the mat to the podium first (operator 09/12/2026)")
+	if stroll != null:
+		var skip: InputEventJoypadButton = InputEventJoypadButton.new()
+		skip.button_index = JOY_BUTTON_B
+		skip.pressed = true
+		stroll._unhandled_input(skip)  # ○ skips the walk
+	_expect(awards != null and awards.athletes.size() == 4 and awards.skin == "ibjjf", "gold presents both finalists and both IBJJF bronze medalists in the arena")
 	_expect(session.last_summary.event_over and session.last_summary.placement == 1, "three wins: gold")
 	if awards != null:
+		_expect(awards.official_arena.get_parent() == awards and awards.official_arena.find_child("EventAwardsBanner", true, false) != null, "awards keep the event venue and banner")
 		_expect(awards.athletes[0].position.y > 0.15 and awards.athletes[1].position.y > 0.35, "athletes stand on the imported steps")
 		var champion: FighterRig = awards.athletes[1]
 		champion.anim_player.seek(champion.animation_cycle.start_seconds, true)

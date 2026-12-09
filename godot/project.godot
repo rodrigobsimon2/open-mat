@@ -33,7 +33,7 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/easy-compositor/plugin.cfg", "res://addons/godot-motion-blur/plugin.cfg", "res://addons/camera_thirds/plugin.cfg", "res://addons/runsheet/plugin.cfg")
+enabled=PackedStringArray("res://addons/easy-compositor/plugin.cfg", "res://addons/godot-motion-blur/plugin.cfg", "res://addons/camera_thirds/plugin.cfg", "res://addons/runsheet/plugin.cfg", "res://addons/tripo_bridge/plugin.cfg")
 
 [input]
 

@@ -473,7 +473,7 @@ func _check_signage(hall: Node) -> void:
 	_expect(bare.get_child_count() == 0, "no poster hung without artwork")
 	bare.free()
 	_expect(IbjjfHallSignage.banner_spots().size() == 4, "federation, title and Zebra banners on the back and front walls")
-	_expect(hall.get_node_or_null("TelaLed") != null and hall.get_node_or_null("Podio") != null, "LED wall and podium")
+	_expect(hall.get_node_or_null("TelaLed") != null and hall.get_node_or_null("AwardsPodium") != null, "LED wall and podium")
 	_expect(hall.find_children("Saida*", "Node3D", false, false).size() == IbjjfHallSignage.exit_spots().size(), "exit doors")
 	var boards: PackedFloat32Array = IbjjfHallSignage.board_centers()
 	_expect(hall.find_children("Placa*", "Node3D", false, false).size() == boards.size() and boards.size() > 12, "advertising boards behind the mats")

@@ -1,0 +1,26 @@
+/* Hallmark · custom (print texture, not a page) · four awards backdrops, one structure
+   critique: one idea per panel taken from the organizer's own art; title band and mark slot fixed; no filler pattern
+   answered: page gates (hero, nav, action, sloplint page tier) do not apply to a 5.6 x 3.3 m print texture */
+:root {
+  --font-display: "Barlow Semi Condensed", sans-serif;
+  --ibjjf-field: #0c2766;
+  --ibjjf-band: #f3b409;
+  --ibjjf-band-2: #d99a00;
+  --ufc-field: #0b0b0d;
+  --ufc-red: #d20a11;
+  --ufc-line: #3a0d10;
+  --adcc-field: #15161a;
+  --adcc-red: #c8141c;
+  --adcc-rule: #2a2c31;
+  --worlds-field: #4f0a14;
+  --worlds-gold: #cfac64;
+  --worlds-deep: #2e050b;
+}
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; src: url("../../godot/assets/hud/broadcast/fonts/BarlowSemiCondensed-Bold.ttf"); }
+html, body { margin: 0; overflow-x: clip; }
+/* 2240 x 1320 px = 5.6 x 3.3 m at 400 px/m. AwardsBackdrop writes the title in
+   .title-slot (x 120-1560, y 90-380) and IBJJF hangs its seal in .mark-slot. */
+.panel { position: relative; width: 2240px; height: 1320px; overflow: clip; font-family: var(--font-display); }
+.mark-slot { position: absolute; right: 110px; top: 70px; width: 480px; height: 330px; display: grid; place-items: center end; }
+.mark-slot img { width: auto; height: auto; max-width: 480px; max-height: 330px; }
+.layer { position: absolute; inset: 0; }

@@ -1,7 +1,9 @@
 class_name AdccHallProps
 extends RefCounted
-## Both officiating flanks, the north LED backdrop and the south awards area.
+## Both officiating flanks, the north LED backdrop and the south awards podium.
 
+## Awards podium on the hall floor past the last mat row (hall space).
+const PODIUM_SPOT: Vector3 = Vector3(-5.6, -0.05, 32.4)
 const BLACK: Color = Color("#14171d")
 const GREY: Color = Color("#59616c")
 const WHITE: Color = Color("#eceff4")
@@ -14,7 +16,7 @@ static func build(root: Node3D, centers: Array[Vector2], title: String) -> void:
 	_corner_chairs(props, centers)
 	_boards(props, title)
 	_backdrop(root, title)
-	_podium(root, title)
+	_podium(root)
 	_concourse(root)
 
 
@@ -212,18 +214,9 @@ static func _backdrop_wings(panel: Node3D, black: Material) -> void:
 			)
 
 
-static func _podium(root: Node3D, title: String) -> void:
-	var podium: Node3D = AdccArenaVenue.section(root, "AwardsPodium")
-	podium.position = Vector3(10.8, 0, 33.7)
-	podium.rotation.y = PI
-	var black: StandardMaterial3D = IbjjfPavilion.material(BLACK, 0.65)
-	IbjjfPavilion.box(podium, "AwardsBackdrop", Vector3(0, 1.55, -0.6), Vector3(5, 3, 0.24), black)
-	AdccArenaVenue.mark(
-		podium, "CenterMark", AdccArenaVenue.ADCC_MARK, Vector3(0, 2.18, -0.46), Vector2(2.4, 0.89)
-	)
-	venue_label(podium, title, Vector3(0, 1.46, -0.45), 0.45, WHITE)
-	var model: String = "adcc-open" if "OPEN" in title.to_upper() else "adcc-trials"
-	TripoVenueModel.place(podium, "podiums/" + model, Transform3D(Basis(), Vector3(0, 0, 0.43)), Vector3(3.3, 0.64, 1.05), -PI / 2.0)
+static func _podium(root: Node3D) -> void:
+	# South floor between the mat island and the concourse, facing the mats.
+	AwardsPodium.place(root, Transform3D(Basis(Vector3.UP, PI), PODIUM_SPOT))  # on Floor_Concrete
 
 
 static func _concourse(root: Node3D) -> void:
