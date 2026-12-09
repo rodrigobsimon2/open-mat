@@ -1,11 +1,17 @@
 {
 	"events": {},
 	"speeds": {
+		"MX_BOW_FORMAL": 0.0,
+		"MX_BOW_INFORMAL": 0.0,
+		"MX_FLOOR_SIT": 0.0,
 		"MX_HAPPY_IDLE": 0.0,
 		"MX_IDLE": 0.0,
+		"MX_SHAKE_HANDS_1": 0.0,
+		"MX_SHAKE_HANDS_2": 0.0,
 		"MX_SIT": 0.0,
 		"MX_SIT_ANGRY": 0.0,
 		"MX_SIT_YELL": 0.0,
+		"MX_STAND_UP": 0.0,
 		"MX_WALK": 1.56559081509524
 	}
 }

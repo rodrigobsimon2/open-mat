@@ -17,10 +17,14 @@ const DECISION_CELEBRATIONS: PackedStringArray = [
 ]
 ## Time up, actions 911-913 (0x82b9e800): each fighter a different one.
 const WALK_AWAY_CLIPS: PackedStringArray = ["JB054_00_A", "JB055_00_A", "JB056_00_A"]
-## Actions 902/903: waiting in place; also the pair used when there is no room.
+## Actions 902/903: waiting in place; the original's pair used when there is
+## no room to walk away. After the celebration the wait is Mixamo's
+## (operator 09/12/2026: "os idles são pra serem usados no pódio e na espera").
 const WAIT_CLIPS: PackedStringArray = ["JB050_00_A", "JB050_01_A"]
 ## Action 904: the fighter who did not win the decision.
 const DECISION_LOSER_CLIP: String = "JB100_00_A"
+const IDLE_CLIP: String = "MX_IDLE"
+const HAPPY_IDLE_CLIP: String = "MX_HAPPY_IDLE"
 ## Bip floor offset at the end of each clip in the rig frame (m), measured on
 ## the rig 27/11/2026 (+Z = forward).
 const CLIP_TRAVEL: Dictionary = {
@@ -77,11 +81,13 @@ static func choose_clear(
 	return fitting[rng.randi_range(0, fitting.size() - 1)]
 
 
-static func settle(rig: FighterRig, alternate: bool = false) -> void:
-	## Blend into the authored relaxed loop, after its guard-lowering lead-in.
+static func settle(rig: FighterRig, calm: bool = false) -> void:
+	## Blend into the waiting loop: Happy Idle, or Idle when `calm` (the
+	## fighter without the win, the other medallists).
+	MixamoMotion.install(rig)
 	var visible: Array[Transform3D] = rig.snapshot_world_pose()
 	var before: Vector3 = rig.get_bip_world_position()
-	rig.crossfade_to(WAIT_CLIPS[1 if alternate else 0], true, 0.0)
+	rig.crossfade_to(IDLE_CLIP if calm else HAPPY_IDLE_CLIP, true, 0.0)
 	rig.anim_player.seek(rig.animation_cycle.start_seconds, true)
 	var after: Vector3 = rig.get_bip_world_position()
 	rig.global_position += Vector3(before.x - after.x, 0.0, before.z - after.z)

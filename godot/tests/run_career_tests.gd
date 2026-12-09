@@ -1498,7 +1498,7 @@ func _test_fight_day_flow() -> void:
 		awards._process(0.0)
 		var before: float = champion.current_position()
 		awards._process(0.25)
-		_expect(champion.current_clip() == PostBoutClips.WAIT_CLIPS[0] and champion.current_position() > before, "gold celebration flows into the moving relaxed hold")
+		_expect(champion.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP and champion.current_position() > before, "gold celebration flows into the Happy Idle")
 		awards._finish()
 	await process_frame
 	back = current_scene as CareerHub

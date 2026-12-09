@@ -125,9 +125,10 @@ func _add_athlete(entrant: int, on_step: Vector3) -> void:
 		profile.apply_to(rig)
 	ExtraMotion.install(rig, BoutCeremony.LIBRARY_PATH)
 	var cheer: bool = player and session.last_summary.placement == 1
-	rig.play_clip(PODIUM_CHEER if cheer else PostBoutClips.WAIT_CLIPS[0 if player else 1], true, 0)
+	MixamoMotion.install(rig)
+	rig.play_clip(PODIUM_CHEER if cheer else PostBoutClips.IDLE_CLIP, true, 0)
 	if not cheer:
-		rig.anim_player.seek(rig.animation_cycle.start_seconds, true)
+		rig.anim_player.seek(rig.anim_player.current_animation_length * float(entrant) / 4.0, true)  # out of step
 	rig.advance_pose(0)
 	rig.position = on_step + Vector3.UP * (MatContact.new(rig).lift() + _stage.global_position.y)
 	athletes.append(rig)

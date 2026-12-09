@@ -33,6 +33,8 @@ var finale: CeremonyFinale
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _was_finished: bool = false
 var _separate_seconds: float = 0.0
+## The two fighters' wait after the celebration (PostBoutRest).
+var rests: Array[PostBoutRest] = []
 
 
 static func create(owner_arena: GrapplingArena) -> BoutCeremony:
@@ -70,6 +72,7 @@ func reset() -> void:
 	elapsed = 0.0
 	celebration = ""
 	loser_clip = ""
+	rests.clear()
 	_was_finished = false
 	finale.light_off()
 	winner_camera.release()
@@ -87,7 +90,11 @@ func _physics_process(delta: float) -> void:
 	if finished and not _was_finished:
 		_enter(Phase.STOPPAGE)
 	_was_finished = finished
-	if phase == Phase.IDLE or phase == Phase.DONE:
+	if phase == Phase.DONE:
+		for rest: PostBoutRest in rests:
+			rest.advance(delta)
+		return
+	if phase == Phase.IDLE:
 		return
 	elapsed += delta
 	match phase:
@@ -134,8 +141,12 @@ func _enter(next: Phase) -> void:
 	phase = next
 	elapsed = 0.0
 	if next == Phase.DONE:
-		PostBoutClips.settle(_winner())
-		PostBoutClips.settle(_loser(), true)
+		var draw: bool = arena.finish_method == "draw"
+		rests.clear()
+		for won: bool in [true, false]:
+			var rig: FighterRig = _winner() if won else _loser()
+			var sits: bool = _rng.randf() < PostBoutRest.sit_chance(won, draw)
+			rests.append(PostBoutRest.begin(rig, won and not draw, sits, _rng))
 
 
 func _winner() -> FighterRig:

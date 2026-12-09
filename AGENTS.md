@@ -663,6 +663,20 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `run_venue_walkway_tests.gd`: áreas livres de props entre 6 cm e 2 m,
   aquecimento ligado ao tatame e ao pódio sem degrau acima de 30 cm, e a
   caminhada pelo controle. Conferido só por captura offscreen no Linux.
+- **Clipes do Mixamo no tatame e na espera** (operador, 09/12/2026: "hoje
+  só temos os fighting idles"). Na apresentação, cada lutador faz uma
+  reverência (Quick Formal Bow ou Quick Informal Bow) no plano do canto,
+  para entrar no tatame, e depois espera no Idle. No Tale of the Tape, os
+  dois apertam as mãos no centro (Shaking Hands 1 e 2, a 1,3 m um do outro;
+  as mãos direitas se encontram entre 1,5 e 2,1 s). Depois da comemoração,
+  o vencedor espera no Happy Idle e o outro no Idle (`PostBoutClips.settle`).
+  Às vezes o derrotado senta no tatame (`PostBoutRest`: 40%, 25% de cada
+  lado no empate). O Standing Up tocado de trás para a frente a partir de
+  4 s faz ele sentar. Ele fica no Male Sitting Pose por 3–6 s e levanta com
+  o Standing Up. No pódio, os medalhistas esperam no Idle e o campeão passa
+  da comemoração para o Happy Idle. Os clipes do Mixamo fixam o osso
+  `null` no repouso, porque nos clipes em dupla ele põe o vermelho a 1 m e
+  virado.
 - **Coaches nas cadeiras** (operador, 09/12/2026: modelos da torcida
   torcendo nas cadeiras de corner "tá estranho"). `CornerCoaches` senta
   coaches nas seis cadeiras de técnico mais próximas da luta

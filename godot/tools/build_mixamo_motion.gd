@@ -27,6 +27,14 @@ const CLIPS: Dictionary = {
 	"MX_SIT": ["Sitting Angry.fbx", true, false, 0.5],
 	"MX_SIT_YELL": ["Sitting Yell.fbx", false, false],
 	"MX_SIT_ANGRY": ["Sitting Angry.fbx", false, false],
+	# On the mat (operator 09/12/2026): bows to step on the mat, the handshake
+	# before the bout, and sometimes, after it, sitting on the mat and getting up.
+	"MX_BOW_FORMAL": ["Quick Formal Bow.fbx", false, false],
+	"MX_BOW_INFORMAL": ["Quick Informal Bow.fbx", false, false],
+	"MX_SHAKE_HANDS_1": ["Shaking Hands 1.fbx", false, false],
+	"MX_SHAKE_HANDS_2": ["Shaking Hands 2.fbx", false, false],
+	"MX_FLOOR_SIT": ["Male Sitting Pose.fbx", true, false],
+	"MX_STAND_UP": ["Standing Up.fbx", false, false],
 }
 const FPS: float = 30.0
 const SIDES: Dictionary = {"Left": "L", "Right": "R"}
@@ -299,7 +307,20 @@ func _key_root(animation: Animation, caf: Skeleton3D, hips: Array[Vector3], hips
 		var offset: Vector3 = hips[frame] - hips[0] - (travel * share if strip_travel else Vector3.ZERO)
 		offset.y = hips[frame].y - hips_rest.y
 		animation.position_track_insert_key(track, frame / FPS, rest + offset * scale)
+	_key_null_rest(animation, caf)
 	return travel.length() * scale / maxf(animation.length, 0.01) if strip_travel else 0.0
+
+
+## The paired clips move the root bone "null" (Red stands 1 m away, turned);
+## a Mixamo clip keys it at rest so it plays in place on either fighter.
+static func _key_null_rest(animation: Animation, caf: Skeleton3D) -> void:
+	var rest: Transform3D = caf.get_bone_rest(caf.find_bone("null"))
+	var position: int = animation.add_track(Animation.TYPE_POSITION_3D)
+	animation.track_set_path(position, NodePath("Skeleton3D:null"))
+	animation.position_track_insert_key(position, 0.0, rest.origin)
+	var rotation: int = animation.add_track(Animation.TYPE_ROTATION_3D)
+	animation.track_set_path(rotation, NodePath("Skeleton3D:null"))
+	animation.rotation_track_insert_key(rotation, 0.0, rest.basis.get_rotation_quaternion())
 
 
 ## An in-place walk (Mixamo "In Place"): each of the two steps of the cycle

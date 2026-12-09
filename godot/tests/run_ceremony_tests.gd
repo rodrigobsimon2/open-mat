@@ -16,6 +16,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_outfit_parts()
 	_test_celebration_choice()
+	_test_post_bout_rest()
 	_test_aside_spot()
 	_test_cinematic_lens()
 	await _test_presence()
@@ -323,7 +324,7 @@ func _test_submission_ceremony() -> void:
 	)
 	var relaxed_position: float = arena.fighter_a.current_position()
 	await _wait(3)
-	_expect(arena.fighter_a.current_clip() == PostBoutClips.WAIT_CLIPS[0] and arena.fighter_a.current_position() > relaxed_position, "winner stays animated in the post-bout relaxed hold")
+	_expect(arena.fighter_a.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP and arena.fighter_a.current_position() > relaxed_position, "winner waits in the Happy Idle after the celebration")
 	arena.restart_bout()
 	await _wait(3)
 	_expect(
@@ -362,3 +363,32 @@ func _test_decision_and_draw() -> void:
 		Engine.time_scale = 1.0
 		arena.queue_free()
 		await _wait(2)
+
+
+func _test_post_bout_rest() -> void:
+	## Operator 09/12/2026: after the bout a fighter sometimes sits on the mat
+	## and gets up again; the winner waits in Happy Idle, the other in Idle.
+	_expect(PostBoutRest.sit_chance(true, false) == 0.0 and PostBoutRest.sit_chance(false, false) > 0.0 and PostBoutRest.sit_chance(false, false) < 1.0, "only sometimes, and never the winner, sits on the mat")
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.BLUE)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var winner: PostBoutRest = PostBoutRest.begin(rig, true, false, rng)
+	_expect(rig.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP, "the winner waits in Happy Idle")
+	var rest: PostBoutRest = PostBoutRest.begin(rig, false, true, rng)
+	_expect(rig.current_clip() == PostBoutClips.IDLE_CLIP and winner.step == PostBoutRest.Step.STANDING, "the other waits in Idle")
+	var spot: Vector3 = rig.get_bip_world_position()
+	rest.advance(PostBoutRest.SIT_DELAY_SEC + 0.1)
+	_expect(rest.step == PostBoutRest.Step.SITTING_DOWN and rig.current_clip() == PostBoutRest.STAND_UP_CLIP and rig.anim_player.get_playing_speed() < 0.0, "he sits down by playing Standing Up backwards")
+	_expect(Vector2(rig.get_bip_world_position().x - spot.x, rig.get_bip_world_position().z - spot.z).length() < 0.02, "sitting down starts where he stood")
+	rig.anim_player.seek(0.0, true)
+	rest.advance(0.0)
+	_expect(rest.step == PostBoutRest.Step.SITTING and rig.current_clip() == PostBoutRest.SIT_CLIP, "he sits on the mat (Male Sitting Pose)")
+	rig.advance_pose(0.0)
+	_expect(rig.get_pelvis_world_position().y < 0.3, "seated on the floor (pelvis %.2f m)" % rig.get_pelvis_world_position().y)
+	rest.advance(PostBoutRest.SIT_SECONDS.y + 0.1)
+	_expect(rest.step == PostBoutRest.Step.GETTING_UP and rig.current_clip() == PostBoutRest.STAND_UP_CLIP, "he gets up (Standing Up)")
+	rig.anim_player.seek(rig.anim_player.current_animation_length, true)
+	rest.advance(0.0)
+	_expect(rest.step == PostBoutRest.Step.STANDING and rig.current_clip() == PostBoutClips.IDLE_CLIP, "and waits in Idle again")
+	rig.queue_free()

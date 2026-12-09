@@ -1,13 +1,15 @@
 class_name BoutIntro
 extends Node
 ## Pre-bout broadcast presentation (NBA 2K / UFC BJJ style) before Round 1 starts:
-## 1. RED_CORNER: camera frames Red in his corner acknowledging the crowd with
+## 1. RED_CORNER: camera frames Red in his corner bowing to the mat with the
 ##    broadcast lower-third card (flag, name, corner, weight class);
-## 2. BLUE_CORNER: camera frames Blue in his corner acknowledging the crowd with
-##    broadcast lower-third card;
-## 3. TALE_OF_THE_TAPE: fighters step to centre mat face-off with the referee
+## 2. BLUE_CORNER: camera frames Blue in his corner bowing with his card;
+## 3. TALE_OF_THE_TAPE: the fighters shake hands at centre mat with the referee
 ##    performing the original JA400 bout-start gesture while the Tale of the Tape
 ##    matchup graphic is displayed.
+## Bows, handshake and the corner wait are Mixamo clips (operator, 09/12/2026:
+## "hoje só temos os fighting idles"); the bow is the greeting to step on the
+## mat, then each fighter waits in Idle.
 ## Pressing Cross (✕) creates an immediate smooth cut to Round 1.
 ## Example: BoutIntro.create(arena)
 
@@ -15,11 +17,15 @@ enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE, ARENA_PAN, W
 
 const PAN_SECONDS: float = 2.4
 const CORNER_SECONDS: float = 2.8
-const TAPE_SECONDS: float = 3.2
+const TAPE_SECONDS: float = 3.6
 const FADE_SECONDS: float = 0.45
-const RED_INTRO_CLIP: String = "JB050_00_A"
-const BLUE_INTRO_CLIP: String = "JB050_01_A"
-const FACEOFF_OFFSET_M: float = 1.05
+const BOW_CLIPS: PackedStringArray = ["MX_BOW_FORMAL", "MX_BOW_INFORMAL"]
+const WAIT_CLIP: String = "MX_IDLE"
+## Blue plays the first handshake, Red the second. Each steps 0.23 m in and
+## reaches 0.43 m past his pelvis, so their right hands meet 1.5-2.1 s in
+## when they start 1.3 m apart, face to face (measured on the CAF rig).
+const HANDSHAKE_CLIPS: PackedStringArray = ["MX_SHAKE_HANDS_1", "MX_SHAKE_HANDS_2"]
+const HANDSHAKE_OFFSET_M: float = 0.655
 const CORNER_CAM_DIST_M: float = 2.35
 const CORNER_CAM_HEIGHT_M: float = 1.32
 const TAPE_CAM_DIST_M: float = 4.2
@@ -31,6 +37,7 @@ var phase: Phase = Phase.IDLE
 ## has a walkway.
 var walk_in: bool = true
 var elapsed: float = 0.0
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var intro_camera: Camera3D
 var layer: CanvasLayer
 var fighter_card: Control
@@ -56,6 +63,10 @@ static func create(owner_arena: GrapplingArena) -> BoutIntro:
 
 
 func _ready() -> void:
+	_rng.randomize()
+	for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
+		if rig != null:
+			MixamoMotion.install(rig)
 	intro_camera = Camera3D.new()
 	intro_camera.name = "IntroCamera"
 	intro_camera.fov = 46.0
@@ -79,7 +90,7 @@ func begin() -> void:
 func _start_walk_in() -> bool:
 	## Opponent and referee wait at their places while he walks to his corner.
 	_enter(Phase.RED_CORNER)
-	_pose_fighter(arena.fighter_b, -_blue_direction() * CornerTeam.REST_APOTHEM_M, _blue_direction(), CornerTeam.STAND_CLIP, true)
+	_pose_fighter(arena.fighter_b, -_blue_direction() * CornerTeam.REST_APOTHEM_M, _blue_direction(), WAIT_CLIP, true)
 	layer.visible = false
 	var corner: Vector2 = _blue_direction() * CornerTeam.REST_APOTHEM_M
 	if BoutWalkIn.start(arena, corner, _present) == null:
@@ -136,6 +147,8 @@ func _physics_process(delta: float) -> void:
 			_enter(Phase.RED_CORNER)
 		return
 	_update_card_fade()
+	for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
+		_wait_when_done(rig)
 	match phase:
 		Phase.RED_CORNER:
 			_orbit_corner_camera(false)
@@ -149,6 +162,19 @@ func _physics_process(delta: float) -> void:
 			_orbit_tape_camera()
 			if elapsed >= TAPE_SECONDS:
 				finish()
+
+
+static func _wait_when_done(rig: FighterRig) -> void:
+	## A bow or the handshake flows into the Idle wait when it ends.
+	var clip: String = rig.current_clip()
+	if not (clip in BOW_CLIPS or clip in HANDSHAKE_CLIPS):
+		return
+	if rig.current_position() >= rig.anim_player.current_animation_length - 0.05:
+		rig.play_clip(WAIT_CLIP, true, 0.4)
+
+
+func _bow() -> String:
+	return BOW_CLIPS[_rng.randi_range(0, BOW_CLIPS.size() - 1)]
 
 
 func _pan_arena() -> void:
@@ -184,23 +210,23 @@ func _enter(next: Phase) -> void:
 	var red_spot: Vector2 = -blue_dir * CornerTeam.REST_APOTHEM_M
 	var referee: Referee = arena.get_node_or_null("Referee") as Referee
 	if next == Phase.RED_CORNER:
-		_pose_fighter(arena.fighter_b, red_spot, blue_dir, RED_INTRO_CLIP, false)
-		_pose_fighter(arena.fighter_a, blue_spot, -blue_dir, CornerTeam.STAND_CLIP, true)
+		_pose_fighter(arena.fighter_b, red_spot, blue_dir, _bow(), false)
+		_pose_fighter(arena.fighter_a, blue_spot, -blue_dir, WAIT_CLIP, true)
 		if referee != null:
 			referee.place(Vector2(0.0, -1.35), Vector2(0.0, 1.0))
 		_show_fighter_card(true)
 		_orbit_corner_camera(false)
 	elif next == Phase.BLUE_CORNER:
-		_pose_fighter(arena.fighter_b, red_spot, blue_dir, CornerTeam.STAND_CLIP, true)
-		_pose_fighter(arena.fighter_a, blue_spot, -blue_dir, BLUE_INTRO_CLIP, false)
+		_pose_fighter(arena.fighter_b, red_spot, blue_dir, WAIT_CLIP, true)
+		_pose_fighter(arena.fighter_a, blue_spot, -blue_dir, _bow(), false)
 		_show_fighter_card(false)
 		_orbit_corner_camera(true)
 	elif next == Phase.TALE_OF_THE_TAPE:
 		_pose_fighter(
-			arena.fighter_a, blue_dir * FACEOFF_OFFSET_M, -blue_dir, CornerTeam.STAND_CLIP, true
+			arena.fighter_a, blue_dir * HANDSHAKE_OFFSET_M, -blue_dir, HANDSHAKE_CLIPS[0], false
 		)
 		_pose_fighter(
-			arena.fighter_b, -blue_dir * FACEOFF_OFFSET_M, blue_dir, CornerTeam.STAND_CLIP, true
+			arena.fighter_b, -blue_dir * HANDSHAKE_OFFSET_M, blue_dir, HANDSHAKE_CLIPS[1], false
 		)
 		if referee != null:
 			referee.begin_start_at(Vector2(0.0, -1.35), Vector2(0.0, 1.0))
@@ -216,6 +242,7 @@ static func _pose_fighter(
 		Basis(Vector3.UP, atan2(facing.x, facing.y)), Vector3(spot.x, 0.0, spot.y)
 	)
 	rig.crossfade_to(clip, looped, 0.0)
+	rig.anim_player.seek(0.0, true)  # sample now: the bip of the last clip moved the spot
 	rig.pose_blend.duration = 0.0
 	rig.advance_pose(0.0)
 	var bip: Vector3 = rig.get_bip_world_position()
