@@ -3,7 +3,8 @@ extends RefCounted
 ## Weekly and monthly loop (spec v1.5 §2):
 ## - five action blocks per week; each costs/gives cash, weekly energy,
 ##   monthly fatigue, skill points (to the CafProfile) and hype;
-## - weekly energy refills every week; fatigue accumulates over the month;
+## - fatigue follows the athlete and sets the energy of the next week
+##   (CareerCondition); brand commitments take a block (CareerSponsorAgenda);
 ##   the planned blocks spend it as they are slotted (planned_energy, shown in
 ##   the header) and run_week deducts it before the refill (operator,
 ##   30/11/2026: "a energy nunca é gasta");
@@ -92,7 +93,15 @@ static func week_event(state: CareerState) -> CareerCalendar.CareerEvent:
 
 
 static func reserved(state: CareerState, slot: int) -> bool:
-	return slot == locked_slot(state)
+	## Blocks the camp cannot use: the classes and this week's brand commitments.
+	return slot == locked_slot(state) or not CareerSponsorAgenda.block_call(state, slot).is_empty()
+
+
+static func _full_week_open(state: CareerState) -> bool:
+	for slot: int in range(CareerState.SLOT_COUNT):
+		if reserved(state, slot):
+			return false
+	return true
 
 
 static func block_reason(state: CareerState, slot: int, entry: Dictionary, profile: CafProfile = null) -> String:
@@ -103,6 +112,8 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary, profi
 		return "MANAGE TEACHING AT YOUR ACADEMY"
 	if slot == locked_slot(state):
 		return "SLOT LOCKED · TEACHING AT GYM"
+	if reserved(state, slot):
+		return "SLOT TAKEN · BRAND COMMITMENT"
 	if entry.get("weekend_only", false) and slot != CareerState.WEEKEND_SLOT:
 		return "WEEKEND ONLY (SLOT 5)"
 	var requirement: String = activity_requirement(state, entry, profile)
@@ -110,7 +121,7 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary, profi
 		return requirement
 	if bool(entry.get("heals", false)) and state.cash < 150:
 		return "NOT ENOUGH CASH"
-	if entry.get("full_week", false) and locked_slot(state) >= 0:
+	if entry.get("full_week", false) and not _full_week_open(state):
 		return "NEEDS ALL 5 BLOCKS"
 	var remaining: int = planned_energy(state, slot)
 	if entry.get("full_week", false):
@@ -209,10 +220,11 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 			continue
 		recorded_instructional = recorded_instructional or action_id == "instructional"
 		state.bookings.erase(action_id)  # an invite is good for one booking
-		var delta: Delta = preview(state, entry)
-		_add(total, delta)
+		_add(total, CareerCondition.block_delta(state, index, entry))
+		CareerCondition.record_training(state, action_id)
 		if action_id == "physio":
 			state.injured = false
+	_deliver_calls(state, total)
 	if recorded_instructional:
 		state.instructionals_owned.append(
 			{
@@ -235,6 +247,13 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 	if state.monthly_fatigue >= INJURY_FATIGUE + 10 and not already_injured:
 		state.injured = true  # overtraining camp injury (proto threshold)
 	return total
+
+
+static func _deliver_calls(state: CareerState, total: Delta) -> void:
+	## The brand commitments confirmed for this week are done with the camp.
+	for call: Dictionary in CareerSponsorAgenda.week_calls(state, "CONFIRMED"):
+		call["status"] = "COMPLETED"
+		_add(total, CareerSponsorship.deliver(state, call))
 
 
 static func _record_class(state: CareerState, slot: int) -> bool:
@@ -279,7 +298,7 @@ static func advance_week(state: CareerState, profile: CafProfile) -> MonthReport
 	state.slots = CareerState.empty_slots()
 	if state.teaching_at_gym:
 		state.slots[0] = TEACHING_MARK
-	state.weekly_energy = CareerState.FULL_ENERGY
+	CareerCondition.start_week(state)
 	_expire_invites(state)
 	if state.week < WEEKS_PER_MONTH:
 		state.week += 1
@@ -330,7 +349,7 @@ static func _month_budget(state: CareerState, upcoming_classes: int) -> MonthRep
 	for slot: String in state.sponsors:
 		var entry: Dictionary = CareerCatalog.sponsor(str(state.sponsors[slot]["id"]))
 		if int(entry.get("monthly", 0)) > 0:
-			report.income[str(entry["name"]).to_upper()] = int(state.sponsors[slot].get("monthly", entry["monthly"]))
+			report.income[str(entry["name"]).to_upper()] = roundi(int(state.sponsors[slot].get("monthly", entry["monthly"])) * CareerImage.pay_factor(state.sponsors[slot]))
 	var royalties: int = 0
 	for course: Dictionary in state.instructionals_owned:
 		royalties += int(course["monthly"])
@@ -446,7 +465,10 @@ static func fatigue_factor(fatigue: int) -> float:
 
 static func stamina_ceiling(state: CareerState, travel: String) -> float:
 	## Starting stamina ceiling share for a fight (1.0 = full).
-	return ceiling_for(state.monthly_fatigue, travel, state.injured)
+	var ceiling: float = ceiling_for(state.monthly_fatigue, travel, state.injured)
+	if CareerCondition.rusty(state):
+		ceiling -= CareerCondition.RUST_CEILING
+	return maxf(ceiling, 0.4)
 
 
 static func ceiling_for(fatigue: int, travel: String, injured: bool) -> float:

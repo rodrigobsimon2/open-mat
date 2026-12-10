@@ -63,19 +63,26 @@ pub fn to_pixel(color: [f32; 3]) -> Rgb<u8> {
 /// and filtering never bleed the unpainted background into the seams.
 pub fn dilate(image: &mut RgbImage, filled: &mut [bool], margin: u32) {
     let (w, h) = image.dimensions();
+    let mut edge: Vec<(u32, u32)> = (0..h).flat_map(|y| (0..w).map(move |x| (x, y))).filter(|&(x, y)| !filled[(y * w + x) as usize]).collect();
     for _ in 0..margin {
-        let before = filled.to_vec();
-        for y in 0..h {
-            for x in 0..w {
-                if !before[(y * w + x) as usize] {
-                    if let Some(color) = neighbour_color(image, &before, x, y) {
-                        image.put_pixel(x, y, color);
-                        filled[(y * w + x) as usize] = true;
-                    }
-                }
-            }
+        let grown: Vec<(u32, u32, Rgb<u8>)> = edge.iter().filter_map(|&(x, y)| neighbour_color(image, filled, x, y).map(|color| (x, y, color))).collect();
+        for &(x, y, color) in &grown {
+            image.put_pixel(x, y, color);
+            filled[(y * w + x) as usize] = true;
         }
+        edge = empty_around(&grown, filled, w, h);
     }
+}
+
+/// Unpainted pixels next to the ones just painted, once each.
+fn empty_around(grown: &[(u32, u32, Rgb<u8>)], filled: &[bool], w: u32, h: u32) -> Vec<(u32, u32)> {
+    let mut out: Vec<(u32, u32)> = grown.iter().flat_map(|&(x, y, _)| {
+        let (xs, ys) = (x.saturating_sub(1)..(x + 2).min(w), y.saturating_sub(1)..(y + 2).min(h));
+        ys.flat_map(move |ny| xs.clone().map(move |nx| (nx, ny)))
+    }).filter(|&(x, y)| !filled[(y * w + x) as usize]).collect();
+    out.sort_unstable();
+    out.dedup();
+    out
 }
 
 /// Mean colour of the painted 8-neighbours: an even bleed, without the

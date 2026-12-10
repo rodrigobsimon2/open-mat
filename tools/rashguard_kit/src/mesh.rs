@@ -21,7 +21,7 @@ pub struct Bounds {
 }
 
 /// Loads mesh `mesh_index` of a .glb whose buffers live in its BIN chunk.
-/// Example: `load(Path::new("face_04.glb"), 4)` -> the rg fabric (face_04.json, mesh 4).
+/// Example: `load(Path::new("kit_garments.glb"), 0)` -> the rash guard.
 pub fn load(path: &Path, mesh_index: usize) -> Result<RashMesh, String> {
     let gltf = gltf::Gltf::open(path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
     let blob = gltf.blob.clone().ok_or_else(|| format!("{} has no BIN chunk; expected a .glb", path.display()))?;
@@ -73,16 +73,16 @@ mod tests {
     use super::*;
 
     pub fn model() -> std::path::PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../godot/assets/caf/characters/face_04.glb")
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../inputs/kit_garments.glb")
     }
 
     #[test]
     fn loads_the_rash_guard_fabric() {
-        let mesh = load(&model(), 4).expect("face_04 rash guard");
+        let mesh = load(&model(), 0).expect("kit_garments rash guard");
         let bounds = mesh.bounds();
-        // Blender measured the same mesh at x ±0.62 m, height 1.04-1.60 m.
-        assert!((bounds.max[0] - 0.62).abs() < 0.01 && (bounds.min[0] + 0.62).abs() < 0.01);
-        assert!((bounds.min[1] - 1.04).abs() < 0.01 && (bounds.max[1] - 1.605).abs() < 0.01);
+        // Cuffs at 0.62 m, hem tucked into the shorts, collar at the nape.
+        assert!((bounds.max[0] - 0.62).abs() < 0.02 && (bounds.min[0] + 0.62).abs() < 0.02);
+        assert!((bounds.min[1] - 0.94).abs() < 0.01 && (bounds.max[1] - 1.53).abs() < 0.04, "{bounds:?}");
         assert!(mesh.triangles.len() > 2000);
     }
 

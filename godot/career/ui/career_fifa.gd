@@ -271,7 +271,7 @@ static func split(total: float, shares: Array) -> PackedFloat32Array:
 
 # --- v2 counterparts of the CareerStyle builders (same arguments), for the
 # modals, fight day, career entry and loading screens. CareerStyle itself stays
-# as it is: the main menu's EVENTS SHOWCASE also uses it.
+# as it is.
 
 
 static func text(content: String, size: int, color: Color = WHITE, bold: bool = false) -> Label:

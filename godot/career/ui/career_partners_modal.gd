@@ -52,6 +52,10 @@ func _deal_row(signed: Dictionary, entry: Dictionary) -> Control:
 	terms.add_child(CareerFifa.body(deal_terms(entry, signed), 18, CareerFifa.MUTED_LIGHT))
 	terms.add_child(duty_line(entry, signed))
 	terms.add_child(CareerFifa.body(LocalText.message("DEAL %s   ·   STORE: %s") % [CareerSponsorship.level_text(signed), store_perk(signed)], 17, CareerFifa.NEON, 700))
+	var tone: String = LocalText.message(CareerImage.tone_text(entry))
+	if CareerImage.mood(signed) != 0:
+		tone = LocalText.message("%s   ·   BRAND IS %s") % [tone, CareerImage.mood_text(signed)]
+	terms.add_child(CareerFifa.body(tone, 16, CareerFifa.MUTED_LIGHT))
 	terms.add_child(CareerFifa.body(exclusive_text(entry), 16, CareerFifa.MUTED_LIGHT))
 	return row
 
@@ -60,7 +64,7 @@ static func deal_terms(entry: Dictionary, signed: Dictionary) -> String:
 	## "PAYS $700 / MONTH · $150 / WIN · ... GOAL 1/2" or the Tier 1 perk.
 	if entry.has("perk"):
 		return LocalText.message("BARTER: %s   ·   %s") % [LocalText.message(str(entry["perk"])), CareerSponsorship.duty_text(entry)]
-	var monthly: String = CareerStyle.money(int(signed.get("monthly", entry["monthly"])))
+	var monthly: String = CareerStyle.money(roundi(int(signed.get("monthly", entry["monthly"])) * CareerImage.pay_factor(signed)))
 	var goal: String = LocalText.message("   GOAL %d/%d") % [int(signed.get("progress", 0)), int(entry["goal_target"])]
 	return LocalText.message("PAYS %s / MONTH · %s%s") % [monthly, CareerSponsorship.bonus_text(entry), goal]
 

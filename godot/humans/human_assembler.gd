@@ -1,0 +1,153 @@
+class_name HumanAssembler
+extends RefCounted
+## Puts a HumanAppearance on a FighterRig: every mesh the rig wore is
+## dropped, and the base human's parts (HumanPart) are mixed with the
+## person's morphs and bound to the rig's skeleton. Skin hidden by a garment
+## is left out.
+## Example: HumanAssembler.dress(rig, HumanLooks.for_character("face_03", colors))
+
+const PARTS_DIR: String = "res://assets/humans/parts/human_%s.res"
+const BODY_NODE: String = "HumanBody"
+const LYCRA_NODE: String = "HumanLycra"
+## Skin a fighter always shows (slots of tools/blender/human_garments.py).
+const FIGHTER_SKIN: PackedStringArray = ["head", "hands", "legs", "feet"]
+const LOOK_META: StringName = &"human_appearance"
+const PART_META: StringName = &"human_part"
+## CAF bones the fighter rig does not have, unweighted in every part.
+const MISSING_BONES: Array[String] = ["D_Mouth"]
+const FALLBACK_BONE: String = "Bip Head"
+## Covers a person in any pose (standing, scrambles, ground) in rig space.
+const BODY_AABB: AABB = AABB(Vector3(-1.6, -0.4, -1.6), Vector3(3.2, 2.8, 3.2))
+## Mixed meshes kept for rigs that wear the same body (walk, bout, podium).
+const CACHE_LIMIT: int = 48
+
+static var _mixed: Dictionary[String, ArrayMesh] = {}
+static var _parts: Dictionary[String, HumanPart] = {}
+
+
+static func dress(rig: FighterRig, look: HumanAppearance) -> int:
+	## Returns the number of meshes worn (0 when the rig has no skeleton).
+	if rig == null or rig.skeleton == null:
+		return 0
+	undress(rig)
+	rig.set_meta(LOOK_META, look)
+	var weights: Dictionary = look.morph_weights()
+	var worn: Array[MeshInstance3D] = _wear_head(rig, look, weights)
+	worn.append_array(_wear_outfit(rig, look, weights) if HumanOutfits.exists(look.outfit) else _wear_uniform(rig, look, weights))
+	return worn.filter(func(mesh: MeshInstance3D) -> bool: return mesh != null).size()
+
+
+static func _wear_head(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
+	var worn: Array[MeshInstance3D] = [
+		_wear(rig, "HumanEyes", "eyes", [], weights, HumanMaterials.eyes(look)),
+		_wear(rig, "HumanEyebrows", "eyebrows", [], weights, HumanMaterials.eyebrows(look)),
+		_wear(rig, "HumanEyelashes", "eyelashes", [], weights, HumanMaterials.eyelashes()),
+		_wear(rig, "HumanTeeth", "teeth", [], weights, HumanMaterials.teeth()),
+	]
+	if not look.hair.is_empty():
+		worn.append(_wear(rig, "HumanHair", "hair_" + look.hair, [], weights, HumanMaterials.hair(look)))
+	return worn
+
+
+static func _wear_uniform(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
+	## Rash guard, shorts and the lycra under them.
+	var short_sleeves: bool = HumanClothes.short_sleeves(look.clothes)
+	var shown: PackedStringArray = FIGHTER_SKIN + PackedStringArray(["sleeves", "wrists"]) if short_sleeves else FIGHTER_SKIN
+	return [
+		_wear(rig, BODY_NODE, "body", shown, weights, HumanMaterials.skin(look)),
+		_wear(rig, LYCRA_NODE, "body", ["shorts"], weights, CompressionShorts.lycra()),
+		_wear(rig, "HumanRashGuard", "rash_short" if short_sleeves else "rash_long", [], weights, HumanClothes.rash_guard(look.clothes)),
+		_wear(rig, "HumanShorts", "shorts", [], weights, HumanClothes.shorts(look.clothes)),
+	]
+
+
+static func _wear_outfit(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
+	var parts: PackedStringArray = HumanOutfits.parts(look.outfit)
+	return [
+		_wear(rig, BODY_NODE, "body", HumanOutfits.shown(look.outfit), weights, HumanMaterials.skin(look)),
+		_wear(rig, "HumanOutfit", parts[0], [], weights, HumanOutfits.cloth(look.outfit)),
+		_wear(rig, "HumanShoes", parts[1], [], weights, HumanOutfits.shoes(look.outfit)),
+	]
+
+
+static func undress(rig: FighterRig) -> void:
+	for node: Node in rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false):
+		node.get_parent().remove_child(node)
+		node.free()
+
+
+static func look_of(rig: FighterRig) -> HumanAppearance:
+	## The appearance the rig wears, null for a rig dressed another way.
+	return rig.get_meta(LOOK_META) as HumanAppearance if rig != null and rig.has_meta(LOOK_META) else null
+
+
+static func reshape(rig: FighterRig, muscle: float, weight: float) -> bool:
+	## Changes only the body's build, on the meshes already worn. False when
+	## the rig wears no human or already has that build.
+	var look: HumanAppearance = look_of(rig)
+	if look == null or (is_equal_approx(look.muscle, muscle) and is_equal_approx(look.weight, weight)):
+		return false
+	look.muscle = muscle
+	look.weight = weight
+	var weights: Dictionary = look.morph_weights()
+	for node: Node in rig.skeleton.get_children():
+		if node.has_meta(PART_META):
+			var source: Array = node.get_meta(PART_META)
+			(node as MeshInstance3D).mesh = mixed_mesh(source[0], source[1], weights)
+	return true
+
+
+static func part(id: String) -> HumanPart:
+	## The base human's part, null when it was not built. Example: part("body")
+	## Kept loaded: the parts are read from disk once.
+	var path: String = PARTS_DIR % id
+	if not _parts.has(id) and ResourceLoader.exists(path):
+		_parts[id] = load(path) as HumanPart
+	return _parts.get(id)
+
+
+static func mixed_mesh(id: String, slots: PackedStringArray, weights: Dictionary) -> ArrayMesh:
+	var key: String = "%s|%s|%s" % [id, slots, weights]
+	if _mixed.has(key):
+		return _mixed[key]
+	if _mixed.size() >= CACHE_LIMIT:
+		_mixed.clear()
+	var source: HumanPart = part(id)
+	var mesh: ArrayMesh = source.mixed(weights, slots)
+	mesh.resource_name = "human_" + id
+	_mixed[key] = mesh
+	return mesh
+
+
+static func _wear(
+	rig: FighterRig, node_name: String, id: String, slots: PackedStringArray, weights: Dictionary, material: Material
+) -> MeshInstance3D:
+	var source: HumanPart = part(id)
+	if source == null:
+		push_error("HumanAssembler: %s is missing; run tools/build_human_parts.gd" % (PARTS_DIR % id))
+		return null
+	var instance: MeshInstance3D = MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mixed_mesh(id, slots, weights)
+	instance.skin = bound_skin(source.skin, rig.skeleton)
+	instance.custom_aabb = BODY_AABB
+	instance.material_override = material
+	instance.set_meta(PART_META, [id, slots])
+	rig.skeleton.add_child(instance)
+	instance.skeleton = NodePath("..")
+	return instance
+
+
+static func bound_skin(source: Skin, skeleton: Skeleton3D) -> Skin:
+	## The part's binds on this skeleton's own rest; the CAF bones the rig
+	## lacks move nothing and ride with the head.
+	var skin: Skin = Skin.new()
+	for bind: int in source.get_bind_count():
+		var bone: int = skeleton.find_bone(String(source.get_bind_name(bind)))
+		if bone < 0:
+			if not String(source.get_bind_name(bind)) in MISSING_BONES:
+				push_error("HumanAssembler: bind %d is bone '%s', which the rig lacks" % [bind, source.get_bind_name(bind)])
+			bone = skeleton.find_bone(FALLBACK_BONE)
+		skin.add_bind(bone, skeleton.get_bone_global_rest(bone).affine_inverse())
+		skin.set_bind_name(bind, skeleton.get_bone_name(bone))
+	return skin

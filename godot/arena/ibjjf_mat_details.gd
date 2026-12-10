@@ -22,6 +22,9 @@ const MAT_NAMES: Array = [
 ]
 const CORNER_M: float = IbjjfPavilion.PLAY_HALF_M + 0.25
 const MONITOR_HEIGHT_M: float = 1.7
+## The stand's footprint (width, height, depth) and its screen's centre.
+const MONITOR_SIZE: Vector3 = Vector3(1.15, 1.12, 0.37)
+const SCREEN_CENTER: Vector3 = Vector3(0.0, 0.75, 0.09)
 const RIG_HEIGHT_M: float = 7.2
 const RIG_HALF_M: float = 4.2
 
@@ -95,32 +98,22 @@ static func _build_labels(root: Node3D) -> void:
 
 
 static func _build_monitors(root: Node3D) -> void:
-	var poles: Array[Transform3D] = []
+	## A Tripo television on a floor stand per mat
+	## (inputs/arena_models/scoreboard-stand.fbx) with the scoreboard on it.
+	var stands: Array[Transform3D] = []
 	var screens: Array[Transform3D] = []
 	for center: Vector2 in mat_centers():
 		var foot: Vector3 = Vector3(
 			center.x + CORNER_M, IbjjfPavilion.MAT_TOP_Y, center.y - CORNER_M
 		)
 		var facing: Basis = Basis(Vector3.UP, atan2(center.x - foot.x, center.y - foot.z))
-		poles.append(Transform3D(Basis(), foot + Vector3(0.0, MONITOR_HEIGHT_M * 0.5, 0.0)))
-		screens.append(Transform3D(facing, foot + Vector3(0.0, MONITOR_HEIGHT_M, 0.0)))
-	var metal: StandardMaterial3D = IbjjfPavilion.material(Color("#2a2c31"), 0.4)
-	IbjjfPavilion.multi(
-		root,
-		"MonitorPostes",
-		IbjjfPavilion.box_mesh(Vector3(0.06, MONITOR_HEIGHT_M, 0.06), metal),
-		poles
-	)
+		stands.append(Transform3D(facing, foot))
+		screens.append(Transform3D(facing, foot).translated_local(SCREEN_CENTER))
+	TripoVenueModel.batch(root, "props/scoreboard-stand", "MonitorPostes", stands, MONITOR_SIZE, -PI * 0.5)
 	var screen: QuadMesh = QuadMesh.new()
 	screen.size = Vector2(1.0, 0.56)
 	screen.material = _scoreboard_material()
 	IbjjfPavilion.multi(root, "MonitorTelas", screen, screens)
-	var backs: Array[Transform3D] = []
-	for transform: Transform3D in screens:
-		backs.append(transform.translated_local(Vector3(0.0, 0.0, -0.035)))
-	IbjjfPavilion.multi(
-		root, "MonitorCaixas", IbjjfPavilion.box_mesh(Vector3(1.06, 0.62, 0.06), metal), backs
-	)
 
 
 static func _scoreboard_material() -> StandardMaterial3D:
@@ -143,12 +136,12 @@ static func _scoreboard_material() -> StandardMaterial3D:
 
 
 static func _build_coach_chairs(root: Node3D) -> void:
-	var frame: StandardMaterial3D = IbjjfPavilion.material(Color("#202227"), 0.6)
+	## Tripo folding chairs; the seat node is where CornerCoaches sits a coach.
 	var seat_surface: StandardMaterial3D = IbjjfPavilion.material(Color("#2c3038"), 0.7)
-	var backs: Array[Transform3D] = []
 	var mats: Array[Vector2] = coach_mats()
 	for mat: int in range(mats.size()):
 		var center: Vector2 = mats[mat]
+		var chairs: Array[Transform3D] = []
 		for side: float in [-1.0, 1.0]:
 			var spot: Vector3 = Vector3(
 				center.x + side * CORNER_M, IbjjfPavilion.MAT_TOP_Y, center.y + CORNER_M
@@ -156,20 +149,14 @@ static func _build_coach_chairs(root: Node3D) -> void:
 			var seat: MeshInstance3D = IbjjfPavilion.box(
 				root,
 				"AssentoFixoTecnico_%d_%d" % [mat, int(side)],
-				spot + Vector3(0.0, 0.42, 0.0),
-				Vector3(0.44, 0.09, 0.42),
+				spot + Vector3(0.0, FoldingChairs.SEAT_Y, 0.0),
+				FoldingChairs.SEAT_SIZE,
 				seat_surface
 			)
 			seat.set_meta("face", center)
-			var away: Vector2 = (Vector2(spot.x, spot.z) - center).normalized() * 0.2
-			backs.append(
-				Transform3D(
-					Basis(Vector3.UP, atan2(-away.x, -away.y)), spot + Vector3(away.x, 0.72, away.y)
-				)
-			)
-	IbjjfPavilion.multi(
-		root, "TecnicoEncostos", IbjjfPavilion.box_mesh(Vector3(0.44, 0.5, 0.05), frame), backs
-	)
+			var toward: Vector2 = center - Vector2(spot.x, spot.z)
+			chairs.append(Transform3D(Basis(Vector3.UP, atan2(toward.x, toward.y)), spot))
+		FoldingChairs.build(root, "TecnicoCadeiras%d" % mat, chairs, Vector2(0, 1))
 
 
 static func coach_mats() -> Array[Vector2]:

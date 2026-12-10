@@ -20,6 +20,10 @@ var _finished: bool = false
 ## False while he walks from the mat to the podium (VenueStroll).
 var _presenting: bool = false
 var _podium: Node3D
+## Where the Push Press BJJ reporter waits (PushPressReporter), if he came.
+var _reporter_mark: Vector2 = Vector2.INF
+## The walk from the podium to the reporter, while it lasts.
+var reporter_stroll: VenueStroll
 
 
 static func start(arena: GrapplingArena, career: CareerSession, asset: String) -> void:
@@ -54,6 +58,9 @@ func _ready() -> void:
 		_finish.call_deferred()
 		return
 	_podium = podium
+	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
+	if way != null:
+		_reporter_mark = PushPressReporter.install(official_arena, way)
 	if not _walk_to_podium():
 		_present()
 
@@ -64,16 +71,14 @@ func _walk_to_podium() -> bool:
 	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
 	if way == null:
 		return false
-	var walker: FighterRig = FighterRig.new()
-	walker.name = "PodiumWalker"
-	add_child(walker)
-	ArenaSetup.dress_like_blue(official_arena, walker)
+	var walker: FighterRig = official_arena.fighter_a
+	RagdollBodies.restore_all(official_arena.ragdolls)
+	walker.show()
 	var facing: Vector2 = way.podium_mark.normalized()
 	var stroll: VenueStroll = VenueStroll.create(
 		self, walker, way, Vector2.ZERO, facing, way.podium_mark, "✕  GO TO THE PODIUM"
 	)
 	var present: Callable = func() -> void:
-		walker.queue_free()
 		stroll.queue_free()
 		_present()
 	stroll.arrived.connect(present, CONNECT_ONE_SHOT)
@@ -112,17 +117,7 @@ func _present() -> void:
 
 func _add_athlete(entrant: int, on_step: Vector3) -> void:
 	var player: bool = entrant == 0
-	var rig: FighterRig = FighterRig.new()
-	_stage.add_child(rig)
-	var profile: CafProfile = session.profile if player else null
-	var character: String = profile.character() if profile != null else "face_%02d" % (entrant % 12)
-	var appearance: Dictionary = ArenaSetup.bout_appearance(
-		official_arena, profile.appearance() if profile != null else {}, not player,
-		official_arena.blue_gym_id if player else ""
-	)
-	rig.setup(ArenaSetup.BLUE_COLOR if player else ArenaSetup.RED_COLOR, character, appearance)
-	if profile != null:
-		profile.apply_to(rig)
+	var rig: FighterRig = _player_rig() if player else _medallist_rig(entrant)
 	ExtraMotion.install(rig, BoutCeremony.LIBRARY_PATH)
 	var cheer: bool = player and session.last_summary.placement == 1
 	MixamoMotion.install(rig)
@@ -132,6 +127,26 @@ func _add_athlete(entrant: int, on_step: Vector3) -> void:
 	rig.advance_pose(0)
 	rig.position = on_step + Vector3.UP * (MatContact.new(rig).lift() + _stage.global_position.y)
 	athletes.append(rig)
+
+
+func _player_rig() -> FighterRig:
+	## The fighter who just left the mat, taken up to the podium.
+	var rig: FighterRig = official_arena.fighter_a
+	rig.mode = FighterRig.Mode.WALK
+	rig.anim_player.speed_scale = 1.0
+	rig.get_parent().remove_child(rig)
+	_stage.add_child(rig)
+	rig.transform = Transform3D.IDENTITY
+	rig.show()
+	return rig
+
+
+func _medallist_rig(entrant: int) -> FighterRig:
+	var rig: FighterRig = FighterRig.new()
+	_stage.add_child(rig)
+	var appearance: Dictionary = ArenaSetup.bout_appearance(official_arena, {}, true, "")
+	rig.setup(ArenaSetup.RED_COLOR, "face_%02d" % (entrant % CafProfile.FACE_COUNT), appearance)
+	return rig
 
 
 func _add_caption() -> void:
@@ -170,9 +185,35 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _finish() -> void:
+	## The presentation is over: off the podium to the reporter, where there
+	## is one, then the summary with the interview.
 	if _finished:
 		return
 	_finished = true
+	if not _walk_to_reporter():
+		_open_summary()
+
+
+func _walk_to_reporter() -> bool:
+	if _reporter_mark == Vector2.INF or not _presenting:
+		return false
+	_presenting = false
+	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
+	var walker: FighterRig = official_arena.fighter_a
+	walker.get_parent().remove_child(walker)
+	add_child(walker)
+	for node: Node in find_children("*", "CanvasLayer", false, false):
+		(node as CanvasLayer).hide()
+	var facing: Vector2 = _reporter_mark - way.podium_mark
+	reporter_stroll = VenueStroll.create(
+		self, walker, way, way.podium_mark, facing, _reporter_mark, PushPressReporter.PROMPT
+	)
+	reporter_stroll.arrived.connect(_open_summary, CONNECT_ONE_SHOT)
+	reporter_stroll.skipped.connect(_open_summary, CONNECT_ONE_SHOT)
+	return true
+
+
+func _open_summary() -> void:
 	var tree: SceneTree = get_tree()
 	var hub: CareerHub = CareerHub.create(session, true)
 	tree.root.add_child(hub)

@@ -78,7 +78,7 @@ func _schedule_cells(state: CareerState) -> void:
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(view_year, view_month):
 		var day: int = day_of(event)
 		while _events_by_day.has(day):
-			day -= 1
+			day += 1  # two events on one weekend: Saturday and Sunday (Friday may hold a brand)
 		_events_by_day[day] = event
 	if viewing_today():
 		for call: Dictionary in CareerSponsorAgenda.month_plan(state):
@@ -362,6 +362,7 @@ func _inspect_sponsor(call: Dictionary, width: float, hero: float) -> void:
 	_rows([
 		["PAYS", CareerSponsorship.reward_text(kind)],
 		["WEAR", CareerSponsorship.cost_text(kind)],
+		["BLOCK", CareerState.SLOT_TITLES[CareerSponsorAgenda.block_of(call)]],
 		["STATUS", call["status"]],
 	], width, hero + 156.0)
 	if call["status"] == "PENDING":

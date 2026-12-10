@@ -1,11 +1,12 @@
 extends SceneTree
 ## Prints, per arena hold, how much of each fighter's drawn body is inside the
 ## other's (operator 08/12/2026: "corrija os atravessamentos"): the whole
-## generated body of each (GenericBaseBody, a closed mesh) as the arena shows
+## body of each (the base human's, a closed mesh, with his morphs) as the arena shows
 ## it after the ragdoll step; vertices inside the other body, how deep (95th
 ## percentile) and the pairs of regions that cross most. The capsule overlap of
 ## measure_ragdoll_tracking.gd does not see this: the skin lies up to 6 cm
 ## outside the original capsules.
+## BUILD=0.95,0.85 in the environment gives both fighters that muscle and weight.
 ## SKIN_MARGIN_M=0 in the environment simulates the file's capsule sizes.
 ## Run: godot --headless --fixed-fps 60 --path godot -s tools/measure_skin_crossing.gd -- [STATE ...]
 
@@ -24,7 +25,7 @@ const REGIONS: Dictionary = {
 	"Finger": "mao",
 }
 
-var whole: Mesh
+var bodies: Dictionary[FighterRig, ArrayMesh] = {}
 
 
 func _init() -> void:
@@ -38,8 +39,11 @@ func _run() -> void:
 	arena.play_pre_fight_intro = false
 	root.add_child(arena)
 	await physics_frame
-	var source: Node = (load(GenericBaseBody.GLB_PATH) as PackedScene).instantiate()
-	whole = (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
+		if OS.has_environment("BUILD"):
+			var build: PackedStringArray = OS.get_environment("BUILD").split(",")
+			HumanAssembler.reshape(rig, float(build[0]), float(build[1]))
+		bodies[rig] = HumanAssembler.part("body").mixed(HumanAssembler.look_of(rig).morph_weights())
 	var states: Array = Array(OS.get_cmdline_user_args())
 	if states.is_empty():
 		states = GrapplingArena.STATE_TRANSITIONS.keys()
@@ -50,7 +54,8 @@ func _run() -> void:
 			continue
 		total += await _measure(arena, state)
 	print("TOTAL vertices inside, summed over the holds: %d" % int(total))
-	source.free()
+	for rig: FighterRig in bodies:
+		print("margins cm ", range(RagdollShapes.PART_COUNT).map(func(part: int) -> float: return snappedf(HumanColliders.margin_m(rig, part) * 100.0, 0.1)))
 	arena.free()
 	quit()
 
@@ -67,7 +72,7 @@ func _measure(arena: GrapplingArena, state: String) -> float:
 	var found: Dictionary = {}
 	var depths: Array[float] = []
 	for side: int in 2:
-		var wall: StaticBody3D = solid(posed[1 - side])
+		var wall: StaticBody3D = solid(rigs[1 - side], posed[1 - side])
 		root.add_child(wall)
 		await physics_frame
 		await physics_frame
@@ -94,9 +99,10 @@ func _measure(arena: GrapplingArena, state: String) -> float:
 
 
 func body_points(rig: FighterRig) -> PackedVector3Array:
-	## Every vertex of the whole generated body as the rig is posed, world space.
-	var skin: Skin = (rig.skeleton.get_node(GenericBaseBody.MESH_NAME) as MeshInstance3D).skin
+	## Every vertex of the whole body as the rig is posed, world space.
+	var skin: Skin = (rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D).skin
 	var points: PackedVector3Array = PackedVector3Array()
+	var whole: ArrayMesh = bodies[rig]
 	for surface: int in range(whole.get_surface_count()):
 		for point: Vector3 in SkinStretch.skinned(whole.surface_get_arrays(surface), skin, rig.skeleton):
 			points.append(rig.skeleton.global_transform * point)
@@ -105,8 +111,9 @@ func body_points(rig: FighterRig) -> PackedVector3Array:
 
 func regions_of(rig: FighterRig) -> PackedStringArray:
 	## Region name of every vertex of body_points(), by its strongest bone.
-	var skin: Skin = (rig.skeleton.get_node(GenericBaseBody.MESH_NAME) as MeshInstance3D).skin
+	var skin: Skin = (rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D).skin
 	var names: PackedStringArray = PackedStringArray()
+	var whole: ArrayMesh = bodies[rig]
 	for surface: int in range(whole.get_surface_count()):
 		var arrays: Array = whole.surface_get_arrays(surface)
 		var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
@@ -118,10 +125,11 @@ func regions_of(rig: FighterRig) -> PackedStringArray:
 	return names
 
 
-func solid(points: PackedVector3Array) -> StaticBody3D:
+func solid(rig: FighterRig, points: PackedVector3Array) -> StaticBody3D:
 	## The posed body as a static triangle mesh the rays can hit from both sides.
 	var faces: PackedVector3Array = PackedVector3Array()
 	var first: int = 0
+	var whole: ArrayMesh = bodies[rig]
 	for surface: int in range(whole.get_surface_count()):
 		var arrays: Array = whole.surface_get_arrays(surface)
 		for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:

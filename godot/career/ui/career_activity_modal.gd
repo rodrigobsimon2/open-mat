@@ -2,6 +2,9 @@ class_name CareerActivityModal
 extends CareerModal
 ## Choose a camp block with the pad. Opening or cancelling preserves the plan.
 
+## The rules of the week in one paragraph (CareerCondition).
+const WEEK_RULES: String = "Two training blocks in a row cost +%d fatigue. Every %d energy left unspent eases 1 fatigue at the end of the week, and above %d fatigue the next week starts with less energy."
+
 var slot: int
 var options: Dictionary[String, Button] = {}
 
@@ -30,8 +33,11 @@ func build() -> void:
 	body.add_child(grid)
 	for entry: Dictionary in CareerCatalog.ACTIONS:
 		var reason: String = CareerWeek.block_reason(session.state, slot, entry, session.profile)
-		var delta: CareerWeek.Delta = CareerWeek.preview(session.state, entry)
+		var delta: CareerWeek.Delta = CareerCondition.block_delta(session.state, slot, entry)
 		var detail: String = "%s, %s" % [CareerTrainingTab.delta_text(delta), LocalText.message("%s FATIGUE") % CareerStyle.signed(delta.fatigue)]
+		var purpose: String = CareerCondition.purpose_text(entry["id"])
+		if not purpose.is_empty():
+			detail += "\n" + purpose
 		_add_option(
 			grid,
 			entry["id"],
@@ -40,6 +46,7 @@ func build() -> void:
 			reason.is_empty()
 		)
 	_add_option(grid, "", "Free Block", "Leave this block open", true)
+	body.add_child(CareerFifa.wrap(LocalText.message(WEEK_RULES) % [CareerCondition.STREAK_FATIGUE, CareerCondition.ENERGY_PER_POINT, CareerCondition.TIRED_FATIGUE], 18, UiTokens.INK_2, 1360.0))
 	body.add_child(CareerFifa.pad_prompt(["✕ SELECT", "○ CANCEL"], 17))
 
 
@@ -48,7 +55,7 @@ func _add_option(
 ) -> void:
 	## Name and detail are sentence-cased one by one (LocalText.label).
 	var button: Button = CareerFifa.option(LocalText.label(title) + "\n" + LocalText.label(detail), CareerFifa.RED, 678.0)
-	button.custom_minimum_size.y = 86.0
+	button.custom_minimum_size.y = 96.0
 	button.disabled = not available
 	grid.add_child(button)
 	options[id] = button

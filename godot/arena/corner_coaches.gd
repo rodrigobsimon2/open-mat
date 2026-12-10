@@ -2,10 +2,7 @@ class_name CornerCoaches
 extends Node3D
 ## Coaches in the corner chairs of the mats nearest the bout (operator,
 ## 09/12/2026: the crowd models in those chairs cheered like fans, "tá
-## estranho"). Each coach is one of the six models generated on Tripo from
-## the operator's A-pose images (assets/venues/tripo/coaches, rigged to the
-## CAF skeleton by tools/blender/rig_referee.py; the CAF cornerman of
-## CornerTeam if a model is missing), animated with Mixamo clips retargeted
+## estranho"). Each coach is one of HumanStaff's six, animated with Mixamo clips retargeted
 ## to the CAF skeleton (MixamoMotion): seated (a calm frame of Sitting Angry), now and then
 ## yelling or protesting during the bout; at the end the winner's coaches
 ## get up into the Happy Idle.
@@ -16,7 +13,6 @@ extends Node3D
 const SEAT_PREFIXES: PackedStringArray = ["AssentoFixoCorner", "AssentoFixoTecnico", "AssentoFixoEquipe"]
 ## Only the chairs nearest the bout get a full rig (one is ~170 bones).
 const MAX_COACHES: int = 6
-const MODELS: PackedStringArray = ["coach_1", "coach_2", "coach_3", "coach_4", "coach_5", "coach_6"]
 const SIT_CLIP: String = "MX_SIT"
 const SHOUTS: PackedStringArray = ["MX_SIT_YELL", "MX_SIT_ANGRY"]
 const CHEER_CLIP: String = "MX_HAPPY_IDLE"
@@ -83,38 +79,14 @@ func _seat_coach(seat: Node3D, index: int) -> Coach:
 	coach.rig = FighterRig.new()
 	coach.rig.name = "Coach"
 	add_child(coach.rig)
-	var shirt: Color = CornerTeam.BLUE_SHIRT if coach.blue else CornerTeam.RED_SHIRT
-	coach.rig.setup(shirt)
-	if not dress_model(coach.rig, MODELS[index % MODELS.size()]):
-		_dress_cornerman(coach.rig, shirt, index)
+	coach.rig.setup(Color.BLACK)
+	HumanAssembler.dress(coach.rig, HumanStaff.named(HumanStaff.COACHES[index % HumanStaff.COACHES.size()]))
 	MixamoMotion.install(coach.rig)
 	coach.rig.play_clip(SIT_CLIP, true, 0.0)
 	coach.rig.advance_pose(0.0)
 	_sit(coach.rig, seat, to_mat)
 	coach.next_shout = _rng.randf_range(SHOUT_EVERY_SEC.x, SHOUT_EVERY_SEC.y)
 	return coach
-
-
-static func model_path(model: String) -> String:
-	return TripoVenueModel.ROOT + "coaches/" + model + ".glb"
-
-
-static func dress_model(rig: FighterRig, model: String) -> bool:
-	## Swaps the rig's CAF meshes for the generated coach.
-	## Example: dress_model(rig, "coach_4") -> true
-	var old_meshes: Array[Node] = rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false)
-	if CafCharacter.attach_extra(rig, model_path(model), null, false) == 0:
-		return false
-	for node: Node in old_meshes:
-		node.free()
-	return true
-
-
-static func _dress_cornerman(rig: FighterRig, shirt: Color, index: int) -> void:
-	var black: Color = Color(0.05, 0.05, 0.06)
-	var colors: Dictionary = {"shirt": shirt, "trunks": black, "trousers": black, "socks": black}
-	if CafCharacter.dress(rig, CornerTeam.CHARACTERS[index % CornerTeam.CHARACTERS.size()], colors) == 0:
-		RefereeOutfit.apply(rig, shirt, CornerTeam.SKIN_TONES[index % CornerTeam.SKIN_TONES.size()])
 
 
 func _blue_side() -> Vector2:

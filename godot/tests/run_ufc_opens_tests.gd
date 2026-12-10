@@ -23,7 +23,6 @@ func _run() -> void:
 	_test_decision_order()
 	_test_octagon_bounds()
 	_test_venue_layout()
-	await _test_showcase()
 	await _test_arena_bout()
 	await _test_gold_medal_final()
 	print("Godot UFC BJJ Opens tests: %d passed, %d failed" % [_passed, _failed])
@@ -212,29 +211,6 @@ func _test_venue_layout() -> void:
 	_expect(UfcOpensStands.shell_bounds().encloses(Rect2(UfcOpensVenue.FLOOR_MIN, UfcOpensVenue.FLOOR_MAX - UfcOpensVenue.FLOOR_MIN)), "the bowl encloses the floor")
 
 
-func _test_showcase() -> void:
-	var index: int = EventShowcase.index_of(BoutRules.UFC_OPENS_FINAL)
-	_expect(str(EventShowcase.EVENTS[index]["ruleset"]) == BoutRules.UFC_OPENS, "the final belongs to the Opens card")
-	var picker: EventShowcase = EventShowcase.new()
-	root.add_child(picker)
-	var chosen: Array[String] = []
-	picker.picked.connect(func(ruleset: String) -> void: chosen.append(ruleset))
-	picker.show_detail(index)
-	picker.choose(index)
-	picker.opens_final = true
-	picker.show_detail(index)
-	picker.choose(index)
-	_expect(chosen == [BoutRules.UFC_OPENS, BoutRules.UFC_OPENS_FINAL], "△ switches between the bracket match and the gold medal final: %s" % str(chosen))
-	await process_frame
-	var outside: PackedStringArray = []
-	for node: Node in picker.find_children("*", "Label", true, false):
-		var label: Label = node as Label
-		if label.is_visible_in_tree() and not Rect2(0.0, 0.0, 1920.0, 1080.0).encloses(label.get_global_rect()):
-			outside.append(label.text)
-	_expect(outside.is_empty(), "the event list and the detail fit the screen: %s" % str(outside))
-	picker.free()
-
-
 func _test_arena_bout() -> void:
 	var arena: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
 	arena.ruleset = BoutRules.UFC_OPENS
@@ -250,7 +226,9 @@ func _test_arena_bout() -> void:
 	var pans: MultiMeshInstance3D = venue.find_child("SeatPans", true, false)
 	var mounts: MultiMeshInstance3D = venue.find_child("SeatMounts", true, false)
 	_expect(mounts.multimesh.instance_count == pans.multimesh.instance_count, "mounted stadium seats")
-	_expect(venue.find_children("AssentoFixoEquipe*", "MeshInstance3D", true, false).size() == 14, "two team observers per canopy")
+	_expect(venue.find_children("AssentoFixoEquipe*", "MeshInstance3D", true, false).size() == 2 * (UfcOpensProps.tent_spots().size() - UfcOpensProps.VENDOR_TENTS.size()), "two team observers per team canopy")
+	var vendors: VenueStaff = venue.find_child("TentVendors", true, false) as VenueStaff
+	_expect(vendors != null and vendors.get_child_count() == UfcOpensProps.VENDOR_TENTS.size() and venue.find_child("VendorTables", true, false) != null, "the first and last canopies sell gear, each with a seller (operator 10/12/2026)")
 	var spectators: int = 0
 	for batch: MultiMeshInstance3D in venue.find_children("Fans*", "MultiMeshInstance3D", true, false):
 		spectators += batch.multimesh.instance_count

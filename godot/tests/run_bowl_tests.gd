@@ -23,7 +23,7 @@ func _run() -> void:
 		stage.add_child(audio)
 		var bus: StringName = audio._round_voice.bus
 		var index: int = AudioServer.get_bus_index(bus)
-		_expect(index > 0 and AudioServer.get_bus_effect(index, 0) is AudioEffectReverb, "room reflections for " + layout)
+		_expect(index > 0 and AudioServer.get_bus_effect(index, 1) is AudioEffectReverb, "room reflections for " + layout)
 		stage.free()
 		_expect(AudioServer.get_bus_index(bus) < 0, "room bus released for " + layout)
 	_test_full_quality_look()

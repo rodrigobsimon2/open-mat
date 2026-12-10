@@ -173,7 +173,9 @@ func _test_walk_in_to_the_mat() -> void:
 	if stroll == null:
 		arena.queue_free()
 		return
-	_expect(not arena.fighter_a.visible and stroll.rig.visible, "a walking rig stands in for the waiting blue fighter")
+	_expect(stroll.rig == arena.fighter_a and arena.fighter_a.mode == FighterRig.Mode.WALK, "the fighter himself walks, no second rig")
+	arena._physics_process(1.0 / 60.0)
+	_expect(stroll.way.areas[VenueWalkway.WARMUP].has_point(stroll.ground_point()), "the arena leaves him where he walks")
 	_expect(stroll.way.areas[VenueWalkway.WARMUP].has_point(stroll.ground_point()), "he starts in the warm-up area")
 	_expect(stroll.camera.current, "the follow camera frames the walk")
 	var start: Vector2 = stroll.ground_point()
@@ -201,7 +203,7 @@ func _test_walk_in_to_the_mat() -> void:
 	_expect(not stroll.bowing and mat.has_point(stroll.ground_point()) and stroll.rig.current_clip() == VenueStroll.WALK_CLIP, "after the bow he walks onto the mat")
 	stroll.place(stroll.target, Vector2(1, 0))
 	_press(stroll, &"ui_accept")
-	_expect(arena.intro.phase == BoutIntro.Phase.RED_CORNER and arena.fighter_a.visible, "✕ in his corner hands over to the presentation")
+	_expect(arena.intro.phase == BoutIntro.Phase.RED_CORNER and arena.fighter_a.mode == FighterRig.Mode.GRAPPLE, "✕ in his corner hands over to the presentation")
 	arena.queue_free()
 	await process_frame
 

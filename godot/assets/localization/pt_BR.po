@@ -73,8 +73,8 @@ msgstr "%d PH"
 msgid "%d new invite%s waiting in the OFFICE"
 msgstr "%d convite%s no ESCRITÓRIO"
 
-msgid "%d-%d OFFICIAL STANDINGS (WEIGHT DIVISION ONLY)"
-msgstr "CLASSIFICAÇÃO OFICIAL %d-%d (SÓ CATEGORIA DE PESO)"
+msgid "%d OFFICIAL STANDINGS (WEIGHT DIVISION ONLY)"
+msgstr "CLASSIFICAÇÃO OFICIAL %d (SÓ CATEGORIA DE PESO)"
 
 msgid "%d:00 REGULATION  ·  UP TO %d × %d:00 OT"
 msgstr "%d:00 REGULAMENTARES  ·  ATÉ %d × %d:00 DE PRORROGAÇÃO"
@@ -837,12 +837,6 @@ msgstr "FIM DE SEMANA DO EVENTO   ·   -%d ENERGIA   ·   +%d FADIGA POR LUTA"
 
 msgid "EVENT WEEKEND (EXTRA SLOT 04) · -%d ENERGY · +%d FATIGUE PER BOUT"
 msgstr "FIM DE SEMANA DO EVENTO (BLOCO EXTRA 04) · -%d ENERGIA · +%d FADIGA POR LUTA"
-
-msgid "EVENTS SHOWCASE"
-msgstr "VITRINE DE EVENTOS"
-
-msgid "EVENTS SHOWCASE  ·  CHOOSE YOUR EVENT"
-msgstr "VITRINE DE EVENTOS  ·  ESCOLHA SEU EVENTO"
 
 msgid "EXCLUSIVE %s: NO %s"
 msgstr "EXCLUSIVIDADE %s: SEM %s"
@@ -2524,9 +2518,6 @@ msgstr "O QUE DEU CERTO"
 msgid "WHITE"
 msgstr "BRANCO"
 
-msgid "WORLD CHAMPIONSHIP STADIUM"
-msgstr "ESTÁDIO DO CAMPEONATO MUNDIAL"
-
 msgid "WRESTLER"
 msgstr "WRESTLER"
 
@@ -3306,9 +3297,6 @@ msgstr "Você está cansando rápido demais: dose as transições para preservar
 msgid "Keep the pressure on and look for a submission with R3."
 msgstr "Mantenha a pressão e procure uma finalização com R3."
 
-msgid "Events showcase"
-msgstr "Vitrine de eventos"
-
 msgid "Career mode"
 msgstr "Modo carreira"
 
@@ -3354,44 +3342,17 @@ msgstr "Marcas registradas — projeto educacional sem fins lucrativos"
 msgid "No-gi submission grappling, an educational prototype"
 msgstr "Grappling de finalização sem quimono, um protótipo educacional"
 
-msgid "Loading the venue and the fighters: %d%%"
-msgstr "Carregando o local e os lutadores: %d%%"
-
 msgid "IBJJF convention hall"
 msgstr "Pavilhão de convenções da IBJJF"
 
 msgid "Arena floor"
 msgstr "Piso da arena"
 
-msgid "ADCC World Championship stadium"
-msgstr "Estádio do Mundial ADCC"
-
 msgid "ADCC gym"
 msgstr "Ginásio do ADCC"
 
 msgid "Bowl arena"
 msgstr "Arena bowl"
-
-msgid "UFC BJJ — official bout"
-msgstr "UFC BJJ — luta oficial"
-
-msgid "IBJJF No-Gi — %s"
-msgstr "IBJJF Sem Quimono — %s"
-
-msgid "UFC BJJ — submission defense drill"
-msgstr "UFC BJJ — treino de defesa de finalização"
-
-msgid "UFC BJJ — championship title bout"
-msgstr "UFC BJJ — luta valendo cinturão"
-
-msgid "RS ↑ takes an over-under grip. Add L1 for a collar tie or L2 for a double leg. Press R3 to start a submission and R2 to defend."
-msgstr "RS ↑ pega o tronco. Segure L1 para pegar a nuca ou L2 para entrar no double leg. Aperte R3 para finalizar e R2 para defender."
-
-msgid "Pace explosive transitions: eroding your stamina cap makes submission defense harder."
-msgstr "Dose as transições explosivas: desgastar o limite de fôlego dificulta a defesa de finalizações."
-
-msgid "Between rounds, check your corner report for strengths and controller adjustments."
-msgstr "No intervalo, leia o relatório do córner para ver os acertos e os ajustes no controle."
 
 msgid "Change"
 msgstr "Alterar"
@@ -3426,50 +3387,8 @@ msgstr "Mundial do ADCC"
 msgid "UFC BJJ Opens"
 msgstr "UFC BJJ Opens"
 
-msgid "3 rounds × 5:00, 1:00 rest"
-msgstr "3 rounds de 5:00, 1:00 de intervalo"
-
-msgid "10-point must, closed scoring, 3 judges"
-msgstr "10-point must, placar fechado, 3 juízes"
-
 msgid "The Bowl"
 msgstr "The Bowl"
-
-msgid "1 × 10:00, black belt adult"
-msgstr "1 × 10:00, adulto faixa-preta"
-
-msgid "Points, advantages and penalties; heel hooks legal"
-msgstr "Pontos, vantagens e punições; chave de calcanhar liberada"
-
-msgid "Convention hall, mat 08"
-msgstr "Pavilhão de convenções, tatame 08"
-
-msgid "6:00 qualifier, 8:00 final"
-msgstr "6:00 na classificatória, 8:00 na final"
-
-msgid "3-second control, positive and negative points"
-msgstr "Controle de 3 segundos, pontos positivos e negativos"
-
-msgid "ADCC gym, mat 03"
-msgstr "Ginásio do ADCC, tatame 03"
-
-msgid "10:00 qualifier, 20:00 final or superfight"
-msgstr "10:00 na classificatória, 20:00 na final ou superluta"
-
-msgid "World Championship stadium"
-msgstr "Estádio do Mundial"
-
-msgid "1 × 6:00; final 6:00 sub-only + 4:00 overtime"
-msgstr "1 × 6:00; final de 6:00 só finalização + 4:00 de prorrogação"
-
-msgid "Points after 3 s, negative points, last point breaks ties"
-msgstr "Pontos após 3 s, pontos negativos, o último ponto desempata"
-
-msgid "Arena floor, octagon 2"
-msgstr "Piso da arena, octógono 2"
-
-msgid "Choose event"
-msgstr "Escolher evento"
 
 msgid "Fight"
 msgstr "Lutar"
@@ -3485,24 +3404,6 @@ msgstr "Local"
 
 msgid "Stream"
 msgstr "Transmissão"
-
-msgid "Gold medal final, 6:00 sub-only + 4:00 overtime"
-msgstr "Final do ouro, 6:00 só finalização + 4:00 de prorrogação"
-
-msgid "Bracket match, 6:00 points"
-msgstr "Luta da chave, 6:00 por pontos"
-
-msgid "Final, 8:00 + 4:00 overtime"
-msgstr "Final, 8:00 + 4:00 de prorrogação"
-
-msgid "Qualifier, 6:00 + 3:00 overtime"
-msgstr "Classificatória, 6:00 + 3:00 de prorrogação"
-
-msgid "Ruleset in development, coming soon"
-msgstr "Regras em desenvolvimento, em breve"
-
-msgid "Fight this event"
-msgstr "Lutar neste evento"
 
 msgid "Brazil"
 msgstr "Brasil"
@@ -4315,3 +4216,204 @@ msgstr "✕  SUBIR NO TATAME"
 
 msgid "✕  GO TO THE PODIUM"
 msgstr "✕  SUBIR NO PÓDIO"
+
+msgid "✕  TALK TO PUSH PRESS BJJ"
+msgstr "✕  FALAR COM A PUSH PRESS BJJ"
+
+msgid "FACE"
+msgstr "ROSTO"
+
+msgid "EYE COLOR"
+msgstr "COR DOS OLHOS"
+
+msgid "HAZEL"
+msgstr "MEL"
+
+msgid "GREEN"
+msgstr "VERDE"
+
+msgid "BLUE"
+msgstr "AZUL"
+
+msgid "GRAY"
+msgstr "CINZA"
+
+msgid "BUILD"
+msgstr "CORPO"
+
+msgid "HEAD"
+msgstr "CABEÇA"
+
+msgid "EYES"
+msgstr "OLHOS"
+
+msgid "NOSE"
+msgstr "NARIZ"
+
+msgid "MOUTH AND JAW"
+msgstr "BOCA E MANDÍBULA"
+
+msgid "MUSCLE"
+msgstr "MÚSCULO"
+
+msgid "BODY FAT"
+msgstr "GORDURA"
+
+msgid "NECK"
+msgstr "PESCOÇO"
+
+msgid "AGE"
+msgstr "IDADE"
+
+msgid "HEAD WIDTH"
+msgstr "LARGURA DA CABEÇA"
+
+msgid "HEAD HEIGHT"
+msgstr "ALTURA DA CABEÇA"
+
+msgid "FACE FULLNESS"
+msgstr "ROSTO CHEIO"
+
+msgid "CHEEKBONES"
+msgstr "MAÇÃS DO ROSTO"
+
+msgid "CHEEKS"
+msgstr "BOCHECHAS"
+
+msgid "EARS"
+msgstr "ORELHAS"
+
+msgid "BROW HEIGHT"
+msgstr "ALTURA DA SOBRANCELHA"
+
+msgid "BROW DEPTH"
+msgstr "ARCADA"
+
+msgid "EYE SIZE"
+msgstr "TAMANHO DOS OLHOS"
+
+msgid "EYE SPACING"
+msgstr "DISTÂNCIA DOS OLHOS"
+
+msgid "EYE TILT"
+msgstr "INCLINAÇÃO DOS OLHOS"
+
+msgid "NOSE WIDTH"
+msgstr "LARGURA DO NARIZ"
+
+msgid "NOSE LENGTH"
+msgstr "COMPRIMENTO DO NARIZ"
+
+msgid "NOSE BRIDGE"
+msgstr "DORSO DO NARIZ"
+
+msgid "NOSE TIP"
+msgstr "PONTA DO NARIZ"
+
+msgid "MOUTH WIDTH"
+msgstr "LARGURA DA BOCA"
+
+msgid "UPPER LIP"
+msgstr "LÁBIO SUPERIOR"
+
+msgid "LOWER LIP"
+msgstr "LÁBIO INFERIOR"
+
+msgid "JAW"
+msgstr "MANDÍBULA"
+
+msgid "CHIN HEIGHT"
+msgstr "ALTURA DO QUEIXO"
+
+msgid "CHIN"
+msgstr "QUEIXO"
+
+msgid "%d ×%d: %d pts"
+msgstr "%d ×%d: %d pts"
+
+msgid "FATIGUE %d · NEXT WEEK: FATIGUE %d, ENERGY %d"
+msgstr "FADIGA %d · PRÓXIMA SEMANA: FADIGA %d, ENERGIA %d"
+
+msgid "✕ ANSWER THE BRAND"
+msgstr "✕ RESPONDER À MARCA"
+
+msgid "CONFIRMED"
+msgstr "CONFIRMADO"
+
+msgid "CONFIRM"
+msgstr "CONFIRMAR"
+
+msgid "SLOT TAKEN · BRAND COMMITMENT"
+msgstr "BLOCO OCUPADO · COMPROMISSO COM MARCA"
+
+msgid "TAKES %s"
+msgstr "OCUPA %s"
+
+msgid "Keeps you sharp: no stamina lost to rust for %d weeks"
+msgstr "Mantém o ritmo: sem perder fôlego por falta de treino por %d semanas"
+
+msgid "Conditioning: -%d fatigue per bout this week and the next"
+msgstr "Condicionamento: -%d de fadiga por luta nesta semana e na próxima"
+
+msgid "Two training blocks in a row cost +%d fatigue. Every %d energy left unspent eases 1 fatigue at the end of the week, and above %d fatigue the next week starts with less energy."
+msgstr "Dois treinos seguidos custam +%d de fadiga. Cada %d de energia que sobra alivia 1 de fadiga no fim da semana, e acima de %d de fadiga a próxima semana começa com menos energia."
+
+msgid "PENALTY: -5%% FROM RUST (NO SPARRING OR BOUT IN %d WEEKS)"
+msgstr "PENALIDADE: -5%% POR FALTA DE RITMO (%d SEMANAS SEM SPARRING NEM LUTA)"
+
+msgid "PREFERS HUMBLE ATHLETES"
+msgstr "PREFERE ATLETAS HUMILDES"
+
+msgid "PREFERS TRASH TALKERS"
+msgstr "PREFERE QUEM PROVOCA"
+
+msgid "ANY TONE"
+msgstr "QUALQUER ESTILO"
+
+msgid "TONE"
+msgstr "ESTILO"
+
+msgid "RESPECTED"
+msgstr "RESPEITADO"
+
+msgid "VILLAIN"
+msgstr "VILÃO"
+
+msgid "NEUTRAL"
+msgstr "NEUTRO"
+
+msgid "HUMBLE"
+msgstr "HUMILDE"
+
+msgid "OUTSPOKEN"
+msgstr "PROVOCADOR"
+
+msgid "PUBLIC IMAGE: %s (%s)"
+msgstr "IMAGEM PÚBLICA: %s (%s)"
+
+msgid "HAPPY (%s%% PAY)"
+msgstr "SATISFEITA (%s%% NO PAGAMENTO)"
+
+msgid "UNHAPPY (%s%% PAY)"
+msgstr "INSATISFEITA (%s%% NO PAGAMENTO)"
+
+msgid "%s   ·   BRAND IS %s"
+msgstr "%s   ·   MARCA %s"
+
+msgid "Public image %s"
+msgstr "Imagem pública %s"
+
+msgid "Pleases %s"
+msgstr "Agrada %s"
+
+msgid "Upsets %s"
+msgstr "Desagrada %s"
+
+msgid "Next bout: opponent fired up, win %s hype, loss %d hype"
+msgstr "Próxima luta: adversário motivado, vitória %s de hype, derrota %d de hype"
+
+msgid "Humble"
+msgstr "Humilde"
+
+msgid "Trash talk"
+msgstr "Provocação"

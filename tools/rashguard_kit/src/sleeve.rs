@@ -14,7 +14,7 @@
 //! wordmark is drawn as two halves that are not one word).
 
 use crate::fit::{self, ArtPoints, LANDMARKS};
-use crate::kit::{Camera, View, HALF};
+use crate::kit::{Camera, View, UNITS};
 use crate::mesh::RashMesh;
 use crate::raster::sample;
 use image::{RgbImage, RgbaImage};
@@ -72,9 +72,9 @@ impl ArmFrame {
         let centres = rows.map(|(outer, inner)| {
             let (a, b) = (LANDMARKS[outer].1, LANDMARKS[inner].1);
             let centre = [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5];
-            let xy = camera.unproject(View::Front, [centre[0] / HALF as f32, centre[1] / HALF as f32]);
+            let xy = camera.unproject(View::Front, [centre[0] / UNITS, centre[1] / UNITS]);
             let depths: Vec<f32> = mesh.positions.iter().filter(|p| {
-                let s = camera.project(View::Front, **p).map(|c| c * HALF as f32);
+                let s = camera.project(View::Front, **p).map(|c| c * UNITS);
                 (s[0] - centre[0]).hypot(s[1] - centre[1]) < AXIS_DEPTH_RADIUS
             }).map(|p| p[2]).collect();
             let z = if depths.is_empty() { 0.0 } else { depths.iter().sum::<f32>() / depths.len() as f32 };
@@ -176,7 +176,7 @@ impl SleeveArt {
     /// Which arm a point belongs to: its front-view pixel falls in (or
     /// nearest to) a sleeve triangle of the `fit` partition.
     fn arm_of(&self, position: [f32; 3]) -> Option<Arm> {
-        let pixel = self.camera.project(View::Front, position).map(|c| c * HALF as f32);
+        let pixel = self.camera.project(View::Front, position).map(|c| c * UNITS);
         if !fit::is_sleeve(pixel) {
             return None;
         }
@@ -192,7 +192,7 @@ fn mid_x(frames: &[ArmFrame; 2]) -> f32 {
 /// mean radius between `along` .0 and .1.
 fn decal_arc(mesh: &RashMesh, camera: &Camera, frame: &ArmFrame, decal: &Decal) -> f32 {
     let radii: Vec<f32> = mesh.positions.iter().filter_map(|p| {
-        let pixel = camera.project(View::Front, *p).map(|c| c * HALF as f32);
+        let pixel = camera.project(View::Front, *p).map(|c| c * UNITS);
         let on = frame.locate(*p);
         (fit::is_sleeve(pixel) && on.along >= decal.along.0 && on.along <= decal.along.1).then_some(on.radius)
     }).collect();
@@ -271,8 +271,8 @@ mod tests {
     use std::path::Path;
 
     fn rash_guard() -> RashMesh {
-        let model = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../godot/assets/caf/characters/face_04.glb");
-        crate::mesh::load(&model, 4).expect("face_04 rash guard")
+        let model = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../inputs/kit_garments.glb");
+        crate::mesh::load(&model, 0).expect("kit_garments rash guard")
     }
 
     #[test]

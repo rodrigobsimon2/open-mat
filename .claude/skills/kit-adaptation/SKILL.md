@@ -1,6 +1,6 @@
 ---
 name: kit-adaptation
-description: Adapt a 2D rash guard or fight shorts artwork (front | back, from an image generator fed with a product photo) onto the Create A Fighter garments of Open Mat — the long-sleeve rashguard_01 (rg) and the 3001 Middle trunks (pa_s) — and ship it as a kit for sale in the career STORE. Use when the operator sends a rash guard or shorts image (or a folder of them) to put on the fighter, asks for the generator prompt, or asks to fix how a kit looks in game.
+description: Adapt a 2D rash guard or fight shorts artwork (front | back, from an image generator fed with a product photo) onto the base human's garments of Open Mat — rash guard and fight shorts — and ship it as a kit for sale in the career STORE. Use when the operator sends a rash guard or shorts image (or a folder of them) to put on the fighter, asks for the generator prompt, or asks to fix how a kit looks in game.
 ---
 
 # Kit adaptation (rash guard and shorts)
@@ -14,10 +14,10 @@ Tool reference: `AGENTS.md` ("Kits de rash guard e short"). Tool:
 `tools/rashguard_kit` (Rust).
 This skill is the working order and the pitfalls already paid for.
 
-| Garment | `--garment` | Mesh (face_04.glb) | Art + points | Game folder / catalog |
+| Garment | `--garment` | Mesh (inputs/kit_garments.glb) | Art + points | Game folder / catalog |
 |---|---|---|---|---|
-| Rash guard, long or short sleeve | `rashguard` (default) | 4 `rg` (+ 16 `ba`, the body's arms, for short) | `inputs/rashguard_kits/` | `godot/assets/caf/rash_kits/rash_kits.json` |
-| Fight shorts 3001 Middle | `shorts` | 9 `pa_s` | `inputs/trunks_kits/` | `godot/assets/caf/trunks_kits/trunks_kits.json` |
+| Rash guard, long or short sleeve | `rashguard` (default) | 0 (short sleeves: `human_rash_short`, same UVs) | `inputs/rashguard_kits/` | `godot/assets/caf/rash_kits/rash_kits.json` |
+| Fight shorts | `shorts` | 1 | `inputs/trunks_kits/` | `godot/assets/caf/trunks_kits/trunks_kits.json` |
 
 ```sh
 K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
@@ -139,13 +139,11 @@ upright, no paper or outline at the edges, side panels joined.
   erase both halves, stamp the brand logo (e.g.
   `godot/assets/career/sponsors/kingz.png`). Shorts: not supported; redo the
   art instead.
-- `sleeves short` (rash guard only): short-sleeve version of the same art.
-  The texture comes out RGBA with alpha 0 on the sleeve past the hem (mid
-  upper arm, rising under the arm; `src/cut.rs` with the joints in
-  `godot/assets/caf/rash_kits/sleeves.json`). Keep the long kit's points in
-  their own file and make `<id>_short_points.txt` with this line; a sleeve
-  decal must end by `along` ~0.62 or the hem cuts it (Kingz wordmark:
-  0.00–0.62, as big as the short sleeve allows; 0.66 touches the hem). Template:
+- `sleeves short` (rash guard only): marks a short-sleeve kit. The sleeve is
+  cut in the game's own mesh (`human_rash_short`), so the texture comes out
+  whole. Keep the long kit's points in their own file and make
+  `<id>_short_points.txt` with this line; a sleeve decal must end by `along`
+  ~0.62 or the hem cuts it. Template:
   `inputs/rashguard_kits/kingz_brasil_short_points.txt`.
 
 When `erase` is not enough (it leaves letter edges as a ghost, or the print
@@ -183,7 +181,7 @@ has kits ("coming soon").
 
 Add the entry to the garment's JSON (`{"id", "name", "texture"}`, plus
 `"sleeves": "short"` for a short-sleeve rash guard, which turns on the body's
-arms (part `ba`) and the alpha scissor; name = the product name the operator
+arms; name = the product name the operator
 gives, shown on the STORE card), then import:
 `godot --headless --path godot --editor --import`. No code change is needed.
 With a kit on, that garment's CAF colour rows show `KIT`. Names are in
@@ -243,20 +241,4 @@ stage by path and check `rtk proxy git diff --cached --stat`.
 - A kit regenerated after a tool change must be compared with the committed
   texture (ffmpeg `blend=all_mode=difference`); keep approved kits unchanged
   unless the operator asks.
-- The game texture is the kit as albedo with the original grey diffuse
-  multiplied as detail (seams); a kit looks slightly darker than the art.
 - Only the created fighter wears kits; opponents use plain colours.
-- Short sleeve: the `t` field must cover the whole texture, not only a margin
-  round the UV islands; far texels left opaque showed, through the mipmaps,
-  as a line down the sleeve seam past the hem. The light edge under the hem
-  is the scene's rim light (the hand has it too), not the cut.
-- Short sleeve: the cut follows the forearm too (elbow->wrist): the rest pose
-  bends the elbow, and with only the shoulder->elbow line the cuff stayed
-  yellow at the wrist.
-- Short sleeve: `ba` is body regions 13, 14 (arms), 1 (shoulder caps and the
-  forearm-to-wrist band) and 0 (wrists). Without 1 and 0 the wrist had a hole
-  (the background showed as a dark band) where the long cuff used to be.
-- Short sleeve: the body's arms (`ba`) come from the exporter. After a change
-  to the joints, the cut or the tuck, re-export every character
-  (`python3 -m tools.export_caf_characters fighter_blue fighter_red face_00 … face_11`,
-  ~3 min), then rebuild the texture (`sleeves.json` comes from the exporter).

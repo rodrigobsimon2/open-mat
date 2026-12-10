@@ -15,6 +15,7 @@ static func install(arena: GrapplingArena) -> void:
 	arena.add_child(sfx)
 	sfx.track(arena.fighter_a)
 	sfx.track(arena.fighter_b)
+	sfx.soften(arena.submission_cue)
 	ShadowBudget.stop_casting(Crowd.create(arena))
 	# Corner teams lean on the bowl rim; IBJJF bouts are one round, no corners.
 	if BoutRules.named(arena.ruleset).venue == BoutRules.VENUE_BOWL:

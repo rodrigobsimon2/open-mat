@@ -18,7 +18,6 @@ func _run() -> void:
 	_test_penalties()
 	_test_guard_pull_exemption()
 	_test_career()
-	await _test_showcase()
 	await _test_arena()
 	_test_worlds_career()
 	await _test_worlds_arena()
@@ -194,30 +193,6 @@ func _test_guard_pull_exemption() -> void:
 	_expect(
 		not AdccAreaExit.crossed(runner, inside, middle, false), "a paired hold crosses as a unit"
 	)
-
-
-func _test_showcase() -> void:
-	var picker: EventShowcase = EventShowcase.new()
-	root.add_child(picker)
-	var choices: Array[String] = []
-	picker.picked.connect(choices.append)
-	picker.show_detail(EventShowcase.index_of(BoutRules.ADCC_OPEN))
-	_expect(picker.picture.texture != null, "ADCC preview artwork imports")
-	var triangle: InputEventJoypadButton = InputEventJoypadButton.new()
-	triangle.button_index = JOY_BUTTON_Y
-	triangle.pressed = true
-	picker._unhandled_input(triangle)
-	picker.choose(picker.focused)
-	_expect(
-		choices == [BoutRules.ADCC_OPEN + BoutRules.ADCC_FINAL_SUFFIX], "Triangle selects final"
-	)
-	picker.show_detail(EventShowcase.index_of(BoutRules.WORLDS_SUPERFIGHT))
-	for format: String in EventShowcase.WORLD_FORMATS:
-		picker.choose(picker.focused)
-		_expect(choices.back() == format, "Worlds picker launches " + format)
-		picker._unhandled_input(triangle)
-	picker.queue_free()
-	await process_frame
 
 
 func _check_call_plate(arena: GrapplingArena, bout: BoutDirector, hud: AdccScoreboardHud) -> void:

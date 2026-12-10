@@ -161,7 +161,7 @@ func _interview(rect: Rect2) -> void:
 	bottom.add_child(headline)
 	var sub: String = "Reach an event podium to sit down with Push Press BJJ."
 	if not post.is_empty():
-		sub = "%s Hype" % CareerStyle.signed(int(post.get("hype", 0)))
+		sub = "%s Hype · %s" % [CareerStyle.signed(int(post.get("hype", 0))), CareerImage.image_text(hub.session.state)]
 	var sub_label: Label = CareerFifa.title(sub, 24, UiTokens.INK, 600, false)
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub_label.custom_minimum_size = Vector2(width, 0.0)
@@ -173,7 +173,11 @@ func _article(rect: Rect2) -> void:
 	## Show the full selected article above the inbox.
 	var tile: Control = CareerFifa.panel(rect.size, CareerFifa.DARK)
 	CareerFifa.place(self, tile, rect.position)
-	var outlet: Dictionary = CareerCatalog.OUTLETS.get(selected_post["outlet"], {})
+	var outlet_id: String = str(selected_post["outlet"])
+	var athlete: String = hub.session.state.athlete_label()
+	if MediaLayouts.build(tile, outlet_id, Rect2(Vector2.ZERO, rect.size), str(selected_post["text"]), athlete):
+		return
+	var outlet: Dictionary = CareerCatalog.OUTLETS.get(outlet_id, {})
 	var column: VBoxContainer = CareerFifa.column(18)
 	CareerFifa.place(tile, column, Vector2(24, 24), Vector2(rect.size.x - 48, 0))
 	column.add_child(CareerFifa.title(str(outlet.get("name", "NEWS")), 24, UiTokens.INK_2))

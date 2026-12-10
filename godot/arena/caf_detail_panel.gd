@@ -1,12 +1,14 @@
 class_name CafDetailPanel
 extends PanelContainer
 ## Right column under the fighter card of the standalone Create A Fighter: the
-## gear colour swatches while GEAR is open. Career ratings live only in the New
+## gear colour swatches while GEAR is open, the sliders as columns in BODY and
+## FACE (CafShapeColumns). Career ratings live only in the New
 ## Career build (CafBuildView, operator 30/11/2026).
 
 const WIDTH: float = 470.0
 
 var gear_view: VBoxContainer
+var shape_view: CafShapeColumns
 var swatches: Dictionary = {}
 ## Name of each garment's kit over its swatch ("" with the plain colour).
 var kit_labels: Dictionary = {}
@@ -19,6 +21,8 @@ func _ready() -> void:
 	gear_view = VBoxContainer.new()
 	gear_view.add_theme_constant_override("separation", int(UiTokens.SPACE_XS))
 	add_child(gear_view)
+	shape_view = CafShapeColumns.new()
+	add_child(shape_view)
 	for key: String in CafProfile.GEAR_KEYS:
 		var title: Label = UiTokens.text(LocalText.label(CafEditRows.label(key + "_kit")), UiTokens.BODY, UiTokens.MUTED, 500)
 		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -33,6 +37,8 @@ func _ready() -> void:
 		kit_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		kit_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		kit_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		# Product names are long: they break inside the card (operator 10/12/2026).
+		kit_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		swatch.add_child(kit_label)
 		kit_labels[key] = kit_label
 	show_view("")
@@ -40,10 +46,13 @@ func _ready() -> void:
 
 func show_view(view_name: String) -> void:
 	gear_view.visible = view_name == "gear"
+	shape_view.visible = view_name == "shape"
+	reset_size()
 	visible = view_name != ""
 
 
-func refresh(profile: CafProfile, _row: String) -> void:
+func refresh(profile: CafProfile, row: String) -> void:
+	shape_view.show_group(profile, row)
 	for key: String in swatches:
 		(swatches[key] as ColorRect).color = profile.gear_color(key)
 	var kits: Dictionary = {

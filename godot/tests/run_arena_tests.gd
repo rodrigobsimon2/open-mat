@@ -384,7 +384,7 @@ func _test_shared_grounding() -> void:
 		var relative_after: Vector3 = _arena.fighter_b.get_pelvis_world_position() - _arena.fighter_a.get_pelvis_world_position()
 		if state == "NEUTRAL":
 			# Apart, each stands on his own soles: with bodies of different
-			# builds (GenericBaseBody.body_for) the pair's relative height moves.
+			# builds (HumanLooks) the pair's relative height moves.
 			_expect(absf(_arena._mat_a.lift()) < 0.001 and absf(_arena._mat_b.lift()) < 0.001, "%s puts both fighters' feet on the mat" % state)
 		else:
 			_expect(relative_after.distance_to(relative_before) < 0.001, "%s preserves paired height (%s -> %s)" % [state, relative_before, relative_after])

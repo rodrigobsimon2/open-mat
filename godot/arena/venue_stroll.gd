@@ -2,7 +2,7 @@ class_name VenueStroll
 extends Node3D
 ## The athlete walks a career venue with LS (operator, 09/12/2026: arenas
 ## "caminháveis": warm-up area, the way to the mat, the way to the podium).
-## A rig of his own walks the Mixamo cycle retargeted to the CAF skeleton
+## His own rig walks (FighterRig.Mode.WALK) the Mixamo cycle retargeted to the CAF skeleton
 ## (MixamoMotion, inputs/mixamo); the walkway keeps him inside its areas and
 ## gives the floor height. A ring marks where to go; ✕ inside it emits
 ## `arrived`, ○ anywhere emits `skipped`. RS turns the follow camera. With a
@@ -58,6 +58,7 @@ static func create(
 	stroll.way = walkway
 	stroll.target = goal
 	stroll.prompt_text = prompt
+	walker.mode = FighterRig.Mode.WALK
 	parent.add_child(stroll)
 	stroll.place(start, facing)
 	return stroll

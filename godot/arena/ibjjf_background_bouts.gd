@@ -82,7 +82,7 @@ static func simplify(root: Node) -> int:
 	var replaced: int = 0
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh: MeshInstance3D = node as MeshInstance3D
-		if mesh.mesh != null and mesh.mesh.resource_name == CompressionShorts.THIGHS_NAME:
+		if mesh.name == HumanAssembler.LYCRA_NODE:
 			mesh.queue_free()  # nobody sees under the shorts from ten metres
 			continue
 		mesh.lod_bias = BACKGROUND_LOD_BIAS
@@ -135,17 +135,7 @@ func _make_referee(center: Vector2) -> FighterRig:
 	rig.name = "Arbitro"
 	add_child(rig)
 	rig.setup(Referee.TINT)
-	var black: Color = Referee.OFFICIAL_BLACK
-	if (
-		RefereeOutfit.dress_uniform(rig) == 0
-		and CafCharacter.dress(
-			rig,
-			Referee.CHARACTER,
-			{"shirt": black, "trunks": black, "trousers": black, "socks": black}
-		)
-		== 0
-	):
-		RefereeOutfit.apply(rig)
+	HumanAssembler.dress(rig, HumanStaff.named(HumanStaff.official(BoutRules.named("ibjjf_open"), _rng.randi())))
 	ExtraMotion.install(rig, Referee.LIBRARY_PATH)
 	var spot: Vector2 = center + Vector2(2.2, 1.6)
 	rig.position = Vector3(spot.x, 0.0, spot.y)

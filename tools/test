@@ -57,6 +57,7 @@ run_suite tests/run_submission_tests.gd
 run_suite tests/run_camera_tests.gd
 run_suite tests/run_presentation_tests.gd
 run_suite tests/run_caf_tests.gd
+run_suite tests/run_human_tests.gd
 run_suite tests/run_compression_tests.gd
 run_suite tests/run_locomotion_tests.gd
 run_suite tests/run_eye_material_tests.gd

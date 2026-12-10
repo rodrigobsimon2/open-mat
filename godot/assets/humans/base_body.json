@@ -1,0 +1,854 @@
+{
+  "source": {
+    "mpfb": "2.0.18",
+    "assets": "makehuman_system_assets_cc0",
+    "rig": "game_engine",
+    "proxies": [
+      "eyes/high-poly",
+      "eyebrows/eyebrow001",
+      "eyelashes/eyelashes01",
+      "teeth/teeth_base",
+      "tongue/tongue01",
+      "hair/short01",
+      "hair/short02",
+      "hair/short03",
+      "hair/short04",
+      "hair/afro01",
+      "hair/bob01",
+      "hair/bob02",
+      "hair/braid01",
+      "hair/long01",
+      "hair/ponytail01"
+    ]
+  },
+  "caf_stature_m": 1.8308,
+  "vertices": {
+    "human_body": 13380,
+    "human_rash_long": 9708,
+    "human_rash_short": 7232,
+    "human_shorts": 2955,
+    "human_hair_buzz": 376,
+    "human_eyes": 1064,
+    "human_eyebrows": 124,
+    "human_eyelashes": 250,
+    "human_teeth": 3868,
+    "human_tongue": 226,
+    "human_hair_short01": 2984,
+    "human_hair_short02": 1755,
+    "human_hair_short03": 1011,
+    "human_hair_short04": 865,
+    "human_hair_afro01": 2196,
+    "human_hair_bob01": 5203,
+    "human_hair_bob02": 1653,
+    "human_hair_braid01": 4493,
+    "human_hair_long01": 3239,
+    "human_hair_ponytail01": 3718,
+    "human_suit": 7613,
+    "human_shirt": 8426,
+    "human_striped": 2499,
+    "human_tee": 1696,
+    "human_jacket": 3195,
+    "human_white_tee": 3708,
+    "human_woman_tee": 2197,
+    "human_shoes_black": 2222,
+    "human_shoes_brown": 1722,
+    "human_shoes_white": 1594,
+    "human_shoes_blue": 1594
+  },
+  "bones": [
+    "Bip Head",
+    "Bip L Calf",
+    "Bip L CalfTwist",
+    "Bip L Clavicle",
+    "Bip L Finger0",
+    "Bip L Finger01",
+    "Bip L Finger02",
+    "Bip L Finger1",
+    "Bip L Finger11",
+    "Bip L Finger12",
+    "Bip L Finger2",
+    "Bip L Finger21",
+    "Bip L Finger22",
+    "Bip L Finger3",
+    "Bip L Finger31",
+    "Bip L Finger32",
+    "Bip L Finger4",
+    "Bip L Finger41",
+    "Bip L Finger42",
+    "Bip L Foot",
+    "Bip L ForeTwist",
+    "Bip L Forearm",
+    "Bip L Hand",
+    "Bip L Thigh",
+    "Bip L ThighTwis",
+    "Bip L Toe0",
+    "Bip L UpArmTwis",
+    "Bip L UpperArm",
+    "Bip Neck",
+    "Bip NeckTwist",
+    "Bip Pelvis",
+    "Bip R Calf",
+    "Bip R CalfTwist",
+    "Bip R Clavicle",
+    "Bip R Finger0",
+    "Bip R Finger01",
+    "Bip R Finger02",
+    "Bip R Finger1",
+    "Bip R Finger11",
+    "Bip R Finger12",
+    "Bip R Finger2",
+    "Bip R Finger21",
+    "Bip R Finger22",
+    "Bip R Finger3",
+    "Bip R Finger31",
+    "Bip R Finger32",
+    "Bip R Finger4",
+    "Bip R Finger41",
+    "Bip R Finger42",
+    "Bip R Foot",
+    "Bip R ForeTwist",
+    "Bip R Forearm",
+    "Bip R Hand",
+    "Bip R Thigh",
+    "Bip R ThighTwis",
+    "Bip R Toe0",
+    "Bip R UpArmTwis",
+    "Bip R UpperArm",
+    "Bip Spine",
+    "Bip Spine1",
+    "Bip Spine2"
+  ],
+  "neutral": {
+    "macros": {
+      "gender": 1.0,
+      "age": 0.5,
+      "muscle": 0.5,
+      "weight": 0.5,
+      "proportions": 0.5,
+      "height": 0.5,
+      "cupsize": 0.5,
+      "firmness": 0.5
+    },
+    "race": {
+      "african": 0.3333333333333333,
+      "asian": 0.3333333333333333,
+      "caucasian": 0.3333333333333333
+    }
+  },
+  "shapes": [
+    {
+      "name": "male_muscle_min_weight_min",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 0.0,
+      "weight": 0.0
+    },
+    {
+      "name": "male_muscle_min_weight_avg",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 0.0,
+      "weight": 0.5
+    },
+    {
+      "name": "male_muscle_min_weight_max",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 0.0,
+      "weight": 1.0
+    },
+    {
+      "name": "male_muscle_avg_weight_min",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 0.5,
+      "weight": 0.0
+    },
+    {
+      "name": "male_muscle_avg_weight_max",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 0.5,
+      "weight": 1.0
+    },
+    {
+      "name": "male_muscle_max_weight_min",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 1.0,
+      "weight": 0.0
+    },
+    {
+      "name": "male_muscle_max_weight_avg",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 1.0,
+      "weight": 0.5
+    },
+    {
+      "name": "male_muscle_max_weight_max",
+      "kind": "grid",
+      "sex": "male",
+      "muscle": 1.0,
+      "weight": 1.0
+    },
+    {
+      "name": "male_race_african",
+      "kind": "race",
+      "sex": "male",
+      "race": "african"
+    },
+    {
+      "name": "male_race_asian",
+      "kind": "race",
+      "sex": "male",
+      "race": "asian"
+    },
+    {
+      "name": "male_race_caucasian",
+      "kind": "race",
+      "sex": "male",
+      "race": "caucasian"
+    },
+    {
+      "name": "female_muscle_min_weight_min",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 0.0,
+      "weight": 0.0
+    },
+    {
+      "name": "female_muscle_min_weight_avg",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 0.0,
+      "weight": 0.5
+    },
+    {
+      "name": "female_muscle_min_weight_max",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 0.0,
+      "weight": 1.0
+    },
+    {
+      "name": "female_muscle_avg_weight_min",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 0.5,
+      "weight": 0.0
+    },
+    {
+      "name": "female_muscle_avg_weight_avg",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 0.5,
+      "weight": 0.5
+    },
+    {
+      "name": "female_muscle_avg_weight_max",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 0.5,
+      "weight": 1.0
+    },
+    {
+      "name": "female_muscle_max_weight_min",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 1.0,
+      "weight": 0.0
+    },
+    {
+      "name": "female_muscle_max_weight_avg",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 1.0,
+      "weight": 0.5
+    },
+    {
+      "name": "female_muscle_max_weight_max",
+      "kind": "grid",
+      "sex": "female",
+      "muscle": 1.0,
+      "weight": 1.0
+    },
+    {
+      "name": "female_race_african",
+      "kind": "race",
+      "sex": "female",
+      "race": "african"
+    },
+    {
+      "name": "female_race_asian",
+      "kind": "race",
+      "sex": "female",
+      "race": "asian"
+    },
+    {
+      "name": "female_race_caucasian",
+      "kind": "race",
+      "sex": "female",
+      "race": "caucasian"
+    },
+    {
+      "name": "male_age_old",
+      "kind": "age",
+      "sex": "male"
+    },
+    {
+      "name": "female_age_old",
+      "kind": "age",
+      "sex": "female"
+    },
+    {
+      "name": "face_head_fat_neg",
+      "kind": "face",
+      "slider": "head_fat",
+      "sign": -1
+    },
+    {
+      "name": "face_head_fat_pos",
+      "kind": "face",
+      "slider": "head_fat",
+      "sign": 1
+    },
+    {
+      "name": "face_head_width_neg",
+      "kind": "face",
+      "slider": "head_width",
+      "sign": -1
+    },
+    {
+      "name": "face_head_width_pos",
+      "kind": "face",
+      "slider": "head_width",
+      "sign": 1
+    },
+    {
+      "name": "face_head_height_neg",
+      "kind": "face",
+      "slider": "head_height",
+      "sign": -1
+    },
+    {
+      "name": "face_head_height_pos",
+      "kind": "face",
+      "slider": "head_height",
+      "sign": 1
+    },
+    {
+      "name": "face_head_depth_neg",
+      "kind": "face",
+      "slider": "head_depth",
+      "sign": -1
+    },
+    {
+      "name": "face_head_depth_pos",
+      "kind": "face",
+      "slider": "head_depth",
+      "sign": 1
+    },
+    {
+      "name": "face_forehead_height_neg",
+      "kind": "face",
+      "slider": "forehead_height",
+      "sign": -1
+    },
+    {
+      "name": "face_forehead_height_pos",
+      "kind": "face",
+      "slider": "forehead_height",
+      "sign": 1
+    },
+    {
+      "name": "face_forehead_slope_neg",
+      "kind": "face",
+      "slider": "forehead_slope",
+      "sign": -1
+    },
+    {
+      "name": "face_forehead_slope_pos",
+      "kind": "face",
+      "slider": "forehead_slope",
+      "sign": 1
+    },
+    {
+      "name": "face_brow_height_neg",
+      "kind": "face",
+      "slider": "brow_height",
+      "sign": -1
+    },
+    {
+      "name": "face_brow_height_pos",
+      "kind": "face",
+      "slider": "brow_height",
+      "sign": 1
+    },
+    {
+      "name": "face_brow_angle_neg",
+      "kind": "face",
+      "slider": "brow_angle",
+      "sign": -1
+    },
+    {
+      "name": "face_brow_angle_pos",
+      "kind": "face",
+      "slider": "brow_angle",
+      "sign": 1
+    },
+    {
+      "name": "face_brow_depth_neg",
+      "kind": "face",
+      "slider": "brow_depth",
+      "sign": -1
+    },
+    {
+      "name": "face_brow_depth_pos",
+      "kind": "face",
+      "slider": "brow_depth",
+      "sign": 1
+    },
+    {
+      "name": "face_eye_size_neg",
+      "kind": "face",
+      "slider": "eye_size",
+      "sign": -1
+    },
+    {
+      "name": "face_eye_size_pos",
+      "kind": "face",
+      "slider": "eye_size",
+      "sign": 1
+    },
+    {
+      "name": "face_eye_height_neg",
+      "kind": "face",
+      "slider": "eye_height",
+      "sign": -1
+    },
+    {
+      "name": "face_eye_height_pos",
+      "kind": "face",
+      "slider": "eye_height",
+      "sign": 1
+    },
+    {
+      "name": "face_eye_spacing_neg",
+      "kind": "face",
+      "slider": "eye_spacing",
+      "sign": -1
+    },
+    {
+      "name": "face_eye_spacing_pos",
+      "kind": "face",
+      "slider": "eye_spacing",
+      "sign": 1
+    },
+    {
+      "name": "face_eye_opening_neg",
+      "kind": "face",
+      "slider": "eye_opening",
+      "sign": -1
+    },
+    {
+      "name": "face_eye_opening_pos",
+      "kind": "face",
+      "slider": "eye_opening",
+      "sign": 1
+    },
+    {
+      "name": "face_eye_tilt_neg",
+      "kind": "face",
+      "slider": "eye_tilt",
+      "sign": -1
+    },
+    {
+      "name": "face_eye_tilt_pos",
+      "kind": "face",
+      "slider": "eye_tilt",
+      "sign": 1
+    },
+    {
+      "name": "face_eye_fold_neg",
+      "kind": "face",
+      "slider": "eye_fold",
+      "sign": -1
+    },
+    {
+      "name": "face_eye_fold_pos",
+      "kind": "face",
+      "slider": "eye_fold",
+      "sign": 1
+    },
+    {
+      "name": "face_eye_bags_neg",
+      "kind": "face",
+      "slider": "eye_bags",
+      "sign": -1
+    },
+    {
+      "name": "face_eye_bags_pos",
+      "kind": "face",
+      "slider": "eye_bags",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_width_neg",
+      "kind": "face",
+      "slider": "nose_width",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_width_pos",
+      "kind": "face",
+      "slider": "nose_width",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_length_neg",
+      "kind": "face",
+      "slider": "nose_length",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_length_pos",
+      "kind": "face",
+      "slider": "nose_length",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_depth_neg",
+      "kind": "face",
+      "slider": "nose_depth",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_depth_pos",
+      "kind": "face",
+      "slider": "nose_depth",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_bridge_neg",
+      "kind": "face",
+      "slider": "nose_bridge",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_bridge_pos",
+      "kind": "face",
+      "slider": "nose_bridge",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_nostrils_neg",
+      "kind": "face",
+      "slider": "nose_nostrils",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_nostrils_pos",
+      "kind": "face",
+      "slider": "nose_nostrils",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_tip_neg",
+      "kind": "face",
+      "slider": "nose_tip",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_tip_pos",
+      "kind": "face",
+      "slider": "nose_tip",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_height_neg",
+      "kind": "face",
+      "slider": "nose_height",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_height_pos",
+      "kind": "face",
+      "slider": "nose_height",
+      "sign": 1
+    },
+    {
+      "name": "face_nose_volume_neg",
+      "kind": "face",
+      "slider": "nose_volume",
+      "sign": -1
+    },
+    {
+      "name": "face_nose_volume_pos",
+      "kind": "face",
+      "slider": "nose_volume",
+      "sign": 1
+    },
+    {
+      "name": "face_cheekbones_neg",
+      "kind": "face",
+      "slider": "cheekbones",
+      "sign": -1
+    },
+    {
+      "name": "face_cheekbones_pos",
+      "kind": "face",
+      "slider": "cheekbones",
+      "sign": 1
+    },
+    {
+      "name": "face_cheeks_neg",
+      "kind": "face",
+      "slider": "cheeks",
+      "sign": -1
+    },
+    {
+      "name": "face_cheeks_pos",
+      "kind": "face",
+      "slider": "cheeks",
+      "sign": 1
+    },
+    {
+      "name": "face_mouth_width_neg",
+      "kind": "face",
+      "slider": "mouth_width",
+      "sign": -1
+    },
+    {
+      "name": "face_mouth_width_pos",
+      "kind": "face",
+      "slider": "mouth_width",
+      "sign": 1
+    },
+    {
+      "name": "face_mouth_height_neg",
+      "kind": "face",
+      "slider": "mouth_height",
+      "sign": -1
+    },
+    {
+      "name": "face_mouth_height_pos",
+      "kind": "face",
+      "slider": "mouth_height",
+      "sign": 1
+    },
+    {
+      "name": "face_lips_upper_neg",
+      "kind": "face",
+      "slider": "lips_upper",
+      "sign": -1
+    },
+    {
+      "name": "face_lips_upper_pos",
+      "kind": "face",
+      "slider": "lips_upper",
+      "sign": 1
+    },
+    {
+      "name": "face_lips_lower_neg",
+      "kind": "face",
+      "slider": "lips_lower",
+      "sign": -1
+    },
+    {
+      "name": "face_lips_lower_pos",
+      "kind": "face",
+      "slider": "lips_lower",
+      "sign": 1
+    },
+    {
+      "name": "face_mouth_corners_neg",
+      "kind": "face",
+      "slider": "mouth_corners",
+      "sign": -1
+    },
+    {
+      "name": "face_mouth_corners_pos",
+      "kind": "face",
+      "slider": "mouth_corners",
+      "sign": 1
+    },
+    {
+      "name": "face_chin_width_neg",
+      "kind": "face",
+      "slider": "chin_width",
+      "sign": -1
+    },
+    {
+      "name": "face_chin_width_pos",
+      "kind": "face",
+      "slider": "chin_width",
+      "sign": 1
+    },
+    {
+      "name": "face_chin_height_neg",
+      "kind": "face",
+      "slider": "chin_height",
+      "sign": -1
+    },
+    {
+      "name": "face_chin_height_pos",
+      "kind": "face",
+      "slider": "chin_height",
+      "sign": 1
+    },
+    {
+      "name": "face_chin_prominence_neg",
+      "kind": "face",
+      "slider": "chin_prominence",
+      "sign": -1
+    },
+    {
+      "name": "face_chin_prominence_pos",
+      "kind": "face",
+      "slider": "chin_prominence",
+      "sign": 1
+    },
+    {
+      "name": "face_jaw_neg",
+      "kind": "face",
+      "slider": "jaw",
+      "sign": -1
+    },
+    {
+      "name": "face_jaw_pos",
+      "kind": "face",
+      "slider": "jaw",
+      "sign": 1
+    },
+    {
+      "name": "face_jaw_forward_neg",
+      "kind": "face",
+      "slider": "jaw_forward",
+      "sign": -1
+    },
+    {
+      "name": "face_jaw_forward_pos",
+      "kind": "face",
+      "slider": "jaw_forward",
+      "sign": 1
+    },
+    {
+      "name": "face_ear_size_neg",
+      "kind": "face",
+      "slider": "ear_size",
+      "sign": -1
+    },
+    {
+      "name": "face_ear_size_pos",
+      "kind": "face",
+      "slider": "ear_size",
+      "sign": 1
+    },
+    {
+      "name": "face_ear_flap_neg",
+      "kind": "face",
+      "slider": "ear_flap",
+      "sign": -1
+    },
+    {
+      "name": "face_ear_flap_pos",
+      "kind": "face",
+      "slider": "ear_flap",
+      "sign": 1
+    },
+    {
+      "name": "face_neck_width_neg",
+      "kind": "face",
+      "slider": "neck_width",
+      "sign": -1
+    },
+    {
+      "name": "face_neck_width_pos",
+      "kind": "face",
+      "slider": "neck_width",
+      "sign": 1
+    },
+    {
+      "name": "head_oval",
+      "kind": "head",
+      "shape": "oval"
+    },
+    {
+      "name": "head_round",
+      "kind": "head",
+      "shape": "round"
+    },
+    {
+      "name": "head_square",
+      "kind": "head",
+      "shape": "square"
+    },
+    {
+      "name": "head_rectangular",
+      "kind": "head",
+      "shape": "rectangular"
+    },
+    {
+      "name": "head_triangular",
+      "kind": "head",
+      "shape": "triangular"
+    },
+    {
+      "name": "head_invertedtriangular",
+      "kind": "head",
+      "shape": "invertedtriangular"
+    },
+    {
+      "name": "head_diamond",
+      "kind": "head",
+      "shape": "diamond"
+    }
+  ],
+  "kit_uv": {
+    "rash_long": {
+      "front": {
+        "px": 0.78711,
+        "origin": [
+          0.49979,
+          -0.20742
+        ]
+      },
+      "back": {
+        "px": 0.78711,
+        "origin": [
+          0.50013,
+          -0.69637
+        ]
+      }
+    },
+    "shorts": {
+      "front": {
+        "px": 0.82127,
+        "origin": [
+          0.25001,
+          -0.18719
+        ]
+      },
+      "back": {
+        "px": 0.82127,
+        "origin": [
+          0.74999,
+          -0.19301
+        ]
+      }
+    }
+  },
+  "body_faces": {
+    "head": 4434,
+    "hands": 3356,
+    "legs": 684,
+    "feet": 2264,
+    "collar": 100,
+    "torso": 1306,
+    "upper": 76,
+    "sleeves": 568,
+    "wrists": 32,
+    "shorts": 558
+  }
+}

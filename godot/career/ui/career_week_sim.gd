@@ -70,13 +70,18 @@ class Snapshot:
 			if action_id == CareerWeek.TEACHING_MARK:
 				entry["name"] = LocalText.message("TEACHING AT THE GYM")
 				entry["line"] = LocalText.message("%s · PAID AT MONTH END") % CareerTrainingTab.delta_text(CareerWeek.preview(state, CareerCatalog.TEACHING), true)
+			elif not CareerSponsorAgenda.block_call(state, index).is_empty():
+				var call: Dictionary = CareerSponsorAgenda.block_call(state, index)
+				entry["id"] = call["id"]
+				entry["name"] = CareerSponsorship.call_title(call)
+				entry["line"] = CareerTrainingTab.delta_text(CareerSponsorship.call_delta(str(call["call"])), true)
 			elif action_id.is_empty():
 				entry["name"] = "FREE BLOCK"
 				entry["line"] = "Nothing planned"
 			else:
 				var action: Dictionary = CareerCatalog.action(action_id)
 				entry["name"] = str(action.get("name", action_id))
-				entry["line"] = CareerTrainingTab.delta_text(CareerWeek.preview(state, action))
+				entry["line"] = CareerTrainingTab.delta_text(CareerCondition.block_delta(state, index, action), true)
 			out.append(entry)
 		if event != null:
 			out.append({"id": "event", "days": [5, 5], "name": "EVENT WEEKEND", "line": "%s · -%d ENERGY" % [event.name, CareerWeek.EVENT_ENERGY]})

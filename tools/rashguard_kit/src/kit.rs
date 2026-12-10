@@ -1,28 +1,30 @@
 //! Kit sheet <-> rash guard texture (operator 01/12/2026). The sheet is 2:1:
 //! FRONT on the left half, BACK seen from behind on the right half, each half
-//! the same orthographic frame (`Camera::fit`) over the rash guard. The UV
-//! layout splits the back in two mirrored halves at the texture edges, so
-//! artists never paint UVs: `bake` projects both views onto the mesh.
+//! the same orthographic frame (`Camera::fit`) over the rash guard. Artists
+//! never paint UVs: `bake` projects both views onto the mesh.
 
 use crate::mesh::{Bounds, RashMesh};
 use crate::sleeve::SleeveArt;
 use crate::raster::{blend, dilate, rasterize, sample, to_pixel};
 use image::{Rgb, RgbImage};
 
-pub const HALF: u32 = 1024;
-pub const TEXTURE: u32 = 1024;
-pub const MARGIN: u32 = 16;
+/// Pixels of one half of the sheet, and of the texture (1024 until 10/12/2026).
+pub const HALF: u32 = 2048;
+pub const TEXTURE: u32 = 2048;
+/// Landmarks of the template are measured on a half this wide.
+pub const UNITS: f32 = 1024.0;
+pub const MARGIN: u32 = 32;
 const FRAME_MARGIN: f32 = 1.08;
 const PAPER: Rgb<u8> = Rgb([255, 255, 255]);
 const SILHOUETTE: Rgb<u8> = Rgb([219, 219, 219]);
 const OUTLINE: Rgb<u8> = Rgb([84, 84, 92]);
-const OUTLINE_PX: i32 = 3;
+const OUTLINE_PX: i32 = 6;
 /// Sheet texels this far inside the silhouette count as fabric (skips the
 /// template outline and anti-aliased edges of the artist's drawing).
 const FABRIC_INSET: i32 = OUTLINE_PX + 3;
 /// How far fabric colour is pushed past the silhouette before projecting, so
 /// faces seen edge-on (underarms, sleeve sides) never sample paper or outline.
-const BLEED_PX: u32 = 96;
+const BLEED_PX: u32 = 192;
 const PREVIEW_BACKGROUND: Rgb<u8> = Rgb([46, 46, 51]);
 /// Normal Z -> front weight: 1 facing the front camera, 0 the back, soft sides.
 const FACING_SLOPE: f32 = 3.0;
@@ -230,8 +232,8 @@ mod tests {
     use std::path::Path;
 
     fn rash_guard() -> RashMesh {
-        let model = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../godot/assets/caf/characters/face_04.glb");
-        mesh::load(&model, 4).expect("face_04 rash guard")
+        let model = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../inputs/kit_garments.glb");
+        mesh::load(&model, 0).expect("kit_garments rash guard")
     }
 
     fn two_colour_sheet() -> RgbImage {
@@ -249,20 +251,20 @@ mod tests {
 
     #[test]
     fn the_front_island_faces_plus_z() {
-        // UV layout: the front is the centre of the lower half (top-left origin).
+        // UV layout: front over back (top-left origin; tools/blender/human_garments.py).
         let mesh = rash_guard();
         let front: Vec<f32> = mesh.triangles.iter().filter_map(|t| {
             let uv = blend(t.map(|i| mesh.uvs[i]), [1.0 / 3.0; 3]);
-            (uv[0] > 0.4 && uv[0] < 0.6 && uv[1] > 0.7).then(|| blend(t.map(|i| mesh.normals[i]), [1.0 / 3.0; 3])[2])
+            (uv[0] > 0.4 && uv[0] < 0.6 && uv[1] < 0.4).then(|| blend(t.map(|i| mesh.normals[i]), [1.0 / 3.0; 3])[2])
         }).collect();
         assert!(!front.is_empty() && front.iter().sum::<f32>() / front.len() as f32 > 0.5);
     }
 
     #[test]
-    fn bake_puts_the_front_on_the_chest_and_the_back_on_the_edges() {
+    fn bake_puts_the_front_over_the_back() {
         let texture = bake(&rash_guard(), &two_colour_sheet());
-        let chest = texture.get_pixel(TEXTURE / 2, TEXTURE * 3 / 4).0;
-        let back = texture.get_pixel(TEXTURE / 32, TEXTURE * 3 / 4).0;
+        let chest = texture.get_pixel(TEXTURE / 2, TEXTURE / 4).0;
+        let back = texture.get_pixel(TEXTURE / 2, TEXTURE * 3 / 4).0;
         assert!(chest[0] > 200 && chest[2] < 40, "chest {chest:?}");
         assert!(back[2] > 200 && back[0] < 40, "back {back:?}");
     }

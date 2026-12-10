@@ -87,39 +87,33 @@ static func tent_spots() -> Array[Vector3]:
 	return out
 
 
+## Tents whose crew sells event gear (operator 10/12/2026); the others seat
+## team observers.
+const VENDOR_TENTS: PackedInt32Array = [0, 6]
+const TENT_SIZE: Vector3 = Vector3(TENT_M, 3.2, TENT_M)
+
+
 static func _build_tents(props: Node3D) -> void:
-	var cloth: StandardMaterial3D = IbjjfPavilion.material(BLACK, 0.85)
-	var roof: CylinderMesh = CylinderMesh.new()  # four sides: a canopy pyramid
-	roof.radial_segments = 4
-	roof.top_radius = 0.05
-	roof.bottom_radius = TENT_M * 0.5 * sqrt(2.0)
-	roof.height = 0.9
-	roof.material = cloth
-	var roofs: Array[Transform3D] = []
-	var valances: Array[Transform3D] = []
-	var legs: Array[Transform3D] = []
-	for spot: Vector3 in tent_spots():
-		preload("res://arena/ringside_details.gd").observer_bench(props, spot - Vector3.UP * UfcOpensVenue.MAT_THICKNESS_M, Vector2(spot.x, 0))
-		var eave: Vector3 = spot + Vector3.UP * TENT_EAVE_M
-		roofs.append(Transform3D(Basis(Vector3.UP, PI * 0.25), eave + Vector3.UP * 0.45))
-		valances.append(Transform3D(Basis(), eave - Vector3.UP * 0.12))
-		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-			var reach: float = TENT_M * 0.5 - 0.05
-			legs.append(Transform3D(Basis(), spot + Vector3(corner.x * reach, TENT_EAVE_M * 0.5, corner.y * reach)))
-		_tent_print(props, eave)
-	IbjjfPavilion.multi(props, "TentRoofs", roof, roofs)
-	IbjjfPavilion.multi(
-		props, "TentValances", IbjjfPavilion.box_mesh(Vector3(TENT_M, 0.24, TENT_M), cloth), valances
-	)
-	var pole: BoxMesh = IbjjfPavilion.box_mesh(
-		Vector3(0.05, TENT_EAVE_M, 0.05), IbjjfPavilion.material(Color("#b9bcc2"), 0.35)
-	)
-	IbjjfPavilion.multi(props, "TentLegs", pole, legs)
+	## Tripo pop-up canopies (inputs/arena_models/popup-tent.fbx).
+	var floor_drop: Vector3 = Vector3.UP * UfcOpensVenue.MAT_THICKNESS_M
+	var spots: Array[Vector3] = tent_spots()
+	var canopies: Array[Transform3D] = []
+	var stalls: Array[Transform3D] = []
+	for index: int in range(spots.size()):
+		var floor_spot: Vector3 = spots[index] - floor_drop
+		canopies.append(Transform3D(Basis(), floor_spot))
+		if index in VENDOR_TENTS:
+			stalls.append(Transform3D(Basis(), floor_spot))
+		else:
+			preload("res://arena/ringside_details.gd").observer_bench(props, floor_spot, Vector2(floor_spot.x, 0))
+		_tent_print(props, spots[index] + Vector3.UP * TENT_EAVE_M)
+	TripoVenueModel.batch(props, "props/popup-tent", "TentRoofs", canopies, TENT_SIZE, 0.0)
+	VendorStalls.build(props, stalls)
 
 
 static func _tent_print(props: Node3D, eave: Vector3) -> void:
 	var label: Label3D = AdccHallProps.venue_label(
-		props, "UFC BJJ", eave + Vector3(0.0, -0.12, TENT_M * 0.5 + 0.01), 0.15, WHITE
+		props, "UFC BJJ", eave + Vector3(0.0, -0.12, TENT_M * 0.5 + 0.03), 0.15, WHITE
 	)
 	label.name = "TentPrint_%d" % int(eave.x)
 

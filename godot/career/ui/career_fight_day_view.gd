@@ -163,6 +163,8 @@ func _ceiling_reasons(cup: CareerTournament) -> PackedStringArray:
 		lines.append(LocalText.message("PENALTY: %s FROM CAMP FATIGUE (%d)") % ["-25%" if state.monthly_fatigue >= CareerWeek.INJURY_FATIGUE else "-10%", state.monthly_fatigue])
 	if state.injured:
 		lines.append("PENALTY: -10% FROM INJURY")
+	if CareerCondition.rusty(state):
+		lines.append(LocalText.message("PENALTY: -5%% FROM RUST (NO SPARRING OR BOUT IN %d WEEKS)") % CareerCondition.RUST_WEEKS)
 	if cup.rounds.size() > 1:
 		lines.append("WEAR: -5% PER FIGHT ALREADY WON TODAY")
 	return lines
@@ -261,13 +263,20 @@ func _build_interview(summary: CareerResults.Summary, width: float) -> void:
 	var humble: Button = CareerFifa.option("✕  HUMBLE / RESPECTFUL", CareerStyle.BLUE, width - 36.0)
 	humble.pressed.connect(_answer.bind(true))
 	stack.add_child(humble)
+	stack.add_child(_talk_line(true, width - 36.0))
 	var callout: Button = CareerFifa.option("□  CALLOUT / TRASH TALK", CareerStyle.FOCUS, width - 36.0)
 	callout.pressed.connect(_answer.bind(false))
 	stack.add_child(callout)
+	stack.add_child(_talk_line(false, width - 36.0))
 	interview_buttons.assign([humble, callout])
 	headline_label = CareerFifa.wrap(LocalText.message("MATFEED HEADLINE PREVIEW: %s") % summary.headline, 18, CareerStyle.MUTED, width - 36.0)
 	stack.add_child(headline_label)
 	_bout_report(stack, summary, width - 36.0)
+
+
+func _talk_line(humble: bool, width: float) -> Label:
+	## What the answer does to the image, the sponsors and the next bout.
+	return CareerFifa.wrap("; ".join(CareerImage.consequences(hub.session.state, humble)), 17, CareerStyle.MUTED, width)
 
 
 func _build_headline_only(summary: CareerResults.Summary, width: float) -> void:

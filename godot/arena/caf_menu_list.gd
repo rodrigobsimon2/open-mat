@@ -70,6 +70,9 @@ func _add_bar() -> void:
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.custom_minimum_size = Vector2(VALUE_MAX_WIDTH, 0.0)
 	value_label.clip_text = true
+	# A name too long even at the smallest font ends in an ellipsis
+	# (operator 10/12/2026: kit names ran over the card).
+	value_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(value_label)
 	_stack.add_child(bar)
 	_bars.append(bar)

@@ -66,6 +66,7 @@ static func apply_bout(
 	if won and profile != null:
 		var favorite: int = equipped_level(profile, "crowd_favorite")
 		summary.hype = roundi(summary.hype * FighterTraits.hype_factor(favorite))
+	summary.hype += CareerImage.settle_callout(state, won)
 	apply_trait_progress(profile, stats, same_day, summary)
 	if won:
 		state.season_wins += 1
@@ -77,8 +78,9 @@ static func apply_bout(
 	# less with TOURNAMENT GRINDER.
 	var grinder: int = equipped_level(profile, "tournament_grinder") if profile != null else 0
 	state.monthly_fatigue = mini(
-		100, state.monthly_fatigue + FighterTraits.bout_fatigue(CareerWeek.BOUT_FATIGUE, grinder)
+		100, state.monthly_fatigue + FighterTraits.bout_fatigue(CareerCondition.bout_fatigue(state), grinder)
 	)
+	state.last_bout = state.stamp()
 	summary.event_over = cup.finished()
 	if summary.event_over:
 		_close_event(state, event, cup, summary)
@@ -153,7 +155,7 @@ static func _bout_hype(state: CareerState, summary: Summary) -> int:
 	var gain: int = WIN_HYPE + (SUB_HYPE if summary.method == "submission" else 0)
 	if not summary.won:
 		gain = LOSS_HYPE * (2 if state.creonte_flag else 1)
-	return gain
+	return roundi(gain * CareerImage.bout_factor(state, summary.won))
 
 
 static func _close_event(
@@ -190,7 +192,7 @@ static func _close_event(
 		)
 		summary.ranking_points = IbjjfRanking.points(summary.placement, event.stars, 0)
 		var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
-			state.athlete_label(), str(state.gym().get("name", "")), state.ibjjf_results, state.year
+			state.athlete_label(), str(state.gym().get("name", "")), state.ibjjf_results, state.year, state.month, state.week
 		)
 		var position: int = IbjjfRanking.player_position(rows)
 		if position > 0 and position <= 10 and state.reach_milestone("ibjjf_top10"):
@@ -236,9 +238,12 @@ static func opponent_level(
 	state: CareerState, opponent: CareerTournament.Entrant, player_overall: int
 ) -> int:
 	## OpponentBrain level 0-4 from the overall gap; a former teammate facing a
-	## Creonte gets +1 (spec v1.5 §5). Proto mapping.
+	## Creonte gets +1 (spec v1.5 §5), and so does the next one after a trash
+	## talk (CareerImage). Proto mapping.
 	var level: int = clampi(2 + (opponent.overall - player_overall) / 5, 0, 4)
 	var origin_name: String = str(CareerCatalog.gym(state.origin_gym_id).get("name", ""))
 	if state.creonte_flag and opponent.gym in origin_name:
+		level += 1
+	if not state.callout.is_empty():
 		level += 1
 	return clampi(level, 0, 4)

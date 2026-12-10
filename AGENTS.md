@@ -28,9 +28,9 @@ Windows, com DualSense.
 - **Fidelidade ao original:** usar animações e dados originais lidos por REA em
   vez de aproximações. Mecânica que o jogo lançado não usa (ex.:
   `SUBMIT_ISOLATION_*`) não se implementa sem pedido.
-- **Sem lutadores reais.** Não há roster: lutadores, árbitro e corners são
-  modelos genéricos montados das peças do CAF original (`cafdata_yz.mpc`). Nunca
-  citar o técnico Melqui Galvão em nada do projeto.
+- **Sem lutadores reais.** Não há roster: lutadores, árbitros e corners são
+  pessoas genéricas da base humana. Nunca citar o técnico Melqui Galvão em
+  nada do projeto.
 - **CAF:** só rash guard e short (sem luvas, caneleiras, tatuagens);
   customização peça por peça como o original; o estilo de luta vira
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
@@ -118,18 +118,9 @@ e guarde a fonte exportada em `inputs/`. O GLB exportado pelo Tripo usa
 `EXT_meshopt_compression`, que nem o Blender fixado nem o Godot 4.7 leem.
 Exporte FBX com texturas embutidas e converta com um script de
 `tools/blender/`.
-**Humanos** (operador, 09/12/2026). Lutador genérico, árbitros e coaches
-nascem de uma imagem de corpo inteiro em pose A (braços a 45°, fundo
-cinza liso, luz uniforme, fotorrealista, sem logo). O operador gera essas
-imagens a partir de prompts com um bloco de regras comum e salva em
-`Downloads\poses-a\`. Cada imagem vira modelo direto por
-`tripo_image_to_model` (HD, PBR, 50 mil faces), exportado em FBX com
-textura embutida para `inputs/human_models/<nome>.fbx`. A torcida
-continua sendo a do original. Lutadores, árbitros e coaches usam o
-esqueleto do CAF. O corpo de lutador passa por
-`tools/blender/rig_generic_body.py`. Árbitros e coaches, que estão vestidos,
-passam por `tools/blender/rig_referee.py`. Os coaches tocam os clipes de
-`inputs/mixamo` convertidos (`MixamoMotion`).
+**Humanos** (operador, 09/12/2026). Lutador, árbitro, coach e corner saem
+todos da base humana (ver **Create A Fighter**), e não do Tripo. A torcida
+continua sendo a do original.
 
 **MCP do Godot.** Use `godot/` como diretório do projeto. Prefira
 `get_godot_version`, `get_project_info` e `get_uid` para conferir versão,
@@ -179,7 +170,7 @@ headless e são a primeira opção para regressões do jogo.
 | `godot/` | O jogo (Godot 4.7.2, versão fixada em `godot/ENGINE_VERSION`). |
 | `tools/` | Ferramentas Python/Rust reproduzíveis (exportadores, leitores de formato, `tools/xenia`). |
 | `tests/` | Testes Python das ferramentas. |
-| `inputs/` | Arte dos kits (`rashguard_kits/`, `trunks_kits/`) e fontes do Tripo (`referee_models/`, `arena_models/`; FBX das texturas do pódio em `podium_models/`). |
+| `inputs/` | Arte dos kits (`rashguard_kits/`, `trunks_kits/`), as roupas em que são pintados (`kit_garments.glb`), as peças esculpidas do relevo (`garment_models/`) e fontes do Tripo (`referee_models/`, `arena_models/`; FBX das texturas do pódio em `podium_models/`). |
 | `analysis/` | Evidências REA, decompilações, inventários e capturas do original. Preservar. |
 | `extracted/` | Dados extraídos da ISO (fora do git). Fonte dos exportadores. |
 | `UFC Undisputed 3 (…)/` | A ISO original (fora do git). Não modificar. |
@@ -307,7 +298,9 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   Isenções 253/254 por parte (`ContactPairs`).
 - Membro preso do lado errado (adaptação, 06/12/2026): corpo a mais de 12 cm
   do alvo por mais de 4 quadros deixa o grupo atravessar o outro lutador até
-  todos voltarem a 4 cm (`RagdollBodies.CAUGHT_M`). A tensão do original
+  todos voltarem a 4 cm (`RagdollBodies.CAUGHT_M`), ou até o membro passar
+  20 quadros sem se aproximar (10/12/2026: na montada o tatame o segurava a
+  mais de 4 cm, e a perna ficava 9 cm dentro da coxa do outro). A tensão do original
   (`relieve()`) não passava de ~1000 numa perna presa; HG221 (100 kg por
   baixo → meia guarda) deixava a panturrilha a 23–31 cm, agora 1,3 cm.
 - Segurar no original (captura `hold1`, 06/12/2026, operador segurando R2):
@@ -332,17 +325,12 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   tornozelo carregam 100 % do rolamento (`TwistBones.BODY_SHARE`).
 - **Cápsulas até a pele** (operador, 08/12/2026: "corrija os
   atravessamentos"): os corpos simulados usam as cápsulas do arquivo com
-  2 cm a mais de raio (`RagdollShapes.SKIN_MARGIN_M`); a pele do corpo gerado
-  fica 2–7 cm fora delas (p90) e dois corpos encostados pelas cápsulas eram
-  desenhados um dentro do outro. Em dez posições, vértices de um corpo dentro
-  do outro: 11.873 → 5.167, zero em clinch, guarda aberta, meia e montada; o
-  que resta (costas, mata-leão, toe hold: coxa com coxa, 5–7 cm) é entre
-  partes que o clipe deixa encostar. Custo: corpos mais longe do clipe (mão
-  2,6 → 5,4 cm, tronco 0,4 → 0,9 cm); sobreposição desenhada 108 → 29 cm em
-  quatro posições. Medição: `godot --headless --fixed-fps 60 --path godot -s
-  tools/measure_skin_crossing.gd -- [POSIÇÃO…]` (`SKIN_MARGIN_M=0` no
-  ambiente simula o tamanho do arquivo). As tabelas de sobreposição seguem
-  com as cápsulas do arquivo.
+  1 cm a mais de raio (`RagdollShapes.SKIN_MARGIN_M`). Eram 2 cm para o corpo
+  antigo, cuja pele ficava até 4,4 cm fora delas. A da base humana fica sobre
+  elas (mediana de −0,9 a +0,5 cm). Nas 31 posições, vértices de um corpo
+  dentro do outro: 17.752 → 9.024; mão a 3,7 cm do clipe (antes 5,4). Medição: `godot --headless --fixed-fps 60 --path
+  godot -s tools/measure_skin_crossing.gd -- [POSIÇÃO…]` (`SKIN_MARGIN_M=0`
+  no ambiente simula o arquivo).
 - **Apoio no tatame** (operador, 08/12/2026: "parece que estamos
   flutuando"): engajado, o par desce até o segundo lutador tocar, e o corpo
   deitado afunda no máximo 3 cm (`MatContact.pair_lift`, `GIVE_M`); antes o
@@ -425,7 +413,10 @@ Relógio de jogo 4× (`GAME_CLOCK_SCALE`). Estabilização de 3 s para pontuar.
 - **IBJJF No-Gi** (`ibjjf_open`, `ibjjf_grand_slam`): 10 min; montada e costas
   4, passagem 3, queda e raspagem 2; cadeia de posições pontua tudo ao
   estabilizar a última; vantagem; punição após 20 s sem progressão. Ranking em
-  `IbjjfRanking`.
+  `IbjjfRanking`: como na IBJJF, o ano não começa zerado. Os resultados da
+  temporada valem ×3, os da anterior ×2 e os da outra ×1. Os rivais ganham
+  os pontos do ano conforme os eventos do calendário passam (até 10/12/2026
+  já entravam em janeiro com o ano inteiro).
 - **UFC BJJ Opens** (`ufc_bjj_opens`, `ufc_bjj_opens_final`): 6 min, pontos
   positivos e negativos, passagem 2, sem vantagens, amarração aos 10 s,
   final de ouro só finalização com prorrogação; área octogonal de 4 m de
@@ -438,6 +429,9 @@ Relógio de jogo 4× (`GAME_CLOCK_SCALE`). Estabilização de 3 s para pontuar.
 
 ### Carreira
 
+A carreira é o foco do projeto até segunda ordem (operador, 10/12/2026). Por
+isso o EVENTS SHOWCASE saiu do menu e do código.
+
 Fluxo: `MAIN MENU → CAREER MODE → (CONTINUE | NEW CAREER → CREATE A FIGHTER →
 FIGHTER BUILD → ORIGIN GYM) → CAREER HUB`; dia de evento: `FIGHT DAY →
 BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
@@ -447,13 +441,34 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   segura a semana); cinco blocos de camp (seg–ter, qua, qui, sex, sáb–dom),
   com a competição registrada em uma entrada própria. Eventos no
   `CareerCalendar`; chaves de 8 ou 16.
+- **Semana estratégica** (`CareerCondition`, operador, 10/12/2026). A fadiga
+  acompanha o atleta: acima de 40, cada ponto tira 1 de energia da semana
+  seguinte, e no fim da semana saem 6 mais 1 a cada 10 de energia que
+  sobrou. Dois treinos seguidos custam +5 de fadiga. Preparação física nesta
+  semana ou na anterior tira 3 de fadiga de cada luta. Mais de três semanas
+  sem sparring nem luta tiram 5% do teto de estamina. A aba de treino mostra
+  como a próxima semana começa.
+- **Imagem pública** (`CareerImage`, operador, 10/12/2026): −100 a 100.
+  Resposta humilde soma 15 e provocação tira 20. A partir de 30 para um lado
+  o atleta é respeitado ou vilão. Cada marca do `CareerCatalog` tem `tone`
+  (humilde, provocação ou nenhum). A marca satisfeita ou insatisfeita muda a
+  mensalidade em 10% por nível (até dois), e desagradar quem já está no
+  fundo é advertência. Marca que prefere o outro lado não procura o atleta,
+  e a que combina chama com menos hype e paga 15% a mais. Provocar rende o
+  dobro de hype, custa fadiga e motiva o próximo adversário (+1 nível):
+  vitória paga +120 de hype, derrota tira 150. Vilão ganha e perde mais hype
+  por luta, e os times tradicionais pedem o dobro de hype dele. As telas de
+  entrevista mostram as consequências antes da resposta.
 - Patrocínios por nicho exclusivo (KIT, BEVERAGE, SUPPLEMENTS…), no máximo 4
   contratos; propostas pela caixa de entrada do Office. `CareerSponsorAgenda`
-  distribui os compromissos ao longo do mês em dias úteis distintos. Uma
+  distribui os compromissos ao longo do mês em quartas, quintas e sextas.
+  Cada um ocupa o bloco de camp do seu dia, e inscrever-se numa competição
+  não muda nenhuma data (operador, 10/12/2026). Uma
   campanha promocional por semana de competição inscrita pode ser ligada à
-  luta. As demais campanhas são da marca. O atleta resolve os compromissos
-  da semana pelo calendário ou pela caixa de entrada. Cachês creditados ao
-  cumprir: post $75, presença em loja $200, campanha $300, inclusive nos
+  luta. As demais campanhas são da marca. O atleta confirma ou recusa pelo
+  calendário, pelo treino ou pela caixa de entrada; recusar é advertência e
+  libera o bloco. Cachês creditados quando a semana roda:
+  post $75, presença em loja $200, campanha $300, inclusive nos
   contratos locais com permuta. Datas emitidas e situações ficam no save.
 - Dar aulas na academia é opcional e começa desligado. Cada semana de aulas
   ocupa o primeiro bloco do camp, custa 15 de energia e soma 5 de fadiga.
@@ -464,14 +479,27 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
 - Contrato UFC BJJ: ouro qualificatório, 2 vitórias em Fight Night, hype e
   vitórias profissionais (`CareerMedia`); contrato exclusivo trava outros
   eventos.
+- **Capas e matérias** (operador, 10/12/2026). O leitor de matéria do Office
+  mostra a arte do veículo (`MediaLayouts`): capa para GracieMag, Jiu-Jitsu
+  Magazine e Jits Magazine, página de portal para FloGrappling News, BJJ
+  Heroes e VF Comunica. Os demais veículos mantêm o leitor simples. As artes
+  são molduras HTML feitas com a skill Hallmark em `tools/media_layouts/` e
+  renderizadas pelo Chrome headless do Windows (`render.sh`) para
+  `assets/career/media/layouts/`. A janela da foto fica transparente e as
+  faixas ficam vazias: o jogo põe a foto por baixo e escreve o nome do atleta
+  (capa) ou a manchete e o nome (página). As frações dos slots em
+  `MediaLayouts` repetem os números de `layouts.css`. Cada moldura traz o
+  anúncio de um patrocinador: o logo 2D ao lado de um produto genérico do
+  Tripo, um por nicho que não é KIT (`inputs/product_models/<nicho>.fbx` →
+  `tools/blender/tripo_prop_glb.py` → `assets/career/products/<nicho>.glb` →
+  `tools/blender/product_png.py` → `<nicho>.png` com fundo transparente). A
+  foto da janela ainda é uma imagem de `assets/career/backgrounds/`, não um
+  retrato do atleta criado, e os anúncios não seguem os contratos do save.
+  Conferido só por captura offscreen no Linux, em inglês.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos
 
-- Personagens montados das peças de `DAT/caf/cafdata_yz.mpc` (esqueleto de 146
-  ossos `Bip …`) por `tools/export_caf_characters.py`; `CafCharacter` veste o
-  `FighterRig`. Registros `chara/NNN/NNN.prm` (990/991 árbitros, 900–909
-  corners): 18 categorias × 3 slots de 4 bytes em `rec+8`.
 - Físico como o original (`CafPhysique`): pad X/Y 0–100, quatro pesos de
   canto (`0x827eb5b8`) sobre a tabela `c_p_b.cpb` (4 cantos × 27 slots × 7
   floats); altura `(rec[4] >> 26) + 165` cm, escala altura/185; peso
@@ -480,86 +508,59 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   (`CafStandardUniform`); no UFC BJJ os dois vestem o uniforme do evento
   (`EventKits`).
 - Save: `user://open_mat/caf_fighter.json` (`CafProfile`).
-- **Corpo-base genérico** (operador, 07/12/2026): corpo gerado por imagem →
-  3D (Tripo, sem esqueleto, 1 m de altura), riggado no esqueleto do CAF por
-  `~/tools/blender/blender --background --python
-  tools/blender/rig_generic_body.py -- <corpo.fbx> <personagem_caf.glb>
-  <saída.glb>`: escala à altura da referência, gira braços, coxas, mãos
-  e cada dedo da referência até casarem com os do corpo (`pose_match.py`: as
-  pontas dos dedos são os cinco picos da distância andada sobre a malha a
-  partir do punho), transfere os pesos, dobra o corpo de volta ao repouso
-  original e exporta com o esqueleto intacto. **Pesos** (`skin_weights.py`,
-  revisão de 08/12/2026): o vértice só copia a face mais próxima da
-  referência se ela estiver a até 3 cm e virada para o mesmo lado (35°); o
-  resto (axila, virilha, sob o short folgado: o CAF não tem pele ali) é
-  interpolado sobre a própria malha; até 4 ossos. Copiando sempre a face
-  mais próxima, as arestas esticavam até 13× nos clipes de chão e 9× no
-  punho original; agora 3,6× e 2,3× (a rash guard e o short do CAF chegam a
-  3,5× nos mesmos clipes). Medição: `SkinStretch` (`godot/tools`), regressão
-  em `run_caf_tests.gd`. O FBX do Tripo tem 24.659 vértices e 49.318
-  triângulos (os "50 mil" do gerador são faces); nada é decimado. A revisão
-  de 08/12 foi conferida só por captura offscreen no Linux. Resultado em
-  `godot/assets/caf/base/generic_body.glb` (referência `fighter_blue.glb`;
-  fonte `generic-model.zip` em Downloads do operador, fora do git). Veste o
-  rig com `CafCharacter.attach_extra(rig, …, material, false)`: revinculado
-  ao repouso do rig; com as binds do arquivo o rosto deforma. No jogo:
-  `CafCharacter.dress(..., {"base_body": true})` (`GenericBaseBody`) esconde
-  pele, olhos e cílios do CAF e veste o corpo por baixo da roupa e do cabelo
-  do CAF. **Roupa encaixada no corpo** (operador, 08/12/2026): onde a pele
-  gerada passa por fora da rash guard ou do short da referência (até 3 cm;
-  a nuca fica ~1–2 cm atrás da gola do CAF), o script empurra o vértice do
-  tecido para 4 mm acima da pele e grava `garment_fit` (posição de repouso
-  e deslocamento); `GenericBaseBody` aplica nas peças `rg` e `pa_s` de
-  qualquer personagem, casando por posição (mesma malha em todos). A faixa
-  em que as duas peças se sobrepõem (3 cm) não é empurrada: o cós do short
-  encosta na barra da rash guard sem folga, e empurrado vértice a vértice
-  ficava serrilhado, mostrando o forro preto do short. A pele desenhada que
-  ainda fica por fora do tecido opaco (até 3 cm; as peças têm poucas faces)
-  é recolhida para 1,5 mm abaixo dele (`garment_cover.py`): no cós era a
-  sunga pintada na textura do corpo aparecendo em dentes escuros. Depois
-  divide o corpo em superfícies pelo que o cobre (`skin`, `torso`,
-  `sleeves`, `shorts`, `scalp`): coberto é o vértice cuja linha da normal
-  cruza o tecido para dentro (até 9 cm) ou logo por fora (até 1,2 cm), em
-  todos os cantos da face; além da gola e da barra a linha não cruza nada.
-  Pele mais funda sob o tecido continua desenhada (pela gola folgada é o
-  pescoço que se vê). Manga curta pela máscara `short_sleeve_mask.png`,
-  lida no ponto do tecido sobre cada canto (por face do tecido sobrava uma
-  faixa de pele desenhada sob a barra). Nomes
-  de osso do CAF são cortados em 15 letras (`Bip L UpArmTwis`).
-  **Cabeça gerada mantida, cabelo do CAF encaixado** (operador, 07/12/2026):
-  o script mede o crânio das duas cabeças (vértices do osso Head acima da
-  metade da cabeça; no CAF entra o couro cabeludo, pois a pele não tem
-  crânio sob ele) e grava `hair_fit` (escala por eixo, deslocamento, 6% de
-  folga, `floor`). No jogo, cabelo, barba e bigode recebem o encaixe nas
-  binds (`bind * fit`); do couro cabeludo saem os triângulos abaixo de
-  `floor` (era barba pintada atravessando a mandíbula). Só sai do corpo a
-  pele que tem o couro cabeludo encaixado logo acima de cada vértice. O
-  corpo toma o tom de pele do registro do personagem (`skin_tone`, o mesmo
-  do atlas do rosto) vezes o tom do CAF. Conferido no Windows com
-  `fighter_blue` e três cortes de `face_03`; gola, nuca e mangas conferidas
-  em repouso, em luta e com kits de manga longa e curta. **Padrão de
-  todo lutador** (operador, 08/12/2026): `FighterRig.setup` e
-  `CafProfile.appearance` ligam `base_body`; o corpo do CAF fica só no juiz,
-  na torcida. O rosto é o da cabeça gerada em todos: do
-  personagem do CAF ficam cabelo, barba e tom de pele. **Três corpos**
-  (operador, 09/12/2026: "diferentes etnias"): `generic_body` (branco),
-  `generic_body_2` (negro) e `generic_body_3` (asiático), de
-  `inputs/human_models/fighter_base{,_2,_3}.fbx`. `GenericBaseBody.body_for`
-  escolhe o corpo cuja pele média está mais perto do tom de pele do
-  personagem. Empates até 0,06 de luminância são decididos pelo nome do
-  personagem; `base_body_id` nas cores força um corpo. O gerador agora:
-  vira o corpo para a frente da referência (`face_like_reference`; o
-  primeiro veio deitado 90° e 90% dos vértices eram interpolados); estica
-  ou encurta o braço ao longo do eixo até a ponta do dedo médio cair na do
-  CAF (`pose_match.fit_arm_length`, 0,92–0,98); refaz os pesos da mão pela
-  geometria (`hand_weights.py`: dedo mais próximo com mistura de 6 mm,
-  rampas de 12 mm nas juntas e 20 mm nos nós dos dedos); e suaviza os
-  pesos na axila, onde braço e tronco dividem a pele. Copiar os pesos da
-  mão do CAF rasgava o punho fechado: de 26 a 232 arestas acima de 3×,
-  agora nenhuma acima de 4× e no máximo 6 acima de 3×. Nos clipes de chão,
-  restam de 0 a 6 arestas de 3 mm na axila entre 4,5× e 6×.
-  `run_caf_tests.gd` confere os três corpos. Conferido só por captura
-  offscreen no Linux.
+- **Base humana única** (operador, 09/12/2026). O operador rejeitou as malhas
+  do Tripo por pessoa ("braços de minhoca", "rosto colado"). Lutadores, árbitros, coaches
+  e corners são uma malha MakeHuman com morphs no esqueleto do CAF. Peças:
+  - `HumanAppearance` (Resource): corpo, rosto, pele, cabelo e roupa de uma
+    pessoa. `morph_weights()` interpola como o MakeHuman.
+  - `HumanLooks`: as pessoas genéricas pelos nomes que os saves já usam
+    (`face_00`…, `fighter_blue`) e as escolhas do CAF por cima. O save não
+    mudou: `face`, `skin_shade`, `hair_color` e `hair_style` apontam para ele.
+  - `HumanStaff` e `HumanOutfits`: árbitros, coaches e corners, com as roupas
+    e sapatos CC0 do MakeHuman.
+  - `HumanAssembler.dress(rig, look)`: troca todas as malhas do rig pelas
+    peças, com os morphs misturados uma vez na CPU, e deixa de desenhar a
+    pele que a roupa cobre. `reshape()` muda só músculo e peso.
+  - `HumanPart` (`assets/humans/parts/*.res`): uma peça sem blend shapes, com
+    cada morph guardado só nos vértices que ele move.
+
+  Para gerar: `BLENDER_USER_RESOURCES=~/tools/mpfb/user
+  HUMAN_SHAPES_CACHE=$PWD/analysis/cache/human_shapes.npz
+  ~/tools/blender/blender --background --python
+  tools/blender/build_human_base.py --
+  godot/assets/caf/characters/fighter_blue.glb
+  analysis/cache/humans/base_body.glb`, depois `godot --headless --path godot
+  -s tools/build_human_parts.gd`. Copie `base_body.json` para
+  `godot/assets/humans/`. Sem o cache, as 110 amostras levam ~25 min; com
+  ele, ~1 min. O MPFB 2.0.18 (GPL) e os assets CC0 ficam fora do repo, num
+  perfil isolado do Blender (`tools/setup_mpfb.sh`). As texturas vêm de
+  `tools/blender/human_textures.py`; cabelo e sobrancelha viram cinza, senão
+  a cor só escurece.
+  **Encaixe no CAF** (`human_fit.py`). Nada é copiado da superfície do CAF.
+  Cada osso do MPFB ganha um mapa afim até a junta do CAF de mesmo papel: a
+  rotação desce pela cadeia, a estatura vai a 1,831 m e cada segmento estica
+  ao longo de si. Depois os pesos do próprio MPFB ganham os nomes do CAF, com
+  a espinha dividida pela altura e os membros divididos com o osso de torção.
+  Os 110 morphs (`human_shapes.py`) são medidos depois do encaixe, então
+  mudam volume e nunca as juntas. Nos 210 clipes, em três instantes cada, o
+  pior estiramento fica em 4,65× (neutro, magro, magro musculoso e mulher),
+  5,4× (musculoso pesado) e 6,0× (gordo extremo). A pele original do CAF
+  chega a 6,0×. Suavizar a axila como o quadril piorou a axila.
+  **Roupas** (`human_garments.py`). Rash guard longa e curta e short são
+  pedaços da própria malha do corpo, cortados por planos, afastados da pele e
+  alisados. Por isso herdam pesos e morphs. A barra da rash guard entra no
+  short. As roupas de rua (`human_outfits.py`) usam os pesos dos pontos do
+  corpo a que o `.mhclo` prende cada vértice. O cabelo são os cortes CC0 do MakeHuman, mais um raspado feito do
+  couro cabeludo da base (`buzz_cut.gdshader`). `CafPhysique` só dá a escala
+  por altura; o volume vem de `HumanLooks.build_for` (peso para a altura).
+  Armadilhas: uma `Skin` lida em execução só tem índices de osso, e sem os
+  nomes o corpo inteiro fica preso à cabeça; antes do primeiro quadro,
+  `pose_clip_at` não move o esqueleto. Regressão em `run_human_tests.gd`.
+- **Editor de corpo e rosto** (operador, 09/12/2026: "diferentes corpos,
+  assim como é no NBA 2K"). As categorias BODY e FACE do CAF (`CafShapeRows`)
+  são 25 sliders de −100 a 100 por cima do preset, mostrados em colunas
+  (`CafShapeColumns`). Ficam no save em `shape` e `eyes`; saves antigos
+  carregam sem eles.
 
 ### Kits de rash guard e short
 
@@ -571,13 +572,34 @@ K="cargo run --release --manifest-path tools/rashguard_kit/Cargo.toml --"
 $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 ```
 
+- A ferramenta pinta sobre `inputs/kit_garments.glb` (rash guard longa e short
+  da base humana, escritos por `build_human_base.py`). O UV é frente e costas
+  inteiras: empilhadas na rash guard, lado a lado no short. Se a roupa mudar
+  de forma, remeça os pontos do gabarito em `src/fit.rs` e `src/shorts.rs` e
+  reasse todos os kits (10/12/2026: os 36 foram reassados).
 - A arte é frente | costas (braços para baixo); 22 pontos nomeados por kit
   levam cada triângulo do gabarito para a arte; mangas feitas em 3D em volta
-  do eixo do braço (`src/sleeve.rs`); `erase` e `decal` no arquivo de pontos;
-  `sleeves short` grava alpha para manga curta.
+  do eixo do braço (`src/sleeve.rs`); `erase` e `decal` no arquivo de pontos.
+  A manga curta é uma peça própria (`human_rash_short`) com o mesmo UV.
+- Texturas e folha em 2048 px (10/12/2026; antes 1024). O torso passa por um
+  drapeado suave (`src/drape.rs`): o leque de triângulos entortava as
+  estampas do peito.
+- **Relevo do tecido** (operador, 10/12/2026: o uniforme liso parecia uma
+  massa só). Costuras, barras, cós e dobras vêm de duas peças esculpidas no
+  Tripo (`inputs/garment_models/rash_guard.fbx`, `shorts.fbx`), e a arte
+  continua sendo a do kit: pedir ao Tripo para aplicar as artes borrou os
+  logos. `tools/blender/garment_relief.py` desenha a altura de cada ponto
+  sobre a forma alisada da própria peça (dobras acima de 1,2 cm ficam de
+  fora, senão os músculos da escultura entram), e `rashguard_kit relief`
+  encaixa esse desenho pelos pontos de `*_points.txt` e grava o mapa de
+  normais e o de cavidade:
+  `blender … garment_relief.py -- inputs/garment_models/shorts.fbx REL.png 0.55`
+  (sem o último número para a camisa), depois
+  `$K --garment shorts relief REL.png inputs/garment_models/shorts_points.txt godot/assets/humans/textures/trunks`
+  (`…/rashguard` para a camisa). `HumanClothes` aplica o par em toda roupa,
+  com ou sem kit. Conferido só por captura offscreen do CAF.
 - Kits listados em `rash_kits.json` / manifesto do short (`id`, `name`,
-  `texture`, `brand`, `price`); foto da loja em `godot/assets/caf/shop/`. A
-  difusa cinza original (`rg_d`) entra multiplicada como detalhe de costura.
+  `texture`, `brand`, `price`); foto da loja em `godot/assets/caf/shop/`.
 
 ### Sistema visual (`DESIGN.md`)
 
@@ -604,7 +626,9 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   foram removidos. Corners (`CornerTeam`), HUD de transmissão (`ScoreboardHud`, `BroadcastStyle`).
 - **Juiz e som:** gestos `referee.mpc JA4xx` (`RefereeGestures`), posições
   (`RefereePositioning`), SFX dos pacotes Wwise disparados pelas trilhas YATR
-  (`FightSfx`, tabela `0x82cf25b0`).
+  (`FightSfx`, tabela `0x82cf25b0`). O barramento dos sons da luta é mais
+  baixo e corta os agudos em 2,6 kHz (operador, 10/12/2026: "muito alto e
+  agudo").
 - **Torcida** (`Crowd`, `CrowdVoltage`, diretor `0x82bdf430`): modelos e
   animações originais (`audience_comp.mpc`).
 - **Foto da vitrine** sem fotografia real (UFC BJJ Opens): print da arena do
@@ -662,9 +686,9 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   passa para a apresentação, e ○ pula a caminhada. Depois da chave com
   medalha, ele anda do tatame até a frente do pódio antes da cerimônia.
   `VenueStroll` controla a caminhada: câmera atrás, RS gira a câmera, e um
-  anel creme com uma coluna de luz que some perto marca o destino. Um rig
-  próprio anda, porque a arena prende o `fighter_a` dentro do limite do
-  tatame. As áreas permitidas são retângulos por arena em
+  anel creme com uma coluna de luz que some perto marca o destino. O próprio
+  lutador anda: em `FighterRig.Mode.WALK` a arena não o prende no tatame, e
+  no pódio sobe o mesmo rig. As áreas permitidas são retângulos por arena em
   `VenueWalkwayLayouts`: aquecimento, corredor até o tatame e corredor até
   o pódio. Elas foram traçadas no mapa de ocupação da geometria. A altura
   do piso vem de níveis e rampas. Na IBJJF, a grade amarela da frente
@@ -722,60 +746,45 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Male Sitting Pose e Standing Up ficaram de fora porque são no chão, não
   na cadeira. A escolha pula cadeiras a menos de 1,1 m de uma já ocupada
   (na IBJJF, os assentos técnicos vizinhos ficam a 0,5 m). Os seis
-  coaches são os modelos do Tripo (`assets/venues/tripo/coaches/coach_1`
-  a `coach_6`, uma mulher, um negro e um asiático), de
-  `inputs/human_models/coach_*.fbx` riggados por `rig_referee.py`. Sem o
-  GLB, entra o cornerman do CAF de `CornerTeam` na camisa do canto.
+  coaches são de `HumanStaff` (uma mulher, um negro e um asiático).
   Regressão em `run_corner_coaches_tests.gd`.
-- **Árbitros por evento:** seis modelos gerados no Tripo a partir das
-  imagens em pose A (09/12/2026): `ibjjf`, `ibjjf-2` e `ibjjf-3` de terno
-  (um sorteado por luta, `Referee.tripo_model`), `adcc`, `ufc-bjj-1` (UFC
-  BJJ) e `ufc-bjj-2` (UFC BJJ Opens). As fontes estão em
-  `inputs/human_models/referee_*.fbx`, e todos usam
-  `tools/blender/rig_referee.py` para receber os pesos do CAF. A correção de
-  eixo usa a matriz do objeto importado, que está em modo quaternion. O
-  gerador solda as costuras coincidentes, prende os controles faciais à
-  cabeça e reduz o relevo e o brilho da textura. `MatContact` assenta as
-  solas enquanto o árbitro toca os clipes originais de locomoção e gesto.
-  **Correção dos "monstros"** (operador, 09/12/2026). O lado da frente vem
-  do sapato: a ponta passa do tornozelo mais do que o calcanhar. O ponto
-  médio do sapato quase centrado tinha montado os quatro de costas no
-  esqueleto, com o rosto na nuca e as juntas dobrando ao contrário. Braço,
-  antebraço, mão, coxa e canela do CAF são alinhados ao membro reto do
-  Tripo. Antes só o úmero e a coxa giravam, e o antebraço copiava pesos da
-  mão ou do polegar, ficando como fita. Vértices a até 6 cm da superfície do
-  CAF copiam o peso mais próximo sem exigir a mesma normal. O teste de pele
-  (3 cm, 35°) rejeitava o braço inteiro, que é mais grosso que o do CAF e
-  fica sob a rash guard. Com isso, a interpolação caiu de ~75% para ~10% dos
-  vértices. Mandíbula e crânio seguem só `Bip Head`. Acima do pescoço, o
-  tronco deixa de puxar a pele, e o queixo não estica mais com Spine2.
-  A canela mira o tornozelo gerado, e não o centro da sola. Antes o
-  calcanhar ficava 15–19 cm atrás do pivô e agora fica 8–14 cm. A
-  interpolação caiu para 3–9% dos vértices. **Punhos rasgados** (operador,
-  09/12/2026: "tem que estar 100%"). Três erros juntos desfiavam o punho e
-  o relógio ou o punho da camisa já no repouso. O relógio do ufc-bjj-1 era
-  lido como cinco pontas de dedo a 2–3 cm do punho. Agora as pontas
-  precisam estar a pelo menos 7 cm, e a busca recomeça depois da pulseira.
-  Com os dedos juntos, a palma do ibjjf virava 176°. Um giro acima de 90°
-  é recusado, e a mão do CAF só aponta para as pontas. O peso do polegar e
-  do mínimo ficava no punho. Cada osso de dedo agora só puxa a pele à
-  frente da própria junta. A limpeza dos pesos (rosto, mandíbula, dedos e
-  suavização sobre as arestas da malha) roda antes de assar o repouso,
-  porque o assado move cada vértice por esses pesos. Regressão em
-  `run_referee_asset_tests.gd`, que falha com os GLBs de costas e com os
-  punhos rasgados (aresta de 7–14 cm junto ao punho, peso de dedo a
-  14–51 cm do osso). Conferido só por captura offscreen no Linux. Nos 18
-  clipes do juiz, o pico de arestas esticadas além de 3,5× ficou entre 6 e
-  32 por quadro, em malhas de 26–33 mil arestas. Elas se concentram na
-  axila com o braço erguido (`JA411`) e na virilha ajoelhado (`JA418`) e
-  não aparecem no render.
+- **Peças do Tripo nas arenas, vendedores e repórter** (operador,
+  10/12/2026). Tendas, mesas de venda, bolsas, cadeiras dobráveis, grades de
+  aço e monitores de placar são GLBs do Tripo em
+  `assets/venues/tripo/props/` (fontes em `inputs/arena_models/`), postos
+  por `TripoVenueModel.batch`. As cadeiras passam por `FoldingChairs`, e os
+  nós `AssentoFixo*` continuam marcando onde alguém senta. `VendorStalls`
+  põe uma mesa e um vendedor de `HumanStaff` (`VenueStaff`, parado no Idle)
+  nas quatro tendas da IBJJF e na primeira e na última dos UFC Opens. As
+  outras cinco tendas dos Opens seguem com dois observadores cada. Depois da
+  cerimônia do pódio, o atleta anda até o repórter da Push Press BJJ
+  (`PushPressReporter`, ao lado do pódio, diante de um painel com a marca).
+  Chegar ou apertar ○ abre o resumo com a entrevista. Na IBJJF dá para andar
+  até as tendas: um corredor entre duas colunas de tatames sai por um vão
+  novo nas placas do fundo (`VENDOR_GAP_X`) e segue pela frente das mesas.
+  Nos UFC Opens as tendas ainda ficam fora do caminho. Vizinhas a 0,5 m, as
+  cadeiras de técnico de dois tatames se cruzam nos cantos. Conferido só por
+  captura offscreen no Linux, na IBJJF e nos UFC Opens.
+- **Cinturão do UFC BJJ** (operador, 10/12/2026). Primeira versão gerada no
+  Tripo só por texto (`inputs/belt_models/ufc-bjj-champion.fbx` →
+  `assets/venues/tripo/belts/ufc-bjj-champion.glb`), ainda sem uso no jogo
+  e pouco fiel à foto de referência. A entrega do cinturão no original está
+  em `analysis/motion_assets/belt_ceremony_probe/README.md` (análise
+  estática): cenas prontas `DAT/pms/pb/3650…3674`, cinturão `OBJ(1020)` de
+  `DAT/object/020.pac` com 10 ossos, escolhidas pela tabela `sys/pmflw`.
+- **Árbitros por evento** (`HumanStaff.official`): três de terno na IBJJF, um
+  sorteado por luta, um no ADCC, um no UFC BJJ e um no UFC BJJ Opens.
+  `MatContact` assenta as solas enquanto o árbitro toca os clipes originais
+  de locomoção e gesto. Nos gestos, a pior peça é o terno com o braço
+  erguido (`JA411`): 18 arestas acima de 4,5×, sem rasgo visível. Regressão
+  em `run_referee_asset_tests.gd`.
 - **Luz no bowl** (06/12/2026): chave inclinada ~25° com sombra, dois
   preenchimentos baixos sem sombra, ambiente quente, saturação 1,1 (+0,6 ms
   de GPU); IBJJF e UFC Opens com a mesma inclinação. Comparação com o
   original em `analysis/graphics_gap/README.md`; a pele voltou a rugosidade
   0,6 e borda 0,2 depois do teste do operador ("cera banhada a óleo"), só o
   relevo ficou em 0,3.
-- **Produção das arenas** (07/12/2026): EventVenue instala uma treliça com dois bancos de luz cruzada sobre o tatame ativo. A geometria dos cinco locais pode projetar sombras. As arquibancadas em lote do ADCC e dos UFC Opens têm movimento de tronco no shader seated_audience. FightSfx aplica reverberação por local aos sons dos atletas e à campainha. O ADCC Worlds tem ambiência de público mais alta e reage também a eventos médios. Mesas de arbitragem recebem prancheta, console de tempo e cabos de energia e sinal até a caixa de conexão no chão. As tendas dos UFC Opens têm 14 observadores e as da IBJJF têm oito, sentados de frente para os tatames. O público dos Opens ocupa cerca de metade dos lugares e o bowl concentra mais gente nas primeiras filas. O gerador headless godot/tools/build_seated_audience.gd refina oito modelos da arquibancada e conserva a malha leve como LOD. Os pisos de vinil usam rugosidade derivada do relevo e os painéis compartilhados têm bordas arredondadas. A lona do bowl usa a trama existente como relevo. Desempenho em 1080p no M4 ainda aguarda medição.
+- **Produção das arenas** (07/12/2026): EventVenue instala uma treliça com dois bancos de luz cruzada sobre o tatame ativo. A geometria dos cinco locais pode projetar sombras. As arquibancadas em lote do ADCC e dos UFC Opens têm movimento de tronco no shader seated_audience. FightSfx aplica reverberação por local aos sons dos atletas e à campainha. O ADCC Worlds tem ambiência de público mais alta e reage também a eventos médios. Mesas de arbitragem recebem prancheta, console de tempo e cabos de energia e sinal até a caixa de conexão no chão. As tendas de equipe dos UFC Opens têm dez observadores sentados de frente para os tatames (as de venda estão no item das peças do Tripo). O público dos Opens ocupa cerca de metade dos lugares e o bowl concentra mais gente nas primeiras filas. O gerador headless godot/tools/build_seated_audience.gd refina oito modelos da arquibancada e conserva a malha leve como LOD. Os pisos de vinil usam rugosidade derivada do relevo e os painéis compartilhados têm bordas arredondadas. A lona do bowl usa a trama existente como relevo. Desempenho em 1080p no M4 ainda aguarda medição.
 - **Qualidade M4** (`FullQualityLook`, aplicado por `EventVenue` em toda
   arena): SSAO e SSIL, chave com tamanho de luz (sombra PCSS), espalhamento
   na pele, sombras 8192, MSAA 4×, anisotrópico 16×; rash guard com

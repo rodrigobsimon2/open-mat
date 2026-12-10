@@ -1,17 +1,16 @@
 class_name TitlePresentation
 extends Control
-## NBA 2K-style startup presentation, main menu, and loading screen for Open Mat 26.
+## NBA 2K-style startup presentation and main menu for Open Mat 26.
 ## Sequence (controller-only, DualSense):
 ## 1. EVENTS_DISCLAIMER: featured grappling organization logos with transparent
 ##    backgrounds (UFC BJJ, ADCC, IBJJF) + legal disclaimer. ONE Championship
 ##    left the game on 03/12/2026 (operator: "já temos 3 eventos incríveis");
 ## 2. STUDIO_LOGO: transparent Open Mat project splash logo with smooth fade & scale;
 ## 3. PRESS_START: Open Mat 26 cover art with smooth crossfade and pulsing prompt;
-## 4. MAIN_MENU: NBA 2K-style blade menu sliding & fading over the cover art;
-## 5. LOADING: broadcast matchup loading screen with progress bar before the bout.
+## 4. MAIN_MENU: NBA 2K-style blade menu sliding & fading over the cover art.
 ## Example: var title := load("res://arena/title_presentation.tscn").instantiate()
 
-enum Phase { EVENTS_DISCLAIMER, STUDIO_LOGO, PRESS_START, MAIN_MENU, LOADING }
+enum Phase { EVENTS_DISCLAIMER, STUDIO_LOGO, PRESS_START, MAIN_MENU }
 
 const ARENA_SCENE_PATH: String = "res://arena/grappling_arena.tscn"
 const PRESENTATION_DIR: String = "res://assets/presentation/"
@@ -32,25 +31,19 @@ const EVENT_TITLES: PackedStringArray = [
 	"IBJJF No-Gi",
 ]
 ## Operator, 28/11/2026: only four entries; CAREER MODE joined on 29/11/2026
-## with the career specs. EVENTS SHOWCASE picks the event (EventShowcase) and
-## loads it; on 30/11/2026 it took PLAY MATCH's place at the top, and the
-## preview card beside the menu went away.
+## with the career specs. Events showcase left on 10/12/2026 ("vamos focar
+## todos os nossos esforços no modo carreira"): every bout is a career bout.
 ## Sentence case since the Hallmark redesign (07/12/2026).
 const MENU_ITEMS: PackedStringArray = [
-	"Events showcase",
 	"Career mode",
 	"Learn to play",
 	"Options",
 	"Quit game",
 ]
-const MENU_EVENTS: int = 0
-const MENU_CAREER: int = 1
-const MENU_LEARN: int = 2
-const MENU_OPTIONS: int = 3
-const MENU_QUIT: int = 4
-const ORG_LOGOS: Dictionary = {
-	"UFC BJJ": UFC_BJJ_LOGO_PATH, "ADCC": ADCC_LOGO_PATH, "IBJJF": IBJJF_LOGO_PATH
-}
+const MENU_CAREER: int = 0
+const MENU_LEARN: int = 1
+const MENU_OPTIONS: int = 2
+const MENU_QUIT: int = 3
 const DISCLAIMER_TEXT: String = (
 	"All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting "
 	+ "World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) "
@@ -59,54 +52,30 @@ const DISCLAIMER_TEXT: String = (
 	+ "and research purposes. It is not affiliated with, endorsed by, or sponsored by any "
 	+ "featured organization."
 )
-const LOADING_TIPS: PackedStringArray = [
-	"RS ↑ takes an over-under grip. Add L1 for a collar tie or L2 for a double leg. Press R3 to start a submission and R2 to defend.",
-	"Pace explosive transitions: eroding your stamina cap makes submission defense harder.",
-	"Between rounds, check your corner report for strengths and controller adjustments.",
-]
-const RED_CORNER_LABEL: String = "RYAN COLE (USA)"
-const DEFAULT_BLUE_LABEL: String = "LUCAS MORAES (BRA)"
-const COUNTRY_CODES: Dictionary = {"br": "BRA", "us": "USA", "ca": "CAN", "gb": "GBR", "jp": "JPN"}
 ## Opening splashes (trademark notice, studio logo) on black (operator,
 ## 30/11/2026), like the engine's boot splash (project.godot).
 const SPLASH_BG: Color = Color.BLACK
 const DISCLAIMER_SECONDS: float = 5.4
 const STUDIO_SECONDS: float = 3.8
-const LOADING_SECONDS: float = 2.2
 const FADE_SECONDS: float = 1.15
 const CROSSFADE_SECONDS: float = 0.65
 const MENU_WIDTH: float = 520.0
 ## Below the OPEN MAT logo of the cover art (logo ends near y = 280 at 1080p).
 const MENU_TOP: float = 380.0
 const MENU_PROMPTS: Array = [["▲▼ LS", "Navigate"], ["✕", "Select"], ["○", "Title screen"], ["R3", "Next track"]]
-const LOADING_BAR_WIDTH: float = 980.0
 
 var skip_to_main_menu: bool = false
 var phase: Phase = Phase.EVENTS_DISCLAIMER
 var elapsed: float = 0.0
-## Last event picked in EVENTS SHOWCASE: the picker reopens on it.
-var selected_ruleset: String = "ufc_bjj"
-var event_showcase: EventShowcase
-var loading_event_logo: TextureRect
-var pending_ruleset: String = "ufc_bjj"
-var pending_defense: bool = false
 var disclaimer_screen: Control
 var studio_screen: Control
 var studio_logo: TextureRect
 var cover_screen: Control
 var press_start_banner: Control
 var main_menu_layer: Control
-var loading_screen: Control
-var loading_header_label: Label
-var loading_status_label: Label
-var loading_tip_label: RichTextLabel
-var loading_bar_fill: ColorRect
 var disclaimer_label: Label
 var event_logo_rects: Array[TextureRect] = []
 var buttons: Array[Button] = []
-var loading_division: Label
-var loading_names_label: Label
-var loading_photo: TextureRect
 var options_panel: OptionsPanel
 var career_entry: CareerEntry
 var _transition_curtain: ColorRect
@@ -121,7 +90,6 @@ func _ready() -> void:
 	_build_disclaimer_screen()
 	_build_studio_screen()
 	_build_cover_screen()
-	_build_loading_screen()
 	_build_curtain()
 	_enter_phase(Phase.MAIN_MENU if skip_to_main_menu else Phase.EVENTS_DISCLAIMER)
 
@@ -144,37 +112,6 @@ func _process(delta: float) -> void:
 		UiKit.fade_in(cover_screen, elapsed / CROSSFADE_SECONDS)
 	elif phase == Phase.MAIN_MENU and main_menu_layer != null:
 		UiKit.fade_in(main_menu_layer, elapsed / CROSSFADE_SECONDS)
-	elif phase == Phase.LOADING:
-		_advance_loading()
-
-
-func _advance_loading() -> void:
-	var progress: float = smoothstep(0.0, 1.0, clampf(elapsed / LOADING_SECONDS, 0.0, 1.0))
-	if loading_bar_fill != null:
-		loading_bar_fill.size.x = LOADING_BAR_WIDTH * progress
-	if loading_status_label != null:
-		loading_status_label.text = LocalText.message("Loading the venue and the fighters: %d%%") % roundi(progress * 100.0)
-	if elapsed >= LOADING_SECONDS:
-		complete_loading()
-
-
-func _venue_caption() -> String:
-	match BoutRules.named(pending_ruleset).venue:
-		BoutRules.VENUE_IBJJF_MAT:
-			return "IBJJF convention hall"
-		BoutRules.VENUE_UFC_OPENS:
-			return "Arena floor"
-		BoutRules.VENUE_ADCC_WORLDS:
-			return "ADCC World Championship stadium"
-		BoutRules.VENUE_ADCC_MAT:
-			return "ADCC gym"
-	return "Bowl arena"
-
-
-func complete_loading() -> GrapplingArena:
-	if phase != Phase.LOADING:
-		return null
-	return launch_bout(pending_ruleset, pending_defense)
 
 
 func _animate_studio_logo() -> void:
@@ -216,7 +153,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _enter_phase(next: Phase) -> void:
 	var changed_screen: bool = (
-		next in [Phase.EVENTS_DISCLAIMER, Phase.STUDIO_LOGO, Phase.LOADING]
+		next in [Phase.EVENTS_DISCLAIMER, Phase.STUDIO_LOGO]
 		or (phase in [Phase.EVENTS_DISCLAIMER, Phase.STUDIO_LOGO] and next == Phase.PRESS_START)
 	)
 	phase = next
@@ -228,8 +165,6 @@ func _enter_phase(next: Phase) -> void:
 	cover_screen.visible = next == Phase.PRESS_START or next == Phase.MAIN_MENU
 	press_start_banner.visible = next == Phase.PRESS_START
 	main_menu_layer.visible = next == Phase.MAIN_MENU
-	if loading_screen != null:
-		loading_screen.visible = next == Phase.LOADING
 	disclaimer_screen.modulate.a = 1.0
 	studio_screen.modulate.a = 1.0
 	cover_screen.modulate.a = 1.0
@@ -238,36 +173,6 @@ func _enter_phase(next: Phase) -> void:
 		buttons[0].grab_focus()
 		# The soundtrack starts only once ✕ opens the main menu (operator, 28/11/2026).
 		SoundtrackPlayer.ensure(get_tree()).play_context(SoundtrackPlayer.CONTEXT_MENU)
-	elif next == Phase.LOADING:
-		_prepare_loading_view()
-		var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())
-		if soundtrack != null:
-			soundtrack.play_context(SoundtrackPlayer.CONTEXT_LOADING)
-
-
-func _prepare_loading_view() -> void:
-	var mode_title: String = "UFC BJJ — official bout"
-	if BoutRules.named(pending_ruleset).is_adcc():
-		mode_title = BoutRules.named(pending_ruleset).event_title
-	elif BoutRules.named(pending_ruleset).is_opens():
-		mode_title = BoutRules.named(pending_ruleset).event_title
-	elif pending_ruleset.begins_with("ibjjf"):
-		mode_title = LocalText.message("IBJJF No-Gi — %s") % BoutRules.named(pending_ruleset).event_title
-	if pending_defense:
-		mode_title = "UFC BJJ — submission defense drill"
-	elif pending_ruleset == "ufc_bjj_title":
-		mode_title = "UFC BJJ — championship title bout"
-	var rules: BoutRules = BoutRules.named(pending_ruleset)
-	var division_caption: String = LocalText.message(rules.mat_label) if rules.is_adcc() else LocalText.division("Lightweight / 155 lbs")
-	loading_division.text = "%s\n%s" % [division_caption, LocalText.message(_venue_caption())]
-	loading_header_label.text = LocalText.message(mode_title)
-	loading_photo.texture = BroadcastStyle.venue_photo(pending_ruleset)
-	var org: String = str(EventShowcase.EVENTS[EventShowcase.index_of(pending_ruleset)]["org"])
-	loading_event_logo.texture = load(str(ORG_LOGOS.get(org, UFC_BJJ_LOGO_PATH))) as Texture2D
-	loading_bar_fill.size.x = 0.0
-	loading_status_label.text = LocalText.message("Loading the venue and the fighters: %d%%") % 0
-	var tip_index: int = 1 if pending_ruleset == "ufc_bjj_title" else (2 if pending_defense else 0)
-	PadGlyphs.set_text(loading_tip_label, LOADING_TIPS[tip_index])
 
 
 func _build_curtain() -> void:
@@ -416,61 +321,12 @@ static func _style_menu_button(button: Button) -> void:
 	UiFocus.style_list_button(button, UiTokens.PAPER_2, UiTokens.INK, Color.TRANSPARENT, 0.0, UiTokens.SPACE_LG)
 
 
-func _build_loading_screen() -> void:
-	## The venue's photograph carries the wait; the matchup is the one head,
-	## the corners in their own colours (Hallmark redesign 07/12/2026).
-	loading_screen = Control.new()
-	loading_screen.name = "LoadingScreen"
-	loading_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(loading_screen)
-	var backdrop: Control = UiKit.backdrop(loading_screen, BroadcastStyle.BOWL_PHOTO, 0.8)
-	loading_photo = backdrop.get_child(1) as TextureRect
-	var left_logo: TextureRect = _texture_rect(OPEN_MAT_LOGO_PATH, Vector2(240.0, 108.0))
-	left_logo.position = Vector2(UiTokens.SAFE_X, UiTokens.SAFE_Y)
-	loading_screen.add_child(left_logo)
-	loading_event_logo = _texture_rect(UFC_BJJ_LOGO_PATH, Vector2(220.0, 110.0))
-	loading_event_logo.position = Vector2(UiTokens.SAFE_X, 420.0)
-	loading_screen.add_child(loading_event_logo)
-	var stack: VBoxContainer = VBoxContainer.new()
-	stack.add_theme_constant_override("separation", int(UiTokens.SPACE_LG))
-	stack.position = Vector2(UiTokens.SAFE_X, 560.0)
-	stack.size = Vector2(LOADING_BAR_WIDTH, 0.0)
-	loading_screen.add_child(stack)
-	_populate_loading_card(stack)
-
-
-func _populate_loading_card(stack: VBoxContainer) -> void:
-	loading_header_label = UiTokens.text("", UiTokens.LEAD, UiTokens.INK_2, 600)
-	stack.add_child(loading_header_label)
-	loading_names_label = UiTokens.head("", UiTokens.DISPLAY, UiTokens.INK, 700)
-	stack.add_child(loading_names_label)
-	loading_division = UiTokens.text(LocalText.division("Lightweight / 155 lbs"), UiTokens.BODY, UiTokens.INK_2)
-	stack.add_child(loading_division)
-	_refresh_matchup()
-	var track: ColorRect = ColorRect.new()
-	track.color = UiTokens.RULE
-	track.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 6.0)
-	stack.add_child(track)
-	loading_bar_fill = ColorRect.new()
-	loading_bar_fill.color = UiTokens.ACCENT
-	loading_bar_fill.size = Vector2(0.0, 6.0)
-	track.add_child(loading_bar_fill)
-	loading_status_label = UiTokens.text("", UiTokens.CAPTION, UiTokens.MUTED)
-	stack.add_child(loading_status_label)
-	loading_tip_label = PadGlyphs.rich("", UiTokens.BODY, UiTokens.INK_2, UiTokens.body_font(500))
-	loading_tip_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	loading_tip_label.custom_minimum_size = Vector2(LOADING_BAR_WIDTH, 60.0)
-	stack.add_child(loading_tip_label)
-
-
 func choose(index: int) -> GrapplingArena:
 	match index:
-		MENU_EVENTS:
-			open_event_showcase()
 		MENU_CAREER:
 			open_career()
 		MENU_LEARN:
-			return launch_bout("ufc_bjj", false, true)
+			return launch_practice()
 		MENU_OPTIONS:
 			open_options()
 		MENU_QUIT:
@@ -496,37 +352,6 @@ func _close_options() -> void:
 	buttons[MENU_OPTIONS].grab_focus()
 
 
-func open_event_showcase() -> EventShowcase:
-	get_viewport().gui_release_focus()
-	main_menu_layer.visible = false
-	event_showcase = EventShowcase.new()
-	event_showcase.name = "EventShowcase"
-	event_showcase.world_format = maxi(0, EventShowcase.WORLD_FORMATS.find(selected_ruleset))
-	event_showcase.adcc_final = selected_ruleset == BoutRules.ADCC_OPEN + BoutRules.ADCC_FINAL_SUFFIX
-	event_showcase.picked.connect(_on_event_picked)
-	event_showcase.closed.connect(_close_event_showcase)
-	add_child(event_showcase)
-	event_showcase.cards[EventShowcase.index_of(selected_ruleset)].grab_focus()
-	move_child(_transition_curtain, -1)
-	return event_showcase
-
-
-func _close_event_showcase() -> void:
-	if event_showcase != null:
-		event_showcase.queue_free()
-		event_showcase = null
-	main_menu_layer.visible = true
-	buttons[MENU_EVENTS].grab_focus()
-
-
-func _on_event_picked(ruleset: String) -> void:
-	selected_ruleset = ruleset
-	_close_event_showcase()
-	pending_ruleset = ruleset
-	pending_defense = false
-	_enter_phase(Phase.LOADING)
-
-
 func open_career() -> CareerEntry:
 	## CAREER MODE: continue / new career (career/ui/career_entry.gd).
 	get_viewport().gui_release_focus()
@@ -547,40 +372,19 @@ func _on_career_back() -> void:
 	buttons[MENU_CAREER].grab_focus()
 
 
-static func blue_corner_label() -> String:
-	var profile: CafProfile = CafProfile.load_saved()
-	if profile == null or profile.display_name().is_empty():
-		return DEFAULT_BLUE_LABEL
-	return "%s (%s)" % [
-		profile.display_name().to_upper(), COUNTRY_CODES.get(profile.country, profile.country.to_upper())
-	]
-
-
-func _refresh_matchup() -> void:
-	var blue: String = blue_corner_label()
-	if loading_names_label != null:
-		loading_names_label.text = "%s  vs  %s" % [RED_CORNER_LABEL, blue]
-
-
-func launch_bout(selected_ruleset: String, defense_drill: bool, practice: bool = false) -> GrapplingArena:
-	var packed: PackedScene = load(ARENA_SCENE_PATH) as PackedScene
-	var arena: GrapplingArena = packed.instantiate() as GrapplingArena
-	arena.ruleset = selected_ruleset
-	arena.train_submission_defense = defense_drill
-	arena.practice = practice
-	arena.opponent_ai = not practice
-	arena.play_pre_fight_intro = not practice
-	if not practice:
-		arena.caf_profile = CafProfile.load_saved()
+func launch_practice() -> GrapplingArena:
+	## LEARN TO PLAY: the arena with the coach, no clock and no opponent AI.
+	var arena: GrapplingArena = (load(ARENA_SCENE_PATH) as PackedScene).instantiate() as GrapplingArena
+	arena.ruleset = "ufc_bjj"
+	arena.practice = true
+	arena.opponent_ai = false
+	arena.play_pre_fight_intro = false
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())
 	if soundtrack != null:
 		soundtrack.fade_out()
 	if get_tree() != null:
 		get_tree().root.add_child(arena)
 		get_tree().current_scene = arena
-	# EVENTS SHOWCASE: back to the main menu once the post-fight scene ends.
-	if not practice:
-		ShowcaseBoutExit.install(arena)
 	queue_free()
 	return arena
 

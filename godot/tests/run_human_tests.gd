@@ -1,0 +1,196 @@
+extends SceneTree
+## The base human (operator 09/12/2026): one MPFB mesh with morphs, rigged on
+## the CAF skeleton by tools/blender/build_human_base.py. Checks the contract
+## every human relies on (CAF bone names, at most four bones per vertex, the
+## manifest's morphs), that skin and cloth hold in the original clips at the
+## morph extremes, and how a HumanAppearance is put on a rig.
+
+const MANIFEST: String = "res://assets/humans/base_body.json"
+const PARTS: Array[String] = ["body", "eyes", "eyebrows", "eyelashes", "teeth", "rash_long", "rash_short", "shorts"]
+## Floor and standing clips of the fighter (the same set as the generated body's test).
+const CLIPS: Array[String] = ["HB000_02_B", "HM000_00_A", "LB000_00_A", "HG000_00_A", "AA000_00_A"]
+## Morph extremes: thin and heavy, muscled and soft, and the woman.
+const BODIES: Dictionary = {
+	"neutral": {},
+	"heavy_muscle": {"male_muscle_max_weight_max": 1.0},
+	"heavy_soft": {"male_muscle_min_weight_max": 1.0},
+	"thin": {"male_muscle_min_weight_min": 1.0},
+	"lean_muscle": {"male_muscle_max_weight_min": 1.0},
+	"woman": {"female_muscle_avg_weight_avg": 1.0},
+}
+## Edges past TEAR_X never; past STRETCH_X at most STRETCH_EDGES per clip
+## (of ~80 000 triangle edges). The CAF's own rash guard and shorts reach
+## 3.5x in the same clips.
+const TEAR_X: float = 6.0
+const STRETCH_X: float = 4.5
+const STRETCH_EDGES: int = 6
+const FIST_TEAR_X: float = 4.0
+const FIST_STRETCH_X: float = 3.0
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	await process_frame
+	_test_weights()
+	_test_contract(rig.skeleton)
+	for id: String in ["body", "rash_long", "shorts"]:
+		await _test_skin(id, rig)
+	_test_dress(rig)
+	_test_looks()
+	_test_cloth_relief()
+	rig.free()
+	print("Godot human tests: %d passed, %d failed" % [_passed, _failed])
+	quit(1 if _failed else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failed += 1
+	push_error("FAIL: " + message)
+
+
+func _test_weights() -> void:
+	## MakeHuman's interpolation over the muscle x weight grid.
+	_expect(HumanAppearance.node_weights(0.75) == PackedFloat32Array([0.0, 0.5, 0.5]), "0.75 lies between the average and the most")
+	var look: HumanAppearance = HumanAppearance.new()
+	look.muscle = 0.5
+	look.weight = 0.5
+	_expect(look.morph_weights() == {"male_race_caucasian": 1.0}, "the average man is the mesh itself: %s" % look.morph_weights())
+	look.sex = "female"
+	look.face = {"nose_width": -0.5}
+	var weights: Dictionary = look.morph_weights()
+	_expect(is_equal_approx(weights["female_muscle_avg_weight_avg"], 1.0), "the average woman is a shape")
+	_expect(is_equal_approx(weights["face_nose_width_neg"], 0.5) and not weights.has("face_nose_width_pos"), "a slider weighs one side")
+
+
+func _test_contract(skeleton: Skeleton3D) -> void:
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	var shapes: Array = manifest["shapes"].map(func(s: Dictionary) -> String: return s["name"])
+	var ids: Array[String] = PARTS.duplicate()
+	for style: String in HumanLooks.HAIR_STYLES:
+		if not style.is_empty():
+			ids.append("hair_" + style)
+	for id: String in ids:
+		var part: HumanPart = HumanAssembler.part(id)
+		_expect(part != null, "the part %s was built" % id)
+		if part == null:
+			continue
+		var unknown: Array = Array(part.morph_names()).filter(func(n: String) -> bool: return not n in shapes)
+		_expect(unknown.is_empty(), "%s only has the manifest's morphs (%s)" % [id, unknown])
+		var mesh: ArrayMesh = part.mixed({})
+		var foreign: Array = _weighted_binds(mesh).keys().filter(func(b: int) -> bool: return skeleton.find_bone(String(part.skin.get_bind_name(b))) < 0)
+		_expect(foreign.is_empty(), "%s is weighted only to bones of the fighter rig (%s)" % [id, foreign])
+		_expect(_most_bones(mesh) <= 4, "%s moves each vertex with at most 4 bones" % id)
+	var body: HumanPart = HumanAssembler.part("body")
+	_expect(body.morph_names().size() == shapes.size(), "the body has all %d morphs" % shapes.size())
+	for slot: String in HumanAssembler.FIGHTER_SKIN + PackedStringArray(["collar", "torso", "upper", "sleeves", "wrists", "shorts"]):
+		_expect(slot in body.slots, "the skin has the slot %s" % slot)
+
+
+func _test_dress(rig: FighterRig) -> void:
+	var look: HumanAppearance = HumanLooks.for_character("face_00", {})
+	_expect(HumanAssembler.dress(rig, look) >= 8, "a person wears body, face and clothes")
+	var meshes: Array[Node] = rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false)
+	_expect(meshes.all(func(m: Node) -> bool: return m.has_meta(HumanAssembler.PART_META)), "nothing of the old model is left on the rig")
+	var body: MeshInstance3D = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
+	_expect((body.mesh as ArrayMesh).surface_find_by_name("sleeves") >= 0, "short sleeves show the forearms")
+	var long_look: HumanAppearance = HumanLooks.for_character("face_00", {"rashguard_kit": "kingz_brasil"})
+	HumanAssembler.dress(rig, long_look)
+	body = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
+	_expect((body.mesh as ArrayMesh).surface_find_by_name("sleeves") < 0, "long sleeves hide them")
+	var before: Mesh = body.mesh
+	_expect(HumanAssembler.reshape(rig, 1.0, 1.0) and body.mesh != before, "a heavier build changes the body worn")
+	_expect(not HumanAssembler.reshape(rig, 1.0, 1.0), "the same build does nothing")
+	_expect(HumanAssembler.look_of(rig) == long_look, "the rig knows who it wears")
+
+
+func _test_cloth_relief() -> void:
+	# Operator 10/12/2026: the plain uniform read as one smooth mass.
+	var cloths: Array[StandardMaterial3D] = [
+		HumanClothes.rash_guard({}),
+		HumanClothes.shorts({}),
+		HumanClothes.rash_guard({"rashguard_kit": "kingz_brasil"}),
+		HumanClothes.shorts({"trunks_kit": "kingz"}),
+	]
+	for cloth: StandardMaterial3D in cloths:
+		_expect(cloth.normal_enabled and cloth.normal_texture != null, "cloth has its seams and folds")
+		_expect(cloth.ao_enabled and cloth.ao_texture != null, "folds are shaded")
+	_expect(cloths[0].normal_texture != cloths[1].normal_texture, "shirt and shorts have their own relief")
+	var kit: Texture2D = cloths[2].albedo_texture
+	_expect(kit.get_size() == cloths[2].normal_texture.get_size(), "kit and relief share the texture size (%s)" % kit.get_size())
+
+
+func _test_looks() -> void:
+	for character: String in HumanLooks.TABLE:
+		var look: HumanAppearance = HumanLooks.for_character(character)
+		_expect(ResourceLoader.exists(HumanMaterials.DIR + "skin_%s.png" % look.skin), "%s has his skin (%s)" % [character, look.skin])
+		_expect(look.hair in HumanLooks.HAIR_STYLES, "%s has a listed haircut (%s)" % [character, look.hair])
+		var body: PackedStringArray = HumanAssembler.part("body").morph_names()
+		var unknown: Array = look.morph_weights().keys().filter(func(m: String) -> bool: return not m in body)
+		_expect(unknown.is_empty(), "%s only uses morphs that exist (%s)" % [character, unknown])
+	_expect(HumanLooks.hair_for(0, "buzz") == "buzz" and HumanLooks.hair_for(1, "buzz") == "", "style 0 is the face's own, style 1 shaved")
+	_expect(HumanLooks.build_for(90.0).x > HumanLooks.build_for(20.0).x, "a bulkier fighter has more muscle")
+
+
+func _weighted_binds(mesh: Mesh) -> Dictionary:
+	## Binds that move at least one vertex (the file lists every CAF bone,
+	## D_Mouth included, which the fighter rig does not have).
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var used: Dictionary = {}
+	for slot: int in weights.size():
+		if weights[slot] > 0.0:
+			used[bones[slot]] = true
+	return used
+
+
+func _most_bones(mesh: Mesh) -> int:
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var per: int = weights.size() / (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var most: int = 0
+	for start: int in range(0, weights.size(), per):
+		var used: int = 0
+		for slot: int in range(start, start + per):
+			used += int(weights[slot] > 0.0)
+		most = maxi(most, used)
+	return most
+
+
+func _test_skin(id: String, rig: FighterRig) -> void:
+	var part: HumanPart = HumanAssembler.part(id)
+	var skin: Skin = HumanAssembler.bound_skin(part.skin, rig.skeleton)
+	for body: String in BODIES:
+		var label: String = "%s of the %s body" % [id, body]
+		var mesh: ArrayMesh = part.mixed(BODIES[body])
+		rig.skeleton.reset_bone_poses()
+		_expect(SkinStretch.torn_edges(mesh, skin, rig.skeleton, 1.1) == 0, "%s rests undeformed on the CAF skeleton" % label)
+		for clip: String in CLIPS:
+			rig.pose_clip_at(clip, true, 0.5)
+			var torn: int = SkinStretch.torn_edges(mesh, skin, rig.skeleton, TEAR_X)
+			var stretched: int = SkinStretch.torn_edges(mesh, skin, rig.skeleton, STRETCH_X)
+			_expect(torn == 0 and stretched <= STRETCH_EDGES, "%s holds in %s (%d over %.1fx, %d over %.1fx)" % [label, clip, torn, TEAR_X, stretched, STRETCH_X])
+		rig.skeleton.reset_bone_poses()
+		if id != "body":
+			continue
+		for side: String in ["L", "R"]:
+			var fist: Dictionary = HandPoses.pose(side, 2)
+			for bone: String in fist:
+				rig.skeleton.set_bone_pose_rotation(rig.skeleton.find_bone(bone), fist[bone])
+		var fist_torn: int = SkinStretch.torn_edges(mesh, skin, rig.skeleton, FIST_TEAR_X)
+		var fist_stretched: int = SkinStretch.torn_edges(mesh, skin, rig.skeleton, FIST_STRETCH_X)
+		_expect(fist_torn == 0 and fist_stretched <= STRETCH_EDGES, "the original fist closes the %s hand (%d over %.1fx, %d over %.1fx)" % [label, fist_torn, FIST_TEAR_X, fist_stretched, FIST_STRETCH_X])
+		await process_frame
+	rig.skeleton.reset_bone_poses()

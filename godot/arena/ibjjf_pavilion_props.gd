@@ -36,6 +36,7 @@ const WARMUP_GAP_HALF_M: float = 1.5
 const SIDE_BARRICADE_X: float = 25.8
 const METAL_BARRICADE_Z: float = 10.3
 const METAL_BARRICADE_X: float = 29.8
+const METAL_BARRIER_M: float = 2.0
 const BLEACHER_ROWS: int = 3
 const BLEACHER_SEATS: int = 16
 const BLEACHER_FRONT_Z: float = 7.2
@@ -78,20 +79,13 @@ static func _build_tables(root: Node3D) -> void:
 
 
 static func _build_chairs(root: Node3D, spots: Array[Transform3D], surface: Material) -> void:
-	## The first chair of each table seats an official (AssentoFixo: Crowd fills
-	## it, facing the mats); the second stays free.
-	var seats: Array[Transform3D] = []
-	var backs: Array[Transform3D] = []
-	for index: int in range(spots.size()):
+	## Tripo folding chairs. The first chair of each table seats an official
+	## (AssentoFixo: Crowd fills it, facing the mats); the second stays free.
+	for index: int in range(0, spots.size(), 2):
 		var spot: Transform3D = spots[index]
-		backs.append(spot.translated(Vector3(-0.22, 0.75, 0.0)))
-		if index % 2 == 1:
-			seats.append(spot.translated(Vector3(0.0, 0.46, 0.0)))
-			continue
-		var seat: MeshInstance3D = IbjjfPavilion.box(root, "AssentoFixoMesa%d" % (index / 2), spot.origin + Vector3(0.0, 0.42, 0.0), Vector3(0.45, 0.09, 0.45), surface)
+		var seat: MeshInstance3D = IbjjfPavilion.box(root, "AssentoFixoMesa%d" % (index / 2), spot.origin + Vector3(0.0, FoldingChairs.SEAT_Y, 0.0), FoldingChairs.SEAT_SIZE, surface)
 		seat.set_meta("face", Vector2(spot.origin.x + 6.0, spot.origin.z))
-	IbjjfPavilion.multi(root, "CadeirasAssento", IbjjfPavilion.box_mesh(Vector3(0.45, 0.06, 0.45), surface), seats)
-	IbjjfPavilion.multi(root, "CadeirasEncosto", IbjjfPavilion.box_mesh(Vector3(0.05, 0.55, 0.45), surface), backs)
+	FoldingChairs.build(root, "CadeirasMesa", spots, Vector2.RIGHT)
 
 
 static func _build_tv(root: Node3D, screen: Material, metal: Material) -> void:
@@ -125,31 +119,16 @@ static func _build_warm_up(root: Node3D) -> void:
 
 
 static func _build_tents(root: Node3D) -> void:
-	var canvas: StandardMaterial3D = IbjjfPavilion.material(BLACK, 0.9)
-	var legs: Array[Transform3D] = []
+	## Vendor row: Tripo pop-up canopies with a sales table and a seller each
+	## (operator 10/12/2026: "tem de haver pessoas nessas tendas vendendo").
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
+	var spots: Array[Transform3D] = []
 	for index: int in range(TENT_XS.size()):
 		var center: Vector3 = Vector3(TENT_XS[index], floor_y, TENT_Z)
-		preload("res://arena/ringside_details.gd").observer_bench(root, center, Vector2(center.x, 0))
-		var roof: CylinderMesh = CylinderMesh.new()
-		roof.top_radius = 0.0
-		roof.bottom_radius = 2.12  # square pyramid over 3 x 3 m
-		roof.height = 0.9
-		roof.radial_segments = 4
-		roof.rings = 1
-		roof.material = canvas
-		var top: MeshInstance3D = MeshInstance3D.new()
-		top.name = "TendaTeto%d" % index
-		top.mesh = roof
-		top.position = center + Vector3(0, 2.75, 0)
-		top.rotation.y = PI * 0.25
-		root.add_child(top)
-		IbjjfPavilion.box(root, "TendaSaia%d" % index, center + Vector3(0, 2.2, 1.5), Vector3(3.0, 0.32, 0.03), canvas)
-		_tent_logo(root, center + Vector3(0, 2.2, 1.52), TENT_LOGOS[index])
-		for corner: Vector2 in [Vector2(-1.45, -1.45), Vector2(1.45, -1.45), Vector2(-1.45, 1.45), Vector2(1.45, 1.45)]:
-			legs.append(Transform3D(Basis(), center + Vector3(corner.x, 1.15, corner.y)))
-	var steel: StandardMaterial3D = IbjjfPavilion.material(Color("#2a2c30"), 0.5)
-	IbjjfPavilion.multi(root, "TendaPernas", IbjjfPavilion.box_mesh(Vector3(0.05, 2.3, 0.05), steel), legs)
+		spots.append(Transform3D(Basis(), center))
+		_tent_logo(root, center + Vector3(0, 2.2, 1.54), TENT_LOGOS[index])
+	TripoVenueModel.batch(root, "props/popup-tent", "TendaTetos", spots, UfcOpensProps.TENT_SIZE, 0.0)
+	VendorStalls.build(root, spots)
 
 
 static func _tent_logo(root: Node3D, at: Vector3, logo: String) -> void:
@@ -216,25 +195,24 @@ static func barricade_parts(length: float) -> Array:
 	]
 
 
-static func _build_metal_barricades(root: Node3D) -> void:
-	var metal: StandardMaterial3D = IbjjfPavilion.material(Color("#9aa0a8"), 0.35)
-	metal.metallic = 0.8
-	var bars: Array[Transform3D] = []
+static func metal_barricade_spots() -> Array[Transform3D]:
+	## Crowd barriers end to end along the outer edge of the public walkway.
+	var spots: Array[Transform3D] = []
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	var x: float = IbjjfPavilion.BLOCK_MIN.x
+	var x: float = IbjjfPavilion.BLOCK_MIN.x + METAL_BARRIER_M * 0.5
 	while x < METAL_BARRICADE_X:
-		bars.append(Transform3D(Basis(), Vector3(x, floor_y + 0.55, METAL_BARRICADE_Z)))
-		x += 0.25
-	var z: float = IbjjfPavilion.BLOCK_MIN.y
+		spots.append(Transform3D(Basis(), Vector3(x, floor_y, METAL_BARRICADE_Z)))
+		x += METAL_BARRIER_M
+	var z: float = IbjjfPavilion.BLOCK_MIN.y + METAL_BARRIER_M * 0.5
 	while z < METAL_BARRICADE_Z:
-		bars.append(Transform3D(Basis(), Vector3(METAL_BARRICADE_X, floor_y + 0.55, z)))
-		z += 0.25
-	IbjjfPavilion.multi(root, "GradesMetal", IbjjfPavilion.box_mesh(Vector3(0.025, 1.1, 0.025), metal), bars)
-	var length_x: float = METAL_BARRICADE_X - IbjjfPavilion.BLOCK_MIN.x
-	var length_z: float = METAL_BARRICADE_Z - IbjjfPavilion.BLOCK_MIN.y
-	for height: float in [0.1, 1.08]:
-		IbjjfPavilion.box(root, "GradeTrilhoX%d" % int(height * 10), Vector3(IbjjfPavilion.BLOCK_MIN.x + length_x * 0.5, floor_y + height, METAL_BARRICADE_Z), Vector3(length_x, 0.04, 0.04), metal)
-		IbjjfPavilion.box(root, "GradeTrilhoZ%d" % int(height * 10), Vector3(METAL_BARRICADE_X, floor_y + height, IbjjfPavilion.BLOCK_MIN.y + length_z * 0.5), Vector3(0.04, 0.04, length_z), metal)
+		spots.append(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(METAL_BARRICADE_X, floor_y, z)))
+		z += METAL_BARRIER_M
+	return spots
+
+
+static func _build_metal_barricades(root: Node3D) -> void:
+	## Tripo steel barriers (inputs/arena_models/crowd-barrier.fbx).
+	TripoVenueModel.batch(root, "props/crowd-barrier", "GradesMetal", metal_barricade_spots(), Vector3(METAL_BARRIER_M, BARRICADE_HEIGHT_M, 0.6), PI * 0.5)
 
 
 static func _build_bleacher(root: Node3D) -> void:

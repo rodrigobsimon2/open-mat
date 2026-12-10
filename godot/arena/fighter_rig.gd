@@ -43,13 +43,20 @@ var _completed_clip: String = ""
 var animation_cycle: AnimationCycle = AnimationCycle.new()
 var helper_bones: PackedInt32Array = PackedInt32Array()  # never keyed by any clip
 
+## Who moves this person (plan of 09/12/2026: one rig per person and scene).
+## GRAPPLE: the arena poses, grounds and simulates him on the mat.
+## WALK: VenueStroll walks him through the venue; the arena leaves him alone.
+enum Mode { GRAPPLE, WALK }
+var mode: Mode = Mode.GRAPPLE
+
 signal clip_finished(clip_name: String)
 
 
 func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> void:
 	## Instantiate the rigged fighter GLB and attach YCX bone spheres. With a
-	## `character`, the generic CAF character (CafCharacter) replaces the roster
-	## mesh on the same animated skeleton; the tint colours rash guard and trunks.
+	## `character`, that person of HumanLooks (base human, operator 09/12/2026)
+	## replaces the roster mesh on the same animated skeleton; the tint colours
+	## rash guard and trunks.
 	var packed: PackedScene = load(FIGHTER_GLB_PATH) as PackedScene
 	if packed == null:
 		push_warning("FighterRig: could not load %s" % FIGHTER_GLB_PATH)
@@ -64,14 +71,9 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 		anim_player.animation_finished.connect(_on_animation_finished)
 	_apply_debug_tint(root, tint)
 	if character != "" and skeleton != null:
-		# Every fighter wears the generated body (operator 08/12/2026: "esse
-		# corpo 3d tem que se tornar padrão"); the CAF body stays on the
-		# referee, the corners and the crowd, dressed without this rig setup.
-		var colors: Dictionary = {
-			"rashguard": tint, "trunks": tint.darkened(0.45), "base_body": true
-		}
+		var colors: Dictionary = {"rashguard": tint, "trunks": tint.darkened(0.45)}
 		colors.merge(appearance, true)
-		CafCharacter.dress(self, character, colors)
+		HumanAssembler.dress(self, HumanLooks.for_character(character, colors))
 	if skeleton != null:
 		_attach_ycx_spheres(skeleton)
 		helper_bones = _unkeyed_bones("AA000_00_A")

@@ -12,8 +12,9 @@ extends RefCounted
 ##   +60 hype a month of exposure, goal bonus; calls three times (post,
 ##   appearance, event activation); 12 months.
 ## The brand sets the dates (CareerSponsorAgenda). Calls appear on the
-## calendar and arrive in the inbox when their week starts. Completing a call
-## pays its own fee and costs energy in addition to the monthly deal terms.
+## calendar and arrive in the inbox when their week starts. Confirming a call
+## gives its day's camp block to the brand; when the week runs it pays its own
+## fee and costs energy, in addition to the monthly deal terms.
 ## □ DECLINE or letting it expire is a missed call: a strike. At the month
 ## close a deal with a missed call pays half; a clean month clears one strike
 ## and gives the exposure hype; STRIKES_TO_DROP ends the deal (hype penalty).
@@ -86,7 +87,7 @@ static func new_deal(entry: Dictionary, monthly: int, level: int = 1) -> Diction
 	return {
 		"id": entry["id"], "progress": 0, "monthly": monthly, "months_left": term_months(entry),
 		"strikes": 0, "answered": 0, "missed": 0, "sent": [],
-		"level": clampi(level, 1, MAX_LEVEL), "clean_months": 0,
+		"level": clampi(level, 1, MAX_LEVEL), "clean_months": 0, "mood": 0,
 	}
 
 
@@ -165,6 +166,8 @@ static func can_offer(state: CareerState, entry: Dictionary) -> bool:
 	## replaced) and the deal fits under MAX_DEALS once those are gone.
 	if entry.is_empty() or state.sponsors.has(str(entry["id"])):
 		return false
+	if not CareerImage.accepts(state, entry):
+		return false
 	var clashing: PackedStringArray = conflicts(state, entry)
 	for sponsor_id: String in clashing:
 		if int(CareerCatalog.sponsor(sponsor_id)["tier"]) >= int(entry["tier"]):
@@ -179,7 +182,7 @@ static func sign(state: CareerState, entry: Dictionary, monthly: int, start_leve
 	for sponsor_id: String in ended:
 		state.sponsors.erase(sponsor_id)
 	for commitment: Dictionary in state.sponsor_commitments.values():
-		if str(commitment["sponsor"]) in ended and commitment["status"] == "PENDING":
+		if str(commitment["sponsor"]) in ended and commitment["status"] in ["PENDING", "CONFIRMED"]:
 			commitment["status"] = "CANCELED"
 	var signed: Dictionary = new_deal(entry, monthly, start_level)
 	signed["first_call_at"] = state.stamp() + 1
@@ -196,6 +199,7 @@ static func offer_rows(entry: Dictionary, monthly: int) -> Array[PackedStringArr
 		PackedStringArray(["DUTIES", duty_text(entry) + " · " + _call_fees(entry)]),
 		PackedStringArray(["EXCLUSIVE", LocalText.message("NO OTHER %s BRAND WHILE SIGNED") % " / ".join(Array(niches(entry)).map(LocalText.message))]),
 		PackedStringArray(["TERM", LocalText.message("%d MONTHS · DECLINE OR MISS A CALL: STRIKE + HALF PAY · %d STRIKES: DROPPED") % [term_months(entry), STRIKES_TO_DROP]]),
+		PackedStringArray(["TONE", LocalText.message(CareerImage.tone_text(entry))]),
 	]
 	return rows
 
@@ -246,7 +250,7 @@ static func _send_call(state: CareerState, call: Dictionary) -> void:
 		"id": id, "kind": "sponsor_call", "call": call["call"], "sponsor": call["sponsor"],
 		"outlet": CareerCatalog.GENERAL_NEWS, "weeks_left": 1,
 		"title": call_title(call), "desc": call_description(call),
-		"a_label": "COMPLETE", "a_hype": 0, "a_post": "",
+		"a_label": "CONFIRM", "a_hype": 0, "a_post": "",
 		"b_label": "DECLINE (STRIKE)", "b_hype": 0, "b_post": "",
 	})
 
@@ -275,8 +279,10 @@ static func cost_text(kind: String) -> String:
 
 
 static func pending_energy(state: CareerState) -> int:
-	## Reserve the cost until the athlete answers each commitment.
+	## Reserve the cost of this week's commitments until the camp runs.
 	var energy: int = 0
+	for call: Dictionary in CareerSponsorAgenda.week_calls(state, "CONFIRMED"):
+		energy -= int(CALLS[call["call"]]["energy"])
 	for invite: Dictionary in state.invites:
 		if invite.get("kind") == "sponsor_call" and state.sponsors.has(invite["sponsor"]):
 			energy -= int(CALLS.get(invite["call"], CALLS["post"])["energy"])
@@ -284,23 +290,58 @@ static func pending_energy(state: CareerState) -> int:
 
 
 static func answer_call(state: CareerState, invite: Dictionary, accept: bool) -> void:
-	## ✕ does the job now; □ is a missed call (strike).
+	## ✕ gives the block to the brand; □ is a missed call (strike). A call with
+	## no date on the agenda (older saves) is done on the spot.
 	var signed: Dictionary = _deal_of(state, str(invite.get("sponsor", "")))
 	if signed.is_empty():
 		return
-	if not CareerSponsorAgenda.resolve(state, invite, "COMPLETED" if accept else "DECLINED"):
+	if not CareerSponsorAgenda.resolve(state, invite, "CONFIRMED" if accept else "DECLINED"):
 		return
 	if not accept:
 		_miss(signed)
 		return
-	var terms: Dictionary = CALLS.get(str(invite.get("call", "post")), CALLS["post"])
-	state.weekly_energy = clampi(state.weekly_energy + int(terms["energy"]), 0, CareerState.FULL_ENERGY)
-	state.monthly_fatigue = clampi(state.monthly_fatigue + int(terms["fatigue"]), 0, 100)
-	state.cash += int(terms["cash"])
-	state.hype = clampi(state.hype + int(terms["hype"]), 0, 10000)
+	var call: Dictionary = state.sponsor_commitments.get(invite.get("id", ""), {})
+	if call.is_empty():
+		_apply_now(state, deliver(state, invite))
+	else:
+		_take_block(state, CareerSponsorAgenda.block_of(call))
+
+
+static func _take_block(state: CareerState, slot: int) -> void:
+	if CareerCatalog.action(state.slots[slot]).get("full_week", false):
+		state.slots = CareerState.empty_slots()
+	if slot != CareerWeek.locked_slot(state):
+		state.slots[slot] = ""
+
+
+static func deliver(state: CareerState, call: Dictionary) -> CareerWeek.Delta:
+	## The work gets done: what it costs and pays, and the deal's count.
+	var delta: CareerWeek.Delta = call_delta(str(call.get("call", "post")))
+	var signed: Dictionary = _deal_of(state, str(call.get("sponsor", "")))
+	if signed.is_empty():
+		return CareerWeek.Delta.new()
 	signed["answered"] = int(signed.get("answered", 0)) + 1
 	var entry: Dictionary = CareerCatalog.sponsor(str(signed["id"]))
-	state.post(CareerCatalog.GENERAL_NEWS, "%s · %s: %s delivers." % [entry["name"], terms["title"], state.athlete_label()], int(terms["hype"]))
+	var title: String = str(CALLS.get(call.get("call", "post"), CALLS["post"])["title"])
+	state.post(CareerCatalog.GENERAL_NEWS, "%s · %s: %s delivers." % [entry["name"], title, state.athlete_label()], delta.hype)
+	return delta
+
+
+static func call_delta(kind: String) -> CareerWeek.Delta:
+	var terms: Dictionary = CALLS.get(kind, CALLS["post"])
+	var delta: CareerWeek.Delta = CareerWeek.Delta.new()
+	delta.cash = int(terms["cash"])
+	delta.energy = int(terms["energy"])
+	delta.fatigue = int(terms["fatigue"])
+	delta.hype = int(terms["hype"])
+	return delta
+
+
+static func _apply_now(state: CareerState, delta: CareerWeek.Delta) -> void:
+	state.weekly_energy = clampi(state.weekly_energy + delta.energy, 0, CareerState.FULL_ENERGY)
+	state.monthly_fatigue += delta.fatigue
+	state.cash += delta.cash
+	state.hype = clampi(state.hype + delta.hype, 0, 10000)
 
 
 static func call_expired(state: CareerState, invite: Dictionary) -> void:
@@ -327,7 +368,8 @@ static func close_month(state: CareerState, report: CareerWeek.MonthReport) -> v
 		var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
 		var missed: int = int(signed.get("missed", 0))
 		if missed == 0:
-			signed["strikes"] = maxi(int(signed.get("strikes", 0)) - 1, 0)
+			if CareerImage.mood(signed) > -CareerImage.MOOD_MAX:  # an unhappy brand forgives nothing
+				signed["strikes"] = maxi(int(signed.get("strikes", 0)) - 1, 0)
 			state.hype = clampi(state.hype + monthly_hype(entry), 0, 10000)
 			_clean_month(state, entry, signed, report)
 		else:

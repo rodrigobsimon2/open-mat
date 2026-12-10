@@ -223,7 +223,10 @@ func _test_arena_bout() -> void:
 	_expect(arena.get_node_or_null("BowlArena") == null and arena.scoreboard == null, "no bowl, no UFC graphic")
 	_expect(arena.get_node_or_null("Corners") == null, "no corner teams on the IBJJF mat")
 	var hall: Node = arena.get_node("IbjjfPavilion")
-	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 48 + 30 + 5 + 10 + 2 * IbjjfPavilionProps.TENT_XS.size(), "two bleachers, team observers, officials and coaches")
+	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 48 + 30 + 5 + 10, "two bleachers, team observers, officials and coaches")
+	var vendors: VenueStaff = hall.find_child("TentVendors", true, false) as VenueStaff
+	_expect(vendors != null and vendors.get_child_count() == IbjjfPavilionProps.TENT_XS.size(), "a seller stands in every vendor tent (operator 10/12/2026)")
+	_expect(hall.find_child("VendorTables", true, false) != null and hall.find_child("TendaTetos", true, false) != null, "each tent is a Tripo canopy over a sales table")
 	_expect(hall.find_children("AssentoFixoMesa*", "MeshInstance3D", true, false).size() == 5 and hall.find_children("AssentoFixoTecnico*", "MeshInstance3D", true, false).size() == 10, "5 officials + coaches on the 5 bout mats")
 	await _check_hall_details(arena, hall)
 	_expect(is_equal_approx(OctagonBoundary.apothem_m, IbjjfAreaExit.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M), "hard limit past the yellow band")
@@ -460,7 +463,7 @@ func _check_signage(hall: Node) -> void:
 		flo += 1 if surface.albedo_texture == IbjjfMatPrint.color_mark("res://assets/career/media/flograppling.png") else 0
 	_expect(flo == 0, "no FloGrappling mark anywhere in the hall")
 	var brands: Array = IbjjfHallSignage.brand_spots()
-	_expect(brands.size() == 8 and hall.find_children("FaixaMarca*", "Node3D", false, false).size() == 8, "eight brand banners on the side walls")
+	_expect(brands.size() == IbjjfHallSignage.SIDE_BRANDS.size() and hall.find_children("FaixaMarca*", "Node3D", false, false).size() == brands.size(), "a brand banner per listed brand on the side walls")
 	_expect(str(brands[0][2]).ends_with("push_press_bjj.png") and str(brands[1][2]).ends_with("kingz.png"), "Push Press BJJ and Kingz lead the left wall")
 	for spot: Array in brands:
 		_expect(ResourceLoader.exists(str(spot[2])), "brand logo exists: " + str(spot[2]).get_file())
@@ -479,6 +482,7 @@ func _check_signage(hall: Node) -> void:
 	_expect(hall.find_children("Placa*", "Node3D", false, false).size() == boards.size() and boards.size() > 12, "advertising boards behind the mats")
 	for x: float in boards:
 		_expect(x + IbjjfHallSignage.BOARD_SIZE.x * 0.5 < IbjjfHallSignage.BOARD_GAP_X.x or x - IbjjfHallSignage.BOARD_SIZE.x * 0.5 > IbjjfHallSignage.BOARD_GAP_X.y, "warm-up gate stays open")
+		_expect(absf(x - 6.1) > IbjjfHallSignage.BOARD_SIZE.x * 0.5 + 1.2, "the way to the vendor tents stays open (operator 10/12/2026)")
 	_expect(IbjjfHallSignage.fit(2.0, Vector2(4.0, 1.0)).is_equal_approx(Vector2(2.0, 1.0)), "logos keep their aspect inside the banner")
 	_expect(IbjjfHallSignage.sign_font() != BroadcastStyle.font(true), "signs use their own mipmapped font")
 	_expect(hall.get_node_or_null("Tercas") != null and hall.get_node_or_null("PocaLentes") != null and hall.get_node_or_null("PilhaTatames") != null, "ceiling, fixtures and clutter dressing")

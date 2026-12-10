@@ -36,6 +36,8 @@ func build() -> void:
 		_sponsor_terms()
 	else:
 		body.add_child(CareerFifa.wrap(str(invite["desc"]), 20, CareerStyle.TEXT, 780.0))
+	if invite["kind"] == "podcast":
+		_talk_terms()
 	if invite["kind"] == "sponsor_call":
 		_commitment_terms()
 	body.add_child(CareerFifa.text(LocalText.message("DEADLINE: %d WEEK(S)") % int(invite["weeks_left"]), 17, CareerStyle.AMBER, true))
@@ -52,6 +54,13 @@ func build() -> void:
 	body.add_child(CareerFifa.pad_prompt(["✕ %s" % first_label, "□ %s" % second_label, "○ LATER"], 17))
 
 
+func _talk_terms() -> void:
+	## What each way of talking does to the image, the sponsors and the next bout.
+	for humble: bool in [true, false]:
+		var line: String = "%s: %s" % [LocalText.label("Humble" if humble else "Trash talk"), "; ".join(CareerImage.consequences(hub.session.state, humble))]
+		body.add_child(CareerFifa.wrap(line, 18, CareerStyle.MUTED, 780.0))
+
+
 func _commitment_terms() -> void:
 	var kind: String = str(invite["call"])
 	var call: Dictionary = hub.session.state.sponsor_commitments.get(invite["id"], {})
@@ -59,6 +68,7 @@ func _commitment_terms() -> void:
 		var weekday: String = CareerCalendarTab.WEEKDAYS[(int(call["day"]) - 1) % 7]
 		var date: String = LocalText.message("%s %d · WEEK %d") % [LocalText.message(weekday), int(call["day"]), int(call["week"])]
 		body.add_child(CareerFifa.text(date, 18, CareerStyle.TEXT, true))
+		body.add_child(CareerFifa.text(LocalText.message("TAKES %s") % LocalText.message(CareerState.SLOT_TITLES[CareerSponsorAgenda.block_of(call)]), 18, CareerStyle.TEXT, true))
 	body.add_child(CareerFifa.text(CareerSponsorship.reward_text(kind), 20, CareerStyle.TEXT, true))
 	body.add_child(CareerFifa.text(CareerSponsorship.cost_text(kind), 18, CareerStyle.MUTED, true))
 

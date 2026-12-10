@@ -1,4 +1,4 @@
-"""Self-checks of the generic-body rigging modules, run inside Blender."""
+"""Self-checks of the base-human modules, run inside Blender."""
 
 import subprocess
 import unittest
@@ -17,8 +17,8 @@ class BlenderRigModulesTest(unittest.TestCase):
         )
         self.assertIn(f"{module}: ok", run.stdout, run.stdout[-2000:] + run.stderr[-2000:])
 
-    def test_skin_weights_inpaint_and_limit(self) -> None:
-        self.check("skin_weights")
+    def test_human_fit_maps_segments_and_softens_seams(self) -> None:
+        self.check("human_fit")
 
-    def test_pose_match_finds_peaks_and_orders_fingers(self) -> None:
-        self.check("pose_match")
+    def test_human_shapes_are_unique_and_complete(self) -> None:
+        self.check("human_shapes")

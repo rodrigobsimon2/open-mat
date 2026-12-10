@@ -162,6 +162,7 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 	var monthly: int = int(entry["monthly"])
 	if int(entry["tier"]) == 2:
 		monthly = roundi(monthly * CareerLoyalty.tier2_factor(state))
+	monthly = roundi(monthly * CareerImage.offer_factor(state, entry))
 	var value: String = LocalText.message(str(entry.get("perk", ""))) if monthly == 0 else LocalText.message("%s / month") % CareerStyle.money(monthly)
 	if monthly > 0:
 		value += " · " + CareerSponsorship.bonus_text(entry).to_lower()
@@ -187,7 +188,7 @@ static func _next_sponsor_offer(state: CareerState) -> Dictionary:
 		for index: int in range(CareerCatalog.SPONSORS.size()):
 			var offset: int = state.stamp() / 4
 			var entry: Dictionary = CareerCatalog.SPONSORS[(index + offset) % CareerCatalog.SPONSORS.size()]
-			if int(entry["tier"]) != tier or state.hype < int(entry["hype_min"]):
+			if int(entry["tier"]) != tier or state.hype < CareerImage.hype_needed(state, entry):
 				continue
 			if not _open_for(state, entry):
 				continue
@@ -227,8 +228,7 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 	if str(invite["kind"]) == "podcast":
 		state.weekly_energy = maxi(0, state.weekly_energy - 10)
 		state.monthly_fatigue = mini(100, state.monthly_fatigue + 5)
-		if not accept_first:
-			state.rival_name = "Division Top 5"
+		CareerImage.speak(state, accept_first, "" if accept_first else "Division Top 5")
 	state.hype = clampi(state.hype + hype, 0, 10000)
 	if not text.is_empty() and str(invite["kind"]) in ["sponsor", "sponsor_call", CareerUfcInvite.KIND, "cover"]:
 		state.post(str(invite["outlet"]), text, hype)
@@ -289,15 +289,15 @@ static func interview_question(summary: CareerResults.Summary, event_name: Strin
 
 
 static func answer_interview(state: CareerState, summary: CareerResults.Summary, humble: bool) -> String:
-	## Push Press BJJ: humble +60 hype; callout doubles the bout's hype and names a rival.
+	## Push Press BJJ: humble +60 hype; callout doubles the bout's hype. Both move
+	## the public image and the sponsors (CareerImage.speak).
 	var gain: int = 60 if humble else maxi(120, absi(summary.hype) * 2)
 	var text: String = (
 		LocalText.message("Push Press BJJ: %s stays humble and thanks the team after facing %s.") % [state.athlete_label(), summary.opponent]
 		if humble
 		else LocalText.message("Push Press BJJ: \"Run it back, %s!\" %s starts a rivalry.") % [summary.opponent, state.athlete_label()]
 	)
-	if not humble:
-		state.rival_name = summary.opponent
+	CareerImage.speak(state, humble, "" if humble else summary.opponent)
 	state.hype = clampi(state.hype + gain, 0, 10000)
 	state.latest_interview = {"text": text, "hype": gain}
 	state.interview_hype += gain

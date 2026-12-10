@@ -1,0 +1,62 @@
+class_name HumanClothes
+extends RefCounted
+## Cloth of the base human's rash guard and fight shorts: a kit, the
+## standard uniform (Open Mat and team badges) or a plain colour.
+## `clothes` is CafProfile.appearance() with CafStandardUniform.appearance().
+## Example: mesh.material_override = HumanClothes.rash_guard({"rashguard_kit": "kingz_brasil"})
+
+## Lycra: lower values left shiny blotches on black (analysis/graphics_gap item 5).
+const RASH_ROUGHNESS: float = 0.7
+const SHORTS_ROUGHNESS: float = 0.8
+## Seams, hems and folds sculpted in the Tripo (operator 10/12/2026: the plain
+## uniform read as one smooth mass): `rashguard_kit relief` writes the pair
+## from inputs/garment_models on the garments' own UVs, so every kit has them.
+const RELIEF_PATH: String = "res://assets/humans/textures/%s_%s.png"
+## How much a fold also dims the direct light, not only the ambient.
+const FOLD_SHADE: float = 0.5
+## Lycra lies flatter on the body than the sculpture's shirt did.
+const RELIEF_DEPTH: Dictionary[String, float] = {"rashguard": 0.7, "trunks": 1.0}
+
+
+static func short_sleeves(clothes: Dictionary) -> bool:
+	## The plain rash guard and the kits marked "short".
+	var kit: String = String(clothes.get("rashguard_kit", ""))
+	return not CafRashKits.exists(kit) or CafRashKits.short_sleeves(kit)
+
+
+static func rash_guard(clothes: Dictionary) -> StandardMaterial3D:
+	var kit: Texture2D = CafRashKits.texture(String(clothes.get("rashguard_kit", "")))
+	var material: StandardMaterial3D = _cloth(clothes, kit, "rashguard", RASH_ROUGHNESS)
+	# The inside of the collar and cuffs shows.
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return material
+
+
+static func shorts(clothes: Dictionary) -> StandardMaterial3D:
+	var kit: Texture2D = CafTrunksKits.texture(String(clothes.get("trunks_kit", "")))
+	var material: StandardMaterial3D = _cloth(clothes, kit, "trunks", SHORTS_ROUGHNESS)
+	material.next_pass = CompressionShorts.lining()
+	return material
+
+
+static func _cloth(clothes: Dictionary, kit: Texture2D, garment: String, roughness: float) -> StandardMaterial3D:
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.roughness = roughness
+	var fabric: Color = clothes.get(garment, CafStandardUniform.DARK)
+	if kit != null:
+		material.albedo_texture = kit
+	elif bool(clothes.get("standard_uniform", false)):
+		material.albedo_texture = CafStandardUniform.garment_texture(clothes.get("team_logo") as Texture2D, fabric, garment == "rashguard")
+	else:
+		material.albedo_color = fabric
+	_add_relief(material, garment)
+	return material
+
+
+static func _add_relief(material: StandardMaterial3D, garment: String) -> void:
+	material.normal_enabled = true
+	material.normal_texture = load(RELIEF_PATH % [garment, "normal"]) as Texture2D
+	material.normal_scale = RELIEF_DEPTH[garment]
+	material.ao_enabled = true
+	material.ao_texture = load(RELIEF_PATH % [garment, "cavity"]) as Texture2D
+	material.ao_light_affect = FOLD_SHADE

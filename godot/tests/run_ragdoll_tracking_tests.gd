@@ -116,6 +116,16 @@ func _test_caught_limb_passes() -> void:
 	ragdoll.poses[0] = Transform3D(Basis.IDENTITY, Vector3(0.02, 0.0, 0.0))
 	_expect(not ragdoll._passes_through(4), "back within 4 cm: collides again")
 	_expect(not ragdoll._passes_through(3), "the other leg was never caught")
+	# Regression (10/12/2026): in the mount the mat held the top's leg 4 to 12 cm
+	# off its target, and it lay inside the bottom's thigh for the whole hold.
+	ragdoll.poses[0] = Transform3D(Basis.IDENTITY, Vector3(0.2, 0.0, 0.0))
+	for _frame: int in range(RagdollBodies.STRAIN_FRAMES + 1):
+		ragdoll._passes_through(4)
+	ragdoll.poses[0] = Transform3D(Basis.IDENTITY, Vector3(0.08, 0.0, 0.0))
+	passed.clear()
+	for _frame: int in range(RagdollBodies.PASS_STALL_FRAMES + 2):
+		passed.append(ragdoll._passes_through(4))
+	_expect(passed[0] and not passed[-1], "a limb that stops getting nearer collides again")
 	ragdoll.free()
 
 

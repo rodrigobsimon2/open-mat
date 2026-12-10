@@ -225,17 +225,11 @@ static func bag_spots() -> Array[Transform3D]:
 
 
 static func _build_bags(root: Node3D) -> void:
-	var cloth: StandardMaterial3D = IbjjfPavilion.material(Color.WHITE, 0.9)
-	cloth.vertex_color_use_as_albedo = true
-	var spots: Array[Transform3D] = bag_spots()
-	var bags: MultiMeshInstance3D = IbjjfPavilion.multi(
-		root, "Mochilas", IbjjfPavilion.box_mesh(Vector3(0.62, 0.3, 0.3), cloth), []
-	)
-	bags.multimesh.use_colors = true
-	bags.multimesh.instance_count = spots.size()
-	for index: int in range(spots.size()):
-		bags.multimesh.set_instance_transform(index, spots[index])
-		bags.multimesh.set_instance_color(index, BAG_COLORS[index % BAG_COLORS.size()])
+	## Tripo duffel bags (inputs/arena_models/gear-bag.fbx).
+	var on_floor: Array[Transform3D] = []
+	for spot: Transform3D in bag_spots():
+		on_floor.append(spot.translated(Vector3.DOWN * 0.15))
+	TripoVenueModel.batch(root, "props/gear-bag", "Mochilas", on_floor, Vector3(0.62, 0.36, 0.4), PI * 0.5)
 
 
 static func _build_mat_stacks(root: Node3D) -> void:

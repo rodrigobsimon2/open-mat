@@ -1,9 +1,19 @@
 class_name CareerSponsorAgenda
 extends RefCounted
-## Places sponsor work on weekdays. Issued calls keep their date and outcome
-## in the save. Upcoming calls can follow changes to the fight schedule.
+## Places sponsor work on weekdays, and each commitment takes the camp block of
+## its day (operator 10/12/2026: "compromissos com marcas não estão ocupando
+## slot semanal"). Dates are kept once set: entering or leaving a competition
+## only ties a campaign to the fight or frees it, it never moves the work to
+## another week ("quando eu me inscrevo numa competição os compromissos
+## semanais acabam por sumir").
+## A call goes SCHEDULED -> PENDING (inbox, the block is held) -> CONFIRMED
+## (the block is the brand's) -> COMPLETED when the week's camp runs; or
+## DECLINED / MISSED (strike) / CANCELED (the deal ended).
 
-const WEEKDAYS: PackedInt32Array = [2, 4, 1, 3]
+## Wednesday, Thursday and Friday: blocks 2, 3 and 4. Block 1 may be teaching
+## and the weekend is for competing.
+const WEEKDAYS: PackedInt32Array = [3, 4, 5]
+const HOLDING: PackedStringArray = ["PENDING", "CONFIRMED", "COMPLETED"]
 const DAYS_PER_WEEK: int = 7
 const WEEKS_PER_MONTH: int = 4
 
@@ -51,13 +61,12 @@ static func _schedule_key(state: CareerState) -> String:
 
 static func _build_plan(state: CareerState, first_week: int) -> Array[Dictionary]:
 	var placed: Dictionary = {}
-	var rows: Array[Dictionary] = []
-	for call: Dictionary in state.sponsor_commitments.values():
-		if _this_month(state, call) and call["status"] != "SCHEDULED":
-			rows.append(call)
-			placed[int(call["day"])] = call
 	var fights: Dictionary = _booked_fights(state)
-	var requests: Array[Dictionary] = _requests(state, first_week)
+	var rows: Array[Dictionary] = _kept_calls(state, fights, placed)
+	var kept: Array = rows.map(func(call: Dictionary) -> String: return str(call["id"]))
+	var requests: Array[Dictionary] = _requests(state, first_week).filter(
+		func(request: Dictionary) -> bool: return not request["id"] in kept
+	)
 	for request: Dictionary in requests:
 		if request["call"] == "event" and _place_campaign(request, fights, placed):
 			rows.append(request)
@@ -66,12 +75,61 @@ static func _build_plan(state: CareerState, first_week: int) -> Array[Dictionary
 			continue
 		if request["call"] == "event":
 			request["call"] = "brand_campaign"
-		var day: int = _best_day(request, fights, placed)
+		var day: int = _best_day(request, placed)
 		if day > 0:
 			_place(request, day, placed)
 			rows.append(request)
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["day"]) < int(b["day"]))
 	return rows
+
+
+static func _kept_calls(state: CareerState, fights: Dictionary, placed: Dictionary) -> Array[Dictionary]:
+	## Every call of the month that keeps its date; upcoming campaigns follow the fight card.
+	var rows: Array[Dictionary] = []
+	for stored: Dictionary in state.sponsor_commitments.values():
+		var upcoming: bool = stored["status"] == "SCHEDULED"
+		var lapsed: bool = not state.sponsors.has(stored["sponsor"]) or int(stored["week"]) < state.week
+		if not _this_month(state, stored) or (upcoming and lapsed):
+			continue
+		var call: Dictionary = stored.duplicate()
+		if upcoming:
+			_match_fight(call, fights, placed)
+		rows.append(call)
+		placed[int(call["day"])] = call
+	return rows
+
+
+static func _match_fight(call: Dictionary, fights: Dictionary, placed: Dictionary) -> void:
+	var week: int = int(call["week"])
+	if call["call"] == "event" and not fights.has(week):
+		call["call"] = "brand_campaign"
+		call.erase("event_name")
+	elif call["call"] in ["event", "brand_campaign"] and fights.has(week) and not _has_campaign(week, placed):
+		call["call"] = "event"
+		call["event_name"] = (fights[week] as CareerCalendar.CareerEvent).name
+
+
+static func week_calls(state: CareerState, status: String) -> Array[Dictionary]:
+	## This week's commitments in one status. Example: week_calls(state, "CONFIRMED")
+	var found: Array[Dictionary] = []
+	for call: Dictionary in state.sponsor_commitments.values():
+		if _this_month(state, call) and int(call["week"]) == state.week and call["status"] == status:
+			found.append(call)
+	return found
+
+
+static func block_call(state: CareerState, slot: int) -> Dictionary:
+	## The commitment holding this week's camp block ({} = none).
+	for status: String in HOLDING:
+		for call: Dictionary in week_calls(state, status):
+			if block_of(call) == slot and state.sponsors.has(call["sponsor"]):
+				return call
+	return {}
+
+
+static func block_of(call: Dictionary) -> int:
+	## Camp block of the commitment's weekday. Example: a Thursday -> 2
+	return CareerState.slot_for_weekday((int(call["day"]) - 1) % DAYS_PER_WEEK)
 
 
 static func _requests(state: CareerState, first_week: int) -> Array[Dictionary]:
@@ -123,7 +181,7 @@ static func _has_campaign(week: int, placed: Dictionary) -> bool:
 	return false
 
 
-static func _best_day(request: Dictionary, fights: Dictionary, placed: Dictionary) -> int:
+static func _best_day(request: Dictionary, placed: Dictionary) -> int:
 	var best_day: int = 0
 	var best_score: int = 1000
 	for week: int in range(int(request["first"]), WEEKS_PER_MONTH + 1):
@@ -131,7 +189,6 @@ static func _best_day(request: Dictionary, fights: Dictionary, placed: Dictionar
 		if day == 0:
 			continue
 		var score: int = _week_load(week, str(request["sponsor"]), placed)
-		score += 4 if fights.has(week) else 0
 		score += posmod(week - int(request["preferred"]), WEEKS_PER_MONTH)
 		if score < best_score:
 			best_score = score
@@ -189,9 +246,22 @@ static func restore(state: CareerState) -> void:
 	for call: Dictionary in state.sponsor_commitments.values():
 		if _this_month(state, call):
 			placed[int(call["day"])] = call
+	_move_off_block_one(state, placed)
 	for invite: Dictionary in state.invites:
 		if invite.get("kind") == "sponsor_call":
 			_restore_call(state, invite, placed)
+
+
+static func _move_off_block_one(state: CareerState, placed: Dictionary) -> void:
+	## Saves from before 10/12/2026 booked Mondays and Tuesdays (block 1).
+	for day: int in placed.keys():
+		var call: Dictionary = placed[day]
+		if not call["status"] in ["SCHEDULED", "PENDING"] or block_of(call) != 0:
+			continue
+		var moved: int = _free_day(int(call["week"]), placed)
+		if moved > 0:
+			placed.erase(day)
+			_place(call, moved, placed)
 
 
 static func _restore_call(state: CareerState, invite: Dictionary, placed: Dictionary) -> void:
@@ -215,4 +285,4 @@ static func _restore_call(state: CareerState, invite: Dictionary, placed: Dictio
 	state.sponsor_commitments[id] = call
 	invite["title"] = CareerSponsorship.call_title(call)
 	invite["desc"] = CareerSponsorship.call_description(call)
-	invite["a_label"] = "COMPLETE"
+	invite["a_label"] = "CONFIRM"

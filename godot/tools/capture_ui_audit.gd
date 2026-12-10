@@ -113,14 +113,6 @@ func _title() -> void:
 	title.open_options()
 	await _save(title.options_panel, "options")
 	title._close_options()
-	var events: EventShowcase = title.open_event_showcase()
-	for index: int in range(EventShowcase.EVENTS.size()):
-		events.show_detail(index)
-		await _save(events, "showcase-" + str(EventShowcase.EVENTS[index]["ruleset"]))
-	title._close_event_showcase()
-	title._enter_phase(TitlePresentation.Phase.LOADING)
-	title._process(1.0)
-	await _save(title, "main-loading")
 	title.free()
 
 

@@ -45,7 +45,8 @@ static func recent_switches(state: CareerState) -> int:
 static func entry_hype(state: CareerState, target_gym: String) -> int:
 	var gym: Dictionary = CareerCatalog.gym(target_gym)
 	var needed: int = int(gym.get("hype_min", 0))
-	if state.creonte_flag and bool(gym.get("traditional", false)):
+	var villain: bool = CareerImage.side(state) == CareerImage.TRASH
+	if (state.creonte_flag or villain) and bool(gym.get("traditional", false)):
 		needed *= 2
 	return needed
 

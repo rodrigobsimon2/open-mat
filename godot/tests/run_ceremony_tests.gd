@@ -14,7 +14,6 @@ func _init() -> void:
 
 
 func _run() -> void:
-	_test_outfit_parts()
 	_test_celebration_choice()
 	_test_post_bout_handshake()
 	_test_aside_spot()
@@ -45,55 +44,6 @@ func _make_arena() -> GrapplingArena:
 func _wait(frames: int) -> void:
 	for _i: int in range(frames):
 		await physics_frame
-
-
-func _test_outfit_parts() -> void:
-	_expect(RefereeOutfit.part_for_bone("Bip Spine1") == RefereeOutfit.Part.SHIRT, "torso: shirt")
-	_expect(
-		RefereeOutfit.part_for_bone("Bip L UpperArm") == RefereeOutfit.Part.SHIRT, "upper arm: short sleeve"
-	)
-	_expect(RefereeOutfit.part_for_bone("Bip L Forearm") == RefereeOutfit.Part.SKIN, "forearm: skin")
-	_expect(
-		RefereeOutfit.part_for_bone("Bip R Calf") == RefereeOutfit.Part.TROUSERS, "calf: trousers, not shorts"
-	)
-	_expect(RefereeOutfit.part_for_bone("Bip R Foot") == RefereeOutfit.Part.SOCKS, "foot: socks")
-	_expect(RefereeOutfit.part_for_bone("Bip Head") == RefereeOutfit.Part.SKIN, "head: skin")
-	# Uniform of the original UFC referee (operator 30/11/2026): generic CAF
-	# head in the polo, trousers, shoes and grey gloves of chara/501.
-	var rig: FighterRig = FighterRig.new()
-	root.add_child(rig)
-	rig.setup(Referee.TINT)
-	var attached: int = RefereeOutfit.dress_uniform(rig)
-	var uniform_meshes: int = 0
-	var bound_to_body: bool = true
-	for node: Node in rig.skeleton.get_children():
-		if (
-			node is MeshInstance3D
-			and (node as MeshInstance3D).material_override == RefereeOutfit.uniform_material()
-		):
-			uniform_meshes += 1
-			var skin: Skin = (node as MeshInstance3D).skin
-			for bind: int in range(skin.get_bind_count()):
-				if (
-					String(skin.get_bind_name(bind)) == "Bip L Thigh"
-					and skin.get_bind_bone(bind) != rig.skeleton.find_bone("Bip L Thigh")
-				):
-					bound_to_body = false
-	_expect(
-		attached > 0 and uniform_meshes == 2,
-		"the referee wears the polo/trousers halves, no gloves (%d)" % uniform_meshes
-	)
-	var wrists: int = 0
-	for node: Node in rig.skeleton.get_children():
-		if str(node.get_meta(CafCharacter.EXTRA_META, "")) == RefereeOutfit.WRISTS_GLB:
-			wrists += 1
-	_expect(wrists == 1, "the skin ring closes the gap between forearm and hand")
-	_expect(bound_to_body, "the uniform is re-bound to the rig's bones by name")
-	var face_texels: Image = (load(RefereeOutfit.UNIFORM_COLOR) as Texture2D).get_image()
-	_expect(
-		face_texels.get_pixel(512, 120).v < 0.06, "no face in the uniform texture (masked to the clothing)"
-	)
-	rig.queue_free()
 
 
 func _test_celebration_choice() -> void:
@@ -179,14 +129,13 @@ func _test_presence() -> void:
 	var arena: GrapplingArena = _make_arena()
 	await _wait(2)
 	var referee: Referee = arena.get_node("Referee") as Referee
-	var tripo_uniform: bool = false
 	var roster_mesh: bool = false
 	for node: Node in referee.rig.find_children("*", "MeshInstance3D", true, false):
 		var mesh_name: String = (node as MeshInstance3D).mesh.resource_name
-		tripo_uniform = tripo_uniform or str(node.get_meta(CafCharacter.EXTRA_META, "")).ends_with("/referees/ufc-bjj-1.glb")
 		roster_mesh = roster_mesh or mesh_name.begins_with("fighter_001")
 	_expect(
-		tripo_uniform and not roster_mesh, "referee uses the Tripo uniform on the CAF rig"
+		HumanAssembler.look_of(referee.rig) != null and HumanAssembler.look_of(referee.rig).outfit == "official" and not roster_mesh,
+		"the referee is a base human in the official's clothes"
 	)
 	var corners: CornerTeam = arena.get_node("Corners") as CornerTeam
 	_expect(

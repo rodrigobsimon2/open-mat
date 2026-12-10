@@ -22,19 +22,17 @@ const PART_BONES: PackedStringArray = [
 ]
 
 ## The simulated bodies are these capsules grown towards the drawn skin
-## (operator 08/12/2026: "corrija os atravessamentos"). The generated body
-## lies outside the original capsules: 2-7 cm at the 90th percentile on pelvis,
-## trunk, shoulders, upper arms and legs, so
-## two bodies whose capsules touched were drawn inside each other. Measured
-## that day on ten holds (tools/measure_skin_crossing.gd), vertices of one
-## body inside the other: 11873 -> 5167, and none left in clinch, open guard,
-## half guard and mount; what remains is between parts the clip lets touch
-## (ContactPairs). Cost (measure_ragdoll_tracking.gd few=1): bodies off the
-## clip, hand 2.6 -> 5.4 cm, trunk 0.4 -> 0.9 cm; overlap as drawn 108 -> 29 cm.
-## With 1 cm on forearms and hands the hands stayed as far (4.7 cm) and 6268
-## vertices crossed. world_capsules() keeps the file's sizes: the overlap tables
-## stay comparable with the original's.
-const SKIN_MARGIN_M: float = 0.02
+## (operator 08/12/2026: "corrija os atravessamentos"). The base human's skin
+## (10/12/2026) lies on the original capsules, median -0.9 to +0.5 cm and up
+## to 3 cm outside at the 90th percentile; the generated body before it lay up
+## to 4.4 cm outside and took 2 cm. Over the 31 holds
+## (tools/measure_skin_crossing.gd), vertices of one body inside the other:
+## 14868 with the file's size, 9024 with 1 cm, 7450 with 2 cm. Each cm also
+## pushes the bodies off the clip (measure_ragdoll_tracking.gd few=1: hand
+## 3.7 cm with 1, 5.3 cm with 2), and at 2 cm the capsules rest 2 cm into the
+## mat the skin lies on. world_capsules() keeps the file's
+## sizes: the overlap tables stay comparable with the original's.
+const SKIN_MARGIN_M: float = 0.01
 
 static var _capsules: Array = []  # [part, from, to, radius] in the bone frame
 

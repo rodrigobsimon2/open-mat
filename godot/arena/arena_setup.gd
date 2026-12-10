@@ -53,14 +53,11 @@ static func _setup_blue_fighter(arena: GrapplingArena) -> void:
 
 
 static func dress_like_blue(arena: GrapplingArena, rig: FighterRig) -> void:
-	## Character, kit and physique of the blue fighter on another rig (the one
-	## that walks the venue, VenueStroll). Example: dress_like_blue(arena, rig)
+	## Character and kit of the blue fighter. Example: dress_like_blue(arena, rig)
 	var profile: CafProfile = arena.caf_profile
 	var character: String = profile.character() if profile != null else BLUE_CHARACTER
 	var base: Dictionary = profile.appearance() if profile != null else {}
 	rig.setup(BLUE_COLOR, character, bout_appearance(arena, base, false, arena.blue_gym_id))
-	if profile != null and rig != arena.fighter_a:
-		profile.apply_to(rig)
 
 
 static func bout_appearance(

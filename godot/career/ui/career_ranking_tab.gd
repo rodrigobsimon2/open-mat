@@ -11,7 +11,8 @@ extends CareerTab
 ##   (the IBJJF podiums that score this season).
 ## Example: CareerRankingTab.standing(session) -> Vector2i(4, 36)
 
-const SEASON_LABEL: String = "%d-%d OFFICIAL STANDINGS (WEIGHT DIVISION ONLY)"
+const SEASON_LABEL: String = "%d OFFICIAL STANDINGS (WEIGHT DIVISION ONLY)"
+const TABLE_ROWS: int = 10
 
 var table_rows: Array[Control] = []
 
@@ -22,7 +23,16 @@ func build() -> void:
 
 static func rows_for(session: CareerSession) -> Array[Dictionary]:
 	var state: CareerState = session.state
-	return IbjjfRanking.leaderboard(session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year)
+	return IbjjfRanking.leaderboard(session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year, state.month, state.week)
+
+
+static func table_rows_for(rows: Array[Dictionary]) -> Array[Dictionary]:
+	## The top of the table, with the athlete on the last line when below it.
+	var shown: Array[Dictionary] = rows.slice(0, TABLE_ROWS)
+	var position: int = IbjjfRanking.player_position(rows)
+	if position > TABLE_ROWS:
+		shown[TABLE_ROWS - 1] = rows[position - 1]
+	return shown
 
 
 static func standing(session: CareerSession) -> Vector2i:
@@ -59,7 +69,7 @@ func _table(rect: Rect2) -> void:
 	CareerFifa.place(self, tile, rect.position)
 	var head: Control = CareerFifa.panel(Vector2(rect.size.x, 96.0), UiTokens.PAPER_2)
 	CareerFifa.place(tile, head, Vector2.ZERO)
-	CareerFifa.place(head, CareerFifa.title(LocalText.message(SEASON_LABEL) % [state.year, state.year + 1], 18, UiTokens.MUTED, 600), Vector2(20.0, 12.0))
+	CareerFifa.place(head, CareerFifa.title(LocalText.message(SEASON_LABEL) % state.year, 18, UiTokens.MUTED, 600), Vector2(20.0, 12.0))
 	var division: String = hub.session.profile.ibjjf_weight_class()
 	CareerFifa.place(head, CareerFifa.title(LocalText.message("IBJJF ADULT BLACK BELT NO-GI · %s") % LocalText.message(division), 40, UiTokens.INK), Vector2(20.0, 36.0))
 	var prizes: PackedInt32Array = IbjjfRanking.SEASON_PRIZES
@@ -69,7 +79,7 @@ func _table(rect: Rect2) -> void:
 	var heading: Control = CareerFifa.panel(Vector2(rect.size.x, 42.0), UiTokens.PAPER_3)
 	CareerFifa.place(tile, heading, Vector2(0.0, columns_y))
 	_cells(heading, ["#", "ATHLETE", "ACADEMY", "POINTS"], rect.size.x, UiTokens.MUTED, 17, true)
-	var rows: Array[Dictionary] = rows_for(hub.session)
+	var rows: Array[Dictionary] = table_rows_for(rows_for(hub.session))
 	var top: float = columns_y + 42.0
 	var height: float = (rect.size.y - top) / rows.size()
 	for index: int in range(rows.size()):
@@ -139,7 +149,19 @@ static func award_lines(session: CareerSession) -> PackedStringArray:
 		out.append(LocalText.message("Podium: +%d pts to reach #3") % (int(rows[2]["points"]) - points + 1))
 	var prize: int = IbjjfRanking.season_prize(position)
 	out.append(LocalText.message("Prize if the season closed now: %s") % (CareerStyle.money(prize) if prize > 0 else LocalText.message("none")))
+	out.append(window_text(session.state))
 	return out
+
+
+static func window_text(state: CareerState) -> String:
+	## Where the points come from: the year starts with the last seasons at a lower weight.
+	## "2026 ×3: 27 pts · 2025 ×2: 18 pts · 2024 ×1: 0 pts"
+	var parts: PackedStringArray = []
+	for seasons_ago: int in range(IbjjfRanking.SEASON_WEIGHTS.size()):
+		var year: int = state.year - seasons_ago
+		var points: int = IbjjfRanking.season_points(state.ibjjf_results, year, state.year)
+		parts.append(LocalText.message("%d ×%d: %d pts") % [year, IbjjfRanking.SEASON_WEIGHTS[seasons_ago], points])
+	return " · ".join(parts)
 
 
 func _results(rect: Rect2) -> void:

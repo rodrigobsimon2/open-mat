@@ -1,0 +1,13 @@
+# Landmarks of the relief sheet of shorts.fbx (garment_relief.py ... 0.55, 4096x2048).
+# name    front_x front_y  back_x back_y
+waist_l        397   141    2496   122
+waist_c       1024   179    3072   109
+waist_r       1594   141    3699   122
+side_l         275   768    2310   768
+hip_c         1024   768    3072   768
+side_r        1773   768    3840   768
+crotch        1024  1325    3072  1331
+hem_l_out       45  1792    2099  1754
+hem_l_in       845  1920    2880  1843
+hem_r_in      1210  1907    3270  1843
+hem_r_out     2003  1786    4045  1766

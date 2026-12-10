@@ -42,8 +42,8 @@ func _test_venue(id: String) -> void:
 		var coach: CornerCoaches.Coach = node.coaches[index]
 		var pelvis: Vector3 = coach.rig.get_pelvis_world_position()
 		var seat: Vector3 = seats[index].global_position
-		var meshes: Array[Node] = coach.rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false)
-		_expect(ResourceLoader.exists(CornerCoaches.model_path(CornerCoaches.MODELS[index])) and meshes.size() >= 1 and not meshes.any(func(m: Node) -> bool: return String(m.name).begins_with("rg") or String(m.name).contains("skin")), "%s coach %d wears the generated coach model" % [id, index])
+		var look: HumanAppearance = HumanAssembler.look_of(coach.rig)
+		_expect(look != null and HumanOutfits.exists(look.outfit), "%s coach %d is a base human in street clothes" % [id, index])
 		_expect(coach.rig.current_clip() == CornerCoaches.SIT_CLIP, "%s coach %d sits" % [id, index])
 		_expect(Vector2(pelvis.x - seat.x, pelvis.z - seat.z).length() < 0.15 and absf(pelvis.y - seat.y - 0.15) < 0.1, "%s coach %d sits on his chair (pelvis %s, seat %s)" % [id, index, pelvis, seat])
 		_expect(_feet_above(coach.rig, seat.y - 0.6), "%s coach %d keeps his feet on the floor, not under it" % [id, index])

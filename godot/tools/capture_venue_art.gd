@@ -1,5 +1,5 @@
 extends SceneTree
-## Print of a venue built in the game, used as the showcase picture of an event
+## Print of a venue built in the game, used as the picture of an event
 ## that has no photograph (operator 07/12/2026: "UFC bjj open está sem print
 ## por trás"). Mounts the arena of the ruleset, hides the HUD and saves the
 ## 1080p frame.

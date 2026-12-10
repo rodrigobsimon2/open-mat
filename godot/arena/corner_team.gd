@@ -3,14 +3,12 @@ extends Node3D
 ## Each fighter's corner (coach, second and cutman) standing on the studio
 ## floor right behind the bowl rim on their fighter's side, leaning on the
 ## edge (chest-high), as at UFC BJJ where the teams coach from the Bowl's edge.
-## Prototype (no original corner crew exists for this venue): the fighter
-## mesh dressed by RefereeOutfit in the corner's T-shirt and black trousers,
-## animated with original clips: referee JA000 (standing) and JA020 (bent
+## Prototype (no original corner crew exists for this venue): HumanStaff's
+## coaches in the corner's T-shirt and black trousers, animated with original clips: referee JA000 (standing) and JA020 (bent
 ## forward over the edge) during the bout; at the end the winner's corner celebrates with the
 ## in-place JB05x celebrations and the loser's corner settles (JB000).
 ## Example: CornerTeam.create(arena)
 
-const CHARACTERS: PackedStringArray = ["corner_a", "corner_b"]
 const MEMBERS: int = 3
 ## Standing spot (apothem, m): on the outer floor, just behind the rim.
 const RIM_APOTHEM_M: float = BowlGeometry.HALF_WIDTH_M + 0.3
@@ -24,11 +22,6 @@ const CROUCH_CLIP: String = "JA020_00_A"
 const SETTLE_CLIP: String = "JB000_00_A"
 ## Celebrations that stay in place (travel < 0.5 m, BoutCeremony.CELEBRATION_TRAVEL).
 const CELEBRATIONS: PackedStringArray = ["JB050_00_A", "JB050_01_A", "JB051_00_A", "JB052_00_A"]
-const SKIN_TONES: Array[Color] = [
-	Color(0.82, 0.64, 0.52), Color(0.62, 0.44, 0.32), Color(0.45, 0.30, 0.21)
-]
-const RED_SHIRT: Color = Color(0.72, 0.10, 0.14)
-const BLUE_SHIRT: Color = Color(0.10, 0.22, 0.62)
 
 
 class Member:
@@ -69,8 +62,8 @@ func _ready() -> void:
 	if axis.length() < 0.1:
 		axis = Vector2(-1.0, 0.0)
 	blue_direction = axis.normalized()
-	blue_members = _team(blue_direction, BLUE_SHIRT)
-	red_members = _team(-blue_direction, RED_SHIRT)
+	blue_members = _team(blue_direction, true)
+	red_members = _team(-blue_direction, false)
 
 
 func send_fighters_to_corners() -> void:
@@ -98,7 +91,7 @@ static func _place_resting_fighter(rig: FighterRig, spot: Vector2, facing: Vecto
 	rig.global_position += Vector3(spot.x - bip.x, 0.0, spot.y - bip.z)
 
 
-func _team(direction: Vector2, shirt: Color) -> Array[Member]:
+func _team(direction: Vector2, blue: bool) -> Array[Member]:
 	var team: Array[Member] = []
 	for index: int in range(MEMBERS):
 		var member: Member = Member.new()
@@ -106,14 +99,8 @@ func _team(direction: Vector2, shirt: Color) -> Array[Member]:
 		member.rig = FighterRig.new()
 		member.rig.name = "Cornerman"
 		add_child(member.rig)
-		member.rig.setup(shirt)
-		var skin: Color = SKIN_TONES[_rng.randi_range(0, SKIN_TONES.size() - 1)]
-		# Original cornermen (chara/900, 905 .prm) built from CAF parts, with their own
-		# composed face/skin; black trousers and socks like the referee.
-		var black: Color = Color(0.05, 0.05, 0.06)
-		var colors: Dictionary = {"shirt": shirt, "trunks": black, "trousers": black, "socks": black}
-		if CafCharacter.dress(member.rig, CHARACTERS[index % CHARACTERS.size()], colors) == 0:
-			RefereeOutfit.apply(member.rig, shirt, skin)
+		member.rig.setup(Color.BLACK)
+		HumanAssembler.dress(member.rig, HumanStaff.corner(index if blue else index + MEMBERS, blue))
 		ExtraMotion.install(member.rig, Referee.LIBRARY_PATH)
 		ExtraMotion.install(member.rig, BoutCeremony.LIBRARY_PATH)
 		member.rig.global_position = Vector3(spot.x, BowlGeometry.OUTER_FLOOR_Y_M + STEP_M, spot.y)

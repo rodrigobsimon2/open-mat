@@ -86,6 +86,13 @@ static func ibjjf() -> VenueWalkway:
 	way.add_area(VenueWalkway.MAT, Vector2(-4.2, -4.2), Vector2(4.2, 4.2))
 	var podium: Vector3 = IbjjfHallSignage.PODIUM_SPOT
 	way.add_area(VenueWalkway.PODIUM, Vector2(podium.x - 2.5, 3.2), Vector2(podium.x + 2.5, 6.8))
+	# To the vendor tents (operator 10/12/2026): between two mat columns,
+	# beside the corner chairs and monitors, out through the gap in the back
+	# boards and along the front of the sales tables.
+	var gate: Vector2 = IbjjfHallSignage.VENDOR_GAP_X
+	way.add_area("vendor_lane", Vector2(5.85, -15.2), Vector2(6.4, 4.3))
+	way.add_area("vendor_gate", Vector2(5.85, -17.2), Vector2(gate.y - 0.6, -15.0))
+	way.add_area("vendor_row", Vector2(5.85, -17.2), Vector2(22.0, -16.4))
 	way.block_mats(IbjjfMatDetails.mat_centers(), IbjjfPavilion.COMBAT_HALF_M)
 	way.warmup_start = Vector2(21.0, 8.4)
 	way.warmup_facing = Vector2(-1, -0.4).normalized()

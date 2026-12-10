@@ -19,8 +19,8 @@ func _run() -> void:
 	_test_motion_blur(arena)
 	_test_bars(arena)
 	_test_stamina_values(arena)
-	_test_eye_rig(arena.fighter_a, Color(0.18, 0.42, 0.82))
-	_test_eye_rig(arena.fighter_b, Color(0.82, 0.22, 0.22))
+	_test_eye_rig(arena.fighter_a)
+	_test_eye_rig(arena.fighter_b)
 	arena.reset_bout()
 	ArenaHud.refresh(arena)
 	_expect(
@@ -122,44 +122,14 @@ func _test_stamina_values(arena: GrapplingArena) -> void:
 	)
 
 
-func _test_eye_rig(rig: FighterRig, shorts_color: Color) -> void:
+func _test_eye_rig(rig: FighterRig) -> void:
 	var eyes: int = 0
 	for node: Node in rig.find_children("*", "MeshInstance3D", true, false):
 		var mesh: MeshInstance3D = node as MeshInstance3D
-		if "yVFighterEye" in mesh.mesh.resource_name:
+		if mesh.name == "HumanEyes":
 			eyes += 1
-			_test_eye_texture(mesh.material_override as StandardMaterial3D)
-		elif "shorts_" in mesh.mesh.resource_name:
-			var trunks: StandardMaterial3D = mesh.material_override as StandardMaterial3D
-			_expect(
-				trunks != null and trunks.albedo_color.is_equal_approx(shorts_color),
-				"shorts keep fighter color"
-			)
-		elif "eyes_" in mesh.mesh.resource_name and "yVFighterSkin" in mesh.mesh.resource_name:
-			var lid: StandardMaterial3D = mesh.material_override as StandardMaterial3D
-			_expect(
-				lid.albedo_texture != null and lid.albedo_texture.resource_path.ends_with("skin_diffuse.png"),
-				"eyelid retains skin material"
-			)
-	_expect(eyes > 0, "original ocular mesh receives texture")
-
-
-func _test_eye_texture(material: StandardMaterial3D) -> void:
-	_expect(material != null, "dedicated textured ocular material")
-	if material == null:
-		return
-	var texture: Texture2D = material.albedo_texture
-	_expect(
-		texture != null and texture.resource_path == FighterRig.EYE_DIFFUSE_PATH,
-		"original recovered eye diffuse applied"
-	)
-	if texture == null:
-		return
-	var image: Image = texture.get_image()
-	_expect(image.get_size() == Vector2i(128, 128), "original eye dimensions")
-	var pupil: Color = image.get_pixel(64, 64)
-	_expect(pupil.r < 0.05 and pupil.g < 0.05 and pupil.b < 0.05, "original dark pupil retained")
-	_expect(image.has_mipmaps(), "original mip chain retained")
+			_expect((mesh.material_override as StandardMaterial3D).albedo_texture != null, "the eyes have their iris texture")
+	_expect(eyes == 1, "the fighter has eyes")
 
 
 func _test_eye_resource_paths() -> void:
@@ -244,7 +214,7 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 5 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
+	_expect(title.buttons.size() == 4 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
 	title.choose(TitlePresentation.MENU_OPTIONS)
 	var options: OptionsPanel = title.options_panel
 	_expect(options != null and options.language.has_focus(), "Options opens with controller focus on language")
@@ -262,60 +232,21 @@ func _test_title_presentation() -> void:
 	options.language.pressed.emit()
 	options.closed.emit()
 	_expect(title.options_panel == null and title.buttons[TitlePresentation.MENU_OPTIONS].has_focus(), "closing Options restores controller focus")
-	_expect(
-		(
-			title.buttons[0].text == "EVENTS SHOWCASE"
-			and not "PLAY MATCH" in TitlePresentation.MENU_ITEMS
-		),
-		"EVENTS SHOWCASE takes PLAY MATCH's place at the top"
-	)
+	_expect(title.buttons[0].text == "CAREER MODE" and not "Events showcase" in TitlePresentation.MENU_ITEMS, "the menu opens on Career mode, the showcase is gone (operator 10/12/2026)")
 	var pictures: Array = title.main_menu_layer.find_children("*", "TextureRect", true, false).filter(
 		func(rect: TextureRect) -> bool: return not rect.texture is GradientTexture2D
 	)
 	_expect(pictures.is_empty(), "no event preview card beside the menu (only the desk scrim)")
-	title.choose(TitlePresentation.MENU_EVENTS)
-	var picker: EventShowcase = title.event_showcase
-	_expect(picker != null and picker.cards.size() == 5 and not title.main_menu_layer.visible, "Events Showcase opens the event picker")
-	picker.cards[1].focus_entered.emit()
-	_expect(picker.focused == 1 and "IBJJF" in (picker.detail.get_child(1) as Label).text, "focusing a card shows its event")
-	picker.closed.emit()
-	await process_frame
-	_expect(title.event_showcase == null and title.main_menu_layer.visible, "○ backs out to the menu")
-	_expect(
-		title.buttons[TitlePresentation.MENU_EVENTS].has_focus(),
-		"○ returns focus to EVENTS SHOWCASE"
-	)
-	title.open_event_showcase()
-	title.event_showcase.choose(1)
-	_expect(title.selected_ruleset == "ibjjf_open" and title.pending_ruleset == "ibjjf_open", "picking the IBJJF Open selects it")
-	_expect(title.phase == TitlePresentation.Phase.LOADING and "IBJJF" in title.loading_header_label.text, "picking an event goes straight to its loading screen")
-	_expect(title.loading_photo.texture == BroadcastStyle.HALL_PHOTO, "event loading shows the venue's photograph")
-	_expect(title.loading_names_label.get_theme_color("font_color") == UiTokens.INK, "loading matchup is the ink display head")
-	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
-	title.selected_ruleset = "ufc_bjj"
 	var ibjjf_tex: Texture2D = load(TitlePresentation.IBJJF_LOGO_PATH) as Texture2D
 	var ibjjf_img: Image = ibjjf_tex.get_image() if ibjjf_tex != null else null
 	_expect(
 		ibjjf_img != null and ibjjf_img.get_pixel(91, 148).a < 0.05,
 		"IBJJF upper counter of letter B is transparent (no stray white fill)"
 	)
-	title.choose(TitlePresentation.MENU_EVENTS)
-	title.event_showcase.choose(0)
-	_expect(
-		title.phase == TitlePresentation.Phase.LOADING and title.loading_screen.visible,
-		"picking UFC BJJ in the showcase opens the broadcast Loading Screen first"
-	)
-	title._process(TitlePresentation.LOADING_SECONDS * 0.5)
-	_expect(
-		title.loading_bar_fill.size.x > 100.0 and "%" in title.loading_status_label.text,
-		"loading screen animates progress bar and percentage"
-	)
-	var launched: GrapplingArena = title.complete_loading()
+	var launched: GrapplingArena = load("res://arena/grappling_arena.tscn").instantiate() as GrapplingArena
+	launched.play_pre_fight_intro = true
+	root.add_child(launched)
 	await process_frame
-	_expect(
-		launched != null and launched.ruleset == "ufc_bjj",
-		"completing Loading Screen launches GrapplingArena with the UFC BJJ ruleset"
-	)
 	_expect(
 		(
 			launched != null
@@ -360,50 +291,28 @@ func _test_title_presentation() -> void:
 		),
 		"finishing pre-fight presentation activates fight camera, HUD, and Round 1"
 	)
-	# Regression (operator 30/11/2026): after a showcase bout the arena waited
-	# for START; it must go back to the main menu once the post-fight ends.
-	var exit: ShowcaseBoutExit = launched.get_node_or_null("ShowcaseBoutExit") as ShowcaseBoutExit
-	_expect(exit != null, "showcase bouts install the automatic return to the main menu")
-	if exit != null:
-		exit.set_process(false)
-		exit.advance(60.0)
-		_expect(not exit._done, "no return while the bout is still on")
-		launched.bout.phase = BoutDirector.Phase.OVER
-		if launched.ceremony != null:
-			launched.ceremony.phase = BoutCeremony.Phase.DONE
-		exit.advance(1.0)
-		_expect(not exit._done, "the post-fight scene settles before leaving")
-		var title_back: TitlePresentation = null
-		exit.advance(ShowcaseBoutExit.AFTER_CEREMONY_SECONDS)
-		var left: bool = exit._done
-		await process_frame
-		title_back = current_scene as TitlePresentation
-		_expect(
-			left and title_back != null and title_back.phase == TitlePresentation.Phase.MAIN_MENU,
-			"after the ceremony it lands on the main menu, no START needed"
-		)
-		if title_back != null:
-			# No box since the Hallmark redesign: the list must still end above
-			# the prompt line however many options it has.
-			var last: Button = title_back.buttons[title_back.buttons.size() - 1]
-			_expect(
-				last.get_global_rect().end.y <= 1080.0 - UiTokens.SAFE_Y - 48.0,
-				"the main menu list ends above the prompt line"
-			)
-			var gym: GrapplingArena = title_back.choose(TitlePresentation.MENU_LEARN)
-			_expect(gym.coach != null and gym.practice and not gym.opponent_ai, "menu opens guided practice")
-			var seconds: float = gym.bout.time_left
-			gym._physics_process(0.5)
-			_expect(gym.bout.time_left == seconds and not gym.scoreboard.visible, "practice has no clock pressure")
-			gym.coach.select(PracticeCoach.SURVIVE)
-			_expect(gym.submission_minigame.active and not gym.contest.player_is_attacker, "defensive chase uses RS as defender")
-			gym.restart_bout()
-			_expect(gym.coach.lesson == PracticeCoach.SURVIVE and gym.submission_minigame.active, "restart repeats current exercise")
-			gym.free()
-		await process_frame
-		return
-	if launched != null:
-		launched.free()
+	launched.free()
+	await _check_menu_and_practice(title)
+
+
+func _check_menu_and_practice(title: TitlePresentation) -> void:
+	# No box since the Hallmark redesign: the list must still end above
+	# the prompt line however many options it has.
+	var last: Button = title.buttons[title.buttons.size() - 1]
+	_expect(
+		last.get_global_rect().end.y <= 1080.0 - UiTokens.SAFE_Y - 48.0,
+		"the main menu list ends above the prompt line"
+	)
+	var gym: GrapplingArena = title.choose(TitlePresentation.MENU_LEARN)
+	_expect(gym.coach != null and gym.practice and not gym.opponent_ai, "menu opens guided practice")
+	var seconds: float = gym.bout.time_left
+	gym._physics_process(0.5)
+	_expect(gym.bout.time_left == seconds and not gym.scoreboard.visible, "practice has no clock pressure")
+	gym.coach.select(PracticeCoach.SURVIVE)
+	_expect(gym.submission_minigame.active and not gym.contest.player_is_attacker, "defensive chase uses RS as defender")
+	gym.restart_bout()
+	_expect(gym.coach.lesson == PracticeCoach.SURVIVE and gym.submission_minigame.active, "restart repeats current exercise")
+	gym.free()
 	await process_frame
 
 

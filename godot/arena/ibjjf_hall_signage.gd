@@ -40,6 +40,8 @@ const SIDE_BRANDS: PackedStringArray = [
 const BOARD_SIZE: Vector2 = Vector2(2.44, 0.9)
 const BOARD_Z: float = -15.95
 const BOARD_GAP_X: Vector2 = Vector2(-7.5, -2.5)  # warm-up entrance stays open
+## The way from the mats to the vendor tents (operator 10/12/2026).
+const VENDOR_GAP_X: Vector2 = Vector2(4.9, 7.3)
 const LED_SIZE: Vector2 = Vector2(12.0, 3.4)
 const LED_CENTER: Vector3 = Vector3(0.0, 6.0, -20.2)
 ## Awards on the front floor strip beside the stands, facing the mats (clear
@@ -314,12 +316,17 @@ static func _build_led_wall(root: Node3D, event_title: String) -> void:
 	)
 
 
+static func _outside(x: float, gap: Vector2) -> bool:
+	## True when a board centred on x leaves the gap (from, to) open.
+	return x + BOARD_SIZE.x * 0.5 < gap.x or x - BOARD_SIZE.x * 0.5 > gap.y
+
+
 static func board_centers() -> PackedFloat32Array:
 	## x of each board along the back edge of the mats, skipping the bullpen gate.
 	var centers: PackedFloat32Array = PackedFloat32Array()
 	var x: float = IbjjfPavilion.BLOCK_MIN.x + BOARD_SIZE.x * 0.5
 	while x + BOARD_SIZE.x * 0.5 <= IbjjfPavilion.BLOCK_MAX.x + 0.01:
-		if x + BOARD_SIZE.x * 0.5 < BOARD_GAP_X.x or x - BOARD_SIZE.x * 0.5 > BOARD_GAP_X.y:
+		if _outside(x, BOARD_GAP_X) and _outside(x, VENDOR_GAP_X):
 			centers.append(x)
 		x += BOARD_SIZE.x + 0.06
 	return centers

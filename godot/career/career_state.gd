@@ -96,6 +96,14 @@ var ufc_offered: PackedStringArray = PackedStringArray()
 var season_subs: int = 0
 var season_podiums: int = 0
 var rival_name: String = ""
+## CareerImage: -100 villain .. 100 respected, and who the last trash talk named
+## ("" = no bet on the next bout).
+var public_image: int = 0
+var callout: String = ""
+## CareerCondition: week stamps of the last sparring, strength work and bout.
+var last_sparring: int = 0
+var last_strength: int = -1
+var last_bout: int = 0
 ## The created fighter's name (CafProfile.display_name), used in the news feed.
 var athlete: String = ""
 ## Career milestones that open trait slots (AGENTS.md): "first_podium",
@@ -189,6 +197,8 @@ static func from_dict(data: Dictionary) -> CareerState:
 			state._assign(key, data[key])
 	if state.monthly_fatigue == MAX_FATIGUE:
 		state.injured = true
+	if not data.has("last_bout"):  # saves from before the rust rule start sharp
+		state.last_bout = state.stamp()
 	state._migrate_camp_slots()
 	# The neighbourhood academy left the catalog (01/12/2026): saves still
 	# flying its flag move to the default origin gym.
@@ -346,6 +356,7 @@ static func _fields() -> PackedStringArray:
 		"registrations", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered", "bookings",
+		"public_image", "callout", "last_sparring", "last_strength", "last_bout",
 	])
 
 

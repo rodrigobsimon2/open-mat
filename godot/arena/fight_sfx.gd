@@ -14,6 +14,15 @@ const FRAMES_PER_SECOND: float = 60.0
 const VOICES_PER_RIG: int = 8
 const ROUND_START_CUE: String = "round_start"
 const ROUND_END_CUE: String = "round_end"
+## Operator 10/12/2026: "suavize os SFX da luta, está muito alto e agudo". The
+## files are exported at full scale, without the Wwise volumes of the original
+## (the crowd sits at -42 / -30 dB next to them): the bus brings them down and
+## takes off the top end, and the pitch drops a little and varies per hit.
+const BUS_DB: float = -13.0
+const CUTOFF_HZ: float = 2600.0
+const ROUND_CUE_DB: float = -6.0
+const PITCH_LOW: float = 0.88
+const PITCH_HIGH: float = 0.96
 
 ## Voices started so far (tests and debug HUD).
 var played_total: int = 0
@@ -41,10 +50,30 @@ func _ready() -> void:
 	if _catalog == null:
 		push_error("FightSfx: unreadable %s; run tools/export_fight_audio.py" % CATALOG_PATH)
 		_catalog = {}
+	_build_room_bus()
+	_round_voice = AudioStreamPlayer.new()
+	_round_voice.bus = _room_bus
+	_round_voice.volume_db = ROUND_CUE_DB
+	add_child(_round_voice)
+	_request_all()
+
+
+func _build_room_bus() -> void:
+	## The fight's own bus: volume, then the softening filter, then the hall.
 	_room_bus = StringName("ArenaRoom%d" % get_instance_id())
 	AudioServer.add_bus()
 	var index: int = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, _room_bus)
+	AudioServer.set_bus_volume_db(index, BUS_DB)
+	var soft: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+	soft.cutoff_hz = CUTOFF_HZ
+	soft.resonance = 0.4
+	soft.db = AudioEffectFilter.FILTER_12DB
+	AudioServer.add_bus_effect(index, soft)
+	AudioServer.add_bus_effect(index, _room_reverb())
+
+
+func _room_reverb() -> AudioEffectReverb:
 	var reflections: AudioEffectReverb = AudioEffectReverb.new()
 	reflections.room_size = {
 		BoutRules.VENUE_BOWL: 0.35, BoutRules.VENUE_IBJJF_MAT: 0.65,
@@ -53,11 +82,20 @@ func _ready() -> void:
 	}[venue_layout]
 	reflections.wet = 0.08 + reflections.room_size * 0.12
 	reflections.dry = 1.0
-	AudioServer.add_bus_effect(index, reflections)
-	_round_voice = AudioStreamPlayer.new()
-	_round_voice.bus = _room_bus
-	add_child(_round_voice)
-	_request_all()
+	reflections.damping = 0.8
+	return reflections
+
+
+func soften(voice: AudioStreamPlayer) -> void:
+	## Send another fight sound (the submission cue) through the same bus.
+	if voice != null:
+		voice.bus = _room_bus
+
+
+static func layer_gain_db(layers: int) -> float:
+	## Equal-power share of an event's layers: nine at once are as loud as one.
+	## Example: layer_gain_db(4) -> -6.02
+	return -10.0 * log(float(maxi(1, layers))) / log(10.0)
 
 
 func _exit_tree() -> void:
@@ -133,12 +171,14 @@ func play_index(index: int, listener: SfxListener) -> int:
 		(_catalog.get("yatr_sound", {}) as Dictionary).get(str(index), {}) as Dictionary
 	)
 	var started: int = 0
-	for layer: Array in record.get("layers", []):
+	var layers: Array = record.get("layers", [])
+	var gain_db: float = layer_gain_db(layers.size())
+	for layer: Array in layers:
 		if layer.is_empty():
 			continue
 		var stream: AudioStream = _stream(String(layer[_rng.randi_range(0, layer.size() - 1)]))
 		if stream != null:
-			_start_voice(listener, stream)
+			_start_voice(listener, stream, gain_db)
 			started += 1
 	return started
 
@@ -170,10 +210,12 @@ static func due_indices(events: Array, from_frame: float, to_frame: float) -> Pa
 	return due
 
 
-func _start_voice(listener: SfxListener, stream: AudioStream) -> void:
+func _start_voice(listener: SfxListener, stream: AudioStream, gain_db: float) -> void:
 	var voice: AudioStreamPlayer3D = listener.voices[listener.next_voice]
 	listener.next_voice = (listener.next_voice + 1) % listener.voices.size()
 	voice.stream = stream
+	voice.volume_db = gain_db
+	voice.pitch_scale = _rng.randf_range(PITCH_LOW, PITCH_HIGH)
 	voice.global_position = listener.rig.get_pelvis_world_position()
 	voice.play()
 	played_total += 1

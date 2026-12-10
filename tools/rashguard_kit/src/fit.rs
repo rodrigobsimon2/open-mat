@@ -11,38 +11,44 @@
 //!   neck_l    189 137          699 137
 //! Example: inputs/rashguard_kits/kingz_brasil_points.txt.
 
-use crate::kit::HALF;
+use crate::drape::Drape;
+use crate::kit::{HALF, UNITS};
 use crate::raster::{dilate, sample};
 use image::{Rgb, RgbImage};
 
 /// Landmark names and their place on one half of the template sheet
-/// (face_04 rash guard, `Camera::fit`). The back half is the same silhouette.
+/// (kit_garments rash guard, `Camera::fit`). The back half is the same
+/// silhouette; its collar sits higher (BACK_NECK). The hem is where the
+/// shorts' waistband covers it, above the mesh's own tucked edge.
 /// "_up" / "_lo" on a sleeve: the edge that faces up / down in the A pose,
 /// i.e. the outer / inner edge of an arm hanging down.
 pub const LANDMARKS: [(&str, [f32; 2]); 22] = [
-    ("neck_l", [455.0, 297.0]),
-    ("neck_c", [512.0, 306.0]),
-    ("neck_r", [570.0, 300.0]),
-    ("shoulder_l", [330.0, 358.0]),
-    ("shoulder_r", [695.0, 358.0]),
-    ("armpit_l", [350.0, 462.0]),
-    ("armpit_r", [673.0, 462.0]),
-    ("waist_l", [372.0, 574.0]),
-    ("waist_r", [652.0, 574.0]),
-    ("hem_l", [390.0, 700.0]),
-    ("hem_c", [512.0, 725.0]),
-    ("hem_r", [632.0, 697.0]),
-    ("chest_c", [512.0, 462.0]),
-    ("waist_c", [512.0, 574.0]),
-    ("elbow_l_up", [172.0, 467.0]),
-    ("elbow_l_lo", [232.0, 541.0]),
-    ("cuff_l_up", [42.0, 572.0]),
-    ("cuff_l_lo", [58.0, 605.0]),
-    ("elbow_r_up", [851.0, 467.0]),
-    ("elbow_r_lo", [791.0, 541.0]),
-    ("cuff_r_up", [985.0, 578.0]),
-    ("cuff_r_lo", [968.0, 605.0]),
+    ("neck_l", [447.0, 312.0]),
+    ("neck_c", [512.0, 342.0]),
+    ("neck_r", [577.0, 312.0]),
+    ("shoulder_l", [330.0, 322.0]),
+    ("shoulder_r", [694.0, 322.0]),
+    ("armpit_l", [352.0, 418.0]),
+    ("armpit_r", [672.0, 418.0]),
+    ("waist_l", [402.0, 580.0]),
+    ("waist_r", [622.0, 580.0]),
+    ("hem_l", [396.0, 690.0]),
+    ("hem_c", [512.0, 692.0]),
+    ("hem_r", [628.0, 690.0]),
+    ("chest_c", [512.0, 418.0]),
+    ("waist_c", [512.0, 580.0]),
+    ("elbow_l_up", [170.0, 421.0]),
+    ("elbow_l_lo", [202.0, 480.0]),
+    ("cuff_l_up", [40.0, 517.0]),
+    ("cuff_l_lo", [58.0, 544.0]),
+    ("elbow_r_up", [854.0, 421.0]),
+    ("elbow_r_lo", [822.0, 480.0]),
+    ("cuff_r_up", [984.0, 517.0]),
+    ("cuff_r_lo", [966.0, 544.0]),
 ];
+
+/// neck_l, neck_c, neck_r on the back: the nape's collar is at the top edge.
+const BACK_NECK: [[f32; 2]; 3] = [[440.0, 296.0], [512.0, 298.0], [584.0, 296.0]];
 
 /// Torso triangles over LANDMARKS indices: a fan round the chest and waist centres.
 const TORSO: [[usize; 3]; 14] = [
@@ -134,6 +140,15 @@ pub fn parse_points(text: &str) -> Result<ArtPoints, String> {
     Ok(ArtPoints { front: expand(&front, false), back: expand(&back, false) })
 }
 
+/// Landmarks of a relief sheet (garment_relief.py): a round sculpture seen
+/// from the front and the back, like the template itself, so its sleeve
+/// columns follow the same cylinder.
+pub fn parse_relief_points(text: &str) -> Result<ArtPoints, String> {
+    let names: Vec<&str> = LANDMARKS.iter().map(|(name, _)| *name).collect();
+    let (front, back) = parse_named(text, &names)?;
+    Ok(ArtPoints { front: expand(&front, true), back: expand(&back, true) })
+}
+
 /// Front and back artwork points of every name in `names`, in that order,
 /// from `name front_x front_y back_x back_y` lines. The other kit directives
 /// are processed alongside the landmarks.
@@ -167,12 +182,40 @@ pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f3
 /// The artwork fitted onto a template-sized sheet; paper stays where the
 /// template is paper.
 pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage) -> RgbImage {
-    fit_mesh(art, points, &template_points(), &triangles(), template)
+    let front = template_points();
+    let mut back = front.clone();
+    back[..BACK_NECK.len()].copy_from_slice(&BACK_NECK);
+    let drapes = [Drape::new(&front, &points.front), Drape::new(&back, &points.back)];
+    let triangles = triangles();
+    let sheet = fit_mesh(art, points, [&front, &back], &triangles, template);
+    drape_torso(sheet, &fabric_bled(art), [&front, &back], &triangles, &drapes, [&points.front, &points.back], template)
 }
 
-/// Any garment: each triangle of `template_points` maps affinely onto the
+/// The torso's pixels redrawn from the artwork through its drape.
+fn drape_torso(mut sheet: RgbImage, art: &RgbImage, template_points: [&[[f32; 2]]; 2], triangles: &[[usize; 3]], drapes: &[Drape; 2], art_points: [&[[f32; 2]]; 2], template: &RgbImage) -> RgbImage {
+    let (aw, ah) = art.dimensions();
+    for (sx, y, pixel) in sheet.enumerate_pixels_mut() {
+        let (half, p) = ((sx / HALF) as usize, units(sx % HALF, y));
+        let (triangle, w) = locate(template_points[half], triangles, p);
+        if *template.get_pixel(sx, y) == Rgb([255, 255, 255]) || !TORSO.contains(&triangle) {
+            continue;
+        }
+        // Side panels follow the straight seam between the landmarks.
+        let seam = seam_share(p);
+        let drape = drapes[half].source(p);
+        let source: [f32; 2] = std::array::from_fn(|c| {
+            let flat: f32 = (0..3).map(|k| art_points[half][triangle[k]][c] * w[k]).sum();
+            drape[c] + (flat - drape[c]) * seam
+        });
+        let color = sample(art, source[0] / aw as f32, source[1] / ah as f32);
+        *pixel = Rgb(color.map(|c| c.round().clamp(0.0, 255.0) as u8));
+    }
+    sheet
+}
+
+/// Any garment: each triangle of `template_points` (front, back) maps affinely onto the
 /// same triangle of the artwork's front / back points.
-pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: &[[f32; 2]], triangles: &[[usize; 3]], template: &RgbImage) -> RgbImage {
+pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: [&[[f32; 2]]; 2], triangles: &[[usize; 3]], template: &RgbImage) -> RgbImage {
     let art = fabric_bled(art);
     let paper = Rgb([255, 255, 255]);
     let mut sheet = RgbImage::from_pixel(HALF * 2, HALF, paper);
@@ -183,8 +226,8 @@ pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: &[[f32; 2]]
                 if *template.get_pixel(sx, y) == paper {
                     continue;
                 }
-                let p = [x as f32 + 0.5, y as f32 + 0.5];
-                let (tri, w) = locate(template_points, triangles, p);
+                let p = units(x, y);
+                let (tri, w) = locate(template_points[half], triangles, p);
                 let source: [f32; 2] = std::array::from_fn(|c| (0..3).map(|k| art_points[tri[k]][c] * w[k]).sum());
                 let (aw, ah) = art.dimensions();
                 let color = sample(&art, source[0] / aw as f32, source[1] / ah as f32);
@@ -193,6 +236,22 @@ pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: &[[f32; 2]]
         }
     }
     sheet
+}
+
+/// A pixel of one sheet half in template units (kit::UNITS).
+fn units(x: u32, y: u32) -> [f32; 2] {
+    [x, y].map(|value| (value as f32 + 0.5) * UNITS / HALF as f32)
+}
+
+/// 1 on a side seam of the template's torso, 0 over the belly and chest.
+fn seam_share(p: [f32; 2]) -> f32 {
+    let [armpit, waist, hem] = ["armpit_l", "waist_l", "hem_l"].map(|name| LANDMARKS.iter().find(|(n, _)| *n == name).map_or([0.0; 2], |(_, at)| *at));
+    let edge = if p[1] < waist[1] { [armpit, waist] } else { [waist, hem] };
+    let t = ((p[1] - edge[0][1]) / (edge[1][1] - edge[0][1])).clamp(0.0, 1.0);
+    let half_width = UNITS * 0.5 - (edge[0][0] + (edge[1][0] - edge[0][0]) * t);
+    let across = ((p[0] - UNITS * 0.5).abs() / half_width - 0.6) / 0.3;
+    let below_armpit = (p[1] - armpit[1]) / 60.0;
+    across.clamp(0.0, 1.0) * below_armpit.clamp(0.0, 1.0)
 }
 
 fn template_points() -> Vec<[f32; 2]> {
@@ -404,12 +463,13 @@ mod tests {
     fn identical_landmarks_copy_the_artwork() {
         // Art whose landmarks are the template points keeps the torso as it is
         // (sleeves differ on purpose: wrap and cylinder spacing).
-        let art = RgbImage::from_fn(HALF, HALF, |x, y| Rgb([(x / 4) as u8, (y / 4) as u8, 90]));
+        let side = UNITS as u32;
+        let art = RgbImage::from_fn(side, side, |x, y| Rgb([(x / 4) as u8, (y / 4) as u8, 90]));
         let points = parse_points(&points_text(0.0)).unwrap();
         let template = RgbImage::from_pixel(HALF * 2, HALF, Rgb([219, 219, 219]));
         let sheet = fit(&art, &points, &template);
         for (x, y) in [(512, 462), (450, 600), (600, 650), (420, 400)] {
-            let a = sheet.get_pixel(x, y).0;
+            let a = sheet.get_pixel(x * HALF / side, y * HALF / side).0;
             let b = art.get_pixel(x, y).0;
             assert!(a.iter().zip(b).all(|(p, q)| p.abs_diff(q) <= 1), "{x},{y}: {a:?} vs {b:?}");
         }

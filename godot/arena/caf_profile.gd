@@ -28,6 +28,7 @@ const HAIR_COLORS: Array[Color] = [
 	Color(0.32, 0.20, 0.11), Color(0.55, 0.40, 0.22), Color(0.42, 0.14, 0.06), Color(0.55, 0.55, 0.55),
 ]
 const HAIR_NAMES: PackedStringArray = ["ORIGINAL", "BLACK", "DARK BROWN", "BROWN", "BLOND", "RED", "GRAY"]
+const EYE_NAMES: Dictionary = {"brown": "BROWN", "brownlight": "HAZEL", "green": "GREEN", "blue": "BLUE", "grey": "GRAY"}
 const SKIN_NAMES: PackedStringArray = ["FAIR", "LIGHT", "MEDIUM", "TAN", "BROWN", "DARK"]
 ## GEAR (caf.ytx: TRUNKS COLOR / SHIRT COLOR edited as HUE, SATURATION,
 ## BRIGHTNESS; the original record keeps hue in degrees and saturation/value as
@@ -97,8 +98,12 @@ var archetype_id: String = "wrestler"
 var face: int = 0
 var skin_shade: int = SKIN_SHADES.size() / 2
 var hair_color: int = 0
-## HAIR STYLE: 0 = the face's own haircut, 1..N = CafHairStyles.
+## HAIR STYLE: 0 = the face's own haircut, 1..N = HumanLooks.HAIR_STYLES.
 var hair_style: int = 0
+## EYE COLOR of EYE_NAMES, "" = the face's own.
+var eyes: String = ""
+## BODY and FACE sliders (CafShapeRows), slider -> -1..1.
+var shape: Dictionary = {}
 var rashguard_hsv: Vector3 = DEFAULT_RASHGUARD_HSV
 ## RASH GUARD KIT (CafRashKits id); "" wears the plain rashguard_hsv colour.
 var rashguard_kit: String = ""
@@ -225,8 +230,10 @@ func clamp_values() -> void:
 	weight_lbs = clampi(weight_lbs, WEIGHT_MIN_LBS, WEIGHT_MAX_LBS)
 	face = posmod(face, FACE_COUNT)
 	skin_shade = clampi(skin_shade, 0, SKIN_SHADES.size() - 1)
+	if not EYE_NAMES.has(eyes):
+		eyes = ""
 	hair_color = clampi(hair_color, 0, HAIR_COLORS.size() - 1)
-	hair_style = clampi(hair_style, 0, CafHairStyles.count())
+	hair_style = clampi(hair_style, 0, HumanLooks.HAIR_STYLES.size())
 	if not CafRashKits.exists(rashguard_kit):
 		rashguard_kit = ""
 	if not CafTrunksKits.exists(trunks_kit):
@@ -513,18 +520,22 @@ func character() -> String:
 
 
 func appearance() -> Dictionary:
-	## Extra CafCharacter colours for the created fighter (skin, hair, gear).
+	## Build, skin, hair and gear of the created fighter (HumanLooks.for_character).
 	var out: Dictionary = {
 		"skin_tint": SKIN_SHADES[skin_shade],
 		"rashguard": gear_color("rashguard"),
 		"trunks": gear_color("trunks"),
 		"standard_uniform": true,
-		"base_body": true,  # the fighters' body (GenericBaseBody)
+		"build": build(),
+		"face": CafShapeRows.face(shape),
+		"age": float(shape.get("age", 0.0)) * CafShapeRows.AGE_REACH,
 	}
 	if CafRashKits.exists(rashguard_kit):
 		out["rashguard_kit"] = rashguard_kit
 	if CafTrunksKits.exists(trunks_kit):
 		out["trunks_kit"] = trunks_kit
+	if not eyes.is_empty():
+		out["eyes"] = eyes
 	if hair_color > 0:
 		out["hair"] = HAIR_COLORS[hair_color]
 	if hair_style > 0:
@@ -562,18 +573,32 @@ func cycle_appearance(key: String, step: int) -> void:
 			face = posmod(face + step, FACE_COUNT)
 		"skin":
 			skin_shade = posmod(skin_shade + step, SKIN_SHADES.size())
+		"eyes":
+			var colors: Array = [""] + EYE_NAMES.keys()
+			eyes = colors[posmod(colors.find(eyes) + step, colors.size())]
 		"hair":
 			hair_color = posmod(hair_color + step, HAIR_COLORS.size())
 		"hair_style":
-			hair_style = posmod(hair_style + step, CafHairStyles.count() + 1)
+			hair_style = posmod(hair_style + step, HumanLooks.HAIR_STYLES.size() + 1)
 		"rashguard_kit":
 			rashguard_kit = CafRashKits.cycle(rashguard_kit, step)
 		"trunks_kit":
 			trunks_kit = CafTrunksKits.cycle(trunks_kit, step)
 
 
-func apply_to(rig: FighterRig) -> int:
-	return CafPhysique.apply(rig, physique_x(), physique_y(), height_cm)
+func build() -> Vector2:
+	## Muscle and weight of the base human at this weight and height.
+	return CafShapeRows.build(HumanLooks.build_for(physique_x()), shape)
+
+
+func apply_to(rig: FighterRig) -> void:
+	## Height (the original's uniform scale, 0x827e85b8) and build on a rig
+	## already dressed as this fighter.
+	var model: Node3D = rig.get_node_or_null("ModelRoot") as Node3D if rig != null else null
+	if model == null:
+		return
+	model.scale = Vector3.ONE * CafPhysique.height_scale(height_cm)
+	HumanAssembler.reshape(rig, build().x, build().y)
 
 
 func to_dict() -> Dictionary:
@@ -592,6 +617,8 @@ func to_dict() -> Dictionary:
 		"skin_shade": skin_shade,
 		"hair_color": hair_color,
 		"hair_style": hair_style,
+		"eyes": eyes,
+		"shape": shape,
 		"rashguard_hsv": [rashguard_hsv.x, rashguard_hsv.y, rashguard_hsv.z],
 		"rashguard_kit": rashguard_kit,
 		"trunks_hsv": [trunks_hsv.x, trunks_hsv.y, trunks_hsv.z],
@@ -636,6 +663,8 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.skin_shade = int(data.get("skin_shade", profile.skin_shade))
 	profile.hair_color = int(data.get("hair_color", profile.hair_color))
 	profile.hair_style = int(data.get("hair_style", 0))
+	profile.eyes = str(data.get("eyes", ""))
+	profile.shape = CafShapeRows.clean(data.get("shape", {}))
 	profile.rashguard_hsv = _hsv_from(data.get("rashguard_hsv", []), DEFAULT_RASHGUARD_HSV)
 	profile.trunks_hsv = _hsv_from(data.get("trunks_hsv", []), DEFAULT_TRUNKS_HSV)
 	if profile.rashguard_hsv.is_equal_approx(LEGACY_RASHGUARD_HSV) and profile.trunks_hsv.is_equal_approx(LEGACY_TRUNKS_HSV):

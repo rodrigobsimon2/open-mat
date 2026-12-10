@@ -66,6 +66,12 @@ const STRAIN_EASE: float = 0.1
 ## não está entrando, tá ficando pra fora").
 const CAUGHT_M: float = 0.12
 const FREED_M: float = 0.04
+## The pass also ends once the limb has not come NEARER_M nearer for
+## PASS_STALL_FRAMES: on the mat it can stay more than FREED_M off its target
+## for good, and the top's leg lay inside the bottom's thigh, 9 cm deep, for
+## the whole mount (10/12/2026).
+const PASS_STALL_FRAMES: int = 20
+const NEARER_M: float = 0.005
 ## The original's hkpWorld has gravity (0, -9.81, 0) (session3, 06/12/2026).
 # ponytail: Godot's default 9.8 stands in for 9.81 (0.1%).
 const GRAVITY_SCALE: float = 1.0
@@ -108,6 +114,8 @@ var _stress: PackedFloat32Array = PackedFloat32Array()  # eased strain per body
 var _strained: PackedInt32Array = [0, 0, 0, 0, 0]  # frames over the limit, per group
 var _caught: PackedInt32Array = [0, 0, 0, 0, 0]  # frames a body of the group was CAUGHT_M off
 var _passing: PackedByteArray = [0, 0, 0, 0, 0]  # the group is going through by distance
+var _nearest: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 0.0]  # nearest to its target while passing
+var _stalled: PackedInt32Array = [0, 0, 0, 0, 0]  # frames passing without getting nearer
 var _layer: int = 0
 var _mask: int = 0
 var _settle: int = 0
@@ -207,7 +215,7 @@ func setup(fighter: FighterRig, layer: int, mask: int) -> bool:
 	for record: Dictionary in records:
 		_bones.append(rig.skeleton.find_bone(str(record["bone"])))
 		_parents.append(_index_of(records, str(record["parent"])))
-		bodies.append(RagdollAssembly.make_body(record, scale, layer, _mask))
+		bodies.append(RagdollAssembly.make_body(record, scale, layer, _mask, HumanColliders.margin_m(rig, RagdollShapes.PART_BONES.find(str(record["bone"])))))
 		add_child(bodies.back())
 	_lay_floor()
 	poses.resize(bodies.size())
@@ -433,11 +441,24 @@ func _passes_through(group: int) -> bool:
 	## CAUGHT_M / FREED_M: a limb held off its target goes through the other fighter.
 	var farthest: float = group_distance(group)
 	_caught[group] = _caught[group] + 1 if farthest > CAUGHT_M else 0
-	if _caught[group] > STRAIN_FRAMES:
-		_passing[group] = 1
-	elif farthest < FREED_M:
+	if _passing[group] == 0:
+		if _caught[group] > STRAIN_FRAMES:
+			_passing[group] = 1
+			_nearest[group] = farthest
+			_stalled[group] = 0
+	elif farthest < FREED_M or _pass_stalled(group, farthest):
 		_passing[group] = 0
+		_caught[group] = 0
 	return _passing[group] == 1
+
+
+func _pass_stalled(group: int, farthest: float) -> bool:
+	if farthest < _nearest[group] - NEARER_M:
+		_nearest[group] = farthest
+		_stalled[group] = 0
+		return false
+	_stalled[group] += 1
+	return _stalled[group] > PASS_STALL_FRAMES
 
 
 func group_distance(group: int) -> float:

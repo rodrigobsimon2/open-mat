@@ -14,7 +14,7 @@ extends RefCounted
 ##   CafEditRows.change(profile, "rashguard:0", 1)  # hue +HUE_STEP
 
 const CATEGORIES: PackedStringArray = [
-	"BASIC INFORMATION", "PHYSICAL APPEARANCE", "HAIR", "GEAR", "FINISHED"
+	"BASIC INFORMATION", "PHYSICAL APPEARANCE", "BODY", "FACE", "HAIR", "GEAR", "FINISHED"
 ]
 const HUE_STEP: float = 6.0
 const LEVEL_STEP: float = 4.0
@@ -40,7 +40,9 @@ static func rows(category: String) -> PackedStringArray:
 			## Traits are bought in the career (TRAINING -> TRAITS), not chosen here.
 			return ["style", "body", "continue"]
 		"PHYSICAL APPEARANCE":
-			return ["face", "skin"]
+			return ["face", "skin", "eyes"]
+		"BODY", "FACE":
+			return CafShapeRows.rows(category)
 		"HAIR":
 			return ["hair_style", "hair_color"]
 		"GEAR":
@@ -62,6 +64,8 @@ static func rating_keys() -> PackedStringArray:
 static func label(row: String) -> String:
 	if row.begins_with("rating:"):
 		return rating_label(row.trim_prefix("rating:"))
+	if CafShapeRows.is_row(row):
+		return CafShapeRows.label(row)
 	if ":" in row:
 		var key: String = row.get_slice(":", 0)
 		var channel: int = int(row.get_slice(":", 1))
@@ -69,7 +73,7 @@ static func label(row: String) -> String:
 	var names: Dictionary = {
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
-		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "hair_color": "HAIR COLOR",
+		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "eyes": "EYE COLOR", "hair_color": "HAIR COLOR",
 		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD", "trunks_kit": "SHORTS",
 		"uniform": "STANDARD UNIFORM",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
@@ -91,6 +95,8 @@ static func value(profile: CafProfile, row: String) -> String:
 	if row.begins_with("rating:"):
 		var key: String = row.trim_prefix("rating:")
 		return "%d / %d" % [int(profile.ratings().get(key, 0)), profile.rating_cap(key)]
+	if CafShapeRows.is_row(row):
+		return CafShapeRows.value(profile, row)
 	if ":" in row:
 		if _kit_covers(profile, row):
 			return "KIT"
@@ -119,6 +125,8 @@ static func value(profile: CafProfile, row: String) -> String:
 			return "%d / %d" % [profile.face + 1, CafProfile.FACE_COUNT]
 		"skin":
 			return CafProfile.SKIN_NAMES[profile.skin_shade]
+		"eyes":
+			return "FACE PRESET" if profile.eyes.is_empty() else CafProfile.EYE_NAMES[profile.eyes]
 		"hair_color":
 			return CafProfile.HAIR_NAMES[profile.hair_color]
 		"hair_style":
@@ -138,6 +146,8 @@ static func steps(row: String) -> bool:
 static func change(profile: CafProfile, row: String, step: int) -> bool:
 	## ◀ (-1) / ▶ (+1) on a row. Ratings are bought by the screen (it keeps
 	## which purchases this visit can undo). Returns true when something changed.
+	if CafShapeRows.is_row(row):
+		return CafShapeRows.change(profile, row, step)
 	if ":" in row and not row.begins_with("rating:"):
 		if _kit_covers(profile, row):
 			return false
@@ -160,6 +170,8 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 			profile.cycle_appearance("face", step)
 		"skin":
 			profile.cycle_appearance("skin", step)
+		"eyes":
+			profile.cycle_appearance("eyes", step)
 		"hair_color":
 			profile.cycle_appearance("hair", step)
 		"hair_style":
@@ -179,4 +191,6 @@ static func _kit_covers(profile: CafProfile, row: String) -> bool:
 static func head_close_up(row: String) -> bool:
 	## Rows edited on the face: the preview frames the head (the original
 	## CAF zooms to the head for HEAD and HAIR).
-	return row in ["face", "skin", "hair_color", "hair_style"]
+	if CafShapeRows.is_row(row):
+		return not CafShapeRows.slider_of(row) in CafShapeRows.GROUPS["BODY"][0][1]
+	return row in ["face", "skin", "eyes", "hair_color", "hair_style"]

@@ -28,7 +28,7 @@ const REFUND: StringName = &"caf_refund"
 const NAME_ROWS: PackedStringArray = ["first_name", "last_name", "nickname"]
 ## Ratings, division and OVERALL are career only (operator 30/11/2026): the
 ## standalone CAF shows identity and appearance, never the build.
-const CATEGORY_VIEWS: Dictionary = {"GEAR": "gear"}
+const CATEGORY_VIEWS: Dictionary = {"GEAR": "gear", "BODY": "shape", "FACE": "shape"}
 const BUILD_PREVIEW: Rect2 = Rect2(40.0, 90.0, 560.0, 900.0)
 
 ## New Career supplies its unsaved draft. Standalone CAF edits identity and appearance.
@@ -301,11 +301,14 @@ func move_body(amount: Vector2) -> void:
 
 
 func _appearance_key() -> String:
-	return var_to_str(profile.appearance()) + profile.character()
+	# The build is left out: apply_to reshapes the meshes already worn.
+	var look: Dictionary = profile.appearance()
+	look.erase("build")
+	return var_to_str(look) + profile.character()
 
 
 func redress_preview() -> void:
-	CafCharacter.dress(preview_rig, profile.character(), profile.appearance())
+	HumanAssembler.dress(preview_rig, HumanLooks.for_character(profile.character(), profile.appearance()))
 	_dressed_appearance = _appearance_key()
 	_shape_dirty = true
 

@@ -22,8 +22,9 @@ extends RefCounted
 const TWIST_LOCKED_PARTS: PackedInt32Array = [21, 22]
 
 
-static func make_body(record: Dictionary, scale: float, layer: int, mask: int) -> RigidBody3D:
-	## A body with the file's mass, friction and capsules and the inertia the
+static func make_body(record: Dictionary, scale: float, layer: int, mask: int, margin: float = RagdollShapes.SKIN_MARGIN_M) -> RigidBody3D:
+	## A body with the file's mass, friction and capsules (`margin` metres
+	## thicker, HumanColliders) and the inertia the
 	## running game gives it (record["inertia"], tools/export_ragdoll.py
 	## RUNNING_INERTIA: 2 to 140 times the file's). Measured 06/12/2026 against
 	## the file's tensors, 31 holds, hand median / p90: 11.9 / 27 -> 5.7 / 18
@@ -47,7 +48,7 @@ static func make_body(record: Dictionary, scale: float, layer: int, mask: int) -
 	body.collision_mask = mask
 	body.set_meta("part", RagdollShapes.PART_BONES.find(str(record["bone"])))
 	for c: Array in record["capsules"]:
-		body.add_child(make_shape(Vector3(c[0], c[1], c[2]) * scale, Vector3(c[3], c[4], c[5]) * scale, (float(c[6]) + RagdollShapes.skin_margin_m()) * scale))
+		body.add_child(make_shape(Vector3(c[0], c[1], c[2]) * scale, Vector3(c[3], c[4], c[5]) * scale, (float(c[6]) + margin) * scale))
 	return body
 
 

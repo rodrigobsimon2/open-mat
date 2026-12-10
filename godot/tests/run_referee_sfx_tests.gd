@@ -254,8 +254,24 @@ func _test_sfx_follows_clip() -> void:
 	_expect(
 		sfx.played_total == 6, "frames 45 and 50 add two more events (got %d)" % sfx.played_total
 	)
+	_check_soft_mix(sfx)
 	rig.free()
 	sfx.free()
+
+
+func _check_soft_mix(sfx: FightSfx) -> void:
+	## Operator 10/12/2026: the fight sounds were too loud and too shrill.
+	var bus: int = AudioServer.get_bus_index(sfx._round_voice.bus)
+	var soft: AudioEffectLowPassFilter = AudioServer.get_bus_effect(bus, 0) as AudioEffectLowPassFilter
+	_expect(AudioServer.get_bus_volume_db(bus) <= -10.0, "the fight bus plays well under full scale")
+	_expect(soft != null and soft.cutoff_hz <= 4000.0, "the fight bus takes off the top end")
+	var voice: AudioStreamPlayer3D = sfx._listeners[0].voices[0]
+	_expect(is_equal_approx(voice.volume_db, FightSfx.layer_gain_db(2)) and voice.pitch_scale < 1.0, "a two-layer hit splits its power and drops its pitch")
+	_expect(FightSfx.layer_gain_db(1) == 0.0 and FightSfx.layer_gain_db(9) < -9.0, "more layers do not play louder")
+	var cue: AudioStreamPlayer = AudioStreamPlayer.new()
+	sfx.soften(cue)
+	_expect(cue.bus == sfx._round_voice.bus, "the submission cue goes through the same bus")
+	cue.free()
 
 
 func _test_referee_in_arena() -> void:

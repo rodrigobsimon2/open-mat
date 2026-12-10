@@ -233,6 +233,9 @@ func _physics_process(delta: float) -> void:
 		ArenaHud.refresh(self)
 		return
 	frame_counter += 1
+	if fighter_a.mode == FighterRig.Mode.WALK:  # on his way to the mat (BoutWalkIn)
+		fighter_b.advance_pose(delta)
+		return
 	var in_intro: bool = intro != null and intro.active()
 	if is_transitioning:
 		transition_frames += 1

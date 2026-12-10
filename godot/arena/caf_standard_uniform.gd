@@ -1,19 +1,21 @@
 class_name CafStandardUniform
 extends RefCounted
-## Short-sleeve rash guard and 3001 Middle fight shorts. Open Mat badges
-## go on the chest and one leg, team marks on the back and opposite leg.
+## Short-sleeve rash guard and fight shorts. Open Mat badges go on the chest
+## and one leg, team marks on the back and opposite leg. The rectangles are
+## in the base human's kit UVs (assets/humans/base_body.json "kit_uv"): the
+## rash guard's front over its back, the shorts' front beside their back,
+## every island upright as the viewer sees it.
 
 const DARK: Color = Color(0.10, 0.10, 0.10)
 const LIGHT: Color = Color(0.94, 0.94, 0.94)
-const SLEEVE_MASK: Texture2D = preload("res://assets/caf/uniform/short_sleeve_mask.png")
 const OPEN_MAT_BADGE: Texture2D = preload("res://assets/caf/uniform/open-mat-badge.png")
 const ATLAS_SIZE: int = 1024
-const OPEN_MAT_CHEST: Rect2i = Rect2i(394, 691, 58, 52)
-const OPEN_MAT_THIGH: Rect2i = Rect2i(381, 381, 42, 98)
-const TEAM_BACK: Rect2i = Rect2i(-86, 672, 172, 141)
-const TEAM_THIGH: Rect2i = Rect2i(573, 230, 90, 120)
-## The back centerline has a six-texel UV gutter on each edge of the atlas.
-const BACK_GUTTER: int = 6
+const OPEN_MAT_CHEST: Rect2i = Rect2i(553, 123, 60, 54)
+const OPEN_MAT_THIGH: Rect2i = Rect2i(366, 520, 60, 54)
+const TEAM_BACK: Rect2i = Rect2i(426, 580, 172, 141)
+const TEAM_THIGH: Rect2i = Rect2i(71, 480, 90, 120)
+
+static var _baked: Dictionary[String, Texture2D] = {}
 
 
 static func appearance(base: Dictionary, light: bool, gym_id: String = "") -> Dictionary:
@@ -28,36 +30,29 @@ static func appearance(base: Dictionary, light: bool, gym_id: String = "") -> Di
 
 
 static func garment_texture(team: Texture2D, fabric: Color, rash: bool) -> Texture2D:
-	## Bake the marks over the selected fabric and keep the rash guard sleeve cut.
-	var atlas: Image = _fabric_atlas(fabric, rash)
-	_stamp(atlas, OPEN_MAT_BADGE, OPEN_MAT_CHEST if rash else OPEN_MAT_THIGH, rash)
+	## The marks over the selected fabric, baked once per team and colour.
+	var key: String = "%s|%s|%s" % [team.resource_path if team != null else "", fabric.to_html(), rash]
+	if not _baked.has(key):
+		_baked[key] = _bake(team, fabric, rash)
+	return _baked[key]
+
+
+static func _bake(team: Texture2D, fabric: Color, rash: bool) -> Texture2D:
+	var atlas: Image = Image.create_empty(ATLAS_SIZE, ATLAS_SIZE, false, Image.FORMAT_RGBA8)
+	atlas.fill(fabric)
+	_stamp(atlas, OPEN_MAT_BADGE, OPEN_MAT_CHEST if rash else OPEN_MAT_THIGH)
 	if team != null:
 		var dark_mark: bool = CareerCatalog.is_dark_logo(team.resource_path)
 		var light_fabric: bool = fabric.get_luminance() > 0.45
 		var backing: Color = Color.TRANSPARENT
 		if dark_mark != light_fabric:
 			backing = LIGHT if dark_mark else DARK
-		_stamp(atlas, team, TEAM_BACK if rash else TEAM_THIGH, rash, backing)
+		_stamp(atlas, team, TEAM_BACK if rash else TEAM_THIGH, backing)
 	atlas.generate_mipmaps()
 	return ImageTexture.create_from_image(atlas)
 
 
-static func _fabric_atlas(fabric: Color, rash: bool) -> Image:
-	var atlas: Image = Image.create_empty(ATLAS_SIZE, ATLAS_SIZE, false, Image.FORMAT_RGBA8)
-	if rash:
-		var cloth: Image = Image.create_empty(ATLAS_SIZE, ATLAS_SIZE, false, Image.FORMAT_RGBA8)
-		cloth.fill(fabric)
-		var mask: Image = SLEEVE_MASK.get_image()
-		if mask.is_compressed():
-			mask.decompress()
-		mask.convert(Image.FORMAT_RGBA8)
-		atlas.blit_rect_mask(cloth, mask, Rect2i(Vector2i.ZERO, atlas.get_size()), Vector2i.ZERO)
-	else:
-		atlas.fill(fabric)
-	return atlas
-
-
-static func _stamp(atlas: Image, logo: Texture2D, target: Rect2i, reverse_u: bool, backing: Color = Color.TRANSPARENT) -> void:
+static func _stamp(atlas: Image, logo: Texture2D, target: Rect2i, backing: Color = Color.TRANSPARENT) -> void:
 	var mark: Image = logo.get_image()
 	if mark.is_compressed():
 		mark.decompress()
@@ -66,19 +61,12 @@ static func _stamp(atlas: Image, logo: Texture2D, target: Rect2i, reverse_u: boo
 	if not bounds.has_area():
 		return
 	mark = mark.get_region(bounds)
-	# Both rash guard islands run opposite to the viewer's horizontal axis.
-	if reverse_u:
-		mark.flip_x()
 	var badge: Image = Image.create_empty(target.size.x, target.size.y, false, Image.FORMAT_RGBA8)
 	badge.fill(backing)
 	var inset: int = 10 if backing.a > 0.0 else 0
 	var available: Vector2 = Vector2(target.size - Vector2i.ONE * inset)
 	var scale_factor: float = minf(available.x / mark.get_width(), available.y / mark.get_height())
 	var fitted: Vector2i = Vector2i(Vector2(mark.get_size()) * scale_factor).max(Vector2i.ONE)
-	# The lower thigh UVs spread horizontally on the posed shorts.
-	# This atlas footprint compensates for that spread in the fighter preview.
-	if target == OPEN_MAT_THIGH:
-		fitted = target.size
 	mark.resize(fitted.x, fitted.y, Image.INTERPOLATE_LANCZOS)
 	var source: Rect2i = Rect2i(Vector2i.ZERO, fitted)
 	var center: Vector2i = (target.size - fitted) / 2
@@ -86,13 +74,4 @@ static func _stamp(atlas: Image, logo: Texture2D, target: Rect2i, reverse_u: boo
 		badge.blit_rect(mark, source, center)
 	else:
 		badge.blend_rect(mark, source, center)
-	_blend_badge(atlas, badge, target.position)
-
-
-static func _blend_badge(atlas: Image, badge: Image, origin: Vector2i) -> void:
-	var source: Rect2i = Rect2i(Vector2i.ZERO, badge.get_size())
-	if origin.x < 0:
-		atlas.blend_rect(badge, source, origin + Vector2i(BACK_GUTTER, 0))
-		atlas.blend_rect(badge, source, origin + Vector2i(ATLAS_SIZE - BACK_GUTTER, 0))
-	else:
-		atlas.blend_rect(badge, source, origin)
+	atlas.blend_rect(badge, Rect2i(Vector2i.ZERO, badge.get_size()), target.position)

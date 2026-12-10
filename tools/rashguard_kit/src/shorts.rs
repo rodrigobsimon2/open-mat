@@ -1,5 +1,4 @@
-//! Fight shorts (operator 02/12/2026: the CAF 3001 Middle trunks, mid-thigh,
-//! no compression): the `pa_s` fabric, mesh 9 of the face_NN characters.
+//! Fight shorts (mid-thigh, no compression): mesh 1 of kit_garments.glb.
 //! Same pipeline as the rash guard: a flat front | back artwork is fitted
 //! onto the template by triangles over 11 named landmarks, then baked. The
 //! template's legs are a little apart (the model's rest pose); the
@@ -12,22 +11,22 @@
 use crate::fit::{fit_mesh, parse_named, ArtPoints};
 use image::RgbImage;
 
-pub const MESH: usize = 9;
+pub const MESH: usize = 1;
 
-/// Landmarks on one half of the shorts template (face_04 `pa_s`,
+/// Landmarks on one half of the shorts template (kit_garments,
 /// `Camera::fit`); "_l" / "_r" are image sides, the back seen from behind.
 pub const LANDMARKS: [(&str, [f32; 2]); 11] = [
-    ("waist_l", [236.0, 140.0]),
-    ("waist_c", [512.0, 128.0]),
-    ("waist_r", [788.0, 140.0]),
-    ("side_l", [168.0, 417.0]),
-    ("hip_c", [512.0, 417.0]),
-    ("side_r", [855.0, 417.0]),
-    ("crotch", [512.0, 640.0]),
-    ("hem_l_out", [40.0, 778.0]),
-    ("hem_l_in", [415.0, 893.0]),
-    ("hem_r_in", [608.0, 893.0]),
-    ("hem_r_out", [983.0, 778.0]),
+    ("waist_l", [238.0, 153.0]),
+    ("waist_c", [512.0, 156.0]),
+    ("waist_r", [786.0, 153.0]),
+    ("side_l", [192.0, 405.0]),
+    ("hip_c", [512.0, 405.0]),
+    ("side_r", [832.0, 405.0]),
+    ("crotch", [512.0, 582.0]),
+    ("hem_l_out", [40.0, 757.0]),
+    ("hem_l_in", [387.0, 873.0]),
+    ("hem_r_in", [637.0, 873.0]),
+    ("hem_r_out", [984.0, 757.0]),
 ];
 
 /// Hips (four triangles round the hip centre), crotch, then each leg.
@@ -45,7 +44,7 @@ pub fn parse_points(text: &str) -> Result<ArtPoints, String> {
 }
 
 pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage) -> RgbImage {
-    fit_mesh(art, points, &LANDMARKS.map(|(_, p)| p), &TRIANGLES, template)
+    fit_mesh(art, points, [&LANDMARKS.map(|(_, p)| p); 2], &TRIANGLES, template)
 }
 
 #[cfg(test)]
