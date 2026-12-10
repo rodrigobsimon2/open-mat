@@ -327,13 +327,9 @@ func _test_title_presentation() -> void:
 		"bout starts with pre-fight Fighter Presentation (Red Corner intro) instead of immediate fight"
 	)
 	_expect(
-		launched.fighter_b.current_clip() in BoutIntro.BOW_CLIPS and launched.fighter_a.current_clip() == BoutIntro.WAIT_CLIP,
-		"Red bows to step on the mat while Blue waits in Idle (operator 09/12/2026)"
+		launched.fighter_b.current_clip() == BoutIntro.WAIT_CLIP and launched.fighter_a.current_clip() == BoutIntro.WAIT_CLIP,
+		"both fighters wait in Idle in the corner shots, not in the fighting stance (operator 09/12/2026)"
 	)
-	var bowed: FighterRig = launched.fighter_b
-	bowed.anim_player.seek(bowed.anim_player.current_animation_length, true)
-	launched.intro._physics_process(0.0)
-	_expect(bowed.current_clip() == BoutIntro.WAIT_CLIP, "the bow flows into the Idle wait")
 	launched.intro._physics_process(BoutIntro.CORNER_SECONDS + 0.1)
 	_expect(
 		(
@@ -352,15 +348,9 @@ func _test_title_presentation() -> void:
 		"pre-fight presentation shows Tale of the Tape matchup graphic and center face-off"
 	)
 	_expect(
-		launched.fighter_a.current_clip() == BoutIntro.HANDSHAKE_CLIPS[0] and launched.fighter_b.current_clip() == BoutIntro.HANDSHAKE_CLIPS[1],
-		"the fighters shake hands at centre mat"
+		launched.fighter_a.current_clip() == BoutIntro.WAIT_CLIP and launched.fighter_b.current_clip() == BoutIntro.WAIT_CLIP,
+		"the face-off is in Idle: the handshake waits for the end of the bout"
 	)
-	var grip: float = INF
-	for second: float in [1.5, 1.8, 2.1]:
-		launched.fighter_a.pose_clip_at(BoutIntro.HANDSHAKE_CLIPS[0], false, second)
-		launched.fighter_b.pose_clip_at(BoutIntro.HANDSHAKE_CLIPS[1], false, second)
-		grip = minf(grip, launched.fighter_a.get_bone_world_position("Bip R Hand").distance_to(launched.fighter_b.get_bone_world_position("Bip R Hand")))
-	_expect(grip < 0.12, "their right hands meet in the handshake (%.2f m apart)" % grip)
 	launched.intro._physics_process(BoutIntro.TAPE_SECONDS + 0.1)
 	_expect(
 		(

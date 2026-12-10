@@ -10,10 +10,19 @@ extends RefCounted
 ## The CAF garments and haircut stay on top, the rash guard and shorts pushed
 ## out where the generated skin bulges over them (garment_fit); the CAF skin,
 ## face and eyes hide.
+## Three bodies (operator 09/12/2026: "diferentes etnias"), each generated
+## from its own A-pose image and rigged by the same script: BODIES. A fighter
+## wears the one closest to his CAF record's skin tone, so the tint that
+## matches the face atlas stays small; bodies of near tone alternate by name.
 ## Example: CafCharacter.dress(rig, "fighter_blue", {"base_body": true})
 
-const GLB_PATH: String = "res://assets/caf/base/generic_body.glb"
-const REPORT_PATH: String = "res://assets/caf/base/generic_body.json"
+const DIR: String = "res://assets/caf/base/"
+const BODIES: PackedStringArray = ["generic_body", "generic_body_2", "generic_body_3"]
+const DEFAULT_BODY: String = "generic_body"
+const GLB_PATH: String = DIR + DEFAULT_BODY + ".glb"
+## Bodies whose mean skin luminance is this close to the nearest one count as
+## the same tone and alternate by the fighter's name.
+const TONE_TIE: float = 0.06
 const MESH_NAME: String = "GenericBaseBody"
 ## CAF parts the base body replaces: every skin-shaded piece and the eyes.
 const SKIN_SHADERS: PackedStringArray = ["yVFighterSkin", "yVFighterEye", "yVFighterEasy"]
@@ -33,8 +42,29 @@ const NORMAL_SCALE: float = 0.6
 static var _report_cache: Dictionary = {}
 
 
-static func available() -> bool:
-	return ResourceLoader.exists(GLB_PATH)
+static func available(body: String = DEFAULT_BODY) -> bool:
+	return ResourceLoader.exists(glb_path(body))
+
+
+static func glb_path(body: String) -> String:
+	return DIR + body + ".glb"
+
+
+static func body_for(skin: Color, seed: String) -> String:
+	## The body to wear for a CAF skin tone: the nearest in luminance, and
+	## among bodies as near (TONE_TIE) the one `seed` hashes to.
+	## Example: body_for(Color(0.25, 0.16, 0.11), "x") -> "generic_body_2"
+	var best: float = INF
+	for body: String in BODIES:
+		if available(body):
+			best = minf(best, absf(_mean_skin(body).get_luminance() - skin.get_luminance()))
+	var near: PackedStringArray = []
+	for body: String in BODIES:
+		if available(body) and absf(_mean_skin(body).get_luminance() - skin.get_luminance()) <= best + TONE_TIE:
+			near.append(body)
+	if near.is_empty():
+		return DEFAULT_BODY
+	return near[absi(hash(seed)) % near.size()]
 
 
 static func replaces(mesh_name: String, part: String) -> bool:
@@ -60,26 +90,27 @@ static func visible_slots(long_sleeves: bool, haircut: bool) -> PackedStringArra
 	return slots
 
 
-static func tint_for(skin: Color) -> Color:
+static func tint_for(skin: Color, body: String = DEFAULT_BODY) -> Color:
 	## Albedo multiplier that turns the texture's mean skin into `skin`.
-	var mean: Color = _mean_skin()
+	var mean: Color = _mean_skin(body)
 	return Color(skin.r / maxf(mean.r, 0.01), skin.g / maxf(mean.g, 0.01), skin.b / maxf(mean.b, 0.01))
 
 
 static func wear(rig: FighterRig, colors: Dictionary, long_sleeves: bool) -> MeshInstance3D:
 	## Hides the CAF skin parts on `rig` and adds the base body. Null when
 	## the body is missing.
-	if rig == null or rig.skeleton == null or not available():
+	var body_name: String = String(colors.get("base_body_id", DEFAULT_BODY))
+	if rig == null or rig.skeleton == null or not available(body_name):
 		return null
 	var haircut: bool = false
-	var cells: Dictionary = garment_fit()
+	var cells: Dictionary = garment_fit(body_name)
 	for mesh: Node in rig.skeleton.get_children():
 		if mesh is MeshInstance3D and (mesh as MeshInstance3D).mesh != null:
 			var part: String = CafCharacter.part_of((mesh as MeshInstance3D).mesh.resource_name)
 			haircut = haircut or part.begins_with("ha")
-			_adapt(mesh as MeshInstance3D, part, cells)
-	var material: StandardMaterial3D = skin_material(colors)
-	if CafCharacter.attach_extra(rig, GLB_PATH, material, false) == 0:
+			_adapt(mesh as MeshInstance3D, part, cells, body_name)
+	var material: StandardMaterial3D = skin_material(colors, body_name)
+	if CafCharacter.attach_extra(rig, glb_path(body_name), material, false) == 0:
 		return null
 	var body: MeshInstance3D = rig.skeleton.get_child(rig.skeleton.get_child_count() - 1) as MeshInstance3D
 	body.name = MESH_NAME
@@ -88,7 +119,7 @@ static func wear(rig: FighterRig, colors: Dictionary, long_sleeves: bool) -> Mes
 	return body
 
 
-static func _adapt(mesh: MeshInstance3D, part: String, cells: Dictionary) -> void:
+static func _adapt(mesh: MeshInstance3D, part: String, cells: Dictionary, body: String) -> void:
 	## One CAF part under the base body: skin hidden, garments fitted over the
 	## generated skin, haircut laid on the generated skull.
 	if replaces(mesh.mesh.resource_name, part):
@@ -96,16 +127,16 @@ static func _adapt(mesh: MeshInstance3D, part: String, cells: Dictionary) -> voi
 	elif part in GARMENT_PARTS:
 		fit_garment(mesh, cells)
 	elif part.get_slice("_", 0) in KEPT_KINDS:
-		_refit(mesh, hair_fit())
+		_refit(mesh, hair_fit(body))
 		if part == "ha":
-			_drop_below(mesh, hair_fit(), hair_floor())
+			_drop_below(mesh, hair_fit(body), hair_floor(body))
 
 
-static func hair_fit() -> Transform3D:
+static func hair_fit(body: String = DEFAULT_BODY) -> Transform3D:
 	## Rest-space transform that lays the CAF haircut on the generated skull:
 	## per-axis scale about the CAF head centre, then the shift between the
 	## head centres (tools/blender/rig_generic_body.py, "hair_fit").
-	var fit: Dictionary = _report().get("hair_fit", {})
+	var fit: Dictionary = _report(body).get("hair_fit", {})
 	if fit.is_empty():
 		return Transform3D.IDENTITY
 	var center: Vector3 = _vector(fit["center"])
@@ -121,9 +152,9 @@ static func _refit(mesh: MeshInstance3D, fit: Transform3D) -> void:
 	mesh.skin = skin
 
 
-static func hair_floor() -> float:
+static func hair_floor(body: String = DEFAULT_BODY) -> float:
 	## Rest height below which the fitted skin cap is only painted stubble.
-	return float(_report().get("hair_fit", {}).get("floor", -INF))
+	return float(_report(body).get("hair_fit", {}).get("floor", -INF))
 
 
 static func _drop_below(mesh: MeshInstance3D, fit: Transform3D, floor_y: float) -> void:
@@ -152,10 +183,10 @@ static func keep_above(points: PackedVector3Array, indices: PackedInt32Array, fi
 	return kept
 
 
-static func garment_fit() -> Dictionary:
+static func garment_fit(body: String = DEFAULT_BODY) -> Dictionary:
 	## The report's garment offsets by 1 mm cell: Vector3i -> [[rest, offset], ...].
 	var cells: Dictionary = {}
-	for row: Array in _report().get("garment_fit", []):
+	for row: Array in _report(body).get("garment_fit", []):
 		var point: Vector3 = Vector3(float(row[0]), float(row[1]), float(row[2]))
 		var cell: Vector3i = Vector3i((point * CELLS_PER_M).floor())
 		if not cells.has(cell):
@@ -199,23 +230,22 @@ static func _vector(values: Array) -> Vector3:
 	return Vector3(float(values[0]), float(values[1]), float(values[2]))
 
 
-static func skin_material(colors: Dictionary) -> StandardMaterial3D:
+static func skin_material(colors: Dictionary, body: String = DEFAULT_BODY) -> StandardMaterial3D:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
-	var report: Dictionary = _report()
-	var dir: String = REPORT_PATH.get_base_dir() + "/"
+	var report: Dictionary = _report(body)
 	if report.has("albedo"):
-		material.albedo_texture = load(dir + String(report["albedo"])) as Texture2D
+		material.albedo_texture = load(DIR + String(report["albedo"])) as Texture2D
 	if report.has("normal"):
 		material.normal_enabled = true
-		material.normal_texture = load(dir + String(report["normal"])) as Texture2D
+		material.normal_texture = load(DIR + String(report["normal"])) as Texture2D
 		material.normal_scale = NORMAL_SCALE
 	# Same tone as the CAF face atlas the haircut's cap is painted with (record
 	# skin_tone), shaded like it by the CAF skin shade ("skin_tint").
 	var tint: Color = colors.get("skin_tint", Color.WHITE)
 	if colors.get("skin") is Color:
-		material.albedo_color = tint_for(colors["skin"])
+		material.albedo_color = tint_for(colors["skin"], body)
 	elif colors.get("skin_tone") is Color:
-		material.albedo_color = tint_for(colors["skin_tone"]) * tint
+		material.albedo_color = tint_for(colors["skin_tone"], body) * tint
 	else:
 		material.albedo_color = tint
 	FighterRig.add_skin_response(material, SKIN_ROUGHNESS)
@@ -240,14 +270,15 @@ static func _slot_name(mesh: Mesh, surface: int) -> String:
 	return slot.get_slice(".", 0)
 
 
-static func _report() -> Dictionary:
-	# Parsed once: the garment offsets make the report large.
-	if _report_cache.is_empty() and FileAccess.file_exists(REPORT_PATH):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(REPORT_PATH))
-		_report_cache = parsed if parsed is Dictionary else {}
-	return _report_cache
+static func _report(body: String = DEFAULT_BODY) -> Dictionary:
+	# Parsed once per body: the garment offsets make the report large.
+	if not _report_cache.has(body):
+		var path: String = DIR + body + ".json"
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+		_report_cache[body] = parsed if parsed is Dictionary else {}
+	return _report_cache[body]
 
 
-static func _mean_skin() -> Color:
-	var rgb: Array = _report().get("skin_average", [0.6, 0.48, 0.42])
+static func _mean_skin(body: String = DEFAULT_BODY) -> Color:
+	var rgb: Array = _report(body).get("skin_average", [0.6, 0.48, 0.42])
 	return Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))

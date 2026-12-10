@@ -382,7 +382,12 @@ func _test_shared_grounding() -> void:
 		var gap: float = MatContact.pair_lift(_arena._mat_a, _arena._mat_b)
 		_expect(absf(gap) < 0.001, "%s rests on the mat at the visible skin" % state)
 		var relative_after: Vector3 = _arena.fighter_b.get_pelvis_world_position() - _arena.fighter_a.get_pelvis_world_position()
-		_expect(relative_after.distance_to(relative_before) < 0.001, "%s preserves paired height" % state)
+		if state == "NEUTRAL":
+			# Apart, each stands on his own soles: with bodies of different
+			# builds (GenericBaseBody.body_for) the pair's relative height moves.
+			_expect(absf(_arena._mat_a.lift()) < 0.001 and absf(_arena._mat_b.lift()) < 0.001, "%s puts both fighters' feet on the mat" % state)
+		else:
+			_expect(relative_after.distance_to(relative_before) < 0.001, "%s preserves paired height (%s -> %s)" % [state, relative_before, relative_after])
 		var anchor_y: float = _arena.grapple_anchor.position.y
 		_arena._clamp_fighters_above_tatame()
 		_expect(absf(_arena.grapple_anchor.position.y - anchor_y) < 0.001, "%s grounding is stable" % state)

@@ -81,6 +81,8 @@ static func dress(rig: FighterRig, character: String, colors: Dictionary = {}) -
 	# Generated generic body in place of the CAF skin (GenericBaseBody).
 	if colors.get("base_body", false):
 		colors["skin_tone"] = record_skin_tone(character)
+		if not colors.has("base_body_id"):
+			colors["base_body_id"] = GenericBaseBody.body_for(colors["skin_tone"], character)
 	if colors.get("base_body", false) and GenericBaseBody.wear(rig, colors, not _short_sleeves(colors)) != null:
 		attached += 1
 	return attached

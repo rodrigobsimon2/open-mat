@@ -117,7 +117,9 @@ static func observer_bench(parent: Node3D, center: Vector3, target: Vector2) -> 
 	bench.rotation.y = atan2(toward.x, toward.y)
 	var shell: Material = IbjjfPavilion.material(Color("#34383b"), 0.76)
 	for side: int in [-1, 1]:
-		var x: float = side * 0.36
+		# Operator 09/12/2026: the two coaches on 0.72 m centres passed
+		# through each other; CornerCoaches.MIN_SPACING_M apart.
+		var x: float = side * 0.6
 		var pan: MeshInstance3D = IbjjfPavilion.box(
 			bench,
 			"AssentoFixoEquipe%d" % side,

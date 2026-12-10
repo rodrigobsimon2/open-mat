@@ -158,6 +158,60 @@ def match_hand(armature: bpy.types.Object, side: str, tips: list[mathutils.Vecto
     return [round((nub - tip).length, 4) for nub, tip in zip(nubs(), tips)]
 
 
+## Arm length (shoulder -> fingertip) the body may differ from the reference
+## before its arm is shortened or lengthened to match.
+ARM_TOLERANCE_M = 0.015
+## The arm is resized past this distance from the shoulder along it, so the
+## shoulder and the armpit stay where they are.
+ARM_ROOT_M = 0.12
+## Farther than this from the arm's axis is not arm (the torso and the thigh).
+ARM_RADIUS_M = 0.12
+
+
+def arm_vertices(points: list[mathutils.Vector], graph: Graph, shoulder: mathutils.Vector, tip: mathutils.Vector) -> dict[int, float]:
+    ## The arm past ARM_ROOT_M: the surface reachable from the fingertip
+    ## without leaving the arm's cylinder; vertex -> distance along the arm.
+    axis = (tip - shoulder).normalized()
+    along = lambda i: (points[i] - shoulder).dot(axis)
+    radial = lambda i: ((points[i] - shoulder) - axis * along(i)).length
+    inside = {i for i in range(len(points)) if along(i) > ARM_ROOT_M and radial(i) < ARM_RADIUS_M}
+    seed = min(inside, key=lambda i: (points[i] - tip).length)
+    return {i: along(i) for i in walked(graph, [seed], inside)}
+
+
+def fit_arm_length(armature: bpy.types.Object, body: bpy.types.Object) -> dict[str, float]:
+    ## Operator 09/12/2026: the generated bodies do not share the CAF's
+    ## proportions; body 2's fingertips lay 5 cm past the fitted CAF fingers
+    ## and the original fist tore 266 edges. The skeleton stays the original
+    ## (the clips need it), so with the reference already posed like the body
+    ## (match_limbs) the arm past the shoulder is scaled along its axis until
+    ## the middle fingertip sits at the CAF middle finger's end. Returns the
+    ## scale used per side (1.0 within ARM_TOLERANCE_M).
+    points = [body.matrix_world @ v.co for v in body.data.vertices]
+    graph = surface_graph(body.data, points)
+    inverse = body.matrix_world.inverted()
+    scales: dict[str, float] = {}
+    for side in SIDES:
+        shoulder = bone_head(armature, f"Bip {side} UpperArm")
+        wrist = bone_head(armature, f"Bip {side} Hand")
+        along = (wrist - bone_head(armature, f"Bip {side} Forearm")).normalized()
+        tip = body_fingertips(points, graph, wrist, along)[2]
+        nub = bone_head(armature, finger_chains(armature, side)[2][-1])
+        body_length = (tip - shoulder).length
+        ref_length = (nub - shoulder).length
+        scales[side] = 1.0
+        if abs(body_length - ref_length) <= ARM_TOLERANCE_M:
+            continue
+        scale = (ref_length - ARM_ROOT_M) / (body_length - ARM_ROOT_M)
+        axis = (tip - shoulder).normalized()
+        for index, distance in arm_vertices(points, graph, shoulder, tip).items():
+            moved = points[index] + axis * (distance - ARM_ROOT_M) * (scale - 1.0)
+            body.data.vertices[index].co = inverse @ moved
+        scales[side] = round(scale, 4)
+    body.data.update()
+    return scales
+
+
 def match_limbs(armature: bpy.types.Object, ref_points: list[mathutils.Vector], body: bpy.types.Object) -> dict[str, list[float]]:
     ## Poses the reference like `body`; returns the fingertip distances left
     ## per side (thumb..little, metres).

@@ -155,7 +155,7 @@ func _test_sponsor_conflicts() -> void:
 	CareerSponsorship.sign(state, CareerCatalog.sponsor("red_bull"), 8000)
 	_expect(not CareerSponsorship.can_offer(state, jocko), "Red Bull holds the BEVERAGE at the same tier")
 	_expect(not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("monster")) and not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("gatorade")), "no second drink brand")
-	_expect("Shoyoroll" in CareerSponsorship.rivals(adidas) and not "Oakley" in CareerSponsorship.rivals(adidas), "rivals are the brands of the same niche")
+	_expect("Kingz" in CareerSponsorship.rivals(adidas) and not "Oakley" in CareerSponsorship.rivals(adidas), "rivals are the brands of the same niche")
 	CareerSponsorship.sign(state, CareerCatalog.sponsor("oakley"), 2500)
 	_expect(state.sponsors.size() == CareerSponsorship.MAX_DEALS and not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("acai")), "four deals at most")
 	_expect(CareerMedia.sponsor_offer(state, "acai").is_empty(), "no offer past the deal cap")

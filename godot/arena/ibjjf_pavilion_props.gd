@@ -47,7 +47,7 @@ const SIDE_BLEACHER_X: float = 26.6
 const SIDE_BLEACHER_Z: float = -5.0
 const TENT_XS: PackedFloat32Array = [8.5, 12.5, 16.5, 20.5]
 const TENT_Z: float = -18.8
-const TENT_LOGOS: PackedStringArray = ["shoyoroll", "braus", "kingz", "tatami"]
+const TENT_LOGOS: PackedStringArray = ["albino_and_preto", "braus", "kingz", "tatami"]
 const SPONSOR_DIR: String = "res://assets/career/sponsors/"
 const BLACK: Color = Color("#141518")
 

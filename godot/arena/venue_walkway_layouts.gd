@@ -8,6 +8,67 @@ extends RefCounted
 
 ## Lanes are wide enough for one athlete and an official beside him.
 const LANE_M: float = 1.2
+## ADCC combat area: 8 x 8 m.
+const ADCC_COMBAT_HALF_M: float = 4.0
+
+
+## Between the two ADCC mat columns: the lane, and how far it widens toward
+## the active column's combat edge to get around a corner chair.
+const ADCC_LANE_X: Vector2 = Vector2(5.15, 6.05)
+const ADCC_DETOUR_X: float = 4.1
+const ADCC_DETOUR_REACH_M: float = 1.0
+const MIN_PASS_M: float = 0.3
+
+
+static func _adcc_column_edge(way: VenueWalkway) -> void:
+	## Lane from the mat in play to the podium between the two columns (the
+	## combat areas end at x 4.0 and 7.2). The corner chairs of both columns
+	## (AdccHallProps, diagonal corners) stand in it, so it is cut in z
+	## strips around them; near a chair it widens to 10 cm off the combat
+	## edge so the walk can go round.
+	var chairs: Array[Rect2] = _adcc_lane_chairs()
+	var cuts: Array[float] = [0.0, 36.2]
+	for chair: Rect2 in chairs:
+		cuts.append_array([chair.position.y, chair.end.y, chair.position.y - ADCC_DETOUR_REACH_M, chair.end.y + ADCC_DETOUR_REACH_M])
+	cuts = cuts.filter(func(z: float) -> bool: return z >= 0.0 and z <= 36.2)
+	cuts.sort()
+	for index: int in range(cuts.size() - 1):
+		var strip: Vector2 = Vector2(cuts[index], cuts[index + 1])
+		if strip.y - strip.x < 0.01:
+			continue
+		for span: Vector2 in _free_spans(strip, chairs):
+			way.add_area("column_edge_%d_%.1f" % [index, span.x], Vector2(span.x, strip.x), Vector2(span.y, strip.y))
+
+
+static func _adcc_lane_chairs() -> Array[Rect2]:
+	var chairs: Array[Rect2] = []
+	var half: Vector2 = Vector2.ONE * AdccHallProps.CHAIR_HALF_M
+	for center: Vector2 in AdccArenaVenue.centers():
+		for side: float in [-1.0, 1.0]:
+			var chair: Vector2 = center - AdccArenaVenue.ACTIVE_CENTER + AdccHallProps.CHAIR_OFFSET * side
+			if chair.x + half.x > ADCC_DETOUR_X and chair.x - half.x < ADCC_LANE_X.y:
+				chairs.append(Rect2(chair - half, half * 2.0))
+	return chairs
+
+
+static func _free_spans(strip: Vector2, chairs: Array[Rect2]) -> Array[Vector2]:
+	## x spans of the lane free of chairs over the z strip.
+	var near: bool = false
+	var blocked: Array[Vector2] = []
+	for chair: Rect2 in chairs:
+		near = near or (strip.y > chair.position.y - ADCC_DETOUR_REACH_M and strip.x < chair.end.y + ADCC_DETOUR_REACH_M)
+		if strip.y > chair.position.y and strip.x < chair.end.y:
+			blocked.append(Vector2(chair.position.x, chair.end.x))
+	blocked.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var spans: Array[Vector2] = []
+	var from: float = ADCC_DETOUR_X if near else ADCC_LANE_X.x
+	for block: Vector2 in blocked:
+		if block.x - from >= MIN_PASS_M:
+			spans.append(Vector2(from, block.x))
+		from = maxf(from, block.y)
+	if ADCC_LANE_X.y - from >= MIN_PASS_M:
+		spans.append(Vector2(from, ADCC_LANE_X.y))
+	return spans
 
 
 static func ibjjf() -> VenueWalkway:
@@ -19,12 +80,13 @@ static func ibjjf() -> VenueWalkway:
 	var warmup_x: float = IbjjfPavilionProps.WARMUP_GAP_X
 	way.add_area(VenueWalkway.WARMUP, Vector2(14.2, 6.5), Vector2(25.0, 10.0))
 	way.add_area("warmup_gap", Vector2(warmup_x - 0.8, 3.2), Vector2(warmup_x + 0.8, 6.6))
-	# The safety band of the front mats: the technical seats sit on the
-	# block edge (z 4.5-5.0) at every mat corner.
-	way.add_area("front_band", Vector2(-22.0, 3.2), Vector2(warmup_x + 0.8, 4.3))
+	# The safety band of the front mats, outside their combat areas (z 3.5):
+	# the technical seats sit on the block edge (z 4.5-5.0) at every corner.
+	way.add_area("front_band", Vector2(-22.0, IbjjfPavilion.COMBAT_HALF_M + 0.1), Vector2(warmup_x + 0.8, 4.3))
 	way.add_area(VenueWalkway.MAT, Vector2(-4.2, -4.2), Vector2(4.2, 4.2))
 	var podium: Vector3 = IbjjfHallSignage.PODIUM_SPOT
 	way.add_area(VenueWalkway.PODIUM, Vector2(podium.x - 2.5, 3.2), Vector2(podium.x + 2.5, 6.8))
+	way.block_mats(IbjjfMatDetails.mat_centers(), IbjjfPavilion.COMBAT_HALF_M)
 	way.warmup_start = Vector2(21.0, 8.4)
 	way.warmup_facing = Vector2(-1, -0.4).normalized()
 	way.podium_mark = Vector2(podium.x, podium.z - AwardsPodium.SIZE.z * 0.5 - 0.7)
@@ -47,6 +109,7 @@ static func ufc_opens() -> VenueWalkway:
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area("podium_side", Vector2(-4.4, front + 0.5), Vector2(-3.1, 12.8))
 	way.add_area(VenueWalkway.PODIUM, Vector2(-3.2, 11.2), Vector2(2.6, 12.8))
+	way.block_mats(UfcOpensVenue.centers(), UfcOpensVenue.OCTAGON_APOTHEM_M)
 	way.warmup_start = Vector2(-20.0, 13.0)
 	way.warmup_facing = Vector2(1, -0.3).normalized()
 	way.podium_mark = Vector2(0.0, 10.5 + AwardsPodium.SIZE.z * 0.5 + 0.7)
@@ -63,9 +126,14 @@ static func adcc() -> VenueWalkway:
 	way.add_area(VenueWalkway.WARMUP, Vector2(6.5, 36.0), Vector2(15.5, 40.0))
 	# Clear of the corner chair of the last row (backrest to z 35.7).
 	way.add_area("bottom_lane", Vector2(-2.6, 35.8), Vector2(15.5, 36.8))
-	way.add_area("column_edge", Vector2(3.4, 0.0), Vector2(4.5, 36.2))
+	_adcc_column_edge(way)
+	way.add_area("mat_entry", Vector2(4.0, -0.6), Vector2(6.05, 0.6))
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area(VenueWalkway.PODIUM, Vector2(-2.6, 35.2), Vector2(2.6, 36.8))
+	var others: Array[Vector2] = []
+	for center: Vector2 in AdccArenaVenue.centers():
+		others.append(center - AdccArenaVenue.ACTIVE_CENTER)
+	way.block_mats(others, ADCC_COMBAT_HALF_M)
 	way.warmup_start = Vector2(12.5, 38.2)
 	way.warmup_facing = Vector2(-1, -0.2).normalized()
 	var podium_z: float = AdccHallProps.PODIUM_SPOT.z - AdccArenaVenue.ACTIVE_CENTER.y
@@ -98,6 +166,10 @@ static func adcc_worlds(active: int) -> VenueWalkway:
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area("runway_exit", at.call(1.2, -28.2), at.call(4.0, -26.8))
 	way.add_area(VenueWalkway.PODIUM, at.call(3.5, -27.6), at.call(8.5, -25.3))
+	var mats: Array[Vector2] = []
+	for number: int in range(1, 4):
+		mats.append(at.call(0.0, (number - 2) * AdccWorldsVenue.PITCH))
+	way.block_mats(mats, ADCC_COMBAT_HALF_M)
 	way.warmup_start = at.call(0.0, -42.0)
 	way.warmup_facing = Vector2(0, 1)
 	way.podium_mark = at.call(6.0, -24.5 - AwardsPodium.SIZE.z * 0.5 - 0.7)

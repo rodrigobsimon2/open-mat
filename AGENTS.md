@@ -122,11 +122,14 @@ Exporte FBX com texturas embutidas e converta com um script de
 nascem de uma imagem de corpo inteiro em pose A (braços a 45°, fundo
 cinza liso, luz uniforme, fotorrealista, sem logo). O operador gera essas
 imagens a partir de prompts com um bloco de regras comum e salva em
-`Downloads\poses-a\`. O MCP do Tripo não gera imagem por texto, mas faz as
-outras vistas (`tripo_generate_multiview_images`) e o modelo
-(`multiview_to_model`). A torcida continua sendo a do original. Os
-coaches usam o rig `mixamo` do Tripo e tocam as animações de
-`Downloads\mixamo`. Lutador e árbitro continuam no esqueleto do CAF.
+`Downloads\poses-a\`. Cada imagem vira modelo direto por
+`tripo_image_to_model` (HD, PBR, 50 mil faces), exportado em FBX com
+textura embutida para `inputs/human_models/<nome>.fbx`. A torcida
+continua sendo a do original. Lutadores, árbitros e coaches usam o
+esqueleto do CAF. O corpo de lutador passa por
+`tools/blender/rig_generic_body.py`. Árbitros e coaches, que estão vestidos,
+passam por `tools/blender/rig_referee.py`. Os coaches tocam os clipes de
+`inputs/mixamo` convertidos (`MixamoMotion`).
 
 **MCP do Godot.** Use `godot/` como diretório do projeto. Prefira
 `get_godot_version`, `get_project_info` e `get_uid` para conferir versão,
@@ -537,8 +540,26 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   em repouso, em luta e com kits de manga longa e curta. **Padrão de
   todo lutador** (operador, 08/12/2026): `FighterRig.setup` e
   `CafProfile.appearance` ligam `base_body`; o corpo do CAF fica só no juiz,
-  nos corners e na torcida. O rosto é o da cabeça gerada em todos: do
-  personagem do CAF ficam cabelo, barba e tom de pele.
+  na torcida. O rosto é o da cabeça gerada em todos: do
+  personagem do CAF ficam cabelo, barba e tom de pele. **Três corpos**
+  (operador, 09/12/2026: "diferentes etnias"): `generic_body` (branco),
+  `generic_body_2` (negro) e `generic_body_3` (asiático), de
+  `inputs/human_models/fighter_base{,_2,_3}.fbx`. `GenericBaseBody.body_for`
+  escolhe o corpo cuja pele média está mais perto do tom de pele do
+  personagem. Empates até 0,06 de luminância são decididos pelo nome do
+  personagem; `base_body_id` nas cores força um corpo. O gerador agora:
+  vira o corpo para a frente da referência (`face_like_reference`; o
+  primeiro veio deitado 90° e 90% dos vértices eram interpolados); estica
+  ou encurta o braço ao longo do eixo até a ponta do dedo médio cair na do
+  CAF (`pose_match.fit_arm_length`, 0,92–0,98); refaz os pesos da mão pela
+  geometria (`hand_weights.py`: dedo mais próximo com mistura de 6 mm,
+  rampas de 12 mm nas juntas e 20 mm nos nós dos dedos); e suaviza os
+  pesos na axila, onde braço e tronco dividem a pele. Copiar os pesos da
+  mão do CAF rasgava o punho fechado: de 26 a 232 arestas acima de 3×,
+  agora nenhuma acima de 4× e no máximo 6 acima de 3×. Nos clipes de chão,
+  restam de 0 a 6 arestas de 3 mm na axila entre 4,5× e 6×.
+  `run_caf_tests.gd` confere os três corpos. Conferido só por captura
+  offscreen no Linux.
 
 ### Kits de rash guard e short
 
@@ -654,42 +675,63 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Tripo (`tools/blender/tripo_prop_glb.py`, fontes FBX em
   `inputs/arena_models/warmup-*`): tatames de aquecimento, bancos com
   bolsas, mesa de hidratação, pedestais e uma luz. Bancos e mesa bloqueiam
-  o piso (`VenueWalkway.blocked`). A caminhada usa o Walking do Mixamo
+  o piso (`VenueWalkway.blocked`). A área de combate dos outros tatames
+  nunca é caminhável (`VenueWalkway.fight_areas`, operador, 09/12/2026:
+  "to conseguindo entrar em alguns tatames que estão havendo lutas"): na
+  IBJJF o corredor da frente passava 30 cm dentro dos quadrados da fileira
+  da frente, e no ADCC o corredor corria pela borda dos tatames da coluna.
+  Agora ele passa entre as duas colunas. As cadeiras de corner ficam nos
+  cantos em diagonal e entram nesse corredor, que é cortado em faixas em
+  volta delas (`_adcc_column_edge`). Perto de uma cadeira, ele se abre até
+  10 cm da área de combate para contorná-la. A caminhada usa o Walking do Mixamo
   (`MixamoMotion`), convertido para o esqueleto do CAF por
   `godot/tools/build_mixamo_motion.gd` a partir de `inputs/mixamo`. A
   conversão casa a rotação de cada osso a partir do repouso e alinha o
-  T-pose do Mixamo ao repouso do CAF. Os clipes in place guardam a
+  T-pose do Mixamo ao repouso do CAF. Pelve, espinhas, pescoço e cabeça
+  copiam só o movimento a partir do repouso (operador, 09/12/2026: "bonecos
+  infláveis"). No repouso do Mixamo, o pescoço e a cabeça já pendem ~16° à
+  frente, e copiar a direção do osso deixava a cabeça 30° caída no Idle,
+  contra 13,5° na fonte. Os clipes in place guardam a
   velocidade medida pelo pé (1,57 m/s). Regressão em
   `run_venue_walkway_tests.gd`: áreas livres de props entre 6 cm e 2 m,
   aquecimento ligado ao tatame e ao pódio sem degrau acima de 30 cm, e a
-  caminhada pelo controle. Conferido só por captura offscreen no Linux.
+  caminhada pelo controle, sem pisar em outro tatame. Conferido só por
+  captura offscreen no Linux.
 - **Clipes do Mixamo no tatame e na espera** (operador, 09/12/2026: "hoje
-  só temos os fighting idles"). Na apresentação, cada lutador faz uma
-  reverência (Quick Formal Bow ou Quick Informal Bow) no plano do canto,
-  para entrar no tatame, e depois espera no Idle. No Tale of the Tape, os
-  dois apertam as mãos no centro (Shaking Hands 1 e 2, a 1,3 m um do outro;
-  as mãos direitas se encontram entre 1,5 e 2,1 s). Depois da comemoração,
-  o vencedor espera no Happy Idle e o outro no Idle (`PostBoutClips.settle`).
-  Às vezes o derrotado senta no tatame (`PostBoutRest`: 40%, 25% de cada
-  lado no empate). O Standing Up tocado de trás para a frente a partir de
-  4 s faz ele sentar. Ele fica no Male Sitting Pose por 3–6 s e levanta com
-  o Standing Up. No pódio, os medalhistas esperam no Idle e o campeão passa
-  da comemoração para o Happy Idle. Os clipes do Mixamo fixam o osso
-  `null` no repouso, porque nos clipes em dupla ele põe o vermelho a 1 m e
-  virado.
+  só temos os fighting idles"; revisão do mesmo dia: "o bow pode ser
+  antes de entrar no tatame", "só ao final da luta eles se cumprimentam",
+  o perdedor não senta). Na caminhada, o atleta para na borda do tatame e
+  faz uma reverência (Quick Formal Bow ou Quick Informal Bow,
+  `VenueStroll.bow_area`). Nos planos de canto e no Tale of the Tape, os
+  dois esperam no Idle. No fim da luta, os dois se encontram no meio e
+  apertam as mãos (`PostBoutHandshake`: Shaking Hands 1 e 2, a 1,31 m um
+  do outro; as mãos direitas se encontram entre 1,5 e 2,1 s). Depois o
+  vencedor espera no Happy Idle e o outro no Idle (`PostBoutClips.settle`),
+  de pé. No pódio, os medalhistas esperam no Idle e o campeão passa da
+  comemoração para o Happy Idle. Os clipes do Mixamo fixam o osso `null` no
+  repouso, porque nos clipes em dupla ele põe o vermelho a 1 m e virado.
 - **Coaches nas cadeiras** (operador, 09/12/2026: modelos da torcida
   torcendo nas cadeiras de corner "tá estranho"). `CornerCoaches` senta
   coaches nas seis cadeiras de técnico mais próximas da luta
   (`AssentoFixoCorner`, `AssentoFixoTecnico`, `AssentoFixoEquipe`), e a
-  `Crowd` deixa essas cadeiras de lado. Os coaches ficam sentados (um quadro calmo do
+  `Crowd` deixa essas cadeiras de lado. Cadeiras vizinhas ficam a pelo
+  menos 1,1 m (`MIN_SPACING_M`; o banco de equipe dos Opens tinha 0,72 m e
+  os coaches se atravessavam). Os coaches ficam sentados (um quadro calmo do
   Sitting Angry do Mixamo), gritam de vez em quando (Sitting Yell,
   Sitting Angry) e, no fim, os do vencedor levantam para o Happy Idle.
   Male Sitting Pose e Standing Up ficaram de fora porque são no chão, não
-  na cadeira.
-  Enquanto as imagens em pose A não chegam, o modelo é o cornerman do CAF
-  de `CornerTeam` na camisa do canto. Regressão em
-  `run_corner_coaches_tests.gd`.
-- **Árbitros por evento:** os quatro modelos genéricos gerados no Tripo usam
+  na cadeira. A escolha pula cadeiras a menos de 1,1 m de uma já ocupada
+  (na IBJJF, os assentos técnicos vizinhos ficam a 0,5 m). Os seis
+  coaches são os modelos do Tripo (`assets/venues/tripo/coaches/coach_1`
+  a `coach_6`, uma mulher, um negro e um asiático), de
+  `inputs/human_models/coach_*.fbx` riggados por `rig_referee.py`. Sem o
+  GLB, entra o cornerman do CAF de `CornerTeam` na camisa do canto.
+  Regressão em `run_corner_coaches_tests.gd`.
+- **Árbitros por evento:** seis modelos gerados no Tripo a partir das
+  imagens em pose A (09/12/2026): `ibjjf`, `ibjjf-2` e `ibjjf-3` de terno
+  (um sorteado por luta, `Referee.tripo_model`), `adcc`, `ufc-bjj-1` (UFC
+  BJJ) e `ufc-bjj-2` (UFC BJJ Opens). As fontes estão em
+  `inputs/human_models/referee_*.fbx`, e todos usam
   `tools/blender/rig_referee.py` para receber os pesos do CAF. A correção de
   eixo usa a matriz do objeto importado, que está em modo quaternion. O
   gerador solda as costuras coincidentes, prende os controles faciais à

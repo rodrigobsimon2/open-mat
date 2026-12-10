@@ -86,7 +86,7 @@ static func store_perk(signed: Dictionary) -> String:
 
 
 static func exclusive_text(entry: Dictionary) -> String:
-	## "EXCLUSIVE KIT: NO SHOYOROLL, KINGZ, ..." (the rival brands, by niche).
+	## "EXCLUSIVE KIT: NO KINGZ, TATAMI FIGHTWEAR, ..." (the rival brands, by niche).
 	var rivals: PackedStringArray = CareerSponsorship.rivals(entry)
 	var niche: String = " / ".join(CareerSponsorship.niches(entry))
 	if rivals.is_empty():

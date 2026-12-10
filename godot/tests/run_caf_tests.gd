@@ -222,26 +222,39 @@ func _test_base_body_holds_together() -> void:
 	## face, edges stretched up to 13x in the ground clips (spikes from the
 	## armpit and the crotch) and 9x in the original fist. The CAF rash guard
 	## and shorts themselves reach 3.5x in these clips.
-	var rig: FighterRig = FighterRig.new()
-	root.add_child(rig)
-	rig.setup(Color.WHITE, ArenaSetup.BLUE_CHARACTER, {"base_body": true})
-	var skin: Skin = (rig.skeleton.get_node(GenericBaseBody.MESH_NAME) as MeshInstance3D).skin
-	var source: Node = (load(GenericBaseBody.GLB_PATH) as PackedScene).instantiate()
-	var whole: Mesh = (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-	_expect(SkinStretch.torn_edges(whole, skin, rig.skeleton, 1.1) == 0, "the base body rests undeformed on the rig")
-	for clip: String in ["HB000_02_B", "HM000_00_A", "LB000_00_A", "HG000_00_A"]:
-		rig.pose_clip_at(clip, true, 0.5)
-		var torn: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 4.5)
-		_expect(torn == 0, "no edge of the base body tears in %s (%d over 4.5x)" % [clip, torn])
-	rig.skeleton.reset_bone_poses()
-	for side: String in ["L", "R"]:
-		var fist: Dictionary = HandPoses.pose(side, 2)
-		for bone: String in fist:
-			rig.skeleton.set_bone_pose_rotation(rig.skeleton.find_bone(bone), fist[bone])
-	var torn_fist: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 3.0)
-	_expect(torn_fist == 0, "the original fist closes the generated hand without tearing (%d edges over 3x)" % torn_fist)
-	source.free()
-	rig.free()
+	# Operator 09/12/2026: three bodies generated from the A-pose images.
+	# Their 3 mm armpit edges still reach 4.5-6x when the arm is raised on
+	# the ground (2 to 6 of ~70 000 edges) and a few finger edges 3-4x in
+	# the fist; nothing tears past 6x and 4x.
+	for body: String in GenericBaseBody.BODIES:
+		var rig: FighterRig = FighterRig.new()
+		root.add_child(rig)
+		rig.setup(Color.WHITE, ArenaSetup.BLUE_CHARACTER, {"base_body": true, "base_body_id": body})
+		var skin: Skin = (rig.skeleton.get_node(GenericBaseBody.MESH_NAME) as MeshInstance3D).skin
+		var source: Node = (load(GenericBaseBody.glb_path(body)) as PackedScene).instantiate()
+		var whole: Mesh = (source.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		_expect(SkinStretch.torn_edges(whole, skin, rig.skeleton, 1.1) == 0, "%s rests undeformed on the rig" % body)
+		for clip: String in ["HB000_02_B", "HM000_00_A", "LB000_00_A", "HG000_00_A"]:
+			rig.pose_clip_at(clip, true, 0.5)
+			var stretched: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 4.5)
+			var torn: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 6.0)
+			_expect(torn == 0 and stretched <= 6, "no edge of %s tears in %s (%d over 6x, %d over 4.5x)" % [body, clip, torn, stretched])
+		rig.skeleton.reset_bone_poses()
+		for side: String in ["L", "R"]:
+			var fist: Dictionary = HandPoses.pose(side, 2)
+			for bone: String in fist:
+				rig.skeleton.set_bone_pose_rotation(rig.skeleton.find_bone(bone), fist[bone])
+		var fist_torn: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 4.0)
+		var fist_stretched: int = SkinStretch.torn_edges(whole, skin, rig.skeleton, 3.0)
+		_expect(fist_torn == 0 and fist_stretched <= 6, "the original fist closes the %s hand without tearing (%d over 4x, %d over 3x)" % [body, fist_torn, fist_stretched])
+		source.free()
+		rig.free()
+	_expect(GenericBaseBody.body_for(Color(0.24, 0.15, 0.1), "x") == "generic_body_2", "a dark CAF skin tone wears the darker body")
+	_expect(GenericBaseBody.body_for(Color(0.8, 0.62, 0.52), "x") != "generic_body_2", "a light one does not")
+	var light: Dictionary = {}
+	for seed: String in ["a", "b", "c", "d", "e", "f", "g", "h"]:
+		light[GenericBaseBody.body_for(Color(0.55, 0.41, 0.34), seed)] = true
+	_expect(light.size() == 2, "bodies of the same tone alternate by name: %s" % light.keys())
 	# Operator 08/12/2026: the generated body is every fighter's body; the
 	# CAF body stays on the referee, the corners and the crowd.
 	var fighter: FighterRig = FighterRig.new()

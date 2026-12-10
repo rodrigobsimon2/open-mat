@@ -18,6 +18,10 @@ const PODIUM: String = "podium"
 var areas: Dictionary = {}
 ## Furniture inside the areas (WarmupArea.footprints): not walkable.
 var blocked: Array[Rect2] = []
+## Combat areas of the other mats (operator 09/12/2026: "to conseguindo entrar
+## em alguns tatames que estão havendo lutas"): never walkable, whatever the
+## areas say.
+var fight_areas: Array[Rect2] = []
 ## [Rect2, y at rect.position.y, y at rect.end.y] (a flat level repeats y).
 var levels: Array[Array] = []
 var floor_height: float = -0.05
@@ -57,7 +61,19 @@ func add_level(from: Vector2, to: Vector2, y_near: float, y_far: float = NAN) ->
 	levels.append([rect, y_near, y_near if is_nan(y_far) else y_far])
 
 
+func block_mats(centers: Array[Vector2], half: float) -> void:
+	## Fences the combat square of each mat centred at `centers` except the
+	## one in play (the origin).
+	## Example: block_mats([Vector2(10, 0)], 3.5) -> fight_areas [Rect2(6.5, -3.5, 7, 7)]
+	for center: Vector2 in centers:
+		if center.length() > 0.5:
+			fight_areas.append(Rect2(center - Vector2(half, half), Vector2(half, half) * 2.0))
+
+
 func contains(point: Vector2) -> bool:
+	for rect: Rect2 in fight_areas:
+		if rect.has_point(point):
+			return false
 	for rect: Rect2 in blocked:
 		if rect.has_point(point):
 			return false

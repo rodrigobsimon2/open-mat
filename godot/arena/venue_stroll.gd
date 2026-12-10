@@ -5,7 +5,9 @@ extends Node3D
 ## A rig of his own walks the Mixamo cycle retargeted to the CAF skeleton
 ## (MixamoMotion, inputs/mixamo); the walkway keeps him inside its areas and
 ## gives the floor height. A ring marks where to go; ✕ inside it emits
-## `arrived`, ○ anywhere emits `skipped`. RS turns the follow camera.
+## `arrived`, ○ anywhere emits `skipped`. RS turns the follow camera. With a
+## `bow_area` he stops and bows once at its edge before stepping in (operator,
+## 09/12/2026: "o bow pode ser antes de entrar no tatame").
 ## Example:
 ##   var stroll: VenueStroll = VenueStroll.create(arena, rig, way, way.warmup_start,
 ##       way.warmup_facing, Vector2.ZERO, "✕  STEP ON THE MAT")
@@ -16,6 +18,7 @@ signal skipped
 
 const WALK_CLIP: String = "MX_WALK"
 const IDLE_CLIP: String = "MX_IDLE"
+const BOW_CLIPS: PackedStringArray = ["MX_BOW_FORMAL", "MX_BOW_INFORMAL"]
 const DEADZONE: float = 0.2
 const TURN_RAD_PER_SEC: float = 9.0
 const MARK_RADIUS_M: float = 0.9
@@ -39,6 +42,10 @@ const BEAM_ALPHA: float = 0.08
 const BEAM_FADE_M: Vector2 = Vector2(1.5, 5.0)
 var _prompt: RichTextLabel
 var _done: bool = false
+## The mat: he bows once before stepping onto it (empty: no bow).
+var bow_area: Rect2 = Rect2()
+var bowed: bool = false
+var bowing: bool = false
 
 
 static func create(
@@ -101,7 +108,21 @@ func walk(stick: Vector2, delta: float) -> void:
 	var yaw: float = rotate_toward(rig.global_rotation.y, wanted_yaw, TURN_RAD_PER_SEC * delta)
 	rig.global_rotation = Vector3(0, yaw, 0)
 	var speed: float = _walk_speed * lerpf(0.6, 1.0, strength)
-	_set_ground(way.step(ground_point(), ground_point() + direction * speed * delta))
+	var next: Vector2 = way.step(ground_point(), ground_point() + direction * speed * delta)
+	if _bows_at(next):
+		return
+	_set_ground(next)
+
+
+func _bows_at(next: Vector2) -> bool:
+	## The first step onto the mat becomes a bow at its edge.
+	if bowed or not bow_area.has_area() or bow_area.has_point(ground_point()) or not bow_area.has_point(next):
+		return false
+	bowed = true
+	bowing = true
+	rig.anim_player.speed_scale = 1.0
+	rig.play_clip(BOW_CLIPS[randi() % BOW_CLIPS.size()], false, 0.25)
+	return true
 
 
 func _set_ground(at: Vector2) -> void:
@@ -113,7 +134,10 @@ func _set_ground(at: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	if _done:
 		return
-	walk(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), delta)
+	if bowing:
+		bowing = rig.current_position() < rig.anim_player.current_animation_length - 0.05
+	else:
+		walk(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), delta)
 	var look: Vector2 = PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
 	if absf(look.x) > DEADZONE:
 		camera_yaw -= look.x * CAMERA_TURN_RAD_PER_SEC * delta

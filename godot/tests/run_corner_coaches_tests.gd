@@ -12,7 +12,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	for id: String in ["ibjjf_open", "adcc_worlds"]:
+	for id: String in ["ibjjf_open", "ufc_bjj_opens", "adcc_open", "adcc_worlds"]:
 		await _test_venue(id)
 	print("Godot corner coaches tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -42,10 +42,18 @@ func _test_venue(id: String) -> void:
 		var coach: CornerCoaches.Coach = node.coaches[index]
 		var pelvis: Vector3 = coach.rig.get_pelvis_world_position()
 		var seat: Vector3 = seats[index].global_position
+		var meshes: Array[Node] = coach.rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false)
+		_expect(ResourceLoader.exists(CornerCoaches.model_path(CornerCoaches.MODELS[index])) and meshes.size() >= 1 and not meshes.any(func(m: Node) -> bool: return String(m.name).begins_with("rg") or String(m.name).contains("skin")), "%s coach %d wears the generated coach model" % [id, index])
 		_expect(coach.rig.current_clip() == CornerCoaches.SIT_CLIP, "%s coach %d sits" % [id, index])
 		_expect(Vector2(pelvis.x - seat.x, pelvis.z - seat.z).length() < 0.15 and absf(pelvis.y - seat.y - 0.15) < 0.1, "%s coach %d sits on his chair (pelvis %s, seat %s)" % [id, index, pelvis, seat])
 		_expect(_feet_above(coach.rig, seat.y - 0.6), "%s coach %d keeps his feet on the floor, not under it" % [id, index])
 		blues += 1 if coach.blue else 0
+	# Operator 09/12/2026: "os coaches estão se atravessando".
+	var closest: float = INF
+	for i: int in range(node.coaches.size()):
+		for j: int in range(i + 1, node.coaches.size()):
+			closest = minf(closest, node.coaches[i].rig.get_pelvis_world_position().distance_to(node.coaches[j].rig.get_pelvis_world_position()))
+	_expect(closest >= CornerCoaches.MIN_SPACING_M, "%s coaches sit apart (closest %.2f m)" % [id, closest])
 	_expect(blues > 0 and blues < node.coaches.size(), "%s both corners have coaches (%d blue of %d)" % [id, blues, node.coaches.size()])
 	_expect(_fans_on(arena, seats) == 0, "%s no crowd fan sits in a coach chair" % id)
 	node._physics_process(CornerCoaches.SHOUT_EVERY_SEC.y + 0.1)

@@ -27,14 +27,12 @@ const CLIPS: Dictionary = {
 	"MX_SIT": ["Sitting Angry.fbx", true, false, 0.5],
 	"MX_SIT_YELL": ["Sitting Yell.fbx", false, false],
 	"MX_SIT_ANGRY": ["Sitting Angry.fbx", false, false],
-	# On the mat (operator 09/12/2026): bows to step on the mat, the handshake
-	# before the bout, and sometimes, after it, sitting on the mat and getting up.
+	# On the mat (operator 09/12/2026): the bow before stepping on the mat and
+	# the handshake at the end of the bout.
 	"MX_BOW_FORMAL": ["Quick Formal Bow.fbx", false, false],
 	"MX_BOW_INFORMAL": ["Quick Informal Bow.fbx", false, false],
 	"MX_SHAKE_HANDS_1": ["Shaking Hands 1.fbx", false, false],
 	"MX_SHAKE_HANDS_2": ["Shaking Hands 2.fbx", false, false],
-	"MX_FLOOR_SIT": ["Male Sitting Pose.fbx", true, false],
-	"MX_STAND_UP": ["Standing Up.fbx", false, false],
 }
 const FPS: float = 30.0
 const SIDES: Dictionary = {"Left": "L", "Right": "R"}
@@ -157,15 +155,34 @@ func _pairs(mix: Skeleton3D, caf: Skeleton3D) -> Dictionary:
 	return pairs
 
 
+## Upright in both rests (Mixamo T-pose, CAF rest): these copy the motion
+## from rest, not the bone direction. Operator 09/12/2026 ("bonecos
+## infláveis" walking and waiting): Mixamo's neck -> head and head -> skull
+## top already lean ~16 degrees forward at rest while the CAF's are
+## vertical, so copying their direction dropped the head 30 degrees in the
+## Idle (13.5 in the source) and slumped the shoulders.
+const AXIAL: PackedStringArray = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"]
+
+
 ## A per CAF bone: the rotation taking the Mixamo rest frame onto the CAF one.
 func _alignments(mix: Skeleton3D, caf: Skeleton3D, pairs: Dictionary) -> Dictionary:
 	var align: Dictionary = {}
 	for c: int in pairs:
 		var m: int = pairs[c]
+		if _axial(mix.get_bone_name(m)):
+			align[c] = Basis()
+			continue
 		var mix_frame: Array[Vector3] = _rest_frame(mix, m)
 		var caf_frame: Array[Vector3] = _rest_frame(caf, c)
 		align[c] = _frame_rotation(mix_frame, caf_frame)
 	return align
+
+
+static func _axial(mix_name: String) -> bool:
+	for suffix: String in AXIAL:
+		if mix_name.ends_with(":" + suffix) or mix_name.ends_with("_" + suffix) or mix_name == suffix:
+			return true
+	return false
 
 
 ## [direction to the first mapped child, side axis or ZERO] in skeleton space.

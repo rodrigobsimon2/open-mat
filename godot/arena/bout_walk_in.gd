@@ -20,6 +20,7 @@ static func start(arena: GrapplingArena, corner: Vector2, done: Callable) -> Ven
 	var stroll: VenueStroll = VenueStroll.create(
 		arena, walker, way, way.warmup_start, way.warmup_facing, corner, "✕  STEP ON THE MAT"
 	)
+	stroll.bow_area = way.areas.get(VenueWalkway.MAT, Rect2()) as Rect2
 	arena.fighter_a.hide()
 	var finish: Callable = func() -> void:
 		arena.fighter_a.show()

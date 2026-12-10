@@ -28,7 +28,7 @@ func _expect(condition: bool, message: String) -> void:
 
 
 func _test_referee_asset_axes() -> void:
-	for variant: String in ["adcc", "ibjjf", "ufc-bjj-1", "ufc-bjj-2"]:
+	for variant: String in Referee.TRIPO_MODELS:
 		var path: String = TripoVenueModel.ROOT + "referees/" + variant + ".glb"
 		var asset: Node = (load(path) as PackedScene).instantiate()
 		var visible: MeshInstance3D = asset.find_children("*", "MeshInstance3D", true, false)[0]
@@ -41,7 +41,7 @@ func _test_referee_asset_facing() -> void:
 	# Regression (09/12/2026): every official was rigged facing backwards on the
 	# CAF skeleton (face over the nape, joints bending the wrong way), and the
 	# chin followed the spine. The shoe sits on the toe; the face rides the head.
-	for variant: String in ["adcc", "ibjjf", "ufc-bjj-1", "ufc-bjj-2"]:
+	for variant: String in Referee.TRIPO_MODELS:
 		var asset: Node = (load(TripoVenueModel.ROOT + "referees/" + variant + ".glb") as PackedScene).instantiate()
 		var mesh: MeshInstance3D = asset.find_children("*", "MeshInstance3D", true, false)[0]
 		var skeleton: Skeleton3D = asset.find_children("*", "Skeleton3D", true, false)[0]
@@ -62,7 +62,7 @@ func _test_referee_asset_hands() -> void:
 	# closed fingers flipped the palm (ibjjf), and the thumb weight left on the
 	# wrist was baked into the rest mesh: wrist and cuff came out in shreds,
 	# with 7–14 cm triangles where the generator leaves at most 4.4 cm.
-	for variant: String in ["adcc", "ibjjf", "ufc-bjj-1", "ufc-bjj-2"]:
+	for variant: String in Referee.TRIPO_MODELS:
 		var asset: Node = (load(TripoVenueModel.ROOT + "referees/" + variant + ".glb") as PackedScene).instantiate()
 		var mesh: MeshInstance3D = asset.find_children("*", "MeshInstance3D", true, false)[0]
 		var skeleton: Skeleton3D = asset.find_children("*", "Skeleton3D", true, false)[0]

@@ -20,13 +20,19 @@ static func build(root: Node3D, centers: Array[Vector2], title: String) -> void:
 	_concourse(root)
 
 
+## Corner chair of each mat, at +/- this offset from its centre.
+const CHAIR_OFFSET: Vector2 = Vector2(4.86, 4.83)
+## Half the floor footprint of a chair turned to the mat (seat and backrest).
+const CHAIR_HALF_M: float = 0.36
+
+
 static func _corner_chairs(root: Node3D, centers: Array[Vector2]) -> void:
 	var legs: Array[Transform3D] = []
 	var backs: Array[Transform3D] = []
 	var seat_surface: Material = IbjjfPavilion.material(Color("#22262b"), 0.53)
 	for mat: int in range(centers.size()):
 		for side: int in [-1, 1]:
-			var point: Vector2 = centers[mat] + Vector2(4.86, 4.83) * side
+			var point: Vector2 = centers[mat] + CHAIR_OFFSET * side
 			var angle: float = atan2(centers[mat].x - point.x, centers[mat].y - point.y)
 			var foot: Transform3D = Transform3D(
 				Basis(Vector3.UP, angle), Vector3(point.x, 0, point.y)

@@ -22,6 +22,12 @@ const OFFICIAL_BLACK: Color = Color(0.04, 0.04, 0.045)
 const LIBRARY_PATH: String = "res://assets/referee/referee.res"
 const REFD_PATH: String = "res://assets/referee/refd.json"
 const IDLE_CLIP: String = "JA000_00_A"
+## Officials generated from the A-pose images (tools/blender/rig_referee.py,
+## sources in inputs/human_models): referee_ibjjf, referee_5 and referee_6
+## (suits), referee_adcc (T-shirt), referee_ufc_bjj (bowl polo) and
+## referee_ufc_open (Opens polo).
+const IBJJF_MODELS: PackedStringArray = ["ibjjf", "ibjjf-2", "ibjjf-3"]
+const TRIPO_MODELS: PackedStringArray = ["adcc", "ibjjf", "ibjjf-2", "ibjjf-3", "ufc-bjj-1", "ufc-bjj-2"]
 const WATCH_CLIP: String = "JA020_00_A"
 const WALK_CLIP_FORMAT: String = "JA050_%02d_A"
 ## Loop window of the JA050 cycles (YATR 0/1: frames 0..50).
@@ -110,15 +116,24 @@ func _ready() -> void:
 	_perform(PackedStringArray([RefereeGestures.START]))
 
 
-func _dress_tripo() -> bool:
-	var rules: BoutRules = arena.event_rules()
-	var model: String = "ufc-bjj-1"
+static func tripo_model(rules: BoutRules, draw: int) -> String:
+	## The generated official of the event (TRIPO_MODELS); the IBJJF suit is
+	## worn by three officials (operator 09/12/2026: "diferentes etnias"),
+	## drawn per bout.
+	## Example: tripo_model(BoutRules.named("adcc_open"), 0) -> "adcc"
 	if rules.is_adcc():
-		model = "adcc"
-	elif rules.venue == BoutRules.VENUE_IBJJF_MAT:
-		model = "ibjjf"
-	elif rules.venue == BoutRules.VENUE_UFC_OPENS:
-		model = "ufc-bjj-2"
+		return "adcc"
+	if rules.venue == BoutRules.VENUE_IBJJF_MAT:
+		return IBJJF_MODELS[absi(draw) % IBJJF_MODELS.size()]
+	if rules.venue == BoutRules.VENUE_UFC_OPENS:
+		return "ufc-bjj-2"
+	return "ufc-bjj-1"
+
+
+func _dress_tripo() -> bool:
+	if arena == null:
+		return false
+	var model: String = tripo_model(arena.event_rules(), randi())
 	var old_meshes: Array[Node] = rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false)
 	var path: String = TripoVenueModel.ROOT + "referees/" + model + ".glb"
 	if CafCharacter.attach_extra(rig, path, null, false) == 0:

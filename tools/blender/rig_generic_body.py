@@ -40,6 +40,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -288,6 +289,33 @@ def export(body: bpy.types.Object, armature: bpy.types.Object, out: str) -> None
     )
 
 
+def face_like_reference(body: bpy.types.Object, ref_points: list[mathutils.Vector]) -> None:
+    """Turn the generated body to the reference's axes: arm span along X, facing
+    the same way. The Tripo exports of 09/12/2026 (A-pose images) come with
+    the arm span along Y, and the fit then missed the arms entirely (90% of the
+    weights interpolated, fingertips 10 cm off)."""
+    import rig_referee  # the toe-versus-heel facing test; imported late (it imports this module)
+
+    points = world_vertices(body)
+    span_x = max(p.x for p in points) - min(p.x for p in points)
+    span_y = max(p.y for p in points) - min(p.y for p in points)
+    if span_y > span_x:
+        body.matrix_world = mathutils.Matrix.Rotation(math.pi / 2, 4, "Z") @ body.matrix_world
+        bpy.context.view_layer.update()
+    if rig_referee.facing(world_vertices(body)) * rig_referee.facing(ref_points) < 0:
+        body.matrix_world = mathutils.Matrix.Rotation(math.pi, 4, "Z") @ body.matrix_world
+        bpy.context.view_layer.update()
+
+
+def clean_weights(body: bpy.types.Object, armature: bpy.types.Object) -> int:
+    """Hand weights from the fitted finger chains (hand_weights), before the
+    bake moves the rest mesh by these weights. Returns the vertices rewritten."""
+    import hand_weights  # imported late: Blender-only module
+
+    hand_weights.smooth_armpits(body)
+    return hand_weights.weigh_hands(body, armature)
+
+
 def main(argv: list[str]) -> None:
     body_path, reference_path, out = argv
     Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -295,11 +323,18 @@ def main(argv: list[str]) -> None:
     armature, parts = import_reference(reference_path)
     ref_points = [p for part in parts for p in world_vertices(part)]
     body = import_body(body_path)
+    face_like_reference(body, ref_points)
     fit_height(body, ref_points)
+    pose_match.match_limbs(armature, ref_points, body)
+    arm_scale = pose_match.fit_arm_length(armature, body)
+    for pose_bone in armature.pose.bones:
+        pose_bone.matrix_basis = mathutils.Matrix.Identity(4)
+    bpy.context.view_layer.update()
     fingertips = pose_match.match_limbs(armature, ref_points, body)
     surface = skin_weights.posed_surface([part for part in parts if weight_source(part)])
     inpainted = skin_weights.transfer_weights(body, surface)
     bpy.data.objects.remove(surface)
+    hand_vertices = clean_weights(body, armature)
     bake_to_rest(body, armature)
     for pose_bone in armature.pose.bones:
         pose_bone.matrix_basis = mathutils.Matrix.Identity(4)
@@ -311,7 +346,7 @@ def main(argv: list[str]) -> None:
     hair_report["floor"] = scalp_floor(body)
     textures = save_textures(body, out)
     report = {
-        "skin_average": mean_skin(body), "faces": counts, "fingertip_gap": fingertips, "inpainted_vertices": inpainted, "tucked_vertices": tucked,
+        "skin_average": mean_skin(body), "faces": counts, "arm_scale": arm_scale, "hand_vertices": hand_vertices, "fingertip_gap": fingertips, "inpainted_vertices": inpainted, "tucked_vertices": tucked,
         "hair_fit": hair_report, **textures, "garment_fit": garment_fit,
     }
     for part in parts:

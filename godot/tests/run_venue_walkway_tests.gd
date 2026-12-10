@@ -71,8 +71,19 @@ func _test_venue(id: String) -> void:
 	_expect(reach.has(_cell(Vector2.ZERO)), "%s warm-up reaches the mat in play" % id)
 	_expect(reach.has(_cell(way.podium_mark)), "%s warm-up reaches the podium front %s" % [id, way.podium_mark])
 	_expect(_podium_mark_faces_podium(venue, way), "%s podium mark stands in front of the podium" % id)
+	_expect(not way.fight_areas.is_empty() and _onto_other_mats(way, reach) == 0, "%s the walk never enters another mat's combat area (operator 09/12/2026)" % id)
 	holder.queue_free()
 	await process_frame
+
+
+func _onto_other_mats(way: VenueWalkway, reach: Dictionary) -> int:
+	## Reachable cells lying in another mat's combat square.
+	var inside: int = 0
+	for cell: Variant in reach:
+		var point: Vector2 = Vector2(cell as Vector2i) * CELL_M
+		for rect: Rect2 in way.fight_areas:
+			inside += int(rect.has_point(point))
+	return inside
 
 
 func _intrusions(venue: Node3D, way: VenueWalkway, area: Rect2) -> PackedStringArray:
@@ -177,6 +188,17 @@ func _test_walk_in_to_the_mat() -> void:
 	_expect(stroll.rig.global_position.y > floor - 0.1 and stroll.rig.global_position.y < floor + 0.15, "his feet stand on the floor (rig y %.3f, floor %.3f)" % [stroll.rig.global_position.y, floor])
 	_press(stroll, &"ui_accept")
 	_expect(arena.intro.phase == BoutIntro.Phase.WALK_IN, "✕ away from the ring does nothing")
+	# Operator 09/12/2026: "o bow pode ser antes de entrar no tatame".
+	var mat: Rect2 = stroll.way.areas[VenueWalkway.MAT]
+	_expect(stroll.bow_area == mat and not stroll.bowed, "the walk-in bows before stepping on the mat")
+	stroll.place(Vector2(mat.position.x - 0.05, mat.get_center().y), Vector2(1, 0))
+	stroll.camera_yaw = PI / 2.0
+	stroll.walk(Vector2(0, -1), 0.1)
+	_expect(stroll.bowing and stroll.rig.current_clip() in VenueStroll.BOW_CLIPS and not mat.has_point(stroll.ground_point()), "at the edge of the mat he stops and bows (%s)" % stroll.rig.current_clip())
+	stroll.rig.anim_player.seek(stroll.rig.anim_player.current_animation_length, true)
+	stroll._physics_process(0.0)
+	stroll.walk(Vector2(0, -1), 0.1)
+	_expect(not stroll.bowing and mat.has_point(stroll.ground_point()) and stroll.rig.current_clip() == VenueStroll.WALK_CLIP, "after the bow he walks onto the mat")
 	stroll.place(stroll.target, Vector2(1, 0))
 	_press(stroll, &"ui_accept")
 	_expect(arena.intro.phase == BoutIntro.Phase.RED_CORNER and arena.fighter_a.visible, "✕ in his corner hands over to the presentation")

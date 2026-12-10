@@ -70,7 +70,6 @@ const SPONSORS: Array[Dictionary] = [
 	{"id": "acai", "name": "Local Açaí Bar", "tier": 1, "niches": ["FOOD"], "monthly": 0, "perk": "-25% Living Cost", "hype_min": 0, "abbr": "AÇ", "color": Color("#7c3aed")},
 	{"id": "pharmacy", "name": "Compounding Pharmacy", "tier": 1, "niches": ["SUPPLEMENTS"], "monthly": 0, "perk": "-10 Fatigue / month", "hype_min": 0, "abbr": "RX", "color": Color("#059669")},
 	{"id": "barber", "name": "Corner Barbershop", "tier": 1, "niches": ["GROOMING"], "monthly": 0, "perk": "+40 Hype / month", "perk_hype": 40, "hype_min": 0, "abbr": "BB", "color": Color("#b45309")},
-	{"id": "shoyoroll", "name": "Shoyoroll", "tier": 2, "niches": ["KIT"], "monthly": 800, "goal": "wins", "goal_target": 2, "hype_min": 1200},
 	{"id": "hayabusa", "name": "Hayabusa", "tier": 2, "niches": ["KIT"], "monthly": 600, "goal": "podiums", "goal_target": 2, "hype_min": 900, "logo": BOWL_LOGOS + "hayabusa.png"},
 	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "niches": ["KIT"], "monthly": 400, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},
 	{"id": "kingz", "name": "Kingz", "tier": 2, "niches": ["KIT"], "monthly": 900, "goal": "podiums", "goal_target": 2, "hype_min": 1400},
@@ -137,7 +136,7 @@ const OUTLETS: Dictionary = {
 ## CareerStyle puts them on a light plate so they read on the charcoal panels.
 const DARK_LOGOS: PackedStringArray = [
 	"unity", "adidas", "oakley", "streetx", "braus", "reebok", "albino_and_preto", "tatami", "gatorade",
-	"jitsmagazine", "shoyoroll", "kingz", "fight_sports", "push_press_bjj",
+	"jitsmagazine", "kingz", "fight_sports", "push_press_bjj",
 	"six_blades", "bjj_mental_models", "red_bull", "b_team", "bjj_heroes", "youtube_one",
 	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel",
 ]
