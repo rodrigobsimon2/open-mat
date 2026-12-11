@@ -715,7 +715,17 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   copiam só o movimento a partir do repouso (operador, 09/12/2026: "bonecos
   infláveis"). No repouso do Mixamo, o pescoço e a cabeça já pendem ~16° à
   frente, e copiar a direção do osso deixava a cabeça 30° caída no Idle,
-  contra 13,5° na fonte. Os clipes in place guardam a
+  contra 13,5° na fonte. A direção de cada membro vai até o próximo osso
+  mapeado, atravessando os ossos de torção (10/12/2026: mirava um osso de
+  gordura, e as duas pernas pendiam ~19° para o mesmo lado, "todos tortos").
+  A clavícula fica no repouso do CAF quando o ombro do Mixamo está na pose
+  de braços baixos do Idle, e só soma o giro a partir dela (operador,
+  10/12/2026: pescoço, tronco e braços "tem que ficar igual aos modelos de
+  luta"). Com o giro desde o T-pose, o ombro ficava 3,4 cm abaixo do repouso
+  e 4,5 cm à frente. Partir da clavícula dos clipes originais de braço baixo
+  (CB900, 3 cm acima do repouso) deixava os ombros encolhidos. O Idle perde a
+  inclinação média da cabeça (13° para baixo na fonte) e mantém o movimento.
+  Os clipes in place guardam a
   velocidade medida pelo pé (1,57 m/s). Regressão em
   `run_venue_walkway_tests.gd`: áreas livres de props entre 6 cm e 2 m,
   aquecimento ligado ao tatame e ao pódio sem degrau acima de 30 cm, e a

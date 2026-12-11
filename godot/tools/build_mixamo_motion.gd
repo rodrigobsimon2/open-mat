@@ -38,7 +38,28 @@ const FPS: float = 30.0
 const SIDES: Dictionary = {"Left": "L", "Right": "R"}
 const FINGERS: Dictionary = {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
 
+## Shoulders (operator 10/12/2026: neck, torso and arms "ainda estão ruins,
+## eles tem que ficar igual aos modelos de luta"). Mixamo's T-pose holds the
+## shoulders high, so its turn from rest left the CAF shoulder joint 3.4 cm
+## below its rest and 4.5 cm forward with the arms down (hunched, neck sticking
+## out). The clavicle now stays at the CAF rest when the Mixamo shoulder is in
+## its own arms-down pose (SHOULDER_NEUTRAL at 0 s) and only adds the turn away
+## from it. Starting from the original clips' arms-down clavicle instead
+## (CB900_00_A, joint 3 cm above rest) shrugged the hanging arms.
+const SHOULDER_NEUTRAL: String = "Idle.fbx"
+const SHOULDERS: Dictionary = {"LeftShoulder": "Bip L Clavicle", "RightShoulder": "Bip R Clavicle"}
+const CHEST: String = "Bip Spine2"
+## Clips whose head loses its average forward tilt and keeps the motion: the
+## Mixamo Idle looks 13 degrees down the whole time (Walking 2-5), and the
+## operator read the waiting fighters' neck as broken (10/12/2026).
+const LEVEL_HEAD: PackedStringArray = ["MX_IDLE"]
+const HEAD_BONES: Dictionary = {"Bip Neck": 0.5, "Bip Head": 1.0}
+
 var _map: Dictionary = {}
+## Forward tilt taken off the head of the clip being keyed (LEVEL_HEAD).
+var _head_tilt: float = 0.0
+## CAF clavicle name -> the Mixamo shoulder's local rotation, arms down.
+var _shoulder_neutral: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -47,12 +68,15 @@ func _initialize() -> void:
 	root.add_child(rig)
 	rig.setup(Color.BLUE, "face_01", {})
 	var caf: Skeleton3D = rig.find_children("*", "Skeleton3D", true, false)[0]
+	if not _read_shoulder_neutral():
+		quit(1)
+		return
 	var library: AnimationLibrary = AnimationLibrary.new()
 	var manifest: Dictionary = {"events": {}, "speeds": {}}
 	for clip: String in CLIPS:
 		var spec: Array = CLIPS[clip]
 		var frozen: float = float(spec[3]) if spec.size() > 3 else -1.0
-		var result: Dictionary = _retarget(caf, SOURCE_DIR + str(spec[0]), bool(spec[1]), bool(spec[2]), frozen)
+		var result: Dictionary = _retarget(caf, SOURCE_DIR + str(spec[0]), bool(spec[1]), bool(spec[2]), frozen, clip in LEVEL_HEAD)
 		if result.is_empty():
 			quit(1)
 			return
@@ -63,6 +87,46 @@ func _initialize() -> void:
 	var file: FileAccess = FileAccess.open(OUTPUT.get_basename() + ".json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(manifest, "\t"))
 	quit()
+
+
+func _read_shoulder_neutral() -> bool:
+	var source: Node = _load_fbx(SOURCE_DIR + SHOULDER_NEUTRAL)
+	if source == null:
+		return false
+	var mix: Skeleton3D = source.find_children("*", "Skeleton3D", true, false)[0]
+	var player: AnimationPlayer = source.find_children("*", "AnimationPlayer", true, false)[0]
+	root.add_child(source)
+	player.play(player.get_animation_list()[0])
+	player.seek(0.0, true)
+	for suffix: String in SHOULDERS:
+		var shoulder: int = mix.find_bone(_mix_name(mix, suffix))
+		_shoulder_neutral[SHOULDERS[suffix]] = mix.get_bone_pose(shoulder).basis.orthonormalized()
+	source.queue_free()
+	return true
+
+
+## The clavicle under the CAF chest: its rest plus the turn of the Mixamo
+## shoulder from its own arms-down pose, taken in the chest frame.
+func _shoulder_local(mix: Skeleton3D, caf: Skeleton3D, m: int, c: int) -> Basis:
+	var mix_chest: Basis = mix.get_bone_global_rest(mix.get_bone_parent(m)).basis.orthonormalized()
+	var caf_chest: Basis = caf.get_bone_global_rest(caf.find_bone(CHEST)).basis.orthonormalized()
+	var neutral: Basis = _shoulder_neutral[caf.get_bone_name(c)]
+	var turn: Basis = mix.get_bone_pose(m).basis.orthonormalized() * neutral.inverse()
+	var to_caf: Basis = caf_chest.inverse() * mix_chest
+	return to_caf * turn * to_caf.inverse() * caf.get_bone_rest(c).basis.orthonormalized()
+
+
+## Average forward tilt (radians) of the Mixamo head from its rest over a clip.
+func _mean_head_tilt(mix: Skeleton3D, player: AnimationPlayer, take: StringName, frames: int) -> float:
+	var head: int = mix.find_bone(_mix_name(mix, "Head"))
+	var rest: Basis = mix.get_bone_global_rest(head).basis.orthonormalized()
+	var total: float = 0.0
+	for frame: int in range(frames + 1):
+		player.play(take)
+		player.seek(frame / FPS, true)
+		var up: Vector3 = _global_poses(mix)[head].basis.orthonormalized() * rest.inverse() * Vector3.UP
+		total += atan2(up.z, up.y)
+	return total / float(frames + 1)
 
 
 ## Mixamo bone suffix -> CAF bone name (CAF names are cut at 15 letters).
@@ -89,7 +153,7 @@ static func bone_map() -> Dictionary:
 	return map
 
 
-func _retarget(caf: Skeleton3D, path: String, loops: bool, strip_travel: bool, frozen: float = -1.0) -> Dictionary:
+func _retarget(caf: Skeleton3D, path: String, loops: bool, strip_travel: bool, frozen: float = -1.0, level_head: bool = false) -> Dictionary:
 	var source: Node = _load_fbx(path)
 	if source == null:
 		return {}
@@ -109,6 +173,7 @@ func _retarget(caf: Skeleton3D, path: String, loops: bool, strip_travel: bool, f
 	var feet: Array[float] = []
 	var foot: int = mix.find_bone(_mix_name(mix, "LeftFoot"))
 	root.add_child(source)
+	_head_tilt = _mean_head_tilt(mix, player, take, frames) if level_head else 0.0
 	for frame: int in range(frames + 1):
 		player.play(take)
 		player.seek(frozen if frozen >= 0.0 else frame / FPS, true)
@@ -167,13 +232,16 @@ const AXIAL: PackedStringArray = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "
 ## A per CAF bone: the rotation taking the Mixamo rest frame onto the CAF one.
 func _alignments(mix: Skeleton3D, caf: Skeleton3D, pairs: Dictionary) -> Dictionary:
 	var align: Dictionary = {}
+	var mix_mapped: Dictionary = {}
+	for c: int in pairs:
+		mix_mapped[pairs[c]] = c
 	for c: int in pairs:
 		var m: int = pairs[c]
 		if _axial(mix.get_bone_name(m)):
 			align[c] = Basis()
 			continue
-		var mix_frame: Array[Vector3] = _rest_frame(mix, m)
-		var caf_frame: Array[Vector3] = _rest_frame(caf, c)
+		var mix_frame: Array[Vector3] = _rest_frame(mix, m, mix_mapped)
+		var caf_frame: Array[Vector3] = _rest_frame(caf, c, pairs)
 		align[c] = _frame_rotation(mix_frame, caf_frame)
 	return align
 
@@ -185,10 +253,11 @@ static func _axial(mix_name: String) -> bool:
 	return false
 
 
-## [direction to the first mapped child, side axis or ZERO] in skeleton space.
-func _rest_frame(skeleton: Skeleton3D, bone: int) -> Array[Vector3]:
+## [direction to the next mapped bone, side axis or ZERO] in skeleton space;
+## `mapped` has the skeleton's mapped bone indices as keys.
+func _rest_frame(skeleton: Skeleton3D, bone: int, mapped: Dictionary) -> Array[Vector3]:
 	var head: Vector3 = skeleton.get_bone_global_rest(bone).origin
-	var tip: Vector3 = _tip(skeleton, bone)
+	var tip: Vector3 = _tip(skeleton, bone, mapped)
 	var side: Vector3 = Vector3.ZERO
 	var name: String = skeleton.get_bone_name(bone)
 	var pair: Array[String] = _side_pair(name)
@@ -228,29 +297,33 @@ static func _find_suffix(skeleton: Skeleton3D, name: String) -> int:
 	return -1
 
 
-## Head of the child that continues the chain (middle finger for hands).
-static func _tip(skeleton: Skeleton3D, bone: int) -> Vector3:
-	var children: PackedInt32Array = skeleton.get_bone_children(bone)
-	var best: int = -1
-	var name: String = skeleton.get_bone_name(bone)
-	for child: int in children:
-		var child_name: String = skeleton.get_bone_name(child)
-		if child_name.contains("Middle1") or child_name.ends_with("Finger2") or child_name.contains("Spine") or child_name.ends_with("Neck"):
-			best = child
-			break
-		var is_chain: bool = child_name.begins_with("Bip") or child_name.contains("mixamorig")
-		if best < 0 and is_chain and not child_name.contains("Twis") and not child_name.contains("Thigh") and not child_name.contains("Clavicle") and not child_name.contains("Shoulder") and not child_name.contains("UpLeg"):
-			best = child
-	if best < 0 and not children.is_empty():
-		best = children[0]
-	if best < 0:
+## Head of the next mapped bone down the chain (middle finger for hands).
+## The CAF hangs the calf under a twist bone and lists fat bones first: taking
+## the first child aimed every limb at a fat bone, and the walkers came out
+## with both legs leaning ~19 degrees to one side (operator 10/12/2026: "estão
+## todos tortos").
+static func _tip(skeleton: Skeleton3D, bone: int, mapped: Dictionary) -> Vector3:
+	var next: PackedInt32Array = _mapped_below(skeleton, bone, mapped)
+	var origin: Vector3 = skeleton.get_bone_global_rest(bone).origin
+	if next.is_empty():
 		# A leaf: extend along the parent direction.
-		var parent: int = skeleton.get_bone_parent(bone)
-		var origin: Vector3 = skeleton.get_bone_global_rest(bone).origin
-		return origin + (origin - skeleton.get_bone_global_rest(parent).origin)
-	if name.ends_with("Hips") or name == "Bip Pelvis":
-		return skeleton.get_bone_global_rest(bone).origin + Vector3.UP
-	return skeleton.get_bone_global_rest(best).origin
+		return origin + (origin - skeleton.get_bone_global_rest(skeleton.get_bone_parent(bone)).origin)
+	for child: int in next:
+		var child_name: String = skeleton.get_bone_name(child)
+		if child_name.contains("Middle1") or child_name.ends_with("Finger2"):
+			return skeleton.get_bone_global_rest(child).origin
+	return skeleton.get_bone_global_rest(next[0]).origin
+
+
+## The nearest mapped descendants of a bone, through unmapped ones (twists).
+static func _mapped_below(skeleton: Skeleton3D, bone: int, mapped: Dictionary) -> PackedInt32Array:
+	var found: PackedInt32Array = []
+	for child: int in skeleton.get_bone_children(bone):
+		if mapped.has(child):
+			found.append(child)
+		else:
+			found.append_array(_mapped_below(skeleton, child, mapped))
+	return found
 
 
 static func _frame_rotation(from: Array[Vector3], to: Array[Vector3]) -> Basis:
@@ -295,11 +368,17 @@ func _key_frame(animation: Animation, tracks: Dictionary, posed: Array[Transform
 	for c: int in caf.get_bone_count():
 		var parent: int = caf.get_bone_parent(c)
 		var parent_basis: Basis = globals.get(parent, Basis()) if parent >= 0 else Basis()
-		if pairs.has(c):
+		if _shoulder_neutral.has(caf.get_bone_name(c)) and pairs.has(c):
+			var shoulder: Basis = _shoulder_local(mix, caf, pairs[c], c)
+			globals[c] = parent_basis * shoulder
+			animation.rotation_track_insert_key(tracks[c], time, shoulder.get_rotation_quaternion())
+		elif pairs.has(c):
 			var m: int = pairs[c]
 			var moved: Basis = posed[m].basis.orthonormalized()
 			var rest: Basis = mix.get_bone_global_rest(m).basis.orthonormalized()
 			var target: Basis = moved * rest.inverse() * (align[c] as Basis).inverse() * caf.get_bone_global_rest(c).basis.orthonormalized()
+			# The clips face +Z: a forward tilt turns about +X.
+			target = Basis(Vector3.RIGHT, -_head_tilt * float(HEAD_BONES.get(caf.get_bone_name(c), 0.0))) * target
 			globals[c] = target
 			var local: Quaternion = (parent_basis.inverse() * target).orthonormalized().get_rotation_quaternion()
 			animation.rotation_track_insert_key(tracks[c], time, local)
@@ -345,3 +424,4 @@ static func _key_null_rest(animation: Animation, caf: Skeleton3D) -> void:
 static func _in_place_speed(feet: Array[float], scale: float, length: float) -> float:
 	var reach: float = feet.max() - feet.min()
 	return 2.0 * reach * scale / maxf(length, 0.01)
+

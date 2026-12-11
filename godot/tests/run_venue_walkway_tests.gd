@@ -24,6 +24,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_step_slides_along_edges()
 	_test_bowl_has_no_walkway()
+	_test_mixamo_idle_stands_like_the_fighters()
 	for id: String in RULESETS:
 		await _test_venue(id)
 	await _test_walk_in_to_the_mat()
@@ -46,6 +47,49 @@ func _test_step_slides_along_edges() -> void:
 	_expect(way.step(Vector2(1, 0.5), Vector2(1.2, 1.4)) == Vector2(1.2, 0.5), "slides along the edge")
 	way.add_level(Vector2(0, 0), Vector2(4, 1), 0.0, 1.0)
 	_expect(absf(way.floor_y(Vector2(2, 0.25)) - 0.25) < 0.001, "ramp height interpolates on z")
+
+
+## Operator 10/12/2026 ("estão todos tortos"): the retarget aimed each limb at
+## a fat bone and both legs leaned ~19 degrees to one side (knees 8 and 12 cm
+## off the hips; the Mixamo Idle keeps them within 5 cm).
+func _test_mixamo_idle_stands_like_the_fighters() -> void:
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.BLUE, "face_01", {})
+	var skeleton: Skeleton3D = rig.find_children("*", "Skeleton3D", true, false)[0]
+	var idle: Animation = (load(MixamoMotion.LIBRARY_PATH) as AnimationLibrary).get_animation("MX_IDLE")
+	for track: int in idle.get_track_count():
+		if idle.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			var bone: int = skeleton.find_bone(str(idle.track_get_path(track)).get_slice(":", 1))
+			skeleton.set_bone_pose_rotation(bone, idle.rotation_track_interpolate(track, 0.0))
+	for side: String in ["L", "R"]:
+		var lean: float = _bone_origin(skeleton, "Bip %s Calf" % side).x - _bone_origin(skeleton, "Bip %s Thigh" % side).x
+		_expect(absf(lean) < 0.07, "MX_IDLE %s knee %.3f m sideways of the hip (limit 0.07)" % [side, lean])
+		# Same day, "pescoço, tronco e braços ainda estão ruins": the shoulder
+		# joint sat 3.4 cm below its rest under the chest and the head 13
+		# degrees down.
+		var clavicle: int = skeleton.find_bone("Bip %s Clavicle" % side)
+		var turn: float = skeleton.get_bone_pose_rotation(clavicle).angle_to(skeleton.get_bone_rest(clavicle).basis.get_rotation_quaternion())
+		_expect(turn < deg_to_rad(2.0), "MX_IDLE %s clavicle %.1f degrees off its rest (limit 2)" % [side, rad_to_deg(turn)])
+	var head_up: Vector3 = _bone_pose(skeleton, "Bip Head").basis * skeleton.get_bone_global_rest(skeleton.find_bone("Bip Head")).basis.inverse() * Vector3.UP
+	var tilt: float = rad_to_deg(atan2(head_up.z, head_up.y))
+	_expect(absf(tilt) < 5.0, "MX_IDLE head tilted %.1f degrees forward (limit 5)" % tilt)
+	rig.free()
+
+
+## Skeleton-space origin composed from the local poses (headless,
+## get_bone_global_pose lags the poses just set).
+func _bone_origin(skeleton: Skeleton3D, name: String) -> Vector3:
+	return _bone_pose(skeleton, name).origin
+
+
+func _bone_pose(skeleton: Skeleton3D, name: String) -> Transform3D:
+	var bone: int = skeleton.find_bone(name)
+	var pose: Transform3D = skeleton.get_bone_pose(bone)
+	while skeleton.get_bone_parent(bone) >= 0:
+		bone = skeleton.get_bone_parent(bone)
+		pose = skeleton.get_bone_pose(bone) * pose
+	return pose
 
 
 func _test_bowl_has_no_walkway() -> void:
