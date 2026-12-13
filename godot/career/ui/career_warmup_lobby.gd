@@ -20,7 +20,6 @@ const CHAIR_SIZE: Vector3 = Vector3(0.46, 0.86, 0.5)
 const SIT_FORWARD_M: float = 0.06
 ## The wait between bouts lasts a minute (operator 13/12/2026); L1 skips it.
 const WAIT_SECONDS: float = 60.0
-const SIGN_PROMPT: String = "✕  SIGN UP FOR THE ABSOLUTE"
 const SIGN_PROMPT_FREE: String = "✕  ENTER THE ABSOLUTE · FREE"
 
 enum Mode { MENU, WALKING, WAITING }
@@ -217,7 +216,7 @@ func _refresh_prompt() -> void:
 	if session.absolute_signup_open():
 		parts.append("R1  %s" % LocalText.label("SIGN UP FOR THE ABSOLUTE"))
 	parts.append("○  %s" % LocalText.label("LEAVE THE EVENT"))
-	_prompt.text = "   ".join(parts)
+	PadGlyphs.set_text(_prompt, "   ".join(parts))  # drawn DualSense glyphs
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -306,7 +305,7 @@ func leave() -> void:
 		return
 	left_event = true
 	var base: String = session.division_event_id()
-	if base in session.state.absolute_entries and not session.cup.finished():
+	if base in session.state.absolute_entries:  # an Absolute he walks away from is not kept in the save
 		session.state.absolute_entries.remove_at(session.state.absolute_entries.find(base))
 	var forfeited: bool = session.cup != null and not session.cup.finished()
 	if forfeited:

@@ -4417,3 +4417,72 @@ msgstr "Humilde"
 
 msgid "Trash talk"
 msgstr "Provocação"
+
+msgid "GO TO THE ARENA"
+msgstr "IR PARA A ARENA"
+
+msgid "Go to the arena"
+msgstr "Ir para a arena"
+
+msgid "Run camp, then go to the arena"
+msgstr "Fazer o camp e depois ir para a arena"
+
+msgid "ENTER THE ABSOLUTE TOO · +%s · %s"
+msgstr "ENTRAR TAMBÉM NO ABSOLUTO · +%s · %s"
+
+msgid "ENTER THE ABSOLUTE TOO · FREE · %s"
+msgstr "ENTRAR TAMBÉM NO ABSOLUTO · GRÁTIS · %s"
+
+msgid "YES"
+msgstr "SIM"
+
+msgid "NO"
+msgstr "NÃO"
+
+msgid "%s is invited to the ADCC Worlds after %s."
+msgstr "%s recebe convite para o ADCC Worlds depois do %s."
+
+msgid "WARM-UP AREA · %s"
+msgstr "ÁREA DE AQUECIMENTO · %s"
+
+msgid "NEXT: %s"
+msgstr "PRÓXIMA: %s"
+
+msgid "NEXT BOUT IN %d:%02d"
+msgstr "PRÓXIMA LUTA EM %d:%02d"
+
+msgid "WAIT FOR THE ABSOLUTE"
+msgstr "ESPERAR O ABSOLUTO"
+
+msgid "WAIT FOR THE NEXT BOUT"
+msgstr "ESPERAR A PRÓXIMA LUTA"
+
+msgid "SKIP TO THE NEXT BOUT"
+msgstr "PULAR PARA A PRÓXIMA LUTA"
+
+msgid "STRETCH"
+msgstr "ALONGAR"
+
+msgid "STAND UP"
+msgstr "LEVANTAR"
+
+msgid "SIT"
+msgstr "SENTAR"
+
+msgid "SIGN UP FOR THE ABSOLUTE"
+msgstr "INSCREVER NO ABSOLUTO"
+
+msgid "LEAVE THE EVENT"
+msgstr "SAIR DO EVENTO"
+
+msgid "ENTERED THE ABSOLUTE"
+msgstr "INSCRITO NO ABSOLUTO"
+
+msgid "✕  ENTER THE ABSOLUTE · FREE"
+msgstr "✕  ENTRAR NO ABSOLUTO · GRÁTIS"
+
+msgid "ABSOLUTE"
+msgstr "ABSOLUTO"
+
+msgid "ROUND OF 16"
+msgstr "OITAVAS DE FINAL"

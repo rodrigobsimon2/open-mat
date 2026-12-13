@@ -219,12 +219,16 @@ func _test_absolute_rules() -> void:
 	var cash: int = session.state.cash
 	_expect(session.absolute_signup_open() and session.sign_absolute_at_arena() and session.state.cash == cash, "a gold at the IBJJF signs up for free")
 	_expect(session.absolute_pending() and not session.absolute_signup_open(), "and then the Absolute waits")
+	session.cup.travel = "budget"
 	var carried: float = session.cup.stamina_ceiling
 	_expect(session.begin_absolute() != null and session.in_absolute() and session.cup.stamina_ceiling == carried, "the Absolute begins with the day's wear")
 	var spread: float = 0.0
 	for entrant: CareerTournament.Entrant in session.cup.entrants:
 		spread = maxf(spread, absf(entrant.weight_kg - 80.0))
 	_expect(spread > 8.0, "its rivals come from every weight")
+	_expect(session.cup.travel == "budget", "the Absolute keeps the trip of the closed registration")
+	session.record_bout(false, "points", 0)
+	_expect(session.state.absolute_entries.is_empty(), "a fought Absolute leaves the save")
 	var loser: CareerSession = _session()
 	loser.event_id = open.id
 	loser.cup = CareerTournament.create(open, 64, "Gym", "Alex", 80.0, 0)

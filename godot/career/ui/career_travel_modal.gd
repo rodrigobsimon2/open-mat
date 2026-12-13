@@ -47,7 +47,11 @@ func build() -> void:
 
 
 func _absolute_text() -> String:
-	return LocalText.message("ENTER THE ABSOLUTE TOO · +%s · %s") % [CareerStyle.money(CareerSession.absolute_fee(event)), LocalText.label("YES" if with_absolute else "NO")]
+	var answer: String = LocalText.label("YES" if with_absolute else "NO")
+	var fee: int = CareerSession.absolute_fee(event)
+	if fee == 0:  # the Worlds' Absolute is free
+		return LocalText.message("ENTER THE ABSOLUTE TOO · FREE · %s") % answer
+	return LocalText.message("ENTER THE ABSOLUTE TOO · +%s · %s") % [CareerStyle.money(fee), answer]
 
 
 func _toggle_absolute() -> void:

@@ -310,13 +310,14 @@ func begin_absolute() -> CareerTournament:
 		return null
 	var event: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(CareerCalendar.event_by_id(division_event_id()))
 	var worn: float = cup.stamina_ceiling  # the day's wear goes with him
+	var travel: String = cup.travel  # the registration is already closed with the division
 	event_id = event.id
 	last_summary = null
 	cup = CareerTournament.create(
 		event, overall(), str(state.gym()["name"]), athlete_name(),
 		profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
 	)
-	cup.travel = str(state.registrations.get(division_event_id(), "local"))
+	cup.travel = travel
 	cup.stamina_ceiling = worn
 	return cup
 

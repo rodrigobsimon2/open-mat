@@ -179,6 +179,10 @@ static func _close_event(
 		summary.earnings["GOLD MEDAL PRIZE"] = UFC_OPEN_GOLD
 	state.fought_events.append(event.id)
 	state.registrations.erase(event.id)
+	if event.absolute:  # the entry is spent
+		var entry: int = state.absolute_entries.find(event.id.trim_prefix(CareerCalendar.ABSOLUTE_PREFIX))
+		if entry >= 0:
+			state.absolute_entries.remove_at(entry)
 	if event.grand_slam_or_adcc() and not event.absolute:
 		CareerLoyalty.record_big_event(state, 2 if event.org == "ADCC" else 1)
 	if event.ruleset == BoutRules.ADCC_WORLDS:

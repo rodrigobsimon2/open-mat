@@ -1715,6 +1715,7 @@ func _fight_day_flow() -> void:
 	await process_frame
 	var gold_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
 	_expect(gold_lobby != null and session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute at the warm-up (free)")
+	_expect("[img" in gold_lobby._prompt.text and not "✕" in gold_lobby._prompt.text, "the warm-up prompts draw the DualSense glyphs")
 	if gold_lobby != null:
 		gold_lobby.leave()
 	await process_frame
