@@ -1422,9 +1422,23 @@ func _test_hub_screens() -> void:
 	for label: Node in office.reader.find_children("*", "Label", true, false):
 		reader_text += (label as Label).text + "|"
 	_expect(LocalText.label(CareerOfficeTab.stamp_text(int(office.selected_post["stamp"]))) in reader_text and office.reader.find_children("*", "TextureRect", true, false).is_empty(), "the story shows its date and no picture")
+	_expect("READ" in hub.footer_label.text and "SIGN" not in hub.footer_label.text, "on a headline ✕ is prompted as mark as read")
 	office.offer_buttons[0].grab_focus()
 	await process_frame
 	_expect(office.selected_post.is_empty(), "leaving the headlines brings the interview back")
+	_expect("SIGN" in hub.footer_label.text, "on an offer ✕ opens or signs")
+	var empty_hub: CareerHub = CareerHub.create(CareerSession.start_new(CafProfile.new()))
+	empty_hub.session.save_path = session.save_path
+	root.add_child(empty_hub)
+	empty_hub.session.state.feed.clear()
+	empty_hub.session.state.invites.clear()
+	empty_hub.switch_tab(3)
+	empty_hub.refresh_all()
+	var said: bool = false
+	for label: Node in empty_hub.tabs[3].find_children("*", "Label", true, false):
+		said = said or "No messages yet" in (label as Label).text
+	_expect(said, "an empty inbox says when it fills")
+	empty_hub.free()
 	office.post_buttons[-1].pressed.emit()
 	await process_frame
 	session.state.post("graciemag", "On the cover of GracieMag.", 600)

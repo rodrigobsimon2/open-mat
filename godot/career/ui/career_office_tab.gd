@@ -6,7 +6,7 @@ extends CareerTab
 ## - the reader: the headline of the focused inbox row with its date and the
 ##   hype it moved, or the last PUSH PRESS BJJ interview while the focus is
 ##   elsewhere. Text only (operator 13/12/2026), same layout for both;
-## - INBOX & COACH NOTES: invites first (✕ opens the decision card), then the
+## - INBOX & NEWS: invites first (✕ opens the decision card), then the
 ##   MatFeed posts; ✕ on a post marks it read and updates the global counter.
 ##   Each post carries its own "read" flag (CareerState.post); posts saved
 ##   before it count as unread while they are among the newest unread_feed.
@@ -78,7 +78,9 @@ func focus_default() -> void:
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ OPEN / SIGN")
+	# ✕ says what it does on the focused row (Impeccable review F11): a headline
+	# is only marked read, an invite or an offer opens its card.
+	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ OPEN / SIGN" if selected_post.is_empty() else "✕ MARK AS READ")
 
 
 func _contracts(rect: Rect2) -> void:
@@ -201,6 +203,7 @@ func _preview(post_index: int, row: int) -> void:
 	selected_post = feed[post_index] if post_index >= 0 and post_index < feed.size() else {}
 	if is_instance_valid(position_label):
 		position_label.text = "%d / %d" % [row + 1, invite_buttons.size() + post_buttons.size()] if row >= 0 else ""
+	hub.footer_label.text = prompts()
 	_show_reader()
 
 
@@ -208,7 +211,7 @@ func _inbox(rect: Rect2) -> void:
 	var state: CareerState = hub.session.state
 	var tile: Control = CareerFifa.panel(rect.size, UiTokens.PAPER_2)
 	CareerFifa.place(self, tile, rect.position)
-	CareerFifa.place(tile, CareerFifa.title("INBOX & COACH NOTES", 40, CareerFifa.CRIMSON), Vector2(24.0, 14.0))
+	CareerFifa.place(tile, CareerFifa.title("INBOX & NEWS", 40, CareerFifa.CRIMSON), Vector2(24.0, 14.0))
 	# Where the focus is in the list; the prompt bar already says what ✕ does (F9).
 	position_label = CareerFifa.body("", UiTokens.CAPTION, UiTokens.INK_2, 500)
 	position_label.add_theme_font_override("font", UiTokens.figure_font(500))
@@ -237,6 +240,9 @@ func _inbox(rect: Rect2) -> void:
 		post_buttons.append(_message(list, row, outlet, str(post["text"]), post_unread(state, index), post_mark))
 		post_buttons[-1].pressed.connect(_read.bind(index))
 		post_buttons[-1].focus_entered.connect(_preview.bind(index, invite_buttons.size() + index))
+	if invite_buttons.is_empty() and post_buttons.is_empty():
+		# An empty list says why and when it fills (review F12).
+		CareerFifa.place(tile, CareerFifa.wrap("No messages yet. News and offers arrive after your events.", UiTokens.BODY, UiTokens.INK_2, rect.size.x - 48.0), Vector2(24.0, 84.0))
 
 
 func _message(tile: Control, rect: Rect2, head: String, text: String, unread: bool, mark: Control = null) -> Button:

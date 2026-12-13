@@ -1150,8 +1150,8 @@ msgstr "Top 3 IBJJF: prêmio da temporada %s"
 msgid "IBJJF Weight Division\n& Season Awards"
 msgstr "Categoria IBJJF e prêmios\nda temporada"
 
-msgid "INBOX & COACH NOTES"
-msgstr "MENSAGENS E NOTAS DO TREINADOR"
+msgid "INBOX & NEWS"
+msgstr "MENSAGENS E NOTÍCIAS"
 
 msgid "INCOME"
 msgstr "RECEITAS"
@@ -4594,3 +4594,9 @@ msgstr "MENOS"
 
 msgid "MORE"
 msgstr "MAIS"
+
+msgid "✕ MARK AS READ"
+msgstr "✕ MARCAR COMO LIDA"
+
+msgid "No messages yet. News and offers arrive after your events."
+msgstr "Nenhuma mensagem ainda. Notícias e propostas chegam depois dos seus eventos."

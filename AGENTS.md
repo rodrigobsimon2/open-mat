@@ -564,8 +564,9 @@ POST-FIGHT → HUB`.
   manchetes volta a entrevista da Push Press BJJ, no mesmo layout e sem foto.
   ✕ continua marcando como lida. As linhas da caixa usam 18 e 22 px, a marca de
   não lida é uma barra clara de 8 px e o canto mostra a posição ("3 / 24").
-  Abertos, por pedirem texto novo: o título "INBOX & COACH NOTES", o prompt de
-  ✕ numa manchete e a caixa vazia.
+  A caixa chama "INBOX & NEWS" (não tinha notas de treinador), o prompt de ✕
+  diz MARCAR COMO LIDA numa manchete e ABRIR / ASSINAR em convite ou proposta, e
+  a caixa vazia diz quando chegam mensagens.
 - **Chaves variáveis e byes** (operador, 13/12/2026: "são sempre quartas de final"). Os
   eventos abertos (`variable_field`: Opens, Grand Slams, UFC BJJ Opens, ADCC
   Open) sorteiam o campo por evento (`CareerTournament.field_size`: 3 a 16 num
