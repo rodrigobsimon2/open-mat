@@ -223,7 +223,7 @@ func _test_arena_bout() -> void:
 	_expect(arena.get_node_or_null("BowlArena") == null and arena.scoreboard == null, "no bowl, no UFC graphic")
 	_expect(arena.get_node_or_null("Corners") == null, "no corner teams on the IBJJF mat")
 	var hall: Node = arena.get_node("IbjjfPavilion")
-	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 32 + 30 + 5 + 6, "two bleachers (the front one a row short), officials and the six technical-area coaches")
+	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 32 + 40 + 5 + 6, "two bleachers (two rows in front, four at the side), officials and the six technical-area coaches")
 	var vendors: VenueStaff = hall.find_child("TentVendors", true, false) as VenueStaff
 	_expect(vendors != null and vendors.get_child_count() == IbjjfPavilionProps.TENT_XS.size(), "a seller stands in every vendor tent (operator 10/12/2026)")
 	_expect(hall.find_child("VendorTables", true, false) != null and hall.find_child("TendaTetos", true, false) != null, "each tent is a Tripo canopy over a sales table")
@@ -302,7 +302,7 @@ func _check_hall_details(arena: GrapplingArena, hall: Node) -> void:
 	_expect(zebra != null and zebra.multimesh.instance_count == 20, "Zebra mark in two corners of all 10 mats")
 	_expect(hall.get_node_or_null("LogoIbjjfLogo") == null, "no IBJJF print on the mats")
 	_expect(hall.find_children("Numero*", "Label3D", true, false).size() == 10, "mat numbers")
-	_expect(hall.get_node_or_null("BarricadaBarras") != null and hall.get_node_or_null("BarricadasAmarelas") == null, "yellow barricades are open frames, not panels")
+	_expect(hall.get_node_or_null(IbjjfPavilionProps.YELLOW_BARRICADES) != null, "yellow barricades are the open steel frames")
 	var key: SpotLight3D = hall.get_node_or_null("LuzPrincipal") as SpotLight3D
 	_expect(key != null and key.shadow_enabled and hall.find_children("*", "DirectionalLight3D", true, false).is_empty(), "key spot with shadow over the main mat")
 	var world: WorldEnvironment = hall.get_node("Ambiente") as WorldEnvironment

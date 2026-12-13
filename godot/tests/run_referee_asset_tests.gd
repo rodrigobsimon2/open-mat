@@ -26,7 +26,7 @@ func _run() -> void:
 	MixamoMotion.install(rig)
 	await process_frame
 	for id: String in HumanStaff.TABLE:
-		if not id in HumanStaff.WARMUP_ATHLETES:  # they wear the fight uniform, not street clothes
+		if not id in HumanStaff.WARMUP_ATHLETES and not id in HumanStaff.FLOOR_ATHLETES:  # they wear the fight uniform, not street clothes
 			_test_dressed(rig, id)
 	for outfit: String in ["suit", "official"]:
 		_test_holds(rig, outfit, OFFICIAL_CLIPS)

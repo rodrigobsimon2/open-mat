@@ -583,7 +583,12 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   cada luta o atleta não volta ao menu: `CareerWarmupLobby` o leva à área de
   aquecimento do próprio evento (só onde há `VenueWalkway`; o bowl segue direto).
   ✕ espera 1 min até a próxima luta (alongando ou sentado; L1 pula a espera), □ alonga (Arm e Neck Stretching), △ senta na
-  cadeira (`Sitting.fbx`), R1 inscreve no Absolute (IBJJF), ○ sai do evento (com
+  cadeira (`Sitting.fbx`), R1 inscreve no Absolute (IBJJF), LS sai andando (○ volta ao
+  aquecimento; o minuto de espera segue correndo) e só na porta de saída ✕ sai
+  do evento (operador, 14/12/2026: "a interação para sair do evento é só lá",
+  "eu quero ir andando até a saída"; `VenueWalkway.exit_mark`, `VenueLife.EXITS`: a porta da
+  parede direita na IBJJF, o portal ao lado do pódio no ADCC, e um portal EXIT
+  novo junto à arquibancada nos UFC Opens e no Worlds; com
   lutas pela frente conta como derrota por desistência, `forfeit_rest`). Quem
   perde só tem a saída. O botão de semana de evento diz GO TO THE ARENA. Calibração própria
   (inferência, não está no original): 45 kg de diferença dá vitória nítida
@@ -904,6 +909,46 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Nos UFC Opens as tendas ainda ficam fora do caminho. Vizinhas a 0,5 m, as
   cadeiras de técnico de dois tatames se cruzam nos cantos. Conferido só por
   captura offscreen no Linux, na IBJJF e nos UFC Opens.
+- **Mobília do Tripo, vida e chão caminhável** (operador, 13/12/2026: "gere
+  modelos 3d para tudo que é montado lá", "aumente as áreas caminháveis, os
+  npcs de cada arena"). `VenueProps` é a tabela dos 23 móveis novos
+  (`SPEC`: tamanho real e para onde aponta a frente; fontes em
+  `inputs/arena_models/`, GLBs em `assets/venues/tripo/props/`): treliça,
+  grade amarela, arquibancada de alumínio, assento de estádio (e a cópia de
+  180 faces `stadium-seat-far` para as milhares de cadeiras), banco de luz
+  LED, moving head, caixa de som suspensa e em tripé, luminária high-bay,
+  mesa de arbitragem, passa-cabo, banco de equipe, porta de saída, pilha de
+  tatames, TV em pedestal, câmera de estúdio, lixeira, flight case, balança,
+  cooler, posto médico e pipe and drape. `put` põe um, `scatter` um lote, e
+  `truss`, `bleacher`, `drape` e `seats` cobrem um vão. Eles substituíram as
+  caixas montadas em código nas cinco arenas (treliça e bancos de luz de
+  `EventVenue`, grades, arquibancadas, cortinas, TVs, portas e refletores da
+  IBJJF, cadeiras e luminárias do ADCC, assentos do Worlds e dos Opens, mesas
+  de arbitragem, bancos de equipe). Seguem em código: pisos, paredes, telões,
+  faixas, dutos e os blocos de assentos do bowl (assados por
+  `build_bowl_arena.gd`). Nenhuma imagem de referência foi usada (só texto).
+  `VenueLife` põe gente e tralha em volta do chão de cada arena caminhável
+  (`PEOPLE` e `PROPS` por local; no Worlds as linhas são relativas ao tatame
+  do meio): dois da equipe técnica conversando, um ajoelhado no flight case,
+  médica no posto, o oficial da balança com atletas esperando, fotógrafo,
+  caixas de som, lixeiras e coolers. As pessoas novas são de `HumanStaff`
+  (`crew_1..3`, `medic_1`, `table_1`, `athlete_4..6`). Cada pegada entra em
+  `VenueWalkway.blocked`, então quem está no caminho é contornado. As áreas
+  de `VenueWalkwayLayouts` cresceram: na IBJJF o aquecimento vai até a grade
+  de aço, e dá a volta no bloco de tatames (lateral esquerda, faixa do fundo,
+  o cercado atrás das cortinas, a fileira de tendas até o canto); nos UFC
+  Opens todo o campo dentro das grades, os vãos do fundo até as tendas e a
+  volta por fora até a frente da arquibancada; no ADCC a volta na ilha de
+  tatames, o piso sob o telão e à esquerda do pódio; no Worlds todo o deck em
+  volta dos três tatames e o piso entre o palco e o pódio. Os mapas de
+  ocupação que serviram para traçar saíram de um script de rascunho (não
+  versionado). Clipes novos da Universal Animation Library do Quaternius
+  (CC0, `inputs/quaternius/UAL1_Standard.glb`), convertidos pelo mesmo
+  `build_mixamo_motion.gd` (prefixo `ual:`): `UA_TALK`, `UA_SIT_IDLE`,
+  `UA_SIT_TALK`, `UA_KNEEL_FIX`, `UA_CROUCH_IDLE`. Regressão em
+  `run_venue_props_tests.gd` e `run_venue_walkway_tests.gd` (`_check_life`:
+  ninguém em chão caminhável nem dentro de outra peça). Conferido só por
+  captura offscreen no Linux e por teste; desempenho não medido.
 - **Cinturão do UFC BJJ** (operador, 13/12/2026). Gerado no Tripo a partir da
   foto de referência (`inputs/belt_models/ufc-bjj-champion.fbx` →
   `assets/venues/tripo/belts/ufc-bjj-champion.glb`; a versão por texto saiu).

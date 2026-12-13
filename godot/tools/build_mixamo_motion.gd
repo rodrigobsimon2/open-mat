@@ -38,7 +38,21 @@ const CLIPS: Dictionary = {
 	"MX_NECK_STRETCH": ["Neck Stretching.fbx", true, false],
 	# Waiting on a chair in the warm-up area between bouts (operator 13/12/2026).
 	"MX_SIT_CHAIR": ["Sitting.fbx", true, false],
+	# Quaternius Universal Animation Library (CC0, operator 13/12/2026: more life for the
+	# arena staff): "ual:<take>" reads the take from inputs/quaternius/UAL1_Standard.glb.
+	"UA_TALK": ["ual:Idle_Talking_Loop", true, false],
+	"UA_SIT_IDLE": ["ual:Sitting_Idle_Loop", true, false],
+	"UA_SIT_TALK": ["ual:Sitting_Talking_Loop", true, false],
+	"UA_KNEEL_FIX": ["ual:Fixing_Kneeling", true, false],
+	"UA_CROUCH_IDLE": ["ual:Crouch_Idle_Loop", true, false],
 }
+## The Quaternius library: one GLB with every take, on an Unreal-style skeleton.
+const UAL_FILE: String = "../inputs/quaternius/UAL1_Standard.glb"
+const UAL_PREFIX: String = "ual:"
+const UAL_NEUTRAL_TAKE: String = "Idle_Loop"
+## Unreal bone -> the Mixamo suffix the retarget works with (sides and fingers in ual_names).
+const UAL_AXIAL: Dictionary = {"pelvis": "Hips", "spine_01": "Spine", "spine_02": "Spine1", "spine_03": "Spine2", "neck_01": "Neck", "Head": "Head"}
+const UAL_LIMBS: Dictionary = {"clavicle": "Shoulder", "upperarm": "Arm", "lowerarm": "ForeArm", "hand": "Hand", "thigh": "UpLeg", "calf": "Leg", "foot": "Foot", "ball": "ToeBase"}
 const FPS: float = 30.0
 const SIDES: Dictionary = {"Left": "L", "Right": "R"}
 const FINGERS: Dictionary = {"Thumb": "0", "Index": "1", "Middle": "2", "Ring": "3", "Pinky": "4"}
@@ -73,15 +87,17 @@ func _initialize() -> void:
 	root.add_child(rig)
 	rig.setup(Color.BLUE, "face_01", {})
 	var caf: Skeleton3D = rig.find_children("*", "Skeleton3D", true, false)[0]
-	if not _read_shoulder_neutral():
-		quit(1)
-		return
 	var library: AnimationLibrary = AnimationLibrary.new()
 	var manifest: Dictionary = {"events": {}, "speeds": {}}
 	for clip: String in CLIPS:
 		var spec: Array = CLIPS[clip]
 		var frozen: float = float(spec[3]) if spec.size() > 3 else -1.0
-		var result: Dictionary = _retarget(caf, SOURCE_DIR + str(spec[0]), bool(spec[1]), bool(spec[2]), frozen, clip in LEVEL_HEAD)
+		var file: String = str(spec[0])
+		var from_ual: bool = file.begins_with(UAL_PREFIX)
+		if not _read_shoulder_neutral(UAL_FILE if from_ual else SOURCE_DIR + SHOULDER_NEUTRAL, UAL_NEUTRAL_TAKE if from_ual else ""):
+			quit(1)
+			return
+		var result: Dictionary = _retarget(caf, UAL_FILE if from_ual else SOURCE_DIR + file, bool(spec[1]), bool(spec[2]), frozen, clip in LEVEL_HEAD, file.trim_prefix(UAL_PREFIX) if from_ual else "")
 		if result.is_empty():
 			quit(1)
 			return
@@ -94,14 +110,21 @@ func _initialize() -> void:
 	quit()
 
 
-func _read_shoulder_neutral() -> bool:
-	var source: Node = _load_fbx(SOURCE_DIR + SHOULDER_NEUTRAL)
+## Source the neutral was last read from (each library has its own skeleton).
+var _neutral_source: String = ""
+
+
+func _read_shoulder_neutral(path: String, take_name: String) -> bool:
+	if path == _neutral_source:
+		return true
+	var source: Node = _load_fbx(path)
 	if source == null:
 		return false
+	_neutral_source = path
 	var mix: Skeleton3D = source.find_children("*", "Skeleton3D", true, false)[0]
 	var player: AnimationPlayer = source.find_children("*", "AnimationPlayer", true, false)[0]
 	root.add_child(source)
-	player.play(player.get_animation_list()[0])
+	player.play(_take(player, take_name))
 	player.seek(0.0, true)
 	for suffix: String in SHOULDERS:
 		var shoulder: int = mix.find_bone(_mix_name(mix, suffix))
@@ -158,13 +181,13 @@ static func bone_map() -> Dictionary:
 	return map
 
 
-func _retarget(caf: Skeleton3D, path: String, loops: bool, strip_travel: bool, frozen: float = -1.0, level_head: bool = false) -> Dictionary:
+func _retarget(caf: Skeleton3D, path: String, loops: bool, strip_travel: bool, frozen: float = -1.0, level_head: bool = false, take_name: String = "") -> Dictionary:
 	var source: Node = _load_fbx(path)
 	if source == null:
 		return {}
 	var mix: Skeleton3D = source.find_children("*", "Skeleton3D", true, false)[0]
 	var player: AnimationPlayer = source.find_children("*", "AnimationPlayer", true, false)[0]
-	var take: StringName = player.get_animation_list()[0]
+	var take: StringName = _take(player, take_name)
 	var length: float = player.get_animation(take).length
 	var pairs: Dictionary = _pairs(mix, caf)
 	var align: Dictionary = _alignments(mix, caf, pairs)
@@ -200,10 +223,62 @@ func _load_fbx(path: String) -> Node:
 	var document: FBXDocument = FBXDocument.new()
 	var state: FBXState = FBXState.new()
 	var absolute: String = ProjectSettings.globalize_path("res://").path_join(path).simplify_path()
+	if path.get_extension() == "glb":
+		return _load_ual(absolute)
 	if document.append_from_file(absolute, state) != OK:
 		push_error("Unreadable Mixamo FBX %s; expected an FBX with a mixamorig skeleton" % absolute)
 		return null
 	return document.generate_scene(state)
+
+
+## The take called `name` (a library prefix before "/" is ignored), or the first one.
+static func _take(player: AnimationPlayer, name: String) -> StringName:
+	for take: StringName in player.get_animation_list():
+		if not name.is_empty() and (str(take) == name or str(take).ends_with("/" + name)):
+			return take
+	if not name.is_empty():
+		push_error("No take %s in the library; expected one of %s" % [name, player.get_animation_list()])
+	return player.get_animation_list()[0]
+
+
+## Unreal bone name -> Mixamo's. Example: ual_names()["upperarm_l"] -> "mixamorig_LeftArm"
+static func ual_names() -> Dictionary:
+	var names: Dictionary = {}
+	for bone: String in UAL_AXIAL:
+		names[bone] = "mixamorig_" + str(UAL_AXIAL[bone])
+	for side: String in SIDES:
+		var tail: String = "_" + str(SIDES[side]).to_lower()
+		for bone: String in UAL_LIMBS:
+			names[bone + tail] = "mixamorig_%s%s" % [side, UAL_LIMBS[bone]]
+		for finger: String in FINGERS:
+			for joint: int in range(1, 4):
+				names["%s_0%d%s" % [finger.to_lower(), joint, tail]] = "mixamorig_%sHand%s%d" % [side, finger, joint]
+	return names
+
+
+## The Quaternius GLB with its bones (and the tracks that move them) renamed to
+## Mixamo's, so one retarget reads both libraries.
+func _load_ual(absolute: String) -> Node:
+	var document: GLTFDocument = GLTFDocument.new()
+	var state: GLTFState = GLTFState.new()
+	if document.append_from_file(absolute, state) != OK:
+		push_error("Unreadable animation library %s; expected the Quaternius UAL1_Standard.glb" % absolute)
+		return null
+	var scene: Node = document.generate_scene(state)
+	var names: Dictionary = ual_names()
+	var skeleton: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
+	for bone: int in skeleton.get_bone_count():
+		if names.has(skeleton.get_bone_name(bone)):
+			skeleton.set_bone_name(bone, names[skeleton.get_bone_name(bone)])
+	var player: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
+	for take: StringName in player.get_animation_list():
+		var animation: Animation = player.get_animation(take)
+		for track: int in animation.get_track_count():
+			var path: NodePath = animation.track_get_path(track)
+			var bone_name: String = path.get_concatenated_subnames()
+			if names.has(bone_name):
+				animation.track_set_path(track, NodePath("%s:%s" % [path.get_concatenated_names(), names[bone_name]]))
+	return scene
 
 
 static func _mix_name(mix: Skeleton3D, suffix: String) -> String:

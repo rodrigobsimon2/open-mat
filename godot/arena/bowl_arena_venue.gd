@@ -37,8 +37,8 @@ static func _detail_studio(venue: Node3D) -> void:
 	var section: Node3D = venue.get_node("Estudio/Setor1")
 	var desk: Material = IbjjfPavilion.material(Color("#202229"), 0.84)
 	IbjjfPavilion.box(section, "DeskPlatform", Vector3(0.25, -0.30, 0.68), Vector3(3.1, 0.60, 1.62), desk)
-	IbjjfPavilion.box(section, "JudgesDesk", Vector3(0, 0.34, 0.73), Vector3(1.85, 0.68, 0.67), desk)
-	preload("res://arena/ringside_details.gd").scoring_kit(section, Transform3D(Basis.IDENTITY, Vector3(0, 0.68, 0.73)), 0.68)
+	# Tripo scoring table (inputs/arena_models/scoring-table.fbx), its monitor to the judges.
+	VenueProps.put(section, "scoring-table", Vector3(0, 0, 0.73), PI).name = "JudgesDesk"
 
 
 static func _detail_canvas(venue: Node3D) -> void:

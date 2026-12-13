@@ -1717,7 +1717,10 @@ func _fight_day_flow() -> void:
 	_expect(gold_lobby != null and session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute at the warm-up (free)")
 	_expect("[img" in gold_lobby._prompt.text and not "✕" in gold_lobby._prompt.text, "the warm-up prompts draw the DualSense glyphs")
 	if gold_lobby != null:
-		gold_lobby.leave()
+		gold_lobby.walk_to_exit()
+		_expect(gold_lobby.mode == CareerWarmupLobby.Mode.WALKING and not gold_lobby.left_event and gold_lobby._stroll.target == gold_lobby.way.exit_mark, "walking off does not leave the event: the ring marks the exit door (operator 14/12/2026)")
+		gold_lobby._stroll.arrived.emit()
+		_expect(gold_lobby.left_event, "✕ at the exit door leaves the event")
 	await process_frame
 	back = current_scene as CareerHub
 	_expect(back != null and not back.fight_day.visible and back.tabs[0].visible and session.cup == null, "event over: back to CENTRAL")
@@ -1736,7 +1739,9 @@ func _fight_day_flow() -> void:
 	var lost_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
 	_expect(lost_lobby != null and not lost_lobby.can_continue(), "a loss leaves only the way out of the warm-up area")
 	if lost_lobby != null:
-		lost_lobby.leave()
+		_expect("LS" in lost_lobby._prompt.text or "ls" in lost_lobby._prompt.text, "the prompt says LS walks to the exit")
+		lost_lobby.walk_to_exit()
+		lost_lobby._stroll.arrived.emit()
 	await process_frame
 	back = current_scene as CareerHub
 	_expect(session.state.month == 2 and session.state.week == 1, "first-round elimination also advances the week")

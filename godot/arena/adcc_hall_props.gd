@@ -27,8 +27,8 @@ const CHAIR_HALF_M: float = 0.36
 
 
 static func _corner_chairs(root: Node3D, centers: Array[Vector2]) -> void:
-	var legs: Array[Transform3D] = []
-	var backs: Array[Transform3D] = []
+	## Tripo folding chairs turned to their mat; the pad is where the coach sits.
+	var feet: Array[Transform3D] = []
 	var seat_surface: Material = IbjjfPavilion.material(Color("#22262b"), 0.53)
 	for mat: int in range(centers.size()):
 		for side: int in [-1, 1]:
@@ -40,18 +40,14 @@ static func _corner_chairs(root: Node3D, centers: Array[Vector2]) -> void:
 			var seat: MeshInstance3D = IbjjfPavilion.box(
 				root,
 				"AssentoFixoCorner_%02d_%d" % [mat + 1, side],
-				foot.origin + Vector3.UP * 0.43,
-				Vector3(0.48, 0.09, 0.46),
+				foot.origin + Vector3.UP * FoldingChairs.SEAT_Y,
+				FoldingChairs.SEAT_SIZE,
 				seat_surface
 			)
 			seat.rotation.y = angle
 			seat.set_meta("face", centers[mat] - AdccArenaVenue.ACTIVE_CENTER)
-			backs.append(foot.translated_local(Vector3(0, 0.72, -0.22)))
-			for x: float in [-0.19, 0.19]:
-				for z: float in [-0.18, 0.18]:
-					legs.append(foot.translated_local(Vector3(x, 0.22, z)))
-	_batch(root, "CornerChairLegs", Vector3(0.035, 0.44, 0.035), GREY, legs)
-	_batch(root, "CornerBackrests", Vector3(0.48, 0.4, 0.07), BLACK, backs)
+			feet.append(foot)
+	FoldingChairs.build(root, "CornerChairs", feet, Vector2(0, 1))
 
 
 static func _boards(root: Node3D, title: String) -> void:
@@ -107,27 +103,30 @@ static func _banner(
 
 
 static func _scoring_flanks(root: Node3D, centers: Array[Vector2]) -> void:
-	var seats: Array[Transform3D] = []
 	var rails: Array[Transform3D] = []
 	var posts: Array[Transform3D] = []
-	for index: int in range(centers.size()):
-		var side: float = signf(centers[index].x)
-		var z: float = centers[index].y
-		var anchor: Vector3 = Vector3(side * TABLE_X, -0.05, z)
-		_desk_parts(anchor, side, seats, rails, posts)
-		TripoVenueModel.place(root, "props/adcc-mat-side-desk", Transform3D(Basis(Vector3.UP, PI if side > 0 else 0.0), anchor), Vector3(0.80, 1.16, 1.80))
-		_desk_brand(root, anchor, side, index + 1)
-		var cushion: Vector3 = anchor + Vector3(side * 0.83, 0.505, -0.49)
-		var seat: MeshInstance3D = IbjjfPavilion.box(
-			root,
-			"AssentoFixoMesa%02d" % index,
-			cushion,
-			Vector3(0.45, 0.09, 0.45),
-			IbjjfPavilion.material(BLACK)
-		)
-		seat.set_meta("face", centers[index] - AdccArenaVenue.ACTIVE_CENTER)
-	_batch(root, "OfficialsChairs_MM", Vector3(0.43, 0.46, 0.44), GREY, seats)
-	_batch(root, "Stanchions_MM", Vector3(0.07, 1.04, 0.07), GREY, posts)
+	for side: float in [-1.0, 1.0]:
+		var chairs: Array[Transform3D] = []
+		for index: int in range(centers.size()):
+			if signf(centers[index].x) != side:
+				continue
+			var anchor: Vector3 = Vector3(side * TABLE_X, -0.05, centers[index].y)
+			_desk_parts(anchor, side, chairs, rails, posts)
+			TripoVenueModel.place(root, "props/adcc-mat-side-desk", Transform3D(Basis(Vector3.UP, PI if side > 0 else 0.0), anchor), Vector3(0.80, 1.16, 1.80))
+			_desk_brand(root, anchor, side, index + 1)
+			var cushion: Vector3 = anchor + Vector3(side * 0.83, FoldingChairs.SEAT_Y, -0.49)
+			var seat: MeshInstance3D = IbjjfPavilion.box(
+				root,
+				"AssentoFixoMesa%02d" % index,
+				cushion,
+				FoldingChairs.SEAT_SIZE,
+				IbjjfPavilion.material(BLACK)
+			)
+			seat.set_meta("face", centers[index] - AdccArenaVenue.ACTIVE_CENTER)
+		# Tripo folding chairs, their backs to the wall.
+		FoldingChairs.build(root, "OfficialsChairs%d" % int(side), chairs, Vector2(-side, 0))
+	# Tripo retractable-belt posts (inputs/arena_models/warmup-stanchion.fbx).
+	TripoVenueModel.batch(root, "props/warmup-stanchion", "Stanchions", posts, WarmupArea.POST_SIZE, 0.0)
 	_batch(root, "BeltBarriers_MM", Vector3(2.7, 0.07, 0.055), BLACK, rails)
 
 
@@ -139,11 +138,11 @@ static func _desk_parts(
 	posts: Array[Transform3D]
 ) -> void:
 	for z: float in [-0.49, 0.49]:
-		seats.append(Transform3D(Basis.IDENTITY, anchor + Vector3(side * 0.83, 0.23, z)))
+		seats.append(Transform3D(Basis.IDENTITY, anchor + Vector3(side * 0.83, 0, z)))
 	for z: float in [-1.40, 1.40]:
 		rails.append(Transform3D(Basis.IDENTITY, anchor + Vector3(side * 1.15, 0.90, z)))
 		for offset: float in [-0.20, 2.50]:
-			posts.append(Transform3D(Basis.IDENTITY, anchor + Vector3(offset * side, 0.49, z)))
+			posts.append(Transform3D(Basis.IDENTITY, anchor + Vector3(offset * side, 0, z)))
 	rails.append(Transform3D(Basis(Vector3.UP, PI * 0.5), anchor + Vector3(side * 2.50, 0.90, 0)))
 
 
@@ -192,7 +191,6 @@ static func _backdrop(root: Node3D, title: String) -> void:
 
 
 static func _backdrop_wings(panel: Node3D, black: Material) -> void:
-	var frame: StandardMaterial3D = IbjjfPavilion.material(Color("#8b9198"), 0.43)
 	for x: float in [-9.05, 9.05]:
 		IbjjfPavilion.box(
 			panel, "SponsorTower", Vector3(x, 2.17, 0), Vector3(2.56, 4.3, 0.34), black
@@ -215,9 +213,8 @@ static func _backdrop_wings(panel: Node3D, black: Material) -> void:
 			Vector2(1.68, 0.54)
 		)
 		for offset: float in [-1.41, 1.41]:
-			IbjjfPavilion.box(
-				panel, "TrussUpright", Vector3(x + offset, 2.45, 0), Vector3(0.16, 4.9, 0.16), frame
-			)
+			var foot: Vector3 = Vector3(x + offset, 0, 0)
+			VenueProps.truss(panel, "TrussUpright", foot, foot + Vector3.UP * 4.9)
 
 
 static func _podium(root: Node3D) -> void:
@@ -228,7 +225,6 @@ static func _podium(root: Node3D) -> void:
 static func _concourse(root: Node3D) -> void:
 	var concourse: Node3D = AdccArenaVenue.section(root, "AccessConcourse")
 	var concrete: Material = IbjjfPavilion.material(Color("#828a94"), 0.83)
-	var dark: Material = IbjjfPavilion.material(Color("#21262c"), 0.72)
 	var red: Material = IbjjfPavilion.material(Color("#771d2a"), 0.72)
 	IbjjfPavilion.box(
 		concourse, "NorthFascia", Vector3(0, 5.2, -36.1), Vector3(49, 1.2, 0.65), concrete
@@ -237,19 +233,20 @@ static func _concourse(root: Node3D) -> void:
 		concourse, "UpperGallery", Vector3(0, 8.0, -37.8), Vector3(66, 0.42, 2.4), concrete
 	)
 	for side: float in [-1.0, 1.0]:
-		_access_portal(concourse, Vector3(side * 16.5, 0, -35.8), 0.0, red, dark)
-		_access_portal(concourse, Vector3(side * 16.5, 0, 36.2), PI, red, dark)
+		_access_portal(concourse, Vector3(side * 16.5, 0, -35.8), 0.0, red)
+		_access_portal(concourse, Vector3(side * 16.5, 0, 36.2), PI, red)
 
 
 static func _access_portal(
-	parent: Node3D, at: Vector3, angle: float, frame: Material, door: Material
+	parent: Node3D, at: Vector3, angle: float, frame: Material
 ) -> void:
 	var portal: Node3D = AdccArenaVenue.section(parent, "AccessPortal")
 	portal.position = at
 	portal.rotation.y = angle
 	IbjjfPavilion.box(portal, "Frame", Vector3(0, 1.38, 0), Vector3(3.1, 2.76, 0.90), frame)
-	IbjjfPavilion.box(portal, "Door", Vector3(0, 1.12, 0.46), Vector3(2.68, 2.25, 0.06), door)
-	venue_label(portal, "EXIT", Vector3(0, 2.5, 0.46), 0.35, WHITE)
+	# Tripo double fire doors (inputs/arena_models/exit-door.fbx) in the frame.
+	VenueProps.put(portal, "exit-door", Vector3(0, 0, 0.42), 0.0, Vector3(1.3, 1.0, 1.0))
+	venue_label(portal, "EXIT", Vector3(0, 2.5, 0.52), 0.35, WHITE)
 
 
 static func venue_label(

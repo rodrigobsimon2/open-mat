@@ -136,46 +136,22 @@ static func _scoreboard_material() -> StandardMaterial3D:
 
 
 static func _build_light_rig(root: Node3D) -> void:
-	## Square truss over MAT 08 with eight spot fixtures pointed at the mat.
-	var steel: StandardMaterial3D = IbjjfPavilion.material(Color("#9aa0a8"), 0.4)  # aluminium truss
-	steel.metallic = 0.7
+	## Square Tripo truss over MAT 08 (inputs/arena_models/box-truss.fbx) with
+	## eight moving heads (moving-head.fbx) turned to the mat.
+	var half: float = RIG_HALF_M + 0.15
+	var heads: Array[Transform3D] = []
+	var hang: float = RIG_HEIGHT_M - 0.05 - VenueProps.size("moving-head").y
 	for side: int in range(4):
 		var turn: Basis = Basis(Vector3.UP, PI * 0.5 * side)
 		var holder: Node3D = Node3D.new()
 		holder.name = "RigLado%d" % side
 		holder.transform = Transform3D(turn, turn * Vector3(0.0, RIG_HEIGHT_M, RIG_HALF_M))
 		root.add_child(holder)
-		IbjjfPavilion.box(
-			holder, "Trelica", Vector3.ZERO, Vector3(RIG_HALF_M * 2.0 + 0.3, 0.3, 0.3), steel
-		)
-	var fixtures: Array[Transform3D] = []
-	var lenses: Array[Transform3D] = []
-	for side: int in range(4):
-		var turn: Basis = Basis(Vector3.UP, PI * 0.5 * side)
+		VenueProps.truss(holder, "Trelica", Vector3.LEFT * half, Vector3.RIGHT * half)
 		for offset: float in [-2.0, 2.0]:
-			var at: Vector3 = turn * Vector3(offset, RIG_HEIGHT_M - 0.35, RIG_HALF_M)
-			var aim: Basis = Basis.looking_at(
-				-at.normalized() + Vector3(0.0, -0.4, 0.0), Vector3.UP
-			)
-			fixtures.append(Transform3D(aim, at))
-			lenses.append(Transform3D(aim, at + aim * Vector3(0.0, 0.0, -0.2)))
-	var black: StandardMaterial3D = IbjjfPavilion.material(Color("#141518"), 0.5)
-	IbjjfPavilion.multi(
-		root, "RigRefletores", IbjjfPavilion.box_mesh(Vector3(0.32, 0.32, 0.38), black), fixtures
-	)
-	var glow: StandardMaterial3D = IbjjfPavilion.material(Color.WHITE, 1.0)
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = Color(2.2, 2.1, 1.9)
-	var lens: CylinderMesh = CylinderMesh.new()
-	lens.top_radius = 0.12
-	lens.bottom_radius = 0.12
-	lens.height = 0.02
-	lens.radial_segments = 12
-	lens.material = glow
-	var flat: Array[Transform3D] = []
-	for transform: Transform3D in lenses:
-		flat.append(Transform3D(transform.basis * Basis(Vector3.RIGHT, PI * 0.5), transform.origin))
-	IbjjfPavilion.multi(root, "RigLentes", lens, flat)
+			var at: Vector3 = turn * Vector3(offset, hang, RIG_HALF_M)
+			heads.append(VenueProps.spot(at, atan2(-at.x, -at.z)))
+	VenueProps.scatter(root, "moving-head", "RigRefletores", heads)
 
 
 static func _build_broadcast_camera(root: Node3D) -> void:

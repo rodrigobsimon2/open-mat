@@ -109,20 +109,11 @@ static func _fill(
 
 
 static func _build_seats(stands: Node3D, seats: Array[Transform3D]) -> void:
-	## Pan and back of every seat in two draw calls.
-	var shell: StandardMaterial3D = IbjjfPavilion.material(SEAT_BLUE, 0.55)
+	## Tripo stadium seats (inputs/arena_models/stadium-seat.fbx, 13/12/2026).
 	var pans: Array[Transform3D] = []
-	var backs: Array[Transform3D] = []
 	for foot: Transform3D in seats:
-		pans.append(foot.translated_local(Vector3(0.0, 0.41, 0.0)))
-		backs.append(foot.translated_local(Vector3(0.0, 0.65, -0.21)))
-	preload("res://arena/ringside_details.gd").seat_mounts(stands, pans)
-	IbjjfPavilion.multi(
-		stands, "SeatPans", IbjjfPavilion.box_mesh(Vector3(0.50, 0.09, 0.44), shell), pans
-	)
-	IbjjfPavilion.multi(
-		stands, "SeatBacks", IbjjfPavilion.box_mesh(Vector3(0.50, 0.41, 0.075), shell), backs
-	)
+		pans.append(foot.translated_local(Vector3.UP * VenueProps.SEAT_PAN_M))
+	VenueProps.seats(stands, "SeatPans", pans, SEAT_BLUE.lightened(0.35))
 
 
 static func _build_people(stands: Node3D, people: Array[Array]) -> void:

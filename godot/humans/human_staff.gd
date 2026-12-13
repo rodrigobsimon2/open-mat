@@ -12,6 +12,8 @@ const STANDING_COACHES: PackedStringArray = ["coach_7", "coach_8", "coach_9", "c
 const PRESS: PackedStringArray = ["press_1", "press_2", "press_3", "press_4"]
 ## Athletes loosening up in the warm-up area, in the standard uniforms (WarmupArea).
 const WARMUP_ATHLETES: PackedStringArray = ["athlete_1", "athlete_2", "athlete_3"]
+## Crew, medic, weigh-in official and athletes waiting around the arenas (VenueLife).
+const FLOOR_ATHLETES: PackedStringArray = ["athlete_4", "athlete_5", "athlete_6"]
 ## Fields of HumanAppearance; race = (African, Asian, Caucasian).
 const TABLE: Dictionary = {
 	"ibjjf": {
@@ -49,6 +51,38 @@ const TABLE: Dictionary = {
 	"athlete_3": {
 		"race": Vector3(0.0, 0.9, 0.1), "skin": "young_asian_male", "hair": "short04", "hair_color": Color(0.03, 0.03, 0.03), "muscle": 0.7, "weight": 0.35,
 		"clothes": {"standard_uniform": true, "uniform_style": 3},
+	},
+	"athlete_4": {
+		"race": Vector3(0.3, 0.1, 0.6), "skin": "young_caucasian_male", "hair": "short01", "hair_color": Color(0.08, 0.06, 0.05), "muscle": 0.8, "weight": 0.55,
+		"clothes": {"standard_uniform": true, "uniform_style": 2}, "skin_tint": Color(0.85, 0.76, 0.7),
+	},
+	"athlete_5": {
+		"race": Vector3(0.0, 0.8, 0.2), "skin": "young_asian_male", "hair": "short02", "hair_color": Color(0.03, 0.03, 0.03), "muscle": 0.75, "weight": 0.4,
+		"clothes": {"standard_uniform": true, "uniform_style": 0},
+	},
+	"athlete_6": {
+		"race": Vector3(0.8, 0.0, 0.2), "skin": "young_african_male", "hair": "short04", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.75, "weight": 0.65,
+		"clothes": {"standard_uniform": true, "uniform_style": 3},
+	},
+	"crew_1": {
+		"outfit": "official", "race": Vector3(0.1, 0.0, 0.9), "skin": "young_caucasian_male", "age": 0.42,
+		"hair": "short01", "hair_color": Color(0.2, 0.14, 0.08), "muscle": 0.55, "weight": 0.6,
+	},
+	"crew_2": {
+		"outfit": "official", "race": Vector3(0.7, 0.1, 0.2), "skin": "young_african_male", "age": 0.45,
+		"hair": "short04", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.6, "weight": 0.7,
+	},
+	"crew_3": {
+		"outfit": "jacket", "race": Vector3(0.0, 0.7, 0.3), "skin": "young_asian_male", "age": 0.4,
+		"hair": "short02", "hair_color": Color(0.03, 0.03, 0.03), "muscle": 0.5, "weight": 0.45,
+	},
+	"medic_1": {
+		"sex": "female", "outfit": "woman_tee", "race": Vector3(0.5, 0.0, 0.5), "skin": "young_caucasian_female", "age": 0.45,
+		"hair": "ponytail01", "hair_color": Color(0.06, 0.05, 0.04), "muscle": 0.45, "weight": 0.5, "skin_tint": Color(0.8, 0.7, 0.62),
+	},
+	"table_1": {
+		"outfit": "shirt", "race": Vector3(0.0, 0.0, 1.0), "skin": "middleage_caucasian_male", "age": 0.64,
+		"hair": "", "muscle": 0.4, "weight": 0.7,
 	},
 	"ibjjf_registrar": {
 		"outfit": "suit", "race": Vector3(0.0, 0.2, 0.8), "skin": "middleage_asian_male", "age": 0.5,

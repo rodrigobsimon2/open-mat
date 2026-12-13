@@ -110,14 +110,43 @@ func _test_venue(id: String) -> void:
 	for label: String in way.areas:
 		var hits: PackedStringArray = _intrusions(venue, way, way.areas[label] as Rect2)
 		_expect(hits.is_empty(), "%s area %s is clear: %s" % [id, label, hits])
+	_check_life(id, venue, rules, way)
 	_expect(way.contains(way.warmup_start), "%s walk-in starts inside the warm-up area" % id)
 	var reach: Dictionary = _reachable(way, way.warmup_start)
 	_expect(reach.has(_cell(Vector2.ZERO)), "%s warm-up reaches the mat in play" % id)
 	_expect(reach.has(_cell(way.podium_mark)), "%s warm-up reaches the podium front %s" % [id, way.podium_mark])
+	_expect(way.contains(way.exit_mark) and reach.has(_cell(way.exit_mark)), "%s the athlete can walk to the exit door %s (operator 14/12/2026)" % [id, way.exit_mark])
 	_expect(_podium_mark_faces_podium(venue, way), "%s podium mark stands in front of the podium" % id)
 	_expect(not way.fight_areas.is_empty() and _onto_other_mats(way, reach) == 0, "%s the walk never enters another mat's combat area (operator 09/12/2026)" % id)
 	holder.queue_free()
 	await process_frame
+
+
+func _check_life(id: String, venue: Node3D, rules: BoutRules, way: VenueWalkway) -> void:
+	## Operator 13/12/2026: people and clutter round every walkable arena, never in the walker's way.
+	var life: Node3D = venue.find_child(VenueLife.NODE, true, false) as Node3D
+	var people: Array = VenueLife.PEOPLE[rules.venue]
+	var staff: VenueStaff = life.get_node(VenueLife.STAFF_NODE) as VenueStaff
+	_expect(people.size() >= 8 and staff.rigs.size() == people.size(), "%s has %d people around the floor" % [id, staff.rigs.size()])
+	_expect(life.get_child_count() - 1 == (VenueLife.PROPS[rules.venue] as Array).size(), "%s has its detail props" % id)
+	var others: Array[AABB] = []
+	for item: Node in venue.find_children("*", "GeometryInstance3D", true, false):
+		if life.is_ancestor_of(item) or not (item as Node3D).is_visible_in_tree():
+			continue
+		for box: AABB in _pieces(item as GeometryInstance3D):
+			others.append((item as Node3D).global_transform * box)
+	var crowded: PackedStringArray = []
+	for rect: Rect2 in VenueLife.footprints(rules):
+		var spot: Vector2 = rect.get_center()
+		if way.contains(spot):
+			crowded.append("walkable %s" % spot)
+		var ground: float = way.floor_y(spot)
+		var body: AABB = AABB(Vector3(spot.x - 0.2, ground + LOW_M, spot.y - 0.2), Vector3(0.4, HEAD_M - LOW_M, 0.4))
+		for other: AABB in others:
+			if other.intersects(body) and other.size.x * other.size.z < 400.0:
+				crowded.append("inside something %s" % spot)
+				break
+	_expect(crowded.is_empty(), "%s life stands on free floor: %s" % [id, crowded])
 
 
 func _onto_other_mats(way: VenueWalkway, reach: Dictionary) -> int:
@@ -136,7 +165,7 @@ func _intrusions(venue: Node3D, way: VenueWalkway, area: Rect2) -> PackedStringA
 		var geometry: GeometryInstance3D = item as GeometryInstance3D
 		# The athletes stretching on the mats leave the walking to the player's steering.
 		var standing: bool = false
-		for people: String in ["WarmupAthletes", "AbsoluteRegistrar"]:
+		for people: String in ["WarmupAthletes", "AbsoluteRegistrar", VenueLife.STAFF_NODE]:
 			var group: Node = venue.find_child(people, true, false)
 			standing = standing or (group != null and group.is_ancestor_of(geometry))
 		if standing:

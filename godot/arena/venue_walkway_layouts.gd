@@ -78,11 +78,20 @@ static func ibjjf() -> VenueWalkway:
 	way.floor_height = -IbjjfPavilion.MAT_THICKNESS_M
 	way.add_level(IbjjfPavilion.BLOCK_MIN, IbjjfPavilion.BLOCK_MAX, IbjjfPavilion.MAT_TOP_Y)
 	var warmup_x: float = IbjjfPavilionProps.WARMUP_GAP_X
-	way.add_area(VenueWalkway.WARMUP, Vector2(14.2, 6.5), Vector2(25.0, 10.0))
+	# Operator 13/12/2026 ("aumente as áreas caminháveis"): the warm-up takes
+	# the whole right end of the front walkway, to the steel barrier.
+	way.add_area(VenueWalkway.WARMUP, Vector2(14.2, 6.5), Vector2(29.2, 10.0))
+	way.add_area("side_nook", Vector2(26.7, 2.7), Vector2(29.2, 6.6))
 	way.add_area("warmup_gap", Vector2(warmup_x - 0.8, 3.2), Vector2(warmup_x + 0.8, 6.6))
 	# The safety band of the front mats, outside their combat areas (z 3.5):
 	# the technical seats sit on the block edge (z 4.5-5.0) at every corner.
-	way.add_area("front_band", Vector2(-22.0, IbjjfPavilion.COMBAT_HALF_M + 0.1), Vector2(warmup_x + 0.8, 4.3))
+	way.add_area("front_band", Vector2(-25.8, IbjjfPavilion.COMBAT_HALF_M + 0.1), Vector2(warmup_x + 0.8, 4.3))
+	# Round the mat block: past the scoring tables on the left, along the back
+	# of the mats and into the bullpen behind the drapes.
+	way.add_area("west_lane", Vector2(-25.8, -14.0), Vector2(-24.2, 4.3))
+	way.add_area("back_band", Vector2(-25.8, -14.0), Vector2(6.4, -13.56))
+	way.add_area("bullpen_gate", Vector2(-7.4, -17.0), Vector2(-6.15, -13.9))
+	way.add_area("bullpen", Vector2(-13.9, -19.0), Vector2(3.9, -17.1))
 	way.add_area(VenueWalkway.MAT, Vector2(-4.2, -4.2), Vector2(4.2, 4.2))
 	var podium: Vector3 = IbjjfHallSignage.PODIUM_SPOT
 	way.add_area(VenueWalkway.PODIUM, Vector2(podium.x - 2.5, 3.2), Vector2(podium.x + 2.5, 6.8))
@@ -92,7 +101,8 @@ static func ibjjf() -> VenueWalkway:
 	var gate: Vector2 = IbjjfHallSignage.VENDOR_GAP_X
 	way.add_area("vendor_lane", Vector2(5.85, -15.2), Vector2(6.4, 4.3))
 	way.add_area("vendor_gate", Vector2(5.85, -17.2), Vector2(gate.y - 0.6, -15.0))
-	way.add_area("vendor_row", Vector2(5.85, -17.2), Vector2(22.0, -16.4))
+	way.add_area("vendor_row", Vector2(5.85, -17.2), Vector2(29.0, -16.4))
+	way.add_area("vendor_corner", Vector2(26.6, -17.2), Vector2(29.2, -13.0))
 	way.block_mats(IbjjfMatDetails.mat_centers(), IbjjfPavilion.COMBAT_HALF_M)
 	way.warmup_start = Vector2(21.0, 8.4)
 	way.warmup_facing = Vector2(-1, -0.4).normalized()
@@ -116,6 +126,17 @@ static func ufc_opens() -> VenueWalkway:
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area("podium_side", Vector2(-4.4, front + 0.5), Vector2(-3.1, 12.8))
 	way.add_area(VenueWalkway.PODIUM, Vector2(-3.2, 11.2), Vector2(2.6, 12.8))
+	# Operator 13/12/2026: the whole floor. Inside the barricades around the
+	# six octagons, out the open back between the scoring tables to the tent
+	# row, and round the outside of the barricades to the front of the stand.
+	way.add_area("infield", Vector2(-19.6, -18.3), Vector2(19.6, 6.2))
+	var gaps: PackedVector2Array = [Vector2(-19.6, -10.4), Vector2(-7.6, 1.6), Vector2(4.4, 13.6), Vector2(16.4, 19.6)]
+	for index: int in gaps.size():
+		way.add_area("back_gap_%d" % index, Vector2(gaps[index].x, -20.7), Vector2(gaps[index].y, -18.2))
+	way.add_area("tent_row", Vector2(-25.5, -21.9), Vector2(25.5, -20.6))
+	way.add_area("west_walk", Vector2(-25.5, -21.9), Vector2(-21.4, 9.1))
+	way.add_area("east_walk", Vector2(21.4, -21.9), Vector2(25.5, 16.3))
+	way.add_area("front_walk", Vector2(-12.0, 13.0), Vector2(25.5, 16.3))
 	way.block_mats(UfcOpensVenue.centers(), UfcOpensVenue.OCTAGON_APOTHEM_M)
 	way.warmup_start = Vector2(-20.0, 13.0)
 	way.warmup_facing = Vector2(1, -0.3).normalized()
@@ -132,7 +153,17 @@ static func adcc() -> VenueWalkway:
 		way.add_level(Vector2(column - 4.7, -25.5), Vector2(column + 4.7, 35.0), 0.0)
 	way.add_area(VenueWalkway.WARMUP, Vector2(6.5, 36.0), Vector2(15.5, 40.0))
 	# Clear of the corner chair of the last row (backrest to z 35.7).
-	way.add_area("bottom_lane", Vector2(-2.6, 35.8), Vector2(15.5, 36.8))
+	way.add_area("bottom_lane", Vector2(-2.6, 35.8), Vector2(18.8, 36.8))
+	# Operator 13/12/2026: round the mat island. Outside both columns (between
+	# the corner chairs and the officials' desks), under the LED backdrop,
+	# across between mat rows and the open floor left of the podium.
+	way.add_area("west_lane", Vector2(-7.4, -28.4), Vector2(-5.7, 34.7))
+	way.add_area("north_floor", Vector2(-7.4, -28.4), Vector2(18.8, -25.6))
+	way.add_area("east_lane", Vector2(16.7, -28.4), Vector2(18.8, 36.8))
+	way.add_area("cross_14", Vector2(-7.4, 14.0), Vector2(5.2, 14.45))
+	way.add_area("cross_24", Vector2(-7.4, 24.0), Vector2(5.2, 24.45))
+	way.add_area("south_west", Vector2(-10.9, 34.6), Vector2(-3.1, 40.2))
+	way.add_area("south_link", Vector2(-3.2, 35.8), Vector2(-2.5, 36.8))
 	_adcc_column_edge(way)
 	way.add_area("mat_entry", Vector2(4.0, -0.6), Vector2(6.05, 0.6))
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
@@ -169,6 +200,16 @@ static func adcc_worlds(active: int) -> VenueWalkway:
 	# Outside the corner chairs (x 5.6-5.8) of each mat.
 	way.add_area("deck_turn", at.call(-1.3, ramp.y), at.call(7.3, ramp.y + 1.2))
 	way.add_area("deck_side", Vector2(6.1, ramp.y + shift), Vector2(7.3, 0.6))
+	# Operator 13/12/2026: all the black deck round the three mats, and the
+	# arena floor between the stage and the podium.
+	way.add_area("deck_east", at.call(6.6, -21.6), at.call(8.7, 21.6))
+	way.add_area("deck_west", at.call(-8.7, -21.6), at.call(-6.6, 21.6))
+	way.add_area("deck_north", at.call(-8.7, -21.6), at.call(8.7, -17.5))
+	way.add_area("deck_south", at.call(-8.7, 17.5), at.call(8.7, 21.6))
+	way.add_area("deck_gap_1", at.call(-8.7, -7.7), at.call(8.7, -4.8))
+	way.add_area("deck_gap_2", at.call(-8.7, 4.8), at.call(8.7, 7.7))
+	way.add_area("floor_east", at.call(2.1, -32.4), at.call(13.8, -27.5))
+	way.add_area("floor_podium", at.call(9.1, -27.6), at.call(13.8, -23.3))
 	way.add_area("deck_entry", Vector2(4.4, -0.6), Vector2(7.3, 0.6))
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area("runway_exit", at.call(1.2, -28.2), at.call(4.0, -26.8))

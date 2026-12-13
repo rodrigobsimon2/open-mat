@@ -14,6 +14,7 @@ static func install(parent: Node3D, rules: BoutRules) -> Node3D:
 		var way: VenueWalkway = VenueWalkway.for_rules(rules)
 		if way != null:
 			WarmupArea.build(venue, way)
+			VenueLife.build(venue, rules, way)
 			if rules.venue == BoutRules.VENUE_IBJJF_MAT:
 				WarmupArea.add_registrar(venue, way)
 	FullQualityLook.apply(parent)  # M4 picture on every arena (06/12/2026)
@@ -46,29 +47,12 @@ static func install_broadcast_lights(venue: Node3D, layout: String) -> void:
 		BoutRules.VENUE_ADCC_MAT: Vector2(4.5, 5.8),
 		BoutRules.VENUE_ADCC_WORLDS: Vector2(6.5, 9.5),
 	}[layout]
-	var steel: StandardMaterial3D = IbjjfPavilion.material(Color("#303338"), 0.42)
 	var diffuser: StandardMaterial3D = IbjjfPavilion.material(Color.WHITE, 0.65)
 	diffuser.emission_enabled = true
 	diffuser.emission = Color("#fff2db")
 	var frame: Node3D = AdccArenaVenue.section(venue, "BroadcastTruss")
 	frame.position = Vector3(0, span.y + 0.32, -0.6 * span.x)
-	for chord: float in [-0.16, 0.16]:
-		IbjjfPavilion.box(
-			frame, "Chord", Vector3.UP * chord, Vector3(span.x * 2.0, 0.04, 0.04), steel
-		)
-	var braces: Array[Transform3D] = []
-	var pitch: float = span.x / 12.0
-	for panel: int in range(24):
-		var tilt: float = atan2(0.32, pitch) * (1 if panel % 2 == 0 else -1)
-		braces.append(
-			Transform3D(Basis(Vector3.BACK, tilt), Vector3(-span.x + (panel + 0.5) * pitch, 0, 0))
-		)
-	IbjjfPavilion.multi(
-		frame,
-		"Braces",
-		IbjjfPavilion.box_mesh(Vector3(Vector2(pitch, 0.32).length(), 0.025, 0.025), steel),
-		braces
-	)
+	VenueProps.truss(frame, "Truss", Vector3.LEFT * span.x, Vector3.RIGHT * span.x)
 	for side: float in [-1.0, 1.0]:
 		var bank: SpotLight3D = SpotLight3D.new()
 		bank.name = "BroadcastBankLeft" if side < 0 else "BroadcastBankRight"
@@ -79,7 +63,10 @@ static func install_broadcast_lights(venue: Node3D, layout: String) -> void:
 		bank.light_energy = 0.55
 		bank.spot_range = bank.position.length() + 6.0
 		bank.spot_angle = 38.0
-		IbjjfPavilion.box(bank, "Housing", Vector3.ZERO, Vector3(1.24, 0.28, 0.26), steel)
-		for cell: int in range(4):
-			var center: Vector3 = Vector3((cell - 1.5) * 0.3, 0, -0.14)
-			IbjjfPavilion.box(bank, "Panel%d" % cell, center, Vector3(0.26, 0.21, 0.025), diffuser)
+		# The lamps face the beam (-Z of the light), hung by the yoke.
+		var drop: Vector3 = Vector3.DOWN * VenueProps.size("led-light-bank").y * 0.5
+		VenueProps.put(bank, "led-light-bank", drop, PI)
+		var glow: MeshInstance3D = IbjjfPavilion.box(
+			bank, "Glow", Vector3(0, 0, -0.37), Vector3(1.0, 0.3, 0.01), diffuser
+		)
+		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

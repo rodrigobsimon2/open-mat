@@ -25,7 +25,6 @@ const DRAPE_X: float = -28.6
 const DRAPE_HEIGHT_M: float = 2.2
 const BARRICADE_HEIGHT_M: float = 1.1
 const BARRICADE_SEGMENT_M: float = 2.0
-const BARRICADE_BARS: int = 7
 const FRONT_BARRICADE_Z: float = 5.8
 ## Awards entrance: the front barricade opens in front of the podium so the
 ## ceremony camera sees it from the mat block (09/12/2026).
@@ -38,14 +37,15 @@ const SIDE_BARRICADE_X: float = 25.8
 const METAL_BARRICADE_Z: float = 10.3
 const METAL_BARRICADE_X: float = 29.8
 const METAL_BARRIER_M: float = 2.0
-const BLEACHER_ROWS: int = 3
-## The front bleacher has one row fewer and stands back: the technical area takes
-## the strip behind the yellow barricade (IbjjfTechnicalArea, 11/12/2026).
-const FRONT_BLEACHER_ROWS: int = 2
 const BLEACHER_SEATS: int = 16
-const BLEACHER_FRONT_Z: float = 8.2
-const BLEACHER_ROW_DEPTH_M: float = 0.85
-const BLEACHER_ROW_RISE_M: float = 0.42
+## First row of fans: the bleacher stands behind the technical area
+## (IbjjfTechnicalArea, 11/12/2026).
+const BLEACHER_FRONT_Z: float = 8.4
+const FRONT_DEPTH_M: float = 1.7
+const FRONT_HEIGHT_M: float = 0.75
+const SIDE_DEPTH_M: float = 3.0
+const SIDE_HEIGHT_M: float = 1.45
+const YELLOW_BARRICADES: String = "GradesAmarelas"
 const SEAT_SPACING_M: float = 1.5
 const SIDE_SEATS: int = 10
 const SIDE_BLEACHER_X: float = 26.6
@@ -79,7 +79,7 @@ static func _build_tables(root: Node3D) -> void:
 		for offset: float in [-0.45, 0.45]:
 			chairs.append(Transform3D(Basis(), Vector3(TABLE_X - 0.75, floor_y, z + offset)))
 	_build_chairs(root, chairs, grey)
-	_build_tv(root, screen, grey)
+	_build_tv(root, screen)
 
 
 static func _build_chairs(root: Node3D, spots: Array[Transform3D], surface: Material) -> void:
@@ -92,34 +92,35 @@ static func _build_chairs(root: Node3D, spots: Array[Transform3D], surface: Mate
 	FoldingChairs.build(root, "CadeirasMesa", spots, Vector2.RIGHT)
 
 
-static func _build_tv(root: Node3D, screen: Material, metal: Material) -> void:
-	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	var at: Vector3 = Vector3(TABLE_X + 0.3, floor_y, 4.0)
-	IbjjfPavilion.box(root, "TvTripe", at + Vector3(0, 0.75, 0), Vector3(0.06, 1.5, 0.06), metal)
-	var tv: MeshInstance3D = IbjjfPavilion.box(
-		root, "TvPlacar", at + Vector3(0, 1.75, 0), Vector3(0.08, 0.62, 1.05), screen
-	)
-	tv.rotation.y = 0.35
+static func _build_tv(root: Node3D, screen: Material) -> void:
+	## Tripo display on a wheeled stand (inputs/arena_models/tv-stand.fbx)
+	## turned to the mats; the lit picture stays a plane over its glass.
+	var at: Vector3 = Vector3(TABLE_X + 0.3, -IbjjfPavilion.MAT_THICKNESS_M, 4.0)
+	var stand: Node3D = VenueProps.put(root, "tv-stand", at, PI * 0.5 + 0.35)
+	stand.name = "TvPlacar"
+	IbjjfPavilion.box(stand, "Tela", Vector3(0, 1.27, 0.115), Vector3(1.4, 0.76, 0.01), screen)
 
 
 static func _build_drapes(root: Node3D) -> void:
-	var drape: StandardMaterial3D = IbjjfPavilion.material(Color("#0c0c0e"), 1.0)
-	var height: float = DRAPE_HEIGHT_M
-	var y: float = height * 0.5 - IbjjfPavilion.MAT_THICKNESS_M
-	IbjjfPavilion.box(root, "CortinaMesas", Vector3(DRAPE_X, y, -5.5), Vector3(0.08, height, 21.0), drape)
-	IbjjfPavilion.box(root, "CortinaFrente", Vector3(-27.0, y, 6.2), Vector3(3.2, height, 0.08), drape)
+	## Tripo pipe and drape (inputs/arena_models/pipe-drape.fbx) behind the tables.
+	var y: float = -IbjjfPavilion.MAT_THICKNESS_M
+	VenueProps.drape(root, "CortinaMesas", Vector3(DRAPE_X, y, -16.0), Vector3(DRAPE_X, y, 5.0), DRAPE_HEIGHT_M)
+	VenueProps.drape(root, "CortinaFrente", Vector3(-28.6, y, 6.2), Vector3(-25.4, y, 6.2), DRAPE_HEIGHT_M)
 
 
 static func _build_warm_up(root: Node3D) -> void:
 	## U-shaped bullpen behind MAT 02 / MAT 03, opening toward the mats.
-	var drape: StandardMaterial3D = IbjjfPavilion.material(Color("#0c0c0e"), 1.0)
-	var y: float = DRAPE_HEIGHT_M * 0.5 - IbjjfPavilion.MAT_THICKNESS_M
-	var size: Vector3 = Vector3(0.08, DRAPE_HEIGHT_M, 0.08)
-	IbjjfPavilion.box(root, "AquecimentoFundo", Vector3(-5.0, y, -20.5), size + Vector3(19.0, 0, 0), drape)
-	IbjjfPavilion.box(root, "AquecimentoEsq", Vector3(-14.5, y, -18.4), size + Vector3(0, 0, 4.2), drape)
-	IbjjfPavilion.box(root, "AquecimentoDir", Vector3(4.5, y, -18.4), size + Vector3(0, 0, 4.2), drape)
-	for x: float in [-11.0, 1.0]:
-		IbjjfPavilion.box(root, "AquecimentoFrente%d" % int(x), Vector3(x, y, -16.3), size + Vector3(7.0, 0, 0), drape)
+	var y: float = -IbjjfPavilion.MAT_THICKNESS_M
+	var runs: Array[PackedVector2Array] = [
+		[Vector2(-14.5, -20.5), Vector2(4.5, -20.5)],
+		[Vector2(-14.5, -20.5), Vector2(-14.5, -16.3)],
+		[Vector2(4.5, -20.5), Vector2(4.5, -16.3)],
+		[Vector2(-14.5, -16.3), Vector2(-7.5, -16.3)],
+		[Vector2(-2.5, -16.3), Vector2(4.5, -16.3)],
+	]
+	for index: int in runs.size():
+		var run: PackedVector2Array = runs[index]
+		VenueProps.drape(root, "Aquecimento%d" % index, Vector3(run[0].x, y, run[0].y), Vector3(run[1].x, y, run[1].y), DRAPE_HEIGHT_M)
 
 
 static func _build_tents(root: Node3D) -> void:
@@ -160,7 +161,7 @@ static func _tent_logo(root: Node3D, at: Vector3, logo: String) -> void:
 
 static func _build_barricades(root: Node3D) -> void:
 	## Open yellow barricades (operator 29/11/2026: "as grades em amarelo tem que
-	## ser vazadas"): rails, end posts and vertical bars, feet on the floor.
+	## ser vazadas"): the Tripo steel frame with vertical bars, feet on the floor.
 	var segments: Array[Transform3D] = []
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
 	var x: float = IbjjfPavilion.BLOCK_MIN.x + 1.0
@@ -174,29 +175,11 @@ static func _build_barricades(root: Node3D) -> void:
 	while z < FRONT_BARRICADE_Z:
 		segments.append(Transform3D(turn, Vector3(SIDE_BARRICADE_X, floor_y, z)))
 		z += BARRICADE_SEGMENT_M
-	var yellow: StandardMaterial3D = IbjjfPavilion.material(Color("#f2c418"), 0.5)
-	var length: float = BARRICADE_SEGMENT_M - 0.1
-	for part: Array in barricade_parts(length):
-		var placements: Array[Transform3D] = []
-		for segment: Transform3D in segments:
-			for offset: Vector3 in part[1]:
-				placements.append(segment.translated_local(offset))
-		IbjjfPavilion.multi(root, "Barricada" + str(part[0]), IbjjfPavilion.box_mesh(part[2], yellow), placements)
+	var fit: Vector3 = Vector3(BARRICADE_SEGMENT_M - 0.1, BARRICADE_HEIGHT_M, 0.55)
+	VenueProps.scatter(
+		root, "yellow-barricade", YELLOW_BARRICADES, segments, fit / VenueProps.size("yellow-barricade")
+	)
 	_build_metal_barricades(root)
-
-
-static func barricade_parts(length: float) -> Array:
-	## [name, local offsets, box size] of one segment's pieces.
-	var top: float = BARRICADE_HEIGHT_M - 0.06
-	var bars: Array[Vector3] = []
-	for index: int in range(BARRICADE_BARS):
-		bars.append(Vector3(lerpf(-length * 0.5 + 0.2, length * 0.5 - 0.2, float(index) / (BARRICADE_BARS - 1)), 0.64, 0.0))
-	return [
-		["Trilhos", [Vector3(0.0, top, 0.0), Vector3(0.0, 0.24, 0.0)], Vector3(length, 0.07, 0.06)],
-		["Postes", [Vector3(-length * 0.5 + 0.04, 0.58, 0.0), Vector3(length * 0.5 - 0.04, 0.58, 0.0)], Vector3(0.07, top - 0.1, 0.07)],
-		["Barras", bars, Vector3(0.028, top - 0.3, 0.028)],
-		["Pes", [Vector3(-length * 0.5 + 0.04, 0.04, 0.0), Vector3(length * 0.5 - 0.04, 0.04, 0.0)], Vector3(0.12, 0.08, 0.55)],
-	]
 
 
 static func metal_barricade_spots() -> Array[Transform3D]:
@@ -220,32 +203,28 @@ static func _build_metal_barricades(root: Node3D) -> void:
 
 
 static func _build_bleacher(root: Node3D) -> void:
-	## Low aluminium bleacher in the front walkway; seat boxes 9 cm thick (Crowd).
-	var metal: StandardMaterial3D = IbjjfPavilion.material(Color("#8d939b"), 0.4)
-	metal.metallic = 0.7
-	var seat_surface: StandardMaterial3D = IbjjfPavilion.material(Color("#2e3440"), 0.7)
+	## Tripo aluminium bleachers (inputs/arena_models/bleacher.fbx, 13/12/2026).
+	## Front walkway: every other plank is a footrest, so two rows of fans face
+	## the mats. Right walkway: fans on all four planks.
+	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
+	var front: Transform3D = VenueProps.spot(Vector3(0, floor_y, BLEACHER_FRONT_Z + 0.21), PI)
 	var width: float = SEAT_SPACING_M * BLEACHER_SEATS
-	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	for row: int in range(FRONT_BLEACHER_ROWS):
-		var z: float = BLEACHER_FRONT_Z + row * BLEACHER_ROW_DEPTH_M
-		var top: float = floor_y + 0.42 + row * BLEACHER_ROW_RISE_M
-		IbjjfPavilion.box(root, "Arquibancada%d" % row, Vector3(0.0, (top + floor_y) * 0.5 - 0.05, z + 0.05), Vector3(width, top - floor_y - 0.1, BLEACHER_ROW_DEPTH_M), metal)
-		IbjjfPavilion.box(root, "StepEdge%d" % row, Vector3(0, top - 0.10, z - BLEACHER_ROW_DEPTH_M * 0.5 + 0.07), Vector3(width, 0.018, 0.05), seat_surface)
-		for seat: int in range(BLEACHER_SEATS):
-			var x: float = (seat - (BLEACHER_SEATS - 1) * 0.5) * SEAT_SPACING_M + (0.35 if row % 2 else 0.0)
-			IbjjfPavilion.box(root, "Assento%d_%d" % [row, seat], Vector3(x, top - 0.045, z), Vector3(0.5, 0.09, 0.42), seat_surface)
-	_build_side_bleacher(root, metal, seat_surface)
-
-
-static func _build_side_bleacher(root: Node3D, metal: Material, seat_surface: Material) -> void:
-	## Second bleacher in the right walkway, along the mats' short side.
-	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
+	VenueProps.bleacher(root, "Arquibancada", front, width, FRONT_DEPTH_M, FRONT_HEIGHT_M)
+	_seats(root, "Assento%d_%d", front, [1, 3], BLEACHER_SEATS, Vector2(FRONT_DEPTH_M, FRONT_HEIGHT_M))
+	var side: Transform3D = VenueProps.spot(Vector3(SIDE_BLEACHER_X + 1.15, floor_y, SIDE_BLEACHER_Z), -PI * 0.5)
 	var length: float = SEAT_SPACING_M * SIDE_SEATS
-	for row: int in range(BLEACHER_ROWS):
-		var x: float = SIDE_BLEACHER_X + row * BLEACHER_ROW_DEPTH_M
-		var top: float = floor_y + 0.42 + row * BLEACHER_ROW_RISE_M
-		IbjjfPavilion.box(root, "ArquibancadaLado%d" % row, Vector3(x + 0.05, (top + floor_y) * 0.5 - 0.05, SIDE_BLEACHER_Z), Vector3(BLEACHER_ROW_DEPTH_M, top - floor_y - 0.1, length), metal)
-		IbjjfPavilion.box(root, "SideStepEdge%d" % row, Vector3(x - BLEACHER_ROW_DEPTH_M * 0.5 + 0.07, top - 0.10, SIDE_BLEACHER_Z), Vector3(0.05, 0.018, length), seat_surface)
-		for seat: int in range(SIDE_SEATS):
-			var z: float = SIDE_BLEACHER_Z + (seat - (SIDE_SEATS - 1) * 0.5) * SEAT_SPACING_M + (0.35 if row % 2 else 0.0)
-			IbjjfPavilion.box(root, "AssentoLado%d_%d" % [row, seat], Vector3(x, top - 0.045, z), Vector3(0.42, 0.09, 0.5), seat_surface)
+	VenueProps.bleacher(root, "ArquibancadaLado", side, length, SIDE_DEPTH_M, SIDE_HEIGHT_M)
+	_seats(root, "AssentoLado%d_%d", side, [0, 1, 2, 3], SIDE_SEATS, Vector2(SIDE_DEPTH_M, SIDE_HEIGHT_M))
+
+
+static func _seats(
+	root: Node3D, label: String, bleacher: Transform3D, planks: Array, count: int, profile: Vector2
+) -> void:
+	## Cushions where Crowd seats the fans ("Assento*"), one row per seat plank.
+	var cushion: StandardMaterial3D = IbjjfPavilion.material(Color("#2e3440"), 0.7)
+	for row: int in planks.size():
+		var plank: Vector2 = VenueProps.bleacher_plank(planks[row], profile.x, profile.y)
+		for seat: int in count:
+			var along: float = (seat - (count - 1) * 0.5) * SEAT_SPACING_M + (0.35 if row % 2 else 0.0)
+			var pad: MeshInstance3D = IbjjfPavilion.box(root, label % [row, seat], Vector3.ZERO, Vector3(0.5, 0.09, 0.3), cushion)
+			pad.transform = bleacher.translated_local(Vector3(along, plank.y + 0.045, plank.x))

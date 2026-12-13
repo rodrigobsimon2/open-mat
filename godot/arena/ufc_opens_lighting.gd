@@ -164,11 +164,13 @@ static func _fixtures(rig: Node3D) -> void:
 	IbjjfPavilion.multi(
 		rig, "LampHeads", IbjjfPavilion.box_mesh(Vector3(0.7, 0.12, 0.7), lamp), fixture_spots()
 	)
-	var steel: StandardMaterial3D = IbjjfPavilion.material(Color("#2c2f36"), 0.5)
-	var trusses: Array[Transform3D] = []
+	# Tripo high-bays over the lit plates, on Tripo box trusses (13/12/2026).
+	var bodies: Array[Transform3D] = []
+	for spot: Transform3D in fixture_spots():
+		bodies.append(spot.translated(Vector3.UP * 0.06))
+	VenueProps.scatter(rig, "highbay-light", "LampBodies", bodies, Vector3(0.4, 0.3, 1.0))
 	for row: float in UfcOpensVenue.ROWS:
 		for offset: float in [-2.2, 2.2]:
-			trusses.append(Transform3D(Basis(), Vector3(0.0, RIG_HEIGHT_M + 0.7, row + offset)))
-	IbjjfPavilion.multi(
-		rig, "Trusses", IbjjfPavilion.box_mesh(Vector3(40.0, 0.4, 0.4), steel), trusses
-	)
+			var z: float = row + offset
+			var y: float = RIG_HEIGHT_M + 0.7
+			VenueProps.truss(rig, "Trusses", Vector3(-20.0, y, z), Vector3(20.0, y, z))

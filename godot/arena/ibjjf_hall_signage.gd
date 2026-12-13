@@ -358,8 +358,7 @@ static func exit_spots() -> Array:
 
 
 static func _build_exits(root: Node3D) -> void:
-	var door: StandardMaterial3D = IbjjfPavilion.material(Color("#3b3f46"), 0.5)
-	door.metallic = 0.4
+	## Tripo double fire doors (inputs/arena_models/exit-door.fbx) under a lit sign.
 	var sign: StandardMaterial3D = IbjjfPavilion.material(Color("#0b3d1c"), 0.5)
 	sign.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var spots: Array = exit_spots()
@@ -368,22 +367,8 @@ static func _build_exits(root: Node3D) -> void:
 		var holder: Node3D = _holder(
 			root, "Saida%d" % index, spots[index][0] + Vector3(0.0, floor_y, 0.0), spots[index][1]
 		)
-		for leaf: float in [-0.52, 0.52]:
-			IbjjfPavilion.box(
-				holder,
-				"Porta%d" % int(signf(leaf)),
-				Vector3(leaf, 1.1, 0.0),
-				Vector3(1.0, 2.2, 0.06),
-				door
-			)
-			IbjjfPavilion.box(
-				holder,
-				"Barra%d" % int(signf(leaf)),
-				Vector3(leaf, 1.0, 0.05),
-				Vector3(0.8, 0.05, 0.04),
-				IbjjfPavilion.material(Color("#b9bec6"), 0.3)
-			)
+		VenueProps.put(holder, "exit-door", Vector3.ZERO)
 		IbjjfPavilion.box(
-			holder, "Placa", Vector3(0.0, 2.55, 0.03), Vector3(0.75, 0.28, 0.05), sign
+			holder, "Placa", Vector3(0.0, 2.48, 0.1), Vector3(0.75, 0.28, 0.05), sign
 		)
-		_text(holder, "Texto", "EXIT", 0.17, Color(0.5, 1.6, 0.7), Vector3(0.0, 2.55, 0.06), 0.7)
+		_text(holder, "Texto", "EXIT", 0.17, Color(0.5, 1.6, 0.7), Vector3(0.0, 2.48, 0.13), 0.7)

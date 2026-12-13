@@ -14,7 +14,6 @@ const WASH_ENERGY: float = 3.2
 const BEAM_SPREAD: float = 0.5
 const BEAM_STRENGTH: float = 0.05
 const BEAM_SHADER: String = "res://arena/light_beam.gdshader"
-const HOUSING: Color = Color("#16151a")
 
 
 static func build(root: Node3D, active: int) -> void:
@@ -65,18 +64,13 @@ static func _spot(root: Node3D, number: int, side: int, share: float) -> SpotLig
 	lamp.spot_attenuation = 0.9
 	lamp.light_color = Color("#f1f5ff")
 	lamp.light_energy = SPOT_ENERGY * share
-	var shell: MeshInstance3D = IbjjfPavilion.box(
-		root,
-		"LampHousing",
-		lamp.position,
-		Vector3(0.72, 0.62, 0.82),
-		IbjjfPavilion.material(HOUSING)
-	)
-	shell.basis = lamp.basis
+	# Tripo lamp bank (inputs/arena_models/led-light-bank.fbx) facing the beam.
+	var drop: Vector3 = Vector3.DOWN * VenueProps.size("led-light-bank").y * 0.5
+	VenueProps.put(lamp, "led-light-bank", drop, PI)
 	var lens: StandardMaterial3D = IbjjfPavilion.material(Color.WHITE, 0.4)
 	lens.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	lens.albedo_color = Color.WHITE.darkened(0.55 * (1.0 - share))
-	IbjjfPavilion.box(shell, "Lens", Vector3(0, 0, -0.43), Vector3(0.59, 0.5, 0.035), lens)
+	IbjjfPavilion.box(lamp, "Lens", Vector3(0, 0, -0.37), Vector3(1.0, 0.3, 0.01), lens)
 	return lamp
 
 

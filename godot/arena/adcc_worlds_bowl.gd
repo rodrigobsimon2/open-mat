@@ -8,7 +8,6 @@ const INNER: Vector2 = Vector2(27, 42)
 
 static func build(root: Node3D) -> void:
 	var concrete: Material = IbjjfPavilion.material(Color("#30272c"))
-	var chair: Material = IbjjfPavilion.material(Color("#271920"))
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 303
 	for bank: int in range(4):
@@ -25,10 +24,8 @@ static func build(root: Node3D) -> void:
 		IbjjfPavilion.multi(
 			group, "TerraceTreads", IbjjfPavilion.box_mesh(Vector3.ONE, concrete), terraces
 		)
-		IbjjfPavilion.multi(
-			group, "StadiumSeats", IbjjfPavilion.box_mesh(Vector3(0.49, 0.1, 0.46), chair), chairs
-		)
-		preload("res://arena/ringside_details.gd").seat_mounts(group, chairs)
+		# Tripo stadium seats (inputs/arena_models/stadium-seat.fbx, 13/12/2026).
+		VenueProps.seats(group, "StadiumSeats", chairs, Color("#5a3340"))
 		AdccGrandstand._people(group, people)
 
 

@@ -32,9 +32,11 @@ static func build(root: Node3D) -> void:
 				rods.append(at.translated_local(Vector3(hanger, 0.94, 0)))
 			_pool(group, at.origin)
 	var metal: Material = IbjjfPavilion.material(Color("#3c434e"), 0.42)
-	IbjjfPavilion.multi(
-		group, "LuminaireHousings", IbjjfPavilion.box_mesh(Vector3(3.95, 0.23, 1.06), metal), shells
-	)
+	# Tripo linear high-bays (inputs/arena_models/highbay-light.fbx) over the lit strips.
+	var bays: Array[Transform3D] = []
+	for shell: Transform3D in shells:
+		bays.append(shell.translated(Vector3.DOWN * 0.115))
+	VenueProps.scatter(group, "highbay-light", "LuminaireHousings", bays, Vector3(1.65, 1.0, 1.3))
 	IbjjfPavilion.multi(
 		group, "LEDDiffusers", IbjjfPavilion.box_mesh(Vector3(1.78, 0.045, 0.22), panel), strips
 	)

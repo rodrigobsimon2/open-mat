@@ -17,7 +17,7 @@ func _run() -> void:
 		var stage: Node3D = Node3D.new()
 		root.add_child(stage)
 		EventVenue.install_broadcast_lights(stage, layout)
-		_expect(stage.has_node("BroadcastTruss/Braces") and stage.get_node("BroadcastBankLeft").get_child_count() == 5 and stage.has_node("BroadcastBankRight/Panel3"), "paired panel banks for " + layout)
+		_expect(stage.has_node("BroadcastTruss/Truss") and stage.has_node("BroadcastBankLeft/led_light_bank") and stage.has_node("BroadcastBankRight/Glow"), "truss and paired light banks for " + layout)
 		var audio: FightSfx = FightSfx.new()
 		audio.venue_layout = layout
 		stage.add_child(audio)
@@ -151,7 +151,7 @@ func _test_full_quality_look() -> void:
 	_expect(skin.subsurf_scatter_enabled and skin.subsurf_scatter_skin_mode, "skin scatters light")
 	var venue_parent: Node3D = Node3D.new()
 	var bowl: Node3D = EventVenue.install(venue_parent, BoutRules.named("ufc_bjj"))
-	_expect(bowl.find_child("ScoreSheet", true, false) != null and bowl.find_child("StepNosing", true, false) != null, "judges desk and stand edges")
+	_expect(bowl.find_child("JudgesDesk", true, false) != null and bowl.find_child("StepNosing", true, false) != null, "judges desk and stand edges")
 	var floor_mesh: MeshInstance3D = bowl.get_node("Bowl/ColisaoBowl/Superficie")
 	_expect(floor_mesh.get_active_material(0).normal_texture != null, "woven bowl relief")
 	var lit: Array[Node] = venue_parent.find_children("*", "WorldEnvironment", true, false)

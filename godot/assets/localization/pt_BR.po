@@ -4475,6 +4475,12 @@ msgstr "INSCREVER NO ABSOLUTO"
 msgid "LEAVE THE EVENT"
 msgstr "SAIR DO EVENTO"
 
+msgid "WALK TO THE EXIT"
+msgstr "ANDAR ATÉ A SAÍDA"
+
+msgid "✕  LEAVE THE EVENT"
+msgstr "✕  SAIR DO EVENTO"
+
 msgid "ENTERED THE ABSOLUTE"
 msgstr "INSCRITO NO ABSOLUTO"
 

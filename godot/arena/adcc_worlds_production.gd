@@ -134,15 +134,15 @@ static func _desk(root: Node3D, side: int, mat: int, black: Material) -> void:
 	desk.position = Vector3(side * 12, -0.50, (mat - 1) * 12.5)
 	desk.rotation.y = -side * PI / 2
 	TripoVenueModel.place(desk, "props/adcc-worlds-broadcast-desk", Transform3D.IDENTITY, Vector3(2.35, 1.38, 0.88), PI / 2.0)
+	var chairs: Array[Transform3D] = []
 	for x: float in [-0.62, 0.62]:
 		var seat: MeshInstance3D = IbjjfPavilion.box(
-			desk, "AssentoFixoOficial", Vector3(x, 0.42, -0.86), Vector3(0.5, 0.09, 0.47), black
+			desk, "AssentoFixoOficial", Vector3(x, FoldingChairs.SEAT_Y, -0.86), FoldingChairs.SEAT_SIZE, black
 		)
 		seat.name = "AssentoFixoOficial%d" % int(x > 0)
 		seat.set_meta("face", Vector2(0, desk.global_position.z))
-		IbjjfPavilion.box(
-			desk, "Backrest", Vector3(x, 0.67, -1.08), Vector3(0.5, 0.43, 0.07), black
-		)
+		chairs.append(Transform3D(Basis(), Vector3(x, 0, -0.86)))
+	FoldingChairs.build(desk, "Cadeiras", chairs, Vector2(0, 1))
 
 	TripoVenueModel.place(desk, "props/broadcast-tripod-camera", Transform3D(Basis(), Vector3(2.3, 0, 0)), Vector3(0.82, 1.65, 0.86), -PI / 2.0)
 
@@ -157,5 +157,5 @@ static func _camera_riser(root: Node3D, black: Material) -> void:
 		var camera: Node3D = AdccArenaVenue.section(riser, "HardCamera")
 		camera.position = Vector3(x, 1.2, -0.4)
 		camera.rotation.y = PI
-		IbjjfPavilion.box(camera, "Head", Vector3(0, 0.95, 0), Vector3(0.34, 0.36, 0.8), black)
-		IbjjfPavilion.box(camera, "Pedestal", Vector3(0, 0.4, 0), Vector3(0.12, 0.8, 0.12), black)
+		# Tripo studio camera on its pedestal (inputs/arena_models/studio-camera.fbx).
+		VenueProps.put(camera, "studio-camera", Vector3.ZERO)

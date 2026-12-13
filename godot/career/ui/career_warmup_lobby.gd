@@ -8,7 +8,8 @@ extends Node3D
 ## to the staff with the clipboard and enter the Absolute for free; the ADCC
 ## Absolute was entered with the registration.
 ## Controls (DualSense only): ✕ wait for the next bout (1 min), L1 skip the wait, □ stretch, △ sit, R1 sign up
-## (IBJJF), ○ leave the event.
+## (IBJJF), LS walks him off toward the exit door, where ✕ leaves the event (operator 14/12/2026: "a
+## interação para sair do evento é só lá", "eu quero ir andando até a saída"); ○ on the way comes back.
 ## Example: if CareerWarmupLobby.due(session, summary): CareerWarmupLobby.start(session, hub)
 
 const STRETCHES: PackedStringArray = ["MX_ARM_STRETCH", "MX_NECK_STRETCH"]
@@ -21,6 +22,9 @@ const SIT_FORWARD_M: float = 0.06
 ## The wait between bouts lasts a minute (operator 13/12/2026); L1 skips it.
 const WAIT_SECONDS: float = 60.0
 const SIGN_PROMPT_FREE: String = "✕  ENTER THE ABSOLUTE · FREE"
+const LEAVE_PROMPT: String = "✕  LEAVE THE EVENT"
+## LS tilt that starts the walk.
+const WALK_TILT: float = 0.5
 
 enum Mode { MENU, WALKING, WAITING }
 
@@ -41,6 +45,8 @@ var _stroll: VenueStroll
 var _contact: MatContact
 var _wait: float = 0.0
 var _notice: String = ""
+## The minute keeps running while he walks.
+var _wait_running: bool = false
 
 
 static func due(career: CareerSession, summary: CareerResults.Summary) -> bool:
@@ -215,7 +221,7 @@ func _refresh_prompt() -> void:
 	parts.append("△  %s" % LocalText.label("STAND UP" if activity == "sit" else "SIT"))
 	if session.absolute_signup_open():
 		parts.append("R1  %s" % LocalText.label("SIGN UP FOR THE ABSOLUTE"))
-	parts.append("○  %s" % LocalText.label("LEAVE THE EVENT"))
+	parts.append("LS  %s" % LocalText.label("WALK TO THE EXIT"))
 	PadGlyphs.set_text(_prompt, "   ".join(parts))  # drawn DualSense glyphs
 
 
@@ -235,8 +241,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				go_to_next_bout()
 		JOY_BUTTON_RIGHT_SHOULDER:
 			walk_to_registrar()
-		JOY_BUTTON_B:
-			leave()
 
 
 func _on_next() -> void:
@@ -244,16 +248,20 @@ func _on_next() -> void:
 	if mode != Mode.MENU or not can_continue():
 		return
 	mode = Mode.WAITING
+	_wait_running = true
 	_wait = 0.0
 	_refresh_prompt()
 
 
 func _process(delta: float) -> void:
 	rig.advance_pose(delta)
-	if mode != Mode.WAITING:
+	if mode != Mode.WALKING and PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).length() > WALK_TILT:
+		walk_to_exit()
+	if not _wait_running:
 		return
 	_wait += delta
-	_refresh_prompt()
+	if mode == Mode.WAITING:
+		_refresh_prompt()
 	if _wait >= WAIT_SECONDS:
 		go_to_next_bout()
 
@@ -282,6 +290,17 @@ func walk_to_registrar() -> void:
 	_stroll.skipped.connect(_back_to_menu, CONNECT_ONE_SHOT)
 
 
+func walk_to_exit() -> void:
+	## LS: he walks off by himself; the ring marks the exit door, where ✕ leaves the event. ○ comes back.
+	if mode == Mode.WALKING:
+		return
+	mode = Mode.WALKING
+	var here: Vector2 = Vector2(rig.global_position.x, rig.global_position.z)
+	_stroll = VenueStroll.create(self, rig, way, here, _spots["chair_facing"], way.exit_mark, LEAVE_PROMPT)
+	_stroll.arrived.connect(leave, CONNECT_ONE_SHOT)
+	_stroll.skipped.connect(_back_to_menu, CONNECT_ONE_SHOT)
+
+
 func _signed() -> void:
 	if session.sign_absolute_at_arena():
 		_notice = "ENTERED THE ABSOLUTE"
@@ -292,17 +311,15 @@ func _back_to_menu() -> void:
 	if _stroll != null:
 		_stroll.queue_free()
 		_stroll = null
-	mode = Mode.MENU
+	mode = Mode.WAITING if _wait_running else Mode.MENU
 	_camera.make_current()
 	_stand_idle()
 	_refresh_prompt()
 
 
 func leave() -> void:
-	## ○: out of the event. With bouts still ahead it counts as a forfeit; the athlete
-	## goes on to the post-fight summary (or straight to the hub when it is over).
-	if mode == Mode.WALKING:
-		return
+	## ✕ at the exit door: out of the event. With bouts still ahead it counts as a forfeit; the
+	## athlete goes on to the post-fight summary (or straight to the hub when it is over).
 	left_event = true
 	var base: String = session.division_event_id()
 	if base in session.state.absolute_entries:  # an Absolute he walks away from is not kept in the save

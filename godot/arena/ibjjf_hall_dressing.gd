@@ -30,7 +30,6 @@ const BAG_COLORS: Array[Color] = [
 ]
 const BAG_COUNT: int = 16
 const STACK_SPOTS: Array[Vector3] = [Vector3(-16.5, 0.0, -19.6), Vector3(-17.9, 0.0, -19.6)]
-const STACK_PANELS: int = 9
 
 
 static func build(root: Node3D) -> void:
@@ -91,20 +90,21 @@ static func _build_ducts(root: Node3D) -> void:
 
 
 static func _build_speakers(root: Node3D) -> void:
+	## Tripo flown cabinets (inputs/arena_models/hanging-speaker.fbx), tilted
+	## at the mats, on steel cables from the roof.
 	var black: StandardMaterial3D = IbjjfPavilion.material(Color("#141518"), 0.7)
 	var cabinets: Array[Transform3D] = []
 	var cables: Array[Transform3D] = []
+	var half: Vector3 = Vector3.DOWN * VenueProps.size("hanging-speaker").y * 0.5
 	for spot: Vector3 in SPEAKER_SPOTS:
-		cabinets.append(Transform3D(Basis(Vector3.RIGHT, 0.25), spot))
+		cabinets.append(Transform3D(Basis(Vector3.RIGHT, 0.25), spot + half))
 		var drop: float = IbjjfPavilion.HALL_HEIGHT_M - spot.y
 		cables.append(
 			Transform3D(
 				Basis().scaled(Vector3(1.0, drop, 1.0)), spot + Vector3(0.0, drop * 0.5 + 0.3, 0.0)
 			)
 		)
-	IbjjfPavilion.multi(
-		root, "CaixasSom", IbjjfPavilion.box_mesh(Vector3(0.9, 0.6, 0.5), black), cabinets
-	)
+	VenueProps.scatter(root, "hanging-speaker", "CaixasSom", cabinets)
 	IbjjfPavilion.multi(
 		root, "CaixasSomCabos", IbjjfPavilion.box_mesh(Vector3(0.02, 1.0, 0.02), black), cables
 	)
@@ -152,39 +152,26 @@ static func _build_joints(root: Node3D) -> void:
 
 
 static func _build_ramps(root: Node3D) -> void:
-	## Cable protectors across the front walkway: black ramp, yellow lid.
+	## Tripo cable protectors (inputs/arena_models/cable-ramp.fbx) end to end
+	## across the front walkway.
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	var length: float = (
-		IbjjfPavilionProps.METAL_BARRICADE_Z - IbjjfPavilionProps.FRONT_BARRICADE_Z - 0.4
-	)
-	var z: float = (
-		(IbjjfPavilionProps.METAL_BARRICADE_Z + IbjjfPavilionProps.FRONT_BARRICADE_Z) * 0.5
-	)
-	var bases: Array[Transform3D] = []
-	var lids: Array[Transform3D] = []
+	var start: float = IbjjfPavilionProps.FRONT_BARRICADE_Z + 0.2
+	var length: float = IbjjfPavilionProps.METAL_BARRICADE_Z - start - 0.2
+	var base: Vector3 = VenueProps.size("cable-ramp")
+	var count: int = roundi(length / base.x)
+	var spots: Array[Transform3D] = []
 	for x: float in RAMP_XS:
-		bases.append(Transform3D(Basis(), Vector3(x, floor_y + 0.025, z)))
-		lids.append(Transform3D(Basis(), Vector3(x, floor_y + 0.055, z)))
-	IbjjfPavilion.multi(
-		root,
-		"RampasCabo",
-		IbjjfPavilion.box_mesh(
-			Vector3(0.5, 0.05, length), IbjjfPavilion.material(Color("#17181b"), 0.8)
-		),
-		bases
-	)
-	IbjjfPavilion.multi(
-		root,
-		"RampasCaboTampa",
-		IbjjfPavilion.box_mesh(
-			Vector3(0.22, 0.02, length), IbjjfPavilion.material(IbjjfPavilion.YELLOW, 0.6)
-		),
-		lids
+		for index: int in count:
+			var z: float = start + (index + 0.5) * length / count
+			spots.append(VenueProps.spot(Vector3(x, floor_y, z), PI * 0.5))
+	VenueProps.scatter(
+		root, "cable-ramp", "RampasCabo", spots, Vector3(length / count / base.x, 1.0, 1.2)
 	)
 
 
 static func _build_pool_fixtures(root: Node3D) -> void:
-	## The lamp that "makes" each mat's pool: a bar, a housing and a lit lens.
+	## The lamp that "makes" each mat's pool: a Tripo linear high-bay
+	## (inputs/arena_models/highbay-light.fbx) on a bar, over a lit lens.
 	var black: StandardMaterial3D = IbjjfPavilion.material(Color("#141518"), 0.5)
 	var bars: Array[Transform3D] = []
 	var housings: Array[Transform3D] = []
@@ -197,19 +184,17 @@ static func _build_pool_fixtures(root: Node3D) -> void:
 				Basis().scaled(Vector3(1.0, drop, 1.0)), at + Vector3(0.0, drop * 0.5 + 0.2, 0.0)
 			)
 		)
-		housings.append(Transform3D(Basis(), at))
+		housings.append(Transform3D(Basis(), at + Vector3.DOWN * 0.2))
 		lenses.append(Transform3D(Basis(), at + Vector3(0.0, -0.21, 0.0)))
 	IbjjfPavilion.multi(
 		root, "PocaHastes", IbjjfPavilion.box_mesh(Vector3(0.05, 1.0, 0.05), black), bars
 	)
-	IbjjfPavilion.multi(
-		root, "PocaRefletores", IbjjfPavilion.box_mesh(Vector3(0.5, 0.4, 0.5), black), housings
-	)
+	VenueProps.scatter(root, "highbay-light", "PocaRefletores", housings, Vector3(0.5, 0.8, 0.75))
 	var glow: StandardMaterial3D = IbjjfPavilion.material(Color.WHITE, 1.0)
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.albedo_color = Color(2.4, 2.25, 2.0)
 	IbjjfPavilion.multi(
-		root, "PocaLentes", IbjjfPavilion.box_mesh(Vector3(0.38, 0.02, 0.38), glow), lenses
+		root, "PocaLentes", IbjjfPavilion.box_mesh(Vector3(1.0, 0.02, 0.3), glow), lenses
 	)
 
 
@@ -233,62 +218,20 @@ static func _build_bags(root: Node3D) -> void:
 
 
 static func _build_mat_stacks(root: Node3D) -> void:
-	## Spare 1 x 2 m panels piled against the back wall, blue and yellow.
+	## Spare 1 x 2 m panels piled against the back wall
+	## (inputs/arena_models/mat-stack.fbx), and what a tournament day leaves
+	## by them: the water table, a cooler and bins.
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	var panel: BoxMesh = IbjjfPavilion.box_mesh(
-		Vector3(1.0, 0.04, 2.0), IbjjfTatamiSurface.material()
-	)
-	var stack: MultiMeshInstance3D = IbjjfPavilion.multi(root, "PilhaTatames", panel, [])
-	stack.multimesh.use_colors = true
-	stack.multimesh.instance_count = STACK_SPOTS.size() * STACK_PANELS
-	for index: int in range(stack.multimesh.instance_count):
-		var base: Vector3 = STACK_SPOTS[index / STACK_PANELS]
-		var level: int = index % STACK_PANELS
-		var skew: Vector3 = Vector3(0.015 * sin(index * 3.1), 0.0, 0.02 * cos(index * 2.3))
-		stack.multimesh.set_instance_transform(
-			index,
-			Transform3D(Basis(), base + skew + Vector3(0.0, floor_y + 0.02 + level * 0.041, 0.0))
-		)
-		var yellow: bool = (index / STACK_PANELS + level / 3) % 2 == 1
-		stack.multimesh.set_instance_color(
-			index, IbjjfPavilion.YELLOW if yellow else IbjjfPavilion.ROYAL_BLUE
-		)
+	var stacks: Array[Transform3D] = []
+	for index: int in STACK_SPOTS.size():
+		var at: Vector3 = STACK_SPOTS[index] + Vector3.UP * floor_y
+		stacks.append(VenueProps.spot(at, PI * 0.5 + 0.06 * index))
+	VenueProps.scatter(root, "mat-stack", "PilhaTatames", stacks, Vector3(1.0, 0.45, 0.92))
 
 
 static func _build_water_table(root: Node3D) -> void:
-	## Folding table with water jugs between the bullpen and the tents.
+	## Hydration table between the bullpen and the tents, with a cooler.
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	var holder: Node3D = Node3D.new()
-	holder.name = "MesaAgua"
-	holder.position = Vector3(6.0, floor_y, -19.6)
-	root.add_child(holder)
-	IbjjfPavilion.box(
-		holder,
-		"Tampo",
-		Vector3(0.0, 0.74, 0.0),
-		Vector3(1.8, 0.04, 0.75),
-		IbjjfPavilion.material(Color("#d9dce1"), 0.6)
-	)
-	var legs: Array[Transform3D] = []
-	for corner: Vector2 in [
-		Vector2(-0.8, -0.3), Vector2(0.8, -0.3), Vector2(-0.8, 0.3), Vector2(0.8, 0.3)
-	]:
-		legs.append(Transform3D(Basis(), Vector3(corner.x, 0.36, corner.y)))
-	IbjjfPavilion.multi(
-		holder,
-		"Pernas",
-		IbjjfPavilion.box_mesh(
-			Vector3(0.03, 0.72, 0.03), IbjjfPavilion.material(Color("#2a2c30"), 0.5)
-		),
-		legs
-	)
-	var jug: CylinderMesh = CylinderMesh.new()
-	jug.top_radius = 0.12
-	jug.bottom_radius = 0.14
-	jug.height = 0.42
-	jug.radial_segments = 10
-	jug.material = IbjjfPavilion.material(Color("#7fb6e8"), 0.25)
-	var jugs: Array[Transform3D] = []
-	for x: float in [-0.6, -0.2, 0.2, 0.6]:
-		jugs.append(Transform3D(Basis(), Vector3(x, 0.97, 0.0)))
-	IbjjfPavilion.multi(holder, "Galoes", jug, jugs)
+	var at: Transform3D = Transform3D(Basis(), Vector3(6.0, floor_y, -19.6))
+	TripoVenueModel.place(root, "props/warmup-hydration", at, WarmupArea.TABLE_SIZE, PI * 0.5)
+	VenueProps.put(root, "drinks-cooler", Vector3(7.1, floor_y, -19.7), 0.2)

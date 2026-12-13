@@ -224,8 +224,8 @@ func _test_arena_bout() -> void:
 	_expect(venue.find_child("BigScreen", true, false) != null and venue.find_child("TentRoofs", true, false) != null and venue.find_child("Barricades", true, false) != null, "big screen, tents and barricades")
 	_expect("UFC BJJ OPENS" in (venue.find_child("EventLine", true, false) as Label3D).text, "the screen names the event")
 	var pans: MultiMeshInstance3D = venue.find_child("SeatPans", true, false)
-	var mounts: MultiMeshInstance3D = venue.find_child("SeatMounts", true, false)
-	_expect(mounts.multimesh.instance_count == pans.multimesh.instance_count, "mounted stadium seats")
+	var seat_mesh: Mesh = pans.multimesh.mesh
+	_expect(pans.multimesh.instance_count > 3000 and seat_mesh is ArrayMesh, "Tripo stadium seats in the stands")
 	_expect(venue.find_children("AssentoFixoEquipe*", "MeshInstance3D", true, false).size() == 2 * (UfcOpensProps.tent_spots().size() - UfcOpensProps.VENDOR_TENTS.size()), "two team observers per team canopy")
 	var vendors: VenueStaff = venue.find_child("TentVendors", true, false) as VenueStaff
 	_expect(vendors != null and vendors.get_child_count() == UfcOpensProps.VENDOR_TENTS.size() and venue.find_child("VendorTables", true, false) != null, "the first and last canopies sell gear, each with a seller (operator 10/12/2026)")
@@ -233,7 +233,7 @@ func _test_arena_bout() -> void:
 	for batch: MultiMeshInstance3D in venue.find_children("Fans*", "MultiMeshInstance3D", true, false):
 		spectators += batch.multimesh.instance_count
 	_expect(spectators > pans.multimesh.instance_count * 0.43, "Opens spectators occupy nearly half the seats")
-	_expect(venue.find_children("TimingCable", "MultiMeshInstance3D", true, false).size() == 6, "wired scoring desks at six mats")
+	_expect((venue.find_child("ScoringTables", true, false) as MultiMeshInstance3D).multimesh.instance_count == 6, "a scoring table with its monitor at each of the six mats")
 	var shadows: int = 0
 	for light: Node in venue.find_children("*", "Light3D", true, false):
 		shadows += 1 if (light as Light3D).shadow_enabled else 0

@@ -129,23 +129,8 @@ static func table_spots() -> Array[Transform3D]:
 
 
 static func _build_tables(props: Node3D) -> void:
-	var tops: Array[Transform3D] = []
-	var screens: Array[Transform3D] = []
-	for spot: Transform3D in table_spots():
-		preload("res://arena/ringside_details.gd").scoring_kit(props, spot.translated_local(Vector3.UP * 0.74), 0.74)
-		tops.append(spot.translated_local(Vector3(0.0, 0.37, 0.0)))
-		screens.append(spot.translated_local(Vector3(0.0, 1.0, 0.0)))
-	var cloth: BoxMesh = IbjjfPavilion.box_mesh(
-		Vector3(1.8, 0.74, 0.75), IbjjfPavilion.material(BLACK, 0.9)
-	)
-	IbjjfPavilion.multi(props, "ScoringTables", cloth, tops)
-	var glass: StandardMaterial3D = IbjjfPavilion.material(Color("#101623"), 0.3)
-	glass.emission_enabled = true
-	glass.emission = Color("#2b4f9c")
-	glass.emission_energy_multiplier = 0.9
-	IbjjfPavilion.multi(
-		props, "ScoringMonitors", IbjjfPavilion.box_mesh(Vector3(0.62, 0.38, 0.04), glass), screens
-	)
+	## Tripo scoring tables with their monitor (inputs/arena_models/scoring-table.fbx).
+	VenueProps.scatter(props, "scoring-table", "ScoringTables", table_spots())
 
 
 static func _build_screen(props: Node3D, event_title: String) -> void:

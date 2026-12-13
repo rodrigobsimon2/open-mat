@@ -30,6 +30,8 @@ var warmup_start: Vector2 = Vector2.ZERO
 var warmup_facing: Vector2 = Vector2(0, -1)
 ## Point in front of the podium where he waits for the ceremony.
 var podium_mark: Vector2 = Vector2.ZERO
+## Point in front of the exit door, where he leaves the event (VenueLife.EXITS).
+var exit_mark: Vector2 = Vector2.ZERO
 
 
 static func for_rules(rules: BoutRules) -> VenueWalkway:
@@ -46,6 +48,8 @@ static func for_rules(rules: BoutRules) -> VenueWalkway:
 			way = VenueWalkwayLayouts.adcc_worlds(rules.mat_label.right(2).to_int())
 	if way != null:
 		way.blocked = WarmupArea.footprints(way)
+		way.blocked.append_array(VenueLife.footprints(rules))
+		way.exit_mark = VenueLife.exit_mark(rules)
 	return way
 
 
