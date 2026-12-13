@@ -65,7 +65,7 @@ func _ready() -> void:
 			line.add_child(button)
 			buttons.append(button)
 		_keys.append(buttons)
-	var hint: RichTextLabel = UiKit.prompt_bar([["✕", "Type"], ["□", "Delete"], ["△", "Space"], ["L1 R1", "Change field"], ["OPTIONS", "Done"]], UiTokens.CAPTION)
+	var hint: RichTextLabel = UiKit.prompt_bar([["✕", "Type"], ["□", "Delete"], ["△", "Space"], ["L1 R1", "Change field"], ["OPTIONS", "Done"], ["○", "Done"]], UiTokens.CAPTION)
 	stack.add_child(hint)
 	reset_size()
 	position = (Vector2(1920.0, 1080.0) - size) * 0.5 + Vector2(0.0, 120.0)

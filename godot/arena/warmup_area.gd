@@ -3,7 +3,7 @@ extends RefCounted
 ## Dresses the warm-up area of a walkable venue (VenueWalkway) with Tripo
 ## props (operator, 09/12/2026: "pode gerar os modelos 3D que você não tiver
 ## no Tripo para adicionar ainda mais detalhismo e realismo às arenas"):
-## roll-out mats on the floor, benches with bags and towels along the back,
+## roll-out mats on the floor, benches along the back (every other one free, its bag on the floor),
 ## a hydration table, stanchions around the open sides and a work light.
 ## Example: WarmupArea.build(venue, VenueWalkway.for_rules(rules))
 
@@ -13,6 +13,11 @@ const TABLE_SIZE: Vector3 = Vector3(1.2, 1.15, 0.6)
 const POST_SIZE: Vector3 = Vector3(0.36, 1.0, 0.36)
 const POST_STEP_M: float = 2.4
 const MARGIN_M: float = 0.35
+## The bag on the floor by a free bench: where from the bench's centre, and its size.
+const BAG_BESIDE: Vector3 = Vector3(0.85, 0.0, 0.05)
+const BAG_SIZE: Vector3 = Vector3(0.62, 0.36, 0.4)
+## The free bench has two seats side by side: he takes the one this far from its centre.
+const SEAT_OFFSET_M: float = -0.27
 
 
 static func build(venue: Node3D, way: VenueWalkway) -> Node3D:
@@ -23,14 +28,33 @@ static func build(venue: Node3D, way: VenueWalkway) -> Node3D:
 	var y: float = way.floor_y(area.get_center())
 	var along_x: bool = area.size.x >= area.size.y
 	_mats(root, area, y, along_x)
-	for spot: Transform3D in bench_spots(way):
-		TripoVenueModel.place(root, "props/warmup-bench", spot, BENCH_SIZE)
+	_benches(root, bench_spots(way))
 	# The generated table is long along its own Z.
 	TripoVenueModel.place(root, "props/warmup-hydration", table_spot(way), TABLE_SIZE, PI * 0.5)
 	_stanchions(root, area, y, way)
 	_light(root, area, y)
 	_stretchers(root, area, along_x, way)
 	return root
+
+
+static func _benches(root: Node3D, spots: Array[Transform3D]) -> void:
+	## Every other bench is free to sit on, its owner's bag on the floor beside it (operator
+	## 13/12/2026: "nao tem bancos disponiveis pra sentar, todos estao ocupados com bolsas,
+	## coloque algumas no chao"); the others keep the bag and towel of the Tripo model.
+	var bags: Array[Transform3D] = []
+	for index: int in range(spots.size()):
+		if index % 2 == 1:
+			TripoVenueModel.place(root, "props/warmup-bench", spots[index], BENCH_SIZE)
+			continue
+		TripoVenueModel.place(root, "props/team-bench", spots[index], VenueProps.size("team-bench"), VenueProps.FROM_X)
+		bags.append(spots[index] * Transform3D(Basis(Vector3.UP, 0.3), BAG_BESIDE))
+	TripoVenueModel.batch(root, "props/gear-bag", "WarmupBags", bags, BAG_SIZE, PI * 0.5)
+
+
+static func free_bench(way: VenueWalkway) -> Transform3D:
+	## The bench the athlete sits on: its floor spot, +Z toward the mats.
+	## Example: WarmupArea.free_bench(way).origin
+	return bench_spots(way)[0]
 
 
 ## Long axis, short axis and the frame turning +X onto the long axis.
@@ -200,7 +224,7 @@ static func add_registrar(venue: Node3D, way: VenueWalkway) -> void:
 
 static func player_spots(way: VenueWalkway) -> Dictionary:
 	## Where the athlete waits between bouts (operator 13/12/2026): {"stretch": Vector3, "chair": Vector3,
-	## "chair_facing": Vector2}. He stretches between the athletes; the chair stands at the benches.
+	## "chair_facing": Vector2}. He stretches between the athletes and sits on the free bench.
 	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
 	var along_x: bool = area.size.x >= area.size.y
 	var back: float = _back_side(area, along_x, way)
@@ -210,7 +234,7 @@ static func player_spots(way: VenueWalkway) -> Dictionary:
 	var facing: Vector2 = Vector2(0.0, -back) if along_x else Vector2(-back, 0.0)
 	return {
 		"stretch": _on_floor(area, along_x, length * 0.14, -back * depth * 0.18, y),
-		"chair": _on_floor(area, along_x, length * 0.36, back * (depth * 0.5 - 1.0), y),
+		"chair": free_bench(way) * Vector3(SEAT_OFFSET_M, 0.0, 0.0),
 		"chair_facing": facing,
 	}
 

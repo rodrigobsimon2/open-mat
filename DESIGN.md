@@ -32,6 +32,8 @@ apontam para os tokens; código novo usa `UiTokens`/`UiKit` direto.
 
 - Barlow Condensed 700 para títulos de tela e números de placar;
   Inter 500–700 para rótulos e corpo (`assets/career/fonts`, SIL OFL).
+- Números que mudam no lugar ou se alinham em coluna usam numerais tabulares
+  (`UiTokens.figure_font`).
 - Escala para TV a 1080p: 18 legenda, 22 corpo, 26 destaque, 32 título,
   40 seção, 56 tela, 80 herói.
 - **Caixa alta** (operador, 07/12/2026, revogando a caixa de frase do

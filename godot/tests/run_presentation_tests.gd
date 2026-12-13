@@ -214,7 +214,7 @@ func _test_title_presentation() -> void:
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
-	_expect(title.buttons.size() == 4 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
+	_expect(title.buttons.size() == 5 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
 	title.choose(TitlePresentation.MENU_OPTIONS)
 	var options: OptionsPanel = title.options_panel
 	_expect(options != null and options.language.has_focus(), "Options opens with controller focus on language")

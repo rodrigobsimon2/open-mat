@@ -45,6 +45,9 @@ const CLIPS: Dictionary = {
 	"UA_SIT_TALK": ["ual:Sitting_Talking_Loop", true, false],
 	"UA_KNEEL_FIX": ["ual:Fixing_Kneeling", true, false],
 	"UA_CROUCH_IDLE": ["ual:Crouch_Idle_Loop", true, false],
+	# Operator 13/12/2026: "distribua elas tambem entre os npcs eles estao todos parados".
+	"UA_IDLE": ["ual:Idle_Loop", true, false],
+	"UA_INTERACT": ["ual:Interact", true, false],
 }
 ## The Quaternius library: one GLB with every take, on an Unreal-style skeleton.
 const UAL_FILE: String = "../inputs/quaternius/UAL1_Standard.glb"

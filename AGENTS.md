@@ -331,7 +331,24 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   dentro do outro: 17.752 → 9.024; mão a 3,7 cm do clipe (antes 5,4). Medição: `godot --headless --fixed-fps 60 --path
   godot -s tools/measure_skin_crossing.gd -- [POSIÇÃO…]` (`SKIN_MARGIN_M=0`
   no ambiente simula o arquivo).
-- **Separação visual** (operador, 11/12/2026: "nos 100kg também tem
+- **Fluidez das posições** (operador, 13/12/2026: "a maioria delas parece ter
+  um gap e travamentos, pulos de quadro", "vamos reverter tudo ao original").
+  `tools/measure_pose_smoothness.gd` mede o salto por tick (segunda diferença
+  da posição de mãos, pés, cabeça e pelve) nas 31 posições. A separação visual
+  abaixo ficou **desligada na luta** (`GrapplingArena.separate_skin`,
+  `SKIN_SEPARATION=1` liga nas ferramentas): com ela o salto era de 11,8 mm
+  (p95) e 21 cm no pior tick, e o tick custava 8–12 ms; sem ela, 2,4 mm e
+  5,5–6,5 ms. O desenhado volta a ser o ragdoll, como no original, e os
+  atravessamentos que ela tirava voltam. O apoio no tatame cedia 3 cm inteiros
+  de um tick para o outro quando a pelve de quem está por baixo ficava no
+  limite de "deitado": agora cede em rampa (`MatContact.lying_share`), e o
+  ajuste visual anda no máximo 1,5 mm por tick (`MAT_LIFT_STEP_M`); a montada
+  pelas costas foi de 23 para 3,2 mm. Restam saltos isolados de 2–7 cm quando
+  um membro preso volta a colidir (`CAUGHT_M`: omoplata, guilhotina, clinch
+  pelas costas, body lock). Só as posições paradas foram medidas, não as
+  transições, e nada disso foi visto pelo operador.
+- **Separação visual** (desligada na luta desde 13/12/2026, ver acima;
+  operador, 11/12/2026: "nos 100kg também tem
   atravessamentos e nas finalizações"). `SkinSeparation` roda depois do
   ragdoll e antes do `MatContact`, só no esqueleto desenhado (não realimenta o
   alvo; `restore()` desfaz antes de amostrar o clipe). Inferência, não está no
@@ -487,8 +504,13 @@ isso o EVENTS SHOWCASE saiu do menu e do código.
 
 Fluxo: `MAIN MENU → CAREER MODE → (CONTINUE | NEW CAREER → CREATE A FIGHTER →
 FIGHTER BUILD → ORIGIN GYM) → CAREER HUB`; dia de evento: `FIGHT DAY →
-BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
+BRACKET → LOADING → GrapplingArena → área de aquecimento → próxima luta, ou
+POST-FIGHT → HUB`.
 
+- MY FIGHTER fica no menu principal (operador, 13/12/2026), fora das abas da
+  carreira: edita identidade e aparência, com o guarda-roupa da carreira salva.
+  Toda carreira começa com 21 anos (`CareerState.START_AGE`, um a mais por
+  temporada, no cabeçalho); o editor não tem mais o slider de idade.
 - Lutador criado começa com overall 60 e ganha SP por luta oficial.
 - Semana/mês em `CareerWeek` (energia, fadiga, camp, caixa de entrada que
   segura a semana); cinco blocos de camp (seg–ter, qua, qui, sex, sáb–dom),
@@ -532,21 +554,18 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
 - Contrato UFC BJJ: ouro qualificatório, 2 vitórias em Fight Night, hype e
   vitórias profissionais (`CareerMedia`); contrato exclusivo trava outros
   eventos.
-- **Capas e matérias** (operador, 10/12/2026). O leitor de matéria do Office
-  mostra a arte do veículo (`MediaLayouts`): capa para GracieMag, Jiu-Jitsu
-  Magazine e Jits Magazine, página de portal para FloGrappling News, BJJ
-  Heroes e VF Comunica. Os demais veículos mantêm o leitor simples. As artes
-  são molduras HTML feitas com a skill Hallmark em `tools/media_layouts/` e
-  renderizadas pelo Chrome headless do Windows (`render.sh`) para
-  `assets/career/media/layouts/`. A janela da foto fica transparente e as
-  faixas ficam vazias: o jogo põe a foto por baixo e escreve o nome do atleta
-  (capa) ou a manchete e o nome (página). As frações dos slots em
-  `MediaLayouts` repetem os números de `layouts.css`. Cada moldura traz o
-  anúncio de um patrocinador, só com o logo 2D (operador, 13/12/2026: os produtos
-  genéricos do Tripo saíram, não eram o produto da marca e não serviam para nada). A
-  foto da janela ainda é uma imagem de `assets/career/backgrounds/`, não um
-  retrato do atleta criado, e os anúncios não seguem os contratos do save.
-  Conferido só por captura offscreen no Linux, em inglês.
+- **Matérias em texto puro** (operador, 13/12/2026: as capas e páginas mostravam
+  foto de arena e nome de patrocinador, "não atende o que foi pedido"). O leitor
+  do Office mostra só o nome do veículo e o texto, para todos os veículos.
+  `MediaLayouts`, as molduras e o gerador `tools/media_layouts/` saíram do repo.
+  O leitor (redesign pelo Hallmark, revisão pelo Impeccable, 23/40 antes) ocupa
+  um terço da coluna e acompanha o foco da lista: numa manchete mostra o
+  veículo, o texto, o hype que ela moveu e a data (`stamp_text`); fora das
+  manchetes volta a entrevista da Push Press BJJ, no mesmo layout e sem foto.
+  ✕ continua marcando como lida. As linhas da caixa usam 18 e 22 px, a marca de
+  não lida é uma barra clara de 8 px e o canto mostra a posição ("3 / 24").
+  Abertos, por pedirem texto novo: o título "INBOX & COACH NOTES", o prompt de
+  ✕ numa manchete e a caixa vazia.
 - **Chaves variáveis e byes** (operador, 13/12/2026: "são sempre quartas de final"). Os
   eventos abertos (`variable_field`: Opens, Grand Slams, UFC BJJ Opens, ADCC
   Open) sorteiam o campo por evento (`CareerTournament.field_size`: 3 a 16 num
@@ -579,16 +598,25 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   ou por convite. Ouro no Trials qualifica sempre; ouro ou prata num ADCC Open ou
   Trials qualifica com hype de 1.000 ou mais (`CareerResults.worlds_invite`, vira
   `adcc_qualified` e uma manchete). O limite de hype é calibração minha.
-- **Área de aquecimento entre as lutas** (operador, 13/12/2026). Depois do resumo de
-  cada luta o atleta não volta ao menu: `CareerWarmupLobby` o leva à área de
-  aquecimento do próprio evento (só onde há `VenueWalkway`; o bowl segue direto).
-  ✕ espera 1 min até a próxima luta (alongando ou sentado; L1 pula a espera), □ alonga (Arm e Neck Stretching), △ senta na
-  cadeira (`Sitting.fbx`), R1 inscreve no Absolute (IBJJF), LS sai andando (○ volta ao
+- **Área de aquecimento entre as lutas** (operador, 13/12/2026). Depois do
+  aperto de mão (o ✕ CONTINUE só aparece quando ele termina) o atleta vai direto
+  para a área de aquecimento, na mesma arena da luta, sem tela de carreira nem
+  música de menu: `CareerWarmupLobby` (só onde há `VenueWalkway`; o bowl segue
+  para o resumo). Ele sai andando do tatame até o aquecimento. O resumo da luta
+  só aparece ao sair do evento; entre lutas, a linha de cima mostra o resultado.
+  Todos os comandos valem também andando (antes LS travava □ e L1, e o boneco
+  avançava a pose duas vezes por quadro).
+  ✕ espera 1 min até a próxima luta (alongando ou sentado; L1 pula a espera), □ alonga
+  onde ele está (Arm e Neck Stretching), △ senta no banco livre
+  (`Sitting.fbx`, `WarmupArea.free_bench`), R1 inscreve no Absolute (IBJJF), LS sai andando (○ volta ao
   aquecimento; o minuto de espera segue correndo) e só na porta de saída ✕ sai
   do evento (operador, 14/12/2026: "a interação para sair do evento é só lá",
   "eu quero ir andando até a saída"; `VenueWalkway.exit_mark`, `VenueLife.EXITS`: a porta da
   parede direita na IBJJF, o portal ao lado do pódio no ADCC, e um portal EXIT
-  novo junto à arquibancada nos UFC Opens e no Worlds; com
+  novo junto à arquibancada nos UFC Opens e no Worlds. Cada arena tem uma saída
+  só (operador, 13/12/2026: "tem saídas demais", "bloqueadas com grade preta"):
+  a IBJJF ficou com a porta da parede direita e a grade de aço abre 4 m diante
+  dela; o ADCC, com o portal ao lado do pódio. Com
   lutas pela frente conta como derrota por desistência, `forfeit_rest`). Quem
   perde só tem a saída. O botão de semana de evento diz GO TO THE ARENA. Calibração própria
   (inferência, não está no original): 45 kg de diferença dá vitória nítida
@@ -661,9 +689,29 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   `pose_clip_at` não move o esqueleto. Regressão em `run_human_tests.gd`.
 - **Editor de corpo e rosto** (operador, 09/12/2026: "diferentes corpos,
   assim como é no NBA 2K"). As categorias BODY e FACE do CAF (`CafShapeRows`)
-  são 25 sliders de −100 a 100 por cima do preset, mostrados em colunas
+  são 24 sliders de −100 a 100 por cima do preset, mostrados em colunas
   (`CafShapeColumns`). Ficam no save em `shape` e `eyes`; saves antigos
   carregam sem eles.
+- **Números e barra do editor** (operador, 13/12/2026: "os números que aparecem
+  na tela, e como a barra escorre"; redesign pelo Hallmark, revisão pelo
+  Impeccable, 18/40 antes). Cada slider desenha a barra na própria linha
+  (`CafSliderTrack`: marca do preset no meio, preenchida dali até o valor), que
+  desliza até o valor em até 0,22 s e troca na hora com Reduzir movimento; as
+  colunas da direita deslizam igual. O valor é assinado ("+30", "0", "-30") em
+  numerais tabulares (`UiTokens.figure_font`), numa coluna de largura fixa. As
+  setas ◀ ▶ guardam lugar em toda linha e só acendem na que pode mudar; linha
+  de kit sem outro kit não mostra seta nem ALTERAR e diz onde comprar. Sem kit,
+  a linha de GEAR diz o tecido que o painel diz. A coluna de categorias resume
+  cada uma ("3 ALTERADOS", "PADRÃO"). ○ com alterações não salvas pergunta uma
+  vez (✕ salva e sai, ○ descarta) em vez de perder tudo. Num slider, um toque
+  vale 5 e segurar repete de 10 em 10 (`TAP_STEP`), △ volta ao preset e L1/R1
+  pulam para o grupo anterior ou seguinte (o título diz o grupo: "ROSTO,
+  OLHOS"). O painel da direita diz o que significam as pontas do slider
+  selecionado ("▼ ESTREITO", "▲ LARGO", `CafShapeRows.ENDS`, lidas dos pares de
+  morphs de `human_shapes.py`). As opções com nome mostram a posição ("MORENA
+  4 / 6"); olhos e corte no padrão dizem "PADRÃO", e o corte é numerado como o
+  rosto. □ só abre o teclado numa linha de nome. Conferido por captura offscreen (inglês e
+  português) e `run_caf_tests.gd`; o deslizar não foi visto rodando.
 
 ### Kits de rash guard e short
 
@@ -800,8 +848,9 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   agora desce do vão do palco, no piso da arena, até o deck. Antes ela
   terminava 0,9 m no ar. `WarmupArea` monta o aquecimento com props do
   Tripo (`tools/blender/tripo_prop_glb.py`, fontes FBX em
-  `inputs/arena_models/warmup-*`): tatames de aquecimento, bancos com
-  bolsas, mesa de hidratação, pedestais e uma luz. Bancos e mesa bloqueiam
+  `inputs/arena_models/warmup-*`): tatames de aquecimento, bancos (um sim,
+  um não livre para sentar, com a bolsa no chão ao lado; operador, 13/12/2026),
+  mesa de hidratação, pedestais e uma luz. Bancos e mesa bloqueiam
   o piso (`VenueWalkway.blocked`). A área de combate dos outros tatames
   nunca é caminhável (`VenueWalkway.fight_areas`, operador, 09/12/2026:
   "to conseguindo entrar em alguns tatames que estão havendo lutas"): na
@@ -876,13 +925,15 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   uma da outra) onde `CornerCoaches` senta os seis coaches; quatro faixas-preta
   em pé junto à grade (`HumanStaff.STANDING_COACHES`, ao lado dos tatames 07
   e 09) e a mídia (`HumanStaff.PRESS`): três fotógrafos com uma câmera DSLR
-  de teleobjetiva pendurada no peito (Tripo,
+  de teleobjetiva na mão direita (segue o osso da mão a cada tick, como a
+  prancheta; flutuavam diante da barriga, operador 13/12/2026) (Tripo,
   `inputs/arena_models/photographer-camera.fbx` →
   `tools/blender/tripo_prop_glb.py --max-faces 20000` →
   `props/photographer-camera.glb`; `VenueStaff.CARRIED`) e um operador atrás
   de um tripé de câmera de transmissão, inteiro atrás dos pés da grade amarela
-  (z 6,1; o tripé estava atravessando os trilhos). A câmera de transmissão do tatame
-  principal subiu de z 5,35 para 5,0 pelo mesmo motivo. Não há mais cadeiras de coach nos
+  (z 6,1; o tripé estava atravessando os trilhos). A câmera de transmissão que ficava em cima do
+  tatame principal foi para a área técnica (x −8,4; operador, 13/12/2026:
+  nenhuma câmera no tatame). Não há mais cadeiras de coach nos
   cantos dos tatames (principal e de fundo). A arquibancada da frente
   recuou 1 m e perdeu uma fileira (2 × 16 assentos, z 8,2); a grade de aço
   da torcida segue em z 10,3. O corredor não toca as áreas do
@@ -945,7 +996,12 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   versionado). Clipes novos da Universal Animation Library do Quaternius
   (CC0, `inputs/quaternius/UAL1_Standard.glb`), convertidos pelo mesmo
   `build_mixamo_motion.gd` (prefixo `ual:`): `UA_TALK`, `UA_SIT_IDLE`,
-  `UA_SIT_TALK`, `UA_KNEEL_FIX`, `UA_CROUCH_IDLE`. Regressão em
+  `UA_SIT_TALK`, `UA_KNEEL_FIX`, `UA_CROUCH_IDLE`, `UA_IDLE`, `UA_INTERACT`.
+  Quem está em pé sem clipe próprio alterna `VenueStaff.STANDING_CLIPS`
+  (operador, 13/12/2026: "eles estão todos parados"), e os vendedores,
+  `VendorStalls.SELLING`. Na área de aquecimento a arena da luta fica parada,
+  mas a equipe, a torcida e as lutas de fundo seguem animadas
+  (`CareerWarmupLobby.LIVE_CLASSES`). Regressão em
   `run_venue_props_tests.gd` e `run_venue_walkway_tests.gd` (`_check_life`:
   ninguém em chão caminhável nem dentro de outra peça). Conferido só por
   captura offscreen no Linux e por teste; desempenho não medido.

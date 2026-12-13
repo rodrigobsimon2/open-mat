@@ -232,9 +232,9 @@ static func _concourse(root: Node3D) -> void:
 	IbjjfPavilion.box(
 		concourse, "UpperGallery", Vector3(0, 8.0, -37.8), Vector3(66, 0.42, 2.4), concrete
 	)
-	for side: float in [-1.0, 1.0]:
-		_access_portal(concourse, Vector3(side * 16.5, 0, -35.8), 0.0, red)
-		_access_portal(concourse, Vector3(side * 16.5, 0, 36.2), PI, red)
+	# One way out, by the podium (operator 13/12/2026: "tem saidas demais nas arenas"); it is
+	# where the athlete leaves the event (VenueLife.EXITS).
+	_access_portal(concourse, Vector3(-16.5, 0, 36.2), PI, red)
 
 
 static func _access_portal(

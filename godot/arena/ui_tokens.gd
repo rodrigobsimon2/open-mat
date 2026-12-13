@@ -75,6 +75,19 @@ static func body_font(weight: int = 500) -> Font:
 	return _cached("body_%d" % weight, FONT_DIR + "Inter-Variable.ttf", weight)
 
 
+static func figure_font(weight: int = 500) -> Font:
+	## Inter with tabular numerals, for values that change in place or line up
+	## down a column (Hallmark F6, "tabular numerals on every numeric surface"):
+	## a sliding number keeps its width. Example: label.add_theme_font_override("font", UiTokens.figure_font(600))
+	var key: String = "figure_%d" % weight
+	if not _fonts.has(key):
+		var variation: FontVariation = FontVariation.new()
+		variation.base_font = body_font(weight)
+		variation.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("tnum"): 1}
+		_fonts[key] = variation
+	return _fonts[key]
+
+
 static func _cached(key: String, path: String, weight: int) -> Font:
 	if _fonts.has(key):
 		return _fonts[key]

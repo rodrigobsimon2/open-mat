@@ -18,29 +18,29 @@ const FIX: String = "UA_KNEEL_FIX"
 const PEOPLE: Dictionary = {
 	BoutRules.VENUE_IBJJF_MAT: [
 		["crew_1", -25.4, 8.6, 1, 0, TALK, ""], ["crew_2", -24.1, 8.6, -1, 0, TALK, ""],
-		["crew_3", -27.0, 7.6, 0, 1, FIX, ""], ["medic_1", -27.4, -18.0, 1, 0, "MX_IDLE", ""],
-		["table_1", -22.4, -18.0, 1, 0, "MX_IDLE", "clipboard"], ["athlete_4", -20.6, -18.0, -1, 0, "MX_IDLE", ""],
+		["crew_3", -27.0, 7.6, 0, 1, FIX, ""], ["medic_1", -27.4, -18.0, 1, 0, "UA_IDLE", ""],
+		["table_1", -22.4, -18.0, 1, 0, "UA_IDLE", "clipboard"], ["athlete_4", -20.6, -18.0, -1, 0, "UA_TALK", ""],
 		["athlete_5", -19.6, -17.4, -1, 0, "MX_NECK_STRETCH", ""], ["athlete_6", -19.3, -18.8, -1, 0, "MX_ARM_STRETCH", ""],
 	],
 	BoutRules.VENUE_UFC_OPENS: [
 		["crew_1", -27.4, -9.6, 0, 1, TALK, ""], ["crew_2", -27.4, -8.3, 0, -1, TALK, ""],
-		["crew_3", -26.8, -5.0, -1, 0, FIX, ""], ["medic_1", 27.9, -2.0, -1, 0, "MX_IDLE", ""],
-		["table_1", 27.9, -10.0, -1, 0, "MX_IDLE", "clipboard"], ["athlete_4", 26.2, -10.0, 1, 0, "MX_IDLE", ""],
+		["crew_3", -26.8, -5.0, -1, 0, FIX, ""], ["medic_1", 27.9, -2.0, -1, 0, "UA_IDLE", ""],
+		["table_1", 27.9, -10.0, -1, 0, "UA_IDLE", "clipboard"], ["athlete_4", 26.2, -10.0, 1, 0, "UA_TALK", ""],
 		["athlete_5", 26.3, -11.3, 1, 0, "MX_ARM_STRETCH", ""], ["athlete_6", 10.0, 11.0, 1, 0, TALK, ""],
 		["coach_9", 11.3, 11.0, -1, 0, TALK, ""], ["coach_7", -6.0, -6.3, 1, 0, TALK, ""],
 		["coach_8", -4.7, -6.3, -1, 0, TALK, ""], ["press_1", 6.0, -6.2, -0.7, 0.7, "MX_IDLE", "dslr"],
 	],
 	BoutRules.VENUE_ADCC_MAT: [
 		["crew_1", -9.6, -15.6, 1, 0, TALK, ""], ["crew_2", -8.3, -15.6, -1, 0, TALK, ""],
-		["crew_3", 20.2, 4.8, 1, 0, FIX, ""], ["medic_1", -10.7, -7.0, 1, 0, "MX_IDLE", ""],
-		["table_1", -6.8, 39.2, 1, 0, "MX_IDLE", "clipboard"], ["athlete_4", -5.1, 39.2, -1, 0, "MX_IDLE", ""],
+		["crew_3", 20.2, 4.8, 1, 0, FIX, ""], ["medic_1", -10.7, -7.0, 1, 0, "UA_IDLE", ""],
+		["table_1", -6.8, 39.2, 1, 0, "UA_IDLE", "clipboard"], ["athlete_4", -5.1, 39.2, -1, 0, "UA_TALK", ""],
 		["athlete_5", -4.6, 38.3, -1, 0, "MX_NECK_STRETCH", ""], ["athlete_6", 20.4, 16.0, 1, 0, TALK, ""],
 		["coach_9", 21.7, 16.0, -1, 0, TALK, ""], ["press_1", -9.0, -27.0, 0.6, 0.8, "MX_IDLE", "dslr"],
 	],
 	BoutRules.VENUE_ADCC_WORLDS: [
 		["crew_1", -11.0, -26.5, 1, 0, TALK, ""], ["crew_2", -9.7, -26.5, -1, 0, TALK, ""],
-		["crew_3", -4.8, -25.0, 1, 0, FIX, ""], ["medic_1", -6.9, -31.0, 1, 0, "MX_IDLE", ""],
-		["table_1", -10.4, -31.0, 1, 0, "MX_IDLE", "clipboard"], ["athlete_4", -8.7, -31.0, -1, 0, "MX_IDLE", ""],
+		["crew_3", -4.8, -25.0, 1, 0, FIX, ""], ["medic_1", -6.9, -31.0, 1, 0, "UA_IDLE", ""],
+		["table_1", -10.4, -31.0, 1, 0, "UA_IDLE", "clipboard"], ["athlete_4", -8.7, -31.0, -1, 0, "UA_TALK", ""],
 		["athlete_5", -10.0, -42.5, 1, 0, "MX_ARM_STRETCH", ""], ["athlete_6", 9.1, -42.5, 1, 0, TALK, ""],
 		["coach_9", 10.4, -42.5, -1, 0, TALK, ""], ["press_1", -7.6, -20.9, 0.6, 0.8, "MX_IDLE", "dslr"],
 		["press_4", 12.9, -6.5, -1, 0, "MX_IDLE", ""],
@@ -117,9 +117,10 @@ static func _exit_portal(venue: Node3D, rules: BoutRules, way: VenueWalkway) -> 
 	portal.name = "ExitPortal"
 	portal.transform = VenueProps.spot(Vector3(at.x, way.floor_y(exit_mark(rules)), at.y), deg_to_rad(row[4]))
 	venue.add_child(portal)
-	IbjjfPavilion.box(portal, "Frame", Vector3(0, 1.38, 0), Vector3(3.1, 2.76, 0.9), IbjjfPavilion.material(Color("#15161a"), 0.8))
+	IbjjfPavilion.box(portal, "Frame", Vector3(0, 1.65, 0), Vector3(3.1, 3.3, 0.9), IbjjfPavilion.material(Color("#15161a"), 0.8))
 	VenueProps.put(portal, "exit-door", Vector3(0, 0, 0.42), 0.0, Vector3(1.3, 1.0, 1.0))
-	AdccHallProps.venue_label(portal, "EXIT", Vector3(0, 2.5, 0.52), 0.35, Color(0.5, 1.6, 0.7))
+	# Above the door model's own sign: the two overlapped into an unreadable one.
+	AdccHallProps.venue_label(portal, "EXIT", Vector3(0, 2.97, 0.52), 0.35, Color(0.5, 1.6, 0.7))
 
 
 static func offset(rules: BoutRules) -> Vector2:

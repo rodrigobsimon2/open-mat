@@ -8,8 +8,8 @@ extends RefCounted
 ## - a scoreboard monitor on a pole at a back corner, facing the mat;
 ## - (no coach chairs here since 11/12/2026: the coaches sit in the technical area
 ##   behind the yellow barricade, IbjjfTechnicalArea);
-## - over the main mat (MAT 08) a square light truss with spot fixtures,
-##   and a broadcast camera on a tripod at its front-left corner.
+## - over the main mat (MAT 08) a square light truss with spot fixtures (its broadcast
+##   camera moved to the technical area on 13/12/2026: no camera stands on a mat).
 ## Repeated pieces are MultiMeshes; nothing here casts shadows.
 ## Example: IbjjfMatDetails.build(hall_root)
 
@@ -22,7 +22,6 @@ const MAT_NAMES: Array = [
 ]
 const CORNER_M: float = IbjjfPavilion.PLAY_HALF_M + 0.25
 const MONITOR_HEIGHT_M: float = 1.7
-const CAMERA_Z: float = 5.0
 ## The stand's footprint (width, height, depth) and its screen's centre.
 const MONITOR_SIZE: Vector3 = Vector3(1.15, 1.12, 0.37)
 const SCREEN_CENTER: Vector3 = Vector3(0.0, 0.75, 0.09)
@@ -35,7 +34,6 @@ static func build(root: Node3D) -> void:
 	_build_labels(root)
 	_build_monitors(root)
 	_build_light_rig(root)
-	_build_broadcast_camera(root)
 
 
 static func mat_centers() -> Array[Vector2]:
@@ -153,10 +151,3 @@ static func _build_light_rig(root: Node3D) -> void:
 			heads.append(VenueProps.spot(at, atan2(-at.x, -at.z)))
 	VenueProps.scatter(root, "moving-head", "RigRefletores", heads)
 
-
-static func _build_broadcast_camera(root: Node3D) -> void:
-	## Its footprint (0.86 m deep) ends 0.1 m short of the front barricade's feet
-	## (z 5.5-6.1): at z 5.35 the tripod crossed the yellow rails (operator 11/12/2026).
-	var at: Vector3 = Vector3(-CORNER_M - 0.6, IbjjfPavilion.MAT_TOP_Y, CAMERA_Z)
-	var facing: Basis = Basis(Vector3.UP, atan2(-at.x, -at.z))
-	TripoVenueModel.place(root, "props/broadcast-tripod-camera", Transform3D(facing, at), Vector3(0.82, 1.65, 0.86), -PI / 2.0)

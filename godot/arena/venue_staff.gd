@@ -10,15 +10,23 @@ extends Node3D
 ##   staff.post("coach_3", Vector3(8.5, 0, -18.8), Vector2(0, 1))
 
 const IDLE_CLIP: String = "MX_IDLE"
+## What people with no clip of their own do, one after the other (operator 13/12/2026:
+## "distribua elas tambem entre os npcs eles estao todos parados"): the Mixamo Idle and the
+## Quaternius idle and talking loops.
+const STANDING_CLIPS: PackedStringArray = ["UA_IDLE", "UA_TALK", "MX_IDLE", "UA_TALK"]
+## With something in the hand the arm stays down.
+const CARRYING_CLIPS: PackedStringArray = ["MX_IDLE", "UA_IDLE"]
 ## Seconds between one person's idle and the next, so they do not sway as one.
 const OUT_OF_STEP_SEC: float = 1.3
-## What a person can carry: Tripo asset, fitted size (m), where it hangs on the rig
-## (feet origin, +Z in front of the chest), tilt about X and the turn that puts
-## the model's front on +Z. The camera hangs on its strap at the sternum.
+## What a person can carry in the right hand: Tripo asset, fitted size (m), where it hangs
+## from the hand bone (rig axes: +Y up, +Z in front) and its tilt about X. It floated before
+## the belly of a body with the arms down (operator 13/12/2026: "as pranchetas e cameras
+## estao no ar, nao tem ninguem segurando elas").
+const HAND_BONE: String = "Bip R Hand"
 const CARRIED: Dictionary = {
-	# The registration clipboard of the IBJJF staff, held flat before the belly (operator 13/12/2026).
-	"clipboard": {"asset": "props/registration-clipboard", "size": Vector3(0.025, 0.23, 0.32), "at": Vector3(0.0, 1.1, 0.3), "tilt": 1.75, "turn": 1.5708, "heading": 0.0},
-	"dslr": {"asset": "props/photographer-camera", "size": Vector3(0.21, 0.245, 0.4), "at": Vector3(0.0, 1.0, 0.27), "tilt": 0.12, "heading": 0.0},
+	# The registration clipboard of the IBJJF staff, carried flat against the leg (operator 13/12/2026).
+	"clipboard": {"asset": "props/registration-clipboard", "size": Vector3(0.025, 0.23, 0.32), "at": Vector3(0.0, -0.1, 0.03), "tilt": 0.0, "heading": 0.0},
+	"dslr": {"asset": "props/photographer-camera", "size": Vector3(0.21, 0.245, 0.4), "at": Vector3(0.0, -0.13, 0.09), "tilt": 0.45, "heading": 0.0},
 }
 
 
@@ -32,6 +40,8 @@ class Post:
 
 var posts: Array[Post] = []
 var rigs: Array[FighterRig] = []
+## [rig, prop node, CARRIED row] of every prop in a hand.
+var _held: Array = []
 
 
 static func create(parent: Node3D) -> VenueStaff:
@@ -41,16 +51,18 @@ static func create(parent: Node3D) -> VenueStaff:
 	return staff
 
 
-func post(person: String, at: Vector3, facing: Vector2, prop: String = "", clip: String = IDLE_CLIP) -> void:
+func post(person: String, at: Vector3, facing: Vector2, prop: String = "", clip: String = "") -> void:
 	## One person standing at `at` (feet on that floor), looking along `facing` (x, z),
-	## carrying CARRIED[prop] if given and playing `clip` (a Mixamo loop).
+	## carrying CARRIED[prop] if given and playing `clip` (a loop of MixamoMotion; none
+	## given, the next of STANDING_CLIPS).
 	## Example: post("press_1", spot, Vector2(0, -1), "dslr")
 	var entry: Post = Post.new()
 	entry.person = person
 	entry.at = at
 	entry.facing = facing
 	entry.prop = prop
-	entry.clip = clip
+	var pool: PackedStringArray = STANDING_CLIPS if prop.is_empty() else CARRYING_CLIPS
+	entry.clip = clip if not clip.is_empty() else pool[posts.size() % pool.size()]
 	posts.append(entry)
 	if is_inside_tree():
 		rigs.append(_stand(entry))
@@ -85,10 +97,22 @@ func _stand(entry: Post) -> FighterRig:
 
 func _carry(rig: FighterRig, kind: String) -> void:
 	var row: Dictionary = CARRIED[kind]
-	var basis: Basis = Basis(Vector3.UP, float(row.get("turn", 0.0))) * Basis(Vector3.RIGHT, float(row["tilt"]))
-	TripoVenueModel.place(rig, str(row["asset"]), Transform3D(basis, row["at"]), row["size"], float(row["heading"]))
+	var prop: Node3D = TripoVenueModel.place(rig, str(row["asset"]), Transform3D(), row["size"], float(row["heading"]))
+	_held.append([rig, prop, row])
+	_follow_hand(rig, prop, row)
+
+
+func _follow_hand(rig: FighterRig, prop: Node3D, row: Dictionary) -> void:
+	## Upright under the hand, turned with the body.
+	var body: Basis = Basis(Vector3.UP, rig.global_rotation.y)
+	var hang: Vector3 = row["at"]
+	prop.global_transform = Transform3D(
+		body * Basis(Vector3.RIGHT, float(row["tilt"])), rig.get_bone_world_position(HAND_BONE) + body * hang
+	)
 
 
 func _physics_process(delta: float) -> void:
 	for rig: FighterRig in rigs:
 		rig.advance_pose(delta)
+	for held: Array in _held:
+		_follow_hand(held[0], held[1], held[2])

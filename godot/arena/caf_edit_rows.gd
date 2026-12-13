@@ -122,16 +122,22 @@ static func value(profile: CafProfile, row: String) -> String:
 		"skin":
 			return CafProfile.SKIN_NAMES[profile.skin_shade]
 		"eyes":
-			return "FACE PRESET" if profile.eyes.is_empty() else CafProfile.EYE_NAMES[profile.eyes]
+			return "PRESET" if profile.eyes.is_empty() else CafProfile.EYE_NAMES[profile.eyes]
 		"hair_color":
 			return CafProfile.HAIR_NAMES[profile.hair_color]
 		"hair_style":
-			return "FACE PRESET" if profile.hair_style == 0 else LocalText.message("STYLE %02d") % profile.hair_style
+			return "PRESET" if profile.hair_style == 0 else ""  # position() numbers the cuts, like the face row
 		"rashguard_kit":
-			return CafRashKits.display_name(profile.rashguard_kit)
+			return _garment_name(profile, CafRashKits.catalog, profile.rashguard_kit)
 		"trunks_kit":
-			return CafTrunksKits.display_name(profile.trunks_kit)
+			return _garment_name(profile, CafTrunksKits.catalog, profile.trunks_kit)
 	return ""
+
+
+static func _garment_name(profile: CafProfile, catalog: CafKitCatalog, id: String) -> String:
+	## The kit's name, or the standard fabric worn without one: the row and
+	## the panel beside it named the same garment differently (review F6).
+	return catalog.display_name(id) if catalog.exists(id) else CafStandardUniform.NAMES[profile.uniform_style]
 
 
 static func steps(row: String) -> bool:
@@ -139,11 +145,29 @@ static func steps(row: String) -> bool:
 	return not row in ["first_name", "last_name", "nickname", "save", "continue", "body"]
 
 
-static func change(profile: CafProfile, row: String, step: int) -> bool:
+static func position(profile: CafProfile, row: String) -> String:
+	## Where a named option sits in its list, e.g. "4 / 6" for a skin tone,
+	## so every stepped row answers "which of how many" (review F5).
+	var at: Vector2i = Vector2i.ZERO
+	match row:
+		"skin":
+			at = Vector2i(profile.skin_shade + 1, CafProfile.SKIN_NAMES.size())
+		"eyes":
+			at = Vector2i(([""] + CafProfile.EYE_NAMES.keys()).find(profile.eyes) + 1, CafProfile.EYE_NAMES.size() + 1)
+		"hair_color":
+			at = Vector2i(profile.hair_color + 1, CafProfile.HAIR_NAMES.size())
+		"hair_style":
+			at = Vector2i(profile.hair_style + 1, HumanLooks.HAIR_STYLES.size() + 1)
+		"country":
+			at = Vector2i(CafProfile.COUNTRIES.find(profile.country) + 1, CafProfile.COUNTRIES.size())
+	return "%d / %d" % [at.x, at.y] if at.y > 0 else ""
+
+
+static func change(profile: CafProfile, row: String, step: int, fine: bool = false) -> bool:
 	## ◀ (-1) / ▶ (+1) on a row. Ratings are bought by the screen (it keeps
 	## which purchases this visit can undo). Returns true when something changed.
 	if CafShapeRows.is_row(row):
-		return CafShapeRows.change(profile, row, step)
+		return CafShapeRows.change(profile, row, step, CafShapeRows.TAP_STEP if fine else CafShapeRows.STEP)
 	if ":" in row and not row.begins_with("rating:"):
 		if _kit_covers(profile, row):
 			return false

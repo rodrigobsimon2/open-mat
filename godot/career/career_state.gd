@@ -8,6 +8,8 @@ extends RefCounted
 
 const SAVE_PATH: String = "user://open_mat/career_save.json"
 const START_YEAR: int = 2026
+## Every career fighter starts at 21 (operator 13/12/2026).
+const START_AGE: int = 21
 const START_CASH: int = 600
 const SLOT_COUNT: int = 5
 const FULL_ENERGY: int = 100
@@ -158,6 +160,12 @@ func athlete_label() -> String:
 
 func date_text() -> String:
 	return "%d · M%02d W%d" % [year, month, week]
+
+
+func age() -> int:
+	## The athlete's age: 21 in the first season, a year more each season.
+	## Example: CareerState.new().age() -> 21
+	return START_AGE + year - START_YEAR
 
 
 func stamp() -> int:

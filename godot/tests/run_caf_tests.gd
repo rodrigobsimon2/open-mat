@@ -20,6 +20,7 @@ func _run() -> void:
 	await _test_generic_characters()
 	await _test_rig_shape()
 	await _test_screen()
+	await _test_editor_feedback()
 	await _test_title_menu()
 	await _test_arena_blue_corner()
 	print("Godot CAF tests: %d passed, %d failed" % [_passed, _failed])
@@ -178,6 +179,55 @@ func _test_rig_shape() -> void:
 	await process_frame
 
 
+func _test_editor_feedback() -> void:
+	## Impeccable review of the editor (13/12/2026): numbers, the bar and unsaved edits.
+	var screen: CreateAFighter = CreateAFighter.new()
+	screen.profile = CafProfile.new()
+	root.add_child(screen)
+	await process_frame
+	_expect(CafSliderTrack.glide(0.0, 1.0, 0.016) > 0.2 and CafSliderTrack.glide(0.0, 1.0, 0.016) < 0.5 and CafSliderTrack.glide(0.999, 1.0, 0.016) == 1.0, "the thumb eases toward its value and lands on it")
+	var settle: float = 0.0
+	for _i: int in range(13):
+		settle = CafSliderTrack.glide(settle, 0.1, 1.0 / 60.0)
+	_expect(settle == 0.1, "a step settles inside 0.22 s (DESIGN.md, Movimento)")
+	screen.open_category(CafEditRows.CATEGORIES.find("FACE"))
+	var track: CafSliderTrack = screen.menu_list._tracks[0]
+	_expect(track.visible and not screen.menu_list._lefts[0].visible, "a slider row draws its track and no text arrows")
+	screen.change_row(1)
+	_expect(screen.menu_list._values[0].text == "+5" and is_equal_approx(track.target, 0.05) and track.shown < track.target, "a tap of ▶ shows +5 at once and the bar glides to it")
+	screen.change_row(1, true)
+	_expect(screen.menu_list._values[0].text == "+20", "the held repeat moves 10, onto the grid of tens")
+	screen.jump_group(1)
+	_expect(screen.selected_row() == "shape:brow_height" and "EYES" in screen.menu_list.title_label.text, "R1 jumps to the next group and the title names it")
+	screen.jump_group(-1)
+	_expect(screen.cursor == 0 and CafShapeRows.ends("shape:head_width") == PackedStringArray(["NARROW", "WIDE"]) and CafShapeRows.ends("shape:jaw") == PackedStringArray(["LESS", "MORE"]), "L1 jumps back; each slider names its two ends")
+	_expect(screen.reset_row() and screen.menu_list._values[0].text == "0" and not screen.reset_row(), "△ puts a slider back on the preset")
+	screen.change_row(1)
+	_expect(screen.menu_list._values[0].get_theme_font("font") == UiTokens.figure_font(500) and screen.menu_list._values[0].custom_minimum_size.x == CafMenuList.SLIDER_VALUE_WIDTH, "values in tabular numerals, one width down the column")
+	GamePreferences.reduce_motion = true
+	screen.change_row(1)
+	_expect(is_equal_approx(track.shown, track.target) and is_equal_approx(track.target, 0.1), "Reduce motion snaps the bar")
+	GamePreferences.reduce_motion = false
+	_expect("ROW 1 / 21" in screen.menu_list.hint_label.text.to_upper(), "the footer says it counts rows")
+	screen.back()
+	_expect(screen.category_summary("FACE").begins_with("1 ") and screen.category_summary("BODY") == "PRESET", "the category column says what was changed")
+	_expect(screen.unsaved_changes(), "an edit is an unsaved change")
+	screen.back()
+	_expect(screen.leaving and is_instance_valid(screen) and not screen.is_queued_for_deletion(), "○ with unsaved edits asks first instead of dropping them")
+	_expect("DISCARD" in screen.footer_label.text.to_upper() and "SAVE AND EXIT" in screen.footer_label.text.to_upper(), "the prompts offer to save or discard")
+	screen.move_cursor(1)
+	_expect(not screen.leaving, "moving the cursor keeps editing")
+	screen.open_category(CafEditRows.CATEGORIES.find("GEAR"))
+	_expect(not screen.can_change("rashguard_kit") and screen.menu_list._lefts[0].self_modulate.a == 0.0 and "CHANGE" not in screen.footer_label.text.to_upper(), "a kit row with nothing else to wear shows no arrows and no CHANGE prompt")
+	_expect(CafEditRows.value(screen.profile, "rashguard_kit") == CafStandardUniform.NAMES[screen.profile.uniform_style], "without a kit the row names the fabric the panel names")
+	_expect("STORE" in screen.menu_list.hint_label.text.to_upper(), "and says where kits come from")
+	screen.back()
+	screen.back()
+	screen.back()
+	_expect(screen.is_queued_for_deletion(), "the second ○ discards and leaves")
+	await process_frame
+
+
 func _test_screen() -> void:
 	var screen: CreateAFighter = CreateAFighter.new()
 	root.add_child(screen)
@@ -238,7 +288,7 @@ func _test_screen() -> void:
 	screen.profile.hair_style = 0
 	screen.change_row(1)
 	screen.change_row(1)
-	_expect(screen.profile.hair_style == 2 and CafEditRows.value(screen.profile, "hair_style") == "STYLE 02", "▶ picks the next haircut")
+	_expect(screen.profile.hair_style == 2 and CafEditRows.value(screen.profile, "hair_style") == "" and CafEditRows.position(screen.profile, "hair_style").begins_with("3 / "), "▶ picks the next haircut, numbered like the face")
 	screen._process(0.016)
 	_expect(HumanAssembler.look_of(screen.preview_rig).hair == HumanLooks.HAIR_STYLES[1], "the chosen haircut replaces the face's own")
 	_expect(CafProfile.from_dict({"hair_style": 99}).hair_style == HumanLooks.HAIR_STYLES.size(), "a style an older save had past the list falls on the last")
@@ -292,7 +342,10 @@ func _test_title_menu() -> void:
 	title.skip_to_main_menu = true
 	root.add_child(title)
 	await process_frame
-	_expect(not "CREATE A FIGHTER" in TitlePresentation.MENU_ITEMS, "menu entry")
+	var editor: CreateAFighter = title.open_my_fighter()
+	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_FIGHTER] == "My fighter" and editor != null and not title.main_menu_layer.visible, "MY FIGHTER opens the editor from the main menu (operator 13/12/2026)")
+	editor.close(false)
+	_expect(title.main_menu_layer.visible, "closing the editor returns to the main menu")
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(self)
 	if soundtrack != null:
 		soundtrack.player.stop()
@@ -342,8 +395,8 @@ func _test_shape() -> void:
 	var profile: CafProfile = CafProfile.new()
 	var plain: Vector2 = profile.build()
 	_expect(CafShapeRows.change(profile, "shape:muscle", 1) and profile.build().x > plain.x, "MUSCLE adds to the build")
-	_expect(CafShapeRows.value(profile, "shape:muscle") == "10", "a step is 10")
-	_expect(not CafShapeRows.change(profile, "shape:age", -1), "age does not go under the base")
+	_expect(CafShapeRows.value(profile, "shape:muscle") == "+10", "a step is 10, shown signed")
+	_expect(not "shape:age" in CafShapeRows.rows("BODY") and not profile.appearance().has("age"), "no AGE slider (operator 13/12/2026)")
 	for step: int in 30:
 		CafShapeRows.change(profile, "shape:nose_width", -1)
 	_expect(CafShapeRows.value(profile, "shape:nose_width") == "-100", "a slider stops at its end")

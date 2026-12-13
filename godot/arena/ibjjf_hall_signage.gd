@@ -346,15 +346,13 @@ static func _build_podium(root: Node3D) -> void:
 	AwardsPodium.place(root, Transform3D(Basis(Vector3.UP, PI), PODIUM_SPOT + Vector3(0.0, floor_y, 0.0)))
 
 
+## Where the exit door stands along the right wall; the steel barrier opens in front of it.
+const EXIT_Z: float = 7.5
+
 static func exit_spots() -> Array:
-	## [position on the floor, yaw] of each door, on the front and right walls.
-	var high: Vector2 = IbjjfPavilion.HALL_MAX
-	return [
-		[Vector3(-22.0, 0.0, high.y - 0.16), PI],
-		[Vector3(22.0, 0.0, high.y - 0.16), PI],
-		[Vector3(high.x - 0.16, 0.0, -17.5), -PI * 0.5],
-		[Vector3(high.x - 0.16, 0.0, 7.5), -PI * 0.5],
-	]
+	## [position on the floor, yaw] of the one door, on the right wall by the warm-up area
+	## (operator 13/12/2026: "tem saidas demais nas arenas"); the athlete leaves through it.
+	return [[Vector3(IbjjfPavilion.HALL_MAX.x - 0.16, 0.0, EXIT_Z), -PI * 0.5]]
 
 
 static func _build_exits(root: Node3D) -> void:

@@ -118,10 +118,22 @@ var stand_dist_m: float = 1.00
 var locomotion: StandingLocomotion = StandingLocomotion.new()
 var limb_contact: LimbDepenetration = LimbDepenetration.new()
 var skin_separation: SkinSeparation = SkinSeparation.new()
+## Off in bouts since 13/12/2026 (operator: "a maioria delas parece ter um gap e travamentos,
+## pulos de quadro", "vamos reverter tudo ao original"): the drawn pose is the ragdoll's, as in
+## the original. With the pass the jump of a tick over the 31 holds was 11.8 mm at p95 and 21 cm at
+## worst, against 2.6 mm and 7 cm without it (tools/measure_pose_smoothness.gd), and a tick cost
+## 8-12 ms against 5-7. SKIN_SEPARATION=1 in the environment turns it on for the capture tools.
+var separate_skin: bool = OS.get_environment("SKIN_SEPARATION") == "1"
 var ragdolls: Array[RagdollBodies] = []  # the original's simulated bodies, [a, b]
 var _mat_a: MatContact
 var _mat_b: MatContact
 var _mat_display_lift: float = 0.0
+## The lift moves this much a tick at most: taken whole, it threw the pair 3-4 cm up or down
+## in one tick whenever the deeper body changed between lying and not (back mount: jumps of
+## 23-33 mm, tools/measure_pose_smoothness.gd, 13/12/2026).
+const MAT_LIFT_STEP_M: float = 0.0015
+var _mat_lift_before: float = 0.0
+var _mat_lift_running: bool = false
 var turtle_side: TurtleSide = TurtleSide.new()
 ## Solo first half of the standing shot and the kani basami (StandingEntry).
 var standing_entry: StandingEntry = StandingEntry.new()
@@ -281,11 +293,15 @@ func _physics_process(delta: float) -> void:
 		RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
 	RagdollBodies.set_twist([fighter_a, fighter_b], true, engaged)
 	if engaged:
-		skin_separation.apply(fighter_a, fighter_b, not is_transitioning)
+		if separate_skin:
+			skin_separation.apply(fighter_a, fighter_b, not is_transitioning)
 		# Collider shape differs from cloth and skin; align the displayed pair
 		# once, without feeding the correction back into the rigid-body target.
-		_mat_display_lift = MatContact.pair_lift(_mat_a, _mat_b)
+		var wanted_lift: float = MatContact.pair_lift(_mat_a, _mat_b)
+		_mat_display_lift = move_toward(_mat_lift_before, wanted_lift, MAT_LIFT_STEP_M) if _mat_lift_running else wanted_lift
 		grapple_anchor.position.y += _mat_display_lift
+	_mat_lift_before = _mat_display_lift
+	_mat_lift_running = engaged
 	if not in_intro:
 		_advance_submission(delta)
 		fight_camera.shot_family = OriginalCameraShots.family_of(

@@ -39,6 +39,9 @@ const POSTS: Array = [
 ## The tripod stands wholly behind the barricade's feet (to z 6.1), the operator behind it.
 const OPERATOR: Vector3 = Vector3(7.9, 0.0, 7.15)
 const CAMERA_AT_Z: float = 6.6
+## The second broadcast camera, which stood on the mat (operator 13/12/2026: "as cameras no
+## tatame tem que ficar na area tecnica, aquelas grande com tripe").
+const SECOND_CAMERA_X: float = -8.4
 const OPERATOR_PERSON: String = "press_4"
 const CAMERA_SIZE: Vector3 = Vector3(0.82, 1.65, 0.86)
 const BARRIER_SIZE: Vector3 = Vector3(2.0, 1.1, 0.6)
@@ -137,4 +140,5 @@ static func _build_people(holder: Node3D, floor_y: float) -> void:
 		staff.post(str(row[0]), Vector3(float(row[1]), floor_y, float(row[2])), Vector2(0.0, -1.0), str(row[3]))
 	staff.post(OPERATOR_PERSON, Vector3(OPERATOR.x, floor_y, OPERATOR.z), Vector2(0.0, -1.0))
 	var facing: Basis = Basis(Vector3.UP, PI)
-	TripoVenueModel.place(holder, "props/broadcast-tripod-camera", Transform3D(facing, Vector3(OPERATOR.x, floor_y, CAMERA_AT_Z)), CAMERA_SIZE, -PI / 2.0)
+	for x: float in [OPERATOR.x, SECOND_CAMERA_X]:
+		TripoVenueModel.place(holder, "props/broadcast-tripod-camera", Transform3D(facing, Vector3(x, floor_y, CAMERA_AT_Z)), CAMERA_SIZE, -PI / 2.0)

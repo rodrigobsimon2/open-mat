@@ -37,6 +37,7 @@ const SIDE_BARRICADE_X: float = 25.8
 const METAL_BARRICADE_Z: float = 10.3
 const METAL_BARRICADE_X: float = 29.8
 const METAL_BARRIER_M: float = 2.0
+const EXIT_GAP_HALF_M: float = 1.6
 const BLEACHER_SEATS: int = 16
 ## First row of fans: the bleacher stands behind the technical area
 ## (IbjjfTechnicalArea, 11/12/2026).
@@ -192,7 +193,9 @@ static func metal_barricade_spots() -> Array[Transform3D]:
 		x += METAL_BARRIER_M
 	var z: float = IbjjfPavilion.BLOCK_MIN.y + METAL_BARRIER_M * 0.5
 	while z < METAL_BARRICADE_Z:
-		spots.append(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(METAL_BARRICADE_X, floor_y, z)))
+		# The way to the exit door stays open (operator 13/12/2026: "bloqueadas com grade preta").
+		if absf(z - IbjjfHallSignage.EXIT_Z) > EXIT_GAP_HALF_M:
+			spots.append(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(METAL_BARRICADE_X, floor_y, z)))
 		z += METAL_BARRIER_M
 	return spots
 

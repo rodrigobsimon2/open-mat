@@ -107,7 +107,7 @@ func _ready() -> void:
 	header = CareerHeader.new()
 	header.session = session
 	add_child(header)
-	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab, CareerStoreTab, CareerMyFighterTab]:
+	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab, CareerStoreTab]:
 		var tab: CareerTab = script.new() as CareerTab
 		content.add_child(tab)
 		tab.setup(self)
@@ -178,9 +178,6 @@ func current_view() -> CareerTab:
 
 func switch_tab(index: int) -> void:
 	var next_tab: int = posmod(index, tabs.size())
-	if tabs[next_tab] is CareerMyFighterTab:
-		(tabs[next_tab] as CareerMyFighterTab).open_editor()
-		return
 	active_tab = next_tab
 	fight_day.visible = false
 	for tab_index: int in range(tabs.size()):

@@ -7,6 +7,9 @@ extends CanvasLayer
 ## Example: CareerBoutExit.install(arena, session)
 
 const PROMPT_DELAY_SECONDS: float = 5.0
+## The prompt waits for the handshake that closes the bout (operator 13/12/2026: he was taken
+## away "ao invés de levantar, apertar a mão"), or this long if the ceremony never gets there.
+const CEREMONY_TIMEOUT_SECONDS: float = 30.0
 
 var arena: GrapplingArena
 var session: CareerSession
@@ -31,7 +34,7 @@ func _ready() -> void:
 	prompt.stripe = BroadcastStyle.RED
 	prompt.position = Vector2((1920.0 - 520.0) * 0.5, 120.0)
 	prompt.size = Vector2(520.0, 52.0)
-	var caption: RichTextLabel = PadGlyphs.rich("✕  CONTINUE TO POST-FIGHT SUMMARY", 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
+	var caption: RichTextLabel = PadGlyphs.rich("✕  CONTINUE", 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
 	caption.fit_content = false
 	caption.size = prompt.size
 	prompt.add_child(caption)
@@ -47,7 +50,15 @@ func _process(delta: float) -> void:
 	if not bout_over():
 		return
 	_over_time = maxf(_over_time, 0.0) + delta
-	prompt.visible = _over_time >= PROMPT_DELAY_SECONDS
+	prompt.visible = _over_time >= PROMPT_DELAY_SECONDS and (ceremony_closed() or _over_time >= CEREMONY_TIMEOUT_SECONDS)
+
+
+func ceremony_closed() -> bool:
+	## The fighters stood up, celebrated and shook hands.
+	var ceremony: BoutCeremony = arena.ceremony
+	if ceremony == null:
+		return true
+	return ceremony.phase == BoutCeremony.Phase.DONE and (ceremony.handshake == null or not ceremony.handshake.shaking)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -76,6 +87,10 @@ func finish() -> CareerHub:
 	var podium: String = AwardsPodium.skin(arena.event_rules())
 	if summary.event_over and summary.placement > 0 and not podium.is_empty():
 		CareerPodiumCeremony.start(arena, session, podium)
+		return null
+	if CareerWarmupLobby.due(session, summary):
+		# Operator 13/12/2026: straight to the warm-up area, in this arena, with no career screen in between.
+		CareerWarmupLobby.start(session, self, arena)
 		return null
 	var hub: CareerHub = CareerHub.create(session, true)
 	var tree: SceneTree = get_tree()

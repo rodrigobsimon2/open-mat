@@ -156,24 +156,23 @@ func _career() -> void:
 	for index: int in range(CareerHeader.TABS.size()):
 		hub.switch_tab(index)
 		var id: String = "career-" + str(CareerHeader.TABS[index]).to_lower().replace(" ", "-")
-		if hub.tabs[index] is CareerMyFighterTab:
-			var editor: CreateAFighter = _find_editor()
-			await _save(editor, id)
-			editor.close(false)
-		else:
-			await _save(hub, id)
+		await _save(hub, id)
+	await _office_article(hub)
 	await _career_modals(hub)
 	await _career_fight(hub)
 	hub.free()
 
 
-func _find_editor() -> CreateAFighter:
-	## The MY FIGHTER editor opens as a sibling of the hub, not always last.
-	for child: Node in root.get_children():
-		if child is CreateAFighter:
-			return child as CreateAFighter
-	return null
-
+func _office_article(hub: CareerHub) -> void:
+	## The Office reader with an article open, a long one and a short one in the inbox.
+	var state: CareerState = hub.session.state
+	state.post("flo_news", "Open Mat athlete takes gold at the Rio Open with three submissions in four bouts.", 140)
+	state.post("graciemag", "A new name on the no-gi circuit.", -20)
+	hub.switch_tab(3)
+	var office: CareerOfficeTab = hub.tabs[3] as CareerOfficeTab
+	office.post_buttons[1].pressed.emit()
+	await process_frame
+	await _save(hub, "career-office-article")
 
 func _modal(hub: CareerHub, modal: CareerModal, id: String) -> void:
 	hub.open_modal(modal)
@@ -300,9 +299,6 @@ func _ufc_states(arena: GrapplingArena) -> void:
 	arena.round_cut.show()
 	await _save(arena.round_cut, "hud-round-cut")
 	arena.round_cut.hide()
-	arena.ceremony.banner.show()
-	await _save(arena.ceremony.banner, "hud-replay")
-	arena.ceremony.banner.hide()
 
 
 func _save_practice(arena: GrapplingArena, id: String) -> void:

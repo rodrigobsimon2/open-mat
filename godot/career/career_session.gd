@@ -20,6 +20,8 @@ var profile: CafProfile
 var cup: CareerTournament = null
 var event_id: String = ""
 var last_summary: CareerResults.Summary = null
+## He walked out of the event's arena: no way back to its warm-up area (CareerWarmupLobby.due).
+var left_arena: bool = false
 var last_report: CareerWeek.MonthReport = null
 var save_path: String = CareerState.SAVE_PATH
 ## Tests point the fighter elsewhere so they never touch the operator's save.
@@ -249,6 +251,7 @@ func unregister(event: CareerCalendar.CareerEvent) -> bool:
 
 
 func begin_fight_day() -> CareerTournament:
+	left_arena = false
 	var event: CareerCalendar.CareerEvent = fight_event()
 	if event == null:
 		return null
@@ -329,6 +332,7 @@ func forfeit_rest() -> CareerResults.Summary:
 
 func setup_arena(arena: GrapplingArena) -> void:
 	## Ruleset, opponent card, AI level and starting ceiling of the next bout.
+	left_arena = false
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
 	var final: bool = event.bracket_size > 2 and cup.current_round().size() == 2

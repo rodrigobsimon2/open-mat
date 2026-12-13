@@ -531,7 +531,6 @@ func appearance() -> Dictionary:
 		"uniform_style": uniform_style,
 		"build": build(),
 		"face": CafShapeRows.face(shape),
-		"age": float(shape.get("age", 0.0)) * CafShapeRows.AGE_REACH,
 	}
 	if CafRashKits.exists(rashguard_kit):
 		out["rashguard_kit"] = rashguard_kit

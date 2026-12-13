@@ -4492,3 +4492,105 @@ msgstr "ABSOLUTO"
 
 msgid "ROUND OF 16"
 msgstr "OITAVAS DE FINAL"
+
+msgid "AGE %d"
+msgstr "%d ANOS"
+
+msgid "✕  WARM UP"
+msgstr "✕  AQUECER"
+
+msgid "BACK TO THE WARM-UP"
+msgstr "VOLTAR AO AQUECIMENTO"
+
+msgid "WON BY %s"
+msgstr "VENCEU POR %s"
+
+msgid "LOST BY %s"
+msgstr "PERDEU POR %s"
+
+msgid "ROW %d / %d"
+msgstr "LINHA %d / %d"
+
+msgid "%d CHANGED"
+msgstr "%d ALTERADOS"
+
+msgid "PRESET"
+msgstr "PADRÃO"
+
+msgid "Buy kits in the career store."
+msgstr "Compre kits na loja da carreira."
+
+msgid "Save and exit"
+msgstr "Salvar e sair"
+
+msgid "Discard changes"
+msgstr "Descartar alterações"
+
+msgid "Keep editing"
+msgstr "Continuar editando"
+
+msgid "Exit without saving"
+msgstr "Sair sem salvar"
+
+msgid "Try again"
+msgstr "Tentar de novo"
+
+msgid "COULD NOT SAVE THE FIGHTER."
+msgstr "NÃO FOI POSSÍVEL SALVAR O LUTADOR."
+
+msgid "Preset"
+msgstr "Padrão"
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "NARROW"
+msgstr "ESTREITO"
+
+msgid "WIDE"
+msgstr "LARGO"
+
+msgid "SHORT"
+msgstr "CURTO"
+
+msgid "LONG"
+msgstr "LONGO"
+
+msgid "SMALL"
+msgstr "PEQUENO"
+
+msgid "LARGE"
+msgstr "GRANDE"
+
+msgid "LOW"
+msgstr "BAIXO"
+
+msgid "HIGH"
+msgstr "ALTO"
+
+msgid "BACKWARD"
+msgstr "PARA TRÁS"
+
+msgid "FORWARD"
+msgstr "PARA A FRENTE"
+
+msgid "TOGETHER"
+msgstr "JUNTOS"
+
+msgid "APART"
+msgstr "AFASTADOS"
+
+msgid "DOWN"
+msgstr "PARA BAIXO"
+
+msgid "UP"
+msgstr "PARA CIMA"
+
+msgid "LESS"
+msgstr "MENOS"
+
+msgid "MORE"
+msgstr "MAIS"

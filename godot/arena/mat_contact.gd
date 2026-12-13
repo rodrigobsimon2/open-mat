@@ -15,6 +15,7 @@ const GIVE_M: float = 0.03
 ## Pelvis under this height over his lowest skin: the fighter is on the mat,
 ## not on his feet.
 const LYING_PELVIS_M: float = 0.35
+const LYING_RAMP_M: float = 0.12
 const DIRECTIONS: Array[Vector3] = [
 	Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK,
 	Vector3(1, 1, 1), Vector3(1, 1, -1), Vector3(1, -1, 1), Vector3(1, -1, -1),
@@ -65,9 +66,22 @@ func lift() -> float:
 func lying() -> bool:
 	## True when the pelvis is near the fighter's own lowest skin, whatever
 	## height the pair is at. Example: a fighter on his back -> true
+	return pelvis_height() < LYING_PELVIS_M
+
+
+func lying_share() -> float:
+	## 1 lying, 0 standing, and a ramp LYING_RAMP_M wide around LYING_PELVIS_M between them.
+	## As a yes or no, the give of pair_lift came and went whole (3 cm in a tick) while the
+	## pelvis hovered at the limit: the back mount shook 23-33 mm a tick (13/12/2026).
+	## Example: pelvis 0.35 m over his lowest skin -> 0.5
+	return clampf(0.5 + (LYING_PELVIS_M - pelvis_height()) / LYING_RAMP_M, 0.0, 1.0)
+
+
+func pelvis_height() -> float:
+	## Height of the pelvis over the fighter's own lowest skin, in metres.
 	var pelvis: int = skeleton.find_bone("Bip Pelvis")
 	var height: float = (skeleton.global_transform * skeleton.get_bone_global_pose(pelvis)).origin.y
-	return height + lift() < LYING_PELVIS_M
+	return height + lift()
 
 
 static func pair_lift(first: MatContact, second: MatContact) -> float:
@@ -77,7 +91,7 @@ static func pair_lift(first: MatContact, second: MatContact) -> float:
 	var lift_first: float = first.lift()
 	var lift_second: float = second.lift()
 	var deepest: MatContact = first if lift_first >= lift_second else second
-	return shared_lift(lift_first, lift_second, GIVE_M if deepest.lying() else 0.0)
+	return shared_lift(lift_first, lift_second, GIVE_M * deepest.lying_share())
 
 
 static func shared_lift(lift_first: float, lift_second: float, give: float) -> float:

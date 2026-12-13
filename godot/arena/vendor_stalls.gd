@@ -13,6 +13,8 @@ const SELLERS: PackedStringArray = ["coach_3", "coach_6", "coach_2", "coach_5"]
 ## Turn that puts the model's front on +Z.
 const MODEL_HEADING: float = PI * 0.5
 
+## What the sellers do behind the table, one after the other (Quaternius loops).
+const SELLING: PackedStringArray = ["UA_INTERACT", "UA_TALK", "UA_IDLE"]
 
 static func build(root: Node3D, tents: Array[Transform3D]) -> VenueStaff:
 	## A table and a seller per tent floor spot; null without tents.
@@ -25,6 +27,6 @@ static func build(root: Node3D, tents: Array[Transform3D]) -> VenueStaff:
 		var tent: Transform3D = tents[index]
 		tables.append(tent.translated_local(Vector3(0, 0, TABLE_FRONT_M)))
 		var forward: Vector3 = tent.basis.z
-		staff.post(SELLERS[index % SELLERS.size()], tent * Vector3(0, 0, -SELLER_BACK_M), Vector2(forward.x, forward.z))
+		staff.post(SELLERS[index % SELLERS.size()], tent * Vector3(0, 0, -SELLER_BACK_M), Vector2(forward.x, forward.z), "", SELLING[index % SELLING.size()])
 	TripoVenueModel.batch(root, "props/merch-table", "VendorTables", tables, TABLE_SIZE, MODEL_HEADING)
 	return staff

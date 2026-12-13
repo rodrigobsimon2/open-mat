@@ -56,6 +56,10 @@ var _shape_dirty: bool = true
 var _dressed_appearance: String = ""
 var _held: int = 0
 var _held_for: float = 0.0
+## The profile as it was opened or last saved (unsaved_changes).
+var _saved_state: String = ""
+## ○ on the category column with unsaved changes asks once before leaving.
+var leaving: bool = false
 
 
 func _ready() -> void:
@@ -66,6 +70,7 @@ func _ready() -> void:
 		profile = CafProfile.load_saved(profile_path)
 	if profile == null:
 		profile = CafProfile.new()
+	_saved_state = var_to_str(profile.to_dict())
 	if build_setup:
 		categories = PackedStringArray(["CAREER BUILD"])
 		category = 0
@@ -103,13 +108,13 @@ static func _ensure_pad_actions() -> void:
 func _build_backdrop() -> void:
 	## The cover photograph behind the desk scrim (Hallmark redesign 07/12/2026).
 	var backdrop: Control = UiKit.backdrop(self, load(TitlePresentation.COVER_SCREEN_PATH) as Texture2D, 0.9)
-	if build_setup:
-		## The build is a data screen: the photograph stays a quiet ground.
-		var veil: ColorRect = ColorRect.new()
-		veil.color = Color(UiTokens.PAPER, 0.8)
-		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		backdrop.add_child(veil)
+	## The photograph stays a quiet ground: in the editor the cover athlete
+	## stood right behind the fighter being edited (review F18).
+	var veil: ColorRect = ColorRect.new()
+	veil.color = Color(UiTokens.PAPER, 0.8)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.add_child(veil)
 
 
 func _build_columns() -> void:
@@ -200,7 +205,7 @@ func _repeat_held(delta: float) -> void:
 	_held_for += delta
 	if _held_for >= REPEAT_DELAY_SEC + REPEAT_EVERY_SEC:
 		_held_for -= REPEAT_EVERY_SEC
-		change_row(direction)
+		change_row(direction, true)
 
 
 func _change_kit(row: String, step: int) -> bool:
@@ -225,6 +230,7 @@ func selected_row() -> String:
 
 
 func open_category(index: int) -> void:
+	leaving = false
 	category = index
 	cursor = 0
 	if categories[index] == "FINISHED":
@@ -233,8 +239,48 @@ func open_category(index: int) -> void:
 	_refresh()
 
 
+func unsaved_changes() -> bool:
+	## True when leaving now would lose edits. Example: if screen.unsaved_changes(): ask first
+	_collect_text()
+	return not build_setup and var_to_str(profile.to_dict()) != _saved_state
+
+
+func can_change(row: String) -> bool:
+	## False for a row with a single option: a kit row with no other kit owned.
+	if not row in ["rashguard_kit", "trunks_kit"]:
+		return CafEditRows.steps(row)
+	if wardrobe == null:
+		return false
+	for entry: Dictionary in CareerStore.filtered(CareerStore.ALL, row.trim_suffix("_kit")):
+		if CareerStore.owns(wardrobe, entry):
+			return true
+	return false
+
+
+func category_summary(name: String) -> String:
+	## What the category column shows beside each name (review F15), e.g. "3 CHANGED".
+	match name:
+		"BASIC INFORMATION":
+			return profile.display_name()
+		"PHYSICAL APPEARANCE":
+			return CafEditRows.value(profile, "skin")
+		"BODY", "FACE":
+			var count: int = CafShapeRows.changed(profile, name)
+			return LocalText.message("%d CHANGED") % count if count > 0 else "PRESET"
+		"HAIR":
+			return CafEditRows.value(profile, "hair_color")
+		"GEAR":
+			return CafEditRows.value(profile, "rashguard_kit")
+	return ""
+
+
 func back() -> void:
-	## ○: from a category to the column; from the column out of the screen.
+	## ○: from a category to the column; from the column out of the screen,
+	## asking once when edits would be lost (✕ saves, ○ again discards; review F9).
+	if category < 0 and not leaving and unsaved_changes():
+		leaving = true
+		_refresh()
+		return
 	if category < 0 or build_setup:
 		close(false)
 		return
@@ -244,6 +290,7 @@ func back() -> void:
 
 
 func move_cursor(step: int) -> void:
+	leaving = false
 	var count: int = (
 		categories.size()
 		if category < 0
@@ -253,13 +300,30 @@ func move_cursor(step: int) -> void:
 	_refresh()
 
 
-func change_row(step: int) -> bool:
-	## ◀ ▶ on the selected row.
+func reset_row() -> bool:
+	## △ on a slider: back to the preset; the bar glides home (review F10).
+	if not CafShapeRows.reset(profile, selected_row()):
+		return false
+	_shape_dirty = true
+	_refresh()
+	return true
+
+
+func jump_group(step: int) -> void:
+	## L1 / R1 on a slider: the first row of the group before or after (review F13).
+	if category < 0 or not CafShapeRows.is_row(selected_row()):
+		return
+	cursor = CafShapeRows.group_start(categories[category], cursor, step)
+	_refresh()
+
+
+func change_row(step: int, held: bool = false) -> bool:
+	## ◀ ▶ on the selected row. A tap moves a slider 5, the held repeat 10.
 	var row: String = selected_row()
 	if wardrobe != null and row in ["rashguard_kit", "trunks_kit"]:
 		if not _change_kit(row, step):
 			return false
-	elif not CafEditRows.change(profile, row, step):
+	elif not CafEditRows.change(profile, row, step, not held):
 		return false
 	_shape_dirty = true
 	_refresh()
@@ -282,6 +346,7 @@ func open_keyboard(field: int = 0) -> OnScreenKeyboard:
 	get_viewport().gui_release_focus()
 	keyboard = OnScreenKeyboard.open(self, [first_name_edit, last_name_edit, nickname_edit], field)
 	keyboard.position = Vector2(660.0, 440.0)
+	PadGlyphs.set_text(footer_label, _prompts())
 	keyboard.closed.connect(func() -> void:
 		keyboard = null
 		_refresh())
@@ -324,10 +389,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		change_row(1)
 	elif event.is_action_pressed(REFUND, true) and category >= 0:
 		change_row(-1)
-	elif not build_setup and event.is_action_pressed(KEYBOARD):
-		open_keyboard()
+	elif not build_setup and event.is_action_pressed(KEYBOARD) and selected_row() in NAME_ROWS:
+		# □ only on a name row: it opened the keyboard from any row, unprompted (review F11).
+		open_keyboard(NAME_ROWS.find(selected_row()))
+	elif _pad_pressed(event, JOY_BUTTON_Y) and CafShapeRows.is_row(selected_row()):
+		reset_row()
+	elif _pad_pressed(event, JOY_BUTTON_LEFT_SHOULDER):
+		jump_group(-1)
+	elif _pad_pressed(event, JOY_BUTTON_RIGHT_SHOULDER):
+		jump_group(1)
 	elif event.is_action_pressed(&"ui_accept"):
-		if category < 0:
+		if leaving:
+			close(true)
+		elif category < 0:
 			open_category(cursor)
 		else:
 			activate_row()
@@ -338,13 +412,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+static func _pad_pressed(event: InputEvent, button: JoyButton) -> bool:
+	return event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == button
+
+
 func close(save: bool) -> void:
 	if save and not build_setup:
 		_collect_text()
 		var error: Error = profile.save(profile_path)
 		if error != OK:
-			PadGlyphs.set_text(footer_label, LocalText.message("Could not save the fighter: %s") % error_string(error))
+			# Names the problem and the way on, with the prompts kept (review F20).
+			leaving = true
+			PadGlyphs.set_text(footer_label, "%s    %s" % [LocalText.message("COULD NOT SAVE THE FIGHTER."), UiKit.prompt_text([["✕", "Try again"], ["○", "Exit without saving"]])])
 			return
+		_saved_state = var_to_str(profile.to_dict())
 	closed.emit(save)
 	queue_free()
 
@@ -368,17 +449,29 @@ func _refresh() -> void:
 		return
 	_collect_text()
 	if category < 0:
-		menu_list.show_rows("Categories", CafEditRows.CATEGORIES, PackedStringArray(), cursor, false)
+		var summaries: PackedStringArray = []
+		for name: String in CafEditRows.CATEGORIES:
+			summaries.append(category_summary(name))
+		menu_list.note = ""
+		menu_list.show_rows("Categories", CafEditRows.CATEGORIES, summaries, cursor, false)
 		detail.show_view("")
 	else:
 		var name: String = categories[category]
 		var rows: PackedStringArray = CafEditRows.rows(name)
 		var labels: PackedStringArray = []
 		var values: PackedStringArray = []
+		var amounts: PackedFloat32Array = []
+		var positions: PackedStringArray = []
+		var group: Array = CafShapeRows.group_of(selected_row())
+		var title: String = name if group.is_empty() or CafShapeRows.GROUPS[name].size() < 2 else "%s, %s" % [LocalText.label(name), LocalText.label(String(group[0]))]
 		for row: String in rows:
 			labels.append(CafEditRows.label(row))
 			values.append(CafEditRows.value(profile, row))
-		menu_list.show_rows(name, labels, values, cursor, CafEditRows.steps(selected_row()))
+			positions.append(CafEditRows.position(profile, row))
+			if CafShapeRows.is_row(row):
+				amounts.append(CafShapeRows.amount(profile, CafShapeRows.slider_of(row)))
+		menu_list.note = "Buy kits in the career store." if name == "GEAR" and not can_change(selected_row()) else ""
+		menu_list.show_rows(title, labels, values, cursor, can_change(selected_row()), amounts, positions)
 		detail.show_view(String(CATEGORY_VIEWS.get(name, "")))
 	detail.refresh(profile, selected_row())
 	card.refresh(profile)
@@ -387,14 +480,20 @@ func _refresh() -> void:
 
 func _prompts() -> String:
 	var row: String = selected_row()
+	if _typing():
+		return ""  # the keyboard shows its own prompts (review F12)
+	if leaving:
+		return UiKit.prompt_text([["✕", "Save and exit"], ["○", "Discard changes"], ["▲▼", "Keep editing"]])
 	if category < 0:
-		return UiKit.prompt_text([["▲▼", "Category"], ["✕", "Select"], ["○", "Exit"], ["RS", "Turn"]])
+		return UiKit.prompt_text([["▲▼", "Category"], ["✕", "Save and exit" if categories[cursor] == "FINISHED" else "Select"], ["○", "Exit without saving" if unsaved_changes() else "Exit"], ["RS", "Turn"]])
+	if CafShapeRows.is_row(row):
+		return UiKit.prompt_text([["▲▼", "Item"], ["◀▶", "Change"], ["△", "Preset"]] + ([["L1 R1", "Group"]] if CafShapeRows.GROUPS[categories[category]].size() > 1 else []) + [["○", "Back"], ["RS", "Turn"]])
+	if CafEditRows.steps(row) and not can_change(row):
+		return UiKit.prompt_text([["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row == "body":
 		return UiKit.prompt_text([["LS", "Weight and height"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row in NAME_ROWS:
 		return UiKit.prompt_text([["✕", "Edit name"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
-	if row == "continue":
-		return UiKit.prompt_text([["✕", "Continue to origin gym"], ["○", "Back"]])
-	if row == "save":
-		return UiKit.prompt_text([["✕", "Save and continue"], ["○", "Back"]])
+	if row in ["continue", "save"]:
+		return UiKit.prompt_text([["✕", "Continue to origin gym" if row == "continue" else "Save and continue"], ["○", "Back"]])
 	return UiKit.prompt_text([["▲▼", "Item"], ["◀▶", "Change"], ["○", "Back"], ["RS", "Turn"]])

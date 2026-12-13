@@ -18,6 +18,8 @@ const VALUE_MAX_WIDTH: float = 280.0
 ## Value font size, and the smallest a long value shrinks to.
 const VALUE_FONT: int = UiTokens.BODY
 const VALUE_MIN_FONT: int = 16
+## Room for "-100" beside a slider track.
+const SLIDER_VALUE_WIDTH: float = 64.0
 const SELECTED_FILL: Color = UiFocus.COLOR
 const IDLE_TEXT: Color = UiTokens.INK
 const VALUE_TEXT: Color = UiTokens.INK_2
@@ -29,6 +31,13 @@ var _bars: Array[PanelContainer] = []
 var _rules: Array[ColorRect] = []
 var _names: Array[Label] = []
 var _values: Array[Label] = []
+var _tracks: Array[CafSliderTrack] = []
+var _lefts: Array[Label] = []
+var _rights: Array[Label] = []
+## Caption under the rows when the list does not scroll (e.g. why a row cannot change).
+var note: String = ""
+## Which row each slot showed last, so a track only glides on its own slider.
+var _slot_rows: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -64,7 +73,14 @@ func _add_bar() -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.clip_text = true
 	line.add_child(name_label)
+	var track: CafSliderTrack = CafSliderTrack.new()
+	track.visible = false
+	line.add_child(track)
+	_tracks.append(track)
+	_slot_rows.append("")
+	_lefts.append(_arrow(line, "◀"))
 	var value_label: Label = UiTokens.text("", VALUE_FONT, VALUE_TEXT, 500)
+	value_label.add_theme_font_override("font", UiTokens.figure_font(500))
 	value_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -74,16 +90,27 @@ func _add_bar() -> void:
 	# (operator 10/12/2026: kit names ran over the card).
 	value_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(value_label)
+	_rights.append(_arrow(line, "▶"))
 	_stack.add_child(bar)
 	_bars.append(bar)
 	_names.append(name_label)
 	_values.append(value_label)
 
 
+static func _arrow(line: HBoxContainer, glyph: String) -> Label:
+	var arrow: Label = UiTokens.text(glyph, UiTokens.CAPTION, UiFocus.TEXT, 600)
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	arrow.self_modulate.a = 0.0
+	line.add_child(arrow)
+	return arrow
+
+
 func show_rows(
-	title: String, names: PackedStringArray, values: PackedStringArray, selected: int, steps: bool
+	title: String, names: PackedStringArray, values: PackedStringArray, selected: int, steps: bool,
+	amounts: PackedFloat32Array = PackedFloat32Array(), positions: PackedStringArray = PackedStringArray()
 ) -> void:
-	## Fill the rows; `steps` puts ◀ ▶ round the selected value.
+	## Fill the rows; `steps` puts ◀ ▶ round the selected value. `amounts` (-1..1
+	## per row) draws each value as a slider track beside its number.
 	title_label.text = LocalText.label(title)
 	var first: int = clampi(selected - VISIBLE_ROWS / 2, 0, maxi(names.size() - VISIBLE_ROWS, 0))
 	for slot: int in range(VISIBLE_ROWS):
@@ -95,13 +122,28 @@ func show_rows(
 			continue
 		var on: bool = index == selected
 		var text: String = LocalText.label(values[index]) if index < values.size() else ""
-		if on and steps and not text.is_empty():
-			text = "◀  %s  ▶" % text
+		if index < positions.size() and not positions[index].is_empty():
+			text = ("%s  %s" % [text, positions[index]]).strip_edges()
+		var slider: bool = index < amounts.size()
+		_tracks[slot].visible = slider
+		if slider:
+			var key: String = "%s/%d" % [title, index]
+			_tracks[slot].show_amount(amounts[index], on, _slot_rows[slot] == key)
+			_slot_rows[slot] = key
+		# The arrows keep their room on every row and only light on the one
+		# that can change, so the values hold one right edge (review F4, F8).
+		var arrows: bool = on and steps and not text.is_empty() and not slider
+		for arrow: Label in [_lefts[slot], _rights[slot]]:
+			arrow.visible = not slider
+			arrow.self_modulate.a = 1.0 if arrows else 0.0
 		_names[slot].text = LocalText.label(names[index])
 		_values[slot].text = text
 		_fit_value(_values[slot])
+		if slider:
+			# One width for every number, so the tracks line up down the column.
+			_values[slot].custom_minimum_size.x = SLIDER_VALUE_WIDTH
 		_paint(slot, on)
-	hint_label.text = "%d / %d" % [selected + 1, names.size()] if names.size() > VISIBLE_ROWS else ""
+	hint_label.text = LocalText.message("ROW %d / %d") % [selected + 1, names.size()] if names.size() > VISIBLE_ROWS else LocalText.label(note)
 	hint_label.visible = not hint_label.text.is_empty()
 
 

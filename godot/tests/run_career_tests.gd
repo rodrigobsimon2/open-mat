@@ -1083,23 +1083,6 @@ func _media_frame(panel: Node) -> String:
 	return frame.texture.resource_path if frame != null and frame.texture != null else ""
 
 
-func _media_byline(panel: Node) -> String:
-	var byline: Label = panel.find_child("MediaByline", true, false) as Label
-	return byline.text if byline != null else ""
-
-
-func _test_media_layouts() -> void:
-	for outlet: String in MediaLayouts.COVERS + MediaLayouts.PAGES:
-		_expect(ResourceLoader.exists(MediaLayouts.art_path(outlet)) and CareerCatalog.OUTLETS.has(outlet), "%s has a frame and is an outlet" % outlet)
-		_expect(ResourceLoader.exists(CareerFifa.PHOTO_DIR + MediaLayouts.PHOTOS[outlet]), "%s has a photograph for its window" % outlet)
-	_expect(MediaLayouts.is_cover("graciemag") and not MediaLayouts.is_cover("flo_news"), "magazines get covers, portals pages")
-	_expect(MediaLayouts.art_path("mental_models").is_empty(), "podcasts have no frame")
-	_expect(MediaLayouts.ink("flo_news") == UiTokens.PAPER and MediaLayouts.ink("vf_comunica") == UiTokens.INK, "dark ink on light bands, light ink on dark ones")
-	_expect(MediaLayouts.fitted(Rect2(0, 0, 400, 100), 2.0) == Rect2(100, 0, 200, 100), "fitted centres the largest rect of the aspect")
-	_expect(MediaLayouts.slot(Rect2(10, 0, 100, 200), Rect2(0.5, 0.5, 0.5, 0.25)) == Rect2(60, 100, 50, 50), "slot turns fractions into pixels")
-	var tile: Control = Control.new()
-	_expect(not MediaLayouts.build(tile, "rogan", Rect2(0, 0, 900, 400), "x", "y") and tile.get_child_count() == 0, "build draws nothing without a frame")
-	tile.free()
 
 
 func _hub(session: CareerSession) -> CareerHub:
@@ -1108,19 +1091,27 @@ func _hub(session: CareerSession) -> CareerHub:
 	return hub
 
 
+func _wardrobe_editor(session: CareerSession) -> CreateAFighter:
+	var editor: CreateAFighter = CreateAFighter.new()
+	editor.profile_path = session.profile_path
+	editor.wardrobe = session.state
+	root.add_child(editor)
+	return editor
+
+
 func _test_hub_screens() -> void:
 	## Career UI v2 (operator specs, 29/11/2026): CENTRAL, TRAINING, CALENDAR,
 	## OFFICE, RANKING; □ ADVANCE WEEK, △ OFFICE, ○ back to CENTRAL.
 	var session: CareerSession = _session()
 	var hub: CareerHub = _hub(session)
 	await process_frame
-	_expect(hub.tabs.size() == 7 and hub.tabs[0] is CareerCentralTab and hub.tabs[0].visible, "seven tabs, CENTRAL first")
-	_expect(CareerHeader.TABS == PackedStringArray(["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING", "STORE", "MY FIGHTER"]), "the v2 tab names and the STORE")
+	_expect(hub.tabs.size() == 6 and hub.tabs[0] is CareerCentralTab and hub.tabs[0].visible, "six tabs, CENTRAL first (MY FIGHTER went back to the main menu, operator 13/12/2026)")
+	_expect(CareerHeader.TABS == PackedStringArray(["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING", "STORE"]), "the v2 tab names and the STORE")
 	var owned: Dictionary = CareerStore.items()[0]
 	session.state.gear_owned.append(owned["key"])
-	hub.switch_tab(6)
-	var editor: CreateAFighter = hub.get_parent().get_child(-1)
-	_expect(not hub.visible, "My Fighter opens the editor directly")
+	# MY FIGHTER is on the main menu (operator 13/12/2026): the editor takes the career's wardrobe.
+	session.profile.save(session.profile_path)
+	var editor: CreateAFighter = _wardrobe_editor(session)
 	editor.open_category(CafEditRows.CATEGORIES.find("GEAR"))
 	_expect(editor.selected_row() == "rashguard_kit" and editor.change_row(1), "gear opens on the owned rash guards")
 	_expect(CareerStore.worn(editor.profile, owned), "kit applied to the editor draft")
@@ -1128,9 +1119,8 @@ func _test_hub_screens() -> void:
 	_expect(editor.selected_row() == "trunks_kit" and not editor.change_row(1), "unowned shorts cannot be equipped")
 	editor.close(false)
 	await process_frame
-	_expect(hub.visible and hub.active_tab == 0 and not CareerStore.worn(session.profile, owned), "cancel returns to the previous tab and discards the kit")
-	hub.switch_tab(6)
-	editor = hub.get_parent().get_child(-1)
+	_expect(not CareerStore.worn(CafProfile.load_saved(session.profile_path), owned), "cancel discards the kit")
+	editor = _wardrobe_editor(session)
 	editor.open_category(CafEditRows.CATEGORIES.find("GEAR"))
 	editor.change_row(1)
 	editor.close(true)
@@ -1402,7 +1392,7 @@ func _test_hub_screens() -> void:
 	session.state.invites.append(CareerMedia.sponsor_offer(session.state, "acai"))
 	hub.switch_tab(3)
 	var office: CareerOfficeTab = hub.tabs[3] as CareerOfficeTab
-	_expect(_contains_photo(office, "cj-post-interview.jpg"), "office uses the interview photo")
+	_expect(not _contains_photo(office, "cj-post-interview.jpg"), "the interview is text only, like every story (operator 13/12/2026)")
 	var unread: int = CareerOfficeTab.unread_count(session.state)
 	_expect(unread >= 2 and hub.header.office_badge.visible, "the OFFICE badge counts invites and unread posts")
 	_expect(CareerOfficeTab.last_interview(session.state)["text"] == "Ready for the Pan No-Gi.", "PUSH PRESS BJJ shows the last interview")
@@ -1423,20 +1413,32 @@ func _test_hub_screens() -> void:
 		if (label as Label).text == str(office.selected_post["text"]) and (label as Label).autowrap_mode == TextServer.AUTOWRAP_WORD_SMART:
 			article_visible = true
 	_expect(article_visible and office.inbox_scroll.scroll_vertical > 0, "full article appears above the scrolled inbox")
-	_expect(_media_frame(office) == MediaLayouts.art_path("flo_news") and _media_byline(office) == session.state.athlete_label(), "a portal's article opens on its page with the athlete's name (operator 10/12/2026)")
+	_expect(_media_frame(office) == "", "a portal's article is plain text, no page artwork (operator 13/12/2026)")
+	_expect(CareerOfficeTab.stamp_text(5) == "WEEK 2 · FEB 2026" and CareerOfficeTab.stamp_text(48 + 47) == "WEEK 4 · DEC 2027", "a stamp reads as week, month and year")
+	office.post_buttons[0].grab_focus()
+	await process_frame
+	_expect(office.selected_post == session.state.feed[0] and office.position_label.text.begins_with("%d / " % (office.invite_buttons.size() + 1)), "the reader follows the focused headline and the list says where it is")
+	var reader_text: String = ""
+	for label: Node in office.reader.find_children("*", "Label", true, false):
+		reader_text += (label as Label).text + "|"
+	_expect(LocalText.label(CareerOfficeTab.stamp_text(int(office.selected_post["stamp"]))) in reader_text and office.reader.find_children("*", "TextureRect", true, false).is_empty(), "the story shows its date and no picture")
+	office.offer_buttons[0].grab_focus()
+	await process_frame
+	_expect(office.selected_post.is_empty(), "leaving the headlines brings the interview back")
+	office.post_buttons[-1].pressed.emit()
+	await process_frame
 	session.state.post("graciemag", "On the cover of GracieMag.", 600)
 	hub.refresh_all()
 	await process_frame
 	office.post_buttons[0].pressed.emit()
 	await process_frame
-	_expect(_media_frame(office) == MediaLayouts.art_path("graciemag") and office.post_buttons[0].has_focus(), "a magazine's post opens on its cover and keeps the row focused")
+	_expect(_media_frame(office) == "" and office.post_buttons[0].has_focus(), "a magazine's post opens as plain text too and keeps the row focused")
 	session.state.post("mental_models", "Podcast episode", 100)
 	hub.refresh_all()
 	await process_frame
 	office.post_buttons[0].pressed.emit()
 	await process_frame
 	_expect(_media_frame(office).is_empty(), "an outlet without a frame keeps the plain reader")
-	_test_media_layouts()
 	office.invite_buttons[0].pressed.emit()
 	_expect(hub.modals[0] is CareerDecisionModal, "✕ on an invite opens the decision card")
 	_expect(
@@ -1638,17 +1640,33 @@ func _fight_day_flow() -> void:
 	var exit: CareerBoutExit = arena.get_node("CareerBoutExit") as CareerBoutExit
 	var back: CareerHub = exit.finish()
 	await process_frame
-	_expect(back != null and back.fight_day.visible and back.fight_day.show_summary, "back on the post-fight summary")
+	_expect(back == null, "no career screen between the bout and the warm-up area (operator 13/12/2026)")
 	_expect(session.last_summary.won and session.last_summary.skill_points == 6, "summary records the win")
 	_expect(session.cup.round_title() == "SEMIFINAL", "advanced in the bracket")
-	_expect(back.fight_day.interview_buttons.is_empty(), "no interview mid-event")
-	back.fight_day._continue()
-	await process_frame
 	await process_frame
 	var lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
 	_expect(lobby != null, "after a bout he waits in the warm-up area (operator 13/12/2026)")
 	if lobby != null:
 		_expect(lobby.can_continue() and lobby.rig != null and lobby.way != null, "the lobby has a next bout, a rig and the venue's walkway")
+		_expect(lobby.arena == arena and lobby.mode == CareerWarmupLobby.Mode.WALKING and lobby.summary_pending, "he walks off the mat of the arena he fought in")
+		var frozen: int = 0
+		for kind: String in CareerWarmupLobby.LIVE_CLASSES:
+			for node: Node in lobby.arena.find_children("*", kind, true, false):
+				frozen += 0 if node.can_process() else 1
+		_expect(frozen == 0 and not lobby.arena.find_children("*", "VenueStaff", true, false).is_empty() and "CornerCoaches" in CareerWarmupLobby.LIVE_CLASSES, "staff, coaches, crowd and background bouts keep moving in the warm-up area (operator 13/12/2026)")
+		_expect(SoundtrackPlayer.find(self) == null or SoundtrackPlayer.find(self).context != SoundtrackPlayer.CONTEXT_MENU, "no menu music in the warm-up area")
+		var clip_at: float = lobby.rig.current_position()
+		lobby._process(0.1)
+		_expect(is_equal_approx(lobby.rig.current_position(), clip_at), "walking, only the stroll advances him (he ran at double speed)")
+		lobby._on_next()
+		_expect(lobby._wait_running and lobby.mode == CareerWarmupLobby.Mode.WALKING, "✕ starts the wait while he walks")
+		lobby._wait_running = false
+		lobby.stretch()
+		_expect(lobby.activity == "stretch" and lobby.mode == CareerWarmupLobby.Mode.MENU and lobby._stroll == null, "□ stretches where he stands, also while walking (operator 13/12/2026)")
+		lobby.walk_to_exit()
+		lobby.sit()
+		_expect(lobby.activity == "sit" and lobby.mode == CareerWarmupLobby.Mode.MENU, "△ sits, also while walking")
+		lobby.sit()
 		lobby.stretch()
 		_expect(lobby.activity == "stretch" and lobby.rig.current_clip() in CareerWarmupLobby.STRETCHES, "he stretches")
 		lobby.sit()
@@ -1752,6 +1770,10 @@ func _fight_day_flow() -> void:
 
 func _test_entry_and_title() -> void:
 	_expect(TitlePresentation.MENU_ITEMS[TitlePresentation.MENU_CAREER] == "Career mode", "main menu has Career mode")
+	var aged: CareerState = CareerState.new()
+	_expect(aged.age() == 21, "every career starts at 21 (operator 13/12/2026)")
+	aged.year += 2
+	_expect(aged.age() == 23, "a year older each season")
 	var entry: CareerEntry = CareerEntry.new()
 	entry.save_path = SAVE
 	entry.profile_path = FIGHTER

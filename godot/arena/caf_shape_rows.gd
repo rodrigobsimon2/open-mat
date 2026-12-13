@@ -8,10 +8,24 @@ extends RefCounted
 
 const PREFIX: String = "shape:"
 const STEP: float = 0.1
+## A tap of ◀ ▶ moves 5 and holding repeats 10 (Impeccable review F17: no fine control).
+const TAP_STEP: float = 0.05
+## What the two ends of each slider do, read from the morph pairs of
+## tools/blender/human_shapes.py SLIDERS (decr, incr): [low word, high word].
+const ENDS: Dictionary = {
+	"NARROW": ["head_width", "nose_width", "nose_tip", "mouth_width", "neck_width"],
+	"SHORT": ["head_height", "nose_length", "chin_height"],
+	"SMALL": ["eye_size", "ear_size"],
+	"LOW": ["brow_height"], "BACKWARD": ["brow_depth"], "TOGETHER": ["eye_spacing"], "DOWN": ["eye_tilt"],
+}
+const END_PAIRS: Dictionary = {
+	"NARROW": "WIDE", "SHORT": "LONG", "SMALL": "LARGE", "LOW": "HIGH", "BACKWARD": "FORWARD",
+	"TOGETHER": "APART", "DOWN": "UP", "LESS": "MORE",
+}
 const CATEGORIES: PackedStringArray = ["BODY", "FACE"]
 ## Columns drawn together beside the list: [title, slider ids].
 const GROUPS: Dictionary = {
-	"BODY": [["BUILD", ["muscle", "fat", "neck_width", "age"]]],
+	"BODY": [["BUILD", ["muscle", "fat", "neck_width"]]],
 	"FACE": [
 		["HEAD", ["head_width", "head_height", "head_fat", "cheekbones", "cheeks", "ear_size"]],
 		["EYES", ["brow_height", "brow_depth", "eye_size", "eye_spacing", "eye_tilt"]],
@@ -20,20 +34,20 @@ const GROUPS: Dictionary = {
 	],
 }
 const LABELS: Dictionary = {
-	"muscle": "MUSCLE", "fat": "BODY FAT", "neck_width": "NECK", "age": "AGE",
+	"muscle": "MUSCLE", "fat": "BODY FAT", "neck_width": "NECK",
 	"head_width": "HEAD WIDTH", "head_height": "HEAD HEIGHT", "head_fat": "FACE FULLNESS", "cheekbones": "CHEEKBONES",
 	"cheeks": "CHEEKS", "ear_size": "EARS", "brow_height": "BROW HEIGHT", "brow_depth": "BROW DEPTH", "eye_size": "EYE SIZE",
 	"eye_spacing": "EYE SPACING", "eye_tilt": "EYE TILT", "nose_width": "NOSE WIDTH", "nose_length": "NOSE LENGTH",
 	"nose_bridge": "NOSE BRIDGE", "nose_tip": "NOSE TIP", "mouth_width": "MOUTH WIDTH", "lips_upper": "UPPER LIP",
 	"lips_lower": "LOWER LIP", "jaw": "JAW", "chin_height": "CHIN HEIGHT", "chin_prominence": "CHIN",
 }
-## Sliders that only go up from the middle (the base starts at 25 years).
-const ONE_SIDED: PackedStringArray = ["age"]
+## Sliders that only go up from the middle: none since the AGE slider left (operator 13/12/2026:
+## "tire aquele bagulho de idade"; every career fighter is 21, CareerState.START_AGE).
+const ONE_SIDED: PackedStringArray = []
 ## Sliders of the body; the rest are the face's morphs.
-const BODY_SLIDERS: PackedStringArray = ["muscle", "fat", "age"]
-## What a full slider adds to the build's muscle and weight, and to the age.
+const BODY_SLIDERS: PackedStringArray = ["muscle", "fat"]
+## What a full slider adds to the build's muscle and weight.
 const BUILD_REACH: float = 0.3
-const AGE_REACH: float = 0.2
 
 
 static func rows(category: String) -> PackedStringArray:
@@ -70,15 +84,58 @@ static func amount(profile: CafProfile, slider: String) -> float:
 
 
 static func value(profile: CafProfile, row: String) -> String:
-	return "%d" % roundi(amount(profile, slider_of(row)) * 100.0)
+	## Signed, so the side of the preset reads without the bar (Impeccable
+	## review 13/12/2026, F1): "+30", "0", "-30".
+	var units: int = roundi(amount(profile, slider_of(row)) * 100.0)
+	return "+%d" % units if units > 0 else "%d" % units
 
 
-static func change(profile: CafProfile, row: String, step: int) -> bool:
-	## ◀ ▶ on a slider; false at its end.
+static func changed(profile: CafProfile, category: String) -> int:
+	## How many sliders of BODY or FACE are off the preset.
+	var count: int = 0
+	for row: String in rows(category):
+		count += 0 if roundi(amount(profile, slider_of(row)) * 100.0) == 0 else 1
+	return count
+
+
+static func ends(row: String) -> PackedStringArray:
+	## The words for a slider's two ends. Example: ends("shape:jaw") -> ["LESS", "MORE"]
+	var slider: String = slider_of(row)
+	for low: String in ENDS:
+		if slider in ENDS[low]:
+			return PackedStringArray([low, END_PAIRS[low]])
+	return PackedStringArray(["LESS", "MORE"])
+
+
+static func reset(profile: CafProfile, row: String) -> bool:
+	## Back to the preset (0); false when it was already there.
+	var slider: String = slider_of(row)
+	if is_zero_approx(amount(profile, slider)):
+		return false
+	profile.shape.erase(slider)
+	return true
+
+
+static func group_start(category: String, cursor: int, step: int) -> int:
+	## The first row of the group before (-1) or after (+1) the cursor's,
+	## wrapping. Example: group_start("FACE", 0, 1) -> 6 (EYES)
+	var starts: PackedInt32Array = []
+	var at: int = 0
+	var current: int = 0
+	for group: Array in GROUPS.get(category, []):
+		if cursor >= at:
+			current = starts.size()
+		starts.append(at)
+		at += (group[1] as Array).size()
+	return starts[posmod(current + step, starts.size())] if not starts.is_empty() else cursor
+
+
+static func change(profile: CafProfile, row: String, step: int, size: float = STEP) -> bool:
+	## ◀ ▶ on a slider, by `size` of the -1..1 scale; false at its end.
 	var slider: String = slider_of(row)
 	var before: float = amount(profile, slider)
 	var lowest: float = 0.0 if slider in ONE_SIDED else -1.0
-	var after: float = clampf(snappedf(before + step * STEP, STEP), lowest, 1.0)
+	var after: float = clampf(snappedf(before + step * size, size), lowest, 1.0)
 	if is_equal_approx(before, after):
 		return false
 	profile.shape[slider] = after

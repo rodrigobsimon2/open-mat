@@ -36,14 +36,17 @@ const EVENT_TITLES: PackedStringArray = [
 ## Sentence case since the Hallmark redesign (07/12/2026).
 const MENU_ITEMS: PackedStringArray = [
 	"Career mode",
+	"My fighter",
 	"Learn to play",
 	"Options",
 	"Quit game",
 ]
 const MENU_CAREER: int = 0
-const MENU_LEARN: int = 1
-const MENU_OPTIONS: int = 2
-const MENU_QUIT: int = 3
+## Back on the main menu, out of the career tabs (operator 13/12/2026).
+const MENU_FIGHTER: int = 1
+const MENU_LEARN: int = 2
+const MENU_OPTIONS: int = 3
+const MENU_QUIT: int = 4
 const DISCLAIMER_TEXT: String = (
 	"All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting "
 	+ "World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) "
@@ -325,6 +328,8 @@ func choose(index: int) -> GrapplingArena:
 	match index:
 		MENU_CAREER:
 			open_career()
+		MENU_FIGHTER:
+			open_my_fighter()
 		MENU_LEARN:
 			return launch_practice()
 		MENU_OPTIONS:
@@ -362,6 +367,28 @@ func open_career() -> CareerEntry:
 	add_child(career_entry)
 	move_child(_transition_curtain, -1)
 	return career_entry
+
+
+func open_my_fighter() -> CreateAFighter:
+	## MY FIGHTER: identity and looks of the created fighter. A saved career lends its
+	## wardrobe (kits bought in the STORE) and takes the new name.
+	get_viewport().gui_release_focus()
+	main_menu_layer.visible = false
+	var editor: CreateAFighter = CreateAFighter.new()
+	editor.name = "CreateAFighter"
+	editor.wardrobe = CareerState.load_saved()
+	editor.closed.connect(_on_my_fighter_closed.bind(editor))
+	add_child(editor)
+	move_child(_transition_curtain, -1)
+	return editor
+
+
+func _on_my_fighter_closed(saved: bool, editor: CreateAFighter) -> void:
+	if saved and editor.wardrobe != null:
+		editor.wardrobe.athlete = editor.profile.display_name()
+		editor.wardrobe.save()
+	main_menu_layer.visible = true
+	buttons[MENU_FIGHTER].grab_focus()
 
 
 func _on_career_back() -> void:

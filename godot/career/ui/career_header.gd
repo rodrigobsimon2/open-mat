@@ -11,7 +11,7 @@ extends Control
 ## badge). Tabs change with L1 / R1 only, so the strip takes no focus.
 ## Example: header.session = session; header.refresh(session.state, 0)
 
-const TABS: PackedStringArray = ["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING", "STORE", "MY FIGHTER"]
+const TABS: PackedStringArray = ["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING", "STORE"]
 const OFFICE_TAB: int = 3
 ## The plate ends just past the OVR block, cut on the diagonal (spec §2).
 const OVR_X: float = 446.0
@@ -165,7 +165,7 @@ func refresh(state: CareerState, active_tab: int) -> void:
 	if session != null:
 		name_label.text = _short_name(session.athlete_name()).to_upper()
 		var division: String = LocalText.division(session.profile.weight_class())
-		gym_label.text = ("%s, %s" % [str(state.gym()["name"]), division]).to_upper()
+		gym_label.text = ("%s, %s, %s" % [str(state.gym()["name"]), division, LocalText.message("AGE %d") % state.age()]).to_upper()
 		ovr_label.text = str(session.overall())
 	cash_label.text = CareerStyle.money(state.cash) if state.debt <= 0 else "-%s" % CareerStyle.money(state.debt)
 	cash_label.add_theme_color_override("font_color", UiTokens.INK if state.debt <= 0 else UiTokens.ERROR)
