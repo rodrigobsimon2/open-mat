@@ -16,6 +16,8 @@ const OUT_OF_STEP_SEC: float = 1.3
 ## (feet origin, +Z in front of the chest), tilt about X and the turn that puts
 ## the model's front on +Z. The camera hangs on its strap at the sternum.
 const CARRIED: Dictionary = {
+	# The registration clipboard of the IBJJF staff, held flat before the belly (operator 13/12/2026).
+	"clipboard": {"asset": "props/registration-clipboard", "size": Vector3(0.025, 0.23, 0.32), "at": Vector3(0.0, 1.1, 0.3), "tilt": 1.75, "turn": 1.5708, "heading": 0.0},
 	"dslr": {"asset": "props/photographer-camera", "size": Vector3(0.21, 0.245, 0.4), "at": Vector3(0.0, 1.0, 0.27), "tilt": 0.12, "heading": 0.0},
 }
 
@@ -83,7 +85,7 @@ func _stand(entry: Post) -> FighterRig:
 
 func _carry(rig: FighterRig, kind: String) -> void:
 	var row: Dictionary = CARRIED[kind]
-	var basis: Basis = Basis(Vector3.RIGHT, float(row["tilt"]))
+	var basis: Basis = Basis(Vector3.UP, float(row.get("turn", 0.0))) * Basis(Vector3.RIGHT, float(row["tilt"]))
 	TripoVenueModel.place(rig, str(row["asset"]), Transform3D(basis, row["at"]), row["size"], float(row["heading"]))
 
 

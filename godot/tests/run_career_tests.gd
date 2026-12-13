@@ -1606,7 +1606,7 @@ func _fight_day_flow() -> void:
 	_expect(camp != null and camp.camp_only and session.state.week == 1 and CareerWeek.camp_done(session.state), "the camp plays back and the date stays")
 	_expect(session.advance_action() == "FIGHT DAY", "after the camp, □ is FIGHT DAY")
 	camp._on_continue()
-	_expect(camp.continue_button.text == "FIGHT DAY", "the camp ends on FIGHT DAY")
+	_expect(camp.continue_button.text == "GO TO THE ARENA", "the camp ends on GO TO THE ARENA")
 	camp._on_continue()
 	await process_frame
 	_expect(hub.fight_day.visible and hub.fight_day.step_button != null, "bracket with STEP ON THE MAT")
@@ -1644,7 +1644,23 @@ func _fight_day_flow() -> void:
 	_expect(back.fight_day.interview_buttons.is_empty(), "no interview mid-event")
 	back.fight_day._continue()
 	await process_frame
-	_expect(back.fight_day.visible and not back.fight_day.show_summary, "continue: next bout bracket")
+	await process_frame
+	var lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
+	_expect(lobby != null, "after a bout he waits in the warm-up area (operator 13/12/2026)")
+	if lobby != null:
+		_expect(lobby.can_continue() and lobby.rig != null and lobby.way != null, "the lobby has a next bout, a rig and the venue's walkway")
+		lobby.stretch()
+		_expect(lobby.activity == "stretch" and lobby.rig.current_clip() in CareerWarmupLobby.STRETCHES, "he stretches")
+		lobby.sit()
+		_expect(lobby.activity == "sit" and lobby.rig.current_clip() == CareerWarmupLobby.SIT_CLIP, "he sits on the chair")
+		lobby._on_next()
+		_expect(lobby.mode == CareerWarmupLobby.Mode.WAITING and is_equal_approx(lobby.remaining_seconds(), 60.0), "the wait between bouts is one minute")
+		lobby.stretch()
+		_expect(lobby.mode == CareerWarmupLobby.Mode.WAITING and lobby.activity == "stretch", "he can stretch while he waits")
+		lobby.go_to_next_bout()  # L1 skips the wait
+		await process_frame
+	back = current_scene as CareerHub
+	_expect(back != null and back.fight_day.visible and not back.fight_day.show_summary, "next bout: the bracket")
 	session.record_bout(true, "submission", 6)
 	back.queue_free()
 	var final_arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate()
@@ -1696,7 +1712,14 @@ func _fight_day_flow() -> void:
 	_expect(session.state.ibjjf_results.size() == 1, "Open gold counts for the ranking")
 	back.fight_day._continue()
 	await process_frame
-	_expect(not back.fight_day.visible and back.tabs[0].visible and session.cup == null, "event over: back to CENTRAL")
+	await process_frame
+	var gold_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
+	_expect(gold_lobby != null and session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute at the warm-up (free)")
+	if gold_lobby != null:
+		gold_lobby.leave()
+	await process_frame
+	back = current_scene as CareerHub
+	_expect(back != null and not back.fight_day.visible and back.tabs[0].visible and session.cup == null, "event over: back to CENTRAL")
 	_expect(session.state.week == 2 and CareerWeek.assign(session.state, 2, "drill"), "final summary opens the following week with a usable camp")
 	session.state.week = 4
 	session.state.cash = 5000
@@ -1707,6 +1730,14 @@ func _fight_day_flow() -> void:
 	session.record_bout(false, "points", 1)
 	back.open_fight_day(true)
 	back.fight_day._continue()
+	await process_frame
+	await process_frame
+	var lost_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
+	_expect(lost_lobby != null and not lost_lobby.can_continue(), "a loss leaves only the way out of the warm-up area")
+	if lost_lobby != null:
+		lost_lobby.leave()
+	await process_frame
+	back = current_scene as CareerHub
 	_expect(session.state.month == 2 and session.state.week == 1, "first-round elimination also advances the week")
 	_expect(back.modals.size() == 1 and back.modals[0] is CareerMonthReport, "event closing the month opens the financial report")
 	back.queue_free()

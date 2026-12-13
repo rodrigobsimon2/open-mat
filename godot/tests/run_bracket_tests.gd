@@ -19,6 +19,8 @@ func _run() -> void:
 	_test_absolute_weights()
 	_test_weight_edge()
 	_test_weight_changes_a_simulated_bout()
+	_test_absolute_rules()
+	_test_worlds_invite()
 	print("Godot bracket tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -168,3 +170,87 @@ func _test_weight_changes_a_simulated_bout() -> void:
 		var second: GrapplingAttributes = CafArchetype.attributes_from(CafArchetype.named("wrestler").base_ratings(50.0))
 		even_wins += 1 if BoutSim.run(first, "wrestler", second, "wrestler", seed_value).winner == 0 else 0
 	_expect(heavy_wins > even_wins + 6, "a fighter 45 kg heavier wins clearly more often (%d vs %d of %d)" % [heavy_wins, even_wins, rounds])
+
+
+func _session() -> CareerSession:
+	var session: CareerSession = CareerSession.start_new(CafProfile.new())
+	session.save_path = "user://test_bracket_career.json"
+	session.profile_path = "user://test_bracket_fighter.json"
+	return session
+
+
+func _test_absolute_rules() -> void:
+	## Operator 13/12/2026: IBJJF = podium only and free (staff at the warm-up); ADCC Open
+	## and Worlds = with the registration; Trials and UFC BJJ have none.
+	var kinds: Dictionary = {}
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 8):
+		kinds[event.ruleset] = event.absolute_kind()
+	_expect(kinds.get(BoutRules.ADCC_WORLDS, "") == "signup", "the Worlds enter the Absolute at registration")
+	_expect(kinds.get(BoutRules.ADCC_OPEN, "") == "signup", "the ADCC Open too")
+	_expect(kinds.get(BoutRules.ADCC_TRIALS, "none") in ["", "none"], "the Trials have no Absolute")
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 3):
+		_expect(event.absolute_kind() != "arena" or event.org == "IBJJF", "only the IBJJF uses the arena sign-up")
+		_expect(event.org != "UFC BJJ" or event.absolute_kind() == "", "UFC BJJ has no Absolute")
+	var slam: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 2)[0]
+	var absolute: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(slam)
+	_expect(absolute.absolute and absolute.fee == 0 and absolute.absolute_kind() == "" and CareerCalendar.event_by_id(absolute.id) != null, "the Absolute is a free bracket the event id resolves")
+	_expect(absolute.division(CafProfile.new()) == "ABSOLUTE", "its division is ABSOLUTE")
+	var adcc: CareerCalendar.CareerEvent = null
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 1):
+		if event.ruleset == BoutRules.ADCC_OPEN:
+			adcc = event
+	var session: CareerSession = _session()
+	session.state.cash = 5000
+	var before: int = session.state.cash
+	_expect(adcc != null and not session.register(slam, "local", true), "the IBJJF cannot add the Absolute at registration")
+	_expect(session.register(adcc, "budget", true) and session.state.absolute_entries.has(adcc.id), "an ADCC Open registration can include the Absolute")
+	_expect(before - session.state.cash == adcc.fee + CareerSession.BUDGET_TRAVEL + CareerSession.absolute_fee(adcc), "and charges its own fee")
+	_expect(CareerSession.absolute_fee(adcc) == 80 and CareerSession.absolute_fee(CareerCalendar.events_in(2026, 8).filter(func(e: CareerCalendar.CareerEvent) -> bool: return e.ruleset == BoutRules.ADCC_WORLDS)[0]) == 0, "the Open's Absolute costs $80, the Worlds' is free")
+	_expect(session.unregister(adcc) and session.state.cash == before and session.state.absolute_entries.is_empty(), "unregistering refunds it")
+	# IBJJF: a podium enters at the warm-up area, free.
+	var open: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 1)[0]
+	session.event_id = open.id
+	session.cup = CareerTournament.create(open, 64, "Gym", "Alex", 80.0, 100000)
+	_expect(not session.absolute_signup_open(), "no sign-up while the division is on")
+	var guard: int = 0
+	while not session.cup.finished() and guard < 8:
+		session.cup.record_player(true, "points")
+		guard += 1
+	var cash: int = session.state.cash
+	_expect(session.absolute_signup_open() and session.sign_absolute_at_arena() and session.state.cash == cash, "a gold at the IBJJF signs up for free")
+	_expect(session.absolute_pending() and not session.absolute_signup_open(), "and then the Absolute waits")
+	var carried: float = session.cup.stamina_ceiling
+	_expect(session.begin_absolute() != null and session.in_absolute() and session.cup.stamina_ceiling == carried, "the Absolute begins with the day's wear")
+	var spread: float = 0.0
+	for entrant: CareerTournament.Entrant in session.cup.entrants:
+		spread = maxf(spread, absf(entrant.weight_kg - 80.0))
+	_expect(spread > 8.0, "its rivals come from every weight")
+	var loser: CareerSession = _session()
+	loser.event_id = open.id
+	loser.cup = CareerTournament.create(open, 64, "Gym", "Alex", 80.0, 0)
+	loser.cup.record_player(false, "points")
+	_expect(not loser.absolute_signup_open(), "no podium, no Absolute at the IBJJF")
+
+
+func _test_worlds_invite() -> void:
+	## Operator 13/12/2026: the Worlds are entered by the Trials or by invitation (a gold or
+	## silver at an ADCC event with enough hype).
+	var state: CareerState = CareerState.new()
+	var events: Array[CareerCalendar.CareerEvent] = []
+	for year: int in [2026, 2027]:  # Trials fall in odd years, the Worlds in even ones
+		for month: int in range(1, 13):
+			events.append_array(CareerCalendar.events_in(year, month))
+	var open: CareerCalendar.CareerEvent = null
+	var trials: CareerCalendar.CareerEvent = null
+	for event: CareerCalendar.CareerEvent in events:
+		if event.ruleset == BoutRules.ADCC_OPEN:
+			open = event
+		elif event.ruleset == BoutRules.ADCC_TRIALS:
+			trials = event
+	state.hype = 0
+	_expect(open != null and trials != null, "the year has an ADCC Open and a Trials")
+	_expect(CareerResults.worlds_invite(state, trials, 1), "a Trials gold qualifies at any hype")
+	_expect(not CareerResults.worlds_invite(state, open, 1) and not CareerResults.worlds_invite(state, trials, 2), "a gold at the Open or a Trials silver needs hype")
+	state.hype = CareerResults.WORLDS_INVITE_HYPE
+	_expect(CareerResults.worlds_invite(state, open, 1) and CareerResults.worlds_invite(state, open, 2) and CareerResults.worlds_invite(state, trials, 2), "with the hype, first or second place is invited")
+	_expect(not CareerResults.worlds_invite(state, open, 3) and not CareerResults.worlds_invite(state, CareerCalendar.absolute_of(open), 1), "a bronze or the Absolute does not invite")

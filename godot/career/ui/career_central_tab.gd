@@ -57,7 +57,7 @@ func _advance(rect: Rect2) -> Button:
 	var state: CareerState = hub.session.state
 	var fight: CareerCalendar.CareerEvent = hub.session.fight_event()
 	var tile: Button = _tile(rect, UiTokens.PAPER_2)
-	var title: String = {"FIGHT DAY": "FIGHT DAY", "RUN CAMP": "FIGHT WEEK"}.get(hub.session.advance_action(), "ADVANCE")
+	var title: String = {"FIGHT DAY": "GO TO THE ARENA", "RUN CAMP": "RUN CAMP"}.get(hub.session.advance_action(), "ADVANCE")
 	CareerFifa.place(tile, CareerFifa.title(title, 44, CareerFifa.CRIMSON), Vector2(24.0, 16.0))
 	var date: HBoxContainer = CareerFifa.row(10)
 	date.alignment = BoxContainer.ALIGNMENT_END

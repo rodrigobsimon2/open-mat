@@ -217,7 +217,7 @@ func _projection(tile: Control, rect: Rect2) -> void:
 	CareerFifa.place(tile, projection, Vector2(24.0, rect.size.y - 74.0), Vector2(rect.size.x - 560.0, 0.0))
 	# Dark call to action at rest, solid cyan only under the D-pad; □ is its shortcut.
 	var action: String = hub.session.advance_action()
-	var caption: String = {"FIGHT DAY": "FIGHT DAY", "RUN CAMP": "Run camp, then fight day"}.get(action, "Run camp and advance week")
+	var caption: String = {"FIGHT DAY": "Go to the arena", "RUN CAMP": "Run camp, then go to the arena"}.get(action, "Run camp and advance week")
 	run_button = CareerFifa.option("□  " + LocalText.message(caption), UiTokens.INK, 390.0)
 	run_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var width: float = run_width(run_button)

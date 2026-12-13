@@ -11,6 +11,10 @@ extends CareerModal
 
 var event: CareerCalendar.CareerEvent
 var options: Array[Button] = []
+## ADCC Open and Worlds: the Absolute is entered with the registration (operator
+## 13/12/2026), at the Worlds even after losing the division.
+var with_absolute: bool = false
+var absolute_button: Button
 
 
 static func create(owner_hub: CareerHub, target: CareerCalendar.CareerEvent) -> CareerTravelModal:
@@ -28,6 +32,10 @@ func build() -> void:
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:
 		body.add_child(CareerFifa.text(LocalText.message("⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY") % fatigue, 18, CareerStyle.ALERT, true))
+	if event.absolute_kind() == "signup":
+		absolute_button = CareerFifa.option(_absolute_text(), CareerFifa.CYAN, 860.0)
+		absolute_button.pressed.connect(_toggle_absolute)
+		body.add_child(absolute_button)
 	var row: HBoxContainer = CareerStyle.hbox(18)
 	if hub.session.is_local_event(event):
 		row.add_child(_option("local", "LOCAL EVENT", 0, "Near your gym · Sleep at home", "100% Initial Stamina Ceiling (Fully Rested)", CareerStyle.GREEN))
@@ -36,6 +44,15 @@ func build() -> void:
 		row.add_child(_option("pro", "PRO TRAVEL", CareerSession.PRO_TRAVEL, "Direct Flight + Hotel Near Venue", "100% Initial Stamina Ceiling (Fully Rested)", CareerStyle.GREEN))
 	body.add_child(row)
 	body.add_child(CareerFifa.pad_prompt(["✕ CONFIRM ENTRY" if hub.session.is_local_event(event) else "✕ CONFIRM TRAVEL", "○ CANCEL"], 17))
+
+
+func _absolute_text() -> String:
+	return LocalText.message("ENTER THE ABSOLUTE TOO · +%s · %s") % [CareerStyle.money(CareerSession.absolute_fee(event)), LocalText.label("YES" if with_absolute else "NO")]
+
+
+func _toggle_absolute() -> void:
+	with_absolute = not with_absolute
+	absolute_button.text = _absolute_text()
 
 
 static func wear_line() -> String:
@@ -70,6 +87,6 @@ func _preview(total: int) -> void:
 
 
 func _choose(travel: String) -> void:
-	if not hub.session.register(event, travel):
+	if not hub.session.register(event, travel, with_absolute):
 		return
 	close()

@@ -50,6 +50,10 @@ const TABLE: Dictionary = {
 		"race": Vector3(0.0, 0.9, 0.1), "skin": "young_asian_male", "hair": "short04", "hair_color": Color(0.03, 0.03, 0.03), "muscle": 0.7, "weight": 0.35,
 		"clothes": {"standard_uniform": true, "uniform_style": 3},
 	},
+	"ibjjf_registrar": {
+		"outfit": "suit", "race": Vector3(0.0, 0.2, 0.8), "skin": "middleage_asian_male", "age": 0.5,
+		"hair": "short04", "hair_color": Color(0.05, 0.04, 0.04), "muscle": 0.45, "weight": 0.5,
+	},
 	"belt_presenter": {
 		"outfit": "suit", "race": Vector3(0.1, 0.0, 0.9), "skin": "middleage_caucasian_male", "age": 0.6,
 		"hair": "short04", "hair_color": Color(0.1, 0.09, 0.08), "muscle": 0.5, "weight": 0.55,

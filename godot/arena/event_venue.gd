@@ -14,6 +14,8 @@ static func install(parent: Node3D, rules: BoutRules) -> Node3D:
 		var way: VenueWalkway = VenueWalkway.for_rules(rules)
 		if way != null:
 			WarmupArea.build(venue, way)
+			if rules.venue == BoutRules.VENUE_IBJJF_MAT:
+				WarmupArea.add_registrar(venue, way)
 	FullQualityLook.apply(parent)  # M4 picture on every arena (06/12/2026)
 	return venue
 

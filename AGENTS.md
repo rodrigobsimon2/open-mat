@@ -566,9 +566,26 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   defesa de queda e jogo por cima, o mais leve explosão, cardio e jogo por
   baixo, e o pesado paga até +10% de estamina (`StaminaPool.drain_scale`).
   Vale na luta jogável (`weight_kg_a/b` da arena) e no `BoutSim`
-  (`weights_kg`). O Absolute do Grand Slam (`event.absolute`, semana 3,
-  divisão ABSOLUTE) junta todas as categorias, e os rivais variam de 58 a 135
-  kg; nas demais, o rival fica a ±6% do peso do jogador. Calibração própria
+  (`weights_kg`). O Absolute (`CareerCalendar.absolute_of`, id `abs-…`,
+  divisão ABSOLUTE) é uma segunda chave no mesmo dia do evento: junta todas as
+  categorias, e os rivais variam de 58 a 135 kg; nas demais, o rival fica a ±6%
+  do peso do jogador. **Inscrição** (operador, 13/12/2026, `event.absolute_kind()`):
+  IBJJF, só quem foi ao pódio da categoria, de graça, com o NPC da prancheta na
+  área de aquecimento (R1 no lobby, `WarmupArea.add_registrar`); ADCC Open e
+  Open, junto da inscrição do evento (+$80); Worlds, de graça (o Worlds em si só
+  por vaga do Trials), mesmo sem pódio na categoria; ADCC Trials e UFC BJJ não têm. O desgaste do dia segue para o
+  Absolute.
+- **Convite para o Worlds** (operador, 13/12/2026): o Worlds entra por vaga do Trials
+  ou por convite. Ouro no Trials qualifica sempre; ouro ou prata num ADCC Open ou
+  Trials qualifica com hype de 1.000 ou mais (`CareerResults.worlds_invite`, vira
+  `adcc_qualified` e uma manchete). O limite de hype é calibração minha.
+- **Área de aquecimento entre as lutas** (operador, 13/12/2026). Depois do resumo de
+  cada luta o atleta não volta ao menu: `CareerWarmupLobby` o leva à área de
+  aquecimento do próprio evento (só onde há `VenueWalkway`; o bowl segue direto).
+  ✕ espera 1 min até a próxima luta (alongando ou sentado; L1 pula a espera), □ alonga (Arm e Neck Stretching), △ senta na
+  cadeira (`Sitting.fbx`), R1 inscreve no Absolute (IBJJF), ○ sai do evento (com
+  lutas pela frente conta como derrota por desistência, `forfeit_rest`). Quem
+  perde só tem a saída. O botão de semana de evento diz GO TO THE ARENA. Calibração própria
   (inferência, não está no original): 45 kg de diferença dá vitória nítida
   ao mais pesado.
 - Sem ONE Championship (removido 03/12/2026).

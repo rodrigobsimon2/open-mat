@@ -164,7 +164,9 @@ func _build_footer() -> void:
 static func pad_prompts(action: String, select: String = "✕ SELECT", extra: String = "") -> String:
 	## The footer line with the DualSense glyphs (PadGlyphs), e.g.
 	## "✕ SELECT   ○ BACK   □ ADVANCE WEEK   △ INBOX". action: CareerSession.advance_action().
-	var parts: PackedStringArray = [select, "○ BACK", "□ %s" % action, "△ INBOX"]
+	# Fight week reads "GO TO THE ARENA" (operator 13/12/2026), not FIGHT DAY.
+	var shown: String = "GO TO THE ARENA" if action == "FIGHT DAY" else action
+	var parts: PackedStringArray = [select, "○ BACK", "□ %s" % shown, "△ INBOX"]
 	if not extra.is_empty():
 		parts.append(extra)
 	return CareerFifa.format_pad_prompts(parts, FOOTER_PX)

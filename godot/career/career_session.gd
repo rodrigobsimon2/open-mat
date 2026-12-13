@@ -205,9 +205,12 @@ static func travel_cost(travel: String) -> int:
 	return {"budget": BUDGET_TRAVEL, "pro": PRO_TRAVEL}.get(travel, 0)
 
 
-func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
+func register(event: CareerCalendar.CareerEvent, travel: String, with_absolute: bool = false) -> bool:
 	## travel: "local", "budget" or "pro" (invite cards always travel paid: "pro").
+	## with_absolute: ADCC Open and Worlds enter the Absolute with the registration.
 	if not register_block_reason(event).is_empty():
+		return false
+	if with_absolute and event.absolute_kind() != "signup":
 		return false
 	if event.invite_only:
 		travel = "pro"
@@ -215,11 +218,13 @@ func register(event: CareerCalendar.CareerEvent, travel: String) -> bool:
 		travel = "local"
 	elif travel not in ["budget", "pro"]:
 		return false
-	var cost: int = event.fee + (0 if event.invite_only else travel_cost(travel))
+	var cost: int = event.fee + (0 if event.invite_only else travel_cost(travel)) + (absolute_fee(event) if with_absolute else 0)
 	if state.cash < cost:
 		return false
 	state.cash -= cost
 	state.registrations[event.id] = travel
+	if with_absolute:
+		state.absolute_entries.append(event.id)
 	CareerSponsorAgenda.reschedule(state)
 	save()
 	return true
@@ -234,6 +239,9 @@ func unregister(event: CareerCalendar.CareerEvent) -> bool:
 		return false
 	var travel: String = str(state.registrations[event.id])
 	state.cash += event.fee + (0 if event.invite_only else travel_cost(travel))
+	if event.id in state.absolute_entries:
+		state.cash += absolute_fee(event)
+		state.absolute_entries.remove_at(state.absolute_entries.find(event.id))
 	state.registrations.erase(event.id)
 	CareerSponsorAgenda.reschedule(state)
 	save()
@@ -253,6 +261,69 @@ func begin_fight_day() -> CareerTournament:
 		cup.stamina_ceiling = CareerWeek.stamina_ceiling(state, cup.travel)
 	event_id = event.id
 	return cup
+
+
+## Entry to the Absolute of an ADCC Open, paid with the registration; the Worlds' is free
+## (operator 13/12/2026).
+const ABSOLUTE_SIGNUP_FEE: int = 80
+
+
+static func absolute_fee(event: CareerCalendar.CareerEvent) -> int:
+	return 0 if event.ruleset == BoutRules.ADCC_WORLDS else ABSOLUTE_SIGNUP_FEE
+
+
+func division_event_id() -> String:
+	## The event of the day without the Absolute prefix.
+	return event_id.trim_prefix(CareerCalendar.ABSOLUTE_PREFIX)
+
+
+func in_absolute() -> bool:
+	return event_id.begins_with(CareerCalendar.ABSOLUTE_PREFIX)
+
+
+func absolute_pending() -> bool:
+	## The division is over and the Absolute the athlete entered is still to fight.
+	var base: String = division_event_id()
+	return cup != null and not in_absolute() and cup.finished() and base in state.absolute_entries
+
+
+func absolute_signup_open() -> bool:
+	## IBJJF (operator 13/12/2026): only a podium of the division may enter the Absolute,
+	## free, with the staff at the warm-up area.
+	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(division_event_id())
+	if event == null or cup == null or in_absolute() or not cup.finished():
+		return false
+	return event.absolute_kind() == "arena" and cup.placement() > 0 and not event.id in state.absolute_entries
+
+
+func sign_absolute_at_arena() -> bool:
+	if not absolute_signup_open():
+		return false
+	state.absolute_entries.append(division_event_id())
+	save()
+	return true
+
+
+func begin_absolute() -> CareerTournament:
+	## From the warm-up area into the Absolute bracket of the same day.
+	if not absolute_pending():
+		return null
+	var event: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(CareerCalendar.event_by_id(division_event_id()))
+	var worn: float = cup.stamina_ceiling  # the day's wear goes with him
+	event_id = event.id
+	last_summary = null
+	cup = CareerTournament.create(
+		event, overall(), str(state.gym()["name"]), athlete_name(),
+		profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
+	)
+	cup.travel = str(state.registrations.get(division_event_id(), "local"))
+	cup.stamina_ceiling = worn
+	return cup
+
+
+func forfeit_rest() -> CareerResults.Summary:
+	## Leaving the event with bouts ahead: counts as a loss by forfeit.
+	return record_bout(false, "forfeit", 0)
 
 
 func setup_arena(arena: GrapplingArena) -> void:

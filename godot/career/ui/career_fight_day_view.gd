@@ -336,6 +336,9 @@ func _answer(humble: bool) -> void:
 
 func _continue() -> void:
 	var summary: CareerResults.Summary = hub.session.last_summary
+	if CareerWarmupLobby.due(hub.session, summary):
+		CareerWarmupLobby.start(hub.session, hub)  # operator 13/12/2026: wait in the warm-up area
+		return
 	if summary != null and not summary.event_over:
 		hub.session.last_summary = null
 		hub.open_fight_day(false)

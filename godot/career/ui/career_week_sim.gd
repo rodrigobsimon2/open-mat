@@ -263,7 +263,7 @@ func _finish() -> void:
 	news_box.add_child(CareerFifa.title(heading, 22, UiTokens.INK, 800))
 	for line: String in news(before, hub.session):
 		news_box.add_child(CareerFifa.body(line, 17, CareerStyle.AMBER if line.begins_with("⚠") else LOG_COLOR, 600))
-	continue_button.text = "FIGHT DAY" if camp_only else "CONTINUE"
+	continue_button.text = "GO TO THE ARENA" if camp_only else "CONTINUE"
 	closable = true
 	continue_button.grab_focus()
 

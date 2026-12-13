@@ -171,6 +171,50 @@ static func stretch_spots(way: VenueWalkway) -> Array[Vector3]:
 	return spots
 
 
+static func registrar_spot(way: VenueWalkway) -> Vector3:
+	## The IBJJF staff with the clipboard, at the end of the area, in front of the benches.
+	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
+	var along_x: bool = area.size.x >= area.size.y
+	var back: float = _back_side(area, along_x, way)
+	var length: float = area.size.x if along_x else area.size.y
+	var depth: float = area.size.y if along_x else area.size.x
+	return _on_floor(area, along_x, -length * 0.5 + 0.9, -back * depth * 0.1, way.floor_y(area.get_center()))
+
+
+static func registrar_mark(way: VenueWalkway) -> Vector2:
+	## Where the athlete stops to sign up: a step toward the middle of the area from the staff.
+	var staff: Vector3 = registrar_spot(way)
+	var center: Vector2 = way.areas[VenueWalkway.WARMUP].get_center()
+	var toward: Vector2 = (center - Vector2(staff.x, staff.z)).normalized()
+	return Vector2(staff.x, staff.z) + toward * 1.3
+
+
+static func add_registrar(venue: Node3D, way: VenueWalkway) -> void:
+	## IBJJF only (EventVenue): staff with a clipboard who enters podium athletes in the Absolute.
+	var staff: VenueStaff = VenueStaff.create(venue)
+	staff.name = "AbsoluteRegistrar"
+	var at: Vector3 = registrar_spot(way)
+	var facing: Vector2 = registrar_mark(way) - Vector2(at.x, at.z)
+	staff.post("ibjjf_registrar", at, facing.normalized(), "clipboard")
+
+
+static func player_spots(way: VenueWalkway) -> Dictionary:
+	## Where the athlete waits between bouts (operator 13/12/2026): {"stretch": Vector3, "chair": Vector3,
+	## "chair_facing": Vector2}. He stretches between the athletes; the chair stands at the benches.
+	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
+	var along_x: bool = area.size.x >= area.size.y
+	var back: float = _back_side(area, along_x, way)
+	var length: float = area.size.x if along_x else area.size.y
+	var depth: float = area.size.y if along_x else area.size.x
+	var y: float = way.floor_y(area.get_center())
+	var facing: Vector2 = Vector2(0.0, -back) if along_x else Vector2(-back, 0.0)
+	return {
+		"stretch": _on_floor(area, along_x, length * 0.14, -back * depth * 0.18, y),
+		"chair": _on_floor(area, along_x, length * 0.36, back * (depth * 0.5 - 1.0), y),
+		"chair_facing": facing,
+	}
+
+
 static func _stretchers(root: Node3D, area: Rect2, along_x: bool, way: VenueWalkway) -> void:
 	## Three athletes loosening up on the mats, facing the benches' side of the area.
 	var staff: VenueStaff = VenueStaff.create(root)

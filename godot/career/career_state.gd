@@ -78,6 +78,8 @@ var bookings: Dictionary = {}
 var slots: PackedStringArray = empty_slots()
 ## Registered events: {"event_id": travel ("budget"/"pro"/"local")}.
 var registrations: Dictionary = {}
+## Events whose Absolute the athlete entered (ids of the division event, CareerSession).
+var absolute_entries: PackedStringArray = PackedStringArray()
 ## Events already fought (ids), so a week is not replayed.
 var fought_events: PackedStringArray = PackedStringArray()
 ## MatFeed: {"outlet", "text", "hype", "stamp"} newest first; inbox invites.
@@ -353,7 +355,7 @@ static func _fields() -> PackedStringArray:
 		"team_switches", "creonte_flag", "creonte_months", "creonte_big_events",
 		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "sponsor_commitments", "sponsor_schedule_key", "instructionals_owned", "slots",
-		"registrations", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
+		"registrations", "absolute_entries", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered", "bookings",
 		"public_image", "callout", "last_sparring", "last_strength", "last_bout",

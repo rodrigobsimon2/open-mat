@@ -15,6 +15,19 @@ const WIN_HYPE: int = 80
 const SUB_HYPE: int = 70
 const LOSS_HYPE: int = -40
 const PODIUM_HYPE: PackedInt32Array = [0, 120, 60, 30]
+## Hype that earns an ADCC Worlds invitation with a gold or silver at an ADCC Open or
+## Trials (operator 13/12/2026: "bem colocado, já ganhou um trials e tem hype o suficiente").
+const WORLDS_INVITE_HYPE: int = 1000
+
+
+static func worlds_invite(state: CareerState, event: CareerCalendar.CareerEvent, placement: int) -> bool:
+	## A first or second place at an ADCC Open or Trials with enough hype is invited to
+	## the Worlds; a Trials gold already qualifies. Example: worlds_invite(state, open, 2)
+	if event.org != "ADCC" or event.absolute or placement < 1 or placement > 2:
+		return false
+	if event.ruleset == BoutRules.ADCC_TRIALS and placement == 1:
+		return true
+	return event.ruleset in [BoutRules.ADCC_OPEN, BoutRules.ADCC_TRIALS] and state.hype >= WORLDS_INVITE_HYPE
 
 
 class Summary:
@@ -166,15 +179,17 @@ static func _close_event(
 		summary.earnings["GOLD MEDAL PRIZE"] = UFC_OPEN_GOLD
 	state.fought_events.append(event.id)
 	state.registrations.erase(event.id)
-	if event.grand_slam_or_adcc():
+	if event.grand_slam_or_adcc() and not event.absolute:
 		CareerLoyalty.record_big_event(state, 2 if event.org == "ADCC" else 1)
 	if event.ruleset == BoutRules.ADCC_WORLDS:
 		state.adcc_qualified = false  # a Trials win is good for one Worlds only
 	if summary.placement <= 0:
 		return
 	_podium_bonus(state, summary)
-	if summary.placement == 1 and event.ruleset == BoutRules.ADCC_TRIALS:
+	if worlds_invite(state, event, summary.placement):
 		state.adcc_qualified = true
+		if summary.placement == 2 or event.ruleset == BoutRules.ADCC_OPEN:
+			state.post(CareerCatalog.news_outlet(event.org), LocalText.message("%s is invited to the ADCC Worlds after %s.") % [state.athlete_label(), event.name], 0)
 	state.season_podiums += 1
 	if state.reach_milestone("first_podium"):
 		summary.new_slots.append("first_podium")

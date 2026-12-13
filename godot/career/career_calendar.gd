@@ -68,6 +68,17 @@ class CareerEvent:
 			return AdccScoring.division(profile.weight_lbs, ruleset != BoutRules.ADCC_OPEN)
 		return profile.event_weight_class(org)
 
+	func absolute_kind() -> String:
+		## How the Absolute of this event's day is entered (operator 13/12/2026): "arena" =
+		## only a podium of the division, free, with the IBJJF staff at the warm-up; "signup" =
+		## with the event's registration (ADCC Open, ADCC Worlds even after losing the
+		## division); "" = none (ADCC Trials, UFC BJJ).
+		if org == "IBJJF" and stars > 0 and not absolute:
+			return "arena"
+		if ruleset in [BoutRules.ADCC_OPEN, BoutRules.ADCC_WORLDS] and not absolute:
+			return "signup"
+		return ""
+
 	func grand_slam_or_adcc() -> bool:
 		return stars >= 4 or ruleset in [BoutRules.ADCC_TRIALS, BoutRules.ADCC_WORLDS]
 
@@ -76,7 +87,6 @@ static func events_in(year: int, month: int) -> Array[CareerEvent]:
 	var events: Array[CareerEvent] = []
 	if GRAND_SLAMS.has(month):
 		events.append(_grand_slam(year, month))
-		events.append(_absolute(year, month))
 	else:
 		events.append(_ibjjf_open(year, month))
 	events.append(_second_open(year, month))
@@ -102,7 +112,29 @@ static func art_path(event: CareerEvent) -> String:
 	return EVENT_ART_DIR + "ibjjf_open.png"
 
 
+const ABSOLUTE_PREFIX: String = "abs-"
+
+
+static func absolute_of(event: CareerEvent) -> CareerEvent:
+	## The open-weight bracket the same day as `event` (operator 13/12/2026): every
+	## division in one draw of 3 to 16, so weight decides bouts (WeightEdge). Example:
+	## absolute_of(event).id -> "abs-ibjjfopen_2026_1"
+	var copy: CareerEvent = CareerEvent.new()
+	for field: String in ["org", "city", "year", "month", "week", "ruleset", "stream", "stars", "rules_text"]:
+		copy.set(field, event.get(field))
+	copy.id = ABSOLUTE_PREFIX + event.id
+	copy.name = "%s ABSOLUTE" % event.name
+	copy.fee = 0
+	copy.absolute = true
+	copy.variable_field = true
+	copy.stars = mini(event.stars, 2) if event.org == "IBJJF" else 0
+	return copy
+
+
 static func event_by_id(event_id: String) -> CareerEvent:
+	if event_id.begins_with(ABSOLUTE_PREFIX):
+		var base: CareerEvent = event_by_id(event_id.trim_prefix(ABSOLUTE_PREFIX))
+		return absolute_of(base) if base != null else null
 	## Ids are "<org>_<year>_<month>" so they can be rebuilt from the save.
 	var parts: PackedStringArray = event_id.split("_")
 	if parts.size() < 3:
@@ -165,20 +197,6 @@ static func _grand_slam(year: int, month: int) -> CareerEvent:
 	event.bracket_size = 16 if month == 12 else 8
 	event.variable_field = true
 	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
-	return event
-
-
-static func _absolute(year: int, month: int) -> CareerEvent:
-	## The Grand Slams' open-weight bracket (IBJJF Absolute), third week of the month:
-	## every division in one bracket, so a weight difference decides bouts.
-	var event: CareerEvent = _grand_slam(year, month)
-	event.id = "ibjjfabs_%d_%d" % [year, month]
-	event.name = "%s ABSOLUTE" % str(GRAND_SLAMS[month][0])
-	event.week = 3
-	event.stars = 2
-	event.fee = 100
-	event.absolute = true
-	event.bracket_size = 8
 	return event
 
 

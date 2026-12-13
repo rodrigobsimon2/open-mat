@@ -36,6 +36,8 @@ const CLIPS: Dictionary = {
 	# Athletes loosening up in the warm-up area (operator 13/12/2026: more Mixamo clips).
 	"MX_ARM_STRETCH": ["Arm Stretching.fbx", true, false],
 	"MX_NECK_STRETCH": ["Neck Stretching.fbx", true, false],
+	# Waiting on a chair in the warm-up area between bouts (operator 13/12/2026).
+	"MX_SIT_CHAIR": ["Sitting.fbx", true, false],
 }
 const FPS: float = 30.0
 const SIDES: Dictionary = {"Left": "L", "Right": "R"}
