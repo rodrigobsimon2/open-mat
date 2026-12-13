@@ -1,0 +1,170 @@
+extends SceneTree
+## Brackets of the career day: seeded by ranking, any field size, byes for the best
+## seeds (operator 13/12/2026), and what weight does in a bout (WeightEdge).
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	_test_seed_positions()
+	_test_field_sizes_vary()
+	_test_byes_go_to_the_best_seeds()
+	_test_player_walks_through_a_bye()
+	_test_every_field_reaches_a_champion()
+	_test_absolute_weights()
+	_test_weight_edge()
+	_test_weight_changes_a_simulated_bout()
+	print("Godot bracket tests: %d passed, %d failed" % [_passed, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		return
+	_failed += 1
+	push_error("FAIL: " + message)
+
+
+func _event(field: int, absolute: bool = false) -> CareerCalendar.CareerEvent:
+	var event: CareerCalendar.CareerEvent = CareerCalendar.CareerEvent.new()
+	event.id = "test_bracket_%d" % field
+	event.bracket_size = field
+	event.absolute = absolute
+	return event
+
+
+func _cup(field: int, points: int = -1, absolute: bool = false) -> CareerTournament:
+	return CareerTournament.create(_event(field, absolute), 64, "Test Gym", "Alex", 80.0, points)
+
+
+func _test_seed_positions() -> void:
+	_expect(CareerTournament.seed_positions(4) == PackedInt32Array([1, 4, 2, 3]), "4 slots: 1v4 and 2v3")
+	var eight: PackedInt32Array = CareerTournament.seed_positions(8)
+	_expect(eight == PackedInt32Array([1, 8, 4, 5, 2, 7, 3, 6]), "8 slots: the top two meet only in the final")
+
+
+func _test_field_sizes_vary() -> void:
+	var sizes: Dictionary = {}
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month):
+			if event.variable_field:
+				sizes[CareerTournament.field_size(event)] = true
+	_expect(sizes.size() >= 5, "the open events draw many field sizes (%d different)" % sizes.size())
+	var smallest: int = 99
+	var biggest: int = 0
+	for size: int in sizes:
+		smallest = mini(smallest, size)
+		biggest = maxi(biggest, size)
+	_expect(smallest < 8 and biggest > 8, "some fields are smaller and some bigger than a quarterfinal (%d to %d)" % [smallest, biggest])
+	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 1)[0]
+	_expect(CareerTournament.field_size(event) == CareerTournament.field_size(event), "a reloaded save draws the same field")
+	var fixed: CareerCalendar.CareerEvent = _event(8)
+	_expect(CareerTournament.field_size(fixed) == 8, "a fixed bracket keeps its size")
+
+
+func _test_byes_go_to_the_best_seeds() -> void:
+	var cup: CareerTournament = _cup(11)
+	var slots: PackedInt32Array = cup.rounds[0]
+	var byes: Array[int] = []
+	for slot: int in range(slots.size()):
+		if slots[slot] < 0:
+			byes.append(slot)
+	_expect(slots.size() == 16 and byes.size() == 5, "11 athletes sit in 16 slots with 5 byes (%d slots, %d byes)" % [slots.size(), byes.size()])
+	var seeded: bool = true
+	for slot: int in byes:
+		var partner: int = slots[slot ^ 1]
+		seeded = seeded and partner >= 0 and cup.seed_of(partner) <= 5
+	_expect(seeded, "only the five best seeds meet a bye")
+
+
+func _test_player_walks_through_a_bye() -> void:
+	var cup: CareerTournament = _cup(11, 100000)  # the top of the ranking
+	_expect(cup.seed_of(0) == 1 and cup.has_bye() and cup.bouts_played == 0, "the best-ranked player skips the first round")
+	_expect(cup.rounds.size() == 2 and cup.round_title() == "QUARTERFINAL", "and his first bout is the quarterfinal of 16 slots")
+	var last: CareerTournament = _cup(11, 0)
+	_expect(last.seed_of(0) == 11 and not last.has_bye() and last.round_title() == "ROUND OF 16", "the lowest seed fights from the round of 16")
+	var small: CareerTournament = _cup(3, 100000)
+	_expect(small.has_bye() and small.round_title() == "FINAL", "three athletes: the top seed waits for the final")
+	var played: CareerTournament = _cup(11, 100000)
+	played.record_player(true, "points")
+	_expect(played.bouts_played == 1 and played.round_title() == "SEMIFINAL", "winning moves on and counts one bout")
+
+
+func _test_every_field_reaches_a_champion() -> void:
+	var broken: PackedStringArray = []
+	for field: int in range(2, 17):
+		for points: int in [0, 100000]:
+			var cup: CareerTournament = _cup(field, points)
+			var guard: int = 0
+			while not cup.finished() and guard < 8:
+				cup.record_player(true, "points")
+				guard += 1
+			if not (cup.finished() and cup.placement() == 1 and cup.current_round().size() == 1):
+				broken.append("%d/%d" % [field, points])
+	_expect(broken.is_empty(), "winning every bout wins the gold in every field size (%s)" % ",".join(broken))
+	var loser: CareerTournament = _cup(13, 0)
+	loser.record_player(false, "points")
+	_expect(loser.finished() and loser.placement() == 0, "a first-round loss places nobody")
+
+
+func _test_absolute_weights() -> void:
+	var division: CareerTournament = _cup(16)
+	var open: CareerTournament = _cup(16, -1, true)
+	var spread_division: float = _weight_spread(division)
+	var spread_open: float = _weight_spread(open)
+	_expect(spread_division < 12.0, "a division's rivals weigh about the same (spread %.1f kg)" % spread_division)
+	_expect(spread_open > 30.0, "the absolute brings every weight together (spread %.1f kg)" % spread_open)
+	_expect(CareerTournament.rival_kg(0.0, true, RandomNumberGenerator.new()) == 0.0, "unknown player weight: no weights, no edge")
+
+
+func _weight_spread(cup: CareerTournament) -> float:
+	var low: float = 999.0
+	var high: float = 0.0
+	for entrant: CareerTournament.Entrant in cup.entrants:
+		low = minf(low, entrant.weight_kg)
+		high = maxf(high, entrant.weight_kg)
+	return high - low
+
+
+func _test_weight_edge() -> void:
+	_expect(is_zero_approx(WeightEdge.edge(80.0, 80.0)) and is_zero_approx(WeightEdge.edge(0.0, 80.0)), "equal or unknown weights give no edge")
+	_expect(WeightEdge.edge(100.0, 70.0) > 0.9 and WeightEdge.edge(70.0, 100.0) < -0.9, "30 kg decides a lot, for the heavier")
+	_expect(WeightEdge.edge(75.0, 70.0) < 0.3, "5 kg barely counts")
+	_expect(WeightEdge.edge(70.0, 60.0) > WeightEdge.edge(110.0, 100.0), "10 kg weighs more on the lighter pair (the ratio counts)")
+	var heavy: GrapplingAttributes = CafArchetype.attributes_from(CafArchetype.named("wrestler").base_ratings(50.0))
+	var light: GrapplingAttributes = CafArchetype.attributes_from(CafArchetype.named("wrestler").base_ratings(50.0))
+	var base_strength: float = heavy.strength
+	var base_cardio: float = heavy.cardio
+	WeightEdge.apply(heavy, 105.0, 65.0)
+	WeightEdge.apply(light, 65.0, 105.0)
+	_expect(heavy.strength > base_strength and light.strength < base_strength, "the heavier is stronger")
+	_expect(heavy.cardio < base_cardio and light.cardio > base_cardio, "the lighter keeps his wind")
+	_expect(heavy.rating("top_offense") > light.rating("top_offense") and heavy.rating("bottom_offense") < light.rating("bottom_offense"), "the heavier passes, the lighter works from the bottom")
+	_expect(WeightEdge.stamina_scale(105.0, 65.0) > 1.0 and WeightEdge.stamina_scale(65.0, 105.0) < 1.0, "the heavier spends more stamina")
+	var pool: StaminaPool = StaminaPool.new(100.0)
+	pool.drain_scale = 1.5
+	var before: float = pool.current
+	pool.apply_drain(10.0)
+	_expect(is_equal_approx(before - pool.current, 15.0), "the pool pays the scaled cost")
+
+
+func _test_weight_changes_a_simulated_bout() -> void:
+	var heavy_wins: int = 0
+	var rounds: int = 60
+	for seed_value: int in range(rounds):
+		var heavy: GrapplingAttributes = CafArchetype.attributes_from(CafArchetype.named("wrestler").base_ratings(50.0))
+		var light: GrapplingAttributes = CafArchetype.attributes_from(CafArchetype.named("wrestler").base_ratings(50.0))
+		var sim: BoutSim = BoutSim.run(heavy, "wrestler", light, "wrestler", seed_value, "ibjjf_open", 3, PackedFloat32Array(), PackedFloat32Array([110.0, 65.0]))
+		heavy_wins += 1 if sim.winner == 0 else 0
+	var even_wins: int = 0
+	for seed_value: int in range(rounds):
+		var first: GrapplingAttributes = CafArchetype.attributes_from(CafArchetype.named("wrestler").base_ratings(50.0))
+		var second: GrapplingAttributes = CafArchetype.attributes_from(CafArchetype.named("wrestler").base_ratings(50.0))
+		even_wins += 1 if BoutSim.run(first, "wrestler", second, "wrestler", seed_value).winner == 0 else 0
+	_expect(heavy_wins > even_wins + 6, "a fighter 45 kg heavier wins clearly more often (%d vs %d of %d)" % [heavy_wins, even_wins, rounds])

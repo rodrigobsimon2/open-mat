@@ -58,6 +58,9 @@ class Entrant:
 	var camp_fatigue: int = 0
 	var travel: String = "local"
 	var stamina_ceiling: float = 1.0
+	## Body weight (kg; 0 = unknown, no WeightEdge) and ranking points (the seeding).
+	var weight_kg: float = 0.0
+	var points: int = 0
 
 	func ratings() -> Dictionary:
 		## The archetype's shape moved to this overall (13 CAF ratings).
@@ -78,7 +81,10 @@ class Entrant:
 
 var event_id: String = ""
 var entrants: Array[Entrant] = []
-## Entrant indices alive at the start of each round; rounds[0] = full field.
+## Slots of each round, entrant indices; -1 = a bye (round 0) or a bout not yet
+## decided. rounds[0] has the bracket's power-of-two size, so a field of 11 sits in
+## 16 slots with 5 byes, given to the best seeds; rounds[k + 1] fills as round k is
+## decided. The player stays entrant 0 and sits where his ranking seeds him.
 var rounds: Array[PackedInt32Array] = []
 var contested_bronze: bool = false
 var bronze_rival: int = -1
@@ -87,6 +93,10 @@ var player_alive: bool = true
 var stamina_ceiling: float = 1.0
 var travel: String = "local"
 var last_method: String = ""
+## Bouts the player has fought today (byes are not bouts).
+var bouts_played: int = 0
+## Rounds the player skipped on a bye.
+var byes_taken: int = 0
 ## Ruleset the other bouts are simulated under, and how each ended
 ## (entrant index of the winner -> method), for the bracket.
 var ruleset: String = "ibjjf_open"
@@ -94,27 +104,68 @@ var npc_methods: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-static func create(event: CareerCalendar.CareerEvent, player_overall: int, player_gym: String, player_name: String = "YOU") -> CareerTournament:
+static func create(event: CareerCalendar.CareerEvent, player_overall: int, player_gym: String, player_name: String = "YOU", player_kg: float = 0.0, player_points: int = -1) -> CareerTournament:
 	var cup: CareerTournament = CareerTournament.new()
 	cup.event_id = event.id
 	cup.ruleset = event.ruleset
 	cup.contested_bronze = event.ruleset == BoutRules.ADCC_WORLDS
 	cup._rng.seed = hash(event.id)
-	var field: int = maxi(2, event.bracket_size if event.bracket_size > 1 else 2)
+	var field: int = field_size(event)
 	var player: Entrant = Entrant.new()
 	player.name = player_name
 	player.gym = player_gym
 	player.overall = player_overall
 	player.is_player = true
+	player.weight_kg = player_kg
+	player.points = player_points if player_points >= 0 else points_for(player_overall, 1.0)
 	cup.entrants.append(player)
 	var level: int = 58 + event.stars * 2 + (6 if event.invite_only else 0)
 	var tier: int = 2 if event.invite_only else (1 if event.stars >= 4 else 0)
 	for index: int in range(field - 1):
-		cup.entrants.append(cup._make_rival(level, event.org, tier))
+		var rival: Entrant = cup._make_rival(level, event.org, tier)
+		rival.weight_kg = rival_kg(player_kg, event.absolute, cup._rng)
+		cup.entrants.append(rival)
 	for index: int in range(1, cup.entrants.size()):
 		arrive_worn(cup.entrants[index], hash("%s/arrival/%d" % [event.id, index]))
-	cup.rounds.append(PackedInt32Array(range(field)))
+		cup.entrants[index].points = points_for(cup.entrants[index].overall, 0.8 + 0.4 * float(hash("%s/points/%d" % [event.id, index]) % 100) / 100.0)
+	cup.rounds.append(cup._seeded_slots())
+	cup._advance_byes()
 	return cup
+
+
+## Tests pin the field of a variable event here (0 = drawn from the event).
+static var force_field: int = 0
+
+
+static func field_size(event: CareerCalendar.CareerEvent) -> int:
+	## Athletes in the bracket. A fixed card keeps its size; the open events draw
+	## theirs from the event (operator 13/12/2026: "são sempre quartas de final,
+	## tem vezes que podem ser menos ou mais"): 3 to 16 at an Open, 6 to 16 at a
+	## Grand Slam, 12 to 16 at the Worlds. A field that is no power of two gets byes.
+	if force_field > 0:
+		return force_field
+	if not event.variable_field:
+		return maxi(2, event.bracket_size if event.bracket_size > 1 else 2)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash("%s/field" % event.id)
+	var low: int = 3 if event.stars <= 2 else (12 if event.stars >= 7 else 6)
+	var high: int = 16
+	return clampi((rng.randi_range(low, high) + rng.randi_range(low, high) + 1) / 2, low, high)
+
+
+static func points_for(overall: int, form: float) -> int:
+	## Ranking points of an athlete of that overall, on the scale of IbjjfRanking.RIVALS
+	## (5 for a 50 up to ~200 for a 90), times how the season went (`form`).
+	return maxi(1, roundi((5.0 + pow(maxf(float(overall) - 50.0, 0.0), 2.0) * 0.12) * form))
+
+
+static func rival_kg(player_kg: float, absolute: bool, rng: RandomNumberGenerator) -> float:
+	## A rival's weight: his division's, near the player's, or any weight at the Absolute.
+	if player_kg <= 0.0:
+		return 0.0
+	if absolute:
+		return clampf(rng.randfn(86.0, 17.0), 58.0, 135.0)
+	return maxf(52.0, player_kg * rng.randf_range(0.94, 1.06))
 
 
 const RIVAL_FATIGUE_MIN: int = 10
@@ -190,8 +241,60 @@ static func _skill_mean(ratings: Dictionary) -> int:
 	return roundi(total / (CafArchetype.SKILL_AREAS.size() * 2))
 
 
+static func seed_positions(size: int) -> PackedInt32Array:
+	## Seed (1 = best) standing in each slot of a bracket of `size` slots: 1 meets
+	## `size`, 2 meets `size - 1`, and the two best only meet in the final.
+	## Example: seed_positions(4) -> [1, 4, 2, 3]
+	var seeds: PackedInt32Array = PackedInt32Array([1])
+	while seeds.size() < size:
+		var doubled: PackedInt32Array = PackedInt32Array()
+		for seed_number: int in seeds:
+			doubled.append(seed_number)
+			doubled.append(seeds.size() * 2 + 1 - seed_number)
+		seeds = doubled
+	return seeds
+
+
+func _seeded_slots() -> PackedInt32Array:
+	## The first round: entrants by ranking points (the player first on a tie) in the
+	## slots of seed_positions; the seeds past the field are byes, so the best seeds
+	## skip the first round (IBJJF gives byes to the top of the ranking).
+	var order: Array[int] = []
+	for index: int in range(entrants.size()):
+		order.append(index)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		if entrants[a].points != entrants[b].points:
+			return entrants[a].points > entrants[b].points
+		return a < b
+	)
+	var size: int = 2
+	while size < entrants.size():
+		size *= 2
+	var slots: PackedInt32Array = PackedInt32Array()
+	for seed_number: int in seed_positions(size):
+		slots.append(order[seed_number - 1] if seed_number <= order.size() else -1)
+	return slots
+
+
+func seed_of(entrant: int) -> int:
+	## 1 = top of the ranking among this bracket's athletes.
+	var better: int = 1
+	for other: int in range(entrants.size()):
+		if other != entrant and (entrants[other].points > entrants[entrant].points or (entrants[other].points == entrants[entrant].points and other < entrant)):
+			better += 1
+	return better
+
+
+func has_bye() -> bool:
+	return byes_taken > 0
+
+
 func current_round() -> PackedInt32Array:
 	return rounds[rounds.size() - 1]
+
+
+func player_slot() -> int:
+	return current_round().find(0)
 
 
 func finished() -> bool:
@@ -201,13 +304,14 @@ func finished() -> bool:
 
 
 func next_opponent() -> Entrant:
-	## Player is always the first slot of the current round (seed 1 path).
 	if bronze_rival >= 0:
 		return entrants[bronze_rival]
 	var alive: PackedInt32Array = current_round()
-	if finished() or alive.size() < 2:
+	var slot: int = player_slot()
+	if finished() or slot < 0:
 		return null
-	return entrants[alive[1]]
+	var other: int = alive[slot ^ 1]
+	return entrants[other] if other >= 0 else null
 
 
 func round_title() -> String:
@@ -234,19 +338,46 @@ func record_player(won: bool, method: String) -> void:
 		var finalists: PackedInt32Array = current_round()
 		rounds.append(PackedInt32Array([_simulate(finalists[0], finalists[1])]))
 		return
-	var alive: PackedInt32Array = current_round()
-	var next: PackedInt32Array = PackedInt32Array()
-	next.append(alive[0] if won else alive[1])
+	bouts_played += 1
+	var opponent: int = current_round()[player_slot() ^ 1]
 	if not won:
-		wear(entrants[alive[1]])
-	for pair: int in range(1, alive.size() / 2):
-		next.append(_simulate(alive[pair * 2], alive[pair * 2 + 1]))
-	if contested_bronze and not won and alive.size() == 4:
-		bronze_rival = alive[2] if next[1] == alive[3] else alive[3]
-	rounds.append(next)
-	player_alive = won
+		wear(entrants[opponent])
+	_play_round(won)
 	if won:
 		stamina_ceiling = maxf(0.4, stamina_ceiling - WEAR_PER_WIN)
+	_advance_byes()
+
+
+func _play_round(player_won: bool) -> void:
+	## Decides the current round: the player's pair by `player_won`, every other pair
+	## by a bye or a simulated bout. Appends the next round.
+	var alive: PackedInt32Array = current_round()
+	var mine: int = player_slot() / 2
+	var next: PackedInt32Array = PackedInt32Array()
+	var other_losers: Array[int] = []
+	for pair: int in range(alive.size() / 2):
+		var a: int = alive[pair * 2]
+		var b: int = alive[pair * 2 + 1]
+		var winner: int = -1
+		if pair == mine:
+			winner = 0 if player_won else (b if a == 0 else a)
+		elif a < 0 or b < 0:
+			winner = maxi(a, b)
+		else:
+			winner = _simulate(a, b)
+			other_losers.append(b if winner == a else a)
+		next.append(winner)
+	if contested_bronze and not player_won and alive.size() == 4 and other_losers.size() == 1:
+		bronze_rival = other_losers[0]
+	rounds.append(next)
+	player_alive = player_won
+
+
+func _advance_byes() -> void:
+	## While the player's next round has no opponent (a bye), he walks through it.
+	while player_alive and bronze_rival < 0 and current_round().size() > 1 and current_round()[player_slot() ^ 1] < 0:
+		byes_taken += 1
+		_play_round(true)
 
 
 func _simulate(a: int, b: int) -> int:
@@ -265,7 +396,8 @@ func _simulate_result(a: int, b: int) -> BoutSim:
 		entrants[a].attributes(), entrants[a].archetype,
 		entrants[b].attributes(), entrants[b].archetype,
 		seed_value, ruleset if BoutRules.named(ruleset).uses_points() else "ibjjf_open",
-		3, PackedFloat32Array([entrants[a].stamina_ceiling, entrants[b].stamina_ceiling])
+		3, PackedFloat32Array([entrants[a].stamina_ceiling, entrants[b].stamina_ceiling]),
+		PackedFloat32Array([entrants[a].weight_kg, entrants[b].weight_kg])
 	)
 
 
@@ -289,7 +421,7 @@ func podium_entrants() -> Dictionary:
 	out[2] = [finalists[0] if champion == finalists[1] else finalists[1]]
 	var bronze: Array[int] = []
 	for entrant: int in semifinals:
-		if not entrant in finalists:
+		if entrant >= 0 and not entrant in finalists:
 			bronze.append(entrant)
 	if bronze.size() == 2 and not ruleset.begins_with("ibjjf"):
 		var first: int = bronze[0]

@@ -245,7 +245,10 @@ func begin_fight_day() -> CareerTournament:
 	if event == null:
 		return null
 	if cup == null or cup.event_id != event.id:
-		cup = CareerTournament.create(event, overall(), str(state.gym()["name"]), athlete_name())
+		cup = CareerTournament.create(
+			event, overall(), str(state.gym()["name"]), athlete_name(),
+			profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
+		)
 		cup.travel = str(state.registrations.get(event.id, "local"))
 		cup.stamina_ceiling = CareerWeek.stamina_ceiling(state, cup.travel)
 	event_id = event.id
@@ -270,6 +273,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 		arena.event_title = BoutRules.named(arena.ruleset).event_title
 	arena.event_art = CareerCalendar.art_path(event)
 	arena.red_name = rival.name
+	arena.weight_kg_b = rival.weight_kg
 	arena.red_country = rival.country
 	arena.blue_gym_id = state.active_gym_id
 	arena.red_gym_id = str(CareerTournament.GYM_IDS.get(rival.gym, ""))

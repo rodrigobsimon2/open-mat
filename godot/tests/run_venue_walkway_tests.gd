@@ -134,6 +134,9 @@ func _intrusions(venue: Node3D, way: VenueWalkway, area: Rect2) -> PackedStringA
 	var hits: PackedStringArray = []
 	for item: Node in venue.find_children("*", "GeometryInstance3D", true, false):
 		var geometry: GeometryInstance3D = item as GeometryInstance3D
+		# The athletes stretching on the mats leave the walking to the player's steering.
+		if venue.find_child("WarmupAthletes", true, false) != null and venue.find_child("WarmupAthletes", true, false).is_ancestor_of(geometry):
+			continue
 		if not geometry.is_visible_in_tree() or geometry.get_meta(WALK_OVER_META, false) or String(geometry.name).ends_with("Beam"):
 			continue
 		for box: AABB in _pieces(geometry):

@@ -49,6 +49,11 @@ class CareerEvent:
 	## IBJJF ranking weight: Open 1, Grand Slam 4, Worlds 7 (0 = no ranking).
 	var stars: int = 0
 	var bracket_size: int = 8
+	## The field is drawn from the event (CareerTournament.field_size), with byes for
+	## the best seeds when it is no power of two; fixed brackets keep bracket_size.
+	var variable_field: bool = false
+	## Open weight: every division fights in one bracket (WeightEdge).
+	var absolute: bool = false
 	var invite_only: bool = false
 	var needs_qualification: bool = false
 	var rules_text: String = ""
@@ -57,6 +62,8 @@ class CareerEvent:
 		return org in PLAYABLE_ORGS
 
 	func division(profile: CafProfile) -> String:
+		if absolute:
+			return "ABSOLUTE"
 		if org == "ADCC":
 			return AdccScoring.division(profile.weight_lbs, ruleset != BoutRules.ADCC_OPEN)
 		return profile.event_weight_class(org)
@@ -69,6 +76,7 @@ static func events_in(year: int, month: int) -> Array[CareerEvent]:
 	var events: Array[CareerEvent] = []
 	if GRAND_SLAMS.has(month):
 		events.append(_grand_slam(year, month))
+		events.append(_absolute(year, month))
 	else:
 		events.append(_ibjjf_open(year, month))
 	events.append(_second_open(year, month))
@@ -129,6 +137,7 @@ static func _ibjjf_open(year: int, month: int) -> CareerEvent:
 	event.week = 1 if month % 2 == 1 else 3
 	event.stars = 1
 	event.fee = 150
+	event.variable_field = true
 	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
 	return event
 
@@ -154,7 +163,22 @@ static func _grand_slam(year: int, month: int) -> CareerEvent:
 	event.stars = 7 if month == 12 else 4
 	event.fee = 200 if month == 12 else 180
 	event.bracket_size = 16 if month == 12 else 8
+	event.variable_field = true
 	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
+	return event
+
+
+static func _absolute(year: int, month: int) -> CareerEvent:
+	## The Grand Slams' open-weight bracket (IBJJF Absolute), third week of the month:
+	## every division in one bracket, so a weight difference decides bouts.
+	var event: CareerEvent = _grand_slam(year, month)
+	event.id = "ibjjfabs_%d_%d" % [year, month]
+	event.name = "%s ABSOLUTE" % str(GRAND_SLAMS[month][0])
+	event.week = 3
+	event.stars = 2
+	event.fee = 100
+	event.absolute = true
+	event.bracket_size = 8
 	return event
 
 
@@ -166,6 +190,7 @@ static func _ufc_open(year: int, month: int) -> CareerEvent:
 	event.ruleset = BoutRules.UFC_OPENS
 	event.stream = "ufc_fight_pass"
 	event.fee = 120
+	event.variable_field = true
 	event.rules_text = "6:00 · POINTS + NEGATIVES · FINAL: SUB ONLY + 4:00 OT"
 	return event
 
@@ -178,6 +203,7 @@ static func _adcc_open(year: int, month: int) -> CareerEvent:
 	event.ruleset = BoutRules.ADCC_OPEN
 	event.stream = "flograppling"
 	event.fee = 95
+	event.variable_field = true
 	event.rules_text = "6:00 (8:00 FINAL) · ONE OVERTIME IF TIED"
 	return event
 

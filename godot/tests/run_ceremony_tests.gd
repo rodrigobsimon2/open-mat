@@ -21,6 +21,7 @@ func _run() -> void:
 	await _test_presence()
 	await _test_submission_ceremony()
 	await _test_decision_and_draw()
+	await _test_title_belt()
 	Engine.time_scale = 1.0
 	print("Godot ceremony tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -311,6 +312,36 @@ func _test_decision_and_draw() -> void:
 				arena.ceremony.loser_clip == PostBoutClips.DECISION_LOSER_CLIP,
 				"the other fighter plays JB100"
 			)
+		Engine.time_scale = 1.0
+		arena.queue_free()
+		await _wait(2)
+
+
+func _test_title_belt() -> void:
+	## Operator 13/12/2026: the UFC BJJ title bout ends with the belt handover.
+	for ruleset: String in ["ufc_bjj_title", "ufc_bjj"]:
+		var arena: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
+		arena.ruleset = ruleset
+		arena.opponent_ai = false
+		root.add_child(arena)
+		await _wait(60)
+		Engine.time_scale = 4.0
+		arena.end_by_decision(1, "unanimous")
+		for _i: int in range(60 * 25):
+			await physics_frame
+			if arena.ceremony.phase == BoutCeremony.Phase.DONE:
+				break
+		var handover: BeltHandover = arena.ceremony.belt_handover
+		if ruleset == "ufc_bjj":
+			_expect(handover == null, "a normal bout hands out no belt")
+		else:
+			_expect(handover != null and handover.stage == BeltHandover.Stage.WALK, "the presenter walks in with the belt")
+			for _i: int in range(60 * 20):
+				await physics_frame
+				if handover.worn():
+					break
+			_expect(handover.worn(), "the belt ends on the champion")
+			_expect(handover.belt.global_position.distance_to(handover.winner.get_pelvis_world_position()) < 1.2, "the belt hangs by the champion")
 		Engine.time_scale = 1.0
 		arena.queue_free()
 		await _wait(2)

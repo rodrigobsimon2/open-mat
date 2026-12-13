@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3vh5i6xnrrx0"
-path="res://.godot/imported/ufc-bjj-champion_model_basecolor.jpg-46a68ec14465d4ca6a451ef46f747e39.ctex"
+uid="uid://dqlaav7iw6sm7"
+path="res://.godot/imported/ufc-bjj-champion_ufc-bjj-champion_metallic-ufc-bjj-champion_roughness.png-e29247842904a1f80c81cd9a5e4e69dc.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "908c54cbc2398eb4835c629cd8a74cfc"
+"md5": "bd9d65dcf55e1cfd22f9556b0f891fc7"
 }
 
 [deps]
 
-source_file="res://assets/venues/tripo/belts/ufc-bjj-champion_model_basecolor.jpg"
-dest_files=["res://.godot/imported/ufc-bjj-champion_model_basecolor.jpg-46a68ec14465d4ca6a451ef46f747e39.ctex"]
+source_file="res://assets/venues/tripo/belts/ufc-bjj-champion_ufc-bjj-champion_metallic-ufc-bjj-champion_roughness.png"
+dest_files=["res://.godot/imported/ufc-bjj-champion_ufc-bjj-champion_metallic-ufc-bjj-champion_roughness.png-e29247842904a1f80c81cd9a5e4e69dc.ctex"]
 
 [params]
 

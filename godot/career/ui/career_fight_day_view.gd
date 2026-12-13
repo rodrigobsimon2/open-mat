@@ -165,7 +165,7 @@ func _ceiling_reasons(cup: CareerTournament) -> PackedStringArray:
 		lines.append("PENALTY: -10% FROM INJURY")
 	if CareerCondition.rusty(state):
 		lines.append(LocalText.message("PENALTY: -5%% FROM RUST (NO SPARRING OR BOUT IN %d WEEKS)") % CareerCondition.RUST_WEEKS)
-	if cup.rounds.size() > 1:
+	if cup.bouts_played > 0:
 		lines.append("WEAR: -5% PER FIGHT ALREADY WON TODAY")
 	return lines
 

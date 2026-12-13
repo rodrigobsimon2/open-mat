@@ -91,3 +91,4 @@ static func _apply_caf_profile(arena: GrapplingArena) -> void:
 		arena.blue_name = profile.display_name()
 	arena.blue_country = profile.country
 	arena.weight_class = profile.weight_class()
+	arena.weight_kg_a = profile.weight_lbs * CafProfile.LBS_TO_KG

@@ -91,13 +91,14 @@ static func run(
 	seed_value: int,
 	ruleset: String = "ibjjf_open",
 	level: int = 3,
-	ceilings: PackedFloat32Array = PackedFloat32Array()
+	ceilings: PackedFloat32Array = PackedFloat32Array(),
+	weights_kg: PackedFloat32Array = PackedFloat32Array()
 ) -> BoutSim:
 	## One whole bout; read winner, method, points and stats afterwards.
 	## `ceilings`: starting stamina ceiling share of each fighter (career
 	## fight day: camp fatigue, travel, wear); empty = both fresh.
 	var sim: BoutSim = BoutSim.new()
-	sim.setup(a, a_archetype, b, b_archetype, seed_value, ruleset, level, ceilings)
+	sim.setup(a, a_archetype, b, b_archetype, seed_value, ruleset, level, ceilings, weights_kg)
 	while not sim.over:
 		sim.step()
 	return sim
@@ -119,9 +120,13 @@ func setup(
 	seed_value: int,
 	ruleset: String = "ibjjf_open",
 	level: int = 3,
-	ceilings: PackedFloat32Array = PackedFloat32Array()
+	ceilings: PackedFloat32Array = PackedFloat32Array(),
+	weights_kg: PackedFloat32Array = PackedFloat32Array()
 ) -> void:
 	rng.seed = seed_value
+	if weights_kg.size() == 2:  # WeightEdge: before the pools are sized
+		WeightEdge.apply(a, weights_kg[0], weights_kg[1])
+		WeightEdge.apply(b, weights_kg[1], weights_kg[0])
 	attrs = [a, b]
 	for index: int in range(2):
 		var brain_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -131,6 +136,8 @@ func setup(
 		var pool: StaminaPool = StaminaPool.new(attrs[index].stamina_capacity())
 		if index < ceilings.size():
 			pool.start_at_ceiling(ceilings[index])
+		if weights_kg.size() == 2:
+			pool.drain_scale = WeightEdge.stamina_scale(weights_kg[index], weights_kg[1 - index])
 		pools.append(pool)
 	rules = BoutRules.named(ruleset)
 	time_left = rules.round_seconds

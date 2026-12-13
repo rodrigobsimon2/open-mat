@@ -25,6 +25,10 @@ const BOTTOM_TRANSITIONS: Dictionary = ROUTES.BOTTOM_TRANSITIONS
 @export var attributes_a: GrapplingAttributes = GrapplingAttributes.new()
 @export var attributes_b: GrapplingAttributes = GrapplingAttributes.new()
 @export var train_submission_defense: bool = false
+## Body weights of the two fighters in kg (WeightEdge); 0 = unknown, no edge.
+@export var weight_kg_a: float = 0.0
+@export var weight_kg_b: float = 0.0
+var _weight_edge_applied: bool = false
 ## Original CPU levels 0..4 (Player.GetSt(324)); 2 is the middle setting.
 @export_range(0, 4) var opponent_level: int = 2
 @export var opponent_ai: bool = true
@@ -185,10 +189,17 @@ func _ready() -> void:
 
 func fill_stamina() -> void:
 	## Fresh two-tier pools; the blue fighter may start below full (career fatigue).
+	## The weight edge moves the ratings once per bout, before the pools are sized.
+	if not _weight_edge_applied:
+		_weight_edge_applied = true
+		WeightEdge.apply(attributes_a, weight_kg_a, weight_kg_b)
+		WeightEdge.apply(attributes_b, weight_kg_b, weight_kg_a)
 	state_machine.stamina_a = StaminaPool.new(attributes_a.stamina_capacity())
 	state_machine.stamina_b = StaminaPool.new(attributes_b.stamina_capacity())
 	state_machine.stamina_a.start_at_ceiling(starting_ceiling)
 	state_machine.stamina_b.start_at_ceiling(opponent_ceiling)
+	state_machine.stamina_a.drain_scale = WeightEdge.stamina_scale(weight_kg_a, weight_kg_b)
+	state_machine.stamina_b.drain_scale = WeightEdge.stamina_scale(weight_kg_b, weight_kg_a)
 
 
 func _setup_camera() -> void:

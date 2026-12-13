@@ -10,6 +10,8 @@ const COACHES: PackedStringArray = ["coach_1", "coach_2", "coach_3", "coach_4", 
 const STANDING_COACHES: PackedStringArray = ["coach_7", "coach_8", "coach_9", "coach_10"]
 ## Press in the technical area: photographers with a camera on a strap, and a camera operator.
 const PRESS: PackedStringArray = ["press_1", "press_2", "press_3", "press_4"]
+## Athletes loosening up in the warm-up area, in the standard uniforms (WarmupArea).
+const WARMUP_ATHLETES: PackedStringArray = ["athlete_1", "athlete_2", "athlete_3"]
 ## Fields of HumanAppearance; race = (African, Asian, Caucasian).
 const TABLE: Dictionary = {
 	"ibjjf": {
@@ -35,6 +37,22 @@ const TABLE: Dictionary = {
 	"ufc-bjj-2": {
 		"outfit": "official", "race": Vector3(0.6, 0.0, 0.4), "skin": "young_african_male",
 		"hair": "buzz", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.8, "weight": 0.5,
+	},
+	"athlete_1": {
+		"race": Vector3(0.0, 0.0, 1.0), "skin": "young_caucasian_male", "hair": "short02", "muscle": 0.85, "weight": 0.4,
+		"clothes": {"standard_uniform": true, "uniform_style": 0},
+	},
+	"athlete_2": {
+		"race": Vector3(0.9, 0.0, 0.1), "skin": "young_african_male", "hair": "buzz", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.9, "weight": 0.5,
+		"clothes": {"standard_uniform": true, "uniform_style": 1},
+	},
+	"athlete_3": {
+		"race": Vector3(0.0, 0.9, 0.1), "skin": "young_asian_male", "hair": "short04", "hair_color": Color(0.03, 0.03, 0.03), "muscle": 0.7, "weight": 0.35,
+		"clothes": {"standard_uniform": true, "uniform_style": 3},
+	},
+	"belt_presenter": {
+		"outfit": "suit", "race": Vector3(0.1, 0.0, 0.9), "skin": "middleage_caucasian_male", "age": 0.6,
+		"hair": "short04", "hair_color": Color(0.1, 0.09, 0.08), "muscle": 0.5, "weight": 0.55,
 	},
 	"coach_1": {
 		"outfit": "shirt", "race": Vector3(0.0, 0.0, 1.0), "skin": "middleage_caucasian_male", "age": 0.68,

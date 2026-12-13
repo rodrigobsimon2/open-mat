@@ -29,6 +29,7 @@ static func build(venue: Node3D, way: VenueWalkway) -> Node3D:
 	TripoVenueModel.place(root, "props/warmup-hydration", table_spot(way), TABLE_SIZE, PI * 0.5)
 	_stanchions(root, area, y, way)
 	_light(root, area, y)
+	_stretchers(root, area, along_x, way)
 	return root
 
 
@@ -149,6 +150,36 @@ static func _light(root: Node3D, area: Rect2, y: float) -> void:
 	fill.omni_range = area.size.length() * 0.75
 	fill.light_energy = 1.2
 	fill.light_color = lamp.light_color
+
+
+## Clip of each warm-up athlete (operator 13/12/2026: Mixamo Arm Stretching and Neck Stretching).
+const STRETCHES: PackedStringArray = ["MX_ARM_STRETCH", "MX_NECK_STRETCH", "MX_ARM_STRETCH"]
+
+
+static func stretch_spots(way: VenueWalkway) -> Array[Vector3]:
+	## Where the warm-up athletes stand: spread along the mats, on the side opposite the benches.
+	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
+	var along_x: bool = area.size.x >= area.size.y
+	var back: float = _back_side(area, along_x, way)
+	var length: float = area.size.x if along_x else area.size.y
+	var depth: float = area.size.y if along_x else area.size.x
+	var y: float = way.floor_y(area.get_center())
+	var spots: Array[Vector3] = []
+	for index: int in range(HumanStaff.WARMUP_ATHLETES.size()):
+		var u: float = (float(index) / (HumanStaff.WARMUP_ATHLETES.size() - 1) - 0.5) * length * 0.55
+		spots.append(_on_floor(area, along_x, u, -back * depth * 0.18, y))
+	return spots
+
+
+static func _stretchers(root: Node3D, area: Rect2, along_x: bool, way: VenueWalkway) -> void:
+	## Three athletes loosening up on the mats, facing the benches' side of the area.
+	var staff: VenueStaff = VenueStaff.create(root)
+	staff.name = "WarmupAthletes"
+	var back: float = _back_side(area, along_x, way)
+	var facing: Vector2 = Vector2(0.0, back) if along_x else Vector2(back, 0.0)
+	var spots: Array[Vector3] = stretch_spots(way)
+	for index: int in range(spots.size()):
+		staff.post(HumanStaff.WARMUP_ATHLETES[index], spots[index], facing, "", STRETCHES[index])
 
 
 static func _on_floor(area: Rect2, along_x: bool, u: float, v: float, y: float) -> Vector3:

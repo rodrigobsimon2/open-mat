@@ -25,6 +25,7 @@ class Post:
 	var at: Vector3
 	var facing: Vector2
 	var prop: String = ""
+	var clip: String = IDLE_CLIP
 
 
 var posts: Array[Post] = []
@@ -38,14 +39,16 @@ static func create(parent: Node3D) -> VenueStaff:
 	return staff
 
 
-func post(person: String, at: Vector3, facing: Vector2, prop: String = "") -> void:
+func post(person: String, at: Vector3, facing: Vector2, prop: String = "", clip: String = IDLE_CLIP) -> void:
 	## One person standing at `at` (feet on that floor), looking along `facing` (x, z),
-	## carrying CARRIED[prop] if given. Example: post("press_1", spot, Vector2(0, -1), "dslr")
+	## carrying CARRIED[prop] if given and playing `clip` (a Mixamo loop).
+	## Example: post("press_1", spot, Vector2(0, -1), "dslr")
 	var entry: Post = Post.new()
 	entry.person = person
 	entry.at = at
 	entry.facing = facing
 	entry.prop = prop
+	entry.clip = clip
 	posts.append(entry)
 	if is_inside_tree():
 		rigs.append(_stand(entry))
@@ -64,7 +67,7 @@ func _stand(entry: Post) -> FighterRig:
 	rig.mode = FighterRig.Mode.WALK
 	HumanAssembler.dress(rig, HumanStaff.named(entry.person))
 	MixamoMotion.install(rig)
-	rig.play_clip(IDLE_CLIP, true, 0.0)
+	rig.play_clip(entry.clip, true, 0.0)
 	rig.anim_player.seek(fmod(rigs.size() * OUT_OF_STEP_SEC, rig.anim_player.current_animation_length), true)
 	rig.advance_pose(0.0)
 	rig.rotation = Vector3(0, atan2(entry.facing.x, entry.facing.y), 0)

@@ -33,6 +33,9 @@ const CLIPS: Dictionary = {
 	"MX_BOW_INFORMAL": ["Quick Informal Bow.fbx", false, false],
 	"MX_SHAKE_HANDS_1": ["Shaking Hands 1.fbx", false, false],
 	"MX_SHAKE_HANDS_2": ["Shaking Hands 2.fbx", false, false],
+	# Athletes loosening up in the warm-up area (operator 13/12/2026: more Mixamo clips).
+	"MX_ARM_STRETCH": ["Arm Stretching.fbx", true, false],
+	"MX_NECK_STRETCH": ["Neck Stretching.fbx", true, false],
 }
 const FPS: float = 30.0
 const SIDES: Dictionary = {"Left": "L", "Right": "R"}

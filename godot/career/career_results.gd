@@ -59,7 +59,7 @@ static func apply_bout(
 	summary.method = method
 	summary.opponent = opponent
 	summary.skill_points = skill_points
-	var same_day: bool = cup.rounds.size() > 1 or cup.bronze_rival >= 0
+	var same_day: bool = cup.bouts_played > 0 or cup.bronze_rival >= 0
 	_purse(state, event, summary)
 	_bonuses(state, summary)
 	summary.hype = _bout_hype(state, summary)

@@ -76,7 +76,7 @@ func _draw_bout(column: int, pair: int, slots: int, area: Rect2) -> void:
 		entries = PackedInt32Array([_entrant_at(column, pair * 2), _entrant_at(column, pair * 2 + 1)])
 	var winner: int = cup.winner_of(column, pair * 2) if slots > 1 else entries[0]
 	for line: int in range(entries.size()):
-		_draw_entry(entries[line], winner, Rect2(box.position + Vector2(0, line * tall * 0.5), Vector2(box.size.x, tall * 0.5)))
+		_draw_entry(entries[line], winner, Rect2(box.position + Vector2(0, line * tall * 0.5), Vector2(box.size.x, tall * 0.5)), column == 0)
 
 
 static func box_height(rows: int, area_height: float) -> float:
@@ -96,9 +96,10 @@ func _entrant_at(column: int, slot: int) -> int:
 	return alive[slot] if slot < alive.size() else -1
 
 
-func _draw_entry(index: int, winner: int, rect: Rect2) -> void:
+func _draw_entry(index: int, winner: int, rect: Rect2, first_round: bool = false) -> void:
 	if index < 0:
-		draw_string(_font, rect.position + Vector2(14.0, _baseline(rect)), LocalText.label("TBD"), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 20.0, NAME_PX, CareerStyle.DIM)
+		# In the first round an empty slot is a bye of a better seed; later it is not decided yet.
+		draw_string(_font, rect.position + Vector2(14.0, _baseline(rect)), LocalText.label("BYE" if first_round else "TBD"), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 20.0, NAME_PX, CareerStyle.DIM)
 		return
 	var entrant: CareerTournament.Entrant = cup.entrants[index]
 	if entrant.is_player:

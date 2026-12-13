@@ -547,6 +547,30 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   foto da janela ainda é uma imagem de `assets/career/backgrounds/`, não um
   retrato do atleta criado, e os anúncios não seguem os contratos do save.
   Conferido só por captura offscreen no Linux, em inglês.
+- **Chaves variáveis e byes** (operador, 13/12/2026: "são sempre quartas de final"). Os
+  eventos abertos (`variable_field`: Opens, Grand Slams, UFC BJJ Opens, ADCC
+  Open) sorteiam o campo por evento (`CareerTournament.field_size`: 3 a 16 num
+  Open, 6 a 16 num Grand Slam, 12 a 16 no Worlds); os fixos mantêm
+  `bracket_size`. A chave tem a potência de dois seguinte, e os melhores
+  cabeças-de-chave pulam a primeira fase (bye), como a IBJJF faz pelo ranking.
+  Os pontos de cada atleta (`Entrant.points`: o jogador por
+  `IbjjfRanking.athlete_points`, os rivais por `points_for(overall)`) ordenam
+  o sorteio no layout padrão (1 contra o último, os dois melhores só na
+  final). `rounds[0]` tem os slots da chave (-1 = bye) e o jogador fica onde o
+  ranking o põe. `bouts_played` conta as lutas dele (um bye não é luta). A
+  `CareerBracketView` escreve BYE nos vazios da primeira coluna. Regressão em
+  `run_bracket_tests.gd`. Regra oficial para campos ímpares não achada: o
+  critério (pontos do ranking) é inferido.
+- **Peso absoluto** (operador, 13/12/2026). `WeightEdge`: a vantagem de peso é
+  `log2(meu/dele)/0,5` limitada a ±1; o mais pesado ganha força, pegada,
+  defesa de queda e jogo por cima, o mais leve explosão, cardio e jogo por
+  baixo, e o pesado paga até +10% de estamina (`StaminaPool.drain_scale`).
+  Vale na luta jogável (`weight_kg_a/b` da arena) e no `BoutSim`
+  (`weights_kg`). O Absolute do Grand Slam (`event.absolute`, semana 3,
+  divisão ABSOLUTE) junta todas as categorias, e os rivais variam de 58 a 135
+  kg; nas demais, o rival fica a ±6% do peso do jogador. Calibração própria
+  (inferência, não está no original): 45 kg de diferença dá vitória nítida
+  ao mais pesado.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos
@@ -799,7 +823,9 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   do outro; as mãos direitas se encontram entre 1,5 e 2,1 s). Depois o
   vencedor espera no Happy Idle e o outro no Idle (`PostBoutClips.settle`),
   de pé. No pódio, os medalhistas esperam no Idle e o campeão passa da
-  comemoração para o Happy Idle. Os clipes do Mixamo fixam o osso `null` no
+  comemoração para o Happy Idle. Três atletas alongam nos tatames de aquecimento (`HumanStaff.WARMUP_ATHLETES`,
+  Arm e Neck Stretching do Mixamo, 13/12/2026; só esses dois clipes vieram na
+  pasta de exemplo). Os clipes do Mixamo fixam o osso `null` no
   repouso, porque nos clipes em dupla ele põe o vermelho a 1 m e virado.
 - **Coaches nas cadeiras** (operador, 09/12/2026: modelos da torcida
   torcendo nas cadeiras de corner "tá estranho"). `CornerCoaches` senta
@@ -861,10 +887,13 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Nos UFC Opens as tendas ainda ficam fora do caminho. Vizinhas a 0,5 m, as
   cadeiras de técnico de dois tatames se cruzam nos cantos. Conferido só por
   captura offscreen no Linux, na IBJJF e nos UFC Opens.
-- **Cinturão do UFC BJJ** (operador, 10/12/2026). Primeira versão gerada no
-  Tripo só por texto (`inputs/belt_models/ufc-bjj-champion.fbx` →
-  `assets/venues/tripo/belts/ufc-bjj-champion.glb`), ainda sem uso no jogo
-  e pouco fiel à foto de referência. A entrega do cinturão no original está
+- **Cinturão do UFC BJJ** (operador, 13/12/2026). Gerado no Tripo a partir da
+  foto de referência (`inputs/belt_models/ufc-bjj-champion.fbx` →
+  `assets/venues/tripo/belts/ufc-bjj-champion.glb`; a versão por texto saiu).
+  `BeltHandover` recria a entrega depois do aperto de mão de uma luta de título
+  (`ufc_bjj_title`, sem empate): um apresentador (`belt_presenter`) anda até o
+  campeão com o cinturão na mão direita e o põe no ombro dele. O tempo é
+  inferido (as cenas `pb` não foram decodificadas). Conferido só por teste. A entrega do cinturão no original está
   em `analysis/motion_assets/belt_ceremony_probe/README.md` (análise
   estática): cenas prontas `DAT/pms/pb/3650…3674`, cinturão `OBJ(1020)` de
   `DAT/object/020.pac` com 10 ossos, escolhidas pela tabela `sys/pmflw`.

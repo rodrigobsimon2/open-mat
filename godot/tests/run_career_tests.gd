@@ -1586,6 +1586,12 @@ static func _tag_text(tag: Control) -> String:
 
 
 func _test_fight_day_flow() -> void:
+	CareerTournament.force_field = 8  # this flow plays quarterfinal, semifinal, final
+	await _fight_day_flow()
+	CareerTournament.force_field = 0
+
+
+func _fight_day_flow() -> void:
 	var session: CareerSession = _session()
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
 	session.register(rio, "budget")

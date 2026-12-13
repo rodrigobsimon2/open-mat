@@ -80,9 +80,14 @@ func is_exhausted() -> bool:
 	return (current_max / base_max) <= exhausted_threshold
 
 
+## Share of every cost this fighter pays (WeightEdge.stamina_scale: the heavier pays more).
+var drain_scale: float = 1.0
+
+
 func apply_drain(cost: float, max_drain_ratio: float = 0.0) -> void:
 	## Drain short-term stamina and erode current_max when max_drain_ratio > 0
 	## (0x82c79db8). Cost beyond what is left comes out of the ceiling.
+	cost *= drain_scale
 	if cost <= 0.0:
 		return
 	var before: float = current

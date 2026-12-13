@@ -35,6 +35,8 @@ var _was_finished: bool = false
 var _separate_seconds: float = 0.0
 ## The handshake that closes the bout (PostBoutHandshake).
 var handshake: PostBoutHandshake
+## The title belt (BeltHandover), after the handshake of a UFC BJJ title bout.
+var belt_handover: BeltHandover
 
 
 static func create(owner_arena: GrapplingArena) -> BoutCeremony:
@@ -73,6 +75,9 @@ func reset() -> void:
 	celebration = ""
 	loser_clip = ""
 	handshake = null
+	if belt_handover != null:
+		belt_handover.queue_free()
+		belt_handover = null
 	_was_finished = false
 	finale.light_off()
 	winner_camera.release()
@@ -142,6 +147,8 @@ func _enter(next: Phase) -> void:
 	elapsed = 0.0
 	if next == Phase.DONE:
 		handshake = PostBoutHandshake.begin(_winner(), _loser(), arena.finish_method == "draw")
+		if arena.finish_method != "draw" and BeltHandover.title_bout(arena.ruleset):
+			belt_handover = BeltHandover.begin(arena, _winner(), _loser())
 
 
 func _winner() -> FighterRig:
