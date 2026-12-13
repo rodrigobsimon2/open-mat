@@ -1,0 +1,13 @@
+#!/bin/sh
+# Pictures of single holds, four views and both sides each, one sheet per state
+# (godot/tools/capture_holds.gd). The studio is plain, so it takes ~1 min to
+# start and ~2 s a picture on software Vulkan.
+# Example: ./tools/capture_holds /tmp/holds SUBMIT_HEELHOOK GROUND_MOUNT
+set -eu
+cd "$(dirname "$0")/.."
+: "${1:?usage: tools/capture_holds <out dir> STATE [STATE ...]}"
+out="$1"
+shift
+mkdir -p "$out"
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json exec xvfb-run -a -s "-screen 0 1280x720x24" \
+	godot --fixed-fps 60 --path godot --resolution 1280x720 -s tools/capture_holds.gd -- "$out" "$@"

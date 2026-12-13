@@ -32,7 +32,7 @@ const RACES: PackedStringArray = ["african", "asian", "caucasian"]
 @export var hair: String = "short02"
 @export var hair_color: Color = Color(0.06, 0.045, 0.035)
 ## Clothes as CafProfile.appearance() gives them: "rashguard" and "trunks"
-## colours, "rashguard_kit" / "trunks_kit" ids, "standard_uniform", "team_logo".
+## colours, "rashguard_kit" / "trunks_kit" ids, "standard_uniform", "uniform_style".
 @export var clothes: Dictionary = {}
 ## Street clothes (HumanOutfits) in place of the fight uniform; "" fights.
 @export var outfit: String = ""

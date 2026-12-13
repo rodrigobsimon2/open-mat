@@ -1,5 +1,5 @@
 /* Hallmark · custom (print texture, not a page) · idea: "each outlet's frame is cut from its own masthead colours; the game supplies picture, headline and name" · vibe: "newsstand covers and sports desks, empty slots"
-   critique: one frame per outlet, three covers and three article pages; nothing written that the game does not write; the only picture is a sponsor's product beside its logo
+   critique: one frame per outlet, three covers and three article pages; nothing written that the game does not write; the only picture is a sponsor logo
    answered: page gates (hero, nav, action, word counts, sloplint page tier) do not apply to a texture the game composes; photo windows are transparent and headline and name bands are left blank on purpose */
 :root {
   --font-display: "Barlow Condensed", sans-serif;
@@ -38,7 +38,6 @@ img { display: block; }
 .cover .masthead img { max-width: 760px; max-height: 200px; width: auto; height: 200px; }
 .cover .name { left: 0; top: 880px; width: 900px; height: 150px; }
 .cover .ad { left: 0; top: 1030px; width: 900px; height: 170px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; padding: 0 60px; }
-.ad .product { height: 150px; width: auto; }
 .ad .brand { max-height: 84px; max-width: 420px; width: auto; height: auto; }
 .ad .local { font-size: 54px; font-weight: 700; color: var(--ad-ink); line-height: 1; }
 
@@ -50,8 +49,6 @@ img { display: block; }
 .page .bar img { height: 78px; width: auto; }
 .page .rule { left: 900px; top: 150px; width: 840px; height: 10px; }
 .page .ad { left: 900px; top: 590px; width: 840px; height: 150px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; padding: 0 36px; }
-.page .ad .product { height: 138px; }
 .page .ad .brand { max-height: 76px; max-width: 360px; }
 .page .ad .local { font-size: 34px; white-space: nowrap; }
-.page .ad .product + .local { margin-left: -40px; }
 .fill { left: 0; top: 0; }

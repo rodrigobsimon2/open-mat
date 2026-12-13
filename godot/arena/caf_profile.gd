@@ -104,6 +104,8 @@ var hair_style: int = 0
 var eyes: String = ""
 ## BODY and FACE sliders (CafShapeRows), slider -> -1..1.
 var shape: Dictionary = {}
+## STANDARD UNIFORM: index of CafStandardUniform.STYLES.
+var uniform_style: int = 0
 var rashguard_hsv: Vector3 = DEFAULT_RASHGUARD_HSV
 ## RASH GUARD KIT (CafRashKits id); "" wears the plain rashguard_hsv colour.
 var rashguard_kit: String = ""
@@ -526,6 +528,7 @@ func appearance() -> Dictionary:
 		"rashguard": gear_color("rashguard"),
 		"trunks": gear_color("trunks"),
 		"standard_uniform": true,
+		"uniform_style": uniform_style,
 		"build": build(),
 		"face": CafShapeRows.face(shape),
 		"age": float(shape.get("age", 0.0)) * CafShapeRows.AGE_REACH,
@@ -619,6 +622,7 @@ func to_dict() -> Dictionary:
 		"hair_style": hair_style,
 		"eyes": eyes,
 		"shape": shape,
+		"uniform_style": uniform_style,
 		"rashguard_hsv": [rashguard_hsv.x, rashguard_hsv.y, rashguard_hsv.z],
 		"rashguard_kit": rashguard_kit,
 		"trunks_hsv": [trunks_hsv.x, trunks_hsv.y, trunks_hsv.z],
@@ -670,6 +674,7 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	if profile.rashguard_hsv.is_equal_approx(LEGACY_RASHGUARD_HSV) and profile.trunks_hsv.is_equal_approx(LEGACY_TRUNKS_HSV):
 		profile.rashguard_hsv = DEFAULT_RASHGUARD_HSV
 		profile.trunks_hsv = DEFAULT_TRUNKS_HSV
+	profile.uniform_style = posmod(int(data.get("uniform_style", 0)), CafStandardUniform.STYLES.size())
 	profile.rashguard_kit = str(data.get("rashguard_kit", ""))
 	profile.trunks_kit = str(data.get("trunks_kit", ""))
 	profile.skill_points = maxi(int(data.get("skill_points", 0)), 0)

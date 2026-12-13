@@ -26,6 +26,12 @@ const REGIONS: Dictionary = {
 }
 
 var bodies: Dictionary[FighterRig, ArrayMesh] = {}
+## Vertices outside the other body but within NEAR_M of its skin are the touching ones:
+## with the crossing they say whether a fit kept the contact or only opened it (every
+## NEAR_STRIDE-th vertex is tested, the count scaled).
+const NEAR_M: float = 0.015
+const NEAR_STRIDE: int = 4
+var _near_shape: SphereShape3D = SphereShape3D.new()
 
 
 func _init() -> void:
@@ -48,7 +54,8 @@ func _run() -> void:
 	if states.is_empty():
 		states = GrapplingArena.STATE_TRANSITIONS.keys()
 	var total: float = 0.0
-	print("state\tinside\tp95_cm\tpairs with most vertices inside (vertices / deepest cm)")
+	_near_shape.radius = NEAR_M
+	print("state\tinside\tp95_cm\tpairs with most vertices inside (vertices / deepest cm)\tnear")
 	for state: String in states:
 		if state == "NEUTRAL":
 			continue
@@ -61,6 +68,8 @@ func _run() -> void:
 
 
 func _measure(arena: GrapplingArena, state: String) -> float:
+	if OS.has_environment("SIDE"):  # SIDE=-1: the mirrored hold, as half the bout plays it
+		arena.turtle_side.side = int(OS.get_environment("SIDE"))
 	arena._enter_idle_state(state)
 	for _frame: int in range(BLEND_FRAMES):
 		await physics_frame
@@ -71,6 +80,7 @@ func _measure(arena: GrapplingArena, state: String) -> float:
 	var posed: Array = [body_points(rigs[0]), body_points(rigs[1])]
 	var found: Dictionary = {}
 	var depths: Array[float] = []
+	var near: int = 0
 	for side: int in 2:
 		var wall: StaticBody3D = solid(rigs[1 - side], posed[1 - side])
 		root.add_child(wall)
@@ -81,6 +91,8 @@ func _measure(arena: GrapplingArena, state: String) -> float:
 		for vertex: int in range((posed[side] as PackedVector3Array).size()):
 			var depth: float = depth_inside(space, posed[side][vertex])
 			if depth <= 0.0:
+				if vertex % NEAR_STRIDE == 0 and touches(space, posed[side][vertex]):
+					near += NEAR_STRIDE
 				continue
 			depths.append(depth)
 			var key: String = "%s.%s em %s.%s" % ["AB"[side], names[vertex], "AB"[1 - side], nearest_region(rigs[1 - side], posed[side][vertex])]
@@ -94,8 +106,17 @@ func _measure(arena: GrapplingArena, state: String) -> float:
 	var worst: PackedStringArray = []
 	for key: String in keys.slice(0, 5):
 		worst.append("%s %d/%.1f" % [key, int(found[key].x), found[key].y * 100.0])
-	print("%s\t%d\t%.1f\t%s" % [state, depths.size(), deep * 100.0, "; ".join(worst)])
+	print("%s\t%d\t%.1f\t%s\t%d" % [state, depths.size(), deep * 100.0, "; ".join(worst), near])
 	return float(depths.size())
+
+
+func touches(space: PhysicsDirectSpaceState3D, point: Vector3) -> bool:
+	## True when the other body's skin lies within NEAR_M of a vertex that is outside it.
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = _near_shape
+	query.transform = Transform3D(Basis(), point)
+	query.collision_mask = BODY_LAYER
+	return not space.intersect_shape(query, 1).is_empty()
 
 
 func body_points(rig: FighterRig) -> PackedVector3Array:

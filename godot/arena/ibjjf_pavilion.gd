@@ -10,8 +10,9 @@ extends RefCounted
 ##   yellow (#FACC15) band, blue safety margin between mats; 1 m tatami tiles;
 ## - origin (0, 0, 0) at the centre of MAT 08 (front row, middle), the mat the
 ##   game plays on; the other nine are background (no logic moves);
-## - props (IbjjfPavilionProps), per-mat prints, monitors, coaches and the main
-##   mat's light rig (IbjjfMatDetails), LED rows on the trusses (5500 K) and the
+## - props (IbjjfPavilionProps), the coaches' technical and media corridor
+##   (IbjjfTechnicalArea), per-mat prints, monitors and the main mat's light rig
+##   (IbjjfMatDetails), LED rows on the trusses (5500 K) and the
 ##   event lighting (IbjjfLighting: dark hall, key spot on the main mat).
 ## The hall is 1 m longer than 60 m (tables 4.5 m on the left, walkway 5.5 m
 ## on the right) so the scoring tables and the barricade walkway both fit.
@@ -50,6 +51,7 @@ static func build(event_title: String = DEFAULT_EVENT_TITLE, event_art: String =
 	_build_walls(root)
 	_build_ceiling(root)
 	IbjjfPavilionProps.build(root)
+	IbjjfTechnicalArea.build(root)
 	IbjjfHallSignage.build(root, event_title, event_art)
 	IbjjfHallDressing.build(root)
 	IbjjfMatDetails.build(root)

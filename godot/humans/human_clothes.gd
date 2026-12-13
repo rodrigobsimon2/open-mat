@@ -46,7 +46,7 @@ static func _cloth(clothes: Dictionary, kit: Texture2D, garment: String, roughne
 	if kit != null:
 		material.albedo_texture = kit
 	elif bool(clothes.get("standard_uniform", false)):
-		material.albedo_texture = CafStandardUniform.garment_texture(clothes.get("team_logo") as Texture2D, fabric, garment == "rashguard")
+		material.albedo_texture = CafStandardUniform.garment_texture(int(clothes.get("uniform_style", 0)))
 	else:
 		material.albedo_color = fabric
 	_add_relief(material, garment)

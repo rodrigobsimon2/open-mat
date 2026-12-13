@@ -113,6 +113,7 @@ var stand_up_button_held: bool = false
 var stand_dist_m: float = 1.00
 var locomotion: StandingLocomotion = StandingLocomotion.new()
 var limb_contact: LimbDepenetration = LimbDepenetration.new()
+var skin_separation: SkinSeparation = SkinSeparation.new()
 var ragdolls: Array[RagdollBodies] = []  # the original's simulated bodies, [a, b]
 var _mat_a: MatContact
 var _mat_b: MatContact
@@ -249,6 +250,7 @@ func _physics_process(delta: float) -> void:
 		opponent.tick(delta)
 	grapple_anchor.position.y -= _mat_display_lift
 	_mat_display_lift = 0.0
+	skin_separation.restore()
 	RagdollBodies.restore_all(ragdolls)
 	limb_contact.restore()
 	fighter_b.advance_pose(delta)
@@ -268,6 +270,7 @@ func _physics_process(delta: float) -> void:
 		RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
 	RagdollBodies.set_twist([fighter_a, fighter_b], true, engaged)
 	if engaged:
+		skin_separation.apply(fighter_a, fighter_b, not is_transitioning)
 		# Collider shape differs from cloth and skin; align the displayed pair
 		# once, without feeding the correction back into the rigid-body target.
 		_mat_display_lift = MatContact.pair_lift(_mat_a, _mat_b)

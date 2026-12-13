@@ -2,8 +2,7 @@
 # Renders the media frames (HTML in this folder) to
 # godot/assets/career/media/layouts/<outlet>.png with the Windows Chrome
 # headless (WSL), keeping the photo windows transparent. CHROME overrides the
-# browser path. Run tools/blender/product_png.py first: the advertisements use
-# godot/assets/career/products/<niche>.png.
+# browser path.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="$here/../../godot/assets/career/media/layouts"

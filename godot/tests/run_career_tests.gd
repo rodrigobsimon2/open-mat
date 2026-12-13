@@ -1620,21 +1620,10 @@ func _test_fight_day_flow() -> void:
 	await process_frame
 	_expect(arena.ruleset == "ibjjf_open" and arena.red_name == session.cup.next_opponent().name, "arena gets the IBJJF ruleset and the opponent")
 	_expect(arena.blue_gym_id == session.state.active_gym_id and not arena.red_gym_id.is_empty(), "the bout receives both athletes' affiliations")
-	var uniform: Dictionary = CafStandardUniform.appearance({}, false, arena.blue_gym_id)
-	var logo: Texture2D = uniform["team_logo"] as Texture2D
-	_expect(logo.resource_path == CareerCatalog.gym_logo(arena.blue_gym_id), "the career uniform uses the active team's badge")
-	var rash: Image = CafStandardUniform.garment_texture(logo, CafStandardUniform.DARK, true).get_image()
-	var shorts: Image = CafStandardUniform.garment_texture(logo, CafStandardUniform.LIGHT, false).get_image()
-	var caf_rash: Image = CafStandardUniform.garment_texture(null, CafStandardUniform.DARK, true).get_image()
-	var caf_shorts: Image = CafStandardUniform.garment_texture(null, CafStandardUniform.LIGHT, false).get_image()
-	var crest: Rect2i = CafStandardUniform.TEAM_BACK
-	_expect(rash.get_region(crest).get_data() != caf_rash.get_region(crest).get_data(), "the team logo is on the back")
-	var chest: Rect2i = CafStandardUniform.OPEN_MAT_CHEST
-	_expect(rash.get_region(chest).get_data() == caf_rash.get_region(chest).get_data(), "the chest badge is independent of the team")
-	var thigh: Rect2i = CafStandardUniform.OPEN_MAT_THIGH
-	_expect(shorts.get_region(thigh).get_data() == caf_shorts.get_region(thigh).get_data(), "the Open Mat badge stays on the opposite leg")
-	var team_thigh: Rect2i = CafStandardUniform.TEAM_THIGH
-	_expect(shorts.get_region(team_thigh).get_data() != caf_shorts.get_region(team_thigh).get_data(), "the team logo is visible on its own leg")
+	var blue_style: int = int(HumanAssembler.look_of(arena.fighter_a).clothes.get("uniform_style", -1))
+	var red_style: int = int(HumanAssembler.look_of(arena.fighter_b).clothes.get("uniform_style", -1))
+	_expect(blue_style >= 0 and red_style >= 0 and blue_style != red_style, "the two fighters wear different standard uniforms (%d, %d)" % [blue_style, red_style])
+	_expect(not HumanAssembler.look_of(arena.fighter_a).clothes.has("team_logo"), "the standard uniform carries no gym logo")
 	_expect(arena.get_node_or_null("CareerBoutExit") != null, "career exit installed")
 	arena.set_physics_process(false)
 	arena.bout.result = {"winner": 0, "kind": "submission", "round": 1}

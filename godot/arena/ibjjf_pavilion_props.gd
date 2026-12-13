@@ -9,7 +9,8 @@ extends RefCounted
 ##   sponsor logos (assets/career/sponsors, the career mode's Tier 2 brands);
 ## - open yellow barricades (1.1 m: rails, posts, bars) along the front and the right side, the
 ##   spectator walkway outside them and grey metal barricades on its edge;
-## - a 3-row bleacher in the front walkway: its seats are named "Assento*" so
+## - the technical and media area right behind the front barricade (IbjjfTechnicalArea)
+##   and, beyond its steel barrier, a 2-row bleacher in the front walkway: its seats are named "Assento*" so
 ##   Crowd seats the original audience there (AGENTS.md). The plan shows
 ##   a standing crowd; seated fans reuse the existing crowd states. A second
 ##   bleacher stands in the right walkway; one official sits at each table.
@@ -38,8 +39,11 @@ const METAL_BARRICADE_Z: float = 10.3
 const METAL_BARRICADE_X: float = 29.8
 const METAL_BARRIER_M: float = 2.0
 const BLEACHER_ROWS: int = 3
+## The front bleacher has one row fewer and stands back: the technical area takes
+## the strip behind the yellow barricade (IbjjfTechnicalArea, 11/12/2026).
+const FRONT_BLEACHER_ROWS: int = 2
 const BLEACHER_SEATS: int = 16
-const BLEACHER_FRONT_Z: float = 7.2
+const BLEACHER_FRONT_Z: float = 8.2
 const BLEACHER_ROW_DEPTH_M: float = 0.85
 const BLEACHER_ROW_RISE_M: float = 0.42
 const SEAT_SPACING_M: float = 1.5
@@ -222,7 +226,7 @@ static func _build_bleacher(root: Node3D) -> void:
 	var seat_surface: StandardMaterial3D = IbjjfPavilion.material(Color("#2e3440"), 0.7)
 	var width: float = SEAT_SPACING_M * BLEACHER_SEATS
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	for row: int in range(BLEACHER_ROWS):
+	for row: int in range(FRONT_BLEACHER_ROWS):
 		var z: float = BLEACHER_FRONT_Z + row * BLEACHER_ROW_DEPTH_M
 		var top: float = floor_y + 0.42 + row * BLEACHER_ROW_RISE_M
 		IbjjfPavilion.box(root, "Arquibancada%d" % row, Vector3(0.0, (top + floor_y) * 0.5 - 0.05, z + 0.05), Vector3(width, top - floor_y - 0.1, BLEACHER_ROW_DEPTH_M), metal)

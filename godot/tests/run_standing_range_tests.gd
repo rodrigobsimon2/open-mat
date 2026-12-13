@@ -15,6 +15,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_measure()
 	_test_meter_geometry()
+	_test_arc_stays_above_the_mat()
 	var packed: PackedScene = load("res://arena/grappling_arena.tscn") as PackedScene
 	_arena = packed.instantiate() as GrapplingArena
 	root.add_child(_arena)
@@ -69,6 +70,18 @@ func _test_meter_geometry() -> void:
 	_expect(RangeArc.OUTER_M - RangeArc.INNER_M < 0.1, "the band is thin")
 	for path: String in ["res://arena/range_bars_hud.gd", "res://arena/range_ring.gd", "res://arena/range_meter_hud.gd"]:
 		_expect(not ResourceLoader.exists(path), "%s is gone" % path.get_file())
+
+
+func _test_arc_stays_above_the_mat() -> void:
+	## The rig's height moves a centimetre with the feet; the band must not follow it
+	## under the mat (operator 11/12/2026: the half-moon came and went).
+	var arc: RangeArc = RangeArc.new()
+	root.add_child(arc)
+	for foot_y: float in [-0.02, -0.013, 0.0, 0.004]:
+		arc.refresh(true, Vector3(1.0, foot_y, 2.0), Vector3(1.0, foot_y, 0.5), {})
+		_expect(is_equal_approx(arc.global_position.y, RangeArc.LIFT_M), "feet at y %.3f: the band stays at %.3f (got %.3f)" % [foot_y, RangeArc.LIFT_M, arc.global_position.y])
+	_expect(RangeArc.LIFT_M > 0.02, "the band clears the mat's bevels")
+	arc.free()
 
 
 func _place(gap_m: float) -> void:

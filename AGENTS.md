@@ -331,6 +331,59 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   dentro do outro: 17.752 → 9.024; mão a 3,7 cm do clipe (antes 5,4). Medição: `godot --headless --fixed-fps 60 --path
   godot -s tools/measure_skin_crossing.gd -- [POSIÇÃO…]` (`SKIN_MARGIN_M=0`
   no ambiente simula o arquivo).
+- **Separação visual** (operador, 11/12/2026: "nos 100kg também tem
+  atravessamentos e nas finalizações"). `SkinSeparation` roda depois do
+  ragdoll e antes do `MatContact`, só no esqueleto desenhado (não realimenta o
+  alvo; `restore()` desfaz antes de amostrar o clipe). Inferência, não está no
+  original. Cápsulas simuladas mais a margem de `HumanColliders`; onde duas
+  afundam mais de 6 mm, o braço ou a perna gira em torno do ombro ou do
+  quadril (a mão ou o pé vão no máximo 12 cm, `MAX_END_M`; metade cada um entre
+  dois membros; nada para dentro do tatame). Se ainda afundam, o par desliza
+  (plano, metade cada, para cima só quem sobe, até 6 cm, em 100%, 50% e 25%) e
+  os membros ganham mais uma passada. A etapa dos membros só fica se baixa o
+  afundamento ao quadrado; o deslize só fica na fração de menor custo, e o custo
+  soma o vão aberto (acima de 1,2 cm) nos pares de partes que se tocavam (operador,
+  11/12/2026: piggyback e toe hold "muito longe, dá pra ver gaps": a perna
+  girava 34° e o pé ia 40 cm; o deslize deixava o cavaleiro flutuando).
+  Os pares do próprio lutador também contam (`OWN_PAIRS`): mãos, mão e antebraço,
+  pé e a outra perna. Mãos coladas e pé contra a outra perna (`LOCK_PAIRS`: kimura,
+  triângulo, RNC) congelam os braços e as pernas envolvidos (não giram para
+  fugir da grade ou do corpo do outro); o afundamento entre eles sai girando só a
+  mão ou o pé em torno do cotovelo ou do joelho (até 14°), e um vão de mais de
+  2 mm entre eles se fecha (operador, 11/12/2026: "na kimura as mãos não estão
+  se encostando, e no triângulo o pé está atravessando o joelho"): triângulo, pé
+  contra a canela de +8,3 e +9,2 cm para +3,0 cm; kimura na guarda, mãos de
+  −2,2 para +0,5 cm (espelhado −0,7). O fim de curso de 12 cm da ponta, e não o
+  congelamento, tirou o total de pele de 2.796 para ~6.200 vértices (9.459 sem a
+  passada) ao equilibrar o toe hold e o piggyback.
+  Segunda rodada (mesma data: "a kimura ainda não fecha mãos no pulso e o triângulo
+  ainda atravessa um pouco o peito do pé"): o braço que a mão presa agarra (o pulso
+  do outro) também congela, senão o outro lutador o tirava da pegada (mão
+  do atacante a 3 cm do antebraço); só os pares de `LOCK_PAIRS` são dobrados (dobrar
+  a mão para fora do próprio antebraço afastava as mãos); eles são resolvidos antes dos
+  demais contatos, com a própria guarda (`_settle_own`), em até 6 passadas, e sem o
+  limite do tatame acima de 12 cm de altura. Pé contra a canela no triângulo: +0,8
+  e +1,9 cm (clipe +8,3 e +9,2); mãos coladas +0,7 a +1,0 cm.
+  `tools/measure_separation_balance.gd` mede o equilíbrio por posição e lado:
+  afundamento antes e depois, pares abertos, o maior vão e o quanto a junta mais
+  móvel andou. Posição parada repete a última avaliação por 3 quadros (custa 2 a
+  7 ms por avaliação, ~2 ms na média). Vértices dentro do outro corpo nas
+  31 posições, `tools/measure_skin_crossing.gd`: 9.459 → 2.534 (lado normal),
+  10.680 → 1.664 (espelhado, `SIDE=-1`); nas 12 finalizações jogáveis
+  `SUBMIT_LINEAR_*`: 4.448 → 3.157. Sem solução ainda: gogoplata (cabeça no pé e na
+  canela, ~400 vértices a 3,5 cm), piggyback choke (~800, antebraço na cabeça a
+  3,7 cm), heel hook (~100, coxa e canela a 2-4 cm) e os estrangulamentos
+  (antebraço na cabeça, 2-3 cm). Tentado e descartado: inclinar a cabeça pelo
+  pescoço (a cápsula da cabeça não é a pele: a guilhotina foi de 26 para 467
+  vértices), engordar as cápsulas em 1 cm pelo tecido (omoplata 24 → 1.246) e
+  mais passadas com giro maior (sem ganho no conjunto). O `sink` do
+  `capture_bout.gd` é a **soma** do afundamento de todos os pares de partes, não
+  uma profundidade (0,29 m eram ~10 pares de 3 cm); a profundidade e o tecido
+  (a pele e o short se cruzam antes das cápsulas) só se veem nas fotos. `SKIN_SEPARATION=0` e
+  `SKIN_SPREAD=0` desligam a passada e o deslize nas ferramentas de medição.
+  Fotos de uma posição: skill `hold-captures` (`./tools/capture_holds`). Uma
+  partida inteira com fotos em poucos minutos: `STUDIO=1 … tools/capture_bout.gd`
+  (`PlainStudio`, sem a arquibancada; com ela, ~50 s por foto).
 - **Apoio no tatame** (operador, 08/12/2026: "parece que estamos
   flutuando"): engajado, o par desce até o segundo lutador tocar, e o corpo
   deitado afunda no máximo 3 cm (`MatContact.pair_lift`, `GIVE_M`); antes o
@@ -489,10 +542,8 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   faixas ficam vazias: o jogo põe a foto por baixo e escreve o nome do atleta
   (capa) ou a manchete e o nome (página). As frações dos slots em
   `MediaLayouts` repetem os números de `layouts.css`. Cada moldura traz o
-  anúncio de um patrocinador: o logo 2D ao lado de um produto genérico do
-  Tripo, um por nicho que não é KIT (`inputs/product_models/<nicho>.fbx` →
-  `tools/blender/tripo_prop_glb.py` → `assets/career/products/<nicho>.glb` →
-  `tools/blender/product_png.py` → `<nicho>.png` com fundo transparente). A
+  anúncio de um patrocinador, só com o logo 2D (operador, 13/12/2026: os produtos
+  genéricos do Tripo saíram, não eram o produto da marca e não serviam para nada). A
   foto da janela ainda é uma imagem de `assets/career/backgrounds/`, não um
   retrato do atleta criado, e os anúncios não seguem os contratos do save.
   Conferido só por captura offscreen no Linux, em inglês.
@@ -505,7 +556,13 @@ BRACKET → LOADING → GrapplingArena → POST-FIGHT → próxima luta ou HUB`.
   floats); altura `(rec[4] >> 26) + 165` cm, escala altura/185; peso
   `((rec[4] >> 18) & 0xFF) + 135` lb.
 - Uniforme padrão: rash guard de manga curta + short 3001 Middle
-  (`CafStandardUniform`); no UFC BJJ os dois vestem o uniforme do evento
+  (`CafStandardUniform`) em quatro tecidos sem logo da Open Mat nem da academia
+  (operador, 13/12/2026): preto e branco, xadrez, onça e zebra, texturas de 2048 px
+  sobre o atlas inteiro do kit, feitas em HTML pela skill Hallmark em
+  `tools/uniform_textures/` e renderizadas pelo Chrome headless do Windows
+  (`render.sh`) para `assets/caf/uniform/`. O lutador criado veste
+  `CafProfile.uniform_style` (padrão: preto e branco) e o adversário o tecido da
+  própria academia, nunca o mesmo. Conferido só por captura offscreen no Linux. No UFC BJJ os dois vestem o uniforme do evento
   (`EventKits`).
 - Save: `user://open_mat/caf_fighter.json` (`CafProfile`).
 - **Base humana única** (operador, 09/12/2026). O operador rejeitou as malhas
@@ -755,9 +812,38 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Sitting Angry) e, no fim, os do vencedor levantam para o Happy Idle.
   Male Sitting Pose e Standing Up ficaram de fora porque são no chão, não
   na cadeira. A escolha pula cadeiras a menos de 1,1 m de uma já ocupada
-  (na IBJJF, os assentos técnicos vizinhos ficam a 0,5 m). Os seis
+  (na IBJJF, os assentos técnicos vizinhos ficavam a 0,5 m, nos cantos dos
+  tatames; desde 11/12/2026 os seis ficam na área técnica, a 1,1 m). Os seis
   coaches são de `HumanStaff` (uma mulher, um negro e um asiático).
   Regressão em `run_corner_coaches_tests.gd`.
+- **Área técnica e mídia da IBJJF** (operador, 11/12/2026: coaches e quem não é
+  torcida saem dos tatames e vão para "uma parte separada para black belts
+  certificados pela IBJJF", atrás da grade amarela, "um corredor feito pra
+  eles", com a mídia e quem tira foto). `IbjjfTechnicalArea`: um corredor de
+  1,65 m, de x −14,6 a 13,3, entre a grade amarela (z 5,8) e uma grade de aço
+  (`GradesTecnica`, as mesmas peças do Tripo da torcida) com tapete escuro e
+  fita amarela, fechado nas duas pontas; duas placas pretas "TECHNICAL AREA ·
+  IBJJF CERTIFIED BLACK BELT COACHES · MEDIA" legíveis dos dois lados. Seis
+  cadeiras `AssentoFixoTecnico_*` de frente para o tatame principal (1,1 m
+  uma da outra) onde `CornerCoaches` senta os seis coaches; quatro faixas-preta
+  em pé junto à grade (`HumanStaff.STANDING_COACHES`, ao lado dos tatames 07
+  e 09) e a mídia (`HumanStaff.PRESS`): três fotógrafos com uma câmera DSLR
+  de teleobjetiva pendurada no peito (Tripo,
+  `inputs/arena_models/photographer-camera.fbx` →
+  `tools/blender/tripo_prop_glb.py --max-faces 20000` →
+  `props/photographer-camera.glb`; `VenueStaff.CARRIED`) e um operador atrás
+  de um tripé de câmera de transmissão, inteiro atrás dos pés da grade amarela
+  (z 6,1; o tripé estava atravessando os trilhos). A câmera de transmissão do tatame
+  principal subiu de z 5,35 para 5,0 pelo mesmo motivo. Não há mais cadeiras de coach nos
+  cantos dos tatames (principal e de fundo). A arquibancada da frente
+  recuou 1 m e perdeu uma fileira (2 × 16 assentos, z 8,2); a grade de aço
+  da torcida segue em z 10,3. O corredor não toca as áreas do
+  `VenueWalkway` (aquecimento começa em x 14,2; pódio, em x −22 a −17).
+  Os coaches dos tatames de fundo não existem mais (não há acesso à grade
+  para a fileira de trás). Fotos do corredor:
+  `godot/tools/capture_hall_views.gd` (com o salão desenhado, ~8 min a
+  primeira foto em Vulkan por software). Regressão em `run_ibjjf_tests.gd`
+  (`_check_technical_area`). Conferido só por captura offscreen no Linux.
 - **Peças do Tripo nas arenas, vendedores e repórter** (operador,
   10/12/2026). Tendas, mesas de venda, bolsas, cadeiras dobráveis, grades de
   aço e monitores de placar são GLBs do Tripo em
@@ -930,6 +1016,8 @@ pacote `<nome>.skill` de uma skill própria.
 
 - `kit-adaptation`: adaptar a arte de uma rash guard ou de um short e vendê-la
   na STORE da carreira.
+- `hold-captures`: fotos de uma posição ou finalização (4 ângulos, os dois
+  lados), medição de atravessamentos e correção (`./tools/capture_holds`).
 - GDScript e cenas usam `godot-gdscript`, `godot-nodes-scenes`,
   `godot-signals-groups` ou `godot-resources` conforme o código tocado.
   Física, clipes, câmera, materiais e som usam `godot-physics`,

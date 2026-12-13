@@ -98,9 +98,12 @@ func _test_profile() -> void:
 	_expect(fresh.gear_color("rashguard").is_equal_approx(CafStandardUniform.DARK), "standard rash guard is black")
 	_expect(fresh.gear_color("trunks").is_equal_approx(CafStandardUniform.DARK), "standard fight shorts are black")
 	_expect(not fresh.appearance().has("team_logo"), "the CAF has no team badge")
-	_expect(CafEditRows.change(fresh, "uniform", 1) and CafEditRows.value(fresh, "uniform") == "WHITE", "GEAR can select the white uniform")
-	_expect(fresh.gear_color("trunks").is_equal_approx(CafStandardUniform.LIGHT), "white preset applies to both garments")
-	_expect(CafEditRows.change(fresh, "uniform", -1) and CafEditRows.value(fresh, "uniform") == "BLACK", "GEAR can return to the black uniform")
+	_expect(CafEditRows.value(fresh, "uniform") == "BLACK AND WHITE", "a new fighter wears the first standard uniform")
+	_expect(CafEditRows.change(fresh, "uniform", 1) and fresh.uniform_style == 1 and CafEditRows.value(fresh, "uniform") == "CHECKERED", "GEAR can select the checkered uniform")
+	_expect(CafEditRows.change(fresh, "uniform", -2) and fresh.uniform_style == CafStandardUniform.STYLES.size() - 1, "the uniforms cycle round")
+	_expect(CafProfile.from_dict(fresh.to_dict()).uniform_style == fresh.uniform_style and CafProfile.from_dict({}).uniform_style == 0, "the uniform is saved, and older saves wear the first")
+	_expect(fresh.appearance()["uniform_style"] == fresh.uniform_style, "the created fighter's appearance carries the uniform")
+	fresh.uniform_style = 0
 	fresh.change_gear("trunks", 0, -10.0)
 	_expect(is_equal_approx(fresh.trunks_hsv.x, 350.0), "hue wraps round the wheel")
 	fresh.change_gear("trunks", 2, 500.0)
@@ -207,11 +210,7 @@ func _test_screen() -> void:
 	_expect(not screen.change_row(1), "a new fighter starts with the standard kit")
 	screen._process(0.016)
 	var rash: StandardMaterial3D = _worn(screen.preview_rig, "HumanRashGuard").material_override as StandardMaterial3D
-	var atlas: Image = rash.albedo_texture.get_image()
-	var fabric: Color = atlas.get_pixel(8, 8)
-	var expected: Color = screen.profile.gear_color("rashguard")
-	_expect(Vector3(fabric.r, fabric.g, fabric.b).distance_to(Vector3(expected.r, expected.g, expected.b)) < 0.008, "the preview wears the selected rash guard colour")
-	_expect(atlas.get_pixelv(CafStandardUniform.OPEN_MAT_CHEST.get_center()) != fabric, "and the chest badge")
+	_expect(rash.albedo_texture == CafStandardUniform.garment_texture(screen.profile.uniform_style), "the preview wears the selected standard uniform")
 	_expect(_short_sleeves(screen.preview_rig), "the default rash guard exposes the forearms")
 	# Kits come from the career STORE (CareerStore.wear): put one on the profile.
 	screen.profile.rashguard_kit = CafRashKits.ids()[0]

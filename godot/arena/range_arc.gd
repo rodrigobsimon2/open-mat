@@ -8,7 +8,7 @@ extends Node3D
 ## 03/12-04/12/2026: the operator rejected the RANGE panel, then the bars with
 ## glyphs under the opponent ("deixe barrinhas ou uma meia lua embaixo do
 ## personagem"), with the NBA 2K foot ring as reference.
-## Example: arc.refresh(true, blue_feet, red_feet, arena.routes_for("NEUTRAL"))
+## Example: arc.refresh(true, blue_feet, red_feet, arena.routes_for("NEUTRAL"))  # only x, z matter
 
 const SLOTS: PackedStringArray = ["minor", "takedown", "sub_alt"]
 const INNER_M: float = 0.46
@@ -17,7 +17,12 @@ const OUTER_M: float = 0.53
 const HALF_ANGLE: float = 1.25
 const GAP_ANGLE: float = 0.10
 const STEPS: int = 10
-const LIFT_M: float = 0.012
+## Height of the band above the mat top (world y = 0). It followed the rig, whose y
+## swings from -1.3 cm to +0.3 cm with the feet (MatContact), so the 1.2 cm band sank
+## under the mat now and then and the half-moon came and went (operator 11/12/2026:
+## "tem vezes que ela aparece e tem vezes que não"). 2.5 cm clears the mat's bevels
+## and prints in every venue.
+const LIFT_M: float = 0.025
 const GOOD: Color = Color(0.36, 0.92, 0.50, 0.90)
 const EDGE: Color = Color(1.0, 0.78, 0.30, 0.40)
 const OFF: Color = Color(0.95, 0.12, 0.17, 0.55)
@@ -79,12 +84,13 @@ static func sector_mesh(from: float, to: float) -> ArrayMesh:
 
 
 func refresh(standing: bool, player: Vector3, opponent: Vector3, routes: Dictionary) -> void:
-	## Feet positions on the mat; hidden unless both stand apart.
+	## Feet positions on the mat (their y is ignored: the band lies at LIFT_M); hidden
+	## unless both stand apart.
 	visible = standing
 	if not standing:
 		return
 	var toward: Vector3 = Vector3(opponent.x - player.x, 0.0, opponent.z - player.z)
-	global_position = Vector3(player.x, player.y + LIFT_M, player.z)
+	global_position = Vector3(player.x, LIFT_M, player.z)
 	global_rotation = Vector3(0.0, atan2(toward.x, toward.z), 0.0)
 	for index: int in range(SLOTS.size()):
 		var slot: String = SLOTS[index]

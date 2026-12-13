@@ -10,6 +10,7 @@ extends SceneTree
 ##   VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a godot
 ##     --fixed-fps 60 --path godot --resolution 1280x720 -s tools/capture_bout.gd
 ##     -- <out_dir> [ruleset] [seed] [max_shots]
+## STUDIO=1 in the environment draws on a plain mat (PlainStudio), ~25x faster.
 
 const THINK_FRAMES: Vector2i = Vector2i(40, 110)
 ## Physics frames after a change of position or the start of a move.
@@ -58,6 +59,8 @@ static func _fighter() -> CafProfile:
 func _run() -> void:
 	await process_frame
 	arena.get_node("RenderBudget").process_mode = Node.PROCESS_MODE_DISABLED
+	if OS.has_environment("STUDIO"):  # a shot in ~2 s instead of ~50 s: no venue, no HUD
+		PlainStudio.install(root, arena)
 	root.scaling_3d_scale = 0.75
 	_blue = OpponentBrain.new(2, _rng)
 	RenderingServer.render_loop_enabled = false

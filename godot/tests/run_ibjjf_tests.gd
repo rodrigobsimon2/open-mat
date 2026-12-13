@@ -223,11 +223,12 @@ func _test_arena_bout() -> void:
 	_expect(arena.get_node_or_null("BowlArena") == null and arena.scoreboard == null, "no bowl, no UFC graphic")
 	_expect(arena.get_node_or_null("Corners") == null, "no corner teams on the IBJJF mat")
 	var hall: Node = arena.get_node("IbjjfPavilion")
-	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 48 + 30 + 5 + 10, "two bleachers, team observers, officials and coaches")
+	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 32 + 30 + 5 + 6, "two bleachers (the front one a row short), officials and the six technical-area coaches")
 	var vendors: VenueStaff = hall.find_child("TentVendors", true, false) as VenueStaff
 	_expect(vendors != null and vendors.get_child_count() == IbjjfPavilionProps.TENT_XS.size(), "a seller stands in every vendor tent (operator 10/12/2026)")
 	_expect(hall.find_child("VendorTables", true, false) != null and hall.find_child("TendaTetos", true, false) != null, "each tent is a Tripo canopy over a sales table")
-	_expect(hall.find_children("AssentoFixoMesa*", "MeshInstance3D", true, false).size() == 5 and hall.find_children("AssentoFixoTecnico*", "MeshInstance3D", true, false).size() == 10, "5 officials + coaches on the 5 bout mats")
+	_expect(hall.find_children("AssentoFixoMesa*", "MeshInstance3D", true, false).size() == 5 and hall.find_children("AssentoFixoTecnico*", "MeshInstance3D", true, false).size() == 6, "5 officials; the six coaches sit in the technical area, not on the mats")
+	_check_technical_area(hall)
 	await _check_hall_details(arena, hall)
 	_expect(is_equal_approx(OctagonBoundary.apothem_m, IbjjfAreaExit.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M), "hard limit past the yellow band")
 	_check_square_area()
@@ -492,3 +493,25 @@ func _check_signage(hall: Node) -> void:
 	var right: Vector2 = IbjjfMatDetails.print_offset(1.0, size)
 	_expect(left.x < -2.5 and right.x > 2.5 and left.y > 2.5 and is_equal_approx(left.y, right.y), "Zebra prints in the two front corners")
 	_expect(absf(right.x) + size.x * 0.5 < IbjjfPavilion.COMBAT_HALF_M and size.y <= IbjjfMatDetails.LOGO_BOX_M.y + 0.001, "prints small and inside the combat area")
+
+
+func _check_technical_area(hall: Node) -> void:
+	## Coaches and press stand in a corridor behind the yellow barricade (operator
+	## 11/12/2026), the public bleacher beyond its steel barrier.
+	var area: Rect2 = IbjjfTechnicalArea.area()
+	_expect(area.position.y > IbjjfPavilionProps.FRONT_BARRICADE_Z and area.end.y < IbjjfTechnicalArea.BARRIER_Z, "the corridor lies between the yellow barricade and its steel barrier")
+	for seat: Node in hall.find_children("AssentoFixoTecnico*", "MeshInstance3D", true, false):
+		var at: Vector3 = (seat as Node3D).global_position
+		_expect(area.has_point(Vector2(at.x, at.z)), "%s is in the technical area (%s)" % [seat.name, at])
+		_expect(seat.get_meta("face") == Vector2(at.x, 0.0), "%s faces the mat" % seat.name)
+	for seat: Node in hall.find_children("Assento?_*", "MeshInstance3D", true, false):
+		_expect((seat as Node3D).global_position.z > IbjjfTechnicalArea.BARRIER_Z + 0.3, "%s stays behind the steel barrier" % seat.name)
+	var staff: VenueStaff = hall.find_child("PessoalTecnico", true, false) as VenueStaff
+	_expect(staff != null and staff.posts.size() == IbjjfTechnicalArea.POSTS.size() + 1, "black belts, photographers and the camera operator stand there")
+	for post: VenueStaff.Post in staff.posts:
+		_expect(area.has_point(Vector2(post.at.x, post.at.z)), "%s stands in the corridor" % post.person)
+	_expect(hall.find_child("GradesTecnica", true, false) != null, "the corridor is closed by a Tripo steel barrier")
+	var cameras: int = 0
+	for post: VenueStaff.Post in staff.posts:
+		cameras += 1 if post.prop == "dslr" else 0
+	_expect(cameras >= 2, "photographers carry a camera (%d)" % cameras)

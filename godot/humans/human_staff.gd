@@ -6,6 +6,10 @@ extends RefCounted
 
 const IBJJF_OFFICIALS: PackedStringArray = ["ibjjf", "ibjjf-2", "ibjjf-3"]
 const COACHES: PackedStringArray = ["coach_1", "coach_2", "coach_3", "coach_4", "coach_5", "coach_6"]
+## Black belts standing in the IBJJF technical area beside the seated six (IbjjfTechnicalArea).
+const STANDING_COACHES: PackedStringArray = ["coach_7", "coach_8", "coach_9", "coach_10"]
+## Press in the technical area: photographers with a camera on a strap, and a camera operator.
+const PRESS: PackedStringArray = ["press_1", "press_2", "press_3", "press_4"]
 ## Fields of HumanAppearance; race = (African, Asian, Caucasian).
 const TABLE: Dictionary = {
 	"ibjjf": {
@@ -55,6 +59,38 @@ const TABLE: Dictionary = {
 	"coach_6": {
 		"outfit": "white_tee", "race": Vector3(0.4, 0.1, 0.5), "skin": "young_caucasian_male",
 		"hair": "buzz", "hair_color": Color(0.05, 0.04, 0.03), "muscle": 0.85, "weight": 0.6, "skin_tint": Color(0.8, 0.74, 0.7),
+	},
+	"coach_7": {
+		"outfit": "official", "race": Vector3(0.7, 0.0, 0.3), "skin": "middleage_african_male", "age": 0.66,
+		"hair": "buzz", "hair_color": Color(0.3, 0.3, 0.3), "muscle": 0.75, "weight": 0.7,
+	},
+	"coach_8": {
+		"outfit": "striped", "race": Vector3(0.0, 0.0, 1.0), "skin": "middleage_beard_male", "age": 0.7,
+		"hair": "short01", "hair_color": Color(0.5, 0.45, 0.4), "muscle": 0.6, "weight": 0.8,
+	},
+	"coach_9": {
+		"outfit": "white_tee", "race": Vector3(0.1, 0.0, 0.9), "skin": "young_caucasian_male", "age": 0.4,
+		"hair": "short04", "hair_color": Color(0.1, 0.08, 0.06), "muscle": 0.9, "weight": 0.55,
+	},
+	"coach_10": {
+		"sex": "female", "outfit": "woman_tee", "race": Vector3(0.3, 0.0, 0.7), "skin": "young_caucasian_female",
+		"hair": "ponytail01", "hair_color": Color(0.25, 0.16, 0.1), "muscle": 0.7, "weight": 0.4,
+	},
+	"press_1": {
+		"outfit": "official", "race": Vector3(0.0, 0.1, 0.9), "skin": "young_caucasian_male", "age": 0.45,
+		"hair": "short02", "hair_color": Color(0.08, 0.06, 0.05), "muscle": 0.5, "weight": 0.55,
+	},
+	"press_2": {
+		"sex": "female", "outfit": "woman_tee", "race": Vector3(0.0, 0.8, 0.2), "skin": "young_caucasian_female",
+		"hair": "ponytail01", "hair_color": Color(0.03, 0.03, 0.03), "muscle": 0.4, "weight": 0.4,
+	},
+	"press_3": {
+		"outfit": "official", "race": Vector3(0.8, 0.0, 0.2), "skin": "young_african_male",
+		"hair": "buzz", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.55, "weight": 0.5,
+	},
+	"press_4": {
+		"outfit": "jacket", "race": Vector3(0.0, 0.0, 1.0), "skin": "middleage_caucasian_male", "age": 0.55,
+		"hair": "short02", "hair_color": Color(0.2, 0.17, 0.14), "muscle": 0.45, "weight": 0.6,
 	},
 }
 

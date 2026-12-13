@@ -1,0 +1,14 @@
+/* hallmark: standard uniform textures, drawn as pages and shot to 2048 px */
+/* critique: one fabric per uniform; no logo, no text; the pattern runs over the whole atlas so every island of the garment gets cloth, seams need no matching */
+:root {
+  --ink-black: #0e0e0f;
+  --ink-chalk: #f1efe9;
+  --ink-charcoal: #232325;
+  --cat-coat: #c98f3e;
+  --cat-shade: #9c6a2a;
+  --cat-ring: #20150b;
+  --zebra-coat: #f4f2ec;
+  --zebra-stripe: #0b0b0c;
+}
+html, body { margin: 0; padding: 0; width: 2048px; height: 2048px; overflow-x: clip; background: var(--ink-black); }
+canvas { display: block; width: 2048px; height: 2048px; }

@@ -54,7 +54,7 @@ func show_view(view_name: String) -> void:
 func refresh(profile: CafProfile, row: String) -> void:
 	shape_view.show_group(profile, row)
 	for key: String in swatches:
-		(swatches[key] as ColorRect).color = profile.gear_color(key)
+		(swatches[key] as ColorRect).color = UiTokens.PAPER_3
 	var kits: Dictionary = {
 		"rashguard": [CafRashKits.catalog, profile.rashguard_kit, "RASH GUARD KIT"],
 		"trunks": [CafTrunksKits.catalog, profile.trunks_kit, "TRUNKS KIT"],
@@ -63,7 +63,7 @@ func refresh(profile: CafProfile, row: String) -> void:
 		var catalog: CafKitCatalog = kits[key][0]
 		var id: String = kits[key][1]
 		var kit: bool = catalog.exists(id)
-		(kit_labels[key] as Label).text = catalog.display_name(id) if kit else ""
+		(kit_labels[key] as Label).text = catalog.display_name(id) if kit else LocalText.label(CafStandardUniform.NAMES[profile.uniform_style])
 		(titles[key] as Label).text = LocalText.label(CafEditRows.label(key + "_kit"))
 		if kit:
 			(swatches[key] as ColorRect).color = UiTokens.PAPER_3

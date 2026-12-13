@@ -12,12 +12,19 @@ extends Node3D
 const IDLE_CLIP: String = "MX_IDLE"
 ## Seconds between one person's idle and the next, so they do not sway as one.
 const OUT_OF_STEP_SEC: float = 1.3
+## What a person can carry: Tripo asset, fitted size (m), where it hangs on the rig
+## (feet origin, +Z in front of the chest), tilt about X and the turn that puts
+## the model's front on +Z. The camera hangs on its strap at the sternum.
+const CARRIED: Dictionary = {
+	"dslr": {"asset": "props/photographer-camera", "size": Vector3(0.21, 0.245, 0.4), "at": Vector3(0.0, 1.0, 0.27), "tilt": 0.12, "heading": 0.0},
+}
 
 
 class Post:
 	var person: String
 	var at: Vector3
 	var facing: Vector2
+	var prop: String = ""
 
 
 var posts: Array[Post] = []
@@ -31,12 +38,14 @@ static func create(parent: Node3D) -> VenueStaff:
 	return staff
 
 
-func post(person: String, at: Vector3, facing: Vector2) -> void:
-	## One person standing at `at` (feet on that floor), looking along `facing` (x, z).
+func post(person: String, at: Vector3, facing: Vector2, prop: String = "") -> void:
+	## One person standing at `at` (feet on that floor), looking along `facing` (x, z),
+	## carrying CARRIED[prop] if given. Example: post("press_1", spot, Vector2(0, -1), "dslr")
 	var entry: Post = Post.new()
 	entry.person = person
 	entry.at = at
 	entry.facing = facing
+	entry.prop = prop
 	posts.append(entry)
 	if is_inside_tree():
 		rigs.append(_stand(entry))
@@ -60,11 +69,19 @@ func _stand(entry: Post) -> FighterRig:
 	rig.advance_pose(0.0)
 	rig.rotation = Vector3(0, atan2(entry.facing.x, entry.facing.y), 0)
 	rig.position = entry.at
+	if not entry.prop.is_empty():
+		_carry(rig, entry.prop)
 	# MatContact measures against world height 0.
 	var floor_y: float = rig.global_position.y
 	rig.global_position.y = 0.0
 	rig.global_position.y = floor_y + MatContact.new(rig).lift()
 	return rig
+
+
+func _carry(rig: FighterRig, kind: String) -> void:
+	var row: Dictionary = CARRIED[kind]
+	var basis: Basis = Basis(Vector3.RIGHT, float(row["tilt"]))
+	TripoVenueModel.place(rig, str(row["asset"]), Transform3D(basis, row["at"]), row["size"], float(row["heading"]))
 
 
 func _physics_process(delta: float) -> void:

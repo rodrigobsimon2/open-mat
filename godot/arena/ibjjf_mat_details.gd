@@ -6,8 +6,8 @@ extends RefCounted
 ## - the Zebra mark printed small in white in the two front corners of the
 ##   combat area, and the mat number on the front margin;
 ## - a scoreboard monitor on a pole at a back corner, facing the mat;
-## - two coach chairs at the front corners of the mats with a bout on
-##   (seats "AssentoFixo*": Crowd always fills them, facing their mat);
+## - (no coach chairs here since 11/12/2026: the coaches sit in the technical area
+##   behind the yellow barricade, IbjjfTechnicalArea);
 ## - over the main mat (MAT 08) a square light truss with spot fixtures,
 ##   and a broadcast camera on a tripod at its front-left corner.
 ## Repeated pieces are MultiMeshes; nothing here casts shadows.
@@ -22,6 +22,7 @@ const MAT_NAMES: Array = [
 ]
 const CORNER_M: float = IbjjfPavilion.PLAY_HALF_M + 0.25
 const MONITOR_HEIGHT_M: float = 1.7
+const CAMERA_Z: float = 5.0
 ## The stand's footprint (width, height, depth) and its screen's centre.
 const MONITOR_SIZE: Vector3 = Vector3(1.15, 1.12, 0.37)
 const SCREEN_CENTER: Vector3 = Vector3(0.0, 0.75, 0.09)
@@ -33,7 +34,6 @@ static func build(root: Node3D) -> void:
 	_build_prints(root)
 	_build_labels(root)
 	_build_monitors(root)
-	_build_coach_chairs(root)
 	_build_light_rig(root)
 	_build_broadcast_camera(root)
 
@@ -135,37 +135,6 @@ static func _scoreboard_material() -> StandardMaterial3D:
 	return surface
 
 
-static func _build_coach_chairs(root: Node3D) -> void:
-	## Tripo folding chairs; the seat node is where CornerCoaches sits a coach.
-	var seat_surface: StandardMaterial3D = IbjjfPavilion.material(Color("#2c3038"), 0.7)
-	var mats: Array[Vector2] = coach_mats()
-	for mat: int in range(mats.size()):
-		var center: Vector2 = mats[mat]
-		var chairs: Array[Transform3D] = []
-		for side: float in [-1.0, 1.0]:
-			var spot: Vector3 = Vector3(
-				center.x + side * CORNER_M, IbjjfPavilion.MAT_TOP_Y, center.y + CORNER_M
-			)
-			var seat: MeshInstance3D = IbjjfPavilion.box(
-				root,
-				"AssentoFixoTecnico_%d_%d" % [mat, int(side)],
-				spot + Vector3(0.0, FoldingChairs.SEAT_Y, 0.0),
-				FoldingChairs.SEAT_SIZE,
-				seat_surface
-			)
-			seat.set_meta("face", center)
-			var toward: Vector2 = center - Vector2(spot.x, spot.z)
-			chairs.append(Transform3D(Basis(Vector3.UP, atan2(toward.x, toward.y)), spot))
-		FoldingChairs.build(root, "TecnicoCadeiras%d" % mat, chairs, Vector2(0, 1))
-
-
-static func coach_mats() -> Array[Vector2]:
-	## The main mat and the ones with a simulated bout (IbjjfBackgroundBouts).
-	var mats: Array[Vector2] = [Vector2.ZERO]
-	mats.append_array(IbjjfBackgroundBouts.MAT_CENTERS)
-	return mats
-
-
 static func _build_light_rig(root: Node3D) -> void:
 	## Square truss over MAT 08 with eight spot fixtures pointed at the mat.
 	var steel: StandardMaterial3D = IbjjfPavilion.material(Color("#9aa0a8"), 0.4)  # aluminium truss
@@ -210,6 +179,8 @@ static func _build_light_rig(root: Node3D) -> void:
 
 
 static func _build_broadcast_camera(root: Node3D) -> void:
-	var at: Vector3 = Vector3(-CORNER_M - 0.6, IbjjfPavilion.MAT_TOP_Y, CORNER_M + 0.6)
+	## Its footprint (0.86 m deep) ends 0.1 m short of the front barricade's feet
+	## (z 5.5-6.1): at z 5.35 the tripod crossed the yellow rails (operator 11/12/2026).
+	var at: Vector3 = Vector3(-CORNER_M - 0.6, IbjjfPavilion.MAT_TOP_Y, CAMERA_Z)
 	var facing: Basis = Basis(Vector3.UP, atan2(-at.x, -at.z))
 	TripoVenueModel.place(root, "props/broadcast-tripod-camera", Transform3D(facing, at), Vector3(0.82, 1.65, 0.86), -PI / 2.0)

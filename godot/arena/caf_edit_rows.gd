@@ -104,11 +104,7 @@ static func value(profile: CafProfile, row: String) -> String:
 		return str(roundi(hsv[int(row.get_slice(":", 1))]))
 	match row:
 		"uniform":
-			if profile.rashguard_hsv == CafProfile.WHITE_UNIFORM_HSV and profile.trunks_hsv == CafProfile.WHITE_UNIFORM_HSV:
-				return "WHITE"
-			if profile.rashguard_hsv == CafProfile.DEFAULT_RASHGUARD_HSV and profile.trunks_hsv == CafProfile.DEFAULT_TRUNKS_HSV:
-				return "BLACK"
-			return "CUSTOM"
+			return CafStandardUniform.NAMES[profile.uniform_style]
 		"first_name":
 			return profile.first_name
 		"last_name":
@@ -156,9 +152,7 @@ static func change(profile: CafProfile, row: String, step: int) -> bool:
 		return true
 	match row:
 		"uniform":
-			var color: Vector3 = CafProfile.DEFAULT_RASHGUARD_HSV if value(profile, row) == "WHITE" else CafProfile.WHITE_UNIFORM_HSV
-			profile.rashguard_hsv = color
-			profile.trunks_hsv = color
+			profile.uniform_style = posmod(profile.uniform_style + step, CafStandardUniform.STYLES.size())
 		"country":
 			var index: int = CafProfile.COUNTRIES.find(profile.country)
 			profile.country = CafProfile.COUNTRIES[posmod(index + step, CafProfile.COUNTRIES.size())]

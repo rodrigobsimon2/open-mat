@@ -60,14 +60,17 @@ static func dress_like_blue(arena: GrapplingArena, rig: FighterRig) -> void:
 	rig.setup(BLUE_COLOR, character, bout_appearance(arena, base, false, arena.blue_gym_id))
 
 
+static func _uniform_style(arena: GrapplingArena, red: bool, gym_id: String) -> int:
+	## The created fighter wears the chosen standard uniform; the opponent, the one of
+	## their gym, never the same.
+	var blue: int = arena.caf_profile.uniform_style if arena.caf_profile != null else 0
+	return CafStandardUniform.red_style(blue, gym_id) if red else blue
+
+
 static func bout_appearance(
 	arena: GrapplingArena, base: Dictionary, red: bool, gym_id: String
 ) -> Dictionary:
-	var light: bool = (
-		red
-		and (arena.caf_profile == null or arena.caf_profile.gear_color("rashguard").v < 0.6)
-	)
-	var out: Dictionary = CafStandardUniform.appearance(base, light, gym_id)
+	var out: Dictionary = CafStandardUniform.appearance(base, _uniform_style(arena, red, gym_id))
 	return EventKits.dress(out, arena.ruleset, red) if arena.event_uniform else out
 
 
