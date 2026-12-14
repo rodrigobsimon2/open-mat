@@ -34,6 +34,9 @@ __pycache__/
 /tools/clip_match/target/
 /tools/ui_bridge/target/
 /tools/test_select/target/
+/native/openmat_face/target/
+/processor/models/
+/.venv-face/
 analysis/motion_assets/xenia_runtime/**/*.bin*
 
 # ufc_reader captures (~25 MB per minute); layout.json stays tracked.

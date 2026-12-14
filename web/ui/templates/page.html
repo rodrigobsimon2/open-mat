@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f191f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Vincule seu celular ao Open Mat e capture seu rosto para o lutador.">
+<title>{{.Title}} | Open Mat</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-flow="{{.Flow}}" data-supabase-url="{{.SupabaseURL}}" data-key="{{.Key}}">
+<header class="bar">
+<span class="brand">Open Mat</span>
+<span class="stage" id="stage">{{.Title}}</span>
+</header>
+<main id="screen">
+<noscript><h1>Ative o JavaScript</h1><p>A câmera e o envio das fotos dependem dele. Abra este link no Safari ou no Chrome com o JavaScript ligado.</p></noscript>
+</main>
+<p id="announce" class="sr-only" aria-live="polite"></p>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

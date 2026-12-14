@@ -56,7 +56,7 @@ static func _wear_uniform(rig: FighterRig, look: HumanAppearance, weights: Dicti
 	var short_sleeves: bool = HumanClothes.short_sleeves(look.clothes)
 	var shown: PackedStringArray = FIGHTER_SKIN + PackedStringArray(["sleeves", "wrists"]) if short_sleeves else FIGHTER_SKIN
 	return [
-		_wear(rig, BODY_NODE, "body", shown, weights, HumanMaterials.skin(look)),
+		_wear(rig, BODY_NODE, "body", shown, weights, HumanMaterials.skin(look), look.residual_file),
 		_wear(rig, LYCRA_NODE, "body", ["shorts"], weights, CompressionShorts.lycra()),
 		_wear(rig, "HumanRashGuard", "rash_short" if short_sleeves else "rash_long", [], weights, HumanClothes.rash_guard(look.clothes)),
 		_wear(rig, "HumanShorts", "shorts", [], weights, HumanClothes.shorts(look.clothes)),
@@ -66,7 +66,7 @@ static func _wear_uniform(rig: FighterRig, look: HumanAppearance, weights: Dicti
 static func _wear_outfit(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
 	var parts: PackedStringArray = HumanOutfits.parts(look.outfit)
 	return [
-		_wear(rig, BODY_NODE, "body", HumanOutfits.shown(look.outfit), weights, HumanMaterials.skin(look)),
+		_wear(rig, BODY_NODE, "body", HumanOutfits.shown(look.outfit), weights, HumanMaterials.skin(look), look.residual_file),
 		_wear(rig, "HumanOutfit", parts[0], [], weights, HumanOutfits.cloth(look.outfit)),
 		_wear(rig, "HumanShoes", parts[1], [], weights, HumanOutfits.shoes(look.outfit)),
 	]
@@ -95,8 +95,12 @@ static func reshape(rig: FighterRig, muscle: float, weight: float) -> bool:
 	for node: Node in rig.skeleton.get_children():
 		if node.has_meta(PART_META):
 			var source: Array = node.get_meta(PART_META)
-			(node as MeshInstance3D).mesh = mixed_mesh(source[0], source[1], weights)
+			(node as MeshInstance3D).mesh = mixed_mesh(source[0], source[1], weights, _residual_of(source[0], look))
 	return true
+
+
+static func _residual_of(id: String, look: HumanAppearance) -> String:
+	return look.residual_file if id == "body" else ""
 
 
 static func part(id: String) -> HumanPart:
@@ -108,21 +112,24 @@ static func part(id: String) -> HumanPart:
 	return _parts.get(id)
 
 
-static func mixed_mesh(id: String, slots: PackedStringArray, weights: Dictionary) -> ArrayMesh:
-	var key: String = "%s|%s|%s" % [id, slots, weights]
+static func mixed_mesh(id: String, slots: PackedStringArray, weights: Dictionary, residual: String = "") -> ArrayMesh:
+	## `residual` is the path of a scanned face's correction, only for the body.
+	var key: String = "%s|%s|%s|%s" % [id, slots, weights, residual]
 	if _mixed.has(key):
 		return _mixed[key]
 	if _mixed.size() >= CACHE_LIMIT:
 		_mixed.clear()
 	var source: HumanPart = part(id)
-	var mesh: ArrayMesh = source.mixed(weights, slots)
+	var bytes: PackedByteArray = [] if residual.is_empty() else FileAccess.get_file_as_bytes(residual)
+	var mesh: ArrayMesh = source.mixed(weights, slots, bytes)
 	mesh.resource_name = "human_" + id
 	_mixed[key] = mesh
 	return mesh
 
 
 static func _wear(
-	rig: FighterRig, node_name: String, id: String, slots: PackedStringArray, weights: Dictionary, material: Material
+	rig: FighterRig, node_name: String, id: String, slots: PackedStringArray, weights: Dictionary, material: Material,
+	residual: String = ""
 ) -> MeshInstance3D:
 	var source: HumanPart = part(id)
 	if source == null:
@@ -130,7 +137,7 @@ static func _wear(
 		return null
 	var instance: MeshInstance3D = MeshInstance3D.new()
 	instance.name = node_name
-	instance.mesh = mixed_mesh(id, slots, weights)
+	instance.mesh = mixed_mesh(id, slots, weights, residual)
 	instance.skin = bound_skin(source.skin, rig.skeleton)
 	instance.custom_aabb = BODY_AABB
 	instance.material_override = material

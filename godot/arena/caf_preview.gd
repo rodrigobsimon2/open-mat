@@ -13,6 +13,11 @@ const PREVIEW_CLIP: String = "AA000_00_A"
 const TURN_RAD_PER_SEC: float = 2.6
 ## The fighter stands about three quarters of the screen high, as in the original.
 const BODY_FOV: float = 32.0
+
+
+static func live_stick(value: Vector2, deadzone: float) -> Vector2:
+	## Zero while the stick rests inside its dead zone.
+	return value if value.length() > deadzone else Vector2.ZERO
 const HEAD_FOV: float = 22.0
 const BODY_DISTANCE_M: float = 3.7
 const HEAD_DISTANCE_M: float = 1.9

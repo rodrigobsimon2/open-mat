@@ -45,7 +45,8 @@ static func rows(category: String) -> PackedStringArray:
 			## Traits are bought in the career (TRAINING -> TRAITS), not chosen here.
 			return ["style", "body", "continue"]
 		"PHYSICAL APPEARANCE":
-			return ["face", "skin", "eyes"]
+			# Face scan only with an account service set up (AccountConfig).
+			return ["face", "skin", "eyes", "face_scan"] if AccountConfig.configured() else ["face", "skin", "eyes"]
 		"BODY", "FACE":
 			return CafShapeRows.rows(category)
 		"HAIR":
@@ -78,7 +79,7 @@ static func label(row: String) -> String:
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "eyes": "EYE COLOR", "hair_color": "HAIR COLOR",
 		"hair_style": "HAIR STYLE", "beard": "FACIAL HAIR", "rashguard_kit": "RASH GUARD", "trunks_kit": "SHORTS",
-		"uniform": "STANDARD UNIFORM",
+		"uniform": "STANDARD UNIFORM", "face_scan": "FACE SCAN",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
 	}
 	return String(names.get(row, row.to_upper()))
@@ -124,6 +125,8 @@ static func value(profile: CafProfile, row: String) -> String:
 			return "%d / %d" % [profile.face + 1, CafProfile.FACE_COUNT]
 		"skin":
 			return CafProfile.SKIN_NAMES[profile.skin_shade]
+		"face_scan":
+			return "" if profile.scan_id.is_empty() else "APPLIED"
 		"eyes":
 			return "PRESET" if profile.eyes.is_empty() else CafProfile.EYE_NAMES[profile.eyes]
 		"hair_color":
@@ -147,7 +150,7 @@ static func _garment_name(profile: CafProfile, catalog: CafKitCatalog, id: Strin
 
 static func steps(row: String) -> bool:
 	## True when ◀ ▶ change the row in place (the others open a sub-screen).
-	return not row in ["first_name", "last_name", "nickname", "save", "continue", "body"]
+	return not row in ["first_name", "last_name", "nickname", "save", "continue", "body", "face_scan"]
 
 
 static func position(profile: CafProfile, row: String) -> String:
@@ -220,4 +223,4 @@ static func head_close_up(row: String) -> bool:
 	## CAF zooms to the head for HEAD and HAIR).
 	if CafShapeRows.is_row(row):
 		return not CafShapeRows.slider_of(row) in CafShapeRows.GROUPS["BODY"][0][1]
-	return row in ["face", "skin", "eyes", "hair_color", "hair_style", "beard"]
+	return row in ["face", "face_scan", "skin", "eyes", "hair_color", "hair_style", "beard"]

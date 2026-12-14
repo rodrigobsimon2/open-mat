@@ -30,6 +30,10 @@ const SCAN_MORPH: String = "face_scan_%s"
 @export var scan: String = ""
 ## Texture of assets/humans/textures/skin_<skin>.png.
 @export var skin: String = "young_caucasian_male"
+## The player's own scanned skin in place of it: a full path (FaceCache), "" none.
+@export var skin_file: String = ""
+## The scan's fine correction of the head (FaceCache), "" none.
+@export var residual_file: String = ""
 @export var skin_tint: Color = Color.WHITE
 @export var eyes: String = "brown"
 ## Facial hair painted over the skin (HumanLooks.BEARDS), "" for a shaved face.

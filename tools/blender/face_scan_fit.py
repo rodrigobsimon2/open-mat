@@ -13,12 +13,16 @@ Everything is in the Godot frame of the head OBJ (Y up, the face towards +Z).
 """
 
 import json
+import pathlib
 import sys
 
 import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "processor"))
+from face_light import BARE_LIGHT, even_light  # noqa: E402
 
 # The face, measured from the tip of the nose (metres): how far back it goes, and from
 # the chin to the top of the forehead. FADE_M is the soft edge of the region.
@@ -30,14 +34,6 @@ FADE_M = 0.025
 TEMPLE_M = 0.055
 # Round each eye the head keeps its own lids; the scan's eye is not painted on them.
 EYE_M = 0.02
-# Texels brighter than this are bare skin (no beard, brows or nostrils).
-BARE_LIGHT = 0.25
-# The room's light is what changes over more than 1/LIGHT_SPAN of the texture (the face
-# is about a sixth of it wide); LIGHT_SHARE
-# of it is taken out, never more than LIGHT_LIMIT times brighter or darker.
-LIGHT_SPAN = 80
-LIGHT_SHARE = 0.85
-LIGHT_LIMIT = 1.8
 ICP_ROUNDS = 40
 SMOOTH_ROUNDS = 6
 AGREE = 0.3
@@ -240,40 +236,6 @@ def write_png(path, pixels):
     image.filepath_raw = path
     image.file_format = "PNG"
     image.save()
-
-
-def box_blur(image, radius):
-    """Mean of the square of `radius` texels round each texel (edges repeat)."""
-    for axis in (0, 1):
-        pad = [(radius + 1, radius) if a == axis else (0, 0) for a in (0, 1)]
-        total = np.cumsum(np.pad(image, pad, mode="edge"), axis=axis, dtype=np.float64)
-        size = image.shape[axis]
-        image = (np.take(total, np.arange(size) + 2 * radius + 1, axis=axis)
-                 - np.take(total, np.arange(size), axis=axis)) / (2 * radius + 1)
-    return image.astype(np.float32)
-
-
-def even_light(colour, alpha):
-    """The scan's colours with the light of the room taken out (operator 13/12/2026:
-    "tente equilibrar a iluminação do meu rosto"): the broad brightness of the bare skin
-    is brought to its median, so one cheek is not lit and the other in shade, and the
-    pores, brows and beard keep their own contrast."""
-    light = colour.mean(axis=2)
-    bare = ((alpha > 0.5) & (light > BARE_LIGHT)).astype(np.float32)
-    radius = colour.shape[0] // LIGHT_SPAN
-    weight = bare
-    for _ in range(3):  # three boxes are close to a Gaussian
-        weight = box_blur(weight, radius)
-    known = weight > 0.02
-    out = colour.copy()
-    for channel in range(3):  # each channel on its own: the light of a room has a colour
-        broad = colour[:, :, channel] * bare
-        for _ in range(3):
-            broad = box_blur(broad, radius)
-        middle = np.median(colour[:, :, channel][bare > 0.0])
-        gain = np.where(known, middle * weight / np.maximum(broad, 1e-4), 1.0)
-        out[:, :, channel] *= np.clip(gain, 1.0 / LIGHT_LIMIT, LIGHT_LIMIT) ** LIGHT_SHARE
-    return np.clip(out, 0.0, 1.0)
 
 
 def compose(base, colour, alpha):

@@ -61,7 +61,7 @@ class MacSoundtrackTest(unittest.TestCase):
     def test_music_failure_does_not_skip_the_import(self):
         main = SETUP.read_text().split("main() {", 1)[1]
         self.assertIn('setup_soundtrack "$root" || ', main)
-        self.assertLess(main.index("setup_soundtrack"), main.index("import_and_open"))
+        self.assertLess(main.index("setup_soundtrack"), main.index("import_project"))
 
     def test_empty_folder_installs_verified_binary(self):
         self.command("curl", """while [ "$1" != -o ]; do shift; done
@@ -74,3 +74,27 @@ printf '#!/bin/sh\nif [ "$1" = download ]; then echo audio > track.mp3; fi\n' > 
         result = self.setup_music()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((self.tracks / "track.mp3").is_file())
+
+    def test_face_scan_failure_still_opens_the_game(self):
+        main = SETUP.read_text().split("main() {", 1)[1]
+        self.assertLess(main.index("import_project"), main.index("prepare_face_scan"))
+        self.assertIn("continuing without Face Scan", main)
+        self.assertLess(main.index("open_project"), main.index("serve_face_scan"))
+
+    def test_missing_tools_without_homebrew_are_named(self):
+        result = subprocess.run(
+            ["/bin/sh", "-c", FUNCTIONS + "\ninstall_tools"], env=dict(self.env, PATH=str(self.bin)),
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("go node uv", result.stderr)
+
+    def test_missing_tools_are_installed_with_homebrew(self):
+        self.command("go", "exit 0")
+        self.command("brew", 'echo "$@" > "%s/brew.txt"' % self.root)
+        result = subprocess.run(
+            ["/bin/sh", "-c", FUNCTIONS + "\ninstall_tools"], env=dict(self.env, PATH=str(self.bin) + ":/bin"),
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "brew.txt").read_text().split(), ["install", "node", "uv"])

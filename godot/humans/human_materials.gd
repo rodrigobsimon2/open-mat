@@ -37,10 +37,24 @@ static func kept(path: String) -> Texture2D:
 	return _loaded.get(path)
 
 
+static func _from_disk(path: String) -> Texture2D:
+	## A downloaded scan skin, decoded once; its folder changes with each scan.
+	if path.is_empty():
+		return null
+	if not _loaded.has(path):
+		var image: Image = Image.load_from_file(path) if FileAccess.file_exists(path) else null
+		if image == null:
+			return null
+		image.generate_mipmaps()
+		_loaded[path] = ImageTexture.create_from_image(image)
+	return _loaded[path]
+
+
 static func skin(look: HumanAppearance) -> StandardMaterial3D:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_texture = texture("skin_" + look.skin)
-	material.albedo_color = look.skin_tint
+	var scanned: Texture2D = _from_disk(look.skin_file)
+	material.albedo_texture = texture("skin_" + look.skin) if scanned == null else scanned
+	material.albedo_color = look.skin_tint if scanned == null else Color.WHITE
 	FighterRig.add_skin_response(material, SKIN_ROUGHNESS)
 	if not look.beard.is_empty() and texture("beard_" + look.beard) != null:
 		_grow_beard(material, look)

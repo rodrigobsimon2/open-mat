@@ -11,6 +11,9 @@ const WIDTH: float = 760.0
 var language: Button
 var units: Button
 var motion: Button
+## Only with an account service set up (AccountConfig).
+var account: Button
+var account_panel: AccountPanel
 
 
 func _ready() -> void:
@@ -31,6 +34,9 @@ func _ready() -> void:
 	language = _row(rows, _toggle_language)
 	units = _row(rows, _toggle_units)
 	motion = _row(rows, _toggle_motion)
+	if AccountConfig.configured():
+		account = _row(rows, open_account)
+		account.text = LocalText.label("Account")
 	rows.add_child(UiTokens.rule(WIDTH))
 	var back: Button = UiKit.menu_row("Back", WIDTH)
 	back.pressed.connect(closed.emit)
@@ -52,7 +58,20 @@ func _row(rows: VBoxContainer, action: Callable) -> Button:
 	return button
 
 
+func open_account() -> AccountPanel:
+	get_viewport().gui_release_focus()
+	account_panel = AccountPanel.new()
+	account_panel.closed.connect(func() -> void:
+		account_panel.queue_free()
+		account_panel = null
+		account.grab_focus())
+	add_child(account_panel)
+	return account_panel
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if account_panel != null:
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		closed.emit()

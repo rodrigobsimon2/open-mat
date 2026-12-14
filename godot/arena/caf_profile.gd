@@ -106,6 +106,16 @@ var beard: int = 0
 var eyes: String = ""
 ## BODY and FACE sliders (CafShapeRows), slider -> -1..1.
 var shape: Dictionary = {}
+## Identity of this fighter in the player's account, the scan applied to the
+## face (FaceCache) and the server revision it was saved at (plan v4, section 7).
+var fighter_id: String = ""
+var scan_id: String = ""
+var sync_revision: int = 0
+var scan_account: String = ""
+## AppearanceSync.key() of what the account last saw.
+var synced_appearance: String = ""
+var _scan_read: String = ""
+var _scan_face: Dictionary = {}
 ## STANDARD UNIFORM: index of CafStandardUniform.STYLES.
 var uniform_style: int = 0
 var rashguard_hsv: Vector3 = DEFAULT_RASHGUARD_HSV
@@ -535,6 +545,9 @@ func appearance() -> Dictionary:
 		"build": build(),
 		"face": CafShapeRows.face(shape),
 	}
+	var scan: Dictionary = scanned_face()
+	if not scan.is_empty():
+		out["scan"] = scan
 	if CafRashKits.exists(rashguard_kit):
 		out["rashguard_kit"] = rashguard_kit
 	if CafTrunksKits.exists(trunks_kit):
@@ -548,6 +561,24 @@ func appearance() -> Dictionary:
 	if beard > 0:
 		out["beard"] = beard
 	return out
+
+
+func scanned_face() -> Dictionary:
+	## The applied scan from this computer's cache, {} without one or when it was
+	## made for another head. Read once per scan: the editor asks every frame.
+	if scan_id.is_empty():
+		return {}
+	if _scan_read != scan_id:
+		_scan_read = scan_id
+		_scan_face = FaceCache.read(FaceCache.folder(scan_account, scan_id), scan_id, FaceMesh.version(), FaceMesh.sliders())
+	return _scan_face
+
+
+func ensure_fighter_id() -> String:
+	## A UUID v4, made the first time the fighter goes to the account.
+	if fighter_id.is_empty():
+		fighter_id = AccountIds.uuid()
+	return fighter_id
 
 
 func gear_hsv(key: String) -> Vector3:
@@ -629,6 +660,11 @@ func to_dict() -> Dictionary:
 		"beard": beard,
 		"eyes": eyes,
 		"shape": shape,
+		"fighter_id": fighter_id,
+		"scan_id": scan_id,
+		"scan_account": scan_account,
+		"sync_revision": sync_revision,
+		"synced_appearance": synced_appearance,
 		"uniform_style": uniform_style,
 		"rashguard_hsv": [rashguard_hsv.x, rashguard_hsv.y, rashguard_hsv.z],
 		"rashguard_kit": rashguard_kit,
@@ -677,6 +713,11 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.beard = int(data.get("beard", 0))
 	profile.eyes = str(data.get("eyes", ""))
 	profile.shape = CafShapeRows.clean(data.get("shape", {}))
+	profile.fighter_id = str(data.get("fighter_id", ""))
+	profile.scan_id = str(data.get("scan_id", ""))
+	profile.scan_account = str(data.get("scan_account", ""))
+	profile.synced_appearance = str(data.get("synced_appearance", ""))
+	profile.sync_revision = maxi(int(data.get("sync_revision", 0)), 0)
 	profile.rashguard_hsv = _hsv_from(data.get("rashguard_hsv", []), DEFAULT_RASHGUARD_HSV)
 	profile.trunks_hsv = _hsv_from(data.get("trunks_hsv", []), DEFAULT_TRUNKS_HSV)
 	if profile.rashguard_hsv.is_equal_approx(LEGACY_RASHGUARD_HSV) and profile.trunks_hsv.is_equal_approx(LEGACY_TRUNKS_HSV):

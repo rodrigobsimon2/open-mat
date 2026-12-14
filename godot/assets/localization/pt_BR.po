@@ -4816,3 +4816,141 @@ msgstr "SP"
 
 msgid "PURSE"
 msgstr "BOLSA"
+
+msgid "Account"
+msgstr "Conta"
+
+msgid "Link your phone to use Face Scan."
+msgstr "Vincule seu celular para usar o Face Scan."
+
+msgid "Link phone"
+msgstr "Vincular celular"
+
+msgid "Sign out"
+msgstr "Sair da conta"
+
+msgid "Delete account"
+msgstr "Excluir conta"
+
+msgid "Linked as %s."
+msgstr "Conta vinculada: %s."
+
+msgid "Point the phone camera at the QR code and confirm your e-mail."
+msgstr "Aponte a câmera do celular para o QR e confirme seu e-mail."
+
+msgid "Open %s on your phone, confirm your e-mail and choose Delete account."
+msgstr "Abra %s no celular, confirme seu e-mail e escolha Excluir conta."
+
+msgid "New QR code"
+msgstr "Gerar outro QR"
+
+msgid "Screen %s"
+msgstr "Tela %s"
+
+msgid "Code %s"
+msgstr "Código %s"
+
+msgid "Waiting for the phone."
+msgstr "Aguardando o celular."
+
+msgid "The QR code expired. Make a new one."
+msgstr "O QR venceu. Gere outro."
+
+msgid "No connection to the account service."
+msgstr "Sem conexão com o serviço de conta."
+
+msgid "The request was refused (%d)."
+msgstr "O pedido foi recusado (%d)."
+
+msgid "Could not write the scan to disk."
+msgstr "Não foi possível gravar o rosto no disco."
+
+msgid "Face scan"
+msgstr "Face Scan"
+
+msgid "Link your account first, in Options, Account."
+msgstr "Vincule sua conta antes, em Opções, Conta."
+
+msgid "Scan with phone"
+msgstr "Escanear com o celular"
+
+msgid "Remove scan"
+msgstr "Remover o scan"
+
+msgid "The name of %s goes to your account, and your phone takes the pictures."
+msgstr "O nome de %s vai para a sua conta, e o celular tira as fotos."
+
+msgid "Point the phone camera at the QR code. Keep a neutral face."
+msgstr "Aponte a câmera do celular para o QR. Fique com o rosto neutro."
+
+msgid "You can leave this screen. The scan continues."
+msgstr "Pode sair desta tela. O scan continua."
+
+msgid "Cancel scan"
+msgstr "Cancelar o scan"
+
+msgid "Receiving photos"
+msgstr "Recebendo fotos"
+
+msgid "In the queue"
+msgstr "Na fila"
+
+msgid "Processing"
+msgstr "Processando"
+
+msgid "Scan again"
+msgstr "Escanear de novo"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Downloading"
+msgstr "Baixando"
+
+msgid "Your face"
+msgstr "Seu rosto"
+
+msgid "Apply puts this face on %s."
+msgstr "Aplicar coloca este rosto em %s."
+
+msgid "The pictures did not show the face well enough. Try again in even light."
+msgstr "As fotos não mostraram o rosto bem. Tente de novo com luz uniforme."
+
+msgid "Too little of the face was photographed. Turn your head the whole way."
+msgstr "Pouca parte do rosto foi fotografada. Vire a cabeça até o fim."
+
+msgid "The scan could not be processed. Try again."
+msgstr "Não foi possível processar o scan. Tente de novo."
+
+msgid "The new face is on your fighter."
+msgstr "O novo rosto está no seu lutador."
+
+msgid "The scan was removed."
+msgstr "O scan foi removido."
+
+msgid "Saved on this computer only: %s"
+msgstr "Salvo só neste computador: %s"
+
+msgid "FACE SCAN"
+msgstr "FACE SCAN"
+
+msgid "APPLIED"
+msgstr "APLICADO"
+
+msgid "The look of this fighter changed on another computer."
+msgstr "A aparência deste lutador mudou em outro computador."
+
+msgid "Load the account's"
+msgstr "Usar a da conta"
+
+msgid "Keep a copy and load"
+msgstr "Guardar cópia e usar a da conta"
+
+msgid "LOAD THE ACCOUNT'S"
+msgstr "USAR A DA CONTA"
+
+msgid "KEEP A COPY AND LOAD"
+msgstr "GUARDAR CÓPIA E USAR A DA CONTA"

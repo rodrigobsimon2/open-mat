@@ -34,6 +34,7 @@ const BUILD_PREVIEW: Rect2 = Rect2(40.0, 90.0, 560.0, 900.0)
 ## New Career supplies its unsaved draft. Standalone CAF edits identity and appearance.
 var build_setup: bool = false
 var profile_path: String = CafProfile.SAVE_PATH
+var scan_panel: FaceScanPanel
 var categories: PackedStringArray = CafEditRows.CATEGORIES
 var profile: CafProfile
 var wardrobe: CareerState
@@ -173,7 +174,7 @@ func _process(delta: float) -> void:
 
 
 func _typing() -> bool:
-	return is_instance_valid(keyboard)
+	return is_instance_valid(keyboard) or is_instance_valid(scan_panel)
 
 
 func _read_sticks(delta: float) -> void:
@@ -182,17 +183,9 @@ func _read_sticks(delta: float) -> void:
 	var left: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
 	var right: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
 	if selected_row() == "body":
-		var stick: Vector2 = _dead(left)
+		var stick: Vector2 = CafPreview.live_stick(left, STICK_DEADZONE)
 		move_body(Vector2(stick.x * LBS_PER_SECOND, -stick.y * CM_PER_SECOND) * delta)
-	preview.turn(_dead_axis(right.x) * CafPreview.TURN_RAD_PER_SEC * delta)
-
-
-static func _dead(value: Vector2) -> Vector2:
-	return value if value.length() > STICK_DEADZONE else Vector2.ZERO
-
-
-static func _dead_axis(value: float) -> float:
-	return value if absf(value) > STICK_DEADZONE else 0.0
+	preview.turn(CafPreview.live_stick(right, STICK_DEADZONE).x * CafPreview.TURN_RAD_PER_SEC * delta)
 
 
 func _repeat_held(delta: float) -> void:
@@ -335,6 +328,8 @@ func activate_row() -> void:
 		open_keyboard(NAME_ROWS.find(row))
 	elif row in ["save", "continue"]:
 		close(true)
+	elif row == "face_scan":
+		scan_panel = FaceScanPanel.open_over(self)
 	elif CafEditRows.steps(row):
 		change_row(1)
 
@@ -349,6 +344,12 @@ func open_keyboard(field: int = 0) -> OnScreenKeyboard:
 		keyboard = null
 		_refresh())
 	return keyboard
+
+
+func face_scan_closed(panel: FaceScanPanel) -> void:
+	_saved_state = var_to_str(profile.to_dict()) if panel.wrote else _saved_state
+	panel.queue_free()
+	_refresh()
 
 
 func move_body(amount: Vector2) -> void:
@@ -489,6 +490,8 @@ func _prompts() -> String:
 		return UiKit.prompt_text([["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row == "body":
 		return UiKit.prompt_text([["LS", "Weight and height"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
+	if row == "face_scan":
+		return UiKit.prompt_text([["✕", "Select"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row in NAME_ROWS:
 		return UiKit.prompt_text([["✕", "Edit name"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row in ["continue", "save"]:

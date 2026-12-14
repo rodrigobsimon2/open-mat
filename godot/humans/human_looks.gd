@@ -90,7 +90,14 @@ static func for_character(character: String, colors: Dictionary = {}) -> HumanAp
 	## The person of that name with the Create A Fighter colours over him:
 	## "skin_tint", "eyes", "hair" (colour), "hair_style", "build" (muscle,
 	## weight), "face" (sliders over his own), "age" and the clothes. An unknown name gets the first face.
-	var look: HumanAppearance = from_row(TABLE.get(character, TABLE["face_00"]))
+	var scan: Dictionary = colors.get("scan", {})
+	# A scan was fitted on the average man, so it replaces the preset's head.
+	var look: HumanAppearance = HumanAppearance.new() if not scan.is_empty() else from_row(TABLE.get(character, TABLE["face_00"]))
+	if not scan.is_empty():
+		look.face = (scan["weights"] as Dictionary).duplicate()
+		look.skin_file = scan["albedo"]
+		look.residual_file = scan.get("residual", "")
+		look.hair = ""
 	look.skin_tint = colors.get("skin_tint", Color.WHITE)
 	look.hair_color = colors.get("hair", look.hair_color)
 	look.hair = hair_for(int(colors.get("hair_style", 0)), look.hair)

@@ -1217,6 +1217,63 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 - **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
   progresso em `user://learn_to_play.cfg` (`done_v2`).
 
+## Face Scan (plano v4, pedido do operador em 14/12/2026)
+
+O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
+`web/` (Go: páginas `/conta` e `/face` em TypeScript, API e limpeza),
+`supabase/migrations/`, `processor/` (Python: ajuste e textura),
+`native/openmat_face` (`bake_uv` em Rust) e `godot/account/`.
+
+- **O jogo só mostra conta e Face Scan com um servidor configurado**
+  (`OPENMAT_SERVER` ou `[account] server` em `options.cfg`): OPTIONS →
+  Account e a linha FACE SCAN em APARÊNCIA FÍSICA. A aparência só muda em
+  **Aplicar**; o scan entra sobre o homem médio e os sliders somam por cima
+  (`HumanLooks.for_character`, `colors["scan"]`).
+- **Testar num computador só** (Mac com macOS 15+):
+  `tools/setup_mac.sh` (operador: "coloque tudo no setup_mac.sh") prepara
+  Python 3.12, o processador com EOS, a página e a malha, abre o editor e
+  sobe `openmat demo` com banco e Supabase em memória
+  (operador: "levante um mock"; código de e-mail 123456). O celular usa o
+  endereço HTTPS; o jogo, `OPENMAT_SERVER=http://127.0.0.1:8765`, porque o
+  Godot recusa o certificado próprio.
+- O Postgres (`internal/postgres`), o SQL, o Supabase, o Railway, o
+  `worker.py` contra um projeto real, o cofre do macOS e do Windows, o
+  script num Mac e um celular de verdade **nunca foram executados**. Nada
+  foi publicado.
+- **Cores da página** seguem o plano (azul na ação, vermelho em cancelar),
+  não o creme do `DESIGN.md`; as telas do jogo seguem o `DESIGN.md`.
+- **Seguir o plano** (operador, 14/12/2026: "o EOS é o diferencial", "siga
+  o plano sempre"). O jogo roda só em computador (Windows, macOS, Linux):
+  não há TV, o vínculo é com o computador.
+- **EOS por vista** (`processor/eos_fit.py`, plano §5): ajusta cada foto no
+  Surrey Face Model com expressões, alinha os pontos 3D à cabeça do jogo e
+  dá a pose por `cv2.solvePnP`; `face_core.ajustar` resolve sliders e poses
+  juntos, com duas vistas oblíquas reservadas, e o residual de até 3 mm só
+  fica se as melhora (`fit.py`, `residual_mesh.py`, `godot/humans/face_residual.gd`).
+- **Python 3.12** (`uv venv -p 3.12`): o `eos-py` não tem pacote para
+  versões novas. `python processor/fetch_models.py` baixa o modelo da mesma
+  versão, com SHA-256 (fora do git: o SFM é só para uso não comercial).
+- **Tabela de pontos por versão da malha** (`FaceMesh.version()`, também o
+  `MESH_VERSION` do servidor): 50 pontos iBUG, sem o contorno da mandíbula.
+  `godot --headless --path godot -s tools/export_face_mesh.gd -- <malha>`,
+  `xvfb-run -a godot --path godot --rendering-driver opengl3 -s tools/render_scan_views.gd -- <renders> targets`,
+  `python processor/anchors.py <malha> <renders>/0000.png`.
+- A malha é exportada pelo Godot (as peças que o jogo veste), e não pelo
+  Blender como o plano descreve.
+- **Precisão medida só em render sintético** (6 rostos com sliders
+  conhecidos, 21 vistas, escala removida): cabeça neutra 2,43 mm, ajuste do
+  plano 1,93 mm, com o residual 2,00 mm. Em fotos reais não foi medida. O
+  limite é o MediaPipe, que põe os pontos a ~4 px da verdade (com pontos
+  exatos o ajuste erra 0,05 mm). Por isso `regularizacao` é 4000, e não o 0,3
+  do plano, com o qual o ajuste piorava a cabeça neutra. O residual passa na
+  validação por reprojeção do plano mas piora um pouco o erro verdadeiro.
+  Um ajuste calibrado pelo próprio detector (fora do plano, não commitado)
+  chegava a 1,54 mm.
+- `TEXTURE_BACKEND=rust` usa o `openmat_face` (`maturin develop --release` em
+  `native/openmat_face`): na textura de 2048 px, 1,1 s contra 24 s do NumPy,
+  diferença máxima de 1 nível. Máscaras chegam como bytes: o PIL grava
+  `True` como 255, que num `bool` do Rust é comportamento indefinido.
+
 ## Engenharia reversa
 
 - **Alvo:** UFC Undisputed 3 (XDVDFS, 7.838.695.424 bytes; ISO SHA-256

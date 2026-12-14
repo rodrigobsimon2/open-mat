@@ -10,14 +10,23 @@
 # 3. Puts a `godot` command in ~/.local/bin (./tools/test expects it).
 # 4. Fetches the official soundtrack with spotDL when local tracks are absent
 #    (once: tracks spotDL cannot find are reported, not retried).
-# 5. Imports the project once (builds godot/.godot/) and opens the editor.
+# 5. Imports the project once (builds godot/.godot/).
+# 6. Face Scan (macOS 15 or later): installs go, node and uv with Homebrew when
+#    missing, prepares Python 3.12, the processor (EOS), the capture page and
+#    the head mesh, opens the editor pointed at the local server and runs that
+#    server in this terminal (Ctrl-C stops it). Accounts and database are in
+#    memory: nothing is published, and they are gone when it stops. In the
+#    game: OPTIONS -> Account (scan the QR with the phone, same Wi-Fi, accept
+#    the certificate, code 123456), then My Fighter -> Physical appearance ->
+#    Face scan.
 #
 # Example, on a fresh Mac (the repository is private: `gh auth login` first):
 #   gh repo clone rodrigobsimon2/open-mat ~/open-mat && ~/open-mat/tools/setup_mac.sh
 # Later updates: run it again; it pulls, reimports and opens (no download).
 # Options (environment): OPEN_MAT_REPO (owner/name), OPEN_MAT_DIR (clone
 # folder, default ~/open-mat), NO_EDITOR=1 (do not open the editor),
-# PLAY=1 (start the game instead of the editor), NO_PULL=1 (keep the clone as is).
+# PLAY=1 (start the game instead of the editor), NO_PULL=1 (keep the clone as is),
+# NO_FACE_SCAN=1 (skip step 6).
 set -eu
 
 OPEN_MAT_REPO="${OPEN_MAT_REPO:-rodrigobsimon2/open-mat}"
@@ -30,6 +39,9 @@ GODOT_SHA512="38aa16e5bba2083941fc5b3e54be0089bd4cc35e32415f5b9fd9a8a6a7b9818255
 GODOT_APP="$HOME/Applications/Godot_${GODOT_VERSION}.app"
 GODOT_BIN="$GODOT_APP/Contents/MacOS/Godot"
 BIN_DIR="$HOME/.local/bin"
+# Plain HTTP for the game on this Mac: Godot refuses the self-signed certificate
+# the phone accepts.
+GAME_SERVER="127.0.0.1:8765"
 
 fail() {
     echo "setup_mac: $1" >&2
@@ -176,17 +188,54 @@ setup_soundtrack() (
     rm -f .spotdl-pending
 )
 
-import_and_open() {
-    root="$1"
+import_project() {
     echo "Importing the project (only new or changed files after the first run)"
-    "$GODOT_BIN" --headless --path "$root/godot" --editor --import >/dev/null 2>&1 \
-        || fail "import failed; run '$GODOT_BIN --headless --path $root/godot --editor --import' to see why."
-    echo "Ready: $("$GODOT_BIN" --version). Run the game with: godot --path $root/godot"
+    "$GODOT_BIN" --headless --path "$1/godot" --editor --import >/dev/null 2>&1 \
+        || fail "import failed; run '$GODOT_BIN --headless --path $1/godot --editor --import' to see why."
+    echo "Ready: $("$GODOT_BIN" --version). Run the game with: godot --path $1/godot"
+}
+
+open_project() {
     if [ "${PLAY:-0}" = "1" ]; then
-        "$GODOT_BIN" --path "$root/godot"
+        "$GODOT_BIN" --path "$1/godot" >/dev/null 2>&1 &
     elif [ "${NO_EDITOR:-0}" != "1" ]; then
-        "$GODOT_BIN" --path "$root/godot" --editor >/dev/null 2>&1 &
+        "$GODOT_BIN" --path "$1/godot" --editor >/dev/null 2>&1 &
     fi
+}
+
+install_tools() {
+    missing=""
+    for tool in go node uv; do
+        command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
+    done
+    [ -z "$missing" ] && return 0
+    command -v brew >/dev/null 2>&1 || { echo "setup_mac: instale o Homebrew (https://brew.sh) para o Face Scan; faltam:$missing." >&2; return 1; }
+    # shellcheck disable=SC2086
+    brew install $missing
+}
+
+prepare_face_scan() (
+    # A subshell: any failure here leaves the game setup untouched.
+    set -e
+    root="$1"
+    venv="$root/.venv-face"
+    work="$root/processor/models"
+    install_tools
+    cd "$root"
+    [ -x "$venv/bin/python" ] || uv venv --python 3.12 "$venv"
+    VIRTUAL_ENV="$venv" uv pip install -r processor/requirements.txt
+    "$venv/bin/python" processor/fetch_models.py
+    (cd web/ui && npm ci && npm run build)
+    "$GODOT_BIN" --headless --path godot -s tools/export_face_mesh.gd -- "$work/mesh"
+    # The front view of the neutral head needs a real renderer: a window opens for a few seconds.
+    "$GODOT_BIN" --path godot -s tools/render_scan_views.gd -- "$work/front" targets
+    "$venv/bin/python" processor/anchors.py "$work/mesh" "$work/front/0000.png"
+)
+
+serve_face_scan() {
+    cd "$1/web"
+    exec go run ./cmd/openmat demo -game "$GAME_SERVER" -mesh "$1/processor/models/mesh" \
+        -python "$1/.venv-face/bin/python"
 }
 
 main() {
@@ -197,7 +246,18 @@ main() {
     link_command
     # The import registers new classes (class_name); music never blocks it.
     setup_soundtrack "$root" || echo "setup_mac: continuing without the soundtrack." >&2
-    import_and_open "$root"
+    import_project "$root"
+    face_scan=0
+    if [ "${NO_FACE_SCAN:-0}" != "1" ]; then
+        if prepare_face_scan "$root"; then
+            face_scan=1
+            export OPENMAT_SERVER="http://$GAME_SERVER"
+        else
+            echo "setup_mac: continuing without Face Scan." >&2
+        fi
+    fi
+    open_project "$root"
+    [ "$face_scan" = "0" ] || serve_face_scan "$root"
 }
 
 main "$@"

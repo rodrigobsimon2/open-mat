@@ -2,6 +2,16 @@
 set -eu
 cd "$(dirname "$0")/.."
 python3 -m unittest discover -s tests -v
+
+# Face Scan service and processor, where their tools are installed.
+if command -v go >/dev/null 2>&1; then
+    (cd web && go test ./...)
+fi
+if python3 -c 'import numpy, scipy, PIL, eos, cv2' >/dev/null 2>&1; then
+    python3 -m unittest discover -s processor/tests
+else
+    echo "Sem as dependências de processor/requirements.txt: testes de processor/ pulados." >&2
+fi
 # Rash guard kit tool (Rust, AGENTS.md).
 if command -v cargo >/dev/null 2>&1; then
     cargo test --release --quiet --manifest-path tools/rashguard_kit/Cargo.toml

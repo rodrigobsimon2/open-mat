@@ -21,14 +21,18 @@ func slot_index(slot: String) -> int:
 	return slots.find(slot)
 
 
-func mixed(weights: Dictionary, wanted: PackedStringArray = []) -> ArrayMesh:
+func mixed(weights: Dictionary, wanted: PackedStringArray = [], residual: PackedByteArray = []) -> ArrayMesh:
 	## The slots in `wanted` (all when empty) as a mesh, one surface each, with
 	## the morphs in `weights` mixed in. Unknown morph names are ignored.
+	## `residual` (FaceResidual) corrects the "head" surface.
 	var mesh: ArrayMesh = ArrayMesh.new()
 	for index: int in slots.size():
 		if not wanted.is_empty() and not slots[index] in wanted:
 			continue
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mixed_arrays(index, weights))
+		var arrays: Array = mixed_arrays(index, weights)
+		if slots[index] == FaceMesh.SLOT and not residual.is_empty():
+			arrays = FaceResidual.apply(arrays, residual)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_name(mesh.get_surface_count() - 1, slots[index])
 	return mesh
 
