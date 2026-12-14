@@ -623,15 +623,18 @@ POST-FIGHT → HUB`.
   e ele sentava dentro do encosto). ✕ junto à equipe da prancheta inscreve no
   Absolute (IBJJF), LS anda e só numa porta de saída ✕ sai
   do evento (operador, 14/12/2026: "a interação para sair do evento é só lá",
-  "eu quero ir andando até a saída"; `VenueWalkway.exit_mark`, `VenueLife.EXITS`: a porta da
-  parede direita na IBJJF, o portal ao lado do pódio no ADCC, e um portal EXIT
-  novo junto à arquibancada nos UFC Opens e no Worlds. Depois de "tem saídas
-  demais" (operador, 13/12/2026) cada arena ficou com uma, e no mesmo dia com
-  duas, uma em cada ponta ("deve ter um exit ali também, nas duas pontas de
-  cada arena"; `VenueLife.EXITS`, `VenueWalkway.exit_marks`): na IBJJF a porta
-  da parede direita e um portal depois do pódio; no ADCC o portal ao lado do
-  pódio e outro no canto do telão; nos UFC Opens um em cada canto do fundo; no
-  Worlds o do piso do pódio e outro no fim do deck. Com
+  "eu quero ir andando até a saída". Depois de "tem saídas demais" (operador,
+  13/12/2026) cada arena ficou com duas, uma em cada ponta. **Portas na
+  parede** (operador, 14/12/2026: "gere no tripo as portas nas paredes e não
+  blocos"): toda saída é a mesma parede do Tripo com a porta dupla embutida
+  (`VenueExitDoor`, fonte `inputs/arena_models/exit-wall.fbx`, cortada numa
+  fatia por `tools/blender/exit_wall_glb.py`), pintada na cor de onde encosta
+  (`VenueLife.EXITS`, `EXIT_WALLS`): na IBJJF as duas paredes laterais (a da
+  esquerda tomou o lugar de uma mesa de arbitragem e abre a cortina preta); no
+  ADCC a parede azul do rinque; nos UFC Opens a parede do ginásio nos dois
+  cantos do fundo (a arquibancada de trás para antes deles,
+  `UfcOpensStands.CORNER_AISLE_M`); no Worlds a base do telão e o fundo sul da
+  arquibancada, onde não há parede no local. Com
   lutas pela frente conta como derrota por desistência, `forfeit_rest`). Quem
   perde só tem a saída. O botão de semana de evento diz GO TO THE ARENA. Calibração própria
   (inferência, não está no original): 45 kg de diferença dá vitória nítida

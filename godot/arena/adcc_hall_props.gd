@@ -225,28 +225,12 @@ static func _podium(root: Node3D) -> void:
 static func _concourse(root: Node3D) -> void:
 	var concourse: Node3D = AdccArenaVenue.section(root, "AccessConcourse")
 	var concrete: Material = IbjjfPavilion.material(Color("#828a94"), 0.83)
-	var red: Material = IbjjfPavilion.material(Color("#771d2a"), 0.72)
 	IbjjfPavilion.box(
 		concourse, "NorthFascia", Vector3(0, 5.2, -36.1), Vector3(49, 1.2, 0.65), concrete
 	)
 	IbjjfPavilion.box(
 		concourse, "UpperGallery", Vector3(0, 8.0, -37.8), Vector3(66, 0.42, 2.4), concrete
 	)
-	# One way out, by the podium (operator 13/12/2026: "tem saidas demais nas arenas"); it is
-	# where the athlete leaves the event (VenueLife.EXITS).
-	_access_portal(concourse, Vector3(-16.5, 0, 36.2), PI, red)
-
-
-static func _access_portal(
-	parent: Node3D, at: Vector3, angle: float, frame: Material
-) -> void:
-	var portal: Node3D = AdccArenaVenue.section(parent, "AccessPortal")
-	portal.position = at
-	portal.rotation.y = angle
-	IbjjfPavilion.box(portal, "Frame", Vector3(0, 1.38, 0), Vector3(3.1, 2.76, 0.90), frame)
-	# Tripo double fire doors (inputs/arena_models/exit-door.fbx) in the frame.
-	VenueProps.put(portal, "exit-door", Vector3(0, 0, 0.42), 0.0, Vector3(1.3, 1.0, 1.0))
-	venue_label(portal, "EXIT", Vector3(0, 2.5, 0.52), 0.35, WHITE)
 
 
 static func venue_label(

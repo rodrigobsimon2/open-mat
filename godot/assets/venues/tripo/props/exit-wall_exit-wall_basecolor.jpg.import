@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbta7gdc2i4sa"
-path="res://.godot/imported/exit-door_exit-door_basecolor.jpg-e54ff9163edad10a50cfcdf9c0cc1910.ctex"
+uid="uid://by473rj6jbb1q"
+path="res://.godot/imported/exit-wall_exit-wall_basecolor.jpg-cf8efc734955b6e28ffeccbd38381d71.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "015503a6afbf1658114fcc24ffd47c76"
+"md5": "8e12405a99604060c02db6ead1b7e8c5"
 }
 
 [deps]
 
-source_file="res://assets/venues/tripo/props/exit-door_exit-door_basecolor.jpg"
-dest_files=["res://.godot/imported/exit-door_exit-door_basecolor.jpg-e54ff9163edad10a50cfcdf9c0cc1910.ctex"]
+source_file="res://assets/venues/tripo/props/exit-wall_exit-wall_basecolor.jpg"
+dest_files=["res://.godot/imported/exit-wall_exit-wall_basecolor.jpg-cf8efc734955b6e28ffeccbd38381d71.ctex"]
 
 [params]
 

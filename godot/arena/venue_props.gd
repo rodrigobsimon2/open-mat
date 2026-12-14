@@ -22,7 +22,7 @@ const SPEC: Dictionary = {
 	"scoring-table": [Vector3(1.6, 1.25, 1.05), FROM_X],
 	"cable-ramp": [Vector3(0.9, 0.08, 0.42), 0.0],
 	"team-bench": [Vector3(1.06, 1.0, 0.64), FROM_X],
-	"exit-door": [Vector3(2.0, 2.6, 0.16), FROM_X],
+	"exit-wall": [Vector3(5.0, 3.2, 0.48), FROM_X],
 	"mat-stack": [Vector3(2.0, 0.9, 1.1), 0.0],
 	"tv-stand": [Vector3(1.5, 1.7, 0.55), FROM_X],
 	"studio-camera": [Vector3(1.1, 1.6, 1.05), FROM_X],

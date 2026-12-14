@@ -161,6 +161,10 @@ static func ufc_opens() -> VenueWalkway:
 	way.add_area("front_walk", Vector2(-12.0, 13.0), Vector2(25.5, 16.3))
 	# The grey floor to the foot of the stands, and to the front one past its edge.
 	way.floors.append(Rect2(UfcOpensVenue.FLOOR_MIN, Vector2(64.0, 45.2)).grow(-0.1))
+	# The two back corners between the stands, out to the arena wall and its exit doors.
+	var shell: Rect2 = UfcOpensStands.shell_bounds().grow(-0.2)
+	for x: float in [shell.position.x, UfcOpensVenue.FLOOR_MAX.x - 5.0]:
+		way.floors.append(Rect2(x, shell.position.y, 18.0, 14.0))
 	way.block_mats(UfcOpensVenue.centers(), UfcOpensVenue.OCTAGON_APOTHEM_M)
 	way.octagons = true
 	way.warmup_start = Vector2(-20.0, 13.0)
@@ -235,14 +239,14 @@ static func adcc_worlds(active: int) -> VenueWalkway:
 	way.add_area("deck_south", at.call(-8.7, 17.5), at.call(8.7, 21.6))
 	way.add_area("deck_gap_1", at.call(-8.7, -7.7), at.call(8.7, -4.8))
 	way.add_area("deck_gap_2", at.call(-8.7, 4.8), at.call(8.7, 7.7))
-	way.add_area("floor_east", at.call(2.1, -32.4), at.call(13.8, -27.5))
+	way.add_area("floor_east", at.call(2.1, -31.9), at.call(13.8, -27.5))
 	way.add_area("floor_podium", at.call(9.1, -27.6), at.call(13.8, -23.3))
 	way.add_area("deck_entry", Vector2(4.4, -0.6), Vector2(7.3, 0.6))
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area("runway_exit", at.call(1.2, -28.2), at.call(4.0, -26.8))
 	way.add_area(VenueWalkway.PODIUM, at.call(3.5, -27.6), at.call(8.5, -25.3))
 	# Backstage, the arena floor between the LED rails and the deck (a ledge: VenueWalkway.LEDGE_M).
-	way.floors.append(Rect2(at.call(-15.5, -48.0), Vector2(31.0, 73.5)))
+	way.floors.append(Rect2(at.call(-19.0, -48.0), Vector2(38.0, 89.0)))  # down to the door at the far end
 	var mats: Array[Vector2] = []
 	for number: int in range(1, 4):
 		mats.append(at.call(0.0, (number - 2) * AdccWorldsVenue.PITCH))

@@ -14,6 +14,9 @@ const SETBACK_M: float = 1.5
 ## Operator 13/12/2026: "tem torcida demais nos ufc bjj opens, diminua" (was 0.49).
 const OCCUPANCY: float = 0.2
 const ROOF_HEIGHT_M: float = 19.0
+## The back bank stops short of both corners, the way to the exit doors in the arena wall
+## (VenueLife.EXITS, 14/12/2026).
+const CORNER_AISLE_M: float = 5.0
 const SEAT_BLUE: Color = Color("#141a2b")
 const CONCRETE: Color = Color("#202227")
 const PEOPLE_MODELS: Array[int] = [0, 2, 3, 4, 6, 7, 9, 11]
@@ -49,7 +52,7 @@ static func banks() -> Array[Bank]:
 	var high: Vector2 = UfcOpensVenue.FLOOR_MAX + Vector2(SETBACK_M, SETBACK_M)
 	var size: Vector2 = high - low
 	return [
-		Bank.new(Vector3(low.x, 0, low.y), Vector3.RIGHT, Vector3.FORWARD, size.x),
+		Bank.new(Vector3(low.x + CORNER_AISLE_M, 0, low.y), Vector3.RIGHT, Vector3.FORWARD, size.x - CORNER_AISLE_M * 2.0),
 		Bank.new(Vector3(high.x, 0, high.y), Vector3.LEFT, Vector3.BACK, size.x),
 		Bank.new(Vector3(low.x, 0, high.y), Vector3.FORWARD, Vector3.LEFT, size.y),
 		Bank.new(Vector3(high.x, 0, low.y), Vector3.BACK, Vector3.RIGHT, size.y),

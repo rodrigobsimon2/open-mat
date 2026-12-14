@@ -12,7 +12,6 @@ extends RefCounted
 ## - low advertising boards along the back edge of the mats, the backdrop of
 ##   the default fight camera;
 ## - the medal podium with its step-and-repeat backdrop, back-left corner;
-## - doors with lit EXIT signs.
 ## Text is Label3D (sharp at any distance), logos are quads with mipmaps.
 ## Example: IbjjfHallSignage.build(hall_root, "IBJJF PAN NO-GI CHAMPIONSHIP")
 
@@ -58,7 +57,6 @@ static func build(root: Node3D, event_title: String, event_art: String = "") -> 
 	_build_led_wall(root, event_title)
 	_build_boards(root, event_title)
 	_build_podium(root)
-	_build_exits(root)
 
 
 static func banner_spots() -> Array:
@@ -346,27 +344,6 @@ static func _build_podium(root: Node3D) -> void:
 	AwardsPodium.place(root, Transform3D(Basis(Vector3.UP, PI), PODIUM_SPOT + Vector3(0.0, floor_y, 0.0)))
 
 
-## Where the exit door stands along the right wall; the steel barrier opens in front of it.
+## Where the exit door (VenueLife.EXITS) stands along the right wall; the steel barrier
+## opens in front of it.
 const EXIT_Z: float = 7.5
-
-static func exit_spots() -> Array:
-	## [position on the floor, yaw] of the one door, on the right wall by the warm-up area
-	## (operator 13/12/2026: "tem saidas demais nas arenas"); the athlete leaves through it.
-	return [[Vector3(IbjjfPavilion.HALL_MAX.x - 0.16, 0.0, EXIT_Z), -PI * 0.5]]
-
-
-static func _build_exits(root: Node3D) -> void:
-	## Tripo double fire doors (inputs/arena_models/exit-door.fbx) under a lit sign.
-	var sign: StandardMaterial3D = IbjjfPavilion.material(Color("#0b3d1c"), 0.5)
-	sign.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var spots: Array = exit_spots()
-	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	for index: int in range(spots.size()):
-		var holder: Node3D = _holder(
-			root, "Saida%d" % index, spots[index][0] + Vector3(0.0, floor_y, 0.0), spots[index][1]
-		)
-		VenueProps.put(holder, "exit-door", Vector3.ZERO)
-		IbjjfPavilion.box(
-			holder, "Placa", Vector3(0.0, 2.48, 0.1), Vector3(0.75, 0.28, 0.05), sign
-		)
-		_text(holder, "Texto", "EXIT", 0.17, Color(0.5, 1.6, 0.7), Vector3(0.0, 2.48, 0.13), 0.7)

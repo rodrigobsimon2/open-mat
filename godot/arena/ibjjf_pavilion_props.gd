@@ -1,7 +1,7 @@
 class_name IbjjfPavilionProps
 extends RefCounted
 ## Zones of the IBJJF hall plan (IbjjfPavilion), relative to the mat block:
-## - scoring tables: 5 black tables with 2 chairs, a laptop and a TV on a
+## - scoring tables: 4 black tables with 2 chairs, a laptop and a TV on a
 ##   tripod, left of MAT 01 / MAT 06, in front of the pipe-and-drape;
 ## - pipe-and-drape: 2.2 m black curtain behind the tables;
 ## - warm-up zone (bullpen): black U partitions behind MAT 02 / MAT 03;
@@ -20,7 +20,12 @@ extends RefCounted
 ## Example: IbjjfPavilionProps.build(hall_root)
 
 const TABLE_X: float = -26.8
-const TABLE_ZS: PackedFloat32Array = [-12.5, -9.0, -5.5, -2.0, 1.5]
+## The third of five left the row for the exit door in the wall behind it (operator 14/12/2026:
+## "pode remover uma mesa de arbitragem").
+const TABLE_ZS: PackedFloat32Array = [-12.5, -9.0, -2.0, 1.5]
+## Half the opening of the black curtain at that door (VenueLife.EXITS).
+const DOOR_GAP_Z: float = -5.5
+const DOOR_GAP_HALF_M: float = 2.5
 const DRAPE_X: float = -28.6
 const DRAPE_HEIGHT_M: float = 2.2
 const BARRICADE_HEIGHT_M: float = 1.1
@@ -105,7 +110,8 @@ static func _build_tv(root: Node3D, screen: Material) -> void:
 static func _build_drapes(root: Node3D) -> void:
 	## Tripo pipe and drape (inputs/arena_models/pipe-drape.fbx) behind the tables.
 	var y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	VenueProps.drape(root, "CortinaMesas", Vector3(DRAPE_X, y, -16.0), Vector3(DRAPE_X, y, 5.0), DRAPE_HEIGHT_M)
+	VenueProps.drape(root, "CortinaMesasFundo", Vector3(DRAPE_X, y, -16.0), Vector3(DRAPE_X, y, DOOR_GAP_Z - DOOR_GAP_HALF_M), DRAPE_HEIGHT_M)
+	VenueProps.drape(root, "CortinaMesas", Vector3(DRAPE_X, y, DOOR_GAP_Z + DOOR_GAP_HALF_M), Vector3(DRAPE_X, y, 5.0), DRAPE_HEIGHT_M)
 	VenueProps.drape(root, "CortinaFrente", Vector3(-28.6, y, 6.2), Vector3(-25.4, y, 6.2), DRAPE_HEIGHT_M)
 
 

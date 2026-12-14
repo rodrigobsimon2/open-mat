@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d2y72kf5hua4c"
-path="res://.godot/imported/exit-door.glb-c57bf7ab818e875200e997c836301246.scn"
+uid="uid://dwj3yskkgap15"
+path="res://.godot/imported/exit-wall.glb-ecfb306d068d254e25f945389dfc7e95.scn"
 
 [deps]
 
-source_file="res://assets/venues/tripo/props/exit-door.glb"
-dest_files=["res://.godot/imported/exit-door.glb-c57bf7ab818e875200e997c836301246.scn"]
+source_file="res://assets/venues/tripo/props/exit-wall.glb"
+dest_files=["res://.godot/imported/exit-wall.glb-ecfb306d068d254e25f945389dfc7e95.scn"]
 
 [params]
 

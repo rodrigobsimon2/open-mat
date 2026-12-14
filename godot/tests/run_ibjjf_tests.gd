@@ -246,11 +246,11 @@ func _test_arena_bout() -> void:
 	_expect(arena.get_node_or_null("BowlArena") == null and arena.scoreboard == null, "no bowl, no UFC graphic")
 	_expect(arena.get_node_or_null("Corners") == null, "no corner teams on the IBJJF mat")
 	var hall: Node = arena.get_node("IbjjfPavilion")
-	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 32 + 40 + 5 + 6, "two bleachers (two rows in front, four at the side), officials and the six technical-area coaches")
+	_expect(hall.find_children("Assento*", "MeshInstance3D", true, false).size() == 32 + 40 + 4 + 6, "two bleachers (two rows in front, four at the side), officials and the six technical-area coaches")
 	var vendors: VenueStaff = hall.find_child("TentVendors", true, false) as VenueStaff
 	_expect(vendors != null and vendors.get_child_count() == IbjjfPavilionProps.TENT_XS.size(), "a seller stands in every vendor tent (operator 10/12/2026)")
 	_expect(hall.find_child("VendorTables", true, false) != null and hall.find_child("TendaTetos", true, false) != null, "each tent is a Tripo canopy over a sales table")
-	_expect(hall.find_children("AssentoFixoMesa*", "MeshInstance3D", true, false).size() == 5 and hall.find_children("AssentoFixoTecnico*", "MeshInstance3D", true, false).size() == 6, "5 officials; the six coaches sit in the technical area, not on the mats")
+	_expect(hall.find_children("AssentoFixoMesa*", "MeshInstance3D", true, false).size() == 4 and hall.find_children("AssentoFixoTecnico*", "MeshInstance3D", true, false).size() == 6, "4 officials; the six coaches sit in the technical area, not on the mats")
 	_check_technical_area(hall)
 	await _check_hall_details(arena, hall)
 	_expect(is_equal_approx(OctagonBoundary.apothem_m, IbjjfAreaExit.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M), "hard limit past the yellow band")
@@ -393,7 +393,7 @@ func _check_mat_panels(hall: Node) -> void:
 	_expect(IbjjfMatPanels.row_runs(PackedInt32Array([0, 0, 0]), true)[0] == Vector2i(0, 1), "staggered rows open with a 1 m piece")
 	var mesh: ArrayMesh = IbjjfMatPanels.panel_mesh(2.0)
 	_expect(is_equal_approx(mesh.get_aabb().size.x, 2.0) and is_equal_approx(mesh.get_aabb().size.y, IbjjfMatPanels.BEVEL_M), "2 m panel with a chamfered edge")
-	_expect(hall.find_children("ibjjf_mat_side_desk*", "Node3D", true, false).size() == 5, "imported desk at each judging station")
+	_expect(hall.find_children("ibjjf_mat_side_desk*", "Node3D", true, false).size() == 4, "imported desk at each judging station")
 	var surface: StandardMaterial3D = mesh.surface_get_material(0) as StandardMaterial3D
 	_expect(surface.roughness_texture != null and mesh.surface_get_array_len(0) == 54, "embossed finish and rounded panel shoulder")
 	_expect(surface.normal_enabled and surface.albedo_texture == IbjjfTatamiSurface.albedo() and surface.vertex_color_use_as_albedo, "tatami finish with relief, colour per panel")
@@ -502,7 +502,6 @@ func _check_signage(hall: Node) -> void:
 	bare.free()
 	_expect(IbjjfHallSignage.banner_spots().size() == 4, "federation, title and Zebra banners on the back and front walls")
 	_expect(hall.get_node_or_null("TelaLed") != null and hall.get_node_or_null("AwardsPodium") != null, "LED wall and podium")
-	_expect(hall.find_children("Saida*", "Node3D", false, false).size() == IbjjfHallSignage.exit_spots().size(), "exit doors")
 	var boards: PackedFloat32Array = IbjjfHallSignage.board_centers()
 	_expect(hall.find_children("Placa*", "Node3D", false, false).size() == boards.size() and boards.size() > 12, "advertising boards behind the mats")
 	for x: float in boards:
