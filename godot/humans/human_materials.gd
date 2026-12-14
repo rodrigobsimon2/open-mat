@@ -25,7 +25,13 @@ static var _loaded: Dictionary[String, Texture2D] = {}
 
 static func texture(file: String) -> Texture2D:
 	## Kept loaded: reading a 2048 px skin took 100 ms per fighter.
-	var path: String = DIR + file + ".png"
+	return kept(DIR + file + ".png")
+
+
+static func kept(path: String) -> Texture2D:
+	## A texture by its full path, read once: every rig read the original fighter's skin
+	## again before being dressed (150 ms a person; operator 14/12/2026, slow suites).
+	## Example: kept("res://assets/humans/textures/trunks_normal.png")
 	if not _loaded.has(path) and ResourceLoader.exists(path):
 		_loaded[path] = load(path) as Texture2D
 	return _loaded.get(path)

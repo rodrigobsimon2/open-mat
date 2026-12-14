@@ -1302,6 +1302,17 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Godot headless (exige a versão de `godot/ENGINE_VERSION`). `--python-only`
   pula o Godot e mantém os testes Rust quando o Cargo está instalado. Uma
   suíte pode ser executada com `./tools/godot_test run_<nome>_tests`.
+  As suítes do Godot rodam em paralelo (metade dos núcleos, `TEST_JOBS=N`),
+  cada uma com a própria pasta de usuário, e o resumo mostra o tempo de cada
+  uma (operador, 14/12/2026: "demoram muito"). A suíte inteira leva ~8 min
+  em 12 núcleos; a mais lenta é a da chave (~5 min).
+- Montar uma arena custava 15 a 45 s porque cada móvel relia o GLB, cada rig
+  relia a cena e as texturas do lutador e reinstalava os clipes na biblioteca
+  que todos os rigs compartilham. Agora ficam guardados
+  (`TripoVenueModel.scene_of`, `FighterRig._packed`, `HumanMaterials.kept`,
+  `ExtraMotion._libraries`): 3 a 14 s na primeira montagem e 1 a 5 s nas
+  seguintes, medido em headless. Vale também para o carregamento no jogo,
+  ainda não medido no Windows nem no Mac.
 - Cada função nova tem teste; correção exige regressão. Testes rápidos,
   independentes e autoverificáveis; I/O externo com fakes nomeados.
 - Commits em `main` como `godot: …` ou `analysis: …`, descrevendo mudança,

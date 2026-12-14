@@ -21,19 +21,30 @@ const POSITION_HOLD_PATH: String = "res://assets/motion_extra/position_hold.res"
 const LIBRARY_PATHS: Array[String] = ["res://assets/motion_extra/double_leg.res", STANDING_ENTRIES_PATH, LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH, STANDING_THROWS_PATH, CLINCH_WALK_PATH, TRANSITION_DEFENSE_PATH, POSITION_HOLD_PATH]
 
 
+## Libraries already read, by path (operator 14/12/2026: the suites "demoram muito").
+static var _libraries: Dictionary[String, AnimationLibrary] = {}
+
+
 static func install(rig: FighterRig, library_path: String) -> void:
 	## Example: ExtraMotion.install(arena.fighter_a, ExtraMotion.LEG_LOCKS_PATH).
-	var source: AnimationLibrary = load(library_path) as AnimationLibrary
+	if not _libraries.has(library_path):
+		_libraries[library_path] = load(library_path) as AnimationLibrary
+	var source: AnimationLibrary = _libraries[library_path]
 	if source == null:
 		push_error("ExtraMotion: missing library %s; run tools/export_paired_motion_library.py" % library_path)
 		return
 	var destination: AnimationLibrary = rig.anim_player.get_animation_library("")
 	for clip: StringName in source.get_animation_list():
+		var animation: Animation = source.get_animation(clip)
+		# Every rig shares the fighter scene's library: a clip another rig already put
+		# there stays (each change made every player rebuild its caches, 1.8 s a rig).
+		if destination.has_animation(clip) and destination.get_animation(clip) == animation:
+			continue
 		# Libraries use the current YANM decoder, so they replace older GLB copies
 		# (LH000: 0x0004 channel missing in the GLB).
 		if destination.has_animation(clip):
 			destination.remove_animation(clip)
-		destination.add_animation(clip, source.get_animation(clip))
+		destination.add_animation(clip, animation)
 	AnimationCycle.register_events(_manifest_events(library_path))
 
 

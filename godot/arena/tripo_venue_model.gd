@@ -5,11 +5,22 @@ extends RefCounted
 const ROOT: String = "res://assets/venues/tripo/"
 
 
+## Scenes already read, by asset: without it every copy of a prop read its GLB again
+## (an arena places hundreds; operator 14/12/2026: the suites "demoram muito").
+static var _scenes: Dictionary[String, PackedScene] = {}
+
+
+static func scene_of(asset: String) -> PackedScene:
+	## Example: scene_of("props/box-truss").instantiate()
+	if not _scenes.has(asset):
+		_scenes[asset] = load(ROOT + asset + ".glb") as PackedScene
+	return _scenes[asset]
+
+
 static func place(
 	parent: Node3D, asset: String, at: Transform3D, size: Vector3, heading: float = 0.0
 ) -> Node3D:
-	var scene: PackedScene = load(ROOT + asset + ".glb") as PackedScene
-	var model: Node3D = scene.instantiate() as Node3D
+	var model: Node3D = scene_of(asset).instantiate() as Node3D
 	var holder: Node3D = Node3D.new()
 	holder.name = asset.get_file().replace("-", "_")
 	parent.add_child(holder, true)

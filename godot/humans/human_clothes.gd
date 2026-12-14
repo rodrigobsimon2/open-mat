@@ -55,8 +55,8 @@ static func _cloth(clothes: Dictionary, kit: Texture2D, garment: String, roughne
 
 static func _add_relief(material: StandardMaterial3D, garment: String) -> void:
 	material.normal_enabled = true
-	material.normal_texture = load(RELIEF_PATH % [garment, "normal"]) as Texture2D
+	material.normal_texture = HumanMaterials.kept(RELIEF_PATH % [garment, "normal"])
 	material.normal_scale = RELIEF_DEPTH[garment]
 	material.ao_enabled = true
-	material.ao_texture = load(RELIEF_PATH % [garment, "cavity"]) as Texture2D
+	material.ao_texture = HumanMaterials.kept(RELIEF_PATH % [garment, "cavity"])
 	material.ao_light_affect = FOLD_SHADE

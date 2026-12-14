@@ -51,13 +51,18 @@ var mode: Mode = Mode.GRAPPLE
 
 signal clip_finished(clip_name: String)
 
+## The rigged fighter scene, read once for every rig.
+static var _packed: PackedScene = null
+
 
 func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> void:
 	## Instantiate the rigged fighter GLB and attach YCX bone spheres. With a
 	## `character`, that person of HumanLooks (base human, operator 09/12/2026)
 	## replaces the roster mesh on the same animated skeleton; the tint colours
 	## rash guard and trunks.
-	var packed: PackedScene = load(FIGHTER_GLB_PATH) as PackedScene
+	if _packed == null:
+		_packed = load(FIGHTER_GLB_PATH) as PackedScene
+	var packed: PackedScene = _packed
 	if packed == null:
 		push_warning("FighterRig: could not load %s" % FIGHTER_GLB_PATH)
 		return
@@ -335,7 +340,7 @@ func _material_for(mesh_name: String, shorts_color: Color) -> StandardMaterial3D
 func _make_eyelash_material() -> StandardMaterial3D:
 	## Original 001_eyelash.dds: dark strands in alpha, transparent elsewhere.
 	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_texture = load(EYELASH_DIFFUSE_PATH) as Texture2D
+	material.albedo_texture = HumanMaterials.kept(EYELASH_DIFFUSE_PATH)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
@@ -357,9 +362,9 @@ func _make_fighter_material(mesh_name: String, shorts_color: Color) -> StandardM
 		material.albedo_color = Color(0.92, 0.90, 0.88)
 		material.roughness = 0.35
 	elif ResourceLoader.exists(SKIN_DIFFUSE_PATH):
-		material.albedo_texture = load(SKIN_DIFFUSE_PATH) as Texture2D
+		material.albedo_texture = HumanMaterials.kept(SKIN_DIFFUSE_PATH)
 		material.roughness = 1.0
-		material.roughness_texture = load(SKIN_ROUGHNESS_PATH) as Texture2D
+		material.roughness_texture = HumanMaterials.kept(SKIN_ROUGHNESS_PATH)
 		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		_set_normal_map(material, SKIN_NORMAL_PATH, SKIN_NORMAL_SCALE)
 		add_skin_response(material, SKIN_ROUGHNESS_SCALE)
@@ -387,14 +392,14 @@ static func _set_normal_map(material: StandardMaterial3D, path: String, strength
 	if not ResourceLoader.exists(path):
 		return
 	material.normal_enabled = true
-	material.normal_texture = load(path) as Texture2D
+	material.normal_texture = HumanMaterials.kept(path)
 	material.normal_scale = strength
 
 
 func _make_eye_material() -> StandardMaterial3D:
 	## Original MCT2 diffuse decoded by tools/export_fighter_eye_assets.py.
 	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_texture = load(EYE_DIFFUSE_PATH) as Texture2D
+	material.albedo_texture = HumanMaterials.kept(EYE_DIFFUSE_PATH)
 	# Generic PBR highlights are white even over a black diffuse pupil. At the
 	# gameplay camera scale they can obscure the recovered iris; use diffuse only.
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
