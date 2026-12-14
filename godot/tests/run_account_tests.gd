@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_link()
 	await _test_scan()
 	await _test_guided_link()
+	_test_server_change()
 	await _test_sync()
 	_test_rows()
 	_clean()
@@ -276,6 +277,18 @@ func _test_guided_link() -> void:
 	OS.set_environment("OPENMAT_SERVER", "")
 	_expect(AccountConfig.server(local) == "http://127.0.0.1:8765", "the setup's file gives the address")
 	DirAccess.remove_absolute(local)
+
+
+func _test_server_change() -> void:
+	var saved: AccountState = _client(FakeServer.new()).state
+	saved.device_id = "d1"
+	saved.server = "http://server"
+	var same: AccountClient = AccountClient.create("http://server", saved, FakeServer.new())
+	_expect(same.state.linked(), "the link holds on the same service")
+	var other: AccountClient = AccountClient.create("https://published", saved, FakeServer.new())
+	_expect(not other.state.linked(), "another service drops it")
+	same.free()
+	other.free()
 
 
 func _test_rows() -> void:

@@ -13,6 +13,9 @@ static func create(url: String = AccountConfig.server(), saved: AccountState = n
 	var client: AccountClient = AccountClient.new()
 	client.server = url
 	client.state = saved if saved != null else AccountState.load_from()
+	# A link made with another service (the test server, say) is worth nothing here.
+	if client.state.linked() and client.state.server != url:
+		client.state.forget()
 	client.transport = wire if wire != null else AccountTransport.new()
 	client.add_child(client.transport)
 	return client
@@ -47,6 +50,7 @@ func adopt(data: Dictionary, secret: String) -> void:
 	## The phone approved: the pending secret becomes this device's credential.
 	state.device_id = str(data.get("device_id", ""))
 	state.username = str(data.get("username", ""))
+	state.server = server
 	state.save()
 	SecretVault.store(state.installation_id, secret)
 

@@ -1,0 +1,31 @@
+<!-- Open Mat: Supabase Auth, "Magic Link" template. Colours from DESIGN.md.
+     Inline styles and tables only (mail clients); accents as entities. -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0f191f" style="background:#0f191f;padding:32px 12px;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:420px;background:#16232a;border:1px solid #31434b;font-family:Inter,Helvetica,Arial,sans-serif;">
+        <tr>
+          <td style="padding:16px 24px;border-bottom:1px solid #31434b;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-size:24px;font-weight:700;color:#eef2ef;">OPEN MAT</td>
+        </tr>
+        <tr>
+          <td style="padding:28px 24px 8px;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-size:30px;line-height:1.1;font-weight:700;color:#eef2ef;">SEU C&Oacute;DIGO DE ACESSO</td>
+        </tr>
+        <tr>
+          <td style="padding:0 24px 20px;font-size:16px;line-height:1.5;color:#c2d2d3;">Digite na p&aacute;gina aberta no celular.</td>
+        </tr>
+        <tr>
+          <td style="padding:0 24px 20px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#f1e7cd" style="background:#f1e7cd;padding:18px 8px;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-size:48px;line-height:1;font-weight:700;letter-spacing:10px;color:#1a292e;">{{ .Token }}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0 24px 24px;font-size:13px;line-height:1.5;color:#8ea3aa;">O c&oacute;digo vence em pouco tempo e s&oacute; funciona uma vez. Se voc&ecirc; n&atilde;o pediu, ignore este e-mail.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

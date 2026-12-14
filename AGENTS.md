@@ -1245,6 +1245,21 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   navegador só sai de vez com o servidor publicado. Com `~/.openmat.env`
   (`OPENMAT_SERVER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`) o mesmo script
   roda o `worker.py` no computador, e o jogo usa o endereço publicado.
+- **Publicado** (operador, 14/12/2026): Railway, projeto `openmat` na conta
+  pessoal (não a de trabalho), em `https://openmat-web-production.up.railway.app`,
+  serviços `openmat-web` e `openmat-cleanup` (cron `*/5`), região US East;
+  Supabase em `sa-east-1`, SQL aplicado. Atualizar: `railway up --service
+  <nome> --ci` dentro de `web/`. Segredos em `~/.openmat.env` (fora do git).
+  SMTP pelo provedor do operador; modelo do e-mail em `supabase/templates/`.
+  Verificado: páginas, vínculo criado, consultado e cancelado no Postgres, a
+  leitura da fila e uma limpeza. **Ainda não executados:** login por e-mail,
+  envio de fotos (política do Storage), `worker.py` numa captura real, o
+  `setup_mac.sh` publicado e um celular de verdade.
+- O servidor de teste roda em segundo plano (`setup_mac.sh stop` encerra) e
+  guarda o certificado próprio em `processor/models/certs`; o aviso do
+  navegador só sai de vez com o servidor publicado. Com `~/.openmat.env`
+  (`OPENMAT_SERVER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`) o mesmo script
+  roda o `worker.py` no computador, e o jogo usa o endereço publicado.
 - O Postgres (`internal/postgres`), o SQL, o Supabase, o Railway, o
   `worker.py` contra um projeto real, o cofre do macOS e do Windows, o
   script num Mac e um celular de verdade **nunca foram executados**. Nada
