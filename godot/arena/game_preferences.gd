@@ -37,6 +37,8 @@ static func set_reduce_motion(enabled: bool) -> void:
 
 static func _save() -> void:
 	var preferences: ConfigFile = ConfigFile.new()
+	# Keeps the sections written by hand ([account]).
+	preferences.load(SAVE_PATH)
 	preferences.set_value("display", "language", TranslationServer.get_locale())
 	preferences.set_value("display", "metric", metric)
 	preferences.set_value("display", "reduce_motion", reduce_motion)

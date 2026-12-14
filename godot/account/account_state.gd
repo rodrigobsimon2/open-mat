@@ -8,6 +8,8 @@ var path: String = PATH
 var installation_id: String = ""
 var device_id: String = ""
 var username: String = ""
+## The first screen was answered (WelcomePanel).
+var welcomed: bool = false
 ## fighter_id -> capture id being processed, followed across screens.
 var pending: Dictionary = {}
 
@@ -20,6 +22,7 @@ static func load_from(path: String = PATH) -> AccountState:
 		state.installation_id = str(data.get("installation_id", ""))
 		state.device_id = str(data.get("device_id", ""))
 		state.username = str(data.get("username", ""))
+		state.welcomed = bool(data.get("welcomed", false))
 		if data.get("pending") is Dictionary:
 			state.pending = data["pending"]
 	if state.installation_id.is_empty():
@@ -36,7 +39,7 @@ func save() -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"installation_id": installation_id, "device_id": device_id,
-			"username": username, "pending": pending}, "\t"))
+			"username": username, "pending": pending, "welcomed": welcomed}, "\t"))
 
 
 func forget() -> void:

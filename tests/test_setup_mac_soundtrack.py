@@ -79,7 +79,21 @@ printf '#!/bin/sh\nif [ "$1" = download ]; then echo audio > track.mp3; fi\n' > 
         main = SETUP.read_text().split("main() {", 1)[1]
         self.assertLess(main.index("import_project"), main.index("prepare_face_scan"))
         self.assertIn("continuing without Face Scan", main)
-        self.assertLess(main.index("open_project"), main.index("serve_face_scan"))
+        self.assertLess(main.index('"$start" "$root"'), main.index("open_project"))
+
+    def test_stop_leaves_other_processes_alone(self):
+        work = self.root / "processor/models"
+        work.mkdir(parents=True)
+        other = subprocess.Popen(["/bin/sleep", "30"])
+        self.addCleanup(other.kill)
+        (work / "demo.pid").write_text(str(other.pid))
+        result = subprocess.run(
+            ["/bin/sh", "-c", FUNCTIONS + '\nstop_face_scan "$1"', "sh", self.root],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIsNone(other.poll())
+        self.assertFalse((work / "demo.pid").exists())
 
     def test_missing_tools_without_homebrew_are_named(self):
         result = subprocess.run(
@@ -98,3 +112,24 @@ printf '#!/bin/sh\nif [ "$1" = download ]; then echo audio > track.mp3; fi\n' > 
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.root / "brew.txt").read_text().split(), ["install", "node", "uv"])
+
+    def published(self, text, call):
+        env_file = self.root / "openmat.env"
+        env_file.write_text(text)
+        return subprocess.run(
+            ["/bin/sh", "-c", FUNCTIONS + "\n" + call, "sh", self.root],
+            env=dict(self.env, OPENMAT_ENV_FILE=str(env_file)), capture_output=True, text=True,
+        )
+
+    def test_published_settings_are_read_without_running_the_file(self):
+        result = self.published('OPENMAT_SERVER="https://a.example"\n$(touch /nonexistent)\n',
+                                "published_setting OPENMAT_SERVER")
+        self.assertEqual(result.stdout.strip(), "https://a.example")
+        self.assertEqual(result.stderr, "")
+
+    def test_published_service_needs_https_and_the_processor_keys(self):
+        for text, message in [("OPENMAT_SERVER=http://a\n", "expected https"),
+                              ("OPENMAT_SERVER=https://a\n", "SUPABASE_SECRET_KEY")]:
+            result = self.published(text, 'run_worker "$1"')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(message, result.stderr)

@@ -42,6 +42,7 @@ func main() {
 		public := flags.String("url", "", "address the phone opens (default: this machine on the network)")
 		plain := flags.Bool("http", false, "serve without TLS (the camera only opens on localhost)")
 		game := flags.String("game", "", "also serve plain HTTP here for the game, such as 127.0.0.1:8765")
+		keep := flags.String("certs", "", "folder that keeps the certificate, so a phone accepts it only once")
 		mesh := flags.String("mesh", "", "folder of the exported head with anchors.npz: runs the real processor")
 		python := flags.String("python", "python3", "Python of the processor's environment")
 		script := flags.String("processor", "../processor/pipeline.py", "the processor")
@@ -51,7 +52,7 @@ func main() {
 		if *mesh != "" {
 			real = &processor{python: *python, script: *script, mesh: *mesh, skin: *skin}
 		}
-		err = demo(ctx, *address, *public, *game, *plain, real)
+		err = demo(ctx, *address, *public, *game, *keep, *plain, real)
 	default:
 		err = errors.New("usage: openmat serve|cleanup|demo, got " + command)
 	}

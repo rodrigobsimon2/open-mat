@@ -4868,8 +4868,8 @@ msgstr "Não foi possível gravar o rosto no disco."
 msgid "Face scan"
 msgstr "Face Scan"
 
-msgid "Link your account first, in Options, Account."
-msgstr "Vincule sua conta antes, em Opções, Conta."
+msgid "Step 1 of 2: link your phone to your account. The scan comes right after."
+msgstr "Passo 1 de 2: vincule o celular à sua conta. O scan vem logo depois."
 
 msgid "Scan with phone"
 msgstr "Escanear com o celular"
@@ -4954,3 +4954,15 @@ msgstr "USAR A DA CONTA"
 
 msgid "KEEP A COPY AND LOAD"
 msgstr "GUARDAR CÓPIA E USAR A DA CONTA"
+
+msgid "Sign in"
+msgstr "Entrar na conta"
+
+msgid "Create account"
+msgstr "Criar conta"
+
+msgid "Play offline"
+msgstr "Jogar offline"
+
+msgid "An account lets your phone scan your face into the game. You finish signing in on the phone."
+msgstr "A conta permite escanear o seu rosto pelo celular. O acesso é concluído no celular."

@@ -2,20 +2,11 @@ package main
 
 import (
 	"context"
-	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/rand"
-	"crypto/x509"
-	"crypto/x509/pkix"
-	"encoding/pem"
 	"html/template"
 	"log"
-	"math/big"
 	"net"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -35,43 +26,6 @@ func localAddress() string {
 	return connection.LocalAddr().(*net.UDPAddr).IP.String()
 }
 
-// selfSigned writes a one-day certificate so the phone can open the camera.
-func selfSigned(hosts ...string) (string, string, error) {
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		return "", "", err
-	}
-	template := x509.Certificate{SerialNumber: big.NewInt(time.Now().UnixNano()),
-		Subject: pkix.Name{CommonName: "Open Mat demo"}, NotBefore: time.Now().Add(-time.Hour),
-		NotAfter: time.Now().Add(24 * time.Hour), KeyUsage: x509.KeyUsageDigitalSignature,
-		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
-	for _, host := range hosts {
-		if ip := net.ParseIP(host); ip != nil {
-			template.IPAddresses = append(template.IPAddresses, ip)
-		} else {
-			template.DNSNames = append(template.DNSNames, host)
-		}
-	}
-	der, err := x509.CreateCertificate(rand.Reader, &template, &template, &key.PublicKey, key)
-	if err != nil {
-		return "", "", err
-	}
-	private, err := x509.MarshalECPrivateKey(key)
-	if err != nil {
-		return "", "", err
-	}
-	folder, err := os.MkdirTemp("", "openmat-demo-")
-	if err != nil {
-		return "", "", err
-	}
-	certificate, keyFile := filepath.Join(folder, "cert.pem"), filepath.Join(folder, "key.pem")
-	err = os.WriteFile(certificate, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0o600)
-	if err == nil {
-		err = os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: private}), 0o600)
-	}
-	return certificate, keyFile, err
-}
-
 var computer = template.Must(template.New("computer").Parse(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Computador de teste | Open Mat</title>
 <link rel="stylesheet" href="/static/app.css"></head><body><header class="bar"><span class="brand">Open Mat</span>
@@ -87,7 +41,7 @@ var computer = template.Must(template.New("computer").Parse(`<!DOCTYPE html><htm
 // at /demo. With `real` the queued captures go through the Python processor;
 // without it they finish empty. `game` is a plain HTTP address for the game on
 // this computer, which refuses the self-signed certificate the phone accepts.
-func demo(ctx context.Context, address, public, game string, plain bool, real *processor) error {
+func demo(ctx context.Context, address, public, game, keep string, plain bool, real *processor) error {
 	_, port, err := net.SplitHostPort(address)
 	if err != nil {
 		return err
@@ -101,7 +55,7 @@ func demo(ctx context.Context, address, public, game string, plain bool, real *p
 	}
 	public = strings.TrimRight(public, "/")
 	cfg := config.Config{PublicBaseURL: public, SupabaseURL: public, PublishableKey: "demo-publishable",
-		PairHMACKey: []byte("demo-key-demo-key-demo-key-demo-key"), MeshVersion: "demo",
+		PairHMACKey: []byte("demo-key-demo-key-demo-key-demo-key"), MeshVersion: "demo", DemoCode: mock.Code,
 		ConsentVersion: "2026-12-14", TermsVersion: "2026-12-14"}
 	if real != nil {
 		if cfg.MeshVersion, err = real.version(); err != nil {
@@ -132,12 +86,15 @@ func demo(ctx context.Context, address, public, game string, plain bool, real *p
 	}
 	var certificate, key string
 	if !plain {
-		if certificate, key, err = selfSigned("localhost", "127.0.0.1", localAddress()); err != nil {
+		if certificate, key, err = certificateFor(keep, "localhost", "127.0.0.1", localAddress()); err != nil {
 			return err
 		}
-		defer os.RemoveAll(filepath.Dir(certificate))
 	}
-	log.Printf("demo: abra %s/demo (certificado próprio: aceite o aviso no navegador)", public)
+	if game == "" {
+		log.Printf("demo: abra %s/demo (certificado próprio: aceite o aviso no navegador)", public)
+	} else {
+		log.Printf("demo: celular em %s; os QR codes aparecem dentro do jogo", public)
+	}
 	return run(ctx, httpServer(address, root), certificate, key)
 }
 

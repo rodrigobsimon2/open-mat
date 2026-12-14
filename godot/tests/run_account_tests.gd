@@ -39,6 +39,7 @@ func _run() -> void:
 	_test_residual()
 	await _test_link()
 	await _test_scan()
+	await _test_guided_link()
 	await _test_sync()
 	_test_rows()
 	_clean()
@@ -198,7 +199,7 @@ func _test_link() -> void:
 	var panel: AccountPanel = AccountPanel.new()
 	panel.client = _client(server)
 	root.add_child(panel)
-	await panel.start_link()
+	await panel.link_phone()
 	_expect(panel.picture.texture != null and "AAAA-BBBB" in panel.code_label.text, "QR and code are shown")
 	var asked: Dictionary = JSON.parse_string(server.sent[0]["body"])
 	await panel.tick()
@@ -226,7 +227,7 @@ func _test_scan() -> void:
 	panel.cache_root = ROOT
 	panel.client = _client(server)
 	root.add_child(panel)
-	await panel.start_link()
+	await panel.start_scan()
 	await panel.tick()
 	_expect(panel.client.state.pending[profile.fighter_id] == SCAN, "the capture is followed across screens")
 	await panel.tick()
@@ -239,6 +240,42 @@ func _test_scan() -> void:
 	await panel.client.call_api(HTTPClient.METHOD_GET, "/captures/" + SCAN)
 	_expect(not panel.client.state.linked(), "a refused credential unlinks")
 	panel.free()
+
+
+func _test_guided_link() -> void:
+	## Face Scan offers the link in place; the first screen is answered once.
+	var server: FakeServer = FakeServer.new()
+	var qr: String = Marshalls.raw_to_base64(Image.create(4, 4, false, Image.FORMAT_RGB8).save_png_to_buffer())
+	server.replies = {"/devices/start": [201, {"session_id": "s1", "screen_id": "AB12", "qr_png": qr}],
+		"/pairing/s1": [200, {"state": "linked", "device_id": "d1", "username": "ana"}]}
+	var panel: FaceScanPanel = FaceScanPanel.new()
+	panel.profile = CafProfile.new()
+	panel.profile_path = PROFILE
+	panel.client = _client(server)
+	panel.client.state.forget()
+	root.add_child(panel)
+	await panel.link_phone()
+	await panel.tick()
+	var first: Button = panel.actions.get_child(0) as Button
+	_expect(panel.client.state.linked() and first.text == LocalText.label("Scan with phone"), "linking leads straight to the scan")
+	panel.free()
+	var welcome: WelcomePanel = WelcomePanel.new()
+	welcome.client = _client(FakeServer.new())
+	welcome.client.state.forget()
+	welcome.client.state.welcomed = false
+	root.add_child(welcome)
+	_expect(welcome.actions.get_child_count() == 3, "sign in, create account or play offline")
+	_expect((welcome.actions.get_child(2) as Button).text == LocalText.label("Play offline"), "offline is the way out")
+	welcome.close()
+	_expect(AccountState.load_from(welcome.client.state.path).welcomed, "the answer is remembered")
+	welcome.free()
+	var local: String = "user://account_server_test.cfg"
+	var file: ConfigFile = ConfigFile.new()
+	file.set_value("account", "server", "http://127.0.0.1:8765/")
+	file.save(local)
+	OS.set_environment("OPENMAT_SERVER", "")
+	_expect(AccountConfig.server(local) == "http://127.0.0.1:8765", "the setup's file gives the address")
+	DirAccess.remove_absolute(local)
 
 
 func _test_rows() -> void:

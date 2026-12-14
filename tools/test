@@ -28,7 +28,8 @@ if [ "${1:-}" = "--python-only" ]; then
     exit 0
 fi
 # The longest suites go first, so the last ones to finish are short.
-all_suites="tests/run_bracket_tests.gd
+all_suites="tests/run_account_tests.gd
+tests/run_bracket_tests.gd
 tests/run_venue_walkway_tests.gd
 tests/run_corner_coaches_tests.gd
 tests/run_awards_podium_tests.gd

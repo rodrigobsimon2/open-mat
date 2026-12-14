@@ -15,7 +15,9 @@ function confirm(address: string, done: () => Promise<unknown> | unknown): void 
   const code = field("code", "Código recebido", {
     type: "text", class: "code", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "8", required: true,
   }, "Você pode colar o código.");
-  show("Conta", "Confira seu e-mail", h("p", {}, `Código enviado para ${address}.`),
+  const demo = document.body.dataset.demoCode;
+  const sent = demo ? `Modo de teste: nenhum e-mail é enviado. Digite ${demo}.` : `Código enviado para ${address}.`;
+  show("Conta", "Confira seu e-mail", h("p", {}, sent),
     form("Confirmar", [code.box], async () => {
       await checkCode(address, code.input.value);
       await done();

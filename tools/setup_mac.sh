@@ -13,16 +13,21 @@
 # 5. Imports the project once (builds godot/.godot/).
 # 6. Face Scan (macOS 15 or later): installs go, node and uv with Homebrew when
 #    missing, prepares Python 3.12, the processor (EOS), the capture page and
-#    the head mesh, opens the editor pointed at the local server and runs that
-#    server in this terminal (Ctrl-C stops it). Accounts and database are in
-#    memory: nothing is published, and they are gone when it stops. In the
-#    game: OPTIONS -> Account (scan the QR with the phone, same Wi-Fi, accept
-#    the certificate, code 123456), then My Fighter -> Physical appearance ->
-#    Face scan.
+#    the head mesh, starts a local server in the background, writes its address
+#    to godot/account_server.cfg and opens the editor. Accounts and database are
+#    in memory: nothing is published, and they are gone when it stops
+#    (`setup_mac.sh stop`, or a restart of the Mac). In the game: My Fighter ->
+#    Physical appearance -> Face scan.
 #
 # Example, on a fresh Mac (the repository is private: `gh auth login` first):
 #   gh repo clone rodrigobsimon2/open-mat ~/open-mat && ~/open-mat/tools/setup_mac.sh
 # Later updates: run it again; it pulls, reimports and opens (no download).
+# Published service: with ~/.openmat.env (chmod 600) holding
+#   OPENMAT_SERVER=https://<the Railway domain>
+#   SUPABASE_URL=https://<project>.supabase.co
+#   SUPABASE_SECRET_KEY=<the processor's secret key>
+# step 6 runs the processor (processor/worker.py) on this Mac instead of the
+# local test server, and the game talks to the published address.
 # Options (environment): OPEN_MAT_REPO (owner/name), OPEN_MAT_DIR (clone
 # folder, default ~/open-mat), NO_EDITOR=1 (do not open the editor),
 # PLAY=1 (start the game instead of the editor), NO_PULL=1 (keep the clone as is),
@@ -42,6 +47,8 @@ BIN_DIR="$HOME/.local/bin"
 # Plain HTTP for the game on this Mac: Godot refuses the self-signed certificate
 # the phone accepts.
 GAME_SERVER="127.0.0.1:8765"
+PUBLISHED_ENV="${OPENMAT_ENV_FILE:-$HOME/.openmat.env}"
+BASE_SKIN="godot/assets/humans/textures/skin_young_caucasian_male.png"
 
 fail() {
     echo "setup_mac: $1" >&2
@@ -225,21 +232,88 @@ prepare_face_scan() (
     [ -x "$venv/bin/python" ] || uv venv --python 3.12 "$venv"
     VIRTUAL_ENV="$venv" uv pip install -r processor/requirements.txt
     "$venv/bin/python" processor/fetch_models.py
-    (cd web/ui && npm ci && npm run build)
+    is_published || (cd web/ui && npm ci && npm run build)
     "$GODOT_BIN" --headless --path godot -s tools/export_face_mesh.gd -- "$work/mesh"
     # The front view of the neutral head needs a real renderer: a window opens for a few seconds.
     "$GODOT_BIN" --path godot -s tools/render_scan_views.gd -- "$work/front" targets
     "$venv/bin/python" processor/anchors.py "$work/mesh" "$work/front/0000.png"
 )
 
+stop_face_scan() {
+    # Only the server this script started (its pid file).
+    pid_file="$1/processor/models/demo.pid"
+    [ -f "$pid_file" ] || return 0
+    pid=$(cat "$pid_file")
+    case "$(ps -p "$pid" -o command= 2>/dev/null)" in
+        *openmat*demo* | *worker.py*) kill "$pid" ;;
+    esac
+    rm -f "$pid_file"
+}
+
 serve_face_scan() {
-    cd "$1/web"
-    exec go run ./cmd/openmat demo -game "$GAME_SERVER" -mesh "$1/processor/models/mesh" \
-        -python "$1/.venv-face/bin/python"
+    # In the background, so this terminal is free again.
+    work="$1/processor/models"
+    (cd "$1/web" && go build -o "$work/openmat" ./cmd/openmat) || return 1
+    stop_face_scan "$1"
+    (cd "$1/web" && { nohup "$work/openmat" demo -game "$GAME_SERVER" -certs "$work/certs" \
+        -mesh "$work/mesh" -python "$1/.venv-face/bin/python" >"$work/demo.log" 2>&1 &
+        echo $! >"$work/demo.pid"; })
+    write_server "$1" "http://$GAME_SERVER"
+    printf '%s\n' "" \
+        "Face Scan pronto. O servidor de teste ficou rodando em segundo plano." \
+        "  1. No jogo: MY FIGHTER -> APARÊNCIA FÍSICA -> FACE SCAN -> VINCULAR O CELULAR." \
+        "  2. Aponte a câmera do celular (mesma rede Wi-Fi) para o QR na tela do jogo." \
+        "     No aviso do certificado: Mostrar detalhes -> visitar este site." \
+        "  3. A página mostra o código. Depois, ESCANEAR COM O CELULAR." \
+        "Parar o servidor: $1/tools/setup_mac.sh stop" \
+        "Registro:         $work/demo.log"
+}
+
+published_setting() {
+    # The value of NAME= in the file, without quotes; the file is never executed.
+    sed -n "s/^$1=//p" "$PUBLISHED_ENV" 2>/dev/null | tail -n 1 | tr -d "\"'\r"
+}
+
+is_published() {
+    [ -n "$(published_setting OPENMAT_SERVER)" ]
+}
+
+write_server() {
+    printf '[account]\nserver="%s"\n' "$2" >"$1/godot/account_server.cfg"
+}
+
+run_worker() {
+    # The published service: only the processor runs here.
+    work="$1/processor/models"
+    server=$(published_setting OPENMAT_SERVER)
+    url=$(published_setting SUPABASE_URL)
+    key=$(published_setting SUPABASE_SECRET_KEY)
+    case "$server" in
+        https://*) ;;
+        *) echo "setup_mac: OPENMAT_SERVER in $PUBLISHED_ENV is '$server', expected https://..." >&2; return 1 ;;
+    esac
+    [ -n "$url" ] && [ -n "$key" ] || { echo "setup_mac: $PUBLISHED_ENV needs SUPABASE_URL and SUPABASE_SECRET_KEY." >&2; return 1; }
+    stop_face_scan "$1"
+    (cd "$1/processor" && {
+        SUPABASE_URL="$url" SUPABASE_SECRET_KEY="$key" nohup "$1/.venv-face/bin/python" worker.py \
+            "$work/mesh" "$1/$BASE_SKIN" >"$work/demo.log" 2>&1 &
+        echo $! >"$work/demo.pid"
+    })
+    write_server "$1" "$server"
+    printf '%s\n' "" \
+        "Face Scan pronto, usando $server. O processador ficou rodando neste Mac." \
+        "Versão da malha (MESH_VERSION no Railway): $(sed -n 's/.*"mesh_version": *"\([^"]*\)".*/\1/p' "$work/mesh/mesh.json")" \
+        "No jogo: MY FIGHTER -> APARÊNCIA FÍSICA -> FACE SCAN." \
+        "Parar o processador: $1/tools/setup_mac.sh stop" \
+        "Registro:            $work/demo.log"
 }
 
 main() {
     check_platform
+    if [ "${1:-}" = "stop" ]; then
+        stop_face_scan "$(cd "$(dirname "$0")/.." && pwd -P)"
+        return
+    fi
     root=$(repo_root)
     check_pinned_version "$root"
     install_godot
@@ -251,13 +325,16 @@ main() {
     if [ "${NO_FACE_SCAN:-0}" != "1" ]; then
         if prepare_face_scan "$root"; then
             face_scan=1
-            export OPENMAT_SERVER="http://$GAME_SERVER"
+            start=serve_face_scan
+            if is_published; then start=run_worker; fi
+            "$start" "$root" || { face_scan=0; echo "setup_mac: Face Scan did not start." >&2; }
         else
             echo "setup_mac: continuing without Face Scan." >&2
         fi
     fi
+    # Without the server, the game must not offer a scan that cannot work.
+    [ "$face_scan" = "1" ] || rm -f "$root/godot/account_server.cfg"
     open_project "$root"
-    [ "$face_scan" = "0" ] || serve_face_scan "$root"
 }
 
 main "$@"

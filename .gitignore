@@ -37,6 +37,7 @@ __pycache__/
 /native/openmat_face/target/
 /processor/models/
 /.venv-face/
+/godot/account_server.cfg
 analysis/motion_assets/xenia_runtime/**/*.bin*
 
 # ufc_reader captures (~25 MB per minute); layout.json stays tracked.

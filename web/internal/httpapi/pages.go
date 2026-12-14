@@ -35,7 +35,7 @@ func (p *pages) register(mux *http.ServeMux, cfg config.Config) {
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			err := p.views.ExecuteTemplate(w, "page.html", map[string]string{
-				"Flow": flow, "Title": title, "SupabaseURL": cfg.SupabaseURL, "Key": cfg.PublishableKey})
+				"Flow": flow, "Title": title, "SupabaseURL": cfg.SupabaseURL, "Key": cfg.PublishableKey, "DemoCode": cfg.DemoCode})
 			if err != nil {
 				log.Printf("page %s: %v", flow, err)
 			}

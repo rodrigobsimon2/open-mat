@@ -81,6 +81,7 @@ var event_logo_rects: Array[TextureRect] = []
 var buttons: Array[Button] = []
 var options_panel: OptionsPanel
 var career_entry: CareerEntry
+var welcome_panel: WelcomePanel
 var _transition_curtain: ColorRect
 var _curtain_alpha: float = 1.0
 
@@ -149,7 +150,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif phase == Phase.PRESS_START and confirm:
 		_enter_phase(Phase.MAIN_MENU)
 		get_viewport().set_input_as_handled()
-	elif phase == Phase.MAIN_MENU and options_panel == null and event.is_action_pressed(&"ui_cancel"):
+	elif phase == Phase.MAIN_MENU and options_panel == null and welcome_panel == null and event.is_action_pressed(&"ui_cancel"):
 		_enter_phase(Phase.PRESS_START)
 		get_viewport().set_input_as_handled()
 
@@ -176,6 +177,24 @@ func _enter_phase(next: Phase) -> void:
 		buttons[0].grab_focus()
 		# The soundtrack starts only once ✕ opens the main menu (operator, 28/11/2026).
 		SoundtrackPlayer.ensure(get_tree()).play_context(SoundtrackPlayer.CONTEXT_MENU)
+		if WelcomePanel.due():
+			open_welcome()
+
+
+func open_welcome(panel: WelcomePanel = WelcomePanel.new()) -> WelcomePanel:
+	main_menu_layer.hide()
+	welcome_panel = panel
+	welcome_panel.closed.connect(_close_welcome)
+	add_child(welcome_panel)
+	move_child(_transition_curtain, -1)
+	return welcome_panel
+
+
+func _close_welcome() -> void:
+	welcome_panel.queue_free()
+	welcome_panel = null
+	main_menu_layer.show()
+	buttons[0].grab_focus()
 
 
 func _build_curtain() -> void:

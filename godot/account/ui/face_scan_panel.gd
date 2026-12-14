@@ -32,7 +32,7 @@ func persist() -> Error:
 
 func open() -> void:
 	if not client.state.linked():
-		show_state("Face scan", LocalText.message("Link your account first, in Options, Account."), [])
+		show_state("Face scan", LocalText.message("Step 1 of 2: link your phone to your account. The scan comes right after."), [["Link phone", link_phone]])
 		return
 	if AppearanceSync.pending(profile, client.state.username) and await conflicted():
 		return
@@ -40,13 +40,13 @@ func open() -> void:
 	if not _capture_id.is_empty():
 		on_captured(_capture_id)
 		return
-	var choices: Array = [["Scan with phone", start_link]]
+	var choices: Array = [["Scan with phone", start_scan]]
 	if not profile.scan_id.is_empty():
 		choices.append(["Remove scan", remove_scan])
 	show_state("Face scan", LocalText.message("The name of %s goes to your account, and your phone takes the pictures.") % profile.display_name(), choices)
 
 
-func start_link() -> void:
+func start_scan() -> void:
 	var fighter_id: String = profile.ensure_fighter_id()
 	persist()
 	var saved: Dictionary = await client.call_api(HTTPClient.METHOD_POST, "/fighters",
@@ -56,7 +56,7 @@ func start_link() -> void:
 		return
 	var answer: Dictionary = await client.start_scan(fighter_id)
 	if answer["ok"]:
-		show_qr("Face scan", LocalText.message("Point the phone camera at the QR code. Keep a neutral face."), answer["data"])
+		show_qr("Face scan", LocalText.message("Point the phone camera at the QR code. Keep a neutral face."), answer["data"], start_scan)
 	else:
 		status_label.text = answer["message"]
 
@@ -100,7 +100,7 @@ func tick() -> void:
 		"failed", "deleting":
 			_session = {}
 			forget_capture()
-			show_state("Face scan", failure_text(str(answer["data"].get("error_code", ""))), [["Scan again", start_link]])
+			show_state("Face scan", failure_text(str(answer["data"].get("error_code", ""))), [["Scan again", start_scan]])
 
 
 static func failure_text(code: String) -> String:

@@ -19,6 +19,9 @@ var code_label: Label
 var status_label: Label
 var actions: VBoxContainer
 var _session: Dictionary = {}
+## The last row of every state; ○ does the same.
+var back_label: String = "Back"
+var _remake: Callable = Callable()
 var _wait: float = 0.0
 var _interval: float = POLL_SEC
 var _busy: bool = false
@@ -76,7 +79,7 @@ func open() -> void:
 		show_state("Account", LocalText.message("Linked as %s.") % client.state.username,
 			[["Sign out", sign_out], ["Delete account", explain_deletion]])
 	else:
-		show_state("Account", LocalText.message("Link your phone to use Face Scan."), [["Link phone", start_link]])
+		show_state("Account", LocalText.message("Link your phone to use Face Scan."), [["Link phone", link_phone]])
 
 
 func show_state(title: String, text: String, choices: Array) -> void:
@@ -89,14 +92,15 @@ func show_state(title: String, text: String, choices: Array) -> void:
 	for old: Node in actions.get_children():
 		actions.remove_child(old)
 		old.queue_free()
-	for choice: Array in choices + [["Back", close]]:
+	for choice: Array in choices + [[back_label, close]]:
 		var row: Button = UiKit.menu_row(choice[0], WIDTH)
 		row.pressed.connect(choice[1])
 		actions.add_child(row)
 	(actions.get_child(0) as Button).grab_focus()
 
 
-func show_qr(title: String, text: String, data: Dictionary) -> void:
+func show_qr(title: String, text: String, data: Dictionary, remake: Callable) -> void:
+	_remake = remake
 	show_state(title, text, [["New QR code", renew_qr]])
 	var png: PackedByteArray = Marshalls.base64_to_raw(str(data.get("qr_png", "")))
 	var image: Image = Image.new()
@@ -112,17 +116,17 @@ func show_qr(title: String, text: String, data: Dictionary) -> void:
 	_wait = POLL_SEC
 
 
-func start_link() -> void:
+func link_phone() -> void:
 	var answer: Dictionary = await client.start_link()
 	if answer["ok"]:
-		show_qr("Link phone", LocalText.message("Point the phone camera at the QR code and confirm your e-mail."), answer["data"])
+		show_qr("Link phone", LocalText.message("Point the phone camera at the QR code and confirm your e-mail."), answer["data"], link_phone)
 	else:
 		status_label.text = answer["message"]
 
 
 func renew_qr() -> void:
 	cancel_session()
-	start_link()
+	_remake.call()
 
 
 func sign_out() -> void:

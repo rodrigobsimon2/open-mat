@@ -1224,11 +1224,15 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
 `supabase/migrations/`, `processor/` (Python: ajuste e textura),
 `native/openmat_face` (`bake_uv` em Rust) e `godot/account/`.
 
-- **O jogo só mostra conta e Face Scan com um servidor configurado**
-  (`OPENMAT_SERVER` ou `[account] server` em `options.cfg`): OPTIONS →
-  Account e a linha FACE SCAN em APARÊNCIA FÍSICA. A aparência só muda em
-  **Aplicar**; o scan entra sobre o homem médio e os sliders somam por cima
-  (`HumanLooks.for_character`, `colors["scan"]`).
+- **O jogo só mostra conta e Face Scan com um servidor configurado**:
+  `godot/account_server.cfg` (fora do git, escrito pelo `setup_mac.sh`;
+  ignorado em headless), `OPENMAT_SERVER` ou `[account] server` em
+  `options.cfg`. Há três entradas: a primeira tela (`WelcomePanel`: Entrar /
+  Criar conta / Jogar offline, plano §1), OPTIONS → Account e MY FIGHTER →
+  APARÊNCIA FÍSICA → FACE SCAN, que vincula ali mesmo e segue para o scan
+  (operador, 14/12/2026: "o caminho de vincular não está claro"). A aparência
+  só muda em **Aplicar**; o scan entra sobre o homem médio e os sliders somam
+  por cima (`HumanLooks.for_character`, `colors["scan"]`).
 - **Testar num computador só** (Mac com macOS 15+):
   `tools/setup_mac.sh` (operador: "coloque tudo no setup_mac.sh") prepara
   Python 3.12, o processador com EOS, a página e a malha, abre o editor e
@@ -1236,6 +1240,11 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   (operador: "levante um mock"; código de e-mail 123456). O celular usa o
   endereço HTTPS; o jogo, `OPENMAT_SERVER=http://127.0.0.1:8765`, porque o
   Godot recusa o certificado próprio.
+- O servidor de teste roda em segundo plano (`setup_mac.sh stop` encerra) e
+  guarda o certificado próprio em `processor/models/certs`; o aviso do
+  navegador só sai de vez com o servidor publicado. Com `~/.openmat.env`
+  (`OPENMAT_SERVER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`) o mesmo script
+  roda o `worker.py` no computador, e o jogo usa o endereço publicado.
 - O Postgres (`internal/postgres`), o SQL, o Supabase, o Railway, o
   `worker.py` contra um projeto real, o cofre do macOS e do Windows, o
   script num Mac e um celular de verdade **nunca foram executados**. Nada

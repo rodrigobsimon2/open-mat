@@ -18,6 +18,7 @@ type Config struct {
 	ConsentVersion string
 	TermsVersion   string
 	Port           string
+	DemoCode       string // the demo sends no e-mail: the pages show this code
 }
 
 // Load returns the settings, naming every missing variable.
