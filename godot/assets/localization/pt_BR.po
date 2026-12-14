@@ -4448,17 +4448,20 @@ msgstr "ÁREA DE AQUECIMENTO · %s"
 msgid "NEXT: %s"
 msgstr "PRÓXIMA: %s"
 
-msgid "NEXT BOUT IN %d:%02d"
-msgstr "PRÓXIMA LUTA EM %d:%02d"
+msgid "HUMBLE / RESPECTFUL"
+msgstr "HUMILDE / RESPEITOSO"
 
-msgid "WAIT FOR THE ABSOLUTE"
-msgstr "ESPERAR O ABSOLUTO"
+msgid "CALLOUT / TRASH TALK"
+msgstr "DESAFIAR / PROVOCAR"
 
-msgid "WAIT FOR THE NEXT BOUT"
-msgstr "ESPERAR A PRÓXIMA LUTA"
+msgid "LS  CHOOSE   ✕  ANSWER"
+msgstr "LS  ESCOLHER   ✕  RESPONDER"
 
-msgid "SKIP TO THE NEXT BOUT"
-msgstr "PULAR PARA A PRÓXIMA LUTA"
+msgid "POSTED TO MATFEED: %s"
+msgstr "PUBLICADO NO MATFEED: %s"
+
+msgid "✕  SIT"
+msgstr "✕  SENTAR"
 
 msgid "STRETCH"
 msgstr "ALONGAR"
@@ -4474,9 +4477,6 @@ msgstr "INSCREVER NO ABSOLUTO"
 
 msgid "LEAVE THE EVENT"
 msgstr "SAIR DO EVENTO"
-
-msgid "WALK TO THE EXIT"
-msgstr "ANDAR ATÉ A SAÍDA"
 
 msgid "✕  LEAVE THE EVENT"
 msgstr "✕  SAIR DO EVENTO"
@@ -4495,12 +4495,6 @@ msgstr "OITAVAS DE FINAL"
 
 msgid "AGE %d"
 msgstr "%d ANOS"
-
-msgid "✕  WARM UP"
-msgstr "✕  AQUECER"
-
-msgid "BACK TO THE WARM-UP"
-msgstr "VOLTAR AO AQUECIMENTO"
 
 msgid "WON BY %s"
 msgstr "VENCEU POR %s"
@@ -4600,3 +4594,24 @@ msgstr "✕ MARCAR COMO LIDA"
 
 msgid "No messages yet. News and offers arrive after your events."
 msgstr "Nenhuma mensagem ainda. Notícias e propostas chegam depois dos seus eventos."
+
+msgid "FACIAL HAIR"
+msgstr "BARBA"
+
+msgid "SHAVED"
+msgstr "RASPADA"
+
+msgid "STUBBLE"
+msgstr "POR FAZER"
+
+msgid "MOUSTACHE"
+msgstr "BIGODE"
+
+msgid "GOATEE"
+msgstr "CAVANHAQUE"
+
+msgid "FULL BEARD"
+msgstr "BARBA CHEIA"
+
+msgid "LONG BEARD"
+msgstr "BARBA LONGA"

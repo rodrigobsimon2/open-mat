@@ -46,6 +46,8 @@ static func _wear_head(rig: FighterRig, look: HumanAppearance, weights: Dictiona
 	]
 	if not look.hair.is_empty():
 		worn.append(_wear(rig, "HumanHair", "hair_" + look.hair, [], weights, HumanMaterials.hair(look)))
+	if ResourceLoader.exists(PARTS_DIR % ("beard_" + look.beard)):
+		worn.append(_wear(rig, "HumanBeard", "beard_" + look.beard, [], weights, HumanMaterials.beard(look)))
 	return worn
 
 

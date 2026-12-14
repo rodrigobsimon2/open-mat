@@ -23,6 +23,7 @@ const STAGE_HEIGHT_M: float = 0.15
 const MARK_CENTER: Vector2 = Vector2(1.925, 2.71)
 const MARK_SIZE: Vector2 = Vector2(1.2, 0.825)
 const FONT_SIZE: int = 128
+const BACK_COLOR: Color = Color("#17191d")
 
 
 ## Builds the panel facing +Z at local depth z behind the podium.
@@ -38,6 +39,14 @@ static func build(podium: Node3D, skin: String, title: String, z: float) -> void
 	board.material_override = print_ink
 	podium.add_child(board)
 	board.position = Vector3(0, SIZE.y * 0.5, z)
+	# A plain dark back: seen from behind, the one-sided print was not there at all
+	# (operator 13/12/2026: "a placa atrás do pódio some quando vista por trás").
+	var back: MeshInstance3D = MeshInstance3D.new()
+	back.name = "EventAwardsBannerBack"
+	back.mesh = quad
+	back.material_override = IbjjfPavilion.material(BACK_COLOR, 0.8)
+	board.add_child(back)
+	back.rotation.y = PI
 	_write_title(podium, title, z + 0.01)
 	if skin == "ibjjf":
 		_hang_seal(podium, z + 0.01)

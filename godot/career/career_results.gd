@@ -9,8 +9,10 @@ extends RefCounted
 ## Example: var summary := CareerResults.apply_bout(state, event, cup, true, "submission", 6, "Ryan Cole")
 
 const UFC_OPEN_GOLD: int = 600
-const UFC_GUEST_SHOW: int = 2000
-const UFC_GUEST_WIN: int = 2000
+## Operator 13/12/2026: "tá muito fácil ganhar dinheiro": guest purses, sponsor bonuses
+## and call fees (CareerSponsorship) were halved; teaching still pays the living bill.
+const UFC_GUEST_SHOW: int = 1000
+const UFC_GUEST_WIN: int = 1000
 const WIN_HYPE: int = 80
 const SUB_HYPE: int = 70
 const LOSS_HYPE: int = -40
@@ -48,6 +50,8 @@ class Summary:
 	var new_slots: PackedStringArray = PackedStringArray()
 	## The bout's action lines for the summary (BoutStats.lines).
 	var action_lines: Array[String] = []
+	## The interview answered in the arena (ArenaInterview): what was posted.
+	var interview_posted: String = ""
 
 	func net() -> int:
 		var total: int = 0

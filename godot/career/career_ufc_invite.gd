@@ -10,9 +10,11 @@ extends RefCounted
 ## The three thresholds are prototype values, not from the spec.
 ## Example: CareerUfcInvite.weekly_check(state)
 
-const SUB_WINS: int = 3
-const EVENTS: int = 3
-const HYPE: int = 1000
+## Operator 13/12/2026: "tá bem fácil ser chamado pra lutar o ufc bjj" (were 3, 3 and
+## 1000: two good Opens were enough).
+const SUB_WINS: int = 6
+const EVENTS: int = 6
+const HYPE: int = 2500
 const KIND: String = "ufc_card"
 
 

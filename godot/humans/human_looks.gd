@@ -10,6 +10,9 @@ const HAIR_STYLES: PackedStringArray = [
 	"", "buzz", "short01", "short02", "short04", "afro01",
 	"bob01", "bob02", "braid01", "long01", "ponytail01",
 ]
+## FACIAL HAIR 1..N of Create A Fighter (0 = shaved); tools/build_facial_hair.gd.
+## The stubble is painted on the skin; the others are meshes (tools/build_beards.gd).
+const BEARDS: PackedStringArray = ["stubble", "moustache", "goatee", "full", "long"]
 const BLACK_HAIR: Color = Color(0.035, 0.028, 0.025)
 const DARK_HAIR: Color = Color(0.09, 0.055, 0.035)
 const BROWN_HAIR: Color = Color(0.2, 0.12, 0.07)
@@ -73,6 +76,13 @@ const TABLE: Dictionary = {
 		"race": Vector3(0.0, 0.0, 1.0), "skin": "young_caucasian_male", "hair": "short01", "hair_color": BLOND_HAIR,
 		"eyes": "blue", "face": {"chin_height": 0.3, "nose_width": -0.2, "mouth_width": 0.3},
 	},
+	# The operator's own face, scanned (13/12/2026; inputs/face_scans/operator.glb,
+	# tools/blender/face_scan_fit.py). It is the average man the scan was fitted on, bald
+	# ("pode por careca mesmo"), with the scan's morph and skin.
+	"face_12": {
+		"race": Vector3(0.0, 0.0, 1.0), "skin": "scan_operator", "scan": "operator", "hair": "", "hair_color": BLACK_HAIR,
+		"muscle": 0.75, "weight": 0.5,
+	},
 }
 
 
@@ -85,6 +95,8 @@ static func for_character(character: String, colors: Dictionary = {}) -> HumanAp
 	look.hair_color = colors.get("hair", look.hair_color)
 	look.hair = hair_for(int(colors.get("hair_style", 0)), look.hair)
 	look.eyes = colors.get("eyes", look.eyes)
+	var beard: int = int(colors.get("beard", 0))
+	look.beard = BEARDS[beard - 1] if beard >= 1 and beard <= BEARDS.size() else look.beard
 	look.age = clampf(look.age + float(colors.get("age", 0.0)), 0.5, 1.0)
 	for slider: String in colors.get("face", {}):
 		look.face[slider] = clampf(float(look.face.get(slider, 0.0)) + float(colors["face"][slider]), -1.0, 1.0)

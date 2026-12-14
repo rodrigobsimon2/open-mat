@@ -14,19 +14,23 @@ const IDLE_CLIP: String = "MX_IDLE"
 ## "distribua elas tambem entre os npcs eles estao todos parados"): the Mixamo Idle and the
 ## Quaternius idle and talking loops.
 const STANDING_CLIPS: PackedStringArray = ["UA_IDLE", "UA_TALK", "MX_IDLE", "UA_TALK"]
-## With something in the hand the arm stays down.
-const CARRYING_CLIPS: PackedStringArray = ["MX_IDLE", "UA_IDLE"]
 ## Seconds between one person's idle and the next, so they do not sway as one.
 const OUT_OF_STEP_SEC: float = 1.3
-## What a person can carry in the right hand: Tripo asset, fitted size (m), where it hangs
-## from the hand bone (rig axes: +Y up, +Z in front) and its tilt about X. It floated before
-## the belly of a body with the arms down (operator 13/12/2026: "as pranchetas e cameras
-## estao no ar, nao tem ninguem segurando elas").
+## What a person can carry in the right hand: Tripo asset, fitted size (m), where its bottom
+## centre hangs from the hand bone (rig axes: +Y up, +Z in front, -X away from the body on
+## the right side) and its tilt about X. It floated before the belly of a body with the arms
+## down (operator 13/12/2026: "as pranchetas e cameras estao no ar, nao tem ninguem segurando
+## elas"); centred on the wrist it then ran through the hand, the forearm and the hip (same
+## day: "estão atravessando os npcs": 56-284 body vertices inside the clipboard, 164-918
+## inside the camera). Now it hangs from the fingers on the outer side of the hand: no body
+## vertex inside either in the clips of its row (run_venue_props_tests). "clips" are the idles
+## of who carries it, the arm down: the clipboard hangs under the fist in Mixamo's Standing
+## W/Briefcase Idle (operator 13/12/2026: "a prancheta pode utilizar essa animação").
 const HAND_BONE: String = "Bip R Hand"
 const CARRIED: Dictionary = {
-	# The registration clipboard of the IBJJF staff, carried flat against the leg (operator 13/12/2026).
-	"clipboard": {"asset": "props/registration-clipboard", "size": Vector3(0.025, 0.23, 0.32), "at": Vector3(0.0, -0.1, 0.03), "tilt": 0.0, "heading": 0.0},
-	"dslr": {"asset": "props/photographer-camera", "size": Vector3(0.21, 0.245, 0.4), "at": Vector3(0.0, -0.13, 0.09), "tilt": 0.45, "heading": 0.0},
+	# The registration clipboard of the IBJJF staff, upright beside the leg, held by its top.
+	"clipboard": {"asset": "props/registration-clipboard", "size": Vector3(0.025, 0.23, 0.32), "at": Vector3(0.0, -0.30, 0.03), "tilt": 0.0, "heading": 0.0, "clips": ["MX_BRIEFCASE_IDLE"]},
+	"dslr": {"asset": "props/photographer-camera", "size": Vector3(0.21, 0.245, 0.4), "at": Vector3(-0.10, -0.34, 0.08), "tilt": 0.45, "heading": 0.0, "clips": ["MX_IDLE", "UA_IDLE"]},
 }
 
 
@@ -61,7 +65,7 @@ func post(person: String, at: Vector3, facing: Vector2, prop: String = "", clip:
 	entry.at = at
 	entry.facing = facing
 	entry.prop = prop
-	var pool: PackedStringArray = STANDING_CLIPS if prop.is_empty() else CARRYING_CLIPS
+	var pool: PackedStringArray = STANDING_CLIPS if prop.is_empty() else PackedStringArray(CARRIED[prop]["clips"])
 	entry.clip = clip if not clip.is_empty() else pool[posts.size() % pool.size()]
 	posts.append(entry)
 	if is_inside_tree():
@@ -103,12 +107,15 @@ func _carry(rig: FighterRig, kind: String) -> void:
 
 
 func _follow_hand(rig: FighterRig, prop: Node3D, row: Dictionary) -> void:
-	## Upright under the hand, turned with the body.
+	prop.global_transform = held_transform(rig, row)
+
+
+static func held_transform(rig: FighterRig, row: Dictionary) -> Transform3D:
+	## Where a CARRIED row sits in the world now: upright under the hand, turned with the body.
+	## Example: held_transform(rig, CARRIED["dslr"]).origin
 	var body: Basis = Basis(Vector3.UP, rig.global_rotation.y)
 	var hang: Vector3 = row["at"]
-	prop.global_transform = Transform3D(
-		body * Basis(Vector3.RIGHT, float(row["tilt"])), rig.get_bone_world_position(HAND_BONE) + body * hang
-	)
+	return Transform3D(body * Basis(Vector3.RIGHT, float(row["tilt"])), rig.get_bone_world_position(HAND_BONE) + body * hang)
 
 
 func _physics_process(delta: float) -> void:

@@ -36,6 +36,7 @@ var prompt_text: String
 var _contact: MatContact
 var _walk_speed: float = MixamoMotion.WALK_SPEED_M_S
 var _ring: MeshInstance3D
+var _column: MeshInstance3D
 var _beam: StandardMaterial3D
 ## The column of light fades out over the last metres (it veiled him at the ring).
 const BEAM_ALPHA: float = 0.08
@@ -46,6 +47,8 @@ var _done: bool = false
 var bow_area: Rect2 = Rect2()
 var bowed: bool = false
 var bowing: bool = false
+## LS does not move him (he stretches or sits); the camera and the ring go on.
+var hold: bool = false
 
 
 static func create(
@@ -85,6 +88,36 @@ func place(at: Vector2, facing: Vector2) -> void:
 	camera_yaw = rig.global_rotation.y
 	if camera != null:
 		_follow(1.0)
+
+
+func retarget(goal: Vector2, prompt: String) -> void:
+	## Moves the ring to another place of the same walk, without touching him or the
+	## camera (the warm-up area: the exit, the bench, the registrar). Also after `arrived`
+	## or `skipped`: the walk goes on.
+	## Example: stroll.retarget(way.exit_mark, "✕  LEAVE THE EVENT")
+	target = goal
+	prompt_text = prompt
+	_done = false
+	_ring.global_position = Vector3(goal.x, way.floor_y(goal) + 0.01, goal.y)
+	_column.global_position = _ring.global_position + Vector3.UP * 1.2
+	_ring.show()
+	_column.show()
+	PadGlyphs.set_text(_prompt, LocalText.label(prompt))
+
+
+func linger() -> void:
+	## After `arrived`: he stays posed and followed by the camera, standing where he is,
+	## with the ring gone (the interview at the reporter).
+	_done = false
+	hold = true
+	_ring.hide()
+	_column.hide()
+	_prompt.hide()
+
+
+func stand_on(at: Vector2) -> void:
+	## Puts him on a floor point as he is posed now (a step the caller walks for him).
+	_set_ground(at)
 
 
 func ground_point() -> Vector2:
@@ -137,7 +170,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if bowing:
 		bowing = rig.current_position() < rig.anim_player.current_animation_length - 0.05
-	else:
+	elif not hold:
 		walk(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), delta)
 	var look: Vector2 = PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
 	if absf(look.x) > DEADZONE:
@@ -145,7 +178,7 @@ func _physics_process(delta: float) -> void:
 	rig.advance_pose(delta)
 	_set_ground(ground_point())
 	_follow(delta)
-	_prompt.visible = at_target()
+	_prompt.visible = _ring.visible and at_target()
 	var away: float = ground_point().distance_to(target)
 	_beam.albedo_color.a = BEAM_ALPHA * smoothstep(BEAM_FADE_M.x, BEAM_FADE_M.y, away)
 
@@ -161,6 +194,8 @@ func _follow(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _done or not event is InputEventJoypadButton:
 		return
+	if not _ring.visible:
+		return  # lingering: the walk is over
 	if event.is_action_pressed(&"ui_accept") and at_target():
 		_finish(arrived)
 	elif event.is_action_pressed(&"ui_cancel"):
@@ -171,6 +206,7 @@ func _finish(outcome: Signal) -> void:
 	_done = true
 	get_viewport().set_input_as_handled()
 	_ring.hide()
+	_column.hide()
 	_prompt.hide()
 	outcome.emit()
 
@@ -204,6 +240,7 @@ func _mark_ring() -> MeshInstance3D:
 	beam.cull_mode = BaseMaterial3D.CULL_DISABLED
 	beam.albedo_color = Color(UiTokens.ACCENT, BEAM_ALPHA)
 	_beam = beam
+	_column = column
 	column.material_override = beam
 	add_child(column)
 	column.global_position = ring.global_position + Vector3.UP * 1.2

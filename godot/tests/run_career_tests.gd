@@ -77,10 +77,10 @@ func _test_sponsor_duties() -> void:
 	var adidas: Dictionary = CareerCatalog.sponsor("adidas")
 	_expect(CareerSponsorship.duty_text(adidas) == "3 CALLS / MONTH: POST · APPEARANCE · EVENT", "Tier 3 calls three times a month")
 	_expect(CareerSponsorship.duty_text(CareerCatalog.sponsor("acai")) == "1 CALL / MONTH: POST", "Tier 1 barter calls once")
-	_expect(CareerSponsorship.win_bonus(adidas) == 500 and CareerSponsorship.podium_bonus(CareerCatalog.sponsor("hayabusa")) == 300, "win and podium bonuses by tier")
+	_expect(CareerSponsorship.win_bonus(adidas) == 250 and CareerSponsorship.podium_bonus(CareerCatalog.sponsor("streetx")) == 150, "win and podium bonuses by tier")
 	var state: CareerState = CareerState.new_career()
 	state.hype = 500
-	state.sponsors = {"hayabusa": CareerSponsorship.new_deal(CareerCatalog.sponsor("hayabusa"), 700)}
+	state.sponsors = {"streetx": CareerSponsorship.new_deal(CareerCatalog.sponsor("streetx"), 700)}
 	_test_sponsor_conflicts()
 	var weeks: PackedInt32Array = CareerSponsorship.call_weeks(state, "adidas")
 	_expect(weeks.size() == 3 and weeks[0] != weeks[1] and weeks[1] != weeks[2] and weeks[0] != weeks[2], "three calls in three different weeks")
@@ -95,45 +95,47 @@ func _test_sponsor_duties() -> void:
 	_expect(calls.size() == 2, "Tier 2 calls twice in the month")
 	_expect(str(calls[0]["kind"]) == "sponsor_call" and calls[0].has("sponsor"), "a call is a sponsor inbox message")
 	_expect(_month_of_calls(state).size() == 0, "the same week never calls twice")
-	var post: Dictionary = {"kind": "sponsor_call", "call": "post", "sponsor": "hayabusa"}
+	var post: Dictionary = {"kind": "sponsor_call", "call": "post", "sponsor": "streetx"}
 	var energy: int = state.weekly_energy
 	var hype: int = state.hype
 	CareerSponsorship.answer_call(state, post, true)
-	var deal: Dictionary = state.sponsors["hayabusa"]
+	var deal: Dictionary = state.sponsors["streetx"]
 	_expect(state.weekly_energy == energy - 10 and state.hype == hype + 40 and int(deal["answered"]) == 1, "✕ ACCEPT does the post now")
 	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
 	CareerSponsorship.close_month(state, report)
-	_expect(int(report.income["HAYABUSA"]) == 700 and report.notes.is_empty(), "answered calls: full pay")
+	_expect(int(report.income["STREETX"]) == 700 and report.notes.is_empty(), "answered calls: full pay")
 	_expect(int(deal["months_left"]) == 5 and int(deal["answered"]) == 0 and (deal["sent"] as Array).is_empty(), "the month restarts the call counters")
 	CareerSponsorship.answer_call(state, post, false)
 	report = CareerWeek.month_forecast(state)
 	CareerSponsorship.close_month(state, report)
-	_expect(int(deal["strikes"]) == 1 and int(report.income["HAYABUSA (BREACH -50%)"]) == 350, "□ DECLINE: a strike and half pay")
+	_expect(int(deal["strikes"]) == 1 and int(report.income["STREETX (BREACH -50%)"]) == 350, "□ DECLINE: a strike and half pay")
 	_expect(report.notes.size() == 1 and "1 MISSED CALL" in report.notes[0], "the month report names the missed call")
 	CareerSponsorship.close_month(state, CareerWeek.month_forecast(state))
 	_expect(int(deal["strikes"]) == 0, "a clean month clears the strike")
 	state.invites.clear()
-	state.invites.append({"id": "call_x", "kind": "sponsor_call", "call": "post", "sponsor": "hayabusa", "weeks_left": 1})
+	state.invites.append({"id": "call_x", "kind": "sponsor_call", "call": "post", "sponsor": "streetx", "weeks_left": 1})
 	CareerWeek._expire_invites(state)
 	_expect(int(deal["missed"]) == 1 and int(deal["strikes"]) == 1, "an unanswered call that expires is a strike")
 	CareerSponsorship.answer_call(state, post, false)
 	hype = state.hype
 	CareerSponsorship.close_month(state, CareerWeek.month_forecast(state))
-	_expect(not state.sponsors.has("hayabusa") and state.hype == hype - 150, "two strikes drop the deal with a hype hit")
-	state.sponsors = {"hayabusa": CareerSponsorship.new_deal(CareerCatalog.sponsor("hayabusa"), 700)}
-	state.sponsors["hayabusa"]["months_left"] = 1
+	_expect(not state.sponsors.has("streetx") and state.hype == hype - 150, "two strikes drop the deal with a hype hit")
+	state.sponsors = {"streetx": CareerSponsorship.new_deal(CareerCatalog.sponsor("streetx"), 700)}
+	state.sponsors["streetx"]["months_left"] = 1
 	state.invites.clear()
 	CareerSponsorship.close_month(state, CareerWeek.month_forecast(state))
-	_expect(not state.sponsors.has("hayabusa") and str(state.invites[-1]["title"]) == "Renewal Offer · Hayabusa", "a clean deal at term ends with a renewal offer")
+	_expect(not state.sponsors.has("streetx") and str(state.invites[-1]["title"]) == "Renewal Offer · StreetX", "a clean deal at term ends with a renewal offer")
 	state.sponsors = {"barber": CareerSponsorship.new_deal(CareerCatalog.sponsor("barber"), 0)}
 	hype = state.hype
 	CareerSponsorship.close_month(state, CareerWeek.month_forecast(state))
 	_expect(state.hype == hype + 40, "Corner Barbershop's perk is hype every month")
 	var legacy: Dictionary = {"sponsors": {}}
-	legacy["sponsors"]["GEAR"] = {"id": "hayabusa", "progress": 0, "monthly": 700, "strikes": 1}
+	legacy["sponsors"]["GEAR"] = {"id": "streetx", "progress": 0, "monthly": 700, "strikes": 1}
 	var old: CareerState = CareerState.from_dict(legacy)
-	_expect(old.sponsors.keys() == ["hayabusa"], "saves keyed by slot are keyed by brand")
-	_expect(int(old.sponsors["hayabusa"]["strikes"]) == 0 and old.sponsors["hayabusa"].has("sent"), "saves from the duty counters lose their strikes")
+	_expect(old.sponsors.keys() == ["streetx"], "saves keyed by slot are keyed by brand")
+	legacy["sponsors"] = {"hayabusa": {"id": "hayabusa", "monthly": 600}}
+	_expect(CareerCatalog.sponsor("hayabusa").is_empty() and CareerState.from_dict(legacy).sponsors.is_empty(), "Hayabusa sponsors nobody; an old deal ends on load (operator 13/12/2026)")
+	_expect(int(old.sponsors["streetx"]["strikes"]) == 0 and old.sponsors["streetx"].has("sent"), "saves from the duty counters lose their strikes")
 	var offer: Dictionary = CareerMedia.sponsor_offer(CareerState.new_career(), "acai")
 	_expect("1 call / month: post" in str(offer["desc"]), "the offer spells out the calls")
 	var rows: Array[PackedStringArray] = CareerSponsorship.offer_rows(adidas, 5000)
@@ -144,14 +146,14 @@ func _test_sponsor_duties() -> void:
 func _test_sponsor_conflicts() -> void:
 	## Operator 01/12/2026: brands of the same niche never sign together.
 	var state: CareerState = CareerState.new_career()
-	state.sponsors = {"hayabusa": CareerSponsorship.new_deal(CareerCatalog.sponsor("hayabusa"), 700)}
+	state.sponsors = {"streetx": CareerSponsorship.new_deal(CareerCatalog.sponsor("streetx"), 700)}
 	var adidas: Dictionary = CareerCatalog.sponsor("adidas")
-	_expect(CareerSponsorship.conflicts(state, adidas) == PackedStringArray(["hayabusa"]), "Adidas and Hayabusa both want the KIT")
+	_expect(CareerSponsorship.conflicts(state, adidas) == PackedStringArray(["streetx"]), "Adidas and StreetX both want the KIT")
 	_expect(CareerSponsorship.can_offer(state, adidas), "a higher tier can replace the rival")
 	_expect(not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("kingz")), "a same-tier KIT brand cannot")
 	_expect(CareerSponsorship.can_offer(state, CareerCatalog.sponsor("gatorade")), "another niche never conflicts")
 	var ended: PackedStringArray = CareerSponsorship.sign(state, adidas, 5000)
-	_expect(ended == PackedStringArray(["hayabusa"]) and state.sponsors.keys() == ["adidas"], "signing ends the rival deal")
+	_expect(ended == PackedStringArray(["streetx"]) and state.sponsors.keys() == ["adidas"], "signing ends the rival deal")
 	CareerSponsorship.sign(state, CareerCatalog.sponsor("growth"), 2000)
 	var jocko: Dictionary = CareerCatalog.sponsor("jocko_fuel")
 	_expect(CareerSponsorship.conflicts(state, jocko) == PackedStringArray(["growth"]), "Jocko Fuel's supplements clash with Growth")
@@ -172,7 +174,7 @@ func _test_sponsor_conflicts() -> void:
 func _test_event_activation() -> void:
 	## The event call lands in the week of the registered event and names it.
 	var state: CareerState = CareerState.new_career()
-	state.sponsors = {"hayabusa": CareerSponsorship.new_deal(CareerCatalog.sponsor("hayabusa"), 700)}
+	state.sponsors = {"streetx": CareerSponsorship.new_deal(CareerCatalog.sponsor("streetx"), 700)}
 	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(state.year, state.month)[0]
 	state.registrations[event.id] = "local"
 	var activation_week: int = 0
@@ -223,7 +225,7 @@ func _test_sponsor_agenda() -> void:
 		if call["call"] == "event":
 			campaigns += 1
 			_expect(call["week"] == fight.week and call["event_name"] == fight.name, "the campaign points to the registered fight")
-	_expect(days.size() == 12 and campaigns == 1, "four top deals share the month and the fight has one campaign")
+	_expect(days.size() == CareerSponsorAgenda.MAX_PER_MONTH and campaigns == 1 and loads.max() == 1, "four top deals ask two blocks a month, one a week, and the fight has one campaign (operator 13/12/2026: \"tem que ter menos eventos de marcas\")")
 	_expect(loads.max() - loads.min() <= 2, "sponsor work is distributed across the month: %s" % str(loads))
 	var saved: CareerState = CareerState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	saved.week += 1
@@ -251,7 +253,10 @@ func _test_sponsor_call_resolution() -> void:
 		state.week = week
 		CareerSponsorship.weekly_calls(state)
 		_verify_due_sponsor_calls(state, rewards)
-	_expect(rewards == {"post": 75, "appearance": 200, "event": 300}, "all three commitment types pay their disclosed fee")
+	var disclosed: bool = rewards.size() == CareerSponsorAgenda.MAX_PER_MONTH
+	for call: String in rewards:
+		disclosed = disclosed and rewards[call] == int(CareerSponsorship.CALLS[call]["cash"])
+	_expect(disclosed, "the month's commitments pay their disclosed fee (%s)" % rewards)
 	var legacy: Dictionary = state.to_dict()
 	legacy.erase("sponsor_commitments")
 	legacy.erase("sponsor_schedule_key")
@@ -632,7 +637,7 @@ func _test_coaching_survives_reload() -> void:
 	var quote: CareerWeek.MonthReport = CareerWeek.month_forecast(late, true)
 	_expect(quote.income[CareerWeek.COACHING_LINE] == 525 and quote.expenses["GYM FEE"] == 275 and not late.teaching_at_gym, "joining mid-month quotes only the two remaining weeks")
 
-	saved.sponsors["hayabusa"] = CareerSponsorship.new_deal(CareerCatalog.sponsor("hayabusa"), 1800)
+	saved.sponsors["streetx"] = CareerSponsorship.new_deal(CareerCatalog.sponsor("streetx"), 1800)
 	for week: int in range(2):
 		CareerWeek.advance_week(saved, null)
 	var report: CareerWeek.MonthReport = CareerWeek.advance_week(saved, null)
@@ -705,7 +710,7 @@ func _test_registration() -> void:
 		if event.invite_only:
 			ufc_card = event
 	_expect(session.register_block_reason(ufc_card).begins_with("INVITE ONLY"), "UFC BJJ card is invite only")
-	_expect("3 SUB WINS (0)" in session.register_block_reason(ufc_card), "the card says what earns the invitation: %s" % session.register_block_reason(ufc_card))
+	_expect(("%d SUB WINS (0)" % CareerUfcInvite.SUB_WINS) in session.register_block_reason(ufc_card), "the card says what earns the invitation: %s" % session.register_block_reason(ufc_card))
 	_test_ufc_invitation(session, ufc_card)
 	session.state.active_contract = CareerMedia.UFC_OFFER.duplicate()
 	_expect(session.register_block_reason(ufc_card) == "", "under UFC BJJ contract the card opens")
@@ -869,8 +874,8 @@ func _test_results() -> void:
 	var contract_cup: CareerTournament = _cup(8)
 	var first: CareerResults.Summary = CareerResults.apply_bout(state, ufc, contract_cup, true, "points", 3, "A")
 	var second: CareerResults.Summary = CareerResults.apply_bout(state, ufc, contract_cup, true, "points", 3, "B")
-	_expect(first.earnings.get("TATAMI FIGHTWEAR GOAL") == 300 and first.earnings["SPONSOR BONUS"] == 150, "first win pays signed goal before podium")
-	_expect(not second.earnings.has("TATAMI FIGHTWEAR GOAL") and second.earnings["SPONSOR BONUS"] == 150, "goal pays once per deal")
+	_expect(first.earnings.get("TATAMI FIGHTWEAR GOAL") == 300 and first.earnings["SPONSOR BONUS"] == 75, "first win pays signed goal before podium")
+	_expect(not second.earnings.has("TATAMI FIGHTWEAR GOAL") and second.earnings["SPONSOR BONUS"] == 75, "goal pays once per deal")
 	var tagged: CareerState = CareerState.new_career()
 	tagged.creonte_flag = true
 	var loss: CareerResults.Summary = CareerResults.apply_bout(tagged, ufc, CareerTournament.create(ufc, 60, "NA"), false, "decision", 3, "Y")
@@ -919,14 +924,15 @@ func _test_media() -> void:
 	_expect(state.sponsors.has("tatami") and str(state.sponsors["tatami"]["id"]) == "tatami", "signed sponsor joins the deals")
 	_expect(CareerWeek.month_forecast(state).income["TATAMI FIGHTWEAR"] == 300, "payout matches the discounted signed deal")
 	_expect(not CareerMedia.sponsor_offer(state, "adidas").is_empty(), "higher tier can replace signed equipment")
-	_expect(CareerMedia.sponsor_offer(state, "hayabusa").is_empty(), "no second GEAR sponsor")
+	_expect(CareerMedia.sponsor_offer(state, "streetx").is_empty(), "no second GEAR sponsor")
 	_expect(CareerMedia.contract_offers(state, 1).is_empty(), "no contracts without hype and wins")
-	state.hype = 3000
+	state.hype = CareerMedia.CONTRACT_HYPE
 	state.bout_results.append({"event": "UFC BJJ OPENS VEGAS", "placement": 1, "won": true})
 	_expect(CareerMedia.contract_offers(state, 5).is_empty(), "an Open title alone cannot put the athlete on the UFC roster")
 	for number: int in [12, 14]:
 		state.bout_results.append({"event": "UFC BJJ FIGHT NIGHT %d" % number, "won": true})
-	var offers: Array[Dictionary] = CareerMedia.contract_offers(state, 5)
+	_expect(CareerMedia.contract_offers(state, CareerMedia.CONTRACT_WINS - 1).is_empty(), "one pro win short: no contract yet")
+	var offers: Array[Dictionary] = CareerMedia.contract_offers(state, CareerMedia.CONTRACT_WINS)
 	_expect(offers.size() == 1 and str(offers[0]["org"]) == "UFC BJJ", "the UFC BJJ contract is the only offer")
 	CareerMedia.sign_contract(state, offers[0])
 	_expect(CareerMedia.blocked_orgs(state) == PackedStringArray(["IBJJF", "ADCC"]), "the UFC BJJ contract blocks IBJJF and ADCC")
@@ -941,7 +947,8 @@ func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEve
 	state.month = 2
 	state.week = 1
 	state.career_subs = CareerUfcInvite.SUB_WINS
-	state.fought_events = PackedStringArray(["a", "b", "c"])
+	for index: int in range(CareerUfcInvite.EVENTS):
+		state.fought_events.append("event_%d" % index)
 	state.hype = CareerUfcInvite.HYPE - 1
 	CareerUfcInvite.weekly_check(state)
 	_expect(state.invites.is_empty() and not CareerUfcInvite.met(state), "one mark short: no invitation")
@@ -1038,7 +1045,7 @@ func _test_save_roundtrip() -> void:
 	state.week = 2
 	state.creonte_flag = true
 	state.slots = PackedStringArray(["drill", "", "rest"])
-	state.sponsors = {"hayabusa": {"id": "hayabusa", "progress": 1}, "kit": {"id": "levelxblack"}}
+	state.sponsors = {"streetx": {"id": "streetx", "progress": 1}, "kit": {"id": "levelxblack"}}
 	CareerMedia.add_invite(state, {"id": "renewal_levelxblack", "kind": "sponsor", "sponsor": "levelxblack"})
 	state.post("flo_news", "Old LevelXBlack partnership.", 0)
 	state.sponsors["venum"] = {"id": "venum"}
@@ -1047,14 +1054,14 @@ func _test_save_roundtrip() -> void:
 	_expect(state.save(SAVE) == OK, "career saved")
 	var loaded: CareerState = CareerState.load_saved(SAVE)
 	_expect(loaded != null and loaded.cash == 1240 and loaded.date_text() == "2026 · M03 W2", "cash and date survive the save")
-	_expect(loaded.creonte_flag and loaded.slots[0] == "drill" and str(loaded.sponsors["hayabusa"]["id"]) == "hayabusa", "flags, slots and sponsors survive")
+	_expect(loaded.creonte_flag and loaded.slots[0] == "drill" and str(loaded.sponsors["streetx"]["id"]) == "streetx", "flags, slots and sponsors survive")
 	_expect(loaded.feed.size() == 1 and loaded.feed[0] is Dictionary, "typed feed reloads")
 	_expect(loaded.sponsors.size() == 1 and loaded.invites.is_empty() and loaded.unread_feed == 1, "retired sponsor messages are removed without affecting the unread tournament result")
 	state.slots[1] = "seminar"
 	state.save(SAVE)
 	var resumed: CareerSession = CareerSession.continue_saved(SAVE, FIGHTER)
 	_expect(resumed.state.slots == PackedStringArray(["drill", "", "", "", "rest"]), "loading releases an ineligible legacy job and keeps the other blocks")
-	_expect(CareerWeek.month_forecast(resumed.state).income["HAYABUSA"] == 600, "legacy sponsor keeps the previously paid catalog rate")
+	_expect(CareerWeek.month_forecast(resumed.state).income["STREETX"] == 600, "legacy sponsor keeps the previously paid catalog rate")
 
 
 func _press(action: StringName) -> void:
@@ -1091,14 +1098,6 @@ func _hub(session: CareerSession) -> CareerHub:
 	return hub
 
 
-func _wardrobe_editor(session: CareerSession) -> CreateAFighter:
-	var editor: CreateAFighter = CreateAFighter.new()
-	editor.profile_path = session.profile_path
-	editor.wardrobe = session.state
-	root.add_child(editor)
-	return editor
-
-
 func _test_hub_screens() -> void:
 	## Career UI v2 (operator specs, 29/11/2026): CENTRAL, TRAINING, CALENDAR,
 	## OFFICE, RANKING; □ ADVANCE WEEK, △ OFFICE, ○ back to CENTRAL.
@@ -1109,22 +1108,10 @@ func _test_hub_screens() -> void:
 	_expect(CareerHeader.TABS == PackedStringArray(["CENTRAL", "TRAINING", "CALENDAR", "OFFICE", "RANKING", "STORE"]), "the v2 tab names and the STORE")
 	var owned: Dictionary = CareerStore.items()[0]
 	session.state.gear_owned.append(owned["key"])
-	# MY FIGHTER is on the main menu (operator 13/12/2026): the editor takes the career's wardrobe.
-	session.profile.save(session.profile_path)
-	var editor: CreateAFighter = _wardrobe_editor(session)
-	editor.open_category(CafEditRows.CATEGORIES.find("GEAR"))
-	_expect(editor.selected_row() == "rashguard_kit" and editor.change_row(1), "gear opens on the owned rash guards")
-	_expect(CareerStore.worn(editor.profile, owned), "kit applied to the editor draft")
-	editor.move_cursor(1)
-	_expect(editor.selected_row() == "trunks_kit" and not editor.change_row(1), "unowned shorts cannot be equipped")
-	editor.close(false)
-	await process_frame
-	_expect(not CareerStore.worn(CafProfile.load_saved(session.profile_path), owned), "cancel discards the kit")
-	editor = _wardrobe_editor(session)
-	editor.open_category(CafEditRows.CATEGORIES.find("GEAR"))
-	editor.change_row(1)
-	editor.close(true)
-	_expect(CareerStore.worn(CafProfile.load_saved(session.profile_path), owned), "saving the editor persists its kit")
+	# Kits are worn in the STORE only; MY FIGHTER has no GEAR (operator 13/12/2026).
+	CareerStore.wear(session.profile, owned)
+	_expect(CareerStore.worn(session.profile, owned) and not "GEAR" in CafEditRows.CATEGORIES, "an owned kit is worn from the STORE, not from the editor")
+	CareerStore.wear(session.profile, owned, false)
 	hub.switch_tab(0)
 	_expect(hub.header.cash_label.text == "$600" and hub.header.energy_label.text == "100" and hub.header.hype_label.text == "150", "header shows only cash, energy and hype")
 	_expect("ADVANCE WEEK" in hub.footer_label.text.to_upper() and "INBOX" in hub.footer_label.text.to_upper(), "footer shows the DualSense prompts")
@@ -1381,6 +1368,25 @@ func _test_hub_screens() -> void:
 	await process_frame
 	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerTravelModal, "away event opens the travel modal")
 	var cash: int = session.state.cash
+	var trip: CareerTravelModal = hub.modals[0] as CareerTravelModal
+	_expect(root.gui_get_focus_owner() == trip.options[0], "the travel modal opens on BUDGET")
+	for month: int in range(1, 13):
+		var open: CareerCalendar.CareerEvent = CareerCalendar._adcc_open(2026, month)
+		if session.is_local_event(open):
+			continue
+		var adcc: CareerTravelModal = hub.open_modal(CareerTravelModal.create(hub, open)) as CareerTravelModal
+		await process_frame
+		# Operator 13/12/2026: with the Absolute button above, BUDGET was out of reach.
+		var stops: Array[Control] = [adcc.options[1], adcc.options[0], adcc.absolute_button, adcc.options[0]]
+		var walked: Array[Control] = []
+		for action: StringName in [&"ui_right", &"ui_left", &"ui_up", &"ui_down"]:
+			_press(action)
+			await process_frame
+			walked.append(root.gui_get_focus_owner())
+		_expect(walked == stops, "ADCC Open travel: → PRO, ← BUDGET, ↑ Absolute, ↓ BUDGET")
+		adcc.close()
+		await process_frame
+		break
 	(hub.modals[0] as CareerTravelModal).options[0].pressed.emit()
 	await process_frame
 	_expect(session.state.registrations.has(away.id) and hub.modals.is_empty(), "budget travel registers")
@@ -1662,39 +1668,57 @@ func _fight_day_flow() -> void:
 	_expect(lobby != null, "after a bout he waits in the warm-up area (operator 13/12/2026)")
 	if lobby != null:
 		_expect(lobby.can_continue() and lobby.rig != null and lobby.way != null, "the lobby has a next bout, a rig and the venue's walkway")
-		_expect(lobby.arena == arena and lobby.mode == CareerWarmupLobby.Mode.WALKING and lobby.summary_pending, "he walks off the mat of the arena he fought in")
+		_expect(lobby.arena == arena and lobby.activity == "walk" and lobby.summary_pending, "he walks off the mat of the arena he fought in")
 		var frozen: int = 0
 		for kind: String in CareerWarmupLobby.LIVE_CLASSES:
 			for node: Node in lobby.arena.find_children("*", kind, true, false):
 				frozen += 0 if node.can_process() else 1
-		_expect(frozen == 0 and not lobby.arena.find_children("*", "VenueStaff", true, false).is_empty() and "CornerCoaches" in CareerWarmupLobby.LIVE_CLASSES, "staff, coaches, crowd and background bouts keep moving in the warm-up area (operator 13/12/2026)")
+		_expect(frozen == 0 and not lobby.arena.find_children("*", "VenueStaff", true, false).is_empty() and "CornerCoaches" in CareerWarmupLobby.LIVE_CLASSES and "ContactShade" in CareerWarmupLobby.LIVE_CLASSES, "staff, coaches, crowd and background bouts keep moving in the warm-up area (operator 13/12/2026)")
 		_expect(SoundtrackPlayer.find(self) == null or SoundtrackPlayer.find(self).context != SoundtrackPlayer.CONTEXT_MENU, "no menu music in the warm-up area")
-		var clip_at: float = lobby.rig.current_position()
-		lobby._process(0.1)
-		_expect(is_equal_approx(lobby.rig.current_position(), clip_at), "walking, only the stroll advances him (he ran at double speed)")
-		lobby._on_next()
-		_expect(lobby._wait_running and lobby.mode == CareerWarmupLobby.Mode.WALKING, "✕ starts the wait while he walks")
-		lobby._wait_running = false
+		# Operator 13/12/2026: one walk and one camera, no cut to stretch or to sit; □ stretches the arm
+		# and then the neck; △ sits him on the seat, not inside the backrest; L1 opens the bracket.
+		var view: Camera3D = lobby._stroll.camera
+		_expect(lobby._stroll.target == lobby.way.exit_mark and root.get_camera_3d() == view, "the ring marks the exit door and the camera is the walk's")
+		var stood: Vector3 = lobby.rig.global_position
 		lobby.stretch()
-		_expect(lobby.activity == "stretch" and lobby.mode == CareerWarmupLobby.Mode.MENU and lobby._stroll == null, "□ stretches where he stands, also while walking (operator 13/12/2026)")
-		lobby.walk_to_exit()
+		_expect(lobby.activity == "stretch" and lobby.rig.current_clip() == CareerWarmupLobby.STRETCHES[0] and lobby._stroll.hold, "□ stretches the arm where he stands")
+		lobby.rig.anim_player.seek(lobby.rig.anim_player.get_animation(CareerWarmupLobby.STRETCHES[0]).length, true)
+		lobby._physics_process(0.016)
+		_expect(lobby.rig.current_clip() == CareerWarmupLobby.STRETCHES[1], "after the arm he stretches the neck (%s)" % lobby.rig.current_clip())
+		_expect(lobby.rig.global_position.distance_to(stood) < 0.01 and root.get_camera_3d() == view, "stretching neither moves him nor changes the camera")
 		lobby.sit()
-		_expect(lobby.activity == "sit" and lobby.mode == CareerWarmupLobby.Mode.MENU, "△ sits, also while walking")
+		var mark: Vector3 = lobby._spots["chair_mark"]
+		_expect(lobby.activity == "walk" and lobby._stroll.target.distance_to(Vector2(mark.x, mark.z)) < 0.01, "△ far from the bench puts the ring on it")
+		_expect(lobby.way.contains(Vector2(mark.x, mark.z)), "the bench's ring is on walkable floor")
+		lobby._stroll.stand_on(Vector2(mark.x, mark.z))
 		lobby.sit()
-		lobby.stretch()
-		_expect(lobby.activity == "stretch" and lobby.rig.current_clip() in CareerWarmupLobby.STRETCHES, "he stretches")
+		_expect(lobby.activity == "to_seat", "△ near the bench walks him the last steps")
+		for step: int in 600:
+			if lobby.activity == "sit":
+				break
+			lobby._physics_process(1.0 / 60.0)
+		_expect(lobby.activity == "sit" and lobby.rig.current_clip() == CareerWarmupLobby.SIT_CLIP and root.get_camera_3d() == view, "he sits on the bench, with the same camera")
+		lobby.rig.anim_player.seek(lobby.rig.anim_player.get_animation(CareerWarmupLobby.SIT_CLIP).length, true)
+		lobby.rig.advance_pose(0.0)
+		var on_bench: Vector3 = WarmupArea.free_bench(lobby.way).affine_inverse() * lobby.rig.get_pelvis_world_position()
+		_expect(on_bench.z > 0.0 and on_bench.z < 0.25 and absf(on_bench.x - WarmupArea.SEAT_OFFSET_M) < 0.05, "seated, his pelvis is over the seat and in front of the backrest (%s)" % str(on_bench))
 		lobby.sit()
-		_expect(lobby.activity == "sit" and lobby.rig.current_clip() == CareerWarmupLobby.SIT_CLIP, "he sits on the chair")
-		lobby._on_next()
-		_expect(lobby.mode == CareerWarmupLobby.Mode.WAITING and is_equal_approx(lobby.remaining_seconds(), 60.0), "the wait between bouts is one minute")
-		lobby.stretch()
-		_expect(lobby.mode == CareerWarmupLobby.Mode.WAITING and lobby.activity == "stretch", "he can stretch while he waits")
-		lobby.go_to_next_bout()  # L1 skips the wait
+		_expect(lobby.activity == "stand_up", "△ again gets him up")
+		lobby.rig.anim_player.seek(0.0, true)
+		lobby._physics_process(0.016)
+		_expect(lobby.activity == "walk" and not lobby._stroll.hold, "on his feet he walks on")
+		_expect(lobby.find_children("*", "RichTextLabel", false, false).is_empty() and not lobby._stroll._prompt.visible, "no list of commands on the screen (operator 13/12/2026: \"tá sujando a tela\")")
+		# Operator 13/12/2026: "tá sempre voltando pro menu do career, tem que continuar na arena".
+		lobby.see_bracket()  # L1
+		_expect(lobby.bracket_open() and current_scene == lobby and not lobby.find_children("*", "CareerBracketView", true, false).is_empty(), "L1 shows the bracket over the arena, with no career screen")
+		lobby.close_bracket()
+		_expect(not lobby.bracket_open() and lobby._stroll.is_physics_processing(), "○ closes it and he walks on")
+		lobby.see_bracket()
+		var next_arena: GrapplingArena = lobby.launch_next_bout()
 		await process_frame
-	back = current_scene as CareerHub
-	_expect(back != null and back.fight_day.visible and not back.fight_day.show_summary, "next bout: the bracket")
+		_expect(current_scene == next_arena and next_arena.red_name == session.cup.next_opponent().name and next_arena.get_node_or_null("CareerBoutExit") != null, "✕ on the bracket starts the next bout straight away")
+		next_arena.queue_free()
 	session.record_bout(true, "submission", 6)
-	back.queue_free()
 	var final_arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate()
 	session.setup_arena(final_arena)
 	root.add_child(final_arena)
@@ -1716,18 +1740,39 @@ func _fight_day_flow() -> void:
 	_expect(awards != null and awards.athletes.size() == 4 and awards.skin == "ibjjf", "gold presents both finalists and both IBJJF bronze medalists in the arena")
 	_expect(session.last_summary.event_over and session.last_summary.placement == 1, "three wins: gold")
 	if awards != null:
+		var stuck: int = 0
+		for kind: String in CareerWarmupLobby.LIVE_CLASSES:
+			for node: Node in awards.official_arena.find_children("*", kind, true, false):
+				stuck += 0 if node.can_process() else 1
+		_expect(stuck == 0 and not awards.official_arena.can_process(), "the venue's people keep moving through the podium ceremony (operator 13/12/2026)")
 		_expect(awards.official_arena.get_parent() == awards and awards.official_arena.find_child("EventAwardsBanner", true, false) != null, "awards keep the event venue and banner")
 		_expect(awards.athletes[0].position.y > 0.15 and awards.athletes[1].position.y > 0.35, "athletes stand on the imported steps")
 		var champion: FighterRig = awards.athletes[1]
-		champion.anim_player.seek(champion.animation_cycle.start_seconds, true)
-		awards._process(0.0)
 		var before: float = champion.current_position()
 		awards._process(0.25)
-		_expect(champion.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP and champion.current_position() > before, "gold celebration flows into the Happy Idle")
+		_expect(champion.current_clip() == PostBoutClips.IDLE_CLIP and champion.current_position() > before, "the champion waits in the Idle like the others, no celebration (operator 13/12/2026)")
 		awards._finish()
 		var to_reporter: VenueStroll = awards.reporter_stroll
 		_expect(to_reporter != null and awards.official_arena.find_child("PushPressBoard", true, false) != null, "a Push Press BJJ reporter waits by the podium (operator 10/12/2026)")
 		_expect(to_reporter != null and to_reporter.way.contains(to_reporter.target) and to_reporter.target.distance_to(to_reporter.way.podium_mark) > 1.0, "the medallist walks off the podium to him")
+		# Operator 13/12/2026: the interview at the reporter, in the arena, with the answers round a
+		# countdown dial and the Mixamo Talking clips.
+		var press: VenueStaff = awards.official_arena.find_child("PushPressReporter", true, false) as VenueStaff
+		_expect(press != null and press.can_process(), "the reporter is alive while the arena is stopped")
+		var interview: ArenaInterview = ArenaInterview.begin(awards, session, awards.official_arena.fighter_a, press.rigs[0])
+		_expect(interview.phase == ArenaInterview.Phase.ASK and press.rigs[0].current_clip() == ArenaInterview.ASK_CLIP and not interview.wheel.visible, "the reporter asks, talking")
+		interview._process(ArenaInterview.ASK_SECONDS)
+		_expect(interview.phase == ArenaInterview.Phase.CHOOSE and interview.wheel.visible and interview.wheel.options.size() == 2 and not interview.wheel.notes[1].is_empty(), "two answers round the dial, each with what it does")
+		interview._process(ArenaInterview.ANSWER_SECONDS * 0.5)
+		_expect(is_equal_approx(interview.wheel.share, 0.5) and interview.wheel.selected == 0, "the dial runs out; the humble answer is the one pointed at")
+		interview.choose(false)
+		_expect(interview.wheel.selected == 1 and interview.wheel.plate_rect(1).position.x > interview.wheel.plate_rect(0).end.x, "→ points at the callout, on the right plate")
+		var hype_before: int = session.state.hype
+		interview._process(ArenaInterview.ANSWER_SECONDS * 0.5)
+		_expect(interview.phase == ArenaInterview.Phase.REPLY and not session.last_summary.interview_posted.is_empty() and session.state.hype > hype_before, "time up: the answer pointed at is given and posted")
+		_expect(awards.official_arena.fighter_a.current_clip() == ArenaInterview.ANSWER_CLIP, "the athlete answers, talking")
+		session.last_summary.interview_posted = ""  # the rest of this test skips the reporter with ○
+		interview.queue_free()
 		if to_reporter != null:
 			var talk: InputEventJoypadButton = InputEventJoypadButton.new()
 			talk.button_index = JOY_BUTTON_B
@@ -1747,10 +1792,11 @@ func _fight_day_flow() -> void:
 	await process_frame
 	var gold_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
 	_expect(gold_lobby != null and session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute at the warm-up (free)")
-	_expect("[img" in gold_lobby._prompt.text and not "✕" in gold_lobby._prompt.text, "the warm-up prompts draw the DualSense glyphs")
 	if gold_lobby != null:
-		gold_lobby.walk_to_exit()
-		_expect(gold_lobby.mode == CareerWarmupLobby.Mode.WALKING and not gold_lobby.left_event and gold_lobby._stroll.target == gold_lobby.way.exit_mark, "walking off does not leave the event: the ring marks the exit door (operator 14/12/2026)")
+		gold_lobby.walk_to_registrar()
+		_expect(gold_lobby._stroll.target == WarmupArea.registrar_mark(gold_lobby.way), "R1 puts the ring on the staff of the Absolute")
+		gold_lobby._stroll.skipped.emit()
+		_expect(not gold_lobby.left_event and gold_lobby._stroll.target == gold_lobby.way.exit_mark, "walking off does not leave the event: the ring marks the exit door (operator 14/12/2026)")
 		gold_lobby._stroll.arrived.emit()
 		_expect(gold_lobby.left_event, "✕ at the exit door leaves the event")
 	await process_frame
@@ -1771,8 +1817,7 @@ func _fight_day_flow() -> void:
 	var lost_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
 	_expect(lost_lobby != null and not lost_lobby.can_continue(), "a loss leaves only the way out of the warm-up area")
 	if lost_lobby != null:
-		_expect("LS" in lost_lobby._prompt.text or "ls" in lost_lobby._prompt.text, "the prompt says LS walks to the exit")
-		lost_lobby.walk_to_exit()
+		_expect(lost_lobby._stroll.target == lost_lobby.way.exit_mark and lost_lobby._stroll.prompt_text == CareerWarmupLobby.LEAVE_PROMPT, "the ring on the exit door is his way out")
 		lost_lobby._stroll.arrived.emit()
 	await process_frame
 	back = current_scene as CareerHub
@@ -1881,8 +1926,8 @@ func _test_capture_regressions() -> void:
 	_expect(CareerWeek.fixed_cost(state) == roundi(CareerCatalog.LIVING_COST * 0.75) + 500, "HUB fixed cost includes the barter perk")
 	_expect("$3,000" in str(CareerMedia.sponsor_offer(state, "gatorade")["desc"]), "sponsor offer money has a thousands separator")
 	_expect(CareerWeek.forecast_net(CareerWeek.month_forecast(state)) == -CareerWeek.fixed_cost(state), "barter lowers expenses without creating teaching income")
-	var plate: Control = CareerStyle.logo(CareerCatalog.sponsor_logo("hayabusa"), Vector2(100, 40))
-	_expect(plate is PanelContainer, "the dark Hayabusa mark gets a light plate")
+	var plate: Control = CareerStyle.logo(CareerCatalog.sponsor_logo("streetx"), Vector2(100, 40))
+	_expect(plate is PanelContainer, "the dark StreetX mark gets a light plate")
 	plate.free()
 	var jocko: Dictionary = CareerCatalog.sponsor("jocko_fuel")
 	_expect(int(jocko.get("tier", 0)) == 3 and CareerCatalog.is_dark_logo(CareerCatalog.sponsor_logo("jocko_fuel")), "Jocko Fuel is a Tier 3 sponsor with a dark logo plate")
@@ -1934,12 +1979,12 @@ func _test_icons_and_type() -> void:
 func _test_forecast_and_week_total() -> void:
 	var session: CareerSession = _session()
 	var state: CareerState = session.state
-	state.sponsors = {"hayabusa": {"id": "hayabusa", "progress": 0}}
+	state.sponsors = {"streetx": {"id": "streetx", "progress": 0}}
 	state.instructionals_owned.append({"title": "Test", "monthly": 420})
 	var cash: int = state.cash
 	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
 	_expect(state.cash == cash and state.month == 1, "the forecast does not touch the state")
-	_expect(int(report.income["HAYABUSA"]) == 600 and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: sponsors and royalties")
+	_expect(int(report.income["STREETX"]) == 600 and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: sponsors and royalties")
 	_expect(int(report.expenses["LIVING COST"]) == CareerWeek.living_cost(state) and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
 	_expect(CareerWeek.forecast_net(report) == 1020 - CareerWeek.fixed_cost(state), "forecast uses only income the athlete actually has")
 	_expect(CareerTrainingTab.week_total(state).energy == 0, "empty week: nothing planned")

@@ -29,6 +29,7 @@ const FIST_STRETCH_X: float = 3.0
 
 var _passed: int = 0
 var _failed: int = 0
+const BuildFaceScan: Script = preload("res://tools/build_face_scan.gd")
 
 
 func _init() -> void:
@@ -41,6 +42,7 @@ func _run() -> void:
 	rig.setup(Color.WHITE)
 	await process_frame
 	_test_weights()
+	_test_scanned_face()
 	_test_contract(rig.skeleton)
 	for id: String in ["body", "rash_long", "shorts"]:
 		await _test_skin(id, rig)
@@ -86,14 +88,15 @@ func _test_contract(skeleton: Skeleton3D) -> void:
 		_expect(part != null, "the part %s was built" % id)
 		if part == null:
 			continue
-		var unknown: Array = Array(part.morph_names()).filter(func(n: String) -> bool: return not n in shapes)
+		var unknown: Array = Array(part.morph_names()).filter(func(n: String) -> bool: return not n in shapes and not n.begins_with("face_scan_"))
 		_expect(unknown.is_empty(), "%s only has the manifest's morphs (%s)" % [id, unknown])
 		var mesh: ArrayMesh = part.mixed({})
 		var foreign: Array = _weighted_binds(mesh).keys().filter(func(b: int) -> bool: return skeleton.find_bone(String(part.skin.get_bind_name(b))) < 0)
 		_expect(foreign.is_empty(), "%s is weighted only to bones of the fighter rig (%s)" % [id, foreign])
 		_expect(_most_bones(mesh) <= 4, "%s moves each vertex with at most 4 bones" % id)
 	var body: HumanPart = HumanAssembler.part("body")
-	_expect(body.morph_names().size() == shapes.size(), "the body has all %d morphs" % shapes.size())
+	var base_morphs: Array = Array(body.morph_names()).filter(func(n: String) -> bool: return not n.begins_with("face_scan_"))
+	_expect(base_morphs.size() == shapes.size(), "the body has all %d morphs" % shapes.size())
 	for slot: String in HumanAssembler.FIGHTER_SKIN + PackedStringArray(["collar", "torso", "upper", "sleeves", "wrists", "shorts"]):
 		_expect(slot in body.slots, "the skin has the slot %s" % slot)
 
@@ -194,3 +197,22 @@ func _test_skin(id: String, rig: FighterRig) -> void:
 		_expect(fist_torn == 0 and fist_stretched <= STRETCH_EDGES, "the original fist closes the %s hand (%d over %.1fx, %d over %.1fx)" % [label, fist_torn, FIST_TEAR_X, fist_stretched, FIST_STRETCH_X])
 		await process_frame
 	rig.skeleton.reset_bone_poses()
+
+
+func _test_scanned_face() -> void:
+	## Operator 13/12/2026: "quero escanear meu rosto e colocar no game".
+	var look: HumanAppearance = HumanLooks.for_character("face_12")
+	var morph: String = HumanAppearance.SCAN_MORPH % "operator"
+	_expect(look.scan == "operator" and is_equal_approx(float(look.morph_weights().get(morph, 0.0)), 1.0), "the scanned face is a look with its own morph")
+	_expect(HumanMaterials.texture("skin_" + look.skin) != null and look.hair.is_empty(), "with the scan's skin, bald")
+	var body: HumanPart = load(HumanAssembler.PARTS_DIR % "body") as HumanPart
+	var head: int = body.slot_index("head")
+	var scan: Array = body.morphs[head].get(morph, [[], [], []])
+	var largest: float = 0.0
+	for offset: Vector3 in scan[1] as PackedVector3Array:
+		largest = maxf(largest, offset.length())
+	_expect((scan[0] as PackedInt32Array).size() > 1000 and largest > 0.005 and largest < 0.03, "the head moves onto the scan by millimetres, never far (%d vertices, %.1f mm)" % [(scan[0] as PackedInt32Array).size(), largest * 1000.0])
+	for follower: String in ["eyes", "eyebrows", "eyelashes", "teeth"]:
+		_expect((load(HumanAssembler.PARTS_DIR % follower) as HumanPart).morph_names().has(morph), "the %s follow the scanned face" % follower)
+	var whole: PackedVector3Array = BuildFaceScan.rigid_offsets([Vector3(-0.03, 0, 0), Vector3(-0.04, 0, 0)], [Vector3(-0.03, 0, 0)], [Vector3(0, 0.002, 0)])
+	_expect(whole[0] == whole[1] and whole[0].y > 0.0, "an eyeball moves whole with its socket")

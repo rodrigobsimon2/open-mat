@@ -1,22 +1,41 @@
 class_name PostBoutHandshake
 extends RefCounted
 ## The end of the bout (operator, 09/12/2026: "só ao final da luta eles se
-## cumprimentam"): once the celebration is over the two fighters meet face
-## to face and shake hands (Mixamo Shaking Hands 1 and 2), then wait, the
-## winner in Happy Idle and the other in Idle. Nobody sits on the mat.
-## Example: var shake := PostBoutHandshake.begin(winner, loser, false)
+## cumprimentam"): once the celebration is over the two fighters walk to each
+## other (Mixamo Walking; they were cut to the meeting spot and blended, which
+## dragged them over the mat, operator 13/12/2026: "ao invés deles irem
+## caminhando um até o outro eles são simplesmente arrastados"), shake hands
+## face to face (Mixamo Shaking Hands 1 and 2), then wait, the winner in Happy
+## Idle and the other in Idle. Nobody sits on the mat.
+## Example:
+##   var shake := PostBoutHandshake.begin(winner, loser, false)
+##   shake.advance(delta)  # every physics frame
 
 ## The winner plays the first clip, the other the second. Each steps 0.23 m in and
-## reaches 0.43 m past his pelvis, so their right hands meet 1.5-2.1 s in
-## when they start 1.31 m apart, face to face (measured on the CAF rig).
+## reaches 0.43 m past his pelvis, so their right hands meet 1.5-2.1 s in.
+## Starting 1.31 m apart the two wrists landed on the same point (1.5-6 cm apart) and
+## each hand sat on the wrong side of the other, one inside the other (operator
+## 13/12/2026: "os apertos de mão também estão atravessando"). 1.43 m apart and a step
+## to each one's own right put the wrists a palm apart, palm against palm.
 const CLIPS: PackedStringArray = ["MX_SHAKE_HANDS_1", "MX_SHAKE_HANDS_2"]
-const OFFSET_M: float = 0.655
-const BLEND_SEC: float = 0.6
+const OFFSET_M: float = 0.715
+const RIGHT_STEP_M: float = 0.025
+const BLEND_SEC: float = 0.3
+const WALK_CLIP: String = "MX_WALK"
+const IDLE_CLIP: String = "MX_IDLE"
+const TURN_RAD_PER_SEC: float = 6.0
+## Close enough to the spot, and turned enough to the other, to start the handshake.
+const ARRIVED_M: float = 0.03
+const FACING_RAD: float = 0.05
 
 var winner: FighterRig
 var loser: FighterRig
 var draw: bool = false
 var shaking: bool = true
+## They are still walking to each other.
+var walking: bool = true
+var _spots: Array[Vector2] = []
+var _facings: Array[Vector2] = []
 
 
 static func begin(won: FighterRig, other: FighterRig, is_draw: bool) -> PostBoutHandshake:
@@ -28,13 +47,26 @@ static func begin(won: FighterRig, other: FighterRig, is_draw: bool) -> PostBout
 	var b: Vector3 = other.get_pelvis_world_position()
 	var middle: Vector2 = Vector2(a.x + b.x, a.z + b.z) * 0.5
 	var axis: Vector2 = Vector2(b.x - a.x, b.z - a.z).normalized() if Vector2(b.x - a.x, b.z - a.z).length() > 0.1 else Vector2.RIGHT
-	_meet(won, middle - axis * OFFSET_M, axis, CLIPS[0])
-	_meet(other, middle + axis * OFFSET_M, -axis, CLIPS[1])
+	var side: Vector2 = Vector2(-axis.y, axis.x) * RIGHT_STEP_M  # the winner's right
+	shake._spots = [middle - axis * OFFSET_M + side, middle + axis * OFFSET_M - side]
+	shake._facings = [axis, -axis]
+	for rig: FighterRig in [won, other]:
+		MixamoMotion.install(rig)
+		rig.crossfade_to(WALK_CLIP, true, BLEND_SEC)
 	return shake
 
 
-func advance() -> void:
-	## Into the wait when both have finished the handshake.
+func advance(delta: float = 1.0 / 60.0) -> void:
+	## One frame: the walk to each other, the handshake when both are there, and the wait
+	## when both have finished it.
+	if walking:
+		var winner_there: bool = _walk(winner, _spots[0], _facings[0], delta)
+		var loser_there: bool = _walk(loser, _spots[1], _facings[1], delta)
+		if winner_there and loser_there:
+			walking = false
+			_meet(winner, _spots[0], _facings[0], CLIPS[0])
+			_meet(loser, _spots[1], _facings[1], CLIPS[1])
+		return
 	if not shaking:
 		return
 	for rig: FighterRig in [winner, loser]:
@@ -45,8 +77,24 @@ func advance() -> void:
 	PostBoutClips.settle(loser, true)
 
 
+static func _walk(rig: FighterRig, spot: Vector2, facing: Vector2, delta: float) -> bool:
+	## A step toward his spot, then the turn to the other; true once he stands there, turned.
+	var bip: Vector3 = rig.get_bip_world_position()
+	var gap: Vector2 = spot - Vector2(bip.x, bip.z)
+	var there: bool = gap.length() < ARRIVED_M
+	var wanted: float = atan2(facing.x, facing.y) if there else atan2(gap.x, gap.y)
+	var yaw: float = rotate_toward(rig.global_rotation.y, wanted, TURN_RAD_PER_SEC * delta)
+	rig.global_rotation = Vector3(0.0, yaw, 0.0)
+	rig.play_clip(IDLE_CLIP if there else WALK_CLIP, true, BLEND_SEC)
+	if there:
+		return absf(angle_difference(yaw, wanted)) < FACING_RAD
+	var step: Vector2 = gap.limit_length(MixamoMotion.WALK_SPEED_M_S * delta)
+	rig.global_position += Vector3(step.x, 0.0, step.y)
+	return false
+
+
 static func _meet(rig: FighterRig, spot: Vector2, facing: Vector2, clip: String) -> void:
-	## Walk-free cut to the meeting spot, blended from the pose on screen.
+	## The handshake from his spot, blended from the pose on screen.
 	MixamoMotion.install(rig)
 	var visible: Array[Transform3D] = rig.snapshot_world_pose()
 	rig.global_transform = Transform3D(Basis(Vector3.UP, atan2(facing.x, facing.y)), Vector3(spot.x, rig.global_position.y, spot.y))

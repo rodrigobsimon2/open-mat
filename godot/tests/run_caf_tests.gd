@@ -11,6 +11,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_corner_weights()
+	_test_facial_hair()
 	_test_blend()
 	_test_slot_transforms()
 	_test_profile()
@@ -217,11 +218,7 @@ func _test_editor_feedback() -> void:
 	_expect("DISCARD" in screen.footer_label.text.to_upper() and "SAVE AND EXIT" in screen.footer_label.text.to_upper(), "the prompts offer to save or discard")
 	screen.move_cursor(1)
 	_expect(not screen.leaving, "moving the cursor keeps editing")
-	screen.open_category(CafEditRows.CATEGORIES.find("GEAR"))
-	_expect(not screen.can_change("rashguard_kit") and screen.menu_list._lefts[0].self_modulate.a == 0.0 and "CHANGE" not in screen.footer_label.text.to_upper(), "a kit row with nothing else to wear shows no arrows and no CHANGE prompt")
-	_expect(CafEditRows.value(screen.profile, "rashguard_kit") == CafStandardUniform.NAMES[screen.profile.uniform_style], "without a kit the row names the fabric the panel names")
-	_expect("STORE" in screen.menu_list.hint_label.text.to_upper(), "and says where kits come from")
-	screen.back()
+	_expect(not "GEAR" in CafEditRows.CATEGORIES and CafEditRows.rows("GEAR").is_empty(), "no GEAR in the editor: kits belong to the career STORE (operator 13/12/2026)")
 	screen.back()
 	screen.back()
 	_expect(screen.is_queued_for_deletion(), "the second ○ discards and leaves")
@@ -251,13 +248,6 @@ func _test_screen() -> void:
 	_expect(look != null and look.race == HumanLooks.for_character(screen.profile.character()).race, "preview re-dressed with the chosen face")
 	screen.back()
 	_expect(screen.category == -1, "○ goes back to the category column")
-	screen.open_category(CafEditRows.CATEGORIES.find("GEAR"))
-	_expect(screen.selected_row() == "rashguard_kit", "GEAR opens on rash guard")
-	_expect(CafEditRows.rows("GEAR") == PackedStringArray(["rashguard_kit", "trunks_kit"]), "GEAR only offers rash guard and shorts")
-	var kit_name: Label = screen.detail.kit_labels["rashguard"] as Label
-	_expect(kit_name.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART and kit_name.get_combined_minimum_size().x <= CafDetailPanel.WIDTH, "a long kit name breaks inside its card (operator 10/12/2026)")
-	_expect(screen.menu_list._values[0].text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, "a long kit name ends in an ellipsis in the list, keeping its start")
-	_expect(not screen.change_row(1), "a new fighter starts with the standard kit")
 	screen._process(0.016)
 	var rash: StandardMaterial3D = _worn(screen.preview_rig, "HumanRashGuard").material_override as StandardMaterial3D
 	_expect(rash.albedo_texture == CafStandardUniform.garment_texture(screen.profile.uniform_style), "the preview wears the selected standard uniform")
@@ -380,8 +370,8 @@ func _test_arena_blue_corner() -> void:
 	var model: Node3D = scene.fighter_a.get_node("ModelRoot")
 	_expect(is_equal_approx(model.scale.x, CafPhysique.height_scale(200)), "blue fighter height")
 	_expect(
-		is_equal_approx((scene.fighter_b.get_node("ModelRoot") as Node3D).scale.x, 1.0),
-		"red corner untouched"
+		is_equal_approx((scene.fighter_b.get_node("ModelRoot") as Node3D).scale.x, CafPhysique.height_scale(int(RivalBody.of(scene.red_name, scene.weight_kg_b)["height_cm"]))),
+		"the rival has his own height (RivalBody)"
 	)
 	_expect(_short_sleeves(scene.fighter_a) and _short_sleeves(scene.fighter_b), "the default bout uses short sleeves in both corners")
 	_expect(not _wears(scene.fighter_a, "ufc_bjj_blue") and not _wears(scene.fighter_b, "ufc_bjj_red"), "the default bout uses standard uniforms")
@@ -574,3 +564,31 @@ func _test_event_kits() -> void:
 	_expect(EventKits.dress({}, "ufc_bjj", false)["trunks_kit"] == "ufc_bjj_blue", "blue corner uniform")
 	for other: String in ["ibjjf_open", "adcc_open", "unknown_event"]:
 		_expect(EventKits.dress({"rashguard_kit": "kingz_slide"}, other, false) == {"rashguard_kit": "kingz_slide"}, "%s keeps the athlete's own kit" % other)
+
+
+func _test_facial_hair() -> void:
+	## Operator 13/12/2026: "no nosso editor temos que deixar pelos faciais".
+	var profile: CafProfile = CafProfile.new()
+	_expect("beard" in CafEditRows.rows("HAIR") and CafEditRows.value(profile, "beard") == "SHAVED", "FACIAL HAIR is a row of HAIR, shaved by default")
+	_expect(CafEditRows.change(profile, "beard", 1) and CafEditRows.value(profile, "beard") == "STUBBLE", "▶ grows the first style")
+	var look: HumanAppearance = HumanLooks.for_character(profile.character(), profile.appearance())
+	var skin: StandardMaterial3D = HumanMaterials.skin(look)
+	_expect(look.beard == "stubble" and skin.detail_enabled and skin.detail_mask != null, "the look wears it as a coat over the skin")
+	_expect(CafProfile.from_dict(profile.to_dict()).beard == 1 and CafProfile.from_dict({}).beard == 0, "it is saved; an old save is shaved")
+	_expect(HumanMaterials.texture("beard_stubble") != null, "the stubble mask was painted")
+	for style: String in Array(HumanLooks.BEARDS).slice(1):
+		var grown: HumanPart = load(HumanAssembler.PARTS_DIR % ("beard_" + style)) as HumanPart
+		_expect(grown != null and HumanMaterials.texture("beard_strands_" + style) != null, "the %s beard is a mesh with its strands" % style)
+		_expect(grown != null and grown.morph_names().has("face_scan_operator") and grown.morph_names().size() > 50, "and follows the faces' morphs")
+	var bearded: HumanAppearance = HumanLooks.for_character("face_00", {"beard": HumanLooks.BEARDS.find("full") + 1})
+	_expect(not HumanMaterials.skin(bearded).detail_enabled and HumanMaterials.beard(bearded) != null, "a grown beard paints nothing on the skin")
+	var builder: Script = load("res://tools/build_beards.gd")
+	var triangle: Array = builder.read_obj("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nf 1/1 2/1 3/1\n")
+	_expect((triangle[Mesh.ARRAY_INDEX] as PackedInt32Array) == PackedInt32Array([0, 2, 1]) and (builder.read_obj("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nf 1/1 2/1 3/1\n", 0.1)[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty(), "an OBJ face becomes a clockwise triangle, dropped when off the middle")
+	var tie: Array = builder.ties(Vector3.ZERO, PackedVector3Array([Vector3.ZERO, Vector3.ONE]))
+	_expect(tie[0][0] == 0 and tie[1][0] > 0.99, "a beard vertex is tied to the nearest head vertex")
+	var moved: Array = builder.carried([tie], [PackedInt32Array([0]), PackedVector3Array([Vector3.UP]), PackedVector3Array([Vector3.ZERO])])
+	_expect((moved[1] as PackedVector3Array)[0].y > 0.99, "and takes its movement")
+	var full: Array = [1.0, 1.0, 1.0, 1.0]
+	var grower: Script = load("res://tools/build_facial_hair.gd")
+	_expect(grower.growth(Vector3(0, -0.07, -0.02), full) > 0.9 and is_zero_approx(grower.growth(Vector3(0, 0.03, -0.02), full)) and grower.growth(Vector3(0, -0.04, -0.01), full) < 0.1, "hair grows on the chin, not on the nose bridge nor on the lips")

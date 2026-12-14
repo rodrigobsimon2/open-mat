@@ -17,7 +17,7 @@ const HEIGHT_MAX_CM: int = 228
 const WEIGHT_MIN_LBS: int = 135
 const WEIGHT_MAX_LBS: int = 300
 const COUNTRIES: PackedStringArray = ["br", "us", "ca", "gb", "jp"]
-const FACE_COUNT: int = 12
+const FACE_COUNT: int = 13
 ## Multipliers over the composed skin atlas, lightest to darkest.
 const SKIN_SHADES: Array[Color] = [
 	Color(1.12, 1.10, 1.08), Color(1.05, 1.03, 1.02), Color(1.0, 1.0, 1.0),
@@ -100,6 +100,8 @@ var skin_shade: int = SKIN_SHADES.size() / 2
 var hair_color: int = 0
 ## HAIR STYLE: 0 = the face's own haircut, 1..N = HumanLooks.HAIR_STYLES.
 var hair_style: int = 0
+## Facial hair: 0 shaved, then HumanLooks.BEARDS (operator 13/12/2026).
+var beard: int = 0
 ## EYE COLOR of EYE_NAMES, "" = the face's own.
 var eyes: String = ""
 ## BODY and FACE sliders (CafShapeRows), slider -> -1..1.
@@ -236,6 +238,7 @@ func clamp_values() -> void:
 		eyes = ""
 	hair_color = clampi(hair_color, 0, HAIR_COLORS.size() - 1)
 	hair_style = clampi(hair_style, 0, HumanLooks.HAIR_STYLES.size())
+	beard = clampi(beard, 0, HumanLooks.BEARDS.size())
 	if not CafRashKits.exists(rashguard_kit):
 		rashguard_kit = ""
 	if not CafTrunksKits.exists(trunks_kit):
@@ -542,6 +545,8 @@ func appearance() -> Dictionary:
 		out["hair"] = HAIR_COLORS[hair_color]
 	if hair_style > 0:
 		out["hair_style"] = hair_style
+	if beard > 0:
+		out["beard"] = beard
 	return out
 
 
@@ -582,6 +587,8 @@ func cycle_appearance(key: String, step: int) -> void:
 			hair_color = posmod(hair_color + step, HAIR_COLORS.size())
 		"hair_style":
 			hair_style = posmod(hair_style + step, HumanLooks.HAIR_STYLES.size() + 1)
+		"beard":
+			beard = posmod(beard + step, HumanLooks.BEARDS.size() + 1)
 		"rashguard_kit":
 			rashguard_kit = CafRashKits.cycle(rashguard_kit, step)
 		"trunks_kit":
@@ -619,6 +626,7 @@ func to_dict() -> Dictionary:
 		"skin_shade": skin_shade,
 		"hair_color": hair_color,
 		"hair_style": hair_style,
+		"beard": beard,
 		"eyes": eyes,
 		"shape": shape,
 		"uniform_style": uniform_style,
@@ -666,6 +674,7 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.skin_shade = int(data.get("skin_shade", profile.skin_shade))
 	profile.hair_color = int(data.get("hair_color", profile.hair_color))
 	profile.hair_style = int(data.get("hair_style", 0))
+	profile.beard = int(data.get("beard", 0))
 	profile.eyes = str(data.get("eyes", ""))
 	profile.shape = CafShapeRows.clean(data.get("shape", {}))
 	profile.rashguard_hsv = _hsv_from(data.get("rashguard_hsv", []), DEFAULT_RASHGUARD_HSV)

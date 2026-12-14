@@ -18,6 +18,17 @@ const BAG_BESIDE: Vector3 = Vector3(0.85, 0.0, 0.05)
 const BAG_SIZE: Vector3 = Vector3(0.62, 0.36, 0.4)
 ## The free bench has two seats side by side: he takes the one this far from its centre.
 const SEAT_OFFSET_M: float = -0.27
+## The free bench a little taller than VenueProps' team bench, its seat 0.45 m up: the Mixamo
+## Sitting clip sits 0.45 m high (pelvis 0.57 m, the thigh's underside 0.45 m), 5 cm over
+## the 0.40 m seat.
+const FREE_BENCH_SIZE: Vector3 = Vector3(1.06, 1.13, 0.64)
+## Where he stands to sit down, from the bench's centre (+Z its front): the clip ends with
+## the pelvis 0.44 m behind and 0.044 m to the left of where it starts, and the pelvis rests
+## 0.10 m in front of the bench's centre, his back at the backrest. Standing 6 cm in front
+## of the centre he sat inside the backrest (operator 13/12/2026: "atravessa a cadeira").
+const SIT_START: Vector3 = Vector3(SEAT_OFFSET_M - 0.044, 0.0, 0.54)
+## The ring that marks the bench, in front of it on the walkable floor.
+const SIT_MARK: Vector3 = Vector3(SEAT_OFFSET_M, 0.0, 1.0)
 
 
 static func build(venue: Node3D, way: VenueWalkway) -> Node3D:
@@ -46,7 +57,7 @@ static func _benches(root: Node3D, spots: Array[Transform3D]) -> void:
 		if index % 2 == 1:
 			TripoVenueModel.place(root, "props/warmup-bench", spots[index], BENCH_SIZE)
 			continue
-		TripoVenueModel.place(root, "props/team-bench", spots[index], VenueProps.size("team-bench"), VenueProps.FROM_X)
+		TripoVenueModel.place(root, "props/team-bench", spots[index], FREE_BENCH_SIZE, VenueProps.FROM_X)
 		bags.append(spots[index] * Transform3D(Basis(Vector3.UP, 0.3), BAG_BESIDE))
 	TripoVenueModel.batch(root, "props/gear-bag", "WarmupBags", bags, BAG_SIZE, PI * 0.5)
 
@@ -223,8 +234,9 @@ static func add_registrar(venue: Node3D, way: VenueWalkway) -> void:
 
 
 static func player_spots(way: VenueWalkway) -> Dictionary:
-	## Where the athlete waits between bouts (operator 13/12/2026): {"stretch": Vector3, "chair": Vector3,
-	## "chair_facing": Vector2}. He stretches between the athletes and sits on the free bench.
+	## Where the athlete waits between bouts (operator 13/12/2026): {"stretch": Vector3 (between
+	## the athletes), "chair": Vector3 (where he stands to sit on the free bench), "chair_mark":
+	## Vector3 (the ring in front of it), "chair_facing": Vector2 (the bench's front)}.
 	var area: Rect2 = way.areas[VenueWalkway.WARMUP]
 	var along_x: bool = area.size.x >= area.size.y
 	var back: float = _back_side(area, along_x, way)
@@ -234,7 +246,8 @@ static func player_spots(way: VenueWalkway) -> Dictionary:
 	var facing: Vector2 = Vector2(0.0, -back) if along_x else Vector2(-back, 0.0)
 	return {
 		"stretch": _on_floor(area, along_x, length * 0.14, -back * depth * 0.18, y),
-		"chair": free_bench(way) * Vector3(SEAT_OFFSET_M, 0.0, 0.0),
+		"chair": free_bench(way) * SIT_START,
+		"chair_mark": free_bench(way) * SIT_MARK,
 		"chair_facing": facing,
 	}
 

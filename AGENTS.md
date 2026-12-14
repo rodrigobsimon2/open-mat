@@ -543,8 +543,11 @@ POST-FIGHT → HUB`.
   luta. As demais campanhas são da marca. O atleta confirma ou recusa pelo
   calendário, pelo treino ou pela caixa de entrada; recusar é advertência e
   libera o bloco. Cachês creditados quando a semana roda:
-  post $75, presença em loja $200, campanha $300, inclusive nos
-  contratos locais com permuta. Datas emitidas e situações ficam no save.
+  post $40, presença em loja $100, campanha $150, inclusive nos
+  contratos locais com permuta. As marcas ocupam no máximo um bloco por
+  semana e dois por mês, somando todos os contratos
+  (`CareerSponsorAgenda.MAX_PER_MONTH`; operador, 13/12/2026: "tem que ter
+  menos eventos de marcas", quatro contratos pediam até 12). Datas emitidas e situações ficam no save.
 - Dar aulas na academia é opcional e começa desligado. Cada semana de aulas
   ocupa o primeiro bloco do camp, custa 15 de energia e soma 5 de fadiga.
   Quatro semanas rendem $1.050 no fechamento do mês. O pagamento é
@@ -607,10 +610,18 @@ POST-FIGHT → HUB`.
   só aparece ao sair do evento; entre lutas, a linha de cima mostra o resultado.
   Todos os comandos valem também andando (antes LS travava □ e L1, e o boneco
   avançava a pose duas vezes por quadro).
-  ✕ espera 1 min até a próxima luta (alongando ou sentado; L1 pula a espera), □ alonga
-  onde ele está (Arm e Neck Stretching), △ senta no banco livre
-  (`Sitting.fbx`, `WarmupArea.free_bench`), R1 inscreve no Absolute (IBJJF), LS sai andando (○ volta ao
-  aquecimento; o minuto de espera segue correndo) e só na porta de saída ✕ sai
+  **Uma caminhada e uma câmera só** (operador, 13/12/2026: "tem que ser tudo
+  fluido sem troca de cenas ou camera", "tá sempre voltando pro menu do career,
+  tem que continuar na arena", "tire todos esses comandos [...] tá sujando a
+  tela"). O lobby é um `VenueStroll` que começa na câmera da luta; não há mais
+  minuto de espera nem lista de comandos na tela (só o aviso do anel, quando
+  ele está nele). L1 abre a chave por cima da arena (`see_bracket`), onde ✕
+  começa a próxima luta direto (`launch_next_bout`, sem `CareerHub`) e ○ fecha.
+  □ alonga onde ele está (braço e depois pescoço, sozinho), △ senta no banco
+  livre: perto, ele anda até `SIT_START` e senta; longe, o anel vai para o banco
+  (`WarmupArea.FREE_BENCH_SIZE`, assento a 0,45 m: o clipe termina 44 cm atrás
+  e ele sentava dentro do encosto). R1 leva o anel ao NPC do Absolute (IBJJF),
+  LS anda (○ devolve o anel à saída) e só na porta de saída ✕ sai
   do evento (operador, 14/12/2026: "a interação para sair do evento é só lá",
   "eu quero ir andando até a saída"; `VenueWalkway.exit_mark`, `VenueLife.EXITS`: a porta da
   parede direita na IBJJF, o portal ao lado do pódio no ADCC, e um portal EXIT
@@ -622,6 +633,44 @@ POST-FIGHT → HUB`.
   perde só tem a saída. O botão de semana de evento diz GO TO THE ARENA. Calibração própria
   (inferência, não está no original): 45 kg de diferença dá vitória nítida
   ao mais pesado.
+- **Revisão de 13/12/2026** (operador; conferido só por teste, nada visto
+  rodando). Raspagem na IBJJF (`IbjjfMatch._is_sweep`, `pending_sweep`): quem
+  inverte por baixo ganha os 2 pontos ao ficar 3 s por cima, mesmo que o outro
+  reponha a guarda ou a meia; se o outro voltar para cima antes dos 3 s, os 2
+  pontos são dele. Absolute pequeno e pesado: 3 a 8 atletas
+  (`ABSOLUTE_FIELD_MAX`), ninguém abaixo de 76 kg, média de 97 kg (calibração
+  minha). `RivalBody` dá a cada rival rosto, corte, altura e porte próprios a
+  partir do nome ("todos os meus adversários parecem ser iguais"). Entrevista
+  da Push Press na arena (`ArenaInterview`, `InterviewWheel`): as respostas em
+  volta de um mostrador com contagem de 8 s, como no NBA 2K; o repórter
+  pergunta no `MX_TALK_1`, o atleta responde no `MX_TALK_2`, e o resumo não
+  repete a entrevista (`Summary.interview_posted`). Aperto de mão: os dois
+  andam até o meio (`MX_WALK`) em vez de serem arrastados, a 1,43 m um do
+  outro e 2,5 cm para a direita de cada um (as mãos se atravessavam). No
+  pódio e no aquecimento a arena parada mantém vivos equipe, torcida, lutas
+  de fundo e `ContactShade` (`CareerWarmupLobby.keep_venue_alive`; as manchas
+  de contato ficavam congeladas no tatame). Prancheta e câmera ficam fora do
+  corpo (`VenueStaff.CARRIED`, com clipes próprios; a prancheta usa
+  `MX_BRIEFCASE_IDLE`). Na IBJJF todo o bloco de tatames é caminhável, menos
+  os quadrados com luta (`IbjjfBackgroundBouts.MAT_CENTERS`). UFC BJJ Opens: a
+  grade do Tripo vem torta no arquivo e escondia o fim do "UFC BJJ OPENS"
+  (`PANEL_HEADING`); torcida em 20% dos assentos (era 49%) com balanço maior
+  no `seated_audience.gdshader`; dois coaches e o fotógrafo saíram de cima do
+  tatame. A Hayabusa saiu dos patrocínios (já veste o UFC BJJ e não tem kits);
+  contrato antigo some ao carregar. Clipes novos do Mixamo: `MX_TALK_1`,
+  `MX_TALK_2`, `MX_BRIEFCASE_IDLE`. Caminhada: `VenueWalkway.step` desliza
+  nas paredes retas e contorna as inclinadas e os cantos (`SLIDE_ANGLES`); nos
+  Opens a área de luta fechada é o octógono, e não o quadrado em volta dele
+  (`octagons`). O texto da grade dos Opens fica a 2 cm do painel (a 14 cm
+  aparecia solto ao girar a câmera) e a placa do pódio tem verso. HUD do UFC
+  BJJ: a palavra sob o relógio cabe na placa e no fim ela mostra só FINAL.
+  Economia ("tá muito fácil ganhar dinheiro", "bem fácil ser chamado pra
+  lutar o ufc bjj"; valores meus): convite do UFC BJJ com 6 finalizações, 6
+  eventos e 2.500 de hype (eram 3, 3 e 1.000), contrato com 5.000 de hype e 8
+  vitórias (2.500 e 4), bolsas de convidado $1.000 + $1.000 e bônus de
+  patrocínio pela metade. O editor MY FIGHTER não tem mais GEAR: kit só se
+  veste na STORE da carreira. No pódio ninguém comemora: o campeão também
+  espera no Idle ("é um idle mesmo").
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos
@@ -693,6 +742,43 @@ POST-FIGHT → HUB`.
   são 24 sliders de −100 a 100 por cima do preset, mostrados em colunas
   (`CafShapeColumns`). Ficam no save em `shape` e `eyes`; saves antigos
   carregam sem eles.
+- **Rosto escaneado** (operador, 13/12/2026: "quero escanear meu rosto e
+  colocar no game"; "pode por careca mesmo, não considere o cabelo"). O scan
+  (Scaniverse, `inputs/face_scans/operator.glb`) é só um alvo: a cabeça segue
+  sendo a da base humana, com os mesmos vértices, UVs e pesos. Três passos:
+  `godot --headless --path godot -s tools/face_scan_head.gd -- <head.obj>`
+  exporta a cabeça do homem médio e o centro dos olhos;
+  `blender … tools/blender/face_scan_fit.py -- <head.obj> <scan.glb> <pele base.png> <offsets.json> <skin_scan_<id>.png>`
+  alinha o scan (nariz com nariz, depois pontos mais próximos com escala),
+  leva o rosto da base até ele e pinta a pele do scan no UV da base, com o
+  resto do corpo no mesmo tom e a luz do ambiente retirada (`even_light`: o
+  brilho largo de cada canal vai à mediana; operador: "tente equilibrar a
+  iluminação do meu rosto"); `godot … -s tools/build_face_scan.gd -- <id> <offsets.json>`
+  grava o morph `face_scan_<id>` no corpo e o leva a olhos, sobrancelhas,
+  cílios e dentes. O rosto vai do queixo ao alto da testa e até 9,5 cm atrás
+  da ponta do nariz; cabelo e têmporas ficam de fora. Em volta dos olhos a
+  base mantém as próprias pálpebras (no scan o olho é pele, e os globos
+  saltavam para fora) e cada globo anda inteiro. É o rosto 13 do editor
+  (`face_12`, `HumanAppearance.scan`), careca, com a barba do scan na pele.
+  Folga média de 4,8 mm; conferido por captura offscreen e
+  `run_human_tests.gd`. O scan e a pele são do rosto do operador e estão no
+  repo privado.
+- **Barba no editor** (operador, 13/12/2026: "tem lutadores que tem barba").
+  A linha BARBA em CABELO escolhe raspada, por fazer, bigode, cavanhaque,
+  barba cheia ou barba longa (`CafProfile.beard`, `HumanLooks.BEARDS`).
+  Pintadas na pele ficaram "horríveis" (operador, mesma data: "não tem nada
+  na comunidade do blender pra isso?"), então as quatro crescidas são malhas
+  CC0 do pacote `bodyparts05` da comunidade MakeHuman (`setup_mpfb.sh`):
+  `BLENDER_USER_RESOURCES=~/tools/mpfb/user blender … tools/blender/human_beards.py -- godot/assets/caf/characters/fighter_blue.glb analysis/cache/beards`
+  veste cada uma no homem neutro e a leva à cabeça do CAF;
+  `godot --headless --path godot -s tools/build_beards.gd -- analysis/cache/beards`
+  grava `human_beard_<estilo>.res` (o cavanhaque é o meio da barba cheia) e a
+  textura em cinza, que toma a cor do cabelo (`HumanMaterials.beard`). Cada
+  vértice se prende aos 4 vértices mais próximos da cabeça e herda deles todos
+  os morphs, inclusive o rosto escaneado; rode de novo depois de
+  `build_human_parts.gd` ou `build_face_scan.gd`. Só a barba por fazer segue
+  pintada (`tools/build_facial_hair.gd`, `HumanMaterials._grow_beard`).
+  Metade dos rivais usa uma (`RivalBody`). Conferido por captura offscreen.
 - **Números e barra do editor** (operador, 13/12/2026: "os números que aparecem
   na tela, e como a barra escorre"; redesign pelo Hallmark, revisão pelo
   Impeccable, 18/40 antes). Cada slider desenha a barra na própria linha
@@ -894,8 +980,7 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   apertam as mãos (`PostBoutHandshake`: Shaking Hands 1 e 2, a 1,31 m um
   do outro; as mãos direitas se encontram entre 1,5 e 2,1 s). Depois o
   vencedor espera no Happy Idle e o outro no Idle (`PostBoutClips.settle`),
-  de pé. No pódio, os medalhistas esperam no Idle e o campeão passa da
-  comemoração para o Happy Idle. Três atletas alongam nos tatames de aquecimento (`HumanStaff.WARMUP_ATHLETES`,
+  de pé. No pódio, todos esperam no Idle, o campeão também (13/12/2026). Três atletas alongam nos tatames de aquecimento (`HumanStaff.WARMUP_ATHLETES`,
   Arm e Neck Stretching do Mixamo, 13/12/2026; só esses dois clipes vieram na
   pasta de exemplo). Os clipes do Mixamo fixam o osso `null` no
   repouso, porque nos clipes em dupla ele põe o vermelho a 1 m e virado.

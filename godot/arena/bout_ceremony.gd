@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 	_was_finished = finished
 	if phase == Phase.DONE:
 		if handshake != null:
-			handshake.advance()
+			handshake.advance(delta)
 		return
 	if phase == Phase.IDLE:
 		return

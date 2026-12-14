@@ -29,6 +29,43 @@ static func skinned(arrays: Array, skin: Skin, skeleton: Skeleton3D) -> PackedVe
 	return posed
 
 
+static func points_in_box(rig: FighterRig, box: Transform3D, size: Vector3, skip: PackedStringArray = []) -> int:
+	## Skin vertices of a posed rig inside a box (bottom centre at `box`, `size` wide, tall and
+	## deep), leaving out those that follow a bone whose name has one of `skip`: how much of a
+	## body a held prop runs through.
+	## Example: points_in_box(rig, VenueStaff.held_transform(rig, row), row["size"], ["R Hand", "R Finger"])
+	var to_box: Transform3D = box.affine_inverse() * rig.skeleton.global_transform
+	var inside: int = 0
+	for item: Node in rig.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = item as MeshInstance3D
+		if mesh.skin == null or not mesh.visible:
+			continue
+		for surface: int in range(mesh.mesh.get_surface_count()):
+			inside += _in_box(mesh.mesh.surface_get_arrays(surface), mesh.skin, rig.skeleton, to_box, size, skip)
+	return inside
+
+
+static func _in_box(arrays: Array, skin: Skin, skeleton: Skeleton3D, to_box: Transform3D, size: Vector3, skip: PackedStringArray) -> int:
+	var posed: PackedVector3Array = skinned(arrays, skin, skeleton)
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var per_vertex: int = bones.size() / maxi(posed.size(), 1)
+	var inside: int = 0
+	for vertex: int in range(posed.size()):
+		var at: Vector3 = to_box * posed[vertex]
+		if absf(at.x) > size.x * 0.5 or at.y < 0.0 or at.y > size.y or absf(at.z) > size.z * 0.5:
+			continue
+		var lead: int = vertex * per_vertex
+		for slot: int in range(vertex * per_vertex, (vertex + 1) * per_vertex):
+			lead = slot if weights[slot] > weights[lead] else lead
+		var bone: String = str(skin.get_bind_name(bones[lead]))
+		var skipped: bool = false
+		for part: String in skip:
+			skipped = skipped or part in bone
+		inside += 0 if skipped else 1
+	return inside
+
+
 static func torn_edges(mesh: Mesh, skin: Skin, skeleton: Skeleton3D, limit: float) -> int:
 	## Number of triangle edges stretched beyond `limit` times their rest length.
 	var torn: int = 0

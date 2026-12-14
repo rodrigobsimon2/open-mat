@@ -11,6 +11,8 @@ extends Resource
 
 const NODES: PackedStringArray = ["min", "avg", "max"]
 const RACES: PackedStringArray = ["african", "asian", "caucasian"]
+## Morph of a scanned face (tools/build_face_scan.gd).
+const SCAN_MORPH: String = "face_scan_%s"
 
 @export_enum("male", "female") var sex: String = "male"
 ## MakeHuman's muscle and weight, 0 to 1 (0.5 the average man).
@@ -24,10 +26,14 @@ const RACES: PackedStringArray = ["african", "asian", "caucasian"]
 @export var face: Dictionary = {}
 ## Head shape -> 0..1 ("oval", "square"...).
 @export var head: Dictionary = {}
+## A scanned face over the head ("" none): the morph SCAN_MORPH of that id.
+@export var scan: String = ""
 ## Texture of assets/humans/textures/skin_<skin>.png.
 @export var skin: String = "young_caucasian_male"
 @export var skin_tint: Color = Color.WHITE
 @export var eyes: String = "brown"
+## Facial hair painted over the skin (HumanLooks.BEARDS), "" for a shaved face.
+@export var beard: String = ""
 ## Haircut part ("short01"...), "" for a shaved head.
 @export var hair: String = "short02"
 @export var hair_color: Color = Color(0.06, 0.045, 0.035)
@@ -52,6 +58,8 @@ func morph_weights() -> Dictionary:
 		_put(out, "face_%s_%s" % [slider, "pos" if amount > 0.0 else "neg"], absf(amount))
 	for shape: String in head:
 		_put(out, "head_%s" % shape, clampf(float(head[shape]), 0.0, 1.0))
+	if not scan.is_empty():
+		_put(out, SCAN_MORPH % scan, 1.0)
 	return out
 
 

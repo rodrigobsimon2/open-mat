@@ -33,21 +33,21 @@ extends RefCounted
 const TIERS: Dictionary = {
 	1: {"name": "TIER 1 · LOCAL BARTER", "months": 6, "win": 0, "podium": 0, "hype_month": 0,
 		"calls": ["post"]},
-	2: {"name": "TIER 2 · REGIONAL BRAND", "months": 6, "win": 150, "podium": 300, "hype_month": 0,
+	2: {"name": "TIER 2 · REGIONAL BRAND", "months": 6, "win": 75, "podium": 150, "hype_month": 0,
 		"calls": ["post", "event"]},
-	3: {"name": "TIER 3 · GLOBAL BRAND", "months": 12, "win": 500, "podium": 1000, "hype_month": 60,
+	3: {"name": "TIER 3 · GLOBAL BRAND", "months": 12, "win": 250, "podium": 500, "hype_month": 60,
 		"calls": ["post", "appearance", "event"]},
 }
 ## What completing each commitment costs and pays (CareerState fields).
 const CALLS: Dictionary = {
 	"post": {"title": "Sponsored Post", "desc": "Publish a campaign post on your social channels.",
-		"energy": -10, "fatigue": 3, "cash": 75, "hype": 40},
+		"energy": -10, "fatigue": 3, "cash": 40, "hype": 40},
 	"appearance": {"title": "Brand Appearance", "desc": "Meet fans at the brand's store and take part in a photo shoot.",
-		"energy": -15, "fatigue": 6, "cash": 200, "hype": 50},
+		"energy": -15, "fatigue": 6, "cash": 100, "hype": 50},
 	"event": {"title": "Event Campaign", "desc": "Produce a campaign post for the brand during the week of %s.",
-		"energy": -5, "fatigue": 0, "cash": 300, "hype": 60},
+		"energy": -5, "fatigue": 0, "cash": 150, "hype": 60},
 	"brand_campaign": {"title": "Brand Campaign", "desc": "Record a short product feature for the brand's campaign.",
-		"energy": -5, "fatigue": 0, "cash": 300, "hype": 60},
+		"energy": -5, "fatigue": 0, "cash": 150, "hype": 60},
 }
 const CALL_NAMES: Dictionary = {"post": "POST", "appearance": "APPEARANCE", "event": "EVENT"}
 ## Deals held at once; brands sharing a niche (CareerCatalog "niches") never

@@ -103,7 +103,20 @@ static func ibjjf() -> VenueWalkway:
 	way.add_area("vendor_gate", Vector2(5.85, -17.2), Vector2(gate.y - 0.6, -15.0))
 	way.add_area("vendor_row", Vector2(5.85, -17.2), Vector2(29.0, -16.4))
 	way.add_area("vendor_corner", Vector2(26.6, -17.2), Vector2(29.2, -13.0))
-	way.block_mats(IbjjfMatDetails.mat_centers(), IbjjfPavilion.COMBAT_HALF_M)
+	# The whole mat block is floor to walk on, the yellow bands and the blue squares of the
+	# free mats; only the squares where two athletes are fighting stay shut (operator
+	# 13/12/2026: "só me deixa caminhar pela área amarela do tatame, deixe eu andar pelo
+	# canto na área azul, o que eu não posso fazer é entrar lá onde tem 2 atletas lutando").
+	var mats: Array[Vector2] = IbjjfMatDetails.mat_centers()
+	for index: int in range(mats.size()):
+		var reach: Vector2 = Vector2.ONE * IbjjfPavilion.PLAY_HALF_M
+		way.add_area("mat_%02d" % index, mats[index] - reach, mats[index] + reach)
+		# The scoreboard on its stand at the corner of each mat.
+		var monitor: Vector2 = mats[index] + Vector2(IbjjfMatDetails.CORNER_M, -IbjjfMatDetails.CORNER_M)
+		way.blocked.append(Rect2(monitor, Vector2.ZERO).grow(0.7))
+	var fought: Array[Vector2] = []
+	fought.assign(IbjjfBackgroundBouts.MAT_CENTERS)
+	way.block_mats(fought, IbjjfPavilion.COMBAT_HALF_M)
 	way.warmup_start = Vector2(21.0, 8.4)
 	way.warmup_facing = Vector2(-1, -0.4).normalized()
 	way.podium_mark = Vector2(podium.x, podium.z - AwardsPodium.SIZE.z * 0.5 - 0.7)
@@ -138,6 +151,7 @@ static func ufc_opens() -> VenueWalkway:
 	way.add_area("east_walk", Vector2(21.4, -21.9), Vector2(25.5, 16.3))
 	way.add_area("front_walk", Vector2(-12.0, 13.0), Vector2(25.5, 16.3))
 	way.block_mats(UfcOpensVenue.centers(), UfcOpensVenue.OCTAGON_APOTHEM_M)
+	way.octagons = true
 	way.warmup_start = Vector2(-20.0, 13.0)
 	way.warmup_facing = Vector2(1, -0.3).normalized()
 	way.podium_mark = Vector2(0.0, 10.5 + AwardsPodium.SIZE.z * 0.5 + 0.7)

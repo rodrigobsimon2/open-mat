@@ -6,7 +6,6 @@ const MEDAL_ORDER: Array[int] = [2, 1, 3]
 ## Two IBJJF bronze medallists share the third step side by side.
 const SHARED_STEP_GAP_M: float = 0.62
 const DURATION_SECONDS: float = 7.0
-const PODIUM_CHEER: String = "JB150_00_A"
 
 var session: CareerSession
 var event_title: String
@@ -24,6 +23,8 @@ var _podium: Node3D
 var _reporter_mark: Vector2 = Vector2.INF
 ## The walk from the podium to the reporter, while it lasts.
 var reporter_stroll: VenueStroll
+## The interview at the reporter, while it lasts.
+var interview: ArenaInterview
 
 
 static func start(arena: GrapplingArena, career: CareerSession, asset: String) -> void:
@@ -61,6 +62,9 @@ func _ready() -> void:
 	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
 	if way != null:
 		_reporter_mark = PushPressReporter.install(official_arena, way)
+	# Staff, coaches, crowd, the other mats' bouts and the reporter stood frozen through the
+	# walk and the presentation (operator 13/12/2026: "vou pro pódio, fica todo mundo travado").
+	CareerWarmupLobby.keep_venue_alive(official_arena)
 	if not _walk_to_podium():
 		_present()
 
@@ -119,11 +123,11 @@ func _add_athlete(entrant: int, on_step: Vector3) -> void:
 	var player: bool = entrant == 0
 	var rig: FighterRig = _player_rig() if player else _medallist_rig(entrant)
 	ExtraMotion.install(rig, BoutCeremony.LIBRARY_PATH)
-	var cheer: bool = player and session.last_summary.placement == 1
 	MixamoMotion.install(rig)
-	rig.play_clip(PODIUM_CHEER if cheer else PostBoutClips.IDLE_CLIP, true, 0)
-	if not cheer:
-		rig.anim_player.seek(rig.anim_player.current_animation_length * float(entrant) / 4.0, true)  # out of step
+	# Nobody celebrates on the podium, the champion included (operator 13/12/2026: "ele
+	# não tem que comemorar no pódio não, é um idle mesmo").
+	rig.play_clip(PostBoutClips.IDLE_CLIP, true, 0)
+	rig.anim_player.seek(rig.anim_player.current_animation_length * float(entrant) / 4.0, true)  # out of step
 	rig.advance_pose(0)
 	rig.position = on_step + Vector3.UP * (MatContact.new(rig).lift() + _stage.global_position.y)
 	athletes.append(rig)
@@ -169,8 +173,6 @@ func _process(delta: float) -> void:
 		return
 	for rig: FighterRig in athletes:
 		rig.advance_pose(delta)
-		if rig.current_clip() == PODIUM_CHEER and rig.current_position() >= rig.animation_cycle.start_seconds:
-			PostBoutClips.settle(rig)
 	_elapsed += delta
 	if _elapsed >= DURATION_SECONDS:
 		_finish()
@@ -208,9 +210,21 @@ func _walk_to_reporter() -> bool:
 	reporter_stroll = VenueStroll.create(
 		self, walker, way, way.podium_mark, facing, _reporter_mark, PushPressReporter.PROMPT
 	)
-	reporter_stroll.arrived.connect(_open_summary, CONNECT_ONE_SHOT)
+	reporter_stroll.arrived.connect(_interview, CONNECT_ONE_SHOT)
 	reporter_stroll.skipped.connect(_open_summary, CONNECT_ONE_SHOT)
 	return true
+
+
+func _interview() -> void:
+	## ✕ at the reporter: the interview there, with the camera of the walk (ArenaInterview);
+	## ○ on the way skips it and the summary asks instead.
+	var staff: VenueStaff = official_arena.find_child("PushPressReporter", true, false) as VenueStaff
+	if staff == null or staff.rigs.is_empty():
+		_open_summary()
+		return
+	reporter_stroll.linger()
+	interview = ArenaInterview.begin(self, session, official_arena.fighter_a, staff.rigs[0])
+	interview.finished.connect(_open_summary, CONNECT_ONE_SHOT)
 
 
 func _open_summary() -> void:

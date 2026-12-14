@@ -14,6 +14,9 @@ extends RefCounted
 ## and the weekend is for competing.
 const WEEKDAYS: PackedInt32Array = [3, 4, 5]
 const HOLDING: PackedStringArray = ["PENDING", "CONFIRMED", "COMPLETED"]
+## Operator 13/12/2026: "os compromissos semanais com as marcas estão comprometendo o
+## treino, tem que ter menos eventos de marcas" (four deals asked up to 12 blocks a month).
+const MAX_PER_MONTH: int = 2
 const DAYS_PER_WEEK: int = 7
 const WEEKS_PER_MONTH: int = 4
 
@@ -214,6 +217,10 @@ static func _place(call: Dictionary, day: int, placed: Dictionary) -> void:
 
 
 static func _free_day(week: int, placed: Dictionary) -> int:
+	## A day for one more commitment that week, 0 when the brands already have their
+	## share: one a week and MAX_PER_MONTH a month, whatever the deals ask.
+	if placed.size() >= MAX_PER_MONTH or _week_load(week, "", placed) > 0:
+		return 0
 	for weekday: int in WEEKDAYS:
 		var day: int = (week - 1) * DAYS_PER_WEEK + weekday
 		if not placed.has(day):

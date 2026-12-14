@@ -19,6 +19,11 @@ extends RefCounted
 ## only losing the top (or standing up) turns the pending points into one
 ## advantage. Before 29/11/2026 every chained position became an advantage,
 ## so takedown -> pass -> mount scored 4 (operator: "pontos não sendo marcados").
+## A sweep is the inversion itself (operator 13/12/2026): once the guard player comes on
+## top he scores its 2 points by staying on top for the 3 s, wherever he lands and even if
+## the other recovers a guard or half guard meanwhile (it was a near score: an advantage).
+## Only the other fighter coming back on top inside the count takes it away, and that
+## reversal is then worth 2 to him.
 ## Stalling follows IbjjfScoring.can_stall (no call in the mount or on the
 ## back; the bottom of side control only defends) and the referee warns with
 ## "LUTE!" before the penalty.
@@ -37,6 +42,8 @@ class Sample:
 	var attacker: int = -1
 	var progress: float = 0.0
 
+
+const SWEEP_LABEL: String = "SWEEP"
 
 var cards: Array[IbjjfScoring.Card] = [IbjjfScoring.Card.new(), IbjjfScoring.Card.new()]
 ## Per fighter (traits, AGENTS.md): seconds to stabilize a position
@@ -60,6 +67,8 @@ var pending_state: String = ""
 var pending_seconds: float = 0.0
 ## "TAKEDOWN + PASS + MOUNT" for the call when the chain is confirmed.
 var pending_label: String = ""
+## The pending points hold a sweep: they need the top, not the position.
+var pending_sweep: bool = false
 var stall_seconds: float = 0.0
 ## Event knobs (OpensMatch changes them): value of the guard pass, when the
 ## referee warns and penalizes stalling, and whether positive points count
@@ -175,9 +184,16 @@ func _on_position_change(sample: Sample) -> void:
 	var top_after: int = 0 if sample.blue_top else 1
 	var points: int = transition_points(sample) if scoring_open else 0
 	var label: String = segment_name(sample, points)
+	if scoring_open and _reverses_sweep(sample, top_after) and not label.begins_with(SWEEP_LABEL):
+		points += IbjjfScoring.SWEEP_POINTS
+		label = SWEEP_LABEL if label.is_empty() else SWEEP_LABEL + " + " + label
 	_track_progression(sample, top_after)
 	if pending_fighter >= 0 and not _keeps_control(sample, top_after):
-		_near_score()
+		if _sweep_survives(sample, top_after):
+			_keep_sweep_only()
+			points = 0  # the bottom fighter's own move
+		else:
+			_near_score()
 	if pending_fighter >= 0:
 		pending_state = sample.state
 		if points > 0:
@@ -190,9 +206,32 @@ func _on_position_change(sample: Sample) -> void:
 		pending_label = label
 		pending_state = sample.state
 		pending_seconds = 0.0
+		pending_sweep = label.begins_with(SWEEP_LABEL)
 	_stable_state = sample.state
 	_stable_blue_top = sample.blue_top
 	_restart_stall_window()
+
+
+func _sweep_survives(sample: Sample, top_after: int) -> bool:
+	## The sweeper is still on top on the ground: the other only recovered a guard.
+	return pending_sweep and top_after == pending_fighter and sample.state.begins_with("GROUND_")
+
+
+func _keep_sweep_only() -> void:
+	## The count of the sweep goes on; what he had chained after it was a near score.
+	if pending_points > IbjjfScoring.SWEEP_POINTS:
+		cards[pending_fighter].advantages += 1
+		_call("ADVANTAGE  ·  NEAR SCORE", pending_fighter)
+	pending_points = IbjjfScoring.SWEEP_POINTS
+	pending_label = SWEEP_LABEL
+
+
+func _reverses_sweep(sample: Sample, top_after: int) -> bool:
+	## The swept fighter comes back on top, by his own move, before the sweep was held 3 s.
+	return (
+		pending_sweep and pending_fighter >= 0 and top_after != pending_fighter
+		and sample.initiator == top_after and sample.state.begins_with("GROUND_")
+	)
 
 
 func _near_score() -> void:
@@ -246,13 +285,25 @@ func segment_name(sample: Sample, points: int) -> String:
 	if _headlock_takedown >= 0 and IbjjfScoring.controls_back(sample.state):
 		var rest: int = points - IbjjfScoring.TAKEDOWN_POINTS
 		return "TAKEDOWN" if rest <= 0 else "TAKEDOWN + " + score_name(rest, sample.state)
+	if _is_sweep(sample):
+		# Named by what it is: into side control its 2 points read "GUARD PASS" (2 < the pass's 3).
+		var landed: int = points - IbjjfScoring.SWEEP_POINTS
+		return SWEEP_LABEL if landed <= 0 else SWEEP_LABEL + " + " + score_name(landed, sample.state)
 	var position: int = IbjjfScoring.position_points(_stable_state, sample.state, pass_points)
 	var name: String = score_name(position, sample.state) if position > 0 else ""
 	if position > IbjjfScoring.MOUNT_POINTS:
 		name = "GUARD PASS + " + name  # passed straight into the mount
-	if points > position:
-		return "SWEEP" if name.is_empty() else "SWEEP + " + name
 	return name
+
+
+func _is_sweep(sample: Sample) -> bool:
+	## The guard player comes on top by his own move, on the ground.
+	var top_after: int = 0 if sample.blue_top else 1
+	var top_before: int = 0 if _stable_blue_top else 1
+	return (
+		top_before != top_after and sample.initiator == top_after and IbjjfScoring.is_guard(_stable_state)
+		and sample.state.begins_with("GROUND_")
+	)
 
 
 func stabilizing_share() -> float:
@@ -281,7 +332,7 @@ func transition_points(sample: Sample) -> int:
 		and IbjjfScoring.is_front_headlock(_stable_state) and IbjjfScoring.controls_back(sample.state)
 	):
 		points += IbjjfScoring.TAKEDOWN_POINTS  # the back is controlled: the takedown counts (4.1.2)
-	if top_before != top_after and initiator_on_top and IbjjfScoring.is_guard(_stable_state):
+	if _is_sweep(sample):
 		# A sweep starts from guard. Landing in side control or north-south is
 		# the sweep only: the sweeper never passed a guard (01/12/2026; before
 		# it also scored the pass, 2 + 3). Landing in the mount still adds it.
@@ -368,6 +419,7 @@ func _clear_pending() -> void:
 	pending_state = ""
 	pending_seconds = 0.0
 	pending_label = ""
+	pending_sweep = false
 
 
 func _call(text: String, fighter: int) -> void:

@@ -46,6 +46,22 @@ func build() -> void:
 	body.add_child(CareerFifa.pad_prompt(["✕ CONFIRM ENTRY" if hub.session.is_local_event(event) else "✕ CONFIRM TRAVEL", "○ CANCEL"], 17))
 
 
+func focus_default() -> void:
+	## Starts on the first package. With the wide Absolute button above the
+	## cards, Godot's own neighbour search went down to PRO and left from PRO
+	## back to the button, so BUDGET could not be reached (operator 13/12/2026:
+	## "fica travado só em pro travel").
+	for index: int in options.size():
+		var card: Button = options[index]
+		card.focus_neighbor_left = card.get_path_to(options[maxi(index - 1, 0)])
+		card.focus_neighbor_right = card.get_path_to(options[mini(index + 1, options.size() - 1)])
+		if absolute_button != null:
+			card.focus_neighbor_top = card.get_path_to(absolute_button)
+	if absolute_button != null:
+		absolute_button.focus_neighbor_bottom = absolute_button.get_path_to(options[0])
+	options[0].grab_focus()
+
+
 func _absolute_text() -> String:
 	var answer: String = LocalText.label("YES" if with_absolute else "NO")
 	var fee: int = CareerSession.absolute_fee(event)

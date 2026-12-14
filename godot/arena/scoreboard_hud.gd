@@ -9,6 +9,10 @@ const NAME_WIDTH: float = 424.0
 const CENTER_WIDTH: float = 340.0
 const GAP: float = 4.0
 const TAG_WIDTH: float = 300.0
+## Height of the clock digits' row; the phase word takes the rest of the plate.
+const CLOCK_ROW: float = 40.0
+## A 14 px line of the broadcast font is 23 px tall.
+const WORD_ROW: float = 24.0
 const TAG_HEIGHT: float = 34.0
 const CANVAS_WIDTH: float = 1920.0
 
@@ -112,13 +116,16 @@ func _build_clock(parent: Control) -> void:
 	var dial: ColorRect = BroadcastStyle.plate(parent, Rect2(100, 0, 140, HEIGHT), BroadcastStyle.CLOCK_PAPER)
 	var rule: ColorRect = BroadcastStyle.plate(dial, Rect2(0, 0, 4, HEIGHT), BroadcastStyle.DESK_RIM)
 	rule.name = "ClockEdge"
-	headline = BroadcastStyle.label("5:00", 40, BroadcastStyle.CLOCK_INK, true)
-	headline.position = Vector2(4, -1)
-	headline.size = Vector2(132, 42)
+	# The word under the clock stays inside the plate (operator 13/12/2026: "no 'final' o
+	# texto fica lá pra baixo": a 17 px line in a 17 px box at y 40 hung out of the 58 px
+	# plate). At the end the plate reads FINAL alone, in the middle.
+	headline = BroadcastStyle.label("5:00", 36, BroadcastStyle.CLOCK_INK, true)
+	headline.position = Vector2(4, -2)
+	headline.size = Vector2(132, CLOCK_ROW)
 	dial.add_child(headline)
-	phase_label = BroadcastStyle.label("", 17, BroadcastStyle.CLOCK_INK)
-	phase_label.position = Vector2(4, 40)
-	phase_label.size = Vector2(132, 17)
+	phase_label = BroadcastStyle.label("", 14, BroadcastStyle.CLOCK_INK)
+	phase_label.position = Vector2(4, HEIGHT - WORD_ROW)
+	phase_label.size = Vector2(132, WORD_ROW)
 	dial.add_child(phase_label)
 
 
@@ -174,8 +181,9 @@ func refresh(director: BoutDirector) -> void:
 		BoutDirector.Phase.REST, BoutDirector.Phase.CHAMPIONSHIP_REST:
 			phase_label.text = LocalText.message("Interval")
 		BoutDirector.Phase.OVER:
-			headline.text = "—"
-			phase_label.text = LocalText.message("Final")
+			headline.text = LocalText.message("Final").to_upper()
+			phase_label.text = ""
+	headline.size.y = HEIGHT + 2.0 if director.phase == BoutDirector.Phase.OVER else CLOCK_ROW
 	tag.text = result_tag(director) if director.phase == BoutDirector.Phase.OVER else _weight_class
 	_tag_panel.size.x = maxf(TAG_WIDTH, tag.get_minimum_size().x + 40.0)
 	_tag_panel.position.x = (

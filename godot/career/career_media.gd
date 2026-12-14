@@ -22,8 +22,9 @@ extends RefCounted
 const PODCAST_EVERY_WEEKS: int = 5
 const PODCASTS: PackedStringArray = ["mental_models", "connect_cast"]
 const UFC_OFFER: Dictionary = {"org": "UFC BJJ", "fights_left": 4, "show": 15000, "win": 15000, "sub_bonus": 0, "months": 18}
-const CONTRACT_HYPE: int = 2500
-const CONTRACT_WINS: int = 4
+## Raised with the invite (operator 13/12/2026; were 2500 and 4).
+const CONTRACT_HYPE: int = 5000
+const CONTRACT_WINS: int = 8
 const ROSTER_FIGHT_NIGHT_WINS: int = 2
 ## Invitations to teach a seminar / record a course (by date, like podcasts).
 const SEMINAR_EVERY_WEEKS: int = 6

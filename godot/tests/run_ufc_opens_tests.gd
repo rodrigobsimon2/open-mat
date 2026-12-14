@@ -232,7 +232,12 @@ func _test_arena_bout() -> void:
 	var spectators: int = 0
 	for batch: MultiMeshInstance3D in venue.find_children("Fans*", "MultiMeshInstance3D", true, false):
 		spectators += batch.multimesh.instance_count
-	_expect(spectators > pans.multimesh.instance_count * 0.43, "Opens spectators occupy nearly half the seats")
+	var share: float = float(spectators) / pans.multimesh.instance_count
+	_expect(share > 0.15 and share < 0.25, "a thin Opens crowd, about a fifth of the seats (operator 13/12/2026: \"tem torcida demais\"; %.2f)" % share)
+	var on_mat: int = 0
+	for person: Array in VenueLife.PEOPLE[BoutRules.VENUE_UFC_OPENS]:
+		on_mat += int(UfcOpensVenue.mat_field().has_point(Vector2(person[1], person[2])))
+	_expect(on_mat == 0, "nobody of the venue's people stands on the mat (%d)" % on_mat)
 	_expect((venue.find_child("ScoringTables", true, false) as MultiMeshInstance3D).multimesh.instance_count == 6, "a scoring table with its monitor at each of the six mats")
 	var shadows: int = 0
 	for light: Node in venue.find_children("*", "Light3D", true, false):

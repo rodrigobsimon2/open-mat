@@ -60,7 +60,7 @@ func _test_awards_podium_venue(id: String) -> void:
 		var podium: Node3D = podiums[0] as Node3D
 		_expect_skin(podium, id, rules)
 		var title: Label3D = podium.find_child("EventAwardsTitle", true, false) as Label3D
-		_expect(podium.find_child("EventAwardsBanner", true, false) != null and title != null and title.get_meta("full_title", "") == rules.event_title, "%s backdrop writes the event title" % id)
+		_expect(podium.find_child("EventAwardsBanner", true, false) != null and podium.find_child("EventAwardsBannerBack", true, false) != null and title != null and title.get_meta("full_title", "") == rules.event_title, "%s backdrop writes the event title" % id)
 		var seal: Sprite3D = podium.find_child("EventAwardsSeal", true, false) as Sprite3D
 		_expect((seal != null) == (AwardsPodium.skin(rules) == "ibjjf"), "%s hangs the Black Belt League seal only on IBJJF" % id)
 		if seal != null:

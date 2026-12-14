@@ -21,10 +21,12 @@ MPFB_TAG="v2.0.18"
 MPFB_SHA256="7f4c8e6c2b923df8a60d199bacfdb6b852e64a8a1cfa36bca5ec383167c73f45"
 ASSETS="https://files.makehumancommunity.org/asset_packs"
 # name, SHA-256: system assets (body parts, hair, clothes, skins); skins01
-# (natural female skins); skins02 (natural male skins).
+# (natural female skins); skins02 (natural male skins); bodyparts05 (beards
+# and moustaches, for tools/blender/human_beards.py; SHA-256 taken 13/12/2026).
 PACKS="makehuman_system_assets:b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107
 skins01:7495ab99287053bd19ff1636114e64b608994d9f7437fea6cc75ea387f96dba9
-skins02:1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae"
+skins02:1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae
+bodyparts05:262bba42246f85b2a91f493dd920296b258a3b4544eb495c91c4d08e57c528fd"
 
 fetch() {  # url, file, sha256
     if [ ! -f "$2" ]; then

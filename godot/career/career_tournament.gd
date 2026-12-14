@@ -133,6 +133,9 @@ static func create(event: CareerCalendar.CareerEvent, player_overall: int, playe
 	return cup
 
 
+const ABSOLUTE_FIELD_MAX: int = 8
+const ABSOLUTE_MIN_KG: float = 76.0
+const ABSOLUTE_MEAN_KG: float = 97.0
 ## Tests pin the field of a variable event here (0 = drawn from the event).
 static var force_field: int = 0
 
@@ -142,6 +145,8 @@ static func field_size(event: CareerCalendar.CareerEvent) -> int:
 	## theirs from the event (operator 13/12/2026: "são sempre quartas de final,
 	## tem vezes que podem ser menos ou mais"): 3 to 16 at an Open, 6 to 16 at a
 	## Grand Slam, 12 to 16 at the Worlds. A field that is no power of two gets byes.
+	## The Absolute is small, 3 to ABSOLUTE_FIELD_MAX (operator 13/12/2026: "não pode ter
+	## tantas pessoas assim no abs, os mais leves geralmente não vão").
 	if force_field > 0:
 		return force_field
 	if not event.variable_field:
@@ -149,7 +154,8 @@ static func field_size(event: CareerCalendar.CareerEvent) -> int:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash("%s/field" % event.id)
 	var low: int = 3 if event.stars <= 2 else (12 if event.stars >= 7 else 6)
-	var high: int = 16
+	var high: int = ABSOLUTE_FIELD_MAX if event.absolute else 16
+	low = mini(low, high)
 	return clampi((rng.randi_range(low, high) + rng.randi_range(low, high) + 1) / 2, low, high)
 
 
@@ -160,11 +166,13 @@ static func points_for(overall: int, form: float) -> int:
 
 
 static func rival_kg(player_kg: float, absolute: bool, rng: RandomNumberGenerator) -> float:
-	## A rival's weight: his division's, near the player's, or any weight at the Absolute.
+	## A rival's weight: his division's, near the player's, or the heavier half of the
+	## divisions at the Absolute, where the light athletes mostly stay out (it drew from
+	## 58 kg up, around 86 kg). The numbers are Open Mat's own calibration.
 	if player_kg <= 0.0:
 		return 0.0
 	if absolute:
-		return clampf(rng.randfn(86.0, 17.0), 58.0, 135.0)
+		return clampf(rng.randfn(ABSOLUTE_MEAN_KG, 13.0), ABSOLUTE_MIN_KG, 135.0)
 	return maxf(52.0, player_kg * rng.randf_range(0.94, 1.06))
 
 

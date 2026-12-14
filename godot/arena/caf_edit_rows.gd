@@ -10,12 +10,17 @@ extends RefCounted
 ## gloves and other gear; the fighting style is the grappling archetype.
 ## PERFORMANCE and AI FIGHT STYLE have no counterpart in Open Mat yet.
 ## Example:
-##   CafEditRows.rows("GEAR")  # -> ["rashguard_kit", "trunks_kit"]
+##   CafEditRows.rows("HAIR")  # -> ["hair_style", "beard", "hair_color"]
 ##   CafEditRows.change(profile, "rashguard:0", 1)  # hue +HUE_STEP
 
 const CATEGORIES: PackedStringArray = [
-	"BASIC INFORMATION", "PHYSICAL APPEARANCE", "BODY", "FACE", "HAIR", "GEAR", "FINISHED"
+	"BASIC INFORMATION", "PHYSICAL APPEARANCE", "BODY", "FACE", "HAIR", "FINISHED"
 ]
+## No GEAR category (operator 13/12/2026: "os kits só valem pra dentro da carreira, no my
+## fighter vamos até tirar essa opção de gear"): kits are bought and worn in the career
+## STORE; the editor's preview still wears what the profile has on.
+## FACIAL HAIR: shaved, then HumanLooks.BEARDS.
+const BEARD_NAMES: PackedStringArray = ["SHAVED", "STUBBLE", "MOUSTACHE", "GOATEE", "FULL BEARD", "LONG BEARD"]
 const HUE_STEP: float = 6.0
 const LEVEL_STEP: float = 4.0
 const COUNTRY_NAMES: Dictionary = {
@@ -44,9 +49,7 @@ static func rows(category: String) -> PackedStringArray:
 		"BODY", "FACE":
 			return CafShapeRows.rows(category)
 		"HAIR":
-			return ["hair_style", "hair_color"]
-		"GEAR":
-			return ["rashguard_kit", "trunks_kit"]
+			return ["hair_style", "beard", "hair_color"]
 		"FINISHED":
 			return ["save"]
 	return PackedStringArray()
@@ -74,7 +77,7 @@ static func label(row: String) -> String:
 		"first_name": "FIRST NAME", "last_name": "LAST NAME", "nickname": "NICKNAME",
 		"country": "COUNTRY", "body": "BODY", "badge": "TRAIT", "style": "STYLE",
 		"face": "FACE TYPE PRESET", "skin": "SKIN TONE", "eyes": "EYE COLOR", "hair_color": "HAIR COLOR",
-		"hair_style": "HAIR STYLE", "rashguard_kit": "RASH GUARD", "trunks_kit": "SHORTS",
+		"hair_style": "HAIR STYLE", "beard": "FACIAL HAIR", "rashguard_kit": "RASH GUARD", "trunks_kit": "SHORTS",
 		"uniform": "STANDARD UNIFORM",
 		"save": "SAVE AND CONTINUE", "continue": "CONTINUE",
 	}
@@ -127,6 +130,8 @@ static func value(profile: CafProfile, row: String) -> String:
 			return CafProfile.HAIR_NAMES[profile.hair_color]
 		"hair_style":
 			return "PRESET" if profile.hair_style == 0 else ""  # position() numbers the cuts, like the face row
+		"beard":
+			return BEARD_NAMES[profile.beard]
 		"rashguard_kit":
 			return _garment_name(profile, CafRashKits.catalog, profile.rashguard_kit)
 		"trunks_kit":
@@ -158,6 +163,8 @@ static func position(profile: CafProfile, row: String) -> String:
 			at = Vector2i(profile.hair_color + 1, CafProfile.HAIR_NAMES.size())
 		"hair_style":
 			at = Vector2i(profile.hair_style + 1, HumanLooks.HAIR_STYLES.size() + 1)
+		"beard":
+			at = Vector2i(profile.beard + 1, BEARD_NAMES.size())
 		"country":
 			at = Vector2i(CafProfile.COUNTRIES.find(profile.country) + 1, CafProfile.COUNTRIES.size())
 	return "%d / %d" % [at.x, at.y] if at.y > 0 else ""
@@ -194,6 +201,8 @@ static func change(profile: CafProfile, row: String, step: int, fine: bool = fal
 			profile.cycle_appearance("hair", step)
 		"hair_style":
 			profile.cycle_appearance("hair_style", step)
+		"beard":
+			profile.cycle_appearance("beard", step)
 		_:
 			return false
 	return true
@@ -211,4 +220,4 @@ static func head_close_up(row: String) -> bool:
 	## CAF zooms to the head for HEAD and HAIR).
 	if CafShapeRows.is_row(row):
 		return not CafShapeRows.slider_of(row) in CafShapeRows.GROUPS["BODY"][0][1]
-	return row in ["face", "skin", "eyes", "hair_color", "hair_style"]
+	return row in ["face", "skin", "eyes", "hair_color", "hair_style", "beard"]

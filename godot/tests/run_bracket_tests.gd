@@ -123,6 +123,35 @@ func _test_absolute_weights() -> void:
 	_expect(spread_division < 12.0, "a division's rivals weigh about the same (spread %.1f kg)" % spread_division)
 	_expect(spread_open > 30.0, "the absolute brings every weight together (spread %.1f kg)" % spread_open)
 	_expect(CareerTournament.rival_kg(0.0, true, RandomNumberGenerator.new()) == 0.0, "unknown player weight: no weights, no edge")
+	# Operator 13/12/2026: "todos os meus adversários parecem ser iguais em tamanho e peso".
+	var faces: Dictionary = {}
+	var heights: Dictionary = {}
+	var muscle: Vector2 = Vector2(INF, -INF)
+	for index: int in range(40):
+		var body: Dictionary = RivalBody.of("Rival %d" % index, 82.0)
+		faces[body["character"]] = true
+		heights[body["height_cm"]] = true
+		muscle = Vector2(minf(muscle.x, (body["build"] as Vector2).x), maxf(muscle.y, (body["build"] as Vector2).x))
+	_expect(faces.size() >= 8 and heights.size() >= 10 and muscle.y - muscle.x > 0.2, "rivals of one weight differ in face, height and build (%d, %d, %.2f)" % [faces.size(), heights.size(), muscle.y - muscle.x])
+	_expect(RivalBody.of("Rival 3", 82.0) == RivalBody.of("Rival 3", 82.0), "the same rival keeps his body")
+	var scanned: int = 0
+	for index: int in range(300):
+		scanned += int(RivalBody.of("Rival %d" % index, 82.0)["character"] == "face_12")
+	_expect(scanned == 0, "no rival wears the operator's scanned face (%d)" % scanned)
+	_expect(int(RivalBody.of("Rival 3", 120.0)["height_cm"]) > int(RivalBody.of("Rival 3", 62.0)["height_cm"]), "a heavier rival is taller")
+	# Operator 13/12/2026: a small Absolute, without the light divisions.
+	var draw: RandomNumberGenerator = RandomNumberGenerator.new()
+	draw.seed = 7
+	var lightest: float = INF
+	for rival: int in range(200):
+		lightest = minf(lightest, CareerTournament.rival_kg(70.0, true, draw))
+	_expect(lightest >= CareerTournament.ABSOLUTE_MIN_KG, "nobody under %d kg enters the Absolute (%.1f)" % [CareerTournament.ABSOLUTE_MIN_KG, lightest])
+	var largest: int = 0
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month):
+			if event.absolute_kind() != "":
+				largest = maxi(largest, CareerTournament.field_size(CareerCalendar.absolute_of(event)))
+	_expect(largest <= CareerTournament.ABSOLUTE_FIELD_MAX and largest >= 3, "the Absolute draws 3 to %d athletes (%d)" % [CareerTournament.ABSOLUTE_FIELD_MAX, largest])
 
 
 func _weight_spread(cup: CareerTournament) -> float:

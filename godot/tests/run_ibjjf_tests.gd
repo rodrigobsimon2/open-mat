@@ -172,6 +172,25 @@ func _test_stabilization() -> void:
 	swept.reset("GROUND_OPENGUARDCLINCH", true, 0)
 	_hold(swept, _sample("GROUND_SIDECTRL", false, 1, 1), 3.2)
 	_expect(swept.cards[1].points == 2, "sweep straight into side control: the sweep only, no guard pass")
+	# Operator 13/12/2026: the sweep is the inversion. A guard recovered under him inside the 3 s
+	# does not take it away; only coming back on top does, and that is then worth 2.
+	var reguarded: IbjjfMatch = IbjjfMatch.new()
+	reguarded.reset("GROUND_OPENGUARDCLINCH", true, 0)
+	_hold(reguarded, _sample("GROUND_SIDECTRL", false, 1, 1), 1.5)
+	_hold(reguarded, _sample("GROUND_HALFGUARD", false, 0, 2), 1.0)
+	_expect(reguarded.cards[1].points == 0 and reguarded.pending_points == 2 and reguarded.cards[1].advantages == 0, "blue recovers half guard under the sweeper: the sweep still counts down")
+	_hold(reguarded, _sample("GROUND_HALFGUARD", false, 0, 2), 0.7)
+	_expect(reguarded.cards[1].points == 2 and reguarded.cards[0].points == 0, "3 s on top in all: +2 sweep (%d)" % reguarded.cards[1].points)
+	var reversed: IbjjfMatch = IbjjfMatch.new()
+	reversed.reset("GROUND_OPENGUARDCLINCH", true, 0)
+	_hold(reversed, _sample("GROUND_SIDECTRL", false, 1, 1), 1.5)
+	_hold(reversed, _sample("GROUND_SIDECTRL", true, 0, 2), 3.2)
+	_expect(reversed.cards[1].points == 0 and reversed.cards[0].points == 2, "blue comes back on top inside the 3 s: no sweep for red, 2 for blue (%d, %d)" % [reversed.cards[0].points, reversed.cards[1].points])
+	var late: IbjjfMatch = IbjjfMatch.new()
+	late.reset("GROUND_OPENGUARDCLINCH", true, 0)
+	_hold(late, _sample("GROUND_SIDECTRL", false, 1, 1), 3.2)
+	_hold(late, _sample("GROUND_SIDECTRL", true, 0, 2), 3.2)
+	_expect(late.cards[1].points == 2 and late.cards[0].points == 0, "after the 3 s the sweep is scored and a reversal from under side control is worth nothing")
 
 
 func _test_near_score_and_attack() -> void:

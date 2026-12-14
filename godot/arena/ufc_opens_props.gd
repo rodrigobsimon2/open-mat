@@ -10,6 +10,13 @@ extends RefCounted
 const BARRICADE_GAP_M: float = 2.5
 const PANEL_M: float = 2.4
 const PANEL_HEIGHT_M: float = 1.05
+## The Tripo panel stands 0.6 rad askew in its own file: laid straight along the row, or
+## it crossed its banner and hid the end of the text (operator 13/12/2026: "tá ufc bjj ope").
+const PANEL_HEADING: float = PI / 2.0 + 0.6
+## How far the banner print stands off the middle of the panel.
+## The panel's cloth is flat (6 mm): at 14 cm the text hung in the air beside it when the
+## camera turned (operator 13/12/2026: "o texto da barreira vaza quando eu giro a camera").
+const BANNER_OFF_M: float = 0.02
 ## Athletes' entrance: the front panel centred here is left out so they walk
 ## from the warm-up area to the octagon (VenueWalkway, 09/12/2026).
 const ENTRANCE_X: float = -5.2
@@ -62,7 +69,7 @@ static func _build_barricades(props: Node3D) -> void:
 	var floor_spots: Array[Transform3D] = []
 	for spot: Transform3D in spots:
 		floor_spots.append(spot.translated(Vector3.DOWN * PANEL_HEIGHT_M * 0.5))
-	TripoVenueModel.batch(props, "props/ufc-bjj-opens-barrier", "Barricades", floor_spots, Vector3(PANEL_M - 0.04, PANEL_HEIGHT_M, 0.7), PI / 2.0)
+	TripoVenueModel.batch(props, "props/ufc-bjj-opens-barrier", "Barricades", floor_spots, Vector3(PANEL_M - 0.04, PANEL_HEIGHT_M, 0.7), PANEL_HEADING)
 	for index: int in range(0, spots.size(), 2):
 		_banner(props, spots[index], index)
 
@@ -74,7 +81,8 @@ static func _banner(props: Node3D, spot: Transform3D, index: int) -> void:
 			props, BANNER_TEXT, Vector3.ZERO, 0.26, WHITE
 		)
 		label.name = "Banner%d_%d" % [index, int(face)]
-		label.transform = spot.translated_local(Vector3(0.0, 0.08, face * 0.14))
+		label.alpha_cut = Label3D.ALPHA_CUT_DISCARD  # written to depth: never over what is in front
+		label.transform = spot.translated_local(Vector3(0.0, 0.08, face * BANNER_OFF_M))
 		if face < 0.0:
 			label.rotate_object_local(Vector3.UP, PI)
 

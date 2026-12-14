@@ -15,6 +15,8 @@ const BUZZ_SHADER: Shader = preload("res://humans/buzz_cut.gdshader")
 const HAIR_ALPHA_CUT: float = 0.4
 ## The strand textures are grey with this mean (human_textures.py GREY_MEAN).
 const STRAND_MEAN: float = 0.5
+## How much of the skin a full beard hides.
+const BEARD_COVER: float = 0.92
 const TOOTH: Color = Color(0.86, 0.84, 0.8)
 
 
@@ -34,7 +36,20 @@ static func skin(look: HumanAppearance) -> StandardMaterial3D:
 	material.albedo_texture = texture("skin_" + look.skin)
 	material.albedo_color = look.skin_tint
 	FighterRig.add_skin_response(material, SKIN_ROUGHNESS)
+	if not look.beard.is_empty() and texture("beard_" + look.beard) != null:
+		_grow_beard(material, look)
 	return material
+
+
+static func _grow_beard(material: StandardMaterial3D, look: HumanAppearance) -> void:
+	## Facial hair as a second coat on the skin, in the hair colour, where the mask is white.
+	var coat: Image = Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
+	coat.fill(Color(look.hair_color.r, look.hair_color.g, look.hair_color.b, BEARD_COVER))
+	material.detail_enabled = true
+	material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+	material.detail_albedo = ImageTexture.create_from_image(coat)
+	material.detail_mask = texture("beard_" + look.beard)
 
 
 static func eyes(look: HumanAppearance) -> StandardMaterial3D:
@@ -67,6 +82,14 @@ static func hair(look: HumanAppearance) -> Material:
 	if look.hair == BUZZ:
 		return buzz(look.hair_color)
 	var material: StandardMaterial3D = _cards(texture("hair_" + look.hair), _strand_tint(look.hair_color))
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	material.alpha_scissor_threshold = HAIR_ALPHA_CUT
+	return material
+
+
+static func beard(look: HumanAppearance) -> Material:
+	## A grown beard's strands in the hair colour. Example: beard(HumanLooks.for_character("face_00", {"beard": 4}))
+	var material: StandardMaterial3D = _cards(texture("beard_strands_" + look.beard), _strand_tint(look.hair_color))
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	material.alpha_scissor_threshold = HAIR_ALPHA_CUT
 	return material

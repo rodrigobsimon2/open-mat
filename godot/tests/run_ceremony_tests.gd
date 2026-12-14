@@ -172,6 +172,8 @@ func _test_presence() -> void:
 	arena.bout.time_left = 60.0
 	hud.refresh(arena.bout)
 	_expect(hud.headline.text == "1:00" and hud.phase_label.text == "Intervalo", "localized interval and clock have independent labels")
+	var word_end: float = hud.phase_label.position.y + maxf(hud.phase_label.size.y, hud.phase_label.get_minimum_size().y)
+	_expect(word_end <= ScoreboardHud.HEIGHT, "the word under the clock stays inside the plate (%.0f px)" % word_end)
 	_expect(not hud.headline.get_global_rect().intersects(hud.round_label.get_global_rect()), "round box leaves the full interval clock readable")
 	TranslationServer.set_locale(prior_locale)
 	_expect(
@@ -272,7 +274,14 @@ func _test_submission_ceremony() -> void:
 		winner_top_while_celebrating > 1.4,
 		"the winner is on his feet (head %.2f m)" % winner_top_while_celebrating
 	)
-	_expect(arena.fighter_a.current_clip() == PostBoutHandshake.CLIPS[0], "after the celebration the winner shakes hands (%s)" % arena.fighter_a.current_clip())
+	_expect(ceremony.handshake != null and ceremony.handshake.walking and arena.fighter_a.current_clip() == PostBoutHandshake.WALK_CLIP, "after the celebration the two walk to each other (%s)" % arena.fighter_a.current_clip())
+	for _frame: int in range(10 * Engine.physics_ticks_per_second):
+		if not ceremony.handshake.walking:
+			break
+		await physics_frame
+	_expect(arena.fighter_a.current_clip() == PostBoutHandshake.CLIPS[0], "then the winner shakes hands (%s)" % arena.fighter_a.current_clip())
+	var hands: float = arena.fighter_a.get_pelvis_world_position().distance_to(arena.fighter_b.get_pelvis_world_position())
+	_expect(hands > 1.2 and hands < 1.7, "they stand a handshake apart in the arena (%.2f m)" % hands)
 	await _wait(5 * Engine.physics_ticks_per_second)  # Shaking Hands lasts 4.4 s
 	var relaxed_position: float = arena.fighter_a.current_position()
 	await _wait(3)
@@ -358,13 +367,30 @@ func _test_post_bout_handshake() -> void:
 	winner.global_position = Vector3(-1.4, 0.0, 0.3)
 	loser.global_position = Vector3(1.2, 0.0, -0.5)
 	var shake: PostBoutHandshake = PostBoutHandshake.begin(winner, loser, false)
+	# Operator 13/12/2026: they walk to each other; they were dragged to the spot.
+	_expect(shake.walking and winner.current_clip() == PostBoutHandshake.WALK_CLIP and loser.current_clip() == PostBoutHandshake.WALK_CLIP, "the fighters walk to each other")
+	var farthest_step: float = 0.0
+	for frame: int in range(600):
+		if not shake.walking:
+			break
+		var before: Vector3 = winner.global_position
+		shake.advance(1.0 / 60.0)
+		farthest_step = maxf(farthest_step, winner.global_position.distance_to(before))
+	_expect(not shake.walking and farthest_step < 0.05, "they get there step by step, at walking speed (%.3f m in a frame)" % farthest_step)
 	_expect(winner.current_clip() == PostBoutHandshake.CLIPS[0] and loser.current_clip() == PostBoutHandshake.CLIPS[1], "the fighters shake hands")
-	var grip: float = INF
+	# Operator 13/12/2026: the hands went through each other, the two wrists on one point and
+	# each hand on the wrong side of the other.
+	var grip: Vector2 = Vector2(INF, 0.0)
+	var palms: float = INF
+	var right_of_winner: Vector3 = winner.global_basis * Vector3.LEFT
 	for second: float in [1.5, 1.8, 2.1]:
 		winner.pose_clip_at(PostBoutHandshake.CLIPS[0], false, second)
 		loser.pose_clip_at(PostBoutHandshake.CLIPS[1], false, second)
-		grip = minf(grip, winner.get_bone_world_position("Bip R Hand").distance_to(loser.get_bone_world_position("Bip R Hand")))
-	_expect(grip < 0.12, "their right hands meet (%.2f m apart)" % grip)
+		var between: Vector3 = winner.get_bone_world_position("Bip R Hand") - loser.get_bone_world_position("Bip R Hand")
+		grip = Vector2(minf(grip.x, between.length()), maxf(grip.y, between.length()))
+		palms = minf(palms, between.dot(right_of_winner))
+	_expect(grip.x > 0.10 and grip.y < 0.20, "their right hands meet a palm apart, wrist to wrist (%.2f to %.2f m)" % [grip.x, grip.y])
+	_expect(palms > 0.01, "palm against palm: each hand on its own side of the other (%.3f m)" % palms)
 	shake.advance()
 	_expect(shake.shaking, "they keep shaking until both clips end")
 	for rig: FighterRig in [winner, loser]:

@@ -38,6 +38,11 @@ const CLIPS: Dictionary = {
 	"MX_NECK_STRETCH": ["Neck Stretching.fbx", true, false],
 	# Waiting on a chair in the warm-up area between bouts (operator 13/12/2026).
 	"MX_SIT_CHAIR": ["Sitting.fbx", true, false],
+	# The interview at the reporter (ArenaInterview) and the staff with the clipboard, who
+	# carries it like a briefcase (operator 13/12/2026, files from his Mixamo downloads).
+	"MX_TALK_1": ["Talking.fbx", true, false],
+	"MX_TALK_2": ["Talking 2.fbx", true, false],
+	"MX_BRIEFCASE_IDLE": ["Standing W_Briefcase Idle.fbx", true, false],
 	# Quaternius Universal Animation Library (CC0, operator 13/12/2026: more life for the
 	# arena staff): "ual:<take>" reads the take from inputs/quaternius/UAL1_Standard.glb.
 	"UA_TALK": ["ual:Idle_Talking_Loop", true, false],

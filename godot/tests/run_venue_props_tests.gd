@@ -17,6 +17,8 @@ func _run() -> void:
 	_test_put_fits_the_size_on_the_floor()
 	_test_runs_cover_their_span()
 	_test_bleacher_planks_climb_backwards()
+	_test_carried_props_stay_out_of_the_body()
+	_test_opens_banner_shows_whole()
 	print("Godot venue props tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -85,3 +87,44 @@ func _bounds(node: Node3D) -> AABB:
 		box = world if first else box.merge(world)
 		first = false
 	return box
+
+
+func _test_carried_props_stay_out_of_the_body() -> void:
+	## Operator 13/12/2026: "as pranchetas e cameras estão atravessando os npcs". Centred on the
+	## wrist they ran through the forearm and the hip; the hand that holds them is left out.
+	var floor: Node3D = Node3D.new()
+	root.add_child(floor)
+	var staff: VenueStaff = VenueStaff.create(floor)
+	staff.post("ibjjf_registrar", Vector3.ZERO, Vector2(0, 1), "clipboard")
+	staff.post("press_1", Vector3(2, 0, 0), Vector2(0, 1), "dslr", "UA_IDLE")
+	staff.post("press_2", Vector3(4, 0, 0), Vector2(1, 0), "dslr", "MX_IDLE")
+	for index: int in range(staff.rigs.size()):
+		var rig: FighterRig = staff.rigs[index]
+		var row: Dictionary = VenueStaff.CARRIED[staff.posts[index].prop]
+		var worst: int = 0
+		for quarter: int in range(4):
+			rig.anim_player.seek(rig.anim_player.current_animation_length * quarter / 4.0, true)
+			rig.advance_pose(0.0)
+			worst = maxi(worst, SkinStretch.points_in_box(rig, VenueStaff.held_transform(rig, row), row["size"], ["R Hand", "R Finger"]))
+		_expect(worst == 0, "%s in %s: no body vertex inside the %s (%d)" % [staff.posts[index].person, staff.posts[index].clip, staff.posts[index].prop, worst])
+		var hand: Vector3 = rig.get_bone_world_position(VenueStaff.HAND_BONE)
+		var top: Vector3 = VenueStaff.held_transform(rig, row) * Vector3(0.0, float((row["size"] as Vector3).y), 0.0)
+		_expect(absf(top.y - hand.y) < 0.15 and Vector2(top.x - hand.x, top.z - hand.z).length() < 0.25, "the %s hangs from the hand" % staff.posts[index].prop)
+	floor.queue_free()
+
+
+func _test_opens_banner_shows_whole() -> void:
+	## Operator 13/12/2026: "tá ufc bjj ope nas grades": the askew panel crossed its banner.
+	var holder: Node3D = Node3D.new()
+	root.add_child(holder)
+	var size: Vector3 = Vector3(UfcOpensProps.PANEL_M - 0.04, UfcOpensProps.PANEL_HEIGHT_M, 0.7)
+	var panel: Node3D = TripoVenueModel.place(holder, "props/ufc-bjj-opens-barrier", Transform3D.IDENTITY, size, UfcOpensProps.PANEL_HEADING)
+	var mesh: MeshInstance3D = panel.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var local: Transform3D = TripoVenueModel.relative_transform(mesh, panel)
+	var proud: float = 0.0
+	for vertex: Vector3 in mesh.mesh.get_faces():
+		var point: Vector3 = local * vertex
+		if point.y > 0.45 and point.y < 0.76 and absf(point.x) < 0.9:
+			proud = maxf(proud, absf(point.z))
+	_expect(proud < UfcOpensProps.BANNER_OFF_M, "the Opens barrier stays behind its banner print (%.3f m)" % proud)
+	holder.free()

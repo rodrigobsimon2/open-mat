@@ -44,7 +44,21 @@ func _test_step_slides_along_edges() -> void:
 	var way: VenueWalkway = VenueWalkway.new()
 	way.add_area("a", Vector2(0, 0), Vector2(4, 1))
 	_expect(way.step(Vector2(1, 0.5), Vector2(1.2, 0.6)) == Vector2(1.2, 0.6), "free step inside")
-	_expect(way.step(Vector2(1, 0.5), Vector2(1.2, 1.4)) == Vector2(1.2, 0.5), "slides along the edge")
+	var slid: Vector2 = way.step(Vector2(1, 0.5), Vector2(1.2, 1.4))
+	_expect(slid == Vector2(1.2, 0.5), "slides along the edge (%s)" % slid)
+	# Operator 13/12/2026: "muitos pontos de colisão invisíveis", "a navegação não está fluida".
+	var open: VenueWalkway = VenueWalkway.new()
+	open.add_area("floor", Vector2(-5, -5), Vector2(5, 5))
+	open.blocked.append(Rect2(-0.4, -0.4, 0.8, 0.8))
+	var at: Vector2 = Vector2(-0.3, -1.0)
+	for _tick: int in range(240):
+		at = open.step(at, at + Vector2(0.15, 1.0).normalized() * 0.03)
+	_expect(at.y > 0.5, "pushing past the corner of something in the way, he slides round it (%s)" % at)
+	open.blocked.clear()
+	open.block_mats([Vector2(0, 3)], 2.0)
+	_expect(not open.contains(Vector2(1.8, 4.8)), "a square combat area shuts its corners")
+	open.octagons = true
+	_expect(open.contains(Vector2(1.8, 4.8)) and not open.contains(Vector2(0, 3)) and not open.contains(Vector2(1.9, 3)), "an octagon leaves its corners to walk on")
 	way.add_level(Vector2(0, 0), Vector2(4, 1), 0.0, 1.0)
 	_expect(absf(way.floor_y(Vector2(2, 0.25)) - 0.25) < 0.001, "ramp height interpolates on z")
 
@@ -155,7 +169,8 @@ func _onto_other_mats(way: VenueWalkway, reach: Dictionary) -> int:
 	for cell: Variant in reach:
 		var point: Vector2 = Vector2(cell as Vector2i) * CELL_M
 		for rect: Rect2 in way.fight_areas:
-			inside += int(rect.has_point(point))
+			var octagon: bool = way.octagons and BowlGeometry.apothem_distance(point - rect.get_center()) >= rect.size.x * 0.5
+			inside += int(rect.has_point(point) and not octagon)
 	return inside
 
 
@@ -291,7 +306,7 @@ func _test_walk_in_to_the_mat() -> void:
 static func _fenced(way: VenueWalkway, world: AABB) -> bool:
 	## Warm-up furniture is fine where the walkway blocks its floor.
 	var flat: Rect2 = Rect2(Vector2(world.position.x, world.position.z), Vector2(world.size.x, world.size.z))
-	for rect: Rect2 in way.blocked:
+	for rect: Rect2 in way.blocked + way.fight_areas:
 		if rect.grow(0.05).encloses(flat):
 			return true
 	return false

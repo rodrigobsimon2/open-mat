@@ -75,9 +75,14 @@ static func bout_appearance(
 
 
 static func _setup_red_fighter(arena: GrapplingArena) -> void:
-	arena.fighter_b.setup(
-		RED_COLOR, RED_CHARACTER, bout_appearance(arena, {}, true, arena.red_gym_id)
-	)
+	if arena.red_name.is_empty() or arena.caf_profile == null:
+		arena.fighter_b.setup(RED_COLOR, RED_CHARACTER, bout_appearance(arena, {}, true, arena.red_gym_id))
+		return
+	# A career rival has his own face, height and build (RivalBody).
+	var body: Dictionary = RivalBody.of(arena.red_name, arena.weight_kg_b)
+	var base: Dictionary = {"build": body["build"], "hair_style": body["hair_style"], "beard": body["beard"]}
+	arena.fighter_b.setup(RED_COLOR, str(body["character"]), bout_appearance(arena, base, true, arena.red_gym_id))
+	RivalBody.apply(arena.fighter_b, body)
 
 
 static func _apply_caf_profile(arena: GrapplingArena) -> void:

@@ -72,7 +72,8 @@ const SPONSORS: Array[Dictionary] = [
 	{"id": "acai", "name": "Local Açaí Bar", "tier": 1, "tone": "humble", "niches": ["FOOD"], "monthly": 0, "perk": "-25% Living Cost", "hype_min": 0, "abbr": "AÇ", "color": Color("#7c3aed")},
 	{"id": "pharmacy", "name": "Compounding Pharmacy", "tier": 1, "niches": ["SUPPLEMENTS"], "monthly": 0, "perk": "-10 Fatigue / month", "hype_min": 0, "abbr": "RX", "color": Color("#059669")},
 	{"id": "barber", "name": "Corner Barbershop", "tier": 1, "tone": "trash", "niches": ["GROOMING"], "monthly": 0, "perk": "+40 Hype / month", "perk_hype": 40, "hype_min": 0, "abbr": "BB", "color": Color("#b45309")},
-	{"id": "hayabusa", "name": "Hayabusa", "tier": 2, "tone": "trash", "niches": ["KIT"], "monthly": 600, "goal": "podiums", "goal_target": 2, "hype_min": 900, "logo": BOWL_LOGOS + "hayabusa.png"},
+	# No Hayabusa (operator 13/12/2026): it already dresses the UFC BJJ and has no kits to
+	# sell; a deal in an old save ends on load (CareerState._migrate_sponsor_deals).
 	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "tone": "humble", "niches": ["KIT"], "monthly": 400, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},
 	{"id": "kingz", "name": "Kingz", "tier": 2, "tone": "humble", "niches": ["KIT"], "monthly": 900, "goal": "podiums", "goal_target": 2, "hype_min": 1400},
 	{"id": "albino_and_preto", "name": "Albino & Preto", "tier": 2, "niches": ["KIT"], "monthly": 500, "goal": "wins", "goal_target": 1, "hype_min": 600, "store": true},

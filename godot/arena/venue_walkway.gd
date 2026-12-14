@@ -13,6 +13,8 @@ extends RefCounted
 const WARMUP: String = "warmup"
 const MAT: String = "mat"
 const PODIUM: String = "podium"
+## Headings tried to each side of a blocked step, nearest first (rad).
+const SLIDE_ANGLES: PackedFloat32Array = [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2]
 
 ## name -> Rect2 on (x, z).
 var areas: Dictionary = {}
@@ -22,6 +24,9 @@ var blocked: Array[Rect2] = []
 ## em alguns tatames que estão havendo lutas"): never walkable, whatever the
 ## areas say.
 var fight_areas: Array[Rect2] = []
+## The combat areas are octagons of that apothem, not squares (UFC BJJ Opens): the
+## corners of the square were floor he could see and not step on.
+var octagons: bool = false
 ## [Rect2, y at rect.position.y, y at rect.end.y] (a flat level repeats y).
 var levels: Array[Array] = []
 var floor_height: float = -0.05
@@ -47,7 +52,7 @@ static func for_rules(rules: BoutRules) -> VenueWalkway:
 		BoutRules.VENUE_ADCC_WORLDS:
 			way = VenueWalkwayLayouts.adcc_worlds(rules.mat_label.right(2).to_int())
 	if way != null:
-		way.blocked = WarmupArea.footprints(way)
+		way.blocked.append_array(WarmupArea.footprints(way))
 		way.blocked.append_array(VenueLife.footprints(rules))
 		way.exit_mark = VenueLife.exit_mark(rules)
 	return way
@@ -76,7 +81,7 @@ func block_mats(centers: Array[Vector2], half: float) -> void:
 
 func contains(point: Vector2) -> bool:
 	for rect: Rect2 in fight_areas:
-		if rect.has_point(point):
+		if rect.has_point(point) and (not octagons or BowlGeometry.apothem_distance(point - rect.get_center()) < rect.size.x * 0.5):
 			return false
 	for rect: Rect2 in blocked:
 		if rect.has_point(point):
@@ -101,16 +106,21 @@ func floor_y(point: Vector2) -> float:
 
 func step(from: Vector2, wanted: Vector2) -> Vector2:
 	## Where a walker at `from` ends up when he tries to move to `wanted`: the
-	## full step if it stays inside, else the part along x or z that does (he
-	## slides along the edge), else he stays.
+	## full step if it stays inside, else its part along x or z, else the nearest
+	## heading to either side that does, shortened to its part along the way he
+	## pushed, else he stays. He slides along straight edges and round the slanted
+	## ones (the octagons) and corners (operator 13/12/2026: "muitos pontos de
+	## colisão invisíveis", "a navegação não está fluida").
 	if contains(wanted):
 		return wanted
-	var along_x: Vector2 = Vector2(wanted.x, from.y)
-	if contains(along_x):
-		return along_x
-	var along_z: Vector2 = Vector2(from.x, wanted.y)
-	if contains(along_z):
-		return along_z
+	for along: Vector2 in [Vector2(wanted.x, from.y), Vector2(from.x, wanted.y)]:
+		if along != from and contains(along):
+			return along  # exact along the straight walls
+	var move: Vector2 = wanted - from
+	for angle: float in SLIDE_ANGLES:
+		var aside: Vector2 = from + move.rotated(angle) * cos(angle)
+		if contains(aside):
+			return aside
 	return from
 
 

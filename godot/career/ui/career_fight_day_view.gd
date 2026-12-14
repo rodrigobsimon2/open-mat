@@ -192,7 +192,7 @@ func _build_summary() -> void:
 	var stack: VBoxContainer = CareerStyle.vbox(12)
 	card.add_child(stack)
 	_fill_result(stack, summary, width - 36.0)
-	if _interview_due(summary):
+	if _interview_due(summary) and summary.interview_posted.is_empty():
 		_build_interview(summary, width)
 	else:
 		_build_headline_only(summary, width)
@@ -286,6 +286,8 @@ func _build_headline_only(summary: CareerResults.Summary, width: float) -> void:
 	stack.add_child(CareerStyle.logo(str(outlet["logo"]), Vector2(220.0, 90.0)))
 	stack.add_child(CareerFifa.text(LocalText.message("%s · JUST NOW") % outlet["name"], 18, CareerStyle.TEXT, true))
 	stack.add_child(CareerFifa.wrap("\"%s\"" % summary.headline, 26, CareerStyle.TEXT, width - 36.0))
+	if not summary.interview_posted.is_empty():  # answered at the reporter, in the arena
+		stack.add_child(CareerFifa.wrap(LocalText.message("POSTED TO MATFEED: %s") % summary.interview_posted, 18, CareerStyle.MUTED, width - 36.0))
 	if not summary.event_over and summary.won:
 		stack.add_child(CareerFifa.wrap(LocalText.message("Your stamina ceiling recovers only partially before the next match (-5% per fight won today)."), 17, CareerStyle.AMBER, width - 36.0))
 	_bout_report(stack, summary, width - 36.0)

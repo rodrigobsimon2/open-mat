@@ -11,7 +11,8 @@ const ROW_RISE_M: float = 0.42
 const SEAT_PITCH_M: float = 0.62
 ## Clear floor between the arena floor edge and the first row.
 const SETBACK_M: float = 1.5
-const OCCUPANCY: float = 0.49
+## Operator 13/12/2026: "tem torcida demais nos ufc bjj opens, diminua" (was 0.49).
+const OCCUPANCY: float = 0.2
 const ROOF_HEIGHT_M: float = 19.0
 const SEAT_BLUE: Color = Color("#141a2b")
 const CONCRETE: Color = Color("#202227")

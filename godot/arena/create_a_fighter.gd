@@ -28,7 +28,7 @@ const REFUND: StringName = &"caf_refund"
 const NAME_ROWS: PackedStringArray = ["first_name", "last_name", "nickname"]
 ## Ratings, division and OVERALL are career only (operator 30/11/2026): the
 ## standalone CAF shows identity and appearance, never the build.
-const CATEGORY_VIEWS: Dictionary = {"GEAR": "gear", "BODY": "shape", "FACE": "shape"}
+const CATEGORY_VIEWS: Dictionary = {"BODY": "shape", "FACE": "shape"}
 const BUILD_PREVIEW: Rect2 = Rect2(40.0, 90.0, 560.0, 900.0)
 
 ## New Career supplies its unsaved draft. Standalone CAF edits identity and appearance.
@@ -269,8 +269,6 @@ func category_summary(name: String) -> String:
 			return LocalText.message("%d CHANGED") % count if count > 0 else "PRESET"
 		"HAIR":
 			return CafEditRows.value(profile, "hair_color")
-		"GEAR":
-			return CafEditRows.value(profile, "rashguard_kit")
 	return ""
 
 
@@ -470,7 +468,6 @@ func _refresh() -> void:
 			positions.append(CafEditRows.position(profile, row))
 			if CafShapeRows.is_row(row):
 				amounts.append(CafShapeRows.amount(profile, CafShapeRows.slider_of(row)))
-		menu_list.note = "Buy kits in the career store." if name == "GEAR" and not can_change(selected_row()) else ""
 		menu_list.show_rows(title, labels, values, cursor, can_change(selected_row()), amounts, positions)
 		detail.show_view(String(CATEGORY_VIEWS.get(name, "")))
 	detail.refresh(profile, selected_row())
