@@ -10,12 +10,75 @@ if command -v cargo >/dev/null 2>&1; then
     # Captured pose -> original clip matcher.
     cargo test --release --quiet --manifest-path tools/clip_match/Cargo.toml
     cargo test --release --quiet --manifest-path tools/ui_bridge/Cargo.toml
+    cargo test --release --quiet --manifest-path tools/test_select/Cargo.toml
 else
     echo "cargo ausente: testes de tools/rashguard_kit pulados." >&2
 fi
 if [ "${1:-}" = "--python-only" ]; then
     exit 0
 fi
+# The longest suites go first, so the last ones to finish are short.
+all_suites="tests/run_bracket_tests.gd
+tests/run_venue_walkway_tests.gd
+tests/run_corner_coaches_tests.gd
+tests/run_awards_podium_tests.gd
+tests/run_traits_tests.gd
+tests/run_career_tests.gd
+tests/run_referee_sfx_tests.gd
+tests/run_ceremony_tests.gd
+tests/run_ibjjf_tests.gd
+tests/run_adcc_tests.gd
+tests/run_rules_tests.gd
+tests/run_ufc_opens_tests.gd
+tests/run_grappling_tests.gd
+tests/run_arena_tests.gd
+tests/run_standing_range_tests.gd
+tests/run_control_scheme_tests.gd
+tests/run_attribute_tests.gd
+tests/run_submission_tests.gd
+tests/run_camera_tests.gd
+tests/run_presentation_tests.gd
+tests/run_caf_tests.gd
+tests/run_human_tests.gd
+tests/run_compression_tests.gd
+tests/run_locomotion_tests.gd
+tests/run_eye_material_tests.gd
+tests/run_finish_tests.gd
+tests/run_turtle_side_tests.gd
+tests/run_animation_cycle_tests.gd
+tests/run_guard_attack_tests.gd
+tests/run_body_lock_tests.gd
+tests/run_grip_tests.gd
+tests/run_ragdoll_tracking_tests.gd
+tests/run_original_routes_tests.gd
+tests/run_mirror_tests.gd
+tests/run_bowl_tests.gd
+tests/run_frame_continuity_tests.gd
+tests/run_opponent_ai_tests.gd
+tests/run_referee_asset_tests.gd
+tests/run_venue_props_tests.gd
+tests/run_crowd_tests.gd
+tests/run_body_tests.gd
+tests/run_skin_separation_tests.gd"
+# Only the suites the change reaches run (operator 14/12/2026: "sempre que
+# precisamos subir alguma coisa toda suite roda, isso é inaceitável"): the
+# files that differ from TEST_BASE (origin/main), committed or not, go through
+# tools/test_select. --all runs every suite.
+suites=$all_suites
+base=${TEST_BASE:-origin/main}
+if [ "${1:-}" != "--all" ] && command -v cargo >/dev/null 2>&1 &&
+    git rev-parse --verify --quiet "$base" >/dev/null; then
+    picked=$({ git diff --name-only "$base"; git ls-files --others --exclude-standard; } |
+        cargo run --release --quiet --manifest-path tools/test_select/Cargo.toml -- godot)
+    if [ "$picked" != "ALL" ]; then
+        suites=$(printf '%s\n' "$all_suites" | grep -Fx -e "$picked" || true)
+    fi
+fi
+if [ -z "$suites" ]; then
+    echo "Nenhuma suíte do Godot é alcançada pela mudança desde $base (--all roda todas)."
+    exit 0
+fi
+echo "Suítes do Godot: $(printf '%s\n' "$suites" | wc -l) de $(printf '%s\n' "$all_suites" | wc -l)."
 if ! command -v godot >/dev/null 2>&1; then
     echo "Godot ausente: instale a versão de godot/ENGINE_VERSION ou use --python-only." >&2
     exit 1
@@ -41,7 +104,15 @@ godot --headless --path godot --editor --import >"$test_user_root/import.log" 2>
 # The suites run side by side (operator 14/12/2026: "demoram muito"), each with
 # its own user folder so their saves never meet. TEST_JOBS=1 runs one at a time.
 export TEST_USER_ROOT="$test_user_root"
-jobs=${TEST_JOBS:-$(( ($(nproc 2>/dev/null || sysctl -n hw.ncpu) + 1) / 2 ))}
+# One suite for each 2.5 GB of memory, at most half the cores: six at once on a
+# 7 GB machine ran out of memory, froze the terminal and made every suite 3 to
+# 5 times slower.
+cores=$(nproc 2>/dev/null || sysctl -n hw.ncpu)
+memory_mb=$(awk '/MemTotal/ {print int($2 / 1024)}' /proc/meminfo 2>/dev/null || echo $(( $(sysctl -n hw.memsize) / 1048576 )))
+by_memory=$(( memory_mb / 2500 ))
+by_cores=$(( (cores + 1) / 2 ))
+jobs=$(( by_memory < by_cores ? by_memory : by_cores ))
+jobs=${TEST_JOBS:-$(( jobs > 0 ? jobs : 1 ))}
 status=0
 xargs -P "$jobs" -n 1 sh -c '
     name=$(basename "$1" .gd)
@@ -58,47 +129,7 @@ xargs -P "$jobs" -n 1 sh -c '
     fi
     echo "$(grep -E "[0-9]+ passed, 0 failed" "$log" | tail -n 1) ($(( $(date +%s) - start )) s)"
 ' sh <<SUITES || status=$?
-tests/run_grappling_tests.gd
-tests/run_arena_tests.gd
-tests/run_standing_range_tests.gd
-tests/run_control_scheme_tests.gd
-tests/run_attribute_tests.gd
-tests/run_submission_tests.gd
-tests/run_camera_tests.gd
-tests/run_presentation_tests.gd
-tests/run_caf_tests.gd
-tests/run_bracket_tests.gd
-tests/run_human_tests.gd
-tests/run_compression_tests.gd
-tests/run_locomotion_tests.gd
-tests/run_eye_material_tests.gd
-tests/run_finish_tests.gd
-tests/run_turtle_side_tests.gd
-tests/run_animation_cycle_tests.gd
-tests/run_guard_attack_tests.gd
-tests/run_body_lock_tests.gd
-tests/run_grip_tests.gd
-tests/run_ragdoll_tracking_tests.gd
-tests/run_original_routes_tests.gd
-tests/run_mirror_tests.gd
-tests/run_bowl_tests.gd
-tests/run_frame_continuity_tests.gd
-tests/run_opponent_ai_tests.gd
-tests/run_referee_sfx_tests.gd
-tests/run_referee_asset_tests.gd
-tests/run_awards_podium_tests.gd
-tests/run_venue_walkway_tests.gd
-tests/run_venue_props_tests.gd
-tests/run_corner_coaches_tests.gd
-tests/run_crowd_tests.gd
-tests/run_rules_tests.gd
-tests/run_ceremony_tests.gd
-tests/run_body_tests.gd
-tests/run_ibjjf_tests.gd
-tests/run_career_tests.gd
-tests/run_adcc_tests.gd
-tests/run_ufc_opens_tests.gd
-tests/run_traits_tests.gd
+$suites
 SUITES
 if [ "$status" -ne 0 ]; then
     echo "Há suítes com falha (acima)." >&2

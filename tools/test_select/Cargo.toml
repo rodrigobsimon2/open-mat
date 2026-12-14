@@ -1,0 +1,6 @@
+[package]
+name = "test_select"
+version = "0.1.0"
+edition = "2021"
+description = "Pick the Godot test suites that a set of changed files can reach."
+publish = false

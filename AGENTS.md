@@ -943,6 +943,11 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   jogo, `godot --path godot --resolution 1920x1080 -s
   tools/capture_venue_art.gd -- <ruleset> <saída.png>` (no Linux com xvfb e
   lavapipe), salva em `assets/presentation/venues/`.
+- **Fotos das saídas e das medalhas** de uma arena caminhável:
+  `xvfb-run -a -s "-screen 0 1280x720x24" godot --path godot --rendering-driver opengl3 --resolution 1280x720 -s tools/capture_arena_views.gd -- <pasta> <ruleset>`
+  (uma arena por execução, ~2 min em render por software). Cada porta de
+  `VenueLife.exit_marks` vista a 7 m, e o lutador azul com ouro sobre bronze e
+  depois com a prata.
 - **Arenas:** bowl do UFC BJJ (`BowlArenaVenue`, cena gerada por
   `godot/tools/build_bowl_arena.gd`), pavilhão IBJJF (`IbjjfPavilion` e
   módulos), UFC BJJ Opens (`UfcOpensVenue`), ADCC Opens/Trials
@@ -1302,10 +1307,24 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   Godot headless (exige a versão de `godot/ENGINE_VERSION`). `--python-only`
   pula o Godot e mantém os testes Rust quando o Cargo está instalado. Uma
   suíte pode ser executada com `./tools/godot_test run_<nome>_tests`.
-  As suítes do Godot rodam em paralelo (metade dos núcleos, `TEST_JOBS=N`),
-  cada uma com a própria pasta de usuário, e o resumo mostra o tempo de cada
-  uma (operador, 14/12/2026: "demoram muito"). A suíte inteira leva ~8 min
-  em 12 núcleos; a mais lenta é a da chave (~5 min).
+  **Só as suítes alcançadas pela mudança rodam** (operador, 14/12/2026:
+  "sempre que precisamos subir alguma coisa toda suite roda, isso é
+  inaceitável"). `tools/test_select` (Rust) recebe os arquivos que diferem
+  de `origin/main` (`TEST_BASE` troca a base), com ou sem commit, e segue
+  quem cita o nome do arquivo, o `class_name` ou o autoload, até dois saltos
+  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 42 suítes, os centrais
+  (`FighterRig`, `StaminaPool`) 27 a 39. O corte em dois saltos é escolha
+  minha: seguido até o fim, o projeto inteiro se alcança. Asset que ninguém
+  cita, arquivo removido, `project.godot` e o próprio runner rodam tudo;
+  docs e ferramentas fora de `godot/` não rodam suíte nenhuma.
+  `./tools/test --all` roda as 42.
+  As suítes do Godot rodam em paralelo, cada uma com a própria pasta de
+  usuário, e o resumo mostra o tempo de cada uma (operador, 14/12/2026:
+  "demoram muito"). O paralelismo é uma suíte a cada 2,5 GB de memória, no
+  máximo metade dos núcleos (`TEST_JOBS=N`): seis de uma vez numa máquina de
+  7 GB esgotavam a memória e travavam o terminal. Com `--all`, 3 por vez
+  levam ~10 min (582 s); a soma das suítes é ~29 min de CPU, e as mais
+  lentas são traits (177 s), chave (136 s) e carreira (105 s).
 - Montar uma arena custava 15 a 45 s porque cada móvel relia o GLB, cada rig
   relia a cena e as texturas do lutador e reinstalava os clipes na biblioteca
   que todos os rigs compartilham. Agora ficam guardados
