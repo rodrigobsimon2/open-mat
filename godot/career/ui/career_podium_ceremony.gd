@@ -1,6 +1,12 @@
 class_name CareerPodiumCeremony
 extends Node3D
-## A medal presentation between the recorded tournament result and its summary.
+## A medal presentation after the recorded tournament result: the medallists on the event's
+## podium, each with the medal on the neck (PodiumMedal; the division's too on the podium
+## of the Absolute). When it is over the others step off and the athlete is loose in the
+## arena (CareerWarmupLobby): the Push Press BJJ reporter, the staff of the Absolute and the
+## ways out are there, and the summary waits for the door (operator 13/12/2026: "depois que
+## terminou a entrevista pós pódio me levou pro menu da carreira, não tem que ir pra lá";
+## "pode liberar o pódio dos outros atletas").
 
 const MEDAL_ORDER: Array[int] = [2, 1, 3]
 ## Two IBJJF bronze medallists share the third step side by side.
@@ -19,12 +25,6 @@ var _finished: bool = false
 ## False while he walks from the mat to the podium (VenueStroll).
 var _presenting: bool = false
 var _podium: Node3D
-## Where the Push Press BJJ reporter waits (PushPressReporter), if he came.
-var _reporter_mark: Vector2 = Vector2.INF
-## The walk from the podium to the reporter, while it lasts.
-var reporter_stroll: VenueStroll
-## The interview at the reporter, while it lasts.
-var interview: ArenaInterview
 
 
 static func start(arena: GrapplingArena, career: CareerSession, asset: String) -> void:
@@ -47,6 +47,7 @@ func _ready() -> void:
 	add_child(official_arena)
 	official_arena.fighter_a.hide()
 	official_arena.fighter_b.hide()
+	CareerWarmupLobby.hide_referee(official_arena)
 	for node: Node in official_arena.find_children("*", "CanvasLayer", true, false):
 		(node as CanvasLayer).hide()
 	var podium: Node3D
@@ -61,7 +62,7 @@ func _ready() -> void:
 	_podium = podium
 	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
 	if way != null:
-		_reporter_mark = PushPressReporter.install(official_arena, way)
+		PushPressReporter.install(official_arena, way)
 	# Staff, coaches, crowd, the other mats' bouts and the reporter stood frozen through the
 	# walk and the presentation (operator 13/12/2026: "vou pro pódio, fica todo mundo travado").
 	CareerWarmupLobby.keep_venue_alive(official_arena)
@@ -71,7 +72,7 @@ func _ready() -> void:
 
 func _walk_to_podium() -> bool:
 	## From the mat in play to the front of the podium (operator, 09/12/2026);
-	## ✕ in the ring or ○ starts the presentation.
+	## ✕ in front of it or ○ starts the presentation.
 	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
 	if way == null:
 		return false
@@ -115,11 +116,19 @@ func _present() -> void:
 		var x: float = (slot - 1) * AwardsPodium.SIZE.x / 3.0
 		for index: int in range(group.size()):
 			var spot: float = x + (index - (group.size() - 1) * 0.5) * SHARED_STEP_GAP_M
-			_add_athlete(int(group[index]), Vector3(spot, AwardsPodium.step_height(podium, spot), 0))
+			var rig: FighterRig = _add_athlete(int(group[index]), Vector3(spot, AwardsPodium.step_height(podium, spot), 0))
+			_hang_medals(rig, int(group[index]) == 0, MEDAL_ORDER[slot])
 	_add_caption()
 
 
-func _add_athlete(entrant: int, on_step: Vector3) -> void:
+func _hang_medals(rig: FighterRig, player: bool, placement: int) -> void:
+	## The medal of the step; the athlete who also medalled in the division today wears both.
+	PodiumMedal.hang(rig, placement)
+	if player and session.in_absolute():
+		PodiumMedal.hang(rig, session.division_placement, 1)
+
+
+func _add_athlete(entrant: int, on_step: Vector3) -> FighterRig:
 	var player: bool = entrant == 0
 	var rig: FighterRig = _player_rig() if player else _medallist_rig(entrant)
 	ExtraMotion.install(rig, BoutCeremony.LIBRARY_PATH)
@@ -131,6 +140,7 @@ func _add_athlete(entrant: int, on_step: Vector3) -> void:
 	rig.advance_pose(0)
 	rig.position = on_step + Vector3.UP * (MatContact.new(rig).lift() + _stage.global_position.y)
 	athletes.append(rig)
+	return rig
 
 
 func _player_rig() -> FighterRig:
@@ -162,7 +172,7 @@ func _add_caption() -> void:
 	var medal: CareerBadge = CareerBadge.medal(session.last_summary.placement, 48.0)
 	medal.position = Vector2(80, 76)
 	layer.add_child(medal)
-	var exit_hint: RichTextLabel = PadGlyphs.rich("✕  CONTINUE TO POST-FIGHT SUMMARY", 22, Color.WHITE, BroadcastStyle.font(true))
+	var exit_hint: RichTextLabel = PadGlyphs.rich(LocalText.prompt("✕  CONTINUE"), 22, Color.WHITE, BroadcastStyle.font(true))
 	exit_hint.position = Vector2(80, 990)
 	exit_hint.size = Vector2(950, 55)
 	layer.add_child(exit_hint)
@@ -187,44 +197,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _finish() -> void:
-	## The presentation is over: off the podium to the reporter, where there
-	## is one, then the summary with the interview.
+	## The presentation is over: he steps off the podium, loose in the arena, and the others
+	## leave it. Where nobody walks, the summary.
 	if _finished:
 		return
 	_finished = true
-	if not _walk_to_reporter():
-		_open_summary()
-
-
-func _walk_to_reporter() -> bool:
-	if _reporter_mark == Vector2.INF or not _presenting:
-		return false
-	_presenting = false
 	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
-	var walker: FighterRig = official_arena.fighter_a
-	walker.get_parent().remove_child(walker)
-	add_child(walker)
-	for node: Node in find_children("*", "CanvasLayer", false, false):
-		(node as CanvasLayer).hide()
-	var facing: Vector2 = _reporter_mark - way.podium_mark
-	reporter_stroll = VenueStroll.create(
-		self, walker, way, way.podium_mark, facing, _reporter_mark, PushPressReporter.PROMPT
-	)
-	reporter_stroll.arrived.connect(_interview, CONNECT_ONE_SHOT)
-	reporter_stroll.skipped.connect(_open_summary, CONNECT_ONE_SHOT)
-	return true
-
-
-func _interview() -> void:
-	## ✕ at the reporter: the interview there, with the camera of the walk (ArenaInterview);
-	## ○ on the way skips it and the summary asks instead.
-	var staff: VenueStaff = official_arena.find_child("PushPressReporter", true, false) as VenueStaff
-	if staff == null or staff.rigs.is_empty():
+	if way == null or not _presenting:
 		_open_summary()
 		return
-	reporter_stroll.linger()
-	interview = ArenaInterview.begin(self, session, official_arena.fighter_a, staff.rigs[0])
-	interview.finished.connect(_open_summary, CONNECT_ONE_SHOT)
+	CareerWarmupLobby.start(session, self, official_arena, way.podium_mark)
+	queue_free()
 
 
 func _open_summary() -> void:

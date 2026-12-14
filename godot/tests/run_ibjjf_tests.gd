@@ -168,6 +168,10 @@ func _test_stabilization() -> void:
 	_hold(match_state, _sample("GROUND_OPENGUARD", true, 0, 4), 3.2)
 	_hold(match_state, _sample("GROUND_OPENGUARD", false, 1, 5), 3.2)
 	_expect(match_state.cards[1].points == 6, "bottom guard player comes on top: sweep 2")
+	var mounted: IbjjfMatch = IbjjfMatch.new()
+	mounted.reset("GROUND_OPENGUARD", true, 0)
+	_hold(mounted, _sample("GROUND_MOUNT", false, 1, 1), 3.2)
+	_expect(mounted.cards[1].points == 6, "sweep straight into the mount: 2 + 4, no guard pass (%d)" % mounted.cards[1].points)
 	var swept: IbjjfMatch = IbjjfMatch.new()
 	swept.reset("GROUND_OPENGUARDCLINCH", true, 0)
 	_hold(swept, _sample("GROUND_SIDECTRL", false, 1, 1), 3.2)
@@ -418,6 +422,7 @@ func _test_stalling_exceptions() -> void:
 	## Rulebook: no stalling call in the mount or on the back; the bottom of
 	## side control is defending. The count shows before the referee's "Lute!" penalty.
 	_expect(not IbjjfScoring.can_stall("GROUND_MOUNT", true) and not IbjjfScoring.can_stall("GROUND_BACKMOUNTNORMAL", false), "mount and back: no stalling")
+	_expect(not IbjjfScoring.can_stall("GROUND_BACKMOUNTFACEUPBODYTRIANGLE", true), "body triangle on the back: no stalling either")
 	_expect(IbjjfScoring.can_stall("GROUND_SIDECTRL", true) and not IbjjfScoring.can_stall("GROUND_SIDECTRL", false), "side control: only the top must progress")
 	_expect(IbjjfScoring.can_stall("GROUND_OPENGUARD", false) and IbjjfScoring.can_stall("NEUTRAL", true), "guard and standing: both can stall")
 	var mounted: IbjjfMatch = IbjjfMatch.new()

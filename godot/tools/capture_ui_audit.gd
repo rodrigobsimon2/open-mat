@@ -196,7 +196,14 @@ func _career_modals(hub: CareerHub) -> void:
 	await _modal(hub, CareerCreonteModal.create(hub, "checkmat", gym), "career-creonte")
 	hub.close_modal(gym)
 	hub.switch_tab(CareerHeader.OFFICE_TAB)
+	await _modal(hub, CareerRecordModal.create(hub), "career-record-empty")
+	session.state.bout_results = _sample_bouts()
+	session.profile.wins = 9
+	session.profile.losses = 3
 	await _modal(hub, CareerRecordModal.create(hub), "career-record")
+	session.state.bout_results = []
+	session.profile.wins = 0
+	session.profile.losses = 0
 	await _modal(hub, CareerPartnersModal.create(hub), "career-partners-empty")
 	var offer: Dictionary = CareerMedia.sponsor_offer(session.state, "acai")
 	await _modal(hub, CareerDecisionModal.create(hub, offer), "career-sponsor-offer")
@@ -208,6 +215,36 @@ func _career_modals(hub: CareerHub) -> void:
 	hub.switch_tab(CareerHeader.TABS.find("CENTRAL"))
 	await _modal(hub, CareerMonthReport.create(hub, CareerWeek.month_forecast(session.state)), "career-month-report")
 	await _modal(hub, CareerWeekSim.create(hub, CareerWeekSim.Snapshot.take(session), null), "career-week-sim")
+
+
+func _sample_bouts() -> Array[Dictionary]:
+	## A season of bouts for the fight record, newest first (sample data, only in this tool).
+	var rows: Array = [
+		["DEC 2026", "ADCC Open Miami", "ADCC", "Caio Brandt", true, "submission", 1, 9, 420, [2, 3, 1, 1, 4], [0, 1, 0, 0, 1]],
+		["DEC 2026", "ADCC Open Miami", "ADCC", "Luke Farrow", true, "points", 0, 6, 0, [1, 2, 1, 0, 2], [1, 0, 1, 0, 1]],
+		["NOV 2026", "Pan No-Gi", "IBJJF", "Tomas Reyes", false, "points", 2, 4, 180, [0, 1, 1, 0, 1], [2, 2, 0, 1, 2]],
+		["NOV 2026", "Pan No-Gi", "IBJJF", "Ivo Marques", true, "submission", 0, 7, 0, [1, 1, 2, 1, 3], [0, 0, 1, 0, 0]],
+		["NOV 2026", "Pan No-Gi", "IBJJF", "Dan Okafor", true, "decision", 0, 5, 0, [1, 0, 1, 0, 2], [1, 1, 0, 0, 1]],
+		["OCT 2026", "UFC BJJ Opens Austin", "UFC BJJ", "Rafa Lins", false, "submission", 0, 2, -160, [0, 0, 0, 0, 1], [1, 2, 0, 1, 2]],
+		["SEP 2026", "Rio Open", "IBJJF", "Kenji Sato", true, "submission", 1, 9, 300, [2, 2, 0, 1, 3], [0, 0, 0, 0, 0]],
+		["SEP 2026", "Rio Open", "IBJJF", "Marco Bell", true, "points", 0, 6, 0, [1, 3, 1, 0, 1], [0, 1, 1, 0, 1]],
+		["AUG 2026", "ADCC Open Dallas", "ADCC", "Sam Whit", true, "points", 3, 5, 90, [1, 1, 0, 0, 2], [1, 1, 1, 0, 1]],
+		["AUG 2026", "ADCC Open Dallas", "ADCC", "Noah Pires", false, "decision", 0, 3, 0, [0, 1, 0, 0, 1], [1, 1, 1, 0, 2]],
+		["JUL 2026", "Curitiba Open", "IBJJF", "Leo Antunes", true, "submission", 1, 8, 240, [1, 2, 1, 1, 2], [0, 0, 0, 0, 1]],
+		["JUL 2026", "Curitiba Open", "IBJJF", "Hugo Faria", true, "submission", 0, 7, 0, [1, 1, 1, 1, 3], [0, 1, 0, 0, 0]],
+	]
+	var bouts: Array[Dictionary] = []
+	for row: Array in rows:
+		bouts.append({"date": row[0], "event": row[1], "org": row[2], "opponent": row[3], "won": row[4], "method": row[5],
+			"placement": row[6], "sp": row[7], "cash": row[8], "actions": _tally(row[9]), "conceded": _tally(row[10])})
+	return bouts
+
+
+func _tally(counts: Array) -> Dictionary:
+	var tally: Dictionary = {}
+	for index: int in CareerRecordStats.ACTIONS.size():
+		tally[CareerRecordStats.ACTIONS[index]] = counts[index]
+	return tally
 
 
 func _sponsor_call(hub: CareerHub, offer: Dictionary) -> void:

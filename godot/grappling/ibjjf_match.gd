@@ -335,9 +335,13 @@ func transition_points(sample: Sample) -> int:
 	if _is_sweep(sample):
 		# A sweep starts from guard. Landing in side control or north-south is
 		# the sweep only: the sweeper never passed a guard (01/12/2026; before
-		# it also scored the pass, 2 + 3). Landing in the mount still adds it.
+		# it also scored the pass, 2 + 3). Landing in the mount adds the mount and
+		# no pass either (operator 13/12/2026: "raspar e cair montado não dá 9
+		# pontos, dá 6": it was 2 + 3 + 4).
 		if sample.state in IbjjfScoring.PASS_STATES:
 			points = 0
+		elif IbjjfScoring.is_mount(sample.state):
+			points = IbjjfScoring.MOUNT_POINTS
 		points += IbjjfScoring.SWEEP_POINTS
 	return points
 

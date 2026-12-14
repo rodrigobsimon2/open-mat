@@ -18,6 +18,8 @@ const ADCC_LANE_X: Vector2 = Vector2(5.15, 6.05)
 const ADCC_DETOUR_X: float = 4.1
 const ADCC_DETOUR_REACH_M: float = 1.0
 const MIN_PASS_M: float = 0.3
+## Half the floor an IBJJF corner scoreboard blocks (its stand is 1 m across the diagonal).
+const MONITOR_HALF_M: float = 0.5
 
 
 static func _adcc_column_edge(way: VenueWalkway) -> void:
@@ -95,6 +97,11 @@ static func ibjjf() -> VenueWalkway:
 	way.add_area(VenueWalkway.MAT, Vector2(-4.2, -4.2), Vector2(4.2, 4.2))
 	var podium: Vector3 = IbjjfHallSignage.PODIUM_SPOT
 	way.add_area(VenueWalkway.PODIUM, Vector2(podium.x - 2.5, 3.2), Vector2(podium.x + 2.5, 6.8))
+	# Past the podium's right end to the second way out (VenueLife.EXITS), through the gap
+	# of the yellow barricade.
+	# Two pieces: the awards backdrop is 5.6 m wide and its end stands at z 8.45.
+	way.add_area("podium_exit", Vector2(podium.x + 2.3, 4.5), Vector2(-14.95, 8.0))
+	way.add_area("podium_door", Vector2(podium.x + 3.0, 7.9), Vector2(-14.95, 8.9))
 	# To the vendor tents (operator 10/12/2026): between two mat columns,
 	# beside the corner chairs and monitors, out through the gap in the back
 	# boards and along the front of the sales tables.
@@ -107,13 +114,15 @@ static func ibjjf() -> VenueWalkway:
 	# free mats; only the squares where two athletes are fighting stay shut (operator
 	# 13/12/2026: "só me deixa caminhar pela área amarela do tatame, deixe eu andar pelo
 	# canto na área azul, o que eu não posso fazer é entrar lá onde tem 2 atletas lutando").
-	var mats: Array[Vector2] = IbjjfMatDetails.mat_centers()
-	for index: int in range(mats.size()):
-		var reach: Vector2 = Vector2.ONE * IbjjfPavilion.PLAY_HALF_M
-		way.add_area("mat_%02d" % index, mats[index] - reach, mats[index] + reach)
-		# The scoreboard on its stand at the corner of each mat.
-		var monitor: Vector2 = mats[index] + Vector2(IbjjfMatDetails.CORNER_M, -IbjjfMatDetails.CORNER_M)
-		way.blocked.append(Rect2(monitor, Vector2.ZERO).grow(0.7))
+	# The dark blue strips between the mats and round the block too: he saw floor there and
+	# could not step on it (same day: "ainda tem colisões invisíveis, e eu não posso andar
+	# pela parte do canto azul do tatame").
+	way.add_area("mat_block", IbjjfPavilion.BLOCK_MIN, IbjjfPavilion.BLOCK_MAX)
+	way.floors.append(Rect2(IbjjfPavilion.HALL_MIN, IbjjfPavilion.HALL_MAX - IbjjfPavilion.HALL_MIN).grow(-0.3))
+	for mat: Vector2 in IbjjfMatDetails.mat_centers():
+		# The scoreboard on its stand at the corner of each mat, and no more floor than it takes.
+		var monitor: Vector2 = mat + Vector2(IbjjfMatDetails.CORNER_M, -IbjjfMatDetails.CORNER_M)
+		way.blocked.append(Rect2(monitor, Vector2.ZERO).grow(MONITOR_HALF_M))
 	var fought: Array[Vector2] = []
 	fought.assign(IbjjfBackgroundBouts.MAT_CENTERS)
 	way.block_mats(fought, IbjjfPavilion.COMBAT_HALF_M)
@@ -150,6 +159,8 @@ static func ufc_opens() -> VenueWalkway:
 	way.add_area("west_walk", Vector2(-25.5, -21.9), Vector2(-21.4, 9.1))
 	way.add_area("east_walk", Vector2(21.4, -21.9), Vector2(25.5, 16.3))
 	way.add_area("front_walk", Vector2(-12.0, 13.0), Vector2(25.5, 16.3))
+	# The grey floor to the foot of the stands, and to the front one past its edge.
+	way.floors.append(Rect2(UfcOpensVenue.FLOOR_MIN, Vector2(64.0, 45.2)).grow(-0.1))
 	way.block_mats(UfcOpensVenue.centers(), UfcOpensVenue.OCTAGON_APOTHEM_M)
 	way.octagons = true
 	way.warmup_start = Vector2(-20.0, 13.0)
@@ -182,6 +193,8 @@ static func adcc() -> VenueWalkway:
 	way.add_area("mat_entry", Vector2(4.0, -0.6), Vector2(6.05, 0.6))
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area(VenueWalkway.PODIUM, Vector2(-2.6, 35.2), Vector2(2.6, 36.8))
+	# The concrete floor inside the hall's walls.
+	way.floors.append(Rect2(Vector2(-17.2, -30.7), Vector2(45.6, 71.5)))
 	var others: Array[Vector2] = []
 	for center: Vector2 in AdccArenaVenue.centers():
 		others.append(center - AdccArenaVenue.ACTIVE_CENTER)
@@ -228,6 +241,8 @@ static func adcc_worlds(active: int) -> VenueWalkway:
 	way.add_area(VenueWalkway.MAT, Vector2(-4.5, -4.5), Vector2(4.5, 4.5))
 	way.add_area("runway_exit", at.call(1.2, -28.2), at.call(4.0, -26.8))
 	way.add_area(VenueWalkway.PODIUM, at.call(3.5, -27.6), at.call(8.5, -25.3))
+	# Backstage, the arena floor between the LED rails and the deck (a ledge: VenueWalkway.LEDGE_M).
+	way.floors.append(Rect2(at.call(-15.5, -48.0), Vector2(31.0, 73.5)))
 	var mats: Array[Vector2] = []
 	for number: int in range(1, 4):
 		mats.append(at.call(0.0, (number - 2) * AdccWorldsVenue.PITCH))

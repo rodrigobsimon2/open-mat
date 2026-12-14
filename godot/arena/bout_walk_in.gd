@@ -19,6 +19,7 @@ static func start(arena: GrapplingArena, corner: Vector2, done: Callable) -> Ven
 		arena, walker, way, way.warmup_start, way.warmup_facing, corner, "✕  STEP ON THE MAT"
 	)
 	stroll.bow_area = way.areas.get(VenueWalkway.MAT, Rect2()) as Rect2
+	stroll.target_area = stroll.bow_area  # no ring on the floor: the prompt shows once he is on the mat
 	var finish: Callable = func() -> void:
 		walker.mode = FighterRig.Mode.GRAPPLE
 		walker.transform = on_mat

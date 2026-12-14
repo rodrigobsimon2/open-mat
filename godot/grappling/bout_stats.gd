@@ -8,6 +8,8 @@ extends RefCounted
 ## Fighter 0 = blue (the player in the arena), 1 = red.
 ## Example: stats.completed(0, "sweep", "GROUND_OPENGUARDCLINCH")
 
+const SUBMISSIONS_TRIED: String = "subs_tried"
+
 ## counters[fighter]: BoutStats / FighterTraits counter key -> int.
 var counters: Array[Dictionary] = [{}, {}]
 ## attempts[fighter][tag] / done[fighter][tag] / stopped[fighter][tag]
@@ -22,6 +24,16 @@ var hold_seconds: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _chase_attacker: int = -1
 var _chase_kind: String = ""
 var _chase_peak: float = 0.0
+
+
+func tally(fighter: int) -> Dictionary:
+	## What the fighter got done, for the career record (CareerRecordStats.ACTIONS).
+	## Example: stats.tally(0) -> {"takedown": 1, "pass": 2, "sweep": 0, "back_take": 1, "subs_tried": 3}
+	var side: int = clampi(fighter, 0, 1)
+	var out: Dictionary = {SUBMISSIONS_TRIED: chases[side].size()}
+	for tag: String in [RouteTags.TAKEDOWN, RouteTags.PASS, RouteTags.SWEEP, RouteTags.BACK_TAKE]:
+		out[tag] = int(done[side].get(tag, 0))
+	return out
 
 
 func add(fighter: int, key: String, amount: int = 1) -> void:

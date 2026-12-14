@@ -122,9 +122,12 @@ func _near_score() -> void:
 
 
 func stalling_fighters(sample: Sample) -> PackedInt32Array:
-	## Anyone can be called, the top fighter in the mount or on the back too;
-	## whoever is pinned under a pass, the mount or the back is defending.
+	## Anyone can be called, except in the mount and on the back (operator 13/12/2026: no
+	## stalling count for who is mounted or took the back); whoever is pinned under a pass
+	## is defending.
 	var passive: PackedInt32Array = PackedInt32Array()
+	if IbjjfScoring.is_mount(sample.state) or IbjjfScoring.is_back_family(sample.state):
+		return passive
 	var top: int = 0 if sample.blue_top else 1
 	var pinned: bool = sample.state.begins_with("GROUND_") and not IbjjfScoring.is_guard(sample.state)
 	for fighter: int in range(2):

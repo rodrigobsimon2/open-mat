@@ -22,6 +22,9 @@ var event_id: String = ""
 var last_summary: CareerResults.Summary = null
 ## He walked out of the event's arena: no way back to its warm-up area (CareerWarmupLobby.due).
 var left_arena: bool = false
+## The medal of the division he fought before today's Absolute (0 = none): on the Absolute's
+## podium he wears both (PodiumMedal).
+var division_placement: int = 0
 var last_report: CareerWeek.MonthReport = null
 var save_path: String = CareerState.SAVE_PATH
 ## Tests point the fighter elsewhere so they never touch the operator's save.
@@ -252,6 +255,7 @@ func unregister(event: CareerCalendar.CareerEvent) -> bool:
 
 func begin_fight_day() -> CareerTournament:
 	left_arena = false
+	division_placement = 0
 	var event: CareerCalendar.CareerEvent = fight_event()
 	if event == null:
 		return null
@@ -313,6 +317,7 @@ func begin_absolute() -> CareerTournament:
 		return null
 	var event: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(CareerCalendar.event_by_id(division_event_id()))
 	var worn: float = cup.stamina_ceiling  # the day's wear goes with him
+	division_placement = cup.placement()
 	var travel: String = cup.travel  # the registration is already closed with the division
 	event_id = event.id
 	last_summary = null

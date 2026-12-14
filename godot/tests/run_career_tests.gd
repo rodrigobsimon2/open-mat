@@ -1026,9 +1026,9 @@ func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEve
 	session.state = saved
 	var declined: CareerState = CareerState.new_career()
 	declined.ibjjf_results.append({"placement": 1, "stars": 4})
-	declined.career_subs = 5
-	declined.fought_events = PackedStringArray(["a", "b", "c"])
-	declined.hype = 2000
+	declined.career_subs = CareerUfcInvite.SUB_WINS
+	declined.fought_events = PackedStringArray(["a", "b", "c", "d", "e", "f"])
+	declined.hype = CareerUfcInvite.HYPE
 	CareerUfcInvite.weekly_check(declined)
 	CareerMedia.resolve_invite(declined, str(declined.invites[0]["id"]), false)
 	_expect(declined.ufc_invites.is_empty(), "declining keeps the card closed")
@@ -1678,19 +1678,34 @@ func _fight_day_flow() -> void:
 		# Operator 13/12/2026: one walk and one camera, no cut to stretch or to sit; □ stretches the arm
 		# and then the neck; △ sits him on the seat, not inside the backrest; L1 opens the bracket.
 		var view: Camera3D = lobby._stroll.camera
-		_expect(lobby._stroll.target == lobby.way.exit_mark and root.get_camera_3d() == view, "the ring marks the exit door and the camera is the walk's")
+		_expect(root.get_camera_3d() == view and lobby._stroll.find_children("*", "MeshInstance3D", false, false).is_empty(), "the camera is the walk's and no ring marks the floor (operator 13/12/2026)")
+		_expect(lobby._notice_label.text.is_empty() and lobby._notice_label.position.y > 540.0, "no text on top of the screen (operator 13/12/2026)")
+		# Operator 13/12/2026: each prompt shows only where the thing is done.
+		var way: VenueWalkway = lobby.way
+		var mats: Rect2 = WarmupArea.mats_rect(way)
+		var seat: Vector3 = lobby._places["chair"]
+		_expect(lobby.spot_at(Vector2.ZERO) == null, "on the mat he fought on, no prompt")
+		_expect(lobby.spot_at(mats.get_center()).prompt == CareerWarmupLobby.STRETCH_PROMPT, "on the warm-up mats, □ STRETCH")
+		_expect(lobby.spot_at(Vector2(seat.x, seat.z)).prompt == CareerWarmupLobby.SIT_PROMPT, "by the free bench, △ SIT")
+		_expect(lobby.spot_at(WarmupArea.registrar_mark(way)) == null or lobby.spot_at(WarmupArea.registrar_mark(way)).prompt != CareerWarmupLobby.SIGN_PROMPT_FREE, "the staff of the Absolute has nothing for him before a podium")
+		for door: Vector2 in way.exit_marks:
+			_expect(lobby.spot_at(door).prompt == CareerWarmupLobby.LEAVE_PROMPT, "at each door, ✕ LEAVE THE EVENT")
+		lobby._stroll.stand_on(Vector2.ZERO)  # this bout never left the walk-in's start
+		lobby.stretch()
+		_expect(lobby.activity == "walk", "□ away from the warm-up mats does nothing (%s in %s)" % [lobby._stroll.ground_point(), mats])
+		lobby._stroll.stand_on(mats.get_center())
 		var stood: Vector3 = lobby.rig.global_position
 		lobby.stretch()
-		_expect(lobby.activity == "stretch" and lobby.rig.current_clip() == CareerWarmupLobby.STRETCHES[0] and lobby._stroll.hold, "□ stretches the arm where he stands")
+		_expect(lobby.activity == "stretch" and lobby.rig.current_clip() == CareerWarmupLobby.STRETCHES[0] and lobby._stroll.hold, "□ on the warm-up mats stretches the arm where he stands")
 		lobby.rig.anim_player.seek(lobby.rig.anim_player.get_animation(CareerWarmupLobby.STRETCHES[0]).length, true)
 		lobby._physics_process(0.016)
 		_expect(lobby.rig.current_clip() == CareerWarmupLobby.STRETCHES[1], "after the arm he stretches the neck (%s)" % lobby.rig.current_clip())
 		_expect(lobby.rig.global_position.distance_to(stood) < 0.01 and root.get_camera_3d() == view, "stretching neither moves him nor changes the camera")
+		_expect(lobby.near == null and lobby._stroll.prompt_text.is_empty(), "no prompt while he stretches")
+		lobby._cancelled()  # ○
 		lobby.sit()
-		var mark: Vector3 = lobby._spots["chair_mark"]
-		_expect(lobby.activity == "walk" and lobby._stroll.target.distance_to(Vector2(mark.x, mark.z)) < 0.01, "△ far from the bench puts the ring on it")
-		_expect(lobby.way.contains(Vector2(mark.x, mark.z)), "the bench's ring is on walkable floor")
-		lobby._stroll.stand_on(Vector2(mark.x, mark.z))
+		_expect(lobby.activity == "walk", "△ far from the bench does nothing")
+		lobby._stroll.stand_on(Vector2(seat.x, seat.z) + Vector2(0.6, 0.6))
 		lobby.sit()
 		_expect(lobby.activity == "to_seat", "△ near the bench walks him the last steps")
 		for step: int in 600:
@@ -1702,21 +1717,28 @@ func _fight_day_flow() -> void:
 		lobby.rig.advance_pose(0.0)
 		var on_bench: Vector3 = WarmupArea.free_bench(lobby.way).affine_inverse() * lobby.rig.get_pelvis_world_position()
 		_expect(on_bench.z > 0.0 and on_bench.z < 0.25 and absf(on_bench.x - WarmupArea.SEAT_OFFSET_M) < 0.05, "seated, his pelvis is over the seat and in front of the backrest (%s)" % str(on_bench))
+		# Operator 13/12/2026: "quando eu coloco pra ver o bracket meu personagem não deveria congelar".
+		lobby.see_bracket()  # L1
+		_expect(lobby.bracket_open() and current_scene == lobby and not lobby.find_children("*", "CareerBracketView", true, false).is_empty(), "L1 shows the bracket over the arena, with no career screen")
+		_expect(lobby._stroll.is_physics_processing() and lobby.is_physics_processing() and lobby.activity == "sit", "behind the bracket he goes on as he was, not frozen")
+		lobby.close_bracket()
+		_expect(not lobby.bracket_open() and lobby._stroll.hold, "○ closes it and he is still seated")
 		lobby.sit()
 		_expect(lobby.activity == "stand_up", "△ again gets him up")
 		lobby.rig.anim_player.seek(0.0, true)
 		lobby._physics_process(0.016)
 		_expect(lobby.activity == "walk" and not lobby._stroll.hold, "on his feet he walks on")
-		_expect(lobby.find_children("*", "RichTextLabel", false, false).is_empty() and not lobby._stroll._prompt.visible, "no list of commands on the screen (operator 13/12/2026: \"tá sujando a tela\")")
-		# Operator 13/12/2026: "tá sempre voltando pro menu do career, tem que continuar na arena".
-		lobby.see_bracket()  # L1
-		_expect(lobby.bracket_open() and current_scene == lobby and not lobby.find_children("*", "CareerBracketView", true, false).is_empty(), "L1 shows the bracket over the arena, with no career screen")
-		lobby.close_bracket()
-		_expect(not lobby.bracket_open() and lobby._stroll.is_physics_processing(), "○ closes it and he walks on")
+		_expect(lobby.find_children("*", "RichTextLabel", false, false).is_empty(), "no list of commands on the screen (operator 13/12/2026: \"tá sujando a tela\")")
+		# Operator 13/12/2026: "tá sempre voltando pro menu do career, tem que continuar na arena";
+		# "step on the mat, pode por uma animação de loading tipo um spinning".
 		lobby.see_bracket()
+		lobby.step_on_the_mat()
+		_expect(lobby.loading and lobby.find_children("*", "UiSpinner", true, false).size() == 1, "✕ on the bracket shows a spinner while the next arena loads")
+		lobby.close_bracket()
+		_expect(lobby.bracket_open(), "○ does not close it while loading")
 		var next_arena: GrapplingArena = lobby.launch_next_bout()
 		await process_frame
-		_expect(current_scene == next_arena and next_arena.red_name == session.cup.next_opponent().name and next_arena.get_node_or_null("CareerBoutExit") != null, "✕ on the bracket starts the next bout straight away")
+		_expect(current_scene == next_arena and next_arena.red_name == session.cup.next_opponent().name and next_arena.get_node_or_null("CareerBoutExit") != null, "then the next bout starts straight away")
 		next_arena.queue_free()
 	session.record_bout(true, "submission", 6)
 	var final_arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate()
@@ -1751,37 +1773,86 @@ func _fight_day_flow() -> void:
 		var before: float = champion.current_position()
 		awards._process(0.25)
 		_expect(champion.current_clip() == PostBoutClips.IDLE_CLIP and champion.current_position() > before, "the champion waits in the Idle like the others, no celebration (operator 13/12/2026)")
+		_expect(PodiumMedal.worn(champion) == 1 and PodiumMedal.worn(awards.athletes[0]) == 1 and PodiumMedal.worn(awards.athletes[3]) == 1, "every medallist has the medal on the neck (operator 13/12/2026)")
+		var referee: Node3D = awards.official_arena.get_node_or_null("Referee") as Node3D
+		_expect(referee == null or not referee.visible, "the bout's referee does not stand frozen on the mat (operator 13/12/2026)")
+		_expect(awards.official_arena.find_child("PushPressBoard", true, false) != null, "a Push Press BJJ reporter waits by the podium (operator 10/12/2026)")
 		awards._finish()
-		var to_reporter: VenueStroll = awards.reporter_stroll
-		_expect(to_reporter != null and awards.official_arena.find_child("PushPressBoard", true, false) != null, "a Push Press BJJ reporter waits by the podium (operator 10/12/2026)")
-		_expect(to_reporter != null and to_reporter.way.contains(to_reporter.target) and to_reporter.target.distance_to(to_reporter.way.podium_mark) > 1.0, "the medallist walks off the podium to him")
-		# Operator 13/12/2026: the interview at the reporter, in the arena, with the answers round a
-		# countdown dial and the Mixamo Talking clips.
-		var press: VenueStaff = awards.official_arena.find_child("PushPressReporter", true, false) as VenueStaff
+	await process_frame
+	# Operator 13/12/2026: after the podium he is loose in the arena, not in the career menu; the
+	# others leave the podium, the reporter and the staff of the Absolute are there, and so is a door.
+	var gold_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
+	_expect(gold_lobby != null and gold_lobby.summary_pending and (awards == null or awards.is_queued_for_deletion() or not is_instance_valid(awards)), "after the podium he walks the arena, with no career screen")
+	if gold_lobby != null:
+		var hall: VenueWalkway = gold_lobby.way
+		_expect(gold_lobby._stroll.ground_point().distance_to(hall.podium_mark) < 0.01 and PodiumMedal.worn(gold_lobby.rig) == 1, "he steps off the podium with the medal on")
+		_expect(gold_lobby.find_children("*", "FighterRig", false, false).size() == 1, "the other medallists left the podium")
+		var press: VenueStaff = gold_lobby.arena.find_child("PushPressReporter", true, false) as VenueStaff
 		_expect(press != null and press.can_process(), "the reporter is alive while the arena is stopped")
-		var interview: ArenaInterview = ArenaInterview.begin(awards, session, awards.official_arena.fighter_a, press.rigs[0])
-		_expect(interview.phase == ArenaInterview.Phase.ASK and press.rigs[0].current_clip() == ArenaInterview.ASK_CLIP and not interview.wheel.visible, "the reporter asks, talking")
+		var press_spot: CareerWarmupLobby.Spot = gold_lobby.spot_at(PushPressReporter.mark(hall))
+		_expect(press_spot != null and press_spot.prompt == PushPressReporter.PROMPT and hall.contains(PushPressReporter.mark(hall)), "by the reporter, ✕ TALK TO PUSH PRESS BJJ")
+		_expect(session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute (free)")
+		for staff_mark: Vector2 in WarmupArea.registrar_marks(hall):
+			var desk: CareerWarmupLobby.Spot = gold_lobby.spot_at(staff_mark)
+			_expect(hall.contains(staff_mark) and desk != null and desk.prompt == CareerWarmupLobby.SIGN_PROMPT_FREE, "by the staff with the clipboard, in the warm-up area and by the podium, ✕ ENTER THE ABSOLUTE %s" % staff_mark)
+		_expect(WarmupArea.podium_registrar_mark(hall).distance_to(hall.podium_mark) < 3.0, "one of them stands by the podium")
+		# The interview at the reporter, with the answers round a countdown dial and the Mixamo
+		# Talking clips; three questions, each with its own lines (operator 13/12/2026).
+		gold_lobby._stroll.stand_on(PushPressReporter.mark(hall))
+		gold_lobby._physics_process(0.016)
+		gold_lobby._arrived()  # ✕
+		var interview: ArenaInterview = gold_lobby.interview
+		_expect(interview != null and not gold_lobby._stroll.active, "✕ there starts the interview, with the camera of the walk")
+		_expect(interview.rounds.size() == 3 and interview.phase == ArenaInterview.Phase.ASK and press.rigs[0].current_clip() == ArenaInterview.ASK_CLIP and not interview.wheel.visible, "the reporter asks, talking")
 		interview._process(ArenaInterview.ASK_SECONDS)
-		_expect(interview.phase == ArenaInterview.Phase.CHOOSE and interview.wheel.visible and interview.wheel.options.size() == 2 and not interview.wheel.notes[1].is_empty(), "two answers round the dial, each with what it does")
+		_expect(interview.phase == ArenaInterview.Phase.CHOOSE and interview.wheel.visible and interview.wheel.options.size() == 2, "two answers round the dial")
+		_expect(str(interview.rounds[0]["humble"]) in interview.wheel.notes[0] and str(interview.rounds[0]["callout"]) in interview.wheel.notes[1], "each with the line he would say and what it does")
 		interview._process(ArenaInterview.ANSWER_SECONDS * 0.5)
 		_expect(is_equal_approx(interview.wheel.share, 0.5) and interview.wheel.selected == 0, "the dial runs out; the humble answer is the one pointed at")
 		interview.choose(false)
 		_expect(interview.wheel.selected == 1 and interview.wheel.plate_rect(1).position.x > interview.wheel.plate_rect(0).end.x, "→ points at the callout, on the right plate")
 		var hype_before: int = session.state.hype
 		interview._process(ArenaInterview.ANSWER_SECONDS * 0.5)
-		_expect(interview.phase == ArenaInterview.Phase.REPLY and not session.last_summary.interview_posted.is_empty() and session.state.hype > hype_before, "time up: the answer pointed at is given and posted")
-		_expect(awards.official_arena.fighter_a.current_clip() == ArenaInterview.ANSWER_CLIP, "the athlete answers, talking")
-		session.last_summary.interview_posted = ""  # the rest of this test skips the reporter with ○
-		interview.queue_free()
-		if to_reporter != null:
-			var talk: InputEventJoypadButton = InputEventJoypadButton.new()
-			talk.button_index = JOY_BUTTON_B
-			talk.pressed = true
-			to_reporter._unhandled_input(talk)
+		_expect(interview.phase == ArenaInterview.Phase.REPLY and session.last_summary.interview_posted.is_empty(), "time up: the answer pointed at is given; nothing is posted before the last one")
+		_expect(gold_lobby.rig.current_clip() == ArenaInterview.ANSWER_CLIP, "the athlete answers, talking")
+		interview._process(ArenaInterview.REPLY_SECONDS)
+		_expect(interview.phase == ArenaInterview.Phase.ASK and interview.round_index == 1 and str(interview.rounds[1]["question"]) in interview._caption.text, "then the reporter asks the second question")
+		for question: int in [1, 2]:
+			interview.open_wheel()
+			interview.choose(false)
+			interview.answer()
+			if question == 1:
+				interview.next_question()
+		_expect(not session.last_summary.interview_posted.is_empty() and session.state.hype > hype_before, "after the third answer the interview is posted, in the tone he took most")
+		interview.next_question()
+		_expect(gold_lobby.interview == null and gold_lobby.activity == "walk" and not gold_lobby.interview_open(), "the interview over, he walks on and it is not asked again")
+		session.last_summary.interview_posted = ""  # the rest of this test answers in the summary
+		gold_lobby.spot_at(hall.exit_marks[1]).action.call()
+		_expect(gold_lobby.left_event, "✕ at the exit door leaves the event")
+	var lines: PackedStringArray = CareerInterviewScript.lines()
+	var plain: int = 0
+	for line: String in lines:
+		plain += 0 if TranslationServer.get_translation_object("pt_BR").get_message(line) != &"" else 1
+	var asked: CareerResults.Summary = CareerResults.Summary.new()
+	asked.won = true
+	asked.method = "submission"
+	asked.placement = 1
+	_expect(CareerInterviewScript.result_key(asked) == "gold_finish" and "Open X" in CareerInterviewScript.opening(asked, "Open X"), "gold by submission is asked about the finish, with the event's name")
+	asked.method = "points"
+	_expect(CareerInterviewScript.result_key(asked) == "gold", "gold on points is asked about the final")
+	asked.placement = 3
+	asked.won = false
+	_expect(CareerInterviewScript.result_key(asked) == "medal", "another medal is asked what was missing")
+	asked.placement = 0
+	_expect(CareerInterviewScript.result_key(asked) == "loss", "a loss is asked what happened")
+	var first_talk: Array[Dictionary] = CareerInterviewScript.rounds(asked, "Open X", 0)
+	var other_talk: Array[Dictionary] = CareerInterviewScript.rounds(asked, "Open X", 1)
+	_expect(first_talk.size() == CareerInterviewScript.ROUNDS and first_talk[1] != other_talk[1], "three questions, and two interviews in a row do not read the same")
+	_expect(lines.size() >= 35 and plain == 0, "the interview has at least 35 lines, every one in Portuguese too (%d, %d missing)" % [lines.size(), plain])
 	await process_frame
 	back = current_scene as CareerHub
-	_expect(back != null and back.fight_day.show_summary, "podium returns to the recorded summary")
-	_expect(back.fight_day.interview_buttons.size() == 2, "Push Press BJJ interview after the podium")
+	_expect(back != null and back.fight_day.show_summary, "the way out of the arena opens the recorded summary")
+	_expect(back.fight_day.interview_buttons.size() == 2, "Push Press BJJ asks in the summary when he did not talk at the arena")
 	_expect(_contains_photo(back.fight_day, "cj-post-interview.jpg"), "post-event interview uses the interview photo")
 	var hype: int = session.state.hype
 	back.fight_day._answer(false)
@@ -1789,16 +1860,6 @@ func _fight_day_flow() -> void:
 	_expect(session.state.ibjjf_results.size() == 1, "Open gold counts for the ranking")
 	back.fight_day._continue()
 	await process_frame
-	await process_frame
-	var gold_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
-	_expect(gold_lobby != null and session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute at the warm-up (free)")
-	if gold_lobby != null:
-		gold_lobby.walk_to_registrar()
-		_expect(gold_lobby._stroll.target == WarmupArea.registrar_mark(gold_lobby.way), "R1 puts the ring on the staff of the Absolute")
-		gold_lobby._stroll.skipped.emit()
-		_expect(not gold_lobby.left_event and gold_lobby._stroll.target == gold_lobby.way.exit_mark, "walking off does not leave the event: the ring marks the exit door (operator 14/12/2026)")
-		gold_lobby._stroll.arrived.emit()
-		_expect(gold_lobby.left_event, "✕ at the exit door leaves the event")
 	await process_frame
 	back = current_scene as CareerHub
 	_expect(back != null and not back.fight_day.visible and back.tabs[0].visible and session.cup == null, "event over: back to CENTRAL")
@@ -1817,8 +1878,9 @@ func _fight_day_flow() -> void:
 	var lost_lobby: CareerWarmupLobby = current_scene as CareerWarmupLobby
 	_expect(lost_lobby != null and not lost_lobby.can_continue(), "a loss leaves only the way out of the warm-up area")
 	if lost_lobby != null:
-		_expect(lost_lobby._stroll.target == lost_lobby.way.exit_mark and lost_lobby._stroll.prompt_text == CareerWarmupLobby.LEAVE_PROMPT, "the ring on the exit door is his way out")
-		lost_lobby._stroll.arrived.emit()
+		var way_out: CareerWarmupLobby.Spot = lost_lobby.spot_at(lost_lobby.way.exit_marks[0])
+		_expect(way_out != null and way_out.prompt == CareerWarmupLobby.LEAVE_PROMPT, "at an exit door the prompt is his way out")
+		way_out.action.call()
 	await process_frame
 	back = current_scene as CareerHub
 	_expect(session.state.month == 2 and session.state.week == 1, "first-round elimination also advances the week")
@@ -2017,13 +2079,32 @@ func _test_screen_polish() -> void:
 	office.offer_buttons[-2].pressed.emit()
 	_expect(hub.modals[0] is CareerPartnersModal and "$300" in CareerPartnersModal.deal_terms(CareerCatalog.sponsor("tatami"), session.state.sponsors["tatami"]), "partnership panel uses the signed rate")
 	hub.modals[0].close()
-	for index: int in range(7):
-		session.state.bout_results.append({"event": "Open", "won": true, "opponent": str(index), "method": "points", "cash": 0, "sp": 3, "placement": 0, "date": "2026"})
+	for index: int in range(7):  # newest first: one loss, then six wins, two of them measured
+		var logged: Dictionary = {"event": "Open", "won": index > 0, "opponent": str(index), "method": "submission" if index > 4 else "points", "cash": 50, "sp": 3, "placement": 1 if index == 1 else 0, "date": "2026"}
+		if index < 2:
+			logged.merge({"org": "IBJJF", "actions": {RouteTags.SWEEP: 2 + index}, "conceded": {RouteTags.SWEEP: 1}})
+		session.state.bout_results.append(logged)
+	var numbers: CareerRecordStats = CareerRecordStats.of(session.state.bout_results)
+	_expect(numbers.bouts == 7 and numbers.wins == 6 and numbers.losses() == 1 and is_equal_approx(numbers.win_rate(), 6.0 / 7.0), "the record counts wins and losses")
+	_expect(numbers.streak == -1 and numbers.best_streak == 6, "the streak is the run now, and the best is the longest winning run: %d, %d" % [numbers.streak, numbers.best_streak])
+	_expect(int(numbers.win_methods["submission"]) == 2 and int(numbers.loss_methods["points"]) == 1 and is_equal_approx(numbers.finish_rate(), 2.0 / 6.0), "methods are split between wins and losses")
+	_expect(numbers.medals[0] == 1 and numbers.cash == 350 and numbers.skill_points == 21, "medals, purses and SP add up")
+	_expect(numbers.form.size() == 7 and not numbers.form[0] and numbers.form[1], "the form is newest first")
+	_expect(numbers.by_org == {"IBJJF": [1, 2]} and numbers.measured == 2, "bouts saved before the tally count for neither the organisations nor the averages")
+	_expect(is_equal_approx(numbers.average(RouteTags.SWEEP), 2.5) and is_equal_approx(numbers.average(RouteTags.SWEEP, true), 1.0) and is_zero_approx(numbers.average(RouteTags.PASS)), "a bout's average, his and the rival's")
+	_expect(CareerRecordStats.of([]).win_rate() == 0.0 and CareerRecordStats.of([]).average(RouteTags.PASS) == 0.0, "an empty record divides by nothing")
+	_expect(CareerRecordModal.streak_text(3) == "W3" and CareerRecordModal.streak_text(-2) == "L2" and CareerRecordModal.streak_text(0) == "–", "streaks read W3, L2 and a dash")
+	_expect(CareerRecordModal.bout_cells(session.state.bout_results[1])[3] == "WIN" and CareerRecordModal.bout_cells(session.state.bout_results[1])[5] == "#1" and CareerRecordModal.bout_cells(session.state.bout_results[0])[5] == "–", "a bout's line names the result and the place")
 	office.offer_buttons[-1].pressed.emit()
 	var record: CareerRecordModal = hub.modals[0] as CareerRecordModal
-	record.older.pressed.emit()
-	_expect(record.page == 1 and record.older.disabled and record.rows.get_child_count() == 2, "results page reaches oldest bout")
+	await process_frame
+	_expect(record.bout_rows.size() == 7 and record.bout_rows[0].has_focus(), "the record lists every bout and the D-pad starts on the newest")
+	_expect(record.bout_rows[0].find_valid_focus_neighbor(SIDE_BOTTOM) == record.bout_rows[1], "the D-pad walks the bouts")
 	record.close()
+	var tallied: BoutStats = BoutStats.new()
+	tallied.completed(0, RouteTags.SWEEP, "")
+	tallied.completed(0, RouteTags.SWEEP, "")
+	_expect(int(tallied.tally(0)[RouteTags.SWEEP]) == 2 and int(tallied.tally(1)[RouteTags.SWEEP]) == 0 and tallied.tally(0).has(BoutStats.SUBMISSIONS_TRIED), "a bout's tally names the actions of the record")
 	var central: CareerCentralTab = hub.tabs[0] as CareerCentralTab
 	_expect(central.shown_event() != null, "CENTRAL always shows a next event")
 	_expect(CareerCentralTab.event_tier(CareerCalendar.events_in(2026, 2)[0]) == "4★ GRAND SLAM", "Grand Slam tag")

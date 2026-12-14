@@ -14,7 +14,9 @@ const RING_WIDTH: float = 10.0
 const PLATE_SIZE: Vector2 = Vector2(430.0, 64.0)
 const PLATE_GAP: float = 26.0
 const NOTE_GAP: float = 10.0
-const WHEEL_SIZE: Vector2 = Vector2(2.0 * (PLATE_SIZE.x + PLATE_GAP + DIAL_RADIUS), 230.0)
+## Lines of a note: the answer's words (up to three) and what its tone does.
+const NOTE_LINES: int = 7
+const WHEEL_SIZE: Vector2 = Vector2(2.0 * (PLATE_SIZE.x + PLATE_GAP + DIAL_RADIUS), 240.0)
 
 ## Left and right answers, already translated.
 var options: PackedStringArray = []
@@ -77,6 +79,6 @@ func _draw_plate(index: int) -> void:
 		return
 	var note_at: Vector2 = Vector2(rect.position.x, rect.end.y + NOTE_GAP + UiTokens.CAPTION)
 	draw_multiline_string(
-		UiTokens.body_font(500), note_at, notes[index], HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, UiTokens.CAPTION, 4,
+		UiTokens.body_font(500), note_at, notes[index], HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, UiTokens.CAPTION, NOTE_LINES,
 		UiTokens.INK if chosen else UiTokens.INK_2
 	)

@@ -614,21 +614,24 @@ POST-FIGHT → HUB`.
   fluido sem troca de cenas ou camera", "tá sempre voltando pro menu do career,
   tem que continuar na arena", "tire todos esses comandos [...] tá sujando a
   tela"). O lobby é um `VenueStroll` que começa na câmera da luta; não há mais
-  minuto de espera nem lista de comandos na tela (só o aviso do anel, quando
-  ele está nele). L1 abre a chave por cima da arena (`see_bracket`), onde ✕
+  minuto de espera nem lista de comandos na tela (o prompt de cada coisa só
+  aparece onde ela se faz, ver a segunda revisão de 13/12/2026 abaixo). L1 abre a chave por cima da arena (`see_bracket`), onde ✕
   começa a próxima luta direto (`launch_next_bout`, sem `CareerHub`) e ○ fecha.
-  □ alonga onde ele está (braço e depois pescoço, sozinho), △ senta no banco
-  livre: perto, ele anda até `SIT_START` e senta; longe, o anel vai para o banco
+  □ alonga nos tatames de aquecimento (braço e depois pescoço, sozinho), △
+  senta no banco livre quando ele está perto: anda até `SIT_START` e senta
   (`WarmupArea.FREE_BENCH_SIZE`, assento a 0,45 m: o clipe termina 44 cm atrás
-  e ele sentava dentro do encosto). R1 leva o anel ao NPC do Absolute (IBJJF),
-  LS anda (○ devolve o anel à saída) e só na porta de saída ✕ sai
+  e ele sentava dentro do encosto). ✕ junto à equipe da prancheta inscreve no
+  Absolute (IBJJF), LS anda e só numa porta de saída ✕ sai
   do evento (operador, 14/12/2026: "a interação para sair do evento é só lá",
   "eu quero ir andando até a saída"; `VenueWalkway.exit_mark`, `VenueLife.EXITS`: a porta da
   parede direita na IBJJF, o portal ao lado do pódio no ADCC, e um portal EXIT
-  novo junto à arquibancada nos UFC Opens e no Worlds. Cada arena tem uma saída
-  só (operador, 13/12/2026: "tem saídas demais", "bloqueadas com grade preta"):
-  a IBJJF ficou com a porta da parede direita e a grade de aço abre 4 m diante
-  dela; o ADCC, com o portal ao lado do pódio. Com
+  novo junto à arquibancada nos UFC Opens e no Worlds. Depois de "tem saídas
+  demais" (operador, 13/12/2026) cada arena ficou com uma, e no mesmo dia com
+  duas, uma em cada ponta ("deve ter um exit ali também, nas duas pontas de
+  cada arena"; `VenueLife.EXITS`, `VenueWalkway.exit_marks`): na IBJJF a porta
+  da parede direita e um portal depois do pódio; no ADCC o portal ao lado do
+  pódio e outro no canto do telão; nos UFC Opens um em cada canto do fundo; no
+  Worlds o do piso do pódio e outro no fim do deck. Com
   lutas pela frente conta como derrota por desistência, `forfeit_rest`). Quem
   perde só tem a saída. O botão de semana de evento diz GO TO THE ARENA. Calibração própria
   (inferência, não está no original): 45 kg de diferença dá vitória nítida
@@ -671,6 +674,73 @@ POST-FIGHT → HUB`.
   patrocínio pela metade. O editor MY FIGHTER não tem mais GEAR: kit só se
   veste na STORE da carreira. No pódio ninguém comemora: o campeão também
   espera no Idle ("é um idle mesmo").
+- **Segunda revisão de 13/12/2026** (operador; conferido só por teste e por
+  captura offscreen das medalhas). `VenueStroll` não desenha mais anel, coluna
+  nem facho no chão ("remova esses anéis"), e o aquecimento não tem texto no
+  alto da tela. `CareerWarmupLobby` guarda uma lista de lugares (`Spot`) e
+  mostra o prompt só onde a ação se faz: △ SIT junto ao banco livre, □ STRETCH
+  sobre os tatames de aquecimento (`WarmupArea.mats_rect`), ✕ junto à equipe
+  da prancheta, ao repórter e às portas. A chave (L1) abre por cima sem
+  congelar o atleta, e ✕ nela mostra `UiSpinner` com LOADING enquanto a arena
+  da próxima luta carrega em outra thread. Na IBJJF todo o bloco de tatames
+  é chão caminhável (`mat_block`; as faixas azuis entre os tatames eram
+  "colisões invisíveis") e o bloqueio dos monitores de placar encolheu para
+  0,5 m. A equipe da prancheta são duas mulheres (`HumanStaff.REGISTRARS`), uma
+  no aquecimento e outra ao lado do pódio. Os árbitros saem de um sorteio por
+  evento com mulheres e mulheres negras (`IBJJF_OFFICIALS`, `ADCC_OFFICIALS`,
+  `OPENS_OFFICIALS`, `BOWL_OFFICIALS`). Depois do pódio o atleta fica solto na
+  arena (`CareerPodiumCeremony._finish` abre o `CareerWarmupLobby` diante do
+  pódio; os outros medalhistas saem, o árbitro da luta fica escondido): anda
+  até o repórter da Push Press BJJ, até a prancheta do Absolute ou até uma
+  porta, e o resumo só abre ao sair. A entrevista tem três perguntas
+  (`CareerInterviewScript`: a primeira segue o resultado, depois o caminho e o
+  futuro), cada uma com a frase humilde e a provocadora escritas no mostrador;
+  o tom mais escolhido é o que vale para a carreira. Medalhas no pescoço
+  (`PodiumMedal`): um modelo do Tripo com fita, e o mesmo modelo texturizado
+  de novo em ouro e prata (as três primeiras gerações tinham fitas
+  diferentes e duas afundavam no peito); fontes em `inputs/medal_models/`,
+  GLBs em `assets/venues/tripo/medals/`. A fita é uma alça rígida deitada no
+  peito, não dá a volta no pescoço. No pódio do Absolute o atleta usa também
+  a da categoria (`CareerSession.division_placement`). IBJJF: raspar e cair
+  montado vale 6 (2 + 4; somava a passagem e dava 9), e quem está montado ou
+  nas costas não leva contagem de stalling (`IbjjfScoring.can_stall`; nos UFC
+  Opens, `OpensMatch.stalling_fighters`). Os logos escuros (YouTube e outros)
+  ficam numa placa branca arredondada (`UiTokens.LOGO_PLATE`), não creme.
+- **Histórico de lutas analítico** (operador, 14/12/2026: "o jeito que está
+  hoje está embolado, eu quero tipo estatísticas"; redesign pelo Hallmark,
+  revisão pelo Impeccable). O botão FIGHT RECORD do Office abre
+  `CareerRecordModal` em três faixas: os números da carreira (cartel,
+  aproveitamento, vitórias por finalização, sequência atual e a melhor,
+  medalhas, bolsas), cinco leituras (últimas 10 lutas, como vieram as
+  vitórias e as derrotas em barra empilhada, cartel por organização, médias
+  por luta contra as do rival) e a tabela das lutas, que o direcional
+  percorre. As contas ficam em `CareerRecordStats` e os desenhos em
+  `CareerRecordCharts` (um só tom, sem pizza nem medidor). Cada luta passa a
+  guardar `org`, `actions` e `conceded` (`BoutStats.tally`: quedas, passagens,
+  raspagens, pegadas de costas, finalizações tentadas); lutas de saves
+  anteriores contam só para cartel, métodos, sequência e medalhas, e as
+  leituras sem dado dizem isso. O Impeccable só apontou no modal a
+  entrelinha de rótulos de uma linha (211 casos iguais no jogo inteiro).
+  Conferido por captura offscreen em inglês e português e por
+  `run_career_tests.gd`.
+- **Chão aberto nas arenas** (operador, 14/12/2026: "revise todas as arenas e
+  remova colisões invisíveis"). As faixas traçadas à mão deixavam fechado a
+  maior parte do chão que se vê (295 m² na IBJJF, 1.077 nos UFC Opens, 1.379
+  no ADCC, 1.494 no Worlds). Agora cada arena tem também `VenueWalkway.floors`
+  (o piso inteiro do salão) e um mapa de obstáculos assado da própria
+  geometria, com células de 20 cm
+  (`assets/venues/walkway/<local>.res`; no Worlds um por tatame em jogo):
+  anda-se em todo chão sem nada em cima, fora das áreas de luta dos outros
+  tatames. Um desnível acima de 30 cm (`LEDGE_M`, a borda do deck do Worlds)
+  barra o passo. As áreas traçadas continuam valendo e é delas que a mobília
+  se posiciona (`in_areas`). Depois de mudar a geometria de uma arena, asse de
+  novo com janela offscreen (em headless os MultiMesh não têm instâncias):
+  `xvfb-run -a godot --path godot --rendering-driver opengl3 -s tools/build_walkway_obstacles.gd`.
+  `tools/measure_walkway_gaps.gd -- <pasta>` desenha o mapa de cada arena
+  (verde anda, cinza peça, azul área de luta, vermelho chão livre recusado).
+  Sem o arquivo assado, vale só o traçado antigo. Regressão em
+  `run_venue_walkway_tests.gd` (`_test_open_floor`). Conferido só por teste e
+  pelos mapas; nada visto rodando.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos
@@ -923,8 +993,8 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   aquecimento e anda com LS até o canto dele no tatame. ✕ dentro do anel
   passa para a apresentação, e ○ pula a caminhada. Depois da chave com
   medalha, ele anda do tatame até a frente do pódio antes da cerimônia.
-  `VenueStroll` controla a caminhada: câmera atrás, RS gira a câmera, e um
-  anel creme com uma coluna de luz que some perto marca o destino. O próprio
+  `VenueStroll` controla a caminhada: câmera atrás, RS gira a câmera (o anel
+  creme que marcava o destino saiu em 13/12/2026). O próprio
   lutador anda: em `FighterRig.Mode.WALK` a arena não o prende no tatame, e
   no pódio sobe o mesmo rig. As áreas permitidas são retângulos por arena em
   `VenueWalkwayLayouts`: aquecimento, corredor até o tatame e corredor até
@@ -1040,7 +1110,7 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   outras cinco tendas dos Opens seguem com dois observadores cada. Depois da
   cerimônia do pódio, o atleta anda até o repórter da Push Press BJJ
   (`PushPressReporter`, ao lado do pódio, diante de um painel com a marca).
-  Chegar ou apertar ○ abre o resumo com a entrevista. Na IBJJF dá para andar
+  ✕ junto dele começa a entrevista ali mesmo (desde 13/12/2026). Na IBJJF dá para andar
   até as tendas: um corredor entre duas colunas de tatames sai por um vão
   novo nas placas do fundo (`VENDOR_GAP_X`) e segue pela frente das mesas.
   Nos UFC Opens as tendas ainda ficam fora do caminho. Vizinhas a 0,5 m, as
@@ -1101,8 +1171,9 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   em `analysis/motion_assets/belt_ceremony_probe/README.md` (análise
   estática): cenas prontas `DAT/pms/pb/3650…3674`, cinturão `OBJ(1020)` de
   `DAT/object/020.pac` com 10 ossos, escolhidas pela tabela `sys/pmflw`.
-- **Árbitros por evento** (`HumanStaff.official`): três de terno na IBJJF, um
-  sorteado por luta, um no ADCC, um no UFC BJJ e um no UFC BJJ Opens.
+- **Árbitros por evento** (`HumanStaff.official`): um sorteado por luta entre
+  cinco de terno na IBJJF, dois no ADCC, dois no UFC BJJ e dois no UFC BJJ
+  Opens, com mulheres em todos os grupos (operador, 13/12/2026).
   `MatContact` assenta as solas enquanto o árbitro toca os clipes originais
   de locomoção e gesto. Nos gestos, a pior peça é o terno com o braço
   erguido (`JA411`): 18 arestas acima de 4,5×, sem rasgo visível. Regressão

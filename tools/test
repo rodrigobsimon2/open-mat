@@ -38,54 +38,69 @@ godot --headless --path godot --editor --import >"$test_user_root/import.log" 2>
 }
 # Each suite must exit 0 and print its "N passed, M failed" summary: a script
 # that fails to parse prints neither and once slipped through (29/11/2026).
-run_suite() {
-    log="$test_user_root/suite.log"
-    status=0
-    godot --headless --path godot -s "$1" >"$log" 2>&1 || status=$?
-    cat "$log"
-    if [ "$status" -ne 0 ] || ! grep -Eq "[0-9]+ passed, 0 failed" "$log"; then
+# The suites run side by side (operator 14/12/2026: "demoram muito"), each with
+# its own user folder so their saves never meet. TEST_JOBS=1 runs one at a time.
+export TEST_USER_ROOT="$test_user_root"
+jobs=${TEST_JOBS:-$(( ($(nproc 2>/dev/null || sysctl -n hw.ncpu) + 1) / 2 ))}
+status=0
+xargs -P "$jobs" -n 1 sh -c '
+    name=$(basename "$1" .gd)
+    home="$TEST_USER_ROOT/$name"
+    log="$TEST_USER_ROOT/$name.log"
+    start=$(date +%s)
+    code=0
+    XDG_DATA_HOME="$home/data" XDG_CONFIG_HOME="$home/config" XDG_CACHE_HOME="$home/cache" \
+        godot --headless --path godot -s "$1" >"$log" 2>&1 || code=$?
+    if [ "$code" -ne 0 ] || ! grep -Eq "[0-9]+ passed, 0 failed" "$log"; then
+        cat "$log"
         echo "Suite falhou ou não imprimiu o resumo: $1" >&2
         exit 1
     fi
-}
-run_suite tests/run_grappling_tests.gd
-run_suite tests/run_arena_tests.gd
-run_suite tests/run_standing_range_tests.gd
-run_suite tests/run_control_scheme_tests.gd
-run_suite tests/run_attribute_tests.gd
-run_suite tests/run_submission_tests.gd
-run_suite tests/run_camera_tests.gd
-run_suite tests/run_presentation_tests.gd
-run_suite tests/run_caf_tests.gd
-run_suite tests/run_bracket_tests.gd
-run_suite tests/run_human_tests.gd
-run_suite tests/run_compression_tests.gd
-run_suite tests/run_locomotion_tests.gd
-run_suite tests/run_eye_material_tests.gd
-run_suite tests/run_finish_tests.gd
-run_suite tests/run_turtle_side_tests.gd
-run_suite tests/run_animation_cycle_tests.gd
-run_suite tests/run_guard_attack_tests.gd
-run_suite tests/run_body_lock_tests.gd
-run_suite tests/run_grip_tests.gd
-run_suite tests/run_ragdoll_tracking_tests.gd
-run_suite tests/run_original_routes_tests.gd
-run_suite tests/run_mirror_tests.gd
-run_suite tests/run_bowl_tests.gd
-run_suite tests/run_frame_continuity_tests.gd
-run_suite tests/run_opponent_ai_tests.gd
-run_suite tests/run_referee_sfx_tests.gd
-run_suite tests/run_referee_asset_tests.gd
-run_suite tests/run_awards_podium_tests.gd
-run_suite tests/run_venue_walkway_tests.gd
-run_suite tests/run_venue_props_tests.gd
-run_suite tests/run_corner_coaches_tests.gd
-run_suite tests/run_crowd_tests.gd
-run_suite tests/run_rules_tests.gd
-run_suite tests/run_ceremony_tests.gd
-run_suite tests/run_body_tests.gd
-run_suite tests/run_ibjjf_tests.gd
-run_suite tests/run_career_tests.gd
-run_suite tests/run_adcc_tests.gd
-run_suite tests/run_ufc_opens_tests.gd
-run_suite tests/run_traits_tests.gd
+    echo "$(grep -E "[0-9]+ passed, 0 failed" "$log" | tail -n 1) ($(( $(date +%s) - start )) s)"
+' sh <<SUITES || status=$?
+tests/run_grappling_tests.gd
+tests/run_arena_tests.gd
+tests/run_standing_range_tests.gd
+tests/run_control_scheme_tests.gd
+tests/run_attribute_tests.gd
+tests/run_submission_tests.gd
+tests/run_camera_tests.gd
+tests/run_presentation_tests.gd
+tests/run_caf_tests.gd
+tests/run_bracket_tests.gd
+tests/run_human_tests.gd
+tests/run_compression_tests.gd
+tests/run_locomotion_tests.gd
+tests/run_eye_material_tests.gd
+tests/run_finish_tests.gd
+tests/run_turtle_side_tests.gd
+tests/run_animation_cycle_tests.gd
+tests/run_guard_attack_tests.gd
+tests/run_body_lock_tests.gd
+tests/run_grip_tests.gd
+tests/run_ragdoll_tracking_tests.gd
+tests/run_original_routes_tests.gd
+tests/run_mirror_tests.gd
+tests/run_bowl_tests.gd
+tests/run_frame_continuity_tests.gd
+tests/run_opponent_ai_tests.gd
+tests/run_referee_sfx_tests.gd
+tests/run_referee_asset_tests.gd
+tests/run_awards_podium_tests.gd
+tests/run_venue_walkway_tests.gd
+tests/run_venue_props_tests.gd
+tests/run_corner_coaches_tests.gd
+tests/run_crowd_tests.gd
+tests/run_rules_tests.gd
+tests/run_ceremony_tests.gd
+tests/run_body_tests.gd
+tests/run_ibjjf_tests.gd
+tests/run_career_tests.gd
+tests/run_adcc_tests.gd
+tests/run_ufc_opens_tests.gd
+tests/run_traits_tests.gd
+SUITES
+if [ "$status" -ne 0 ]; then
+    echo "Há suítes com falha (acima)." >&2
+    exit 1
+fi

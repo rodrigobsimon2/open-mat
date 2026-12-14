@@ -4,8 +4,10 @@ extends Node3D
 ## "caminháveis": warm-up area, the way to the mat, the way to the podium).
 ## His own rig walks (FighterRig.Mode.WALK) the Mixamo cycle retargeted to the CAF skeleton
 ## (MixamoMotion, inputs/mixamo); the walkway keeps him inside its areas and
-## gives the floor height. A ring marks where to go; ✕ inside it emits
-## `arrived`, ○ anywhere emits `skipped`. RS turns the follow camera. With a
+## gives the floor height. Nothing on the floor marks where to go (operator 13/12/2026:
+## "remova esses anéis no chão dizendo onde tem que estar"): the prompt shows once he is
+## within `reach` of the target (or inside `target_area`), where ✕ emits `arrived`; ○
+## anywhere emits `skipped`. RS turns the follow camera. With a
 ## `bow_area` he stops and bows once at its edge before stepping in (operator,
 ## 09/12/2026: "o bow pode ser antes de entrar no tatame").
 ## Example:
@@ -21,7 +23,8 @@ const IDLE_CLIP: String = "MX_IDLE"
 const BOW_CLIPS: PackedStringArray = ["MX_BOW_FORMAL", "MX_BOW_INFORMAL"]
 const DEADZONE: float = 0.2
 const TURN_RAD_PER_SEC: float = 9.0
-const MARK_RADIUS_M: float = 0.9
+## How near the target its prompt shows and ✕ counts.
+const REACH_M: float = 1.4
 const CAMERA_BACK_M: float = 3.6
 const CAMERA_HEIGHT_M: float = 1.9
 const CAMERA_TURN_RAD_PER_SEC: float = 2.2
@@ -30,17 +33,16 @@ const CAMERA_FOLLOW: float = 5.0
 var rig: FighterRig
 var way: VenueWalkway
 var target: Vector2
+var reach: float = REACH_M
+## With an area, standing anywhere in it is being at the target (the mat of the walk-in).
+var target_area: Rect2 = Rect2()
+## False while he lingers (the interview): no prompt and no ✕ / ○.
+var active: bool = true
 var camera: Camera3D
 var camera_yaw: float = 0.0
 var prompt_text: String
 var _contact: MatContact
 var _walk_speed: float = MixamoMotion.WALK_SPEED_M_S
-var _ring: MeshInstance3D
-var _column: MeshInstance3D
-var _beam: StandardMaterial3D
-## The column of light fades out over the last metres (it veiled him at the ring).
-const BEAM_ALPHA: float = 0.08
-const BEAM_FADE_M: Vector2 = Vector2(1.5, 5.0)
 var _prompt: RichTextLabel
 var _done: bool = false
 ## The mat: he bows once before stepping onto it (empty: no bow).
@@ -77,7 +79,6 @@ func _ready() -> void:
 	camera.fov = 55.0
 	add_child(camera)
 	camera.make_current()
-	_ring = _mark_ring()
 	_prompt = _prompt_label()
 
 
@@ -90,28 +91,26 @@ func place(at: Vector2, facing: Vector2) -> void:
 		_follow(1.0)
 
 
-func retarget(goal: Vector2, prompt: String) -> void:
-	## Moves the ring to another place of the same walk, without touching him or the
-	## camera (the warm-up area: the exit, the bench, the registrar). Also after `arrived`
-	## or `skipped`: the walk goes on.
-	## Example: stroll.retarget(way.exit_mark, "✕  LEAVE THE EVENT")
+func retarget(goal: Vector2, prompt: String, within: float = REACH_M) -> void:
+	## Another target for the same walk, without touching him or the camera (the warm-up
+	## area: an exit, the bench, the registrar). Also after `arrived` or `skipped`: the
+	## walk goes on.
+	## Example: stroll.retarget(way.exit_marks[0], "✕  LEAVE THE EVENT")
 	target = goal
-	prompt_text = prompt
+	reach = within
 	_done = false
-	_ring.global_position = Vector3(goal.x, way.floor_y(goal) + 0.01, goal.y)
-	_column.global_position = _ring.global_position + Vector3.UP * 1.2
-	_ring.show()
-	_column.show()
-	PadGlyphs.set_text(_prompt, LocalText.label(prompt))
+	active = true
+	if prompt != prompt_text:
+		prompt_text = prompt
+		PadGlyphs.set_text(_prompt, LocalText.prompt(prompt))
 
 
 func linger() -> void:
 	## After `arrived`: he stays posed and followed by the camera, standing where he is,
-	## with the ring gone (the interview at the reporter).
+	## with no prompt (the interview at the reporter).
 	_done = false
 	hold = true
-	_ring.hide()
-	_column.hide()
+	active = false
 	_prompt.hide()
 
 
@@ -125,7 +124,9 @@ func ground_point() -> Vector2:
 
 
 func at_target() -> bool:
-	return ground_point().distance_to(target) <= MARK_RADIUS_M
+	if target_area.has_area():
+		return target_area.has_point(ground_point())
+	return ground_point().distance_to(target) <= reach
 
 
 func walk(stick: Vector2, delta: float) -> void:
@@ -178,9 +179,7 @@ func _physics_process(delta: float) -> void:
 	rig.advance_pose(delta)
 	_set_ground(ground_point())
 	_follow(delta)
-	_prompt.visible = _ring.visible and at_target()
-	var away: float = ground_point().distance_to(target)
-	_beam.albedo_color.a = BEAM_ALPHA * smoothstep(BEAM_FADE_M.x, BEAM_FADE_M.y, away)
+	_prompt.visible = active and not prompt_text.is_empty() and not bowing and at_target()
 
 
 func _follow(delta: float) -> void:
@@ -194,7 +193,7 @@ func _follow(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _done or not event is InputEventJoypadButton:
 		return
-	if not _ring.visible:
+	if not active:
 		return  # lingering: the walk is over
 	if event.is_action_pressed(&"ui_accept") and at_target():
 		_finish(arrived)
@@ -205,53 +204,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _finish(outcome: Signal) -> void:
 	_done = true
 	get_viewport().set_input_as_handled()
-	_ring.hide()
-	_column.hide()
 	_prompt.hide()
 	outcome.emit()
-
-
-func _mark_ring() -> MeshInstance3D:
-	## A cream ring on the floor and a faint column of light over it, seen from
-	## the warm-up area (UiTokens.ACCENT: focus and the main action).
-	var ring: MeshInstance3D = MeshInstance3D.new()
-	ring.name = "StrollMark"
-	var torus: TorusMesh = TorusMesh.new()
-	torus.inner_radius = MARK_RADIUS_M - 0.07
-	torus.outer_radius = MARK_RADIUS_M
-	ring.mesh = torus
-	var glow: StandardMaterial3D = StandardMaterial3D.new()
-	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow.albedo_color = UiTokens.ACCENT
-	ring.material_override = glow
-	add_child(ring)
-	ring.global_position = Vector3(target.x, way.floor_y(target) + 0.01, target.y)
-	ring.scale = Vector3(1, 0.15, 1)
-	var column: MeshInstance3D = MeshInstance3D.new()
-	var tube: CylinderMesh = CylinderMesh.new()
-	tube.top_radius = MARK_RADIUS_M * 0.9
-	tube.bottom_radius = MARK_RADIUS_M * 0.9
-	tube.height = 2.4
-	tube.cap_top = false
-	tube.cap_bottom = false
-	column.mesh = tube
-	var beam: StandardMaterial3D = glow.duplicate() as StandardMaterial3D
-	beam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	beam.cull_mode = BaseMaterial3D.CULL_DISABLED
-	beam.albedo_color = Color(UiTokens.ACCENT, BEAM_ALPHA)
-	_beam = beam
-	_column = column
-	column.material_override = beam
-	add_child(column)
-	column.global_position = ring.global_position + Vector3.UP * 1.2
-	return ring
 
 
 func _prompt_label() -> RichTextLabel:
 	var layer: CanvasLayer = CanvasLayer.new()
 	add_child(layer)
 	var label: RichTextLabel = PadGlyphs.rich(
-		LocalText.label(prompt_text), 26, Color.WHITE, BroadcastStyle.font(true)
+		LocalText.prompt(prompt_text), 26, Color.WHITE, BroadcastStyle.font(true)
 	)
 	label.position = Vector2(80, 980)
 	label.size = Vector2(900, 60)

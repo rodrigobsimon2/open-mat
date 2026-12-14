@@ -29,7 +29,7 @@ const OUT_OF_STEP_SEC: float = 1.3
 const HAND_BONE: String = "Bip R Hand"
 const CARRIED: Dictionary = {
 	# The registration clipboard of the IBJJF staff, upright beside the leg, held by its top.
-	"clipboard": {"asset": "props/registration-clipboard", "size": Vector3(0.025, 0.23, 0.32), "at": Vector3(0.0, -0.30, 0.03), "tilt": 0.0, "heading": 0.0, "clips": ["MX_BRIEFCASE_IDLE"]},
+	"clipboard": {"asset": "props/registration-clipboard", "size": Vector3(0.025, 0.23, 0.32), "at": Vector3(-0.03, -0.30, 0.03), "tilt": 0.0, "heading": 0.0, "clips": ["MX_BRIEFCASE_IDLE"]},
 	"dslr": {"asset": "props/photographer-camera", "size": Vector3(0.21, 0.245, 0.4), "at": Vector3(-0.10, -0.34, 0.08), "tilt": 0.45, "heading": 0.0, "clips": ["MX_IDLE", "UA_IDLE"]},
 }
 

@@ -24,7 +24,7 @@ static func mark(way: VenueWalkway) -> Vector2:
 	## side of the podium area has floor to walk on (the left if both).
 	for side: float in [-1.0, 1.0]:
 		var spot: Vector2 = way.podium_mark + Vector2(side * MARK_AWAY_M, 0.0)
-		if way.contains(spot):
+		if way.in_areas(spot):
 			return spot
 	return way.podium_mark
 
@@ -52,7 +52,7 @@ static func _board(venue: Node3D, at: Vector3, facing: Vector2) -> void:
 	board.position = at
 	board.rotation.y = atan2(facing.x, facing.y)
 	var panel: Vector3 = Vector3(BOARD_SIZE.x, BOARD_SIZE.y, 0.04)
-	IbjjfPavilion.box(board, "Panel", Vector3(0, BOARD_SIZE.y * 0.5, 0), panel, IbjjfPavilion.material(Color("#f2f0ea"), 0.8))  # the mark is dark
+	IbjjfPavilion.box(board, "Panel", Vector3(0, BOARD_SIZE.y * 0.5, 0), panel, IbjjfPavilion.material(UiTokens.LOGO_PLATE, 0.8))  # the mark is dark
 	var logo: Texture2D = load(LOGO_PATH) as Texture2D
 	var aspect: float = float(logo.get_width()) / float(logo.get_height())
 	var quad: QuadMesh = QuadMesh.new()

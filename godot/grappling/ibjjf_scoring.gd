@@ -124,7 +124,9 @@ static func score_for(previous: String, current: String, initiator_on_top: bool)
 
 static func can_stall(state: String, on_top: bool) -> bool:
 	## Whether this fighter can be called for lack of combativeness here.
-	if is_mount(state) or is_back(state):
+	## Nobody in the mount or on the back, body triangle included (operator 13/12/2026:
+	## "montada, costas não dão stalling count para quem está montado ou pegou as costas").
+	if is_mount(state) or is_back_family(state):
 		return false
 	if state in PASS_STATES:
 		return on_top

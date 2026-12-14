@@ -1,28 +1,24 @@
 class_name CareerWarmupLobby
 extends Node3D
-## The warm-up area between bouts (operator, 13/12/2026: "após a luta não volte
-## para o menu e sim para a área de aquecimento para esperar o próximo bout"):
-## the athlete waits in the event's own venue, stretches (Mixamo Arm and Neck
-## Stretching) or sits on a bench (Mixamo Sitting), opens the bracket to go to the
-## next bout, or leaves the event. At the IBJJF a podium athlete can walk
-## to the staff with the clipboard and enter the Absolute for free; the ADCC
-## Absolute was entered with the registration.
-## After a bout he comes straight here in the arena he fought in, with no career
-## screen and no music in between (operator 13/12/2026: "pode ir direto pra área de
-## aquecimento também sem música").
-## It is one walk from the mat to the way out, with one camera, the one that follows
-## him: nothing here cuts or puts him somewhere else (operator 13/12/2026: "tem que ser
-## tudo fluido sem troca de cenas ou camera"). He stretches where he stands, and he walks
-## the last steps to the bench before he sits.
+## The athlete loose in the event's arena between bouts and after the podium (operator,
+## 13/12/2026: "após a luta não volte para o menu e sim para a área de aquecimento para
+## esperar o próximo bout"; "depois que terminou a entrevista pós pódio me levou pro menu da
+## carreira, não tem que ir pra lá"): he stretches on the warm-up mats (Mixamo Arm and Neck
+## Stretching), sits on the free bench (Mixamo Sitting), opens the bracket to go to the next
+## bout, talks to the Push Press BJJ reporter by the podium, enters the IBJJF Absolute with
+## the staff with a clipboard (one in the warm-up area, one by the podium), or leaves the
+## event by one of its doors. He comes straight here in the arena he fought in, with no
+## career screen and no music in between, in one walk with one camera, the one that follows
+## him (same day: "tem que ser tudo fluido sem troca de cenas ou camera").
 ## Controls (DualSense only): LS walks, RS turns the camera, L1 opens the bracket over the
-## arena, where ✕ starts the next bout (same day: "deixe l1 como see bracket"; "tá sempre
-## voltando pro menu do career, tem que continuar na arena": no career screen in between),
-## □ stretches (the arm, then
-## the neck, one after the other), △ sits (near the bench; from farther the ring marks it),
-## R1 marks the staff of the Absolute (IBJJF), ○ puts the ring back on the exit door, where
-## ✕ leaves the event (operator 14/12/2026: "a interação para sair do evento é só lá").
-## The screen lists none of them: only the ring's own prompt shows, where he stands in it
-## (operator 13/12/2026: "tire todos esses comandos [...] tá sujando a tela").
+## arena, where ✕ starts the next bout ("deixe l1 como see bracket"). The rest is where it
+## is done, and its prompt only shows there (operator 13/12/2026: "os ícones devem aparecer
+## quando eu estou perto da cadeira, perto do npc com a prancheta, em pé no tatame da área
+## de aquecimento [...] pra não poluir muito visualmente"; no rings on the floor, no title
+## on top): □ stretches on the warm-up mats (the arm, then the neck), △ sits by the free
+## bench, ✕ by the staff enters the Absolute, ✕ by the reporter gives the interview, ✕ at a
+## door leaves the event ("a interação para sair do evento é só lá"). ○ or LS ends a
+## stretch and gets him up.
 ## Example: if CareerWarmupLobby.due(session, summary): CareerWarmupLobby.start(session, hub)
 
 const STRETCHES: PackedStringArray = ["MX_ARM_STRETCH", "MX_NECK_STRETCH"]
@@ -30,21 +26,42 @@ const SIT_CLIP: String = "MX_SIT_CHAIR"
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 const SIGN_PROMPT_FREE: String = "✕  ENTER THE ABSOLUTE · FREE"
 const LEAVE_PROMPT: String = "✕  LEAVE THE EVENT"
-const SIT_PROMPT: String = "✕  SIT"
+const SIT_PROMPT: String = "△  SIT"
+const STRETCH_PROMPT: String = "□  STRETCH"
 ## LS tilt that ends a stretch or gets him up from the bench.
 const WALK_TILT: float = 0.5
 ## △ this close to the bench walks him the last steps by himself.
 const SEAT_REACH_M: float = 1.6
+const DOOR_REACH_M: float = 1.6
 const SEAT_STEP_SPEED: float = 0.6
 const TURN_RAD_PER_SEC: float = 6.0
 const BLEND_SEC: float = 0.4
 ## He gets up faster than the clip sits him down.
 const STAND_UP_SPEED: float = 1.6
 const BRACKET_RECT: Rect2 = Rect2(160.0, 90.0, 1600.0, 900.0)
+## The spinner turns at least this long before the next arena takes the screen.
+const LOADING_MIN_SEC: float = 0.6
 ## The venue's people and crowd keep moving while the bout's own arena is stopped. The
 ## patches under the fighters follow them too: stopped, they stayed on the mat where the
 ## two had shaken hands (operator 13/12/2026: "ficam duas marcas pretas no tatame").
 const LIVE_CLASSES: PackedStringArray = ["VenueStaff", "Crowd", "IbjjfBackgroundBouts", "CornerCoaches", "ContactShade"]
+
+
+class Spot:
+	## A place where something is done: its prompt shows within `reach` of `at` (or inside
+	## `area`), while `open` says so; ✕ there calls `action` (none: another button does it).
+	var at: Vector2
+	var reach: float
+	var area: Rect2 = Rect2()
+	var prompt: String
+	var action: Callable
+	var open: Callable
+
+	func holds(point: Vector2) -> bool:
+		if open.is_valid() and not open.call():
+			return false
+		return area.has_point(point) if area.has_area() else point.distance_to(at) <= reach
+
 
 var session: CareerSession
 ## The arena of the bout just fought; null builds the event's venue anew.
@@ -57,14 +74,22 @@ var stretch_index: int = 0
 var left_event: bool = false
 ## The last bout's summary was not shown yet: leaving the event opens it.
 var summary_pending: bool = false
-var _spots: Dictionary = {}
-var _status: Label
+## Where the walk starts when he does not stand on walkable floor (off the podium).
+var start_at: Vector2 = Vector2.INF
+var spots: Array[Spot] = []
+## The spot he stands in now (null: none), whose prompt shows.
+var near: Spot
+## The interview at the reporter, while it lasts.
+var interview: ArenaInterview
+## The spinner turns: the next bout's arena is loading.
+var loading: bool = false
+var _places: Dictionary = {}
+var _notice_label: Label
 var _stroll: VenueStroll
-var _notice: String = ""
-## What ✕ at the ring does.
-var _on_arrival: Callable
 ## The bracket over the arena (L1), while it is open.
 var _bracket: CanvasLayer
+var _bracket_stack: VBoxContainer
+var _loading_clock: float = 0.0
 ## The camera of the bout he comes from: the walk's camera starts there.
 var _view_from: Transform3D
 var _has_view: bool = false
@@ -86,14 +111,18 @@ static func has_walkway(career: CareerSession) -> bool:
 	return event != null and VenueWalkway.for_rules(BoutRules.named(event.ruleset)) != null
 
 
-static func start(career: CareerSession, from: Node, bout_arena: GrapplingArena = null) -> CareerWarmupLobby:
+static func start(
+	career: CareerSession, from: Node, bout_arena: GrapplingArena = null, at: Vector2 = Vector2.INF
+) -> CareerWarmupLobby:
 	## `from` is the screen left behind. With the `bout_arena` just fought he stays in it
-	## and walks off the mat; the bout's summary then waits for the way out of the event.
+	## and walks off the mat (or from `at`, off the podium); the bout's summary then waits
+	## for the way out of the event.
 	var lobby: CareerWarmupLobby = CareerWarmupLobby.new()
 	lobby.name = "CareerWarmupLobby"
 	lobby.session = career
 	lobby.arena = bout_arena
 	lobby.summary_pending = bout_arena != null
+	lobby.start_at = at
 	var tree: SceneTree = from.get_tree()
 	tree.paused = false
 	var view: Camera3D = tree.root.get_camera_3d()
@@ -117,7 +146,7 @@ func _ready() -> void:
 	_build_venue()
 	_build_hud()
 	_begin_walk(from_bout)
-	_refresh_status()
+	_build_spots()
 
 
 func _build_venue() -> void:
@@ -129,11 +158,9 @@ func _build_venue() -> void:
 		(layer as CanvasLayer).hide()
 	keep_venue_alive(arena)
 	arena.fighter_b.hide()
-	var referee: Node3D = arena.get_node_or_null("Referee") as Node3D
-	if referee != null:
-		referee.hide()
+	hide_referee(arena)
 	way = VenueWalkway.for_rules(arena.event_rules())
-	_spots = WarmupArea.player_spots(way)
+	_places = WarmupArea.player_spots(way)
 	rig = arena.fighter_a
 	RagdollBodies.restore_all(arena.ragdolls)
 	var stands: Transform3D = rig.global_transform
@@ -154,6 +181,14 @@ static func keep_venue_alive(stopped_arena: Node) -> void:
 			node.process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+static func hide_referee(stopped_arena: Node) -> void:
+	## The bout's referee has no bout left to run: stopped with the arena he stood frozen on
+	## the mat (operator 13/12/2026: "o juiz após terminar a categoria ficou congelado").
+	var referee: Node3D = stopped_arena.get_node_or_null("Referee") as Node3D
+	if referee != null:
+		referee.hide()
+
+
 func _fresh_arena() -> GrapplingArena:
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
 	var venue: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
@@ -168,68 +203,100 @@ func _fresh_arena() -> GrapplingArena:
 
 
 func _build_hud() -> void:
+	## Nothing on top of the screen (operator 13/12/2026: "remova os textos lá de cima"): only
+	## what he just did, over the prompt ("ENTERED THE ABSOLUTE").
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
-	_status = BroadcastStyle.label("", 28, Color.WHITE, true)
-	_status.position = Vector2(80.0, 60.0)
-	layer.add_child(_status)
+	_notice_label = BroadcastStyle.label("", 24, Color.WHITE, true)
+	_notice_label.position = Vector2(80.0, 930.0)
+	layer.add_child(_notice_label)
 
 
 func _begin_walk(from_bout: bool) -> void:
-	## From where he stands on the mat he fought on (or, with no bout behind, in the warm-up
-	## area), the camera coming from the bout's own.
+	## From where he stands on the mat he fought on (or in front of the podium, or, with no
+	## bout behind, in the warm-up area), the camera coming from the bout's own.
 	var here: Vector2 = Vector2(rig.global_position.x, rig.global_position.z)
 	var facing: Vector2 = Vector2(sin(rig.global_rotation.y), cos(rig.global_rotation.y))
-	if not from_bout:
-		var spot: Vector3 = _spots["stretch"]
+	if start_at.is_finite():
+		here = start_at
+	elif not from_bout:
+		var spot: Vector3 = _places["stretch"]
 		here = Vector2(spot.x, spot.z)
-		facing = _spots["chair_facing"]
-	_stroll = VenueStroll.create(self, rig, way, here, facing, way.exit_mark, LEAVE_PROMPT)
+		facing = _places["chair_facing"]
+	_stroll = VenueStroll.create(self, rig, way, here, facing, here, "")
 	_stroll.arrived.connect(_arrived)
 	_stroll.skipped.connect(_cancelled)
-	_on_arrival = leave
 	if _has_view:
 		_stroll.camera.global_transform = _view_from
 
 
-func _aim(goal: Vector2, prompt: String, on_arrival: Callable) -> void:
-	_on_arrival = on_arrival
-	_stroll.retarget(goal, prompt)
+func _build_spots() -> void:
+	for door: Vector2 in way.exit_marks:
+		_add_spot(door, DOOR_REACH_M, LEAVE_PROMPT, leave)
+	for staff: Vector2 in WarmupArea.registrar_marks(way):
+		_add_spot(staff, VenueStroll.REACH_M, SIGN_PROMPT_FREE, _signed, session.absolute_signup_open)
+	_add_spot(PushPressReporter.mark(way), VenueStroll.REACH_M, PushPressReporter.PROMPT, give_interview, interview_open)
+	var seat: Vector3 = _places["chair"]
+	_add_spot(Vector2(seat.x, seat.z), SEAT_REACH_M, SIT_PROMPT, Callable())
+	_add_spot(Vector2.ZERO, 0.0, STRETCH_PROMPT, Callable()).area = WarmupArea.mats_rect(way)
 
 
-func _aim_at_exit() -> void:
-	_aim(way.exit_mark, LEAVE_PROMPT, leave)
+func _add_spot(at: Vector2, reach: float, prompt: String, action: Callable, open: Callable = Callable()) -> Spot:
+	var spot: Spot = Spot.new()
+	spot.at = at
+	spot.reach = reach
+	spot.prompt = prompt
+	spot.action = action
+	spot.open = open
+	spots.append(spot)
+	return spot
+
+
+func spot_at(point: Vector2) -> Spot:
+	## The nearest place of the list that holds the point (the mats, an area, come last).
+	## Example: lobby.spot_at(way.exit_marks[0]).prompt -> "✕  LEAVE THE EVENT"
+	var best: Spot = null
+	for spot: Spot in spots:
+		if not spot.holds(point):
+			continue
+		if best == null or best.area.has_area() or (not spot.area.has_area() and point.distance_to(spot.at) < point.distance_to(best.at)):
+			best = spot
+	return best
+
+
+func _look_around() -> void:
+	## The prompt of where he stands, while he walks.
+	near = spot_at(_stroll.ground_point()) if activity == "walk" and interview == null else null
+	_stroll.target_area = near.area if near != null else Rect2()
+	if near == null:
+		_stroll.retarget(Vector2.INF, "")
+	else:
+		_stroll.retarget(near.at, near.prompt, near.reach)
 
 
 func _arrived() -> void:
-	## ✕ at the ring: what the ring stood for; the walk goes on with the ring on the exit.
-	var action: Callable = _on_arrival
-	_aim_at_exit()
-	action.call()
-	if not left_event:
-		_refresh_status()
+	## ✕ where he stands: what the place is for.
+	if near != null and near.action.is_valid():
+		near.action.call()
 
 
 func _cancelled() -> void:
-	## ○: the ring back on the exit door, and he stops what he was doing.
-	_aim_at_exit()
+	## ○: he stops what he was doing.
 	if activity == "stretch":
 		_walk_on()
 	elif activity == "sit":
 		stand_up()
-	_refresh_status()
 
 
 func _walk_on() -> void:
 	activity = "walk"
 	rig.anim_player.speed_scale = 1.0
-	_stroll.hold = false
-	_refresh_status()
+	_stroll.hold = bracket_open()
 
 
 func _wants_to_walk() -> bool:
-	return PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).length() > WALK_TILT
+	return not bracket_open() and PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).length() > WALK_TILT
 
 
 func clip_over() -> bool:
@@ -240,18 +307,21 @@ func clip_over() -> bool:
 	return not rig.anim_player.is_playing() or rig.current_position() >= clip.length - 0.05
 
 
+func on_warmup_mats() -> bool:
+	return WarmupArea.mats_rect(way).has_point(_stroll.ground_point())
+
+
 func stretch() -> void:
-	## □: loosens up where he stands, the arm and then the neck, one after the other; pressed
-	## again, the next exercise at once. LS walks on.
+	## □ on the warm-up mats: loosens up where he stands, the arm and then the neck, one after
+	## the other; pressed again, the next exercise at once. LS walks on.
 	if activity == "stretch":
 		_next_stretch()
-	elif activity == "walk":
+	elif activity == "walk" and on_warmup_mats():
 		activity = "stretch"
 		stretch_index = 0
 		_stroll.hold = true
 		rig.anim_player.speed_scale = 1.0
 		rig.play_clip(STRETCHES[stretch_index], false, BLEND_SEC)
-		_refresh_status()
 
 
 func _next_stretch() -> void:
@@ -260,35 +330,24 @@ func _next_stretch() -> void:
 
 
 func sit() -> void:
-	## △: near the free bench he walks the last steps to it and sits; from farther away the
-	## ring marks the bench (✕ there sits). Seated, he gets up.
+	## △ by the free bench: he walks the last steps to it and sits. Seated, he gets up.
 	if activity == "sit":
 		stand_up()
-	elif activity in ["walk", "stretch"]:
-		if near_seat():
-			_go_sit()
-		else:
-			_walk_on()
-			var mark: Vector3 = _spots["chair_mark"]
-			_aim(Vector2(mark.x, mark.z), SIT_PROMPT, _go_sit)
-	_refresh_status()
+	elif activity == "walk" and near_seat():
+		activity = "to_seat"
+		_stroll.hold = true
 
 
 func near_seat() -> bool:
-	var seat: Vector3 = _spots["chair"]
+	var seat: Vector3 = _places["chair"]
 	return _stroll.ground_point().distance_to(Vector2(seat.x, seat.z)) <= SEAT_REACH_M
-
-
-func _go_sit() -> void:
-	activity = "to_seat"
-	_stroll.hold = true
 
 
 func _step_to_seat(delta: float) -> void:
 	## Walks him to where the clip sits him on the bench, then turns his back to it.
-	var seat: Vector3 = _spots["chair"]
+	var seat: Vector3 = _places["chair"]
 	var gap: Vector2 = Vector2(seat.x, seat.z) - _stroll.ground_point()
-	var facing: Vector2 = _spots["chair_facing"]
+	var facing: Vector2 = _places["chair_facing"]
 	var arrived: bool = gap.length() < 0.02
 	var wanted: float = atan2(facing.x, facing.y) if arrived else atan2(gap.x, gap.y)
 	var yaw: float = rotate_toward(rig.global_rotation.y, wanted, TURN_RAD_PER_SEC * delta)
@@ -301,7 +360,6 @@ func _step_to_seat(delta: float) -> void:
 	elif absf(angle_difference(yaw, wanted)) < 0.02:
 		activity = "sit"
 		rig.play_clip(SIT_CLIP, false, BLEND_SEC)  # sits down and stays seated
-		_refresh_status()
 
 
 func stand_up() -> void:
@@ -311,11 +369,10 @@ func stand_up() -> void:
 	activity = "stand_up"
 	rig.crossfade_to(SIT_CLIP, false, 0.0, true)
 	rig.anim_player.speed_scale = STAND_UP_SPEED
-	_refresh_status()
 
 
 func _physics_process(delta: float) -> void:
-	if bracket_open():
+	if interview != null:
 		return
 	match activity:
 		"stretch":
@@ -331,6 +388,16 @@ func _physics_process(delta: float) -> void:
 		"stand_up":
 			if clip_over():
 				_walk_on()
+	if not bracket_open():
+		_look_around()
+
+
+func _process(delta: float) -> void:
+	if not loading:
+		return
+	_loading_clock += delta
+	if _loading_clock >= LOADING_MIN_SEC and ResourceLoader.load_threaded_get_status(ARENA_SCENE) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		launch_next_bout()
 
 
 func can_continue() -> bool:
@@ -338,29 +405,8 @@ func can_continue() -> bool:
 	return session.cup != null and (not session.cup.finished() or session.absolute_pending())
 
 
-func result_line() -> String:
-	## The bout he just left, in a line (its full summary waits for the way out).
-	var summary: CareerResults.Summary = session.last_summary
-	if not summary_pending or summary == null:
-		return ""
-	var verdict: String = LocalText.message("WON BY %s" if summary.won else "LOST BY %s") % LocalText.message(summary.method.to_upper())
-	return "%s  ·  +%d SP" % [verdict, summary.skill_points]
-
-
-func _refresh_status() -> void:
-	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
-	var title: String = LocalText.message("WARM-UP AREA · %s") % event.name
-	if can_continue() and session.cup.next_opponent() != null and not session.cup.finished():
-		title += "  ·  " + LocalText.message("NEXT: %s") % LocalText.message(session.cup.round_title())
-	var extras: PackedStringArray = [title]
-	for extra: String in [result_line(), LocalText.message(_notice)]:
-		if not extra.is_empty():
-			extras.append(extra)
-	_status.text = "  ·  ".join(extras)
-
-
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventJoypadButton or not event.pressed:
+	if not event is InputEventJoypadButton or not event.pressed or interview != null:
 		return
 	get_viewport().set_input_as_handled()
 	if bracket_open():
@@ -374,8 +420,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		JOY_BUTTON_LEFT_SHOULDER:
 			if can_continue():
 				see_bracket()
-		JOY_BUTTON_RIGHT_SHOULDER:
-			walk_to_registrar()
 
 
 func bracket_open() -> bool:
@@ -384,7 +428,9 @@ func bracket_open() -> bool:
 
 func see_bracket() -> void:
 	## L1: the bracket over the arena, where ✕ starts the next bout; the Absolute begins first
-	## when it is the next thing to fight.
+	## when it is the next thing to fight. He goes on breathing, stretching or seated behind
+	## it (operator 13/12/2026: "quando eu coloco pra ver o bracket meu personagem não
+	## deveria congelar"); only LS and the place's buttons wait.
 	if bracket_open() or not can_continue():
 		return
 	if session.absolute_pending():
@@ -396,42 +442,61 @@ func see_bracket() -> void:
 	dim.color = UiTokens.SCRIM
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_bracket.add_child(dim)
-	var stack: VBoxContainer = CareerStyle.vbox(12)
-	stack.position = BRACKET_RECT.position
-	stack.size = BRACKET_RECT.size
-	_bracket.add_child(stack)
+	_bracket_stack = CareerStyle.vbox(12)
+	_bracket_stack.position = BRACKET_RECT.position
+	_bracket_stack.size = BRACKET_RECT.size
+	_bracket.add_child(_bracket_stack)
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
 	var title: String = LocalText.message("TOURNAMENT BRACKET · %s · %s") % [event.name, LocalText.division(event.division(session.profile))]
-	stack.add_child(CareerFifa.section(title, CareerStyle.BLUE, BRACKET_RECT.size.x))
-	stack.add_child(CareerBracketView.create(session.cup, BRACKET_RECT.size - Vector2(0.0, 150.0)))
+	_bracket_stack.add_child(CareerFifa.section(title, CareerStyle.BLUE, BRACKET_RECT.size.x))
+	_bracket_stack.add_child(CareerBracketView.create(session.cup, BRACKET_RECT.size - Vector2(0.0, 150.0)))
 	var rival: CareerTournament.Entrant = session.cup.next_opponent()
 	if rival != null:
 		var line: String = LocalText.message("NEXT OPPONENT · %s") % LocalText.message(session.cup.round_title())
-		stack.add_child(CareerFifa.text("%s  ·  %s  ·  %s" % [line, rival.name, rival.gym], 22, CareerStyle.TEXT, true))
-	stack.add_child(CareerFifa.pad_prompt(["✕ STEP ON THE MAT", "○ BACK"], 22))
+		_bracket_stack.add_child(CareerFifa.text("%s  ·  %s  ·  %s" % [line, rival.name, rival.gym], 22, CareerStyle.TEXT, true))
+	_bracket_stack.add_child(CareerFifa.pad_prompt(["✕ STEP ON THE MAT", "○ BACK"], 22))
 	_stroll.set_process_unhandled_input(false)
-	_stroll.set_physics_process(false)
+	_stroll.hold = true
+	_stroll.retarget(Vector2.INF, "")
+	if activity == "walk":
+		rig.play_clip(VenueStroll.IDLE_CLIP, true, 0.25)
+		rig.anim_player.speed_scale = 1.0
 
 
 func close_bracket() -> void:
-	if not bracket_open():
+	if not bracket_open() or loading:
 		return
 	_bracket.queue_free()
 	_bracket = null
 	_stroll.set_process_unhandled_input(true)
-	_stroll.set_physics_process(true)
-	_refresh_status()  # the Absolute may have begun
+	_stroll.hold = activity != "walk"
 
 
 func _bracket_input(button: JoyButton) -> void:
 	if button == JOY_BUTTON_A:
-		launch_next_bout()
+		step_on_the_mat()
 	elif button in [JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER]:
 		close_bracket()
 
 
+func step_on_the_mat() -> void:
+	## ✕ on the bracket: a spinner in place of the prompt while the next arena loads.
+	if loading or not bracket_open():
+		return
+	loading = true
+	_loading_clock = 0.0
+	_bracket_stack.get_child(_bracket_stack.get_child_count() - 1).queue_free()
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	row.add_child(UiSpinner.new(36.0))
+	row.add_child(CareerFifa.text(LocalText.label("LOADING"), 22, CareerStyle.TEXT, true))
+	_bracket_stack.add_child(row)
+	ResourceLoader.load_threaded_request(ARENA_SCENE)
+
+
 func launch_next_bout() -> GrapplingArena:
-	## ✕ on the bracket: straight into the next bout's arena, as CareerHub.launch_bout does.
+	## Straight into the next bout's arena, as CareerHub.launch_bout does.
+	loading = false
 	session.last_summary = null
 	var next: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
 	session.setup_arena(next)
@@ -444,22 +509,41 @@ func launch_next_bout() -> GrapplingArena:
 	return next
 
 
-func walk_to_registrar() -> void:
-	## R1 (IBJJF): the ring on the staff with the clipboard, where ✕ enters the Absolute.
-	if not session.absolute_signup_open():
-		return
-	if activity == "stretch":
-		_walk_on()
-	_aim(WarmupArea.registrar_mark(way), SIGN_PROMPT_FREE, _signed)
-
-
 func _signed() -> void:
 	if session.sign_absolute_at_arena():
-		_notice = "ENTERED THE ABSOLUTE"
+		_notice_label.text = LocalText.label("ENTERED THE ABSOLUTE")
+
+
+func interview_open() -> bool:
+	## A medal just won and not talked about yet, with the reporter in this arena.
+	var summary: CareerResults.Summary = session.last_summary
+	return (
+		summary_pending and summary != null and summary.placement > 0 and summary.interview_posted.is_empty()
+		and _reporter() != null
+	)
+
+
+func _reporter() -> VenueStaff:
+	return arena.find_child("PushPressReporter", true, false) as VenueStaff
+
+
+func give_interview() -> void:
+	## ✕ at the reporter: the interview there, with the camera of the walk (ArenaInterview).
+	if interview != null or not interview_open():
+		return
+	_stroll.linger()
+	interview = ArenaInterview.begin(self, session, rig, _reporter().rigs[0])
+	interview.finished.connect(_interview_over, CONNECT_ONE_SHOT)
+
+
+func _interview_over() -> void:
+	interview.queue_free()
+	interview = null
+	_walk_on()
 
 
 func leave() -> void:
-	## ✕ at the exit door: out of the event. With bouts still ahead it counts as a forfeit; the
+	## ✕ at an exit door: out of the event. With bouts still ahead it counts as a forfeit; the
 	## athlete goes on to the post-fight summary (or straight to the hub when he has seen it).
 	left_event = true
 	session.left_arena = true

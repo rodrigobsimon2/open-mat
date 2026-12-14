@@ -160,7 +160,7 @@ func _test_corner_advice() -> void:
 		clean_blue, _fighter(), StaminaPool.new(100.0)
 	)
 	_expect(
-		"I don't see any bad areas" in clean_imp, "flawless round falls back to original IA176 line"
+		"Keep the pressure on" in clean_imp and "R3" in clean_imp, "flawless round tells him to keep the pressure and finish with R3 (Amateur controls, a248b41)"
 	)
 	_test_corner_advice_portuguese(blue, red, pool)
 

@@ -24,7 +24,6 @@ const GOLD: Color = UiTokens.WARNING
 const TEXT: Color = UiTokens.INK
 const MUTED: Color = UiTokens.MUTED
 const DIM: Color = UiTokens.MUTED
-const PLATE: Color = UiTokens.ACCENT
 const MARGIN_X: float = 48.0
 const MARGIN_Y: float = 32.0
 const WIDTH: float = 1920.0
@@ -159,8 +158,8 @@ static func logo(path: String, size: Vector2) -> Control:
 	if not CareerCatalog.is_dark_logo(path):
 		return rect
 	var plate: PanelContainer = PanelContainer.new()
-	var style: StyleBoxFlat = box_style(PLATE, PLATE, 0)
-	style.set_corner_radius_all(4)
+	var style: StyleBoxFlat = box_style(UiTokens.LOGO_PLATE, UiTokens.LOGO_PLATE, 0)
+	style.set_corner_radius_all(UiTokens.LOGO_PLATE_RADIUS)
 	style.content_margin_left = 6.0
 	style.content_margin_right = 6.0
 	style.content_margin_top = 3.0

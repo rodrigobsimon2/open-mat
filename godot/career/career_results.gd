@@ -102,8 +102,12 @@ static func apply_bout(
 	if summary.event_over:
 		_close_event(state, event, cup, summary)
 	_advance_sponsor_goals(state, summary)
-	state.bout_results.push_front({"date": state.date_text(), "event": event.name, "opponent": opponent,
-		"won": won, "method": method, "placement": summary.placement, "sp": skill_points, "cash": summary.net()})
+	var logged: Dictionary = {"date": state.date_text(), "event": event.name, "org": event.org, "opponent": opponent,
+		"won": won, "method": method, "placement": summary.placement, "sp": skill_points, "cash": summary.net()}
+	if stats != null:  # what each one got done, for the record's averages (CareerRecordStats)
+		logged["actions"] = stats.tally(0)
+		logged["conceded"] = stats.tally(1)
+	state.bout_results.push_front(logged)
 	state.cash += summary.net()
 	state.hype = clampi(state.hype + summary.hype, 0, 10000)
 	summary.headline = headline(summary, event, state.athlete_label())

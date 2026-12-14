@@ -6,6 +6,11 @@ extends RefCounted
 ## plane (x, z), in arena space (the mat in play is at the origin); the walker
 ## may stand anywhere inside their union. Floor height comes from `levels`:
 ## the highest level under a point wins, ramps rise linearly along z.
+## Besides the traced areas, `floors` are the whole floor of the hall: he walks anywhere on
+## them that nothing stands on (operator 13/12/2026: "revise todas as arenas e remova
+## colisões invisíveis"; the traced lanes left most of the floor he could see shut). What
+## stands there comes from the venue's own geometry, baked by
+## tools/build_walkway_obstacles.gd into one bitmap a venue (assets/venues/walkway/).
 ## Example:
 ##   var way: VenueWalkway = VenueWalkway.for_rules(BoutRules.named("ibjjf_open"))
 ##   if way != null and way.contains(Vector2(18, 8)): print(way.floor_y(Vector2(18, 8)))
@@ -15,9 +20,20 @@ const MAT: String = "mat"
 const PODIUM: String = "podium"
 ## Headings tried to each side of a blocked step, nearest first (rad).
 const SLIDE_ANGLES: PackedFloat32Array = [0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2]
+const OBSTACLE_CELL_M: float = 0.2
+const OBSTACLE_DIR: String = "res://assets/venues/walkway/"
+const ORIGIN_META: StringName = &"origin"
+## A step higher than this is a ledge he does not climb or drop from (the Worlds deck).
+const LEDGE_M: float = 0.3
 
 ## name -> Rect2 on (x, z).
 var areas: Dictionary = {}
+## The open floor of the hall, walkable where `obstacles` is clear.
+var floors: Array[Rect2] = []
+## A bit a cell of OBSTACLE_CELL_M from `obstacle_origin`: set where something stands.
+## None baked (null): the floors stay shut.
+var obstacles: BitMap
+var obstacle_origin: Vector2 = Vector2.ZERO
 ## Furniture inside the areas (WarmupArea.footprints): not walkable.
 var blocked: Array[Rect2] = []
 ## Combat areas of the other mats (operator 09/12/2026: "to conseguindo entrar
@@ -35,8 +51,8 @@ var warmup_start: Vector2 = Vector2.ZERO
 var warmup_facing: Vector2 = Vector2(0, -1)
 ## Point in front of the podium where he waits for the ceremony.
 var podium_mark: Vector2 = Vector2.ZERO
-## Point in front of the exit door, where he leaves the event (VenueLife.EXITS).
-var exit_mark: Vector2 = Vector2.ZERO
+## Points in front of the exit doors, where he leaves the event (VenueLife.EXITS).
+var exit_marks: Array[Vector2] = []
 
 
 static func for_rules(rules: BoutRules) -> VenueWalkway:
@@ -54,8 +70,36 @@ static func for_rules(rules: BoutRules) -> VenueWalkway:
 	if way != null:
 		way.blocked.append_array(WarmupArea.footprints(way))
 		way.blocked.append_array(VenueLife.footprints(rules))
-		way.exit_mark = VenueLife.exit_mark(rules)
+		way.exit_marks = VenueLife.exit_marks(rules)
+		if rules.venue == BoutRules.VENUE_IBJJF_MAT:
+			way.blocked.append_array(WarmupArea.registrar_footprints(way))
+		way.load_obstacles(obstacle_path(rules))
 	return way
+
+
+static func obstacle_path(rules: BoutRules) -> String:
+	## The baked obstacle bitmap of a ruleset's venue (one for each mat in play at the Worlds).
+	## Example: obstacle_path(BoutRules.named("ibjjf_open")) -> ".../ibjjf_mat.res"
+	var mat: String = "_%d" % rules.mat_label.right(2).to_int() if rules.venue == BoutRules.VENUE_ADCC_WORLDS else ""
+	return OBSTACLE_DIR + rules.venue + mat + ".res"
+
+
+func load_obstacles(path: String) -> void:
+	if not ResourceLoader.exists(path):
+		return
+	obstacles = load(path) as BitMap
+	obstacle_origin = obstacles.get_meta(ORIGIN_META, Vector2.ZERO)
+
+
+func obstructed(point: Vector2) -> bool:
+	## Something stands on that floor point (or nothing was baked for it).
+	if obstacles == null:
+		return true
+	var cell: Vector2i = Vector2i(((point - obstacle_origin) / OBSTACLE_CELL_M).floor())
+	var size: Vector2i = obstacles.get_size()
+	if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+		return true
+	return obstacles.get_bitv(cell)
 
 
 func add_area(label: String, from: Vector2, to: Vector2) -> void:
@@ -80,12 +124,32 @@ func block_mats(centers: Array[Vector2], half: float) -> void:
 
 
 func contains(point: Vector2) -> bool:
+	## He may stand there: a traced area, or open floor with nothing on it.
+	if in_areas(point):
+		return true
+	if _shut(point) or obstructed(point):
+		return false
+	for rect: Rect2 in floors:
+		if rect.has_point(point):
+			return true
+	return false
+
+
+func _shut(point: Vector2) -> bool:
+	## Inside another mat's combat area or a footprint.
 	for rect: Rect2 in fight_areas:
 		if rect.has_point(point) and (not octagons or BowlGeometry.apothem_distance(point - rect.get_center()) < rect.size.x * 0.5):
-			return false
+			return true
 	for rect: Rect2 in blocked:
 		if rect.has_point(point):
-			return false
+			return true
+	return false
+
+
+func in_areas(point: Vector2) -> bool:
+	## Inside the traced areas only (where the venue's own furniture is placed from).
+	if _shut(point):
+		return false
 	for rect: Rect2 in areas.values():
 		if rect.has_point(point):
 			return true
@@ -111,17 +175,22 @@ func step(from: Vector2, wanted: Vector2) -> Vector2:
 	## pushed, else he stays. He slides along straight edges and round the slanted
 	## ones (the octagons) and corners (operator 13/12/2026: "muitos pontos de
 	## colisão invisíveis", "a navegação não está fluida").
-	if contains(wanted):
+	if _open(from, wanted):
 		return wanted
 	for along: Vector2 in [Vector2(wanted.x, from.y), Vector2(from.x, wanted.y)]:
-		if along != from and contains(along):
+		if along != from and _open(from, along):
 			return along  # exact along the straight walls
 	var move: Vector2 = wanted - from
 	for angle: float in SLIDE_ANGLES:
 		var aside: Vector2 = from + move.rotated(angle) * cos(angle)
-		if contains(aside):
+		if _open(from, aside):
 			return aside
 	return from
+
+
+func _open(from: Vector2, to: Vector2) -> bool:
+	## He may step there: floor, and no ledge between the two points.
+	return contains(to) and absf(floor_y(to) - floor_y(from)) <= LEDGE_M
 
 
 func area_center(label: String) -> Vector2:

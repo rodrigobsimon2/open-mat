@@ -75,13 +75,14 @@ const PROPS: Dictionary = {
 }
 
 ## Where the athlete leaves the event (operator 14/12/2026: "a interação para sair do
-## evento é só lá"): [mark x, mark z, portal x, portal z, portal yaw in degrees]. The
-## IBJJF and the ADCC hall have their own doors (no portal row); the others get one.
+## evento é só lá"), one way out at each end of the arena (operator 13/12/2026: "deve ter
+## um exit ali também, nas duas pontas de cada arena"): rows of [mark x, mark z, portal x,
+## portal z, portal yaw in degrees]. A row with the mark only is a door the hall already has.
 const EXITS: Dictionary = {
-	BoutRules.VENUE_IBJJF_MAT: [28.6, 7.5],
-	BoutRules.VENUE_ADCC_MAT: [-10.0, 39.6],
-	BoutRules.VENUE_UFC_OPENS: [23.5, -21.3, 23.5, -23.6, 0],
-	BoutRules.VENUE_ADCC_WORLDS: [13.0, -30.0, 14.6, -30.0, -90],
+	BoutRules.VENUE_IBJJF_MAT: [[28.6, 7.5], [-15.4, 8.3, -15.4, 9.7, 180]],
+	BoutRules.VENUE_ADCC_MAT: [[-10.0, 39.6], [18.2, -27.6, 20.5, -27.6, -90]],
+	BoutRules.VENUE_UFC_OPENS: [[23.5, -21.3, 23.5, -23.6, 0], [-25.0, -19.0, -27.3, -19.0, 90]],
+	BoutRules.VENUE_ADCC_WORLDS: [[13.0, -30.0, 14.6, -30.0, -90], [0.0, 20.4, 0.0, 22.5, 180]],
 }
 
 
@@ -99,27 +100,34 @@ static func build(venue: Node3D, rules: BoutRules, way: VenueWalkway) -> Node3D:
 	for row: Array in PEOPLE.get(rules.venue, []):
 		var at: Vector2 = Vector2(row[1], row[2]) + shift
 		staff.post(row[0], Vector3(at.x, way.floor_y(at), at.y), Vector2(row[3], row[4]).normalized(), row[6], row[5])
-	_exit_portal(venue, rules, way)
+	_exit_portals(venue, rules, way)
 	return root
 
 
-static func exit_mark(rules: BoutRules) -> Vector2:
-	## Floor point in front of the venue's exit door. Example: way.exit_mark = VenueLife.exit_mark(rules)
-	var row: Array = EXITS[rules.venue]
-	return Vector2(row[0], row[1]) + offset(rules)
+static func exit_marks(rules: BoutRules) -> Array[Vector2]:
+	## Floor points in front of the venue's exit doors. Example: way.exit_marks = VenueLife.exit_marks(rules)
+	var marks: Array[Vector2] = []
+	for row: Array in EXITS[rules.venue]:
+		marks.append(Vector2(row[0], row[1]) + offset(rules))
+	return marks
 
 
-static func _exit_portal(venue: Node3D, rules: BoutRules, way: VenueWalkway) -> void:
+static func _exit_portals(venue: Node3D, rules: BoutRules, way: VenueWalkway) -> void:
+	for row: Array in EXITS[rules.venue]:
+		if row.size() >= 5:
+			_exit_portal(venue, rules, way, row)
+
+
+static func _exit_portal(venue: Node3D, rules: BoutRules, way: VenueWalkway, row: Array) -> void:
 	## A lit door frame against the stand, where the hall has no door of its own.
-	var row: Array = EXITS[rules.venue]
-	if row.size() < 5:
-		return
 	var at: Vector2 = Vector2(row[2], row[3]) + offset(rules)
 	var portal: Node3D = Node3D.new()
 	portal.name = "ExitPortal"
-	portal.transform = VenueProps.spot(Vector3(at.x, way.floor_y(exit_mark(rules)), at.y), deg_to_rad(row[4]))
-	venue.add_child(portal)
-	IbjjfPavilion.box(portal, "Frame", Vector3(0, 1.65, 0), Vector3(3.1, 3.3, 0.9), IbjjfPavilion.material(Color("#15161a"), 0.8))
+	var mark: Vector2 = Vector2(row[0], row[1]) + offset(rules)
+	portal.transform = VenueProps.spot(Vector3(at.x, way.floor_y(mark), at.y), deg_to_rad(row[4]))
+	venue.add_child(portal, true)
+	# The frame goes 1 m into the ground: the one past the end of the Worlds deck stands on the arena floor.
+	IbjjfPavilion.box(portal, "Frame", Vector3(0, 1.15, 0), Vector3(3.1, 4.3, 0.9), IbjjfPavilion.material(Color("#15161a"), 0.8))
 	VenueProps.put(portal, "exit-door", Vector3(0, 0, 0.42), 0.0, Vector3(1.3, 1.0, 1.0))
 	# Above the door model's own sign: the two overlapped into an unreadable one.
 	AdccHallProps.venue_label(portal, "EXIT", Vector3(0, 2.97, 0.52), 0.35, Color(0.5, 1.6, 0.7))

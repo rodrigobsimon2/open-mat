@@ -282,11 +282,8 @@ static func enabled_only(orgs: PackedStringArray) -> PackedStringArray:
 
 
 static func interview_question(summary: CareerResults.Summary, event_name: String) -> String:
-	if summary.method == "submission" and summary.won:
-		return LocalText.message("That finish at %s was nasty. Who do you want next?") % event_name
-	if summary.won:
-		return LocalText.message("Tough one at %s. How did you break him down?") % event_name
-	return LocalText.message("Not your day at %s. What happened out there?") % event_name
+	## The question the summary asks when he did not talk at the reporter (CareerInterviewScript).
+	return CareerInterviewScript.opening(summary, event_name)
 
 
 static func answer_interview(state: CareerState, summary: CareerResults.Summary, humble: bool) -> String:

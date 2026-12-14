@@ -4,7 +4,14 @@ extends RefCounted
 ## 09/12/2026: "uma linguagem e padrão só"). None is a real person.
 ## Example: HumanAssembler.dress(rig, HumanStaff.named("ibjjf-2"))
 
-const IBJJF_OFFICIALS: PackedStringArray = ["ibjjf", "ibjjf-2", "ibjjf-3"]
+## Who may referee each event, drawn per bout: men and women, black women among them
+## (operator 13/12/2026: "faça juízas mulheres e mulheres pretas também").
+const IBJJF_OFFICIALS: PackedStringArray = ["ibjjf", "ibjjf-2", "ibjjf-3", "ibjjf-4", "ibjjf-5"]
+const ADCC_OFFICIALS: PackedStringArray = ["adcc", "adcc-2"]
+const OPENS_OFFICIALS: PackedStringArray = ["ufc-bjj-2", "ufc-bjj-3"]
+const BOWL_OFFICIALS: PackedStringArray = ["ufc-bjj-1", "ufc-bjj-4"]
+## The IBJJF staff with the clipboard, in the warm-up area and by the podium (WarmupArea).
+const REGISTRARS: PackedStringArray = ["ibjjf_registrar", "ibjjf_registrar_2"]
 const COACHES: PackedStringArray = ["coach_1", "coach_2", "coach_3", "coach_4", "coach_5", "coach_6"]
 ## Black belts standing in the IBJJF technical area beside the seated six (IbjjfTechnicalArea).
 const STANDING_COACHES: PackedStringArray = ["coach_7", "coach_8", "coach_9", "coach_10"]
@@ -39,6 +46,26 @@ const TABLE: Dictionary = {
 	"ufc-bjj-2": {
 		"outfit": "official", "race": Vector3(0.6, 0.0, 0.4), "skin": "young_african_male",
 		"hair": "buzz", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.8, "weight": 0.5,
+	},
+	"ibjjf-4": {
+		"sex": "female", "outfit": "suit", "race": Vector3(0.1, 0.0, 0.9), "skin": "middleage_caucasian_female", "age": 0.5,
+		"hair": "bob01", "hair_color": Color(0.2, 0.13, 0.08), "muscle": 0.5, "weight": 0.5,
+	},
+	"ibjjf-5": {
+		"sex": "female", "outfit": "suit", "race": Vector3(0.9, 0.0, 0.1), "skin": "middleage_african_female", "age": 0.5,
+		"hair": "braid01", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.55, "weight": 0.5,
+	},
+	"adcc-2": {
+		"sex": "female", "outfit": "official", "race": Vector3(0.9, 0.0, 0.1), "skin": "young_african_female", "age": 0.45,
+		"hair": "afro01", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.65, "weight": 0.5,
+	},
+	"ufc-bjj-3": {
+		"sex": "female", "outfit": "official", "race": Vector3(0.2, 0.1, 0.7), "skin": "young_caucasian_female", "age": 0.45,
+		"hair": "ponytail01", "hair_color": Color(0.1, 0.07, 0.05), "muscle": 0.6, "weight": 0.45,
+	},
+	"ufc-bjj-4": {
+		"sex": "female", "outfit": "official", "race": Vector3(0.9, 0.0, 0.1), "skin": "young_african_female", "age": 0.45,
+		"hair": "bob02", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.6, "weight": 0.5,
 	},
 	"athlete_1": {
 		"race": Vector3(0.0, 0.0, 1.0), "skin": "young_caucasian_male", "hair": "short02", "muscle": 0.85, "weight": 0.4,
@@ -85,8 +112,12 @@ const TABLE: Dictionary = {
 		"hair": "", "muscle": 0.4, "weight": 0.7,
 	},
 	"ibjjf_registrar": {
-		"outfit": "suit", "race": Vector3(0.0, 0.2, 0.8), "skin": "middleage_asian_male", "age": 0.5,
-		"hair": "short04", "hair_color": Color(0.05, 0.04, 0.04), "muscle": 0.45, "weight": 0.5,
+		"sex": "female", "outfit": "suit", "race": Vector3(0.0, 0.8, 0.2), "skin": "middleage_asian_female", "age": 0.45,
+		"hair": "bob02", "hair_color": Color(0.05, 0.04, 0.04), "muscle": 0.45, "weight": 0.5,
+	},
+	"ibjjf_registrar_2": {
+		"sex": "female", "outfit": "suit", "race": Vector3(0.9, 0.0, 0.1), "skin": "middleage_african_female", "age": 0.45,
+		"hair": "ponytail01", "hair_color": Color(0.04, 0.035, 0.03), "muscle": 0.45, "weight": 0.5,
 	},
 	"belt_presenter": {
 		"outfit": "suit", "race": Vector3(0.1, 0.0, 0.9), "skin": "middleage_caucasian_male", "age": 0.6,
@@ -157,16 +188,17 @@ static func named(id: String) -> HumanAppearance:
 
 
 static func official(rules: BoutRules, draw: int) -> String:
-	## Who referees the event; the IBJJF suit has three officials, drawn per
-	## bout (operator 09/12/2026: "diferentes etnias").
+	## Who referees the event, drawn per bout from its officials (operator 09/12/2026:
+	## "diferentes etnias"; 13/12/2026: women too).
 	## Example: official(BoutRules.named("adcc_open"), 0) -> "adcc"
+	var pool: PackedStringArray = BOWL_OFFICIALS
 	if rules.is_adcc():
-		return "adcc"
-	if rules.venue == BoutRules.VENUE_IBJJF_MAT:
-		return IBJJF_OFFICIALS[absi(draw) % IBJJF_OFFICIALS.size()]
-	if rules.venue == BoutRules.VENUE_UFC_OPENS:
-		return "ufc-bjj-2"
-	return "ufc-bjj-1"
+		pool = ADCC_OFFICIALS
+	elif rules.venue == BoutRules.VENUE_IBJJF_MAT:
+		pool = IBJJF_OFFICIALS
+	elif rules.venue == BoutRules.VENUE_UFC_OPENS:
+		pool = OPENS_OFFICIALS
+	return pool[absi(draw) % pool.size()]
 
 
 static func corner(index: int, blue: bool) -> HumanAppearance:

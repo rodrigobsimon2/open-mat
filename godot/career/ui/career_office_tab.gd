@@ -141,7 +141,7 @@ func _sign(offer: Dictionary) -> void:
 func _sponsors(tile: Control, rect: Rect2) -> void:
 	var width: float = rect.size.x - 48.0
 	var partners: Button = CareerFifa.option("SPONSORS & PARTNERSHIPS", CareerFifa.RED, width)
-	var results: Button = CareerFifa.option("CAREER RESULTS", CareerFifa.RED, width)
+	var results: Button = CareerFifa.option("FIGHT RECORD", CareerFifa.RED, width)
 	CareerFifa.place(tile, partners, Vector2(24, rect.size.y - 166), Vector2(width, 58))
 	CareerFifa.place(tile, results, Vector2(24, rect.size.y - 94), Vector2(width, 58))
 	partners.pressed.connect(func() -> void: hub.open_modal(CareerPartnersModal.create(hub)))

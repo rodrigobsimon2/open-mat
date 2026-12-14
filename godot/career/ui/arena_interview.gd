@@ -3,9 +3,12 @@ extends CanvasLayer
 ## The Push Press BJJ interview where it happens, beside the podium (operator 13/12/2026:
 ## "essas entrevistas pro push press nas arenas precisam ter a hud semelhante ao nba2k", with
 ## the Mixamo Talking clips): the reporter asks (Talking), the answers open around a countdown
-## dial (InterviewWheel) and the athlete answers (Talking 2). It has the two answers of the
-## career (CareerMedia.answer_interview), each with what it does written under it; when the
-## time runs out the answer pointed at is given (the humble one, if he never moved).
+## dial (InterviewWheel) and the athlete answers (Talking 2). Three questions, one after the
+## other (CareerInterviewScript; operator 13/12/2026: "aumente as frases, as perguntas, tá
+## tudo muito pobre"), each with a humble and a provoking line and what that tone does
+## written under it; when the time runs out the answer pointed at is given (the humble one,
+## if he never moved). The tone he took most is the one the career hears
+## (CareerMedia.answer_interview) once the last answer is given.
 ## Controls (DualSense only): LS or the D-pad ← → choose, ✕ answers and moves on.
 ## Example:
 ##   var talk: ArenaInterview = ArenaInterview.begin(ceremony, session, athlete, reporter)
@@ -32,6 +35,11 @@ var reporter: FighterRig
 var phase: Phase = Phase.ASK
 var humble: bool = true
 var wheel: InterviewWheel
+## The questions and both answers of each (CareerInterviewScript.rounds).
+var rounds: Array[Dictionary] = []
+var round_index: int = 0
+## How many answers were the humble one.
+var humble_answers: int = 0
 var _caption: Label
 var _prompt: RichTextLabel
 var _clock: float = 0.0
@@ -50,7 +58,8 @@ static func begin(parent: Node, career: CareerSession, athlete_rig: FighterRig, 
 
 func _ready() -> void:
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
-	_build_caption(CareerMedia.interview_question(session.last_summary, event.name if event != null else ""))
+	rounds = CareerInterviewScript.rounds(session.last_summary, event.name if event != null else "", randi())
+	_build_caption(str(rounds[0]["question"]))
 	_build_wheel()
 	_prompt = PadGlyphs.rich("", UiTokens.BODY, UiTokens.INK, UiTokens.body_font(700), HORIZONTAL_ALIGNMENT_CENTER)
 	_prompt.position = Vector2((SCREEN.x - CAPTION_WIDTH) * 0.5, 1000.0)
@@ -76,11 +85,20 @@ func _build_caption(question: String) -> void:
 func _build_wheel() -> void:
 	wheel = InterviewWheel.new()
 	wheel.options = [LocalText.label("HUMBLE / RESPECTFUL"), LocalText.label("CALLOUT / TRASH TALK")]
-	wheel.notes = ["; ".join(CareerImage.consequences(session.state, true)), "; ".join(CareerImage.consequences(session.state, false))]
+	_fill_notes()
 	wheel.position = Vector2((SCREEN.x - InterviewWheel.WHEEL_SIZE.x) * 0.5, 760.0)
 	wheel.seconds_left = ANSWER_SECONDS
 	wheel.hide()
 	add_child(wheel)
+
+
+func _fill_notes() -> void:
+	## Under each plate: the line he would say, then what that tone does.
+	var lines: Dictionary = rounds[round_index]
+	wheel.notes = [
+		"\"%s\"\n%s" % [lines["humble"], "; ".join(CareerImage.consequences(session.state, true))],
+		"\"%s\"\n%s" % [lines["callout"], "; ".join(CareerImage.consequences(session.state, false))],
+	]
 
 
 func _process(delta: float) -> void:
@@ -98,7 +116,7 @@ func _process(delta: float) -> void:
 				answer()
 		Phase.REPLY:
 			if _clock >= REPLY_SECONDS:
-				close()
+				next_question()
 
 
 func _face_each_other(delta: float) -> void:
@@ -117,6 +135,8 @@ func open_wheel() -> void:
 	_clock = 0.0
 	reporter.play_clip(LISTEN_CLIP, true, BLEND_SEC)
 	wheel.show()
+	wheel.seconds_left = ANSWER_SECONDS
+	wheel.share = 1.0
 	PadGlyphs.set_text(_prompt, "LS  CHOOSE   ✕  ANSWER")
 
 
@@ -130,17 +150,43 @@ func choose(humble_answer: bool) -> void:
 
 
 func answer() -> void:
-	## Gives the answer pointed at: it is posted, and he says it.
+	## Gives the answer pointed at: he says it. After the last one the interview is posted,
+	## in the tone he took most.
 	if phase != Phase.CHOOSE:
 		return
 	phase = Phase.REPLY
 	_clock = 0.0
-	var posted: String = CareerMedia.answer_interview(session.state, session.last_summary, humble)
-	session.last_summary.interview_posted = posted
-	session.save()
+	humble_answers += 1 if humble else 0
 	athlete.play_clip(ANSWER_CLIP, true, BLEND_SEC)
 	wheel.hide()
-	_caption.text = posted
+	_caption.text = "\"%s\"" % rounds[round_index]["humble" if humble else "callout"]
+	PadGlyphs.set_text(_prompt, "✕  CONTINUE")
+	if round_index == rounds.size() - 1:
+		_post()
+
+
+func _post() -> void:
+	var mostly_humble: bool = humble_answers * 2 > rounds.size()
+	session.last_summary.interview_posted = CareerMedia.answer_interview(session.state, session.last_summary, mostly_humble)
+	session.save()
+
+
+func next_question() -> void:
+	## After an answer: the reporter asks the next one, or the interview is over.
+	if phase != Phase.REPLY:
+		return
+	if round_index == rounds.size() - 1:
+		close()
+		return
+	round_index += 1
+	phase = Phase.ASK
+	_clock = 0.0
+	humble = true
+	wheel.selected = 0
+	_fill_notes()
+	_caption.text = "\"%s\"" % rounds[round_index]["question"]
+	reporter.play_clip(ASK_CLIP, true, BLEND_SEC)
+	athlete.play_clip(LISTEN_CLIP, true, BLEND_SEC)
 	PadGlyphs.set_text(_prompt, "✕  CONTINUE")
 
 
@@ -172,4 +218,4 @@ func _advance() -> void:
 		Phase.CHOOSE:
 			answer()
 		Phase.REPLY:
-			close()
+			next_question()

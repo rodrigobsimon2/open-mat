@@ -50,14 +50,23 @@ func _test_event_officials() -> void:
 	_expect(HumanStaff.official(BoutRules.named("adcc_open"), 0) == "adcc", "the ADCC has its official")
 	_expect(HumanStaff.official(BoutRules.named("ufc_bjj"), 0) != HumanStaff.official(BoutRules.named("ufc_bjj_opens"), 0), "the bowl and the Opens have different officials")
 	var suits: Dictionary = {}
-	for draw: int in 9:
+	for draw: int in 15:
 		suits[HumanStaff.official(BoutRules.named("ibjjf_open"), draw)] = true
-	_expect(suits.size() == 3, "three officials take turns at the IBJJF")
+	_expect(suits.size() == 5, "five officials take turns at the IBJJF")
 	var skins: Dictionary = {}
 	for id: String in HumanStaff.IBJJF_OFFICIALS:
 		_expect(HumanStaff.named(id).outfit == "suit", "%s wears the suit" % id)
 		skins[HumanStaff.named(id).skin] = true
-	_expect(skins.size() == 3, "of different ethnicities")
+	_expect(skins.size() == 5, "of different ethnicities")
+	# Operator 13/12/2026: women referee too, black women among them; the clipboard staff are women.
+	for pool: PackedStringArray in [HumanStaff.IBJJF_OFFICIALS, HumanStaff.ADCC_OFFICIALS, HumanStaff.OPENS_OFFICIALS, HumanStaff.BOWL_OFFICIALS]:
+		var women: int = 0
+		for id: String in pool:
+			women += 1 if HumanStaff.named(id).sex == "female" else 0
+		_expect(women >= 1 and women < pool.size(), "%s: men and women referee" % pool[0])
+	_expect(HumanStaff.named("ibjjf-5").sex == "female" and "african" in HumanStaff.named("ibjjf-5").skin, "a black woman referees the IBJJF")
+	for id: String in HumanStaff.REGISTRARS:
+		_expect(HumanStaff.named(id).sex == "female", "%s, with the clipboard, is a woman" % id)
 
 
 func _test_dressed(rig: FighterRig, id: String) -> void:

@@ -4615,3 +4615,204 @@ msgstr "BARBA CHEIA"
 
 msgid "LONG BEARD"
 msgstr "BARBA LONGA"
+
+msgid "LOADING"
+msgstr "CARREGANDO"
+
+msgid "Gold at %s, and you closed it with a submission. Take us through that finish."
+msgstr "Ouro em %s, e fechando com finalização. Conta pra gente como foi esse final."
+
+msgid "Nobody heard the final bell against you at %s. Was finishing the plan all along?"
+msgstr "Ninguém chegou ao fim do tempo contra você em %s. Finalizar era o plano desde o começo?"
+
+msgid "That last submission at %s came fast. When did you feel it was there?"
+msgstr "A última finalização em %s saiu rápido. Em que momento você sentiu que estava lá?"
+
+msgid "Gold at %s after a hard final. Where did you win that match?"
+msgstr "Ouro em %s depois de uma final dura. Onde você ganhou essa luta?"
+
+msgid "You stood on top of the podium at %s. What made the difference today?"
+msgstr "Você subiu no lugar mais alto do pódio em %s. O que fez a diferença hoje?"
+
+msgid "A long day at %s, and you closed it out on the scoreboard. How did you manage it?"
+msgstr "Um dia longo em %s, e você fechou no placar. Como administrou isso?"
+
+msgid "You leave %s with a medal, but not the one you came for. What was missing?"
+msgstr "Você sai de %s com medalha, mas não a que veio buscar. O que faltou?"
+
+msgid "So close at %s. What do you take from the match that got away?"
+msgstr "Foi por pouco em %s. O que você leva da luta que escapou?"
+
+msgid "A podium at %s. How do you rate your own day?"
+msgstr "Pódio em %s. Que nota você dá para o seu dia?"
+
+msgid "What did the camp for this one look like?"
+msgstr "Como foi o camp para este evento?"
+
+msgid "Who do you owe this result to?"
+msgstr "A quem você deve este resultado?"
+
+msgid "People say this division is deeper than ever. Do you agree?"
+msgstr "Dizem que esta categoria nunca esteve tão forte. Você concorda?"
+
+msgid "You looked tired between matches. How was the body holding up?"
+msgstr "Você parecia cansado entre as lutas. Como o corpo aguentou?"
+
+msgid "What is next for you?"
+msgstr "Qual é o próximo passo?"
+
+msgid "Is there a name in this division you want across the mat?"
+msgstr "Tem algum nome desta categoria que você quer do outro lado do tatame?"
+
+msgid "Any message for whoever is watching at home?"
+msgstr "Algum recado para quem está assistindo de casa?"
+
+msgid "The season is long. Where do you want to be at the end of it?"
+msgstr "A temporada é longa. Onde você quer estar no fim dela?"
+
+msgid "I just followed what we drilled. My opponent was tough, all respect to him."
+msgstr "Só fiz o que a gente treinou. Meu adversário era duro, todo o respeito a ele."
+
+msgid "I stayed patient and took what the match gave me. Nothing fancy."
+msgstr "Tive paciência e peguei o que a luta me deu. Nada de mais."
+
+msgid "It was a good fight. I am grateful I got to compete today."
+msgstr "Foi uma boa luta. Sou grato por ter competido hoje."
+
+msgid "I told everybody what would happen. Nobody in this bracket is on my level."
+msgstr "Eu avisei todo mundo o que ia acontecer. Ninguém nesta chave está no meu nível."
+
+msgid "Too easy. Find me somebody who can make me sweat."
+msgstr "Fácil demais. Arrumem alguém que me faça suar."
+
+msgid "I broke him. You all saw it, he did not want to be there anymore."
+msgstr "Eu quebrei ele. Todo mundo viu, ele não queria mais estar ali."
+
+msgid "It is all the team. My coaches and training partners did the hard part."
+msgstr "É tudo da equipe. Meus professores e parceiros de treino fizeram a parte difícil."
+
+msgid "Boring answer: I showed up every day and did the work."
+msgstr "Resposta sem graça: apareci todo dia e fiz o trabalho."
+
+msgid "My family and my gym carried me here. I only had to fight."
+msgstr "Minha família e minha academia me trouxeram até aqui. Eu só precisei lutar."
+
+msgid "I train harder than any of them, and it shows on the mat."
+msgstr "Eu treino mais duro que qualquer um deles, e isso aparece no tatame."
+
+msgid "My camp was a war. The others are playing a different sport."
+msgstr "Meu camp foi uma guerra. Os outros estão praticando outro esporte."
+
+msgid "I do not need luck. I need opponents."
+msgstr "Eu não preciso de sorte. Preciso de adversários."
+
+msgid "Back to the gym on Monday. There is a lot to fix."
+msgstr "Segunda-feira estou de volta na academia. Tem muita coisa para corrigir."
+
+msgid "Whoever they put in front of me. I just want to keep getting better."
+msgstr "Quem colocarem na minha frente. Eu só quero continuar evoluindo."
+
+msgid "Thank you to everyone who came out. See you at the next one."
+msgstr "Obrigado a todo mundo que veio. Até o próximo."
+
+msgid "Run it back with anyone, any time. Same result."
+msgstr "Revanche com qualquer um, a qualquer hora. Mesmo resultado."
+
+msgid "The top names know where to find me. Stop hiding."
+msgstr "Os grandes nomes sabem onde me encontrar. Parem de se esconder."
+
+msgid "Give me the best in the division. I will take his spot."
+msgstr "Me deem o melhor da categoria. Eu fico com o lugar dele."
+
+msgid "FIGHT RECORD"
+msgstr "HISTÓRICO DE LUTAS"
+
+msgid "WINS, LOSSES, DRAWS"
+msgstr "VITÓRIAS, DERROTAS, EMPATES"
+
+msgid "WIN RATE"
+msgstr "APROVEITAMENTO"
+
+msgid "FINISH RATE"
+msgstr "VITÓRIAS POR FINALIZAÇÃO"
+
+msgid "STREAK"
+msgstr "SEQUÊNCIA"
+
+msgid "BEST %s"
+msgstr "MELHOR %s"
+
+msgid "W%d"
+msgstr "V%d"
+
+msgid "L%d"
+msgstr "D%d"
+
+msgid "GOLD, SILVER, BRONZE"
+msgstr "OURO, PRATA, BRONZE"
+
+msgid "PURSES"
+msgstr "BOLSAS"
+
+msgid "LAST %d BOUTS"
+msgstr "ÚLTIMAS %d LUTAS"
+
+msgid "OLDEST FIRST"
+msgstr "DA MAIS ANTIGA"
+
+msgid "HOW THE WINS CAME"
+msgstr "COMO VIERAM AS VITÓRIAS"
+
+msgid "HOW THE LOSSES CAME"
+msgstr "COMO VIERAM AS DERROTAS"
+
+msgid "NONE YET"
+msgstr "NENHUMA AINDA"
+
+msgid "BY ORGANISATION"
+msgstr "POR ORGANIZAÇÃO"
+
+msgid "A BOUT, OVER %d MEASURED"
+msgstr "POR LUTA, EM %d MEDIDAS"
+
+msgid "YOU"
+msgstr "VOCÊ"
+
+msgid "RIVAL"
+msgstr "RIVAL"
+
+msgid "PASSES"
+msgstr "PASSAGENS"
+
+msgid "SWEEPS"
+msgstr "RASPAGENS"
+
+msgid "BACK TAKES"
+msgstr "PEGADAS DE COSTAS"
+
+msgid "SUBMISSIONS TRIED"
+msgstr "FINALIZAÇÕES TENTADAS"
+
+msgid "Counted from your next official bout."
+msgstr "Contado a partir da sua próxima luta oficial."
+
+msgid "DATE"
+msgstr "DATA"
+
+msgid "OPPONENT"
+msgstr "ADVERSÁRIO"
+
+msgid "RESULT"
+msgstr "RESULTADO"
+
+msgid "METHOD"
+msgstr "COMO"
+
+msgid "PLACE"
+msgstr "LUGAR"
+
+msgid "SP"
+msgstr "SP"
+
+msgid "PURSE"
+msgstr "BOLSA"

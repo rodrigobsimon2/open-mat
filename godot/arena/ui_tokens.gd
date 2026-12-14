@@ -21,6 +21,10 @@ const MUTED: Color = Color("#8ea3aa")
 ## The scorecard: focus, selection and the primary action (ACCENT_INK 12.2:1).
 const ACCENT: Color = Color("#f1e7cd")
 const ACCENT_INK: Color = Color("#1a292e")
+## The round plate behind a dark logo: white, as the marks are drawn for (operator 13/12/2026:
+## the YouTube grey on cream; "branco ou envolto numa div round branca, não creme").
+const LOGO_PLATE: Color = Color("#ffffff")
+const LOGO_PLATE_RADIUS: int = 12
 const ACCENT_MUTED: Color = Color("#5b6a6c")
 const CORNER_RED: Color = Color("#ff766d")
 const CORNER_BLUE: Color = Color("#7ccaef")

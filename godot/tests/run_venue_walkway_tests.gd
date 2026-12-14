@@ -23,6 +23,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_step_slides_along_edges()
+	_test_open_floor()
 	_test_bowl_has_no_walkway()
 	_test_mixamo_idle_stands_like_the_fighters()
 	for id: String in RULESETS:
@@ -106,6 +107,28 @@ func _bone_pose(skeleton: Skeleton3D, name: String) -> Transform3D:
 	return pose
 
 
+func _test_open_floor() -> void:
+	## Operator 14/12/2026: "remova colisões invisíveis". Floor with nothing on it is
+	## walkable outside the traced lanes; a baked obstacle, a fight area and a ledge are not.
+	var way: VenueWalkway = VenueWalkway.new()
+	way.add_area("lane", Vector2(-1, -1), Vector2(1, 1))
+	_expect(not way.contains(Vector2(3, 0)), "with no open floor only the traced lane is walkable")
+	way.floors.append(Rect2(-5, -5, 10, 10))
+	_expect(way.obstructed(Vector2(3, 0)) and not way.contains(Vector2(3, 0)), "a floor with no baked map stays shut")
+	way.obstacles = BitMap.new()
+	way.obstacles.create(Vector2i(50, 50))
+	way.obstacle_origin = Vector2(-5, -5)
+	way.obstacles.set_bitv(Vector2i(40, 25), true)  # the cell at x 3.0..3.2, z 0.0..0.2
+	_expect(way.contains(Vector2(2.5, 0.1)) and not way.in_areas(Vector2(2.5, 0.1)), "open floor outside the lanes is walkable")
+	_expect(way.obstructed(Vector2(3.1, 0.1)) and not way.contains(Vector2(3.1, 0.1)), "a baked obstacle is not")
+	_expect(way.obstructed(Vector2(6, 0)) and not way.contains(Vector2(6, 0)), "nor a point outside the baked map")
+	way.fight_areas.append(Rect2(-4, -4, 2, 2))
+	_expect(not way.contains(Vector2(-3, -3)), "another mat's combat area stays shut on open floor")
+	way.add_level(Vector2(-5, 2), Vector2(5, 5), 0.5)
+	_expect(way.step(Vector2(0, 1.9), Vector2(0, 2.1)).y < 2.0, "a ledge higher than %.1f m stops the walker" % VenueWalkway.LEDGE_M)
+	_expect(VenueWalkway.obstacle_path(BoutRules.named("ibjjf_open")).ends_with("walkway/ibjjf_mat.res"), "each venue has its baked map")
+
+
 func _test_bowl_has_no_walkway() -> void:
 	_expect(VenueWalkway.for_rules(BoutRules.named("ufc_bjj")) == null, "the UFC BJJ bowl is not walkable (operator 09/12/2026)")
 
@@ -125,11 +148,21 @@ func _test_venue(id: String) -> void:
 		var hits: PackedStringArray = _intrusions(venue, way, way.areas[label] as Rect2)
 		_expect(hits.is_empty(), "%s area %s is clear: %s" % [id, label, hits])
 	_check_life(id, venue, rules, way)
+	_expect(way.obstacles != null and not way.floors.is_empty(), "%s has an open floor and its baked obstacles (tools/build_walkway_obstacles.gd)" % id)
 	_expect(way.contains(way.warmup_start), "%s walk-in starts inside the warm-up area" % id)
 	var reach: Dictionary = _reachable(way, way.warmup_start)
 	_expect(reach.has(_cell(Vector2.ZERO)), "%s warm-up reaches the mat in play" % id)
+	var open: int = 0
+	for cell: Vector2i in reach:
+		open += 0 if way.in_areas(Vector2(cell) * CELL_M) else 1
+	_expect(open * CELL_M * CELL_M > 100.0, "%s he walks the floor beyond the traced lanes (%.0f m2; operator 14/12/2026)" % [id, open * CELL_M * CELL_M])
 	_expect(reach.has(_cell(way.podium_mark)), "%s warm-up reaches the podium front %s" % [id, way.podium_mark])
-	_expect(way.contains(way.exit_mark) and reach.has(_cell(way.exit_mark)), "%s the athlete can walk to the exit door %s (operator 14/12/2026)" % [id, way.exit_mark])
+	_expect(way.exit_marks.size() == 2, "%s has a way out at each end (operator 13/12/2026): %s" % [id, way.exit_marks])
+	for door: Vector2 in way.exit_marks:
+		_expect(way.contains(door) and reach.has(_cell(door)), "%s the athlete can walk to the exit door %s (operator 14/12/2026)" % [id, door])
+	if way.exit_marks.size() == 2:
+		var apart: float = way.exit_marks[0].distance_to(way.exit_marks[1])
+		_expect(apart > 20.0, "%s the two doors are at opposite ends (%.1f m apart)" % [id, apart])
 	_expect(_podium_mark_faces_podium(venue, way), "%s podium mark stands in front of the podium" % id)
 	_expect(not way.fight_areas.is_empty() and _onto_other_mats(way, reach) == 0, "%s the walk never enters another mat's combat area (operator 09/12/2026)" % id)
 	holder.queue_free()
