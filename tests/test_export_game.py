@@ -1,0 +1,188 @@
+import configparser
+import hashlib
+import os
+import re
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "tools/export_game.sh"
+FUNCTIONS = SCRIPT.read_text().removesuffix('main "$@"\n')
+SETTINGS = "[application]\nconfig/name=\"Open Mat\"\n\n[rendering]\nrenderer/rendering_method=\"forward_plus\"\n"
+
+
+class ExportGameTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.cache = self.root / "cache"
+        self.cache.mkdir()
+        self.templates = self.root / "templates"
+        self.env = dict(os.environ, PATH=f"{self.bin}:/usr/bin:/bin", HOME=str(self.root))
+
+    def run_sh(self, call, before=""):
+        return subprocess.run(
+            ["/bin/sh", "-c", FUNCTIONS + f'\nCACHE="{self.cache}"; TEMPLATE_DIR="{self.templates}"\n' + before + call,
+             "sh", str(self.root)],
+            env=self.env, capture_output=True, text=True,
+        )
+
+    def command(self, name, script):
+        path = self.bin / name
+        path.write_text("#!/bin/sh\n" + script)
+        path.chmod(0o755)
+
+    def test_etc2_astc_switch_is_added_once_under_rendering(self):
+        settings = self.root / "project.godot"
+        settings.write_text(SETTINGS)
+        for _ in range(2):
+            result = self.run_sh('enable_etc2_astc "$1"')
+            self.assertEqual(result.returncode, 0, result.stderr)
+        text = settings.read_text()
+        self.assertEqual(text.count("textures/vram_compression/import_etc2_astc=true"), 1)
+        self.assertIn("[rendering]\ntextures/vram_compression/import_etc2_astc=true\n", text)
+
+    def test_project_without_rendering_section_is_refused(self):
+        (self.root / "project.godot").write_text("[application]\n")
+        result = self.run_sh('enable_etc2_astc "$1"')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no [rendering] section", result.stderr)
+
+    def test_server_file_matches_setup_mac(self):
+        result = self.run_sh('write_server "$1" https://a.example')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "account_server.cfg").read_text(), '[account]\nserver="https://a.example"\n')
+        self.assertEqual(self.run_sh('write_server "$1" ""').returncode, 0)
+        self.assertFalse((self.root / "account_server.cfg").exists())
+
+    def test_plain_http_server_is_refused(self):
+        result = self.run_sh('write_server "$1" http://a.example')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("https://", result.stderr)
+
+    def fake_templates(self):
+        tpz = self.cache / "Godot_v4.7.2-stable_export_templates.tpz"
+        with zipfile.ZipFile(tpz, "w") as archive:
+            for name in ["macos.zip", "windows_release_x86_64.exe", "version.txt", "linux_release.x86_64"]:
+                archive.writestr("templates/" + name, name)
+        return hashlib.sha512(tpz.read_bytes()).hexdigest()
+
+    def test_only_the_used_templates_are_extracted(self):
+        digest = self.fake_templates()
+        self.command("curl", "exit 9")
+        result = self.run_sh("install_templates", f'TEMPLATES_SHA512="{digest}"\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sorted(p.name for p in self.templates.iterdir()),
+                         ["macos.zip", "version.txt", "windows_release_x86_64.exe"])
+
+    def test_templates_with_another_digest_are_deleted(self):
+        self.fake_templates()
+        self.command("curl", "exit 9")
+        result = self.run_sh("install_templates", 'TEMPLATES_SHA512="0"\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("SHA-512 mismatch", result.stderr)
+        self.assertFalse((self.cache / "Godot_v4.7.2-stable_export_templates.tpz").exists())
+
+    def test_pinned_godot_is_used_without_download(self):
+        self.command("curl", "exit 9")
+        self.command("old_godot", "echo 4.6.1.stable.official")
+        self.command("godot", "echo 4.7.2.stable.official.ed1daf0bf")
+        result = self.run_sh("find_godot", f'GODOT="{self.bin}/old_godot"\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), str(self.bin / "godot"))
+
+    def smoke(self, output):
+        self.command("fake_godot", f"cat <<'EOF'\n{output}\nEOF\n")
+        pck = self.root / "build/windows/OpenMat.pck"
+        pck.parent.mkdir(parents=True)
+        pck.write_bytes(b"pack")
+        return self.run_sh(f'smoke_test "{self.bin}/fake_godot" "{pck}"')
+
+    def test_smoke_test_accepts_the_missing_linux_debug_drawer(self):
+        result = self.smoke("ERROR: GDExtension dynamic library not found: 'res://addons/debug_drawer/debug_drawer.gdextension'.\n"
+                            "ERROR: Can't open dynamic library, file not found: 'addons/debug_drawer/./bin/linux/libDebug-Drawer.so'.")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / "build/smoke").exists())
+
+    def test_smoke_test_fails_on_a_script_error(self):
+        result = self.smoke("SCRIPT ERROR: Parse Error: Identifier \"CareerIcons\" not declared.")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("CareerIcons", result.stderr)
+        self.assertIn("reported errors", result.stderr)
+
+    def test_small_tmp_is_refused_before_exporting(self):
+        result = self.run_sh('check_temp_space "$1/bin/godot"', "TEMP_NEEDED_KB=999999999999\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("/tmp has", result.stderr)
+
+    def test_self_contained_editor_skips_the_tmp_check(self):
+        (self.bin / "._sc_").write_bytes(b"")
+        result = self.run_sh('check_temp_space "$1/bin/godot"', "TEMP_NEEDED_KB=999999999999\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_version_comes_from_project_godot(self):
+        (self.root / "project.godot").write_text('[application]\nconfig/name="Open Mat"\nconfig/version="0.4.12"\n')
+        result = self.run_sh('project_version "$1"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "0.4.12")
+
+    def test_version_that_is_not_three_numbers_is_refused(self):
+        for version in ["", "1.0", "1.0.0-beta", "v1.0.0"]:
+            (self.root / "project.godot").write_text(f'[application]\nconfig/version="{version}"\n')
+            result = self.run_sh('project_version "$1"')
+            self.assertNotEqual(result.returncode, 0, version)
+            self.assertIn("three numbers", result.stderr)
+
+    def test_build_number_reaches_project_godot_once(self):
+        (self.root / "export_presets.cfg").write_text((ROOT / "godot/export_presets.cfg").read_text())
+        settings = self.root / "project.godot"
+        settings.write_text('[application]\nconfig/version="0.4.12"\n')
+        for build in ["41", "42"]:
+            result = self.run_sh(f'stamp_version "$1" 0.4.12 {build}')
+            self.assertEqual(result.returncode, 0, result.stderr)
+        parsed = configparser.ConfigParser(interpolation=None)
+        parsed.read_string(settings.read_text())
+        self.assertEqual(parsed["open_mat"]["build"], "42")
+        self.assertEqual(settings.read_text().count("[open_mat]"), 1)
+
+    def test_version_and_build_reach_both_presets(self):
+        presets = self.root / "export_presets.cfg"
+        presets.write_text((ROOT / "godot/export_presets.cfg").read_text())
+        (self.root / "project.godot").write_text('[application]\nconfig/version="0.4.12"\n')
+        result = self.run_sh('stamp_version "$1" 0.4.12 42')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        text = presets.read_text()
+        for line in ['application/short_version="0.4.12"', 'application/version="42"',
+                     'application/file_version="0.4.12.42"', 'application/product_version="0.4.12.42"']:
+            self.assertIn(line, text)
+        self.assertNotEqual(self.run_sh('stamp_version "$1" 0.4.12 abc').returncode, 0)
+
+    def test_site_shows_the_project_version(self):
+        settings = (ROOT / "godot/project.godot").read_text()
+        version = settings.split('config/version="', 1)[1].split('"', 1)[0]
+        page = (ROOT / "site/index.html").read_text()
+        self.assertIn(f"Versão {version}", page)
+        self.assertEqual(set(re.findall(r"\b\d+\.\d+\.\d+\b", page)), {version})
+
+    def test_presets_are_the_ones_the_script_exports(self):
+        presets = configparser.ConfigParser(comment_prefixes=(";",), interpolation=None)
+        presets.read(ROOT / "godot/export_presets.cfg")
+        names = {presets[s]["name"].strip('"'): presets[s] for s in presets.sections() if s.count(".") == 1}
+        self.assertEqual(sorted(names), ["Windows Desktop", "macOS"])
+        for name, preset in names.items():
+            self.assertIn(f'"{name}"', SCRIPT.read_text())
+            self.assertIn("account_server.cfg", preset["include_filter"])
+            self.assertIn("*.svg", preset["include_filter"])
+        self.assertEqual(presets["preset.0.options"]["binary_format/architecture"], '"universal"')
+        self.assertEqual(presets["preset.1.options"]["binary_format/embed_pck"], "false")
+
+
+if __name__ == "__main__":
+    unittest.main()

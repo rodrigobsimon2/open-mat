@@ -1,0 +1,101 @@
+# Builds the game for macOS (Apple Silicon) and Windows with the published Face
+# Scan address built in, and publishes both as a release of this repository
+# (operator, 14/12/2026). The work is in tools/export_game.sh.
+#
+# Version: config/version in godot/project.godot; build number: the run number.
+# Run by hand (Actions -> Release -> Run workflow, or `gh workflow run release.yml`):
+# replaces the release "latest". Pushing the tag v<version> makes a permanent release.
+# Download: gh release download latest -R rodrigobsimon2/open-mat -p 'OpenMat-macos.zip'
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  OPENMAT_SERVER: https://openmat-web-production.up.railway.app
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      # Only the game and the script: the rest of the repository (analysis/,
+      # inputs/) is not needed for a build.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /godot/
+            /tools/export_game.sh
+          sparse-checkout-cone-mode: false
+          filter: blob:none
+
+      - name: Godot version
+        id: godot
+        run: echo "version=$(cut -d. -f1-3 godot/ENGINE_VERSION)" >> "$GITHUB_OUTPUT"
+
+      # The editor and the two templates the presets use (~250 MB), downloaded once.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/open-mat-export/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ steps.godot.outputs.version }}-export-v1
+
+      # Imported assets of the last build: only changed files are imported again.
+      - uses: actions/cache@v4
+        with:
+          path: godot/.godot
+          key: import-${{ steps.godot.outputs.version }}-${{ github.sha }}
+          restore-keys: import-${{ steps.godot.outputs.version }}-
+
+      # A tag names the version it publishes: v0.2.0 needs config/version="0.2.0".
+      - name: Check the tag against the game version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^config\/version="\(.*\)"$/\1/p' godot/project.godot)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match config/version=\"$version\" in godot/project.godot; expected v$version."
+            exit 1
+          fi
+
+      - name: Export macOS and Windows
+        env:
+          OPEN_MAT_BUILD: ${{ github.run_number }}
+        run: tools/export_game.sh godot "$RUNNER_TEMP/build" "$OPENMAT_SERVER"
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: export-logs
+          path: ${{ runner.temp }}/build/*.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(cat "$RUNNER_TEMP/build/VERSION")
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            tag="$GITHUB_REF_NAME"
+            set -- --title "Open Mat $version (build $GITHUB_RUN_NUMBER)"
+          else
+            tag="latest"
+            gh release delete latest --cleanup-tag --yes 2>/dev/null || true
+            set -- --title "Open Mat $version (build $GITHUB_RUN_NUMBER, $(date -u +%d/%m/%Y))" --prerelease
+          fi
+          gh release create "$tag" "$RUNNER_TEMP/build/OpenMat-macos.zip" "$RUNNER_TEMP/build/OpenMat-windows.zip" \
+            --target "$GITHUB_SHA" "$@" --notes "Versão ${version}, build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}. Face Scan: ${OPENMAT_SERVER}. Projeto pessoal, educacional e sem fins lucrativos.
+          macOS (Apple Silicon): abra OpenMat-macos.zip e rode Open Mat.app. A assinatura é ad-hoc, sem notarização: baixado pelo navegador, o macOS bloqueia na primeira vez (Ajustes do Sistema -> Privacidade e Segurança -> Abrir Mesmo Assim). Baixado pelo gh, abre direto.
+          Windows: extraia OpenMat-windows.zip e rode OpenMat.exe (o .pck fica na mesma pasta)."

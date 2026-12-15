@@ -1,5 +1,34 @@
 [
  {
+  "shape": "workbench",
+  "theme": "custom: mesa de arbitragem (DESIGN.md)",
+  "axes": {
+   "tone": "restrained",
+   "genre": "playful"
+  },
+  "hero": "counter: game name beside the download desk",
+  "nav": "edge-aligned, wordmark and a plain link",
+  "footer": "non-profit statement over the legal line",
+  "imagery": "none, type and facts (operator: no captures)",
+  "photos": [],
+  "entry": "site/index.html",
+  "fingerprint": "desk-rows-cream-primary",
+  "sections": [
+   "hero",
+   "como abrir",
+   "versao",
+   "footer"
+  ],
+  "signature": "download desk: both platforms, their files, the access note",
+  "waived": [
+   "23",
+   "77"
+  ],
+  "prompt": "pagina de download do executavel (macOS e Windows) para GitHub Pages, sem fins lucrativos",
+  "date": "2026-12-14",
+  "mode": "build"
+ },
+ {
   "shape": "app-screens",
   "theme": "custom: mesa de arbitragem",
   "axes": {

@@ -215,12 +215,22 @@ func _test_title_presentation() -> void:
 		"controller confirm opens NBA 2K-style main menu over cover art"
 	)
 	_expect(title.buttons.size() == 5 and title.buttons[TitlePresentation.MENU_LEARN].text == "LEARN TO PLAY", "practice available from main menu")
+	var version: Label = title.main_menu_layer.get_node("VersionLabel") as Label
+	var number: String = str(ProjectSettings.get_setting("application/config/version"))
+	_expect(
+		RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$").search(number) != null and version.text == "VERSION " + number,
+		"main menu shows the project version (%s)" % version.text
+	)
+	ProjectSettings.set_setting(TitlePresentation.BUILD_SETTING, 12)
+	_expect(TitlePresentation.version_text() == "VERSION %s, BUILD 12" % number, "an exported build shows its build number")
+	ProjectSettings.set_setting(TitlePresentation.BUILD_SETTING, null)
 	title.choose(TitlePresentation.MENU_OPTIONS)
 	var options: OptionsPanel = title.options_panel
 	_expect(options != null and options.language.has_focus(), "Options opens with controller focus on language")
 	options.language.pressed.emit()
 	_expect(TranslationServer.get_locale() == "pt_BR" and GamePreferences.metric, "PT-BR selects metric display")
 	_expect(title.buttons[TitlePresentation.MENU_CAREER].tr("Career mode") == "Modo carreira", "Portuguese catalog is active")
+	_expect(TitlePresentation.version_text().begins_with("VERSÃO "), "version label is translated")
 	_expect(LocalText.weight(155) == "70,3 kg" and LocalText.height(185, "6'1\"") == "185 cm", "metric display uses kg and cm")
 	_expect(LocalText.division("Lightweight / 155 lbs") == "PESO LEVE / 70,3 kg", "division caption is localized and converted")
 	_expect(LocalText.division("LIGHT") == "LEVE" and LocalText.division("−65.9 KG") == "−65,9 kg", "IBJJF names and ADCC limits use their own display formats")

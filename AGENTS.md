@@ -187,6 +187,55 @@ Editar: `godot --path godot --editor`. Rodar: `godot --path godot`. Cena
 inicial: `res://arena/title_presentation.tscn`. Renderizador **Forward+**
 (alvo M4 desde 06/12/2026; na Iris Xe custava 15–17 ms); física **Jolt**.
 
+**Executável pronto** (operador, 14/12/2026: "publicar um executável do game
+que já tenha isso embutido nele", "gere um pra windows também"). O workflow
+`.github/workflows/release.yml` (Actions → Release → Run workflow, ou
+`gh workflow run release.yml`) roda `tools/export_game.sh` num Linux do
+GitHub. O script gera `OpenMat-macos.zip` (`Open Mat.app` universal, com
+assinatura ad-hoc e sem notarização: os templates oficiais só trazem o binário
+universal do macOS) e `OpenMat-windows.zip` (`OpenMat.exe` e `OpenMat.pck`),
+com o endereço publicado do Face Scan em `account_server.cfg`. Antes de zipar
+o Windows, o script roda o `.pck` exportado em headless por 600 quadros e falha
+em qualquer erro, fora os da biblioteca Linux do Debug Drawer, que não vai no
+pacote. A rodada manual troca a release `latest`
+(`gh release download latest -R rodrigobsimon2/open-mat -p 'OpenMat-macos.zip'`).
+**Versão** (operador, 14/12/2026: "e a versão"): o `config/version` do
+`project.godot` (três números, `0.1.0`), e a build é o número da rodada do
+workflow (`OPEN_MAT_BUILD`). Os dois entram no `Info.plist`, nas propriedades do
+`.exe` e no título da release. O menu principal mostra a versão acima dos
+comandos (`TitlePresentation.version_text`). Uma tag cria uma release permanente
+e precisa ser `v` mais o `config/version`, senão o workflow para. Os presets ficam em
+`godot/export_presets.cfg`. O `include_filter` leva o `account_server.cfg` e os
+`*.svg` lidos como bytes (`CareerIcons`, `IbjjfMatPrint`). O export do macOS
+exige `import_etc2_astc`. O script liga essa opção só na cópia do build, porque o
+editor ignora o `override.cfg`, e isso não custa importação: o projeto não tem
+textura com compressão de VRAM. O editor empacota em `/tmp`, caminho fixo no
+Godot (ignora `TMPDIR`), e precisa de ~2 GB livres ali. Se o `/tmp` for um tmpfs
+pequeno, o script recusa com a conta. Nesse caso, use um editor autocontido
+(arquivo `._sc_` ao lado do binário, `GODOT=<editor>`), que empacota em
+`editor_data/temp`. A trilha sonora não vai no executável, porque
+fica fora do git. O processador do Face Scan (`worker.py`) também não vai, porque
+exige a chave secreta do Supabase. Sem um processador rodando, o scan fica na
+fila. Baixado pelo navegador, o app do Mac é barrado na primeira abertura
+(Ajustes → Privacidade e Segurança → Abrir Mesmo Assim). Baixado pelo `gh`, abre
+direto. Para rodar localmente:
+`tools/export_game.sh <cópia de godot/> <saída> https://…`. O script altera a
+pasta que recebe. Regressão em `tests/test_export_game.py`.
+
+**Página de download** (`site/`, operador, 14/12/2026: "utilize o hallmark e o
+impecable"): HTML estático no sistema do `DESIGN.md`, feito pela skill Hallmark
+e revisado pelo Impeccable. Só texto e fatos, sem capturas do jogo (operador:
+"não tem necessidade, isso muda com frequência"). Diz que o projeto é pessoal,
+educacional e sem fins lucrativos. Os links apontam para a release `latest`
+deste repositório privado, então só baixa quem tem login no GitHub com acesso.
+A versão escrita na página tem de ser a do `project.godot` (teste em
+`test_export_game.py`). **Publicada** (operador, 14/12/2026: "repo público só
+da página") no repositório público `rodrigobsimon2/open-mat-site`, servido em
+`https://rodrigobsimon2.github.io/open-mat-site/`. Só os arquivos da página
+vão para lá, sem nada do jogo nem o histórico deste repositório. Para atualizar,
+rode `tools/publish_site.sh` (teste em `tests/test_publish_site.py`), que
+commita com o endereço noreply do GitHub, nunca o e-mail local.
+
 ### Mapa do código Godot
 
 - `godot/arena/` — a luta e a apresentação (146 scripts). Entrada:

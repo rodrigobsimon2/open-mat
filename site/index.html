@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Mat: jiu-jitsu sem kimono para Mac e Windows</title>
+<meta name="description" content="Baixe o Open Mat, um jogo de jiu-jitsu sem kimono para Mac e Windows. Projeto pessoal, educacional e sem fins lucrativos.">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+
+<header class="nav">
+  <div class="container nav__row">
+    <a class="wordmark" href="#main" aria-label="Open Mat, início">Open Mat</a>
+    <a class="nav__link" href="https://github.com/rodrigobsimon2/open-mat/releases">Todas as versões</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <h1 id="hero-title">Open Mat</h1>
+        <p class="lead">Jiu-jitsu sem kimono para Mac e Windows. Joga-se só com DualSense.</p>
+      </div>
+      <section class="counter" aria-labelledby="counter-title" data-counter>
+        <h2 id="counter-title" class="visually-hidden">Downloads</h2>
+        <div class="counter__row" data-platform="mac">
+          <div>
+            <h3 class="counter__name">Mac</h3>
+            <p class="counter__file">Apple Silicon.</p>
+            <p class="counter__file"><code>OpenMat-macos.zip</code></p>
+          </div>
+          <a class="btn btn--primary" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-macos.zip">Baixar para Mac</a>
+        </div>
+        <div class="counter__row" data-platform="windows">
+          <div>
+            <h3 class="counter__name">Windows</h3>
+            <p class="counter__file">64 bits.</p>
+            <p class="counter__file"><code>OpenMat-windows.zip</code></p>
+          </div>
+          <a class="btn btn--quiet" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-windows.zip">Baixar para Windows</a>
+        </div>
+        <div class="counter__notes">
+          <p class="counter__phone" data-phone hidden>No celular, abra esta página no computador para baixar.</p>
+          <p>Sem acesso ao repositório no GitHub, o link dá 404. <a href="https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Frodrigobsimon2%2Fopen-mat%2Freleases%2Flatest">Entrar no GitHub</a>. Acesso por convite.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="open" aria-labelledby="open-title">
+    <div class="container open__grid">
+      <h2 id="open-title">Como abrir</h2>
+      <table class="open__table">
+        <tbody>
+          <tr>
+            <th scope="row">Mac</th>
+            <td>
+              <ol>
+                <li>Abra o <code>Open Mat.app</code> e feche o aviso do macOS.</li>
+                <li>Em Ajustes do Sistema → Privacidade e Segurança, clique em Abrir Mesmo Assim e confirme com a senha.</li>
+              </ol>
+              <p>O aviso volta a cada versão nova.</p>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Windows</th>
+            <td>
+              <ol>
+                <li>Extraia o zip e rode o <code>OpenMat.exe</code> da pasta extraída.</li>
+                <li>Se o Windows avisar, clique em Mais informações e em Executar assim mesmo.</li>
+              </ol>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="build" aria-labelledby="build-title">
+    <div class="container build__grid">
+      <h2 id="build-title">Versão 0.1.0</h2>
+      <div class="build__text">
+        <p>Os botões acima sempre baixam a versão mais nova. O menu principal do jogo mostra a versão e o número da build, para saber se a sua cópia é a atual.</p>
+        <p><a href="https://github.com/rodrigobsimon2/open-mat/releases">Todas as versões</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer__grid">
+    <p class="footer__statement">Projeto pessoal, educacional e sem fins lucrativos</p>
+    <p class="footer__legal">O Open Mat não é vendido nem monetizado e não tem relação com nenhuma organização, evento ou marca citada no jogo. Fontes Barlow Condensed e Inter, licença SIL OFL.</p>
+  </div>
+</footer>
+
+<script>
+// The cream plate marks one action (DESIGN.md): the visitor's own computer.
+// A phone gets none, and a note to come back from a computer.
+(() => {
+  const counter = document.querySelector('[data-counter]');
+  const button = (platform) => counter.querySelector(`[data-platform="${platform}"] .btn`);
+  const quiet = (el) => el.classList.replace('btn--primary', 'btn--quiet');
+  if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
+    quiet(button('mac'));
+    counter.querySelector('[data-phone]').hidden = false;
+    return;
+  }
+  if (/Windows/.test(navigator.userAgent)) {
+    quiet(button('mac'));
+    button('windows').classList.replace('btn--quiet', 'btn--primary');
+    counter.querySelector('[data-platform="windows"]').after(counter.querySelector('[data-platform="mac"]'));
+  }
+})();
+</script>
+</body>
+</html>

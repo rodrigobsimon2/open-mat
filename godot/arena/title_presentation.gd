@@ -55,6 +55,10 @@ const DISCLAIMER_TEXT: String = (
 	+ "and research purposes. It is not affiliated with, endorsed by, or sponsored by any "
 	+ "featured organization."
 )
+## The version caption above the main menu prompts, and the setting where
+## tools/export_game.sh stamps the build number.
+const VERSION_HEIGHT: float = 32.0
+const BUILD_SETTING: String = "open_mat/build"
 ## Opening splashes (trademark notice, studio logo) on black (operator,
 ## 30/11/2026), like the engine's boot splash (project.godot).
 const SPLASH_BG: Color = Color.BLACK
@@ -323,6 +327,36 @@ func _build_main_menu_layer() -> void:
 	footer.position = Vector2(UiTokens.SAFE_X + 24.0, 1080.0 - UiTokens.SAFE_Y - 48.0)
 	footer.size = Vector2(1100.0, 48.0)
 	main_menu_layer.add_child(footer)
+	main_menu_layer.add_child(_build_version_label())
+
+
+func _build_version_label() -> Label:
+	## Which build is running (operator, 14/12/2026: "e a versão"), on the
+	## desk scrim just above the prompts: the right corner is the soundtrack
+	## card's, and the cover art behind it is too bright for a caption.
+	## Example: "VERSION 0.1.0" in English, "VERSÃO 0.1.0" in Portuguese.
+	var label: Label = Label.new()
+	label.name = "VersionLabel"
+	label.text = version_text()
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", UiTokens.body_font(600))
+	label.add_theme_font_size_override("font_size", UiTokens.CAPTION)
+	label.add_theme_color_override("font_color", UiTokens.MUTED)
+	label.position = Vector2(UiTokens.SAFE_X + 24.0, 1080.0 - UiTokens.SAFE_Y - 48.0 - VERSION_HEIGHT)
+	label.size = Vector2(MENU_WIDTH, VERSION_HEIGHT)
+	return label
+
+
+static func version_text() -> String:
+	## config/version of project.godot, the number the release and the
+	## download page show, and the build that tools/export_game.sh stamps as
+	## open_mat/build (the workflow's run number; absent in the editor).
+	## Example: "VERSION 0.1.0, BUILD 12"; "VERSION 0.1.0" without a build.
+	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	var build: int = int(ProjectSettings.get_setting(BUILD_SETTING, 0))
+	if build <= 0:
+		return LocalText.label("Version %s") % version
+	return LocalText.label("Version %s, build %d") % [version, build]
 
 
 func _build_menu_buttons() -> VBoxContainer:

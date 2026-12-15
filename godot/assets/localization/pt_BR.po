@@ -4966,3 +4966,9 @@ msgstr "Jogar offline"
 
 msgid "An account lets your phone scan your face into the game. You finish signing in on the phone."
 msgstr "A conta permite escanear o seu rosto pelo celular. O acesso é concluído no celular."
+
+msgid "Version %s"
+msgstr "Versão %s"
+
+msgid "Version %s, build %d"
+msgstr "Versão %s, build %d"
