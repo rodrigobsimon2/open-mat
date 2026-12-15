@@ -268,8 +268,11 @@ Mostra os downloads, como abrir, a versão, o link do código e os
 avisos (projeto sem fins lucrativos, sem vínculo, marcas, material do jogo
 original, Face Scan e pedido de retirada). A versão escrita na página tem de ser a
 do `project.godot` (teste em `test_export_game.py`). Servida em
-`https://rodrigobsimon2.github.io/open-mat/` (operador, 15/12/2026: "mova o github
-pages pra lá") pelo workflow `pages.yml`, que publica a pasta a cada mudança na
+`https://theopenmatgame.space/` (domínio do operador na Hostinger, de 15/12/2026 a
+15/12/2027, com os quatro registros A do GitHub Pages; o endereço `github.io` redireciona.
+O mesmo domínio envia os códigos de login pelo Resend, com o SMTP configurado no
+Supabase; não apague `resend._domainkey`, `send`, `rsend` e `_dmarc`), neste
+repositório (operador, 15/12/2026: "mova o github pages pra lá"), pelo workflow `pages.yml`, que publica a pasta a cada mudança na
 `main`. O repositório antigo `open-mat-site` só redireciona para ela.
 
 ### Mapa do código Godot

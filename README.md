@@ -14,7 +14,7 @@ traz licença de uso.
 As regras do projeto, as decisões do operador e o mapa do código estão em
 [`AGENTS.md`](AGENTS.md). O sistema visual das telas está em
 [`DESIGN.md`](DESIGN.md). A página do projeto fica em
-<https://rodrigobsimon2.github.io/open-mat/>: o código dela está em `site/`, e
+<https://theopenmatgame.space/>: o código dela está em `site/`, e
 [`pages.yml`](.github/workflows/pages.yml) a publica a cada mudança na `main`.
 
 O jogo se controla só pelo DualSense. As builds de macOS e Windows ficam na
