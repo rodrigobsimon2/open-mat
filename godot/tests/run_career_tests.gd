@@ -76,7 +76,7 @@ func _test_sponsor_duties() -> void:
 	## as the brand's call in a random week, answered in the inbox.
 	var adidas: Dictionary = CareerCatalog.sponsor("adidas")
 	_expect(CareerSponsorship.duty_text(adidas) == "3 CALLS / MONTH: POST · APPEARANCE · EVENT", "Tier 3 calls three times a month")
-	_expect(CareerSponsorship.duty_text(CareerCatalog.sponsor("acai")) == "1 CALL / MONTH: POST", "Tier 1 barter calls once")
+	_test_sponsor_merit()
 	_expect(CareerSponsorship.win_bonus(adidas) == 250 and CareerSponsorship.podium_bonus(CareerCatalog.sponsor("streetx")) == 150, "win and podium bonuses by tier")
 	var state: CareerState = CareerState.new_career()
 	state.hype = 500
@@ -125,10 +125,6 @@ func _test_sponsor_duties() -> void:
 	state.invites.clear()
 	CareerSponsorship.close_month(state, CareerWeek.month_forecast(state))
 	_expect(not state.sponsors.has("streetx") and str(state.invites[-1]["title"]) == "Renewal Offer · StreetX", "a clean deal at term ends with a renewal offer")
-	state.sponsors = {"barber": CareerSponsorship.new_deal(CareerCatalog.sponsor("barber"), 0)}
-	hype = state.hype
-	CareerSponsorship.close_month(state, CareerWeek.month_forecast(state))
-	_expect(state.hype == hype + 40, "Corner Barbershop's perk is hype every month")
 	var legacy: Dictionary = {"sponsors": {}}
 	legacy["sponsors"]["GEAR"] = {"id": "streetx", "progress": 0, "monthly": 700, "strikes": 1}
 	var old: CareerState = CareerState.from_dict(legacy)
@@ -136,11 +132,64 @@ func _test_sponsor_duties() -> void:
 	legacy["sponsors"] = {"hayabusa": {"id": "hayabusa", "monthly": 600}}
 	_expect(CareerCatalog.sponsor("hayabusa").is_empty() and CareerState.from_dict(legacy).sponsors.is_empty(), "Hayabusa sponsors nobody; an old deal ends on load (operator 13/12/2026)")
 	_expect(int(old.sponsors["streetx"]["strikes"]) == 0 and old.sponsors["streetx"].has("sent"), "saves from the duty counters lose their strikes")
-	var offer: Dictionary = CareerMedia.sponsor_offer(CareerState.new_career(), "acai")
-	_expect("1 call / month: post" in str(offer["desc"]), "the offer spells out the calls")
+	var offer: Dictionary = CareerMedia.sponsor_offer(CareerState.new_career(), "tatami")
+	_expect("2 calls / month: post · event" in str(offer["desc"]), "the offer spells out the calls")
 	var rows: Array[PackedStringArray] = CareerSponsorship.offer_rows(adidas, 5000)
 	_expect(CareerSponsorship.duty_text(adidas) in rows[3][1] and "KIT" in rows[4][1] and "12 MONTHS" in rows[5][1], "offer rows: calls, exclusivity and term")
 	_test_event_activation()
+
+
+func _test_sponsor_merit() -> void:
+	## Operator 15/12/2026: "remova os patrocinios genericos [...] dificulte mais pra
+	## conseguir um patrocinio, não podemos ganhar um logo de cara".
+	for entry: Dictionary in CareerCatalog.SPONSORS:
+		_expect(int(entry["tier"]) in [2, 3] and int(entry["monthly"]) > 0 and not CareerCatalog.sponsor_logo(str(entry["id"])).is_empty(), "%s is a real brand that pays" % entry["name"])
+	var state: CareerState = CareerState.new_career()
+	CareerMedia.weekly_invites(state)
+	_expect(state.invites.is_empty(), "a new career has no sponsor offer")
+	state.hype = 10000
+	_expect(CareerMedia._next_sponsor_offer(state).is_empty(), "hype without a record brings no brand")
+	_add_record(state, CareerSponsorMerit.MARKS[2])
+	var regional: Dictionary = CareerMedia._next_sponsor_offer(state)
+	_expect(int(CareerCatalog.sponsor(str(regional.get("sponsor", "")))["tier"]) == 2, "the first brand to write is regional")
+	state.last_sponsor_offer = -1
+	state.hype = 1499
+	_expect(CareerMedia._next_sponsor_offer(state).is_empty() and CareerSponsorMerit.next_tier(state) == 2, "the record without the hype brings no brand either")
+	state.hype = 10000
+	_add_record(state, CareerSponsorMerit.MARKS[3])
+	_expect(CareerSponsorMerit.next_tier(state) == 3 and "GOLD AT" in CareerSponsorMerit.progress_text(state, 3), "a global brand also waits for a gold at a big event")
+	state.bout_results.append({"event": "ADCC TRIALS", "placement": 1, "won": true})
+	var world: Dictionary = CareerMedia._next_sponsor_offer(state)
+	_expect(int(CareerCatalog.sponsor(str(world.get("sponsor", "")))["tier"]) == 3 and CareerSponsorMerit.next_tier(state) == 0, "with it, global brands write first")
+	_expect(CareerMedia._next_sponsor_offer(state).is_empty(), "one brand at a time")
+	var reopened: CareerState = CareerState.from_dict(state.to_dict())
+	_expect(reopened.last_sponsor_offer == state.stamp(), "the wait survives a reload")
+	reopened.month += 3
+	_expect(not CareerMedia._next_sponsor_offer(reopened).is_empty(), "three months later another may write")
+	_check_retired_local_sponsor()
+
+
+func _add_record(state: CareerState, marks: Dictionary) -> void:
+	## Exactly the events, wins and podiums a kind of brand asks for.
+	state.fought_events.clear()
+	state.bout_results.clear()
+	for index: int in range(int(marks["events"])):
+		state.fought_events.append("event_%d" % index)
+	for index: int in range(int(marks["wins"])):
+		state.bout_results.append({"event": "IBJJF OPEN", "placement": 2 if index < int(marks["podiums"]) else 0, "won": true})
+
+
+func _check_retired_local_sponsor() -> void:
+	## A save signed with the açaí bar opens without the deal, its work and its messages.
+	var call: Dictionary = {"id": "call_acai_0_1", "sponsor": "acai", "call": "post", "status": "CONFIRMED", "year": 2026, "month": 1, "week": 1, "day": 3}
+	var saved: Dictionary = {
+		"sponsors": {"acai": {"id": "acai", "monthly": 0, "sent": []}},
+		"sponsor_commitments": {"call_acai_0_1": call},
+		"invites": [{"id": "sponsor_acai", "kind": "sponsor", "sponsor": "acai", "weeks_left": 3}],
+	}
+	var state: CareerState = CareerState.from_dict(saved)
+	_expect(state.sponsors.is_empty() and state.invites.is_empty(), "the generic sponsor ends on load, with its offer")
+	_expect(CareerSponsorAgenda.week_calls(state, "CONFIRMED").is_empty() and CareerSponsorship.pending_energy(state) == 0, "its booked work frees the block")
 
 
 func _test_sponsor_conflicts() -> void:
@@ -162,12 +211,12 @@ func _test_sponsor_conflicts() -> void:
 	_expect(not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("monster")) and not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("gatorade")), "no second drink brand")
 	_expect("Kingz" in CareerSponsorship.rivals(adidas) and not "Oakley" in CareerSponsorship.rivals(adidas), "rivals are the brands of the same niche")
 	CareerSponsorship.sign(state, CareerCatalog.sponsor("oakley"), 2500)
-	_expect(state.sponsors.size() == CareerSponsorship.MAX_DEALS and not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("acai")), "four deals at most")
-	_expect(CareerMedia.sponsor_offer(state, "acai").is_empty(), "no offer past the deal cap")
+	_expect(state.sponsors.size() == CareerSponsorship.MAX_DEALS and not CareerSponsorship.can_offer(state, CareerCatalog.sponsor("fuji_mats")), "four deals at most")
+	_expect(CareerMedia.sponsor_offer(state, "fuji_mats").is_empty(), "no offer past the deal cap")
 	state.sponsors.erase("oakley")
 	_expect(CareerMedia.sponsor_offer(state, "monster").is_empty(), "no offer from a blocked rival")
 	var kit: Dictionary = CareerMedia.sponsor_offer(CareerState.new_career(), "kingz")
-	_expect(str(kit["desc"]).begins_with("KIT · Tier 2"), "the offer names the niche")
+	_expect(str(kit["desc"]).begins_with("KIT · REGIONAL BRAND"), "the offer names the niche")
 	_expect(CareerPartnersModal.exclusive_text(CareerCatalog.sponsor("oakley")) == "EXCLUSIVE EYEWEAR: NO RIVAL BRAND IN THE GAME", "a lone niche has no rivals")
 
 
@@ -300,8 +349,8 @@ func _month_of_calls(state: CareerState) -> Array[Dictionary]:
 func _test_sponsor_calendar() -> void:
 	var session: CareerSession = _session()
 	session.state.invites.clear()
-	var brand: Dictionary = CareerCatalog.sponsor("acai")
-	session.state.sponsors["acai"] = CareerSponsorship.new_deal(brand, 0)
+	var brand: Dictionary = CareerCatalog.sponsor("fuji_mats")
+	session.state.sponsors["fuji_mats"] = CareerSponsorship.new_deal(brand, 1200)
 	var plan: Array[Dictionary] = CareerSponsorAgenda.month_plan(session.state)
 	session.state.week = int(plan[0]["week"])
 	CareerSponsorship.weekly_calls(session.state)
@@ -1154,7 +1203,7 @@ func _test_hub_screens() -> void:
 	CareerWeek.run_week(spent, null)
 	_expect(spent.weekly_energy == 40, "running the week spends the blocks' energy")
 	# Operator 05/12/2026: the week waits for unanswered invites and calls.
-	session.state.invites.clear()  # the opening Açaí offer
+	_expect(session.state.invites.is_empty(), "no brand writes in the first week")
 	CareerMedia.add_invite(session.state, CareerMedia.booking_invite(session.state, "seminar"))
 	hub.advance_or_fight(true)
 	_expect(session.state.week == 1 and hub.active_tab == CareerHeader.OFFICE_TAB and hub.modals.size() == 1 and hub.modals[0] is CareerDecisionModal, "a pending invite blocks the week and opens in the inbox")
@@ -1395,7 +1444,7 @@ func _test_hub_screens() -> void:
 	_expect(not session.state.registrations.has(away.id) and session.state.cash == cash, "✕ again unregisters and refunds %d" % paid)
 	session.state.latest_interview = {"text": "Ready for the Pan No-Gi.", "hype": 220}
 	session.state.post("flo_news", "Tournament result", 80)
-	session.state.invites.append(CareerMedia.sponsor_offer(session.state, "acai"))
+	session.state.invites.append(CareerMedia.sponsor_offer(session.state, "fuji_mats"))
 	hub.switch_tab(3)
 	var office: CareerOfficeTab = hub.tabs[3] as CareerOfficeTab
 	_expect(not _contains_photo(office, "cj-post-interview.jpg"), "the interview is text only, like every story (operator 13/12/2026)")
@@ -1469,7 +1518,7 @@ func _test_hub_screens() -> void:
 	_expect(_contains_photo(podcast, "podcast-studio.webp"), "a podcast invite shows the studio")
 	podcast.free()
 	(hub.modals[0] as CareerDecisionModal)._answer(true)
-	_expect(session.state.sponsors.has("acai"), "accepting signs the barter sponsor")
+	_expect(session.state.sponsors.has("fuji_mats"), "accepting signs the sponsor")
 	hub.switch_tab(4)
 	var ranking: CareerRankingTab = hub.tabs[4] as CareerRankingTab
 	_expect(ranking.table_rows.size() == CareerRankingTab.TABLE_ROWS, "the division table lists the top and the athlete")
@@ -1998,10 +2047,9 @@ func _test_capture_regressions() -> void:
 	## Seen in the Windows captures of 29/11/2026.
 	var state: CareerState = CareerState.new_career()
 	state.active_gym_id = "checkmat"
-	state.sponsors = {"acai": {"id": "acai", "progress": 0}}
-	_expect(CareerWeek.fixed_cost(state) == roundi(CareerCatalog.LIVING_COST * 0.75) + 500, "HUB fixed cost includes the barter perk")
+	_expect(CareerWeek.fixed_cost(state) == CareerCatalog.LIVING_COST + 500, "HUB fixed cost: living and the gym")
 	_expect("$3,000" in str(CareerMedia.sponsor_offer(state, "gatorade")["desc"]), "sponsor offer money has a thousands separator")
-	_expect(CareerWeek.forecast_net(CareerWeek.month_forecast(state)) == -CareerWeek.fixed_cost(state), "barter lowers expenses without creating teaching income")
+	_expect(CareerWeek.forecast_net(CareerWeek.month_forecast(state)) == -CareerWeek.fixed_cost(state), "no income without classes or a sponsor")
 	var plate: Control = CareerStyle.logo(CareerCatalog.sponsor_logo("streetx"), Vector2(100, 40))
 	_expect(plate is PanelContainer, "the dark StreetX mark gets a light plate")
 	plate.free()
@@ -2022,7 +2070,7 @@ func _test_capture_regressions() -> void:
 func _test_icons_and_type() -> void:
 	## Operator 29/11/2026: "ajuste também badges e logos geradas genericamente",
 	## "ajuste ... fontes".
-	for icon: String in ["act_drill", "act_sparring", "act_private_class", "act_referee", "act_seminar", "act_recovery", "act_podcast", "act_instructional", "act_teaching", "medal_gold", "medal_silver", "medal_bronze", "badge_creonte", "local_gym", "sponsor_acai", "sponsor_pharmacy", "sponsor_barber", "icon_offer", "icon_invite", "icon_contract", "icon_money"]:
+	for icon: String in ["act_drill", "act_sparring", "act_private_class", "act_referee", "act_seminar", "act_recovery", "act_podcast", "act_instructional", "act_teaching", "medal_gold", "medal_silver", "medal_bronze", "badge_creonte", "local_gym", "icon_offer", "icon_invite", "icon_contract", "icon_money"]:
 		_expect(CareerIcons.has(icon), "icon file exists: " + icon)
 	var texture: Texture2D = CareerIcons.texture("act_drill", 54.0)
 	_expect(texture != null and texture.get_width() == 54, "icons are rasterized at the shown size")
@@ -2061,7 +2109,7 @@ func _test_forecast_and_week_total() -> void:
 	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
 	_expect(state.cash == cash and state.month == 1, "the forecast does not touch the state")
 	_expect(int(report.income["STREETX"]) == 600 and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: sponsors and royalties")
-	_expect(int(report.expenses["LIVING COST"]) == CareerWeek.living_cost(state) and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
+	_expect(int(report.expenses["LIVING COST"]) == CareerCatalog.LIVING_COST and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
 	_expect(CareerWeek.forecast_net(report) == 1020 - CareerWeek.fixed_cost(state), "forecast uses only income the athlete actually has")
 	_expect(CareerTrainingTab.week_total(state).energy == 0, "empty week: nothing planned")
 	state.slots = PackedStringArray(["drill", "", "", "", "referee"])

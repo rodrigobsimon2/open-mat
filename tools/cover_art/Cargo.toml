@@ -1,0 +1,9 @@
+[package]
+name = "cover_art"
+version = "0.1.0"
+edition = "2021"
+description = "Split the Open Mat cover into the wall without the logo and the logo's own piece"
+publish = false
+
+[dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }

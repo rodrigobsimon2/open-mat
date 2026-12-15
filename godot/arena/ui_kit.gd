@@ -73,30 +73,6 @@ static func screen_title(content: String, size: int = UiTokens.DISPLAY) -> Label
 	return UiTokens.head(LocalText.label(content), size, UiTokens.INK, 700)
 
 
-static func backdrop(parent: Control, texture: Texture2D, cover_left: float = 0.62) -> Control:
-	## Full-screen photograph under a desk scrim that is solid on the left
-	## (where the menu reads) and clears toward the right (where the picture
-	## carries the screen).
-	var holder: Control = Control.new()
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	parent.add_child(holder)
-	var ground: ColorRect = ColorRect.new()
-	ground.color = UiTokens.PAPER
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.add_child(ground)
-	var picture: TextureRect = TextureRect.new()
-	picture.texture = texture
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	holder.add_child(picture)
-	holder.add_child(scrim(cover_left))
-	return holder
-
-
 static func scrim(cover_left: float) -> TextureRect:
 	## Desk colour from 94 % at the left edge to clear at `cover_left` of the width.
 	## Solid enough behind the text column (half of `cover_left`), then it clears.
@@ -115,30 +91,6 @@ static func scrim(cover_left: float) -> TextureRect:
 	shade.stretch_mode = TextureRect.STRETCH_SCALE
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return shade
-
-
-static func bottom_scrim(parent: Control, top: float, strength: float = 0.92) -> TextureRect:
-	## Desk colour rising from clear at `top` to `strength` at the bottom edge,
-	## so text set on the lower part of a photograph keeps its contrast.
-	var ramp: Gradient = Gradient.new()
-	ramp.set_color(0, Color(UiTokens.PAPER, 0.0))
-	ramp.set_color(1, Color(UiTokens.PAPER, strength))
-	ramp.add_point(0.45, Color(UiTokens.PAPER, strength * 0.85))
-	var texture: GradientTexture2D = GradientTexture2D.new()
-	texture.gradient = ramp
-	texture.fill_from = Vector2(0.5, 0.0)
-	texture.fill_to = Vector2(0.5, 1.0)
-	texture.width = 4
-	texture.height = 128
-	var shade: TextureRect = TextureRect.new()
-	shade.texture = texture
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shade.stretch_mode = TextureRect.STRETCH_SCALE
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.position = Vector2(0.0, top)
-	shade.size = Vector2(1920.0, 1080.0 - top)
-	parent.add_child(shade)
 	return shade
 
 

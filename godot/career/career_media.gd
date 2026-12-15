@@ -7,8 +7,8 @@ extends RefCounted
 ##   names a rival);
 ## - magazine cover (after a Grand Slam / ADCC / belt win): +600 hype;
 ## - Joe Rogan Experience (hype 6000+): +1500 hype;
-## - sponsors: Tier 1 barter from the start, Tier 2 / Tier 3 by hype (Tier 2
-##   offers -25% for a Creonte); terms, bonuses and the brands' calls
+## - sponsors: regional and global brands, by hype and record, at most one offer every
+##   twelve weeks (CareerSponsorMerit; regional offers -25% for a Creonte); terms, bonuses and the brands' calls
 ##   (answered here, resolve_invite) in CareerSponsorship;
 ## - seminars and instructionals (05/12/2026): only by invitation; accepting
 ##   books the activity in the week planner for BOOKING_WEEKS, declining costs
@@ -44,8 +44,6 @@ static func weekly_invites(state: CareerState) -> void:
 static func _routine_invite(state: CareerState) -> Dictionary:
 	## One routine invitation per week. Keep rarer opportunities ahead of recurring podcasts.
 	var stamp: int = state.stamp()
-	if state.month == 1 and state.week == 1 and state.sponsors.is_empty():
-		return sponsor_offer(state, "acai")
 	var booking: Dictionary = _booking_invite_due(state, stamp)
 	if not booking.is_empty():
 		return booking
@@ -164,16 +162,15 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 	if int(entry["tier"]) == 2:
 		monthly = roundi(monthly * CareerLoyalty.tier2_factor(state))
 	monthly = roundi(monthly * CareerImage.offer_factor(state, entry))
-	var value: String = LocalText.message(str(entry.get("perk", ""))) if monthly == 0 else LocalText.message("%s / month") % CareerStyle.money(monthly)
-	if monthly > 0:
-		value += " · " + CareerSponsorship.bonus_text(entry).to_lower()
+	var value: String = LocalText.message("%s / month") % CareerStyle.money(monthly)
+	value += " · " + CareerSponsorship.bonus_text(entry).to_lower()
 	value += LocalText.message(" · %s · %d months") % [CareerSponsorship.duty_text(entry).to_lower(), CareerSponsorship.term_months(entry)]
 	for rival: String in CareerSponsorship.conflicts(state, entry):
 		value += LocalText.message(" · replaces %s") % CareerCatalog.sponsor(rival)["name"]
 	return {
 		"id": "sponsor_%s" % sponsor_id, "kind": "sponsor", "outlet": CareerCatalog.GENERAL_NEWS, "weeks_left": 3,
 		"sponsor": sponsor_id, "monthly": monthly, "title": LocalText.message("Sponsor Offer · %s") % entry["name"],
-		"desc": LocalText.message("%s · Tier %d · %s") % [" / ".join(Array(CareerSponsorship.niches(entry)).map(LocalText.label)), entry["tier"], value],
+		"desc": "%s · %s · %s" % [" / ".join(Array(CareerSponsorship.niches(entry)).map(LocalText.label)), LocalText.message(str(CareerSponsorship.tier_terms(entry)["name"])), value],
 		"a_label": "SIGN DEAL", "a_hype": 40, "a_post": LocalText.message("%s signs %s.") % [entry["name"], state.athlete_label()],
 		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
 	}
@@ -185,14 +182,17 @@ static func _open_for(state: CareerState, entry: Dictionary) -> bool:
 
 static func _next_sponsor_offer(state: CareerState) -> Dictionary:
 	## Offer the highest eligible tier, rotating brands across months.
-	for tier: int in [3, 2, 1]:
+	if not CareerSponsorMerit.offer_due(state):
+		return {}
+	for tier: int in [3, 2]:
 		for index: int in range(CareerCatalog.SPONSORS.size()):
 			var offset: int = state.stamp() / 4
 			var entry: Dictionary = CareerCatalog.SPONSORS[(index + offset) % CareerCatalog.SPONSORS.size()]
-			if int(entry["tier"]) != tier or state.hype < CareerImage.hype_needed(state, entry):
+			if int(entry["tier"]) != tier or not CareerSponsorMerit.met(state, entry):
 				continue
 			if not _open_for(state, entry):
 				continue
+			state.last_sponsor_offer = state.stamp()
 			return sponsor_offer(state, str(entry["id"]))
 	return {}
 

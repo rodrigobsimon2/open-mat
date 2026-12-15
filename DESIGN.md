@@ -25,8 +25,9 @@ apontam para os tokens; código novo usa `UiTokens`/`UiKit` direto.
 - Vermelho e azul são dos cantos; nunca enfeite nem categoria.
 - O creme marca **uma** coisa por vez: o item sob o direcional ou a ação
   principal da tela.
-- Foto de fundo sempre sob o véu da mesa (`UiKit.backdrop`,
-  `UiKit.bottom_scrim`); o texto nunca fica direto sobre a foto.
+- Foto ou arte de fundo sempre sob o véu da mesa (`UiKit.scrim`,
+  `CareerFifa.backdrop`); o texto nunca fica direto sobre a foto nem sobre as letras
+  da capa. MEU LUTADOR usa a mesa lisa, sem imagem.
 
 ## Tipo
 

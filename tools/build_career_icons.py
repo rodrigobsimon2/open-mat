@@ -3,7 +3,7 @@
 
 The operator's logo checklist (section 4 and the unchecked items of sections
 1 and 2) still has no files for the action icons, status marks, medals, the
-neighbourhood gym crest and the three local sponsors. The game drew lettered
+neighbourhood gym crest. The game drew lettered
 squares in their place ("DR", "PC", "AÇ"); the operator asked for proper
 marks (29/11/2026: "ajuste também badges e logos geradas genericamente").
 These are original drawings, not brand artwork: one 96 x 96 family, a white
@@ -54,13 +54,10 @@ def star(center: tuple[float, float], outer: float, inner: float, tips: int = 5)
     return points(pairs)
 
 
-def tile(color: str, glyph: str, desk: bool = True) -> str:
+def tile(color: str, glyph: str) -> str:
     """The referee's-desk tile (Hallmark redesign, 07/12/2026): a square
     graphite plate with a hairline, the glyph in ink and the category colour
-    only as a short rule under it. `desk=False` keeps the coloured plate for
-    the three local sponsors, whose tiles stand in for their logos."""
-    if not desk:
-        return f'<rect x="2" y="2" width="92" height="92" fill="{color}"/>{glyph}'
+    only as a short rule under it."""
     return (
         f'<rect x="3" y="3" width="90" height="90" fill="{DESK}" stroke="{RULE}" stroke-width="2"/>'
         f'<rect x="36" y="84" width="24" height="4" fill="{color}"/>'
@@ -297,40 +294,6 @@ def gym_crest() -> str:
     )
 
 
-def glyph_acai() -> str:
-    """Açaí bowl with fruit on top."""
-    fruit = "".join(
-        f'<circle cx="{x}" cy="{y}" r="7" fill="#fff"/>'
-        for x, y in ((34, 36), (48, 30), (62, 36))
-    )
-    return (
-        fruit
-        + '<path d="M18 46 H78 A30 30 0 0 1 18 46 Z" fill="#fff"/><rect x="38" y="76" width="20" height="6" rx="3" fill="#fff"/>'
-    )
-
-
-def glyph_pharmacy() -> str:
-    """Mortar and pestle."""
-    return (
-        f'<path d="M44 42 L66 16" {STROKE}/>'
-        '<path d="M20 44 H76 L68 76 H28 Z" fill="#fff"/><rect x="16" y="40" width="64" height="8" rx="4" fill="#fff"/>'
-    )
-
-
-def glyph_barber() -> str:
-    """Barber pole."""
-    stripes = "".join(
-        f'<polygon points="36,{y} 60,{y - 14} 60,{y - 6} 36,{y + 8}" fill="{color}"/>'
-        for y, color in ((40, "#d92332"), (56, "#1e62d0"), (72, "#d92332"))
-    )
-    return (
-        '<clipPath id="pole"><rect x="36" y="22" width="24" height="52" rx="4"/></clipPath>'
-        '<rect x="36" y="22" width="24" height="52" rx="4" fill="#fff"/>'
-        f'<g clip-path="url(#pole)">{stripes}</g>'
-        '<rect x="32" y="14" width="32" height="10" rx="4" fill="#fff"/><rect x="32" y="72" width="32" height="10" rx="4" fill="#fff"/>'
-    )
-
-
 TRAIT_SHIELD = "M48 4 L88 16 V48 C88 70 70 84 48 94 C26 84 8 70 8 48 V16 Z"
 ## Trait groups (FighterTraits.GROUPS): the shield rim tells the group, the
 ## glyph the trait; the level is drawn by the game around the icon.
@@ -490,11 +453,8 @@ def icons() -> dict[str, str]:
         "icon_invite": ("#8fb3a2", glyph_invite()),
         "icon_contract": ("#334155", glyph_contract()),
         "icon_money": ("#d8b46a", glyph_money()),
-        "sponsor_acai": ("#6d28d9", glyph_acai()),
-        "sponsor_pharmacy": ("#047857", glyph_pharmacy()),
-        "sponsor_barber": ("#92400e", glyph_barber()),
     }
-    result = {name: tile(color, glyph, not name.startswith("sponsor_")) for name, (color, glyph) in tiles.items()}
+    result = {name: tile(color, glyph) for name, (color, glyph) in tiles.items()}
     result.update({f"medal_{kind}": medal(kind) for kind in MEDALS})
     result.update(
         {

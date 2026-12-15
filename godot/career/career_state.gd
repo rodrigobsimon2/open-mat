@@ -69,6 +69,8 @@ var sponsors: Dictionary = {}
 ## Issued sponsor commitments by call id, with their agenda day and outcome.
 var sponsor_commitments: Dictionary = {}
 var sponsor_schedule_key: String = ""
+## Week stamp of the last brand that wrote (-1 = none), CareerSponsorMerit.offer_due.
+var last_sponsor_offer: int = -1
 ## STORE gear bought with cash (CareerStore keys "rashguard/<kit id>",
 ## "trunks/<kit id>"); only owned kits can be worn in the career.
 var gear_owned: PackedStringArray = PackedStringArray()
@@ -325,6 +327,9 @@ func _migrate_sponsor_deals() -> void:
 		if not CareerCatalog.sponsor(sponsor_id).is_empty():
 			by_id[sponsor_id] = deal
 	sponsors = by_id
+	for id: String in sponsor_commitments.keys():  # work for a brand that left the catalog
+		if CareerCatalog.sponsor(str((sponsor_commitments[id] as Dictionary).get("sponsor", ""))).is_empty():
+			sponsor_commitments.erase(id)
 	for sponsor_id: String in sponsors:
 		var signed: Dictionary = sponsors[sponsor_id]
 		if signed.has("sent"):
@@ -362,7 +367,7 @@ static func _fields() -> PackedStringArray:
 		"origin_gym_id", "active_gym_id", "months_at_current_gym", "switch_months",
 		"team_switches", "creonte_flag", "creonte_months", "creonte_big_events",
 		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "ufc_bjj_rank",
-		"adcc_qualified", "active_contract", "sponsors", "sponsor_commitments", "sponsor_schedule_key", "instructionals_owned", "slots",
+		"adcc_qualified", "active_contract", "sponsors", "sponsor_commitments", "sponsor_schedule_key", "last_sponsor_offer", "instructionals_owned", "slots",
 		"registrations", "absolute_entries", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered", "bookings",

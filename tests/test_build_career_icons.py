@@ -16,8 +16,8 @@ class BuildCareerIconsTest(unittest.TestCase):
         self.assertTrue({f"act_{name}" for name in actions} <= names)
         self.assertTrue({"medal_gold", "medal_silver", "medal_bronze"} <= names)
         self.assertTrue({"badge_creonte", "icon_yellow_card", "icon_hydration"} <= names)
-        self.assertTrue({"icon_contract_lock", "local_gym", "sponsor_acai"} <= names)
-        self.assertTrue({"sponsor_pharmacy", "sponsor_barber"} <= names)
+        self.assertTrue({"icon_contract_lock", "local_gym"} <= names)
+        self.assertFalse([name for name in names if name.startswith("sponsor_")])
         traits = {
             "pummeler", "shot_specialist", "clinch_thrower", "sprawl_wall", "guard_puller",
             "pressure_passer", "speed_passer", "heavy_top", "back_taker", "quick_stabilizer",
@@ -51,14 +51,11 @@ class BuildCareerIconsTest(unittest.TestCase):
         self.assertTrue(body.endswith("<circle/>"))
         self.assertIn("<svg", build_career_icons.document(body))
 
-    def test_desk_tile_inks_the_glyph_and_sponsors_keep_their_plate(self) -> None:
+    def test_desk_tile_inks_the_glyph(self) -> None:
         desk = build_career_icons.tile("#123456", '<circle fill="#fff"/>')
         self.assertIn(build_career_icons.DESK, desk)
         self.assertIn(f'fill="{build_career_icons.INK}"', desk)
         self.assertNotIn('rx=', desk.split("<circle")[0])
-        plate = build_career_icons.tile("#123456", '<circle fill="#fff"/>', desk=False)
-        self.assertNotIn(build_career_icons.DESK, plate)
-        self.assertIn('fill="#fff"', plate)
 
     def test_main_prints_written_paths(self) -> None:
         with tempfile.TemporaryDirectory() as folder:

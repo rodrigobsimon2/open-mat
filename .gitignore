@@ -25,7 +25,7 @@ __pycache__/
 /analysis/audio/wwiser/
 
 # Operator-supplied soundtrack audio (copyrighted); only the CSV and .gdignore are tracked.
-/godot/assets/music/tracks/*
+# /godot/assets/music/tracks/*
 !/godot/assets/music/tracks/.gdignore
 
 # Rust build output of the rash guard kit tool.
@@ -34,6 +34,7 @@ __pycache__/
 /tools/clip_match/target/
 /tools/ui_bridge/target/
 /tools/test_select/target/
+/tools/cover_art/target/
 # The Face Scan services, each a clone of its own private repository (tools/services.sh).
 /web/
 /processor/

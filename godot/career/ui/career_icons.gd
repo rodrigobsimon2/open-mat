@@ -2,7 +2,7 @@ class_name CareerIcons
 extends RefCounted
 ## Flat icons of the career mode (assets/career/icons, written by
 ## tools/build_career_icons.py): action tiles, status marks, medals, the
-## neighbourhood gym crest and the local sponsors. Each SVG is rasterized at
+## neighbourhood gym crest. Each SVG is rasterized at
 ## the size it is shown, so a 30 px medal and a 160 px crest are both sharp.
 ## Example: CareerIcons.texture("act_drill", 54.0)
 

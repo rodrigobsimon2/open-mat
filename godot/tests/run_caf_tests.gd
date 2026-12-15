@@ -230,6 +230,7 @@ func _test_screen() -> void:
 	root.add_child(screen)
 	await process_frame
 	_expect(not screen.detail.visible, "standalone CAF shows no career ratings")
+	_expect((screen.get_node("Desk") as ColorRect).color == UiTokens.PAPER, "MY FIGHTER stands on a plain desk, without the cover")
 	_expect(screen.build_view == null and not "class_label" in screen.card, "standalone CAF card has no division or OVERALL")
 	screen.open_category(CafEditRows.CATEGORIES.find("BASIC INFORMATION"))
 	_expect(not screen.detail.visible, "BASIC INFORMATION shows no career ratings")

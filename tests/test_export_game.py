@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 from pathlib import Path
 import subprocess
 import tempfile
@@ -126,11 +127,52 @@ class ExportGameTest(unittest.TestCase):
         pck.write_bytes(b"pack")
         return self.run_sh(f'smoke_test "{self.bin}/fake_godot" "{pck}"')
 
-    def test_smoke_test_accepts_the_missing_linux_debug_drawer(self):
-        result = self.smoke("ERROR: GDExtension dynamic library not found: 'res://addons/debug_drawer/debug_drawer.gdextension'.\n"
-                            "ERROR: Can't open dynamic library, file not found: 'addons/debug_drawer/./bin/linux/libDebug-Drawer.so'.")
+    def test_smoke_test_accepts_a_clean_run(self):
+        result = self.smoke("Godot Engine v4.7.2.stable.official")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.root / "build/smoke").exists())
+
+    def test_smoke_test_fails_on_a_missing_library(self):
+        result = self.smoke("ERROR: Can't open dynamic library, file not found: 'addons/debug_drawer/./bin/linux/libDebug-Drawer.so'.")
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_the_diagnosis_library_is_left_out(self):
+        addon = self.root / "addons/debug_drawer"
+        (addon / "bin").mkdir(parents=True)
+        (self.root / "addons/easy-compositor").mkdir()
+        (self.root / ".godot").mkdir()
+        (self.root / ".godot/extension_list.cfg").write_text("res://addons/debug_drawer/debug_drawer.gdextension\n")
+        result = self.run_sh('drop_diagnostics "$1"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(addon.exists())
+        self.assertFalse((self.root / ".godot/extension_list.cfg").exists())
+        self.assertTrue((self.root / "addons/easy-compositor").exists())
+
+    def test_windows_build_is_the_game_and_its_pack(self):
+        folder = self.root / "windows"
+        folder.mkdir()
+        for name in ["OpenMat.exe", "OpenMat.pck"]:
+            (folder / name).write_bytes(b"x")
+        self.assertEqual(self.run_sh('check_windows_files "$1/windows"').returncode, 0)
+        (folder / "Debug-Drawer.dll").write_bytes(b"x")
+        result = self.run_sh('check_windows_files "$1/windows"')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Debug-Drawer.dll", result.stderr)
+
+    def test_checksums_cover_every_published_file(self):
+        published = ["OpenMat-macos.zip", "OpenMat-windows.zip", "OpenMat-macos.pck", "OpenMat-windows.pck", "update.json"]
+        (self.root / "windows").mkdir()
+        for name in published + ["windows/OpenMat.exe"]:
+            (self.root / name).write_bytes(name.encode())
+        result = self.run_sh('write_checksums "$1"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = dict(reversed(line.split("  ")) for line in (self.root / "SHA256SUMS.txt").read_text().splitlines())
+        self.assertEqual(sorted(lines), sorted(published + ["OpenMat.exe"]))
+        self.assertEqual(lines["OpenMat-windows.zip"], hashlib.sha256(b"OpenMat-windows.zip").hexdigest())
+        self.assertEqual(lines["OpenMat.exe"], hashlib.sha256(b"windows/OpenMat.exe").hexdigest())
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        for name in published + ["SHA256SUMS.txt"]:
+            self.assertGreaterEqual(workflow.count(name), 2, name)
 
     def test_smoke_test_fails_on_a_script_error(self):
         result = self.smoke("SCRIPT ERROR: Parse Error: Identifier \"CareerIcons\" not declared.")
@@ -203,6 +245,22 @@ class ExportGameTest(unittest.TestCase):
             self.assertIn("*.svg", preset["include_filter"])
         self.assertEqual(presets["preset.0.options"]["binary_format/architecture"], '"universal"')
         self.assertEqual(presets["preset.1.options"]["binary_format/embed_pck"], "false")
+
+    def test_both_builds_carry_the_logo_icon(self):
+        presets = (ROOT / "godot/export_presets.cfg").read_text()
+        settings = (ROOT / "godot/project.godot").read_text()
+        icons = ROOT / "godot/assets/app"
+        for line in ['application/icon="res://assets/app/icon.ico"', 'application/icon="res://assets/app/icon.icns"']:
+            self.assertIn(line, presets)
+        for line in ['config/icon="res://assets/app/icon.png"', 'config/windows_native_icon="res://assets/app/icon.ico"',
+                     'config/macos_native_icon="res://assets/app/icon.icns"']:
+            self.assertIn(line, settings)
+        ico = (icons / "icon.ico").read_bytes()
+        kind, count = struct.unpack_from("<HH", ico, 2)
+        sizes = [ico[6 + 16 * index] or 256 for index in range(count)]
+        self.assertEqual((kind, sizes), (1, [16, 24, 32, 48, 64, 128, 256]))
+        self.assertEqual((icons / "icon.icns").read_bytes()[:4], b"icns")
+        self.assertEqual(struct.unpack_from(">II", (icons / "icon.png").read_bytes(), 16), (1024, 1024))
 
 
 if __name__ == "__main__":

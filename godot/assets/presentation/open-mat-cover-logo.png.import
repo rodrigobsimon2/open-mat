@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5v7hd6qwss55"
-path="res://.godot/imported/sponsor_barber.svg-d0783071a340640fe561dbbadaf533b6.ctex"
+uid="uid://dcy6ma5y45f3"
+path="res://.godot/imported/open-mat-cover-logo.png-c88343255afabf5ef680ac39dd89bd55.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/career/icons/sponsor_barber.svg"
-dest_files=["res://.godot/imported/sponsor_barber.svg-d0783071a340640fe561dbbadaf533b6.ctex"]
+source_file="res://assets/presentation/open-mat-cover-logo.png"
+dest_files=["res://.godot/imported/open-mat-cover-logo.png-c88343255afabf5ef680ac39dd89bd55.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

@@ -415,9 +415,6 @@ msgstr "SALDO"
 msgid "BANTAMWEIGHT"
 msgstr "PESO GALO"
 
-msgid "BARTER: %s   ·   %s"
-msgstr "PERMUTA: %s   ·   %s"
-
 msgid "BASIC INFORMATION"
 msgstr "INFORMAÇÕES BÁSICAS"
 
@@ -3733,9 +3730,6 @@ msgid "Direct Flight + Hotel Near Venue"
 msgstr "Voo direto + hotel perto do local"
 
 
-msgid "Offers arrive in the Office inbox as your hype grows."
-msgstr "As propostas chegam à caixa de entrada do Escritório conforme o seu hype cresce."
-
 msgid "Your next official bout will appear here."
 msgstr "Sua próxima luta oficial vai aparecer aqui."
 
@@ -3759,9 +3753,6 @@ msgstr "Exposição na transmissão"
 
 msgid "Your stamina ceiling recovers only partially before the next match (-5% per fight won today)."
 msgstr "Seu teto de fôlego só se recupera em parte antes da próxima luta (-5% por luta vencida hoje)."
-
-msgid "Tier 2 sponsors cut their offers by 25%."
-msgstr "Patrocinadores de nível 2 cortam as propostas em 25%."
 
 msgid "Losses drain twice the hype."
 msgstr "Derrotas tiram o dobro de hype."
@@ -3908,21 +3899,6 @@ msgstr "CUSTO DE VIDA"
 msgid "INSTRUCTIONAL ROYALTIES"
 msgstr "ROYALTIES DE INSTRUCIONAL"
 
-msgid "-25% Living Cost"
-msgstr "-25% no custo de vida"
-
-msgid "-10 Fatigue / month"
-msgstr "-10 de fadiga por mês"
-
-msgid "TIER 1 · LOCAL BARTER"
-msgstr "NÍVEL 1 · PERMUTA LOCAL"
-
-msgid "TIER 2 · REGIONAL BRAND"
-msgstr "NÍVEL 2 · MARCA REGIONAL"
-
-msgid "TIER 3 · GLOBAL BRAND"
-msgstr "NÍVEL 3 · MARCA GLOBAL"
-
 msgid "POST"
 msgstr "POST"
 
@@ -3934,9 +3910,6 @@ msgstr "EVENTO"
 
 msgid "TIER"
 msgstr "NÍVEL"
-
-msgid "BARTER"
-msgstr "PERMUTA"
 
 msgid "BONUSES"
 msgstr "BÔNUS"
@@ -3991,9 +3964,6 @@ msgstr "BEBIDAS"
 
 msgid "EYEWEAR"
 msgstr "ÓCULOS"
-
-msgid "+40 Hype / month"
-msgstr "+40 de hype por mês"
 
 msgid "Season closes: IBJJF No-Gi ranking #%d for %s."
 msgstr "Fim de temporada: ranking IBJJF sem quimono #%d para %s."
@@ -4057,9 +4027,6 @@ msgstr " · compromissos: %s · %d meses"
 
 msgid " · replaces %s"
 msgstr " · substitui %s"
-
-msgid "%s · Tier %d · %s"
-msgstr "%s · nível %d · %s"
 
 msgid "Push Press BJJ: %s stays humble and thanks the team after facing %s."
 msgstr "Push Press BJJ: %s mantém a humildade e agradece à equipe depois de enfrentar %s."
@@ -5053,3 +5020,24 @@ msgstr "BARBA EM PONTA"
 
 msgid "SOUL PATCH"
 msgstr "MOSCA"
+
+msgid "REGIONAL BRAND"
+msgstr "MARCA REGIONAL"
+
+msgid "GLOBAL BRAND"
+msgstr "MARCA GLOBAL"
+
+msgid "TO ATTRACT A %s"
+msgstr "PARA ATRAIR UMA %s"
+
+msgid "%d EVENTS (%d) · %d WINS (%d) · %d PODIUMS (%d) · %d HYPE (%d)"
+msgstr "%d EVENTOS (%d) · %d VITÓRIAS (%d) · %d PÓDIOS (%d) · %d DE HYPE (%d)"
+
+msgid " · GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS"
+msgstr " · OURO NO UFC BJJ OPEN, GRAND SLAM IBJJF OU ADCC TRIALS/MUNDIAL"
+
+msgid "Offers arrive in the Office inbox, at most one every three months."
+msgstr "As propostas chegam à caixa de entrada do Escritório, no máximo uma a cada três meses."
+
+msgid "Regional sponsors cut their offers by 25%."
+msgstr "Patrocinadores regionais cortam as propostas em 25%."

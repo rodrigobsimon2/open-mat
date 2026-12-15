@@ -9,7 +9,7 @@ extends CareerModal
 ## Example: hub.open_modal(CareerPartnersModal.create(hub))
 
 const WIDTH: float = 1400.0
-const TIER_COLORS: Dictionary = {1: Color("#c08a4a"), 2: Color("#b8c4d6"), 3: Color("#f2c94c")}
+const TIER_COLORS: Dictionary = {2: Color("#b8c4d6"), 3: Color("#f2c94c")}
 
 
 static func create(owner_hub: CareerHub) -> CareerPartnersModal:
@@ -24,11 +24,21 @@ func build() -> void:
 	body.add_child(CareerFifa.title(count, 22, UiTokens.INK_2, 700))
 	if state.sponsors.is_empty():
 		body.add_child(CareerFifa.title("NO SPONSORS YET", 26, CareerFifa.MUTED_LIGHT))
-		body.add_child(CareerFifa.body("Offers arrive in the Office inbox as your hype grows.", 19, CareerFifa.MUTED_LIGHT))
 	for sponsor_id: String in sorted_deals(state):
 		body.add_child(_deal_row(state.sponsors[sponsor_id], CareerCatalog.sponsor(sponsor_id)))
+	_next_brand(state)
 	body.add_child(CareerFifa.title(_royalties_text(state), 20, UiTokens.INK))
 	body.add_child(CareerFifa.pad_prompt(["○ BACK"], 17))
+
+
+func _next_brand(state: CareerState) -> void:
+	## What is still missing for the next kind of brand to write (CareerSponsorMerit).
+	var tier: int = CareerSponsorMerit.next_tier(state)
+	if tier > 0:
+		var kind: String = LocalText.message(str(CareerSponsorship.TIERS[tier]["name"]))
+		body.add_child(CareerFifa.title(LocalText.message("TO ATTRACT A %s") % kind, 20, TIER_COLORS[tier]))
+		body.add_child(CareerFifa.body(CareerSponsorMerit.progress_text(state, tier), 18, CareerFifa.MUTED_LIGHT))
+	body.add_child(CareerFifa.body("Offers arrive in the Office inbox, at most one every three months.", 18, CareerFifa.MUTED_LIGHT))
 
 
 static func sorted_deals(state: CareerState) -> PackedStringArray:
@@ -61,9 +71,7 @@ func _deal_row(signed: Dictionary, entry: Dictionary) -> Control:
 
 
 static func deal_terms(entry: Dictionary, signed: Dictionary) -> String:
-	## "PAYS $700 / MONTH · $150 / WIN · ... GOAL 1/2" or the Tier 1 perk.
-	if entry.has("perk"):
-		return LocalText.message("BARTER: %s   ·   %s") % [LocalText.message(str(entry["perk"])), CareerSponsorship.duty_text(entry)]
+	## "PAYS $700 / MONTH · $150 / WIN · ... GOAL 1/2".
 	var monthly: String = CareerStyle.money(roundi(int(signed.get("monthly", entry["monthly"])) * CareerImage.pay_factor(signed)))
 	var goal: String = LocalText.message("   GOAL %d/%d") % [int(signed.get("progress", 0)), int(entry["goal_target"])]
 	return LocalText.message("PAYS %s / MONTH · %s%s") % [monthly, CareerSponsorship.bonus_text(entry), goal]

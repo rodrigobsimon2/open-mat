@@ -16,7 +16,8 @@
 # notarized), <output dir>/OpenMat-windows.zip (OpenMat.exe + OpenMat.pck) and
 # <output dir>/VERSION. For the game's updater (godot/updates), also the two packs on
 # their own, OpenMat-macos.pck and OpenMat-windows.pck, and update.json with their size
-# and SHA-256. OPENMAT_UPDATE_KEY is what the game shows the server to ask for them;
+# and SHA-256. SHA256SUMS.txt lists every published file and what is inside the
+# Windows zip, for `sha256sum -c` and for the page. OPENMAT_UPDATE_KEY is what the game shows the server to ask for them;
 # without it the build never updates itself. The version is config/version in project.godot; the
 # build number is OPEN_MAT_BUILD (the workflow's run number; 0 by default).
 # Downloads (official GitHub release, SHA-512 pinned below) go to
@@ -34,6 +35,7 @@ TEMPLATES_SHA512="ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2
 TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
 # Only what the two presets use: the whole set is 1.3 GB.
 TEMPLATE_FILES="macos.zip windows_release_x86_64.exe version.txt"
+TOOLS=$(cd "$(dirname "$0")" && pwd -P)
 CACHE="${OPEN_MAT_EXPORT_CACHE:-$HOME/.cache/open-mat-export}"
 # Room for the pack the editor writes in /tmp before moving it out.
 TEMP_NEEDED_KB=$((2 * 1024 * 1024))
@@ -89,6 +91,15 @@ enable_etc2_astc() {
     grep -q '^textures/vram_compression/import_etc2_astc=true$' "$settings" && return
     grep -q '^\[rendering\]$' "$settings" || fail "$settings has no [rendering] section."
     sed -i '/^\[rendering\]$/a textures/vram_compression/import_etc2_astc=true' "$settings"
+}
+
+drop_diagnostics() {
+    # The Debug Drawer is a diagnosis library no scene of the game uses. Left in,
+    # it ships an unsigned third-party DLL beside the game, one more file for an
+    # antivirus to doubt (operator, 15/12/2026: "o mais clean possivel"). The
+    # extension list is written again by the import.
+    rm -rf "$1/addons/debug_drawer"
+    rm -f "$1/.godot/extension_list.cfg"
 }
 
 write_server() {
@@ -161,10 +172,27 @@ write_update() {
         "$2" "$3" "$GODOT_VERSION" "$(pack_entry "$1/OpenMat-macos.pck")" "$(pack_entry "$1/OpenMat-windows.pck")" >"$1/update.json"
 }
 
+check_windows_files() {
+    # check_windows_files <folder>: the game is its executable and its pack. A
+    # third file is a library or a wrapper nobody asked for.
+    extra=$(find "$1" -mindepth 1 ! -name OpenMat.exe ! -name OpenMat.pck)
+    [ -z "$extra" ] || fail "the Windows build has unexpected files: $extra."
+}
+
+write_checksums() {
+    # write_checksums <output dir>: SHA-256 of what is published, in the format
+    # sha256sum -c reads. OpenMat.exe is inside the zip, where people run it.
+    (
+        cd "$1"
+        sha256sum OpenMat-macos.zip OpenMat-windows.zip OpenMat-macos.pck OpenMat-windows.pck update.json
+        cd windows
+        sha256sum OpenMat.exe
+    ) >"$1/SHA256SUMS.txt"
+}
+
 smoke_test() {
     # smoke_test <godot> <pck>: runs the exported pack headless for 600 frames
-    # with its own user folder. The Windows pack has no Linux Debug Drawer
-    # library, so only that extension's load errors are expected.
+    # with its own user folder. No error is expected.
     home="$(dirname "$2")/../smoke"
     log="$(dirname "$2")/../smoke.log"
     rm -rf "$home"
@@ -172,7 +200,7 @@ smoke_test() {
     XDG_DATA_HOME="$home" XDG_CONFIG_HOME="$home" timeout 600 "$1" --headless --main-pack "$2" --quit-after 600 >"$log" 2>&1 \
         || fail "the exported pack did not run; log in $log."
     rm -rf "$home"
-    if grep -E "SCRIPT ERROR|^ERROR" "$log" | grep -v -e "debug_drawer" -e "Debug-Drawer" >&2; then
+    if grep -E "SCRIPT ERROR|^ERROR" "$log" >&2; then
         fail "the exported pack reported errors; log in $log."
     fi
 }
@@ -186,6 +214,7 @@ main() {
     godot=$(find_godot)
     install_templates
     enable_etc2_astc "$project"
+    drop_diagnostics "$project"
     write_server "$project" "${3:-${OPENMAT_SERVER:-}}" "${OPENMAT_UPDATE_KEY:-}"
     version=$(project_version "$project")
     stamp_version "$project" "$version" "${OPEN_MAT_BUILD:-0}"
@@ -202,10 +231,13 @@ main() {
     mv "$out/macos/OpenMat-macos.zip" "$out/OpenMat-macos.zip"
     echo "Exporting Windows"
     export_preset "$godot" "$project" "Windows Desktop" "$out/windows/OpenMat.exe"
+    check_windows_files "$out/windows"
+    python3 "$TOOLS/pe_checksum.py" "$out/windows/OpenMat.exe" || fail "could not write the checksum of OpenMat.exe."
     echo "Running the exported pack headless"
     smoke_test "$godot" "$out/windows/OpenMat.pck"
     (cd "$out/windows" && zip -q -r "$out/OpenMat-windows.zip" .)
     write_update "$out" "$version" "${OPEN_MAT_BUILD:-0}"
+    write_checksums "$out"
     ls -l "$out"/OpenMat-*
 }
 

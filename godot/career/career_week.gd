@@ -19,7 +19,7 @@ extends RefCounted
 ##   and sparring pay 1 SP at every gym (no gym bonus since 01/12/2026);
 ##   a camp run with monthly fatigue at 75+ pays half (OVERTRAINED_SP_SCALE),
 ##   the fraction kept in CareerState.sp_progress.
-## Prototype: the injury roll, seminar fee scaling and Tier-1 perks' sizes.
+## Prototype: the injury roll and seminar fee scaling.
 ## Example: CareerWeek.preview(state, CareerCatalog.action("drill")).energy -> -25
 
 const HIGH_FATIGUE: int = 75
@@ -319,16 +319,8 @@ static func _expire_invites(state: CareerState) -> void:
 	CareerMedia.prune_invites(state, 1)
 
 
-static func living_cost(state: CareerState) -> int:
-	## Housing + food; a Tier 1 barter sponsor takes 25% off.
-	var living: int = CareerCatalog.LIVING_COST
-	if _has_perk(state, "-25% Living Cost"):
-		living = roundi(living * 0.75)
-	return living
-
-
 static func fixed_cost(state: CareerState) -> int:
-	return living_cost(state) + _gym_fee(state, _upcoming_classes(state, state.teaching_at_gym))
+	return CareerCatalog.LIVING_COST + _gym_fee(state, _upcoming_classes(state, state.teaching_at_gym))
 
 
 static func month_forecast(state: CareerState, preview_teaching: bool = false) -> MonthReport:
@@ -339,7 +331,7 @@ static func month_forecast(state: CareerState, preview_teaching: bool = false) -
 
 static func _month_budget(state: CareerState, upcoming_classes: int) -> MonthReport:
 	var report: MonthReport = MonthReport.new()
-	report.expenses["LIVING COST"] = living_cost(state)
+	report.expenses["LIVING COST"] = CareerCatalog.LIVING_COST
 	var gym_fee: int = _gym_fee(state, upcoming_classes)
 	if gym_fee > 0:
 		report.expenses["GYM FEE"] = gym_fee
@@ -434,20 +426,7 @@ static func _settle(state: CareerState, report: MonthReport) -> void:
 	state.cash = maxi(0, state.cash + income - expenses)
 	state.debt = 0
 	report.balance = state.cash
-	var fatigue: int = (
-		state.monthly_fatigue - 10
-		if _has_perk(state, "-10 Fatigue / month")
-		else state.monthly_fatigue
-	)
-	state.monthly_fatigue = fatigue
 	report.fatigue_carried = state.monthly_fatigue
-
-
-static func _has_perk(state: CareerState, perk: String) -> bool:
-	for slot: String in state.sponsors:
-		if str(CareerCatalog.sponsor(str(state.sponsors[slot]["id"])).get("perk", "")) == perk:
-			return true
-	return false
 
 
 static func in_debt(state: CareerState) -> bool:

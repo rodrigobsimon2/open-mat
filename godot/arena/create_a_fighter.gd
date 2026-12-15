@@ -30,6 +30,9 @@ const NAME_ROWS: PackedStringArray = ["first_name", "last_name", "nickname"]
 ## standalone CAF shows identity and appearance, never the build.
 const CATEGORY_VIEWS: Dictionary = {"BODY": "shape", "FACE": "shape"}
 const BUILD_PREVIEW: Rect2 = Rect2(40.0, 90.0, 560.0, 900.0)
+const EDITOR_PREVIEW: Rect2 = Rect2(640.0, 70.0, 680.0, 910.0)
+## The soft light on the desk behind the fighter.
+const GLOW_WIDTH: float = 1300.0
 
 ## New Career supplies its unsaved draft. Standalone CAF edits identity and appearance.
 var build_setup: bool = false
@@ -75,8 +78,9 @@ func _ready() -> void:
 	if build_setup:
 		categories = PackedStringArray(["CAREER BUILD"])
 		category = 0
-	_build_backdrop()
-	preview = CafPreview.create(self, profile, BUILD_PREVIEW if build_setup else Rect2(640.0, 70.0, 680.0, 910.0))
+	var stage: Rect2 = BUILD_PREVIEW if build_setup else EDITOR_PREVIEW
+	_build_backdrop(stage)
+	preview = CafPreview.create(self, profile, stage)
 	preview_rig = preview.rig
 	_dressed_appearance = _appearance_key()
 	if build_setup:
@@ -106,16 +110,34 @@ static func _ensure_pad_actions() -> void:
 		InputMap.action_add_event(action, pad)
 
 
-func _build_backdrop() -> void:
-	## The cover photograph behind the desk scrim (Hallmark redesign 07/12/2026).
-	var backdrop: Control = UiKit.backdrop(self, load(TitlePresentation.COVER_SCREEN_PATH) as Texture2D, 0.9)
-	## The photograph stays a quiet ground: in the editor the cover athlete
-	## stood right behind the fighter being edited (review F18).
-	var veil: ColorRect = ColorRect.new()
-	veil.color = Color(UiTokens.PAPER, 0.8)
-	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.add_child(veil)
+func _build_backdrop(stage: Rect2) -> void:
+	## A plain desk (operator, 15/12/2026: "meu lutador deveria usar uma tela neutra"),
+	## a little lighter behind the fighter so a black kit keeps its outline.
+	var desk: ColorRect = ColorRect.new()
+	desk.name = "Desk"
+	desk.color = UiTokens.PAPER
+	desk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	desk.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(desk)
+	var ramp: Gradient = Gradient.new()
+	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	ramp.set_color(0, UiTokens.PAPER_3)
+	ramp.set_color(1, Color(UiTokens.PAPER_3, 0.0))
+	var glow: GradientTexture2D = GradientTexture2D.new()
+	glow.gradient = ramp
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	glow.width = 512
+	glow.height = 512
+	var light: TextureRect = TextureRect.new()
+	light.texture = glow
+	light.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	light.stretch_mode = TextureRect.STRETCH_SCALE
+	light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	light.size = Vector2(GLOW_WIDTH, GLOW_WIDTH)
+	light.position = stage.get_center() - light.size * 0.5
+	add_child(light)
 
 
 func _build_columns() -> void:

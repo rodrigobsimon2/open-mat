@@ -418,7 +418,7 @@ func _build_card() -> void:
 	body.name = "Body"
 	body.size = Vector2(CARD_WIDTH, CARD_HEIGHT)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_theme_stylebox_override("panel", UiTokens.box(Color(UiTokens.PAPER_2, 0.94), UiTokens.RULE, UiTokens.RULE_WIDTH))
+	body.add_theme_stylebox_override("panel", UiTokens.box(UiTokens.PAPER_2, UiTokens.RULE, UiTokens.RULE_WIDTH))
 	card.add_child(body)
 	card_title = UiTokens.text("", UiTokens.BODY, UiTokens.INK, 600)
 	card_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

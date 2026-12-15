@@ -4,8 +4,6 @@ extends RefCounted
 ## 01/12/2026: "separe os sponsors em tiers ... quais compromissos eu tenho que
 ## ter com eles"; then "tem que ser numa semana aleatória e o sponsor que faz
 ## o call": the brand calls, the athlete answers). Prototype sizes:
-## - Tier 1 LOCAL BARTER: a perk in place of a monthly retainer
-##   (CareerCatalog.SPONSORS "perk"); calls once a month (post); 6-month deal.
 ## - Tier 2 REGIONAL BRAND: monthly fee, $150 per win, $300 per event podium,
 ##   a one-time goal bonus; calls twice (post, event activation); 6 months.
 ## - Tier 3 GLOBAL BRAND: monthly fee, $500 per win, $1,000 per podium,
@@ -31,11 +29,9 @@ extends RefCounted
 ##   -> "3 CALLS / MONTH: POST · APPEARANCE · EVENT"
 
 const TIERS: Dictionary = {
-	1: {"name": "TIER 1 · LOCAL BARTER", "months": 6, "win": 0, "podium": 0, "hype_month": 0,
-		"calls": ["post"]},
-	2: {"name": "TIER 2 · REGIONAL BRAND", "months": 6, "win": 75, "podium": 150, "hype_month": 0,
+	2: {"name": "REGIONAL BRAND", "months": 6, "win": 75, "podium": 150, "hype_month": 0,
 		"calls": ["post", "event"]},
-	3: {"name": "TIER 3 · GLOBAL BRAND", "months": 12, "win": 250, "podium": 500, "hype_month": 60,
+	3: {"name": "GLOBAL BRAND", "months": 12, "win": 250, "podium": 500, "hype_month": 60,
 		"calls": ["post", "appearance", "event"]},
 }
 ## What completing each commitment costs and pays (CareerState fields).
@@ -61,7 +57,7 @@ const LEVEL_UP_MONTHS: int = 3
 
 
 static func tier_terms(entry: Dictionary) -> Dictionary:
-	return TIERS.get(int(entry.get("tier", 1)), TIERS[1])
+	return TIERS.get(int(entry.get("tier", 2)), TIERS[2])
 
 
 static func calls(entry: Dictionary) -> Array:
@@ -115,10 +111,8 @@ static func duty_text(entry: Dictionary) -> String:
 
 
 static func bonus_text(entry: Dictionary) -> String:
-	## What the deal pays besides the monthly fee (or the Tier 1 perk).
+	## What the deal pays besides the monthly fee.
 	var terms: Dictionary = tier_terms(entry)
-	if entry.has("perk"):
-		return LocalText.message(str(entry["perk"]))
 	var parts: PackedStringArray = [
 		LocalText.message("%s / WIN") % CareerStyle.money(int(terms["win"])),
 		LocalText.message("%s / PODIUM") % CareerStyle.money(int(terms["podium"])),
@@ -194,7 +188,7 @@ static func offer_rows(entry: Dictionary, monthly: int) -> Array[PackedStringArr
 	## [caption, value] lines of a sponsor offer (CareerDecisionModal).
 	var rows: Array[PackedStringArray] = [
 		PackedStringArray(["TIER", LocalText.message(str(tier_terms(entry)["name"]))]),
-		PackedStringArray(["PAYS", LocalText.message("BARTER") if monthly == 0 else LocalText.message("%s / MONTH") % CareerStyle.money(monthly)]),
+		PackedStringArray(["PAYS", LocalText.message("%s / MONTH") % CareerStyle.money(monthly)]),
 		PackedStringArray(["BONUSES", bonus_text(entry).to_upper()]),
 		PackedStringArray(["DUTIES", duty_text(entry) + " · " + _call_fees(entry)]),
 		PackedStringArray(["EXCLUSIVE", LocalText.message("NO OTHER %s BRAND WHILE SIGNED") % " / ".join(Array(niches(entry)).map(LocalText.message))]),
@@ -403,8 +397,8 @@ static func _clean_month(state: CareerState, entry: Dictionary, signed: Dictiona
 
 
 static func monthly_hype(entry: Dictionary) -> int:
-	## Tier 3 exposure plus a Tier 1 hype perk (Corner Barbershop).
-	return int(tier_terms(entry)["hype_month"]) + int(entry.get("perk_hype", 0))
+	## The exposure a global brand gives.
+	return int(tier_terms(entry)["hype_month"])
 
 
 static func _breach(report: CareerWeek.MonthReport, entry: Dictionary, signed: Dictionary, missed: int) -> void:

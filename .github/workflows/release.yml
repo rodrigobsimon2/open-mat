@@ -2,6 +2,10 @@
 # Scan address built in, and publishes both as a release of this repository
 # (operator, 14/12/2026). The work is in tools/export_game.sh.
 #
+# Three jobs: build, defender (Microsoft Defender reads every file to be published,
+# operator, 15/12/2026: "passar nas análises dos antivirus") and publish, which only
+# runs when Defender found nothing, over the same bytes (SHA256SUMS.txt).
+#
 # Version: config/version in godot/project.godot; build number: the run number.
 # Run by hand (Actions -> Release -> Run workflow, or `gh workflow run release.yml`):
 # replaces the release "latest". Pushing the tag v<version> makes a permanent release.
@@ -35,6 +39,7 @@ jobs:
           sparse-checkout: |
             /godot/
             /tools/export_game.sh
+            /tools/pe_checksum.py
           sparse-checkout-cone-mode: false
           filter: blob:none
 
@@ -83,12 +88,87 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # What the next two jobs read: the same files, scanned and then published.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: |
+            ${{ runner.temp }}/build/OpenMat-macos.zip
+            ${{ runner.temp }}/build/OpenMat-windows.zip
+            ${{ runner.temp }}/build/OpenMat-macos.pck
+            ${{ runner.temp }}/build/OpenMat-windows.pck
+            ${{ runner.temp }}/build/update.json
+            ${{ runner.temp }}/build/SHA256SUMS.txt
+            ${{ runner.temp }}/build/VERSION
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  defender:
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: release
+
+      # The runner excludes its whole disk from Defender; -DisableRemediation makes a
+      # custom scan ignore exclusions, open archives and only report. The EICAR file,
+      # the harmless sample every antivirus knows, proves that the scan really reads.
+      - name: Scan with Microsoft Defender
+        shell: pwsh
+        run: |
+          $defender = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          & $defender -SignatureUpdate
+          Expand-Archive release\OpenMat-windows.zip -DestinationPath release\windows
+          New-Item -ItemType Directory control | Out-Null
+          $sample = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$' + 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
+          [IO.File]::WriteAllText("$pwd\control\sample.txt", $sample)
+          & $defender -Scan -ScanType 3 -File "$pwd\control" -DisableRemediation
+          if ($LASTEXITCODE -ne 2) { Write-Output "::error::Defender missed the test sample (exit $LASTEXITCODE); the scan proves nothing."; exit 1 }
+          & $defender -Scan -ScanType 3 -File "$pwd\release" -DisableRemediation
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::Defender did not clear the build (exit $LASTEXITCODE)."; exit 1 }
+          (Get-MpComputerStatus).AntivirusSignatureVersion | ForEach-Object { "Defender found nothing (definitions $_)." }
+          exit 0
+
+  publish:
+    needs: [build, defender]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: release
+
+      - name: Check the files against SHA256SUMS.txt
+        working-directory: release
+        run: grep -v ' OpenMat.exe$' SHA256SUMS.txt | sha256sum --check --strict
+
       - name: Publish the release
+        working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          version=$(cat "$RUNNER_TEMP/build/VERSION")
+          version=$(cat VERSION)
+          cat >"$RUNNER_TEMP/notes.md" <<NOTES
+          Versão ${version}, build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}. Face Scan: ${OPENMAT_SERVER}. Projeto pessoal, educacional e sem fins lucrativos.
+
+          macOS (Apple Silicon): abra OpenMat-macos.zip e rode Open Mat.app. A assinatura é ad-hoc, sem notarização: baixado pelo navegador, o macOS bloqueia na primeira vez (Ajustes do Sistema -> Privacidade e Segurança -> Abrir Mesmo Assim). Baixado pelo gh, abre direto.
+
+          Windows: extraia OpenMat-windows.zip e rode OpenMat.exe (o .pck fica na mesma pasta).
+
+          Os arquivos passaram pelo Microsoft Defender antes de publicar. SHA-256:
+
+          \`\`\`
+          $(cat SHA256SUMS.txt)
+          \`\`\`
+          NOTES
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             tag="$GITHUB_REF_NAME"
             set -- --title "Open Mat $version (build $GITHUB_RUN_NUMBER)"
@@ -98,8 +178,5 @@ jobs:
             set -- --title "Open Mat $version (build $GITHUB_RUN_NUMBER, $(date -u +%d/%m/%Y))" --prerelease
           fi
           # The .pck files and update.json are what installed games update from (release "latest").
-          gh release create "$tag" "$RUNNER_TEMP/build/OpenMat-macos.zip" "$RUNNER_TEMP/build/OpenMat-windows.zip" \
-            "$RUNNER_TEMP/build/OpenMat-macos.pck" "$RUNNER_TEMP/build/OpenMat-windows.pck" "$RUNNER_TEMP/build/update.json" \
-            --target "$GITHUB_SHA" "$@" --notes "Versão ${version}, build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}. Face Scan: ${OPENMAT_SERVER}. Projeto pessoal, educacional e sem fins lucrativos.
-          macOS (Apple Silicon): abra OpenMat-macos.zip e rode Open Mat.app. A assinatura é ad-hoc, sem notarização: baixado pelo navegador, o macOS bloqueia na primeira vez (Ajustes do Sistema -> Privacidade e Segurança -> Abrir Mesmo Assim). Baixado pelo gh, abre direto.
-          Windows: extraia OpenMat-windows.zip e rode OpenMat.exe (o .pck fica na mesma pasta)."
+          gh release create "$tag" OpenMat-macos.zip OpenMat-windows.zip OpenMat-macos.pck OpenMat-windows.pck \
+            update.json SHA256SUMS.txt --target "$GITHUB_SHA" "$@" --notes-file "$RUNNER_TEMP/notes.md"

@@ -148,6 +148,7 @@ func _test_title_presentation() -> void:
 	for path: String in [
 		TitlePresentation.OPEN_MAT_LOGO_PATH,
 		TitlePresentation.COVER_SCREEN_PATH,
+		TitlePresentation.COVER_LOGO_PATH,
 		TitlePresentation.UFC_BJJ_LOGO_PATH,
 		TitlePresentation.ADCC_LOGO_PATH,
 		TitlePresentation.IBJJF_LOGO_PATH,
@@ -209,7 +210,14 @@ func _test_title_presentation() -> void:
 		and SoundtrackPlayer.find(self).context == SoundtrackPlayer.CONTEXT_MENU,
 		"soundtrack starts when ✕ opens the main menu"
 	)
-	_expect(title.buttons[0].get_parent().position.y >= 300.0, "menu clears the cover logo")
+	_expect(is_equal_approx(title.cover_logo.modulate.a, 1.0), "the logo is on the cover when the menu starts to appear")
+	var prompt: RichTextLabel = title.press_start_banner.get_child(0) as RichTextLabel
+	_expect(prompt.position.y >= TitlePresentation.COVER_LOGO_RECT.end.y and prompt.get_rect().end.x <= TitlePresentation.LETTERING_LEFT, "the prompt reads on the plain wall, under the logo")
+	title._process(TitlePresentation.CROSSFADE_SECONDS + 0.1)
+	_expect(is_zero_approx(title.cover_logo.modulate.a) and title.main_menu_layer.modulate.a == 1.0, "the logo leaves as the menu fades in")
+	title._enter_phase(TitlePresentation.Phase.PRESS_START)
+	_expect(is_equal_approx(title.cover_logo.modulate.a, 1.0), "○ back to the cover brings the logo back")
+	title._enter_phase(TitlePresentation.Phase.MAIN_MENU)
 	_expect(
 		title.phase == TitlePresentation.Phase.MAIN_MENU and title.main_menu_layer.visible,
 		"controller confirm opens NBA 2K-style main menu over cover art"

@@ -207,8 +207,7 @@ assinatura ad-hoc e sem notarização: os templates oficiais só trazem o binár
 universal do macOS) e `OpenMat-windows.zip` (`OpenMat.exe` e `OpenMat.pck`),
 com o endereço publicado do Face Scan em `account_server.cfg`. Antes de zipar
 o Windows, o script roda o `.pck` exportado em headless por 600 quadros e falha
-em qualquer erro, fora os da biblioteca Linux do Debug Drawer, que não vai no
-pacote. A rodada manual troca a release `latest`
+em qualquer erro. A rodada manual troca a release `latest`
 (`gh release download latest -R rodrigobsimon2/open-mat -p 'OpenMat-macos.zip'`).
 **Versão** (operador, 14/12/2026: "e a versão"): o `config/version` do
 `project.godot` (três números, `0.1.0`), e a build é o número da rodada do
@@ -232,6 +231,22 @@ Baixado pelo navegador, o app do Mac é barrado na primeira abertura
 direto. Para rodar localmente:
 `tools/export_game.sh <cópia de godot/> <saída> https://…`. O script altera a
 pasta que recebe. Regressão em `tests/test_export_game.py`.
+
+**Ícone e pacote limpo** (operador, 15/12/2026: "mude os icones do executavel
+também, temos as imagens no nosso repo, adicione checksums tudo para ficar o mais
+clean possivel e passar nas análises dos antivirus"). `tools/build_app_icon.py`
+recorta o escudo do logo em `godot/assets/app/` (`icon.png`, `icon.ico`, `icon.icns`).
+O export troca o ícone e os dados do `.exe` sem refazer o checksum do cabeçalho, e
+`tools/pe_checksum.py` o corrige. O Debug Drawer sai da cópia do build
+(`drop_diagnostics`): era uma DLL de terceiros sem assinatura que o jogo não usa, e
+o zip do Windows só pode ter o `.exe` e o `.pck`. A release leva `SHA256SUMS.txt`, e
+a página ensina a conferir. O workflow tem três etapas: `build`, `defender` (o
+Microsoft Defender lê todos os arquivos, com uma amostra EICAR que prova que ele
+está lendo) e `publish`, que só roda se ele não achar nada. O ícone do arquivo só
+muda para quem baixa de novo, porque a atualização não mexe nos arquivos instalados.
+Nada disso tira o aviso do SmartScreen nem o do macOS: só uma assinatura paga, que
+mostra o nome do titular. No Windows o jogo chama o PowerShell para guardar o login
+com DPAPI (`SecretVault`, plano v4), o que um antivírus pode estranhar.
 
 **Atualização automática** (operador, 15/12/2026: "tem que ter um autoupdater,
 quem já tem uma versão do game não precisa ficar baixando toda hora um novo").
@@ -269,7 +284,8 @@ avisos (projeto sem fins lucrativos, sem vínculo, marcas, material do jogo
 original, Face Scan e pedido de retirada). A versão escrita na página tem de ser a
 do `project.godot` (teste em `test_export_game.py`). Servida em
 `https://theopenmatgame.space/` (domínio do operador na Hostinger, de 15/12/2026 a
-15/12/2027, com os quatro registros A do GitHub Pages; o endereço `github.io` redireciona.
+15/12/2027, com os quatro registros A do GitHub Pages em `@` e em `www`, porque com CNAME no `www` o
+certificado não o cobria; o endereço `github.io` redireciona.
 O mesmo domínio envia os códigos de login pelo Resend, com o SMTP configurado no
 Supabase; não apague `resend._domainkey`, `send`, `rsend` e `_dmarc`), neste
 repositório (operador, 15/12/2026: "mova o github pages pra lá"), pelo workflow `pages.yml`, que publica a pasta a cada mudança na
@@ -631,11 +647,19 @@ POST-FIGHT → HUB`.
   luta. As demais campanhas são da marca. O atleta confirma ou recusa pelo
   calendário, pelo treino ou pela caixa de entrada; recusar é advertência e
   libera o bloco. Cachês creditados quando a semana roda:
-  post $40, presença em loja $100, campanha $150, inclusive nos
-  contratos locais com permuta. As marcas ocupam no máximo um bloco por
+  post $40, presença em loja $100, campanha $150. As marcas ocupam no máximo um bloco por
   semana e dois por mês, somando todos os contratos
   (`CareerSponsorAgenda.MAX_PER_MONTH`; operador, 13/12/2026: "tem que ter
   menos eventos de marcas", quatro contratos pediam até 12). Datas emitidas e situações ficam no save.
+- **Patrocínio por resultado** (operador, 15/12/2026: "remova os patrocinios
+  genericos, não precisamos mais deles, e dificulte mais pra conseguir um
+  patrocinio, não podemos ganhar um logo de cara"). O açaí, a farmácia e a
+  barbearia saíram, com a permuta. `CareerSponsorMerit` pede um histórico antes
+  de uma marca escrever: regional com 8 eventos, 15 vitórias, 3 pódios e 1.500 de
+  hype ou mais; global com 20 eventos, 40 vitórias, 8 pódios, 5.000 de hype ou
+  mais e um ouro em evento grande. Chega no máximo uma proposta a cada 12 semanas.
+  Os números são calibração minha. Contratos assinados e renovações não mudam. A
+  tela de patrocínios mostra o que falta.
 - Dar aulas na academia é opcional e começa desligado. Cada semana de aulas
   ocupa o primeiro bloco do camp, custa 15 de energia e soma 5 de fadiga.
   Quatro semanas rendem $1.050 no fechamento do mês. O pagamento é
@@ -1027,6 +1051,17 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 
 ### Apresentação
 
+- **Capa** (operador, 15/12/2026: "não quero o cara na capa", "remover ela [a logo]
+  quando o fade do menu aparecer"). Um mural de letras pintadas, gerado por IA a partir
+  do pedido dele, no lugar da foto do atleta. A fonte é `inputs/cover/open-mat-cover.jpg`,
+  e `tools/cover_art` (Rust) a separa na parede sem a logo e no pedaço da imagem que tem
+  a logo: `cargo run --release --manifest-path tools/cover_art/Cargo.toml --
+  inputs/cover/open-mat-cover.jpg godot/assets/presentation`. Um sobre o outro devolvem
+  a imagem original. A logo some enquanto o menu entra e volta com ○. As letras começam
+  em x = 830 (`LETTERING_LEFT`), e todo texto da tela fica na parede lisa à esquerda.
+  Numa capa nova, meça de novo `LOGO` e `COVER_LOGO_RECT`. MEU LUTADOR e a montagem da
+  carreira têm fundo neutro, sem a capa (operador, 15/12/2026: "meu lutador deveria usar
+  uma tela neutra").
 - **Câmera** (`GrapplingCamera`): mesmo perfil de transmissão em todos os
   eventos, com limites físicos de cada arena. No chão usa as câmeras autorais
   do original (`OriginalCameraShots`,

@@ -16,6 +16,10 @@ const ARENA_SCENE_PATH: String = "res://arena/grappling_arena.tscn"
 const PRESENTATION_DIR: String = "res://assets/presentation/"
 const OPEN_MAT_LOGO_PATH: String = PRESENTATION_DIR + "open-mat-logo.png"
 const COVER_SCREEN_PATH: String = PRESENTATION_DIR + "open-mat-26-presentation-screen.jpg"
+## The logo's own piece of the cover and its place on the 1920 x 1080 screen. Over the
+## wall it gives the whole picture back (tools/cover_art, from inputs/cover/).
+const COVER_LOGO_PATH: String = PRESENTATION_DIR + "open-mat-cover-logo.png"
+const COVER_LOGO_RECT: Rect2 = Rect2(24.0, 96.0, 756.0, 432.0)
 const UFC_BJJ_LOGO_PATH: String = PRESENTATION_DIR + "ufc-bjj-logo.png"
 const ADCC_LOGO_PATH: String = PRESENTATION_DIR + "adcc-logo.png"
 const IBJJF_LOGO_PATH: String = PRESENTATION_DIR + "ibjjf-logo.svg"
@@ -68,9 +72,13 @@ const STUDIO_SECONDS: float = 3.8
 const FADE_SECONDS: float = 1.15
 const CROSSFADE_SECONDS: float = 0.65
 const MENU_WIDTH: float = 520.0
-## Below the OPEN MAT logo of the cover art (logo ends near y = 280 at 1080p).
-const MENU_TOP: float = 380.0
-const MENU_PROMPTS: Array = [["▲▼ LS", "Navigate"], ["✕", "Select"], ["○", "Title screen"], ["R3", "Next track"]]
+## The menu takes the place of the cover's logo, which leaves as it fades in (operator,
+## 15/12/2026: "remover ela quando o fade do menu aparecer").
+const MENU_TOP: float = 340.0
+## The soundtrack card shows R3 whenever a track starts; here it ran over the lettering.
+const MENU_PROMPTS: Array = [["▲▼ LS", "Navigate"], ["✕", "Select"], ["○", "Title screen"]]
+## The lettering of the cover starts here: text stays on the plain wall to its left.
+const LETTERING_LEFT: float = 830.0
 ## Where the notice of a newer version rests: bottom centre, above the prompts.
 const TOAST_AT: Vector2 = Vector2((1920.0 - UpdateToast.SIZE.x) / 2.0, 1080.0 - UiTokens.SAFE_Y - 64.0 - UpdateToast.SIZE.y)
 const CONFIRM_SEC: float = 1.0
@@ -82,6 +90,7 @@ var disclaimer_screen: Control
 var studio_screen: Control
 var studio_logo: TextureRect
 var cover_screen: Control
+var cover_logo: TextureRect
 var press_start_banner: Control
 var main_menu_layer: Control
 var disclaimer_label: Label
@@ -132,6 +141,7 @@ func _process(delta: float) -> void:
 		UiKit.fade_in(cover_screen, elapsed / CROSSFADE_SECONDS)
 	elif phase == Phase.MAIN_MENU and main_menu_layer != null:
 		UiKit.fade_in(main_menu_layer, elapsed / CROSSFADE_SECONDS)
+		cover_logo.modulate.a = 1.0 - main_menu_layer.modulate.a
 		if is_instance_valid(updater):
 			toast.tell(updater.stage, updater.version, updater.share())
 
@@ -199,6 +209,7 @@ func _enter_phase(next: Phase) -> void:
 	disclaimer_screen.modulate.a = 1.0
 	studio_screen.modulate.a = 1.0
 	cover_screen.modulate.a = 1.0
+	cover_logo.modulate.a = 1.0
 	if next == Phase.MAIN_MENU and not buttons.is_empty():
 		main_menu_layer.modulate.a = 0.0
 		buttons[0].grab_focus()
@@ -314,22 +325,26 @@ func _build_cover_screen() -> void:
 	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cover_screen.add_child(artwork)
+	cover_logo = _texture_rect(COVER_LOGO_PATH, COVER_LOGO_RECT.size)
+	cover_logo.name = "CoverLogo"
+	cover_logo.position = COVER_LOGO_RECT.position
+	cover_screen.add_child(cover_logo)
 	_build_press_start_banner()
 	_build_main_menu_layer()
 
 
 func _build_press_start_banner() -> void:
-	## One steady line on the cover: no plate, no pulse (motion is state only).
+	## One steady line under the logo, on the plain wall: no plate, no pulse (motion is
+	## state only).
 	var prompt: RichTextLabel = PadGlyphs.rich(
-		"Press ✕ or OPTIONS to begin", UiTokens.LEAD, UiTokens.INK, UiTokens.body_font(600), HORIZONTAL_ALIGNMENT_CENTER
+		"Press ✕ or OPTIONS to begin", UiTokens.LEAD, UiTokens.INK, UiTokens.body_font(600)
 	)
 	prompt.fit_content = false
-	prompt.position = Vector2(0.0, 930.0)
-	prompt.size = Vector2(1920.0, 48.0)
+	prompt.position = Vector2(UiTokens.SAFE_X + 24.0, COVER_LOGO_RECT.end.y + 24.0)
+	prompt.size = Vector2(LETTERING_LEFT - prompt.position.x, 48.0)
 	press_start_banner = Control.new()
 	press_start_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	press_start_banner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	UiKit.bottom_scrim(press_start_banner, 760.0, 0.88)
 	press_start_banner.add_child(prompt)
 	cover_screen.add_child(press_start_banner)
 
@@ -348,7 +363,7 @@ func _build_main_menu_layer() -> void:
 	var footer: RichTextLabel = UiKit.prompt_bar(MENU_PROMPTS)
 	footer.fit_content = false
 	footer.position = Vector2(UiTokens.SAFE_X + 24.0, 1080.0 - UiTokens.SAFE_Y - 48.0)
-	footer.size = Vector2(1100.0, 48.0)
+	footer.size = Vector2(LETTERING_LEFT - footer.position.x, 48.0)
 	main_menu_layer.add_child(footer)
 	main_menu_layer.add_child(_build_version_label())
 	toast = UpdateToast.new()
@@ -358,8 +373,7 @@ func _build_main_menu_layer() -> void:
 
 func _build_version_label() -> Label:
 	## Which build is running (operator, 14/12/2026: "e a versão"), on the
-	## desk scrim just above the prompts: the right corner is the soundtrack
-	## card's, and the cover art behind it is too bright for a caption.
+	## desk scrim just above the prompts: the right corner is the soundtrack card's.
 	## Example: "VERSION 0.1.0" in English, "VERSÃO 0.1.0" in Portuguese.
 	var label: Label = Label.new()
 	label.name = "VersionLabel"

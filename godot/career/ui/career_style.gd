@@ -181,8 +181,7 @@ static func gym_mark(gym_id: String, size: float) -> Control:
 
 
 static func sponsor_mark(sponsor_id: String, size: Vector2) -> Control:
-	## The sponsor's logo (with a light plate for dark marks), its Tier-1 icon
-	## (CareerIcons sponsor_<id>), or a shield fallback.
+	## The sponsor's logo (with a light plate for dark marks), or a shield fallback.
 	var path: String = CareerCatalog.sponsor_logo(sponsor_id)
 	if not path.is_empty():
 		return logo(path, size)

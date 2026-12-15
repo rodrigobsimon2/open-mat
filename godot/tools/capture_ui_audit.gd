@@ -205,7 +205,7 @@ func _career_modals(hub: CareerHub) -> void:
 	session.profile.wins = 0
 	session.profile.losses = 0
 	await _modal(hub, CareerPartnersModal.create(hub), "career-partners-empty")
-	var offer: Dictionary = CareerMedia.sponsor_offer(session.state, "acai")
+	var offer: Dictionary = CareerMedia.sponsor_offer(session.state, "fuji_mats")
 	await _modal(hub, CareerDecisionModal.create(hub, offer), "career-sponsor-offer")
 	await _sponsor_call(hub, offer)
 	hub.switch_tab(CareerHeader.OFFICE_TAB)

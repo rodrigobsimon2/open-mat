@@ -7,7 +7,7 @@ extends CareerModal
 const PUNISHMENTS: PackedStringArray = [
 	"Traditional teams (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) double their entry demands.",
 	"Former teammates in your bracket fight one AI level harder.",
-	"Tier 2 sponsors cut their offers by 25%.",
+	"Regional sponsors cut their offers by 25%.",
 	"Losses drain twice the hype.",
 	"Clear it: 24 straight months under one flag and 2 Grand Slams fought for it.",
 ]
