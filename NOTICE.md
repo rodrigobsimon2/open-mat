@@ -1,0 +1,71 @@
+# Avisos e créditos
+
+**O Open Mat é um projeto pessoal, educacional e sem fins lucrativos.** Não é
+vendido nem monetizado de nenhuma forma, não tem build pública e não tem
+relação, apoio ou patrocínio de nenhuma organização, evento, atleta ou marca
+citada no jogo.
+
+*English: Open Mat is a personal, educational, non-profit project. It is not
+affiliated with, endorsed by or sponsored by the UFC, THQ, Yuke's, EA, the
+IBJJF, the ADCC or any other organization, event, athlete or brand shown.
+Rights holders can ask for the removal of any material by opening an issue.*
+
+## Sem licença de uso
+
+Este repositório está aberto para leitura e estudo. Ele não traz licença de
+código aberto: nada aqui autoriza copiar, redistribuir ou usar o material em
+outro projeto. Cada componente de terceiros segue a própria licença, listada
+abaixo.
+
+## Material do jogo original
+
+As animações, as câmeras, os modelos da torcida, os sons de luta e as tabelas
+de regras foram recuperados do **UFC Undisputed 3** (Xbox 360, 2012) por
+engenharia reversa, para estudo. Os direitos autorais continuam dos seus
+titulares. A pasta `analysis/` guarda as anotações dessa pesquisa. A imagem do
+disco não está no repositório.
+
+Dizer que o projeto é educacional não dá ao projeto direito sobre esse
+material.
+
+## Marcas, nomes e fotos
+
+UFC, UFC BJJ, IBJJF, ADCC, Push Press BJJ e os nomes e logotipos de academias,
+patrocinadores e fabricantes de roupas são marcas dos seus donos. Elas
+aparecem só para representar o esporte. Os lutadores do jogo são pessoas
+genéricas: não há atletas reais jogáveis. As fotos de fundo das telas
+(`godot/assets/career/backgrounds/`) pertencem aos seus autores e às pessoas
+retratadas.
+
+## Componentes de terceiros
+
+| Componente | Onde | Licença ou condição |
+| --- | --- | --- |
+| [Godot Engine](https://godotengine.org/license/) | motor | MIT |
+| [MakeHuman](https://static.makehumancommunity.org/about/license.html), malha, roupas e biblioteca de barbas | `godot/assets/humans/` | CC0 |
+| MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |
+| [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera e entrevista | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
+| Universal Animation Library (Quaternius) | `inputs/quaternius/` | CC0 |
+| Tripo | arenas, medalhas, pódio e mobília | Modelos gerados na conta do projeto |
+| Debug Drawer, RunSheet, Camera Composition Tools, Easy Compositor, Motion Blur | `godot/addons/` | MIT, texto em cada pasta |
+| Bandeiras (Panayiotis Lipiridis) | `godot/assets/hud/broadcast/flags/` | MIT |
+| Barlow, Barlow Condensed e Inter | pastas `fonts/` | SIL OFL 1.1 |
+| [EOS](https://github.com/patrikhuber/eos) e [MediaPipe](https://github.com/google-ai-edge/mediapipe) | processador do Face Scan | Apache-2.0 |
+| [Surrey Face Model](https://github.com/patrikhuber/eos) | processador do Face Scan, fora do repositório | Só uso não comercial |
+
+A trilha sonora não está no repositório.
+
+## Face Scan e dados pessoais
+
+O Face Scan é opcional. As fotos do rosto só saem do celular depois da
+autorização, ficam num armazenamento privado em São Paulo (Supabase), são
+processadas num servidor nos Estados Unidos (Railway) e são apagadas em seguida,
+no máximo em 24 horas. O rosto gerado fica na conta até ser apagado. Pelo
+celular ou pelo jogo dá para excluir o rosto e a conta inteira. O e-mail é usado
+só para entrar.
+
+## Pedidos de retirada
+
+Se você é titular de algum material e quer que ele saia, abra uma
+[issue](https://github.com/rodrigobsimon2/open-mat/issues) com o endereço do
+arquivo.

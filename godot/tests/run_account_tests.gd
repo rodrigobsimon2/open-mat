@@ -35,6 +35,7 @@ func _run() -> void:
 	TranslationServer.set_locale("en")
 	_clean()
 	_test_manifest()
+	_test_head_size()
 	_test_cache_and_profile()
 	_test_eyes()
 	_test_residual()
@@ -105,6 +106,18 @@ func _test_manifest() -> void:
 	_expect(_check(wild) != "", "refuses a weight out of range")
 	_expect(FaceManifest.file_error(_manifest(), "albedo", _webp()) == "", "the file matches its hash")
 	_expect(FaceManifest.file_error(_manifest(), "albedo", PackedByteArray([1])) != "", "a changed file is refused")
+
+
+func _test_head_size() -> void:
+	## Operator 15/12/2026: "a cabeça escaneada está muito pequena em relação ao corpo".
+	var old: Dictionary = _manifest()
+	for slider: String in FaceManifest.SIZE_SLIDERS:
+		old["weights"][slider] = -0.9
+	var worn: Dictionary = FaceManifest.weights_of(old)
+	_expect(worn["head_width"] == 0.0 and worn["head_height"] == 0.0 and worn["nose_width"] == 0.5, "a scan of the first fit keeps its features on a head of the usual size")
+	_expect(old["weights"]["head_width"] == -0.9, "the stored scan stays as it came")
+	old["fit"] = FaceManifest.SIZED_FIT
+	_expect(_check(old).is_empty() and FaceManifest.weights_of(old)["head_width"] == -0.9, "the newer fit's own size is worn")
 
 
 func _residual(surface: int, vertex: int, move: Vector3) -> PackedByteArray:

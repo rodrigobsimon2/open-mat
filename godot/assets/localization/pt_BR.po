@@ -355,8 +355,8 @@ msgstr "DISPONÍVEIS: %d PONTOS DE HABILIDADE"
 msgid "Advance from North-South -> Full Mount"
 msgstr "Avance do norte-sul → montada"
 
-msgid "All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) — are registered trademarks of their respective owners.\nOpen Mat is a personal, non-commercial, non-profit project created strictly for educational and research purposes. It is not affiliated with, endorsed by, or sponsored by any featured organization."
-msgstr "Todos os nomes, marcas e logotipos de eventos exibidos, incluindo UFC BJJ, ADCC Submission Fighting World Federation e International Brazilian Jiu-Jitsu Federation (IBJJF), são marcas registradas de seus respectivos proprietários.\nOpen Mat é um projeto pessoal, educacional e de pesquisa, sem fins comerciais ou lucrativos. O projeto não tem vínculo, apoio ou patrocínio das organizações apresentadas."
+msgid "All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) — are registered trademarks of their respective owners. Animations, sounds and data recovered from UFC Undisputed 3 belong to their rights holders.\nOpen Mat is a personal, non-commercial, non-profit project created strictly for educational and research purposes. It is not affiliated with, endorsed by, or sponsored by any featured organization."
+msgstr "Todos os nomes, marcas e logotipos de eventos exibidos, incluindo UFC BJJ, ADCC Submission Fighting World Federation e International Brazilian Jiu-Jitsu Federation (IBJJF), são marcas registradas de seus respectivos proprietários. As animações, os sons e os dados recuperados do UFC Undisputed 3 pertencem aos seus titulares.\nOpen Mat é um projeto pessoal, educacional e de pesquisa, sem fins comerciais ou lucrativos. O projeto não tem vínculo, apoio ou patrocínio das organizações apresentadas."
 
 msgid "Arm triangle"
 msgstr "Triângulo de braço"
@@ -5026,3 +5026,30 @@ msgstr "Já atualizado"
 
 msgid "Could not check"
 msgstr "Sem resposta, tente de novo"
+
+msgid "NEXT BOUT"
+msgstr "PRÓXIMA LUTA"
+
+msgid "BOXED BEARD"
+msgstr "BARBA DESENHADA"
+
+msgid "VAN DYKE"
+msgstr "VAN DYKE"
+
+msgid "CHIN STRAP"
+msgstr "BARBA DE CONTORNO"
+
+msgid "MUTTON CHOPS"
+msgstr "COSTELETAS LARGAS"
+
+msgid "HORSESHOE"
+msgstr "BIGODE FERRADURA"
+
+msgid "WALRUS"
+msgstr "BIGODE MORSA"
+
+msgid "DUCKTAIL"
+msgstr "BARBA EM PONTA"
+
+msgid "SOUL PATCH"
+msgstr "MOSCA"

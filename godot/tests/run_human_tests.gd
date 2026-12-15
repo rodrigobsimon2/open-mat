@@ -46,6 +46,7 @@ func _run() -> void:
 	for id: String in ["body", "rash_long", "shorts"]:
 		await _test_skin(id, rig)
 	_test_dress(rig)
+	_test_medals(rig)
 	_test_looks()
 	_test_cloth_relief()
 	rig.free()
@@ -217,6 +218,50 @@ func _test_strands(rig: FighterRig) -> void:
 		_expect(high < vertices and far < 0.3, "%s is tied to the head (vertex %d of %d, %.2f m to the side)" % [id, high, vertices, far])
 		_expect(groom.coat != null and groom.coat.get_width() > 8, "%s darkens the skin under it" % id)
 	_test_worn_strands(rig)
+
+
+func _test_medals(rig: FighterRig) -> void:
+	## Operator 15/12/2026: "ajuste melhor as medalhas nos bustos dos atletas". On a light, an
+	## average and a heavy body the disc lies against the shirt, never inside it, and the ribbon
+	## goes round the neck.
+	for build: Vector2 in [Vector2(0.45, 0.1), Vector2(0.7, 0.5), Vector2(1.0, 0.95)]:
+		HumanAssembler.dress(rig, HumanLooks.for_character("face_00", {"build": build}))
+		for nth: int in 2:
+			var medal: PodiumMedal = PodiumMedal.hang(rig, 1 + nth, nth)
+			var ribbon: PackedVector3Array = medal.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			var disc: PackedVector3Array = medal.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+			var gap: Vector2 = _disc_gap(disc, HumanLooks.for_character("face_00", {"build": build}).morph_weights())
+			_expect(gap.x > -0.001 and gap.x < 0.006 and gap.y < 0.02, "build %s: medal %d lies on the shirt (%.1f mm at the closest, %.1f mm at the middle)" % [build, nth, gap.x * 1000.0, gap.y * 1000.0])
+			var behind: float = INF
+			for point: Vector3 in ribbon:
+				behind = minf(behind, point.z)
+			_expect(behind < -0.02, "build %s: ribbon %d goes round the back of the neck (%.3f)" % [build, nth, behind])
+		_expect(PodiumMedal.worn(rig) == 2 and PodiumMedal.hang(rig, 0) == null, "a fighter may wear two; no placement, no medal")
+		for medal: Node in rig.skeleton.find_children("PodiumMedal*", "", false, false):
+			medal.free()
+
+
+func _disc_gap(disc: PackedVector3Array, morphs: Dictionary) -> Vector2:
+	## From the rash guard to the back of the disc (m): the least over the disc, and at its middle.
+	var box: AABB = AABB(disc[0], Vector3.ZERO)
+	for point: Vector3 in disc:
+		box = box.expand(point)
+	var middle: Vector2 = Vector2(box.get_center().x, box.get_center().y)
+	var shirt: HumanPart = HumanAssembler.part("rash_short")
+	var least: float = INF
+	var at_middle: Vector2 = Vector2(INF, 0.0)
+	for slot: int in shirt.surfaces.size():
+		for cloth: Vector3 in shirt.mixed_arrays(slot, morphs)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			var off: float = Vector2(cloth.x, cloth.y).distance_to(middle)
+			if cloth.z < 0.0 or off > 0.04:
+				continue
+			var back: float = INF
+			for point: Vector3 in disc:
+				if Vector2(point.x - cloth.x, point.y - cloth.y).length() < 0.008:
+					back = minf(back, point.z - cloth.z)
+			least = minf(least, back)
+			at_middle = Vector2(off, back) if off < at_middle.x and back < INF else at_middle
+	return Vector2(least, at_middle.y)
 
 
 func _test_worn_strands(rig: FighterRig) -> void:

@@ -577,6 +577,13 @@ func _test_facial_hair() -> void:
 	_expect(CafProfile.from_dict(profile.to_dict()).beard == 1 and CafProfile.from_dict({}).beard == 0, "it is saved; an old save is shaved")
 	for style: String in Array(HumanLooks.BEARDS).filter(func(b: String) -> bool: return not b.is_empty()):
 		_expect(HumanStrands.named("beard_" + style) != null, "the %s beard has its strands" % style)
+	_expect(CafEditRows.BEARD_NAMES.size() == HumanLooks.BEARDS.size() + 1, "every beard has a name in the editor")
+	var cuts: Dictionary[int, bool] = {}
+	for number: int in 400:
+		var cut: int = int(RivalBody.of("Rival %d" % number, 80.0)["hair_style"])
+		cuts[cut] = true
+		_expect(cut == 0 or not RivalBody.LOOSE_HAIR.has(HumanLooks.HAIR_STYLES[cut - 1]), "no rival competes with loose long hair (%d)" % cut)
+	_expect(cuts.size() == HumanLooks.HAIR_STYLES.size() - RivalBody.LOOSE_HAIR.size() + 1, "rivals wear every other cut, the new ones too (%d)" % cuts.size())
 	var old: CafProfile = CafProfile.from_dict({"face": 12, "shape": {"fat": 0.2, "nose_width": 0.4}})
 	_expect(old.face == 0 and old.shape == {"fat": 0.2}, "a save with the removed 13th face opens on the first, without the sliders tuned for it")
 	_expect(CafProfile.from_dict({"face": 11, "shape": {"nose_width": 0.4}}).shape.has("nose_width"), "the other faces keep theirs")

@@ -8,6 +8,11 @@ const ALBEDO: String = "face_albedo.webp"
 const PREVIEW: String = "face_preview.webp"
 const RESIDUAL: String = "face_residual.bin"
 const MAX_BYTES: int = 8 * 1024 * 1024
+## The processor's fit that measures the head's size right (processor/fit.py). Scans made
+## before it say nothing and came out up to 11% small: photos do not tell how large a head is,
+## and the sliders below had taken up what the photos could not explain.
+const SIZED_FIT: int = 2
+const SIZE_SLIDERS: PackedStringArray = ["head_width", "head_height", "head_depth"]
 
 
 static func error(manifest: Variant, scan_id: String, mesh_version: String, sliders: PackedStringArray) -> String:
@@ -39,6 +44,17 @@ static func _weights_error(weights: Variant, sliders: PackedStringArray) -> Stri
 		if not (value is float or value is int) or not is_finite(float(value)) or absf(float(value)) > 1.0:
 			return "weight %s must be a number from -1 to 1, got %s" % [slider, value]
 	return ""
+
+
+static func weights_of(manifest: Dictionary) -> Dictionary:
+	## The sliders to wear. An older scan keeps its features on a head of the usual size
+	## (operator 15/12/2026: "a cabeça escaneada está muito pequena em relação ao corpo";
+	## against a metric scan of the same person this takes the error from 7.5 to 2.6 mm).
+	var weights: Dictionary = (manifest["weights"] as Dictionary).duplicate()
+	if int(manifest.get("fit", 1)) < SIZED_FIT:
+		for slider: String in SIZE_SLIDERS:
+			weights[slider] = 0.0
+	return weights
 
 
 static func files_of(manifest: Dictionary) -> PackedStringArray:

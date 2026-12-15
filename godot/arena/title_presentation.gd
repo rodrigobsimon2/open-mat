@@ -50,7 +50,8 @@ const MENU_QUIT: int = 4
 const DISCLAIMER_TEXT: String = (
 	"All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting "
 	+ "World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) "
-	+ "— are registered trademarks of their respective owners.\n"
+	+ "— are registered trademarks of their respective owners. Animations, sounds and data "
+	+ "recovered from UFC Undisputed 3 belong to their rights holders.\n"
 	+ "Open Mat is a personal, non-commercial, non-profit project created strictly for educational "
 	+ "and research purposes. It is not affiliated with, endorsed by, or sponsored by any "
 	+ "featured organization."

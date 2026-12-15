@@ -48,7 +48,7 @@ static func read(path: String, scan_id: String, mesh_version: String, sliders: P
 		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path.path_join(manifest[key]["file"]))
 		if not FaceManifest.file_error(manifest, key, bytes).is_empty():
 			return {}
-	var out: Dictionary = {"weights": manifest["weights"], "albedo": path.path_join(FaceManifest.ALBEDO)}
+	var out: Dictionary = {"weights": FaceManifest.weights_of(manifest), "albedo": path.path_join(FaceManifest.ALBEDO)}
 	if manifest.get("residual") != null:
 		out["residual"] = path.path_join(FaceManifest.RESIDUAL)
 	return out

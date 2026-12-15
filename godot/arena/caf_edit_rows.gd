@@ -20,7 +20,10 @@ const CATEGORIES: PackedStringArray = [
 ## fighter vamos até tirar essa opção de gear"): kits are bought and worn in the career
 ## STORE; the editor's preview still wears what the profile has on.
 ## FACIAL HAIR: shaved, then HumanLooks.BEARDS.
-const BEARD_NAMES: PackedStringArray = ["SHAVED", "STUBBLE", "MOUSTACHE", "GOATEE", "FULL BEARD", "LONG BEARD"]
+const BEARD_NAMES: PackedStringArray = [
+	"SHAVED", "STUBBLE", "MOUSTACHE", "GOATEE", "FULL BEARD", "LONG BEARD",
+	"BOXED BEARD", "VAN DYKE", "CHIN STRAP", "MUTTON CHOPS", "HORSESHOE", "WALRUS", "DUCKTAIL", "SOUL PATCH",
+]
 const HUE_STEP: float = 6.0
 const LEVEL_STEP: float = 4.0
 const COUNTRY_NAMES: Dictionary = {

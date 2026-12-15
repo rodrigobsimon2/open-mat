@@ -34,8 +34,9 @@ __pycache__/
 /tools/clip_match/target/
 /tools/ui_bridge/target/
 /tools/test_select/target/
-/native/openmat_face/target/
-/processor/models/
+# The Face Scan services, each a clone of its own private repository (tools/services.sh).
+/web/
+/processor/
 /.venv-face/
 /godot/account_server.cfg
 analysis/motion_assets/xenia_runtime/**/*.bin*

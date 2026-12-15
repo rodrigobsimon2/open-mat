@@ -1,5 +1,0 @@
-/ui/node_modules/
-/ui/vendor/
-/ui/dist/*
-!/ui/dist/.keep
-.env*

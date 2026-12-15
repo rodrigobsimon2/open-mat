@@ -288,6 +288,25 @@ func in_absolute() -> bool:
 	return event_id.begins_with(CareerCalendar.ABSOLUTE_PREFIX)
 
 
+## Medals of a division's podium: the IBJJF gives two bronzes.
+const PODIUM_MEDALS: PackedInt32Array = [1, 2, 3, 3]
+
+
+func division_medal_of(entrant: int) -> int:
+	## The medal an athlete of the Absolute won in his own division earlier in the day (0 =
+	## none). At the IBJJF only a podium enters the Absolute, so everyone there has one
+	## (operator 15/12/2026: "todos que participam do absoluto já tem uma medalha"); a rival's
+	## is drawn from the event, the same each time it is asked.
+	if not in_absolute():
+		return 0
+	if entrant == 0:
+		return division_placement
+	var base: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(division_event_id())
+	if base == null or base.absolute_kind() != "arena":
+		return 0
+	return PODIUM_MEDALS[absi(hash("%s/medal/%d" % [event_id, entrant])) % PODIUM_MEDALS.size()]
+
+
 func absolute_pending() -> bool:
 	## The division is over and the Absolute the athlete entered is still to fight.
 	var base: String = division_event_id()

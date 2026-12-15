@@ -10,9 +10,11 @@ extends Node3D
 ## event by one of its doors. He comes straight here in the arena he fought in, with no
 ## career screen and no music in between, in one walk with one camera, the one that follows
 ## him (same day: "tem que ser tudo fluido sem troca de cenas ou camera").
-## Controls (DualSense only): LS walks, RS turns the camera, L1 opens the bracket over the
-## arena, where ✕ starts the next bout ("deixe l1 como see bracket"). The rest is where it
-## is done, and its prompt only shows there (operator 13/12/2026: "os ícones devem aparecer
+## Controls (DualSense only): LS walks, RS turns the camera, R1 (or L1) opens the bracket over
+## the arena, where ✕ starts the next bout ("deixe l1 como see bracket"); R1 NEXT BOUT stays
+## at the bottom all the way while there is a bout to go to (operator 15/12/2026: "se ela é
+## pra aparecer direto pode deixar ela embaixo em todo percurso"). The rest is where it is
+## done, and its prompt only shows there (operator 13/12/2026: "os ícones devem aparecer
 ## quando eu estou perto da cadeira, perto do npc com a prancheta, em pé no tatame da área
 ## de aquecimento [...] pra não poluir muito visualmente"; no rings on the floor, no title
 ## on top): □ stretches on the warm-up mats (the arm, then the neck), △ sits by the free
@@ -25,6 +27,7 @@ const STRETCHES: PackedStringArray = ["MX_ARM_STRETCH", "MX_NECK_STRETCH"]
 const SIT_CLIP: String = "MX_SIT_CHAIR"
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 const SIGN_PROMPT_FREE: String = "✕  ENTER THE ABSOLUTE · FREE"
+const NEXT_BOUT_PROMPT: String = "R1  NEXT BOUT"
 const LEAVE_PROMPT: String = "✕  LEAVE THE EVENT"
 const SIT_PROMPT: String = "△  SIT"
 const STRETCH_PROMPT: String = "□  STRETCH"
@@ -85,6 +88,8 @@ var interview: ArenaInterview
 var loading: bool = false
 var _places: Dictionary = {}
 var _notice_label: Label
+## R1 NEXT BOUT, at the bottom for as long as there is one.
+var _next_prompt: RichTextLabel
 var _stroll: VenueStroll
 ## The bracket over the arena (L1), while it is open.
 var _bracket: CanvasLayer
@@ -211,6 +216,12 @@ func _build_hud() -> void:
 	_notice_label = BroadcastStyle.label("", 24, Color.WHITE, true)
 	_notice_label.position = Vector2(80.0, 930.0)
 	layer.add_child(_notice_label)
+	_next_prompt = PadGlyphs.rich(LocalText.prompt(NEXT_BOUT_PROMPT), 26, Color.WHITE, BroadcastStyle.font(true))
+	_next_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Between the prompt of the place he stands on (left) and the song's notice (right).
+	_next_prompt.position = Vector2(610.0, 980.0)
+	_next_prompt.size = Vector2(700.0, 60.0)
+	layer.add_child(_next_prompt)
 
 
 func _begin_walk(from_bout: bool) -> void:
@@ -263,6 +274,11 @@ func spot_at(point: Vector2) -> Spot:
 		if best == null or best.area.has_area() or (not spot.area.has_area() and point.distance_to(spot.at) < point.distance_to(best.at)):
 			best = spot
 	return best
+
+
+func _show_next_bout() -> void:
+	## Hidden behind the bracket and during the interview, and when no bout is left.
+	_next_prompt.visible = can_continue() and not bracket_open() and interview == null
 
 
 func _look_around() -> void:
@@ -393,6 +409,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_show_next_bout()
 	if not loading:
 		return
 	_loading_clock += delta
@@ -417,9 +434,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			stretch()
 		JOY_BUTTON_Y:
 			sit()
-		JOY_BUTTON_LEFT_SHOULDER:
-			if can_continue():
-				see_bracket()
+		JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
+			see_bracket()  # nothing without a next bout
 
 
 func bracket_open() -> bool:
@@ -427,7 +443,7 @@ func bracket_open() -> bool:
 
 
 func see_bracket() -> void:
-	## L1: the bracket over the arena, where ✕ starts the next bout; the Absolute begins first
+	## R1 or L1: the bracket over the arena, where ✕ starts the next bout; the Absolute begins first
 	## when it is the next thing to fight. He goes on breathing, stretching or seated behind
 	## it (operator 13/12/2026: "quando eu coloco pra ver o bracket meu personagem não
 	## deveria congelar"); only LS and the place's buttons wait.
@@ -475,7 +491,7 @@ func close_bracket() -> void:
 func _bracket_input(button: JoyButton) -> void:
 	if button == JOY_BUTTON_A:
 		step_on_the_mat()
-	elif button in [JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER]:
+	elif button in [JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
 		close_bracket()
 
 

@@ -117,15 +117,15 @@ func _present() -> void:
 		for index: int in range(group.size()):
 			var spot: float = x + (index - (group.size() - 1) * 0.5) * SHARED_STEP_GAP_M
 			var rig: FighterRig = _add_athlete(int(group[index]), Vector3(spot, AwardsPodium.step_height(podium, spot), 0))
-			_hang_medals(rig, int(group[index]) == 0, MEDAL_ORDER[slot])
+			_hang_medals(rig, int(group[index]), MEDAL_ORDER[slot])
 	_add_caption()
 
 
-func _hang_medals(rig: FighterRig, player: bool, placement: int) -> void:
-	## The medal of the step; the athlete who also medalled in the division today wears both.
+func _hang_medals(rig: FighterRig, entrant: int, placement: int) -> void:
+	## The medal of the step; on the podium of the Absolute also the one of the division, for
+	## everyone who won one today (CareerSession.division_medal_of).
 	PodiumMedal.hang(rig, placement)
-	if player and session.in_absolute():
-		PodiumMedal.hang(rig, session.division_placement, 1)
+	PodiumMedal.hang(rig, session.division_medal_of(entrant), 1)
 
 
 func _add_athlete(entrant: int, on_step: Vector3) -> FighterRig:

@@ -176,8 +176,14 @@ headless e são a primeira opção para regressões do jogo.
 | `UFC Undisputed 3 (…)/` | A ISO original (fora do git). Não modificar. |
 | `.claude/skills/`, `.agents/skills/` | Skills do projeto (mesma pasta). |
 
-Remoto: `rodrigobsimon2/open-mat` (privado: contém assets extraídos do
-original). O operador testa num Mac M4: `gh repo clone rodrigobsimon2/open-mat
+Remoto: `rodrigobsimon2/open-mat`, **público** desde 15/12/2026 (operador: "eu
+deixei o repositorio publico", "não vou lançar pra comunidade"). Contém assets
+extraídos do original, e por isso os avisos ficam em `NOTICE.md`, no README, na
+página e na primeira tela do jogo: material novo de terceiros entra na tabela do
+`NOTICE.md`. Nada do rosto do operador, de segredo ou de e-mail pessoal entra num
+commit; os commits usam o endereço noreply do GitHub. O histórico foi reescrito
+em 15/12/2026 para tirar o scan dele. Os serviços do Face Scan têm repositórios
+próprios (ver **Face Scan**). O operador testa num Mac M4: `gh repo clone rodrigobsimon2/open-mat
 ~/open-mat && ~/open-mat/tools/setup_mac.sh` usa o Godot fixado que já
 estiver no Mac (só baixa, com SHA-512 conferido, se não houver), cria o
 comando `godot`, importa e abre o editor. Para atualizar, rodar o script de
@@ -186,6 +192,11 @@ novo: faz `git pull`, reimporta e abre (`PLAY=1` abre o jogo direto).
 Editar: `godot --path godot --editor`. Rodar: `godot --path godot`. Cena
 inicial: `res://arena/title_presentation.tscn`. Renderizador **Forward+**
 (alvo M4 desde 06/12/2026; na Iris Xe custava 15–17 ms); física **Jolt**.
+
+**Sem build pública** (operador, 15/12/2026: "não precisa deixar as builds lá
+também não, ngm vai fazer download agora"): a release `latest` foi apagada. Não
+rode o workflow sem pedido, porque a release fica pública. Sem release, BUSCAR
+ATUALIZAÇÕES responde SEM RESPOSTA.
 
 **Executável pronto** (operador, 14/12/2026: "publicar um executável do game
 que já tenha isso embutido nele", "gere um pra windows também"). O workflow
@@ -226,7 +237,7 @@ pasta que recebe. Regressão em `tests/test_export_game.py`.
 quem já tem uma versão do game não precisa ficar baixando toda hora um novo").
 Vale a partir da 0.2.0; as builds 1 e 2 precisam baixar esta à mão. O workflow
 publica também `OpenMat-macos.pck`, `OpenMat-windows.pck` e `update.json` na
-release `latest`. O repositório é privado, então o jogo pergunta ao servidor do
+release `latest`. O repositório era privado, então o jogo pergunta ao servidor do
 Face Scan (`GET /updates/{macos|windows}`, `web/internal/updates`), que lê a
 release com um token só de leitura e devolve o link temporário do GitHub. O
 pedido leva uma chave que o export grava no `account_server.cfg`
@@ -250,19 +261,16 @@ também com duas builds reais no Linux (15/12/2026): de uma para a outra vieram 
 dos 670 MB, e a troca por cima, a reabertura com `--main-pack` e o descarte de uma
 build quebrada funcionaram. No Windows e no Mac ainda não.
 
-**Página de download** (`site/`, operador, 14/12/2026: "utilize o hallmark e o
-impecable"): HTML estático no sistema do `DESIGN.md`, feito pela skill Hallmark
-e revisado pelo Impeccable. Só texto e fatos, sem capturas do jogo (operador:
-"não tem necessidade, isso muda com frequência"). Diz que o projeto é pessoal,
-educacional e sem fins lucrativos. Os links apontam para a release `latest`
-deste repositório privado, então só baixa quem tem login no GitHub com acesso.
-A versão escrita na página tem de ser a do `project.godot` (teste em
-`test_export_game.py`). **Publicada** (operador, 14/12/2026: "repo público só
-da página") no repositório público `rodrigobsimon2/open-mat-site`, servido em
-`https://rodrigobsimon2.github.io/open-mat-site/`. Só os arquivos da página
-vão para lá, sem nada do jogo nem o histórico deste repositório. Para atualizar,
-rode `tools/publish_site.sh` (teste em `tests/test_publish_site.py`), que
-commita com o endereço noreply do GitHub, nunca o e-mail local.
+**Página do projeto** (`site/`, operador, 14/12/2026: "utilize o hallmark e o
+impecable"): HTML estático no sistema do `DESIGN.md`. Só texto e fatos, sem
+capturas do jogo (operador: "não tem necessidade, isso muda com frequência").
+Desde 15/12/2026 não oferece download: mostra a versão, o link do código e os
+avisos (projeto sem fins lucrativos, sem vínculo, marcas, material do jogo
+original, Face Scan e pedido de retirada). A versão escrita na página tem de ser a
+do `project.godot` (teste em `test_export_game.py`). Servida em
+`https://rodrigobsimon2.github.io/open-mat/` (operador, 15/12/2026: "mova o github
+pages pra lá") pelo workflow `pages.yml`, que publica a pasta a cada mudança na
+`main`. O repositório antigo `open-mat-site` só redireciona para ela.
 
 ### Mapa do código Godot
 
@@ -779,13 +787,29 @@ POST-FIGHT → HUB`.
   (`PodiumMedal`): um modelo do Tripo com fita, e o mesmo modelo texturizado
   de novo em ouro e prata (as três primeiras gerações tinham fitas
   diferentes e duas afundavam no peito); fontes em `inputs/medal_models/`,
-  GLBs em `assets/venues/tripo/medals/`. A fita é uma alça rígida deitada no
-  peito, não dá a volta no pescoço. No pódio do Absolute o atleta usa também
+  GLBs em `assets/venues/tripo/medals/`. A fita do
+  Tripo saiu em 15/12/2026 (ver a revisão desse dia). No pódio do Absolute o atleta usa também
   a da categoria (`CareerSession.division_placement`). IBJJF: raspar e cair
   montado vale 6 (2 + 4; somava a passagem e dava 9), e quem está montado ou
   nas costas não leva contagem de stalling (`IbjjfScoring.can_stall`; nos UFC
   Opens, `OpensMatch.stalling_fighters`). Os logos escuros (YouTube e outros)
   ficam numa placa branca arredondada (`UiTokens.LOGO_PLATE`), não creme.
+- **Revisão de 15/12/2026** (operador). **Próxima luta:** "se ela é pra aparecer
+  direto pode deixar ela embaixo em todo percurso". `R1 PRÓXIMA LUTA` fica embaixo,
+  no centro (à direita o aviso de música o cobria), enquanto houver luta pela frente (`CareerWarmupLobby._show_next_bout`),
+  some com a chave aberta e na entrevista, e R1 ou L1 abre e fecha a chave.
+  **Medalhas:** "ajuste melhor as medalhas nos bustos dos atletas". A fita rígida do
+  Tripo afundava nos peitos maiores e não chegava ao pescoço. `MedalLace` guarda
+  cada ponto da fita preso a um triângulo do corpo base
+  (`tools/build_medal_laces.gd` escreve `lace_0.res` e `lace_1.res`), e
+  `PodiumMedal` a monta sobre os morphs de cada atleta, com o disco do Tripo (88 mm)
+  encostado no peito e tudo preso aos ossos. Regressão em `run_human_tests.gd` com
+  um corpo leve, um médio e um pesado.
+  **Absoluto da IBJJF:** "todos que participam do absoluto já tem uma medalha". No
+  pódio do Absolute todos usam também a da própria categoria
+  (`CareerSession.division_medal_of`: a do jogador é a que ele ganhou, a do rival é
+  sorteada pelo evento). Nos eventos em que o Absolute entra com a inscrição, só o
+  jogador pode ter duas.
 - **Histórico de lutas analítico** (operador, 14/12/2026: "o jeito que está
   hoje está embolado, eu quero tipo estatísticas"; redesign pelo Hallmark,
   revisão pelo Impeccable). O botão FIGHT RECORD do Office abre
@@ -903,8 +927,10 @@ POST-FIGHT → HUB`.
   desenha menos fios, pelo LOD da malha e pelo shader, nunca mais finos que 0,6
   pixel, e suaviza a sombra e o brilho de cada um (senão a barba preta parecia
   grisalha). No Forward+ o `PROJECTION_MATRIX[1][1]` é negativo, e no OpenGL não:
-  confira fio e fita nos dois. São 14 cortes (os 10 antigos nos mesmos índices do save, mais
-  penteado para trás, cacheado, coque alto e moicano) e 5 barbas. As barbas vêm
+  confira fio e fita nos dois. São 28 cortes e 13 barbas (operador,
+  15/12/2026: "precisamos também de mais estilos de cabelos e barbas"). O save guarda
+  o número, então corte e barba novos entram no fim das listas. Lado raspado não se
+  junta em mechas (`Comb.gather` como campo), senão vira estrelinhas. As barbas vêm
   da biblioteca do editor de cabelo do MPFB (CC0, baixada por `setup_mpfb.sh`);
   os cortes são gerados por `tools/strands/`, porque os curtos da biblioteca têm
   entradas fundas e nenhum degradê. O cabelo longo acompanha a cabeça como peça
@@ -1290,9 +1316,19 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 ## Face Scan (plano v4, pedido do operador em 14/12/2026)
 
 O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
-`web/` (Go: páginas `/conta` e `/face` em TypeScript, API e limpeza),
-`supabase/migrations/`, `processor/` (Python: ajuste e textura),
-`native/openmat_face` (`bake_uv` em Rust) e `godot/account/`.
+`web/` (Go: páginas `/conta` e `/face` em TypeScript, API e limpeza, com o SQL em
+`web/supabase/migrations/`), `processor/` (Python: ajuste e textura, com o
+`bake_uv` em Rust em `processor/native/openmat_face`) e `godot/account/`.
+
+**Cada serviço no próprio repositório** (operador, 15/12/2026: "crie repos para
+eles também com suas próprias ci/cd"). `web/` é o `rodrigobsimon2/open-mat-web` e
+`processor/` é o `rodrigobsimon2/open-mat-processor`, os dois privados. O git do
+jogo ignora as duas pastas, e `tools/services.sh` as clona ou atualiza. Cada um
+tem README, `NOTICE.md` e um workflow que testa todo push e, na `main`, publica no
+Railway com o segredo `RAILWAY_TOKEN` (um token do projeto, criado no painel do
+Railway: o login do CLI não tem permissão). Sem o segredo, o workflow só testa e
+avisa que não publicou. Para mudar um
+serviço, faça o commit e o push dentro da pasta dele.
 
 - **O jogo só mostra conta e Face Scan com um servidor configurado**:
   `godot/account_server.cfg` (fora do git, escrito pelo `setup_mac.sh`;
@@ -1317,18 +1353,18 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
 - **Publicado** (operador, 14/12/2026): Railway, projeto `openmat` na conta
   pessoal (não a de trabalho), em `https://openmat-web-production.up.railway.app`,
   serviços `openmat-web` e `openmat-cleanup` (cron `*/5`), região US East;
-  Supabase em `sa-east-1`, SQL aplicado. Atualizar: `railway up --service
-  <nome> --ci` dentro de `web/`. Segredos em `~/.openmat.env` (fora do git).
-  SMTP pelo provedor do operador; modelo do e-mail em `supabase/templates/`.
+  Supabase em `sa-east-1`, SQL aplicado. Atualizar: push na `main` do `open-mat-web`.
+  Segredos em `~/.openmat.env` (fora do git).
+  SMTP pelo provedor do operador; modelo do e-mail em `web/supabase/templates/`.
   Uma captura real do operador (25 fotos de um celular) percorreu login,
   envio, fila, processamento, limpeza e Aplicar em 15/12/2026.
 - **Processador sempre ligado** (operador, 15/12/2026: "tem que ficar
   processando direto, quem vai baixar o game não vai querer esperar ou colocar
   chaves de ambiente"). O scan dele ficou na fila porque nenhum `worker.py`
   rodava. Agora é o serviço `openmat-processor` no Railway, na região dos
-  outros, com as chaves do `openmat-web` por referência. Publicar de novo
-  quando `processor/`, `native/openmat_face` ou a malha mudarem:
-  `tools/deploy_processor.sh`. A imagem só sai se processar um scan inteiro de
+  outros, com as chaves do `openmat-web` por referência. Um push na
+  `main` do `open-mat-processor` publica de novo. Se a malha da cabeça mudar, rode
+  antes `tools/export_processor_head.sh`, que escreve `processor/head/`. A imagem só sai se processar um scan inteiro de
   fotos sintéticas. O `worker.py` só vigia a fila (19 MB); cada scan roda o
   `pipeline.py` num processo próprio, que devolve a memória ao terminar. Pico
   de 0,87 GB com 25 fotos de 1080 × 1920 (era 1,16 GB), porque o plano trial do
@@ -1355,6 +1391,18 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   `FaceRestore` baixa de novo ao abrir o jogo ou a tela do scan. Aplicar também
   devolve os ajustes do rosto ao meio, porque tinham sido feitos sobre outra
   cabeça; os do corpo ficam.
+- **Tamanho da cabeça** (operador, 15/12/2026: "a cabeça escaneada está muito
+  pequena em relação ao corpo"). Comparado ao scan métrico dele, o rosto saía 12%
+  menor (olhos a 75,7 mm em vez de 91,6). O ajuste escolhia a lente pelo EOS, que
+  trata a foto como tirada de longe, e numa foto de perto encolhia a cabeça nos
+  sliders de tamanho. Além disso, o peso da regularização caía numa foto mais
+  nítida. Agora a lente é resolvida junto com o rosto (`fit.through_the_lens`,
+  de 0,6 a 2,4) e toda captura é medida como se os olhos ficassem a 130 px
+  (`fit.SPAN`). Em 4 rostos sintéticos fotografados a 42 cm, a escala que faltava
+  caiu de 8–9% para 0–4%. O `face.json` novo traz `fit: 2`; nos antigos o jogo zera
+  os sliders de tamanho (`FaceManifest.SIZED_FIT`), o que deixou o scan dele a
+  1,3% do tamanho certo sem escanear de novo. Um scan novo dele ainda não passou
+  pelo ajuste novo.
 - **Olhos** (operador, 15/12/2026: "meus olhos saíram meio que carne viva").
   A prévia do scan não tinha os globos, e aparecia o forro vermelho da órbita:
   `FaceMesh.eyes()` exporta os olhos junto da malha (fora do `version()`), e
@@ -1378,7 +1426,8 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   `MESH_VERSION` do servidor): 50 pontos iBUG, sem o contorno da mandíbula.
   `godot --headless --path godot -s tools/export_face_mesh.gd -- <malha>`,
   `xvfb-run -a godot --path godot --rendering-driver opengl3 -s tools/render_scan_views.gd -- <renders> targets`,
-  `python processor/anchors.py <malha> <renders>/0000.png`.
+  `python processor/anchors.py <malha> <renders>/0000.png`
+  (tudo junto em `tools/export_processor_head.sh`).
 - A malha é exportada pelo Godot (as peças que o jogo veste), e não pelo
   Blender como o plano descreve.
 - **Precisão medida só em render sintético** (6 rostos com sliders
@@ -1391,7 +1440,7 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   Um ajuste calibrado pelo próprio detector (fora do plano, não commitado)
   chegava a 1,54 mm.
 - `TEXTURE_BACKEND=rust` usa o `openmat_face` (`maturin develop --release` em
-  `native/openmat_face`): na textura de 2048 px, 1,1 s contra 24 s do NumPy,
+  `processor/native/openmat_face`): na textura de 2048 px, 1,1 s contra 24 s do NumPy,
   diferença máxima de 1 nível. Máscaras chegam como bytes: o PIL grava
   `True` como 255, que num `bool` do Rust é comportamento indefinido.
 

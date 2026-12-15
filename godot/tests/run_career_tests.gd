@@ -1729,6 +1729,17 @@ func _fight_day_flow() -> void:
 		lobby._physics_process(0.016)
 		_expect(lobby.activity == "walk" and not lobby._stroll.hold, "on his feet he walks on")
 		_expect(lobby.find_children("*", "RichTextLabel", false, false).is_empty(), "no list of commands on the screen (operator 13/12/2026: \"tá sujando a tela\")")
+		# Operator 15/12/2026: "se ela é pra aparecer direto pode deixar ela embaixo em todo percurso".
+		for place: Vector2 in [Vector2.ZERO, WarmupArea.registrar_mark(way), mats.get_center(), way.exit_marks[0]]:
+			lobby._stroll.stand_on(place)
+			lobby._process(0.0)
+			_expect(lobby._next_prompt.visible and lobby._next_prompt.position.y > 900.0, "R1 NEXT BOUT stays at the bottom wherever he walks (%s)" % place)
+		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
+		lobby._process(0.0)
+		_expect(lobby.bracket_open() and not lobby._next_prompt.visible, "R1 opens the bracket, and the prompt leaves with it")
+		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
+		lobby._process(0.0)
+		_expect(not lobby.bracket_open() and lobby._next_prompt.visible, "R1 again closes it")
 		# Operator 13/12/2026: "tá sempre voltando pro menu do career, tem que continuar na arena";
 		# "step on the mat, pode por uma animação de loading tipo um spinning".
 		lobby.see_bracket()
@@ -1792,6 +1803,8 @@ func _fight_day_flow() -> void:
 		var press_spot: CareerWarmupLobby.Spot = gold_lobby.spot_at(PushPressReporter.mark(hall))
 		_expect(press_spot != null and press_spot.prompt == PushPressReporter.PROMPT and hall.contains(PushPressReporter.mark(hall)), "by the reporter, ✕ TALK TO PUSH PRESS BJJ")
 		_expect(session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute (free)")
+		gold_lobby._process(0.0)
+		_expect(not gold_lobby._next_prompt.visible, "with no bout left there is no R1 NEXT BOUT")
 		for staff_mark: Vector2 in WarmupArea.registrar_marks(hall):
 			var desk: CareerWarmupLobby.Spot = gold_lobby.spot_at(staff_mark)
 			_expect(hall.contains(staff_mark) and desk != null and desk.prompt == CareerWarmupLobby.SIGN_PROMPT_FREE, "by the staff with the clipboard, in the warm-up area and by the podium, ✕ ENTER THE ABSOLUTE %s" % staff_mark)
@@ -1829,6 +1842,7 @@ func _fight_day_flow() -> void:
 		session.last_summary.interview_posted = ""  # the rest of this test answers in the summary
 		gold_lobby.spot_at(hall.exit_marks[1]).action.call()
 		_expect(gold_lobby.left_event, "✕ at the exit door leaves the event")
+	_test_division_medals(session)
 	var lines: PackedStringArray = CareerInterviewScript.lines()
 	var plain: int = 0
 	for line: String in lines:
@@ -2174,3 +2188,31 @@ func _test_competition_wear() -> void:
 	if not pair.is_empty():
 		_expect(busy.register(pair[0], "budget") and busy.register_block_reason(pair[1]) == "ANOTHER EVENT THAT WEEK", "one event per week: the athlete picks one")
 
+
+func _test_division_medals(session: CareerSession) -> void:
+	## Operator 15/12/2026: "na ibjjf todos que participam do absoluto já tem uma medalha".
+	var was: String = session.event_id
+	var placed: int = session.division_placement
+	var division: String = session.division_event_id()
+	_expect(session.division_medal_of(3) == 0, "nobody wears a second medal in the division itself")
+	session.event_id = CareerCalendar.ABSOLUTE_PREFIX + division
+	session.division_placement = 2
+	_expect(session.division_medal_of(0) == 2, "the player brings the medal he won")
+	for entrant: int in range(1, 9):
+		var medal: int = session.division_medal_of(entrant)
+		_expect(medal in [1, 2, 3] and medal == session.division_medal_of(entrant), "athlete %d of the IBJJF Absolute has his division's medal (%d)" % [entrant, medal])
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(session.state.year, 3) + CareerCalendar.events_in(session.state.year, 6):
+		if event.absolute_kind() != "signup":
+			continue
+		session.event_id = CareerCalendar.ABSOLUTE_PREFIX + event.id
+		_expect(session.division_medal_of(1) == 0, "the Absolute entered with the registration takes athletes with no medal (%s)" % event.id)
+		break
+	session.event_id = was
+	session.division_placement = placed
+
+
+func _pad_press(button: JoyButton) -> InputEventJoypadButton:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = true
+	return event

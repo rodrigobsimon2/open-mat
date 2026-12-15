@@ -19,55 +19,21 @@ from typing import Callable
 import numpy as np
 
 from tools.strands.beards import BEARDS
+from tools.strands.fade import FORWARD_DOWN, Style, cut, even, faded
 from tools.strands.groom import Groom, joined
-from tools.strands.grow import Comb, Field, above_hairline, blend, constant, grow, radial, scalp, top
+from tools.strands.grow import Comb, above_hairline, blend, constant, grow, radial, scalp, top
 from tools.strands.head import COAT_SAMPLES, Head, Skin, coat, ramp, unit
+from tools.strands.locs import box_braids, dreadlocks
+from tools.strands.modern import MODERN
 from tools.strands.tied import behind, bun, cornrows, off_the_face, ponytail, sideburns
 
-## A style: its strands and the shade (0..1) of the skin under them.
-Style = tuple[Groom, Field]
-## Hair this long hides the scalp; shorter hair lets it show.
-HIDING_M = 0.0055
 ## Loose hair that grows below the cut's own level, at the nape.
 SHORTEST_M = 0.005
-
-FORWARD_DOWN = blend(radial, constant(0.0, -0.35, 1.0), lambda p: top(p) * ramp(p[:, 2], -0.04, 0.05))
-
-
-def faded(low: float, high: float, crown: float, skin_at: float = 0.0) -> Field:
-    """Sides from `low` at the hairline to `high` at the ridge, then `crown` on top.
-    The lowest `skin_at` metres over the hairline are shaved."""
-
-    def length(points: np.ndarray) -> np.ndarray:
-        rise = np.clip((above_side(points) - skin_at) / max(0.085 - skin_at, 0.01), 0.0, 1.0)
-        sides = low + (high - low) * rise**1.3
-        share = top(points)
-        return sides * (1.0 - share) + crown * share
-
-    return length
-
-
-def above_side(points: np.ndarray) -> np.ndarray:
-    """Metres over the lower edge of the sides and the back."""
-    return np.maximum(points[:, 1] - 1.655 + 0.045 * ramp(points[:, 2], 0.02, -0.06), 0.0)
-
-
-def cut(head: Head, comb: Comb, shade: float = 1.0) -> Style:
-    """Grown strands; the scalp under them is as dark as they are long."""
-
-    def under(points: np.ndarray) -> np.ndarray:
-        return comb.density(points) * shade * (0.12 + 0.88 * ramp(comb.length(points), 0.0008, HIDING_M))
-
-    return grow(head, comb), under
 
 
 def buzz(head: Head, _raw: Path) -> Style:
     length = faded(0.0028, 0.0045, 0.0055)
     return cut(head, Comb(length, lift=even(0.6), body=even(0.0), gather=0.0, stray=0.2, count=24000, rungs=3, width=0.00034), 0.92)
-
-
-def even(value: float) -> Field:
-    return lambda points: np.full(len(points), value)
 
 
 def crop(head: Head, _raw: Path) -> Style:
@@ -133,11 +99,13 @@ def mohawk(head: Head, _raw: Path) -> Style:
                           uneven=0.2, locks=600, gather=0.6, stray=0.14))
 
 
-def loose(level: float, uneven: float) -> Callable[[Head, Path], Style]:
-    """Parted in the middle, let down and cut at the height `level` (m)."""
+def loose(level: float, uneven: float, swept: bool = False) -> Callable[[Head, Path], Style]:
+    """Parted in the middle, or `swept` straight back off the forehead, let down and cut at
+    the height `level` (m)."""
 
     def made(head: Head, _raw: Path) -> Style:
-        away = lambda p: unit(np.stack([np.sign(p[:, 0]), np.full(len(p), -0.2), np.full(len(p), -0.35)], axis=1))
+        out, back = (0.35, -1.0) if swept else (1.0, -0.35)
+        away = lambda p: unit(np.stack([np.sign(p[:, 0]) * out, np.full(len(p), -0.2), np.full(len(p), back)], axis=1))
         fall = blend(constant(0.0, -1.0, -0.12), away, lambda p: ramp(p[:, 1], 1.735, 1.775))
         comb = Comb(even(0.36), fall, lift=even(0.35), obey=0.5, body=lambda p: 0.003 + 0.011 * ramp(p[:, 1], 1.62, 1.75), gravity=0.5,
                     uneven=0.0, locks=260, gather=0.4, stray=0.035, rungs=28, count=13000)
@@ -198,6 +166,10 @@ STYLES: dict[str, Callable[[Head, Path], Style]] = {
     "hair_curls01": curly_top,
     "hair_knot01": top_knot,
     "hair_mohawk01": mohawk,
+    "hair_long02": loose(1.540, 0.012, swept=True),
+    "hair_dreads01": dreadlocks,
+    "hair_braid02": box_braids,
+    **MODERN,
     **BEARDS,
 }
 

@@ -63,9 +63,7 @@ func _exits(camera: Camera3D, out_dir: String, ruleset: String) -> void:
 
 
 func _medals(camera: Camera3D, arena: GrapplingArena, out_dir: String, ruleset: String) -> void:
-	# Only blue wears them: PodiumMedal turns with the rig's rotation, which the
-	# podium sets and a bout does not (red would carry his on the back). He is
-	# shot from where red stands, with red hidden.
+	# Blue wears them, shot from where red stands, with red hidden.
 	var chest: Vector3 = arena.fighter_a.get_pelvis_world_position() + Vector3(0, 0.3, 0)
 	var eye: Vector3 = chest + (arena.fighter_b.get_pelvis_world_position() - chest).normalized() * MEDAL_EYE_M
 	arena.fighter_b.visible = false

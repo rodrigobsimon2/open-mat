@@ -10,9 +10,15 @@ extends RefCounted
 const HAIR_STYLES: PackedStringArray = [
 	"", "buzz", "short01", "short02", "short04", "afro01", "bob01", "bob02", "braid01", "long01", "ponytail01",
 	"slick01", "curls01", "knot01", "mohawk01",
+	# Operator 15/12/2026: "precisamos também de mais estilos de cabelos e barbas".
+	"fade01", "flattop01", "pompadour01", "undercut01", "mullet01", "fringe01", "twists01", "curls02", "afro02",
+	"dreads01", "braid02", "long02", "receding01", "bald01",
 ]
 ## FACIAL HAIR 1..N of Create A Fighter (0 = shaved), tools/strands/beards.py.
-const BEARDS: PackedStringArray = ["stubble", "moustache", "goatee", "full", "long"]
+const BEARDS: PackedStringArray = [
+	"stubble", "moustache", "goatee", "full", "long",
+	"boxed", "vandyke", "strap", "chops", "horseshoe", "walrus", "ducktail", "soul",
+]
 const BLACK_HAIR: Color = Color(0.035, 0.028, 0.025)
 const DARK_HAIR: Color = Color(0.09, 0.055, 0.035)
 const BROWN_HAIR: Color = Color(0.2, 0.12, 0.07)

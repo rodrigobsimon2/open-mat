@@ -11,21 +11,22 @@
 # 4. Fetches the official soundtrack with spotDL when local tracks are absent
 #    (once: tracks spotDL cannot find are reported, not retried).
 # 5. Imports the project once (builds godot/.godot/).
-# 6. Face Scan (macOS 15 or later): installs go, node and uv with Homebrew when
-#    missing, prepares Python 3.12, the processor (EOS), the capture page and
-#    the head mesh, starts a local server in the background, writes its address
+# 6. Face Scan (macOS 15 or later): brings the two private services
+#    (tools/services.sh), installs go, node and uv with Homebrew when missing,
+#    prepares Python 3.12, the processor (EOS) and the capture page, starts a
+#    local server in the background, writes its address
 #    to godot/account_server.cfg and opens the editor. Accounts and database are
 #    in memory: nothing is published, and they are gone when it stops
 #    (`setup_mac.sh stop`, or a restart of the Mac). In the game: My Fighter ->
 #    Physical appearance -> Face scan.
 #
-# Example, on a fresh Mac (the repository is private: `gh auth login` first):
+# Example, on a fresh Mac (`gh auth login` first, for the services' private repositories):
 #   gh repo clone rodrigobsimon2/open-mat ~/open-mat && ~/open-mat/tools/setup_mac.sh
 # Later updates: run it again; it pulls, reimports and opens (no download).
 # Published service: with ~/.openmat.env (chmod 600) holding
 #   OPENMAT_SERVER=https://<the Railway domain>
 # step 6 only writes that address for the game: accounts and the processor run
-# on Railway (tools/deploy_processor.sh), and nothing is installed or left running.
+# on Railway, and nothing is installed or left running.
 # Options (environment): OPEN_MAT_REPO (owner/name), OPEN_MAT_DIR (clone
 # folder, default ~/open-mat), NO_EDITOR=1 (do not open the editor),
 # PLAY=1 (start the game instead of the editor), NO_PULL=1 (keep the clone as is),
@@ -223,17 +224,13 @@ prepare_face_scan() (
     set -e
     root="$1"
     venv="$root/.venv-face"
-    work="$root/processor/models"
+    sh "$root/tools/services.sh"
     install_tools
     cd "$root"
     [ -x "$venv/bin/python" ] || uv venv --python 3.12 "$venv"
     VIRTUAL_ENV="$venv" uv pip install -r processor/requirements.txt
     "$venv/bin/python" processor/fetch_models.py
     (cd web/ui && npm ci && npm run build)
-    "$GODOT_BIN" --headless --path godot -s tools/export_face_mesh.gd -- "$work/mesh"
-    # The front view of the neutral head needs a real renderer: a window opens for a few seconds.
-    "$GODOT_BIN" --path godot -s tools/render_scan_views.gd -- "$work/front" targets
-    "$venv/bin/python" processor/anchors.py "$work/mesh" "$work/front/0000.png"
 )
 
 stop_face_scan() {
@@ -253,7 +250,7 @@ serve_face_scan() {
     (cd "$1/web" && go build -o "$work/openmat" ./cmd/openmat) || return 1
     stop_face_scan "$1"
     (cd "$1/web" && { nohup "$work/openmat" demo -game "$GAME_SERVER" -certs "$work/certs" \
-        -mesh "$work/mesh" -python "$1/.venv-face/bin/python" >"$work/demo.log" 2>&1 &
+        -mesh "$1/processor/head/mesh" -python "$1/.venv-face/bin/python" >"$work/demo.log" 2>&1 &
         echo $! >"$work/demo.pid"; })
     write_server "$1" "http://$GAME_SERVER"
     printf '%s\n' "" \

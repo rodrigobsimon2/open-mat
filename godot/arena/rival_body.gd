@@ -12,7 +12,7 @@ const HEIGHT_SPREAD_CM: float = 5.5
 const HEIGHT_MAX_CM: int = 203
 ## Haircuts a rival may wear, by their number in HumanLooks.HAIR_STYLES (0 = the face's
 ## own): all but the loose long ones, which nobody competes with.
-const HAIR_CHOICES: PackedInt32Array = [0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15]
+const LOOSE_HAIR: PackedStringArray = ["bob01", "long01", "ponytail01", "long02"]
 
 
 static func of(name: String, weight_kg: float) -> Dictionary:
@@ -31,10 +31,19 @@ static func of(name: String, weight_kg: float) -> Dictionary:
 		"character": "face_%02d" % rng.randi_range(0, CafProfile.FACE_COUNT - 1),
 		"height_cm": height,
 		"build": build,
-		"hair_style": HAIR_CHOICES[rng.randi_range(0, HAIR_CHOICES.size() - 1)],
+		"hair_style": _haircut(rng),
 		# Half of them shaved; the rest with one of HumanLooks.BEARDS.
 		"beard": maxi(0, rng.randi_range(-HumanLooks.BEARDS.size(), HumanLooks.BEARDS.size())),
 	}
+
+
+static func _haircut(rng: RandomNumberGenerator) -> int:
+	## A number of HumanLooks.HAIR_STYLES, or 0 for the face's own cut.
+	var choices: PackedInt32Array = [0]
+	for style: int in HumanLooks.HAIR_STYLES.size():
+		if not LOOSE_HAIR.has(HumanLooks.HAIR_STYLES[style]):
+			choices.append(style + 1)
+	return choices[rng.randi_range(0, choices.size() - 1)]
 
 
 static func apply(rig: FighterRig, body: Dictionary) -> void:

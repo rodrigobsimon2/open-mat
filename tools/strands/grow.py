@@ -100,7 +100,9 @@ class Comb:
     stray: float = 0.16
     uneven: float = 0.18
     locks: int = 900
-    gather: float = 0.45
+    ## How far a strand leans on its lock, a share or a field. Clipped sides take 0: stubble
+    ## drawn together makes little stars.
+    gather: float | Field = 0.45
     curl: float = 0.0
     curl_pitch: float = 0.008
     density: Field = scalp
@@ -161,12 +163,13 @@ def _tangent(directions: np.ndarray, normals: np.ndarray) -> np.ndarray:
 
 def _locked(path: np.ndarray, comb: Comb, rng: np.random.Generator) -> np.ndarray:
     """Neighbouring strands lean on the strand in the middle of their lock, more at the tip."""
-    if comb.gather <= 0.0:
+    strength = comb.gather(path[:, 0])[:, None, None] if callable(comb.gather) else comb.gather
+    if np.max(strength) <= 0.0:
         return path
     guides = rng.choice(len(path), min(comb.locks, len(path)), replace=False)
     mine = guides[nearest(path[:, 0], path[guides, 0])[0][:, 0]]
     share = np.linspace(0.0, 1.0, path.shape[1])[None, :, None] ** 1.4
-    pull = comb.gather * share * rng.uniform(0.5, 1.0, (len(path), 1, 1))
+    pull = strength * share * rng.uniform(0.5, 1.0, (len(path), 1, 1))
     together = path[mine] + (path[:, :1] - path[mine][:, :1]) * 0.35
     return path * (1.0 - pull) + together * pull
 
