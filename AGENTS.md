@@ -193,10 +193,10 @@ Editar: `godot --path godot --editor`. Rodar: `godot --path godot`. Cena
 inicial: `res://arena/title_presentation.tscn`. Renderizador **Forward+**
 (alvo M4 desde 06/12/2026; na Iris Xe custava 15–17 ms); física **Jolt**.
 
-**Sem build pública** (operador, 15/12/2026: "não precisa deixar as builds lá
-também não, ngm vai fazer download agora"): a release `latest` foi apagada. Não
-rode o workflow sem pedido, porque a release fica pública. Sem release, BUSCAR
-ATUALIZAÇÕES responde SEM RESPOSTA.
+**Build pública** (operador, 15/12/2026: "publique a versão do game", "eu quero a
+experiencia real já", para dois amigos testarem). A release `latest` existe e
+qualquer pessoa a baixa; é dela que sai a atualização automática. Horas antes ele
+tinha pedido para apagá-la, então não rode o workflow sem pedido.
 
 **Executável pronto** (operador, 14/12/2026: "publicar um executável do game
 que já tenha isso embutido nele", "gere um pra windows também"). O workflow
@@ -264,7 +264,7 @@ build quebrada funcionaram. No Windows e no Mac ainda não.
 **Página do projeto** (`site/`, operador, 14/12/2026: "utilize o hallmark e o
 impecable"): HTML estático no sistema do `DESIGN.md`. Só texto e fatos, sem
 capturas do jogo (operador: "não tem necessidade, isso muda com frequência").
-Desde 15/12/2026 não oferece download: mostra a versão, o link do código e os
+Mostra os downloads, como abrir, a versão, o link do código e os
 avisos (projeto sem fins lucrativos, sem vínculo, marcas, material do jogo
 original, Face Scan e pedido de retirada). A versão escrita na página tem de ser a
 do `project.godot` (teste em `test_export_game.py`). Servida em

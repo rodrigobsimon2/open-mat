@@ -2,8 +2,7 @@
  * paper: oklch(20.7% 0.019 235) · accent: oklch(92.9% 0.036 89) · display: Barlow Condensed 700 · body: Inter · hero: Counter, o nome do jogo ao lado do balcão de download · nav: edge-aligned · footer: statement, a frase sem fins lucrativos sobre a linha legal · imagery: none, type and facts (operador, 14/12/2026: sem capturas, o jogo muda com frequência) · signature: o balcão com as duas plataformas, o arquivo de cada uma, o que é preciso e a versão
  * axes: dark/display-condensed/neutral · posture: restrained · contrast: pass · fold: pass · draw: b220ea (hero Corridor trocado por Counter; Switcher de posições retirado com as capturas; mast trocado pela frase depois da revisão do Impeccable) · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, sem imagem a página depende do nome do jogo e do balcão */
-/* 15/12/2026: sem builds ("ngm vai fazer download agora"), o balcão mostra a versão e o código, e a tabela traz os avisos. */
-/* Hallmark · waive 23 · Ver o código · o creme pinta só o botão Ver o código; o detector conta junto o INK dos títulos, tom vizinho do creme no DESIGN.md */
+/* Hallmark · waive 23 · Baixar para Mac · o creme pinta só o botão Baixar para Mac; o detector conta junto o INK dos títulos, tom vizinho do creme no DESIGN.md */
 /* Hallmark · waive 77 · hero, como abrir, versão e rodapé · sem capturas nem lista de recursos, que mudam a cada build (operador, 14/12/2026) */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -41,14 +40,15 @@ code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space:
 .hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: end; }
 .hero__text { display: grid; gap: var(--space-lg); min-width: 0; }
 
-/* The desk: the version and the code, split by hairlines, as the game's menu list. */
+/* The desk: one row per platform, split by hairlines, as the game's menu list. */
 .counter { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
 .counter__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: var(--space-lg) var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .counter__name { font-size: var(--text-2xl); line-height: 1; margin-bottom: var(--space-xs); font-variant-numeric: tabular-nums; }
 .counter__file { color: var(--color-ink-2); }
 .counter__notes { display: grid; gap: var(--space-sm); padding: var(--space-lg) var(--space-xl); color: var(--color-ink-2); font-size: var(--text-md); }
+.counter__phone { color: var(--color-ink); font-weight: 600; }
 
-/* Notices: the head on four columns, the table on eight. */
+/* How to open, and the notices: the head on four columns, the table on eight. */
 .open { padding-block: var(--space-3xl) var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
 .open__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); align-items: start; }
 .open__table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-lg); }
@@ -58,6 +58,16 @@ code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space:
 .open__table tbody th { font-weight: 700; color: var(--color-ink); }
 .open__table td { color: var(--color-ink-2); max-width: 56ch; padding-right: 0; }
 .open__table p { margin: 0; text-wrap: pretty; }
+.open__table ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--space-xs); }
+.open__table li { text-wrap: pretty; }
+.open__table li::marker { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.open__table ol + p { margin-top: var(--space-md); }
+
+/* Version: the number the game's main menu shows, with its build. */
+.build { padding-block: var(--section-gap); background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-rule); }
+.build__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); align-items: start; }
+.build__grid h2 { font-variant-numeric: tabular-nums; }
+.build__text { display: grid; gap: var(--space-md); font-size: var(--text-lg); color: var(--color-ink-2); max-width: 52ch; }
 
 /* Footer: the non-profit statement over the legal line. */
 .footer { padding-block: var(--space-2xl) var(--space-3xl); border-top: var(--rule-hair) solid var(--color-rule); }
@@ -67,7 +77,7 @@ code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space:
 
 @media (max-width: 60rem) {
   .hero { padding-block: var(--space-2xl) var(--section-gap-s); }
-  .hero__grid, .open__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .hero__grid, .open__grid, .build__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
 }
 @media (max-width: 40rem) {
   .counter__row { flex-direction: column; align-items: stretch; padding: var(--space-lg); }

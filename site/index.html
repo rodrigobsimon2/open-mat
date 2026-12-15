@@ -27,18 +27,68 @@
         <h1 id="hero-title">Open Mat</h1>
         <p class="lead">Um jogo de jiu-jitsu sem kimono para Mac e Windows. Joga-se só com DualSense.</p>
       </div>
-      <section class="counter" aria-labelledby="counter-title">
-        <div class="counter__row">
+      <section class="counter" aria-labelledby="counter-title" data-counter>
+        <h2 id="counter-title" class="visually-hidden">Downloads</h2>
+        <div class="counter__row" data-platform="mac">
           <div>
-            <h2 class="counter__name" id="counter-title">Versão 0.2.0</h2>
-            <p class="counter__file">Em desenvolvimento, sem download público.</p>
+            <h3 class="counter__name">Mac</h3>
+            <p class="counter__file">Apple Silicon.</p>
+            <p class="counter__file"><code>OpenMat-macos.zip</code></p>
           </div>
-          <a class="btn btn--primary" href="https://github.com/rodrigobsimon2/open-mat">Ver o código</a>
+          <a class="btn btn--primary" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-macos.zip">Baixar para Mac</a>
+        </div>
+        <div class="counter__row" data-platform="windows">
+          <div>
+            <h3 class="counter__name">Windows</h3>
+            <p class="counter__file">64 bits.</p>
+            <p class="counter__file"><code>OpenMat-windows.zip</code></p>
+          </div>
+          <a class="btn btn--quiet" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-windows.zip">Baixar para Windows</a>
         </div>
         <div class="counter__notes">
+          <p class="counter__phone" data-phone hidden>No celular, abra esta página no computador para baixar.</p>
           <p>Projeto pessoal, educacional e sem fins lucrativos. Não é vendido nem monetizado de nenhuma forma.</p>
         </div>
       </section>
+    </div>
+  </section>
+
+  <section class="open" aria-labelledby="open-title">
+    <div class="container open__grid">
+      <h2 id="open-title">Como abrir</h2>
+      <table class="open__table">
+        <tbody>
+          <tr>
+            <th scope="row">Mac</th>
+            <td>
+              <ol>
+                <li>Abra o <code>Open Mat.app</code> e feche o aviso do macOS.</li>
+                <li>Em Ajustes do Sistema → Privacidade e Segurança, clique em Abrir Mesmo Assim e confirme com a senha.</li>
+              </ol>
+              <p>O aviso só aparece na primeira vez. As atualizações chegam por dentro do jogo.</p>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Windows</th>
+            <td>
+              <ol>
+                <li>Extraia o zip e rode o <code>OpenMat.exe</code> da pasta extraída.</li>
+                <li>Se o Windows avisar, clique em Mais informações e em Executar assim mesmo.</li>
+              </ol>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="build" aria-labelledby="build-title">
+    <div class="container build__grid">
+      <h2 id="build-title">Versão 0.3.0</h2>
+      <div class="build__text">
+        <p>O jogo se atualiza sozinho: baixa só o que mudou enquanto está aberto e usa na próxima vez que você abrir. Quem já tem o jogo recebe esta versão por dentro dele.</p>
+        <p><a href="https://github.com/rodrigobsimon2/open-mat/releases">Todas as versões</a> e <a href="https://github.com/rodrigobsimon2/open-mat">o código</a></p>
+      </div>
     </div>
   </section>
 
@@ -79,5 +129,25 @@
     <p class="footer__legal">A lista completa de créditos e licenças está em <a href="https://github.com/rodrigobsimon2/open-mat/blob/main/NOTICE.md">NOTICE.md</a>. Fontes Barlow Condensed e Inter, licença SIL OFL.</p>
   </div>
 </footer>
+
+<script>
+// The cream plate marks one action (DESIGN.md): the visitor's own computer.
+// A phone gets none, and a note to come back from a computer.
+(() => {
+  const counter = document.querySelector('[data-counter]');
+  const button = (platform) => counter.querySelector(`[data-platform="${platform}"] .btn`);
+  const quiet = (el) => el.classList.replace('btn--primary', 'btn--quiet');
+  if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
+    quiet(button('mac'));
+    counter.querySelector('[data-phone]').hidden = false;
+    return;
+  }
+  if (/Windows/.test(navigator.userAgent)) {
+    quiet(button('mac'));
+    button('windows').classList.replace('btn--quiet', 'btn--primary');
+    counter.querySelector('[data-platform="windows"]').after(counter.querySelector('[data-platform="mac"]'));
+  }
+})();
+</script>
 </body>
 </html>
