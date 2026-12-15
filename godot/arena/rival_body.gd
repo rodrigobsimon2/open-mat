@@ -10,12 +10,9 @@ extends RefCounted
 const DEFAULT_KG: float = 77.0
 const HEIGHT_SPREAD_CM: float = 5.5
 const HEIGHT_MAX_CM: int = 203
-## Haircuts of HumanLooks.HAIR_STYLES he may wear (0 = the face's own).
-const HAIR_CHOICES: int = 6
-
-
-## The faces a rival may have: the last one of the editor is the operator's own scan.
-const GENERIC_FACES: int = CafProfile.FACE_COUNT - 1
+## Haircuts a rival may wear, by their number in HumanLooks.HAIR_STYLES (0 = the face's
+## own): all but the loose long ones, which nobody competes with.
+const HAIR_CHOICES: PackedInt32Array = [0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15]
 
 
 static func of(name: String, weight_kg: float) -> Dictionary:
@@ -31,10 +28,10 @@ static func of(name: String, weight_kg: float) -> Dictionary:
 	build.x = clampf(build.x + rng.randf_range(-0.25, 0.1), 0.3, 1.0)
 	build.y = clampf(build.y + rng.randf_range(-0.15, 0.2), 0.05, 0.95)
 	return {
-		"character": "face_%02d" % rng.randi_range(0, GENERIC_FACES - 1),
+		"character": "face_%02d" % rng.randi_range(0, CafProfile.FACE_COUNT - 1),
 		"height_cm": height,
 		"build": build,
-		"hair_style": rng.randi_range(0, HAIR_CHOICES),
+		"hair_style": HAIR_CHOICES[rng.randi_range(0, HAIR_CHOICES.size() - 1)],
 		# Half of them shaved; the rest with one of HumanLooks.BEARDS.
 		"beard": maxi(0, rng.randi_range(-HumanLooks.BEARDS.size(), HumanLooks.BEARDS.size())),
 	}

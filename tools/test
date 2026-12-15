@@ -70,7 +70,8 @@ tests/run_referee_asset_tests.gd
 tests/run_venue_props_tests.gd
 tests/run_crowd_tests.gd
 tests/run_body_tests.gd
-tests/run_skin_separation_tests.gd"
+tests/run_skin_separation_tests.gd
+tests/run_update_tests.gd"
 # Only the suites the change reaches run (operator 14/12/2026: "sempre que
 # precisamos subir alguma coisa toda suite roda, isso é inaceitável"): the
 # files that differ from TEST_BASE (origin/main), committed or not, go through

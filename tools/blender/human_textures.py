@@ -1,6 +1,6 @@
 """Copies the base human's CC0 MakeHuman textures into the game.
 
-Hair and eyebrow strands are made grey (mean 0.5 under their alpha), so the
+Eyebrow strands are made grey (mean 0.5 under their alpha), so the
 game can colour them: a brown or black texture only darkens under a tint. The
 brown iris is recoloured: MakeHuman's is a pure dark red.
 
@@ -17,7 +17,6 @@ from pathlib import Path
 import bpy
 import numpy as np
 
-HAIRCUTS = ("short01", "short02", "short04", "afro01", "bob01", "bob02", "braid01", "long01", "ponytail01")
 EYES = ("brown", "brownlight", "blue", "green", "grey")
 BEARD = "jartur69_middleage_slavic_male_with_genitals_and_beard"
 GREY_MEAN = 0.5
@@ -153,8 +152,6 @@ def main(data: str, out: str) -> None:
     for part, folder, pattern in (("eyelashes", "eyelashes/eyelashes01", "*.png"), ("teeth", "teeth/teeth_base", "*.png")):
         shutil.copyfile(only(root / folder, pattern), target / f"{part}.png")
     grey(only(root / "eyebrows/eyebrow001", "*.png"), target / "eyebrows.png")
-    for hair in HAIRCUTS:
-        grey(only(root / "hair" / hair, "*diffuse.png"), target / f"hair_{hair}.png")
     outfits(root, target)
     print(f"human_textures: {len(list(target.glob('*.png')))} textures in {target}")
 

@@ -3,10 +3,16 @@ extends AccountPanel
 ## My Fighter -> Face scan (plan v4, section 7): QR, the capture's progress,
 ## the preview and Apply. The fighter changes only on Apply.
 
+## A scan takes under a minute: a poll each 10 s would hide its end.
+const SCAN_POLL_SEC: float = 4.0
+const HEAD: Rect2 = Rect2(1120.0, 180.0, 640.0, 680.0)
+
 var profile: CafProfile
 var profile_path: String = CafProfile.SAVE_PATH
 var cache_root: String = FaceCache.ROOT
 var _capture_id: String = ""
+var progress: ScanProgress
+var head: ScanHead
 
 
 ## True once this visit wrote the fighter to disk.
@@ -30,6 +36,38 @@ func persist() -> Error:
 	return error
 
 
+func _ready() -> void:
+	progress = ScanProgress.new()
+	head = ScanHead.new()
+	super._ready()
+
+
+func show_state(title: String, text: String, choices: Array) -> void:
+	## Every state but the wait hides its progress.
+	super.show_state(title, text, choices)
+	_show_wait(false)
+
+
+func _show_wait(waiting: bool) -> void:
+	if progress.get_parent() == null:
+		detail.add_child(progress)
+		add_child(head)
+		head.position = HEAD.position
+		head.size = HEAD.size
+	progress.visible = waiting
+	code_label.visible = not waiting
+	head.visible = waiting
+
+
+func _process(delta: float) -> void:
+	head.progress = progress.shown
+	super._process(delta)
+
+
+func slowest_poll() -> float:
+	return SCAN_POLL_SEC if _session.has("capture") else super.slowest_poll()
+
+
 func open() -> void:
 	if not client.state.linked():
 		show_state("Face scan", LocalText.message("Step 1 of 2: link your phone to your account. The scan comes right after."), [["Link phone", link_phone]])
@@ -40,10 +78,25 @@ func open() -> void:
 	if not _capture_id.is_empty():
 		on_captured(_capture_id)
 		return
+	if FaceRestore.missing(profile) and profile.scan_account == client.state.username and await _restored():
+		return
 	var choices: Array = [["Scan with phone", start_scan]]
 	if not profile.scan_id.is_empty():
 		choices.append(["Remove scan", remove_scan])
 	show_state("Face scan", LocalText.message("The name of %s goes to your account, and your phone takes the pictures.") % profile.display_name(), choices)
+
+
+func _restored() -> bool:
+	## The fighter's scan is in the account but not on this computer.
+	show_state("Face scan", LocalText.message("Downloading the face of %s again.") % profile.display_name(), [])
+	var wrong: String = await FaceRestore.run(client, profile, cache_root)
+	if wrong.is_empty():
+		show_state("Face scan", LocalText.message("The scanned face is back on this computer."), [["Scan with phone", start_scan], ["Remove scan", remove_scan]])
+		return true
+	show_state("Face scan", LocalText.message("The scanned face of %s could not be downloaded.") % profile.display_name(),
+		[["Try again", open], ["Scan with phone", start_scan], ["Remove scan", remove_scan]])
+	status_label.text = wrong
+	return true
 
 
 func start_scan() -> void:
@@ -66,10 +119,25 @@ func on_captured(capture_id: String) -> void:
 	client.state.pending[profile.fighter_id] = capture_id
 	client.state.save()
 	show_state("Face scan", LocalText.message("You can leave this screen. The scan continues."), [["Cancel scan", delete_capture]])
-	status_label.text = LocalText.message("Receiving photos")
+	progress.restart()
+	_show_wait(true)
+	# ✕ pressed once more must not throw the scan away.
+	(actions.get_child(-1) as Button).grab_focus()
+	# A scan followed from another screen goes on from the stage it was in.
+	_enter(str(client.state.stages.get(capture_id, {}).get("stage", "uploading")))
 	_session = {"capture": capture_id}
 	_interval = POLL_SEC
 	_wait = 0.0
+
+
+func _enter(stage: String) -> void:
+	## The stage's start is kept with the link: leaving the screen does not restart its clock.
+	var seen: Dictionary = client.state.stages.get(_capture_id, {})
+	if seen.get("stage", "") != stage:
+		seen = {"stage": stage, "at": Time.get_unix_time_from_system()}
+		client.state.stages = {_capture_id: seen}
+		client.state.save()
+	progress.enter(stage, float(seen["at"]))
 
 
 func tick() -> void:
@@ -88,12 +156,11 @@ func tick() -> void:
 		status_label.text = answer["message"]
 		return
 	match str(answer["data"].get("status", "")):
-		"uploading":
-			status_label.text = LocalText.message("Receiving photos")
-		"queued":
-			status_label.text = LocalText.message("In the queue")
-		"processing":
-			status_label.text = LocalText.message("Processing")
+		"uploading", "queued", "processing":
+			status_label.text = ""
+			_enter(str(answer["data"]["status"]))
+			if answer["data"].has("received"):
+				progress.photos(int(answer["data"]["received"]), int(answer["data"].get("required", 21)))
 		"ready":
 			_session = {}
 			await show_preview()
@@ -113,18 +180,21 @@ static func failure_text(code: String) -> String:
 
 
 func show_preview() -> void:
-	status_label.text = LocalText.message("Downloading")
+	_show_wait(true)
+	_enter("downloading")
 	var found: Dictionary = await FaceDownload.fetch(client, _capture_id, cache_root)
 	if found.has("error"):
 		show_state("Face scan", str(found["error"]), [["Try again", show_preview], ["Discard", discard]])
 		return
-	show_state("Your face", LocalText.message("Apply puts this face on %s.") % profile.display_name(),
+	show_state("Your face", LocalText.message("Apply puts this face on %s and returns the face sliders to the middle.") % profile.display_name(),
 		[["Apply", apply], ["Discard", discard]])
 	picture.texture = ImageTexture.create_from_image(found["preview"])
 
 
 func apply() -> void:
 	profile.scan_id = _capture_id
+	# Set over the preset's head, they would bend the scanned one.
+	profile.shape = CafShapeRows.without_face(profile.shape)
 	profile.scan_account = client.state.username
 	if persist() != OK:
 		status_label.text = LocalText.message("COULD NOT SAVE THE FIGHTER.")

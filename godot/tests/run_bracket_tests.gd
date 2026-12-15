@@ -134,10 +134,6 @@ func _test_absolute_weights() -> void:
 		muscle = Vector2(minf(muscle.x, (body["build"] as Vector2).x), maxf(muscle.y, (body["build"] as Vector2).x))
 	_expect(faces.size() >= 8 and heights.size() >= 10 and muscle.y - muscle.x > 0.2, "rivals of one weight differ in face, height and build (%d, %d, %.2f)" % [faces.size(), heights.size(), muscle.y - muscle.x])
 	_expect(RivalBody.of("Rival 3", 82.0) == RivalBody.of("Rival 3", 82.0), "the same rival keeps his body")
-	var scanned: int = 0
-	for index: int in range(300):
-		scanned += int(RivalBody.of("Rival %d" % index, 82.0)["character"] == "face_12")
-	_expect(scanned == 0, "no rival wears the operator's scanned face (%d)" % scanned)
 	_expect(int(RivalBody.of("Rival 3", 120.0)["height_cm"]) > int(RivalBody.of("Rival 3", 62.0)["height_cm"]), "a heavier rival is taller")
 	# Operator 13/12/2026: a small Absolute, without the light divisions.
 	var draw: RandomNumberGenerator = RandomNumberGenerator.new()

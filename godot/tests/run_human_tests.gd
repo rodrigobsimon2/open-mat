@@ -29,7 +29,6 @@ const FIST_STRETCH_X: float = 3.0
 
 var _passed: int = 0
 var _failed: int = 0
-const BuildFaceScan: Script = preload("res://tools/build_face_scan.gd")
 
 
 func _init() -> void:
@@ -42,7 +41,7 @@ func _run() -> void:
 	rig.setup(Color.WHITE)
 	await process_frame
 	_test_weights()
-	_test_scanned_face()
+	_test_strands(rig)
 	_test_contract(rig.skeleton)
 	for id: String in ["body", "rash_long", "shorts"]:
 		await _test_skin(id, rig)
@@ -79,24 +78,19 @@ func _test_weights() -> void:
 func _test_contract(skeleton: Skeleton3D) -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
 	var shapes: Array = manifest["shapes"].map(func(s: Dictionary) -> String: return s["name"])
-	var ids: Array[String] = PARTS.duplicate()
-	for style: String in HumanLooks.HAIR_STYLES:
-		if not style.is_empty():
-			ids.append("hair_" + style)
-	for id: String in ids:
+	for id: String in PARTS:
 		var part: HumanPart = HumanAssembler.part(id)
 		_expect(part != null, "the part %s was built" % id)
 		if part == null:
 			continue
-		var unknown: Array = Array(part.morph_names()).filter(func(n: String) -> bool: return not n in shapes and not n.begins_with("face_scan_"))
+		var unknown: Array = Array(part.morph_names()).filter(func(n: String) -> bool: return not n in shapes)
 		_expect(unknown.is_empty(), "%s only has the manifest's morphs (%s)" % [id, unknown])
 		var mesh: ArrayMesh = part.mixed({})
 		var foreign: Array = _weighted_binds(mesh).keys().filter(func(b: int) -> bool: return skeleton.find_bone(String(part.skin.get_bind_name(b))) < 0)
 		_expect(foreign.is_empty(), "%s is weighted only to bones of the fighter rig (%s)" % [id, foreign])
 		_expect(_most_bones(mesh) <= 4, "%s moves each vertex with at most 4 bones" % id)
 	var body: HumanPart = HumanAssembler.part("body")
-	var base_morphs: Array = Array(body.morph_names()).filter(func(n: String) -> bool: return not n.begins_with("face_scan_"))
-	_expect(base_morphs.size() == shapes.size(), "the body has all %d morphs" % shapes.size())
+	_expect(body.morph_names().size() == shapes.size(), "the body has all %d morphs" % shapes.size())
 	for slot: String in HumanAssembler.FIGHTER_SKIN + PackedStringArray(["collar", "torso", "upper", "sleeves", "wrists", "shorts"]):
 		_expect(slot in body.slots, "the skin has the slot %s" % slot)
 
@@ -105,7 +99,7 @@ func _test_dress(rig: FighterRig) -> void:
 	var look: HumanAppearance = HumanLooks.for_character("face_00", {})
 	_expect(HumanAssembler.dress(rig, look) >= 8, "a person wears body, face and clothes")
 	var meshes: Array[Node] = rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false)
-	_expect(meshes.all(func(m: Node) -> bool: return m.has_meta(HumanAssembler.PART_META)), "nothing of the old model is left on the rig")
+	_expect(meshes.all(func(m: Node) -> bool: return m.has_meta(HumanAssembler.PART_META) or m.get_parent().is_in_group(HumanAssembler.STRANDS_GROUP)), "nothing of the old model is left on the rig")
 	var body: MeshInstance3D = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
 	_expect((body.mesh as ArrayMesh).surface_find_by_name("sleeves") >= 0, "short sleeves show the forearms")
 	var long_look: HumanAppearance = HumanLooks.for_character("face_00", {"rashguard_kit": "kingz_brasil"})
@@ -199,20 +193,41 @@ func _test_skin(id: String, rig: FighterRig) -> void:
 	rig.skeleton.reset_bone_poses()
 
 
-func _test_scanned_face() -> void:
-	## Operator 13/12/2026: "quero escanear meu rosto e colocar no game".
-	var look: HumanAppearance = HumanLooks.for_character("face_12")
-	var morph: String = HumanAppearance.SCAN_MORPH % "operator"
-	_expect(look.scan == "operator" and is_equal_approx(float(look.morph_weights().get(morph, 0.0)), 1.0), "the scanned face is a look with its own morph")
-	_expect(HumanMaterials.texture("skin_" + look.skin) != null and look.hair.is_empty(), "with the scan's skin, bald")
-	var body: HumanPart = load(HumanAssembler.PARTS_DIR % "body") as HumanPart
-	var head: int = body.slot_index("head")
-	var scan: Array = body.morphs[head].get(morph, [[], [], []])
-	var largest: float = 0.0
-	for offset: Vector3 in scan[1] as PackedVector3Array:
-		largest = maxf(largest, offset.length())
-	_expect((scan[0] as PackedInt32Array).size() > 1000 and largest > 0.005 and largest < 0.03, "the head moves onto the scan by millimetres, never far (%d vertices, %.1f mm)" % [(scan[0] as PackedInt32Array).size(), largest * 1000.0])
-	for follower: String in ["eyes", "eyebrows", "eyelashes", "teeth"]:
-		_expect((load(HumanAssembler.PARTS_DIR % follower) as HumanPart).morph_names().has(morph), "the %s follow the scanned face" % follower)
-	var whole: PackedVector3Array = BuildFaceScan.rigid_offsets([Vector3(-0.03, 0, 0), Vector3(-0.04, 0, 0)], [Vector3(-0.03, 0, 0)], [Vector3(0, 0.002, 0)])
-	_expect(whole[0] == whole[1] and whole[0].y > 0.0, "an eyeball moves whole with its socket")
+func _test_strands(rig: FighterRig) -> void:
+	## Operator 15/12/2026: "busque nas bibliotecas melhores cabelos e pelos faciais".
+	var vertices: int = (HumanAssembler.part("body").surfaces[HumanAssembler.part("body").slot_index("head")][Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var ids: PackedStringArray = []
+	for style: String in HumanLooks.HAIR_STYLES:
+		if not style.is_empty():
+			ids.append("hair_" + style)
+	for style: String in HumanLooks.BEARDS:
+		if not style.is_empty():
+			ids.append("beard_" + style)
+	for id: String in ids:
+		var groom: HumanStrands = HumanStrands.named(id)
+		_expect(groom != null and groom.strands > 500 and groom.per_strand >= 2, "%s is a groom of strands" % id)
+		if groom == null:
+			continue
+		var curve: PackedFloat32Array = groom.points.get_image().get_data().to_float32_array()
+		var high: int = 0
+		var far: float = 0.0
+		for point: int in groom.strands * groom.per_strand:
+			high = maxi(high, int(curve[point * 4 + 3]))
+			far = maxf(far, absf(curve[point * 4]))
+		_expect(high < vertices and far < 0.3, "%s is tied to the head (vertex %d of %d, %.2f m to the side)" % [id, high, vertices, far])
+		_expect(groom.coat != null and groom.coat.get_width() > 8, "%s darkens the skin under it" % id)
+	_test_worn_strands(rig)
+
+
+func _test_worn_strands(rig: FighterRig) -> void:
+	var look: HumanAppearance = HumanLooks.for_character("face_00", {"hair_style": 2, "beard": HumanLooks.BEARDS.find("full") + 1})
+	HumanAssembler.dress(rig, look)
+	var grown: Array = rig.skeleton.get_children().filter(func(n: Node) -> bool: return n.is_in_group(HumanAssembler.STRANDS_GROUP))
+	_expect(grown.size() == 2 and grown.all(func(n: BoneAttachment3D) -> bool: return n.bone_name == HumanStrands.BONE), "hair and beard ride on the head bone (%d)" % grown.size())
+	var skin: StandardMaterial3D = HumanMaterials.skin(look)
+	_expect(skin.detail_enabled and skin.detail_mask == HumanStrands.coat_of(look.strands()), "the skin is darkened under both")
+	HumanAssembler.reshape(rig, 1.0, 1.0)
+	grown = rig.skeleton.get_children().filter(func(n: Node) -> bool: return n.is_in_group(HumanAssembler.STRANDS_GROUP) and not n.is_queued_for_deletion())
+	_expect(grown.size() == 2, "a heavier face keeps one haircut and one beard (%d)" % grown.size())
+	var bald: HumanAppearance = HumanLooks.for_character("face_00", {"hair_style": 1, "beard": 0})
+	_expect(bald.strands().is_empty() and not HumanMaterials.skin(bald).detail_enabled, "bald and shaved grows nothing")

@@ -222,6 +222,34 @@ direto. Para rodar localmente:
 `tools/export_game.sh <cópia de godot/> <saída> https://…`. O script altera a
 pasta que recebe. Regressão em `tests/test_export_game.py`.
 
+**Atualização automática** (operador, 15/12/2026: "tem que ter um autoupdater,
+quem já tem uma versão do game não precisa ficar baixando toda hora um novo").
+Vale a partir da 0.2.0; as builds 1 e 2 precisam baixar esta à mão. O workflow
+publica também `OpenMat-macos.pck`, `OpenMat-windows.pck` e `update.json` na
+release `latest`. O repositório é privado, então o jogo pergunta ao servidor do
+Face Scan (`GET /updates/{macos|windows}`, `web/internal/updates`), que lê a
+release com um token só de leitura e devolve o link temporário do GitHub. O
+pedido leva uma chave que o export grava no `account_server.cfg`
+(`OPENMAT_UPDATE_KEY` nos segredos do Actions, `UPDATE_KEY` no Railway; junto,
+`UPDATE_REPO` e `UPDATE_TOKEN`). No menu, `Updater` compara a lista de arquivos do
+pacote novo com a do seu (MD5 por arquivo), baixa só os trechos que mudaram, remonta
+o pacote inteiro em `user://updates/`, confere o SHA-256. Um toast no rodapé (`UpdateToast`; operador: "deixe um inform
+embaixo dizendo que tem uma versão nova", "tipo um toast") mostra a versão e o
+progresso, e depois □ REINICIAR E ATUALIZAR. Sem apertar, a versão entra na próxima
+abertura. OPTIONS tem BUSCAR ATUALIZAÇÕES (operador: "deixe a opção de fetch new data
+em options"), que pergunta de novo na hora, diz o resultado na própria linha e dá outra
+chance a uma build descartada. Interrompido, o download continua de onde parou. `UpdateBoot`, o primeiro autoload, carrega o pacote por cima do
+instalado antes de qualquer outro script, e por isso não pode citar nenhum. Quando
+a build muda o que o motor lê antes dele (autoloads, entrada, renderização,
+extensões), o jogo reabre com `--main-pack`. Os arquivos instalados nunca mudam, e
+o app do Mac mantém a assinatura. Uma build que não chega ao menu em 2 aberturas é
+apagada e não volta. Versão nova do Godot exige o download completo, e o menu diz
+isso. Desligado no editor, em headless e em export sem a chave. Regressão em
+`run_update_tests.gd`, `web/internal/updates` e `test_export_game.py`. Conferido
+também com duas builds reais no Linux (15/12/2026): de uma para a outra vieram 0,6 MB
+dos 670 MB, e a troca por cima, a reabertura com `--main-pack` e o descarte de uma
+build quebrada funcionaram. No Windows e no Mac ainda não.
+
 **Página de download** (`site/`, operador, 14/12/2026: "utilize o hallmark e o
 impecable"): HTML estático no sistema do `DESIGN.md`, feito pela skill Hallmark
 e revisado pelo Impeccable. Só texto e fatos, sem capturas do jogo (operador:
@@ -853,8 +881,7 @@ POST-FIGHT → HUB`.
   pedaços da própria malha do corpo, cortados por planos, afastados da pele e
   alisados. Por isso herdam pesos e morphs. A barra da rash guard entra no
   short. As roupas de rua (`human_outfits.py`) usam os pesos dos pontos do
-  corpo a que o `.mhclo` prende cada vértice. O cabelo são os cortes CC0 do MakeHuman, mais um raspado feito do
-  couro cabeludo da base (`buzz_cut.gdshader`). `CafPhysique` só dá a escala
+  corpo a que o `.mhclo` prende cada vértice. O cabelo e a barba são fios (ver **Cabelo e barba em fios**). `CafPhysique` só dá a escala
   por altura; o volume vem de `HumanLooks.build_for` (peso para a altura).
   Armadilhas: uma `Skin` lida em execução só tem índices de osso, e sem os
   nomes o corpo inteiro fica preso à cabeça; antes do primeiro quadro,
@@ -864,43 +891,37 @@ POST-FIGHT → HUB`.
   são 24 sliders de −100 a 100 por cima do preset, mostrados em colunas
   (`CafShapeColumns`). Ficam no save em `shape` e `eyes`; saves antigos
   carregam sem eles.
-- **Rosto escaneado** (operador, 13/12/2026: "quero escanear meu rosto e
-  colocar no game"; "pode por careca mesmo, não considere o cabelo"). O scan
-  (Scaniverse, `inputs/face_scans/operator.glb`) é só um alvo: a cabeça segue
-  sendo a da base humana, com os mesmos vértices, UVs e pesos. Três passos:
-  `godot --headless --path godot -s tools/face_scan_head.gd -- <head.obj>`
-  exporta a cabeça do homem médio e o centro dos olhos;
-  `blender … tools/blender/face_scan_fit.py -- <head.obj> <scan.glb> <pele base.png> <offsets.json> <skin_scan_<id>.png>`
-  alinha o scan (nariz com nariz, depois pontos mais próximos com escala),
-  leva o rosto da base até ele e pinta a pele do scan no UV da base, com o
-  resto do corpo no mesmo tom e a luz do ambiente retirada (`even_light`: o
-  brilho largo de cada canal vai à mediana; operador: "tente equilibrar a
-  iluminação do meu rosto"); `godot … -s tools/build_face_scan.gd -- <id> <offsets.json>`
-  grava o morph `face_scan_<id>` no corpo e o leva a olhos, sobrancelhas,
-  cílios e dentes. O rosto vai do queixo ao alto da testa e até 9,5 cm atrás
-  da ponta do nariz; cabelo e têmporas ficam de fora. Em volta dos olhos a
-  base mantém as próprias pálpebras (no scan o olho é pele, e os globos
-  saltavam para fora) e cada globo anda inteiro. É o rosto 13 do editor
-  (`face_12`, `HumanAppearance.scan`), careca, com a barba do scan na pele.
-  Folga média de 4,8 mm; conferido por captura offscreen e
-  `run_human_tests.gd`. O scan e a pele são do rosto do operador e estão no
-  repo privado.
-- **Barba no editor** (operador, 13/12/2026: "tem lutadores que tem barba").
-  A linha BARBA em CABELO escolhe raspada, por fazer, bigode, cavanhaque,
-  barba cheia ou barba longa (`CafProfile.beard`, `HumanLooks.BEARDS`).
-  Pintadas na pele ficaram "horríveis" (operador, mesma data: "não tem nada
-  na comunidade do blender pra isso?"), então as quatro crescidas são malhas
-  CC0 do pacote `bodyparts05` da comunidade MakeHuman (`setup_mpfb.sh`):
-  `BLENDER_USER_RESOURCES=~/tools/mpfb/user blender … tools/blender/human_beards.py -- godot/assets/caf/characters/fighter_blue.glb analysis/cache/beards`
-  veste cada uma no homem neutro e a leva à cabeça do CAF;
-  `godot --headless --path godot -s tools/build_beards.gd -- analysis/cache/beards`
-  grava `human_beard_<estilo>.res` (o cavanhaque é o meio da barba cheia) e a
-  textura em cinza, que toma a cor do cabelo (`HumanMaterials.beard`). Cada
-  vértice se prende aos 4 vértices mais próximos da cabeça e herda deles todos
-  os morphs, inclusive o rosto escaneado; rode de novo depois de
-  `build_human_parts.gd` ou `build_face_scan.gd`. Só a barba por fazer segue
-  pintada (`tools/build_facial_hair.gd`, `HumanMaterials._grow_beard`).
-  Metade dos rivais usa uma (`RivalBody`). Conferido por captura offscreen.
+- **Cabelo e barba em fios** (operador, 15/12/2026: "busque nas bibliotecas
+  melhores cabelos e pelos faciais, os que tem disponíveis estão horríveis";
+  depois das fotos: "os cabelos e barbas ficaram incriveis"). As malhas com
+  textura do MakeHuman saíram. Cada corte (`HumanStrands`,
+  `assets/humans/strands/*.res`) guarda só as curvas, numa textura, e
+  `strand.gdshader` desenha cada fio como uma fita voltada para a câmera. Cada
+  ponto anda com o vértice da cabeça mais próximo, então um corte serve a todo
+  rosto, inclusive o escaneado. A pele debaixo escurece pela densidade do corte
+  (`HumanStrands.coat_of`, na camada de detalhe da pele). De longe o jogo
+  desenha menos fios, pelo LOD da malha e pelo shader, nunca mais finos que 0,6
+  pixel, e suaviza a sombra e o brilho de cada um (senão a barba preta parecia
+  grisalha). No Forward+ o `PROJECTION_MATRIX[1][1]` é negativo, e no OpenGL não:
+  confira fio e fita nos dois. São 14 cortes (os 10 antigos nos mesmos índices do save, mais
+  penteado para trás, cacheado, coque alto e moicano) e 5 barbas. As barbas vêm
+  da biblioteca do editor de cabelo do MPFB (CC0, baixada por `setup_mpfb.sh`);
+  os cortes são gerados por `tools/strands/`, porque os curtos da biblioteca têm
+  entradas fundas e nenhum degradê. O cabelo longo acompanha a cabeça como peça
+  rígida, sem física. Para gerar (o `.venv-face` tem o numpy):
+  `BLENDER_USER_RESOURCES=~/tools/mpfb/user ~/tools/blender/blender --background --python tools/blender/human_strands.py -- godot/assets/caf/characters/fighter_blue.glb ~/tools/mpfb/user/extensions/.user/user_default/mpfb/data/hair/haireditor/hair.blend analysis/cache/strands/raw`,
+  `godot --headless --path godot -s tools/build_strands.gd -- head $PWD/analysis/cache/strands`,
+  `.venv-face/bin/python -m tools.strands.styles analysis/cache/strands [estilo…]`
+  (~30 s por estilo) e o mesmo `build_strands.gd` com `build`. Os fios da
+  biblioteca foram penteados na malha padrão do MakeHuman, e não no homem neutro:
+  com a base errada ficavam até 4 cm fora da pele. Conferido por captura offscreen
+  (OpenGL e Vulkan por software) e por `run_human_tests.gd`; custo de GPU não
+  medido.
+- **O rosto 13 saiu** (operador, 15/12/2026: "minha face está no jogo aquela
+  antiga, no rosto 13 pode remove-la também"). O scan do Scaniverse, a pele, o
+  morph e as ferramentas dele foram apagados (continuam no histórico do git). São
+  12 rostos. Um save que usava o 13 abre no primeiro, sem os ajustes de rosto
+  feitos sobre ele. O rosto próprio agora só entra pelo Face Scan.
 - **Números e barra do editor** (operador, 13/12/2026: "os números que aparecem
   na tela, e como a barra escorre"; redesign pelo Hallmark, revisão pelo
   Impeccable, 18/40 antes). Cada slider desenha a barra na própria linha
@@ -1319,6 +1340,21 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   no Railway com 21 fotos de 1080 × 1440. **O trial acaba** em 30 dias ou
   quando gastar os US$ 5, e aí todos os serviços param; manter exige o plano
   Hobby (US$ 5 por mês).
+- **Espera do scan** (operador, 15/12/2026: "melhore a tela de espera do scan do
+  jogo colocando uma barra de progresso"). `ScanProgress` mostra as quatro etapas
+  (fotos, fila, montagem, download), o relógio da etapa e uma barra. As fotos são
+  contadas pelo servidor (`received` em `GET /captures/{id}`). Fila e montagem não
+  têm contagem: a barra segue o tempo habitual (8 s e 50 s) e desacelera sem chegar
+  ao fim, com o aviso de demora. Ao lado, a cabeça da base em pontos acende com o
+  progresso (`ScanHead`). A etapa e a hora ficam no `account.json`, então sair da
+  tela não zera. O foco fica em VOLTAR, para um ✕ sem querer não cancelar.
+- **Rosto que não aparecia** (operador, 15/12/2026: "a nova face não havia sido
+  aplicada"). A falha dele não foi reproduzida. Uma causa existia: sair da conta
+  apaga os arquivos baixados, e o lutador continuava marcado com o scan, vestindo
+  o rosto do preset sem aviso. Agora a linha FACE SCAN diz NÃO BAIXADO, e
+  `FaceRestore` baixa de novo ao abrir o jogo ou a tela do scan. Aplicar também
+  devolve os ajustes do rosto ao meio, porque tinham sido feitos sobre outra
+  cabeça; os do corpo ficam.
 - **Olhos** (operador, 15/12/2026: "meus olhos saíram meio que carne viva").
   A prévia do scan não tinha os globos, e aparecia o forro vermelho da órbita:
   `FaceMesh.eyes()` exporta os olhos junto da malha (fora do `version()`), e
@@ -1457,12 +1493,12 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   inaceitável"). `tools/test_select` (Rust) recebe os arquivos que diferem
   de `origin/main` (`TEST_BASE` troca a base), com ou sem commit, e segue
   quem cita o nome do arquivo, o `class_name` ou o autoload, até dois saltos
-  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 42 suítes, os centrais
+  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 44 suítes, os centrais
   (`FighterRig`, `StaminaPool`) 27 a 39. O corte em dois saltos é escolha
   minha: seguido até o fim, o projeto inteiro se alcança. Asset que ninguém
   cita, arquivo removido, `project.godot` e o próprio runner rodam tudo;
   docs e ferramentas fora de `godot/` não rodam suíte nenhuma.
-  `./tools/test --all` roda as 42.
+  `./tools/test --all` roda as 44.
   As suítes do Godot rodam em paralelo, cada uma com a própria pasta de
   usuário, e o resumo mostra o tempo de cada uma (operador, 14/12/2026:
   "demoram muito"). O paralelismo é uma suíte a cada 2,5 GB de memória, no

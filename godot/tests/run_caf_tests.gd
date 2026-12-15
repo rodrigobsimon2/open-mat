@@ -575,20 +575,8 @@ func _test_facial_hair() -> void:
 	var skin: StandardMaterial3D = HumanMaterials.skin(look)
 	_expect(look.beard == "stubble" and skin.detail_enabled and skin.detail_mask != null, "the look wears it as a coat over the skin")
 	_expect(CafProfile.from_dict(profile.to_dict()).beard == 1 and CafProfile.from_dict({}).beard == 0, "it is saved; an old save is shaved")
-	_expect(HumanMaterials.texture("beard_stubble") != null, "the stubble mask was painted")
-	for style: String in Array(HumanLooks.BEARDS).slice(1):
-		var grown: HumanPart = load(HumanAssembler.PARTS_DIR % ("beard_" + style)) as HumanPart
-		_expect(grown != null and HumanMaterials.texture("beard_strands_" + style) != null, "the %s beard is a mesh with its strands" % style)
-		_expect(grown != null and grown.morph_names().has("face_scan_operator") and grown.morph_names().size() > 50, "and follows the faces' morphs")
-	var bearded: HumanAppearance = HumanLooks.for_character("face_00", {"beard": HumanLooks.BEARDS.find("full") + 1})
-	_expect(not HumanMaterials.skin(bearded).detail_enabled and HumanMaterials.beard(bearded) != null, "a grown beard paints nothing on the skin")
-	var builder: Script = load("res://tools/build_beards.gd")
-	var triangle: Array = builder.read_obj("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nf 1/1 2/1 3/1\n")
-	_expect((triangle[Mesh.ARRAY_INDEX] as PackedInt32Array) == PackedInt32Array([0, 2, 1]) and (builder.read_obj("v 0 0 0\nv 1 0 0\nv 0 1 0\nvt 0 0\nf 1/1 2/1 3/1\n", 0.1)[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty(), "an OBJ face becomes a clockwise triangle, dropped when off the middle")
-	var tie: Array = builder.ties(Vector3.ZERO, PackedVector3Array([Vector3.ZERO, Vector3.ONE]))
-	_expect(tie[0][0] == 0 and tie[1][0] > 0.99, "a beard vertex is tied to the nearest head vertex")
-	var moved: Array = builder.carried([tie], [PackedInt32Array([0]), PackedVector3Array([Vector3.UP]), PackedVector3Array([Vector3.ZERO])])
-	_expect((moved[1] as PackedVector3Array)[0].y > 0.99, "and takes its movement")
-	var full: Array = [1.0, 1.0, 1.0, 1.0]
-	var grower: Script = load("res://tools/build_facial_hair.gd")
-	_expect(grower.growth(Vector3(0, -0.07, -0.02), full) > 0.9 and is_zero_approx(grower.growth(Vector3(0, 0.03, -0.02), full)) and grower.growth(Vector3(0, -0.04, -0.01), full) < 0.1, "hair grows on the chin, not on the nose bridge nor on the lips")
+	for style: String in Array(HumanLooks.BEARDS).filter(func(b: String) -> bool: return not b.is_empty()):
+		_expect(HumanStrands.named("beard_" + style) != null, "the %s beard has its strands" % style)
+	var old: CafProfile = CafProfile.from_dict({"face": 12, "shape": {"fat": 0.2, "nose_width": 0.4}})
+	_expect(old.face == 0 and old.shape == {"fat": 0.2}, "a save with the removed 13th face opens on the first, without the sliders tuned for it")
+	_expect(CafProfile.from_dict({"face": 11, "shape": {"nose_width": 0.4}}).shape.has("nose_width"), "the other faces keep theirs")

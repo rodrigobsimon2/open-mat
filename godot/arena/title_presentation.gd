@@ -70,6 +70,9 @@ const MENU_WIDTH: float = 520.0
 ## Below the OPEN MAT logo of the cover art (logo ends near y = 280 at 1080p).
 const MENU_TOP: float = 380.0
 const MENU_PROMPTS: Array = [["▲▼ LS", "Navigate"], ["✕", "Select"], ["○", "Title screen"], ["R3", "Next track"]]
+## Where the notice of a newer version rests: bottom centre, above the prompts.
+const TOAST_AT: Vector2 = Vector2((1920.0 - UpdateToast.SIZE.x) / 2.0, 1080.0 - UiTokens.SAFE_Y - 64.0 - UpdateToast.SIZE.y)
+const CONFIRM_SEC: float = 1.0
 
 var skip_to_main_menu: bool = false
 var phase: Phase = Phase.EVENTS_DISCLAIMER
@@ -86,6 +89,8 @@ var buttons: Array[Button] = []
 var options_panel: OptionsPanel
 var career_entry: CareerEntry
 var welcome_panel: WelcomePanel
+var updater: Updater
+var toast: UpdateToast
 var _transition_curtain: ColorRect
 var _curtain_alpha: float = 1.0
 
@@ -100,6 +105,12 @@ func _ready() -> void:
 	_build_cover_screen()
 	_build_curtain()
 	_enter_phase(Phase.MAIN_MENU if skip_to_main_menu else Phase.EVENTS_DISCLAIMER)
+	FaceRestore.in_background(self, CafProfile.load_saved())
+	updater = Updater.ensure(get_tree())
+	# The menu is up: a downloaded build that gets here works.
+	var boot: Node = get_node_or_null(^"/root/UpdateBoot")
+	if boot != null:
+		get_tree().create_timer(CONFIRM_SEC).timeout.connect(Callable(boot, &"confirm"))
 
 
 func _process(delta: float) -> void:
@@ -120,6 +131,8 @@ func _process(delta: float) -> void:
 		UiKit.fade_in(cover_screen, elapsed / CROSSFADE_SECONDS)
 	elif phase == Phase.MAIN_MENU and main_menu_layer != null:
 		UiKit.fade_in(main_menu_layer, elapsed / CROSSFADE_SECONDS)
+		if is_instance_valid(updater):
+			toast.tell(updater.stage, updater.version, updater.share())
 
 
 func _animate_studio_logo() -> void:
@@ -154,9 +167,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif phase == Phase.PRESS_START and confirm:
 		_enter_phase(Phase.MAIN_MENU)
 		get_viewport().set_input_as_handled()
-	elif phase == Phase.MAIN_MENU and options_panel == null and welcome_panel == null and event.is_action_pressed(&"ui_cancel"):
+	elif phase == Phase.MAIN_MENU and options_panel == null and welcome_panel == null:
+		_menu_input(event)
+
+
+func _menu_input(event: InputEvent) -> void:
+	var button: InputEventJoypadButton = event as InputEventJoypadButton
+	if event.is_action_pressed(&"ui_cancel"):
 		_enter_phase(Phase.PRESS_START)
 		get_viewport().set_input_as_handled()
+	elif toast.prompt.visible and toast.visible and button != null and button.pressed and button.button_index == JOY_BUTTON_X:
+		get_viewport().set_input_as_handled()
+		updater.restart()
 
 
 func _enter_phase(next: Phase) -> void:
@@ -328,6 +350,9 @@ func _build_main_menu_layer() -> void:
 	footer.size = Vector2(1100.0, 48.0)
 	main_menu_layer.add_child(footer)
 	main_menu_layer.add_child(_build_version_label())
+	toast = UpdateToast.new()
+	main_menu_layer.add_child(toast)
+	toast.place(TOAST_AT)
 
 
 func _build_version_label() -> Label:

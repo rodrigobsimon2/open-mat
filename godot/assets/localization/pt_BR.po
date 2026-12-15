@@ -4972,3 +4972,57 @@ msgstr "Versão %s"
 
 msgid "Version %s, build %d"
 msgstr "Versão %s, build %d"
+
+msgid "Building the face"
+msgstr "Montando o rosto"
+
+msgid "%d of %d"
+msgstr "%d de %d"
+
+msgid "About %d s left"
+msgstr "Faltam cerca de %d s"
+
+msgid "Taking longer than usual"
+msgstr "Demorando mais que o normal"
+
+msgid "NOT DOWNLOADED"
+msgstr "NÃO BAIXADO"
+
+msgid "The scanned face of this fighter is in the account %s. Link it to download the face."
+msgstr "O rosto escaneado deste lutador está na conta %s. Vincule essa conta para baixar o rosto."
+
+msgid "Downloading the face of %s again."
+msgstr "Baixando de novo o rosto de %s."
+
+msgid "The scanned face is back on this computer."
+msgstr "O rosto escaneado voltou para este computador."
+
+msgid "The scanned face of %s could not be downloaded."
+msgstr "Não foi possível baixar o rosto escaneado de %s."
+
+msgid "Apply puts this face on %s and returns the face sliders to the middle."
+msgstr "Aplicar coloca este rosto em %s e devolve os ajustes do rosto ao meio."
+
+msgid "Restart and update"
+msgstr "Reiniciar e atualizar"
+
+msgid "New version available"
+msgstr "Nova versão disponível"
+
+msgid "Downloading: %d%%"
+msgstr "Baixando: %d%%"
+
+msgid "Get it on the download page"
+msgstr "Baixe na página de download"
+
+msgid "Check for updates"
+msgstr "Buscar atualizações"
+
+msgid "Checking"
+msgstr "Buscando"
+
+msgid "Up to date"
+msgstr "Já atualizado"
+
+msgid "Could not check"
+msgstr "Sem resposta, tente de novo"

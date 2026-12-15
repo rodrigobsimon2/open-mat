@@ -17,7 +17,7 @@ const HEIGHT_MAX_CM: int = 228
 const WEIGHT_MIN_LBS: int = 135
 const WEIGHT_MAX_LBS: int = 300
 const COUNTRIES: PackedStringArray = ["br", "us", "ca", "gb", "jp"]
-const FACE_COUNT: int = 13
+const FACE_COUNT: int = 12
 ## Multipliers over the composed skin atlas, lightest to darkest.
 const SKIN_SHADES: Array[Color] = [
 	Color(1.12, 1.10, 1.08), Color(1.05, 1.03, 1.02), Color(1.0, 1.0, 1.0),
@@ -565,11 +565,12 @@ func appearance() -> Dictionary:
 
 func scanned_face() -> Dictionary:
 	## The applied scan from this computer's cache, {} without one or when it was
-	## made for another head. Read once per scan: the editor asks every frame.
+	## made for another head. Read once per download: the editor asks every frame.
 	if scan_id.is_empty():
 		return {}
-	if _scan_read != scan_id:
-		_scan_read = scan_id
+	var reading: String = "%s/%d" % [scan_id, FaceCache.stored]
+	if _scan_read != reading:
+		_scan_read = reading
 		_scan_face = FaceCache.read(FaceCache.folder(scan_account, scan_id), scan_id, FaceMesh.version(), FaceMesh.sliders())
 	return _scan_face
 
@@ -713,6 +714,11 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.beard = int(data.get("beard", 0))
 	profile.eyes = str(data.get("eyes", ""))
 	profile.shape = CafShapeRows.clean(data.get("shape", {}))
+	# Until 15/12/2026 a 13th face held the operator's first scan. It is gone ("pode
+	# remove-la também"), and so are the sliders tuned over it.
+	if profile.face >= FACE_COUNT:
+		profile.face = 0
+		profile.shape = CafShapeRows.without_face(profile.shape)
 	profile.fighter_id = str(data.get("fighter_id", ""))
 	profile.scan_id = str(data.get("scan_id", ""))
 	profile.scan_account = str(data.get("scan_account", ""))

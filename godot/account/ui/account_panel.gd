@@ -18,6 +18,8 @@ var picture: TextureRect
 var code_label: Label
 var status_label: Label
 var actions: VBoxContainer
+## Between the status and the actions, for what a state wants to show there.
+var detail: VBoxContainer
 var _session: Dictionary = {}
 ## The last row of every state; ○ does the same.
 var back_label: String = "Back"
@@ -43,6 +45,8 @@ func _ready() -> void:
 	instruction = _prose(column, UiTokens.INK)
 	code_label = _prose(column, UiTokens.INK)
 	status_label = _prose(column, UiTokens.MUTED)
+	detail = VBoxContainer.new()
+	column.add_child(detail)
 	actions = VBoxContainer.new()
 	actions.add_theme_constant_override("separation", 0)
 	column.add_child(actions)
@@ -153,8 +157,12 @@ func _process(delta: float) -> void:
 	_busy = true
 	await tick()
 	_busy = false
-	_interval = minf(_interval * 1.25, POLL_MAX_SEC)
+	_interval = minf(_interval * 1.25, slowest_poll())
 	_wait = _interval
+
+
+func slowest_poll() -> float:
+	return POLL_MAX_SEC
 
 
 func tick() -> void:

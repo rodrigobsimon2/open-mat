@@ -13,6 +13,8 @@ var units: Button
 var motion: Button
 ## Only with an account service set up (AccountConfig).
 var account: Button
+## Only where the game updates itself (Updater).
+var updates: Button
 var account_panel: AccountPanel
 
 
@@ -37,6 +39,8 @@ func _ready() -> void:
 	if AccountConfig.configured():
 		account = _row(rows, open_account)
 		account.text = LocalText.label("Account")
+	if updater() != null:
+		updates = _row(rows, _update)
 	rows.add_child(UiTokens.rule(WIDTH))
 	var back: Button = UiKit.menu_row("Back", WIDTH)
 	back.pressed.connect(closed.emit)
@@ -67,6 +71,24 @@ func open_account() -> AccountPanel:
 		account.grab_focus())
 	add_child(account_panel)
 	return account_panel
+
+
+func updater() -> Updater:
+	return get_tree().root.get_node_or_null(Updater.NODE) as Updater
+
+
+func _update() -> void:
+	## Operator, 15/12/2026: "deixe a opção de fetch new data em options". Asks for a newer
+	## version now; once it is on this computer, the same row starts it.
+	if updater().ready_to_restart():
+		updater().restart()
+	else:
+		updater().check()
+
+
+func _process(_delta: float) -> void:
+	if updates != null:
+		updates.text = setting_text("Check for updates", Updater.status(updater().stage, updater().share()))
 
 
 func _unhandled_input(event: InputEvent) -> void:

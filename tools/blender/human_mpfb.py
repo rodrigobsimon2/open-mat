@@ -17,8 +17,6 @@ from dataclasses import dataclass, field
 import bpy
 import numpy as np
 
-## Haircuts of the MakeHuman system assets (CC0), worn one at a time.
-HAIRCUTS = ("short01", "short02", "short03", "short04", "afro01", "bob01", "bob02", "braid01", "long01", "ponytail01")
 ## Proxies fitted to every sample: (part name, asset folder, asset name, MPFB type).
 PROXIES = (
     ("eyes", "eyes", "high-poly", "Eyes"),
@@ -26,7 +24,6 @@ PROXIES = (
     ("eyelashes", "eyelashes", "eyelashes01", "Eyelashes"),
     ("teeth", "teeth", "teeth_base", "Teeth"),
     ("tongue", "tongue", "tongue01", "Tongue"),
-    *((f"hair_{name}", "hair", name, "Hair") for name in HAIRCUTS),
 )
 PARTS = tuple(part for part, _, _, _ in PROXIES)
 RIG = "game_engine"

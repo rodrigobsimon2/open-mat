@@ -70,6 +70,8 @@ jobs:
       - name: Export macOS and Windows
         env:
           OPEN_MAT_BUILD: ${{ github.run_number }}
+          # What the game shows the server to ask for updates (the same UPDATE_KEY on Railway).
+          OPENMAT_UPDATE_KEY: ${{ secrets.OPENMAT_UPDATE_KEY }}
         run: tools/export_game.sh godot "$RUNNER_TEMP/build" "$OPENMAT_SERVER"
 
       - name: Keep the logs
@@ -95,7 +97,9 @@ jobs:
             gh release delete latest --cleanup-tag --yes 2>/dev/null || true
             set -- --title "Open Mat $version (build $GITHUB_RUN_NUMBER, $(date -u +%d/%m/%Y))" --prerelease
           fi
+          # The .pck files and update.json are what installed games update from (release "latest").
           gh release create "$tag" "$RUNNER_TEMP/build/OpenMat-macos.zip" "$RUNNER_TEMP/build/OpenMat-windows.zip" \
+            "$RUNNER_TEMP/build/OpenMat-macos.pck" "$RUNNER_TEMP/build/OpenMat-windows.pck" "$RUNNER_TEMP/build/update.json" \
             --target "$GITHUB_SHA" "$@" --notes "Versão ${version}, build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}. Face Scan: ${OPENMAT_SERVER}. Projeto pessoal, educacional e sem fins lucrativos.
           macOS (Apple Silicon): abra OpenMat-macos.zip e rode Open Mat.app. A assinatura é ad-hoc, sem notarização: baixado pelo navegador, o macOS bloqueia na primeira vez (Ajustes do Sistema -> Privacidade e Segurança -> Abrir Mesmo Assim). Baixado pelo gh, abre direto.
           Windows: extraia OpenMat-windows.zip e rode OpenMat.exe (o .pck fica na mesma pasta)."

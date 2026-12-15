@@ -14,6 +14,8 @@ var server: String = ""
 var welcomed: bool = false
 ## fighter_id -> capture id being processed, followed across screens.
 var pending: Dictionary = {}
+## capture id -> {"stage", "at"}: since when the capture is where it is (ScanProgress).
+var stages: Dictionary = {}
 
 
 static func load_from(path: String = PATH) -> AccountState:
@@ -28,6 +30,8 @@ static func load_from(path: String = PATH) -> AccountState:
 		state.welcomed = bool(data.get("welcomed", false))
 		if data.get("pending") is Dictionary:
 			state.pending = data["pending"]
+		if data.get("stages") is Dictionary:
+			state.stages = data["stages"]
 	if state.installation_id.is_empty():
 		state.installation_id = AccountIds.uuid()
 		state.save()
@@ -42,11 +46,12 @@ func save() -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify({"installation_id": installation_id, "device_id": device_id,
-			"username": username, "server": server, "pending": pending, "welcomed": welcomed}, "\t"))
+			"username": username, "server": server, "pending": pending, "stages": stages, "welcomed": welcomed}, "\t"))
 
 
 func forget() -> void:
 	device_id = ""
 	username = ""
 	pending = {}
+	stages = {}
 	save()

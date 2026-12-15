@@ -11,8 +11,6 @@ extends Resource
 
 const NODES: PackedStringArray = ["min", "avg", "max"]
 const RACES: PackedStringArray = ["african", "asian", "caucasian"]
-## Morph of a scanned face (tools/build_face_scan.gd).
-const SCAN_MORPH: String = "face_scan_%s"
 
 @export_enum("male", "female") var sex: String = "male"
 ## MakeHuman's muscle and weight, 0 to 1 (0.5 the average man).
@@ -26,8 +24,6 @@ const SCAN_MORPH: String = "face_scan_%s"
 @export var face: Dictionary = {}
 ## Head shape -> 0..1 ("oval", "square"...).
 @export var head: Dictionary = {}
-## A scanned face over the head ("" none): the morph SCAN_MORPH of that id.
-@export var scan: String = ""
 ## Texture of assets/humans/textures/skin_<skin>.png.
 @export var skin: String = "young_caucasian_male"
 ## The player's own scanned skin in place of it: a full path (FaceCache), "" none.
@@ -36,9 +32,9 @@ const SCAN_MORPH: String = "face_scan_%s"
 @export var residual_file: String = ""
 @export var skin_tint: Color = Color.WHITE
 @export var eyes: String = "brown"
-## Facial hair painted over the skin (HumanLooks.BEARDS), "" for a shaved face.
+## Facial hair (HumanLooks.BEARDS), "" for a shaved face.
 @export var beard: String = ""
-## Haircut part ("short01"...), "" for a shaved head.
+## Haircut (HumanLooks.HAIR_STYLES), "" for a shaved head.
 @export var hair: String = "short02"
 @export var hair_color: Color = Color(0.06, 0.045, 0.035)
 ## Clothes as CafProfile.appearance() gives them: "rashguard" and "trunks"
@@ -62,8 +58,6 @@ func morph_weights() -> Dictionary:
 		_put(out, "face_%s_%s" % [slider, "pos" if amount > 0.0 else "neg"], absf(amount))
 	for shape: String in head:
 		_put(out, "head_%s" % shape, clampf(float(head[shape]), 0.0, 1.0))
-	if not scan.is_empty():
-		_put(out, SCAN_MORPH % scan, 1.0)
 	return out
 
 
@@ -85,6 +79,17 @@ static func node_weights(value: float) -> PackedFloat32Array:
 	if at <= 1.0:
 		return PackedFloat32Array([1.0 - at, at, 0.0])
 	return PackedFloat32Array([0.0, 2.0 - at, at - 1.0])
+
+
+func strands() -> PackedStringArray:
+	## The grooms worn (HumanStrands.named), empty for a bald, shaved head.
+	## Example: short02 with a full beard -> ["hair_short02", "beard_full"]
+	var out: PackedStringArray = []
+	if not hair.is_empty():
+		out.append("hair_" + hair)
+	if not beard.is_empty():
+		out.append("beard_" + beard)
+	return out
 
 
 static func _put(out: Dictionary, morph: String, amount: float) -> void:

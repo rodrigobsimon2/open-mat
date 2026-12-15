@@ -1,5 +1,6 @@
 import configparser
 import hashlib
+import json
 import os
 import re
 from pathlib import Path
@@ -61,6 +62,26 @@ class ExportGameTest(unittest.TestCase):
         self.assertEqual((self.root / "account_server.cfg").read_text(), '[account]\nserver="https://a.example"\n')
         self.assertEqual(self.run_sh('write_server "$1" ""').returncode, 0)
         self.assertFalse((self.root / "account_server.cfg").exists())
+
+    def test_update_key_is_written_only_with_a_server(self):
+        self.run_sh('write_server "$1" https://a.example abc')
+        self.assertIn('[updates]\nkey="abc"\n', (self.root / "account_server.cfg").read_text())
+        self.assertEqual(self.run_sh('write_server "$1" "" abc').returncode, 0)
+        self.assertFalse((self.root / "account_server.cfg").exists())
+
+    def test_update_json_describes_both_packs(self):
+        (self.root / "windows").mkdir()
+        (self.root / "windows/OpenMat.pck").write_bytes(b"windows pack")
+        with zipfile.ZipFile(self.root / "OpenMat-macos.zip", "w") as archive:
+            archive.writestr("Open Mat.app/Contents/Resources/Open Mat.pck", b"mac pack")
+            archive.writestr("Open Mat.app/Contents/Info.plist", b"")
+        result = self.run_sh('write_update "$1" 0.2.0 7')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        update = json.loads((self.root / "update.json").read_text())
+        self.assertEqual((update["version"], update["build"], update["engine"]), ("0.2.0", 7, "4.7.2"))
+        self.assertEqual((self.root / "OpenMat-macos.pck").read_bytes(), b"mac pack")
+        self.assertEqual(update["platforms"]["windows"], {
+            "file": "OpenMat-windows.pck", "size": 12, "sha256": hashlib.sha256(b"windows pack").hexdigest()})
 
     def test_plain_http_server_is_refused(self):
         result = self.run_sh('write_server "$1" http://a.example')

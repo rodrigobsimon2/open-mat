@@ -20,6 +20,7 @@ import (
 	"openmat/web/internal/config"
 	"openmat/web/internal/store"
 	"openmat/web/internal/supabase"
+	"openmat/web/internal/updates"
 )
 
 // Backend is what the API needs from Supabase besides the database.
@@ -30,10 +31,16 @@ type Backend interface {
 	Sign(ctx context.Context, bucket, name string, life time.Duration) (string, error)
 }
 
+// Releases is where the game's builds are published.
+type Releases interface {
+	Latest(ctx context.Context, platform string) (updates.Update, error)
+}
+
 type Server struct {
 	Config  config.Config
 	Store   store.Store
 	Backend Backend
+	Updates Releases // nil: updates are off
 	Now     func() time.Time
 	limits  *limiter
 	pages   *pages
@@ -45,6 +52,9 @@ func New(cfg config.Config, db store.Store, backend Backend) (*Server, error) {
 		return nil, err
 	}
 	s := &Server{Config: cfg, Store: db, Backend: backend, Now: time.Now, pages: rendered}
+	if source := updates.New(cfg.UpdateRepo, cfg.UpdateToken); source != nil {
+		s.Updates = source
+	}
 	s.limits = newLimiter(func() time.Time { return s.Now() })
 	return s, nil
 }

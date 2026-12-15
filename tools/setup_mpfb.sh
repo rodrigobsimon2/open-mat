@@ -11,7 +11,7 @@
 # 1. Downloads the MPFB 2.0.18 source (GitHub release) and the asset packs,
 #    checking each SHA-256 (taken 09/12/2026).
 # 2. Packs the extension and installs it into $MPFB_HOME/user.
-# 3. Unpacks the assets into the extension's user data folder.
+# 3. Unpacks the assets and the strand grooms into the extension's user data folder.
 # Run again: finished steps are skipped. Options: MPFB_HOME (default ~/tools/mpfb).
 set -eu
 
@@ -21,12 +21,14 @@ MPFB_TAG="v2.0.18"
 MPFB_SHA256="7f4c8e6c2b923df8a60d199bacfdb6b852e64a8a1cfa36bca5ec383167c73f45"
 ASSETS="https://files.makehumancommunity.org/asset_packs"
 # name, SHA-256: system assets (body parts, hair, clothes, skins); skins01
-# (natural female skins); skins02 (natural male skins); bodyparts05 (beards
-# and moustaches, for tools/blender/human_beards.py; SHA-256 taken 13/12/2026).
+# (natural female skins); skins02 (natural male skins).
 PACKS="makehuman_system_assets:b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107
 skins01:7495ab99287053bd19ff1636114e64b608994d9f7437fea6cc75ea387f96dba9
-skins02:1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae
-bodyparts05:262bba42246f85b2a91f493dd920296b258a3b4544eb495c91c4d08e57c528fd"
+skins02:1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae"
+# The strand grooms of the hair editor (Tomas Klecer, MakeHuman core asset, CC0), for
+# tools/blender/human_strands.py; SHA-256 taken 15/12/2026.
+HAIR_PACK="https://files.makehumancommunity.org/functional/haireditor.zip"
+HAIR_SHA256="e47ade8e58e31c12c1331fe96801059cb1bf0178f064b9bd4a63f343bcecbe72"
 
 fetch() {  # url, file, sha256
     if [ ! -f "$2" ]; then
@@ -60,4 +62,7 @@ echo "$PACKS" | while IFS=: read -r pack sha; do
     marker="$data/.${pack}_installed"
     [ -f "$marker" ] || { unzip -qo "$archive" -d "$data" && touch "$marker"; }
 done
+grooms="$MPFB_HOME/assets/haireditor.zip"
+fetch "$HAIR_PACK" "$grooms" "$HAIR_SHA256"
+[ -f "$data/hair/haireditor/hair.blend" ] || unzip -qo "$grooms" -d "$data"
 echo "MPFB pronto em $MPFB_HOME (BLENDER_USER_RESOURCES=$MPFB_HOME/user)"

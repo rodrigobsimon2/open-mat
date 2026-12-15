@@ -7,8 +7,8 @@ untouched CAF skeleton, blend shapes named as in human_shapes) and
 <out>.json (the shapes with their kind and parameters, how to weigh them,
 and the sources).
 
-The garments cut from the body (human_garments) and the haircuts come out as
-more parts with the same shapes. The .glb is an intermediate: godot/tools/
+The garments cut from the body (human_garments) come out as more parts with the
+same shapes. The hair is strands (tools/strands). The .glb is an intermediate: godot/tools/
 build_human_parts.gd turns it into the game's sparse parts.
 
 Usage (MPFB profile from tools/setup_mpfb.sh):
@@ -137,15 +137,6 @@ def write_weights(obj: bpy.types.Object, weights: np.ndarray, names: list[str]) 
             group.add([int(vertex)], float(weights[vertex, column]), "REPLACE")
 
 
-def mark_scalp(body: bpy.types.Object, source: bpy.types.Object, keep: np.ndarray) -> None:
-    """MPFB's own "scalp" vertex group, carried over to the stripped body."""
-    index = source.vertex_groups["scalp"].index
-    group = body.vertex_groups.new(name="scalp")
-    for new, old in enumerate(keep.tolist()):
-        if any(e.group == index and e.weight > 0.0 for e in source.data.vertices[old].groups):
-            group.add([new], 1.0, "REPLACE")
-
-
 def dress(obj: bpy.types.Object, name: str, armature: bpy.types.Object) -> None:
     obj.name = obj.data.name = name
     if name != "human_body":
@@ -243,9 +234,6 @@ def main(reference: str, out: str) -> None:
     write_weights(body, caf_weights, caf_names)
     dress(body, "human_body", armature)
     garments, frames = human_garments.build(body, caf)
-    mark_scalp(body, body_obj, keep)
-    garments.append(human_garments.scalp(body, "human_hair_buzz"))
-    body.vertex_groups.remove(body.vertex_groups["scalp"])
     slots = human_garments.mark_covered(body, caf, {slot: bpy.data.materials.new(slot) for slot in human_garments.SLOTS})
     parts = [body]
     for garment in garments:

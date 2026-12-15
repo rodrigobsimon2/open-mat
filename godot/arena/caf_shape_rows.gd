@@ -152,6 +152,23 @@ static func clean(saved: Variant) -> Dictionary:
 	return out
 
 
+static func without_face(shape: Dictionary) -> Dictionary:
+	## Only the body's sliders: the face's were set over another head.
+	## Example: without_face({"fat": 0.2, "nose_width": 0.4}) -> {"fat": 0.2}
+	var out: Dictionary = {}
+	for slider: String in shape:
+		if not slider in _sliders("FACE"):
+			out[slider] = shape[slider]
+	return out
+
+
+static func _sliders(category: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for group: Array in GROUPS[category]:
+		out.append_array(PackedStringArray(group[1]))
+	return out
+
+
 static func build(base: Vector2, shape: Dictionary) -> Vector2:
 	## Muscle and weight with the BODY sliders over the build's own.
 	return (base + Vector2(float(shape.get("muscle", 0.0)), float(shape.get("fat", 0.0))) * BUILD_REACH).clamp(Vector2.ZERO, Vector2.ONE)

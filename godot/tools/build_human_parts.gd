@@ -8,7 +8,7 @@ extends SceneTree
 const SOURCE: String = "../analysis/cache/humans/base_body.glb"
 const OUT: String = "res://assets/humans/parts/"
 ## Exported by MPFB but never worn.
-const UNUSED: Array[String] = ["human_tongue", "human_hair_short03"]
+const UNUSED: Array[String] = ["human_tongue"]
 ## Offsets shorter than this (metres) are dropped.
 const STILL_M: float = 0.00005
 

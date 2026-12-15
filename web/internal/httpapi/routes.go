@@ -28,6 +28,7 @@ func (s *Server) Handler() http.Handler {
 		"GET /fighters/{id}/appearance": s.appearance,
 		"PUT /fighters/{id}/appearance": s.putAppearance,
 		"DELETE /account":               s.deleteAccount,
+		"GET /updates/{platform}":       s.update,
 	} {
 		mux.HandleFunc(pattern, s.json(next))
 	}

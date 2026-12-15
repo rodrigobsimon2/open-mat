@@ -189,7 +189,25 @@ func (s *Server) captureStatus(_ http.ResponseWriter, r *http.Request) (int, any
 	if err != nil {
 		return 0, nil, err
 	}
-	return 200, capture, nil
+	if capture.Status != "uploading" {
+		return 200, capture, nil
+	}
+	// The game's progress bar counts the required photos already here.
+	files, err := s.stored(r, capture)
+	if err != nil {
+		return 0, nil, err
+	}
+	count := 0
+	for index := 0; index < required; index++ {
+		if _, ok := files[fmt.Sprintf("%02d.jpg", index)]; ok {
+			count++
+		}
+	}
+	return 200, struct {
+		store.Capture
+		Received int `json:"received"`
+		Required int `json:"required"`
+	}{capture, count, required}, nil
 }
 
 // publishedFile is one entry of face.json.

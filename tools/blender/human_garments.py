@@ -47,8 +47,6 @@ RASH_CLEARANCE_M = 0.004
 RASH_TUCKED_M = 0.0015
 WAIST_CLEARANCE_M = 0.009
 SHORTS_HEM_EASE_M = 0.024
-SCALP_LIFT_M = 0.0015
-SCALP_FADE_M = 0.03
 ARM_BONES = ("UpperArm", "UpArmTwis", "Forearm", "ForeTwist", "Hand")
 
 
@@ -442,33 +440,3 @@ def copy_uv(long: bpy.types.Object, short: bpy.types.Object) -> None:
             for weight, corner in zip(weights, face.loop_indices):
                 mixed += uv[corner].uv * weight
             layer.data[loop].uv = mixed
-
-
-def scalp(body: bpy.types.Object, name: str) -> bpy.types.Object:
-    """The buzz cut: the scalp's skin lifted 1.5 mm, its UV v running from 0
-    at the hairline to 1 at SCALP_FADE_M inside it (the shader fades it)."""
-    copy = body.copy()
-    copy.data = body.data.copy()
-    bpy.context.scene.collection.objects.link(copy)
-    copy.name = copy.data.name = name
-    copy.modifiers.clear()
-    group = copy.vertex_groups["scalp"].index
-    mesh = bmesh.new()
-    mesh.from_mesh(copy.data)
-    layer = mesh.verts.layers.deform.active
-    bmesh.ops.delete(mesh, geom=[v for v in mesh.verts if v[layer].get(group, 0.0) <= 0.0], context="VERTS")
-    keep_largest(mesh)
-    mesh.to_mesh(copy.data)
-    mesh.free()
-    copy.vertex_groups.remove(copy.vertex_groups["scalp"])
-    cloth = Cloth(copy)
-    cloth.points = cloth.points + cloth.normals * SCALP_LIFT_M
-    cloth.store(delta_rounds=0, weight_rounds=0)
-    border = cloth.points[cloth.on_border]
-    inside = np.array([np.linalg.norm(border - p, axis=1).min() for p in cloth.points]) / SCALP_FADE_M
-    while copy.data.uv_layers:
-        copy.data.uv_layers.remove(copy.data.uv_layers[0])
-    uv = copy.data.uv_layers.new(name="fade").data
-    for loop in copy.data.loops:
-        uv[loop.index].uv = (cloth.points[loop.vertex_index][0] * 5.0 + 0.5, min(inside[loop.vertex_index], 1.0))
-    return copy

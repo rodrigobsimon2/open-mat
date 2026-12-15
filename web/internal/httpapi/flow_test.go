@@ -145,6 +145,12 @@ func TestScanFromQRToResult(t *testing.T) {
 		t.Fatalf("resolved %v", resolved)
 	}
 	id := w.capture(phone, qr)["id"].(string)
+	// The game's bar counts the photos that arrived, without the optional ones.
+	w.upload("ana@example.com", id, 0, 1, 2, 22)
+	waiting := w.call("GET", "/captures/"+id, nil, g.headers, 200)
+	if waiting["status"] != "uploading" || waiting["received"] != 3.0 || waiting["required"] != 21.0 {
+		t.Fatalf("while uploading: %v", waiting)
+	}
 	items := w.upload("ana@example.com", id, append(frames(), 22, 25)...)
 	queued := w.call("POST", "/captures/"+id+"/finalize", map[string]any{"schema": 2, "items": items}, phone, 200)
 	again := w.call("POST", "/captures/"+id+"/finalize", map[string]any{"schema": 2, "items": items}, phone, 200)

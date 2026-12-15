@@ -40,6 +40,8 @@ func _run() -> void:
 	_test_residual()
 	await _test_link()
 	await _test_scan()
+	await _test_restore()
+	_test_progress()
 	await _test_guided_link()
 	_test_server_change()
 	await _test_sync()
@@ -150,7 +152,7 @@ func _test_residual() -> void:
 	var after: PackedVector3Array = fine.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	_expect(part != null and before.size() == after.size(), "the residual keeps the vertices")
 	_expect(before[7].distance_to(after[7]) > 0.0015 and before[8].is_equal_approx(after[8]), "only the named vertex moves")
-	var look: HumanAppearance = HumanLooks.for_character("face_12", {"scan": scan, "face": {}})
+	var look: HumanAppearance = HumanLooks.for_character("face_00", {"scan": scan, "face": {}})
 	_expect(look.residual_file == scan["residual"], "the look carries the residual")
 	FaceCache.remove_account("eva", ROOT)
 
@@ -161,9 +163,9 @@ func _test_cache_and_profile() -> void:
 	var scan: Dictionary = FaceCache.read(folder, SCAN, FaceMesh.version(), FaceMesh.sliders())
 	_expect(not scan.is_empty() and is_equal_approx(scan["weights"]["nose_width"], 0.5), "the cache reads back")
 	_expect(FaceCache.read(folder, SCAN, "other", FaceMesh.sliders()).is_empty(), "a scan of another head is ignored")
-	var look: HumanAppearance = HumanLooks.for_character("face_12", {"scan": scan, "face": {"nose_width": 0.2}})
+	var look: HumanAppearance = HumanLooks.for_character("face_00", {"scan": scan, "face": {"nose_width": 0.2}})
 	_expect(is_equal_approx(look.face["nose_width"], 0.7), "the editor's sliders add to the scan")
-	_expect(look.scan == "" and look.skin_file == scan["albedo"], "the scan replaces the preset's head")
+	_expect(look.skin_file == scan["albedo"], "the scan replaces the preset's head")
 	_expect(HumanMaterials.skin(look).albedo_texture.get_width() == 8, "the scanned skin is worn")
 	var profile: CafProfile = CafProfile.new()
 	var id: String = profile.ensure_fighter_id()
@@ -230,12 +232,13 @@ func _test_scan() -> void:
 	var manifest: Dictionary = _manifest()
 	server.replies = {"/fighters": [200, {}], "/scan-sessions": [201, {"session_id": "s2", "screen_id": "CD34", "qr_png": ""}],
 		"/pairing/s2": [200, {"state": "captured", "capture_id": SCAN}],
-		"/captures/" + SCAN: [200, {"status": "ready"}],
+		"/captures/" + SCAN: [200, {"status": "uploading", "received": 7, "required": 21}],
 		"/captures/%s/result" % SCAN: [200, {"manifest": manifest,
 			"files": {FaceManifest.ALBEDO: "http://files/a", FaceManifest.PREVIEW: "http://files/p"}}],
 		"/appearance": [200, {"revision": 1}]}
 	server.files = {"http://files/a": _webp(), "http://files/p": _webp()}
 	var profile: CafProfile = CafProfile.new()
+	profile.shape = {"fat": 0.2, "nose_width": 0.4}
 	var panel: FaceScanPanel = FaceScanPanel.new()
 	panel.profile = profile
 	panel.profile_path = PROFILE
@@ -246,15 +249,71 @@ func _test_scan() -> void:
 	await panel.tick()
 	_expect(panel.client.state.pending[profile.fighter_id] == SCAN, "the capture is followed across screens")
 	await panel.tick()
+	_expect(panel.progress.visible and panel.progress.stage == "uploading" and panel.progress.received == 7, "the wait counts the photos that arrived")
+	_expect((panel.actions.get_child(-1) as Button).has_focus(), "Back has the focus, not Cancel scan")
+	server.replies["/captures/" + SCAN] = [200, {"status": "processing"}]
+	await panel.tick()
+	var since: float = panel.progress.since
+	panel.open()
+	_expect(panel.progress.stage == "processing" and is_equal_approx(panel.progress.since, since), "opening the screen again keeps the stage and its clock")
+	server.replies["/captures/" + SCAN] = [200, {"status": "ready"}]
+	await panel.tick()
 	_expect(panel.picture.texture != null and profile.scan_id == "", "a preview, nothing applied yet")
+	_expect(not panel.progress.visible and not panel.head.visible, "the preview takes the place of the wait")
 	await panel.apply()
 	var saved: CafProfile = CafProfile.load_saved(PROFILE)
 	_expect(saved.scan_id == SCAN and saved.sync_revision == 1, "Apply saves the scan and the revision")
+	_expect(saved.shape == {"fat": 0.2}, "and drops the sliders set over the other head: %s" % saved.shape)
 	_expect(panel.client.state.pending.is_empty() and panel.wrote, "the capture is done")
 	server.replies["/captures/" + SCAN] = [401, {}]
 	await panel.client.call_api(HTTPClient.METHOD_GET, "/captures/" + SCAN)
 	_expect(not panel.client.state.linked(), "a refused credential unlinks")
 	panel.free()
+
+
+func _test_restore() -> void:
+	## Operator 15/12/2026: "a nova face não havia sido aplicada": signing out takes the
+	## files and the fighter silently went back to the preset's face.
+	var server: FakeServer = FakeServer.new()
+	server.replies = {"/captures/%s/result" % SCAN: [200, {"manifest": _manifest(),
+		"files": {FaceManifest.ALBEDO: "http://files/a", FaceManifest.PREVIEW: "http://files/p"}}]}
+	server.files = {"http://files/a": _webp(), "http://files/p": _webp()}
+	var profile: CafProfile = CafProfile.new()
+	profile.scan_id = SCAN
+	profile.scan_account = "ana"
+	_expect(FaceRestore.missing(profile) and CafEditRows.value(profile, "face_scan") == "NOT DOWNLOADED", "the editor says the face is not here")
+	var client: AccountClient = _client(server)
+	client.state.device_id = "d"
+	client.state.username = "bia"
+	root.add_child(client)
+	_expect("ana" in await FaceRestore.run(client, profile) and FaceRestore.missing(profile), "another account cannot bring it")
+	client.state.username = "ana"
+	_expect(await FaceRestore.run(client, profile) == "" and not FaceRestore.missing(profile), "the face comes back from its account")
+	_expect(CafEditRows.value(profile, "face_scan") == "APPLIED" and profile.appearance().has("scan"), "and the fighter wears it without opening the game again")
+	client.free()
+	FaceCache.remove_account("ana")
+	_expect(FaceRestore.missing(profile) and not FaceRestore.missing(CafProfile.new()), "a sign-out is noticed at once")
+
+
+func _test_progress() -> void:
+	var clock: Array[float] = [1000.0]
+	var progress: ScanProgress = ScanProgress.new()
+	progress.now = func() -> float: return clock[0]
+	progress.enter("uploading")
+	progress.photos(21, 21)
+	var sent: float = progress.target()
+	progress.enter("processing")
+	clock[0] += 25.0
+	var halfway: float = progress.target()
+	_expect(halfway > sent and halfway < 0.95 and progress.left_text() == "About 25 s left", "the bar follows the usual time (%.2f, %s)" % [halfway, progress.left_text()])
+	clock[0] += 500.0
+	_expect(progress.target() > halfway and progress.target() < 0.95 and progress.left_text() == "Taking longer than usual", "a slow scan never fills it")
+	progress.enter("processing")
+	_expect(is_equal_approx(progress.elapsed(), 525.0), "the same stage keeps its clock")
+	_expect(ScanProgress.clock(75.0) == "1:15", "minutes and seconds")
+	var points: PackedVector3Array = ScanHead.cloud()
+	_expect(points.size() == ScanHead.COUNT and Array(points).all(func(p: Vector3) -> bool: return p.y > ScanHead.LOWEST - 0.02), "the head of points has no shoulders")
+	progress.free()
 
 
 func _test_guided_link() -> void:

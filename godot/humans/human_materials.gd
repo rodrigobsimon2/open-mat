@@ -6,17 +6,14 @@ extends RefCounted
 
 const DIR: String = "res://assets/humans/textures/"
 const SKIN_ROUGHNESS: float = 0.6
-## Dull strands: the cards have no strand normals, and a lower roughness put
-## one broad plastic highlight on the whole haircut.
+## The brows and lashes are cards without strand normals: a lower roughness put one
+## broad plastic highlight on them.
 const HAIR_ROUGHNESS: float = 0.9
 const HAIR_SPECULAR: float = 0.15
-const BUZZ: String = "buzz"
-const BUZZ_SHADER: Shader = preload("res://humans/buzz_cut.gdshader")
-const HAIR_ALPHA_CUT: float = 0.4
 ## The strand textures are grey with this mean (human_textures.py GREY_MEAN).
 const STRAND_MEAN: float = 0.5
-## How much of the skin a full beard hides.
-const BEARD_COVER: float = 0.92
+## How much of the skin the roots of thick hair hide.
+const ROOTS_COVER: float = 0.88
 const TOOTH: Color = Color(0.86, 0.84, 0.8)
 
 
@@ -56,20 +53,22 @@ static func skin(look: HumanAppearance) -> StandardMaterial3D:
 	material.albedo_texture = texture("skin_" + look.skin) if scanned == null else scanned
 	material.albedo_color = look.skin_tint if scanned == null else Color.WHITE
 	FighterRig.add_skin_response(material, SKIN_ROUGHNESS)
-	if not look.beard.is_empty() and texture("beard_" + look.beard) != null:
-		_grow_beard(material, look)
+	_shade_roots(material, look)
 	return material
 
 
-static func _grow_beard(material: StandardMaterial3D, look: HumanAppearance) -> void:
-	## Facial hair as a second coat on the skin, in the hair colour, where the mask is white.
+static func _shade_roots(material: StandardMaterial3D, look: HumanAppearance) -> void:
+	## The skin under hair and beard as a second coat in the hair colour, where they grow.
+	var roots: Texture2D = HumanStrands.coat_of(look.strands())
+	if roots == null:
+		return
 	var coat: Image = Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
-	coat.fill(Color(look.hair_color.r, look.hair_color.g, look.hair_color.b, BEARD_COVER))
+	coat.fill(Color(look.hair_color.r, look.hair_color.g, look.hair_color.b, ROOTS_COVER))
 	material.detail_enabled = true
 	material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
 	material.detail_albedo = ImageTexture.create_from_image(coat)
-	material.detail_mask = texture("beard_" + look.beard)
+	material.detail_mask = roots
 
 
 static func eyes(look: HumanAppearance) -> StandardMaterial3D:
@@ -96,31 +95,6 @@ static func eyelashes() -> StandardMaterial3D:
 
 static func eyebrows(look: HumanAppearance) -> StandardMaterial3D:
 	return _cards(texture("eyebrows"), _strand_tint(look.hair_color))
-
-
-static func hair(look: HumanAppearance) -> Material:
-	if look.hair == BUZZ:
-		return buzz(look.hair_color)
-	var material: StandardMaterial3D = _cards(texture("hair_" + look.hair), _strand_tint(look.hair_color))
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.alpha_scissor_threshold = HAIR_ALPHA_CUT
-	return material
-
-
-static func beard(look: HumanAppearance) -> Material:
-	## A grown beard's strands in the hair colour. Example: beard(HumanLooks.for_character("face_00", {"beard": 4}))
-	var material: StandardMaterial3D = _cards(texture("beard_strands_" + look.beard), _strand_tint(look.hair_color))
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	material.alpha_scissor_threshold = HAIR_ALPHA_CUT
-	return material
-
-
-static func buzz(color: Color) -> ShaderMaterial:
-	## Clipped hair on the scalp. Example: buzz(Color.BLACK)
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = BUZZ_SHADER
-	material.set_shader_parameter("hair_color", color)
-	return material
 
 
 static func _strand_tint(color: Color) -> Color:

@@ -14,7 +14,10 @@
 # throwaway checkout or a copy, never the clone you work in.
 # Output: <output dir>/OpenMat-macos.zip (an ad-hoc signed universal .app, not
 # notarized), <output dir>/OpenMat-windows.zip (OpenMat.exe + OpenMat.pck) and
-# <output dir>/VERSION. The version is config/version in project.godot; the
+# <output dir>/VERSION. For the game's updater (godot/updates), also the two packs on
+# their own, OpenMat-macos.pck and OpenMat-windows.pck, and update.json with their size
+# and SHA-256. OPENMAT_UPDATE_KEY is what the game shows the server to ask for them;
+# without it the build never updates itself. The version is config/version in project.godot; the
 # build number is OPEN_MAT_BUILD (the workflow's run number; 0 by default).
 # Downloads (official GitHub release, SHA-512 pinned below) go to
 # ${OPEN_MAT_EXPORT_CACHE:-~/.cache/open-mat-export}. GODOT selects the editor
@@ -95,6 +98,8 @@ write_server() {
         "") rm -f "$1/account_server.cfg" ;;
         *) fail "server must start with https://; got '$2'." ;;
     esac
+    # write_server <project> <url> [update key] (Updater.SETTINGS)
+    [ -z "$2" ] || [ -z "${3:-}" ] || printf '\n[updates]\nkey="%s"\n' "$3" >>"$1/account_server.cfg"
 }
 
 check_temp_space() {
@@ -140,6 +145,22 @@ stamp_version() {
     fi
 }
 
+pack_entry() {
+    # pack_entry <file>: {"file", "size", "sha256"} of update.json.
+    printf '{"file": "%s", "size": %s, "sha256": "%s"}' "$(basename "$1")" \
+        "$(wc -c <"$1" | tr -d ' ')" "$(sha256sum "$1" | cut -d' ' -f1)"
+}
+
+write_update() {
+    # write_update <output dir> <version> <build>: the packs on their own and update.json.
+    inside=$(unzip -Z1 "$1/OpenMat-macos.zip" | grep '/Contents/Resources/[^/]*\.pck$' || true)
+    [ -n "$inside" ] || fail "OpenMat-macos.zip has no pack in Contents/Resources."
+    unzip -p "$1/OpenMat-macos.zip" "$inside" >"$1/OpenMat-macos.pck"
+    cp "$1/windows/OpenMat.pck" "$1/OpenMat-windows.pck"
+    printf '{"version": "%s", "build": %s, "engine": "%s", "platforms": {"macos": %s, "windows": %s}}\n' \
+        "$2" "$3" "$GODOT_VERSION" "$(pack_entry "$1/OpenMat-macos.pck")" "$(pack_entry "$1/OpenMat-windows.pck")" >"$1/update.json"
+}
+
 smoke_test() {
     # smoke_test <godot> <pck>: runs the exported pack headless for 600 frames
     # with its own user folder. The Windows pack has no Linux Debug Drawer
@@ -165,7 +186,7 @@ main() {
     godot=$(find_godot)
     install_templates
     enable_etc2_astc "$project"
-    write_server "$project" "${3:-${OPENMAT_SERVER:-}}"
+    write_server "$project" "${3:-${OPENMAT_SERVER:-}}" "${OPENMAT_UPDATE_KEY:-}"
     version=$(project_version "$project")
     stamp_version "$project" "$version" "${OPEN_MAT_BUILD:-0}"
     echo "$version" >"$out/VERSION"
@@ -184,7 +205,8 @@ main() {
     echo "Running the exported pack headless"
     smoke_test "$godot" "$out/windows/OpenMat.pck"
     (cd "$out/windows" && zip -q -r "$out/OpenMat-windows.zip" .)
-    ls -l "$out"/OpenMat-*.zip
+    write_update "$out" "$version" "${OPEN_MAT_BUILD:-0}"
+    ls -l "$out"/OpenMat-*
 }
 
 main "$@"

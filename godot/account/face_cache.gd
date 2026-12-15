@@ -7,6 +7,9 @@ extends RefCounted
 const ROOT: String = "user://faces"
 const MANIFEST: String = "face.json"
 
+## Scans written or removed since the game opened; who keeps a read compares it.
+static var stored: int = 0
+
 
 static func folder(account: String, scan_id: String, root: String = ROOT) -> String:
 	return root.path_join(account.validate_filename()).path_join(scan_id.validate_filename())
@@ -30,11 +33,14 @@ static func store(account: String, scan_id: String, manifest: Dictionary, files:
 			return ""
 		file.close()
 	_remove(final)
+	stored += 1
 	return final if DirAccess.rename_absolute(draft, final) == OK else ""
 
 
 static func read(path: String, scan_id: String, mesh_version: String, sliders: PackedStringArray) -> Dictionary:
 	## The cached scan if it is still whole and made for this head, else {}.
+	if not FileAccess.file_exists(path.path_join(MANIFEST)):
+		return {}
 	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path.path_join(MANIFEST)))
 	if not FaceManifest.error(manifest, scan_id, mesh_version, sliders).is_empty():
 		return {}
@@ -51,10 +57,12 @@ static func read(path: String, scan_id: String, mesh_version: String, sliders: P
 static func remove_account(account: String, root: String = ROOT) -> void:
 	## Logout and account deletion take the copies with them.
 	_remove(root.path_join(account.validate_filename()))
+	stored += 1
 
 
 static func remove_scan(account: String, scan_id: String, root: String = ROOT) -> void:
 	_remove(folder(account, scan_id, root))
+	stored += 1
 
 
 static func _remove(path: String) -> void:

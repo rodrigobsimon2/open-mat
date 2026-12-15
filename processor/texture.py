@@ -11,8 +11,7 @@ import raster
 from face_light import BARE_LIGHT, even_light
 
 TILE = 256
-# The face, from the tip of the nose in the fitting frame (metres), as in
-# tools/blender/face_scan_fit.py.
+# The face, from the tip of the nose in the fitting frame (metres).
 BACK_M, BELOW_M, ABOVE_M, FADE_M = 0.095, 0.085, 0.075, 0.025
 # How far the base skin may be darkened or lightened towards the photos.
 TONE_LIMITS = (0.25, 1.6)

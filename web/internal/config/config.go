@@ -18,6 +18,9 @@ type Config struct {
 	ConsentVersion string
 	TermsVersion   string
 	Port           string
+	UpdateRepo     string // owner/name of the private repository with the releases
+	UpdateToken    string // read-only; updates are off without it
+	UpdateKey      string // what an exported game shows to ask for updates
 	DemoCode       string // the demo sends no e-mail: the pages show this code
 }
 
@@ -52,6 +55,9 @@ func Load(get func(string) string) (Config, error) {
 		ConsentVersion: or("CONSENT_VERSION", "2026-12-14"),
 		TermsVersion:   or("TERMS_VERSION", "2026-12-14"),
 		Port:           or("PORT", "8080"),
+		UpdateRepo:     or("UPDATE_REPO", ""),
+		UpdateToken:    or("UPDATE_TOKEN", ""),
+		UpdateKey:      or("UPDATE_KEY", ""),
 	}
 	if len(missing) > 0 {
 		return Config{}, fmt.Errorf("missing environment variables: %s", strings.Join(missing, ", "))

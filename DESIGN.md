@@ -70,6 +70,13 @@ mantêm as cores do objeto.
 Só glifos DualSense desenhados (`PadGlyphs`), rodapé sem placa
 (`UiKit.prompt_bar`), rótulo em caixa de frase depois do glifo.
 
+## Aviso (toast)
+
+`UpdateToast` no rodapé do menu principal, centralizado acima dos comandos:
+painel `PAPER_2` com filete, título, versão à direita e uma linha (o quanto
+baixou ou o botão □). Barra de progresso de 4 px em `INK` na borda de baixo.
+Entra subindo 16 px em 0,22 s, não pega o foco e fica até a ação.
+
 ## Conferir
 
 - Captura offscreen dos estados: `godot/tools/capture_ui_audit.gd` (grupos

@@ -1,5 +1,4 @@
-"""Removes the room's light from a scanned skin (operator 13/12/2026). Shared by
-the processor and tools/blender/face_scan_fit.py."""
+"""Removes the room's light from a scanned skin (operator 13/12/2026)."""
 
 import numpy as np
 

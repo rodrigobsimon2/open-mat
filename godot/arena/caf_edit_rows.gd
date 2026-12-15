@@ -126,7 +126,7 @@ static func value(profile: CafProfile, row: String) -> String:
 		"skin":
 			return CafProfile.SKIN_NAMES[profile.skin_shade]
 		"face_scan":
-			return "" if profile.scan_id.is_empty() else "APPLIED"
+			return "" if profile.scan_id.is_empty() else "NOT DOWNLOADED" if FaceRestore.missing(profile) else "APPLIED"
 		"eyes":
 			return "PRESET" if profile.eyes.is_empty() else CafProfile.EYE_NAMES[profile.eyes]
 		"hair_color":

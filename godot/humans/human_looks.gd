@@ -5,13 +5,13 @@ extends RefCounted
 ## Create A Fighter choices over them. None is a real fighter.
 ## Example: HumanLooks.for_character("face_03", profile.appearance())
 
-## HAIR STYLE 1..N of Create A Fighter (0 keeps the face preset's own).
+## HAIR STYLE 1..N of Create A Fighter (0 keeps the face preset's own). Saves keep the
+## number, so new cuts go at the end. Strands by tools/strands/styles.py.
 const HAIR_STYLES: PackedStringArray = [
-	"", "buzz", "short01", "short02", "short04", "afro01",
-	"bob01", "bob02", "braid01", "long01", "ponytail01",
+	"", "buzz", "short01", "short02", "short04", "afro01", "bob01", "bob02", "braid01", "long01", "ponytail01",
+	"slick01", "curls01", "knot01", "mohawk01",
 ]
-## FACIAL HAIR 1..N of Create A Fighter (0 = shaved); tools/build_facial_hair.gd.
-## The stubble is painted on the skin; the others are meshes (tools/build_beards.gd).
+## FACIAL HAIR 1..N of Create A Fighter (0 = shaved), tools/strands/beards.py.
 const BEARDS: PackedStringArray = ["stubble", "moustache", "goatee", "full", "long"]
 const BLACK_HAIR: Color = Color(0.035, 0.028, 0.025)
 const DARK_HAIR: Color = Color(0.09, 0.055, 0.035)
@@ -75,13 +75,6 @@ const TABLE: Dictionary = {
 	"face_11": {
 		"race": Vector3(0.0, 0.0, 1.0), "skin": "young_caucasian_male", "hair": "short01", "hair_color": BLOND_HAIR,
 		"eyes": "blue", "face": {"chin_height": 0.3, "nose_width": -0.2, "mouth_width": 0.3},
-	},
-	# The operator's own face, scanned (13/12/2026; inputs/face_scans/operator.glb,
-	# tools/blender/face_scan_fit.py). It is the average man the scan was fitted on, bald
-	# ("pode por careca mesmo"), with the scan's morph and skin.
-	"face_12": {
-		"race": Vector3(0.0, 0.0, 1.0), "skin": "scan_operator", "scan": "operator", "hair": "", "hair_color": BLACK_HAIR,
-		"muscle": 0.75, "weight": 0.5,
 	},
 }
 

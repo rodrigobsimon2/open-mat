@@ -11,6 +11,8 @@ const BODY_NODE: String = "HumanBody"
 const LYCRA_NODE: String = "HumanLycra"
 ## Skin a fighter always shows (slots of tools/blender/human_garments.py).
 const FIGHTER_SKIN: PackedStringArray = ["head", "hands", "legs", "feet"]
+## Hair and beard, each on the head bone (HumanStrands).
+const STRANDS_GROUP: StringName = &"human_strands"
 const LOOK_META: StringName = &"human_appearance"
 const PART_META: StringName = &"human_part"
 ## CAF bones the fighter rig does not have, unweighted in every part.
@@ -33,22 +35,46 @@ static func dress(rig: FighterRig, look: HumanAppearance) -> int:
 	rig.set_meta(LOOK_META, look)
 	var weights: Dictionary = look.morph_weights()
 	var worn: Array[MeshInstance3D] = _wear_head(rig, look, weights)
+	worn.append_array(_grow_hair(rig, look, weights))
 	worn.append_array(_wear_outfit(rig, look, weights) if HumanOutfits.exists(look.outfit) else _wear_uniform(rig, look, weights))
 	return worn.filter(func(mesh: MeshInstance3D) -> bool: return mesh != null).size()
 
 
 static func _wear_head(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
-	var worn: Array[MeshInstance3D] = [
+	return [
 		_wear(rig, "HumanEyes", "eyes", [], weights, HumanMaterials.eyes(look)),
 		_wear(rig, "HumanEyebrows", "eyebrows", [], weights, HumanMaterials.eyebrows(look)),
 		_wear(rig, "HumanEyelashes", "eyelashes", [], weights, HumanMaterials.eyelashes()),
 		_wear(rig, "HumanTeeth", "teeth", [], weights, HumanMaterials.teeth()),
 	]
-	if not look.hair.is_empty():
-		worn.append(_wear(rig, "HumanHair", "hair_" + look.hair, [], weights, HumanMaterials.hair(look)))
-	if ResourceLoader.exists(PARTS_DIR % ("beard_" + look.beard)):
-		worn.append(_wear(rig, "HumanBeard", "beard_" + look.beard, [], weights, HumanMaterials.beard(look)))
+
+
+static func _grow_hair(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
+	## Hair and beard as strands on this person's own head.
+	var worn: Array[MeshInstance3D] = []
+	for id: String in look.strands():
+		var groom: HumanStrands = HumanStrands.named(id)
+		if groom == null:
+			push_error("HumanAssembler: %s is missing; run tools/build_strands.gd" % (HumanStrands.PATH % id))
+			continue
+		var holder: BoneAttachment3D = groom.grown(rig.skeleton, head_points(look, weights), look.hair_color)
+		holder.name = "Human_" + id
+		holder.add_to_group(STRANDS_GROUP)
+		worn.append(holder.get_child(0) as MeshInstance3D)
 	return worn
+
+
+static func head_points(look: HumanAppearance, weights: Dictionary) -> PackedVector3Array:
+	## Every vertex of the head this person wears, in the bind pose.
+	var head: ArrayMesh = mixed_mesh("body", [FaceMesh.SLOT], weights, look.residual_file)
+	return head.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+
+
+static func _shave(rig: FighterRig) -> void:
+	for node: Node in rig.skeleton.get_children():
+		if node.is_in_group(STRANDS_GROUP):
+			rig.skeleton.remove_child(node)
+			node.free()
 
 
 static func _wear_uniform(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
@@ -73,6 +99,7 @@ static func _wear_outfit(rig: FighterRig, look: HumanAppearance, weights: Dictio
 
 
 static func undress(rig: FighterRig) -> void:
+	_shave(rig)
 	for node: Node in rig.get_node("ModelRoot").find_children("*", "MeshInstance3D", true, false):
 		node.get_parent().remove_child(node)
 		node.free()
@@ -96,6 +123,9 @@ static func reshape(rig: FighterRig, muscle: float, weight: float) -> bool:
 		if node.has_meta(PART_META):
 			var source: Array = node.get_meta(PART_META)
 			(node as MeshInstance3D).mesh = mixed_mesh(source[0], source[1], weights, _residual_of(source[0], look))
+	# The hair follows the head's new shape.
+	_shave(rig)
+	_grow_hair(rig, look, weights)
 	return true
 
 
