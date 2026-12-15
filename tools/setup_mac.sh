@@ -24,10 +24,8 @@
 # Later updates: run it again; it pulls, reimports and opens (no download).
 # Published service: with ~/.openmat.env (chmod 600) holding
 #   OPENMAT_SERVER=https://<the Railway domain>
-#   SUPABASE_URL=https://<project>.supabase.co
-#   SUPABASE_SECRET_KEY=<the processor's secret key>
-# step 6 runs the processor (processor/worker.py) on this Mac instead of the
-# local test server, and the game talks to the published address.
+# step 6 only writes that address for the game: accounts and the processor run
+# on Railway (tools/deploy_processor.sh), and nothing is installed or left running.
 # Options (environment): OPEN_MAT_REPO (owner/name), OPEN_MAT_DIR (clone
 # folder, default ~/open-mat), NO_EDITOR=1 (do not open the editor),
 # PLAY=1 (start the game instead of the editor), NO_PULL=1 (keep the clone as is),
@@ -48,7 +46,6 @@ BIN_DIR="$HOME/.local/bin"
 # the phone accepts.
 GAME_SERVER="127.0.0.1:8765"
 PUBLISHED_ENV="${OPENMAT_ENV_FILE:-$HOME/.openmat.env}"
-BASE_SKIN="godot/assets/humans/textures/skin_young_caucasian_male.png"
 
 fail() {
     echo "setup_mac: $1" >&2
@@ -232,7 +229,7 @@ prepare_face_scan() (
     [ -x "$venv/bin/python" ] || uv venv --python 3.12 "$venv"
     VIRTUAL_ENV="$venv" uv pip install -r processor/requirements.txt
     "$venv/bin/python" processor/fetch_models.py
-    is_published || (cd web/ui && npm ci && npm run build)
+    (cd web/ui && npm ci && npm run build)
     "$GODOT_BIN" --headless --path godot -s tools/export_face_mesh.gd -- "$work/mesh"
     # The front view of the neutral head needs a real renderer: a window opens for a few seconds.
     "$GODOT_BIN" --path godot -s tools/render_scan_views.gd -- "$work/front" targets
@@ -282,30 +279,27 @@ write_server() {
     printf '[account]\nserver="%s"\n' "$2" >"$1/godot/account_server.cfg"
 }
 
-run_worker() {
-    # The published service: only the processor runs here.
-    work="$1/processor/models"
+use_published() {
+    # The published service does everything, the processing included.
     server=$(published_setting OPENMAT_SERVER)
-    url=$(published_setting SUPABASE_URL)
-    key=$(published_setting SUPABASE_SECRET_KEY)
     case "$server" in
         https://*) ;;
         *) echo "setup_mac: OPENMAT_SERVER in $PUBLISHED_ENV is '$server', expected https://..." >&2; return 1 ;;
     esac
-    [ -n "$url" ] && [ -n "$key" ] || { echo "setup_mac: $PUBLISHED_ENV needs SUPABASE_URL and SUPABASE_SECRET_KEY." >&2; return 1; }
+    # A test server or a processor left by an earlier version of this script.
     stop_face_scan "$1"
-    (cd "$1/processor" && {
-        SUPABASE_URL="$url" SUPABASE_SECRET_KEY="$key" nohup "$1/.venv-face/bin/python" worker.py \
-            "$work/mesh" "$1/$BASE_SKIN" >"$work/demo.log" 2>&1 &
-        echo $! >"$work/demo.pid"
-    })
     write_server "$1" "$server"
     printf '%s\n' "" \
-        "Face Scan pronto, usando $server. O processador ficou rodando neste Mac." \
-        "Versão da malha (MESH_VERSION no Railway): $(sed -n 's/.*"mesh_version": *"\([^"]*\)".*/\1/p' "$work/mesh/mesh.json")" \
-        "No jogo: MY FIGHTER -> APARÊNCIA FÍSICA -> FACE SCAN." \
-        "Parar o processador: $1/tools/setup_mac.sh stop" \
-        "Registro:            $work/demo.log"
+        "Face Scan pronto, usando $server." \
+        "No jogo: MY FIGHTER -> APARÊNCIA FÍSICA -> FACE SCAN."
+}
+
+start_face_scan() {
+    if is_published; then
+        use_published "$1"
+    else
+        prepare_face_scan "$1" && serve_face_scan "$1"
+    fi
 }
 
 main() {
@@ -323,11 +317,8 @@ main() {
     import_project "$root"
     face_scan=0
     if [ "${NO_FACE_SCAN:-0}" != "1" ]; then
-        if prepare_face_scan "$root"; then
+        if start_face_scan "$root"; then
             face_scan=1
-            start=serve_face_scan
-            if is_published; then start=run_worker; fi
-            "$start" "$root" || { face_scan=0; echo "setup_mac: Face Scan did not start." >&2; }
         else
             echo "setup_mac: continuing without Face Scan." >&2
         fi

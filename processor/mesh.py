@@ -5,9 +5,23 @@ import pathlib
 from dataclasses import dataclass
 
 import numpy as np
+from PIL import Image
 
 # Head pivot of godot/tools/render_scan_views.gd; fitting coordinates are around it.
 CENTRE = np.array([0.0, 1.66, 0.02])
+
+
+@dataclass
+class Eyes:
+    """The eyeballs, a piece of their own in the game: only the preview draws them."""
+    base: np.ndarray       # as in Mesh
+    deltas: np.ndarray
+    uv: np.ndarray
+    triangles: np.ndarray
+    texture: np.ndarray    # [H,W,4] uint8, transparent over the cornea
+
+    def shaped(self, weights):
+        return self.base + np.einsum("i,ijk->jk", weights, self.deltas)
 
 
 @dataclass
@@ -19,6 +33,7 @@ class Mesh:
     triangles: np.ndarray  # [F,3]
     morphs: list
     surface: int = 0       # the head's surface index in the game's body part
+    eyes: Eyes | None = None
 
     def shaped(self, weights):
         return self.base + np.einsum("i,ijk->jk", weights, self.deltas)
@@ -39,16 +54,21 @@ FLIP = np.array([1.0, -1.0, -1.0])
 def load(folder):
     folder = pathlib.Path(folder)
     meta = json.loads((folder / "mesh.json").read_text())
-    count = meta["vertices"]
+    morphs = meta["morphs"]
+    texture = np.array(Image.open(folder / "eyes.png").convert("RGBA"))
+    return Mesh(meta["mesh_version"], *pieces(folder, "", len(morphs)), morphs, meta.get("surface", 0),
+                Eyes(*pieces(folder, "eyes_", len(morphs)), texture))
 
+
+def pieces(folder, prefix, morphs):
+    """Positions, morph offsets, UVs and triangles written by export_face_mesh.gd."""
     def read(name, kind, shape):
-        return np.fromfile(folder / name, dtype=kind).reshape(shape)
+        return np.fromfile(folder / (prefix + name), dtype=kind).reshape(shape)
 
-    positions = read("positions.f32", "<f4", (count, 3)).astype(float)
-    deltas = read("deltas.f32", "<f4", (len(meta["morphs"]), count, 3)).astype(float)
-    return Mesh(meta["mesh_version"], (positions - CENTRE) * FLIP, deltas * FLIP,
-                read("uv.f32", "<f4", (count, 2)).astype(float),
-                read("triangles.i32", "<i4", (-1, 3)), meta["morphs"], meta.get("surface", 0))
+    positions = read("positions.f32", "<f4", (-1, 3)).astype(float)
+    deltas = read("deltas.f32", "<f4", (morphs, -1, 3)).astype(float)
+    return ((positions - CENTRE) * FLIP, deltas * FLIP, read("uv.f32", "<f4", (-1, 2)).astype(float),
+            read("triangles.i32", "<i4", (-1, 3)))
 
 
 def normals(vertices, triangles):

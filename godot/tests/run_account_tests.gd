@@ -36,6 +36,7 @@ func _run() -> void:
 	_clean()
 	_test_manifest()
 	_test_cache_and_profile()
+	_test_eyes()
 	_test_residual()
 	await _test_link()
 	await _test_scan()
@@ -113,6 +114,19 @@ func _residual(surface: int, vertex: int, move: Vector3) -> PackedByteArray:
 	for axis: int in 3:
 		bytes.encode_float(16 + axis * 4, move[axis])
 	return bytes
+
+
+func _test_eyes() -> void:
+	## The preview showed the red lining of the sockets (operator 15/12/2026).
+	var eyes: Dictionary = FaceMesh.eyes()
+	var points: PackedVector3Array = (eyes["eyes_positions.f32"] as PackedByteArray).to_vector3_array()
+	var moves: PackedVector3Array = (eyes["eyes_deltas.f32"] as PackedByteArray).to_vector3_array()
+	_expect(not points.is_empty() and moves.size() == points.size() * (FaceMesh.data()["morphs"] as PackedStringArray).size(), "the eyeballs carry the offsets of every face slider")
+	var sides: Vector2i = Vector2i.ZERO
+	for point: Vector3 in points:
+		sides += Vector2i(int(point.x < -0.01), int(point.x > 0.01))
+	_expect(sides.x > 100 and sides.y > 100, "both eyes are exported")
+	_expect(not (FaceMesh.data()["blobs"] as Dictionary).has("eyes_positions.f32"), "the eyes stay out of the head's version")
 
 
 func _test_residual() -> void:

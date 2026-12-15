@@ -1,4 +1,7 @@
 import hashlib
+import pathlib
+import sys
+import tempfile
 import unittest
 
 import context  # noqa: F401
@@ -70,6 +73,59 @@ class Worker(unittest.TestCase):
         self.assertEqual(jobs.changes[-1]["status"], "queued")
         with self.assertRaises(pipeline.ScanError):
             pipeline.open_photo(png())
+
+    def apart(self, script):
+        return worker.build_apart("mesh", "skin.png", (sys.executable, "-c", script))
+
+    def test_a_capture_is_built_in_its_own_process(self):
+        files, metrics = self.apart("""
+import pathlib, sys
+mesh, photos, skin, out, scan = sys.argv[1:]
+pathlib.Path(out).mkdir()
+pathlib.Path(out, "face.json").write_bytes(pathlib.Path(photos, "07.jpg").read_bytes())
+print("a library's chatter")
+print('{"views": 21}')
+""")({7: b"photo"}, "cap")
+        self.assertEqual((files, metrics), ({"face.json": b"photo"}, {"views": 21}))
+
+    def test_unusable_photos_keep_their_code(self):
+        with self.assertRaisesRegex(pipeline.ScanError, "^INVALID_POSE$"):
+            self.apart("print('INVALID_POSE'); raise SystemExit(3)")({}, "cap")
+
+    def test_a_killed_process_is_not_the_photos_fault(self):
+        with self.assertRaises(RuntimeError):
+            self.apart("import os; os.kill(os.getpid(), 9)")({}, "cap")
+
+    def test_a_failed_rehearsal_does_not_stop_the_service(self):
+        with tempfile.TemporaryDirectory() as folder:
+            pathlib.Path(folder, "00.jpg").write_bytes(b"photo")
+            seen = []
+            self.assertTrue(worker.rehearse(lambda photos, scan: seen.append(photos) or ({}, {}), folder))
+            self.assertEqual(seen, [{0: b"photo"}])
+            self.assertFalse(worker.rehearse(self.apart("raise SystemExit(1)"), folder))
+
+    def test_the_queue_is_worked_through_any_fault(self):
+        class Enough(BaseException):
+            """Ends the endless loop."""
+
+        class Flaky(FakeJobs):
+            faults = [ValueError("not JSON"), OSError("offline")]
+
+            def claim(self):
+                if self.faults:
+                    raise self.faults.pop(0)
+                return super().claim()
+
+        jobs, rests = Flaky(), []
+
+        def rest(seconds):
+            rests.append(seconds)
+            if len(rests) == 3:
+                raise Enough
+
+        with self.assertRaises(Enough):
+            worker.serve(jobs, build, rest)
+        self.assertEqual(jobs.uploaded[-1], "own/cap/run/face.json")
 
 
 def png():

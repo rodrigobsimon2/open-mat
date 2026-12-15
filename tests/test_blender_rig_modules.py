@@ -22,3 +22,6 @@ class BlenderRigModulesTest(unittest.TestCase):
 
     def test_human_shapes_are_unique_and_complete(self) -> None:
         self.check("human_shapes")
+
+    def test_the_brown_iris_is_not_red(self) -> None:
+        self.check("human_textures")

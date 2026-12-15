@@ -1,7 +1,8 @@
 """Copies the base human's CC0 MakeHuman textures into the game.
 
 Hair and eyebrow strands are made grey (mean 0.5 under their alpha), so the
-game can colour them: a brown or black texture only darkens under a tint.
+game can colour them: a brown or black texture only darkens under a tint. The
+brown iris is recoloured: MakeHuman's is a pure dark red.
 
 Usage: ~/tools/blender/blender --background --python tools/blender/human_textures.py -- \\
     ~/tools/mpfb/user/extensions/.user/user_default/mpfb/data godot/assets/humans/textures
@@ -20,6 +21,9 @@ HAIRCUTS = ("short01", "short02", "short04", "afro01", "bob01", "bob02", "braid0
 EYES = ("brown", "brownlight", "blue", "green", "grey")
 BEARD = "jartur69_middleage_slavic_male_with_genitals_and_beard"
 GREY_MEAN = 0.5
+## A brown iris per unit of its strands' brightness (operator, 15/12/2026: "meus olhos
+## saíram meio que carne viva"; the original's median is RGB 71, 11, 1).
+BROWN = (1.15, 0.7, 0.43)
 
 
 def only(folder: Path, pattern: str) -> Path:
@@ -39,6 +43,32 @@ def grey(source: Path, target: Path) -> None:
     light = pixels[:, :3] @ np.array([0.299, 0.587, 0.114], np.float32)
     mean = float((light * pixels[:, 3]).sum() / max(pixels[:, 3].sum(), 1e-6))
     pixels[:, :3] = np.clip(light * (GREY_MEAN / max(mean, 1e-3)), 0.0, 1.0)[:, None]
+    image.pixels.foreach_set(pixels.ravel())
+    image.filepath_raw, image.file_format = str(target), "PNG"
+    image.save()
+
+
+def brown_iris(rgb: np.ndarray) -> np.ndarray:
+    """The red iris in brown, its strands brighter; the white of the eye and its
+    veins, never this saturated, stay. rgb is [N,3], 0 to 1.
+    Example: brown_iris(np.array([[0.28, 0.04, 0.0]])) -> about [[0.25, 0.15, 0.09]]"""
+    light = rgb.max(axis=1)
+    purity = (light - rgb.min(axis=1)) / np.maximum(light, 1e-3)
+    share = np.clip((purity - 0.5) / 0.2, 0.0, 1.0)[:, None]
+    strands = (0.6 * rgb[:, 0] + 1.2 * rgb[:, 1])[:, None]
+    brown = np.clip(strands * np.array(BROWN, np.float32), 0.0, 1.0)
+    return rgb + (brown - rgb) * share
+
+
+def recoloured(source: Path, target: Path, change) -> None:
+    """Rewrites an image with change(rgb [N,3]); the alpha stays."""
+    image = bpy.data.images.load(str(source))
+    image.colorspace_settings.name = "Non-Color"
+    image.alpha_mode = "CHANNEL_PACKED"
+    pixels = np.empty(image.size[0] * image.size[1] * 4, np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(-1, 4)
+    pixels[:, :3] = change(pixels[:, :3])
     image.pixels.foreach_set(pixels.ravel())
     image.filepath_raw, image.file_format = str(target), "PNG"
     image.save()
@@ -119,6 +149,7 @@ def main(data: str, out: str) -> None:
     shutil.copyfile(only(root / "skins" / BEARD, "*.png"), target / "skin_middleage_beard_male.png")
     for eye in EYES:
         shutil.copyfile(root / f"eyes/materials/{eye}_eye.png", target / f"eye_{eye}.png")
+    recoloured(root / "eyes/materials/brown_eye.png", target / "eye_brown.png", brown_iris)
     for part, folder, pattern in (("eyelashes", "eyelashes/eyelashes01", "*.png"), ("teeth", "teeth/teeth_base", "*.png")):
         shutil.copyfile(only(root / folder, pattern), target / f"{part}.png")
     grey(only(root / "eyebrows/eyebrow001", "*.png"), target / "eyebrows.png")
@@ -128,5 +159,17 @@ def main(data: str, out: str) -> None:
     print(f"human_textures: {len(list(target.glob('*.png')))} textures in {target}")
 
 
+def check() -> None:
+    """Run without arguments: the red iris turns brown; the white, its veins and the pupil stay."""
+    red, green, blue = brown_iris(np.array([[71, 11, 1]]) / 255)[0]
+    assert red > green > blue and green / red > 0.5, (red, green, blue)
+    kept = np.array([[200, 170, 165], [220, 150, 145], [0, 0, 0]]) / 255
+    assert np.allclose(brown_iris(kept), kept), brown_iris(kept)
+    print("human_textures: ok")
+
+
 if __name__ == "__main__":
-    main(*sys.argv[sys.argv.index("--") + 1:])
+    if "--" in sys.argv:
+        main(*sys.argv[sys.argv.index("--") + 1:])
+    else:
+        check()

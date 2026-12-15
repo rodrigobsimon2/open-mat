@@ -77,9 +77,9 @@ printf '#!/bin/sh\nif [ "$1" = download ]; then echo audio > track.mp3; fi\n' > 
 
     def test_face_scan_failure_still_opens_the_game(self):
         main = SETUP.read_text().split("main() {", 1)[1]
-        self.assertLess(main.index("import_project"), main.index("prepare_face_scan"))
+        self.assertLess(main.index("import_project"), main.index("start_face_scan"))
         self.assertIn("continuing without Face Scan", main)
-        self.assertLess(main.index('"$start" "$root"'), main.index("open_project"))
+        self.assertLess(main.index('start_face_scan "$root"'), main.index("open_project"))
 
     def test_stop_leaves_other_processes_alone(self):
         work = self.root / "processor/models"
@@ -127,9 +127,16 @@ printf '#!/bin/sh\nif [ "$1" = download ]; then echo audio > track.mp3; fi\n' > 
         self.assertEqual(result.stdout.strip(), "https://a.example")
         self.assertEqual(result.stderr, "")
 
-    def test_published_service_needs_https_and_the_processor_keys(self):
-        for text, message in [("OPENMAT_SERVER=http://a\n", "expected https"),
-                              ("OPENMAT_SERVER=https://a\n", "SUPABASE_SECRET_KEY")]:
-            result = self.published(text, 'run_worker "$1"')
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn(message, result.stderr)
+    def test_published_service_needs_https(self):
+        result = self.published("OPENMAT_SERVER=http://a\n", 'start_face_scan "$1"')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("expected https", result.stderr)
+
+    def test_published_service_runs_nothing_on_this_computer(self):
+        (self.root / "godot").mkdir(exist_ok=True)
+        before = {path.name for path in self.root.iterdir()}
+        result = self.published("OPENMAT_SERVER=https://a.example\n", 'start_face_scan "$1"')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('server="https://a.example"', (self.root / "godot/account_server.cfg").read_text())
+        self.assertEqual({path.name for path in self.root.iterdir()} - before, {"openmat.env"})
+

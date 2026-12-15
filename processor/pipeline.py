@@ -29,8 +29,12 @@ import residual_mesh
 import texture
 from detect import Detector
 from eos_fit import Eos
+from scan_error import ScanError
 
 MAX_PIXELS = 8192 * 8192
+# The capture page sends 1080 x 1920; anything larger is brought to it, so a scan
+# fits in the 1 GB the published processor has.
+MAX_EDGE = 1920
 MIN_VIEWS = 12
 # MediaPipe's face outline: the skin that is photographed lies inside it.
 OVAL = {10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377,
@@ -42,15 +46,13 @@ EYES = ([33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161,
         [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466])
 
 
-class ScanError(Exception):
-    """A short code the player sees, such as INVALID_POSE or LOW_COVERAGE."""
-
-
 def open_photo(data):
     image = Image.open(io.BytesIO(data))
     if image.format != "JPEG" or image.width * image.height > MAX_PIXELS:
         raise ScanError("INVALID_PHOTO")
-    return np.array(image.convert("RGB"))
+    image = image.convert("RGB")
+    image.thumbnail((MAX_EDGE, MAX_EDGE))
+    return np.array(image)
 
 
 def measure(photos, detector):
@@ -93,22 +95,45 @@ def skin_mask(face, shape):
     return np.array(image.convert("L")) > 0
 
 
-def preview(mesh, shaped, albedo):
-    """A small front view of the fitted head with its new skin."""
+def preview(mesh, shaped, albedo, weights):
+    """A small front view of the fitted head with its new skin and its eyes:
+    without the eyeballs the red lining of the sockets shows (operator 15/12/2026)."""
     size = 384
-    camera = (size * 2.6, size * 2.6, size / 2, size / 2)
-    xy, z = face_core.projetar(shaped, np.r_[0, 0, 0, 0, 0, 0.78], camera)
-    out = np.full((size, size, 3), 30, np.uint8)
-    nearest = np.full((size, size), np.inf)
-    atlas = albedo.shape[0] - 1
-    for index, xs, ys, share in raster.triangles_in(xy, mesh.triangles, size, size):
-        corner = mesh.triangles[index]
+    canvas = np.full((size, size, 3), 30, np.uint8), np.full((size, size), np.inf)
+    draw(canvas, shaped, mesh.uv, mesh.triangles, albedo)
+    if mesh.eyes is not None:
+        draw(canvas, mesh.eyes.shaped(weights), mesh.eyes.uv, mesh.eyes.triangles, mesh.eyes.texture)
+    return canvas[0]
+
+
+def face_window(rgb, mask, camera):
+    """The photo cut to the face: the rest is never painted, and 25 whole photos
+    with their depth maps took the processor over its memory (15/12/2026)."""
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return {"rgb": rgb[:2, :2].copy(), "mask": mask[:2, :2].copy(), "camera": camera}
+    left, top = max(int(xs.min()) - 2, 0), max(int(ys.min()) - 2, 0)
+    window = slice(top, int(ys.max()) + 3), slice(left, int(xs.max()) + 3)
+    fx, fy, cx, cy = camera
+    return {"rgb": rgb[window].copy(), "mask": mask[window].copy(), "camera": (fx, fy, cx - left, cy - top)}
+
+
+def draw(canvas, points, uv, triangles, skin):
+    """Paints a textured piece over (picture, depth); see-through texels are skipped."""
+    picture, nearest = canvas
+    size = picture.shape[0]
+    xy, z = face_core.projetar(points, np.r_[0, 0, 0, 0, 0, 0.78], (size * 2.6, size * 2.6, size / 2, size / 2))
+    atlas = np.array(skin.shape[1::-1]) - 1
+    for index, xs, ys, share in raster.triangles_in(xy, triangles, size, size):
+        corner = triangles[index]
         depth = share @ z[corner]
+        texel = np.clip(np.rint(share @ uv[corner] * atlas), 0, atlas).astype(int)
+        colour = skin[texel[:, 1], texel[:, 0]]
         front = depth < nearest[ys, xs]
-        texel = np.clip(np.rint(share @ mesh.uv[corner] * atlas), 0, atlas).astype(int)
-        out[ys[front], xs[front]] = albedo[texel[front, 1], texel[front, 0]]
+        if skin.shape[2] == 4:
+            front &= colour[:, 3] > 127
+        picture[ys[front], xs[front]] = colour[front, :3]
         nearest[ys[front], xs[front]] = depth[front]
-    return out
 
 
 def webp(rgb):
@@ -124,8 +149,9 @@ def run(mesh_dir, photos, base_skin, scan_id, detector, eos, backend=""):
     found = fit_faces(mesh, anchor_table(mesh, mesh_dir), views, eos)
     shaped = mesh.shaped(found.weights) + found.residual
     normals = meshes.normals(shaped, mesh.triangles)
-    baked = [{"rgb": rgb, "mask": skin_mask(face, rgb.shape), "camera": found.cameras[i], "pose": found.poses[i],
+    baked = [{**face_window(rgb, skin_mask(face, rgb.shape), found.cameras[i]), "pose": found.poses[i],
               "quality": 1.0} for i, (rgb, face) in views.items() if i in found.poses]
+    del views  # the whole photos are no longer needed
     base = np.array(Image.open(base_skin).convert("RGB"))
     mask = texture.face_mask(mesh.base)
     bake = lambda skin: texture.bake(shaped, normals, mesh.triangles, mesh.uv, mask, baked, skin, backend)
@@ -135,7 +161,7 @@ def run(mesh_dir, photos, base_skin, scan_id, detector, eos, backend=""):
     if share < MIN_COVERAGE:
         raise ScanError("LOW_COVERAGE")
     albedo = texture.finish(albedo, coverage, base)
-    files = {"face_albedo.webp": webp(albedo), "face_preview.webp": webp(preview(mesh, shaped, albedo))}
+    files = {"face_albedo.webp": webp(albedo), "face_preview.webp": webp(preview(mesh, shaped, albedo, found.weights))}
     manifest = {"schema": 1, "scan_id": scan_id, "mesh_version": mesh.version,
                 "weights": mesh.sliders(found.weights), "albedo": describe(files, "face_albedo.webp"),
                 "preview": describe(files, "face_preview.webp"), "residual": None}
@@ -159,7 +185,7 @@ def matched_tone(bake, base):
 def coverage_share(mesh, mask, coverage):
     """How much of the front of the face the photos painted."""
     front = (mask > 0.99).astype(float)
-    _, _, weight = raster.unwrap(mesh.base, mesh.base, front, mesh.uv, mesh.triangles, coverage.shape[0])
+    weight = raster.spread(front, front, mesh.uv, mesh.triangles, coverage.shape[0])
     wanted = weight > 0.99
     return float(coverage[wanted].mean()) if wanted.any() else 0.0
 

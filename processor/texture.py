@@ -85,12 +85,12 @@ def bake(positions, normals, triangles, uv, mask, views, base_rgb, backend=""):
     import openmat_face
 
     size = base_rgb.shape[0]
-    _, _, weight = raster.unwrap(positions, normals, mask, uv, triangles, size)
+    weight = raster.spread(mask, mask, uv, triangles, size)
     result = openmat_face.bake_uv(
         positions=positions.astype(np.float32), normals=normals.astype(np.float32),
         triangles=triangles.astype(np.uint32),
         corner_uv=np.ascontiguousarray(uv[triangles], dtype=np.float32),
-        face_mask=weight.astype(np.float32),
+        face_mask=weight,
         views=[dict(view, camera=[float(v) for v in view["camera"]], pose=[float(v) for v in view["pose"]])
                for view in views],
         base_rgb=np.ascontiguousarray(base_rgb), tile_size=TILE)
@@ -99,7 +99,9 @@ def bake(positions, normals, triangles, uv, mask, views, base_rgb, backend=""):
 
 def finish(albedo, coverage, base_rgb):
     """Takes the room's light out of what the photos painted, once."""
-    painted = albedo / 255.0
-    evened = even_light(painted.astype(np.float32), coverage.astype(np.float32))
-    out = np.where(coverage[..., None], evened, base_rgb / 255.0)
-    return np.round(out * 255).astype(np.uint8)
+    painted = albedo.astype(np.float32) / 255
+    out = even_light(painted, coverage.astype(np.float32))
+    del painted  # 2048 x 2048 texels: every spare copy counts against 1 GB
+    out = np.round(out * 255).astype(np.uint8)
+    out[~coverage] = base_rgb[~coverage]
+    return out

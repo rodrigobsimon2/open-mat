@@ -35,6 +35,76 @@ def projetar(vertices, pose, camera):
     return pixels, z[:, 0]
 
 
+class Vistas:
+    """Os resíduos de `ajustar` com todas as fotos numa conta só, e a derivada
+    exata deles: as diferenças finitas levavam 40 s por rosto (15/12/2026)."""
+
+    def __init__(self, base, deltas, fotos, inicial, regularizacao):
+        self.base, self.deltas, self.inicial = base, deltas, inicial
+        self.raiz = np.sqrt(regularizacao)
+        self.xy = np.stack([f[0] for f in fotos])
+        self.peso = np.sqrt(np.stack([f[1] for f in fotos]))[..., None]
+        camera = np.stack([f[2] for f in fotos])
+        self.foco, self.centro = camera[:, None, :2], camera[:, None, 2:]
+
+    def pontos(self, x):
+        """O rosto antes e depois da rotação de cada vista, e as rotações [V,3,3]."""
+        m = len(self.deltas)
+        poses = x[m:].reshape(-1, 6)
+        rosto = self.base + np.einsum("i,ijk->jk", x[:m], self.deltas)
+        giro = Rotation.from_rotvec(poses[:, :3]).as_matrix()
+        return rosto, rosto @ giro.transpose(0, 2, 1) + poses[:, None, 3:], giro
+
+    def residuos(self, x):
+        _, pontos, _ = self.pontos(x)
+        z = pontos[..., 2:]
+        previsto = pontos[..., :2] / np.maximum(z, 1e-6) * self.foco + self.centro
+        return np.concatenate([self.raiz * (x[:len(self.deltas)] - self.inicial),
+                               ((previsto - self.xy) * self.peso).ravel(), 1e4 * np.minimum(z - 0.02, 0).ravel()])
+
+    def jacobiana(self, x):
+        m, (rosto, pontos, giro) = len(self.deltas), self.pontos(x)
+        vistas, quantos = pontos.shape[:2]
+        # [V,P,3,coluna]: como cada ponto anda com os morphs, o giro e a translação.
+        morphs = np.einsum("vab,mpb->vpam", giro, self.deltas)
+        pose = np.concatenate([derivada_do_giro(x[m:].reshape(-1, 6)[:, :3], giro, rosto),
+                               np.broadcast_to(np.eye(3), (vistas, quantos, 3, 3))], axis=3)
+        z = pontos[..., 2:]
+        seguro = np.maximum(z, 1e-6)
+
+        def tela(anda):
+            """O mesmo em pixels e na penalidade de profundidade."""
+            fundo = np.where(z > 1e-6, anda[:, :, 2], 0.0)[:, :, None]
+            plano = (anda[:, :, :2] - (pontos[..., :2] / seguro)[..., None] * fundo) / seguro[..., None]
+            return plano * (self.foco * self.peso)[..., None], np.where(z < 0.02, 1e4 * anda[:, :, 2], 0.0)
+
+        saida = np.zeros((m + vistas * quantos * 3, m + vistas * 6))
+        saida[:m, :m] = self.raiz * np.eye(m)
+        (dos_morphs, fundo_dos_morphs), (da_pose, fundo_da_pose) = tela(morphs), tela(pose)
+        for v in range(vistas):
+            pixels = slice(m + v * quantos * 2, m + (v + 1) * quantos * 2)
+            fundo = slice(m + (vistas * 2 + v) * quantos, m + (vistas * 2 + v + 1) * quantos)
+            propria = slice(m + v * 6, m + v * 6 + 6)
+            saida[pixels, :m], saida[fundo, :m] = dos_morphs[v].reshape(quantos * 2, m), fundo_dos_morphs[v]
+            saida[pixels, propria], saida[fundo, propria] = da_pose[v].reshape(quantos * 2, 6), fundo_da_pose[v]
+        return saida
+
+
+def derivada_do_giro(vetores, giro, rosto):
+    """d(R p)/d(vetor de rotação), [V,P,3,3] (Gallego e Yezzi, 2015)."""
+    def cruz(v):
+        zero = np.zeros(v.shape[:-1])
+        return np.stack([zero, -v[..., 2], v[..., 1], v[..., 2], zero, -v[..., 0], -v[..., 1], v[..., 0], zero],
+                        axis=-1).reshape(*v.shape[:-1], 3, 3)
+
+    quadrado = (vetores ** 2).sum(axis=1)[:, None, None]
+    pequeno = quadrado < 1e-12
+    externo = vetores[:, :, None] * vetores[:, None, :]
+    direita = (externo + (giro.transpose(0, 2, 1) - np.eye(3)) @ cruz(vetores)) / np.where(pequeno, 1.0, quadrado)
+    direita = np.where(pequeno, np.eye(3), direita)
+    return -np.einsum("vab,pbc,vcd->vpad", giro, cruz(rosto), direita)
+
+
 def ajustar(base, deltas, fotos, inicial, limites, regularizacao=0.3, avaliacoes=150):
     # base [P,3], deltas [M,P,3], coords em metros. P pontos estáveis.
     # fotos: lista (xy[P,2], confiança[P], câmera[4], pose inicial[6])
@@ -50,16 +120,8 @@ def ajustar(base, deltas, fotos, inicial, limites, regularizacao=0.3, avaliacoes
     inferior = np.r_[limites[0], np.tile([-np.inf]*5 + [0.15], len(fotos))]
     superior = np.r_[limites[1], np.tile([np.inf]*5 + [3.0], len(fotos))]
 
-    def residuos(x):
-        rosto = base + np.einsum("i,ijk->jk", x[:m], deltas)
-        erros = [np.sqrt(regularizacao) * (x[:m] - inicial)]
-        for pose, (xy, peso, camera, _) in zip(x[m:].reshape(-1, 6), fotos):
-            previsto, z = projetar(rosto, pose, camera)
-            erros.append(((previsto - xy) * np.sqrt(peso[:, None])).ravel())
-            erros.append(1e4 * np.minimum(z - 0.02, 0))
-        return np.concatenate(erros)
-
-    fit = least_squares(residuos, x0, bounds=(inferior, superior),
+    vistas = Vistas(base, deltas, fotos, inicial, regularizacao)
+    fit = least_squares(vistas.residuos, x0, jac=vistas.jacobiana, bounds=(inferior, superior),
                         loss="soft_l1", f_scale=2.0, x_scale="jac", max_nfev=avaliacoes)
     if not fit.success or not np.isfinite(fit.x).all():
         raise RuntimeError(fit.message)

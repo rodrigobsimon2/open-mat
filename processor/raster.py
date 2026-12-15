@@ -35,6 +35,16 @@ def depth(points, z, triangles, width, height):
     return out
 
 
+def spread(values, mask, uv, triangles, size):
+    """One value per vertex over the texels of a size x size atlas, 0 off the face."""
+    out = np.zeros((size, size), np.float32)
+    for index, xs, ys, share in triangles_in(uv * size - 0.5, triangles, size, size):
+        corner = triangles[index]
+        if mask[corner].any():
+            out[ys, xs] = share @ values[corner]
+    return out
+
+
 def unwrap(vertices, normals, mask, uv, triangles, size):
     """Position, normal and face weight of every texel of a size x size atlas."""
     positions = np.zeros((size, size, 3))

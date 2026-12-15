@@ -8,6 +8,9 @@ extends RefCounted
 
 const SLOT: String = "head"
 const PREFIX: String = "face_"
+const EYES: String = "eyes"
+## Three 32-bit floats.
+const BYTES_PER_POINT: int = 12
 
 static var _cached: Dictionary = {}
 
@@ -18,10 +21,35 @@ static func data() -> Dictionary:
 		return _cached
 	var part: HumanPart = load(HumanAssembler.PARTS_DIR % "body") as HumanPart
 	var surface: int = part.slot_index(SLOT)
+	var names: PackedStringArray = slider_morphs(part.morphs[surface].keys())
+	var blobs: Dictionary = _blobs(part, surface, names)
+	var digest: HashingContext = HashingContext.new()
+	digest.start(HashingContext.HASH_SHA256)
+	for file: String in blobs:
+		digest.update(blobs[file])
+	digest.update(",".join(names).to_utf8_buffer())
+	_cached = {"version": "openmat-%s" % digest.finish().hex_encode().left(16),
+		"vertices": (blobs["positions.f32"] as PackedByteArray).size() / BYTES_PER_POINT, "morphs": names, "surface": surface, "blobs": blobs}
+	return _cached
+
+
+static func eyes() -> Dictionary:
+	## The eyeballs in the same layout, for the processor's preview: {file name -> bytes}.
+	## They are not part of version(): a scan never changes them.
+	## Example: FaceMesh.eyes()["eyes_positions.f32"]
+	var part: HumanPart = load(HumanAssembler.PARTS_DIR % EYES) as HumanPart
+	var blobs: Dictionary = _blobs(part, 0, data()["morphs"])
+	var out: Dictionary = {}
+	for file: String in blobs:
+		out["%s_%s" % [EYES, file]] = blobs[file]
+	return out
+
+
+static func _blobs(part: HumanPart, surface: int, names: PackedStringArray) -> Dictionary:
+	## Neutral positions, UVs, triangles and each morph's offsets of one surface.
 	var neutral: Dictionary = HumanAppearance.new().morph_weights()
 	var arrays: Array = part.mixed_arrays(surface, neutral)
 	var positions: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var names: PackedStringArray = slider_morphs(part.morphs[surface].keys())
 	var deltas: PackedVector3Array = []
 	for morph: String in names:
 		var weights: Dictionary = neutral.duplicate()
@@ -29,20 +57,10 @@ static func data() -> Dictionary:
 		var moved: PackedVector3Array = part.mixed_arrays(surface, weights)[Mesh.ARRAY_VERTEX]
 		for vertex: int in positions.size():
 			deltas.append(moved[vertex] - positions[vertex])
-	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	var blobs: Dictionary = {
-		"positions.f32": positions.to_byte_array(), "uv.f32": uvs.to_byte_array(),
-		"triangles.i32": index.to_byte_array(), "deltas.f32": deltas.to_byte_array(),
+	return {
+		"positions.f32": positions.to_byte_array(), "uv.f32": (arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array).to_byte_array(),
+		"triangles.i32": (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).to_byte_array(), "deltas.f32": deltas.to_byte_array(),
 	}
-	var digest: HashingContext = HashingContext.new()
-	digest.start(HashingContext.HASH_SHA256)
-	for file: String in blobs:
-		digest.update(blobs[file])
-	digest.update(",".join(names).to_utf8_buffer())
-	_cached = {"version": "openmat-%s" % digest.finish().hex_encode().left(16),
-		"vertices": positions.size(), "morphs": names, "surface": surface, "blobs": blobs}
-	return _cached
 
 
 static func version() -> String:

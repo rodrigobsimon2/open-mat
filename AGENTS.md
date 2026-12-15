@@ -215,8 +215,8 @@ pequeno, o script recusa com a conta. Nesse caso, use um editor autocontido
 (arquivo `._sc_` ao lado do binário, `GODOT=<editor>`), que empacota em
 `editor_data/temp`. A trilha sonora não vai no executável, porque
 fica fora do git. O processador do Face Scan (`worker.py`) também não vai, porque
-exige a chave secreta do Supabase. Sem um processador rodando, o scan fica na
-fila. Baixado pelo navegador, o app do Mac é barrado na primeira abertura
+exige a chave secreta do Supabase: ele roda no Railway (ver **Face Scan**).
+Baixado pelo navegador, o app do Mac é barrado na primeira abertura
 (Ajustes → Privacidade e Segurança → Abrir Mesmo Assim). Baixado pelo `gh`, abre
 direto. Para rodar localmente:
 `tools/export_game.sh <cópia de godot/> <saída> https://…`. O script altera a
@@ -1290,29 +1290,41 @@ O jogador escaneia o rosto pelo celular e aplica em MY FIGHTER. Partes:
   endereço HTTPS; o jogo, `OPENMAT_SERVER=http://127.0.0.1:8765`, porque o
   Godot recusa o certificado próprio.
 - O servidor de teste roda em segundo plano (`setup_mac.sh stop` encerra) e
-  guarda o certificado próprio em `processor/models/certs`; o aviso do
-  navegador só sai de vez com o servidor publicado. Com `~/.openmat.env`
-  (`OPENMAT_SERVER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`) o mesmo script
-  roda o `worker.py` no computador, e o jogo usa o endereço publicado.
+  guarda o certificado próprio em `processor/models/certs`. Com
+  `OPENMAT_SERVER` em `~/.openmat.env`, o mesmo script só grava o endereço
+  publicado para o jogo: nada é instalado nem fica rodando no computador.
 - **Publicado** (operador, 14/12/2026): Railway, projeto `openmat` na conta
   pessoal (não a de trabalho), em `https://openmat-web-production.up.railway.app`,
   serviços `openmat-web` e `openmat-cleanup` (cron `*/5`), região US East;
   Supabase em `sa-east-1`, SQL aplicado. Atualizar: `railway up --service
   <nome> --ci` dentro de `web/`. Segredos em `~/.openmat.env` (fora do git).
   SMTP pelo provedor do operador; modelo do e-mail em `supabase/templates/`.
-  Verificado: páginas, vínculo criado, consultado e cancelado no Postgres, a
-  leitura da fila e uma limpeza. **Ainda não executados:** login por e-mail,
-  envio de fotos (política do Storage), `worker.py` numa captura real, o
-  `setup_mac.sh` publicado e um celular de verdade.
-- O servidor de teste roda em segundo plano (`setup_mac.sh stop` encerra) e
-  guarda o certificado próprio em `processor/models/certs`; o aviso do
-  navegador só sai de vez com o servidor publicado. Com `~/.openmat.env`
-  (`OPENMAT_SERVER`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`) o mesmo script
-  roda o `worker.py` no computador, e o jogo usa o endereço publicado.
-- O Postgres (`internal/postgres`), o SQL, o Supabase, o Railway, o
-  `worker.py` contra um projeto real, o cofre do macOS e do Windows, o
-  script num Mac e um celular de verdade **nunca foram executados**. Nada
-  foi publicado.
+  Uma captura real do operador (25 fotos de um celular) percorreu login,
+  envio, fila, processamento, limpeza e Aplicar em 15/12/2026.
+- **Processador sempre ligado** (operador, 15/12/2026: "tem que ficar
+  processando direto, quem vai baixar o game não vai querer esperar ou colocar
+  chaves de ambiente"). O scan dele ficou na fila porque nenhum `worker.py`
+  rodava. Agora é o serviço `openmat-processor` no Railway, na região dos
+  outros, com as chaves do `openmat-web` por referência. Publicar de novo
+  quando `processor/`, `native/openmat_face` ou a malha mudarem:
+  `tools/deploy_processor.sh`. A imagem só sai se processar um scan inteiro de
+  fotos sintéticas. O `worker.py` só vigia a fila (19 MB); cada scan roda o
+  `pipeline.py` num processo próprio, que devolve a memória ao terminar. Pico
+  de 0,87 GB com 25 fotos de 1080 × 1920 (era 1,16 GB), porque o plano trial do
+  Railway limita o serviço a 1 GB; por isso as fotos são cortadas no rosto
+  antes de pintar (mesmos pixels). O ajuste usa a derivada exata
+  (`face_core.Vistas`): mesmo resultado, 25 s por scan em vez de 74 s nesta
+  máquina. Ao ligar, o serviço ensaia um scan sintético e registra tempo e
+  memória (`railway logs --service openmat-processor`): 47 s e pico de 739 MB
+  no Railway com 21 fotos de 1080 × 1440. **O trial acaba** em 30 dias ou
+  quando gastar os US$ 5, e aí todos os serviços param; manter exige o plano
+  Hobby (US$ 5 por mês).
+- **Olhos** (operador, 15/12/2026: "meus olhos saíram meio que carne viva").
+  A prévia do scan não tinha os globos, e aparecia o forro vermelho da órbita:
+  `FaceMesh.eyes()` exporta os olhos junto da malha (fora do `version()`), e
+  `pipeline.preview` os desenha. A íris castanha do MakeHuman é vermelha (RGB
+  mediano 71, 11, 1): `human_textures.py` a recolore em castanho para todos os
+  lutadores.
 - **Cores da página** seguem o plano (azul na ação, vermelho em cancelar),
   não o creme do `DESIGN.md`; as telas do jogo seguem o `DESIGN.md`.
 - **Seguir o plano** (operador, 14/12/2026: "o EOS é o diferencial", "siga
