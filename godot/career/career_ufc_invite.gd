@@ -16,6 +16,8 @@ const SUB_WINS: int = 6
 const EVENTS: int = 6
 const HYPE: int = 2500
 const KIND: String = "ufc_card"
+## Ids of the UFC BJJ cards in CareerCalendar.
+const CARD_PREFIX: String = "ufccard_"
 
 
 static func met(state: CareerState) -> bool:
@@ -116,7 +118,7 @@ static func accept(state: CareerState, invite: Dictionary) -> void:
 
 static func booked_card(state: CareerState) -> CareerCalendar.CareerEvent:
 	for id: String in state.registrations:
-		if id.begins_with("ufccard_") and not id in state.fought_events:
+		if id.begins_with(CARD_PREFIX) and not id in state.fought_events:
 			var card: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
 			if card != null and CareerSession._week_index(card) >= state.stamp():
 				return card
@@ -131,9 +133,9 @@ static func book(state: CareerState, card: CareerCalendar.CareerEvent) -> void:
 		if other == null or other.invite_only:
 			continue
 		if CareerSession._week_index(other) >= min_week:
-			state.cash += other.fee + CareerSession.travel_cost(str(state.registrations[id]))
+			state.cash += other.fee
 			state.registrations.erase(id)
-	state.registrations[card.id] = "pro"
+	state.registrations[card.id] = CareerSession.ENTERED
 	if CareerSession._week_index(card) == state.stamp() and not CareerWeek.camp_done(state):
 		for slot: int in range(CareerState.SLOT_COUNT - 1, -1, -1):
 			if CareerWeek.planned_energy(state) < 0 and not CareerWeek.reserved(state, slot):

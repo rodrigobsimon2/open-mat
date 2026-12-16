@@ -240,7 +240,7 @@ func _test_title_presentation() -> void:
 	_expect(title.buttons[TitlePresentation.MENU_CAREER].tr("Career mode") == "Modo carreira", "Portuguese catalog is active")
 	_expect(TitlePresentation.version_text().begins_with("VERSÃO "), "version label is translated")
 	_expect(LocalText.weight(155) == "70,3 kg" and LocalText.height(185, "6'1\"") == "185 cm", "metric display uses kg and cm")
-	_expect(LocalText.division("Lightweight / 155 lbs") == "PESO LEVE / 70,3 kg", "division caption is localized and converted")
+	_expect(LocalText.division("Light / 168.0 lbs / 76.0 kg") == "LEVE / 76,0 kg", "division caption is localized, with the kilos of the table")
 	_expect(LocalText.division("LIGHT") == "LEVE" and LocalText.division("−65.9 KG") == "−65,9 kg", "IBJJF names and ADCC limits use their own display formats")
 	_expect("Ande pelo tatame" in PracticeLessons.cue(PracticeLessons.TABLE[0]), "lesson steps are localized")
 	options.units.pressed.emit()

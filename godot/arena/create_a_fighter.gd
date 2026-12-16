@@ -323,8 +323,15 @@ func reset_row() -> bool:
 
 
 func jump_group(step: int) -> void:
-	## L1 / R1 on a slider: the first row of the group before or after (review F13).
-	if category < 0 or not CafShapeRows.is_row(selected_row()):
+	## L1 / R1 on a slider: the first row of the group before or after (review F13). On HAIR
+	## STYLE: the first cut of the type before or after.
+	if category < 0:
+		return
+	if selected_row() == "hair_style":
+		profile.hair_style = Haircuts.group_start(profile.hair_style, step)
+		_refresh()
+		return
+	if not CafShapeRows.is_row(selected_row()):
 		return
 	cursor = CafShapeRows.group_start(categories[category], cursor, step)
 	_refresh()
@@ -483,8 +490,9 @@ func _refresh() -> void:
 		var values: PackedStringArray = []
 		var amounts: PackedFloat32Array = []
 		var positions: PackedStringArray = []
-		var group: Array = CafShapeRows.group_of(selected_row())
-		var title: String = name if group.is_empty() or CafShapeRows.GROUPS[name].size() < 2 else "%s, %s" % [LocalText.label(name), LocalText.label(String(group[0]))]
+		var on_hair: bool = selected_row() == "hair_style"
+		var group: Array = Haircuts.group_of(profile.hair_style) if on_hair else CafShapeRows.group_of(selected_row())
+		var title: String = name if group.is_empty() or (not on_hair and CafShapeRows.GROUPS[name].size() < 2) else "%s, %s" % [LocalText.label(name), LocalText.label(String(group[0]))]
 		for row: String in rows:
 			labels.append(CafEditRows.label(row))
 			values.append(CafEditRows.value(profile, row))
@@ -508,6 +516,8 @@ func _prompts() -> String:
 		return UiKit.prompt_text([["▲▼", "Category"], ["✕", "Save and exit" if categories[cursor] == "FINISHED" else "Select"], ["○", "Exit without saving" if unsaved_changes() else "Exit"], ["RS", "Turn"]])
 	if CafShapeRows.is_row(row):
 		return UiKit.prompt_text([["▲▼", "Item"], ["◀▶", "Change"], ["△", "Preset"]] + ([["L1 R1", "Group"]] if CafShapeRows.GROUPS[categories[category]].size() > 1 else []) + [["○", "Back"], ["RS", "Turn"]])
+	if row == "hair_style":
+		return UiKit.prompt_text([["▲▼", "Item"], ["◀▶", "Change"], ["L1 R1", "Group"], ["○", "Back"], ["RS", "Turn"]])
 	if CafEditRows.steps(row) and not can_change(row):
 		return UiKit.prompt_text([["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row == "body":

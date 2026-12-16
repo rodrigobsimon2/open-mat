@@ -104,15 +104,16 @@ static func months(count: int) -> String:
 
 
 static func division(source: String) -> String:
+	## A division of CafProfile.WEIGHT_CLASSES, its bare name or an ADCC limit, in the
+	## player's language and units. Example: "Light / 168.0 lbs / 76.0 kg" -> "LEVE / 76,0 kg"
 	if source.ends_with(" KG"):
 		return _kg_division(source)
 	var name: String = message(source.get_slice(" / ", 0).to_upper())
 	if " / " not in source:
 		return name
-	var limit: String = source.get_slice(" / ", 1)
-	if limit.to_lower().ends_with(" lbs") and GamePreferences.metric:
-		var converted: String = weight(limit.to_float())
-		limit = converted.replace(" kg", "+ kg") if "+" in limit else converted
+	var limit: String = source.get_slice(" / ", 2 if GamePreferences.metric else 1)
+	if TranslationServer.get_locale() == GamePreferences.BRAZILIAN:
+		limit = limit.replace(".", ",")
 	return "%s / %s" % [name, limit]
 
 

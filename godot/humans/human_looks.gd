@@ -5,19 +5,11 @@ extends RefCounted
 ## Create A Fighter choices over them. None is a real fighter.
 ## Example: HumanLooks.for_character("face_03", profile.appearance())
 
-## HAIR STYLE 1..N of Create A Fighter (0 keeps the face preset's own). Saves keep the
-## number, so new cuts go at the end. Strands by tools/strands/styles.py.
-const HAIR_STYLES: PackedStringArray = [
-	"", "buzz", "short01", "short02", "short04", "afro01", "bob01", "bob02", "braid01", "long01", "ponytail01",
-	"slick01", "curls01", "knot01", "mohawk01",
-	# Operator 15/12/2026: "precisamos também de mais estilos de cabelos e barbas".
-	"fade01", "flattop01", "pompadour01", "undercut01", "mullet01", "fringe01", "twists01", "curls02", "afro02",
-	"dreads01", "braid02", "long02", "receding01", "bald01",
-]
 ## FACIAL HAIR 1..N of Create A Fighter (0 = shaved), tools/strands/beards.py.
 const BEARDS: PackedStringArray = [
 	"stubble", "moustache", "goatee", "full", "long",
 	"boxed", "vandyke", "strap", "chops", "horseshoe", "walrus", "ducktail", "soul",
+	"italian", "italianshort", "faded",
 ]
 const BLACK_HAIR: Color = Color(0.035, 0.028, 0.025)
 const DARK_HAIR: Color = Color(0.09, 0.055, 0.035)
@@ -122,8 +114,9 @@ static func from_row(row: Dictionary) -> HumanAppearance:
 
 
 static func hair_for(style: int, own: String) -> String:
+	## HAIR STYLE of Create A Fighter (Haircuts) over the face preset's own.
 	## Example: hair_for(0, "short02") -> "short02"; hair_for(1, "short02") -> "" (shaved)
-	return HAIR_STYLES[style - 1] if style >= 1 and style <= HAIR_STYLES.size() else own
+	return Haircuts.ids()[style - 1] if style >= 1 and style <= Haircuts.ids().size() else own
 
 
 static func build_for(bulk: float) -> Vector2:

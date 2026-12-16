@@ -412,9 +412,6 @@ msgstr "CAÇADOR DE COSTAS"
 msgid "BALANCE"
 msgstr "SALDO"
 
-msgid "BANTAMWEIGHT"
-msgstr "PESO GALO"
-
 msgid "BASIC INFORMATION"
 msgstr "INFORMAÇÕES BÁSICAS"
 
@@ -474,9 +471,6 @@ msgstr "BRONZE"
 
 msgid "BROWN"
 msgstr "MARROM"
-
-msgid "BUDGET TRAVEL"
-msgstr "VIAGEM ECONÔMICA"
 
 msgid "Back Away from the Legs -> Return to Standing"
 msgstr "Afaste-se das pernas → volte a ficar em pé"
@@ -661,9 +655,6 @@ msgstr "MEU LUTADOR"
 msgid "CROWD FAVORITE"
 msgstr "FAVORITO DA TORCIDA"
 
-msgid "CRUISERWEIGHT"
-msgstr "PESO CRUZADOR"
-
 msgid "CURRENT GYM"
 msgstr "ACADEMIA ATUAL"
 
@@ -820,20 +811,11 @@ msgstr "EQUIPADAS %d / %d%s"
 msgid "ESCAPE ARTIST"
 msgstr "ESPECIALISTA EM ESCAPES"
 
-msgid "EVENT REGISTRATION · CONFIRM ENTRY"
-msgstr "INSCRIÇÃO · CONFIRMAR PARTICIPAÇÃO"
-
-msgid "EVENT REGISTRATION · SELECT TRAVEL LOGISTICS"
-msgstr "INSCRIÇÃO · ESCOLHER A VIAGEM"
-
 msgid "EVENT WEEKEND"
 msgstr "FIM DE SEMANA DO EVENTO"
 
 msgid "EVENT WEEKEND   ·   -%d ENERGY   ·   +%d FATIGUE PER BOUT"
 msgstr "FIM DE SEMANA DO EVENTO   ·   -%d ENERGIA   ·   +%d FADIGA POR LUTA"
-
-msgid "EVENT WEEKEND (EXTRA SLOT 04) · -%d ENERGY · +%d FATIGUE PER BOUT"
-msgstr "FIM DE SEMANA DO EVENTO (BLOCO EXTRA 04) · -%d ENERGIA · +%d FADIGA POR LUTA"
 
 msgid "EXCLUSIVE %s: NO %s"
 msgstr "EXCLUSIVIDADE %s: SEM %s"
@@ -882,9 +864,6 @@ msgstr "FADIGA ACUMULADA: %d"
 
 msgid "FEATHER"
 msgstr "PENA"
-
-msgid "FEATHERWEIGHT"
-msgstr "PESO PENA"
 
 msgid "FEATURED GRAPPLING EVENTS"
 msgstr "EVENTOS DE GRAPPLING EM DESTAQUE"
@@ -1066,9 +1045,6 @@ msgstr "PUXADOR DE GUARDA"
 msgid "GUARD RETENTION"
 msgstr "RETENÇÃO DE GUARDA"
 
-msgid "GYM BASE · %s"
-msgstr "ACADEMIA-BASE · %s"
-
 msgid "Get ready…"
 msgstr "Prepare-se…"
 
@@ -1094,7 +1070,7 @@ msgid "HAIR COLOR"
 msgstr "COR DO CABELO"
 
 msgid "HAIR STYLE"
-msgstr "CORTE DE CABELO"
+msgstr "CORTE"
 
 msgid "HALF GUARD"
 msgstr "MEIA-GUARDA"
@@ -1104,9 +1080,6 @@ msgstr "PESADO"
 
 msgid "HEAVY TOP"
 msgstr "PRESSÃO POR CIMA"
-
-msgid "HEAVYWEIGHT"
-msgstr "PESO PESADO"
 
 msgid "HUE"
 msgstr "MATIZ"
@@ -1286,13 +1259,7 @@ msgid "LIGHT"
 msgstr "LEVE"
 
 msgid "LIGHT FEATHER"
-msgstr "PENA LEVE"
-
-msgid "LIGHT HEAVYWEIGHT"
-msgstr "PESO MEIO-PESADO"
-
-msgid "LIGHTWEIGHT"
-msgstr "PESO LEVE"
+msgstr "PLUMA"
 
 msgid "LIST PRICE"
 msgstr "PREÇO DE TABELA"
@@ -1305,9 +1272,6 @@ msgstr "CARREGANDO %s, LUTADORES E TRANSMISSÃO... %d%%"
 
 msgid "LOADING %s, FIGHTER RIGS & BROADCAST PRESENTATION... 0%%"
 msgstr "CARREGANDO %s, LUTADORES E TRANSMISSÃO... 0%%"
-
-msgid "LOCAL EVENT"
-msgstr "EVENTO LOCAL"
 
 msgid "LOCKED · "
 msgstr "BLOQUEADO · "
@@ -1377,9 +1341,6 @@ msgstr "MEIO-PESADO"
 
 msgid "MIDDLE"
 msgstr "MÉDIO"
-
-msgid "MIDDLEWEIGHT"
-msgstr "PESO MÉDIO"
 
 msgid "MON"
 msgstr "SEG"
@@ -1452,9 +1413,6 @@ msgstr "SEM PATROCÍNIO · PREÇO INTEGRAL"
 
 msgid "NO SPONSORS YET"
 msgstr "SEM PATROCINADORES"
-
-msgid "NO-GI GYM DIRECTORY (%d ACADEMIES) · SWITCH TEAM BANNER"
-msgstr "ACADEMIAS SEM QUIMONO (%d) · TROCAR DE EQUIPE"
 
 msgid "NO-GI SUBMISSION GRAPPLING  ·  EDUCATIONAL PROTOTYPE"
 msgstr "GRAPPLING SEM QUIMONO  ·  PROTÓTIPO EDUCACIONAL"
@@ -1612,9 +1570,6 @@ msgstr "PENALIDADE: %s POR FADIGA NO CAMP (%d)"
 msgid "PENALTY: -10% FROM INJURY"
 msgstr "PENALIDADE: -10% POR LESÃO"
 
-msgid "PENALTY: -15% FROM BUDGET BUS TRAVEL"
-msgstr "PENALIDADE: -15% PELA VIAGEM ECONÔMICA DE ÔNIBUS"
-
 msgid "PENDING  %d SP  ·  △ CONFIRM"
 msgstr "PENDENTES  %d PH  ·  △ CONFIRMAR"
 
@@ -1683,9 +1638,6 @@ msgstr "PREMIAÇÃO"
 
 msgid "PRO SHOP"
 msgstr "LOJA DE EQUIPAMENTOS"
-
-msgid "PRO TRAVEL"
-msgstr "VIAGEM PROFISSIONAL"
 
 msgid "PROJECTED: %s"
 msgstr "PROJEÇÃO: %s"
@@ -1806,9 +1758,6 @@ msgstr "REPLAY"
 
 msgid "REQUIRES %s %d / %d / %d"
 msgstr "EXIGE %s %d / %d / %d"
-
-msgid "REQUIRES OVR %d · %d HYPE"
-msgstr "EXIGE GERAL %d · %d HYPE"
 
 msgid "REST %s"
 msgstr "INTERVALO %s"
@@ -2101,9 +2050,6 @@ msgstr "DOM"
 msgid "SUPER HEAVY"
 msgstr "SUPERPESADO"
 
-msgid "SUPER HEAVYWEIGHT"
-msgstr "PESO SUPER-PESADO"
-
 msgid "SWEEPER"
 msgstr "RASPADOR"
 
@@ -2302,9 +2248,6 @@ msgstr "DEFESA POR CIMA"
 msgid "TOP OFF"
 msgstr "ATAQUE POR CIMA"
 
-msgid "TOTAL WITH ENTRY: %s"
-msgstr "TOTAL COM INSCRIÇÃO: %s"
-
 msgid "TOURNAMENT BRACKET · %s · %s"
 msgstr "CHAVE DO TORNEIO · %s · %s"
 
@@ -2373,9 +2316,6 @@ msgstr "Leve a luta ao solo: entre com L2 + RS ou puxe para a guarda com RS ↓ 
 
 msgid "Takedown -> Land on Top in Side Control"
 msgstr "Queda → caia por cima no controle lateral"
-
-msgid "Teaching classes waives the fee but locks one weekly block. IBJJF ranking points follow you through every team switch."
-msgstr "Dar aulas isenta a mensalidade, mas ocupa um bloco por semana. Os pontos do ranking IBJJF acompanham você em toda troca de equipe."
 
 msgid "That one is not the %s.   Use %s."
 msgstr "Essa finalização não é %s.   Use %s."
@@ -2464,9 +2404,6 @@ msgstr "VITÓRIA · "
 msgid "Valley Drop (Tani Otoshi) -> Side Control"
 msgstr "Tani otoshi → controle lateral"
 
-msgid "Verbal bond: leaving after 6+ months for a bigger team is natural. Leaving before 12 months, or twice in 24 months, tags you CREONTE."
-msgstr "Compromisso de palavra: sair depois de 6 meses ou mais para uma equipe maior é natural. Sair antes de 12 meses, ou duas vezes em 24 meses, rende o rótulo de CREONTE."
-
 msgid "WAS %s"
 msgstr "ERA %s"
 
@@ -2506,9 +2443,6 @@ msgstr "TREINO SEMANAL · "
 msgid "WEIGHT ▶"
 msgstr "PESO ▶"
 
-msgid "WELTERWEIGHT"
-msgstr "PESO MEIO-MÉDIO"
-
 msgid "WHAT WENT WELL (POSITIVE)"
 msgstr "O QUE DEU CERTO"
 
@@ -2541,9 +2475,6 @@ msgstr "VOCÊ: ARCO AZUL, ATACANDO\nRS  Empurre até o fim para alcançar o arco
 
 msgid "YOU: BLUE ARC, DEFENDING\nRS  Steer away from Red's arc. Full push runs, light push adjusts."
 msgstr "VOCÊ: ARCO AZUL, DEFENDENDO\nRS  Afaste-se do arco adversário. Empurre até o fim para fugir e de leve para ajustar."
-
-msgid "YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)"
-msgstr "VOCÊ: GERAL %d · %d HYPE  ·  LEALDADE: %d / 12 MESES  ·  TROCAS: %d (%d EM 24 MESES)"
 
 msgid "YOU: OVR %d · %s"
 msgstr "Você: geral %d · %s"
@@ -2815,14 +2746,8 @@ msgstr "✕ COMPRAR, EQUIPAR E EVOLUIR CARACTERÍSTICAS"
 msgid "✕ CHOOSE ACTIVITY"
 msgstr "✕ ESCOLHER ATIVIDADE"
 
-msgid "✕ CONFIRM ENTRY"
-msgstr "✕ CONFIRMAR INSCRIÇÃO"
-
 msgid "✕ CONFIRM SWITCH"
 msgstr "✕ CONFIRMAR TROCA"
-
-msgid "✕ CONFIRM TRAVEL"
-msgstr "✕ CONFIRMAR VIAGEM"
 
 msgid "✕ CONTINUE"
 msgstr "✕ CONTINUAR"
@@ -3159,9 +3084,6 @@ msgstr "Transmissão: %s · %s"
 
 msgid "REGISTERED"
 msgstr "INSCRIÇÃO CONFIRMADA"
-
-msgid "%s / 4 WEEKS · GYM FEE DISCOUNT PER WEEK TAUGHT · BLOCK 01 · %s"
-msgstr "%s / 4 SEMANAS · DESCONTO NA MENSALIDADE POR SEMANA DE AULA · BLOCO 01 · %s"
 
 msgid "THIS MONTH · %s FROM CLASSES · %s GYM FEE"
 msgstr "ESTE MÊS · %s EM AULAS · %s DE MENSALIDADE"
@@ -3627,12 +3549,6 @@ msgstr "%s, página %d de %d, %d adquiridos"
 msgid "✕  Start career at %s"
 msgstr "✕  Começar a carreira na %s"
 
-msgid "The academy that made you a black belt. No training bonus: teams differ by fee, prestige and who trains there."
-msgstr "A academia que fez de você um faixa-preta. Nenhuma dá bônus de treino: as equipes diferem em mensalidade, prestígio e em quem treina lá."
-
-msgid "Switching teams later needs overall and hype: each team lists its demand in the gym directory."
-msgstr "Trocar de equipe depois exige geral e hype: cada equipe mostra a exigência no diretório de academias."
-
 msgid "Technical Drill"
 msgstr "Drill técnico"
 
@@ -3713,21 +3629,6 @@ msgstr "CAMP JÁ REALIZADO"
 
 msgid "ADJUST CAMP · NEED %d ENERGY FOR EVENT"
 msgstr "AJUSTE O CAMP · O EVENTO PEDE %d DE ENERGIA"
-
-msgid "Near your gym · Sleep at home"
-msgstr "Perto da academia · dormir em casa"
-
-msgid "100% Initial Stamina Ceiling (Fully Rested)"
-msgstr "100% do teto de fôlego inicial (descansado)"
-
-msgid "Economy Travel + Shared Room"
-msgstr "Viagem econômica + quarto dividido"
-
-msgid "-15% Initial Stamina Ceiling on Fight Day"
-msgstr "-15% do teto de fôlego inicial no dia da luta"
-
-msgid "Direct Flight + Hotel Near Venue"
-msgstr "Voo direto + hotel perto do local"
 
 
 msgid "Your next official bout will appear here."
@@ -4133,9 +4034,6 @@ msgstr "PRÓXIMO ESPAÇO: %s"
 msgid "HEAVY CAMP"
 msgstr "CAMP PESADO"
 
-msgid "CAME BY BUS"
-msgstr "VEIO DE ÔNIBUS"
-
 msgid "RIVAL STAMINA %d%%"
 msgstr "FÔLEGO DO RIVAL %d%%"
 
@@ -4393,12 +4291,6 @@ msgstr "Ir para a arena"
 
 msgid "Run camp, then go to the arena"
 msgstr "Fazer o camp e depois ir para a arena"
-
-msgid "ENTER THE ABSOLUTE TOO · +%s · %s"
-msgstr "ENTRAR TAMBÉM NO ABSOLUTO · +%s · %s"
-
-msgid "ENTER THE ABSOLUTE TOO · FREE · %s"
-msgstr "ENTRAR TAMBÉM NO ABSOLUTO · GRÁTIS · %s"
 
 msgid "YES"
 msgstr "SIM"
@@ -5041,3 +4933,324 @@ msgstr "As propostas chegam à caixa de entrada do Escritório, no máximo uma a
 
 msgid "Regional sponsors cut their offers by 25%."
 msgstr "Patrocinadores regionais cortam as propostas em 25%."
+
+msgid "EVENT REGISTRATION"
+msgstr "INSCRIÇÃO NO EVENTO"
+
+msgid "CONFIRM ENTRY: %s"
+msgstr "CONFIRMAR INSCRIÇÃO: %s"
+
+msgid "ROOSTER"
+msgstr "GALO"
+
+msgid "SWITCH TEAM"
+msgstr "TROCAR DE EQUIPE"
+
+msgid "YOU: OVR %d · %d HYPE"
+msgstr "VOCÊ: GERAL %d · %d DE HYPE"
+
+msgid "CLASSES TAKE BLOCK 01 OF EVERY WEEK · %s"
+msgstr "AS AULAS OCUPAM O BLOCO 01 DE CADA SEMANA · %s"
+
+msgid "Every team charges a monthly fee. You can switch later."
+msgstr "Toda equipe cobra uma mensalidade. Dá para trocar depois."
+
+msgid "ABSOLUTE TOO (%s): %s"
+msgstr "TAMBÉM NO ABSOLUTO (%s): %s"
+
+msgid "OVR %d"
+msgstr "GERAL %d"
+
+msgid "SHAVED HEAD"
+msgstr "CABEÇA RASPADA"
+
+msgid "BUZZ CUT"
+msgstr "MÁQUINA BAIXA"
+
+msgid "TEXTURED CROP"
+msgstr "CROP TEXTURIZADO"
+
+msgid "SIDE PART"
+msgstr "RISCA LATERAL"
+
+msgid "BRUSHED UP"
+msgstr "PARA CIMA"
+
+msgid "AFRO"
+msgstr "AFRO"
+
+msgid "CHIN LENGTH"
+msgstr "ATÉ O QUEIXO"
+
+msgid "LOW BUN"
+msgstr "COQUE BAIXO"
+
+msgid "CORNROWS"
+msgstr "TRANÇA NAGÔ"
+
+msgid "LONG HAIR"
+msgstr "LONGO"
+
+msgid "PONYTAIL"
+msgstr "RABO DE CAVALO"
+
+msgid "SLICK BACK"
+msgstr "PARA TRÁS"
+
+msgid "CURLY TOP"
+msgstr "CACHOS NO TOPO"
+
+msgid "TOP KNOT"
+msgstr "COQUE ALTO"
+
+msgid "MOHAWK"
+msgstr "MOICANO"
+
+msgid "HIGH FADE"
+msgstr "HIGH FADE"
+
+msgid "FLAT TOP"
+msgstr "TOPO RETO"
+
+msgid "POMPADOUR"
+msgstr "POMPADOUR"
+
+msgid "UNDERCUT"
+msgstr "UNDERCUT"
+
+msgid "MULLET"
+msgstr "MULLET"
+
+msgid "STRAIGHT FRINGE"
+msgstr "FRANJA RETA"
+
+msgid "TWISTS"
+msgstr "TWISTS"
+
+msgid "LOOSE CURLS"
+msgstr "CACHOS SOLTOS"
+
+msgid "BIG AFRO"
+msgstr "AFRO GRANDE"
+
+msgid "DREADLOCKS"
+msgstr "DREADS"
+
+msgid "BOX BRAIDS"
+msgstr "BOX BRAIDS"
+
+msgid "LONG SWEPT BACK"
+msgstr "LONGO PARA TRÁS"
+
+msgid "RECEDING"
+msgstr "ENTRADAS"
+
+msgid "BALD CROWN"
+msgstr "CALVO NO TOPO"
+
+msgid "MID FADE"
+msgstr "MID FADE"
+
+msgid "LOW FADE"
+msgstr "LOW FADE"
+
+msgid "COMBED RIGHT"
+msgstr "PARA A DIREITA"
+
+msgid "COMBED LEFT"
+msgstr "PARA A ESQUERDA"
+
+msgid "FRENCH CROP"
+msgstr "FRENCH CROP"
+
+msgid "QUIFF"
+msgstr "TOPETE"
+
+msgid "BURST FADE"
+msgstr "BURST FADE"
+
+msgid "CURTAINS"
+msgstr "CORTINA"
+
+msgid "BUZZ FADE"
+msgstr "MÁQUINA COM FADE"
+
+msgid "CURLY FRINGE"
+msgstr "FRANJA CACHEADA"
+
+msgid "TEXTURED FRINGE"
+msgstr "FRANJA TEXTURIZADA"
+
+msgid "ITALIAN BEARD"
+msgstr "BARBA ITALIANA"
+
+msgid "SHORT ITALIAN"
+msgstr "ITALIANA CURTA"
+
+msgid "FADED BEARD"
+msgstr "BARBA COM FADE"
+
+msgid "SHORT CUTS"
+msgstr "CURTOS"
+
+msgid "FADES"
+msgstr "DEGRADÊS"
+
+msgid "MEDIUM CUTS"
+msgstr "MÉDIOS"
+
+msgid "LONG CUTS"
+msgstr "LONGOS"
+
+msgid "TIED HAIR"
+msgstr "PRESOS"
+
+msgid "CURLS AND AFROS"
+msgstr "CACHOS E AFROS"
+
+msgid "BRAIDS"
+msgstr "TRANÇAS"
+
+msgid "BLUNT CROP"
+msgstr "CROP RETO"
+
+msgid "MESSY SHORT"
+msgstr "DESPENTEADO"
+
+msgid "SHORT WAVES"
+msgstr "ONDAS CURTAS"
+
+msgid "MESSY QUIFF"
+msgstr "TOPETE DESPOJADO"
+
+msgid "TAPER FADE"
+msgstr "TAPER FADE"
+
+msgid "HIGH TOP"
+msgstr "HIGH TOP"
+
+msgid "CURLY BURST FADE"
+msgstr "BURST CACHEADO"
+
+msgid "SPONGE CURLS"
+msgstr "CACHOS DE ESPONJA"
+
+msgid "TALL CURLS FADE"
+msgstr "CACHOS ALTOS"
+
+msgid "LONG TOP FADE"
+msgstr "TOPO LONGO"
+
+msgid "SPIKY FADE"
+msgstr "ARREPIADO"
+
+msgid "CURLY FAUXHAWK"
+msgstr "FALSO MOICANO"
+
+msgid "SWEPT FRINGE"
+msgstr "FRANJA DE LADO"
+
+msgid "WAVY FRINGE"
+msgstr "FRANJA ONDULADA"
+
+msgid "MEDIUM WAVES"
+msgstr "ONDAS MÉDIAS"
+
+msgid "THICK WAVES"
+msgstr "ONDAS CHEIAS"
+
+msgid "SHAG"
+msgstr "REPICADO"
+
+msgid "LONG WAVES"
+msgstr "LONGO ONDULADO"
+
+msgid "MESSY BUN"
+msgstr "COQUE DESPOJADO"
+
+msgid "HALF UP"
+msgstr "MEIO PRESO"
+
+msgid "SHORT AFRO"
+msgstr "AFRO CURTO"
+
+msgid "TALL AFRO"
+msgstr "AFRO ALTO"
+
+msgid "FREEFORM AFRO"
+msgstr "AFRO SOLTO"
+
+msgid "WILD AFRO"
+msgstr "AFRO ARREPIADO"
+
+msgid "BLOWN OUT AFRO"
+msgstr "AFRO ESCOVADO"
+
+msgid "LONG AFRO"
+msgstr "AFRO LONGO"
+
+msgid "THICK CORNROWS"
+msgstr "NAGÔ GROSSO"
+
+msgid "CURVED CORNROWS"
+msgstr "NAGÔ CURVO"
+
+msgid "ZIGZAG CORNROWS"
+msgstr "NAGÔ ZIGUE-ZAGUE"
+
+msgid "FISHBONE CORNROWS"
+msgstr "ESPINHA DE PEIXE"
+
+msgid "LONG CORNROWS"
+msgstr "NAGÔ LONGO"
+
+msgid "BRAIDS TIED BACK"
+msgstr "TRANÇAS PRESAS"
+
+msgid "VIKING BRAIDS"
+msgstr "TRANÇAS VIKING"
+
+msgid "SHORT DREADS"
+msgstr "DREADS CURTOS"
+
+msgid "PARTED DREADS"
+msgstr "DREADS REPARTIDOS"
+
+msgid "MESSY DREADS"
+msgstr "DREADS DESPOJADOS"
+
+msgid "MEDIUM DREADS"
+msgstr "DREADS MÉDIOS"
+
+msgid "SHAGGY DREADS"
+msgstr "DREADS CHEIOS"
+
+msgid "LONG DREADS"
+msgstr "DREADS LONGOS"
+
+msgid "DREAD FRINGE"
+msgstr "FRANJA DE DREADS"
+
+msgid "UNDERCUT DREADS"
+msgstr "DREADS UNDERCUT"
+
+msgid "PINEAPPLE DREADS"
+msgstr "DREADS ABACAXI"
+
+msgid "HALF UP DREADS"
+msgstr "MEIO PRESOS"
+
+msgid "DREADS TIED BACK"
+msgstr "DREADS PRESOS"
+
+msgid "DREAD PONYTAIL"
+msgstr "RABO DE DREADS"
+
+msgid "HIGH DREAD TAIL"
+msgstr "RABO ALTO"
+
+msgid "DREAD MULLET"
+msgstr "MULLET DE DREADS"
+
+msgid "WATERFALL DREADS"
+msgstr "DREADS EM CASCATA"

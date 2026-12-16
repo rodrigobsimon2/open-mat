@@ -109,15 +109,14 @@ func _test_manifest() -> void:
 
 
 func _test_head_size() -> void:
-	## Operator 15/12/2026: "a cabeça escaneada está muito pequena em relação ao corpo".
-	var old: Dictionary = _manifest()
-	for slider: String in FaceManifest.SIZE_SLIDERS:
-		old["weights"][slider] = -0.9
-	var worn: Dictionary = FaceManifest.weights_of(old)
-	_expect(worn["head_width"] == 0.0 and worn["head_height"] == 0.0 and worn["nose_width"] == 0.5, "a scan of the first fit keeps its features on a head of the usual size")
-	_expect(old["weights"]["head_width"] == -0.9, "the stored scan stays as it came")
-	old["fit"] = FaceManifest.SIZED_FIT
-	_expect(_check(old).is_empty() and FaceManifest.weights_of(old)["head_width"] == -0.9, "the newer fit's own size is worn")
+	## Operator 15/12/2026: "o rosto escaneado ainda é desproporcional em relação ao corpo, é menor".
+	for small: Array in [[-0.9, -0.9, -0.9], [-0.35, -0.27, 0.0]]:
+		var scan: Dictionary = _manifest()
+		scan["weights"].merge({"head_width": small[0], "head_height": small[1], "head_depth": small[2]}, true)
+		var worn: Dictionary = FaceManifest.weights_of(scan)
+		_expect(is_zero_approx(worn["head_width"] + worn["head_height"]) and worn["head_depth"] == 0.0, "a scan is worn on a head of the usual size")
+		_expect(is_equal_approx(worn["head_width"] - worn["head_height"], small[0] - small[1]), "it keeps how wide the head is for its height")
+		_expect(worn["nose_width"] == 0.5 and scan["weights"]["head_width"] == small[0], "the features and the stored scan stay as they came")
 
 
 func _residual(surface: int, vertex: int, move: Vector3) -> PackedByteArray:

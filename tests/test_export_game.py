@@ -180,6 +180,24 @@ class ExportGameTest(unittest.TestCase):
         self.assertIn("CareerIcons", result.stderr)
         self.assertIn("reported errors", result.stderr)
 
+    def raw_files(self, missing):
+        """check_raw_files with a Godot that lists two files and finds all but `missing`."""
+        (self.root / "build").mkdir()
+        self.command("fake_godot", 'case "$*" in *--list*) printf "Godot Engine\\nraw res://a.svg\\nraw res://b.mp3\\n"; exit 0;; esac\n'
+                     + (f'echo "{missing} is not in the pack"; exit 1' if missing else 'test -s "$7"'))
+        return self.run_sh(f'check_raw_files "{self.bin}/fake_godot" "$1" "$1/build/OpenMat.pck"')
+
+    def test_icons_and_songs_are_looked_for_in_the_pack(self):
+        result = self.raw_files("")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 raw files are in the pack", result.stdout)
+        self.assertEqual((self.root / "raw_files.txt").read_text(), "res://a.svg\nres://b.mp3\n")
+
+    def test_a_pack_without_the_songs_is_refused(self):
+        result = self.raw_files("res://b.mp3")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("res://b.mp3 is not in the pack", result.stderr)
+
     def test_small_tmp_is_refused_before_exporting(self):
         result = self.run_sh('check_temp_space "$1/bin/godot"', "TEMP_NEEDED_KB=999999999999\n")
         self.assertNotEqual(result.returncode, 0)
@@ -242,7 +260,6 @@ class ExportGameTest(unittest.TestCase):
         for name, preset in names.items():
             self.assertIn(f'"{name}"', SCRIPT.read_text())
             self.assertIn("account_server.cfg", preset["include_filter"])
-            self.assertIn("*.svg", preset["include_filter"])
         self.assertEqual(presets["preset.0.options"]["binary_format/architecture"], '"universal"')
         self.assertEqual(presets["preset.1.options"]["binary_format/embed_pck"], "false")
 

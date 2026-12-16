@@ -1,12 +1,12 @@
 class_name CareerModal
 extends Control
-## Centred modal over a dimmed hub (travel, gym directory, all ratings,
+## Centred modal over a dimmed hub (event entry, gym directory, all ratings,
 ## Creonte warning, invite decision, month-end report), in the career UI v2
 ## look: a square graphite panel with a cyan top line, the title in Barlow
-## Condensed, and an optional photo strip on top (modal-airport for travel,
+## Condensed, and an optional photo strip on top (modal-airport for the entry,
 ## modal-phone for invites and the month report). The hub disables focus
 ## behind it; ○ closes it (closable) and □ calls secondary().
-## Example: hub.open_modal(CareerTravelModal.create(hub, event))
+## Example: hub.open_modal(CareerEntryModal.create(hub, event))
 
 signal closed
 

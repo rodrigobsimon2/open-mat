@@ -184,7 +184,7 @@ func _career_modals(hub: CareerHub) -> void:
 	var session: CareerSession = hub.session
 	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(session.state.year, session.state.month)[0]
 	hub.switch_tab(CareerHeader.TABS.find("CALENDAR"))
-	await _modal(hub, CareerTravelModal.create(hub, event), "career-travel")
+	await _modal(hub, CareerEntryModal.create(hub, event), "career-entry")
 	hub.switch_tab(CareerHeader.TABS.find("TRAINING"))
 	await _modal(hub, CareerActivityModal.create(hub, 0), "career-activity")
 	await _modal(hub, CareerFreeBlocksModal.create(hub), "career-free-blocks")
@@ -269,7 +269,7 @@ func _career_fight(hub: CareerHub) -> void:
 	var session: CareerSession = hub.session
 	session.state.week = 1
 	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(session.state.year, session.state.month)[0]
-	session.state.registrations[event.id] = "pro"
+	session.state.registrations[event.id] = CareerSession.ENTERED
 	session.run_camp()
 	hub.open_fight_day(false)
 	await _save(hub, "career-bracket")

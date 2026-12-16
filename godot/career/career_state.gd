@@ -80,7 +80,7 @@ var instructionals_owned: Array[Dictionary] = []
 var bookings: Dictionary = {}
 ## This week's camp blocks (action ids, "" = free).
 var slots: PackedStringArray = empty_slots()
-## Registered events: {"event_id": travel ("budget"/"pro"/"local")}.
+## Registered events: {"event_id": CareerSession.ENTERED}.
 var registrations: Dictionary = {}
 ## Events whose Absolute the athlete entered (ids of the division event, CareerSession).
 var absolute_entries: PackedStringArray = PackedStringArray()

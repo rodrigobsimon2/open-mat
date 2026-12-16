@@ -119,7 +119,7 @@ static func _resource(parent: Control, text: String, color: Color = UiTokens.INK
 
 
 static func _ghost(parent: Control) -> Label:
-	## What the focused option would change (travel choice), shown in red/green.
+	## What the focused option would change (event entry), shown in red/green.
 	var label: Label = CareerFifa.title("", 18, CareerFifa.CRIMSON, 700)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.size_flags_vertical = Control.SIZE_FILL
@@ -202,7 +202,7 @@ static func _thousands(value: int) -> String:
 
 
 func preview(delta: CareerWeek.Delta) -> void:
-	## Ghost values of a focused option (CareerTravelModal), cleared by clear_preview().
+	## Ghost values of a focused option (CareerEntryModal), cleared by clear_preview().
 	cash_ghost.text = CareerStyle.signed(delta.cash) if delta.cash != 0 else ""
 	energy_ghost.text = CareerStyle.signed(delta.energy) if delta.energy != 0 else ""
 

@@ -36,7 +36,7 @@ Windows, com DualSense.
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
   atributos, divisão, OVERALL, cartel e SP só existem na carreira.
 - **Carreira:** calendário cheio (3–4 eventos/mês); competir custa (taxa,
-  viagem, energia, fadiga); o custo aparece antes de confirmar; numa semana de
+  energia, fadiga); o custo aparece antes de confirmar; numa semana de
   evento o camp vem antes do fight day. Nada de luta grátis ou sem desgaste.
 - **Traits:** nenhum na montagem; nível I comprado com SP; II e III sobem só
   fazendo a ação em luta oficial; 3 níveis; no máximo 5 equipados; requisito de
@@ -215,16 +215,22 @@ workflow (`OPEN_MAT_BUILD`). Os dois entram no `Info.plist`, nas propriedades do
 `.exe` e no título da release. O menu principal mostra a versão acima dos
 comandos (`TitlePresentation.version_text`). Uma tag cria uma release permanente
 e precisa ser `v` mais o `config/version`, senão o workflow para. Os presets ficam em
-`godot/export_presets.cfg`. O `include_filter` leva o `account_server.cfg` e os
-`*.svg` lidos como bytes (`CareerIcons`, `IbjjfMatPrint`). O export do macOS
+`godot/export_presets.cfg`. O `include_filter` leva o `account_server.cfg`. O que o jogo lê como
+bytes (os `*.svg` de `CareerIcons` e `IbjjfMatPrint`, a trilha sonora) entra pelo addon
+`raw_files` (`RawFiles.FOLDERS`), porque o export do Godot guarda só a textura
+importada de um SVG e pula pasta com `.gdignore`, mesmo citados no filtro. Até a 0.4.0
+eles ficavam de fora sem aviso, e os ícones de trait e a música faltavam no jogo
+baixado. O script agora abre cada um desses arquivos no `.pck` pronto
+(`check_raw_files`) e falha se faltar algum. O export do macOS
 exige `import_etc2_astc`. O script liga essa opção só na cópia do build, porque o
 editor ignora o `override.cfg`, e isso não custa importação: o projeto não tem
 textura com compressão de VRAM. O editor empacota em `/tmp`, caminho fixo no
 Godot (ignora `TMPDIR`), e precisa de ~2 GB livres ali. Se o `/tmp` for um tmpfs
 pequeno, o script recusa com a conta. Nesse caso, use um editor autocontido
 (arquivo `._sc_` ao lado do binário, `GODOT=<editor>`), que empacota em
-`editor_data/temp`. A trilha sonora não vai no executável, porque
-fica fora do git. O processador do Face Scan (`worker.py`) também não vai, porque
+`editor_data/temp`. A trilha sonora está no git e vai no
+executável (operador, 15/12/2026: "isso é uma decisão minha e eu estou disposto a
+correr os riscos"; são gravações comerciais, sem licença). O processador do Face Scan (`worker.py`) também não vai, porque
 exige a chave secreta do Supabase: ele roda no Railway (ver **Face Scan**).
 Baixado pelo navegador, o app do Mac é barrado na primeira abertura
 (Ajustes → Privacidade e Segurança → Abrir Mesmo Assim). Baixado pelo `gh`, abre
@@ -620,6 +626,18 @@ POST-FIGHT → HUB`.
   segura a semana); cinco blocos de camp (seg–ter, qua, qui, sex, sáb–dom),
   com a competição registrada em uma entrada própria. Eventos no
   `CareerCalendar`; chaves de 8 ou 16.
+- **Menos escolhas** (operador, 15/12/2026: "remova do jogo o custo da viagem e
+  escolher entre viagem normal e de luxo [...] deixe somente o custo do evento,
+  remova também o local geografico da academia", "temos que simplificar escolhas").
+  Competir custa só a inscrição, e `CareerEntryModal` mostra o evento, o desgaste, o
+  Absolute (sim ou não) e o botão com o preço. Um save antigo recebe de volta a
+  viagem que já tinha pago (`CareerSession.refund_old_travel`). A academia é nome,
+  logo e mensalidade, sem cidade nem lista de benefícios.
+- **Categorias de peso** (operador, 15/12/2026, tabela masculina adulta da IBJJF):
+  de GALO (127,0 lb) a PESADÍSSIMO (acima de 222,0 lb), numa tabela só
+  (`CafProfile.WEIGHT_CLASSES`) para montagem, calendário, ranking e luta. O peso
+  mínimo do lutador desceu de 135 para 115 lb, senão ninguém chegava ao GALO. O ADCC
+  segue com as categorias dele (`AdccScoring.division`).
 - **Semana estratégica** (`CareerCondition`, operador, 10/12/2026). A fadiga
   acompanha o atleta: acima de 40, cada ponto tira 1 de energia da semana
   seguinte, e no fim da semana saem 6 mais 1 a cada 10 de energia que
@@ -954,9 +972,16 @@ POST-FIGHT → HUB`.
   desenha menos fios, pelo LOD da malha e pelo shader, nunca mais finos que 0,6
   pixel, e suaviza a sombra e o brilho de cada um (senão a barba preta parecia
   grisalha). No Forward+ o `PROJECTION_MATRIX[1][1]` é negativo, e no OpenGL não:
-  confira fio e fita nos dois. São 28 cortes e 13 barbas (operador,
-  15/12/2026: "precisamos também de mais estilos de cabelos e barbas"). O save guarda
-  o número, então corte e barba novos entram no fim das listas. Lado raspado não se
+  confira fio e fita nos dois. São 88 cortes (contando o raspado) e 16 barbas, todos
+  com nome no editor. Os cortes ficam em `Haircuts.GROUPS`, separados por tipo (curtos,
+  degradês, médios, longos, presos, cachos e afros, tranças, dreads): ◀ ▶ troca o corte,
+  L1/R1 pulam para outro tipo, e o título mostra o tipo. Os cortes de barbearia (mid e low fade,
+  penteado para cada lado, burst fade, cortina) ficam em `tools/strands/fashion.py`:
+  a pele escurece antes de os fios começarem, e é isso que se vê como degradê. A barba
+  italiana tem laterais aparadas e volume no queixo. O save guarda
+  o nome do corte (`haircut`), e a lista pode mudar de ordem; os saves até a 0.4.0
+  guardavam o número, e `Haircuts.NUMBERED` diz o que cada um era. A barba ainda é um
+  número: barba nova entra no fim da lista. Lado raspado não se
   junta em mechas (`Comb.gather` como campo), senão vira estrelinhas. As barbas vêm
   da biblioteca do editor de cabelo do MPFB (CC0, baixada por `setup_mpfb.sh`);
   os cortes são gerados por `tools/strands/`, porque os curtos da biblioteca têm
@@ -970,6 +995,21 @@ POST-FIGHT → HUB`.
   com a base errada ficavam até 4 cm fora da pele. Conferido por captura offscreen
   (OpenGL e Vulkan por software) e por `run_human_tests.gd`; custo de GPU não
   medido.
+- **Cortes do pacote do QuadDubs** (operador, 15/12/2026: "eu quero mais hair styles,
+  peguei um pack com 60 do 2k", "se ficar bom pode substituir todos os nossos hairs por
+  esses"). 60 dos 64 cortes do "CAP Hairstyle Overhaul" (mod de NBA 2K25; os outros 4 têm
+  buracos na malha ou vieram sem textura) entraram convertidos para fios, com a mesma
+  cor, sombra e pele dos demais. 12 ficaram no lugar de um nosso, com o mesmo nome no
+  jogo; ficaram os nossos que o pacote não tem. O pacote não entra no git:
+  `analysis/cache/strands/raw/pack` aponta para a pasta `pcreate` dele. `iff.py` lê os
+  arquivos, `fitted.py` encaixa a cabeça do pacote na nossa (couro cabeludo a ±1 mm),
+  `cards.py` segue cada fio desenhado na textura e o leva para 3D, `ropes.py` acha o eixo
+  e a grossura de cada trança ou dread e enrola ou trança os fios em volta, e a tabela
+  `PACK` de `pack.py` diz qual corte virou qual. O degradê é pintado por nós na pele, a
+  partir da borda do cabelo. Precisa de `scipy` no `.venv-face`. Cada ponto do fio é
+  guardado em 16 bits dentro de `HumanStrands.BOUNDS` (um centésimo de milímetro), o que
+  baixou os cortes antigos de 85 para 55 MB. Os testes usam malhas inventadas
+  (`tests/test_strands_pack.py`, só no `.venv-face`).
 - **O rosto 13 saiu** (operador, 15/12/2026: "minha face está no jogo aquela
   antiga, no rosto 13 pode remove-la também"). O scan do Scaniverse, a pele, o
   morph e as ferramentas dele foram apagados (continuam no histórico do git). São
@@ -1437,10 +1477,13 @@ serviço, faça o commit e o push dentro da pasta dele.
   nítida. Agora a lente é resolvida junto com o rosto (`fit.through_the_lens`,
   de 0,6 a 2,4) e toda captura é medida como se os olhos ficassem a 130 px
   (`fit.SPAN`). Em 4 rostos sintéticos fotografados a 42 cm, a escala que faltava
-  caiu de 8–9% para 0–4%. O `face.json` novo traz `fit: 2`; nos antigos o jogo zera
-  os sliders de tamanho (`FaceManifest.SIZED_FIT`), o que deixou o scan dele a
-  1,3% do tamanho certo sem escanear de novo. Um scan novo dele ainda não passou
-  pelo ajuste novo.
+  caiu de 8–9% para 0–4%. Um scan novo dele, já com esse ajuste, ainda saiu 5% menor
+  ("o rosto escaneado ainda é desproporcional em relação ao corpo, é menor"): foto não
+  diz o tamanho de uma cabeça, e o que o ajuste não explica vai para os sliders de
+  tamanho. O jogo agora usa de todo scan só a proporção entre largura e altura, na
+  cabeça de tamanho normal (`FaceManifest.weights_of`). Contra o scan métrico dele, o
+  erro foi de 2,9 para 1,9 mm e a escala que faltava de 3,7% para 0,8%. Vale para scans
+  já feitos. Quem quiser outro tamanho usa os sliders de cabeça do editor.
 - **Olhos** (operador, 15/12/2026: "meus olhos saíram meio que carne viva").
   A prévia do scan não tinha os globos, e aparecia o forro vermelho da órbita:
   `FaceMesh.eyes()` exporta os olhos junto da malha (fora do `version()`), e

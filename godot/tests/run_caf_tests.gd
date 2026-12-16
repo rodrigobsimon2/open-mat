@@ -3,6 +3,8 @@ extends SceneTree
 
 var _passed: int = 0
 var _failed: int = 0
+## Longer than this, the name pushes "31 / 89" out of the editor row (seen 15/12/2026).
+const NAME_FITS: int = 18
 
 
 func _init() -> void:
@@ -81,7 +83,7 @@ func _test_profile() -> void:
 	profile.country = "zz"
 	profile.clamp_values()
 	_expect(profile.first_name.length() == 25, "25-char name like the original record")
-	_expect(profile.height_cm == 228 and profile.weight_lbs == 135, "original height/weight ranges")
+	_expect(profile.height_cm == 228 and profile.weight_lbs == CafProfile.WEIGHT_MIN_LBS, "height and weight stay in range")
 	_expect(profile.country == "br", "unknown country falls back")
 	var body: CafProfile = CafProfile.new()
 	_expect(is_equal_approx(body.physique_x(), 50.0) and body.physique_y() == 50.0, "155 lb / 185 cm is the grid centre")
@@ -94,7 +96,11 @@ func _test_profile() -> void:
 	_expect(body.body_point() == Vector2(1.0, 0.0), "heaviest and shortest = bottom-right of the pad")
 	_expect(not body.change_body(1, -1), "no change past the corner")
 	profile.weight_lbs = 170
-	_expect(profile.weight_class().begins_with("Welterweight"), "170 lbs is welterweight")
+	_expect(profile.division_name() == "MIDDLE", "170 lbs is middle")
+	# Operator 15/12/2026: the IBJJF's adult male table. The limit itself is inside.
+	for row: Array in [[127, "ROOSTER"], [128, "LIGHT FEATHER"], [141, "LIGHT FEATHER"], [142, "FEATHER"], [154, "FEATHER"], [155, "LIGHT"], [168, "LIGHT"], [169, "MIDDLE"], [181, "MIDDLE"], [182, "MEDIUM HEAVY"], [195, "MEDIUM HEAVY"], [208, "HEAVY"], [222, "SUPER HEAVY"], [223, "ULTRA HEAVY"]]:
+		body.weight_lbs = row[0]
+		_expect(body.division_name() == row[1], "%d lbs is %s, not %s" % [row[0], row[1], body.division_name()])
 	# Standard presets and the existing HUE / SATURATION / BRIGHTNESS controls.
 	var fresh: CafProfile = CafProfile.new()
 	_expect(fresh.gear_color("rashguard").is_equal_approx(CafStandardUniform.DARK), "standard rash guard is black")
@@ -271,18 +277,18 @@ func _test_screen() -> void:
 	screen.profile.trunks_kit = ""
 	_wear_in_preview(screen)
 	screen.back()
-	# HAIR STYLE: the base human's haircuts (HumanLooks.HAIR_STYLES).
-	_expect(HumanLooks.HAIR_STYLES.size() >= 10, "the haircuts are listed (%d)" % HumanLooks.HAIR_STYLES.size())
+	# HAIR STYLE: the base human's haircuts (Haircuts).
+	_expect(Haircuts.ids().size() >= 80, "the haircuts are listed (%d)" % Haircuts.ids().size())
 	screen.profile.face = 0
 	screen.open_category(CafEditRows.CATEGORIES.find("HAIR"))
 	_expect(screen.selected_row() == "hair_style", "HAIR opens on HAIR STYLE")
 	screen.profile.hair_style = 0
 	screen.change_row(1)
 	screen.change_row(1)
-	_expect(screen.profile.hair_style == 2 and CafEditRows.value(screen.profile, "hair_style") == "" and CafEditRows.position(screen.profile, "hair_style").begins_with("3 / "), "▶ picks the next haircut, numbered like the face")
+	_expect(screen.profile.hair_style == 2 and CafEditRows.value(screen.profile, "hair_style") == "BUZZ CUT" and CafEditRows.position(screen.profile, "hair_style").begins_with("3 / "), "▶ picks the next haircut, with its name and its place in the list")
 	screen._process(0.016)
-	_expect(HumanAssembler.look_of(screen.preview_rig).hair == HumanLooks.HAIR_STYLES[1], "the chosen haircut replaces the face's own")
-	_expect(CafProfile.from_dict({"hair_style": 99}).hair_style == HumanLooks.HAIR_STYLES.size(), "a style an older save had past the list falls on the last")
+	_expect(HumanAssembler.look_of(screen.preview_rig).hair == Haircuts.ids()[1], "the chosen haircut replaces the face's own")
+	_test_hair_groups(screen)
 	screen.profile.hair_style = 0
 	screen.back()
 	_expect("FIGHTER ABILITIES" not in CafEditRows.CATEGORIES, "SP purchases belong in career training")
@@ -324,6 +330,31 @@ func _test_screen() -> void:
 	var saved: CafProfile = CafProfile.load_saved()
 	_expect(saved != null and saved.display_name() == "Test Fighter", "✕ saves the fighter")
 	_expect(saved != null and saved.archetype_id == prior_style, "cosmetic edits preserve career style")
+
+
+func _test_hair_groups(screen: CreateAFighter) -> void:
+	## Operator 15/12/2026: "eu quero mais hair styles". L1 / R1 jump from type to type, and a
+	## save names its cut, so a longer list never changes anybody's hair.
+	screen.profile.hair_style = 0
+	var seen: PackedStringArray = []
+	for group: Array in Haircuts.GROUPS:
+		screen.jump_group(1)
+		seen.append(str(Haircuts.group_of(screen.profile.hair_style)[0]))
+		_expect(Haircuts.ids()[screen.profile.hair_style - 1] == (group[1] as Dictionary).keys()[0], "R1 opens %s on its first cut" % group[0])
+	screen.jump_group(1)
+	_expect(screen.profile.hair_style == 1 and seen.size() == Haircuts.GROUPS.size(), "R1 goes round the types (%s)" % ", ".join(seen))
+	screen.jump_group(-1)
+	_expect(str(Haircuts.group_of(screen.profile.hair_style)[0]) == "DREADLOCKS", "L1 goes back")
+	_expect(CafEditRows.position(screen.profile, "hair_style").ends_with(" / %d" % (Haircuts.ids().size() + 1)), "the row says which of how many")
+	for id: String in Haircuts.ids():
+		var profile: CafProfile = CafProfile.new()
+		profile.hair_style = Haircuts.number_of(id)
+		_expect(CafProfile.from_dict(profile.to_dict()).hair_style == profile.hair_style, "%s survives a save" % id)
+	_expect(CafProfile.from_dict(CafProfile.new().to_dict()).hair_style == 0, "the preset's own cut does too")
+	for old: int in range(1, Haircuts.NUMBERED.size() + 1):
+		var style: int = CafProfile.from_dict({"hair_style": old}).hair_style
+		_expect(style > 0 and Haircuts.ids()[style - 1] == Haircuts.NUMBERED[old - 1], "a save of version 0.4.0 keeps cut %d (%s)" % [old, Haircuts.NUMBERED[old - 1]])
+	_expect(CafProfile.from_dict({"hair_style": 99}).hair_style == 0 and CafProfile.from_dict({"haircut": "gone"}).hair_style == 0, "a cut nobody knows is the preset's own")
 
 
 func _test_title_menu() -> void:
@@ -504,16 +535,16 @@ func _test_purchase_at_cap() -> void:
 func _test_career_body_ratings() -> void:
 	var profile: CafProfile = CafProfile.new()
 	profile.change_body(1000, 16)
-	_expect(profile.weight_lbs == 300 and profile.height_cm == 201 and profile.ibjjf_weight_class() == "ULTRA HEAVY", "division ends at the heavy limit")
+	_expect(profile.weight_lbs == 300 and profile.height_cm == 201 and profile.division_name() == "ULTRA HEAVY", "division ends at the heavy limit")
 	var legacy: Dictionary = profile.ratings()
 	profile.career_build = true
 	_expect(profile.ratings()["strength"] == legacy["strength"] + 5, "career weight changes playable strength")
 	_expect(profile.build_attributes().cardio == legacy["cardio"] - 5, "career weight trades cardio for strength")
 	_expect(profile.ratings()["takedown_defense"] == legacy["takedown_defense"] - 2, "height trades takedown defense for guard offense")
 	profile.change_body(-1000, 0)
-	_expect(profile.weight_lbs == 135 and profile.weight_class_index() == 0, "the division follows the weight down to the lightest")
-	profile.change_body(35, 0)
-	_expect(profile.weight_class().begins_with("Welterweight"), "170 lb on the pad is welterweight")
+	_expect(profile.weight_lbs == CafProfile.WEIGHT_MIN_LBS and profile.division_name() == "ROOSTER", "the division follows the weight down to the lightest")
+	profile.change_body(170 - CafProfile.WEIGHT_MIN_LBS, 0)
+	_expect(profile.division_name() == "MIDDLE", "170 lb on the pad is middle")
 	profile.skill_points = 9
 	profile.upgrades["strength"] = 4
 	profile.wins = 3
@@ -579,12 +610,23 @@ func _test_facial_hair() -> void:
 	for style: String in Array(HumanLooks.BEARDS).filter(func(b: String) -> bool: return not b.is_empty()):
 		_expect(HumanStrands.named("beard_" + style) != null, "the %s beard has its strands" % style)
 	_expect(CafEditRows.BEARD_NAMES.size() == HumanLooks.BEARDS.size() + 1, "every beard has a name in the editor")
+	var named: Dictionary[String, bool] = {}
+	for style: int in range(1, Haircuts.ids().size() + 1):
+		named[Haircuts.name_of(style)] = true
+	var portuguese: Translation = TranslationServer.get_translation_object("pt_BR")
+	for cut: String in named:
+		var local: String = portuguese.get_message(cut)
+		_expect(not local.is_empty() and maxi(local.length(), cut.length()) <= NAME_FITS, "%s / %s is translated and leaves room for its number" % [cut, local])
+	_expect(named.size() == Haircuts.ids().size(), "every cut has a name of its own in the editor (%d of %d)" % [named.size(), Haircuts.ids().size()])
+	for pair: Array in [["midfade01", "MID FADE"], ["sideright01", "COMBED RIGHT"], ["sideleft01", "COMBED LEFT"], ["bald01", "BALD CROWN"], ["long02", "LONG SWEPT BACK"]]:
+		_expect(Haircuts.name_of(Haircuts.number_of(pair[0])) == pair[1], "%s is called %s" % pair)
 	var cuts: Dictionary[int, bool] = {}
-	for number: int in 400:
+	for number: int in 1500:
 		var cut: int = int(RivalBody.of("Rival %d" % number, 80.0)["hair_style"])
 		cuts[cut] = true
-		_expect(cut == 0 or not RivalBody.LOOSE_HAIR.has(HumanLooks.HAIR_STYLES[cut - 1]), "no rival competes with loose long hair (%d)" % cut)
-	_expect(cuts.size() == HumanLooks.HAIR_STYLES.size() - RivalBody.LOOSE_HAIR.size() + 1, "rivals wear every other cut, the new ones too (%d)" % cuts.size())
+		_expect(cut == 0 or not str(Haircuts.group_of(cut)[0]) in RivalBody.LOOSE_HAIR, "no rival competes with loose long hair (%d)" % cut)
+	var loose: int = Haircuts.GROUPS.filter(func(group: Array) -> bool: return str(group[0]) in RivalBody.LOOSE_HAIR).reduce(func(sum: int, group: Array) -> int: return sum + group[1].size(), 0)
+	_expect(loose > 0 and cuts.size() == Haircuts.ids().size() - loose + 1, "rivals wear every other cut, the new ones too (%d)" % cuts.size())
 	var old: CafProfile = CafProfile.from_dict({"face": 12, "shape": {"fat": 0.2, "nose_width": 0.4}})
 	_expect(old.face == 0 and old.shape == {"fat": 0.2}, "a save with the removed 13th face opens on the first, without the sliders tuned for it")
 	_expect(CafProfile.from_dict({"face": 11, "shape": {"nose_width": 0.4}}).shape.has("nose_width"), "the other faces keep theirs")

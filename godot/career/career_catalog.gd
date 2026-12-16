@@ -24,18 +24,18 @@ const CATEGORIES: PackedStringArray = ["TRAIN", "SIDE HUSTLE", "MEDIA", "RECOVER
 ## overall_min (CafProfile overall) and hype_min (doubled for traditional teams
 ## while tagged Creonte). Ordered by entry requirement. Requirements are proto.
 const GYMS: Array[Dictionary] = [
-	{"id": "gracie_barra", "name": "Gracie Barra HQ", "city": "Irvine, CA", "local_venues": ["Los Angeles", "Anaheim"], "cost": 550, "traditional": true, "overall_min": 63, "hype_min": 300, "abbr": "GB", "color": Color("#dc2626")},
-	{"id": "checkmat", "name": "Checkmat HQ", "city": "Signal Hill, CA", "local_venues": ["Los Angeles", "Anaheim"], "cost": 500, "traditional": false, "overall_min": 63, "hype_min": 400, "abbr": "CM", "color": Color("#1e62d0")},
-	{"id": "btt", "name": "BTT (Brazilian Top Team)", "city": "Boca Raton, FL", "local_venues": ["Miami"], "cost": 500, "traditional": true, "overall_min": 64, "hype_min": 500, "abbr": "BTT", "color": Color("#10b981")},
-	{"id": "10th_planet", "name": "10th Planet HQ", "city": "Los Angeles, CA", "local_venues": ["Los Angeles", "Anaheim"], "cost": 500, "traditional": false, "overall_min": 64, "hype_min": 500, "abbr": "10P", "color": Color("#a855f7")},
-	{"id": "fight_sports", "name": "Fight Sports", "city": "Miami, FL", "local_venues": ["Miami"], "cost": 550, "traditional": false, "overall_min": 65, "hype_min": 600, "abbr": "FS", "color": Color("#ef4444")},
-	{"id": "six_blades", "name": "Six Blades Jiu-Jitsu", "city": "Austin, TX / San Diego", "local_venues": ["Austin", "San Diego"], "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 600, "abbr": "6B", "color": Color("#38bdf8")},
-	{"id": "unity", "name": "Unity Jiu-Jitsu", "city": "New York, NY", "local_venues": ["New York"], "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 700, "abbr": "UN", "color": Color("#ec4899")},
-	{"id": "b_team", "name": "B-Team Jiu-Jitsu", "city": "Austin, TX", "local_venues": ["Austin"], "cost": 550, "traditional": false, "overall_min": 66, "hype_min": 800, "abbr": "BT", "color": Color("#f59e0b")},
-	{"id": "cobrinha_alliance", "name": "Cobrinha BJJ (Alliance)", "city": "Los Angeles, CA", "local_venues": ["Los Angeles", "Anaheim"], "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 900, "abbr": "AL", "color": Color("#eab308")},
-	{"id": "atos_hq", "name": "Atos HQ", "city": "San Diego, CA", "local_venues": ["San Diego"], "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 1000, "abbr": "AT", "color": Color("#1e62d0")},
-	{"id": "aoj", "name": "AOJ (Art of Jiu-Jitsu)", "city": "Costa Mesa, CA", "local_venues": ["Los Angeles", "Anaheim"], "cost": 650, "traditional": true, "overall_min": 68, "hype_min": 1000, "abbr": "AOJ", "color": Color("#94a3b8")},
-	{"id": "new_wave", "name": "New Wave / Kingsway", "city": "Austin, TX", "local_venues": ["Austin"], "cost": 700, "traditional": true, "overall_min": 70, "hype_min": 1500, "abbr": "NW", "color": Color("#d92332")},
+	{"id": "gracie_barra", "name": "Gracie Barra HQ", "cost": 550, "traditional": true, "overall_min": 63, "hype_min": 300, "abbr": "GB", "color": Color("#dc2626")},
+	{"id": "checkmat", "name": "Checkmat HQ", "cost": 500, "traditional": false, "overall_min": 63, "hype_min": 400, "abbr": "CM", "color": Color("#1e62d0")},
+	{"id": "btt", "name": "BTT (Brazilian Top Team)", "cost": 500, "traditional": true, "overall_min": 64, "hype_min": 500, "abbr": "BTT", "color": Color("#10b981")},
+	{"id": "10th_planet", "name": "10th Planet HQ", "cost": 500, "traditional": false, "overall_min": 64, "hype_min": 500, "abbr": "10P", "color": Color("#a855f7")},
+	{"id": "fight_sports", "name": "Fight Sports", "cost": 550, "traditional": false, "overall_min": 65, "hype_min": 600, "abbr": "FS", "color": Color("#ef4444")},
+	{"id": "six_blades", "name": "Six Blades Jiu-Jitsu", "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 600, "abbr": "6B", "color": Color("#38bdf8")},
+	{"id": "unity", "name": "Unity Jiu-Jitsu", "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 700, "abbr": "UN", "color": Color("#ec4899")},
+	{"id": "b_team", "name": "B-Team Jiu-Jitsu", "cost": 550, "traditional": false, "overall_min": 66, "hype_min": 800, "abbr": "BT", "color": Color("#f59e0b")},
+	{"id": "cobrinha_alliance", "name": "Cobrinha BJJ (Alliance)", "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 900, "abbr": "AL", "color": Color("#eab308")},
+	{"id": "atos_hq", "name": "Atos HQ", "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 1000, "abbr": "AT", "color": Color("#1e62d0")},
+	{"id": "aoj", "name": "AOJ (Art of Jiu-Jitsu)", "cost": 650, "traditional": true, "overall_min": 68, "hype_min": 1000, "abbr": "AOJ", "color": Color("#94a3b8")},
+	{"id": "new_wave", "name": "New Wave / Kingsway", "cost": 700, "traditional": true, "overall_min": 70, "hype_min": 1500, "abbr": "NW", "color": Color("#d92332")},
 ]
 
 ## full_week occupies the whole camp; weekend_only uses the Sat–Sun block.

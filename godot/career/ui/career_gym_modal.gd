@@ -1,14 +1,14 @@
 class_name CareerGymModal
 extends CareerModal
-## NO-GI GYM DIRECTORY (spec "composicao" §3.3): a grid of the gym cards
-## (logo, city, fee, overall and hype needed; no training bonus since
-## 01/12/2026). While the focused move would tag
-## the athlete, a red banner blinks: WARNING: LEAVING NOW WILL TRIGGER THE
+## NO-GI GYM DIRECTORY (spec "composicao" §3.3): a grid of the gym cards, each
+## with its logo, its fee and, while closed to the athlete, what it asks for
+## (operator 15/12/2026: no places, fewer details). While the focused move would
+## tag the athlete, a red banner blinks: WARNING: LEAVING NOW WILL TRIGGER THE
 ## "CREONTE" TAG. ✕ on such a card asks again (CareerCreonteModal).
 ## Example: hub.open_modal(CareerGymModal.create(hub))
 
 const COLUMNS: int = 4
-const CARD_SIZE: Vector2 = Vector2(330.0, 150.0)
+const CARD_SIZE: Vector2 = Vector2(330.0, 112.0)
 
 var warning: Label
 var gym_buttons: Array[Button] = []
@@ -19,15 +19,17 @@ var _time: float = 0.0
 
 static func create(owner_hub: CareerHub) -> CareerGymModal:
 	var modal: CareerGymModal = CareerGymModal.new()
-	modal.setup(owner_hub, LocalText.message("NO-GI GYM DIRECTORY (%d ACADEMIES) · SWITCH TEAM BANNER") % CareerCatalog.GYMS.size(), 1440.0)
+	modal.setup(owner_hub, "SWITCH TEAM", 1440.0)
 	return modal
 
 
 func build() -> void:
 	var state: CareerState = hub.session.state
+	var line: HBoxContainer = CareerStyle.hbox(24)
+	line.add_child(CareerFifa.text(LocalText.message("YOU: OVR %d · %d HYPE") % [hub.session.overall(), state.hype], 18, CareerStyle.MUTED, true))
 	warning = CareerFifa.text("", 20, CareerStyle.ALERT, true)
-	body.add_child(warning)
-	body.add_child(CareerFifa.text(LocalText.message("YOU: OVR %d · %d HYPE  ·  LOYALTY: %d / 12 MO  ·  SWITCHES: %d (%d IN 24 MO)") % [hub.session.overall(), state.hype, state.months_at_current_gym, state.team_switches, CareerLoyalty.recent_switches(state)], 17, CareerStyle.MUTED, true))
+	line.add_child(warning)
+	body.add_child(line)
 	_build_teaching(state)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = COLUMNS
@@ -41,9 +43,7 @@ func build() -> void:
 
 func _build_teaching(state: CareerState) -> void:
 	var terms: CareerWeek.Delta = CareerWeek.preview(state, CareerCatalog.TEACHING)
-	var details: String = LocalText.message("%s / 4 WEEKS · GYM FEE DISCOUNT PER WEEK TAUGHT · BLOCK 01 · %s") % [
-		CareerStyle.money(CareerWeek.COACHING_MONTHLY), CareerTrainingTab.delta_text(terms, true),
-	]
+	var details: String = LocalText.message("CLASSES TAKE BLOCK 01 OF EVERY WEEK · %s") % CareerTrainingTab.delta_text(terms, true)
 	body.add_child(CareerFifa.text(details, 19, CareerStyle.TEXT, true))
 	teaching_forecast = CareerFifa.text("", 18, CareerStyle.MUTED, true)
 	body.add_child(teaching_forecast)
@@ -89,8 +89,7 @@ func _card(gym: Dictionary) -> Button:
 	var text: VBoxContainer = CareerStyle.vbox(2)
 	var width: float = CARD_SIZE.x - 24.0 - 84.0 - 12.0
 	text.add_child(CareerFifa.fine(str(gym["name"]), 19, CareerStyle.TEXT, width, true))
-	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
-	text.add_child(CareerFifa.fine(LocalText.message("REQUIRES OVR %d · %d HYPE") % [CareerLoyalty.entry_overall(gym_id), CareerLoyalty.entry_hype(state, gym_id)], 13, CareerStyle.BLUE.lightened(0.35), width))
+	text.add_child(CareerFifa.fine(LocalText.label("%s / MONTH") % CareerStyle.money(int(gym["cost"])), 16, CareerStyle.MUTED, width))
 	var reason: String = CareerLoyalty.switch_block_reason(state, gym_id, hub.session.overall())
 	if not reason.is_empty():
 		text.add_child(CareerFifa.fine(reason, 14, CareerStyle.AMBER if reason != "CURRENT GYM" else CareerStyle.GREEN, width, true))

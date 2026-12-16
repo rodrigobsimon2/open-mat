@@ -8,11 +8,6 @@ const ALBEDO: String = "face_albedo.webp"
 const PREVIEW: String = "face_preview.webp"
 const RESIDUAL: String = "face_residual.bin"
 const MAX_BYTES: int = 8 * 1024 * 1024
-## The processor's fit that measures the head's size right (processor/fit.py). Scans made
-## before it say nothing and came out up to 11% small: photos do not tell how large a head is,
-## and the sliders below had taken up what the photos could not explain.
-const SIZED_FIT: int = 2
-const SIZE_SLIDERS: PackedStringArray = ["head_width", "head_height", "head_depth"]
 
 
 static func error(manifest: Variant, scan_id: String, mesh_version: String, sliders: PackedStringArray) -> String:
@@ -47,13 +42,18 @@ static func _weights_error(weights: Variant, sliders: PackedStringArray) -> Stri
 
 
 static func weights_of(manifest: Dictionary) -> Dictionary:
-	## The sliders to wear. An older scan keeps its features on a head of the usual size
-	## (operator 15/12/2026: "a cabeça escaneada está muito pequena em relação ao corpo";
-	## against a metric scan of the same person this takes the error from 7.5 to 2.6 mm).
+	## The sliders to wear: his features and how wide his head is for its height, on a head of
+	## the usual size. A photo does not tell how large a head is (a near small one and a far
+	## large one look alike), and the fit leaves what it cannot explain in those sliders, so
+	## two scans of the same man came out 11% and 5% small (operator 15/12/2026: "o rosto
+	## escaneado ainda é desproporcional em relação ao corpo, é menor"). Against a metric
+	## scan of him this takes the second one from 2.9 to 1.9 mm.
+	## Example: width -0.35 and height -0.27 -> width -0.04 and height 0.04
 	var weights: Dictionary = (manifest["weights"] as Dictionary).duplicate()
-	if int(manifest.get("fit", 1)) < SIZED_FIT:
-		for slider: String in SIZE_SLIDERS:
-			weights[slider] = 0.0
+	var wider: float = (float(weights["head_width"]) - float(weights["head_height"])) * 0.5
+	weights["head_width"] = wider
+	weights["head_height"] = -wider
+	weights["head_depth"] = 0.0
 	return weights
 
 

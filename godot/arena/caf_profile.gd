@@ -6,7 +6,7 @@ extends RefCounted
 ## is the New Career composition (operator 30/11/2026): X = weight, Y = height, and
 ## the division follows the weight. The original HEIGHT/PHYSIQUE shape (0x82a3eb50)
 ## comes from how heavy the fighter is for his height (body mass index).
-## Weight classes are the UFC BJJ divisions used by the bout card.
+## Weight classes are the IBJJF's adult male ones (operator 15/12/2026).
 ## Example: var me := CafProfile.load_saved(); if me: print(me.display_name())
 
 const SAVE_PATH: String = "user://open_mat/caf_fighter.json"
@@ -14,7 +14,8 @@ const NAME_MAX: int = 25
 const NICKNAME_MAX: int = 32
 const HEIGHT_MIN_CM: int = 165
 const HEIGHT_MAX_CM: int = 228
-const WEIGHT_MIN_LBS: int = 135
+## Under the original's 135 lbs, so the Rooster division has athletes.
+const WEIGHT_MIN_LBS: int = 115
 const WEIGHT_MAX_LBS: int = 300
 const COUNTRIES: PackedStringArray = ["br", "us", "ca", "gb", "jp"]
 const FACE_COUNT: int = 12
@@ -55,35 +56,19 @@ const LBS_TO_KG: float = 0.45359237
 const REFERENCE_WEIGHT_LBS: int = 155
 const REFERENCE_HEIGHT_CM: int = 185
 const BULK_PER_BMI: float = 5.0
-## Divisions of the fighter card (upper limit in lbs, name). Operator
-## 29/11/2026: "deixe com mais categorias de peso" (there were five, from
-## 155 lbs). The lower bound stays at the original's 135 lbs.
+## Divisions (upper limit in lbs, name): the IBJJF's adult male table the operator sent on
+## 15/12/2026 ("os weight classes tem que seguir isso"), one for every event but the
+## ADCC, which has its own (AdccScoring.division). The kilos are the IBJJF's own limits.
 const WEIGHT_CLASSES: Array = [
-	[135, "Bantamweight / 135 lbs"],
-	[145, "Featherweight / 145 lbs"],
-	[155, "Lightweight / 155 lbs"],
-	[170, "Welterweight / 170 lbs"],
-	[185, "Middleweight / 185 lbs"],
-	[205, "Light Heavyweight / 205 lbs"],
-	[225, "Cruiserweight / 225 lbs"],
-	[265, "Heavyweight / 265 lbs"],
-	[300, "Super Heavyweight / 300 lbs"],
-]
-## IBJJF No-Gi adult male divisions (upper limit in lbs, name), used on IBJJF
-## screens. Official IBJJF No-Gi limits: Rooster 55.5 kg (122 lbs, below CAF's
-## 135 lbs floor), Light Feather 61.5 kg (135.6 lbs), Feather 67.5 kg (148.8 lbs),
-## Light 73.5 kg (162.0 lbs), Middle 79.5 kg (175.3 lbs), Medium Heavy 85.5 kg
-## (188.5 lbs), Heavy 91.5 kg (201.7 lbs), Super Heavy 97.5 kg (215.0 lbs),
-## Ultra Heavy unlimited.
-const IBJJF_CLASSES: Array = [
-	[136, "Light Feather / 136 lbs"],
-	[149, "Feather / 149 lbs"],
-	[162, "Light / 162 lbs"],
-	[175, "Middle / 175 lbs"],
-	[189, "Medium Heavy / 189 lbs"],
-	[202, "Heavy / 202 lbs"],
-	[215, "Super Heavy / 215 lbs"],
-	[9999, "Ultra Heavy / 215+ lbs"],
+	[127.0, "Rooster / 127.0 lbs / 57.5 kg"],
+	[141.6, "Light Feather / 141.6 lbs / 64.0 kg"],
+	[154.6, "Feather / 154.6 lbs / 70.0 kg"],
+	[168.0, "Light / 168.0 lbs / 76.0 kg"],
+	[181.6, "Middle / 181.6 lbs / 82.3 kg"],
+	[195.0, "Medium Heavy / 195.0 lbs / 88.3 kg"],
+	[208.0, "Heavy / 208.0 lbs / 94.3 kg"],
+	[222.0, "Super Heavy / 222.0 lbs / 100.5 kg"],
+	[INF, "Ultra Heavy / 222.0+ lbs / 100.5+ kg"],
 ]
 
 var first_name: String = "Open"
@@ -197,36 +182,26 @@ func display_name() -> String:
 
 
 func weight_class() -> String:
-	for entry: Array in WEIGHT_CLASSES:
-		if weight_lbs <= int(entry[0]):
-			return String(entry[1])
-	return String(WEIGHT_CLASSES[-1][1])
+	## Name and limits, for LocalText.division. Example: 170 lbs -> "Middle / 181.6 lbs / 82.3 kg"
+	return String(WEIGHT_CLASSES[weight_class_index()][1])
 
 
-func ibjjf_weight_class() -> String:
-	## Division name on IBJJF brackets and rankings. Example: 170 lbs -> "MIDDLE"
-	for entry: Array in IBJJF_CLASSES:
-		if weight_lbs <= int(entry[0]):
-			return String(entry[1]).get_slice(" /", 0).to_upper()
-	return String(IBJJF_CLASSES[-1][1]).get_slice(" /", 0).to_upper()
-
-
-func event_weight_class(org: String) -> String:
-	## The division as the organization names it.
-	return ibjjf_weight_class() if org == "IBJJF" else weight_class().to_upper()
+func division_name() -> String:
+	## Division on brackets and rankings. Example: 170 lbs -> "MIDDLE"
+	return weight_class().get_slice(" /", 0).to_upper()
 
 
 func weight_class_index() -> int:
 	for index: int in range(WEIGHT_CLASSES.size()):
-		if weight_lbs <= int(WEIGHT_CLASSES[index][0]):
+		if weight_lbs <= float(WEIGHT_CLASSES[index][0]):
 			return index
 	return WEIGHT_CLASSES.size() - 1
 
 
-static func class_range(index: int) -> Vector2i:
-	## Lightest/heaviest weigh-in of a division (previous limit + 1 .. limit).
-	var low: int = WEIGHT_MIN_LBS if index == 0 else int(WEIGHT_CLASSES[index - 1][0]) + 1
-	return Vector2i(low, int(WEIGHT_CLASSES[index][0]))
+static func class_range(index: int) -> Vector2:
+	## Limits of a division in lbs, within what the editor allows.
+	var low: float = WEIGHT_MIN_LBS if index == 0 else float(WEIGHT_CLASSES[index - 1][0])
+	return Vector2(low, minf(float(WEIGHT_CLASSES[index][0]), WEIGHT_MAX_LBS))
 
 
 func height_feet_inches() -> String:
@@ -247,7 +222,7 @@ func clamp_values() -> void:
 	if not EYE_NAMES.has(eyes):
 		eyes = ""
 	hair_color = clampi(hair_color, 0, HAIR_COLORS.size() - 1)
-	hair_style = clampi(hair_style, 0, HumanLooks.HAIR_STYLES.size())
+	hair_style = clampi(hair_style, 0, Haircuts.ids().size())
 	beard = clampi(beard, 0, HumanLooks.BEARDS.size())
 	if not CafRashKits.exists(rashguard_kit):
 		rashguard_kit = ""
@@ -618,7 +593,7 @@ func cycle_appearance(key: String, step: int) -> void:
 		"hair":
 			hair_color = posmod(hair_color + step, HAIR_COLORS.size())
 		"hair_style":
-			hair_style = posmod(hair_style + step, HumanLooks.HAIR_STYLES.size() + 1)
+			hair_style = posmod(hair_style + step, Haircuts.ids().size() + 1)
 		"beard":
 			beard = posmod(beard + step, HumanLooks.BEARDS.size() + 1)
 		"rashguard_kit":
@@ -657,7 +632,7 @@ func to_dict() -> Dictionary:
 		"face": face,
 		"skin_shade": skin_shade,
 		"hair_color": hair_color,
-		"hair_style": hair_style,
+		"haircut": Haircuts.saved(hair_style),
 		"beard": beard,
 		"eyes": eyes,
 		"shape": shape,
@@ -710,7 +685,7 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.face = int(data.get("face", profile.face))
 	profile.skin_shade = int(data.get("skin_shade", profile.skin_shade))
 	profile.hair_color = int(data.get("hair_color", profile.hair_color))
-	profile.hair_style = int(data.get("hair_style", 0))
+	profile.hair_style = Haircuts.loaded(data)
 	profile.beard = int(data.get("beard", 0))
 	profile.eyes = str(data.get("eyes", ""))
 	profile.shape = CafShapeRows.clean(data.get("shape", {}))

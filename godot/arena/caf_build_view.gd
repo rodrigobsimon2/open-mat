@@ -17,6 +17,9 @@ const LEFT: float = 620.0
 const WIDTH: float = 1240.0
 const PANEL_FILL: Color = Color(UiTokens.PAPER_2, 0.92)
 const TRAIT_ICON_PX: float = 64.0
+## The three cards at the bottom: the game plan with trait names of three lines.
+const CARD_TOP: float = 742.0
+const CARD_HEIGHT: float = 246.0
 const SECTIONS: PackedStringArray = ["style", "body", "continue"]
 
 var style_name: Label
@@ -45,7 +48,7 @@ func _ready() -> void:
 	_build_legend()
 	columns = CafRatingColumns.new()
 	columns.position = Vector2(LEFT, 300.0)
-	columns.size = Vector2(WIDTH, 440.0)
+	columns.size = Vector2(WIDTH, 426.0)
 	add_child(columns)
 	_build_body()
 	_build_plan()
@@ -138,7 +141,7 @@ func _build_legend() -> void:
 
 
 func _build_body() -> void:
-	var stack: VBoxContainer = _section("body", Rect2(LEFT, 760.0, 460.0, 214.0), "BODY")
+	var stack: VBoxContainer = _section("body", Rect2(LEFT, CARD_TOP, 460.0, CARD_HEIGHT), "BODY")
 	var line: HBoxContainer = HBoxContainer.new()
 	line.add_theme_constant_override("separation", 18)
 	stack.add_child(line)
@@ -146,7 +149,7 @@ func _build_body() -> void:
 	pad_column.add_theme_constant_override("separation", 2)
 	line.add_child(pad_column)
 	body_pad = CafBodyPad.new()
-	body_pad.custom_minimum_size = Vector2(220.0, 118.0)
+	body_pad.custom_minimum_size = Vector2(220.0, 150.0)
 	pad_column.add_child(body_pad)
 	var axes: HBoxContainer = HBoxContainer.new()
 	pad_column.add_child(axes)
@@ -166,7 +169,7 @@ func _build_body() -> void:
 
 
 func _build_plan() -> void:
-	var stack: VBoxContainer = _section("plan", Rect2(LEFT + 480.0, 760.0, 540.0, 214.0), "GAME PLAN")
+	var stack: VBoxContainer = _section("plan", Rect2(LEFT + 480.0, CARD_TOP, 540.0, CARD_HEIGHT), "GAME PLAN")
 	stack.add_theme_constant_override("separation", 6)
 	plan_text = _label("", 16, UiTokens.INK)
 	plan_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -200,7 +203,7 @@ func _show_naturals(archetype_id: String) -> void:
 
 
 func _build_continue() -> void:
-	var stack: VBoxContainer = _section("continue", Rect2(LEFT + 1040.0, 760.0, 200.0, 214.0), "")
+	var stack: VBoxContainer = _section("continue", Rect2(LEFT + 1040.0, CARD_TOP, 200.0, CARD_HEIGHT), "")
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stack.add_child(_label("CONTINUE", UiTokens.LEAD, UiTokens.INK, HORIZONTAL_ALIGNMENT_CENTER))
@@ -252,15 +255,15 @@ func refresh(profile: CafProfile, row: String) -> void:
 	var all_ids: PackedStringArray = CafArchetype.ids()
 	var index: int = all_ids.find(profile.archetype_id)
 	style_name.text = profile.archetype().display_name()
-	prev_style.text = "◀  " + LocalText.label(CafArchetype.named(all_ids[posmod(index - 1, all_ids.size())]).display_name())
-	next_style.text = LocalText.label(CafArchetype.named(all_ids[posmod(index + 1, all_ids.size())]).display_name()) + "  ▶"
+	prev_style.text = "◀\u00a0\u00a0" + LocalText.label(CafArchetype.named(all_ids[posmod(index - 1, all_ids.size())]).display_name())
+	next_style.text = LocalText.label(CafArchetype.named(all_ids[posmod(index + 1, all_ids.size())]).display_name()) + "\u00a0\u00a0▶"
 	for box: PanelContainer in [prev_box, next_box]:
 		box.add_theme_stylebox_override("panel", _style_box_look(row == "style"))
 		(box.get_child(0) as Label).add_theme_color_override("font_color", UiFocus.TEXT if row == "style" else UiTokens.INK)
 	columns.show_ratings(profile.ratings(), profile.ratings(true), _caps(profile))
 	body_pad.show_body(profile, row == "body")
 	weight_label.text = LocalText.weight(profile.weight_lbs)
-	division_label.text = LocalText.label(profile.weight_class().get_slice(" /", 0).to_upper())
+	division_label.text = LocalText.label(profile.division_name())
 	height_label.text = LocalText.height(profile.height_cm, profile.height_feet_inches())
 	plan_text.text = LocalText.message(GamePlan.summary(profile.archetype_id))
 	_show_naturals(profile.archetype_id)

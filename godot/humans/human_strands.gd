@@ -12,13 +12,16 @@ const PATH: String = "res://assets/humans/strands/%s.res"
 const SHADER: Shader = preload("res://humans/strand.gdshader")
 ## Texels per row of the point and head textures.
 const ROW: int = 1024
+const POINT_BYTES: int = 8
 ## The bone the hair rides on, and what it fills around the head in the bind pose.
 const BONE: String = "Bip Head"
 const BOUNDS: AABB = AABB(Vector3(-0.3, 1.2, -0.35), Vector3(0.6, 0.75, 0.65))
 ## Share of the strands drawn once the head is this far (mesh LOD error in metres).
 const LODS: Dictionary = {0.0016: 0.5, 0.004: 0.22, 0.009: 0.1}
 
-## Position of every curve point in the bind pose and, in alpha, the head vertex nearest to it.
+## Every curve point as four whole numbers of 16 bits: where it is in BOUNDS (in 65535ths, a
+## hundredth of a millimetre) and the head vertex nearest to it. As floats the haircuts took
+## twice the download.
 @export var points: ImageTexture
 ## Where the skin under the hair is painted, over the head's UV: white, as opaque as the hair is dense.
 @export var coat: Image
@@ -61,6 +64,26 @@ static func coat_of(ids: PackedStringArray) -> ImageTexture:
 	mask.generate_mipmaps()
 	_coats[key] = ImageTexture.create_from_image(mask)
 	return _coats[key]
+
+
+static func curves_from(stored: PackedByteArray) -> ImageTexture:
+	## The bytes tools/strands writes, ROW points to a line. Example: curves_from(file_bytes).get_height()
+	var height: int = ceili(stored.size() / float(ROW * POINT_BYTES))
+	stored.resize(ROW * height * POINT_BYTES)
+	return ImageTexture.create_from_image(Image.create_from_data(ROW, height, false, Image.FORMAT_RGBA16I, stored))
+
+
+func curve() -> PackedVector4Array:
+	## Every point in metres with its head vertex in w, `per_strand` to a strand, roots first.
+	## Slow: for tools and tests. Example: named("hair_buzz").curve()[0].y -> 1.7
+	var stored: PackedByteArray = points.get_image().get_data()
+	var out: PackedVector4Array = []
+	for point: int in strands * per_strand:
+		var at: int = point * POINT_BYTES
+		var share: Vector3 = Vector3(stored.decode_u16(at), stored.decode_u16(at + 2), stored.decode_u16(at + 4)) / 65535.0
+		var place: Vector3 = BOUNDS.position + share * BOUNDS.size
+		out.append(Vector4(place.x, place.y, place.z, stored.decode_u16(at + 6)))
+	return out
 
 
 func ribbons() -> ArrayMesh:
@@ -130,6 +153,8 @@ func material(head: PackedVector3Array, color: Color) -> ShaderMaterial:
 	var out: ShaderMaterial = ShaderMaterial.new()
 	out.shader = SHADER
 	out.set_shader_parameter("curve_points", points)
+	out.set_shader_parameter("box_corner", BOUNDS.position)
+	out.set_shader_parameter("box_size", BOUNDS.size)
 	out.set_shader_parameter("head_rest", _rest)
 	out.set_shader_parameter("head_normals", _rest_normals)
 	out.set_shader_parameter("head_now", texture_of(head))

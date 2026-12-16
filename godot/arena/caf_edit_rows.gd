@@ -23,6 +23,7 @@ const CATEGORIES: PackedStringArray = [
 const BEARD_NAMES: PackedStringArray = [
 	"SHAVED", "STUBBLE", "MOUSTACHE", "GOATEE", "FULL BEARD", "LONG BEARD",
 	"BOXED BEARD", "VAN DYKE", "CHIN STRAP", "MUTTON CHOPS", "HORSESHOE", "WALRUS", "DUCKTAIL", "SOUL PATCH",
+	"ITALIAN BEARD", "SHORT ITALIAN", "FADED BEARD",
 ]
 const HUE_STEP: float = 6.0
 const LEVEL_STEP: float = 4.0
@@ -135,7 +136,7 @@ static func value(profile: CafProfile, row: String) -> String:
 		"hair_color":
 			return CafProfile.HAIR_NAMES[profile.hair_color]
 		"hair_style":
-			return "PRESET" if profile.hair_style == 0 else ""  # position() numbers the cuts, like the face row
+			return Haircuts.name_of(profile.hair_style)
 		"beard":
 			return BEARD_NAMES[profile.beard]
 		"rashguard_kit":
@@ -168,7 +169,7 @@ static func position(profile: CafProfile, row: String) -> String:
 		"hair_color":
 			at = Vector2i(profile.hair_color + 1, CafProfile.HAIR_NAMES.size())
 		"hair_style":
-			at = Vector2i(profile.hair_style + 1, HumanLooks.HAIR_STYLES.size() + 1)
+			at = Vector2i(profile.hair_style + 1, Haircuts.ids().size() + 1)
 		"beard":
 			at = Vector2i(profile.beard + 1, BEARD_NAMES.size())
 		"country":

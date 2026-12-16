@@ -39,14 +39,11 @@ func _build(folder: String) -> void:
 	var styles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("styles.json")))
 	for id: String in styles:
 		var style: Dictionary = styles[id]
-		var bytes: PackedByteArray = FileAccess.get_file_as_bytes(folder.path_join(id + ".bin"))
 		var groom: HumanStrands = HumanStrands.new()
 		groom.strands = int(style["strands"])
 		groom.per_strand = int(style["per_strand"])
 		groom.width = float(style["width"])
-		var height: int = ceili(groom.strands * groom.per_strand / float(HumanStrands.ROW))
-		bytes.resize(HumanStrands.ROW * height * 16)
-		groom.points = ImageTexture.create_from_image(Image.create_from_data(HumanStrands.ROW, height, false, Image.FORMAT_RGBAF, bytes))
+		groom.points = HumanStrands.curves_from(FileAccess.get_file_as_bytes(folder.path_join(id + ".u16")))
 		var coat: Image = Image.load_from_file(folder.path_join(id + ".png"))
 		coat.convert(Image.FORMAT_LA8)
 		groom.coat = coat

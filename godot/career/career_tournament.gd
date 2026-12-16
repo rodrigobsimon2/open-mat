@@ -53,10 +53,9 @@ class Entrant:
 	## bigger events; AGENTS.md).
 	var traits: Dictionary = {}
 	## How the rival arrives (operator 07/12/2026: rivals are tired too): his
-	## own camp fatigue and trip, read with the player's rule
+	## own camp fatigue, read with the player's rule
 	## (CareerWeek.ceiling_for), then -5% per bout won on the day.
 	var camp_fatigue: int = 0
-	var travel: String = "local"
 	var stamina_ceiling: float = 1.0
 	## Body weight (kg; 0 = unknown, no WeightEdge) and ranking points (the seeding).
 	var weight_kg: float = 0.0
@@ -91,7 +90,6 @@ var bronze_rival: int = -1
 var bronze_result: int = -1  # 0 = outside podium, 3 = bronze
 var player_alive: bool = true
 var stamina_ceiling: float = 1.0
-var travel: String = "local"
 var last_method: String = ""
 ## Bouts the player has fought today (byes are not bouts).
 var bouts_played: int = 0
@@ -178,18 +176,16 @@ static func rival_kg(player_kg: float, absolute: bool, rng: RandomNumberGenerato
 
 const RIVAL_FATIGUE_MIN: int = 10
 const RIVAL_FATIGUE_MAX: int = 90
-const RIVAL_BUDGET_CHANCE: float = 0.25
 
 
 static func arrive_worn(rival: Entrant, seed_value: int) -> void:
-	## Camp fatigue and travel of a rival, from his own seed (so the field's
-	## names and ratings drawn before stay the same). Most arrive fresh enough;
-	## about a third carry a heavy camp, some came by bus.
+	## Camp fatigue of a rival, from his own seed (so the field's names and ratings
+	## drawn before stay the same). Most arrive fresh enough; about a third carry a
+	## heavy camp.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	rival.camp_fatigue = rng.randi_range(RIVAL_FATIGUE_MIN, RIVAL_FATIGUE_MAX)
-	rival.travel = "budget" if rng.randf() < RIVAL_BUDGET_CHANCE else "local"
-	rival.stamina_ceiling = CareerWeek.ceiling_for(rival.camp_fatigue, rival.travel, false)
+	rival.stamina_ceiling = CareerWeek.ceiling_for(rival.camp_fatigue, false)
 
 
 static func wear(entrant: Entrant) -> void:

@@ -3,8 +3,8 @@ extends Node
 ## 2K Beats-style licensed soundtrack for the menus (operator playlist, 28/11/2026).
 ## Metadata comes from assets/music/trilha_sonora_open_mat-v2.csv (category, track,
 ## artist, year, style, context); audio files are supplied by the operator in
-## assets/music/tracks/ (.mp3 / .ogg / .wav, git-ignored, .gdignore so Godot does
-## not import them) and are matched to CSV rows by normalized title + artist.
+## assets/music/tracks/ (.mp3 / .ogg / .wav; .gdignore so Godot does not import them,
+## addons/raw_files packs them into the builds) and are matched to CSV rows by normalized title + artist.
 ## Plays on the presentation, main menu and loading screen, shows a broadcast
 ## "NOW PLAYING" card on every track change and skips with R3. Fades out when the
 ## bout starts. The node lives under the tree root so it survives the scene swap.
@@ -293,14 +293,15 @@ func next_track() -> void:
 
 
 static func load_stream(path: String) -> AudioStream:
-	var absolute: String = ProjectSettings.globalize_path(path)
+	## `path` as it is: in an exported build the songs are inside the pack
+	## (addons/raw_files) and have no path on the disk.
 	match path.get_extension().to_lower():
 		"mp3":
-			return AudioStreamMP3.load_from_file(absolute)
+			return AudioStreamMP3.load_from_file(path)
 		"ogg":
-			return AudioStreamOggVorbis.load_from_file(absolute)
+			return AudioStreamOggVorbis.load_from_file(path)
 		"wav":
-			return AudioStreamWAV.load_from_file(absolute)
+			return AudioStreamWAV.load_from_file(path)
 	return null
 
 

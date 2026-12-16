@@ -53,8 +53,8 @@ func _init(
 
 
 func start_at_ceiling(share: float) -> void:
-	## Career fight day: camp fatigue / budget travel start the bout below a full
-	## ceiling (spec v1.5: 50-79 fatigue -10%, 80+ -25%, budget travel -15%).
+	## Career fight day: camp fatigue starts the bout below a full ceiling
+	## (spec v1.5: 50-79 fatigue -10%, 80+ -25%).
 	## Not part of the lost ceiling, so round breaks do not give it back.
 	current_max = clampf(base_max * share, base_max * min_ceiling_ratio, base_max)
 	current = current_max

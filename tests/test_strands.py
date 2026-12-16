@@ -2,11 +2,12 @@ import unittest
 
 try:
     import numpy as np
-except ImportError:  # the generator runs in .venv-face; the rest of tests/ needs no numpy
+    import scipy  # noqa: F401
+except ImportError:  # the generator runs in .venv-face; the rest of tests/ needs neither
     np = None
 
 
-@unittest.skipUnless(np, "numpy is not installed")
+@unittest.skipUnless(np, "numpy or scipy is not installed")
 class StrandsTest(unittest.TestCase):
     def head(self):
         """A sphere of a head: 9 cm round, where the game's head is."""

@@ -4,14 +4,14 @@ extends RefCounted
 ## save (CareerState), the created fighter (CafProfile), the event being
 ## fought with its bracket, and the last bout's summary for the post-fight
 ## screen. `current` survives scene changes (static).
-## Registration (spec "UX e fluxo" §3.2): entry fee + travel (local: none;
-## BUDGET $180 economy travel + shared room, -15% starting ceiling; PRO $650 flight +
-## hotel, full ceiling). Invite-only cards need a contract with that
-## organization (travel paid). Debt blocks entries.
-## Example: CareerSession.start_new(profile).register(event, "budget")
+## Registration costs the event's fee and nothing else (operator 15/12/2026: "remova do
+## jogo o custo da viagem e escolher entre viagem normal e de luxo etc deixe somente o
+## custo do evento"). Invite-only cards need a contract with that organization.
+## Example: CareerSession.start_new(profile).register(event)
 
-const BUDGET_TRAVEL: int = 180
-const PRO_TRAVEL: int = 650
+const ENTERED: String = "entered"
+## What a save up to 0.4.0 wrote for a registration, and the trip it had paid for.
+const OLD_TRAVEL: Dictionary = {"local": 0, "budget": 180, "pro": 650}
 
 static var current: CareerSession = null
 
@@ -60,6 +60,7 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 	if not session.profile.display_name().is_empty():
 		session.state.athlete = session.profile.display_name()
 	CareerStore.strip_unowned(saved, session.profile)
+	refund_old_travel(saved)
 	CareerUfcInvite.restore_booking(saved)
 	if session.finish_event_week() == null:
 		CareerSponsorship.weekly_calls(saved)
@@ -149,9 +150,14 @@ static func _week_index(event: CareerCalendar.CareerEvent) -> int:
 	return ((event.year - CareerState.START_YEAR) * 12 + event.month - 1) * 4 + event.week - 1
 
 
-func is_local_event(event: CareerCalendar.CareerEvent) -> bool:
-	## A venue within commuting range of the active gym, e.g. Checkmat HQ to Anaheim.
-	return event.city in state.gym()["local_venues"]
+static func refund_old_travel(saved: CareerState) -> void:
+	## The trips a save had paid for, to events still ahead. Invited cards were paid by
+	## the organization.
+	for id: String in saved.registrations:
+		var paid: int = OLD_TRAVEL.get(str(saved.registrations[id]), 0)
+		if not id in saved.fought_events and not id.begins_with(CareerUfcInvite.CARD_PREFIX):
+			saved.cash += paid
+		saved.registrations[id] = ENTERED
 
 
 func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
@@ -186,7 +192,7 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 			return "CAMP ALREADY RUN"
 		if CareerWeek.planned_energy(state) < CareerWeek.EVENT_ENERGY:
 			return "ADJUST CAMP · NEED %d ENERGY FOR EVENT" % CareerWeek.EVENT_ENERGY
-	if state.cash < event.fee + (0 if is_local_event(event) or event.invite_only else BUDGET_TRAVEL):
+	if state.cash < event.fee:
 		return "NOT ENOUGH CASH"
 	return ""
 
@@ -206,28 +212,21 @@ func _week_taken(event: CareerCalendar.CareerEvent) -> bool:
 	return false
 
 
-static func travel_cost(travel: String) -> int:
-	return {"budget": BUDGET_TRAVEL, "pro": PRO_TRAVEL}.get(travel, 0)
+func entry_cost(event: CareerCalendar.CareerEvent, with_absolute: bool = false) -> int:
+	return event.fee + (absolute_fee(event) if with_absolute else 0)
 
 
-func register(event: CareerCalendar.CareerEvent, travel: String, with_absolute: bool = false) -> bool:
-	## travel: "local", "budget" or "pro" (invite cards always travel paid: "pro").
+func register(event: CareerCalendar.CareerEvent, with_absolute: bool = false) -> bool:
 	## with_absolute: ADCC Open and Worlds enter the Absolute with the registration.
 	if not register_block_reason(event).is_empty():
 		return false
 	if with_absolute and event.absolute_kind() != "signup":
 		return false
-	if event.invite_only:
-		travel = "pro"
-	elif is_local_event(event):
-		travel = "local"
-	elif travel not in ["budget", "pro"]:
-		return false
-	var cost: int = event.fee + (0 if event.invite_only else travel_cost(travel)) + (absolute_fee(event) if with_absolute else 0)
+	var cost: int = entry_cost(event, with_absolute)
 	if state.cash < cost:
 		return false
 	state.cash -= cost
-	state.registrations[event.id] = travel
+	state.registrations[event.id] = ENTERED
 	if with_absolute:
 		state.absolute_entries.append(event.id)
 	CareerSponsorAgenda.reschedule(state)
@@ -237,13 +236,12 @@ func register(event: CareerCalendar.CareerEvent, travel: String, with_absolute: 
 
 func unregister(event: CareerCalendar.CareerEvent) -> bool:
 	## CALENDAR ✕ on a registered event (career UI v2: REGISTER / UNREGISTER):
-	## the entry fee and the travel paid come back while the event is ahead.
+	## the entry fee comes back while the event is ahead.
 	if event.invite_only or not state.registrations.has(event.id) or event.id in state.fought_events:
 		return false
 	if weeks_until(event) <= 0:
 		return false
-	var travel: String = str(state.registrations[event.id])
-	state.cash += event.fee + (0 if event.invite_only else travel_cost(travel))
+	state.cash += event.fee
 	if event.id in state.absolute_entries:
 		state.cash += absolute_fee(event)
 		state.absolute_entries.remove_at(state.absolute_entries.find(event.id))
@@ -264,8 +262,7 @@ func begin_fight_day() -> CareerTournament:
 			event, overall(), str(state.gym()["name"]), athlete_name(),
 			profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
 		)
-		cup.travel = str(state.registrations.get(event.id, "local"))
-		cup.stamina_ceiling = CareerWeek.stamina_ceiling(state, cup.travel)
+		cup.stamina_ceiling = CareerWeek.stamina_ceiling(state)
 	event_id = event.id
 	return cup
 
@@ -337,14 +334,12 @@ func begin_absolute() -> CareerTournament:
 	var event: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(CareerCalendar.event_by_id(division_event_id()))
 	var worn: float = cup.stamina_ceiling  # the day's wear goes with him
 	division_placement = cup.placement()
-	var travel: String = cup.travel  # the registration is already closed with the division
 	event_id = event.id
 	last_summary = null
 	cup = CareerTournament.create(
 		event, overall(), str(state.gym()["name"]), athlete_name(),
 		profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
 	)
-	cup.travel = travel
 	cup.stamina_ceiling = worn
 	return cup
 

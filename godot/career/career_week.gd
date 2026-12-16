@@ -14,7 +14,7 @@ extends RefCounted
 ##   Cash remains at or above zero, accumulated fatigue carries over, and
 ##   month 12 pays the IBJJF ranking prizes.
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
-##   80+ -25% (+ camp injury risk), budget travel another -15%.
+##   80+ -25% (+ camp injury risk).
 ## - skill points (operator, 30/11/2026: harder to raise the overall): drills
 ##   and sparring pay 1 SP at every gym (no gym bonus since 01/12/2026);
 ##   a camp run with monthly fatigue at 75+ pays half (OVERTRAINED_SP_SCALE),
@@ -28,7 +28,7 @@ const TEACHING_MARK: String = "teaching"
 ## Competing wears the athlete (operator 30/11/2026: "lutar um campeonato gasta
 ## energia também ... o atleta tem que escolher qual vai lutar"). Prototype
 ## sizes: in an event week a separate agenda entry holds the competition
-## (travel, weigh-in, bouts) and takes EVENT_ENERGY of the week; every bout
+## (weigh-in, bouts) and takes EVENT_ENERGY of the week; every bout
 ## fought adds BOUT_FATIGUE to the month (CareerResults.apply_bout), which cuts
 ## the starting stamina ceiling at 50+/80+ and the skill points at 75+.
 const EVENT_ENERGY: int = 40
@@ -442,21 +442,19 @@ static func fatigue_factor(fatigue: int) -> float:
 	return 1.0
 
 
-static func stamina_ceiling(state: CareerState, travel: String) -> float:
+static func stamina_ceiling(state: CareerState) -> float:
 	## Starting stamina ceiling share for a fight (1.0 = full).
-	var ceiling: float = ceiling_for(state.monthly_fatigue, travel, state.injured)
+	var ceiling: float = ceiling_for(state.monthly_fatigue, state.injured)
 	if CareerCondition.rusty(state):
 		ceiling -= CareerCondition.RUST_CEILING
 	return maxf(ceiling, 0.4)
 
 
-static func ceiling_for(fatigue: int, travel: String, injured: bool) -> float:
+static func ceiling_for(fatigue: int, injured: bool) -> float:
 	## The same rule for the player and for every rival (operator 07/12/2026:
 	## "os outros lutadores também precisam estar cansados quando chegarem").
-	## Example: ceiling_for(85, "budget", false) -> 0.6
+	## Example: ceiling_for(85, false) -> 0.75
 	var ceiling: float = fatigue_factor(fatigue)
-	if travel == "budget":
-		ceiling -= 0.15
 	if injured:
 		ceiling -= 0.1
 	return clampf(ceiling, 0.4, 1.0)

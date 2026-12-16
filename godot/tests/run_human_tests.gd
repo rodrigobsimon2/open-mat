@@ -133,7 +133,7 @@ func _test_looks() -> void:
 	for character: String in HumanLooks.TABLE:
 		var look: HumanAppearance = HumanLooks.for_character(character)
 		_expect(ResourceLoader.exists(HumanMaterials.DIR + "skin_%s.png" % look.skin), "%s has his skin (%s)" % [character, look.skin])
-		_expect(look.hair in HumanLooks.HAIR_STYLES, "%s has a listed haircut (%s)" % [character, look.hair])
+		_expect(look.hair in Haircuts.ids(), "%s has a listed haircut (%s)" % [character, look.hair])
 		var body: PackedStringArray = HumanAssembler.part("body").morph_names()
 		var unknown: Array = look.morph_weights().keys().filter(func(m: String) -> bool: return not m in body)
 		_expect(unknown.is_empty(), "%s only uses morphs that exist (%s)" % [character, unknown])
@@ -198,7 +198,7 @@ func _test_strands(rig: FighterRig) -> void:
 	## Operator 15/12/2026: "busque nas bibliotecas melhores cabelos e pelos faciais".
 	var vertices: int = (HumanAssembler.part("body").surfaces[HumanAssembler.part("body").slot_index("head")][Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	var ids: PackedStringArray = []
-	for style: String in HumanLooks.HAIR_STYLES:
+	for style: String in Haircuts.ids():
 		if not style.is_empty():
 			ids.append("hair_" + style)
 	for style: String in HumanLooks.BEARDS:
@@ -209,15 +209,31 @@ func _test_strands(rig: FighterRig) -> void:
 		_expect(groom != null and groom.strands > 500 and groom.per_strand >= 2, "%s is a groom of strands" % id)
 		if groom == null:
 			continue
-		var curve: PackedFloat32Array = groom.points.get_image().get_data().to_float32_array()
 		var high: int = 0
 		var far: float = 0.0
-		for point: int in groom.strands * groom.per_strand:
-			high = maxi(high, int(curve[point * 4 + 3]))
-			far = maxf(far, absf(curve[point * 4]))
+		for point: Vector4 in groom.curve():
+			high = maxi(high, int(point.w))
+			far = maxf(far, absf(point.x))
 		_expect(high < vertices and far < 0.3, "%s is tied to the head (vertex %d of %d, %.2f m to the side)" % [id, high, vertices, far])
 		_expect(groom.coat != null and groom.coat.get_width() > 8, "%s darkens the skin under it" % id)
+	_expect(_thrown("hair_sideright01") < -0.015 and _thrown("hair_sideleft01") > 0.015, "combed right and combed left go to their sides (%.3f, %.3f m)" % [_thrown("hair_sideright01"), _thrown("hair_sideleft01")])
 	_test_worn_strands(rig)
+
+
+func _thrown(id: String) -> float:
+	## How far to his left the longest strands of a cut end from where they grow, metres.
+	var groom: HumanStrands = HumanStrands.named(id)
+	var part: HumanPart = HumanAssembler.part("body")
+	var head: PackedVector3Array = part.surfaces[part.slot_index("head")][Mesh.ARRAY_VERTEX]
+	var curve: PackedVector4Array = groom.curve()
+	var across: PackedFloat32Array = []
+	for strand: int in groom.strands:
+		var root: Vector4 = curve[strand * groom.per_strand]
+		var tip: Vector4 = curve[(strand + 1) * groom.per_strand - 1]
+		across.append(tip.x - root.x)
+	across.sort()
+	var tenth: int = across.size() / 10
+	return across[tenth] if absf(across[tenth]) > absf(across[-tenth]) else across[-tenth]
 
 
 func _test_medals(rig: FighterRig) -> void:

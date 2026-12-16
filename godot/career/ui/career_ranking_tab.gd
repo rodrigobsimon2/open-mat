@@ -70,7 +70,7 @@ func _table(rect: Rect2) -> void:
 	var head: Control = CareerFifa.panel(Vector2(rect.size.x, 96.0), UiTokens.PAPER_2)
 	CareerFifa.place(tile, head, Vector2.ZERO)
 	CareerFifa.place(head, CareerFifa.title(LocalText.message(SEASON_LABEL) % state.year, 18, UiTokens.MUTED, 600), Vector2(20.0, 12.0))
-	var division: String = hub.session.profile.ibjjf_weight_class()
+	var division: String = hub.session.profile.division_name()
 	CareerFifa.place(head, CareerFifa.title(LocalText.message("IBJJF ADULT BLACK BELT NO-GI · %s") % LocalText.message(division), 40, UiTokens.INK), Vector2(20.0, 36.0))
 	var prizes: PackedInt32Array = IbjjfRanking.SEASON_PRIZES
 	var prize_tag: PanelContainer = CareerFifa.tag(LocalText.message("1ST %s · 2ND %s · 3RD %s") % [CareerStyle.money(prizes[0]), CareerStyle.money(prizes[1]), CareerStyle.money(prizes[2])], UiTokens.PAPER_3, UiTokens.INK, 19)

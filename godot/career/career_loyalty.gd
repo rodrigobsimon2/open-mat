@@ -62,10 +62,10 @@ static func switch_block_reason(state: CareerState, target_gym: String, overall:
 		return "CURRENT GYM"
 	var missing: PackedStringArray = []
 	if overall < entry_overall(target_gym):
-		missing.append("OVR %d" % entry_overall(target_gym))
+		missing.append(LocalText.message("OVR %d") % entry_overall(target_gym))
 	if state.hype < entry_hype(state, target_gym):
 		missing.append("%d HYPE" % entry_hype(state, target_gym))
-	return "" if missing.is_empty() else "NEEDS " + " · ".join(missing)
+	return "" if missing.is_empty() else LocalText.message("NEEDS %s") % " · ".join(missing)
 
 
 static func switch_gym(state: CareerState, target_gym: String, overall: int) -> bool:

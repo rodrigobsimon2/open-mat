@@ -46,7 +46,7 @@ var blue_gym_id: String = ""
 var red_gym_id: String = ""
 ## Official invitation bouts may use their event-issued gear.
 var event_uniform: bool = false
-@export var weight_class: String = "Lightweight / 155 lbs"
+@export var weight_class: String = "Light / 168.0 lbs / 76.0 kg"
 ## Career fight day: share of the blue fighter's stamina ceiling at the bell
 ## (CareerWeek.stamina_ceiling); 1.0 outside the career.
 @export_range(0.4, 1.0) var starting_ceiling: float = 1.0

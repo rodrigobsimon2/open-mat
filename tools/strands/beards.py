@@ -146,6 +146,55 @@ def ducktail(_head: Head, raw: Path) -> Style:
     return _done(joined(inner, _drawn_in(chin, 0.5), _trimmed(_library(raw, "wild_thick_moustache"), 0.0105)), 0.85)
 
 
+def _graded(groom: Groom, jaw: float, chin: float, sideburn: float = 0.0012) -> Groom:
+    """Cheeks that start at the skin by the ear and are `jaw` long at the jaw, `chin` at the chin."""
+    x, y, z = np.abs(groom.roots[:, 0]), groom.roots[:, 1], groom.roots[:, 2]
+    rise = ramp(y, 1.668, 1.602) ** 1.2
+    middle = ramp(x, 0.040, 0.016) * ramp(z, 0.088, 0.104)
+    return _trimmed(groom, (sideburn + (jaw - sideburn) * rise) * (1.0 - middle) + chin * middle, 0.08)
+
+
+def _cheek_line(beard: Groom, drop: float) -> Groom:
+    """What is under a clean line from the sideburn to the corner of the mouth, `drop` metres lower."""
+    x, y, z = np.abs(beard.roots[:, 0]), beard.roots[:, 1], beard.roots[:, 2]
+    edge = np.interp(y + drop, [1.608, 1.618, 1.628, 1.640, 1.652, 1.664, 1.672], [0.130, 0.108, 0.094, 0.082, 0.074, 0.069, 0.066])
+    return beard.where((z < edge) | (x < 0.030))
+
+
+def _blended(beard: Groom, lip: Groom, full_at: float, skin_at: float) -> Style:
+    """A beard that comes out of the skin by the ear: nothing at the height `skin_at`, whole at `full_at`."""
+    rng = np.random.default_rng(4)
+    beard = beard.where(rng.random(len(beard.points)) < ramp(beard.roots[:, 1], skin_at, full_at))
+    groom = joined(beard, lip)
+    shape = near(groom.roots, 0.0026, 0.0052)
+    # Only the cheeks fade: the lip is as high as the middle of them.
+    fade = lambda points: np.maximum(ramp(points[:, 1], skin_at, full_at), ramp(np.abs(points[:, 0]), 0.050, 0.040))
+    return groom.shuffled(len(groom.points), rng), lambda points: shape(points) * 0.85 * fade(points)
+
+
+def italian(_head: Head, raw: Path) -> Style:
+    """Trimmed sides under a clean cheek line, the volume kept on the chin (operator
+    15/12/2026: "barba tipo italiana")."""
+    beard = _cheek_line(_library(raw, "wild_thick_beard"), 0.003)
+    chin = _library(raw, "wild_beard")
+    chin = chin.where((np.abs(chin.roots[:, 0]) < 0.030) & (chin.roots[:, 2] > 0.092) & (chin.roots[:, 1] < 1.585))
+    lip = _trimmed(_library(raw, "wild_thick_moustache"), 0.0088, 0.08)
+    volume = _drawn_in(_trimmed(chin, 0.0200, 0.08), 0.22)
+    return _blended(_graded(beard, 0.0058, 0.0150), joined(volume, lip), 1.622, 1.672)
+
+
+def short_italian(_head: Head, raw: Path) -> Style:
+    """The same shape kept to a few millimetres."""
+    beard = _cheek_line(_library(raw, "wild_thick_beard"), 0.005)
+    return _blended(_graded(beard, 0.0034, 0.0078), _trimmed(_library(raw, "wild_thick_moustache"), 0.0056, 0.08), 1.622, 1.672)
+
+
+def faded_beard(_head: Head, raw: Path) -> Style:
+    """Nothing at the sideburn, full along the jaw."""
+    beard = _cheek_line(_library(raw, "wild_thick_beard"), 0.0)
+    return _blended(_graded(beard, 0.0125, 0.0135, 0.0008), _trimmed(_library(raw, "wild_thick_moustache"), 0.0085, 0.08), 1.598, 1.656)
+
+
 def soul_patch(_head: Head, raw: Path) -> Style:
     """A tuft under the lip over a shadow of beard."""
     below, _ = stubble(_head, raw)
@@ -172,4 +221,7 @@ BEARDS = {
     "beard_walrus": walrus,
     "beard_ducktail": ducktail,
     "beard_soul": soul_patch,
+    "beard_italian": italian,
+    "beard_italianshort": short_italian,
+    "beard_faded": faded_beard,
 }

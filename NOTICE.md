@@ -1,12 +1,12 @@
 # Avisos e créditos
 
 **O Open Mat é um projeto pessoal, educacional e sem fins lucrativos.** Não é
-vendido nem monetizado de nenhuma forma, não tem build pública e não tem
+vendido nem monetizado de nenhuma forma e não tem
 relação, apoio ou patrocínio de nenhuma organização, evento, atleta ou marca
 citada no jogo.
 
 *English: Open Mat is a personal, educational, non-profit project. It is not
-affiliated with, endorsed by or sponsored by the UFC, THQ, Yuke's, EA, the
+affiliated with, endorsed by or sponsored by the UFC, THQ, Yuke's, EA, 2K, the
 IBJJF, the ADCC or any other organization, event, athlete or brand shown.
 Rights holders can ask for the removal of any material by opening an issue.*
 
@@ -43,6 +43,7 @@ retratadas. A arte da capa (`inputs/cover/`) foi gerada por inteligência artifi
 | --- | --- | --- |
 | [Godot Engine](https://godotengine.org/license/) | motor | MIT |
 | [MakeHuman](https://static.makehumancommunity.org/about/license.html), malha, roupas e biblioteca de barbas | `godot/assets/humans/` | CC0 |
+| CAP Hairstyle Overhaul (QuadDubs), com os Hidden Hairstyles (Lisocacci), mods de NBA 2K25 | 60 cortes em `godot/assets/humans/strands/`, convertidos por `tools/strands/pack.py` | Publicado sem licença escrita. Os direitos são dos autores e, no que vier do jogo, da 2K |
 | MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |
 | [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera e entrevista | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
 | Universal Animation Library (Quaternius) | `inputs/quaternius/` | CC0 |
@@ -53,7 +54,12 @@ retratadas. A arte da capa (`inputs/cover/`) foi gerada por inteligência artifi
 | [EOS](https://github.com/patrikhuber/eos) e [MediaPipe](https://github.com/google-ai-edge/mediapipe) | processador do Face Scan | Apache-2.0 |
 | [Surrey Face Model](https://github.com/patrikhuber/eos) | processador do Face Scan, fora do repositório | Só uso não comercial |
 
-A trilha sonora não está no repositório.
+## Trilha sonora
+
+As músicas em `godot/assets/music/tracks/` são gravações comerciais. Os direitos
+são dos artistas, das gravadoras e das editoras, citados no nome de cada arquivo e
+na tela do jogo. O projeto não tem licença sobre elas, e nada aqui autoriza usá-las
+ou redistribuí-las. O titular que quiser a retirada pode abrir uma issue.
 
 ## Face Scan e dados pessoais
 

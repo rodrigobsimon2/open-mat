@@ -1,26 +1,17 @@
-"""Long hair: loose, tied behind the head, and cornrows."""
+"""Long hair: loose, and hair tied behind the head."""
 
 from __future__ import annotations
 
 import numpy as np
 
-from tools.strands.groom import Groom, along, joined
+from tools.strands.groom import Groom, along
 from tools.strands.grow import AXIS_Z, Field, _tangent, above_hairline, azimuth, roots_for, scalp
-from tools.strands.head import Head, nearest, ramp, unit
+from tools.strands.head import Head, ramp, unit
 
 ## Rungs of a tied strand on the head and past the tie.
 ON_HEAD = 9
 PAST_TIE = 9
 CENTRE = np.array([0.0, 1.700, AXIS_Z])
-## Cornrows: degrees between rows, the last row over the ear, and the braid's size (m).
-ROW_DEG = 11.5
-LAST_ROW_DEG = 80.5
-PLY_WIDTH = 0.0042
-PLY_HEIGHT = 0.0018
-PLY_RADIUS = 0.0021
-PLY_PITCH = 0.017
-
-
 ## Hair tied back leaves the sideburns out, and passes over the ears.
 OVER_EAR = 1.6975
 
@@ -139,69 +130,3 @@ def bun(head: Head, tie: np.ndarray, centre: np.ndarray, radius: float, count: i
     )
     strands = np.concatenate([on_head, coil], axis=1)
     return Groom(strands[rng.permutation(number)], 0.0003)
-
-
-def row_path(head: Head, degrees: float, steps: int = 90) -> tuple[np.ndarray, np.ndarray]:
-    """The line of one cornrow from the forehead over the head and down to the nape: points and normals."""
-    tilt = np.radians(degrees)
-    across = np.array([np.sin(tilt), np.cos(tilt), 0.0])
-    turn = np.radians(np.linspace(20.0, 128.0, steps))
-    rays = unit(np.cos(turn)[:, None] * np.array([0.0, 0.0, 1.0]) + np.sin(turn)[:, None] * across)
-    points = _on_skin(head, rays)
-    inside = np.argmax(above_hairline(points) > 0.002)
-    points = points[inside:]
-    at = points[-1].copy()
-    fall = [points]
-    for _ in range(30):
-        height, normal = head.above(at[None])
-        at = at + _tangent(np.array([[0.0, -1.0, 0.0]]), normal)[0] * 0.004
-        if above_hairline(at[None])[0] < 0.012:
-            break
-        height, normal = head.above(at[None])
-        at = at - normal[0] * height[0]
-        fall.append(at[None].copy())
-    line = np.concatenate(fall)
-    return line, head.above(line)[1]
-
-
-def _on_skin(head: Head, rays: np.ndarray) -> np.ndarray:
-    """Where rays from the middle of the skull leave the skin."""
-    reach = np.full(len(rays), 0.09)
-    for _ in range(12):
-        height, normals = head.above(CENTRE + rays * reach[:, None])
-        reach -= height / np.maximum((rays * normals).sum(1), 0.35)
-    return CENTRE + rays * reach[:, None]
-
-
-def cornrows(head: Head, count: int = 15000, rungs: int = 11) -> tuple[Groom, Field]:
-    """Three-strand braids along the scalp; the skin shows between the rows."""
-    rng = np.random.default_rng(13)
-    rows = [row_path(head, degrees) for degrees in np.arange(-LAST_ROW_DEG, LAST_ROW_DEG + 0.1, ROW_DEG)]
-    lengths = np.array([np.linalg.norm(np.diff(line, axis=0), axis=1).sum() for line, _ in rows])
-    share = np.round(count * lengths / lengths.sum()).astype(int)
-    braids = [Groom(_braid(line, normals, number, rungs, rng), 0.0003) for (line, normals), number in zip(rows, share)]
-    lines = np.concatenate([line for line, _ in rows])
-
-    def under(points: np.ndarray) -> np.ndarray:
-        return scalp(points) * ramp(nearest(points, lines)[1][:, 0], 0.0078, 0.0052) * 0.95
-
-    return joined(*braids).shuffled(count, rng), under
-
-
-def _braid(line: np.ndarray, normals: np.ndarray, number: int, rungs: int, rng: np.random.Generator) -> np.ndarray:
-    arc = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))])
-    reach = 0.034
-    begin = rng.uniform(-0.2 * reach, arc[-1] - 0.5 * reach, number)
-    run = np.clip(begin[:, None] + np.linspace(0.0, reach, rungs)[None], 0.0, arc[-1] + 0.012)
-    place = np.stack([np.interp(run, arc, line[:, axis]) for axis in range(3)], axis=2)
-    normal = unit(np.stack([np.interp(run, arc, normals[:, axis]) for axis in range(3)], axis=2))
-    heading = unit(np.gradient(place, axis=1) + 1e-9)
-    side = unit(np.cross(normal, heading))
-    ply = rng.integers(0, 3, number)[:, None] * 2 * np.pi / 3
-    phase = 2 * np.pi * run / PLY_PITCH + ply
-    angle, size = rng.uniform(0, 2 * np.pi, number)[:, None], (rng.random(number) ** 0.5)[:, None] * PLY_RADIUS
-    # Thinner where a row begins and ends.
-    slim = 0.45 + 0.55 * np.minimum(ramp(run, 0.0, 0.02), ramp(run, arc[-1] + 0.005, arc[-1] - 0.02))
-    across = (np.sin(phase) * PLY_WIDTH + np.cos(angle) * size) * slim
-    over = (PLY_RADIUS + 0.001 + PLY_HEIGHT * np.sin(2 * phase) + np.sin(angle) * size) * slim + 0.0004
-    return place + side * across[..., None] + normal * over[..., None]

@@ -7,11 +7,11 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.spatial import cKDTree
 
 COAT_SIZE = 1024
 ## Skin samples behind one coat.
 COAT_SAMPLES = 260_000
-CHUNK = 4096
 
 
 def unit(vectors: np.ndarray) -> np.ndarray:
@@ -27,16 +27,8 @@ def ramp(values: np.ndarray, low: float, high: float) -> np.ndarray:
 
 def nearest(points: np.ndarray, targets: np.ndarray, count: int = 1) -> tuple[np.ndarray, np.ndarray]:
     """Indices (n, count) of the targets nearest to each point, and their distances."""
-    index = np.empty((len(points), count), np.int64)
-    distance = np.empty((len(points), count))
-    squares = (targets**2).sum(1)
-    for start in range(0, len(points), CHUNK):
-        part = points[start : start + CHUNK]
-        gap = (part**2).sum(1)[:, None] + squares - 2.0 * part @ targets.T
-        found = np.argpartition(gap, count - 1, axis=1)[:, :count] if count > 1 else gap.argmin(1)[:, None]
-        index[start : start + CHUNK] = found
-        distance[start : start + CHUNK] = np.sqrt(np.maximum(np.take_along_axis(gap, found, axis=1), 0.0))
-    return index, distance
+    distance, index = cKDTree(targets).query(points, count, workers=-1)
+    return index.reshape(len(points), count), distance.reshape(len(points), count)
 
 
 @dataclass

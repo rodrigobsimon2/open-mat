@@ -10,9 +10,8 @@ extends RefCounted
 const DEFAULT_KG: float = 77.0
 const HEIGHT_SPREAD_CM: float = 5.5
 const HEIGHT_MAX_CM: int = 203
-## Haircuts a rival may wear, by their number in HumanLooks.HAIR_STYLES (0 = the face's
-## own): all but the loose long ones, which nobody competes with.
-const LOOSE_HAIR: PackedStringArray = ["bob01", "long01", "ponytail01", "long02"]
+## Nobody competes with loose long hair, so no rival wears these types of Haircuts.GROUPS.
+const LOOSE_HAIR: PackedStringArray = ["LONG CUTS"]
 
 
 static func of(name: String, weight_kg: float) -> Dictionary:
@@ -38,11 +37,11 @@ static func of(name: String, weight_kg: float) -> Dictionary:
 
 
 static func _haircut(rng: RandomNumberGenerator) -> int:
-	## A number of HumanLooks.HAIR_STYLES, or 0 for the face's own cut.
+	## A number of Haircuts, or 0 for the face's own cut.
 	var choices: PackedInt32Array = [0]
-	for style: int in HumanLooks.HAIR_STYLES.size():
-		if not LOOSE_HAIR.has(HumanLooks.HAIR_STYLES[style]):
-			choices.append(style + 1)
+	for style: int in range(1, Haircuts.ids().size() + 1):
+		if not str(Haircuts.group_of(style)[0]) in LOOSE_HAIR:
+			choices.append(style)
 	return choices[rng.randi_range(0, choices.size() - 1)]
 
 

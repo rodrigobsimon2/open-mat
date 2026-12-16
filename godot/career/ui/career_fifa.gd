@@ -284,7 +284,7 @@ static func text(content: String, size: int, color: Color = WHITE, bold: bool = 
 
 
 static func fine(content: String, size: int, color: Color, width: float, heading: bool = false) -> Label:
-	## Compact wrapped text for dense modal cards (gym directory, travel):
+	## Compact wrapped text for dense modal cards (gym directory):
 	## exact sizes, without CareerStyle.readable's TV bump, so the lines fit
 	## the card (operator 30/11/2026: "ajuste o tamanho das fontes nos modais").
 	var label: Label = title(content, size, color, 700, false) if heading else body(content, size, color, 500)

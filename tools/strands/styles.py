@@ -2,11 +2,12 @@
 
 Operator 15/12/2026: "busque nas bibliotecas melhores cabelos e pelos faciais, os que tem
 disponíveis estão horríveis". The beards are the MPFB hair editor's (CC0) trimmed to each
-style; the cuts are grown by tools/strands/grow.py.
+style; our own cuts are grown by tools/strands/grow.py and the others come from a pack of
+hair cards (tools/strands/pack.py).
 
 Usage: python -m tools.strands.styles <folder> [style ...]
     <folder> holds head_*.f32 (build_strands.gd head) and raw/<groom>.npz
-    (tools/blender/human_strands.py); it receives <style>.bin, <style>.png and styles.json.
+    (tools/blender/human_strands.py) and raw/pack; it receives <style>.u16, <style>.png and styles.json.
 """
 
 from __future__ import annotations
@@ -20,13 +21,16 @@ import numpy as np
 
 from tools.strands.beards import BEARDS
 from tools.strands.fade import FORWARD_DOWN, Style, cut, even, faded
+from tools.strands.fashion import FASHION
 from tools.strands.groom import Groom, joined
-from tools.strands.grow import Comb, above_hairline, blend, constant, grow, radial, scalp, top
+from tools.strands.grow import Comb, blend, constant, grow, radial, scalp, top
 from tools.strands.head import COAT_SAMPLES, Head, Skin, coat, ramp, unit
-from tools.strands.locs import box_braids, dreadlocks
 from tools.strands.modern import MODERN
-from tools.strands.tied import behind, bun, cornrows, off_the_face, ponytail, sideburns
+from tools.strands.pack import PACK
+from tools.strands.tied import behind, bun, off_the_face, ponytail, sideburns
 
+## The box the game keeps the points in (HumanStrands.BOUNDS).
+BOX_CORNER, BOX_SIZE = np.array([-0.3, 1.2, -0.35]), np.array([0.6, 0.75, 0.65])
 ## Loose hair that grows below the cut's own level, at the nape.
 SHORTEST_M = 0.005
 
@@ -74,20 +78,6 @@ def slick_back(head: Head, _raw: Path) -> Style:
     return cut(head, Comb(length, flow, lift=lambda p: 0.3 + 0.25 * top(p) * ramp(p[:, 2], 0.06, 0.11), obey=0.45,
                           body=lambda p: 0.001 + 0.012 * top(p), gravity=0.05, uneven=0.1, locks=360, gather=0.6,
                           stray=0.05, rungs=8))
-
-
-def curly_top(head: Head, _raw: Path) -> Style:
-    """Curls on top of a high fade."""
-    return cut(head, Comb(faded(0.0014, 0.006, 0.042), FORWARD_DOWN, lift=lambda p: 0.4 + 0.4 * top(p), obey=0.16,
-                          body=lambda p: 0.001 + 0.016 * top(p), gravity=0.1, uneven=0.25, locks=420, gather=0.85,
-                          stray=0.3, curl=0.0042, curl_pitch=0.017, rungs=13, count=11000))
-
-
-def afro(head: Head, _raw: Path) -> Style:
-    """A rounded afro of tight coils."""
-    length = lambda p: 0.018 + 0.026 * ramp(above_hairline(p), 0.0, 0.05)
-    return cut(head, Comb(length, radial, lift=even(1.0), obey=0.02, body=even(0.0), gravity=0.0, uneven=0.12, locks=2200,
-                          gather=0.6, stray=0.22, curl=0.0021, curl_pitch=0.0085, rungs=14, count=11000))
 
 
 def mohawk(head: Head, _raw: Path) -> Style:
@@ -156,29 +146,34 @@ STYLES: dict[str, Callable[[Head, Path], Style]] = {
     "hair_short01": crop,
     "hair_short02": side_part,
     "hair_short04": brushed_up,
-    "hair_afro01": afro,
     "hair_bob01": loose(1.605, 0.003),
     "hair_bob02": low_bun,
-    "hair_braid01": lambda head, _raw: cornrows(head),
     "hair_long01": loose(1.535, 0.010),
     "hair_ponytail01": tied_tail,
     "hair_slick01": slick_back,
-    "hair_curls01": curly_top,
     "hair_knot01": top_knot,
     "hair_mohawk01": mohawk,
     "hair_long02": loose(1.540, 0.012, swept=True),
-    "hair_dreads01": dreadlocks,
-    "hair_braid02": box_braids,
     **MODERN,
+    **FASHION,
     **BEARDS,
+    **PACK,
 }
+
+
+def stored(groom: Groom, head: Head, name: str) -> np.ndarray:
+    """(points, 4) of 16 bits: each place in 65535ths of the box, and the head vertex it moves with."""
+    flat = groom.points.reshape(-1, 3)
+    share = (flat - BOX_CORNER) / BOX_SIZE
+    if share.min() < 0.0 or share.max() > 1.0:
+        raise ValueError(f"{name} reaches {flat.min(0)} .. {flat.max(0)}; expected it inside {BOX_CORNER} .. {BOX_CORNER + BOX_SIZE}")
+    return np.concatenate([np.round(share * 65535.0), head.nearest_vertex(flat)[:, None]], axis=1).astype("<u2")
 
 
 def write(folder: Path, head: Head, name: str, style: Style, skin: Skin) -> dict:
     groom, shade = style
     count, rungs = groom.points.shape[:2]
-    flat = groom.points.reshape(-1, 3)
-    np.concatenate([flat, head.nearest_vertex(flat)[:, None]], axis=1).astype(np.float32).tofile(folder / f"{name}.bin")
+    stored(groom, head, name).tofile(folder / f"{name}.u16")
     coat(skin, shade(skin.points)).save(folder / f"{name}.png")
     print(f"{name}: {count} strands of {rungs} points, {np.median(groom.lengths()) * 1000:.1f} mm")
     return {"strands": count, "per_strand": rungs, "width": groom.width}

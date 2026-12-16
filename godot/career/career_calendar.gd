@@ -66,7 +66,7 @@ class CareerEvent:
 			return "ABSOLUTE"
 		if org == "ADCC":
 			return AdccScoring.division(profile.weight_lbs, ruleset != BoutRules.ADCC_OPEN)
-		return profile.event_weight_class(org)
+		return profile.division_name()
 
 	func absolute_kind() -> String:
 		## How the Absolute of this event's day is entered (operator 13/12/2026): "arena" =

@@ -3,7 +3,7 @@ extends CareerTab
 ## FIGHT DAY (spec "composicao" §4, "UX e fluxo" §4):
 ## - TOURNAMENT BRACKET: the 8 / 16-man tree with the player's path in blue
 ##   and red, the next opponent (name, gym, OVR, archetype), the stamina
-##   ceiling left (fatigue, travel and wear of earlier fights) and
+##   ceiling left (fatigue and wear of earlier fights) and
 ##   ✕ STEP ON THE MAT -> loading screen -> arena;
 ## - POST-FIGHT SUMMARY: broadcast result card (result, method, net earnings,
 ##   skill points, hype) and, at the end of the event (podium or finish), the
@@ -144,21 +144,14 @@ static func _live(button: Button) -> bool:
 
 static func rival_condition(rival: CareerTournament.Entrant) -> String:
 	## What the scouting knows about how the rival arrives: his stamina
-	## ceiling and why (camp fatigue, bus trip). Example: "RIVAL STAMINA 75%, HEAVY CAMP"
-	var reasons: PackedStringArray = []
-	if rival.camp_fatigue >= 50:
-		reasons.append(LocalText.label("HEAVY CAMP"))
-	if rival.travel == "budget":
-		reasons.append(LocalText.label("CAME BY BUS"))
+	## ceiling and the camp behind it. Example: "RIVAL STAMINA 75%, HEAVY CAMP"
 	var text: String = LocalText.label("RIVAL STAMINA %d%%") % roundi(rival.stamina_ceiling * 100.0)
-	return text if reasons.is_empty() else "%s, %s" % [text, ", ".join(reasons)]
+	return "%s, %s" % [text, LocalText.label("HEAVY CAMP")] if rival.camp_fatigue >= 50 else text
 
 
 func _ceiling_reasons(cup: CareerTournament) -> PackedStringArray:
 	var state: CareerState = hub.session.state
 	var lines: PackedStringArray = PackedStringArray()
-	if cup.travel == "budget":
-		lines.append("PENALTY: -15% FROM BUDGET BUS TRAVEL")
 	if state.monthly_fatigue >= 50:
 		lines.append(LocalText.message("PENALTY: %s FROM CAMP FATIGUE (%d)") % ["-25%" if state.monthly_fatigue >= CareerWeek.INJURY_FATIGUE else "-10%", state.monthly_fatigue])
 	if state.injured:

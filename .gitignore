@@ -24,10 +24,6 @@ __pycache__/
 # wwiser v20260808 dump of every bank (222 MB); regenerate per AGENTS.md.
 /analysis/audio/wwiser/
 
-# Operator-supplied soundtrack audio (copyrighted); only the CSV and .gdignore are tracked.
-# /godot/assets/music/tracks/*
-!/godot/assets/music/tracks/.gdignore
-
 # Rust build output of the rash guard kit tool.
 /tools/rashguard_kit/target/
 /tools/ufc_reader/target/

@@ -96,7 +96,7 @@ static func run(
 ) -> BoutSim:
 	## One whole bout; read winner, method, points and stats afterwards.
 	## `ceilings`: starting stamina ceiling share of each fighter (career
-	## fight day: camp fatigue, travel, wear); empty = both fresh.
+	## fight day: camp fatigue, wear); empty = both fresh.
 	var sim: BoutSim = BoutSim.new()
 	sim.setup(a, a_archetype, b, b_archetype, seed_value, ruleset, level, ceilings, weights_kg)
 	while not sim.over:

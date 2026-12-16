@@ -227,9 +227,9 @@ func _test_absolute_rules() -> void:
 	var session: CareerSession = _session()
 	session.state.cash = 5000
 	var before: int = session.state.cash
-	_expect(adcc != null and not session.register(slam, "local", true), "the IBJJF cannot add the Absolute at registration")
-	_expect(session.register(adcc, "budget", true) and session.state.absolute_entries.has(adcc.id), "an ADCC Open registration can include the Absolute")
-	_expect(before - session.state.cash == adcc.fee + CareerSession.BUDGET_TRAVEL + CareerSession.absolute_fee(adcc), "and charges its own fee")
+	_expect(adcc != null and not session.register(slam, true), "the IBJJF cannot add the Absolute at registration")
+	_expect(session.register(adcc, true) and session.state.absolute_entries.has(adcc.id), "an ADCC Open registration can include the Absolute")
+	_expect(before - session.state.cash == adcc.fee + CareerSession.absolute_fee(adcc), "and charges its own fee")
 	_expect(CareerSession.absolute_fee(adcc) == 80 and CareerSession.absolute_fee(CareerCalendar.events_in(2026, 8).filter(func(e: CareerCalendar.CareerEvent) -> bool: return e.ruleset == BoutRules.ADCC_WORLDS)[0]) == 0, "the Open's Absolute costs $80, the Worlds' is free")
 	_expect(session.unregister(adcc) and session.state.cash == before and session.state.absolute_entries.is_empty(), "unregistering refunds it")
 	# IBJJF: a podium enters at the warm-up area, free.
@@ -244,14 +244,12 @@ func _test_absolute_rules() -> void:
 	var cash: int = session.state.cash
 	_expect(session.absolute_signup_open() and session.sign_absolute_at_arena() and session.state.cash == cash, "a gold at the IBJJF signs up for free")
 	_expect(session.absolute_pending() and not session.absolute_signup_open(), "and then the Absolute waits")
-	session.cup.travel = "budget"
 	var carried: float = session.cup.stamina_ceiling
 	_expect(session.begin_absolute() != null and session.in_absolute() and session.cup.stamina_ceiling == carried, "the Absolute begins with the day's wear")
 	var spread: float = 0.0
 	for entrant: CareerTournament.Entrant in session.cup.entrants:
 		spread = maxf(spread, absf(entrant.weight_kg - 80.0))
 	_expect(spread > 8.0, "its rivals come from every weight")
-	_expect(session.cup.travel == "budget", "the Absolute keeps the trip of the closed registration")
 	session.record_bout(false, "points", 0)
 	_expect(session.state.absolute_entries.is_empty(), "a fought Absolute leaves the save")
 	var loser: CareerSession = _session()

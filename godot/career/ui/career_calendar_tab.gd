@@ -9,8 +9,8 @@ extends CareerTab
 ##   so an event of week n sits on that week's Saturday (CareerEvent.week);
 ## - the inspector: the hero picture, the organization badge, DIVISION,
 ##   RULESET, ENTRY / PURSE and STATUS of the day under the cursor, and the
-##   REGISTER / UNREGISTER call. ✕ on an event registers (away events ask for
-##   the travel, CareerTravelModal) or unregisters; L2 / R2 change the month.
+##   REGISTER / UNREGISTER call. ✕ on an event registers (CareerEntryModal
+##   confirms the fee) or unregisters; L2 / R2 change the month.
 ## Event and camp photographs follow the selected day (UFC BJJ events: the
 ## operator's Fuji-mat photo). Opening the tab lands on the current week
 ## (operator, 30/11/2026): the cursor on its Monday, a white frame around its
@@ -456,9 +456,8 @@ func _on_register(event: CareerCalendar.CareerEvent) -> void:
 	if not reason.is_empty():
 		return
 	if event.invite_only:
-		if hub.session.register(event, "local"):
+		if hub.session.register(event):
 			hub.refresh_all()
 			focus_default()
 		return
-	# Local events too: the entry fee and the event's wear show before paying.
-	hub.open_modal(CareerTravelModal.create(hub, event))
+	hub.open_modal(CareerEntryModal.create(hub, event))

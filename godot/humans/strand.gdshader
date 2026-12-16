@@ -4,7 +4,10 @@ render_mode cull_disabled, skip_vertex_transform;
 // curve point by VERTEX_ID. Two highlights run along each strand (Kajiya-Kay with the
 // shifted lobes of Marschner), so light slides over the hair when the head turns.
 
-uniform sampler2D curve_points : filter_nearest, repeat_disable;
+// Whole numbers: a place inside the box HumanStrands.BOUNDS in 65535ths, and a head vertex.
+uniform usampler2D curve_points : filter_nearest, repeat_disable;
+uniform vec3 box_corner;
+uniform vec3 box_size;
 uniform sampler2D head_rest : filter_nearest, repeat_disable;
 uniform sampler2D head_now : filter_nearest, repeat_disable;
 uniform sampler2D head_normals : filter_nearest, repeat_disable;
@@ -33,7 +36,8 @@ float hash(float n) {
 }
 
 vec4 curve(int index) {
-	return texelFetch(curve_points, ivec2(index % ROW, index / ROW), 0);
+	uvec4 stored = texelFetch(curve_points, ivec2(index % ROW, index / ROW), 0);
+	return vec4(box_corner + vec3(stored.xyz) / 65535.0 * box_size, float(stored.w));
 }
 
 vec3 carried(vec4 point) {

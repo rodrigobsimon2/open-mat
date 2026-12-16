@@ -15,7 +15,8 @@ extends Control
 signal back_requested
 
 const ORIGIN_COLUMNS: int = 4
-const ORIGIN_CARD: Vector2 = Vector2(340.0, 112.0)
+const ORIGIN_CARD: Vector2 = Vector2(398.0, 150.0)
+const ORIGIN_MARK: float = 112.0
 
 var menu_buttons: Array[Button] = []
 var origin_page: Control
@@ -88,20 +89,18 @@ func _build_origin() -> void:
 	column.position = Vector2(140.0, 110.0)
 	origin_page.add_child(column)
 	column.add_child(CareerFifa.title("ORIGIN GYM SELECT", 72, UiTokens.INK, 800))
-	column.add_child(CareerFifa.text("The academy that made you a black belt. No training bonus: teams differ by fee, prestige and who trains there.", 20, CareerStyle.MUTED, false))
+	column.add_child(CareerFifa.text("Every team charges a monthly fee. You can switch later.", 20, CareerStyle.MUTED, false))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = ORIGIN_COLUMNS
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	column.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
+	var framed: MarginContainer = MarginContainer.new()  # room for the focus frame
+	framed.add_theme_constant_override("margin_top", 14)
+	framed.add_theme_constant_override("margin_bottom", 14)
+	framed.add_child(grid)
+	column.add_child(framed)
 	for gym: Dictionary in CareerCatalog.GYMS:
 		grid.add_child(_origin_card(gym))
-	for line: String in [
-		"Switching teams later needs overall and hype: each team lists its demand in the gym directory.",
-		"Verbal bond: leaving after 6+ months for a bigger team is natural. Leaving before 12 months, or twice in 24 months, tags you CREONTE.",
-		"Teaching classes waives the fee but locks one weekly block. IBJJF ranking points follow you through every team switch.",
-	]:
-		column.add_child(CareerFifa.wrap("•  " + LocalText.message(line), 18, CareerStyle.TEXT, 1400.0))
 	start_button = CareerFifa.option("", CareerFifa.CYAN, 640.0)
 	start_button.pressed.connect(start_career)
 	column.add_child(start_button)
@@ -112,16 +111,17 @@ func _build_origin() -> void:
 func _origin_card(gym: Dictionary) -> Button:
 	var gym_id: String = str(gym["id"])
 	var button: Button = CareerFifa.card(ORIGIN_CARD)
-	var row: HBoxContainer = CareerStyle.hbox(12)
-	row.position = Vector2(12.0, 10.0)
-	row.size = ORIGIN_CARD - Vector2(24.0, 20.0)
+	var row: HBoxContainer = CareerStyle.hbox(18)
+	row.position = Vector2(16.0, 12.0)
+	row.size = ORIGIN_CARD - Vector2(32.0, 24.0)
 	button.add_child(row)
-	row.add_child(CareerStyle.gym_mark(gym_id, 80.0))
-	var text: VBoxContainer = CareerStyle.vbox(2)
-	var width: float = ORIGIN_CARD.x - 24.0 - 80.0 - 12.0
-	text.add_child(CareerFifa.fine(str(gym["name"]), 19, CareerStyle.TEXT, width, true))
-	text.add_child(CareerFifa.fine("%s · %s/mo" % [gym["city"], CareerStyle.money(int(gym["cost"]))], 13, CareerStyle.MUTED, width))
-	var picked: Label = CareerFifa.fine("✓ ORIGIN GYM", 14, CareerStyle.GREEN, width, true)
+	row.add_child(CareerStyle.gym_mark(gym_id, ORIGIN_MARK))
+	var text: VBoxContainer = CareerStyle.vbox(4)
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	var width: float = ORIGIN_CARD.x - 32.0 - ORIGIN_MARK - 18.0
+	text.add_child(CareerFifa.fine(str(gym["name"]), 22, CareerStyle.TEXT, width, true))
+	text.add_child(CareerFifa.fine(LocalText.label("%s / MONTH") % CareerStyle.money(int(gym["cost"])), 18, CareerStyle.MUTED, width))
+	var picked: Label = CareerFifa.fine("✓ ORIGIN GYM", 16, CareerStyle.GREEN, width, true)
 	picked.name = "Picked"
 	text.add_child(picked)
 	row.add_child(text)

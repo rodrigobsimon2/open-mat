@@ -385,7 +385,7 @@ func _test_commitments_take_blocks() -> void:
 	CareerSponsorship.weekly_calls(state)
 	var before: Dictionary = _agenda_dates(state)
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, state.month):
-		session.register(event, "budget")
+		session.register(event)
 	_expect(state.registrations.size() >= 2 and _agenda_dates(state) == before, "registering for competitions never moves a commitment")
 	for event_id: String in state.registrations.keys():
 		session.unregister(CareerCalendar.event_by_id(event_id))
@@ -441,7 +441,7 @@ func _test_condition() -> void:
 	_expect(forecast == Vector2i(state.monthly_fatigue, state.weekly_energy) and state.weekly_energy < 60, "the planner forecasts next week's fatigue and energy: %s" % str(forecast))
 	var sharp: CareerState = CareerState.new_career()
 	sharp.month = 2
-	_expect(CareerCondition.rusty(sharp) and is_equal_approx(CareerWeek.stamina_ceiling(sharp, "pro"), 0.95), "a month without sparring or bouts starts the fight rusty")
+	_expect(CareerCondition.rusty(sharp) and is_equal_approx(CareerWeek.stamina_ceiling(sharp), 0.95), "a month without sparring or bouts starts the fight rusty")
 	sharp.slots = PackedStringArray(["sparring", "", "weights", "", ""])
 	CareerWeek.run_week(sharp, null)
 	_expect(not CareerCondition.rusty(sharp) and CareerCondition.bout_fatigue(sharp) == 7, "sparring keeps sharp and strength work eases the bouts")
@@ -638,7 +638,7 @@ func _test_month_close() -> void:
 	_expect(recovered.monthly_fatigue == 1, "recovery and legacy saves respect the fatigue floor")
 	recovered.monthly_fatigue += 110
 	_expect(recovered.monthly_fatigue == 100 and recovered.injured, "maximum fatigue causes injury")
-	_expect(is_equal_approx(CareerWeek.stamina_ceiling(recovered, "local"), 0.65), "exhaustion and injury reduce starting stamina")
+	_expect(is_equal_approx(CareerWeek.stamina_ceiling(recovered), 0.65), "exhaustion and injury reduce starting stamina")
 	var season: CareerState = CareerState.new_career()
 	season.month = 12
 	season.ibjjf_results.append({"season": 2026, "placement": 1, "stars": 7, "event": "W"})
@@ -696,11 +696,11 @@ func _test_coaching_survives_reload() -> void:
 
 func _test_stamina_ceiling() -> void:
 	var state: CareerState = CareerState.new_career()
-	_expect(is_equal_approx(CareerWeek.stamina_ceiling(state, "pro"), 1.0), "rested + pro travel: full ceiling")
+	_expect(is_equal_approx(CareerWeek.stamina_ceiling(state), 1.0), "rested: full ceiling")
 	state.monthly_fatigue = 60
-	_expect(is_equal_approx(CareerWeek.stamina_ceiling(state, "budget"), 0.75), "fatigue 50-79 (-10%) + bus (-15%)")
+	_expect(is_equal_approx(CareerWeek.stamina_ceiling(state), 0.9), "fatigue 50-79: -10%")
 	state.monthly_fatigue = 85
-	_expect(is_equal_approx(CareerWeek.stamina_ceiling(state, "local"), 0.75), "fatigue 80+: -25%")
+	_expect(is_equal_approx(CareerWeek.stamina_ceiling(state), 0.75), "fatigue 80+: -25%")
 	var pool: StaminaPool = StaminaPool.new(100.0)
 	pool.start_at_ceiling(0.75)
 	_expect(is_equal_approx(pool.current_max, 75.0) and is_equal_approx(pool.lost_ceiling, 0.0), "the pool starts lowered, not as lost ceiling")
@@ -751,8 +751,8 @@ func _test_registration() -> void:
 	var session: CareerSession = _session()
 	var march: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in(2026, 3)
 	var away: CareerCalendar.CareerEvent = _find(march, "IBJJF")
-	_expect(not session.is_local_event(away) and session.register_block_reason(away) == "", "an away IBJJF Open is open to a Free Agent")
-	_expect(session.register(away, "budget") and session.state.cash == 600 - away.fee - 180, "fee + $180 bus paid")
+	_expect(session.register_block_reason(away) == "", "an IBJJF Open is open to a Free Agent")
+	_expect(session.register(away) and session.state.cash == 600 - away.fee, "only the event's fee is paid")
 	_expect(session.register_block_reason(away) == "REGISTERED", "registered once")
 	var ufc_card: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 4), "UFC BJJ")
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 4):
@@ -770,19 +770,27 @@ func _test_registration() -> void:
 	session.state.cash = 0
 	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "NOT ENOUGH CASH", "an empty wallet blocks entries")
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
-	session.state.active_gym_id = "checkmat"
-	var worlds: CareerCalendar.CareerEvent = CareerCalendar._grand_slam(2026, 12)
-	session.state.cash = worlds.fee
-	_expect(session.register_block_reason(rio) == "NOT ENOUGH CASH", "Checkmat to Rio requires a travel budget")
-	_expect(session.register(worlds, "pro") and session.state.cash == 0 and session.state.registrations[worlds.id] == "local", "Checkmat to Anaheim charges entry only")
-	session.state.active_gym_id = "atos_hq"
-	_expect(not session.is_local_event(worlds), "changing gym changes the local venues")
-	_expect(session.unregister(worlds) and session.state.cash == worlds.fee, "cancellation refunds the booked fare after a move")
-	session.state.active_gym_id = "checkmat"
-	session.state.cash = 600
-	_expect(not session.register(rio, "local") and session.state.cash == 600, "Rio cannot be booked with free travel from California")
-	_expect(session.register(rio, "budget") and session.state.cash == 600 - rio.fee - CareerSession.BUDGET_TRAVEL, "Checkmat to Rio charges travel plus entry")
+	session.state.cash = rio.fee - 1
+	_expect(session.register_block_reason(rio) == "NOT ENOUGH CASH" and not session.register(rio), "a dollar short of the fee does not enter")
+	session.state.cash = rio.fee
+	_expect(session.register(rio) and session.state.cash == 0, "the fee alone enters (operator 15/12/2026: no travel cost)")
+	var ahead: CareerCalendar.CareerEvent = CareerCalendar._grand_slam(2026, 12)
+	session.state.cash = ahead.fee
+	_expect(session.register(ahead) and session.unregister(ahead) and session.state.cash == ahead.fee, "and comes back while the event is ahead")
+	_test_old_travel(rio)
 	_expect(session.fight_event() != null and session.fight_event().id == rio.id, "week 1: fight day for the Rio Open")
+
+
+func _test_old_travel(rio: CareerCalendar.CareerEvent) -> void:
+	## A save up to 0.4.0 paid $180 or $650 for the trip with the entry.
+	var old: CareerState = CareerState.new_career()
+	old.cash = 100
+	old.registrations = {rio.id: "budget", "ufccard_2026_2": "pro", "ibjjfopen_2025_3": "pro", "local": "local"}
+	old.fought_events.append("ibjjfopen_2025_3")
+	CareerSession.refund_old_travel(old)
+	_expect(old.cash == 280, "trips to events ahead come back, invited and fought ones do not (%d)" % old.cash)
+	CareerSession.refund_old_travel(old)
+	_expect(old.cash == 280 and old.registrations[rio.id] == CareerSession.ENTERED, "only once")
 
 
 func _test_loyalty() -> void:
@@ -830,11 +838,11 @@ func _test_rivals_arrive_worn() -> void:
 	var worn: int = 0
 	for index: int in range(1, cup.entrants.size()):
 		var rival: CareerTournament.Entrant = cup.entrants[index]
-		_expect(is_equal_approx(rival.stamina_ceiling, CareerWeek.ceiling_for(rival.camp_fatigue, rival.travel, false)), "rival %d: the player's ceiling rule" % index)
+		_expect(is_equal_approx(rival.stamina_ceiling, CareerWeek.ceiling_for(rival.camp_fatigue, false)), "rival %d: the player's ceiling rule" % index)
 		worn += 1 if rival.stamina_ceiling < 1.0 else 0
 	_expect(worn > 0 and worn < cup.entrants.size() - 1, "some rivals arrive worn, not all (%d of 15)" % worn)
 	_expect(is_equal_approx(_cup(16).entrants[3].stamina_ceiling, cup.entrants[3].stamina_ceiling), "arrival is seeded by the event")
-	_expect(is_equal_approx(CareerWeek.ceiling_for(85, "budget", false), 0.6), "heavy camp and bus: 60%")
+	_expect(is_equal_approx(CareerWeek.ceiling_for(85, true), 0.65), "heavy camp and injury: 65%")
 	var winner: CareerTournament.Entrant = CareerTournament.Entrant.new()
 	winner.stamina_ceiling = 0.9
 	CareerTournament.wear(winner)
@@ -1037,12 +1045,12 @@ func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEve
 		_expect(logo.texture.resource_path == CareerCatalog.sponsor_logo("kingz"), "sponsor invitation uses its brand logo")
 		sponsor_mark.free()
 	var march_ufc_open: CareerCalendar.CareerEvent = CareerCalendar._ufc_open(2026, 3)
-	state.registrations[march_ufc_open.id] = "budget"
+	state.registrations[march_ufc_open.id] = CareerSession.ENTERED
 	var cash_before_accept: int = state.cash
 	var hype: int = state.hype
 	CareerMedia.resolve_invite(state, str(state.invites[0]["id"]), true)
 	_expect(CareerUfcInvite.invited(state, "ufccard_2026_2") and state.is_free_agent() and state.hype == hype + 250, "accepting opens that card and raises hype")
-	_expect(not state.registrations.has(march_ufc_open.id) and state.cash == cash_before_accept + march_ufc_open.fee + CareerSession.BUDGET_TRAVEL, "accepting refunds upcoming Open registrations")
+	_expect(not state.registrations.has(march_ufc_open.id) and state.cash == cash_before_accept + march_ufc_open.fee, "accepting refunds upcoming Open registrations")
 	CareerUfcInvite.weekly_check(state)
 	_expect(state.invites.is_empty(), "a card is offered only once")
 	state.week = 4
@@ -1052,11 +1060,11 @@ func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEve
 	state.week = 1
 	state.cash = 5000
 	var booked: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufccard_2026_2")
-	_expect(session.register_block_reason(booked) == "FIGHT CONFIRMED" and state.registrations.get(booked.id) == "pro", "accepted fight is automatically booked with paid travel")
+	_expect(session.register_block_reason(booked) == "FIGHT CONFIRMED" and state.registrations.get(booked.id) == CareerSession.ENTERED, "accepted fight is automatically booked")
 	_expect(not session.unregister(booked), "confirmed fight cannot be removed in the calendar")
 	for open: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, 2) + CareerCalendar.events_in(state.year, 3):
 		if open.id != booked.id:
-			_expect(session.register_block_reason(open) == "LOCKED BY UFC BJJ FIGHT" and not session.register(open, "local"), "confirmed fight blocks other competitions: " + open.name)
+			_expect(session.register_block_reason(open) == "LOCKED BY UFC BJJ FIGHT" and not session.register(open), "confirmed fight blocks other competitions: " + open.name)
 	state.week = booked.week
 	_expect(session.fight_event().id == booked.id, "confirmed fight is ready for fight week")
 	_expect(session.register_block_reason(CareerCalendar.event_by_id("ufccard_2026_4")) == "LOCKED BY UFC BJJ FIGHT", "other cards stay closed")
@@ -1409,36 +1417,28 @@ func _test_hub_screens() -> void:
 	calendar.month_step(1)
 	var away: CareerCalendar.CareerEvent = null
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 2):
-		if not session.is_local_event(event) and not event.invite_only and session.register_block_reason(event).is_empty():
+		if not event.invite_only and session.register_block_reason(event).is_empty():
 			away = event
 	calendar.show_day(CareerCalendarTab.day_of(away))
 	_expect(calendar.focused_event != null and calendar.focused_event.id == away.id, "the cursor on an event fills the inspector")
 	calendar._on_register(away)
 	await process_frame
-	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerTravelModal, "away event opens the travel modal")
+	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerEntryModal, "an event opens the entry confirmation")
 	var cash: int = session.state.cash
-	var trip: CareerTravelModal = hub.modals[0] as CareerTravelModal
-	_expect(root.gui_get_focus_owner() == trip.options[0], "the travel modal opens on BUDGET")
-	for month: int in range(1, 13):
-		var open: CareerCalendar.CareerEvent = CareerCalendar._adcc_open(2026, month)
-		if session.is_local_event(open):
-			continue
-		var adcc: CareerTravelModal = hub.open_modal(CareerTravelModal.create(hub, open)) as CareerTravelModal
-		await process_frame
-		# Operator 13/12/2026: with the Absolute button above, BUDGET was out of reach.
-		var stops: Array[Control] = [adcc.options[1], adcc.options[0], adcc.absolute_button, adcc.options[0]]
-		var walked: Array[Control] = []
-		for action: StringName in [&"ui_right", &"ui_left", &"ui_up", &"ui_down"]:
-			_press(action)
-			await process_frame
-			walked.append(root.gui_get_focus_owner())
-		_expect(walked == stops, "ADCC Open travel: → PRO, ← BUDGET, ↑ Absolute, ↓ BUDGET")
-		adcc.close()
-		await process_frame
-		break
-	(hub.modals[0] as CareerTravelModal).options[0].pressed.emit()
+	var entry: CareerEntryModal = hub.modals[0] as CareerEntryModal
+	_expect(root.gui_get_focus_owner() == entry.confirm_button and str(away.fee) in entry.confirm_button.text, "the cursor starts on CONFIRM ENTRY, with the fee")
+	var adcc: CareerEntryModal = hub.open_modal(CareerEntryModal.create(hub, CareerCalendar._adcc_open(2026, 1))) as CareerEntryModal
 	await process_frame
-	_expect(session.state.registrations.has(away.id) and hub.modals.is_empty(), "budget travel registers")
+	_press(&"ui_up")
+	await process_frame
+	_expect(root.gui_get_focus_owner() == adcc.absolute_button, "↑ reaches the Absolute of an ADCC Open")
+	adcc.absolute_button.pressed.emit()
+	_expect(str(adcc.event.fee + CareerSession.ABSOLUTE_SIGNUP_FEE) in adcc.confirm_button.text, "the Absolute's fee joins the total: " + adcc.confirm_button.text)
+	adcc.close()
+	await process_frame
+	entry.confirm_button.pressed.emit()
+	await process_frame
+	_expect(session.state.registrations.has(away.id) and hub.modals.is_empty(), "✕ registers")
 	var paid: int = cash - session.state.cash
 	calendar._on_register(away)
 	_expect(not session.state.registrations.has(away.id) and session.state.cash == cash, "✕ again unregisters and refunds %d" % paid)
@@ -1665,7 +1665,7 @@ func _test_fight_day_flow() -> void:
 func _fight_day_flow() -> void:
 	var session: CareerSession = _session()
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
-	session.register(rio, "budget")
+	session.register(rio)
 	session.state.invites.clear()  # an unanswered invite would hold the week
 	var hub: CareerHub = _hub(session)
 	await process_frame
@@ -1930,7 +1930,7 @@ func _fight_day_flow() -> void:
 	session.state.week = 4
 	session.state.cash = 5000
 	var january_open: CareerCalendar.CareerEvent = CareerCalendar._second_open(session.state.year, 1)
-	_expect(session.register(january_open, "budget"), "register for the last weekend of the month")
+	_expect(session.register(january_open), "register for the last weekend of the month")
 	session.run_camp()
 	session.begin_fight_day()
 	session.record_bout(false, "points", 1)
@@ -1986,8 +1986,8 @@ func _test_entry_and_title() -> void:
 	await process_frame
 	await process_frame
 	_expect(entry.draft.weight_lbs == 170 and entry.draft.height_cm == 193, "LS: X is weight, Y is height")
-	_expect(entry.draft.weight_class().begins_with("Welterweight"), "the division follows the weight")
-	_expect(build.build_view.body_pad.active and "WELTERWEIGHT" in build.build_view.division_label.text.to_upper(), "body pad and division readout follow the stick")
+	_expect(entry.draft.weight_class().begins_with("Middle"), "the division follows the weight")
+	_expect(build.build_view.body_pad.active and "MIDDLE" in build.build_view.division_label.text.to_upper(), "body pad and division readout follow the stick")
 	var lowest: float = build.build_view.columns.get_rect().end.y
 	for section: String in build.build_view.panels:
 		lowest = maxf(lowest, build.build_view.panels[section].get_rect().end.y)
@@ -2062,7 +2062,7 @@ func _test_capture_regressions() -> void:
 	_expect(CareerStyle.cached_texture(path) == CareerStyle.cached_texture(path), "logos are cached between screen rebuilds")
 	var session: CareerSession = _session()
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
-	session.register(rio, "budget")
+	session.register(rio)
 	session.state.week = 2
 	_expect(session.next_registered() == null, "a past registration is not the NEXT EVENT")
 
@@ -2123,13 +2123,6 @@ func _test_screen_polish() -> void:
 	session.state.invites.append(CareerMedia.sponsor_offer(session.state, "gatorade"))
 	var hub: CareerHub = _hub(session)
 	await process_frame
-	session.state.active_gym_id = "checkmat"
-	var rio_trip: CareerTravelModal = CareerTravelModal.create(hub, CareerCalendar._ibjjf_open(2026, 1))
-	_expect(rio_trip.options.size() == 2, "Rio Open offers both travel packages from Checkmat HQ")
-	rio_trip.free()
-	var anaheim_trip: CareerTravelModal = CareerTravelModal.create(hub, CareerCalendar._grand_slam(2026, 12))
-	_expect(anaheim_trip.options.size() == 1, "Anaheim shows local entry from Checkmat HQ")
-	anaheim_trip.free()
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.ensure(self)
 	_expect(soundtrack.card_compact and is_equal_approx(soundtrack.card_origin.y, CareerHub.NOW_PLAYING_ORIGIN.y), "now-playing card docked in the header row")
 	_expect(soundtrack.card_origin.x + CareerHub.NOW_PLAYING_WIDTH <= CareerStyle.WIDTH - CareerStyle.MARGIN_X, "docked card inside the safe margin")
@@ -2189,7 +2182,7 @@ func _test_competition_wear() -> void:
 	var session: CareerSession = _session()
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
 	session.state.slots = PackedStringArray(["drill", "", "", "", "sparring"])
-	_expect(session.register(rio, "budget") and session.state.cash == CareerState.START_CASH - rio.fee - CareerSession.BUDGET_TRAVEL, "Rio charges entry and budget travel")
+	_expect(session.register(rio) and session.state.cash == CareerState.START_CASH - rio.fee, "Rio charges the entry")
 	_expect(session.state.slots[4] == "sparring", "registering keeps the fifth camp block")
 	_expect(CareerWeek.assign(session.state, 1, "rest"), "a recovery block can be planned alongside the event")
 	var schedule: Array[Dictionary] = CareerWeekSim.Snapshot.plan(session.state)
@@ -2234,7 +2227,7 @@ func _test_competition_wear() -> void:
 					pair = [by_week[event.week], event]
 				by_week[event.week] = event
 	if not pair.is_empty():
-		_expect(busy.register(pair[0], "budget") and busy.register_block_reason(pair[1]) == "ANOTHER EVENT THAT WEEK", "one event per week: the athlete picks one")
+		_expect(busy.register(pair[0]) and busy.register_block_reason(pair[1]) == "ANOTHER EVENT THAT WEEK", "one event per week: the athlete picks one")
 
 
 func _test_division_medals(session: CareerSession) -> void:

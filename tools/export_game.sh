@@ -205,6 +205,16 @@ smoke_test() {
     fi
 }
 
+check_raw_files() {
+    # check_raw_files <godot> <project> <pck>: the SVG icons and the songs are in the pack
+    # and open. Up to 0.4.0 they were silently left out (addons/raw_files).
+    list="$(dirname "$3")/../raw_files.txt"
+    "$1" --headless --path "$2" -s res://tools/check_exported_pack.gd -- --list 2>/dev/null | sed -n 's/^raw //p' >"$list"
+    "$1" --headless --main-pack "$3" -s "$2/tools/check_exported_pack.gd" -- "$list" >"$list.log" 2>&1 \
+        || { tail -n 20 "$list.log" >&2; fail "files the game reads are missing from the pack; log in $list.log."; }
+    echo "$(wc -l <"$list" | tr -d ' ') raw files are in the pack"
+}
+
 main() {
     [ $# -ge 2 ] || fail "usage: tools/export_game.sh <project copy> <output dir> [server url]"
     project=$(cd "$1" && pwd -P)
@@ -235,6 +245,7 @@ main() {
     python3 "$TOOLS/pe_checksum.py" "$out/windows/OpenMat.exe" || fail "could not write the checksum of OpenMat.exe."
     echo "Running the exported pack headless"
     smoke_test "$godot" "$out/windows/OpenMat.pck"
+    check_raw_files "$godot" "$project" "$(cd "$out/windows" && pwd -P)/OpenMat.pck"
     (cd "$out/windows" && zip -q -r "$out/OpenMat-windows.zip" .)
     write_update "$out" "$version" "${OPEN_MAT_BUILD:-0}"
     write_checksums "$out"
