@@ -164,15 +164,32 @@ func _career() -> void:
 
 
 func _office_article(hub: CareerHub) -> void:
-	## The Office reader with an article open, a long one and a short one in the inbox.
+	## The messages: a conversation that waits for an answer, a magazine with a cover and news.
 	var state: CareerState = hub.session.state
 	state.post("flo_news", "Open Mat athlete takes gold at the Rio Open with three submissions in four bouts.", 140)
-	state.post("graciemag", "A new name on the no-gi circuit.", -20)
-	hub.switch_tab(3)
-	var office: CareerOfficeTab = hub.tabs[3] as CareerOfficeTab
-	office.post_buttons[1].pressed.emit()
+	CareerMedia.offer_cover(state, "IBJJF GRAND SLAM")
+	CareerMedia.resolve_invite(state, str(state.invites[-1]["id"]), true)
+	CareerMedia.add_invite(state, CareerMedia.sponsor_offer(state, "kingz"))
+	CareerMedia.add_invite(state, CareerMedia.seminar_invite(state))
+	hub.switch_tab(CareerHeader.OFFICE_TAB)
+	var office: CareerOfficeTab = hub.tabs[CareerHeader.OFFICE_TAB] as CareerOfficeTab
 	await process_frame
-	await _save(hub, "career-office-article")
+	await _save(hub, "career-messages")
+	office.open_sender = ""
+	office._open(0, true)
+	await _save(hub, "career-messages-typing")
+	office.conversation.finish_typing()
+	office._open(office._index_of("graciemag"), false)
+	await _save(hub, "career-messages-cover")
+	for cover: Dictionary in _sample_covers(state):
+		await _modal(hub, CareerCoverModal.create(hub, cover), "career-cover-" + str(cover["outlet"]))
+
+
+func _sample_covers(state: CareerState) -> Array[Dictionary]:
+	var covers: Array[Dictionary] = []
+	for outlet: String in CareerMedia.COVER_OUTLETS:
+		covers.append(CareerMedia.cover_data(state, outlet, "IBJJF GRAND SLAM"))
+	return covers
 
 func _modal(hub: CareerHub, modal: CareerModal, id: String) -> void:
 	hub.open_modal(modal)
@@ -187,14 +204,9 @@ func _career_modals(hub: CareerHub) -> void:
 	await _modal(hub, CareerEntryModal.create(hub, event), "career-entry")
 	hub.switch_tab(CareerHeader.TABS.find("TRAINING"))
 	await _modal(hub, CareerActivityModal.create(hub, 0), "career-activity")
-	await _modal(hub, CareerFreeBlocksModal.create(hub), "career-free-blocks")
 	await _modal(hub, CareerRatingsModal.create(hub), "career-ratings")
 	await _modal(hub, CareerTraitsModal.create(hub), "career-traits")
-	var gym: CareerGymModal = CareerGymModal.create(hub)
-	hub.open_modal(gym)
-	await _save(hub, "career-gym")
-	await _modal(hub, CareerCreonteModal.create(hub, "checkmat", gym), "career-creonte")
-	hub.close_modal(gym)
+	await _modal(hub, CareerGymModal.create(hub), "career-gym")
 	hub.switch_tab(CareerHeader.OFFICE_TAB)
 	await _modal(hub, CareerRecordModal.create(hub), "career-record-empty")
 	session.state.bout_results = _sample_bouts()
@@ -205,9 +217,9 @@ func _career_modals(hub: CareerHub) -> void:
 	session.profile.wins = 0
 	session.profile.losses = 0
 	await _modal(hub, CareerPartnersModal.create(hub), "career-partners-empty")
-	var offer: Dictionary = CareerMedia.sponsor_offer(session.state, "fuji_mats")
-	await _modal(hub, CareerDecisionModal.create(hub, offer), "career-sponsor-offer")
-	await _sponsor_call(hub, offer)
+	CareerSponsorship.sign(session.state, CareerCatalog.sponsor("kingz"), 900)
+	CareerSponsorship.sign(session.state, CareerCatalog.sponsor("gatorade"), 3000)
+	session.state.active_contract = CareerMedia.FLO_OFFER.duplicate()
 	hub.switch_tab(CareerHeader.OFFICE_TAB)
 	await _modal(hub, CareerPartnersModal.create(hub), "career-partners")
 	hub.switch_tab(CareerHeader.TABS.find("STORE"))
@@ -247,22 +259,6 @@ func _tally(counts: Array) -> Dictionary:
 	return tally
 
 
-func _sponsor_call(hub: CareerHub, offer: Dictionary) -> void:
-	var state: CareerState = hub.session.state
-	CareerMedia.resolve_invite(state, str(offer["id"]), true)
-	for week: int in range(2, 5):
-		state.week = week
-		CareerSponsorship.weekly_calls(state)
-		for pending: Dictionary in state.invites:
-			if pending.get("kind") == "sponsor_call":
-				await _modal(hub, CareerDecisionModal.create(hub, pending), "career-sponsor-commitment")
-				var calendar: CareerCalendarTab = hub.tabs[2]
-				hub.switch_tab(2)
-				calendar.show_day(int(state.sponsor_commitments[pending["id"]]["day"]))
-				await _save(hub, "career-calendar-sponsor")
-				return
-	push_error("Sponsor fixture did not produce a commitment")
-	failed = true
 
 
 func _career_fight(hub: CareerHub) -> void:

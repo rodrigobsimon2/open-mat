@@ -2,7 +2,8 @@ class_name CareerCentralTab
 extends CareerTab
 ## CENTRAL, the hub (spec v2 §3.1 / UX §2.1), two columns 48% | 52%:
 ## - left: ADVANCE (33%: WEEK n | MON YYYY and the Mon-Fri strip; ✕ runs the
-##   week, FIGHT DAY in an event week), then NOTIFICATIONS (unread posts and
+##   week, FIGHT DAY in an event week; △ skips the weeks to the registered event),
+##   then NOTIFICATIONS (unread posts and
 ##   invites, ✕ OFFICE) and RANKING (#n IBJJF · pts, ✕ RANKING);
 ## - right: NEXT EVENT (65%: the registered event, or the next one open;
 ##   ✕ CALENDAR) and the red TRAINING banner (35%, ✕ TRAINING).
@@ -44,7 +45,16 @@ func focus_default() -> void:
 
 
 func prompts() -> String:
-	return CareerHub.pad_prompts(hub.session.advance_action())
+	var reason: String = hub.session.skip_stop_reason()
+	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ SELECT", "", "△ SKIP TO EVENT" if reason.is_empty() else "△ MESSAGES")
+
+
+func tertiary() -> void:
+	## △ skips to the event while nothing needs the athlete, else opens the messages.
+	if hub.session.skip_stop_reason().is_empty():
+		hub.skip_to_event()
+	else:
+		super.tertiary()
 
 
 func _tile(rect: Rect2, fill: Color) -> Button:
@@ -104,8 +114,8 @@ func _light_photo_tile(rect: Rect2, file: String, photo_share: float, focal: Vec
 func _notifications(rect: Rect2) -> Button:
 	var tile: Button = _light_photo_tile(rect, "john-danaher-gordon-ryan.jpg", 0.68, Vector2(0.58, 0.14))
 	CareerFifa.place(tile, CareerFifa.title("NOTIFICATIONS", 40, CareerFifa.CRIMSON), Vector2(22.0, 16.0))
-	CareerFifa.place(tile, CareerFifa.body("News and invites", 20, UiTokens.INK_2, 500), Vector2(22.0, 62.0))
-	var unread: int = CareerOfficeTab.unread_count(hub.session.state)
+	CareerFifa.place(tile, CareerFifa.body("Messages and news", 20, UiTokens.INK_2, 500), Vector2(22.0, 62.0))
+	var unread: int = CareerThreads.unread_count(hub.session.state)
 	var news: String = LocalText.message("1 new") if unread == 1 else LocalText.message("%d new") % unread
 	var count: PanelContainer = CareerFifa.tag(news if unread > 0 else "All read", UiTokens.ACCENT if unread > 0 else UiTokens.PAPER_3, UiTokens.ACCENT_INK, 17)
 	CareerFifa.place(tile, count, Vector2(22.0, 98.0))
@@ -213,7 +223,7 @@ func _training(rect: Rect2) -> Button:
 	CareerFifa.photo(tile, "nogi-training.jpg", Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), Vector2(0.48, 0.22))
 	CareerFifa.gradient(tile, Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), UiTokens.PAPER_2, Color(UiTokens.PAPER_2, 0.2), 90.0)
 	CareerFifa.place(tile, CareerFifa.title("TRAINING", 44, UiTokens.INK), Vector2(UiTokens.SPACE_LG, rect.size.y * 0.24))
-	CareerFifa.place(tile, CareerFifa.body("Grow attributes, stamina and fight IQ in up to 3 sessions a week.", 20, UiTokens.INK_2, 500), Vector2(UiTokens.SPACE_LG, rect.size.y * 0.24 + 56.0))
+	CareerFifa.place(tile, CareerFifa.body("Grow attributes, stamina and fight IQ in five blocks a week.", 20, UiTokens.INK_2, 500), Vector2(UiTokens.SPACE_LG, rect.size.y * 0.24 + 56.0))
 	tile.pressed.connect(hub.switch_tab.bind(1))
 	return tile
 

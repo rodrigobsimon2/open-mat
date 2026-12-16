@@ -190,14 +190,15 @@ static func sponsor_mark(sponsor_id: String, size: Vector2) -> Control:
 	return CareerBadge.crest("sponsor_" + sponsor_id, str(entry.get("abbr", "?")), entry.get("color", BLUE), side)
 
 
-static func invite_mark(invite: Dictionary, size: Vector2, on_light: bool = false) -> Control:
-	## The sender identifies the invitation in the office and its decision card.
-	if invite.has("sponsor"):
-		return sponsor_mark(str(invite["sponsor"]), size)
-	if invite.get("kind") == CareerUfcInvite.KIND:
-		return org_mark("UFC BJJ", size, on_light)
-	var outlet: Dictionary = CareerCatalog.OUTLETS.get(str(invite.get("outlet", "")), {})
-	return logo(str(outlet["logo"]), size) if outlet.has("logo") else null
+static func sender_mark(sender_id: String, size: Vector2) -> Control:
+	## Who writes a message (CareerCatalog.sender): its logo, or the initials of a
+	## person on a crest. Example: sender_mark("kingz", Vector2(64, 64))
+	var who: Dictionary = CareerCatalog.sender(sender_id)
+	if not str(who["logo"]).is_empty():
+		return logo(str(who["logo"]), size)
+	var words: PackedStringArray = str(who["name"]).split(" ", false)
+	var initials: String = (words[0].left(1) + words[-1].left(1)).to_upper() if not words.is_empty() else "?"
+	return CareerBadge.crest("sender_" + sender_id, initials, DIM, minf(size.x, size.y))
 
 
 static func org_mark(org: String, size: Vector2, on_light: bool = false) -> Control:

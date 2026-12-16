@@ -3,7 +3,8 @@ extends CareerModal
 ## Confirms an event's entry: what it costs, in money and in the athlete's week, and
 ## the Absolute where it is entered with the registration (ADCC Open and Worlds,
 ## operator 13/12/2026). There is no trip to choose (operator 15/12/2026: "deixe
-## somente o custo do evento").
+## somente o custo do evento"). The price is the batch of the day, and the modal says
+## when it rises (operator 16/12/2026).
 ## Example: hub.open_modal(CareerEntryModal.create(hub, event))
 
 const WIDTH: float = 720.0
@@ -24,6 +25,8 @@ static func create(owner_hub: CareerHub, target: CareerCalendar.CareerEvent) -> 
 
 func build() -> void:
 	body.add_child(CareerFifa.wrap(LocalText.proper(event.name), 30, CareerStyle.TEXT, ROW_WIDTH))
+	if event.fee > 0:
+		body.add_child(CareerFifa.text(batch_line(), 18, CareerStyle.TEXT, true))
 	body.add_child(CareerFifa.text(wear_line(), 18, CareerStyle.MUTED, true))
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:
@@ -58,6 +61,16 @@ func _refresh() -> void:
 func _toggle_absolute() -> void:
 	with_absolute = not with_absolute
 	_refresh()
+
+
+func batch_line() -> String:
+	## "EARLY BATCH: $120 (REGULAR $150) · PRICE RISES IN 2 WEEKS"
+	var weeks: int = hub.session.weeks_until(event)
+	var left: int = CareerCalendar.weeks_to_next_batch(weeks)
+	var line: String = LocalText.message("%s: %s (REGULAR %s)") % [LocalText.message(CareerCalendar.BATCHES[CareerCalendar.batch(weeks)]), CareerStyle.money(CareerCalendar.entry_fee(event, weeks)), CareerStyle.money(event.fee)]
+	if left <= 0:
+		return line
+	return line + " · " + (LocalText.message("PRICE RISES NEXT WEEK") if left == 1 else LocalText.message("PRICE RISES IN %d WEEKS") % left)
 
 
 static func wear_line() -> String:

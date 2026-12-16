@@ -83,7 +83,7 @@ func _build_origin() -> void:
 	## The 12 teams of the catalog (operator 01/12/2026: "ao invés de começar
 	## numa academia de bairro já deixe a gente escolher uma academia mesmo").
 	## ✕ on a card picks it and moves to START CAREER; no entry requirement
-	## here, those apply to switching later (CareerLoyalty).
+	## here: the gym is the one of the whole career (operator 16/12/2026).
 	origin_page = _page("origin-gym-lineup.jpg", Vector2(0.5, 0.5))
 	var column: VBoxContainer = CareerStyle.vbox(14)
 	column.position = Vector2(140.0, 110.0)
@@ -120,7 +120,7 @@ func _origin_card(gym: Dictionary) -> Button:
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	var width: float = ORIGIN_CARD.x - 32.0 - ORIGIN_MARK - 18.0
 	text.add_child(CareerFifa.fine(str(gym["name"]), 22, CareerStyle.TEXT, width, true))
-	text.add_child(CareerFifa.fine(LocalText.label("%s / MONTH") % CareerStyle.money(int(gym["cost"])), 18, CareerStyle.MUTED, width))
+	text.add_child(CareerFifa.fine(LocalText.label("%s / MONTH") % CareerStyle.money(CareerCatalog.GYM_FEE), 18, CareerStyle.MUTED, width))
 	var picked: Label = CareerFifa.fine("✓ ORIGIN GYM", 16, CareerStyle.GREEN, width, true)
 	picked.name = "Picked"
 	text.add_child(picked)

@@ -4,11 +4,14 @@ extends RefCounted
 ## save (CareerState), the created fighter (CafProfile), the event being
 ## fought with its bracket, and the last bout's summary for the post-fight
 ## screen. `current` survives scene changes (static).
-## Registration costs the event's fee and nothing else (operator 15/12/2026: "remova do
+## Registration costs the event's fee in the batch of the day (CareerCalendar.entry_fee)
+## and nothing else (operator 15/12/2026: "remova do
 ## jogo o custo da viagem e escolher entre viagem normal e de luxo etc deixe somente o
 ## custo do evento"). Invite-only cards need a contract with that organization.
 ## Example: CareerSession.start_new(profile).register(event)
 
+## What a registration without a known price holds (invited cards, saves up to 0.5.0);
+## the others hold the fee paid, which is what unregistering gives back.
 const ENTERED: String = "entered"
 ## What a save up to 0.4.0 wrote for a registration, and the trip it had paid for.
 const OLD_TRAVEL: Dictionary = {"local": 0, "budget": 180, "pro": 650}
@@ -36,7 +39,7 @@ static func start_new(fighter: CafProfile, origin_gym: String = CareerCatalog.OR
 	session.profile = fighter if fighter != null else CafProfile.new()
 	session.state = CareerState.new_career(origin_gym, session.profile.display_name())
 	CareerStore.strip_unowned(session.state, session.profile)  # kits come from the STORE
-	CareerMedia.weekly_invites(session.state)
+	CareerMedia.weekly_invites(session.state, session.career_wins())
 	current = session
 	return session
 
@@ -52,18 +55,12 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 	session.profile = CafProfile.load_saved(fighter_path)
 	if session.profile == null:
 		session.profile = CafProfile.new()
-	if not CareerWeek.camp_done(saved):
-		for slot: int in range(saved.slots.size()):
-			var entry: Dictionary = CareerCatalog.action(saved.slots[slot])
-			if not CareerWeek.activity_requirement(saved, entry, session.profile).is_empty():
-				saved.slots[slot] = ""
 	if not session.profile.display_name().is_empty():
 		session.state.athlete = session.profile.display_name()
 	CareerStore.strip_unowned(saved, session.profile)
 	refund_old_travel(saved)
 	CareerUfcInvite.restore_booking(saved)
-	if session.finish_event_week() == null:
-		CareerSponsorship.weekly_calls(saved)
+	session.finish_event_week()
 	current = session
 	return session
 
@@ -85,7 +82,7 @@ func overall() -> int:
 
 func advance_week() -> CareerWeek.MonthReport:
 	last_report = CareerWeek.advance_week(state, profile)
-	CareerMedia.weekly_invites(state)
+	CareerMedia.weekly_invites(state, career_wins())
 	save()
 	return last_report
 
@@ -100,9 +97,8 @@ func finish_event_week() -> CareerWeek.MonthReport:
 
 
 func pending_invite() -> Dictionary:
-	## The oldest unanswered invite or brand call ({} = none). Operator
-	## 05/12/2026: "não me deixe avançar semana se tiver notificações de
-	## convite/compromissos".
+	## The oldest message waiting for an answer ({} = none). It no longer holds the
+	## week (operator 16/12/2026); skipping weeks stops at one (skip_to_event).
 	CareerMedia.prune_invites(state)
 	return {} if state.invites.is_empty() else state.invites[0]
 
@@ -154,6 +150,8 @@ static func refund_old_travel(saved: CareerState) -> void:
 	## The trips a save had paid for, to events still ahead. Invited cards were paid by
 	## the organization.
 	for id: String in saved.registrations:
+		if not saved.registrations[id] is String or saved.registrations[id] == ENTERED:
+			continue
 		var paid: int = OLD_TRAVEL.get(str(saved.registrations[id]), 0)
 		if not id in saved.fought_events and not id.begins_with(CareerUfcInvite.CARD_PREFIX):
 			saved.cash += paid
@@ -192,7 +190,7 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 			return "CAMP ALREADY RUN"
 		if CareerWeek.planned_energy(state) < CareerWeek.EVENT_ENERGY:
 			return "ADJUST CAMP · NEED %d ENERGY FOR EVENT" % CareerWeek.EVENT_ENERGY
-	if state.cash < event.fee:
+	if state.cash < entry_cost(event):
 		return "NOT ENOUGH CASH"
 	return ""
 
@@ -213,7 +211,13 @@ func _week_taken(event: CareerCalendar.CareerEvent) -> bool:
 
 
 func entry_cost(event: CareerCalendar.CareerEvent, with_absolute: bool = false) -> int:
-	return event.fee + (absolute_fee(event) if with_absolute else 0)
+	return CareerCalendar.entry_fee(event, weeks_until(event)) + (absolute_fee(event) if with_absolute else 0)
+
+
+static func paid_fee(state: CareerState, event: CareerCalendar.CareerEvent) -> int:
+	## What the registration cost (the regular fee when the save does not say).
+	var paid: Variant = state.registrations.get(event.id, ENTERED)
+	return event.fee if paid is String else int(paid)
 
 
 func register(event: CareerCalendar.CareerEvent, with_absolute: bool = false) -> bool:
@@ -226,10 +230,9 @@ func register(event: CareerCalendar.CareerEvent, with_absolute: bool = false) ->
 	if state.cash < cost:
 		return false
 	state.cash -= cost
-	state.registrations[event.id] = ENTERED
+	state.registrations[event.id] = cost - (absolute_fee(event) if with_absolute else 0)
 	if with_absolute:
 		state.absolute_entries.append(event.id)
-	CareerSponsorAgenda.reschedule(state)
 	save()
 	return true
 
@@ -241,12 +244,11 @@ func unregister(event: CareerCalendar.CareerEvent) -> bool:
 		return false
 	if weeks_until(event) <= 0:
 		return false
-	state.cash += event.fee
+	state.cash += paid_fee(state, event)
 	if event.id in state.absolute_entries:
 		state.cash += absolute_fee(event)
 		state.absolute_entries.remove_at(state.absolute_entries.find(event.id))
 	state.registrations.erase(event.id)
-	CareerSponsorAgenda.reschedule(state)
 	save()
 	return true
 
@@ -407,3 +409,40 @@ func _count_contract_fight() -> void:
 
 func career_wins() -> int:
 	return profile.wins if profile != null else 0
+
+
+## Weeks skip_to_event runs at most in one go (a quarter of the season).
+const SKIP_LIMIT: int = 12
+
+
+class Skip:
+	var weeks: int = 0
+	## Why it stopped ("" = a month closed: `report`).
+	var reason: String = ""
+	var report: CareerWeek.MonthReport = null
+
+
+func skip_stop_reason() -> String:
+	## Why the weeks cannot be skipped from here ("" = they can): the athlete has
+	## something to decide. Example: an event this week -> "EVENT THIS WEEK"
+	if fight_event() != null:
+		return "EVENT THIS WEEK"
+	if not state.invites.is_empty():
+		return "A MESSAGE WAITS FOR YOUR ANSWER"
+	if state.injured:
+		return "INJURED"
+	if state.monthly_fatigue >= CareerWeek.HIGH_FATIGUE:
+		return "FATIGUE TOO HIGH"
+	return "" if next_registered() != null else "NO EVENT REGISTERED"
+
+
+func skip_to_event() -> Skip:
+	## Runs the weeks with the repeated camp until the registered event's week, a
+	## message to answer, an injury, high fatigue or a month close (operator
+	## 16/12/2026: "pular até o evento").
+	var skip: Skip = Skip.new()
+	while skip.weeks < SKIP_LIMIT and skip.report == null and skip_stop_reason().is_empty():
+		skip.report = advance_week()
+		skip.weeks += 1
+	skip.reason = skip_stop_reason()
+	return skip

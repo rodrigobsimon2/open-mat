@@ -6,7 +6,7 @@ extends Control
 ## Persistent shell of the career UI v2 (spec §2): the athlete plate top left
 ## (OPEN MAT crest with a cyan base line, name, academy · division, grey OVR
 ## block, right edge cut on the diagonal), the resource plate top right (only
-## cash, ENERGY and HYPE, left edge cut) and the contiguous tab strip (58% of
+## cash, ENERGY and FOLLOWERS, left edge cut) and the contiguous tab strip (58% of
 ## the width, 40 px, the active tab cyan with dark text, OFFICE with its unread
 ## badge). Tabs change with L1 / R1 only, so the strip takes no focus.
 ## Example: header.session = session; header.refresh(session.state, 0)
@@ -27,7 +27,7 @@ var gym_label: Label
 var ovr_label: Label
 var cash_label: Label
 var energy_label: Label
-var hype_label: Label
+var followers_label: Label
 var cash_ghost: Label
 var energy_ghost: Label
 var tab_plates: Array[ColorRect] = []
@@ -105,8 +105,8 @@ func _build_resource_plate() -> void:
 	energy_label = _resource(items, "")
 	energy_ghost = _ghost(items)
 	items.add_child(_divider())
-	_resource(items, "HYPE", UiTokens.MUTED)
-	hype_label = _resource(items, "")
+	_resource(items, "FOLLOWERS", UiTokens.MUTED)
+	followers_label = _resource(items, "")
 
 
 static func _resource(parent: Control, text: String, color: Color = UiTokens.INK) -> Label:
@@ -170,7 +170,7 @@ func refresh(state: CareerState, active_tab: int) -> void:
 	cash_label.text = CareerStyle.money(state.cash) if state.debt <= 0 else "-%s" % CareerStyle.money(state.debt)
 	cash_label.add_theme_color_override("font_color", UiTokens.INK if state.debt <= 0 else UiTokens.ERROR)
 	energy_label.text = str(CareerWeek.planned_energy(state))  # what the planned blocks leave
-	hype_label.text = _thousands(state.hype)
+	followers_label.text = _thousands(state.followers)
 	for index: int in range(tab_plates.size()):
 		var on: bool = index == active_tab
 		# The open tab is graphite with white text: cyan is only the D-pad focus,
@@ -178,7 +178,7 @@ func refresh(state: CareerState, active_tab: int) -> void:
 		tab_plates[index].color = UiTokens.PAPER_3 if on else Color(UiTokens.PAPER_2, 0.96)
 		(tab_plates[index].get_node("Underline") as CanvasItem).visible = on
 		tab_labels[index].add_theme_color_override("font_color", UiTokens.INK if on else UiTokens.MUTED)
-	var unread: int = CareerOfficeTab.unread_count(state)
+	var unread: int = CareerThreads.unread_count(state)
 	office_badge.visible = unread > 0
 	office_badge_label.text = str(unread)
 

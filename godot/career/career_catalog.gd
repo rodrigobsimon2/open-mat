@@ -7,7 +7,7 @@ extends RefCounted
 ## the ones the checklist still misses (icons) are
 ## drawn by CareerStyle. Numbers not in the spec are prototype choices and are
 ## marked "proto" below.
-## Example: CareerCatalog.gym("checkmat")["cost"] -> 500
+## Example: CareerCatalog.gym("checkmat")["name"] -> "Checkmat HQ"
 
 const GYM_DIR: String = "res://assets/career/gyms/"
 const SPONSOR_DIR: String = "res://assets/career/sponsors/"
@@ -16,81 +16,74 @@ const BOWL_LOGOS: String = "res://assets/venues/bowl/logos/"
 ## Default origin when none is picked (and for saves from the old
 ## neighbourhood academy, removed 01/12/2026).
 const ORIGIN_GYM: String = "gracie_barra"
-const CATEGORIES: PackedStringArray = ["TRAIN", "SIDE HUSTLE", "MEDIA", "RECOVERY"]
+## Camp blocks hold training and recovery only (operator 16/12/2026: "no camp só
+## recuperação e coisas relacionadas a treino").
+const CATEGORIES: PackedStringArray = ["TRAIN", "RECOVERY"]
 
-## No training bonus (operator 01/12/2026: "remova os bonus de academia"): a
-## team differs by fee, prestige and who trains there. The career starts at
-## any of them (the academy that made you a black belt); switching later needs
-## overall_min (CafProfile overall) and hype_min (doubled for traditional teams
-## while tagged Creonte). Ordered by entry requirement. Requirements are proto.
+## A team is a name and a flag (operator 16/12/2026: "não me deixe trocar de academia",
+## "valor das mensalidades é sempre o mesmo"): the career starts at one and stays, and
+## every one charges GYM_FEE. No training bonus (operator 01/12/2026).
+const GYM_FEE: int = 550
 const GYMS: Array[Dictionary] = [
-	{"id": "gracie_barra", "name": "Gracie Barra HQ", "cost": 550, "traditional": true, "overall_min": 63, "hype_min": 300, "abbr": "GB", "color": Color("#dc2626")},
-	{"id": "checkmat", "name": "Checkmat HQ", "cost": 500, "traditional": false, "overall_min": 63, "hype_min": 400, "abbr": "CM", "color": Color("#1e62d0")},
-	{"id": "btt", "name": "BTT (Brazilian Top Team)", "cost": 500, "traditional": true, "overall_min": 64, "hype_min": 500, "abbr": "BTT", "color": Color("#10b981")},
-	{"id": "10th_planet", "name": "10th Planet HQ", "cost": 500, "traditional": false, "overall_min": 64, "hype_min": 500, "abbr": "10P", "color": Color("#a855f7")},
-	{"id": "fight_sports", "name": "Fight Sports", "cost": 550, "traditional": false, "overall_min": 65, "hype_min": 600, "abbr": "FS", "color": Color("#ef4444")},
-	{"id": "six_blades", "name": "Six Blades Jiu-Jitsu", "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 600, "abbr": "6B", "color": Color("#38bdf8")},
-	{"id": "unity", "name": "Unity Jiu-Jitsu", "cost": 550, "traditional": true, "overall_min": 65, "hype_min": 700, "abbr": "UN", "color": Color("#ec4899")},
-	{"id": "b_team", "name": "B-Team Jiu-Jitsu", "cost": 550, "traditional": false, "overall_min": 66, "hype_min": 800, "abbr": "BT", "color": Color("#f59e0b")},
-	{"id": "cobrinha_alliance", "name": "Cobrinha BJJ (Alliance)", "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 900, "abbr": "AL", "color": Color("#eab308")},
-	{"id": "atos_hq", "name": "Atos HQ", "cost": 600, "traditional": true, "overall_min": 67, "hype_min": 1000, "abbr": "AT", "color": Color("#1e62d0")},
-	{"id": "aoj", "name": "AOJ (Art of Jiu-Jitsu)", "cost": 650, "traditional": true, "overall_min": 68, "hype_min": 1000, "abbr": "AOJ", "color": Color("#94a3b8")},
-	{"id": "new_wave", "name": "New Wave / Kingsway", "cost": 700, "traditional": true, "overall_min": 70, "hype_min": 1500, "abbr": "NW", "color": Color("#d92332")},
+	{"id": "gracie_barra", "name": "Gracie Barra HQ", "abbr": "GB", "color": Color("#dc2626")},
+	{"id": "checkmat", "name": "Checkmat HQ", "abbr": "CM", "color": Color("#1e62d0")},
+	{"id": "btt", "name": "BTT (Brazilian Top Team)", "abbr": "BTT", "color": Color("#10b981")},
+	{"id": "10th_planet", "name": "10th Planet HQ", "abbr": "10P", "color": Color("#a855f7")},
+	{"id": "fight_sports", "name": "Fight Sports", "abbr": "FS", "color": Color("#ef4444")},
+	{"id": "six_blades", "name": "Six Blades Jiu-Jitsu", "abbr": "6B", "color": Color("#38bdf8")},
+	{"id": "unity", "name": "Unity Jiu-Jitsu", "abbr": "UN", "color": Color("#ec4899")},
+	{"id": "b_team", "name": "B-Team Jiu-Jitsu", "abbr": "BT", "color": Color("#f59e0b")},
+	{"id": "cobrinha_alliance", "name": "Cobrinha BJJ (Alliance)", "abbr": "AL", "color": Color("#eab308")},
+	{"id": "atos_hq", "name": "Atos HQ", "abbr": "AT", "color": Color("#1e62d0")},
+	{"id": "aoj", "name": "AOJ (Art of Jiu-Jitsu)", "abbr": "AOJ", "color": Color("#94a3b8")},
+	{"id": "new_wave", "name": "New Wave / Kingsway", "abbr": "NW", "color": Color("#d92332")},
 ]
 
-## full_week occupies the whole camp; weekend_only uses the Sat–Sun block.
-## invite_only: needs an accepted invite (CareerMedia.booking_invite), operator
-## 05/12/2026: "pra gravar instrucional e dar seminário tem que ser convidado".
-## The same day Private Class, Content Day and the Wrestling & Takedown Clinic
-## left ("tá com muita coisa pra ganhar hype") and resting at home costs hype.
+## Teaching is a weekly switch outside the five blocks (operator 16/12/2026: "as aulas
+## não consomem mais um bloco", "consomem o mínimo de energia/fadiga mas também dão sp
+## e dinheiro"). The quarter point a week and the block costs below are calibration.
 const TEACHING: Dictionary = {
 	"id": "teaching", "name": "TEACHING AT THE GYM", "cash": 0,
-	"energy": -15, "fatigue": 5, "sp": 0, "hype": 0,
+	"energy": -5, "fatigue": 1, "sp": 0.25,
 }
 
 const ACTIONS: Array[Dictionary] = [
-	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "sp": 1, "hype": 0, "area": "submission", "icon": "drill"},
-	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -35, "fatigue": 22, "sp": 1, "hype": 25, "area": "cardio", "icon": "sparring"},
-	{"id": "weights", "name": "Strength & Performance Training", "category": "TRAIN", "cash": 0, "energy": -20, "fatigue": 14, "sp": 1, "hype": 0, "icon": "drill"},
-	{"id": "referee", "name": "Referee a Regional Open", "category": "SIDE HUSTLE", "cash": 40, "energy": -25, "fatigue": 18, "sp": 0, "hype": 10, "overall_min": 62, "weekend_only": true, "icon": "referee"},
-	{"id": "seminar", "name": "Seminar", "category": "SIDE HUSTLE", "cash": 800, "energy": -15, "fatigue": 10, "sp": 0, "hype": 60, "hype_min": 4000, "overall_min": 79, "wins_min": 24, "grand_slam_title": true, "invite_only": true, "icon": "seminar"},
-	{"id": "instructional", "name": "Record Instructional (BJJ Fanatics)", "category": "MEDIA", "cash": 0, "energy": -40, "fatigue": 20, "sp": 0, "hype": 120, "hype_min": 1500, "full_week": true, "invite_only": true, "icon": "instructional"},
-	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "sp": 0, "hype": -15, "icon": "recovery"},
-	{"id": "physio", "name": "Physio & Cryotherapy", "category": "RECOVERY", "cash": -150, "energy": 25, "fatigue": -35, "sp": 0, "hype": 0, "heals": true, "icon": "recovery"},
+	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "sp": 1, "area": "submission", "icon": "drill"},
+	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -30, "fatigue": 18, "sp": 1, "area": "cardio", "icon": "sparring"},
+	{"id": "weights", "name": "Strength & Performance Training", "category": "TRAIN", "cash": 0, "energy": -20, "fatigue": 10, "sp": 1, "icon": "drill"},
+	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "sp": 0, "icon": "recovery"},
+	{"id": "physio", "name": "Physio & Cryotherapy", "category": "RECOVERY", "cash": -150, "energy": 25, "fatigue": -35, "sp": 0, "heals": true, "icon": "recovery"},
 ]
 
-## niches: the categories the brand wants exclusive (operator 01/12/2026: "tem
-## de haver conflitos com os sponsors ... quais são do mesmo nicho"): two
-## brands sharing one never sign together (CareerSponsorship.conflicts). KIT is
-## what the athlete wears on the mat (BJJ labels, fight gear, sportswear);
-## BEVERAGE energy and sports drinks; Jocko Fuel sells drinks and supplements.
-## monthly: $ per month. Tier (2 regional, 3 global) terms, bonuses and calls:
-## CareerSponsorship.TIERS; the record each asks for: CareerSponsorMerit.
-## Only real brands (operator 15/12/2026: "remova os patrocinios genericos, não
-## precisamos mais deles"): the açaí bar, the pharmacy and the barbershop of Tier 1
-## are gone, and the hype each brand asks for went up the same day.
+## Three kinds of brand, one deal of each at a time (operator 16/12/2026: "três
+## categorias diferentes de patrocínio"): NUTRITION, FIGHTWEAR and SPORTSWEAR
+## (CareerSponsorship.conflicts). Fuji Mats and Monster sponsor the events, not the
+## athlete (same day): they stay on the arenas and make no offers.
+## monthly: $ per month. goal / goal_target: the brand's quest, a result to reach in
+## CareerSponsorship.QUEST_MONTHS (the target grows with the deal level). Tier (2
+## regional, 3 global) terms: CareerSponsorship.TIERS; the record each asks for:
+## CareerSponsorMerit. Only real brands (operator 15/12/2026).
 ## tone: how the brand wants its athlete to talk (CareerImage, operator
 ## 10/12/2026); without it the brand does not mind.
+const SPONSOR_CATEGORIES: PackedStringArray = ["NUTRITION", "FIGHTWEAR", "SPORTSWEAR"]
 const SPONSORS: Array[Dictionary] = [
 	# No Hayabusa (operator 13/12/2026): it already dresses the UFC BJJ and has no kits to
 	# sell; a deal in an old save ends on load (CareerState._migrate_sponsor_deals).
-	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "tone": "humble", "niches": ["KIT"], "monthly": 400, "goal": "wins", "goal_target": 1, "hype_min": 1500, "store": true},
-	{"id": "kingz", "name": "Kingz", "tier": 2, "tone": "humble", "niches": ["KIT"], "monthly": 900, "goal": "podiums", "goal_target": 2, "hype_min": 2500},
-	{"id": "albino_and_preto", "name": "Albino & Preto", "tier": 2, "niches": ["KIT"], "monthly": 500, "goal": "wins", "goal_target": 1, "hype_min": 1500, "store": true},
+	{"id": "tatami", "name": "Tatami Fightwear", "tier": 2, "tone": "humble", "category": "FIGHTWEAR", "monthly": 400, "goal": "wins", "goal_target": 1, "followers_min": 1500, "store": true},
+	{"id": "kingz", "name": "Kingz", "tier": 2, "tone": "humble", "category": "FIGHTWEAR", "monthly": 900, "goal": "podiums", "goal_target": 2, "followers_min": 2500},
+	{"id": "albino_and_preto", "name": "Albino & Preto", "tier": 2, "category": "FIGHTWEAR", "monthly": 500, "goal": "wins", "goal_target": 1, "followers_min": 1500, "store": true},
 	# Operator 02/12/2026: StreetX and Braus (official apparel of the ADCC).
 	# "store": true lists a brand in the career STORE before it has kits
 	# (CareerStore.brands); brands with kits are listed by their kits.
-	{"id": "streetx", "name": "StreetX", "tier": 2, "tone": "trash", "niches": ["KIT"], "monthly": 600, "goal": "wins", "goal_target": 2, "hype_min": 1800, "store": true},
-	{"id": "fuji_mats", "name": "Fuji Mats", "tier": 2, "tone": "humble", "niches": ["MATS"], "monthly": 1200, "goal": "podiums", "goal_target": 2, "hype_min": 3000, "logo": BOWL_LOGOS + "fuji_mats.png"},
-	{"id": "monster", "name": "Monster Energy", "tier": 3, "tone": "trash", "niches": ["BEVERAGE"], "monthly": 6000, "goal": "subs", "goal_target": 3, "hype_min": 8000, "logo": BOWL_LOGOS + "monster.png"},
-	{"id": "red_bull", "name": "Red Bull", "tier": 3, "tone": "trash", "niches": ["BEVERAGE"], "monthly": 8000, "goal": "wins", "goal_target": 4, "hype_min": 9000},
-	{"id": "gatorade", "name": "Gatorade", "tier": 3, "tone": "humble", "niches": ["BEVERAGE"], "monthly": 3000, "goal": "wins", "goal_target": 3, "hype_min": 6000},
-	{"id": "jocko_fuel", "name": "Jocko Fuel", "tier": 3, "tone": "humble", "niches": ["BEVERAGE", "SUPPLEMENTS"], "monthly": 4500, "goal": "subs", "goal_target": 2, "hype_min": 6500},
-	{"id": "growth", "name": "Growth Supplements", "tier": 3, "niches": ["SUPPLEMENTS"], "monthly": 2000, "goal": "wins", "goal_target": 2, "hype_min": 5000},
-	{"id": "adidas", "name": "Adidas", "tier": 3, "tone": "humble", "niches": ["KIT"], "monthly": 5000, "goal": "podiums", "goal_target": 3, "hype_min": 7500},
-	{"id": "reebok", "name": "Reebok", "tier": 3, "niches": ["KIT"], "monthly": 4000, "goal": "wins", "goal_target": 3, "hype_min": 6500},
-	{"id": "braus", "name": "Braus", "tier": 3, "niches": ["KIT"], "monthly": 3500, "goal": "podiums", "goal_target": 2, "hype_min": 6000, "store": true},
-	{"id": "oakley", "name": "Oakley", "tier": 3, "tone": "humble", "niches": ["EYEWEAR"], "monthly": 2500, "goal": "podiums", "goal_target": 2, "hype_min": 5500},
+	{"id": "streetx", "name": "StreetX", "tier": 2, "tone": "trash", "category": "FIGHTWEAR", "monthly": 600, "goal": "wins", "goal_target": 2, "followers_min": 1800, "store": true},
+	{"id": "red_bull", "name": "Red Bull", "tier": 3, "tone": "trash", "category": "NUTRITION", "monthly": 8000, "goal": "wins", "goal_target": 4, "followers_min": 9000},
+	{"id": "gatorade", "name": "Gatorade", "tier": 3, "tone": "humble", "category": "NUTRITION", "monthly": 3000, "goal": "wins", "goal_target": 3, "followers_min": 6000},
+	{"id": "jocko_fuel", "name": "Jocko Fuel", "tier": 3, "tone": "humble", "category": "NUTRITION", "monthly": 4500, "goal": "subs", "goal_target": 2, "followers_min": 6500},
+	{"id": "growth", "name": "Growth Supplements", "tier": 3, "category": "NUTRITION", "monthly": 2000, "goal": "wins", "goal_target": 2, "followers_min": 5000},
+	{"id": "adidas", "name": "Adidas", "tier": 3, "tone": "humble", "category": "SPORTSWEAR", "monthly": 5000, "goal": "podiums", "goal_target": 3, "followers_min": 7500},
+	{"id": "reebok", "name": "Reebok", "tier": 3, "category": "SPORTSWEAR", "monthly": 4000, "goal": "wins", "goal_target": 3, "followers_min": 6500},
+	{"id": "braus", "name": "Braus", "tier": 3, "category": "FIGHTWEAR", "monthly": 3500, "goal": "podiums", "goal_target": 2, "followers_min": 6000, "store": true},
+	{"id": "oakley", "name": "Oakley", "tier": 3, "tone": "humble", "category": "SPORTSWEAR", "monthly": 2500, "goal": "podiums", "goal_target": 2, "followers_min": 5500},
 ]
 
 const ORGS: Dictionary = {
@@ -152,8 +145,7 @@ static func gym(gym_id: String) -> Dictionary:
 
 
 static func action(action_id: String) -> Dictionary:
-	if action_id == TEACHING["id"]:
-		return TEACHING
+	## A camp block's activity ({} for an id that left the camp).
 	return _find(ACTIONS, action_id)
 
 
@@ -192,3 +184,35 @@ static func sponsor_logo(sponsor_id: String) -> String:
 
 static func is_dark_logo(path: String) -> bool:
 	return path.get_file().get_basename() in DARK_LOGOS
+
+
+## Invented academy owners who invite the athlete to teach a seminar (operator
+## 16/12/2026: "o seminário vai de outras pessoas fictícias").
+const SEMINAR_HOSTS: Array[Dictionary] = [
+	{"name": "Caio Brandt", "gym": "Ironside Grappling", "city": "Denver"},
+	{"name": "Marta Okafor", "gym": "Northbank Jiu-Jitsu", "city": "Manchester"},
+	{"name": "Henrique Salles", "gym": "Maré Alta BJJ", "city": "Florianópolis"},
+	{"name": "Dana Whitlock", "gym": "Harbor Mat Club", "city": "Sydney"},
+	{"name": "Tomás Ferreyra", "gym": "Sur Grappling", "city": "Buenos Aires"},
+	{"name": "Yuki Aramaki", "gym": "Kita No-Gi", "city": "Osaka"},
+]
+## The company behind the IBJJF and ADCC broadcasts, as a contract partner
+## (CareerMedia.FLO_OFFER) and a sender of messages.
+const FLOGRAPPLING: String = "flograppling"
+
+
+static func sender(sender_id: String) -> Dictionary:
+	## Who a message is from: a media outlet, a brand, an organization, a broadcaster or
+	## the athlete's academy; anything else is a person, shown by the id itself.
+	## Example: sender("kingz") -> {"name": "Kingz", "logo": "res://…/kingz.png"}
+	if OUTLETS.has(sender_id):
+		return {"name": OUTLETS[sender_id]["name"], "logo": OUTLETS[sender_id]["logo"]}
+	if not sponsor(sender_id).is_empty():
+		return {"name": sponsor(sender_id)["name"], "logo": sponsor_logo(sender_id)}
+	if ORGS.has(sender_id):
+		return {"name": sender_id, "logo": ORGS[sender_id]["logo"]}
+	if STREAMS.has(sender_id):
+		return {"name": STREAMS[sender_id]["name"], "logo": STREAMS[sender_id]["logo"]}
+	if not gym(sender_id).is_empty():
+		return {"name": gym(sender_id)["name"], "logo": gym_logo(sender_id)}
+	return {"name": sender_id, "logo": ""}

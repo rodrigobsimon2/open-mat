@@ -1,8 +1,9 @@
 class_name CareerTrainingTab
 extends CareerTab
 ## TRAINING (spec v2 §3.2 / UX §2.2), two columns 51% | 49%:
-## - WEEKLY CAMP: pick and preview an activity in the block's modal;
-## - FIGHTER HYPE & MILESTONES: hype, the next milestones and the academy
+## - WEEKLY CAMP: pick and preview an activity in the block's modal; the classes
+##   are a line under the five blocks, not one of them (operator 16/12/2026);
+## - FIGHTER FOLLOWERS & MILESTONES: followers, the next milestones and the academy
 ##   (✕ opens the academy directory, where teaching is switched on and off);
 ## - TRAITS: the equipped traits and the slots (01/12/2026, AGENTS.md);
 ##   ✕ opens the trait shop (CareerTraitsModal);
@@ -17,7 +18,7 @@ const DRILL_RATINGS: Array = [
 
 var slot_buttons: Array[Button] = []
 var run_button: Button
-var hype_tile: Button
+var followers_tile: Button
 var traits_tile: Button
 var drill_tile: Button
 var _focused_slot: int = -1
@@ -35,7 +36,7 @@ func refresh() -> void:
 	var rows: PackedFloat32Array = CareerFifa.split(size.y, [0.38, 0.24, 0.38])
 	var right_x: float = columns[0] + CareerFifa.GAP
 	_camp(Rect2(0.0, 0.0, columns[0], size.y))
-	hype_tile = _hype(Rect2(right_x, 0.0, columns[1], rows[0]))
+	followers_tile = _followers(Rect2(right_x, 0.0, columns[1], rows[0]))
 	traits_tile = _traits(Rect2(right_x, rows[0] + CareerFifa.GAP, columns[1], rows[1]))
 	drill_tile = _drill_focus(Rect2(right_x, rows[0] + rows[1] + CareerFifa.GAP * 2.0, columns[1], rows[2]))
 	_link_focus()
@@ -68,20 +69,24 @@ func _camp(rect: Rect2) -> void:
 	CareerFifa.place(tile, CareerFifa.title("WEEKLY CAMP", 46, UiTokens.INK), Vector2(24.0, 18.0))
 	var planned: int = 0
 	for index: int in range(CareerState.SLOT_COUNT):
-		planned += int(not state.slots[index].is_empty() or CareerWeek.reserved(state, index))
+		planned += int(not state.slots[index].is_empty())
 	var fill: String = LocalText.message("(%d/%d BLOCKS) · ✕ CHOOSE AN ACTIVITY") % [planned, CareerState.SLOT_COUNT]
 	CareerFifa.place(tile, CareerFifa.glyph_text(fill, 24, Color(UiTokens.INK, 0.85), 700), Vector2(24.0, 70.0))
 	_condition_line(tile, rect.size.x)
 	var event: CareerCalendar.CareerEvent = CareerWeek.week_event(state)
-	var rows: int = CareerState.SLOT_COUNT + int(event != null)
+	var rows: int = CareerState.SLOT_COUNT + int(event != null) + int(CareerTeaching.due(state))
 	var top: float = 124.0
 	var row_gap: float = 8.0
 	var row_height: float = minf(96.0, (rect.size.y - top - 112.0 - row_gap * (rows - 1)) / rows)
 	for index: int in range(CareerState.SLOT_COUNT):
 		var position: Vector2 = Vector2(24.0, top + index * (row_height + row_gap))
 		slot_buttons.append(_slot(tile, index, Rect2(position, Vector2(rect.size.x - 48.0, row_height))))
+	var extra: int = CareerState.SLOT_COUNT
+	if CareerTeaching.due(state):
+		_note_row(tile, "TEACHING AT THE GYM", LocalText.message("%s · PAID AT MONTH END") % delta_text(CareerWeek.preview(state, CareerCatalog.TEACHING), true), Rect2(Vector2(24.0, top + extra * (row_height + row_gap)), Vector2(rect.size.x - 48.0, row_height)))
+		extra += 1
 	if event != null:
-		var position: Vector2 = Vector2(24.0, top + CareerState.SLOT_COUNT * (row_height + row_gap))
+		var position: Vector2 = Vector2(24.0, top + extra * (row_height + row_gap))
 		_event_row(tile, event, Rect2(position, Vector2(rect.size.x - 48.0, row_height)))
 	_projection(tile, rect)
 
@@ -98,13 +103,18 @@ func _condition_line(tile: Control, width: float) -> void:
 
 
 func _event_row(tile: Control, event: CareerCalendar.CareerEvent, rect: Rect2) -> void:
+	var wear: String = LocalText.message("EVENT WEEKEND   ·   -%d ENERGY   ·   +%d FATIGUE PER BOUT") % [CareerWeek.EVENT_ENERGY, CareerCondition.bout_fatigue(hub.session.state)]
+	_note_row(tile, LocalText.proper(event.name), wear, rect)
+
+
+func _note_row(tile: Control, heading: String, detail: String, rect: Rect2) -> void:
+	## A line of the week that is no camp block: the classes, the event.
 	var row: Control = CareerFifa.panel(rect.size, UiTokens.PAPER_3)
 	CareerFifa.place(tile, row, rect.position)
-	var name: Label = CareerFifa.title(LocalText.proper(event.name), 30, UiTokens.INK)
+	var name: Label = CareerFifa.title(heading, 30, UiTokens.INK)
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	CareerFifa.place(row, name, Vector2(20, 8), Vector2(rect.size.x - 40, 34))
-	var wear: String = LocalText.message("EVENT WEEKEND   ·   -%d ENERGY   ·   +%d FATIGUE PER BOUT") % [CareerWeek.EVENT_ENERGY, CareerCondition.bout_fatigue(hub.session.state)]
-	CareerFifa.place(row, CareerFifa.title(wear, 18, CareerFifa.MUTED_LIGHT), Vector2(20, 48))
+	CareerFifa.place(row, CareerFifa.title(detail, 18, CareerFifa.MUTED_LIGHT), Vector2(20, 48))
 
 
 func _slot(tile: Control, index: int, rect: Rect2) -> Button:
@@ -115,37 +125,18 @@ func _slot(tile: Control, index: int, rect: Rect2) -> Button:
 	accent.color = UiTokens.INK  # cyan is only the focus
 	CareerFifa.place(button, accent, Vector2.ZERO, Vector2(4.0, rect.size.y))
 	CareerFifa.place(button, CareerFifa.title("%02d" % (index + 1), 46, UiTokens.INK), Vector2(20.0, rect.size.y * 0.5 - 28.0))
-	var locked: bool = index == CareerWeek.locked_slot(state)
-	var call: Dictionary = CareerSponsorAgenda.block_call(state, index)
-	if not call.is_empty():
-		return _brand_slot(button, call, index, rect.size)
 	var action_id: String = state.slots[index]
 	var entry: Dictionary = CareerCatalog.action(action_id) if not action_id.is_empty() else {}
-	var name: String = "TEACHING AT THE GYM" if locked else (str(entry["name"]) if not entry.is_empty() else "FREE BLOCK")
+	var name: String = str(entry["name"]) if not entry.is_empty() else "FREE BLOCK"
 	CareerFifa.place(button, CareerFifa.title(LocalText.message(name), 30, UiTokens.INK), Vector2(100.0, 12.0), Vector2(rect.size.x - 120.0, 34.0))
 	var meta: String = LocalText.message(CareerState.SLOT_TITLES[index])
 	if not entry.is_empty():
 		meta = "%s · %s" % [meta, delta_text(CareerCondition.block_delta(state, index, entry), true)]
-		if locked and not CareerWeek.camp_done(state):
-			meta += " · " + LocalText.message("✕ MANAGE CLASSES")
 	else:
 		meta = LocalText.message("%s · ✕ CHOOSE ACTIVITY") % meta
 	CareerFifa.place(button, CareerFifa.glyph_text(meta, 15, CareerFifa.MUTED_LIGHT, 700, false), Vector2(100.0, 48.0))
 	var ratio: float = 0.0 if entry.is_empty() else clampf(absf(float(entry["energy"])) / 40.0, 0.1, 1.0)
 	CareerFifa.place(button, CareerFifa.bar(Vector2(rect.size.x * 0.6, 4.0), ratio, UiTokens.INK, Color(UiTokens.INK, 0.18)), Vector2(100.0, rect.size.y - 14.0))
-	button.pressed.connect(open_block.bind(index))
-	return button
-
-
-func _brand_slot(button: Button, call: Dictionary, index: int, box: Vector2) -> Button:
-	## A block held by a brand commitment: what it costs and pays.
-	var mark_size: Vector2 = Vector2(92.0, box.y - 36.0)
-	CareerFifa.place(button, CareerStyle.sponsor_mark(str(call["sponsor"]), mark_size), Vector2(box.x - mark_size.x - 16.0, 18.0), mark_size)
-	CareerFifa.place(button, CareerFifa.title(CareerSponsorship.call_title(call), 30, UiTokens.INK), Vector2(100.0, 12.0), Vector2(box.x - 250.0, 34.0))
-	var hint: String = LocalText.message("✕ ANSWER THE BRAND" if call["status"] == "PENDING" else str(call["status"]))
-	var work: String = delta_text(CareerSponsorship.call_delta(str(call["call"])), true)
-	var meta: String = "%s · %s · %s" % [LocalText.message(CareerState.SLOT_TITLES[index]), work, hint]
-	CareerFifa.place(button, CareerFifa.glyph_text(meta, 15, CareerFifa.MUTED_LIGHT, 700, false), Vector2(100.0, 48.0))
 	button.pressed.connect(open_block.bind(index))
 	return button
 
@@ -160,8 +151,6 @@ static func delta_text(delta: CareerWeek.Delta, show_fatigue: bool = false) -> S
 		parts.append(LocalText.message("%s FATIGUE") % CareerStyle.signed(delta.fatigue))
 	if delta.cash != 0:
 		parts.append(CareerStyle.signed(delta.cash).replace("+", "+$").replace("-", "-$"))
-	if delta.hype != 0:
-		parts.append(LocalText.message("%s HYPE") % CareerStyle.signed(delta.hype))
 	return ", ".join(parts)
 
 
@@ -172,14 +161,11 @@ static func week_total(state: CareerState) -> CareerWeek.Delta:
 		total.energy -= CareerWeek.EVENT_ENERGY
 	for index: int in range(CareerState.SLOT_COUNT):
 		var action_id: String = state.slots[index]
-		if action_id == "instructional" and index > 0:
-			continue
 		if action_id.is_empty():
 			continue
 		CareerWeek._add(total, CareerCondition.block_delta(state, index, CareerCatalog.action(action_id)))
-	for status: String in ["PENDING", "CONFIRMED"]:
-		for call: Dictionary in CareerSponsorAgenda.week_calls(state, status):
-			CareerWeek._add(total, CareerSponsorship.call_delta(str(call["call"])))
+	if CareerTeaching.due(state):
+		CareerWeek._add(total, CareerWeek.preview(state, CareerCatalog.TEACHING))
 	total.sp = roundi(total.sp_exact)
 	return total
 
@@ -189,21 +175,7 @@ func open_block(index: int) -> void:
 	if CareerWeek.camp_done(state):
 		return
 	_focused_slot = index
-	var call: Dictionary = CareerSponsorAgenda.block_call(state, index)
-	if not call.is_empty():
-		_answer_brand(call)
-		return
-	if CareerWeek.reserved(state, index):
-		hub.open_modal(CareerGymModal.create(hub))
-		return
 	hub.open_modal(CareerActivityModal.create(hub, index))
-
-
-func _answer_brand(call: Dictionary) -> void:
-	for invite: Dictionary in hub.session.state.invites:
-		if invite["id"] == call["id"]:
-			hub.open_modal(CareerDecisionModal.create(hub, invite))
-			return
 
 
 func _projection(tile: Control, rect: Rect2) -> void:
@@ -235,15 +207,15 @@ static func run_width(button: Button) -> float:
 	return maxf(390.0, ceilf(text_width) + 56.0)
 
 
-func _hype(rect: Rect2) -> Button:
+func _followers(rect: Rect2) -> Button:
 	var state: CareerState = hub.session.state
 	var tile: Button = CareerFifa.tile(rect.size, CareerFifa.BLACK)
 	CareerFifa.place(self, tile, rect.position, rect.size)
 	var photo_width: float = rect.size.x * 0.52
 	CareerFifa.photo(tile, "diogo-baby-shark.png", Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), Vector2(0.5, 0.28))
 	CareerFifa.gradient(tile, Rect2(rect.size.x - photo_width, 0.0, photo_width * 0.6, rect.size.y), CareerFifa.BLACK, Color(CareerFifa.BLACK, 0.0), 90.0)
-	CareerFifa.place(tile, CareerFifa.title("FIGHTER HYPE &\nMILESTONES", 40, UiTokens.INK), Vector2(24.0, 18.0))
-	CareerFifa.place(tile, CareerFifa.title(hype_line(state), 24, UiTokens.INK_2, 700), Vector2(24.0, 112.0))
+	CareerFifa.place(tile, CareerFifa.title("FIGHTER FOLLOWERS &\nMILESTONES", 40, UiTokens.INK), Vector2(24.0, 18.0))
+	CareerFifa.place(tile, CareerFifa.title(followers_line(state), 24, UiTokens.INK_2, 700), Vector2(24.0, 112.0))
 	var bullets: VBoxContainer = CareerFifa.column(4)
 	for text: String in milestones(hub.session):
 		bullets.add_child(CareerFifa.body("•  " + LocalText.message(text), 15, UiTokens.INK, 500))
@@ -253,9 +225,9 @@ func _hype(rect: Rect2) -> Button:
 	return tile
 
 
-static func hype_line(state: CareerState) -> String:
+static func followers_line(state: CareerState) -> String:
 	var status: String = state.athlete_label() if state.is_free_agent() else LocalText.message("%s CONTRACT") % state.active_contract["org"]
-	return "Hype %s, %s" % [CareerHeader._thousands(state.hype), status]
+	return "Followers %s, %s" % [CareerHeader._thousands(state.followers), status]
 
 
 static func milestones(session: CareerSession) -> PackedStringArray:
@@ -266,7 +238,7 @@ static func milestones(session: CareerSession) -> PackedStringArray:
 	out.append(LocalText.message("Next Milestone: Top 3 IBJJF Weight Division (now #%d)") % standing.x if standing.x > 3 else LocalText.message("IBJJF Top 3: season prize %s") % CareerStyle.money(IbjjfRanking.season_prize(standing.x)))
 	out.append(CareerImage.image_text(state))
 	if state.is_free_agent():
-		out.append(LocalText.message("UFC BJJ roster: qualifying gold, 2 Fight Night wins, %s hype and %d pro wins (%s / %d)") % [CareerHeader._thousands(CareerMedia.CONTRACT_HYPE), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.hype), session.career_wins()])
+		out.append(LocalText.message("UFC BJJ roster: qualifying gold, 2 Fight Night wins, %s followers and %d pro wins (%s / %d)") % [CareerHeader._thousands(CareerMedia.CONTRACT_FOLLOWERS), CareerMedia.CONTRACT_WINS, CareerHeader._thousands(state.followers), session.career_wins()])
 	out.append(LocalText.message("Season: %d wins · %d submissions · %d podiums") % [state.season_wins, state.season_subs, state.season_podiums])
 	for id: String in CareerState.SLOT_MILESTONES:
 		if not id in state.milestones:
@@ -333,13 +305,13 @@ func _drill_focus(rect: Rect2) -> Button:
 
 
 func _link_focus() -> void:
-	var side: Array[Button] = [hype_tile, traits_tile, drill_tile]
+	var side: Array[Button] = [followers_tile, traits_tile, drill_tile]
 	for index: int in range(slot_buttons.size()):
 		var up: Control = slot_buttons[index - 1] if index > 0 else slot_buttons[index]
 		var down: Control = slot_buttons[index + 1] if index < slot_buttons.size() - 1 else run_button
 		var right: Button = side[index * side.size() / slot_buttons.size()]
 		CareerCentralTab._neighbours(slot_buttons[index], up, down, null, right)
 	CareerCentralTab._neighbours(run_button, slot_buttons[slot_buttons.size() - 1], null, null, drill_tile)
-	CareerCentralTab._neighbours(hype_tile, null, traits_tile, slot_buttons[0], null)
-	CareerCentralTab._neighbours(traits_tile, hype_tile, drill_tile, slot_buttons[2], null)
+	CareerCentralTab._neighbours(followers_tile, null, traits_tile, slot_buttons[0], null)
+	CareerCentralTab._neighbours(traits_tile, followers_tile, drill_tile, slot_buttons[2], null)
 	CareerCentralTab._neighbours(drill_tile, traits_tile, null, slot_buttons[CareerState.WEEKEND_SLOT], null)

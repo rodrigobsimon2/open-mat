@@ -449,6 +449,6 @@ func _test_career_results() -> void:
 	var flat: CafProfile = CafProfile.new()
 	var flat_cup: CareerTournament = CareerTournament.create(event, 70, "Test Gym")
 	var base: CareerResults.Summary = CareerResults.apply_bout(plain, event, flat_cup, true, "submission", 4, "Rival", flat, BoutStats.new())
-	_expect(summary.hype > base.hype, "CROWD FAVORITE adds hype")
+	_expect(summary.followers > base.followers, "CROWD FAVORITE adds followers")
 	var restored: CareerState = CareerState.from_dict(state.to_dict())
 	_expect(restored.trait_slots() == state.trait_slots() and restored.milestones == state.milestones, "milestones are saved")

@@ -52,7 +52,7 @@ static func is_training(action_id: String) -> bool:
 
 static func streak_fatigue(state: CareerState, slot: int, action_id: String) -> int:
 	## Extra fatigue of training two blocks in a row (the second one pays).
-	if slot <= 0 or not is_training(action_id) or CareerWeek.reserved(state, slot - 1):
+	if slot <= 0 or not is_training(action_id):
 		return 0
 	return STREAK_FATIGUE if is_training(state.slots[slot - 1]) else 0
 

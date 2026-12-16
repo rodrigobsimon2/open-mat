@@ -5,12 +5,13 @@ extends CareerModal
 ## the spirit of FIFA's career sim screen. The week is already applied
 ## (CareerSession.advance_week); this screen plays it back:
 ## - the seven days light up one by one, each finished block logs what it gave;
-## - cash, hype, fatigue and skill points count from the old values to the
+## - cash, followers, fatigue and skill points count from the old values to the
 ##   new ones while the days run, and energy drains as the blocks spend it
 ##   (it refills for the next week);
-## - at the end, WEEK COMPLETE with what reached the inbox, injuries and the
-##   new date. ✕ skips the playback, then continues (the month-end report
-##   follows when the week closed the month).
+## - at the end, WEEK COMPLETE with the new messages and the new date. ✕ skips the
+##   playback, then continues (the month-end report follows when the week closed
+##   the month). After CareerSession.skip_to_event it plays the same camp once and
+##   says how many weeks ran and why they stopped (`skipped`).
 ## Example: hub.open_modal(CareerWeekSim.create(hub, CareerWeekSim.Snapshot.take(session), report))
 
 const DAY_SEC: float = 0.5
@@ -28,7 +29,7 @@ class Snapshot:
 	## The career right before the week runs (and the plan being run).
 	var label: String = ""
 	var cash: int = 0
-	var hype: int = 0
+	var followers: int = 0
 	var fatigue: int = 0
 	## Energy at the start of the week and what the planned blocks leave.
 	var energy: int = 0
@@ -44,7 +45,7 @@ class Snapshot:
 		var state: CareerState = session.state
 		shot.label = LocalText.message("WEEK %d · %s %d") % [state.week, LocalText.message(CareerCalendar.month_name(state.month)), state.year]
 		shot.cash = state.cash
-		shot.hype = state.hype
+		shot.followers = state.followers
 		shot.fatigue = state.monthly_fatigue
 		shot.energy = state.weekly_energy
 		shot.energy_left = CareerWeek.planned_energy(state)
@@ -55,27 +56,14 @@ class Snapshot:
 		return shot
 
 	static func plan(state: CareerState) -> Array[Dictionary]:
-		## What each block of the week does, merged when one activity takes
-		## the whole week (instructional).
+		## What each block of the week does, the classes and the event.
 		var out: Array[Dictionary] = []
 		var event: CareerCalendar.CareerEvent = CareerWeek.week_event(state)
 		for index: int in range(CareerState.SLOT_COUNT):
 			var action_id: String = state.slots[index]
 			var days: Vector2i = CareerState.SLOT_DAYS[index]
-			if not out.is_empty() and not action_id.is_empty() and str(out[-1].get("id", "")) == action_id \
-					and CareerCatalog.action(action_id).get("full_week", false):
-				out[-1]["days"] = [int(out[-1]["days"][0]), days.y]
-				continue
 			var entry: Dictionary = {"id": action_id, "days": [days.x, days.y]}
-			if action_id == CareerWeek.TEACHING_MARK:
-				entry["name"] = LocalText.message("TEACHING AT THE GYM")
-				entry["line"] = LocalText.message("%s · PAID AT MONTH END") % CareerTrainingTab.delta_text(CareerWeek.preview(state, CareerCatalog.TEACHING), true)
-			elif not CareerSponsorAgenda.block_call(state, index).is_empty():
-				var call: Dictionary = CareerSponsorAgenda.block_call(state, index)
-				entry["id"] = call["id"]
-				entry["name"] = CareerSponsorship.call_title(call)
-				entry["line"] = CareerTrainingTab.delta_text(CareerSponsorship.call_delta(str(call["call"])), true)
-			elif action_id.is_empty():
+			if action_id.is_empty():
 				entry["name"] = "FREE BLOCK"
 				entry["line"] = "Nothing planned"
 			else:
@@ -83,6 +71,9 @@ class Snapshot:
 				entry["name"] = str(action.get("name", action_id))
 				entry["line"] = CareerTrainingTab.delta_text(CareerCondition.block_delta(state, index, action), true)
 			out.append(entry)
+		if CareerTeaching.due(state):
+			out.append({"id": "teaching", "days": [6, 6], "name": LocalText.message("TEACHING AT THE GYM"),
+				"line": LocalText.message("%s · PAID AT MONTH END") % CareerTrainingTab.delta_text(CareerWeek.preview(state, CareerCatalog.TEACHING), true)})
 		if event != null:
 			out.append({"id": "event", "days": [5, 5], "name": "EVENT WEEKEND", "line": "%s · -%d ENERGY" % [event.name, CareerWeek.EVENT_ENERGY]})
 		return out
@@ -93,6 +84,8 @@ var report: CareerWeek.MonthReport
 ## Event week: the sim plays the camp only (the date stays) and CONTINUE opens
 ## FIGHT DAY (CareerHub.advance_or_fight).
 var camp_only: bool = false
+## Set after a skip: how many weeks ran and why they stopped.
+var skipped: CareerSession.Skip = null
 var elapsed: float = 0.0
 var finished: bool = false
 var day_tiles: Array[Control] = []
@@ -178,7 +171,7 @@ func _counter_column() -> Control:
 	var state: CareerState = hub.session.state
 	for row: Array in [
 		["cash", "CASH", before.cash, state.cash],
-		["hype", "HYPE", before.hype, state.hype],
+		["followers", "FOLLOWERS", before.followers, state.followers],
 		["energy", "ENERGY", before.energy, before.energy_left],
 		["fatigue", "FATIGUE", before.fatigue, state.monthly_fatigue],
 		["sp", "SKILL POINTS", before.skill_points, hub.session.profile.skill_points],
@@ -258,9 +251,13 @@ func _finish() -> void:
 	var state: CareerState = hub.session.state
 	var event: CareerCalendar.CareerEvent = hub.session.fight_event()
 	var heading: String = LocalText.message("WEEK COMPLETE · NOW WEEK %d · %s %d") % [state.week, LocalText.message(CareerCalendar.month_name(state.month)), state.year]
+	if skipped != null:
+		heading = LocalText.message("%d WEEKS RUN · NOW WEEK %d · %s %d") % [skipped.weeks, state.week, LocalText.message(CareerCalendar.month_name(state.month)), state.year]
 	if camp_only and event != null:
 		heading = LocalText.message("CAMP COMPLETE · NEXT: %s") % event.name
 	news_box.add_child(CareerFifa.title(heading, 22, UiTokens.INK, 800))
+	if skipped != null and not skipped.reason.is_empty():
+		news_box.add_child(CareerFifa.body(LocalText.message("Stopped: %s") % LocalText.message(skipped.reason).to_lower(), 17, LOG_COLOR, 600))
 	for line: String in news(before, hub.session):
 		news_box.add_child(CareerFifa.body(line, 17, CareerStyle.AMBER if line.begins_with("⚠") else LOG_COLOR, 600))
 	continue_button.text = "GO TO THE ARENA" if camp_only else "CONTINUE"
@@ -274,10 +271,10 @@ static func news(snapshot: Snapshot, session: CareerSession) -> PackedStringArra
 	var out: PackedStringArray = []
 	var posts: int = state.feed.size() - snapshot.feed_size
 	if posts > 0:
-		out.append(LocalText.message("1 new post in the inbox" if posts == 1 else "%d new posts in the inbox").replace("%d", str(posts)))
+		out.append(LocalText.message("1 new message" if posts == 1 else "%d new messages").replace("%d", str(posts)))
 	var invites: int = state.invites.size() - snapshot.invites
 	if invites > 0:
-		out.append(LocalText.message("%d new invite%s waiting in the OFFICE") % [invites, "" if invites == 1 else "s"])
+		out.append(LocalText.message("1 message waiting for your answer" if invites == 1 else "%d messages waiting for your answer").replace("%d", str(invites)))
 	return out
 
 

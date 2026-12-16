@@ -2,7 +2,7 @@ class_name CareerUfcInvite
 extends RefCounted
 ## Invitation to a UFC BJJ fight night for an athlete without a contract
 ## (operator 03/12/2026: "caso você vença um número de lutas por finalização e
-## uma quantidade de eventos e tenha um dado nível de hype você seja convidado
+## uma quantidade de eventos e tenha um dado nível de followers você seja convidado
 ## para lutar um evento do UFC BJJ"). Each week the three marks are checked;
 ## once all are met the next card's matchmaker writes to the inbox. Accepting
 ## opens that one card (CareerSession.block_reason); the purse is the open
@@ -14,7 +14,7 @@ extends RefCounted
 ## 1000: two good Opens were enough).
 const SUB_WINS: int = 6
 const EVENTS: int = 6
-const HYPE: int = 2500
+const FOLLOWERS: int = 2500
 const KIND: String = "ufc_card"
 ## Ids of the UFC BJJ cards in CareerCalendar.
 const CARD_PREFIX: String = "ufccard_"
@@ -24,7 +24,7 @@ static func met(state: CareerState) -> bool:
 	return (
 		state.career_subs >= SUB_WINS
 		and state.fought_events.size() >= EVENTS
-		and state.hype >= HYPE
+		and state.followers >= FOLLOWERS
 		and has_qualifying_gold(state)
 	)
 
@@ -43,9 +43,9 @@ static func has_qualifying_gold(state: CareerState) -> bool:
 
 
 static func progress_text(state: CareerState) -> String:
-	## "3 SUB WINS (1) · 3 EVENTS (2) · 1000 HYPE (450)": target, then current.
-	return LocalText.message("GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS · %d SUB WINS (%d) · %d EVENTS (%d) · %d HYPE (%d)") % [
-		SUB_WINS, state.career_subs, EVENTS, state.fought_events.size(), HYPE, state.hype
+	## "3 SUB WINS (1) · 3 EVENTS (2) · 1000 FOLLOWERS (450)": target, then current.
+	return LocalText.message("GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS · %d SUB WINS (%d) · %d EVENTS (%d) · %d FOLLOWERS (%d)") % [
+		SUB_WINS, state.career_subs, EVENTS, state.fought_events.size(), FOLLOWERS, state.followers
 	]
 
 
@@ -96,15 +96,15 @@ static func weekly_check(state: CareerState) -> void:
 
 static func offer(state: CareerState, card: CareerCalendar.CareerEvent) -> Dictionary:
 	return {
-		"id": "ufc_%s" % card.id, "kind": KIND, "outlet": CareerCatalog.news_outlet("UFC BJJ"), "weeks_left": mini(3, CareerSession._week_index(card) - state.stamp() + 1),
+		"id": "ufc_%s" % card.id, "kind": KIND, "outlet": "UFC BJJ", "weeks_left": mini(3, CareerSession._week_index(card) - state.stamp() + 1),
 		"event": card.id,
 		"title": LocalText.message("%s · Fight Offer") % card.name,
 		"desc": LocalText.message("One-fight contract in %s, %s, week %d. You remain a free agent.") % [
 			card.city, LocalText.message(CareerCalendar.month_name(card.month)), card.week
 		],
-		"a_label": "ACCEPT (+250 HYPE)", "a_hype": 250,
+		"a_label": "ACCEPT (+250 FOLLOWERS)", "a_followers": 250,
 		"a_post": LocalText.message("%s steps into the bowl: booked for %s.") % [state.athlete_label(), card.name],
-		"b_label": "DECLINE", "b_hype": 0, "b_post": "",
+		"b_label": "DECLINE", "b_followers": 0, "b_post": "",
 	}
 
 
@@ -133,12 +133,12 @@ static func book(state: CareerState, card: CareerCalendar.CareerEvent) -> void:
 		if other == null or other.invite_only:
 			continue
 		if CareerSession._week_index(other) >= min_week:
-			state.cash += other.fee
+			state.cash += CareerSession.paid_fee(state, other)
 			state.registrations.erase(id)
 	state.registrations[card.id] = CareerSession.ENTERED
 	if CareerSession._week_index(card) == state.stamp() and not CareerWeek.camp_done(state):
 		for slot: int in range(CareerState.SLOT_COUNT - 1, -1, -1):
-			if CareerWeek.planned_energy(state) < 0 and not CareerWeek.reserved(state, slot):
+			if CareerWeek.planned_energy(state) < 0:
 				state.slots[slot] = ""
 
 

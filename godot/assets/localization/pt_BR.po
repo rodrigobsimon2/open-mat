@@ -49,8 +49,8 @@ msgstr " · MANGA CURTA"
 msgid "%d / %d FOR %s"
 msgstr "%d / %d PARA %s"
 
-msgid "%d HYPE   ·   %d OVR   ·   %d WINS"
-msgstr "%d DE HYPE   ·   %d OVR   ·   %d VITÓRIAS"
+msgid "%d FOLLOWERS   ·   %d OVR   ·   %d WINS"
+msgstr "%d SEGUIDORES   ·   %d OVR   ·   %d VITÓRIAS"
 
 msgid "%d ITEM%s · PAGE %d/%d · %d OWNED"
 msgstr "%d ITEM%s · PÁGINA %d/%d · %d ADQUIRIDOS"
@@ -160,8 +160,8 @@ msgstr "%s menos fôlego ao manter uma finalização"
 msgid "%s less stamina on transitions you start"
 msgstr "%s menos fôlego nas transições que você inicia"
 
-msgid "%s more hype per win"
-msgstr "%s mais hype por vitória"
+msgid "%s more followers per win"
+msgstr "%s mais seguidores por vitória"
 
 msgid "%s · %d WK LEFT"
 msgstr "%s · %d SEM. RESTANTES"
@@ -712,11 +712,11 @@ msgstr "Queda a partir do collar tie"
 msgid "Collar tie: one hand behind the neck."
 msgstr "Collar tie: ponha uma mão atrás da nuca."
 
-msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, then %s hype with %d+ pro wins (now %s hype · %d wins)."
-msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s de hype e %d ou mais vitórias profissionais (agora %s de hype · %d vitórias)."
+msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, then %s followers with %d+ pro wins (now %s followers · %d wins)."
+msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s seguidores e %d ou mais vitórias profissionais (agora %s seguidores · %d vitórias)."
 
-msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, %s hype and %d pro wins (%s / %d)"
-msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s de hype e %d vitórias profissionais (%s / %d)"
+msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, %s followers and %d pro wins (%s / %d)"
+msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s seguidores e %d vitórias profissionais (%s / %d)"
 
 msgid "Correct: %s.   Next one coming…"
 msgstr "Certo: %s.   Prepare-se para a próxima…"
@@ -892,8 +892,8 @@ msgstr "SEMANA DE LUTA"
 msgid "FIGHT WEEK · REGISTERED"
 msgstr "SEMANA DE LUTA · INSCRITO"
 
-msgid "FIGHTER HYPE &\nMILESTONES"
-msgstr "HYPE E MARCOS\nDO LUTADOR"
+msgid "FIGHTER FOLLOWERS &\nMILESTONES"
+msgstr "SEGUIDORES E MARCOS\nDO LUTADOR"
 
 msgid "FIGHTWEAR FOR THE MAT · SPONSOR DEALS CUT THE PRICE: LVL 1 -25% · LVL 2 -50% · LVL 3 FREE"
 msgstr "EQUIPAMENTOS DE LUTA · DESCONTO DE PATROCÍNIO: NÍVEL 1 -25% · NÍVEL 2 -50% · NÍVEL 3 GRÁTIS"
@@ -1684,8 +1684,8 @@ msgstr "Puxe para a guarda"
 msgid "Pummel Inside -> Double Underhooks"
 msgstr "Ganhe espaço por dentro → esgrima dupla"
 
-msgid "Push Press BJJ Interviews: %s Hype"
-msgstr "Entrevistas com Push Press BJJ: %s hype"
+msgid "Push Press BJJ Interviews: %s Followers"
+msgstr "Entrevistas com Push Press BJJ: %s seguidores"
 
 msgid "Push fully to chase Red's arc with yours.\nEase off to stay on it until Red taps."
 msgstr "Empurre RS até o fim para perseguir o arco adversário.\nAlivie para acompanhar o arco até ele bater."
@@ -2803,8 +2803,8 @@ msgstr "PADRÃO"
 msgid "GOLD MEDAL PRIZE"
 msgstr "PRÊMIO PELO OURO"
 
-msgid "GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS · %d SUB WINS (%d) · %d EVENTS (%d) · %d HYPE (%d)"
-msgstr "OURO NO UFC BJJ OPEN, GRAND SLAM IBJJF OU ADCC TRIALS/MUNDIAL · %d FINALIZAÇÕES (%d) · %d EVENTOS (%d) · %d HYPE (%d)"
+msgid "GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS · %d SUB WINS (%d) · %d EVENTS (%d) · %d FOLLOWERS (%d)"
+msgstr "OURO NO UFC BJJ OPEN, GRAND SLAM IBJJF OU ADCC TRIALS/MUNDIAL · %d FINALIZAÇÕES (%d) · %d EVENTOS (%d) · %d SEGUIDORES (%d)"
 
 msgid "One-fight contract in %s, %s, week %d. You remain a free agent."
 msgstr "Contrato de uma luta em %s, %s, semana %d. Você continua como agente livre."
@@ -2824,11 +2824,11 @@ msgstr "%s · Proposta de Luta"
 msgid "%s steps into the bowl: booked for %s."
 msgstr "%s entra no bowl: luta confirmada no %s."
 
-msgid "ACCEPT (+250 HYPE)"
-msgstr "ACEITAR (+250 HYPE)"
+msgid "ACCEPT (+250 FOLLOWERS)"
+msgstr "ACEITAR (+250 SEGUIDORES)"
 
-msgid "ACCEPT (+600 HYPE)"
-msgstr "ACEITAR (+600 HYPE)"
+msgid "ACCEPT (+600 FOLLOWERS)"
+msgstr "ACEITAR (+600 SEGUIDORES)"
 
 msgid "SIGN DEAL"
 msgstr "ASSINAR ACORDO"
@@ -2836,11 +2836,11 @@ msgstr "ASSINAR ACORDO"
 msgid "DECLINE"
 msgstr "RECUSAR"
 
-msgid "HUMBLE (+HYPE)"
-msgstr "HUMILDE (+HYPE)"
+msgid "HUMBLE (+FOLLOWERS)"
+msgstr "HUMILDE (+SEGUIDORES)"
 
-msgid "TRASH TALK (+2X HYPE)"
-msgstr "PROVOCAR (+2X HYPE)"
+msgid "TRASH TALK (+2X FOLLOWERS)"
+msgstr "PROVOCAR (+2X SEGUIDORES)"
 
 msgid "Kneebar"
 msgstr "Chave de joelho"
@@ -3055,8 +3055,8 @@ msgstr "Encontre fãs na loja da marca e participe de uma sessão de fotos."
 msgid "Produce a campaign post for the brand during the week of %s."
 msgstr "Produza um post para a marca na semana do evento %s."
 
-msgid "+%s · +%d HYPE"
-msgstr "+%s · +%d HYPE"
+msgid "+%s · +%d FOLLOWERS"
+msgstr "+%s · +%d SEGUIDORES"
 
 msgid "%d ENERGY"
 msgstr "%d ENERGIA"
@@ -3139,8 +3139,8 @@ msgstr "SÓ NO FIM DE SEMANA (BLOCO 5)"
 msgid "NEEDS ALL 5 BLOCKS"
 msgstr "PRECISA DOS 5 BLOCOS"
 
-msgid "A full week in the studio (all 5 blocks): +hype now, royalties every month."
-msgstr "Uma semana inteira no estúdio (5 blocos). Hype na hora e royalties todo mês."
+msgid "A full week in the studio (all 5 blocks): +followers now, royalties every month."
+msgstr "Uma semana inteira no estúdio (5 blocos). Seguidores na hora e royalties todo mês."
 msgid "Round"
 msgstr "Round"
 
@@ -3579,8 +3579,8 @@ msgstr "Bloco livre"
 msgid "Leave this block open"
 msgstr "Deixar este bloco livre"
 
-msgid "%s HYPE"
-msgstr "%s DE HYPE"
+msgid "%s FOLLOWERS"
+msgstr "%s SEGUIDORES"
 
 msgid "%s OVR"
 msgstr "%s OVR"
@@ -3655,8 +3655,8 @@ msgstr "Exposição na transmissão"
 msgid "Your stamina ceiling recovers only partially before the next match (-5% per fight won today)."
 msgstr "Seu teto de fôlego só se recupera em parte antes da próxima luta (-5% por luta vencida hoje)."
 
-msgid "Losses drain twice the hype."
-msgstr "Derrotas tiram o dobro de hype."
+msgid "Losses drain twice the followers."
+msgstr "Derrotas tiram o dobro seguidores."
 
 msgid "Clear it: 24 straight months under one flag and 2 Grand Slams fought for it."
 msgstr "Para limpar: 24 meses seguidos sob a mesma bandeira e 2 Grand Slams lutados por ela."
@@ -3743,8 +3743,8 @@ msgstr "Uma academia quer que você dê um seminário. Planeje em qualquer bloco
 msgid "ACCEPT"
 msgstr "ACEITAR"
 
-msgid "DECLINE (%d HYPE)"
-msgstr "RECUSAR (%d DE HYPE)"
+msgid "DECLINE (%d FOLLOWERS)"
+msgstr "RECUSAR (%d SEGUIDORES)"
 
 msgid "That finish at %s was nasty. Who do you want next?"
 msgstr "Que finalização em %s. Quem você quer em seguida?"
@@ -3839,8 +3839,8 @@ msgstr "%s POR VITÓRIA"
 msgid "%s / PODIUM"
 msgstr "%s POR PÓDIO"
 
-msgid "+%d HYPE / MONTH"
-msgstr "+%d DE HYPE POR MÊS"
+msgid "+%d FOLLOWERS / MONTH"
+msgstr "+%d SEGUIDORES POR MÊS"
 
 msgid "Renewal Offer · %s"
 msgstr "Proposta de renovação · %s"
@@ -4274,8 +4274,8 @@ msgstr "Agrada %s"
 msgid "Upsets %s"
 msgstr "Desagrada %s"
 
-msgid "Next bout: opponent fired up, win %s hype, loss %d hype"
-msgstr "Próxima luta: adversário motivado, vitória %s de hype, derrota %d de hype"
+msgid "Next bout: opponent fired up, win %s followers, loss %d followers"
+msgstr "Próxima luta: adversário motivado, vitória %s seguidores, derrota %d seguidores"
 
 msgid "Humble"
 msgstr "Humilde"
@@ -4922,8 +4922,8 @@ msgstr "MARCA GLOBAL"
 msgid "TO ATTRACT A %s"
 msgstr "PARA ATRAIR UMA %s"
 
-msgid "%d EVENTS (%d) · %d WINS (%d) · %d PODIUMS (%d) · %d HYPE (%d)"
-msgstr "%d EVENTOS (%d) · %d VITÓRIAS (%d) · %d PÓDIOS (%d) · %d DE HYPE (%d)"
+msgid "%d EVENTS (%d) · %d WINS (%d) · %d PODIUMS (%d) · %d FOLLOWERS (%d)"
+msgstr "%d EVENTOS (%d) · %d VITÓRIAS (%d) · %d PÓDIOS (%d) · %d SEGUIDORES (%d)"
 
 msgid " · GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS"
 msgstr " · OURO NO UFC BJJ OPEN, GRAND SLAM IBJJF OU ADCC TRIALS/MUNDIAL"
@@ -4946,8 +4946,8 @@ msgstr "GALO"
 msgid "SWITCH TEAM"
 msgstr "TROCAR DE EQUIPE"
 
-msgid "YOU: OVR %d · %d HYPE"
-msgstr "VOCÊ: GERAL %d · %d DE HYPE"
+msgid "YOU: OVR %d · %d FOLLOWERS"
+msgstr "VOCÊ: GERAL %d · %d SEGUIDORES"
 
 msgid "CLASSES TAKE BLOCK 01 OF EVERY WEEK · %s"
 msgstr "AS AULAS OCUPAM O BLOCO 01 DE CADA SEMANA · %s"
@@ -5254,3 +5254,291 @@ msgstr "MULLET DE DREADS"
 
 msgid "WATERFALL DREADS"
 msgstr "DREADS EM CASCATA"
+
+msgid " Signing with us ends your deal with %s."
+msgstr " Assinar conosco encerra seu contrato com a %s."
+
+msgid "%d %s · %d/%d · %d WK LEFT"
+msgstr "%d %s · %d/%d · FALTAM %d SEM"
+
+msgid "%d FIGHTS LEFT · %s TO SHOW · %s TO WIN · CLOSED: %s"
+msgstr "FALTAM %d LUTAS · %s POR LUTAR · %s POR VENCER · FECHADO: %s"
+
+msgid "%d WAITING FOR YOUR ANSWER"
+msgstr "%d ESPERANDO SUA RESPOSTA"
+
+msgid "1 WAITING FOR YOUR ANSWER"
+msgstr "1 ESPERANDO SUA RESPOSTA"
+
+msgid "NOTHING TO ANSWER"
+msgstr "NADA PARA RESPONDER"
+
+msgid "%d WEEKS RUN · NOW WEEK %d · %s %d"
+msgstr "%d SEMANAS PASSARAM · AGORA SEMANA %d · %s %d"
+
+msgid "%d messages waiting for your answer"
+msgstr "%d mensagens esperando sua resposta"
+
+msgid "1 message waiting for your answer"
+msgstr "1 mensagem esperando sua resposta"
+
+msgid "%d new messages"
+msgstr "%d mensagens novas"
+
+msgid "1 new message"
+msgstr "1 mensagem nova"
+
+msgid "%d podiums as a black belt"
+msgstr "%d pódios como faixa-preta"
+
+msgid "%d wins, %d by submission"
+msgstr "%d vitórias, %d por finalização"
+
+msgid "%s ENDED THE DEAL"
+msgstr "%s ENCERROU O CONTRATO"
+
+msgid "%s EXCLUSIVE · %s LEFT"
+msgstr "EXCLUSIVO %s · FALTAM %s"
+
+msgid "%s QUEST"
+msgstr "MISSÃO %s"
+
+msgid "%s ends with %s: %s signs a rival brand."
+msgstr "%s encerra com %s: %s assina com uma marca rival."
+
+msgid "%s signs an exclusive contract with %s."
+msgstr "%s assina contrato de exclusividade com %s."
+
+msgid "%s · BRAND IS %s · STORE: %s"
+msgstr "%s · HUMOR DA MARCA: %s · LOJA: %s"
+
+msgid "%s · Cover Shoot"
+msgstr "%s · Ensaio de capa"
+
+msgid "%s · Exclusive Contract"
+msgstr "%s · Contrato de exclusividade"
+
+msgid "%s: %s (REGULAR %s)"
+msgstr "%s: %s (NORMAL %s)"
+
+msgid "A MESSAGE WAITS FOR YOUR ANSWER"
+msgstr "UMA MENSAGEM ESPERA SUA RESPOSTA"
+
+msgid "A roster spot: %d fights, %s to show and %s to win. While it runs you fight UFC BJJ events only: IBJJF and ADCC are closed to you."
+msgstr "Uma vaga no plantel: %d lutas, %s por lutar e %s por vencer. Enquanto durar, você luta só eventos do UFC BJJ: IBJJF e ADCC ficam fechados para você."
+
+msgid "ANSWER THIS WEEK"
+msgstr "RESPONDA NESTA SEMANA"
+
+msgid "ANSWER WITHIN %d WEEKS"
+msgstr "RESPONDA EM ATÉ %d SEMANAS"
+
+msgid "An exclusive deal: %s a month, %s per win and %s per podium for %d months. While it runs you fight IBJJF and ADCC events only: the UFC BJJ is closed to you."
+msgstr "Um contrato de exclusividade: %s por mês, %s por vitória e %s por pódio durante %d meses. Enquanto durar, você luta só eventos da IBJJF e do ADCC: o UFC BJJ fica fechado para você."
+
+msgid "Another goal missed. We are ending the contract. Good luck out there."
+msgstr "Mais uma meta perdida. Estamos encerrando o contrato. Boa sorte."
+
+msgid "BATCH"
+msgstr "LOTE"
+
+msgid "EARLY BATCH"
+msgstr "PRIMEIRO LOTE"
+
+msgid "REGULAR BATCH"
+msgstr "LOTE NORMAL"
+
+msgid "LATE BATCH"
+msgstr "ÚLTIMO LOTE"
+
+msgid "PRICE RISES IN %d WEEKS"
+msgstr "O PREÇO SOBE EM %d SEMANAS"
+
+msgid "PRICE RISES NEXT WEEK"
+msgstr "O PREÇO SOBE NA PRÓXIMA SEMANA"
+
+msgid "CHAMPION OF %s"
+msgstr "CAMPEÃO DO %s"
+
+msgid "CLASSES TAKE NO CAMP BLOCK · EVERY WEEK: %s"
+msgstr "AS AULAS NÃO OCUPAM BLOCO DO CAMP · TODA SEMANA: %s"
+
+msgid "COVER"
+msgstr "CAPA"
+
+msgid "Champion at %s: we want you on our next cover."
+msgstr "Campeão no %s: queremos você na nossa próxima capa."
+
+msgid "EVENT THIS WEEK"
+msgstr "EVENTO NESTA SEMANA"
+
+msgid "EXCLUSIVITY"
+msgstr "EXCLUSIVIDADE"
+
+msgid "Every event is open to you. FloGrappling and the UFC BJJ write when your record earns it."
+msgstr "Todo evento está aberto para você. A FloGrappling e o UFC BJJ escrevem quando seu histórico merecer."
+
+msgid "FATIGUE TOO HIGH"
+msgstr "FADIGA ALTA DEMAIS"
+
+msgid "FIGHTWEAR"
+msgstr "ROUPA DE LUTA"
+
+msgid "NUTRITION"
+msgstr "NUTRIÇÃO"
+
+msgid "SPORTSWEAR"
+msgstr "ESPORTIVA"
+
+msgid "FLOGRAPPLING PODIUM BONUS"
+msgstr "BÔNUS DE PÓDIO DA FLOGRAPPLING"
+
+msgid "FLOGRAPPLING WIN BONUS"
+msgstr "BÔNUS DE VITÓRIA DA FLOGRAPPLING"
+
+msgid "FOLLOWERS"
+msgstr "SEGUIDORES"
+
+msgid "FREE AGENT"
+msgstr "AGENTE LIVRE"
+
+msgid "Followers %s, %s"
+msgstr "Seguidores %s, %s"
+
+msgid "Grow attributes, stamina and fight IQ in five blocks a week."
+msgstr "Evolua atributos, estamina e QI de luta em cinco blocos por semana."
+
+msgid "Hi, %s from %s in %s. My students follow your matches. Would you come teach a seminar here? We pay %s."
+msgstr "Oi, aqui é %s, da %s, em %s. Meus alunos acompanham suas lutas. Você viria dar um seminário aqui? Pagamos %s."
+
+msgid "I'LL BE THERE"
+msgstr "ESTAREI LÁ"
+
+msgid "IF YOU OPT IN THIS MONTH · %s FROM CLASSES"
+msgstr "SE ACEITAR NESTE MÊS · %s DAS AULAS"
+
+msgid "THIS MONTH · %s FROM CLASSES"
+msgstr "NESTE MÊS · %s DAS AULAS"
+
+msgid "INJURED"
+msgstr "LESIONADO"
+
+msgid "ISSUE %d, %s"
+msgstr "EDIÇÃO %d, %s"
+
+msgid "LET'S RECORD"
+msgstr "VAMOS GRAVAR"
+
+msgid "LVL %d · MAX"
+msgstr "NÍVEL %d · MÁX"
+
+msgid "LVL %d"
+msgstr "NÍVEL %d"
+
+msgid "MESSAGES"
+msgstr "MENSAGENS"
+
+msgid "Made at %s"
+msgstr "Formado na %s"
+
+msgid "Messages and news"
+msgstr "Mensagens e notícias"
+
+msgid "NO EVENT REGISTERED"
+msgstr "NENHUM EVENTO INSCRITO"
+
+msgid "NOT THIS TIME"
+msgstr "DESTA VEZ NÃO"
+
+msgid "Next goal: %d %s in the next %d months."
+msgstr "Próxima meta: %d %s nos próximos %d meses."
+
+msgid "No messages yet. News, invitations and offers arrive after your events."
+msgstr "Nenhuma mensagem ainda. Notícias, convites e propostas chegam depois dos seus eventos."
+
+msgid "No messages yet."
+msgstr "Nenhuma mensagem ainda."
+
+msgid "No-Gi System Vol. %d"
+msgstr "Sistema No-Gi Vol. %d"
+
+msgid "OPEN"
+msgstr "ABERTO"
+
+msgid "Offers arrive as messages, at most one every three months. A quest met lifts the brand's mood, then the deal's level; one missed lowers it, and an unhappy brand that is let down again leaves."
+msgstr "As propostas chegam por mensagem, no máximo uma a cada três meses. Missão cumprida melhora o humor da marca e depois o nível do contrato; missão perdida piora, e uma marca insatisfeita que se decepciona de novo vai embora."
+
+msgid "On the cover of %s: the champion of %s."
+msgstr "Na capa da %s: o campeão do %s."
+
+msgid "PAYS %s / MONTH · %s / WIN · %s / PODIUM · %s LEFT · CLOSED: %s"
+msgstr "PAGA %s / MÊS · %s / VITÓRIA · %s / PÓDIO · FALTAM %s · FECHADO: %s"
+
+msgid "PAYS %s / MONTH · %s · %s LEFT"
+msgstr "PAGA %s / MÊS · %s · FALTAM %s"
+
+msgid "QUEST: %s"
+msgstr "MISSÃO: %s"
+
+msgid "Quest done. That is what we signed you for."
+msgstr "Missão cumprida. Foi para isso que assinamos com você."
+
+msgid "Quest done. We are stepping up the partnership: LVL %d, %s a month."
+msgstr "Missão cumprida. Vamos subir a parceria: nível %d, %s por mês."
+
+msgid "REPLY"
+msgstr "RESPONDER"
+
+msgid "Record an Instructional"
+msgstr "Gravar um instrucional"
+
+msgid "SIGN CONTRACT"
+msgstr "ASSINAR CONTRATO"
+
+msgid "STAY A FREE AGENT"
+msgstr "CONTINUAR AGENTE LIVRE"
+
+msgid "Seminar at %s"
+msgstr "Seminário na %s"
+
+msgid "Stopped: %s"
+msgstr "Parou: %s"
+
+msgid "The contract reached its end. You are a free agent again."
+msgstr "O contrato chegou ao fim. Você é agente livre de novo."
+
+msgid "The deal reached its end and we will not renew. Thank you for the time together."
+msgstr "O contrato chegou ao fim e não vamos renovar. Obrigado pelo tempo juntos."
+
+msgid "The goal was missed and the brand is not happy."
+msgstr "A meta não foi cumprida e a marca não gostou."
+
+msgid "We have been watching your results. %s a month for %d months, plus %s. We send one goal at a time: reach them and the deal grows, miss them and it ends."
+msgstr "Estamos acompanhando seus resultados. %s por mês durante %d meses, mais %s. Mandamos uma meta por vez: cumpra e o contrato cresce, falhe e ele acaba."
+
+msgid "We want your No-Gi system on BJJ Fanatics. We record it, you get %s every month."
+msgstr "Queremos seu sistema de No-Gi na BJJ Fanatics. A gente grava e você recebe %s todo mês."
+
+msgid "Welcome to the team."
+msgstr "Bem-vindo ao time."
+
+msgid "△ MESSAGES"
+msgstr "△ MENSAGENS"
+
+msgid "△ SKIP TO EVENT"
+msgstr "△ PULAR ATÉ O EVENTO"
+
+msgid "✕ OPEN"
+msgstr "✕ ABRIR"
+
+msgid "✕ REPLY"
+msgstr "✕ RESPONDER"
+
+msgid "✕ SEE THE COVER"
+msgstr "✕ VER A CAPA"
+
+msgid "✕ SEND"
+msgstr "✕ ENVIAR"
+
+msgid "✕ TOGGLE TEACHING"
+msgstr "✕ LIGAR OU DESLIGAR AULAS"

@@ -85,6 +85,13 @@ func turn(radians: float) -> void:
 	rig.rotation.y += radians
 
 
+func frame(zoom: float) -> void:
+	## A fixed shot between the whole body (0) and the head (1), for a still picture
+	## (MagazineCover). Example: preview.frame(0.3)
+	_zoom = clampf(zoom, 0.0, 1.0)
+	_place_camera(0.0)
+
+
 func advance(delta: float) -> void:
 	rig.advance_pose(delta)
 	_place_camera(1.0 - exp(-FRAMING_RESPONSE * maxf(delta, 0.0)))
@@ -92,10 +99,10 @@ func advance(delta: float) -> void:
 
 func _place_camera(weight: float) -> void:
 	_zoom = lerpf(_zoom, 1.0 if close_up else 0.0, weight)
-	var head: Vector3 = rig.get_head_world_position() if rig.skeleton != null else Vector3(0, 1.6, 0)
+	var head: Vector3 = rig.get_head_world_position() if rig.skeleton != null and rig.is_inside_tree() else Vector3(0, 1.6, 0)
 	var body_aim: Vector3 = Vector3(0.0, head.y * 0.55, 0.0)
 	var aim: Vector3 = body_aim.lerp(Vector3(0.0, head.y - 0.02, 0.0), _zoom)
 	var distance: float = lerpf(BODY_DISTANCE_M, HEAD_DISTANCE_M, _zoom)
 	camera.fov = lerpf(BODY_FOV, HEAD_FOV, _zoom)
-	camera.position = aim + Vector3(0.0, 0.05, distance)
-	camera.look_at(aim, Vector3.UP)
+	# Works before the preview enters the tree too (MagazineCover builds it detached).
+	camera.look_at_from_position(aim + Vector3(0.0, 0.05, distance), aim, Vector3.UP)

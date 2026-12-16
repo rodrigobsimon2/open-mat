@@ -7,14 +7,14 @@ extends RefCounted
 ## - HUMBLE moves it up HUMBLE_STEP and TRASH TALK down TRASH_STEP;
 ## - brands have a "tone" (CareerCatalog.SPONSORS): an answer in their tone
 ##   raises the deal's mood and the opposite lowers it. Each point of mood is
-##   MOOD_PAY of the monthly fee, and displeasing a brand at the bottom is a
-##   strike. Past SIDE the image also decides who calls: brands of the opposite
-##   tone make no offers, brands of the same tone call sooner and pay more;
-## - trash talk fires up the next opponent (one AI level) and bets hype on that
+##   MOOD_PAY of the monthly fee (the brand's quests move the same mood and decide
+##   the deal: CareerSponsorship). Past SIDE the image also decides who calls: brands
+##   of the opposite tone make no offers, brands of the same tone call sooner and
+##   pay more;
+## - trash talk fires up the next opponent (one AI level) and bets followers on that
 ##   bout; it also costs TRASH_FATIGUE;
-## - a villain's wins are worth more hype and the losses double; a respected
-##   athlete loses half the hype of a defeat. Traditional teams ask a villain
-##   for double the hype (CareerLoyalty.entry_hype).
+## - a villain's wins are worth more followers and the losses double; a respected
+##   athlete loses half the followers of a defeat.
 ## Example: CareerImage.speak(state, false, "Ryan Cole")
 
 const HUMBLE: String = "humble"
@@ -25,11 +25,11 @@ const TRASH_STEP: int = -20
 const SIDE: int = 30
 const MOOD_MAX: int = 2
 const MOOD_PAY: float = 0.1
-const MATCH_HYPE: float = 0.75
+const MATCH_FOLLOWERS: float = 0.75
 const MATCH_PAY: float = 1.15
 const TRASH_FATIGUE: int = 4
-const BACKED_UP_HYPE: int = 120
-const ATE_WORDS_HYPE: int = -150
+const BACKED_UP_FOLLOWERS: int = 120
+const ATE_WORDS_FOLLOWERS: int = -150
 const VILLAIN_WIN: float = 1.25
 const VILLAIN_LOSS: float = 2.0
 const RESPECTED_LOSS: float = 0.5
@@ -77,9 +77,9 @@ static func fits(state: CareerState, entry: Dictionary) -> bool:
 	return not tone(entry).is_empty() and side(state) == tone(entry)
 
 
-static func hype_needed(state: CareerState, entry: Dictionary) -> int:
-	var needed: int = int(entry.get("hype_min", 0))
-	return roundi(needed * MATCH_HYPE) if fits(state, entry) else needed
+static func followers_needed(state: CareerState, entry: Dictionary) -> int:
+	var needed: int = int(entry.get("followers_min", 0))
+	return roundi(needed * MATCH_FOLLOWERS) if fits(state, entry) else needed
 
 
 static func offer_factor(state: CareerState, entry: Dictionary) -> float:
@@ -123,8 +123,6 @@ static func _react(deal: Dictionary, brand_tone: String, humble: bool) -> void:
 	if (brand_tone == HUMBLE) == humble:
 		deal["mood"] = mini(mood(deal) + 1, MOOD_MAX)
 		return
-	if mood(deal) <= -MOOD_MAX:
-		deal["strikes"] = int(deal.get("strikes", 0)) + 1
 	deal["mood"] = maxi(mood(deal) - 1, -MOOD_MAX)
 
 
@@ -133,7 +131,7 @@ static func settle_callout(state: CareerState, won: bool) -> int:
 	if state.callout.is_empty():
 		return 0
 	state.callout = ""
-	return BACKED_UP_HYPE if won else ATE_WORDS_HYPE
+	return BACKED_UP_FOLLOWERS if won else ATE_WORDS_FOLLOWERS
 
 
 static func bout_factor(state: CareerState, won: bool) -> float:
@@ -156,7 +154,7 @@ static func consequences(state: CareerState, humble: bool) -> PackedStringArray:
 	if not disliked.is_empty():
 		lines.append(LocalText.message("Upsets %s") % ", ".join(disliked))
 	if not humble:
-		lines.append(LocalText.message("Next bout: opponent fired up, win %s hype, loss %d hype") % [CareerStyle.signed(BACKED_UP_HYPE), ATE_WORDS_HYPE])
+		lines.append(LocalText.message("Next bout: opponent fired up, win %s followers, loss %d followers") % [CareerStyle.signed(BACKED_UP_FOLLOWERS), ATE_WORDS_FOLLOWERS])
 	return lines
 
 

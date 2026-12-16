@@ -622,17 +622,56 @@ POST-FIGHT → HUB`.
   Toda carreira começa com 21 anos (`CareerState.START_AGE`, um a mais por
   temporada, no cabeçalho); o editor não tem mais o slider de idade.
 - Lutador criado começa com overall 60 e ganha SP por luta oficial.
-- Semana/mês em `CareerWeek` (energia, fadiga, camp, caixa de entrada que
-  segura a semana); cinco blocos de camp (seg–ter, qua, qui, sex, sáb–dom),
-  com a competição registrada em uma entrada própria. Eventos no
-  `CareerCalendar`; chaves de 8 ou 16.
+- Semana/mês em `CareerWeek` (energia, fadiga, camp); cinco blocos de camp
+  (seg–ter, qua, qui, sex, sáb–dom), com a competição registrada em uma
+  entrada própria. Eventos no `CareerCalendar`; chaves de 8 ou 16.
+- **Secundário mais simples** (operador, 16/12/2026: "o primário é sempre o
+  grind de lutas e eventos de luta", "quero deixar menos poluído e
+  secundário"). O que mudou está nos itens abaixo: seguidores no lugar do
+  hype, patrocínio em três categorias com missões, contrato de exclusividade,
+  mensagens no lugar da caixa de entrada, capas de revista, academia fixa,
+  camp só de treino e recuperação, lotes de inscrição, camp repetido e pular
+  até o evento. Nada trava a semana: mensagem sem resposta vence sem punição.
+  Regressão em `run_career_tests.gd` e `run_career_messages_tests.gd`.
+  Conferido por teste, por captura offscreen em inglês e português e pelo
+  Impeccable; a digitação e o pular semanas não foram vistos rodando.
+- **Seguidores** (operador, 16/12/2026: "troque por fans/followers"). O hype
+  virou `followers` no código, no save (a chave antiga `hype` ainda carrega) e
+  nas telas (SEGUIDORES). Sobe e desce por luta, pódio, entrevista, provocação
+  perdida, podcast e capa. Sparring, descanso e marcas não mexem mais nele. Os
+  requisitos que eram de hype mantêm os números.
+- **Camp só de treino e recuperação** (operador, 16/12/2026: "no camp só
+  recuperação e coisas relacionadas a treino"). Arbitrar, seminário e
+  instrucional saíram dos blocos (`CareerCatalog.CATEGORIES`: TRAIN e
+  RECOVERY). Custos por bloco, energia / fadiga: treino técnico −25 / +12,
+  sparring −30 / +18, força −20 / +10, descanso +15 / −15, fisioterapia ($150)
+  +25 / −35. Os valores são calibração minha. A semana abre com os blocos da
+  anterior até onde a energia dá, sem a recuperação paga
+  (`CareerWeek.repeat_camp`).
+- **Pular até o evento** (operador, 16/12/2026, △ na CENTRAL,
+  `CareerSession.skip_to_event`): roda as semanas com o camp repetido até a
+  semana de uma competição inscrita, uma mensagem que pede resposta, lesão,
+  fadiga 75 ou mais, ou o fechamento do mês (o relatório aparece). No máximo
+  12 semanas por vez. O △ só aparece quando há o que pular
+  (`skip_stop_reason`); nas outras abas △ abre as mensagens.
+- **Lotes de inscrição** (operador, 16/12/2026: "todas essas federações tem
+  sistemas de lotes"; `CareerCalendar.entry_fee`): 4 semanas ou mais antes,
+  −20%; 2 ou 3 semanas, preço cheio; na semana do evento ou na anterior, +25%.
+  Os percentuais são calibração minha. A inscrição guarda o valor pago e
+  desistir devolve esse valor (`CareerSession.paid_fee`). O modal e o
+  calendário dizem o lote e quando o preço sobe. O Absolute segue +$80.
+- **Academia fixa** (operador, 16/12/2026: "não me deixe trocar de academia
+  também, remova aquela questão de creonte, valor das mensalidades é sempre o
+  mesmo"). A academia escolhida na montagem fica até o fim, a mensalidade é
+  $550 para todas (`CareerCatalog.GYM_FEE`) e `CareerLoyalty`, o Creonte e os
+  requisitos de entrada saíram. `CareerGymModal` só liga e desliga as aulas.
 - **Menos escolhas** (operador, 15/12/2026: "remova do jogo o custo da viagem e
   escolher entre viagem normal e de luxo [...] deixe somente o custo do evento,
   remova também o local geografico da academia", "temos que simplificar escolhas").
   Competir custa só a inscrição, e `CareerEntryModal` mostra o evento, o desgaste, o
   Absolute (sim ou não) e o botão com o preço. Um save antigo recebe de volta a
-  viagem que já tinha pago (`CareerSession.refund_old_travel`). A academia é nome,
-  logo e mensalidade, sem cidade nem lista de benefícios.
+  viagem que já tinha pago (`CareerSession.refund_old_travel`). A academia é nome
+  e logo, sem cidade nem lista de benefícios.
 - **Categorias de peso** (operador, 15/12/2026, tabela masculina adulta da IBJJF):
   de GALO (127,0 lb) a PESADÍSSIMO (acima de 222,0 lb), numa tabela só
   (`CafProfile.WEIGHT_CLASSES`) para montagem, calendário, ranking e luta. O peso
@@ -648,58 +687,86 @@ POST-FIGHT → HUB`.
 - **Imagem pública** (`CareerImage`, operador, 10/12/2026): −100 a 100.
   Resposta humilde soma 15 e provocação tira 20. A partir de 30 para um lado
   o atleta é respeitado ou vilão. Cada marca do `CareerCatalog` tem `tone`
-  (humilde, provocação ou nenhum). A marca satisfeita ou insatisfeita muda a
-  mensalidade em 10% por nível (até dois), e desagradar quem já está no
-  fundo é advertência. Marca que prefere o outro lado não procura o atleta,
-  e a que combina chama com menos hype e paga 15% a mais. Provocar rende o
-  dobro de hype, custa fadiga e motiva o próximo adversário (+1 nível):
-  vitória paga +120 de hype, derrota tira 150. Vilão ganha e perde mais hype
-  por luta, e os times tradicionais pedem o dobro de hype dele. As telas de
-  entrevista mostram as consequências antes da resposta.
-- Patrocínios por nicho exclusivo (KIT, BEVERAGE, SUPPLEMENTS…), no máximo 4
-  contratos; propostas pela caixa de entrada do Office. `CareerSponsorAgenda`
-  distribui os compromissos ao longo do mês em quartas, quintas e sextas.
-  Cada um ocupa o bloco de camp do seu dia, e inscrever-se numa competição
-  não muda nenhuma data (operador, 10/12/2026). Uma
-  campanha promocional por semana de competição inscrita pode ser ligada à
-  luta. As demais campanhas são da marca. O atleta confirma ou recusa pelo
-  calendário, pelo treino ou pela caixa de entrada; recusar é advertência e
-  libera o bloco. Cachês creditados quando a semana roda:
-  post $40, presença em loja $100, campanha $150. As marcas ocupam no máximo um bloco por
-  semana e dois por mês, somando todos os contratos
-  (`CareerSponsorAgenda.MAX_PER_MONTH`; operador, 13/12/2026: "tem que ter
-  menos eventos de marcas", quatro contratos pediam até 12). Datas emitidas e situações ficam no save.
+  (humilde, provocação ou nenhum), e a resposta muda o humor dela (ver as
+  missões abaixo). Marca que prefere o outro lado não procura o atleta, e a
+  que combina chama com menos seguidores e paga 15% a mais. Provocar rende o
+  dobro de seguidores e motiva o próximo adversário (+1 nível): vitória paga
+  +120 seguidores, derrota tira 150. Vilão ganha e perde mais seguidores por
+  luta. As telas de entrevista mostram as consequências antes da resposta.
+- **Patrocínio em três categorias** (operador, 16/12/2026: "não remova nenhum
+  patrocinio só revise", "três categorias diferentes de patrocinio"). Uma marca
+  por categoria (`CareerCatalog.SPONSORS`, campo `category`): NUTRITION
+  (Growth, Gatorade, Jocko Fuel, Red Bull), FIGHTWEAR (Tatami, Braus, StreetX,
+  Kingz, Albino & Preto) e SPORTSWEAR (Adidas, Reebok, Oakley). Assinar com
+  outra da mesma categoria encerra a anterior. Fuji Mats e Monster patrocinam
+  o evento, não o atleta: seguem nas arenas e não fazem proposta (contrato
+  delas num save antigo termina ao carregar). O patrocinador não pede nada no
+  camp: `CareerSponsorAgenda`, as chamadas e as advertências saíram.
+- **Missões e humor da marca** (operador, 16/12/2026: "humor da marca e
+  dinâmica tipo quests para passar de nível ou perder o contrato";
+  `CareerSponsorship`). Cada marca manda por mensagem uma missão de luta por
+  vez (vitórias, finalizações ou pódios, `goal` e `goal_target` do catálogo,
+  um a mais por nível) com prazo de 3 meses. Cumprida: meia mensalidade de
+  bônus e humor +1. Com o humor no topo (+2), o contrato sobe de nível (até 3,
+  mensalidade ×1,25 e mais desconto na STORE). Vencida: humor −1, e com o
+  humor no fundo (−2) a marca encerra o contrato. O humor também muda pelo tom
+  das entrevistas e vale 10% da mensalidade por ponto. Os números são
+  calibração minha. `CareerPartnersModal` mostra a vaga de exclusividade e as
+  três categorias, com pagamento, nível, humor e missão.
 - **Patrocínio por resultado** (operador, 15/12/2026: "remova os patrocinios
   genericos, não precisamos mais deles, e dificulte mais pra conseguir um
   patrocinio, não podemos ganhar um logo de cara"). O açaí, a farmácia e a
   barbearia saíram, com a permuta. `CareerSponsorMerit` pede um histórico antes
-  de uma marca escrever: regional com 8 eventos, 15 vitórias, 3 pódios e 1.500 de
-  hype ou mais; global com 20 eventos, 40 vitórias, 8 pódios, 5.000 de hype ou
-  mais e um ouro em evento grande. Chega no máximo uma proposta a cada 12 semanas.
-  Os números são calibração minha. Contratos assinados e renovações não mudam. A
-  tela de patrocínios mostra o que falta.
-- Dar aulas na academia é opcional e começa desligado. Cada semana de aulas
-  ocupa o primeiro bloco do camp, custa 15 de energia e soma 5 de fadiga.
-  Quatro semanas rendem $1.050 no fechamento do mês. O pagamento é
-  proporcional às semanas trabalhadas, e cada semana dá desconto de ¼ na
-  mensalidade da própria academia.
+  de uma marca escrever: regional com 8 eventos, 15 vitórias, 3 pódios e 1.500
+  seguidores ou mais; global com 20 eventos, 40 vitórias, 8 pódios, 5.000
+  seguidores ou mais e um ouro em evento grande. Chega no máximo uma proposta a
+  cada 12 semanas. Os números são calibração minha. A tela de patrocínios
+  mostra o que falta.
+- **Aulas fora dos blocos** (operador, 16/12/2026: "as aulas não consomem mais
+  um bloco da semana", "consomem o minimo de energia/fadiga mas também dão sp
+  e dinheiro"; `CareerTeaching`). Dar aulas é um liga e desliga, começa
+  desligado e deixa os cinco blocos livres. Cada semana custa 5 de energia,
+  soma 1 de fadiga e dá ¼ de SP (calibração minha). Quatro semanas rendem
+  $1.050 no fechamento do mês, proporcional às semanas trabalhadas. A
+  mensalidade não tem mais desconto.
 - STORE: kits comprados com $ (`CareerStore`); o CAF não escolhe kit.
-- Contrato UFC BJJ: ouro qualificatório, 2 vitórias em Fight Night, hype e
-  vitórias profissionais (`CareerMedia`); contrato exclusivo trava outros
-  eventos.
-- **Matérias em texto puro** (operador, 13/12/2026: as capas e páginas mostravam
-  foto de arena e nome de patrocinador, "não atende o que foi pedido"). O leitor
-  do Office mostra só o nome do veículo e o texto, para todos os veículos.
-  `MediaLayouts`, as molduras e o gerador `tools/media_layouts/` saíram do repo.
-  O leitor (redesign pelo Hallmark, revisão pelo Impeccable, 23/40 antes) ocupa
-  um terço da coluna e acompanha o foco da lista: numa manchete mostra o
-  veículo, o texto, o hype que ela moveu e a data (`stamp_text`); fora das
-  manchetes volta a entrevista da Push Press BJJ, no mesmo layout e sem foto.
-  ✕ continua marcando como lida. As linhas da caixa usam 18 e 22 px, a marca de
-  não lida é uma barra clara de 8 px e o canto mostra a posição ("3 / 24").
-  A caixa chama "INBOX & NEWS" (não tinha notas de treinador), o prompt de ✕
-  diz MARCAR COMO LIDA numa manchete e ABRIR / ASSINAR em convite ou proposta, e
-  a caixa vazia diz quando chegam mensagens.
+- **Contrato de exclusividade** (operador, 16/12/2026: "um contrato com a
+  flograppling só te permite lutar eventos da flograppling (ibjjf e adcc)
+  enquanto que um contrato com o UFC BJJ só te permite lutar eventos do UFC
+  BJJ, eles são mais um tier de contrato"). Um por vez (`CareerMedia`,
+  `blocked_orgs`). O do UFC BJJ pede ouro qualificatório, 2 vitórias em Fight
+  Night, 5.000 seguidores e 8 vitórias, e fecha IBJJF e ADCC. O da FloGrappling
+  pede 3.000 seguidores, 6 vitórias e um ouro na IBJJF ou no ADCC; paga $1.500
+  por mês, $200 por vitória e $600 por pódio nesses eventos por 12 meses, e
+  fecha o UFC BJJ e os UFC BJJ Opens (valores meus). A proposta chega por
+  mensagem e diz quais eventos fecha; assinar devolve as inscrições dos
+  eventos fechados, e o calendário mostra LOCKED BY CONTRACT.
+- **Mensagens** (operador, 16/12/2026: "use o hallmark para virar tipo uma rede
+  social/mensagens de compromisso com digitação de quem contacta (...) +
+  respostas pre prontas nossas"). A aba OFFICE é uma lista de conversas, uma
+  por remetente (`CareerThreads`, `CareerCatalog.sender`: veículo, marca,
+  organização ou pessoa), com quem espera resposta no topo, e a conversa
+  aberta em balões ao lado (`CareerConversation`). Mensagem nova aparece
+  depois de "…" por 1 s (some na hora com Reduzir movimento; ✕ pula), e as
+  respostas prontas ficam embaixo. Nada novo vai para o save: a conversa é o
+  `feed` do remetente mais o convite dele em `invites`, e a resposta dada fica
+  no post (`reply`). Podcast e capa só dão seguidores. O instrucional chega
+  pela BJJ Fanatics e paga royalties por mês; o seminário chega por donos de
+  academia inventados (`CareerCatalog.SEMINAR_HOSTS`) e paga na hora. Nenhum
+  ocupa bloco. `CareerDecisionModal` e o leitor de manchetes saíram. As telas
+  foram feitas direto em GDScript dentro do `DESIGN.md`, sem passar pelo HTML
+  do Hallmark; o Impeccable só apontou a entrelinha de sempre.
+- **Capas de revista** (operador, 16/12/2026: "vamos usar o hallmark e o
+  impecable para desenvolver as capas das revistas tipo as imagens anexadas").
+  Ouro num evento grande traz o convite da GRACIEMAG ou da JIU-JITSU MAGAZINE,
+  que se alternam. Aceitar guarda só os dados da capa no save
+  (`CareerState.covers`: veículo, edição, data, título e três fatos da
+  carreira), e `MagazineCover` a monta na hora: o lutador do jogador num
+  `CafPreview`, o logo do veículo, as chamadas e o nome, num layout por
+  revista (`LAYOUTS`). A conversa mostra a miniatura e ✕ abre em tela cheia
+  (`CareerCoverModal`). Sem foto de arena e sem nome de patrocinador
+  (operador, 13/12/2026). Captura offscreen em OpenGL conferida; no Forward+
+  ainda não.
 - **Chaves variáveis e byes** (operador, 13/12/2026: "são sempre quartas de final"). Os
   eventos abertos (`variable_field`: Opens, Grand Slams, UFC BJJ Opens, ADCC
   Open) sorteiam o campo por evento (`CareerTournament.field_size`: 3 a 16 num
@@ -730,8 +797,8 @@ POST-FIGHT → HUB`.
   Absolute.
 - **Convite para o Worlds** (operador, 13/12/2026): o Worlds entra por vaga do Trials
   ou por convite. Ouro no Trials qualifica sempre; ouro ou prata num ADCC Open ou
-  Trials qualifica com hype de 1.000 ou mais (`CareerResults.worlds_invite`, vira
-  `adcc_qualified` e uma manchete). O limite de hype é calibração minha.
+  Trials qualifica com 1.000 seguidores ou mais (`CareerResults.worlds_invite`, vira
+  `adcc_qualified` e uma manchete). O limite de seguidores é calibração minha.
 - **Área de aquecimento entre as lutas** (operador, 13/12/2026). Depois do
   aperto de mão (o ✕ CONTINUE só aparece quando ele termina) o atleta vai direto
   para a área de aquecimento, na mesma arena da luta, sem tela de carreira nem
@@ -802,7 +869,7 @@ POST-FIGHT → HUB`.
   BJJ: a palavra sob o relógio cabe na placa e no fim ela mostra só FINAL.
   Economia ("tá muito fácil ganhar dinheiro", "bem fácil ser chamado pra
   lutar o ufc bjj"; valores meus): convite do UFC BJJ com 6 finalizações, 6
-  eventos e 2.500 de hype (eram 3, 3 e 1.000), contrato com 5.000 de hype e 8
+  eventos e 2.500 seguidores (eram 3, 3 e 1.000), contrato com 5.000 seguidores e 8
   vitórias (2.500 e 4), bolsas de convidado $1.000 + $1.000 e bônus de
   patrocínio pela metade. O editor MY FIGHTER não tem mais GEAR: kit só se
   veste na STORE da carreira. No pódio ninguém comemora: o campeão também
@@ -1623,12 +1690,12 @@ serviço, faça o commit e o push dentro da pasta dele.
   inaceitável"). `tools/test_select` (Rust) recebe os arquivos que diferem
   de `origin/main` (`TEST_BASE` troca a base), com ou sem commit, e segue
   quem cita o nome do arquivo, o `class_name` ou o autoload, até dois saltos
-  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 44 suítes, os centrais
+  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 45 suítes, os centrais
   (`FighterRig`, `StaminaPool`) 27 a 39. O corte em dois saltos é escolha
   minha: seguido até o fim, o projeto inteiro se alcança. Asset que ninguém
   cita, arquivo removido, `project.godot` e o próprio runner rodam tudo;
   docs e ferramentas fora de `godot/` não rodam suíte nenhuma.
-  `./tools/test --all` roda as 44.
+  `./tools/test --all` roda as 45.
   As suítes do Godot rodam em paralelo, cada uma com a própria pasta de
   usuário, e o resumo mostra o tempo de cada uma (operador, 14/12/2026:
   "demoram muito"). O paralelismo é uma suíte a cada 2,5 GB de memória, no

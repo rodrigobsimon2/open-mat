@@ -1,7 +1,7 @@
 class_name CareerSponsorMerit
 extends RefCounted
 ## What a brand wants to see before it writes (operator 15/12/2026: "dificulte mais pra
-## conseguir um patrocinio, não podemos ganhar um logo de cara"). Hype alone opened the
+## conseguir um patrocinio, não podemos ganhar um logo de cara"). Followers alone opened the
 ## first deal after one good Open. Now each kind of brand also asks for a record: events
 ## fought, wins and podiums, and a global brand for a gold at a big event
 ## (CareerUfcInvite.has_qualifying_gold). Brands write at most once every
@@ -10,7 +10,7 @@ extends RefCounted
 ## Example: CareerSponsorMerit.met(state, CareerCatalog.sponsor("tatami"))
 
 const OFFER_EVERY_WEEKS: int = 12
-const TOP_HYPE: int = 10000
+const TOP_FOLLOWERS: int = 10000
 ## By CareerCatalog "tier": 2 regional, 3 global.
 const MARKS: Dictionary = {
 	2: {"events": 8, "wins": 15, "podiums": 3, "gold": false},
@@ -19,8 +19,8 @@ const MARKS: Dictionary = {
 
 
 static func met(state: CareerState, entry: Dictionary) -> bool:
-	## The record and the hype this brand asks for.
-	return record_met(state, int(entry["tier"])) and state.hype >= CareerImage.hype_needed(state, entry)
+	## The record and the followers this brand asks for.
+	return record_met(state, int(entry["tier"])) and state.followers >= CareerImage.followers_needed(state, entry)
 
 
 static func record_met(state: CareerState, tier: int) -> bool:
@@ -47,29 +47,29 @@ static func podiums(state: CareerState) -> int:
 	return state.bout_results.filter(func(bout: Dictionary) -> bool: return int(bout.get("placement", 0)) in [1, 2, 3]).size()
 
 
-static func lowest_hype(state: CareerState, tier: int) -> int:
-	## Hype the easiest brand of that kind asks for, among those this athlete suits.
-	var lowest: int = TOP_HYPE
+static func lowest_followers(state: CareerState, tier: int) -> int:
+	## Followers the easiest brand of that kind asks for, among those this athlete suits.
+	var lowest: int = TOP_FOLLOWERS
 	for entry: Dictionary in CareerCatalog.SPONSORS:
 		if int(entry["tier"]) == tier and CareerImage.accepts(state, entry):
-			lowest = mini(lowest, CareerImage.hype_needed(state, entry))
+			lowest = mini(lowest, CareerImage.followers_needed(state, entry))
 	return lowest
 
 
 static func next_tier(state: CareerState) -> int:
 	## The first kind of brand that does not write yet, 0 when every kind does.
 	for tier: int in MARKS:
-		if not record_met(state, tier) or state.hype < lowest_hype(state, tier):
+		if not record_met(state, tier) or state.followers < lowest_followers(state, tier):
 			return tier
 	return 0
 
 
 static func progress_text(state: CareerState, tier: int) -> String:
-	## "8 EVENTS (2) · 15 WINS (5) · 3 PODIUMS (0) · 1500 HYPE (450)": target, then current.
+	## "8 EVENTS (2) · 15 WINS (5) · 3 PODIUMS (0) · 1500 FOLLOWERS (450)": target, then current.
 	var marks: Dictionary = MARKS[tier]
-	var text: String = LocalText.message("%d EVENTS (%d) · %d WINS (%d) · %d PODIUMS (%d) · %d HYPE (%d)") % [
+	var text: String = LocalText.message("%d EVENTS (%d) · %d WINS (%d) · %d PODIUMS (%d) · %d FOLLOWERS (%d)") % [
 		marks["events"], state.fought_events.size(), marks["wins"], wins(state),
-		marks["podiums"], podiums(state), lowest_hype(state, tier), state.hype,
+		marks["podiums"], podiums(state), lowest_followers(state, tier), state.followers,
 	]
 	if marks["gold"] and not CareerUfcInvite.has_qualifying_gold(state):
 		text += LocalText.message(" · GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS")

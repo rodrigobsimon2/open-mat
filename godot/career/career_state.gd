@@ -38,19 +38,10 @@ var monthly_fatigue: int = MIN_FATIGUE:
 ## Fraction of a skill point carried between weeks (the overtraining cut
 ## makes training pay fractions: CareerWeek.run_week).
 var sp_progress: float = 0.0
-var hype: int = 150
-var origin_gym_id: String = CareerCatalog.ORIGIN_GYM
+var followers: int = 150
 var active_gym_id: String = CareerCatalog.ORIGIN_GYM
-var months_at_current_gym: int = 0
-## Months since each team switch (for "2+ switches in 24 months").
-var switch_months: PackedInt32Array = PackedInt32Array()
-var team_switches: int = 0
-var creonte_flag: bool = false
-var creonte_months: int = 0
-## Grand Slams / ADCC fought for the current gym while flagged (clears the tag).
-var creonte_big_events: int = 0
 var teaching_at_gym: bool = false
-## Classes completed this month and the clubs that granted the fee discount.
+## Classes taught this month, by academy id (one academy since 16/12/2026).
 var coaching_weeks_by_gym: Dictionary = {}
 var last_coaching_stamp: int = -1
 var injured: bool = false
@@ -61,14 +52,12 @@ var camp_stamp: int = -1
 var ibjjf_results: Array[Dictionary] = []
 var ufc_bjj_rank: int = 0
 var adcc_qualified: bool = false
-## Contract: {} = none (IBJJF Opens), else {"org": "UFC BJJ", "fights_left", "show", "win", "sub_bonus"}.
+## Exclusivity contract ({} = free agent): UFC BJJ {"org", "fights_left", "show", "win",
+## "sub_bonus"} or FloGrappling {"org", "monthly", "win", "podium", "months_left"}.
 var active_contract: Dictionary = {}
 ## Sponsors by brand id: CareerSponsorship.new_deal
-## ({"id", "progress", "monthly", "months_left", "strikes", "answered", "missed", "sent"}).
+## ({"id", "monthly", "months_left", "level", "mood", "quest"}).
 var sponsors: Dictionary = {}
-## Issued sponsor commitments by call id, with their agenda day and outcome.
-var sponsor_commitments: Dictionary = {}
-var sponsor_schedule_key: String = ""
 ## Week stamp of the last brand that wrote (-1 = none), CareerSponsorMerit.offer_due.
 var last_sponsor_offer: int = -1
 ## STORE gear bought with cash (CareerStore keys "rashguard/<kit id>",
@@ -76,8 +65,10 @@ var last_sponsor_offer: int = -1
 var gear_owned: PackedStringArray = PackedStringArray()
 ## Instructionals: {"title", "monthly"}.
 var instructionals_owned: Array[Dictionary] = []
-## Accepted invites to invite-only actions: {"seminar": last stamp it can be planned}.
-var bookings: Dictionary = {}
+## Magazine covers the athlete accepted (CareerMedia.cover_data), oldest first.
+var covers: Array[Dictionary] = []
+## Week stamp of the last exclusivity offer of each company (CareerMedia).
+var contract_asked: Dictionary = {}
 ## This week's camp blocks (action ids, "" = free).
 var slots: PackedStringArray = empty_slots()
 ## Registered events: {"event_id": CareerSession.ENTERED}.
@@ -86,11 +77,12 @@ var registrations: Dictionary = {}
 var absolute_entries: PackedStringArray = PackedStringArray()
 ## Events already fought (ids), so a week is not replayed.
 var fought_events: PackedStringArray = PackedStringArray()
-## MatFeed: {"outlet", "text", "hype", "stamp"} newest first; inbox invites.
+## Messages: {"outlet" (CareerCatalog.sender), "text", "followers", "stamp", "reply"}
+## newest first; `invites` are the ones waiting for an answer.
 var feed: Array[Dictionary] = []
 var invites: Array[Dictionary] = []
 var latest_interview: Dictionary = {}
-var interview_hype: int = 0
+var interview_followers: int = 0
 var unread_feed: int = 0
 ## Season totals shown in Training.
 var season_wins: int = 0
@@ -128,7 +120,6 @@ static func new_career(
 	origin_gym: String = CareerCatalog.ORIGIN_GYM, athlete_name: String = ""
 ) -> CareerState:
 	var state: CareerState = CareerState.new()
-	state.origin_gym_id = origin_gym
 	state.active_gym_id = origin_gym
 	state.athlete = athlete_name
 	return state
@@ -187,9 +178,13 @@ func is_free_agent() -> bool:
 	return active_contract.is_empty()
 
 
-func post(outlet: String, text: String, hype_delta: int) -> void:
-	feed.push_front({"career_news": true, "outlet": outlet, "text": text, "hype": hype_delta, "stamp": stamp(), "read": false})
-	unread_feed += 1
+func post(outlet: String, text: String, followers_delta: int, extra: Dictionary = {}) -> void:
+	## A message in the thread of `outlet` (CareerCatalog.sender). `extra` adds fields
+	## such as the athlete's "reply". Example: post("kingz", "Quest done.", 0)
+	var entry: Dictionary = {"career_news": true, "outlet": outlet, "text": text, "followers": followers_delta, "stamp": stamp(), "read": false}
+	entry.merge(extra, true)
+	feed.push_front(entry)
+	unread_feed += int(not bool(entry["read"]))
 	if feed.size() > 40:
 		feed.resize(40)
 
@@ -203,6 +198,7 @@ func to_dict() -> Dictionary:
 
 
 static func from_dict(data: Dictionary) -> CareerState:
+	data = _renamed_followers(data)
 	var state: CareerState = CareerState.new()
 	for key: String in _fields():
 		if data.has(key):
@@ -211,27 +207,20 @@ static func from_dict(data: Dictionary) -> CareerState:
 		state.injured = true
 	if not data.has("last_bout"):  # saves from before the rust rule start sharp
 		state.last_bout = state.stamp()
-	state._migrate_camp_slots()
-	# The neighbourhood academy left the catalog (01/12/2026): saves still
-	# flying its flag move to the default origin gym.
-	if CareerCatalog.gym(state.origin_gym_id).is_empty():
-		state.origin_gym_id = CareerCatalog.ORIGIN_GYM
+	if state.slots.size() != SLOT_COUNT:  # plans from before the five blocks
+		state.slots = empty_slots()
+	# An academy that left the catalog (the neighbourhood one, 01/12/2026): the save
+	# moves to the default.
 	if CareerCatalog.gym(state.active_gym_id).is_empty():
-		state.active_gym_id = state.origin_gym_id
+		state.active_gym_id = CareerCatalog.ORIGIN_GYM
 	state._migrate_sponsor_deals()
 	state._drop_retired_actions()
-	state._restore_teaching_slot()
 	state._remove_retired_sponsor_messages()
-	CareerSponsorAgenda.restore(state)
 	CareerMedia.prune_invites(state)
 	# Cash never goes below zero (30/11/2026); old saves may carry a debt.
 	state.cash = maxi(0, state.cash)
 	state.debt = 0
 	return state
-
-
-func booked(action_id: String) -> bool:
-	return int(bookings.get(action_id, -1)) >= stamp()
 
 
 static func empty_slots() -> PackedStringArray:
@@ -249,41 +238,12 @@ static func slot_for_weekday(weekday: int) -> int:
 	return -1
 
 
-func _migrate_camp_slots() -> void:
-	## Move the old Fri–Sat plan to Sat–Sun; full-week activities still cover all blocks.
-	if slots.size() == SLOT_COUNT:
-		return
-	var legacy: PackedStringArray = slots
-	slots = empty_slots()
-	if legacy.size() != 3:
-		return
-	if legacy.count("instructional") == 3:
-		slots.fill("instructional")
-		return
-	slots[0] = legacy[0]
-	slots[1] = legacy[1]
-	slots[WEEKEND_SLOT] = legacy[2]
-
-
 func _drop_retired_actions() -> void:
-	# Saves planned before 05/12/2026 may hold Private Class, Content Day or
-	# the Wrestling Clinic in a block: the block is freed.
+	# A block planned with an activity that left the camp (side jobs and classes on
+	# 16/12/2026, Private Class and others before) is freed.
 	for index: int in range(slots.size()):
 		if not slots[index].is_empty() and CareerCatalog.action(slots[index]).is_empty():
 			slots[index] = ""
-
-
-func _restore_teaching_slot() -> void:
-	## Older saves may have lost the reserved block during action cleanup.
-	if CareerWeek.camp_done(self):
-		return
-	if teaching_at_gym:
-		for index: int in range(1, slots.size()):
-			if CareerCatalog.action(slots[index]).get("full_week", false):
-				slots[index] = ""
-		slots[0] = CareerWeek.TEACHING_MARK
-	elif slots[0] == CareerWeek.TEACHING_MARK:
-		slots[0] = ""
 
 
 func _remove_retired_sponsor_messages() -> void:
@@ -301,7 +261,7 @@ func _remove_retired_sponsor_messages() -> void:
 		var interview: bool = legacy and headline.begins_with("push press bjj:")
 		if interview:
 			latest_interview = post.duplicate()
-			interview_hype += int(post.get("hype", 0))
+			interview_followers += int(post.get("followers", 0))
 		if interview or (legacy and _private_headline(headline)) or "levelxblack" in headline or "venum" in headline or post.get("outlet") == "venum":
 			removed_unread += int(not bool(post.get("read", index >= unread_feed)))
 			feed.remove_at(index)
@@ -314,30 +274,6 @@ static func _private_headline(headline: String) -> bool:
 		if headline.begins_with(prefix):
 			return true
 	return " picks up the " in headline or " joins the no-gi circuit as a black belt:" in headline or " unlocks a new trait slot:" in headline
-
-
-func _migrate_sponsor_deals() -> void:
-	## Deals saved before the sponsor calls (01/12/2026) lose the strikes the
-	## monthly duty counters gave them: the operator was losing deals while
-	## doing the work. They get this month's call counters.
-	var by_id: Dictionary = {}
-	for key: String in sponsors:  # saves before 01/12/2026 keyed deals by slot
-		var deal: Dictionary = sponsors[key]
-		var sponsor_id: String = str(deal.get("id", key))
-		if not CareerCatalog.sponsor(sponsor_id).is_empty():
-			by_id[sponsor_id] = deal
-	sponsors = by_id
-	for id: String in sponsor_commitments.keys():  # work for a brand that left the catalog
-		if CareerCatalog.sponsor(str((sponsor_commitments[id] as Dictionary).get("sponsor", ""))).is_empty():
-			sponsor_commitments.erase(id)
-	for sponsor_id: String in sponsors:
-		var signed: Dictionary = sponsors[sponsor_id]
-		if signed.has("sent"):
-			continue
-		signed["strikes"] = 0
-		signed["answered"] = 0
-		signed["missed"] = 0
-		signed["sent"] = []
 
 
 func _assign(key: String, value: Variant) -> void:
@@ -363,14 +299,13 @@ func _assign(key: String, value: Variant) -> void:
 
 static func _fields() -> PackedStringArray:
 	return PackedStringArray([
-		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "hype",
-		"origin_gym_id", "active_gym_id", "months_at_current_gym", "switch_months",
-		"team_switches", "creonte_flag", "creonte_months", "creonte_big_events",
+		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "followers",
+		"active_gym_id", "covers", "contract_asked",
 		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "ufc_bjj_rank",
-		"adcc_qualified", "active_contract", "sponsors", "sponsor_commitments", "sponsor_schedule_key", "last_sponsor_offer", "instructionals_owned", "slots",
-		"registrations", "absolute_entries", "fought_events", "feed", "latest_interview", "interview_hype", "invites", "unread_feed", "season_wins",
+		"adcc_qualified", "active_contract", "sponsors", "last_sponsor_offer", "instructionals_owned", "slots",
+		"registrations", "absolute_entries", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
-		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered", "bookings",
+		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
 		"public_image", "callout", "last_sparring", "last_strength", "last_bout",
 	])
 
@@ -397,3 +332,37 @@ static func load_saved(path: String = SAVE_PATH) -> CareerState:
 
 static func has_save(path: String = SAVE_PATH) -> bool:
 	return FileAccess.file_exists(path)
+
+
+static func _renamed_followers(data: Dictionary) -> Dictionary:
+	## Saves up to 0.5.0 called the followers "hype" (operator 16/12/2026: "troque por
+	## fans/followers"), in the career and in every message.
+	if not data.has("hype"):
+		return data
+	var text: String = JSON.stringify(data)
+	for key: String in ["hype", "interview_hype", "a_hype", "b_hype"]:
+		text = text.replace("\"%s\":" % key, "\"%s\":" % key.replace("hype", "followers"))
+	return JSON.parse_string(text)
+
+
+func _migrate_sponsor_deals() -> void:
+	## Deals with brands that no longer sign athletes end (Hayabusa on 13/12/2026, Fuji
+	## Mats and Monster on 16/12/2026). Deals from before the quests get their first one,
+	## and of two in the same category the one signed for more stays.
+	var by_category: Dictionary = {}
+	for key: String in sponsors:  # saves before 01/12/2026 keyed deals by slot
+		var deal: Dictionary = sponsors[key]
+		var entry: Dictionary = CareerCatalog.sponsor(str(deal.get("id", key)))
+		if entry.is_empty():
+			continue
+		deal["id"] = entry["id"]
+		deal["monthly"] = int(deal.get("monthly", entry["monthly"]))
+		var kept: Dictionary = by_category.get(CareerSponsorship.category(entry), {})
+		if kept.is_empty() or int(deal.get("monthly", 0)) > int(kept.get("monthly", 0)):
+			by_category[CareerSponsorship.category(entry)] = deal
+	sponsors = {}
+	for deal: Dictionary in by_category.values():
+		var entry: Dictionary = CareerCatalog.sponsor(str(deal["id"]))
+		if not deal.has("quest"):
+			deal["quest"] = CareerSponsorship.new_quest(entry, int(deal.get("level", 1)), stamp())
+		sponsors[str(deal["id"])] = deal

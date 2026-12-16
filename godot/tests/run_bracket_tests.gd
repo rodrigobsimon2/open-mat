@@ -229,7 +229,7 @@ func _test_absolute_rules() -> void:
 	var before: int = session.state.cash
 	_expect(adcc != null and not session.register(slam, true), "the IBJJF cannot add the Absolute at registration")
 	_expect(session.register(adcc, true) and session.state.absolute_entries.has(adcc.id), "an ADCC Open registration can include the Absolute")
-	_expect(before - session.state.cash == adcc.fee + CareerSession.absolute_fee(adcc), "and charges its own fee")
+	_expect(before - session.state.cash == CareerSession.paid_fee(session.state, adcc) + CareerSession.absolute_fee(adcc), "and charges its own fee on top of the batch's price")
 	_expect(CareerSession.absolute_fee(adcc) == 80 and CareerSession.absolute_fee(CareerCalendar.events_in(2026, 8).filter(func(e: CareerCalendar.CareerEvent) -> bool: return e.ruleset == BoutRules.ADCC_WORLDS)[0]) == 0, "the Open's Absolute costs $80, the Worlds' is free")
 	_expect(session.unregister(adcc) and session.state.cash == before and session.state.absolute_entries.is_empty(), "unregistering refunds it")
 	# IBJJF: a podium enters at the warm-up area, free.
@@ -261,7 +261,7 @@ func _test_absolute_rules() -> void:
 
 func _test_worlds_invite() -> void:
 	## Operator 13/12/2026: the Worlds are entered by the Trials or by invitation (a gold or
-	## silver at an ADCC event with enough hype).
+	## silver at an ADCC event with enough followers).
 	var state: CareerState = CareerState.new()
 	var events: Array[CareerCalendar.CareerEvent] = []
 	for year: int in [2026, 2027]:  # Trials fall in odd years, the Worlds in even ones
@@ -274,10 +274,10 @@ func _test_worlds_invite() -> void:
 			open = event
 		elif event.ruleset == BoutRules.ADCC_TRIALS:
 			trials = event
-	state.hype = 0
+	state.followers = 0
 	_expect(open != null and trials != null, "the year has an ADCC Open and a Trials")
-	_expect(CareerResults.worlds_invite(state, trials, 1), "a Trials gold qualifies at any hype")
-	_expect(not CareerResults.worlds_invite(state, open, 1) and not CareerResults.worlds_invite(state, trials, 2), "a gold at the Open or a Trials silver needs hype")
-	state.hype = CareerResults.WORLDS_INVITE_HYPE
-	_expect(CareerResults.worlds_invite(state, open, 1) and CareerResults.worlds_invite(state, open, 2) and CareerResults.worlds_invite(state, trials, 2), "with the hype, first or second place is invited")
+	_expect(CareerResults.worlds_invite(state, trials, 1), "a Trials gold qualifies at any followers")
+	_expect(not CareerResults.worlds_invite(state, open, 1) and not CareerResults.worlds_invite(state, trials, 2), "a gold at the Open or a Trials silver needs followers")
+	state.followers = CareerResults.WORLDS_INVITE_FOLLOWERS
+	_expect(CareerResults.worlds_invite(state, open, 1) and CareerResults.worlds_invite(state, open, 2) and CareerResults.worlds_invite(state, trials, 2), "with the followers, first or second place is invited")
 	_expect(not CareerResults.worlds_invite(state, open, 3) and not CareerResults.worlds_invite(state, CareerCalendar.absolute_of(open), 1), "a bronze or the Absolute does not invite")

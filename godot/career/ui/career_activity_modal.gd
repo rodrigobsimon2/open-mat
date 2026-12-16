@@ -21,8 +21,8 @@ func build() -> void:
 	body.add_child(
 		CareerFifa.title(
 			(
-				LocalText.message("%d HYPE   ·   %d OVR   ·   %d WINS")
-				% [session.state.hype, session.overall(), session.career_wins()]
+				LocalText.message("%d FOLLOWERS   ·   %d OVR   ·   %d WINS")
+				% [session.state.followers, session.overall(), session.career_wins()]
 			),
 			24,
 			UiTokens.INK
@@ -32,7 +32,7 @@ func build() -> void:
 	grid.columns = 2
 	body.add_child(grid)
 	for entry: Dictionary in CareerCatalog.ACTIONS:
-		var reason: String = CareerWeek.block_reason(session.state, slot, entry, session.profile)
+		var reason: String = CareerWeek.block_reason(session.state, slot, entry)
 		var delta: CareerWeek.Delta = CareerCondition.block_delta(session.state, slot, entry)
 		var detail: String = "%s, %s" % [CareerTrainingTab.delta_text(delta), LocalText.message("%s FATIGUE") % CareerStyle.signed(delta.fatigue)]
 		var purpose: String = CareerCondition.purpose_text(entry["id"])
@@ -75,7 +75,7 @@ func focus_default() -> void:
 
 func _select(id: String) -> void:
 	var session: CareerSession = hub.session
-	if not CareerWeek.assign(session.state, slot, id, session.profile):
+	if not CareerWeek.assign(session.state, slot, id):
 		return
 	session.save()
 	close()

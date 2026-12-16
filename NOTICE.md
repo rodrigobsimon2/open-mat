@@ -30,7 +30,8 @@ material.
 
 ## Marcas, nomes e fotos
 
-UFC, UFC BJJ, IBJJF, ADCC, Push Press BJJ e os nomes e logotipos de academias,
+UFC, UFC BJJ, IBJJF, ADCC, FloGrappling, BJJ Fanatics, GracieMag, Jiu-Jitsu
+Magazine, Push Press BJJ e os nomes e logotipos de academias,
 patrocinadores e fabricantes de roupas são marcas dos seus donos. Elas
 aparecem só para representar o esporte. Os lutadores do jogo são pessoas
 genéricas: não há atletas reais jogáveis. As fotos de fundo das telas

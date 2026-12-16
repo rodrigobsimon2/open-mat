@@ -7,8 +7,9 @@ extends Control
 ## Controller only (AGENTS.md):
 ##   D-pad / LS navigate · L1 / R1 tabs · L2 / R2 months (CALENDAR) · ✕ select
 ##   ○ back to CENTRAL / close · □ ADVANCE WEEK / FIGHT DAY (the second
-##   answer inside a modal) · △ OFFICE (inbox) · OPTIONS save & main menu.
-## No cutscenes: the story is told by tiles, the inbox and the interviews.
+##   answer inside a modal) · △ MESSAGES (on CENTRAL: skip to the event) ·
+##   OPTIONS save & main menu. Nothing holds the week (operator 16/12/2026).
+## No cutscenes: the story is told by tiles, the messages and the interviews.
 ## Example: get_tree().root.add_child(CareerHub.create(CareerSession.current))
 
 const CONTENT_RECT: Rect2 = CareerFifa.CONTENT
@@ -161,12 +162,12 @@ func _build_footer() -> void:
 	add_child(right)
 
 
-static func pad_prompts(action: String, select: String = "✕ SELECT", extra: String = "") -> String:
+static func pad_prompts(action: String, select: String = "✕ SELECT", extra: String = "", triangle: String = "△ MESSAGES") -> String:
 	## The footer line with the DualSense glyphs (PadGlyphs), e.g.
 	## "✕ SELECT   ○ BACK   □ ADVANCE WEEK   △ INBOX". action: CareerSession.advance_action().
 	# Fight week reads "GO TO THE ARENA" (operator 13/12/2026), not FIGHT DAY.
 	var shown: String = "GO TO THE ARENA" if action == "FIGHT DAY" else action
-	var parts: PackedStringArray = [select, "○ BACK", "□ %s" % shown, "△ INBOX"]
+	var parts: PackedStringArray = [select, "○ BACK", "□ %s" % shown, triangle]
 	if not extra.is_empty():
 		parts.append(extra)
 	return CareerFifa.format_pad_prompts(parts, FOOTER_PX)
@@ -220,7 +221,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			current_view().primary()
 	elif event.is_action_pressed(SECONDARY) and not fight_day.visible:
-		switch_tab(CareerHeader.OFFICE_TAB)  # △: straight to the inbox
+		current_view().tertiary()  # △: the messages, or the skip on CENTRAL
 	elif event.is_action_pressed(&"ui_cancel") and not fight_day.visible and active_tab != 0:
 		switch_tab(0)  # ○: back to CENTRAL
 	else:
@@ -301,23 +302,14 @@ func _process(delta: float) -> void:
 			launch_bout()
 
 
-func advance_or_fight(force: bool = false) -> void:
+func advance_or_fight() -> void:
 	## □ / ADVANCE tile. In an event week the camp runs first (operator
 	## 30/11/2026: "devo ser capaz de realizar o camp, tá indo direto para as
 	## lutas"): the sim plays the camp and its CONTINUE opens FIGHT DAY; once the
-	## camp ran, □ goes to FIGHT DAY. If camp blocks are still free and `force`
-	## is false, CareerFreeBlocksModal warns first.
+	## camp ran, □ goes to FIGHT DAY. Free blocks and unanswered messages do not
+	## hold the week (operator 16/12/2026).
 	if session.fight_ready():
 		open_fight_day(false)
-		return
-	var pending: Dictionary = session.pending_invite()
-	if not pending.is_empty():
-		# The week waits for the inbox: open the oldest invite to answer it.
-		switch_tab(CareerHeader.OFFICE_TAB)
-		open_modal(CareerDecisionModal.create(self, pending))
-		return
-	if not force and not CareerWeek.slots_full(session.state):
-		open_modal(CareerFreeBlocksModal.create(self))
 		return
 	if session.fight_event() != null:
 		var snapshot: CareerWeekSim.Snapshot = CareerWeekSim.Snapshot.take(session)
@@ -331,6 +323,18 @@ func advance_or_fight(force: bool = false) -> void:
 	var report: CareerWeek.MonthReport = session.advance_week()
 	switch_tab(active_tab)
 	open_modal(CareerWeekSim.create(self, before, report))
+
+
+func skip_to_event() -> void:
+	## △ on CENTRAL: the weeks until the registered event, played back as one.
+	if not session.skip_stop_reason().is_empty():
+		return
+	var before: CareerWeekSim.Snapshot = CareerWeekSim.Snapshot.take(session)
+	var skip: CareerSession.Skip = session.skip_to_event()
+	switch_tab(active_tab)
+	var sim: CareerWeekSim = CareerWeekSim.create(self, before, skip.report)
+	sim.skipped = skip
+	open_modal(sim)
 
 
 func open_fight_day(summary: bool) -> void:

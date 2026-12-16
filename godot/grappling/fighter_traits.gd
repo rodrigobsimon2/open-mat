@@ -104,7 +104,7 @@ const CATALOG: Array[Dictionary] = [
 	{"id": "tournament_grinder", "name": "TOURNAMENT GRINDER", "group": "physical", "rating": "cardio", "counter": "same_day_bouts", "levels": [5, 15],
 		"gold": "%s less monthly fatigue per bout", "act": "second or later bouts of the day", "natural": []},
 	{"id": "crowd_favorite", "name": "CROWD FAVORITE", "group": "physical", "rating": "", "counter": "sub_wins", "levels": [3, 10],
-		"gold": "%s more hype per win", "act": "submission wins", "natural": []},
+		"gold": "%s more followers per win", "act": "submission wins", "natural": []},
 ]
 
 static var _by_id: Dictionary = {}
@@ -318,7 +318,7 @@ static func bout_fatigue(base: int, trait_level: int) -> int:
 	return int(base * (1.0 - STAMINA_SAVING * share(trait_level)))
 
 
-static func hype_factor(trait_level: int) -> float:
+static func followers_factor(trait_level: int) -> float:
 	return 1.0 + STAMINA_SAVING * share(trait_level)
 
 

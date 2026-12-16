@@ -10,7 +10,8 @@ extends CareerTab
 ## - the inspector: the hero picture, the organization badge, DIVISION,
 ##   RULESET, ENTRY / PURSE and STATUS of the day under the cursor, and the
 ##   REGISTER / UNREGISTER call. ✕ on an event registers (CareerEntryModal
-##   confirms the fee) or unregisters; L2 / R2 change the month.
+##   confirms the fee) or unregisters; L2 / R2 change the month. ENTRY shows the
+##   batch of the day and when the price rises (CareerCalendar.entry_fee).
 ## Event and camp photographs follow the selected day (UFC BJJ events: the
 ## operator's Fuji-mat photo). Opening the tab lands on the current week
 ## (operator, 30/11/2026): the cursor on its Monday, a white frame around its
@@ -31,7 +32,6 @@ const PANEL_TO: Color = Color("#12151C")
 const CAMP_FILL: Color = UiTokens.PAPER_3
 const REST_FILL: Color = Color("#1d3a2c")  # rest days: a green-tinted desk (SUCCESS caption)
 const EVENT_FILL: Color = Color("#EEF0F4")
-const SPONSOR_FILL: Color = Color("#EBDDFA")
 const EVENT_STRIP: float = 7.0
 const INSPECTOR_FILL: Color = UiTokens.PAPER_2
 const WEEK_FRAME: Color = Color(UiTokens.INK, 0.9)
@@ -48,7 +48,6 @@ var week_frame: Panel
 var today_tag: Control
 var _inspector: Control
 var _events_by_day: Dictionary = {}
-var _sponsors_by_day: Dictionary = {}
 
 
 func build() -> void:
@@ -74,15 +73,11 @@ func refresh() -> void:
 
 func _schedule_cells(state: CareerState) -> void:
 	_events_by_day.clear()
-	_sponsors_by_day.clear()
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(view_year, view_month):
 		var day: int = day_of(event)
 		while _events_by_day.has(day):
-			day += 1  # two events on one weekend: Saturday and Sunday (Friday may hold a brand)
+			day += 1  # two events on one weekend: Saturday and Sunday
 		_events_by_day[day] = event
-	if viewing_today():
-		for call: Dictionary in CareerSponsorAgenda.month_plan(state):
-			_sponsors_by_day[int(call["day"])] = call
 
 
 func entered() -> void:
@@ -204,7 +199,7 @@ func _mark_today(panel: Control, top: float, cell_width: float, cell_height: flo
 
 func _legend(panel: Control, rect: Rect2) -> void:
 	var legend: HBoxContainer = CareerFifa.row(14)
-	for pair: Array in [[REST_FILL, "REST DAY"], [CAMP_FILL, "TRAINING"], [EVENT_FILL, "COMPETITION"], [SPONSOR_FILL, "BRAND"]]:
+	for pair: Array in [[REST_FILL, "REST DAY"], [CAMP_FILL, "TRAINING"], [EVENT_FILL, "COMPETITION"]]:
 		var swatch: ColorRect = ColorRect.new()
 		swatch.color = pair[0]
 		swatch.custom_minimum_size = Vector2(16.0, 16.0)
@@ -217,10 +212,9 @@ func _legend(panel: Control, rect: Rect2) -> void:
 
 func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	var event: CareerCalendar.CareerEvent = _events_by_day.get(day) as CareerCalendar.CareerEvent
-	var sponsor: Dictionary = _sponsors_by_day.get(day, {})
-	var booked_day: bool = event != null or not sponsor.is_empty()
+	var booked_day: bool = event != null
 	var recovery: bool = _recovery_day(day)
-	var fill: Color = (EVENT_FILL if event != null else SPONSOR_FILL) if booked_day else (REST_FILL if recovery else CAMP_FILL)
+	var fill: Color = EVENT_FILL if booked_day else (REST_FILL if recovery else CAMP_FILL)
 	var ink: Color = UiTokens.ACCENT_INK if booked_day else UiTokens.INK  # booked days sit on a light plate (logos)
 	var caption_ink: Color = ink if booked_day else (CareerFifa.NEON if recovery else CareerFifa.MUTED_LIGHT)
 	var button: Button = CareerFifa.tile(rect.size, fill)
@@ -228,13 +222,13 @@ func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	CareerFifa.place(button, CareerFifa.title(str(day), 30, ink), Vector2(10.0, 6.0))
 	var caption: String = "REST DAY" if recovery else "TRAINING"
 	if booked_day:
-		caption = _cell_booking(button, rect.size, event, sponsor)
+		caption = _cell_booking(button, rect.size, event)
 	var label: Label = CareerFifa.title(LocalText.message(caption), 15, caption_ink, 700)
 	label.clip_text = true
 	var caption_y: float = rect.size.y - (32.0 if booked_day else 26.0)
 	CareerFifa.place(button, label, Vector2(10.0, caption_y), Vector2(rect.size.x - 16.0, 20.0))
 	var registered: bool = event != null and hub.session.state.registrations.has(event.id)
-	if registered or sponsor.get("status") == "COMPLETED":
+	if registered:
 		CareerFifa.place(button, CareerFifa.tag("✓", UiTokens.PAPER, UiTokens.INK, 14), Vector2(rect.size.x - 30.0, 8.0))
 	button.focus_entered.connect(show_day.bind(day))
 	button.pressed.connect(_on_day_pressed.bind(day))
@@ -243,20 +237,14 @@ func _cell(panel: Control, day: int, rect: Rect2) -> Button:
 	return button
 
 
-func _cell_booking(button: Button, cell: Vector2, event: CareerCalendar.CareerEvent, sponsor: Dictionary) -> String:
+func _cell_booking(button: Button, cell: Vector2, event: CareerCalendar.CareerEvent) -> String:
 	var mark_size: Vector2 = Vector2(cell.x - 24.0, cell.y - 92.0)
-	var mark: Control
 	var strip: ColorRect = ColorRect.new()
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if event != null:
-		mark = CareerStyle.org_mark(event.org, mark_size, true)
-		strip.color = CareerCatalog.ORGS.get(event.org, {}).get("color", CareerFifa.GRAPHITE)
-	else:
-		mark = CareerStyle.sponsor_mark(str(sponsor["sponsor"]), mark_size)
-		strip.color = UiTokens.INK_2  # sponsor duty: neutral rule, red/blue are the corners
-	CareerFifa.place(button, mark, Vector2(12.0, 44.0), mark_size)
+	strip.color = CareerCatalog.ORGS.get(event.org, {}).get("color", CareerFifa.GRAPHITE)
+	CareerFifa.place(button, CareerStyle.org_mark(event.org, mark_size, true), Vector2(12.0, 44.0), mark_size)
 	CareerFifa.place(button, strip, Vector2(0.0, cell.y - EVENT_STRIP), Vector2(cell.x, EVENT_STRIP))
-	return event_line(event) if event != null else str(CareerSponsorship.CALLS[sponsor["call"]]["title"])
+	return event_line(event)
 
 
 static func event_line(event: CareerCalendar.CareerEvent) -> String:
@@ -304,17 +292,12 @@ func show_day(day: int) -> void:
 	var width: float = _inspector.size.x
 	var hero: float = _inspector.size.y * 0.39
 	var picture: Array = hero_photo(focused_event, _recovery_day(focused_day))
-	var sponsor: Dictionary = _sponsors_by_day.get(focused_day, {})
-	if not sponsor.is_empty():
-		picture = [CareerDecisionModal.SPONSOR_PHOTO, Vector2(0.5, 0.5)]
 	var file: String = picture[0]
 	var focal: Vector2 = picture[1]
 	CareerFifa.photo(_inspector, file, Rect2(0.0, 0.0, width, hero), focal)
 	CareerFifa.gradient(_inspector, Rect2(0.0, hero * 0.55, width, hero * 0.45), Color(INSPECTOR_FILL, 0.0), INSPECTOR_FILL, 180.0)
 	if focused_event != null:
 		_inspect_event(focused_event, width, hero)
-	elif not sponsor.is_empty():
-		_inspect_sponsor(sponsor, width, hero)
 	else:
 		_inspect_day(focused_day, width, hero)
 
@@ -333,9 +316,13 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 		["DIVISION", LocalText.division(event.division(hub.session.profile))],
 		["RULESET", event.rules_text],
 		["ENTRY / PURSE", _money_line(event)],
+	]
+	if event.fee > 0 and reason.is_empty():
+		rows.append(["BATCH", batch_line(event)])
+	rows.append_array([
 		["WEAR", LocalText.message("-%d ENERGY · +%d FATIGUE / BOUT") % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]],
 		["STATUS", "OPEN" if reason.is_empty() else reason],
-	]
+	])
 	_rows(rows, width, hero + 108.0)
 	if reason == "FIGHT CONFIRMED":
 		_call(reason, width, false)
@@ -347,33 +334,21 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 	_call(call, width, (registered and not fight_week) or reason.is_empty())
 
 
-func _inspect_sponsor(call: Dictionary, width: float, hero: float) -> void:
-	var tag: Control = CareerFifa.tag(LocalText.message("SPONSOR"), SPONSOR_FILL, CareerFifa.GRAPHITE, 18)
-	CareerFifa.place(_inspector, tag, Vector2(14.0, 14.0))
-	var mark_size: Vector2 = Vector2(150.0, 76.0)
-	var mark: Control = CareerStyle.sponsor_mark(str(call["sponsor"]), mark_size)
-	CareerFifa.place(_inspector, mark, Vector2(width - mark_size.x - 16.0, hero - mark_size.y - 14.0), mark_size)
-	var title: Label = CareerFifa.title(CareerSponsorship.call_title(call), 34, UiTokens.INK)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CareerFifa.place(_inspector, title, Vector2(24.0, hero + 6.0), Vector2(width - 48.0, 0.0))
-	var details: Label = CareerFifa.wrap(CareerSponsorship.call_description(call), 17, UiTokens.INK, width - 48.0)
-	CareerFifa.place(_inspector, details, Vector2(24.0, hero + 84.0))
-	var kind: String = str(call["call"])
-	_rows([
-		["PAYS", CareerSponsorship.reward_text(kind)],
-		["WEAR", CareerSponsorship.cost_text(kind)],
-		["BLOCK", CareerState.SLOT_TITLES[CareerSponsorAgenda.block_of(call)]],
-		["STATUS", call["status"]],
-	], width, hero + 156.0)
-	if call["status"] == "PENDING":
-		_call(LocalText.message("VIEW COMMITMENT"), width, true)
-
-
 func _money_line(event: CareerCalendar.CareerEvent) -> String:
 	if event.invite_only:
 		return "INVITE ONLY · CONTRACT PURSE"
 	var points: String = LocalText.message("%d★ RANK PTS") % event.stars if event.stars > 0 else LocalText.message("PRIZE PURSE")
-	return LocalText.message("-%s ENTRY · %s") % [CareerStyle.money(event.fee), points]
+	return LocalText.message("-%s ENTRY · %s") % [CareerStyle.money(hub.session.entry_cost(event)), points]
+
+
+func batch_line(event: CareerCalendar.CareerEvent) -> String:
+	## "EARLY BATCH · PRICE RISES IN 2 WEEKS": which batch today's price is.
+	var weeks: int = hub.session.weeks_until(event)
+	var left: int = CareerCalendar.weeks_to_next_batch(weeks)
+	var batch: String = LocalText.message(CareerCalendar.BATCHES[CareerCalendar.batch(weeks)])
+	if left <= 0:
+		return batch
+	return batch + " · " + (LocalText.message("PRICE RISES NEXT WEEK") if left == 1 else LocalText.message("PRICE RISES IN %d WEEKS") % left)
 
 
 func _inspect_day(day: int, width: float, hero: float) -> void:
@@ -435,14 +410,6 @@ func _on_day_pressed(day: int) -> void:
 	var event: CareerCalendar.CareerEvent = _events_by_day.get(day) as CareerCalendar.CareerEvent
 	if event != null:
 		_on_register(event)
-		return
-	var call: Dictionary = _sponsors_by_day.get(day, {})
-	if call.get("status") != "PENDING":
-		return
-	for invite: Dictionary in hub.session.state.invites:
-		if invite["id"] == call["id"]:
-			hub.open_modal(CareerDecisionModal.create(hub, invite))
-			return
 
 
 func _on_register(event: CareerCalendar.CareerEvent) -> void:

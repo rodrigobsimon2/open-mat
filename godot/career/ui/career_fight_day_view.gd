@@ -6,7 +6,7 @@ extends CareerTab
 ##   ceiling left (fatigue and wear of earlier fights) and
 ##   ✕ STEP ON THE MAT -> loading screen -> arena;
 ## - POST-FIGHT SUMMARY: broadcast result card (result, method, net earnings,
-##   skill points, hype) and, at the end of the event (podium or finish), the
+##   skill points, followers) and, at the end of the event (podium or finish), the
 ##   PUSH PRESS BJJ post-event interview: ✕ HUMBLE / RESPECTFUL or □ CALLOUT /
 ##   TRASH TALK, which posts the MatFeed headline at once.
 ## Career UI v2 look: the tournament hall behind the bracket and the referee
@@ -213,7 +213,7 @@ func _fill_result(stack: VBoxContainer, summary: CareerResults.Summary, width: f
 		stack.add_child(podium)
 	stack.add_child(_tile("NET EARNINGS", CareerStyle.money(summary.net()), ", ".join(PackedStringArray(summary.earnings.keys())) if not summary.earnings.is_empty() else LocalText.message("No purse at this event"), CareerStyle.GREEN))
 	stack.add_child(_tile("SKILL POINTS", LocalText.message("+%d SP") % summary.skill_points, LocalText.message("%d per bout + %d win + %d submission") % [CafProfile.POINTS_PER_BOUT, CafProfile.POINTS_PER_WIN, CafProfile.POINTS_PER_SUBMISSION_WIN], CareerStyle.BLUE.lightened(0.3)))
-	stack.add_child(_tile("HYPE", CareerStyle.signed(summary.hype), LocalText.message("Highlight finish" if summary.method == "submission" and summary.won else "Broadcast exposure"), CareerStyle.AMBER))
+	stack.add_child(_tile("FOLLOWERS", CareerStyle.signed(summary.followers), LocalText.message("Highlight finish" if summary.method == "submission" and summary.won else "Broadcast exposure"), CareerStyle.AMBER))
 	continue_button = CareerFifa.option("✕  %s" % LocalText.message("CONTINUE TO NEXT BOUT" if not summary.event_over else "CONTINUE TO NEXT WEEK"), CareerFifa.CYAN, width)
 	continue_button.pressed.connect(_continue)
 	stack.add_child(continue_button)
