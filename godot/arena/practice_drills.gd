@@ -10,9 +10,11 @@ extends RefCounted
 ## Example: PracticeDrills.stage(arena, "GROUND_MOUNT", false, 1.0, "Mount")
 
 static func stage(
-	arena: GrapplingArena, state: String, blue_bottom: bool, distance_m: float, caption: String
+	arena: GrapplingArena, state: String, blue_bottom: bool, distance_m: float, caption: String, cut: bool = true
 ) -> void:
-	## Fresh bout in `state` at the centre of the arena, as a cut.
+	## Fresh bout in `state` at the centre of the arena, as a cut. `cut` false sets the
+	## position again with no black card, the bodies blending into place (the academy's
+	## drill, operator 17/12/2026: "não entre em tela preta dizendo rep 1/3").
 	arena.reset_bout()
 	arena.grapple_anchor.global_transform = Transform3D.IDENTITY
 	arena.blue_track = "B" if blue_bottom else "A"
@@ -20,6 +22,8 @@ static func stage(
 		arena._enter_idle_state(state)
 	else:
 		set_distance(arena, distance_m)
+	if not cut:
+		return
 	cut_pose(arena)
 	center_pair(arena)
 	ArenaHud.round_cut(arena, caption.to_upper())

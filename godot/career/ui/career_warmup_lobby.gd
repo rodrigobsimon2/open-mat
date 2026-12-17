@@ -158,6 +158,7 @@ func _ready() -> void:
 	_build_hud()
 	_begin_walk(from_bout)
 	_build_spots()
+	PodiumGear.install(self, rig, way, CareerGear.packed(session.profile, session.state), func() -> bool: return activity == "walk" and interview == null and not bracket_open())
 
 
 func _build_venue() -> void:
@@ -574,6 +575,10 @@ func give_interview() -> void:
 
 
 func _interview_over() -> void:
+	# The gear he wore to the cameras (CareerGear): a share of what the interview gave.
+	var gain: int = int(session.state.latest_interview.get("followers", 0)) if not session.last_summary.interview_posted.is_empty() else 0
+	session.state.interview_followers += CareerGear.reward(session.state, PodiumGear.worn(rig), gain, CareerGear.INTERVIEW)
+	session.save()
 	interview.queue_free()
 	interview = null
 	_walk_on()

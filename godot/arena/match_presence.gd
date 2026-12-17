@@ -27,3 +27,5 @@ static func sounds(arena: GrapplingArena) -> void:
 	sfx.track(arena.fighter_a)
 	sfx.track(arena.fighter_b)
 	sfx.soften(arena.submission_cue)
+	if arena.submission_cue != null:
+		arena.submission_cue.volume_db = -80.0  # no alarm in a training room

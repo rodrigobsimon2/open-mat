@@ -368,7 +368,7 @@ func _test_messages_tab() -> void:
 			sent = post
 	_expect(str(sent.get("reply", "")) != "" and bool(sent["read"]), "the exchange stays in the conversation with the athlete's answer")
 	_expect(office.thread_buttons.size() == 2 and office.conversation.reply_buttons.is_empty(), "and no reply is left to give")
-	hub.advance_or_fight()
+	hub.run_week()
 	await process_frame
 	_expect(state.week == 2, "the week runs with unread messages")
 	hub.queue_free()

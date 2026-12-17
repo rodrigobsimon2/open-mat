@@ -1,0 +1,15 @@
+# Landmarks of ap_wgbr_comp_art.png (A&P WGBR Comp Shorts, 2048x2048: front
+# on the left, back on the right), the operator's flat sketch (17/12/2026),
+# for `rashguard_kit --garment shorts kit`.
+# name        front_x front_y   back_x back_y
+waist_l         197  622         1188  622
+waist_c         528  618         1519  618
+waist_r         860  622         1850  622
+side_l          126  945         1117  945
+hip_c           528  945         1519  945
+side_r          930  945         1921  945
+crotch          528 1145         1519 1145
+hem_l_out        64 1380         1055 1380
+hem_l_in        500 1425         1491 1425
+hem_r_in        556 1425         1546 1425
+hem_r_out       992 1380         1983 1380

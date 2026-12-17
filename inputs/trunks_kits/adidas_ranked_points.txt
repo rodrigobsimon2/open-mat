@@ -1,0 +1,23 @@
+# Landmarks of adidas_ranked_art.png (Adidas Ranked Shorts, 2048x2048: front on the
+# left, back on the right), the operator's flat sketch (17/12/2026), for
+# `rashguard_kit --garment shorts kit`.
+# name        front_x front_y   back_x back_y
+waist_l         240  594         1170  594
+waist_c         558  580         1488  580
+waist_r         877  594         1807  594
+side_l          169  930         1099  930
+hip_c           559  930         1488  930
+side_r          948  930         1877  930
+crotch          559 1125         1488 1125
+hem_l_out       130 1440         1059 1440
+hem_l_in        529 1480         1458 1480
+hem_r_in        589 1480         1519 1480
+hem_r_out       988 1440         1917 1440
+
+# Side stripes. The sketch draws the stripes against the leg outline in both
+# views (four across the side), and the edge bleed of `kit` smeared them into
+# a white patch on the side. In this art the white within 16 px of the outline
+# became fabric, and the stripe nearest the outline was painted out of the
+# back view: three stripes across the side, with fabric between the views.
+# The thin grey stitch lines beside each stripe (y 640-1090) were also painted
+# as fabric: stretched round the side, they showed as a white haze.

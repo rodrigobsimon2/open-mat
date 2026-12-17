@@ -63,6 +63,12 @@ static func _benches(root: Node3D, spots: Array[Transform3D]) -> void:
 	TripoVenueModel.batch(root, "props/gear-bag", "WarmupBags", bags, BAG_SIZE, PI * 0.5)
 
 
+static func bag_mark(way: VenueWalkway) -> Vector2:
+	## The athlete's bag on the floor beside the free bench (PodiumGear).
+	var bag: Vector3 = free_bench(way) * BAG_BESIDE
+	return Vector2(bag.x, bag.z)
+
+
 static func free_bench(way: VenueWalkway) -> Transform3D:
 	## The bench the athlete sits on: its floor spot, +Z toward the mats.
 	## Example: WarmupArea.free_bench(way).origin

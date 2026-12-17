@@ -113,6 +113,9 @@ var rashguard_hsv: Vector3 = DEFAULT_RASHGUARD_HSV
 var rashguard_kit: String = ""
 ## TRUNKS KIT (CafTrunksKits id); "" wears the plain trunks_hsv colour.
 var trunks_kit: String = ""
+## Sneakers and sunglasses in the bag for the podium (CareerGear): kind -> id. Only the
+## career STORE writes it, and nothing of it is worn in a bout.
+var podium_gear: Dictionary = {}
 var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
 ## The career wallet (CareerState.cash, set by CareerSession): ratings and traits are
 ## paid from it. Without a career there is nothing to spend.
@@ -666,6 +669,7 @@ func to_dict() -> Dictionary:
 		"rashguard_kit": rashguard_kit,
 		"trunks_hsv": [trunks_hsv.x, trunks_hsv.y, trunks_hsv.z],
 		"trunks_kit": trunks_kit,
+		"podium_gear": podium_gear,
 		"skill_points": legacy_points,  # kept until a career turns them into Mat Coins
 		"upgrades": upgrades,
 		"record": [wins, losses, draws],
@@ -727,6 +731,8 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.uniform_style = posmod(int(data.get("uniform_style", 0)), CafStandardUniform.STYLES.size())
 	profile.rashguard_kit = str(data.get("rashguard_kit", ""))
 	profile.trunks_kit = str(data.get("trunks_kit", ""))
+	var gear: Variant = data.get("podium_gear", {})
+	profile.podium_gear = gear if gear is Dictionary else {}
 	profile.legacy_points = maxi(int(data.get("skill_points", 0)), 0)
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:

@@ -42,7 +42,13 @@ const FINGER_BONES: PackedStringArray = [
 ]
 
 static var _table: Dictionary = {}
+## The original striking fist (knuckles curled 101 degrees): the hand closed on a bar.
+const FIST_POSE: int = 2
+
 var rig: FighterRig
+## A pose both hands keep whatever the clip names (the strength gym's barbell and
+## kettlebell, GymSession); NO_POSE follows the clip's events.
+var held_pose: int = NO_POSE
 var left: Hand
 var right: Hand
 
@@ -107,6 +113,8 @@ func apply(delta: float) -> void:
 	for hand: Hand in [left, right]:
 		var event: Dictionary = pose_event(events, frame, event_side(hand.side, mirrored))
 		var wanted: int = grappling_pose(int(event["b"])) if not event.is_empty() else NO_POSE
+		if held_pose != NO_POSE:
+			wanted = held_pose
 		if wanted != hand.pose_id:
 			_retarget(hand, wanted, float(event.get("c", 0)) / 60.0)
 		_show(hand, delta)

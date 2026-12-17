@@ -318,6 +318,9 @@ func _signed_detail(state: CareerState, id: String) -> void:
 	var level: int = clampi(int(signed.get("level", 1)), 1, CareerSponsorship.MAX_LEVEL)
 	_detail.add_child(steps(["LVL 1", "LVL 2", "LVL 3"], level - 1))
 	_detail.add_child(_prose(LocalText.message("STORE: %s") % store_perk(signed)))
+	if CareerSponsorship.category(CareerCatalog.sponsor(id)) == CareerGear.CATEGORY:
+		# Operator 17/12/2026: wearing the brand where the cameras are sells it.
+		_detail.add_child(_prose(LocalText.message("ON THE PODIUM: wear its sneakers or sunglasses for the photo and the brand's trust grows, once a month.")))
 	_detail.add_child(_cap("PAYS"))
 	_detail.add_child(_pay(deal_terms(entry, signed)))
 	_detail.add_child(CareerFifa.body(LocalText.message(CareerImage.tone_text(entry)), 16, CareerFifa.MUTED_LIGHT))

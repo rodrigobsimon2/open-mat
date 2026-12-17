@@ -1,0 +1,32 @@
+# Landmarks of ap_killa_bees_art.png (A&P x Wu-Tang Killa Bees LS Rashguard,
+# 2048x1024: front on the left, back on the right, arms down), the operator's
+# flat sketch (17/12/2026), for `rashguard_kit kit`.
+
+# name        front_x front_y   back_x back_y
+neck_l          490   95         1385   40
+neck_c          577  150         1471   62
+neck_r          665   95         1558   40
+shoulder_l      259  146         1155  146
+shoulder_r      891  146         1787  146
+armpit_l        335  530         1231  530
+armpit_r        815  530         1711  530
+waist_l         337  760         1233  760
+waist_r         813  760         1709  760
+hem_l           326  950         1222  950
+hem_c           575  993         1471  993
+hem_r           825  950         1721  950
+chest_c         575  530         1471  530
+waist_c         575  760         1471  760
+elbow_l_up      176  600         1072  600
+elbow_l_lo      318  600         1214  600
+cuff_l_up       146  925         1042  925
+cuff_l_lo       260  925         1156  925
+elbow_r_up      975  600         1871  600
+elbow_r_lo      832  600         1728  600
+cuff_r_up      1005  925         1901  925
+cuff_r_lo       893  925         1789  925
+
+# The sketch writes "ALBINO & PRETO" down the outer side of the same sleeve in
+# both views, so the arm showed it twice, side by side. The copy of the back
+# view (x 1740-1920, y 250-820) was painted out of this art (yellow -> the
+# sleeve's black); the front one stays.

@@ -42,6 +42,7 @@ func _run() -> void:
 	_test_forecast_and_week_total()
 	_test_competition_wear()
 	_test_store()
+	_test_podium_gear()
 	await _test_screen_polish()
 	await _test_store_screen()
 	await _test_hub_screens()
@@ -559,23 +560,13 @@ func _test_hub_screens() -> void:
 	var picker: CareerActivityModal = hub.modals[0] as CareerActivityModal
 	_expect(session.state.slots[0].is_empty() and not picker.options.has("seminar") and picker.options.size() == CareerCatalog.ACTIONS.size() + 1, "opening shows training and recovery only")
 	picker.options["drill"].pressed.emit()
-	_expect(session.state.slots[0].is_empty() and picker.choosing == "drill" and picker.options.size() == 7 and picker.options.has(CareerActivityModal.PLAY), "a technical session offers the academy, then its six drills (operator 16 and 17/12/2026)")
-	picker.options["guard"].pressed.emit()
-	_expect(session.state.slots[0] == "drill:guard" and hub.modals.is_empty(), "the drill chosen, the block is planned")
+	_expect(session.state.slots[0] == "drill" and hub.modals.is_empty(), "one step plans the block: nothing else is asked there (operator 17/12/2026)")
 	training.slot_buttons[1].pressed.emit()
 	(hub.modals[0] as CareerActivityModal).close()
 	_expect(session.state.slots[1].is_empty(), "cancel preserves the block")
 	training.slot_buttons[1].pressed.emit()
-	var gym_picker: CareerActivityModal = hub.modals[0] as CareerActivityModal
-	gym_picker.options["weights"].pressed.emit()
-	gym_picker.options["squat"].pressed.emit()
-	gym_picker.options["snatch"].pressed.emit()
-	_expect(session.state.slots[1].is_empty() and gym_picker.options["squat"].text.contains("CHOSEN"), "two exercises chosen: the session still wants one")
-	gym_picker.options["squat"].pressed.emit()
-	_expect(Array(gym_picker.picked) == ["snatch"] and not gym_picker.options["squat"].text.contains("CHOSEN"), "✕ again lets an exercise go")
-	gym_picker.options["plank"].pressed.emit()
-	gym_picker.options["swing"].pressed.emit()
-	_expect(session.state.slots[1] == "weights:snatch+plank+swing" and hub.modals.is_empty(), "three exercises close the strength session")
+	(hub.modals[0] as CareerActivityModal).options["weights"].pressed.emit()
+	_expect(session.state.slots[1] == "weights" and hub.modals.is_empty(), "strength is planned the same way")
 	session.state.slots[0] = ""
 	hub.refresh_all()
 	# Operator 30/11/2026 ("a energy nunca é gasta"): planned blocks spend it.
@@ -591,6 +582,9 @@ func _test_hub_screens() -> void:
 	_expect(session.state.invites.is_empty(), "no brand writes in the first week")
 	CareerMedia.add_invite(session.state, CareerMedia._podcast(session.state, "mental_models", 100, 200))
 	hub.advance_or_fight()
+	var choice: CareerCampChoiceModal = hub.modals[0] as CareerCampChoiceModal
+	_expect(choice != null and session.state.week == 1 and choice.play_button.has_focus(), "a camp with a block to play asks once: play it or simulate it")
+	choice.simulate_button.pressed.emit()
 	_expect(session.state.week == 2 and session.state.cash == 600 and session.state.invites.size() == 1, "an unanswered message and free blocks do not hold the week (weights block)")
 	session.state.invites.clear()
 	_expect(CareerState.load_saved(SAVE) != null, "advancing saves the career")
@@ -837,6 +831,43 @@ func _test_hub_screens() -> void:
 	await process_frame
 
 
+func _test_podium_gear() -> void:
+	## Operator 17/12/2026: sneakers and sunglasses are bought in the STORE ("os itens se
+	## compram sim"), packed for the podium, and pay followers and the brand's trust.
+	_expect(CareerGear.entries().is_empty() or ResourceLoader.exists(TripoVenueModel.ROOT + str(CareerGear.entries()[0]["asset"]) + ".glb"), "only gear with a model is on sale")
+	var kits: int = CareerStore.items().size()
+	CareerGear.extra = [
+		{"id": "test_runner", "kind": "sneakers", "name": "Runner | Reebok", "brand": "reebok", "price": 2500, "asset": "props/gear-bag"},
+		{"id": "test_shades", "kind": "eyewear", "name": "Shades | Oakley", "brand": "oakley", "price": 2000, "asset": "props/gear-bag"},
+	]
+	var session: CareerSession = _session()
+	var state: CareerState = session.state
+	var shoes: Dictionary = CareerStore.item("sneakers/test_runner")
+	_expect(CareerStore.items().size() == kits + 2 and str(shoes["type"]) == "SNEAKERS", "the gear is on the shelves with the kits")
+	_expect(CareerStore.kinds() == PackedStringArray(["rashguard", "trunks", "sneakers", "eyewear"]) and CareerStore.filtered("", "eyewear").size() == 1, "TYPE filters the four kinds")
+	_expect(CareerGear.packed(session.profile, state).is_empty(), "an empty bag before the STORE")
+	state.cash = 10000
+	_expect(CareerStore.buy(state, shoes) and state.cash == 7500 and CareerStore.owns(state, shoes), "anyone buys the sneakers at full price")
+	CareerStore.wear(session.profile, shoes)
+	_expect(CareerStore.worn(session.profile, shoes) and session.profile.rashguard_kit.is_empty(), "packed in the bag, no kit touched")
+	_expect(CareerGear.packed(session.profile, state).size() == 1, "the bag holds what was bought and packed")
+	var reloaded: CafProfile = CafProfile.from_dict(session.profile.to_dict())
+	_expect(str(reloaded.podium_gear.get("sneakers", "")) == "test_runner" and CafProfile.from_dict({}).podium_gear.is_empty(), "the bag survives a save, and an old save has none")
+	var worn: Array[Dictionary] = CareerGear.packed(session.profile, state)
+	var before: int = state.followers
+	_expect(CareerGear.reward(state, worn, 120, CareerGear.PODIUM) == 12 and state.followers == before + 12, "no deal: 10% of the podium's followers")
+	_expect(CareerGear.reward(state, [], 120, CareerGear.PODIUM) == 0, "nothing worn, nothing gained")
+	state.sponsors["reebok"] = CareerSponsorship.new_deal(CareerCatalog.sponsor("reebok"), 1000, state.stamp())
+	_expect(CareerGear.reward(state, worn, 120, CareerGear.PODIUM) == 30 and CareerImage.mood(state.sponsors["reebok"]) == 1, "the signed brand's sneakers: 25% and one step of trust")
+	_expect(CareerGear.reward(state, worn, 100, CareerGear.INTERVIEW) == 20 and CareerImage.mood(state.sponsors["reebok"]) == 1, "the interview pays 20%, and trust grows once a month")
+	state.sponsors.erase("reebok")
+	state.sponsors["adidas"] = CareerSponsorship.new_deal(CareerCatalog.sponsor("adidas"), 1000, state.stamp())
+	_expect(CareerGear.reward(state, worn, 120, CareerGear.PODIUM) == 0 and CareerImage.mood(state.sponsors["adidas"]) == 0, "a rival's sneakers pay nothing and cost nothing")
+	state.gear_owned = PackedStringArray()
+	_expect(CareerGear.packed(session.profile, state).is_empty(), "gear he does not own stays out of the bag")
+	CareerGear.extra = []
+
+
 func _test_store() -> void:
 	## STORE (operator 02/12/2026): every kit is bought with cash; a deal with
 	## the brand cuts the price by the deal level (LVL 1 -25%, LVL 2 -50%, LVL 3 free).
@@ -852,7 +883,7 @@ func _test_store() -> void:
 			by_brand += 1
 			_expect(str(entry["brand"]) == brand, "BRAND filter keeps only %s" % brand)
 	_expect(by_brand == items.size(), "every item is under one BRAND")
-	_expect(CareerStore.filtered("albino_and_preto", "trunks").size() == 2, "Albino & Preto: two shorts")
+	_expect(CareerStore.filtered("albino_and_preto", "trunks").size() == 4, "Albino & Preto: four shorts")
 	var tatami_rashguards: Array[Dictionary] = CareerStore.filtered("tatami", "rashguard")
 	_expect(tatami_rashguards.size() == 3 and CareerStore.filtered("tatami", "trunks").size() == 3, "Tatami: three rash guards and three shorts")
 	for entry: Dictionary in tatami_rashguards:
@@ -982,7 +1013,7 @@ func _fight_day_flow() -> void:
 	await process_frame
 	# Operator 30/11/2026: "devo ser capaz de realizar o camp, tá indo direto para as lutas".
 	_expect("RUN CAMP" in hub.footer_label.text.to_upper() and session.advance_action() == "RUN CAMP", "event week: □ RUN CAMP first, not straight to the bouts")
-	hub.advance_or_fight()
+	hub.run_week()  # the camp simulated (with a block to play, □ asks first)
 	await process_frame
 	var camp: CareerWeekSim = hub.modals[0] as CareerWeekSim if not hub.modals.is_empty() else null
 	_expect(camp != null and camp.camp_only and session.state.week == 1 and CareerWeek.camp_done(session.state), "the camp plays back and the date stays")

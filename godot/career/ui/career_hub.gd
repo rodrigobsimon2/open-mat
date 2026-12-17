@@ -311,6 +311,14 @@ func advance_or_fight() -> void:
 	if session.fight_ready():
 		open_fight_day(false)
 		return
+	if CampPlay.pending(session.state) >= 0:
+		open_modal(CareerCampChoiceModal.create(self))
+		return
+	run_week()
+
+
+func run_week() -> void:
+	## The camp simulated, with what was played in it (CampPlay) already graded.
 	if session.fight_event() != null:
 		var snapshot: CareerWeekSim.Snapshot = CareerWeekSim.Snapshot.take(session)
 		session.run_camp()

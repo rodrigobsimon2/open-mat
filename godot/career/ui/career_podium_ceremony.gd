@@ -83,6 +83,8 @@ func _walk_to_podium() -> bool:
 	var stroll: VenueStroll = VenueStroll.create(
 		self, walker, way, Vector2.ZERO, facing, way.podium_mark, "✕  GO TO THE PODIUM"
 	)
+	# On the way he may dress for the photo at his bag (PodiumGear).
+	PodiumGear.install(stroll, walker, way, CareerGear.packed(session.profile, session.state), func() -> bool: return not _presenting)
 	var present: Callable = func() -> void:
 		stroll.queue_free()
 		_present()
@@ -93,6 +95,7 @@ func _walk_to_podium() -> bool:
 
 func _present() -> void:
 	_presenting = true
+	_reward_gear()
 	var podium: Node3D = _podium
 	_stage = Node3D.new()
 	add_child(_stage)
@@ -119,6 +122,18 @@ func _present() -> void:
 			var rig: FighterRig = _add_athlete(int(group[index]), Vector3(spot, AwardsPodium.step_height(podium, spot), 0))
 			_hang_medals(rig, int(group[index]), MEDAL_ORDER[slot])
 	_add_caption()
+
+
+func _reward_gear() -> void:
+	## Sneakers or sunglasses on the podium: a share of the podium's followers, in the
+	## summary too (CareerGear.PODIUM).
+	var summary: CareerResults.Summary = session.last_summary
+	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
+	if summary == null or event == null or summary.placement <= 0:
+		return
+	var base: int = CareerResults.PODIUM_FOLLOWERS[summary.placement] * maxi(1, event.stars)
+	summary.followers += CareerGear.reward(session.state, PodiumGear.worn(official_arena.fighter_a), base, CareerGear.PODIUM)
+	session.save()
 
 
 func _hang_medals(rig: FighterRig, entrant: int, placement: int) -> void:

@@ -172,7 +172,7 @@ func _card(entry: Dictionary, rect: Rect2) -> Button:
 	var type_tag: PanelContainer = CareerFifa.tag(str(entry["type"]) + (" · SHORT SLEEVE" if bool(entry["short"]) else ""), CareerFifa.GRAPHITE, UiTokens.INK, 15)
 	CareerFifa.place(card, type_tag, Vector2(10.0, 10.0))
 	if owned:
-		var state_tag: PanelContainer = CareerFifa.tag("WEARING" if worn else "OWNED", CareerFifa.ROYAL if worn else CareerFifa.MUTED_DARK, UiTokens.INK, 15)
+		var state_tag: PanelContainer = CareerFifa.tag(("IN THE BAG" if str(entry["garment"]) in CareerGear.KINDS else "WEARING") if worn else "OWNED", CareerFifa.ROYAL if worn else CareerFifa.MUTED_DARK, UiTokens.INK, 15)
 		CareerFifa.place(card, state_tag, Vector2(10.0, 40.0))
 	var name_label: Label = CareerFifa.title(str(entry["name"]), 21, UiTokens.INK, 700, false)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -194,6 +194,8 @@ func _card(entry: Dictionary, rect: Rect2) -> Button:
 
 static func _card_price(state: CareerState, entry: Dictionary, owned: bool, worn: bool) -> String:
 	if owned:
+		if str(entry["garment"]) in CareerGear.KINDS:
+			return "UNPACK" if worn else "PACK IT"
 		return "TAKE OFF" if worn else "WEAR IT"
 	var now: int = CareerStore.price(state, entry)
 	return "FREE" if now == 0 else CareerStyle.money(now)
@@ -224,7 +226,7 @@ func _cycle_brand() -> void:
 
 
 func _cycle_type() -> void:
-	type_filter = CareerStore.cycle(CareerStore.GARMENTS, type_filter, 1)
+	type_filter = CareerStore.cycle(CareerStore.kinds(), type_filter, 1)
 	_after_filter(1)
 
 

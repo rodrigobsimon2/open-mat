@@ -3,7 +3,9 @@ extends TrainingRoom
 ## The academy of the career (operator 16/12/2026: "um da propria academia para
 ## treinarmos os especificos de jj tipo sparring e treino tecnico"): the mats inside
 ## padded walls, the trophies and the academy's logo, and a wooden lane by the door with
-## the shelves, the lockers and the fountain.
+## the shelves, the lockers and the fountain. On the mats there are only mats and people
+## in training clothes (operator 17/12/2026: "no tatame só tem tatame e pessoas mesmo",
+## "ninguem pode usar tenis ou estar de calça jeans").
 ## Example: var room: DojoRoom = DojoRoom.new(); room.logo = gym_logo; add_child(room)
 
 const HALF: Vector2 = Vector2(8.0, 6.0)
@@ -22,14 +24,12 @@ const PAD_COLOR: Color = Color("#23272c")
 ## The front wall keeps its pads up to here; the door wall takes the rest.
 const PAD_FRONT_END_X: float = 2.6
 const FURNITURE: Array = [
-	["dojo-grappling-dummy", Vector3(-7.2, 0.0, -5.2), PI / 4.0],
-	["dojo-grappling-dummy", Vector3(-6.1, 0.0, -5.35), 0.0],
-	["dojo-stall-bars", Vector3(-7.82, 0.0, 3.6), PI / 2.0],
-	["dojo-stall-bars", Vector3(-7.82, 0.0, 2.6), PI / 2.0],
+	["dojo-grappling-dummy", Vector3(5.6, 0.0, 2.2), -PI / 2.0],
+	["dojo-grappling-dummy", Vector3(5.6, 0.0, 1.2), -PI / 2.0],
 	["dojo-trophy-shelf", Vector3(-4.2, 2.0, -5.84), 0.0],
 	["dojo-trophy-shelf", Vector3(1.2, 2.0, -5.84), 0.0],
 	["dojo-interval-timer", Vector3(-1.5, 3.3, -5.94), 0.0],
-	["gym-floor-fan", Vector3(4.4, 0.0, -5.3), -PI / 5.0],
+	["gym-floor-fan", Vector3(5.6, 0.0, -4.2), -PI / 5.0],
 	["dojo-cubby-shelf", Vector3(7.72, 0.0, 2.6), -PI / 2.0],
 	["team-bench", Vector3(7.6, 0.0, 0.6), -PI / 2.0],
 	["team-bench", Vector3(7.6, 0.0, -0.6), -PI / 2.0],
@@ -138,6 +138,19 @@ func _pads() -> void:
 	pads.name = "WallPads"
 	pads.multimesh = multi
 	add_child(pads)
+
+
+func arena_way() -> VenueWalkway:
+	## The room's floor in the arena's coordinates (the ring's middle at the origin, the
+	## top of the mats at Y = 0), for a VenueStroll there.
+	var shift: Vector2 = Vector2(position.x, position.z)
+	var out: VenueWalkway = VenueWalkway.new()
+	out.floor_height = -MAT_TOP_M
+	out.add_area(VenueWalkway.WARMUP, -HALF + Vector2(0.4, 0.4) + shift, HALF - Vector2(0.4, 0.4) + shift)
+	out.add_level(Vector2(-HALF.x, -HALF.y) + shift, Vector2(MAT_EDGE_X, HALF.y) + shift, 0.0)
+	for rect: Rect2 in way.blocked:
+		out.blocked.append(Rect2(rect.position + shift, rect.size))
+	return out
 
 
 static func install(parent: Node3D, gym_id: String) -> DojoRoom:

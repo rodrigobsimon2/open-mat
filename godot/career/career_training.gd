@@ -30,14 +30,14 @@ const DRILLS: Dictionary = {
 ## The strength gym (operator 16/12/2026: "deixe escolher 3 exercícios por sessão de
 ## gym"): id -> [name, the rating it works, its clip (MixamoMotion), where the repetition
 ## peaks in the clip (0..1, measured on the pelvis, head or hand; -1 = a hold, GymBalance),
-## what he holds].
+## what he holds, its command (GymReps; operator 17/12/2026: "um comando por exercício")].
 const EXERCISES: Dictionary = {
-	"squat": ["BACK SQUAT", "strength", "MX_SQUAT", 0.95, "barbell"],
-	"push_up": ["PUSH-UP", "strength", "MX_PUSH_UP", 0.5, ""],
-	"snatch": ["SNATCH", "explosion", "MX_SNATCH", 0.52, "barbell"],
-	"high_pull": ["HIGH PULL", "explosion", "MX_HIGH_PULL", 0.42, "kettlebell"],
-	"swing": ["KETTLEBELL SWING", "cardio", "MX_SWING", 0.5, "kettlebell"],
-	"plank": ["PLANK", "cardio", "MX_PLANK", -1.0, ""],
+	"squat": ["BACK SQUAT", "strength", "MX_SQUAT", 0.95, "barbell", GymReps.STICK],
+	"push_up": ["PUSH-UP", "strength", "MX_PUSH_UP", 0.5, "", GymReps.TRIGGERS],
+	"snatch": ["SNATCH", "explosion", "MX_SNATCH", 0.52, "barbell", GymReps.BOTH],
+	"high_pull": ["HIGH PULL", "explosion", "MX_HIGH_PULL", 0.42, "kettlebell", GymReps.BOTH],
+	"swing": ["KETTLEBELL SWING", "cardio", "MX_SWING", 0.5, "kettlebell", GymReps.BEAT],
+	"plank": ["PLANK", "cardio", "MX_PLANK", -1.0, "", ""],
 }
 const SESSION_EXERCISES: int = 3
 ## A planned block is "<activity>" or "<activity>:<choice>" ("drill:guard",

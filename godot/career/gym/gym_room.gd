@@ -51,7 +51,7 @@ const PEOPLE: Array = [
 	["athlete_4", 0.2, 1.0, 1, 0, "MX_PUSH_UP"],
 	["athlete_5", -5.0, 2.9, 1, 0, "MX_ARM_STRETCH"],
 	["athlete_6", 5.2, 3.3, -1, 0, "UA_TALK"],
-	["coach_2", 4.2, 3.4, 1, 0, "UA_TALK"],
+	["athlete_3", 4.2, 3.4, 1, 0, "UA_TALK"],
 ]
 
 

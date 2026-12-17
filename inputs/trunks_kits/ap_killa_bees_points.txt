@@ -1,0 +1,15 @@
+# Landmarks of ap_killa_bees_art.png (A&P x Wu-Tang Killa Bees Shorts,
+# 2048x2048: front on the left, back on the right), the operator's flat sketch
+# (17/12/2026), for `rashguard_kit --garment shorts kit`.
+# name        front_x front_y   back_x back_y
+waist_l         212  655         1180  655
+waist_c         540  650         1508  650
+waist_r         868  655         1836  655
+side_l          140  950         1108  950
+hip_c           539  950         1507  950
+side_r          938  950         1905  950
+crotch          539 1185         1507 1185
+hem_l_out        80 1350         1048 1350
+hem_l_in        513 1395         1481 1395
+hem_r_in        566 1395         1534 1395
+hem_r_out       999 1350         1967 1350

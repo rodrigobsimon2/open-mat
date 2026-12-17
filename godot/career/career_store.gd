@@ -7,6 +7,8 @@ extends RefCounted
 ## owned kits can be worn. A signed deal with the brand discounts its gear by
 ## the deal level (CareerSponsorship.level): LVL 1 -25%, LVL 2 -50%, LVL 3
 ## free. Bought gear stays owned when the deal ends.
+## Sneakers and sunglasses (CareerGear, operator 17/12/2026) are sold the same way; "worn"
+## for them means packed in the bag for the podium, one of each kind.
 ## Items: {"key": "rashguard/<id>", "garment": "rashguard"|"trunks", "id",
 ## "name", "brand", "price", "type", "short", "thumb"}.
 ## Example:
@@ -14,7 +16,7 @@ extends RefCounted
 ##   CareerStore.buy(state, item); CareerStore.wear(profile, item)
 
 const DISCOUNTS: Dictionary = {1: 0.25, 2: 0.5, 3: 1.0}
-const TYPES: Dictionary = {"rashguard": "RASH GUARD", "trunks": "SHORTS"}
+const TYPES: Dictionary = {"rashguard": "RASH GUARD", "trunks": "SHORTS", "sneakers": "SNEAKERS", "eyewear": "SUNGLASSES"}
 const GARMENTS: PackedStringArray = ["rashguard", "trunks"]
 const THUMB_DIR: String = "res://assets/caf/shop/"
 const ALL: String = ""
@@ -41,6 +43,23 @@ static func items() -> Array[Dictionary]:
 				"short": str(entry.get("sleeves", "long")) == "short",
 				"thumb": THUMB_DIR + "%s_%s.png" % [garment, id],
 			})
+	for entry: Dictionary in CareerGear.entries():
+		var kind: String = str(entry["kind"])
+		out.append({
+			"key": "%s/%s" % [kind, entry["id"]], "garment": kind, "id": str(entry["id"]),
+			"name": str(entry.get("name", entry["id"])), "brand": str(entry.get("brand", "")),
+			"price": int(entry.get("price", 0)), "type": TYPES[kind], "short": false,
+			"thumb": THUMB_DIR + "%s_%s.png" % [kind, entry["id"]],
+		})
+	return out
+
+
+static func kinds() -> PackedStringArray:
+	## The TYPE filter: the two garments, then each kind of podium gear with something on sale.
+	var out: PackedStringArray = GARMENTS.duplicate()
+	for entry: Dictionary in CareerGear.entries():
+		if not str(entry["kind"]) in out:
+			out.append(str(entry["kind"]))
 	return out
 
 
@@ -119,14 +138,19 @@ static func buy(state: CareerState, entry: Dictionary) -> bool:
 
 
 static func worn(profile: CafProfile, entry: Dictionary) -> bool:
-	var current: String = profile.rashguard_kit if str(entry["garment"]) == "rashguard" else profile.trunks_kit
+	var garment: String = str(entry["garment"])
+	if garment in CareerGear.KINDS:
+		return str(profile.podium_gear.get(garment, "")) == str(entry["id"])
+	var current: String = profile.rashguard_kit if garment == "rashguard" else profile.trunks_kit
 	return current == str(entry["id"])
 
 
 static func wear(profile: CafProfile, entry: Dictionary, on: bool = true) -> void:
 	## Puts the kit on (or back to the plain colour) on the career fighter.
 	var id: String = str(entry["id"]) if on else ""
-	if str(entry["garment"]) == "rashguard":
+	if str(entry["garment"]) in CareerGear.KINDS:
+		profile.podium_gear[str(entry["garment"])] = id
+	elif str(entry["garment"]) == "rashguard":
 		profile.rashguard_kit = id
 	else:
 		profile.trunks_kit = id

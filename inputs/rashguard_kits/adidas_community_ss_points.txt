@@ -1,0 +1,34 @@
+# Landmarks of adidas_community_ss_art.png (Adidas Community Rashguard, 2048x2048: front on
+# the left, back on the right), the operator's flat sketch (17/12/2026), drawn
+# with short sleeves, for `rashguard_kit kit`. Elbows and cuffs continue each
+# sleeve edge past the drawn hem, as in lxb_og_points.txt:
+# elbow = root + 2.7 x (hem - root), cuff = elbow + 2 x (elbow - root).
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l          480  575         1378  520
+neck_c          567  630         1480  545
+neck_r          655  575         1582  520
+shoulder_l      294  593         1207  593
+shoulder_r      840  593         1753  593
+armpit_l        322  925         1235  925
+armpit_r        812  925         1725  925
+waist_l         328 1150         1241 1150
+waist_r         806 1150         1719 1150
+hem_l           316 1500         1229 1500
+hem_c           567 1530         1480 1530
+hem_r           818 1500         1731 1500
+chest_c         567  925         1480  925
+waist_c         567 1150         1480 1150
+elbow_l_up     -135 1524          778 1524
+elbow_l_lo      222 1114         1135 1114
+cuff_l_up      -993 3386          -80 3386
+cuff_l_lo        22 1492          935 1492
+elbow_r_up     1269 1524         2182 1524
+elbow_r_lo      912 1114         1825 1114
+cuff_r_up      2127 3386         3040 3386
+cuff_r_lo      1112 1492         2025 1492
+
+# Prints that keep their drawn proportions.
+keep front 380 690 760 870
+keep back 1420 570 1540 650

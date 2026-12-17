@@ -19,6 +19,9 @@ const ROUND_END_CUE: String = "round_end"
 ## (the crowd sits at -42 / -30 dB next to them): the bus brings them down and
 ## takes off the top end, and the pitch drops a little and varies per hit.
 const BUS_DB: float = -13.0
+## The academy (operator 17/12/2026: "diminua para som ambiente"): no training sounds of
+## the original are identified, so the fight's own play this much lower there.
+const TRAINING_DB: float = -8.0
 const CUTOFF_HZ: float = 2600.0
 const ROUND_CUE_DB: float = -6.0
 const PITCH_LOW: float = 0.88
@@ -64,7 +67,7 @@ func _build_room_bus() -> void:
 	AudioServer.add_bus()
 	var index: int = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, _room_bus)
-	AudioServer.set_bus_volume_db(index, BUS_DB)
+	AudioServer.set_bus_volume_db(index, BUS_DB + (TRAINING_DB if venue_layout == BoutRules.VENUE_ACADEMY else 0.0))
 	var soft: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
 	soft.cutoff_hz = CUTOFF_HZ
 	soft.resonance = 0.4

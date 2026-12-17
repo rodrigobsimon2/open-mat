@@ -1,0 +1,33 @@
+# Landmarks of adidas_ranked_ss_art.png (Adidas Ranked Rashguard, 2048x2048: front on
+# the left, back on the right), the operator's flat sketch (17/12/2026), drawn
+# with short sleeves, for `rashguard_kit kit`. Elbows and cuffs continue each
+# sleeve edge past the drawn hem, as in lxb_og_points.txt:
+# elbow = root + 2.7 x (hem - root), cuff = elbow + 2 x (elbow - root).
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l          452  572         1400  515
+neck_c          543  615         1505  535
+neck_r          635  572         1610  515
+shoulder_l      262  600         1224  600
+shoulder_r      824  600         1786  600
+armpit_l        286  900         1248  900
+armpit_r        800  900         1762  900
+waist_l         303 1190         1265 1190
+waist_r         783 1190         1745 1190
+hem_l           285 1500         1247 1500
+hem_c           543 1535         1505 1535
+hem_r           801 1500         1763 1500
+chest_c         543  900         1505  900
+waist_c         543 1190         1505 1190
+elbow_l_up     -165 1612          797 1612
+elbow_l_lo      227 1202         1189 1202
+cuff_l_up     -1019 3636          -57 3636
+cuff_l_lo       109 1806         1071 1806
+elbow_r_up     1251 1612         2213 1612
+elbow_r_lo      859 1202         1821 1202
+cuff_r_up      2105 3636         3067 3636
+cuff_r_lo       977 1806         1939 1806
+
+# The big logo keeps its drawn proportions.
+keep front 380 750 710 970

@@ -26,6 +26,7 @@ func _run() -> void:
 	_test_open_floor()
 	_test_bowl_has_no_walkway()
 	_test_mixamo_idle_stands_like_the_fighters()
+	_test_podium_gear()
 	for id: String in RULESETS:
 		await _test_venue(id)
 	await _test_walk_in_to_the_mat()
@@ -67,6 +68,48 @@ func _test_step_slides_along_edges() -> void:
 ## Operator 10/12/2026 ("estão todos tortos"): the retarget aimed each limb at
 ## a fat bone and both legs leaned ~19 degrees to one side (knees 8 and 12 cm
 ## off the hips; the Mixamo Idle keeps them within 5 cm).
+func _test_podium_gear() -> void:
+	## Operator 17/12/2026: sneakers and sunglasses go on by the bag, and "só não dá pra
+	## entrar no tatame com isso". A bag stands in for the models, which do not exist yet.
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.BLUE, "face_01", {})
+	var way: VenueWalkway = VenueWalkway.for_rules(BoutRules.named("ibjjf_open"))
+	var rows: Array[Dictionary] = [
+		{"id": "shoe", "kind": "sneakers", "brand": "reebok", "asset": "props/gear-bag"},
+		{"id": "shades", "kind": "eyewear", "brand": "oakley", "asset": "props/gear-bag"},
+	]
+	_expect(PodiumGear.install(root, rig, way, [], func() -> bool: return true) == null, "an empty bag offers nothing")
+	var gear: PodiumGear = PodiumGear.install(root, rig, way, rows, func() -> bool: return true)
+	var mat: Vector2 = (way.areas[VenueWalkway.MAT] as Rect2).get_center()
+	var warmup: Vector2 = WarmupArea.mats_rect(way).get_center()
+	var body: MeshInstance3D = rig.skeleton.get_node(HumanAssembler.BODY_NODE)
+	var barefoot: int = body.mesh.get_surface_count()
+	rig.global_position = Vector3(gear.bag.x, 0.0, gear.bag.y)
+	_expect(gear.at_bag() and not gear.dressed() and way.contains(mat) and way.contains(warmup), "at the bag in fight gear, the mats open")
+	gear.change()
+	var held: Array[Node] = rig.skeleton.get_children().filter(func(node: Node) -> bool: return node.is_in_group(PodiumGear.GROUP))
+	_expect(gear.dressed() and held.size() == 3, "two shoes and the sunglasses on his bones (%d)" % held.size())
+	_expect(body.mesh.get_surface_count() == barefoot - 1, "no skin of the feet under the sneakers")
+	_expect(not way.contains(mat) and not way.contains(warmup), "dressed, no mat takes his step")
+	for node: Node in held:
+		var box: Node3D = node.get_child(0) as Node3D
+		var at: Vector3 = (node as BoneAttachment3D).global_position
+		var size: float = (box.get_child(0) as Node3D).basis.get_scale().length()
+		_expect(size > 0.0 and is_finite(size) and at.y < 2.0, "%s sized on his body" % (node as BoneAttachment3D).bone_name)
+	var head: BoneAttachment3D = held.filter(func(node: Node) -> bool: return (node as BoneAttachment3D).bone_name == PodiumGear.HEAD_BONE)[0]
+	var glasses: Vector3 = (head.get_child(0) as Node3D).global_position
+	_expect(glasses.y > 1.5 and glasses.y < 1.85 and absf(glasses.x - rig.global_position.x) < 0.03, "the sunglasses sit at eye height, centred (%s)" % glasses)
+	var again: PodiumGear = PodiumGear.install(root, rig, VenueWalkway.for_rules(BoutRules.named("ibjjf_open")), [], func() -> bool: return true)
+	_expect(again != null and again.dressed() and not again.way.contains(mat), "after the podium he is still dressed, the mats still shut")
+	gear.change()
+	_expect(not gear.dressed() and body.mesh.get_surface_count() == barefoot and way.contains(mat), "back in fight gear: bare feet, the mat open")
+	_expect(rig.skeleton.get_children().filter(func(node: Node) -> bool: return node.is_in_group(PodiumGear.GROUP)).is_empty(), "nothing left on his bones")
+	again.queue_free()
+	gear.queue_free()
+	rig.queue_free()
+
+
 func _test_mixamo_idle_stands_like_the_fighters() -> void:
 	var rig: FighterRig = FighterRig.new()
 	root.add_child(rig)

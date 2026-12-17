@@ -658,39 +658,61 @@ POST-FIGHT → HUB`.
 - **Gyms jogáveis** (operador, 16/12/2026: "dois gyms um da propria academia para
   treinarmos os especificos de jj tipo sparring e treino tecnico, e uma academia para
   força que usará uma dinâmica parecida com a 2K", "isso não deve ser uma trava e sim um
-  treat", "as duas gyms tem que ter o máximo de detalhismo"). **Entrada e escolha lá dentro** (operador, 17/12/2026: "está simulando direto eu não
-  encontro nada para acessar gym de fato", "deixe eu escolher no gym qual exercicio e qual
-  especifico fazer"): ao escolher FORÇA, TREINO TÉCNICO ou SPARRING no modal do bloco, a
-  primeira opção é IR PARA A ACADEMIA (jogar agora); as demais simulam (a lista de
-  exercícios ou de drills, ou SIMULAR no sparring). Na academia de força qualquer um dos 6
-  lugares serve, até completar 3, e o bloco passa a treinar o que foi feito. Na academia de
-  jiu-jitsu o treino técnico abre a lista dos 6 drills sobre o tatame, com a luta parada
-  (`DojoSession.choose`). Um bloco já planejado segue com ✕ TREINAR AGORA. A sessão jogada vale de 1,0 a 1,5 bloco pela nota (`CareerTraining.grade_block`,
+  treat", "as duas gyms tem que ter o máximo de detalhismo"). **Simular ou jogar ao rodar o camp** (operador, 17/12/2026: "agora ficou 'jogar agora', não quero
+  isso", "tá parecendo que eu estou mexendo num sistema bancário", "assim que escolhemos o
+  camp da semana e vamos simular ele escolhe se vamos simular ou jogar", "assim que eu
+  termino ainda fica no dia"). O modal do bloco tem um passo só, com as atividades; drill
+  e exercícios se escolhem na sala. Ao rodar o camp com algum bloco jogável,
+  `CareerCampChoiceModal` pergunta uma vez: JOGAR O CAMP ou SIMULAR. `CampPlay.next` leva
+  de sala em sala pelos blocos jogáveis, na ordem, com a imagem voltando do preto, e
+  depois do último roda a semana (`CareerHub.run_week`, com o `CareerWeekSim` de sempre).
+  Sair de uma sala sem fazer nada deixa o bloco valendo o simulado. O bloco simulado sem
+  escolha treina `CareerTraining.TARGETS`. A sessão jogada vale de 1,0 a 1,5 bloco pela nota (`CareerTraining.grade_block`,
   `PLAYED_BONUS`, `CareerState.session_grades`, guardada até a semana rodar); sem jogar,
   vale 1,0. Nada vai para o cartel. `TrainingRoom` é a sala fechada montada em código
   (piso, paredes com rodapé e filete creme, luminárias, `furnish`, `people`), e `GymRoom`
   e `DojoRoom` dizem o que fica onde. **Força** (`GymSession`, `GymRoom`, 14 × 10 m): o
   atleta anda (`VenueStroll`) até o lugar de cada exercício; ✕ entra pelo clipe `_START`,
-  repete o do meio e sai pelo `_END`. Em cada uma das 8 repetições, R2 solto no topo do
-  movimento (`GymReps`, janela de 0,35 s; o topo de cada clipe foi medido pela altura de
-  pelve, cabeça e mãos); a prancha é manter LS contra o balanço por 12 s (`GymBalance`).
-  A barra e o kettlebell ficam entre as duas mãos (`GymSession.grip`). ○ ou a porta
-  encerram. **Academia** (`DojoSession`, `DojoRoom`, 16 × 12 m): uma `GrapplingArena` em
+  repete o do meio e sai pelo `_END`. **Um comando por exercício** (operador, 17/12/2026:
+  "sempre R2 e mesmo assim não funciona"; `GymReps`, 6 repetições): o clipe fica parado
+  até o controle mexer. Agachamento, RS ↓ desce e RS ↑ sobe, e a nota é não correr
+  (1,6 s por repetição). Flexão, L2 desce e R2 sobe, e a nota é não descansar nas pontas.
+  Arranco e puxada alta, L2 + R2 juntos quando a marca cruza o meio. Swing, ✕ no topo de
+  cada balanço; sem ✕ o balanço morre. A prancha é manter LS contra o balanço por 12 s
+  (`GymBalance`). Janelas e ritmos são calibração minha. O HUD não tem texto: a barra, as
+  repetições e os exercícios feitos em marcas (`TrainingPips`). A barra (uma anilha por
+  lado, gerada de novo no Tripo: "não monte nenhum modelo 3d no código") e o kettlebell
+  ficam na palma (`GymSession.grip`, `palm`), e as mãos fecham com o punho do original
+  (`HandPoses.FIST_POSE`, `held_pose`). Feitos os três, ele fica solto na sala e sai pela
+  porta; ○ também encerra. **Academia** (`DojoSession`, `DojoRoom`, 16 × 12 m): uma `GrapplingArena` em
   modo `training` (sem árbitro, torcida, corners nem cerimônia; só o `FightSfx`) no venue
   `academy`, regra `academy_roll` (placar da IBJJF, 5 min), contra um parceiro com o
-  overall e o archetype do atleta. Sparring é um rola: vitória 1,0, derrota por pontos
-  0,5, finalizado 0,25. O treino técnico é um específico: a posição do drill é montada
-  (`DRILL_STAGE`, `PracticeDrills.stage`), cada movimento do tipo do drill é uma
-  repetição e a posição volta; 3 repetições em 90 s. Os números são calibração minha.
-  Na academia ainda não se anda (a sessão começa no tatame), e o sparring jogado rende as
-  mesmas áreas do simulado, não as do `BoutStats`. Equipamento do Tripo em
+  overall e o archetype do atleta. Ele entra pela porta e anda até o parceiro, que espera
+  no tatame (operador, 17/12/2026: "deixe eu chegar até o parceiro de treino";
+  `DojoRoom.arena_way`); ✕ junto dele começa. Sparring é um rola: vitória 1,0, derrota por
+  pontos 0,5, finalizado 0,25. O treino técnico é um específico, escolhido numa faixa
+  embaixo (◀ ▶, o par já posto na posição atrás dela). Cada drill usa a posição e os
+  comandos de uma aula do Learn to Play (`DRILL_STAGE`), mostrados num cartão como o do
+  `PracticeCoach`, com as repetições em marcas e o tempo numa barra; o corte preto com o
+  nome aparece uma vez, e a posição volta sem corte ("não entre em tela preta dizendo rep
+  1/3"; `PracticeDrills.stage(..., cut = false)`). 3 repetições em 120 s contra um
+  parceiro 8 pontos de overall abaixo ("certa dificuldade mas não tão difícil"). Os
+  números são calibração minha. **Som**: não há som de treino do original identificado
+  (os eventos Wwise exportados são só hashes); na academia a campainha não toca, o aviso
+  de finalização fica mudo e os sons da luta saem 8 dB mais baixos
+  (`FightSfx.TRAINING_DB`). No tatame só há tatame e gente (o espaldar saiu, os bonecos
+  foram para a faixa de madeira), e todos nas duas salas vestem roupa de treino,
+  descalços ("ninguem pode usar tenis ou estar de calça jeans"). O sparring jogado rende
+  as mesmas áreas do simulado, não as do `BoutStats`. Equipamento do Tripo em
   `VenueProps.SPEC` (`gym-*`: barra, kettlebell, rack, halteres, árvore de anilhas,
   caixas de salto, rack de medicine balls, barra fixa, armários, ventilador; `dojo-*`:
   boneco, sapateira, troféus, cronômetro, bebedouro, espaldar, carrinho de limpeza),
   fontes em `inputs/arena_models/`. A plataforma de levantamento, os tatames e as
   proteções de parede são caixas em código: as do Tripo vieram grossas ou amassadas.
+  Peça nova nunca mais se monta em código (operador, 17/12/2026).
   Regressão em `run_gym_tests.gd`. Conferido por teste e por captura offscreen em OpenGL;
-  o tempo das repetições e o ritmo do rola não foram jogados por ninguém.
+  os comandos, a dificuldade do drill, o volume e o ritmo do rola não foram jogados por
+  ninguém.
 - **Convite não trava** (operador, 16/12/2026: "ser convidado para um evento do ufc
   bjj não trava você, mas aceitar o contrato com uma das duas sim"). Aceitar o convite
   de um card mantém as outras inscrições, menos a da mesma semana do card
@@ -1265,6 +1287,34 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `$K --garment shorts relief REL.png inputs/garment_models/shorts_points.txt godot/assets/humans/textures/trunks`
   (`…/rashguard` para a camisa). `HumanClothes` aplica o par em toda roupa,
   com ou sem kit. Conferido só por captura offscreen do CAF.
+- **Kits de 17/12/2026** (operador). Albino & Preto: WGBR Comp (manga curta) e
+  Wu-Tang Killa Bees (manga longa), camisa e short. Adidas: Community e Ranked,
+  manga curta, camisa e short. Desenhos de 2048 px. Nos shorts da Adidas as
+  listras laterais encostam no contorno e viravam uma mancha branca na costura:
+  a arte foi limpa junto à borda, e o arquivo de pontos diz como. As faixas
+  laterais dos shorts da A&P ainda borram na costura.
+- **Tênis e óculos de pódio** (operador, 17/12/2026: "ao ir pra area do podio,
+  podemos trocar de outfit colocando os oculos e tenis pra vender a marca ou sair
+  melhor na foto", "só não dá pra entrar no tatame com isso", "os itens se compram
+  sim, se não iriam ficar exclusivos"). `CareerGear` lê
+  `assets/caf/gear/gear.json` (`id`, `kind` `sneakers` ou `eyewear`, `name`,
+  `brand`, `price`, `asset`, `heading`); item sem GLB não entra à venda, e o
+  catálogo está **vazio** até o operador gerar as imagens (prompts em
+  `Downloads\open-mat-prompts`: uma imagem com quatro vistas do produto, um pé
+  só, lentes opacas). A STORE vende os dois tipos com o desconto do contrato, e
+  "vestir" ali põe um de cada tipo na bolsa (`CafProfile.podium_gear`).
+  `PodiumGear` é a bolsa ao lado do banco livre do aquecimento: □ junto dela
+  veste ou guarda, na caminhada até o pódio e na área solta. Vestido, o tatame
+  da luta e os de aquecimento recusam o passo. Os modelos são peças rígidas nos
+  ossos do pé e da cabeça, medidas nos pés, nos olhos e na cabeça da própria
+  pessoa (morphs e Face Scan), e a pele do pé não é desenhada. Nada disso
+  existe na luta. No pódio rende 10% dos seguidores do pódio, ou 25% e um degrau
+  de confiança (uma vez por mês) se for da marca SPORTSWEAR assinada; na
+  entrevista, 10% ou 20%; item de concorrente da marca assinada não rende nada
+  (`CareerGear.PODIUM`, `INTERVIEW`, calibração minha). Regressão em
+  `run_career_tests.gd` (`_test_podium_gear`) e `run_venue_walkway_tests.gd`,
+  com uma bolsa no lugar dos modelos: o encaixe de um tênis ou de um óculos de
+  verdade nunca foi visto, nem o lado do pé espelhado.
 - Kits listados em `rash_kits.json` / manifesto do short (`id`, `name`,
   `texture`, `brand`, `price`); foto da loja em `godot/assets/caf/shop/`.
 

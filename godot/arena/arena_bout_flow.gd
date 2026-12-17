@@ -203,7 +203,8 @@ static func reset_bout(arena: GrapplingArena) -> void:
 
 static func ring_round(arena: GrapplingArena, cue: String) -> void:
 	var sfx: FightSfx = arena.get_node_or_null("FightSfx") as FightSfx
-	if sfx != null:
+	# No bell in the academy: a drill sets the position again every repetition.
+	if sfx != null and not arena.training:
 		sfx.play_round_cue(cue)
 
 
