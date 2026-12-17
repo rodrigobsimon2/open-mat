@@ -242,13 +242,6 @@ static func _month_budget(state: CareerState, upcoming_classes: int) -> MonthRep
 	var pay: int = _coaching_pay(state, upcoming_classes)
 	if pay > 0:
 		report.income[COACHING_LINE] = pay
-	for sponsor_id: String in state.sponsors:
-		var signed: Dictionary = state.sponsors[sponsor_id]
-		var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
-		report.income[str(entry["name"]).to_upper()] = roundi(int(signed.get("monthly", entry["monthly"])) * CareerImage.pay_factor(signed))
-	var retainer: int = int(state.active_contract.get("monthly", 0))
-	if retainer > 0:
-		report.income[str(state.active_contract["org"])] = retainer
 	var royalties: int = 0
 	for course: Dictionary in state.instructionals_owned:
 		royalties += int(course["monthly"])

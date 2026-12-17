@@ -325,8 +325,8 @@ func _test_results() -> void:
 	var contract_cup: CareerTournament = _cup(8)
 	var first: CareerResults.Summary = CareerResults.apply_bout(state, ufc, contract_cup, true, "points", 3, "A")
 	var second: CareerResults.Summary = CareerResults.apply_bout(state, ufc, contract_cup, true, "points", 3, "B")
-	_expect(first.earnings.get("TATAMI FIGHTWEAR QUEST") == 150 and first.earnings["SPONSOR BONUS"] == 75, "the first win finishes the brand's quest (half a month) on top of the win bonus")
-	_expect(second.earnings.get("TATAMI FIGHTWEAR QUEST") == 150 and CareerImage.mood(state.sponsors["tatami"]) == 2, "the next win finishes the next one-win quest and the brand gets happier")
+	_expect(first.earnings.get("TATAMI FIGHTWEAR QUEST") == 300 and not first.earnings.has("SPONSOR BONUS"), "the first win finishes the brand's quest, the only thing a brand pays")
+	_expect(second.earnings.get("TATAMI FIGHTWEAR QUEST") == 330 and CareerImage.mood(state.sponsors["tatami"]) == 2, "the next win finishes the next one-win quest and the brand gets happier")
 	var beaten: CareerState = CareerState.new_career()
 	var loss: CareerResults.Summary = CareerResults.apply_bout(beaten, ufc, CareerTournament.create(ufc, 60, "NA"), false, "decision", 3, "Y")
 	_expect(loss.followers == CareerResults.LOSS_FOLLOWERS, "a loss costs followers once")
@@ -354,7 +354,7 @@ func _test_media() -> void:
 	state.invites.append(sponsor)
 	CareerMedia.resolve_invite(state, str(sponsor["id"]), true)
 	_expect(state.sponsors.has("tatami") and str(state.sponsors["tatami"]["id"]) == "tatami", "signed sponsor joins the deals")
-	_expect(CareerWeek.month_forecast(state).income["TATAMI FIGHTWEAR"] == int(sponsor["monthly"]), "payout matches the signed deal")
+	_expect(not CareerWeek.month_forecast(state).income.has("TATAMI FIGHTWEAR") and CareerSponsorship.quest_pay(CareerCatalog.sponsor("tatami"), state.sponsors["tatami"]) == roundi(int(sponsor["monthly"]) * CareerImage.pay_factor(state.sponsors["tatami"])), "a brand pays by quest, not by month")
 	_expect(not CareerMedia.sponsor_offer(state, "adidas").is_empty(), "another category is open")
 	_expect(CareerMedia.sponsor_offer(state, "streetx").is_empty(), "no second FIGHTWEAR sponsor of the same tier")
 	_expect(CareerMedia.contract_offers(state, 1).is_empty(), "no contracts without followers and wins")
@@ -485,7 +485,7 @@ func _test_save_roundtrip() -> void:
 	state.save(SAVE)
 	var resumed: CareerSession = CareerSession.continue_saved(SAVE, FIGHTER)
 	_expect(resumed.state.slots == PackedStringArray(["drill", "", "", "", "rest"]), "loading releases an ineligible legacy job and keeps the other blocks")
-	_expect(CareerWeek.month_forecast(resumed.state).income["STREETX"] == 600, "legacy sponsor keeps the previously paid catalog rate")
+	_expect(CareerSponsorship.quest_pay(CareerCatalog.sponsor("streetx"), resumed.state.sponsors["streetx"]) == 600, "legacy sponsor keeps the previously paid catalog rate")
 
 
 func _press(action: StringName) -> void:
@@ -1426,9 +1426,9 @@ func _test_forecast_and_week_total() -> void:
 	var cash: int = state.cash
 	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
 	_expect(state.cash == cash and state.month == 1, "the forecast does not touch the state")
-	_expect(int(report.income["STREETX"]) == 600 and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: sponsors and royalties")
+	_expect(not report.income.has("STREETX") and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: royalties, no monthly sponsor fee")
 	_expect(int(report.expenses["LIVING COST"]) == CareerCatalog.LIVING_COST and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
-	_expect(CareerWeek.forecast_net(report) == 1020 - CareerWeek.fixed_cost(), "forecast uses only income the athlete actually has")
+	_expect(CareerWeek.forecast_net(report) == 420 - CareerWeek.fixed_cost(), "forecast uses only income the athlete actually has")
 	_expect(CareerTrainingTab.week_total(state).energy == 0, "empty week: nothing planned")
 	state.slots = PackedStringArray(["drill", "", "", "", "weights"])
 	var total: CareerWeek.Delta = CareerTrainingTab.week_total(state)
@@ -1584,7 +1584,7 @@ func _test_public_image() -> void:
 	_expect(str(state.feed[0]["outlet"]) == "push_press" and bool(state.feed[0]["read"]), "the interview stays in the reporter's conversation, already read")
 	_expect(CareerImage.mood(state.sponsors["adidas"]) == -1 and CareerImage.mood(state.sponsors["red_bull"]) == 1 and CareerImage.mood(state.sponsors["braus"]) == 0, "each brand reacts by its own tone")
 	var budget: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
-	_expect(int(budget.income["ADIDAS"]) == 900 and int(budget.income["RED BULL"]) == 1100, "the mood moves the monthly fee")
+	_expect(CareerSponsorship.quest_pay(CareerCatalog.sponsor("adidas"), state.sponsors["adidas"]) == 900 and CareerSponsorship.quest_pay(CareerCatalog.sponsor("red_bull"), state.sponsors["red_bull"]) == 1100 and budget.income.is_empty(), "the mood moves what a quest pays")
 	var rival: CareerTournament.Entrant = CareerTournament.Entrant.new()
 	rival.overall = 60
 	var fired: int = CareerResults.opponent_level(state, rival, 60)

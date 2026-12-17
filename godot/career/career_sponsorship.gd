@@ -4,12 +4,14 @@ extends RefCounted
 ## "patrocínio passivo", then "pode colocar humor da marca e dinâmica tipo quests para
 ## passar de nível ou perder o contrato e isso com todos os patrocinadores"). A deal
 ## takes no camp block and makes no calls. Prototype sizes:
-## - Tier 2 REGIONAL BRAND: monthly fee, $75 per win, $150 per event podium; 6 months.
-## - Tier 3 GLOBAL BRAND: monthly fee, $250 per win, $500 per podium, +60 followers a
-##   month of exposure; 12 months.
+## - Only a quest done pays (operator 17/12/2026: "é o evento/quest que fizermos por
+##   endorsement & deal que dá o dinheiro", monthly fees made him rich too fast): no
+##   monthly fee, no win or podium bonus. The "monthly" key of a deal is the quest fee.
+## - Tier 2 REGIONAL BRAND: 6 months. Tier 3 GLOBAL BRAND: 12 months, +60 followers a
+##   month of exposure.
 ## - One quest at a time, written by the brand in MESSAGES: the catalog's goal (wins,
 ##   submission wins or podiums) to reach in QUEST_MONTHS, one more for each deal level.
-##   Done: QUEST_PAY of the monthly fee, mood +1 and the next quest. Overdue: mood -1.
+##   Done: the fee (quest_pay), mood +1 and the next quest. Overdue: mood -1.
 ## - Mood (CareerImage, -2..2, also moved by how the athlete talks) changes the fee 10%
 ##   a point. A quest done with the mood at the top raises the deal one level
 ##   (LEVEL_PAY on the fee, a bigger STORE discount: CareerStore.DISCOUNTS) and settles
@@ -22,12 +24,11 @@ extends RefCounted
 ##   -> "2 PODIUMS · 1/2 · 9 WK LEFT"
 
 const TIERS: Dictionary = {
-	2: {"name": "REGIONAL BRAND", "months": 6, "win": 75, "podium": 150, "followers_month": 0},
-	3: {"name": "GLOBAL BRAND", "months": 12, "win": 250, "podium": 500, "followers_month": 60},
+	2: {"name": "REGIONAL BRAND", "months": 6, "followers_month": 0},
+	3: {"name": "GLOBAL BRAND", "months": 12, "followers_month": 60},
 }
 const MAX_LEVEL: int = 3
 const QUEST_MONTHS: int = 3
-const QUEST_PAY: float = 0.5
 const LEVEL_PAY: float = 1.25
 const WEEKS_PER_MONTH: int = 4
 
@@ -36,12 +37,10 @@ static func tier_terms(entry: Dictionary) -> Dictionary:
 	return TIERS.get(int(entry.get("tier", 2)), TIERS[2])
 
 
-static func win_bonus(entry: Dictionary) -> int:
-	return int(tier_terms(entry)["win"])
-
-
-static func podium_bonus(entry: Dictionary) -> int:
-	return int(tier_terms(entry)["podium"])
+static func quest_pay(entry: Dictionary, signed: Dictionary) -> int:
+	## What a finished quest pays: the deal's fee, moved 10% by each point of mood.
+	## Example: quest_pay(CareerCatalog.sponsor("tatami"), {"monthly": 300, "mood": 1}) -> 330
+	return roundi(int(signed.get("monthly", entry["monthly"])) * CareerImage.pay_factor(signed))
 
 
 static func term_months(entry: Dictionary) -> int:
@@ -102,15 +101,9 @@ static func goal_name(kind: String) -> String:
 
 
 static func bonus_text(entry: Dictionary) -> String:
-	## What the deal pays besides the monthly fee.
+	## What the deal gives besides the quest fee ("" for a regional brand).
 	var terms: Dictionary = tier_terms(entry)
-	var parts: PackedStringArray = [
-		LocalText.message("%s / WIN") % CareerStyle.money(int(terms["win"])),
-		LocalText.message("%s / PODIUM") % CareerStyle.money(int(terms["podium"])),
-	]
-	if int(terms["followers_month"]) > 0:
-		parts.append(LocalText.message("+%d FOLLOWERS / MONTH") % int(terms["followers_month"]))
-	return " · ".join(parts)
+	return LocalText.message("+%d FOLLOWERS / MONTH") % int(terms["followers_month"]) if int(terms["followers_month"]) > 0 else ""
 
 
 static func conflicts(state: CareerState, entry: Dictionary) -> PackedStringArray:
@@ -172,14 +165,14 @@ static func record_bout(state: CareerState, summary: CareerResults.Summary) -> v
 
 
 static func _complete(state: CareerState, entry: Dictionary, signed: Dictionary, summary: CareerResults.Summary) -> void:
-	summary.earnings["%s QUEST" % str(entry["name"]).to_upper()] = roundi(int(signed["monthly"]) * QUEST_PAY)
+	summary.earnings["%s QUEST" % str(entry["name"]).to_upper()] = quest_pay(entry, signed)
 	var current: int = clampi(int(signed.get("level", 1)), 1, MAX_LEVEL)
 	var opening: String = LocalText.message("Quest done. That is what we signed you for.")
 	if CareerImage.mood(signed) >= CareerImage.MOOD_MAX and current < MAX_LEVEL:
 		signed["level"] = current + 1
 		signed["monthly"] = roundi(int(signed["monthly"]) * LEVEL_PAY)
 		signed["mood"] = 0
-		opening = LocalText.message("Quest done. We are stepping up the partnership: LVL %d, %s a month.") % [current + 1, CareerStyle.money(int(signed["monthly"]))]
+		opening = LocalText.message("Quest done. We are stepping up the partnership: LVL %d, %s a quest.") % [current + 1, CareerStyle.money(int(signed["monthly"]))]
 	else:
 		signed["mood"] = mini(CareerImage.mood(signed) + 1, CareerImage.MOOD_MAX)
 	signed["quest"] = new_quest(entry, int(signed["level"]), state.stamp())

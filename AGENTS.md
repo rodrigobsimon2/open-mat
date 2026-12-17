@@ -775,6 +775,16 @@ POST-FIGHT → HUB`.
   o evento, não o atleta: seguem nas arenas e não fazem proposta (contrato
   delas num save antigo termina ao carregar). O patrocinador não pede nada no
   camp: `CareerSponsorAgenda`, as chamadas e as advertências saíram.
+- **Só a missão paga** (operador, 17/12/2026: "você não ganha por mês", "é o evento/quest
+  que fizermos por endorsement & deal que dá o dinheiro", senão "vamos ficar ricos muito
+  rápido"). Marca não paga mais mensalidade nem bônus por vitória ou pódio: cada missão
+  cumprida paga o valor que era a mensalidade (`CareerSponsorship.quest_pay`, ±10% por
+  ponto de humor; a chave `monthly` do contrato é esse valor). A FloGrappling também paga
+  por missão: 1.500 MC a cada 2 pódios em eventos da IBJJF ou do ADCC, com prazo de 3
+  meses (`CareerMedia.flo_quest`, `contract_bout`; missão vencida só traz outra). O UFC
+  BJJ segue pagando por luta, e os royalties do instrucional por mês. Os itens abaixo que
+  falam em mensalidade ou bônus de marca descrevem a regra anterior. Tamanhos são
+  calibração minha; a economia de uma temporada não foi medida de novo.
 - **Missões e humor da marca** (operador, 16/12/2026: "humor da marca e
   dinâmica tipo quests para passar de nível ou perder o contrato";
   `CareerSponsorship`). Cada marca manda por mensagem uma missão de luta por

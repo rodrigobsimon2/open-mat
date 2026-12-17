@@ -1,8 +1,8 @@
 class_name CareerResults
 extends RefCounted
 ## What a bout and an event give the career (spec v1.5 §4, §6, §7; screens
-## "POST-FIGHT SUMMARY"): Open gold prizes, Fight Night purses, sponsor
-## and FloGrappling win bonuses, followers, IBJJF ranking points at the podium, the
+## "POST-FIGHT SUMMARY"): Open gold prizes, Fight Night purses,
+## followers, IBJJF ranking points at the podium, the
 ## sponsors' quests and the portals' headline. Every bout also pays a FIGHT BONUS in Mat Coins
 ## (CafProfile.award_bout: 1 per bout + 2 win + 1 submission, times MC_PER_POINT).
 ## Proto values: purses, bonuses and followers sizes (the spec gives none for Opens).
@@ -78,7 +78,6 @@ static func apply_bout(
 		summary.earnings["FIGHT BONUS"] = fight_bonus
 	var same_day: bool = cup.bouts_played > 0 or cup.bronze_rival >= 0
 	_purse(state, event, summary)
-	_bonuses(state, event, summary)
 	summary.followers = _bout_followers(state, summary)
 	if won and profile != null:
 		var favorite: int = equipped_level(profile, "crowd_favorite")
@@ -102,6 +101,7 @@ static func apply_bout(
 	if summary.event_over:
 		_close_event(state, event, cup, summary)
 	CareerSponsorship.record_bout(state, summary)
+	CareerMedia.contract_bout(state, event, summary)
 	var logged: Dictionary = {"date": state.date_text(), "event": event.name, "org": event.org, "opponent": opponent,
 		"won": won, "method": method, "placement": summary.placement, "cash": summary.net()}
 	if stats != null:  # what each one got done, for the record's averages (CareerRecordStats)
@@ -149,39 +149,6 @@ static func _purse(state: CareerState, event: CareerCalendar.CareerEvent, summar
 			summary.earnings["WIN PURSE"] = UFC_GUEST_WIN
 
 
-static func _bonuses(state: CareerState, event: CareerCalendar.CareerEvent, summary: Summary) -> void:
-	if not summary.won:
-		return
-	var bonus: int = 0
-	for slot: String in state.sponsors:
-		bonus += sponsor_win_bonus(CareerCatalog.sponsor(state.sponsors[slot]["id"]))
-	if bonus > 0:
-		summary.earnings["SPONSOR BONUS"] = bonus
-	if flo_bonus(state, event, "win") > 0:
-		summary.earnings["FLOGRAPPLING WIN BONUS"] = flo_bonus(state, event, "win")
-
-
-static func flo_bonus(state: CareerState, event: CareerCalendar.CareerEvent, key: String) -> int:
-	## What the FloGrappling contract pays for a "win" or a "podium" at its events.
-	var signed: bool = str(state.active_contract.get("org", "")) == "FLOGRAPPLING"
-	return int(state.active_contract.get(key, 0)) if signed and event.org in CareerCatalog.FLO_ORGS else 0
-
-
-static func sponsor_win_bonus(entry: Dictionary) -> int:
-	## Cash per victory under a signed deal. Example: Tier 2 pays $150.
-	return CareerSponsorship.win_bonus(entry)
-
-
-static func _podium_bonus(state: CareerState, event: CareerCalendar.CareerEvent, summary: Summary) -> void:
-	if flo_bonus(state, event, "podium") > 0:
-		summary.earnings["FLOGRAPPLING PODIUM BONUS"] = flo_bonus(state, event, "podium")
-	var bonus: int = 0
-	for slot: String in state.sponsors:
-		bonus += CareerSponsorship.podium_bonus(CareerCatalog.sponsor(state.sponsors[slot]["id"]))
-	if bonus > 0:
-		summary.earnings["SPONSOR PODIUM BONUS"] = bonus
-
-
 static func _bout_followers(state: CareerState, summary: Summary) -> int:
 	var gain: int = WIN_FOLLOWERS + (SUB_FOLLOWERS if summary.method == "submission" else 0)
 	if not summary.won:
@@ -205,7 +172,6 @@ static func _close_event(
 		state.adcc_qualified = false  # a Trials win is good for one Worlds only
 	if summary.placement <= 0:
 		return
-	_podium_bonus(state, event, summary)
 	if worlds_invite(state, event, summary.placement):
 		state.adcc_qualified = true
 		if summary.placement == 2 or event.ruleset == BoutRules.ADCC_OPEN:

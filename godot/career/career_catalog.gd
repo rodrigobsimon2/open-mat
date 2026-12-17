@@ -60,7 +60,7 @@ const ACTIONS: Array[Dictionary] = [
 ## categorias diferentes de patrocínio"): NUTRITION, FIGHTWEAR and SPORTSWEAR
 ## (CareerSponsorship.conflicts). Fuji Mats and Monster sponsor the events, not the
 ## athlete (same day): they stay on the arenas and make no offers.
-## monthly: $ per month. goal / goal_target: the brand's quest, a result to reach in
+## monthly: what a finished quest pays (the old monthly fee, operator 17/12/2026). goal / goal_target: the brand's quest, a result to reach in
 ## CareerSponsorship.QUEST_MONTHS (the target grows with the deal level). Tier (2
 ## regional, 3 global) terms: CareerSponsorship.TIERS; the record each asks for:
 ## CareerSponsorMerit. Only real brands (operator 15/12/2026).

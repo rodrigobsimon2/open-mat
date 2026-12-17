@@ -89,7 +89,7 @@ func _test_quests() -> void:
 	bout.method = "submission"
 	CareerSponsorship.record_bout(state, bout)
 	CareerSponsorship.record_bout(state, bout)
-	_expect(int(bout.earnings["JOCKO FUEL QUEST"]) == 2250 and CareerImage.mood(deal) == 1 and int(deal["quest"]["progress"]) == 0, "the quest done pays half a month, cheers the brand and brings the next one")
+	_expect(int(bout.earnings["JOCKO FUEL QUEST"]) == 4500 and CareerImage.mood(deal) == 1 and int(deal["quest"]["progress"]) == 0, "the quest done pays the fee, cheers the brand and brings the next one")
 	deal["mood"] = CareerImage.MOOD_MAX
 	CareerSponsorship.record_bout(state, bout)
 	CareerSponsorship.record_bout(state, bout)
@@ -144,8 +144,7 @@ func _test_exclusivity() -> void:
 			_expect(session.register_block_reason(card) == "LOCKED BY CONTRACT", "the UFC BJJ card is closed too")
 	state.followers = CareerMedia.CONTRACT_FOLLOWERS
 	_expect(CareerMedia.contract_offers(state, 20).is_empty(), "one exclusivity contract at a time")
-	_expect(CareerResults.flo_bonus(state, ibjjf, "win") == 200 and CareerResults.flo_bonus(state, ibjjf, "podium") == 600 and CareerResults.flo_bonus(state, ufc_open, "win") == 0, "it pays per win and per podium at its own events")
-	_expect(int(CareerWeek.month_forecast(state).income["FLOGRAPPLING"]) == 1500, "and $1,500 a month")
+	_check_flo_quest(state, ibjjf, ufc_open)
 	for month: int in range(12):
 		CareerMedia.contract_month_passed(state)
 	_expect(state.is_free_agent() and str(state.feed[0]["outlet"]) == CareerCatalog.FLOGRAPPLING, "after 12 months the athlete is a free agent again")
@@ -374,3 +373,15 @@ func _test_messages_tab() -> void:
 	_expect(state.week == 2, "the week runs with unread messages")
 	hub.queue_free()
 	await process_frame
+
+
+func _check_flo_quest(state: CareerState, ibjjf: CareerCalendar.CareerEvent, ufc_open: CareerCalendar.CareerEvent) -> void:
+	## FloGrappling pays by quest: two podiums at its own events (operator 17/12/2026).
+	var podium: CareerResults.Summary = CareerResults.Summary.new()
+	podium.placement = 1
+	CareerMedia.contract_bout(state, ufc_open, podium)
+	_expect(int(CareerMedia.flo_quest(state)["progress"]) == 0, "a podium outside its events does not count")
+	CareerMedia.contract_bout(state, ibjjf, podium)
+	_expect(not podium.earnings.has("FLOGRAPPLING QUEST") and not CareerWeek.month_forecast(state).income.has("FLOGRAPPLING"), "one podium pays nothing yet, and no month does")
+	CareerMedia.contract_bout(state, ibjjf, podium)
+	_expect(int(podium.earnings["FLOGRAPPLING QUEST"]) == 1500 and int(CareerMedia.flo_quest(state)["progress"]) == 0, "the second podium pays the quest and brings the next")

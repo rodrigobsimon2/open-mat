@@ -5815,3 +5815,30 @@ msgstr "#%d IBJJF, %d pts"
 
 msgid "#%d IBJJF · %d PTS"
 msgstr "#%d IBJJF · %d PTS"
+
+msgid "%s / QUEST"
+msgstr "%s POR MISSÃO"
+
+msgid "PAYS %s / QUEST · %s LEFT"
+msgstr "PAGA %s POR MISSÃO · FALTAM %s"
+
+msgid "PAYS %s / QUEST · %d PODIUMS AT IBJJF OR ADCC EVENTS · %s"
+msgstr "PAGA %s POR MISSÃO · %d PÓDIOS EM EVENTOS DA IBJJF OU DO ADCC · %s"
+
+msgid "PAYS %s / QUEST · PODIUMS %d/%d · %s LEFT · CLOSED: %s"
+msgstr "PAGA %s POR MISSÃO · PÓDIOS %d/%d · FALTAM %s · FECHADO: %s"
+
+msgid "Quest done. We are stepping up the partnership: LVL %d, %s a quest."
+msgstr "Missão cumprida. Vamos subir a parceria: nível %d, %s por missão."
+
+msgid "We have been watching your results. A %d-month deal that pays by goal: we send one at a time, each one reached pays %s. Reach them and the deal grows, miss them and it ends."
+msgstr "Estamos acompanhando seus resultados. Um contrato de %d meses que paga por meta: mandamos uma por vez, e cada meta cumprida paga %s. Cumpra e o contrato cresce, falhe e ele acaba."
+
+msgid "An exclusive deal for %d months that pays by goal: %s for every %d podiums at IBJJF and ADCC events. While it runs you fight IBJJF and ADCC events only: the UFC BJJ is closed to you."
+msgstr "Um contrato de exclusividade de %d meses que paga por meta: %s a cada %d pódios em eventos da IBJJF e do ADCC. Enquanto durar, você luta só eventos da IBJJF e do ADCC: o UFC BJJ fica fechado para você."
+
+msgid "The goal was missed. Here is a new one: %d podiums in the next %d months."
+msgstr "A meta não foi cumprida. Aqui vai outra: %d pódios nos próximos %d meses."
+
+msgid "Quest done. Next goal: %d podiums in the next %d months."
+msgstr "Missão cumprida. Próxima meta: %d pódios nos próximos %d meses."

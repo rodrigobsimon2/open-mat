@@ -26,7 +26,10 @@ const UFC_OFFER: Dictionary = {"org": "UFC BJJ", "fights_left": 4, "show": 15000
 const CONTRACT_FOLLOWERS: int = 5000
 const CONTRACT_WINS: int = 8
 const ROSTER_FIGHT_NIGHT_WINS: int = 2
-const FLO_OFFER: Dictionary = {"org": "FLOGRAPPLING", "monthly": 1500, "win": 200, "podium": 600, "months_left": 12}
+## FloGrappling pays by quest, like the brands (operator 17/12/2026): FLO_GOAL podiums at
+## IBJJF or ADCC events in CareerSponsorship.QUEST_MONTHS pay "pay". Sizes are mine.
+const FLO_OFFER: Dictionary = {"org": "FLOGRAPPLING", "pay": 1500, "months_left": 12}
+const FLO_GOAL: int = 2
 const FLO_FOLLOWERS: int = 3000
 const FLO_WINS: int = 6
 ## A declined contract is offered again after this long.
@@ -195,8 +198,8 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 	if not CareerSponsorship.can_offer(state, entry):
 		return {}
 	var monthly: int = roundi(int(entry["monthly"]) * CareerImage.offer_factor(state, entry))
-	var terms: String = LocalText.message("We have been watching your results. %s a month for %d months, plus %s. We send one goal at a time: reach them and the deal grows, miss them and it ends.") % [
-		CareerStyle.money(monthly), CareerSponsorship.term_months(entry), CareerSponsorship.bonus_text(entry).to_lower().replace(" mc", " MC").replace(" · ", ", "),
+	var terms: String = LocalText.message("We have been watching your results. A %d-month deal that pays by goal: we send one at a time, each one reached pays %s. Reach them and the deal grows, miss them and it ends.") % [
+		CareerSponsorship.term_months(entry), CareerStyle.money(monthly),
 	]
 	for rival: String in CareerSponsorship.conflicts(state, entry):
 		terms += LocalText.message(" Signing with us ends your deal with %s.") % CareerCatalog.sponsor(rival)["name"]
@@ -310,8 +313,8 @@ static func contract_offers(state: CareerState, wins: int) -> Array[Dictionary]:
 static func contract_terms(offer: Dictionary) -> String:
 	## The message that carries an offer: what it pays and which events it closes.
 	if str(offer["org"]) == "FLOGRAPPLING":
-		return LocalText.message("An exclusive deal: %s a month, %s per win and %s per podium for %d months. While it runs you fight IBJJF and ADCC events only: the UFC BJJ is closed to you.") % [
-			CareerStyle.money(int(offer["monthly"])), CareerStyle.money(int(offer["win"])), CareerStyle.money(int(offer["podium"])), int(offer["months_left"]),
+		return LocalText.message("An exclusive deal for %d months that pays by goal: %s for every %d podiums at IBJJF and ADCC events. While it runs you fight IBJJF and ADCC events only: the UFC BJJ is closed to you.") % [
+			int(offer["months_left"]), CareerStyle.money(flo_pay(offer)), FLO_GOAL,
 		]
 	return LocalText.message("A roster spot: %d fights, %s to show and %s to win. While it runs you fight UFC BJJ events only: IBJJF and ADCC are closed to you.") % [
 		int(offer["fights_left"]), CareerStyle.money(int(offer["show"])), CareerStyle.money(int(offer["win"])),
@@ -339,6 +342,7 @@ static func _contract_invite(state: CareerState, offer: Dictionary) -> Dictionar
 static func sign_contract(state: CareerState, offer: Dictionary) -> void:
 	## The entries to events the contract closes are refunded.
 	state.active_contract = offer.duplicate()
+	flo_quest(state)
 	for id: String in state.registrations.keys():
 		var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
 		if event != null and not event.invite_only and not id in state.fought_events and event.org in blocked_orgs(state):
@@ -348,11 +352,47 @@ static func sign_contract(state: CareerState, offer: Dictionary) -> void:
 	CareerUfcInvite.restore_booking(state)
 
 
+static func flo_pay(deal: Dictionary) -> int:
+	## A contract signed before 17/12/2026 keeps its monthly figure as the quest fee.
+	return int(deal.get("pay", deal.get("monthly", FLO_OFFER["pay"])))
+
+
+static func flo_quest(state: CareerState) -> Dictionary:
+	## The FloGrappling contract's running quest ({} without that contract), written on
+	## first use so an older save gets one.
+	if str(state.active_contract.get("org", "")) != "FLOGRAPPLING":
+		return {}
+	if not state.active_contract.has("quest"):
+		state.active_contract["quest"] = {
+			"kind": "podiums", "target": FLO_GOAL, "progress": 0,
+			"deadline": state.stamp() + CareerSponsorship.QUEST_MONTHS * CareerSponsorship.WEEKS_PER_MONTH,
+		}
+	return state.active_contract["quest"]
+
+
+static func contract_bout(state: CareerState, event: CareerCalendar.CareerEvent, summary: CareerResults.Summary) -> void:
+	## A podium at an IBJJF or ADCC event moves the FloGrappling quest; done, it pays.
+	var quest: Dictionary = flo_quest(state)
+	if quest.is_empty() or summary.placement <= 0 or not event.org in CareerCatalog.FLO_ORGS:
+		return
+	quest["progress"] = int(quest["progress"]) + 1
+	if int(quest["progress"]) < int(quest["target"]):
+		return
+	summary.earnings["FLOGRAPPLING QUEST"] = flo_pay(state.active_contract)
+	state.active_contract.erase("quest")
+	flo_quest(state)
+	state.post(CareerCatalog.FLOGRAPPLING, LocalText.message("Quest done. Next goal: %d podiums in the next %d months.") % [FLO_GOAL, CareerSponsorship.QUEST_MONTHS], 0)
+
+
 static func contract_month_passed(state: CareerState) -> void:
 	## A contract counted in months (FloGrappling) ends when they run out.
 	if not state.active_contract.has("months_left"):
 		return
 	state.active_contract["months_left"] = int(state.active_contract["months_left"]) - 1
+	if int(state.active_contract["months_left"]) > 0 and state.stamp() + 1 >= int(flo_quest(state)["deadline"]):
+		state.active_contract.erase("quest")
+		flo_quest(state)
+		state.post(CareerCatalog.FLOGRAPPLING, LocalText.message("The goal was missed. Here is a new one: %d podiums in the next %d months.") % [FLO_GOAL, CareerSponsorship.QUEST_MONTHS], 0)
 	if int(state.active_contract["months_left"]) > 0:
 		return
 	var org: String = str(state.active_contract["org"])

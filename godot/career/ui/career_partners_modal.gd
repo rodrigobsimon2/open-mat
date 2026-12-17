@@ -238,15 +238,15 @@ static func kind_text(id: String) -> String:
 
 
 static func pay_text(state: CareerState, id: String) -> String:
-	## "990 MC / MONTH" (the signed rate once signed); the UFC BJJ pays by fight.
+	## "990 MC / QUEST" (the signed rate once signed); the UFC BJJ pays by fight.
 	if id == "UFC BJJ":
 		return LocalText.message("%s TO SHOW") % CareerStyle.money(int(CareerMedia.UFC_OFFER["show"]))
-	var monthly: int = int(CareerMedia.FLO_OFFER["monthly"])
+	var monthly: int = CareerMedia.flo_pay(state.active_contract if id == str(state.active_contract.get("org", "")) else {})
 	if not id in CONTRACTS:
 		var entry: Dictionary = CareerCatalog.sponsor(id)
 		var signed: Dictionary = state.sponsors.get(id, {})
-		monthly = roundi(int(signed.get("monthly", entry["monthly"])) * CareerImage.pay_factor(signed))
-	return LocalText.message("%s / MONTH") % CareerStyle.money(monthly)
+		monthly = CareerSponsorship.quest_pay(entry, signed)
+	return LocalText.message("%s / QUEST") % CareerStyle.money(monthly)
 
 
 static func asks_of(state: CareerState, id: String) -> Array[Dictionary]:
@@ -309,7 +309,7 @@ func _signed_detail(state: CareerState, id: String) -> void:
 	else:
 		_detail.add_child(CareerFifa.title(CareerSponsorship.quest_text(state, signed), 24, UiTokens.INK))
 		_detail.add_child(CareerFifa.bar(Vector2(DETAIL_WIDTH - 60.0, 8.0), clampf(float(quest["progress"]) / maxf(float(quest["target"]), 1.0), 0.0, 1.0), UiTokens.ACCENT, UiTokens.ACCENT_MUTED))
-		_detail.add_child(_prose(LocalText.message("Met: %s and one step of trust. Missed: one step of trust lost.") % CareerStyle.money(int(signed.get("monthly", entry["monthly"])) / 2)))
+		_detail.add_child(_prose(LocalText.message("Met: %s and one step of trust. Missed: one step of trust lost.") % CareerStyle.money(CareerSponsorship.quest_pay(entry, signed))))
 	_detail.add_child(_cap("TRUST"))
 	var mood: int = CareerImage.mood(signed)
 	_detail.add_child(steps(TRUST, mood + CareerImage.MOOD_MAX))
@@ -372,10 +372,10 @@ func _contract_detail(state: CareerState, org: String) -> void:
 
 
 static func contract_pay(org: String) -> String:
-	## "PAYS 1,500 MC / MONTH · 200 MC / WIN · 600 MC / PODIUM · 12 MONTHS"
+	## "PAYS 1,500 MC / QUEST · 2 PODIUMS AT IBJJF OR ADCC EVENTS · 12 MONTHS"
 	if org == "FLOGRAPPLING":
 		var flo: Dictionary = CareerMedia.FLO_OFFER
-		return LocalText.message("PAYS %s / MONTH · %s / WIN · %s / PODIUM · %s") % [CareerStyle.money(int(flo["monthly"])), CareerStyle.money(int(flo["win"])), CareerStyle.money(int(flo["podium"])), LocalText.months(int(flo["months_left"]))]
+		return LocalText.message("PAYS %s / QUEST · %d PODIUMS AT IBJJF OR ADCC EVENTS · %s") % [CareerStyle.money(CareerMedia.flo_pay(flo)), CareerMedia.FLO_GOAL, LocalText.months(int(flo["months_left"]))]
 	var ufc: Dictionary = CareerMedia.UFC_OFFER
 	return LocalText.message("%d FIGHTS · %s TO SHOW · %s TO WIN") % [int(ufc["fights_left"]), CareerStyle.money(int(ufc["show"])), CareerStyle.money(int(ufc["win"]))]
 
@@ -449,9 +449,10 @@ static func exclusivity_text(state: CareerState) -> String:
 	if deal.is_empty():
 		return LocalText.message("Every event is open to you. FloGrappling and the UFC BJJ write when your record earns it.")
 	var closed: String = ", ".join(CareerMedia.blocked_orgs(state))
-	if deal.has("monthly"):
-		return LocalText.message("PAYS %s / MONTH · %s / WIN · %s / PODIUM · %s LEFT · CLOSED: %s") % [
-			CareerStyle.money(int(deal["monthly"])), CareerStyle.money(int(deal["win"])), CareerStyle.money(int(deal["podium"])),
+	var quest: Dictionary = CareerMedia.flo_quest(state)
+	if not quest.is_empty():
+		return LocalText.message("PAYS %s / QUEST · PODIUMS %d/%d · %s LEFT · CLOSED: %s") % [
+			CareerStyle.money(CareerMedia.flo_pay(deal)), int(quest["progress"]), int(quest["target"]),
 			LocalText.months(int(deal["months_left"])), closed,
 		]
 	return LocalText.message("%d FIGHTS LEFT · %s TO SHOW · %s TO WIN · CLOSED: %s") % [
@@ -469,10 +470,11 @@ static func brands_of(category: String) -> PackedStringArray:
 
 
 static func deal_terms(entry: Dictionary, signed: Dictionary) -> String:
-	## "PAYS $700 / MONTH · $150 / WIN · $400 / PODIUM · 9 MONTHS LEFT"
-	var monthly: String = CareerStyle.money(roundi(int(signed.get("monthly", entry["monthly"])) * CareerImage.pay_factor(signed)))
+	## "PAYS 700 MC / QUEST · 9 MONTHS LEFT" (plus the followers a global brand gives)
 	var months: int = int(signed.get("months_left", CareerSponsorship.term_months(entry)))
-	return LocalText.message("PAYS %s / MONTH · %s · %s LEFT") % [monthly, CareerSponsorship.bonus_text(entry), LocalText.months(months)]
+	var extra: String = CareerSponsorship.bonus_text(entry)
+	var terms: String = LocalText.message("PAYS %s / QUEST · %s LEFT") % [CareerStyle.money(CareerSponsorship.quest_pay(entry, signed)), LocalText.months(months)]
+	return terms if extra.is_empty() else "%s · %s" % [terms, extra]
 
 
 static func standing_text(signed: Dictionary) -> String:
