@@ -177,9 +177,6 @@ static func played(state: CareerState, slot: int) -> bool:
 
 
 static func playable(block: String) -> bool:
-	## The sessions the athlete can play now: strength with its exercises chosen, a
-	## technical drill with its drill chosen, and sparring.
-	var activity: String = block.get_slice(CHOICE_MARK, 0)
-	if activity == "weights":
-		return chosen(block).size() == SESSION_EXERCISES
-	return activity == "sparring" or (activity == "drill" and chosen(block).size() == 1)
+	## The sessions the athlete can play: strength, the technical drill and sparring. What
+	## a session trains is chosen there (operator 17/12/2026: "deixe eu escolher no gym").
+	return block.get_slice(CHOICE_MARK, 0) in ["weights", "drill", "sparring"]

@@ -124,7 +124,7 @@ func _awards(rect: Rect2) -> void:
 	CareerFifa.place(self, tile, rect.position)
 	CareerFifa.place(tile, CareerFifa.title("SEASON AWARDS", 20, UiTokens.MUTED, 600), Vector2(24.0, 18.0))
 	var spot: Vector2i = standing(hub.session)
-	CareerFifa.place(tile, CareerFifa.title("#%d IBJJF · %d PTS" % [spot.x, spot.y], 46, UiTokens.INK), Vector2(24.0, 44.0))
+	CareerFifa.place(tile, CareerFifa.title(LocalText.message("#%d IBJJF · %d PTS") % [spot.x, spot.y], 46, UiTokens.INK), Vector2(24.0, 44.0))
 	var lines: VBoxContainer = CareerFifa.column(6)
 	for text: String in award_lines(hub.session):
 		lines.add_child(CareerFifa.body(text, 20, UiTokens.INK, 500))

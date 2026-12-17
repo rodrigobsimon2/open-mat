@@ -33,8 +33,15 @@ const TITLE_AT: Vector2 = Vector2(80.0, 200.0)
 var arena: GrapplingArena
 var session: CareerSession
 var slot: int = 0
-## "" for sparring, else the drill of DRILL_STAGE.
+## "sparring" or "drill": the activity of the block.
+var activity: String = "sparring"
+## The drill of DRILL_STAGE, chosen here ("" before the choice, and in sparring).
 var drill: String = ""
+## The list of drills, while he chooses (operator 17/12/2026: "deixe eu escolher no gym
+## ... qual especifico fazer"). The roll stands still behind it.
+var menu: VBoxContainer = null
+var options: Dictionary[String, Button] = {}
+var _frames: int = 0
 var reps: int = 0
 var left_sec: float = DRILL_SEC
 var over: bool = false
@@ -68,8 +75,8 @@ static func start(hub: CareerHub, block: int) -> DojoSession:
 	dojo.arena = room
 	dojo.session = career
 	dojo.slot = block
-	var chosen: PackedStringArray = CareerTraining.chosen(career.state.slots[block])
-	dojo.drill = chosen[0] if not chosen.is_empty() else ""
+	dojo.activity = str(career.state.slots[block]).get_slice(CareerTraining.CHOICE_MARK, 0)
+	dojo.process_mode = Node.PROCESS_MODE_ALWAYS  # the list works with the roll standing still
 	var tree: SceneTree = hub.get_tree()
 	tree.root.add_child(room)
 	tree.current_scene = room
@@ -90,11 +97,40 @@ func _ready() -> void:
 	prompt.size = Vector2(600.0, 40.0)
 	prompt.visible = false
 	add_child(prompt)
-	if drill.is_empty():
+	if activity == "sparring":
 		title.text = LocalText.label("Sparring")
 	else:
-		title.text = "%s · %s" % [LocalText.label("Technical drill"), LocalText.label(str(CareerTraining.DRILLS[drill][0]))]
-		_stage()
+		_ask()
+
+
+func _ask() -> void:
+	## The six drills, the one the plan named under the cursor.
+	title.text = LocalText.label("CHOOSE THE DRILL")
+	menu = VBoxContainer.new()
+	menu.position = TITLE_AT + Vector2(0.0, 60.0)
+	menu.add_theme_constant_override("separation", 8)
+	add_child(menu)
+	for id: String in CareerTraining.DRILLS:
+		var names: PackedStringArray = []
+		for key: String in CareerTraining.DRILLS[id][1]:
+			names.append(CareerTraining.rating_name(key))
+		var button: Button = CareerFifa.option(LocalText.label(str(CareerTraining.DRILLS[id][0])) + "\n" + ", ".join(names), CareerFifa.CYAN, 620.0)
+		button.custom_minimum_size.y = 84.0
+		button.pressed.connect(choose.bind(id))
+		menu.add_child(button)
+		options[id] = button
+	var planned: PackedStringArray = CareerTraining.chosen(session.state.slots[slot])
+	(options.get(planned[0] if not planned.is_empty() else "", options.values()[0]) as Button).grab_focus.call_deferred()
+
+
+func choose(id: String) -> void:
+	## ✕ on a drill: its position is set and the clock starts.
+	drill = id
+	menu.queue_free()
+	menu = null
+	arena.process_mode = Node.PROCESS_MODE_INHERIT
+	title.text = "%s · %s" % [LocalText.label("Technical Drill"), LocalText.label(str(CareerTraining.DRILLS[drill][0]))]
+	_stage()
 
 
 func _stage() -> void:
@@ -118,7 +154,12 @@ func moves_done() -> int:
 func _physics_process(delta: float) -> void:
 	if over:
 		return
-	if drill.is_empty():
+	if menu != null:
+		_frames += 1
+		if _frames == 4:  # posed once, the two wait for the choice
+			arena.process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	if activity == "sparring":
 		over = arena.bout != null and arena.bout.phase == BoutDirector.Phase.OVER
 	else:
 		_run_drill(delta)
@@ -143,7 +184,7 @@ func _run_drill(delta: float) -> void:
 
 
 func _refresh() -> void:
-	if drill.is_empty():
+	if activity == "sparring":
 		counter.text = ""
 		return
 	counter.text = "%s   %s" % [
@@ -154,7 +195,7 @@ func _refresh() -> void:
 
 func grade() -> float:
 	## 0..1: the drill by its repetitions, the roll by how it ended.
-	if not drill.is_empty():
+	if activity != "sparring":
 		return clampf(float(reps) / DRILL_REPS, 0.0, 1.0)
 	if not over:
 		return 0.0
@@ -175,6 +216,8 @@ func finish() -> CareerHub:
 	if _done:
 		return null
 	_done = true
+	if not drill.is_empty():
+		session.state.slots[slot] = CareerTraining.block_id("drill", [drill])
 	CareerTraining.grade_block(session.state, slot, grade())
 	session.save()
 	var hub: CareerHub = CareerHub.create(session)

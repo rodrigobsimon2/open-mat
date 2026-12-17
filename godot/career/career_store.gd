@@ -3,14 +3,14 @@ extends RefCounted
 ## Career STORE (operator 02/12/2026: "remova da seleção do CAF, elas ficam
 ## disponíveis pra compra com dinheiro $ na loja do modo carreira"): every
 ## rash guard and shorts kit (CafRashKits, CafTrunksKits manifests, fields
-## "brand" = a CareerCatalog sponsor id and "price" in $) is sold here and only
+## "brand" = a CareerCatalog sponsor id and "price" in Mat Coins) is sold here and only
 ## owned kits can be worn. A signed deal with the brand discounts its gear by
 ## the deal level (CareerSponsorship.level): LVL 1 -25%, LVL 2 -50%, LVL 3
 ## free. Bought gear stays owned when the deal ends.
 ## Items: {"key": "rashguard/<id>", "garment": "rashguard"|"trunks", "id",
 ## "name", "brand", "price", "type", "short", "thumb"}.
 ## Example:
-##   CareerStore.price(state, CareerStore.item("rashguard/kingz_slide"))  # -> 140, or 70 at LVL 2
+##   CareerStore.price(state, CareerStore.item("rashguard/kingz_slide"))  # -> 1400, or 700 at LVL 2
 ##   CareerStore.buy(state, item); CareerStore.wear(profile, item)
 
 const DISCOUNTS: Dictionary = {1: 0.25, 2: 0.5, 3: 1.0}
@@ -149,5 +149,5 @@ static func price_text(state: CareerState, entry: Dictionary) -> String:
 	if level == 0:
 		return CareerStyle.money(now)
 	if now == 0:
-		return "FREE · SPONSOR LVL %d" % level
+		return LocalText.message("FREE · SPONSOR LVL %d") % level
 	return "%s · -%d%% LVL %d" % [CareerStyle.money(now), roundi(discount(state, entry) * 100.0), level]

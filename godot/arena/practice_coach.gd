@@ -167,16 +167,16 @@ func range_status(slot: String) -> void:
 	## Live reading of the range meter for the standing attack `slot`.
 	var route: Dictionary = arena.routes_for("NEUTRAL").get(slot, {})
 	var measure: StandingRange.Quality = StandingRange.quality(slot, route, arena.stand_dist_m)
-	var advice: String = "Go now!"
+	var advice: String = LocalText.message("Go now!")
 	match measure:
 		StandingRange.Quality.TOO_FAR:
-			advice = "Step closer"
+			advice = LocalText.message("Step closer")
 		StandingRange.Quality.TOO_CLOSE:
-			advice = "Too close: step back"
+			advice = LocalText.message("Too close: step back")
 		StandingRange.Quality.EDGE:
-			advice = "In reach, not ideal yet"
+			advice = LocalText.message("In reach, not ideal yet")
 	_set_status(
-		"Distance %.1f m   %s" % [arena.stand_dist_m, advice],
+		LocalText.message("Distance %.1f m   %s") % [arena.stand_dist_m, advice],
 		DONE if measure == StandingRange.Quality.GOOD else WARN
 	)
 

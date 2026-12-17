@@ -9,8 +9,9 @@ extends RefCounted
 const SIZE: Vector3 = Vector3(0.46, 0.86, 0.5)
 const SEAT_Y: float = 0.4
 const SEAT_SIZE: Vector3 = Vector3(0.36, 0.06, 0.34)
-## Turn that puts the model's front on +Z.
-const MODEL_HEADING: float = 0.0
+## Turn that puts the model's front on +Z: the Tripo chair faces +X (measured by where
+## its backrest is; with 0.0 every chair sat sideways, operator 17/12/2026).
+const MODEL_HEADING: float = -PI / 2.0
 
 
 static func build(root: Node3D, label: String, spots: Array[Transform3D], front: Vector2) -> void:

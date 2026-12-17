@@ -9,7 +9,7 @@ extends SceneTree
 
 const CAMP: PackedStringArray = ["drill", "sparring", "rest", "weights", "rest"]
 const WEEKS_PER_SEASON: int = 48
-const KIT_PRICE: int = 150
+const KIT_PRICE: int = 1500
 
 var events_per_month: int = 2
 

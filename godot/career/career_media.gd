@@ -152,12 +152,12 @@ static func _podcast(state: CareerState, outlet: String, humble_followers: int, 
 	var name: String = str(CareerCatalog.OUTLETS[outlet]["name"])
 	return {
 		"id": "pod_%s" % outlet, "kind": "podcast", "outlet": outlet, "weeks_left": 2,
-		"title": "%s · Episode Invite" % name,
-		"desc": "A 45-minute episode about your game and your next event.",
+		"title": LocalText.message("%s · Episode Invite") % name,
+		"desc": LocalText.message("A 45-minute episode about your game and your next event."),
 		"a_label": "HUMBLE (+FOLLOWERS)", "a_followers": humble_followers,
-		"a_post": "Respectful words on %s: coaches, partners and sponsors thanked." % name,
+		"a_post": LocalText.message("Respectful words on %s: coaches, partners and sponsors thanked.") % name,
 		"b_label": "TRASH TALK (+2X FOLLOWERS)", "b_followers": trash_followers,
-		"b_post": "Fireworks on %s: %s calls out the division's top 5!" % [name, state.athlete_label()],
+		"b_post": LocalText.message("Fireworks on %s: %s calls out the division's top 5!") % [name, state.athlete_label()],
 	}
 
 
@@ -196,7 +196,7 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 		return {}
 	var monthly: int = roundi(int(entry["monthly"]) * CareerImage.offer_factor(state, entry))
 	var terms: String = LocalText.message("We have been watching your results. %s a month for %d months, plus %s. We send one goal at a time: reach them and the deal grows, miss them and it ends.") % [
-		CareerStyle.money(monthly), CareerSponsorship.term_months(entry), CareerSponsorship.bonus_text(entry).to_lower(),
+		CareerStyle.money(monthly), CareerSponsorship.term_months(entry), CareerSponsorship.bonus_text(entry).to_lower().replace(" mc", " MC").replace(" · ", ", "),
 	]
 	for rival: String in CareerSponsorship.conflicts(state, entry):
 		terms += LocalText.message(" Signing with us ends your deal with %s.") % CareerCatalog.sponsor(rival)["name"]
@@ -266,13 +266,13 @@ static func _accept(state: CareerState, invite: Dictionary) -> bool:
 			if not CareerSponsorship.can_offer(state, entry):
 				return false
 			for ended: String in CareerSponsorship.sign(state, entry, int(invite["monthly"]), int(invite.get("level", 1))):
-				state.post(CareerCatalog.GENERAL_NEWS, "%s ends with %s: %s signs a rival brand." % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
+				state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s ends with %s: %s signs a rival brand.") % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
 		CareerUfcInvite.KIND:
 			CareerUfcInvite.accept(state, invite)
 		"contract":
 			sign_contract(state, invite["offer"])
 		"instructional":
-			state.instructionals_owned.append({"title": "No-Gi System Vol. %d" % (state.instructionals_owned.size() + 1), "monthly": royalty(state)})
+			state.instructionals_owned.append({"title": LocalText.message("No-Gi System Vol. %d") % (state.instructionals_owned.size() + 1), "monthly": royalty(state)})
 		"cover":
 			state.covers.append(cover_data(state, str(invite["outlet"]), str(invite.get("event", ""))))
 	return true

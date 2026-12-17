@@ -20,6 +20,7 @@ func _run() -> void:
 	_test_balance()
 	_test_block_worth()
 	await _test_session()
+	await _test_entry()
 	_test_rooms()
 	await _test_dojo("sparring")
 	await _test_dojo("drill:guard")
@@ -64,7 +65,7 @@ func _test_balance() -> void:
 func _test_block_worth() -> void:
 	var state: CareerState = CareerState.new_career()
 	var profile: CafProfile = CafProfile.new()
-	_expect(CareerTraining.playable(BLOCK) and not CareerTraining.playable("weights") and CareerTraining.playable("drill:guard") and CareerTraining.playable("sparring") and not CareerTraining.playable("drill") and not CareerTraining.playable("rest"), "a strength block with its three exercises can be played")
+	_expect(CareerTraining.playable(BLOCK) and CareerTraining.playable("weights") and CareerTraining.playable("drill") and CareerTraining.playable("sparring") and not CareerTraining.playable("rest"), "strength, the drill and sparring can be played, chosen or not")
 	_expect(CareerWeek.assign(state, 0, BLOCK) and is_equal_approx(CareerTraining.block_worth(state, 0), 1.0) and not CareerTraining.played(state, 0), "a block nobody played is worth what the simulation gives")
 	_expect(is_equal_approx(CareerTraining.grade_block(state, 0, 1.0), 1.0 + CareerTraining.PLAYED_BONUS) and CareerTraining.played(state, 0), "a perfect session is worth the whole bonus")
 	CareerWeek.assign(state, 0, "rest")
@@ -90,7 +91,7 @@ func _test_session() -> void:
 	_expect(picker.options.has(CareerActivityModal.PLAY), "a playable block offers TRAIN NOW")
 	picker.options[CareerActivityModal.PLAY].pressed.emit()
 	var gym: GymSession = current_scene as GymSession
-	_expect(gym != null and Array(gym.exercises) == ["squat", "swing", "plank"], "✕ on it opens the gym with the block's exercises")
+	_expect(gym != null and gym.exercises.is_empty(), "✕ on it opens the gym, the exercises to be chosen there")
 	if gym == null:
 		return
 	await process_frame
@@ -99,7 +100,7 @@ func _test_session() -> void:
 		_expect(gym.room.way.contains(GymRoom.station(id)), "the place of %s is free floor" % id)
 	_expect(gym.room.way.contains(GymRoom.START) and gym.near_exercise().is_empty() and gym.phase == "walk", "he starts on free floor, away from the exercises")
 	gym._stroll.stand_on(GymRoom.station("snatch"))
-	_expect(gym.near_exercise().is_empty(), "an exercise outside the session has no prompt")
+	_expect(gym.near_exercise() == "snatch", "an exercise the plan did not name can be done too")
 	gym._stroll.stand_on(GymRoom.station("squat"))
 	gym._physics_process(0.016)
 	_expect(gym.near_exercise() == "squat" and gym._stroll.prompt_text.contains("BACK SQUAT"), "at the rack the prompt names the squat")
@@ -131,6 +132,7 @@ func _test_session() -> void:
 	gym.finish()  # ○ while walking
 	_expect(current_scene is CareerHub and (current_scene as CareerHub).active_tab == 1, "the session over, he is back in the camp")
 	_expect(is_equal_approx(CareerTraining.block_worth(session.state, 1), 1.0 + CareerTraining.PLAYED_BONUS * expected), "and the block keeps what the session was worth")
+	_expect(session.state.slots[1] == "weights:squat+plank", "the block trains what he did in the gym (%s)" % session.state.slots[1])
 	current_scene.queue_free()
 	await process_frame
 
@@ -174,12 +176,20 @@ func _test_dojo(block: String) -> void:
 	_expect(arena != null and arena.get_node_or_null("DojoRoom") != null and arena.get_node_or_null("Referee") == null and arena.get_node_or_null("Crowd") == null, "%s: the roll is in the academy, with nobody officiating" % block)
 	_expect(arena.event_rules().venue == BoutRules.VENUE_ACADEMY and arena.bout != null and arena.ceremony == null, "%s: the academy's rules run the bout" % block)
 	if block == "sparring":
-		_expect(dojo.drill.is_empty() and arena.state_machine.current_state == "NEUTRAL" and not dojo.over, "sparring starts on the feet")
+		_expect(dojo.menu == null and dojo.drill.is_empty() and arena.state_machine.current_state == "NEUTRAL" and not dojo.over, "sparring starts on the feet")
 		arena.bout._finish(1, "points")  # the clock ran out with the partner ahead
 		for frame: int in 3:
 			await physics_frame
 		_expect(dojo.over and dojo.prompt.visible and is_equal_approx(dojo.grade(), DojoSession.ROLL_ON_POINTS), "lost on points, the roll is worth half (%s)" % str(arena.bout.result))
 	else:
+		_expect(dojo.menu != null and dojo.options.size() == CareerTraining.DRILLS.size() and dojo.options["guard"].has_focus(), "the drill is chosen in the academy, the planned one under the cursor")
+		for frame: int in 5:
+			await physics_frame
+		_expect(arena.process_mode == Node.PROCESS_MODE_DISABLED and not dojo.over, "the two wait for the choice")
+		dojo.options["pass"].pressed.emit()
+		_expect(dojo.drill == "pass" and arena.state_machine.current_state == "GROUND_OPENGUARD" and arena.blue_track == "A" and arena.process_mode == Node.PROCESS_MODE_INHERIT, "another drill can be taken: passing starts on top")
+		dojo.drill = "guard"
+		dojo._stage()
 		_expect(dojo.drill == "guard" and arena.state_machine.current_state == "GROUND_OPENGUARD" and arena.blue_track == "B", "the guard drill starts underneath in the open guard")
 		arena.bout_stats.completed(0, "sweep", "GROUND_OPENGUARD")
 		dojo._physics_process(0.016)
@@ -198,4 +208,32 @@ func _test_dojo(block: String) -> void:
 	_expect(session.profile.wins + session.profile.losses == wins and session.state.bouts.is_empty() if "bouts" in session.state else true, "%s: nothing goes to the record" % block)
 	await process_frame
 	back.queue_free()
+	await process_frame
+
+
+func _test_entry() -> void:
+	## Operator 17/12/2026: "está simulando direto eu não encontro nada para acessar gym".
+	var session: CareerSession = CareerSession.start_new(CafProfile.new())
+	session.save_path = SAVE
+	session.profile_path = FIGHTER
+	var hub: CareerHub = CareerHub.create(session)
+	root.add_child(hub)
+	current_scene = hub
+	await process_frame
+	hub.switch_tab(1)
+	(hub.tabs[1] as CareerTrainingTab).slot_buttons[0].pressed.emit()
+	var picker: CareerActivityModal = hub.modals[0] as CareerActivityModal
+	picker.options["sparring"].pressed.emit()
+	_expect(picker.options.keys() == [CareerActivityModal.PLAY, CareerActivityModal.SIMULATE] and picker.options[CareerActivityModal.PLAY].has_focus(), "sparring asks: play it or simulate it, the academy first")
+	picker.options[CareerActivityModal.SIMULATE].pressed.emit()
+	_expect(session.state.slots[0] == "sparring" and hub.modals.is_empty() and current_scene == hub, "simulating plans the block and stays in the camp")
+	(hub.tabs[1] as CareerTrainingTab).slot_buttons[1].pressed.emit()
+	picker = hub.modals[0] as CareerActivityModal
+	picker.options["weights"].pressed.emit()
+	_expect(picker.options.keys()[0] == CareerActivityModal.PLAY and picker.options.has("squat"), "strength offers the gym before the list of exercises")
+	picker.options[CareerActivityModal.PLAY].pressed.emit()
+	_expect(current_scene is GymSession and session.state.slots[1] == "weights", "✕ on it plans the block and opens the gym")
+	(current_scene as GymSession).finish()
+	_expect(current_scene is CareerHub and session.state.slots[1] == "weights" and CareerTraining.played(session.state, 1), "leaving with nothing done keeps the plain block")
+	current_scene.queue_free()
 	await process_frame

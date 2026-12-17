@@ -559,7 +559,7 @@ func _test_hub_screens() -> void:
 	var picker: CareerActivityModal = hub.modals[0] as CareerActivityModal
 	_expect(session.state.slots[0].is_empty() and not picker.options.has("seminar") and picker.options.size() == CareerCatalog.ACTIONS.size() + 1, "opening shows training and recovery only")
 	picker.options["drill"].pressed.emit()
-	_expect(session.state.slots[0].is_empty() and picker.choosing == "drill" and picker.options.size() == 6, "a technical session asks for its drill (operator 16/12/2026)")
+	_expect(session.state.slots[0].is_empty() and picker.choosing == "drill" and picker.options.size() == 7 and picker.options.has(CareerActivityModal.PLAY), "a technical session offers the academy, then its six drills (operator 16 and 17/12/2026)")
 	picker.options["guard"].pressed.emit()
 	_expect(session.state.slots[0] == "drill:guard" and hub.modals.is_empty(), "the drill chosen, the block is planned")
 	training.slot_buttons[1].pressed.emit()
@@ -888,8 +888,8 @@ func _test_store() -> void:
 	state.sponsors.erase("kingz")
 	state.cash = 100
 	_expect(not CareerStore.buy(state, slide) and state.gear_owned.is_empty(), "short of cash: no sale")
-	state.cash = 600
-	_expect(CareerStore.buy(state, slide) and state.cash == 600 - int(slide["price"]) and CareerStore.owns(state, slide), "buying pays the price")
+	state.cash = 6000
+	_expect(CareerStore.buy(state, slide) and state.cash == 6000 - int(slide["price"]) and CareerStore.owns(state, slide), "buying pays the price")
 	_expect(state.feed.all(func(post: Dictionary) -> bool: return str(post["outlet"]) == "kingz"), "a purchase stays out of the news")
 	_expect(not CareerStore.buy(state, slide), "an owned item is not sold twice")
 	CareerStore.wear(session.profile, slide)
@@ -923,6 +923,7 @@ func _test_store() -> void:
 func _test_store_screen() -> void:
 	## STORE tab: header on the shop photo, BRAND / TYPE filters, cards, buy card.
 	var session: CareerSession = _session()
+	session.state.cash = 6000  # a kit costs more than a new career holds (operator 17/12/2026)
 	var hub: CareerHub = _hub(session)
 	await process_frame
 	var index: int = CareerHeader.TABS.find("STORE")
@@ -953,7 +954,7 @@ func _test_store_screen() -> void:
 	(hub.modals[0] as CareerStoreModal)._buy(true)
 	await process_frame
 	_expect(CareerStore.owns(session.state, first) and CareerStore.worn(session.profile, first), "BUY & WEAR: owned and worn")
-	_expect(hub.header.cash_label.text == CareerStyle.money(CareerState.START_CASH - int(first["price"])), "the header shows the cash left")
+	_expect(hub.header.cash_label.text == CareerStyle.money(6000 - int(first["price"])), "the header shows the cash left")
 	store = hub.tabs[index] as CareerStoreTab
 	store.cards[0].pressed.emit()
 	_expect(hub.modals.is_empty() and not CareerStore.worn(session.profile, first), "✕ on an owned card takes it off")

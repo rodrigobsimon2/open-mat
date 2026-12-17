@@ -5752,3 +5752,66 @@ msgstr "NV 2"
 
 msgid "LVL 3"
 msgstr "NV 3"
+
+msgid "Go to the gym"
+msgstr "Ir para a academia de força"
+
+msgid "Go to the academy"
+msgstr "Ir para a academia"
+
+msgid "Play this session and choose there: up to +%d%% training"
+msgstr "Jogue a sessão e escolha lá: até +%d%% de treino"
+
+msgid "PLAY IT OR SIMULATE IT"
+msgstr "JOGAR OU SIMULAR"
+
+msgid "Simulate"
+msgstr "Simular"
+
+msgid "The week runs this block for you"
+msgstr "A semana roda este bloco por você"
+
+msgid "Respectful words on %s: coaches, partners and sponsors thanked."
+msgstr "Palavras de respeito no %s: agradecimento a professores, parceiros e patrocinadores."
+
+msgid "Fireworks on %s: %s calls out the division's top 5!"
+msgstr "Fogo no %s: %s desafia o top 5 da categoria!"
+
+msgid "REP %d / %d"
+msgstr "REP %d / %d"
+
+msgid "%d S"
+msgstr "%d S"
+
+msgid "Sparring"
+msgstr "Sparring"
+
+msgid "BYE"
+msgstr "BYE"
+
+msgid "EQUIPPED"
+msgstr "EQUIPADA"
+
+msgid "FREE · SPONSOR LVL %d"
+msgstr "GRÁTIS · PATROCÍNIO NV %d"
+
+msgid "Go now!"
+msgstr "Vai agora!"
+
+msgid "Step closer"
+msgstr "Chegue mais perto"
+
+msgid "Too close: step back"
+msgstr "Perto demais: recue"
+
+msgid "In reach, not ideal yet"
+msgstr "Ao alcance, ainda não ideal"
+
+msgid "Distance %.1f m   %s"
+msgstr "Distância %.1f m   %s"
+
+msgid "#%d IBJJF, %d pts"
+msgstr "#%d IBJJF, %d pts"
+
+msgid "#%d IBJJF · %d PTS"
+msgstr "#%d IBJJF · %d PTS"

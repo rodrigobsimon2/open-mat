@@ -7,7 +7,11 @@ const WEEK_RULES: String = "Two training blocks in a row cost +%d fatigue. Every
 
 ## The option that plays the planned session instead of leaving it to the simulation.
 const PLAY: String = "play"
-const PLAY_OFFER: String = "Play this session in the gym: up to +%d%% training"
+const PLAY_OFFER: String = "Play this session and choose there: up to +%d%% training"
+## The second step of an activity that can be played: where its PLAY option goes, and
+## the option that leaves a session with nothing to choose (sparring) to the simulation.
+const PLAY_PLACE: Dictionary = {"weights": "Go to the gym", "drill": "Go to the academy", "sparring": "Go to the academy"}
+const SIMULATE: String = "simulate"
 const PLAY_DETAIL: String = "Played: this block is worth %d%%. Play it again"
 
 var slot: int
@@ -86,18 +90,32 @@ func focus_default() -> void:
 
 func _select(id: String) -> void:
 	if id == PLAY:
-		var career_hub: CareerHub = hub
-		close()
-		if str(career_hub.session.state.slots[slot]).begins_with("weights"):
-			GymSession.start(career_hub, slot)
-		else:
-			DojoSession.start(career_hub, slot)
+		_play()
+	elif id == SIMULATE:
+		_assign(choosing)
 	elif not choosing.is_empty():
 		_pick(id)
-	elif CareerTraining.picks(id) > 0:
+	elif PLAY_PLACE.has(id):
 		_ask(id)
 	else:
 		_assign(id)
+
+
+func _play() -> void:
+	## Operator 17/12/2026 ("está simulando direto eu não encontro nada para acessar gym
+	## de fato"): the session is played now. Chosen in the second step, the block is
+	## planned first, and what it trains is chosen there, in the gym.
+	var session: CareerSession = hub.session
+	if not choosing.is_empty() and not str(session.state.slots[slot]).begins_with(choosing):
+		if not CareerWeek.assign(session.state, slot, choosing):
+			return
+		session.save()
+	var career_hub: CareerHub = hub
+	close()
+	if str(session.state.slots[slot]).begins_with("weights"):
+		GymSession.start(career_hub, slot)
+	else:
+		DojoSession.start(career_hub, slot)
 
 
 func _assign(block: String) -> void:
@@ -118,15 +136,20 @@ func _ask(activity: String) -> void:
 		child.queue_free()
 	options.clear()
 	var count: int = CareerTraining.picks(activity)
-	body.add_child(CareerFifa.title(LocalText.message("CHOOSE THE DRILL") if count == 1 else LocalText.message("CHOOSE %d EXERCISES") % count, 24, UiTokens.INK))
+	var heading: String = LocalText.message("PLAY IT OR SIMULATE IT") if count == 0 else LocalText.message("CHOOSE THE DRILL") if count == 1 else LocalText.message("CHOOSE %d EXERCISES") % count
+	body.add_child(CareerFifa.title(heading, 24, UiTokens.INK))
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	body.add_child(grid)
+	if not CareerWeek.camp_done(hub.session.state):
+		_add_option(grid, PLAY, PLAY_PLACE[activity], LocalText.message(PLAY_OFFER) % roundi(CareerTraining.PLAYED_BONUS * 100.0), true)
+	if count == 0:
+		_add_option(grid, SIMULATE, "Simulate", "The week runs this block for you", true)
 	var table: Dictionary = CareerTraining.options(activity)
 	for id: String in table:
 		_add_option(grid, id, _choice_title(id), _trains(CareerTraining.targets(CareerTraining.block_id(activity, [id]))), true)
 	body.add_child(CareerFifa.pad_prompt(["✕ SELECT", "○ CANCEL"], 17))
-	options[table.keys()[0]].grab_focus()
+	(options.values()[0] as Button).grab_focus()
 
 
 func _choice_title(id: String) -> String:

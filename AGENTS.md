@@ -658,9 +658,14 @@ POST-FIGHT → HUB`.
 - **Gyms jogáveis** (operador, 16/12/2026: "dois gyms um da propria academia para
   treinarmos os especificos de jj tipo sparring e treino tecnico, e uma academia para
   força que usará uma dinâmica parecida com a 2K", "isso não deve ser uma trava e sim um
-  treat", "as duas gyms tem que ter o máximo de detalhismo"). Um bloco de FORÇA com os 3
-  exercícios, de TREINO TÉCNICO com o drill ou de SPARRING ganha ✕ TREINAR AGORA no modal
-  do bloco. A sessão jogada vale de 1,0 a 1,5 bloco pela nota (`CareerTraining.grade_block`,
+  treat", "as duas gyms tem que ter o máximo de detalhismo"). **Entrada e escolha lá dentro** (operador, 17/12/2026: "está simulando direto eu não
+  encontro nada para acessar gym de fato", "deixe eu escolher no gym qual exercicio e qual
+  especifico fazer"): ao escolher FORÇA, TREINO TÉCNICO ou SPARRING no modal do bloco, a
+  primeira opção é IR PARA A ACADEMIA (jogar agora); as demais simulam (a lista de
+  exercícios ou de drills, ou SIMULAR no sparring). Na academia de força qualquer um dos 6
+  lugares serve, até completar 3, e o bloco passa a treinar o que foi feito. Na academia de
+  jiu-jitsu o treino técnico abre a lista dos 6 drills sobre o tatame, com a luta parada
+  (`DojoSession.choose`). Um bloco já planejado segue com ✕ TREINAR AGORA. A sessão jogada vale de 1,0 a 1,5 bloco pela nota (`CareerTraining.grade_block`,
   `PLAYED_BONUS`, `CareerState.session_grades`, guardada até a semana rodar); sem jogar,
   vale 1,0. Nada vai para o cartel. `TrainingRoom` é a sala fechada montada em código
   (piso, paredes com rodapé e filete creme, luminárias, `furnish`, `people`), e `GymRoom`
@@ -812,7 +817,10 @@ POST-FIGHT → HUB`.
   soma 1 de fadiga (o ¼ de SP saiu com os Mat Coins). Quatro semanas rendem
   1.050 MC no fechamento do mês, proporcional às semanas trabalhadas. A
   mensalidade não tem mais desconto.
-- STORE: kits comprados com Mat Coins (`CareerStore`); o CAF não escolhe kit.
+- STORE: kits comprados com Mat Coins (`CareerStore`); o CAF não escolhe kit. Preços
+  dez vezes maiores desde 17/12/2026 (operador: "deixe os kits mais caros"): camisa de
+  1.300 a 1.800 MC, short de 1.100 a 1.400 MC, mais que os 600 MC do começo da carreira.
+  O fator é calibração minha.
 - **Contrato de exclusividade** (operador, 16/12/2026: "um contrato com a
   flograppling só te permite lutar eventos da flograppling (ibjjf e adcc)
   enquanto que um contrato com o UFC BJJ só te permite lutar eventos do UFC
@@ -1291,8 +1299,10 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   agudo").
 - **Torcida** (`Crowd`, `CrowdVoltage`, diretor `0x82bdf430`): modelos e
   animações originais (`audience_comp.mpc`).
-- **Foto da vitrine** sem fotografia real (UFC BJJ Opens): print da arena do
-  jogo, `godot --path godot --resolution 1920x1080 -s
+- **Foto da vitrine do UFC BJJ Opens**: a foto que o operador mandou em 17/12/2026
+  ("use essa imagem para ufc bjj opens"), fonte em `inputs/venue_photos/ufc_bjj_opens.png`
+  (387 × 516, em pé: a tela corta para 16:9). Antes era um print da arena do jogo. Para
+  uma arena sem fotografia, `godot --path godot --resolution 1920x1080 -s
   tools/capture_venue_art.gd -- <ruleset> <saída.png>` (no Linux com xvfb e
   lavapipe), salva em `assets/presentation/venues/`.
 - **Fotos das saídas e das medalhas** de uma arena caminhável:
@@ -1446,6 +1456,9 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   de um tripé de câmera de transmissão, inteiro atrás dos pés da grade amarela
   (z 6,1; o tripé estava atravessando os trilhos). A câmera de transmissão que ficava em cima do
   tatame principal foi para a área técnica (x −8,4; operador, 13/12/2026:
+  As cadeiras dobráveis ficavam de lado em toda arena: o modelo do Tripo tem a frente em
+  +X, e `FoldingChairs.MODEL_HEADING` dizia +Z (operador, 17/12/2026; medido pelo encosto,
+  não visto rodando).
   nenhuma câmera no tatame). Não há mais cadeiras de coach nos
   cantos dos tatames (principal e de fundo). A arquibancada da frente
   recuou 1 m e perdeu uma fileira (2 × 16 assentos, z 8,2); a grade de aço

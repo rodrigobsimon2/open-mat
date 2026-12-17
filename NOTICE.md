@@ -35,7 +35,7 @@ Magazine, Push Press BJJ e os nomes e logotipos de academias,
 patrocinadores e fabricantes de roupas são marcas dos seus donos. Elas
 aparecem só para representar o esporte. Os lutadores do jogo são pessoas
 genéricas: não há atletas reais jogáveis. As fotos de fundo das telas
-(`godot/assets/career/backgrounds/`) pertencem aos seus autores e às pessoas
+(`godot/assets/career/backgrounds/`, `godot/assets/presentation/venues/`) pertencem aos seus autores e às pessoas
 retratadas. A arte da capa (`inputs/cover/`) foi gerada por inteligência artificial.
 
 ## Componentes de terceiros

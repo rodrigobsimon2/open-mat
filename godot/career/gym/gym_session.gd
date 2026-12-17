@@ -2,7 +2,8 @@ class_name GymSession
 extends Node3D
 ## A strength session played instead of simulated (operator 16/12/2026: "uma dinâmica
 ## parecida com a 2K", "isso não deve ser uma trava e sim um treat"). The athlete walks the
-## GymRoom with LS; ✕ at the place of one of the block's three exercises starts it: the
+## GymRoom with LS; ✕ at the place of any exercise starts it, until the session has its
+## three (operator 17/12/2026: "deixe eu escolher no gym qual exercicio"): the
 ## clip's way in, GymReps.REPS repetitions letting R2 go at the top of each (the plank is a
 ## hold balanced with LS, GymBalance), and the way out. The mean of the three grades makes
 ## the block worth up to CareerTraining.PLAYED_BONUS more when the week runs. ○ while
@@ -22,6 +23,7 @@ const KETTLEBELL_DROP_M: float = 0.06
 
 var session: CareerSession
 var slot: int = 0
+## The exercises he chose here, in the order he began them.
 var exercises: PackedStringArray = []
 ## Exercise -> grade 0..1, as each one ends.
 var grades: Dictionary = {}
@@ -44,7 +46,6 @@ static func start(hub: CareerHub, block: int) -> GymSession:
 	gym.name = "GymSession"
 	gym.session = hub.session
 	gym.slot = block
-	gym.exercises = CareerTraining.chosen(hub.session.state.slots[block])
 	var tree: SceneTree = hub.get_tree()
 	tree.root.add_child(gym)
 	tree.current_scene = gym
@@ -74,8 +75,11 @@ func _athlete() -> FighterRig:
 
 
 func near_exercise() -> String:
-	## The exercise still to do whose place he stands at ("" = none).
-	for id: String in exercises:
+	## The exercise not done yet whose place he stands at ("" = none, or the session has
+	## its three).
+	if grades.size() >= CareerTraining.SESSION_EXERCISES:
+		return ""
+	for id: String in CareerTraining.EXERCISES:
 		if not grades.has(id) and _stroll.ground_point().distance_to(GymRoom.station(id)) <= STATION_REACH_M:
 			return id
 	return ""
@@ -101,6 +105,8 @@ func _confirmed() -> void:
 
 func begin(id: String) -> void:
 	current = id
+	if not id in exercises:
+		exercises.append(id)
 	phase = "enter"
 	_stroll.hold = true
 	_stroll.stand_on(GymRoom.station(id))
@@ -172,7 +178,7 @@ func _back_on_his_feet() -> void:
 	_stroll.camera_yaw = rig.global_rotation.y + PI
 	current = ""
 	phase = "walk"
-	if grades.size() >= exercises.size():
+	if grades.size() >= CareerTraining.SESSION_EXERCISES:
 		finish()
 
 
@@ -233,11 +239,11 @@ static func grip(prop: Node3D, athlete: FighterRig, drop_m: float) -> void:
 
 
 func grade() -> float:
-	## Mean of the block's exercises; one not done counts 0.
+	## Mean of the session's three exercises; one not done counts 0.
 	var total: float = 0.0
-	for id: String in exercises:
-		total += float(grades.get(id, 0.0))
-	return total / maxi(exercises.size(), 1)
+	for id: String in grades:
+		total += float(grades[id])
+	return total / CareerTraining.SESSION_EXERCISES
 
 
 func finish() -> void:
@@ -245,6 +251,9 @@ func finish() -> void:
 	if phase == "done":
 		return
 	phase = "done"
+	if not grades.is_empty():
+		# The block trains what he did here, not what the plan said.
+		session.state.slots[slot] = CareerTraining.block_id("weights", PackedStringArray(grades.keys()))
 	CareerTraining.grade_block(session.state, slot, grade())
 	session.save()
 	var hub: CareerHub = CareerHub.create(session)

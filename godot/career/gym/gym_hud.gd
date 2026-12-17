@@ -67,6 +67,8 @@ func show_plan(exercises: PackedStringArray, grades: Dictionary) -> void:
 	plan.add_child(UiTokens.head(LocalText.label("STRENGTH SESSION"), UiTokens.TITLE, UiTokens.INK))
 	for id: String in exercises:
 		plan.add_child(UiTokens.text(plan_line(id, grades), UiTokens.LEAD, UiTokens.INK if not grades.has(id) else UiTokens.INK_2))
+	if grades.size() < CareerTraining.SESSION_EXERCISES:
+		plan.add_child(UiTokens.text(LocalText.message("CHOOSE %d EXERCISES") % (CareerTraining.SESSION_EXERCISES - grades.size()), UiTokens.LEAD, UiTokens.INK_2))
 
 
 static func plan_line(id: String, grades: Dictionary) -> String:

@@ -128,7 +128,7 @@ func _ranking(rect: Rect2) -> Button:
 	CareerFifa.place(tile, CareerFifa.title("RANKING", 40, CareerFifa.CRIMSON), Vector2(22.0, 16.0))
 	CareerFifa.place(tile, CareerFifa.body("IBJJF division and season awards", 20, UiTokens.INK_2, 500), Vector2(22.0, 62.0))
 	var standing: Vector2i = CareerRankingTab.standing(hub.session)
-	var pill: PanelContainer = CareerFifa.tag("#%d IBJJF, %d pts" % [standing.x, standing.y], UiTokens.PAPER_3, UiTokens.INK, 19)
+	var pill: PanelContainer = CareerFifa.tag(LocalText.message("#%d IBJJF, %d pts") % [standing.x, standing.y], UiTokens.PAPER_3, UiTokens.INK, 19)
 	CareerFifa.place(tile, pill, Vector2(18.0, rect.size.y - 50.0))
 	tile.pressed.connect(hub.switch_tab.bind(4))
 	return tile

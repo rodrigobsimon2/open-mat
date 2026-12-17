@@ -312,7 +312,7 @@ static func _pay_season(state: CareerState, profile: CafProfile, report: MonthRe
 		report.income["IBJJF RANKING #%d PRIZE" % report.ranking_position] = report.season_prize
 		state.post(
 			CareerCatalog.news_outlet("IBJJF"),
-			"Season closes: IBJJF No-Gi ranking #%d for %s." % [report.ranking_position, state.athlete_label()],
+			LocalText.message("Season closes: IBJJF No-Gi ranking #%d for %s.") % [report.ranking_position, state.athlete_label()],
 			300
 		)
 
