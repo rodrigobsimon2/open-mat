@@ -51,8 +51,8 @@ retratadas. A arte da capa (`inputs/cover/`) foi gerada por inteligência artifi
 | MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |
 | [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera, entrevista e exercícios de academia | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
 | Universal Animation Library (Quaternius) | `inputs/quaternius/` | CC0 |
-| Tripo | arenas, academias, medalhas, pódio e mobília | Modelos gerados na conta do projeto |
-| Debug Drawer, RunSheet, Camera Composition Tools, Easy Compositor, Motion Blur | `godot/addons/` | MIT, texto em cada pasta |
+| Tripo | arenas, academias, medalhas, pódio, mobília e os tênis e óculos de pódio (a partir de imagens dos produtos) | Modelos gerados na conta do projeto |
+| Debug Drawer, RunSheet e Camera Composition Tools | `godot/addons/` | MIT, texto em cada pasta |
 | Bandeiras (Panayiotis Lipiridis) | `godot/assets/hud/broadcast/flags/` | MIT |
 | Barlow, Barlow Condensed e Inter | pastas `fonts/` | SIL OFL 1.1 |
 | [EOS](https://github.com/patrikhuber/eos) e [MediaPipe](https://github.com/google-ai-edge/mediapipe) | processador do Face Scan | Apache-2.0 |

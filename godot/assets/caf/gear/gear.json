@@ -1,3 +1,8 @@
 {
-	"items": []
+	"items": [
+		{"id": "reebok_angel_reese_1", "kind": "sneakers", "name": "Angel Reese 1 Receipts Ready | Reebok", "brand": "reebok", "price": 2600, "asset": "gear/reebok-angel-reese-1", "heading": -1.5708},
+		{"id": "reebok_shaqnosis_low", "kind": "sneakers", "name": "Shaqnosis Low | Reebok", "brand": "reebok", "price": 2400, "asset": "gear/reebok-shaqnosis-low", "heading": -1.5708},
+		{"id": "oakley_plantaris_sq", "kind": "eyewear", "name": "Oakley X Furia Plantaris SQ | Oakley", "brand": "oakley", "price": 2200, "asset": "gear/oakley-plantaris-sq", "heading": -1.5708},
+		{"id": "oakley_suture_coat", "kind": "eyewear", "name": "Suture Coat | Oakley", "brand": "oakley", "price": 1900, "asset": "gear/oakley-suture-coat", "heading": -1.5708}
+	]
 }

@@ -1298,23 +1298,52 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   melhor na foto", "só não dá pra entrar no tatame com isso", "os itens se compram
   sim, se não iriam ficar exclusivos"). `CareerGear` lê
   `assets/caf/gear/gear.json` (`id`, `kind` `sneakers` ou `eyewear`, `name`,
-  `brand`, `price`, `asset`, `heading`); item sem GLB não entra à venda, e o
-  catálogo está **vazio** até o operador gerar as imagens (prompts em
-  `Downloads\open-mat-prompts`: uma imagem com quatro vistas do produto, um pé
-  só, lentes opacas). A STORE vende os dois tipos com o desconto do contrato, e
+  `brand`, `price`, `asset`, `heading`); item sem GLB não entra à venda. À venda:
+  Reebok Angel Reese 1 e Shaqnosis Low, Oakley Plantaris SQ e Suture Coat
+  (2.600, 2.400, 2.200 e 1.900 MC, preços meus). O operador gera uma imagem por
+  produto com quatro vistas numa grade 2 × 2 (prompts em
+  `Downloads\open-mat-prompts`: um pé só, o direito; lentes opacas; fontes em
+  `inputs/gear_models/*_views.jpg`). As vistas vão ao Tripo por multivista
+  (frente, esquerda = frente apontando para a esquerda da imagem, costas,
+  direita), o FBX fica em `inputs/gear_models/` e
+  `tools/blender/tripo_prop_glb.py --max-faces 20000` escreve
+  `assets/venues/tripo/gear/`. Nesses modelos a frente sai em +X, e por isso o
+  `heading` é −π/2. A STORE vende os dois tipos com o desconto do contrato, e
   "vestir" ali põe um de cada tipo na bolsa (`CafProfile.podium_gear`).
   `PodiumGear` é a bolsa ao lado do banco livre do aquecimento: □ junto dela
   veste ou guarda, na caminhada até o pódio e na área solta. Vestido, o tatame
   da luta e os de aquecimento recusam o passo. Os modelos são peças rígidas nos
-  ossos do pé e da cabeça, medidas nos pés, nos olhos e na cabeça da própria
-  pessoa (morphs e Face Scan), e a pele do pé não é desenhada. Nada disso
-  existe na luta. No pódio rende 10% dos seguidores do pódio, ou 25% e um degrau
-  de confiança (uma vez por mês) se for da marca SPORTSWEAR assinada; na
-  entrevista, 10% ou 20%; item de concorrente da marca assinada não rende nada
-  (`CareerGear.PODIUM`, `INTERVIEW`, calibração minha). Regressão em
-  `run_career_tests.gd` (`_test_podium_gear`) e `run_venue_walkway_tests.gd`,
-  com uma bolsa no lugar dos modelos: o encaixe de um tênis ou de um óculos de
-  verdade nunca foi visto, nem o lado do pé espelhado.
+  ossos do pé e da cabeça, em escala uniforme: o tênis tem 1,22 vez o
+  comprimento do pé da própria pessoa (`SHOE_LENGTH`) e o esquerdo é o direito
+  espelhado. Calçado, a pele do pé não é desenhada abaixo do cano do tênis
+  (operador, 17/12/2026: "tem dedos escapando"; `_hide_feet`, `above`); o
+  tornozelo acima dele continua. Os óculos têm a largura do rosto na altura dos
+  olhos mais 4 mm. `GlassesFit` os assenta em duas partes (operador, 17/12/2026: "os óculos estão
+  atravessando/entrando na sobrancelha, e as pernas dos óculos também", "não
+  encaixam no nariz nem atrás da orelha", "ou ele fica um pouco mais alto ou
+  atravessa a orelha ou fica um pouco mais descolado do rosto"). A frente
+  decide só pelo rosto: o meio das lentes na altura dos olhos ou até 6 mm
+  abaixo, inclinada até 15°, na pose que deixa a armação mais perto do rosto,
+  lido como um relevo de 2,5 mm dos triângulos da cabeça (3 mm de folga, pelos
+  pelos da sobrancelha; as plaquetas podem afundar até 8 mm no nariz e são
+  moldadas de volta sobre a pele). Depois as hastes são dobradas para a cabeça
+  de quem veste (`temple_bend`): abrem, fatia por fatia, até a lateral da cabeça
+  sem a orelha, e sobem ou descem em linha reta desde a dobradiça até apoiar na
+  orelha que fica debaixo do próprio trilho da haste, com a ponta acompanhando a
+  orelha por trás. Uma peça rígida só atendia dois dos três apoios.
+  `PodiumGear.glasses_report` mede o resultado, e o teste exige nos 12 rostos e
+  num corpo pesado, com os dois óculos: nenhum vértice sob a pele, plaquetas a
+  menos de 4 mm do nariz, armação a 0,5–5 mm da sobrancelha e 2–12 mm da maçã,
+  hastes a 1–5 mm da cabeça e apoiadas na orelha. Medido: plaquetas de 0,5 a
+  3,4 mm, maçã de 3 a 11 mm (o rosto 3 é o pior). As medidas usam a cabeça com os
+  morphs e o Face Scan de quem veste. Nada disso existe na luta. No
+  pódio rende 10% dos seguidores do pódio, ou 25% e um degrau de confiança (uma
+  vez por mês) se for da marca SPORTSWEAR assinada; na entrevista, 10% ou 20%;
+  item de concorrente da marca assinada não rende nada (`CareerGear.PODIUM`,
+  `INTERVIEW`, calibração minha). Regressão em `run_career_tests.gd`
+  (`_test_podium_gear`) e `run_venue_walkway_tests.gd`. Conferido por captura
+  offscreen em OpenGL em quatro rostos, parado; num rosto escaneado, com cabelo
+  comprido e andando no jogo não foi visto.
 - Kits listados em `rash_kits.json` / manifesto do short (`id`, `name`,
   `texture`, `brand`, `price`); foto da loja em `godot/assets/caf/shop/`.
 
@@ -1623,19 +1652,18 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   com `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` e xvfb, só
   imagem; ms só valem em GPU de verdade). `RenderBudget` ainda baixa a
   resolução 3D se o quadro não couber.
-- **Motion blur** (operador, 07/12/2026): `MotionBlurLook` põe na câmera
-  da luta o efeito `GuertinSphynxMotionBlur` do addon
-  `godot/addons/godot-motion-blur` (sphynx-owner, MIT; depende de
-  `godot/addons/easy-compositor`, plugins ligados no `project.godot`).
-  Usa os vetores de movimento do Godot (só Forward+): obturador de 180°
-  (intensidade 0,5), rotação da câmera 0,1, movimento da câmera 0,5,
-  objetos 1,0, 6 amostras. Um salto de câmera (mais de 1 m ou 20° num
-  quadro) desliga o efeito por 2 quadros; Reduce motion o desliga, também
-  quando ligado no meio da luta. O addon só borra movimento acima de ~1,7%
-  da altura da tela por quadro a 60 FPS (`activation_threshold`, padrão
-  dele). Revisado em 08/12/2026 por render em software com o MSAA 4× da
-  arena: câmera a 30 cm por quadro borra o cenário e o HUD fica nítido.
-  Custo de GPU só medido no M4.
+- **Lente que respira e fundo desfocado** (operador, 17/12/2026, sobre o motion
+  blur de 07/12/2026: "não vejo pq ter, não tem giros de câmera abruptos, acho
+  que um FOV e ajustes na câmera seriam melhores"). `MotionBlurLook` e os addons
+  `godot-motion-blur` e `easy-compositor` saíram. No lugar, `GrapplingCamera.breath`
+  soma graus à lente do plano: −3° na disputa de finalização, −1,5° numa posição
+  de chão parada há 1,5 s, +2° numa transição em pé; a lente continua abrindo se
+  um membro sair do quadro, e Reduzir movimento a deixa parada. `BroadcastFocus`
+  põe na câmera da luta só o desfoque distante: nítido até 1,5 m atrás do foco,
+  todo desfocado 6 m depois, mais forte no chão e no fim (0,07 contra 0,04). Os
+  números são calibração minha; no original a lente só alarga. Regressão em
+  `run_presentation_tests.gd`. Nada disso foi visto no Forward+, e o custo de
+  GPU do desfoque não foi medido.
 - **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
   progresso em `user://learn_to_play.cfg` (`done_v2`).
 

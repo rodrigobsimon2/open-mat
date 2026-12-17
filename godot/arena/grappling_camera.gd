@@ -64,6 +64,14 @@ const RAMP_CLEARANCE_M: float = 0.45
 ## 29/11/2026: "pós luta com o juiz interrompendo"; the close finish camera
 ## never showed him).
 const AUTHORED_FINISH_SEC: float = 1.1
+## The lens breathes with the bout (operator 17/12/2026, instead of the motion blur: "acho
+## que um FOV e ajustes na câmera seriam melhores"): it closes on a submission contest and on
+## a ground position held for STILL_SEC, and opens on a standing transition. Degrees added to
+## the shot's lens; my calibration, not from the original (its field 6 only widens).
+const LENS_SUBMISSION_DEG: float = -3.0
+const LENS_STILL_DEG: float = -1.5
+const LENS_MOVING_DEG: float = 2.0
+const STILL_SEC: float = 1.5
 const REFEREE_FRAMING_BONES: PackedStringArray = ["Bip Pelvis", "Bip Head", "Bip L Foot", "Bip R Foot"]
 
 
@@ -95,6 +103,7 @@ var finish_clip: String = ""
 ## Set by BoutCeremony: the referee joins the framing once the bout is over.
 var referee_rig: FighterRig = null
 var _finish_time: float = 0.0
+var _still_time: float = 0.0
 var _previous_center: Vector3 = Vector3.ZERO
 var _configured: bool = false
 
@@ -124,6 +133,8 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 		return
 	_finish_time = _finish_time + delta if bout_finished else 0.0
 	var shot: ShotParameters = _shot_for(state, transitioning, bout_finished)
+	_still_time = _still_time + delta if shot_kind == "ground" and not transitioning else 0.0
+	shot.fov_deg += breath(shot_kind, _still_time)
 	var points: PackedVector3Array = framing_points()
 	_update_focus(points, delta)
 	var authored: OriginalCameraShots.Shot = _authored_shot(transitioning, bout_finished)
@@ -168,7 +179,7 @@ func _follow_authored(
 	# The authored lens fits the original bodies in the original pose; open it
 	# when a hand, a foot or a head of these fighters would leave the frame
 	# (operator 29/11/2026: the cameras did not adapt their zoom).
-	fov = eased_lens(fov, maxf(shot.fov_deg, _required_fov(points)), delta)
+	fov = eased_lens(fov, maxf(shot.fov_deg + breath(shot_kind, _still_time), _required_fov(points)), delta)
 
 
 static func orbit_limit(yaw_error_rad: float) -> float:
@@ -317,6 +328,21 @@ func _classify_shot(state: String, transitioning: bool, bout_finished: bool) -> 
 	return "standing"
 
 
+static func breath(kind: String, still_sec: float) -> float:
+	## Degrees the lens closes (negative) or opens for the moment of the bout; 0 under Reduce
+	## motion. Example: breath("submission", 0.0) -> -3.0
+	if GamePreferences.reduce_motion:
+		return 0.0
+	match kind:
+		"submission":
+			return LENS_SUBMISSION_DEG
+		"transition":
+			return LENS_MOVING_DEG
+		"ground":
+			return LENS_STILL_DEG if still_sec > STILL_SEC else 0.0
+	return 0.0
+
+
 static func eased_lens(current_deg: float, wanted_deg: float, delta: float) -> float:
 	## The lens moves towards `wanted_deg`, quickly when it has to open and
 	## slowly when it closes, never in one step. It used to snap open to keep
@@ -364,7 +390,7 @@ func safe_position(target: Vector3) -> Vector3:
 
 
 func _required_fov(points: PackedVector3Array) -> float:
-	return clampf(rad_to_deg(2.0 * atan(_framing_tangent(points))), ORIGINAL_LENS_DEG, MAX_FOV_DEG)
+	return clampf(rad_to_deg(2.0 * atan(_framing_tangent(points))), ORIGINAL_LENS_DEG + LENS_SUBMISSION_DEG, MAX_FOV_DEG)
 
 
 func _framing_tangent(points: PackedVector3Array) -> float:

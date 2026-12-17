@@ -139,14 +139,14 @@ class ExportGameTest(unittest.TestCase):
     def test_the_diagnosis_library_is_left_out(self):
         addon = self.root / "addons/debug_drawer"
         (addon / "bin").mkdir(parents=True)
-        (self.root / "addons/easy-compositor").mkdir()
+        (self.root / "addons/raw_files").mkdir()
         (self.root / ".godot").mkdir()
         (self.root / ".godot/extension_list.cfg").write_text("res://addons/debug_drawer/debug_drawer.gdextension\n")
         result = self.run_sh('drop_diagnostics "$1"')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(addon.exists())
         self.assertFalse((self.root / ".godot/extension_list.cfg").exists())
-        self.assertTrue((self.root / "addons/easy-compositor").exists())
+        self.assertTrue((self.root / "addons/raw_files").exists())
 
     def test_windows_build_is_the_game_and_its_pack(self):
         folder = self.root / "windows"

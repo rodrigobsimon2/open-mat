@@ -1,0 +1,40 @@
+class_name BroadcastFocus
+extends Node
+## A broadcast lens on the fight camera (operator 17/12/2026, in place of the motion blur,
+## which he saw no reason for: "não tem giros de câmera abruptos"): the pair stays sharp and
+## what is behind it, the crowd and the stands, goes soft, more on the ground and at the
+## finish. Only the far blur is used. Amounts and distances are my calibration.
+## Example: BroadcastFocus.install(fight_camera)
+
+## Sharp up to this far behind the focus, fully soft TRANSITION_M further.
+const SHARP_BEHIND_M: float = 1.5
+const TRANSITION_M: float = 6.0
+const AMOUNT_STANDING: float = 0.04
+const AMOUNT_GROUND: float = 0.07
+const AMOUNT_RESPONSE: float = 2.0
+
+var _camera: GrapplingCamera
+var _lens: CameraAttributesPractical = CameraAttributesPractical.new()
+
+
+static func install(camera: GrapplingCamera) -> BroadcastFocus:
+	var focus: BroadcastFocus = BroadcastFocus.new()
+	focus.name = "BroadcastFocus"
+	focus._camera = camera
+	focus._lens.dof_blur_far_enabled = true
+	focus._lens.dof_blur_far_transition = TRANSITION_M
+	focus._lens.dof_blur_amount = AMOUNT_STANDING
+	camera.attributes = focus._lens
+	camera.add_child(focus)
+	focus._process(0.0)
+	return focus
+
+
+static func amount_for(kind: String) -> float:
+	## How soft the background is for a shot. Example: amount_for("ground") -> 0.07
+	return AMOUNT_GROUND if kind in ["ground", "submission", "finish"] else AMOUNT_STANDING
+
+
+func _process(delta: float) -> void:
+	_lens.dof_blur_far_distance = _camera.global_position.distance_to(_camera.focus_world) + SHARP_BEHIND_M
+	_lens.dof_blur_amount = lerpf(_lens.dof_blur_amount, amount_for(_camera.shot_kind), GrapplingCamera.blend_weight(AMOUNT_RESPONSE, delta))

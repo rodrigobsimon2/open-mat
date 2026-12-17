@@ -6,8 +6,8 @@ extends Node
 ## dá pra entrar no tatame com isso"). □ by the bag dresses him for the podium or back for
 ## the fight; dressed, the mat in play and the warm-up mats refuse his step. The models
 ## are rigid Tripo meshes on the foot and head bones, sized from this person's own feet,
-## eyes and head (morphs and Face Scan included), and the skin of the feet is not drawn
-## under the sneakers. Nothing of it exists in a bout: a new arena builds a new rig.
+## eyes and head (morphs and Face Scan included); the foot stays drawn inside the
+## shoe, which is sized to hold it (hiding the skin left a gap at the ankle). Nothing of it exists in a bout: a new arena builds a new rig.
 ## Example: PodiumGear.install(lobby, rig, way, CareerGear.packed(profile, state), walking)
 
 const GROUP: StringName = &"podium_gear"
@@ -19,17 +19,18 @@ const FEET_SLOT: String = "feet"
 const FOOT_BONES: PackedStringArray = ["Bip L Foot", "Bip R Foot"]
 const TOE_BONES: PackedStringArray = ["Bip L Toe0", "Bip R Toe0"]
 const HEAD_BONE: String = "Bip Head"
-## Room the shoe leaves round the foot, and its collar above the ankle joint.
-const SHOE_LENGTH: float = 1.10
-const SHOE_WIDTH: float = 1.14
-const SHOE_COLLAR_M: float = 0.03
+## Room the shoe leaves round the foot.
+const SHOE_LENGTH: float = 1.22
+const SHOE_WIDTH: float = 1.22
+## The ankle skin starts this far below the top of the shoe.
+const COLLAR_TUCK_M: float = 0.02
 ## A band this tall at eye height gives the width of the face and the bridge of the nose.
 const EYE_BAND_M: float = 0.012
 const TEMPLE_DEPTH_M: float = 0.06
 const BRIDGE_HALF_M: float = 0.035
 const LENS_GAP_M: float = 0.004
-## Sunglasses as wide as the face, their height and depth in the model's own proportions.
-const GLASSES_SHAPE: Vector3 = Vector3(1.0, 0.34, 1.0)
+## The frame stands this much wider than the face at the eyes.
+const FRAME_SPARE_M: float = 0.004
 
 var rig: FighterRig
 var way: VenueWalkway
@@ -127,8 +128,7 @@ static func wear(walker: FighterRig, rows: Array[Dictionary]) -> void:
 		if str(row["kind"]) == "eyewear":
 			_glasses(walker.skeleton, look, weights, row)
 		else:
-			_sneakers(walker.skeleton, look, weights, row)
-			_draw_feet(walker, look, weights, false)
+			_hide_feet(walker, look, weights, _sneakers(walker.skeleton, look, weights, row))
 	walker.set_meta(WORN_META, rows)
 
 
@@ -136,28 +136,59 @@ static func stow(walker: FighterRig) -> void:
 	if walker == null or not walker.has_meta(WORN_META):
 		return
 	walker.remove_meta(WORN_META)
+	var look: HumanAppearance = HumanAssembler.look_of(walker)
+	if look != null:
+		_hide_feet(walker, look, look.morph_weights(), -INF)
 	for node: Node in walker.skeleton.get_children():
 		if node.is_in_group(GROUP):
 			walker.skeleton.remove_child(node)
 			node.free()
-	var look: HumanAppearance = HumanAssembler.look_of(walker)
-	if look != null:
-		_draw_feet(walker, look, look.morph_weights(), true)
 
 
-static func _draw_feet(walker: FighterRig, look: HumanAppearance, weights: Dictionary, shown: bool) -> void:
-	## The body's skin with or without the feet (they would poke through a shoe).
+static func _hide_feet(walker: FighterRig, look: HumanAppearance, weights: Dictionary, collar: float) -> void:
+	## The skin of the feet below `collar` (bind pose height) is not drawn: toes showed through
+	## the shoe (operator 17/12/2026: "tem dedos escapando"). The ankle above it stays, as a
+	## piece of its own that leaves with the gear. -INF draws the whole foot again.
 	var body: MeshInstance3D = walker.skeleton.get_node_or_null(HumanAssembler.BODY_NODE) as MeshInstance3D
 	if body == null:
 		return
-	var slots: PackedStringArray = (body.get_meta(HumanAssembler.PART_META) as Array)[1]
-	slots = slots.duplicate()
-	if shown and not FEET_SLOT in slots:
+	var slots: PackedStringArray = ((body.get_meta(HumanAssembler.PART_META) as Array)[1] as PackedStringArray).duplicate()
+	var at: int = slots.find(FEET_SLOT)
+	if collar == -INF and at < 0:
 		slots.append(FEET_SLOT)
-	elif not shown and FEET_SLOT in slots:
-		slots.remove_at(slots.find(FEET_SLOT))
+	elif collar != -INF and at >= 0:
+		slots.remove_at(at)
+	else:
+		return
 	body.mesh = HumanAssembler.mixed_mesh("body", slots, weights, look.residual_file)
 	body.set_meta(HumanAssembler.PART_META, ["body", slots])
+	if collar == -INF:
+		return
+	var ankles: MeshInstance3D = MeshInstance3D.new()
+	ankles.mesh = above(HumanAssembler.mixed_mesh("body", [FEET_SLOT], weights, look.residual_file), collar)
+	ankles.skin = body.skin
+	ankles.custom_aabb = body.custom_aabb
+	ankles.material_override = body.material_override
+	ankles.add_to_group(GROUP)
+	walker.skeleton.add_child(ankles)
+	ankles.skeleton = NodePath("..")
+
+
+static func above(mesh: ArrayMesh, height: float) -> ArrayMesh:
+	## The triangles of `mesh` that stand wholly above `height`. Example: above(feet, 0.09)
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var kept: PackedInt32Array = []
+	for corner: int in range(0, indices.size(), 3):
+		if minf(points[indices[corner]].y, minf(points[indices[corner + 1]].y, points[indices[corner + 2]].y)) > height:
+			kept.append_array(indices.slice(corner, corner + 3))
+	var out: ArrayMesh = ArrayMesh.new()
+	if kept.is_empty():
+		return out
+	arrays[Mesh.ARRAY_INDEX] = kept
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 static func _points(id: String, slots: PackedStringArray, look: HumanAppearance, weights: Dictionary) -> PackedVector3Array:
@@ -167,6 +198,10 @@ static func _points(id: String, slots: PackedStringArray, look: HumanAppearance,
 	for surface: int in mesh.get_surface_count():
 		out.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 	return out
+
+
+## On the holder of a pair of sunglasses: what GlassesFit.seat was given.
+const FIT_META: StringName = &"glasses_fit"
 
 
 static func _hold(skeleton: Skeleton3D, bone: String, row: Dictionary, rest: Transform3D, size: Vector3) -> Node3D:
@@ -179,9 +214,27 @@ static func _hold(skeleton: Skeleton3D, bone: String, row: Dictionary, rest: Tra
 	return TripoVenueModel.place(holder, str(row["asset"]), at, size, float(row.get("heading", 0.0)))
 
 
-static func _sneakers(skeleton: Skeleton3D, look: HumanAppearance, weights: Dictionary, row: Dictionary) -> void:
+static func model_size(row: Dictionary) -> Vector3:
+	## The model's own box once its front is turned onto +Z: it is scaled whole, never
+	## squeezed. Example: model_size(row).z -> 1.0 for a shoe one unit long
+	var model: Node3D = TripoVenueModel.scene_of(str(row["asset"])).instantiate() as Node3D
+	var turn: Transform3D = Transform3D(Basis(Vector3.UP, float(row.get("heading", 0.0))), Vector3.ZERO)
+	var bounds: AABB = AABB()
+	var first: bool = true
+	for item: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = item as MeshInstance3D
+		var box: AABB = turn * (TripoVenueModel.relative_transform(mesh, model) * mesh.get_aabb())
+		bounds = box if first else bounds.merge(box)
+		first = false
+	model.free()
+	return bounds.size
+
+
+static func _sneakers(skeleton: Skeleton3D, look: HumanAppearance, weights: Dictionary, row: Dictionary) -> float:
 	## One shoe per foot, along the foot (ankle to toe joint), its sole on the floor of the
-	## bind pose. The model is the right shoe: the left one is its mirror image.
+	## bind pose. The model is the right shoe: the left one is its mirror image. Returns the
+	## height below which the shoe hides the foot.
+	var collar: float = INF
 	var feet: PackedVector3Array = _points("body", [FEET_SLOT], look, weights)
 	for side: int in FOOT_BONES.size():
 		var ankle: Vector3 = skeleton.get_bone_global_rest(skeleton.find_bone(FOOT_BONES[side])).origin
@@ -197,10 +250,13 @@ static func _sneakers(skeleton: Skeleton3D, look: HumanAppearance, weights: Dict
 			low = low.min(local)
 			high = high.max(local)
 		var middle: Vector3 = (low + high) * 0.5
-		var size: Vector3 = Vector3((high.x - low.x) * SHOE_WIDTH, ankle.y - low.y + SHOE_COLLAR_M, (high.z - low.z) * SHOE_LENGTH)
+		var own: Vector3 = model_size(row)
+		var size: Vector3 = own * maxf((high.x - low.x) * SHOE_WIDTH / own.x, (high.z - low.z) * SHOE_LENGTH / own.z)
 		var mirror: float = -1.0 if ankle.x * across.x > 0.0 else 1.0  # shortcut: assumes the right foot is at -X of `across`; flip when the first real shoe shows inverted
 		var basis: Basis = Basis(across * mirror, Vector3.UP, along)
 		_hold(skeleton, FOOT_BONES[side], row, Transform3D(basis, across * middle.x + along * middle.z + Vector3.UP * low.y), size)
+		collar = minf(collar, low.y + size.y - COLLAR_TUCK_M)
+	return collar
 
 
 static func _glasses(skeleton: Skeleton3D, look: HumanAppearance, weights: Dictionary, row: Dictionary) -> void:
@@ -226,7 +282,23 @@ static func _glasses(skeleton: Skeleton3D, look: HumanAppearance, weights: Dicti
 			half_width = maxf(half_width, absf(point.x - centre.x))
 		if absf(point.x - centre.x) < BRIDGE_HALF_M:
 			bridge = maxf(bridge, point.z * forward)
-	var size: Vector3 = GLASSES_SHAPE * (half_width * 2.0 + LENS_GAP_M)
+	var own: Vector3 = model_size(row)
+	var size: Vector3 = own * ((half_width * 2.0 + FRAME_SPARE_M) / own.x)
 	var front: float = bridge + LENS_GAP_M
 	var at: Vector3 = Vector3(centre.x, centre.y - size.y * 0.5, (front - size.z * 0.5) * forward)
-	_hold(skeleton, HEAD_BONE, row, Transform3D(Basis(Vector3.UP, 0.0 if forward > 0.0 else PI), at), size)
+	var placed: Node3D = _hold(skeleton, HEAD_BONE, row, Transform3D(Basis(Vector3.UP, 0.0 if forward > 0.0 else PI), at), size)
+	var bone: Transform3D = skeleton.get_bone_global_rest(skeleton.find_bone(HEAD_BONE))
+	var face: Transform3D = Transform3D(Basis.from_scale(Vector3(1.0, 1.0, forward)), Vector3(-centre.x, 0.0, 0.0))
+	var corners: PackedInt32Array = HumanAssembler.mixed_mesh("body", [FaceMesh.SLOT], weights, look.residual_file).surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+	var fit: Array = [placed, face * bone, face * head, corners, face * centre]
+	GlassesFit.seat.callv(fit)
+	placed.get_parent().set_meta(FIT_META, fit)
+
+
+static func glasses_report(walker: FighterRig) -> Dictionary:
+	## How the sunglasses the rig wears sit on its face (see GlassesFit.report); {} without any.
+	## Example: PodiumGear.glasses_report(rig).inside -> 0
+	for node: Node in walker.skeleton.get_children():
+		if node.has_meta(FIT_META):
+			return GlassesFit.report.callv(node.get_meta(FIT_META))
+	return {}

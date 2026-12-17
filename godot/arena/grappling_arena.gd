@@ -222,7 +222,7 @@ func _setup_camera() -> void:
 	fight_camera.setup(fighter_a, fighter_b)
 	fight_camera.original_shots = OriginalCameraShots.load_default()
 	fight_camera.clip_space = grapple_anchor
-	MotionBlurLook.install(fight_camera)
+	BroadcastFocus.install(fight_camera)
 
 
 func _install_bout_flow() -> void:

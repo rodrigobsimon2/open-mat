@@ -844,7 +844,8 @@ func _test_podium_gear() -> void:
 	var state: CareerState = session.state
 	var shoes: Dictionary = CareerStore.item("sneakers/test_runner")
 	_expect(CareerStore.items().size() == kits + 2 and str(shoes["type"]) == "SNEAKERS", "the gear is on the shelves with the kits")
-	_expect(CareerStore.kinds() == PackedStringArray(["rashguard", "trunks", "sneakers", "eyewear"]) and CareerStore.filtered("", "eyewear").size() == 1, "TYPE filters the four kinds")
+	_expect(CareerStore.kinds() == PackedStringArray(["rashguard", "trunks", "sneakers", "eyewear"]) and CareerStore.filtered("", "eyewear").size() == 3, "TYPE filters the four kinds")
+	_expect(CareerStore.filtered("reebok", "sneakers").size() == 3 and CareerStore.filtered("oakley", "").size() == 3, "Reebok sneakers and Oakley sunglasses (operator 17/12/2026), two each and the test's")
 	_expect(CareerGear.packed(session.profile, state).is_empty(), "an empty bag before the STORE")
 	state.cash = 10000
 	_expect(CareerStore.buy(state, shoes) and state.cash == 7500 and CareerStore.owns(state, shoes), "anyone buys the sneakers at full price")
@@ -872,7 +873,7 @@ func _test_store() -> void:
 	## STORE (operator 02/12/2026): every kit is bought with cash; a deal with
 	## the brand cuts the price by the deal level (LVL 1 -25%, LVL 2 -50%, LVL 3 free).
 	var items: Array[Dictionary] = CareerStore.items()
-	_expect(items.size() == CafRashKits.ids().size() + CafTrunksKits.ids().size(), "every rash guard and shorts kit is on sale")
+	_expect(items.size() == CafRashKits.ids().size() + CafTrunksKits.ids().size() + CareerGear.entries().size(), "every kit, pair of sneakers and sunglasses is on sale")
 	for entry: Dictionary in items:
 		_expect(int(entry["price"]) > 0 and not CareerCatalog.sponsor(str(entry["brand"])).is_empty(), "%s has a price and a catalog brand" % entry["key"])
 		_expect(ResourceLoader.exists(str(entry["thumb"])), "%s has a store picture" % entry["key"])
@@ -969,8 +970,8 @@ func _test_store_screen() -> void:
 	if rashguard_ids.size() > CareerStoreTab.PAGE_SIZE:
 		store.month_step(1)
 		_expect(store.page == 1 and store.cards[0].get_meta("key") == "rashguard/" + rashguard_ids[CareerStoreTab.PAGE_SIZE], "TYPE filter reaches the next page of rash guards")
-	store.type_button.pressed.emit()
-	store.type_button.pressed.emit()
+	for _kind: int in range(CareerStore.kinds().size()):  # shorts, sneakers, sunglasses, then ALL
+		store.type_button.pressed.emit()
 	_expect(store.type_filter == "" and store.cards.size() == mini(CareerStore.items().size(), CareerStoreTab.PAGE_SIZE), "TYPE back to ALL")
 	store.brand_button.pressed.emit()
 	_expect(store.brand_filter == CareerStore.brands()[0], "BRAND filter: the first brand")

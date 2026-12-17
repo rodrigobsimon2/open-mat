@@ -16,7 +16,7 @@ func _run() -> void:
 	root.add_child(arena)
 	arena.set_physics_process(false)
 	_test_eye_resource_paths()
-	_test_motion_blur(arena)
+	_test_broadcast_lens(arena)
 	_test_bars(arena)
 	_test_stamina_values(arena)
 	_test_eye_rig(arena.fighter_a)
@@ -398,21 +398,24 @@ func _test_soundtrack() -> void:
 	player.free()
 
 
-func _test_motion_blur(arena: GrapplingArena) -> void:
-	## Operator 07/12/2026: motion blur from the addon on the fight camera.
-	var look: MotionBlurLook = arena.fight_camera.get_node_or_null("MotionBlurLook") as MotionBlurLook
-	_expect(look != null and arena.fight_camera.compositor != null, "the fight camera carries the motion blur")
-	_expect(look != null and look.effect in arena.fight_camera.compositor.compositor_effects, "the blur is in the camera's compositor")
-	_expect(look != null and look.effect.needs_motion_vectors and is_equal_approx(float(look.effect.get("intensity")), MotionBlurLook.INTENSITY), "the effect reads motion vectors at a 180° shutter")
-	var base: Transform3D = Transform3D.IDENTITY
-	_expect(MotionBlurLook.is_jump(base, base.translated(Vector3(3.0, 0.0, 0.0))), "a 3 m camera step is a cut")
-	_expect(MotionBlurLook.is_jump(base, base.rotated(Vector3.UP, deg_to_rad(45.0))), "a 45° turn in one frame is a cut")
-	_expect(not MotionBlurLook.is_jump(base, base.translated(Vector3(0.05, 0.0, 0.0))), "a broadcast drift is not a cut")
-	var camera: Camera3D = Camera3D.new()
+func _test_broadcast_lens(arena: GrapplingArena) -> void:
+	## Operator 17/12/2026: no motion blur; a lens that breathes and a soft background instead.
+	var camera: GrapplingCamera = arena.fight_camera
+	var focus: BroadcastFocus = camera.get_node_or_null("BroadcastFocus") as BroadcastFocus
+	var lens: CameraAttributesPractical = camera.attributes as CameraAttributesPractical
+	_expect(camera.compositor == null and camera.get_node_or_null("MotionBlurLook") == null, "the fight camera has no motion blur")
+	_expect(focus != null and lens != null and lens.dof_blur_far_enabled and not lens.dof_blur_near_enabled, "only what is behind the pair goes soft")
+	if focus != null and lens != null:
+		focus._process(0.0)
+		var reach: float = 0.0
+		for point: Vector3 in camera.framing_points():
+			reach = maxf(reach, camera.global_position.distance_to(point))
+		_expect(lens.dof_blur_far_distance > reach, "both fighters are inside the sharp range (%.2f > %.2f m)" % [lens.dof_blur_far_distance, reach])
+		_expect(is_equal_approx(lens.dof_blur_far_distance, camera.global_position.distance_to(camera.focus_world) + BroadcastFocus.SHARP_BEHIND_M), "the sharp range follows the focus")
+	_expect(BroadcastFocus.amount_for("ground") > BroadcastFocus.amount_for("standing"), "the background is softer on the ground")
+	_expect(is_equal_approx(GrapplingCamera.breath("submission", 0.0), -3.0), "the lens closes 3 degrees on a submission contest")
+	_expect(GrapplingCamera.breath("ground", 1.0) == 0.0 and GrapplingCamera.breath("ground", 2.0) < 0.0, "a ground position closes the lens only once it has been still for 1.5 s")
+	_expect(GrapplingCamera.breath("transition", 0.0) > 0.0 and GrapplingCamera.breath("standing", 9.0) == 0.0, "a standing transition opens the lens, standing leaves it")
 	GamePreferences.reduce_motion = true
-	_expect(MotionBlurLook.install(camera) == null and camera.compositor == null, "Reduce motion keeps the picture sharp")
-	if look != null:
-		look._process(0.0)
-		_expect(not look.effect.enabled, "Reduce motion switched on mid-fight takes the blur off")
+	_expect(GrapplingCamera.breath("submission", 0.0) == 0.0, "Reduce motion keeps the lens still")
 	GamePreferences.reduce_motion = false
-	camera.free()

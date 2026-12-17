@@ -70,44 +70,89 @@ func _test_step_slides_along_edges() -> void:
 ## off the hips; the Mixamo Idle keeps them within 5 cm).
 func _test_podium_gear() -> void:
 	## Operator 17/12/2026: sneakers and sunglasses go on by the bag, and "só não dá pra
-	## entrar no tatame com isso". A bag stands in for the models, which do not exist yet.
+	## entrar no tatame com isso". 
 	var rig: FighterRig = FighterRig.new()
 	root.add_child(rig)
 	rig.setup(Color.BLUE, "face_01", {})
 	var way: VenueWalkway = VenueWalkway.for_rules(BoutRules.named("ibjjf_open"))
-	var rows: Array[Dictionary] = [
-		{"id": "shoe", "kind": "sneakers", "brand": "reebok", "asset": "props/gear-bag"},
-		{"id": "shades", "kind": "eyewear", "brand": "oakley", "asset": "props/gear-bag"},
-	]
+	var rows: Array[Dictionary] = [CareerGear.entry("sneakers", "reebok_shaqnosis_low"), CareerGear.entry("eyewear", "oakley_suture_coat")]
 	_expect(PodiumGear.install(root, rig, way, [], func() -> bool: return true) == null, "an empty bag offers nothing")
 	var gear: PodiumGear = PodiumGear.install(root, rig, way, rows, func() -> bool: return true)
 	var mat: Vector2 = (way.areas[VenueWalkway.MAT] as Rect2).get_center()
 	var warmup: Vector2 = WarmupArea.mats_rect(way).get_center()
-	var body: MeshInstance3D = rig.skeleton.get_node(HumanAssembler.BODY_NODE)
-	var barefoot: int = body.mesh.get_surface_count()
 	rig.global_position = Vector3(gear.bag.x, 0.0, gear.bag.y)
 	_expect(gear.at_bag() and not gear.dressed() and way.contains(mat) and way.contains(warmup), "at the bag in fight gear, the mats open")
 	gear.change()
-	var held: Array[Node] = rig.skeleton.get_children().filter(func(node: Node) -> bool: return node.is_in_group(PodiumGear.GROUP))
+	var held: Array[Node] = rig.skeleton.get_children().filter(func(node: Node) -> bool: return node is BoneAttachment3D and node.is_in_group(PodiumGear.GROUP))
 	_expect(gear.dressed() and held.size() == 3, "two shoes and the sunglasses on his bones (%d)" % held.size())
-	_expect(body.mesh.get_surface_count() == barefoot - 1, "no skin of the feet under the sneakers")
 	_expect(not way.contains(mat) and not way.contains(warmup), "dressed, no mat takes his step")
 	for node: Node in held:
 		var box: Node3D = node.get_child(0) as Node3D
 		var at: Vector3 = (node as BoneAttachment3D).global_position
 		var size: float = (box.get_child(0) as Node3D).basis.get_scale().length()
 		_expect(size > 0.0 and is_finite(size) and at.y < 2.0, "%s sized on his body" % (node as BoneAttachment3D).bone_name)
+	for row: Dictionary in CareerGear.entries():
+		var own: Vector3 = PodiumGear.model_size(row)
+		# A shoe is longer than wide, sunglasses wider than tall: the heading of the row is right.
+		_expect(own.z > own.x * 1.8 if str(row["kind"]) == "sneakers" else own.x > own.y * 2.5, "%s faces +Z (%s)" % [row["id"], own])
 	var head: BoneAttachment3D = held.filter(func(node: Node) -> bool: return (node as BoneAttachment3D).bone_name == PodiumGear.HEAD_BONE)[0]
 	var glasses: Vector3 = (head.get_child(0) as Node3D).global_position
 	_expect(glasses.y > 1.5 and glasses.y < 1.85 and absf(glasses.x - rig.global_position.x) < 0.03, "the sunglasses sit at eye height, centred (%s)" % glasses)
 	var again: PodiumGear = PodiumGear.install(root, rig, VenueWalkway.for_rules(BoutRules.named("ibjjf_open")), [], func() -> bool: return true)
 	_expect(again != null and again.dressed() and not again.way.contains(mat), "after the podium he is still dressed, the mats still shut")
 	gear.change()
-	_expect(not gear.dressed() and body.mesh.get_surface_count() == barefoot and way.contains(mat), "back in fight gear: bare feet, the mat open")
+	_expect(not gear.dressed() and way.contains(mat), "back in fight gear, the mat open")
+	var body: MeshInstance3D = rig.skeleton.get_node(HumanAssembler.BODY_NODE)
+	_expect("feet" in ((body.get_meta(HumanAssembler.PART_META) as Array)[1] as PackedStringArray), "bare feet drawn again")
+	PodiumGear.wear(rig, rows)
+	_expect(not "feet" in ((body.get_meta(HumanAssembler.PART_META) as Array)[1] as PackedStringArray), "no toes drawn inside the sneakers")
+	var look: HumanAppearance = HumanAssembler.look_of(rig)
+	var feet: ArrayMesh = HumanAssembler.mixed_mesh("body", ["feet"], look.morph_weights(), look.residual_file)
+	var ankle: ArrayMesh = PodiumGear.above(feet, 0.09)
+	var lowest: float = INF
+	for index: int in ankle.surface_get_arrays(0)[Mesh.ARRAY_INDEX]:
+		lowest = minf(lowest, (ankle.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index].y)
+	_expect(lowest > 0.09 and PodiumGear.above(feet, 9.0).get_surface_count() == 0, "above() keeps only the skin over the collar (%.3f)" % lowest)
+	var flat: Dictionary = GlassesFit.relief(PackedVector3Array([Vector3(0, 0, 0.1), Vector3(0.02, 0, 0.1), Vector3(0, 0.02, 0.3)]), PackedInt32Array([0, 1, 2]))
+	_expect(float(flat[Vector2i(0, 0)]) >= 0.1 and float(flat[Vector2i(0, 0)]) < 0.125 and float(flat[Vector2i(0, 7)]) > 0.27 and not flat.has(Vector2i(7, 7)), "relief(): the furthest forward skin of each cell a triangle covers")
+	var flank: Dictionary = GlassesFit.relief(PackedVector3Array([Vector3(-0.07, 0, 0), Vector3(-0.07, 0, 0.02), Vector3(-0.09, 0.02, 0)]), PackedInt32Array([0, 1, 2]), true)
+	_expect(float(flank[Vector2i(0, 0)]) >= 0.07 and float(flank[Vector2i(0, 7)]) > 0.085 and not flank.has(Vector2i(7, 7)), "relief(flank): the furthest out skin of each cell of depth and height")
+	var rod: PackedVector3Array = []
+	var block: PackedVector3Array = []
+	for step: int in 12:
+		rod.append_array([Vector3(0.06, 0.0, -0.005 - step * 0.01), Vector3(0.065, 0.004, -0.005 - step * 0.01)])
+		block.append_array([Vector3(0.07, 0.03, -0.005 - step * 0.01), Vector3(0.07, 0.002, -0.005 - step * 0.01)])
+	block.append_array([Vector3(0.078, 0.012, -0.085), Vector3(0.078, -0.03, -0.085)])
+	var bend: Dictionary = GlassesFit.temple_bend(rod, block, 0.0, 0.0)
+	var shift: PackedFloat32Array = bend.shift
+	var lift: PackedFloat32Array = bend.lift
+	_expect(int(bend.rest) == 8 and is_equal_approx(shift[1], 0.013) and is_equal_approx(lift[9], 0.01) and is_equal_approx(lift[3], 0.01 / 3.0), "temple_bend(): out to the side of the head and, in a straight line from the hinge, up to the ear under the temple (rest %d, shift %.4f, lift %.4f)" % [bend.rest, shift[1], lift[9]])
+	_expect(int(GlassesFit.temple_bend(rod, PackedVector3Array([Vector3(0.07, 0.03, -0.01)]), 0.0, 0.0).rest) == -1, "temple_bend(): no ear, no lift")
+	PodiumGear.stow(rig)
 	_expect(rig.skeleton.get_children().filter(func(node: Node) -> bool: return node.is_in_group(PodiumGear.GROUP)).is_empty(), "nothing left on his bones")
 	again.queue_free()
 	gear.queue_free()
 	rig.queue_free()
+	# Operator 17/12/2026: "ou ele fica um pouco mais alto ou atravessa a orelha ou fica um
+	# pouco mais descolado do rosto". Both pairs on every face and on a heavy body.
+	var people: Array = [["face_05", {"build": Vector2(0.3, 1.0)}]]
+	for index: int in 12:
+		people.append(["face_%02d" % index, {}])
+	for person: Array in people:
+		for item: String in ["oakley_plantaris_sq", "oakley_suture_coat"]:
+			var wearer: FighterRig = FighterRig.new()
+			root.add_child(wearer)
+			wearer.setup(Color.BLUE, person[0], person[1])
+			PodiumGear.wear(wearer, [CareerGear.entry("eyewear", item)])
+			var fit: Dictionary = PodiumGear.glasses_report(wearer)
+			var said: String = "%s on %s%s" % [item, person[0], " (heavy)" if not (person[1] as Dictionary).is_empty() else ""]
+			_expect(int(fit.get("inside", 1)) == 0, "%s: nothing under the skin (%d points)" % [said, fit.get("inside", -1)])
+			_expect(float(fit.pads) > 0.0 and float(fit.pads) < 0.004, "%s: the pads sit on the nose (%.1f mm)" % [said, float(fit.pads) * 1000.0])
+			_expect(float(fit.brow) > 0.0005 and float(fit.brow) < 0.005 and float(fit.cheek) > 0.002 and float(fit.cheek) < 0.012, "%s: the frame lies close to brow and cheek (%.1f and %.1f mm)" % [said, float(fit.brow) * 1000.0, float(fit.cheek) * 1000.0])
+			_expect(absf(float(fit.lens)) < 0.0065, "%s: the lenses are over the eyes (%.1f mm)" % [said, float(fit.lens) * 1000.0])
+			_expect(float(fit.temple) > 0.001 and float(fit.temple) < 0.005, "%s: the temples run along the head (%.1f mm off it)" % [said, float(fit.temple) * 1000.0])
+			_expect(float(fit.ear) > -0.0035 and float(fit.ear) < 0.0005, "%s: the temples rest on the ears (%.1f mm)" % [said, float(fit.ear) * 1000.0])
+			wearer.free()
 
 
 func _test_mixamo_idle_stands_like_the_fighters() -> void:
