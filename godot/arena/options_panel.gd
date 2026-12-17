@@ -11,6 +11,8 @@ const WIDTH: float = 760.0
 var language: Button
 var units: Button
 var motion: Button
+var icons: Button
+const ICON_NAMES: Dictionary = {GamePreferences.PAD_AUTO: "Automatic", PadGlyphs.PLAYSTATION: "PlayStation", PadGlyphs.XBOX: "Xbox"}
 ## Only with an account service set up (AccountConfig).
 var account: Button
 ## Only where the game updates itself (Updater).
@@ -36,6 +38,7 @@ func _ready() -> void:
 	language = _row(rows, _toggle_language)
 	units = _row(rows, _toggle_units)
 	motion = _row(rows, _toggle_motion)
+	icons = _row(rows, _next_icons)
 	if AccountConfig.configured():
 		account = _row(rows, open_account)
 		account.text = LocalText.label("Account")
@@ -99,7 +102,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		closed.emit()
 	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
 		var focused: Control = get_viewport().gui_get_focus_owner()
-		if focused in [language, units, motion]:
+		if focused in [language, units, motion, icons]:
 			get_viewport().set_input_as_handled()
 			(focused as Button).pressed.emit()
 
@@ -120,11 +123,18 @@ func _toggle_motion() -> void:
 	_refresh()
 
 
+func _next_icons() -> void:
+	var at: int = GamePreferences.PAD_ICONS.find(GamePreferences.pad_icons)
+	GamePreferences.set_pad_icons(GamePreferences.PAD_ICONS[(at + 1) % GamePreferences.PAD_ICONS.size()], get_tree().root)
+	_refresh()
+
+
 func _refresh() -> void:
 	var brazilian: bool = TranslationServer.get_locale() == GamePreferences.BRAZILIAN
 	language.text = setting_text("Language", "Português (Brasil)" if brazilian else "English")
 	units.text = setting_text("Measurement units", "cm / kg" if GamePreferences.metric else "ft / lbs")
 	motion.text = setting_text("Reduce motion", "On" if GamePreferences.reduce_motion else "Off")
+	icons.text = setting_text("Button icons", str(ICON_NAMES[GamePreferences.pad_icons]))
 
 
 static func setting_text(setting: String, value: String) -> String:

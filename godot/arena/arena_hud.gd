@@ -13,8 +13,8 @@ static func install(arena: GrapplingArena) -> void:
 	arena.submission_hud = SubmissionHud.new()
 	layer.add_child(arena.submission_hud)
 	arena.submission_hud.configure(arena.submission_minigame)
-	arena.range_arc = RangeArc.new()
-	arena.add_child(arena.range_arc)
+	arena.range_letters = RangeLetters.new()
+	layer.add_child(arena.range_letters)
 	arena.stamina_hud = StaminaHud.new()
 	layer.add_child(arena.stamina_hud)
 	arena.stamina_hud.refresh(arena.state_machine.stamina_a, arena.state_machine.stamina_b)
@@ -54,7 +54,7 @@ static func refresh(arena: GrapplingArena) -> void:
 	var in_intro: bool = arena.intro != null and arena.intro.active()
 	var shown: bool = not in_intro and not arena.practice
 	var step: float = arena.get_physics_process_delta_time()
-	if arena.range_arc != null:
+	if arena.range_letters != null and arena.stamina_hud != null:
 		refresh_range(arena, in_intro)
 	if arena.stamina_hud != null:
 		arena.stamina_hud.visible = not in_intro
@@ -73,7 +73,7 @@ static func refresh(arena: GrapplingArena) -> void:
 
 
 static func refresh_range(arena: GrapplingArena, in_intro: bool) -> void:
-	## Half-moon under Blue's feet: only while both stand apart and may attack.
+	## A C T over Blue's stamina bar: only while both stand apart and may attack.
 	var standing: bool = (
 		arena.state_machine.current_state == "NEUTRAL"
 		and not arena.is_transitioning
@@ -81,11 +81,7 @@ static func refresh_range(arena: GrapplingArena, in_intro: bool) -> void:
 		and not arena.interval
 		and not in_intro
 	)
-	var blue: Vector3 = arena.fighter_a.get_bip_world_position()
-	var red: Vector3 = arena.fighter_b.get_bip_world_position()
-	blue.y = arena.fighter_a.global_position.y
-	red.y = arena.fighter_b.global_position.y
-	arena.range_arc.refresh(standing, blue, red, arena.routes_for("NEUTRAL") if standing else {})
+	arena.range_letters.refresh(standing, arena.stamina_hud.blue_bar.get_global_rect(), arena._fighter_distance_m(), arena.routes_for("NEUTRAL") if standing else {})
 
 
 static func round_cut(arena: GrapplingArena, caption: String) -> void:

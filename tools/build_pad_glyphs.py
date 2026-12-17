@@ -12,7 +12,12 @@ face symbol (cross blue, circle red, square pink, triangle green); the
 shoulder, stick and OPTIONS buttons carry white stroked letters, so no font
 is needed and they stay sharp at any size.
 
-Usage: python3 tools/build_pad_glyphs.py [output_dir]
+A second set, in the same drawing, carries the Xbox names of the same buttons
+(operator, 17/12/2026: "coloque glyphs de xbox também"): A B X Y in their
+colours, LB RB LT RT, and the stick clicks as LS and RS inside a second ring.
+It keeps the file names of the DualSense set, so the game only changes folder.
+
+Usage: python3 tools/build_pad_glyphs.py [output_dir] [xbox_output_dir]
 """
 
 from __future__ import annotations
@@ -32,8 +37,21 @@ FACE = {
     "square": "#ff7ad5",
     "triangle": "#3ee08f",
 }
+XBOX_DIR = DEFAULT_DIR.parent / "pad_xbox"
+# Xbox name and colour of each face button, by the DualSense file it stands for.
+XBOX_FACE = {
+    "cross": ("A", "#6bd34a"),
+    "circle": ("B", "#ff5c6c"),
+    "square": ("X", "#5aa7ff"),
+    "triangle": ("Y", "#ffd23e"),
+}
 # Stroked letters in a 10 x 16 box (y down).
 LETTERS = {
+    "A": "M0.6 16 L5 0 L9.4 16 M2.3 10.6 H7.7",
+    "B": "M1 0 V16 H6 C10.8 16 10.8 8 6 8 H1 M6 8 C10 8 10 0 6 0 H1",
+    "T": "M0.5 0 H9.5 M5 0 V16",
+    "X": "M0.8 0 L9.2 16 M9.2 0 L0.8 16",
+    "Y": "M0.6 0 L5 8 L9.4 0 M5 8 V16",
     "L": "M1 0 V16 H9.5",
     "R": "M1 16 V0 H6 C10.5 0 10.5 8 6 8 H1 M5.5 8 L9.8 16",
     "S": "M9.2 2.6 C7.6 -0.3 1 -0.4 1 4 C1 8.2 9.4 7.6 9.4 12 C9.4 16.6 2.2 16.6 0.6 13.4",
@@ -64,8 +82,8 @@ def disc(radius: float = 29.0) -> str:
     return f'<circle cx="32" cy="32" r="{radius:g}" fill="{BODY}" stroke="{RIM}" stroke-width="2.5"/>'
 
 
-def label(text: str, center_x: float, center_y: float, height: float, width: float = 4.2) -> str:
-    """White stroked letters centred on (center_x, center_y), `height` px tall."""
+def label(text: str, center_x: float, center_y: float, height: float, width: float = 4.2, color: str = INK) -> str:
+    """Stroked letters (white unless `color`) centred on (center_x, center_y), `height` px tall."""
     scale = height / LETTER_H
     total = len(text) * LETTER_W + (len(text) - 1) * LETTER_GAP
     left = center_x - total * scale / 2.0
@@ -75,7 +93,7 @@ def label(text: str, center_x: float, center_y: float, height: float, width: flo
         x = left + index * (LETTER_W + LETTER_GAP) * scale
         parts.append(
             f'<path transform="translate({x:.2f} {top:.2f}) scale({scale:.4f})" d="{LETTERS[char]}" '
-            f'{stroke(INK, width / scale)}/>'
+            f'{stroke(color, width / scale)}/>'
         )
     return "".join(parts)
 
@@ -135,6 +153,28 @@ def dpad(lit: str) -> str:
     return svg(64, body)
 
 
+def xbox_glyphs() -> dict[str, str]:
+    """The DualSense set with the Xbox drawing wherever the two pads differ."""
+    out = glyphs()
+    for name, (letter, color) in XBOX_FACE.items():
+        out[name] = svg(64, disc() + label(letter, 32, 32, 26, 5.4, color))
+    for name, text in (("l1", "LB"), ("r1", "RB")):
+        out[name] = bumper(text)
+    for name, text in (("l2", "LT"), ("r2", "RT")):
+        out[name] = trigger(text)
+    ring = f'<circle cx="32" cy="32" r="23.5" {stroke(RIM, 2.5)}/>'
+    for name, text in (("l3", "LS"), ("r3", "RS")):
+        out[name] = svg(64, disc() + ring + label(text, 32, 32, 18, 4.4))
+    return out
+
+
+def write(target: Path, drawn: dict[str, str]) -> None:
+    target.mkdir(parents=True, exist_ok=True)
+    for name, text in drawn.items():
+        (target / f"{name}.svg").write_text(text, encoding="utf-8")
+    print(f"wrote {len(drawn)} glyphs to {target}")
+
+
 def glyphs() -> dict[str, str]:
     out = {name: face(name) for name in FACE}
     for text in ("L1", "R1"):
@@ -155,11 +195,8 @@ def glyphs() -> dict[str, str]:
 
 
 def main() -> None:
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DIR
-    target.mkdir(parents=True, exist_ok=True)
-    for name, text in glyphs().items():
-        (target / f"{name}.svg").write_text(text, encoding="utf-8")
-    print(f"wrote {len(glyphs())} glyphs to {target}")
+    write(Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DIR, glyphs())
+    write(Path(sys.argv[2]) if len(sys.argv) > 2 else XBOX_DIR, xbox_glyphs())
 
 
 if __name__ == "__main__":

@@ -49,10 +49,20 @@ Windows, com DualSense.
 - **Montagem da carreira estilo NBA 2K:** notas em colunas verticais
   (`CafRatingColumns`), sem tabelas de texto miúdo; peso e altura pelo pad de
   composição (X = peso, Y = altura); a divisão segue o peso; TRAIT com ícone.
-- **Só controle, só PlayStation.** Nenhum atalho de teclado (testes podem
-  injetar teclado para provar que é ignorado). Todo prompt usa os glifos
-  DualSense desenhados (`PadGlyphs`, `assets/ui/pad`,
-  `tools/build_pad_glyphs.py`); nunca mencionar Xbox, "A", "LB", "RT".
+- **Só controle.** Nenhum atalho de teclado (testes podem injetar teclado para
+  provar que é ignorado). Todo prompt é escrito com os símbolos do DualSense e
+  desenhado pelos glifos do projeto (`PadGlyphs`, `tools/build_pad_glyphs.py`),
+  nunca com letra de fonte. **Glifos de Xbox** (operador, 17/12/2026: "coloque
+  glyphs de xbox também, deixe no options ou reconheça qual joystick está no
+  momento"; até então era só PlayStation): `assets/ui/pad_xbox` tem os mesmos
+  arquivos com A B X Y, LB RB LT RT e os cliques do analógico como LS e RS num
+  aro duplo. `GamePreferences` escolhe o conjunto pelo nome do controle que
+  apertou um botão por último (`pad_style`: nome com xbox, xinput ou microsoft)
+  e redesenha o que já está na tela (`PadGlyphs.restyle`); OPTIONS → ÍCONES DOS
+  BOTÕES fixa AUTOMÁTICO, PLAYSTATION ou XBOX (`display/pad_icons`). No código
+  e nos textos o prompt continua com os símbolos do DualSense. Regressão em
+  `run_presentation_tests.gd`. Conferido por teste e pela imagem dos glifos;
+  nenhum controle de Xbox foi ligado.
 - **Fidelidade total, alvo Mac M4 (06/12/2026):** gráficos e física
   completos, mirando Apple M4 ou superior (60 FPS estáveis em 1080p, medidos
   pelo operador no Mac); a Iris Xe deixa de ser o limite. O controle segue o modo Amateur do original com os ajustes
@@ -358,9 +368,16 @@ Uma tabela única lida pela entrada, pela lista Moves e pelo Learn to Play.
   começa no evento `0xf4` do clipe, quando o original libera o lutador
   (`ChainWindow`).
 - A lista de comandos fica em OPTIONS → Moves (abas Posições / Quedas / Finalizações / Defesa).
-- Meia-lua de distância (`RangeArc`): esquerda clinch, meio double leg,
-  direita kani basami; entrada na distância ideal dá 4 quadros a menos de
-  defesa (`StandingRange`).
+- Guia de distância em pé (`RangeLetters`, `StandingRange`; entrada na
+  distância ideal dá 4 quadros a menos de defesa): três letras em quadradinhos
+  sobre a barra de energia do jogador, acima do placar, na ordem A C T (attack
+  = kani basami, clinch, takedown = double leg). Cinza fora de alcance, âmbar
+  dentro do alcance, verde na distância ideal. Nada é desenhado no tatame nem ao
+  lado dos lutadores: a meia-lua (de 04/12/2026) e as barrinhas laterais saíram
+  (operador, 17/12/2026: "podem ficar só as letras acima do placar", "a meia lua
+  não faz sentido, nem a barra elas poluem visualmente o cenario da luta").
+  Regressão em `run_standing_range_tests.gd`. Conferido por teste e por captura
+  offscreen; não foi visto numa luta jogada.
 - Double leg: `40000_00` (tiro solo) → `FC000_00` → final escolhido por
   `DoubleLegFinish` (`FC013` limpa → 100 kg, `FC010` → guarda fechada,
   `FC011` disputada → meia colada).

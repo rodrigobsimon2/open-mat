@@ -8,9 +8,16 @@ extends RefCounted
 ## Tokens: ✕ ○ □ △, L1 R1 L2 R2, LS RS L3 R3, OPTIONS (START is shown as
 ## OPTIONS, the DualSense has no START), D-PAD, ▲▼ / ↕ (D-pad up / down),
 ## ◀▶ / ◀ ▶ (D-pad left / right), ▲ ▼ ◀ ▶ alone and an "X" after "+ " ("L1 + X").
+## Prompts are always written with the DualSense tokens. With `style` on XBOX the same
+## tokens draw the Xbox buttons (operator 17/12/2026: "coloque glyphs de xbox também,
+## deixe no options ou reconheça qual joystick está no momento"): ✕ ○ □ △ become
+## A B X Y, L1 R1 L2 R2 become LB RB LT RT. GamePreferences chooses the style.
 ## Example: PadGlyphs.rich("✕ SELECT    ○ BACK", 18, Color.WHITE)
 
-const DIR: String = "res://assets/ui/pad/"
+const PLAYSTATION: String = "playstation"
+const XBOX: String = "xbox"
+## The same file names in both folders.
+const DIRS: Dictionary = {PLAYSTATION: "res://assets/ui/pad/", XBOX: "res://assets/ui/pad_xbox/"}
 const TOKENS: Dictionary = {
 	"✕": "cross", "○": "circle", "□": "square", "△": "triangle",
 	"L1": "l1", "R1": "r1", "L2": "l2", "R2": "r2",
@@ -22,6 +29,7 @@ const TOKENS: Dictionary = {
 const SCALE: float = 1.3
 const PATTERN: String = "◀ ?▶|[◀▶]|▲▼|[▲▼]|↕|[✕○□△]|\\bD-PAD\\b|\\b[LR][123S]\\b|\\bOPTIONS\\b|\\bSTART\\b|(?<=\\+ )X\\b"
 
+static var style: String = PLAYSTATION
 static var _regex: RegEx = null
 static var _cache: Dictionary = {}
 
@@ -32,7 +40,26 @@ static func glyph_name(token: String) -> String:
 
 static func path(token: String) -> String:
 	var name: String = glyph_name(token)
-	return "" if name.is_empty() else DIR + name + ".svg"
+	return "" if name.is_empty() else str(DIRS[style]) + name + ".svg"
+
+
+static func restyle(next: String, under: Node) -> void:
+	## Switches the set and redraws what is already on screen under `under`: every glyph in
+	## a RichTextLabel and every button icon. Example: PadGlyphs.restyle(PadGlyphs.XBOX, get_tree().root)
+	if not DIRS.has(next) or next == style:
+		return
+	var before: String = DIRS[style]
+	style = next
+	if under == null:
+		return
+	for node: Node in under.find_children("*", "RichTextLabel", true, false):
+		var label: RichTextLabel = node as RichTextLabel
+		if before in label.text:
+			label.text = label.text.replace(before, str(DIRS[style]))
+	for node: Node in under.find_children("*", "Button", true, false):
+		var button: Button = node as Button
+		if button.icon != null and button.icon.resource_path.begins_with(before):
+			button.icon = load(button.icon.resource_path.replace(before, str(DIRS[style]))) as Texture2D
 
 
 static func texture(token: String) -> Texture2D:

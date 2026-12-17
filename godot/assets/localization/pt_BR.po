@@ -694,8 +694,8 @@ msgstr "Clinch: pegada simples na nuca"
 msgid "Close the Guard"
 msgstr "Feche a guarda"
 
-msgid "Close the distance: the half-moon at your feet lights up in range."
-msgstr "Encurte a distância até a meia-lua aos seus pés indicar alcance."
+msgid "Close the distance: the C over your stamina bar lights up in range."
+msgstr "Encurte a distância até o C sobre a sua barra de energia acender."
 
 msgid "Closed Guard"
 msgstr "Guarda fechada"
@@ -1198,8 +1198,8 @@ msgstr "Kani basami → chave de calcanhar por dentro"
 msgid "Kani basami"
 msgstr "Kani basami"
 
-msgid "Keep the right end of the half-moon green."
-msgstr "Mantenha a ponta direita da meia-lua verde."
+msgid "Keep the A over your stamina bar green."
+msgstr "Mantenha o A sobre a sua barra de energia verde."
 
 msgid "Kimura from Half Guard"
 msgstr "Kimura da meia-guarda"
@@ -2122,8 +2122,8 @@ msgstr "Cruze o passo e derrube o adversário."
 msgid "Step around the mat. The camera sets the direction."
 msgstr "Ande pelo tatame. A câmera define a direção."
 
-msgid "Step in until the middle of the half-moon at your feet turns green."
-msgstr "Aproxime-se até o meio da meia-lua ficar verde."
+msgid "Step in until the T over your stamina bar turns green."
+msgstr "Aproxime-se até o T sobre a sua barra de energia ficar verde."
 
 msgid "Submission Locked In: Arm Triangle from Mount"
 msgstr "Finalização encaixada: triângulo de braço da montada"
@@ -3278,6 +3278,12 @@ msgstr "Unidades de medida"
 
 msgid "Reduce motion"
 msgstr "Reduzir movimento"
+
+msgid "Automatic"
+msgstr "Automático"
+
+msgid "Button icons"
+msgstr "Ícones dos botões"
 
 msgid "On"
 msgstr "Ligado"

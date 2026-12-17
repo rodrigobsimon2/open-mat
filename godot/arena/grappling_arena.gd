@@ -140,7 +140,7 @@ var standing_entry: StandingEntry = StandingEntry.new()
 var _entry_route: Dictionary = {}
 ## Frames the measure of the running standing entry adds to the block window.
 var pending_range_frames: int = 0
-var range_arc: RangeArc
+var range_letters: RangeLetters
 var clinch_walk: ClinchWalk = ClinchWalk.new()
 ## Second paired clip of the transition in progress and the clip it follows.
 var _chain_clip: String = ""

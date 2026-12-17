@@ -30,8 +30,8 @@ func _shoot(arena: GrapplingArena, out_path: String) -> void:
 		await process_frame
 	for layer: Node in arena.find_children("*", "CanvasLayer", true, false):
 		layer.set("visible", false)
-	if arena.range_arc != null:
-		arena.range_arc.visible = false  # the standing-range guide is HUD, not venue
+	if arena.range_letters != null:
+		arena.range_letters.visible = false  # the standing-range guide is HUD, not venue
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var error: Error = root.get_texture().get_image().save_png(out_path)

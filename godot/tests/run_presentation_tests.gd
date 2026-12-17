@@ -248,6 +248,7 @@ func _test_title_presentation() -> void:
 	var saved: ConfigFile = ConfigFile.new()
 	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("display", "language") == "pt_BR" and not saved.get_value("display", "metric"), "unit override persists separately")
 	options.language.pressed.emit()
+	_test_pad_icons(options)
 	options.closed.emit()
 	_expect(title.options_panel == null and title.buttons[TitlePresentation.MENU_OPTIONS].has_focus(), "closing Options restores controller focus")
 	_expect(title.buttons[0].text == "CAREER MODE" and not "Events showcase" in TitlePresentation.MENU_ITEMS, "the menu opens on Career mode, the showcase is gone (operator 10/12/2026)")
@@ -396,6 +397,39 @@ func _test_soundtrack() -> void:
 	_expect(not player.card.visible, "NOW PLAYING card hides after hold")
 	_expect(InputMap.has_action(SoundtrackPlayer.SKIP_ACTION), "R3 skip action registered")
 	player.free()
+
+
+func _test_pad_icons(options: OptionsPanel) -> void:
+	## Operator 17/12/2026: "coloque glyphs de xbox também, deixe no options ou reconheça
+	## qual joystick está no momento".
+	_expect(GamePreferences.pad_style("Xbox Series X Controller") == PadGlyphs.XBOX and GamePreferences.pad_style("XInput Gamepad") == PadGlyphs.XBOX, "pad_style(): a Microsoft pad draws the Xbox buttons")
+	_expect(GamePreferences.pad_style("DualSense Wireless Controller") == PadGlyphs.PLAYSTATION and GamePreferences.pad_style("") == PadGlyphs.PLAYSTATION, "pad_style(): any other pad, or none, draws the DualSense")
+	for token: String in PadGlyphs.TOKENS:
+		var file: String = str(PadGlyphs.DIRS[PadGlyphs.XBOX]) + str(PadGlyphs.TOKENS[token]) + ".svg"
+		_expect(ResourceLoader.exists(file), "the Xbox set has %s" % file)
+	var prompts: RichTextLabel = UiKit.prompt_bar([["✕", "Select"], ["L1", "Tabs"]])
+	var button: Button = Button.new()
+	button.text = "✕  CONTINUE"
+	PadGlyphs.decorate_button(button)
+	options.add_child(prompts)
+	options.add_child(button)
+	_expect(GamePreferences.pad_icons == GamePreferences.PAD_AUTO and PadGlyphs.style == PadGlyphs.PLAYSTATION and "AUTOM" in options.icons.text.to_upper(), "icons start on automatic, and without a pad that is the DualSense (%s)" % options.icons.text)
+	GamePreferences.pad_name = "Xbox Wireless Controller"
+	GamePreferences.apply_pad_icons(root)
+	_expect(PadGlyphs.style == PadGlyphs.XBOX and "pad_xbox/cross.svg" in prompts.text and "pad_xbox/l1.svg" in prompts.text and "ui/pad/" not in prompts.text, "an Xbox pad redraws the prompts on screen")
+	_expect(button.icon.resource_path == "res://assets/ui/pad_xbox/cross.svg", "and the icon of a button (%s)" % button.icon.resource_path)
+	options.icons.pressed.emit()
+	_expect(GamePreferences.pad_icons == PadGlyphs.PLAYSTATION and PadGlyphs.style == PadGlyphs.PLAYSTATION and "ui/pad/cross.svg" in prompts.text and "PLAYSTATION" in options.icons.text, "Options fixes the DualSense set over the pad in use")
+	options.icons.pressed.emit()
+	_expect(PadGlyphs.style == PadGlyphs.XBOX and PadGlyphs.path("R2") == "res://assets/ui/pad_xbox/r2.svg" and "XBOX" in options.icons.text, "then the Xbox set")
+	var saved: ConfigFile = ConfigFile.new()
+	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("display", "pad_icons") == PadGlyphs.XBOX, "the choice is saved")
+	options.icons.pressed.emit()
+	GamePreferences.pad_name = ""
+	GamePreferences.apply_pad_icons(root)
+	_expect(GamePreferences.pad_icons == GamePreferences.PAD_AUTO and PadGlyphs.style == PadGlyphs.PLAYSTATION, "and back to automatic")
+	prompts.free()
+	button.free()
 
 
 func _test_broadcast_lens(arena: GrapplingArena) -> void:
