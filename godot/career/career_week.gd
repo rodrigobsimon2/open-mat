@@ -2,8 +2,8 @@ class_name CareerWeek
 extends RefCounted
 ## Weekly and monthly loop (spec v1.5 §2):
 ## - five camp blocks per week, training or recovery only (operator 16/12/2026); each
-##   costs/gives cash, weekly energy, monthly fatigue and skill points (to the
-##   CafProfile);
+##   costs/gives Mat Coins, weekly energy, monthly fatigue and rating work
+##   (CareerTraining);
 ## - fatigue follows the athlete and sets the energy of the next week
 ##   (CareerCondition); the planned blocks spend it as they are slotted
 ##   (planned_energy, shown in the header) and run_week deducts it before the refill
@@ -17,9 +17,9 @@ extends RefCounted
 ##   and month 12 pays the IBJJF ranking prizes.
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
 ##   80+ -25% (+ camp injury risk).
-## - skill points (operator, 30/11/2026: harder to raise the overall): each training
-##   block pays 1 SP; a camp run with monthly fatigue at 75+ pays half
-##   (OVERTRAINED_SP_SCALE), the fraction kept in CareerState.sp_progress.
+## - rating work (operator 16/12/2026, Mat Coins): each training block is one block of
+##   work for the ratings it trains; a camp run with monthly fatigue at 75+ gives half
+##   (OVERTRAINED_SP_SCALE).
 ## Prototype: the injury roll.
 ## Example: CareerWeek.preview(state, CareerCatalog.action("drill")).energy -> -25
 
@@ -30,7 +30,7 @@ const INJURY_FATIGUE: int = 80
 ## sizes: in an event week a separate agenda entry holds the competition
 ## (weigh-in, bouts) and takes EVENT_ENERGY of the week; every bout
 ## fought adds BOUT_FATIGUE to the month (CareerResults.apply_bout), which cuts
-## the starting stamina ceiling at 50+/80+ and the skill points at 75+.
+## the starting stamina ceiling at 50+/80+ and the rating work at 75+.
 const EVENT_ENERGY: int = 40
 const BOUT_FATIGUE: int = 10
 const OVERTRAINED_SP_SCALE: float = 0.5
@@ -44,9 +44,8 @@ class Delta:
 	var cash: int = 0
 	var energy: int = 0
 	var fatigue: int = 0
-	var sp: int = 0
-	## Exact skill points (overtraining halves them); `sp` is it rounded for display.
-	var sp_exact: float = 0.0
+	## Blocks of rating work (CareerTraining); overtraining halves them.
+	var training: float = 0.0
 
 
 class MonthReport:
@@ -69,8 +68,7 @@ static func preview(state: CareerState, entry: Dictionary) -> Delta:
 	delta.energy = int(entry["energy"])
 	delta.fatigue = int(entry["fatigue"])
 	var multiplier: float = OVERTRAINED_SP_SCALE if state.monthly_fatigue >= HIGH_FATIGUE else 1.0
-	delta.sp_exact = minf(float(entry["sp"]), CafProfile.POINTS_PER_BOUT) * multiplier
-	delta.sp = roundi(delta.sp_exact)
+	delta.training = float(entry.get("train", 0.0)) * multiplier
 	return delta
 
 
@@ -87,7 +85,7 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary) -> St
 	if camp_done(state):
 		return "CAMP DONE THIS WEEK"
 	if bool(entry.get("heals", false)) and state.cash < 150:
-		return "NOT ENOUGH CASH"
+		return "NOT ENOUGH MAT COINS"
 	if planned_energy(state, slot) + int(entry["energy"]) < 0:
 		return "NOT ENOUGH ENERGY"
 	return ""
@@ -123,6 +121,8 @@ static func assign(state: CareerState, slot: int, action_id: String) -> bool:
 		return false
 	if not action_id.is_empty() and (entry.is_empty() or not block_reason(state, slot, entry).is_empty()):
 		return false
+	if state.slots[slot] != action_id:
+		state.session_grades.erase(str(slot))  # another block: the session played is gone
 	state.slots[slot] = action_id
 	return true
 
@@ -144,24 +144,23 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 		var entry: Dictionary = CareerCatalog.action(action_id)
 		if entry.is_empty():
 			continue
-		_add(total, CareerCondition.block_delta(state, index, entry))
+		var block: Delta = CareerCondition.block_delta(state, index, entry)
+		_add(total, block)
+		if profile != null:
+			CareerTraining.train(state, profile, CareerTraining.targets(action_id, profile), block.training * CareerTraining.block_worth(state, index))
 		CareerCondition.record_training(state, action_id)
 		if action_id == "physio":
 			state.injured = false
 	if CareerTeaching.due(state):
 		_add(total, preview(state, CareerCatalog.TEACHING))
 		_record_class(state)
+	state.session_grades = {}
 	state.cash = maxi(0, state.cash + total.cash)
 	if week_event(state) != null:
 		total.energy -= EVENT_ENERGY
 	state.weekly_energy = clampi(state.weekly_energy + total.energy, 0, CareerState.FULL_ENERGY)
 	var already_injured: bool = state.injured
 	state.monthly_fatigue += total.fatigue
-	if profile != null:
-		state.sp_progress += total.sp_exact
-		var whole: int = floori(state.sp_progress + 0.0001)
-		profile.skill_points += whole
-		state.sp_progress = maxf(state.sp_progress - whole, 0.0)
 	if state.monthly_fatigue >= INJURY_FATIGUE + 10 and not already_injured:
 		state.injured = true  # overtraining camp injury (proto threshold)
 	return total
@@ -178,8 +177,7 @@ static func _add(total: Delta, delta: Delta) -> void:
 	total.cash += delta.cash
 	total.energy += delta.energy
 	total.fatigue += delta.fatigue
-	total.sp_exact += delta.sp_exact
-	total.sp = roundi(total.sp_exact)
+	total.training += delta.training
 
 
 static func camp_done(state: CareerState) -> bool:

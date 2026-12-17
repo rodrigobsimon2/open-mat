@@ -30,3 +30,8 @@ cuff_r_lo      414 747         924 747
 # the front-left sleeve is stamped on both arms, with the right arm mirrored.
 decal left_arm inputs/rashguard_kits/braus_ranked_sleeve_left.png 0 0 54 54  0.12 0.49  234 135 68
 decal right_arm inputs/rashguard_kits/braus_ranked_sleeve_right.png 0 0 54 54  0.12 0.49  234 135 68
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 138 384 366 426
+keep back 730 290 798 330
+keep back 664 714 864 730

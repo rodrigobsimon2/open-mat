@@ -5,7 +5,7 @@ extends CareerModal
 ## the spirit of FIFA's career sim screen. The week is already applied
 ## (CareerSession.advance_week); this screen plays it back:
 ## - the seven days light up one by one, each finished block logs what it gave;
-## - cash, followers, fatigue and skill points count from the old values to the
+## - cash, followers and fatigue count from the old values to the
 ##   new ones while the days run, and energy drains as the blocks spend it
 ##   (it refills for the next week);
 ## - at the end, WEEK COMPLETE with the new messages and the new date. ✕ skips the
@@ -34,7 +34,6 @@ class Snapshot:
 	## Energy at the start of the week and what the planned blocks leave.
 	var energy: int = 0
 	var energy_left: int = 0
-	var skill_points: int = 0
 	var feed_size: int = 0
 	var invites: int = 0
 	## One entry per block: {"days": [first, last], "name": String, "line": String}.
@@ -49,7 +48,6 @@ class Snapshot:
 		shot.fatigue = state.monthly_fatigue
 		shot.energy = state.weekly_energy
 		shot.energy_left = CareerWeek.planned_energy(state)
-		shot.skill_points = session.profile.skill_points
 		shot.feed_size = state.feed.size()
 		shot.invites = state.invites.size()
 		shot.blocks = plan(state)
@@ -170,11 +168,10 @@ func _counter_column() -> Control:
 	column.add_child(CareerFifa.title("THIS WEEK", 22, CareerFifa.MUTED_LIGHT, 700))
 	var state: CareerState = hub.session.state
 	for row: Array in [
-		["cash", "CASH", before.cash, state.cash],
+		["cash", "MAT COINS", before.cash, state.cash],
 		["followers", "FOLLOWERS", before.followers, state.followers],
 		["energy", "ENERGY", before.energy, before.energy_left],
 		["fatigue", "FATIGUE", before.fatigue, state.monthly_fatigue],
-		["sp", "SKILL POINTS", before.skill_points, hub.session.profile.skill_points],
 	]:
 		var line: HBoxContainer = CareerStyle.hbox(10)
 		var key: Label = CareerFifa.title(str(row[1]), 24, UiTokens.INK, 700)
@@ -225,7 +222,7 @@ func _apply(share: float) -> void:
 		(entry["value"] as Label).text = CareerStyle.money(shown) if key == "cash" else CareerHeader._thousands(shown)
 		var diff: int = shown - int(entry["from"])
 		var label: Label = entry["change"]
-		label.text = "" if diff == 0 else (("+$" if diff > 0 else "-$") + str(absi(diff)) if key == "cash" else CareerStyle.signed(diff))
+		label.text = "" if diff == 0 else (("+" if diff > 0 else "") + CareerStyle.money(diff) if key == "cash" else CareerStyle.signed(diff))
 		var good: bool = diff < 0 if key == "fatigue" else diff > 0
 		label.add_theme_color_override("font_color", CareerStyle.GREEN if good else (CareerStyle.AMBER if diff != 0 else CareerFifa.MUTED_LIGHT))
 	if progress_fill != null:

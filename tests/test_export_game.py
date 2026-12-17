@@ -248,9 +248,10 @@ class ExportGameTest(unittest.TestCase):
     def test_site_shows_the_project_version(self):
         settings = (ROOT / "godot/project.godot").read_text()
         version = settings.split('config/version="', 1)[1].split('"', 1)[0]
-        page = (ROOT / "site/index.html").read_text()
-        self.assertIn(f"Versão {version}", page)
-        self.assertEqual(set(re.findall(r"\b\d+\.\d+\.\d+\b", page)), {version})
+        for path, heading in (("site/index.html", "Versão"), ("site/en/index.html", "Version")):
+            page = (ROOT / path).read_text()
+            self.assertIn(f"{heading} {version}", page)
+            self.assertEqual(set(re.findall(r"\b\d+\.\d+\.\d+\b", page)), {version})
 
     def test_presets_are_the_ones_the_script_exports(self):
         presets = configparser.ConfigParser(comment_prefixes=(";",), interpolation=None)

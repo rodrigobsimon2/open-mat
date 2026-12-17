@@ -190,16 +190,17 @@ func _test_profile_traits() -> void:
 	var profile: CafProfile = CafProfile.new()
 	profile.archetype_id = "guard_player"
 	profile.career_build = true
-	_expect(profile.trait_price("sweeper") == 10 and profile.trait_price("shot_specialist") == 15, "natural traits cost 2/3")
-	_expect(profile.trait_block_reason("sweeper") == "NEEDS 10 SP", "needs skill points")
+	_expect(profile.trait_price("sweeper") == 10 * CafProfile.MC_PER_POINT and profile.trait_price("shot_specialist") == 15 * CafProfile.MC_PER_POINT, "natural traits cost 2/3")
+	_expect(profile.trait_block_reason("sweeper") == "NEEDS 2,500 MC", "needs Mat Coins")
 	_expect(profile.trait_block_reason("shot_specialist").begins_with("NEEDS TAKEDOWN OFF"), "needs the rating")
-	profile.skill_points = 40
-	_expect(profile.buy_trait("sweeper") and profile.skill_points == 30 and profile.trait_level("sweeper") == 1, "buying gives level I")
-	_expect(profile.trait_price("guard_retention") == roundi(20 * 2.0 / 3.0), "every owned trait raises the next price")
+	profile.purse = CareerState.new()
+	profile.coins = 10000
+	_expect(profile.buy_trait("sweeper") and profile.coins == 7500 and profile.trait_level("sweeper") == 1, "buying gives level I")
+	_expect(profile.trait_price("guard_retention") == roundi(20 * 2.0 / 3.0) * CafProfile.MC_PER_POINT, "every owned trait raises the next price")
 	_expect(not profile.buy_trait("sweeper"), "a trait is bought once")
 	_expect(profile.buy_trait("guard_retention"), "a second natural trait")
 	_expect(profile.equip_trait("sweeper", 2) and profile.equip_trait("guard_retention", 2), "two slots")
-	profile.skill_points = 50
+	profile.coins = 50000
 	profile.buy_trait("choke_artist")
 	_expect(not profile.equip_trait("choke_artist", 2) and profile.equip_trait("choke_artist", 3), "the slot limit holds")
 	_expect(profile.build_attributes().traits == {"sweeper": 1, "guard_retention": 1, "choke_artist": 1}, "equipped traits reach the fight")

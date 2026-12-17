@@ -65,9 +65,10 @@ static func block_delta(state: CareerState, slot: int, entry: Dictionary) -> Car
 
 
 static func record_training(state: CareerState, action_id: String) -> void:
-	if action_id == "sparring":
+	var activity: String = action_id.get_slice(CareerTraining.CHOICE_MARK, 0)
+	if activity == "sparring":
 		state.last_sparring = state.stamp()
-	elif action_id == "weights":
+	elif activity == "weights":
 		state.last_strength = state.stamp()
 
 

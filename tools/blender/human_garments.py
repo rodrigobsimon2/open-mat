@@ -25,8 +25,11 @@ SIDES = (("L", 1.0), ("R", -1.0))
 ## Officials and coaches show fewer (HumanOutfits).
 SLOTS = ("head", "hands", "legs", "feet", "collar", "torso", "upper", "sleeves", "wrists", "shorts")
 ## Crew neck: a plane through this point, lower at the throat than the nape.
-NECK_POINT = (0.0, 0.0, 1.512)
+NECK_POINT = (0.0, 0.0, 1.527)
 NECK_NORMAL = (0.0, -0.42, 0.91)
+## The skin hidden under the shirt still ends at the neck cut of before 16/12/2026: the hair is
+## tied to the vertices of the head slot, so that slot must keep its faces.
+SKIN_NECK_POINT = (0.0, 0.0, 1.512)
 ## The collar's plane stops here, short of the shoulders.
 NECK_HALF_WIDTH = 0.13
 ## Rash guard hem, tucked into the shorts (waist at SHORTS_TOP).
@@ -83,8 +86,8 @@ def limb_cut(caf: dict, side: str, sign: float, start: str, end: str, t: float, 
     return Cut(lerp(a, b, t), human_fit.unit(b - a), sign, reach)
 
 
-def rash_cuts(caf: dict, long_sleeves: bool) -> list[Cut]:
-    cuts = [Cut(np.array(NECK_POINT), np.array(NECK_NORMAL), half_width=NECK_HALF_WIDTH), Cut(np.array([0, 0, RASH_HEM_Z]), np.array([0, 0, -1.0]))]
+def rash_cuts(caf: dict, long_sleeves: bool, neck: tuple = NECK_POINT) -> list[Cut]:
+    cuts = [Cut(np.array(neck), np.array(NECK_NORMAL), half_width=NECK_HALF_WIDTH), Cut(np.array([0, 0, RASH_HEM_Z]), np.array([0, 0, -1.0]))]
     for side, sign in SIDES:
         if long_sleeves:
             cuts.append(limb_cut(caf, side, sign, "Forearm", "Hand", LONG_CUFF_T, 0.40))
@@ -331,8 +334,8 @@ def mark_covered(body: bpy.types.Object, caf: dict, dressed: dict[str, bpy.types
     arm_ids = {index for name, index in column.items() if name[6:] in ARM_BONES or name[6:].startswith("Finger")}
     for vertex in body.data.vertices:
         arm[vertex.index] = sum(e.weight for e in vertex.groups if e.group in arm_ids)
-    inside_long = within(points, rash_cuts(caf, True))
-    inside_short = within(points, rash_cuts(caf, False))
+    inside_long = within(points, rash_cuts(caf, True, SKIN_NECK_POINT))
+    inside_short = within(points, rash_cuts(caf, False, SKIN_NECK_POINT))
     shorts = within(points, shorts_cuts(caf)) & (points[:, 2] < 1.0)
     body.data.materials.clear()
     for slot in SLOTS:

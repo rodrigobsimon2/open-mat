@@ -8,24 +8,14 @@
       "eyebrows/eyebrow001",
       "eyelashes/eyelashes01",
       "teeth/teeth_base",
-      "tongue/tongue01",
-      "hair/short01",
-      "hair/short02",
-      "hair/short03",
-      "hair/short04",
-      "hair/afro01",
-      "hair/bob01",
-      "hair/bob02",
-      "hair/braid01",
-      "hair/long01",
-      "hair/ponytail01"
+      "tongue/tongue01"
     ]
   },
   "caf_stature_m": 1.8308,
   "vertices": {
     "human_body": 13380,
-    "human_rash_long": 9708,
-    "human_rash_short": 7232,
+    "human_rash_long": 9956,
+    "human_rash_short": 7480,
     "human_shorts": 2955,
     "human_eyes": 1064,
     "human_eyebrows": 124,
@@ -797,17 +787,17 @@
   "kit_uv": {
     "rash_long": {
       "front": {
-        "px": 0.78711,
+        "px": 0.78459,
         "origin": [
-          0.49979,
-          -0.20742
+          0.49977,
+          -0.21124
         ]
       },
       "back": {
-        "px": 0.78711,
+        "px": 0.78459,
         "origin": [
           0.50013,
-          -0.69637
+          -0.69836
         ]
       }
     },

@@ -1,7 +1,7 @@
 class_name CareerTraitsModal
 extends CareerModal
 ## TRAINING > TRAITS (operator 01/12/2026, AGENTS.md): the 27 traits in
-## their five groups. Not owned: ✕ buys level I with skill points (rating 65+
+## their five groups. Not owned: ✕ buys level I with Mat Coins (rating 65+
 ## and the price; natural traits of the archetype 1/3 off). Owned: ✕ equips or
 ## unequips while a slot is free (2 slots, +1 per career milestone, 5 max).
 ## Levels II and III only come from official bouts: the bar shows the trait's
@@ -36,7 +36,7 @@ const LOCKED_TINT: Color = Color(1.0, 1.0, 1.0, 0.38)
 
 static func create(owner_hub: CareerHub) -> CareerTraitsModal:
 	var modal: CareerTraitsModal = CareerTraitsModal.new()
-	modal.setup(owner_hub, LocalText.message("TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS"), WIDTH)
+	modal.setup(owner_hub, LocalText.message("TRAITS · BUY WITH MAT COINS, LEVEL UP IN OFFICIAL BOUTS"), WIDTH)
 	return modal
 
 
@@ -209,7 +209,7 @@ static func action_text(profile: CafProfile, state: CareerState, id: String) -> 
 	## What ✕ does on this trait now, or why it cannot.
 	if not profile.owns_trait(id):
 		var reason: String = profile.trait_block_reason(id)
-		return LocalText.message("✕ BUY  %d SP") % profile.trait_price(id) if reason.is_empty() else reason
+		return LocalText.message("✕ BUY  %s") % CareerStyle.money(profile.trait_price(id)) if reason.is_empty() else reason
 	if id in profile.equipped:
 		return "✕ UNEQUIP"
 	if profile.equipped.size() >= state.trait_slots():
@@ -243,7 +243,7 @@ static func progress_text(profile: CafProfile, id: String) -> String:
 func _refresh() -> void:
 	var profile: CafProfile = hub.session.profile
 	var state: CareerState = hub.session.state
-	points_label.text = LocalText.label("AVAILABLE: %d SKILL POINTS") % profile.skill_points
+	points_label.text = LocalText.label("AVAILABLE: %s") % CareerStyle.money(profile.coins)
 	slots_label.text = LocalText.label("EQUIPPED %d / %d%s") % [profile.equipped.size(), state.trait_slots(), _next_slot_text(state)]
 	_show_slots(profile, state)
 	var chosen: String = selected_id()
@@ -269,7 +269,7 @@ func _refresh() -> void:
 		(card.find_child("Level", true, false) as ColorRect).color = LEVEL_COLORS[level]
 		var status: Label = card.find_child("Status", true, false) as Label
 		if level == 0:
-			status.text = LocalText.message("%d SP") % profile.trait_price(id) + ("  ·  NATURAL" if FighterTraits.natural_to(id, profile.archetype_id) else "")
+			status.text = CareerStyle.money(profile.trait_price(id)) + ("  ·  NATURAL" if FighterTraits.natural_to(id, profile.archetype_id) else "")
 		else:
 			status.text = LocalText.label(LEVEL_NAMES[level]) + (", " + LocalText.label("EQUIPPED") if equipped else "")
 		var holder: Control = card.find_child("Progress", true, false) as Control

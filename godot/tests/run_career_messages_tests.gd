@@ -59,7 +59,7 @@ func _test_categories() -> void:
 	var by_category: Dictionary = {}
 	for entry: Dictionary in CareerCatalog.SPONSORS:
 		by_category[CareerSponsorship.category(entry)] = int(by_category.get(CareerSponsorship.category(entry), 0)) + 1
-	_expect(by_category == {"NUTRITION": 4, "FIGHTWEAR": 5, "SPORTSWEAR": 3}, "twelve brands in three categories: %s" % str(by_category))
+	_expect(by_category == {"NUTRITION": 4, "FIGHTWEAR": 6, "SPORTSWEAR": 3}, "thirteen brands in three categories: %s" % str(by_category))
 	var state: CareerState = CareerState.new_career()
 	state.followers = 10000
 	for event_brand: String in ["fuji_mats", "monster"]:

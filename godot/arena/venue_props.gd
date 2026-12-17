@@ -33,6 +33,25 @@ const SPEC: Dictionary = {
 	"medic-station": [Vector3(0.85, 0.86, 0.47), FROM_X],
 	"speaker-tripod": [Vector3(0.5, 1.9, 0.5), FROM_X],
 	"pipe-drape": [Vector3(3.0, 2.6, 0.6), FROM_X],
+	# The strength gym of the career (operator 16/12/2026, GymRoom).
+	"gym-barbell": [Vector3(2.2, 0.45, 0.45), FROM_X],
+	"gym-kettlebell": [Vector3(0.21, 0.27, 0.18), FROM_X],
+	"gym-squat-rack": [Vector3(1.3, 2.3, 1.5), 0.0],
+	"gym-dumbbell-rack": [Vector3(2.0, 1.0, 0.6), FROM_X],
+	"gym-plate-tree": [Vector3(0.76, 1.15, 1.0), 0.0],
+	"gym-plyo-boxes": [Vector3(1.8, 0.85, 0.63), FROM_X],
+	"gym-medball-rack": [Vector3(1.2, 1.6, 0.4), FROM_X],
+	"gym-pullup-rig": [Vector3(2.35, 2.7, 1.55), FROM_X],
+	"gym-lockers": [Vector3(2.2, 1.8, 0.6), FROM_X],
+	"gym-floor-fan": [Vector3(0.94, 1.0, 0.5), FROM_X],
+	# The academy of the career (DojoRoom).
+	"dojo-grappling-dummy": [Vector3(0.9, 0.95, 0.8), FROM_X],
+	"dojo-cubby-shelf": [Vector3(1.8, 1.4, 0.45), FROM_X],
+	"dojo-trophy-shelf": [Vector3(1.4, 1.05, 0.3), FROM_X],
+	"dojo-interval-timer": [Vector3(0.7, 0.33, 0.12), FROM_X],
+	"dojo-water-fountain": [Vector3(0.48, 1.2, 0.48), FROM_X],
+	"dojo-stall-bars": [Vector3(0.9, 2.4, 0.3), FROM_X],
+	"dojo-cleaning-cart": [Vector3(0.75, 1.1, 0.8), FROM_X],
 }
 
 

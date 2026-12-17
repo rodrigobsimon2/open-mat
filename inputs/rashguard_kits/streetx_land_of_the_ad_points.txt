@@ -28,3 +28,8 @@ cuff_r_lo      469 761         949 755
 
 # The green guide marks the flag fabric. Wrap the tile around its surface.
 surface flag inputs/rashguard_kits/streetx_land_flag_tile.png
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 158 340 372 440
+keep back 722 318 790 352
+keep back 688 676 824 702

@@ -38,3 +38,8 @@ cuff_r_lo      495 969           993 969
 # 14 365 76x77) turned 180 degrees: with `turn` the logo's own K came out
 # upside down on this arm.
 decal right_arm inputs/rashguard_kits/kingz_k_180.png 0 0 76 77  0.08 0.48  245 245 245  turn
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 294 372 370 396
+keep back 744 290 780 322
+keep back 736 534 788 588

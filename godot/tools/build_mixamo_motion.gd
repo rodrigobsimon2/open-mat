@@ -36,8 +36,6 @@ const CLIPS: Dictionary = {
 	# Athletes loosening up in the warm-up area (operator 13/12/2026: more Mixamo clips).
 	"MX_ARM_STRETCH": ["Arm Stretching.fbx", true, false],
 	"MX_NECK_STRETCH": ["Neck Stretching.fbx", true, false],
-	# Waiting on a chair in the warm-up area between bouts (operator 13/12/2026).
-	"MX_SIT_CHAIR": ["Sitting.fbx", true, false],
 	# The interview at the reporter (ArenaInterview) and the staff with the clipboard, who
 	# carries it like a briefcase (operator 13/12/2026, files from his Mixamo downloads).
 	"MX_TALK_1": ["Talking.fbx", true, false],
@@ -53,6 +51,36 @@ const CLIPS: Dictionary = {
 	# Operator 13/12/2026: "distribua elas tambem entre os npcs eles estao todos parados".
 	"UA_IDLE": ["ual:Idle_Loop", true, false],
 	"UA_INTERACT": ["ual:Interact", true, false],
+	# The free bench of the warm-up area (operator 16/12/2026: "o jogador fica
+	# completamente congelado quando senta no banco aí coloquei como chair sit"):
+	# MX_SIT_CHAIR only sat him down and held its last frame.
+	"MX_CHAIR_IDLE": ["Chair Sitting Idle.fbx", true, false],
+	"MX_CHAIR_STAND": ["Chair Sitting to Idle.fbx", false, false],
+	"MX_SITUP_START": ["Idle To Situp.fbx", false, false],
+	"MX_SITUP": ["Situp Idle.fbx", true, false],
+	"MX_SITUP_END": ["Situp To Idle.fbx", false, false],
+	# The strength gym (operator 16/12/2026, his Mixamo downloads): each exercise is the
+	# way in, the repetition and the way out (GymExercises).
+	"MX_SQUAT_START": ["Back Squat Start.fbx", false, false],
+	"MX_SQUAT": ["Back Squat.fbx", true, false],
+	"MX_SQUAT_END": ["Back Squat End.fbx", false, false],
+	"MX_HIGH_PULL_START": ["Sumo High Pull Start.fbx", false, false],
+	"MX_HIGH_PULL": ["Sumo High Pull.fbx", true, false],
+	"MX_HIGH_PULL_END": ["Sumo High Pull End.fbx", false, false],
+	"MX_PLANK_START": ["Start Plank.fbx", false, false],
+	"MX_PLANK": ["Plank.fbx", true, false],
+	"MX_PLANK_WALK": ["Pike Walk Plank.fbx", true, false],
+	"MX_PLANK_END": ["End Plank.fbx", false, false],
+	"MX_PUSH_UP_START": ["Idle To Push Up.fbx", false, false],
+	"MX_PUSH_UP": ["Push Up.fbx", true, false],
+	"MX_PUSH_UP_JUMP": ["Jump Push Up.fbx", true, false],
+	"MX_PUSH_UP_END": ["Push Up To Idle.fbx", false, false],
+	"MX_SNATCH_START": ["Snatch Start.fbx", false, false],
+	"MX_SNATCH": ["Snatch.fbx", true, false],
+	"MX_SNATCH_END": ["Snatch End.fbx", false, false],
+	"MX_SWING_START": ["Kettlebell Swing Start.fbx", false, false],
+	"MX_SWING": ["Kettlebell Swing.fbx", true, false],
+	"MX_SWING_END": ["Kettlebell Swing End.fbx", false, false],
 }
 ## The Quaternius library: one GLB with every take, on an Unreal-style skeleton.
 const UAL_FILE: String = "../inputs/quaternius/UAL1_Standard.glb"

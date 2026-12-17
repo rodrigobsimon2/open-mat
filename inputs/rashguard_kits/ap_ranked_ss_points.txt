@@ -38,3 +38,7 @@ cuff_r_lo      420 961           913 961
 # art, deskewed, flipped top-bottom: on the right arm the plain image came out
 # mirrored, "q" for "p") round the right arm, ending before the short hem.
 decal right_arm inputs/rashguard_kits/ap_apww_flip.png 0 0 790 184  0.00 0.62  242 242 238
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 192 326 342 462
+keep back 654 594 686 618

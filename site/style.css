@@ -18,6 +18,7 @@ a:active { color: var(--color-ink-2); }
 .nav { border-bottom: var(--rule-hair) solid var(--color-rule); }
 .nav__row { display: flex; align-items: center; justify-content: space-between; min-height: var(--nav-h); }
 .wordmark { font: 700 var(--text-xl)/1 var(--font-display); text-transform: uppercase; text-decoration: none; color: var(--color-ink); }
+.nav__links { display: flex; gap: var(--space-lg, 24px); }
 .nav__link { display: inline-flex; align-items: center; min-height: 44px; font: 600 var(--text-md)/1 var(--font-body); color: var(--color-ink-2); }
 
 /* Display: Barlow Condensed in capitals, as the game's screen titles. */

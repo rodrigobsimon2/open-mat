@@ -152,6 +152,9 @@ var _clip_track: String = "A"
 var _pending_track: String = "A"
 var practice_start: int = 0
 var practice: bool = false
+## A training roll of the career (DojoSession): the bout runs by its rules with nobody
+## around it, no referee, crowd, corners nor ceremony.
+var training: bool = false
 var coach: PracticeCoach
 var opponent: OpponentDriver
 ## Who started the running transition / the current submission hold.
@@ -223,7 +226,9 @@ func _setup_camera() -> void:
 
 
 func _install_bout_flow() -> void:
-	if not practice:
+	if training:
+		MatchPresence.sounds(self)
+	elif not practice:
 		MatchPresence.install(self)
 		ceremony = BoutCeremony.create(self)  # after the referee (AGENTS.md)
 	bout = BoutDirector.create(self, event_rules())

@@ -30,3 +30,7 @@ cuff_r_lo      416 677         920 677
 # Tatami marks extracted from the torso artwork as alpha decals.
 decal left_arm inputs/rashguard_kits/tatami_pro_red_sleeve_left.png 0 0 85 96  0.04 0.58  209 153 99
 decal right_arm inputs/rashguard_kits/tatami_pro_red_sleeve_right.png 0 0 85 96  0.04 0.58  209 153 99
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 306 364 352 412
+keep back 696 316 832 350

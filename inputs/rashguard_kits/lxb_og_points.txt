@@ -1,0 +1,34 @@
+# Landmarks of lxb_og_art.png (2720x1530: front on the left, back on the
+# right), the operator's flat sketch of the OG Rash Guard (16/12/2026), drawn
+# with short sleeves, for `rashguard_kit kit`. Elbows and cuffs continue each
+# sleeve edge past the drawn hem: elbow = root + 2.7 x (hem - root), so the
+# drawn hem lands on the 3D one; cuff = elbow + 2 x (elbow - root).
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         662  312         1805  255
+neck_c         808  380         1912  272
+neck_r         952  312         2020  255
+shoulder_l     475  348         1581  348
+shoulder_r    1140  348         2246  348
+armpit_l       505  670         1611  670
+armpit_r      1107  670         2213  670
+waist_l        503 1040         1609 1040
+waist_r       1110 1040         2216 1040
+hem_l          503 1280         1609 1280
+hem_c          807 1282         1913 1282
+hem_r         1110 1280         2216 1280
+chest_c        807  670         1913  670
+waist_c        807 1040         1913 1040
+elbow_l_up     -46 1050         1060 1050
+elbow_l_lo     324  851         1430  851
+cuff_l_up    -1088 2454           18 2454
+cuff_l_lo      -38 1213         1068 1213
+elbow_r_up    1661 1050         2767 1050
+elbow_r_lo    1291  851         2397  851
+cuff_r_up     2703 2454         3809 2454
+cuff_r_lo     1653 1213         2759 1213
+
+# "LXB / SUBMISSION GRAPPLING / LEVEL BLACK" keeps its drawn proportions.
+keep front  600 485 1015 730
+keep back  1705 440 2120 685

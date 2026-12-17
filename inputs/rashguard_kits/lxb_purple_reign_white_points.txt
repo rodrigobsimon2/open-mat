@@ -1,0 +1,33 @@
+# Landmarks of lxb_purple_reign_white_art.png (2720x1530: front on the left,
+# back on the right), the operator's flat sketch of the Purple Reign White
+# Rash Guard (16/12/2026), short sleeves. Elbows and cuffs as in
+# lxb_og_points.txt. White fabric: only the white outside the outline is paper.
+sleeves short
+
+# name        front_x front_y   back_x back_y
+neck_l         578  260         1812  215
+neck_c         741  335         1980  240
+neck_r         902  260         2148  215
+shoulder_l     335  310         1575  310
+shoulder_r    1145  310         2385  310
+armpit_l       408  650         1648  650
+armpit_r      1077  650         2312  650
+waist_l        406 1063         1646 1063
+waist_r       1078 1063         2314 1063
+hem_l          400 1338         1640 1338
+hem_c          741 1348         1980 1348
+hem_r         1082 1338         2320 1338
+chest_c        741  650         1980  650
+waist_c        741 1063         1980 1063
+elbow_l_up    -132 1223         1108 1223
+elbow_l_lo     265  893         1505  893
+cuff_l_up    -1066 3049          174 3049
+cuff_l_lo       -5 1379         1235 1379
+elbow_r_up    1617 1223         2852 1223
+elbow_r_lo    1206  893         2450  893
+cuff_r_up     2561 3049         3786 3049
+cuff_r_lo     1448 1379         2710 1379
+
+# "LXB / LEVEL BLACK" keeps its drawn proportions.
+keep front  505 445  975 685
+keep back  1745 380 2215 620

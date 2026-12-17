@@ -8,13 +8,13 @@ extends CareerTab
 ## - TRAITS: the equipped traits and the slots (01/12/2026, AGENTS.md);
 ##   ✕ opens the trait shop (CareerTraitsModal);
 ## - DRILL FOCUS: PASSING (ground top offense), SUBMISSIONS and TAKEDOWNS
-##   ratings; ✕ opens all 13 ratings to spend skill points.
+##   ratings; ✕ opens all 13 ratings to spend Mat Coins.
 ## Photos: roger-gracie-adcc, diogo-baby-shark, pawel-training.
 ## Example: (hub.tabs[1] as CareerTrainingTab).slot_buttons[0].pressed.emit()
 
-const DRILL_RATINGS: Array = [
-	["PASSING", "top_offense"], ["SUBMISSIONS", "submission_offense"], ["TAKEDOWNS", "takedown_offense"]
-]
+## The ratings DRILL FOCUS shows with nothing planned.
+const DRILL_RATINGS: PackedStringArray = ["top_offense", "submission_offense", "takedown_offense"]
+const FOCUS_ROWS: int = 3
 
 var slot_buttons: Array[Button] = []
 var run_button: Button
@@ -127,8 +127,11 @@ func _slot(tile: Control, index: int, rect: Rect2) -> Button:
 	CareerFifa.place(button, CareerFifa.title("%02d" % (index + 1), 46, UiTokens.INK), Vector2(20.0, rect.size.y * 0.5 - 28.0))
 	var action_id: String = state.slots[index]
 	var entry: Dictionary = CareerCatalog.action(action_id) if not action_id.is_empty() else {}
-	var name: String = str(entry["name"]) if not entry.is_empty() else "FREE BLOCK"
-	CareerFifa.place(button, CareerFifa.title(LocalText.message(name), 30, UiTokens.INK), Vector2(100.0, 12.0), Vector2(rect.size.x - 120.0, 34.0))
+	var name: String = LocalText.message(str(entry["name"]) if not entry.is_empty() else "FREE BLOCK")
+	var choice: String = CareerTraining.choice_text(action_id)
+	if not choice.is_empty():
+		name += " · " + choice
+	CareerFifa.place(button, CareerFifa.title(name, 30 if choice.is_empty() else 22, UiTokens.INK), Vector2(100.0, 12.0), Vector2(rect.size.x - 120.0, 34.0))
 	var meta: String = LocalText.message(CareerState.SLOT_TITLES[index])
 	if not entry.is_empty():
 		meta = "%s · %s" % [meta, delta_text(CareerCondition.block_delta(state, index, entry), true)]
@@ -142,15 +145,15 @@ func _slot(tile: Control, index: int, rect: Rect2) -> Button:
 
 
 static func delta_text(delta: CareerWeek.Delta, show_fatigue: bool = false) -> String:
-	## "+2 SP · -25 ENERGY · +$120" for a block or a whole week.
+	## "+1 TRAINING · -25 ENERGY · +120 MC" for a block or a whole week.
 	var parts: PackedStringArray = []
-	if delta.sp_exact > 0:
-		parts.append(LocalText.message("+%s SP") % String.num(delta.sp_exact, 1).trim_suffix(".0"))
+	if delta.training > 0:
+		parts.append(LocalText.message("+%s TRAINING") % String.num(delta.training, 1).trim_suffix(".0"))
 	parts.append(LocalText.message("%s ENERGY") % CareerStyle.signed(delta.energy))
 	if show_fatigue and delta.fatigue != 0:
 		parts.append(LocalText.message("%s FATIGUE") % CareerStyle.signed(delta.fatigue))
 	if delta.cash != 0:
-		parts.append(CareerStyle.signed(delta.cash).replace("+", "+$").replace("-", "-$"))
+		parts.append(("+" if delta.cash > 0 else "") + CareerStyle.money(delta.cash))
 	return ", ".join(parts)
 
 
@@ -166,7 +169,6 @@ static func week_total(state: CareerState) -> CareerWeek.Delta:
 		CareerWeek._add(total, CareerCondition.block_delta(state, index, CareerCatalog.action(action_id)))
 	if CareerTeaching.due(state):
 		CareerWeek._add(total, CareerWeek.preview(state, CareerCatalog.TEACHING))
-	total.sp = roundi(total.sp_exact)
 	return total
 
 
@@ -265,7 +267,7 @@ func _traits(rect: Rect2) -> Button:
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icons.add_child(picture)
 	if profile.equipped.is_empty():
-		icons.add_child(CareerFifa.body("No trait equipped yet: buy one with skill points.", 18, CareerFifa.MUTED_LIGHT, 600))
+		icons.add_child(CareerFifa.body("No trait equipped yet: buy one with Mat Coins.", 18, CareerFifa.MUTED_LIGHT, 600))
 	CareerFifa.place(tile, icons, Vector2(24.0, 60.0))
 	CareerFifa.place(tile, CareerFifa.glyph_text("✕ BUY, EQUIP AND LEVEL UP TRAITS", 16, CareerFifa.MUTED_LIGHT, 700, false), Vector2(24.0, rect.size.y - 34.0))
 	tile.pressed.connect(func() -> void: hub.open_modal(CareerTraitsModal.create(hub)))
@@ -292,16 +294,28 @@ func _drill_focus(rect: Rect2) -> Button:
 	CareerFifa.place(tile, CareerFifa.title("DRILL FOCUS", 40, UiTokens.INK), Vector2(24.0, 18.0))
 	var ratings: Dictionary = profile.ratings()
 	var width: float = rect.size.x - photo_width - 48.0
-	for index: int in range(DRILL_RATINGS.size()):
+	var keys: PackedStringArray = focus_keys(hub.session.state, profile)
+	for index: int in range(keys.size()):
+		# The rating and how far its next free point is (CareerTraining).
 		var y: float = 72.0 + index * 52.0
-		CareerFifa.place(tile, CareerFifa.title(str(DRILL_RATINGS[index][0]), 26, UiTokens.INK, 700), Vector2(24.0, y))
-		var value: Label = CareerFifa.title(str(int(ratings[DRILL_RATINGS[index][1]])), 26, UiTokens.INK, 800)
+		CareerFifa.place(tile, CareerFifa.title(CareerTraining.rating_name(keys[index]), 20, UiTokens.INK, 700), Vector2(24.0, y + 4.0))
+		var value: Label = CareerFifa.title(str(int(ratings[keys[index]])), 26, UiTokens.INK, 800)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		CareerFifa.place(tile, value, Vector2(24.0, y), Vector2(width, 30.0))
-		CareerFifa.place(tile, CareerFifa.bar(Vector2(width, 6.0), float(ratings[DRILL_RATINGS[index][1]]) / 100.0, UiTokens.INK, Color(UiTokens.INK, 0.18)), Vector2(24.0, y + 36.0))
-	CareerFifa.place(tile, CareerFifa.glyph_text(LocalText.message("SKILL POINTS: %d  ·  ✕ ALL 13 RATINGS") % profile.skill_points, 16, CareerFifa.MUTED_LIGHT, 700, false), Vector2(24.0, rect.size.y - 40.0))
+		CareerFifa.place(tile, CareerFifa.bar(Vector2(width, 6.0), CareerTraining.progress(hub.session.state, profile, keys[index]), UiTokens.INK, Color(UiTokens.INK, 0.18)), Vector2(24.0, y + 36.0))
+	CareerFifa.place(tile, CareerFifa.glyph_text(LocalText.message("✕ ALL 13 RATINGS"), 16, CareerFifa.MUTED_LIGHT, 700, false), Vector2(24.0, rect.size.y - 40.0))
 	tile.pressed.connect(func() -> void: hub.open_modal(CareerRatingsModal.create(hub)))
 	return tile
+
+
+static func focus_keys(state: CareerState, profile: CafProfile) -> PackedStringArray:
+	## The first ratings the planned week trains (DRILL_RATINGS with no training planned).
+	var keys: PackedStringArray = []
+	for block: String in state.slots:
+		for key: String in CareerTraining.targets(block, profile):
+			if not key in keys and keys.size() < FOCUS_ROWS:
+				keys.append(key)
+	return keys if not keys.is_empty() else DRILL_RATINGS
 
 
 func _link_focus() -> void:

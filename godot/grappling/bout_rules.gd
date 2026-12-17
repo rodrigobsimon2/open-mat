@@ -70,6 +70,23 @@ const RULESETS: Dictionary = {
 		"event_art": "res://assets/career/events/ibjjf_open.png",
 		"mat_label": "MAT 08",
 	},
+	# Sparring in the academy (operator 16/12/2026: "sparring é tipo um treino livre"):
+	# the IBJJF board on a five-minute roll. The length is my calibration.
+	"academy_roll":
+	{
+		"title": "Academy roll",
+		"rounds": 1,
+		"round_seconds": 300.0,
+		"rest_seconds": 0.0,
+		"judges": 0,
+		"scoring": "points",
+		"open_scoring": true,
+		"clock_scale": GAME_CLOCK_SCALE,
+		"venue": "academy",
+		"broadcast": "training",
+		"event_title": "ACADEMY",
+		"mat_label": "",
+	},
 	"ibjjf_grand_slam":
 	{
 		"title": "IBJJF No-Gi Grand Slam",
@@ -130,6 +147,9 @@ const VENUE_BOWL: String = "bowl"
 const VENUE_IBJJF_MAT: String = "ibjjf_mat"
 const VENUE_ADCC_MAT: String = "adcc_mat"
 const VENUE_ADCC_WORLDS: String = "adcc_worlds_stadium"
+## The athlete's own academy (DojoRoom): training rolls of the career, no event.
+const VENUE_ACADEMY: String = "academy"
+const ACADEMY_ROLL: String = "academy_roll"
 const ADCC_WORLDS: String = "adcc_worlds"
 const WORLDS_SUPERFIGHT: String = "adcc_worlds_superfight"
 const WORLDS_BRONZE: String = "adcc_worlds_bronze"

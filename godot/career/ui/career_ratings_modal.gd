@@ -31,7 +31,7 @@ var selected: int = 0
 
 static func create(owner_hub: CareerHub) -> CareerRatingsModal:
 	var modal: CareerRatingsModal = CareerRatingsModal.new()
-	modal.setup(owner_hub, "GRAPPLING ATTRIBUTES · SPEND SKILL POINTS", 1240.0)
+	modal.setup(owner_hub, "GRAPPLING ATTRIBUTES · SPEND MAT COINS", 1240.0)
 	return modal
 
 
@@ -171,9 +171,9 @@ func trained(profile: CafProfile) -> Dictionary:
 
 func _refresh() -> void:
 	var profile: CafProfile = hub.session.profile
-	points_label.text = LocalText.message("AVAILABLE: %d SKILL POINTS") % profile.skill_points
+	points_label.text = LocalText.message("AVAILABLE: %s") % CareerStyle.money(profile.coins)
 	var spent: int = profile.pending_cost()
-	pending_label.text = LocalText.message("PENDING  %d SP  ·  △ CONFIRM") % spent if spent > 0 else ""
+	pending_label.text = LocalText.message("PENDING  %s  ·  △ CONFIRM") % CareerStyle.money(spent) if spent > 0 else ""
 	trait_name.text = LocalText.message("TRAITS  %d / %d EQUIPPED") % [profile.equipped.size(), hub.session.state.trait_slots()]
 	var caps: Dictionary = {}
 	for key: String in keys():
@@ -197,7 +197,7 @@ func _refresh() -> void:
 		selected_price.add_theme_color_override("font_color", CareerStyle.MUTED)
 	else:
 		var price: int = profile.next_upgrade_cost(key)
-		selected_price.text = LocalText.message("+1  ·  %d SP") % price
+		selected_price.text = LocalText.message("+1  ·  %s") % CareerStyle.money(price)
 		selected_price.add_theme_color_override(
-			"font_color", CareerStyle.GREEN if profile.skill_points >= price else CafRatingColumns.LOSS
+			"font_color", CareerStyle.GREEN if profile.coins >= price else CafRatingColumns.LOSS
 		)

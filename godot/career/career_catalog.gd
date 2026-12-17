@@ -41,18 +41,19 @@ const GYMS: Array[Dictionary] = [
 
 ## Teaching is a weekly switch outside the five blocks (operator 16/12/2026: "as aulas
 ## não consomem mais um bloco", "consomem o mínimo de energia/fadiga mas também dão sp
-## e dinheiro"). The quarter point a week and the block costs below are calibration.
+## e dinheiro"). Since Mat Coins (same day) a class pays coins only. The block costs
+## below are calibration; "train" is the blocks of rating work (CareerTraining).
 const TEACHING: Dictionary = {
 	"id": "teaching", "name": "TEACHING AT THE GYM", "cash": 0,
-	"energy": -5, "fatigue": 1, "sp": 0.25,
+	"energy": -5, "fatigue": 1,
 }
 
 const ACTIONS: Array[Dictionary] = [
-	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "sp": 1, "area": "submission", "icon": "drill"},
-	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -30, "fatigue": 18, "sp": 1, "area": "cardio", "icon": "sparring"},
-	{"id": "weights", "name": "Strength & Performance Training", "category": "TRAIN", "cash": 0, "energy": -20, "fatigue": 10, "sp": 1, "icon": "drill"},
-	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "sp": 0, "icon": "recovery"},
-	{"id": "physio", "name": "Physio & Cryotherapy", "category": "RECOVERY", "cash": -150, "energy": 25, "fatigue": -35, "sp": 0, "heals": true, "icon": "recovery"},
+	{"id": "drill", "name": "Technical Drill", "category": "TRAIN", "cash": 0, "energy": -25, "fatigue": 12, "train": 1.0, "icon": "drill"},
+	{"id": "sparring", "name": "Heavy Sparring / Open Mat", "category": "TRAIN", "cash": 0, "energy": -30, "fatigue": 18, "train": 1.0, "icon": "sparring"},
+	{"id": "weights", "name": "Strength & Performance Training", "category": "TRAIN", "cash": 0, "energy": -20, "fatigue": 10, "train": 1.0, "icon": "drill"},
+	{"id": "rest", "name": "Rest at Home", "category": "RECOVERY", "cash": 0, "energy": 15, "fatigue": -15, "icon": "recovery"},
+	{"id": "physio", "name": "Physio & Cryotherapy", "category": "RECOVERY", "cash": -150, "energy": 25, "fatigue": -35, "heals": true, "icon": "recovery"},
 ]
 
 ## Three kinds of brand, one deal of each at a time (operator 16/12/2026: "três
@@ -76,6 +77,8 @@ const SPONSORS: Array[Dictionary] = [
 	# "store": true lists a brand in the career STORE before it has kits
 	# (CareerStore.brands); brands with kits are listed by their kits.
 	{"id": "streetx", "name": "StreetX", "tier": 2, "tone": "trash", "category": "FIGHTWEAR", "monthly": 600, "goal": "wins", "goal_target": 2, "followers_min": 1800, "store": true},
+	# Back on 16/12/2026 (operator: "traga de volta a level x black"), retired on 03/12/2026.
+	{"id": "levelxblack", "name": "LevelXBlack", "tier": 2, "category": "FIGHTWEAR", "monthly": 500, "goal": "subs", "goal_target": 1, "followers_min": 1700, "store": true},
 	{"id": "red_bull", "name": "Red Bull", "tier": 3, "tone": "trash", "category": "NUTRITION", "monthly": 8000, "goal": "wins", "goal_target": 4, "followers_min": 9000},
 	{"id": "gatorade", "name": "Gatorade", "tier": 3, "tone": "humble", "category": "NUTRITION", "monthly": 3000, "goal": "wins", "goal_target": 3, "followers_min": 6000},
 	{"id": "jocko_fuel", "name": "Jocko Fuel", "tier": 3, "tone": "humble", "category": "NUTRITION", "monthly": 4500, "goal": "subs", "goal_target": 2, "followers_min": 6500},
@@ -145,8 +148,9 @@ static func gym(gym_id: String) -> Dictionary:
 
 
 static func action(action_id: String) -> Dictionary:
-	## A camp block's activity ({} for an id that left the camp).
-	return _find(ACTIONS, action_id)
+	## A camp block's activity ({} for an id that left the camp). A block may carry what
+	## was chosen for it: action("drill:guard") is the drill (CareerTraining.block_id).
+	return _find(ACTIONS, action_id.get_slice(CareerTraining.CHOICE_MARK, 0))
 
 
 static func sponsor(sponsor_id: String) -> Dictionary:

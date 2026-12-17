@@ -37,7 +37,11 @@ var monthly_fatigue: int = MIN_FATIGUE:
 			injured = true
 ## Fraction of a skill point carried between weeks (the overtraining cut
 ## makes training pay fractions: CareerWeek.run_week).
-var sp_progress: float = 0.0
+## Camp work banked toward each rating's next free point (CareerTraining), by rating key.
+var training: Dictionary = {}
+## What the sessions played this week are worth, by block ("1" -> 1.35): the week pays
+## the block times it, and a block nobody played pays 1.0 (CareerTraining.grade_block).
+var session_grades: Dictionary = {}
 var followers: int = 150
 var active_gym_id: String = CareerCatalog.ORIGIN_GYM
 var teaching_at_gym: bool = false
@@ -262,7 +266,7 @@ func _remove_retired_sponsor_messages() -> void:
 		if interview:
 			latest_interview = post.duplicate()
 			interview_followers += int(post.get("followers", 0))
-		if interview or (legacy and _private_headline(headline)) or "levelxblack" in headline or "venum" in headline or post.get("outlet") == "venum":
+		if interview or (legacy and _private_headline(headline)) or "venum" in headline or post.get("outlet") == "venum":
 			removed_unread += int(not bool(post.get("read", index >= unread_feed)))
 			feed.remove_at(index)
 	unread_feed = maxi(0, unread_feed - removed_unread)
@@ -304,7 +308,7 @@ static func _fields() -> PackedStringArray:
 		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "last_sponsor_offer", "instructionals_owned", "slots",
 		"registrations", "absolute_entries", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
-		"season_subs", "season_podiums", "rival_name", "sp_progress", "athlete", "camp_stamp",
+		"season_subs", "season_podiums", "rival_name", "training", "session_grades", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
 		"public_image", "callout", "last_sparring", "last_strength", "last_bout",
 	])

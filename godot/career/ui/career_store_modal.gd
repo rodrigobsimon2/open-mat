@@ -42,7 +42,7 @@ func build() -> void:
 		facts.add_child(fact)
 	var affordable: bool = CareerStore.can_buy(state, entry)
 	if not affordable:
-		body.add_child(CareerFifa.text(LocalText.message("NOT ENOUGH CASH: %s SHORT") % CareerStyle.money(CareerStore.price(state, entry) - state.cash), 19, CareerStyle.ALERT, true))
+		body.add_child(CareerFifa.text(LocalText.message("NOT ENOUGH MAT COINS: %s SHORT") % CareerStyle.money(CareerStore.price(state, entry) - state.cash), 19, CareerStyle.ALERT, true))
 	var answers: HBoxContainer = CareerStyle.hbox(16)
 	buy_button = CareerFifa.option("✕  BUY & WEAR", CareerStyle.BLUE, 440.0)
 	buy_button.disabled = not affordable
@@ -69,7 +69,7 @@ static func rows(state: CareerState, item: Dictionary) -> Array[PackedStringArra
 		PackedStringArray(["LIST PRICE", CareerStyle.money(int(item["price"]))]),
 		PackedStringArray(["SPONSOR", sponsor]),
 		PackedStringArray(["YOU PAY", "FREE" if pay == 0 else CareerStyle.money(pay)]),
-		PackedStringArray(["CASH AFTER", CareerStyle.money(state.cash - pay)]),
+		PackedStringArray(["MAT COINS AFTER", CareerStyle.money(state.cash - pay)]),
 	]
 
 

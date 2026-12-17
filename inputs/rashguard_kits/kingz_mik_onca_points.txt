@@ -39,3 +39,8 @@ cuff_r_lo      466 935           966 935
 # the wordmark ends by along 0.62, before the short hem.
 decal left_arm  godot/assets/career/sponsors/kingz.png 14 365 326 441  0.00 0.62  240 203 47
 decal right_arm godot/assets/career/sponsors/kingz.png  4   5 336 342  0.06 0.34  240 203 47  turn
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 148 310 376 498
+keep front 338 722 382 752
+keep back 746 255 778 297

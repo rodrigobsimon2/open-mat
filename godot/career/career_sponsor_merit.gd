@@ -74,3 +74,47 @@ static func progress_text(state: CareerState, tier: int) -> String:
 	if marks["gold"] and not CareerUfcInvite.has_qualifying_gold(state):
 		text += LocalText.message(" · GOLD AT UFC BJJ OPEN, IBJJF GRAND SLAM OR ADCC TRIALS/WORLDS")
 	return text
+
+
+static func tier(state: CareerState) -> int:
+	## The athlete's own tier on ENDORSEMENTS & DEALS: 1 PROSPECT, 2 REGIONAL, 3 GLOBAL
+	## (the highest kind of brand that already writes to him).
+	var reached: int = next_tier(state)
+	return MARKS.keys().max() if reached == 0 else reached - 1
+
+
+static func tier_name(level: int) -> String:
+	## tier_name(1) -> "PROSPECT"; 2 and 3 are the brands' own names without "BRAND".
+	return "PROSPECT" if level <= 1 else str(CareerSponsorship.TIERS[level]["name"]).trim_suffix(" BRAND")
+
+
+static func record_asks(state: CareerState, level: int, followers: int) -> Array[Dictionary]:
+	## What a kind of brand wants to see, one row a mark: {"label", "have", "need", "met"};
+	## the gold row has no figures. Example: record_asks(state, 3, 6000)[1] ->
+	## {"label": "WINS", "have": 21, "need": 40, "met": false}
+	var marks: Dictionary = MARKS[level]
+	var rows: Array[Dictionary] = [
+		_ask("EVENTS", state.fought_events.size(), int(marks["events"])),
+		_ask("WINS", wins(state), int(marks["wins"])),
+		_ask("PODIUMS", podiums(state), int(marks["podiums"])),
+		_ask("FOLLOWERS", state.followers, followers),
+	]
+	if marks["gold"]:
+		rows.append({"label": "GOLD AT A MAJOR EVENT", "have": -1, "need": -1, "met": CareerUfcInvite.has_qualifying_gold(state)})
+	return rows
+
+
+static func asks(state: CareerState, entry: Dictionary) -> Array[Dictionary]:
+	## Everything one brand asks before it writes: its kind's record, its own followers
+	## and the tone it likes.
+	var rows: Array[Dictionary] = record_asks(state, int(entry["tier"]), CareerImage.followers_needed(state, entry))
+	rows.append({"label": "TONE", "text": CareerImage.tone_text(entry), "have": -1, "need": -1, "met": CareerImage.accepts(state, entry)})
+	return rows
+
+
+static func met_count(rows: Array[Dictionary]) -> int:
+	return rows.filter(func(row: Dictionary) -> bool: return bool(row["met"])).size()
+
+
+static func _ask(label: String, have: int, need: int) -> Dictionary:
+	return {"label": label, "have": have, "need": need, "met": have >= need}

@@ -23,8 +23,16 @@ extends Node3D
 ## stretch and gets him up.
 ## Example: if CareerWarmupLobby.due(session, summary): CareerWarmupLobby.start(session, hub)
 
-const STRETCHES: PackedStringArray = ["MX_ARM_STRETCH", "MX_NECK_STRETCH"]
-const SIT_CLIP: String = "MX_SIT_CHAIR"
+## □ on the warm-up mats: the arm, the neck, then down for the sit-ups and up again
+## (operator 16/12/2026, his Mixamo downloads).
+const STRETCHES: PackedStringArray = ["MX_ARM_STRETCH", "MX_NECK_STRETCH", "MX_SITUP_START", "MX_SITUP", "MX_SITUP_END"]
+## The bench (operator 16/12/2026: "o jogador fica completamente congelado quando senta
+## no banco aí coloquei como chair sit"). SIT_CLIP gets him up from the seat, and played
+## backwards sits him down; seated he breathes in SEAT_IDLE. Both clips start seated, so
+## the rig stands on the seat while he sits, SEAT_TRAVEL_M behind where he stood.
+const SIT_CLIP: String = "MX_CHAIR_STAND"
+const SEAT_IDLE: String = "MX_CHAIR_IDLE"
+const SEAT_TRAVEL_M: float = 0.44
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 const SIGN_PROMPT_FREE: String = "✕  ENTER THE ABSOLUTE · FREE"
 const NEXT_BOUT_PROMPT: String = "R1  NEXT BOUT"
@@ -39,8 +47,6 @@ const DOOR_REACH_M: float = 1.6
 const SEAT_STEP_SPEED: float = 0.6
 const TURN_RAD_PER_SEC: float = 6.0
 const BLEND_SEC: float = 0.4
-## He gets up faster than the clip sits him down.
-const STAND_UP_SPEED: float = 1.6
 const BRACKET_RECT: Rect2 = Rect2(160.0, 90.0, 1600.0, 900.0)
 ## The spinner turns at least this long before the next arena takes the screen.
 const LOADING_MIN_SEC: float = 0.6
@@ -318,7 +324,7 @@ func _wants_to_walk() -> bool:
 func clip_over() -> bool:
 	## The clip he plays reached its end (its start, played backwards).
 	var clip: Animation = rig.anim_player.get_animation(rig.current_clip())
-	if activity == "stand_up":
+	if activity == "sit_down":
 		return rig.current_position() <= 0.05
 	return not rig.anim_player.is_playing() or rig.current_position() >= clip.length - 0.05
 
@@ -374,17 +380,29 @@ func _step_to_seat(delta: float) -> void:
 		var reach: float = MixamoMotion.speed(VenueStroll.WALK_CLIP) * SEAT_STEP_SPEED * delta
 		_stroll.stand_on(_stroll.ground_point() + gap.limit_length(reach))
 	elif absf(angle_difference(yaw, wanted)) < 0.02:
-		activity = "sit"
-		rig.play_clip(SIT_CLIP, false, BLEND_SEC)  # sits down and stays seated
+		activity = "sit_down"
+		_stroll.stand_on(_stroll.ground_point() - facing * SEAT_TRAVEL_M)
+		rig.crossfade_to(SIT_CLIP, false, 0.0, true)
 
 
 func stand_up() -> void:
-	## The sitting clip backwards, once he is seated.
-	if activity != "sit" or not clip_over():
+	if activity != "sit":
 		return
 	activity = "stand_up"
-	rig.crossfade_to(SIT_CLIP, false, 0.0, true)
-	rig.anim_player.speed_scale = STAND_UP_SPEED
+	rig.play_clip(SIT_CLIP, false, BLEND_SEC)
+
+
+func _seated() -> void:
+	activity = "sit"
+	rig.play_clip(SEAT_IDLE, true, BLEND_SEC)
+
+
+func _stood_up() -> void:
+	## The clip left him SEAT_TRAVEL_M in front of the seat: the rig follows.
+	var facing: Vector2 = _places["chair_facing"]
+	_stroll.stand_on(_stroll.ground_point() + facing * SEAT_TRAVEL_M)
+	rig.play_clip(VenueStroll.IDLE_CLIP, true, 0.0)
+	_walk_on()
 
 
 func _physics_process(delta: float) -> void:
@@ -398,12 +416,15 @@ func _physics_process(delta: float) -> void:
 				_next_stretch()
 		"to_seat":
 			_step_to_seat(delta)
+		"sit_down":
+			if clip_over():
+				_seated()
 		"sit":
 			if _wants_to_walk():
 				stand_up()
 		"stand_up":
 			if clip_over():
-				_walk_on()
+				_stood_up()
 	if not bracket_open():
 		_look_around()
 

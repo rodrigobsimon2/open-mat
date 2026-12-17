@@ -50,7 +50,7 @@ func focus_default() -> void:
 func _refresh() -> void:
 	var cost: int = hub.session.entry_cost(event, with_absolute)
 	confirm_button.disabled = hub.session.state.cash < cost
-	confirm_button.text = LocalText.label("NOT ENOUGH CASH (%s)" if confirm_button.disabled else "CONFIRM ENTRY: %s") % CareerStyle.money(cost)
+	confirm_button.text = LocalText.label("NOT ENOUGH MAT COINS (%s)" if confirm_button.disabled else "CONFIRM ENTRY: %s") % CareerStyle.money(cost)
 	if absolute_button == null:
 		return
 	var fee: int = CareerSession.absolute_fee(event)

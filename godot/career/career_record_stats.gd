@@ -28,7 +28,6 @@ var by_org: Dictionary = {}
 var measured: int = 0
 var actions: Dictionary = {}
 var cash: int = 0
-var skill_points: int = 0
 
 
 static func of(results: Array[Dictionary]) -> CareerRecordStats:
@@ -56,7 +55,6 @@ func _count(bout: Dictionary, won: bool) -> void:
 	if placement >= 1 and placement <= 3:
 		medals[placement - 1] += 1
 	cash += int(bout.get("cash", 0))
-	skill_points += int(bout.get("sp", 0))
 	var org: String = str(bout.get("org", ""))
 	if not org.is_empty():
 		var row: Array = by_org.get(org, [0, 0])

@@ -363,12 +363,8 @@ static func contract_month_passed(state: CareerState) -> void:
 
 static func blocked_orgs(state: CareerState) -> PackedStringArray:
 	## Organizations an exclusivity contract closes to the athlete.
-	match str(state.active_contract.get("org", "")):
-		"UFC BJJ":
-			return enabled_only(PackedStringArray(["IBJJF", "ADCC"]))
-		"FLOGRAPPLING":
-			return enabled_only(PackedStringArray(["UFC BJJ"]))
-	return PackedStringArray()
+	var org: String = str(state.active_contract.get("org", ""))
+	return closed_by(org) if org in ["UFC BJJ", "FLOGRAPPLING"] else PackedStringArray()
 
 
 static func enabled_only(orgs: PackedStringArray) -> PackedStringArray:
@@ -400,3 +396,25 @@ static func answer_interview(state: CareerState, summary: CareerResults.Summary,
 	state.post("push_press", text, gain, {"read": true})
 	state.interview_followers += gain
 	return text
+
+
+static func contract_asks(state: CareerState, org: String, wins: int) -> Array[Dictionary]:
+	## What an exclusivity contract asks, in the rows of CareerSponsorMerit.asks.
+	## Example: contract_asks(state, "FLOGRAPPLING", 21)[0] -> {"label": "FOLLOWERS", "have": 3200, "need": 3000, "met": true}
+	if org == "FLOGRAPPLING":
+		return [
+			CareerSponsorMerit._ask("FOLLOWERS", state.followers, FLO_FOLLOWERS),
+			CareerSponsorMerit._ask("WINS", wins, FLO_WINS),
+			{"label": "GOLD AT AN IBJJF OR ADCC EVENT", "have": -1, "need": -1, "met": flo_gold(state)},
+		]
+	return [
+		CareerSponsorMerit._ask("FOLLOWERS", state.followers, CONTRACT_FOLLOWERS),
+		CareerSponsorMerit._ask("WINS", wins, CONTRACT_WINS),
+		CareerSponsorMerit._ask("FIGHT NIGHT WINS", fight_night_wins(state), ROSTER_FIGHT_NIGHT_WINS),
+		{"label": "GOLD AT A MAJOR EVENT", "have": -1, "need": -1, "met": CareerUfcInvite.has_qualifying_gold(state)},
+	]
+
+
+static func closed_by(org: String) -> PackedStringArray:
+	## The organizations a contract with `org` closes. Example: closed_by("FLOGRAPPLING") -> ["UFC BJJ"]
+	return enabled_only(PackedStringArray(["IBJJF", "ADCC"] if org == "UFC BJJ" else ["UFC BJJ"]))

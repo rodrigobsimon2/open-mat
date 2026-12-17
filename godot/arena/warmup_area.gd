@@ -18,15 +18,15 @@ const BAG_BESIDE: Vector3 = Vector3(0.85, 0.0, 0.05)
 const BAG_SIZE: Vector3 = Vector3(0.62, 0.36, 0.4)
 ## The free bench has two seats side by side: he takes the one this far from its centre.
 const SEAT_OFFSET_M: float = -0.27
-## The free bench a little taller than VenueProps' team bench, its seat 0.45 m up: the Mixamo
-## Sitting clip sits 0.45 m high (pelvis 0.57 m, the thigh's underside 0.45 m), 5 cm over
-## the 0.40 m seat.
+## The free bench a little taller than VenueProps' team bench, its seat 0.45 m up: the old Mixamo
+## Sitting clip sat 0.45 m high (pelvis 0.57 m). Chair Sitting Idle (16/12/2026) rests the
+## pelvis at 0.52 m, on the 0.40 m seat.
 const FREE_BENCH_SIZE: Vector3 = Vector3(1.06, 1.13, 0.64)
-## Where he stands to sit down, from the bench's centre (+Z its front): the clip ends with
-## the pelvis 0.44 m behind and 0.044 m to the left of where it starts, and the pelvis rests
+## Where he stands to sit down, from the bench's centre (+Z its front): the chair clip
+## (CareerWarmupLobby.SIT_CLIP) has the pelvis 0.44 m behind where he stands, so it rests
 ## 0.10 m in front of the bench's centre, his back at the backrest. Standing 6 cm in front
 ## of the centre he sat inside the backrest (operator 13/12/2026: "atravessa a cadeira").
-const SIT_START: Vector3 = Vector3(SEAT_OFFSET_M - 0.044, 0.0, 0.54)
+const SIT_START: Vector3 = Vector3(SEAT_OFFSET_M, 0.0, 0.54)
 ## The staff by the podium stands this far past where the athlete stops to sign up.
 ## (1.7 + 1.6 m from the podium's middle: outside the 2.8 m the ceremony's stage takes).
 const STAFF_AWAY_M: float = 1.6

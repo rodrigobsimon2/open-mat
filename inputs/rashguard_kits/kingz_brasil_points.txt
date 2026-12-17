@@ -39,3 +39,8 @@ erase back  938 262 976 312
 erase back  748 172 776 201
 decal left_arm  godot/assets/career/sponsors/kingz.png 14 365 326 441  0.08 1.05  28 64 104
 decal right_arm godot/assets/career/sponsors/kingz.png  4   5 336 342  0.06 0.34  28 82 140  turn
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 155 238 372 404
+keep front 300 626 370 660
+keep back 742 162 782 208

@@ -129,6 +129,11 @@ upright, no paper or outline at the edges, side panels joined.
 
 ## 5. Fix prints with directives (same points file)
 
+- `keep front|back x0 y0 x1 y1 [grow]`: the print in the rectangle keeps its
+  drawn proportions (the art is longer than the garment's torso, so a logo
+  comes out wider than tall without it). Put one round every logo, word and
+  badge on the torso, with a few pixels of fabric round it; not on sleeves.
+
 - `erase front|back x0 y0 x1 y1`: the print in the rectangle becomes the
   rectangle's dominant fabric colour. Make the rectangle mostly plain fabric:
   a small one round a white logo picks the logo's white.
@@ -192,13 +197,11 @@ Kingz", even when the operator gives the product name in Portuguese.
 
 ```sh
 xvfb-run -a -s "-screen 0 1920x1080x24" godot --path godot --rendering-driver opengl3 \
-  --resolution 1920x1080 -s ../.claude/skills/kit-adaptation/scripts/shot_kits.gd -- RASH_ID TRUNKS_ID <scratch>
-ffmpeg -v error -y -i <scratch>/kit_000.png -i <scratch>/kit_045.png -i <scratch>/kit_090.png \
-  -i <scratch>/kit_180.png -i <scratch>/kit_270.png -filter_complex \
-  "[0]crop=560:860:680:100[a];[1]crop=560:860:680:100[b];[2]crop=560:860:680:100[c];[3]crop=560:860:680:100[d];[4]crop=560:860:680:100[e];[a][b][c][d][e]hstack=5" angles.png
+  --resolution 1920x1080 -s ../.claude/skills/kit-adaptation/scripts/shot_kits.gd -- <scratch> RASH_ID:TRUNKS_ID ...
 ```
 
-`-` for a plain garment. Read `angles.png`, then copy the shots the operator
+One picture per pair, `<scratch>/RASH__TRUNKS.png`, with five angles (front,
+45°, side, back, other side); several pairs in one run. Read them, then copy the shots the operator
 should see to `/mnt/c/Users/rodrigosimon/Downloads` (they ask for prints there).
 Before capturing, check Windows has free RAM (VkResult -2 = out of memory).
 Re-import after every rebuilt texture (`godot --headless --path godot

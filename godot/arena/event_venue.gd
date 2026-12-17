@@ -5,6 +5,10 @@ extends RefCounted
 
 
 static func install(parent: Node3D, rules: BoutRules) -> Node3D:
+	if rules.venue == BoutRules.VENUE_ACADEMY:
+		var academy: DojoRoom = DojoRoom.install(parent, str(parent.get("blue_gym_id")))
+		FullQualityLook.apply(parent)
+		return academy
 	var venue: Node3D = _build(parent, rules)
 	if venue != null:
 		install_broadcast_lights(venue, rules.venue)

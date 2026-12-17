@@ -12,6 +12,7 @@
 //! Example: inputs/rashguard_kits/kingz_brasil_points.txt.
 
 use crate::drape::Drape;
+use crate::keep::{Keep, Keeps};
 use crate::kit::{HALF, UNITS};
 use crate::raster::{dilate, sample};
 use image::{Rgb, RgbImage};
@@ -23,9 +24,9 @@ use image::{Rgb, RgbImage};
 /// "_up" / "_lo" on a sleeve: the edge that faces up / down in the A pose,
 /// i.e. the outer / inner edge of an arm hanging down.
 pub const LANDMARKS: [(&str, [f32; 2]); 22] = [
-    ("neck_l", [447.0, 312.0]),
-    ("neck_c", [512.0, 342.0]),
-    ("neck_r", [577.0, 312.0]),
+    ("neck_l", [448.0, 306.0]),
+    ("neck_c", [512.0, 336.0]),
+    ("neck_r", [576.0, 306.0]),
     ("shoulder_l", [330.0, 322.0]),
     ("shoulder_r", [694.0, 322.0]),
     ("armpit_l", [352.0, 418.0]),
@@ -48,7 +49,7 @@ pub const LANDMARKS: [(&str, [f32; 2]); 22] = [
 ];
 
 /// neck_l, neck_c, neck_r on the back: the nape's collar is at the top edge.
-const BACK_NECK: [[f32; 2]; 3] = [[440.0, 296.0], [512.0, 298.0], [584.0, 296.0]];
+const BACK_NECK: [[f32; 2]; 3] = [[443.0, 297.0], [512.0, 297.0], [581.0, 297.0]];
 
 /// Torso triangles over LANDMARKS indices: a fan round the chest and waist centres.
 const TORSO: [[usize; 3]; 14] = [
@@ -161,7 +162,7 @@ pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f3
             continue;
         }
         let fields: Vec<&str> = line.split_whitespace().collect();
-        if matches!(fields[0], "erase" | "decal" | "sleeves" | "checkers" | "surface") {
+        if matches!(fields[0], "erase" | "decal" | "sleeves" | "checkers" | "surface" | "keep") {
             continue;
         }
         let values: Vec<f32> = fields.iter().skip(1).filter_map(|v| v.parse().ok()).collect();
@@ -181,32 +182,53 @@ pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f3
 
 /// The artwork fitted onto a template-sized sheet; paper stays where the
 /// template is paper.
-pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage) -> RgbImage {
+pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage, keeps: &[Keep]) -> RgbImage {
     let front = template_points();
     let mut back = front.clone();
     back[..BACK_NECK.len()].copy_from_slice(&BACK_NECK);
     let drapes = [Drape::new(&front, &points.front), Drape::new(&back, &points.back)];
     let triangles = triangles();
-    let sheet = fit_mesh(art, points, [&front, &back], &triangles, template);
-    drape_torso(sheet, &fabric_bled(art), [&front, &back], &triangles, &drapes, [&points.front, &points.back], template)
+    let sheet = fit_mesh(art, points, [&front, &back], &triangles, template, &[]);
+    let torso = Torso { template: [&front, &back], triangles: &triangles, drapes: &drapes, art: [&points.front, &points.back] };
+    let keeps = Keeps::new(keeps, |half, p| torso.source(half, p));
+    drape_torso(sheet, &fabric_bled(art), &torso, &keeps, template)
 }
 
-/// The torso's pixels redrawn from the artwork through its drape.
-fn drape_torso(mut sheet: RgbImage, art: &RgbImage, template_points: [&[[f32; 2]]; 2], triangles: &[[usize; 3]], drapes: &[Drape; 2], art_points: [&[[f32; 2]]; 2], template: &RgbImage) -> RgbImage {
-    let (aw, ah) = art.dimensions();
-    for (sx, y, pixel) in sheet.enumerate_pixels_mut() {
-        let (half, p) = ((sx / HALF) as usize, units(sx % HALF, y));
-        let (triangle, w) = locate(template_points[half], triangles, p);
-        if *template.get_pixel(sx, y) == Rgb([255, 255, 255]) || !TORSO.contains(&triangle) {
-            continue;
+/// The torso's plain fit: its drape, flattened onto the landmarks at the seams.
+struct Torso<'a> {
+    template: [&'a [[f32; 2]]; 2],
+    triangles: &'a [[usize; 3]],
+    drapes: &'a [Drape; 2],
+    art: [&'a [[f32; 2]]; 2],
+}
+
+impl Torso<'_> {
+    /// Artwork point of a template point of one sheet half; None on a sleeve.
+    fn source(&self, half: usize, p: [f32; 2]) -> Option<[f32; 2]> {
+        let (triangle, w) = locate(self.template[half], self.triangles, p);
+        if !TORSO.contains(&triangle) {
+            return None;
         }
         // Side panels follow the straight seam between the landmarks.
         let seam = seam_share(p);
-        let drape = drapes[half].source(p);
-        let source: [f32; 2] = std::array::from_fn(|c| {
-            let flat: f32 = (0..3).map(|k| art_points[half][triangle[k]][c] * w[k]).sum();
+        let drape = self.drapes[half].source(p);
+        Some(std::array::from_fn(|c| {
+            let flat: f32 = (0..3).map(|k| self.art[half][triangle[k]][c] * w[k]).sum();
             drape[c] + (flat - drape[c]) * seam
-        });
+        }))
+    }
+}
+
+/// The torso's pixels redrawn from the artwork through its drape.
+fn drape_torso(mut sheet: RgbImage, art: &RgbImage, torso: &Torso, keeps: &Keeps, template: &RgbImage) -> RgbImage {
+    let (aw, ah) = art.dimensions();
+    for (sx, y, pixel) in sheet.enumerate_pixels_mut() {
+        let (half, p) = ((sx / HALF) as usize, units(sx % HALF, y));
+        if *template.get_pixel(sx, y) == Rgb([255, 255, 255]) {
+            continue;
+        }
+        let Some(plain) = torso.source(half, p) else { continue };
+        let source = keeps.source(half, p, plain);
         let color = sample(art, source[0] / aw as f32, source[1] / ah as f32);
         *pixel = Rgb(color.map(|c| c.round().clamp(0.0, 255.0) as u8));
     }
@@ -215,11 +237,17 @@ fn drape_torso(mut sheet: RgbImage, art: &RgbImage, template_points: [&[[f32; 2]
 
 /// Any garment: each triangle of `template_points` (front, back) maps affinely onto the
 /// same triangle of the artwork's front / back points.
-pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: [&[[f32; 2]]; 2], triangles: &[[usize; 3]], template: &RgbImage) -> RgbImage {
+pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: [&[[f32; 2]]; 2], triangles: &[[usize; 3]], template: &RgbImage, keeps: &[Keep]) -> RgbImage {
     let art = fabric_bled(art);
     let paper = Rgb([255, 255, 255]);
+    let flat = |half: usize, p: [f32; 2]| -> [f32; 2] {
+        let (tri, w) = locate(template_points[half], triangles, p);
+        let art_points = if half == 0 { &points.front } else { &points.back };
+        std::array::from_fn(|c| (0..3).map(|k| art_points[tri[k]][c] * w[k]).sum())
+    };
+    let keeps = Keeps::new(keeps, |half, p| Some(flat(half, p)));
     let mut sheet = RgbImage::from_pixel(HALF * 2, HALF, paper);
-    for (half, art_points) in [&points.front, &points.back].into_iter().enumerate() {
+    for half in 0..2usize {
         for y in 0..HALF {
             for x in 0..HALF {
                 let sx = half as u32 * HALF + x;
@@ -227,8 +255,7 @@ pub fn fit_mesh(art: &RgbImage, points: &ArtPoints, template_points: [&[[f32; 2]
                     continue;
                 }
                 let p = units(x, y);
-                let (tri, w) = locate(template_points[half], triangles, p);
-                let source: [f32; 2] = std::array::from_fn(|c| (0..3).map(|k| art_points[tri[k]][c] * w[k]).sum());
+                let source = keeps.source(half, p, flat(half, p));
                 let (aw, ah) = art.dimensions();
                 let color = sample(&art, source[0] / aw as f32, source[1] / ah as f32);
                 sheet.put_pixel(sx, y, Rgb(color.map(|c| c.round().clamp(0.0, 255.0) as u8)));
@@ -467,7 +494,7 @@ mod tests {
         let art = RgbImage::from_fn(side, side, |x, y| Rgb([(x / 4) as u8, (y / 4) as u8, 90]));
         let points = parse_points(&points_text(0.0)).unwrap();
         let template = RgbImage::from_pixel(HALF * 2, HALF, Rgb([219, 219, 219]));
-        let sheet = fit(&art, &points, &template);
+        let sheet = fit(&art, &points, &template, &[]);
         for (x, y) in [(512, 462), (450, 600), (600, 650), (420, 400)] {
             let a = sheet.get_pixel(x * HALF / side, y * HALF / side).0;
             let b = art.get_pixel(x, y).0;

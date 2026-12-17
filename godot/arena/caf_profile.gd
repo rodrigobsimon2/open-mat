@@ -44,6 +44,11 @@ const LEGACY_RASHGUARD_HSV: Vector3 = Vector3(217.5, 78.04878, 82.0)
 const LEGACY_TRUNKS_HSV: Vector3 = Vector3(217.5, 78.04878, 45.1)
 ## Each bout pays 1 SP, plus 2 for a win and 1 for a submission win.
 ## Purchase price combines the current rating tier and prior upgrades in that rating.
+## Mat Coins (operator 16/12/2026: "unir sp com money", "MAT COINS (MC)"): one
+## currency pays ratings, traits, gear and entries. A rating point or a trait costs its
+## old skill-point price times MC_PER_POINT, and a bout pays the same way. The 250 is
+## calibration.
+const MC_PER_POINT: int = 250
 const POINTS_PER_BOUT: int = 1
 const POINTS_PER_WIN: int = 2
 const POINTS_PER_SUBMISSION_WIN: int = 1
@@ -109,8 +114,17 @@ var rashguard_kit: String = ""
 ## TRUNKS KIT (CafTrunksKits id); "" wears the plain trunks_hsv colour.
 var trunks_kit: String = ""
 var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
-## Career progression: points earned per bout, spent +1 at a time on a rating.
-var skill_points: int = 0
+## The career wallet (CareerState.cash, set by CareerSession): ratings and traits are
+## paid from it. Without a career there is nothing to spend.
+var purse: CareerState = null
+var coins: int:
+	get:
+		return purse.cash if purse != null else 0
+	set(value):
+		if purse != null:
+			purse.cash = value
+## Skill points of a save from before Mat Coins; CareerSession turns them into MC.
+var legacy_points: int = 0
 var upgrades: Dictionary = {}
 ## Catalog athletes have authored match ratings independent of CAF progression.
 var catalog_athlete: bool = false
@@ -167,7 +181,7 @@ func body_point() -> Vector2:
 
 func reset_progression() -> void:
 	## A new career starts from the build: no points, purchases or record.
-	skill_points = 0
+	legacy_points = 0
 	upgrades.clear()
 	_purchase_prices.clear()
 	traits.clear()
@@ -279,7 +293,12 @@ func archetype_locked() -> bool:
 
 
 static func upgrade_cost(rating: int) -> int:
-	## 2 points below 60, then +1 every 5 rating points (60: 3 ... 95: 10).
+	## In MC: 2 points below 60, then +1 every 5 rating points (60: 3 ... 95: 10), each
+	## worth MC_PER_POINT. Example: upgrade_cost(60) -> 750.
+	return upgrade_points(rating) * MC_PER_POINT
+
+
+static func upgrade_points(rating: int) -> int:
 	return UPGRADE_COST_MIN + maxi(rating - UPGRADE_COST_FROM, 0) / UPGRADE_COST_STEP
 
 
@@ -298,20 +317,20 @@ static func _build_cap(style_cap: int, modifier: int) -> int:
 
 
 func next_upgrade_cost(key: String) -> int:
-	## Every point already bought in this attribute adds 1 SP to its current tier price.
-	return upgrade_cost(int(ratings().get(key, 0))) + maxi(int(upgrades.get(key, 0)), 0)
+	## Every point already bought in this attribute adds MC_PER_POINT to its tier price.
+	return upgrade_cost(int(ratings().get(key, 0))) + maxi(int(upgrades.get(key, 0)), 0) * MC_PER_POINT
 
 
 func can_upgrade(key: String) -> bool:
 	var current: int = int(ratings().get(key, CafArchetype.RATING_MAX))
-	return current < rating_cap(key) and skill_points >= next_upgrade_cost(key)
+	return current < rating_cap(key) and coins >= next_upgrade_cost(key)
 
 
 func upgrade(key: String) -> bool:
 	if not can_upgrade(key):
 		return false
 	var price: int = next_upgrade_cost(key)
-	skill_points -= price
+	coins -= price
 	if not _purchase_prices.has(key):
 		_purchase_prices[key] = []
 	_purchase_prices[key].append(price)
@@ -324,7 +343,7 @@ func refund(key: String) -> bool:
 	if not _purchase_prices.has(key) or _purchase_prices[key].is_empty():
 		return false
 	upgrades[key] = int(upgrades[key]) - 1
-	skill_points += int(_purchase_prices[key].pop_back())
+	coins += int(_purchase_prices[key].pop_back())
 	return true
 
 
@@ -358,7 +377,8 @@ func discard_purchases() -> void:
 
 
 func award_bout(result: int, by_submission: bool) -> int:
-	## result: 1 win, 0 draw, -1 loss. Returns the skill points earned.
+	## result: 1 win, 0 draw, -1 loss. Returns the bout bonus in MC; the career pays it
+	## in the summary (CareerResults "FIGHT BONUS").
 	var earned: int = POINTS_PER_BOUT
 	if result > 0:
 		wins += 1
@@ -367,8 +387,7 @@ func award_bout(result: int, by_submission: bool) -> int:
 		losses += 1
 	else:
 		draws += 1
-	skill_points += earned
-	return earned
+	return earned * MC_PER_POINT
 
 
 func record_text() -> String:
@@ -419,11 +438,12 @@ func trait_progress(id: String) -> int:
 
 
 func trait_price(id: String) -> int:
-	## 15 SP for the first trait, +5 per trait owned; natural traits 2/3.
+	## In MC: 15 points for the first trait, +5 per trait owned, natural traits 2/3,
+	## each point worth MC_PER_POINT. Example: the first trait -> 3750.
 	var price: float = FighterTraits.BASE_PRICE + FighterTraits.PRICE_STEP * traits.size()
 	if FighterTraits.natural_to(id, archetype_id):
 		price *= FighterTraits.NATURAL_SCALE
-	return roundi(price)
+	return roundi(price) * MC_PER_POINT
 
 
 func trait_block_reason(id: String) -> String:
@@ -435,15 +455,15 @@ func trait_block_reason(id: String) -> String:
 	var key: String = str(FighterTraits.definition(id)["rating"])
 	if not key.is_empty() and trait_rating(id) < FighterTraits.REQUIREMENT[1]:
 		return LocalText.message("NEEDS %s %d") % [FighterTraits.RATING_TITLES.get(key, key.to_upper()), FighterTraits.REQUIREMENT[1]]
-	if skill_points < trait_price(id):
-		return LocalText.message("NEEDS %d SP") % trait_price(id)
+	if coins < trait_price(id):
+		return LocalText.message("NEEDS %s") % CareerStyle.money(trait_price(id))
 	return ""
 
 
 func buy_trait(id: String) -> bool:
 	if trait_block_reason(id) != "":
 		return false
-	skill_points -= trait_price(id)
+	coins -= trait_price(id)
 	traits[id] = {"level": 1, "progress": 0}
 	return true
 
@@ -646,7 +666,7 @@ func to_dict() -> Dictionary:
 		"rashguard_kit": rashguard_kit,
 		"trunks_hsv": [trunks_hsv.x, trunks_hsv.y, trunks_hsv.z],
 		"trunks_kit": trunks_kit,
-		"skill_points": skill_points,
+		"skill_points": legacy_points,  # kept until a career turns them into Mat Coins
 		"upgrades": upgrades,
 		"record": [wins, losses, draws],
 	}
@@ -707,7 +727,7 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.uniform_style = posmod(int(data.get("uniform_style", 0)), CafStandardUniform.STYLES.size())
 	profile.rashguard_kit = str(data.get("rashguard_kit", ""))
 	profile.trunks_kit = str(data.get("trunks_kit", ""))
-	profile.skill_points = maxi(int(data.get("skill_points", 0)), 0)
+	profile.legacy_points = maxi(int(data.get("skill_points", 0)), 0)
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:
 		profile.upgrades[key] = maxi(int(saved_upgrades[key]), 0)

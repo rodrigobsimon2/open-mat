@@ -23,6 +23,15 @@ static func l2_held() -> bool:
 	return false
 
 
+static func r2_held() -> bool:
+	## The right trigger pulled on any pad (the strength gym's repetitions, GymSession).
+	for dev: int in Input.get_connected_joypads():
+		var trig: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT)
+		if trig > 0.55 and trig <= 1.05:
+			return true
+	return false
+
+
 static func _button_on_any_pad(button: JoyButton) -> bool:
 	for dev: int in Input.get_connected_joypads():
 		if Input.is_joy_button_pressed(dev, button):

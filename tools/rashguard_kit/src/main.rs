@@ -13,6 +13,8 @@
 //!                                             relief drawing (garment_relief.py)
 //!                                             -> OUT_normal.png, OUT_cavity.png
 //!   rashguard_kit preview TEXTURE.png OUT.png front | back render of a texture
+//!   rashguard_kit rim                         open edges (collar, cuffs, hem) in
+//!                                             template units, to re-measure LANDMARKS
 //!
 //! Option `--model PATH.glb` (default: inputs/kit_garments.glb, the base
 //! human's garments, tools/blender/build_human_base.py),
@@ -23,6 +25,7 @@
 mod checkers;
 mod drape;
 mod fit;
+mod keep;
 mod kit;
 mod mesh;
 mod raster;
@@ -94,12 +97,13 @@ fn run(options: &Options) -> Result<String, String> {
     let (image, out) = match args.as_slice() {
         ["template", out] => (kit::template(&mesh), *out),
         ["fit", art, points, out] => {
+            let keeps = keeps_of(points)?;
             let (art, points, _) = open_kit(art, points)?;
-            (fit::fit(&art, &points, &kit::template(&mesh)), *out)
+            (fit::fit(&art, &points, &kit::template(&mesh), &keeps), *out)
         }
         ["kit", art, points_path, out] => {
             let (art, points, decals) = open_kit(art, points_path)?;
-            let sheet = fit::fit(&art, &points, &kit::template(&mesh));
+            let sheet = fit::fit(&art, &points, &kit::template(&mesh), &keeps_of(points_path)?);
             let sleeves = sleeve::SleeveArt::new(&mesh, fit::fabric_bled(&art), points, decals);
             let texture = kit::bake_with(&mesh, &sheet, Some(&sleeves));
             check_sleeves(points_path)?;
@@ -108,9 +112,10 @@ fn run(options: &Options) -> Result<String, String> {
         ["bake", sheet, out] => (kit::bake(&mesh, &open_sheet(sheet)?), *out),
         ["relief", sheet, points, out] => {
             let points = fit::parse_relief_points(&read_text(points)?).map_err(|e| format!("{points}: {e}"))?;
-            return relief::write(&mesh, &fit::fit(&open_rgb(sheet)?, &points, &kit::template(&mesh)), out);
+            return relief::write(&mesh, &fit::fit(&open_rgb(sheet)?, &points, &kit::template(&mesh), &[]), out);
         }
         ["preview", texture, out] => (kit::preview(&mesh, &open_rgb(texture)?), *out),
+        ["rim"] => return Ok(rim_text(&mesh)),
         _ => return Err(format!("invalid arguments {:?}; {USAGE}", options.command)),
     };
     image.save(out).map_err(|e| format!("cannot write {out}: {e}"))?;
@@ -162,18 +167,19 @@ fn run_shorts(mesh: &mesh::RashMesh, args: &[&str]) -> Result<String, String> {
     let (image, out) = match args {
         ["template", out] => (kit::template(mesh), *out),
         ["fit", art, points, out] => {
+            let keeps = keeps_of(points)?;
             let (art, points) = open(art, points)?;
-            (shorts::fit(&art, &points, &kit::template(mesh)), *out)
+            (shorts::fit(&art, &points, &kit::template(mesh), &keeps), *out)
         }
         ["kit", art, points_path, out] => {
             let (art, points) = open(art, points_path)?;
-            let texture = kit::bake(mesh, &shorts::fit(&art, &points, &kit::template(mesh)));
+            let texture = kit::bake(mesh, &shorts::fit(&art, &points, &kit::template(mesh), &keeps_of(points_path)?));
             (surface_print(mesh, texture, points_path, true)?, *out)
         }
         ["bake", sheet, out] => (kit::bake(mesh, &open_sheet(sheet)?), *out),
         ["relief", sheet, points, out] => {
             let points = shorts::parse_points(&read_text(points)?).map_err(|e| format!("{points}: {e}"))?;
-            return relief::write(mesh, &shorts::fit(&open_rgb(sheet)?, &points, &kit::template(mesh)), out);
+            return relief::write(mesh, &shorts::fit(&open_rgb(sheet)?, &points, &kit::template(mesh), &[]), out);
         }
         ["preview", texture, out] => (kit::preview(mesh, &open_rgb(texture)?), *out),
         _ => return Err(String::new()),
@@ -202,6 +208,17 @@ fn open_kit(art: &str, points: &str) -> Result<(image::RgbImage, fit::ArtPoints,
         decals.push(sleeve::Decal { arm, image, along: spec.along, tint: spec.tint });
     }
     Ok((fit::erase(&open_rgb(art)?, &erases), landmarks, decals))
+}
+
+/// Open edges of the mesh, front then back, as `x y` in template units.
+fn rim_text(mesh: &mesh::RashMesh) -> String {
+    let lines = |view: kit::View| kit::rim(mesh, view).iter().map(|p| format!("{} {}", p[0], p[1])).collect::<Vec<_>>().join("\n");
+    format!("# front\n{}\n# back\n{}", lines(kit::View::Front), lines(kit::View::Back))
+}
+
+/// The `keep` lines of a points file (src/keep.rs).
+fn keeps_of(points: &str) -> Result<Vec<keep::Keep>, String> {
+    keep::parse(&read_text(points)?).map_err(|e| format!("{points}: {e}"))
 }
 
 fn open_sheet(path: &str) -> Result<image::RgbImage, String> {

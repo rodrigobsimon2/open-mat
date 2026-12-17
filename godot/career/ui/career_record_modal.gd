@@ -20,8 +20,8 @@ const ROW_HEIGHT: float = 44.0
 const VISIBLE_ROWS: int = 6
 ## The table: caption, width, numbers set to the right.
 const COLUMNS: Array = [
-	["DATE", 170.0, false], ["EVENT", 400.0, false], ["OPPONENT", 320.0, false], ["RESULT", 140.0, false],
-	["METHOD", 230.0, false], ["PLACE", 110.0, true], ["SP", 90.0, true], ["PURSE", 150.0, true],
+	["DATE", 170.0, false], ["EVENT", 490.0, false], ["OPPONENT", 320.0, false], ["RESULT", 140.0, false],
+	["METHOD", 230.0, false], ["PLACE", 110.0, true], ["PURSE", 150.0, true],
 ]
 const ACTION_LABELS: Dictionary = {
 	RouteTags.TAKEDOWN: "TAKEDOWNS", RouteTags.PASS: "PASSES", RouteTags.SWEEP: "SWEEPS",
@@ -257,7 +257,7 @@ static func bout_cells(bout: Dictionary) -> PackedStringArray:
 	return PackedStringArray([
 		str(bout.get("date", "")), str(bout.get("event", "")).to_upper(), str(bout.get("opponent", "")).to_upper(),
 		LocalText.label("WIN" if bout.get("won", false) else "LOSS"), method_label(str(bout.get("method", ""))),
-		"#%d" % placement if placement > 0 else "–", str(int(bout.get("sp", 0))), CareerStyle.money(int(bout.get("cash", 0))),
+		"#%d" % placement if placement > 0 else "–", CareerStyle.money(int(bout.get("cash", 0))),
 	])
 
 

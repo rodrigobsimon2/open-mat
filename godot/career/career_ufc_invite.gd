@@ -126,13 +126,17 @@ static func booked_card(state: CareerState) -> CareerCalendar.CareerEvent:
 
 
 static func book(state: CareerState, card: CareerCalendar.CareerEvent) -> void:
-	## Reserve the bout and refund upcoming entries locked out by the UFC BJJ fight.
+	## Reserve the bout. Under contract the entries ahead are refunded (the contract
+	## closes them); a free agent who accepted an invitation keeps his, except the one
+	## in the card's own week (operator 16/12/2026: an invitation closes nothing).
 	var min_week: int = state.stamp() + (1 if CareerWeek.camp_done(state) else 0)
+	var card_week: int = CareerSession._week_index(card)
 	for id: String in state.registrations.keys():
 		var other: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
 		if other == null or other.invite_only:
 			continue
-		if CareerSession._week_index(other) >= min_week:
+		var closed: bool = not state.is_free_agent() or CareerSession._week_index(other) == card_week
+		if closed and CareerSession._week_index(other) >= min_week:
 			state.cash += CareerSession.paid_fee(state, other)
 			state.registrations.erase(id)
 	state.registrations[card.id] = CareerSession.ENTERED

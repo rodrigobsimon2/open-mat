@@ -30,3 +30,7 @@ cuff_r_lo      445 650           945 650
 # of this art (fabric 28 28 28, outline redrawn, rows 425-630) because the
 # `erase` threshold keeps its near-black letter edges as a ghost; the front
 # copy stays and lands on the outer forearm.
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 312 243 366 296
+keep back 745 178 780 206

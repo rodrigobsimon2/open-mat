@@ -390,14 +390,12 @@ func _test_arena_blue_corner() -> void:
 		is_equal_approx(scene.attributes_a.grappling_offense, scene.caf_profile.build_attributes().grappling_offense),
 		"blue ratings come from the created fighter"
 	)
-	var points_before: int = scene.caf_profile.skill_points
 	ArenaBoutFlow.award_caf_points(scene)
-	_expect(scene.caf_points_awarded == -1 and scene.caf_profile.skill_points == points_before, "a bout outside the career cannot advance the record")
+	_expect(scene.caf_points_awarded == -1, "a bout outside the career cannot advance the record")
 	scene.career_profile_path = CafProfile.SAVE_PATH
 	scene.end_by_decision(0, "decision")
 	scene.end_by_decision(0, "decision")
-	_expect(scene.caf_points_awarded == 3, "decision win pays 1 + 2 points")
-	_expect(scene.caf_profile.skill_points == points_before + 3, "points banked once per bout")
+	_expect(scene.caf_points_awarded == 3 * CafProfile.MC_PER_POINT, "decision win pays 1 + 2 points in Mat Coins, once per bout")
 	_expect(CafProfile.load_saved().wins == 1, "result saved to the career record")
 	var model: Node3D = scene.fighter_a.get_node("ModelRoot")
 	_expect(is_equal_approx(model.scale.x, CafPhysique.height_scale(200)), "blue fighter height")
@@ -485,29 +483,33 @@ func _test_progression() -> void:
 	var profile: CafProfile = CafProfile.new()
 	profile.archetype_id = "wrestler"
 	_expect(profile.overall() == 60, "new fighter overall 60")
-	_expect(profile.award_bout(1, true) == 4, "submission win: 1 + 2 + 1")
-	_expect(profile.award_bout(-1, false) == 1, "loss still pays 1")
-	_expect(profile.award_bout(0, false) == 1 and profile.record_text() == "1-1-1", "draw + record")
-	profile.skill_points = 12
-	_expect(CafProfile.upgrade_cost(45) == 2 and CafProfile.upgrade_cost(59) == 2 and CafProfile.upgrade_cost(60) == 3, "2 SP below 60, 3 from 60")
-	_expect(CafProfile.upgrade_cost(69) == 4 and CafProfile.upgrade_cost(70) == 5, "cost tier 70")
-	_expect(CafProfile.upgrade_cost(85) == 8 and CafProfile.upgrade_cost(95) == 10, "cost tiers 85/95")
+	_expect(profile.award_bout(1, true) == 4 * CafProfile.MC_PER_POINT, "submission win: 1 + 2 + 1")
+	_expect(profile.award_bout(-1, false) == CafProfile.MC_PER_POINT, "loss still pays 1")
+	_expect(profile.award_bout(0, false) == CafProfile.MC_PER_POINT and profile.record_text() == "1-1-1", "draw + record")
+	profile.purse = CareerState.new()
+	profile.coins = 3000
+	_expect(profile.coins == 3000 and profile.purse.cash == 3000, "the fighter spends the career wallet")
+	_expect(CafProfile.upgrade_points(45) == 2 and CafProfile.upgrade_points(59) == 2 and CafProfile.upgrade_points(60) == 3, "2 points below 60, 3 from 60")
+	_expect(CafProfile.upgrade_points(69) == 4 and CafProfile.upgrade_points(70) == 5, "cost tier 70")
+	_expect(CafProfile.upgrade_points(85) == 8 and CafProfile.upgrade_points(95) == 10, "cost tiers 85/95")
+	_expect(CafProfile.upgrade_cost(60) == 3 * CafProfile.MC_PER_POINT, "a point costs MC_PER_POINT Mat Coins")
 	var before: int = profile.ratings()["strength"]
 	var paid: int = profile.next_upgrade_cost("strength")
 	_expect(profile.upgrade("strength") and profile.ratings()["strength"] == before + 1, "+1 rating")
-	_expect(profile.skill_points == 12 - CafProfile.upgrade_cost(before), "points spent")
+	_expect(profile.coins == 3000 - CafProfile.upgrade_cost(before), "coins spent")
 	_expect(not profile.archetype_locked(), "style remains unlocked so the fighter can switch styles freely")
 	profile.cycle_archetype(1)
 	_expect(profile.archetype_id == "clinch", "style changes even after spending points")
 	_expect(profile.next_upgrade_cost("strength") > paid, "new purchase reflects investment and current style")
-	_expect(profile.refund("strength") and profile.skill_points == 12, "undo after style switch returns exactly the paid price")
+	_expect(profile.refund("strength") and profile.coins == 3000, "undo after style switch returns exactly the paid price")
 	profile.cycle_archetype(-1)
 	_expect(profile.upgrade("strength"), "rating can be bought again after undo")
-	_expect(profile.next_upgrade_cost("strength") >= paid + 1, "even consecutive upgrades within one tier grow in price")
-	_expect(profile.refund("strength") and profile.skill_points == 12, "undo refunds the cost")
+	_expect(profile.next_upgrade_cost("strength") >= paid + CafProfile.MC_PER_POINT, "even consecutive upgrades within one tier grow in price")
+	_expect(profile.refund("strength") and profile.coins == 3000, "undo refunds the cost")
 	profile.upgrades = {"cardio": 200}
 	_expect(profile.ratings()["cardio"] == profile.rating_cap("cardio") and profile.rating_cap("cardio") < 99, "wrestler cardio stops at its style cap")
-	profile.skill_points = 50
+	profile.coins = 50000
+	profile.legacy_points = 7
 	_expect(not profile.can_upgrade("cardio"), "no purchase past the style cap")
 	var copy: CafProfile = CafProfile.from_dict(profile.to_dict())
 	_expect(copy.ratings()["cardio"] == profile.rating_cap("cardio") and not copy.refund("cardio"), "legacy investment is capped and cannot be cashed out")
@@ -515,7 +517,7 @@ func _test_progression() -> void:
 		copy.archetype_id = style
 		var caps: Dictionary = copy.archetype().rating_caps()
 		_expect(caps.size() == 13 and caps.values().count(99) == 1, "%s reserves 99 for its specialty" % style)
-	_expect(copy.skill_points == 50 and copy.upgrades["cardio"] == 200 and copy.wins == 1, "progress saved")
+	_expect(copy.legacy_points == 7 and copy.coins == 0 and copy.upgrades["cardio"] == 200 and copy.wins == 1, "progress saved; old skill points wait for a career, the coins stay in the career")
 
 
 func _test_purchase_at_cap() -> void:
@@ -524,12 +526,14 @@ func _test_purchase_at_cap() -> void:
 	var cap: int = profile.rating_cap(key)
 	profile.upgrades[key] = cap - int(profile.ratings()[key]) - 1
 	var price: int = profile.next_upgrade_cost(key)
-	profile.skill_points = price - 1
-	_expect(not profile.upgrade(key) and profile.skill_points == price - 1, "insufficient SP preserves balance")
-	profile.skill_points = 1000
+	_expect(not profile.upgrade(key), "no wallet, no purchase")
+	profile.purse = CareerState.new()
+	profile.coins = price - 1
+	_expect(not profile.upgrade(key) and profile.coins == price - 1, "insufficient coins preserve the balance")
+	profile.coins = 100000
 	_expect(profile.upgrade(key) and profile.ratings()[key] == cap, "last point reaches the ceiling")
-	_expect(not profile.upgrade(key) and profile.skill_points == 1000 - price, "cap rejects purchase with SP to spare")
-	_expect(profile.refund(key) and profile.skill_points == 1000, "undo at cap restores the final price")
+	_expect(not profile.upgrade(key) and profile.coins == 100000 - price, "cap rejects purchase with coins to spare")
+	_expect(profile.refund(key) and profile.coins == 100000, "undo at cap restores the final price")
 
 
 func _test_career_body_ratings() -> void:
@@ -545,11 +549,11 @@ func _test_career_body_ratings() -> void:
 	_expect(profile.weight_lbs == CafProfile.WEIGHT_MIN_LBS and profile.division_name() == "ROOSTER", "the division follows the weight down to the lightest")
 	profile.change_body(170 - CafProfile.WEIGHT_MIN_LBS, 0)
 	_expect(profile.division_name() == "MIDDLE", "170 lb on the pad is middle")
-	profile.skill_points = 9
+	profile.legacy_points = 9
 	profile.upgrades["strength"] = 4
 	profile.wins = 3
 	profile.reset_progression()
-	_expect(profile.skill_points == 0 and profile.upgrades.is_empty() and profile.record_text() == "0-0-0", "a new career starts with no points, purchases or record")
+	_expect(profile.legacy_points == 0 and profile.upgrades.is_empty() and profile.record_text() == "0-0-0", "a new career starts with no points, purchases or record")
 	var saved: Dictionary = profile.to_dict()
 	saved.erase("career_build")
 	_expect(CafProfile.from_dict(saved).build_modifiers().is_empty(), "older saves keep their previous ratings")

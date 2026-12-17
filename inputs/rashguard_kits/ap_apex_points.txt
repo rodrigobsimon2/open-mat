@@ -33,3 +33,8 @@ cuff_r_lo      447 650           948 650
 # (inputs/rashguard_kits/ap_axpww.png, its yellow letters as alpha) round the
 # left arm in the print yellow.
 decal left_arm  inputs/rashguard_kits/ap_axpww.png 0 0 568 120  0.10 1.00  226 240 52
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 244 224 284 258
+keep back 748 200 774 398
+keep back 676 610 850 664

@@ -9,6 +9,7 @@
 //! Example: inputs/trunks_kits/kingz_points.txt.
 
 use crate::fit::{fit_mesh, parse_named, ArtPoints};
+use crate::keep::Keep;
 use image::RgbImage;
 
 pub const MESH: usize = 1;
@@ -43,8 +44,8 @@ pub fn parse_points(text: &str) -> Result<ArtPoints, String> {
     Ok(ArtPoints { front, back })
 }
 
-pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage) -> RgbImage {
-    fit_mesh(art, points, [&LANDMARKS.map(|(_, p)| p); 2], &TRIANGLES, template)
+pub fn fit(art: &RgbImage, points: &ArtPoints, template: &RgbImage, keeps: &[Keep]) -> RgbImage {
+    fit_mesh(art, points, [&LANDMARKS.map(|(_, p)| p); 2], &TRIANGLES, template, keeps)
 }
 
 #[cfg(test)]

@@ -1,0 +1,15 @@
+# Landmarks of lxb_purple_reign_white_art.png (2048x2048: front on the left,
+# back on the right), the operator's flat sketch of the Purple Reign White
+# Training Shorts (16/12/2026), for `rashguard_kit --garment shorts kit`.
+# name        front_x front_y   back_x back_y
+waist_l        198  603         1188  603
+waist_c        528  600         1518  600
+waist_r        858  603         1848  603
+side_l         146  931         1138  931
+hip_c          528  931         1518  931
+side_r         907  931         1900  931
+crotch         527 1172         1520 1172
+hem_l_out       52 1385         1045 1385
+hem_l_in       490 1445         1482 1445
+hem_r_in       565 1445         1558 1445
+hem_r_out     1003 1385         1997 1385

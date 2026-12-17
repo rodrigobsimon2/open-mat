@@ -38,6 +38,7 @@ static func start_new(fighter: CafProfile, origin_gym: String = CareerCatalog.OR
 	var session: CareerSession = CareerSession.new()
 	session.profile = fighter if fighter != null else CafProfile.new()
 	session.state = CareerState.new_career(origin_gym, session.profile.display_name())
+	session.open_wallet()
 	CareerStore.strip_unowned(session.state, session.profile)  # kits come from the STORE
 	CareerMedia.weekly_invites(session.state, session.career_wins())
 	current = session
@@ -57,12 +58,21 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 		session.profile = CafProfile.new()
 	if not session.profile.display_name().is_empty():
 		session.state.athlete = session.profile.display_name()
+	session.open_wallet()
 	CareerStore.strip_unowned(saved, session.profile)
 	refund_old_travel(saved)
 	CareerUfcInvite.restore_booking(saved)
 	session.finish_event_week()
 	current = session
 	return session
+
+
+func open_wallet() -> void:
+	## The fighter pays ratings and traits from the career's Mat Coins; skill points of a
+	## save from before them come in at CafProfile.MC_PER_POINT each.
+	profile.purse = state
+	state.cash += profile.legacy_points * CafProfile.MC_PER_POINT
+	profile.legacy_points = 0
 
 
 func save() -> void:
@@ -166,11 +176,9 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		if card != null:
 			if card.id == event.id:
 				return "FIGHT CONFIRMED"
-			# A contract books its next card as soon as a bout ends (operator
-			# 05/12/2026: "mesmo após acabar o evento do ufc bjj eu ainda estou
-			# locked"): the lock that remains is the contract's, below.
-			if state.is_free_agent():
-				return "LOCKED BY UFC BJJ FIGHT"
+			# An accepted invitation closes nothing (operator 16/12/2026: "ser convidado
+			# para um evento do ufc bjj não trava você, mas aceitar o contrato com uma das
+			# duas sim"): the only lock is the contract's, below.
 	if state.registrations.has(event.id):
 		return "REGISTERED"
 	if weeks_until(event) < 0:
@@ -191,7 +199,7 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		if CareerWeek.planned_energy(state) < CareerWeek.EVENT_ENERGY:
 			return "ADJUST CAMP · NEED %d ENERGY FOR EVENT" % CareerWeek.EVENT_ENERGY
 	if state.cash < entry_cost(event):
-		return "NOT ENOUGH CASH"
+		return "NOT ENOUGH MAT COINS"
 	return ""
 
 
@@ -386,13 +394,13 @@ func setup_arena(arena: GrapplingArena) -> void:
 
 
 func record_bout(
-	won: bool, method: String, skill_points: int, stats: BoutStats = null
+	won: bool, method: String, fight_bonus: int, stats: BoutStats = null
 ) -> CareerResults.Summary:
 	## `stats`: the bout's BoutStats (official bout: trait progress).
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
 	last_summary = CareerResults.apply_bout(
-		state, event, cup, won, method, skill_points, rival.name if rival != null else "", profile, stats
+		state, event, cup, won, method, fight_bonus, rival.name if rival != null else "", profile, stats
 	)
 	if last_summary.event_over and event.invite_only and not state.is_free_agent():
 		_count_contract_fight()

@@ -1,0 +1,17 @@
+# Landmarks of lxb_pink_python_art.png (2048x2048: front on the left, back on
+# the right), the operator's flat sketch of the Pink Python Training Shorts
+# (16/12/2026), for `rashguard_kit --garment shorts kit`.
+# The outline is lighter than the black fabric, so every point sits ~10 px
+# inside it: on the line, the side of the leg came out grey.
+# name        front_x front_y   back_x back_y
+waist_l        240  655         1210  655
+waist_c        540  662         1508  657
+waist_r        842  655         1810  655
+side_l         181  932         1150  932
+hip_c          541  932         1508  932
+side_r         902  932         1867  932
+crotch         541 1130         1507 1130
+hem_l_out       94 1315         1060 1318
+hem_l_in       497 1393         1464 1393
+hem_r_in       586 1393         1553 1393
+hem_r_out      988 1315         1956 1318

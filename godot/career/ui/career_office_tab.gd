@@ -3,7 +3,7 @@ extends CareerTab
 ## OFFICE, 38% | 62% (operator 16/12/2026: the inbox becomes "tipo uma rede
 ## social/mensagens"; Hallmark app-screen rules inside DESIGN.md):
 ## - MESSAGES: one row per sender (CareerThreads), the ones waiting for an answer
-##   first, with the contract status and the SPONSORS & PARTNERSHIPS and FIGHT
+##   first, with the contract status and the ENDORSEMENTS & DEALS and FIGHT
 ##   RECORD buttons under the list;
 ## - the conversation under the cursor (CareerConversation). ✕ on a row goes to
 ##   its ready replies (or opens its magazine cover); ✕ on a reply sends it.
@@ -143,7 +143,7 @@ func _office(tile: Control, box: Vector2) -> float:
 	var status: Label = CareerFifa.body(status_text(hub.session.state), UiTokens.CAPTION, UiTokens.INK_2, 700)
 	status.clip_text = true
 	CareerFifa.place(tile, status, Vector2(PAD, top + 8.0), Vector2(width, 24.0))
-	var partners: Button = CareerFifa.option("SPONSORS & PARTNERSHIPS", CareerFifa.CYAN, width)
+	var partners: Button = CareerFifa.option("ENDORSEMENTS & DEALS", CareerFifa.CYAN, width)
 	var record: Button = CareerFifa.option("FIGHT RECORD", CareerFifa.CYAN, width)
 	CareerFifa.place(tile, partners, Vector2(PAD, top + 44.0), Vector2(width, 58.0))
 	CareerFifa.place(tile, record, Vector2(PAD, top + 44.0 + 70.0), Vector2(width, 58.0))

@@ -25,3 +25,10 @@ elbow_r_up     499 538        1002 545
 elbow_r_lo     401 503         902 513
 cuff_r_up      630 973        1150 986
 cuff_r_lo      398 572         905 609
+
+# Prints that keep their drawn proportions (rashguard_kit, src/keep.rs).
+keep front 152 390 228 430
+keep front 338 712 392 748
+keep back 742 292 782 316
+keep back 678 344 850 470
+keep back 818 702 884 722

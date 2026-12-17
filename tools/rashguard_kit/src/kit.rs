@@ -305,3 +305,30 @@ mod tests {
         assert!(back[2] > back[0] * 3, "back {back:?}");
     }
 }
+
+/// Open edges of the garment on one view, in template units: the points to
+/// re-measure a template's landmarks from after the mesh changes (the
+/// silhouette hides the front collar behind the nape). Edges are matched by
+/// position, because the front and back UV islands split the vertices.
+pub fn rim(mesh: &RashMesh, view: View) -> Vec<[f32; 2]> {
+    let camera = Camera::fit(mesh.bounds());
+    let key = |i: usize| mesh.positions[i].map(|c| (c * 1e4).round() as i64);
+    let mut uses: std::collections::HashMap<[[i64; 3]; 2], (u32, usize)> = std::collections::HashMap::new();
+    for tri in &mesh.triangles {
+        for k in 0..3 {
+            let (a, b) = (tri[k], tri[(k + 1) % 3]);
+            let mut edge = [key(a), key(b)];
+            edge.sort();
+            uses.entry(edge).or_insert((0, a)).0 += 1;
+        }
+    }
+    let faces = |normal: [f32; 3]| if view == View::Front { normal[2] >= 0.0 } else { normal[2] < 0.0 };
+    let mut points: Vec<[f32; 2]> = uses
+        .values()
+        .filter(|(count, vertex)| *count == 1 && faces(mesh.normals[*vertex]))
+        .map(|(_, vertex)| camera.project(view, mesh.positions[*vertex]).map(|c| (c * UNITS).round()))
+        .collect();
+    points.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    points.dedup();
+    points
+}

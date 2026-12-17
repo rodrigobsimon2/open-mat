@@ -34,11 +34,11 @@ Windows, com DualSense.
 - **CAF:** só rash guard e short (sem luvas, caneleiras, tatuagens);
   customização peça por peça como o original; o estilo de luta vira
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
-  atributos, divisão, OVERALL, cartel e SP só existem na carreira.
+  atributos, divisão, OVERALL e cartel só existem na carreira.
 - **Carreira:** calendário cheio (3–4 eventos/mês); competir custa (taxa,
   energia, fadiga); o custo aparece antes de confirmar; numa semana de
   evento o camp vem antes do fight day. Nada de luta grátis ou sem desgaste.
-- **Traits:** nenhum na montagem; nível I comprado com SP; II e III sobem só
+- **Traits:** nenhum na montagem; nível I comprado com Mat Coins (era SP até 16/12/2026); II e III sobem só
   fazendo a ação em luta oficial; 3 níveis; no máximo 5 equipados; requisito de
   nota; a IA também tem traits.
 - **Realismo de nível pro:** maioria das lutas por pontos, ~45% de
@@ -285,6 +285,8 @@ build quebrada funcionaram. No Windows e no Mac ainda não.
 **Página do projeto** (`site/`, operador, 14/12/2026: "utilize o hallmark e o
 impecable"): HTML estático no sistema do `DESIGN.md`. Só texto e fatos, sem
 capturas do jogo (operador: "não tem necessidade, isso muda com frequência").
+A versão em inglês fica em `site/en/index.html` (operador, 16/12/2026), com o
+mesmo CSS: toda mudança de texto entra nas duas páginas.
 Mostra os downloads, como abrir, a versão, o link do código e os
 avisos (projeto sem fins lucrativos, sem vínculo, marcas, material do jogo
 original, Face Scan e pedido de retirada). A versão escrita na página tem de ser a
@@ -621,7 +623,73 @@ POST-FIGHT → HUB`.
   carreira: edita identidade e aparência, com o guarda-roupa da carreira salva.
   Toda carreira começa com 21 anos (`CareerState.START_AGE`, um a mais por
   temporada, no cabeçalho); o editor não tem mais o slider de idade.
-- Lutador criado começa com overall 60 e ganha SP por luta oficial.
+- Lutador criado começa com overall 60.
+- **Mat Coins** (operador, 16/12/2026: "unir sp com money também, igual a 2K faz",
+  "MAT COINS (MC)"; com dinheiro e SP separados o atleta ficava rico, comprava os kits
+  e o dinheiro perdia função). Uma carteira só, `CareerState.cash` (a chave do save não
+  mudou), escrita "1,250 MC" por `CareerStyle.money`. Paga inscrição, mensalidade,
+  custo de vida, kits, notas e traits. Nota e trait custam o preço antigo em pontos
+  vezes `CafProfile.MC_PER_POINT` (250, calibração minha): ponto de nota 60 = 750 MC,
+  primeiro trait = 3.750 MC. O `CafProfile` gasta da carteira que a `CareerSession`
+  injeta (`purse`, `coins`); sem carreira não há o que gastar. Toda luta paga a linha
+  FIGHT BONUS do resumo (250, +500 na vitória, +250 por finalização), no lugar dos SP.
+  O SP de um save antigo entra como MC ao carregar (`open_wallet`). Bolsas,
+  mensalidades e preços dos kits não mudaram, e o equilíbrio de uma temporada ainda
+  não foi medido.
+- **Treino rende nota** (operador, 16/12/2026: "eu gostei do 1", "aí o grind fica
+  muito fácil, não?" sobre 6 blocos por ponto; `CareerTraining`). Cada bloco de treino
+  soma trabalho às notas que treina (`CareerState.training`), metade com fadiga 75 ou
+  mais. A nota sobe 1 ponto grátis, dentro do teto do archetype, quando o trabalho chega
+  a 4 blocos por ponto do preço antigo (12 blocos numa nota 60, 28 numa 80; calibração
+  minha), e o ponto conta como comprado. **Escolhas** (operador, 16/12/2026: "treino
+  tecnico deixe escolher entre alguns que vao melhorar certas areas", "deixe escolher 3
+  exercícios por sessão de gym", "sparring é tipo um treino livre"): ao planejar TREINO
+  TÉCNICO o modal pede 1 de 6 drills (`CareerTraining.DRILLS`: passagem, guarda, quedas,
+  clinch, finalizações, fugas; lista minha), e FORÇA pede 3 de 6 exercícios
+  (`EXERCISES`: agachamento e flexão dão força, arranco e puxada alta explosão,
+  kettlebell swing e prancha cardio). O bloco guarda a escolha no próprio id
+  (`drill:guard`, `weights:squat+snatch+plank`; `CareerCatalog.action` lê a atividade).
+  Sparring trabalha cardio e as duas áreas mais pesadas do `GamePlan` do archetype.
+  FOCO DO TREINO mostra as notas que a semana treina e a barra de cada uma. Jogar a sessão é opcional (item **Gyms jogáveis**).
+  `godot --headless --path godot -s tools/sim_career_economy.gd -- 3 2` roda temporadas
+  simuladas (sem compras, 2 eventos por mês, ~12 min): em 16/12/2026 sobraram 8.948,
+  4.236 e 3.236 MC por temporada (11, 5 e 4 pontos de uma nota 60) e o camp deu 6 a 7
+  pontos grátis por temporada.
+- **Gyms jogáveis** (operador, 16/12/2026: "dois gyms um da propria academia para
+  treinarmos os especificos de jj tipo sparring e treino tecnico, e uma academia para
+  força que usará uma dinâmica parecida com a 2K", "isso não deve ser uma trava e sim um
+  treat", "as duas gyms tem que ter o máximo de detalhismo"). Um bloco de FORÇA com os 3
+  exercícios, de TREINO TÉCNICO com o drill ou de SPARRING ganha ✕ TREINAR AGORA no modal
+  do bloco. A sessão jogada vale de 1,0 a 1,5 bloco pela nota (`CareerTraining.grade_block`,
+  `PLAYED_BONUS`, `CareerState.session_grades`, guardada até a semana rodar); sem jogar,
+  vale 1,0. Nada vai para o cartel. `TrainingRoom` é a sala fechada montada em código
+  (piso, paredes com rodapé e filete creme, luminárias, `furnish`, `people`), e `GymRoom`
+  e `DojoRoom` dizem o que fica onde. **Força** (`GymSession`, `GymRoom`, 14 × 10 m): o
+  atleta anda (`VenueStroll`) até o lugar de cada exercício; ✕ entra pelo clipe `_START`,
+  repete o do meio e sai pelo `_END`. Em cada uma das 8 repetições, R2 solto no topo do
+  movimento (`GymReps`, janela de 0,35 s; o topo de cada clipe foi medido pela altura de
+  pelve, cabeça e mãos); a prancha é manter LS contra o balanço por 12 s (`GymBalance`).
+  A barra e o kettlebell ficam entre as duas mãos (`GymSession.grip`). ○ ou a porta
+  encerram. **Academia** (`DojoSession`, `DojoRoom`, 16 × 12 m): uma `GrapplingArena` em
+  modo `training` (sem árbitro, torcida, corners nem cerimônia; só o `FightSfx`) no venue
+  `academy`, regra `academy_roll` (placar da IBJJF, 5 min), contra um parceiro com o
+  overall e o archetype do atleta. Sparring é um rola: vitória 1,0, derrota por pontos
+  0,5, finalizado 0,25. O treino técnico é um específico: a posição do drill é montada
+  (`DRILL_STAGE`, `PracticeDrills.stage`), cada movimento do tipo do drill é uma
+  repetição e a posição volta; 3 repetições em 90 s. Os números são calibração minha.
+  Na academia ainda não se anda (a sessão começa no tatame), e o sparring jogado rende as
+  mesmas áreas do simulado, não as do `BoutStats`. Equipamento do Tripo em
+  `VenueProps.SPEC` (`gym-*`: barra, kettlebell, rack, halteres, árvore de anilhas,
+  caixas de salto, rack de medicine balls, barra fixa, armários, ventilador; `dojo-*`:
+  boneco, sapateira, troféus, cronômetro, bebedouro, espaldar, carrinho de limpeza),
+  fontes em `inputs/arena_models/`. A plataforma de levantamento, os tatames e as
+  proteções de parede são caixas em código: as do Tripo vieram grossas ou amassadas.
+  Regressão em `run_gym_tests.gd`. Conferido por teste e por captura offscreen em OpenGL;
+  o tempo das repetições e o ritmo do rola não foram jogados por ninguém.
+- **Convite não trava** (operador, 16/12/2026: "ser convidado para um evento do ufc
+  bjj não trava você, mas aceitar o contrato com uma das duas sim"). Aceitar o convite
+  de um card mantém as outras inscrições, menos a da mesma semana do card
+  (`CareerUfcInvite.book`). Só o contrato fecha eventos (`CareerMedia.closed_by`).
 - Semana/mês em `CareerWeek` (energia, fadiga, camp); cinco blocos de camp
   (seg–ter, qua, qui, sex, sáb–dom), com a competição registrada em uma
   entrada própria. Eventos no `CareerCalendar`; chaves de 8 ou 16.
@@ -644,7 +712,7 @@ POST-FIGHT → HUB`.
   recuperação e coisas relacionadas a treino"). Arbitrar, seminário e
   instrucional saíram dos blocos (`CareerCatalog.CATEGORIES`: TRAIN e
   RECOVERY). Custos por bloco, energia / fadiga: treino técnico −25 / +12,
-  sparring −30 / +18, força −20 / +10, descanso +15 / −15, fisioterapia ($150)
+  sparring −30 / +18, força −20 / +10, descanso +15 / −15, fisioterapia (150 MC)
   +25 / −35. Os valores são calibração minha. A semana abre com os blocos da
   anterior até onde a energia dá, sem a recuperação paga
   (`CareerWeek.repeat_camp`).
@@ -697,7 +765,7 @@ POST-FIGHT → HUB`.
   patrocinio só revise", "três categorias diferentes de patrocinio"). Uma marca
   por categoria (`CareerCatalog.SPONSORS`, campo `category`): NUTRITION
   (Growth, Gatorade, Jocko Fuel, Red Bull), FIGHTWEAR (Tatami, Braus, StreetX,
-  Kingz, Albino & Preto) e SPORTSWEAR (Adidas, Reebok, Oakley). Assinar com
+  LevelXBlack, Kingz, Albino & Preto) e SPORTSWEAR (Adidas, Reebok, Oakley). Assinar com
   outra da mesma categoria encerra a anterior. Fuji Mats e Monster patrocinam
   o evento, não o atleta: seguem nas arenas e não fazem proposta (contrato
   delas num save antigo termina ao carregar). O patrocinador não pede nada no
@@ -711,8 +779,23 @@ POST-FIGHT → HUB`.
   mensalidade ×1,25 e mais desconto na STORE). Vencida: humor −1, e com o
   humor no fundo (−2) a marca encerra o contrato. O humor também muda pelo tom
   das entrevistas e vale 10% da mensalidade por ponto. Os números são
-  calibração minha. `CareerPartnersModal` mostra a vaga de exclusividade e as
-  três categorias, com pagamento, nível, humor e missão.
+  calibração minha. `CareerPartnersModal` (ver **ENDORSEMENTS & DEALS**) mostra tudo isso.
+- **ENDORSEMENTS & DEALS** (operador, 16/12/2026: "uma tela dizendo o que cada
+  endorsement precisa e em que tier o atleta está", "separado qual o tipo do
+  endorsement por brand", "dentro de cada um as quests o nível da confiança da
+  marca"; mock do Hallmark aprovado no mesmo dia). O botão do OFFICE abre
+  `CareerPartnersModal`. No alto, o nível do atleta (PROMESSA, REGIONAL, GLOBAL,
+  `CareerSponsorMerit.tier`) e o que o próximo tipo de marca quer ver, com "tem /
+  precisa" e barra. Abaixo, quatro tipos trocados por L1/R1: EXCLUSIVIDADE
+  (FloGrappling e UFC BJJ) e as três categorias. A lista tem as marcas do tipo, a
+  assinada primeiro, e o painel diz, da marca sob o cursor, o que ela pede item
+  por item (`CareerSponsorMerit.asks`, `CareerMedia.contract_asks`), o que paga e
+  a primeira missão; da assinada, a missão com barra, a CONFIANÇA em cinco degraus
+  (o humor de −2 a +2), o nível do contrato e o desconto na STORE; do contrato de
+  exclusividade, o que continua aberto e o que fecha. Nada se assina ali: as
+  propostas chegam por mensagem. Regressão em `run_career_tests.gd`
+  (`_test_endorsements_screen`). Conferido por captura offscreen em inglês e
+  português; o Impeccable não rodou (não está instalado nesta máquina).
 - **Patrocínio por resultado** (operador, 15/12/2026: "remova os patrocinios
   genericos, não precisamos mais deles, e dificulte mais pra conseguir um
   patrocinio, não podemos ganhar um logo de cara"). O açaí, a farmácia e a
@@ -726,10 +809,10 @@ POST-FIGHT → HUB`.
   um bloco da semana", "consomem o minimo de energia/fadiga mas também dão sp
   e dinheiro"; `CareerTeaching`). Dar aulas é um liga e desliga, começa
   desligado e deixa os cinco blocos livres. Cada semana custa 5 de energia,
-  soma 1 de fadiga e dá ¼ de SP (calibração minha). Quatro semanas rendem
-  $1.050 no fechamento do mês, proporcional às semanas trabalhadas. A
+  soma 1 de fadiga (o ¼ de SP saiu com os Mat Coins). Quatro semanas rendem
+  1.050 MC no fechamento do mês, proporcional às semanas trabalhadas. A
   mensalidade não tem mais desconto.
-- STORE: kits comprados com $ (`CareerStore`); o CAF não escolhe kit.
+- STORE: kits comprados com Mat Coins (`CareerStore`); o CAF não escolhe kit.
 - **Contrato de exclusividade** (operador, 16/12/2026: "um contrato com a
   flograppling só te permite lutar eventos da flograppling (ibjjf e adcc)
   enquanto que um contrato com o UFC BJJ só te permite lutar eventos do UFC
@@ -817,7 +900,14 @@ POST-FIGHT → HUB`.
   □ alonga nos tatames de aquecimento (braço e depois pescoço, sozinho), △
   senta no banco livre quando ele está perto: anda até `SIT_START` e senta
   (`WarmupArea.FREE_BENCH_SIZE`, assento a 0,45 m: o clipe termina 44 cm atrás
-  e ele sentava dentro do encosto). ✕ junto à equipe da prancheta inscreve no
+  e ele sentava dentro do encosto). Desde 16/12/2026 (operador: "o jogador fica
+  completamente congelado quando senta no banco aí coloquei como chair sit") ele
+  senta com `MX_CHAIR_STAND` de trás para frente, respira no `MX_CHAIR_IDLE` e levanta
+  com o mesmo clipe; o rig fica sobre o assento enquanto ele está sentado
+  (`SEAT_TRAVEL_M`). O □ nos tatames segue com braço, pescoço e depois o abdominal
+  (`MX_SITUP_*`). Os clipes da academia de força (`MX_SQUAT`, `MX_SNATCH`,
+  `MX_SWING`, `MX_HIGH_PULL`, `MX_PUSH_UP`, `MX_PLANK`, com `_START` e `_END`) são os da
+  `GymSession`. Conferido só por teste. ✕ junto à equipe da prancheta inscreve no
   Absolute (IBJJF), LS anda e só numa porta de saída ✕ sai
   do evento (operador, 14/12/2026: "a interação para sair do evento é só lá",
   "eu quero ir andando até a saída". Depois de "tem saídas demais" (operador,
@@ -1122,6 +1212,24 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   levam cada triângulo do gabarito para a arte; mangas feitas em 3D em volta
   do eixo do braço (`src/sleeve.rs`); `erase` e `decal` no arquivo de pontos.
   A manga curta é uma peça própria (`human_rash_short`) com o mesmo UV.
+- **Gola e estampas como na arte** (operador, 16/12/2026: "a gola fica
+  diferente do kit original", "as logos que estão esticadas e algumas
+  estampas, implemente as is"). O corte do pescoço da rash guard era largo e
+  esticava a gola da arte pelos ombros: `human_garments.py` agora corta em
+  `NECK_POINT` z 1,527 (gola rente), e os pontos da gola em `src/fit.rs`
+  seguem a borda nova (`rashguard_kit rim` lista as bordas abertas da peça).
+  A pele escondida pela camisa continua dividida no corte antigo
+  (`SKIN_NECK_POINT`): o cabelo se prende aos vértices do slot `head`, e mudar
+  esse slot soltava os 88 cortes. As fitas das medalhas foram refeitas sobre a
+  camisa nova (`build_medal_laces.gd`).
+  A arte é mais comprida que o tronco da peça, então as estampas saíam ~1,65×
+  mais largas que altas: `keep front|back x0 y0 x1 y1` no arquivo de pontos
+  (`src/keep.rs`) mantém a proporção desenhada dentro do retângulo e volta ao
+  encaixe normal em volta dele. Os 36 kits foram reassados com isso.
+- **LevelXBlack de volta** (operador, 16/12/2026; tinha saído em 03/12/2026):
+  patrocinador FIGHTWEAR com seis kits de manga curta (`lxb_og`,
+  `lxb_pink_python`, `lxb_purple_reign_white`, rash guard e short), a partir
+  dos desenhos do operador. O requisito de seguidores é calibração minha.
 - Texturas e folha em 2048 px (10/12/2026; antes 1024). O torso passa por um
   drapeado suave (`src/drape.rs`): o leque de triângulos entortava as
   estampas do peito.
@@ -1690,12 +1798,12 @@ serviço, faça o commit e o push dentro da pasta dele.
   inaceitável"). `tools/test_select` (Rust) recebe os arquivos que diferem
   de `origin/main` (`TEST_BASE` troca a base), com ou sem commit, e segue
   quem cita o nome do arquivo, o `class_name` ou o autoload, até dois saltos
-  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 45 suítes, os centrais
+  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 46 suítes, os centrais
   (`FighterRig`, `StaminaPool`) 27 a 39. O corte em dois saltos é escolha
   minha: seguido até o fim, o projeto inteiro se alcança. Asset que ninguém
   cita, arquivo removido, `project.godot` e o próprio runner rodam tudo;
   docs e ferramentas fora de `godot/` não rodam suíte nenhuma.
-  `./tools/test --all` roda as 45.
+  `./tools/test --all` roda as 46.
   As suítes do Godot rodam em paralelo, cada uma com a própria pasta de
   usuário, e o resumo mostra o tempo de cada uma (operador, 14/12/2026:
   "demoram muito"). O paralelismo é uma suíte a cada 2,5 GB de memória, no

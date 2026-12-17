@@ -79,7 +79,7 @@ func _room_reverb() -> AudioEffectReverb:
 		BoutRules.VENUE_BOWL: 0.35, BoutRules.VENUE_IBJJF_MAT: 0.65,
 		BoutRules.VENUE_UFC_OPENS: 0.52, BoutRules.VENUE_ADCC_MAT: 0.58,
 		BoutRules.VENUE_ADCC_WORLDS: 0.88,
-	}[venue_layout]
+	}.get(venue_layout, 0.3)  # the academy: a small padded room
 	reflections.wet = 0.08 + reflections.room_size * 0.12
 	reflections.dry = 1.0
 	reflections.damping = 0.8

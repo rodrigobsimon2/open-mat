@@ -3,10 +3,10 @@ extends RefCounted
 ## What a bout and an event give the career (spec v1.5 §4, §6, §7; screens
 ## "POST-FIGHT SUMMARY"): Open gold prizes, Fight Night purses, sponsor
 ## and FloGrappling win bonuses, followers, IBJJF ranking points at the podium, the
-## sponsors' quests and the portals' headline. Skill points come from the
-## arena (CafProfile.award_bout: 1 per bout + 2 win + 1 submission).
+## sponsors' quests and the portals' headline. Every bout also pays a FIGHT BONUS in Mat Coins
+## (CafProfile.award_bout: 1 per bout + 2 win + 1 submission, times MC_PER_POINT).
 ## Proto values: purses, bonuses and followers sizes (the spec gives none for Opens).
-## Example: var summary := CareerResults.apply_bout(state, event, cup, true, "submission", 6, "Ryan Cole")
+## Example: var summary := CareerResults.apply_bout(state, event, cup, true, "submission", 1000, "Ryan Cole")
 
 const UFC_OPEN_GOLD: int = 600
 ## Operator 13/12/2026: "tá muito fácil ganhar dinheiro": guest purses, sponsor bonuses
@@ -37,7 +37,6 @@ class Summary:
 	var method: String = ""
 	var opponent: String = ""
 	var earnings: Dictionary = {}  # label -> amount
-	var skill_points: int = 0
 	var followers: int = 0
 	var headline: String = ""
 	var outlet: String = CareerCatalog.GENERAL_NEWS
@@ -66,7 +65,7 @@ static func apply_bout(
 	cup: CareerTournament,
 	won: bool,
 	method: String,
-	skill_points: int,
+	fight_bonus: int,
 	opponent: String,
 	profile: CafProfile = null,
 	stats: BoutStats = null
@@ -75,7 +74,8 @@ static func apply_bout(
 	summary.won = won
 	summary.method = method
 	summary.opponent = opponent
-	summary.skill_points = skill_points
+	if fight_bonus > 0:  # what the bout used to pay in skill points (CafProfile.award_bout)
+		summary.earnings["FIGHT BONUS"] = fight_bonus
 	var same_day: bool = cup.bouts_played > 0 or cup.bronze_rival >= 0
 	_purse(state, event, summary)
 	_bonuses(state, event, summary)
@@ -103,7 +103,7 @@ static func apply_bout(
 		_close_event(state, event, cup, summary)
 	CareerSponsorship.record_bout(state, summary)
 	var logged: Dictionary = {"date": state.date_text(), "event": event.name, "org": event.org, "opponent": opponent,
-		"won": won, "method": method, "placement": summary.placement, "sp": skill_points, "cash": summary.net()}
+		"won": won, "method": method, "placement": summary.placement, "cash": summary.net()}
 	if stats != null:  # what each one got done, for the record's averages (CareerRecordStats)
 		logged["actions"] = stats.tally(0)
 		logged["conceded"] = stats.tally(1)

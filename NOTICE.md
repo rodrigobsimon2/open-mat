@@ -46,9 +46,9 @@ retratadas. A arte da capa (`inputs/cover/`) foi gerada por inteligência artifi
 | [MakeHuman](https://static.makehumancommunity.org/about/license.html), malha, roupas e biblioteca de barbas | `godot/assets/humans/` | CC0 |
 | CAP Hairstyle Overhaul (QuadDubs), com os Hidden Hairstyles (Lisocacci), mods de NBA 2K25 | 60 cortes em `godot/assets/humans/strands/`, convertidos por `tools/strands/pack.py` | Publicado sem licença escrita. Os direitos são dos autores e, no que vier do jogo, da 2K |
 | MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |
-| [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera e entrevista | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
+| [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera, entrevista e exercícios de academia | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
 | Universal Animation Library (Quaternius) | `inputs/quaternius/` | CC0 |
-| Tripo | arenas, medalhas, pódio e mobília | Modelos gerados na conta do projeto |
+| Tripo | arenas, academias, medalhas, pódio e mobília | Modelos gerados na conta do projeto |
 | Debug Drawer, RunSheet, Camera Composition Tools, Easy Compositor, Motion Blur | `godot/addons/` | MIT, texto em cada pasta |
 | Bandeiras (Panayiotis Lipiridis) | `godot/assets/hud/broadcast/flags/` | MIT |
 | Barlow, Barlow Condensed e Inter | pastas `fonts/` | SIL OFL 1.1 |

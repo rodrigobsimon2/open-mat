@@ -224,7 +224,8 @@ static func money(amount: int) -> String:
 	while digits.length() > 3:
 		grouped = "," + digits.right(3) + grouped
 		digits = digits.left(digits.length() - 3)
-	return ("-$" if amount < 0 else "$") + digits + grouped
+	## Mat Coins (operator 16/12/2026). Example: money(1250) -> "1,250 MC".
+	return ("-" if amount < 0 else "") + digits + grouped + " MC"
 
 
 static func signed(amount: int, suffix: String = "") -> String:

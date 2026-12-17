@@ -75,7 +75,7 @@ func _build_menu() -> void:
 		var button: Button = UiKit.buttons_of(_menu_column)[index]
 		button.pressed.connect(actions[index])
 		menu_buttons.append(button)
-	column.add_child(UiTokens.wrapped(LocalText.message("Your black belt, $600 in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."), UiTokens.BODY, UiTokens.INK_2, 560.0))
+	column.add_child(UiTokens.wrapped(LocalText.message("Your black belt, 600 Mat Coins in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."), UiTokens.BODY, UiTokens.INK_2, 560.0))
 	column.add_child(UiKit.prompt_bar([["✕", "Select"], ["○", "Back to main menu"]]))
 
 

@@ -199,8 +199,8 @@ msgstr "+%d  ·  CONTAGEM DE 3 SEGUNDOS"
 msgid "+%d SP"
 msgstr "+%d PH"
 
-msgid "+%s SP"
-msgstr "+%s PH"
+msgid "+%s TRAINING"
+msgstr "+%s TREINO"
 
 msgid "+%s defending takedowns and a cheaper sprawl"
 msgstr "+%s na defesa de quedas e menor custo do sprawl"
@@ -256,8 +256,8 @@ msgstr "+%s nas raspagens"
 msgid "+%s taking the back"
 msgstr "+%s ao pegar as costas"
 
-msgid "+1  ·  %d SP"
-msgstr "+1  ·  %d PH"
+msgid "+1  ·  %s"
+msgstr "+1  ·  %s"
 
 msgid "-%d ENERGY · +%d FATIGUE / BOUT"
 msgstr "-%d ENERGIA · +%d FADIGA / LUTA"
@@ -349,8 +349,8 @@ msgstr "AGO"
 msgid "AUGUST"
 msgstr "AGOSTO"
 
-msgid "AVAILABLE: %d SKILL POINTS"
-msgstr "DISPONÍVEIS: %d PONTOS DE HABILIDADE"
+msgid "AVAILABLE: %s"
+msgstr "DISPONÍVEL: %s"
 
 msgid "Advance from North-South -> Full Mount"
 msgstr "Avance do norte-sul → montada"
@@ -562,7 +562,7 @@ msgstr "MODO CARREIRA"
 msgid "CAREER RESULTS"
 msgstr "RESULTADOS DA CARREIRA"
 
-msgid "CASH AFTER"
+msgid "MAT COINS AFTER"
 msgstr "SALDO FINAL"
 
 msgid "CENTRAL"
@@ -1009,8 +1009,8 @@ msgstr "FINAL"
 msgid "GOLD: "
 msgstr "OURO: "
 
-msgid "GRAPPLING ATTRIBUTES · SPEND SKILL POINTS"
-msgstr "ATRIBUTOS DE GRAPPLING · GASTE PONTOS DE HABILIDADE"
+msgid "GRAPPLING ATTRIBUTES · SPEND MAT COINS"
+msgstr "ATRIBUTOS DE GRAPPLING · GASTE MAT COINS"
 
 msgid "GREAT BRITAIN"
 msgstr "GRÃ-BRETANHA"
@@ -1360,8 +1360,8 @@ msgstr "Em Golpes, veja os comandos da posição atual."
 msgid "NATURAL TRAITS  ·  1/3 OFF IN THE CAREER"
 msgstr "CARACTERÍSTICAS NATURAIS  ·  1/3 DE DESCONTO NA CARREIRA"
 
-msgid "NEEDS %d SP"
-msgstr "EXIGE %d PH"
+msgid "NEEDS %s"
+msgstr "EXIGE %s"
 
 msgid "NEEDS %s %d"
 msgstr "EXIGE %s %d"
@@ -1417,10 +1417,10 @@ msgstr "SEM PATROCINADORES"
 msgid "NO-GI SUBMISSION GRAPPLING  ·  EDUCATIONAL PROTOTYPE"
 msgstr "GRAPPLING SEM QUIMONO  ·  PROTÓTIPO EDUCACIONAL"
 
-msgid "NOT ENOUGH CASH (%s)"
+msgid "NOT ENOUGH MAT COINS (%s)"
 msgstr "SALDO INSUFICIENTE (%s)"
 
-msgid "NOT ENOUGH CASH: %s SHORT"
+msgid "NOT ENOUGH MAT COINS: %s SHORT"
 msgstr "SALDO INSUFICIENTE: FALTAM %s"
 
 msgid "NOT OWNED"
@@ -1453,8 +1453,8 @@ msgstr "Próximo espaço de característica: %s (%d / %d disponíveis)"
 msgid "No podium yet in the ranking window.\nIBJJF Opens score 1★, Grand Slams 4★, Worlds 7★."
 msgstr "Você ainda não tem pódios no período do ranking.\nOpens IBJJF valem 1★, Grand Slams 4★, Mundiais 7★."
 
-msgid "No trait equipped yet: buy one with skill points."
-msgstr "Nenhuma característica equipada. Compre uma com pontos de habilidade."
+msgid "No trait equipped yet: buy one with Mat Coins."
+msgstr "Nenhuma característica equipada. Compre uma com Mat Coins."
 
 msgid "North-South"
 msgstr "Norte-sul"
@@ -1570,8 +1570,8 @@ msgstr "PENALIDADE: %s POR FADIGA NO CAMP (%d)"
 msgid "PENALTY: -10% FROM INJURY"
 msgstr "PENALIDADE: -10% POR LESÃO"
 
-msgid "PENDING  %d SP  ·  △ CONFIRM"
-msgstr "PENDENTES  %d PH  ·  △ CONFIRMAR"
+msgid "PENDING  %s  ·  △ CONFIRM"
+msgstr "PENDENTE  %s  ·  △ CONFIRMAR"
 
 msgid "PHYSICAL"
 msgstr "FÍSICO"
@@ -1957,8 +1957,8 @@ msgstr "SIMULANDO"
 msgid "SKILL POINTS"
 msgstr "PONTOS DE HABILIDADE"
 
-msgid "SKILL POINTS: %d  ·  ✕ ALL 13 RATINGS"
-msgstr "PONTOS DE HABILIDADE: %d  ·  ✕ TODOS OS 13 ATRIBUTOS"
+msgid "✕ ALL 13 RATINGS"
+msgstr "✕ TODOS OS 13 ATRIBUTOS"
 
 msgid "SKIN TONE"
 msgstr "TOM DE PELE"
@@ -2269,8 +2269,8 @@ msgstr "CARACTERÍSTICAS"
 msgid "TRAITS  %d / %d EQUIPPED"
 msgstr "CARACTERÍSTICAS  %d / %d EQUIPADAS"
 
-msgid "TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS"
-msgstr "CARACTERÍSTICAS · COMPRE COM PONTOS E EVOLUA EM LUTAS OFICIAIS"
+msgid "TRAITS · BUY WITH MAT COINS, LEVEL UP IN OFFICIAL BOUTS"
+msgstr "CARACTERÍSTICAS · COMPRE COM MAT COINS, EVOLUA EM LUTAS OFICIAIS"
 
 msgid "TRAITS:"
 msgstr "CARACTERÍSTICAS:"
@@ -2488,8 +2488,8 @@ msgstr "SEU LIMITE DE FÔLEGO"
 msgid "You tapped."
 msgstr "Você bateu."
 
-msgid "Your black belt, $600 in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
-msgstr "Comece com seu faixa-preta, US$ 600 no banco e cinco blocos por semana. Dispute Opens e Grand Slams da IBJJF e receba convites para UFC BJJ Fight Nights. O custo de cada escolha aparece antes da confirmação."
+msgid "Your black belt, 600 Mat Coins in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
+msgstr "Comece com seu faixa-preta, 600 Mat Coins no banco e cinco blocos por semana. Dispute Opens e Grand Slams da IBJJF e receba convites para UFC BJJ Fight Nights. O custo de cada escolha aparece antes da confirmação."
 
 msgid "back takes"
 msgstr "pegadas de costas"
@@ -2728,8 +2728,8 @@ msgstr "✕ / OPTIONS  CONTINUAR"
 msgid "✕ ADD +1"
 msgstr "✕ ADICIONAR +1"
 
-msgid "✕ BUY  %d SP"
-msgstr "✕ COMPRAR  %d PH"
+msgid "✕ BUY  %s"
+msgstr "✕ COMPRAR  %s"
 
 msgid "✕ BUY & WEAR"
 msgstr "✕ COMPRAR E VESTIR"
@@ -2811,9 +2811,6 @@ msgstr "Contrato de uma luta em %s, %s, semana %d. Você continua como agente li
 
 msgid "FIGHT CONFIRMED"
 msgstr "LUTA CONFIRMADA"
-
-msgid "LOCKED BY UFC BJJ FIGHT"
-msgstr "BLOQUEADO PELA LUTA DO UFC BJJ"
 
 msgid "INVITE ONLY · %s"
 msgstr "POR CONVITE · %s"
@@ -3173,9 +3170,6 @@ msgstr "TOP 10 DA IBJJF"
 
 msgid "GRAND SLAM PODIUM"
 msgstr "PÓDIO EM GRAND SLAM"
-
-msgid "TRAITS · BUY WITH SKILL POINTS, LEVEL UP IN OFFICIAL BOUTS"
-msgstr "CARACTERÍSTICAS · COMPRE COM PONTOS DE HABILIDADE, EVOLUA EM LUTAS OFICIAIS"
 
 msgid "Keep trying — you almost finished the submission."
 msgstr "Continue tentando: você quase concluiu a finalização."
@@ -3600,8 +3594,8 @@ msgstr "GERENCIAR AULAS NA SUA ACADEMIA"
 msgid "SLOT LOCKED · TEACHING AT GYM"
 msgstr "BLOCO OCUPADO · AULAS NA ACADEMIA"
 
-msgid "NOT ENOUGH CASH"
-msgstr "DINHEIRO INSUFICIENTE"
+msgid "NOT ENOUGH MAT COINS"
+msgstr "MAT COINS INSUFICIENTES"
 
 msgid "NOT ENOUGH ENERGY"
 msgstr "ENERGIA INSUFICIENTE"
@@ -3787,6 +3781,12 @@ msgstr "BOLSA DE VITÓRIA"
 
 msgid "SUB BONUS"
 msgstr "BÔNUS DE FINALIZAÇÃO"
+
+msgid "FIGHT BONUS"
+msgstr "BÔNUS DE LUTA"
+
+msgid "MAT COINS"
+msgstr "MAT COINS"
 
 msgid "SPONSOR BONUS"
 msgstr "BÔNUS DE PATROCÍNIO"
@@ -5542,3 +5542,213 @@ msgstr "✕ ENVIAR"
 
 msgid "✕ TOGGLE TEACHING"
 msgstr "✕ LIGAR OU DESLIGAR AULAS"
+
+msgid "GUARD"
+msgstr "GUARDA"
+
+msgid "ESCAPES"
+msgstr "FUGAS"
+
+msgid "BACK SQUAT"
+msgstr "AGACHAMENTO"
+
+msgid "PUSH-UP"
+msgstr "FLEXÃO"
+
+msgid "SNATCH"
+msgstr "ARRANCO"
+
+msgid "HIGH PULL"
+msgstr "PUXADA ALTA"
+
+msgid "KETTLEBELL SWING"
+msgstr "KETTLEBELL SWING"
+
+msgid "PLANK"
+msgstr "PRANCHA"
+
+msgid "CHOSEN"
+msgstr "ESCOLHIDO"
+
+msgid "CHOOSE THE DRILL"
+msgstr "ESCOLHA O DRILL"
+
+msgid "CHOOSE %d EXERCISES"
+msgstr "ESCOLHA %d EXERCÍCIOS"
+
+msgid "TRAINS %s"
+msgstr "TREINA %s"
+
+msgid "✕  BACK TO THE CAMP"
+msgstr "✕  VOLTAR AO CAMP"
+
+msgid "R2  HOLD · RELEASE AT THE TOP"
+msgstr "R2  SEGURE · SOLTE NO TOPO"
+
+msgid "LS  KEEP THE BODY IN THE MIDDLE"
+msgstr "LS  MANTENHA O CORPO NO MEIO"
+
+msgid "STRENGTH SESSION"
+msgstr "SESSÃO DE FORÇA"
+
+msgid "Train now"
+msgstr "Treinar agora"
+
+msgid "Play this session in the gym: up to +%d%% training"
+msgstr "Jogue esta sessão na academia: até +%d%% de treino"
+
+msgid "Played: this block is worth %d%%. Play it again"
+msgstr "Jogado: este bloco vale %d%%. Jogue de novo"
+
+msgid "Training partner"
+msgstr "Parceiro de treino"
+
+msgid "ENDORSEMENTS & DEALS"
+msgstr "PATROCÍNIOS E CONTRATOS"
+
+msgid "YOUR TIER"
+msgstr "SEU NÍVEL"
+
+msgid "PROSPECT"
+msgstr "PROMESSA"
+
+msgid "REGIONAL"
+msgstr "REGIONAL"
+
+msgid "GLOBAL"
+msgstr "GLOBAL"
+
+msgid "EVERY KIND OF BRAND ALREADY WRITES TO YOU"
+msgstr "TODO TIPO DE MARCA JÁ ESCREVE PARA VOCÊ"
+
+msgid "WHAT A %s WANTS TO SEE"
+msgstr "O QUE UMA %s QUER VER"
+
+msgid "EVENTS"
+msgstr "EVENTOS"
+
+msgid "FIGHT NIGHT WINS"
+msgstr "VITÓRIAS EM FIGHT NIGHT"
+
+msgid "GOLD AT A MAJOR EVENT"
+msgstr "OURO EM EVENTO GRANDE"
+
+msgid "GOLD AT AN IBJJF OR ADCC EVENT"
+msgstr "OURO NA IBJJF OU NO ADCC"
+
+msgid "MET"
+msgstr "CUMPRIDO"
+
+msgid "MISSING"
+msgstr "FALTA"
+
+msgid "%s SHORT"
+msgstr "FALTAM %s"
+
+msgid "IBJJF AND ADCC"
+msgstr "IBJJF E ADCC"
+
+msgid "FIGHT NIGHTS"
+msgstr "FIGHT NIGHTS"
+
+msgid "%s TO SHOW"
+msgstr "%s PARA LUTAR"
+
+msgid "SIGNED · %s"
+msgstr "ASSINADA · %s"
+
+msgid "SIGNED"
+msgstr "ASSINADO"
+
+msgid "READY TO WRITE"
+msgstr "PRONTA PARA ESCREVER"
+
+msgid "%d OF %d MARKS MET"
+msgstr "%d DE %d REQUISITOS"
+
+msgid "%s LEFT"
+msgstr "FALTAM %s"
+
+msgid "QUEST"
+msgstr "MISSÃO"
+
+msgid "The brand sends the next quest by message."
+msgstr "A marca manda a próxima missão por mensagem."
+
+msgid "Met: %s and one step of trust. Missed: one step of trust lost."
+msgstr "Cumprida: %s e um degrau de confiança. Vencida: um degrau de confiança a menos."
+
+msgid "TRUST"
+msgstr "CONFIANÇA"
+
+msgid "AT RISK"
+msgstr "EM RISCO"
+
+msgid "UNHAPPY"
+msgstr "INSATISFEITA"
+
+msgid "HAPPY"
+msgstr "SATISFEITA"
+
+msgid "ALL IN"
+msgstr "APOSTA TUDO"
+
+msgid "The next quest met raises the deal's level."
+msgstr "A próxima missão cumprida sobe o nível do contrato."
+
+msgid "The next quest missed ends the deal."
+msgstr "A próxima missão vencida encerra o contrato."
+
+msgid "A quest met is one step up, one missed is one step down."
+msgstr "Missão cumprida sobe um degrau, missão vencida desce um."
+
+msgid "DEAL LEVEL"
+msgstr "NÍVEL DO CONTRATO"
+
+msgid "STORE: %s"
+msgstr "LOJA: %s"
+
+msgid "WHAT IT ASKS"
+msgstr "O QUE PEDE"
+
+msgid "WHAT IT PAYS"
+msgstr "O QUE PAGA"
+
+msgid "FIRST QUEST"
+msgstr "PRIMEIRA MISSÃO"
+
+msgid "%d %s IN %s"
+msgstr "%d %s EM %s"
+
+msgid "One %s brand at a time: signing %s ends the deal with %s."
+msgstr "Uma marca de %s por vez: assinar com a %s encerra o contrato com a %s."
+
+msgid "Offers arrive as messages, at most one every three months."
+msgstr "As propostas chegam por mensagem, no máximo uma a cada três meses."
+
+msgid "STAYS OPEN"
+msgstr "CONTINUA ABERTO"
+
+msgid "CLOSES WHILE IT RUNS"
+msgstr "FECHA ENQUANTO VALER"
+
+msgid "Only a signed contract closes events. An invitation to one UFC BJJ card closes nothing."
+msgstr "Só um contrato assinado fecha eventos. O convite para um card do UFC BJJ não fecha nada."
+
+msgid "PAYS %s / MONTH · %s / WIN · %s / PODIUM · %s"
+msgstr "PAGA %s / MÊS · %s / VITÓRIA · %s / PÓDIO · %s"
+
+msgid "%d FIGHTS · %s TO SHOW · %s TO WIN"
+msgstr "%d LUTAS · %s PARA LUTAR · %s PARA VENCER"
+
+msgid "L1 R1 TYPE OF DEAL"
+msgstr "L1 R1 TIPO DE CONTRATO"
+
+msgid "LVL 1"
+msgstr "NV 1"
+
+msgid "LVL 2"
+msgstr "NV 2"
+
+msgid "LVL 3"
+msgstr "NV 3"
