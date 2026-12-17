@@ -124,5 +124,8 @@ static func status(now: String, done: float) -> String:
 func restart() -> void:
 	## Opens the game again, now on the new build.
 	# Without arguments: UpdateBoot chooses the pack.
+	if OS.get_name() == "macOS" and BOOT.reopen(PackedStringArray()):
+		get_tree().quit()
+		return
 	OS.set_restart_on_exit(true)
 	get_tree().quit()

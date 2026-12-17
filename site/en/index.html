@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open Mat: a no-gi jiu-jitsu game</title>
-<meta name="description" content="Open Mat, a no-gi jiu-jitsu game. A personal, educational, non-profit project with no ties to the organizations and brands it mentions.">
+<meta name="description" content="Open Mat, a no-gi jiu-jitsu game. A personal, educational, non-profit project, not affiliated with the organizations and brands it shows.">
 <meta name="color-scheme" content="dark">
+<meta property="og:title" content="Open Mat: a no-gi jiu-jitsu game">
+<meta property="og:description" content="Open Mat, a no-gi jiu-jitsu game. A personal, educational, non-profit project, not affiliated with the organizations and brands it shows.">
+<meta property="og:image" content="https://theopenmatgame.space/logo.png">
+<link rel="icon" href="../logo.png">
 <link rel="alternate" hreflang="en" href="https://theopenmatgame.space/en/">
 <link rel="alternate" hreflang="pt-BR" href="https://theopenmatgame.space/">
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +23,7 @@
   <div class="container nav__row">
     <a class="wordmark" href="#main" aria-label="Open Mat, home">Open Mat</a>
     <nav class="nav__links" aria-label="Page">
-      <a class="nav__link" href="#notices">Notices</a>
+      <a class="nav__link" href="#game">The game</a><a class="nav__link" href="#faq">Questions</a><a class="nav__link" href="#credits">Credits</a><a class="nav__link" href="#notices">Notices</a>
       <a class="nav__link" href="../" lang="pt-BR" hreflang="pt-BR">Português</a>
     </nav>
   </div>
@@ -29,32 +33,46 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__text">
-        <h1 id="hero-title">Open Mat</h1>
-        <p class="lead">A no-gi jiu-jitsu game for Mac and Windows. Played with a DualSense only.</p>
+        <h1 id="hero-title">No-gi jiu-jitsu, on a controller</h1>
+        <p class="lead">A grappling game for Mac and Windows, free of charge.</p>
+        <section class="counter" aria-labelledby="counter-title" data-counter>
+          <h2 id="counter-title" class="visually-hidden">Downloads</h2>
+          <div class="counter__row" data-platform="mac">
+            <a class="btn btn--primary" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-macos.zip"><span class="os os--mac" aria-hidden="true"></span>Download for Mac</a>
+            <p class="counter__file">Apple Silicon. <code>OpenMat-macos.zip</code></p>
+          </div>
+          <div class="counter__row" data-platform="windows">
+            <a class="btn btn--quiet" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-windows.zip"><span class="os os--windows" aria-hidden="true"></span>Download for Windows</a>
+            <p class="counter__file">64-bit. <code>OpenMat-windows.zip</code></p>
+          </div>
+          <p class="counter__phone" data-phone hidden>Open Mat is not available for mobile at the moment. Open this page on a Mac or a Windows PC to download.</p>
+        </section>
       </div>
-      <section class="counter" aria-labelledby="counter-title" data-counter>
-        <h2 id="counter-title" class="visually-hidden">Downloads</h2>
-        <div class="counter__row" data-platform="mac">
-          <div>
-            <h3 class="counter__name">Mac</h3>
-            <p class="counter__file">Apple Silicon.</p>
-            <p class="counter__file"><code>OpenMat-macos.zip</code></p>
-          </div>
-          <a class="btn btn--primary" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-macos.zip">Download for Mac</a>
-        </div>
-        <div class="counter__row" data-platform="windows">
-          <div>
-            <h3 class="counter__name">Windows</h3>
-            <p class="counter__file">64-bit.</p>
-            <p class="counter__file"><code>OpenMat-windows.zip</code></p>
-          </div>
-          <a class="btn btn--quiet" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-windows.zip">Download for Windows</a>
-        </div>
-        <div class="counter__notes">
-          <p class="counter__phone" data-phone hidden>On a phone, open this page on a computer to download.</p>
-          <p>A personal, educational, non-profit project. It is not sold or monetized in any way.</p>
-        </div>
-      </section>
+      <picture class="hero__logo">
+        <source srcset="../logo.webp" type="image/webp">
+        <img src="../logo.png" width="728" height="359" alt="Open Mat logo: two grapplers in a guard, one blue and one red">
+      </picture>
+    </div>
+  </section>
+
+  <section class="game" id="game" aria-labelledby="game-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="game-title">What is in the game</h2>
+        <p class="lead">Takedowns, passes, sweeps and submissions, with two bodies that really push on each other.</p>
+      </div>
+      <ul class="figures"><li><span class="figures__n">383</span><span class="figures__l">position transitions</span></li><li><span class="figures__n">32</span><span class="figures__l">Learn to Play lessons</span></li><li><span class="figures__n">88</span><span class="figures__l">haircuts</span></li><li><span class="figures__n">5</span><span class="figures__l">arenas</span></li></ul>
+      <div class="features"><article class="feature"><h3>The fight</h3><p>No strikes and no cage. You take down, pass the guard, sweep, take the back and submit. The bodies are simulated and collide with each other, and fatigue weighs on everything you try.</p></article><article class="feature"><h3>The career</h3><p>You start at 21 in a gym, with a full calendar. Entry fees, energy and fatigue all cost, and the Mat Coins you earn pay for ratings, traits and kits.</p></article><article class="feature"><h3>Your fighter</h3><p>Body, face, hair and beard edited piece by piece. If you want, Face Scan puts your own face in the game from phone photos.</p></article><article class="feature"><h3>The training</h3><p>Between events you roll at the gym, drill positions and lift. Playing the session pays more than simulating it.</p></article></div>
+    </div>
+  </section>
+
+  <section class="rules" aria-labelledby="rules-title">
+    <div class="container">
+      <h2 id="rules-title">Four ways to fight</h2>
+      <table class="rules__table">
+        <thead><tr><th scope="col">Event</th><th scope="col">Time</th><th scope="col">How you win</th></tr></thead>
+        <tbody><tr><td class="rules__name">UFC BJJ</td><td>3 rounds of 5 minutes</td><td>Submission, or the decision of three judges</td></tr><tr><td class="rules__name">IBJJF No-Gi</td><td>10 minutes</td><td>Points, advantages and penalties</td></tr><tr><td class="rules__name">UFC BJJ Opens</td><td>6 minutes</td><td>Positive and negative points; in the final, submission only</td></tr><tr><td class="rules__name">ADCC</td><td>Opens, Trials and Worlds</td><td>Half the bout without points, then points and overtime</td></tr></tbody>
+      </table>
     </div>
   </section>
 
@@ -63,25 +81,8 @@
       <h2 id="open-title">How to open</h2>
       <table class="open__table">
         <tbody>
-          <tr>
-            <th scope="row">Mac</th>
-            <td>
-              <ol>
-                <li>Open <code>Open Mat.app</code> and close the macOS warning.</li>
-                <li>In System Settings → Privacy &amp; Security, click Open Anyway and confirm with your password.</li>
-              </ol>
-              <p>The warning only shows the first time. Updates arrive inside the game.</p>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Windows</th>
-            <td>
-              <ol>
-                <li>Extract the zip and run <code>OpenMat.exe</code> from the extracted folder.</li>
-                <li>If Windows warns you, click More info and then Run anyway.</li>
-              </ol>
-            </td>
-          </tr>
+          <tr><th scope="row">Mac</th><td><ol><li>Open <code>Open Mat.app</code> and close the macOS warning.</li><li>In System Settings → Privacy &amp; Security, click Open Anyway and confirm with your password.</li></ol><p>The warning only shows the first time. Updates arrive inside the game.</p></td></tr>
+          <tr><th scope="row">Windows</th><td><ol><li>Extract the zip and run <code>OpenMat.exe</code> from the extracted folder.</li><li>If Windows warns you, click More info and then Run anyway.</li></ol></td></tr>
         </tbody>
       </table>
     </div>
@@ -89,12 +90,30 @@
 
   <section class="build" aria-labelledby="build-title">
     <div class="container build__grid">
-      <h2 id="build-title">Version 0.8.2</h2>
+      <h2 id="build-title">Version 0.8.3</h2>
       <div class="build__text">
         <p>The game updates itself: it downloads only what changed while it is open and uses it the next time you open it. If you already have the game, this version arrives inside it. Only the new program icon needs a fresh download.</p>
-        <p>To check a downloaded file, compare its SHA-256 with <a href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/SHA256SUMS.txt">this version's list</a>. On Windows: <code>certutil -hashfile OpenMat-windows.zip SHA256</code>. On Mac: <code>shasum -a 256 OpenMat-macos.zip</code>.</p>
+        <p>To check a downloaded file, compare its SHA-256 with <a href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/SHA256SUMS.txt">this version’s list</a>. On Windows: <code>certutil -hashfile OpenMat-windows.zip SHA256</code>. On Mac: <code>shasum -a 256 OpenMat-macos.zip</code>.</p>
         <p><a href="https://github.com/rodrigobsimon2/open-mat/releases">All versions</a> and <a href="https://github.com/rodrigobsimon2/open-mat">the code</a></p>
+        <p>A personal, educational, non-profit project. It is not sold or monetized in any way.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="container open__grid">
+      <h2 id="faq-title">Quick questions</h2>
+      <div class="faq__list"><details class="faq__item"><summary>Is it really free?</summary><p>Yes. There is no price, no ads, no real-money store and no donations. Mat Coins only exist inside the career.</p></details><details class="faq__item"><summary>Do I need a controller?</summary><p>You do. The game was made on a DualSense and also draws Xbox controller buttons. Keyboard and mouse do nothing.</p></details><details class="faq__item"><summary>Can I play against another person?</summary><p>No. Every bout is against the CPU.</p></details><details class="faq__item"><summary>Are there real fighters?</summary><p>No. Fighters, referees and coaches are made-up people. Brands and events appear to represent the sport.</p></details><details class="faq__item"><summary>Why do Mac and Windows warn me before opening?</summary><p>Because the program has no paid developer signature. How to open shows the way, and you can check the file by its SHA-256.</p></details><details class="faq__item"><summary>I updated and the game did not come back. Now what?</summary><p>Open the game again from its icon: the new version is already downloaded and loads on that start.</p></details><details class="faq__item"><summary>Which languages does it have?</summary><p>Portuguese and English, switched in Options.</p></details><details class="faq__item"><summary>Does it run on Linux?</summary><p>There is no ready build. With Godot 4.7 installed you can run it from the code.</p></details><details class="faq__item"><summary>Can I use the code or the files?</summary><p>The repository is open for reading and study, with no license to use it. Third-party material follows each owner’s license.</p></details></div>
+    </div>
+  </section>
+
+  <section class="credits" id="credits" aria-labelledby="credits-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="credits-title">Credits</h2>
+        <p class="lead">Open Mat stands on the work of a lot of people.</p>
+      </div>
+      <dl class="credits__list"><div class="credits__row"><dt>Original game</dt><dd>UFC Undisputed 3, by Yuke’s and THQ: animations, cameras, crowd, fight sounds and rules, read by reverse engineering.</dd></div><div class="credits__row"><dt>Engine</dt><dd><a href="https://godotengine.org/license/">Godot Engine</a> and its community, with Jolt physics.</dd></div><div class="credits__row"><dt>People</dt><dd><a href="https://static.makehumancommunity.org/about/license.html">MakeHuman</a> and MPFB: the body, street clothes and beards.</dd></div><div class="credits__row"><dt>Hair</dt><dd>QuadDubs (CAP Hairstyle Overhaul) and Lisocacci (Hidden Hairstyles), converted to strands.</dd></div><div class="credits__row"><dt>Extra animation</dt><dd><a href="https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html">Mixamo</a>, by Adobe, and the Universal Animation Library, by Quaternius.</dd></div><div class="credits__row"><dt>3D models</dt><dd>Tripo: arenas, gyms, furniture, medals, podium, sneakers and glasses.</dd></div><div class="credits__row"><dt>Face Scan</dt><dd><a href="https://github.com/patrikhuber/eos">EOS</a> and the Surrey Face Model, by Patrik Huber and the University of Surrey, and <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a>, by Google.</dd></div><div class="credits__row"><dt>Interface</dt><dd>Flags by Panayiotis Lipiridis. Barlow, by Jeremy Tribby, and Inter, by Rasmus Andersson.</dd></div><div class="credits__row"><dt>Tools</dt><dd>Ghidra, Xenia Canary, Blender and the Debug Drawer, RunSheet and Camera Composition Tools addons.</dd></div><div class="credits__row"><dt>Soundtrack</dt><dd>The artists, labels and publishers of each track, named on the game’s screen.</dd></div><div class="credits__row"><dt>Made by</dt><dd><a href="https://github.com/rodrigobsimon2">rodrigobsimon2</a>, with Claude Code, by Anthropic, writing code alongside.</dd></div></dl>
     </div>
   </section>
 
@@ -103,26 +122,11 @@
       <h2 id="notices-title">Notices</h2>
       <table class="open__table">
         <tbody>
-          <tr>
-            <th scope="row">No affiliation</th>
-            <td><p>Open Mat has no relationship with, support from or sponsorship by the UFC, THQ, EA, the IBJJF, the ADCC, Push Press BJJ or any other organization, event, athlete or brand mentioned.</p></td>
-          </tr>
-          <tr>
-            <th scope="row">Brands</th>
-            <td><p>Names, logos and uniforms of events, gyms and sponsors belong to their owners and appear only to represent the sport.</p></td>
-          </tr>
-          <tr>
-            <th scope="row">Original game</th>
-            <td><p>The animations, sounds and fight data were recovered from UFC Undisputed 3 by reverse engineering, for study. The rights remain with their holders, and nothing here grants a license over them.</p></td>
-          </tr>
-          <tr>
-            <th scope="row">Face Scan</th>
-            <td><p>Face photos are only sent with your permission and are deleted after processing, within 24 hours at most. The account and the generated face can be deleted at any time.</p></td>
-          </tr>
-          <tr>
-            <th scope="row">Takedown</th>
-            <td><p>If you hold the rights to any material and want it removed, <a href="https://github.com/rodrigobsimon2/open-mat/issues">open a request on GitHub</a>.</p></td>
-          </tr>
+          <tr><th scope="row">No affiliation</th><td><p>Open Mat has no relationship with, support from or sponsorship by the UFC, THQ, EA, the IBJJF, the ADCC, Push Press BJJ or any other organization, event, athlete or brand mentioned.</p></td></tr>
+          <tr><th scope="row">Brands</th><td><p>Names, logos and uniforms of events, gyms and sponsors belong to their owners and appear only to represent the sport.</p></td></tr>
+          <tr><th scope="row">Original game</th><td><p>The animations, sounds and fight data were recovered from UFC Undisputed 3 by reverse engineering, for study. The rights remain with their holders, and nothing here grants a license over them.</p></td></tr>
+          <tr><th scope="row">Face Scan</th><td><p>Face photos are only sent with your permission and are deleted after processing, within 24 hours at most. The account and the generated face can be deleted at any time.</p></td></tr>
+          <tr><th scope="row">Takedown</th><td><p>If you hold the rights to any material and want it removed, <a href="https://github.com/rodrigobsimon2/open-mat/issues">open a request on GitHub</a>.</p></td></tr>
         </tbody>
       </table>
     </div>
@@ -131,20 +135,21 @@
 
 <footer class="footer">
   <div class="container footer__grid">
+    <img class="footer__logo" src="../logo.png" width="728" height="359" alt="" loading="lazy">
     <p class="footer__statement">A personal, educational, non-profit project</p>
-    <p class="footer__legal">The full list of credits and licenses is in <a href="https://github.com/rodrigobsimon2/open-mat/blob/main/NOTICE.md">NOTICE.md</a>. Barlow Condensed and Inter fonts, SIL OFL license.</p>
+    <p class="footer__legal">The full list of credits and licenses is in <a href="https://github.com/rodrigobsimon2/open-mat/blob/main/NOTICE.md">NOTICE.md</a>. Barlow Condensed and Inter fonts, SIL OFL license. Apple and Windows are trademarks of their owners.</p>
   </div>
 </footer>
 
 <script>
 // The cream plate marks one action (DESIGN.md): the visitor's own computer.
-// A phone gets none, and a note to come back from a computer.
+// A phone gets no download: the game is not available for mobile (operator, 17/12/2026).
 (() => {
   const counter = document.querySelector('[data-counter]');
   const button = (platform) => counter.querySelector(`[data-platform="${platform}"] .btn`);
   const quiet = (el) => el.classList.replace('btn--primary', 'btn--quiet');
   if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
-    quiet(button('mac'));
+    counter.querySelectorAll('[data-platform]').forEach((row) => { row.hidden = true; });
     counter.querySelector('[data-phone]').hidden = false;
     return;
   }

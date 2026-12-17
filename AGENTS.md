@@ -291,10 +291,27 @@ isso. Desligado no editor, em headless e em export sem a chave. Regressão em
 também com duas builds reais no Linux (15/12/2026): de uma para a outra vieram 0,6 MB
 dos 670 MB, e a troca por cima, a reabertura com `--main-pack` e o descarte de uma
 build quebrada funcionaram. No Windows e no Mac ainda não.
+**Reabrir no Mac** (operador, 17/12/2026: "no mac atualizar e reiniciar não
+reabre o jogo"). A causa não foi reproduzida (não há Mac aqui). O reinício
+dependia de o motor lançar o app de dentro de um processo que está fechando e,
+quando a build pede `--main-pack`, de novo de um que está abrindo. No Mac
+agora quem reabre é o `open -n` do sistema, um segundo depois de o jogo sair
+(`UpdateBoot.reopen`, `mac_reopen`). Só vale para quem já estiver numa build
+com essa mudança.
 
 **Página do projeto** (`site/`, operador, 14/12/2026: "utilize o hallmark e o
-impecable"): HTML estático no sistema do `DESIGN.md`. Só texto e fatos, sem
+impecable"): HTML estático no sistema do `DESIGN.md`, sem
 capturas do jogo (operador: "não tem necessidade, isso muda com frequência").
+Refeita pelo Hallmark em 17/12/2026 (operador: "tá muito seco e AI slop,
+adicione mais informação e um FAQ rápido, a logo do game, isso vale pro repo
+também, credite quem tem que ser creditado", "adicione logos do windows e do
+mac"): a logo do jogo ao lado dos downloads, o que tem no jogo com quatro
+números reais, as quatro regras, como abrir, a versão, perguntas, créditos e
+avisos. Os números da página (383 transições, 32 aulas, 88 cortes, 5 arenas)
+têm de acompanhar o jogo. No celular a página esconde os downloads e diz que o jogo não está disponível para celular no momento (operador, 17/12/2026), e abaixo de 40rem os links das seções viram uma segunda linha que rola de lado. As marcas da Apple e do Windows são máscaras
+(`apple.svg`, `windows.svg`), porque um caminho SVG no HTML tem números que o
+teste da versão lê como versão. O README leva a logo, o resumo, as perguntas e
+os créditos.
 A versão em inglês fica em `site/en/index.html` (operador, 16/12/2026), com o
 mesmo CSS: toda mudança de texto entra nas duas páginas.
 Mostra os downloads, como abrir, a versão, o link do código e os

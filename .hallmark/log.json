@@ -1,5 +1,40 @@
 [
  {
+  "shape": "showroom",
+  "theme": "custom: mesa de arbitragem (DESIGN.md)",
+  "axes": {
+   "tone": "restrained",
+   "genre": "playful"
+  },
+  "hero": "stage: sentence and downloads beside the game logo",
+  "nav": "edge-aligned, wordmark and section links",
+  "footer": "statement under the logo",
+  "imagery": "the game logo, no captures",
+  "photos": [],
+  "entry": "site/index.html",
+  "fingerprint": "logo-stage-figures-row",
+  "sections": [
+   "hero",
+   "figures and features",
+   "rules table",
+   "como abrir",
+   "versao",
+   "faq",
+   "creditos",
+   "avisos",
+   "footer"
+  ],
+  "signature": "the red and blue logo large on the graphite desk",
+  "waived": [
+   "23"
+  ],
+  "prompt": "novo site: mais informacao, FAQ, logo, logos de windows e mac, creditos",
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "date": "2026-12-17"
+ },
+ {
   "shape": "workbench",
   "theme": "custom: mesa de arbitragem (DESIGN.md)",
   "axes": {

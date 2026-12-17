@@ -1,9 +1,8 @@
-/* Hallmark · shape: Workbench · genre: playful · theme: custom (DESIGN.md, Mesa de arbitragem) · job: try · idea: "quem chega pega o arquivo do próprio computador e sabe abrir" · vibe: "mesa de arbitragem grafite, súmula creme, letra condensada"
- * paper: oklch(20.7% 0.019 235) · accent: oklch(92.9% 0.036 89) · display: Barlow Condensed 700 · body: Inter · hero: Counter, o nome do jogo ao lado do balcão de download · nav: edge-aligned · footer: statement, a frase sem fins lucrativos sobre a linha legal · imagery: none, type and facts (operador, 14/12/2026: sem capturas, o jogo muda com frequência) · signature: o balcão com as duas plataformas, o arquivo de cada uma, o que é preciso e a versão
- * axes: dark/display-condensed/neutral · posture: restrained · contrast: pass · fold: pass · draw: b220ea (hero Corridor trocado por Counter; Switcher de posições retirado com as capturas; mast trocado pela frase depois da revisão do Impeccable) · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, sem imagem a página depende do nome do jogo e do balcão */
-/* Hallmark · waive 23 · Baixar para Mac · o creme pinta só o botão Baixar para Mac; o detector conta junto o INK dos títulos, tom vizinho do creme no DESIGN.md */
-/* Hallmark · waive 77 · hero, como abrir, versão e rodapé · sem capturas nem lista de recursos, que mudam a cada build (operador, 14/12/2026) */
+/* Hallmark · shape: Showroom · genre: playful · theme: custom (DESIGN.md, Mesa de arbitragem) · job: try · idea: "ver o que é o jogo, baixar e saber abrir" · vibe: "mesa de arbitragem grafite, súmula creme, letra condensada"
+ * paper: oklch(20.7% 0.019 235) · accent: oklch(92.9% 0.036 89) · display: Barlow Condensed 700 · body: Inter · hero: Stage, a frase e os dois downloads ao lado da logo · nav: edge-aligned · footer: statement, a logo sobre a frase sem fins lucrativos · imagery: a logo do jogo, sem capturas (operador, 14/12/2026: o jogo muda com frequência) · signature: a logo azul e vermelha grande na mesa grafite, e os números reais do jogo em fila
+ * axes: dark/display-condensed/neutral · posture: restrained · redesign: full (operador, 17/12/2026: "use o hallmark para gerar um novo site", "tá muito seco", "adicione mais informação e um FAQ rápido, a logo do game", "credite quem tem que ser creditado") · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: R, a página termina em três listas seguidas (perguntas, créditos, avisos) */
+/* Hallmark · waive 23 · Baixar · o creme pinta só o botão do computador do visitante; o detector conta junto o INK dos títulos, tom vizinho do creme no DESIGN.md */
 @import url("./tokens.css");
 @import url("./base.css");
 
@@ -14,49 +13,76 @@ a { color: var(--color-ink); }
 a:hover { color: var(--color-accent); }
 a:active { color: var(--color-ink-2); }
 
-/* Nav: edge-aligned, the wordmark and a plain link to the notices. */
+/* Nav: edge-aligned, the wordmark and plain links to the sections. */
 .nav { border-bottom: var(--rule-hair) solid var(--color-rule); }
 .nav__row { display: flex; align-items: center; justify-content: space-between; min-height: var(--nav-h); }
 .wordmark { font: 700 var(--text-xl)/1 var(--font-display); text-transform: uppercase; text-decoration: none; color: var(--color-ink); }
-.nav__links { display: flex; gap: var(--space-lg, 24px); }
+.nav__links { display: flex; gap: var(--space-lg); }
 .nav__link { display: inline-flex; align-items: center; min-height: 44px; font: 600 var(--text-md)/1 var(--font-body); color: var(--color-ink-2); }
 
 /* Display: Barlow Condensed in capitals, as the game's screen titles. */
 h1, h2, h3 { font-weight: 700; text-transform: uppercase; letter-spacing: var(--tracking-display); color: var(--color-ink); }
-h1 { font-size: clamp(3.5rem, 5vw + 1.5rem, 6rem); line-height: 0.95; }
+h1 { font-size: var(--text-display); line-height: 0.95; }
 h2 { font-size: var(--text-section); line-height: 1.04; max-width: 20ch; }
-.lead { font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 30ch; }
+.lead { font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 36ch; }
 code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space: nowrap; }
 
 /* Controls: the cream plate is the one primary action (DESIGN.md). */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); background: transparent; color: var(--color-ink); font: 700 var(--text-md)/1 var(--font-body); text-transform: uppercase; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-input); background: transparent; color: var(--color-ink); font: 700 var(--text-md)/1 var(--font-body); text-transform: uppercase; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
 .btn:hover { background: var(--color-paper-3); border-color: var(--color-ink-2); color: var(--color-ink); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn--primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .btn--primary:hover { background: var(--color-accent-2); border-color: var(--color-accent-2); color: var(--color-accent-ink); }
+/* The Apple and Windows marks, painted in the button's own ink through a mask. */
+.os { flex: none; width: 22px; height: 22px; margin-right: var(--space-sm); background: currentColor; mask: center / contain no-repeat; }
+.os--mac { mask-image: url("./apple.svg"); }
+.os--windows { mask-image: url("./windows.svg"); }
 
-/* Hero: Counter, the name on five columns beside the desk on seven. */
-.hero { padding-block: var(--space-3xl) var(--space-xl); }
-.hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: end; }
+/* Hero: Stage, the sentence and the two downloads on five columns beside the logo on seven. */
+.hero { padding-block: var(--space-2xl) var(--space-3xl); }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; }
 .hero__text { display: grid; gap: var(--space-lg); min-width: 0; }
+.hero__logo img { width: 100%; }
 
-/* The desk: one row per platform, split by hairlines, as the game's menu list. */
-.counter { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
-.counter__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: var(--space-lg) var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.counter__name { font-size: var(--text-2xl); line-height: 1; margin-bottom: var(--space-xs); font-variant-numeric: tabular-nums; }
+/* The downloads: the visitor's own computer first, on the cream plate. */
+.counter { display: grid; gap: var(--space-md); margin-top: var(--space-md); }
+.counter__row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); }
+.counter__row .btn { min-width: 17rem; }
 .counter__file { color: var(--color-ink-2); }
-.counter__notes { display: grid; gap: var(--space-sm); padding: var(--space-lg) var(--space-xl); color: var(--color-ink-2); font-size: var(--text-md); }
-.counter__phone { color: var(--color-ink); font-weight: 600; }
+.counter__phone { padding: var(--space-lg); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-lg); font-weight: 600; max-width: 36ch; }
+
+/* Section heads: the head, its line beneath. */
+.head { display: grid; gap: var(--space-md); max-width: 44rem; margin-bottom: var(--space-2xl); }
+.head .lead { max-width: 44ch; }
+
+/* The game: four real counts in a row, then four plain descriptions. */
+.game { padding-block: var(--section-gap-s); background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-rule); }
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 var(--space-2xl); padding: 0; list-style: none; border-block: var(--rule-hair) solid var(--color-rule); }
+.figures li { display: grid; gap: var(--space-xs); padding: var(--space-xl) var(--space-lg); border-left: var(--rule-hair) solid var(--color-rule); }
+.figures li:first-child { border-left: 0; padding-left: 0; }
+.figures__n { font: 700 var(--text-display)/0.9 var(--font-display); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.figures__l { color: var(--color-ink-2); font-size: var(--text-lg); }
+.features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
+.feature { display: grid; gap: var(--space-sm); align-content: start; }
+.feature h3 { font-size: var(--text-2xl); line-height: 1.05; }
+.feature p { color: var(--color-ink-2); }
+
+/* The four rule sets: a full-width table, the event a step heavier. */
+.rules { padding-block: var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); }
+.rules h2 { margin-bottom: var(--space-2xl); }
+.rules__table { width: 100%; border-collapse: collapse; font-size: var(--text-lg); }
+.rules__table th, .rules__table td { padding: var(--space-lg) var(--space-lg) var(--space-lg) 0; border-top: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: baseline; color: var(--color-ink-2); }
+.rules__table thead th { border-top: 0; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); padding-block: 0 var(--space-sm); }
+.rules__name { font: 700 var(--text-2xl)/1.05 var(--font-display); text-transform: uppercase; color: var(--color-ink); width: 30%; }
 
 /* How to open, and the notices: the head on four columns, the table on eight. */
-.open { padding-block: var(--space-3xl) var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
+.open { padding-block: var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); }
 .open__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); align-items: start; }
 .open__table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-lg); }
 .open__table th, .open__table td { padding: var(--space-lg) var(--space-md) var(--space-lg) 0; border-top: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: top; }
-.open__table tbody th { width: 11rem; }
+.open__table tbody th { width: 11rem; font-weight: 700; color: var(--color-ink); }
 .open__table tbody tr:first-child > * { border-top: 0; padding-top: 0; }
-.open__table tbody th { font-weight: 700; color: var(--color-ink); }
 .open__table td { color: var(--color-ink-2); max-width: 56ch; padding-right: 0; }
 .open__table p { margin: 0; text-wrap: pretty; }
 .open__table ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--space-xs); }
@@ -64,28 +90,84 @@ code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space:
 .open__table li::marker { color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .open__table ol + p { margin-top: var(--space-md); }
 
-/* Version: the number the game's main menu shows, with its build. */
-.build { padding-block: var(--section-gap); background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-rule); }
+/* Version: the number the game's main menu shows. */
+.build { padding-block: var(--section-gap-s); background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-rule); }
 .build__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); align-items: start; }
 .build__grid h2 { font-variant-numeric: tabular-nums; }
 .build__text { display: grid; gap: var(--space-md); font-size: var(--text-lg); color: var(--color-ink-2); max-width: 52ch; }
 
-/* Footer: the non-profit statement over the legal line. */
+/* Questions: rows that open, the head on four columns as in How to open. */
+.faq { padding-block: var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); }
+.faq__list { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.faq__item { border-top: var(--rule-hair) solid var(--color-rule); }
+.faq__item:first-child { border-top: 0; }
+.faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); min-height: 64px; padding-block: var(--space-md); font-size: var(--text-lg); font-weight: 700; color: var(--color-ink); cursor: pointer; list-style: none; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after { content: "+"; font: 700 var(--text-2xl)/1 var(--font-display); color: var(--color-muted); }
+.faq__item[open] summary::after { content: "\2212"; }
+.faq__item summary:hover { color: var(--color-accent); }
+.faq__item p { padding-bottom: var(--space-lg); color: var(--color-ink-2); font-size: var(--text-lg); max-width: 56ch; }
+
+/* Credits: who made what, two columns of rows. */
+.credits { padding-block: var(--section-gap-s); background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-rule); }
+.credits__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gap-columns); margin: 0; }
+.credits__row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: var(--space-md); padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.credits__row dt { font-weight: 700; color: var(--color-ink); }
+.credits__row dd { margin: 0; color: var(--color-ink-2); }
+
+/* Footer: the logo over the non-profit statement and the legal line. */
 .footer { padding-block: var(--space-2xl) var(--space-3xl); border-top: var(--rule-hair) solid var(--color-rule); }
 .footer__grid { display: grid; gap: var(--space-md); }
+.footer__logo { width: 13rem; margin-bottom: var(--space-md); }
 .footer__statement { font: 700 var(--text-2xl)/1.15 var(--font-display); text-transform: uppercase; color: var(--color-ink); max-width: 30ch; }
 .footer__legal { color: var(--color-muted); max-width: 70ch; }
 
 @media (max-width: 60rem) {
-  .hero { padding-block: var(--space-2xl) var(--section-gap-s); }
+  .hero { padding-block: var(--space-xl) var(--section-gap-s); }
   .hero__grid, .open__grid, .build__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .hero__logo { order: -1; max-width: 26rem; }
+  .figures, .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figures li:nth-child(3) { border-left: 0; padding-left: 0; }
+  .figures li:nth-child(n + 3) { border-top: var(--rule-hair) solid var(--color-rule); }
+  .credits__list { grid-template-columns: minmax(0, 1fr); }
+  .head { margin-bottom: var(--space-xl); }
+  .rules h2 { margin-bottom: var(--space-xl); }
 }
+/* Phones: the section links drop to a second line that scrolls sideways, every action
+   spans the width, and every table reads as a list. */
 @media (max-width: 40rem) {
-  .counter__row { flex-direction: column; align-items: stretch; padding: var(--space-lg); }
-  .counter__notes { padding: var(--space-lg); }
+  :root { --text-display: clamp(2.5rem, 11vw, 3.25rem); --text-section: clamp(1.875rem, 8vw, 2.5rem); --text-lg: 1.0625rem; }
+  .nav__row { flex-wrap: wrap; padding-block: var(--space-sm) 0; min-height: 0; }
+  .nav__links { flex: 1 0 100%; justify-content: flex-start; gap: var(--space-lg); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .nav__links::-webkit-scrollbar { display: none; }
+  .nav__link { flex: none; font-size: var(--text-sm); }
+  .hero { padding-block: var(--space-lg) var(--section-gap-s); }
+  .hero__grid { gap: var(--space-lg); }
+  .hero__logo { max-width: none; }
+  .lead { max-width: none; }
+  .counter__row { display: grid; gap: var(--space-xs); }
+  .counter__row .btn { width: 100%; min-width: 0; }
+  .counter__phone { max-width: none; padding: var(--space-md); }
+  .figures { margin-bottom: var(--space-xl); }
+  .figures li { padding: var(--space-lg) var(--space-md); }
+  .figures li:nth-child(odd) { padding-left: 0; }
+  .figures__l { font-size: var(--text-md); }
+  .features { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  .feature h3 { font-size: var(--text-xl); }
+  .credits__row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+  .rules__table thead { display: none; }
+  .rules__table, .rules__table tbody, .rules__table tr, .rules__table td { display: block; width: auto; }
+  .rules__table tr { padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+  .rules__table td { border-top: 0; padding: var(--space-2xs) 0; }
+  .rules__name { font-size: var(--text-xl); }
   .open__table, .open__table tbody { display: block; }
   .open__table tr { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+  .open__table tbody tr:first-child { border-top: 0; padding-top: 0; }
   .open__table th, .open__table td { width: auto; min-width: 0; padding: var(--space-2xs) 0; border-top: 0; }
+  .open__table tbody th { width: auto; }
+  code { white-space: normal; overflow-wrap: anywhere; }
+  .faq__item summary { min-height: 56px; gap: var(--space-md); }
+  .footer__logo { width: 10rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: background-color var(--dur-short) linear; }

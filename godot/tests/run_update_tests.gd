@@ -115,6 +115,12 @@ func _test_verdict() -> void:
 	state["tries"] = BOOT.TRIES
 	_expect(BOOT.verdict(state, 4, 10) == "refuse", "a build that never reached the menu is refused")
 	var started: PackedStringArray = BOOT.start_arguments("/x/build_5.pck")
+	# Operator 17/12/2026: on the Mac the restart did not bring the game back.
+	var mac: String = "/Applications/Open Mat.app/Contents/MacOS/Open Mat"
+	_expect(BOOT.mac_reopen(mac, PackedStringArray()) == PackedStringArray(["-c", "sleep 1; open -n '/Applications/Open Mat.app'"]), "mac_reopen(): the bundle is opened again by the system once this process is gone (%s)" % BOOT.mac_reopen(mac, PackedStringArray()))
+	var with_pack: String = BOOT.mac_reopen(mac, BOOT.start_arguments("/u/it's/build_5.pck"))[1]
+	_expect(with_pack == "sleep 1; open -n '/Applications/Open Mat.app' --args '--main-pack' '/u/it'\\''s/build_5.pck' '--' '--open-mat-pack' 'build_5.pck'", "with the pack's arguments, each one quoted (%s)" % with_pack)
+	_expect(BOOT.mac_reopen("/usr/bin/godot", PackedStringArray()).is_empty(), "a program outside a bundle starts the engine's way")
 	_expect(started.slice(0, 2) == PackedStringArray(["--main-pack", "/x/build_5.pck"]), "a relaunch starts on the pack")
 	_expect(BOOT.from_pack(started.slice(started.find("--") + 1), "build_5.pck") and not BOOT.from_pack([], "build_5.pck"), "and knows it: Godot hides --main-pack from the game")
 	_expect(not FileAccess.file_exists("res://project.binary") and not Updater.enabled(), "updates are off in the project")

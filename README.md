@@ -1,15 +1,72 @@
+<p align="center">
+  <img src="godot/assets/presentation/open-mat-logo.png" alt="Open Mat" width="420">
+</p>
+
 # Open Mat
 
 > **PROJETO PESSOAL, EDUCACIONAL E SEM FINS LUCRATIVOS.** O Open Mat não é
 > vendido nem monetizado de nenhuma forma e não tem relação com o UFC, a THQ,
 > a EA, a IBJJF, o ADCC ou qualquer organização citada no jogo.
 
-Jogo de jiu-jitsu sem kimono (submission grappling) em Godot 4.7.2, feito
-sobre as animações, os dados e as regras recuperados do UFC Undisputed 3
-(Xbox 360) por engenharia reversa. Os direitos sobre esse material e sobre as
-marcas são dos seus titulares. Os avisos, os créditos e o pedido de retirada
-estão em [`NOTICE.md`](NOTICE.md). O repositório está aberto para leitura e não
-traz licença de uso.
+Um jogo de jiu-jitsu sem kimono (submission grappling) para Mac e Windows,
+feito em Godot 4.7.2 sobre as animações, os dados e as regras recuperados do
+UFC Undisputed 3 (Xbox 360) por engenharia reversa. Baixe em
+<https://theopenmatgame.space/> ([English](https://theopenmatgame.space/en/)).
+
+## O que tem no jogo
+
+- **A luta.** Sem golpes e sem grade: queda, passagem, raspagem, pegada de
+  costas e finalização, em 383 transições de posição do original. Os dois
+  corpos são ragdolls simulados que colidem um com o outro, e a estamina pesa
+  em tudo.
+- **Quatro regras.** UFC BJJ (3 rounds de 5 minutos, três juízes), IBJJF No-Gi
+  (10 minutos, pontos e vantagens), UFC BJJ Opens (6 minutos, pontos positivos
+  e negativos) e ADCC (Opens, Trials e Worlds), em cinco arenas.
+- **A carreira.** Começa aos 21 anos numa academia, com calendário cheio,
+  inscrição, energia e fadiga. As Mat Coins pagam notas, traits e kits, e as
+  marcas pagam por missão cumprida.
+- **O lutador.** Corpo, rosto, 88 cortes de cabelo e 16 barbas, editados peça
+  por peça. O Face Scan, opcional, põe o rosto do jogador no jogo a partir de
+  fotos do celular.
+- **Os treinos.** Uma academia de jiu-jitsu e uma de força, jogáveis entre os
+  eventos, e 32 aulas no Learn to Play.
+
+Joga-se só com controle: foi feito no DualSense e também desenha os botões do
+controle de Xbox. Teclado e mouse não fazem nada. O jogo está em português e
+inglês.
+
+## Perguntas rápidas
+
+- **É de graça?** É. Não tem preço, anúncio nem doação.
+- **Dá para jogar contra outra pessoa?** Não, as lutas são contra a CPU.
+- **Tem lutadores de verdade?** Não. Lutadores, árbitros e técnicos são pessoas
+  inventadas.
+- **Por que o Mac e o Windows avisam antes de abrir?** O programa não tem
+  assinatura paga. A página ensina a abrir e a conferir o SHA-256.
+- **Roda em Linux?** Não há build pronta, só pelo código (abaixo).
+- **Posso usar o código?** O repositório é aberto para leitura e estudo e não
+  traz licença de uso. Veja o [`NOTICE.md`](NOTICE.md).
+
+## Créditos
+
+O Open Mat fica de pé sobre o trabalho de muita gente. A lista completa, com
+as licenças, os avisos e o pedido de retirada, está no [`NOTICE.md`](NOTICE.md).
+
+| O quê | De quem |
+| --- | --- |
+| Animações, câmeras, torcida, sons de luta e regras | UFC Undisputed 3, da Yuke's e da THQ |
+| Motor e física | [Godot Engine](https://godotengine.org/) e Jolt |
+| Corpo, roupas de rua e barbas | [MakeHuman](https://static.makehumancommunity.org/) e MPFB |
+| Cortes de cabelo | QuadDubs (CAP Hairstyle Overhaul) e Lisocacci (Hidden Hairstyles) |
+| Animações extras | Mixamo (Adobe) e Universal Animation Library (Quaternius) |
+| Modelos 3D de arenas, academias e objetos | Tripo |
+| Face Scan | [EOS](https://github.com/patrikhuber/eos) e Surrey Face Model (Patrik Huber, Universidade de Surrey), [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Google) |
+| Bandeiras e fontes | Panayiotis Lipiridis; Barlow (Jeremy Tribby) e Inter (Rasmus Andersson) |
+| Ferramentas | Ghidra, Xenia Canary, Blender, Debug Drawer, RunSheet, Camera Composition Tools |
+| Trilha sonora | Os artistas, gravadoras e editoras de cada faixa, citados no jogo |
+| Código | [rodrigobsimon2](https://github.com/rodrigobsimon2), com o Claude Code, da Anthropic |
+
+## O repositório
 
 As regras do projeto, as decisões do operador e o mapa do código estão em
 [`AGENTS.md`](AGENTS.md). O sistema visual das telas está em

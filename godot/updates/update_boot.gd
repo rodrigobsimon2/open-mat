@@ -62,13 +62,42 @@ static func start_arguments(path: String) -> PackedStringArray:
 	return PackedStringArray(["--main-pack", path, "--", MARK, path.get_file()])
 
 
+static func mac_reopen(program: String, arguments: PackedStringArray) -> PackedStringArray:
+	## The /bin/sh arguments that open the app bundle of `program` again a second from now,
+	## when this process is gone; empty when `program` is not inside a bundle.
+	## Example: mac_reopen("/Applications/Open Mat.app/Contents/MacOS/Open Mat", []) ->
+	## ["-c", "sleep 1; open -n '/Applications/Open Mat.app'"]
+	var at: int = program.find(".app/Contents/MacOS/")
+	if at < 0:
+		return PackedStringArray()
+	var words: PackedStringArray = [program.left(at + 4)]
+	if not arguments.is_empty():
+		words.append("--args")
+		words.append_array(arguments)
+	var line: String = "sleep 1; open -n"
+	for word: String in words:
+		line += " " + ("--args" if word == "--args" and words.find(word) == 1 else "'%s'" % word.replace("'", "'\\''"))
+	return PackedStringArray(["-c", line])
+
+
+static func reopen(arguments: PackedStringArray) -> bool:
+	## Starts the game again with `arguments`; the caller quits. On the Mac the system's
+	## `open` does it after this process ends (operator 17/12/2026: "no mac atualizar e
+	## reiniciar não reabre o jogo"): the engine's own launch of the bundle, from a
+	## process that is starting or quitting, did not bring the game back there.
+	var shell: PackedStringArray = mac_reopen(OS.get_executable_path(), arguments) if OS.get_name() == "macOS" else PackedStringArray()
+	if not shell.is_empty():
+		return OS.create_process("/bin/sh", shell) > 0
+	return OS.create_instance(arguments) > 0
+
+
 func _load(state: Dictionary) -> void:
 	state["tries"] = int(state.get("tries", 0)) + 1
 	write_state(state)
 	var path: String = FOLDER.path_join(str(state["file"]))
 	if bool(state.get("relaunch", false)):
 		# The build changes what the engine reads before this script: start again on it.
-		_leaving = OS.create_instance(start_arguments(ProjectSettings.globalize_path(path))) > 0
+		_leaving = reopen(start_arguments(ProjectSettings.globalize_path(path)))
 		return
 	if not ProjectSettings.load_resource_pack(path, true):
 		return
