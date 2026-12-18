@@ -44,7 +44,7 @@ func _ready() -> void:
 	bar.visible = false
 	add_child(bar)
 	rep_pips = TrainingPips.new()
-	rep_pips.total = GymReps.REPS
+	rep_pips.total = GymReps.ATTEMPTS
 	rep_pips.position = BAR.position + Vector2(0.0, -30.0)
 	rep_pips.visible = false
 	add_child(rep_pips)
@@ -75,7 +75,8 @@ func show_reps(reps: GymReps) -> void:
 	bar.flash = 0 if reps.flash_sec <= 0.0 else 1 if reps.flash_hit else -1
 	bar.queue_redraw()
 	rep_pips.visible = true
-	rep_pips.show_done(reps.scores.size())
+	rep_pips.total = GymReps.ATTEMPTS
+	rep_pips.show_marks(reps.marks)
 
 
 func show_balance(balance: GymBalance) -> void:
@@ -86,4 +87,5 @@ func show_balance(balance: GymBalance) -> void:
 	bar.flash = 0
 	bar.queue_redraw()
 	rep_pips.visible = true
-	rep_pips.show_done(int(balance.elapsed / GymBalance.HOLD_SEC * GymReps.REPS))
+	rep_pips.total = int(GymBalance.HOLD_SEC / GymBalance.MARK_SEC)
+	rep_pips.show_marks(balance.marks)

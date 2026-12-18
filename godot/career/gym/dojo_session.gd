@@ -65,6 +65,8 @@ var activity: String = SPARRING
 ## "walk" (to the partner, or to the door), "choose" on the panel, "train", then "over"
 ## while a result card shows.
 var phase: String = "walk"
+## What there is to do in the room (ArenaQuests), a child of the walk under way.
+var board: ArenaQuests
 ## The drill being trained.
 var drill: String = ""
 ## True once a session was trained: only the door is left.
@@ -170,6 +172,11 @@ func _loose(at: Vector2, facing: Vector2) -> void:
 	stroll.reach = PARTNER_REACH_M
 	stroll.camera_room = _room_inside
 	stroll.arrived.connect(_confirmed)
+	# The board of the room (operator 18/12/2026: "coloque a hud de mini quests nos gyms
+	# também"); it goes with the walk, so nothing of it reads L3 during the roll.
+	board = ArenaQuests.install(stroll, stroll)
+	board.add(LocalText.label("TRAIN WITH THE PARTNER"), func() -> Vector2: return _partner_at, func() -> bool: return not trained)
+	board.add(LocalText.label("LEAVE THE ACADEMY"), func() -> Vector2: return _door)
 
 
 func near_partner() -> bool:
@@ -223,6 +230,7 @@ func _on_the_mat() -> void:
 func _ask() -> void:
 	## He waits where he stands, the partner at ease: nothing is posed behind the panel.
 	phase = "choose"
+	board.visible = false
 	stroll.linger()
 	stroll.rig.play_clip(VenueStroll.IDLE_CLIP, true, 0.25)
 	panel = DojoChoicePanel.create(drill)
@@ -238,6 +246,7 @@ func back_to_the_room() -> void:
 	panel.queue_free()
 	panel = null
 	phase = "walk"
+	board.visible = true
 	stroll.hold = false
 
 

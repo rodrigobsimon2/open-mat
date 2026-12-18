@@ -878,6 +878,54 @@ POST-FIGHT → HUB`.
     e a qualidade mais baixa não mudava isso lá. Não medido no Mac.
   - **MAT 0n do ADCC**: fica só pintado no tatame, como na IBJJF (operador: "pode ficar
     no tatame mesmo"); o da mesa não volta.
+- **Ajustes de 18/12/2026, terceiro lote** (operador, jogando a 0.8.5). Onde este item
+  contradiz os anteriores, vale este. Conferido por teste; nada foi jogado com o controle.
+  - **Quadro nos gyms**: `ArenaQuests` também na força (uma linha por exercício ainda
+    por fazer, com seta até a estação, e a porta) e na academia (parceiro e porta). Some
+    durante o exercício e o rola, porque lê ▲▼ e L3. "Eu não vi o do plank disponivel":
+    a prancha existia sem nada que dissesse onde; o teste agora anda até ela.
+  - **Acertos e erros** ("tem que contabilizar execuções boas e execuções ruins para os
+    comandos valerem de fato"). `GymReps.marks` guarda cada repetição (1 acerto, −1
+    erro) e as marcas sobre a barra mostram as duas (`TrainingPips.show_marks`). A nota
+    é a soma dos acertos dividida por `max(REPS, repetições feitas)`: 6 perfeitas com 3
+    erros valem 0,67 (antes 1,0). A prancha é lida em trechos de 2 s
+    (`GymBalance.marks`). Calibração minha.
+  - **Tatame de verdade** ("o octagon muda mas continua no mesmo lugar", "é só manter
+    como está e a luta vai pra aquele espaço"; UFC BJJ Opens, IBJJF e ADCC Open/Trials).
+    `EventVenue.renumber` saiu: os números pintados não mudam. A luta é montada na
+    origem em todo o jogo, então o salão é que vai para `−EventVenue.mat_center(rules)`
+    (`EventVenue.play_on`); treliça, bancos de luz e a luz de luta dos Opens ficam sobre
+    a luta, a luta de fundo daquele tatame vai para o tatame padrão
+    (`IbjjfBackgroundBouts.in_play`) e as cadeiras de corner olham para o tatame certo.
+    `VenueWalkway.for_rules` devolve o caminho já deslocado (`play_on`); `for_hall` é o
+    do salão, de onde a mobília é posta. Os mapas assados não mudam. Num tatame de borda
+    a câmera pode ter parede ou arquibancada vazia atrás (aceito por ele). Não visto em
+    imagem: só os testes de caminhada.
+  - **Lutas de fundo congeladas ou em pose A** ("todo mundo ficou congelado", "quando eu
+    não foco a câmera numa luta ela congela", "todos os personagens ficam em A POSE").
+    Causa lida no código: `IbjjfBackgroundBouts` parava de posar com a resolução 3D em
+    0,62 ou menos, e desde 18/12 o `RenderBudget` baixa a resolução com quadros
+    atrasados; par que nunca posou fica no repouso. Agora posa sempre, mais devagar
+    (`pose_step_sec`). Que isso explica tudo o que ele viu é inferência: não foi
+    reproduzido rodando. O teste confere que ninguém do salão fica sem quem o pose numa
+    arena parada.
+  - **Quadro depois das lutas**: a caminhada ao pódio tem a linha IR AO PÓDIO. No
+    aquecimento, ALONGAR e SENTAR viraram ÁREA DE AQUECIMENTO, que só aparece com luta
+    pela frente. Com o evento terminado, SAIR DO EVENTO leva ao menu da carreira sem
+    desistência e com o resultado guardado (já era assim; agora há teste).
+  - **Torcida do UFC BJJ Opens**: 20% → 10% (`UfcOpensStands.OCCUPANCY`, calibração minha).
+  - **Representantes** ("invente nomes para os representantes de cada
+    marca/podcast/revista"): `CareerCatalog.REPRESENTATIVES`, uma pessoa inventada com
+    cargo por marca, veículo e organização; a conversa mostra a logo, o nome da pessoa e
+    o cargo. FloGrappling News e VF Comunica seguem sem pessoa. Nenhum nome real.
+  - **Instrucional paga uma vez** ("só paga na hora depois acaba"): `CareerMedia
+    .course_fee` (1.800 a 9.000 MC, seis vezes o royalty antigo), nada no fechamento do
+    mês; cursos de saves antigos deixam de pagar. O convite volta a cada grande ato
+    (`instructional_due`): o primeiro com 1.500 seguidores, depois a cada 5.000
+    seguidores a mais ou ouro em Grand Slam da IBJJF. Valores meus; ouro no ADCC ainda
+    não conta.
+  - **RS rola a conversa** (`CareerConversation.roll`), com o glifo RS só quando a
+    conversa não cabe.
 - **Convite não trava** (operador, 16/12/2026: "ser convidado para um evento do ufc
   bjj não trava você, mas aceitar o contrato com uma das duas sim"). Aceitar o convite
   de um card mantém as outras inscrições, menos a da mesma semana do card

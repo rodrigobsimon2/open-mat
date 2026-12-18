@@ -10,6 +10,9 @@ const GAP_PX: float = 8.0
 
 var total: int = 3
 var done: int = 0
+## With marks, each one drawn is its own: 1 good (filled), -1 bad (filled dark); the rest
+## of `total` stay empty. Example: pips.show_marks([1, -1, 1])
+var marks: PackedInt32Array = []
 
 
 func _init() -> void:
@@ -22,10 +25,19 @@ func show_done(count: int) -> void:
 	queue_redraw()
 
 
+func show_marks(list: PackedInt32Array) -> void:
+	marks = list
+	done = list.size()
+	queue_redraw()
+
+
 func _draw() -> void:
 	for index: int in total:
 		var box: Rect2 = Rect2(Vector2(index * (MARK_PX + GAP_PX), 0.0), Vector2(MARK_PX, MARK_PX))
-		if index < done:
+		if index < marks.size() and marks[index] < 0:
+			draw_rect(box, UiTokens.ACCENT_MUTED.darkened(0.5))
+			draw_line(box.position, box.end, UiTokens.ACCENT_MUTED, 2.0)
+		elif index < done:
 			draw_rect(box, UiTokens.ACCENT)
 		else:
 			draw_rect(box, UiTokens.ACCENT_MUTED, false, 2.0)

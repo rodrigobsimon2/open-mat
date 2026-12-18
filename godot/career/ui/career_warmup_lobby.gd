@@ -289,8 +289,10 @@ func _build_board() -> void:
 	board.add(LocalText.label("NEXT BOUT") + ("" if mat.is_empty() else "  ·  " + mat), Callable(), can_continue, "R1")
 	board.add(LocalText.label("TALK TO THE PRESS"), func() -> Vector2: return PushPressReporter.mark(way), interview_open)
 	board.add(LocalText.label("ENTER THE ABSOLUTE"), func() -> Vector2: return _nearest(WarmupArea.registrar_marks(way)), session.absolute_signup_open)
-	board.add(LocalText.label("STRETCH"), func() -> Vector2: return WarmupArea.mats_rect(way).get_center())
-	board.add(LocalText.label("SIT"), func() -> Vector2: return Vector2(_places["chair"].x, _places["chair"].z))
+	# Stretching and the bench are one line, and only with a bout ahead (operator
+	# 18/12/2026: "englobe elas em 'warmup area', mas quando não tem mais o que fazer ela
+	# pode sair da lista"); the □ and △ prompts stay where they are done.
+	board.add(LocalText.label("WARM-UP AREA"), func() -> Vector2: return WarmupArea.mats_rect(way).get_center(), func() -> bool: return can_continue() or session.absolute_signup_open())
 	board.add(LocalText.label("LEAVE THE EVENT"), func() -> Vector2: return _nearest(way.exit_marks))
 
 

@@ -15,6 +15,8 @@ signal answered(invite_id: String, first: bool)
 ## The typing ended and the new messages are on screen.
 signal revealed(sender: String)
 
+const SCROLL_PX_PER_SEC: float = 900.0
+const SCROLL_DEADZONE: float = 0.25
 const TYPING_SEC: float = 1.0
 const TYPING_FRAMES: PackedStringArray = [".", "..", "..."]
 const PAD: float = 24.0
@@ -31,6 +33,8 @@ var typing: bool = false
 ## The newest cover of the open conversation ({} = none): ✕ opens it large.
 var cover: Dictionary = {}
 var scroll: ScrollContainer
+## "RS" at the top right of the header, only while the conversation rolls.
+var _roll_hint: RichTextLabel
 var _list: VBoxContainer
 var _typing_label: Label
 var _typing_time: float = 0.0
@@ -89,12 +93,23 @@ func _header() -> void:
 	var who: Dictionary = CareerCatalog.sender(sender)
 	var mark: Vector2 = Vector2(112.0, HEADER_HEIGHT - 32.0)
 	CareerFifa.place(self, CareerStyle.sender_mark(sender, mark), Vector2(PAD, 16.0), mark)
-	var name_label: Label = CareerFifa.title(str(who["name"]), UiTokens.TITLE, UiTokens.INK)
+	# The logo says the brand; beside it, who writes and what they do there (operator
+	# 18/12/2026: the brand's name again after its logo was "redundante").
+	var has_person: bool = who.has("person")
+	var text_width: float = size.x - mark.x - PAD * 2.0 - 20.0
+	var name_label: Label = CareerFifa.title(CareerCatalog.sender_label(sender), UiTokens.TITLE, UiTokens.INK)
 	name_label.clip_text = true
-	CareerFifa.place(self, name_label, Vector2(PAD + mark.x + 20.0, 26.0), Vector2(size.x - mark.x - PAD * 2.0 - 20.0, 40.0))
+	CareerFifa.place(self, name_label, Vector2(PAD + mark.x + 20.0, 14.0 if has_person else 26.0), Vector2(text_width, 40.0))
+	if has_person:
+		var role: Label = CareerFifa.body(str(who["role"]), UiTokens.CAPTION, UiTokens.INK_2, 500)
+		role.clip_text = true
+		CareerFifa.place(self, role, Vector2(PAD + mark.x + 20.0, 56.0), Vector2(text_width, 24.0))
 	var rule: ColorRect = ColorRect.new()
 	rule.color = UiTokens.RULE
 	CareerFifa.place(self, rule, Vector2(0.0, HEADER_HEIGHT), Vector2(size.x, UiTokens.RULE_WIDTH))
+	_roll_hint = CareerFifa.pad_prompt(["RS SCROLL"], 15)
+	_roll_hint.visible = false
+	CareerFifa.place(self, _roll_hint, Vector2(size.x - PAD - 150.0, HEADER_HEIGHT - 30.0), Vector2(150.0, 24.0))
 
 
 func _build_list() -> void:
@@ -205,11 +220,28 @@ func _start_typing() -> void:
 		button.disabled = true
 
 
+func roll(stick_y: float, delta: float) -> void:
+	## RS up and down rolls a conversation longer than its panel (operator 18/12/2026:
+	## "nas conversas com mais de uma mensagem, deixe eu rolar elas com RS").
+	## Example: talk.roll(-1.0, 0.1) -> SCROLL_PX_PER_SEC / 10 px toward the older messages
+	if is_instance_valid(scroll) and absf(stick_y) >= SCROLL_DEADZONE:
+		scroll.scroll_vertical += int(stick_y * SCROLL_PX_PER_SEC * delta)
+
+
+func rolls() -> bool:
+	## There is more conversation than fits.
+	return is_instance_valid(scroll) and scroll.get_v_scroll_bar().max_value > scroll.size.y + 1.0
+
+
 func _process(delta: float) -> void:
 	if _settle_frames > 0 and is_instance_valid(scroll):
 		# The list is laid out a frame after it is built: keep the newest message in view.
 		_settle_frames -= 1
 		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+		if _settle_frames == 0 and is_instance_valid(_roll_hint):
+			_roll_hint.visible = rolls()
+	elif is_visible_in_tree():
+		roll(PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y).y, delta)
 	if not typing:
 		return
 	_typing_time += delta

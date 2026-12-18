@@ -9,18 +9,22 @@ static func install(parent: Node3D, rules: BoutRules) -> Node3D:
 		var academy: DojoRoom = DojoRoom.install(parent, str(parent.get("blue_gym_id")))
 		FullQualityLook.apply(parent)
 		return academy
+	var mat: Vector2 = mat_center(rules)
+	IbjjfBackgroundBouts.in_play = mat
 	var venue: Node3D = _build(parent, rules)
+	IbjjfBackgroundBouts.in_play = Vector2.ZERO
 	if venue != null:
 		install_broadcast_lights(venue, rules.venue)
 		for node: Node in venue.find_children("*", "Node3D", true, false):
 			if node.is_in_group(AwardsPodium.GROUP):
 				AwardsPodium.dress(node as Node3D, rules)
-		var way: VenueWalkway = VenueWalkway.for_rules(rules)
+		var way: VenueWalkway = VenueWalkway.for_hall(rules)
 		if way != null:
 			WarmupArea.build(venue, way)
 			VenueLife.build(venue, rules, way)
 			if rules.venue == BoutRules.VENUE_IBJJF_MAT:
 				WarmupArea.add_registrar(venue, way)
+		play_on(venue, mat)
 	FullQualityLook.apply(parent)  # M4 picture on every arena (06/12/2026)
 	return venue
 
@@ -76,15 +80,47 @@ static func install_broadcast_lights(venue: Node3D, layout: String) -> void:
 		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-static func renumber(hall: Node3D, from: String, to: String) -> void:
-	## The mat in play is called `to` in this bout: its prints and the ones of the mat that
-	## had that number trade places (the bout is always fought at the middle of the scene).
-	## Example: renumber(hall, "MAT 08", "MAT 03")
-	if hall == null or to.is_empty() or to == from:
+## What hangs over the bout, by node path in the venue: it stays over the mat in play.
+const OVER_THE_BOUT: PackedStringArray = ["BroadcastTruss", "BroadcastBankLeft", "BroadcastBankRight", "Lighting/Key", "Lighting/Rim", "Lighting/Fill-1", "Lighting/Fill1"]
+
+
+static func mat_center(rules: BoutRules) -> Vector2:
+	## Where the mat this bout is called to lies in its hall, from the hall's default mat
+	## (zero for that one, for a label the hall does not have and at the Worlds, which
+	## builds itself round its mat).
+	## Example: mat_center(rules with mat_label "OCTAGON 1") -> (-12, 0)
+	var centers: Array[Vector2] = []
+	match rules.venue:
+		BoutRules.VENUE_UFC_OPENS:
+			centers = UfcOpensVenue.centers()
+		BoutRules.VENUE_IBJJF_MAT:
+			centers = IbjjfMatDetails.mat_centers()
+		BoutRules.VENUE_ADCC_MAT:
+			for center: Vector2 in AdccArenaVenue.centers():
+				centers.append(center - AdccArenaVenue.ACTIVE_CENTER)
+	var number: int = rules.mat_label.right(2).to_int()
+	return centers[number - 1] if number >= 1 and number <= centers.size() else Vector2.ZERO
+
+
+static func play_on(hall: Node3D, mat: Vector2) -> void:
+	## The bout is fought on the mat at `mat` of the hall, with its own number (operator
+	## 18/12/2026: "o octagon muda mas continua no mesmo lugar", "é só manter como está e a
+	## luta vai pra aquele espaço"; until then the prints traded numbers). The bout is built
+	## at the origin everywhere, so the hall is what moves under it: nothing in it changes
+	## but the lights over the bout, and the pool of light of that mat goes to the default.
+	## Example: play_on(hall, Vector2(-12, 0))
+	if mat.is_zero_approx():
 		return
-	for node: Node in hall.find_children("*", "Label3D", true, false):
-		var label: Label3D = node as Label3D
-		if label.text == from:
-			label.text = to
-		elif label.text == to:
-			label.text = from
+	var by: Vector3 = Vector3(mat.x, 0.0, mat.y)
+	hall.position -= by
+	for path: String in OVER_THE_BOUT:
+		var node: Node3D = hall.get_node_or_null(path) as Node3D
+		if node != null:
+			node.position += by
+	for seat: Node in hall.find_children("AssentoFixo*", "", true, false):
+		if seat.has_meta("face"):  # the mat a corner chair looks at, kept in arena space
+			seat.set_meta("face", (seat.get_meta("face") as Vector2) - mat)
+	for node: Node in hall.find_children("Pool*", "SpotLight3D", true, false):
+		var pool: SpotLight3D = node as SpotLight3D
+		if Vector2(pool.position.x, pool.position.z).is_equal_approx(mat):
+			pool.position -= by

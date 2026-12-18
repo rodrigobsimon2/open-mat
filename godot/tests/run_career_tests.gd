@@ -1202,6 +1202,10 @@ func _fight_day_flow() -> void:
 			lobby._stroll.stand_on(place)
 			lobby._process(0.0)
 			_expect(lobby.board.visible and lobby.board.shown()[0].key == "R1" and lobby.board.shown()[0].text.contains(session.cup.mat_label()), "R1 NEXT BOUT and its mat lead the board wherever he walks (%s)" % place)
+		# Operator 18/12/2026: stretching and the bench are one line, WARM-UP AREA, and only
+		# with a bout ahead.
+		var todo: Array = lobby.board.shown().map(func(quest: ArenaQuests.Quest) -> String: return quest.text)
+		_expect(todo.has(LocalText.label("WARM-UP AREA")) and not todo.has(LocalText.label("STRETCH")) and not todo.has(LocalText.label("SIT")), "with a bout ahead the board has one WARM-UP AREA line: %s" % str(todo))
 		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
 		lobby._process(0.0)
 		_expect(lobby.bracket_open() and not lobby.board.visible, "R1 opens the bracket, and the board leaves with it")
@@ -1233,7 +1237,10 @@ func _fight_day_flow() -> void:
 	await process_frame
 	var awards: CareerPodiumCeremony = current_scene as CareerPodiumCeremony
 	var stroll: VenueStroll = awards.get_node_or_null("VenueStroll") as VenueStroll if awards != null else null
-	_expect(stroll != null and stroll.target.distance_to(VenueWalkway.for_rules(BoutRules.named("ibjjf_open")).podium_mark) < 0.01, "the medallist walks from the mat to the podium first (operator 09/12/2026)")
+	# The podium is where the hall lies under the mat he was called to (EventVenue.play_on).
+	_expect(stroll != null and stroll.target.distance_to(VenueWalkway.for_rules(awards.official_arena.event_rules()).podium_mark) < 0.01, "the medallist walks from the mat to the podium first (operator 09/12/2026)")
+	var errand: ArenaQuests = stroll.get_node_or_null("ArenaQuests") as ArenaQuests if stroll != null else null
+	_expect(errand != null and errand.shown().size() == 1 and errand.place_of(errand.current()).is_equal_approx(stroll.target), "and the board points at the podium (operator 18/12/2026: \"a hud de mini quests sumiu\")")
 	if stroll != null:
 		var skip: InputEventJoypadButton = InputEventJoypadButton.new()
 		skip.button_index = JOY_BUTTON_B
@@ -1309,8 +1316,18 @@ func _fight_day_flow() -> void:
 		interview.next_question()
 		_expect(gold_lobby.interview == null and gold_lobby.activity == "walk" and not gold_lobby.interview_open(), "the interview over, he walks on and it is not asked again")
 		session.last_summary.interview_posted = ""  # the rest of this test answers in the summary
+		# Operator 18/12/2026: with everything over, LEAVE THE EVENT is the career menu, "sem
+		# perder o progresso pois acabou mesmo".
+		session.state.absolute_entries.append(session.division_event_id())
+		var over: bool = not session.absolute_signup_open()
+		session.state.absolute_entries.remove_at(session.state.absolute_entries.size() - 1)
+		_expect(over, "once entered (or with nothing to enter) the Absolute desk is no errand")
+		var losses_before: int = session.profile.losses
+		var medals_before: int = session.state.ibjjf_results.size()
+		var placement: int = session.last_summary.placement
 		gold_lobby.spot_at(hall.exit_marks[1]).action.call()
 		_expect(gold_lobby.left_event, "✕ at the exit door leaves the event")
+		_expect(current_scene is CareerHub and session.profile.losses == losses_before and session.state.ibjjf_results.size() == medals_before and session.last_summary.placement == placement and placement == 1, "the event over, leaving is the career menu: nothing forfeited, the gold kept")
 	_test_division_medals(session)
 	var lines: PackedStringArray = CareerInterviewScript.lines()
 	var plain: int = 0
@@ -1524,13 +1541,13 @@ func _test_forecast_and_week_total() -> void:
 	var session: CareerSession = _session()
 	var state: CareerState = session.state
 	state.sponsors = {"streetx": {"id": "streetx", "progress": 0}}
-	state.instructionals_owned.append({"title": "Test", "monthly": 420})
+	state.instructionals_owned.append({"title": "Test", "monthly": 420})  # an old save's course
 	var cash: int = state.cash
 	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
 	_expect(state.cash == cash and state.month == 1, "the forecast does not touch the state")
-	_expect(not report.income.has("STREETX") and int(report.income["INSTRUCTIONAL ROYALTIES"]) == 420, "forecast income: royalties, no monthly sponsor fee")
+	_expect(not report.income.has("STREETX") and not report.income.has("INSTRUCTIONAL ROYALTIES"), "forecast income: no monthly sponsor fee, no royalties (operator 18/12/2026)")
 	_expect(int(report.expenses["LIVING COST"]) == CareerCatalog.LIVING_COST and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
-	_expect(CareerWeek.forecast_net(report) == 420 - CareerWeek.fixed_cost(), "forecast uses only income the athlete actually has")
+	_expect(CareerWeek.forecast_net(report) == -CareerWeek.fixed_cost(), "forecast uses only income the athlete actually has")
 	_expect(CareerTrainingTab.week_total(state).energy == 0, "empty week: nothing planned")
 	state.slots = PackedStringArray(["drill", "", "", "", "weights"])
 	var total: CareerWeek.Delta = CareerTrainingTab.week_total(state)

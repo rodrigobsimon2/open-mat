@@ -73,6 +73,8 @@ var _slide_per_sec: Vector2 = Vector2.ZERO
 var _slide_left: float = 0.0
 var _entry_left: float = 0.0
 var _closed: bool = false
+## What there is to do in the room and where (ArenaQuests), while he walks it.
+var board: ArenaQuests
 
 
 static func start(career: CareerSession, block: int, from: Node) -> GymSession:
@@ -99,6 +101,16 @@ func _ready() -> void:
 	hud = GymHud.new()
 	add_child(hud)
 	hud.show_done(grades.size())
+	_build_board()
+
+
+func _build_board() -> void:
+	## Operator 18/12/2026: "coloque a hud de mini quests nos gyms também", "eu não vi o do
+	## plank disponivel": every exercise still his to do, with the arrow to its place.
+	board = ArenaQuests.install(self, _stroll)
+	for id: String in CareerTraining.EXERCISES:
+		board.add(LocalText.label(str(CareerTraining.EXERCISES[id][0])), func() -> Vector2: return GymRoom.station(id), func() -> bool: return not grades.has(id) and grades.size() < CareerTraining.SESSION_EXERCISES)
+	board.add(LocalText.label("LEAVE THE GYM"), func() -> Vector2: return GymRoom.DOOR)
 
 
 func _athlete() -> FighterRig:
@@ -345,6 +357,7 @@ func _physics_process(delta: float) -> void:
 	# Before the stroll samples the clip this tick: the hands go back to the clip's.
 	_grip.restore()
 	_slide(delta)
+	board.visible = phase == "walk"  # it reads ▲ ▼ and L3: gone while he lifts
 	match phase:
 		"walk":
 			_point_the_way()

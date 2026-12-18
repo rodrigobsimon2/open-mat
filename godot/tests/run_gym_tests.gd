@@ -64,6 +64,24 @@ func _test_reps() -> void:
 	half.step(1.1, {"l2": true})
 	_expect(half.scores.is_empty() and half.attempts == 1, "one trigger alone is not the snatch's command")
 	_expect(is_equal_approx(GymReps.new(GymReps.STICK, 2.0, 0.5).score_at(1.0), 1.0) and is_zero_approx(GymReps.new(GymReps.STICK, 2.0, 0.5).score_at(0.2)), "the grade is how near the peak")
+	# Operator 18/12/2026 (third batch): "tem que contabilizar execuções boas e execuções
+	# ruins para os comandos valerem de fato".
+	var mixed: GymReps = GymReps.new(GymReps.CROSS, 2.0, 0.5)
+	var rep: int = 0
+	while not mixed.finished():
+		var on_mark: bool = absf(mixed.clip_position() - 1.0) < 0.02 and mixed.attempts == rep
+		mixed.step(0.01, {"cross": true} if on_mark and rep % 3 != 2 else {})
+		rep = mixed.attempts if not on_mark else rep
+	_expect(mixed.scores.size() == GymReps.REPS and Array(mixed.marks).count(-1) >= 2 and Array(mixed.marks).count(1) == GymReps.REPS, "good and bad repetitions are both kept, in order: %s" % str(mixed.marks))
+	_expect(mixed.grade() < 0.8, "a miss costs grade: six on the mark with %d misses is %.2f" % [Array(mixed.marks).count(-1), mixed.grade()])
+	var pips: TrainingPips = TrainingPips.new()
+	pips.show_marks(mixed.marks)
+	_expect(pips.done == mixed.marks.size() and pips.marks == mixed.marks, "the marks over the bar are those, good and bad")
+	pips.free()
+	var plank: GymBalance = GymBalance.new(3)
+	while not plank.finished():
+		plank.step(1.0 / 60.0, 0.0)
+	_expect(plank.marks.size() == int(GymBalance.HOLD_SEC / GymBalance.MARK_SEC) and Array(plank.marks).has(-1), "the plank is read in stretches, good or bad: %s" % str(plank.marks))
 	for id: String in CareerTraining.EXERCISES:
 		var command: String = CareerTraining.EXERCISES[id][5]
 		_expect(command.is_empty() or GymSession.COMMAND_PROMPTS.has(command), "%s has a prompt for its command" % id)
@@ -192,7 +210,19 @@ func _test_session() -> void:
 	gym._stroll._finish(gym._stroll.skipped)  # ○
 	_expect(gym.phase == "leave" and gym.rig.current_clip() == "MX_SWING_END" and gym.grades.has("swing") and float(gym.grades["swing"]) < 0.5, "○ stops the swing with its end clip, one repetition of six done (%s)" % str(gym.grades))
 	_skip_clip(gym)
+	# Operator 18/12/2026 (third batch): "coloque a hud de mini quests nos gyms também",
+	# "eu não vi o do plank disponivel".
+	var lines: Array = gym.board.shown().map(func(quest: ArenaQuests.Quest) -> String: return quest.text)
+	_expect(lines.has(LocalText.label("PLANK")) and not lines.has(LocalText.label("BACK SQUAT")) and lines.has(LocalText.label("LEAVE THE GYM")), "the board lists what is still his to do, and the door: %s" % str(lines))
+	var plank_at: Vector2 = GymRoom.station("plank")
+	_expect(gym.room.way.walks_to(GymRoom.START, plank_at, 0.5), "he can walk from the door to the plank's mat")
+	gym._stroll.stand_on(plank_at + Vector2(0.4, 0.3))
+	gym._physics_process(1.0 / 60.0)
+	_expect(gym.near_exercise() == "plank" and gym._stroll.prompt_text.contains(LocalText.label("PLANK")) and gym.board.visible, "at the plank's mat the prompt is the plank's, the board up")
+	_expect(gym.board.place_of(gym.board.shown()[lines.find(LocalText.label("PLANK"))]).is_equal_approx(plank_at), "and the board's arrow goes to it")
 	_begin(gym, "plank")
+	gym._physics_process(1.0 / 60.0)
+	_expect(not gym.board.visible, "the board is gone while he trains")
 	gym._stroll._finish(gym._stroll.skipped)  # ○ on the way in
 	_expect(gym.phase == "leave" and not gym.grades.has("plank"), "stopped before doing anything, the plank is still his to do")
 	_skip_clip(gym)

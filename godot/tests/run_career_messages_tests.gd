@@ -168,9 +168,26 @@ func _test_side_jobs() -> void:
 	var course: Dictionary = CareerMedia.instructional_invite(state)
 	_expect(str(course["outlet"]) == "bjj_fanatics" and str(CareerCatalog.sender("bjj_fanatics")["name"]) == "BJJ FANATICS", "the instructional comes from BJJ Fanatics")
 	CareerMedia.add_invite(state, course)
-	var royalty: int = CareerMedia.royalty(state)
+	# Operator 18/12/2026: "só paga na hora depois acaba, não paga royalties durante os
+	# meses seguintes", "se repete durante grandes atos".
+	var fee: int = CareerMedia.course_fee(state)
+	var before_course: int = state.cash
 	CareerMedia.resolve_invite(state, str(course["id"]), true)
-	_expect(state.instructionals_owned.size() == 1 and int(CareerWeek.month_forecast(state).income["INSTRUCTIONAL ROYALTIES"]) == royalty, "recording it pays royalties every month")
+	_expect(state.instructionals_owned.size() == 1 and state.cash == before_course + fee and fee >= 1800, "recording it pays once, on the day (%d MC)" % fee)
+	_expect(not CareerWeek.month_forecast(state).income.has("INSTRUCTIONAL ROYALTIES"), "and nothing in the months after")
+	_expect(not CareerMedia.instructional_due(state), "no other course is asked for with nothing new done")
+	state.followers += CareerMedia.INSTRUCTIONAL_STEP_FOLLOWERS
+	_expect(CareerMedia.instructional_due(state), "%d more followers bring another" % CareerMedia.INSTRUCTIONAL_STEP_FOLLOWERS)
+	state.followers -= CareerMedia.INSTRUCTIONAL_STEP_FOLLOWERS
+	state.ibjjf_results.append({"placement": 1, "stars": 4})
+	_expect(CareerMedia.instructional_due(state), "and so does a Grand Slam gold")
+	state.ibjjf_results.pop_back()
+	state.cash = cash + 1800
+	# Operator 18/12/2026: a person writes for each brand, outlet and organization.
+	for id: String in CareerCatalog.OUTLETS.keys() + CareerCatalog.SPONSORS.map(func(entry: Dictionary) -> String: return str(entry["id"])) + CareerCatalog.ORGS.keys():
+		var who: Dictionary = CareerCatalog.sender(id)
+		var plain: bool = id in [CareerCatalog.FLO_NEWS, CareerCatalog.GENERAL_NEWS]
+		_expect(who.has("person") != plain and (plain or CareerCatalog.sender_label(id) != str(who["name"])), "%s is written by %s" % [id, CareerCatalog.sender_label(id)])
 	var podcast: Dictionary = CareerMedia._podcast(state, "mental_models", 120, 280)
 	CareerMedia.add_invite(state, podcast)
 	var followers: int = state.followers

@@ -8,8 +8,11 @@ extends RefCounted
 ## repetition (a press out of the zone is the miss). Only a repetition pressed in the zone
 ## counts (operator 18/12/2026: "os comandos não contam como nada": every repetition
 ## filled its mark, pressed or not); a missed one counts nothing and the next goes at
-## MISS_PACE. The exercise ends with REPS counted or after ATTEMPTS. REPS, ATTEMPTS, the
-## windows and the pace are calibration.
+## MISS_PACE. The exercise ends with REPS counted or after ATTEMPTS. Good and bad ones are
+## both kept, in order (`marks`), and a bad one costs grade (operator 18/12/2026, third
+## batch: "tem que contabilizar execuções boas e execuções ruins para os comandos valerem
+## de fato": four misses were free). REPS, ATTEMPTS, the windows, the pace and the cost of
+## a miss are calibration.
 ##   STICK    RS ↓ (squat)        TRIGGER  R2 (push-up)
 ##   BOTH     L2 + R2 (snatch, high pull)   CROSS    ✕ (kettlebell swing)
 ## Example:
@@ -40,6 +43,8 @@ var peak: float
 ## The repetitions that counted, each 0..1, and the ones tried.
 var scores: PackedFloat32Array = []
 var attempts: int = 0
+## Every repetition so far, in order: 1 counted, -1 missed (not pressed, or out of the zone).
+var marks: PackedInt32Array = []
 ## Seconds left of the last press's flash, and whether it counted.
 var flash_sec: float = 0.0
 var flash_hit: bool = false
@@ -78,6 +83,8 @@ func step(delta: float, pad: Dictionary) -> void:
 		_time -= length_sec
 		attempts += 1
 		_slow = _hit <= 0.0
+		if _slow:
+			marks.append(-1)
 		_hit = -1.0
 	marker = _time / length_sec
 
@@ -89,6 +96,7 @@ func _press() -> void:
 	flash_sec = FLASH_SEC
 	if flash_hit:
 		scores.append(_hit)
+		marks.append(1)
 
 
 func pressed(pad: Dictionary) -> bool:
@@ -125,8 +133,9 @@ func finished() -> bool:
 
 
 func grade() -> float:
-	## Mean of the exercise's REPS, 0..1; one that did not count is 0.
+	## Mean of the exercise's REPS, 0..1; one that did not count is 0, and every miss is
+	## one more to divide by. Example: 6 perfect with 3 misses -> 0.67
 	var total: float = 0.0
 	for score: float in scores:
 		total += score
-	return total / REPS
+	return total / maxi(REPS, marks.size())

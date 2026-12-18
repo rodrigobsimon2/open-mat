@@ -12,8 +12,8 @@ extends RefCounted
 ## - a new week opens with the blocks of the last one (repeat_camp, operator
 ##   16/12/2026: "repetir o camp");
 ## - week 4 closes the month: living cost and the gym fee (the same at every academy)
-##   are charged, and coaching, sponsors, the FloGrappling contract and instructional
-##   royalties paid. Cash remains at or above zero, accumulated fatigue carries over,
+##   are charged, and coaching paid (an instructional pays once, on the day: operator
+##   18/12/2026). Cash remains at or above zero, accumulated fatigue carries over,
 ##   and month 12 pays the IBJJF ranking prizes.
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
 ##   80+ -25% (+ camp injury risk).
@@ -242,11 +242,6 @@ static func _month_budget(state: CareerState, upcoming_classes: int) -> MonthRep
 	var pay: int = _coaching_pay(state, upcoming_classes)
 	if pay > 0:
 		report.income[COACHING_LINE] = pay
-	var royalties: int = 0
-	for course: Dictionary in state.instructionals_owned:
-		royalties += int(course["monthly"])
-	if royalties > 0:
-		report.income["INSTRUCTIONAL ROYALTIES"] = royalties
 	return report
 
 

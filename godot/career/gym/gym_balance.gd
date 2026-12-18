@@ -12,10 +12,15 @@ const SAFE: float = 0.35
 const SWAY: float = 0.9
 const CONTROL: float = 1.4
 const TURN_SEC: float = 1.3
+## The hold is read in stretches this long, each good (mostly inside SAFE) or bad (`marks`).
+const MARK_SEC: float = 2.0
 
 var offset: float = 0.0
 var elapsed: float = 0.0
 var _inside: float = 0.0
+## 1 or -1 for each MARK_SEC held so far, as GymReps.marks.
+var marks: PackedInt32Array = []
+var _stretch_inside: float = 0.0
 var _push: float = 0.0
 var _until_turn: float = 0.0
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -34,7 +39,12 @@ func step(delta: float, stick_x: float) -> void:
 		_push = _rng.randf_range(0.4, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
 	offset = clampf(offset + (_push * SWAY + clampf(stick_x, -1.0, 1.0) * CONTROL) * delta, -1.0, 1.0)
 	elapsed += delta
-	_inside += delta if absf(offset) <= SAFE else 0.0
+	var inside: float = delta if absf(offset) <= SAFE else 0.0
+	_inside += inside
+	_stretch_inside += inside
+	if elapsed >= (marks.size() + 1) * MARK_SEC:
+		marks.append(1 if _stretch_inside >= MARK_SEC * 0.5 else -1)
+		_stretch_inside = 0.0
 
 
 func finished() -> bool:

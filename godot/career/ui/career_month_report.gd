@@ -1,7 +1,7 @@
 class_name CareerMonthReport
 extends CareerModal
 ## MONTH-END REPORT (spec "UX e fluxo" §4): income (purses, sponsors,
-## instructional royalties, ranking prize), expenses (living cost, gym fee),
+## ranking prize), expenses (living cost, gym fee),
 ## final balance with a debt alert, and the fatigue carried into next month
 ## (overtraining above 60), and the sponsor duties missed (CareerSponsorship).
 ## Example: hub.open_modal(CareerMonthReport.create(hub, report))

@@ -181,8 +181,7 @@ var state_seconds: float = 0.0
 func _ready() -> void:
 	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	var hall: Node3D = EventVenue.install(self, event_rules())  # bowl (UFC BJJ) or IBJJF hall
-	EventVenue.renumber(hall, BoutRules.named(ruleset).mat_label, mat_label)
+	EventVenue.install(self, event_rules())  # bowl (UFC BJJ) or IBJJF hall, under the mat called
 	grapple_anchor = Node3D.new()
 	grapple_anchor.name = "GrappleAnchor"
 	add_child(grapple_anchor)

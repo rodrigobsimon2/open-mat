@@ -207,10 +207,60 @@ const SEMINAR_HOSTS: Array[Dictionary] = [
 const FLOGRAPPLING: String = "flograppling"
 
 
+## Who writes for each brand, outlet and organization: invented people (operator
+## 18/12/2026: "invente nomes para os representantes de cada marca/podcast/revista etc":
+## the logo and then the same name written out was "redundante"; "para flograppling news
+## e vf comunica não precisa"). sender id -> [name, role]. Nobody real.
+const REPRESENTATIVES: Dictionary = {
+	"bjj_heroes": ["Owen Marlowe", "EDITOR"],
+	"graciemag": ["Renata Queiroga", "EDITOR"],
+	"jj_magazine": ["Paul Deverill", "EDITOR"],
+	"jitsmagazine": ["Imogen Astley", "REPORTER"],
+	"push_press": ["Bianca Tavora", "REPORTER"],
+	"mental_models": ["Gideon Farrow", "PODCAST HOST"],
+	"connect_cast": ["Murilo Vasques", "PODCAST HOST"],
+	"rogan": ["Travis Kolb", "BOOKING PRODUCER"],
+	"bjj_fanatics": ["Elliot Brandao", "INSTRUCTIONALS"],
+	"tatami": ["Rhys Pemberton", "ATHLETE PARTNERSHIPS"],
+	"kingz": ["Noelle Ibarra", "ATHLETE PARTNERSHIPS"],
+	"albino_and_preto": ["Kenzo Almeida", "ATHLETE PARTNERSHIPS"],
+	"streetx": ["Jarrah Coelho", "ATHLETE PARTNERSHIPS"],
+	"levelxblack": ["Dario Venn", "ATHLETE PARTNERSHIPS"],
+	"braus": ["Tess Harrigan", "ATHLETE PARTNERSHIPS"],
+	"red_bull": ["Anika Brodersen", "ATHLETE MARKETING"],
+	"gatorade": ["Malcolm Reyes", "ATHLETE MARKETING"],
+	"jocko_fuel": ["Wade Kessler", "ATHLETE MARKETING"],
+	"growth": ["Larissa Pontual", "ATHLETE MARKETING"],
+	"adidas": ["Katrin Oswald", "ATHLETE MARKETING"],
+	"reebok": ["Desmond Achebe", "ATHLETE MARKETING"],
+	"oakley": ["Sienna Varga", "ATHLETE MARKETING"],
+	"IBJJF": ["Helena Sarmento", "ATHLETE RELATIONS"],
+	"ADCC": ["Farid Nasser", "ATHLETE RELATIONS"],
+	"UFC BJJ": ["Colin Brightwater", "MATCHMAKER"],
+	"flograppling": ["Marissa Dunne", "TALENT RELATIONS"],
+}
+
+
+static func sender_label(sender_id: String) -> String:
+	## The name a conversation goes by: the person who writes, else the sender's own.
+	## Example: sender_label("kingz") -> "Noelle Ibarra"; sender_label("flo_news") -> "FLOGRAPPLING NEWS"
+	var who: Dictionary = sender(sender_id)
+	return str(who.get("person", who["name"]))
+
+
 static func sender(sender_id: String) -> Dictionary:
 	## Who a message is from: a media outlet, a brand, an organization, a broadcaster or
-	## the athlete's academy; anything else is a person, shown by the id itself.
-	## Example: sender("kingz") -> {"name": "Kingz", "logo": "res://…/kingz.png"}
+	## the athlete's academy; anything else is a person, shown by the id itself. With a
+	## representative, "person" and "role" too (REPRESENTATIVES).
+	## Example: sender("kingz") -> {"name": "Kingz", "logo": "res://…/kingz.png", "person": "Noelle Ibarra", "role": "ATHLETE PARTNERSHIPS"}
+	var who: Dictionary = _sender(sender_id)
+	if REPRESENTATIVES.has(sender_id):
+		who["person"] = REPRESENTATIVES[sender_id][0]
+		who["role"] = REPRESENTATIVES[sender_id][1]
+	return who
+
+
+static func _sender(sender_id: String) -> Dictionary:
 	if OUTLETS.has(sender_id):
 		return {"name": OUTLETS[sender_id]["name"], "logo": OUTLETS[sender_id]["logo"]}
 	if not sponsor(sender_id).is_empty():

@@ -48,6 +48,13 @@ class Pair:
 	var referee: FighterRig
 
 
+## The mat this bout is called to, from the hall's default one (EventVenue.mat_center): the
+## pair that would fight there fights on the default mat instead. EventVenue sets it around
+## the venue's build.
+# ponytail: a static, read once in create(); pass it down the three venue installs if a
+# second hall is ever built at the same time.
+static var in_play: Vector2 = Vector2.ZERO
+
 var pairs: Array[Pair] = []
 var mat_centers: Array[Vector2] = []
 var adaptive_pose_rate: bool = false
@@ -58,7 +65,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 static func create(parent: Node3D, centers: Array[Vector2] = [], adaptive: bool = false) -> IbjjfBackgroundBouts:
 	var bouts: IbjjfBackgroundBouts = IbjjfBackgroundBouts.new()
 	bouts.name = "LutasFundo"
-	bouts.mat_centers = MAT_CENTERS if centers.is_empty() else centers
+	for center: Vector2 in MAT_CENTERS if centers.is_empty() else centers:
+		bouts.mat_centers.append(Vector2.ZERO if not in_play.is_zero_approx() and center.is_equal_approx(in_play) else center)
 	bouts.adaptive_pose_rate = adaptive
 	parent.add_child(bouts)
 	return bouts
@@ -155,13 +163,7 @@ func _restart(pair: Pair) -> void:
 
 
 func _process(delta: float) -> void:
-	var pose_step: float = POSE_STEP_SEC
-	if adaptive_pose_rate:
-		var render_scale: float = get_viewport().scaling_3d_scale
-		if render_scale <= 0.62:
-			return
-		if render_scale <= 0.75:
-			pose_step *= 2.0
+	var pose_step: float = pose_step_sec(get_viewport().scaling_3d_scale if adaptive_pose_rate else 1.0)
 	_accumulator += delta
 	if _accumulator < pose_step:
 		return
@@ -169,6 +171,21 @@ func _process(delta: float) -> void:
 	_accumulator = 0.0
 	for pair: Pair in pairs:
 		_advance(pair, step)
+
+
+static func pose_step_sec(render_scale: float) -> float:
+	## Seconds between two poses of the background pairs, longer with the picture scaled
+	## down (RenderBudget). Example: pose_step_sec(0.5) -> 4 / 30
+	var pose_step: float = POSE_STEP_SEC
+	# Never stopped: with the picture this small they stood frozen, or in the rest pose
+	# when they had not been posed once (operator 18/12/2026: "todo mundo ficou
+	# congelado", "todos os personagens ficam em A POSE"). RenderBudget lowers the scale
+	# on late frames since that day, and nothing raises it in a stopped arena.
+	if render_scale <= 0.62:
+		pose_step *= 4.0
+	elif render_scale <= 0.75:
+		pose_step *= 2.0
+	return pose_step
 
 
 func _advance(pair: Pair, step: float) -> void:

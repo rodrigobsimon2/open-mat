@@ -5944,3 +5944,54 @@ msgstr "LUTAR NO %s"
 
 msgid "STEP ON THE MAT"
 msgstr "PISAR NO TATAME"
+
+msgid "WARM-UP AREA"
+msgstr "ÁREA DE AQUECIMENTO"
+
+msgid "GO TO THE PODIUM"
+msgstr "IR AO PÓDIO"
+
+msgid "TRAIN WITH THE PARTNER"
+msgstr "TREINAR COM O PARCEIRO"
+
+msgid "LEAVE THE GYM"
+msgstr "SAIR DA ACADEMIA"
+
+msgid "We want your No-Gi system on BJJ Fanatics. We record it and pay you %s on the day."
+msgstr "Queremos seu sistema de No-Gi na BJJ Fanatics. A gente grava e paga %s no dia."
+
+msgid "BJJ FANATICS   ·   %d COURSES RECORDED"
+msgstr "BJJ FANATICS   ·   %d CURSOS GRAVADOS"
+
+msgid "RS SCROLL"
+msgstr "RS ROLAR"
+
+msgid "EDITOR"
+msgstr "EDITOR"
+
+msgid "REPORTER"
+msgstr "REPÓRTER"
+
+msgid "PODCAST HOST"
+msgstr "APRESENTADOR DO PODCAST"
+
+msgid "BOOKING PRODUCER"
+msgstr "PRODUTOR"
+
+msgid "INSTRUCTIONALS"
+msgstr "INSTRUCIONAIS"
+
+msgid "ATHLETE PARTNERSHIPS"
+msgstr "PARCERIAS COM ATLETAS"
+
+msgid "ATHLETE MARKETING"
+msgstr "MARKETING DE ATLETAS"
+
+msgid "ATHLETE RELATIONS"
+msgstr "RELAÇÃO COM ATLETAS"
+
+msgid "MATCHMAKER"
+msgstr "MATCHMAKER"
+
+msgid "TALENT RELATIONS"
+msgstr "RELAÇÃO COM TALENTOS"

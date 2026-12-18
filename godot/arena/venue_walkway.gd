@@ -3,7 +3,7 @@ extends RefCounted
 ## Where the athlete may walk in a career venue (operator, 09/12/2026: "deixa
 ## as arenas caminháveis, somente área de aquecimento, ida até o MAT, e ir até
 ## o pódio"; the UFC BJJ bowl stays out). Each area is a rectangle on the floor
-## plane (x, z), in arena space (the mat in play is at the origin); the walker
+## plane (x, z), in arena space (the mat in play is at the origin, play_on); the walker
 ## may stand anywhere inside their union. Floor height comes from `levels`:
 ## the highest level under a point wins, ramps rise linearly along z.
 ## Besides the traced areas, `floors` are the whole floor of the hall: he walks anywhere on
@@ -59,8 +59,52 @@ var podium_mark: Vector2 = Vector2.ZERO
 var exit_marks: Array[Vector2] = []
 
 
+## The areas that belong to the mat in play, whichever it is (play_on).
+const MAT_AREAS: PackedStringArray = [MAT, "mat_entry"]
+
+
 static func for_rules(rules: BoutRules) -> VenueWalkway:
-	## The walkway of a ruleset's venue, or null where nobody walks (the bowl).
+	## The walkway of a ruleset's venue in arena space (the mat this bout is called to at
+	## the origin), or null where nobody walks (the bowl).
+	var way: VenueWalkway = for_hall(rules)
+	if way != null:
+		way.play_on(EventVenue.mat_center(rules))
+	return way
+
+
+func play_on(mat: Vector2) -> void:
+	## The bout is on the mat at `mat` of the hall (EventVenue.play_on): everything moves
+	## the other way, the mat's own areas stay at the origin, and the default mat, now a
+	## neighbour, is fenced in its place.
+	## Example: way.play_on(Vector2(-12, 0)); way.exit_marks[0].x is 12 m more
+	if mat.is_zero_approx():
+		return
+	for label: String in areas:
+		if not label in MAT_AREAS:
+			areas[label] = _moved(areas[label], -mat)
+	for index: int in floors.size():
+		floors[index] = _moved(floors[index], -mat)
+	for index: int in blocked.size():
+		blocked[index] = _moved(blocked[index], -mat)
+	for index: int in fight_areas.size():
+		var there: Rect2 = _moved(fight_areas[index], -mat)
+		fight_areas[index] = _moved(there, -mat) if there.get_center().is_zero_approx() else there
+	for level: Array in levels:
+		level[0] = _moved(level[0], -mat)
+	for index: int in exit_marks.size():
+		exit_marks[index] -= mat
+	warmup_start -= mat
+	podium_mark -= mat
+	obstacle_origin -= mat
+
+
+static func _moved(rect: Rect2, by: Vector2) -> Rect2:
+	return Rect2(rect.position + by, rect.size)
+
+
+static func for_hall(rules: BoutRules) -> VenueWalkway:
+	## The same in the hall's own space, the default mat at the origin: what the hall's
+	## furniture is placed from (EventVenue.install).
 	var way: VenueWalkway = null
 	match rules.venue:
 		BoutRules.VENUE_IBJJF_MAT:

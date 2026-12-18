@@ -492,7 +492,5 @@ static func store_perk(signed: Dictionary) -> String:
 
 
 static func _royalties_text(state: CareerState) -> String:
-	var royalties: int = 0
-	for course: Dictionary in state.instructionals_owned:
-		royalties += int(course["monthly"])
-	return LocalText.message("BJJ FANATICS   ·   %d COURSES   ·   %s / MONTH") % [state.instructionals_owned.size(), CareerStyle.money(royalties)]
+	## The courses recorded; each paid once, on the day (operator 18/12/2026).
+	return LocalText.message("BJJ FANATICS   ·   %d COURSES RECORDED") % state.instructionals_owned.size()

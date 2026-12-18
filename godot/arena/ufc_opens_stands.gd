@@ -11,8 +11,9 @@ const ROW_RISE_M: float = 0.42
 const SEAT_PITCH_M: float = 0.62
 ## Clear floor between the arena floor edge and the first row.
 const SETBACK_M: float = 1.5
-## Operator 13/12/2026: "tem torcida demais nos ufc bjj opens, diminua" (was 0.49).
-const OCCUPANCY: float = 0.2
+## Operator 13/12/2026: "tem torcida demais nos ufc bjj opens, diminua" (was 0.49), and
+## 18/12/2026: "tem que diminuir a audiencia do UFC BJJ OPEN também" (was 0.2). Calibration.
+const OCCUPANCY: float = 0.1
 const ROOF_HEIGHT_M: float = 19.0
 ## The back bank stops short of both corners, the way to the exit doors in the arena wall
 ## (VenueLife.EXITS, 14/12/2026).

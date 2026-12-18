@@ -88,6 +88,8 @@ func _walk_to_podium() -> bool:
 	var present: Callable = func() -> void:
 		stroll.queue_free()
 		_present()
+	# The board went with the bout (operator 18/12/2026: "a hud de mini quests sumiu").
+	ArenaQuests.install(stroll, stroll).add(LocalText.label("GO TO THE PODIUM"), func() -> Vector2: return way.podium_mark)
 	stroll.arrived.connect(present, CONNECT_ONE_SHOT)
 	stroll.skipped.connect(present, CONNECT_ONE_SHOT)
 	return true

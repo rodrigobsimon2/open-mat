@@ -11,7 +11,7 @@ extends RefCounted
 ## - Joe Rogan Experience (followers 6000+): +1500 followers;
 ## - sponsors: regional and global brands, by followers and record, at most one offer
 ##   every twelve weeks (CareerSponsorMerit); terms and quests in CareerSponsorship;
-## - BJJ Fanatics asks for an instructional (+followers, royalties every month) and
+## - BJJ Fanatics asks for an instructional (+followers and a fee on the day) and
 ##   invented academy owners for a seminar (a fee and followers), paid on accepting
 ##   (operator 16/12/2026: "seminário e instrucional viram mensagens também");
 ## - exclusivity contracts (operator 16/12/2026: "mais um tier de contrato"): UFC BJJ
@@ -37,8 +37,11 @@ const CONTRACT_EVERY_WEEKS: int = 12
 const SEMINAR_EVERY_WEEKS: int = 6
 const SEMINAR_FOLLOWERS: int = 4000
 const SEMINAR_GAIN: int = 60
-const INSTRUCTIONAL_EVERY_WEEKS: int = 8
+## The course is asked for after a great act (instructional_due), looked at this often.
+const INSTRUCTIONAL_EVERY_WEEKS: int = 4
 const INSTRUCTIONAL_FOLLOWERS: int = 1500
+## Another course every this many followers gained since the last one. Calibration.
+const INSTRUCTIONAL_STEP_FOLLOWERS: int = 5000
 const INSTRUCTIONAL_GAIN: int = 120
 const COVER_OUTLETS: PackedStringArray = ["graciemag", "jj_magazine"]
 const COVER_GAIN: int = 600
@@ -58,7 +61,7 @@ static func _routine_invite(state: CareerState) -> Dictionary:
 	var stamp: int = state.stamp()
 	if state.followers >= SEMINAR_FOLLOWERS and state.has_grand_slam_title() and stamp % SEMINAR_EVERY_WEEKS == 2:
 		return seminar_invite(state)
-	if state.followers >= INSTRUCTIONAL_FOLLOWERS and stamp % INSTRUCTIONAL_EVERY_WEEKS == 3:
+	if instructional_due(state) and stamp % INSTRUCTIONAL_EVERY_WEEKS == 3:
 		return instructional_invite(state)
 	if state.followers >= 6000 and stamp % 13 == 0:
 		return _podcast(state, "rogan", 1500, 1500)
@@ -89,18 +92,41 @@ static func seminar_invite(state: CareerState) -> Dictionary:
 
 
 static func instructional_invite(state: CareerState) -> Dictionary:
-	## BJJ Fanatics asks for a course: followers now and royalties every month.
+	## BJJ Fanatics asks for a course: followers and the fee on the day, nothing after it
+	## (operator 18/12/2026: "só paga na hora depois acaba, não paga royalties").
 	return {
 		"id": "instructional_%d" % state.stamp(), "kind": "instructional", "outlet": "bjj_fanatics", "weeks_left": 2,
 		"title": LocalText.message("Record an Instructional"),
-		"desc": LocalText.message("We want your No-Gi system on BJJ Fanatics. We record it, you get %s every month.") % CareerStyle.money(royalty(state)),
-		"a_label": "LET'S RECORD", "a_followers": INSTRUCTIONAL_GAIN, "a_post": "",
+		"desc": LocalText.message("We want your No-Gi system on BJJ Fanatics. We record it and pay you %s on the day.") % CareerStyle.money(course_fee(state)),
+		"a_label": "LET'S RECORD", "a_followers": INSTRUCTIONAL_GAIN, "a_cash": course_fee(state), "a_post": "",
 		"b_label": "NOT THIS TIME", "b_followers": 0, "b_post": "",
 	}
 
 
-static func royalty(state: CareerState) -> int:
-	return clampi(300 + state.followers / 10, 300, 1500)
+static func course_fee(state: CareerState) -> int:
+	## What recording a course pays, once (six of the old monthly royalties; calibration).
+	## Example: 4000 followers -> 4,200 MC
+	return clampi(1800 + state.followers * 6 / 10, 1800, 9000)
+
+
+static func grand_slam_golds(state: CareerState) -> int:
+	# ponytail: IBJJF Grand Slam golds only (CareerState.ibjjf_results); count ADCC and
+	# Worlds golds here when they should bring a course too.
+	var golds: int = 0
+	for podium: Dictionary in state.ibjjf_results:
+		golds += int(int(podium.get("placement", 0)) == 1 and int(podium.get("stars", 0)) in [4, 7])
+	return golds
+
+
+static func instructional_due(state: CareerState) -> bool:
+	## A course is asked for after a great act (operator 18/12/2026: "se repete durante
+	## grandes atos, tipo vencer algum grand slam, atingir um certo numero de seguidores"):
+	## the first at INSTRUCTIONAL_FOLLOWERS, then a Grand Slam gold or
+	## INSTRUCTIONAL_STEP_FOLLOWERS more followers since the last one recorded.
+	if state.instructionals_owned.is_empty():
+		return state.followers >= INSTRUCTIONAL_FOLLOWERS
+	var last: Dictionary = state.instructionals_owned[-1]
+	return state.followers >= int(last.get("followers", 0)) + INSTRUCTIONAL_STEP_FOLLOWERS or grand_slam_golds(state) > int(last.get("golds", 0))
 
 
 static func add_invite(state: CareerState, invite: Dictionary) -> void:
@@ -275,7 +301,7 @@ static func _accept(state: CareerState, invite: Dictionary) -> bool:
 		"contract":
 			sign_contract(state, invite["offer"])
 		"instructional":
-			state.instructionals_owned.append({"title": LocalText.message("No-Gi System Vol. %d") % (state.instructionals_owned.size() + 1), "monthly": royalty(state)})
+			state.instructionals_owned.append({"title": LocalText.message("No-Gi System Vol. %d") % (state.instructionals_owned.size() + 1), "followers": state.followers, "golds": grand_slam_golds(state)})
 		"cover":
 			state.covers.append(cover_data(state, str(invite["outlet"]), str(invite.get("event", ""))))
 	return true

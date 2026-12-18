@@ -124,7 +124,7 @@ func _row(list: VBoxContainer, thread: Dictionary, width: float) -> Button:
 	var inset: float = 20.0 + mark.x + 16.0
 	var waits: bool = not (thread["invite"] as Dictionary).is_empty()
 	var name_width: float = width - inset - (132.0 if waits else 16.0)
-	var name_label: Label = CareerFifa.body(LocalText.label(str(CareerCatalog.sender(sender)["name"])), UiTokens.CAPTION, UiTokens.INK if unread else UiTokens.INK_2, 700 if unread else 500)
+	var name_label: Label = CareerFifa.body(LocalText.label(CareerCatalog.sender_label(sender)), UiTokens.CAPTION, UiTokens.INK if unread else UiTokens.INK_2, 700 if unread else 500)
 	name_label.clip_text = true
 	CareerFifa.place(button, name_label, Vector2(inset, 10.0), Vector2(name_width, 24.0))
 	var last: Label = CareerFifa.body(CareerThreads.preview(thread), UiTokens.BODY, UiTokens.INK_2, 500)

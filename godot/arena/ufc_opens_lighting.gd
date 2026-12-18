@@ -1,7 +1,8 @@
 class_name UfcOpensLighting
 extends RefCounted
 ## Neutral house lighting keeps the stands and floor visible throughout the Open.
-## - OCTAGON 2 (in play): one shadow-casting key from above, a cool rim from
+## - the octagon in play (OCTAGON 2 as built; EventVenue.play_on moves these over the
+##   one the bout is called to): one shadow-casting key from above, a cool rim from
 ##   the far side and two shadowless fills;
 ## - every other octagon gets its own pool, so the floor reads as six lit
 ##   competition areas;

@@ -236,6 +236,17 @@ func _test_venue(id: String) -> void:
 		var hits: PackedStringArray = _intrusions(venue, way, way.areas[label] as Rect2)
 		_expect(hits.is_empty(), "%s area %s is clear: %s" % [id, label, hits])
 	_check_life(id, venue, rules, way)
+	# Operator 18/12/2026: after the last bout "todo mundo ficou congelado". With the arena
+	# stopped (podium, warm-up), everybody of the hall still has somebody posing him.
+	holder.process_mode = Node.PROCESS_MODE_DISABLED
+	CareerWarmupLobby.keep_venue_alive(holder)
+	var frozen: PackedStringArray = []
+	for node: Node in venue.find_children("*", "FighterRig", true, false):
+		if not node.get_parent().can_process():
+			frozen.append(str(venue.get_path_to(node)))
+	_expect(frozen.is_empty(), "%s nobody stands frozen in a stopped arena: %s" % [id, frozen])
+	holder.process_mode = Node.PROCESS_MODE_INHERIT
+	_expect(IbjjfBackgroundBouts.pose_step_sec(0.5) > IbjjfBackgroundBouts.pose_step_sec(0.7) and IbjjfBackgroundBouts.pose_step_sec(0.5) < 0.2, "the background bouts go on posing with the picture scaled down, slower")
 	_expect(way.obstacles != null and not way.floors.is_empty(), "%s has an open floor and its baked obstacles (tools/build_walkway_obstacles.gd)" % id)
 	_expect(way.contains(way.warmup_start), "%s walk-in starts inside the warm-up area" % id)
 	var reach: Dictionary = _reachable(way, way.warmup_start)
@@ -472,9 +483,25 @@ func _check_mats(id: String, venue: Node3D, rules: BoutRules, way: VenueWalkway)
 		printed[(node as Label3D).text] = int(printed.get((node as Label3D).text, 0)) + 1
 	var missing: Array = Array(labels).filter(func(label: String) -> bool: return not printed.has(label))
 	_expect(missing.is_empty() and labels.has(rules.mat_label), "%s every mat a bout may be called to is printed in the hall: %s missing" % [id, missing])
-	var other: String = labels[0] if labels[0] != rules.mat_label else labels[1]
-	EventVenue.renumber(venue, rules.mat_label, other)
-	var after: Dictionary[String, int] = {}
-	for node: Node in venue.find_children("*", "Label3D", true, false):
-		after[(node as Label3D).text] = int(after.get((node as Label3D).text, 0)) + 1
-	_expect(after[other] == printed[rules.mat_label] and after[rules.mat_label] == printed[other], "%s the mat in play takes the bout's number and the other mat takes its own (%s for %s)" % [id, other, rules.mat_label])
+	# Operator 18/12/2026 (third batch): "o octagon muda mas continua no mesmo lugar", "a
+	# luta vai pra aquele espaço". The hall moves under the bout and keeps its numbers.
+	for other: String in [labels[0] if labels[0] != rules.mat_label else labels[1], labels[-1] if labels[-1] != rules.mat_label else labels[-2]]:
+		var called: BoutRules = BoutRules.named(id)
+		called.mat_label = other
+		var mat: Vector2 = EventVenue.mat_center(called)
+		var there: VenueWalkway = VenueWalkway.for_rules(called)
+		_expect(not mat.is_zero_approx() and EventVenue.mat_center(rules).is_zero_approx(), "%s %s is another mat of the hall, %s from the default" % [id, other, mat])
+		_expect((there.areas[VenueWalkway.MAT] as Rect2).get_center().is_zero_approx() and there.contains(Vector2.ZERO), "%s called to %s, the mat in play is under the bout" % [id, other])
+		_expect(there.warmup_start.is_equal_approx(way.warmup_start - mat) and there.exit_marks[0].is_equal_approx(way.exit_marks[0] - mat), "%s and the hall's places lie where the hall is now" % id)
+		_expect(there.contains(there.warmup_start) and _reachable(there, there.warmup_start).has(_cell(Vector2.ZERO)), "%s the warm-up still reaches the mat in play (%s)" % [id, other])
+		var was_fenced: bool = not way.contains(mat)
+		_expect(not was_fenced or not there.contains(-mat), "%s the default mat is a neighbour's now, fenced" % id)
+		for corner: Vector2 in [Vector2(-CornerTeam.REST_APOTHEM_M, 0.0), Vector2(CornerTeam.REST_APOTHEM_M, 0.0)]:
+			_expect(there.walks_to(there.near_start(corner), corner), "%s the walk-in gets to the corner on %s" % [id, other])
+	var moved: Node3D = Node3D.new()
+	var truss: Node3D = Node3D.new()
+	truss.name = "BroadcastTruss"
+	moved.add_child(truss)
+	EventVenue.play_on(moved, Vector2(-12.0, 3.0))
+	_expect(moved.position.is_equal_approx(Vector3(12.0, 0.0, -3.0)) and (moved.position + truss.position).is_zero_approx(), "the hall moves under the bout and the truss stays over it")
+	moved.free()
