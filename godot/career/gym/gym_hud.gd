@@ -44,7 +44,7 @@ func _ready() -> void:
 	bar.visible = false
 	add_child(bar)
 	rep_pips = TrainingPips.new()
-	rep_pips.total = GymReps.ATTEMPTS
+	rep_pips.total = GymReps.REPS
 	rep_pips.position = BAR.position + Vector2(0.0, -30.0)
 	rep_pips.visible = false
 	add_child(rep_pips)
@@ -75,8 +75,12 @@ func show_reps(reps: GymReps) -> void:
 	bar.flash = 0 if reps.flash_sec <= 0.0 else 1 if reps.flash_hit else -1
 	bar.queue_redraw()
 	rep_pips.visible = true
-	rep_pips.total = GymReps.ATTEMPTS
-	rep_pips.show_marks(reps.marks)
+	# One mark a repetition that counted: the exercise ends at the sixth (operator
+	# 18/12/2026: "normalmente para em 6, se for isso, deixe 6 quadradinhos só"). A miss
+	# dims the bar and costs grade, with no mark of its own.
+	rep_pips.total = GymReps.REPS
+	rep_pips.show_marks(PackedInt32Array())
+	rep_pips.show_done(reps.scores.size())
 
 
 func show_balance(balance: GymBalance) -> void:

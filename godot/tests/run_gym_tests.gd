@@ -20,6 +20,7 @@ func _run() -> void:
 	_test_balance()
 	_test_block_worth()
 	await _test_session()
+	await _test_walks_away()
 	await _test_entry()
 	_test_rooms()
 	await _test_dojo("sparring")
@@ -212,14 +213,15 @@ func _test_session() -> void:
 	_skip_clip(gym)
 	# Operator 18/12/2026 (third batch): "coloque a hud de mini quests nos gyms também",
 	# "eu não vi o do plank disponivel".
+	# Fourth batch: "não precisa falar onde todos os exercícios estão na hud de miniquests,
+	# só passar por cima deles já avisa".
 	var lines: Array = gym.board.shown().map(func(quest: ArenaQuests.Quest) -> String: return quest.text)
-	_expect(lines.has(LocalText.label("PLANK")) and not lines.has(LocalText.label("BACK SQUAT")) and lines.has(LocalText.label("LEAVE THE GYM")), "the board lists what is still his to do, and the door: %s" % str(lines))
+	_expect(lines == [LocalText.label("LEAVE THE GYM")] and gym.board.place_of(gym.board.shown()[0]).is_equal_approx(GymRoom.DOOR), "the board only shows the way out: %s" % str(lines))
 	var plank_at: Vector2 = GymRoom.station("plank")
 	_expect(gym.room.way.walks_to(GymRoom.START, plank_at, 0.5), "he can walk from the door to the plank's mat")
 	gym._stroll.stand_on(plank_at + Vector2(0.4, 0.3))
 	gym._physics_process(1.0 / 60.0)
 	_expect(gym.near_exercise() == "plank" and gym._stroll.prompt_text.contains(LocalText.label("PLANK")) and gym.board.visible, "at the plank's mat the prompt is the plank's, the board up")
-	_expect(gym.board.place_of(gym.board.shown()[lines.find(LocalText.label("PLANK"))]).is_equal_approx(plank_at), "and the board's arrow goes to it")
 	_begin(gym, "plank")
 	gym._physics_process(1.0 / 60.0)
 	_expect(not gym.board.visible, "the board is gone while he trains")
@@ -423,8 +425,15 @@ func _test_dojo(block: String) -> void:
 		dojo.notification(Node.NOTIFICATION_UNPAUSED)
 		_expect(dojo.visible, "and back with the game")
 		_expect(DojoChoicePanel.drills().size() == CareerTraining.DRILLS.size(), "the panel lists the six drills, by category")
+		# Fourth batch: "ajuste para parecer menu e sub menu, tipo como é na learn to play".
+		_expect(dojo.panel.group() == 2, "it opens on the category of the planned drill")
 		dojo.panel.step(-1)
-		_expect(dojo.panel.chosen == "submission", "↑ is the drill above")
+		_expect(dojo.panel.chosen == "escape", "↑ ↓ go round the drills of the category open")
+		dojo.panel.switch_group(1)
+		_expect(dojo.panel.chosen == "takedown" and dojo.panel.group() == 0, "▶ is the next category, on its first drill")
+		dojo.panel.switch_group(-1)
+		var titles: Array = dojo.panel.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.text == LocalText.label("GUARD") or label.text == LocalText.label("TAKEDOWNS"))
+		_expect(dojo.panel.chosen == "guard" and titles.size() == 1, "◀ comes back, and only the open category.s drills are listed")
 		dojo.back_to_the_room()  # ○
 		_expect(dojo.phase == "walk" and dojo.panel == null and not dojo.stroll.hold and dojo.stroll.ground_point().is_equal_approx(met), "○ closes it and he walks on from where he stood")
 		_expect(dojo.stroll.way.contains(dojo.stroll.ground_point()), "on free floor, not inside the partner")
@@ -497,3 +506,89 @@ func _test_entry() -> void:
 	_expect(current_scene is CareerHub and session.state.week == week + 1 and is_equal_approx(float(session.state.training.get("strength", 0.0)), 1.0), "leaving with nothing done is the simulated block, and □ runs the week")
 	current_scene.queue_free()
 	await process_frame
+
+
+func _test_walks_away() -> void:
+	## Operator 18/12/2026 (fourth batch): "quando acabou tudo, fiquei preso na barra num
+	## quadrado invisivel". After each weighted exercise he is on floor he can leave, a
+	## small step at a time in every direction, and the door is reachable.
+	var session: CareerSession = CareerSession.start_new(CafProfile.new())
+	session.save_path = SAVE
+	session.profile_path = FIGHTER
+	var gym: GymSession = GymSession.new()
+	gym.session = session
+	root.add_child(gym)
+	await process_frame
+	await physics_frame
+	gym._stroll._swing = 0.0
+	_test_fourth_batch(gym)
+	for id: String in GymRoom.RESTS:
+		gym.grades.clear()
+		gym._stroll.stand_on(GymRoom.station(id) + Vector2(0.0, 0.8))
+		_begin(gym, id)
+		_skip_clip(gym)
+		for tick: int in 120:  # the high pull has no clip in: he bends to the bell
+			if gym.phase == "reps":
+				break
+			gym._physics_process(1.0 / 60.0)
+		while gym.phase == "reps":  # every repetition on the mark, as played
+			var share: float = gym.reps.clip_position() / gym.reps.length_sec
+			var hit: bool = absf(share - gym.reps.peak) < 0.02
+			gym.work(1.0 / 60.0, {"stick": 1.0, "l2": true, "r2": true, "cross": true} if hit else {})
+		_skip_clip(gym)
+		for tick: int in 60:
+			gym._physics_process(1.0 / 60.0)
+		var at: Vector2 = gym._stroll.ground_point()
+		var free: int = 0
+		for way_out: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			var spot: Vector2 = at
+			for tick: int in 60:
+				spot = gym.room.way.step(spot, spot + way_out * 0.026)
+			free += int(spot.distance_to(at) > 0.5)
+		_expect(gym.phase == "walk" and free >= 3 and at.distance_to(GymRoom.station(id)) < 0.05, "after the %s he is back at his place and walks away (%d of 4 ways open, %.2f m from his place)" % [id, free, at.distance_to(GymRoom.station(id))])
+	gym.queue_free()
+	await process_frame
+
+
+func _test_fourth_batch(gym: GymSession) -> void:
+	## Operator 18/12/2026, fourth batch: the footprint he can leave, the pause the gym
+	## did not have, six marks, and people who do more than one thing.
+	var bar: Rect2 = Rect2()
+	for rect: Rect2 in gym.room.way.blocked:
+		if rect.has_point(GymRoom.station("snatch") + Vector2(0.0, -0.18)):
+			bar = rect
+	var spot: Vector2 = bar.get_center() + Vector2(0.3, 0.01)
+	_expect(bar.has_area() and not gym.room.way.contains(spot), "the snatch's bar blocks its strip of floor")
+	for tick: int in 20:
+		spot = gym.room.way.step(spot, spot + Vector2(0.0, 0.026))
+	_expect(gym.room.way.contains(spot), "standing inside a footprint, he walks out of it")
+	var outside: Vector2 = bar.get_center() + Vector2(0.3, 0.3)
+	_expect(gym.room.way.step(outside, outside + Vector2(0.0, -0.25)).y > bar.end.y, "and from outside nobody walks into it")
+	var menu: PauseMenu = gym.get_node_or_null("PauseMenu") as PauseMenu
+	_expect(menu != null and not menu.buttons[PauseMenu.MOVES].visible and menu.buttons[PauseMenu.LEAVE].text == LocalText.label("LEAVE THE GYM"), "the gym has a pause menu: resume and the way out, no moves")
+	var start: InputEventJoypadButton = InputEventJoypadButton.new()
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	menu._unhandled_input(start)
+	_expect(paused and menu.opened, "OPTIONS pauses the gym")
+	menu.close()
+	var reps: GymReps = GymReps.new(GymReps.TRIGGER, 1.5, 0.5)
+	reps.step(0.75, {})
+	reps.step(0.01, {"r2": true})
+	reps.step(1.6, {})
+	reps.step(1.6, {})
+	gym.hud.show_reps(reps)
+	_expect(gym.hud.rep_pips.total == GymReps.REPS and gym.hud.rep_pips.done == 1 and reps.marks.size() == 2, "six marks, one filled a repetition that counted; the miss takes none")
+	gym.hud.show_done(0)
+	var routines: Array = gym.room.find_children("*", "StaffRoutine", false, false)
+	_expect(routines.size() == GymRoom.ROUTINES.size(), "the people of the gym have routines")
+	for node: StaffRoutine in routines:
+		var home: Vector3 = node.rig.position
+		var seen: Dictionary = {}
+		var far: float = 0.0
+		for tick: int in 90 * 30:
+			node.advance(1.0 / 30.0)
+			node.rig.advance_pose(1.0 / 30.0)
+			seen[node.rig.current_clip()] = true
+			far = maxf(far, node.rig.position.distance_to(home))
+		_expect(seen.size() >= 4 and node.steps.size() >= 6 and far < 1.3, "%s goes through his routine in 90 s near his place (%s, %.2f m)" % [node.rig.name, str(seen.keys()), far])

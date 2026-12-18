@@ -243,6 +243,12 @@ func _reach(rig: FighterRig, chain: Array, move: Vector3) -> void:
 	_limbs._turn(rig, chain[1], rig.get_bone_world_position(chain[2]) - joint, target - joint)
 
 
+static func shift_to(rig: FighterRig, clip: String) -> Vector3:
+	## How far the rig moves so the pelvis stays where it is when `clip` takes over from
+	## the one playing. Example: rig.position += GymGrip.shift_to(rig, "MX_IDLE")
+	return root_at(rig, rig.current_clip(), rig.current_position()) - root_at(rig, clip, 0.0)
+
+
 static func root_at(rig: FighterRig, clip: String, time_sec: float) -> Vector3:
 	## Where a clip carries the pelvis from the rig's origin at `time_sec`, in world axes.
 	## Every Mixamo clip starts with the pelvis over the origin, so from one clip to the

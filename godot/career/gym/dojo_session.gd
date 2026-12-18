@@ -462,6 +462,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			panel.step(-1)
 		elif event.is_action_pressed(&"ui_down"):
 			panel.step(1)
+		elif event.is_action_pressed(&"ui_left"):
+			panel.switch_group(-1)
+		elif event.is_action_pressed(&"ui_right"):
+			panel.switch_group(1)
 		elif event.is_action_pressed(&"ui_accept"):
 			begin()
 		elif event.is_action_pressed(&"ui_cancel"):

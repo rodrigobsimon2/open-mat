@@ -66,6 +66,19 @@ const PEOPLE: Array = [
 	["athlete_6", 5.2, 3.3, -1, 0, "UA_TALK"],
 	["athlete_3", 4.2, 3.4, 1, 0, "UA_TALK"],
 ]
+## Row of PEOPLE -> what he goes through, [clip, seconds] (0 = once): nobody does one thing
+## for ever (operator 18/12/2026). Calibration.
+const ROUTINES: Dictionary = {
+	0: [
+		["MX_PUSH_UP", 14.0], ["MX_PUSH_UP_END", 0.0], ["MX_IDLE", 5.0], ["MX_ARM_STRETCH", 0.0],
+		["MX_NECK_STRETCH", 0.0], ["MX_PLANK_START", 0.0], ["MX_PLANK", 15.0], ["MX_PLANK_END", 0.0],
+		["MX_IDLE", 6.0], ["MX_PUSH_UP_START", 0.0],
+	],
+	1: [
+		["MX_ARM_STRETCH", 0.0], ["MX_NECK_STRETCH", 0.0], ["MX_IDLE", 5.0], ["MX_SITUP_START", 0.0],
+		["MX_SITUP", 16.0], ["MX_SITUP_END", 0.0], ["MX_IDLE", 4.0],
+	],
+}
 
 
 ## exercise -> the holder of its weight, and where it lies.
@@ -95,6 +108,8 @@ func _ready() -> void:
 	_lay_weights()
 	lamps([Vector2(-4, -2.5), Vector2(0, -2.5), Vector2(4, -2.5), Vector2(-4, 2), Vector2(0, 2), Vector2(4, 2)], 1.5, 1)
 	people(PEOPLE)
+	for who: int in ROUTINES:
+		StaffRoutine.give(self, staff.rigs[who], ROUTINES[who])
 
 
 func _lay_weights() -> void:

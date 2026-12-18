@@ -102,14 +102,14 @@ func _ready() -> void:
 	add_child(hud)
 	hud.show_done(grades.size())
 	_build_board()
+	PauseMenu.install(self, DOOR_PROMPT.trim_prefix("✕  "), finish)
 
 
 func _build_board() -> void:
-	## Operator 18/12/2026: "coloque a hud de mini quests nos gyms também", "eu não vi o do
-	## plank disponivel": every exercise still his to do, with the arrow to its place.
+	## Operator 18/12/2026: "coloque a hud de mini quests nos gyms também"; then, fourth
+	## batch: "não precisa falar onde todos os exercícios estão na hud de miniquests, só
+	## passar por cima deles já avisa". Only the way out, with its arrow.
 	board = ArenaQuests.install(self, _stroll)
-	for id: String in CareerTraining.EXERCISES:
-		board.add(LocalText.label(str(CareerTraining.EXERCISES[id][0])), func() -> Vector2: return GymRoom.station(id), func() -> bool: return not grades.has(id) and grades.size() < CareerTraining.SESSION_EXERCISES)
 	board.add(LocalText.label("LEAVE THE GYM"), func() -> Vector2: return GymRoom.DOOR)
 
 
@@ -207,10 +207,9 @@ func _clip() -> String:
 func _switch(clip: String, looped: bool, blend_sec: float) -> void:
 	## Another clip with the pelvis where it is: every clip starts over the rig's origin,
 	## so the rig moves by the difference while the poses blend.
-	var from: Vector3 = GymGrip.root_at(rig, rig.current_clip(), rig.current_position())
+	var shift: Vector3 = GymGrip.shift_to(rig, clip)
 	rig.play_clip(clip, looped, blend_sec)
-	var to: Vector3 = GymGrip.root_at(rig, clip, 0.0)
-	_slide_per_sec = Vector2(from.x - to.x, from.z - to.z) / blend_sec
+	_slide_per_sec = Vector2(shift.x, shift.z) / blend_sec
 	_slide_left = blend_sec
 
 
@@ -310,6 +309,9 @@ func phase_has_way_out() -> bool:
 func _back_on_his_feet() -> void:
 	_put_down()
 	_switch(VenueStroll.IDLE_CLIP, true, BLEND_SEC)
+	# Back to his place while he straightens: the snatch ends 27 cm ahead, on the strip the
+	# bar blocks, and he could not walk out of it (operator 18/12/2026).
+	_slide_per_sec = (GymRoom.station(current) - _stroll.ground_point()) / BLEND_SEC
 	rig.anim_player.speed_scale = 1.0
 	_stroll.hold = false
 	_stroll.camera_yaw = rig.global_rotation.y

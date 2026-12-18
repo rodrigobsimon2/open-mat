@@ -926,6 +926,35 @@ POST-FIGHT → HUB`.
     não conta.
   - **RS rola a conversa** (`CareerConversation.roll`), com o glifo RS só quando a
     conversa não cabe.
+- **Ajustes de 18/12/2026, quarto lote** (operador, jogando a 0.8.6). Onde este item
+  contradiz os anteriores, vale este. Conferido por teste e por captura offscreen do
+  painel; nada foi jogado com o controle.
+  - **Preso na barra** ("quando acabou tudo, fiquei preso na barra num quadrado
+    invisivel"). Reproduzido em teste: o arranco terminava 27 cm à frente do lugar, na
+    borda da faixa que a barra bloqueia, e dali todo passo caía de novo no bloqueio. Ao
+    levantar ele desliza de volta ao lugar do exercício (`GymSession._back_on_his_feet`),
+    e quem está dentro de uma pegada bloqueada pode dar o passo que o afasta do meio dela
+    (`VenueWalkway._leaves_footprint`, vale em toda arena).
+  - **Pausa na força** ("não consigo apertar pause menu para sair da sessão"): a
+    academia de força não tinha menu de pausa, porque ele só existia dentro de uma
+    `GrapplingArena`. `PauseMenu.install` monta um sem arena: RESUME e LEAVE THE GYM, sem
+    MOVES. Sair por ali guarda o que foi feito, como a porta.
+  - **Quadro da força**: só SAIR DA ACADEMIA ("não precisa falar onde todos os
+    exercícios estão", "só passar por cima deles já avisa").
+  - **Seis marcas** ("normalmente para em 6, se for isso, deixe 6 quadradinhos só"): uma
+    por repetição acertada. O erro escurece a barra e segue custando nota, sem marca
+    própria; as 10 tentativas continuam valendo sem aparecer.
+  - **Painel do treino técnico** ("a parte de guarda está na vertical, tem muita
+    informação visual", "menu e sub menu, tipo como é na learn to play").
+    `DojoChoicePanel` mostra a categoria entre ◀ ▶, um tracinho por categoria e só os
+    dois drills dela (▲ ▼); as notas treinadas aparecem numa linha, só do drill marcado.
+    O título ficava com uma letra por linha porque as notas dividiam a linha com ele.
+  - **Rotina de quem treina na força** ("tem um cara fazendo flexões eternamente", "tem
+    um que só fica alongando"). `StaffRoutine` troca o clipe de um rig do `VenueStaff`
+    por uma lista de passos em laço (`GymRoom.ROUTINES`): um faz flexão, levanta, alonga,
+    faz prancha e volta; o outro alonga, descansa e faz abdominal. O rig acompanha o
+    quadril na troca (`GymGrip.shift_to`, o mesmo da `GymSession`) e volta ao lugar a
+    cada volta. Durações são calibração minha.
 - **Convite não trava** (operador, 16/12/2026: "ser convidado para um evento do ufc
   bjj não trava você, mas aceitar o contrato com uma das duas sim"). Aceitar o convite
   de um card mantém as outras inscrições, menos a da mesma semana do card

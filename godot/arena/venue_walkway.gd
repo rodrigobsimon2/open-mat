@@ -223,6 +223,8 @@ func step(from: Vector2, wanted: Vector2) -> Vector2:
 	## pushed, else he stays. He slides along straight edges and round the slanted
 	## ones (the octagons) and corners (operator 13/12/2026: "muitos pontos de
 	## colisão invisíveis", "a navegação não está fluida").
+	if _leaves_footprint(from, wanted):
+		return wanted
 	if _open(from, wanted):
 		return wanted
 	for along: Vector2 in [Vector2(wanted.x, from.y), Vector2(from.x, wanted.y)]:
@@ -234,6 +236,18 @@ func step(from: Vector2, wanted: Vector2) -> Vector2:
 		if _open(from, aside):
 			return aside
 	return from
+
+
+func _leaves_footprint(from: Vector2, wanted: Vector2) -> bool:
+	## Standing inside a footprint (a clip ended there, or a prop was placed over him), the
+	## step away from its middle is his: every other one fell inside it again and he never
+	## left (operator 18/12/2026: "fiquei preso na barra num quadrado invisivel").
+	## Example: way._leaves_footprint(bar.get_center(), bar.get_center() + Vector2(0, 0.03)) -> true
+	for rect: Rect2 in blocked:
+		if rect.has_point(from):
+			var middle: Vector2 = rect.get_center()
+			return wanted.distance_squared_to(middle) > from.distance_squared_to(middle)
+	return false
 
 
 func _open(from: Vector2, to: Vector2) -> bool:

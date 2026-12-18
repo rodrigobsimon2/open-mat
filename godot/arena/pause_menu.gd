@@ -43,6 +43,18 @@ static func create(owner_arena: GrapplingArena) -> PauseMenu:
 	return menu
 
 
+static func install(parent: Node, label: String, action: Callable) -> PauseMenu:
+	## The pause of a place that is not an arena (the strength gym had none: operator
+	## 18/12/2026, "não consigo apertar pause menu para sair da sessão"): RESUME and the
+	## way out, no MOVES.
+	## Example: PauseMenu.install(gym, "LEAVE THE GYM", gym.finish)
+	var menu: PauseMenu = PauseMenu.new()
+	menu.name = "PauseMenu"
+	menu.set_leave(label, action)
+	parent.add_child(menu)
+	return menu
+
+
 static func ensure_pad_buttons() -> void:
 	## Install the DualSense confirm/back mapping and remove keyboard bindings.
 	for action: StringName in [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev", &"ui_select"]:
@@ -83,6 +95,8 @@ func _ready() -> void:
 		button.pressed.connect(choose.bind(index))
 		main_page.add_child(button)
 		buttons.append(button)
+	buttons[MOVES].visible = arena != null  # there are no moves to list outside a bout
+	buttons[LEAVE].text = LocalText.label(leave_label)
 	moves_page = _page(shade)
 	moves_page.add_child(_header("MOVES", MOVES_WIDTH))
 	var moves_box: PanelContainer = _moves_panel()
