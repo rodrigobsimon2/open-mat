@@ -118,6 +118,7 @@ func _ready() -> void:
 	fight_day.setup(self)
 	_build_footer()
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.ensure(get_tree())
+	soundtrack.set_muffled(false)  # back from a training room
 	soundtrack.dock_card(NOW_PLAYING_ORIGIN, NOW_PLAYING_WIDTH)  # header row, not over the prompts
 	soundtrack.play_context(SoundtrackPlayer.CONTEXT_MENU)
 	if show_summary_on_ready and session.last_summary != null:

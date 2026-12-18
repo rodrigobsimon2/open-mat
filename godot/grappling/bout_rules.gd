@@ -149,6 +149,14 @@ const VENUE_ADCC_MAT: String = "adcc_mat"
 const VENUE_ADCC_WORLDS: String = "adcc_worlds_stadium"
 ## The athlete's own academy (DojoRoom): training rolls of the career, no event.
 const VENUE_ACADEMY: String = "academy"
+## The mats of each hall where the bout's mat changes through an event (operator
+## 18/12/2026: "às vezes eu não sei nem em qual mat lutar", "tá sempre no mesmo"):
+## [how a mat is written, how many]. The Worlds picks its mat by the round.
+const VENUE_MATS: Dictionary = {
+	VENUE_IBJJF_MAT: ["MAT %02d", 10],
+	VENUE_ADCC_MAT: ["MAT %02d", 12],
+	VENUE_UFC_OPENS: ["OCTAGON %d", 6],
+}
 const ACADEMY_ROLL: String = "academy_roll"
 const ADCC_WORLDS: String = "adcc_worlds"
 const WORLDS_SUPERFIGHT: String = "adcc_worlds_superfight"
@@ -266,3 +274,14 @@ static func named(ruleset: String) -> BoutRules:
 	rules.mat_label = str(data.get("mat_label", ""))
 	rules.event_art = str(data.get("event_art", ""))
 	return rules
+
+
+static func mat_labels(hall: String) -> PackedStringArray:
+	## Every mat of a hall as its signs write it; none where the mat does not change.
+	## Example: mat_labels(VENUE_UFC_OPENS)[1] -> "OCTAGON 2"
+	var out: PackedStringArray = []
+	if not VENUE_MATS.has(hall):
+		return out
+	for number: int in range(1, int(VENUE_MATS[hall][1]) + 1):
+		out.append(str(VENUE_MATS[hall][0]) % number)
+	return out

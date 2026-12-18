@@ -464,3 +464,18 @@ func winner_of(round_index: int, slot: int) -> int:
 		return -1
 	var next: PackedInt32Array = rounds[round_index + 1]
 	return next[slot / 2] if slot / 2 < next.size() else -1
+
+
+func mat_label(round_index: int = -1) -> String:
+	## The mat of a round's bout (the current one by default), drawn by the event: never
+	## the same in two rounds in a row. Empty where the hall has one mat to offer.
+	## Example: cup.mat_label() -> "MAT 07"
+	var labels: PackedStringArray = BoutRules.mat_labels(BoutRules.named(ruleset).venue)
+	if labels.is_empty():
+		return ""
+	var draw: RandomNumberGenerator = RandomNumberGenerator.new()
+	draw.seed = hash(event_id)
+	var first: int = draw.randi_range(0, labels.size() - 1)
+	var stride: int = draw.randi_range(1, labels.size() - 1)
+	var index: int = rounds.size() - 1 if round_index < 0 else round_index
+	return labels[(first + index * stride) % labels.size()]

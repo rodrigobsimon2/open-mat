@@ -11,9 +11,9 @@ extends Node3D
 ## career screen and no music in between, in one walk with one camera, the one that follows
 ## him (same day: "tem que ser tudo fluido sem troca de cenas ou camera").
 ## Controls (DualSense only): LS walks, RS turns the camera, R1 (or L1) opens the bracket over
-## the arena, where ✕ starts the next bout ("deixe l1 como see bracket"); R1 NEXT BOUT stays
-## at the bottom all the way while there is a bout to go to (operator 15/12/2026: "se ela é
-## pra aparecer direto pode deixar ela embaixo em todo percurso"). The rest is where it is
+## the arena, where ✕ starts the next bout ("deixe l1 como see bracket"); R1 NEXT BOUT is the
+## first line of the board at the top right (ArenaQuests, operator 18/12/2026; from 15/12 it
+## was a fixed prompt at the bottom). The rest is where it is
 ## done, and its prompt only shows there (operator 13/12/2026: "os ícones devem aparecer
 ## quando eu estou perto da cadeira, perto do npc com a prancheta, em pé no tatame da área
 ## de aquecimento [...] pra não poluir muito visualmente"; no rings on the floor, no title
@@ -35,7 +35,6 @@ const SEAT_IDLE: String = "MX_CHAIR_IDLE"
 const SEAT_TRAVEL_M: float = 0.44
 const ARENA_SCENE: String = "res://arena/grappling_arena.tscn"
 const SIGN_PROMPT_FREE: String = "✕  ENTER THE ABSOLUTE · FREE"
-const NEXT_BOUT_PROMPT: String = "R1  NEXT BOUT"
 const LEAVE_PROMPT: String = "✕  LEAVE THE EVENT"
 const SIT_PROMPT: String = "△  SIT"
 const STRETCH_PROMPT: String = "□  STRETCH"
@@ -94,8 +93,8 @@ var interview: ArenaInterview
 var loading: bool = false
 var _places: Dictionary = {}
 var _notice_label: Label
-## R1 NEXT BOUT, at the bottom for as long as there is one.
-var _next_prompt: RichTextLabel
+## What there is to do and where (ArenaQuests): R1 NEXT BOUT is its first line.
+var board: ArenaQuests
 var _stroll: VenueStroll
 ## The bracket over the arena (L1), while it is open.
 var _bracket: CanvasLayer
@@ -158,6 +157,7 @@ func _ready() -> void:
 	_build_hud()
 	_begin_walk(from_bout)
 	_build_spots()
+	_build_board()
 	PodiumGear.install(self, rig, way, CareerGear.packed(session.profile, session.state), func() -> bool: return activity == "walk" and interview == null and not bracket_open())
 
 
@@ -166,6 +166,9 @@ func _build_venue() -> void:
 		arena = _fresh_arena()
 	arena.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(arena)
+	var menu: PauseMenu = arena.get_node_or_null("PauseMenu") as PauseMenu
+	if menu != null:  # the pause's way out is the door's, a forfeit with bouts ahead
+		menu.set_leave("LEAVE THE EVENT", leave, "FORFEIT? CONFIRM" if session.cup != null and not session.cup.finished() else "")
 	for layer: Node in arena.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).hide()
 	keep_venue_alive(arena)
@@ -223,12 +226,6 @@ func _build_hud() -> void:
 	_notice_label = BroadcastStyle.label("", 24, Color.WHITE, true)
 	_notice_label.position = Vector2(80.0, 930.0)
 	layer.add_child(_notice_label)
-	_next_prompt = PadGlyphs.rich(LocalText.prompt(NEXT_BOUT_PROMPT), 26, Color.WHITE, BroadcastStyle.font(true))
-	_next_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Between the prompt of the place he stands on (left) and the song's notice (right).
-	_next_prompt.position = Vector2(610.0, 980.0)
-	_next_prompt.size = Vector2(700.0, 60.0)
-	layer.add_child(_next_prompt)
 
 
 func _begin_walk(from_bout: bool) -> void:
@@ -283,9 +280,33 @@ func spot_at(point: Vector2) -> Spot:
 	return best
 
 
-func _show_next_bout() -> void:
-	## Hidden behind the bracket and during the interview, and when no bout is left.
-	_next_prompt.visible = can_continue() and not bracket_open() and interview == null
+func _build_board() -> void:
+	## The board at the top right (operator 18/12/2026: "às vezes não sei onde tenho que ir",
+	## "esses tooltips e textos fixos ficam horríveis"): the next bout and its mat first, then
+	## the places of the arena, each with an arrow and the metres when marked.
+	board = ArenaQuests.install(self, _stroll)
+	var mat: String = session.cup.mat_label() if session.cup != null else ""
+	board.add(LocalText.label("NEXT BOUT") + ("" if mat.is_empty() else "  ·  " + mat), Callable(), can_continue, "R1")
+	board.add(LocalText.label("TALK TO THE PRESS"), func() -> Vector2: return PushPressReporter.mark(way), interview_open)
+	board.add(LocalText.label("ENTER THE ABSOLUTE"), func() -> Vector2: return _nearest(WarmupArea.registrar_marks(way)), session.absolute_signup_open)
+	board.add(LocalText.label("STRETCH"), func() -> Vector2: return WarmupArea.mats_rect(way).get_center())
+	board.add(LocalText.label("SIT"), func() -> Vector2: return Vector2(_places["chair"].x, _places["chair"].z))
+	board.add(LocalText.label("LEAVE THE EVENT"), func() -> Vector2: return _nearest(way.exit_marks))
+
+
+func _nearest(places: Array[Vector2]) -> Vector2:
+	## The one of `places` nearest to where he stands (Vector2.INF: none).
+	var here: Vector2 = _stroll.ground_point()
+	var best: Vector2 = Vector2.INF
+	for place: Vector2 in places:
+		if not best.is_finite() or place.distance_to(here) < best.distance_to(here):
+			best = place
+	return best
+
+
+func _show_board() -> void:
+	## Hidden behind the bracket and during the interview.
+	board.visible = not bracket_open() and interview == null
 
 
 func _look_around() -> void:
@@ -431,7 +452,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_show_next_bout()
+	_show_board()
 	if not loading:
 		return
 	_loading_clock += delta
@@ -491,7 +512,8 @@ func see_bracket() -> void:
 	var rival: CareerTournament.Entrant = session.cup.next_opponent()
 	if rival != null:
 		var line: String = LocalText.message("NEXT OPPONENT · %s") % LocalText.message(session.cup.round_title())
-		_bracket_stack.add_child(CareerFifa.text("%s  ·  %s  ·  %s" % [line, rival.name, rival.gym], 22, CareerStyle.TEXT, true))
+		var where: String = "  ·  " + session.cup.mat_label() if not session.cup.mat_label().is_empty() else ""
+		_bracket_stack.add_child(CareerFifa.text("%s  ·  %s  ·  %s%s" % [line, rival.name, rival.gym, where], 22, CareerStyle.TEXT, true))
 	_bracket_stack.add_child(CareerFifa.pad_prompt(["✕ STEP ON THE MAT", "○ BACK"], 22))
 	_stroll.set_process_unhandled_input(false)
 	_stroll.hold = true

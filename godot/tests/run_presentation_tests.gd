@@ -253,6 +253,12 @@ func _test_title_presentation() -> void:
 	options.closed.emit()
 	_expect(title.options_panel == null and title.buttons[TitlePresentation.MENU_OPTIONS].has_focus(), "closing Options restores controller focus")
 	_expect(title.buttons[0].text == "CAREER MODE" and not "Events showcase" in TitlePresentation.MENU_ITEMS, "the menu opens on Career mode, the showcase is gone (operator 10/12/2026)")
+	# Operator 18/12/2026: "coloquei para traduzir e o main menu continuou em PT-BR".
+	for wanted: String in ["MODO CARREIRA", "CAREER MODE"]:
+		title.choose(TitlePresentation.MENU_OPTIONS)
+		title.options_panel.language.pressed.emit()
+		title.options_panel.closed.emit()
+		_expect(title.buttons.size() == TitlePresentation.MENU_ITEMS.size() and title.buttons[0].text == wanted and title.buttons[TitlePresentation.MENU_OPTIONS].has_focus(), "the menu is written again in the language chosen in Options (%s)" % title.buttons[0].text)
 	var pictures: Array = title.main_menu_layer.find_children("*", "TextureRect", true, false).filter(
 		func(rect: TextureRect) -> bool: return not rect.texture is GradientTexture2D
 	)
@@ -418,6 +424,20 @@ func _test_soundtrack() -> void:
 	player._animate_card(SoundtrackPlayer.CARD_HOLD_SECONDS + SoundtrackPlayer.CARD_SLIDE_SECONDS)
 	player._animate_card(0.01)
 	_expect(not player.card.visible, "NOW PLAYING card hides after hold")
+	# Operator 18/12/2026: the music muffled in the training rooms, and R3 is the fight's.
+	player.context = SoundtrackPlayer.CONTEXT_MENU
+	player.current = by_title["Qual É?"]
+	player.set_muffled(true)
+	var skip: InputEventAction = InputEventAction.new()
+	skip.action = SoundtrackPlayer.SKIP_ACTION
+	skip.pressed = true
+	player._unhandled_input(skip)
+	player.show_now_playing(player.current)
+	player._animate_card(0.1)
+	_expect(player.current == by_title["Qual É?"] and not player.card.visible, "muffled, R3 does not skip the track and no card shows")
+	_expect(player.player.bus == SoundtrackPlayer.MUFFLED_BUS and is_equal_approx(player._fade_target_db, SoundtrackPlayer.MUFFLED_DB), "the music goes low behind a low-pass filter")
+	player.set_muffled(false)
+	_expect(player.player.bus == &"Master" and is_equal_approx(player._fade_target_db, SoundtrackPlayer.VOLUME_DB), "and comes back whole in the menus")
 	_expect(InputMap.has_action(SoundtrackPlayer.SKIP_ACTION), "R3 skip action registered")
 	player.free()
 

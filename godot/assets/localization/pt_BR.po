@@ -5878,3 +5878,69 @@ msgstr "%s aparece de %s diante das câmeras."
 
 msgid "ON THE PODIUM: wear its sneakers or sunglasses for the photo and the brand's trust grows, once a month."
 msgstr "NO PÓDIO: use o tênis ou os óculos da marca na foto e a confiança dela sobe, uma vez por mês."
+
+msgid "Play this block"
+msgstr "Jogar este bloco"
+
+msgid "Simulate the rest"
+msgstr "Simular o resto"
+
+msgid "%s · PLAYED ×%.2f"
+msgstr "%s · JOGADO ×%.2f"
+
+msgid "✕  ROLL · 2 × 5 MIN"
+msgstr "✕  ROLAR · 2 × 5 MIN"
+
+msgid "ROLL %d OF %d"
+msgstr "ROLA %d DE %d"
+
+msgid "NEXT ROLL"
+msgstr "PRÓXIMO ROLA"
+
+msgid "FROM THE BOTTOM"
+msgstr "POR BAIXO"
+
+msgid "CHASE"
+msgstr "PERSEGUIR"
+
+msgid "ESCAPE"
+msgstr "FUGIR"
+
+msgid "RELEASE"
+msgstr "SOLTAR"
+
+msgid "LEAVE FIGHT"
+msgstr "SAIR DA LUTA"
+
+msgid "FORFEIT? CONFIRM"
+msgstr "DESISTIR? CONFIRME"
+
+msgid "LEAVE THE ACADEMY"
+msgstr "SAIR DA ACADEMIA"
+
+msgid "Run the camp"
+msgstr "Fazer o camp"
+
+msgid "TALK TO THE PRESS"
+msgstr "FALAR COM A IMPRENSA"
+
+msgid "ENTER THE ABSOLUTE"
+msgstr "ENTRAR NO ABSOLUTO"
+
+msgid "TO DO"
+msgstr "A FAZER"
+
+msgid "MARK"
+msgstr "MARCAR"
+
+msgid "HIDE"
+msgstr "RECOLHER"
+
+msgid "SHOW"
+msgstr "ABRIR"
+
+msgid "FIGHT ON %s"
+msgstr "LUTAR NO %s"
+
+msgid "STEP ON THE MAT"
+msgstr "PISAR NO TATAME"

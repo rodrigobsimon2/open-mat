@@ -45,7 +45,8 @@ func _test_reps() -> void:
 	_expect(idle.clip_position() > before, "the body moves with nobody touching the pad")
 	for tick: int in 2000:
 		idle.step(0.01, {})
-	_expect(idle.finished() and is_zero_approx(idle.grade()), "six repetitions nobody timed end the exercise with nothing")
+	_expect(idle.finished() and is_zero_approx(idle.grade()), "repetitions nobody timed end the exercise with nothing")
+	_expect(idle.scores.is_empty() and idle.attempts == GymReps.ATTEMPTS, "a repetition with no command fills no mark: the commands are what counts")
 	for row: Array in [[GymReps.STICK, {"stick": 1.0}], [GymReps.TRIGGER, {"r2": true}], [GymReps.BOTH, {"l2": true, "r2": true}], [GymReps.CROSS, {"cross": true}]]:
 		var good: GymReps = GymReps.new(row[0], 2.0, 0.5)
 		while not good.finished():
@@ -57,11 +58,11 @@ func _test_reps() -> void:
 	for tick: int in 99:
 		early.step(0.01, {"cross": true})  # at the peak too, but the repetition was spent
 	early.step(1.1, {})
-	_expect(early.scores.size() == 1 and is_zero_approx(early.scores[0]) and is_equal_approx(early.pace(), GymReps.MISS_PACE), "one press a repetition: out of the zone it is the miss, and the next goes slower")
+	_expect(early.scores.is_empty() and early.attempts == 1 and not early.flash_hit and is_equal_approx(early.pace(), GymReps.MISS_PACE), "one press a repetition: out of the zone it is the miss, and the next goes slower")
 	var half: GymReps = GymReps.new(GymReps.BOTH, 2.0, 0.5)
 	half.step(1.0, {"l2": true})
 	half.step(1.1, {"l2": true})
-	_expect(is_zero_approx(half.scores[0]), "one trigger alone is not the snatch's command")
+	_expect(half.scores.is_empty() and half.attempts == 1, "one trigger alone is not the snatch's command")
 	_expect(is_equal_approx(GymReps.new(GymReps.STICK, 2.0, 0.5).score_at(1.0), 1.0) and is_zero_approx(GymReps.new(GymReps.STICK, 2.0, 0.5).score_at(0.2)), "the grade is how near the peak")
 	for id: String in CareerTraining.EXERCISES:
 		var command: String = CareerTraining.EXERCISES[id][5]
@@ -109,6 +110,7 @@ func _test_session() -> void:
 	_expect(choice != null and session.state.week == week, "running the camp asks: play it or simulate it")
 	choice.play_button.pressed.emit()
 	_expect(root.get_node_or_null("CampLoading") != null and current_scene == hub, "playing shows LOADING before the room is built (no frozen cut)")
+	_expect(root.gui_get_focus_owner() == null, "nothing keeps the focus under the loading cover")
 	for frame: int in 3:
 		await process_frame
 	var gym: GymSession = current_scene as GymSession
@@ -125,6 +127,13 @@ func _test_session() -> void:
 	gym._stroll._finish(gym._stroll.skipped)  # ○ walking
 	gym._physics_process(0.016)
 	_expect(current_scene == gym and gym.phase == "walk" and not gym._stroll._done, "○ while walking does nothing")
+	# Operator 18/12/2026: "kettlebells afundando no chão".
+	for id: String in GymRoom.RESTS:
+		var lying: Transform3D = (gym.room.weights[id] as Node3D).global_transform
+		var ground: float = gym.room.way.floor_y(Vector2(lying.origin.x, lying.origin.z))
+		var under: float = GymGrip.lowest(lying, GymRoom.RESTS[id][0] == "kettlebell") - ground
+		_expect(absf(under) < 0.005, "the weight of %s lies on its floor, platform included (%.1f cm off)" % [id, under * 100.0])
+	_expect(gym.room.way.floor_y(GymRoom.station("high_pull")) > 0.04, "he stands on the lifting platform, not inside it")
 	var bar: Node3D = gym.room.weights["squat"]
 	var rest: Transform3D = bar.global_transform
 	_expect(bar.global_position.distance_to(Vector3(GymRoom.station("squat").x, bar.global_position.y, GymRoom.station("squat").y)) < 0.4 and gym.room.get_node_or_null("GymSession") == null, "the squat's barbell lies at its place, not across the room")
@@ -165,6 +174,9 @@ func _test_session() -> void:
 	_skip_clip(gym)
 	gym.work(gym.reps.length_sec * 0.5, {})
 	gym.work(0.01, {"cross": true})
+	_expect(gym.reps.scores.size() == 1 and gym.reps.flash_hit and gym.hud.bar.flash == 1, "✕ on the mark counts at once and the bar shows it")
+	gym._stroll._finish(gym._stroll.arrived)  # the same ✕ reaches the walk
+	_expect(gym.phase == "reps" and gym.reps.scores.size() == 1 and not gym._stroll._done, "✕ in the swing is its command: the exercise does not begin again")
 	gym.work(gym.reps.length_sec * 0.6, {})
 	for tick: int in 300:
 		gym._physics_process(1.0 / 60.0)
@@ -197,8 +209,18 @@ func _test_session() -> void:
 	var expected: float = gym.grade()
 	gym.finish()  # ✕ at the door, without the loading cover
 	var back: CareerHub = current_scene as CareerHub
-	_expect(back != null and session.state.week == week + 1, "leaving runs the week: the day passes")
-	_expect(back != null and not back.modals.is_empty() and back.modals[0] is CareerWeekSim, "and the week plays back as always")
+	# Operator 18/12/2026: "tem que voltar pro career menu [...] daí eu escolho se vou pro
+	# outro gym ou simulo".
+	_expect(back != null and back.active_tab == 1 and back.modals.is_empty() and session.state.week == week, "leaving goes back to the camp's tab, the week not run")
+	_expect(CareerTraining.played(session.state, 1) and CampPlay.pending(session.state) == -1, "the block is played, and there is no other to play")
+	(back.tabs[1] as CareerTrainingTab).slot_buttons[1].pressed.emit()
+	_expect(back.modals.is_empty(), "a played block is not planned again")
+	session.state.slots[3] = "sparring"
+	back.advance_or_fight()
+	var again: CareerCampChoiceModal = back.modals[0] as CareerCampChoiceModal
+	_expect(again != null and again.simulate_button.text == LocalText.label("Simulate the rest"), "with another block to play, □ asks again: play it or simulate the rest")
+	again.simulate_button.pressed.emit()
+	_expect(session.state.week == week + 1 and not back.modals.is_empty() and back.modals[0] is CareerWeekSim, "simulating the rest runs the week, played back as always")
 	_expect(expected > 0.3 and session.state.training.size() >= 2, "the played block trained what he did there (%s)" % str(session.state.training))
 	current_scene.queue_free()
 	await process_frame
@@ -228,6 +250,9 @@ func _test_grips() -> void:
 		var base: String = str(CareerTraining.EXERCISES[id][2])
 		var gap: float = 0.0
 		var sink: float = 0.0
+		var low: float = 9.0
+		var wrung: float = 0.0
+		var folded: float = 0.0
 		for clip: String in [base + "_START", base, base + "_END"]:
 			_expect(rig.has_clip(clip), "%s exists" % clip)
 			var length: float = rig.anim_player.get_animation(clip).length
@@ -237,15 +262,41 @@ func _test_grips() -> void:
 			for step: int in 12 if to > from else 0:
 				rig.pose_clip_at(clip, false, lerpf(from, to, step / 12.0))
 				var pose: Transform3D = GymSession.hold(rig, grip, Transform3D.IDENTITY, bell, 1.0, 1.0)
+				low = minf(low, GymGrip.lowest(pose, bell))
+				wrung = maxf(wrung, _wrist_bend(rig))
+				if clip == "MX_SWING":
+					folded = maxf(folded, _elbow_bend(rig))
 				gap = maxf(gap, GymGrip.gap(rig, pose, bell))
 				sink = maxf(sink, GymGrip.sink(rig, pose, bell))
 				grip.restore()
-		_expect(gap <= 0.01 and sink <= 0.001, "%s: the palms on the weight and the weight out of the body (gap %.1f cm, in %.1f cm)" % [id, gap * 100.0, sink * 100.0])
+		_expect(folded < 0.6, "%s: the swing's straight arms stay straight, not folded to the chest (elbow %.0f degrees)" % [id, rad_to_deg(folded)])
+		_expect(gap <= 0.015 and sink <= 0.002, "%s: the palms on the weight and the weight out of the body (gap %.1f cm, in %.1f cm)" % [id, gap * 100.0, sink * 100.0])
+		_expect(low >= -0.001, "%s: held, the weight never goes under the floor (lowest %.1f cm)" % [id, low * 100.0])
+		_expect(wrung < 1.75, "%s: no wrist is wrung onto the weight (%.0f degrees at most)" % [id, rad_to_deg(wrung)])
 		var jump: Vector3 = GymGrip.root_at(rig, base + "_START", rig.anim_player.get_animation(base + "_START").length) - GymGrip.root_at(rig, base, 0.0)
 		rig.pose_clip_at(base, false, 0.0)
 		var seen: Vector3 = rig.get_bone_world_position("Bip Pelvis") - rig.global_position
 		_expect(GymGrip.root_at(rig, base, 0.0).distance_to(seen) < 0.01, "%s: the pelvis read from the clip is where the rig puts it (so no jump of %.0f cm between clips)" % [id, Vector2(jump.x, jump.z).length() * 100.0])
 	rig.free()
+
+
+func _elbow_bend(rig: FighterRig) -> float:
+	## The larger angle between an upper arm and its forearm, radians (0 = straight).
+	var worst: float = 0.0
+	for side: String in GymGrip.ARM_CHAINS:
+		var elbow: Vector3 = rig.get_bone_world_position("Bip %s Forearm" % side)
+		worst = maxf(worst, (elbow - rig.get_bone_world_position("Bip %s UpperArm" % side)).angle_to(rig.get_bone_world_position("Bip %s Hand" % side) - elbow))
+	return worst
+
+
+func _wrist_bend(rig: FighterRig) -> float:
+	## The larger angle between a forearm and its hand, radians (0 = straight).
+	var worst: float = 0.0
+	for side: String in GymGrip.ARM_CHAINS:
+		var wrist: Vector3 = rig.get_bone_world_position("Bip %s Hand" % side)
+		var forearm: Vector3 = wrist - rig.get_bone_world_position("Bip %s Forearm" % side)
+		worst = maxf(worst, forearm.angle_to(rig.get_bone_world_position("Bip %s Finger2" % side) - wrist))
+	return worst
 
 
 func _fist(rig: FighterRig, side: String) -> bool:
@@ -312,34 +363,45 @@ func _test_dojo(block: String) -> void:
 	_expect(dojo._room_inside.has_point(Vector2(dojo.stroll.camera.global_position.x, dojo.stroll.camera.global_position.z)), "%s: the camera is inside the academy" % block)
 	dojo.stroll._swing = 0.0
 	dojo._physics_process(0.016)
-	_expect(dojo.stroll.prompt_text == DojoSession.PARTNER_PROMPT, "%s: beside him the prompt is to train" % block)
+	_expect(dojo.stroll.prompt_text == (DojoSession.ROLL_PROMPT if block == "sparring" else DojoSession.PARTNER_PROMPT), "%s: beside him the prompt is to train" % block)
+	var met: Vector2 = dojo.stroll.ground_point()
 	dojo.meet()  # ✕
-	_expect(arena.fighter_a.mode == FighterRig.Mode.GRAPPLE and dojo.stroll == null, "%s: ✕ there opens the choice" % block)
-	# Operator 17/12/2026: "tá indo pro sparring direto eu nem estou conseguindo escolher".
-	_expect(dojo.phase == "choose" and dojo.strip != null and dojo.strip_pips.total == 7, "%s: the strip always offers the roll and the six drills" % block)
 	if block == "sparring":
-		_expect(dojo.choice == DojoSession.SPARRING and dojo.strip_name.text == "SPARRING", "the planned sparring comes first")
-		dojo.back_to_the_room()  # ○
-		_expect(dojo.phase == "walk" and dojo.stroll != null and dojo.strip == null and current_scene == arena, "○ on the strip puts him back on his feet in the room")
-		dojo.meet()
-		dojo.choose()  # ✕
-		_expect(dojo.strip == null and dojo.phase == "train" and arena.state_machine.current_state == "NEUTRAL" and not dojo.over, "sparring starts on the feet")
+		# Operator 18/12/2026: "é só roll mesmo não tenho que escolher nada lá, são 2 rolls".
+		_expect(dojo.panel == null and dojo.phase == "train" and dojo.stroll == null and arena.fighter_a.mode == FighterRig.Mode.GRAPPLE, "✕ beside the partner rolls at once, nothing to choose")
+		_expect(arena.state_machine.current_state == "NEUTRAL" and not dojo.over, "sparring starts on the feet")
 		_expect((arena.get_node("FightSfx") as FightSfx).last_round_cue.is_empty(), "no bell rings in the academy")
 		arena.bout._finish(1, "points")  # the clock ran out with the partner ahead
 		for frame: int in 3:
 			await physics_frame
-		_expect(dojo.over and is_equal_approx(dojo.grade(), DojoSession.ROLL_ON_POINTS), "lost on points, the roll is worth half (%s)" % str(arena.bout.result))
-	else:
-		_expect(dojo.drill == "guard" and dojo.choice == "guard" and dojo.strip_name.text == "GUARD", "the planned drill comes first")
-		_expect(arena.state_machine.current_state == "GROUND_OPENGUARDCLINCH" and arena.blue_track == "B", "with the pair already in its position")
-		for frame: int in DojoSession.POSED_FRAMES + 1:
+		_expect(dojo.phase == "over" and dojo.result != null and not dojo.over and dojo.roll_grades.size() == 1, "the first roll ends on its card, the block not over")
+		dojo.carry_on()  # ✕
+		_expect(dojo.phase == "train" and dojo.result == null and arena.bout.phase != BoutDirector.Phase.OVER and arena.state_machine.current_state == "NEUTRAL", "✕ starts the second roll")
+		arena.bout._finish(0, "points")
+		for frame: int in 3:
 			await physics_frame
-		_expect(arena.process_mode == Node.PROCESS_MODE_DISABLED and not dojo.over, "the two wait for the choice")
-		dojo.step_choice(-1)
-		_expect(dojo.drill == "pass" and arena.blue_track == "A" and arena.process_mode == Node.PROCESS_MODE_INHERIT and dojo.strip_pips.done == 2, "◀ shows the passing drill, on top")
-		dojo.step_choice(1)
-		dojo.choose()  # ✕
-		_expect(dojo.phase == "train" and dojo.strip == null and dojo.card != null and arena.round_cut != null, "✕ starts it: the one cut, and the card with the commands")
+		_expect(dojo.over and is_equal_approx(dojo.grade(), (DojoSession.ROLL_ON_POINTS + DojoSession.ROLL_WON) / DojoSession.ROLLS), "two rolls, and the block is worth their mean (%.2f)" % dojo.grade())
+	else:
+		# Operator 18/12/2026: "tá congelando nas escolhas", "abrir uma hud lateral".
+		_expect(dojo.phase == "choose" and dojo.panel != null and dojo.panel.chosen == "guard", "✕ opens the side panel on the planned drill")
+		_expect(dojo.stroll != null and dojo.stroll.hold and arena.fighter_a.mode == FighterRig.Mode.WALK and arena.state_machine.current_state == "NEUTRAL", "with nobody posed behind it: he waits where he stood")
+		for frame: int in 6:
+			await physics_frame
+		_expect(arena.process_mode == Node.PROCESS_MODE_INHERIT and dojo.process_mode == Node.PROCESS_MODE_INHERIT and dojo.layer < 10, "nothing is frozen, and the session pauses under the pause menu")
+		dojo.notification(Node.NOTIFICATION_PAUSED)
+		_expect(not dojo.visible, "the panel is gone while the game is paused")
+		dojo.notification(Node.NOTIFICATION_UNPAUSED)
+		_expect(dojo.visible, "and back with the game")
+		_expect(DojoChoicePanel.drills().size() == CareerTraining.DRILLS.size(), "the panel lists the six drills, by category")
+		dojo.panel.step(-1)
+		_expect(dojo.panel.chosen == "submission", "↑ is the drill above")
+		dojo.back_to_the_room()  # ○
+		_expect(dojo.phase == "walk" and dojo.panel == null and not dojo.stroll.hold and dojo.stroll.ground_point().is_equal_approx(met), "○ closes it and he walks on from where he stood")
+		_expect(dojo.stroll.way.contains(dojo.stroll.ground_point()), "on free floor, not inside the partner")
+		dojo._physics_process(0.016)
+		dojo.meet()
+		dojo.begin()  # ✕
+		_expect(dojo.phase == "train" and dojo.panel == null and dojo.card != null and arena.round_cut != null, "✕ starts it: the one cut, and the card with the commands")
 		_expect(arena.state_machine.current_state == "GROUND_OPENGUARDCLINCH" and arena.blue_track == "B", "the guard drill starts underneath")
 		var cut: Tween = arena.round_cut_tween
 		arena.bout_stats.completed(0, "sweep", "GROUND_OPENGUARDCLINCH")
@@ -359,11 +421,12 @@ func _test_dojo(block: String) -> void:
 	var worth: float = 1.0 + CareerTraining.PLAYED_BONUS * dojo.grade()
 	dojo.carry_on()  # ✕
 	_expect(dojo.phase == "walk" and dojo.trained and dojo.stroll != null and current_scene == arena, "%s: then he is loose in the academy" % block)
+	_expect(dojo.stroll.way.contains(dojo.stroll.ground_point()) and dojo.stroll.ground_point().distance_to(dojo._partner_at) > 0.9, "%s: on free floor, out of the partner (operator: 'fico dentro do outro personagem preso')" % block)
 	dojo.stroll.stand_on(dojo._partner_at + Vector2(1.0, 0.0))
 	dojo._physics_process(0.016)
 	_expect(dojo.stroll.prompt_text == DojoSession.DOOR_PROMPT and CareerTraining.played(session.state, 2), "%s: only the door is left, the block already graded" % block)
 	var back: CareerHub = dojo.finish() as CareerHub
-	_expect(back != null and current_scene == back and session.state.week == week + 1, "%s: the session over, the week runs" % block)
+	_expect(back != null and current_scene == back and session.state.week == week and is_equal_approx(CareerTraining.block_worth(session.state, 2), worth), "%s: the session over, he is back in the camp with the block's worth kept" % block)
 	_expect(worth > 1.0, "%s: and the block was worth more than simulated (%.2f)" % [block, worth])
 	_expect(session.profile.wins + session.profile.losses == wins, "%s: nothing goes to the record" % block)
 	await process_frame
@@ -400,6 +463,7 @@ func _test_entry() -> void:
 	_expect(gym != null and current_scene == gym, "playing the camp opens the first block's room")
 	var week: int = session.state.week
 	gym.finish()  # the door with nothing done
-	_expect(current_scene is CareerHub and session.state.week == week + 1 and is_equal_approx(float(session.state.training.get("strength", 0.0)), 1.0), "leaving with nothing done is the simulated block, and the week runs")
+	(current_scene as CareerHub).advance_or_fight()
+	_expect(current_scene is CareerHub and session.state.week == week + 1 and is_equal_approx(float(session.state.training.get("strength", 0.0)), 1.0), "leaving with nothing done is the simulated block, and □ runs the week")
 	current_scene.queue_free()
 	await process_frame

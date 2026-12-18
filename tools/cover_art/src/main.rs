@@ -16,7 +16,7 @@ const JPEG_QUALITY: u8 = 95;
 const SIZE: (u32, u32) = (2720, 1530);
 /// The logo and a margin of wall. 17 px of the picture are 12 of the 1920 x 1080
 /// screen, so it lands on whole pixels (TitlePresentation.COVER_LOGO_RECT).
-const LOGO: Rect = Rect { x: 85, y: 136, width: 1071, height: 612 };
+const LOGO: Rect = Rect { x: 51, y: 255, width: 1088, height: 510 };
 /// Plain wall right below, which covers the logo.
 const PLAIN_Y: u32 = LOGO.y + LOGO.height;
 /// Width of the blend from the picture to the cover-up, all of it in the margin.

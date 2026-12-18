@@ -19,7 +19,7 @@ const COVER_SCREEN_PATH: String = PRESENTATION_DIR + "open-mat-26-presentation-s
 ## The logo's own piece of the cover and its place on the 1920 x 1080 screen. Over the
 ## wall it gives the whole picture back (tools/cover_art, from inputs/cover/).
 const COVER_LOGO_PATH: String = PRESENTATION_DIR + "open-mat-cover-logo.png"
-const COVER_LOGO_RECT: Rect2 = Rect2(60.0, 96.0, 756.0, 432.0)
+const COVER_LOGO_RECT: Rect2 = Rect2(36.0, 180.0, 768.0, 360.0)
 const UFC_BJJ_LOGO_PATH: String = PRESENTATION_DIR + "ufc-bjj-logo.png"
 const ADCC_LOGO_PATH: String = PRESENTATION_DIR + "adcc-logo.png"
 const IBJJF_LOGO_PATH: String = PRESENTATION_DIR + "ibjjf-logo.svg"
@@ -446,7 +446,13 @@ func _close_options() -> void:
 	for node: Node in find_children("*", "RichTextLabel", true, false):
 		if node.has_meta(&"pad_source"):
 			PadGlyphs.set_text(node as RichTextLabel, str(node.get_meta(&"pad_source")))
-	main_menu_layer.show()
+	# The menu is written again in the language OPTIONS may have changed (operator
+	# 18/12/2026: "coloquei para traduzir e o main menu continuou em PT-BR").
+	var order: int = main_menu_layer.get_index()
+	main_menu_layer.free()
+	buttons.clear()
+	_build_main_menu_layer()
+	cover_screen.move_child(main_menu_layer, order)
 	buttons[MENU_OPTIONS].grab_focus()
 
 

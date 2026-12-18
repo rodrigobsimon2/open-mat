@@ -18,6 +18,8 @@ const FOCUS_ROWS: int = 3
 
 var slot_buttons: Array[Button] = []
 var run_button: Button
+var projection: Label
+const RUN_MIN_PX: float = 260.0
 var followers_tile: Button
 var traits_tile: Button
 var drill_tile: Button
@@ -133,7 +135,10 @@ func _slot(tile: Control, index: int, rect: Rect2) -> Button:
 		name += " · " + choice
 	CareerFifa.place(button, CareerFifa.title(name, 30 if choice.is_empty() else 22, UiTokens.INK), Vector2(100.0, 12.0), Vector2(rect.size.x - 120.0, 34.0))
 	var meta: String = LocalText.message(CareerState.SLOT_TITLES[index])
-	if not entry.is_empty():
+	if CareerTraining.played(state, index):
+		# Back from its room: the block is done, and worth this much when the week runs.
+		meta = LocalText.message("%s · PLAYED ×%.2f") % [meta, CareerTraining.block_worth(state, index)]
+	elif not entry.is_empty():
 		meta = "%s · %s" % [meta, delta_text(CareerCondition.block_delta(state, index, entry), true)]
 	else:
 		meta = LocalText.message("%s · ✕ CHOOSE ACTIVITY") % meta
@@ -174,39 +179,44 @@ static func week_total(state: CareerState) -> CareerWeek.Delta:
 
 func open_block(index: int) -> void:
 	var state: CareerState = hub.session.state
-	if CareerWeek.camp_done(state):
-		return
+	if CareerWeek.camp_done(state) or CareerTraining.played(state, index):
+		return  # a block already played is done
 	_focused_slot = index
 	hub.open_modal(CareerActivityModal.create(hub, index))
 
 
 func _projection(tile: Control, rect: Rect2) -> void:
+	## The week's gains on the left and the call to action on the right, each measured
+	## against the other (operator 18/12/2026: the button "tá vazando para drill focus",
+	## "eles devem bater de frente com o projected week gains, diminua a fonte desses").
 	var line: ColorRect = ColorRect.new()
 	line.color = Color(UiTokens.INK, 0.18)
 	CareerFifa.place(tile, line, Vector2(24.0, rect.size.y - 96.0), Vector2(rect.size.x - 48.0, 1.0))
-	var total: CareerWeek.Delta = week_total(hub.session.state)
-	var text: String = LocalText.message("PROJECTED: %s") % delta_text(total, true)
-	var projection: Label = CareerFifa.title(text, 22, UiTokens.INK, 700)
-	projection.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	CareerFifa.place(tile, projection, Vector2(24.0, rect.size.y - 74.0), Vector2(rect.size.x - 560.0, 0.0))
 	# Dark call to action at rest, solid cyan only under the D-pad; □ is its shortcut.
-	var action: String = hub.session.advance_action()
-	var caption: String = {"FIGHT DAY": "Go to the arena", "RUN CAMP": "Run camp, then go to the arena"}.get(action, "Run camp and advance week")
-	run_button = CareerFifa.option("□  " + LocalText.message(caption), UiTokens.INK, 390.0)
+	var caption: String = "Go to the arena" if hub.session.advance_action() == "FIGHT DAY" else "Run the camp"
+	run_button = CareerFifa.option("□  " + LocalText.message(caption), UiTokens.INK, RUN_MIN_PX)
 	run_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var width: float = run_width(run_button)
-	CareerFifa.place(tile, run_button, Vector2(rect.size.x - width - 24.0, rect.size.y - 86.0), Vector2(width, 58.0))
+	tile.add_child(run_button)  # in the tree first: its drawn □ counts in the width only there
+	var width: float = minf(run_width(run_button), rect.size.x * 0.5)
+	run_button.position = Vector2(rect.size.x - width - 24.0, rect.size.y - 86.0)
+	run_button.size = Vector2(width, 58.0)
 	run_button.pressed.connect(hub.advance_or_fight)
+	var total: CareerWeek.Delta = week_total(hub.session.state)
+	projection = CareerFifa.title(LocalText.message("PROJECTED: %s") % delta_text(total, true), 16, UiTokens.INK_2, 700)
+	projection.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	projection.clip_text = true
+	projection.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	CareerFifa.place(tile, projection, Vector2(24.0, rect.size.y - 86.0), Vector2(rect.size.x - width - 64.0, 58.0))
 
 
 static func run_width(button: Button) -> float:
 	## Wide enough for the whole caption in any language (operator 07/12/2026:
-	## "FAZER O CAMP E AVANÇAR A SEMANA" was cut), never narrower than 390 px.
-	## Example: run_width(run_button) -> 486.0 for the Portuguese caption
+	## "FAZER O CAMP E AVANÇAR A SEMANA" was cut), never narrower than RUN_MIN_PX.
+	## Example: run_width(run_button) -> 300.0 for "□  FAZER O CAMP"
 	var font: Font = button.get_theme_font("font")
 	var size: int = button.get_theme_font_size("font_size")
 	var text_width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	return maxf(390.0, ceilf(text_width) + 56.0)
+	return maxf(button.get_combined_minimum_size().x, maxf(RUN_MIN_PX, ceilf(text_width) + 56.0))
 
 
 func _followers(rect: Rect2) -> Button:

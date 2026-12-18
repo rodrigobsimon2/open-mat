@@ -20,36 +20,53 @@ static func pending(state: CareerState) -> int:
 	return -1
 
 
-static func next(session: CareerSession, from: Node) -> Node:
-	## Leaves `from` (the hub, or the room of the session just ended) for the room of the
-	## next block; with none left, for the hub with the week running.
+static func next(session: CareerSession, from: CareerHub) -> Node:
+	## Leaves the hub for the room of the first block still to play; with none, the week
+	## runs.
 	var slot: int = pending(session.state)
+	if slot < 0:
+		from.switch_tab(1)
+		from.run_week()
+		return from
+	dip(from.get_tree())
+	var gym: bool = str(session.state.slots[slot]).begins_with("weights")
+	return GymSession.start(session, slot, from) if gym else DojoSession.start(session, slot, from)
+
+
+static func back(session: CareerSession, from: Node) -> CareerHub:
+	## Leaves a room for the camp's tab, the block played and the week not run (operator
+	## 18/12/2026: "quando eu saio do gym de força ele vai direto para o outro gym, tem que
+	## voltar pro career menu [...] daí eu escolho se vou pro outro gym ou simulo"). □
+	## there asks again for the next block, or runs the week.
 	var tree: SceneTree = from.get_tree()
 	dip(tree)
-	if slot >= 0:
-		var gym: bool = str(session.state.slots[slot]).begins_with("weights")
-		return GymSession.start(session, slot, from) if gym else DojoSession.start(session, slot, from)
-	var hub: CareerHub = from as CareerHub
-	if hub == null:
-		hub = CareerHub.create(session)
-		tree.root.add_child(hub)
-		tree.current_scene = hub
-		from.queue_free()
+	var hub: CareerHub = CareerHub.create(session)
+	tree.root.add_child(hub)
+	tree.current_scene = hub
+	from.queue_free()
 	hub.switch_tab(1)
-	hub.run_week()
 	return hub
 
 
 static func go(session: CareerSession, from: Node) -> void:
-	## next() behind a black cover that says LOADING: the room is built with the cover
-	## already on screen, so nothing looks frozen or cut (operator 17/12/2026: "vai direto
-	## para o gym sem carregar nada", "abruptamente mudamos").
+	## next() from the hub, back() from a room, behind a black cover that says LOADING:
+	## what comes is built with the cover already on screen, so nothing looks frozen or cut
+	## (operator 17/12/2026: "vai direto para o gym sem carregar nada", "abruptamente
+	## mudamos"). Nothing keeps the focus under the cover (operator 18/12/2026: "uma tela
+	## de loading com o onhover ainda ligado").
 	var tree: SceneTree = from.get_tree()
+	var hub: CareerHub = from as CareerHub
+	if hub != null:
+		hub.content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	tree.root.gui_release_focus()
 	var cover: CanvasLayer = _cover(tree)
 	await tree.process_frame
 	await tree.process_frame
 	if is_instance_valid(from):
-		next(session, from)
+		if hub != null:
+			next(session, hub)
+		else:
+			back(session, from)
 	cover.queue_free()
 
 

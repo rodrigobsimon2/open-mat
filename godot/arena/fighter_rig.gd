@@ -47,6 +47,8 @@ var helper_bones: PackedInt32Array = PackedInt32Array()  # never keyed by any cl
 ## GRAPPLE: the arena poses, grounds and simulates him on the mat.
 ## WALK: VenueStroll walks him through the venue; the arena leaves him alone.
 enum Mode { GRAPPLE, WALK }
+## The HumanLooks person the rig was set up as; empty for the staff, dressed from outside.
+var person: String = ""
 var mode: Mode = Mode.GRAPPLE
 
 signal clip_finished(clip_name: String)
@@ -60,6 +62,7 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 	## `character`, that person of HumanLooks (base human, operator 09/12/2026)
 	## replaces the roster mesh on the same animated skeleton; the tint colours
 	## rash guard and trunks.
+	person = character
 	if _packed == null:
 		_packed = load(FIGHTER_GLB_PATH) as PackedScene
 	var packed: PackedScene = _packed

@@ -247,6 +247,7 @@ static func _text(
 	label.outline_size = 0
 	label.modulate = color
 	label.double_sided = false
+	label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS  # written to depth (AdccHallProps.venue_label)
 	label.pixel_size = height_m / 70.0  # Barlow caps are ~70 px tall at size 96
 	var width_m: float = (
 		label.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 96).x * label.pixel_size

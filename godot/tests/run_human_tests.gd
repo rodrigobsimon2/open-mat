@@ -285,6 +285,9 @@ func _test_worn_strands(rig: FighterRig) -> void:
 	HumanAssembler.dress(rig, look)
 	var grown: Array = rig.skeleton.get_children().filter(func(n: Node) -> bool: return n.is_in_group(HumanAssembler.STRANDS_GROUP))
 	_expect(grown.size() == 2 and grown.all(func(n: BoneAttachment3D) -> bool: return n.bone_name == HumanStrands.BONE), "hair and beard ride on the head bone (%d)" % grown.size())
+	var hair_casts: bool = (grown[0].get_child(0) as MeshInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_expect(hair_casts == (not rig.person.is_empty()), "only a fighter's hair is drawn in the shadow passes")
+	_expect((rig.skeleton.get_node("HumanTeeth") as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "teeth, eyes and lashes cast no shadow")
 	var skin: StandardMaterial3D = HumanMaterials.skin(look)
 	_expect(skin.detail_enabled and skin.detail_mask == HumanStrands.coat_of(look.strands()), "the skin is darkened under both")
 	HumanAssembler.reshape(rig, 1.0, 1.0)

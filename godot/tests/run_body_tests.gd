@@ -496,6 +496,14 @@ func _test_render_budget() -> void:
 		RenderBudget.frame_cost_ms(root) >= RenderBudget.SCRIPT_ALLOWANCE_MS,
 		"frame cost counts the script allowance"
 	)
+	# Operator 18/12/2026 (Mac M4): the frames were late and the resolution stayed.
+	budget.budget_ms = 1000.0 / 60.0
+	_expect(RenderBudget.late(22.0, 16.7) and not RenderBudget.late(16.9, 16.7), "a window of late frames is told from one on time")
+	_expect(is_equal_approx(budget.review(1.0, 24.0), 0.9), "late frames lower the resolution, whatever the GPU clock says")
+	_expect(is_equal_approx(budget.review(0.9, 16.7), 0.9), "and it does not rise on the next window")
+	for _window: int in range(RenderBudget.CALM_WINDOWS):
+		budget.review(0.9, 16.7)
+	_expect(is_equal_approx(budget.review(0.9, 16.7), 0.95), "only after a calm spell")
 	holder.free()
 
 

@@ -91,6 +91,7 @@ static func _text(text: String, height_m: float) -> Label3D:
 	label.modulate = Color.WHITE
 	label.double_sided = false
 	label.shaded = false
+	label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS  # written to depth (AdccHallProps.venue_label)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	var width_px: float = label.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x

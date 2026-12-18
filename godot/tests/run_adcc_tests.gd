@@ -333,9 +333,10 @@ func _test_spectators(venue: AdccArenaVenue) -> void:
 				"textured seated crowd"
 			)
 		var capacity: int = sector.get_node("SeatPans").multimesh.instance_count
-		_expect(fans >= capacity * 0.93 and fans <= capacity, "full seating sector")
+		_expect(fans >= capacity * 0.2 and fans <= capacity * 0.6, "the sector is partly taken: an Open is not a full house (operator 18/12/2026)")
 		total += fans
-	_expect(total > 2900, "both tiers and courtside seating filled")
+	_expect(total > 700 and total < 1700, "both tiers and courtside seating about a third taken (%d)" % total)
+	_check_prints(venue)
 	_expect(
 		venue.find_child("LEDDiffusers", true, false).multimesh.instance_count == 90,
 		"six LED modules per ceiling fixture"
@@ -539,3 +540,20 @@ func _check_worlds_dressing(hall: Node) -> void:
 		wall.mesh.material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED,
 		"LED wall keeps its own colour under the red wash"
 	)
+
+
+func _check_prints(venue: Node3D) -> void:
+	## Operator 18/12/2026: "tem textos no ar", "passando por cima de logos do evento".
+	var labels: Array[Node] = venue.find_children("*", "Label3D", true, false)
+	_expect(not labels.is_empty(), "the hall has prints")
+	for node: Node in labels:
+		var label: Label3D = node as Label3D
+		_expect(label.alpha_cut != Label3D.ALPHA_CUT_DISABLED, "%s is written to depth: never drawn over a logo in front of it" % label.text)
+		_expect(not label.text.begins_with("MAT ") or absf(label.rotation.x) > 1.0, "%s is printed on a mat, not standing in the air" % label.text)
+	var long_title: String = "ADCC SOUTH AMERICAN TRIALS · SÃO PAULO OPEN"
+	var font: Font = BroadcastStyle.font(true)
+	for row: Array in [[AdccHallProps.BOARD_TITLE_M, 0.49], [AdccHallProps.BANNER_TITLE_M, 0.47], [AdccHallProps.BACKDROP_TITLE_M, 0.85]]:
+		var pixel: float = AdccHallProps.fitted_pixel(font, long_title, 64, float(row[1]) / 64.0, float(row[0]))
+		var width: float = font.get_string_size(long_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x * pixel
+		_expect(width <= float(row[0]) + 0.001, "a long title stays on its surface (%.2f of %.2f m)" % [width, float(row[0])])
+	_expect(is_equal_approx(AdccHallProps.fitted_pixel(font, "ADCC", 64, 0.01, 4.5), 0.01), "a short one keeps its height")

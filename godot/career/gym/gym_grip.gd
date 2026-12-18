@@ -24,6 +24,8 @@ const BAR_HALF_M: float = 1.05
 ## The hands on the bar are never nearer or farther than this.
 const BAR_HANDS_M: Vector2 = Vector2(0.4, 1.3)
 const BELL_RADIUS_M: float = 0.09
+## The bar's plates (VenueProps "gym-barbell" is 0.45 m tall).
+const PLATE_RADIUS_M: float = 0.225
 ## From the palms down to the middle of the bell, and up to the top of its handle.
 const BELL_DROP_M: float = 0.16
 const HANDLE_TOP_M: float = 0.02
@@ -37,8 +39,13 @@ const MIN_REACH_M: float = 0.002
 const REACH_PASSES: int = 8
 ## Later passes go this share of what is left: a nearly straight arm overshoots.
 const DAMP: float = 0.6
-## The arm is never asked to be straighter than this share of its length.
-const ARM_SHARE: float = 0.94
+## The arm is never asked to be straighter than this share of its length. At 0.94, and
+## with half the palm counted in arm_reach(), the weight was pulled 6 cm toward the chest
+## and a straight arm bent 65 degrees at the elbow through the whole kettlebell swing
+## (operator 18/12/2026: "tá deformando"; now 26 at most, the clip 0).
+const ARM_SHARE: float = 0.97
+## The wrist turns the fist onto the handle no farther than this from the clip's hand.
+const MAX_WRAP_RAD: float = 0.7
 ## Parts of RagdollShapes.PART_BONES the weight never collides with: the arms that hold
 ## it and, for the bell, the legs it swings between and the hips it swings under (kept
 ## out of the hips, the bell left the hands at the back of every swing).
@@ -91,7 +98,7 @@ static func arm_reach(rig: FighterRig, side: String) -> float:
 	var shoulder: Vector3 = rig.get_bone_world_position(ARM_CHAINS[side][0])
 	var elbow: Vector3 = rig.get_bone_world_position(ARM_CHAINS[side][1])
 	var wrist: Vector3 = rig.get_bone_world_position(ARM_CHAINS[side][2])
-	return (shoulder.distance_to(elbow) + elbow.distance_to(wrist)) * ARM_SHARE + wrist.distance_to(palm(rig, side)) * 0.5
+	return (shoulder.distance_to(elbow) + elbow.distance_to(wrist)) * ARM_SHARE + wrist.distance_to(palm(rig, side))
 
 
 static func within_reach(rig: FighterRig, pose: Transform3D, bell: bool) -> Transform3D:
@@ -117,6 +124,12 @@ static func pose_of(rig: FighterRig, bell: bool) -> Transform3D:
 	var elbows: Vector3 = (rig.get_bone_world_position("Bip L Forearm") + rig.get_bone_world_position("Bip R Forearm")) * 0.5
 	var middle: Vector3 = (left + right) * 0.5
 	var across: Vector3 = (left - right).normalized()
+	if bell:
+		# Both fists are on one handle, a few centimetres apart: the line between them
+		# is noise, and the bell and the wrists turned with it (operator 18/12/2026:
+		# "tá deformando também nos exercícios com kettlebell"). The handle lies along
+		# the shoulders instead.
+		across = (rig.get_bone_world_position(ARM_CHAINS["L"][0]) - rig.get_bone_world_position(ARM_CHAINS["R"][0])).normalized()
 	var up: Vector3 = elbows - middle
 	up = (up - across * up.dot(across)).normalized()
 	var front: Vector3 = across.cross(up).normalized()
@@ -131,6 +144,13 @@ static func shape(pose: Transform3D, bell: bool) -> Array:
 		var middle: Vector3 = pose.origin - pose.basis.y * (BELL_DROP_M + HANDLE_TOP_M)
 		return [middle, middle, BELL_RADIUS_M]
 	return [pose.origin - pose.basis.x * BAR_HALF_M, pose.origin + pose.basis.x * BAR_HALF_M, BAR_RADIUS_M]
+
+
+static func lowest(pose: Transform3D, bell: bool) -> float:
+	## The height of the weight's lowest point (the bell's belly, the rim of the bar's
+	## plates). Example: lowest(rest, true) -> 0.0 for a bell standing on the floor
+	var solid: Array = shape(pose, bell)
+	return minf((solid[0] as Vector3).y, (solid[1] as Vector3).y) - (BELL_RADIUS_M if bell else PLATE_RADIUS_M)
 
 
 static func _deepest(rig: FighterRig, pose: Transform3D, bell: bool) -> Array:
@@ -205,7 +225,11 @@ func reach(rig: FighterRig, pose: Transform3D, bell: bool, weight: float) -> voi
 func _wrap(rig: FighterRig, side: String, axis: Vector3) -> void:
 	## Turns the hand about the wrist so its knuckle line lies along `axis`.
 	var knuckles: Vector3 = rig.get_bone_world_position("Bip %s Finger4" % side) - rig.get_bone_world_position("Bip %s Finger1" % side)
-	_limbs._turn(rig, "Bip %s Hand" % side, knuckles, axis if knuckles.dot(axis) >= 0.0 else -axis)
+	var along: Vector3 = axis if knuckles.dot(axis) >= 0.0 else -axis
+	var off: float = knuckles.angle_to(along)
+	if off > MAX_WRAP_RAD:
+		along = knuckles.normalized().slerp(along.normalized(), MAX_WRAP_RAD / off)  # a wrist bends so far
+	_limbs._turn(rig, "Bip %s Hand" % side, knuckles, along)
 
 
 func _reach(rig: FighterRig, chain: Array, move: Vector3) -> void:

@@ -86,6 +86,7 @@ static func _build_labels(root: Node3D) -> void:
 		label.pixel_size = 0.004
 		label.modulate = Color(1.0, 1.0, 1.0, 0.9)
 		label.outline_size = 0
+		label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
 		label.position = Vector3(
 			centers[index].x,
 			IbjjfPavilion.MAT_TOP_Y + 0.008,

@@ -37,18 +37,37 @@ static func worst(rig: FighterRig, id: String, clip: String, bell: bool) -> Dict
 	## Over the part of the clip the weight is held. {"gap", "sink"}: the clip's hands
 	## alone; {"held_gap", "held_sink"}: with GymGrip.
 	var grip: GymGrip = GymGrip.new()
-	var out: Dictionary = {"gap": 0.0, "sink": 0.0, "held_gap": 0.0, "held_sink": 0.0}
+	var out: Dictionary = {"gap": 0.0, "sink": 0.0, "held_gap": 0.0, "held_sink": 0.0, "low": 9.0, "skew": 0.0, "stretch": 0.0}
 	var span: Vector2 = held_span(id, clip, rig.anim_player.get_animation(clip).length)
 	for step: int in STEPS if span.y > span.x else 0:
 		rig.pose_clip_at(clip, false, lerpf(span.x, span.y, float(step) / STEPS))
 		var raw: Transform3D = GymGrip.pose_of(rig, bell)
 		out["gap"] = maxf(out["gap"], GymGrip.gap(rig, raw, bell))
 		out["sink"] = maxf(out["sink"], GymGrip.sink(rig, raw, bell))
+		var arms: PackedFloat32Array = arm_lengths(rig)
 		var pose: Transform3D = GymSession.hold(rig, grip, raw, bell, 1.0, 1.0)
+		out["low"] = minf(out["low"], GymGrip.lowest(pose, bell))
+		out["skew"] = maxf(out["skew"], absf(pose.basis.determinant() - 1.0))
+		var reached: PackedFloat32Array = arm_lengths(rig)
+		for index: int in arms.size():
+			out["stretch"] = maxf(out["stretch"], absf(reached[index] - arms[index]))
 		out["held_gap"] = maxf(out["held_gap"], GymGrip.gap(rig, pose, bell))
 		out["held_sink"] = maxf(out["held_sink"], GymGrip.sink(rig, pose, bell))
 		grip.restore()
 	return out
+
+
+static func arm_lengths(rig: FighterRig) -> PackedFloat32Array:
+	## Upper arm, forearm and wrist-to-palm of each side, metres: the reach may turn the
+	## bones, never stretch them.
+	var lengths: PackedFloat32Array = []
+	for side: String in GymGrip.ARM_CHAINS:
+		var chain: Array = GymGrip.ARM_CHAINS[side]
+		var wrist: Vector3 = rig.get_bone_world_position(chain[2])
+		lengths.append(rig.get_bone_world_position(chain[0]).distance_to(rig.get_bone_world_position(chain[1])))
+		lengths.append(rig.get_bone_world_position(chain[1]).distance_to(wrist))
+		lengths.append(wrist.distance_to(GymGrip.palm(rig, side)))
+	return lengths
 
 
 func _lowest(rig: FighterRig, clip: String) -> String:
@@ -76,8 +95,9 @@ func _run() -> void:
 			var row: Dictionary = worst(rig, id, clip, bell)
 			var jump: Vector3 = before - GymGrip.root_at(rig, clip, 0.0)
 			before = GymGrip.root_at(rig, clip, rig.anim_player.get_animation(clip).length)
-			print("  %-20s clip: gap %4.1f cm, in the body %4.1f cm   held: gap %4.1f cm, in the body %4.1f cm   pelvis jump %4.1f cm" % [
+			print("  %-20s clip: gap %4.1f cm, in the body %4.1f cm   held: gap %4.1f cm, in the body %4.1f cm   pelvis jump %4.1f cm   lowest %5.1f cm   skew %.3f   arm stretch %4.1f cm" % [
 				clip, row["gap"] * 100.0, row["sink"] * 100.0, row["held_gap"] * 100.0, row["held_sink"] * 100.0, Vector2(jump.x, jump.z).length() * 100.0,
+				row["low"] * 100.0, row["skew"], row["stretch"] * 100.0,
 			])
 		for clip: String in [base + "_START", base + "_END"]:
 			print("  %-20s %s" % [clip, _lowest(rig, clip)])

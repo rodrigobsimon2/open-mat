@@ -40,6 +40,23 @@ func _ready() -> void:
 	prompt.add_child(caption)
 	prompt.visible = false
 	add_child(prompt)
+	var menu: PauseMenu = arena.get_node_or_null("PauseMenu") as PauseMenu
+	if menu != null:
+		menu.set_leave("LEAVE FIGHT", forfeit, "FORFEIT? CONFIRM")
+
+
+func forfeit() -> CareerHub:
+	## LEAVE FIGHT on the pause menu (operator 18/12/2026: "leave fight (o que faz o cara
+	## perder por desistência)"): a loss by forfeit, and the event is over for him. With
+	## the bout already decided it is the same as ✕ CONTINUE.
+	if _done:
+		return null
+	if bout_over():
+		return finish()
+	_done = true
+	session.profile.losses += 1  # the arena only counts a bout that ended (CafProfile.award_bout)
+	session.forfeit_rest()
+	return _to_hub()
 
 
 func bout_over() -> bool:
@@ -92,6 +109,10 @@ func finish() -> CareerHub:
 		# Operator 13/12/2026: straight to the warm-up area, in this arena, with no career screen in between.
 		CareerWarmupLobby.start(session, self, arena)
 		return null
+	return _to_hub()
+
+
+func _to_hub() -> CareerHub:
 	var hub: CareerHub = CareerHub.create(session, true)
 	var tree: SceneTree = get_tree()
 	tree.paused = false

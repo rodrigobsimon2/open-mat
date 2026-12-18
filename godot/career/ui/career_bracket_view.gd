@@ -12,6 +12,10 @@ const NAME_PX: int = 21
 const TITLE_PX: int = 20
 const TITLE_BAND: float = 44.0
 const COLUMN_GAP: float = 34.0
+const MAT_PX: int = 15
+const MAT_TAG_PX: float = 20.0
+## The column of the overalls at the right of a box.
+const OVERALL_PX: float = 46.0
 
 var cup: CareerTournament
 var _font: Font
@@ -77,6 +81,8 @@ func _draw_bout(column: int, pair: int, slots: int, area: Rect2) -> void:
 	var winner: int = cup.winner_of(column, pair * 2) if slots > 1 else entries[0]
 	for line: int in range(entries.size()):
 		_draw_entry(entries[line], winner, Rect2(box.position + Vector2(0, line * tall * 0.5), Vector2(box.size.x, tall * 0.5)), column == 0)
+	if slots > 1 and winner < 0 and column == cup.rounds.size() - 1 and cup.player_alive and cup.player_slot() / 2 == pair:
+		_draw_mat_tag(box)
 
 
 static func box_height(rows: int, area_height: float) -> float:
@@ -109,9 +115,21 @@ func _draw_entry(index: int, winner: int, rect: Rect2, first_round: bool = false
 	var color: Color = CareerStyle.DIM if lost else CareerStyle.TEXT
 	var text: String = ("%s%s" % [entrant.name, LocalText.message(" (you)") if entrant.is_player else ""]).to_upper()
 	draw_string(_font, rect.position + Vector2(14.0, _baseline(rect)), text, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 70.0, NAME_PX, color)
-	draw_string(_font, rect.position + Vector2(rect.size.x - 46.0, _baseline(rect)), str(entrant.overall), HORIZONTAL_ALIGNMENT_LEFT, 40.0, NAME_PX, color)
+	draw_string(_font, rect.position + Vector2(rect.size.x - OVERALL_PX, _baseline(rect)), str(entrant.overall), HORIZONTAL_ALIGNMENT_LEFT, 40.0, NAME_PX, color)
 
 
 static func _baseline(rect: Rect2) -> float:
 	## Text baseline that centres NAME_PX type in an entry row.
 	return rect.size.y * 0.5 + NAME_PX * 0.36
+
+
+func _draw_mat_tag(box: Rect2) -> void:
+	## Where the athlete's next bout is fought, on the edge of its box (operator
+	## 18/12/2026: "às vezes eu não sei nem em qual mat lutar, isso tem que ficar na bracket").
+	var mat: String = cup.mat_label()  # as the hall prints it, in any language
+	if mat.is_empty():
+		return
+	var width: float = _font.get_string_size(mat, HORIZONTAL_ALIGNMENT_LEFT, -1, MAT_PX).x + 16.0
+	var tag: Rect2 = Rect2(box.end.x - OVERALL_PX - width - 12.0, box.position.y - MAT_TAG_PX * 0.5, width, MAT_TAG_PX)  # clear of the overalls
+	draw_rect(tag, CareerFifa.CYAN)
+	draw_string(_font, tag.position + Vector2(8.0, MAT_TAG_PX * 0.5 + MAT_PX * 0.36), mat, HORIZONTAL_ALIGNMENT_LEFT, -1, MAT_PX, UiFocus.TEXT)

@@ -39,7 +39,7 @@ colaboração da Albino & Preto com o Wu-Tang Clan, cujo nome e símbolo são do
 seus donos. Os tênis e óculos de pódio seguem a mesma regra. Os lutadores do jogo são pessoas
 genéricas: não há atletas reais jogáveis. As fotos de fundo das telas
 (`godot/assets/career/backgrounds/`, `godot/assets/presentation/venues/`) pertencem aos seus autores e às pessoas
-retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu em 17/12/2026.
+retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (logo em 17/12/2026, capa em 18/12/2026). As marcas na roupa do atleta da capa (Kingz, Trustfuel, Açaí Republic) são dos seus donos.
 
 ## Componentes de terceiros
 

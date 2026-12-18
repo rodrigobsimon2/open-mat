@@ -6,12 +6,17 @@ extends CanvasLayer
 
 const ACTION: StringName = &"pause_menu"
 const TITLE_SCENE_PATH: String = "res://arena/title_presentation.tscn"
-const ITEMS: PackedStringArray = ["RESUME", "RESTART", "MOVES", "QUIT TO MAIN MENU"]
+## No RESTART (operator 18/12/2026: "restart do que? não tem que ter restart", "bugou o
+## jogo por completo"). The last row is the way out of where the arena is: QUIT TO MAIN
+## MENU only in Learn to Play; a career bout and the academy set their own (set_leave).
+const ITEMS: PackedStringArray = ["RESUME", "MOVES", "QUIT TO MAIN MENU"]
+const MOVES: int = 1
+const LEAVE: int = 2
 const MAIN_WIDTH: float = 440.0
 const MOVES_WIDTH: float = 800.0
 const HEADER_HEIGHT: float = 100.0
 const MENU_MARKS: Array[BroadcastStyle.Mark] = [
-	BroadcastStyle.Mark.PLAY, BroadcastStyle.Mark.RESTART,
+	BroadcastStyle.Mark.PLAY,
 	BroadcastStyle.Mark.MOVES, BroadcastStyle.Mark.EXIT,
 ]
 const MOVES_PADDING_X: float = 28.0
@@ -23,6 +28,11 @@ var main_page: VBoxContainer
 var moves_page: VBoxContainer
 var moves_sheet: MovesSheet
 var opened: bool = false
+var leave_label: String = ITEMS[LEAVE]
+## Empty: back to the main menu (Learn to Play).
+var leave_action: Callable
+var leave_confirm: String = ""
+var _asked: bool = false
 
 
 static func create(owner_arena: GrapplingArena) -> PauseMenu:
@@ -207,22 +217,44 @@ func close() -> void:
 func show_main() -> void:
 	main_page.get_parent().visible = true
 	moves_page.get_parent().visible = false
+	_asked = false
+	buttons[LEAVE].text = LocalText.label(leave_label)
 	buttons[0].grab_focus()
+
+
+func set_leave(label: String, action: Callable, confirm: String = "") -> void:
+	## The way out of where this arena is. With `confirm`, the first ✕ only shows it and
+	## the second leaves (a bout left is a loss).
+	## Example: menu.set_leave("LEAVE FIGHT", exit.forfeit, "FORFEIT? CONFIRM")
+	leave_label = label
+	leave_action = action
+	leave_confirm = confirm
+	if not buttons.is_empty():
+		buttons[LEAVE].text = LocalText.label(label)
 
 
 func choose(index: int) -> void:
 	match index:
 		0:
 			close()
-		1:
-			close()
-			arena.restart_bout()
-		2:
+		MOVES:
 			moves_sheet.show_for(arena)
 			main_page.get_parent().visible = false
 			moves_page.get_parent().visible = true
-		3:
-			quit_to_main_menu()
+		LEAVE:
+			leave()
+
+
+func leave() -> void:
+	if not leave_confirm.is_empty() and not _asked:
+		_asked = true
+		buttons[LEAVE].text = LocalText.label(leave_confirm)
+		return
+	if not leave_action.is_valid():
+		quit_to_main_menu()
+		return
+	close()
+	leave_action.call()
 
 
 func quit_to_main_menu() -> TitlePresentation:

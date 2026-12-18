@@ -23,12 +23,17 @@ class Bar:
 	## Marker and zone along the bar, 0..1 (zone: its middle and half width).
 	var marker: float = 0.0
 	var zone: Vector2 = Vector2(0.5, 0.1)
+	## A press just made: 1 = it counted (the zone lights), -1 = missed (the bar dims).
+	var flash: int = 0
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), UiTokens.ACCENT_MUTED)
+		draw_rect(Rect2(Vector2.ZERO, size), UiTokens.ACCENT_MUTED.darkened(0.5) if flash < 0 else UiTokens.ACCENT_MUTED)
 		var from: float = clampf(zone.x - zone.y, 0.0, 1.0)
 		var to: float = clampf(zone.x + zone.y, 0.0, 1.0)
-		draw_rect(Rect2(Vector2(from * size.x, 0.0), Vector2((to - from) * size.x, size.y)), UiTokens.ACCENT)
+		var lit: Rect2 = Rect2(Vector2(from * size.x, 0.0), Vector2((to - from) * size.x, size.y))
+		draw_rect(lit, UiTokens.INK if flash > 0 else UiTokens.ACCENT.darkened(0.5) if flash < 0 else UiTokens.ACCENT)
+		if flash > 0:
+			draw_rect(lit.grow(6.0), UiTokens.INK, false, 2.0)
 		draw_rect(Rect2(Vector2(clampf(marker, 0.0, 1.0) * size.x - 3.0, -8.0), Vector2(6.0, size.y + 16.0)), UiTokens.INK)
 
 
@@ -67,6 +72,7 @@ func show_reps(reps: GymReps) -> void:
 	stop_hint.visible = true
 	bar.marker = reps.marker
 	bar.zone = reps.zone
+	bar.flash = 0 if reps.flash_sec <= 0.0 else 1 if reps.flash_hit else -1
 	bar.queue_redraw()
 	rep_pips.visible = true
 	rep_pips.show_done(reps.scores.size())
@@ -77,6 +83,7 @@ func show_balance(balance: GymBalance) -> void:
 	stop_hint.visible = true
 	bar.marker = 0.5 + balance.offset * 0.5
 	bar.zone = Vector2(0.5, GymBalance.SAFE * 0.5)
+	bar.flash = 0
 	bar.queue_redraw()
 	rep_pips.visible = true
 	rep_pips.show_done(int(balance.elapsed / GymBalance.HOLD_SEC * GymReps.REPS))

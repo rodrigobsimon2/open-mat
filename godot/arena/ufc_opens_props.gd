@@ -159,7 +159,7 @@ static func _build_screen(props: Node3D, event_title: String) -> void:
 	IbjjfPavilion.box(board, "Panel", Vector3.ZERO, Vector3(SCREEN_SIZE.x, SCREEN_SIZE.y, 0.04), lit)
 	_screen_logo(board)
 	var line: Label3D = AdccHallProps.venue_label(
-		board, event_title.to_upper(), Vector3(0.0, -SCREEN_SIZE.y * 0.32, 0.04), 0.62, WHITE
+		board, event_title.to_upper(), Vector3(0.0, -SCREEN_SIZE.y * 0.32, 0.04), 0.62, WHITE, SCREEN_SIZE.x * 0.9
 	)
 	line.name = "EventLine"
 	line.shaded = false

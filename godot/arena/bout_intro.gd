@@ -13,9 +13,8 @@ extends Node
 ## Pressing Cross (✕) creates an immediate smooth cut to Round 1.
 ## Example: BoutIntro.create(arena)
 
-enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE, ARENA_PAN, WALK_IN }
+enum Phase { IDLE, RED_CORNER, BLUE_CORNER, TALE_OF_THE_TAPE, DONE, WALK_IN }
 
-const PAN_SECONDS: float = 2.4
 const CORNER_SECONDS: float = 2.8
 const TAPE_SECONDS: float = 3.2
 const FADE_SECONDS: float = 0.45
@@ -69,7 +68,7 @@ func _ready() -> void:
 
 
 func active() -> bool:
-	return phase in [Phase.RED_CORNER, Phase.BLUE_CORNER, Phase.TALE_OF_THE_TAPE, Phase.ARENA_PAN, Phase.WALK_IN]
+	return phase in [Phase.RED_CORNER, Phase.BLUE_CORNER, Phase.TALE_OF_THE_TAPE, Phase.WALK_IN]
 
 
 func begin() -> void:
@@ -100,14 +99,9 @@ func _blue_direction() -> Vector2:
 func _present() -> void:
 	layer.visible = true
 	intro_camera.current = true
-	if arena.bout.rules.is_adcc():
-		phase = Phase.ARENA_PAN
-		elapsed = 0.0
-		fighter_card.hide()
-		tape_card.hide()
-		_pan_arena()
-	else:
-		_enter(Phase.RED_CORNER)
+	# Every event opens on the corners, feet on the ground (operator 18/12/2026: the ADCC's
+	# pan "sai lá de cima coisa horrível, tem que ser igual ao da ibjjf").
+	_enter(Phase.RED_CORNER)
 
 
 func finish() -> void:
@@ -134,11 +128,6 @@ func _physics_process(delta: float) -> void:
 	if not active() or phase == Phase.WALK_IN:
 		return
 	elapsed += delta
-	if phase == Phase.ARENA_PAN:
-		_pan_arena()
-		if elapsed >= PAN_SECONDS:
-			_enter(Phase.RED_CORNER)
-		return
 	_update_card_fade()
 	match phase:
 		Phase.RED_CORNER:
@@ -153,19 +142,6 @@ func _physics_process(delta: float) -> void:
 			_orbit_tape_camera()
 			if elapsed >= TAPE_SECONDS:
 				finish()
-
-
-func _pan_arena() -> void:
-	var progress: float = smoothstep(0.0, 1.0, clampf(elapsed / PAN_SECONDS, 0.0, 1.0))
-	if arena.bout.rules.venue == BoutRules.VENUE_ADCC_WORLDS:
-		var offset: float = (2 - arena.bout.rules.mat_label.right(2).to_int()) * AdccWorldsVenue.PITCH
-		intro_camera.fov = 64.0
-		intro_camera.global_position = Vector3(19,16,32+offset).lerp(Vector3(9,8,19+offset),progress)
-		intro_camera.look_at(Vector3(0,4,-14+offset))
-		return
-	intro_camera.fov = 72.0
-	intro_camera.global_position = Vector3(20, 14.9, 42).lerp(Vector3(16, 12, 31), progress)
-	intro_camera.look_at(Vector3(AdccArenaVenue.COLUMN_X, 0.0, -1.0))
 
 
 func reset() -> void:

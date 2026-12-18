@@ -246,8 +246,24 @@ func _test_run_button_fits() -> void:
 	var font: Font = button.get_theme_font("font")
 	var text_width: float = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
 	_expect(CareerTrainingTab.run_width(button) >= text_width + 40.0, "the run camp button holds its whole caption: " + button.text)
-	TranslationServer.set_locale(locale)
 	button.free()
+	# Operator 18/12/2026: the button "tá vazando para drill focus", "bater de frente com
+	# o projected week gains".
+	for language: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(language)
+		var session: CareerSession = _session()
+		session.state.slots = PackedStringArray(["drill:guard", "sparring", "weights:squat+snatch+plank", "physio", "sparring"])
+		var hub: CareerHub = _hub(session)
+		hub.switch_tab(1)
+		var tab: CareerTrainingTab = hub.tabs[1] as CareerTrainingTab
+		var run: Rect2 = Rect2(tab.run_button.position, tab.run_button.size)
+		var gains: Rect2 = Rect2(tab.projection.position, tab.projection.size)
+		var tile: Control = tab.run_button.get_parent() as Control
+		_expect(run.end.x <= tile.size.x - 23.0 and run.position.x >= tile.size.x * 0.5 - 24.0 and tile.size.x < tab.drill_tile.position.x, "%s: the run button stays inside the camp's panel, off the drill focus (%s in %s, drill at %s)" % [language, str(run), str(tile.size), str(tab.drill_tile.position)])
+		_expect(gains.end.x <= run.position.x - 8.0 and gains.position.x >= 24.0 and tab.projection.get_line_count() == 1, "%s: the projected gains end before the button, on one line" % language)
+		_expect(run.size.x >= CareerTrainingTab.run_width(tab.run_button) - 0.5, "%s: and the caption fits it whole: %s" % [language, tab.run_button.text])
+		hub.free()
+	TranslationServer.set_locale(locale)
 
 
 func _test_rivals_arrive_worn() -> void:
@@ -1025,7 +1041,37 @@ static func _tag_text(tag: Control) -> String:
 func _test_fight_day_flow() -> void:
 	CareerTournament.force_field = 8  # this flow plays quarterfinal, semifinal, final
 	await _fight_day_flow()
+	await _leave_fight_flow()
 	CareerTournament.force_field = 0
+
+
+func _leave_fight_flow() -> void:
+	## Operator 18/12/2026: "remova o restart de todos os menu pause", "quit to main menu
+	## não deveria existir [...] leave fight (o que faz o cara perder por desistência)".
+	var session: CareerSession = _session()
+	session.register(_find(CareerCalendar.events_in(2026, 1), "IBJJF"))
+	session.begin_fight_day()
+	var arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate()
+	session.setup_arena(arena)
+	root.add_child(arena)
+	current_scene = arena
+	arena.set_physics_process(false)
+	CareerBoutExit.install(arena, session)
+	var menu: PauseMenu = arena.get_node("PauseMenu") as PauseMenu
+	var losses: int = session.profile.losses
+	menu.open()
+	var texts: PackedStringArray = []
+	for button: Button in menu.buttons:
+		texts.append(button.text)
+	_expect(texts == PackedStringArray(["RESUME", "MOVES", "LEAVE FIGHT"]), "a career bout pauses on RESUME, MOVES and LEAVE FIGHT (%s)" % ", ".join(texts))
+	menu.choose(PauseMenu.LEAVE)
+	_expect(paused and session.profile.losses == losses and menu.buttons[PauseMenu.LEAVE].text == "FORFEIT? CONFIRM", "the first ✕ only asks: leaving costs the bout")
+	menu.choose(PauseMenu.LEAVE)
+	await process_frame
+	_expect(not paused and current_scene is CareerHub, "the second leaves for the career, unpaused")
+	_expect(session.profile.losses == losses + 1 and session.last_summary != null and session.last_summary.method == "forfeit" and session.last_summary.event_over, "with a loss by forfeit, and the event over for him")
+	current_scene.queue_free()
+	await process_frame
 
 
 func _fight_day_flow() -> void:
@@ -1155,13 +1201,14 @@ func _fight_day_flow() -> void:
 		for place: Vector2 in [Vector2.ZERO, WarmupArea.registrar_mark(way), mats.get_center(), way.exit_marks[0]]:
 			lobby._stroll.stand_on(place)
 			lobby._process(0.0)
-			_expect(lobby._next_prompt.visible and lobby._next_prompt.position.y > 900.0, "R1 NEXT BOUT stays at the bottom wherever he walks (%s)" % place)
+			_expect(lobby.board.visible and lobby.board.shown()[0].key == "R1" and lobby.board.shown()[0].text.contains(session.cup.mat_label()), "R1 NEXT BOUT and its mat lead the board wherever he walks (%s)" % place)
 		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
 		lobby._process(0.0)
-		_expect(lobby.bracket_open() and not lobby._next_prompt.visible, "R1 opens the bracket, and the prompt leaves with it")
+		_expect(lobby.bracket_open() and not lobby.board.visible, "R1 opens the bracket, and the board leaves with it")
 		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
 		lobby._process(0.0)
-		_expect(not lobby.bracket_open() and lobby._next_prompt.visible, "R1 again closes it")
+		_expect(not lobby.bracket_open() and lobby.board.visible, "R1 again closes it")
+		_lobby_board(lobby)
 		# Operator 13/12/2026: "tá sempre voltando pro menu do career, tem que continuar na arena";
 		# "step on the mat, pode por uma animação de loading tipo um spinning".
 		lobby.see_bracket()
@@ -1226,7 +1273,7 @@ func _fight_day_flow() -> void:
 		_expect(press_spot != null and press_spot.prompt == PushPressReporter.PROMPT and hall.contains(PushPressReporter.mark(hall)), "by the reporter, ✕ TALK TO PUSH PRESS BJJ")
 		_expect(session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute (free)")
 		gold_lobby._process(0.0)
-		_expect(not gold_lobby._next_prompt.visible, "with no bout left there is no R1 NEXT BOUT")
+		_expect(gold_lobby.board.shown().all(func(quest: ArenaQuests.Quest) -> bool: return quest.key != "R1"), "with no bout left there is no R1 NEXT BOUT")
 		for staff_mark: Vector2 in WarmupArea.registrar_marks(hall):
 			var desk: CareerWarmupLobby.Spot = gold_lobby.spot_at(staff_mark)
 			_expect(hall.contains(staff_mark) and desk != null and desk.prompt == CareerWarmupLobby.SIGN_PROMPT_FREE, "by the staff with the clipboard, in the warm-up area and by the podium, ✕ ENTER THE ABSOLUTE %s" % staff_mark)
@@ -1771,12 +1818,16 @@ func _test_endorsement_asks() -> void:
 	var state: CareerState = CareerState.new_career()
 	_expect(CareerSponsorMerit.tier(state) == 1 and CareerSponsorMerit.tier_name(1) == "PROSPECT", "a new career is a prospect")
 	_expect(CareerSponsorMerit.tier_name(2) == "REGIONAL" and CareerSponsorMerit.tier_name(3) == "GLOBAL", "the tiers carry the brands' names")
-	var braus: Dictionary = CareerCatalog.sponsor("braus")
+	var braus: Dictionary = CareerCatalog.sponsor("reebok")
 	var rows: Array[Dictionary] = CareerSponsorMerit.asks(state, braus)
 	_expect(rows.size() == 6 and rows[0]["label"] == "EVENTS" and int(rows[0]["need"]) == 20 and not rows[0]["met"], "a global brand asks for its record, mark by mark")
 	_expect(int(rows[3]["need"]) == CareerImage.followers_needed(state, braus) and rows[4]["label"] == "GOLD AT A MAJOR EVENT" and not rows[4]["met"], "then its own followers and the gold")
 	_expect(rows[5]["label"] == "TONE" and rows[5]["met"] and CareerSponsorMerit.met_count(rows) == 1, "a brand with no tone takes anyone")
 	_expect(CareerSponsorMerit.asks(state, CareerCatalog.sponsor("tatami")).size() == 5, "a regional brand asks for no gold")
+	# Operator 18/12/2026: "patrocínio da braus está mais difícil que o das outras, nivele isso".
+	for entry: Dictionary in CareerCatalog.SPONSORS:
+		if str(entry["category"]) == "FIGHTWEAR":
+			_expect(int(entry["tier"]) == 2 and int(entry["followers_min"]) <= 2500 and int(entry["monthly"]) <= 900, "%s asks and pays as the other fightwear brands" % entry["name"])
 	for index: int in range(15):
 		state.bout_results.append({"won": true, "placement": 1 if index < 3 else 0, "org": "IBJJF"})
 		state.fought_events.append("e%d" % index)
@@ -1919,3 +1970,25 @@ func _test_endorsements_screen() -> void:
 	modal.close()
 	hub.queue_free()
 	await process_frame
+
+
+func _lobby_board(lobby: CareerWarmupLobby) -> void:
+	## Operator 18/12/2026: "às vezes não sei onde tenho que ir", a board of mini-quests "que
+	## poderia ser colapsável", with an arrow to the marked place.
+	var board: ArenaQuests = lobby.board
+	var door: Vector2 = lobby.way.exit_marks[0]
+	lobby._stroll.stand_on(door + Vector2(3.0, 4.0))
+	board.marked = 0
+	_expect(board.metres() == -1, "the next bout is a button, not a place")
+	board._unhandled_input(_pad_press(JOY_BUTTON_DPAD_UP))
+	_expect(board.current().text == LocalText.label("LEAVE THE EVENT") and board.metres() == 5, "▲ from the top marks the last line, the nearest door, 5 m away (%s, %d m)" % [board.current().text, board.metres()])
+	lobby._stroll.camera_yaw = atan2(-3.0, -4.0)
+	_expect(absf(board.turn()) < 0.01, "looking at the door the arrow points ahead (%.2f)" % board.turn())
+	board._process(0.0)
+	var lines: int = board._rows.get_child_count()
+	board._unhandled_input(_pad_press(JOY_BUTTON_LEFT_STICK))
+	board._process(0.0)
+	_expect(board.folded and board._rows.get_child_count() == 2 and lines == board.shown().size() + 2, "L3 folds %d lines to the marked one" % lines)
+	board._unhandled_input(_pad_press(JOY_BUTTON_LEFT_STICK))
+	board._unhandled_input(_pad_press(JOY_BUTTON_DPAD_DOWN))
+	_expect(not board.folded and board.marked == 0, "L3 opens it again and ▼ from the last line goes round to the first")

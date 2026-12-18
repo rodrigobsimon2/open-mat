@@ -377,6 +377,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 			arena.ruleset = BoutRules.WORLDS_MAT3
 		arena.event_title = BoutRules.named(arena.ruleset).event_title
 	arena.event_art = CareerCalendar.art_path(event)
+	arena.mat_label = cup.mat_label()
 	arena.red_name = rival.name
 	arena.weight_kg_b = rival.weight_kg
 	arena.red_country = rival.country

@@ -88,6 +88,7 @@ static func start(career: CareerSession, block: int, from: Node) -> GymSession:
 
 
 func _ready() -> void:
+	SoundtrackPlayer.ensure(get_tree()).set_muffled(true)
 	room = GymRoom.new()
 	add_child(room)
 	rig = _athlete()
@@ -131,7 +132,11 @@ func _point_the_way() -> void:
 
 
 func _confirmed() -> void:
-	## ✕: at an exercise it begins; at the door the session ends.
+	## ✕: at an exercise it begins; at the door the session ends. During an exercise ✕ is
+	## only the swing's command: it began the exercise again (operator 18/12/2026).
+	if phase != "walk":
+		_stroll.retarget(_stroll.target, _stroll.prompt_text, 99.0)
+		return
 	var id: String = near_exercise()
 	if id.is_empty():
 		leave()
@@ -363,7 +368,7 @@ func _process(_delta: float) -> void:
 	_grip.restore()
 	if weight == null:
 		return
-	weight.global_transform = hold(rig, _grip, _rest, holds_bell(), hands_on, lifted)
+	weight.global_transform = hold(rig, _grip, _rest, holds_bell(), hands_on, lifted, room.way.floor_y(_stroll.ground_point()))
 	rig.hand_poses.held_pose = HandPoses.FIST_POSE if hands_on > 0.5 else HandPoses.NO_POSE
 
 
@@ -373,12 +378,14 @@ func holds_bell() -> bool:
 	return GymRoom.RESTS.has(current) and GymRoom.RESTS[current][0] == "kettlebell"
 
 
-static func hold(athlete: FighterRig, grip: GymGrip, rest: Transform3D, bell: bool, on: float, up: float) -> Transform3D:
+static func hold(athlete: FighterRig, grip: GymGrip, rest: Transform3D, bell: bool, on: float, up: float, floor_y: float = 0.0) -> Transform3D:
 	## Where the weight is this frame, with the hands brought onto it: at `rest` on the
-	## floor (up 0) or in the clip's hands, clear of his body (up 1).
+	## floor (up 0) or in the clip's hands, clear of his body (up 1) and never under the
+	## floor he stands on (the clips were made for smaller plates and a smaller bell).
 	var pose: Transform3D = rest
 	if up > 0.0:
 		pose = rest.interpolate_with(GymGrip.held(athlete, bell), smoothstep(0.0, 1.0, up))
+		pose.origin.y += maxf(floor_y - GymGrip.lowest(pose, bell), 0.0)
 	if on > 0.0:
 		grip.reach(athlete, pose, bell, smoothstep(0.0, 1.0, on))
 	return pose
@@ -411,8 +418,8 @@ func leave() -> void:
 
 
 func finish() -> Node:
-	## The same at once, with no cover (CampPlay.next's own node comes back).
+	## The same at once, with no cover (the hub comes back).
 	if _closed:
 		return null
 	close()
-	return CampPlay.next(session, self)
+	return CampPlay.back(session, self)

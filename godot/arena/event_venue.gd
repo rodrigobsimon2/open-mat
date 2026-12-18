@@ -74,3 +74,17 @@ static func install_broadcast_lights(venue: Node3D, layout: String) -> void:
 			bank, "Glow", Vector3(0, 0, -0.37), Vector3(1.0, 0.3, 0.01), diffuser
 		)
 		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func renumber(hall: Node3D, from: String, to: String) -> void:
+	## The mat in play is called `to` in this bout: its prints and the ones of the mat that
+	## had that number trade places (the bout is always fought at the middle of the scene).
+	## Example: renumber(hall, "MAT 08", "MAT 03")
+	if hall == null or to.is_empty() or to == from:
+		return
+	for node: Node in hall.find_children("*", "Label3D", true, false):
+		var label: Label3D = node as Label3D
+		if label.text == from:
+			label.text = to
+		elif label.text == to:
+			label.text = from

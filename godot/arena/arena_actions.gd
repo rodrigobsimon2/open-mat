@@ -266,8 +266,6 @@ static func advance_submission(arena: GrapplingArena, delta: float) -> void:
 	if arena.submission_hud != null:
 		var player_attacks: bool = arena.contest.player_is_attacker if arena.contest != null else true
 		var ceremony_clear: bool = arena.ceremony == null or arena.ceremony.shows_submission_hud()
-		if arena.contest != null:
-			arena.submission_hud.show_factors(arena.contest.player_profile(), arena.contest.player_cost())
 		arena.submission_hud.refresh(
 			(in_hold or arena.bout_finished) and ceremony_clear,
 			player_attacks,

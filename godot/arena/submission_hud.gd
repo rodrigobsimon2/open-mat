@@ -2,30 +2,30 @@ class_name SubmissionHud
 extends Control
 ## The live grappling readout keeps the blue player arc distinct from red.
 ## Progress toward a tap and the attacker's reserve have separate tracks.
+## Slimmed on 18/12/2026 (operator: "tem muito texto e muitas informações, fora que
+## estão se extrapolando os textos"): the header, the octagon, the two tracks and one
+## line of glyphs. The stage line, the three factor readouts and the paragraph are gone.
 
-const CENTER: Vector2 = Vector2(170.0, 196.0)
+const CENTER: Vector2 = Vector2(170.0, 186.0)
 const ATTACK_COLOR: Color = BroadcastStyle.EDGE_BLUE
 const DEFENSE_COLOR: Color = BroadcastStyle.EDGE_RED
 const HEADER_HEIGHT: float = 48.0
-const METER_RECT: Rect2 = Rect2(24.0, 330.0, 292.0, 16.0)
+const METER_RECT: Rect2 = Rect2(24.0, 320.0, 292.0, 16.0)
 ## The attacker's reserve under the meter (SubmissionOctagon.attacker_reserve):
 ## the chaser runs out even on the target, so time matters as much as the meter.
-const RESERVE_RECT: Rect2 = Rect2(24.0, 348.0, 292.0, 5.0)
+const RESERVE_RECT: Rect2 = Rect2(24.0, 338.0, 292.0, 5.0)
+const HINT_TOP: float = 354.0
+const PANEL: Vector2 = Vector2(340.0, 398.0)
+const TITLE_LEFT: float = 47.0
+const HEADER_PAD: float = 18.0
+const SUB_INK: Color = Color("#e2eded")
 var model: SubmissionOctagon
 var player_attacks: bool = true
-var status: Label
 var progress: ProgressBar
+## One line of glyphs: what the pad does in this chase.
 var instructions: RichTextLabel
 var title: Label
 var state_tag: Label
-## The player's SubmissionProfile, as three readouts under the meter.
-var factors: Array[Label] = []
-const FACTOR_TOP: float = 365.0
-const SUB_INK: Color = Color("#e2eded")
-const FACTOR_NAMES: PackedStringArray = ["SPEED", "POWER", "EFFORT"]
-const BETTER: Color = Color(0.45, 0.90, 0.55)
-const WORSE: Color = Color(1.0, 0.55, 0.45)
-const EVEN: Color = Color(0.82, 0.83, 0.86)
 
 
 func configure(octagon: SubmissionOctagon) -> void:
@@ -35,35 +35,23 @@ func configure(octagon: SubmissionOctagon) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	var canvas_width: float = get_viewport_rect().size.x if is_inside_tree() else 1920.0
 	position = Vector2(canvas_width - 360.0, 110.0)
-	size = Vector2(340.0, 520.0)
+	size = PANEL
 	var header: ColorRect = BroadcastStyle.plate(self, Rect2(0, 0, size.x, HEADER_HEIGHT), BroadcastStyle.CLOCK_PAPER)
 	BroadcastStyle.mark(header, BroadcastStyle.Mark.GRIP, Vector2(14, 12), BroadcastStyle.CLOCK_INK)
 	title = BroadcastStyle.label("SUBMISSION", 24, BroadcastStyle.CLOCK_INK, true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	title.position = Vector2(47.0, 0.0)
-	title.size = Vector2(167.0, HEADER_HEIGHT)
+	title.clip_text = true
+	title.position = Vector2(TITLE_LEFT, 0.0)
 	header.add_child(title)
 	state_tag = BroadcastStyle.label("", 18, BroadcastStyle.CLOCK_INK)
 	state_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	state_tag.position = Vector2(216, 0)
-	state_tag.size = Vector2(106, HEADER_HEIGHT)
 	header.add_child(state_tag)
-	status = BroadcastStyle.label("", 19, SUB_INK)
-	status.position = Vector2(18.0, HEADER_HEIGHT + 4.0)
-	status.size = Vector2(304.0, 24.0)
-	add_child(status)
-	instructions = PadGlyphs.rich("", 17, SUB_INK, BroadcastStyle.font(false))
+	instructions = PadGlyphs.rich("", 17, SUB_INK, BroadcastStyle.font(false), HORIZONTAL_ALIGNMENT_CENTER)
 	instructions.fit_content = false
-	instructions.position = Vector2(24.0, 400.0)
-	instructions.size = Vector2(292.0, 112.0)
-	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	instructions.autowrap_mode = TextServer.AUTOWRAP_OFF
+	instructions.position = Vector2(24.0, HINT_TOP)
+	instructions.size = Vector2(292.0, 30.0)
 	add_child(instructions)
-	for index: int in range(FACTOR_NAMES.size()):
-		var readout: Label = BroadcastStyle.label("", 15, EVEN, true)
-		readout.position = Vector2(14.0 + index * 104.0, FACTOR_TOP)
-		readout.size = Vector2(104.0, 26.0)
-		add_child(readout)
-		factors.append(readout)
 	progress = ProgressBar.new()  # value holder for tests; drawn by _draw_meter
 	progress.max_value = 200.0
 	progress.visible = false
@@ -71,23 +59,13 @@ func configure(octagon: SubmissionOctagon) -> void:
 	visible = false
 
 
-static func factor_color(value: float, higher_is_better: bool) -> Color:
-	## Green when the factor helps the player, red when it hurts (3% dead band).
-	if absf(value - 1.0) < 0.03:
-		return EVEN
-	return BETTER if (value > 1.0) == higher_is_better else WORSE
-
-
-func show_factors(profile: SubmissionProfile, cost_per_second: float) -> void:
-	## What the player's ratings, stamina and traits are doing to this chase:
-	## arc speed and meter speed in percent, stamina spent per second.
-	## Example: hud.show_factors(contest.player_profile(), contest.player_cost())
-	var values: Array[float] = [profile.cursor, profile.power, profile.effort]
-	for index: int in range(factors.size()):
-		factors[index].add_theme_color_override("font_color", factor_color(values[index], index < 2))
-	factors[0].text = LocalText.message("SPEED %d%%") % roundi(profile.cursor * 100.0)
-	factors[1].text = LocalText.message("POWER %d%%") % roundi(profile.power * 100.0)
-	factors[2].text = LocalText.message("EFFORT %.1f/s") % cost_per_second
+func _fit_header() -> void:
+	## The role takes the width its text needs, on the right; the title has the rest,
+	## so neither runs over the other in any language.
+	var tag_px: float = ceilf(state_tag.get_theme_font("font").get_string_size(state_tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, state_tag.get_theme_font_size("font_size")).x) + 2.0
+	state_tag.size = Vector2(tag_px, HEADER_HEIGHT)
+	state_tag.position = Vector2(size.x - HEADER_PAD - tag_px, 0.0)
+	title.size = Vector2(state_tag.position.x - TITLE_LEFT - 8.0, HEADER_HEIGHT)
 
 
 func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> void:
@@ -98,22 +76,9 @@ func refresh(show_contest: bool, attacking: bool, final_result: String = "") -> 
 		return
 	var role: String = "Attacking" if attacking else "Defending"
 	state_tag.text = LocalText.message(final_result if not final_result.is_empty() else role)
-	status.text = (
-		LocalText.message("STAGE %02d/19  ·  CONTACT %.0f%%")
-		% [model.linear_stage_index(), model.overlap_fraction() * 100.0]
-	)
+	_fit_header()
 	# The player's arc is always drawn blue (_draw swaps the colours).
-	(
-		PadGlyphs
-		. set_text(
-			instructions,
-			(
-				"YOU: BLUE ARC, ATTACKING\nRS  Full push catches Red's arc, a light push stays on it.\nL3  Release"
-				if attacking
-				else "YOU: BLUE ARC, DEFENDING\nRS  Steer away from Red's arc. Full push runs, light push adjusts."
-			)
-		)
-	)
+	PadGlyphs.set_text(instructions, UiKit.prompt_text([["RS", "CHASE"], ["L3", "RELEASE"]] if attacking else [["RS", "ESCAPE"]]))
 	progress.value = model.meter + 100.0
 	queue_redraw()
 

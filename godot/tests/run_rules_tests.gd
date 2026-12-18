@@ -384,13 +384,13 @@ func _test_pause_menu() -> void:
 	_expect(paused and menu.visible, "menu pauses the bout")
 	_expect(
 		(
-			menu.buttons.size() == 4
+			menu.buttons.size() == 3
 			and menu.buttons[0].text == "RESUME"
-			and menu.buttons[3].text == "QUIT TO MAIN MENU"
+			and menu.buttons[PauseMenu.LEAVE].text == "QUIT TO MAIN MENU"
 		),
-		"Resume, Restart, Moves, Quit to Main Menu"
+		"Resume, Moves, Quit to Main Menu: no Restart (operator 18/12/2026)"
 	)
-	menu.choose(2)
+	menu.choose(PauseMenu.MOVES)
 	_expect(
 		menu.moves_page.get_parent().visible and menu.moves_sheet.rows_box.get_child_count() > 0,
 		"Moves lists the moves"
@@ -415,10 +415,6 @@ func _test_pause_menu() -> void:
 	menu.show_main()
 	menu.choose(0)
 	_expect(not paused and not menu.visible, "Resume resumes")
-	arena.bout_finished = true
-	menu.open()
-	menu.choose(1)
-	_expect(not paused and not arena.bout_finished, "Restart restarts the bout")
 	menu.open()
 	var title: TitlePresentation = menu.quit_to_main_menu()
 	await process_frame

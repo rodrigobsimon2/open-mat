@@ -25,6 +25,10 @@ const OBSTACLE_DIR: String = "res://assets/venues/walkway/"
 const ORIGIN_META: StringName = &"origin"
 ## A step higher than this is a ledge he does not climb or drop from (the Worlds deck).
 const LEDGE_M: float = 0.3
+## The walk to the mat starts this near it at most (near_start); calibration.
+const NEAR_START_M: float = 9.0
+const NEAR_START_TURNS: int = 16
+const WALK_PACE_M: float = 0.25
 
 ## name -> Rect2 on (x, z).
 var areas: Dictionary = {}
@@ -196,3 +200,33 @@ func _open(from: Vector2, to: Vector2) -> bool:
 func area_center(label: String) -> Vector2:
 	var rect: Rect2 = areas.get(label, Rect2()) as Rect2
 	return rect.get_center()
+
+
+func near_start(goal: Vector2, within: float = NEAR_START_M) -> Vector2:
+	## Where the walk to `goal` starts: floor at most `within` from it, on the side of the
+	## warm-up area when that side is open, from which walking straight at the goal gets
+	## there (operator 18/12/2026: "estou tendo que andar muito para lutar"; it started in
+	## the warm-up area, 21 to 42 m away). The warm-up start where nothing nearer serves.
+	## Example: way.near_start(Vector2(-1.2, 0.0)).distance_to(Vector2(-1.2, 0.0)) <= 9.0
+	var home: float = (warmup_start - goal).angle()
+	for radius: float in [within, within * 0.75, within * 0.5]:
+		for turn: int in range(NEAR_START_TURNS):
+			var side: float = ceilf(turn * 0.5) * (1.0 if turn % 2 == 1 else -1.0)
+			var spot: Vector2 = goal + Vector2.from_angle(home + side * TAU / NEAR_START_TURNS) * radius
+			if contains(spot) and walks_to(spot, goal):
+				return spot
+	return warmup_start
+
+
+func walks_to(from: Vector2, goal: Vector2, reach: float = 0.6) -> bool:
+	## Pushing the stick straight at the goal from there arrives, sliding where he must.
+	## Example: way.walks_to(way.near_start(corner), corner) -> true
+	var at: Vector2 = from
+	for _pace: int in range(int(from.distance_to(goal) / WALK_PACE_M * 3.0)):
+		if at.distance_to(goal) <= reach:
+			return true
+		var next: Vector2 = step(at, at + (goal - at).limit_length(WALK_PACE_M))
+		if next.distance_to(at) < WALK_PACE_M * 0.2:
+			return false
+		at = next
+	return at.distance_to(goal) <= reach

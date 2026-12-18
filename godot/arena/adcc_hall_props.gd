@@ -7,6 +7,12 @@ const PODIUM_SPOT: Vector3 = Vector3(-5.6, -0.05, 32.4)
 const BLACK: Color = Color("#14171d")
 const GREY: Color = Color("#59616c")
 const WHITE: Color = Color("#eceff4")
+## How wide a title may be on each surface (operator 18/12/2026: "tem textos no ar",
+## "passando por cima de logos do evento"): between the two marks of a rink board, inside
+## the fabric of a gantry banner, inside the LED of the backdrop.
+const BOARD_TITLE_M: float = 4.5
+const BANNER_TITLE_M: float = 3.4
+const BACKDROP_TITLE_M: float = 13.0
 const TABLE_X: float = 13.9
 
 
@@ -74,7 +80,7 @@ static func _rink_board(
 		AdccArenaVenue.mark(
 			board, "Brand", AdccArenaVenue.ADCC_MARK, Vector3(end, 0.04, 0.076), Vector2(1.55, 0.65)
 		)
-	venue_label(board, title, Vector3(0, 0.04, 0.078), 0.49, WHITE)
+	venue_label(board, title, Vector3(0, 0.04, 0.078), 0.49, WHITE, BOARD_TITLE_M)  # between the two marks
 
 
 static func _banner(
@@ -99,7 +105,7 @@ static func _banner(
 	AdccArenaVenue.mark(
 		banner, "Crest", AdccArenaVenue.ADCC_MARK, Vector3(0, 0.85, 0.05), Vector2(3.35, 2.1)
 	)
-	venue_label(banner, title, Vector3(0, -1, 0.05), 0.47, WHITE)
+	venue_label(banner, title, Vector3(0, -1, 0.05), 0.47, WHITE, BANNER_TITLE_M)  # inside the fabric
 
 
 static func _scoring_flanks(root: Node3D, centers: Array[Vector2]) -> void:
@@ -146,7 +152,7 @@ static func _desk_parts(
 	rails.append(Transform3D(Basis(Vector3.UP, PI * 0.5), anchor + Vector3(side * 2.50, 0.90, 0)))
 
 
-static func _desk_brand(root: Node3D, anchor: Vector3, side: float, number: int) -> void:
+static func _desk_brand(root: Node3D, anchor: Vector3, side: float, _number: int) -> void:
 	var facing: float = -side * PI * 0.5
 	var logo: MeshInstance3D = AdccArenaVenue.mark(
 		root,
@@ -156,10 +162,8 @@ static func _desk_brand(root: Node3D, anchor: Vector3, side: float, number: int)
 		Vector2(0.91, 0.34)
 	)
 	logo.rotation.y = facing
-	var id: Label3D = venue_label(
-		root, "MAT %02d" % number, anchor + Vector3(-side * 0.24, 1.52, -0.10), 0.42, WHITE
-	)
-	id.rotation.y = facing
+	# No "MAT 0n" over the desk (operator 18/12/2026: "tem textos no ar"): it stood above the
+	# monitor with nothing behind it. The number is printed on the mat.
 	var screen: MeshInstance3D = IbjjfPavilion.box(
 		root,
 		"MonitorGlass",
@@ -186,7 +190,7 @@ static func _backdrop(root: Node3D, title: String) -> void:
 	AdccArenaVenue.mark(
 		panel, "MainLogo", AdccArenaVenue.ADCC_MARK, Vector3(0, 2.95, 0.203), Vector2(5.1, 1.95)
 	)
-	venue_label(panel, title, Vector3(0, 1.23, 0.21), 0.85, WHITE)
+	venue_label(panel, title, Vector3(0, 1.23, 0.21), 0.85, WHITE, BACKDROP_TITLE_M)  # inside the LED
 	_backdrop_wings(panel, black)
 
 
@@ -234,16 +238,29 @@ static func _concourse(root: Node3D) -> void:
 
 
 static func venue_label(
-	root: Node3D, text: String, at: Vector3, height_m: float, color: Color
+	root: Node3D, text: String, at: Vector3, height_m: float, color: Color, max_width_m: float = 0.0
 ) -> Label3D:
+	## A print on a surface of the hall. It is written to depth, so nothing behind it is
+	## ever drawn over it and it is never drawn over what stands in front (a transparent
+	## label and a transparent logo swapped order with the camera's angle, operator
+	## 18/12/2026). With `max_width_m` it shrinks to stay on its surface.
+	## Example: venue_label(board, "ADCC OPEN", Vector3(0, 0.04, 0.078), 0.49, WHITE, 4.5)
 	var label: Label3D = Label3D.new()
 	label.text = text
 	label.position = at
 	label.font = BroadcastStyle.font(true)
 	label.font_size = 64
-	label.pixel_size = height_m / 64.0
+	label.pixel_size = fitted_pixel(label.font, text, 64, height_m / 64.0, max_width_m)
 	label.outline_size = 0
 	label.modulate = color
 	label.double_sided = false
+	label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
 	root.add_child(label)
 	return label
+
+
+static func fitted_pixel(font: Font, text: String, font_size: int, pixel_m: float, max_width_m: float) -> float:
+	## The pixel size that keeps `text` within `max_width_m` (0 = any width).
+	## Example: fitted_pixel(font, "ADCC OPEN", 64, 0.008, 4.5) -> 0.008
+	var width_m: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * pixel_m
+	return pixel_m * max_width_m / width_m if max_width_m > 0.0 and width_m > max_width_m else pixel_m

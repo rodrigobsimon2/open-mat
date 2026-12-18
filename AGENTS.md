@@ -805,6 +805,79 @@ POST-FIGHT → HUB`.
   placa de MC, energia e seguidores mede o conteúdo e cresce para a esquerda
   (`CareerHeader._fit_resource_plate`). Regressão em `run_career_tests.gd`
   (`_test_header_fits`, inglês e português com números de sete dígitos).
+- **Ajustes de 18/12/2026** (operador, jogando a 0.8.4: "quanto mais eu jogo mais bugs eu
+  encontro"). Onde este item contradiz os anteriores, vale este. Conferido por teste e por
+  captura offscreen do camp, do quadro e da chave; nada foi jogado com o controle.
+  - **Força**: plataformas e tatames são nível do piso (`VenueWalkway.add_level`), a base
+    da peça fica no piso e na mão ela não desce dele (`GymGrip.lowest`). O braço dobrava
+    até 65° num clipe de braço reto porque o alcance contava meia palma (`ARM_SHARE` 0,97,
+    palma inteira). Só a repetição acertada conta: 6 acertos ou 10 tentativas
+    (`GymReps.ATTEMPTS`, calibração minha), a zona acende no acerto e a barra escurece no
+    erro; ✕ no swing não reinicia o exercício. Fica por resolver: no fundo do swing o
+    kettlebell atravessa o short.
+  - **Um bloco por vez** ("ele vai direto para o outro gym, tem que voltar pro career
+    menu"). Sair de uma sala volta ao hub na aba de treino (`CampPlay.back`), com o bloco
+    marcado "JOGADO ×1,xx" e sem rodar a semana. □ de novo pergunta pelo próximo bloco
+    (JOGAR ESTE BLOCO ou SIMULAR O RESTO). `CampPlay.go` solta o foco antes da capa preta.
+  - **Academia**: sparring são 2 rolas de 5 min, sem escolha (`DojoSession.ROLLS`; a
+    nota é a média). No treino técnico, ✕ junto do parceiro abre um painel lateral
+    (`DojoChoicePanel`: EM PÉ, POR CIMA, POR BAIXO; agrupamento meu) com o par parado onde
+    está; nada é posado nem congelado antes do ✕. Depois do resultado o atleta fica a
+    1,2 m do parceiro, fora do bloqueio dele. A sessão pausa com o jogo e o painel some na
+    pausa.
+  - **Música nas salas**: abafada (`SoundtrackPlayer.set_muffled`: −26 dB e passa-baixa
+    em 900 Hz, calibração minha), sem o cartão da faixa e sem R3 trocar de música.
+  - **Idioma**: fechar OPTIONS monta o menu principal de novo
+    (`TitlePresentation._close_options`).
+  - **HUD de finalização**: cabeçalho, octógono, barra, reserva e uma linha de glifos
+    (RS, e L3 SOLTAR no ataque). Saíram a linha de estágio, SPEED / POWER / EFFORT e o
+    parágrafo.
+  - **Pausa**: RESUME, MOVES e uma saída que quem monta a arena define
+    (`PauseMenu.set_leave`). Luta da carreira: LEAVE FIGHT, derrota por desistência, com
+    um segundo ✕ para confirmar. Aquecimento: LEAVE THE EVENT. Academia: LEAVE THE ACADEMY.
+    QUIT TO MAIN MENU só fora da carreira (Learn to Play). RESTART saiu de todas.
+  - **Rodapé do camp**: a projeção (fonte 16, uma linha) à esquerda e o botão à direita,
+    medido dentro da árvore (o glifo □ só entra na largura ali). Legendas FAZER O CAMP e
+    IR PARA A ARENA.
+  - **Letreiros das arenas** ("tem textos no ar", "passando por cima de logos"). Todo
+    `Label3D` de arena escreve profundidade (`AdccHallProps.venue_label`,
+    `ALPHA_CUT_OPAQUE_PREPASS`): transparente, trocava de ordem com as logos conforme o
+    ângulo. Os títulos encolhem para caber na superfície (`BOARD_TITLE_M`,
+    `BANNER_TITLE_M`, `BACKDROP_TITLE_M`), e o "MAT 0n" solto sobre a mesa do ADCC saiu.
+  - **Torcida do ADCC Open e Trials**: de 98,5% para 55% na primeira fila até 18% na
+    última (`AdccGrandstand.FRONT_FILL`, `BACK_FILL`, calibração minha).
+  - **Apresentação**: o ADCC abre nos planos de canto como os outros eventos; a câmera
+    descendo do alto (`ARENA_PAN`) saiu.
+  - **60 FPS** ("tivemos queda de fps", ADCC Open e IBJJF num Mac M4). Não há Mac aqui e
+    a causa não foi medida. `godot --headless --path godot -s
+    tools/measure_arena_draws.gd -- [ruleset…]` conta o que a cena pede, e com janela
+    (xvfb) o que foi desenhado: IBJJF 2,9 M triângulos e 499 chamadas por quadro, ADCC
+    3,0 M e 530 (OpenGL, já com a torcida menor). `RenderBudget` agora baixa a resolução
+    3D quando os quadros chegam atrasados (`LATE_SHARE`), mesmo que o relógio da GPU diga
+    pouco, e só sobe depois de 12 s em dia (inferência: no Metal esse relógio pode vir
+    zerado). Cabelo de quem não luta, olhos, cílios e dentes não entram nas sombras
+    (`FighterRig.person`). Depende do operador medir no M4.
+  - **Braus** nivelada com as outras FIGHTWEAR: nível regional, 2.000 seguidores, 700 MC
+    por missão, missão de 1 pódio (valores meus).
+  - **Tatame da luta**: cada fase é chamada num tatame sorteado pelo evento, nunca o da
+    fase anterior (`CareerTournament.mat_label`, `BoutRules.VENUE_MATS`). Ele aparece na
+    chave (etiqueta na luta do atleta e na linha do adversário), no placar e nos
+    letreiros: a luta continua no meio da cena, e o tatame em jogo troca de número com o
+    que tinha aquele (`EventVenue.renumber`). O Worlds segue escolhendo pelo round.
+  - **Andar menos**: a caminhada antes da luta começa a até 9 m do canto, fora do tatame
+    (`VenueWalkway.near_start`; eram 21 a 42 m desde o aquecimento).
+  - **Quadro de objetivos** (`ArenaQuests`, escolha dele: quadro com seta). No alto à
+    direita na caminhada e no aquecimento: ▲ ▼ marca uma linha, a marcada mostra uma seta
+    para o lugar e os metros, L3 recolhe para uma linha. R1 PRÓXIMA LUTA, com o tatame, é
+    a primeira linha (o prompt fixo embaixo saiu). Nada no chão.
+  - **Desfoque da câmera mais barato** (operador: a queda de FPS "acho que foram as
+    modificações que fizemos na camera, mas ficou muito bom e eu não quero abrir mão").
+    `BroadcastFocus` pede o desfoque em caixa e qualidade baixa, sem jitter; a lente e as
+    quantidades não mudaram. `OPEN_MAT_FOCUS=0` abre o jogo sem a lente, para comparar
+    no M4. Em 29/11 o desfoque custava ~10 ms na Iris Xe com MSAA 4× (`CinematicLens`),
+    e a qualidade mais baixa não mudava isso lá. Não medido no Mac.
+  - **MAT 0n do ADCC**: fica só pintado no tatame, como na IBJJF (operador: "pode ficar
+    no tatame mesmo"); o da mesa não volta.
 - **Convite não trava** (operador, 16/12/2026: "ser convidado para um evento do ufc
   bjj não trava você, mas aceitar o contrato com uma das duas sim"). Aceitar o convite
   de um card mantém as outras inscrições, menos a da mesma semana do card
@@ -1467,7 +1540,9 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   a imagem original. A parede debaixo da logo tem, em cada linha, o tom da parede dos
   dois lados dela, com o grão da parede lisa de baixo: um tom só para o pedaço inteiro
   deixava um retângulo mais claro nesta capa. A logo some enquanto o menu entra e volta
-  com ○. As letras do mural começam em x = 862 e todo texto da tela fica à esquerda de
+  com ○. **Capa de 18/12/2026** (operador: "tinha muita coisa escrita errada"): mesma
+  composição com os escritos refeitos; a logo desceu (`LOGO` 51, 255, 1088 × 510;
+  `COVER_LOGO_RECT` 36, 180, 768 × 360). As letras do mural começam em x = 850 e todo texto da tela fica à esquerda de
   x = 830 (`LETTERING_LEFT`). Numa capa nova, meça de novo `LOGO` e `COVER_LOGO_RECT`.
   A logo aparada vira `open-mat-logo.png` (tela do estúdio), `open-mat-pause-logo.png`
   (480 px, pausa e Moves) e `site/logo.png` e `logo.webp` (728 px); o README usa o

@@ -25,6 +25,12 @@ const CONTEXT_CATEGORIES: Dictionary = {
 const VOLUME_DB: float = -8.0
 const SILENT_DB: float = -60.0
 const FADE_SECONDS: float = 1.2
+## The training rooms (operator 18/12/2026: "diminua o som da música na academia deixe
+## mais escondida, tipo como se estivesse sendo abafada"): far lower and with the highs
+## cut, as from the next room. The numbers are my calibration.
+const MUFFLED_DB: float = -26.0
+const MUFFLED_HZ: float = 900.0
+const MUFFLED_BUS: StringName = &"MusicMuffled"
 const CARD_HOLD_SECONDS: float = 5.5
 const CARD_SLIDE_SECONDS: float = 0.45
 const CARD_WIDTH: float = 560.0
@@ -49,6 +55,7 @@ var _card_time: float = -1.0
 ## career screens dock in their header (dock_card / undock_card).
 var card_origin: Vector2 = Vector2(1920.0 - CARD_MARGIN - CARD_WIDTH, CARD_TOP)
 var card_compact: bool = false
+var muffled: bool = false
 var _fade_target_db: float = VOLUME_DB
 var _stop_after_fade: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -262,7 +269,7 @@ func _shuffle(rows: Array[Dictionary]) -> void:
 func play_context(next_context: String) -> void:
 	## Keeps the current song when it already plays; menus and loading share one mix.
 	_stop_after_fade = false
-	_fade_target_db = VOLUME_DB
+	_fade_target_db = MUFFLED_DB if muffled else VOLUME_DB
 	if context == next_context and player.playing:
 		return
 	context = next_context
@@ -270,6 +277,30 @@ func play_context(next_context: String) -> void:
 	if player.playing or not is_inside_tree():
 		return
 	next_track()
+
+
+func set_muffled(on: bool) -> void:
+	## A training room: the music goes on low behind a wall, with no card, and R3 is the
+	## fight's (operator 18/12/2026: "R3 no sparring está passando a música").
+	## Example: SoundtrackPlayer.ensure(get_tree()).set_muffled(true)
+	muffled = on
+	player.bus = _muffled_bus() if on else &"Master"
+	if not _stop_after_fade:
+		_fade_target_db = MUFFLED_DB if on else VOLUME_DB
+	if on:
+		_card_time = -1.0
+
+
+static func _muffled_bus() -> StringName:
+	if AudioServer.get_bus_index(MUFFLED_BUS) >= 0:
+		return MUFFLED_BUS
+	AudioServer.add_bus()
+	var index: int = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, MUFFLED_BUS)
+	var wall: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+	wall.cutoff_hz = MUFFLED_HZ
+	AudioServer.add_bus_effect(index, wall)
+	return MUFFLED_BUS
 
 
 func next_track() -> void:
@@ -322,7 +353,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if context.is_empty() or not event.is_action_pressed(SKIP_ACTION):
+	if context.is_empty() or muffled or not event.is_action_pressed(SKIP_ACTION):
 		return
 	next_track()
 	get_viewport().set_input_as_handled()
@@ -331,7 +362,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func show_now_playing(row: Dictionary) -> void:
 	card_title.text = title_text(row, card_compact)
 	PadGlyphs.set_text(card_detail, detail_text(row))
-	_card_time = 0.0
+	_card_time = -1.0 if muffled else 0.0
 
 
 static func detail_text(row: Dictionary) -> String:

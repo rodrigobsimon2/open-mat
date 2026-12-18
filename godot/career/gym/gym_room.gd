@@ -14,6 +14,7 @@ const MAT_COLOR: Color = Color("#22303a")
 const MAT_SIZE: Vector3 = Vector3(2.4, 0.04, 1.6)
 const TURF_COLOR: Color = Color("#1f4a33")
 const PLATFORM_M: float = 2.4
+const PLATFORM_TOP_M: float = 0.045
 ## He lifts facing the mirror wall (-Z), so nobody coming from the room walks through
 ## the weight lying ahead of him.
 const FACING_YAW: float = PI
@@ -84,6 +85,7 @@ func _ready() -> void:
 		_box(Vector3(0.06, 0.014, 1.5), Vector3(x, 0.007, 2.6), Color("#d8dcd2"), 0.9)
 	for id: String in ["push_up", "plank"]:
 		_box(MAT_SIZE, Vector3(STATIONS[id].x, MAT_SIZE.y * 0.5, STATIONS[id].y), MAT_COLOR, 0.9)
+		_raise_floor(STATIONS[id], Vector2(MAT_SIZE.x, MAT_SIZE.z), MAT_SIZE.y)
 	_box(MAT_SIZE, Vector3(0.2, MAT_SIZE.y * 0.5, 1.0), MAT_COLOR, 0.9)
 	furnish(FURNITURE)
 	for row: Array in KETTLEBELLS:
@@ -108,8 +110,11 @@ func _lay_weights() -> void:
 		VenueProps.put(holder, WEIGHT_ASSETS[what], Vector3(0.0, -size.y * (1.0 if bell else 0.5), 0.0))
 		var facing: Basis = Basis(Vector3.UP, FACING_YAW)
 		var ahead: Vector2 = RESTS[id][1]
-		var height: float = size.y - GymGrip.HANDLE_TOP_M if bell else size.y * 0.5
-		var at: Vector3 = Vector3(STATIONS[id].x, height, STATIONS[id].y) + facing * Vector3(ahead.x, 0.0, ahead.y)
+		var at: Vector3 = Vector3(STATIONS[id].x, 0.0, STATIONS[id].y) + facing * Vector3(ahead.x, 0.0, ahead.y)
+		# Its base on the floor it lies on, the platform included (operator 18/12/2026:
+		# "kettlebells afundando no chão": the base was 2 cm under the floor and 6.5 cm
+		# inside the platform).
+		at.y = way.floor_y(Vector2(at.x, at.z)) + (size.y if bell else size.y * 0.5)
 		holder.transform = Transform3D(facing, at)
 		weights[id] = holder
 		rests[id] = holder.transform
@@ -122,9 +127,15 @@ static func station(exercise: String) -> Vector2:
 	return STATIONS[exercise]
 
 
+func _raise_floor(middle: Vector2, size: Vector2, height: float) -> void:
+	## He and what lies there stand on top of it, not inside it.
+	way.add_level(middle - size * 0.5, middle + size * 0.5, height)
+
+
 func _platform(at: Vector2) -> void:
 	## A lifting platform: a plywood lane between two rubber ones, in a steel frame.
+	_raise_floor(at, Vector2(PLATFORM_M, PLATFORM_M), PLATFORM_TOP_M)
 	_box(Vector3(PLATFORM_M + 0.08, 0.035, PLATFORM_M + 0.08), Vector3(at.x, 0.0175, at.y), Color("#2b2f33"), 0.5)
-	_box(Vector3(PLATFORM_M * 0.42, 0.045, PLATFORM_M), Vector3(at.x, 0.0225, at.y), Color("#b9935a"), 0.55)
+	_box(Vector3(PLATFORM_M * 0.42, PLATFORM_TOP_M, PLATFORM_M), Vector3(at.x, PLATFORM_TOP_M * 0.5, at.y), Color("#b9935a"), 0.55)
 	for side: float in [-1.0, 1.0]:
-		_box(Vector3(PLATFORM_M * 0.29, 0.045, PLATFORM_M), Vector3(at.x + side * PLATFORM_M * 0.355, 0.0225, at.y), Color("#131517"), 0.95)
+		_box(Vector3(PLATFORM_M * 0.29, PLATFORM_TOP_M, PLATFORM_M), Vector3(at.x + side * PLATFORM_M * 0.355, PLATFORM_TOP_M * 0.5, at.y), Color("#131517"), 0.95)

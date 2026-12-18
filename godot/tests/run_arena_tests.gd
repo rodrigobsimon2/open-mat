@@ -559,8 +559,8 @@ func _test_submission_controller_and_training() -> void:
 	_enter_submission_hold()
 	_arena._advance_submission(0.1)
 	_expect(not _arena.contest.player_is_attacker, "defense training gives the player the defending arc")
-	_expect("DEFENDING" in _arena.submission_hud.instructions.text, "training role visible")
-	_expect("YOU: RED" not in _arena.submission_hud.instructions.text, "the player's arc is called blue, as drawn")
+	_expect("DEFENDING" in _arena.submission_hud.state_tag.text.to_upper(), "training role visible")
+	_expect(not "\n" in _arena.submission_hud.instructions.text, "the HUD keeps to one line of glyphs (operator 18/12/2026: \"tem muito texto e muitas informações\")")
 	_arena.train_submission_defense = false
 
 

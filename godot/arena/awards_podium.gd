@@ -87,6 +87,7 @@ static func _plate(text: String) -> Label3D:
 	label.pixel_size = 0.0017
 	label.outline_size = 18
 	label.outline_modulate = Color(0, 0, 0, 0.55)
+	label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS  # written to depth (AdccHallProps.venue_label)
 	label.modulate = Color.WHITE
 	return label
 

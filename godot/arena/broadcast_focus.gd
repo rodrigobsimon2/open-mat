@@ -21,6 +21,14 @@ static func install(camera: GrapplingCamera) -> BroadcastFocus:
 	var focus: BroadcastFocus = BroadcastFocus.new()
 	focus.name = "BroadcastFocus"
 	focus._camera = camera
+	# The cheapest blur the engine has (operator 18/12/2026, on the frame drops of the M4:
+	# "acho que foram as modificações que fizemos na camera, mas ficou muito bom e eu não
+	# quero abrir mão"). At these amounts the box reads like the default hexagon. Not
+	# measured on a Mac; OPEN_MAT_FOCUS=0 leaves the lens out, to compare.
+	RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_BOX)
+	RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_LOW, false)
+	if OS.get_environment("OPEN_MAT_FOCUS") == "0":
+		return focus
 	focus._lens.dof_blur_far_enabled = true
 	focus._lens.dof_blur_far_transition = TRANSITION_M
 	focus._lens.dof_blur_amount = AMOUNT_STANDING

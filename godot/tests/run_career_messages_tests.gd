@@ -71,7 +71,7 @@ func _test_categories() -> void:
 	_expect(CareerSponsorship.conflicts(state, CareerCatalog.sponsor("red_bull")) == PackedStringArray(["gatorade"]), "a second nutrition brand takes the first one's place")
 	var ended: PackedStringArray = CareerSponsorship.sign(state, CareerCatalog.sponsor("braus"), 3500)
 	_expect(ended == PackedStringArray(["tatami"]) and state.sponsors.size() == 3 and not state.sponsors.has("tatami"), "signing Braus ends Tatami")
-	_expect(str(state.feed[0]["outlet"]) == "braus" and "2 podiums" in str(state.feed[0]["text"]), "the brand writes its first goal: %s" % state.feed[0]["text"])
+	_expect(str(state.feed[0]["outlet"]) == "braus" and "1 podium" in str(state.feed[0]["text"]), "the brand writes its first goal: %s" % state.feed[0]["text"])
 
 
 func _test_quests() -> void:

@@ -46,6 +46,8 @@ var blue_gym_id: String = ""
 var red_gym_id: String = ""
 ## Official invitation bouts may use their event-issued gear.
 var event_uniform: bool = false
+## The mat this bout is called to (CareerTournament.mat_label); empty: the ruleset's own.
+var mat_label: String = ""
 @export var weight_class: String = "Light / 168.0 lbs / 76.0 kg"
 ## Career fight day: share of the blue fighter's stamina ceiling at the bell
 ## (CareerWeek.stamina_ceiling); 1.0 outside the career.
@@ -179,7 +181,8 @@ var state_seconds: float = 0.0
 func _ready() -> void:
 	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	EventVenue.install(self, event_rules())  # bowl (UFC BJJ) or IBJJF hall
+	var hall: Node3D = EventVenue.install(self, event_rules())  # bowl (UFC BJJ) or IBJJF hall
+	EventVenue.renumber(hall, BoutRules.named(ruleset).mat_label, mat_label)
 	grapple_anchor = Node3D.new()
 	grapple_anchor.name = "GrappleAnchor"
 	add_child(grapple_anchor)
@@ -251,6 +254,8 @@ func event_rules() -> BoutRules:
 	var rules: BoutRules = BoutRules.named(ruleset)
 	if not event_title.is_empty():
 		rules.event_title = event_title
+	if not mat_label.is_empty():
+		rules.mat_label = mat_label
 	if not event_art.is_empty():
 		rules.event_art = event_art
 	return rules

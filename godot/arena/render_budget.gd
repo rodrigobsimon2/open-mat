@@ -23,11 +23,20 @@ const MIN_SCALE: float = 0.6
 ## frame: 11.9 ms of GPU plus 1.9 ms of draw calls gave 14.3 ms frames, and with
 ## a 4 ms margin the scale fell to 70% for no gain (measured 29/11/2026).
 const SCRIPT_ALLOWANCE_MS: float = 1.0
+## A window whose frames arrived this much later than the interval was late, whatever the
+## GPU's own clock says (operator 18/12/2026, Mac M4: "tivemos queda de fps, precisamos
+## fincar em 60 fps"; where the driver reports no GPU time the measured cost stayed low and
+## the resolution never came down). Inference: no Mac here to read that clock.
+const LATE_SHARE: float = 1.12
+## Windows on time before the resolution may rise again after a late one (12 s).
+const CALM_WINDOWS: int = 16
 
 var budget_ms: float = 1000.0 / TARGET_FPS
 var last_cost_ms: float = 0.0
 var _elapsed_ms: float = 0.0
 var _frames: int = 0
+var _wall_ms: float = 0.0
+var _calm: int = CALM_WINDOWS
 
 
 static func install(parent: Node) -> RenderBudget:
@@ -82,13 +91,33 @@ func _ready() -> void:
 		Engine.max_fps = roundi(1000.0 / budget_ms)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var viewport: Viewport = get_viewport()
 	_elapsed_ms += frame_cost_ms(viewport)
+	_wall_ms += delta * 1000.0
 	_frames += 1
 	if _frames < WINDOW_FRAMES:
 		return
 	last_cost_ms = _elapsed_ms / _frames
-	viewport.scaling_3d_scale = next_scale(viewport.scaling_3d_scale, last_cost_ms, budget_ms)
+	viewport.scaling_3d_scale = review(viewport.scaling_3d_scale, _wall_ms / _frames)
+	_wall_ms = 0.0
 	_elapsed_ms = 0.0
 	_frames = 0
+
+
+static func late(frame_ms: float, interval_ms: float) -> bool:
+	## The frames of a window came later than the screen asked for.
+	## Example: late(22.0, 16.7) -> true, late(16.9, 16.7) -> false
+	return frame_ms > interval_ms * LATE_SHARE
+
+
+func review(scale: float, frame_ms: float) -> float:
+	## The 3D resolution after a window whose frames arrived `frame_ms` apart: down when
+	## they were late, else by the measured cost, and up only after CALM_WINDOWS on time.
+	## Example: budget.review(1.0, 24.0) -> 0.9
+	if late(frame_ms, budget_ms):
+		_calm = 0
+		return maxf(MIN_SCALE, scale - STEP_DOWN)
+	_calm += 1
+	var next: float = next_scale(scale, last_cost_ms, budget_ms)
+	return scale if next > scale and _calm < CALM_WINDOWS else next

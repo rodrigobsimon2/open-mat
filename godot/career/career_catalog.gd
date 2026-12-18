@@ -85,7 +85,9 @@ const SPONSORS: Array[Dictionary] = [
 	{"id": "growth", "name": "Growth Supplements", "tier": 3, "category": "NUTRITION", "monthly": 2000, "goal": "wins", "goal_target": 2, "followers_min": 5000},
 	{"id": "adidas", "name": "Adidas", "tier": 3, "tone": "humble", "category": "SPORTSWEAR", "monthly": 5000, "goal": "podiums", "goal_target": 3, "followers_min": 7500},
 	{"id": "reebok", "name": "Reebok", "tier": 3, "category": "SPORTSWEAR", "monthly": 4000, "goal": "wins", "goal_target": 3, "followers_min": 6500},
-	{"id": "braus", "name": "Braus", "tier": 3, "category": "FIGHTWEAR", "monthly": 3500, "goal": "podiums", "goal_target": 2, "followers_min": 6000, "store": true},
+	# Level with the other fightwear brands (operator 18/12/2026: "está mais difícil que o das
+	# outras, nivele isso"; it was the one global brand of the kind). The numbers are mine.
+	{"id": "braus", "name": "Braus", "tier": 2, "category": "FIGHTWEAR", "monthly": 700, "goal": "podiums", "goal_target": 1, "followers_min": 2000, "store": true},
 	{"id": "oakley", "name": "Oakley", "tier": 3, "tone": "humble", "category": "SPORTSWEAR", "monthly": 2500, "goal": "podiums", "goal_target": 2, "followers_min": 5500},
 ]
 

@@ -21,6 +21,7 @@ func _run() -> void:
 	_test_weight_changes_a_simulated_bout()
 	_test_absolute_rules()
 	_test_worlds_invite()
+	_test_mat_of_each_round()
 	print("Godot bracket tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -281,3 +282,25 @@ func _test_worlds_invite() -> void:
 	state.followers = CareerResults.WORLDS_INVITE_FOLLOWERS
 	_expect(CareerResults.worlds_invite(state, open, 1) and CareerResults.worlds_invite(state, open, 2) and CareerResults.worlds_invite(state, trials, 2), "with the followers, first or second place is invited")
 	_expect(not CareerResults.worlds_invite(state, open, 3) and not CareerResults.worlds_invite(state, CareerCalendar.absolute_of(open), 1), "a bronze or the Absolute does not invite")
+
+
+func _test_mat_of_each_round() -> void:
+	## Operator 18/12/2026: "às vezes eu não sei nem em qual mat lutar isso tem que ficar na
+	## bracket, mude os mats que eu tenho que lutar também, tá sempre no mesmo".
+	var first_mats: Dictionary[String, bool] = {}
+	for field: int in [4, 8, 16]:
+		var cup: CareerTournament = _cup(field)
+		var mats: PackedStringArray = []
+		for round_index: int in range(4):
+			mats.append(cup.mat_label(round_index))
+			_expect(mats[round_index] in BoutRules.mat_labels(BoutRules.VENUE_IBJJF_MAT), "round %d is called to a mat of the hall: %s" % [round_index, mats[round_index]])
+			_expect(round_index == 0 or mats[round_index] != mats[round_index - 1], "and not to the mat of the round before (%s)" % mats)
+		_expect(cup.mat_label() == mats[cup.rounds.size() - 1] and cup.mat_label() == _cup(field).mat_label(), "the same event calls the same mats (%s)" % cup.mat_label())
+		first_mats[mats[0]] = true
+	_expect(first_mats.size() > 1, "events do not all start on the same mat (%s)" % [first_mats.keys()])
+	var opens: CareerTournament = _cup(8)
+	opens.ruleset = BoutRules.UFC_OPENS
+	_expect(opens.mat_label().begins_with("OCTAGON "), "the UFC BJJ Opens call an octagon: %s" % opens.mat_label())
+	opens.ruleset = BoutRules.ADCC_WORLDS
+	_expect(opens.mat_label().is_empty(), "the Worlds picks its mat by the round")
+	_expect(BoutRules.mat_labels(BoutRules.VENUE_ADCC_MAT).size() == 12 and BoutRules.mat_labels(BoutRules.VENUE_BOWL).is_empty(), "twelve mats at the ADCC, one bowl")

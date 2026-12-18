@@ -240,6 +240,7 @@ func _test_venue(id: String) -> void:
 	_expect(way.contains(way.warmup_start), "%s walk-in starts inside the warm-up area" % id)
 	var reach: Dictionary = _reachable(way, way.warmup_start)
 	_expect(reach.has(_cell(Vector2.ZERO)), "%s warm-up reaches the mat in play" % id)
+	_check_mats(id, venue, rules, way)
 	var open: int = 0
 	for cell: Vector2i in reach:
 		open += 0 if way.in_areas(Vector2(cell) * CELL_M) else 1
@@ -391,9 +392,23 @@ func _test_walk_in_to_the_mat() -> void:
 		return
 	_expect(stroll.rig == arena.fighter_a and arena.fighter_a.mode == FighterRig.Mode.WALK, "the fighter himself walks, no second rig")
 	arena._physics_process(1.0 / 60.0)
-	_expect(stroll.way.areas[VenueWalkway.WARMUP].has_point(stroll.ground_point()), "the arena leaves him where he walks")
-	_expect(stroll.way.areas[VenueWalkway.WARMUP].has_point(stroll.ground_point()), "he starts in the warm-up area")
+	_expect(stroll.way.contains(stroll.ground_point()), "the arena leaves him where he walks")
+	# Operator 18/12/2026: "estou tendo que andar muito para lutar" (it was 21 m from the warm-up area).
+	var to_corner: float = stroll.ground_point().distance_to(stroll.target)
+	_expect(to_corner <= VenueWalkway.NEAR_START_M + 0.05 and not (stroll.way.areas[VenueWalkway.MAT] as Rect2).has_point(stroll.ground_point()), "he starts a few steps from the mat, off it (%.1f m)" % to_corner)
+	var board: ArenaQuests = stroll.get_node_or_null("ArenaQuests") as ArenaQuests
+	_expect(board != null and board.shown().size() == 1 and board.current().text.contains(arena.event_rules().mat_label), "the board says which mat he fights on: %s" % (board.current().text if board != null else "none"))
+	_expect(board.metres() == roundi(to_corner) and absf(board.turn()) < 0.1, "with the metres to his corner and the arrow ahead (%d m, %.2f rad)" % [board.metres(), board.turn()])
+	stroll.camera_yaw += PI * 0.5
+	_expect(absf(absf(board.turn()) - PI * 0.5) < 0.2, "the camera turned left and the arrow turns right: %.2f" % board.turn())
+	stroll.camera_yaw -= PI * 0.5
+	board._unhandled_input(_button(JOY_BUTTON_LEFT_STICK))
+	board._process(0.0)
+	_expect(board.folded and board._rows.get_child_count() == 2, "L3 folds the board to the marked line and its hint")
+	board._unhandled_input(_button(JOY_BUTTON_DPAD_DOWN))
+	_expect(board.marked == 0, "▼ with one line stays on it")
 	_expect(stroll.camera.current, "the follow camera frames the walk")
+	var bowed_at_start: bool = stroll.bowed
 	var start: Vector2 = stroll.ground_point()
 	for frame: int in range(60):
 		stroll.walk(Vector2(0, -1), 1.0 / 60.0)
@@ -408,7 +423,9 @@ func _test_walk_in_to_the_mat() -> void:
 	_expect(arena.intro.phase == BoutIntro.Phase.WALK_IN, "✕ away from the ring does nothing")
 	# Operator 09/12/2026: "o bow pode ser antes de entrar no tatame".
 	var mat: Rect2 = stroll.way.areas[VenueWalkway.MAT]
-	_expect(stroll.bow_area == mat and not stroll.bowed, "the walk-in bows before stepping on the mat")
+	_expect(stroll.bow_area == mat and not bowed_at_start, "the walk-in bows before stepping on the mat")
+	stroll.bowed = false  # the long walk above may have crossed the mat, now a few steps away
+	stroll.bowing = false
 	stroll.place(Vector2(mat.position.x - 0.05, mat.get_center().y), Vector2(1, 0))
 	stroll.camera_yaw = PI / 2.0
 	stroll.walk(Vector2(0, -1), 0.1)
@@ -431,3 +448,33 @@ static func _fenced(way: VenueWalkway, world: AABB) -> bool:
 		if rect.grow(0.05).encloses(flat):
 			return true
 	return false
+
+
+static func _button(index: JoyButton) -> InputEventJoypadButton:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = index
+	event.pressed = true
+	return event
+
+
+func _check_mats(id: String, venue: Node3D, rules: BoutRules, way: VenueWalkway) -> void:
+	## Operator 18/12/2026: "estou tendo que andar muito para lutar", "mude os mats que eu
+	## tenho que lutar também, tá sempre no mesmo".
+	for corner: Vector2 in [Vector2(-CornerTeam.REST_APOTHEM_M, 0.0), Vector2(CornerTeam.REST_APOTHEM_M, 0.0)]:
+		var start: Vector2 = way.near_start(corner)
+		_expect(start != way.warmup_start and start.distance_to(corner) <= VenueWalkway.NEAR_START_M + 0.01, "%s the walk to the mat starts near it (%.1f m; the warm-up is %.1f m away)" % [id, start.distance_to(corner), way.warmup_start.distance_to(corner)])
+		_expect(way.contains(start) and way.walks_to(start, corner), "%s and walking straight at the corner gets there from %s" % [id, start])
+	var labels: PackedStringArray = BoutRules.mat_labels(rules.venue)
+	if labels.is_empty():
+		return
+	var printed: Dictionary[String, int] = {}
+	for node: Node in venue.find_children("*", "Label3D", true, false):
+		printed[(node as Label3D).text] = int(printed.get((node as Label3D).text, 0)) + 1
+	var missing: Array = Array(labels).filter(func(label: String) -> bool: return not printed.has(label))
+	_expect(missing.is_empty() and labels.has(rules.mat_label), "%s every mat a bout may be called to is printed in the hall: %s missing" % [id, missing])
+	var other: String = labels[0] if labels[0] != rules.mat_label else labels[1]
+	EventVenue.renumber(venue, rules.mat_label, other)
+	var after: Dictionary[String, int] = {}
+	for node: Node in venue.find_children("*", "Label3D", true, false):
+		after[(node as Label3D).text] = int(after.get((node as Label3D).text, 0)) + 1
+	_expect(after[other] == printed[rules.mat_label] and after[rules.mat_label] == printed[other], "%s the mat in play takes the bout's number and the other mat takes its own (%s for %s)" % [id, other, rules.mat_label])

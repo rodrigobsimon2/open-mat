@@ -41,12 +41,16 @@ static func dress(rig: FighterRig, look: HumanAppearance) -> int:
 
 
 static func _wear_head(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
-	return [
+	var worn: Array[MeshInstance3D] = [
 		_wear(rig, "HumanEyes", "eyes", [], weights, HumanMaterials.eyes(look)),
 		_wear(rig, "HumanEyebrows", "eyebrows", [], weights, HumanMaterials.eyebrows(look)),
 		_wear(rig, "HumanEyelashes", "eyelashes", [], weights, HumanMaterials.eyelashes()),
 		_wear(rig, "HumanTeeth", "teeth", [], weights, HumanMaterials.teeth()),
 	]
+	for mesh: MeshInstance3D in worn:
+		if mesh != null:  # eyes, lashes and teeth shade nothing one can see (operator 18/12/2026: "fincar em 60 fps")
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return worn
 
 
 static func _grow_hair(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
@@ -60,7 +64,10 @@ static func _grow_hair(rig: FighterRig, look: HumanAppearance, weights: Dictiona
 		var holder: BoneAttachment3D = groom.grown(rig.skeleton, head_points(look, weights), look.hair_color)
 		holder.name = "Human_" + id
 		holder.add_to_group(STRANDS_GROUP)
-		worn.append(holder.get_child(0) as MeshInstance3D)
+		var hair: MeshInstance3D = holder.get_child(0) as MeshInstance3D
+		if rig.person.is_empty():  # staff, coaches, press: a head of strands in every shadow pass for a shadow nobody sees
+			hair.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		worn.append(hair)
 	return worn
 
 

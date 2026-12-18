@@ -5,8 +5,11 @@ extends RefCounted
 ## body does its repetitions on its own and never stops; the mark runs along the bar with
 ## the clip and the exercise's one command is pressed as it crosses the zone around the
 ## repetition's peak. The nearer the peak, the better the repetition; one press a
-## repetition (a press out of the zone is the miss); a missed one scores 0 and the next
-## goes at MISS_PACE. REPS, the windows and the pace are calibration.
+## repetition (a press out of the zone is the miss). Only a repetition pressed in the zone
+## counts (operator 18/12/2026: "os comandos não contam como nada": every repetition
+## filled its mark, pressed or not); a missed one counts nothing and the next goes at
+## MISS_PACE. The exercise ends with REPS counted or after ATTEMPTS. REPS, ATTEMPTS, the
+## windows and the pace are calibration.
 ##   STICK    RS ↓ (squat)        TRIGGER  R2 (push-up)
 ##   BOTH     L2 + R2 (snatch, high pull)   CROSS    ✕ (kettlebell swing)
 ## Example:
@@ -19,6 +22,9 @@ const TRIGGER: String = "trigger"
 const BOTH: String = "both"
 const CROSS: String = "cross"
 const REPS: int = 6
+const ATTEMPTS: int = 10
+## The bar shows a press for this long (GymHud).
+const FLASH_SEC: float = 0.35
 ## A press this near the peak is a full repetition; WINDOW_SEC away it is worth nothing.
 const PERFECT_SEC: float = 0.1
 const WINDOW_SEC: float = 0.45
@@ -31,7 +37,12 @@ var kind: String
 var length_sec: float
 ## Where in the clip the repetition peaks, 0..1 (CareerTraining.EXERCISES).
 var peak: float
+## The repetitions that counted, each 0..1, and the ones tried.
 var scores: PackedFloat32Array = []
+var attempts: int = 0
+## Seconds left of the last press's flash, and whether it counted.
+var flash_sec: float = 0.0
+var flash_hit: bool = false
 ## What the bar shows: the mark and the zone it should be pressed in ([middle, half width]).
 var marker: float = 0.0
 var zone: Vector2 = Vector2(0.5, 0.1)
@@ -58,16 +69,26 @@ func step(delta: float, pad: Dictionary) -> void:
 	if finished():
 		return
 	var down: bool = pressed(pad)
+	flash_sec = maxf(flash_sec - delta, 0.0)
 	if down and not _was_down and _hit < 0.0:
-		_hit = score_at(_time)
+		_press()
 	_was_down = down
 	_time += delta * pace()
 	if _time >= length_sec:
 		_time -= length_sec
-		scores.append(maxf(_hit, 0.0))
+		attempts += 1
 		_slow = _hit <= 0.0
 		_hit = -1.0
 	marker = _time / length_sec
+
+
+func _press() -> void:
+	## The repetition's one press: in the zone it counts at once, out of it it is the miss.
+	_hit = score_at(_time)
+	flash_hit = _hit > 0.0
+	flash_sec = FLASH_SEC
+	if flash_hit:
+		scores.append(_hit)
 
 
 func pressed(pad: Dictionary) -> bool:
@@ -100,11 +121,11 @@ func clip_position() -> float:
 
 
 func finished() -> bool:
-	return scores.size() >= REPS
+	return scores.size() >= REPS or attempts >= ATTEMPTS
 
 
 func grade() -> float:
-	## Mean of the exercise's REPS, 0..1; one not done counts 0.
+	## Mean of the exercise's REPS, 0..1; one that did not count is 0.
 	var total: float = 0.0
 	for score: float in scores:
 		total += score

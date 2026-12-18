@@ -16,6 +16,13 @@ extends CanvasLayer
 ## aleatorio"): the strip always offers the free roll and the six drills, whatever the
 ## block planned; the end is a card of its own with the scoreboard gone; after it he is
 ## loose in the room again and leaves by the door. ○ while walking does nothing.
+## Reworked 18/12/2026 ("tá congelando nas escolhas", "abrir uma hud lateral para eu
+## escolher os exercícios separados por categoria", "quando eu não escolho nada eu fico
+## dentro do outro personagem preso", "heavy sparring/open mat é só roll mesmo não tenho
+## que escolher nada lá, são 2 rolls de 5 min"): the sparring block starts at ✕, two
+## rolls; the drill block opens DojoChoicePanel at the side with nobody posed or frozen
+## behind it, and ○ leaves him where he stood. The session pauses with the game and
+## sits under the pause menu.
 ## Example: DojoSession.start(session, 0, hub)
 
 const DRILL_SEC: float = 120.0
@@ -38,38 +45,37 @@ const DRILL_STAGE: Dictionary = {
 const ROLL_WON: float = 1.0
 const ROLL_ON_POINTS: float = 0.5
 const ROLL_SUBMITTED: float = 0.25
+## A sparring block is this many rolls of the academy's 5 minutes (operator 18/12/2026).
+const ROLLS: int = 2
 const PARTNER_PROMPT: String = "✕  TRAIN"
+const ROLL_PROMPT: String = "✕  ROLL · 2 × 5 MIN"
 const PARTNER_REACH_M: float = 1.7
+## Where he stands again after training: out of the partner's blocked square.
+const APART_M: float = 1.2
 const DOOR_PROMPT: String = "✕  LEAVE THE ACADEMY"
 const SPARRING: String = "sparring"
 const RESULT: Rect2 = Rect2(600.0, 380.0, 720.0, 0.0)
 const CARD_PX: float = 452.0
-## Above the music toast of the bottom right corner.
-const STRIP: Rect2 = Rect2(360.0, 730.0, 1200.0, 190.0)
-const POSED_FRAMES: int = 4
 
 var arena: GrapplingArena
 var session: CareerSession
 var slot: int = 0
-## "sparring" or "drill": what the block planned, then what he chose on the strip.
+## "sparring" or "drill": what the block planned.
 var activity: String = SPARRING
-## "walk" (to the partner, or to the door), "choose" on the strip, "train", then "over"
-## while the result card shows.
+## "walk" (to the partner, or to the door), "choose" on the panel, "train", then "over"
+## while a result card shows.
 var phase: String = "walk"
-## What the strip's cursor is on: SPARRING or a drill of DRILL_STAGE.
-var choice: String = SPARRING
 ## The drill being trained.
 var drill: String = ""
 ## True once a session was trained: only the door is left.
 var trained: bool = false
 var reps: int = 0
 var left_sec: float = DRILL_SEC
+## What each roll already ended was worth.
+var roll_grades: PackedFloat32Array = []
 var over: bool = false
 var stroll: VenueStroll
-var strip: PanelContainer = null
-var strip_name: Label
-var strip_detail: Label
-var strip_pips: TrainingPips
+var panel: DojoChoicePanel = null
 var card: PanelContainer = null
 var card_pips: TrainingPips
 var clock: ProgressBar
@@ -81,9 +87,9 @@ var _room_inside: Rect2
 var _closed: bool = false
 var _seen: int = 0
 var _restage_in: float = -1.0
-var _posed_for: int = 0
 var _done: bool = false
 var _on_mat: Transform3D
+var _met_at: Vector2
 
 
 static func start(career: CareerSession, block: int, from: Node) -> DojoSession:
@@ -104,11 +110,10 @@ static func start(career: CareerSession, block: int, from: Node) -> DojoSession:
 	room.opponent_archetype = partner.archetype
 	room.caf_profile = career.profile  # no career_profile_path: a roll is not on the record
 	dojo.name = "DojoSession"
-	dojo.layer = 20
+	dojo.layer = 5  # under the pause menu (10)
 	dojo.arena = room
 	dojo.session = career
 	dojo.slot = block
-	dojo.process_mode = Node.PROCESS_MODE_ALWAYS  # the strip works with the pair standing still
 	var tree: SceneTree = from.get_tree()
 	tree.root.add_child(room)
 	tree.current_scene = room
@@ -119,14 +124,15 @@ static func start(career: CareerSession, block: int, from: Node) -> DojoSession:
 
 func _ready() -> void:
 	var planned: PackedStringArray = CareerTraining.chosen(session.state.slots[slot])
-	drill = planned[0] if not planned.is_empty() and DRILL_STAGE.has(planned[0]) else str(DRILL_STAGE.keys()[0])
-	choice = SPARRING if activity == SPARRING else drill
+	drill = planned[0] if not planned.is_empty() and DRILL_STAGE.has(planned[0]) else DojoChoicePanel.drills()[0]
+	SoundtrackPlayer.ensure(get_tree()).set_muffled(true)
 	_walk_in.call_deferred()
 
 
-static func choices() -> PackedStringArray:
-	## What the strip offers: the free roll, then the drills.
-	return PackedStringArray([SPARRING]) + PackedStringArray(DRILL_STAGE.keys())
+func _notification(what: int) -> void:
+	# Nothing of the session shows over the pause menu (operator 18/12/2026).
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_UNPAUSED:
+		visible = what == NOTIFICATION_UNPAUSED
 
 
 func _walk_in() -> void:
@@ -134,23 +140,27 @@ func _walk_in() -> void:
 	var room: DojoRoom = arena.get_node("DojoRoom") as DojoRoom
 	var shift: Vector2 = Vector2(room.position.x, room.position.z)
 	_on_mat = arena.fighter_a.transform
-	_wait(arena.fighter_b)
-	# Where his body is: a clip carries it away from the rig's own origin.
-	var body: Vector3 = arena.fighter_b.get_bone_world_position("Bip Pelvis")
-	_partner_at = Vector2(body.x, body.z)
 	_door = DojoRoom.DOOR + shift
 	_room_inside = Rect2(room.inside.position + shift, room.inside.size)
 	_way = room.arena_way()
-	_way.blocked.append(Rect2(_partner_at - Vector2(0.45, 0.45), Vector2(0.9, 0.9)))  # nobody walks through him
+	_way.blocked.append(Rect2())
+	_partner_waits()
+	(arena.get_node("PauseMenu") as PauseMenu).set_leave(DOOR_PROMPT.trim_prefix("✕  "), leave)
 	_show_fight_hud(false)
 	_loose(DojoRoom.START + shift, Vector2(-1, -0.6))
 	stroll.face_camera(_room_inside)
 
 
-static func _wait(partner: FighterRig) -> void:
+func _partner_waits() -> void:
+	## The partner on his feet at ease, and the floor under him closed to the walk.
+	var partner: FighterRig = arena.fighter_b
 	MixamoMotion.install(partner)
 	partner.play_clip(VenueStroll.IDLE_CLIP, true, 0.0)
 	partner.advance_pose(0.0)
+	# Where his body is: a clip carries it away from the rig's own origin.
+	var body: Vector3 = partner.get_bone_world_position("Bip Pelvis")
+	_partner_at = Vector2(body.x, body.z)
+	_way.blocked[-1] = Rect2(_partner_at - Vector2(0.45, 0.45), Vector2(0.9, 0.9))  # nobody walks through him
 
 
 func _loose(at: Vector2, facing: Vector2) -> void:
@@ -170,7 +180,7 @@ func _point_the_way() -> void:
 	## The prompt of where he stands; it also arms the walk again after a ○, which does
 	## nothing here (operator 17/12/2026).
 	if near_partner():
-		stroll.retarget(_partner_at, PARTNER_PROMPT, PARTNER_REACH_M)
+		stroll.retarget(_partner_at, ROLL_PROMPT if activity == SPARRING else PARTNER_PROMPT, PARTNER_REACH_M)
 	else:
 		stroll.retarget(_door, DOOR_PROMPT)
 
@@ -189,9 +199,12 @@ func _show_fight_hud(shown: bool) -> void:
 
 
 func meet() -> void:
-	## ✕ beside the partner: the strip with the roll and the drills.
-	_on_the_mat()
-	_ask()
+	## ✕ beside the partner: the sparring block rolls at once, the drill block asks which.
+	_met_at = stroll.ground_point()
+	if activity == SPARRING:
+		begin()
+	else:
+		_ask()
 
 
 func _on_the_mat() -> void:
@@ -204,83 +217,39 @@ func _on_the_mat() -> void:
 	arena.fight_camera.make_current()
 
 
-## The drill's strip ---------------------------------------------------------
+## The drill's panel ---------------------------------------------------------
 
 
 func _ask() -> void:
+	## He waits where he stands, the partner at ease: nothing is posed behind the panel.
 	phase = "choose"
-	strip = PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", HudRows.box(Color(UiTokens.PAPER, 0.94), 8, 28.0, 18.0))
-	strip.position = STRIP.position
-	strip.custom_minimum_size = STRIP.size
-	add_child(strip)
-	var rows: VBoxContainer = VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 6)
-	strip.add_child(rows)
-	var top: HBoxContainer = HBoxContainer.new()
-	rows.add_child(top)
-	top.add_child(_strip_label("◀", UiTokens.TITLE, UiTokens.ACCENT))
-	strip_name = _strip_label("", UiTokens.DISPLAY, UiTokens.INK)
-	strip_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(strip_name)
-	top.add_child(_strip_label("▶", UiTokens.TITLE, UiTokens.ACCENT))
-	strip_detail = _strip_label("", UiTokens.BODY, UiTokens.INK_2)
-	rows.add_child(strip_detail)
-	var bottom: HBoxContainer = HBoxContainer.new()
-	rows.add_child(bottom)
-	strip_pips = TrainingPips.new()
-	strip_pips.total = choices().size()
-	strip_pips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bottom.add_child(strip_pips)
-	bottom.add_child(UiKit.prompt_bar([["✕", "BEGIN"], ["○", "BACK"]], UiTokens.BODY, HORIZONTAL_ALIGNMENT_RIGHT))
-	_show_choice()
-
-
-static func _strip_label(content: String, size: int, color: Color) -> Label:
-	var label: Label = UiTokens.head(content, size, color)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	return label
-
-
-func step_choice(by: int) -> void:
-	## ◀ ▶: the next training, the pair posed in it behind the strip.
-	var ids: PackedStringArray = choices()
-	choice = ids[posmod(ids.find(choice) + by, ids.size())]
-	_show_choice()
-
-
-func _show_choice() -> void:
-	var names: PackedStringArray = []
-	if choice == SPARRING:
-		for key: String in CareerTraining.targets(SPARRING, session.profile):
-			names.append(CareerTraining.rating_name(key))
-		strip_name.text = LocalText.label("Sparring")
-		strip_detail.text = "%s   ·   %s" % [LocalText.label("FREE ROLL"), ", ".join(names)]
-	else:
-		drill = choice
-		var row: Array = CareerTraining.DRILLS[drill]
-		for key: String in row[1]:
-			names.append(CareerTraining.rating_name(key))
-		strip_name.text = LocalText.label(str(row[0]))
-		strip_detail.text = "%s   ·   %s" % [PracticeCoach.title_of(lesson()).to_upper(), ", ".join(names)]
-	strip_pips.show_done(choices().find(choice) + 1)
-	_stage(false)
-	_posed_for = 0
-	arena.process_mode = Node.PROCESS_MODE_INHERIT  # posed for a few frames, then still
+	stroll.linger()
+	stroll.rig.play_clip(VenueStroll.IDLE_CLIP, true, 0.25)
+	panel = DojoChoicePanel.create(drill)
+	add_child(panel)
 
 
 func lesson() -> int:
 	return int(DRILL_STAGE[drill][0])
 
 
-func choose() -> void:
-	## ✕ on the strip: the one cut of the session, and the clock starts.
-	strip.queue_free()
-	strip = null
+func back_to_the_room() -> void:
+	## ○ on the panel: nothing chosen, and he walks on from where he stood.
+	panel.queue_free()
+	panel = null
+	phase = "walk"
+	stroll.hold = false
+
+
+func begin() -> void:
+	## ✕: the one cut of the session, the pair on the mat and the clock running.
+	if panel != null:
+		drill = panel.chosen
+		panel.queue_free()
+		panel = null
+	if stroll != null:
+		_on_the_mat()
 	phase = "train"
-	activity = SPARRING if choice == SPARRING else "drill"
-	arena.process_mode = Node.PROCESS_MODE_INHERIT
 	_show_fight_hud(true)
 	_partner_level(0 if activity == SPARRING else DRILL_PARTNER_EDGE)
 	_stage(true)
@@ -297,24 +266,20 @@ func _partner_level(edge: int) -> void:
 	arena.attributes_b = partner.attributes()
 
 
-func back_to_the_room() -> void:
-	## ○ on the strip: nothing chosen, he is loose again beside the partner.
-	strip.queue_free()
-	strip = null
-	arena.process_mode = Node.PROCESS_MODE_INHERIT
-	_stand_apart()
-
-
 func _stand_apart() -> void:
-	## The pair on their feet with no bout between them, and he walks.
+	## The pair on their feet with no bout between them, and he walks from where he met
+	## the partner, never from inside him (operator 18/12/2026: "fico dentro do outro
+	## personagem preso").
 	PracticeDrills.stage(arena, "NEUTRAL", false, StandingEntry.DEFENDER_IDLE_GAP_M, "", false)
-	_wait(arena.fighter_b)
-	var facing: Vector2 = Vector2(arena.fighter_a.global_basis.z.x, arena.fighter_a.global_basis.z.z)
-	_loose(Vector2(arena.fighter_a.global_position.x, arena.fighter_a.global_position.z), facing)
+	PracticeDrills.cut_pose(arena)
+	_partner_waits()
+	var away: Vector2 = _met_at - _partner_at
+	away = away.normalized() if away.length() > 0.01 else Vector2.RIGHT
+	_loose(_partner_at + away * APART_M, -away)
 
 
 func _stage(cut: bool) -> void:
-	if choice == SPARRING:
+	if activity == SPARRING:
 		PracticeDrills.stage(arena, "NEUTRAL", false, StandingEntry.DEFENDER_IDLE_GAP_M, LocalText.label("Sparring"), cut)
 		return
 	var entry: Dictionary = PracticeLessons.TABLE[lesson()]
@@ -373,17 +338,15 @@ func _physics_process(delta: float) -> void:
 	if phase == "walk":
 		_point_the_way()
 		return
-	if phase == "over":
+	if phase != "train":
 		return
-	if phase == "choose":
-		_posed_for += 1
-		if _posed_for == POSED_FRAMES:
-			arena.process_mode = Node.PROCESS_MODE_DISABLED
-		return
-	if activity == SPARRING:
-		over = arena.bout != null and arena.bout.phase == BoutDirector.Phase.OVER
-	else:
+	if activity != SPARRING:
 		_run_drill(delta)
+	elif arena.bout != null and arena.bout.phase == BoutDirector.Phase.OVER:
+		roll_grades.append(_roll_grade())
+		over = roll_grades.size() >= ROLLS
+		_show_result()
+		return
 	if over:
 		_show_result()
 
@@ -408,11 +371,18 @@ func _run_drill(delta: float) -> void:
 
 
 func grade() -> float:
-	## 0..1: the drill by its repetitions, the roll by how it ended.
+	## 0..1: the drill by its repetitions, sparring by the mean of its rolls (a roll not
+	## rolled is worth nothing).
 	if activity != SPARRING:
 		return clampf(float(reps) / DRILL_REPS, 0.0, 1.0)
-	if not over:
-		return 0.0
+	var sum: float = 0.0
+	for roll: float in roll_grades:
+		sum += roll
+	return sum / ROLLS
+
+
+func _roll_grade() -> float:
+	## The roll just ended, by how it ended for him.
 	var verdict: Dictionary = arena.bout.result
 	if int(verdict.get("winner", -1)) == 0:
 		return ROLL_WON
@@ -449,19 +419,29 @@ func _show_result() -> void:
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 10)
 	result.add_child(rows)
-	var title: String = "Sparring" if activity == SPARRING else str(CareerTraining.DRILLS[drill][0])
-	rows.add_child(_strip_label(LocalText.label(title), UiTokens.DISPLAY, UiTokens.INK))
-	rows.add_child(_strip_label(result_text(), UiTokens.LEAD, UiTokens.INK_2))
-	var worth: float = 1.0 + CareerTraining.PLAYED_BONUS * grade()
-	rows.add_child(_strip_label(LocalText.message("THIS BLOCK IS WORTH ×%.2f") % worth, UiTokens.BODY, UiTokens.ACCENT))
-	rows.add_child(UiKit.prompt_bar([["✕", "CONTINUE"]], UiTokens.BODY, HORIZONTAL_ALIGNMENT_CENTER))
+	var title: String = LocalText.label(str(CareerTraining.DRILLS[drill][0])) if activity != SPARRING else LocalText.message("ROLL %d OF %d") % [roll_grades.size(), ROLLS]
+	rows.add_child(_centered(title, UiTokens.DISPLAY, UiTokens.INK))
+	rows.add_child(_centered(result_text(), UiTokens.LEAD, UiTokens.INK_2))
+	if over:
+		var worth: float = 1.0 + CareerTraining.PLAYED_BONUS * grade()
+		rows.add_child(_centered(LocalText.message("THIS BLOCK IS WORTH ×%.2f") % worth, UiTokens.BODY, UiTokens.ACCENT))
+	rows.add_child(UiKit.prompt_bar([["✕", "CONTINUE" if over else "NEXT ROLL"]], UiTokens.BODY, HORIZONTAL_ALIGNMENT_CENTER))
+
+
+static func _centered(content: String, size: int, color: Color) -> Label:
+	var label: Label = UiTokens.head(content, size, color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
 
 
 func carry_on() -> void:
-	## ✕ on the result: the block keeps its worth and he is loose in the room; the door
-	## is what is left.
+	## ✕ on the result: the next roll, or the block keeps its worth and he is loose in
+	## the room with the door left.
 	result.queue_free()
 	result = null
+	if not over:
+		begin()
+		return
 	trained = true
 	close()
 	_stand_apart()
@@ -469,12 +449,12 @@ func carry_on() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if phase == "choose":
-		if event.is_action_pressed(&"ui_left"):
-			step_choice(-1)
-		elif event.is_action_pressed(&"ui_right"):
-			step_choice(1)
+		if event.is_action_pressed(&"ui_up"):
+			panel.step(-1)
+		elif event.is_action_pressed(&"ui_down"):
+			panel.step(1)
 		elif event.is_action_pressed(&"ui_accept"):
-			choose()
+			begin()
 		elif event.is_action_pressed(&"ui_cancel"):
 			back_to_the_room()
 		else:
@@ -490,9 +470,10 @@ func close() -> void:
 	if _closed:
 		return
 	_closed = true
-	if over or trained:
+	var done: bool = over or trained or not roll_grades.is_empty()
+	if done:
 		session.state.slots[slot] = SPARRING if activity == SPARRING else CareerTraining.block_id("drill", [drill])
-	CareerTraining.grade_block(session.state, slot, grade() if over or trained else 0.0)
+	CareerTraining.grade_block(session.state, slot, grade() if done else 0.0)
 	session.save()
 
 
@@ -503,9 +484,9 @@ func leave() -> void:
 
 
 func finish() -> Node:
-	## The same with no cover, at once (CampPlay.next's own node comes back).
+	## The same with no cover, at once (the hub comes back).
 	if _done:
 		return null
 	_done = true
 	close()
-	return CampPlay.next(session, arena)
+	return CampPlay.back(session, arena)
