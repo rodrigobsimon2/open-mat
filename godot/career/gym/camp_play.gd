@@ -40,6 +40,41 @@ static func next(session: CareerSession, from: Node) -> Node:
 	return hub
 
 
+static func go(session: CareerSession, from: Node) -> void:
+	## next() behind a black cover that says LOADING: the room is built with the cover
+	## already on screen, so nothing looks frozen or cut (operator 17/12/2026: "vai direto
+	## para o gym sem carregar nada", "abruptamente mudamos").
+	var tree: SceneTree = from.get_tree()
+	var cover: CanvasLayer = _cover(tree)
+	await tree.process_frame
+	await tree.process_frame
+	if is_instance_valid(from):
+		next(session, from)
+	cover.queue_free()
+
+
+static func _cover(tree: SceneTree) -> CanvasLayer:
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "CampLoading"
+	layer.layer = 101
+	var black: ColorRect = ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(black)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", UiTokens.SPACE_SM)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.add_child(UiSpinner.new(36.0))
+	var word: Label = CareerFifa.text(LocalText.label("LOADING"), 22, CareerStyle.TEXT, true)
+	word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(word)
+	(row.get_child(0) as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	layer.add_child(row)
+	tree.root.add_child(layer)
+	return layer
+
+
 static func dip(tree: SceneTree) -> void:
 	## The picture comes back from black, so no room is cut to (operator: "muda
 	## abruptamente").

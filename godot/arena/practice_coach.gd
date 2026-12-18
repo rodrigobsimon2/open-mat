@@ -53,6 +53,8 @@ const CHOOSE_TARGETS: Array[Dictionary] = [
 ## v2: the lesson list changed on 03/12/2026, so older progress is not read.
 const SAVE_KEY: String = "done_v2"
 const SAVE_PATH: String = "user://learn_to_play.cfg"
+## A command of another position of the lesson, on the card.
+const DIM_ALPHA: float = 0.35
 const WIDTH_PX: float = 484.0
 const INNER_PX: float = WIDTH_PX - 32.0
 const MARGIN_PX: float = 24.0
@@ -193,13 +195,28 @@ func _refresh_text() -> void:
 		if row["alt"] and not shown_or:
 			cue.add_child(HudRows.caption("or"))
 			shown_or = true
-		cue.add_child(HudRows.command(str(row["keys"]), str(row["do"]), INNER_PX))
+		var line: Control = HudRows.command(str(row["keys"]), str(row["do"]), INNER_PX)
+		line.set_meta(&"at", row["at"])
+		cue.add_child(line)
+	light_rows(cue, entry, arena.state_machine.current_state if arena != null and arena.state_machine != null else "")
 	if lesson == CHOOSE:
 		var target: String = LocalText.message(str(CHOOSE_TARGETS[choose_step]["name"]))
 		cue.add_child(HudRows.text(LocalText.message("The drill asks for: %s") % target, 17, ACCENT, true))
 	if entry.has("outro"):
 		cue.add_child(HudRows.text(str(entry["outro"]), 17, HudRows.MUTED))
 	_set_footer([["◀ ▶", "Lesson"], ["▲", "Repeat"], ["▼", "All lessons"]])
+
+
+static func light_rows(rows: Control, entry: Dictionary, state: String) -> void:
+	## In a lesson of several positions only the commands of the one he is in stay lit
+	## (operator 17/12/2026: the card offered the turtle drag in double underhooks).
+	var places: Dictionary = {}
+	for step: Dictionary in entry["steps"]:
+		places[str(step.get("at", PracticeLessons.start_state(entry)))] = true
+	for line: Node in rows.get_children():
+		if line.has_meta(&"at"):
+			var on: bool = places.size() < 2 or not places.has(state) or str(line.get_meta(&"at")) == state
+			(line as CanvasItem).modulate.a = 1.0 if on else DIM_ALPHA
 
 
 func _refresh_header(entry: Dictionary) -> void:
@@ -339,6 +356,7 @@ func _physics_process(delta: float) -> void:
 	var state: String = arena.state_machine.current_state
 	if not arena.is_transitioning:
 		visited[state] = true
+		light_rows(cue, PracticeLessons.TABLE[lesson], state)
 	complete = reached_goal(state)
 	match lesson:
 		WALK:

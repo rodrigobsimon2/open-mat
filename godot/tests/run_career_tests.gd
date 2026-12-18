@@ -30,6 +30,7 @@ func _run() -> void:
 	_test_coaching_survives_reload()
 	_test_stamina_ceiling()
 	_test_rivals_arrive_worn()
+	_test_header_fits()
 	_test_run_button_fits()
 	_test_calendar()
 	_test_registration()
@@ -194,6 +195,9 @@ func _test_registration() -> void:
 	session.state.cash = rio_cost - 1
 	_expect(session.register_block_reason(rio) == "NOT ENOUGH MAT COINS" and not session.register(rio), "a dollar short of the fee does not enter")
 	session.state.cash = rio_cost
+	session.state.weekly_energy = 0
+	_expect(session.register_block_reason(rio).is_empty() and CareerWeek.planned_energy(session.state) == 0, "no energy lock on an event (operator 17/12/2026)")
+	session.state.weekly_energy = CareerState.FULL_ENERGY
 	_expect(session.register(rio) and session.state.cash == 0, "the fee alone enters (operator 15/12/2026: no travel cost)")
 	var ahead: CareerCalendar.CareerEvent = CareerCalendar._grand_slam(2026, 12)
 	session.state.cash = session.entry_cost(ahead)
@@ -213,6 +217,25 @@ func _test_old_travel(rio: CareerCalendar.CareerEvent) -> void:
 	_expect(old.cash == 280, "trips to events ahead come back, invited and fought ones do not (%d)" % old.cash)
 	CareerSession.refund_old_travel(old)
 	_expect(old.cash == 280 and old.registrations[rio.id] == CareerSession.ENTERED, "only once")
+
+
+func _test_header_fits() -> void:
+	## Operator 17/12/2026: MC, energy and followers spilled out of their plate.
+	for locale: String in ["en", "pt_BR"]:
+		TranslationServer.set_locale(locale)
+		var session: CareerSession = _session()
+		session.state.cash = 1234567
+		session.state.followers = 1234567
+		var hub: CareerHub = CareerHub.create(session)
+		root.add_child(hub)
+		var header: CareerHeader = hub.header
+		header.refresh(session.state, 0)
+		var inside: Rect2 = Rect2(Vector2.ZERO, header.resource_plate.size)
+		var need: float = header.resource_items.get_combined_minimum_size().x
+		_expect(header.resource_items.size.x >= need and inside.encloses(Rect2(header.resource_items.position, header.resource_items.size)), "%s: the resources fit their plate (%d of %d px)" % [locale, int(need), int(header.resource_items.size.x)])
+		_expect(header.resource_plate.position.x + header.resource_plate.size.x <= CareerFifa.LEFT + CareerFifa.SAFE_WIDTH + 0.5, "%s: the plate stays in the safe area" % locale)
+		hub.free()
+	TranslationServer.set_locale("en")
 
 
 func _test_run_button_fits() -> void:

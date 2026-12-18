@@ -105,7 +105,7 @@ static func planned_energy(state: CareerState, skip_slot: int = -1) -> int:
 	for index: int in range(CareerState.SLOT_COUNT):
 		if index != skip_slot and not state.slots[index].is_empty():
 			energy += int(CareerCatalog.action(state.slots[index]).get("energy", 0))
-	return mini(energy, CareerState.FULL_ENERGY)
+	return clampi(energy, 0, CareerState.FULL_ENERGY)  # an event entered on low energy leaves 0
 
 
 static func _available_energy(state: CareerState) -> int:

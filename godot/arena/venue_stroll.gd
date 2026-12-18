@@ -29,6 +29,10 @@ const CAMERA_BACK_M: float = 3.6
 const CAMERA_HEIGHT_M: float = 1.9
 const CAMERA_TURN_RAD_PER_SEC: float = 2.2
 const CAMERA_FOLLOW: float = 5.0
+## Walking into a room (face_camera): how long he is shown from the front, and how fast
+## the camera then comes round. Calibration.
+const ENTRANCE_SEC: float = 0.8
+const ENTRANCE_TURN_RAD_PER_SEC: float = 3.5
 
 var rig: FighterRig
 var way: VenueWalkway
@@ -40,6 +44,9 @@ var target_area: Rect2 = Rect2()
 var active: bool = true
 var camera: Camera3D
 var camera_yaw: float = 0.0
+## A closed room: the camera never leaves it (empty = no walls). Behind the wall the
+## picture was black (operator 17/12/2026: "aparece uma tela preta").
+var camera_room: Rect2 = Rect2()
 var prompt_text: String
 var _contact: MatContact
 var _walk_speed: float = MixamoMotion.WALK_SPEED_M_S
@@ -51,6 +58,8 @@ var bowed: bool = false
 var bowing: bool = false
 ## LS does not move him (he stretches or sits); the camera and the ring go on.
 var hold: bool = false
+var _entrance_sec: float = 0.0
+var _swing: float = 0.0
 
 
 static func create(
@@ -103,6 +112,30 @@ func retarget(goal: Vector2, prompt: String, within: float = REACH_M) -> void:
 	if prompt != prompt_text:
 		prompt_text = prompt
 		PadGlyphs.set_text(_prompt, LocalText.prompt(prompt))
+
+
+func face_camera(room: Rect2) -> void:
+	## A room he walks into: the camera inside it, in front of him (operator 17/12/2026:
+	## "tem que focar na frente nessa hora se não a gente acha que travou o jogo").
+	## It shows him for ENTRANCE_SEC and comes round behind him; LS waits for it.
+	camera_room = room
+	camera_yaw = rig.global_rotation.y + PI
+	_entrance_sec = ENTRANCE_SEC
+	_swing = PI
+	_follow(1.0)
+
+
+func entering() -> bool:
+	return _swing > 0.0
+
+
+func _enter(delta: float) -> void:
+	_entrance_sec -= delta
+	if _entrance_sec > 0.0:
+		return
+	var turn: float = minf(_swing, ENTRANCE_TURN_RAD_PER_SEC * delta)
+	camera_yaw += turn
+	_swing -= turn
 
 
 func linger() -> void:
@@ -171,6 +204,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if bowing:
 		bowing = rig.current_position() < rig.anim_player.current_animation_length - 0.05
+	elif entering():
+		_enter(delta)
 	elif not hold:
 		walk(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y), delta)
 	var look: Vector2 = PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
@@ -186,6 +221,9 @@ func _follow(delta: float) -> void:
 	var focus: Vector3 = rig.global_position + Vector3.UP * 1.25
 	var behind: Vector3 = Vector3(-sin(camera_yaw), 0, -cos(camera_yaw)) * CAMERA_BACK_M
 	var wanted: Vector3 = rig.global_position + behind + Vector3.UP * CAMERA_HEIGHT_M
+	if camera_room.has_area():
+		wanted.x = clampf(wanted.x, camera_room.position.x, camera_room.end.x)
+		wanted.z = clampf(wanted.z, camera_room.position.y, camera_room.end.y)
 	camera.global_position = camera.global_position.lerp(wanted, clampf(CAMERA_FOLLOW * delta, 0.0, 1.0))
 	camera.look_at(focus)
 

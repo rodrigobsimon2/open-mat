@@ -243,6 +243,7 @@ func _test_title_presentation() -> void:
 	_expect(LocalText.division("Light / 168.0 lbs / 76.0 kg") == "LEVE / 76,0 kg", "division caption is localized, with the kilos of the table")
 	_expect(LocalText.division("LIGHT") == "LEVE" and LocalText.division("−65.9 KG") == "−65,9 kg", "IBJJF names and ADCC limits use their own display formats")
 	_expect("Ande pelo tatame" in PracticeLessons.cue(PracticeLessons.TABLE[0]), "lesson steps are localized")
+	_test_lesson_rows()
 	options.units.pressed.emit()
 	_expect(LocalText.weight(155) == "155 lbs" and LocalText.height(185, "6'1\"") == "6'1\"", "imperial override applies to both displayed measurements")
 	var saved: ConfigFile = ConfigFile.new()
@@ -333,6 +334,28 @@ func _check_menu_and_practice(title: TitlePresentation) -> void:
 	_expect(gym.coach.lesson == PracticeCoach.SURVIVE and gym.submission_minigame.active, "restart repeats current exercise")
 	gym.free()
 	await process_frame
+
+
+func _test_lesson_rows() -> void:
+	## Operator 17/12/2026: in double underhooks the card offered the drag from the back.
+	var entry: Dictionary = PracticeLessons.TABLE[PracticeCoach.BACK]
+	var card: VBoxContainer = VBoxContainer.new()
+	for row: Dictionary in PracticeLessons.rows(entry):
+		var line: Control = Control.new()
+		line.set_meta(&"at", row["at"])
+		card.add_child(line)
+	var lit: Callable = func(state: String) -> Array:
+		PracticeCoach.light_rows(card, entry, state)
+		return card.get_children().map(func(line: Control) -> bool: return line.modulate.a == 1.0)
+	_expect(lit.call("CLINCH_D_UNDER") == [true, false], "in double underhooks only the duck under is lit")
+	_expect(lit.call("CLINCH_BACK") == [false, true], "behind him only the drag to the turtle is lit")
+	_expect(lit.call("GROUND_BACKSIDECTRL") == [true, true], "elsewhere the card is whole")
+	card.free()
+	var title: TitlePresentation = TitlePresentation.new()
+	var arena: GrapplingArena = title.launch_practice()
+	_expect(arena.event_uniform, "Learn to Play wears the UFC BJJ uniform of its bowl")
+	arena.free()
+	title.free()
 
 
 func _test_soundtrack() -> void:

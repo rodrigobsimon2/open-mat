@@ -2,9 +2,11 @@
 # Scan address built in, and publishes both as a release of this repository
 # (operator, 14/12/2026). The work is in tools/export_game.sh.
 #
-# Three jobs: build, defender (Microsoft Defender reads every file to be published,
-# operator, 15/12/2026: "passar nas análises dos antivirus") and publish, which only
-# runs when Defender found nothing, over the same bytes (SHA256SUMS.txt).
+# Four jobs: build, dmg (the Mac app as a disk image, made and opened on a Mac: operator,
+# 17/12/2026, the zip downloaded from the site "saiu Open Mat.download e ninguém conseguiu
+# abri-lo"), defender (Microsoft Defender reads every file to be published, operator,
+# 15/12/2026: "passar nas análises dos antivirus") and publish, which only runs when
+# Defender found nothing, over the same bytes (SHA256SUMS.txt).
 #
 # Version: config/version in godot/project.godot; build number: the run number.
 # Run by hand (Actions -> Release -> Run workflow, or `gh workflow run release.yml`):
@@ -104,9 +106,12 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-  defender:
+  # The site's Mac download. A browser hands a .dmg over as it is; the 1 GB zip was
+  # unpacked by Safari on the way and left "Open Mat.download" behind (cause inferred,
+  # not reproduced). The zip stays in the release for gh and tools/setup_mac.sh.
+  dmg:
     needs: build
-    runs-on: windows-2025
+    runs-on: macos-latest
     timeout-minutes: 60
     permissions:
       contents: read
@@ -114,6 +119,56 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release-files
+          path: release
+
+      # ditto keeps what makes the bundle an app; the ad-hoc signature is made again
+      # here, where it can be verified.
+      - name: Build the disk image
+        run: |
+          mkdir stage
+          ditto -x -k release/OpenMat-macos.zip stage
+          codesign --force --deep -s - "stage/Open Mat.app"
+          codesign --verify --deep --strict "stage/Open Mat.app"
+          ln -s /Applications stage/Applications
+          hdiutil create -volname "Open Mat" -srcfolder stage -format UDZO -ov OpenMat-macos.dmg
+
+      # The image as a player gets it: mounted, signature intact, the game starts.
+      - name: Open the disk image
+        run: |
+          hdiutil attach OpenMat-macos.dmg -nobrowse -readonly -mountpoint "$RUNNER_TEMP/volume"
+          app="$RUNNER_TEMP/volume/Open Mat.app"
+          codesign --verify --deep --strict "$app"
+          test -L "$RUNNER_TEMP/volume/Applications"
+          binary=$(find "$app/Contents/MacOS" -type f -perm +111 | head -n 1)
+          "$binary" --headless --quit-after 120 2>&1 | tee "$RUNNER_TEMP/run.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load" "$RUNNER_TEMP/run.log"; then
+            echo "::error::the game from the disk image started with errors."
+            exit 1
+          fi
+          hdiutil detach "$RUNNER_TEMP/volume"
+          shasum -a 256 OpenMat-macos.dmg > OpenMat-macos.dmg.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-dmg
+          path: |
+            OpenMat-macos.dmg
+            OpenMat-macos.dmg.sha256
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  defender:
+    needs: [build, dmg]
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
           path: release
 
       # The runner excludes its whole disk from Defender; -DisableRemediation makes a
@@ -136,18 +191,22 @@ jobs:
           exit 0
 
   publish:
-    needs: [build, defender]
+    needs: [build, dmg, defender]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: release-files
+          pattern: release-*
+          merge-multiple: true
           path: release
 
       - name: Check the files against SHA256SUMS.txt
         working-directory: release
-        run: grep -v ' OpenMat.exe$' SHA256SUMS.txt | sha256sum --check --strict
+        run: |
+          cat OpenMat-macos.dmg.sha256 >> SHA256SUMS.txt
+          rm OpenMat-macos.dmg.sha256
+          grep -v ' OpenMat.exe$' SHA256SUMS.txt | sha256sum --check --strict
 
       - name: Publish the release
         working-directory: release
@@ -159,7 +218,7 @@ jobs:
           cat >"$RUNNER_TEMP/notes.md" <<NOTES
           Versão ${version}, build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}. Face Scan: ${OPENMAT_SERVER}. Projeto pessoal, educacional e sem fins lucrativos.
 
-          macOS (Apple Silicon): abra OpenMat-macos.zip e rode Open Mat.app. A assinatura é ad-hoc, sem notarização: baixado pelo navegador, o macOS bloqueia na primeira vez (Ajustes do Sistema -> Privacidade e Segurança -> Abrir Mesmo Assim). Baixado pelo gh, abre direto.
+          macOS (Apple Silicon): abra OpenMat-macos.dmg e arraste Open Mat para Aplicativos (o OpenMat-macos.zip traz o mesmo app). A assinatura é ad-hoc, sem notarização: baixado pelo navegador, o macOS bloqueia na primeira vez (Ajustes do Sistema -> Privacidade e Segurança -> Abrir Mesmo Assim). Baixado pelo gh, abre direto.
 
           Windows: extraia OpenMat-windows.zip e rode OpenMat.exe (o .pck fica na mesma pasta).
 
@@ -178,5 +237,5 @@ jobs:
             set -- --title "Open Mat $version (build $GITHUB_RUN_NUMBER, $(date -u +%d/%m/%Y))" --prerelease
           fi
           # The .pck files and update.json are what installed games update from (release "latest").
-          gh release create "$tag" OpenMat-macos.zip OpenMat-windows.zip OpenMat-macos.pck OpenMat-windows.pck \
+          gh release create "$tag" OpenMat-macos.dmg OpenMat-macos.zip OpenMat-windows.zip OpenMat-macos.pck OpenMat-windows.pck \
             update.json SHA256SUMS.txt --target "$GITHUB_SHA" "$@" --notes-file "$RUNNER_TEMP/notes.md"

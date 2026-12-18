@@ -196,8 +196,8 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 	if weeks_until(event) == 0:
 		if CareerWeek.camp_done(state):
 			return "CAMP ALREADY RUN"
-		if CareerWeek.planned_energy(state) < CareerWeek.EVENT_ENERGY:
-			return "ADJUST CAMP · NEED %d ENERGY FOR EVENT" % CareerWeek.EVENT_ENERGY
+		# No energy lock (operator 17/12/2026: "não quero essa trava"): the week's energy
+		# just bottoms out at 0 (CareerWeek.run_week).
 	if state.cash < entry_cost(event):
 		return "NOT ENOUGH MAT COINS"
 	return ""

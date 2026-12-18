@@ -19,7 +19,7 @@ const COVER_SCREEN_PATH: String = PRESENTATION_DIR + "open-mat-26-presentation-s
 ## The logo's own piece of the cover and its place on the 1920 x 1080 screen. Over the
 ## wall it gives the whole picture back (tools/cover_art, from inputs/cover/).
 const COVER_LOGO_PATH: String = PRESENTATION_DIR + "open-mat-cover-logo.png"
-const COVER_LOGO_RECT: Rect2 = Rect2(24.0, 96.0, 756.0, 432.0)
+const COVER_LOGO_RECT: Rect2 = Rect2(60.0, 96.0, 756.0, 432.0)
 const UFC_BJJ_LOGO_PATH: String = PRESENTATION_DIR + "ufc-bjj-logo.png"
 const ADCC_LOGO_PATH: String = PRESENTATION_DIR + "adcc-logo.png"
 const IBJJF_LOGO_PATH: String = PRESENTATION_DIR + "ibjjf-logo.svg"
@@ -497,6 +497,8 @@ func launch_practice() -> GrapplingArena:
 	var arena: GrapplingArena = (load(ARENA_SCENE_PATH) as PackedScene).instantiate() as GrapplingArena
 	arena.ruleset = "ufc_bjj"
 	arena.practice = true
+	# The bowl is the UFC BJJ's: both wear its uniform (operator 17/12/2026).
+	arena.event_uniform = true
 	arena.opponent_ai = false
 	arena.play_pre_fight_intro = false
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())

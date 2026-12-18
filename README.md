@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="godot/assets/presentation/open-mat-logo.png" alt="Open Mat" width="420">
+  <img src="godot/assets/presentation/open-mat-cover-logo.png" alt="Open Mat The Game" width="420">
 </p>
 
 # Open Mat
@@ -106,7 +106,9 @@ rsync -a godot/ /tmp/om/godot/
 tools/export_game.sh /tmp/om/godot build https://openmat-web-production.up.railway.app
 ```
 
-O app do Mac tem assinatura ad-hoc, sem notarização. Baixado pelo navegador, o
+O download do Mac no site é o `OpenMat-macos.dmg`, montado e aberto num Mac do
+GitHub pela etapa `dmg` do workflow; o `OpenMat-macos.zip` continua na release
+para o `gh`. O app do Mac tem assinatura ad-hoc, sem notarização. Baixado pelo navegador, o
 macOS bloqueia a primeira abertura: Ajustes do Sistema → Privacidade e
 Segurança → Abrir Mesmo Assim.
 

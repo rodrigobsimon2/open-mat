@@ -134,10 +134,13 @@ static func in_group(group: int) -> Array[int]:
 
 
 static func rows(lesson: Dictionary) -> Array[Dictionary]:
-	## The card's command rows: {"keys", "do", "alt"} with the pad input resolved.
+	## The card's command rows: {"keys", "do", "alt", "at"} with the pad input resolved;
+	## "at" is the position the command belongs to (the same input does another move
+	## elsewhere: L2 + RS ↓ in double underhooks is not the drag from the back).
 	var out: Array[Dictionary] = []
 	for step: Dictionary in lesson["steps"]:
-		out.append({"keys": keys_for(lesson, step), "do": str(step["do"]), "alt": bool(step.get("alt", false))})
+		var at: String = str(step.get("at", start_state(lesson)))
+		out.append({"keys": keys_for(lesson, step), "do": str(step["do"]), "alt": bool(step.get("alt", false)), "at": at})
 	return out
 
 

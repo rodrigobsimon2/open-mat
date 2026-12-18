@@ -14,6 +14,8 @@ const LAMP_COLOR: Color = Color("#fff3df")
 
 var way: VenueWalkway = VenueWalkway.new()
 var staff: VenueStaff
+## Where a camera may be: inside the walls (VenueStroll.camera_room).
+var inside: Rect2
 ## False inside a GrapplingArena, which brings its own sky and key light.
 var standalone: bool = true
 
@@ -26,6 +28,7 @@ func raise(half: Vector2, floor_color: Color, start: Vector2) -> void:
 		_wall(Vector3(half.x * 2.0, 0.2, 0.0), Vector3(0, 0, side * (half.y + 0.1)))
 		_wall(Vector3(0.2, 0.0, half.y * 2.0), Vector3(side * (half.x + 0.1), 0, 0))
 	way.floor_height = 0.0
+	inside = Rect2(-half, half * 2.0).grow(-0.3)
 	way.add_area(VenueWalkway.WARMUP, -half + Vector2(0.4, 0.4), half - Vector2(0.4, 0.4))
 	way.warmup_start = start
 	way.warmup_facing = Vector2(0, -1)

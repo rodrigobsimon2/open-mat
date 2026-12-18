@@ -253,6 +253,18 @@ class ExportGameTest(unittest.TestCase):
             self.assertIn(f"{heading} {version}", page)
             self.assertEqual(set(re.findall(r"\b\d+\.\d+\.\d+\b", page)), {version})
 
+    def test_site_offers_the_mac_disk_image(self):
+        # Operator, 17/12/2026: the zip downloaded from the site came out as
+        # "Open Mat.download"; the release workflow builds and publishes the .dmg.
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        self.assertIn("hdiutil create", workflow)
+        self.assertRegex(workflow, r'gh release create "\$tag" OpenMat-macos\.dmg ')
+        self.assertIn("needs: [build, dmg, defender]", workflow)
+        for path in ("site/index.html", "site/en/index.html"):
+            page = (ROOT / path).read_text()
+            self.assertIn("releases/download/latest/OpenMat-macos.dmg", page)
+            self.assertNotIn("OpenMat-macos.zip", page)
+
     def test_presets_are_the_ones_the_script_exports(self):
         presets = configparser.ConfigParser(comment_prefixes=(";",), interpolation=None)
         presets.read(ROOT / "godot/export_presets.cfg")

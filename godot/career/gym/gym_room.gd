@@ -14,7 +14,21 @@ const MAT_COLOR: Color = Color("#22303a")
 const MAT_SIZE: Vector3 = Vector3(2.4, 0.04, 1.6)
 const TURF_COLOR: Color = Color("#1f4a33")
 const PLATFORM_M: float = 2.4
-## Where he stands for each exercise (he faces the room, +Z).
+## He lifts facing the mirror wall (-Z), so nobody coming from the room walks through
+## the weight lying ahead of him.
+const FACING_YAW: float = PI
+## What he lifts at each place, lying where the exercise's own clip picks it up
+## (operator 17/12/2026: "não deixe as barras lá do outro lado para aparecer magicamente
+## na frente do player já deixe elas posicionadas"): [what, where from his place, x to
+## his left and y ahead of him]. Measured on the palms (tools/measure_gym_grip.gd).
+const RESTS: Dictionary = {
+	"squat": ["barbell", Vector2(0.0, 0.18)],
+	"snatch": ["barbell", Vector2(0.0, 0.18)],
+	"high_pull": ["kettlebell", Vector2(0.0, 0.46)],
+	"swing": ["kettlebell", Vector2(0.05, 0.19)],
+}
+const WEIGHT_ASSETS: Dictionary = {"barbell": "gym-barbell", "kettlebell": "gym-kettlebell"}
+## Where he stands for each exercise.
 const STATIONS: Dictionary = {
 	"squat": Vector2(-4.6, -2.6),
 	"snatch": Vector2(-1.5, -2.8),
@@ -26,14 +40,12 @@ const STATIONS: Dictionary = {
 ## [asset, where from the room's middle, yaw]: the equipment that only stands there.
 const FURNITURE: Array = [
 	["gym-squat-rack", Vector3(-4.6, 0.0, -4.1), 0.0],
-	["gym-barbell", Vector3(-1.5, 0.0, -4.35), 0.0],
-	["gym-barbell", Vector3(1.5, 0.0, -4.35), 0.0],
 	["dojo-stall-bars", Vector3(-6.82, 0.0, -3.4), PI / 2.0],
 	["gym-plate-tree", Vector3(-6.3, 0.0, -1.6), PI / 2.0],
 	["gym-pullup-rig", Vector3(-6.0, 0.0, 1.3), PI / 2.0],
 	["team-bench", Vector3(-5.9, 0.0, 4.5), PI],
 	["gym-lockers", Vector3(-3.3, 0.0, 4.65), PI],
-	["trash-bin", Vector3(1.9, 0.0, 4.55), 0.0],
+	["trash-bin", Vector3(2.82, 0.0, 4.6), 0.0],  # clear of the door's 5 m wall
 	["gym-plyo-boxes", Vector3(4.0, 0.0, 4.55), PI],
 	["drinks-cooler", Vector3(5.7, 0.0, 4.6), PI],
 	["dojo-water-fountain", Vector3(6.7, 0.0, 3.3), -PI / 2.0],
@@ -55,6 +67,11 @@ const PEOPLE: Array = [
 ]
 
 
+## exercise -> the holder of its weight, and where it lies.
+var weights: Dictionary = {}
+var rests: Dictionary = {}
+
+
 func _ready() -> void:
 	raise(HALF, FLOOR_COLOR, START)
 	# The mirror of the lifting wall: a brighter, smoother panel (no reflection is drawn).
@@ -65,7 +82,7 @@ func _ready() -> void:
 	_box(Vector3(11.0, 0.012, 1.5), Vector3(0.6, 0.006, 2.6), TURF_COLOR, 1.0)
 	for x: float in [-3.9, -1.9, 0.1, 2.1, 4.1, 6.1]:
 		_box(Vector3(0.06, 0.014, 1.5), Vector3(x, 0.007, 2.6), Color("#d8dcd2"), 0.9)
-	for id: String in ["push_up", "plank", "swing", "squat"]:
+	for id: String in ["push_up", "plank"]:
 		_box(MAT_SIZE, Vector3(STATIONS[id].x, MAT_SIZE.y * 0.5, STATIONS[id].y), MAT_COLOR, 0.9)
 	_box(MAT_SIZE, Vector3(0.2, MAT_SIZE.y * 0.5, 1.0), MAT_COLOR, 0.9)
 	furnish(FURNITURE)
@@ -73,8 +90,31 @@ func _ready() -> void:
 		VenueProps.put(self, "gym-kettlebell", Vector3(row[0], 0.0, -4.55), 0.3 * row[0], Vector3.ONE * row[1])
 	way.blocked.append(Rect2(3.1, -4.8, 2.0, 0.5))
 	VenueExitDoor.build(self, Vector3(DOOR.x, 0.0, HALF.y - 0.2), PI, WALL_COLOR)
+	_lay_weights()
 	lamps([Vector2(-4, -2.5), Vector2(0, -2.5), Vector2(4, -2.5), Vector2(-4, 2), Vector2(0, 2), Vector2(4, 2)], 1.5, 1)
 	people(PEOPLE)
+
+
+func _lay_weights() -> void:
+	## Each weight in a holder GymSession moves: the bar's origin is its middle, the
+	## bell's the top of its handle (GymGrip.pose_of).
+	for id: String in RESTS:
+		var what: String = RESTS[id][0]
+		var bell: bool = what == "kettlebell"
+		var size: Vector3 = VenueProps.size(WEIGHT_ASSETS[what])
+		var holder: Node3D = Node3D.new()
+		holder.name = what
+		add_child(holder, true)
+		VenueProps.put(holder, WEIGHT_ASSETS[what], Vector3(0.0, -size.y * (1.0 if bell else 0.5), 0.0))
+		var facing: Basis = Basis(Vector3.UP, FACING_YAW)
+		var ahead: Vector2 = RESTS[id][1]
+		var height: float = size.y - GymGrip.HANDLE_TOP_M if bell else size.y * 0.5
+		var at: Vector3 = Vector3(STATIONS[id].x, height, STATIONS[id].y) + facing * Vector3(ahead.x, 0.0, ahead.y)
+		holder.transform = Transform3D(facing, at)
+		weights[id] = holder
+		rests[id] = holder.transform
+		if not bell:
+			way.blocked.append(Rect2(Vector2(at.x - size.x * 0.5, at.z - 0.08), Vector2(size.x, 0.16)))
 
 
 static func station(exercise: String) -> Vector2:

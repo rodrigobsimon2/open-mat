@@ -242,6 +242,12 @@ pequeno, o script recusa com a conta. Nesse caso, use um editor autocontido
 executável (operador, 15/12/2026: "isso é uma decisão minha e eu estou disposto a
 correr os riscos"; são gravações comerciais, sem licença). O processador do Face Scan (`worker.py`) também não vai, porque
 exige a chave secreta do Supabase: ele roda no Railway (ver **Face Scan**).
+**Imagem de disco do Mac** (operador, 17/12/2026: o zip baixado pelo site "saiu Open
+Mat.download e ninguém conseguiu abri-lo"). A etapa `dmg` do workflow, num Mac do
+GitHub, extrai o zip, refaz a assinatura ad-hoc, monta `OpenMat-macos.dmg` com o atalho
+de Aplicativos, monta a imagem, confere a assinatura e abre o jogo em headless. O site
+baixa o `.dmg`; o zip segue na release para o `gh` e o `setup_mac.sh`. A causa (o Safari
+descompactando 1 GB) é inferência, e a etapa ainda não rodou.
 Baixado pelo navegador, o app do Mac é barrado na primeira abertura
 (Ajustes → Privacidade e Segurança → Abrir Mesmo Assim). Baixado pelo `gh`, abre
 direto. Para rodar localmente:
@@ -252,11 +258,13 @@ pasta que recebe. Regressão em `tests/test_export_game.py`.
 também, temos as imagens no nosso repo, adicione checksums tudo para ficar o mais
 clean possivel e passar nas análises dos antivirus"). `tools/build_app_icon.py`
 recorta o escudo do logo em `godot/assets/app/` (`icon.png`, `icon.ico`, `icon.icns`).
+O escudo da logo de 17/12/2026 é quase duas vezes mais largo que alto: entra inteiro, e
+o azul e o vermelho dele continuam até em cima e até embaixo do quadrado.
 O export troca o ícone e os dados do `.exe` sem refazer o checksum do cabeçalho, e
 `tools/pe_checksum.py` o corrige. O Debug Drawer sai da cópia do build
 (`drop_diagnostics`): era uma DLL de terceiros sem assinatura que o jogo não usa, e
 o zip do Windows só pode ter o `.exe` e o `.pck`. A release leva `SHA256SUMS.txt`, e
-a página ensina a conferir. O workflow tem três etapas: `build`, `defender` (o
+a página ensina a conferir. O workflow tem quatro etapas: `build`, `dmg`, `defender` (o
 Microsoft Defender lê todos os arquivos, com uma amostra EICAR que prova que ele
 está lendo) e `publish`, que só roda se ele não achar nada. O ícone do arquivo só
 muda para quem baixa de novo, porque a atualização não mexe nos arquivos instalados.
@@ -731,8 +739,10 @@ POST-FIGHT → HUB`.
   nome aparece uma vez, e a posição volta sem corte ("não entre em tela preta dizendo rep
   1/3"; `PracticeDrills.stage(..., cut = false)`). 3 repetições em 120 s contra um
   parceiro 8 pontos de overall abaixo ("certa dificuldade mas não tão difícil"). Os
-  números são calibração minha. **Som**: não há som de treino do original identificado
-  (os eventos Wwise exportados são só hashes); na academia a campainha não toca, o aviso
+  números são calibração minha. **Som**: o original tem um banco de sons dos minijogos de treino
+  (`UFC_TRAINING_GAMES`, 19 eventos; tabela, endereços e lacunas em
+  `analysis/audio/training_games/README.md`), mas o minijogo e o momento de cada som não
+  foram identificados, e nenhum foi ligado; na academia a campainha não toca, o aviso
   de finalização fica mudo e os sons da luta saem 8 dB mais baixos
   (`FightSfx.TRAINING_DB`). No tatame só há tatame e gente (o espaldar saiu, os bonecos
   foram para a faixa de madeira), e todos nas duas salas vestem roupa de treino,
@@ -747,6 +757,54 @@ POST-FIGHT → HUB`.
   Regressão em `run_gym_tests.gd`. Conferido por teste e por captura offscreen em OpenGL;
   os comandos, a dificuldade do drill, o volume e o ritmo do rola não foram jogados por
   ninguém.
+- **Gyms, terceira revisão** (operador, 17/12/2026: "tá tudo zuado tanto os movimentos
+  quanto as dinamicas"). Onde este item contradiz o anterior, vale este.
+  **Entrada**: `CampPlay.go` cobre a tela de preto com LOADING antes de montar a sala
+  ("aparece uma tela preta [...] a gente acha que travou o jogo"); a câmera do
+  `VenueStroll` começa de frente para o atleta e gira para trás dele (`face_camera`), e
+  nunca sai das paredes (`camera_room`, `TrainingRoom.inside`). ○ andando não faz nada nas
+  duas salas: só ✕ na porta sai. **Força** por ritmo, como na 2K (decisão dele): o clipe
+  da repetição toca sozinho e o comando é apertado quando a marca passa pelo pico
+  (`GymReps`: agachamento RS ↓, flexão R2, arranco e puxada L2 + R2, swing ✕; a nota é a
+  distância ao pico, repetição sem comando vale 0 e a seguinte sai mais lenta; a prancha
+  segue no `GymBalance`). O corpo ficava congelado porque o `AnimationPlayer` ignora
+  `seek` com `speed_scale` 0. ○ durante o exercício larga com o clipe `_END` e as
+  repetições feitas valem. As barras e os kettlebells já estão no chão de cada estação
+  (`GymRoom.RESTS`, onde o próprio clipe os pega; as barras da parede saíram); ✕ junto
+  da estação faz o atleta andar até o lugar e virar para o espelho. `GymGrip` leva a
+  peça para fora das cápsulas do corpo e as mãos até ela por IK de dois ossos; as mãos
+  fecham e abrem nos segundos de `GymSession.GRAB_SEC`. Cada clipe do Mixamo recomeça
+  com o quadril na origem (o corpo pulava até 26 cm entre início, repetição e fim):
+  `GymSession._switch` desloca o rig pela diferença (`GymGrip.root_at`).
+  `godot --headless --path godot -s tools/measure_gym_grip.gd` mede vão e
+  atravessamento: com a peça na mão, o vão caiu de até 6,4 cm para 0,2 cm na barra e
+  1,9 cm no kettlebell da puxada, e a peça dentro do corpo de até 3,9 cm para 0.
+  **Peça na mão** (operador, 17/12/2026: "a barra nem o kettlebell estão nas mãos, tá
+  fantasma"). O kettlebell do swing se chamava `kettlebell2` na cena e era tratado como
+  barra, com as mãos a 40 cm uma da outra: agora o exercício diz a peça
+  (`GymSession.holds_bell`). A pegada é o oco do punho (média de `GRIP_BONES`), não o nó
+  dos dedos; o punho gira para os dedos correrem ao longo da barra (`_wrap`); a peça
+  fica dentro do alcance dos braços (`within_reach`, `ARM_SHARE` 0,94); o IK repete até
+  8 passadas amortecidas. `restore()` devolve posição, rotação e escala dos ossos do
+  braço: só a rotação voltava, e o braço esquerdo crescia 8 cm ao longo da sessão.
+  Medido na sessão rodando: vão de até 0,3 cm e peça fora do corpo nos quatro exercícios
+  com peça. Conferido por teste, pela medição e por fotos de perto das mãos; as
+  animações inteiras não foram vistas rodando. O bloco
+  passa a treinar os exercícios feitos, não os planejados. **Academia**: ✕ junto do
+  parceiro sempre abre a faixa com ROLA LIVRE e os seis específicos, começando no que o
+  bloco planejou ("tá indo pro sparring direto"); ○ na faixa devolve o atleta à sala. No
+  fim o placar some e um cartão no meio diz o resultado e quanto o bloco vale, com ✕
+  CONTINUAR; depois ele fica solto e sai pela porta. Saíram o aro do tatame e a lixeira
+  da porta; as estantes de troféu ficam a 0,9 m da logo. Janelas, ritmo e tempos são
+  calibração minha. Regressão em `run_gym_tests.gd`. Conferido por teste, pela medição e
+  por captura offscreen em OpenGL; nada foi jogado com o controle.
+- **Sem trava de energia** (operador, 17/12/2026: "não quero essa trava"). A inscrição
+  não pede mais 40 de energia para o evento (`CareerSession.register_block_reason`), e a
+  energia planejada só é presa entre 0 e o máximo (`CareerWeek.planned_energy`).
+- **Cabeçalho da carreira** (operador, 17/12/2026: "tudo desalinhado e vazando a div"). A
+  placa de MC, energia e seguidores mede o conteúdo e cresce para a esquerda
+  (`CareerHeader._fit_resource_plate`). Regressão em `run_career_tests.gd`
+  (`_test_header_fits`, inglês e português com números de sete dígitos).
 - **Convite não trava** (operador, 16/12/2026: "ser convidado para um evento do ufc
   bjj não trava você, mas aceitar o contrato com uma das duas sim"). Aceitar o convite
   de um card mantém as outras inscrições, menos a da mesma semana do card
@@ -1397,17 +1455,26 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
 
 ### Apresentação
 
-- **Capa** (operador, 15/12/2026: "não quero o cara na capa", "remover ela [a logo]
-  quando o fade do menu aparecer"). Um mural de letras pintadas, gerado por IA a partir
-  do pedido dele, no lugar da foto do atleta. A fonte é `inputs/cover/open-mat-cover.jpg`,
-  e `tools/cover_art` (Rust) a separa na parede sem a logo e no pedaço da imagem que tem
-  a logo: `cargo run --release --manifest-path tools/cover_art/Cargo.toml --
+- **Capa e logo** (operador, 17/12/2026: "Nova logo", "Nova capa", "atualize tudo onde
+  estão as antigas, site, jogo, etc"). As duas imagens vieram dele e ficam em
+  `inputs/cover/` (`open-mat-cover.jpg`, 2720 × 1530, e `open-mat-logo.png`, a logo
+  "The Open Mat Game" com fundo transparente). A capa de 15/12/2026 era só o mural de
+  letras ("não quero o cara na capa"); a nova traz um atleta diante do mural, por
+  decisão dele. `tools/cover_art` (Rust) separa a capa na parede sem a logo e no pedaço
+  da imagem que tem a logo ("remover ela [a logo] quando o fade do menu aparecer"):
+  `cargo run --release --manifest-path tools/cover_art/Cargo.toml --
   inputs/cover/open-mat-cover.jpg godot/assets/presentation`. Um sobre o outro devolvem
-  a imagem original. A logo some enquanto o menu entra e volta com ○. As letras começam
-  em x = 830 (`LETTERING_LEFT`), e todo texto da tela fica na parede lisa à esquerda.
-  Numa capa nova, meça de novo `LOGO` e `COVER_LOGO_RECT`. MEU LUTADOR e a montagem da
-  carreira têm fundo neutro, sem a capa (operador, 15/12/2026: "meu lutador deveria usar
-  uma tela neutra").
+  a imagem original. A parede debaixo da logo tem, em cada linha, o tom da parede dos
+  dois lados dela, com o grão da parede lisa de baixo: um tom só para o pedaço inteiro
+  deixava um retângulo mais claro nesta capa. A logo some enquanto o menu entra e volta
+  com ○. As letras do mural começam em x = 862 e todo texto da tela fica à esquerda de
+  x = 830 (`LETTERING_LEFT`). Numa capa nova, meça de novo `LOGO` e `COVER_LOGO_RECT`.
+  A logo aparada vira `open-mat-logo.png` (tela do estúdio), `open-mat-pause-logo.png`
+  (480 px, pausa e Moves) e `site/logo.png` e `logo.webp` (728 px); o README usa o
+  pedaço da capa, porque a logo é branca e sumiria no fundo claro do GitHub. Os ícones
+  saem de `tools/build_app_icon.py`. MEU LUTADOR e a montagem da carreira têm fundo
+  neutro, sem a capa (operador, 15/12/2026: "meu lutador deveria usar uma tela
+  neutra"). Conferido por captura offscreen da primeira tela e do menu.
 - **Câmera** (`GrapplingCamera`): mesmo perfil de transmissão em todos os
   eventos, com limites físicos de cada arena. No chão usa as câmeras autorais
   do original (`OriginalCameraShots`,
@@ -1699,7 +1766,11 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `run_presentation_tests.gd`. Nada disso foi visto no Forward+, e o custo de
   GPU do desfoque não foi medido.
 - **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
-  progresso em `user://learn_to_play.cfg` (`done_v2`).
+  progresso em `user://learn_to_play.cfg` (`done_v2`). Os dois vestem o uniforme do UFC
+  BJJ (`arena.event_uniform`, operador, 17/12/2026). Numa aula com mais de uma posição o
+  cartão só acende os comandos da posição atual (`PracticeCoach.light_rows`): em EM PÉ
+  7/8, L2 + RS ↓ nos double underhooks é a queda de body lock, e só nas costas em pé
+  leva à tartaruga.
 
 ## Face Scan (plano v4, pedido do operador em 14/12/2026)
 

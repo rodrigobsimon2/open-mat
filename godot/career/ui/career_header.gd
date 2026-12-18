@@ -19,6 +19,8 @@ const OVR_WIDTH: float = 76.0
 const PLATE_CUT_PX: float = 44.0
 const ATHLETE_WIDTH: float = OVR_X + OVR_WIDTH + PLATE_CUT_PX
 const RESOURCE_WIDTH: float = 560.0
+const RESOURCE_PAD_LEFT: float = 60.0
+const RESOURCE_PAD_RIGHT: float = 24.0
 const TAB_STRIP_SHARE: float = 0.58
 
 var session: CareerSession
@@ -27,6 +29,8 @@ var gym_label: Label
 var ovr_label: Label
 var cash_label: Label
 var energy_label: Label
+var resource_plate: SlantPlate
+var resource_items: HBoxContainer
 var followers_label: Label
 var cash_ghost: Label
 var energy_ghost: Label
@@ -91,13 +95,14 @@ func _build_athlete_plate() -> void:
 func _build_resource_plate() -> void:
 	var plate: SlantPlate = SlantPlate.new()
 	plate.cut_right = false
-	plate.position = Vector2(CareerFifa.LEFT + CareerFifa.SAFE_WIDTH - RESOURCE_WIDTH, CareerFifa.HEADER_Y)
-	plate.size = Vector2(RESOURCE_WIDTH, CareerFifa.PLATE_HEIGHT)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(plate)
+	resource_plate = plate
 	var items: HBoxContainer = CareerFifa.row(18)
 	items.alignment = BoxContainer.ALIGNMENT_END
-	CareerFifa.place(plate, items, Vector2(60.0, 0.0), Vector2(RESOURCE_WIDTH - 80.0, CareerFifa.PLATE_HEIGHT))
+	plate.add_child(items)
+	resource_items = items
+	_fit_resource_plate()
 	cash_label = _resource(items, "")
 	cash_ghost = _ghost(items)
 	items.add_child(_divider())
@@ -107,6 +112,18 @@ func _build_resource_plate() -> void:
 	items.add_child(_divider())
 	_resource(items, "FOLLOWERS", UiTokens.MUTED)
 	followers_label = _resource(items, "")
+
+
+func _fit_resource_plate() -> void:
+	## The plate is as wide as what it shows and grows to the left (operator 17/12/2026:
+	## "está tudo desalinhado e vazando a div" with long figures and Portuguese names).
+	var inner: float = resource_items.get_combined_minimum_size().x
+	var width: float = maxf(RESOURCE_WIDTH, inner + RESOURCE_PAD_LEFT + RESOURCE_PAD_RIGHT)
+	resource_plate.position = Vector2(CareerFifa.LEFT + CareerFifa.SAFE_WIDTH - width, CareerFifa.HEADER_Y)
+	resource_plate.size = Vector2(width, CareerFifa.PLATE_HEIGHT)
+	resource_items.position = Vector2(RESOURCE_PAD_LEFT, 0.0)
+	resource_items.size = Vector2(width - RESOURCE_PAD_LEFT - RESOURCE_PAD_RIGHT, CareerFifa.PLATE_HEIGHT)
+	resource_plate.queue_redraw()
 
 
 static func _resource(parent: Control, text: String, color: Color = UiTokens.INK) -> Label:
@@ -171,6 +188,7 @@ func refresh(state: CareerState, active_tab: int) -> void:
 	cash_label.add_theme_color_override("font_color", UiTokens.INK if state.debt <= 0 else UiTokens.ERROR)
 	energy_label.text = str(CareerWeek.planned_energy(state))  # what the planned blocks leave
 	followers_label.text = _thousands(state.followers)
+	_fit_resource_plate()
 	for index: int in range(tab_plates.size()):
 		var on: bool = index == active_tab
 		# The open tab is graphite with white text: cyan is only the D-pad focus,
@@ -205,8 +223,10 @@ func preview(delta: CareerWeek.Delta) -> void:
 	## Ghost values of a focused option (CareerEntryModal), cleared by clear_preview().
 	cash_ghost.text = CareerStyle.signed(delta.cash) if delta.cash != 0 else ""
 	energy_ghost.text = CareerStyle.signed(delta.energy) if delta.energy != 0 else ""
+	_fit_resource_plate()
 
 
 func clear_preview() -> void:
 	cash_ghost.text = ""
 	energy_ghost.text = ""
+	_fit_resource_plate()

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## What a strength session shows (GymSession), with no text (operator 17/12/2026: "muita
 ## poluição visual"): marks for the session's exercises done and, during an exercise, one
 ## bar with the repetitions as marks over it. The marker and the cream zone are GymReps'
-## (where the body is and where the command wants it); for the plank the marker is the
+## (where the repetition is and where the command is pressed); for the plank the marker is the
 ## body's sway and the zone the middle. DESIGN.md: graphite, cream for the target only.
 ## Example: hud.show_reps(reps)
 
@@ -14,6 +14,8 @@ var bar: Bar
 ## The repetitions of the exercise under way, over the bar; the session's exercises done.
 var rep_pips: TrainingPips
 var done_pips: TrainingPips
+## "○ STOP", under the bar while an exercise runs.
+var stop_hint: RichTextLabel
 
 
 class Bar:
@@ -41,6 +43,11 @@ func _ready() -> void:
 	rep_pips.position = BAR.position + Vector2(0.0, -30.0)
 	rep_pips.visible = false
 	add_child(rep_pips)
+	stop_hint = PadGlyphs.rich(LocalText.prompt("○  STOP"), 20, UiTokens.INK_2, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_RIGHT)
+	stop_hint.position = BAR.position + Vector2(BAR.size.x - 300.0, 28.0)
+	stop_hint.size = Vector2(300.0, 36.0)
+	stop_hint.visible = false
+	add_child(stop_hint)
 	done_pips = TrainingPips.new()
 	done_pips.total = CareerTraining.SESSION_EXERCISES
 	done_pips.position = DONE_AT
@@ -51,11 +58,13 @@ func show_done(count: int) -> void:
 	## Between exercises: only how many of the session's three are done.
 	bar.visible = false
 	rep_pips.visible = false
+	stop_hint.visible = false
 	done_pips.show_done(count)
 
 
 func show_reps(reps: GymReps) -> void:
 	bar.visible = true
+	stop_hint.visible = true
 	bar.marker = reps.marker
 	bar.zone = reps.zone
 	bar.queue_redraw()
@@ -65,6 +74,7 @@ func show_reps(reps: GymReps) -> void:
 
 func show_balance(balance: GymBalance) -> void:
 	bar.visible = true
+	stop_hint.visible = true
 	bar.marker = 0.5 + balance.offset * 0.5
 	bar.zone = Vector2(0.5, GymBalance.SAFE * 0.5)
 	bar.queue_redraw()

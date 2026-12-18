@@ -16,7 +16,11 @@ const MAT_EDGE_X: float = 5.0
 const MAT_CENTER: Vector2 = Vector2(-1.5, 0.0)
 const TILE: Vector2 = Vector2(1.0, 2.0)
 const MAT_COLORS: Array[Color] = [Color("#2a4d6b"), Color("#30566f")]
-const RING_COLOR: Color = Color("#c9b36a")
+## The trophy shelves hang this far from the logo's edge, and never nearer its middle
+## than SHELF_MIN_M (operator 17/12/2026: "está tapando a logo").
+const SHELF_GAP_M: float = 0.9
+const SHELF_MIN_M: float = 3.6
+const LOGO_HEIGHT_M: float = 1.5
 const WOOD_COLOR: Color = Color("#6b4f34")
 const MAT_TOP_M: float = 0.04
 const PAD_SIZE: Vector3 = Vector3(1.0, 1.5, 0.07)
@@ -26,9 +30,7 @@ const PAD_FRONT_END_X: float = 2.6
 const FURNITURE: Array = [
 	["dojo-grappling-dummy", Vector3(5.6, 0.0, 2.2), -PI / 2.0],
 	["dojo-grappling-dummy", Vector3(5.6, 0.0, 1.2), -PI / 2.0],
-	["dojo-trophy-shelf", Vector3(-4.2, 2.0, -5.84), 0.0],
-	["dojo-trophy-shelf", Vector3(1.2, 2.0, -5.84), 0.0],
-	["dojo-interval-timer", Vector3(-1.5, 3.3, -5.94), 0.0],
+	["dojo-interval-timer", Vector3(-1.5, 3.5, -5.94), 0.0],
 	["gym-floor-fan", Vector3(5.6, 0.0, -4.2), -PI / 5.0],
 	["dojo-cubby-shelf", Vector3(7.72, 0.0, 2.6), -PI / 2.0],
 	["team-bench", Vector3(7.6, 0.0, 0.6), -PI / 2.0],
@@ -37,7 +39,6 @@ const FURNITURE: Array = [
 	["dojo-water-fountain", Vector3(7.7, 0.0, -4.4), -PI / 2.0],
 	["dojo-cleaning-cart", Vector3(5.8, 0.0, -5.4), 0.0],
 	["mat-stack", Vector3(6.9, 0.0, -5.3), 0.0],
-	["trash-bin", Vector3(5.5, 0.0, 5.6), 0.0],
 	["hanging-speaker", Vector3(-7.4, 3.2, -5.5), PI / 4.0],
 	["hanging-speaker", Vector3(4.4, 3.2, -5.5), -PI / 4.0],
 ]
@@ -63,10 +64,19 @@ func _ready() -> void:
 	people(PEOPLE)
 	if logo != null:
 		_logo()
+	for side: float in [-1.0, 1.0]:
+		VenueProps.put(self, "dojo-trophy-shelf", Vector3(MAT_CENTER.x + side * shelf_offset(), 2.0, -HALF.y + 0.16), 0.0)
+
+
+func shelf_offset() -> float:
+	## How far from the logo's middle each trophy shelf hangs.
+	var half_logo: float = 0.0 if logo == null else LOGO_HEIGHT_M * logo.get_width() / maxf(logo.get_height(), 1.0) * 0.5
+	var half_shelf: float = VenueProps.size("dojo-trophy-shelf").x * 0.5
+	return minf(maxf(SHELF_MIN_M, half_logo + SHELF_GAP_M + half_shelf), MAT_EDGE_X - MAT_CENTER.x - half_shelf - 0.2)
 
 
 func _mats() -> void:
-	## 1 × 2 m tiles in two blues, laid like bricks, and the ring of the sparring area.
+	## 1 × 2 m tiles in two blues, laid like bricks.
 	var tiles: Array[Array] = [[], []]
 	var row: int = 0
 	var z: float = -HALF.y + TILE.y * 0.5
@@ -95,17 +105,7 @@ func _mats() -> void:
 		var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		instance.multimesh = multi
 		add_child(instance)
-	var ring: MeshInstance3D = MeshInstance3D.new()
-	var torus: TorusMesh = TorusMesh.new()
-	torus.inner_radius = 3.42
-	torus.outer_radius = 3.5
-	ring.mesh = torus
-	ring.scale = Vector3(1, 0.01, 1)
-	ring.position = Vector3(MAT_CENTER.x, 0.041, MAT_CENTER.y)
-	var paint: StandardMaterial3D = StandardMaterial3D.new()
-	paint.albedo_color = RING_COLOR
-	ring.material_override = paint
-	add_child(ring)
+	# No ring painted on the mats (operator 17/12/2026: "um circulo no meio pode tirar").
 	_box(Vector3(0.1, 0.05, HALF.y * 2.0), Vector3(MAT_EDGE_X + 0.05, 0.025, 0), Color("#15181b"), 0.6)
 
 
@@ -170,7 +170,7 @@ static func install(parent: Node3D, gym_id: String) -> DojoRoom:
 func _logo() -> void:
 	var sign: Sprite3D = Sprite3D.new()
 	sign.texture = logo
-	sign.pixel_size = 1.5 / maxf(logo.get_height(), 1.0)
+	sign.pixel_size = LOGO_HEIGHT_M / maxf(logo.get_height(), 1.0)
 	sign.position = Vector3(MAT_CENTER.x, 2.4, -HALF.y + 0.02)
 	sign.shaded = true
 	add_child(sign)

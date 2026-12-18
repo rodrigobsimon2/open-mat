@@ -16,11 +16,16 @@ const JPEG_QUALITY: u8 = 95;
 const SIZE: (u32, u32) = (2720, 1530);
 /// The logo and a margin of wall. 17 px of the picture are 12 of the 1920 x 1080
 /// screen, so it lands on whole pixels (TitlePresentation.COVER_LOGO_RECT).
-const LOGO: Rect = Rect { x: 34, y: 136, width: 1071, height: 612 };
+const LOGO: Rect = Rect { x: 85, y: 136, width: 1071, height: 612 };
 /// Plain wall right below, which covers the logo.
 const PLAIN_Y: u32 = LOGO.y + LOGO.height;
 /// Width of the blend from the picture to the cover-up, all of it in the margin.
 const FEATHER: f32 = 40.0;
+/// Columns of wall on each side of the logo, inside the margin, that give the tone.
+const SIDE: u32 = 30;
+const SMOOTH_ROWS: usize = 12;
+/// What is finer than this in the plain wall is its grain.
+const GRAIN_BLUR: f32 = 6.0;
 
 #[derive(Clone, Copy)]
 struct Rect {
@@ -37,28 +42,41 @@ fn cover_share(x: u32, y: u32, area: Rect) -> f32 {
     share * share * (3.0 - 2.0 * share)
 }
 
-/// Mean colour of a rectangle's outline, where the wall shows on every side.
-fn outline_mean(picture: &RgbImage) -> [f32; 3] {
-    let (mut sum, mut count) = ([0.0f32; 3], 0.0f32);
-    for (x, y, pixel) in picture.enumerate_pixels() {
-        if x == 0 || y == 0 || x == picture.width() - 1 || y == picture.height() - 1 {
-            (0..3).for_each(|channel| sum[channel] += f32::from(pixel[channel]));
-            count += 1.0;
-        }
-    }
-    sum.map(|total| total / count)
+/// Mean colour of `width` columns from `start` on every row, smoothed over SMOOTH_ROWS.
+fn side_tone(picture: &RgbImage, start: u32, width: u32) -> Vec<[f32; 3]> {
+    let rows: Vec<[f32; 3]> = (0..picture.height())
+        .map(|y| {
+            let mut sum = [0.0f32; 3];
+            for x in start..start + width {
+                (0..3).for_each(|channel| sum[channel] += f32::from(picture.get_pixel(x, y)[channel]));
+            }
+            sum.map(|total| total / width as f32)
+        })
+        .collect();
+    (0..rows.len())
+        .map(|y| {
+            let near = &rows[y.saturating_sub(SMOOTH_ROWS)..(y + SMOOTH_ROWS + 1).min(rows.len())];
+            [0, 1, 2].map(|channel| near.iter().map(|row| row[channel]).sum::<f32>() / near.len() as f32)
+        })
+        .collect()
 }
 
-/// The wall of `plain` in the tone of `logo`'s surroundings, blended at the edges.
-/// It is mirrored, so the same scratches do not show twice in a column.
+/// The wall under the logo: on every row, the tone runs from the wall left of the logo
+/// to the wall right of it (the wall darkens upward, and one mean for the whole piece
+/// left a lighter rectangle on the cover of 17/12/2026), with the grain of `plain` on
+/// top, mirrored so the same scratches do not show twice in a column. Blended at the
+/// edges.
 fn cover_up(logo: &RgbImage, plain: &RgbImage, area: Rect) -> RgbImage {
     let plain = imageops::flip_horizontal(plain);
-    let (target, found) = (outline_mean(logo), outline_mean(&plain));
+    let soft = imageops::blur(&plain, GRAIN_BLUR);
+    let (left, right) = (side_tone(logo, 0, SIDE), side_tone(logo, area.width - SIDE, SIDE));
     RgbImage::from_fn(area.width, area.height, |x, y| {
-        let (share, old, new) = (cover_share(x, y, area), logo.get_pixel(x, y), plain.get_pixel(x, y));
+        let (share, old) = (cover_share(x, y, area), logo.get_pixel(x, y));
+        let across = x as f32 / (area.width - 1) as f32;
         Rgb([0, 1, 2].map(|channel| {
-            let toned = f32::from(new[channel]) + target[channel] - found[channel];
-            (f32::from(old[channel]) * (1.0 - share) + toned * share).round().clamp(0.0, 255.0) as u8
+            let tone = left[y as usize][channel] * (1.0 - across) + right[y as usize][channel] * across;
+            let grain = f32::from(plain.get_pixel(x, y)[channel]) - f32::from(soft.get_pixel(x, y)[channel]);
+            (f32::from(old[channel]) * (1.0 - share) + (tone + grain) * share).round().clamp(0.0, 255.0) as u8
         }))
     })
 }

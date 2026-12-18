@@ -38,8 +38,8 @@
         <section class="counter" aria-labelledby="counter-title" data-counter>
           <h2 id="counter-title" class="visually-hidden">Downloads</h2>
           <div class="counter__row" data-platform="mac">
-            <a class="btn btn--primary" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-macos.zip"><span class="os os--mac" aria-hidden="true"></span>Download for Mac</a>
-            <p class="counter__file">Apple Silicon. <code>OpenMat-macos.zip</code></p>
+            <a class="btn btn--primary" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-macos.dmg"><span class="os os--mac" aria-hidden="true"></span>Download for Mac</a>
+            <p class="counter__file">Apple Silicon. <code>OpenMat-macos.dmg</code></p>
           </div>
           <div class="counter__row" data-platform="windows">
             <a class="btn btn--quiet" href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/OpenMat-windows.zip"><span class="os os--windows" aria-hidden="true"></span>Download for Windows</a>
@@ -50,7 +50,7 @@
       </div>
       <picture class="hero__logo">
         <source srcset="../logo.webp" type="image/webp">
-        <img src="../logo.png" width="728" height="359" alt="Open Mat logo: two grapplers in a guard, one blue and one red">
+        <img src="../logo.png" width="728" height="266" alt="Open Mat The Game logo: two grapplers in a guard, on a blue and red badge">
       </picture>
     </div>
   </section>
@@ -81,7 +81,7 @@
       <h2 id="open-title">How to open</h2>
       <table class="open__table">
         <tbody>
-          <tr><th scope="row">Mac</th><td><ol><li>Open <code>Open Mat.app</code> and close the macOS warning.</li><li>In System Settings → Privacy &amp; Security, click Open Anyway and confirm with your password.</li></ol><p>The warning only shows the first time. Updates arrive inside the game.</p></td></tr>
+          <tr><th scope="row">Mac</th><td><ol><li>Open the downloaded file and drag Open Mat to Applications.</li><li>Open <code>Open Mat.app</code> and close the macOS warning.</li><li>In System Settings → Privacy &amp; Security, click Open Anyway and confirm with your password.</li></ol><p>The warning only shows the first time. Updates arrive inside the game.</p></td></tr>
           <tr><th scope="row">Windows</th><td><ol><li>Extract the zip and run <code>OpenMat.exe</code> from the extracted folder.</li><li>If Windows warns you, click More info and then Run anyway.</li></ol></td></tr>
         </tbody>
       </table>
@@ -90,10 +90,10 @@
 
   <section class="build" aria-labelledby="build-title">
     <div class="container build__grid">
-      <h2 id="build-title">Version 0.8.3</h2>
+      <h2 id="build-title">Version 0.8.4</h2>
       <div class="build__text">
         <p>The game updates itself: it downloads only what changed while it is open and uses it the next time you open it. If you already have the game, this version arrives inside it. Only the new program icon needs a fresh download.</p>
-        <p>To check a downloaded file, compare its SHA-256 with <a href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/SHA256SUMS.txt">this version’s list</a>. On Windows: <code>certutil -hashfile OpenMat-windows.zip SHA256</code>. On Mac: <code>shasum -a 256 OpenMat-macos.zip</code>.</p>
+        <p>To check a downloaded file, compare its SHA-256 with <a href="https://github.com/rodrigobsimon2/open-mat/releases/download/latest/SHA256SUMS.txt">this version’s list</a>. On Windows: <code>certutil -hashfile OpenMat-windows.zip SHA256</code>. On Mac: <code>shasum -a 256 OpenMat-macos.dmg</code>.</p>
         <p><a href="https://github.com/rodrigobsimon2/open-mat/releases">All versions</a> and <a href="https://github.com/rodrigobsimon2/open-mat">the code</a></p>
         <p>A personal, educational, non-profit project. It is not sold or monetized in any way.</p>
       </div>
@@ -135,7 +135,7 @@
 
 <footer class="footer">
   <div class="container footer__grid">
-    <img class="footer__logo" src="../logo.png" width="728" height="359" alt="" loading="lazy">
+    <img class="footer__logo" src="../logo.png" width="728" height="266" alt="" loading="lazy">
     <p class="footer__statement">A personal, educational, non-profit project</p>
     <p class="footer__legal">The full list of credits and licenses is in <a href="https://github.com/rodrigobsimon2/open-mat/blob/main/NOTICE.md">NOTICE.md</a>. Barlow Condensed and Inter fonts, SIL OFL license. Apple and Windows are trademarks of their owners.</p>
   </div>

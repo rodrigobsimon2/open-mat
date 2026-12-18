@@ -3627,9 +3627,6 @@ msgstr "OUTRO EVENTO NA SEMANA"
 msgid "CAMP ALREADY RUN"
 msgstr "CAMP JÁ REALIZADO"
 
-msgid "ADJUST CAMP · NEED %d ENERGY FOR EVENT"
-msgstr "AJUSTE O CAMP · O EVENTO PEDE %d DE ENERGIA"
-
 
 msgid "Your next official bout will appear here."
 msgstr "Sua próxima luta oficial vai aparecer aqui."
@@ -5804,17 +5801,44 @@ msgstr "Missão cumprida. Próxima meta: %d pódios nos próximos %d meses."
 msgid "✕  LEAVE THE GYM"
 msgstr "✕  SAIR DA ACADEMIA"
 
-msgid "RS  DOWN, THEN UP"
-msgstr "RS  DESÇA E SUBA"
+msgid "RS ↓  ON THE MARK"
+msgstr "RS ↓  NA MARCA"
 
-msgid "L2  DOWN   R2  UP"
-msgstr "L2  DESCE   R2  SOBE"
+msgid "R2  ON THE MARK"
+msgstr "R2  NA MARCA"
 
-msgid "L2 R2  TOGETHER ON THE MARK"
-msgstr "L2 R2  JUNTOS NA MARCA"
+msgid "L2 R2  ON THE MARK"
+msgstr "L2 R2  NA MARCA"
 
-msgid "✕  AT THE TOP OF EVERY SWING"
-msgstr "✕  NO TOPO DE CADA BALANÇO"
+msgid "✕  ON THE MARK"
+msgstr "✕  NA MARCA"
+
+msgid "○  STOP"
+msgstr "○  PARAR"
+
+msgid "✕  LEAVE THE ACADEMY"
+msgstr "✕  SAIR DA ACADEMIA"
+
+msgid "FREE ROLL"
+msgstr "ROLA LIVRE"
+
+msgid "%d OF %d REPETITIONS"
+msgstr "%d DE %d REPETIÇÕES"
+
+msgid "YOU SUBMITTED YOUR PARTNER"
+msgstr "VOCÊ FINALIZOU O PARCEIRO"
+
+msgid "YOU WON ON POINTS"
+msgstr "VOCÊ VENCEU POR PONTOS"
+
+msgid "YOU TAPPED"
+msgstr "VOCÊ BATEU"
+
+msgid "YOUR PARTNER WON ON POINTS"
+msgstr "O PARCEIRO VENCEU POR PONTOS"
+
+msgid "THIS BLOCK IS WORTH ×%.2f"
+msgstr "ESTE BLOCO VALE ×%.2f"
 
 msgid "✕  TRAIN"
 msgstr "✕  TREINAR"

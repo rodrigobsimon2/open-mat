@@ -35,7 +35,7 @@ func focus_default() -> void:
 func _play() -> void:
 	var career_hub: CareerHub = hub
 	close()
-	CampPlay.next(career_hub.session, career_hub)
+	CampPlay.go(career_hub.session, career_hub)
 
 
 func _simulate() -> void:
