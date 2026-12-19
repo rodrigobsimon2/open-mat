@@ -468,7 +468,12 @@ func _test_pad_icons(options: OptionsPanel) -> void:
 	var saved: ConfigFile = ConfigFile.new()
 	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("display", "pad_icons") == PadGlyphs.XBOX, "the choice is saved")
 	options.icons.pressed.emit()
+	_expect(PadGlyphs.style == PadGlyphs.KEYBOARD_MOUSE and "pad_keyboard_mouse/cross.svg" in prompts.text and "MOUSE" in options.icons.text, "then keyboard + mouse (operator 19/12/2026), drawn by KeyGlyphs (%s)" % options.icons.text)
+	options.icons.pressed.emit()
+	_expect(PadGlyphs.style == PadGlyphs.KEYBOARD and PadGlyphs.texture("✕") != null and button.icon.resource_path.ends_with("pad_keyboard/cross.svg"), "then the keyboard alone")
+	options.icons.pressed.emit()
 	GamePreferences.pad_name = ""
+	GamePreferences.device = GamePreferences.PAD
 	GamePreferences.apply_pad_icons(root)
 	_expect(GamePreferences.pad_icons == GamePreferences.PAD_AUTO and PadGlyphs.style == PadGlyphs.PLAYSTATION, "and back to automatic")
 	prompts.free()

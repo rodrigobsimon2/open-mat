@@ -17,6 +17,9 @@ const ADCC_COMBAT_HALF_M: float = 4.0
 const ADCC_LANE_X: Vector2 = Vector2(5.15, 6.05)
 const ADCC_DETOUR_X: float = 4.1
 const ADCC_DETOUR_REACH_M: float = 1.0
+## A seated coach's knees reach this far toward his mat, and the room kept round him.
+const ADCC_KNEES_M: float = 0.15
+const ADCC_SEAT_ROOM_M: float = 0.2
 const MIN_PASS_M: float = 0.3
 ## Half the floor an IBJJF corner scoreboard blocks (its stand is 1 m across the diagonal).
 const MONITOR_HALF_M: float = 0.5
@@ -100,6 +103,10 @@ static func ibjjf() -> VenueWalkway:
 	# Past the podium's right end to the second way out (VenueLife.EXITS), through the gap
 	# of the yellow barricade.
 	# Two pieces: the awards backdrop is 5.6 m wide and its end stands at z 8.45.
+	# Operator 19/12/2026: beside the podium mark the press board crossed "uma pontinha do
+	# tatame e uma grade amarela" (the barricade starts again 4 m from the podium, at z 5.8).
+	# The press stands behind the barricade line, at the podium's left end.
+	way.press_mark = Vector2(podium.x - 2.9, 7.0)
 	way.add_area("podium_exit", Vector2(podium.x + 2.3, 4.5), Vector2(-14.95, 8.0))
 	way.add_area("podium_door", Vector2(podium.x + 3.0, 7.9), Vector2(-14.95, 8.9))
 	# To the vendor tents (operator 10/12/2026): between two mat columns,
@@ -207,7 +214,24 @@ static func adcc() -> VenueWalkway:
 	way.warmup_facing = Vector2(-1, -0.2).normalized()
 	var podium_z: float = AdccHallProps.PODIUM_SPOT.z - AdccArenaVenue.ACTIVE_CENTER.y
 	way.podium_mark = Vector2(0.0, podium_z - AwardsPodium.SIZE.z * 0.5 - 0.7)
+	# Operator 19/12/2026: the press board stood "em cima do tatame", and the reporter, in
+	# sneakers, with half of each foot on it. Beside the podium mark is the edge of the mat
+	# island (z 36.28); the press goes to the concrete east of the podium.
+	way.press_mark = Vector2(3.4, podium_z - 0.2)
+	way.blocked.append_array(_adcc_corner_seats())
 	return way
+
+
+static func _adcc_corner_seats() -> Array[Rect2]:
+	## Every corner chair with the knees of who sits on it (he faces his mat) and a
+	## shoulder of room: the walker used to brush through both.
+	var seats: Array[Rect2] = []
+	for center: Vector2 in AdccArenaVenue.centers():
+		for side: float in [-1.0, 1.0]:
+			var chair: Vector2 = center - AdccArenaVenue.ACTIVE_CENTER + AdccHallProps.CHAIR_OFFSET * side
+			var knees: Vector2 = chair - Vector2(side, side) * ADCC_KNEES_M
+			seats.append(Rect2(knees, Vector2.ZERO).grow(AdccHallProps.CHAIR_HALF_M + ADCC_SEAT_ROOM_M))
+	return seats
 
 
 static func adcc_worlds(active: int) -> VenueWalkway:

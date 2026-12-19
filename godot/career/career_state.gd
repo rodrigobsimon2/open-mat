@@ -68,6 +68,10 @@ var athlete_message_stamp: int = -99
 var partner_until: int = -1
 var feud: PackedStringArray = []
 var ufc_bjj_rank: int = 0
+## CareerUfcBjj: who holds each UFC BJJ belt (division -> roster id or "player") and the
+## athlete's fight night wins in a row.
+var ufc_belts: Dictionary = {}
+var ufc_run: int = 0
 var adcc_qualified: bool = false
 ## Exclusivity contract ({} = free agent): UFC BJJ {"org", "fights_left", "show", "win",
 ## "sub_bonus"} or FloGrappling {"org", "monthly", "win", "podium", "months_left"}.
@@ -90,6 +94,10 @@ var slots: PackedStringArray = empty_slots()
 var registrations: Dictionary = {}
 ## Events whose Absolute the athlete entered (ids of the division event, CareerSession).
 var absolute_entries: PackedStringArray = PackedStringArray()
+## The ADCC lets an athlete fight without the rash guard (operator 19/12/2026: "em
+## eventos do adcc deixa a escolha de lutar ou não com a rashguard, lá é permitido lutar
+## sem camisa"). Chosen at the registration of an ADCC event; the last choice stays.
+var adcc_shirtless: bool = false
 ## Events already fought (ids), so a week is not replayed.
 var fought_events: PackedStringArray = PackedStringArray()
 ## Messages: {"outlet" (CareerCatalog.sender), "text", "followers", "stamp", "reply"}
@@ -319,9 +327,9 @@ static func _fields() -> PackedStringArray:
 	return PackedStringArray([
 		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "followers",
 		"active_gym_id", "covers",
-		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "flo_points", "roster_log", "circuit", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
+		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "flo_points", "roster_log", "circuit", "ufc_belts", "ufc_run", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
-		"registrations", "absolute_entries", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
+		"registrations", "absolute_entries", "adcc_shirtless", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "training", "session_grades", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
 		"public_image", "callout", "last_sparring", "last_strength", "last_bout",

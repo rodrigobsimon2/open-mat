@@ -1,6 +1,7 @@
 class_name PadModifiers
 extends RefCounted
-## Controller-only shoulder/trigger modifiers for RS gestures (no keyboard path).
+## Shoulder/trigger modifiers and sticks of any pad, and of the keys that play one
+## (KeyboardPad, operator 19/12/2026).
 ## Example: if PadModifiers.r1_held(): arena._trigger_action("r1")
 
 
@@ -25,6 +26,8 @@ static func l2_held() -> bool:
 
 static func r2_held() -> bool:
 	## The right trigger pulled on any pad (the strength gym's repetitions, GymSession).
+	if KeyboardPad.trigger(true):
+		return true
 	for dev: int in Input.get_connected_joypads():
 		var trig: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT)
 		if trig > 0.55 and trig <= 1.05:
@@ -42,6 +45,9 @@ static func _button_on_any_pad(button: JoyButton) -> bool:
 static func stick(axis_x: JoyAxis, axis_y: JoyAxis) -> Vector2:
 	## First known pad's stick; skips the uninitialized (-1, -1) rest and bogus reads.
 	## Example: PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+	var keys: Vector2 = KeyboardPad.stick(axis_x == JOY_AXIS_LEFT_X)
+	if keys != Vector2.ZERO:
+		return keys
 	for dev: int in Input.get_connected_joypads():
 		if not Input.is_joy_known(dev):
 			continue

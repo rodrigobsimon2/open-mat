@@ -20,7 +20,8 @@ extends CareerTab
 const SEASON_LABEL: String = "%d OFFICIAL STANDINGS (WEIGHT DIVISION ONLY)"
 const OPEN_LABEL: String = "%d OFFICIAL STANDINGS"
 const TABLE_ROWS: int = 10
-const BOARDS: PackedStringArray = ["IBJJF", "FLOGRAPPLING"]
+const BOARDS: PackedStringArray = ["IBJJF", "FLOGRAPPLING", "UFC BJJ"]
+const UFC_BOARD: int = 2
 const POUND_FOR_POUND: String = "POUND FOR POUND"
 
 var table_rows: Array[Control] = []
@@ -41,6 +42,8 @@ static func rows_for(session: CareerSession) -> Array[Dictionary]:
 
 func division_names() -> PackedStringArray:
 	## The divisions of the ranking on the table.
+	if board == UFC_BOARD:
+		return CareerUfcBjj.names()
 	var names: PackedStringArray = CareerRoster.divisions()
 	names.append(POUND_FOR_POUND if board == 1 else IbjjfRanking.ABSOLUTE)
 	return names
@@ -48,7 +51,13 @@ func division_names() -> PackedStringArray:
 
 func shown_division() -> String:
 	var names: PackedStringArray = division_names()
-	return hub.session.profile.division_name() if division_index < 0 else names[mini(division_index, names.size() - 1)]
+	if division_index < 0:
+		return _ufc_division() if board == UFC_BOARD else hub.session.profile.division_name()
+	return names[mini(division_index, names.size() - 1)]
+
+
+func _ufc_division() -> String:
+	return CareerUfcBjj.division_for(hub.session.profile.weight_lbs * CafProfile.LBS_TO_KG)
 
 
 func shown_rows() -> Array[Dictionary]:
@@ -58,7 +67,9 @@ func shown_rows() -> Array[Dictionary]:
 	var own: String = session.profile.division_name()
 	var division: String = shown_division()
 	var rows: Array[Dictionary]
-	if board == 1:
+	if board == UFC_BOARD:
+		rows = CareerUfcBjj.table(state, division, session.athlete_name(), division == _ufc_division(), session.overall())
+	elif board == 1:
 		rows = FloRanking.leaderboard(state, session.athlete_name(), own, FloRanking.POUND_FOR_POUND if division == POUND_FOR_POUND else division)
 	else:
 		rows = IbjjfRanking.leaderboard(session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year, state.month, state.week, division, state, division == own or division == IbjjfRanking.ABSOLUTE)
@@ -75,7 +86,10 @@ func step(boards: int, divisions: int) -> void:
 	var names: PackedStringArray = division_names()
 	var at: int = names.find(shown_division())
 	board = posmod(board + boards, BOARDS.size())
-	division_index = posmod(at + divisions, division_names().size()) if boards == 0 else mini(at, division_names().size() - 1)
+	if boards != 0 and (board == UFC_BOARD or names.size() == CareerUfcBjj.DIVISIONS.size()):
+		division_index = -1  # UFC BJJ has its own divisions: in and out of it, the athlete's own
+	else:
+		division_index = posmod(at + divisions, division_names().size()) if boards == 0 else mini(at, division_names().size() - 1)
 	refresh()
 
 
@@ -133,9 +147,9 @@ func _table(rect: Rect2) -> void:
 	CareerFifa.place(self, tile, rect.position)
 	var head: Control = CareerFifa.panel(Vector2(rect.size.x, 96.0), UiTokens.PAPER_2)
 	CareerFifa.place(tile, head, Vector2.ZERO)
-	var open_class: bool = shown_division() in [IbjjfRanking.ABSOLUTE, POUND_FOR_POUND]
+	var open_class: bool = shown_division() in [IbjjfRanking.ABSOLUTE, POUND_FOR_POUND] or board == UFC_BOARD
 	CareerFifa.place(head, CareerFifa.title(LocalText.message(OPEN_LABEL if open_class else SEASON_LABEL) % state.year, 18, UiTokens.MUTED, 600), Vector2(20.0, 12.0))
-	var heading_text: String = "IBJJF ADULT BLACK BELT NO-GI · %s" if board == 0 else "FLOGRAPPLING NO-GI · %s"
+	var heading_text: String = ["IBJJF ADULT BLACK BELT NO-GI · %s", "FLOGRAPPLING NO-GI · %s", "UFC BJJ · %s"][board]
 	CareerFifa.place(head, CareerFifa.title(LocalText.message(heading_text) % LocalText.message(shown_division()), 40, UiTokens.INK), Vector2(20.0, 36.0))
 	if board == 0 and not open_class:  # the season prize is the weight division's
 		var prizes: PackedInt32Array = IbjjfRanking.SEASON_PRIZES
@@ -157,6 +171,8 @@ func _table(rect: Rect2) -> void:
 		var line: Control = CareerFifa.panel(Vector2(rect.size.x, height), fill)
 		CareerFifa.place(tile, line, Vector2(0.0, top + index * height))
 		var name: String = LocalText.message("%s (YOU)") % row["name"] if player else str(row["name"]) + str(row.get("relation", ""))
+		if bool(row.get("champion", false)):
+			name += " · " + LocalText.label("Champion")
 		_cells(line, [str(row["position"]), name, str(row["gym"]), str(row.get("record", "")), str(row.get("age", "")), str(row.get("overall", "")),
 			CareerCircuit.grade(int(row["potential"])) if row.has("potential") else "", str(row["points"])], rect.size.x, UiTokens.INK, 22, false)
 		if player:

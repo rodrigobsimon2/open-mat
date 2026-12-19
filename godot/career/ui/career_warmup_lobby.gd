@@ -252,6 +252,8 @@ func _build_spots() -> void:
 	for staff: Vector2 in WarmupArea.registrar_marks(way):
 		_add_spot(staff, VenueStroll.REACH_M, SIGN_PROMPT_FREE, _signed, session.absolute_signup_open)
 	_add_spot(PushPressReporter.mark(way), VenueStroll.REACH_M, PushPressReporter.PROMPT, give_interview, interview_open)
+	if arena.find_child("PushPressReporter", true, false) != null:
+		way.blocked.append_array(PushPressReporter.footprints(way))  # he and his board are there to walk round
 	var seat: Vector3 = _places["chair"]
 	_add_spot(Vector2(seat.x, seat.z), SEAT_REACH_M, SIT_PROMPT, Callable())
 	_add_spot(Vector2.ZERO, 0.0, STRETCH_PROMPT, Callable()).area = WarmupArea.mats_rect(way)

@@ -24,6 +24,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_step_slides_along_edges()
 	_test_open_floor()
+	_test_adcc_corners_and_press()
 	_test_bowl_has_no_walkway()
 	_test_mixamo_idle_stands_like_the_fighters()
 	_test_podium_gear()
@@ -215,6 +216,52 @@ func _test_open_floor() -> void:
 	way.add_level(Vector2(-5, 2), Vector2(5, 5), 0.5)
 	_expect(way.step(Vector2(0, 1.9), Vector2(0, 2.1)).y < 2.0, "a ledge higher than %.1f m stops the walker" % VenueWalkway.LEDGE_M)
 	_expect(VenueWalkway.obstacle_path(BoutRules.named("ibjjf_open")).ends_with("walkway/ibjjf_mat.res"), "each venue has its baked map")
+
+
+func _test_adcc_corners_and_press() -> void:
+	## Operator 19/12/2026: "as cadeiras do adcc open estão atravessando, a barra do push
+	## press bjj (e está atravessável também) está em cima do tatame bem como o
+	## entrevistador [...] está com tenis pisando em metade do tatame".
+	var chair: Vector2 = AdccHallProps.CHAIR_OFFSET
+	var feet_m: float = (chair.x + chair.y) / sqrt(2.0) - 0.6
+	_expect(AdccArenaVenue.CORNER_FACE_M > 4.0 * sqrt(2.0) and AdccArenaVenue.CORNER_FACE_M < feet_m - 0.3, "ADCC: the fighters' limit crosses each corner past the combat area and short of the coach's feet (%.2f m, feet at %.2f)" % [AdccArenaVenue.CORNER_FACE_M, feet_m])
+	var apothem: float = OctagonBoundary.apothem_m
+	var scale: float = OctagonBoundary.diagonal_scale
+	OctagonBoundary.apothem_m = AdccMatch.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M
+	OctagonBoundary.diagonal_scale = AdccArenaVenue.CORNER_FACE_M / OctagonBoundary.apothem_m
+	var held: Vector3 = OctagonBoundary.clamp_inside(Vector3(chair.x, 0.0, chair.y))
+	_expect(Vector2(held.x, held.z).distance_to(chair) > 0.9, "a fighter pushed to the chair's place is held %.2f m short of it" % Vector2(held.x, held.z).distance_to(chair))
+	_expect(OctagonBoundary.clamp_inside(Vector3(3.6, 0.0, 3.6)).is_equal_approx(Vector3(3.6, 0.0, 3.6)), "and still reaches the corner of the combat area")
+	OctagonBoundary.apothem_m = apothem
+	OctagonBoundary.diagonal_scale = scale
+	var way: VenueWalkway = VenueWalkway.for_hall(BoutRules.named("adcc_open"))
+	var south_edge: float = AdccArenaVenue.ISLAND_SIZE.y * 0.5 - AdccArenaVenue.ACTIVE_CENTER.y
+	var mark: Vector2 = PushPressReporter.mark(way)
+	var prints: Array[Rect2] = PushPressReporter.footprints(way)
+	_expect(way.contains(mark) and mark.y > south_edge + 0.5, "ADCC: the athlete talks to the press on the concrete (%.1f m past the mats)" % (mark.y - south_edge))
+	for print: Rect2 in prints:
+		_expect(print.position.y > south_edge + 0.3 and not print.has_point(mark), "ADCC: the reporter and his board stand off the mats (%s)" % print)
+	way.blocked.append_array(prints)
+	_expect(not way.contains(prints[1].get_center()) and not way.contains(prints[0].get_center()) and way.contains(mark), "and neither can be walked through")
+	for id: String in RULESETS:
+		var hall: VenueWalkway = VenueWalkway.for_hall(BoutRules.named(id))
+		var taken: Array[Rect2] = hall.blocked.duplicate()
+		for print: Rect2 in PushPressReporter.footprints(hall):
+			_expect(not taken.any(func(other: Rect2) -> bool: return other.intersects(print)), "%s: the press stands clear of the people and the furniture (%s)" % [id, print])
+	var pavilion: VenueWalkway = VenueWalkway.for_hall(BoutRules.named("ibjjf_open"))
+	for print: Rect2 in PushPressReporter.footprints(pavilion):
+		# Operator 19/12/2026: the board crossed "uma pontinha do tatame e uma grade amarela".
+		_expect(print.position.y > IbjjfPavilionProps.FRONT_BARRICADE_Z + 0.4, "IBJJF: the press stands behind the yellow barricade line, off the mats (%s)" % print)
+	for center: Vector2 in AdccArenaVenue.centers():
+		for side: float in [-1.0, 1.0]:
+			var seat: Vector2 = center - AdccArenaVenue.ACTIVE_CENTER + chair * side
+			_expect(not way.contains(seat - Vector2(side, side) * 0.45), "ADCC: nobody walks through the knees of the coach at %s" % seat)
+	for number: int in range(1, 13):
+		var rules: BoutRules = BoutRules.named("adcc_open")
+		rules.mat_label = "MAT %02d" % number
+		var called: VenueWalkway = VenueWalkway.for_rules(rules)
+		var press: Vector2 = PushPressReporter.mark(called)
+		_expect(called.contains(press) and called.walks_to(called.near_start(press, 4.0), press), "ADCC mat %d: the press is on floor he can walk to (%s)" % [number, press])
 
 
 func _test_bowl_has_no_walkway() -> void:

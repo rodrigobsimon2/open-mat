@@ -13,6 +13,8 @@ const ROW_WIDTH: float = WIDTH - 44.0
 var event: CareerCalendar.CareerEvent
 var with_absolute: bool = false
 var absolute_button: Button
+## Only at ADCC events: with or without the rash guard (CareerState.adcc_shirtless).
+var shirt_button: Button
 var confirm_button: Button
 
 
@@ -31,6 +33,10 @@ func build() -> void:
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:
 		body.add_child(CareerFifa.text(LocalText.message("⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY") % fatigue, 18, CareerStyle.ALERT, true))
+	if event.org == "ADCC":
+		shirt_button = CareerFifa.option("", CareerFifa.CYAN, ROW_WIDTH)
+		shirt_button.pressed.connect(_toggle_shirt)
+		body.add_child(shirt_button)
 	if event.absolute_kind() == "signup":
 		absolute_button = CareerFifa.option("", CareerFifa.CYAN, ROW_WIDTH)
 		absolute_button.pressed.connect(_toggle_absolute)
@@ -51,11 +57,18 @@ func _refresh() -> void:
 	var cost: int = hub.session.entry_cost(event, with_absolute)
 	confirm_button.disabled = hub.session.state.cash < cost
 	confirm_button.text = LocalText.label("NOT ENOUGH MAT COINS (%s)" if confirm_button.disabled else "CONFIRM ENTRY: %s") % CareerStyle.money(cost)
+	if shirt_button != null:
+		shirt_button.text = LocalText.label("RASH GUARD: %s") % LocalText.label("NO, SHIRTLESS" if hub.session.state.adcc_shirtless else "YES")
 	if absolute_button == null:
 		return
 	var fee: int = CareerSession.absolute_fee(event)
 	var price: String = LocalText.label("FREE") if fee == 0 else "+" + CareerStyle.money(fee)  # free at the Worlds
 	absolute_button.text = LocalText.label("ABSOLUTE TOO (%s): %s") % [price, LocalText.label("YES" if with_absolute else "NO")]
+
+
+func _toggle_shirt() -> void:
+	hub.session.state.adcc_shirtless = not hub.session.state.adcc_shirtless
+	_refresh()
 
 
 func _toggle_absolute() -> void:

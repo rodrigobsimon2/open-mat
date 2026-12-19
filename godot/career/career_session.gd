@@ -370,6 +370,9 @@ func setup_arena(arena: GrapplingArena) -> void:
 	if final and event.ruleset == BoutRules.UFC_OPENS:
 		arena.ruleset = BoutRules.UFC_OPENS_FINAL  # gold: submission only, then overtime
 	arena.event_title = event.name + (" · FINAL" if adcc_final else "")
+	if cup.title_bout:  # five rounds' worth of belt: the draw goes to a championship round
+		arena.ruleset = CareerUfcBjj.TITLE_RULESET
+		arena.event_title = "%s · %s TITLE" % [event.name, CareerUfcBjj.division_for(profile.weight_lbs * CafProfile.LBS_TO_KG)]
 	if event.ruleset == BoutRules.ADCC_WORLDS:
 		if cup.bronze_rival >= 0:
 			arena.ruleset = BoutRules.WORLDS_BRONZE
@@ -384,6 +387,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 	arena.blue_gym_id = state.active_gym_id
 	arena.red_gym_id = CareerRoster.gym_id(rival.gym)
 	arena.event_uniform = event.invite_only
+	arena.blue_shirtless = state.adcc_shirtless and event.org == "ADCC"
 	arena.red_kits = rival.kits
 	# The rival fights with his archetype's ratings, game plan and traits.
 	arena.attributes_b = rival.attributes()
@@ -404,6 +408,8 @@ func record_bout(
 	last_summary = CareerResults.apply_bout(
 		state, event, cup, won, method, fight_bonus, rival.name if rival != null else "", profile, stats
 	)
+	if last_summary.event_over and event.invite_only:
+		CareerUfcBjj.settle(state, profile.weight_lbs * CafProfile.LBS_TO_KG, won, rival.roster_id if rival != null else "", cup.title_bout)
 	if last_summary.event_over and event.invite_only and not state.is_free_agent():
 		_count_contract_fight()
 		CareerUfcInvite.restore_booking(state)

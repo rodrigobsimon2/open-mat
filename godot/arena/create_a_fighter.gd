@@ -202,8 +202,8 @@ func _typing() -> bool:
 func _read_sticks(delta: float) -> void:
 	if _typing():
 		return
-	var left: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))
-	var right: Vector2 = Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	var left: Vector2 = PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+	var right: Vector2 = PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
 	if selected_row() == "body":
 		var stick: Vector2 = CafPreview.live_stick(left, STICK_DEADZONE)
 		move_body(Vector2(stick.x * LBS_PER_SECOND, -stick.y * CM_PER_SECOND) * delta)

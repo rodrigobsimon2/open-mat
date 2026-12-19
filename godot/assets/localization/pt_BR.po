@@ -5690,8 +5690,11 @@ msgstr "PRIMEIRA MISSÃO"
 msgid "%d %s IN %s"
 msgstr "%d %s EM %s"
 
-msgid "One %s brand at a time: signing %s ends the deal with %s."
-msgstr "Uma marca de %s por vez: assinar com a %s encerra o contrato com a %s."
+msgid "One %s brand at a time: %s can only sign when the deal with %s is over."
+msgstr "Uma marca de %s por vez: a %s só assina quando o contrato com a %s acabar."
+
+msgid "LOCKED BY YOUR DEAL"
+msgstr "BLOQUEADA PELO SEU CONTRATO"
 
 msgid "STAYS OPEN"
 msgstr "CONTINUA ABERTO"
@@ -6073,3 +6076,153 @@ msgstr "%s desafia %s: \"A gente resolve no tatame.\""
 
 msgid "%s goes further than %s and has the last word."
 msgstr "%s vai mais longe que %s e fica com a última palavra."
+
+msgid "Read the range: A C T"
+msgstr "Leia a distância: A C T"
+
+msgid "Three letters sit over your stamina bar. Grey: out of reach. Amber: in reach. Green: the ideal distance."
+msgstr "Três letras ficam sobre a sua barra de energia. Cinza: fora de alcance. Âmbar: no alcance. Verde: a distância ideal."
+
+msgid "Walk in and out and watch each letter change colour."
+msgstr "Aproxime-se e afaste-se e veja cada letra mudar de cor."
+
+msgid "A, attack: the kani basami, from the longest range."
+msgstr "A, ataque: o kani basami, da distância mais longa."
+
+msgid "T, takedown: the double leg."
+msgstr "T, queda: o double leg."
+
+msgid "C, clinch: the collar tie, from up close."
+msgstr "C, clinch: a pegada na nuca, de perto."
+
+msgid "Enter on green: Red gets 4 fewer frames to defend."
+msgstr "Entre no verde: o Vermelho fica com 4 quadros a menos para defender."
+
+msgid "Keyboard + mouse"
+msgstr "Teclado + mouse"
+
+msgid "Keys"
+msgstr "Teclas"
+
+msgid "Default keys"
+msgstr "Teclas padrão"
+
+msgid "Press a key or a mouse button"
+msgstr "Aperte uma tecla ou um botão do mouse"
+
+msgid "Left click"
+msgstr "Clique esquerdo"
+
+msgid "Right click"
+msgstr "Clique direito"
+
+msgid "Middle click"
+msgstr "Clique do meio"
+
+msgid "Wheel up"
+msgstr "Roda para cima"
+
+msgid "Wheel down"
+msgstr "Roda para baixo"
+
+msgid "Wheel left"
+msgstr "Roda para a esquerda"
+
+msgid "Wheel right"
+msgstr "Roda para a direita"
+
+msgid "Side button 1"
+msgstr "Botão lateral 1"
+
+msgid "Side button 2"
+msgstr "Botão lateral 2"
+
+msgid "Cross / A"
+msgstr "Xis / A"
+
+msgid "Circle / B"
+msgstr "Círculo / B"
+
+msgid "Square / X"
+msgstr "Quadrado / X"
+
+msgid "Triangle / Y"
+msgstr "Triângulo / Y"
+
+msgid "L3 / left stick click"
+msgstr "L3 / clique do analógico esquerdo"
+
+msgid "R3 / right stick click"
+msgstr "R3 / clique do analógico direito"
+
+msgid "Options / Menu"
+msgstr "Options / Menu"
+
+msgid "Left stick up"
+msgstr "Analógico esquerdo para cima"
+
+msgid "Left stick left"
+msgstr "Analógico esquerdo para a esquerda"
+
+msgid "Left stick down"
+msgstr "Analógico esquerdo para baixo"
+
+msgid "Left stick right"
+msgstr "Analógico esquerdo para a direita"
+
+msgid "Right stick up"
+msgstr "Analógico direito para cima"
+
+msgid "Right stick left"
+msgstr "Analógico direito para a esquerda"
+
+msgid "Right stick down"
+msgstr "Analógico direito para baixo"
+
+msgid "Right stick right"
+msgstr "Analógico direito para a direita"
+
+msgid "D-pad up"
+msgstr "Direcional para cima"
+
+msgid "D-pad left"
+msgstr "Direcional para a esquerda"
+
+msgid "D-pad down"
+msgstr "Direcional para baixo"
+
+msgid "D-pad right"
+msgstr "Direcional para a direita"
+
+msgid "RASH GUARD: %s"
+msgstr "RASH GUARD: %s"
+
+msgid "NO, SHIRTLESS"
+msgstr "NÃO, SEM CAMISA"
+
+msgid "BANTAMWEIGHT"
+msgstr "PESO GALO"
+
+msgid "LIGHTWEIGHT"
+msgstr "PESO LEVE"
+
+msgid "WELTERWEIGHT"
+msgstr "MEIO-MÉDIO"
+
+msgid "MIDDLEWEIGHT"
+msgstr "PESO MÉDIO"
+
+msgid "LIGHT HEAVYWEIGHT"
+msgstr "MEIO-PESADO"
+
+msgid "UFC BJJ · %s"
+msgstr "UFC BJJ · %s"
+
+msgid "Champion"
+msgstr "Campeão"
+
+msgid "%s is the new UFC BJJ %s champion."
+msgstr "%s é o novo campeão %s do UFC BJJ."
+
+msgid "The UFC BJJ %s belt changes hands: %s loses it."
+msgstr "O cinturão %s do UFC BJJ troca de mãos: %s o perde."

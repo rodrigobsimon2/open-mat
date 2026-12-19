@@ -29,10 +29,11 @@ UFC Undisputed 3 (Xbox 360) por engenharia reversa. Baixe em
   por peça. O Face Scan, opcional, põe o rosto do jogador no jogo a partir de
   fotos do celular.
 - **Os treinos.** Uma academia de jiu-jitsu e uma de força, jogáveis entre os
-  eventos, e 32 aulas no Learn to Play.
+  eventos, e 33 aulas no Learn to Play.
 
-Joga-se só com controle: foi feito no DualSense e também desenha os botões do
-controle de Xbox. Teclado e mouse não fazem nada. O jogo está em português e
+Joga-se com controle (foi feito no DualSense e também desenha os botões do
+Xbox), com teclado e mouse ou só com o teclado; as teclas se trocam em
+OPTIONS → TECLAS. O jogo está em português e
 inglês.
 
 ## Perguntas rápidas
@@ -74,7 +75,7 @@ As regras do projeto, as decisões do operador e o mapa do código estão em
 <https://theopenmatgame.space/>: o código dela está em `site/`, e
 [`pages.yml`](.github/workflows/pages.yml) a publica a cada mudança na `main`.
 
-O jogo se controla só pelo DualSense. As builds de macOS e Windows ficam na
+O jogo se controla pelo DualSense, por um controle de Xbox ou pelo teclado, com ou sem mouse. As builds de macOS e Windows ficam na
 [release `latest`](https://github.com/rodrigobsimon2/open-mat/releases/tag/latest), e
 o jogo instalado se atualiza a partir dela. O Face Scan usa
 dois serviços com repositórios próprios e privados, `open-mat-web` e

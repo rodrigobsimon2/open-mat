@@ -4,7 +4,7 @@ extends Control
 ## Assets v2" and "UX e Fluxo de Telas v2 — FIFA 20/21 Style", 29/11/2026):
 ## the persistent header (athlete and resource plates, five tabs), the active
 ## screen, the DualSense prompts in the footer, modals and the fight-day flow.
-## Controller only (AGENTS.md):
+## Controller, or keyboard and mouse through KeyboardPad (AGENTS.md):
 ##   D-pad / LS navigate · L1 / R1 tabs · L2 / R2 months (CALENDAR) · ✕ select
 ##   ○ back to CENTRAL / close · □ ADVANCE WEEK / FIGHT DAY (the second
 ##   answer inside a modal) · △ MESSAGES (on CENTRAL: skip to the event) ·

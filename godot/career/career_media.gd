@@ -264,7 +264,7 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 	if kind == "podcast":
 		CareerImage.speak(state, accept_first, "" if accept_first else "Division Top 5")
 	state.cash += int(invite.get(key + "_cash", 0))
-	state.followers = clampi(state.followers + followers, 0, 10000)
+	state.followers = maxi(0, state.followers + followers)
 	var extra: Dictionary = {"reply": LocalText.message(str(invite[key + "_label"])), "read": true}
 	if kind == "cover" and accept_first:
 		extra["cover"] = state.covers[-1]
@@ -345,7 +345,7 @@ static func choose_contract(state: CareerState, org: String, wins: int) -> bool:
 			sign_contract(state, offer)
 			state.post(contract_sender(org), contract_terms(offer), CONTRACT_SIGNING_FOLLOWERS, {"read": true})
 			state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s signs an exclusive contract with %s.") % [state.athlete_label(), org], 0)
-			state.followers = clampi(state.followers + CONTRACT_SIGNING_FOLLOWERS, 0, 10000)
+			state.followers = maxi(0, state.followers + CONTRACT_SIGNING_FOLLOWERS)
 			return true
 	return false
 
@@ -443,7 +443,7 @@ static func answer_interview(state: CareerState, summary: CareerResults.Summary,
 	)
 	CareerImage.speak(state, humble, "" if humble else summary.opponent)
 	CareerRelations.spoke(state, summary.opponent, humble)
-	state.followers = clampi(state.followers + gain, 0, 10000)
+	state.followers = maxi(0, state.followers + gain)
 	state.latest_interview = {"text": text, "followers": gain}
 	state.post("push_press", text, gain, {"read": true})
 	state.interview_followers += gain

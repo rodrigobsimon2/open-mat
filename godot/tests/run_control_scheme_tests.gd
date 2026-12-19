@@ -381,6 +381,7 @@ func _test_clinch_walk_in_arena() -> void:
 
 func _test_keyboard_ignored() -> void:
 	_stage("GROUND_SIDECTRL")
+	## Keys that are not RS, R3 or ○ start no move (the ones that are: run_keyboard_tests).
 	for keycode: Key in [KEY_UP, KEY_W, KEY_SPACE, KEY_ENTER, KEY_X]:
 		var event: InputEventKey = InputEventKey.new()
 		event.keycode = keycode
@@ -392,7 +393,7 @@ func _test_keyboard_ignored() -> void:
 		event.pressed = false
 		Input.parse_input_event(event)
 	Input.flush_buffered_events()
-	_expect(not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL", "keyboard keys start nothing")
+	_expect(not _arena.is_transitioning and _arena.state_machine.current_state == "GROUND_SIDECTRL", "keys that are no grappling command start nothing")
 
 
 func _test_position_hold_rules() -> void:

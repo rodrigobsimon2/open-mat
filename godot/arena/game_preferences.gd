@@ -12,10 +12,17 @@ static var reduce_motion: bool = false
 ## Options → Button icons (operator 17/12/2026: "deixe no options ou reconheça qual
 ## joystick está no momento"): PAD_AUTO follows the pad last used, or one fixed set.
 const PAD_AUTO: String = "auto"
-const PAD_ICONS: PackedStringArray = [PAD_AUTO, PadGlyphs.PLAYSTATION, PadGlyphs.XBOX]
+const PAD_ICONS: PackedStringArray = [
+	PAD_AUTO, PadGlyphs.PLAYSTATION, PadGlyphs.XBOX, PadGlyphs.KEYBOARD_MOUSE, PadGlyphs.KEYBOARD,
+]
 static var pad_icons: String = PAD_AUTO
 ## The name of the pad that last pressed a button ("" before any).
 static var pad_name: String = ""
+## What was used last: "pad", or the keyboard set of PadGlyphs (operator 19/12/2026).
+const PAD: String = "pad"
+static var device: String = PAD
+## A mouse nudge this long in one event is someone using it, not a bumped desk.
+const MOUSE_NUDGE: float = 8.0
 
 
 func _ready() -> void:
@@ -25,15 +32,60 @@ func _ready() -> void:
 	metric = bool(preferences.get_value("display", "metric", TranslationServer.get_locale() == BRAZILIAN))
 	reduce_motion = bool(preferences.get_value("display", "reduce_motion", false))
 	pad_icons = str(preferences.get_value("display", "pad_icons", PAD_AUTO))
+	KeyboardPad.load_from(preferences)
+	PauseMenu.ensure_pad_buttons()
+	# The keys also work the pause menu, where the tree is stopped.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var pads: Array[int] = Input.get_connected_joypads()
 	pad_name = "" if pads.is_empty() else Input.get_joy_name(pads[0])
+	# No pad plugged in: the first screen already shows keys. Headless runs keep the pad.
+	if pads.is_empty() and DisplayServer.get_name() != "headless":
+		device = PadGlyphs.KEYBOARD_MOUSE
 	apply_pad_icons(get_tree().root)
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton and event.pressed and Input.get_joy_name(event.device) != pad_name:
-		pad_name = Input.get_joy_name(event.device)
+	KeyboardPad.read(event, get_tree())
+	var used: String = device_of(event, device)
+	var joy_name: String = pad_name
+	if event is InputEventJoypadButton and event.pressed and event.device != KeyboardPad.DEVICE:
+		joy_name = Input.get_joy_name(event.device)
+	if used != device or joy_name != pad_name:
+		device = used
+		pad_name = joy_name
 		apply_pad_icons(get_tree().root)
+
+
+func _process(delta: float) -> void:
+	KeyboardPad.tick(delta)
+	if DisplayServer.get_name() == "headless":
+		return
+	var wanted: Input.MouseMode = Input.MOUSE_MODE_CAPTURED if KeyboardPad.playing(get_tree()) else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode != wanted:
+		Input.mouse_mode = wanted
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		KeyboardPad.release_all()
+
+
+static func device_of(event: InputEvent, before: String) -> String:
+	## What this event says is in the player's hands. A right-stick key means the mouse
+	## is not being used; any other key keeps the keyboard set already showing.
+	## Example: device_of(mouse_click, "pad") -> "keyboard_mouse"
+	if event is InputEventJoypadButton and event.pressed and event.device != KeyboardPad.DEVICE:
+		return PAD
+	if event is InputEventMouseButton and event.pressed:
+		return PadGlyphs.KEYBOARD_MOUSE
+	if event is InputEventMouseMotion and event.relative.length() >= MOUSE_NUDGE:
+		return PadGlyphs.KEYBOARD_MOUSE
+	if event is InputEventKey and event.pressed and not event.echo:
+		var id: String = KeyboardPad.input_of_key(event.physical_keycode)
+		if id.begins_with("rs_"):
+			return PadGlyphs.KEYBOARD
+		return PadGlyphs.KEYBOARD if before == PAD else before
+	return before
 
 
 static func pad_style(joy_name: String) -> String:
@@ -47,7 +99,8 @@ static func pad_style(joy_name: String) -> String:
 
 
 static func apply_pad_icons(under: Node) -> void:
-	PadGlyphs.restyle(pad_style(pad_name) if pad_icons == PAD_AUTO else pad_icons, under)
+	var auto: String = pad_style(pad_name) if device == PAD else device
+	PadGlyphs.restyle(auto if pad_icons == PAD_AUTO else pad_icons, under)
 
 
 static func set_pad_icons(choice: String, under: Node) -> void:
@@ -73,6 +126,11 @@ static func set_reduce_motion(enabled: bool) -> void:
 	_save()
 
 
+static func save_keys() -> void:
+	## After OPTIONS → KEYS changed KeyboardPad's table. Example: GamePreferences.save_keys()
+	_save()
+
+
 static func _save() -> void:
 	var preferences: ConfigFile = ConfigFile.new()
 	# Keeps the sections written by hand ([account]).
@@ -81,6 +139,7 @@ static func _save() -> void:
 	preferences.set_value("display", "metric", metric)
 	preferences.set_value("display", "reduce_motion", reduce_motion)
 	preferences.set_value("display", "pad_icons", pad_icons)
+	KeyboardPad.save_to(preferences)
 	var error: Error = preferences.save(SAVE_PATH)
 	if error != OK:
 		push_error("Could not save display options: " + error_string(error))

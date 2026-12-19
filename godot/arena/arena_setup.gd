@@ -71,6 +71,8 @@ static func bout_appearance(
 	arena: GrapplingArena, base: Dictionary, red: bool, gym_id: String
 ) -> Dictionary:
 	var out: Dictionary = CafStandardUniform.appearance(base, _uniform_style(arena, red, gym_id))
+	if arena.blue_shirtless and not red:
+		out[HumanClothes.SHIRTLESS] = true
 	return EventKits.dress(out, arena.ruleset, red) if arena.event_uniform else out
 
 

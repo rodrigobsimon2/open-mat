@@ -107,6 +107,13 @@ func _test_dress(rig: FighterRig) -> void:
 	HumanAssembler.dress(rig, long_look)
 	body = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
 	_expect((body.mesh as ArrayMesh).surface_find_by_name("sleeves") < 0, "long sleeves hide them")
+	# The ADCC allows fighting without the rash guard (operator 19/12/2026).
+	HumanAssembler.dress(rig, HumanLooks.for_character("face_00", {HumanClothes.SHIRTLESS: true}))
+	body = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
+	_expect(rig.skeleton.get_node_or_null("HumanRashGuard") == null and rig.skeleton.get_node_or_null("HumanShorts") != null, "shirtless wears the shorts and no rash guard")
+	_expect(HumanAssembler.BARE_CHEST.size() == 5 and Array(HumanAssembler.BARE_CHEST).all(func(slot: String) -> bool: return (body.mesh as ArrayMesh).surface_find_by_name(slot) >= 0), "and the skin of the whole trunk and arms is drawn")
+	HumanAssembler.dress(rig, long_look)
+	body = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
 	var before: Mesh = body.mesh
 	_expect(HumanAssembler.reshape(rig, 1.0, 1.0) and body.mesh != before, "a heavier build changes the body worn")
 	_expect(not HumanAssembler.reshape(rig, 1.0, 1.0), "the same build does nothing")

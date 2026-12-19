@@ -84,6 +84,8 @@ class CareerEvent:
 	var variable_field: bool = false
 	## Open weight: every division fights in one bracket (WeightEdge).
 	var absolute: bool = false
+	## The Absolute of a Grand Slam, the Worlds or an ADCC major (its own stars are an Open's).
+	var major: bool = false
 	var invite_only: bool = false
 	var needs_qualification: bool = false
 	var rules_text: String = ""
@@ -158,6 +160,7 @@ static func absolute_of(event: CareerEvent) -> CareerEvent:
 	copy.absolute = true
 	copy.variable_field = true
 	copy.stars = mini(event.stars, 2) if event.org == "IBJJF" else 0
+	copy.major = event.grand_slam_or_adcc()
 	return copy
 
 

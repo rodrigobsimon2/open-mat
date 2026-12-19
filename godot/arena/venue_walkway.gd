@@ -55,6 +55,9 @@ var warmup_start: Vector2 = Vector2.ZERO
 var warmup_facing: Vector2 = Vector2(0, -1)
 ## Point in front of the podium where he waits for the ceremony.
 var podium_mark: Vector2 = Vector2.ZERO
+## Where the athlete stops to talk to the press, where the hall sets one aside
+## (PushPressReporter.mark; INF: beside the podium mark).
+var press_mark: Vector2 = Vector2.INF
 ## Points in front of the exit doors, where he leaves the event (VenueLife.EXITS).
 var exit_marks: Array[Vector2] = []
 
@@ -95,6 +98,7 @@ func play_on(mat: Vector2) -> void:
 		exit_marks[index] -= mat
 	warmup_start -= mat
 	podium_mark -= mat
+	press_mark -= mat
 	obstacle_origin -= mat
 
 

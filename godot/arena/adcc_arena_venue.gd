@@ -5,6 +5,12 @@ extends Node3D
 
 const ROW_PITCH: float = 10.16
 const COLUMN_X: float = 5.6
+## The fighters' limit across each corner of the mat, from its centre along the diagonal
+## (operator 19/12/2026: "as cadeiras do adcc open estão atravessando"). The limit was the
+## bare square of AdccMatch.HARD_LIMIT_M (5.4 m), and the corner chairs stand 4.86 m out
+## on each axis, so a pair driven to a corner went through the chair and the coach. The
+## corner of the combat area is 5.66 m along the diagonal and the coach's feet 6.26 m.
+const CORNER_FACE_M: float = 5.9
 const ACTIVE_CENTER: Vector2 = Vector2(-COLUMN_X, -ROW_PITCH * 0.5)
 const ISLAND_SIZE: Vector2 = Vector2(22.8, 62.4)
 const CONCRETE: Color = Color("#b8b0a4")
@@ -25,7 +31,7 @@ static func install(parent: Node3D, title: String, headless: bool) -> AdccArenaV
 	venue.simulate_background = not headless
 	parent.add_child(venue)
 	OctagonBoundary.apothem_m = AdccMatch.HARD_LIMIT_M + CageContact.FACE_THICKNESS_M
-	OctagonBoundary.diagonal_scale = OctagonBoundary.SQUARE_DIAGONAL_SCALE
+	OctagonBoundary.diagonal_scale = CORNER_FACE_M / OctagonBoundary.apothem_m
 	OctagonBoundary.camera_room_m = 2.0
 	OctagonBoundary.camera_over_ramps = false
 	return venue

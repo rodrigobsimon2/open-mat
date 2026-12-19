@@ -31,7 +31,7 @@ func _run() -> void:
 	_test_planar_alignment()
 	_test_shared_grounding()
 	_test_north_south_roundtrip()
-	_test_keyboard_cannot_control_fighter()
+	_test_keyboard_walks_fighter()
 	_test_submission_button()
 	_test_mount_submission_inputs()
 	_test_submission_entry_and_fatigue()
@@ -421,7 +421,7 @@ func _run_sampled_action(slot: String) -> void:
 	_expect(largest_step < 0.15, "paired transitions avoid per-frame torso teleports (%.3f m)" % largest_step)
 
 
-func _test_keyboard_cannot_control_fighter() -> void:
+func _test_keyboard_walks_fighter() -> void:
 	_reset_position("NEUTRAL")
 	var key: InputEventKey = InputEventKey.new()
 	key.physical_keycode = KEY_W
@@ -430,9 +430,9 @@ func _test_keyboard_cannot_control_fighter() -> void:
 	Input.parse_input_event(key)
 	Input.flush_buffered_events()
 	ArenaControls.poll(_arena, 0.1)
-	_expect(_arena.stand_dist_m == 1.0, "keyboard cannot move fighter")
-	_expect(_arena.active_clip == "AA000_00", "keyboard cannot select footwork")
-	_expect(not _arena.is_transitioning, "keyboard cannot attempt collar tie")
+	# Operator 19/12/2026: the keyboard plays too. W is the left stick pushed up.
+	_expect(_arena.stand_dist_m != 1.0, "W walks the fighter (%.2f m)" % _arena.stand_dist_m)
+	_expect(not _arena.is_transitioning, "walking is not a grip attempt")
 	var released: InputEventKey = key.duplicate() as InputEventKey
 	released.pressed = false
 	Input.parse_input_event(released)
@@ -549,7 +549,7 @@ func _test_submission_controller_and_training() -> void:
 	Input.parse_input_event(key)
 	Input.flush_buffered_events()
 	_arena._advance_submission(0.1)
-	_expect(_arena.submission_minigame.attacker_angle_deg == SubmissionOctagon.ATTACKER_START_DEG, "keyboard cannot control octagon attacker")
+	_expect(_arena.submission_minigame.attacker_angle_deg == SubmissionOctagon.ATTACKER_START_DEG, "the D-pad arrows do not steer the octagon (RS does: IJKL or the mouse)")
 	_expect("setas" not in _arena.submission_hud.instructions.text, "HUD only advertises controller")
 	var release: InputEventKey = key.duplicate() as InputEventKey
 	release.pressed = false
@@ -733,7 +733,7 @@ func _test_new_lessons(coach: PracticeCoach) -> void:
 	## Operator 03/12/2026: lessons teach concepts (takedowns, throws, passes,
 	## back takes, sweeps, escapes and reversals) and the card always names the
 	## input the arena reads.
-	_expect(PracticeLessons.TABLE.size() == PracticeCoach.FRONT_HEADLOCK + 1, "one table row per lesson")
+	_expect(PracticeLessons.TABLE.size() == PracticeCoach.RANGE + 1, "one table row per lesson")
 	_expect(PracticeLessons.order().size() == PracticeLessons.TABLE.size(), "every lesson sits in one category")
 	var walked: int = 0
 	for index: int in range(PracticeLessons.TABLE.size()):

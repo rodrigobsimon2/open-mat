@@ -141,8 +141,10 @@ static func can_sign(state: CareerState, entry: Dictionary) -> bool:
 	## The athlete picks his own brands in ENDORSEMENTS & DEALS (operator 19/12/2026:
 	## "deixar selecionável qual patrocínio podemos escolher, baseado nos critérios de aceite
 	## de cada marca, igual no NBA2K"): every mark of the brand met, the tone accepted and
-	## not signed yet. Another brand of the category may hold a deal: signing ends it.
-	if entry.is_empty() or state.sponsors.has(str(entry["id"])):
+	## not signed yet. While a deal of the category runs no other brand of it signs
+	## (operator 19/12/2026: "bloqueie o sign de outras marcas quando eu estou vigente em
+	## uma marca"; two ✕ used to end the running deal and sign the rival).
+	if entry.is_empty() or state.sponsors.has(str(entry["id"])) or not conflicts(state, entry).is_empty():
 		return false
 	return CareerImage.accepts(state, entry) and CareerSponsorMerit.met(state, entry)
 
@@ -157,7 +159,7 @@ static func choose(state: CareerState, sponsor_id: String) -> bool:
 	for ended: String in CareerSponsorship.sign(state, entry, monthly):
 		state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s ends with %s: %s signs a rival brand.") % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
 	state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s signs %s.") % [entry["name"], state.athlete_label()], SIGNING_FOLLOWERS)
-	state.followers = clampi(state.followers + SIGNING_FOLLOWERS, 0, 10000)
+	state.followers = maxi(0, state.followers + SIGNING_FOLLOWERS)
 	return true
 
 
@@ -219,7 +221,7 @@ static func close_month(state: CareerState, report: CareerWeek.MonthReport) -> v
 	for sponsor_id: String in state.sponsors.keys():
 		var signed: Dictionary = state.sponsors[sponsor_id]
 		var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
-		state.followers = clampi(state.followers + monthly_followers(entry), 0, 10000)
+		state.followers = maxi(0, state.followers + monthly_followers(entry))
 		if _overdue(state, signed) and not _fail(state, entry, signed, report):
 			continue
 		signed["months_left"] = int(signed.get("months_left", term_months(entry))) - 1

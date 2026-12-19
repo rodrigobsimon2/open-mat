@@ -16,8 +16,15 @@ extends RefCounted
 
 const PLAYSTATION: String = "playstation"
 const XBOX: String = "xbox"
-## The same file names in both folders.
-const DIRS: Dictionary = {PLAYSTATION: "res://assets/ui/pad/", XBOX: "res://assets/ui/pad_xbox/"}
+## Keyboard alone, and keyboard with the mouse as the right hand (operator 19/12/2026).
+## These two sets are not files: KeyGlyphs draws them from the keys in use.
+const KEYBOARD: String = "keyboard"
+const KEYBOARD_MOUSE: String = "keyboard_mouse"
+## The same file names in every folder.
+const DIRS: Dictionary = {
+	PLAYSTATION: "res://assets/ui/pad/", XBOX: "res://assets/ui/pad_xbox/",
+	KEYBOARD: "res://assets/ui/pad_keyboard/", KEYBOARD_MOUSE: "res://assets/ui/pad_keyboard_mouse/",
+}
 const TOKENS: Dictionary = {
 	"✕": "cross", "○": "circle", "□": "square", "△": "triangle",
 	"L1": "l1", "R1": "r1", "L2": "l2", "R2": "r2",
@@ -48,8 +55,11 @@ static func restyle(next: String, under: Node) -> void:
 	## a RichTextLabel and every button icon. Example: PadGlyphs.restyle(PadGlyphs.XBOX, get_tree().root)
 	if not DIRS.has(next) or next == style:
 		return
+	if next in [KEYBOARD, KEYBOARD_MOUSE] and not KeyGlyphs.built():
+		KeyGlyphs.build()
 	var before: String = DIRS[style]
 	style = next
+	_cache.clear()
 	if under == null:
 		return
 	for node: Node in under.find_children("*", "RichTextLabel", true, false):
@@ -60,6 +70,17 @@ static func restyle(next: String, under: Node) -> void:
 		var button: Button = node as Button
 		if button.icon != null and button.icon.resource_path.begins_with(before):
 			button.icon = load(button.icon.resource_path.replace(before, str(DIRS[style]))) as Texture2D
+
+
+static func redraw(under: Node) -> void:
+	## Lays the prompts out again after KeyGlyphs drew a key that changed (a keycap is as
+	## wide as its word). Example: PadGlyphs.redraw(get_tree().root)
+	for node: Node in under.find_children("*", "RichTextLabel", true, false):
+		var label: RichTextLabel = node as RichTextLabel
+		if str(DIRS[style]) in label.text:
+			var shown: String = label.text
+			label.text = ""
+			label.text = shown
 
 
 static func texture(token: String) -> Texture2D:

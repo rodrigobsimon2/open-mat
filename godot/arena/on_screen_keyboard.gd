@@ -38,6 +38,8 @@ static func open(parent: Control, edits: Array[LineEdit], start: int = 0) -> OnS
 
 
 func _ready() -> void:
+	# While it is open the real keyboard types (KeyboardPad stands aside).
+	add_to_group(KeyboardPad.GROUP_TYPING)
 	## Hallmark redesign (07/12/2026): a desk panel, keys on PAPER_3 and the
 	## key under the cursor on the cream plate; captions in sentence case.
 	add_theme_stylebox_override("panel", UiTokens.box(UiTokens.PAPER_2, UiTokens.RULE, UiTokens.RULE_WIDTH, UiTokens.SPACE_LG))
@@ -137,7 +139,29 @@ func close() -> void:
 	queue_free()
 
 
+func type_key(event: InputEventKey) -> void:
+	## A real keyboard writes straight into the field (operator 19/12/2026): letters as
+	## typed, Backspace deletes, Tab changes field, Enter or Esc closes.
+	## Example: board.type_key(key_event_of_a)
+	match event.keycode:
+		KEY_BACKSPACE:
+			press("DEL")
+		KEY_TAB:
+			switch_field(-1 if event.shift_pressed else 1)
+		KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE:
+			close()
+		_:
+			if event.unicode >= 32:
+				_type(char(event.unicode))
+				_refresh()
+
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if event.pressed:
+			type_key(event as InputEventKey)
+		get_viewport().set_input_as_handled()
+		return
 	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
 		return
 	var handled: bool = true

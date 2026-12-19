@@ -17,7 +17,7 @@ const FIX: String = "UA_KNEEL_FIX"
 ## Worlds rows are relative to the middle mat (AdccWorldsVenue.PITCH shifts them).
 const PEOPLE: Dictionary = {
 	BoutRules.VENUE_IBJJF_MAT: [
-		["crew_1", -25.4, 8.6, 1, 0, TALK, ""], ["crew_2", -24.1, 8.6, -1, 0, TALK, ""],
+		["crew_1", -26.6, 9.6, 1, 0, TALK, ""], ["crew_2", -25.3, 9.6, -1, 0, TALK, ""],  # behind the press board
 		["crew_3", -27.0, 7.6, 0, 1, FIX, ""], ["medic_1", -27.4, -18.0, 1, 0, "UA_IDLE", ""],
 		["table_1", -22.4, -18.0, 1, 0, "MX_BRIEFCASE_IDLE", "clipboard"], ["athlete_4", -20.6, -18.0, -1, 0, "UA_TALK", ""],
 		["athlete_5", -19.6, -17.4, -1, 0, "MX_NECK_STRETCH", ""], ["athlete_6", -19.3, -18.8, -1, 0, "MX_ARM_STRETCH", ""],

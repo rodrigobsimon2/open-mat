@@ -77,7 +77,7 @@ static func reward(state: CareerState, worn: Array[Dictionary], base: int, share
 	var gain: int = roundi(maxi(base, 0) * factor)
 	if gain <= 0:
 		return 0
-	state.followers = clampi(state.followers + gain, 0, 10000)
+	state.followers = maxi(0, state.followers + gain)
 	var signed: String = CareerSponsorship.signed_in(state, CATEGORY)
 	var brand: String = signed if is_equal_approx(factor, shares.x) else str(worn[0].get("brand", ""))
 	var name: String = str(CareerCatalog.sponsor(brand).get("name", brand))

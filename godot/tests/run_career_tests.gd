@@ -18,6 +18,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_new_career()
+	_test_ufc_bjj_belts()
 	_test_condition()
 	_test_public_image()
 	_test_actions()
@@ -1039,6 +1040,16 @@ func _test_hub_screens() -> void:
 	_expect(root.gui_get_focus_owner() == adcc.absolute_button, "↑ reaches the Absolute of an ADCC Open")
 	adcc.absolute_button.pressed.emit()
 	_expect(str(session.entry_cost(adcc.event, true)) in adcc.confirm_button.text, "the Absolute's fee joins the total: " + adcc.confirm_button.text)
+	# Operator 19/12/2026: "em eventos do adcc deixa a escolha de lutar ou não com a rashguard".
+	_expect(entry.shirt_button == null and adcc.shirt_button != null and "YES" in adcc.shirt_button.text.to_upper(), "only an ADCC entry asks about the rash guard, and it starts on (%s)" % adcc.shirt_button.text)
+	adcc.shirt_button.pressed.emit()
+	_expect(session.state.adcc_shirtless and "SHIRTLESS" in adcc.shirt_button.text.to_upper(), "✕ chooses to fight shirtless: " + adcc.shirt_button.text)
+	var bare: GrapplingArena = GrapplingArena.new()
+	bare.blue_shirtless = true
+	_expect(ArenaSetup.bout_appearance(bare, {}, false, "").get(HumanClothes.SHIRTLESS, false) and not ArenaSetup.bout_appearance(bare, {}, true, "").has(HumanClothes.SHIRTLESS), "the athlete's bout look loses the shirt, the rival's keeps it")
+	bare.free()
+	adcc.shirt_button.pressed.emit()
+	_expect(not session.state.adcc_shirtless, "and ✕ again puts it back on")
 	adcc.close()
 	await process_frame
 	entry.confirm_button.pressed.emit()
@@ -2223,11 +2234,18 @@ func _check_signing(state: CareerState, modal: CareerPartnersModal) -> void:
 		state.fought_events.append("past_%d" % index)
 		state.bout_results.append({"event": "IBJJF OPEN", "org": "IBJJF", "placement": 1, "won": true})
 	modal.hub.session.profile.wins = 40
-	_expect(CareerPartnersModal.can_sign(state, "braus") and CareerPartnersModal.status_text(state, "braus") == "READY TO SIGN", "with every mark met it is ready to sign: %s" % str(CareerSponsorMerit.asks(state, CareerCatalog.sponsor("braus"))))
+	# Operator 19/12/2026: "bloqueie o sign de outras marcas quando eu estou vigente em uma marca".
+	_expect(not CareerPartnersModal.can_sign(state, "braus") and CareerPartnersModal.status_text(state, "braus") == "LOCKED BY YOUR DEAL", "with a deal of the category running, another brand cannot be signed")
 	modal.pick("braus")
-	_expect(modal.armed == "braus" and not state.sponsors.has("braus") and state.sponsors.has("kingz"), "the first ✕ asks")
 	modal.pick("braus")
-	_expect(state.sponsors.has("braus") and not state.sponsors.has("kingz") and modal.ids[0] == "braus" and modal.rows[0].has_focus(), "the second signs, and the brand of the same category leaves")
+	_expect(modal.armed.is_empty() and not state.sponsors.has("braus") and state.sponsors.has("kingz"), "two ✕ sign nothing and the running deal stays")
+	state.sponsors.erase("kingz")
+	modal.show_type(modal.type_index)
+	_expect(CareerPartnersModal.can_sign(state, "braus") and CareerPartnersModal.status_text(state, "braus") == "READY TO SIGN", "once that deal is over, with every mark met it is ready to sign: %s" % str(CareerSponsorMerit.asks(state, CareerCatalog.sponsor("braus"))))
+	modal.pick("braus")
+	_expect(modal.armed == "braus" and not state.sponsors.has("braus"), "the first ✕ asks")
+	modal.pick("braus")
+	_expect(state.sponsors.has("braus") and modal.ids[0] == "braus" and modal.rows[0].has_focus(), "the second signs")
 	_expect(not state.sponsors["braus"].get("quest", {}).is_empty(), "the brand writes its first quest")
 	for week: int in range(1, 30):
 		state.week = 1 + week % 4
@@ -2261,3 +2279,43 @@ func _lobby_board(lobby: CareerWarmupLobby) -> void:
 	board._unhandled_input(_pad_press(JOY_BUTTON_LEFT_STICK))
 	board._unhandled_input(_pad_press(JOY_BUTTON_DPAD_DOWN))
 	_expect(not board.folded and board.marked == 0, "L3 opens it again and ▼ from the last line goes round to the first")
+
+
+func _test_ufc_bjj_belts() -> void:
+	## Operator 19/12/2026: UFC BJJ has its own men's divisions, and roster athletes hold
+	## the belts.
+	var state: CareerState = CareerState.new_career()
+	var names: PackedStringArray = CareerUfcBjj.names()
+	_expect(names.size() == 5 and CareerUfcBjj.division_for(60.0) == "BANTAMWEIGHT" and CareerUfcBjj.division_for(77.0) == "WELTERWEIGHT" and CareerUfcBjj.division_for(120.0) == "LIGHT HEAVYWEIGHT", "UFC BJJ: five divisions by weight, the heaviest open upward")
+	var seen: Dictionary = {}
+	for division: String in names:
+		var pool: Array[Dictionary] = CareerUfcBjj.pool(state, division)
+		_expect(pool.size() >= 3 and CareerUfcBjj.belt(state, division) == str(pool[0]["id"]), "UFC BJJ %s: the best of the roster at that weight holds the belt (%d athletes)" % [division, pool.size()])
+		for row: Dictionary in pool:
+			_expect(CareerUfcBjj.division_for(float(row["weight_kg"])) == division and not seen.has(row["id"]), "UFC BJJ %s: %s is at that weight and in one division" % [division, row["id"]])
+			seen[row["id"]] = true
+	var kg: float = 77.0
+	var division: String = CareerUfcBjj.division_for(kg)
+	var champion: String = CareerUfcBjj.belt(state, division)
+	var card: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufccard_%d_2" % state.year)
+	var rival: Dictionary = CareerUfcBjj.opponent(state, kg, 60)
+	var cup: CareerTournament = CareerTournament.create(card, 60, "Gym", "Me", kg, -1, state)
+	_expect(str(rival["id"]) != champion and CareerUfcBjj.division_for(float(rival["weight_kg"])) == division, "a fight night pairs him with a contender of his division")
+	_expect(cup.next_opponent().roster_id == str(rival["id"]) and not cup.title_bout, "and the card seats that athlete, with no belt on the line")
+	for _win: int in range(CareerUfcBjj.RUN_FOR_TITLE):
+		CareerUfcBjj.settle(state, kg, true, "", false)
+	cup = CareerTournament.create(card, 60, "Gym", "Me", kg, -1, state)
+	_expect(state.ufc_run == CareerUfcBjj.RUN_FOR_TITLE and cup.title_bout and cup.next_opponent().roster_id == champion, "%d fight night wins in a row: the next one is against the champion, for the belt" % CareerUfcBjj.RUN_FOR_TITLE)
+	var followers: int = state.followers
+	CareerUfcBjj.settle(state, kg, true, champion, true)
+	var table: Array[Dictionary] = CareerUfcBjj.table(state, division, "Me", true, 60)
+	_expect(CareerUfcBjj.belt(state, division) == CareerUfcBjj.PLAYER and state.followers == followers + CareerUfcBjj.TITLE_FOLLOWERS, "winning it gives him the belt and the followers")
+	_expect(bool(table[0]["is_player"]) and bool(table[0]["champion"]) and table.size() == CareerUfcBjj.pool(state, division).size() + 1, "and he leads the division's table as champion")
+	_expect(not bool(CareerUfcBjj.table(state, names[0], "Me", false, 60)[0]["is_player"]), "he is not on another division's table")
+	var challenger: Dictionary = CareerUfcBjj.opponent(state, kg, 60)
+	_expect(CareerUfcBjj.title_bout(state, kg) and str(challenger["id"]) == champion, "the champion defends against the best contender")
+	_expect(CareerState.from_dict(state.to_dict()).ufc_belts.get(division) == CareerUfcBjj.PLAYER, "the belt is in the save")
+	CareerUfcBjj.settle(state, kg, false, str(challenger["id"]), true)
+	_expect(CareerUfcBjj.belt(state, division) == str(challenger["id"]) and state.ufc_run == 0 and not CareerUfcBjj.title_bout(state, kg), "losing hands the belt to who beat him and ends the run")
+	state.ufc_belts[division] = "gone"
+	_expect(CareerUfcBjj.belt(state, division) == str(CareerUfcBjj.pool(state, division)[0]["id"]), "a belt whose holder retired goes to the best of the division")

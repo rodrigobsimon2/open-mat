@@ -11,6 +11,7 @@ func _init() -> void:
 
 
 func _run() -> void:
+	_test_tops_come_to_the_slams()
 	_test_seed_positions()
 	_test_field_sizes_vary()
 	_test_byes_go_to_the_best_seeds()
@@ -192,7 +193,7 @@ func _test_absolute_weights() -> void:
 	var largest: int = 0
 	for month: int in range(1, 13):
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month):
-			if event.absolute_kind() != "":
+			if event.absolute_kind() != "" and not event.grand_slam_or_adcc():  # the big ones: _test_tops_come_to_the_slams
 				largest = maxi(largest, CareerTournament.field_size(CareerCalendar.absolute_of(event)))
 	_expect(largest <= CareerTournament.ABSOLUTE_FIELD_MAX and largest >= 3, "the Absolute draws 3 to %d athletes (%d)" % [CareerTournament.ABSOLUTE_FIELD_MAX, largest])
 
@@ -350,3 +351,30 @@ func _test_mat_of_each_round() -> void:
 	opens.ruleset = BoutRules.ADCC_WORLDS
 	_expect(opens.mat_label().is_empty(), "the Worlds picks its mat by the round")
 	_expect(BoutRules.mat_labels(BoutRules.VENUE_ADCC_MAT).size() == 12 and BoutRules.mat_labels(BoutRules.VENUE_BOWL).is_empty(), "twelve mats at the ADCC, one bowl")
+
+
+func _test_tops_come_to_the_slams() -> void:
+	## Operator 19/12/2026: the tops of the rankings were not at the Grand Slams, and few
+	## entered their Absolute.
+	var state: CareerState = CareerState.new_career()
+	var kg: float = 75.0
+	var best: Array[Dictionary] = CareerRoster.in_division(CareerRoster.division_for(kg), state)
+	best.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["overall"]) > int(b["overall"]))
+	var top5: Array = best.slice(0, 5).map(func(row: Dictionary) -> String: return str(row["id"]))
+	var slams: Array[CareerCalendar.CareerEvent] = []
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, month):
+			if event.org == "IBJJF" and event.stars >= 4:
+				slams.append(event)
+	_expect(slams.size() >= 3, "the calendar has Grand Slams (%d)" % slams.size())
+	for event: CareerCalendar.CareerEvent in slams:
+		var cup: CareerTournament = CareerTournament.create(event, 70, "Gym", "Me", kg, -1, state)
+		var ids: Array = cup.entrants.map(func(entrant: CareerTournament.Entrant) -> String: return entrant.roster_id)
+		var tops: int = top5.filter(func(id: String) -> bool: return id in ids).size()
+		_expect(tops >= 3, "%s: the division's best are in the bracket (%d of the top 5, field of %d)" % [event.name, tops, cup.entrants.size()])
+		var open_class: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(event)
+		var absolute: CareerTournament = CareerTournament.create(open_class, 70, "Gym", "Me", kg, -1, state)
+		var named: int = absolute.entrants.filter(func(entrant: CareerTournament.Entrant) -> bool: return entrant.roster_id != "").size()
+		_expect(absolute.entrants.size() >= CareerTournament.MAJOR_ABSOLUTE_FIELD.x and named >= absolute.entrants.size() - 2, "%s: a full bracket of roster athletes (%d, %d from the roster)" % [open_class.name, absolute.entrants.size(), named])
+	var open_event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfopen_%d_3" % state.year)
+	_expect(CareerTournament.attending(open_event, kg, state).is_empty() and CareerTournament.field_size(CareerCalendar.absolute_of(open_event)) <= CareerTournament.ABSOLUTE_FIELD_MAX, "an Open keeps its small field")

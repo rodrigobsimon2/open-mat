@@ -53,9 +53,27 @@ Windows, com DualSense.
 - **Montagem da carreira estilo NBA 2K:** notas em colunas verticais
   (`CafRatingColumns`), sem tabelas de texto miúdo; peso e altura pelo pad de
   composição (X = peso, Y = altura); a divisão segue o peso; TRAIT com ícone.
-- **Só controle.** Nenhum atalho de teclado (testes podem injetar teclado para
-  provar que é ignorado). Todo prompt é escrito com os símbolos do DualSense e
-  desenhado pelos glifos do projeto (`PadGlyphs`, `tools/build_pad_glyphs.py`),
+- **Controle, teclado e mouse** (operador, 19/12/2026: "adicione controles para teclado +
+  mouse ou só teclado, eu quero que o teclado tenha uma experiência maneira também,
+  adicione os glyphs e mais"; até então era só controle, e o teclado era ignorado).
+  `KeyboardPad` traduz teclas e mouse em eventos de um controle virtual (aparelho 14), e
+  todo o resto do jogo continua lendo controle. Padrão (calibração minha): WASD = LS, IJKL =
+  RS, setas = direcional, Espaço ou Enter ✕, Backspace ○, R □, T △, Q L1, U R1, E L2, Shift
+  R2, F L3, G R3, Esc OPTIONS. Com mouse: na luta ele fica preso e é a mão direita (mover =
+  RS, botão esquerdo R3, direito R2, roda RS ↑ ↓; na disputa de finalização a posição do
+  mouse segura o RS); nos menus é ponteiro (passar por cima foca um botão, clique ✕, botão
+  direito ○, roda ▲ ▼). Esc é sempre OPTIONS, e não ○, porque a carreira usa OPTIONS para
+  salvar e sair. OPTIONS → TECLAS (`KeyBindingsPanel`) troca qualquer tecla ou botão do
+  mouse (△ volta ao padrão; tecla repetida troca de lugar com a outra), salvo em
+  `options.cfg` (`[keys]`, `[mouse]`). `GamePreferences.device` segue o último aparelho
+  usado e troca os glifos na hora; sem controle ligado o jogo abre em teclado + mouse.
+  `KeyGlyphs` desenha as teclas e o mouse em SVG na hora (traços, sem fonte) como
+  `pad_keyboard/` e `pad_keyboard_mouse/`, com os mesmos nomes de arquivo dos outros
+  conjuntos, e acompanha o remapeamento. O teclado de tela aceita digitação. Regressão em
+  `run_keyboard_tests.gd`. Conferido por teste e por captura offscreen da tela de teclas e
+  dos prompts; ninguém jogou uma luta, uma finalização nem um camp com teclado e mouse.
+  Todo prompt continua escrito com os símbolos do DualSense e desenhado pelos glifos do
+  projeto (`PadGlyphs`, `tools/build_pad_glyphs.py`),
   nunca com letra de fonte. **Glifos de Xbox** (operador, 17/12/2026: "coloque
   glyphs de xbox também, deixe no options ou reconheça qual joystick está no
   momento"; até então era só PlayStation): `assets/ui/pad_xbox` tem os mesmos
@@ -319,7 +337,7 @@ adicione mais informação e um FAQ rápido, a logo do game, isso vale pro repo
 também, credite quem tem que ser creditado", "adicione logos do windows e do
 mac"): a logo do jogo ao lado dos downloads, o que tem no jogo com quatro
 números reais, as quatro regras, como abrir, a versão, perguntas, créditos e
-avisos. Os números da página (383 transições, 32 aulas, 88 cortes, 5 arenas)
+avisos. Os números da página (383 transições, 33 aulas, 88 cortes, 5 arenas)
 têm de acompanhar o jogo. No celular a página esconde os downloads e diz que o jogo não está disponível para celular no momento (operador, 17/12/2026), e abaixo de 40rem os links das seções viram uma segunda linha que rola de lado. As marcas da Apple e do Windows são máscaras
 (`apple.svg`, `windows.svg`), porque um caminho SVG no HTML tem números que o
 teste da versão lê como versão. O README leva a logo, o resumo, as perguntas e
@@ -637,7 +655,8 @@ Relógio de jogo 4× (`GAME_CLOCK_SCALE`). Estabilização de 3 s para pontuar.
 
 - **UFC BJJ** (`ufc_bjj`, `ufc_bjj_title`): 3 × 5 min, 1 min de intervalo, 3
   juízes 10-Point Must (finalização efetiva > iniciativa > controle), placar
-  fechado; cinturão empatado vai a um round de campeonato de 3 min.
+  fechado; cinturão empatado vai a um round de campeonato de 3 min. Cinco categorias
+  masculinas próprias (ver **Cinturões do UFC BJJ** na carreira).
 - **IBJJF No-Gi** (`ibjjf_open`, `ibjjf_grand_slam`): 10 min; montada e costas
   4, passagem 3, queda e raspagem 2; cadeia de posições pontua tudo ao
   estabilizar a última; vantagem; punição após 20 s sem progressão. Ranking em
@@ -1060,6 +1079,63 @@ POST-FIGHT → HUB`.
   - **Foto do UFC BJJ**: a que o operador mandou (`inputs/venue_photos/ufc_bjj.png`,
     em pé) no PRÓXIMO EVENTO da CENTRAL, que mostrava a do torneio da IBJJF, e no
     calendário (`CareerCalendarTab.UFC_BJJ_PHOTO`); a antiga `ufc-bjj-event.jpg` saiu.
+- **Cinturões do UFC BJJ** (operador, 19/12/2026: "UFC BJJ só tem 4 categorias masculinas
+  implemente nas regras, vamos ter que selecionar alguns do roster ou gerar lutadores no
+  roster com base nesses para deterem os cinturões"; a tabela que ele mandou lista cinco, e
+  são as cinco que entraram). `CareerUfcBjj.DIVISIONS`: BANTAMWEIGHT 135 lb, LIGHTWEIGHT
+  155, WELTERWEIGHT 170, MIDDLEWEIGHT 185 e LIGHT HEAVYWEIGHT 205 (limites usuais do UFC,
+  não lidos de um regulamento do UFC BJJ). Quem pesa mais luta no LIGHT HEAVYWEIGHT:
+  ninguém fica fora da organização pelo peso (escolha minha). Cada categoria é o roster
+  naquela faixa de peso (`pool`), e o cinturão começa com o melhor overall dela
+  (`CareerState.ufc_belts`); nenhum atleta novo foi gerado e nenhum nome real entrou. No
+  Fight Night o rival é um desses atletas, o de overall mais perto do atleta mais 2 por
+  vitória seguida, sem repetir os dois últimos. Com 3 vitórias seguidas em Fight Night
+  (`RUN_FOR_TITLE`, `ufc_run`) a próxima é pelo cinturão, contra o campeão, na regra
+  `ufc_bjj_title` (round de campeonato no empate, entrega do cinturão do `BeltHandover`).
+  Campeão, toda luta é defesa contra o melhor desafiante; perder entrega o cinturão a quem
+  venceu. Ganhar o cinturão dá 500 seguidores. Cinturão de quem se aposentou vai para o
+  melhor da categoria; fora isso os cinturões só mudam em luta com o jogador. O RANKING
+  ganhou a tabela UFC BJJ (▲ ▼), com o campeão na primeira linha. Os UFC BJJ Opens seguem
+  com as categorias da inscrição. Números são calibração minha. Regressão em
+  `run_career_tests.gd` (`_test_ufc_bjj_belts`). Conferido só por teste.
+- **Os melhores nos eventos grandes** (operador, 19/12/2026: os tops da IBJJF e da Flo não
+  iam aos slams, "no abs desses eventos também está indo pouca gente"). O campo sorteava um
+  overall pelo nível do evento (62 a 72 num Grand Slam) e só trocava pelo atleta do roster
+  a até 3 pontos: ninguém acima de 75 aparecia. Agora, em Grand Slam, Worlds, ADCC Trials e
+  ADCC Worlds, `CareerTournament.attending` chama o roster da categoria do melhor para o
+  pior: cada um vem a 80% dos Grand Slams e Trials e a 95% dos Worlds (sorteio fixo por
+  evento e atleta), e as vagas que sobram seguem geradas. O Absolute desses eventos tem 8 a
+  16 atletas (`MAJOR_ABSOLUTE_FIELD`; nos Opens segue 3 a 8), com 60% do roster acima de
+  76 kg. Percentuais são calibração minha. Regressão em `run_bracket_tests.gd`
+  (`_test_tops_come_to_the_slams`). A dificuldade de um Grand Slam sobe com isso e não foi
+  medida.
+- **Seguidores sem teto** (operador, 19/12/2026: "10000 followers é o limite? Eu bati isso
+  e não aumento mais"). O teto de 10.000 saiu de todo ganho.
+- **Uma marca por categoria de cada vez** (operador, 19/12/2026: "bloqueie o sign de outras
+  marcas quando eu estou vigente em uma marca"). Com contrato vigente numa categoria,
+  nenhuma outra marca dela assina (`CareerSponsorship.can_sign`); a linha diz BLOQUEADA
+  PELO SEU CONTRATO. O item **Patrocínio escolhido**, que diz que assinar encerra a marca
+  da mesma categoria, descreve a regra anterior.
+- **Sem camisa no ADCC** (operador, 19/12/2026: "em eventos do adcc deixa a escolha de
+  lutar ou não com a rashguard, lá é permitido lutar sem camisa"). A inscrição de todo
+  evento do ADCC tem a linha RASH GUARD (`CareerEntryModal`, `CareerState.adcc_shirtless`,
+  a escolha vale até ser trocada). Sem camisa o atleta veste só o short
+  (`HumanClothes.SHIRTLESS`, `HumanAssembler.BARE_CHEST`); os rivais seguem de camisa. Não
+  visto em imagem.
+- **ADCC Open, cantos e imprensa** (operador, 19/12/2026: "as cadeiras do adcc open estão
+  atravessando, a barra do push press bjj (e está atravessável também) está em cima do
+  tatame bem como o entrevistador [...] está com tenis pisando em metade do tatame coloque
+  mais afastado"). O limite dos lutadores era um quadrado de 5,4 m e as cadeiras de corner
+  ficam a 4,86 m em cada eixo: o par levado ao canto atravessava cadeira e coach. Agora o
+  limite corta cada canto a 5,9 m do centro na diagonal (`AdccArenaVenue.CORNER_FACE_M`).
+  Andando, cada cadeira bloqueia também os joelhos de quem senta (`_adcc_corner_seats`). O
+  repórter e o painel da Push Press foram para o concreto a leste do pódio
+  (`VenueWalkway.press_mark`), e os dois bloqueiam o passo (`PushPressReporter.footprints`,
+  em toda arena). Na IBJJF (mesmo dia: a placa "está atravessando uma pontinha do tatame
+  e uma grade amarela") a imprensa foi para trás da linha da grade, na ponta esquerda do
+  pódio, e os dois da equipe técnica que conversavam ali recuaram. Que o limite quadrado era o que ele viu nas cadeiras é inferência.
+  Regressão em `run_venue_walkway_tests.gd` (`_test_adcc_corners_and_press`). Conferido por
+  teste e por captura offscreen do pódio.
 - **Ajustes de 18/12/2026, quarto lote** (operador, jogando a 0.8.6). Onde este item
   contradiz os anteriores, vale este. Conferido por teste e por captura offscreen do
   painel; nada foi jogado com o controle.
@@ -2051,12 +2127,14 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   números são calibração minha; no original a lente só alarga. Regressão em
   `run_presentation_tests.gd`. Nada disso foi visto no Forward+, e o custo de
   GPU do desfoque não foi medido.
-- **Learn to Play:** 32 aulas em seis categorias (`PracticeLessons.TABLE`);
+- **Learn to Play:** 33 aulas em seis categorias (`PracticeLessons.TABLE`);
   progresso em `user://learn_to_play.cfg` (`done_v2`). Os dois vestem o uniforme do UFC
   BJJ (`arena.event_uniform`, operador, 17/12/2026). Numa aula com mais de uma posição o
   cartão só acende os comandos da posição atual (`PracticeCoach.light_rows`): em EM PÉ
   7/8, L2 + RS ↓ nos double underhooks é a queda de body lock, e só nas costas em pé
-  leva à tartaruga.
+  leva à tartaruga. A aula LEIA A DISTÂNCIA: A C T (operador, 19/12/2026: "adicione no
+  learn to play como funciona o ACT pois hoje está implícito") explica as três letras
+  sobre a barra de energia e termina ao entrar numa pegada ou queda.
 
 ## Face Scan (plano v4, pedido do operador em 14/12/2026)
 
@@ -2290,12 +2368,12 @@ serviço, faça o commit e o push dentro da pasta dele.
   inaceitável"). `tools/test_select` (Rust) recebe os arquivos que diferem
   de `origin/main` (`TEST_BASE` troca a base), com ou sem commit, e segue
   quem cita o nome do arquivo, o `class_name` ou o autoload, até dois saltos
-  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 46 suítes, os centrais
+  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 47 suítes, os centrais
   (`FighterRig`, `StaminaPool`) 27 a 39. O corte em dois saltos é escolha
   minha: seguido até o fim, o projeto inteiro se alcança. Asset que ninguém
   cita, arquivo removido, `project.godot` e o próprio runner rodam tudo;
   docs e ferramentas fora de `godot/` não rodam suíte nenhuma.
-  `./tools/test --all` roda as 46.
+  `./tools/test --all` roda as 47.
   As suítes do Godot rodam em paralelo, cada uma com a própria pasta de
   usuário, e o resumo mostra o tempo de cada uma (operador, 14/12/2026:
   "demoram muito"). O paralelismo é uma suíte a cada 2,5 GB de memória, no

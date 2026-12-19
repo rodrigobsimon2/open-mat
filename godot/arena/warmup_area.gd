@@ -254,7 +254,7 @@ static func podium_registrar_mark(way: VenueWalkway) -> Vector2:
 	## Where the athlete signs up by the podium: beside its mark, on the side the Push Press
 	## BJJ reporter does not take (operator 13/12/2026: "eu devo ser capaz de falar com um
 	## prancheta que fica ali também pra me inscrever no absoluto").
-	return way.podium_mark * 2.0 - PushPressReporter.mark(way)
+	return way.podium_mark * 2.0 - PushPressReporter.beside_podium(way)
 
 
 static func podium_registrar_spot(way: VenueWalkway) -> Vector3:

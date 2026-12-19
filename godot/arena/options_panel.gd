@@ -12,7 +12,13 @@ var language: Button
 var units: Button
 var motion: Button
 var icons: Button
-const ICON_NAMES: Dictionary = {GamePreferences.PAD_AUTO: "Automatic", PadGlyphs.PLAYSTATION: "PlayStation", PadGlyphs.XBOX: "Xbox"}
+const ICON_NAMES: Dictionary = {
+	GamePreferences.PAD_AUTO: "Automatic", PadGlyphs.PLAYSTATION: "PlayStation", PadGlyphs.XBOX: "Xbox",
+	PadGlyphs.KEYBOARD_MOUSE: "Keyboard + mouse", PadGlyphs.KEYBOARD: "Keyboard",
+}
+## OPTIONS → KEYS: which key plays each pad button (operator 19/12/2026).
+var keys: Button
+var keys_panel: KeyBindingsPanel
 ## Only with an account service set up (AccountConfig).
 var account: Button
 ## Only where the game updates itself (Updater).
@@ -39,6 +45,8 @@ func _ready() -> void:
 	units = _row(rows, _toggle_units)
 	motion = _row(rows, _toggle_motion)
 	icons = _row(rows, _next_icons)
+	keys = _row(rows, open_keys)
+	keys.text = LocalText.label("Keys")
 	if AccountConfig.configured():
 		account = _row(rows, open_account)
 		account.text = LocalText.label("Account")
@@ -76,6 +84,17 @@ func open_account() -> AccountPanel:
 	return account_panel
 
 
+func open_keys() -> KeyBindingsPanel:
+	get_viewport().gui_release_focus()
+	keys_panel = KeyBindingsPanel.new()
+	keys_panel.closed.connect(func() -> void:
+		keys_panel.queue_free()
+		keys_panel = null
+		keys.grab_focus())
+	add_child(keys_panel)
+	return keys_panel
+
+
 func updater() -> Updater:
 	return get_tree().root.get_node_or_null(Updater.NODE) as Updater
 
@@ -95,7 +114,7 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if account_panel != null:
+	if account_panel != null or keys_panel != null:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()

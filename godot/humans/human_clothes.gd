@@ -18,6 +18,15 @@ const FOLD_SHADE: float = 0.5
 const RELIEF_DEPTH: Dictionary[String, float] = {"rashguard": 0.7, "trunks": 1.0}
 
 
+## Clothes key: no rash guard, only the shorts (the ADCC allows it).
+const SHIRTLESS: String = "shirtless"
+
+
+static func shirtless(clothes: Dictionary) -> bool:
+	## Example: HumanClothes.shirtless({"shirtless": true}) -> true
+	return bool(clothes.get(SHIRTLESS, false))
+
+
 static func short_sleeves(clothes: Dictionary) -> bool:
 	## The plain rash guard and the kits marked "short".
 	var kit: String = String(clothes.get("rashguard_kit", ""))

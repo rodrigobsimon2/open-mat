@@ -77,6 +77,7 @@ static func _ensure_button(action: StringName, button: JoyButton) -> void:
 
 func _ready() -> void:
 	ensure_pad_buttons()
+	add_to_group(KeyboardPad.GROUP_PLAY)
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var shade: ColorRect = ColorRect.new()

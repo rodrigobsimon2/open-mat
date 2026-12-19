@@ -248,6 +248,7 @@ static func defender_escapes(arena: GrapplingArena) -> void:
 static func advance_submission(arena: GrapplingArena, delta: float) -> void:
 	var in_hold: bool = arena.state_machine.current_state.begins_with("SUBMIT_") and not arena.is_transitioning
 	if in_hold and arena.submission_minigame.active and arena.contest != null:
+		KeyboardPad.hold_mouse()
 		var result: String = arena.contest.advance(
 			PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y), delta
 		)

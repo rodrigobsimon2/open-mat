@@ -266,6 +266,10 @@ func _test_arena_bout() -> void:
 	var board: IbjjfScoreboardHud = arena.ibjjf_scoreboard
 	_expect(board != null and "PAN NO-GI" in board.banner_label.text and "MAT 08" in board.banner_label.text, "event banner with the mat")
 	_expect(board.stream_label.text == "FLO | GRAPPLING" and board.watermark.texture != null, "FloGrappling pill and watermark")
+	_expect(not board.watermark_plate.visible, "a light stream mark needs no plate")
+	board.configure("youtube", "IBJJF NO-GI OPEN", "MAT 01")
+	_expect(board.watermark_plate.visible and board.watermark_plate.get_rect().encloses(board.watermark.get_rect()), "the dark YouTube mark sits on the white plate")
+	board.configure("flograppling", "IBJJF NO-GI OPEN", "MAT 01")
 	var red_bar: Rect2 = Rect2(arena.stamina_hud.red_bar.position, arena.stamina_hud.red_bar.size)
 	var blue_bar: Rect2 = Rect2(arena.stamina_hud.blue_bar.position, arena.stamina_hud.blue_bar.size)
 	_expect(blue_bar.position.x < 960.0 and red_bar.position.x > 960.0, "blue stamina left, red right (IBJJF layout)")

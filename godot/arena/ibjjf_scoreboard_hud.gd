@@ -57,6 +57,8 @@ var penalty_labels: Array[Label] = []
 var advantage_boxes: Array[ColorRect] = []
 var penalty_captions: Array[Label] = []
 var watermark: TextureRect
+## The white plate a dark stream mark sits on (operator 19/12/2026: the YouTube mark).
+var watermark_plate: Panel
 var count_box: ColorRect
 var count_fill: ColorRect
 var count_label: Label
@@ -206,6 +208,16 @@ func _build_banner() -> void:
 
 
 func _build_watermark() -> void:
+	watermark_plate = Panel.new()
+	watermark_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate: StyleBoxFlat = StyleBoxFlat.new()
+	plate.bg_color = UiTokens.LOGO_PLATE
+	plate.set_corner_radius_all(UiTokens.LOGO_PLATE_RADIUS)
+	watermark_plate.add_theme_stylebox_override("panel", plate)
+	watermark_plate.position = Vector2(1920.0 - 48.0 - 150.0 - 12.0, 32.0 - 6.0)
+	watermark_plate.size = Vector2(150.0 + 24.0, 64.0 + 12.0)
+	watermark_plate.visible = false
+	add_child(watermark_plate)
 	watermark = TextureRect.new()
 	watermark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	watermark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -241,6 +253,9 @@ func configure(stream: String, event_title: String, mat_label: String) -> void:
 	stream_label.text = str(STREAM_TITLES.get(stream, stream.to_upper()))
 	var logo_path: String = str(STREAM_LOGOS.get(stream, ""))
 	watermark.texture = load(logo_path) as Texture2D if ResourceLoader.exists(logo_path) else null
+	var plated: bool = watermark.texture != null and CareerCatalog.is_dark_logo(logo_path)
+	watermark_plate.visible = plated
+	watermark.modulate = Color(1, 1, 1, 1.0 if plated else 0.85)
 	_banner_text = event_title.to_upper()
 	if not mat_label.is_empty():
 		_banner_text += "  |  " + mat_label.to_upper()

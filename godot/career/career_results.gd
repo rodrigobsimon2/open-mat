@@ -114,7 +114,7 @@ static func apply_bout(
 		logged["conceded"] = stats.tally(1)
 	state.bout_results.push_front(logged)
 	state.cash += summary.net()
-	state.followers = clampi(state.followers + summary.followers, 0, 10000)
+	state.followers = maxi(0, state.followers + summary.followers)
 	summary.headline = headline(summary, event, state.athlete_label())
 	summary.outlet = CareerCatalog.news_outlet(event.org)
 	state.post(summary.outlet, summary.headline, summary.followers)

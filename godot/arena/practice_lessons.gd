@@ -114,6 +114,15 @@ const TABLE: Array[Dictionary] = [
 		"intro": "After a sprawl you hold Red's head. Four chokes from here:",
 		"steps": [{"slot": "sub_third", "do": "Peruvian necktie"}, {"alt": true, "slot": "sub", "do": "Anaconda"},
 			{"alt": true, "slot": "sub_alt", "do": "Guillotine"}, {"alt": true, "slot": "sub_fourth", "do": "Arm-in guillotine"}]},
+	# Operator 19/12/2026: "adicione no learn to play como funciona o ACT pois hoje está
+	# implicito" (RangeLetters). Any of the three entries completes it.
+	{"title": "Read the range: A C T", "group": 0, "distance": 2.4,
+		"intro": "Three letters sit over your stamina bar. Grey: out of reach. Amber: in reach. Green: the ideal distance.",
+		"steps": [{"keys": "LS", "do": "Walk in and out and watch each letter change colour."},
+			{"slot": "sub_alt", "do": "A, attack: the kani basami, from the longest range."},
+			{"alt": true, "slot": "takedown", "do": "T, takedown: the double leg."},
+			{"alt": true, "slot": "minor", "do": "C, clinch: the collar tie, from up close."}],
+		"outro": "Enter on green: Red gets 4 fewer frames to defend."},
 ]
 
 

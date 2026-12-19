@@ -44,6 +44,7 @@ enum {
 	STAND_UP,
 	LEG_LOCKS,
 	FRONT_HEADLOCK,
+	RANGE,
 }
 ## Choose a submission: what the drill asks for, in order.
 const CHOOSE_TARGETS: Array[Dictionary] = [
@@ -369,6 +370,9 @@ func _physics_process(delta: float) -> void:
 			complete = arena.bout_stats.count(0, "takedown_far") > 0
 			if state == "NEUTRAL" and not arena.is_transitioning:
 				range_status("takedown")
+		RANGE:
+			# Any of the three entries landed: the letters were read.
+			complete = state != "NEUTRAL" and not arena.is_transitioning
 		SURVIVE:
 			complete = arena.contest != null and arena.contest.outcome == "escape"
 		SUBMIT:

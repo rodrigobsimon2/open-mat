@@ -139,7 +139,7 @@ const DARK_LOGOS: PackedStringArray = [
 	"unity", "adidas", "oakley", "streetx", "braus", "reebok", "albino_and_preto", "tatami", "gatorade",
 	"jitsmagazine", "kingz", "fight_sports", "push_press_bjj",
 	"six_blades", "bjj_mental_models", "red_bull", "b_team", "bjj_heroes", "youtube_one",
-	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel",
+	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel", "growth", "connect_cast",  # the last two: operator 19/12/2026
 ]
 ## Fixed monthly living cost (housing + food), proto.
 const LIVING_COST: int = 850

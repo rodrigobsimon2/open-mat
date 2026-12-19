@@ -11,6 +11,8 @@ const BODY_NODE: String = "HumanBody"
 const LYCRA_NODE: String = "HumanLycra"
 ## Skin a fighter always shows (slots of tools/blender/human_garments.py).
 const FIGHTER_SKIN: PackedStringArray = ["head", "hands", "legs", "feet"]
+## The skin a rash guard covers, drawn on a fighter without one.
+const BARE_CHEST: PackedStringArray = ["collar", "torso", "upper", "sleeves", "wrists"]
 ## Hair and beard, each on the head bone (HumanStrands).
 const STRANDS_GROUP: StringName = &"human_strands"
 const LOOK_META: StringName = &"human_appearance"
@@ -88,6 +90,12 @@ static func _wear_uniform(rig: FighterRig, look: HumanAppearance, weights: Dicti
 	## Rash guard, shorts and the lycra under them.
 	var short_sleeves: bool = HumanClothes.short_sleeves(look.clothes)
 	var shown: PackedStringArray = FIGHTER_SKIN + PackedStringArray(["sleeves", "wrists"]) if short_sleeves else FIGHTER_SKIN
+	if HumanClothes.shirtless(look.clothes):
+		return [
+			_wear(rig, BODY_NODE, "body", FIGHTER_SKIN + BARE_CHEST, weights, HumanMaterials.skin(look), look.residual_file),
+			_wear(rig, LYCRA_NODE, "body", ["shorts"], weights, CompressionShorts.lycra()),
+			_wear(rig, "HumanShorts", "shorts", [], weights, HumanClothes.shorts(look.clothes)),
+		]
 	return [
 		_wear(rig, BODY_NODE, "body", shown, weights, HumanMaterials.skin(look), look.residual_file),
 		_wear(rig, LYCRA_NODE, "body", ["shorts"], weights, CompressionShorts.lycra()),

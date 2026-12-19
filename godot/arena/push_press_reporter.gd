@@ -21,7 +21,13 @@ const PROMPT: String = "✕  TALK TO PUSH PRESS BJJ"
 
 static func mark(way: VenueWalkway) -> Vector2:
 	## Where the athlete stops to talk: beside the podium mark, on whichever
-	## side of the podium area has floor to walk on (the left if both).
+	## side of the podium area has floor to walk on (the left if both). A hall may set
+	## the place aside (VenueWalkway.press_mark: at the ADCC that side is the mat).
+	return way.press_mark if way.press_mark.is_finite() else beside_podium(way)
+
+
+static func beside_podium(way: VenueWalkway) -> Vector2:
+	## The place beside the podium mark (the staff with the clipboard takes the other side).
 	for side: float in [-1.0, 1.0]:
 		var spot: Vector2 = way.podium_mark + Vector2(side * MARK_AWAY_M, 0.0)
 		if way.in_areas(spot):
@@ -29,12 +35,26 @@ static func mark(way: VenueWalkway) -> Vector2:
 	return way.podium_mark
 
 
+static func away_of(way: VenueWalkway) -> Vector2:
+	var away: Vector2 = (mark(way) - way.podium_mark).normalized()
+	return Vector2.RIGHT if away == Vector2.ZERO else away
+
+
+static func footprints(way: VenueWalkway) -> Array[Rect2]:
+	## The floor the reporter and the board take (VenueWalkway.blocked: the board could be
+	## walked through, operator 19/12/2026 "está atravessável também").
+	## Example: way.blocked.append_array(PushPressReporter.footprints(way))
+	var away: Vector2 = away_of(way)
+	var stand: Vector2 = mark(way) + away * REPORTER_AWAY_M
+	var across: Vector2 = Vector2(absf(away.y), absf(away.x)) * BOARD_SIZE.x * 0.5 + Vector2(0.15, 0.15)
+	var board: Vector2 = stand + away * BOARD_AWAY_M
+	return [Rect2(stand, Vector2.ZERO).grow(0.3), Rect2(board - across, across * 2.0)]
+
+
 static func install(venue: Node3D, way: VenueWalkway) -> Vector2:
 	## Puts the reporter and his board in the venue; returns the mark.
 	var spot: Vector2 = mark(way)
-	var away: Vector2 = (spot - way.podium_mark).normalized()
-	if away == Vector2.ZERO:
-		away = Vector2.RIGHT
+	var away: Vector2 = away_of(way)
 	var floor_y: float = way.floor_y(spot)
 	var stand: Vector2 = spot + away * REPORTER_AWAY_M
 	var staff: VenueStaff = VenueStaff.create(venue)

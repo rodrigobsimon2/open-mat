@@ -101,6 +101,8 @@ var stamina_ceiling: float = 1.0
 var last_method: String = ""
 ## Bouts the player has fought today (byes are not bouts).
 var bouts_played: int = 0
+## A UFC BJJ fight night for the belt (CareerUfcBjj.title_bout).
+var title_bout: bool = false
 ## Rounds the player skipped on a bye.
 var byes_taken: int = 0
 ## Ruleset the other bouts are simulated under, and how each ended
@@ -127,10 +129,17 @@ static func create(event: CareerCalendar.CareerEvent, player_overall: int, playe
 	cup.entrants.append(player)
 	var level: int = 58 + event.stars * 2 + (6 if event.invite_only else 0)
 	var tier: int = 2 if event.invite_only else (1 if event.stars >= 4 else 0)
+	var guests: Array[Dictionary] = attending(event, player_kg, career)
 	for index: int in range(field - 1):
 		var rival: Entrant = cup._make_rival(level, event.org, tier)
 		rival.weight_kg = rival_kg(player_kg, event.absolute, cup._rng)
-		cup._from_roster(rival, player_kg, event.absolute, tier, career)
+		if event.invite_only and career != null and player_kg > 0.0:  # a fight night: his UFC BJJ division
+			cup.title_bout = CareerUfcBjj.title_bout(career, player_kg)
+			cup._seat(rival, CareerUfcBjj.opponent(career, player_kg, player_overall), tier, career)
+		elif index < guests.size():
+			cup._seat(rival, guests[index], tier, career)
+		else:
+			cup._from_roster(rival, player_kg, event.absolute, tier, career)
 		cup.entrants.append(rival)
 	for index: int in range(1, cup.entrants.size()):
 		arrive_worn(cup.entrants[index], hash("%s/arrival/%d" % [event.id, index]))
@@ -138,6 +147,42 @@ static func create(event: CareerCalendar.CareerEvent, player_overall: int, playe
 	cup.rounds.append(cup._seeded_slots())
 	cup._advance_byes()
 	return cup
+
+
+## Share of a division's roster that comes to a Grand Slam or an ADCC major, to the Worlds,
+## and of the whole roster that enters the Absolute of one of them. Open Mat's calibration.
+const SLAM_SHOW: float = 0.8
+const WORLDS_SHOW: float = 0.95
+const ABSOLUTE_SHOW: float = 0.6
+const MAJOR_ABSOLUTE_FIELD: Vector2i = Vector2i(8, 16)
+
+
+static func attending(event: CareerCalendar.CareerEvent, player_kg: float, career: CareerState = null) -> Array[Dictionary]:
+	## The roster athletes who come to a big event, best first (operator 19/12/2026: the
+	## tops of the IBJJF and Flo rankings were not at the Pan, the Worlds, the Brasileiro
+	## and the Europeans, "no abs desses eventos também está indo pouca gente"). The field
+	## used to take only who was within ROSTER_REACH of a level drawn for the event, 62 to
+	## 72 at a Grand Slam, so nobody rated above 75 ever came. Whoever the athlete accepted
+	## a challenge from comes first. [] at a small event.
+	## Example: attending(pan, 76.0, state)[0] is the division's best who came
+	var big: bool = event.major or event.grand_slam_or_adcc()
+	if not big or player_kg <= 0.0:
+		return []
+	var pool: Array[Dictionary] = CareerRoster.all(career) if event.absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
+	var share: float = ABSOLUTE_SHOW if event.absolute else (WORLDS_SHOW if event.stars >= 7 or event.ruleset == BoutRules.ADCC_WORLDS else SLAM_SHOW)
+	var called: String = str(career.challenge.get("id", "")) if career != null else ""
+	var came: Array[Dictionary] = []
+	for athlete: Dictionary in pool:
+		var id: String = str(athlete["id"])
+		if event.absolute and float(athlete["weight_kg"]) < ABSOLUTE_MIN_KG:
+			continue
+		if id == called or float(hash("%s/comes/%s" % [event.id, id]) % 1000) / 1000.0 < share:
+			came.append(athlete)
+	came.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if (str(a["id"]) == called) != (str(b["id"]) == called):
+			return str(a["id"]) == called
+		return int(a["overall"]) > int(b["overall"]) if int(a["overall"]) != int(b["overall"]) else str(a["id"]) < str(b["id"]))
+	return came
 
 
 const ABSOLUTE_FIELD_MAX: int = 8
@@ -162,6 +207,9 @@ static func field_size(event: CareerCalendar.CareerEvent) -> int:
 	rng.seed = hash("%s/field" % event.id)
 	var low: int = 3 if event.stars <= 2 else (12 if event.stars >= 7 else 6)
 	var high: int = ABSOLUTE_FIELD_MAX if event.absolute else 16
+	if event.absolute and event.major:
+		low = MAJOR_ABSOLUTE_FIELD.x
+		high = MAJOR_ABSOLUTE_FIELD.y
 	low = mini(low, high)
 	return clampi((rng.randi_range(low, high) + rng.randi_range(low, high) + 1) / 2, low, high)
 
@@ -239,6 +287,11 @@ func _from_roster(rival: Entrant, player_kg: float, absolute: bool, tier: int, c
 		var gap: int = absi(int(athlete["overall"]) - rival.overall)
 		if gap <= ROSTER_REACH and (pick.is_empty() or gap < absi(int(pick["overall"]) - rival.overall)):
 			pick = athlete
+	_seat(rival, pick, tier, career)
+
+
+func _seat(rival: Entrant, pick: Dictionary, tier: int, career: CareerState = null) -> void:
+	## The drawn rival becomes this roster athlete ({} leaves him as drawn).
 	if pick.is_empty():
 		return
 	rival.roster_id = str(pick["id"])
