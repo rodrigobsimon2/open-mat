@@ -270,7 +270,7 @@ func begin_fight_day() -> CareerTournament:
 	if cup == null or cup.event_id != event.id:
 		cup = CareerTournament.create(
 			event, overall(), str(state.gym()["name"]), athlete_name(),
-			profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
+			profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year), state
 		)
 		cup.stamina_ceiling = CareerWeek.stamina_ceiling(state)
 	event_id = event.id
@@ -348,7 +348,7 @@ func begin_absolute() -> CareerTournament:
 	last_summary = null
 	cup = CareerTournament.create(
 		event, overall(), str(state.gym()["name"]), athlete_name(),
-		profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year)
+		profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year), state
 	)
 	cup.stamina_ceiling = worn
 	return cup
@@ -382,8 +382,9 @@ func setup_arena(arena: GrapplingArena) -> void:
 	arena.weight_kg_b = rival.weight_kg
 	arena.red_country = rival.country
 	arena.blue_gym_id = state.active_gym_id
-	arena.red_gym_id = str(CareerTournament.GYM_IDS.get(rival.gym, ""))
+	arena.red_gym_id = CareerRoster.gym_id(rival.gym)
 	arena.event_uniform = event.invite_only
+	arena.red_kits = rival.kits
 	# The rival fights with his archetype's ratings, game plan and traits.
 	arena.attributes_b = rival.attributes()
 	arena.opponent_archetype = rival.archetype

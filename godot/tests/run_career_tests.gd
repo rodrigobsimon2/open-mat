@@ -37,6 +37,9 @@ func _run() -> void:
 	_test_tournament()
 	_test_results()
 	_test_media()
+	_test_circuit()
+	_test_fight_style()
+	_test_relations()
 	_test_save_roundtrip()
 	_test_capture_regressions()
 	_test_icons_and_type()
@@ -99,17 +102,19 @@ func _check_season_ranking(session: CareerSession) -> void:
 	## Operator 10/12/2026: "revise como o ranking da ibjjf é montado e se começa
 	## o ano zerado ou não".
 	_expect(IbjjfRanking.season_share(2026, 1, 1) == 0.0 and IbjjfRanking.season_share(2026, 13, 1) == 1.0, "nobody has points of a season that has not started")
+	var leader: Dictionary = CareerRoster.in_division("MIDDLE")[0]
 	var monthly: Array[int] = []
 	for month: int in [1, 6, 13]:
-		monthly.append(IbjjfRanking.rival_points(0, 2026, IbjjfRanking.season_share(2026, month, 1)))
+		monthly.append(IbjjfRanking.rival_points(leader, 2026, IbjjfRanking.season_share(2026, month, 1)))
 	_expect(monthly[0] < monthly[1] and monthly[1] < monthly[2], "rivals score along the calendar: %s" % str(monthly))
-	var december: int = IbjjfRanking.rival_points(0, 2026)
-	var january: int = IbjjfRanking.rival_points(0, 2027, 0.0)
+	var december: int = IbjjfRanking.rival_points(leader, 2026)
+	var january: int = IbjjfRanking.rival_points(leader, 2027, 0.0)
 	_expect(january < december and january > 0, "the new year lowers the weights, it does not zero the table")
 	var results: Array[Dictionary] = [{"season": 2026, "placement": 1, "stars": 4}]
 	_expect(IbjjfRanking.athlete_points(results, 2026) == 108 and IbjjfRanking.athlete_points(results, 2027) == 72, "the athlete's points follow the same rule")
 	var rows: Array[Dictionary] = IbjjfRanking.leaderboard("Me", "Gym", [], 2026, 1, 1)
-	_expect(IbjjfRanking.player_position(rows) == IbjjfRanking.RIVALS.size() + 1, "a new athlete starts outside the top 10")
+	_expect(IbjjfRanking.player_position(rows) == CareerRoster.in_division("MIDDLE").size() + 1 and rows.size() == 16, "a new athlete starts last, behind the 15 of the division")
+	_expect(IbjjfRanking.player_position(IbjjfRanking.leaderboard("Me", "Gym", [], 2026, 1, 1, "HEAVY", null, false)) == 0, "he is not on the table of another division")
 	_expect(bool(CareerRankingTab.table_rows_for(rows)[-1]["is_player"]), "the table still ends on the athlete")
 	_expect("2026 ×3" in CareerRankingTab.window_text(session.state), "the tab says which seasons count and how much")
 
@@ -145,7 +150,7 @@ func _test_calendar() -> void:
 	var adcc_event: CareerCalendar.CareerEvent = _find(march, "ADCC")
 	_expect(CareerCalendarTab.hero_photo(open, false)[0] == "ibjjf-nogi-match.jpg", "IBJJF events show the no-gi match photo")
 	_expect(CareerCalendarTab.hero_photo(adcc_event, false)[0] == "fabricio-andrey.jpg", "ADCC events show the Fabricio Andrey photo")
-	_expect(CareerCalendarTab.hero_photo(opens, false)[0] == "ufc-bjj-event.jpg", "UFC BJJ keeps its photo")
+	_expect(CareerCalendarTab.hero_photo(opens, false)[0] == CareerCalendarTab.UFC_BJJ_PHOTO and CareerCentralTab.next_event_photo(opens)[0] == CareerCalendarTab.UFC_BJJ_PHOTO, "UFC BJJ keeps its photo")
 	for picture: Array in [CareerCalendarTab.hero_photo(open, false), CareerCalendarTab.hero_photo(null, true), CareerCalendarTab.hero_photo(null, false)]:
 		_expect(ResourceLoader.exists(CareerFifa.PHOTO_DIR + str(picture[0])), "%s is in the project" % picture[0])
 	var euros: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 2), "IBJJF")
@@ -375,6 +380,209 @@ func _test_results() -> void:
 	_expect(CareerResults.opponent_level(state, rival, 60) == 4, "a stronger opponent fights at a higher AI level")
 
 
+func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> void:
+	## Operator 19/12/2026: "o ranking é só da minha categoria, faça dois rankings também o
+	## da ibjjf e o da flograppling".
+	var own: String = session.profile.division_name()
+	_expect(ranking.board == 0 and ranking.shown_division() == own, "it opens on the IBJJF table of the athlete's division")
+	var top: Dictionary = ranking.shown_rows()[0]
+	_expect(not bool(top["is_player"]) and "-" in str(top["record"]) and int(top["overall"]) >= 62, "a roster athlete has a record and a rating: %s" % str(top))
+	ranking.step(0, 1)
+	_expect(ranking.shown_division() != own and IbjjfRanking.player_position(ranking.shown_rows()) == 0 and ranking.table_rows.size() == CareerRankingTab.TABLE_ROWS, "◀ ▶ shows another division, without the athlete")
+	ranking.step(1, 0)
+	_expect(ranking.board == 1 and ranking.shown_division() != own, "▲ ▼ changes to FloGrappling and keeps the division")
+	ranking.division_index = ranking.division_names().size() - 1
+	ranking.refresh()
+	var everyone: Array[Dictionary] = ranking.shown_rows()
+	_expect(ranking.shown_division() == CareerRankingTab.POUND_FOR_POUND and everyone.size() == CareerRoster.all().size() + 1 and FloRanking.leaderboard(session.state, "Me", own, own).size() == 16, "pound for pound holds every division and the athlete")
+	var before: int = session.state.flo_points
+	session.state.flo_points += FloRanking.win_points(80) + FloRanking.medal_points(1, 4)
+	_expect(session.state.flo_points == before + 35 + 160, "a win over an 80 and a Grand Slam gold are 195 FloGrappling points")
+	var state: CareerState = CareerState.new_career()
+	state.flo_points = 100
+	state.roster_log["middle_01"] = {"w": 1, "l": 0, "flo": 60, "ibjjf": []}
+	FloRanking.new_year(state)
+	_expect(state.flo_points == 50 and int(state.roster_log["middle_01"]["flo"]) == 30, "the new year keeps half of everyone's points")
+	_expect(CareerRoster.record_of(state, CareerRoster.in_division("MIDDLE")[0]).x == int(CareerRoster.in_division("MIDDLE")[0]["wins"]) + 1, "a bout won in the career joins his record")
+	_expect(int(CareerState.from_dict(state.to_dict()).roster_log["middle_01"]["flo"]) == 30, "the roster's career is saved")
+	session.state.flo_points = before
+	ranking.board = 0
+	_check_absolute_ranking(session, ranking)
+	ranking.division_index = -1
+	ranking.refresh()
+
+
+func _check_absolute_ranking(session: CareerSession, ranking: CareerRankingTab) -> void:
+	## Operator 19/12/2026: "tem que ter ABS no ibjjf que é o equivalente ao P4P na
+	## flograppling". An Absolute medal counts there and no longer in the weight division.
+	var state: CareerState = session.state
+	var kept: Array[Dictionary] = state.ibjjf_results.duplicate(true)
+	ranking.division_index = ranking.division_names().size() - 1
+	ranking.refresh()
+	var rows: Array[Dictionary] = ranking.shown_rows()
+	_expect(ranking.shown_division() == IbjjfRanking.ABSOLUTE and rows.size() == CareerRoster.all().size() + 1 and IbjjfRanking.player_position(rows) > 0, "ABSOLUTE comes after the last division, with every athlete and the player")
+	var leader: Dictionary = rows[0]
+	_expect(int(leader["age"]) >= 18 and int(leader["potential"]) >= int(leader["overall"]), "a row has the age and the potential: %s" % str(leader))
+	state.ibjjf_results = [{"season": state.year, "placement": 1, "stars": 4, "event": "GRAND SLAM ABSOLUTE", "absolute": true}, {"season": state.year, "placement": 3, "stars": 1, "event": "OPEN", "absolute": false}]
+	_expect(IbjjfRanking.athlete_points(state.ibjjf_results, state.year) == 3 and IbjjfRanking.athlete_points(state.ibjjf_results, state.year, true) == 108, "the Absolute gold scores on its own table, the bronze on the division's")
+	var old_save: Dictionary = state.to_dict()
+	for result: Dictionary in old_save["ibjjf_results"]:
+		result.erase("absolute")
+	_expect(bool(CareerState.from_dict(old_save).ibjjf_results[0]["absolute"]) and not bool(CareerState.from_dict(old_save).ibjjf_results[1]["absolute"]), "a save from before tells the Absolute medal by the event's name")
+	_expect(IbjjfRanking.open_share(60.0) < 0.05 and is_equal_approx(IbjjfRanking.open_share(110.0), 0.5), "a rooster barely scores in the open class, an ultra heavy does")
+	state.ibjjf_results = kept
+
+
+func _test_fight_style() -> void:
+	## Operator 19/12/2026: "vamos montar um estilo com base nisso, tem que ser detalhista
+	## nesse ponto", "os que estão em rankings mais altos não podem usar kits genericos".
+	var roster: Array[Dictionary] = CareerRoster.all()
+	_expect(roster.all(func(row: Dictionary) -> bool: return int(row["style"]["attack"][0]) + int(row["style"]["attack"][1]) + int(row["style"]["attack"][2]) == 100 and row["style"]["signature"].size() <= 2), "every athlete of the roster has a style")
+	_expect(roster.filter(func(row: Dictionary) -> bool: return bool(row["style"]["profiled"])).size() >= 40, "many of them read from their own fights")
+	var legs: Dictionary = {"profiled": true, "finish": 80, "attack": [5, 15, 80], "subbed": 10, "weak": [0, 100, 0], "back": 5, "signature": ["inside heel hook", "kneebar"], "temper": "provocative"}
+	var points: Dictionary = {"profiled": true, "finish": 10, "attack": [34, 33, 33], "subbed": 60, "weak": [34, 33, 33], "back": 60, "signature": ["rear naked"], "temper": "respectful"}
+	var plain: GamePlan = GamePlan.for_archetype("guard_player")
+	var hunter: GamePlan = GamePlan.for_archetype("guard_player", {}, legs)
+	var grinder: GamePlan = GamePlan.for_archetype("guard_player", {}, points)
+	_expect(hunter.weight("sub_leg") > plain.weight("sub_leg") * 1.5 and hunter.weight("sub_arm") < plain.weight("sub_arm") and hunter.weight("pass") < plain.weight("pass") and hunter.pace < plain.pace, "a leg finisher dives on legs, sooner, and passes less")
+	_expect(grinder.weight("pass") > plain.weight("pass") and grinder.weight("sub_choke") < plain.weight("sub_choke") and grinder.weight("back_take") > plain.weight("back_take") and grinder.pace > plain.pace, "one who wins on points passes and takes the back more, and finishes less")
+	for tag: String in plain.weights:
+		var share: float = hunter.weight(tag) / plain.weight(tag)
+		_expect(share >= FightStyle.LOW - 0.001 and share <= FightStyle.HIGH + 0.001, "%s stays within half and double of the archetype: %.2f" % [tag, share])
+	_expect(GamePlan.for_archetype("guard_player", {}, {}).weight("sub_leg") == plain.weight("sub_leg"), "no style, the archetype's plan")
+	var rival: CareerTournament.Entrant = CareerTournament.Entrant.new()
+	rival.archetype = "guard_player"
+	rival.overall = 78
+	rival.name = "Test Rival"
+	var before: Dictionary = rival.ratings()
+	rival.style = legs
+	var after: Dictionary = rival.ratings()
+	_expect(CafArchetype.overall(after) == CafArchetype.overall(before) and int(after["submission_offense"]) == int(before["submission_offense"]) + 4 and int(after["submission_defense"]) > int(before["submission_defense"]), "the same overall, with more submission offense and defense: %s" % str(after))
+	_expect(rival.attributes().style == legs, "the bout and the simulation get his style")
+	_expect(FightStyle.signs(legs) == PackedStringArray(["leg_locker", "chain_attacker", "escape_artist"]) and FightStyle.signs(points) == PackedStringArray(["back_taker"]), "his fights point to his traits")
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	_expect(CareerTournament.rival_traits(rival, 2, rng).has("leg_locker"), "and he has the first of them at a big event")
+	_expect("INSIDE HEEL HOOK" in FightStyle.scouting(legs) and "80%" in FightStyle.scouting(legs) and FightStyle.scouting({}).is_empty(), "the fight day screen names his submissions: %s" % FightStyle.scouting(legs))
+	var division: Array[Dictionary] = CareerRoster.in_division("MIDDLE")
+	division.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["overall"]) > int(b["overall"]))
+	var kits: Dictionary = CareerRoster.brand_kits(division[0])
+	_expect(CafRashKits.exists(str(kits.get("rashguard_kit", ""))) and CafTrunksKits.exists(str(kits.get("trunks_kit", ""))), "the best of a division wears a brand's kit: %s" % str(kits))
+	_expect(CafRashKits.catalog.value(str(kits["rashguard_kit"]), "brand") == CafTrunksKits.catalog.value(str(kits["trunks_kit"]), "brand") and CafRashKits.catalog.value(str(kits["rashguard_kit"]), "brand") != CareerRoster.EVENT_BRAND, "shirt and shorts of one brand, never the UFC BJJ's")
+	_expect(CareerRoster.brand_kits(division[-1]).is_empty() and CareerRoster.brand_kits(division[0]) == kits, "the last of the division keeps his academy's fabric, and the kit is always the same")
+	_expect(EventKits.dress(kits, "ufc_bjj", true)["rashguard_kit"] != kits["rashguard_kit"] and EventKits.dress(kits, "ufc_bjj_opens", true) == kits, "at the bowl everyone wears the event's kit, at the Opens his own")
+
+
+func _test_relations() -> void:
+	## Operator 19/12/2026: "faça eles interagirem entre si e com nosso lutador, propondo
+	## desafios, ou virando rivais ou virando amigos".
+	var state: CareerState = CareerState.new_career()
+	state.followers = 2000
+	var roster: Array[Dictionary] = CareerRoster.in_division("MIDDLE", state)
+	var loud: CareerTournament.Entrant = CareerTournament.Entrant.new()
+	loud.roster_id = str(roster[0]["id"])
+	loud.name = str(roster[0]["name"])
+	loud.style = {"temper": "provocative"}
+	var kind: CareerTournament.Entrant = CareerTournament.Entrant.new()
+	kind.roster_id = str(roster[1]["id"])
+	kind.name = str(roster[1]["name"])
+	kind.style = {"temper": "respectful"}
+	_expect(CareerRelations.after_bout(state, loud, true, "submission") == 0 and CareerRelations.of(state, loud.roster_id) == -25, "submitting a provocative athlete cools things, with no followers yet")
+	CareerRelations.spoke(state, loud.name, false)
+	_expect(CareerRelations.standing(CareerRelations.of(state, loud.roster_id)) == "RIVAL" and "RIVAL" in CareerRelations.tag(state, loud.roster_id), "a callout after it makes him a rival")
+	for bout: int in range(3):
+		CareerRelations.after_bout(state, kind, false, "points")
+	_expect(CareerRelations.standing(CareerRelations.of(state, kind.roster_id)) == "FRIEND", "three hard bouts with a respectful one make a friend")
+	var taunt: Dictionary = CareerRelations.taunt(state, loud, true)
+	_expect(str(taunt.get("act", "")) == "taunt" and CareerRelations.taunt(state, kind, true).is_empty(), "only the provocative one writes after the bout")
+	var invite: Dictionary = CareerRelations.weekly(state)
+	_expect(str(invite.get("act", "")) == "challenge" and str(invite["outlet"]) == loud.name and CareerRelations.weekly(state).is_empty(), "the rival challenges, and no other athlete writes for three weeks")
+	CareerMedia.add_invite(state, invite)
+	var followers: int = state.followers
+	CareerMedia.resolve_invite(state, str(invite["id"]), true)
+	_expect(str(state.challenge.get("id", "")) == loud.roster_id and state.followers == followers, "accepting keeps the challenge for their next bracket")
+	var slam: CareerCalendar.CareerEvent = null
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, month):
+			slam = event if event.org == "IBJJF" and event.stars == 1 and slam == null else slam
+	var cup: CareerTournament = CareerTournament.create(slam, 60, "BTT", "Me", 80.0, 0, state)
+	_expect(cup.entrants.any(func(entrant: CareerTournament.Entrant) -> bool: return entrant.roster_id == loud.roster_id), "and he is in the player's next bracket of the division, even at an Open")
+	_expect(CareerRelations.after_bout(state, loud, true, "points") == CareerRelations.RIVAL_WIN + CareerRelations.CHALLENGE_WIN and state.challenge.is_empty(), "beating the rival who challenged pays both")
+	state.week += 3
+	var friendly: Dictionary = CareerRelations.weekly(state)
+	_expect(str(friendly.get("act", "")) == "challenge", "the rival calls again once the challenge is settled")
+	state.relations[loud.roster_id] = 0
+	state.athlete_message_stamp = -99
+	friendly = CareerRelations.weekly(state)
+	_expect(str(friendly.get("act", "")) in ["seminar", "camp"] and str(friendly["outlet"]) == kind.name, "the friend invites: %s" % str(friendly.get("act", "")))
+	var slots: PackedStringArray = state.slots.duplicate()
+	var cash: int = state.cash
+	CareerMedia.add_invite(state, friendly)
+	CareerMedia.resolve_invite(state, str(friendly["id"]), true)
+	_expect(state.slots == slots and (state.cash > cash or CareerRelations.camp_bonus(state) > 0.0), "a seminar pays and a week of camp is worth more, and neither takes a block")
+	_expect(CareerTraining.block_worth(state, 0) == 1.0 + CareerRelations.camp_bonus(state), "the camp bonus is on every training block of the week")
+	var pair: Array[Dictionary] = CareerRelations.feud(state)
+	_expect(pair.size() == 2 and pair[0]["division"] == pair[1]["division"] and pair[0]["gym"] != pair[1]["gym"], "the month's feud is between two of a division, from different academies")
+	var posts: int = state.feed.size()
+	CareerRelations.monthly(state)
+	_expect(state.feed.size() == posts + 1 and state.feud.size() == 2, "FloGrappling News tells it")
+	var again: CareerState = CareerState.from_dict(state.to_dict())
+	_expect(again.relations == state.relations and again.feud == state.feud and again.partner_until == state.partner_until, "relations, feud and camp are saved")
+	var plan: PackedStringArray = state.slots.duplicate()
+	state.invites.clear()
+	CareerMedia.weekly_invites(state)
+	_expect(state.slots == plan, "no athlete's message holds the week")
+
+
+func _test_circuit() -> void:
+	## Operator 19/12/2026: "overall descem e sobem conforme a idade", "peak age", "a cada
+	## ano vão surgindo novos lutadores no circuito, alguns se aposentam", "nosso atleta
+	## envelhece também".
+	_expect(CareerCircuit.peak_age("ROOSTER", "wrestler") == 26 and CareerCircuit.peak_age("ULTRA HEAVY", "guard_player") == 31, "the peak comes with the division and the style")
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	_expect(CareerCircuit.drift(22, 28, rng) > 0 and CareerCircuit.drift(31, 28, rng) == -1 and CareerCircuit.drift(36, 28, rng) == -3, "up before the peak, down faster after it")
+	_expect(not CareerCircuit.retires(32, 50, rng) and CareerCircuit.retires(40, 90, rng), "nobody retires before 33 and everyone at 40")
+	_expect(CareerCircuit.grade(92) == "A+" and CareerCircuit.grade(60) == "D", "the potential as a letter")
+	var state: CareerState = CareerState.new_career()
+	var profile: CafProfile = CafProfile.new()
+	profile.career_build = true
+	var first: Array[Dictionary] = CareerRoster.all(state)
+	_expect(first.size() == CareerRoster.all().size() and first.all(func(row: Dictionary) -> bool: return int(row["age"]) >= 18 and int(row["age"]) <= 45 and int(row["potential"]) >= int(row["overall"])), "the first season is the file, each with an age and a potential")
+	var young: Dictionary = first.filter(func(row: Dictionary) -> bool: return int(row["age"]) <= 23 and int(row["potential"]) > int(row["overall"]) + 3)[0]
+	var before: Dictionary = profile.ratings()
+	var technique: int = int(before["submission_offense"])
+	for year: int in range(12):
+		state.year += 1
+		CareerCircuit.new_year(state, profile)
+	var later: Array[Dictionary] = CareerRoster.all(state)
+	var ids: Array = later.map(func(row: Dictionary) -> String: return str(row["id"]))
+	var retired: Array = state.circuit["retired"]
+	_expect(not retired.is_empty() and retired.all(func(id: String) -> bool: return not id in ids), "twelve years retire some, and they leave the circuit")
+	_expect(state.circuit["rookies"].size() == retired.size() and later.all(func(row: Dictionary) -> bool: return int(row["age"]) < CareerCircuit.RETIRE_AGE), "a rookie takes each place and nobody is 40")
+	for division: String in CareerRoster.divisions():
+		_expect(CareerRoster.in_division(division, state).size() == 15, "%s still has 15 athletes" % division)
+	var grown: Array[Dictionary] = later.filter(func(row: Dictionary) -> bool: return row["id"] == young["id"])
+	_expect(grown.is_empty() or (int(grown[0]["overall"]) > int(young["overall"]) - 4 and int(grown[0]["overall"]) <= int(young["potential"])), "a young athlete grew towards his potential, never past it")
+	var old_one: Dictionary = first.filter(func(row: Dictionary) -> bool: return int(row["age"]) >= 30)[0]
+	var aged: Array[Dictionary] = later.filter(func(row: Dictionary) -> bool: return row["id"] == old_one["id"])
+	_expect(aged.is_empty() or (int(aged[0]["overall"]) < int(old_one["overall"]) and int(aged[0]["ibjjf_base"]) < int(old_one["ibjjf_base"])), "one past his peak lost rating and ranking points")
+	_expect(state.feed.any(func(post: Dictionary) -> bool: return "circuit" in str(post["text"]) or "circuito" in str(post["text"])), "the turn of the year tells who left and who arrived")
+	var again: CareerState = CareerState.from_dict(state.to_dict())
+	_expect(str(CareerRoster.all(again)) == str(later), "the circuit is saved: a reloaded career has the same athletes")
+	var slam: CareerCalendar.CareerEvent = null
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, month):
+			slam = event if event.org == "IBJJF" and event.stars >= 4 else slam
+	var cup: CareerTournament = CareerTournament.create(slam, 80, "BTT", "Me", 80.0, 0, state)
+	_expect(cup.entrants.any(func(entrant: CareerTournament.Entrant) -> bool: return not entrant.roster_id.is_empty()), "a Grand Slam of that year has roster athletes")
+	_expect(cup.entrants.all(func(entrant: CareerTournament.Entrant) -> bool: return entrant.roster_id.is_empty() or entrant.roster_id in ids), "a bracket of that year only calls who is still on the circuit")
+	var after: Dictionary = profile.ratings()
+	var fresh: CafProfile = CafProfile.new()
+	fresh.career_build = true
+	_expect(state.age() == 33 and int(after["strength"]) < int(before["strength"]) and int(after["cardio"]) < int(before["cardio"]) and int(after["submission_offense"]) == technique, "the player's physical ratings fall past his peak, technique stays: %s" % str(profile.age_wear))
+	_expect(profile.rating_cap("strength") == fresh.rating_cap("strength") - int(profile.age_wear["strength"]), "and their ceiling comes down with them")
+	_expect(not CafProfile.from_dict(profile.to_dict()).age_wear.is_empty(), "the wear is saved with the fighter")
+
+
 func _test_media() -> void:
 	var state: CareerState = CareerState.new_career()
 	state.followers = 450
@@ -391,6 +599,7 @@ func _test_media() -> void:
 	CareerMedia.resolve_invite(state, str(podcast["id"]), false)
 	_expect(state.followers == before + 280 and state.rival_name != "", "trash talk: big followers and a rival")
 	var sponsor: Dictionary = CareerMedia.sponsor_offer(state, "tatami")
+	sponsor["id"] = "renewal_tatami_0"  # only a renewal still arrives as a message
 	state.invites.append(sponsor)
 	CareerMedia.resolve_invite(state, str(sponsor["id"]), true)
 	_expect(state.sponsors.has("tatami") and str(state.sponsors["tatami"]["id"]) == "tatami", "signed sponsor joins the deals")
@@ -443,6 +652,7 @@ func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEve
 	legacy["invites"][0].erase("expires_at")
 	_expect(CareerState.from_dict(legacy).invites.is_empty(), "old saves remove fight invitations for past cards")
 	var brand: Dictionary = CareerMedia.sponsor_offer(stale, "kingz")
+	brand["id"] = "renewal_kingz_0"
 	CareerMedia.add_invite(stale, brand)
 	stale.month += 1
 	CareerMedia.resolve_invite(stale, str(brand["id"]), true)
@@ -760,7 +970,7 @@ func _test_hub_screens() -> void:
 				ufc = candidate
 	if ufc != null:
 		calendar.focus_event(ufc)
-		_expect(_contains_photo(calendar._inspector, "ufc-bjj-event.jpg"), "UFC BJJ events show the Fuji-mat photo")
+		_expect(_contains_photo(calendar._inspector, CareerCalendarTab.UFC_BJJ_PHOTO), "UFC BJJ events show the UFC BJJ photo")
 	else:
 		_expect(false, "the 2026 calendar has a UFC BJJ event")
 	hub.switch_tab(2)
@@ -839,7 +1049,9 @@ func _test_hub_screens() -> void:
 	_expect(not session.state.registrations.has(away.id) and session.state.cash == cash, "✕ again unregisters and refunds %d" % paid)
 	session.state.post("flo_news", "Tournament result", 80)
 	session.state.invites.clear()
-	CareerMedia.add_invite(session.state, CareerMedia.sponsor_offer(session.state, "kingz"))
+	var renewal: Dictionary = CareerMedia.sponsor_offer(session.state, "kingz")
+	renewal["id"] = "renewal_kingz_0"
+	CareerMedia.add_invite(session.state, renewal)
 	hub.switch_tab(3)
 	var office: CareerOfficeTab = hub.tabs[3] as CareerOfficeTab
 	await process_frame
@@ -864,6 +1076,7 @@ func _test_hub_screens() -> void:
 	hub.switch_tab(4)
 	var ranking: CareerRankingTab = hub.tabs[4] as CareerRankingTab
 	_expect(ranking.table_rows.size() == CareerRankingTab.TABLE_ROWS, "the division table lists the top and the athlete")
+	_check_two_rankings(session, ranking)
 	_check_season_ranking(session)
 	_expect(not CareerRankingTab.award_lines(session).is_empty(), "SEASON AWARDS replaces the real-athlete spotlights")
 	hub.queue_free()
@@ -1261,6 +1474,10 @@ func _fight_day_flow() -> void:
 		awards._process(0.25)
 		_expect(champion.current_clip() == PostBoutClips.IDLE_CLIP and champion.current_position() > before, "the champion waits in the Idle like the others, no celebration (operator 13/12/2026)")
 		_expect(PodiumMedal.worn(champion) == 1 and PodiumMedal.worn(awards.athletes[0]) == 1 and PodiumMedal.worn(awards.athletes[3]) == 1, "every medallist has the medal on the neck (operator 13/12/2026)")
+		for medallist: FighterRig in awards.athletes:
+			var rival: CareerTournament.Entrant = awards.session.cup.entrants[int(medallist.get_meta("entrant"))]
+			if not rival.is_player:
+				_expect(is_equal_approx((medallist.get_node("ModelRoot") as Node3D).scale.x, CafPhysique.height_scale(int(RivalBody.of(rival.name, rival.weight_kg)["height_cm"]))), "%s is on the podium with the body he fought with (operator 19/12/2026)" % rival.name)
 		var referee: Node3D = awards.official_arena.get_node_or_null("Referee") as Node3D
 		_expect(referee == null or not referee.visible, "the bout's referee does not stand frozen on the mat (operator 13/12/2026)")
 		_expect(awards.official_arena.find_child("PushPressBoard", true, false) != null, "a Push Press BJJ reporter waits by the podium (operator 10/12/2026)")
@@ -1557,7 +1774,9 @@ func _test_forecast_and_week_total() -> void:
 func _test_screen_polish() -> void:
 	## Layout fixes seen in the Windows captures (29/11/2026).
 	var session: CareerSession = _session()
-	session.state.invites.append(CareerMedia.sponsor_offer(session.state, "gatorade"))
+	var gatorade: Dictionary = CareerMedia.sponsor_offer(session.state, "gatorade")
+	gatorade["id"] = "renewal_gatorade_0"
+	session.state.invites.append(gatorade)
 	var hub: CareerHub = _hub(session)
 	await process_frame
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.ensure(self)
@@ -1982,11 +2201,44 @@ func _test_endorsements_screen() -> void:
 	_expect(Array(modal.ids) == ["FLOGRAPPLING", "UFC BJJ"] and CareerPartnersModal.holder_text(state, "EXCLUSIVITY") == "FREE AGENT", "the exclusivity type holds the two contracts")
 	_expect(CareerPartnersModal.figure_of({"have": 3200, "need": 5000, "met": false}) == "3,200 / 5,000" and CareerPartnersModal.verdict_of({"have": 3200, "need": 5000, "met": false}) == "1,800 SHORT", "a counted mark says what is short")
 	_expect(CareerPartnersModal.verdict_of({"have": -1, "need": -1, "met": false}) == "MISSING" and is_equal_approx(CareerPartnersModal.ratio_of({"have": 5, "need": 8, "met": false}), 0.625), "a mark held or not says MISSING")
+	_check_signing(state, modal)
 	state.active_contract = CareerMedia.FLO_OFFER.duplicate()
 	_expect(CareerPartnersModal.is_signed(state, "FLOGRAPPLING") and CareerPartnersModal.status_text(state, "FLOGRAPPLING") == "SIGNED" and "UFC BJJ" in CareerPartnersModal.exclusivity_text(state), "a signed contract says what it closes")
 	modal.close()
 	hub.queue_free()
 	await process_frame
+
+
+func _check_signing(state: CareerState, modal: CareerPartnersModal) -> void:
+	## Operator 19/12/2026: the athlete picks the brand whose marks he meets, "igual no
+	## NBA2K"; the representatives no longer write offers.
+	state.invites.clear()
+	modal.show_type(Array(CareerPartnersModal.types()).find("FIGHTWEAR"))
+	var braus: int = Array(modal.ids).find("braus")
+	modal.rows[braus].grab_focus()
+	modal.pick("braus")
+	_expect(modal.armed.is_empty() and not state.sponsors.has("braus"), "a brand whose marks are not met cannot be signed")
+	state.followers = 9000
+	for index: int in range(40):
+		state.fought_events.append("past_%d" % index)
+		state.bout_results.append({"event": "IBJJF OPEN", "org": "IBJJF", "placement": 1, "won": true})
+	modal.hub.session.profile.wins = 40
+	_expect(CareerPartnersModal.can_sign(state, "braus") and CareerPartnersModal.status_text(state, "braus") == "READY TO SIGN", "with every mark met it is ready to sign: %s" % str(CareerSponsorMerit.asks(state, CareerCatalog.sponsor("braus"))))
+	modal.pick("braus")
+	_expect(modal.armed == "braus" and not state.sponsors.has("braus") and state.sponsors.has("kingz"), "the first ✕ asks")
+	modal.pick("braus")
+	_expect(state.sponsors.has("braus") and not state.sponsors.has("kingz") and modal.ids[0] == "braus" and modal.rows[0].has_focus(), "the second signs, and the brand of the same category leaves")
+	_expect(not state.sponsors["braus"].get("quest", {}).is_empty(), "the brand writes its first quest")
+	for week: int in range(1, 30):
+		state.week = 1 + week % 4
+		state.month = 1 + (week / 4) % 12
+		CareerMedia.weekly_invites(state, 40)
+	_expect(not state.invites.any(func(invite: Dictionary) -> bool: return str(invite["kind"]) in ["sponsor", "contract"]), "no brand and no contract writes an offer any more")
+	var old_offer: Dictionary = {"id": "sponsor_adidas", "kind": "sponsor", "sponsor": "adidas", "outlet": "adidas", "weeks_left": 3}
+	state.invites.append(old_offer)
+	CareerMedia.prune_invites(state)
+	_expect(not state.invites.has(old_offer), "an offer waiting in an old save goes away: the brand is on the screen")
+	state.invites.clear()
 
 
 func _lobby_board(lobby: CareerWarmupLobby) -> void:

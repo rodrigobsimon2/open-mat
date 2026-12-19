@@ -33,7 +33,7 @@ const FLO_GOAL: int = 2
 const FLO_FOLLOWERS: int = 3000
 const FLO_WINS: int = 6
 ## A declined contract is offered again after this long.
-const CONTRACT_EVERY_WEEKS: int = 12
+const CONTRACT_SIGNING_FOLLOWERS: int = 300
 const SEMINAR_EVERY_WEEKS: int = 6
 const SEMINAR_FOLLOWERS: int = 4000
 const SEMINAR_GAIN: int = 60
@@ -52,8 +52,9 @@ static func weekly_invites(state: CareerState, wins: int = 0) -> void:
 	prune_invites(state)
 	CareerUfcInvite.weekly_check(state)
 	_add(state, _routine_invite(state))
-	for offer: Dictionary in contract_offers(state, wins):
-		_add(state, _contract_invite(state, offer))
+	_add(state, CareerRelations.weekly(state))
+	if state.week == 1 and state.stamp() > 0:  # not in the career's very first week
+		CareerRelations.monthly(state)
 
 
 static func _routine_invite(state: CareerState) -> Dictionary:
@@ -68,7 +69,7 @@ static func _routine_invite(state: CareerState) -> Dictionary:
 	if state.followers >= 400 and stamp % PODCAST_EVERY_WEEKS == 0:
 		var outlet: String = PODCASTS[(stamp / PODCAST_EVERY_WEEKS) % PODCASTS.size()]
 		return _podcast(state, outlet, 120, 280)
-	return _next_sponsor_offer(state) if state.week == 2 else {}
+	return {}
 
 
 static func seminar_fee(state: CareerState) -> int:
@@ -164,12 +165,14 @@ static func prune_invites(state: CareerState, advance: int = 0) -> void:
 			key = kind
 			if not CareerUfcInvite.available(state, str(invite.get("event", "")), now):
 				continue
+		# Since 19/12/2026 brands and contracts are picked in ENDORSEMENTS & DEALS: only a
+		# renewal still arrives as a message.
+		if kind == "contract" or (kind == "sponsor" and not key.begins_with("renewal_")):
+			continue
 		if kind == "sponsor":
 			key = "offer_" + str(invite.get("sponsor", ""))
 			if not CareerSponsorship.can_offer(state, CareerCatalog.sponsor(str(invite.get("sponsor", "")))):
 				continue
-		if kind == "contract" and not state.is_free_agent():
-			continue
 		if not seen.has(key):
 			kept.append(invite)
 			seen[key] = true
@@ -238,23 +241,6 @@ static func sponsor_offer(state: CareerState, sponsor_id: String) -> Dictionary:
 	}
 
 
-static func _next_sponsor_offer(state: CareerState) -> Dictionary:
-	## Offer the highest eligible tier, rotating brands across months.
-	if not CareerSponsorMerit.offer_due(state):
-		return {}
-	for tier: int in [3, 2]:
-		for index: int in range(CareerCatalog.SPONSORS.size()):
-			var offset: int = state.stamp() / 4
-			var entry: Dictionary = CareerCatalog.SPONSORS[(index + offset) % CareerCatalog.SPONSORS.size()]
-			if int(entry["tier"]) != tier or not CareerSponsorMerit.met(state, entry):
-				continue
-			if not CareerSponsorship.can_offer(state, entry):
-				continue
-			state.last_sponsor_offer = state.stamp()
-			return sponsor_offer(state, str(entry["id"]))
-	return {}
-
-
 static func resolve_invite(state: CareerState, invite_id: String, accept_first: bool) -> String:
 	## Applies the chosen answer and keeps the exchange in the thread; returns the
 	## posted headline ("" = none).
@@ -273,6 +259,8 @@ static func resolve_invite(state: CareerState, invite_id: String, accept_first: 
 	var kind: String = str(invite["kind"])
 	if accept_first and not _accept(state, invite):
 		return ""
+	if kind == CareerRelations.KIND:
+		CareerRelations.answered(state, invite, accept_first)
 	if kind == "podcast":
 		CareerImage.speak(state, accept_first, "" if accept_first else "Division Top 5")
 	state.cash += int(invite.get(key + "_cash", 0))
@@ -298,8 +286,6 @@ static func _accept(state: CareerState, invite: Dictionary) -> bool:
 				state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s ends with %s: %s signs a rival brand.") % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
 		CareerUfcInvite.KIND:
 			CareerUfcInvite.accept(state, invite)
-		"contract":
-			sign_contract(state, invite["offer"])
 		"instructional":
 			state.instructionals_owned.append({"title": LocalText.message("No-Gi System Vol. %d") % (state.instructionals_owned.size() + 1), "followers": state.followers, "golds": grand_slam_golds(state)})
 		"cover":
@@ -351,18 +337,17 @@ static func contract_sender(org: String) -> String:
 	return CareerCatalog.FLOGRAPPLING if org == "FLOGRAPPLING" else org
 
 
-static func _contract_invite(state: CareerState, offer: Dictionary) -> Dictionary:
-	## {} while the last answer to this company is still fresh.
-	var org: String = str(offer["org"])
-	if state.contract_asked.has(org) and state.stamp() - int(state.contract_asked[org]) < CONTRACT_EVERY_WEEKS:
-		return {}
-	state.contract_asked[org] = state.stamp()
-	return {
-		"id": "contract_%s_%d" % [org, state.stamp()], "kind": "contract", "outlet": contract_sender(org), "weeks_left": 3,
-		"offer": offer, "title": LocalText.message("%s · Exclusive Contract") % org, "desc": contract_terms(offer),
-		"a_label": "SIGN CONTRACT", "a_followers": 300, "a_post": LocalText.message("%s signs an exclusive contract with %s.") % [state.athlete_label(), org],
-		"b_label": "STAY A FREE AGENT", "b_followers": 0, "b_post": "",
-	}
+static func choose_contract(state: CareerState, org: String, wins: int) -> bool:
+	## Signs the exclusivity contract the athlete picked in ENDORSEMENTS & DEALS; false
+	## when he has not earned it. Example: CareerMedia.choose_contract(state, "UFC BJJ", 9)
+	for offer: Dictionary in contract_offers(state, wins):
+		if str(offer["org"]) == org:
+			sign_contract(state, offer)
+			state.post(contract_sender(org), contract_terms(offer), CONTRACT_SIGNING_FOLLOWERS, {"read": true})
+			state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s signs an exclusive contract with %s.") % [state.athlete_label(), org], 0)
+			state.followers = clampi(state.followers + CONTRACT_SIGNING_FOLLOWERS, 0, 10000)
+			return true
+	return false
 
 
 static func sign_contract(state: CareerState, offer: Dictionary) -> void:
@@ -457,6 +442,7 @@ static func answer_interview(state: CareerState, summary: CareerResults.Summary,
 		else LocalText.message("Push Press BJJ: \"Run it back, %s!\" %s starts a rivalry.") % [summary.opponent, state.athlete_label()]
 	)
 	CareerImage.speak(state, humble, "" if humble else summary.opponent)
+	CareerRelations.spoke(state, summary.opponent, humble)
 	state.followers = clampi(state.followers + gain, 0, 10000)
 	state.latest_interview = {"text": text, "followers": gain}
 	state.post("push_press", text, gain, {"read": true})

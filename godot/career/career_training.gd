@@ -170,7 +170,7 @@ static func grade_block(state: CareerState, slot: int, grade: float) -> float:
 
 static func block_worth(state: CareerState, slot: int) -> float:
 	## 1.0 for a block nobody played.
-	return float(state.session_grades.get(str(slot), 1.0))
+	return float(state.session_grades.get(str(slot), 1.0)) + CareerRelations.camp_bonus(state)
 
 
 static func played(state: CareerState, slot: int) -> bool:

@@ -60,6 +60,13 @@ class Entrant:
 	## Body weight (kg; 0 = unknown, no WeightEdge) and ranking points (the seeding).
 	var weight_kg: float = 0.0
 	var points: int = 0
+	## His row in CareerRoster ("" = a generated rival of a small event).
+	var roster_id: String = ""
+	## His own way of fighting (FightStyle); empty for a generated rival.
+	var style: Dictionary = {}
+	## A brand's kit for the best of a division (CareerRoster.brand_kits); {} = the
+	## academy's fabric.
+	var kits: Dictionary = {}
 
 	func ratings() -> Dictionary:
 		## The archetype's shape moved to this overall (13 CAF ratings).
@@ -67,11 +74,12 @@ class Entrant:
 		var shift: int = overall - roundi(CafArchetype.STARTING_OVERALL)
 		for key: String in out:
 			out[key] = clampi(int(out[key]) + shift, 1, CafArchetype.RATING_MAX)
-		return out
+		return FightStyle.tuned(out, style)
 
 	func attributes() -> GrapplingAttributes:
 		var attrs: GrapplingAttributes = CafArchetype.attributes_from(ratings())
 		attrs.traits = traits.duplicate()
+		attrs.style = style
 		return attrs
 
 	func style_name() -> String:
@@ -102,7 +110,7 @@ var npc_methods: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
-static func create(event: CareerCalendar.CareerEvent, player_overall: int, player_gym: String, player_name: String = "YOU", player_kg: float = 0.0, player_points: int = -1) -> CareerTournament:
+static func create(event: CareerCalendar.CareerEvent, player_overall: int, player_gym: String, player_name: String = "YOU", player_kg: float = 0.0, player_points: int = -1, career: CareerState = null) -> CareerTournament:
 	var cup: CareerTournament = CareerTournament.new()
 	cup.event_id = event.id
 	cup.ruleset = event.ruleset
@@ -122,6 +130,7 @@ static func create(event: CareerCalendar.CareerEvent, player_overall: int, playe
 	for index: int in range(field - 1):
 		var rival: Entrant = cup._make_rival(level, event.org, tier)
 		rival.weight_kg = rival_kg(player_kg, event.absolute, cup._rng)
+		cup._from_roster(rival, player_kg, event.absolute, tier, career)
 		cup.entrants.append(rival)
 	for index: int in range(1, cup.entrants.size()):
 		arrive_worn(cup.entrants[index], hash("%s/arrival/%d" % [event.id, index]))
@@ -158,7 +167,7 @@ static func field_size(event: CareerCalendar.CareerEvent) -> int:
 
 
 static func points_for(overall: int, form: float) -> int:
-	## Ranking points of an athlete of that overall, on the scale of IbjjfRanking.RIVALS
+	## Ranking points of an athlete of that overall, on the scale of the roster's ibjjf_base
 	## (5 for a 50 up to ~200 for a 90), times how the season went (`form`).
 	return maxi(1, roundi((5.0 + pow(maxf(float(overall) - 50.0, 0.0), 2.0) * 0.12) * form))
 
@@ -204,6 +213,63 @@ func _make_rival(level: int, org: String = "IBJJF", tier: int = 0) -> Entrant:
 	return rival
 
 
+## How far a roster athlete's overall may be from the one drawn for the event's level.
+const ROSTER_REACH: int = 3
+
+
+func _from_roster(rival: Entrant, player_kg: float, absolute: bool, tier: int, career: CareerState = null) -> void:
+	## The drawn rival becomes the roster athlete of the division nearest in overall, when
+	## one is within ROSTER_REACH and not in the bracket yet (operator 19/12/2026): the
+	## best of the world fill Grand Slams and Worlds and only a few come to an Open, where
+	## the rest of the field stays generated.
+	if player_kg <= 0.0:
+		return
+	var pool: Array[Dictionary] = CareerRoster.all(career) if absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
+	var used: Array = entrants.map(func(entrant: Entrant) -> String: return entrant.roster_id)
+	var pick: Dictionary = {}
+	# Whoever the player accepted a challenge from is in his next bracket of the division.
+	var called: String = str(career.challenge.get("id", "")) if career != null else ""
+	for athlete: Dictionary in pool:
+		if str(athlete["id"]) == called and not called in used:
+			pick = athlete
+			break
+	for athlete: Dictionary in pool if pick.is_empty() else []:
+		if str(athlete["id"]) in used or (absolute and float(athlete["weight_kg"]) < ABSOLUTE_MIN_KG):
+			continue
+		var gap: int = absi(int(athlete["overall"]) - rival.overall)
+		if gap <= ROSTER_REACH and (pick.is_empty() or gap < absi(int(pick["overall"]) - rival.overall)):
+			pick = athlete
+	if pick.is_empty():
+		return
+	rival.roster_id = str(pick["id"])
+	rival.name = str(pick["name"])
+	rival.gym = str(pick["gym"])
+	rival.overall = int(pick["overall"])
+	rival.country = str(pick["country"])
+	rival.archetype = str(pick["archetype"])
+	rival.weight_kg = float(pick["weight_kg"])
+	rival.style = pick.get("style", {})
+	rival.kits = CareerRoster.brand_kits(pick, career)
+	rival.traits = rival_traits(rival, tier, _rng)
+
+
+func bout_tally() -> Dictionary:
+	## Entrant index -> Vector2i(bouts won, bouts lost) over the rounds already decided.
+	var out: Dictionary = {}
+	for index: int in range(rounds.size() - 1):
+		var slots: PackedInt32Array = rounds[index]
+		var next: PackedInt32Array = rounds[index + 1]
+		for pair: int in range(mini(slots.size() / 2, next.size())):
+			var a: int = slots[pair * 2]
+			var b: int = slots[pair * 2 + 1]
+			if a < 0 or b < 0 or next[pair] < 0:
+				continue
+			out[next[pair]] = out.get(next[pair], Vector2i.ZERO) + Vector2i(1, 0)
+			var loser: int = b if next[pair] == a else a
+			out[loser] = out.get(loser, Vector2i.ZERO) + Vector2i(0, 1)
+	return out
+
+
 static func draw_archetype(org: String, rng: RandomNumberGenerator) -> String:
 	var mix: Dictionary = ARCHETYPE_MIX.get(org, ARCHETYPE_MIX["IBJJF"])
 	var ids: Array = mix.keys()
@@ -216,11 +282,15 @@ static func draw_archetype(org: String, rng: RandomNumberGenerator) -> String:
 static func rival_traits(rival: Entrant, tier: int, rng: RandomNumberGenerator) -> Dictionary:
 	## Opens: 0-1 bronze; Grand Slams: 1-2 up to silver; invitation cards:
 	## 2-3 up to gold. Natural traits first, held back by the rival's ratings
-	## like the player's (FighterTraits.REQUIREMENT).
+	## like the player's (FighterTraits.REQUIREMENT). A roster athlete's come first from
+	## what his fights say (FightStyle.signs), and he has at least one of them.
 	var count: int = [rng.randi_range(0, 1), rng.randi_range(1, 2), rng.randi_range(2, 3)][clampi(tier, 0, 2)]
 	var top_level: int = clampi(tier + 1, 1, FighterTraits.MAX_LEVEL)
 	var pool: Array = Array(FighterTraits.naturals(rival.archetype))
 	pool.sort_custom(func(a: String, b: String) -> bool: return hash(a + rival.name) < hash(b + rival.name))
+	var told: Array = Array(FightStyle.signs(rival.style))
+	pool = told + pool.filter(func(id: String) -> bool: return not id in told)
+	count = maxi(count, mini(1, told.size()))
 	var ratings: Dictionary = rival.ratings()
 	var out: Dictionary = {}
 	for id: String in pool:

@@ -28,9 +28,13 @@ Windows, com DualSense.
 - **Fidelidade ao original:** usar animações e dados originais lidos por REA em
   vez de aproximações. Mecânica que o jogo lançado não usa (ex.:
   `SUBMIT_ISOLATION_*`) não se implementa sem pedido.
-- **Sem lutadores reais.** Não há roster: lutadores, árbitros e corners são
-  pessoas genéricas da base humana. Nunca citar o técnico Melqui Galvão em
-  nada do projeto.
+- **Sem lutadores reais, com roster derivado** (operador, 19/12/2026: "vamos
+  precisar montar um roster, não com nomes de atletas reais", "mude os nomes, não
+  precisa ser por completo", "a academia pode se manter"). Lutadores, árbitros e
+  corners são pessoas genéricas da base humana. Os rivais da carreira vêm do
+  `roster.json` (ver **Roster e rankings**): nome trocado, academia verdadeira,
+  rosto e corpo sorteados. Nenhum nome real entra no repositório. Nunca citar o
+  técnico Melqui Galvão em nada do projeto.
 - **CAF:** só rash guard e short (sem luvas, caneleiras, tatuagens);
   customização peça por peça como o original; o estilo de luta vira
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
@@ -926,6 +930,136 @@ POST-FIGHT → HUB`.
     não conta.
   - **RS rola a conversa** (`CareerConversation.roll`), com o glifo RS só quando a
     conversa não cabe.
+- **Roster e rankings** (operador, 19/12/2026: "os atletas do pódio não refletem quem
+  eu lutei", "15 de cada categoria", "hoje também não temos rating de atletas nem vida
+  para eles o ranking é só da minha categoria, faça dois rankings também o da ibjjf e o
+  da flograppling"). Onde este item contradiz os anteriores, vale este. Conferido por
+  teste; nada foi visto em imagem nem jogado.
+  - **Pódio**: `CareerPodiumCeremony` vestia `face_<número da chave>` e ignorava o
+    `RivalBody` da luta. Agora os dois usam `ArenaSetup.dress_rival` (rosto, altura,
+    porte, cabelo e tecido da academia pelo nome do rival).
+  - **Scraper**: `cargo run --release --manifest-path tools/roster_scrape/Cargo.toml --
+    analysis/cache/roster godot/assets/career/roster.json`. Lê o ranking sem quimono
+    adulto faixa-preta da IBJJF (duas páginas por categoria) e a lista A-Z e a página de
+    cada atleta no BJJ Heroes (cartel, finalizações por tipo, posição favorita). Página
+    já baixada no cache não é pedida de novo. A FloGrappling recusa pedido direto (HTTP
+    406) e não se contorna: a lista dela vem de `analysis/cache/roster/flo.tsv`
+    (`categoria em libras<TAB>posição<TAB>nome<TAB>equipe`), que o operador gera com o
+    prompt de `Downloads\open-mat-prompts\flograppling-ranking.txt`. As nove classes
+    da Flo alimentam as nove categorias da IBJJF na mesma ordem. O cache fica fora do
+    git; só o `roster.json` entra. O Nogipedia serve de ficha, como o BJJ Heroes
+    (operador, 19/12/2026: "não precisa pegar nada dos rankings"): a página do atleta,
+    achada pelo `sitemap.xml`, dá o ano de nascimento e o cartel, que vale antes do
+    cartel do BJJ Heroes. O `robots.txt` dele pede 10 s entre pedidos e veta `/api/`.
+  - **Regras do scraper** (`roster.rs`): as duas listas se intercalam por posição e a
+    mesma pessoa entra uma vez (primeiro e último nome), 15 por categoria, 135 no total.
+    O primeiro nome fica e o sobrenome vem de uma lista (`game_name`, o único lugar a
+    mexer se os nomes tiverem de se afastar mais). Archetype: chaves de perna em 45% das
+    finalizações, depois a posição favorita escrita na página, depois o tipo de
+    finalização, senão sorteio. Overall de 86 (primeiro) a 62 (décimo quinto), peso até
+    3,5% abaixo do limite, país sorteado. Calibração minha. Com cartel lido em 69 dos
+    135; os outros têm cartel gerado pela posição.
+  - **No jogo**: `CareerRoster` lê o arquivo. `CareerTournament._from_roster` troca o
+    rival sorteado pelo atleta do roster da categoria mais próximo em overall (até 3
+    pontos, `ROSTER_REACH`), cada um uma vez; no Absolute, de qualquer categoria. Um
+    Open traz poucos deles e o resto do campo segue gerado; Grand Slam e Worlds são
+    quase só roster. Altura, rosto e cabelo continuam do `RivalBody`, pelo nome.
+  - **Vida**: ao fechar uma chave, `CareerRoster.record_cup` grava em
+    `CareerState.roster_log` as lutas ganhas e perdidas de cada atleta do roster, a
+    medalha (ranking da IBJJF) e os pontos da Flo. Eventos sem o jogador não são
+    simulados: a temporada dos rivais é ganha ao longo do calendário a partir da posição
+    real (`ibjjf_base`, `flo_base`).
+  - **Rankings** (`CareerRankingTab`): ▲ ▼ troca IBJJF e FLOGRAPPLING, ◀ ▶ a categoria,
+    com PESO POR PESO depois da última na Flo. Cada linha tem cartel e OVR. O atleta só
+    aparece na própria categoria e no peso por peso. `FloRanking` é fórmula minha:
+    vitória em evento da IBJJF ou do ADCC vale 10 mais o overall do rival acima de 55,
+    medalha 40, 20 ou 10 vezes as estrelas, e na virada do ano todos ficam com metade.
+    `IbjjfRanking.RIVALS` saiu; o prêmio da temporada é contra o roster da categoria.
+  - **Ranking ABSOLUTO da IBJJF** (operador, 19/12/2026: "tem que ter ABS no ibjjf que
+    é o equivalente ao P4P na flograppling"): depois da última categoria
+    (`IbjjfRanking.ABSOLUTE`). A medalha de um Absolute conta só ali (resultado com
+    `absolute`; save antigo é migrado pelo nome do evento) e não mais na categoria. Todo
+    o roster está na tabela, e a temporada de cada rival vale a da categoria vezes
+    `open_share` (o peso: um galo quase não pontua). O prêmio da temporada segue só o da
+    categoria. Calibração minha.
+  - **Circuito vivo** (operador, 19/12/2026: "overall descem e sobem conforme a idade",
+    "tem um peak age para o potential e depois disso é descendente, a cada ano vão
+    surgindo novos lutadores no circuito, alguns se aposentam", "nosso atleta envelhece
+    também obvio"). `CareerCircuit`, com tudo em `CareerState.circuit` (`ovr`,
+    `retired`, `rookies`) e sorteios com semente do atleta e do ano. O `roster.json` é a
+    primeira temporada; `CareerRoster.all(state)` e `in_division(divisão, state)` dão o
+    circuito do ano. Idade = ano menos `born` (do Nogipedia, senão sorteado para 22 a
+    34 anos). Pico de 27 (leves) a 30 (pesados), um ano antes para wrestler e judoka e
+    um depois para guardeiro e passador. Potencial: o overall de quem chegou no pico,
+    acima dele quanto mais novo; na tabela vira letra (A+ a D). Na virada do ano
+    (`new_year`): +1 a +3 até um ano antes do pico, −1 a +1 em volta dele, depois −1, −2
+    e −3. Aposentadoria a partir dos 33, com chance que cresce com a idade e com overall
+    abaixo de 70, e certa aos 40. Cada vaga recebe um estreante de 20 a 23 anos,
+    overall 58 a 66, potencial 70 a 92, nome gerado, academia e estilo de alguém do
+    circuito. As bases de ranking acompanham o overall. A FloGrappling News avisa quem
+    saiu e quem chegou. A tabela de RANKING tem IDADE, OVR e POT. **O atleta do
+    jogador**: passado o pico (pela categoria e pelo archetype), cada virada de ano tira
+    1 ou 2 pontos de força, cardio e explosão e baixa o teto delas junto
+    (`CafProfile.age_wear`, até 25 por nota); as técnicas não caem, e ele não é
+    aposentado. Todos os números são calibração minha; nenhuma temporada foi jogada.
+  - **Estilo individual** (operador, 19/12/2026: "vamos montar um estilo com base
+    nisso, tem que ser detalhista nesse ponto"). `style.rs` do scraper lê o histórico
+    luta a luta do BJJ Heroes e do Nogipedia (o mais longo dos dois, nunca somados:
+    listam as mesmas lutas) e grava em cada atleta `style`: `finish` (vitórias por
+    finalização em 100), `attack` e `weak` (braço, estrangulamento, perna, do que ele
+    finaliza e do que o finaliza), `subbed`, `back`, `signature` (as duas finalizações
+    mais usadas) e `temper`. Com 8 lutas ou mais o estilo é lido (69 dos 135,
+    `profiled`); os outros recebem um sorteado em volta do archetype, para dois do mesmo
+    archetype não lutarem igual. Forma dos últimos dois anos e vitórias em evento grande
+    mexem até ±3 no overall. Quedas, raspagens e passagens não estão nas fichas: só as
+    finalizações e o que não é finalização. No jogo, `FightStyle` multiplica o
+    `GamePlan` do archetype (de 0,5× a 2× por etiqueta, e o ritmo), troca pontos entre
+    notas sem mudar o overall (`tuned`) e põe na frente os traits que as lutas indicam
+    (`signs`); vale na luta e no `BoutSim` (`GrapplingAttributes.style`). O FIGHT DAY
+    mostra as finalizações e a taxa dele (`FightStyle.scouting`). Medido com 413 lutas
+    simuladas entre atletas do roster, todos com overall 75: archetypes de 38% a 58%
+    contra o campo, finalizações 55% com os estilos e 52% sem eles. Fatores são
+    calibração minha.
+  - **Kits de marca** (operador, 19/12/2026: "os que estão em rankings mais altos eles
+    não podem usar kits genericos e sim os kits das marcas", "Hayabusa é padrão ufc bjj
+    quando a luta é no bowl"). Os 5 melhores de cada categoria no ano
+    (`CareerRoster.brand_kits`, `KIT_PLACES`) vestem camisa e short de uma marca da
+    STORE, fixa por atleta, nunca Hayabusa; os outros seguem com o tecido da academia.
+    Se o kit for o mesmo que o jogador veste, o rival fica com o da academia. Vale na
+    luta e no pódio (`Entrant.kits`, `arena.red_kits`). No UFC BJJ do bowl `EventKits`
+    segue vestindo todos com o kit da organização. Não visto em imagem.
+  - **Relações** (operador, 19/12/2026: "faça eles interagirem entre si e com nosso
+    lutador, propondo desafios, ou virando rivais ou virando amigos, isso pode render
+    seminarios juntos e oportunidades, mais ou menos seguidores"). `CareerRelations`,
+    com `CareerState.relations` de −100 a 100 por atleta: RIVAL até −40, AMIGO a partir
+    de 40. Muda pela luta conforme o `temper` dele (respeitoso aproxima, provocador
+    afasta, mais ainda se foi finalizado), pela entrevista sobre ele e pelas respostas
+    às mensagens dele. O rival desafia para a próxima chave em comum
+    (`CareerState.challenge`; aceito, ele entra na chave mesmo num Open): vencer paga
+    250 seguidores, perder tira 150, recusar tira 60. Luta contra rival declarado vale
+    +150 ou −100. O provocador escreve depois da luta, e a resposta é humilde ou não. O
+    amigo convida para um seminário a dois (600 MC mais um quinto dos seguidores, +80
+    seguidores) ou para uma semana de camp junto (+0,25 em cada bloco de treino). No
+    máximo uma mensagem de atleta a cada 3 semanas, e nenhuma ocupa bloco nem trava a
+    semana. Entre eles: na primeira semana de cada mês a FloGrappling News noticia a
+    rixa de dois de uma categoria, e quem for mais longe numa chave com os dois leva 20
+    pontos no ranking da Flo. RIVAL e AMIGO aparecem ao lado do nome no RANKING e no
+    FIGHT DAY. O painel do atleta sob o cursor no RANKING não foi feito. Todos os
+    números são calibração minha.
+  - **Patrocínio escolhido** (operador, 19/12/2026: "deixar selecionável qual
+    patrocínio podemos escolher, baseado nos critérios de aceite de cada marca, igual no
+    NBA2K, os representantes das marcas só te mandam mensagem sobre eventos/renovação
+    subir o tier, quests"). Em ENDORSEMENTS & DEALS, ✕ numa marca com todos os critérios
+    cumpridos pede confirmação e o segundo ✕ assina (`CareerPartnersModal.pick`,
+    `CareerSponsorship.choose`); assinar encerra a marca da mesma categoria, de qualquer
+    nível. Os contratos de exclusividade também se assinam ali
+    (`CareerMedia.choose_contract`). Proposta de marca e de contrato por mensagem não
+    existe mais (a espera de 12 semanas saiu); proposta pendente num save antigo some ao
+    carregar. Só a renovação ainda chega por mensagem. Os itens anteriores que dizem
+    "as propostas chegam por mensagem" e "nada se assina ali" descrevem a regra antiga.
+  - **Foto do UFC BJJ**: a que o operador mandou (`inputs/venue_photos/ufc_bjj.png`,
+    em pé) no PRÓXIMO EVENTO da CENTRAL, que mostrava a do torneio da IBJJF, e no
+    calendário (`CareerCalendarTab.UFC_BJJ_PHOTO`); a antiga `ufc-bjj-event.jpg` saiu.
 - **Ajustes de 18/12/2026, quarto lote** (operador, jogando a 0.8.6). Onde este item
   contradiz os anteriores, vale este. Conferido por teste e por captura offscreen do
   painel; nada foi jogado com o controle.

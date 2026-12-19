@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_absolute_rules()
 	_test_worlds_invite()
 	_test_mat_of_each_round()
+	_test_roster_in_the_bracket()
 	print("Godot bracket tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -44,6 +45,51 @@ func _event(field: int, absolute: bool = false) -> CareerCalendar.CareerEvent:
 
 func _cup(field: int, points: int = -1, absolute: bool = false) -> CareerTournament:
 	return CareerTournament.create(_event(field, absolute), 64, "Test Gym", "Alex", 80.0, points)
+
+
+func _test_roster_in_the_bracket() -> void:
+	## Operator 19/12/2026: a roster of 15 per division, with rating, record and a life.
+	var roster: Array[Dictionary] = CareerRoster.all()
+	_expect(roster.size() == 15 * CareerRoster.divisions().size(), "15 athletes in each of the 9 divisions: %d" % roster.size())
+	var names: Dictionary = {}
+	for athlete: Dictionary in roster:
+		names[athlete["name"]] = true
+		_expect(str(athlete["division"]) == CareerRoster.division_for(float(athlete["weight_kg"])) and not CafArchetype.named(str(athlete["archetype"])).display_name().is_empty(), "%s weighs what his division allows and has a style of the game" % athlete["name"])
+	_expect(names.size() == roster.size(), "no two athletes share a name")
+	_expect(CareerRoster.division_for(80.0) == "MIDDLE" and CareerRoster.gym_id("CheckMat Mafra") == "checkmat" and CareerRoster.gym_id("Somewhere Else") == "somewhere else", "the division of a weight and the uniform of a known academy")
+	var slam: CareerCalendar.CareerEvent = _event(16)
+	slam.id = "test_roster_slam"
+	slam.stars = 7
+	slam.org = "IBJJF"
+	var cup: CareerTournament = CareerTournament.create(slam, 70, "Test Gym", "Alex", 80.0)
+	var ids: Dictionary = {}
+	for index: int in range(1, cup.entrants.size()):
+		var rival: CareerTournament.Entrant = cup.entrants[index]
+		if rival.roster_id.is_empty():
+			continue
+		ids[rival.roster_id] = true
+		_expect(rival.roster_id.begins_with("middle_") and rival.weight_kg <= 82.3, "%s comes from the player's division" % rival.name)
+	_expect(ids.size() >= 6, "a big event is mostly roster athletes, each one once: %d" % ids.size())
+	while not cup.finished():
+		cup.record_player(true, "points")
+	var tally: Dictionary = cup.bout_tally()
+	var won: int = 0
+	var lost: int = 0
+	for entrant: int in tally:
+		won += tally[entrant].x
+		lost += tally[entrant].y
+	_expect(won == 15 and lost == 15 and tally[0] == Vector2i(4, 0), "a bracket of 16 is 15 bouts, four of them the champion's")
+	var state: CareerState = CareerState.new_career()
+	CareerRoster.record_cup(state, slam, cup)
+	var silver: CareerTournament.Entrant = cup.entrants[int(cup.podium_entrants()[2][0])]
+	if not silver.roster_id.is_empty():
+		var log: Dictionary = state.roster_log[silver.roster_id]
+		_expect(int(log["w"]) == 3 and int(log["l"]) == 1 and int(log["flo"]) > 0 and log["ibjjf"] == [{"season": state.year, "placement": 2, "stars": 7, "absolute": false}], "the finalist's day is in his record and in both rankings: %s" % str(log))
+	var open_event: CareerCalendar.CareerEvent = _event(8)
+	open_event.id = "test_roster_open"
+	var small: CareerTournament = CareerTournament.create(open_event, 60, "Test Gym", "Alex", 80.0)
+	for index: int in range(1, small.entrants.size()):
+		_expect(small.entrants[index].roster_id.is_empty() or small.entrants[index].overall <= 62 + CareerTournament.ROSTER_REACH + 6, "an Open does not bring the best of the world: %d" % small.entrants[index].overall)
 
 
 func _test_seed_positions() -> void:

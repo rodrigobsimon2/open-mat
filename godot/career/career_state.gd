@@ -54,6 +54,19 @@ var injured: bool = false
 var camp_stamp: int = -1
 ## IBJJF results: {"season": year, "placement": 1..3, "stars": 1/4/7, "event": name}.
 var ibjjf_results: Array[Dictionary] = []
+## FloGrappling ranking points of the athlete (FloRanking) and what happened to each
+## roster athlete in the brackets he was in (CareerRoster.record_cup), by roster id.
+var flo_points: int = 0
+var roster_log: Dictionary = {}
+## The roster since the first season (CareerCircuit): {"ovr", "retired", "rookies"}.
+var circuit: Dictionary = {}
+## CareerRelations: -100..100 per roster id, the challenge accepted ({"id"}), the week of
+## the last athlete's message, the week of camp with a friend, the month's feud (two ids).
+var relations: Dictionary = {}
+var challenge: Dictionary = {}
+var athlete_message_stamp: int = -99
+var partner_until: int = -1
+var feud: PackedStringArray = []
 var ufc_bjj_rank: int = 0
 var adcc_qualified: bool = false
 ## Exclusivity contract ({} = free agent): UFC BJJ {"org", "fights_left", "show", "win",
@@ -62,8 +75,6 @@ var active_contract: Dictionary = {}
 ## Sponsors by brand id: CareerSponsorship.new_deal
 ## ({"id", "monthly", "months_left", "level", "mood", "quest"}).
 var sponsors: Dictionary = {}
-## Week stamp of the last brand that wrote (-1 = none), CareerSponsorMerit.offer_due.
-var last_sponsor_offer: int = -1
 ## STORE gear bought with cash (CareerStore keys "rashguard/<kit id>",
 ## "trunks/<kit id>"); only owned kits can be worn in the career.
 var gear_owned: PackedStringArray = PackedStringArray()
@@ -207,6 +218,9 @@ static func from_dict(data: Dictionary) -> CareerState:
 	for key: String in _fields():
 		if data.has(key):
 			state._assign(key, data[key])
+	for result: Dictionary in state.ibjjf_results:  # saves from before the absolute ranking
+		if not result.has("absolute"):
+			result["absolute"] = str(result.get("event", "")).ends_with(" ABSOLUTE")
 	if state.monthly_fatigue == MAX_FATIGUE:
 		state.injured = true
 	if not data.has("last_bout"):  # saves from before the rust rule start sharp
@@ -304,9 +318,9 @@ func _assign(key: String, value: Variant) -> void:
 static func _fields() -> PackedStringArray:
 	return PackedStringArray([
 		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "followers",
-		"active_gym_id", "covers", "contract_asked",
-		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "ufc_bjj_rank",
-		"adcc_qualified", "active_contract", "sponsors", "last_sponsor_offer", "instructionals_owned", "slots",
+		"active_gym_id", "covers",
+		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "flo_points", "roster_log", "circuit", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
+		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "absolute_entries", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "training", "session_grades", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",

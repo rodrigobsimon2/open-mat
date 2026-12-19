@@ -264,6 +264,12 @@ func _link_grid() -> void:
 		CareerCentralTab._neighbours(day_buttons[index], day_buttons[up], day_buttons[down], day_buttons[left], day_buttons[right])
 
 
+## The UFC BJJ photo the operator sent on 19/12/2026 (source in inputs/venue_photos/ufc_bjj.png),
+## upright: the focal point keeps the faces when a wide tile cuts it.
+const UFC_BJJ_PHOTO: String = "ufc-bjj-match.jpg"
+const UFC_BJJ_FOCAL: Vector2 = Vector2(0.5, 0.3)
+
+
 static func hero_photo(event: CareerCalendar.CareerEvent, rest: bool) -> Array:
 	## [file in assets/career/backgrounds, focal point] of the inspector's photo.
 	## Operator 04/12/2026: IBJJF events show the no-gi match on the blue mat and
@@ -277,7 +283,7 @@ static func hero_photo(event: CareerCalendar.CareerEvent, rest: bool) -> Array:
 		"IBJJF":
 			return ["ibjjf-nogi-match.jpg", Vector2(0.45, 0.42)]
 		"UFC BJJ":
-			return ["ufc-bjj-event.jpg", Vector2(0.5, 0.6)]
+			return [UFC_BJJ_PHOTO, UFC_BJJ_FOCAL]
 	return ["fabricio-andrey.jpg", Vector2(0.38, 0.36)]
 
 

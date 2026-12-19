@@ -130,12 +130,9 @@ func _test_exclusivity() -> void:
 	var cash: int = state.cash
 	var paid: int = CareerSession.paid_fee(state, ufc_open)
 	CareerMedia.weekly_invites(state, CareerMedia.FLO_WINS)
-	var invite: Dictionary = {}
-	for waiting: Dictionary in state.invites:
-		if str(waiting["kind"]) == "contract":
-			invite = waiting
-	_expect(str(invite["kind"]) == "contract" and str(invite["outlet"]) == CareerCatalog.FLOGRAPPLING and "UFC BJJ is closed" in str(invite["desc"]), "the message says which events the contract closes")
-	CareerMedia.resolve_invite(state, str(invite["id"]), true)
+	_expect(not state.invites.any(func(waiting: Dictionary) -> bool: return str(waiting["kind"]) == "contract"), "the contract is picked in ENDORSEMENTS & DEALS, not offered by message")
+	_expect(not CareerMedia.choose_contract(state, "UFC BJJ", CareerMedia.FLO_WINS), "a contract not earned cannot be signed")
+	_expect(CareerMedia.choose_contract(state, "FLOGRAPPLING", CareerMedia.FLO_WINS) and "UFC BJJ is closed" in str(state.feed[1]["text"]), "signing it leaves a message that says which events it closes")
 	_expect(not state.is_free_agent() and CareerMedia.blocked_orgs(state) == PackedStringArray(["UFC BJJ"]), "signed: the UFC BJJ is closed")
 	_expect(not state.registrations.has(ufc_open.id) and state.registrations.has(ibjjf.id) and state.cash == cash + paid, "the closed event's entry comes back, the IBJJF one stays")
 	_expect(session.register_block_reason(ufc_open) == "LOCKED BY CONTRACT" and session.register_block_reason(_event(2026, 4, "IBJJF")) == "", "the calendar says why")

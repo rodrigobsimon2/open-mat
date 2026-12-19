@@ -7,7 +7,10 @@ extends CareerModal
 ## wants to see. Under it four types (L1/R1): EXCLUSIVITY and the three brand
 ## categories. The list holds the brands of the type; the panel says, for the one under
 ## the cursor, what it asks and pays, or, once signed, the quest, the trust and the
-## deal's level. Nothing is signed here: offers arrive as messages.
+## deal's level. The athlete signs here (operator 19/12/2026: "deixar selecionável qual
+## patrocínio podemos escolher, baseado nos critérios de aceite de cada marca, igual no
+## NBA2K"): ✕ on a brand or contract whose marks are all met, and ✕ again to confirm. The
+## representatives only write about quests, levels, renewals and the end of a deal.
 ## Example: hub.open_modal(CareerPartnersModal.create(hub))
 
 const WIDTH: float = 1720.0
@@ -26,6 +29,8 @@ var type_index: int = 0
 var ids: PackedStringArray = []
 var rows: Array[Button] = []
 var shown: String = ""
+## The brand that took the first ✕ and waits for the second ("" = none).
+var armed: String = ""
 var _types: HBoxContainer
 var _list: VBoxContainer
 var _detail: VBoxContainer
@@ -57,7 +62,7 @@ func build() -> void:
 	panel_box.add_child(_detail)
 	work.add_child(panel_box)
 	body.add_child(CareerFifa.body(_royalties_text(state), 17, CareerFifa.MUTED_LIGHT))
-	body.add_child(CareerFifa.pad_prompt(["L1 R1 TYPE OF DEAL", "○ BACK"], 17))
+	body.add_child(CareerFifa.pad_prompt(["✕ SIGN", "L1 R1 TYPE OF DEAL", "○ BACK"], 17))
 	show_type(_first_type(state))
 
 
@@ -162,6 +167,7 @@ func show_type(index: int) -> void:
 	for id: String in ids:
 		var row: Button = _row(state, id)
 		row.focus_entered.connect(show_detail.bind(id))
+		row.pressed.connect(pick.bind(id))
 		rows.append(row)
 		_list.add_child(row)
 	for position: int in rows.size():
@@ -230,6 +236,41 @@ func _row(state: CareerState, id: String) -> Button:
 	return row
 
 
+static func can_sign(state: CareerState, id: String) -> bool:
+	## Every mark met and nothing in the way. Example: can_sign(state, "kingz")
+	if id in CONTRACTS:
+		return CareerMedia.contract_offers(state, CareerSponsorMerit.wins(state)).any(func(offer: Dictionary) -> bool: return str(offer["org"]) == id)
+	return CareerSponsorship.can_sign(state, CareerCatalog.sponsor(id))
+
+
+func pick(id: String) -> void:
+	## ✕ on a row: the first asks, the second signs.
+	var state: CareerState = hub.session.state
+	if not can_sign(state, id):
+		return
+	if armed != id:
+		armed = id
+		show_detail(id)
+		return
+	armed = ""
+	if id in CONTRACTS:
+		CareerMedia.choose_contract(state, id, CareerSponsorMerit.wins(state))
+	else:
+		CareerSponsorship.choose(state, id)
+	hub.session.save()
+	show_type(type_index)
+	rows[maxi(0, Array(ids).find(id))].grab_focus()
+
+
+func _sign_line(state: CareerState, id: String) -> void:
+	## Under an open brand: how to sign it, or that the second ✕ is the signature.
+	if not can_sign(state, id):
+		return
+	var line: RichTextLabel = CareerFifa.pad_prompt(["✕ PRESS AGAIN TO SIGN" if armed == id else "✕ SIGN"], 20)
+	line.set_meta("sign", armed == id)
+	_detail.add_child(line)
+
+
 static func kind_text(id: String) -> String:
 	## Under the name: the kind of brand, or the events a contract keeps open.
 	if id in CONTRACTS:
@@ -261,20 +302,22 @@ static func is_signed(state: CareerState, id: String) -> bool:
 
 
 static func status_text(state: CareerState, id: String) -> String:
-	## "SIGNED · LVL 2", "READY TO WRITE" or "3 OF 5 MARKS MET".
+	## "SIGNED · LVL 2", "READY TO SIGN" or "3 OF 5 MARKS MET".
 	if state.sponsors.has(id):
 		return LocalText.message("SIGNED · %s") % CareerSponsorship.level_text(state.sponsors[id])
 	if is_signed(state, id):
 		return LocalText.message("SIGNED")
 	var asks: Array[Dictionary] = asks_of(state, id)
 	var met: int = CareerSponsorMerit.met_count(asks)
-	return LocalText.message("READY TO WRITE") if met == asks.size() else LocalText.message("%d OF %d MARKS MET") % [met, asks.size()]
+	return LocalText.message("READY TO SIGN") if can_sign(state, id) else LocalText.message("%d OF %d MARKS MET") % [met, asks.size()]
 
 
 static func status_color(state: CareerState, id: String) -> Color:
 	if is_signed(state, id):
 		return UiTokens.SUCCESS
 	var asks: Array[Dictionary] = asks_of(state, id)
+	if can_sign(state, id):
+		return UiTokens.SUCCESS
 	return CareerFifa.MUTED_LIGHT if CareerSponsorMerit.met_count(asks) == asks.size() else UiTokens.WARNING
 
 
@@ -283,6 +326,8 @@ static func status_color(state: CareerState, id: String) -> Color:
 
 func show_detail(id: String) -> void:
 	shown = id
+	if armed != id:
+		armed = ""
 	_clear(_detail)
 	var state: CareerState = hub.session.state
 	if id in CONTRACTS:
@@ -348,8 +393,7 @@ func _open_detail(state: CareerState, id: String) -> void:
 	var holder: String = CareerSponsorship.signed_in(state, category)
 	if not holder.is_empty():
 		_detail.add_child(_prose(LocalText.message("One %s brand at a time: signing %s ends the deal with %s.") % [LocalText.message(category), entry["name"], CareerCatalog.sponsor(holder)["name"]]))
-	else:
-		_detail.add_child(_prose("Offers arrive as messages, at most one every three months."))
+	_sign_line(state, id)
 
 
 func _contract_detail(state: CareerState, org: String) -> void:
@@ -372,6 +416,8 @@ func _contract_detail(state: CareerState, org: String) -> void:
 		column.add_child(CareerFifa.body(side[1], 19, side[2], 700))
 		sides.add_child(column)
 	_detail.add_child(_prose("Only a signed contract closes events. An invitation to one UFC BJJ card closes nothing."))
+	if not is_signed(state, org):
+		_sign_line(state, org)
 
 
 static func contract_pay(org: String) -> String:

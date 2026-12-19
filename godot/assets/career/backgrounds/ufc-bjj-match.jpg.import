@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brinhpywpejfm"
-path="res://.godot/imported/ufc-bjj-event.jpg-11bf6e1b8e4597b16dc9d4a915812912.ctex"
+uid="uid://bj1f8qxeo7fk6"
+path="res://.godot/imported/ufc-bjj-match.jpg-e9653a9c474e060aa5e37f30b8258e12.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/career/backgrounds/ufc-bjj-event.jpg"
-dest_files=["res://.godot/imported/ufc-bjj-event.jpg-11bf6e1b8e4597b16dc9d4a915812912.ctex"]
+source_file="res://assets/career/backgrounds/ufc-bjj-match.jpg"
+dest_files=["res://.godot/imported/ufc-bjj-match.jpg-e9653a9c474e060aa5e37f30b8258e12.ctex"]
 
 [params]
 

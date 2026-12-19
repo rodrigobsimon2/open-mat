@@ -89,8 +89,8 @@ func _build_opponent(cup: CareerTournament) -> void:
 	stack.add_child(CareerFifa.section(LocalText.message("NEXT OPPONENT · %s") % LocalText.message(cup.round_title()), CareerStyle.FOCUS, width - 36.0))
 	if rival != null:
 		stack.add_child(CareerFifa.text(rival.name, 36, CareerStyle.TEXT, true))
-		stack.add_child(CareerFifa.text(LocalText.message("%s · OVR %d · %s") % [rival.gym, rival.overall, LocalText.label(rival.style_name())], 18, CareerStyle.MUTED, false))
-		stack.add_child(CareerFifa.wrap(LocalText.message("SCOUTING: %s") % LocalText.message(GamePlan.summary(rival.archetype)), 16, CareerStyle.TEXT, width - 36.0))
+		stack.add_child(CareerFifa.text(LocalText.message("%s · OVR %d · %s") % [rival.gym, rival.overall, LocalText.label(rival.style_name())] + CareerRelations.tag(hub.session.state, rival.roster_id), 18, CareerStyle.MUTED, false))
+		stack.add_child(CareerFifa.wrap(LocalText.message("SCOUTING: %s") % LocalText.message(GamePlan.summary(rival.archetype)) + ("" if rival.style.is_empty() else "\n" + FightStyle.scouting(rival.style)), 16, CareerStyle.TEXT, width - 36.0))
 		stack.add_child(scouting_traits(rival))
 		stack.add_child(CareerFifa.text(rival_condition(rival), 16, CareerStyle.AMBER if rival.stamina_ceiling < 0.9 else CareerStyle.MUTED, true))
 		stack.add_child(CareerFifa.text(LocalText.message("YOU: OVR %d · %s") % [hub.session.overall(), str(hub.session.state.gym()["name"])], 18, CareerStyle.BLUE.lightened(0.3), true))

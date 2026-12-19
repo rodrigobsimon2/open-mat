@@ -169,7 +169,9 @@ func _office_article(hub: CareerHub) -> void:
 	state.post("flo_news", "Open Mat athlete takes gold at the Rio Open with three submissions in four bouts.", 140)
 	CareerMedia.offer_cover(state, "IBJJF GRAND SLAM")
 	CareerMedia.resolve_invite(state, str(state.invites[-1]["id"]), true)
-	CareerMedia.add_invite(state, CareerMedia.sponsor_offer(state, "kingz"))
+	var renewal: Dictionary = CareerMedia.sponsor_offer(state, "kingz")
+	renewal["id"] = "renewal_kingz_0"
+	CareerMedia.add_invite(state, renewal)
 	CareerMedia.add_invite(state, CareerMedia.seminar_invite(state))
 	hub.switch_tab(CareerHeader.OFFICE_TAB)
 	var office: CareerOfficeTab = hub.tabs[CareerHeader.OFFICE_TAB] as CareerOfficeTab

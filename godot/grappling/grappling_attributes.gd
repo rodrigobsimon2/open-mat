@@ -11,6 +11,8 @@ extends Resource
 var ratings: Dictionary = {}
 ## Equipped career traits: id -> level 1..3 (FighterTraits).
 var traits: Dictionary = {}
+## A roster athlete's own way of fighting (FightStyle); empty = the archetype's.
+var style: Dictionary = {}
 ## True while behind on the scoreboard in the last minute (CLUTCH); the arena
 ## and BoutSim set it every tick.
 var clutch_active: bool = false

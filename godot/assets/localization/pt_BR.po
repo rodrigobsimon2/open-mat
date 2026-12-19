@@ -5633,9 +5633,6 @@ msgstr "ASSINADA · %s"
 msgid "SIGNED"
 msgstr "ASSINADO"
 
-msgid "READY TO WRITE"
-msgstr "PRONTA PARA ESCREVER"
-
 msgid "%d OF %d MARKS MET"
 msgstr "%d DE %d REQUISITOS"
 
@@ -5695,9 +5692,6 @@ msgstr "%d %s EM %s"
 
 msgid "One %s brand at a time: signing %s ends the deal with %s."
 msgstr "Uma marca de %s por vez: assinar com a %s encerra o contrato com a %s."
-
-msgid "Offers arrive as messages, at most one every three months."
-msgstr "As propostas chegam por mensagem, no máximo uma a cada três meses."
 
 msgid "STAYS OPEN"
 msgstr "CONTINUA ABERTO"
@@ -5995,3 +5989,87 @@ msgstr "MATCHMAKER"
 
 msgid "TALENT RELATIONS"
 msgstr "RELAÇÃO COM TALENTOS"
+
+msgid "READY TO SIGN"
+msgstr "PRONTA PARA ASSINAR"
+
+msgid "SIGN"
+msgstr "ASSINAR"
+
+msgid "PRESS AGAIN TO SIGN"
+msgstr "APERTE DE NOVO PARA ASSINAR"
+
+msgid "FLOGRAPPLING NO-GI · %s"
+msgstr "FLOGRAPPLING SEM QUIMONO · %s"
+
+msgid "POUND FOR POUND"
+msgstr "PESO POR PESO"
+
+msgid "RECORD"
+msgstr "CARTEL"
+
+msgid "OVR"
+msgstr "OVR"
+
+msgid "%d OFFICIAL STANDINGS"
+msgstr "CLASSIFICAÇÃO OFICIAL %d"
+
+msgid "POT"
+msgstr "POT"
+
+msgid "Retired from competition: %s. New on the circuit: %s."
+msgstr "Aposentaram-se das competições: %s. Novos no circuito: %s."
+
+msgid "%d years old, past the peak: %s."
+msgstr "%d anos, depois do pico: %s."
+
+msgid "%s · %d%% FINISHES"
+msgstr "%s · %d%% DE FINALIZAÇÕES"
+
+msgid "FRIEND"
+msgstr "AMIGO"
+
+msgid "The challenge is settled: %s %s %s."
+msgstr "O desafio está resolvido: %s %s %s."
+
+msgid "beats"
+msgstr "vence"
+
+msgid "loses to"
+msgstr "perde para"
+
+msgid "You and me, next bracket we are both in. Unless you would rather hide."
+msgstr "Eu e você, na próxima chave em que estivermos os dois. A não ser que prefira se esconder."
+
+msgid "ANY TIME"
+msgstr "QUANDO QUISER"
+
+msgid "NOT INTERESTED"
+msgstr "NÃO TENHO INTERESSE"
+
+msgid "I am teaching a seminar at %s next month. Want to teach it with me? Your half is %s."
+msgstr "Vou dar um seminário na %s no mês que vem. Quer dar comigo? A sua metade é %s."
+
+msgid "LET'S DO IT"
+msgstr "VAMOS"
+
+msgid "I am in town this week. Come train with us: good rounds for both."
+msgstr "Estou na cidade esta semana. Vem treinar com a gente: bons rolas para os dois."
+
+msgid "Lucky day. It will not happen twice."
+msgstr "Dia de sorte. Não acontece duas vezes."
+
+msgid "Told you. Stay in your lane."
+msgstr "Eu avisei. Fica na sua."
+
+msgid "GOOD MATCH"
+msgstr "BOA LUTA"
+
+msgid "ANY TIME, ANYWHERE"
+msgstr "QUANDO E ONDE QUISER"
+
+msgid "%s calls out %s: \"We settle it on the mat.\""
+msgstr "%s desafia %s: \"A gente resolve no tatame.\""
+
+msgid "%s goes further than %s and has the last word."
+msgstr "%s vai mais longe que %s e fica com a última palavra."

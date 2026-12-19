@@ -149,11 +149,22 @@ func shown_event() -> CareerCalendar.CareerEvent:
 	return null
 
 
+static func next_event_photo(event: CareerCalendar.CareerEvent) -> Array:
+	## [file, focal point] behind NEXT EVENT, by organization (operator 19/12/2026: the
+	## UFC BJJ had the IBJJF tournament photo). next_event_photo(null)[0] -> "nogi-tournament.jpg"
+	match event.org if event != null else "":
+		"ADCC":
+			return ["luta-adcc.jpg", Vector2(0.5, 0.46)]
+		"UFC BJJ":
+			return [CareerCalendarTab.UFC_BJJ_PHOTO, CareerCalendarTab.UFC_BJJ_FOCAL]
+	return ["nogi-tournament.jpg", Vector2(0.5, 0.46)]
+
+
 func _next_event(rect: Rect2) -> Button:
 	var tile: Button = _tile(rect, CareerFifa.NAVY)
 	var event: CareerCalendar.CareerEvent = shown_event()
-	var file: String = "luta-adcc.jpg" if event != null and event.org == "ADCC" else "nogi-tournament.jpg"
-	CareerFifa.photo(tile, file, Rect2(Vector2.ZERO, rect.size), Vector2(0.5, 0.46))
+	var picture: Array = next_event_photo(event)
+	CareerFifa.photo(tile, str(picture[0]), Rect2(Vector2.ZERO, rect.size), picture[1])
 	CareerFifa.gradient(tile, Rect2(Vector2.ZERO, rect.size), Color(CareerFifa.NAVY, 0.94), Color(CareerFifa.NAVY, 0.15), 135.0)
 	CareerFifa.place(tile, CareerFifa.title("Next event", 28, UiTokens.INK_2, 600), Vector2(24.0, 18.0))
 	if event == null:

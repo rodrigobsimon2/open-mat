@@ -4,12 +4,11 @@ extends RefCounted
 ## conseguir um patrocinio, não podemos ganhar um logo de cara"). Followers alone opened the
 ## first deal after one good Open. Now each kind of brand also asks for a record: events
 ## fought, wins and podiums, and a global brand for a gold at a big event
-## (CareerUfcInvite.has_qualifying_gold). Brands write at most once every
-## OFFER_EVERY_WEEKS. The sizes are calibration, not from the spec. Deals already signed
-## and their renewals are not touched.
+## (CareerUfcInvite.has_qualifying_gold). Since 19/12/2026 the athlete signs a brand whose
+## marks he meets himself, in ENDORSEMENTS & DEALS (CareerSponsorship.can_sign). The sizes
+## are calibration, not from the spec. Deals already signed and their renewals are not touched.
 ## Example: CareerSponsorMerit.met(state, CareerCatalog.sponsor("tatami"))
 
-const OFFER_EVERY_WEEKS: int = 12
 const TOP_FOLLOWERS: int = 10000
 ## By CareerCatalog "tier": 2 regional, 3 global.
 const MARKS: Dictionary = {
@@ -31,11 +30,6 @@ static func record_met(state: CareerState, tier: int) -> bool:
 		and podiums(state) >= int(marks["podiums"])
 		and (not marks["gold"] or CareerUfcInvite.has_qualifying_gold(state))
 	)
-
-
-static func offer_due(state: CareerState) -> bool:
-	## False until OFFER_EVERY_WEEKS after the last brand wrote.
-	return state.last_sponsor_offer < 0 or state.stamp() - state.last_sponsor_offer >= OFFER_EVERY_WEEKS
 
 
 static func wins(state: CareerState) -> int:

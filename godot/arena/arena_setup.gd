@@ -18,7 +18,7 @@ static func build_fighters(arena: GrapplingArena) -> void:
 	arena.fighter_b = _add_rig(arena, "FighterB")
 	_setup_red_fighter(arena)
 	arena.locomotion.setup(arena.fighter_a, arena.fighter_b)
-	var plan: GamePlan = GamePlan.for_archetype(arena.opponent_archetype, arena.attributes_b.traits)
+	var plan: GamePlan = GamePlan.for_archetype(arena.opponent_archetype, arena.attributes_b.traits, arena.attributes_b.style)
 	arena.opponent = OpponentDriver.new(
 		arena, OpponentBrain.new(arena.opponent_level, null, plan)
 	)
@@ -78,11 +78,20 @@ static func _setup_red_fighter(arena: GrapplingArena) -> void:
 	if arena.red_name.is_empty() or arena.caf_profile == null:
 		arena.fighter_b.setup(RED_COLOR, RED_CHARACTER, bout_appearance(arena, {}, true, arena.red_gym_id))
 		return
-	# A career rival has his own face, height and build (RivalBody).
-	var body: Dictionary = RivalBody.of(arena.red_name, arena.weight_kg_b)
+	dress_rival(arena, arena.fighter_b, arena.red_name, arena.weight_kg_b, arena.red_gym_id, arena.red_kits)
+
+
+static func dress_rival(arena: GrapplingArena, rig: FighterRig, name: String, weight_kg: float, gym_id: String, kits: Dictionary = {}) -> void:
+	## A career rival has his own face, height and build (RivalBody), the same in the
+	## bout and on the podium (operator 19/12/2026: "os atletas do pódio não refletem
+	## quem eu lutei": the podium dressed a face by the bracket's number).
+	var body: Dictionary = RivalBody.of(name, weight_kg)
 	var base: Dictionary = {"build": body["build"], "hair_style": body["hair_style"], "beard": body["beard"]}
-	arena.fighter_b.setup(RED_COLOR, str(body["character"]), bout_appearance(arena, base, true, arena.red_gym_id))
-	RivalBody.apply(arena.fighter_b, body)
+	# `kits`: a brand's kit of his own, unless it is the very one the player wears.
+	if not kits.is_empty() and (arena.caf_profile == null or kits.get("rashguard_kit") != arena.caf_profile.rashguard_kit):
+		base.merge(kits)
+	rig.setup(RED_COLOR, str(body["character"]), bout_appearance(arena, base, true, gym_id))
+	RivalBody.apply(rig, body)
 
 
 static func _apply_caf_profile(arena: GrapplingArena) -> void:

@@ -137,6 +137,33 @@ static func can_offer(state: CareerState, entry: Dictionary) -> bool:
 	return true
 
 
+static func can_sign(state: CareerState, entry: Dictionary) -> bool:
+	## The athlete picks his own brands in ENDORSEMENTS & DEALS (operator 19/12/2026:
+	## "deixar selecionável qual patrocínio podemos escolher, baseado nos critérios de aceite
+	## de cada marca, igual no NBA2K"): every mark of the brand met, the tone accepted and
+	## not signed yet. Another brand of the category may hold a deal: signing ends it.
+	if entry.is_empty() or state.sponsors.has(str(entry["id"])):
+		return false
+	return CareerImage.accepts(state, entry) and CareerSponsorMerit.met(state, entry)
+
+
+static func choose(state: CareerState, sponsor_id: String) -> bool:
+	## Signs the brand the athlete picked; false when it cannot be signed.
+	## Example: CareerSponsorship.choose(state, "kingz")
+	var entry: Dictionary = CareerCatalog.sponsor(sponsor_id)
+	if not can_sign(state, entry):
+		return false
+	var monthly: int = roundi(int(entry["monthly"]) * CareerImage.offer_factor(state, entry))
+	for ended: String in CareerSponsorship.sign(state, entry, monthly):
+		state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s ends with %s: %s signs a rival brand.") % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
+	state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s signs %s.") % [entry["name"], state.athlete_label()], SIGNING_FOLLOWERS)
+	state.followers = clampi(state.followers + SIGNING_FOLLOWERS, 0, 10000)
+	return true
+
+
+const SIGNING_FOLLOWERS: int = 40
+
+
 static func sign(state: CareerState, entry: Dictionary, monthly: int, start_level: int = 1) -> PackedStringArray:
 	## Signs `entry` at `start_level` (a renewal keeps the old level), ending the deal of
 	## the same category; returns the ended ids. The brand writes its first quest.

@@ -156,6 +156,7 @@ func _add_athlete(entrant: int, on_step: Vector3) -> FighterRig:
 	rig.anim_player.seek(rig.anim_player.current_animation_length * float(entrant) / 4.0, true)  # out of step
 	rig.advance_pose(0)
 	rig.position = on_step + Vector3.UP * (MatContact.new(rig).lift() + _stage.global_position.y)
+	rig.set_meta("entrant", entrant)
 	athletes.append(rig)
 	return rig
 
@@ -175,8 +176,8 @@ func _player_rig() -> FighterRig:
 func _medallist_rig(entrant: int) -> FighterRig:
 	var rig: FighterRig = FighterRig.new()
 	_stage.add_child(rig)
-	var appearance: Dictionary = ArenaSetup.bout_appearance(official_arena, {}, true, "")
-	rig.setup(ArenaSetup.RED_COLOR, "face_%02d" % (entrant % CafProfile.FACE_COUNT), appearance)
+	var rival: CareerTournament.Entrant = session.cup.entrants[entrant]
+	ArenaSetup.dress_rival(official_arena, rig, rival.name, rival.weight_kg, CareerRoster.gym_id(rival.gym), rival.kits)
 	return rig
 
 

@@ -89,6 +89,11 @@ static func apply_bout(
 		if method == "submission":
 			state.season_subs += 1
 			state.career_subs += 1
+	var beaten: CareerTournament.Entrant = cup.next_opponent()
+	if won and beaten != null and event.org in CareerCatalog.FLO_ORGS:
+		state.flo_points += FloRanking.win_points(beaten.overall)
+	summary.followers += CareerRelations.after_bout(state, beaten, won, method)
+	CareerMedia.add_invite(state, CareerRelations.taunt(state, beaten, won))
 	cup.record_player(won, method)
 	# Every bout adds persistent fatigue (CareerWeek.BOUT_FATIGUE),
 	# less with TOURNAMENT GRINDER.
@@ -160,6 +165,8 @@ static func _close_event(
 	state: CareerState, event: CareerCalendar.CareerEvent, cup: CareerTournament, summary: Summary
 ) -> void:
 	summary.placement = cup.placement()
+	CareerRoster.record_cup(state, event, cup)
+	CareerRelations.settle_feud(state, cup)
 	if event.ruleset == BoutRules.UFC_OPENS and summary.placement == 1:
 		summary.earnings["GOLD MEDAL PRIZE"] = UFC_OPEN_GOLD
 	state.fought_events.append(event.id)
@@ -188,12 +195,17 @@ static func _close_event(
 				"season": state.year,
 				"placement": summary.placement,
 				"stars": event.stars,
-				"event": event.name
+				"event": event.name,
+				"absolute": event.absolute
 			}
 		)
 		summary.ranking_points = IbjjfRanking.points(summary.placement, event.stars, 0)
+	if event.org in CareerCatalog.FLO_ORGS:
+		state.flo_points += FloRanking.medal_points(summary.placement, event.stars)
+	if event.org == "IBJJF" and event.stars > 0:
 		var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
-			state.athlete_label(), str(state.gym().get("name", "")), state.ibjjf_results, state.year, state.month, state.week
+			state.athlete_label(), str(state.gym().get("name", "")), state.ibjjf_results, state.year, state.month, state.week,
+			CareerRoster.division_for(cup.entrants[0].weight_kg) if cup.entrants[0].weight_kg > 0.0 else IbjjfRanking.DEFAULT_DIVISION, state
 		)
 		var position: int = IbjjfRanking.player_position(rows)
 		if position > 0 and position <= 10 and state.reach_milestone("ibjjf_top10"):

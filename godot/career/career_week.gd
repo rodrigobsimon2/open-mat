@@ -219,6 +219,8 @@ static func _next_date(state: CareerState, profile: CafProfile) -> MonthReport:
 	if state.month > 12:
 		state.month = 1
 		state.year += 1
+		FloRanking.new_year(state)
+		CareerCircuit.new_year(state, profile)
 		state.season_wins = 0
 		state.season_subs = 0
 		state.season_podiums = 0
@@ -292,7 +294,8 @@ static func expire_adcc_qualification(state: CareerState) -> void:
 static func _pay_season(state: CareerState, profile: CafProfile, report: MonthReport) -> void:
 	var athlete: String = profile.display_name() if profile != null else "YOU"
 	var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
-		athlete, str(state.gym()["name"]), state.ibjjf_results, state.year
+		athlete, str(state.gym()["name"]), state.ibjjf_results, state.year, 13, 1,
+		profile.division_name() if profile != null else IbjjfRanking.DEFAULT_DIVISION, state
 	)
 	report.ranking_position = IbjjfRanking.player_position(rows)
 	report.season_prize = IbjjfRanking.season_prize(report.ranking_position)

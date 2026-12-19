@@ -46,6 +46,8 @@ var blue_gym_id: String = ""
 var red_gym_id: String = ""
 ## Official invitation bouts may use their event-issued gear.
 var event_uniform: bool = false
+## The red fighter's own kits ({"rashguard_kit", "trunks_kit"}); {} = his academy's fabric.
+var red_kits: Dictionary = {}
 ## The mat this bout is called to (CareerTournament.mat_label); empty: the ruleset's own.
 var mat_label: String = ""
 @export var weight_class: String = "Light / 168.0 lbs / 76.0 kg"

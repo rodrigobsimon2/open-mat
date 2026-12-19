@@ -1,0 +1,8 @@
+[package]
+name = "roster_scrape"
+version = "0.1.0"
+edition = "2021"
+description = "Read the public no-gi rankings and write Open Mat's fictional roster"
+publish = false
+
+[dependencies]

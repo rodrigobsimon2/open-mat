@@ -132,7 +132,7 @@ func setup(
 		var brain_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		brain_rng.seed = seed_value * 31 + index
 		var archetype_id: String = a_archetype if index == 0 else b_archetype
-		brains.append(OpponentBrain.new(level, brain_rng, GamePlan.for_archetype(archetype_id, attrs[index].traits)))
+		brains.append(OpponentBrain.new(level, brain_rng, GamePlan.for_archetype(archetype_id, attrs[index].traits, attrs[index].style)))
 		var pool: StaminaPool = StaminaPool.new(attrs[index].stamina_capacity())
 		if index < ceilings.size():
 			pool.start_at_ceiling(ceilings[index])

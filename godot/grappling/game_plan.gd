@@ -75,7 +75,7 @@ var weights: Dictionary = {}
 var pace: float = 1.0
 
 
-static func for_archetype(id: String, traits: Dictionary = {}) -> GamePlan:
+static func for_archetype(id: String, traits: Dictionary = {}, style: Dictionary = {}) -> GamePlan:
 	## Unknown ids give the neutral plan (every tag 1.0), the old CPU.
 	var plan: GamePlan = GamePlan.new()
 	plan.archetype_id = id
@@ -85,7 +85,7 @@ static func for_archetype(id: String, traits: Dictionary = {}) -> GamePlan:
 		for tag: String in TRAIT_TAGS.get(trait_id, []):
 			var push: float = 1.0 + TRAIT_PUSH * FighterTraits.share(int(traits[trait_id]))
 			plan.weights[tag] = float(plan.weights.get(tag, 1.0)) * push
-	return plan
+	return FightStyle.plan(plan, style)
 
 
 static func summary(id: String) -> String:

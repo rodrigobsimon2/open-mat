@@ -116,6 +116,8 @@ var trunks_kit: String = ""
 ## Sneakers and sunglasses in the bag for the podium (CareerGear): kind -> id. Only the
 ## career STORE writes it, and nothing of it is worn in a bout.
 var podium_gear: Dictionary = {}
+## Points each physical rating lost to age, past the athlete's peak (CareerCircuit).
+var age_wear: Dictionary = {}
 var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
 ## The career wallet (CareerState.cash, set by CareerSession): ratings and traits are
 ## paid from it. Without a career there is nothing to spend.
@@ -265,10 +267,13 @@ func build_modifiers() -> Dictionary[String, int]:
 		return {}
 	var mass: int = roundi(clampf((weight_lbs - REFERENCE_WEIGHT_LBS) / 20.0, -3.0, 5.0))
 	var reach: int = roundi((height_cm - REFERENCE_HEIGHT_CM) / 8.0)
-	return {
+	var out: Dictionary[String, int] = {
 		"strength": mass, "cardio": -mass, "bottom_offense": reach,
 		"takedown_defense": -reach,
 	}
+	for key: String in age_wear:  # lowers the rating and its ceiling alike
+		out[key] = int(out.get(key, 0)) - int(age_wear[key])
+	return out
 
 
 func ratings(neutral_body: bool = false) -> Dictionary:
@@ -672,6 +677,7 @@ func to_dict() -> Dictionary:
 		"podium_gear": podium_gear,
 		"skill_points": legacy_points,  # kept until a career turns them into Mat Coins
 		"upgrades": upgrades,
+		"age_wear": age_wear,
 		"record": [wins, losses, draws],
 	}
 
@@ -734,6 +740,8 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	var gear: Variant = data.get("podium_gear", {})
 	profile.podium_gear = gear if gear is Dictionary else {}
 	profile.legacy_points = maxi(int(data.get("skill_points", 0)), 0)
+	var wear: Variant = data.get("age_wear", {})
+	profile.age_wear = wear if wear is Dictionary else {}
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:
 		profile.upgrades[key] = maxi(int(saved_upgrades[key]), 0)
