@@ -240,6 +240,11 @@ func _begin_walk(from_bout: bool) -> void:
 		here = Vector2(spot.x, spot.z)
 		facing = _places["chair_facing"]
 	_stroll = VenueStroll.create(self, rig, way, here, facing, here, "")
+	if start_at.is_finite():
+		# Off the podium he faces the hall, and behind him is the backdrop: the camera went
+		# into it (operator 19/12/2026: "em todo pódio [...] fica tudo preto"). It stays in
+		# front of him, as when he walks into a gym; RS turns it.
+		_stroll.camera_yaw = rig.global_rotation.y + PI
 	_stroll.arrived.connect(_arrived)
 	_stroll.skipped.connect(_cancelled)
 	if _has_view:

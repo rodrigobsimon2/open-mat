@@ -172,6 +172,16 @@ static func _hide_feet(walker: FighterRig, look: HumanAppearance, weights: Dicti
 	ankles.add_to_group(GROUP)
 	walker.skeleton.add_child(ankles)
 	ankles.skeleton = NodePath("..")
+	# Operator 19/12/2026: in sneakers he sank into the podium and the mat "na canela".
+	# MatContact stands the body on its lowest drawn skin, and that was the ankle.
+	var soles: MeshInstance3D = MeshInstance3D.new()
+	soles.mesh = HumanAssembler.mixed_mesh("body", [FEET_SLOT], weights, look.residual_file)
+	soles.skin = body.skin
+	soles.visible = false
+	soles.set_meta(MatContact.SOLE_META, true)
+	soles.add_to_group(GROUP)
+	walker.skeleton.add_child(soles)
+	soles.skeleton = NodePath("..")
 
 
 static func above(mesh: ArrayMesh, height: float) -> ArrayMesh:

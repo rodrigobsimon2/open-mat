@@ -50,6 +50,7 @@ const COVER_GAIN: int = 600
 static func weekly_invites(state: CareerState, wins: int = 0) -> void:
 	## New messages at the start of each week (deterministic by date).
 	prune_invites(state)
+	CareerRoster.live_week(state)
 	CareerUfcInvite.weekly_check(state)
 	_add(state, _routine_invite(state))
 	_add(state, CareerRelations.weekly(state))

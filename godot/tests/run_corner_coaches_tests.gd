@@ -68,6 +68,14 @@ func _test_venue(id: String) -> void:
 	for coach: CornerCoaches.Coach in node.coaches:
 		var wanted: String = CornerCoaches.CHEER_CLIP if coach.blue else CornerCoaches.SIT_CLIP
 		_expect(coach.rig.current_clip() == wanted, "%s %s coach reacts with %s" % [id, "blue" if coach.blue else "red", wanted])
+		if coach.blue:
+			# Operator 19/12/2026: the corners stood up through their chairs.
+			for _tick: int in range(60):
+				node._physics_process(0.016)
+			var pelvis: Vector3 = coach.rig.get_pelvis_world_position()
+			var seat: Vector3 = coach.stand
+			var chair: float = Vector2(pelvis.x - seat.x, pelvis.z - seat.z).length()
+			_expect(chair < 0.35 and pelvis.y - seat.y > 0.75, "%s the winner's coach stands on the floor a step in front of his chair (%.2f m from the spot, pelvis %.2f m up)" % [id, chair, pelvis.y - seat.y])
 	arena.queue_free()
 	await process_frame
 

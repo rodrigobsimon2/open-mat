@@ -1116,6 +1116,28 @@ POST-FIGHT → HUB`.
   nenhuma outra marca dela assina (`CareerSponsorship.can_sign`); a linha diz BLOQUEADA
   PELO SEU CONTRATO. O item **Patrocínio escolhido**, que diz que assinar encerra a marca
   da mesma categoria, descreve a regra anterior.
+- **Ajustes de 19/12/2026 depois da 0.9.0** (operador, jogando). Conferido só por teste.
+  - **Inscrições adiantadas sumiam, e cards do UFC BJJ sob contrato da FloGrappling**: a
+    cada carregamento `CareerUfcInvite.restore_booking` reservava de novo um convite antigo,
+    e `book` devolvia todas as inscrições de quem tinha qualquer contrato. Agora só o
+    contrato do UFC BJJ fecha as outras inscrições, e um contrato que fecha o UFC BJJ tira
+    o card em vez de reservá-lo.
+  - **Cartel do roster vivo** (`CareerRoster.live_week`): só mudava o cartel de quem
+    dividia a chave com o jogador. A cada semana, quem foi a um evento da IBJJF ou do ADCC
+    da semana anterior (20% do roster num Open, 80% num Grand Slam ou Trials, 95% num
+    Worlds) vence lutas pelo overall até perder uma. Só cartel: os pontos de ranking dos
+    rivais seguem vindo das bases. Calibração minha.
+  - **ADCC Trials com 16** (era 8: "cai direto nas quartas de final").
+  - **Coach do vencedor** levanta um passo à frente da cadeira, no chão
+    (`CornerCoaches.STAND_AHEAD_M`); levantava dentro dela. Que era isso o "corner
+    atravessando cadeiras" é inferência.
+  - **Placa da Push Press** também bloqueia na caminhada até o pódio
+    (`CareerPodiumCeremony._walk_to_podium`); só bloqueava na área solta depois dele.
+  - **De tênis, afundado até a canela** no pódio e no tatame: o `MatContact` assenta o
+    corpo na pele desenhada mais baixa, e com o pé escondido pelo tênis era o tornozelo.
+    Um pé invisível conta para o apoio (`MatContact.SOLE_META`).
+  - **Depois do pódio a câmera fica à frente do atleta**, no salão: atrás dele está o
+    painel, e ela entrava nele ("fica tudo preto"). RS gira.
 - **Sem camisa no ADCC** (operador, 19/12/2026: "em eventos do adcc deixa a escolha de
   lutar ou não com a rashguard, lá é permitido lutar sem camisa"). A inscrição de todo
   evento do ADCC tem a linha RASH GUARD (`CareerEntryModal`, `CareerState.adcc_shirtless`,

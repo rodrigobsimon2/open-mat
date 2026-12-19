@@ -19,6 +19,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_new_career()
 	_test_ufc_bjj_belts()
+	_test_entries_ahead_and_roster_life()
 	_test_condition()
 	_test_public_image()
 	_test_actions()
@@ -2319,3 +2320,44 @@ func _test_ufc_bjj_belts() -> void:
 	_expect(CareerUfcBjj.belt(state, division) == str(challenger["id"]) and state.ufc_run == 0 and not CareerUfcBjj.title_bout(state, kg), "losing hands the belt to who beat him and ends the run")
 	state.ufc_belts[division] = "gone"
 	_expect(CareerUfcBjj.belt(state, division) == str(CareerUfcBjj.pool(state, division)[0]["id"]), "a belt whose holder retired goes to the best of the division")
+
+
+func _test_entries_ahead_and_roster_life() -> void:
+	## Operator 19/12/2026: entries made ahead were lost, UFC BJJ cards kept coming under the
+	## FloGrappling contract, the roster's records never moved, the Trials began in the quarterfinals.
+	var state: CareerState = CareerState.new_career()
+	state.month = 2
+	state.week = 1
+	var card: CareerCalendar.CareerEvent = CareerUfcInvite.next_card(state)
+	var open_id: String = "ibjjfopen_%d_6" % state.year
+	state.active_contract = CareerMedia.FLO_OFFER.duplicate()
+	state.ufc_invites.append(card.id)
+	state.registrations = {open_id: 150, card.id: CareerSession.ENTERED}
+	var cash: int = state.cash
+	CareerUfcInvite.restore_booking(state)
+	_expect(state.registrations.has(open_id) and state.cash == cash, "loading under the FloGrappling contract keeps the entries made ahead")
+	_expect(not state.registrations.has(card.id) and CareerUfcInvite.booked_card(state) == null, "and books no UFC BJJ card")
+	CareerUfcInvite.weekly_check(state)
+	_expect(state.invites.all(func(invite: Dictionary) -> bool: return invite.get("kind") != CareerUfcInvite.KIND), "nor does the matchmaker write")
+	var guest: CareerState = CareerState.new_career()
+	guest.month = 2
+	guest.registrations = {open_id: 150}
+	CareerUfcInvite.book(guest, card)
+	_expect(guest.registrations.has(open_id) and guest.registrations.has(card.id), "a free agent's accepted card closes no other entry")
+	var before: int = 0
+	var after: int = 0
+	for athlete: Dictionary in CareerRoster.all(state):
+		before += CareerRoster.record_of(state, athlete).x + CareerRoster.record_of(state, athlete).y
+	for week: int in range(12):
+		state.week = 1 + week % 4
+		state.month = 2 + week / 4
+		CareerRoster.live_week(state)
+	for athlete: Dictionary in CareerRoster.all(state):
+		after += CareerRoster.record_of(state, athlete).x + CareerRoster.record_of(state, athlete).y
+	_expect(after > before + 100, "three months of events move the records of the roster (%d bouts)" % (after - before))
+	var trials: CareerCalendar.CareerEvent = null
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(CareerState.START_YEAR + 1, month):
+			if event.ruleset == BoutRules.ADCC_TRIALS:
+				trials = event
+	_expect(trials != null and CareerTournament.create(trials, 70, "Gym", "Me", 77.0, -1, state).entrants.size() == 16, "the ADCC Trials is a bracket of 16")

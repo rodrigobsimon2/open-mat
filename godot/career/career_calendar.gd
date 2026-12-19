@@ -271,7 +271,7 @@ static func _adcc(year: int, month: int) -> CareerEvent:
 	event.ruleset = BoutRules.ADCC_WORLDS if worlds else BoutRules.ADCC_TRIALS
 	event.stream = "flograppling"
 	event.fee = 0 if worlds else 100
-	event.bracket_size = 16 if worlds else 8
+	event.bracket_size = 16  # the Trials too (operator 19/12/2026: "cai direto nas quartas de final")
 	event.needs_qualification = worlds
 	event.rules_text = (
 		"10:00 + 5:00 OT · FINAL 20:00 + UP TO 2 × 10:00 OT"

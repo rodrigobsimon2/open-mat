@@ -22,12 +22,15 @@ const SHOUT_EVERY_SEC: Vector2 = Vector2(3.0, 9.0)
 const MIN_SPACING_M: float = 1.1
 const SEAT_THICKNESS_M: float = 0.09
 const PELVIS_ABOVE_SEAT_M: float = 0.1
+const STAND_AHEAD_M: float = 0.6
 
 
 class Coach:
 	var rig: FighterRig
 	var blue: bool = false
 	var next_shout: float = 0.0
+	## Where he stands when his fighter wins: on the floor, a step in front of the chair.
+	var stand: Vector3 = Vector3.ZERO
 
 
 var arena: GrapplingArena
@@ -85,6 +88,8 @@ func _seat_coach(seat: Node3D, index: int) -> Coach:
 	coach.rig.play_clip(SIT_CLIP, true, 0.0)
 	coach.rig.advance_pose(0.0)
 	_sit(coach.rig, seat, to_mat)
+	var ahead: Vector2 = to_mat.normalized() * STAND_AHEAD_M
+	coach.stand = Vector3(seat.global_position.x + ahead.x, seat.global_position.y - FoldingChairs.SEAT_Y, seat.global_position.z + ahead.y)
 	coach.next_shout = _rng.randf_range(SHOUT_EVERY_SEC.x, SHOUT_EVERY_SEC.y)
 	return coach
 
@@ -135,3 +140,5 @@ func _react() -> void:
 	for coach: Coach in coaches:
 		var won: bool = not draw and coach.blue != arena.winner_red
 		coach.rig.play_clip(CHEER_CLIP if won else SIT_CLIP, true, 0.6)
+		if won:  # on his feet in front of the chair, not through it (operator 19/12/2026)
+			coach.rig.global_position = coach.stand

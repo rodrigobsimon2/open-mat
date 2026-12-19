@@ -135,7 +135,7 @@ static func book(state: CareerState, card: CareerCalendar.CareerEvent) -> void:
 		var other: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
 		if other == null or other.invite_only:
 			continue
-		var closed: bool = not state.is_free_agent() or CareerSession._week_index(other) == card_week
+		var closed: bool = str(state.active_contract.get("org", "")) == "UFC BJJ" or CareerSession._week_index(other) == card_week
 		if closed and CareerSession._week_index(other) >= min_week:
 			state.cash += CareerSession.paid_fee(state, other)
 			state.registrations.erase(id)
@@ -148,6 +148,15 @@ static func book(state: CareerState, card: CareerCalendar.CareerEvent) -> void:
 
 static func restore_booking(state: CareerState) -> void:
 	## Recover the pending fight from career saves that only recorded permission to enter.
+	## A contract that closes UFC BJJ drops the card instead (operator 19/12/2026: under
+	## the FloGrappling contract the cards kept coming, and every load booked an old
+	## invitation again, which refunded all the entries made ahead: "não está salvando as
+	## inscrições que eu estou fazendo adiantado").
+	if "UFC BJJ" in CareerMedia.blocked_orgs(state):
+		for id: String in state.registrations.keys():
+			if id.begins_with(CARD_PREFIX) and not id in state.fought_events:
+				state.registrations.erase(id)
+		return
 	var card: CareerCalendar.CareerEvent = booked_card(state)
 	if card == null:
 		for id: String in state.ufc_invites:

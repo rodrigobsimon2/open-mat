@@ -83,7 +83,10 @@ func _test_podium_gear() -> void:
 	var warmup: Vector2 = WarmupArea.mats_rect(way).get_center()
 	rig.global_position = Vector3(gear.bag.x, 0.0, gear.bag.y)
 	_expect(gear.at_bag() and not gear.dressed() and way.contains(mat) and way.contains(warmup), "at the bag in fight gear, the mats open")
+	var barefoot: float = MatContact.new(rig).lift()
 	gear.change()
+	# Operator 19/12/2026: in sneakers he stood in the podium and the mat up to the shin.
+	_expect(absf(MatContact.new(rig).lift() - barefoot) < 0.005, "in sneakers he still stands on his soles (%.3f m from barefoot)" % (MatContact.new(rig).lift() - barefoot))
 	var held: Array[Node] = rig.skeleton.get_children().filter(func(node: Node) -> bool: return node is BoneAttachment3D and node.is_in_group(PodiumGear.GROUP))
 	_expect(gear.dressed() and held.size() == 3, "two shoes and the sunglasses on his bones (%d)" % held.size())
 	_expect(not way.contains(mat) and not way.contains(warmup), "dressed, no mat takes his step")

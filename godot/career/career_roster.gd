@@ -117,8 +117,49 @@ static func record_cup(state: CareerState, event: CareerCalendar.CareerEvent, cu
 		var bouts: Vector2i = tally.get(index, Vector2i.ZERO)
 		log["w"] = int(log["w"]) + bouts.x
 		log["l"] = int(log["l"]) + bouts.y
+		log["last"] = event.id  # live_week leaves this event's record to the bracket
 		var place: int = int(medals.get(index, 0))
 		if event.org in CareerCatalog.FLO_ORGS:
 			log["flo"] = int(log["flo"]) + bouts.x * win + FloRanking.medal_points(place, event.stars)
 		if event.org == "IBJJF" and event.stars > 0 and place > 0:
 			log["ibjjf"].append({"season": state.year, "placement": place, "stars": event.stars, "absolute": event.absolute})
+
+
+## Share of the roster that fights a small event of a week (the big ones:
+## CareerTournament.SLAM_SHOW and WORLDS_SHOW). Open Mat's calibration.
+const OPEN_SHOW: float = 0.2
+
+
+static func live_week(state: CareerState) -> void:
+	## The week that just ended in the records of the roster (operator 19/12/2026: "parece
+	## que o histórico/cartel do roster não está atualizando"): only who shared a bracket
+	## with the athlete ever fought. Every athlete who went to an IBJJF or ADCC event of
+	## that week wins bouts by his overall until he loses one; whoever was in the athlete's
+	## own bracket keeps the bracket's record. Records only: the ranking points of the
+	## rivals still come from their bases along the calendar.
+	## Example: CareerRoster.live_week(state); CareerRoster.record_of(state, athlete)
+	var before: int = state.stamp() - 1
+	if before < 0:
+		return
+	var year: int = CareerState.START_YEAR + before / 48
+	var month: int = (before / 4) % 12 + 1
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(year, month):
+		if event.week != before % 4 + 1 or not event.org in CareerCatalog.FLO_ORGS:
+			continue
+		var big: bool = event.grand_slam_or_adcc()
+		var share: float = OPEN_SHOW if not big else (CareerTournament.WORLDS_SHOW if event.stars >= 7 or event.ruleset == BoutRules.ADCC_WORLDS else CareerTournament.SLAM_SHOW)
+		for athlete: Dictionary in all(state):
+			var id: String = str(athlete["id"])
+			var log: Dictionary = state.roster_log.get(id, {})
+			var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+			rng.seed = hash("%s/life/%s" % [event.id, id])
+			if str(log.get("last", "")) == event.id or rng.randf() >= share:
+				continue
+			log = state.roster_log.get_or_add(id, {"w": 0, "l": 0, "flo": 0, "ibjjf": []})
+			var chance: float = 0.35 + 0.55 * clampf((float(athlete["overall"]) - 60.0) / 27.0, 0.0, 1.0)
+			var rounds: int = 4 if big else 3
+			var won: int = 0
+			while won < rounds and rng.randf() < chance:
+				won += 1
+			log["w"] = int(log["w"]) + won
+			log["l"] = int(log["l"]) + (0 if won == rounds else 1)

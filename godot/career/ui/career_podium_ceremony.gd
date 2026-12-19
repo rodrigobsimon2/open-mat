@@ -76,6 +76,7 @@ func _walk_to_podium() -> bool:
 	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
 	if way == null:
 		return false
+	way.blocked.append_array(PushPressReporter.footprints(way))  # installed in _ready: walked round, not through
 	var walker: FighterRig = official_arena.fighter_a
 	RagdollBodies.restore_all(official_arena.ragdolls)
 	walker.show()

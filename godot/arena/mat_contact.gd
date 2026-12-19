@@ -30,11 +30,16 @@ var _planes: PackedVector4Array = []
 var _used_bones: PackedInt32Array = []
 
 
+## A hidden mesh that still counts as skin on the floor (PodiumGear: the feet inside the
+## sneakers are not drawn, and without them the body settled on its shins).
+const SOLE_META: StringName = &"mat_contact_sole"
+
+
 func _init(rig: FighterRig) -> void:
 	skeleton = rig.skeleton
 	for node: Node in rig.find_children("*", "MeshInstance3D", true, false):
 		var mesh: MeshInstance3D = node as MeshInstance3D
-		if mesh.skin == null or mesh.mesh == null or not mesh.visible:
+		if mesh.skin == null or mesh.mesh == null or not (mesh.visible or mesh.has_meta(SOLE_META)):
 			continue
 		for surface: int in range(mesh.mesh.get_surface_count()):
 			_collect(mesh, surface)
