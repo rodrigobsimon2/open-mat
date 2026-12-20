@@ -241,6 +241,21 @@ com o endereço publicado do Face Scan em `account_server.cfg`. Antes de zipar
 o Windows, o script roda o `.pck` exportado em headless por 600 quadros e falha
 em qualquer erro. A rodada manual troca a release `latest`
 (`gh release download latest -R rodrigobsimon2/open-mat -p 'OpenMat-macos.zip'`).
+**Beta** (operador, 19/12/2026, depois de jogar uma temporada inteira: "podemos colocar
+1.0 e chamar de beta"). A versão é `1.0.0`: o export recusa `1.0.0-beta`. A palavra BETA
+só aparece no menu (`TitlePresentation.version_text`) e no título da versão na página.
+**Português com jargão** (operador, 19/12/2026: "não é SOLO é CHÃO, tem que pegar jargões
+do BJJ", nomes de build "mais curtos e catchy", "LEG LOCKER pode virar SAPATEIRO,
+CLINCHEIRO pode virar WRESTLER mesmo", "consolidar essas builds em uma só e chamar de
+WRESTLER"). O build `clinch` saiu: o `wrestler` agora derruba de longe e do clinch (forma
+e tendências no meio dos dois, traits naturais dos dois), os atletas do roster que eram
+clinch viraram wrestler (28 dos 135), e um save com `clinch` abre como wrestler. São
+cinco builds prontos, em português WRESTLER, JUDOCA, GUARDEIRO, PASSADOR e SAPATEIRO (o
+`leg_locker`). Onde o guia fala em seis archetypes ou seis builds, são cinco. Um build
+próprio com a força como maior teto, 92 ou mais, chama BIGORNA, e um com as cinco defesas
+4 pontos acima dos ataques chama BORRACHA (`CafBuild.describe`, limites meus). CHÃO, e
+não solo; DESVANTAGEM; ACADEMIA. Texto novo em `pt_BR.po` usa a palavra do tatame. Em
+inglês os nomes não mudaram.
 **Versão** (operador, 14/12/2026: "e a versão"): o `config/version` do
 `project.godot` (três números, `0.1.0`), e a build é o número da rodada do
 workflow (`OPEN_MAT_BUILD`). Os dois entram no `Info.plist`, nas propriedades do
@@ -689,6 +704,77 @@ POST-FIGHT → HUB`.
   Toda carreira começa com 21 anos (`CareerState.START_AGE`, um a mais por
   temporada, no cabeçalho); o editor não tem mais o slider de idade.
 - Lutador criado começa com overall 60.
+- **Build livre e tendências** (operador, 19/12/2026: "vamos montar nosso proprio
+  algoritmo de tendências para o estilo de jogo e tomada de decisões da CPU", "assim como
+  a 2K faz", "crie hints de builds para novatos e deixe equilibrado", "não se apegue ao
+  que existe hoje"; faixa escolhida por ele: 45% a 55% por build pronto, luta ruim direta
+  permitida; sem migração de save, ele começa carreira nova). Onde este item contradiz os
+  anteriores (tabela de archetypes, `FightStyle` multiplicando o `GamePlan`,
+  `FightStyle.tuned`), vale este. A forma das regras veio do REA do MyPLAYER do NBA 2K HQ
+  (`analysis/nba2k_hq/README.md`: teto pelo corpo, notas amarradas, preço que cresce perto
+  do teto, pontos fortes e fracos, build mais parecido); nenhum dado, nome ou asset da 2K
+  entrou, e os números são calibração minha. As tendências na 2K são só campos de 0 a 100:
+  a fórmula é nossa. A página do lockercodes que ele indicou recusa pedido direto (HTTP 403, 19/12/2026) e
+  não se contorna: nada dela foi lido.
+  - **`CafBuild`** (`godot/arena/caf_build.gd`): o jogador escolhe o teto de cada uma das
+    13 notas, de 65 (`FLOOR`) até o máximo do corpo (`body_max`: pesado alcança mais força
+    e menos cardio e explosão; alto e leve para o peso mais guarda e finalização, menos
+    defesa de queda), pagando de um orçamento de 325 pontos (`BUDGET`) com preço que sobe
+    a partir de 80, 85, 90 e 95 (`PRICE_STEPS`). Ataque e defesa da mesma área ficam a no
+    máximo 22 pontos (`LINK`). Ele começa em overall 60 com a forma dos tetos
+    (`start`), e sobe até eles com MC e treino como antes. Os seis archetypes viraram
+    builds prontos (`SHAPES`, ajustados ao corpo por `fitted`); mexer num teto torna o
+    build próprio, e o archetype passa a ser o pronto mais parecido (`closest`: tecido,
+    traits naturais, plano). Mudar o corpo traz os tetos para dentro dele (`settled`).
+  - **Tela** (mock do Hallmark em `tools/ui_mocks/caf_build.html`; linhas ESTILO, TETOS,
+    CORPO, CONTINUAR): ◀ ▶ no estilo dá um build pronto; nos tetos ◀ ▶ escolhe a coluna,
+    ✕ sobe, □ desce, L1 e R1 andam 5. A barra PONTOS DE BUILD mostra o orçamento, cada
+    coluna a nota inicial, o teto escolhido e o máximo do corpo (linha tracejada), e
+    LEITURA DO BUILD diz como ele luta, os três pontos fortes e fracos, a DESVANTAGEM
+    (`BAD_MATCHUP`, da matriz simulada) e os traits naturais. A placa mostra o POTENCIAL.
+    A linha "luta como <atleta do roster>" saiu (operador, 19/12/2026: "ninguém sabe
+    quem é", sem nomes reais ela não diz nada).
+  - **`Tendencies`** (`godot/grappling/tendencies.gd`): 19 números de 0 a 100 por atleta
+    (50 = neutro): um por etiqueta de `RouteTags` e quatro modos (ritmo, segurar, risco na
+    frente, administrar). Cada build pronto tem as suas (`TEMPLATES`, que reproduzem os
+    pesos antigos do `GamePlan`), e o que foi lido das lutas do atleta move cada uma em
+    até 25 pontos, vezes a confiança (`trust` = lutas / (lutas + 8), no lugar do corte
+    seco de 8 lutas). Peso na roleta da CPU = 20^((t − 50) / 50). `OpponentBrain` lê
+    também os modos (segurar posição, administrar a vantagem, caçar finalização na
+    frente). O scraper (`style.rs`) calcula as tendências luta a luta: os últimos dois
+    anos valem o dobro e evento grande 1,5; entram finalização e família, costas, como é
+    finalizado, vitória apertada e vitória sem pontos. Quedas, raspagens e passagens
+    continuam fora das fichas. Sem lutas lidas, 40 a 60 sorteados; estreante do circuito
+    também (`Tendencies.drawn`). O estilo não mexe mais nas notas: o rival é o build dele
+    no overall dele (`CafBuild.at_overall`). O FIGHT DAY diz as três maiores tendências.
+  - **Equilíbrio medido** com os cinco builds (BoutSim, 170 lb, 480 lutas por build, cada
+    um contra os outros quatro, ruído de ±2): no teto, sapateiro 56%, passador 52,
+    wrestler 49, judoca 49, guardeiro 49; no overall 70, wrestler 55, sapateiro 53, judoca
+    52, guardeiro 51, passador 46 (o sapateiro passa 1 ponto da faixa no teto). Passador e guardeiro são uma gangorra: com o passador
+    de ritmo 25 ele ficava em 40% no overall 70, e com ritmo 40 o guardeiro caía a 40%; o
+    ponto que serve aos dois é ritmo 37, queda 57 e puxada 17 (`TEMPLATES`). Na matriz a 75
+    (`sim_matchups.gd -- 20 75`): 34% de finalizações, 7,2 pontos por luta, margem 5
+    (antes desta mudança, com seis archetypes: 38%, 7,1 e 5). As desvantagens saem dela:
+    wrestler perde do guardeiro (35%), guardeiro e passador do sapateiro (33% e 35%),
+    sapateiro do wrestler (33%), judoca do passador (43%). Com seis builds eu tinha
+    proposto subir a tendência de finalizar, e o operador não quis ("tá ótimo assim").
+  - **Builds OP** (operador: "lembre-se de testar as combinações possíveis para não haver
+    nenhum espécie de glitch que faça uma build ficar OP").
+    `godot/tools/sim_build_space.sh [lutas] [builds sorteados] [planos] [processos]
+    [palavras…]` põe cada candidato no próprio teto contra os seis prontos no mesmo corpo:
+    prontos em cinco corpos, cada pronto com uma área ou um físico no piso, especialistas
+    de uma a três áreas e builds legais sorteados (`SIM_OVERALL=70` joga todos nesse
+    overall). Com piso 50 e orçamento 520 um build largava o clinch e ganhava 67%; com
+    piso 65 e orçamento 325 o melhor dessa varredura foi o leg locker de 125 lb e 185 cm,
+    65% com 80 lutas (±11), e largar uma área rende no máximo 60%. A varredura com os
+    builds sorteados não foi repetida depois do piso novo. Regressão com amostra fixa em
+    `run_build_tests.gd` (nenhum passa de 70% em 40 lutas).
+  - Save antigo: nada foi migrado nem bloqueado. Pelo código, uma carreira anterior
+    abre com o build pronto do archetype dela; isso não foi testado.
+  Regressão em `run_build_tests.gd`, `run_caf_tests.gd`, `run_traits_tests.gd` e
+  `run_career_tests.gd`. Conferido por teste, pelas simulações e por captura offscreen da
+  tela em inglês e português; ninguém montou um build nem lutou contra o roster jogando,
+  e que a CPU "pareça" o atleta só se vê jogando.
 - **Mat Coins** (operador, 16/12/2026: "unir sp com money também, igual a 2K faz",
   "MAT COINS (MC)"; com dinheiro e SP separados o atleta ficava rico, comprava os kits
   e o dinheiro perdia função). Uma carteira só, `CareerState.cash` (a chave do save não
@@ -2390,12 +2476,12 @@ serviço, faça o commit e o push dentro da pasta dele.
   inaceitável"). `tools/test_select` (Rust) recebe os arquivos que diferem
   de `origin/main` (`TEST_BASE` troca a base), com ou sem commit, e segue
   quem cita o nome do arquivo, o `class_name` ou o autoload, até dois saltos
-  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 47 suítes, os centrais
+  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 48 suítes, os centrais
   (`FighterRig`, `StaminaPool`) 27 a 39. O corte em dois saltos é escolha
   minha: seguido até o fim, o projeto inteiro se alcança. Asset que ninguém
   cita, arquivo removido, `project.godot` e o próprio runner rodam tudo;
   docs e ferramentas fora de `godot/` não rodam suíte nenhuma.
-  `./tools/test --all` roda as 47.
+  `./tools/test --all` roda as 48.
   As suítes do Godot rodam em paralelo, cada uma com a própria pasta de
   usuário, e o resumo mostra o tempo de cada uma (operador, 14/12/2026:
   "demoram muito"). O paralelismo é uma suíte a cada 2,5 GB de memória, no

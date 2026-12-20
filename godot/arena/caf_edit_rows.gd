@@ -47,7 +47,7 @@ static func rows(category: String) -> PackedStringArray:
 		"CAREER BUILD":
 			## Weight and height come from the BODY composition (LS), not from ◀ ▶.
 			## Traits are bought in the career (TRAINING -> TRAITS), not chosen here.
-			return ["style", "body", "continue"]
+			return ["style", "caps", "body", "continue"]
 		"PHYSICAL APPEARANCE":
 			# Face scan only with an account service set up (AccountConfig).
 			return ["face", "skin", "eyes", "face_scan"] if AccountConfig.configured() else ["face", "skin", "eyes"]
@@ -154,7 +154,7 @@ static func _garment_name(profile: CafProfile, catalog: CafKitCatalog, id: Strin
 
 static func steps(row: String) -> bool:
 	## True when ◀ ▶ change the row in place (the others open a sub-screen).
-	return not row in ["first_name", "last_name", "nickname", "save", "continue", "body", "face_scan"]
+	return not row in ["first_name", "last_name", "nickname", "save", "continue", "body", "caps", "face_scan"]
 
 
 static func position(profile: CafProfile, row: String) -> String:

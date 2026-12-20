@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mock da tela de build da nova carreira do Open Mat: tetos das 13 notas, orçamento, corpo e leitura do build.">
+<title>Open Mat, nova carreira: build do lutador</title>
+<style>
+/* Hallmark · shape: app screen · genre: playful · theme: custom (DESIGN.md, Mesa de arbitragem) · job: try · idea: "montar o atleta teto por teto e ver na hora o que o corpo e o orçamento deixam" · vibe: "mesa de arbitragem grafite, súmula creme, letra condensada"
+ * paper: oklch(20.7% 0.019 235) · accent: oklch(92.9% 0.036 89) · display: Barlow Condensed 700 · body: Inter · screen: 13 colunas de teto com o orçamento em cima, corpo, leitura do build e continuar embaixo · states: build pronto, build próprio, orçamento esgotado · signature: as 13 colunas, cada uma com a nota de partida, o teto escolhido e o máximo do corpo
+ * axes: dark/display-condensed/neutral · posture: restrained · redesign: full (operador, 19/12/2026: "se tiver que mudar alguma UI use o hallmark") · v2.0.0 */
+/* Hallmark · waive 26b · Continuar · tela de controle: o único estado além do foco é o apertado; nada aqui fica desabilitado, o teto que não sobe só não muda */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E, a leitura do build tem quatro linhas de texto curto numa tela que já tem 13 colunas */
+:root {
+  --paper: #0f191f; --paper-2: #16232a; --paper-3: #1f2f37; --rule: #31434b;
+  --ink: #eef2ef; --ink-2: #c2d2d3; --muted: #8ea3aa;
+  --accent: #f1e7cd; --accent-ink: #1a292e;
+  --success: #8bd170; --warning: #f0b45a;
+  --room: rgb(238 242 239 / 0.24); --empty: rgb(238 242 239 / 0.06);
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: Inter, system-ui, sans-serif;
+  --caption: 18px; --text: 22px; --lead: 26px; --title: 32px; --section: 40px; --screen: 56px;
+  --s1: 8px; --s2: 12px; --s3: 16px; --s4: 24px; --s5: 40px;
+}
+html, body { overflow-x: clip; margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: var(--text); }
+.stage { width: 1920px; height: 1080px; position: relative; margin: 0 auto; }
+.fighter { position: absolute; left: 56px; top: 120px; width: 508px; height: 700px; border: 1px solid var(--rule); background: var(--paper-2); display: grid; place-items: center; color: var(--muted); font-size: var(--caption); }
+.plate { position: absolute; left: 56px; top: 836px; display: flex; gap: var(--s3); align-items: center; padding: var(--s3); border: 1px solid var(--rule); background: var(--paper-2); }
+.overall { background: var(--accent); color: var(--accent-ink); padding: 0 var(--s3); text-align: center; }
+.overall small { display: block; font-size: 14px; }
+.overall b { font-family: var(--display); font-size: var(--screen); line-height: 1; font-variant-numeric: tabular-nums; }
+.plate h2 { font-family: var(--display); font-size: var(--section); margin: 0; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.plate p { margin: 0; color: var(--ink-2); }
+.work { position: absolute; left: 620px; top: 84px; width: 1240px; }
+.head { display: grid; grid-template-columns: 280px minmax(0, 1fr) 280px; align-items: center; gap: var(--s4); }
+.head h1 { font-family: var(--display); font-size: var(--screen); margin: 0; text-align: center; line-height: 1; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.head p { margin: var(--s1) 0 0; text-align: center; color: var(--muted); font-size: var(--caption); }
+.ready { border: 1px solid var(--rule); background: var(--paper-2); padding: var(--s2) var(--s3); text-align: center; font-size: var(--caption); }
+.ready[aria-current] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.budget { margin-top: var(--s4); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s3); align-items: center; font-size: var(--caption); color: var(--ink-2); }
+.budget .bar { height: 8px; background: var(--empty); }
+.budget .bar i { display: block; height: 100%; width: 92%; background: var(--ink-2); }
+.budget b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.columns { margin-top: var(--s3); background: var(--paper-2); border: 1px solid var(--rule); padding: var(--s3); display: flex; gap: 24px; height: 372px; }
+.group { display: flex; flex-direction: column; flex: var(--n) 1 0; }
+.group .cols { display: flex; flex: 1; }
+.group > span { border-top: 1px solid var(--rule); margin-top: var(--s1); padding-top: var(--s1); text-align: center; color: var(--muted); font-size: 17px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 4px 0; border: 3px solid transparent; }
+.col:focus-visible, .col[aria-selected="true"] { border-color: var(--accent); outline: none; }
+.col .now { font-family: var(--display); font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1; }
+.col .cap { color: var(--muted); font-size: var(--caption); font-variant-numeric: tabular-nums; }
+.col .bar { position: relative; width: 46px; flex: 1; margin: var(--s1) 0; background: var(--empty); }
+.col .bar .max { position: absolute; left: 0; right: 0; bottom: 0; height: var(--max); background: var(--empty); }
+.col .bar .to { position: absolute; left: 0; right: 0; bottom: 0; height: var(--to); background: var(--room); border-top: 2px solid var(--ink); }
+.col .bar .at { position: absolute; left: 0; right: 0; bottom: 0; height: var(--at); background: var(--ink-2); }
+.col .bar .body { position: absolute; left: -6px; right: -6px; bottom: var(--max); border-top: 1px dashed var(--muted); }
+.col label { font-size: 15px; }
+.col[aria-selected="true"] label { color: var(--accent); }
+.cards { margin-top: var(--s3); display: grid; grid-template-columns: 420px minmax(0, 1fr) 200px; gap: var(--s3); height: 268px; }
+.card { color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule); padding: var(--s3); min-width: 0; }
+.card h2 { margin: 0 0 var(--s1); font: 500 var(--text) var(--body); color: var(--muted); }
+.card[aria-current] { border: 4px solid var(--accent); }
+.pad { width: 200px; height: 150px; background: var(--paper-3); border: 1px solid var(--rule); position: relative; float: left; margin-right: var(--s3); }
+.pad i { position: absolute; left: 31%; bottom: 24%; width: 12px; height: 12px; background: var(--ink); }
+.readout b { display: block; font-family: var(--display); font-size: var(--title); }
+.readout span { color: var(--ink-2); font-size: var(--caption); }
+.read { margin: 0; display: grid; grid-template-columns: 150px minmax(0, 1fr); row-gap: 8px; font-size: var(--caption); }
+.read dt { color: var(--muted); }
+.read dd { margin: 0; }
+.plan { margin: 0 0 var(--s2); font-size: 16px; line-height: 1.35; }
+.go { display: grid; place-items: center; text-align: center; background: var(--accent); color: var(--accent-ink); border: 0; font: 700 var(--lead) var(--body); cursor: pointer; }
+.go:focus-visible { outline: 4px solid var(--ink); }
+.go:active { background: var(--ink); }
+.go span { white-space: nowrap; }
+.go small { display: block; font-weight: 500; font-size: 16px; }
+.prompts { position: absolute; left: 620px; bottom: 40px; display: flex; gap: var(--s4); color: var(--ink-2); font-size: var(--caption); }
+.prompts kbd { font: inherit; border: 1px solid var(--ink-2); padding: 0 8px; margin-right: 8px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none; animation: none; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="fighter">Lutador em 3D</div>
+  <div class="plate">
+    <div class="overall"><small>Overall</small><b>60</b></div>
+    <div><h2>Open Mat</h2><p>Médio, 181,6 lb, potencial 84</p></div>
+  </div>
+  <section class="work">
+    <div class="head">
+      <div class="ready">◀ Leg locker</div>
+      <div><h1>Wrestling e pressão</h1><p>Build próprio, mais perto de Wrestler</p></div>
+      <div class="ready">Clinch ▶</div>
+    </div>
+    <div class="budget"><span>Pontos de build</span><div class="bar"><i></i></div><b>26,0 de 325</b></div>
+    <div class="columns" role="listbox" aria-label="Tetos das notas">
+      <div class="group" style="--n:3"><div class="cols">
+        <div class="col" role="option" tabindex="0"><span class="now">59</span><span class="cap">82 de 88</span><div class="bar" style="--at:38%;--to:74%;--max:83%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Força</label></div>
+        <div class="col" role="option" tabindex="0"><span class="now">61</span><span class="cap">86 de 93</span><div class="bar" style="--at:41%;--to:80%;--max:90%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Cardio</label></div>
+        <div class="col" role="option" tabindex="0"><span class="now">58</span><span class="cap">80 de 95</span><div class="bar" style="--at:37%;--to:71%;--max:93%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Explosão</label></div>
+      </div><span>Físico</span></div>
+      <div class="group" style="--n:2"><div class="cols">
+        <div class="col" role="option" tabindex="0"><span class="now">58</span><span class="cap">80 de 97</span><div class="bar" style="--at:37%;--to:71%;--max:96%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Ataque</label></div>
+        <div class="col" role="option" tabindex="0"><span class="now">57</span><span class="cap">78 de 98</span><div class="bar" style="--at:35%;--to:68%;--max:98%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Defesa</label></div>
+      </div><span>Clinch</span></div>
+      <div class="group" style="--n:2"><div class="cols">
+        <div class="col" role="option" tabindex="0" aria-selected="true"><span class="now">66</span><span class="cap">98 de 98</span><div class="bar" style="--at:50%;--to:98%;--max:98%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Ataque</label></div>
+        <div class="col" role="option" tabindex="0"><span class="now">60</span><span class="cap">84 de 97</span><div class="bar" style="--at:40%;--to:77%;--max:96%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Defesa</label></div>
+      </div><span>Quedas</span></div>
+      <div class="group" style="--n:2"><div class="cols">
+        <div class="col" role="option" tabindex="0"><span class="now">64</span><span class="cap">92 de 97</span><div class="bar" style="--at:47%;--to:89%;--max:96%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Ataque</label></div>
+        <div class="col" role="option" tabindex="0"><span class="now">64</span><span class="cap">92 de 98</span><div class="bar" style="--at:47%;--to:89%;--max:98%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Defesa</label></div>
+      </div><span>Por cima</span></div>
+      <div class="group" style="--n:2"><div class="cols">
+        <div class="col" role="option" tabindex="0"><span class="now">57</span><span class="cap">79 de 98</span><div class="bar" style="--at:35%;--to:70%;--max:98%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Ataque</label></div>
+        <div class="col" role="option" tabindex="0"><span class="now">59</span><span class="cap">82 de 98</span><div class="bar" style="--at:38%;--to:74%;--max:98%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Defesa</label></div>
+      </div><span>Por baixo</span></div>
+      <div class="group" style="--n:2"><div class="cols">
+        <div class="col" role="option" tabindex="0"><span class="now">57</span><span class="cap">79 de 98</span><div class="bar" style="--at:35%;--to:70%;--max:98%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Ataque</label></div>
+        <div class="col" role="option" tabindex="0"><span class="now">60</span><span class="cap">84 de 98</span><div class="bar" style="--at:40%;--to:77%;--max:98%"><div class="max"></div><div class="to"></div><div class="at"></div><div class="body"></div></div><label>Defesa</label></div>
+      </div><span>Finalização</span></div>
+    </div>
+    <div class="cards">
+      <div class="card"><h2>Corpo</h2><div class="pad"><i></i></div><div class="readout"><b>170 lb</b><span>Médio</span><b>180 cm</b></div></div>
+      <div class="card">
+        <h2>Leitura do build</h2>
+        <p class="plan">Derruba, passa e fica por cima; levanta para derrubar de novo.</p>
+        <dl class="read">
+          <dt>Pontos fortes</dt><dd>Queda, pressão por cima, defesa por cima</dd>
+          <dt>Pontos fracos</dt><dd>Defesa no clinch, guarda, finalização</dd>
+          <dt>Luta ruim</dt><dd>Passador de pressão</dd>
+          <dt>Luta como</dt><dd>Um atleta do ranking da categoria</dd>
+        </dl>
+      </div>
+      <button class="go" type="button"><span>Continuar<small>Academia de origem</small></span></button>
+    </div>
+  </section>
+  <div class="prompts"><span><kbd>Esq. dir.</kbd>Nota</span><span><kbd>X</kbd>Sobe o teto</span><span><kbd>Quadrado</kbd>Desce o teto</span><span><kbd>Cima baixo</kbd>Seção</span><span><kbd>Círculo</kbd>Voltar</span></div>
+</main>
+</body>
+</html>

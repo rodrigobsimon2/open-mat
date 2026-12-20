@@ -392,7 +392,9 @@ static func version_text() -> String:
 	## download page show, and the build that tools/export_game.sh stamps as
 	## open_mat/build (the workflow's run number; absent in the editor).
 	## Example: "VERSION 0.1.0, BUILD 12"; "VERSION 0.1.0" without a build.
-	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
+	## The number stays three figures for the export; BETA is only said here and on the
+	## page (operator 19/12/2026: "podemos colocar 1.0 e chamar de beta").
+	var version: String = str(ProjectSettings.get_setting("application/config/version", "")) + " BETA"
 	var build: int = int(ProjectSettings.get_setting(BUILD_SETTING, 0))
 	if build <= 0:
 		return LocalText.label("Version %s") % version

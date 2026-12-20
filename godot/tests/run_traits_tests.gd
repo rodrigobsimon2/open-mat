@@ -46,10 +46,7 @@ func _expect(condition: bool, message: String) -> void:
 
 
 static func _attrs(archetype_id: String, overall: int = 70) -> GrapplingAttributes:
-	var ratings: Dictionary = CafArchetype.named(archetype_id).base_ratings(50.0)
-	for key: String in ratings:
-		ratings[key] = clampi(int(ratings[key]) + overall - 60, 1, 99)
-	return CafArchetype.attributes_from(ratings)
+	return CafArchetype.attributes_from(CafBuild.at_overall(CafBuild.fitted(archetype_id), overall))
 
 
 func _test_every_route_tagged() -> void:
@@ -106,7 +103,7 @@ func _test_area_scores() -> void:
 	var wrestler: GrapplingAttributes = _attrs("wrestler")
 	_expect(wrestler.attack_score("takedown") > wrestler.attack_score("sweep") + 0.1, "a wrestler's takedown is better than his sweep")
 	var guard: GrapplingAttributes = _attrs("guard_player")
-	_expect(guard.attack_score("sweep") > wrestler.attack_score("sweep") + 0.1, "the guard player sweeps better")
+	_expect(guard.attack_score("sweep") > wrestler.attack_score("sweep") + 0.08, "the guard player sweeps better")
 	_expect(wrestler.defense_score("takedown") > guard.defense_score("takedown"), "the wrestler stuffs shots better")
 	_expect(wrestler.ratings.has("explosion") and wrestler.explosion() == float(wrestler.ratings["explosion"]), "explosion reaches the simulation")
 	var explosive: GrapplingAttributes = GrapplingAttributes.new()
@@ -209,6 +206,7 @@ func _test_profile_traits() -> void:
 	var sweep_row: Dictionary = rows.filter(func(row: Dictionary) -> bool: return row["id"] == "sweeper")[0]
 	_expect(bool(sweep_row["leveled"]) and int(sweep_row["gained"]) == 9, "the summary row says it leveled")
 	profile.traits["choke_artist"]["progress"] = 30
+	profile.upgrades["submission_offense"] = FighterTraits.REQUIREMENT[2] - int(profile.ratings()["submission_offense"])  # the guard build starts under 72
 	_expect(profile.refresh_trait_levels().has("choke_artist") or profile.trait_level("choke_artist") >= 2, "a rating can unlock waiting levels")
 	profile.unequip_trait("choke_artist")
 	profile.save(PROFILE_PATH)

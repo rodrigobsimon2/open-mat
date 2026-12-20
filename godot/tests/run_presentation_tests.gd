@@ -226,11 +226,11 @@ func _test_title_presentation() -> void:
 	var version: Label = title.main_menu_layer.get_node("VersionLabel") as Label
 	var number: String = str(ProjectSettings.get_setting("application/config/version"))
 	_expect(
-		RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$").search(number) != null and version.text == "VERSION " + number,
+		RegEx.create_from_string("^\\d+\\.\\d+\\.\\d+$").search(number) != null and version.text == "VERSION " + number + " BETA",
 		"main menu shows the project version (%s)" % version.text
 	)
 	ProjectSettings.set_setting(TitlePresentation.BUILD_SETTING, 12)
-	_expect(TitlePresentation.version_text() == "VERSION %s, BUILD 12" % number, "an exported build shows its build number")
+	_expect(TitlePresentation.version_text() == "VERSION %s BETA, BUILD 12" % number, "an exported build shows its build number")
 	ProjectSettings.set_setting(TitlePresentation.BUILD_SETTING, null)
 	title.choose(TitlePresentation.MENU_OPTIONS)
 	var options: OptionsPanel = title.options_panel

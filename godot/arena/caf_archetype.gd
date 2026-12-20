@@ -24,41 +24,26 @@ const PHYSICAL_LABELS: Dictionary = {
 }
 ## The original rating tiers (0x82a12fe8): 75, 80, 85 and 90+ get their own badge.
 const RATING_TIERS: PackedInt32Array = [75, 80, 85, 90]
-## Physique X 0..100 trades cardio/explosion for strength, zero-sum (±5 strength).
-const PHYSIQUE_STRENGTH: float = 0.10
-const PHYSIQUE_CARDIO: float = -0.05
-const PHYSIQUE_EXPLOSION: float = -0.05
-## A new fighter's overall (mean of the 13 ratings) is 60 (operator, 28/11/2026);
-## skill points earned per bout raise it. The design table below only sets the
-## archetype's shape: it is shifted so its ratings average STARTING_OVERALL.
+## A new fighter's overall (mean of the 13 ratings) is 60 (operator, 28/11/2026).
 const STARTING_OVERALL: float = 60.0
 const RATING_MAX: int = 99
-## Ratings are an Open Mat design table (offense/defense per area, similar totals);
-## the original lets the player spend points, the style template only sets moves.
+## Each archetype is a ready build: its ratings and ceilings are CafBuild's (19/12/2026);
+## the style template only sets the moves.
 const ARCHETYPES: Array[Dictionary] = [
 	{
 		"id": "wrestler",
 		"name": "WRESTLER",
+		# One build for the shot and the clinch (operator 19/12/2026: "clincheiro e wrestler
+		# de repente são a mesma coisa", "consolidar essas builds em uma só e chamar de
+		# WRESTLER"). A saved "clinch" opens as this one (named() falls back to it).
 		"style": "FREESTYLE WRESTLING",
-		"signature": "(?i)takedown|buster|slam|suplex",
-		"skills": {"clinch": [64, 62], "takedown": [86, 68], "top": [76, 76], "bottom": [58, 66], "submission": [58, 68]},
-		"physical": {"strength": 66, "cardio": 70, "explosion": 64},
-	},
-	{
-		"id": "clinch",
-		"name": "CLINCH FIGHTER",
-		"style": "GRECO-ROMAN WRESTLING",
-		"signature": "(?i)throw|suplex|trip|seoi|slam|buster|pummel",
-		"skills": {"clinch": [86, 66], "takedown": [74, 64], "top": [76, 80], "bottom": [58, 66], "submission": [62, 72]},
-		"physical": {"strength": 76, "cardio": 66, "explosion": 58},
+		"signature": "(?i)takedown|buster|slam|suplex|throw|trip|pummel",
 	},
 	{
 		"id": "judoka",
 		"name": "JUDOKA",
 		"style": "JUDO",
 		"signature": "(?i)judo|throw|gari|barai|seoi",
-		"skills": {"clinch": [76, 66], "takedown": [84, 68], "top": [74, 82], "bottom": [60, 68], "submission": [78, 74]},
-		"physical": {"strength": 64, "cardio": 64, "explosion": 66},
 	},
 	{
 		"id": "guard_player",
@@ -66,28 +51,21 @@ const ARCHETYPES: Array[Dictionary] = [
 		"style": "BRAZILIAN JIU-JITSU",
 		"shift": {"bottom": 1, "top": -1},
 		"signature": "(?i)bottom|triangle|gogoplata|sweep",
-		"skills": {"clinch": [64, 66], "takedown": [58, 66], "top": [64, 62], "bottom": [85, 74], "submission": [80, 70]},
-		"physical": {"strength": 58, "cardio": 66, "explosion": 62},
 	},
 	{
 		"id": "pressure_passer",
 		"name": "PRESSURE PASSER",
 		"style": "BRAZILIAN JIU-JITSU",
 		"shift": {"top": 1, "bottom": -1},
-		"skills": {"clinch": [64, 66], "takedown": [62, 66], "top": [85, 76], "bottom": [60, 66], "submission": [70, 68]},
-		"physical": {"strength": 70, "cardio": 62, "explosion": 58},
 	},
 	{
 		"id": "leg_locker",
 		"name": "LEG LOCKER",
 		"style": "SAMBO",
 		"signature": "(?i)heel|ankle|knee|toe",
-		"skills": {"clinch": [62, 64], "takedown": [66, 70], "top": [64, 64], "bottom": [70, 66], "submission": [84, 68]},
-		"physical": {"strength": 60, "cardio": 62, "explosion": 72},
 	},
 ]
 
-static var _caps_by_style: Dictionary = {}
 static var _data: Dictionary = {}
 
 var definition: Dictionary
@@ -147,25 +125,11 @@ func technique_levels() -> Dictionary:
 	return levels
 
 
-func _shift() -> float:
-	## Design-table mean minus the starting overall (13 ratings at physique 50).
-	var table: Dictionary = definition["skills"]
-	var total: float = 0.0
-	for area: String in SKILL_AREAS:
-		total += float(table[area][0]) + float(table[area][1])
-	for key: String in PHYSICAL:
-		total += float(definition["physical"][key])
-	return total / (SKILL_AREAS.size() * 2 + PHYSICAL.size()) - STARTING_OVERALL
-
-
 func skills() -> Dictionary:
-	## "<area>_offense"/"<area>_defense" -> starting rating (shape kept, mean 60).
-	var out: Dictionary = {}
-	var table: Dictionary = definition["skills"]
-	var shift: float = _shift()
-	for area: String in SKILL_AREAS:
-		out[area + "_offense"] = roundi(float(table[area][0]) - shift)
-		out[area + "_defense"] = roundi(float(table[area][1]) - shift)
+	## "<area>_offense"/"<area>_defense" -> starting rating (the build's shape, mean 60).
+	var out: Dictionary = CafBuild.start(rating_caps())
+	for key: String in PHYSICAL:
+		out.erase(key)
 	return out
 
 
@@ -177,16 +141,8 @@ func base_ratings(physique_x: float) -> Dictionary:
 
 
 func rating_caps() -> Dictionary:
-	## Preserve the template's spread at its peak. Wrestler takedown offense reaches 99.
-	var id: String = definition["id"]
-	if not _caps_by_style.has(id):
-		var caps: Dictionary = base_ratings(50.0)
-		var peak: int = int(caps.values().max())
-		for key: String in caps:
-			caps[key] = RATING_MAX - peak + int(caps[key])
-		caps.make_read_only()
-		_caps_by_style[id] = caps
-	return _caps_by_style[id]
+	## The ready build's ceilings on the reference body. Wrestler takedown offense is the peak.
+	return CafBuild.fitted(definition["id"])
 
 
 func total_rating(physique_x: float = 50.0) -> int:
@@ -198,15 +154,10 @@ func total_rating(physique_x: float = 50.0) -> int:
 	return total
 
 
-func physical(physique_x: float) -> Dictionary:
-	var base: Dictionary = definition["physical"]
-	var mass: float = physique_x - 50.0
-	var shift: float = _shift()
-	return {
-		"strength": clampi(roundi(base["strength"] - shift + mass * PHYSIQUE_STRENGTH), 0, 100),
-		"cardio": clampi(roundi(base["cardio"] - shift + mass * PHYSIQUE_CARDIO), 0, 100),
-		"explosion": clampi(roundi(base["explosion"] - shift + mass * PHYSIQUE_EXPLOSION), 0, 100),
-	}
+func physical(_physique_x: float = 50.0) -> Dictionary:
+	## The body no longer moves the starting ratings: it bounds the build (CafBuild.body_max).
+	var from: Dictionary = CafBuild.start(rating_caps())
+	return {"strength": from["strength"], "cardio": from["cardio"], "explosion": from["explosion"]}
 
 
 func signature_levels(count: int = 6) -> Array:

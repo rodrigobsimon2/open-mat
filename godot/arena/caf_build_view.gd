@@ -4,10 +4,14 @@ extends Control
 ## reference (30/11/2026: "assim ó, adapte ... trazendo pro nosso estilo de game
 ## e hud"): the style name large with the previous / next styles beside it, the
 ## 13 ratings as segmented columns (CafRatingColumns), then BODY (composition
-## pad, CafBodyPad), GAME PLAN (how the style fights and the traits natural to
-## it, bought cheaper in the career: FighterTraits; operator 01/12/2026 took the
-## trait choice out of the build) and CONTINUE. The
-## fighter stands on the left with his name, division and OVERALL.
+## pad, CafBodyPad), BUILD READ and CONTINUE. The fighter stands on the left with his
+## name, division and OVERALL.
+## Free build (operator 19/12/2026, CafBuild; mock by Hallmark in
+## tools/ui_mocks/caf_build.html): the style row deals a ready build, and in the columns
+## each cap goes up and down inside what the body allows, paid from the budget bar above
+## them. BUILD READ is the hint for someone new: how the build fights, its three best and
+## three worst ratings, the ready build that gives it trouble, a roster athlete who
+## fights like it and the traits natural to it.
 ## Hallmark redesign (07/12/2026): desk panels with a hairline, the cream
 ## plate on the focused section, labels in sentence case (LocalText.label).
 ## No record and no skill points here: a new career starts from the build.
@@ -20,7 +24,8 @@ const TRAIT_ICON_PX: float = 64.0
 ## The three cards at the bottom: the game plan with trait names of three lines.
 const CARD_TOP: float = 742.0
 const CARD_HEIGHT: float = 246.0
-const SECTIONS: PackedStringArray = ["style", "body", "continue"]
+const SECTIONS: PackedStringArray = ["style", "caps", "body", "continue"]
+const BUDGET_TOP: float = 250.0
 
 var style_name: Label
 var prev_style: Label
@@ -33,7 +38,11 @@ var weight_label: Label
 var division_label: Label
 var height_label: Label
 var plan_text: Label
-var natural_row: HBoxContainer
+var build_note: Label
+var budget_label: Label
+var budget_fill: ColorRect
+## BUILD READ rows: "strong", "weak", "matchup", "traits" -> value label.
+var read: Dictionary = {}
 var fighter_name: Label
 var fighter_division: Label
 var overall_label: Label
@@ -90,17 +99,17 @@ func _section(row: String, rect: Rect2, title: String) -> VBoxContainer:
 
 
 func _build_title() -> void:
-	var caption: Label = _label("CHOOSE YOUR STYLE", UiTokens.BODY, UiTokens.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
-	caption.position = Vector2(LEFT, 92.0)
-	caption.size = Vector2(WIDTH, 30.0)
-	add_child(caption)
-	style_name = _label("", UiTokens.HERO, UiTokens.INK, HORIZONTAL_ALIGNMENT_CENTER)
-	style_name.position = Vector2(LEFT + 300.0, 116.0)
-	style_name.size = Vector2(WIDTH - 600.0, 100.0)
+	style_name = _label("", UiTokens.DISPLAY, UiTokens.INK, HORIZONTAL_ALIGNMENT_CENTER)
+	style_name.position = Vector2(LEFT + 300.0, 100.0)
+	style_name.size = Vector2(WIDTH - 600.0, 70.0)
 	add_child(style_name)
-	prev_box = _style_box(Vector2(LEFT, 142.0))
+	build_note = _label("", UiTokens.CAPTION, UiTokens.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+	build_note.position = Vector2(LEFT + 300.0, 176.0)
+	build_note.size = Vector2(WIDTH - 600.0, 30.0)
+	add_child(build_note)
+	prev_box = _style_box(Vector2(LEFT, 120.0))
 	prev_style = prev_box.get_child(0) as Label
-	next_box = _style_box(Vector2(LEFT + WIDTH - 280.0, 142.0))
+	next_box = _style_box(Vector2(LEFT + WIDTH - 280.0, 120.0))
 	next_style = next_box.get_child(0) as Label
 
 
@@ -118,30 +127,29 @@ func _style_box(at: Vector2) -> PanelContainer:
 
 
 func _build_legend() -> void:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 26)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.position = Vector2(LEFT, 244.0)
-	row.size = Vector2(WIDTH, 30.0)
-	add_child(row)
-	for entry: Array in [
-		[CafRatingColumns.LEVEL, "STARTING LEVEL"], [CafRatingColumns.GAIN, "BODY GAIN"],
-		[CafRatingColumns.LOSS, "BODY LOSS"], [CafRatingColumns.ROOM, "ROOM TO CAP"],
-		[UiTokens.INK, "CAP"],
-	]:
-		var item: HBoxContainer = HBoxContainer.new()
-		item.add_theme_constant_override("separation", 8)
-		var swatch: ColorRect = ColorRect.new()
-		swatch.color = entry[0]
-		swatch.custom_minimum_size = Vector2(26.0, 4.0 if entry[1] == "CAP" else 12.0)
-		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		item.add_child(swatch)
-		item.add_child(_label(entry[1], UiTokens.CAPTION, UiTokens.INK_2))
-		row.add_child(item)
+	## The budget the caps are paid from: what is spent, as a bar, and what is left.
+	var caption: Label = _label("BUILD POINTS", UiTokens.CAPTION, UiTokens.INK_2)
+	caption.position = Vector2(LEFT, BUDGET_TOP)
+	add_child(caption)
+	var track: ColorRect = ColorRect.new()
+	track.color = CafRatingColumns.EMPTY
+	track.position = Vector2(LEFT + 200.0, BUDGET_TOP + 10.0)
+	track.size = Vector2(WIDTH - 420.0, 8.0)
+	add_child(track)
+	budget_fill = ColorRect.new()
+	budget_fill.color = UiTokens.INK_2
+	budget_fill.size = Vector2(0.0, 8.0)
+	track.add_child(budget_fill)
+	budget_label = UiTokens.text("", UiTokens.CAPTION, UiTokens.INK, 600)
+	budget_label.add_theme_font_override("font", UiTokens.figure_font(600))
+	budget_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	budget_label.position = Vector2(LEFT + WIDTH - 210.0, BUDGET_TOP)
+	budget_label.size = Vector2(210.0, 28.0)
+	add_child(budget_label)
 
 
 func _build_body() -> void:
-	var stack: VBoxContainer = _section("body", Rect2(LEFT, CARD_TOP, 460.0, CARD_HEIGHT), "BODY")
+	var stack: VBoxContainer = _section("body", Rect2(LEFT, CARD_TOP, 420.0, CARD_HEIGHT), "BODY")
 	var line: HBoxContainer = HBoxContainer.new()
 	line.add_theme_constant_override("separation", 18)
 	stack.add_child(line)
@@ -149,7 +157,7 @@ func _build_body() -> void:
 	pad_column.add_theme_constant_override("separation", 2)
 	line.add_child(pad_column)
 	body_pad = CafBodyPad.new()
-	body_pad.custom_minimum_size = Vector2(220.0, 150.0)
+	body_pad.custom_minimum_size = Vector2(200.0, 150.0)
 	pad_column.add_child(body_pad)
 	var axes: HBoxContainer = HBoxContainer.new()
 	pad_column.add_child(axes)
@@ -169,37 +177,40 @@ func _build_body() -> void:
 
 
 func _build_plan() -> void:
-	var stack: VBoxContainer = _section("plan", Rect2(LEFT + 480.0, CARD_TOP, 540.0, CARD_HEIGHT), "GAME PLAN")
-	stack.add_theme_constant_override("separation", 6)
+	var stack: VBoxContainer = _section("plan", Rect2(LEFT + 436.0, CARD_TOP, 588.0, CARD_HEIGHT), "BUILD READ")
+	stack.add_theme_constant_override("separation", 4)
 	plan_text = _label("", 16, UiTokens.INK)
 	plan_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	plan_text.custom_minimum_size.x = 500.0
+	plan_text.custom_minimum_size = Vector2(552.0, 44.0)
 	stack.add_child(plan_text)
-	stack.add_child(_label("Natural traits, a third off in the career", 16, UiTokens.MUTED))
-	natural_row = HBoxContainer.new()
-	natural_row.add_theme_constant_override("separation", 8)
-	stack.add_child(natural_row)
+	for row: Array in [["strong", "STRONG"], ["weak", "WEAK"], ["matchup", "BAD MATCHUP"], ["traits", "NATURAL TRAITS"]]:
+		var line: HBoxContainer = HBoxContainer.new()
+		line.add_theme_constant_override("separation", 12)
+		stack.add_child(line)
+		var name_label: Label = _label(row[1], 16, UiTokens.MUTED)
+		name_label.custom_minimum_size.x = 140.0
+		line.add_child(name_label)
+		var value: Label = _label("", 14, UiTokens.INK)
+		value.clip_text = true
+		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(value)
+		read[row[0]] = value
 
 
-func _show_naturals(archetype_id: String) -> void:
-	for child: Node in natural_row.get_children():
-		natural_row.remove_child(child)
-		child.queue_free()
-	for id: String in FighterTraits.naturals(archetype_id):
-		var item: VBoxContainer = VBoxContainer.new()
-		item.add_theme_constant_override("separation", 0)
-		item.custom_minimum_size = Vector2(92.0, 0.0)
-		var picture: TextureRect = TextureRect.new()
-		picture.texture = CareerIcons.texture(FighterTraits.icon(id), TRAIT_ICON_PX * 0.75)
-		picture.custom_minimum_size = Vector2(TRAIT_ICON_PX, TRAIT_ICON_PX) * 0.75
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		item.add_child(picture)
-		var name_label: Label = _label(FighterTraits.display_name(id), 13, UiTokens.INK_2, HORIZONTAL_ALIGNMENT_CENTER)
-		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name_label.custom_minimum_size.x = 92.0
-		item.add_child(name_label)
-		natural_row.add_child(item)
+static func rating_title(key: String) -> String:
+	## "TAKEDOWN OFF", "CARDIO": the short name the trait requirements already use.
+	return LocalText.label(str(FighterTraits.RATING_TITLES.get(key, CafArchetype.PHYSICAL_LABELS.get(key, key.to_upper()))))
+
+
+func _show_read(profile: CafProfile) -> void:
+	var caps: Dictionary = profile.build_caps()
+	var titled: Callable = func(keys: PackedStringArray) -> String: return ", ".join(Array(keys).map(rating_title))
+	plan_text.text = LocalText.message(GamePlan.summary(profile.archetype_id))
+	(read["strong"] as Label).text = titled.call(CafBuild.strengths(caps))
+	(read["weak"] as Label).text = titled.call(CafBuild.weaknesses(caps))
+	(read["matchup"] as Label).text = LocalText.label(CafArchetype.named(CafBuild.bad_matchup(profile.archetype_id)).display_name())
+	var naturals: Array = Array(FighterTraits.naturals(profile.archetype_id)).slice(0, 2).map(func(id: String) -> String: return LocalText.label(FighterTraits.display_name(id)))
+	(read["traits"] as Label).text = ", ".join(naturals)
 
 
 func _build_continue() -> void:
@@ -251,29 +262,37 @@ func _build_fighter() -> void:
 	origin.add_child(fighter_division)
 
 
-func refresh(profile: CafProfile, row: String) -> void:
+func refresh(profile: CafProfile, row: String, cap_key: String = "") -> void:
+	## `cap_key` is the column under the cursor while the caps section is open.
 	var all_ids: PackedStringArray = CafArchetype.ids()
 	var index: int = all_ids.find(profile.archetype_id)
-	style_name.text = profile.archetype().display_name()
+	var ready: String = LocalText.label(profile.archetype().display_name())
+	var own: bool = not profile.caps.is_empty()
+	style_name.text = CafBuild.describe(profile.build_caps()) if own else ready
+	build_note.text = (LocalText.message("OWN BUILD, CLOSEST TO %s") % ready) if own else LocalText.message("READY BUILD: %s") % CafBuild.describe(profile.build_caps())
 	prev_style.text = "◀\u00a0\u00a0" + LocalText.label(CafArchetype.named(all_ids[posmod(index - 1, all_ids.size())]).display_name())
 	next_style.text = LocalText.label(CafArchetype.named(all_ids[posmod(index + 1, all_ids.size())]).display_name()) + "\u00a0\u00a0▶"
 	for box: PanelContainer in [prev_box, next_box]:
 		box.add_theme_stylebox_override("panel", _style_box_look(row == "style"))
 		(box.get_child(0) as Label).add_theme_color_override("font_color", UiFocus.TEXT if row == "style" else UiTokens.INK)
-	columns.show_ratings(profile.ratings(), profile.ratings(true), _caps(profile))
+	columns.body_max = CafBuild.body_max(profile.weight_lbs, profile.height_cm)
+	columns.selected = cap_key if row == "caps" else ""
+	columns.show_ratings(profile.ratings(), profile.ratings(), _caps(profile))
+	var spent: float = CafBuild.cost(profile.build_caps())
+	budget_fill.size.x = (budget_fill.get_parent() as Control).size.x * clampf(spent / CafBuild.BUDGET, 0.0, 1.0)
+	budget_label.text = LocalText.message("%s LEFT OF %d") % ["%.1f" % profile.budget_left(), roundi(CafBuild.BUDGET)]
 	body_pad.show_body(profile, row == "body")
 	weight_label.text = LocalText.weight(profile.weight_lbs)
 	division_label.text = LocalText.label(profile.division_name())
 	height_label.text = LocalText.height(profile.height_cm, profile.height_feet_inches())
-	plan_text.text = LocalText.message(GamePlan.summary(profile.archetype_id))
-	_show_naturals(profile.archetype_id)
+	_show_read(profile)
 	for section: String in panels:
 		(panels[section] as PanelContainer).add_theme_stylebox_override("panel", _panel_style(section == row))
 	overall_label.text = str(profile.overall())
 	fighter_name.text = profile.display_name().to_upper()
 	flag_rect.texture = BroadcastStyle.flag(profile.country)
 	var division: String = LocalText.division(profile.weight_class())
-	fighter_division.text = LocalText.label(division.get_slice(" / ", 0)) + division.trim_prefix(division.get_slice(" / ", 0))
+	fighter_division.text = "%s, %s" % [LocalText.label(division.get_slice(" / ", 0)) + division.trim_prefix(division.get_slice(" / ", 0)), LocalText.message("POTENTIAL %d") % CafBuild.ceiling(profile.build_caps())]
 
 
 static func _style_box_look(focused: bool) -> StyleBoxFlat:

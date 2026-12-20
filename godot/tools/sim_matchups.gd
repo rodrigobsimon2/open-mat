@@ -119,7 +119,4 @@ func _run() -> void:
 
 
 static func _attrs(archetype_id: String, overall: int) -> GrapplingAttributes:
-	var ratings: Dictionary = CafArchetype.named(archetype_id).base_ratings(50.0)
-	for key: String in ratings:
-		ratings[key] = clampi(int(ratings[key]) + overall - 60, 1, 99)
-	return CafArchetype.attributes_from(ratings)
+	return CafArchetype.attributes_from(CafBuild.at_overall(CafBuild.fitted(archetype_id), overall))

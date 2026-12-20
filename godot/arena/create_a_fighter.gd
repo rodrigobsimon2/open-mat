@@ -47,6 +47,7 @@ var menu_list: CafMenuList
 var card: CafFighterCard
 var detail: CafDetailPanel
 var build_view: CafBuildView
+var cap_cursor: int = 0
 var footer_label: RichTextLabel
 var first_name_edit: LineEdit
 var last_name_edit: LineEdit
@@ -327,6 +328,9 @@ func jump_group(step: int) -> void:
 	## STYLE: the first cut of the type before or after.
 	if category < 0:
 		return
+	if selected_row() == "caps":
+		change_cap(step * 5)
+		return
 	if selected_row() == "hair_style":
 		profile.hair_style = Haircuts.group_start(profile.hair_style, step)
 		_refresh()
@@ -337,9 +341,28 @@ func jump_group(step: int) -> void:
 	_refresh()
 
 
+func cap_key() -> String:
+	## The rating column under the cursor in the build's caps section.
+	return CafBuild.COLUMNS[posmod(cap_cursor, CafBuild.COLUMNS.size())]
+
+
+func change_cap(points: int) -> bool:
+	## ✕ / □ on a column: the cap one point up or down (L1 / R1: five), as far as the
+	## body, the budget and the linked half of the area allow.
+	var moved: bool = false
+	for point: int in range(absi(points)):
+		moved = profile.change_cap(cap_key(), signi(points)) or moved
+	_refresh()
+	return moved
+
+
 func change_row(step: int, held: bool = false) -> bool:
 	## ◀ ▶ on the selected row. A tap moves a slider 5, the held repeat 10.
 	var row: String = selected_row()
+	if row == "caps":
+		cap_cursor = posmod(cap_cursor + step, CafBuild.COLUMNS.size())
+		_refresh()
+		return true
 	if wardrobe != null and row in ["rashguard_kit", "trunks_kit"]:
 		if not _change_kit(row, step):
 			return false
@@ -355,6 +378,8 @@ func activate_row() -> void:
 	var row: String = selected_row()
 	if row in NAME_ROWS:
 		open_keyboard(NAME_ROWS.find(row))
+	elif row == "caps":
+		change_cap(1)
 	elif row in ["save", "continue"]:
 		close(true)
 	elif row == "face_scan":
@@ -417,6 +442,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		change_row(1)
 	elif event.is_action_pressed(REFUND, true) and category >= 0:
 		change_row(-1)
+	elif event.is_action_pressed(KEYBOARD, true) and selected_row() == "caps":
+		change_cap(-1)
 	elif not build_setup and event.is_action_pressed(KEYBOARD) and selected_row() in NAME_ROWS:
 		# □ only on a name row: it opened the keyboard from any row, unprompted (review F11).
 		open_keyboard(NAME_ROWS.find(selected_row()))
@@ -470,7 +497,7 @@ func _collect_text() -> void:
 func _refresh() -> void:
 	if build_view != null:
 		if build_view.columns != null:
-			build_view.refresh(profile, selected_row())
+			build_view.refresh(profile, selected_row(), cap_key())
 			PadGlyphs.set_text(footer_label, _prompts())
 		return
 	if menu_list == null or menu_list.title_label == null:
@@ -520,6 +547,8 @@ func _prompts() -> String:
 		return UiKit.prompt_text([["▲▼", "Item"], ["◀▶", "Change"], ["L1 R1", "Group"], ["○", "Back"], ["RS", "Turn"]])
 	if CafEditRows.steps(row) and not can_change(row):
 		return UiKit.prompt_text([["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
+	if row == "caps":
+		return UiKit.prompt_text([["◀▶", "Rating"], ["✕", "Raise the cap"], ["□", "Lower the cap"], ["L1 R1", "5 points"], ["▲▼", "Item"], ["○", "Back"]])
 	if row == "body":
 		return UiKit.prompt_text([["LS", "Weight and height"], ["▲▼", "Item"], ["○", "Back"], ["RS", "Turn"]])
 	if row == "face_scan":

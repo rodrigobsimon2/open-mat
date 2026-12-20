@@ -132,6 +132,7 @@ static func _rookie(state: CareerState, gone: Dictionary, like: Dictionary, rng:
 		"overall": overall, "potential": rng.randi_range(70, 92), "born": state.year - rng.randi_range(20, 23),
 		"wins": wins, "losses": rng.randi_range(1, 6), "submissions": wins / 3, "country": gone["country"],
 		"ibjjf_base": roundi(210.0 * pow(0.8, places)), "flo_base": roundi(1000.0 * pow(0.85, 15.0 + places / 2.0)),
+		"style": Tendencies.drawn(rng),  # nobody has seen him fight: a small lean of his own
 	}
 
 

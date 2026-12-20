@@ -83,6 +83,9 @@ var country: String = "br"
 var height_cm: int = 185
 var weight_lbs: int = 155
 var archetype_id: String = "wrestler"
+## The ceilings chosen in the build (CafBuild), rating -> cap. Empty: the ready build
+## `archetype_id` fitted to this body.
+var caps: Dictionary = {}
 ## Appearance: generic face (original CAF opponent records, tools/export_caf_characters.py
 ## FACE_RECORDS), skin shade over the composed skin and hair colour (0 = the face's own).
 var face: int = 0
@@ -256,38 +259,41 @@ func archetype() -> CafArchetype:
 
 
 func cycle_archetype(step: int) -> void:
+	## The next ready build, in place of whatever was chosen by hand.
 	var all_ids: PackedStringArray = CafArchetype.ids()
 	archetype_id = all_ids[posmod(all_ids.find(archetype_id) + step, all_ids.size())]
+	caps = {}
 
 
-func build_modifiers() -> Dictionary[String, int]:
-	## Open Mat trade-offs relative to 155 lb / 185 cm: weight buys strength
-	## for cardio, height buys guard attacks for takedown defense.
-	if not career_build:
-		return {}
-	var mass: int = roundi(clampf((weight_lbs - REFERENCE_WEIGHT_LBS) / 20.0, -3.0, 5.0))
-	var reach: int = roundi((height_cm - REFERENCE_HEIGHT_CM) / 8.0)
-	var out: Dictionary[String, int] = {
-		"strength": mass, "cardio": -mass, "bottom_offense": reach,
-		"takedown_defense": -reach,
-	}
-	for key: String in age_wear:  # lowers the rating and its ceiling alike
-		out[key] = int(out.get(key, 0)) - int(age_wear[key])
-	return out
+func build_caps() -> Dictionary:
+	## The ceilings of this build on this body (CafBuild), before age takes its share.
+	if caps.is_empty():
+		return CafBuild.fitted(archetype_id, weight_lbs, height_cm)
+	return CafBuild.settled(caps, weight_lbs, height_cm)
 
 
-func ratings(neutral_body: bool = false) -> Dictionary:
-	## Investments persist when editing the style. Its ceilings apply immediately.
-	var style: CafArchetype = archetype()
-	var out: Dictionary = style.base_ratings(50.0 if neutral_body else physique_x())
-	var caps: Dictionary = {} if catalog_athlete else style.rating_caps()
-	var modifiers: Dictionary[String, int] = {}
-	if not neutral_body:
-		modifiers = build_modifiers()
+func change_cap(key: String, change: int) -> bool:
+	## One point of ceiling up or down in the build screen. The build becomes his own, and
+	## its style the ready build it is closest to.
+	var mine: Dictionary = build_caps()
+	if not CafBuild.step(mine, key, change, weight_lbs, height_cm):
+		return false
+	caps = mine
+	archetype_id = CafBuild.closest(mine)
+	return true
+
+
+func budget_left() -> float:
+	return CafBuild.BUDGET - CafBuild.cost(build_caps())
+
+
+func ratings(_neutral_body: bool = false) -> Dictionary:
+	## Where he started (CafBuild.start) plus what he bought and trained, inside his caps.
+	var mine: Dictionary = build_caps()
+	var out: Dictionary = CafBuild.start(mine)
 	for key: String in out:
-		var modifier: int = modifiers.get(key, 0)
-		var cap: int = _build_cap(int(caps.get(key, CafArchetype.RATING_MAX)), modifier)
-		out[key] = clampi(int(out[key]) + modifier + int(upgrades.get(key, 0)), 1, cap)
+		# Age lowers the rating and its ceiling alike (CareerCircuit).
+		out[key] = clampi(int(out[key]) + int(upgrades.get(key, 0)) - int(age_wear.get(key, 0)), 1, rating_cap(key))
 	return out
 
 
@@ -311,17 +317,10 @@ static func upgrade_points(rating: int) -> int:
 
 
 func rating_cap(key: String) -> int:
-	## The highest playable rating for this style, e.g. wrestler submission offense is 69.
+	## The highest this rating goes: the build's cap, less what age took (CareerCircuit).
 	if catalog_athlete:
 		return CafArchetype.RATING_MAX
-	var cap: int = int(archetype().rating_caps().get(key, 0))
-	var modifier: int = build_modifiers().get(key, 0) if career_build else 0
-	return _build_cap(cap, modifier) if cap > 0 else 0
-
-
-static func _build_cap(style_cap: int, modifier: int) -> int:
-	var maximum: int = 99 if style_cap == 99 else 98
-	return clampi(style_cap + modifier, 1, maximum)
+	return maxi(int(build_caps().get(key, 0)) - int(age_wear.get(key, 0)), 1)
 
 
 func next_upgrade_cost(key: String) -> int:
@@ -654,6 +653,7 @@ func to_dict() -> Dictionary:
 		"height_cm": height_cm,
 		"weight_lbs": weight_lbs,
 		"archetype": archetype_id,
+		"caps": caps,
 		"career_build": career_build,
 		"traits": traits,
 		"equipped": Array(equipped),
@@ -691,6 +691,10 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.height_cm = int(data.get("height_cm", profile.height_cm))
 	profile.weight_lbs = int(data.get("weight_lbs", profile.weight_lbs))
 	profile.archetype_id = String(data.get("archetype", profile.archetype_id))
+	var saved_caps: Variant = data.get("caps", {})
+	if saved_caps is Dictionary and (saved_caps as Dictionary).has_all(Array(CafBuild.KEYS)):
+		for key: String in CafBuild.KEYS:
+			profile.caps[key] = int(saved_caps[key])
 	profile.career_build = bool(data.get("career_build", false))
 	var saved_traits: Variant = data.get("traits", {})
 	if saved_traits is Dictionary:

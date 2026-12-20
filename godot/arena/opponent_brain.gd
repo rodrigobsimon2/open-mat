@@ -241,7 +241,8 @@ func should_hold(state: String, view: BoutView) -> bool:
 	var on_top: bool = view.own_track == "A" and state.begins_with("GROUND_")
 	if view.stabilizing and on_top:
 		return true
-	return view.leading_late() and on_top and view.stall_share < 0.5
+	# Who never sits on a lead (Tendencies "lead" under 30) keeps working.
+	return view.leading_late() and on_top and view.stall_share < 0.5 and plan.lean("lead") > 0.75
 
 
 func wants_position_hold(state: String, view: BoutView, own_ratio: float, fight_iq: float) -> bool:
@@ -254,7 +255,7 @@ func wants_position_hold(state: String, view: BoutView, own_ratio: float, fight_
 		return false
 	if on_top:
 		return should_hold(state, view)
-	var chance: float = HOLD_CHANCE_BOTTOM * lerpf(0.6, 1.4, clampf(fight_iq / 100.0, 0.0, 1.0))
+	var chance: float = HOLD_CHANCE_BOTTOM * lerpf(0.6, 1.4, clampf(fight_iq / 100.0, 0.0, 1.0)) * plan.lean("hold")
 	return rng.randf() < chance
 
 
@@ -375,10 +376,12 @@ func _situation(tag: String, state: String, view: BoutView) -> float:
 		factor *= 2.5
 	if view.behind_late():
 		if tag.begins_with("sub_") or tag in [RouteTags.ENTRY, RouteTags.SWEEP, RouteTags.BACK_TAKE]:
-			factor *= 2.0
+			factor *= 2.0 * plan.lean("risk")
 	elif view.leading_late():
 		if tag in [RouteTags.ENTRY, RouteTags.SUB_LEG, RouteTags.GUARD_PULL]:
-			factor *= 0.3
+			factor *= 0.3 / plan.lean("lead")
+	elif view.points_rules and view.score_diff > 0 and tag.begins_with("sub_"):
+		factor *= plan.lean("risk")  # ahead on points: the careful stop hunting
 	return factor
 
 

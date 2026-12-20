@@ -443,10 +443,10 @@ msgid "BODY LOSS"
 msgstr "PERDA FÍSICA"
 
 msgid "BOTTOM DEF"
-msgstr "DEFESA POR BAIXO"
+msgstr "DEF POR BAIXO"
 
 msgid "BOTTOM OFF"
-msgstr "ATAQUE POR BAIXO"
+msgstr "ATQ POR BAIXO"
 
 msgid "BOWL ARENA"
 msgstr "ARENA BOWL"
@@ -584,16 +584,16 @@ msgid "CLINCH"
 msgstr "CLINCH"
 
 msgid "CLINCH DEF"
-msgstr "DEFESA NO CLINCH"
+msgstr "DEF NO CLINCH"
 
 msgid "CLINCH FIGHTER"
-msgstr "ESPECIALISTA EM CLINCH"
+msgstr "WRESTLER"
 
 msgid "CLINCH GRAPPLE"
 msgstr "LUTA NO CLINCH"
 
 msgid "CLINCH OFF"
-msgstr "ATAQUE NO CLINCH"
+msgstr "ATQ NO CLINCH"
 
 msgid "CLINCH THROWER"
 msgstr "PROJEÇÕES NO CLINCH"
@@ -1022,16 +1022,16 @@ msgid "GRIP"
 msgstr "PEGADA"
 
 msgid "GROUND BOTTOM"
-msgstr "SOLO POR BAIXO"
+msgstr "CHÃO POR BAIXO"
 
 msgid "GROUND GRAPPLE BOTTOM"
-msgstr "LUTA DE SOLO POR BAIXO"
+msgstr "JOGO DE CHÃO POR BAIXO"
 
 msgid "GROUND GRAPPLE TOP"
-msgstr "LUTA DE SOLO POR CIMA"
+msgstr "JOGO DE CHÃO POR CIMA"
 
 msgid "GROUND TOP"
-msgstr "SOLO POR CIMA"
+msgstr "CHÃO POR CIMA"
 
 msgid "GUARD & DEFENSE"
 msgstr "GUARDA E DEFESA"
@@ -1238,7 +1238,7 @@ msgid "LEAVING %S FOR %S NOW BREAKS THE VERBAL BOND AND TAGS YOU CREONTE."
 msgstr "SAIR DE %S POR %S AGORA ROMPE O ACORDO VERBAL E MARCA VOCÊ COMO CREONTE."
 
 msgid "LEG LOCKER"
-msgstr "ESPECIALISTA EM CHAVES DE PERNA"
+msgstr "SAPATEIRO"
 
 msgid "LEVEL "
 msgstr "NÍVEL "
@@ -1502,10 +1502,10 @@ msgid "OPTIONS"
 msgstr "OPÇÕES"
 
 msgid "ORIGIN GYM"
-msgstr "ACADEMIA DE ORIGEM"
+msgstr "ACADEMIA"
 
 msgid "ORIGIN GYM SELECT"
-msgstr "ESCOLHA A ACADEMIA DE ORIGEM"
+msgstr "ESCOLHA A ACADEMIA"
 
 msgid "ORIGINAL"
 msgstr "ORIGINAL"
@@ -1628,7 +1628,7 @@ msgid "PRESS  ✕  OR  OPTIONS  TO  BEGIN"
 msgstr "PRESSIONE  ✕  OU  OPTIONS  PARA COMEÇAR"
 
 msgid "PRESSURE PASSER"
-msgstr "PASSADOR DE PRESSÃO"
+msgstr "PASSADOR"
 
 msgid "PRIVATE CLASS"
 msgstr "AULA PARTICULAR"
@@ -2033,10 +2033,10 @@ msgid "SUB ATTEMPTS %d (%d%% PEAK)  ·  TAKEDOWNS %d  ·  PASSES %d"
 msgstr "TENTATIVAS DE FINALIZAÇÃO %d (PICO %d%%)  ·  QUEDAS %d  ·  PASSAGENS %d"
 
 msgid "SUB DEF"
-msgstr "DEFESA DE FINALIZAÇÃO"
+msgstr "DEF DE FINALIZAÇÃO"
 
 msgid "SUB OFF"
-msgstr "ATAQUE DE FINALIZAÇÃO"
+msgstr "ATQ DE FINALIZAÇÃO"
 
 msgid "SUBMISSION"
 msgstr "FINALIZAÇÃO"
@@ -2198,10 +2198,10 @@ msgid "TAKEDOWN"
 msgstr "QUEDA"
 
 msgid "TAKEDOWN DEF"
-msgstr "DEFESA DE QUEDA"
+msgstr "DEF DE QUEDA"
 
 msgid "TAKEDOWN OFF"
-msgstr "ATAQUE DE QUEDA"
+msgstr "ATQ DE QUEDA"
 
 msgid "TAKEDOWNS"
 msgstr "QUEDAS"
@@ -2243,10 +2243,10 @@ msgid "TODAY · W%d %s"
 msgstr "HOJE · SEM %d %s"
 
 msgid "TOP DEF"
-msgstr "DEFESA POR CIMA"
+msgstr "DEF POR CIMA"
 
 msgid "TOP OFF"
-msgstr "ATAQUE POR CIMA"
+msgstr "ATQ POR CIMA"
 
 msgid "TOURNAMENT BRACKET · %s · %s"
 msgstr "CHAVE DO TORNEIO · %s · %s"
@@ -2312,7 +2312,7 @@ msgid "Take the back standing"
 msgstr "Pegue as costas em pé"
 
 msgid "Take the fight to the ground: shoot with L2 + RS or pull guard with RS ↓ from the clinch."
-msgstr "Leve a luta ao solo: entre com L2 + RS ou puxe para a guarda com RS ↓ no clinch."
+msgstr "Leve a luta pro chão: entre com L2 + RS ou puxe para a guarda com RS ↓ no clinch."
 
 msgid "Takedown -> Land on Top in Side Control"
 msgstr "Queda → caia por cima no controle lateral"
@@ -2684,7 +2684,7 @@ msgid "✓  Complete!     ▶  Next lesson"
 msgstr "✓  Concluída!     ▶  Próxima aula"
 
 msgid "✓ ORIGIN GYM"
-msgstr "✓ ACADEMIA DE ORIGEM"
+msgstr "✓ ACADEMIA"
 
 msgid "✕  BUY & WEAR"
 msgstr "✕  COMPRAR E VESTIR"
@@ -2753,7 +2753,7 @@ msgid "✕ CONTINUE"
 msgstr "✕ CONTINUAR"
 
 msgid "✕ CONTINUE TO ORIGIN GYM      ○ BACK"
-msgstr "✕ CONTINUAR PARA A ACADEMIA DE ORIGEM      ○ VOLTAR"
+msgstr "✕ CONTINUAR PARA A ACADEMIA      ○ VOLTAR"
 
 msgid "✕ EDIT NAME      ▲▼ ITEM      ○ BACK      RS TURN"
 msgstr "✕ EDITAR NOME      ▲▼ ITEM      ○ VOLTAR      RS GIRAR"
@@ -3367,7 +3367,7 @@ msgid "Edit name"
 msgstr "Editar nome"
 
 msgid "Continue to origin gym"
-msgstr "Continuar para a academia de origem"
+msgstr "Continuar para a academia"
 
 msgid "Save and continue"
 msgstr "Salvar e continuar"
@@ -3376,13 +3376,13 @@ msgid "Now playing"
 msgstr "Tocando agora"
 
 msgid "Shoots from distance, rides the top, takes the back. Never pulls guard; escapes fast from the bottom."
-msgstr "Entra na perna de longe, cavalga por cima e pega as costas. Nunca puxa guarda; escapa rápido por baixo."
+msgstr "Entra na perna de longe, amassa por cima e pega as costas. Nunca puxa guarda; sai rápido de baixo."
 
 msgid "Wins the tie-ups, throws from the clinch and the body lock, then holds heavy on top."
-msgstr "Vence as pegadas, projeta do clinch e do body lock e depois pesa por cima."
+msgstr "Ganha a pegada, projeta do clinch e do body lock e depois pesa por cima."
 
 msgid "Grips first, throws from the clinch and jumps to the back or the arm the moment you land."
-msgstr "Pega primeiro, projeta do clinch e salta para as costas ou o braço assim que você cai."
+msgstr "Pega primeiro, projeta do clinch e pula nas costas ou no braço assim que você cai."
 
 msgid "Pulls guard, sweeps and chains triangle, armbar and omoplata from the bottom."
 msgstr "Puxa guarda, raspa e encadeia triângulo, chave de braço e omoplata por baixo."
@@ -3391,7 +3391,7 @@ msgid "Grinds through closed and half guard, stabilizes every position, kimuras 
 msgstr "Passa a guarda fechada e a meia no desgaste, estabiliza cada posição e busca kimura e katagatame."
 
 msgid "Pulls guard or rolls in, dives on the legs and switches between heel hook, kneebar and toe hold."
-msgstr "Puxa guarda ou rola para dentro, mergulha nas pernas e alterna chave de calcanhar, joelho e dedão."
+msgstr "Puxa guarda ou rola por baixo, entra nas pernas e alterna heel hook, chave de joelho e toe hold."
 
 msgid "Balanced: takes what the exchange gives."
 msgstr "Equilibrado: aproveita o que a troca oferece."
@@ -6226,3 +6226,96 @@ msgstr "%s é o novo campeão %s do UFC BJJ."
 
 msgid "The UFC BJJ %s belt changes hands: %s loses it."
 msgstr "O cinturão %s do UFC BJJ troca de mãos: %s o perde."
+
+msgid "STRONG"
+msgstr "FORTE"
+
+msgid "WEAK"
+msgstr "FRACO"
+
+msgid "PRESSURE"
+msgstr "PRESSÃO"
+
+msgid "WRESTLING"
+msgstr "WRESTLING"
+
+msgid "BUILD POINTS"
+msgstr "PONTOS DE BUILD"
+
+msgid "%s LEFT OF %d"
+msgstr "%s RESTAM DE %d"
+
+msgid "OWN BUILD, CLOSEST TO %s"
+msgstr "BUILD PRÓPRIO, MAIS PERTO DE %s"
+
+msgid "READY BUILD: %s"
+msgstr "BUILD PRONTO: %s"
+
+msgid "BUILD READ"
+msgstr "LEITURA DO BUILD"
+
+msgid "BAD MATCHUP"
+msgstr "DESVANTAGEM"
+
+msgid "NATURAL TRAITS"
+msgstr "TRAITS NATURAIS"
+
+msgid "POTENTIAL %d"
+msgstr "POTENCIAL %d"
+
+msgid "LIKES: %s"
+msgstr "GOSTA DE: %s"
+
+msgid "Rating"
+msgstr "Nota"
+
+msgid "Raise the cap"
+msgstr "Subir o teto"
+
+msgid "Lower the cap"
+msgstr "Descer o teto"
+
+msgid "5 points"
+msgstr "5 pontos"
+
+msgid "GRIP FIGHTING"
+msgstr "BRIGA DE PEGADA"
+
+msgid "GUARD PULLS"
+msgstr "PUXADAS DE GUARDA"
+
+msgid "GUARD PASSES"
+msgstr "PASSAGENS DE GUARDA"
+
+msgid "TOP ADVANCES"
+msgstr "AVANÇOS POR CIMA"
+
+msgid "GUARD RECOVERIES"
+msgstr "REPOSIÇÕES DE GUARDA"
+
+msgid "ARM LOCKS"
+msgstr "CHAVES DE BRAÇO"
+
+msgid "CHOKES"
+msgstr "ESTRANGULAMENTOS"
+
+msgid "LEG LOCKS"
+msgstr "CHAVES DE PERNA"
+
+msgid "SUBMISSION CHAINS"
+msgstr "ENCADEAMENTOS"
+
+msgid "DIRECT ENTRIES"
+msgstr "ENTRADAS DIRETAS"
+
+msgid "RESETS"
+msgstr "VOLTAS EM PÉ"
+
+msgid "ANVIL"
+msgstr "BIGORNA"
+
+msgid "RUBBER"
+msgstr "BORRACHA"
+
+msgid "Shoots from distance or throws from the clinch, stays heavy on top and takes the back. Never pulls guard."
+msgstr "Entra na perna de longe ou derruba do clinch, pesa por cima e pega as costas. Nunca puxa guarda."

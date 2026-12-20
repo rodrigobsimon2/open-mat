@@ -90,21 +90,16 @@ static func targets(block: String, profile: CafProfile = null) -> PackedStringAr
 		elif activity == "weights" and EXERCISES.has(choice):
 			keys.append(str(EXERCISES[choice][1]))
 	if activity == "sparring" and profile != null:
-		return PackedStringArray(["cardio"]) + game_areas(profile.archetype_id)
+		return PackedStringArray(["cardio"]) + game_areas(profile)
 	return keys if not keys.is_empty() else PackedStringArray(TARGETS.get(activity, []))
 
 
-static func game_areas(archetype_id: String, count: int = 2) -> PackedStringArray:
-	## The offensive ratings of the heaviest tags of an archetype's GamePlan.
-	## Example: game_areas("wrestler") -> ["takedown_offense", "top_offense"]
-	var weights: Dictionary = GamePlan.WEIGHTS.get(archetype_id, {})
-	var tags: Array = weights.keys().filter(func(tag: String) -> bool: return GrapplingAttributes.TAG_AREAS.has(tag))
-	tags.sort_custom(func(a: String, b: String) -> bool: return float(weights[a]) > float(weights[b]))
+static func game_areas(profile: CafProfile, count: int = 2) -> PackedStringArray:
+	## The offensive ratings of the build's strongest areas (CafBuild.areas).
+	## Example: a wrestler -> ["takedown_offense", "top_offense"]
 	var areas: PackedStringArray = []
-	for tag: String in tags:
-		var area: String = str(GrapplingAttributes.TAG_AREAS[tag][0])
-		if not area in areas and areas.size() < count:
-			areas.append(area)
+	for area: String in CafBuild.areas(profile.build_caps()).slice(0, count):
+		areas.append(area + "_offense")
 	return areas
 
 

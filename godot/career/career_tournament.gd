@@ -26,8 +26,8 @@ const COUNTRIES: PackedStringArray = ["br", "us", "ca", "gb", "jp"]
 ## plausible no-gi mix: IBJJF brackets lean on guard players and passers, the
 ## UFC BJJ cards on leg lockers and wrestlers (Open Mat design weights).
 const ARCHETYPE_MIX: Dictionary = {
-	"IBJJF": {"guard_player": 25, "pressure_passer": 22, "leg_locker": 18, "wrestler": 15, "judoka": 10, "clinch": 10},
-	"UFC BJJ": {"leg_locker": 22, "wrestler": 22, "guard_player": 18, "pressure_passer": 18, "judoka": 10, "clinch": 10},
+	"IBJJF": {"guard_player": 25, "pressure_passer": 22, "leg_locker": 18, "wrestler": 25, "judoka": 10},
+	"UFC BJJ": {"leg_locker": 22, "wrestler": 32, "guard_player": 18, "pressure_passer": 18, "judoka": 10},
 }
 const GYM_NAMES: PackedStringArray = [
 	"BTT", "Atos HQ", "Checkmat", "10th Planet", "AOJ", "B-Team", "Unity", "Fight Sports",
@@ -69,12 +69,9 @@ class Entrant:
 	var kits: Dictionary = {}
 
 	func ratings() -> Dictionary:
-		## The archetype's shape moved to this overall (13 CAF ratings).
-		var out: Dictionary = CafArchetype.named(archetype).base_ratings(50.0)
-		var shift: int = overall - roundi(CafArchetype.STARTING_OVERALL)
-		for key: String in out:
-			out[key] = clampi(int(out[key]) + shift, 1, CafArchetype.RATING_MAX)
-		return FightStyle.tuned(out, style)
+		## His ready build on a body of his weight, grown to this overall (13 ratings).
+		var lbs: float = weight_kg / CafProfile.LBS_TO_KG if weight_kg > 0.0 else float(CafBuild.REFERENCE_LBS)
+		return CafBuild.at_overall(CafBuild.fitted(archetype, lbs, CafBuild.even_height(lbs)), overall)
 
 	func attributes() -> GrapplingAttributes:
 		var attrs: GrapplingAttributes = CafArchetype.attributes_from(ratings())

@@ -37,6 +37,8 @@ const GROUP_NAMES: Dictionary = {
 var ratings: Dictionary = {}
 var neutral: Dictionary = {}
 var caps: Dictionary = {}
+## Rating key -> the highest cap the body allows (the build screen); a dashed line.
+var body_max: Dictionary = {}
 ## Rating key -> points bought but not confirmed yet (career spend screen),
 ## drawn in PENDING on top of the rating.
 var pending: Dictionary = {}
@@ -117,8 +119,13 @@ func _draw() -> void:
 		var held_points: int = int(pending.get(key, 0))
 		if held_points > 0:
 			number_color = PENDING
-		_centered(font, "%d" % rating, Vector2(x - 14.0, NUMBER_TOP + 24.0), 26, number_color)
-		_centered(font, "/ %d" % int(caps.get(key, 0)), Vector2(x + 20.0, NUMBER_TOP + 24.0), 18, UiTokens.MUTED)
+		if body_max.has(key):
+			# The build: where he starts, then the cap he chose of what the body allows.
+			_centered(font, "%d" % rating, Vector2(x, NUMBER_TOP + 24.0), 26, number_color)
+			_centered(body, "%d / %d" % [int(caps.get(key, 0)), int(body_max[key])], Vector2(x, NUMBER_TOP + 46.0), 16, UiTokens.MUTED)
+		else:
+			_centered(font, "%d" % rating, Vector2(x - 14.0, NUMBER_TOP + 24.0), 26, number_color)
+			_centered(font, "/ %d" % int(caps.get(key, 0)), Vector2(x + 20.0, NUMBER_TOP + 24.0), 18, UiTokens.MUTED)
 		if change != 0:
 			_centered(font, "%+d" % change, Vector2(x, NUMBER_TOP + 48.0), 16, number_color)
 		var left: float = x - BAR_WIDTH * 0.5
@@ -138,6 +145,9 @@ func _draw() -> void:
 			_frame_pending(left, held, rating)
 		var cap_y: float = value_y(cap)
 		draw_line(Vector2(x - BAR_WIDTH * 0.5 - 6.0, cap_y), Vector2(x + BAR_WIDTH * 0.5 + 6.0, cap_y), UiTokens.INK, 2.0)
+		if body_max.has(key):
+			var max_y: float = value_y(int(body_max[key]))
+			draw_dashed_line(Vector2(x - BAR_WIDTH * 0.5 - 6.0, max_y), Vector2(x + BAR_WIDTH * 0.5 + 6.0, max_y), UiTokens.MUTED, 1.0, 4.0)
 		var chosen: bool = key == selected
 		_centered(body, LocalText.label(column_label(key)), Vector2(x, bottom + 26.0), 15, UiFocus.COLOR if chosen else UiTokens.INK)
 		if chosen:

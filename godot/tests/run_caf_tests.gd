@@ -434,7 +434,7 @@ func _test_shape() -> void:
 
 
 func _test_archetypes() -> void:
-	_expect(CafArchetype.ids().size() == 6, "six grappling archetypes")
+	_expect(CafArchetype.ids().size() == 5, "five grappling archetypes (the clinch build joined the wrestler, 19/12/2026)")
 	var styles: Dictionary = CafArchetype.data()["styles"]
 	_expect(styles.size() == 5 and styles.has("SAMBO"), "five original grappling templates")
 	for id: String in CafArchetype.ids():
@@ -454,12 +454,7 @@ func _test_archetypes() -> void:
 	_expect(CafArchetype.rating_tier(74) == 0 and CafArchetype.rating_tier(75) == 1, "75 tier")
 	_expect(CafArchetype.rating_tier(90) == 4, "90+ tier")
 	var wrestler: CafArchetype = CafArchetype.named("wrestler")
-	var heavy: Dictionary = wrestler.physical(100.0)
-	var middle: Dictionary = wrestler.physical(50.0)
-	_expect(heavy["strength"] - middle["strength"] == 5, "heavy physique +5 strength")
-	var heavy_sum: int = heavy["strength"] + heavy["cardio"] + heavy["explosion"]
-	var middle_sum: int = middle["strength"] + middle["cardio"] + middle["explosion"]
-	_expect(absi(heavy_sum - middle_sum) <= 1, "physique trade is zero-sum")
+	_expect(wrestler.physical()["cardio"] == CafBuild.start(wrestler.rating_caps())["cardio"], "the archetype starts where its ready build does")
 	var ratings: Dictionary = guard.base_ratings(50.0)
 	_expect(ratings["bottom_offense"] > ratings["takedown_offense"], "guard player shape kept")
 	var attributes: GrapplingAttributes = guard.grappling_attributes(50.0)
@@ -499,8 +494,8 @@ func _test_progression() -> void:
 	_expect(profile.coins == 3000 - CafProfile.upgrade_cost(before), "coins spent")
 	_expect(not profile.archetype_locked(), "style remains unlocked so the fighter can switch styles freely")
 	profile.cycle_archetype(1)
-	_expect(profile.archetype_id == "clinch", "style changes even after spending points")
-	_expect(profile.next_upgrade_cost("strength") > paid, "new purchase reflects investment and current style")
+	_expect(profile.archetype_id == "judoka", "style changes even after spending points")
+	_expect(profile.next_upgrade_cost("strength") == CafProfile.upgrade_cost(int(profile.ratings()["strength"])) + CafProfile.MC_PER_POINT and paid > 0, "new purchase reflects investment and current style")
 	_expect(profile.refund("strength") and profile.coins == 3000, "undo after style switch returns exactly the paid price")
 	profile.cycle_archetype(-1)
 	_expect(profile.upgrade("strength"), "rating can be bought again after undo")
@@ -516,7 +511,7 @@ func _test_progression() -> void:
 	for style: String in CafArchetype.ids():
 		copy.archetype_id = style
 		var caps: Dictionary = copy.archetype().rating_caps()
-		_expect(caps.size() == 13 and caps.values().count(99) == 1, "%s reserves 99 for its specialty" % style)
+		_expect(caps.size() == 13 and CafBuild.block_reason(caps, CafBuild.REFERENCE_LBS, CafBuild.REFERENCE_CM) == "", "%s is a legal ready build" % style)
 	_expect(copy.legacy_points == 7 and copy.coins == 0 and copy.upgrades["cardio"] == 200 and copy.wins == 1, "progress saved; old skill points wait for a career, the coins stay in the career")
 
 
@@ -540,11 +535,13 @@ func _test_career_body_ratings() -> void:
 	var profile: CafProfile = CafProfile.new()
 	profile.change_body(1000, 16)
 	_expect(profile.weight_lbs == 300 and profile.height_cm == 201 and profile.division_name() == "ULTRA HEAVY", "division ends at the heavy limit")
-	var legacy: Dictionary = profile.ratings()
-	profile.career_build = true
-	_expect(profile.ratings()["strength"] == legacy["strength"] + 5, "career weight changes playable strength")
-	_expect(profile.build_attributes().cardio == legacy["cardio"] - 5, "career weight trades cardio for strength")
-	_expect(profile.ratings()["takedown_defense"] == legacy["takedown_defense"] - 2, "height trades takedown defense for guard offense")
+	var heavy: Dictionary = CafBuild.body_max(profile.weight_lbs, profile.height_cm)
+	var light: Dictionary = CafBuild.body_max(125, 170)
+	_expect(heavy["strength"] > light["strength"] and heavy["cardio"] < light["cardio"] and heavy["explosion"] < light["explosion"], "a heavy body reaches more strength, less cardio and explosion")
+	var lanky: Dictionary = CafBuild.body_max(150, 195)
+	var stocky: Dictionary = CafBuild.body_max(150, 165)
+	_expect(lanky["bottom_offense"] > stocky["bottom_offense"] and lanky["takedown_defense"] < stocky["takedown_defense"], "a lanky body reaches more guard, less takedown defense")
+	_expect(profile.rating_cap("cardio") <= int(heavy["cardio"]), "the ready build is fitted to the body")
 	profile.change_body(-1000, 0)
 	_expect(profile.weight_lbs == CafProfile.WEIGHT_MIN_LBS and profile.division_name() == "ROOSTER", "the division follows the weight down to the lightest")
 	profile.change_body(170 - CafProfile.WEIGHT_MIN_LBS, 0)
@@ -554,9 +551,55 @@ func _test_career_body_ratings() -> void:
 	profile.wins = 3
 	profile.reset_progression()
 	_expect(profile.legacy_points == 0 and profile.upgrades.is_empty() and profile.record_text() == "0-0-0", "a new career starts with no points, purchases or record")
-	var saved: Dictionary = profile.to_dict()
-	saved.erase("career_build")
-	_expect(CafProfile.from_dict(saved).build_modifiers().is_empty(), "older saves keep their previous ratings")
+	_test_free_build()
+
+
+func _test_free_build() -> void:
+	## CafBuild: caps inside the body, the budget and the link; the build grows to them.
+	var profile: CafProfile = CafProfile.new()
+	profile.weight_lbs = 170
+	profile.height_cm = 180
+	var ready: Dictionary = profile.build_caps()
+	_expect(CafBuild.price(CafBuild.FLOOR) == 0.0 and CafBuild.price(99) - CafBuild.price(98) > CafBuild.price(70) - CafBuild.price(69), "a cap point costs more near the top")
+	_expect(CafBuild.cost(ready) <= CafBuild.BUDGET and CafBuild.BUDGET - CafBuild.cost(ready) < 1.0, "a ready build spends the budget (%.1f)" % CafBuild.cost(ready))
+	_expect(profile.overall() == CafBuild.START_OVERALL and CafBuild.ceiling(ready) >= 80, "it starts at 60 and can pass 80")
+	_expect(not profile.change_cap("takedown_offense", 1), "nothing goes up with the budget spent")
+	_expect(profile.caps.is_empty() and profile.change_cap("clinch_offense", -1) and profile.caps["clinch_offense"] == int(ready["clinch_offense"]) - 1, "lowering a cap makes the build his own")
+	_expect(profile.budget_left() >= 1.0 and profile.overall() == CafBuild.START_OVERALL, "the points come back, and he still starts at 60")
+	for step: int in range(60):
+		profile.change_cap("submission_defense", -1)
+	_expect(profile.build_caps()["submission_defense"] >= int(profile.build_caps()["submission_offense"]) - CafBuild.LINK, "defense stays within %d of the attack" % CafBuild.LINK)
+	for step: int in range(60):
+		profile.change_cap("strength", 1)
+	var highest: Dictionary = CafBuild.body_max(170, 180)
+	_expect(profile.build_caps()["strength"] <= int(highest["strength"]) and CafBuild.block_reason(profile.build_caps(), 170, 180) == "", "no cap passes the body, and the build stays legal")
+	var floor_caps: Dictionary = profile.build_caps()
+	floor_caps["cardio"] = CafBuild.FLOOR - 1
+	_expect(CafBuild.block_reason(floor_caps, 170, 180) != "", "no cap under the floor")
+	var copy: CafProfile = CafProfile.from_dict(profile.to_dict())
+	_expect(copy.build_caps() == profile.build_caps() and copy.archetype_id == profile.archetype_id, "the caps are saved")
+	copy.change_body(120, 0)
+	_expect(CafBuild.block_reason(copy.build_caps(), copy.weight_lbs, copy.height_cm) == "" or CafBuild.cost(copy.build_caps()) <= CafBuild.BUDGET, "another body brings the caps inside it")
+	copy.upgrades = {"cardio": 200, "strength": 200}
+	_expect(copy.ratings()["cardio"] == copy.build_caps()["cardio"], "ratings stop at the caps")
+	copy.cycle_archetype(1)
+	_expect(copy.caps.is_empty(), "◀ ▶ deals a ready build again")
+	for id: String in CafBuild.ids():
+		var caps: Dictionary = CafBuild.fitted(id)
+		_expect(CafBuild.closest(caps) == id, "%s is closest to itself" % id)
+		for overall: int in [60, 70, 80, 86]:
+			var grown: Dictionary = CafBuild.at_overall(caps, overall)
+			_expect(CafArchetype.overall(grown) == overall, "%s at %d has that overall (%d)" % [id, overall, CafArchetype.overall(grown)])
+		var half: Dictionary = CafBuild.at_overall(caps, 72)
+		_expect(CafBuild.KEYS.size() == 13 and Array(CafBuild.KEYS).all(func(key: String) -> bool: return int(half[key]) <= int(caps[key]) + 1), "%s grows inside its caps" % id)
+	_expect(CafBuild.describe(CafBuild.fitted("wrestler")).begins_with("WRESTLING") and CafBuild.areas(CafBuild.fitted("guard_player"))[0] == "bottom", "the name comes from the strongest areas")
+	var strong: Dictionary = CafBuild.fitted("wrestler")
+	strong["strength"] = 99
+	var slippery: Dictionary = CafBuild.fitted("wrestler")
+	for key: String in CafBuild.KEYS:
+		slippery[key] = 85 if key.ends_with("_defense") else 80
+	_expect(CafBuild.describe(strong) == "ANVIL" and CafBuild.describe(slippery) == "RUBBER", "the strongest is an anvil, the one who defends everything is rubber")
+	_expect(CafBuild.strengths(CafBuild.fitted("leg_locker"))[0] == "submission_offense" and CafBuild.bad_matchup("wrestler") != "wrestler", "strengths and the bad matchup for the hints")
 
 
 func _test_generic_characters() -> void:

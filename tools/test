@@ -28,6 +28,7 @@ tests/run_venue_walkway_tests.gd
 tests/run_corner_coaches_tests.gd
 tests/run_awards_podium_tests.gd
 tests/run_traits_tests.gd
+tests/run_build_tests.gd
 tests/run_career_tests.gd
 tests/run_career_messages_tests.gd
 tests/run_referee_sfx_tests.gd

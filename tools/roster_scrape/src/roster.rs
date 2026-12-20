@@ -34,7 +34,7 @@ const GYMS: [&str; 12] = [
 ];
 /// The career's first year (CareerState.START_YEAR).
 const FIRST_SEASON: u32 = 2026;
-const STYLES: [&str; 6] = ["guard_player", "pressure_passer", "leg_locker", "wrestler", "judoka", "clinch"];
+const STYLES: [&str; 5] = ["guard_player", "pressure_passer", "leg_locker", "wrestler", "judoka"];
 const COUNTRIES: [&str; 10] = ["br", "br", "br", "br", "br", "us", "us", "us", "gb", "jp"];
 
 /// FloGrappling's nine no-gi classes in pounds (300 = no limit), lightest first: the same
@@ -95,7 +95,7 @@ pub fn game_name(real: &str, taken: &mut HashSet<String>) -> String {
 pub fn archetype(record: Option<&Record>, name: &str) -> &'static str {
     // No record to read: a draw with the mix the game already used for IBJJF brackets.
     let draw = stable(name) % 100;
-    let fallback = STYLES[[25, 47, 65, 80, 90, 100].iter().position(|edge| draw < *edge).unwrap_or(0)];
+    let fallback = STYLES[[25, 47, 65, 90, 100].iter().position(|edge| draw < *edge).unwrap_or(0)];
     let Some(record) = record else { return fallback };
     let total: u32 = record.finishes.iter().map(|finish| finish.1).sum();
     let share = |words: &[&str]| -> f32 {
@@ -120,7 +120,7 @@ pub fn archetype(record: Option<&Record>, name: &str) -> &'static str {
         return "guard_player";
     }
     if says(&["guillotine", "front head", "darce", "clinch"]) || (total >= 4 && share(&["guillotine", "darce", "anaconda", "ezekiel"]) >= 0.3) {
-        return "clinch";
+        return "wrestler";
     }
     if total >= 4 && share(&["triangle", "armbar", "omoplata"]) >= 0.4 {
         return "guard_player";
@@ -175,7 +175,8 @@ pub fn athlete(division: usize, rank: usize, flo_rank: Option<usize>, source: Op
         other => other,
     };
     let kind = archetype(told, &name);
-    let style = style::read(fights, &seed, FIRST_SEASON).unwrap_or_else(|| style::drawn(kind, &seed));
+    let mut style = style::read(fights, &seed, FIRST_SEASON).unwrap_or_else(|| style::drawn(kind, &seed));
+    (style.tendencies, style.trust) = style::tendencies(fights, &seed, FIRST_SEASON, flo_rank.is_some());
     Athlete {
         id: format!("{filter}_{:02}", rank + 1),
         archetype: kind,
