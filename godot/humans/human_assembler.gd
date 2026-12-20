@@ -89,16 +89,21 @@ static func _shave(rig: FighterRig) -> void:
 static func _wear_uniform(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
 	## Rash guard, shorts and the lycra under them.
 	var short_sleeves: bool = HumanClothes.short_sleeves(look.clothes)
-	var shown: PackedStringArray = FIGHTER_SKIN + PackedStringArray(["sleeves", "wrists"]) if short_sleeves else FIGHTER_SKIN
+	# Leggings are the lycra under the shorts carried down to the ankle, in place of the skin.
+	var tights: String = HumanClothes.leggings(look.clothes)
+	var bare: PackedStringArray = FIGHTER_SKIN if tights == "" else PackedStringArray(["head", "hands", "feet"])
+	var under: PackedStringArray = PackedStringArray(["shorts"]) if tights == "" else PackedStringArray(["shorts", "legs"])
+	var lycra: Material = CompressionShorts.lycra(tights)
+	var shown: PackedStringArray = bare + PackedStringArray(["sleeves", "wrists"]) if short_sleeves else bare
 	if HumanClothes.shirtless(look.clothes):
 		return [
-			_wear(rig, BODY_NODE, "body", FIGHTER_SKIN + BARE_CHEST, weights, HumanMaterials.skin(look), look.residual_file),
-			_wear(rig, LYCRA_NODE, "body", ["shorts"], weights, CompressionShorts.lycra()),
+			_wear(rig, BODY_NODE, "body", bare + BARE_CHEST, weights, HumanMaterials.skin(look), look.residual_file),
+			_wear(rig, LYCRA_NODE, "body", under, weights, lycra),
 			_wear(rig, "HumanShorts", "shorts", [], weights, HumanClothes.shorts(look.clothes)),
 		]
 	return [
 		_wear(rig, BODY_NODE, "body", shown, weights, HumanMaterials.skin(look), look.residual_file),
-		_wear(rig, LYCRA_NODE, "body", ["shorts"], weights, CompressionShorts.lycra()),
+		_wear(rig, LYCRA_NODE, "body", under, weights, lycra),
 		_wear(rig, "HumanRashGuard", "rash_short" if short_sleeves else "rash_long", [], weights, HumanClothes.rash_guard(look.clothes)),
 		_wear(rig, "HumanShorts", "shorts", [], weights, HumanClothes.shorts(look.clothes)),
 	]

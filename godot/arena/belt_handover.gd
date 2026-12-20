@@ -1,42 +1,43 @@
 class_name BeltHandover
 extends Node3D
-## The belt ceremony of a title bout (operator, 13/12/2026: "recrie a cerimônia
-## do original no UFC BJJ"). In the original the belt is a scene actor
-## (`OBJ(1020)`, `DAT/pms/pb/3650…3674`): a presenter (`cast(12)`) carries it in
-## his right hand (`Bip R Hand`, scenes 3670/3671/3673/3674) and gives it to the
-## winner, who ends up wearing it (analysis/motion_assets/belt_ceremony_probe).
-## The scene animation itself is not decoded, so the timing here is inferred:
-## the presenter walks in with the belt in his hand, waits a beat in front of the
-## champion and puts it on his shoulder.
-## Example: BeltHandover.begin(arena, winner_rig, loser_rig)
+## The belt scene of a title bout, as the original plays it (operator, 13/12/2026:
+## "recrie a cerimônia do original no UFC BJJ"; 20/12/2026: "vamos recriar a cerimonia
+## de entrega de cinturão do UFC no UFC bjj"). It is one of the original's own winner
+## scenes, `DAT/pms/pb/3670_00.ypc.yz`, decoded by tools/export_belt_scene.py: the
+## referee (cast 2) lifts the champion's arm (cast 1) while the presenter (cast 12)
+## walks up behind him with the belt in his right hand (`OBJ(1020)` under his
+## `Bip R Hand`) and holds it up over the champion's shoulder. The scene ends there,
+## and so does this one: in none of the 21 belt scenes does the belt change hands or
+## shape (analysis/motion_assets/belt_ceremony_probe).
+## The belt drawn is the UFC BJJ one from Tripo, a closed loop, put where the
+## original's open strap has its plate.
+## Example: BeltHandover.begin(arena, winner_rig, arena_referee)
 
+const LIBRARY_PATH: String = "res://assets/belt_ceremony/belt_ceremony.res"
+const SCENE: String = "3670"
 const PRESENTER: String = "belt_presenter"
 const BELT_ASSET: String = "belts/ufc-bjj-champion"
-## Fitted size of the belt model (m), hanging from where it is held.
-const BELT_SIZE: Vector3 = Vector3(0.3, 0.8, 0.22)
-const START_DISTANCE_M: float = 4.0
-const STOP_DISTANCE_M: float = 1.0
-const HANDOVER_PAUSE_SEC: float = 1.6
-const SHOULDER_BONE: String = "Bip R Clavicle"
-const HAND_BONE: String = "Bip R Hand"
+## The Tripo loop in the frame of the original belt's root: its plate faces +X there,
+## the strap runs along Y and the plate's top points to -Z (measured on the posed
+## `020.ymx`); 0.8 brings the plate to the original's 28 cm.
+const BELT_SCALE: float = 0.8
+const BELT_PLATE_M: Vector3 = Vector3(0.19, 0.173, 0.0)
+const HIP_BONES: PackedStringArray = ["Bip L Thigh", "Bip R Thigh"]
 
-enum Stage { WALK, PRESENT, WORN }
-
-var stage: Stage = Stage.WALK
 var presenter: FighterRig
 var winner: FighterRig
 var belt: Node3D
-var _heading: Vector2 = Vector2.ZERO
-var _spot: Vector3 = Vector3.ZERO
-var _timer: float = 0.0
-var _walk_speed: float = MixamoMotion.WALK_SPEED_M_S
+var length_sec: float = 0.0
+var _clock: float = 0.0
+var _hand: int = -1
+var _held: Transform3D = Transform3D.IDENTITY
 
 
-static func begin(arena: Node3D, champion: FighterRig, other: FighterRig) -> BeltHandover:
+static func begin(arena: Node3D, champion: FighterRig, official: Referee) -> BeltHandover:
 	var handover: BeltHandover = BeltHandover.new()
 	handover.name = "BeltHandover"
 	arena.add_child(handover)
-	handover._start(champion, other)
+	handover._start(champion, official)
 	return handover
 
 
@@ -44,70 +45,102 @@ static func title_bout(ruleset: String) -> bool:
 	return ruleset == "ufc_bjj_title"
 
 
-func _start(champion: FighterRig, other: FighterRig) -> void:
+static func clip(role: String) -> String:
+	## Example: clip("WINNER") -> "PB3670_WINNER"
+	return "PB%s_%s" % [SCENE, role]
+
+
+func _start(champion: FighterRig, official: Referee) -> void:
 	winner = champion
-	var at: Vector3 = champion.get_pelvis_world_position()
-	var away: Vector3 = at - other.get_pelvis_world_position()
-	away.y = 0.0
-	var side: Vector3 = away.normalized().cross(Vector3.UP)
-	_heading = Vector2(-side.x, -side.z).normalized()
-	_spot = Vector3(at.x + side.x * STOP_DISTANCE_M, 0.0, at.z + side.z * STOP_DISTANCE_M)
+	_add_presenter()
+	ExtraMotion.install(winner, LIBRARY_PATH)
+	var scene: Transform3D = scene_place(winner, clip("WINNER"))
+	for rig: FighterRig in [winner, presenter]:
+		rig.global_transform = Transform3D(scene.basis, Vector3(scene.origin.x, rig.global_position.y, scene.origin.z))
+	winner.play_clip(clip("WINNER"), false, 0.0)
+	presenter.play_clip(clip("PRESENTER"), false, 0.0)
+	if official != null:
+		ExtraMotion.install(official.rig, LIBRARY_PATH)
+		official.play_scene(clip("REFEREE"), scene)
+	length_sec = winner.anim_player.get_animation(clip("WINNER")).length
+	_add_belt()
+
+
+func _add_presenter() -> void:
 	presenter = FighterRig.new()
 	presenter.name = "BeltPresenter"
 	add_child(presenter, true)
 	presenter.setup(Color.BLACK)
 	presenter.mode = FighterRig.Mode.WALK
 	HumanAssembler.dress(presenter, HumanStaff.named(PRESENTER))
-	MixamoMotion.install(presenter)
-	_walk_speed = MixamoMotion.speed("MX_WALK")
-	presenter.play_clip("MX_WALK", true, 0.0)
-	var start: Vector3 = _spot + Vector3(side.x, 0.0, side.z) * (START_DISTANCE_M - STOP_DISTANCE_M)
-	presenter.global_position = Vector3(start.x, champion.global_position.y, start.z)
-	_face(presenter, _spot - start)
-	belt = TripoVenueModel.place(self, BELT_ASSET, Transform3D(), BELT_SIZE)
+	ExtraMotion.install(presenter, LIBRARY_PATH)
+	presenter.global_position.y = winner.global_position.y
 
 
-func _physics_process(delta: float) -> void:
-	presenter.advance_pose(delta)
-	match stage:
-		Stage.WALK:
-			_walk(delta)
-		Stage.PRESENT:
-			_present(delta)
+func _add_belt() -> void:
+	var entry: Dictionary = scene_entry()
+	var held: Dictionary = entry.get("belt", {})
+	_hand = presenter.skeleton.find_bone(str(held.get("bone", "")))
+	if _hand < 0 or held.get("holder", "") != "PRESENTER":
+		push_error("BeltHandover: scene %s has the belt on '%s'; expected a bone of the presenter" % [SCENE, held.get("bone", "")])
+		return
+	var at: Array = held["position"][0]
+	var turn: Array = held["rotation"][0]
+	_held = Transform3D(Basis(Quaternion(turn[1], turn[2], turn[3], turn[4]).normalized()), Vector3(at[1], at[2], at[3])) * loop_fit()
+	belt = TripoVenueModel.scene_of(BELT_ASSET).instantiate() as Node3D
+	add_child(belt)
 	_place_belt()
 
 
-func _walk(delta: float) -> void:
-	var to_spot: Vector3 = _spot - presenter.global_position
-	to_spot.y = 0.0
-	if to_spot.length() <= _walk_speed * delta:
-		presenter.global_position += to_spot
-		_face(presenter, Vector3(winner.global_position.x - _spot.x, 0.0, winner.global_position.z - _spot.z))
-		presenter.crossfade_to("MX_IDLE", true, 0.3)
-		stage = Stage.PRESENT
-		return
-	presenter.global_position += to_spot.normalized() * _walk_speed * delta
+static func scene_entry() -> Dictionary:
+	## The camera and the belt of the scene, from the exporter's JSON.
+	var path: String = LIBRARY_PATH.get_basename() + ".json"
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if manifest is Dictionary:
+		for entry: Dictionary in (manifest as Dictionary).get("scenes", []):
+			if entry.get("scene", "") == SCENE:
+				return entry
+	push_error("BeltHandover: %s has no scene %s; run tools/export_belt_scene.py %s" % [path, SCENE, SCENE])
+	return {}
 
 
-func _present(delta: float) -> void:
-	_timer += delta
-	if _timer >= HANDOVER_PAUSE_SEC:
-		stage = Stage.WORN
+static func loop_fit() -> Transform3D:
+	## The Tripo loop (plate to +X, up +Y, strap along Z) in the original root's frame.
+	var basis: Basis = Basis(Vector3(1.0, 0.0, 0.0), Vector3(0.0, 0.0, -1.0), Vector3(0.0, 1.0, 0.0)) * BELT_SCALE
+	return Transform3D(basis, -(basis * BELT_PLATE_M))
+
+
+static func scene_place(rig: FighterRig, opening: String) -> Transform3D:
+	## Where the scene's origin goes so its first frame has the rig's hips where they
+	## are now, turned as they are now. The rig is left in that first frame.
+	var here: Transform3D = _stance(rig)
+	var kept: Transform3D = rig.global_transform
+	rig.global_transform = Transform3D.IDENTITY
+	rig.pose_clip_at(opening, false, 0.0)
+	var there: Transform3D = _stance(rig)
+	rig.global_transform = kept
+	return here * there.affine_inverse()
+
+
+static func _stance(rig: FighterRig) -> Transform3D:
+	## Hips on the floor, turned with the line between the two thighs.
+	var left: Vector3 = rig.get_bone_world_position(HIP_BONES[0])
+	var right: Vector3 = rig.get_bone_world_position(HIP_BONES[1])
+	var middle: Vector3 = (left + right) * 0.5
+	return Transform3D(Basis(Vector3.UP, atan2(left.x - right.x, left.z - right.z)), Vector3(middle.x, 0.0, middle.z))
+
+
+func _physics_process(delta: float) -> void:
+	_clock += delta
+	presenter.advance_pose(delta)
+	_place_belt()
 
 
 func _place_belt() -> void:
-	## Follows the carrier's bone upright, hanging below it.
-	var carrier: FighterRig = presenter if stage != Stage.WORN else winner
-	var bone: String = HAND_BONE if stage != Stage.WORN else SHOULDER_BONE
-	var anchor: Vector3 = carrier.get_bone_world_position(bone)
-	var forward: Vector3 = carrier.global_transform.basis.z
-	belt.global_position = anchor + Vector3(0.0, -BELT_SIZE.y, 0.0) + (forward * 0.1 if stage == Stage.WORN else Vector3.ZERO)
-	belt.global_rotation = Vector3(0.0, carrier.global_rotation.y, 0.0)
+	if belt != null:
+		belt.global_transform = presenter.skeleton.global_transform * presenter.skeleton.get_bone_global_pose(_hand) * _held
 
 
-static func _face(rig: FighterRig, direction: Vector3) -> void:
-	rig.global_rotation = Vector3(0.0, atan2(direction.x, direction.z), 0.0)
-
-
-func worn() -> bool:
-	return stage == Stage.WORN
+func over() -> bool:
+	## The scene played to its last frame, which is held.
+	return _clock >= length_sec

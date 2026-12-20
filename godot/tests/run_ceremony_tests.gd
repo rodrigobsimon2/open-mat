@@ -16,6 +16,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_celebration_choice()
 	_test_post_bout_handshake()
+	_test_winner_arm_raise()
 	_test_aside_spot()
 	_test_cinematic_lens()
 	await _test_presence()
@@ -274,7 +275,39 @@ func _test_submission_ceremony() -> void:
 		winner_top_while_celebrating > 1.4,
 		"the winner is on his feet (head %.2f m)" % winner_top_while_celebrating
 	)
-	_expect(ceremony.handshake != null and ceremony.handshake.walking and arena.fighter_a.current_clip() == PostBoutHandshake.WALK_CLIP, "after the celebration the two walk to each other (%s)" % arena.fighter_a.current_clip())
+	# Operator 20/12/2026: the referee lifts the winner's arm, and the handshake is optional.
+	_expect(ceremony.arm_raise != null and ceremony.arm_raise.walking and ceremony.handshake == null and referee.in_line, "after the celebration the two line up beside the referee")
+	_expect(not ceremony.closed() and not ceremony.can_shake(), "the bout is not closed while the arm is on its way")
+	var raised: float = 0.0
+	# The referee's body is the original's announce gesture (operator 20/12/2026: "a mão do
+	# juiz tem que estar no pulso do lutador, não tem essa animação no original?").
+	var gesture: String = ""
+	var off_wrist: float = 9.0
+	var off_other: float = 9.0
+	var behind: float = 0.0
+	var aside: float = 9.0
+	for _frame: int in range(20 * Engine.physics_ticks_per_second):
+		if ceremony.arm_raise.over:
+			break
+		raised = maxf(raised, ceremony.arm_raise.lift)
+		var raise: WinnerArmRaise = ceremony.arm_raise
+		if raise.lift > 0.99:
+			gesture = referee.rig.current_clip()
+			var hips: Vector2 = Vector2(referee.rig.get_pelvis_world_position().x, referee.rig.get_pelvis_world_position().z) - raise.middle
+			behind = -hips.dot(raise.facing)
+			aside = minf(aside, absf(hips.dot(raise._left())))
+			var other: String = "R" if raise.official_side == "L" else "L"
+			off_wrist = minf(off_wrist, GymGrip.palm(referee.rig, raise.official_side).distance_to(raise.winner.get_bone_world_position(GymGrip.ARM_CHAINS[raise.winner_side][2])))
+			off_other = minf(off_other, GymGrip.palm(referee.rig, other).distance_to(raise.loser.get_bone_world_position(GymGrip.ARM_CHAINS[raise.loser_side][2])))
+		await physics_frame
+	var line_up: float = arena.fighter_a.get_pelvis_world_position().distance_to(arena.fighter_b.get_pelvis_world_position())
+	_expect(ceremony.arm_raise.over and raised > 0.99 and line_up < WinnerArmRaise.SPACING_M * 2.0 + 0.2, "the arm goes all the way up in the arena (lift %.2f, %.2f m apart)" % [raised, line_up])
+	_expect(gesture == ceremony.arm_raise.announce_clip() and gesture in [WinnerArmRaise.ANNOUNCE_LEFT, WinnerArmRaise.ANNOUNCE_RIGHT], "the referee plays the original announce gesture (%s)" % gesture)
+	_expect(aside < 0.15 and behind > 0.15 and behind < 0.8, "he stands behind the middle of the line (%.2f m aside, %.2f m behind)" % [aside, behind])
+	_expect(off_wrist < 0.09 and off_other < 0.12, "with a wrist in each hand (%.2f m and %.2f m off)" % [off_wrist, off_other])
+	_expect(ceremony.closed() and ceremony.can_shake() and not referee.in_line and arena.fighter_a.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP, "then the bout is closed, the referee steps back and nobody shakes hands unasked (%s)" % arena.fighter_a.current_clip())
+	ceremony.shake_hands()
+	_expect(ceremony.handshake != null and ceremony.handshake.walking and not ceremony.closed() and arena.fighter_a.current_clip() == PostBoutHandshake.WALK_CLIP, "asked for, the two walk to each other (%s)" % arena.fighter_a.current_clip())
 	for _frame: int in range(10 * Engine.physics_ticks_per_second):
 		if not ceremony.handshake.walking:
 			break
@@ -327,7 +360,9 @@ func _test_decision_and_draw() -> void:
 
 
 func _test_title_belt() -> void:
-	## Operator 13/12/2026: the UFC BJJ title bout ends with the belt handover.
+	## Operator 20/12/2026: "vamos recriar a cerimonia de entrega de cinturão do UFC no
+	## UFC bjj". A title bout cuts from the line-up to the original's belt scene.
+	_expect((BeltHandover.loop_fit() * BeltHandover.BELT_PLATE_M).length() < 0.0001, "the loop's plate sits on the original belt's root")
 	for ruleset: String in ["ufc_bjj_title", "ufc_bjj"]:
 		var arena: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
 		arena.ruleset = ruleset
@@ -336,27 +371,53 @@ func _test_title_belt() -> void:
 		await _wait(60)
 		Engine.time_scale = 4.0
 		arena.end_by_decision(1, "unanimous")
+		var stood: Vector3 = Vector3.ZERO
 		for _i: int in range(60 * 25):
 			await physics_frame
-			if arena.ceremony.phase == BoutCeremony.Phase.DONE:
+			if arena.ceremony.belt_handover != null or arena.ceremony.closed():
 				break
+			stood = (arena.fighter_b if arena.winner_red else arena.fighter_a).get_pelvis_world_position()
 		var handover: BeltHandover = arena.ceremony.belt_handover
 		if ruleset == "ufc_bjj":
-			_expect(handover == null, "a normal bout hands out no belt")
+			_expect(handover == null, "a normal bout has no belt scene")
 		else:
-			_expect(handover != null and handover.stage == BeltHandover.Stage.WALK, "the presenter walks in with the belt")
-			for _i: int in range(60 * 20):
-				await physics_frame
-				if handover.worn():
-					break
-			_expect(handover.worn(), "the belt ends on the champion")
-			_expect(handover.belt.global_position.distance_to(handover.winner.get_pelvis_world_position()) < 1.2, "the belt hangs by the champion")
+			_expect(handover != null and not arena.ceremony.closed(), "the title bout goes from the line-up to the belt scene")
+			await _belt_scene(arena, handover, stood)
 		Engine.time_scale = 1.0
 		arena.queue_free()
 		await _wait(2)
 
 
+func _belt_scene(arena: GrapplingArena, handover: BeltHandover, stood: Vector3) -> void:
+	var champion: FighterRig = handover.winner
+	var jump: Vector3 = champion.get_pelvis_world_position() - stood
+	_expect(Vector2(jump.x, jump.z).length() < 0.15, "the scene opens with the champion where he stood (%.2f m)" % Vector2(jump.x, jump.z).length())
+	_expect(champion.current_clip() == BeltHandover.clip("WINNER") and arena.ceremony.referee.rig.current_clip() == BeltHandover.clip("REFEREE"), "champion and referee play the original scene")
+	var nearest_loser: float = 99.0
+	var worst_grip: float = 0.0
+	var highest_foot: float = 0.0
+	for _i: int in range(60 * 25):
+		await physics_frame
+		var presenter: Vector3 = handover.presenter.get_pelvis_world_position()
+		var loser: Vector3 = (arena.fighter_a if arena.winner_red else arena.fighter_b).get_pelvis_world_position()
+		nearest_loser = minf(nearest_loser, Vector2(presenter.x - loser.x, presenter.z - loser.z).length())
+		worst_grip = maxf(worst_grip, handover.belt.global_position.distance_to(handover.presenter.get_bone_world_position("Bip R Hand")))
+		var floor_y: float = champion.global_position.y
+		highest_foot = maxf(highest_foot, minf(champion.get_bone_world_position("Bip L Foot").y, champion.get_bone_world_position("Bip R Foot").y) - floor_y)
+		if handover.over():
+			break
+	_expect(handover.over() and arena.ceremony.closed(), "the scene plays to its end and closes the bout")
+	_expect(worst_grip < 0.6, "the belt stays in the presenter's right hand (%.2f m)" % worst_grip)
+	_expect(nearest_loser > 0.45, "the presenter does not walk through the loser (%.2f m)" % nearest_loser)
+	_expect(highest_foot < 0.3, "the champion keeps a foot on the mat (%.2f m)" % highest_foot)
+	var plate: Vector3 = handover.belt.global_position
+	var head: Vector3 = champion.get_bone_world_position("Bip Head")
+	_expect(plate.y - champion.global_position.y > 1.3 and plate.distance_to(head) < 2.5, "it ends with the belt held up behind the champion (%.2f m high, %.2f m away)" % [plate.y - champion.global_position.y, plate.distance_to(head)])
+
+
 func _test_post_bout_handshake() -> void:
+
+
 	## Operator 09/12/2026: only at the end of the bout do they shake hands; the
 	## loser stays on his feet in Idle, the winner in Happy Idle.
 	var winner: FighterRig = FighterRig.new()
@@ -399,3 +460,81 @@ func _test_post_bout_handshake() -> void:
 	_expect(not shake.shaking and winner.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP and loser.current_clip() == PostBoutClips.IDLE_CLIP, "then the winner waits in Happy Idle and the other in Idle, on his feet")
 	winner.queue_free()
 	loser.queue_free()
+
+
+func _test_winner_arm_raise() -> void:
+	## Operator 20/12/2026: the arm raise is back, "mas dessa vez sem aqueles erros
+	## grotescos de braços torcendo".
+	var rigs: Array[FighterRig] = []
+	for _index: int in range(3):
+		var rig: FighterRig = FighterRig.new()
+		root.add_child(rig)
+		rig.setup(Color.BLUE)
+		rigs.append(rig)
+	var winner: FighterRig = rigs[0]
+	var loser: FighterRig = rigs[1]
+	var official: FighterRig = rigs[2]
+	winner.global_position = Vector3(-1.4, 0.0, 0.3)
+	loser.global_position = Vector3(1.2, 0.0, -0.5)
+	var raise: WinnerArmRaise = WinnerArmRaise.begin(winner, loser, official, Vector3(0.0, 1.5, 6.0))
+	_expect(raise.walking and raise.facing.dot(Vector2(0.0, 6.0) - raise.middle) > 0.0, "the line faces the camera")
+	MixamoMotion.install(official)
+	official.global_transform = Transform3D(Basis(Vector3.UP, atan2(raise.facing.x, raise.facing.y)), Vector3(raise.middle.x, 0.0, raise.middle.y))
+	official.play_clip(WinnerArmRaise.LINE_CLIP, true, 0.0)
+	var step: float = 1.0 / 60.0
+	var side: String = ""
+	var worst_turn: float = 0.0
+	var worst_elbow: float = 0.0
+	var worst_roll: float = 0.0
+	var roll: Vector3 = Vector3.ZERO
+	var across: Vector3 = Vector3.ZERO
+	var top: Dictionary = {}
+	var forearm: Vector3 = Vector3.ZERO
+	var elbow: Vector3 = Vector3.ZERO
+	for _frame: int in range(1500):
+		for rig: FighterRig in rigs:
+			rig.advance_pose(step)
+		raise.advance(step)
+		if raise.over:
+			break
+		if raise.walking:
+			continue
+		side = raise.winner_side
+		if side == "":
+			continue
+		var chain: Array = GymGrip.ARM_CHAINS[side]
+		var official_side: String = raise.official_side
+		var now: Vector3 = (winner.get_bone_world_position(chain[2]) - winner.get_bone_world_position(chain[1])).normalized()
+		var joint: Vector3 = official.get_bone_world_position(GymGrip.ARM_CHAINS[official_side][1])
+		var hand_axes: Basis = winner.skeleton.global_basis * winner.skeleton.get_bone_global_pose(winner.skeleton.find_bone(chain[2])).basis
+		if roll != Vector3.ZERO:
+			worst_roll = maxf(worst_roll, rad_to_deg(maxf(roll.angle_to(hand_axes.x), across.angle_to(hand_axes.z))))
+		roll = hand_axes.x
+		across = hand_axes.z
+		if forearm != Vector3.ZERO:
+			worst_turn = maxf(worst_turn, rad_to_deg(forearm.angle_to(now)))
+			worst_elbow = maxf(worst_elbow, elbow.distance_to(joint))
+		forearm = now
+		elbow = joint
+		if raise.lift >= 0.999 and top.is_empty():
+			var upper: Vector3 = winner.get_bone_world_position(chain[1]) - winner.get_bone_world_position(chain[0])
+			top = {
+				"hand": winner.get_bone_world_position(chain[2]).y - winner.get_bone_world_position("Bip Head").y,
+				"feet": absf((loser.global_basis.inverse() * (loser.get_bone_world_position("Bip L Foot") - loser.get_bone_world_position("Bip R Foot"))).z),
+				"clip": loser.current_clip(),
+				"bent": rad_to_deg(upper.angle_to(now)),
+				"gap": GymGrip.palm(official, official_side).distance_to(winner.get_bone_world_position(chain[2])),
+			}
+	_expect(not raise.walking and winner.get_pelvis_world_position().distance_to(loser.get_pelvis_world_position()) < WinnerArmRaise.SPACING_M * 2.0 + 0.1, "the two stand in line beside the referee")
+	# Operator 20/12/2026: "tá tudo torto": the three stand square, feet level and shoulders to the camera.
+	_expect(str(top.get("clip", "")) == WinnerArmRaise.LINE_CLIP and float(top.get("feet", 1.0)) < 0.06, "standing square, one foot %.2f m ahead of the other" % float(top.get("feet", 1.0)))
+	_expect(not top.is_empty() and float(top["hand"]) > 0.15, "the winner's hand goes up over his head (%.2f m)" % float(top.get("hand", 0.0)))
+	_expect(float(top.get("bent", 90.0)) < 25.0, "on an arm as straight as it hangs (elbow %.1f degrees)" % float(top.get("bent", 90.0)))
+	# Operator 20/12/2026: "o movimento não pode ter torções". Half a turn in 0.7 s is 6.4 degrees a frame at its fastest.
+	_expect(worst_roll < 8.0, "the hand never rolls faster than the arm turns (%.1f degrees in a frame)" % worst_roll)
+	_expect(float(top.get("gap", 1.0)) < 0.09, "with the referee's hand on his wrist (%.3f m from the palm)" % float(top.get("gap", 1.0)))
+	_expect(worst_turn < 8.0 and worst_elbow < 0.05, "and no arm jumps or flips on the way (%.1f degrees and %.3f m in a frame)" % [worst_turn, worst_elbow])
+	_expect(raise.over and winner.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP and loser.current_clip() == PostBoutClips.IDLE_CLIP, "then the winner waits in Happy Idle and the other in Idle")
+	_expect(is_zero_approx(WinnerArmRaise.lift_at(0.3)) and is_equal_approx(WinnerArmRaise.lift_at(2.0), 1.0) and is_zero_approx(WinnerArmRaise.lift_at(60.0)), "the arm waits, goes up, stays and comes down")
+	for rig: FighterRig in rigs:
+		rig.queue_free()

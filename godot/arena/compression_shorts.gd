@@ -10,10 +10,12 @@ extends RefCounted
 
 const LYCRA_COLOR: Color = Color(0.03, 0.03, 0.035)
 const LYCRA_ROUGHNESS: float = 0.35
+const WHITE_LYCRA_COLOR: Color = Color(0.86, 0.86, 0.84)
 const LINING_COLOR: Color = Color(0.012, 0.012, 0.015)
 
 static var _lining: StandardMaterial3D = null
 static var _lycra: StandardMaterial3D = null
+static var _white: StandardMaterial3D
 
 
 static func lining() -> StandardMaterial3D:
@@ -28,8 +30,15 @@ static func lining() -> StandardMaterial3D:
 	return _lining
 
 
-static func lycra() -> StandardMaterial3D:
-	## Plain near-black, slightly glossy; no textures.
+static func lycra(colour: String = "") -> StandardMaterial3D:
+	## Plain and slightly glossy, no textures: near-black, or white for white leggings.
+	## Example: CompressionShorts.lycra("white")
+	if colour == "white":
+		if _white == null:
+			_white = StandardMaterial3D.new()
+			_white.albedo_color = WHITE_LYCRA_COLOR
+			_white.roughness = LYCRA_ROUGHNESS
+		return _white
 	if _lycra == null:
 		_lycra = StandardMaterial3D.new()
 		_lycra.albedo_color = LYCRA_COLOR

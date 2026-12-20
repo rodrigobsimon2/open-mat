@@ -259,6 +259,13 @@ func begin() -> void:
 	if stroll != null:
 		_on_the_mat()
 	phase = "train"
+	# A drill is not a bout (operator 20/12/2026: "o tempo é corrido e tem contagem de
+	# pontos no drill tecnico", "quando chega em 0:00 fica travando e resetando para o
+	# meio"): no bout clock, no score and no scoreboard, only the card's own time, and a
+	# partner who only defends. The bout clock ran out before the card's and set the
+	# position again for ever.
+	arena.practice = activity != SPARRING
+	arena.opponent.defend_only = activity != SPARRING
 	_show_fight_hud(true)
 	_partner_level(0 if activity == SPARRING else DRILL_PARTNER_EDGE)
 	_stage(true)
@@ -366,7 +373,7 @@ func _run_drill(delta: float) -> void:
 		_seen = moves_done()
 		reps += 1
 		_restage_in = RESTAGE_SEC
-	elif _restage_in < 0.0 and arena.bout.phase == BoutDirector.Phase.OVER:
+	elif _restage_in < 0.0 and (arena.bout_finished or arena.bout.phase == BoutDirector.Phase.OVER):
 		_restage_in = RESTAGE_SEC  # tapped or the clock: the position is set again
 	over = reps >= DRILL_REPS or left_sec <= 0.0
 	if card != null:

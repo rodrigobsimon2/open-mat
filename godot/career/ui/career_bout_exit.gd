@@ -10,10 +10,15 @@ const PROMPT_DELAY_SECONDS: float = 5.0
 ## The prompt waits for the handshake that closes the bout (operator 13/12/2026: he was taken
 ## away "ao invés de levantar, apertar a mão"), or this long if the ceremony never gets there.
 const CEREMONY_TIMEOUT_SECONDS: float = 30.0
+const PROMPT_PX: float = 760.0
+const SHAKE_PROMPT: String = "□  SHAKE HANDS"
 
 var arena: GrapplingArena
 var session: CareerSession
 var prompt: BroadcastPanel
+## "□  SHAKE HANDS" beside the prompt, while the handshake can still be asked for.
+var shake_caption: RichTextLabel
+var caption: RichTextLabel
 var _over_time: float = -1.0
 var _done: bool = false
 
@@ -32,11 +37,16 @@ func _ready() -> void:
 	PauseMenu.ensure_pad_buttons()
 	prompt = BroadcastPanel.new()
 	prompt.stripe = BroadcastStyle.RED
-	prompt.position = Vector2((1920.0 - 520.0) * 0.5, 120.0)
-	prompt.size = Vector2(520.0, 52.0)
-	var caption: RichTextLabel = PadGlyphs.rich("✕  CONTINUE", 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
+	prompt.position = Vector2((1920.0 - PROMPT_PX) * 0.5, 120.0)
+	prompt.size = Vector2(PROMPT_PX, 52.0)
+	caption = PadGlyphs.rich("✕  CONTINUE", 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
 	caption.fit_content = false
-	caption.size = prompt.size
+	caption.size = Vector2(PROMPT_PX * 0.5, 52.0)
+	shake_caption = PadGlyphs.rich(SHAKE_PROMPT, 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
+	shake_caption.fit_content = false
+	shake_caption.size = caption.size
+	shake_caption.position = Vector2(PROMPT_PX * 0.5, 0.0)
+	prompt.add_child(shake_caption)
 	prompt.add_child(caption)
 	prompt.visible = false
 	add_child(prompt)
@@ -68,17 +78,27 @@ func _process(delta: float) -> void:
 		return
 	_over_time = maxf(_over_time, 0.0) + delta
 	prompt.visible = _over_time >= PROMPT_DELAY_SECONDS and (ceremony_closed() or _over_time >= CEREMONY_TIMEOUT_SECONDS)
+	shake_caption.visible = can_shake()
+	caption.size.x = PROMPT_PX * (0.5 if shake_caption.visible else 1.0)  # alone, in the middle
 
 
 func ceremony_closed() -> bool:
-	## The fighters stood up, celebrated and shook hands.
+	## The fighters stood up, celebrated and the arm was raised (and any handshake ended).
 	var ceremony: BoutCeremony = arena.ceremony
 	if ceremony == null:
 		return true
-	return ceremony.phase == BoutCeremony.Phase.DONE and (ceremony.handshake == null or not ceremony.handshake.shaking)
+	return ceremony.closed()
+
+
+func can_shake() -> bool:
+	return arena.ceremony != null and arena.ceremony.can_shake()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if prompt.visible and can_shake() and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X:
+		get_viewport().set_input_as_handled()
+		arena.ceremony.shake_hands()  # the prompt comes back when the two let go
+		return
 	if prompt.visible and event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		finish()

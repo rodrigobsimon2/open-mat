@@ -48,6 +48,9 @@ var red_gym_id: String = ""
 var event_uniform: bool = false
 ## Blue fights without the rash guard (ADCC only, CareerState.adcc_shirtless).
 var blue_shirtless: bool = false
+## Leggings under the shorts, "" or a colour of HumanClothes.LEGGING_COLOURS (IBJJF only).
+var blue_leggings: String = ""
+var red_leggings: String = ""
 ## The red fighter's own kits ({"rashguard_kit", "trunks_kit"}); {} = his academy's fabric.
 var red_kits: Dictionary = {}
 ## The mat this bout is called to (CareerTournament.mat_label); empty: the ruleset's own.

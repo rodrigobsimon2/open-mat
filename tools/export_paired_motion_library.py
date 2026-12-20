@@ -87,7 +87,7 @@ REFEREE_CLIPS: tuple[str, ...] = (
     "JA000_00", "JA020_00",
     "JA050_00", "JA050_01", "JA050_02", "JA050_03",
     "JA050_04", "JA050_05", "JA050_06", "JA050_07",
-    "JA400_00", "JA404_00", "JA410_00",
+    "JA400_00", "JA404_00", "JA408_00", "JA409_00", "JA410_00",
     "JA411_00", "JA412_00", "JA416_00", "JA417_00", "JA418_00",
 )
 # Post-bout ceremony (common_9.mpc J/B, single track A; sys/acno 900-919):

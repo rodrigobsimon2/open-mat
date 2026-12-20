@@ -24,6 +24,10 @@ const RUN_FOR_TITLE: int = 3
 const TITLE_FOLLOWERS: int = 500
 ## A contender aims this far above the athlete's overall per win of the run.
 const CLIMB_PER_WIN: int = 2
+## Athletes of each division under an exclusive contract: the champion and the best of
+## the rest (operator 20/12/2026: "acho que só o campeão tem contrato exclusivo vamos fazer
+## 3 por categoria", "só atletas de ponta recebem esses contratos").
+const EXCLUSIVE_PER_DIVISION: int = 3
 
 
 static func names() -> PackedStringArray:
@@ -42,12 +46,34 @@ static func division_for(kg: float) -> String:
 	return str(DIVISIONS[-1][1])
 
 
+static func exclusive(state: CareerState = null) -> Dictionary:
+	## {roster id: true} of who fights only in the UFC BJJ: per division the belt holder
+	## and the best by overall, EXCLUSIVE_PER_DIVISION in all. Everyone else of the roster
+	## fights the IBJJF and the ADCC and can still be called to a fight night. Who they
+	## are follows the ratings from year to year.
+	## Example: exclusive().size() -> 15
+	var out: Dictionary = {}
+	for division: String in names():
+		var held: String = belt(state, division) if state != null else ""
+		var taken: int = 0
+		if held != "" and held != PLAYER:
+			out[held] = true
+			taken = 1
+		for row: Dictionary in pool(state, division):
+			if taken >= EXCLUSIVE_PER_DIVISION:
+				break
+			if not out.has(str(row["id"])):
+				out[str(row["id"])] = true
+				taken += 1
+	return out
+
+
 static func pool(state: CareerState, division: String) -> Array[Dictionary]:
 	## The roster athletes whose weight falls in the division, best first.
 	## Example: pool(state, "WELTERWEIGHT")[0] is who starts with that belt
 	var index: int = names().find(division)
 	var low: float = float(DIVISIONS[index - 1][0]) if index > 0 else 0.0
-	var high: float = float(DIVISIONS[index][0])
+	var high: float = float(DIVISIONS[index][0]) if index < DIVISIONS.size() - 1 else INF  # as division_for()
 	var rows: Array[Dictionary] = CareerRoster.all(state).filter(func(row: Dictionary) -> bool:
 		var lbs: float = float(row["weight_kg"]) / CafProfile.LBS_TO_KG
 		return lbs > low and lbs <= high)

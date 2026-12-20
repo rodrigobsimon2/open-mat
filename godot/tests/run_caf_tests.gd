@@ -495,11 +495,11 @@ func _test_progression() -> void:
 	_expect(not profile.archetype_locked(), "style remains unlocked so the fighter can switch styles freely")
 	profile.cycle_archetype(1)
 	_expect(profile.archetype_id == "judoka", "style changes even after spending points")
-	_expect(profile.next_upgrade_cost("strength") == CafProfile.upgrade_cost(int(profile.ratings()["strength"])) + CafProfile.MC_PER_POINT and paid > 0, "new purchase reflects investment and current style")
+	_expect(profile.next_upgrade_cost("strength") == CafProfile.upgrade_cost(int(profile.ratings()["strength"])) and paid > 0, "the next point costs its tier, with no charge for the points already bought")
 	_expect(profile.refund("strength") and profile.coins == 3000, "undo after style switch returns exactly the paid price")
 	profile.cycle_archetype(-1)
 	_expect(profile.upgrade("strength"), "rating can be bought again after undo")
-	_expect(profile.next_upgrade_cost("strength") >= paid + CafProfile.MC_PER_POINT, "even consecutive upgrades within one tier grow in price")
+	_expect(profile.next_upgrade_cost("strength") == paid, "consecutive points of one tier cost the same")
 	_expect(profile.refund("strength") and profile.coins == 3000, "undo refunds the cost")
 	profile.upgrades = {"cardio": 200}
 	_expect(profile.ratings()["cardio"] == profile.rating_cap("cardio") and profile.rating_cap("cardio") < 99, "wrestler cardio stops at its style cap")

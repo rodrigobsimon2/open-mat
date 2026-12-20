@@ -98,6 +98,8 @@ var absolute_entries: PackedStringArray = PackedStringArray()
 ## eventos do adcc deixa a escolha de lutar ou não com a rashguard, lá é permitido lutar
 ## sem camisa"). Chosen at the registration of an ADCC event; the last choice stays.
 var adcc_shirtless: bool = false
+## Leggings under the shorts ("", "black" or "white") at IBJJF, ADCC and UFC BJJ Opens events.
+var ibjjf_leggings: String = ""
 ## Events already fought (ids), so a week is not replayed.
 var fought_events: PackedStringArray = PackedStringArray()
 ## Messages: {"outlet" (CareerCatalog.sender), "text", "followers", "stamp", "reply"}
@@ -329,7 +331,7 @@ static func _fields() -> PackedStringArray:
 		"active_gym_id", "covers",
 		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "flo_points", "roster_log", "circuit", "ufc_belts", "ufc_run", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
-		"registrations", "absolute_entries", "adcc_shirtless", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
+		"registrations", "absolute_entries", "adcc_shirtless", "ibjjf_leggings", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "training", "session_grades", "athlete", "camp_stamp",
 		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
 		"public_image", "callout", "last_sparring", "last_strength", "last_bout",

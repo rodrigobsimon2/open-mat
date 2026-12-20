@@ -1230,6 +1230,130 @@ POST-FIGHT → HUB`.
   a escolha vale até ser trocada). Sem camisa o atleta veste só o short
   (`HumanClothes.SHIRTLESS`, `HumanAssembler.BARE_CHEST`); os rivais seguem de camisa. Não
   visto em imagem.
+- **Ajustes de 20/12/2026** (operador, jogando a 1.0.0). Onde este item contradiz os
+  anteriores, vale este. Conferido por teste e por captura offscreen do braço erguido;
+  nada foi jogado com o controle.
+  - **Drill técnico sem luta** ("o tempo é corrido e tem contagem de pontos no drill
+    tecnico, fora que o CPU ataca, ele tem somente que tentar defender, e quando chega em
+    0:00 fica travando e resetando para o meio"). O drill rodava a regra `academy_roll`
+    inteira: o relógio de 5 min da luta acabava antes dos 120 s do cartão e a posição era
+    posta de novo sem parar. Agora o drill liga `arena.practice` (sem relógio de luta,
+    sem pontos e sem placar; ficam o cartão e as barras de energia) e o parceiro é
+    `OpponentDriver.defend_only`: bloqueia transições e defende finalizações, não inicia
+    nada. O sparring não mudou.
+  - **Contrato exclusivo do UFC BJJ** ("se ele é campeão do UFC BJJ ele não pode competir
+    IBJJF nem ADCC"; depois de ver a primeira versão, com um terço do roster fora: "acho
+    que só o campeão tem contrato exclusivo vamos fazer 3 por categoria terem contrato
+    exclusivo assim o roster não fica tão debilitado", "só atletas de ponta recebem esses
+    contratos"). `CareerUfcBjj.exclusive`: em cada uma das cinco categorias, o dono do
+    cinturão e os melhores por overall até somar 3 (15 no roster). Só esses ficam fora
+    das chaves, dos rankings da IBJJF e da Flo, do cartel vivo e dos kits de marca
+    (`CareerRoster.circuit`, que `in_division` usa). Todo o resto do roster segue na
+    IBJJF e no ADCC e ainda pode ser chamado para um Fight Night. Quem são os 3 acompanha
+    as notas a cada ano. A última categoria do UFC BJJ recebe todos acima de 185 lb. As
+    relações com atletas dos dois lados continuam. Nenhum atleta do roster tem contrato
+    com a FloGrappling.
+  - **Braço erguido de volta, aperto de mão opcional** ("as vezes os bonecos travam, as
+    mãos não encaixam no aperto de mão, vamos fazer o aperto de mão opcional e voltar com
+    a cerimonia de erguer o braço, mas dessa vez sem aqueles erros grotescos de braços
+    torcendo"; sobre a primeira foto: "tá tudo torto", "afaste os dois e deixe o juiz
+    centralizado no meio"; sobre a segunda: "a mão do juiz tem que estar no pulso do
+    lutador, não tem essa animação e mapeamento de ossos no original?"). O corpo do
+    árbitro é o gesto de anúncio do original, de volta à biblioteca (`referee.mpc`
+    JA408 com a mão esquerda, JA409 com a direita, escolhidos em `0x82e94378` e
+    `0x82cb7468`; `Referee.announce`): ele espera atrás da linha, dá o passo, pega um
+    pulso em cada mão (YATR 212 no quadro 23) e fecha os dedos (evento 52, pose 25).
+    Medido no rig: o quadril avança 0,52 m, a mão que ergue fica a 1,66 a 1,72 m de
+    altura e a outra a 1,05 m, as duas 0,5 m à frente do quadril, do segundo 0,9 ao
+    3,6. O original não tem clipe de lutador para esse momento (`common_9.mpc` J/B só
+    tem as esperas, as comemorações e as caminhadas), então os braços dos lutadores
+    são nossos: o do vencedor como descrito abaixo, e o braço do perdedor balança
+    inteiro, sem dobrar, na direção da outra
+    mão do árbitro, que vem o resto do caminho (`_give_wrist`; dobrado por IK ele
+    rolava: "o braço do perdedor tá torcendo também"). Como o original liga o pulso à
+    mão não foi lido.
+    O parágrafo abaixo descreve a linha; onde fala do árbitro parado no meio, vale este.
+    centralizado no meio"). Depois da comemoração os dois andam até uma linha de frente
+    para a câmera, a 1,0 m de cada lado do árbitro (`WinnerArmRaise.SPACING_M`; a 0,85 m
+    ele ainda pediu "afaste mais"; o gesto
+    original JA408 punha as mãos a 0,72 m de cada lado, medido no rig em 28/11/2026, e
+    0,62 m ficou ombro com ombro). O árbitro para com o quadril no meio dos dois
+    (`Referee.hold_line`, `LINE_CENTRED_M`: o idle dele fica 9 cm fora do rig). Os três
+    esperam no laço mais reto que há (`LINE_CLIP`, `MX_BRIEFCASE_IDLE`: um pé 3 cm à
+    frente do outro e ombros a 0°; o Idle do Mixamo 11 cm e 4°, o `UA_IDLE` 40 cm e 13°,
+    e as esperas originais JB050 e JA000 são bases de luta). Ele ergue o braço do
+    vencedor: espera 0,45 s, sobe em 0,9 s, fica 2,0 s, desce. A versão antiga perseguia a
+    mão do árbitro com IK de polo em cada braço, e o polo virava. Agora o braço inteiro do
+    vencedor, como pende, é levado pelo menor giro entre onde pendia e para onde aponta
+    agora ("o movimento não pode ter torções"; meia volta em torno de um eixo só chegava
+    à mesma reta rolando o braço meia volta no caminho: "há uma torção no giro do braço
+    do vencedor"),
+    até uma reta 35° fora da vertical
+    (mais inclinada se o árbitro não alcança), subindo pela frente, como quem ergue o
+    próprio braço (de lado,
+    a mão passava pelo ombro do árbitro), e só então a mão do árbitro vai ao pulso, com o
+    cotovelo para fora e para baixo; o lado de cada braço é escolhido uma vez. O teste
+    mede pés nivelados, mão acima da cabeça, a mão sem girar mais que o braço de um quadro
+    para o outro, palma do árbitro a menos de
+    9 cm do pulso, árbitro no meio e nenhum salto de quadro a quadro (o cotovelo do
+    árbitro saltou de 18 a 44 cm em três tentativas antes desta). A mão do árbitro não
+    fecha os dedos. Empate não tem braço erguido. Numa luta de título a cena do cinturão
+    entra no lugar do braço (ver **Cinturão do UFC BJJ**). Com a
+    cerimônia fechada a barra mostra ✕ CONTINUAR e □ CUMPRIMENTAR
+    (`BoutCeremony.shake_hands`); sem □ ninguém aperta a mão. Quem ainda está andando
+    depois de 6 s não segura mais a cena (linha e aperto de mão); a causa do "travam" não
+    foi reproduzida. A cena do original para este momento não está decodificada (os
+    recortes `announce_*_probe` têm só as funções, sem leitura), e os clipes JA408 e
+    JA409 tinham saído da biblioteca em 09/12/2026 e voltaram agora.
+    Tempos, distância e ângulos são calibração minha. Visto em fotos de uma arena de
+    estúdio com o lutador vestido, o rival e o árbitro de terno (seis quadros da subida),
+    não em movimento nem com o controle.
+  - **Legging** ("ufc bjj open, e adcc tambem pode usar legging": a linha vale em todo
+    evento menos nos cards do UFC BJJ, que vestem o kit da organização; nas outras duas
+    as cores seguem as da IBJJF, sem regra lida; "nos eventos de nogi da ibjjf podem usar calça legging ou não
+    sempre nas cores permitidas da ibjjf, busque sobre e implemente já"). A página de
+    uniforme sem quimono da IBJJF (`ibjjf.com/rule-changes-2027/no-gi-uniform`, lida por
+    busca, não o PDF do livro de regras) permite short ou calça de compressão por baixo
+    do short nas cores do short: preto, branco, preto com branco ou a cor da faixa. A
+    inscrição tem a linha LEGGING: NÃO, PRETA ou BRANCA
+    (`CareerEntryModal`, `CareerState.ibjjf_leggings`, vale até ser trocada). A calça é a
+    lycra de baixo do short levada até o tornozelo, no lugar da pele da perna
+    (`HumanClothes.LEGGINGS`, `CompressionShorts.lycra`). Preto com branco não foi feito
+    (pede textura). Um rival em cada três veste a preta, sorteado pelo nome (número
+    meu). Na foto a barra para um pouco acima do tornozelo. Visto numa foto parada de
+    três bonecos, não na luta.
+  - **Treino libera teto** (operador: "faz sentido eles liberarem caps para aumentar
+    alguns atributos", "assim passaríamos de 86 no overall"; sobre o que o treino dá:
+    "isso ficou muito implicito"; +5 por nota e o dobro de blocos foram proposta minha,
+    com o "sim" dele). Com a nota no teto do build, o trabalho do treino enche uma barra
+    de teto, com o dobro de blocos de um ponto (`CareerTraining.CAP_BLOCKS`). Cheia, o
+    teto daquela nota sobe 1 (`CafProfile.cap_training`, no save), até 5 acima do teto
+    escolhido e nunca acima do máximo do corpo (`cap_room`). O ponto liberado ainda se
+    treina ou se compra com MC. Sem teto a liberar, a nota não recebe mais trabalho. Em
+    FOCO DO TREINO cada nota diz o que os próximos blocos dão (`gain_text`): "+1 EM 8,0
+    BLOCOS", "TETO 86 → 87 EM 56,5 BLOCOS" ou "NO MÁXIMO: NADA A GANHAR". O roster não
+    mudou: medido em nove temporadas simuladas, o topo do circuito já passa de 86 (89 no
+    primeiro ano pela forma, 95 no quarto), ao contrário do que eu tinha dito. O
+    equilíbrio com o atleta acima de 86 não foi medido. Conferido por teste e por
+    captura offscreen da aba em português.
+  - **Pico em 4 a 6 temporadas** (operador: "o pico tem que ser em média 4 a 6
+    temporadas, 30 temporadas são demais acho que podemos tirar custo de vida e
+    mensalidade, em 1 temporada eu consegui fazer o grind de mais ou menos 50K de MC e
+    subi 4 ou 6 pontos de overall o que é muito pouco"). O custo de vida (850 MC por mês)
+    e a mensalidade da academia (550 MC) saíram: 16.800 MC a mais por temporada. O que
+    travava era o preço da nota: cada ponto já comprado ou treinado naquela nota somava
+    250 MC ao seguinte (`CafProfile.next_upgrade_cost`), e levar uma nota de 60 a 85
+    custava 106.000 MC, 1,4 milhão para as 13. Agora o ponto custa só a faixa da nota
+    (750 MC aos 60, 2.000 MC aos 85): 31.250 MC por nota, uns 400.000 para as 13. Com os
+    cerca de 67.000 MC por temporada dele e os pontos do treino, a conta dá perto de 5
+    temporadas; é conta minha, nenhuma temporada foi jogada nem simulada depois da
+    mudança. Onde os itens anteriores falam em mensalidade, custo de vida ou preço que
+    cresce a cada ponto comprado, vale este.
+  - **POTENCIAL** (pergunta dele: "é sempre 86?"). Com o orçamento de 325 o teto de
+    overall de qualquer build fica em 84 a 86: o preço cresce perto do teto de cada nota,
+    então espalhar rende mais overall que concentrar, e os prontos dão 84 ou 85. Notas
+    isoladas chegam a 99. O primeiro do roster também é 86. Subir isso é subir `BUDGET`,
+    e pede medir o equilíbrio de novo.
 - **ADCC Open, cantos e imprensa** (operador, 19/12/2026: "as cadeiras do adcc open estão
   atravessando, a barra do push press bjj (e está atravessável também) está em cima do
   tatame bem como o entrevistador [...] está com tenis pisando em metade do tatame coloque
@@ -1950,7 +2074,7 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   do original (`OriginalCameraShots`,
   `DAT/motion/CURCamera/*.mpc`, `sys/pcam_v3`).
 - **Pós-luta** (`BoutCeremony`): separação, comemoração e derrota originais
-  (`common_9.mpc`, `sys/acno` 900–919). Replay e cerimônia da mão levantada
+  (`common_9.mpc`, `sys/acno` 900–919). O braço erguido voltou em 20/12/2026 (`WinnerArmRaise`, ver os ajustes desse dia). Replay e a cerimônia antiga da mão levantada
   foram removidos. Corners (`CornerTeam`), HUD de transmissão (`ScoreboardHud`, `BroadcastStyle`).
 - **Juiz e som:** gestos `referee.mpc JA4xx` (`RefereeGestures`), posições
   (`RefereePositioning`), SFX dos pacotes Wwise disparados pelas trilhas YATR
@@ -2191,16 +2315,31 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `run_venue_props_tests.gd` e `run_venue_walkway_tests.gd` (`_check_life`:
   ninguém em chão caminhável nem dentro de outra peça). Conferido só por
   captura offscreen no Linux e por teste; desempenho não medido.
-- **Cinturão do UFC BJJ** (operador, 13/12/2026). Gerado no Tripo a partir da
-  foto de referência (`inputs/belt_models/ufc-bjj-champion.fbx` →
-  `assets/venues/tripo/belts/ufc-bjj-champion.glb`; a versão por texto saiu).
-  `BeltHandover` recria a entrega depois do aperto de mão de uma luta de título
-  (`ufc_bjj_title`, sem empate): um apresentador (`belt_presenter`) anda até o
-  campeão com o cinturão na mão direita e o põe no ombro dele. O tempo é
-  inferido (as cenas `pb` não foram decodificadas). Conferido só por teste. A entrega do cinturão no original está
-  em `analysis/motion_assets/belt_ceremony_probe/README.md` (análise
-  estática): cenas prontas `DAT/pms/pb/3650…3674`, cinturão `OBJ(1020)` de
-  `DAT/object/020.pac` com 10 ossos, escolhidas pela tabela `sys/pmflw`.
+- **Cinturão do UFC BJJ** (operador, 13/12/2026; 20/12/2026: "vamos recriar a cerimonia
+  de entrega de cinturão do UFC no UFC bjj"). O cinturão é o do Tripo, a partir da foto
+  de referência (`inputs/belt_models/ufc-bjj-champion.fbx` →
+  `assets/venues/tripo/belts/ufc-bjj-champion.glb`), um laço fechado. Numa luta de título
+  (`ufc_bjj_title`, sem empate), com os dois em linha, a imagem corta para uma das cenas
+  de cinturão do próprio original (`BeltHandover`, no lugar do braço erguido): a
+  `DAT/pms/pb/3670_00.ypc.yz`, 18,7 s, decodificada por
+  `python3 -m tools.export_belt_scene 3670` para `assets/belt_ceremony/` (os três corpos
+  numa biblioteca de clipes, a câmera e o cinturão num JSON). O árbitro (cast 2) ergue o
+  braço do campeão (cast 1), e o apresentador (cast 12, `belt_presenter`) vem por trás
+  com o cinturão na mão direita (`OBJ(1020)` preso ao `Bip R Hand`) e o ergue; ele fica a
+  cerca de 1,7 m do campeão, e a cena termina assim, com o último quadro mantido. A cena
+  é posta onde o campeão está, virada como ele (`scene_place`), e o perdedor espera onde
+  parou. O laço do Tripo fica com a placa onde o original tem a dele (`loop_fit`, 0,8 do
+  tamanho). **O que as cenas dizem** (9 das 21 convertidas, o cinturão medido nas 21): em
+  nenhuma o cinturão muda de mão ou de forma. Em `3670`, `3671`, `3673` e `3674` ele vai
+  rígido na mão direita do apresentador; nas outras fica no espaço da cena, diante da
+  cintura dele, que o segura com as duas mãos e depois aplaude. A câmera de cada cena é
+  um plano só, fechado no peito do campeão, sem corte. Se o campeão também veste um
+  cinturão durante a cena (o `0x400` dos atores) continua sem prova, e o jogo não o
+  veste. A câmera original está no JSON e não é usada. Detalhes em
+  `analysis/motion_assets/belt_ceremony_probe/README.md`. Regressão em
+  `run_ceremony_tests.gd` (`_test_title_belt`) e `tests/test_export_belt_scene.py`.
+  Conferido por teste e por fotos de uma arena de estúdio; não visto em movimento nem no
+  bowl.
 - **Árbitros por evento** (`HumanStaff.official`): um sorteado por luta entre
   cinco de terno na IBJJF, dois no ADCC, dois no UFC BJJ e dois no UFC BJJ
   Opens, com mulheres em todos os grupos (operador, 13/12/2026).

@@ -388,6 +388,10 @@ func setup_arena(arena: GrapplingArena) -> void:
 	arena.red_gym_id = CareerRoster.gym_id(rival.gym)
 	arena.event_uniform = event.invite_only
 	arena.blue_shirtless = state.adcc_shirtless and event.org == "ADCC"
+	# IBJJF, ADCC and UFC BJJ Opens (operator 20/12/2026: "ufc bjj open, e adcc tambem pode usar legging"): leggings
+	# are the athlete's choice, and one rival in three wears black ones. A UFC BJJ card wears the event's kit.
+	arena.blue_leggings = state.ibjjf_leggings if not event.invite_only else ""
+	arena.red_leggings = "black" if not event.invite_only and rival.name.hash() % 3 == 0 else ""
 	arena.red_kits = rival.kits
 	# The rival fights with his archetype's ratings, game plan and traits.
 	arena.attributes_b = rival.attributes()

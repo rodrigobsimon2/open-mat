@@ -25,7 +25,6 @@ func build() -> void:
 	row.add_child(CareerStyle.gym_mark(state.active_gym_id, MARK_PX))
 	var text: VBoxContainer = CareerStyle.vbox(4)
 	text.add_child(CareerFifa.title(str(state.gym()["name"]), 34, UiTokens.INK))
-	text.add_child(CareerFifa.text(LocalText.label("%s / MONTH") % CareerStyle.money(CareerCatalog.GYM_FEE), 19, CareerStyle.MUTED, true))
 	row.add_child(text)
 	body.add_child(row)
 	var terms: CareerWeek.Delta = CareerWeek.preview(state, CareerCatalog.TEACHING)

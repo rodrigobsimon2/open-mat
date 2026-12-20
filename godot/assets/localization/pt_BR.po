@@ -6319,3 +6319,18 @@ msgstr "BORRACHA"
 
 msgid "Shoots from distance or throws from the clinch, stays heavy on top and takes the back. Never pulls guard."
 msgstr "Entra na perna de longe ou derruba do clinch, pesa por cima e pega as costas. Nunca puxa guarda."
+
+msgid "□  SHAKE HANDS"
+msgstr "□  CUMPRIMENTAR"
+
+msgid "LEGGINGS: %s"
+msgstr "LEGGING: %s"
+
+msgid "+1 IN %s BLOCKS"
+msgstr "+1 EM %s BLOCOS"
+
+msgid "AT THE MAX: NOTHING TO GAIN"
+msgstr "NO MÁXIMO: NADA A GANHAR"
+
+msgid "CAP %d → %d IN %s BLOCKS"
+msgstr "TETO %d → %d EM %s BLOCOS"

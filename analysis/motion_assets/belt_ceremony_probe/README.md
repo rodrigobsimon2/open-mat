@@ -100,6 +100,34 @@ Duração (campo de quadros do YANM da câmera): 3650 651 · 3651 1581 ·
   sorteia 0–9).
 - Tipos de ator: 1/0 lutadores, 2 árbitro, 6/7 corners, 11 locutor.
 
+## Cenas decodificadas (20/12/2026)
+
+`tools/export_belt_scene.py` lê o bloco inflado: tabela de nós a partir de `0x3c`
+(0x30 B por nó: nome, 8 palavras; a 3ª tem o nó pai nos 16 bits altos, a 4ª aponta o nome
+do osso, a 5ª e a 7ª apontam `YANM` do corpo e da colocação, com base `0x28`). O
+`yanm_decoder.py` abre todos, lendo o tamanho no cabeçalho do bloco. O corpo traz a
+posição do `Bip` em chaves `0x0100` (uma por quadro, somadas ao bind), e 60 quadros por
+segundo dão durações coerentes com os clipes.
+
+- **Nenhuma cena troca o cinturão de mão nem de forma.** Nas 21, os 10 ossos do cinturão
+  têm 2 chaves de rotação cada: a tira fica num arco aberto fixo.
+- `3670`, `3671`, `3673`, `3674`: o cinturão segue rígido o `Bip R Hand` do `cast(12)`
+  (deslocamento fixo de ~0,3 m até a placa). O apresentador o ergue com a mão direita
+  enquanto o `cast(2)` ergue o braço do `cast(1)`; fica a 1,7–2,2 m do campeão.
+- `3650`–`3667` e `3672`: o cinturão está no espaço da cena, 21–27 cm à frente do quadril
+  do `cast(12)`, na altura do quadril. No começo as mãos dele estão nas pontas da tira;
+  depois ele aplaude e o cinturão continua ali (chaves densas só no início, em `3651` até
+  o quadro ~950 de 1580, com oscilações de poucos centímetros e alguns saltos de um a
+  oito quadros).
+- A câmera (`6fe9af06` posição, `68a55211` alvo, `69845291` lente, como em `CURCamera`) é
+  um plano contínuo, sem corte, fechado no peito do campeão, a ~1,2 m: a cintura do
+  apresentador quase não aparece.
+- Papéis vistos em imagem (bonecos do Open Mat com os clipes): `cast(1)` comemora,
+  `cast(2)` ergue o braço dele no começo, `cast(12)` carrega o cinturão.
+
+Segue sem prova: se o campeão veste um segundo cinturão (acessório, `0x400`) durante a
+cena, e o que os saltos curtos do cinturão no espaço da cena representam.
+
 ## Sem prova
 
 - Quem liga `0x200`/`0x400` e escolhe as entradas `01xx` (luta de título +
@@ -109,7 +137,4 @@ Duração (campo de quadros do YANM da câmera): 3650 651 · 3651 1581 ·
   atores (431/441 sem locutor).
 - Identidade dos `cast` e taxa de quadros das cenas (651 quadros = 10,9 s a
   60 Hz ou 21,7 s a 30 Hz).
-- Os YANM das cenas não foram decodificados: quadro em que o cinturão muda
-  de mão, se termina na cintura ou no ombro, e as tomadas de câmera.
-  `yanm_decoder.py` deve servir (mesmo magic), não testado nestes blocos.
 - Nenhuma captura do original rodando.

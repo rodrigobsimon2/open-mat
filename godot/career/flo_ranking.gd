@@ -36,7 +36,7 @@ static func leaderboard(state: CareerState, athlete_name: String, own_division: 
 	## Rows like IbjjfRanking.leaderboard, for a division or pound for pound; the player
 	## is on his own division's table and on the pound for pound one.
 	var rows: Array[Dictionary] = []
-	for athlete: Dictionary in CareerRoster.all(state) if division == POUND_FOR_POUND else CareerRoster.in_division(division, state):
+	for athlete: Dictionary in CareerRoster.circuit(state) if division == POUND_FOR_POUND else CareerRoster.in_division(division, state):
 		rows.append(IbjjfRanking.rival_row(state, athlete, rival_points(state, athlete)))
 	if division == POUND_FOR_POUND or division == own_division:
 		rows.append({"name": athlete_name, "gym": str(state.gym().get("name", "")), "points": state.flo_points, "is_player": true})

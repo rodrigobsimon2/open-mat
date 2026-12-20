@@ -73,6 +73,9 @@ static func bout_appearance(
 	var out: Dictionary = CafStandardUniform.appearance(base, _uniform_style(arena, red, gym_id))
 	if arena.blue_shirtless and not red:
 		out[HumanClothes.SHIRTLESS] = true
+	var tights: String = arena.red_leggings if red else arena.blue_leggings
+	if tights != "":
+		out[HumanClothes.LEGGINGS] = tights
 	return EventKits.dress(out, arena.ruleset, red) if arena.event_uniform else out
 
 

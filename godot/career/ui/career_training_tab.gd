@@ -312,6 +312,10 @@ func _drill_focus(rect: Rect2) -> Button:
 		var value: Label = CareerFifa.title(str(int(ratings[keys[index]])), 26, UiTokens.INK, 800)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		CareerFifa.place(tile, value, Vector2(24.0, y), Vector2(width, 30.0))
+		# What the next blocks give, in words: the bar alone said nothing (operator 20/12/2026).
+		var gain: Label = CareerFifa.title(CareerTraining.gain_text(hub.session.state, profile, keys[index]), 15, UiTokens.INK_2, 700)
+		gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		CareerFifa.place(tile, gain, Vector2(24.0, y + 8.0), Vector2(width - 52.0, 22.0))
 		CareerFifa.place(tile, CareerFifa.bar(Vector2(width, 6.0), CareerTraining.progress(hub.session.state, profile, keys[index]), UiTokens.INK, Color(UiTokens.INK, 0.18)), Vector2(24.0, y + 36.0))
 	CareerFifa.place(tile, CareerFifa.glyph_text(LocalText.message("✕ ALL 13 RATINGS"), 16, CareerFifa.MUTED_LIGHT, 700, false), Vector2(24.0, rect.size.y - 40.0))
 	tile.pressed.connect(func() -> void: hub.open_modal(CareerRatingsModal.create(hub)))

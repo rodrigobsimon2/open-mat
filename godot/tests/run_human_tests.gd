@@ -112,6 +112,12 @@ func _test_dress(rig: FighterRig) -> void:
 	body = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
 	_expect(rig.skeleton.get_node_or_null("HumanRashGuard") == null and rig.skeleton.get_node_or_null("HumanShorts") != null, "shirtless wears the shorts and no rash guard")
 	_expect(HumanAssembler.BARE_CHEST.size() == 5 and Array(HumanAssembler.BARE_CHEST).all(func(slot: String) -> bool: return (body.mesh as ArrayMesh).surface_find_by_name(slot) >= 0), "and the skin of the whole trunk and arms is drawn")
+	# The IBJJF allows leggings under the shorts, black or white (operator 20/12/2026).
+	HumanAssembler.dress(rig, HumanLooks.for_character("face_00", {HumanClothes.LEGGINGS: "white"}))
+	body = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
+	var tights: MeshInstance3D = rig.skeleton.get_node(HumanAssembler.LYCRA_NODE) as MeshInstance3D
+	_expect((body.mesh as ArrayMesh).surface_find_by_name("legs") < 0 and (tights.mesh as ArrayMesh).surface_find_by_name("legs") >= 0 and (body.mesh as ArrayMesh).surface_find_by_name("feet") >= 0, "leggings cover the legs down to the bare feet")
+	_expect(tights.material_override == CompressionShorts.lycra("white") and rig.skeleton.get_node_or_null("HumanShorts") != null, "in white, under the shorts")
 	HumanAssembler.dress(rig, long_look)
 	body = rig.skeleton.get_node(HumanAssembler.BODY_NODE) as MeshInstance3D
 	var before: Mesh = body.mesh

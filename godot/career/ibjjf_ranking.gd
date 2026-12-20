@@ -108,7 +108,7 @@ static func leaderboard(
 	var rows: Array[Dictionary] = []
 	var share: float = season_share(season, month, week)
 	var open: bool = division == ABSOLUTE
-	for athlete: Dictionary in CareerRoster.all(state) if open else CareerRoster.in_division(division, state):
+	for athlete: Dictionary in CareerRoster.circuit(state) if open else CareerRoster.in_division(division, state):
 		var medals: Array[Dictionary] = []
 		if state != null:
 			medals.assign(state.roster_log.get(str(athlete["id"]), {}).get("ibjjf", []))

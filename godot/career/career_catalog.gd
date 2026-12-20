@@ -22,8 +22,7 @@ const CATEGORIES: PackedStringArray = ["TRAIN", "RECOVERY"]
 
 ## A team is a name and a flag (operator 16/12/2026: "não me deixe trocar de academia",
 ## "valor das mensalidades é sempre o mesmo"): the career starts at one and stays, and
-## every one charges GYM_FEE. No training bonus (operator 01/12/2026).
-const GYM_FEE: int = 550
+## none charges a fee (operator 20/12/2026: "podemos tirar custo de vida e mensalidade"). No training bonus (operator 01/12/2026).
 const GYMS: Array[Dictionary] = [
 	{"id": "gracie_barra", "name": "Gracie Barra HQ", "abbr": "GB", "color": Color("#dc2626")},
 	{"id": "checkmat", "name": "Checkmat HQ", "abbr": "CM", "color": Color("#1e62d0")},
@@ -141,8 +140,6 @@ const DARK_LOGOS: PackedStringArray = [
 	"six_blades", "bjj_mental_models", "red_bull", "b_team", "bjj_heroes", "youtube_one",
 	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel", "growth", "connect_cast",  # the last two: operator 19/12/2026
 ]
-## Fixed monthly living cost (housing + food), proto.
-const LIVING_COST: int = 850
 
 
 static func gym(gym_id: String) -> Dictionary:

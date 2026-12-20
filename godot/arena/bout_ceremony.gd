@@ -19,6 +19,8 @@ const SEPARATE_BLEND_SEC: float = 0.9
 ## Time up: the walk-away clips last 8-10 s; celebrate before they finish.
 const WALK_AWAY_MAX_SEC: float = 4.5
 const CELEBRATION_MAX_SEC: float = 7.0
+## After the arm raise the referee waits this far behind the line.
+const REFEREE_BACK_M: float = 1.5
 
 var arena: GrapplingArena
 var referee: Referee
@@ -33,9 +35,12 @@ var finale: CeremonyFinale
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _was_finished: bool = false
 var _separate_seconds: float = 0.0
-## The handshake that closes the bout (PostBoutHandshake).
+## The referee lifts the winner's arm (WinnerArmRaise): what closes a bout with a winner.
+var arm_raise: WinnerArmRaise
+## The handshake, only when asked for (shake_hands(); operator 20/12/2026: "vamos fazer o
+## aperto de mão opcional").
 var handshake: PostBoutHandshake
-## The title belt (BeltHandover), after the handshake of a UFC BJJ title bout.
+## The original's belt scene (BeltHandover), in place of the arm raise of a UFC BJJ title bout.
 var belt_handover: BeltHandover
 
 
@@ -75,6 +80,7 @@ func reset() -> void:
 	celebration = ""
 	loser_clip = ""
 	handshake = null
+	arm_raise = null
 	if belt_handover != null:
 		belt_handover.queue_free()
 		belt_handover = null
@@ -96,8 +102,7 @@ func _physics_process(delta: float) -> void:
 		_enter(Phase.STOPPAGE)
 	_was_finished = finished
 	if phase == Phase.DONE:
-		if handshake != null:
-			handshake.advance(delta)
+		_advance_close(delta)
 		return
 	if phase == Phase.IDLE:
 		return
@@ -146,9 +151,63 @@ func _enter(next: Phase) -> void:
 	phase = next
 	elapsed = 0.0
 	if next == Phase.DONE:
+		_begin_close()
+
+
+func _begin_close() -> void:
+	## A winner: the arm raise. A draw has no arm to lift, and the two just wait.
+	if arena.finish_method == "draw":
+		PostBoutClips.settle(_winner(), true)
+		PostBoutClips.settle(_loser(), true)
+		return
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var seen_from: Vector3 = camera.global_position if camera != null else Vector3.ZERO
+	arm_raise = WinnerArmRaise.begin(_winner(), _loser(), referee.rig if referee != null else null, seen_from)
+	if referee != null:
+		referee.hold_line(arm_raise.official_spot(), arm_raise.facing)
+
+
+func _advance_close(delta: float) -> void:
+	if arm_raise != null and not arm_raise.over:
+		var waited: bool = arm_raise.walking
+		arm_raise.advance(delta, referee == null or referee.line_held())
+		if waited and not arm_raise.walking and BeltHandover.title_bout(arena.ruleset):
+			_begin_belt_scene()
+		elif waited and not arm_raise.walking and referee != null:
+			referee.announce(arm_raise.announce_clip())
+		if arm_raise.over:
+			_after_raise()
+	elif handshake != null:
+		handshake.advance(delta)
+
+
+func _after_raise() -> void:
+	## He steps back out of the line. In a title bout he is in the belt scene.
+	if referee != null and belt_handover == null:
+		referee.stand_at(arm_raise.middle - arm_raise.facing * REFEREE_BACK_M, arm_raise.facing)
+
+
+func _begin_belt_scene() -> void:
+	## A title bout: with the two in line, the picture cuts to the original's belt scene,
+	## which has its own arm raise (BeltHandover). The loser waits where he stands.
+	arm_raise.over = true
+	belt_handover = BeltHandover.begin(arena, _winner(), referee)
+	cut.dip()
+
+
+func closed() -> bool:
+	## The post-bout scene has played: the result can be taken away.
+	return phase == Phase.DONE and (arm_raise == null or arm_raise.over) and (handshake == null or not handshake.shaking) and (belt_handover == null or belt_handover.over())
+
+
+func can_shake() -> bool:
+	return closed() and handshake == null and belt_handover == null
+
+
+func shake_hands() -> void:
+	## The optional handshake, once the arm came down. Example: ceremony.shake_hands()
+	if can_shake():
 		handshake = PostBoutHandshake.begin(_winner(), _loser(), arena.finish_method == "draw")
-		if arena.finish_method != "draw" and BeltHandover.title_bout(arena.ruleset):
-			belt_handover = BeltHandover.begin(arena, _winner(), _loser())
 
 
 func _winner() -> FighterRig:

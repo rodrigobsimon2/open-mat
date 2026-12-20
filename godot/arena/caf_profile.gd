@@ -49,6 +49,8 @@ const LEGACY_TRUNKS_HSV: Vector3 = Vector3(217.5, 78.04878, 45.1)
 ## old skill-point price times MC_PER_POINT, and a bout pays the same way. The 250 is
 ## calibration.
 const MC_PER_POINT: int = 250
+## Training frees at most this many points over each cap of the build (operator 20/12/2026).
+const CAP_TRAINING_MAX: int = 5
 const POINTS_PER_BOUT: int = 1
 const POINTS_PER_WIN: int = 2
 const POINTS_PER_SUBMISSION_WIN: int = 1
@@ -121,6 +123,8 @@ var trunks_kit: String = ""
 var podium_gear: Dictionary = {}
 ## Points each physical rating lost to age, past the athlete's peak (CareerCircuit).
 var age_wear: Dictionary = {}
+## Cap points freed by training past the build's cap, by rating (CareerTraining).
+var cap_training: Dictionary = {}
 var trunks_hsv: Vector3 = DEFAULT_TRUNKS_HSV
 ## The career wallet (CareerState.cash, set by CareerSession): ratings and traits are
 ## paid from it. Without a career there is nothing to spend.
@@ -317,15 +321,30 @@ static func upgrade_points(rating: int) -> int:
 
 
 func rating_cap(key: String) -> int:
-	## The highest this rating goes: the build's cap, less what age took (CareerCircuit).
+	## The highest this rating goes: the build's cap, plus what training freed, less what
+	## age took (CareerCircuit).
 	if catalog_athlete:
 		return CafArchetype.RATING_MAX
-	return maxi(int(build_caps().get(key, 0)) - int(age_wear.get(key, 0)), 1)
+	return maxi(int(build_caps().get(key, 0)) + int(cap_training.get(key, 0)) - int(age_wear.get(key, 0)), 1)
+
+
+func cap_room(key: String) -> int:
+	## Cap points training can still free on this rating: CAP_TRAINING_MAX over the build's
+	## cap, never past the body's own maximum. Example: a cap of 85 on a body that allows 88 -> 3
+	if catalog_athlete:
+		return 0
+	var freed: int = int(cap_training.get(key, 0))
+	var body: int = int(CafBuild.body_max(weight_lbs, height_cm).get(key, 0))
+	return maxi(mini(CAP_TRAINING_MAX - freed, body - int(build_caps().get(key, 0)) - freed), 0)
 
 
 func next_upgrade_cost(key: String) -> int:
-	## Every point already bought in this attribute adds MC_PER_POINT to its tier price.
-	return upgrade_cost(int(ratings().get(key, 0))) + maxi(int(upgrades.get(key, 0)), 0) * MC_PER_POINT
+	## The price of the rating's tier, and nothing else. Until 20/12/2026 every point
+	## already bought or trained in the rating added MC_PER_POINT: 60 to 85 cost 106,000 MC
+	## a rating, 1.4 million for the 13, and the operator, with about 50,000 MC a season,
+	## rose 4 to 6 of overall ("o pico tem que ser em média 4 a 6 temporadas"). Now 60 to
+	## 85 costs 31,250 MC a rating, about 400,000 for the 13.
+	return upgrade_cost(int(ratings().get(key, 0)))
 
 
 func can_upgrade(key: String) -> bool:
@@ -654,6 +673,7 @@ func to_dict() -> Dictionary:
 		"weight_lbs": weight_lbs,
 		"archetype": archetype_id,
 		"caps": caps,
+		"cap_training": cap_training,
 		"career_build": career_build,
 		"traits": traits,
 		"equipped": Array(equipped),
@@ -746,6 +766,8 @@ static func from_dict(data: Dictionary) -> CafProfile:
 	profile.legacy_points = maxi(int(data.get("skill_points", 0)), 0)
 	var wear: Variant = data.get("age_wear", {})
 	profile.age_wear = wear if wear is Dictionary else {}
+	var freed: Variant = data.get("cap_training", {})
+	profile.cap_training = freed if freed is Dictionary else {}
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for key: String in saved_upgrades:
 		profile.upgrades[key] = maxi(int(saved_upgrades[key]), 0)

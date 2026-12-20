@@ -165,7 +165,7 @@ static func attending(event: CareerCalendar.CareerEvent, player_kg: float, caree
 	var big: bool = event.major or event.grand_slam_or_adcc()
 	if not big or player_kg <= 0.0:
 		return []
-	var pool: Array[Dictionary] = CareerRoster.all(career) if event.absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
+	var pool: Array[Dictionary] = CareerRoster.circuit(career) if event.absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
 	var share: float = ABSOLUTE_SHOW if event.absolute else (WORLDS_SHOW if event.stars >= 7 or event.ruleset == BoutRules.ADCC_WORLDS else SLAM_SHOW)
 	var called: String = str(career.challenge.get("id", "")) if career != null else ""
 	var came: Array[Dictionary] = []
@@ -269,7 +269,7 @@ func _from_roster(rival: Entrant, player_kg: float, absolute: bool, tier: int, c
 	## the rest of the field stays generated.
 	if player_kg <= 0.0:
 		return
-	var pool: Array[Dictionary] = CareerRoster.all(career) if absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
+	var pool: Array[Dictionary] = CareerRoster.circuit(career) if absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
 	var used: Array = entrants.map(func(entrant: Entrant) -> String: return entrant.roster_id)
 	var pick: Dictionary = {}
 	# Whoever the player accepted a challenge from is in his next bracket of the division.

@@ -27,6 +27,20 @@ static func shirtless(clothes: Dictionary) -> bool:
 	return bool(clothes.get(SHIRTLESS, false))
 
 
+## Clothes key: leggings under the shorts, "black" or "white" (the IBJJF's no-gi uniform
+## allows compression shorts or leggings under the shorts in the colours of the shorts:
+## black, white, black with white or the rank's colour; ibjjf.com/rule-changes-2027/no-gi-uniform,
+## read through a search on 20/12/2026).
+const LEGGINGS: String = "leggings"
+const LEGGING_COLOURS: PackedStringArray = ["", "black", "white"]
+
+
+static func leggings(clothes: Dictionary) -> String:
+	## Example: HumanClothes.leggings({"leggings": "black"}) -> "black"
+	var colour: String = str(clothes.get(LEGGINGS, ""))
+	return colour if colour in LEGGING_COLOURS else ""
+
+
 static func short_sleeves(clothes: Dictionary) -> bool:
 	## The plain rash guard and the kits marked "short".
 	var kit: String = String(clothes.get("rashguard_kit", ""))

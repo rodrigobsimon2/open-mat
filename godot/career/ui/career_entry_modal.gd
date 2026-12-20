@@ -15,6 +15,8 @@ var with_absolute: bool = false
 var absolute_button: Button
 ## Only at ADCC events: with or without the rash guard (CareerState.adcc_shirtless).
 var shirt_button: Button
+## Every event but a UFC BJJ card: leggings under the shorts, black or white.
+var leggings_button: Button
 var confirm_button: Button
 
 
@@ -37,6 +39,10 @@ func build() -> void:
 		shirt_button = CareerFifa.option("", CareerFifa.CYAN, ROW_WIDTH)
 		shirt_button.pressed.connect(_toggle_shirt)
 		body.add_child(shirt_button)
+	if not event.invite_only:
+		leggings_button = CareerFifa.option("", CareerFifa.CYAN, ROW_WIDTH)
+		leggings_button.pressed.connect(_toggle_leggings)
+		body.add_child(leggings_button)
 	if event.absolute_kind() == "signup":
 		absolute_button = CareerFifa.option("", CareerFifa.CYAN, ROW_WIDTH)
 		absolute_button.pressed.connect(_toggle_absolute)
@@ -59,6 +65,8 @@ func _refresh() -> void:
 	confirm_button.text = LocalText.label("NOT ENOUGH MAT COINS (%s)" if confirm_button.disabled else "CONFIRM ENTRY: %s") % CareerStyle.money(cost)
 	if shirt_button != null:
 		shirt_button.text = LocalText.label("RASH GUARD: %s") % LocalText.label("NO, SHIRTLESS" if hub.session.state.adcc_shirtless else "YES")
+	if leggings_button != null:
+		leggings_button.text = LocalText.label("LEGGINGS: %s") % LocalText.label({"": "NO", "black": "BLACK", "white": "WHITE"}[hub.session.state.ibjjf_leggings])
 	if absolute_button == null:
 		return
 	var fee: int = CareerSession.absolute_fee(event)
@@ -68,6 +76,12 @@ func _refresh() -> void:
 
 func _toggle_shirt() -> void:
 	hub.session.state.adcc_shirtless = not hub.session.state.adcc_shirtless
+	_refresh()
+
+
+func _toggle_leggings() -> void:
+	var colours: PackedStringArray = HumanClothes.LEGGING_COLOURS
+	hub.session.state.ibjjf_leggings = colours[(colours.find(hub.session.state.ibjjf_leggings) + 1) % colours.size()]
 	_refresh()
 
 

@@ -27,9 +27,17 @@ static func all(state: CareerState = null) -> Array[Dictionary]:
 	return _rows
 
 
+static func circuit(state: CareerState = null) -> Array[Dictionary]:
+	## Who fights the IBJJF and the ADCC, and is ranked there and by the Flo: everyone but
+	## the few under an exclusive UFC BJJ contract (operator 20/12/2026: "se ele é campeão
+	## do UFC BJJ ele não pode competir IBJJF nem ADCC"; CareerUfcBjj.exclusive).
+	var away: Dictionary = CareerUfcBjj.exclusive(state)
+	return all(state).filter(func(row: Dictionary) -> bool: return not away.has(str(row["id"])))
+
+
 static func in_division(division: String, state: CareerState = null) -> Array[Dictionary]:
 	## A division's athletes. Example: in_division("LIGHT").size() -> 15
-	return all(state).filter(func(row: Dictionary) -> bool: return str(row["division"]) == division)
+	return circuit(state).filter(func(row: Dictionary) -> bool: return str(row["division"]) == division)
 
 
 static func division_for(kg: float) -> String:
@@ -148,7 +156,7 @@ static func live_week(state: CareerState) -> void:
 			continue
 		var big: bool = event.grand_slam_or_adcc()
 		var share: float = OPEN_SHOW if not big else (CareerTournament.WORLDS_SHOW if event.stars >= 7 or event.ruleset == BoutRules.ADCC_WORLDS else CareerTournament.SLAM_SHOW)
-		for athlete: Dictionary in all(state):
+		for athlete: Dictionary in circuit(state):
 			var id: String = str(athlete["id"])
 			var log: Dictionary = state.roster_log.get(id, {})
 			var rng: RandomNumberGenerator = RandomNumberGenerator.new()

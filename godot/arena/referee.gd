@@ -53,6 +53,10 @@ const STOP_TOUCH_SEC: float = 0.72
 ## Walking hysteresis (operator 28/11/2026: he wobbled "like a dizzy turkey"): start
 ## only for a real move, keep a walk direction for a moment, blend the clips.
 const START_WALK_M: float = 0.5
+const LINE_SLIDE_M_S: float = 0.5
+## In line his hips are this near the middle between the two fighters (operator
+## 20/12/2026: "deixe o juiz centralizado no meio"; his idle stands 9 cm off the rig).
+const LINE_CENTRED_M: float = 0.03
 const WALK_BLEND_SEC: float = 0.3
 
 var rig: FighterRig
@@ -72,6 +76,15 @@ var _state_codes: Dictionary = {}
 var _retarget_left: float = 0.0
 var walk: DirectionalWalk
 var _walking: bool = false
+## Between the two fighters for the arm raise (WinnerArmRaise): they stand closer to him
+## than he lets anyone come, so he is not pushed away and walks any distance to the spot.
+var in_line: bool = false
+## He got to the line and only slides onto its middle from there.
+var _in_place: bool = false
+## Playing the announce gesture: the clip moves his hips, nothing else moves him.
+var _announcing: bool = false
+## He is playing his part of an original scene (play_scene): nothing else moves him.
+var _in_scene: bool = false
 
 
 static func create(owner_arena: GrapplingArena) -> Referee:
@@ -109,7 +122,9 @@ func _physics_process(delta: float) -> void:
 	if arena == null or arena.fighter_a == null:
 		return
 	_watch_bout()
-	if phase == Phase.FOLLOW:
+	if _in_scene:
+		pass  # the scene's clip carries him
+	elif phase == Phase.FOLLOW:
 		_retarget_left -= delta
 		if _retarget_left <= 0.0:
 			_retarget_left = SHOT_RETARGET_SECONDS if in_the_shot() else RETARGET_SECONDS
@@ -133,7 +148,7 @@ func _physics_process(delta: float) -> void:
 	rig.position.y = lerpf(rig.position.y, clampf(lift, -0.12, 0.12), 1.0 - exp(-delta * 22.0))
 	# Touching is the gesture itself during the stoppage, and a
 	# push during JA400 slid him without a step (operator 28/11/2026).
-	if phase == Phase.FOLLOW or phase == Phase.STAND:
+	if (phase == Phase.FOLLOW or phase == Phase.STAND) and not in_line:
 		_push_out_of_fighters()
 
 
@@ -209,6 +224,10 @@ func stand_at(point: Vector2, facing: Vector2 = Vector2.ZERO) -> void:
 	stand_target = point
 	stand_facing = facing
 	_stand_given = true
+	in_line = false
+	_announcing = false
+	_in_scene = false
+	_in_place = false
 
 
 func place(point: Vector2, facing: Vector2) -> void:
@@ -245,9 +264,43 @@ func _put_at(point: Vector2, facing: Vector2) -> void:
 	_stop_walking()
 
 
+func hold_line(point: Vector2, facing: Vector2) -> void:
+	## Ceremony: walk in between the fighters and face `facing` with them.
+	## Example: referee.hold_line(raise.middle, raise.facing)
+	MixamoMotion.install(rig)
+	stand_at(point, facing)
+	in_line = true
+
+
+func announce(clip: String) -> void:
+	## The original's winner announcement, once, from where he stands in line.
+	## Example: referee.announce(WinnerArmRaise.ANNOUNCE_LEFT)
+	_announcing = true
+	rig.play_clip(clip, false, 0.15)
+
+
+func play_scene(clip: String, at: Transform3D) -> void:
+	## A scene of the original: he stands where it puts him and plays his part once.
+	## Example: referee.play_scene(BeltHandover.clip("REFEREE"), scene)
+	_stop_walking()
+	phase = Phase.STAND
+	_in_scene = true
+	global_transform = Transform3D(at.basis, Vector3(at.origin.x, global_position.y, at.origin.z))
+	rig.play_clip(clip, false, 0.0)
+
+
+
+func line_held() -> bool:
+	return in_line and _in_place and _floor(rig.get_pelvis_world_position()).distance_to(stand_target) <= LINE_CENTRED_M
+
+
 func release() -> void:
 	## Back to following the bout (new bout / restart).
 	_queue.clear()
+	in_line = false
+	_announcing = false
+	_in_scene = false
+	_in_place = false
 	_stand_given = false
 	stand_facing = Vector2.ZERO
 	_stop_walking()
@@ -270,12 +323,22 @@ func _stand(delta: float) -> void:
 		_face(stand_facing, delta)
 	else:
 		_face_fighters(delta)
-	var distance: float = _floor(global_position).distance_to(stand_target)
-	var too_close_to_start: bool = not _walking and distance < START_WALK_M
-	if distance <= ARRIVE_M or too_close_to_start or _stand_spot_taken(distance):
-		_rest(IDLE_CLIP)
+	var goal: Vector2 = stand_target
+	if in_line:
+		goal -= _floor(rig.get_pelvis_world_position()) - _floor(global_position)  # his hips on the spot, not the rig
+	var distance: float = _floor(global_position).distance_to(goal)
+	var too_close_to_start: bool = not in_line and not _walking and distance < START_WALK_M
+	if _in_place or distance <= ARRIVE_M or too_close_to_start or (not in_line and _stand_spot_taken(distance)):
+		if _announcing:
+			return
+		_rest(WinnerArmRaise.LINE_CLIP if in_line else IDLE_CLIP)
+		if in_line:
+			# The last step is a slide: walking again for 10 cm made him shuffle in place.
+			_in_place = true
+			var slide: Vector2 = (goal - _floor(global_position)).limit_length(LINE_SLIDE_M_S * delta)
+			global_position += Vector3(slide.x, 0.0, slide.y)
 		return
-	_walk_towards(stand_target, WALK_PACE, delta)
+	_walk_towards(goal, WALK_PACE, delta)
 
 
 func _stand_spot_taken(distance: float) -> bool:
@@ -305,7 +368,7 @@ func _walk_towards(goal: Vector2, pace: float, delta: float) -> void:
 	## he faces.
 	var here: Vector2 = _floor(global_position)
 	_walking = true
-	var heading: Vector2 = RefereePositioning.steer(here, goal, _bodies(), BODY_CLEARANCE_M)
+	var heading: Vector2 = RefereePositioning.steer(here, goal, [] as Array[Vector2] if in_line else _bodies(), BODY_CLEARANCE_M)
 	rig.play_clip(IDLE_CLIP, true, WALK_BLEND_SEC)
 	var move: Vector3 = walk.advance(Vector3(heading.x, 0.0, heading.y), pace, delta)
 	global_position += move.limit_length(here.distance_to(goal))

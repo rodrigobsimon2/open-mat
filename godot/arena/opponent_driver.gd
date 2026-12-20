@@ -27,6 +27,9 @@ var _plan: Vector3 = Vector3.ZERO
 ## Frames left of a position hold (PositionHold): Red's own loop, stamina
 ## spent, Blue's moves blocked as the window opens.
 var holding_frames: int = 0
+## The drill partner of the academy (operator 20/12/2026: "o CPU ataca, ele tem somente
+## que tentar defender"): he still blocks transitions and defends submissions.
+var defend_only: bool = false
 
 
 func _init(host: GrapplingArena, opponent_brain: OpponentBrain) -> void:
@@ -54,6 +57,8 @@ func tick(delta: float) -> void:
 		return
 	if arena.state_machine.current_state.begins_with("SUBMIT_"):
 		return  # SubmissionContest drives both sticks during holds
+	if defend_only:
+		return  # the academy's drill partner: blocks and defends, starts nothing
 	_track_settle()
 	if holding_frames > 0:
 		_keep_holding(delta)

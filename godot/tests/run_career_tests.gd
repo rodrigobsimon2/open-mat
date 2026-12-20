@@ -115,7 +115,7 @@ func _check_season_ranking(session: CareerSession) -> void:
 	var results: Array[Dictionary] = [{"season": 2026, "placement": 1, "stars": 4}]
 	_expect(IbjjfRanking.athlete_points(results, 2026) == 108 and IbjjfRanking.athlete_points(results, 2027) == 72, "the athlete's points follow the same rule")
 	var rows: Array[Dictionary] = IbjjfRanking.leaderboard("Me", "Gym", [], 2026, 1, 1)
-	_expect(IbjjfRanking.player_position(rows) == CareerRoster.in_division("MIDDLE").size() + 1 and rows.size() == 16, "a new athlete starts last, behind the 15 of the division")
+	_expect(IbjjfRanking.player_position(rows) == CareerRoster.in_division("MIDDLE").size() + 1 and rows.size() == CareerRoster.in_division("MIDDLE").size() + 1, "a new athlete starts last, behind the division")
 	_expect(IbjjfRanking.player_position(IbjjfRanking.leaderboard("Me", "Gym", [], 2026, 1, 1, "HEAVY", null, false)) == 0, "he is not on the table of another division")
 	_expect(bool(CareerRankingTab.table_rows_for(rows)[-1]["is_player"]), "the table still ends on the athlete")
 	_expect("2026 ×3" in CareerRankingTab.window_text(session.state), "the tab says which seasons count and how much")
@@ -390,23 +390,24 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 	var top: Dictionary = ranking.shown_rows()[0]
 	_expect(not bool(top["is_player"]) and "-" in str(top["record"]) and int(top["overall"]) >= 62, "a roster athlete has a record and a rating: %s" % str(top))
 	ranking.step(0, 1)
-	_expect(ranking.shown_division() != own and IbjjfRanking.player_position(ranking.shown_rows()) == 0 and ranking.table_rows.size() == CareerRankingTab.TABLE_ROWS, "◀ ▶ shows another division, without the athlete")
+	_expect(ranking.shown_division() != own and IbjjfRanking.player_position(ranking.shown_rows()) == 0 and ranking.table_rows.size() == mini(CareerRankingTab.TABLE_ROWS, ranking.shown_rows().size()), "◀ ▶ shows another division, without the athlete")
 	ranking.step(1, 0)
 	_expect(ranking.board == 1 and ranking.shown_division() != own, "▲ ▼ changes to FloGrappling and keeps the division")
 	ranking.division_index = ranking.division_names().size() - 1
 	ranking.refresh()
 	var everyone: Array[Dictionary] = ranking.shown_rows()
-	_expect(ranking.shown_division() == CareerRankingTab.POUND_FOR_POUND and everyone.size() == CareerRoster.all().size() + 1 and FloRanking.leaderboard(session.state, "Me", own, own).size() == 16, "pound for pound holds every division and the athlete")
+	_expect(ranking.shown_division() == CareerRankingTab.POUND_FOR_POUND and everyone.size() == CareerRoster.circuit().size() + 1 and FloRanking.leaderboard(session.state, "Me", own, own).size() == CareerRoster.in_division(own).size() + 1, "pound for pound holds every division and the athlete")
 	var before: int = session.state.flo_points
 	session.state.flo_points += FloRanking.win_points(80) + FloRanking.medal_points(1, 4)
 	_expect(session.state.flo_points == before + 35 + 160, "a win over an 80 and a Grand Slam gold are 195 FloGrappling points")
 	var state: CareerState = CareerState.new_career()
 	state.flo_points = 100
-	state.roster_log["middle_01"] = {"w": 1, "l": 0, "flo": 60, "ibjjf": []}
+	var first_middle: String = str(CareerRoster.in_division("MIDDLE")[0]["id"])
+	state.roster_log[first_middle] = {"w": 1, "l": 0, "flo": 60, "ibjjf": []}
 	FloRanking.new_year(state)
-	_expect(state.flo_points == 50 and int(state.roster_log["middle_01"]["flo"]) == 30, "the new year keeps half of everyone's points")
+	_expect(state.flo_points == 50 and int(state.roster_log[first_middle]["flo"]) == 30, "the new year keeps half of everyone's points")
 	_expect(CareerRoster.record_of(state, CareerRoster.in_division("MIDDLE")[0]).x == int(CareerRoster.in_division("MIDDLE")[0]["wins"]) + 1, "a bout won in the career joins his record")
-	_expect(int(CareerState.from_dict(state.to_dict()).roster_log["middle_01"]["flo"]) == 30, "the roster's career is saved")
+	_expect(int(CareerState.from_dict(state.to_dict()).roster_log[first_middle]["flo"]) == 30, "the roster's career is saved")
 	session.state.flo_points = before
 	ranking.board = 0
 	_check_absolute_ranking(session, ranking)
@@ -422,7 +423,7 @@ func _check_absolute_ranking(session: CareerSession, ranking: CareerRankingTab) 
 	ranking.division_index = ranking.division_names().size() - 1
 	ranking.refresh()
 	var rows: Array[Dictionary] = ranking.shown_rows()
-	_expect(ranking.shown_division() == IbjjfRanking.ABSOLUTE and rows.size() == CareerRoster.all().size() + 1 and IbjjfRanking.player_position(rows) > 0, "ABSOLUTE comes after the last division, with every athlete and the player")
+	_expect(ranking.shown_division() == IbjjfRanking.ABSOLUTE and rows.size() == CareerRoster.circuit().size() + 1 and IbjjfRanking.player_position(rows) > 0, "ABSOLUTE comes after the last division, with every athlete and the player")
 	var leader: Dictionary = rows[0]
 	_expect(int(leader["age"]) >= 18 and int(leader["potential"]) >= int(leader["overall"]), "a row has the age and the potential: %s" % str(leader))
 	state.ibjjf_results = [{"season": state.year, "placement": 1, "stars": 4, "event": "GRAND SLAM ABSOLUTE", "absolute": true}, {"season": state.year, "placement": 3, "stars": 1, "event": "OPEN", "absolute": false}]
@@ -557,7 +558,7 @@ func _test_circuit() -> void:
 	_expect(not retired.is_empty() and retired.all(func(id: String) -> bool: return not id in ids), "twelve years retire some, and they leave the circuit")
 	_expect(state.circuit["rookies"].size() == retired.size() and later.all(func(row: Dictionary) -> bool: return int(row["age"]) < CareerCircuit.RETIRE_AGE), "a rookie takes each place and nobody is 40")
 	for division: String in CareerRoster.divisions():
-		_expect(CareerRoster.in_division(division, state).size() == 15, "%s still has 15 athletes" % division)
+		_expect(later.filter(func(row: Dictionary) -> bool: return str(row["division"]) == division).size() == 15, "%s still has 15 athletes" % division)
 	var grown: Array[Dictionary] = later.filter(func(row: Dictionary) -> bool: return row["id"] == young["id"])
 	_expect(grown.is_empty() or (int(grown[0]["overall"]) > int(young["overall"]) - 4 and int(grown[0]["overall"]) <= int(young["potential"])), "a young athlete grew towards his potential, never past it")
 	var old_one: Dictionary = first.filter(func(row: Dictionary) -> bool: return int(row["age"]) >= 30)[0]
@@ -1047,6 +1048,20 @@ func _test_hub_screens() -> void:
 	bare.free()
 	adcc.shirt_button.pressed.emit()
 	_expect(not session.state.adcc_shirtless, "and ✕ again puts it back on")
+	# Operator 20/12/2026: "nos eventos de nogi da ibjjf podem usar calça legging ou não sempre nas cores permitidas".
+	_expect(adcc.leggings_button != null and entry.leggings_button != null and "NO" in entry.leggings_button.text.to_upper(), "the IBJJF and the ADCC entries ask about leggings, and it starts without (%s)" % entry.leggings_button.text)
+	entry.leggings_button.pressed.emit()
+	_expect(session.state.ibjjf_leggings == "black" and "BLACK" in entry.leggings_button.text.to_upper(), "✕ puts black leggings on: " + entry.leggings_button.text)
+	var kept: CareerState = CareerState.from_dict(session.state.to_dict())
+	_expect(kept.ibjjf_leggings == "black", "and the save keeps them")
+	var legged: GrapplingArena = GrapplingArena.new()
+	legged.blue_leggings = "white"
+	_expect(ArenaSetup.bout_appearance(legged, {}, false, "").get(HumanClothes.LEGGINGS, "") == "white" and not ArenaSetup.bout_appearance(legged, {}, true, "").has(HumanClothes.LEGGINGS), "the athlete's bout look gets the leggings, the rival's does not")
+	legged.free()
+	_expect(HumanClothes.leggings({"leggings": "pink"}) == "" and CompressionShorts.lycra("white").albedo_color.v > 0.8 and CompressionShorts.lycra("black").albedo_color.v < 0.1, "only the IBJJF's colours: black or white")
+	entry.leggings_button.pressed.emit()
+	entry.leggings_button.pressed.emit()
+	_expect(session.state.ibjjf_leggings == "", "white, and then none again")
 	adcc.close()
 	await process_frame
 	entry.confirm_button.pressed.emit()
@@ -1719,9 +1734,8 @@ func _test_capture_regressions() -> void:
 	## Seen in the Windows captures of 29/11/2026.
 	var state: CareerState = CareerState.new_career()
 	state.active_gym_id = "checkmat"
-	_expect(CareerWeek.fixed_cost() == CareerCatalog.LIVING_COST + CareerCatalog.GYM_FEE, "HUB fixed cost: living and the gym")
 	_expect("3,000 MC" in str(CareerMedia.sponsor_offer(state, "gatorade")["desc"]), "sponsor offer money has a thousands separator")
-	_expect(CareerWeek.forecast_net(CareerWeek.month_forecast(state)) == -CareerWeek.fixed_cost(), "no income without classes or a sponsor")
+	_expect(CareerWeek.forecast_net(CareerWeek.month_forecast(state)) == 0, "no income without classes or a sponsor")
 	var plate: Control = CareerStyle.logo(CareerCatalog.sponsor_logo("streetx"), Vector2(100, 40))
 	_expect(plate is PanelContainer, "the dark StreetX mark gets a light plate")
 	plate.free()
@@ -1781,8 +1795,8 @@ func _test_forecast_and_week_total() -> void:
 	var report: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
 	_expect(state.cash == cash and state.month == 1, "the forecast does not touch the state")
 	_expect(not report.income.has("STREETX") and not report.income.has("INSTRUCTIONAL ROYALTIES"), "forecast income: no monthly sponsor fee, no royalties (operator 18/12/2026)")
-	_expect(int(report.expenses["LIVING COST"]) == CareerCatalog.LIVING_COST and report.expenses.has("GYM FEE"), "forecast expenses: living and gym")
-	_expect(CareerWeek.forecast_net(report) == -CareerWeek.fixed_cost(), "forecast uses only income the athlete actually has")
+	_expect(not report.expenses.has("LIVING COST") and not report.expenses.has("GYM FEE"), "no living cost and no gym fee (operator 20/12/2026)")
+	_expect(CareerWeek.forecast_net(report) == 0, "forecast uses only income the athlete actually has")
 	_expect(CareerTrainingTab.week_total(state).energy == 0, "empty week: nothing planned")
 	state.slots = PackedStringArray(["drill", "", "", "", "weights"])
 	var total: CareerWeek.Delta = CareerTrainingTab.week_total(state)
@@ -1985,7 +1999,6 @@ func _test_new_career() -> void:
 	# Operator 16/12/2026: "valor das mensalidades é sempre o mesmo".
 	for gym: Dictionary in CareerCatalog.GYMS:
 		_expect(not gym.has("cost") and not gym.has("followers_min"), "%s has no fee or entry bar of its own" % gym["name"])
-	_expect(int(CareerWeek.month_forecast(picked).expenses["GYM FEE"]) == CareerCatalog.GYM_FEE, "every gym charges the same fee")
 	_expect(state.adcc_year(), "2026 is an ADCC Worlds year")
 	_expect(state.date_text() == "2026 · M01 W1", "header date format")
 
@@ -2046,9 +2059,19 @@ func _test_mat_coins() -> void:
 	_expect(Array(CareerTraining.train(state, profile, ["strength"], 1.0)) == ["strength"] and int(profile.ratings()["strength"]) == start + 1, "the block that fills the bar gives a free point")
 	_expect(is_equal_approx(float(state.training["strength"]), 0.0) and int(profile.upgrades["strength"]) == 1, "the bar starts over and the point counts as bought")
 	profile.upgrades["cardio"] = 200
-	_expect(Array(CareerTraining.open_keys(profile, ["cardio", "strength"])) == ["strength"], "a rating at its cap takes no more work")
+	# Operator 20/12/2026: past the cap, training frees cap ("faz sentido eles liberarem caps"), and the tab says what a block gives.
+	var cap: int = profile.rating_cap("cardio")
+	var room: int = profile.cap_room("cardio")
+	_expect(CareerTraining.at_cap(profile, "cardio") and room > 0 and room <= CafProfile.CAP_TRAINING_MAX and cap + room <= int(CafBuild.body_max(profile.weight_lbs, profile.height_cm)["cardio"]), "at the cap there is room for %d more, inside the body's maximum" % room)
+	var cap_bar: float = CareerTraining.needed(profile, "cardio")
+	_expect(is_equal_approx(cap_bar, CareerTraining.BLOCKS_PER_POINT * CareerTraining.CAP_BLOCKS * CafProfile.upgrade_points(cap)) and ("%d → %d" % [cap, cap + 1]) in CareerTraining.gain_text(state, profile, "cardio"), "a point of cap takes twice the blocks, and the tab says so: " + CareerTraining.gain_text(state, profile, "cardio"))
+	_expect(Array(CareerTraining.train(state, profile, ["cardio"], cap_bar)) == ["cardio"] and profile.rating_cap("cardio") == cap + 1 and int(profile.ratings()["cardio"]) == cap + 1 and profile.cap_room("cardio") == room - 1, "the full bar frees one point of cap")
+	_expect(CafProfile.from_dict(profile.to_dict()).rating_cap("cardio") == cap + 1, "and the save keeps it")
+	profile.cap_training["cardio"] = int(profile.cap_training["cardio"]) + room - 1
+	_expect(profile.cap_room("cardio") == 0 and Array(CareerTraining.open_keys(profile, ["cardio", "strength"])) == ["strength"] and "MAX" in CareerTraining.gain_text(state, profile, "cardio"), "with no cap left to free the rating takes no more work, and the tab says so")
+	_expect("+1" in CareerTraining.gain_text(state, profile, "strength"), "under the cap the tab says how far the next point is: " + CareerTraining.gain_text(state, profile, "strength"))
 	CareerTraining.train(state, profile, ["cardio", "strength"], 1.0)
-	_expect(is_equal_approx(float(state.training["strength"]), 1.0) and not state.training.has("cardio"), "the work goes to the ratings still open")
+	_expect(is_equal_approx(float(state.training["strength"]), 1.0) and is_zero_approx(float(state.training["cardio"])), "the work goes to the ratings still open")
 	_expect(CareerTraining.targets("rest").is_empty() and Array(CareerTraining.targets("weights")) == ["strength"], "recovery trains nothing")
 	# Operator 16/12/2026: the drill of a technical session, three exercises of a strength one.
 	_expect(Array(CareerTraining.targets("drill:guard")) == ["bottom_offense", "bottom_defense"] and Array(CareerTraining.targets("drill")) == ["submission_offense", "submission_defense"], "a drill works its own areas; an old plan the old ones")
@@ -2118,9 +2141,9 @@ func _test_month_close() -> void:
 	for week: int in range(4):
 		report = CareerWeek.advance_week(state, null)
 	_expect(report != null and state.month == 2 and state.week == 1, "week 4 closes the month")
-	_expect(int(report.expenses["LIVING COST"]) == CareerCatalog.LIVING_COST and int(report.expenses["GYM FEE"]) == CareerCatalog.GYM_FEE, "living cost and gym fee debited")
+	_expect(not report.expenses.has("LIVING COST") and not report.expenses.has("GYM FEE"), "nothing is debited for living or for the gym")
 	_expect(not report.income.has(CareerWeek.COACHING_LINE), "an athlete who never opts in earns no teaching pay")
-	_expect(state.cash == 0 and state.debt == 0, "expenses use the cash on hand without a hidden teaching subsidy")
+	_expect(state.cash == CareerState.START_CASH and state.debt == 0, "a month with no pay and no bills leaves the wallet as it was")
 	_expect(not CareerWeek.in_debt(state), "never in debt")
 	var broke: CareerState = CareerState.from_dict({"cash": -400, "debt": 400})
 	_expect(broke.cash == 0 and broke.debt == 0, "an old save with debt loads at $0")
@@ -2149,7 +2172,7 @@ func _test_optional_coaching() -> void:
 	_expect(CareerTeaching.teach(state, true) and state.slots == CareerState.empty_slots(), "teaching takes no camp block")
 	_expect(CareerWeek.assign(state, 0, "drill") and CareerWeek.assign(state, 0, ""), "block one stays the athlete's to plan")
 	var projected: CareerWeek.MonthReport = CareerWeek.month_forecast(state)
-	_expect(projected.income[CareerWeek.COACHING_LINE] == 1050 and projected.expenses["GYM FEE"] == CareerCatalog.GYM_FEE, "four weeks quote $1,050 and the fee stays whole")
+	_expect(projected.income[CareerWeek.COACHING_LINE] == 1050, "four weeks quote $1,050 and the fee stays whole")
 	_expect(CareerWeek.planned_energy(state) == 95, "classes take a little energy")
 	var week: CareerWeek.Delta = CareerTrainingTab.week_total(state)
 	_expect(week.fatigue == 1 and week.training == 0.0, "the planner counts the classes' fatigue; they train no rating")
@@ -2159,8 +2182,8 @@ func _test_optional_coaching() -> void:
 		CareerWeek.advance_week(state, profile)
 	_expect(state.cash == CareerState.START_CASH, "pay is held until closing")
 	var report: CareerWeek.MonthReport = CareerWeek.advance_week(state, profile)
-	_expect(report.income[CareerWeek.COACHING_LINE] == 1050 and report.expenses["GYM FEE"] == CareerCatalog.GYM_FEE, "four completed weeks earn the full pay")
-	_expect(state.cash == CareerState.START_CASH + 1050 - CareerCatalog.LIVING_COST - CareerCatalog.GYM_FEE and state.training.is_empty(), "a month of classes pays the bills and trains no rating")
+	_expect(report.income[CareerWeek.COACHING_LINE] == 1050, "four completed weeks earn the full pay")
+	_expect(state.cash == CareerState.START_CASH + 1050 and state.training.is_empty(), "a month of classes pays the bills and trains no rating")
 	_expect(state.coaching_weeks_by_gym.is_empty() and state.teaching_at_gym, "earned classes reset and the switch stays on")
 
 
@@ -2176,7 +2199,7 @@ func _test_coaching_survives_reload() -> void:
 	_expect(saved.teaching_at_gym and CareerTeaching.due(saved), "the switch survives a reload")
 	_expect(CareerTeaching.teach(saved, false) and not CareerTeaching.due(saved), "stopping frees the next week")
 	var forecast: CareerWeek.MonthReport = CareerWeek.month_forecast(saved)
-	_expect(forecast.income[CareerWeek.COACHING_LINE] == 263 and forecast.expenses["GYM FEE"] == CareerCatalog.GYM_FEE, "stopping keeps the earned week's pay")
+	_expect(forecast.income[CareerWeek.COACHING_LINE] == 263, "stopping keeps the earned week's pay")
 	var late: CareerState = CareerState.new_career()
 	late.week = 3
 	var quote: CareerWeek.MonthReport = CareerWeek.month_forecast(late, true)
@@ -2302,6 +2325,17 @@ func _test_ufc_bjj_belts() -> void:
 			_expect(CareerUfcBjj.division_for(float(row["weight_kg"])) == division and not seen.has(row["id"]), "UFC BJJ %s: %s is at that weight and in one division" % [division, row["id"]])
 			seen[row["id"]] = true
 	var kg: float = 77.0
+	# Operator 20/12/2026: the UFC BJJ champion led the IBJJF and the Flo rankings too.
+	var open_circuit: Array[Dictionary] = CareerRoster.circuit(state)
+	var away: Dictionary = CareerUfcBjj.exclusive(state)
+	var taken: Callable = func(row: Dictionary) -> bool: return away.has(str(row["id"]))
+	_expect(away.size() == CareerUfcBjj.EXCLUSIVE_PER_DIVISION * names.size() and open_circuit.size() == CareerRoster.all(state).size() - away.size() and not open_circuit.any(taken), "three of each UFC BJJ division are exclusive, out of the open circuit (%d)" % away.size())
+	for each: String in names:
+		_expect(away.has(CareerUfcBjj.belt(state, each)), "%s: the champion is one of them" % each)
+	var ranked: Array = []
+	for weight: String in CareerRoster.divisions():
+		ranked.append_array(CareerRoster.in_division(weight, state))
+	_expect(not ranked.any(taken) and ranked.size() == open_circuit.size(), "nobody exclusive is in an IBJJF division (%d ranked)" % ranked.size())
 	var division: String = CareerUfcBjj.division_for(kg)
 	var champion: String = CareerUfcBjj.belt(state, division)
 	var card: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufccard_%d_2" % state.year)

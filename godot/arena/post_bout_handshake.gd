@@ -27,6 +27,7 @@ const TURN_RAD_PER_SEC: float = 6.0
 ## Close enough to the spot, and turned enough to the other, to start the handshake.
 const ARRIVED_M: float = 0.03
 const FACING_RAD: float = 0.05
+const WALK_TIMEOUT_SEC: float = 6.0
 
 var winner: FighterRig
 var loser: FighterRig
@@ -34,6 +35,9 @@ var draw: bool = false
 var shaking: bool = true
 ## They are still walking to each other.
 var walking: bool = true
+## Seconds walking: past WALK_TIMEOUT_SEC they shake hands from where they are (operator
+## 20/12/2026: "as vezes os bonecos travam").
+var _walked_sec: float = 0.0
 var _spots: Array[Vector2] = []
 var _facings: Array[Vector2] = []
 
@@ -62,7 +66,8 @@ func advance(delta: float = 1.0 / 60.0) -> void:
 	if walking:
 		var winner_there: bool = _walk(winner, _spots[0], _facings[0], delta)
 		var loser_there: bool = _walk(loser, _spots[1], _facings[1], delta)
-		if winner_there and loser_there:
+		_walked_sec += delta
+		if (winner_there and loser_there) or _walked_sec >= WALK_TIMEOUT_SEC:
 			walking = false
 			_meet(winner, _spots[0], _facings[0], CLIPS[0])
 			_meet(loser, _spots[1], _facings[1], CLIPS[1])
@@ -77,7 +82,7 @@ func advance(delta: float = 1.0 / 60.0) -> void:
 	PostBoutClips.settle(loser, true)
 
 
-static func _walk(rig: FighterRig, spot: Vector2, facing: Vector2, delta: float) -> bool:
+static func _walk(rig: FighterRig, spot: Vector2, facing: Vector2, delta: float, wait_clip: String = IDLE_CLIP) -> bool:
 	## A step toward his spot, then the turn to the other; true once he stands there, turned.
 	var bip: Vector3 = rig.get_bip_world_position()
 	var gap: Vector2 = spot - Vector2(bip.x, bip.z)
@@ -85,7 +90,7 @@ static func _walk(rig: FighterRig, spot: Vector2, facing: Vector2, delta: float)
 	var wanted: float = atan2(facing.x, facing.y) if there else atan2(gap.x, gap.y)
 	var yaw: float = rotate_toward(rig.global_rotation.y, wanted, TURN_RAD_PER_SEC * delta)
 	rig.global_rotation = Vector3(0.0, yaw, 0.0)
-	rig.play_clip(IDLE_CLIP if there else WALK_CLIP, true, BLEND_SEC)
+	rig.play_clip(wait_clip if there else WALK_CLIP, true, BLEND_SEC)
 	if there:
 		return absf(angle_difference(yaw, wanted)) < FACING_RAD
 	var step: Vector2 = gap.limit_length(MixamoMotion.WALK_SPEED_M_S * delta)

@@ -442,6 +442,11 @@ func _test_dojo(block: String) -> void:
 		dojo.begin()  # ✕
 		_expect(dojo.phase == "train" and dojo.panel == null and dojo.card != null and arena.round_cut != null, "✕ starts it: the one cut, and the card with the commands")
 		_expect(arena.state_machine.current_state == "GROUND_OPENGUARDCLINCH" and arena.blue_track == "B", "the guard drill starts underneath")
+		# Operator 20/12/2026: "o tempo é corrido e tem contagem de pontos no drill tecnico, fora que o CPU ataca".
+		var thinking: int = arena.opponent._think_left
+		for _tick: int in range(600):
+			arena.opponent.tick(1.0 / 60.0)
+		_expect(arena.practice and arena.opponent.defend_only and arena.opponent._think_left == thinking and arena.opponent.holding_frames == 0, "a drill has no bout clock and no score, and the partner starts nothing")
 		var cut: Tween = arena.round_cut_tween
 		arena.bout_stats.completed(0, "sweep", "GROUND_OPENGUARDCLINCH")
 		dojo._physics_process(0.016)

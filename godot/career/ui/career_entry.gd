@@ -120,7 +120,6 @@ func _origin_card(gym: Dictionary) -> Button:
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	var width: float = ORIGIN_CARD.x - 32.0 - ORIGIN_MARK - 18.0
 	text.add_child(CareerFifa.fine(str(gym["name"]), 22, CareerStyle.TEXT, width, true))
-	text.add_child(CareerFifa.fine(LocalText.label("%s / MONTH") % CareerStyle.money(CareerCatalog.GYM_FEE), 18, CareerStyle.MUTED, width))
 	var picked: Label = CareerFifa.fine("✓ ORIGIN GYM", 16, CareerStyle.GREEN, width, true)
 	picked.name = "Picked"
 	text.add_child(picked)

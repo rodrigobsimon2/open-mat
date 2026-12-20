@@ -227,9 +227,6 @@ static func _next_date(state: CareerState, profile: CafProfile) -> MonthReport:
 	return report
 
 
-static func fixed_cost() -> int:
-	return CareerCatalog.LIVING_COST + CareerCatalog.GYM_FEE
-
 
 static func month_forecast(state: CareerState, preview_teaching: bool = false) -> MonthReport:
 	## Estimate the month close. The academy can quote opting in before the athlete chooses.
@@ -239,8 +236,6 @@ static func month_forecast(state: CareerState, preview_teaching: bool = false) -
 
 static func _month_budget(state: CareerState, upcoming_classes: int) -> MonthReport:
 	var report: MonthReport = MonthReport.new()
-	report.expenses["LIVING COST"] = CareerCatalog.LIVING_COST
-	report.expenses["GYM FEE"] = CareerCatalog.GYM_FEE
 	var pay: int = _coaching_pay(state, upcoming_classes)
 	if pay > 0:
 		report.income[COACHING_LINE] = pay

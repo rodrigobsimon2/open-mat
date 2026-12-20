@@ -11,6 +11,11 @@ extends RefCounted
 ## block that fills the bar, [] before.
 
 const BLOCKS_PER_POINT: float = 4.0
+## Past the build's cap the work frees a point of cap instead (operator 20/12/2026: "faz
+## sentido eles liberarem caps", "assim passaríamos de 86 no overall"; +5 a rating and
+## twice the blocks were my proposal, his "sim"). The freed point is then trained or
+## bought like any other.
+const CAP_BLOCKS: float = 2.0
 ## What a block works when nothing was chosen for it (a plan from before the choices).
 const TARGETS: Dictionary = {
 	"drill": ["submission_offense", "submission_defense"],
@@ -103,9 +108,15 @@ static func game_areas(profile: CafProfile, count: int = 2) -> PackedStringArray
 	return areas
 
 
+static func at_cap(profile: CafProfile, key: String) -> bool:
+	return int(profile.ratings().get(key, 0)) >= profile.rating_cap(key)
+
+
 static func needed(profile: CafProfile, key: String) -> float:
-	## Blocks of work the rating's next free point takes. Example: a 60 -> 12.0.
-	return BLOCKS_PER_POINT * CafProfile.upgrade_points(int(profile.ratings().get(key, 0)))
+	## Blocks of work the rating's next free point takes, twice that for a point of cap.
+	## Example: a 60 -> 12.0.
+	var bar: float = BLOCKS_PER_POINT * CafProfile.upgrade_points(int(profile.ratings().get(key, 0)))
+	return bar * CAP_BLOCKS if at_cap(profile, key) else bar
 
 
 static func progress(state: CareerState, profile: CafProfile, key: String) -> float:
@@ -114,12 +125,25 @@ static func progress(state: CareerState, profile: CafProfile, key: String) -> fl
 
 
 static func open_keys(profile: CafProfile, keys: PackedStringArray) -> PackedStringArray:
-	## The ratings of `keys` still under the archetype cap.
+	## The ratings of `keys` training still moves: under the cap, or with cap to free.
 	var open: PackedStringArray = []
 	for key: String in keys:
-		if int(profile.ratings().get(key, CafArchetype.RATING_MAX)) < profile.rating_cap(key):
+		if not at_cap(profile, key) or profile.cap_room(key) > 0:
 			open.append(key)
 	return open
+
+
+static func gain_text(state: CareerState, profile: CafProfile, key: String) -> String:
+	## What the next blocks give this rating, said outright (operator 20/12/2026: "isso
+	## ficou muito implicito"). Example: "+1 IN 3.5 BLOCKS"
+	var left: String = String.num(maxf(needed(profile, key) - float(state.training.get(key, 0.0)), 0.0), 1)
+	if TranslationServer.get_locale().begins_with("pt"):
+		left = left.replace(".", ",")
+	if not at_cap(profile, key):
+		return LocalText.label("+1 IN %s BLOCKS") % left
+	if profile.cap_room(key) <= 0:
+		return LocalText.label("AT THE MAX: NOTHING TO GAIN")
+	return LocalText.label("CAP %d → %d IN %s BLOCKS") % [profile.rating_cap(key), profile.rating_cap(key) + 1, left]
 
 
 static func train(state: CareerState, profile: CafProfile, keys: PackedStringArray, blocks: float) -> PackedStringArray:
@@ -138,7 +162,10 @@ static func _rise(state: CareerState, profile: CafProfile, key: String) -> bool:
 	if float(state.training[key]) + 0.0001 < bar:
 		return false
 	state.training[key] = maxf(float(state.training[key]) - bar, 0.0)
-	profile.upgrades[key] = int(profile.upgrades.get(key, 0)) + 1
+	if at_cap(profile, key):
+		profile.cap_training[key] = int(profile.cap_training.get(key, 0)) + 1
+	else:
+		profile.upgrades[key] = int(profile.upgrades.get(key, 0)) + 1
 	return true
 
 
