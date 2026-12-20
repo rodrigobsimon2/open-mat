@@ -1,7 +1,7 @@
 import struct
 import unittest
 
-from tools.export_belt_scene import NODE_BYTES, NODE_TABLE, belt_of, read_scene, vector_rows, with_positions, SceneNode
+from tools.export_belt_scene import NODE_BYTES, NODE_TABLE, WORN_BONE_BYTES, WORN_BONES_AT, belt_of, read_scene, vector_rows, with_positions, worn_shape, worn_shapes, SceneNode
 from tools.yanm_decoder import RotationKey, TranslationKey, YanmClip, YanmTrack
 from tools.ycx_reader import bone_hash
 
@@ -46,6 +46,15 @@ class BeltSceneTest(unittest.TestCase):
         self.assertEqual((belt["holder"], belt["bone"]), ("PRESENTER", "Bip R Hand"))
         self.assertEqual(belt["position"], [[0, 0.05, 0.3, -0.15]])
         self.assertEqual([b["bone"] for b in belt["bones"]], ["l_belt_00"])
+
+
+    def test_a_worn_shape_is_one_transform_per_bone(self) -> None:
+        shape = bytearray(WORN_BONES_AT + WORN_BONE_BYTES)
+        struct.pack_into(">I", shape, 0x24, 1)
+        struct.pack_into(">32s6f", shape, WORN_BONES_AT, b"l_belt_01", 13.444, 2.0, -3.0, 0.0, 0.0, 0.0)
+        self.assertEqual(worn_shape(bytes(shape)), {"l_belt_01": [0.13444, -0.02, 0.03, 0.0, -0.0, -0.0, 1.0]})
+        pack = struct.pack(">I12x16s4sII4x", 1, b"body00", b"dat", len(shape), 0x30) + bytes(shape)
+        self.assertEqual(list(worn_shapes(pack)), ["body00"])
 
 
 if __name__ == "__main__":

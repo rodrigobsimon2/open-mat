@@ -21,7 +21,7 @@ from pathlib import Path
 from tools.export_camera_shots import LENS_HASHES, POSITION_HASHES, TARGET_HASHES
 from tools.export_paired_motion_library import _build_library, _fighter_model
 from tools.export_submission_finish_assets import native_tracks
-from tools.yanm_decoder import YanmClip, YanmTrack, decode_yanm
+from tools.yanm_decoder import RotationKey, TranslationKey, YanmClip, YanmTrack, decode_yanm, euler_zyx_to_quat
 from tools.ycx_reader import bone_hash
 
 NODE_TABLE = 0x3C
@@ -30,6 +30,10 @@ POINTER_BASE = 0x28
 CAST_ROLES = {"cast(1)": "WINNER", "cast(2)": "REFEREE", "cast(12)": "PRESENTER"}
 BELT_NODE = "OBJ(1020)"
 BELT_BONES = ("root", "championbelt", *(f"{side}_belt_{i:02d}" for side in "lr" for i in range(4)))
+WORN_PACK = "DAT/caf/belt.pac"
+WORN_SHAPE_BYTES = 0x2E0
+WORN_BONES_AT = 0x2C
+WORN_BONE_BYTES = 0x44
 # A bone whose position keys stay this close to its bind keeps the bind (cm).
 STILL_CM = 0.05
 
@@ -139,6 +143,46 @@ def export_scene(scene: str, blob: bytes, model) -> tuple[list[dict[str, object]
     return clips, summary
 
 
+def worn_shape(blob: bytes) -> dict[str, list[float]]:
+    """One belt shape of caf/belt.pac: per bone [x, y, z, qx, qy, qz, qw], Godot metres, local to its parent.
+
+    A shape is `DUMY` + `POF0` with a count at 0x24 and 0x44 B per bone: name (32 B),
+    position in cm, euler radians (decoded like the YANM eulers) and scale.
+    Example: worn_shape(body00)["l_belt_01"][:3] -> [0.1344, 0.0, 0.0]
+    """
+    count = struct.unpack_from(">I", blob, 0x24)[0]
+    bones: dict[str, list[float]] = {}
+    for index in range(count):
+        at = WORN_BONES_AT + index * WORN_BONE_BYTES
+        name = blob[at : at + 32].split(b"\0")[0].decode("ascii")
+        values = struct.unpack_from(">6f", blob, at + 32)
+        position = TranslationKey(0, values[:3]).pos_godot_m()
+        turn = RotationKey(0, euler_zyx_to_quat(*values[3:])).quat_godot_xyzw()
+        bones[name] = [round(v, 5) for v in (*position, *turn)]
+    return bones
+
+
+def worn_shapes(pack: bytes) -> dict[str, dict[str, list[float]]]:
+    """Every shape of caf/belt.pac by entry name (`body00`..`shirt03`)."""
+    count = struct.unpack_from(">I", pack, 0)[0]
+    shapes: dict[str, dict[str, list[float]]] = {}
+    for index in range(count):
+        at = 0x10 + index * 0x20
+        offset = struct.unpack_from(">I", pack, at + 24)[0]
+        name = pack[at : at + 16].split(b"\0")[0].decode("ascii")
+        shapes[name] = worn_shape(pack[offset : offset + WORN_SHAPE_BYTES])
+    return shapes
+
+
+def read_disc_file(inventory: dict[str, object], path: str) -> bytes:
+    entry = next((e for e in inventory["entries"] if e["path"] == path), None)
+    if entry is None:
+        raise ValueError(f"disc file {path!r}; expected an entry of analysis/xdvdfs_inventory.json")
+    with Path(inventory["source"]).open("rb") as stream:
+        stream.seek(entry["iso_offset"])
+        return stream.read(entry["size"])
+
+
 def read_disc_scene(inventory: dict[str, object], scene: str) -> bytes:
     path = f"DAT/pms/pb/{scene}_00.ypc.yz"
     entry = next((e for e in inventory["entries"] if e["path"] == path), None)
@@ -168,6 +212,7 @@ def main() -> None:
         "source": "DAT/pms/pb/36NN_00.ypc.yz",
         "space": "scene space, Godot metres (x, -y, -z of the original cm), 60 frames per second",
         "scenes": scenes,
+        "worn": worn_shapes(read_disc_file(inventory, WORN_PACK)),
     }) + "\n")
     print(json.dumps({"scenes": len(scenes), "clips": [c["name"] for c in clips]}))
 

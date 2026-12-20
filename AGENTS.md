@@ -2316,30 +2316,42 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   ninguém em chão caminhável nem dentro de outra peça). Conferido só por
   captura offscreen no Linux e por teste; desempenho não medido.
 - **Cinturão do UFC BJJ** (operador, 13/12/2026; 20/12/2026: "vamos recriar a cerimonia
-  de entrega de cinturão do UFC no UFC bjj"). O cinturão é o do Tripo, a partir da foto
-  de referência (`inputs/belt_models/ufc-bjj-champion.fbx` →
-  `assets/venues/tripo/belts/ufc-bjj-champion.glb`), um laço fechado. Numa luta de título
-  (`ufc_bjj_title`, sem empate), com os dois em linha, a imagem corta para uma das cenas
-  de cinturão do próprio original (`BeltHandover`, no lugar do braço erguido): a
-  `DAT/pms/pb/3670_00.ypc.yz`, 18,7 s, decodificada por
-  `python3 -m tools.export_belt_scene 3670` para `assets/belt_ceremony/` (os três corpos
-  numa biblioteca de clipes, a câmera e o cinturão num JSON). O árbitro (cast 2) ergue o
-  braço do campeão (cast 1), e o apresentador (cast 12, `belt_presenter`) vem por trás
-  com o cinturão na mão direita (`OBJ(1020)` preso ao `Bip R Hand`) e o ergue; ele fica a
-  cerca de 1,7 m do campeão, e a cena termina assim, com o último quadro mantido. A cena
-  é posta onde o campeão está, virada como ele (`scene_place`), e o perdedor espera onde
-  parou. O laço do Tripo fica com a placa onde o original tem a dele (`loop_fit`, 0,8 do
-  tamanho). **O que as cenas dizem** (9 das 21 convertidas, o cinturão medido nas 21): em
-  nenhuma o cinturão muda de mão ou de forma. Em `3670`, `3671`, `3673` e `3674` ele vai
-  rígido na mão direita do apresentador; nas outras fica no espaço da cena, diante da
-  cintura dele, que o segura com as duas mãos e depois aplaude. A câmera de cada cena é
-  um plano só, fechado no peito do campeão, sem corte. Se o campeão também veste um
-  cinturão durante a cena (o `0x400` dos atores) continua sem prova, e o jogo não o
-  veste. A câmera original está no JSON e não é usada. Detalhes em
+  de entrega de cinturão do UFC no UFC bjj"; sobre a primeira versão, que tocava a cena
+  3670 com o cinturão erguido numa mão: "eu joguei o original e vai sim pra cintura ou vai
+  pro ombro, tem essas variantes", "ele tá parecendo um trofeu ou algo do tipo, tá
+  esquisito pra caramba"). Numa luta de título (`ufc_bjj_title`, sem empate), com os dois
+  em linha, a imagem corta para uma cena de cinturão do próprio original (`BeltHandover`,
+  no lugar do braço erguido): a `DAT/pms/pb/3651_00.ypc.yz`, decodificada por
+  `python3 -m tools.export_belt_scene 3651` para `assets/belt_ceremony/` (os três corpos
+  numa biblioteca de clipes; a câmera, o cinturão e as formas vestidas num JSON). O
+  árbitro (cast 2) ergue o braço do campeão (cast 1); o apresentador (cast 12,
+  `belt_presenter`) chega por trás com o cinturão nas duas mãos, ergue, e passa os braços
+  em volta da cintura do campeão, que abre os braços e olha para baixo; depois aplaude. O
+  cinturão segue a trilha do original (`OBJ(1020)`) enquanto está nas mãos dele, e por
+  volta do quadro 170 fecha na cintura do campeão, numa das formas do cinturão vestido do
+  original (`DAT/caf/belt.pac`, `body00`), e fica ali. A luta espera 12 s
+  (`SHOWN_SEC`) e mostra o prompt; a cena tem 26 s e segue atrás dele.
+  **A tira** (`BeltStrap`): o cinturão do Tripo
+  (`inputs/belt_models/ufc-bjj-champion.fbx`) é um laço fechado, e desenhado rígido era o
+  "troféu". `godot --headless --path godot -s tools/build_belt_strap.gd` corta o laço
+  atrás e o estende numa tira (`BeltStrapMesh`, `belt_strap.res`) presa aos nove ossos do
+  cinturão original (`root`, `l_belt_00..03`, `r_belt_00..03`): as placas mantêm o
+  comprimento e o couro atrás delas encurta até o da tira original (1,25 m). Com isso ele
+  toma as formas do original: aberto nas mãos, fechado na cintura.
+  **Nosso, não lido**: o original enquadra a cena do peito para cima e deixa os dois a
+  1,2 m, então a cintura nunca aparece e a troca de mão não é animada (a trilha deixa o
+  cinturão no quadril do apresentador e salta dos quadros 219 a 246). Aqui o apresentador
+  fica 0,6 m mais perto (`PRESENTER_STEP`), o cinturão vai até a cintura em 0,6 s
+  (`WRAP_SEC`) e fica 13 cm acima da pelve. Nesse trajeto ele atravessa o tronco do
+  campeão. A variante do ombro não foi feita: em `3670`, `3671`, `3673` e `3674` o
+  cinturão vai rígido na mão direita do apresentador, e como ele chega ao ombro não foi
+  lido. Que o campeão do original termina com o cinturão vestido é o relato do operador
+  mais a tabela `caf/belt.pac` e a flag `0x400` dos atores; não foi visto rodando.
+  A câmera original está no JSON e não é usada. Detalhes em
   `analysis/motion_assets/belt_ceremony_probe/README.md`. Regressão em
-  `run_ceremony_tests.gd` (`_test_title_belt`) e `tests/test_export_belt_scene.py`.
-  Conferido por teste e por fotos de uma arena de estúdio; não visto em movimento nem no
-  bowl.
+  `run_ceremony_tests.gd` (`_test_title_belt`, `_test_belt_strap`) e
+  `tests/test_export_belt_scene.py`. Conferido por teste e por fotos de uma arena de
+  estúdio com campeões de 125, 185 e 265 lb; não visto em movimento nem no bowl.
 - **Árbitros por evento** (`HumanStaff.official`): um sorteado por luta entre
   cinco de terno na IBJJF, dois no ADCC, dois no UFC BJJ e dois no UFC BJJ
   Opens, com mulheres em todos os grupos (operador, 13/12/2026).

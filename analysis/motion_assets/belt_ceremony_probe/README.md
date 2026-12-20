@@ -91,7 +91,7 @@ Duração (campo de quadros do YANM da câmera): 3650 651 · 3651 1581 ·
 - A entrega é uma **cena de vitória alternativa**, não um clipe solto: no
   último passo do pós-luta (440/441, ou 450/451 no outro canto) o jogo
   sorteia uma das entradas `01xx` em vez das `00xx`. O `cast(12)` é o
-  apresentador que traz o cinturão e o põe no vencedor; o cinturão é um ator
+  apresentador que traz o cinturão e faz o gesto de pô-lo no vencedor; o cinturão é um ator
   com animação própria (tira de 8 ossos dobrando), não um acessório vestido.
 - Flags `0x400` no lutador = "campeão" (pede o cinturão); `0x200` no
   acessório = carregar `object/0NN`. `caf/belt.pac`/`beltp.dat` dão a forma
@@ -105,28 +105,49 @@ Duração (campo de quadros do YANM da câmera): 3650 651 · 3651 1581 ·
 `tools/export_belt_scene.py` lê o bloco inflado: tabela de nós a partir de `0x3c`
 (0x30 B por nó: nome, 8 palavras; a 3ª tem o nó pai nos 16 bits altos, a 4ª aponta o nome
 do osso, a 5ª e a 7ª apontam `YANM` do corpo e da colocação, com base `0x28`). O
-`yanm_decoder.py` abre todos, lendo o tamanho no cabeçalho do bloco. O corpo traz a
-posição do `Bip` em chaves `0x0100` (uma por quadro, somadas ao bind), e 60 quadros por
-segundo dão durações coerentes com os clipes.
+`yanm_decoder.py` abre todos, lendo o tamanho no cabeçalho do bloco. 60 quadros por
+segundo. A raiz `Bip` de cada ator quase não sai do lugar (±5 cm): ninguém anda. O canal
+`0x0200` das trilhas de colocação é escala (`{s16 × 3 em 8.8, u16 quadro}`, sempre 1).
 
-- **Nenhuma cena troca o cinturão de mão nem de forma.** Nas 21, os 10 ossos do cinturão
-  têm 2 chaves de rotação cada: a tira fica num arco aberto fixo.
+**Correção.** A primeira leitura deste arquivo dizia que nenhuma cena põe o cinturão no
+campeão. O operador jogou o original e viu o cinturão ir para a cintura ou para o ombro.
+Relida quadro a quadro com os bonecos do Open Mat, a `3651` mostra o gesto:
+
+- quadros 0–80: o `cast(12)` está 1,2 m atrás do `cast(1)`, com o cinturão nas duas
+  mãos, 21 cm à frente do próprio quadril; o `cast(2)` ergue o braço do campeão;
+- 82–218: ele ergue o cinturão até 1,25 m e, por volta do 170, leva as duas mãos à
+  frente, na altura da cintura (alcance de 0,55 m), enquanto o campeão, de costas para
+  ele, abre os braços e olha para baixo. A trilha do cinturão não acompanha as mãos:
+  desce para o quadril do apresentador;
+- 219–246: a trilha salta a cada quadro (posições a ±40 cm); depois volta para perto do
+  início e fica ali até o fim, enquanto o apresentador aplaude.
+
+A câmera (`6fe9af06` posição, `68a55211` alvo, `69845291` lente) é um plano só, parado, a
+~1,3 m do campeão e mirando a cabeça: no campeão ela mostra de 1,26 m para cima, e no
+apresentador de 1,10 m para cima. A cintura dos dois fica fora do quadro, e o
+apresentador aparece atrás do ombro do campeão. Inferência: a cena conta com isso, e o
+cinturão vestido é o acessório do lutador (flag `0x400` nestas 21 entradas, forma em
+`caf/belt.pac` ou `beltp.dat`); a trilha do `OBJ(1020)` depois do gesto é sobra.
+
+- Chaves isoladas com o objeto 1,8 m abaixo do piso (quadro 81 em `3651` e `3667`, 24 em
+  `3655`, 45 em `3672`) e o `cast(2)` a −50 m por dois quadros (116–117 em `3651`):
+  objetos tirados de cena por um instante. O motivo não foi lido.
+- Os 10 ossos do cinturão têm 2 chaves de rotação cada em todas as cenas: nas mãos a tira
+  é um arco aberto fixo.
 - `3670`, `3671`, `3673`, `3674`: o cinturão segue rígido o `Bip R Hand` do `cast(12)`
-  (deslocamento fixo de ~0,3 m até a placa). O apresentador o ergue com a mão direita
-  enquanto o `cast(2)` ergue o braço do `cast(1)`; fica a 1,7–2,2 m do campeão.
-- `3650`–`3667` e `3672`: o cinturão está no espaço da cena, 21–27 cm à frente do quadril
-  do `cast(12)`, na altura do quadril. No começo as mãos dele estão nas pontas da tira;
-  depois ele aplaude e o cinturão continua ali (chaves densas só no início, em `3651` até
-  o quadro ~950 de 1580, com oscilações de poucos centímetros e alguns saltos de um a
-  oito quadros).
-- A câmera (`6fe9af06` posição, `68a55211` alvo, `69845291` lente, como em `CURCamera`) é
-  um plano contínuo, sem corte, fechado no peito do campeão, a ~1,2 m: a cintura do
-  apresentador quase não aparece.
-- Papéis vistos em imagem (bonecos do Open Mat com os clipes): `cast(1)` comemora,
-  `cast(2)` ergue o braço dele no começo, `cast(12)` carrega o cinturão.
+  (a placa a ~0,3 m da mão), que o ergue a 1,7–2,2 m do campeão. Provável variante do
+  ombro; como chega ao ombro não foi lido.
 
-Segue sem prova: se o campeão veste um segundo cinturão (acessório, `0x400`) durante a
-cena, e o que os saltos curtos do cinturão no espaço da cena representam.
+### Cinturão vestido (`DAT/caf/belt.pac`)
+
+`.pac` de 8 entradas de 0x2e0 B. Cada uma: contagem em `0x24`, depois 0x44 B por osso
+(nome de 32 B, posição em cm, euler em radianos na ordem dos YANM, escala). `root` fica a
+(5,9; 0; 13,9) cm de um osso não identificado; `l_belt_00` e `r_belt_00` a ±12,96 cm do
+`root`, os seguintes a 13,44, 11,99 e 12,00 cm do anterior. Encadeados, os ossos fecham
+um laço de ~40 × 27 cm (`body00`) a ~43 × 31 cm (`shirt00`), com as pontas cruzando atrás.
+`blta.dat` de um lutador (`chara/001/001_acce.mpc`) traz a mesma estrutura.
+`b_cloth/sbmd.ymx` e `s_cloth/ssmd.ymx` são malhas de roupa com o esqueleto inteiro do
+lutador (a camisa da entrada, com e sem cinturão), e não um cinturão de ombro.
 
 ## Sem prova
 

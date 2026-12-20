@@ -361,8 +361,9 @@ func _test_decision_and_draw() -> void:
 
 func _test_title_belt() -> void:
 	## Operator 20/12/2026: "vamos recriar a cerimonia de entrega de cinturão do UFC no
-	## UFC bjj". A title bout cuts from the line-up to the original's belt scene.
-	_expect((BeltHandover.loop_fit() * BeltHandover.BELT_PLATE_M).length() < 0.0001, "the loop's plate sits on the original belt's root")
+	## UFC bjj", "vai sim pra cintura". A title bout cuts from the line-up to the
+	## original's belt scene, and the belt ends closed around the champion's waist.
+	_test_belt_strap()
 	for ruleset: String in ["ufc_bjj_title", "ufc_bjj"]:
 		var arena: GrapplingArena = (load(ARENA_SCENE) as PackedScene).instantiate() as GrapplingArena
 		arena.ruleset = ruleset
@@ -388,6 +389,25 @@ func _test_title_belt() -> void:
 		await _wait(2)
 
 
+func _test_belt_strap() -> void:
+	_expect(is_equal_approx(BeltStrapMesh.along(0.2, 0.9), 0.2) and is_equal_approx(BeltStrapMesh.along(-0.9, 0.9), -BeltStrapMesh.HALF_M), "the plates keep their length and the strap ends at the original's tip")
+	_expect(BeltStrapMesh.bone_weights(0.0) == {0: 1.0} and BeltStrapMesh.bone_weights(-0.2) == {1: 1.0} and BeltStrapMesh.bone_weights(0.6) == {8: 1.0}, "each stretch of the strap has its bone")
+	var shared: Dictionary = BeltStrapMesh.bone_weights(BeltStrapMesh.JOINTS_M[0])
+	_expect(is_equal_approx(shared.get(0, 0.0), 0.5) and is_equal_approx(shared.get(5, 0.0), 0.5), "two bones share a joint")
+	_expect(BeltHandover.rows_before([[0, 1.0, 1.0, 0.0], [81, 1.0, -0.9, 0.0], [300, 1.0, 1.0, 0.0]], 219.0) == [[0, 1.0, 1.0, 0.0]], "keys under the floor and after the handoff are dropped")
+	_expect(is_equal_approx(BeltHandover.row_at([[0, 0.0], [10, 1.0]], 5.0)[2], 0.5), "a frame is found between its two keys")
+	var belt: BeltStrap = BeltStrap.create(root)
+	var reach: float = belt.tip("l").distance_to(belt.tip("r"))
+	_expect(absf(reach - 2.0 * BeltStrapMesh.HALF_M) < 0.01, "flat, the strap is as long as the original's (%.3f m)" % reach)
+	var box: AABB = (belt.skeleton.get_child(0) as MeshInstance3D).mesh.get_aabb()
+	_expect(absf(box.size.y - 2.0 * BeltStrapMesh.HALF_M) < 0.03 and box.size.x < 0.12 and box.size.z < 0.32, "the Tripo loop was laid flat along the strap (%s)" % box.size)
+	belt.bend(BeltStrap.turns_of(BeltHandover.worn_shapes()[BeltHandover.WORN_SHAPE]))
+	var closed: float = belt.tip("l").distance_to(belt.tip("r"))
+	var behind: float = (belt.global_transform.affine_inverse() * belt.tip("l")).x
+	_expect(closed < 0.25 and behind < -0.2, "worn, the two ends meet behind the plate (%.2f m apart, %.2f m back)" % [closed, behind])
+	belt.free()
+
+
 func _belt_scene(arena: GrapplingArena, handover: BeltHandover, stood: Vector3) -> void:
 	var champion: FighterRig = handover.winner
 	var jump: Vector3 = champion.get_pelvis_world_position() - stood
@@ -395,24 +415,28 @@ func _belt_scene(arena: GrapplingArena, handover: BeltHandover, stood: Vector3) 
 	_expect(champion.current_clip() == BeltHandover.clip("WINNER") and arena.ceremony.referee.rig.current_clip() == BeltHandover.clip("REFEREE"), "champion and referee play the original scene")
 	var nearest_loser: float = 99.0
 	var worst_grip: float = 0.0
-	var highest_foot: float = 0.0
-	for _i: int in range(60 * 25):
+	var worst_waist: float = 0.0
+	var seen_worn: bool = false
+	for _i: int in range(60 * 30):
 		await physics_frame
 		var presenter: Vector3 = handover.presenter.get_pelvis_world_position()
 		var loser: Vector3 = (arena.fighter_a if arena.winner_red else arena.fighter_b).get_pelvis_world_position()
 		nearest_loser = minf(nearest_loser, Vector2(presenter.x - loser.x, presenter.z - loser.z).length())
-		worst_grip = maxf(worst_grip, handover.belt.global_position.distance_to(handover.presenter.get_bone_world_position("Bip R Hand")))
-		var floor_y: float = champion.global_position.y
-		highest_foot = maxf(highest_foot, minf(champion.get_bone_world_position("Bip L Foot").y, champion.get_bone_world_position("Bip R Foot").y) - floor_y)
+		var plate: Vector3 = handover.belt.global_position
+		if handover._clock * 60.0 < BeltHandover.HANDOFF_FRAME:
+			var hands: Vector3 = (handover.presenter.get_bone_world_position("Bip R Hand") + handover.presenter.get_bone_world_position("Bip L Hand")) * 0.5
+			worst_grip = maxf(worst_grip, plate.distance_to(hands))
+		elif handover.worn():
+			seen_worn = true
+			worst_waist = maxf(worst_waist, plate.distance_to(champion.get_bone_world_position(BeltHandover.WAIST_BONE)))
 		if handover.over():
 			break
-	_expect(handover.over() and arena.ceremony.closed(), "the scene plays to its end and closes the bout")
-	_expect(worst_grip < 0.6, "the belt stays in the presenter's right hand (%.2f m)" % worst_grip)
-	_expect(nearest_loser > 0.45, "the presenter does not walk through the loser (%.2f m)" % nearest_loser)
-	_expect(highest_foot < 0.3, "the champion keeps a foot on the mat (%.2f m)" % highest_foot)
-	var plate: Vector3 = handover.belt.global_position
-	var head: Vector3 = champion.get_bone_world_position("Bip Head")
-	_expect(plate.y - champion.global_position.y > 1.3 and plate.distance_to(head) < 2.5, "it ends with the belt held up behind the champion (%.2f m high, %.2f m away)" % [plate.y - champion.global_position.y, plate.distance_to(head)])
+	_expect(handover.over() and arena.ceremony.closed(), "the scene closes the bout")
+	_expect(worst_grip < 0.45, "the presenter carries the belt in his hands (%.2f m)" % worst_grip)
+	_expect(seen_worn and worst_waist < 0.25, "the belt ends on the champion's waist and stays there (%.2f m)" % worst_waist)
+	_expect(nearest_loser > 0.45, "the presenter does not stand in the loser (%.2f m)" % nearest_loser)
+	var behind: Vector3 = handover.presenter.get_pelvis_world_position() - champion.get_pelvis_world_position()
+	_expect(Vector2(behind.x, behind.z).length() < 0.9, "the presenter is within reach of the champion (%.2f m)" % Vector2(behind.x, behind.z).length())
 
 
 func _test_post_bout_handshake() -> void:
