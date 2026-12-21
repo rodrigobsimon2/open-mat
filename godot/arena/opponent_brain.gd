@@ -91,6 +91,12 @@ var level: int = 2
 var rng: RandomNumberGenerator
 ## Archetype game plan (GamePlan); neutral when the opponent has none.
 var plan: GamePlan = GamePlan.for_archetype("")
+var _review_at: float = 0.0
+var _last_meter: float = 0.0
+var _switched: bool = false
+var _committed: bool = false
+var _regroup: bool = false
+var _scrambling: bool = false
 
 
 class BoutView:
@@ -144,6 +150,110 @@ func think_frames(own_ratio: float = 1.0) -> int:
 		MIN_THINK_FRAMES,
 		roundi((frames + reading) * lerpf(TIRED_THINK_SCALE, 1.0, fatigue) * plan.pace)
 	)
+
+
+func start_hold(chained: bool) -> void:
+	_regroup = false
+	_committed = false
+	_switched = chained
+	_last_meter = 0.0
+	_review_at = 1.3 - 0.15 * level
+
+
+func review_due(chase: SubmissionOctagon) -> bool:
+	return chase.active and chase.elapsed_seconds >= _review_at
+
+
+## Open Mat calibration. Read the visible chase periodically, never the other stick.
+func hold_choice(state: String, chase: SubmissionOctagon, own: GrapplingAttributes,
+		view: BoutView, ruleset: String) -> String:
+	if not review_due(chase):
+		return ""
+	_review_at = chase.elapsed_seconds + 0.7 - 0.08 * level
+	var gain: float = chase.meter - _last_meter
+	_last_meter = chase.meter
+	if chase.meter >= 70.0 or gain >= 6.0:
+		return ""
+	var routes: Dictionary = GrapplingArena._routes_for_track(state, view.own_track, ruleset)
+	if not routes.has("escape"):
+		return ""
+	var defender: String = "B" if view.own_track == "A" else "A"
+	var counter: Dictionary = OriginalRoutes.counter(state, defender, ruleset)
+	# 'then' belongs to the mover. A defender landing on A puts us underneath.
+	var loss: float = 0.0
+	if not counter.is_empty():
+		loss = maxf(0.0, _control(routes["escape"]) + _control(counter))
+	var urgency: float = loss * 6.0 + (chase.defender_stamina - chase.attacker_stamina) * 18.0
+	urgency += (own.fight_iq - own.submission_offense) * 0.5
+	urgency += 12.0 * (1.0 - plan.lean("risk"))
+	if view.leading_late():
+		urgency += 16.0 * plan.lean("lead")
+	elif view.behind_late():
+		urgency -= 26.0
+	var spent: bool = chase.attacker_stamina < 0.15
+	var losing: bool = chase.meter < clampf(urgency - 60.0, -95.0, -15.0)
+	var stalled: bool = chase.elapsed_seconds >= 3.0 and gain <= 1.0 and chase.meter < 25.0
+	if not spent and not losing and not stalled and chase.hold_seconds_left > 1.0:
+		return ""
+	# One switch per attack, so cyclic pairs cannot reset the chase indefinitely.
+	if not _switched and chase.attacker_stamina > 0.32 and chase.meter > -65.0:
+		for slot: String in known_slots(routes, state, view.own_track):
+			if slot not in SUB_SLOTS:
+				continue
+			var target: String = routes[slot]["next"]
+			if target == state or not target.begins_with("SUBMIT_"):
+				continue
+			var appetite: float = plan.weight(RouteTags.SUB_CHAIN) * plan.weight(RouteTags.sub_kind(target))
+			if rng.randf() < clampf(0.22 * appetite - urgency * 0.004, 0.02, 0.85):
+				return slot
+	var danger: bool = losing or (stalled and urgency > 28.0) or chase.hold_seconds_left <= 1.0
+	if not spent:
+		if loss <= 0.0 or not danger:
+			return ""
+		# One read per threat. Redrawing every tick would make every CPU let go
+		# before the defender could ever earn the counter.
+		if not _committed and not view.leading_late() and chase.meter > -85.0:
+			var insist: float = 0.30 * plan.lean("risk") - 0.05 * level
+			insist += (own.submission_offense - own.fight_iq) * 0.01
+			_committed = rng.randf() < clampf(insist, 0.04, 0.65)
+		if _committed and not view.leading_late():
+			return ""
+	_regroup = true
+	return "escape"
+
+
+static func _control(route: Dictionary) -> float:
+	var state: String = route["next"]
+	if RouteTags.is_standing(state):
+		return 0.0
+	var rank: float = float(TOP_RANK.get(state, 1 if RouteTags.is_guard(state) else 3))
+	return rank if route.get("then", "A") == "A" else -rank
+
+
+## Only the first decision in a loose position gets a shorter setup.
+func settle_frames(state: String, tag: String, own: GrapplingAttributes, ratio: float, view: BoutView) -> int:
+	var normal: int = think_frames(ratio)
+	_scrambling = false
+	_regroup = _regroup and tag == RouteTags.RELEASE
+	if not state.begins_with("GROUND_") or ratio < reserve(view) or should_hold(state, view):
+		return normal
+	if tag not in RouteTags.DYNAMIC and tag not in [
+		RouteTags.RELEASE, RouteTags.PASS, RouteTags.ADVANCE, TransitionDefense.REVERSAL_SLOT
+	]:
+		return normal
+	var bottom: bool = view.own_track == "B"
+	var skill: float = own.rating("bottom_defense" if bottom else "top_offense")
+	var burst: float = (own.explosion() + skill + own.cardio) / 3.0
+	var intent: float = plan.weight(RouteTags.GUARD_RECOVERY if bottom else RouteTags.BACK_TAKE)
+	var chance: float = 0.35 + (burst - 60.0) * 0.009 + (intent - 1.0) * 0.08
+	if bottom and RouteTags.position(state) in BAD_BOTTOM:
+		chance += 0.25
+	chance += (1.0 - plan.pace) + (0.15 if view.behind_late() else 0.0)
+	if rng.randf() >= clampf(chance * minf(1.0, ratio / FRESH_RATIO), 0.08, 0.85):
+		return normal
+	var delay: float = (44.0 - level * 4.0 - (burst - 50.0) * 0.4) * plan.pace
+	_scrambling = true
+	return mini(normal, maxi(MIN_THINK_FRAMES, roundi(delay)))
 
 
 static func act_chance(own_ratio: float, reserve: float = REST_RATIO) -> float:
@@ -283,6 +393,8 @@ func choose_slot(
 		if weight > 0.0:
 			slots.append(slot)
 			weights.append(weight)
+	_scrambling = false
+	_regroup = false
 	if slots.is_empty():
 		return ""
 	return slots[rng.rand_weighted(PackedFloat32Array(weights))]
@@ -328,7 +440,7 @@ func slot_weight(
 	route: Dictionary = {},
 	view: BoutView = null
 ) -> float:
-	## Submissions follow StandardSubmittion's submit_cons; releases only when spent.
+	## Fallback when selecting without a live chase. In a contest hold_choice takes over.
 	## The archetype plan, what already failed in this bout and the score scale it.
 	if slot == "escape" and state.begins_with("SUBMIT_"):
 		return TRANSITION_WEIGHT if own_ratio < 0.15 else 0.0
@@ -365,6 +477,10 @@ func _situation(tag: String, state: String, view: BoutView) -> float:
 	if tag == "":
 		return 1.0
 	var factor: float = plan.weight(tag)
+	if _regroup and tag in RouteTags.SUBMISSIONS:
+		factor *= 0.15
+	if _scrambling and tag in [RouteTags.GUARD_RECOVERY, RouteTags.SWEEP, RouteTags.ESCAPE, RouteTags.BACK_TAKE, RouteTags.PASS]:
+		factor *= 1.8
 	if view == null:
 		return factor
 	if view.stats != null:

@@ -20,6 +20,10 @@ func _run() -> void:
 	_test_reversal_chance()
 	_test_slot_choice()
 	_test_repertoire_grows_with_level()
+	_test_submission_risk()
+	_test_chain_limit()
+	_test_scramble_builds()
+	_test_sim_block_timing()
 	var packed: PackedScene = load("res://arena/grappling_arena.tscn") as PackedScene
 	_arena = packed.instantiate() as GrapplingArena
 	root.add_child(_arena)
@@ -27,6 +31,7 @@ func _run() -> void:
 	_test_positional_matchup()
 	_test_red_standing_action()
 	_test_red_submission_and_escape()
+	_test_red_lets_go()
 	_test_player_defends_red_transition()
 	_test_red_takedown_sprawled_by_player()
 	_test_cpu_blocks_blue_transition()
@@ -307,6 +312,128 @@ func _test_red_submission_and_escape() -> void:
 		_arena.state_machine.current_state == "GROUND_MOUNT" and _arena.blue_track == "B",
 		"red keeps the mount after release"
 	)
+
+
+func _test_red_lets_go() -> void:
+	_reset_position("GROUND_MOUNT", "B")
+	_arena.trigger_red_action("sub")
+	_finish_clip()
+	_arena.submission_minigame.elapsed_seconds = 2.0
+	_arena.submission_minigame.meter = -92.0
+	_arena.opponent.defend_only = true
+	_arena.opponent.tick(1.0 / 60.0)
+	_expect(not _arena.is_transitioning, "a defensive drill never starts a move")
+	_arena.opponent.defend_only = false
+	_arena.opponent.tick(1.0 / 60.0)
+	_expect(_arena.pending_slot == "escape" and not _arena.submission_minigame.active,
+		"red voluntarily abandons a failing arm triangle")
+	_finish_clip()
+	_expect(_arena.state_machine.current_state == "GROUND_MOUNT" and _arena.blue_track == "B",
+		"letting go in time keeps mount")
+
+
+func _test_submission_risk() -> void:
+	var brain: OpponentBrain = _seeded_brain(3)
+	var chase: SubmissionOctagon = SubmissionOctagon.new()
+	var view: OpponentBrain.BoutView = OpponentBrain.BoutView.new()
+	var own: GrapplingAttributes = _ratings(70.0)
+	chase.start(0.8, 0.8, 70.0, 70.0)
+	brain.start_hold(true)
+	chase.meter = -50.0
+	_expect(not brain.review_due(chase), "no reaction before the reading delay")
+	chase.elapsed_seconds = 2.0
+	_expect(brain.hold_choice("SUBMIT_TRIANGLE_GUARD", chase, own, view, "ibjjf_open") == "escape",
+		"protect guard when the defender could pass")
+	brain.start_hold(true)
+	_expect(brain.hold_choice("SUBMIT_KNEEBAR", chase, own, view, "ibjjf_open") == "",
+		"no invented positional threat without a counter")
+	view.points_rules = true
+	view.time_left_share = 0.1
+	view.score_diff = -30
+	brain.start_hold(true)
+	_expect(brain.hold_choice("SUBMIT_TRIANGLE_GUARD", chase, own, view, "ibjjf_open") == "",
+		"behind late, accept the same risk")
+	view.score_diff = 30
+	brain.start_hold(true)
+	_expect(brain.hold_choice("SUBMIT_TRIANGLE_GUARD", chase, own, view, "ibjjf_open") == "escape",
+		"ahead late, keep the guard")
+	chase.meter = 85.0
+	chase.attacker_stamina = 0.05
+	brain.start_hold(false)
+	_expect(brain.hold_choice("SUBMIT_TRIANGLE_GUARD", chase, own, view, "ibjjf_open") == "",
+		"keep a nearly finished hold even when tired")
+	var sim: BoutSim = BoutSim.new()
+	sim.setup(own, "", _ratings(70.0), "", 77)
+	sim.state = "SUBMIT_TRIANGLE_GUARD"
+	sim._begin_chase(0, RouteTags.SUB_CHOKE, 0.0)
+	sim.octagon.defense_total = 120.0
+	sim.step()
+	_expect(sim.actor == 1 and sim.slot == OriginalRoutes.COUNTER_SLOT and sim.next_state == "GROUND_SIDECTRL",
+		"successful defender passes in simulation too")
+
+
+func _test_chain_limit() -> void:
+	var brain: OpponentBrain = _seeded_brain(3)
+	brain.plan = GamePlan.for_archetype("guard_player", {"chain_attacker": 3})
+	var chase: SubmissionOctagon = SubmissionOctagon.new()
+	var view: OpponentBrain.BoutView = OpponentBrain.BoutView.new()
+	var own: GrapplingAttributes = _ratings(70.0)
+	chase.start(0.9, 0.9, 70.0, 70.0)
+	chase.elapsed_seconds = 4.0
+	var switches: int = 0
+	for attempt: int in range(20):
+		brain.start_hold(false)
+		var choice: String = brain.hold_choice("SUBMIT_TRIANGLE_GUARD", chase, own, view, "ibjjf_open")
+		if choice == "sub_fourth":
+			switches += 1
+			brain.start_hold(true)
+			_expect(brain.hold_choice("SUBMIT_ARMBAR_GUARD", chase, own, view, "ibjjf_open") not in OpponentBrain.SUB_SLOTS,
+				"an armbar cannot restart the triangle chase forever")
+	_expect(switches > 0, "a chain attacker switches a stalled triangle to an armbar")
+
+
+func _test_scramble_builds() -> void:
+	var view: OpponentBrain.BoutView = OpponentBrain.BoutView.new()
+	view.own_track = "B"
+	var brain: OpponentBrain = _seeded_brain(3)
+	var own: GrapplingAttributes = _ratings(70.0)
+	var bursts: Array[int] = []
+	for explosion: int in [40, 95]:
+		own.ratings["explosion"] = explosion
+		brain.rng.seed = 33
+		var fast: int = 0
+		for i: int in range(200):
+			var delay: int = brain.settle_frames("GROUND_OPENGUARD", RouteTags.SWEEP, own, 0.9, view)
+			fast += int(delay < 60)
+		bursts.append(fast)
+	_expect(bursts[1] > bursts[0] and bursts[0] > 0, "explosion changes the scramble rate within one style")
+	_expect(brain.settle_frames("GROUND_OPENGUARD", RouteTags.SWEEP, own, 0.05, view) >= 60,
+		"no burst on an empty tank")
+	view.own_track = "A"
+	view.stabilizing = true
+	_expect(brain.settle_frames("GROUND_MOUNT", RouteTags.SWEEP, own, 0.9, view) >= 60,
+		"bank the points first")
+
+
+func _test_sim_block_timing() -> void:
+	var sim: BoutSim = BoutSim.new()
+	sim.setup(_ratings(70.0), "", _ratings(70.0), "", 51)
+	sim.state = "GROUND_SIDECTRL"
+	var route: Dictionary = sim._routes(0)["major"]
+	var answer: Dictionary = TransitionDefense.answer_for(sim.state, "A", route["clip"])
+	_expect(answer.has("block"), "the tested advance has a measured paired block")
+	if not answer.has("block"):
+		return
+	sim.trigger(0, "major", route)
+	sim._block_decided = true
+	sim._block(1)
+	var duration: int = roundi(BoutSim.clip_seconds(answer["block"]) * 60.0)
+	for frame: int in range(duration - 1):
+		sim.step()
+	_expect(sim.moving and sim.slot == TransitionDefense.BLOCK_SLOT, "the block takes its full clip")
+	sim.step()
+	_expect(not sim.moving and sim.state == "GROUND_SIDECTRL" and sim.stats.done[0].is_empty(),
+		"a blocked move never completes or changes position")
 
 
 func _test_player_defends_red_transition() -> void:

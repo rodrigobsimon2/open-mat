@@ -17,6 +17,8 @@ static func trigger(arena: GrapplingArena, slot: String, by_red: bool = false) -
 
 
 static func perform(arena: GrapplingArena, slot: String, entry: Dictionary, by_red: bool) -> void:
+	if IbjjfScoring.prohibited(arena.ruleset, entry):
+		return
 	## Plays one route entry for either fighter; trigger() looks it up by slot.
 	var cur: String = arena.state_machine.current_state
 	if cur == "NEUTRAL" and not ArenaControls.explain_range(arena, slot, entry):
@@ -89,6 +91,8 @@ static func _carry_submission(arena: GrapplingArena, slot: String, next_st: Stri
 			var actor: GrapplingAttributes = arena.attributes_b if by_red else arena.attributes_a
 			carry = maxf(arena.submission_minigame.meter, 0.0) * FighterTraits.chain_carry(actor)
 		var origin: String = arena.contest.from_state if holding and arena.contest != null else cur
+		if by_red and arena.opponent != null:
+			arena.opponent.brain.start_hold(holding)
 		begin_contest(arena, by_red, RouteTags.sub_kind(next_st), carry, origin)
 	elif holding:
 		if arena.contest != null and arena.submission_minigame.active:
@@ -238,7 +242,7 @@ static func defender_escapes(arena: GrapplingArena) -> void:
 	## (○, L?040) is only the fallback when the hold has none.
 	var defender_red: bool = not arena.submission_by_red
 	var state: String = arena.state_machine.current_state
-	var counter: Dictionary = OriginalRoutes.counter(state, arena.actor_track(defender_red))
+	var counter: Dictionary = OriginalRoutes.counter(state, arena.actor_track(defender_red), arena.ruleset)
 	if not counter.is_empty():
 		perform(arena, OriginalRoutes.COUNTER_SLOT, counter, defender_red)
 	if not arena.is_transitioning:

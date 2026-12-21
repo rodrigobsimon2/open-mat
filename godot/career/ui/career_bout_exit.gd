@@ -10,7 +10,7 @@ const PROMPT_DELAY_SECONDS: float = 5.0
 ## The prompt waits for the handshake that closes the bout (operator 13/12/2026: he was taken
 ## away "ao invés de levantar, apertar a mão"), or this long if the ceremony never gets there.
 const CEREMONY_TIMEOUT_SECONDS: float = 30.0
-const PROMPT_PX: float = 760.0
+const PROMPT_PX: float = 1120.0
 const SHAKE_PROMPT: String = "□  SHAKE HANDS"
 
 var arena: GrapplingArena
@@ -18,6 +18,8 @@ var session: CareerSession
 var prompt: BroadcastPanel
 ## "□  SHAKE HANDS" beside the prompt, while the handshake can still be asked for.
 var shake_caption: RichTextLabel
+var clap_caption: RichTextLabel
+var rally_caption: RichTextLabel
 var caption: RichTextLabel
 var _over_time: float = -1.0
 var _done: bool = false
@@ -39,15 +41,10 @@ func _ready() -> void:
 	prompt.stripe = BroadcastStyle.RED
 	prompt.position = Vector2((1920.0 - PROMPT_PX) * 0.5, 120.0)
 	prompt.size = Vector2(PROMPT_PX, 52.0)
-	caption = PadGlyphs.rich("✕  CONTINUE", 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
-	caption.fit_content = false
-	caption.size = Vector2(PROMPT_PX * 0.5, 52.0)
-	shake_caption = PadGlyphs.rich(SHAKE_PROMPT, 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
-	shake_caption.fit_content = false
-	shake_caption.size = caption.size
-	shake_caption.position = Vector2(PROMPT_PX * 0.5, 0.0)
-	prompt.add_child(shake_caption)
-	prompt.add_child(caption)
+	caption = _command("✕  CONTINUE")
+	shake_caption = _command(SHAKE_PROMPT)
+	clap_caption = _command("△  CLAP")
+	rally_caption = _command("○  RALLY THE CROWD")
 	prompt.visible = false
 	add_child(prompt)
 	var menu: PauseMenu = arena.get_node_or_null("PauseMenu") as PauseMenu
@@ -77,9 +74,12 @@ func _process(delta: float) -> void:
 	if not bout_over():
 		return
 	_over_time = maxf(_over_time, 0.0) + delta
-	prompt.visible = _over_time >= PROMPT_DELAY_SECONDS and (ceremony_closed() or _over_time >= CEREMONY_TIMEOUT_SECONDS)
-	shake_caption.visible = can_shake()
-	caption.size.x = PROMPT_PX * (0.5 if shake_caption.visible else 1.0)  # alone, in the middle
+	var ceremony := arena.ceremony
+	var optional := ceremony != null and (not ceremony.reaction.is_empty() or (ceremony.handshake != null and ceremony.handshake.shaking))
+	var timeout := _over_time >= CEREMONY_TIMEOUT_SECONDS and not optional
+	prompt.visible = _over_time >= PROMPT_DELAY_SECONDS and (ceremony_closed() or timeout)
+	if prompt.visible:
+		_layout_commands()
 
 
 func ceremony_closed() -> bool:
@@ -92,16 +92,6 @@ func ceremony_closed() -> bool:
 
 func can_shake() -> bool:
 	return arena.ceremony != null and arena.ceremony.can_shake()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if prompt.visible and can_shake() and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X:
-		get_viewport().set_input_as_handled()
-		arena.ceremony.shake_hands()  # the prompt comes back when the two let go
-		return
-	if prompt.visible and event.is_action_pressed(&"ui_accept"):
-		get_viewport().set_input_as_handled()
-		finish()
 
 
 func result() -> Dictionary:
@@ -140,3 +130,43 @@ func _to_hub() -> CareerHub:
 	tree.current_scene = hub
 	arena.queue_free()
 	return hub
+
+
+func _command(text: String) -> RichTextLabel:
+	var label := PadGlyphs.rich(text, 22, UiTokens.INK, BroadcastStyle.font(true), HORIZONTAL_ALIGNMENT_CENTER)
+	label.fit_content = false
+	prompt.add_child(label)
+	return label
+
+
+func _layout_commands() -> void:
+	shake_caption.visible = can_shake()
+	clap_caption.visible = arena.ceremony != null and arena.ceremony.can_react()
+	rally_caption.visible = clap_caption.visible
+	var count := 1 + int(shake_caption.visible) + 2 * int(clap_caption.visible)
+	var width := PROMPT_PX / count
+	var x := 0.0
+	for label: RichTextLabel in [caption, shake_caption, clap_caption, rally_caption]:
+		if label.visible:
+			label.position = Vector2(x, 0.0)
+			label.size = Vector2(width, 52.0)
+			x += width
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not prompt.visible:
+		return
+	if event.is_action_pressed(&"ui_accept"):
+		get_viewport().set_input_as_handled()
+		finish()
+		return
+	if not event is InputEventJoypadButton or not event.pressed:
+		return
+	if can_shake() and event.button_index == JOY_BUTTON_X:
+		arena.ceremony.shake_hands()
+	elif arena.ceremony != null and arena.ceremony.can_react() and BoutCeremony.REACTIONS.has(event.button_index):
+		arena.ceremony.react(event.button_index)
+	else:
+		return
+	prompt.hide()
+	get_viewport().set_input_as_handled()

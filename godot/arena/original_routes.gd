@@ -95,13 +95,18 @@ static func flick_command(stick: Vector2, l1: bool, l2: bool, r1: bool) -> int:
 	return command + (50 if l1 and l2 else 20 if l2 else 10 if l1 else 30 if r1 else 0)
 
 
-static func merge(curated: Dictionary, state: String, role: String) -> Dictionary:
+static func merge(curated: Dictionary, state: String, role: String, ruleset: String = "") -> Dictionary:
 	## Curated table plus original routes for Blue's role; curated slots keep
 	## their names, and ControlScheme places the original commands first.
 	var merged: Dictionary = curated.duplicate()
-	var free_subs: Array[String] = SUB_SLOTS.filter(func(s: String) -> bool: return not curated.has(s))
+	for slot: String in curated:
+		if IbjjfScoring.prohibited(ruleset, curated[slot]):
+			merged.erase(slot)
+	var free_subs: Array[String] = SUB_SLOTS.filter(func(s: String) -> bool: return not merged.has(s))
 	for route: Dictionary in data().get("routes", []):
 		if route["state"] != state or route["role"] != role or not playable(route):
+			continue
+		if IbjjfScoring.prohibited(ruleset, route):
 			continue
 		if str(route["kind"]) == "D" or str(route["clip"]).ends_with("_01"):
 			continue  # Defender responses are played by the contest or TransitionDefense.
@@ -119,13 +124,15 @@ static func merge(curated: Dictionary, state: String, role: String) -> Dictionar
 	return merged
 
 
-static func counter(state: String, role: String) -> Dictionary:
+static func counter(state: String, role: String, ruleset: String = "") -> Dictionary:
 	## Defender's winning escape of a hold for the defender's idle track, the
 	## original's preferred one first (lowest cmd); {} = only the release.
 	## Example: counter("SUBMIT_ARMBAR_GUARD", "B").next -> "GROUND_SIDECTRL"
 	var best: Dictionary = {}
 	for route: Dictionary in data().get("routes", []):
 		if route["state"] != state or route["role"] != role or str(route["kind"]) != "D":
+			continue
+		if IbjjfScoring.prohibited(ruleset, route):
 			continue
 		if playable(route) and (best.is_empty() or int(route["cmd"]) < int(best["cmd"])):
 			best = route

@@ -17,6 +17,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_rulesets()
+	_test_prohibited_moves()
 	_test_position_points()
 	_test_penalty_ladder()
 	_test_decision_order()
@@ -242,6 +243,10 @@ func _test_arena_bout() -> void:
 	arena.opponent_ai = false
 	root.add_child(arena)
 	await process_frame
+	_expect(not arena.routes_for("NEUTRAL").has("sub_alt") and not arena.routes_for_red("NEUTRAL").has("sub_alt"), "no scissor entry for either fighter")
+	for red: bool in [false, true]:
+		ArenaActions.perform(arena, "sub_alt", GrapplingArena.STATE_TRANSITIONS["NEUTRAL"]["sub_alt"], red)
+		_expect(not arena.is_transitioning and not arena.bout_finished and not arena.standing_entry.active(), "a stale forbidden command does not start or disqualify")
 	_expect(arena.get_node_or_null("IbjjfPavilion") != null, "IBJJF hall installed")
 	_expect(arena.get_node_or_null("BowlArena") == null and arena.scoreboard == null, "no bowl, no UFC graphic")
 	_expect(arena.get_node_or_null("Corners") == null, "no corner teams on the IBJJF mat")
@@ -542,3 +547,23 @@ func _check_technical_area(hall: Node) -> void:
 	for post: VenueStaff.Post in staff.posts:
 		cameras += 1 if post.prop == "dslr" else 0
 	_expect(cameras >= 2, "photographers carry a camera (%d)" % cameras)
+
+
+func _test_prohibited_moves() -> void:
+	for event: String in ["ibjjf_open", "ibjjf_grand_slam"]:
+		var standing := GrapplingArena._routes_for_track("NEUTRAL", "A", event)
+		var sim := BoutSim.new()
+		sim.setup(GrapplingAttributes.new(), "wrestler", GrapplingAttributes.new(), "guard_player", 42, event)
+		for fighter: int in range(2):
+			_expect(not sim._routes(fighter).has("sub_alt") and not sim.trigger(fighter, "counter", {"clip": "LF032_00"}), "sim rejects scissors and counter slams")
+		_expect(not standing.has("sub_alt") and standing.has("takedown"), event + " removes scissors only")
+		for state: String in ["CLINCH_BACK", "CLINCH_OVERUNDER", "GROUND_SPRAWLNORMAL"]:
+			for track: String in ["A", "B"]:
+				var routes := GrapplingArena._routes_for_track(state, track, event)
+				for entry: Dictionary in routes.values():
+					_expect(entry.clip not in ["13100_00", "13101_00", "HR223_00", "12101_00"], "no high dump " + entry.clip)
+		for state: String in ["SUBMIT_ARMBAR_GUARD", "SUBMIT_TRIANGLE_GUARD", "SUBMIT_LINEAR_GUILLOTINECHOKE"]:
+			var counter := OriginalRoutes.counter(state, "B", event)
+			_expect(str(counter.get("clip", "")).ends_with("031_00"), "legal escape from " + state)
+		_expect(IbjjfScoring.prohibited(event, {"clip": "mirror/LH032_00"}), "mirrored slam")
+	_expect(GrapplingArena._routes_for_track("NEUTRAL", "A", "adcc").has("sub_alt"), "other events retain the entry")

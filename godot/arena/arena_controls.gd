@@ -181,7 +181,7 @@ static func buffer_follow_up(
 	if state.is_empty() or state.begins_with("SUBMIT_"):
 		return
 	var track: String = "A" if state == "NEUTRAL" else arena._pending_track
-	var routes: Dictionary = GrapplingArena._routes_for_track(state, track)
+	var routes: Dictionary = GrapplingArena._routes_for_track(state, track, arena.ruleset)
 	var slot: String = requested_slot
 	if slot.is_empty():
 		if stand_up and ControlScheme.can_stand_up(routes, state):

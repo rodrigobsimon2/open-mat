@@ -17,6 +17,7 @@ func _run() -> void:
 	_test_celebration_choice()
 	_test_post_bout_handshake()
 	_test_winner_arm_raise()
+	_test_announcement_clips()
 	_test_aside_spot()
 	_test_cinematic_lens()
 	await _test_presence()
@@ -199,8 +200,10 @@ func _test_submission_ceremony() -> void:
 	ArenaBoutFlow.finish_submission(arena)
 	var phases: Array[int] = []
 	var hud_hidden_after_tap: bool = false
-	var loser_top_while_celebrating: float = 0.0
-	var winner_top_while_celebrating: float = 0.0
+	var minimum_gap := INF
+	var saw_rise := false
+	var loser_top_during_recovery: float = 0.0
+	var winner_top_during_recovery: float = 0.0
 	for _i: int in range(60 * 30):
 		await physics_frame
 		var now: int = ceremony.phase
@@ -208,26 +211,28 @@ func _test_submission_ceremony() -> void:
 			phases.append(now)
 		if ceremony.phase == BoutCeremony.Phase.SEPARATE and not arena.submission_hud.visible:
 			hud_hidden_after_tap = true
-		if ceremony.phase == BoutCeremony.Phase.CELEBRATE and ceremony.elapsed > 1.0:
-			loser_top_while_celebrating = maxf(
-				loser_top_while_celebrating, arena.fighter_b.get_head_world_position().y
+			minimum_gap = minf(minimum_gap, arena._fighter_distance_m())
+			saw_rise = saw_rise or arena.fighter_b.current_clip() in ["MX_PUSH_UP_END", "MX_SITUP_END"]
+		if ceremony.phase == BoutCeremony.Phase.SEPARATE and ceremony.elapsed > 1.0:
+			loser_top_during_recovery = maxf(
+				loser_top_during_recovery, arena.fighter_b.get_head_world_position().y
 			)
-			winner_top_while_celebrating = maxf(
-				winner_top_while_celebrating, arena.fighter_a.get_head_world_position().y
+			winner_top_during_recovery = maxf(
+				winner_top_during_recovery, arena.fighter_a.get_head_world_position().y
 			)
 		if ceremony.phase == BoutCeremony.Phase.DONE:
 			break
 	var expected: Array[int] = [
 		BoutCeremony.Phase.STOPPAGE,
 		BoutCeremony.Phase.SEPARATE,
-		BoutCeremony.Phase.CELEBRATE,
 		BoutCeremony.Phase.DONE,
 	]
-	_expect(phases == expected, "stoppage -> separate -> celebrate -> done (%s)" % str(phases))
+	_expect(phases == expected, "stoppage -> separate -> done (%s)" % str(phases))
 	_expect(hud_hidden_after_tap, "submission graphic cleared once they separate")
+	_expect(saw_rise and minimum_gap > 2.0, "separate get-ups after the tap (%.2f m)" % minimum_gap)
 	_expect(
-		loser_top_while_celebrating > 1.4,
-		"the loser is standing while the winner celebrates (head %.2f m)" % loser_top_while_celebrating
+		loser_top_during_recovery > 1.4,
+		"the loser is standing after recovery (head %.2f m)" % loser_top_during_recovery
 	)
 	_expect(is_equal_approx(BoutCeremony.stop_seconds(2.6), 2.6), "the tap plays to its end before the cut")
 	_expect(
@@ -260,10 +265,7 @@ func _test_submission_ceremony() -> void:
 		PostBoutClips.without(PackedStringArray(["A", "B"]), "A") == PackedStringArray(["B"]),
 		"the two fighters never draw the same clip"
 	)
-	_expect(
-		ceremony.celebration != ceremony.loser_clip,
-		"winner and loser play different clips (%s)" % ceremony.celebration
-	)
+	_expect(ceremony.arm_raise.middle == Vector2.ZERO, "announcement at mat center")
 	var beside: Vector3 = WinnerCamera.spot(Vector3.ZERO, Vector3(2.0, 0.0, 0.0), Vector3(1.0, 0.0, -1.0))
 	_expect(
 		beside.is_equal_approx(
@@ -272,11 +274,11 @@ func _test_submission_ceremony() -> void:
 		"the winner's camera stands beside the pair, towards the other fighter (%s)" % beside
 	)
 	_expect(
-		winner_top_while_celebrating > 1.4,
-		"the winner is on his feet (head %.2f m)" % winner_top_while_celebrating
+		winner_top_during_recovery > 1.4,
+		"the winner is on his feet (head %.2f m)" % winner_top_during_recovery
 	)
 	# Operator 20/12/2026: the referee lifts the winner's arm, and the handshake is optional.
-	_expect(ceremony.arm_raise != null and ceremony.arm_raise.walking and ceremony.handshake == null and referee.in_line, "after the celebration the two line up beside the referee")
+	_expect(ceremony.arm_raise != null and ceremony.arm_raise.walking and ceremony.handshake == null and referee.in_line, "after recovery the two line up beside the referee")
 	_expect(not ceremony.closed() and not ceremony.can_shake(), "the bout is not closed while the arm is on its way")
 	var raised: float = 0.0
 	# The referee's body is the original's announce gesture (operator 20/12/2026: "a mão do
@@ -306,6 +308,7 @@ func _test_submission_ceremony() -> void:
 	_expect(aside < 0.15 and behind > 0.15 and behind < 0.8, "he stands behind the middle of the line (%.2f m aside, %.2f m behind)" % [aside, behind])
 	_expect(off_wrist < 0.09 and off_other < 0.12, "with a wrist in each hand (%.2f m and %.2f m off)" % [off_wrist, off_other])
 	_expect(ceremony.closed() and ceremony.can_shake() and not referee.in_line and arena.fighter_a.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP, "then the bout is closed, the referee steps back and nobody shakes hands unasked (%s)" % arena.fighter_a.current_clip())
+	_test_reactions(arena)
 	ceremony.shake_hands()
 	_expect(ceremony.handshake != null and ceremony.handshake.walking and not ceremony.closed() and arena.fighter_a.current_clip() == PostBoutHandshake.WALK_CLIP, "asked for, the two walk to each other (%s)" % arena.fighter_a.current_clip())
 	for _frame: int in range(10 * Engine.physics_ticks_per_second):
@@ -315,7 +318,15 @@ func _test_submission_ceremony() -> void:
 	_expect(arena.fighter_a.current_clip() == PostBoutHandshake.CLIPS[0], "then the winner shakes hands (%s)" % arena.fighter_a.current_clip())
 	var hands: float = arena.fighter_a.get_pelvis_world_position().distance_to(arena.fighter_b.get_pelvis_world_position())
 	_expect(hands > 1.2 and hands < 1.7, "they stand a handshake apart in the arena (%.2f m)" % hands)
-	await _wait(5 * Engine.physics_ticks_per_second)  # Shaking Hands lasts 4.4 s
+	var worst_gap := 0.0
+	var samples := 0
+	for frame: int in range(5 * Engine.physics_ticks_per_second):
+		await physics_frame
+		var t := arena.fighter_a.current_position()
+		if arena.fighter_a.current_clip() == PostBoutHandshake.CLIPS[0] and t >= 1.5 and t <= 2.1:
+			samples += 1
+			worst_gap = maxf(worst_gap, PostBoutHandshake.palm(arena.fighter_a).distance_to(PostBoutHandshake.palm(arena.fighter_b)))
+	_expect(samples > 0 and worst_gap < 0.055, "palms stay in contact in the arena (%.3f m)" % worst_gap)
 	var relaxed_position: float = arena.fighter_a.current_position()
 	await _wait(3)
 	_expect(arena.fighter_a.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP and arena.fighter_a.current_position() > relaxed_position, "then waits in the Happy Idle (%s)" % arena.fighter_a.current_clip())
@@ -336,6 +347,10 @@ func _test_decision_and_draw() -> void:
 		var arena: GrapplingArena = _make_arena()
 		await _wait(60)
 		Engine.time_scale = 4.0
+		if not draw:
+			arena._enter_idle_state("GROUND_MOUNT")
+			arena.grapple_anchor.position.x += 2.0
+			await _wait(30)
 		arena.end_by_decision(-1 if draw else 1, "draw" if draw else "unanimous")
 		var phases: Array[int] = []
 		for _i: int in range(60 * 25):
@@ -346,14 +361,15 @@ func _test_decision_and_draw() -> void:
 			if arena.ceremony.phase == BoutCeremony.Phase.DONE:
 				break
 		_expect(phases[-1] == BoutCeremony.Phase.DONE, "ceremony completes (%s)" % str(phases))
-		if draw:
-			_expect(not BoutCeremony.Phase.CELEBRATE in phases, "nobody celebrates a draw")
-		else:
-			_expect(BoutCeremony.Phase.CELEBRATE in phases, "decision winner celebrates without a line-up")
-			_expect(
-				arena.ceremony.loser_clip == PostBoutClips.DECISION_LOSER_CLIP,
-				"the other fighter plays JB100"
-			)
+		_expect((arena.ceremony.arm_raise == null) == draw, "only a winner gets an arm raise")
+		if not draw:
+			for tick in 900:
+				if arena.ceremony.closed():
+					break
+				await physics_frame
+			_test_reactions(arena)
+		var midpoint := (arena.fighter_a.get_pelvis_world_position() + arena.fighter_b.get_pelvis_world_position()) * 0.5
+		_expect(Vector2(midpoint.x, midpoint.z).length() < 0.25, "both fighters return to center after time expires")
 		Engine.time_scale = 1.0
 		arena.queue_free()
 		await _wait(2)
@@ -463,17 +479,19 @@ func _test_post_bout_handshake() -> void:
 		farthest_step = maxf(farthest_step, winner.global_position.distance_to(before))
 	_expect(not shake.walking and farthest_step < 0.05, "they get there step by step, at walking speed (%.3f m in a frame)" % farthest_step)
 	_expect(winner.current_clip() == PostBoutHandshake.CLIPS[0] and loser.current_clip() == PostBoutHandshake.CLIPS[1], "the fighters shake hands")
-	# Operator 13/12/2026: the hands went through each other, the two wrists on one point and
-	# each hand on the wrong side of the other.
+	var palm_gap := 0.0
 	var grip: Vector2 = Vector2(INF, 0.0)
 	var palms: float = INF
 	var right_of_winner: Vector3 = winner.global_basis * Vector3.LEFT
 	for second: float in [1.5, 1.8, 2.1]:
 		winner.pose_clip_at(PostBoutHandshake.CLIPS[0], false, second)
 		loser.pose_clip_at(PostBoutHandshake.CLIPS[1], false, second)
+		shake.advance()
+		palm_gap = maxf(palm_gap, PostBoutHandshake.palm(winner).distance_to(PostBoutHandshake.palm(loser)))
 		var between: Vector3 = winner.get_bone_world_position("Bip R Hand") - loser.get_bone_world_position("Bip R Hand")
 		grip = Vector2(minf(grip.x, between.length()), maxf(grip.y, between.length()))
 		palms = minf(palms, between.dot(right_of_winner))
+	_expect(palm_gap < 0.055, "right palms meet throughout the grip (%.3f m)" % palm_gap)
 	_expect(grip.x > 0.10 and grip.y < 0.20, "their right hands meet a palm apart, wrist to wrist (%.2f to %.2f m)" % [grip.x, grip.y])
 	_expect(palms > 0.01, "palm against palm: each hand on its own side of the other (%.3f m)" % palms)
 	shake.advance()
@@ -562,3 +580,103 @@ func _test_winner_arm_raise() -> void:
 	_expect(is_zero_approx(WinnerArmRaise.lift_at(0.3)) and is_equal_approx(WinnerArmRaise.lift_at(2.0), 1.0) and is_zero_approx(WinnerArmRaise.lift_at(60.0)), "the arm waits, goes up, stays and comes down")
 	for rig: FighterRig in rigs:
 		rig.queue_free()
+
+
+func _test_announcement_clips() -> void:
+	# The static official above cannot reproduce the step and shoulder roll
+	# in JA408/409. Exercise both grips from take to release at 60 Hz.
+	var rigs: Array[FighterRig] = []
+	for i in 3:
+		var rig := FighterRig.new()
+		root.add_child(rig)
+		rig.setup(Color.BLUE)
+		MixamoMotion.install(rig)
+		rigs.append(rig)
+	ExtraMotion.install(rigs[2], Referee.LIBRARY_PATH)
+	for side in [-1, 1]:
+		for height in [0.89, 1.0, 1.12]:
+			_check_announcement(rigs, side, height)
+	for rig in rigs:
+		rig.queue_free()
+
+
+func _check_announcement(rigs: Array[FighterRig], side: int, height: float) -> void:
+	var official := rigs[2]
+	for i in 2:
+		rigs[i].global_transform = Transform3D(Basis.IDENTITY, Vector3(side * (1 - 2 * i), 0, 0))
+		rigs[i].skeleton.scale = Vector3.ONE * height
+		rigs[i].pose_clip_at(WinnerArmRaise.LINE_CLIP, true, 0.0)
+	var raise := WinnerArmRaise.begin(rigs[0], rigs[1], official, Vector3(0, 1, 5))
+	var spot := raise.official_spot()
+	official.global_transform = Transform3D(Basis.IDENTITY, Vector3(spot.x, 0, spot.y))
+	official.pose_clip_at(raise.announce_clip(), false, 0.0)
+	raise.walking = false
+	for i in 2:
+		rigs[i].pose_clip_at(WinnerArmRaise.LINE_CLIP, true, 0.0)
+	var last: Dictionary = {}
+	var peak := 0.0
+	var gaps := Vector2.ZERO
+	var samples := 0
+	for frame in range(1, 310):
+		for rig in rigs:
+			rig.advance_pose(1.0 / 60.0)
+		raise.advance(1.0 / 60.0)
+		if raise.over:
+			break
+		for rig in rigs:
+			var skeleton := rig.skeleton
+			for arm in ["L", "R"]:
+				for part in ["UpperArm", "UpArmTwis", "Forearm", "ForeTwist", "Hand"]:
+					var index := skeleton.find_bone("Bip %s %s" % [arm, part])
+					var key := Vector2i(rigs.find(rig), index)
+					var q := skeleton.get_bone_global_pose(index).basis.get_rotation_quaternion()
+					if last.has(key):
+						peak = maxf(peak, rad_to_deg((last[key] as Quaternion).angle_to(q)))
+					last[key] = q
+		if frame >= 48 and frame <= 216:
+			samples += 1
+			for i in 2:
+				var arm := raise.winner_side if i == 0 else raise.loser_side
+				var palm := GymGrip.palm(official, "R" if arm == "L" else "L")
+				gaps[i] = maxf(gaps[i], palm.distance_to(rigs[i].get_bone_world_position("Bip %s Hand" % arm)))
+	var label := "%s at %.2f scale" % [raise.announce_clip(), height]
+	_expect(raise.over and samples == 169, label + " completes both grips")
+	_expect(peak < 8.0, "%s peak rotation %.2f degrees/frame" % [label, peak])
+	_expect(gaps.x < 0.09 and gaps.y < 0.12, "%s maximum wrist gaps %s" % [label, gaps])
+
+
+func _test_reactions(arena: GrapplingArena) -> void:
+	var ceremony := arena.ceremony
+	var actions := CareerBoutExit.install(arena, null)
+	actions.prompt.show()
+	actions._layout_commands()
+	_expect(actions.clap_caption.visible and actions.rally_caption.visible and actions.shake_caption.visible, "three optional gestures")
+	var menu := arena.get_node("PauseMenu") as PauseMenu
+	var circle := InputEventJoypadButton.new()
+	circle.pressed = true
+	circle.button_index = JOY_BUTTON_B
+	menu.open()
+	root.push_input(circle)
+	_expect(not menu.opened and ceremony.closed() and actions.prompt.visible, "circle in pause only closes the menu")
+	var shoulder := InputEventJoypadButton.new()
+	shoulder.pressed = true
+	shoulder.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	root.push_input(shoulder)
+	_expect(ceremony.closed() and actions.prompt.visible, "R1 no longer starts a reaction")
+	for button: int in [JOY_BUTTON_Y, JOY_BUTTON_B]:
+		var press := InputEventJoypadButton.new()
+		press.pressed = true
+		press.button_index = button
+		root.push_input(press)
+		var clip := "MX_CLAPPING" if button == JOY_BUTTON_Y else "MX_RALLYING"
+		_expect(not actions.prompt.visible and not ceremony.closed() and arena.fighter_a.current_clip() == clip, clip + " plays on the player's rig")
+		ceremony.shake_hands()
+		_expect(ceremony.handshake == null, "gestures cannot overlap")
+		for frame in 300:
+			arena.fighter_a.advance_pose(1.0 / 60.0)
+			ceremony._advance_close(1.0 / 60.0)
+			if ceremony.closed():
+				break
+		_expect(ceremony.can_shake() and arena.fighter_a.current_clip() == (PostBoutClips.IDLE_CLIP if arena.winner_red else PostBoutClips.HAPPY_IDLE_CLIP), "back to the correct result pose")
+		actions.prompt.show()
+	actions.free()

@@ -31,16 +31,14 @@ const SPACING_M: float = 1.0
 ## and the original waits (JB050, the referee's JA000) are fighting stances (operator
 ## 20/12/2026: "tá tudo torto").
 const LINE_CLIP: String = "MX_BRIEFCASE_IDLE"
-## The arm leans this far from the vertical toward the referee; the next one is tried
-## when his hand cannot get to the wrist (a winner much taller than him).
-const LEAN_DEG: PackedFloat32Array = [35.0, 45.0, 55.0, 65.0, 75.0]
-## The gesture's hand goes up from 0.5 s to 0.9 s and comes down from 3.6 s (measured on
-## the rig 20/12/2026): the arm goes with it.
-const HOLD_SEC: float = 0.45
+const MIN_LEAN := 35.0
+## Let the official step in first and lower the arm before he steps back.
+const HOLD_SEC: float = 0.65
 const RAMP_SEC: float = 0.9
-const UP_SEC: float = 2.0
+const UP_SEC: float = 1.35
+const DOWN_SEC := HOLD_SEC + RAMP_SEC * 2.0 + UP_SEC
 ## The gesture ends with him back on his feet, after the arm is down.
-const TAIL_SEC: float = 0.6
+const TAIL_SEC: float = 1.05
 const ANNOUNCE_LEFT: String = "JA408_00_A"
 const ANNOUNCE_RIGHT: String = "JA409_00_A"
 ## Where each gesture carries his hips from where he started: to his left and ahead.
@@ -53,7 +51,7 @@ const WALK_TIMEOUT_SEC: float = 6.0
 const WRIST_GRIP_M: float = 0.04
 const REACH_PASSES: int = 3
 ## How far to the front the arm swings on its way up and down (1 = as far as it is long).
-const FRONT_ARC: float = 0.8
+const FRONT_ARC: float = 0.38
 
 var winner: FighterRig
 var loser: FighterRig
@@ -63,6 +61,8 @@ var walking: bool = true
 var over: bool = false
 ## 0..1: how far up the arm is.
 var lift: float = 0.0
+var _grip := 0.0
+var _previous: Dictionary = {}
 var middle: Vector2
 var facing: Vector2
 var _spots: Array[Vector2] = []
@@ -85,7 +85,7 @@ static func begin(won: FighterRig, other: FighterRig, referee_rig: FighterRig, c
 	var b: Vector3 = other.get_pelvis_world_position()
 	var axis: Vector2 = Vector2(b.x - a.x, b.z - a.z)
 	axis = axis.normalized() if axis.length() > 0.1 else Vector2.RIGHT
-	raise.middle = Vector2(a.x + b.x, a.z + b.z) * 0.5
+	raise.middle = Vector2.ZERO
 	raise.facing = Vector2(-axis.y, axis.x)
 	if raise.facing.dot(Vector2(camera_at.x, camera_at.z) - raise.middle) < 0.0:
 		raise.facing = -raise.facing
@@ -110,9 +110,19 @@ func advance(delta: float, official_there: bool = true) -> void:
 			_clock = 0.0
 		return
 	lift = lift_at(_clock)
-	if lift > 0.0:
+	# Take the wrists before lifting, release only once they are down.
+	_grip = smoothstep(0.08, HOLD_SEC - 0.10, _clock) * (1.0 - smoothstep(DOWN_SEC - 0.08, DOWN_SEC + 0.42, _clock))
+	if _grip > 0.0 or lift > 0.0:
+		for rig: FighterRig in [winner, loser, official]:
+			if rig != null and rig.twist_bones != null:
+				rig.twist_bones.restore()
 		_raise()
-	if _clock >= HOLD_SEC + RAMP_SEC * 2.0 + UP_SEC + (TAIL_SEC if official != null else 0.0):
+		for rig: FighterRig in [winner, loser, official]:
+			if rig != null and rig.twist_bones != null:
+				rig.twist_bones.apply()
+	if official != null:
+		_filter_arms(official, delta)
+	if _clock >= DOWN_SEC + (TAIL_SEC if official != null else 0.42):
 		over = true
 		PostBoutClips.settle(winner)
 		PostBoutClips.settle(loser, true)
@@ -157,16 +167,14 @@ func _raise() -> void:
 	var shoulder: Vector3 = winner.get_bone_world_position(chain[0])
 	var elbow: Vector3 = winner.get_bone_world_position(chain[1])
 	var wrist: Vector3 = winner.get_bone_world_position(chain[2])
-	var up: Vector3 = _line(shoulder, beside, elbow.distance_to(shoulder) + wrist.distance_to(elbow))
-	# The whole arm, as it hangs, is carried by the shortest turn from where it hangs to
-	# where it points now, and where it points goes up by the front, in the referee's
-	# hand. So at every moment it is rolled about itself as little as an arm can be.
-	# Half a turn about one axis reached the same line with the arm rolled half a turn
-	# on the way (operator 20/12/2026: "há uma torção no giro do braço do vencedor");
-	# out by the side it swung away from the hand that lifts it; aimed bone by bone, the
-	# hand rolled 38 degrees in one frame.
 	var hangs: Vector3 = (wrist - shoulder).normalized()
-	var points: Vector3 = (hangs.slerp(up, lift) + Vector3(facing.x, 0.0, facing.y) * sin(PI * lift) * FRONT_ARC).normalized()
+	var toward := Vector3(beside.x - shoulder.x, 0.0, beside.z - shoulder.z).normalized()
+	var up := Vector3.UP.slerp(toward, MIN_LEAN / 90.0)
+	var forward := Vector3(facing.x, 0.0, facing.y)
+	var low := hangs.slerp((Vector3.DOWN + toward * 1.05 - forward * 0.32).normalized(), _grip)
+	var points: Vector3 = (low.slerp(up, lift) + forward * sin(PI * lift) * FRONT_ARC).normalized()
+	if official != null:
+		points = points.slerp(_reachable(shoulder, points, wrist.distance_to(shoulder) - WRIST_GRIP_M), _grip)
 	_spin(winner, chain[0], Quaternion(hangs, points))
 	if official != null:
 		var held: Vector3 = winner.get_bone_world_position(chain[2])
@@ -184,31 +192,35 @@ static func _spin(rig: FighterRig, bone: String, turn: Quaternion) -> void:
 	skeleton.set_bone_global_pose(index, pose)
 
 
-func _line(shoulder: Vector3, beside: Vector3, arm_m: float) -> Vector3:
-	## Up and toward the referee, the first lean that leaves the wrist within his reach.
-	var toward: Vector3 = Vector3(beside.x - shoulder.x, 0.0, beside.z - shoulder.z).normalized()
-	var line: Vector3 = Vector3.UP
-	for degrees: float in LEAN_DEG:
-		line = Vector3.UP.slerp(toward, deg_to_rad(degrees) / (PI * 0.5))
-		if official == null:
-			break
-		var side: String = official_side
-		if official.get_bone_world_position(GymGrip.ARM_CHAINS[side][0]).distance_to(shoulder + line * arm_m) <= GymGrip.arm_reach(official, side):
-			break
-	return line
+func _reachable(shoulder: Vector3, direction: Vector3, length: float) -> Vector3:
+	# The wrist travels on a sphere around the shoulder. Intersect it with
+	# the official's reach throughout the step, including the way down.
+	var axis := official.get_bone_world_position(GymGrip.ARM_CHAINS[official_side][0]) - shoulder
+	var distance := axis.length()
+	if distance < 0.001 or length < 0.001:
+		return direction
+	axis /= distance
+	var reach := GymGrip.arm_reach(official, official_side) - 0.055
+	var cosine := (distance * distance + length * length - reach * reach) / (2.0 * distance * length)
+	# Ease the final few degrees as the two reach spheres become tangent.
+	var limit := acos(clampf(cosine, -1.0, 0.98))
+	if cosine > 0.98:
+		limit *= 1.0 - smoothstep(0.98, 1.04, cosine)
+	var angle := axis.angle_to(direction)
+	return direction if angle <= limit else axis.slerp(direction, limit / angle)
 
 
 func _take(wrist: Vector3, side: String, whose: FighterRig) -> void:
-	## The referee's `side` hand onto a wrist of `whose`, `lift` of the way.
+	## The referee's `side` hand onto a wrist of `whose`, weighted by the grip.
 	var chain: Array = GymGrip.ARM_CHAINS[side]
 	for step: int in REACH_PASSES:
-		var move: Vector3 = (wrist - GymGrip.palm(official, side)) * (lift if step == 0 else lift * GymGrip.DAMP)
+		var move: Vector3 = (wrist - GymGrip.palm(official, side)) * (_grip if step == 0 else _grip * GymGrip.DAMP)
 		if move.length() < GymGrip.MIN_REACH_M:
 			return
 		var root: Vector3 = official.get_bone_world_position(chain[0])
 		var elbow: Vector3 = official.get_bone_world_position(chain[1])
 		var hand: Vector3 = official.get_bone_world_position(chain[2])
-		var hint: Vector3 = (elbow + move * 0.5 - root).normalized().lerp(_elbow_out(whose), minf(lift * 4.0, 1.0))
+		var hint: Vector3 = (elbow + move * 0.5 - root).normalized().lerp(_elbow_out(whose), _grip)
 		var joint: Vector3 = LimbDepenetration.bend(root, root + hint, hand + move, root.distance_to(elbow), elbow.distance_to(hand))
 		_limbs._turn(official, chain[0], elbow - root, joint - root)
 		_limbs._turn(official, chain[1], official.get_bone_world_position(chain[2]) - joint, hand + move - joint)
@@ -223,7 +235,7 @@ func _give_wrist() -> void:
 	var root: Vector3 = loser.get_bone_world_position(chain[0])
 	var hangs: Vector3 = loser.get_bone_world_position(chain[2]) - root
 	var swing: Quaternion = Quaternion(hangs.normalized(), (GymGrip.palm(official, other) - root).normalized())
-	_spin(loser, chain[0], Quaternion.IDENTITY.slerp(swing, lift))
+	_spin(loser, chain[0], Quaternion.IDENTITY.slerp(swing, _grip))
 	_take(loser.get_bone_world_position(chain[2]), other, loser)
 
 
@@ -233,4 +245,25 @@ func _elbow_out(whose: FighterRig) -> Vector3:
 	## that reaches up, and bent by it the elbow swung 21 cm round the arm in one frame.
 	var out: Vector3 = whose.get_pelvis_world_position() - official.get_pelvis_world_position()
 	out.y = 0.0
-	return (out.normalized() + Vector3.DOWN * 0.5).normalized()
+	return (out.normalized() + Vector3.DOWN * 0.5 - Vector3(facing.x, 0.0, facing.y) * 0.42).normalized()
+
+
+func _filter_arms(rig: FighterRig, delta: float) -> void:
+	# Sample the whole solved chain first. Filtering each local joint would
+	# add its parent's lag to the hand and pull the grip off the wrist.
+	var skeleton := rig.skeleton
+	var targets: Dictionary = {}
+	for side: String in ["L", "R"]:
+		for part: String in ["UpperArm", "UpArmTwis", "Forearm", "ForeTwist", "Hand"]:
+			var index := skeleton.find_bone("Bip %s %s" % [side, part])
+			if index >= 0:
+				targets[index] = skeleton.get_bone_global_pose(index).basis.get_rotation_quaternion()
+	for index: int in targets:
+		var target: Quaternion = targets[index]
+		var last: Quaternion = _previous.get(index, target)
+		var weight := minf(1.0 - exp(-delta * 34.0), deg_to_rad(440.0) * delta / maxf(last.angle_to(target), 0.0001))
+		var rotation := last.slerp(target, weight).normalized()
+		var pose := skeleton.get_bone_global_pose(index)
+		pose.basis = Basis(rotation).scaled_local(pose.basis.get_scale())
+		skeleton.set_bone_global_pose(index, pose)
+		_previous[index] = rotation

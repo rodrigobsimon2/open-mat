@@ -21,6 +21,7 @@ const LETTER_SIZE: int = 18
 const GOOD: Color = Color(0.36, 0.92, 0.50)
 const EDGE: Color = Color(1.0, 0.78, 0.30)
 
+var first_chip: int = 0
 var qualities: Array[StandingRange.Quality] = [StandingRange.Quality.TOO_FAR, StandingRange.Quality.TOO_FAR, StandingRange.Quality.TOO_FAR]
 
 
@@ -46,6 +47,7 @@ func refresh(standing: bool, bar: Rect2, distance_m: float, routes: Dictionary) 
 	if not standing:
 		return
 	position = bar.position - Vector2(0.0, CHIP + OVER_BAR)
+	first_chip = 0 if routes.has("sub_alt") else 1
 	for index: int in range(SLOTS.size()):
 		var slot: String = SLOTS[index]
 		qualities[index] = StandingRange.quality(slot, routes[slot] as Dictionary, distance_m) if routes.has(slot) else StandingRange.Quality.TOO_FAR
@@ -54,10 +56,10 @@ func refresh(standing: bool, bar: Rect2, distance_m: float, routes: Dictionary) 
 
 func _draw() -> void:
 	var font: Font = UiTokens.body_font(700)
-	for index: int in range(LETTERS.size()):
+	for index: int in range(first_chip, LETTERS.size()):
 		var color: Color = color_for(qualities[index])
 		var lit: bool = color != UiTokens.MUTED
-		var box: Rect2 = Rect2(index * (CHIP + CHIP_GAP), 0.0, CHIP, CHIP)
+		var box: Rect2 = Rect2((index - first_chip) * (CHIP + CHIP_GAP), 0.0, CHIP, CHIP)
 		draw_rect(box, Color(UiTokens.ACCENT_INK, 0.85))
 		draw_rect(box, Color(color, 1.0 if lit else 0.45), false, 2.0)
 		draw_string(font, Vector2(box.position.x, CHIP - 7.0), LETTERS[index], HORIZONTAL_ALIGNMENT_CENTER, CHIP, LETTER_SIZE, color)

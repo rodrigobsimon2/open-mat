@@ -7,7 +7,7 @@ extends RefCounted
 ##   plank.step(1.0 / 60.0, stick.x)
 
 const HOLD_SEC: float = 12.0
-const SAFE: float = 0.35
+const SAFE: float = 0.26
 ## How fast the sway builds, and how fast the stick answers it (units a second).
 const SWAY: float = 0.9
 const CONTROL: float = 1.4

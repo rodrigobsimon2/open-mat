@@ -55,6 +55,8 @@ func _test_reps() -> void:
 		_expect(good.grade() > 0.95, "%s on the mark is a full repetition (%.2f)" % [row[0], good.grade()])
 	var early: GymReps = GymReps.new(GymReps.CROSS, 2.0, 0.5)
 	early.step(0.01, {"cross": true})
+	_expect(early.marks == PackedInt32Array([-1]) and not early.flash_hit, "early input shows a miss immediately")
+	_expect(is_zero_approx(early.score_at(0.73)) and early.score_at(0.85) > 0.0, "two-second rep has a tighter timing window")
 	early.step(0.01, {})
 	for tick: int in 99:
 		early.step(0.01, {"cross": true})  # at the peak too, but the repetition was spent
@@ -186,6 +188,8 @@ func _test_session() -> void:
 		gym.work(1.0 / 60.0, {"stick": 1.0} if absf(at - gym.reps.peak) < 0.01 else {})
 	_expect(gym.phase == "leave" and gym.rig.current_clip() == "MX_SQUAT_END" and float(gym.grades.get("squat", 0.0)) > 0.9, "six repetitions on the mark grade the squat (%s)" % str(gym.grades))
 	_skip_clip(gym)
+	_expect(gym.phase == "reaction" and gym.rig.current_clip() == "MX_FIST_PUMP" and gym.weight == null, "fist pump after putting down the weight")
+	_skip_clip(gym)
 	_expect(gym.phase == "walk" and gym.weight == null and not gym._stroll.hold and gym.near_exercise().is_empty(), "he puts the barbell down and walks on; the squat is done")
 	_expect(bar.global_transform.is_equal_approx(rest) and gym.rig.hand_poses.held_pose == HandPoses.NO_POSE, "the barbell is back where it lay, his hands open")
 	# ○ during an exercise: its own way out, and what was done counts.
@@ -211,6 +215,8 @@ func _test_session() -> void:
 	gym._stroll._finish(gym._stroll.skipped)  # ○
 	_expect(gym.phase == "leave" and gym.rig.current_clip() == "MX_SWING_END" and gym.grades.has("swing") and float(gym.grades["swing"]) < 0.5, "○ stops the swing with its end clip, one repetition of six done (%s)" % str(gym.grades))
 	_skip_clip(gym)
+	_expect(gym.phase == "reaction" and gym.rig.current_clip() == "MX_DISAPPOINTED", "unfinished repetitions play disappointment")
+	gym.drop()
 	# Operator 18/12/2026 (third batch): "coloque a hud de mini quests nos gyms também",
 	# "eu não vi o do plank disponivel".
 	# Fourth batch: "não precisa falar onde todos os exercícios estão na hud de miniquests,
@@ -235,6 +241,7 @@ func _test_session() -> void:
 	gym.work(0.016, {})
 	_expect(gym.phase == "leave" and gym.grades.has("plank"), "the plank ends and is graded")
 	_skip_clip(gym)
+	_skip_clip(gym)
 	_expect(current_scene == gym and gym.phase == "walk" and gym.near_exercise().is_empty(), "the three done, he stays loose in the gym: nothing cuts away")
 	gym._physics_process(0.016)
 	_expect(gym._stroll.prompt_text == GymSession.DOOR_PROMPT, "and the prompt is the door's")
@@ -257,6 +264,7 @@ func _test_session() -> void:
 	current_scene.queue_free()
 	await process_frame
 	_test_grips()
+	_test_weight_motion()
 
 
 func _begin(gym: GymSession, id: String) -> void:
@@ -541,6 +549,8 @@ func _test_walks_away() -> void:
 			var hit: bool = absf(share - gym.reps.peak) < 0.02
 			gym.work(1.0 / 60.0, {"stick": 1.0, "l2": true, "r2": true, "cross": true} if hit else {})
 		_skip_clip(gym)
+		_expect(gym.phase == "reaction" and gym.rig.current_clip() == "MX_FIST_PUMP", id + " successful reaction")
+		_skip_clip(gym)
 		for tick: int in 60:
 			gym._physics_process(1.0 / 60.0)
 		var at: Vector2 = gym._stroll.ground_point()
@@ -583,7 +593,7 @@ func _test_fourth_batch(gym: GymSession) -> void:
 	reps.step(1.6, {})
 	reps.step(1.6, {})
 	gym.hud.show_reps(reps)
-	_expect(gym.hud.rep_pips.total == GymReps.REPS and gym.hud.rep_pips.done == 1 and reps.marks.size() == 2, "six marks, one filled a repetition that counted; the miss takes none")
+	_expect(gym.hud.rep_pips.total == GymReps.REPS + 1 and gym.hud.rep_pips.marks == PackedInt32Array([1, -1]), "both outcomes remain visible, six hits still required")
 	gym.hud.show_done(0)
 	var routines: Array = gym.room.find_children("*", "StaffRoutine", false, false)
 	_expect(routines.size() == GymRoom.ROUTINES.size(), "the people of the gym have routines")
@@ -597,3 +607,29 @@ func _test_fourth_batch(gym: GymSession) -> void:
 			seen[node.rig.current_clip()] = true
 			far = maxf(far, node.rig.position.distance_to(home))
 		_expect(seen.size() >= 4 and node.steps.size() >= 6 and far < 1.3, "%s goes through his routine in 90 s near his place (%s, %.2f m)" % [node.rig.name, str(seen.keys()), far])
+
+
+func _test_weight_motion() -> void:
+	var rig := preload("res://tools/measure_gym_grip.gd").athlete(root)
+	var grip := GymGrip.new()
+	for id: String in GymRoom.RESTS:
+		var clip: String = CareerTraining.EXERCISES[id][2]
+		var bell: bool = GymRoom.RESTS[id][0] == "kettlebell"
+		var last := {}
+		var peak := 0.0
+		var gap := 0.0
+		for frame in int(rig.anim_player.get_animation(clip).length * 60.0):
+			rig.pose_clip_at(clip, false, frame / 60.0)
+			var pose := GymSession.hold(rig, grip, Transform3D.IDENTITY, bell, 1.0, 1.0)
+			gap = maxf(gap, GymGrip.gap(rig, pose, bell))
+			for chain: Array in GymGrip.ARM_CHAINS.values():
+				for bone: String in chain:
+					var index := rig.skeleton.find_bone(bone)
+					var rotation := rig.skeleton.get_bone_global_pose(index).basis.get_rotation_quaternion()
+					if last.has(index):
+						peak = maxf(peak, rad_to_deg((last[index] as Quaternion).angle_to(rotation)))
+					last[index] = rotation
+			grip.restore()
+		_expect(peak < (10.0 if bell else 16.0), "%s peak arm rotation %.1f degrees/frame" % [id, peak])
+		_expect(gap < 0.015, "%s maximum palm gap %.3f m" % [id, gap])
+	rig.free()

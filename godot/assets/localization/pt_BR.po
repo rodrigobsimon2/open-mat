@@ -6334,3 +6334,9 @@ msgstr "NO MÁXIMO: NADA A GANHAR"
 
 msgid "CAP %d → %d IN %s BLOCKS"
 msgstr "TETO %d → %d EM %s BLOCOS"
+
+msgid "△  CLAP"
+msgstr "△  APLAUDIR"
+
+msgid "○  RALLY THE CROWD"
+msgstr "○  CHAMAR A TORCIDA"

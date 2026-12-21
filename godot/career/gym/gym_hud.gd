@@ -31,7 +31,7 @@ class Bar:
 		var from: float = clampf(zone.x - zone.y, 0.0, 1.0)
 		var to: float = clampf(zone.x + zone.y, 0.0, 1.0)
 		var lit: Rect2 = Rect2(Vector2(from * size.x, 0.0), Vector2((to - from) * size.x, size.y))
-		draw_rect(lit, UiTokens.INK if flash > 0 else UiTokens.ACCENT.darkened(0.5) if flash < 0 else UiTokens.ACCENT)
+		draw_rect(lit, UiTokens.SUCCESS if flash > 0 else UiTokens.ERROR if flash < 0 else UiTokens.ACCENT)
 		if flash > 0:
 			draw_rect(lit.grow(6.0), UiTokens.INK, false, 2.0)
 		draw_rect(Rect2(Vector2(clampf(marker, 0.0, 1.0) * size.x - 3.0, -8.0), Vector2(6.0, size.y + 16.0)), UiTokens.INK)
@@ -75,12 +75,9 @@ func show_reps(reps: GymReps) -> void:
 	bar.flash = 0 if reps.flash_sec <= 0.0 else 1 if reps.flash_hit else -1
 	bar.queue_redraw()
 	rep_pips.visible = true
-	# One mark a repetition that counted: the exercise ends at the sixth (operator
-	# 18/12/2026: "normalmente para em 6, se for isso, deixe 6 quadradinhos só"). A miss
-	# dims the bar and costs grade, with no mark of its own.
-	rep_pips.total = GymReps.REPS
-	rep_pips.show_marks(PackedInt32Array())
-	rep_pips.show_done(reps.scores.size())
+	# Keep six targets. Each miss adds a red mark without consuming a target.
+	rep_pips.total = mini(GymReps.ATTEMPTS, GymReps.REPS + reps.marks.count(-1))
+	rep_pips.show_marks(reps.marks)
 
 
 func show_balance(balance: GymBalance) -> void:
@@ -88,7 +85,7 @@ func show_balance(balance: GymBalance) -> void:
 	stop_hint.visible = true
 	bar.marker = 0.5 + balance.offset * 0.5
 	bar.zone = Vector2(0.5, GymBalance.SAFE * 0.5)
-	bar.flash = 0
+	bar.flash = 1 if absf(balance.offset) <= GymBalance.SAFE else -1
 	bar.queue_redraw()
 	rep_pips.visible = true
 	rep_pips.total = int(GymBalance.HOLD_SEC / GymBalance.MARK_SEC)

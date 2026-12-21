@@ -21,6 +21,10 @@ const CLIPS: Dictionary = {
 	"MX_WALK": ["Walking.fbx", true, true],
 	"MX_IDLE": ["Idle.fbx", true, false],
 	"MX_HAPPY_IDLE": ["Happy Idle.fbx", true, false],
+	"MX_FIST_PUMP": ["Fist Pump.fbx", false, false],
+	"MX_DISAPPOINTED": ["Disappointed.fbx", false, false],
+	"MX_CLAPPING": ["Clapping.fbx", false, false],
+	"MX_RALLYING": ["Rallying.fbx", false, true],
 	# Corner coaches in their chairs (operator 09/12/2026: they cheered like the crowd).
 	# "Male Sitting Pose" and "Standing Up" sit on the floor: the chair pose is
 	# the calm lean of Sitting Angry (hand on the knee, 0.5 s).

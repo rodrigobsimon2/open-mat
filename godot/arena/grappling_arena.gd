@@ -460,19 +460,19 @@ func actor_track(by_red: bool) -> String:
 func routes_for(state: String) -> Dictionary:
 	## Blue underneath (track B) only sees moves recovered for the bottom fighter;
 	## original routes for Blue's role supply the Amateur stick layout.
-	return _routes_for_track(state, blue_track)
+	return _routes_for_track(state, blue_track, ruleset)
 
 
 func routes_for_red(state: String) -> Dictionary:
 	## Red plays the other track; standing is symmetric, so Red reuses NEUTRAL's A moves.
-	return _routes_for_track(state, "A" if state == "NEUTRAL" else _other_track(blue_track))
+	return _routes_for_track(state, "A" if state == "NEUTRAL" else _other_track(blue_track), ruleset)
 
 
-static func _routes_for_track(state: String, track: String) -> Dictionary:
+static func _routes_for_track(state: String, track: String, event: String = "") -> Dictionary:
 	var curated: Dictionary = (
 		(BOTTOM_TRANSITIONS if track == "B" else STATE_TRANSITIONS).get(state, {}) as Dictionary
 	)
-	return OriginalRoutes.merge(curated, state, track)
+	return OriginalRoutes.merge(curated, state, track, event)
 
 
 static func idle_clip(state: String, fallback: String = "") -> String:
@@ -496,6 +496,8 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 		if pending_tag != "":
 			bout_stats.completed(1 if transition_by_red else 0, pending_tag, pending_from)
 		var link_ready: bool = ArenaControls.can_link(self)
+		if opponent_ai and opponent != null:
+			opponent.settled_tag = pending_slot if pending_slot == TransitionDefense.REVERSAL_SLOT else pending_tag
 		pending_state = ""
 		pending_slot = ""
 		pending_tag = ""

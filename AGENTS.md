@@ -679,6 +679,7 @@ Relógio de jogo 4× (`GAME_CLOCK_SCALE`). Estabilização de 3 s para pontuar.
   temporada valem ×3, os da anterior ×2 e os da outra ×1. Os rivais ganham
   os pontos do ano conforme os eventos do calendário passam (até 10/12/2026
   já entravam em janeiro com o ano inteiro).
+  Nos dois eventos, `IbjjfScoring.prohibited` filtra as rotas antes de distribuir os comandos, inclusive na simulação e nas defesas de finalização. Bate-estaca e queda-tesoura estão na [tabela de faltas da IBJJF](https://ibjjf.com/books-videos/). A seleção dos clipes é do projeto. Por precaução inclui as projeções altas 12101, 13100, 13101 e HR223. O heel hook no chão continua disponível.
 - **UFC BJJ Opens** (`ufc_bjj_opens`, `ufc_bjj_opens_final`): 6 min, pontos
   positivos e negativos, passagem 2, sem vantagens, amarração aos 10 s,
   final de ouro só finalização com prorrogação; área octogonal de 4 m de
@@ -1253,6 +1254,7 @@ POST-FIGHT → HUB`.
     as notas a cada ano. A última categoria do UFC BJJ recebe todos acima de 185 lb. As
     relações com atletas dos dois lados continuam. Nenhum atleta do roster tem contrato
     com a FloGrappling.
+  - **Pós-luta (21/12/2026).** Depois da interrupção, um corte separa os atletas no centro. Quem está no chão se levanta com `MX_SITUP_END` ou `MX_PUSH_UP_END`, conforme a orientação do peito. Saiu a comemoração solo. O aperto opcional ajusta o contato pelas palmas entre 1,5 e 2,1 s. Regressão em `run_ceremony_tests.gd`.
   - **Braço erguido de volta, aperto de mão opcional** ("as vezes os bonecos travam, as
     mãos não encaixam no aperto de mão, vamos fazer o aperto de mão opcional e voltar com
     a cerimonia de erguer o braço, mas dessa vez sem aqueles erros grotescos de braços
@@ -1273,7 +1275,7 @@ POST-FIGHT → HUB`.
     rolava: "o braço do perdedor tá torcendo também"). Como o original liga o pulso à
     mão não foi lido.
     O parágrafo abaixo descreve a linha; onde fala do árbitro parado no meio, vale este.
-    centralizado no meio"). Depois da comemoração os dois andam até uma linha de frente
+    Depois de se levantarem os dois andam até uma linha de frente
     para a câmera, a 1,0 m de cada lado do árbitro (`WinnerArmRaise.SPACING_M`; a 0,85 m
     ele ainda pediu "afaste mais"; o gesto
     original JA408 punha as mãos a 0,72 m de cada lado, medido no rig em 28/11/2026, e
@@ -1282,25 +1284,23 @@ POST-FIGHT → HUB`.
     esperam no laço mais reto que há (`LINE_CLIP`, `MX_BRIEFCASE_IDLE`: um pé 3 cm à
     frente do outro e ombros a 0°; o Idle do Mixamo 11 cm e 4°, o `UA_IDLE` 40 cm e 13°,
     e as esperas originais JB050 e JA000 são bases de luta). Ele ergue o braço do
-    vencedor: espera 0,45 s, sobe em 0,9 s, fica 2,0 s, desce. A versão antiga perseguia a
-    mão do árbitro com IK de polo em cada braço, e o polo virava. Agora o braço inteiro do
-    vencedor, como pende, é levado pelo menor giro entre onde pendia e para onde aponta
-    agora ("o movimento não pode ter torções"; meia volta em torno de um eixo só chegava
-    à mesma reta rolando o braço meia volta no caminho: "há uma torção no giro do braço
-    do vencedor"),
-    até uma reta 35° fora da vertical
-    (mais inclinada se o árbitro não alcança), subindo pela frente, como quem ergue o
-    próprio braço (de lado,
-    a mão passava pelo ombro do árbitro), e só então a mão do árbitro vai ao pulso, com o
-    cotovelo para fora e para baixo; o lado de cada braço é escolhido uma vez. O teste
-    mede pés nivelados, mão acima da cabeça, a mão sem girar mais que o braço de um quadro
-    para o outro, palma do árbitro a menos de
-    9 cm do pulso, árbitro no meio e nenhum salto de quadro a quadro (o cotovelo do
-    árbitro saltou de 18 a 44 cm em três tentativas antes desta). A mão do árbitro não
+    vencedor. Desde 21/12/2026 o árbitro pega os pulsos antes da subida. O braço sobe
+    em 0,9 s, fica no alto 1,35 s e desce em 0,9 s. A direção do braço acompanha
+    o alcance do árbitro durante o passo inteiro (`WinnerArmRaise._reachable`).
+    A torção se distribui depois do ajuste das pegadas. O filtro das rotações do
+    árbitro usa a pose global dos ossos, sem acumular atraso a cada articulação.
+    `run_ceremony_tests.gd` mede JA408 e JA409 a 60 Hz com três escalas dos
+    atletas, incluindo os ossos auxiliares de torção e a distância das duas palmas
+    aos pulsos. No teste anterior só se media um árbitro em espera no ensaio
+    isolado. Na arena também se confere o árbitro no meio e o contato
+    com os pulsos. A mão do árbitro não
     fecha os dedos. Empate não tem braço erguido. Numa luta de título a cena do cinturão
     entra no lugar do braço (ver **Cinturão do UFC BJJ**). Com a
     cerimônia fechada a barra mostra ✕ CONTINUAR e □ CUMPRIMENTAR
-    (`BoutCeremony.shake_hands`); sem □ ninguém aperta a mão. Quem ainda está andando
+    (`BoutCeremony.shake_hands`). Na carreira, desde 21/12/2026, △ APLAUDIR e
+    ○ CHAMAR A TORCIDA tocam Clapping e Rallying no atleta azul, ganhando ou
+    perdendo, inclusive depois do cumprimento. A entrega do cinturão mantém sua
+    cena própria. Quem ainda está andando
     depois de 6 s não segura mais a cena (linha e aperto de mão); a causa do "travam" não
     foi reproduzida. A cena do original para este momento não está decodificada (os
     recortes `announce_*_probe` têm só as funções, sem leitura), e os clipes JA408 e
@@ -1383,9 +1383,14 @@ POST-FIGHT → HUB`.
     MOVES. Sair por ali guarda o que foi feito, como a porta.
   - **Quadro da força**: só SAIR DA ACADEMIA ("não precisa falar onde todos os
     exercícios estão", "só passar por cima deles já avisa").
-  - **Seis marcas** ("normalmente para em 6, se for isso, deixe 6 quadradinhos só"): uma
-    por repetição acertada. O erro escurece a barra e segue custando nota, sem marca
-    própria; as 10 tentativas continuam valendo sem aparecer.
+  - **Força (21/12/2026).** A janela de cada lado do pico é o menor valor entre
+    0,26 s e 11% da repetição. Cada acerto fica verde, cada erro vermelho com
+    um risco. Começa com seis marcas e acrescenta uma por erro até dez. O corpo
+    termina a última repetição antes de baixar o peso. Seis acertos ou prancha
+    completa com 70% no centro dão Fist Pump. Falha dá Disappointed. ○ pula a
+    reação. Cancelar antes de pontuar não gasta a estação. A pegada de `GymGrip`
+    orienta o cotovelo para fora e para trás quando os braços esticam. O teste
+    `run_gym_tests.gd` mede as rotações das duas cadeias a 60 Hz.
   - **Painel do treino técnico** ("a parte de guarda está na vertical, tem muita
     informação visual", "menu e sub menu, tipo como é na learn to play").
     `DojoChoicePanel` mostra a categoria entre ◀ ▶, um tracinho por categoria e só os

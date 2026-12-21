@@ -29,10 +29,10 @@ const ATTEMPTS: int = 10
 ## The bar shows a press for this long (GymHud).
 const FLASH_SEC: float = 0.35
 ## A press this near the peak is a full repetition; WINDOW_SEC away it is worth nothing.
-const PERFECT_SEC: float = 0.1
-const WINDOW_SEC: float = 0.45
+const PERFECT_SEC: float = 0.06
+const WINDOW_SEC: float = 0.26
 ## The window is never more than this share of the clip (the push-up is 1.5 s long).
-const WINDOW_SHARE: float = 0.18
+const WINDOW_SHARE: float = 0.11
 const MISS_PACE: float = 0.8
 const STICK_DOWN: float = 0.5
 
@@ -83,7 +83,9 @@ func step(delta: float, pad: Dictionary) -> void:
 		_time -= length_sec
 		attempts += 1
 		_slow = _hit <= 0.0
-		if _slow:
+		if _hit < 0.0:
+			flash_hit = false
+			flash_sec = FLASH_SEC
 			marks.append(-1)
 		_hit = -1.0
 	marker = _time / length_sec
@@ -97,6 +99,8 @@ func _press() -> void:
 	if flash_hit:
 		scores.append(_hit)
 		marks.append(1)
+	else:
+		marks.append(-1)
 
 
 func pressed(pad: Dictionary) -> bool:
@@ -129,7 +133,7 @@ func clip_position() -> float:
 
 
 func finished() -> bool:
-	return scores.size() >= REPS or attempts >= ATTEMPTS
+	return (scores.size() >= REPS and _hit < 0.0) or attempts >= ATTEMPTS
 
 
 func grade() -> float:

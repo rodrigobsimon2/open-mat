@@ -26,7 +26,7 @@ const STATION_REACH_M: float = 1.2
 const ARRIVE_M: float = 0.04
 const TURN_RAD_PER_SEC: float = 7.0
 const BLEND_SEC: float = 0.35
-## The ways in and out never take longer than this (the squat's is 10 s in the file).
+## Target duration before slowing the squat as the bar passes the head.
 const ENTRY_MAX_SEC: float = 5.0
 ## exercise -> [second of its _START clip the hands close on the weight, second of its
 ## _END clip they open], measured on the palms' height (tools/measure_gym_grip.gd).
@@ -55,7 +55,7 @@ var exercises: PackedStringArray = []
 var grades: Dictionary = {}
 var room: GymRoom
 var rig: FighterRig
-## "walk", "approach", "enter", "reps", "leave" or "done".
+## "walk", "approach", "enter", "reps", "leave", "reaction" or "done".
 var phase: String = "walk"
 var current: String = ""
 var reps: GymReps = null
@@ -72,6 +72,7 @@ var _grip: GymGrip = GymGrip.new()
 var _slide_per_sec: Vector2 = Vector2.ZERO
 var _slide_left: float = 0.0
 var _entry_left: float = 0.0
+var _reaction := ""
 var _closed: bool = false
 ## What there is to do in the room and where (ArenaQuests), while he walks it.
 var board: ArenaQuests
@@ -271,6 +272,8 @@ func drop() -> void:
 	## does nothing.
 	if phase in ["enter", "reps"]:
 		end_exercise()
+	elif phase == "reaction":
+		_resume_walk()
 	elif phase == "leave":
 		_stroll.retarget(GymRoom.station(current), "", 99.0)  # the walk stays armed
 
@@ -288,13 +291,18 @@ func end_exercise() -> void:
 	## The repetitions are over, or he stopped: what was done is kept and he puts the
 	## weight down. With nothing done the exercise is still his to do.
 	var grade_now: float = done_so_far()
+	_reaction = ""
+	if grade_now >= 0.0 or (reps != null and reps.finished()):
+		var success := reps.scores.size() >= GymReps.REPS if reps != null else balance.finished() and grade_now >= 0.7
+		_reaction = "MX_FIST_PUMP" if success else "MX_DISAPPOINTED"
 	if grade_now >= 0.0:
 		grades[current] = grade_now
 	var holding: bool = phase == "reps" or lifted > 0.0 or weight == null
 	phase = "leave"
 	reps = null
 	balance = null
-	hud.show_done(grades.size())
+	hud.stop_hint.hide()
+	hud.done_pips.show_done(grades.size())
 	_stroll.retarget(GymRoom.station(current), "", 99.0)
 	if holding and phase_has_way_out():
 		_play_once(_clip() + "_END")
@@ -308,6 +316,18 @@ func phase_has_way_out() -> bool:
 
 func _back_on_his_feet() -> void:
 	_put_down()
+	hud.show_done(grades.size())
+	rig.anim_player.speed_scale = 1.0
+	if not _reaction.is_empty():
+		phase = "reaction"
+		_switch(_reaction, false, BLEND_SEC)
+		return
+	_resume_walk()
+
+
+func _resume_walk() -> void:
+	_reaction = ""
+	_stroll.retarget(GymRoom.station(current), "", 99.0)
 	_switch(VenueStroll.IDLE_CLIP, true, BLEND_SEC)
 	# Back to his place while he straightens: the snatch ends 27 cm ahead, on the strip the
 	# bar blocks, and he could not walk out of it (operator 18/12/2026).
@@ -359,6 +379,12 @@ func _physics_process(delta: float) -> void:
 	# Before the stroll samples the clip this tick: the hands go back to the clip's.
 	_grip.restore()
 	_slide(delta)
+	# Let the wrists follow the bar over the head without rushing the change of grip.
+	if current == "squat" and phase in ["enter", "leave"]:
+		var at := rig.current_position()
+		var crossing := 3.8 if phase == "enter" else 2.9
+		var pace := maxf(1.0, rig.anim_player.get_animation(rig.current_clip()).length / ENTRY_MAX_SEC)
+		rig.anim_player.speed_scale = lerpf(0.8, pace, smoothstep(0.28, 0.8, absf(at - crossing)))
 	board.visible = phase == "walk"  # it reads ▲ ▼ and L3: gone while he lifts
 	match phase:
 		"walk":
@@ -371,7 +397,12 @@ func _physics_process(delta: float) -> void:
 				_start_reps()
 		"reps":
 			work(delta, pad())
+		"reaction":
+			if _clip_over():
+				_resume_walk()
 		"leave":
+			if rig.current_position() >= GymReps.FLASH_SEC:
+				hud.bar.hide()
 			if _clip_over():
 				_back_on_his_feet()
 	if weight != null:

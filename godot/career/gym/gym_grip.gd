@@ -112,7 +112,7 @@ static func within_reach(rig: FighterRig, pose: Transform3D, bell: bool) -> Tran
 			short = maxf(short, rig.get_bone_world_position(ARM_CHAINS[side][0]).distance_to(places[side]) - arm_reach(rig, side))
 		if short <= 0.0:
 			break
-		out.origin += (chest - out.origin).normalized() * (short + 0.005)
+		out.origin += (chest - out.origin).normalized() * (short if bell else short + 0.005)
 	return out
 
 
@@ -156,7 +156,7 @@ static func lowest(pose: Transform3D, bell: bool) -> float:
 static func _deepest(rig: FighterRig, pose: Transform3D, bell: bool) -> Array:
 	## [depth, the way out] of the part of his body the weight is deepest in.
 	var solid: Array = shape(pose, bell)
-	var worst: Array = [0.0, Vector3.ZERO]
+	var worst: Array = [-CLEAR_M, Vector3.ZERO]
 	for capsule: Array in RagdollShapes.world_capsules(rig):
 		if int(capsule[0]) in ARMS or (bell and int(capsule[0]) in LEGS):
 			continue
@@ -170,7 +170,7 @@ static func _deepest(rig: FighterRig, pose: Transform3D, bell: bool) -> Array:
 
 static func sink(rig: FighterRig, pose: Transform3D, bell: bool) -> float:
 	## How deep the weight is in his body, metres (0 = clear).
-	return float(_deepest(rig, pose, bell)[0])
+	return maxf(0.0, float(_deepest(rig, pose, bell)[0]))
 
 
 static func clear(rig: FighterRig, pose: Transform3D, bell: bool) -> Transform3D:
@@ -178,7 +178,7 @@ static func clear(rig: FighterRig, pose: Transform3D, bell: bool) -> Transform3D
 	var out: Transform3D = pose
 	for _pass: int in PASSES:
 		var worst: Array = _deepest(rig, out, bell)
-		if float(worst[0]) <= -CLEAR_M * 0.5:
+		if float(worst[0]) <= -CLEAR_M + 0.0001:
 			break
 		out.origin += (worst[1] as Vector3) * (float(worst[0]) + CLEAR_M)
 	return out
@@ -214,31 +214,41 @@ func reach(rig: FighterRig, pose: Transform3D, bell: bool, weight: float) -> voi
 	## there, the wrists turn so the knuckles lie along the bar or the handle.
 	_keep(rig)
 	var places: Dictionary = holds(rig, pose, bell)
-	var whole: bool = weight >= 1.0
-	for step: int in REACH_PASSES if whole else 1:
+	var refine := smoothstep(0.75, 1.0, weight)
+	for step: int in REACH_PASSES if refine > 0.0 else 1:
 		for side: String in ARM_CHAINS:
-			_reach(rig, ARM_CHAINS[side], ((places[side] as Vector3) - palm(rig, side)) * (weight if step == 0 else DAMP))
-			if whole and step == 0:
-				_wrap(rig, side, pose.basis.x)
+			var gap: Vector3 = places[side] - palm(rig, side)
+			var fraction := weight if step == 0 else DAMP * refine
+			_reach(rig, ARM_CHAINS[side], gap * fraction, weight if step == 0 else 0.0)
+			if step == 0:
+				_wrap(rig, side, pose.basis.x, weight)
 
 
-func _wrap(rig: FighterRig, side: String, axis: Vector3) -> void:
+func _wrap(rig: FighterRig, side: String, axis: Vector3, weight: float) -> void:
 	## Turns the hand about the wrist so its knuckle line lies along `axis`.
 	var knuckles: Vector3 = rig.get_bone_world_position("Bip %s Finger4" % side) - rig.get_bone_world_position("Bip %s Finger1" % side)
 	var along: Vector3 = axis if knuckles.dot(axis) >= 0.0 else -axis
 	var off: float = knuckles.angle_to(along)
-	if off > MAX_WRAP_RAD:
-		along = knuckles.normalized().slerp(along.normalized(), MAX_WRAP_RAD / off)  # a wrist bends so far
+	if off > MAX_WRAP_RAD * weight:
+		along = knuckles.normalized().slerp(along.normalized(), MAX_WRAP_RAD * weight / off)  # a wrist bends so far
 	_limbs._turn(rig, "Bip %s Hand" % side, knuckles, along)
 
 
-func _reach(rig: FighterRig, chain: Array, move: Vector3) -> void:
+func _reach(rig: FighterRig, chain: Array, move: Vector3, support: float = 0.0) -> void:
 	if move.length() < MIN_REACH_M:
 		return
 	var root: Vector3 = rig.get_bone_world_position(chain[0])
 	var middle: Vector3 = rig.get_bone_world_position(chain[1])
 	var target: Vector3 = rig.get_bone_world_position(chain[2]) + move
-	var joint: Vector3 = LimbDepenetration.bend(root, middle + move * 0.5, target, root.distance_to(middle), middle.distance_to(target - move))
+	# Near extension the elbow can cross the shoulder-wrist axis in one
+	# frame. Bias the first solve outward and back, then refine the grip.
+	var hint := middle + move * 0.5
+	if support > 0.0:
+		var outward := Vector3.RIGHT if chain == ARM_CHAINS["L"] else Vector3.LEFT
+		if rig.current_clip().begins_with("MX_SQUAT"):
+			support *= smoothstep(0.72, 0.96, root.distance_to(target - move) / (root.distance_to(middle) + middle.distance_to(target - move)))
+		hint += rig.global_basis * (outward - Vector3.BACK * 0.6) * 0.09 * support * smoothstep(MIN_REACH_M, 0.018, move.length())
+	var joint: Vector3 = LimbDepenetration.bend(root, hint, target, root.distance_to(middle), middle.distance_to(target - move))
 	_limbs._turn(rig, chain[0], middle - root, joint - root)
 	_limbs._turn(rig, chain[1], rig.get_bone_world_position(chain[2]) - joint, target - joint)
 

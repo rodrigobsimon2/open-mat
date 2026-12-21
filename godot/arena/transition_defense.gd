@@ -91,8 +91,12 @@ static func defend(arena: GrapplingArena, reverse: bool = false) -> void:
 static func measured(arena: GrapplingArena) -> Dictionary:
 	## The running route's _01 / _02 (assets/transition_defense.json), {} if none.
 	var route: Dictionary = arena.pending_route
+	return answer_for(arena.pending_from, str(route.get("actor_track", "A")), str(route.get("clip", "")))
+
+
+static func answer_for(state: String, track: String, clip: String) -> Dictionary:
 	var routes: Dictionary = _data().get("routes", {})
-	return routes.get(key(arena.pending_from, str(route.get("actor_track", "A")), str(route.get("clip", ""))), {})
+	return routes.get(key(state, track, clip), {})
 
 
 static func reversal_open(arena: GrapplingArena) -> bool:

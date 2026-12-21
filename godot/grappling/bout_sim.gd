@@ -23,15 +23,14 @@ const SPRAWL_CLIP: String = "MC101_00"
 ## stick here misses its ideal angle by a smooth random error whose size falls
 ## with the chase level and grows when tired, like a human reading the arc.
 ## aim_noise is the per-frame step (degrees) at Fight IQ 50 and full stamina:
-## 8.0 makes about 45% of the bouts end by submission (operator 01/12/2026).
-static var aim_noise: float = 8.0
+## With voluntary releases, recalibrated against sim_matchups (21/12/2026).
+static var aim_noise: float = 9.0
 const AIM_DECAY: float = 0.96
 const LEAD_FRAMES: float = 20.0
 ## Multiplier of both fighters' CPU block chance (OpponentBrain.block_chance,
-## the original TRB_Ctr). 1.0 since 01/12/2026: with the action difficulties
-## (RouteTags.TAG_DIFFICULTY) the plain CPU rate gives pro-level success rates
-## (takedown ~24%, pass ~6%, sweep ~9%) and close scores; kept for calibration.
-static var block_scale: float = 1.0
+## the original TRB_Ctr). Sim only: compensate for more rapid attacks and
+## the lack of PositionHold in simulated matches.
+static var block_scale: float = 1.08
 
 static var _clip_seconds: Dictionary = {}
 
@@ -64,6 +63,7 @@ var length_frames: int = 0
 var block_frame: int = -1
 var _block_decided: bool = false
 var _sprawl: bool = false
+var _attack_clip: String = ""
 # Submission chase.
 ## The sim keeps the 2.5x pace its realism calibration was tuned on (~45%
 ## finishes, AGENTS.md); the playable clock (BoutRules.GAME_CLOCK_SCALE)
@@ -77,8 +77,9 @@ var _angles: Array[Array] = [[], []]
 var _aim_error: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 ## Calibration hook (tools): replaces AIM_NOISE when positive.
 var _noise_override: float = 0.0
-## Calibration counters (tools): why transitions were not blocked.
+## Calibration counters for defenses, voluntary releases and quick follow-ups.
 var debug: Dictionary = {}
+var _landed_at: float = INF
 var _think: PackedInt32Array = PackedInt32Array([OPENING_FRAMES, OPENING_FRAMES])
 var _engage_left: float = ENGAGE_SECONDS
 
@@ -216,18 +217,22 @@ func _act(fighter: int) -> void:
 		routes, state, attrs[fighter], pools[fighter].ratio(), pools[1 - fighter].ratio(), view
 	)
 	if choice != "":
-		trigger(fighter, choice, routes[choice] as Dictionary)
+		if trigger(fighter, choice, routes[choice] as Dictionary) and _landed_at - time_left <= SIM_CLOCK_SCALE:
+			debug["quick"] = int(debug.get("quick", 0)) + 1
 
 
 func trigger(fighter: int, chosen: String, entry: Dictionary) -> bool:
+	if IbjjfScoring.prohibited(rules.id, entry):
+		return false
 	## Starts `entry` for `fighter` (same costs and checks as the arena).
 	var route_tag: String = RouteTags.tag_of(state, entry, track_of(fighter))
 	var cost: float = GrapplingEffort.transition_cost(attrs[fighter], 5.0, route_tag, attrs[1 - fighter])
-	if state.begins_with("SUBMIT_") and chosen == "escape":
+	if state.begins_with("SUBMIT_") and chosen in ["escape", OriginalRoutes.COUNTER_SLOT]:
 		cost = 0.0
 	if pools[fighter].current < cost:
 		return false
 	var clip: String = str(entry.get("clip", ""))
+	_attack_clip = clip
 	pools[fighter].apply_drain(
 		cost, GrapplingEffort.max_stamina_drain_ratio(attrs[fighter], StaminaErosion.ratio_for(clip, state))
 	)
@@ -237,6 +242,7 @@ func trigger(fighter: int, chosen: String, entry: Dictionary) -> bool:
 		var carry: float = 0.0
 		if state.begins_with("SUBMIT_") and octagon.active:
 			carry = maxf(octagon.meter, 0.0) * FighterTraits.chain_carry(attrs[fighter])
+		brains[fighter].start_hold(state.begins_with("SUBMIT_"))
 		_begin_chase(fighter, RouteTags.sub_kind(next), carry)
 	elif state.begins_with("SUBMIT_"):
 		octagon.active = false
@@ -274,6 +280,9 @@ func _advance_transition() -> void:
 	if frames < length_frames:
 		return
 	moving = false
+	if slot == TransitionDefense.BLOCK_SLOT:
+		_settled(defender)
+		return
 	if _sprawl:
 		state = "GROUND_SPRAWLNORMAL"
 		blue_track = "A" if defender == 0 else "B"
@@ -316,18 +325,27 @@ func _block(defender: int) -> bool:
 		frames = 0
 		length_frames = roundi(clip_seconds(SPRAWL_CLIP) * 60.0)
 		return false
-	moving = false
 	if brains[defender].rng.randf() < brains[defender].reversal_chance(attrs[defender], attrs[actor], tag, from_state):
-		_think[defender] = 1
+		_think[defender] = OpponentBrain.MIN_THINK_FRAMES
+	var answer: Dictionary = TransitionDefense.answer_for(from_state, track_of(actor), _attack_clip)
+	if answer.has("block"):
+		slot = TransitionDefense.BLOCK_SLOT
+		frames = 0
+		length_frames = maxi(1, roundi(clip_seconds(answer["block"]) * 60.0))
+		return true
+	moving = false
 	_settled(defender)
 	return true
 
 
 func _settled(skip: int = -1) -> void:
 	## New position: both think again (OpponentDriver._track_settle).
+	_landed_at = time_left if skip < 0 and state.begins_with("GROUND_") else INF
 	for fighter: int in range(2):
 		if fighter != skip:
-			_think[fighter] = brains[fighter].think_frames(pools[fighter].ratio())
+			var completed: String = tag if skip < 0 else ""
+			_think[fighter] = brains[fighter].settle_frames(state, completed, attrs[fighter],
+				pools[fighter].ratio(), _view(fighter))
 
 
 # --- Submission chase ---------------------------------------------------------
@@ -387,13 +405,17 @@ func _advance_chase() -> void:
 		return
 	if result == "escape":
 		stats.chase_ended("escape")
+		var counter: Dictionary = OriginalRoutes.counter(state, track_of(defender), rules.id)
+		if not counter.is_empty() and trigger(defender, OriginalRoutes.COUNTER_SLOT, counter):
+			return
 		_release(attacker)
 		return
-	# A spent attacker lets go (OpponentBrain.slot_weight releases below 15%).
-	if pools[attacker].ratio() < 0.15 and rng.randf() < 0.02:
-		octagon.active = false
-		stats.chase_ended("cancelled")
-		_release(attacker)
+	if brains[attacker].review_due(octagon):
+		var choice: String = brains[attacker].hold_choice(state, octagon, attrs[attacker],
+			_view(attacker), rules.id)
+		if choice != "":
+			if trigger(attacker, choice, _routes(attacker)[choice]) and choice == "escape":
+				debug["let_go"] = int(debug.get("let_go", 0)) + 1
 
 
 func _aim(fighter: int) -> float:
@@ -433,7 +455,7 @@ func _release(attacker: int) -> void:
 
 
 func _routes(fighter: int) -> Dictionary:
-	return GrapplingArena._routes_for_track(state, track_of(fighter))
+	return GrapplingArena._routes_for_track(state, track_of(fighter), rules.id)
 
 
 static func _standing_reachable(routes: Dictionary) -> Dictionary:

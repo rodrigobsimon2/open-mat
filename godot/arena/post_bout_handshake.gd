@@ -1,7 +1,7 @@
 class_name PostBoutHandshake
 extends RefCounted
 ## The end of the bout (operator, 09/12/2026: "só ao final da luta eles se
-## cumprimentam"): once the celebration is over the two fighters walk to each
+## cumprimentam"): after the announcement the two fighters walk to each
 ## other (Mixamo Walking; they were cut to the meeting spot and blended, which
 ## dragged them over the mat, operator 13/12/2026: "ao invés deles irem
 ## caminhando um até o outro eles são simplesmente arrastados"), shake hands
@@ -11,15 +11,11 @@ extends RefCounted
 ##   var shake := PostBoutHandshake.begin(winner, loser, false)
 ##   shake.advance(delta)  # every physics frame
 
-## The winner plays the first clip, the other the second. Each steps 0.23 m in and
-## reaches 0.43 m past his pelvis, so their right hands meet 1.5-2.1 s in.
-## Starting 1.31 m apart the two wrists landed on the same point (1.5-6 cm apart) and
-## each hand sat on the wrong side of the other, one inside the other (operator
-## 13/12/2026: "os apertos de mão também estão atravessando"). 1.43 m apart and a step
-## to each one's own right put the wrists a palm apart, palm against palm.
+## At contact the two right palms drift about 8 cm sideways in total.
+## Offset the feet first and close the remaining gap with the elbows.
 const CLIPS: PackedStringArray = ["MX_SHAKE_HANDS_1", "MX_SHAKE_HANDS_2"]
-const OFFSET_M: float = 0.715
-const RIGHT_STEP_M: float = 0.025
+const OFFSET_M: float = 0.685
+const RIGHT_STEP_M: float = 0.06
 const BLEND_SEC: float = 0.3
 const WALK_CLIP: String = "MX_WALK"
 const IDLE_CLIP: String = "MX_IDLE"
@@ -37,6 +33,7 @@ var shaking: bool = true
 var walking: bool = true
 ## Seconds walking: past WALK_TIMEOUT_SEC they shake hands from where they are (operator
 ## 20/12/2026: "as vezes os bonecos travam").
+var _grip := GymGrip.new()
 var _walked_sec: float = 0.0
 var _spots: Array[Vector2] = []
 var _facings: Array[Vector2] = []
@@ -74,6 +71,7 @@ func advance(delta: float = 1.0 / 60.0) -> void:
 		return
 	if not shaking:
 		return
+	_align_palms()
 	for rig: FighterRig in [winner, loser]:
 		if rig.current_position() < rig.anim_player.current_animation_length - 0.05:
 			return
@@ -108,3 +106,23 @@ static func _meet(rig: FighterRig, spot: Vector2, facing: Vector2, clip: String)
 	var bip: Vector3 = rig.get_bip_world_position()
 	rig.global_position += Vector3(spot.x - bip.x, 0.0, spot.y - bip.z)
 	rig.blend_from_world(visible, BLEND_SEC)
+
+
+func _align_palms() -> void:
+	# The rigs resample their arms every frame. Ease into contact only while
+	# both clips extend the hand, leaving approach and release untouched.
+	_grip._limbs._turned.clear()
+	var t := winner.current_position()
+	var weight := smoothstep(1.2, 1.5, t) * (1.0 - smoothstep(2.1, 2.45, t))
+	if weight <= 0.0:
+		return
+	var right := winner.global_basis * Vector3.LEFT
+	var delta := palm(loser) - palm(winner) + right * 0.035
+	var offset := delta.limit_length(0.24) * (0.5 * weight)
+	_grip._reach(winner, GymGrip.ARM_CHAINS["R"], offset)
+	_grip._reach(loser, GymGrip.ARM_CHAINS["R"], -offset)
+
+
+static func palm(rig: FighterRig) -> Vector3:
+	# An open hand grips between the wrist and the middle knuckle.
+	return rig.get_bone_world_position("Bip R Hand").lerp(rig.get_bone_world_position("Bip R Finger2"), 0.65)

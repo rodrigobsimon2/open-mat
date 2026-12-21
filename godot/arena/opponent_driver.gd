@@ -17,6 +17,7 @@ var hold_frames: int = 0
 const RANGE_DEADBAND_M: float = 0.12
 const MIN_STEER: float = 0.25
 var _last_state: String = ""
+var settled_tag: String = ""
 var _watched_serial: int = -1
 var _reaction: int = 0
 var _watched_tag: String = ""
@@ -43,6 +44,7 @@ func reset() -> void:
 	_think_left = brain.think_frames(_own_ratio())
 	hold_frames = OPENING_FRAMES
 	_last_state = ""
+	settled_tag = ""
 	_watched_serial = -1
 	_decided = true
 	_plan = Vector3.ZERO
@@ -56,7 +58,13 @@ func tick(delta: float) -> void:
 		_watch_transition()
 		return
 	if arena.state_machine.current_state.begins_with("SUBMIT_"):
-		return  # SubmissionContest drives both sticks during holds
+		if not defend_only and arena.submission_by_red and arena.contest != null \
+				and not arena.contest.guided and brain.review_due(arena.submission_minigame):
+			var slot: String = brain.hold_choice(arena.state_machine.current_state,
+				arena.submission_minigame, arena.attributes_b, view(), arena.ruleset)
+			if slot != "":
+				arena.trigger_red_action(slot)
+		return
 	if defend_only:
 		return  # the academy's drill partner: blocks and defends, starts nothing
 	_track_settle()
@@ -83,10 +91,11 @@ func _own_ratio() -> float:
 
 func _track_settle() -> void:
 	var state: String = arena.state_machine.current_state
-	if state != _last_state:
+	if state != _last_state or settled_tag != "":
 		_last_state = state
 		holding_frames = 0  # the position it held is gone
-		_think_left = brain.think_frames(_own_ratio())
+		_think_left = brain.settle_frames(state, settled_tag, arena.attributes_b, _own_ratio(), view())
+		settled_tag = ""
 
 
 func view() -> OpponentBrain.BoutView:

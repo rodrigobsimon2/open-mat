@@ -179,3 +179,21 @@ static func referee_pick(blue: Card, red: Card) -> int:
 	if blue.initiative != red.initiative:
 		return 0 if blue.initiative > red.initiative else 1
 	return 0
+
+
+# Adult No-Gi. Identify the motion, since a slam and a legal escape can
+# share both endpoints. The three 032 counters lift the attacker off the
+# floor. Conservatively exclude the high dumps and head-first throws too.
+const PROHIBITED_MOTIONS: PackedStringArray = [
+	"59000", "LF032", "LH032", "LJ032", "HR223", "12101", "13100", "13101",
+]
+
+
+static func prohibited(ruleset: String, entry: Dictionary) -> bool:
+	if ruleset not in ["ibjjf_open", "ibjjf_grand_slam"]:
+		return false
+	var motion: String = str(entry.get("clip", "")).get_file().get_slice("_", 0)
+	if motion in PROHIBITED_MOTIONS or entry.get("adcc_foul", "") == "slam":
+		return true
+	var label: String = str(entry.get("label", "")).to_lower().replace(" ", "")
+	return "slam" in label or "kanibasami" in label

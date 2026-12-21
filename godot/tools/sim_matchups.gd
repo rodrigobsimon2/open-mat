@@ -34,6 +34,8 @@ func _run() -> void:
 	var scored_by: Dictionary = {}
 	var made: Dictionary = {}
 	var total: int = 0
+	var releases: int = 0
+	var quick: int = 0
 	var started: int = Time.get_ticks_msec()
 	for a: String in ids:
 		per_style[a] = {}
@@ -50,6 +52,8 @@ func _run() -> void:
 					hash("%d-%d-%d" % [i, j, n])
 				)
 				total += 1
+				releases += int(sim.debug.get("let_go", 0))
+				quick += int(sim.debug.get("quick", 0))
 				methods[sim.method] = int(methods.get(sim.method, 0)) + 1
 				total_points += sim.points.cards[0].points + sim.points.cards[1].points
 				for entry: Array in sim.points.history:
@@ -107,6 +111,8 @@ func _run() -> void:
 		if tries.has(tag) and tag not in ["release", "reset"]:
 			rates.append("%s %d%% (%.1f/bout)" % [tag, roundi(100.0 * made[tag] / tries[tag]), float(tries[tag]) / total])
 	print("SUCCESS: " + ", ".join(rates))
+	print("HOLDS: %d voluntary releases, %d switches" % [releases, int(tries.get(RouteTags.SUB_CHAIN, 0))])
+	print("GROUND: %.2f follow-ups within 1 second of landing per bout" % (float(quick) / total))
 	for a: String in ids:
 		var style: Dictionary = per_style[a]
 		var n: float = maxf(1.0, float(style.get("bouts", 1)))

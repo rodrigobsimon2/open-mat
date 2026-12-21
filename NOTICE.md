@@ -52,7 +52,7 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | [MakeHuman](https://static.makehumancommunity.org/about/license.html), malha, roupas e biblioteca de barbas | `godot/assets/humans/` | CC0 |
 | CAP Hairstyle Overhaul (QuadDubs), com os Hidden Hairstyles (Lisocacci), mods de NBA 2K25 | 60 cortes em `godot/assets/humans/strands/`, convertidos por `tools/strands/pack.py` | Publicado sem licença escrita. Os direitos são dos autores e, no que vier do jogo, da 2K |
 | MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |
-| [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera, entrevista e exercícios de academia | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
+| [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera, entrevista, reações e exercícios de academia | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
 | Universal Animation Library (Quaternius) | `inputs/quaternius/` | CC0 |
 | Tripo | arenas, academias, medalhas, pódio, mobília e os tênis e óculos de pódio (a partir de imagens dos produtos) | Modelos gerados na conta do projeto |
 | Debug Drawer, RunSheet e Camera Composition Tools | `godot/addons/` | MIT, texto em cada pasta |
