@@ -289,6 +289,7 @@ func _test_gold_medal_final() -> void:
 	bout.time_left = 0.01
 	bout.advance(DT)
 	_expect(bout.phase == BoutDirector.Phase.CHAMPIONSHIP and is_equal_approx(bout.time_left, 240.0) and not arena.interval, "four minutes of overtime")
+	_expect(arena.state_machine.current_state == "NEUTRAL" and IbjjfAreaExit.pair_center(arena._pair_landmarks()).length() < 0.05, "overtime starts standing in the center")
 	_expect(board.scoring_open and board.cards[0].points == -1, "overtime scores points; the negative point carried over")
 	board.cards[1].points = 2
 	bout.time_left = 0.01

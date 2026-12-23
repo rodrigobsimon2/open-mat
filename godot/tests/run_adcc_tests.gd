@@ -374,13 +374,27 @@ func _test_restart(arena: GrapplingArena) -> void:
 	)
 
 
+func _expect_standing_restart(arena: GrapplingArena) -> void:
+	var center := IbjjfAreaExit.pair_center(arena._pair_landmarks())
+	_expect(center.length() < 0.05 and arena.state_machine.current_state == "NEUTRAL" and arena.active_clip == "AA000_00", "OT starts standing at center %s" % center)
+	_expect(not arena.is_transitioning and arena.pending_state.is_empty() and not arena.submission_minigame.active, "no move or submission crosses into OT")
+	_expect(arena.bout.adcc.pending_fighter == -1 and arena.bout.adcc.pending_seconds == 0.0, "OT clears unfinished control")
+
+
 func _test_clock(arena: GrapplingArena) -> void:
 	var bout: BoutDirector = arena.bout
 	bout.time_left = 240.01
 	bout.advance(0.01)
 	_expect(bout.adcc.stage == AdccMatch.Stage.POINTS, "second half opens points")
+	arena.grapple_anchor.global_position.x += 2.0
+	arena.state_machine.stamina_a.apply_drain(12.0)
+	var stamina := arena.state_machine.stamina_a.current
+	bout.adcc.cards[0].points = 2
+	bout.adcc.cards[1].points = 2
 	bout.time_left = 0.01
 	bout.advance(0.01)
+	_expect_standing_restart(arena)
+	_expect(arena.area_restarts == 1 and arena.state_machine.stamina_a.current == stamina and bout.adcc.cards[0].points == 2 and bout.adcc.cards[1].points == 2, "OT keeps score and stamina without counting an exit")
 	_expect(
 		bout.phase == BoutDirector.Phase.ADCC_OVERTIME and bout.time_left == 240.0,
 		"tied final goes to 4:00 OT"
@@ -488,8 +502,14 @@ func _test_worlds_arena() -> void:
 	director.advance(0.01)
 	_expect(director.adcc.stage == AdccMatch.Stage.POINTS, "Worlds final second half")
 	for extra: int in range(2):
+		arena._enter_idle_state("GROUND_MOUNT")
+		arena.grapple_anchor.global_position.z -= 2.5
+		if extra == 1:
+			arena.pending_state = "GROUND_MOUNT"
+			arena.is_transitioning = true
 		director.time_left = 0.01
 		director.advance(0.01)
+		_expect_standing_restart(arena)
 		_expect(
 			(
 				director.phase == BoutDirector.Phase.ADCC_OVERTIME

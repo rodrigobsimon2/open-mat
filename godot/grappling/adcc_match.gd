@@ -67,6 +67,28 @@ func set_stage(next: Stage) -> void:
 			_minus(who, "PASSIVITY")
 
 
+func begin_overtime() -> void:
+	# Keep the cards and the last action serial. No hold spans the horn.
+	set_stage(Stage.OVERTIME)
+	stoppage_left = RESTART_SECONDS
+	_clear_pending()
+	_state = "NEUTRAL"
+	_top = 0
+	_attacker = -1
+	_credited = false
+	_puller = -1
+	_pull_seconds = 0.0
+	_shot_seconds.fill(0.0)
+	_kneeling_seconds.fill(0.0)
+	_kneeling_called.fill(0)
+	_back_off.fill(AdccScoring.HOLD_SECONDS)
+	_knee_off.fill(AdccScoring.HOLD_SECONDS)
+	_back_scored.fill(0)
+	_knee_scored.fill(0)
+	for card: Card in cards:
+		card.idle_seconds = 0.0
+
+
 func observe(sample: IbjjfMatch.Sample, seconds: float, guard_pull: bool = false) -> void:
 	_count_action(sample)
 	_track_shot(sample, seconds)

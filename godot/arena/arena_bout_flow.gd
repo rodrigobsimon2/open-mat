@@ -46,6 +46,7 @@ static func start_round(arena: GrapplingArena) -> void:
 	## corners to centre mat, recover between-round stamina and hear the bell.
 	arena.interval = false
 	reset_positions(arena, false)
+	_center_pair(arena)
 	ArenaHud.round_cut(arena, LocalText.message("ROUND %d") % (arena.bout.round_number if arena.bout != null else 1))
 	if arena.opponent != null:
 		arena.opponent.reset()
@@ -175,10 +176,32 @@ static func restart_in_center(arena: GrapplingArena, keep_position: bool) -> voi
 	## (the walk back to the centre is not played).
 	if not keep_position:
 		reset_positions(arena, false)
-	var center: Vector2 = IbjjfAreaExit.pair_center(arena._pair_landmarks())
-	arena.grapple_anchor.global_position -= Vector3(center.x, 0.0, center.y)
+	_center_pair(arena)
 	arena.area_restarts += 1
 	ArenaHud.round_cut(arena, IbjjfAreaExit.CAPTION)
+
+
+static func _center_pair(arena: GrapplingArena) -> void:
+	var center := IbjjfAreaExit.pair_center(arena._pair_landmarks())
+	arena.grapple_anchor.global_position -= Vector3(center.x, 0.0, center.y)
+
+
+static func start_adcc_overtime(arena: GrapplingArena) -> void:
+	# No corner break or stamina refill. Drop the last ground pose before the clock pauses.
+	arena.bout_stats.chase_ended("cancelled")
+	arena.skin_separation.restore()
+	RagdollBodies.restore_all(arena.ragdolls)
+	arena.limb_contact.restore()
+	arena._mat_display_lift = 0.0
+	arena._mat_lift_running = false
+	reset_positions(arena, false)
+	arena.state_seconds = 0.0
+	_center_pair(arena)
+	arena._clamp_fighters_above_tatame()
+	var referee := arena.get_node_or_null("Referee") as Referee
+	if referee != null:
+		referee.take_position()
+	ArenaHud.round_cut(arena, "OVERTIME")
 
 
 static func reset_bout(arena: GrapplingArena) -> void:
