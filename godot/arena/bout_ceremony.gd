@@ -29,6 +29,7 @@ var arm_raise: WinnerArmRaise
 ## aperto de mão opcional").
 var handshake: PostBoutHandshake
 const REACTIONS: Dictionary = {JOY_BUTTON_Y: "MX_CLAPPING", JOY_BUTTON_B: "MX_RALLYING"}
+var gesture := ""
 var reaction := ""
 ## The original's belt scene (BeltHandover), in place of the arm raise of a UFC BJJ title bout.
 var belt_handover: BeltHandover
@@ -67,6 +68,7 @@ func reset() -> void:
 	phase = Phase.IDLE
 	elapsed = 0.0
 	handshake = null
+	gesture = ""
 	reaction = ""
 	arm_raise = null
 	if belt_handover != null:
@@ -174,13 +176,15 @@ func closed() -> bool:
 
 
 func can_shake() -> bool:
-	return closed() and handshake == null and belt_handover == null
+	return gesture.is_empty() and closed() and handshake == null and belt_handover == null
 
 
 func shake_hands() -> void:
 	## The optional handshake, once the arm came down. Example: ceremony.shake_hands()
 	if can_shake():
 		handshake = PostBoutHandshake.begin(_winner(), _loser(), arena.finish_method == "draw")
+		if handshake != null:
+			gesture = "shake"
 
 
 func _winner() -> FighterRig:
@@ -242,7 +246,7 @@ func _advance_separate() -> void:
 
 func can_react() -> bool:
 	# The title scene still owns the champion and the belt behind its prompt.
-	return closed() and belt_handover == null
+	return gesture.is_empty() and closed() and belt_handover == null
 
 
 func react(button: int) -> void:
@@ -252,13 +256,14 @@ func react(button: int) -> void:
 	var clip: String = REACTIONS[button]
 	if not athlete.has_clip(clip):
 		return
+	gesture = "clap" if button == JOY_BUTTON_Y else "rally"
 	reaction = clip
 	athlete.restart_blended(clip, false, 0.22)
 
 
 func _advance_reaction(delta: float) -> void:
 	var athlete := arena.fighter_a
-	# After a handshake he is still facing the opponent. Turn to the crowd.
+	# Turn to the crowd.
 	var facing := winner_camera.global_position - athlete.global_position
 	athlete.global_rotation.y = rotate_toward(athlete.global_rotation.y, atan2(facing.x, facing.z), 4.0 * delta)
 	if athlete.current_clip() != reaction or athlete.current_position() >= _clip_length(athlete, reaction) - 0.08:

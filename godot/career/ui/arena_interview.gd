@@ -58,7 +58,8 @@ static func begin(parent: Node, career: CareerSession, athlete_rig: FighterRig, 
 
 func _ready() -> void:
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
-	rounds = CareerInterviewScript.rounds(session.last_summary, event.name if event != null else "", randi())
+	var relation := CareerRelations.standing(CareerRelations.of(session.state, session.last_summary.roster_id))
+	rounds = CareerInterviewScript.rounds(session.last_summary, event.name if event != null else "", randi(), relation)
 	_build_caption(str(rounds[0]["question"]))
 	_build_wheel()
 	_prompt = PadGlyphs.rich("", UiTokens.BODY, UiTokens.INK, UiTokens.body_font(700), HORIZONTAL_ALIGNMENT_CENTER)

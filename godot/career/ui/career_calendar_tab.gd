@@ -10,8 +10,7 @@ extends CareerTab
 ## - the inspector: the hero picture, the organization badge, DIVISION,
 ##   RULESET, ENTRY / PURSE and STATUS of the day under the cursor, and the
 ##   REGISTER / UNREGISTER call. ✕ on an event registers (CareerEntryModal
-##   confirms the fee) or unregisters; L2 / R2 change the month. ENTRY shows the
-##   batch of the day and when the price rises (CareerCalendar.entry_fee).
+##   confirms the wear) or unregisters; L2 / R2 change the month.
 ## Event and camp photographs follow the selected day (UFC BJJ events: the
 ## operator's Fuji-mat photo). Opening the tab lands on the current week
 ## (operator, 30/11/2026): the cursor on its Monday, a white frame around its
@@ -323,8 +322,6 @@ func _inspect_event(event: CareerCalendar.CareerEvent, width: float, hero: float
 		["RULESET", event.rules_text],
 		["ENTRY / PURSE", _money_line(event)],
 	]
-	if event.fee > 0 and reason.is_empty():
-		rows.append(["BATCH", batch_line(event)])
 	rows.append_array([
 		["WEAR", LocalText.message("-%d ENERGY · +%d FATIGUE / BOUT") % [CareerWeek.EVENT_ENERGY, CareerWeek.BOUT_FATIGUE]],
 		["STATUS", "OPEN" if reason.is_empty() else reason],
@@ -344,17 +341,7 @@ func _money_line(event: CareerCalendar.CareerEvent) -> String:
 	if event.invite_only:
 		return "INVITE ONLY · CONTRACT PURSE"
 	var points: String = LocalText.message("%d★ RANK PTS") % event.stars if event.stars > 0 else LocalText.message("PRIZE PURSE")
-	return LocalText.message("-%s ENTRY · %s") % [CareerStyle.money(hub.session.entry_cost(event)), points]
-
-
-func batch_line(event: CareerCalendar.CareerEvent) -> String:
-	## "EARLY BATCH · PRICE RISES IN 2 WEEKS": which batch today's price is.
-	var weeks: int = hub.session.weeks_until(event)
-	var left: int = CareerCalendar.weeks_to_next_batch(weeks)
-	var batch: String = LocalText.message(CareerCalendar.BATCHES[CareerCalendar.batch(weeks)])
-	if left <= 0:
-		return batch
-	return batch + " · " + (LocalText.message("PRICE RISES NEXT WEEK") if left == 1 else LocalText.message("PRICE RISES IN %d WEEKS") % left)
+	return LocalText.label("FREE") + " · " + points
 
 
 func _inspect_day(day: int, width: float, hero: float) -> void:

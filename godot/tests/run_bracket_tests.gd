@@ -140,8 +140,41 @@ func _test_player_walks_through_a_bye() -> void:
 	var last: CareerTournament = _cup(11, 0)
 	_expect(last.seed_of(0) == 11 and not last.has_bye() and last.round_title() == "ROUND OF 16", "the lowest seed fights from the round of 16")
 	var small: CareerTournament = _cup(3, 100000)
-	_expect(small.has_bye() and small.round_title() == "FINAL", "three athletes: the top seed waits for the final")
+	_expect(not small.has_bye() and small.round_title() == "FIRST BOUT" and not small.is_final(), "first bout starts the three-athlete bracket")
+	var first: CareerTournament.Entrant = small.next_opponent()
+	small.record_player(false, "points")
+	_expect(not small.finished() and small.next_opponent() != first, "one loss still leaves a second match")
+	small.record_player(false, "submission")
+	_expect(small.finished() and small.placement() == 3 and small.bouts_played == 2, "0-2 finishes third")
+	_expect(small.podium_entrants()[3] == [0] and small.bout_tally()[0] == Vector2i(0, 2), "bronze after losing the second bout")
+	var top: CareerTournament = _cup(3, 0)
+	top.record_player(true, "points")
+	_expect(top.is_final() and top.bouts_played == 1 and top.placement() == 0, "A goes straight to the final")
+	top.record_player(false, "points")
+	_expect(top.placement() == 2 and top.bout_tally()[0] == Vector2i(1, 1), "the final decides gold")
+	for beats_c: bool in [false, true]:
+		var b := _cup(3, 0)
+		var a: int = b.rounds[0][0]
+		var c: int = b.waiting
+		b.record_player(false, "points")
+		_expect(b.rounds[1] == PackedInt32Array([0, c]) and not b.is_final(), "B fights C after losing to A")
+		b.record_player(beats_c, "points")
+		_expect(b.rounds[2] == PackedInt32Array([a, 0 if beats_c else c]), "the second winner faces A")
+		if beats_c:
+			_expect(b.next_opponent() == b.entrants[a], "B rematches A")
+			b.record_player(true, "submission")
+		_expect(b.finished() and b.placement() == (1 if beats_c else 3), "the second loser gets bronze")
+		_expect(b.rounds.size() == 4 and b.bout_tally()[0] == Vector2i(2 if beats_c else 0, 1 if beats_c else 2), "exactly three bouts")
 	var played: CareerTournament = _cup(11, 100000)
+	var second_seed: int = maxi(small.entrants[1].points, small.entrants[2].points) - 1
+	var waiting := _cup(3, second_seed)
+	_expect(waiting.waiting == 0 and waiting.round_title() == "SECOND BOUT" and waiting.bouts_played == 0, "C starts against the first loser")
+	var finalist: int = waiting.winner_of(0, 0)
+	_expect(waiting.next_opponent() != waiting.entrants[finalist], "C cannot fight A before the final")
+	waiting.record_player(true, "points")
+	_expect(waiting.is_final() and waiting.next_opponent() == waiting.entrants[finalist], "C wins and faces A")
+	waiting.record_player(true, "submission")
+	_expect(waiting.placement() == 1 and waiting.bout_tally()[0] == Vector2i(2, 0), "C takes gold with two fights")
 	played.record_player(true, "points")
 	_expect(played.bouts_played == 1 and played.round_title() == "SEMIFINAL", "winning moves on and counts one bout")
 
@@ -277,9 +310,11 @@ func _test_absolute_rules() -> void:
 	var before: int = session.state.cash
 	_expect(adcc != null and not session.register(slam, true), "the IBJJF cannot add the Absolute at registration")
 	_expect(session.register(adcc, true) and session.state.absolute_entries.has(adcc.id), "an ADCC Open registration can include the Absolute")
-	_expect(before - session.state.cash == CareerSession.paid_fee(session.state, adcc) + CareerSession.absolute_fee(adcc), "and charges its own fee on top of the batch's price")
-	_expect(CareerSession.absolute_fee(adcc) == 80 and CareerSession.absolute_fee(CareerCalendar.events_in(2026, 8).filter(func(e: CareerCalendar.CareerEvent) -> bool: return e.ruleset == BoutRules.ADCC_WORLDS)[0]) == 0, "the Open's Absolute costs $80, the Worlds' is free")
+	_expect(before == session.state.cash and CareerSession.paid_fee(session.state, adcc) == 0, "free division and Absolute")
 	_expect(session.unregister(adcc) and session.state.cash == before and session.state.absolute_entries.is_empty(), "unregistering refunds it")
+	session.state.registrations[adcc.id] = 96
+	session.state.absolute_entries.append(adcc.id)
+	_expect(session.unregister(adcc) and session.state.cash == before + 96 + 80, "old ADCC entries retain both refunds")
 	# IBJJF: a podium enters at the warm-up area, free.
 	var open: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 1)[0]
 	session.event_id = open.id
@@ -304,7 +339,7 @@ func _test_absolute_rules() -> void:
 	loser.event_id = open.id
 	loser.cup = CareerTournament.create(open, 64, "Gym", "Alex", 80.0, 0)
 	loser.cup.record_player(false, "points")
-	_expect(not loser.absolute_signup_open(), "no podium, no Absolute at the IBJJF")
+	_expect(loser.absolute_signup_open() and loser.sign_absolute_at_arena() and not loser.sign_absolute_at_arena(), "one IBJJF entry without a medal")
 
 
 func _test_worlds_invite() -> void:

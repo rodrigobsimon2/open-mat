@@ -442,6 +442,12 @@ static func answer_interview(state: CareerState, summary: CareerResults.Summary,
 		if humble
 		else LocalText.message("Push Press BJJ: \"Run it back, %s!\" %s starts a rivalry.") % [summary.opponent, state.athlete_label()]
 	)
+	if not humble:
+		match CareerRelations.standing(CareerRelations.of(state, summary.roster_id)):
+			"FRIEND":
+				text = LocalText.message("Push Press BJJ: %s promises to tap friend %s in a rematch.") % [state.athlete_label(), summary.opponent]
+			"RIVAL":
+				text = LocalText.message("Push Press BJJ: %s wants a superfight with rival %s.") % [state.athlete_label(), summary.opponent]
 	CareerImage.speak(state, humble, "" if humble else summary.opponent)
 	CareerRelations.spoke(state, summary.opponent, humble)
 	state.followers = maxi(0, state.followers + gain)

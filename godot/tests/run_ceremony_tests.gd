@@ -310,7 +310,7 @@ func _test_submission_ceremony() -> void:
 	_expect(ceremony.closed() and ceremony.can_shake() and not referee.in_line and arena.fighter_a.current_clip() == PostBoutClips.HAPPY_IDLE_CLIP, "then the bout is closed, the referee steps back and nobody shakes hands unasked (%s)" % arena.fighter_a.current_clip())
 	_test_reactions(arena)
 	ceremony.shake_hands()
-	_expect(ceremony.handshake != null and ceremony.handshake.walking and not ceremony.closed() and arena.fighter_a.current_clip() == PostBoutHandshake.WALK_CLIP, "asked for, the two walk to each other (%s)" % arena.fighter_a.current_clip())
+	_expect(ceremony.gesture == "shake" and ceremony.handshake != null and ceremony.handshake.walking and not ceremony.closed() and arena.fighter_a.current_clip() == PostBoutHandshake.WALK_CLIP, "asked for, the two walk to each other (%s)" % arena.fighter_a.current_clip())
 	for _frame: int in range(10 * Engine.physics_ticks_per_second):
 		if not ceremony.handshake.walking:
 			break
@@ -677,6 +677,12 @@ func _test_reactions(arena: GrapplingArena) -> void:
 			ceremony._advance_close(1.0 / 60.0)
 			if ceremony.closed():
 				break
-		_expect(ceremony.can_shake() and arena.fighter_a.current_clip() == (PostBoutClips.IDLE_CLIP if arena.winner_red else PostBoutClips.HAPPY_IDLE_CLIP), "back to the correct result pose")
+		_expect(ceremony.closed() and arena.fighter_a.current_clip() == (PostBoutClips.IDLE_CLIP if arena.winner_red else PostBoutClips.HAPPY_IDLE_CLIP), "back to the correct result pose")
 		actions.prompt.show()
+		actions._layout_commands()
+		_expect(not actions.shake_caption.visible and not actions.clap_caption.visible and not actions.rally_caption.visible, "only continue remains")
+		ceremony.shake_hands()
+		ceremony.react(button)
+		_expect(ceremony.closed() and ceremony.handshake == null and not ceremony.can_react(), "a second gesture is blocked")
+		ceremony.gesture = ""  # independent fixture for the next choice
 	actions.free()

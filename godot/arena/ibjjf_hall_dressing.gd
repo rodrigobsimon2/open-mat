@@ -232,6 +232,6 @@ static func _build_mat_stacks(root: Node3D) -> void:
 static func _build_water_table(root: Node3D) -> void:
 	## Hydration table between the bullpen and the tents, with a cooler.
 	var floor_y: float = -IbjjfPavilion.MAT_THICKNESS_M
-	var at: Transform3D = Transform3D(Basis(), Vector3(6.0, floor_y, -19.6))
+	var at: Transform3D = Transform3D(Basis(), Vector3(1.0, floor_y, -23.5))
 	TripoVenueModel.place(root, "props/warmup-hydration", at, WarmupArea.TABLE_SIZE, PI * 0.5)
-	VenueProps.put(root, "drinks-cooler", Vector3(7.1, floor_y, -19.7), 0.2)
+	VenueProps.put(root, "drinks-cooler", Vector3(2.1, floor_y, -23.6), 0.2)

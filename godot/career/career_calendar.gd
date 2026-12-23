@@ -35,33 +35,9 @@ const EVENT_ART_DIR: String = "res://assets/career/events/"
 const GRAND_SLAM_ART: Dictionary = {2: "ibjjf_euros", 5: "ibjjf_brasileiros", 9: "ibjjf_pans", 12: "ibjjf_worlds"}
 
 
-## Entry batches (operator 16/12/2026: "se inscrever em cima da hora custa mais caro, se
-## inscrever antes custa mais barato, todas essas federações têm sistemas de lotes"):
-## EARLY_WEEKS or more ahead pays EARLY_FACTOR of the fee, the event's week and the one
-## before pay LATE_FACTOR. Sizes are calibration.
-const EARLY_WEEKS: int = 4
-const EARLY_FACTOR: float = 0.8
-const LATE_WEEKS: int = 1
-const LATE_FACTOR: float = 1.25
-const BATCHES: PackedStringArray = ["EARLY BATCH", "REGULAR BATCH", "LATE BATCH"]
-
-
-static func batch(weeks_ahead: int) -> int:
-	## 0 early, 1 regular, 2 late. Example: batch(5) -> 0
-	if weeks_ahead >= EARLY_WEEKS:
-		return 0
-	return 2 if weeks_ahead <= LATE_WEEKS else 1
-
-
-static func entry_fee(event: CareerEvent, weeks_ahead: int) -> int:
-	## What registering costs that many weeks before the event.
-	## Example: a $150 Open five weeks ahead -> 120; in its own week -> 188
-	return roundi(event.fee * [EARLY_FACTOR, 1.0, LATE_FACTOR][batch(weeks_ahead)])
-
-
-static func weeks_to_next_batch(weeks_ahead: int) -> int:
-	## Weeks left at this price (0 = the last batch). Example: weeks_to_next_batch(6) -> 3
-	return [weeks_ahead - EARLY_WEEKS + 1, weeks_ahead - LATE_WEEKS, 0][batch(weeks_ahead)]
+static func entry_fee(_event: CareerEvent, _weeks_ahead: int) -> int:
+	## Keep the historical fee on events for refunds from older saves only.
+	return 0
 
 
 class CareerEvent:
@@ -74,7 +50,7 @@ class CareerEvent:
 	var week: int = 1
 	var ruleset: String = "ibjjf_open"
 	var stream: String = "youtube"
-	## The regular batch's price (CareerCalendar.entry_fee).
+	## Legacy price for refunds on registrations saved without an amount.
 	var fee: int = 150
 	## IBJJF ranking weight: Open 1, Grand Slam 4, Worlds 7 (0 = no ranking).
 	var stars: int = 0
@@ -102,7 +78,7 @@ class CareerEvent:
 
 	func absolute_kind() -> String:
 		## How the Absolute of this event's day is entered (operator 13/12/2026): "arena" =
-		## only a podium of the division, free, with the IBJJF staff at the warm-up; "signup" =
+		## after the division, free, with the IBJJF staff at the warm-up; "signup" =
 		## with the event's registration (ADCC Open, ADCC Worlds even after losing the
 		## division); "" = none (ADCC Trials, UFC BJJ).
 		if org == "IBJJF" and stars > 0 and not absolute:

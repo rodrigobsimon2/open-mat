@@ -198,8 +198,6 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 			return "CAMP ALREADY RUN"
 		# No energy lock (operator 17/12/2026: "não quero essa trava"): the week's energy
 		# just bottoms out at 0 (CareerWeek.run_week).
-	if state.cash < entry_cost(event):
-		return "NOT ENOUGH MAT COINS"
 	return ""
 
 
@@ -234,11 +232,7 @@ func register(event: CareerCalendar.CareerEvent, with_absolute: bool = false) ->
 		return false
 	if with_absolute and event.absolute_kind() != "signup":
 		return false
-	var cost: int = entry_cost(event, with_absolute)
-	if state.cash < cost:
-		return false
-	state.cash -= cost
-	state.registrations[event.id] = cost - (absolute_fee(event) if with_absolute else 0)
+	state.registrations[event.id] = 0
 	if with_absolute:
 		state.absolute_entries.append(event.id)
 	save()
@@ -254,7 +248,8 @@ func unregister(event: CareerCalendar.CareerEvent) -> bool:
 		return false
 	state.cash += paid_fee(state, event)
 	if event.id in state.absolute_entries:
-		state.cash += absolute_fee(event)
+		if event.ruleset == BoutRules.ADCC_OPEN and paid_fee(state, event) > 0:
+			state.cash += LEGACY_ABSOLUTE_FEE
 		state.absolute_entries.remove_at(state.absolute_entries.find(event.id))
 	state.registrations.erase(event.id)
 	save()
@@ -277,13 +272,12 @@ func begin_fight_day() -> CareerTournament:
 	return cup
 
 
-## Entry to the Absolute of an ADCC Open, paid with the registration; the Worlds' is free
-## (operator 13/12/2026).
-const ABSOLUTE_SIGNUP_FEE: int = 80
+## Previously paid separately in ADCC Open saves.
+const LEGACY_ABSOLUTE_FEE: int = 80
 
 
-static func absolute_fee(event: CareerCalendar.CareerEvent) -> int:
-	return 0 if event.ruleset == BoutRules.ADCC_WORLDS else ABSOLUTE_SIGNUP_FEE
+static func absolute_fee(_event: CareerCalendar.CareerEvent) -> int:
+	return 0
 
 
 func division_event_id() -> String:
@@ -296,14 +290,12 @@ func in_absolute() -> bool:
 
 
 ## Medals of a division's podium: the IBJJF gives two bronzes.
-const PODIUM_MEDALS: PackedInt32Array = [1, 2, 3, 3]
+const PODIUM_MEDALS: PackedInt32Array = [1, 2, 3, 3, 0, 0, 0, 0]
 
 
 func division_medal_of(entrant: int) -> int:
 	## The medal an athlete of the Absolute won in his own division earlier in the day (0 =
-	## none). At the IBJJF only a podium enters the Absolute, so everyone there has one
-	## (operator 15/12/2026: "todos que participam do absoluto já tem uma medalha"); a rival's
-	## is drawn from the event, the same each time it is asked.
+	## none). Rival medals are seeded, including unplaced entrants.
 	if not in_absolute():
 		return 0
 	if entrant == 0:
@@ -321,12 +313,11 @@ func absolute_pending() -> bool:
 
 
 func absolute_signup_open() -> bool:
-	## IBJJF (operator 13/12/2026): only a podium of the division may enter the Absolute,
-	## free, with the staff at the warm-up area.
+	## Registration opens in the warm-up area after the division, regardless of medal.
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(division_event_id())
 	if event == null or cup == null or in_absolute() or not cup.finished():
 		return false
-	return event.absolute_kind() == "arena" and cup.placement() > 0 and not event.id in state.absolute_entries
+	return event.absolute_kind() == "arena" and cup.last_method != "forfeit" and not event.id in state.absolute_entries
 
 
 func sign_absolute_at_arena() -> bool:
@@ -364,7 +355,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 	left_arena = false
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
-	var final: bool = event.bracket_size > 2 and cup.current_round().size() == 2
+	var final: bool = cup.is_final()
 	var adcc_final: bool = final and BoutRules.named(event.ruleset).is_adcc()
 	arena.ruleset = event.ruleset + (BoutRules.ADCC_FINAL_SUFFIX if adcc_final else "")
 	if final and event.ruleset == BoutRules.UFC_OPENS:
@@ -404,13 +395,13 @@ func setup_arena(arena: GrapplingArena) -> void:
 
 
 func record_bout(
-	won: bool, method: String, fight_bonus: int, stats: BoutStats = null
+	won: bool, method: String, fight_bonus: int, stats: BoutStats = null, gesture: String = ""
 ) -> CareerResults.Summary:
 	## `stats`: the bout's BoutStats (official bout: trait progress).
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
 	var rival: CareerTournament.Entrant = cup.next_opponent()
 	last_summary = CareerResults.apply_bout(
-		state, event, cup, won, method, fight_bonus, rival.name if rival != null else "", profile, stats
+		state, event, cup, won, method, fight_bonus, rival.name if rival != null else "", profile, stats, gesture
 	)
 	if last_summary.event_over and event.invite_only:
 		CareerUfcBjj.settle(state, profile.weight_lbs * CafProfile.LBS_TO_KG, won, rival.roster_id if rival != null else "", cup.title_bout)

@@ -101,7 +101,7 @@ static func opening(summary: CareerResults.Summary, event_name: String, pick: in
 	return LocalText.message(str(pool[posmod(pick, pool.size())])) % event_name
 
 
-static func rounds(summary: CareerResults.Summary, event_name: String, pick: int = 0) -> Array[Dictionary]:
+static func rounds(summary: CareerResults.Summary, event_name: String, pick: int = 0, relation: String = "") -> Array[Dictionary]:
 	## The interview: ROUNDS of {"question", "humble", "callout"}, translated.
 	var questions: PackedStringArray = [
 		opening(summary, event_name, pick),
@@ -117,6 +117,13 @@ static func rounds(summary: CareerResults.Summary, event_name: String, pick: int
 			"humble": LocalText.message(str(humble[posmod(pick + slot, humble.size())])),
 			"callout": LocalText.message(str(callout[posmod(pick + 2 * slot, callout.size())])),
 		})
+	if relation in ["FRIEND", "RIVAL"]:
+		var friend := relation == "FRIEND"
+		talk[-1] = {
+			"question": LocalText.message("You and %s are friends. Would you take a rematch?" if friend else "Is the rivalry with %s settled?") % summary.opponent,
+			"humble": LocalText.message("Any time. We make each other better." if friend else "We left it on the mat. I respect him."),
+			"callout": LocalText.message("He knows my game. Next time I will tap him anyway." if friend else "Settled? Give us a superfight and I will settle it."),
+		}
 	return talk
 
 

@@ -178,6 +178,10 @@ func _test_prompts() -> void:
 	for word: String in ["Shift", "Space", "Enter", "WASD", "Key"]:
 		_expect(word not in side + tie + standing, "no keyboard word '%s' in the list" % word)
 	for lesson: Dictionary in PracticeLessons.TABLE:
+		for key: String in ["intro", "outro"]:
+			var prose: String = str(lesson.get(key, ""))
+			for token: String in ["R2", "R3", "L1", "L2"]:
+				_expect(token not in prose and token not in LocalText.message(prose), "controller-independent lesson text")
 		for step: Dictionary in lesson["steps"]:
 			_expect(not PracticeLessons.keys_for(lesson, step).is_empty(), "%s teaches a playable input" % lesson["title"])
 	_expect(not ResourceLoader.exists("res://arena/move_prompt_hud.gd"), "no always-on prompt lines")

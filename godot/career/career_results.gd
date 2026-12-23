@@ -33,6 +33,25 @@ static func worlds_invite(state: CareerState, event: CareerCalendar.CareerEvent,
 
 
 class Summary:
+	var grade: String = ""
+	var gesture := ""
+	var gesture_fans := 0
+	var gesture_relation := 0
+	var roster_id := ""
+
+	func gesture_line() -> String:
+		if gesture.is_empty():
+			return ""
+		var line := LocalText.message("%s fans") % CareerStyle.signed(gesture_fans)
+		if not roster_id.is_empty():
+			line += " · " + LocalText.message("%s rapport") % CareerStyle.signed(gesture_relation)
+		return line
+
+	func grade_line() -> String:
+		if grade.is_empty():
+			return ""
+		return LocalText.message("GRADE %s · +%s") % [grade, CareerStyle.money(earnings["PERFORMANCE"])]
+
 	var won: bool = false
 	var method: String = ""
 	var opponent: String = ""
@@ -59,6 +78,34 @@ class Summary:
 		return total
 
 
+## Paid once with the bout. Cap each category so a repeated block or a
+## release/re-entry loop cannot buy the highest grade.
+const GRADE_BONUS: Dictionary = {"D": 100, "C": 250, "B": 450, "A": 700, "A+": 1000}
+
+
+static func performance(won: bool, method: String, stats: BoutStats) -> String:
+	if stats == null or method == "forfeit" or (method == "dq" and not won):
+		return ""
+	var score: int = 3 if won else 0
+	if won and method == "submission":
+		score += 4
+	score += mini(4, 2 * stats.count(0, "positions_scored"))
+	score += mini(2, stats.count(0, "blocks") + stats.count(0, "sub_escaped"))
+	score += mini(2, stats.count(0, "escape") + stats.count(0, "guard_retained"))
+	for chase: Dictionary in stats.chases[0]:
+		if float(chase["peak"]) >= IbjjfScoring.ADVANTAGE_PROGRESS:
+			score += 2
+			break
+	score -= mini(3, stats.count(1, "positions_scored"))
+	if score >= 9:
+		return "A+"
+	if score >= 6:
+		return "A"
+	if score >= 4:
+		return "B"
+	return "C" if score >= 2 else "D"
+
+
 static func apply_bout(
 	state: CareerState,
 	event: CareerCalendar.CareerEvent,
@@ -68,12 +115,16 @@ static func apply_bout(
 	fight_bonus: int,
 	opponent: String,
 	profile: CafProfile = null,
-	stats: BoutStats = null
+	stats: BoutStats = null,
+	gesture: String = ""
 ) -> Summary:
 	var summary: Summary = Summary.new()
 	summary.won = won
 	summary.method = method
 	summary.opponent = opponent
+	summary.grade = performance(won, method, stats)
+	if not summary.grade.is_empty():
+		summary.earnings["PERFORMANCE"] = GRADE_BONUS[summary.grade]
 	if fight_bonus > 0:  # what the bout used to pay in skill points (CafProfile.award_bout)
 		summary.earnings["FIGHT BONUS"] = fight_bonus
 	var same_day: bool = cup.bouts_played > 0 or cup.bronze_rival >= 0
@@ -93,7 +144,11 @@ static func apply_bout(
 	if won and beaten != null and event.org in CareerCatalog.FLO_ORGS:
 		state.flo_points += FloRanking.win_points(beaten.overall)
 	summary.followers += CareerRelations.after_bout(state, beaten, won, method)
-	CareerMedia.add_invite(state, CareerRelations.taunt(state, beaten, won))
+	if beaten != null:
+		summary.roster_id = beaten.roster_id
+		if method != "forfeit":
+			CareerRelations.apply_gesture(state, summary, gesture)
+			CareerMedia.add_invite(state, CareerRelations.taunt(state, beaten, won))
 	cup.record_player(won, method)
 	# Every bout adds persistent fatigue (CareerWeek.BOUT_FATIGUE),
 	# less with TOURNAMENT GRINDER.
@@ -109,7 +164,11 @@ static func apply_bout(
 	CareerMedia.contract_bout(state, event, summary)
 	var logged: Dictionary = {"date": state.date_text(), "event": event.name, "org": event.org, "opponent": opponent,
 		"won": won, "method": method, "placement": summary.placement, "cash": summary.net()}
+	if not summary.gesture.is_empty():
+		logged.merge({"gesture": summary.gesture, "gesture_fans": summary.gesture_fans,
+			"gesture_relation": summary.gesture_relation, "roster_id": summary.roster_id})
 	if stats != null:  # what each one got done, for the record's averages (CareerRecordStats)
+		logged["grade"] = summary.grade
 		logged["actions"] = stats.tally(0)
 		logged["conceded"] = stats.tally(1)
 	state.bout_results.push_front(logged)

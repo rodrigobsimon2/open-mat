@@ -3,7 +3,7 @@ extends RefCounted
 ## IBJJF convention hall blockout (operator spec "planta_e_blockout_3d_arena_ibjjf"
 ## with the 2D plan and the 3D cutaway, 29/11/2026), built at run time from
 ## primitives so the repository carries no generated scene:
-## - hall 60 x 32 m (x long, z across), 9.5 m to the trusses, polished concrete
+## - hall 60 x 40 m (x long, z across), 9.5 m to the trusses, polished concrete
 ##   (#B8BDC4) and two-tone walls (darker band up to 3.2 m), pillars every 8 m;
 ## - 10 mats in two rows of five (MAT 01-05 at the back, MAT 06-10 at the front),
 ##   each a 10 m module: 7 x 7 royal-blue (#1E50A2) combat area inside a 1 m
@@ -29,7 +29,7 @@ const MAT_COLUMNS: PackedFloat32Array = [-20.0, -10.0, 0.0, 10.0, 20.0]
 const MAT_ROWS: PackedFloat32Array = [-10.0, 0.0]
 const BLOCK_MIN: Vector2 = Vector2(-25.0, -15.0)
 const BLOCK_MAX: Vector2 = Vector2(25.0, 5.0)
-const HALL_MIN: Vector2 = Vector2(-29.5, -21.0)
+const HALL_MIN: Vector2 = Vector2(-29.5, -29.0)
 const HALL_MAX: Vector2 = Vector2(30.5, 11.0)
 const HALL_HEIGHT_M: float = 9.5
 const WALL_BAND_M: float = 3.2

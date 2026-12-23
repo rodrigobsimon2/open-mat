@@ -51,6 +51,8 @@ var content: Control
 var loading: Control = null
 ## Shows the post-fight summary first (returning from the arena).
 var show_summary_on_ready: bool = false
+signal store_closed
+var venue_store := false
 var _loading_time: float = -1.0
 
 
@@ -108,7 +110,8 @@ func _ready() -> void:
 	header = CareerHeader.new()
 	header.session = session
 	add_child(header)
-	for script: GDScript in [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab, CareerStoreTab]:
+	var sections: Array = [CareerStoreTab] if venue_store else [CareerCentralTab, CareerTrainingTab, CareerCalendarTab, CareerOfficeTab, CareerRankingTab, CareerStoreTab]
+	for script: GDScript in sections:
 		var tab: CareerTab = script.new() as CareerTab
 		content.add_child(tab)
 		tab.setup(self)
@@ -117,6 +120,9 @@ func _ready() -> void:
 	content.add_child(fight_day)
 	fight_day.setup(self)
 	_build_footer()
+	if venue_store:
+		switch_tab(0)
+		return
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.ensure(get_tree())
 	soundtrack.set_muffled(false)  # back from a training room
 	soundtrack.dock_card(NOW_PLAYING_ORIGIN, NOW_PLAYING_WIDTH)  # header row, not over the prompts
@@ -128,7 +134,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if is_inside_tree():
+	if is_inside_tree() and not venue_store:
 		SoundtrackPlayer.ensure(get_tree()).undock_card()
 
 
@@ -155,6 +161,8 @@ func _build_footer() -> void:
 	footer_label.position = Vector2(CareerFifa.LEFT, CareerFifa.FOOTER_Y)
 	footer_label.size = Vector2(CareerFifa.SAFE_WIDTH * 0.65, 32.0)
 	add_child(footer_label)
+	if venue_store:
+		return
 	var right: RichTextLabel = CareerFifa.pad_prompt(PackedStringArray(), FOOTER_PX)
 	right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.text = CareerFifa.format_pad_prompts(PackedStringArray(["L1 R1 TABS", "OPTIONS SAVE & EXIT"]), FOOTER_PX)
@@ -191,10 +199,18 @@ func switch_tab(index: int) -> void:
 
 func refresh_all() -> void:
 	CareerMedia.prune_invites(session.state)
-	header.refresh(session.state, active_tab if not fight_day.visible else -1)
+	if venue_store:
+		var store := CareerHeader.TABS.find("STORE")
+		header.refresh(session.state, store)
+		header.office_badge.hide()
+		for i in header.tab_plates.size():
+			header.tab_plates[i].visible = i == store
+		header.tab_plates[store].position.x = CareerFifa.LEFT
+	else:
+		header.refresh(session.state, active_tab if not fight_day.visible else -1)
 	header.clear_preview()
 	current_view().refresh()
-	footer_label.text = current_view().prompts()
+	footer_label.text = CareerFifa.format_pad_prompts(["✕ BUY / WEAR", "L2 R2 PAGE", "○ BACK"], FOOTER_PX) if venue_store else current_view().prompts()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -208,6 +224,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if month != 0:
 			current_view().month_step(month)
 		get_viewport().set_input_as_handled()
+		return
+	if venue_store:
+		get_viewport().set_input_as_handled()
+		if event.is_action_pressed(&"ui_cancel"):
+			store_closed.emit()
 		return
 	if event.is_action_pressed(PauseMenu.ACTION):
 		save_and_quit()

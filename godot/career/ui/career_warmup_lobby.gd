@@ -95,6 +95,7 @@ var _places: Dictionary = {}
 var _notice_label: Label
 ## What there is to do and where (ArenaQuests): R1 NEXT BOUT is its first line.
 var board: ArenaQuests
+var _store_layer: CanvasLayer
 var _stroll: VenueStroll
 ## The bracket over the arena (L1), while it is open.
 var _bracket: CanvasLayer
@@ -225,6 +226,10 @@ func _build_hud() -> void:
 	add_child(layer)
 	_notice_label = BroadcastStyle.label("", 24, Color.WHITE, true)
 	_notice_label.position = Vector2(80.0, 930.0)
+	if summary_pending and session.last_summary != null:
+		_notice_label.text = session.last_summary.grade_line()
+		if not session.last_summary.gesture.is_empty():
+			_notice_label.text += "    " + session.last_summary.gesture_line()
 	layer.add_child(_notice_label)
 
 
@@ -251,7 +256,32 @@ func _begin_walk(from_bout: bool) -> void:
 		_stroll.camera.global_transform = _view_from
 
 
+func open_store() -> void:
+	if _store_layer != null or not way.shop_mark.is_finite():
+		return
+	_stroll.hold = true
+	_stroll.set_process_unhandled_input(false)
+	_store_layer = CanvasLayer.new()
+	_store_layer.layer = 15
+	add_child(_store_layer)
+	var store := CareerHub.create(session)
+	store.venue_store = true
+	store.store_closed.connect(_close_store)
+	_store_layer.add_child(store)
+	_show_board()
+
+
+func _close_store() -> void:
+	_store_layer.queue_free()
+	_store_layer = null
+	_stroll.set_process_unhandled_input(true)
+	_walk_on()
+	_show_board()
+
+
 func _build_spots() -> void:
+	if way.shop_mark.is_finite():
+		_add_spot(way.shop_mark, VenueStroll.REACH_M, "✕  STORE", open_store)
 	for door: Vector2 in way.exit_marks:
 		_add_spot(door, DOOR_REACH_M, LEAVE_PROMPT, leave)
 	for staff: Vector2 in WarmupArea.registrar_marks(way):
@@ -300,6 +330,8 @@ func _build_board() -> void:
 	# 18/12/2026: "englobe elas em 'warmup area', mas quando não tem mais o que fazer ela
 	# pode sair da lista"); the □ and △ prompts stay where they are done.
 	board.add(LocalText.label("WARM-UP AREA"), func() -> Vector2: return WarmupArea.mats_rect(way).get_center(), func() -> bool: return can_continue() or session.absolute_signup_open())
+	if way.shop_mark.is_finite():
+		board.add(LocalText.label("STORE"), func() -> Vector2: return way.shop_mark)
 	board.add(LocalText.label("LEAVE THE EVENT"), func() -> Vector2: return _nearest(way.exit_marks))
 
 
@@ -315,7 +347,7 @@ func _nearest(places: Array[Vector2]) -> Vector2:
 
 func _show_board() -> void:
 	## Hidden behind the bracket and during the interview.
-	board.visible = not bracket_open() and interview == null
+	board.visible = _store_layer == null and not bracket_open() and interview == null
 
 
 func _look_around() -> void:
@@ -437,7 +469,7 @@ func _stood_up() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if interview != null:
+	if interview != null or _store_layer != null:
 		return
 	match activity:
 		"stretch":
@@ -475,7 +507,7 @@ func can_continue() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event is InputEventJoypadButton or not event.pressed or interview != null:
+	if not event is InputEventJoypadButton or not event.pressed or interview != null or _store_layer != null:
 		return
 	get_viewport().set_input_as_handled()
 	if bracket_open():

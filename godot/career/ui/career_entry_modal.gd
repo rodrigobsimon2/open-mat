@@ -1,10 +1,6 @@
 class_name CareerEntryModal
 extends CareerModal
-## Confirms an event's entry: what it costs, in money and in the athlete's week, and
-## the Absolute where it is entered with the registration (ADCC Open and Worlds,
-## operator 13/12/2026). There is no trip to choose (operator 15/12/2026: "deixe
-## somente o custo do evento"). The price is the batch of the day, and the modal says
-## when it rises (operator 16/12/2026).
+## Confirms free registration, wear and the optional ADCC Open / Worlds Absolute.
 ## Example: hub.open_modal(CareerEntryModal.create(hub, event))
 
 const WIDTH: float = 720.0
@@ -29,8 +25,6 @@ static func create(owner_hub: CareerHub, target: CareerCalendar.CareerEvent) -> 
 
 func build() -> void:
 	body.add_child(CareerFifa.wrap(LocalText.proper(event.name), 30, CareerStyle.TEXT, ROW_WIDTH))
-	if event.fee > 0:
-		body.add_child(CareerFifa.text(batch_line(), 18, CareerStyle.TEXT, true))
 	body.add_child(CareerFifa.text(wear_line(), 18, CareerStyle.MUTED, true))
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:
@@ -60,17 +54,14 @@ func focus_default() -> void:
 
 
 func _refresh() -> void:
-	var cost: int = hub.session.entry_cost(event, with_absolute)
-	confirm_button.disabled = hub.session.state.cash < cost
-	confirm_button.text = LocalText.label("NOT ENOUGH MAT COINS (%s)" if confirm_button.disabled else "CONFIRM ENTRY: %s") % CareerStyle.money(cost)
+	confirm_button.text = LocalText.label("CONFIRM ENTRY: %s") % LocalText.label("FREE")
 	if shirt_button != null:
 		shirt_button.text = LocalText.label("RASH GUARD: %s") % LocalText.label("NO, SHIRTLESS" if hub.session.state.adcc_shirtless else "YES")
 	if leggings_button != null:
 		leggings_button.text = LocalText.label("LEGGINGS: %s") % LocalText.label({"": "NO", "black": "BLACK", "white": "WHITE"}[hub.session.state.ibjjf_leggings])
 	if absolute_button == null:
 		return
-	var fee: int = CareerSession.absolute_fee(event)
-	var price: String = LocalText.label("FREE") if fee == 0 else "+" + CareerStyle.money(fee)  # free at the Worlds
+	var price: String = LocalText.label("FREE")
 	absolute_button.text = LocalText.label("ABSOLUTE TOO (%s): %s") % [price, LocalText.label("YES" if with_absolute else "NO")]
 
 
@@ -88,16 +79,6 @@ func _toggle_leggings() -> void:
 func _toggle_absolute() -> void:
 	with_absolute = not with_absolute
 	_refresh()
-
-
-func batch_line() -> String:
-	## "EARLY BATCH: $120 (REGULAR $150) · PRICE RISES IN 2 WEEKS"
-	var weeks: int = hub.session.weeks_until(event)
-	var left: int = CareerCalendar.weeks_to_next_batch(weeks)
-	var line: String = LocalText.message("%s: %s (REGULAR %s)") % [LocalText.message(CareerCalendar.BATCHES[CareerCalendar.batch(weeks)]), CareerStyle.money(CareerCalendar.entry_fee(event, weeks)), CareerStyle.money(event.fee)]
-	if left <= 0:
-		return line
-	return line + " · " + (LocalText.message("PRICE RISES NEXT WEEK") if left == 1 else LocalText.message("PRICE RISES IN %d WEEKS") % left)
 
 
 static func wear_line() -> String:

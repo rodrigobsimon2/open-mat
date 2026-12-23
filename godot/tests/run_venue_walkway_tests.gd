@@ -300,6 +300,10 @@ func _test_venue(id: String) -> void:
 	_expect(way.obstacles != null and not way.floors.is_empty(), "%s has an open floor and its baked obstacles (tools/build_walkway_obstacles.gd)" % id)
 	_expect(way.contains(way.warmup_start), "%s walk-in starts inside the warm-up area" % id)
 	var reach: Dictionary = _reachable(way, way.warmup_start)
+	if id == "ibjjf_open":
+		_expect(way.shop_mark.is_finite() and reach.has(_cell(way.shop_mark)), "the all-brand shop is reachable from warm-up")
+	else:
+		_expect(not way.shop_mark.is_finite(), "no IBJJF shop in other venues")
 	_expect(reach.has(_cell(Vector2.ZERO)), "%s warm-up reaches the mat in play" % id)
 	_check_mats(id, venue, rules, way)
 	var open: int = 0

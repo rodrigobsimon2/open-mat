@@ -109,7 +109,8 @@ func finish() -> CareerHub:
 	_done = true
 	var outcome: Dictionary = result()
 	var summary: CareerResults.Summary = session.record_bout(
-		bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded), arena.bout_stats
+		bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded), arena.bout_stats,
+		arena.ceremony.gesture if arena.ceremony != null else ""
 	)
 	var podium: String = AwardsPodium.skin(arena.event_rules())
 	if summary.event_over and summary.placement > 0 and not podium.is_empty():

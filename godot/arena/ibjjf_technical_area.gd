@@ -59,6 +59,23 @@ static func build(root: Node3D) -> void:
 	_build_boards(holder, floor_y)
 	_build_seats(holder, floor_y)
 	_build_people(holder, floor_y)
+	_build_rear(root, floor_y)
+
+
+static func _build_rear(root: Node3D, floor_y: float) -> void:
+	# Mirror only the section between the vendor gate and the side aisle.
+	var rear := Node3D.new()
+	rear.name = "AreaTecnicaFundo"
+	rear.position = Vector3(16.0, 0, -10.5)
+	rear.rotation.y = PI
+	root.add_child(rear)
+	_build_carpet(rear, floor_y, -8.0, 8.0)
+	_build_barrier(rear, floor_y, -8.0, 8.0)
+	_build_boards(rear, floor_y, [-4.0, 4.0])
+	var staff := VenueStaff.create(rear)
+	for index in 4:
+		var press := index % 2 == 1
+		staff.post(["coach_9", "press_2", "coach_7", "press_1"][index], Vector3(-6.0 + index * 4.0, floor_y, 6.65), Vector2(0, -1), "dslr" if press else "")
 
 
 static func seat_spots() -> Array[Vector3]:
@@ -74,9 +91,9 @@ static func area() -> Rect2:
 	return Rect2(Vector2(X_MIN, Z_NEAR), Vector2(X_MAX - X_MIN, Z_FAR - Z_NEAR))
 
 
-static func _build_carpet(holder: Node3D, floor_y: float) -> void:
-	var size: Vector2 = area().size
-	var centre: Vector2 = area().get_center()
+static func _build_carpet(holder: Node3D, floor_y: float, left: float = X_MIN, right: float = X_MAX) -> void:
+	var size := Vector2(right - left, Z_FAR - Z_NEAR)
+	var centre := Vector2((left + right) * 0.5, (Z_NEAR + Z_FAR) * 0.5)
 	var carpet: StandardMaterial3D = IbjjfPavilion.material(CARPET_COLOR, 0.95)
 	IbjjfPavilion.box(holder, "Carpete", Vector3(centre.x, floor_y + 0.006, centre.y), Vector3(size.x, 0.012, size.y), carpet)
 	var tape: StandardMaterial3D = IbjjfPavilion.material(TAPE_COLOR, 0.7)
@@ -84,23 +101,23 @@ static func _build_carpet(holder: Node3D, floor_y: float) -> void:
 		IbjjfPavilion.box(holder, "Fita", Vector3(centre.x, floor_y + 0.014, z), Vector3(size.x, 0.004, 0.08), tape)
 
 
-static func _build_barrier(holder: Node3D, floor_y: float) -> void:
+static func _build_barrier(holder: Node3D, floor_y: float, left: float = X_MIN, right: float = X_MAX) -> void:
 	## Steel barrier on the public side, closed by one piece across each end.
 	var spots: Array[Transform3D] = []
-	var x: float = X_MIN + BARRIER_SIZE.x * 0.5
-	while x < X_MAX:
+	var x: float = left + BARRIER_SIZE.x * 0.5
+	while x < right:
 		spots.append(Transform3D(Basis(), Vector3(x, floor_y, BARRIER_Z)))
 		x += BARRIER_SIZE.x
 	var middle: float = (Z_NEAR + BARRIER_Z) * 0.5 + 0.05
-	for end: float in [X_MIN, X_MAX]:
+	for end: float in [left, right]:
 		spots.append(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(end, floor_y, middle)))
 	TripoVenueModel.batch(holder, "props/crowd-barrier", "GradesTecnica", spots, BARRIER_SIZE, PI * 0.5)
 
 
-static func _build_boards(holder: Node3D, floor_y: float) -> void:
+static func _build_boards(holder: Node3D, floor_y: float, positions: Array = [-7.0, 6.0]) -> void:
 	## Two black boards over the barrier, readable from the stands and from the mats.
 	var black: StandardMaterial3D = IbjjfPavilion.material(Color("#0d0e11"), 0.6)
-	for x: float in [-7.0, 6.0]:
+	for x: float in positions:
 		var board: Node3D = Node3D.new()
 		board.name = "Placa"
 		board.position = Vector3(x, floor_y + BARRIER_SIZE.y + 0.42, BARRIER_Z)

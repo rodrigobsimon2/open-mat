@@ -171,8 +171,8 @@ func show_type(index: int) -> void:
 		rows.append(row)
 		_list.add_child(row)
 	for position: int in rows.size():
-		rows[position].focus_neighbor_top = rows[posmod(position - 1, rows.size())].get_path()
-		rows[position].focus_neighbor_bottom = rows[posmod(position + 1, rows.size())].get_path()
+		rows[position].focus_neighbor_top = rows[position].get_path_to(rows[posmod(position - 1, rows.size())])
+		rows[position].focus_neighbor_bottom = rows[position].get_path_to(rows[posmod(position + 1, rows.size())])
 	show_detail(ids[0])
 
 

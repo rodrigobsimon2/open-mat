@@ -1207,8 +1207,8 @@ msgstr "Kimura da meia-guarda"
 msgid "Knee Slice -> Enter Half Guard"
 msgstr "Corte com o joelho → entre na meia-guarda"
 
-msgid "Press R3 to attack. Hold L1 for the armbar from mount."
-msgstr "Aperte R3 para atacar. Na montada, segure L1 para a chave de braço."
+msgid "Choose either submission from mount."
+msgstr "Escolha uma das duas finalizações da montada."
 
 msgid "L1 R1 TABS      OPTIONS SAVE & EXIT"
 msgstr "L1 R1 ABAS      OPTIONS SALVAR E SAIR"
@@ -2944,11 +2944,11 @@ msgstr "Aperte quando o Red se mexer: você trava e fica onde está."
 msgid "Reverse a move"
 msgstr "Reverter um movimento"
 
-msgid "Push the stick as you squeeze, early: you turn the move around and end on top."
-msgstr "Empurre o analógico junto com o gatilho, cedo: você vira o movimento e termina por cima."
+msgid "Use both inputs together at the start to reverse and land on top."
+msgstr "Use os dois comandos juntos no início para reverter e cair por cima."
 
-msgid "Late, R2 + RS only blocks. It costs twice the stamina."
-msgstr "Tarde, R2 + RS só bloqueia. Custa o dobro de fôlego."
+msgid "A late input only blocks. Reversing costs twice as much stamina."
+msgstr "Se atrasar, só bloqueia. Reverter custa o dobro de fôlego."
 
 msgid "Stand back up"
 msgstr "Levantar"
@@ -2959,8 +2959,8 @@ msgstr "Apoie a mão, tire o quadril e levante."
 msgid "Leg locks"
 msgstr "Chaves de perna"
 
-msgid "From top half guard, use the indicated R3 command for each leg lock."
-msgstr "Por cima na meia-guarda, use o comando com R3 indicado para cada chave de perna."
+msgid "From top half guard, follow the prompts for each leg lock."
+msgstr "Por cima na meia-guarda, siga os comandos para cada chave de perna."
 
 msgid "Toe hold"
 msgstr "Torção de pé (toe hold)"
@@ -6340,3 +6340,60 @@ msgstr "△  APLAUDIR"
 
 msgid "○  RALLY THE CROWD"
 msgstr "○  CHAMAR A TORCIDA"
+
+msgid "FIRST BOUT"
+msgstr "1ª LUTA"
+
+msgid "SECOND BOUT"
+msgstr "2ª LUTA"
+
+msgid "GRADE %s · +%s"
+msgstr "NOTA %s · +%s"
+
+msgid "%s fans"
+msgstr "%s fãs"
+
+msgid "%s rapport"
+msgstr "%s relação"
+
+msgid "You got me. Show me that setup next time we train?"
+msgstr "Você me pegou. Me mostra essa entrada no próximo treino?"
+
+msgid "That was close. Want to go over the match together at the gym?"
+msgstr "Foi por pouco. Bora rever essa luta juntos na academia?"
+
+msgid "SEE YOU AT THE GYM"
+msgstr "ATÉ O TREINO"
+
+msgid "REMATCH FIRST"
+msgstr "PRIMEIRO A REVANCHE"
+
+msgid "Enjoy the win. Next time we meet, I am hunting the tap."
+msgstr "Curte a vitória. Na próxima, vou pra cima até você bater."
+
+msgid "Still want that rematch? Say it in front of the cameras."
+msgstr "Ainda quer a revanche? Fala isso na frente das câmeras."
+
+msgid "You and %s are friends. Would you take a rematch?"
+msgstr "Você e %s são amigos. Toparia uma revanche?"
+
+msgid "Is the rivalry with %s settled?"
+msgstr "Acabou a rivalidade com %s?"
+
+msgid "Any time. We make each other better."
+msgstr "Quando quiser. A gente evolui junto."
+
+msgid "We left it on the mat. I respect him."
+msgstr "Ficou no tatame. Eu respeito o cara."
+
+msgid "He knows my game. Next time I will tap him anyway."
+msgstr "Ele conhece meu jogo. Mesmo assim, na próxima eu finalizo."
+
+msgid "Settled? Give us a superfight and I will settle it."
+msgstr "Acabou? Marca uma superluta que eu resolvo."
+
+msgid "Push Press BJJ: %s promises to tap friend %s in a rematch."
+msgstr "Push Press BJJ: %s promete finalizar o amigo %s na revanche."
+
+msgid "Push Press BJJ: %s wants a superfight with rival %s."
+msgstr "Push Press BJJ: %s quer uma superluta com o rival %s."

@@ -34,6 +34,8 @@ func _ready() -> void:
 
 
 func columns() -> int:
+	if cup.entrants.size() == 3:
+		return 3
 	return int(round(log(float(cup.rounds[0].size())) / log(2.0))) + 1
 
 
@@ -42,6 +44,9 @@ func _draw() -> void:
 		return
 	var count: int = columns()
 	var width: float = (size.x - COLUMN_GAP * (count - 1)) / count
+	if cup.entrants.size() == 3:
+		_draw_three(width)
+		return
 	for column: int in range(count):
 		var slots: int = cup.rounds[0].size() >> column
 		var x: float = column * (width + COLUMN_GAP)
@@ -50,6 +55,31 @@ func _draw() -> void:
 		draw_rect(Rect2(x, 32.0, width, 2.0), Color(UiTokens.INK, 0.18))
 		for pair: int in range(maxi(1, slots / 2)):
 			_draw_bout(column, pair, slots, Rect2(x, 0.0, width, size.y))
+		if slots == 1 and not cup.bronze_pair.is_empty():
+			_draw_pair(cup.bronze_pair, cup.bronze_winner, Vector2(x, size.y - BOX_HEIGHT - 5), width, cup.bronze_rival >= 0, "THIRD PLACE")
+
+
+func _draw_three(width: float) -> void:
+	var gap: float = width + COLUMN_GAP
+	var band: float = (size.y - TITLE_BAND) / 3.0
+	var second := PackedInt32Array([_entrant_at(1, 0), cup.waiting])
+	var gold := PackedInt32Array([cup.winner_of(0, 0), cup.winner_of(1, 0)])
+	var winner: int = cup.winner_of(2, 0)
+	_draw_pair(cup.rounds[0], gold[0], Vector2(0, TITLE_BAND + band * 0.5), width, cup.rounds.size() == 1, "FIRST BOUT")
+	_draw_pair(second, gold[1], Vector2(0, TITLE_BAND + band * 1.5), width, cup.rounds.size() == 2, "SECOND BOUT")
+	_draw_pair(gold, winner, Vector2(gap, TITLE_BAND + band), width, cup.is_final(), "GOLD MEDAL MATCH")
+	_draw_pair(PackedInt32Array([winner]), winner, Vector2(2 * gap, TITLE_BAND + band), width, false, "CHAMPION")
+
+
+func _draw_pair(pair: PackedInt32Array, winner: int, at: Vector2, width: float, active: bool, title: String) -> void:
+	if not title.is_empty():
+		draw_string(_font, at - Vector2(0, 15), LocalText.label(title), HORIZONTAL_ALIGNMENT_LEFT, width, TITLE_PX, UiTokens.INK_2)
+	var box := Rect2(at, Vector2(width, BOX_HEIGHT * 0.5 * pair.size()))
+	draw_rect(box, Color(UiTokens.PAPER, 0.96))
+	for i: int in range(pair.size()):
+		_draw_entry(pair[i], winner, Rect2(at + Vector2(0, i * BOX_HEIGHT * 0.5), Vector2(width, BOX_HEIGHT * 0.5)))
+	if active:
+		_draw_mat_tag(box)
 
 
 func _column_title(slots: int) -> String:

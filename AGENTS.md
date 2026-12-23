@@ -39,9 +39,9 @@ Windows, com DualSense.
   customização peça por peça como o original; o estilo de luta vira
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
   atributos, divisão, OVERALL e cartel só existem na carreira.
-- **Carreira:** calendário cheio (3–4 eventos/mês); competir custa (taxa,
-  energia, fadiga); o custo aparece antes de confirmar; numa semana de
-  evento o camp vem antes do fight day. Nada de luta grátis ou sem desgaste.
+- **Carreira:** calendário cheio (3–4 eventos/mês). Inscrição gratuita desde
+  23/12/2026. O desgaste em energia e fadiga aparece antes de confirmar.
+  Na semana de evento o camp vem antes do fight day.
 - **Traits:** nenhum na montagem; nível I comprado com Mat Coins (era SP até 16/12/2026); II e III sobem só
   fazendo a ação em luta oficial; 3 níveis; no máximo 5 equipados; requisito de
   nota; a IA também tem traits.
@@ -1299,7 +1299,10 @@ POST-FIGHT → HUB`.
     cerimônia fechada a barra mostra ✕ CONTINUAR e □ CUMPRIMENTAR
     (`BoutCeremony.shake_hands`). Na carreira, desde 21/12/2026, △ APLAUDIR e
     ○ CHAMAR A TORCIDA tocam Clapping e Rallying no atleta azul, ganhando ou
-    perdendo, inclusive depois do cumprimento. A entrega do cinturão mantém sua
+    perdendo. Desde 23/12/2026, só cabe um gesto opcional por luta.
+    `CareerRelations.apply_gesture` dá fãs e altera a relação com o atleta do roster.
+    Cumprimentar aproxima mais, aplaudir dá mais fãs na derrota e chamar a torcida
+    esfria a relação. A entrega do cinturão mantém sua
     cena própria. Quem ainda está andando
     depois de 6 s não segura mais a cena (linha e aperto de mão); a causa do "travam" não
     foi reproduzida. A cena do original para este momento não está decodificada (os
@@ -1318,7 +1321,8 @@ POST-FIGHT → HUB`.
     inscrição tem a linha LEGGING: NÃO, PRETA ou BRANCA
     (`CareerEntryModal`, `CareerState.ibjjf_leggings`, vale até ser trocada). A calça é a
     lycra de baixo do short levada até o tornozelo, no lugar da pele da perna
-    (`HumanClothes.LEGGINGS`, `CompressionShorts.lycra`). Preto com branco não foi feito
+    (`HumanClothes.LEGGINGS`, `CompressionShorts.lycra`), fosca nas duas cores,
+    com o reflexo especular desativado. Preto com branco não foi feito
     (pede textura). Um rival em cada três veste a preta, sorteado pelo nome (número
     meu). Na foto a barra para um pouco acima do tornozelo. Visto numa foto parada de
     três bonecos, não na luta.
@@ -1414,7 +1418,7 @@ POST-FIGHT → HUB`.
   secundário"). O que mudou está nos itens abaixo: seguidores no lugar do
   hype, patrocínio em três categorias com missões, contrato de exclusividade,
   mensagens no lugar da caixa de entrada, capas de revista, academia fixa,
-  camp só de treino e recuperação, lotes de inscrição, camp repetido e pular
+  camp só de treino e recuperação, inscrições, camp repetido e pular
   até o evento. Nada trava a semana: mensagem sem resposta vence sem punição.
   Regressão em `run_career_tests.gd` e `run_career_messages_tests.gd`.
   Conferido por teste, por captura offscreen em inglês e português e pelo
@@ -1438,12 +1442,12 @@ POST-FIGHT → HUB`.
   fadiga 75 ou mais, ou o fechamento do mês (o relatório aparece). No máximo
   12 semanas por vez. O △ só aparece quando há o que pular
   (`skip_stop_reason`); nas outras abas △ abre as mensagens.
-- **Lotes de inscrição** (operador, 16/12/2026: "todas essas federações tem
-  sistemas de lotes"; `CareerCalendar.entry_fee`): 4 semanas ou mais antes,
-  −20%; 2 ou 3 semanas, preço cheio; na semana do evento ou na anterior, +25%.
-  Os percentuais são calibração minha. A inscrição guarda o valor pago e
-  desistir devolve esse valor (`CareerSession.paid_fee`). O modal e o
-  calendário dizem o lote e quando o preço sobe. O Absolute segue +$80.
+- **Inscrição e desempenho** (23/12/2026). Categoria e absoluto são gratuitos.
+  O cancelamento de uma inscrição paga em save antigo mantém o reembolso.
+  Além do bônus da luta, `CareerResults.performance` dá D, C, B, A ou A+
+  (100, 250, 450, 700 ou 1.000 MC, calibração do jogo). Contam o resultado,
+  as posições pontuadas e cedidas, defesas, fugas e ameaças de finalização.
+  Desistência e derrota por desclassificação ficam sem bônus de desempenho.
 - **Academia fixa** (operador, 16/12/2026: "não me deixe trocar de academia
   também, remova aquela questão de creonte, valor das mensalidades é sempre o
   mesmo"). A academia escolhida na montagem fica até o fim, a mensalidade é
@@ -1452,8 +1456,8 @@ POST-FIGHT → HUB`.
 - **Menos escolhas** (operador, 15/12/2026: "remova do jogo o custo da viagem e
   escolher entre viagem normal e de luxo [...] deixe somente o custo do evento,
   remova também o local geografico da academia", "temos que simplificar escolhas").
-  Competir custa só a inscrição, e `CareerEntryModal` mostra o evento, o desgaste, o
-  Absolute (sim ou não) e o botão com o preço. Um save antigo recebe de volta a
+  `CareerEntryModal` mostra o evento, o desgaste, o
+  Absolute (sim ou não) e a confirmação gratuita. Um save antigo recebe de volta a
   viagem que já tinha pago (`CareerSession.refund_old_travel`). A academia é nome
   e logo, sem cidade nem lista de benefícios.
 - **Categorias de peso** (operador, 15/12/2026, tabela masculina adulta da IBJJF):
@@ -1583,7 +1587,11 @@ POST-FIGHT → HUB`.
   eventos abertos (`variable_field`: Opens, Grand Slams, UFC BJJ Opens, ADCC
   Open) sorteiam o campo por evento (`CareerTournament.field_size`: 3 a 16 num
   Open, 6 a 16 num Grand Slam, 12 a 16 no Worlds); os fixos mantêm
-  `bracket_size`. A chave tem a potência de dois seguinte, e os melhores
+  `bracket_size`. Com três atletas, o vencedor de A × B vai à final.
+  Quem perdeu enfrenta C pela outra vaga. Quem perde a segunda fica
+  com o bronze. Nos eventos ADCC com duas semifinais, os derrotados disputam
+  uma única medalha de bronze. Nos demais tamanhos de chave aplica-se a
+  potência de dois seguinte, e os melhores
   cabeças-de-chave pulam a primeira fase (bye), como a IBJJF faz pelo ranking.
   Os pontos de cada atleta (`Entrant.points`: o jogador por
   `IbjjfRanking.athlete_points`, os rivais por `points_for(overall)`) ordenam
@@ -1602,10 +1610,10 @@ POST-FIGHT → HUB`.
   divisão ABSOLUTE) é uma segunda chave no mesmo dia do evento: junta todas as
   categorias, e os rivais variam de 58 a 135 kg; nas demais, o rival fica a ±6%
   do peso do jogador. **Inscrição** (operador, 13/12/2026, `event.absolute_kind()`):
-  IBJJF, só quem foi ao pódio da categoria, de graça, com o NPC da prancheta na
-  área de aquecimento (R1 no lobby, `WarmupArea.add_registrar`); ADCC Open e
-  Open, junto da inscrição do evento (+$80); Worlds, de graça (o Worlds em si só
-  por vaga do Trials), mesmo sem pódio na categoria; ADCC Trials e UFC BJJ não têm. O desgaste do dia segue para o
+  Na IBJJF a inscrição abre ao terminar a categoria, mesmo sem medalha, com
+  o NPC da prancheta na área de aquecimento (`WarmupArea.add_registrar`).
+  ADCC Open e Worlds oferecem o absoluto junto da inscrição do evento.
+  ADCC Trials e UFC BJJ não têm. O desgaste do dia segue para o
   Absolute.
 - **Convite para o Worlds** (operador, 13/12/2026): o Worlds entra por vaga do Trials
   ou por convite. Ouro no Trials qualifica sempre; ouro ou prata num ADCC Open ou
@@ -1736,8 +1744,8 @@ POST-FIGHT → HUB`.
   `PodiumMedal` a monta sobre os morphs de cada atleta, com o disco do Tripo (88 mm)
   encostado no peito e tudo preso aos ossos. Regressão em `run_human_tests.gd` com
   um corpo leve, um médio e um pesado.
-  **Absoluto da IBJJF:** "todos que participam do absoluto já tem uma medalha". No
-  pódio do Absolute todos usam também a da própria categoria
+  **Absoluto da IBJJF.** No pódio do absoluto, quem ganhou medalha na
+  própria categoria também usa essa medalha
   (`CareerSession.division_medal_of`: a do jogador é a que ele ganhou, a do rival é
   sorteada pelo evento). Nos eventos em que o Absolute entra com a inscrição, só o
   jogador pode ter duas.
@@ -2272,6 +2280,10 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   ✕ junto dele começa a entrevista ali mesmo (desde 13/12/2026). Na IBJJF dá para andar
   até as tendas: um corredor entre duas colunas de tatames sai por um vão
   novo nas placas do fundo (`VENDOR_GAP_X`) e segue pela frente das mesas.
+  Em 23/12/2026 o pavilhão ganhou 8 m de fundo e outra área técnica entre as
+  tendas e os tatames. Só a tenda LOJA abre o catálogo completo da carreira
+  (`VenueWalkway.shop_mark`, ✕ no passeio da carreira, ○ volta ao passeio).
+  O mapa de obstáculos foi regenerado e o teste de circulação chega à loja.
   Nos UFC Opens as tendas ainda ficam fora do caminho. Vizinhas a 0,5 m, as
   cadeiras de técnico de dois tatames se cruzam nos cantos. Conferido só por
   captura offscreen no Linux, na IBJJF e nos UFC Opens.

@@ -42,7 +42,7 @@ const BOARD_GAP_X: Vector2 = Vector2(-7.5, -2.5)  # warm-up entrance stays open
 ## The way from the mats to the vendor tents (operator 10/12/2026).
 const VENDOR_GAP_X: Vector2 = Vector2(4.9, 7.3)
 const LED_SIZE: Vector2 = Vector2(12.0, 3.4)
-const LED_CENTER: Vector3 = Vector3(0.0, 6.0, -20.2)
+const LED_CENTER: Vector3 = Vector3(0.0, 6.0, -28.2)
 ## Awards on the front floor strip beside the stands, facing the mats (clear
 ## of mat-edge banners; operator, 09/12/2026).
 const PODIUM_SPOT: Vector3 = Vector3(-19.5, 0.0, 7.5)

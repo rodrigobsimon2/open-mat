@@ -239,18 +239,14 @@ func _test_covers() -> void:
 
 
 func _test_batches() -> void:
-	## Operator 16/12/2026: "todas essas federações tem sistemas de lotes".
 	var session: CareerSession = _session()
 	var open: CareerCalendar.CareerEvent = _event(2026, 3, "IBJJF")
-	_expect(CareerCalendar.entry_fee(open, 4) == roundi(open.fee * 0.8) and CareerCalendar.entry_fee(open, 9) == roundi(open.fee * 0.8), "four weeks or more ahead: early batch, 20% off")
-	_expect(CareerCalendar.entry_fee(open, 3) == open.fee and CareerCalendar.entry_fee(open, 2) == open.fee, "two or three weeks ahead: the full price")
-	_expect(CareerCalendar.entry_fee(open, 1) == roundi(open.fee * 1.25) and CareerCalendar.entry_fee(open, 0) == roundi(open.fee * 1.25), "the event's week or the one before: 25% more")
-	_expect(CareerCalendar.weeks_to_next_batch(6) == 3 and CareerCalendar.weeks_to_next_batch(4) == 1 and CareerCalendar.weeks_to_next_batch(3) == 2 and CareerCalendar.weeks_to_next_batch(1) == 0, "how long each price lasts")
-	_expect(CareerCalendar.BATCHES[CareerCalendar.batch(5)] == "EARLY BATCH" and CareerCalendar.BATCHES[CareerCalendar.batch(0)] == "LATE BATCH", "the batches have names")
+	for weeks: int in [0, 1, 2, 4, 9]:
+		_expect(CareerCalendar.entry_fee(open, weeks) == 0, "entry free at every date")
 	session.state.cash = 1000
 	session.register(open)
 	var early: int = 1000 - session.state.cash
-	_expect(early == roundi(open.fee * 0.8) and CareerSession.paid_fee(session.state, open) == early, "the registration keeps what was paid")
+	_expect(early == 0 and CareerSession.paid_fee(session.state, open) == early, "the registration keeps what was paid")
 	session.state.month = open.month
 	session.state.week = maxi(1, open.week - 2)
 	if session.weeks_until(open) > 0:

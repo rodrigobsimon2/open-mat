@@ -263,6 +263,11 @@ func _test_arena() -> void:
 	)
 	_test_spectators(venue)
 	var mat: Node = marks.get_node("Mat03")
+	for panel: String in ["Vinyl1m", "Vinyl2m"]:
+		var tiles: MultiMeshInstance3D = mat.get_node(panel)
+		for pose: Transform3D in tiles.get_meta(IbjjfPavilion.PLACEMENTS_META):
+			var top: float = pose.origin.y + tiles.multimesh.mesh.get_aabb().end.y
+			_expect(is_zero_approx(top) and top < ContactShade.TOP_M, "mat surface clear of decal clipping plane")
 	for decal: String in ["CenterLogo", "Fuji"]:
 		var plate: PlaneMesh = mat.get_node(decal).mesh
 		var pixels: Vector2 = (plate.material as StandardMaterial3D).albedo_texture.get_size()
@@ -417,6 +422,18 @@ func _test_worlds_career() -> void:
 			cup.finished() and cup.placement() == (3 if won else 0),
 			"bronze medal requires winning playoff"
 		)
+	for rules: String in [BoutRules.ADCC_OPEN, BoutRules.ADCC_TRIALS]:
+		var event := CareerCalendar.CareerEvent.new()
+		event.ruleset = rules
+		event.bracket_size = 4
+		for won: bool in [false, true]:
+			var cup := CareerTournament.create(event, 70, "Gym")
+			cup.record_player(false, "points")
+			var rival: int = cup.bronze_rival
+			_expect(rival > 0 and not cup.is_final(), "ADCC semifinal loser fights for bronze")
+			cup.record_player(won, "points")
+			_expect(cup.bouts_played == 2 and cup.podium_entrants()[3] == [0 if won else rival], "exactly one bronze from playoff")
+			_expect(cup.bout_tally()[0] == (Vector2i(1, 1) if won else Vector2i(0, 2)), "bronze counted in record")
 	_test_worlds_spot_lapses(worlds)
 
 

@@ -211,8 +211,11 @@ func _fill_result(stack: VBoxContainer, summary: CareerResults.Summary, width: f
 		var points: String = LocalText.message("  ·  +%d IBJJF PTS") % summary.ranking_points if summary.ranking_points > 0 else ""
 		podium.add_child(CareerFifa.text(LocalText.message("%s MEDAL%s") % [["GOLD", "SILVER", "BRONZE"][summary.placement - 1], points], 26, CareerStyle.GOLD, true))
 		stack.add_child(podium)
-	stack.add_child(_tile("NET EARNINGS", CareerStyle.money(summary.net()), ", ".join(PackedStringArray(summary.earnings.keys())) if not summary.earnings.is_empty() else LocalText.message("No purse at this event"), CareerStyle.GREEN))
-	stack.add_child(_tile("FOLLOWERS", CareerStyle.signed(summary.followers), LocalText.message("Highlight finish" if summary.method == "submission" and summary.won else "Broadcast exposure"), CareerStyle.AMBER))
+	var details: PackedStringArray = []
+	for key: String in summary.earnings:
+		details.append(summary.grade_line() if key == "PERFORMANCE" else LocalText.label(key))
+	stack.add_child(_tile("NET EARNINGS", CareerStyle.money(summary.net()), ", ".join(details) if not details.is_empty() else LocalText.message("No purse at this event"), CareerStyle.GREEN))
+	stack.add_child(_tile("FOLLOWERS", CareerStyle.signed(summary.followers), summary.gesture_line() if not summary.gesture.is_empty() else LocalText.message("Highlight finish" if summary.method == "submission" and summary.won else "Broadcast exposure"), CareerStyle.AMBER))
 	continue_button = CareerFifa.option("✕  %s" % LocalText.message("CONTINUE TO NEXT BOUT" if not summary.event_over else "CONTINUE TO NEXT WEEK"), CareerFifa.CYAN, width)
 	continue_button.pressed.connect(_continue)
 	stack.add_child(continue_button)

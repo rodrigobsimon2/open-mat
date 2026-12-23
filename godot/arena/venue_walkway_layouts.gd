@@ -114,9 +114,10 @@ static func ibjjf() -> VenueWalkway:
 	# boards and along the front of the sales tables.
 	var gate: Vector2 = IbjjfHallSignage.VENDOR_GAP_X
 	way.add_area("vendor_lane", Vector2(5.85, -15.2), Vector2(6.4, 4.3))
-	way.add_area("vendor_gate", Vector2(5.85, -17.2), Vector2(gate.y - 0.6, -15.0))
-	way.add_area("vendor_row", Vector2(5.85, -17.2), Vector2(29.0, -16.4))
-	way.add_area("vendor_corner", Vector2(26.6, -17.2), Vector2(29.2, -13.0))
+	way.shop_mark = Vector2(IbjjfPavilionProps.TENT_XS[IbjjfPavilionProps.SHOP_INDEX], IbjjfPavilionProps.TENT_Z + 2.6)
+	way.add_area("vendor_gate", Vector2(5.85, way.shop_mark.y), Vector2(gate.y - 0.6, -15.0))
+	way.add_area("vendor_row", Vector2(5.85, way.shop_mark.y), Vector2(29.0, -19.5))
+	way.add_area("vendor_corner", Vector2(26.6, way.shop_mark.y), Vector2(29.2, -13.0))
 	# The whole mat block is floor to walk on, the yellow bands and the blue squares of the
 	# free mats; only the squares where two athletes are fighting stay shut (operator
 	# 13/12/2026: "só me deixa caminhar pela área amarela do tatame, deixe eu andar pelo

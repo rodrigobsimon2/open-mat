@@ -103,6 +103,8 @@ static func _floor_collision(
 
 func _build_mats(root: Node3D) -> void:
 	var charcoal: StandardMaterial3D = _vinyl(MAT, ISLAND_SIZE, 0.78)
+	# The panels must meet MatContact at y=0. At +8 mm their entire surface
+	# coincided with the upper clipping plane of each ContactShade decal.
 	_build_mat_slab(root, charcoal)
 	_floor_collision(
 		root, "MatBody", Vector3(0, -0.025, 0), Vector3(ISLAND_SIZE.x, 0.05, ISLAND_SIZE.y)
@@ -126,7 +128,7 @@ static func _build_mat_slab(root: Node3D, vinyl: Material) -> void:
 	slab.name = "MatBase_Mesh"
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var top: PackedVector3Array = _slab_ring(ISLAND_SIZE * 0.5 - Vector2(0.025, 0.025), 0.0)
+	var top: PackedVector3Array = _slab_ring(ISLAND_SIZE * 0.5 - Vector2(0.025, 0.025), -IbjjfMatPanels.BEVEL_M)
 	var base: PackedVector3Array = _slab_ring(ISLAND_SIZE * 0.5, -0.05)
 	_slab_quad(tool, [top[0], top[1], top[2], top[3]])
 	for index: int in range(4):
@@ -178,9 +180,9 @@ static func _draw_mat(parent: Node3D, center: Vector2, number: int, panels: Arra
 	mat.position = Vector3(center.x, 0, center.y)
 	_combat_panels(mat, panels)
 	_white_borders(mat)
-	mark(mat, "CenterLogo", ADCC_MARK, Vector3(0, 0.010, 0), Vector2(3.0, 1.25), true)
-	mark(mat, "Fuji", FUJI_MARK, Vector3(-2.85, 0.010, 3.35), Vector2(1.28, 0.40), true)
-	var placement: Vector3 = Vector3(0, 0.012, 3.45)
+	mark(mat, "CenterLogo", ADCC_MARK, Vector3(0, 0.002, 0), Vector2(3.0, 1.25), true)
+	mark(mat, "Fuji", FUJI_MARK, Vector3(-2.85, 0.002, 3.35), Vector2(1.28, 0.40), true)
+	var placement: Vector3 = Vector3(0, 0.004, 3.45)
 	var label: Label3D = AdccHallProps.venue_label(mat, "MAT %02d" % number, placement, 0.51, WHITE)
 	label.rotation.x = -PI * 0.5
 
@@ -192,7 +194,7 @@ static func _combat_panels(mat: Node3D, meshes: Array[Mesh]) -> void:
 	var long_panels: Array[Transform3D] = []
 	for row: int in range(8):
 		for run: Vector2i in IbjjfMatPanels.row_runs(cells, row % 2 == 1):
-			var at: Vector3 = Vector3(run.x + run.y * 0.5 - 4, 0.008, row - 3.5)
+			var at: Vector3 = Vector3(run.x + run.y * 0.5 - 4, 0.0, row - 3.5)
 			var placements: Array[Transform3D] = short_panels if run.y == 1 else long_panels
 			placements.append(Transform3D(Basis.IDENTITY, at))
 	IbjjfPavilion.multi(mat, "Vinyl1m", meshes[0], short_panels)
@@ -205,8 +207,8 @@ static func _white_borders(mat: Node3D) -> void:
 	var long_vinyl: StandardMaterial3D = _vinyl(WHITE, horizontal, 0.75)
 	var short_vinyl: StandardMaterial3D = _vinyl(WHITE, vertical, 0.75)
 	for side: float in [-1.0, 1.0]:
-		IbjjfPavilion.plane(mat, "EndStripe", Vector3(0, 0.004, side * 4.3), horizontal, long_vinyl)
-		IbjjfPavilion.plane(mat, "SideStripe", Vector3(side * 4.3, 0.004, 0), vertical, short_vinyl)
+		IbjjfPavilion.plane(mat, "EndStripe", Vector3(0, -0.004, side * 4.3), horizontal, long_vinyl)
+		IbjjfPavilion.plane(mat, "SideStripe", Vector3(side * 4.3, -0.004, 0), vertical, short_vinyl)
 
 
 static func _vinyl(color: Color, span: Vector2, roughness: float) -> StandardMaterial3D:
@@ -231,7 +233,9 @@ static func mark(
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if flat:
-		return IbjjfPavilion.plane(parent, label, at, span, material)
+		var print_mesh: MeshInstance3D = IbjjfPavilion.plane(parent, label, at, span, material)
+		print_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return print_mesh
 	var plate: QuadMesh = QuadMesh.new()
 	plate.size = span
 	plate.material = material

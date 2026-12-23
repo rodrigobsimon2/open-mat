@@ -56,8 +56,9 @@ const SEAT_SPACING_M: float = 1.5
 const SIDE_SEATS: int = 10
 const SIDE_BLEACHER_X: float = 26.6
 const SIDE_BLEACHER_Z: float = -5.0
-const TENT_XS: PackedFloat32Array = [8.5, 12.5, 16.5, 20.5]
-const TENT_Z: float = -18.8
+const TENT_XS: PackedFloat32Array = [6.1, 12.0, 18.0, 24.0]
+const TENT_Z: float = -25.0
+const SHOP_INDEX: int = 0
 const TENT_LOGOS: PackedStringArray = ["albino_and_preto", "braus", "kingz", "tatami"]
 const SPONSOR_DIR: String = "res://assets/career/sponsors/"
 const BLACK: Color = Color("#141518")
@@ -138,7 +139,11 @@ static func _build_tents(root: Node3D) -> void:
 	for index: int in range(TENT_XS.size()):
 		var center: Vector3 = Vector3(TENT_XS[index], floor_y, TENT_Z)
 		spots.append(Transform3D(Basis(), center))
-		_tent_logo(root, center + Vector3(0, 2.2, 1.54), TENT_LOGOS[index])
+		if index == SHOP_INDEX:
+			IbjjfPavilion.box(root, "Loja", center + Vector3(0, 2.2, 1.54), Vector3(3.0, 0.54, 0.04), IbjjfPavilion.material(Color("#101620"), 0.95))
+			IbjjfHallSignage._text(root, "LojaTitulo", LocalText.label("STORE"), 0.32, IbjjfPavilion.YELLOW, center + Vector3(0, 2.2, 1.58), 2.8)
+		else:
+			_tent_logo(root, center + Vector3(0, 2.2, 1.54), TENT_LOGOS[index])
 	TripoVenueModel.batch(root, "props/popup-tent", "TendaTetos", spots, UfcOpensProps.TENT_SIZE, 0.0)
 	VendorStalls.build(root, spots)
 

@@ -35,10 +35,10 @@ const WASH_WARM: Color = Color("#ffd9a8")
 const WASH_ENERGY: float = 2.4
 ## Wall washers: [position, aim point, colour is cool].
 const WASHERS: Array = [
-	[Vector3(-18.0, 8.6, -16.5), Vector3(-18.0, 4.5, -21.0), true],
-	[Vector3(-6.0, 8.6, -16.5), Vector3(-6.0, 4.5, -21.0), true],
-	[Vector3(6.0, 8.6, -16.5), Vector3(6.0, 4.5, -21.0), true],
-	[Vector3(18.0, 8.6, -16.5), Vector3(18.0, 4.5, -21.0), true],
+	[Vector3(-18.0, 8.6, -23.5), Vector3(-18.0, 4.5, -29.0), true],
+	[Vector3(-6.0, 8.6, -23.5), Vector3(-6.0, 4.5, -29.0), true],
+	[Vector3(6.0, 8.6, -23.5), Vector3(6.0, 4.5, -29.0), true],
+	[Vector3(18.0, 8.6, -23.5), Vector3(18.0, 4.5, -29.0), true],
 	[Vector3(-25.0, 8.6, -5.0), Vector3(-29.5, 4.5, -5.0), false],
 	[Vector3(26.0, 8.6, -5.0), Vector3(30.5, 4.5, -5.0), false],
 ]

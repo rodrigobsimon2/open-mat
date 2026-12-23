@@ -85,6 +85,30 @@ static func after_bout(state: CareerState, rival: CareerTournament.Entrant, won:
 	return followers
 
 
+static func apply_gesture(state: CareerState, summary: CareerResults.Summary, gesture: String) -> void:
+	if not summary.gesture.is_empty():
+		return
+	var id := summary.roster_id
+	var before := of(state, id)
+	var warmth: int
+	match gesture:
+		"shake":
+			summary.gesture_fans = 30
+			warmth = 20
+		"clap":
+			summary.gesture_fans = 50 if summary.won else 70
+			warmth = 10
+		"rally":
+			summary.gesture_fans = 100 if summary.won else 45
+			warmth = -15 if summary.won else -5
+		_:
+			return
+	summary.gesture = gesture
+	summary.followers += summary.gesture_fans
+	move(state, id, warmth)
+	summary.gesture_relation = of(state, id) - before
+
+
 static func spoke(state: CareerState, opponent: String, humble: bool) -> void:
 	## An interview about the athlete just fought: praise warms him, a callout does not.
 	move(state, str(named(state, opponent).get("id", "")), 5 if humble else -20)
@@ -116,7 +140,7 @@ static func weekly(state: CareerState) -> Dictionary:
 
 static func _message(state: CareerState, who: Dictionary, act: String, text: String, yes: String, no: String) -> Dictionary:
 	return {
-		"id": "athlete_%s_%d" % [act, state.stamp()], "kind": KIND, "act": act, "athlete": who["id"], "outlet": str(who["name"]),
+		"id": "athlete_%s_%s_%d" % [act, who["id"], state.stamp()], "kind": KIND, "act": act, "athlete": who["id"], "outlet": str(who["name"]),
 		"weeks_left": 2, "title": str(who["name"]), "desc": text,
 		"a_label": yes, "a_followers": 0, "a_post": "", "b_label": no, "b_followers": 0, "b_post": "",
 	}
@@ -145,11 +169,24 @@ static func _camp(state: CareerState, who: Dictionary) -> Dictionary:
 
 
 static func taunt(state: CareerState, rival: CareerTournament.Entrant, won: bool) -> Dictionary:
-	## What a provocative athlete writes after a bout; the answer is humble or not.
-	if rival == null or rival.roster_id.is_empty() or str(rival.style.get("temper", "")) != "provocative":
+	if rival == null or rival.roster_id.is_empty():
 		return {}
-	var text: String = LocalText.message("Lucky day. It will not happen twice.") if won else LocalText.message("Told you. Stay in your lane.")
-	var invite: Dictionary = _message(state, {"id": rival.roster_id, "name": rival.name}, "taunt", text, "GOOD MATCH", "ANY TIME, ANYWHERE")
+	var who := {"id": rival.roster_id, "name": rival.name}
+	var text: String
+	match standing(of(state, rival.roster_id)):
+		"FRIEND":
+			text = LocalText.message("You got me. Show me that setup next time we train?" if won else "That was close. Want to go over the match together at the gym?")
+			var note := _message(state, who, "friend", text, "SEE YOU AT THE GYM", "REMATCH FIRST")
+			note["a_followers"] = 40
+			note["b_followers"] = 70
+			return note
+		"RIVAL":
+			text = LocalText.message("Enjoy the win. Next time we meet, I am hunting the tap." if won else "Still want that rematch? Say it in front of the cameras.")
+		_:
+			if str(rival.style.get("temper", "")) != "provocative":
+				return {}
+			text = LocalText.message("Lucky day. It will not happen twice.") if won else LocalText.message("Told you. Stay in your lane.")
+	var invite := _message(state, who, "taunt", text, "GOOD MATCH", "ANY TIME, ANYWHERE")
 	invite["a_followers"] = 30
 	invite["b_followers"] = 90
 	return invite
@@ -168,6 +205,8 @@ static func answered(state: CareerState, invite: Dictionary, first: bool) -> voi
 		"camp":
 			if first:
 				state.partner_until = state.stamp()
+			move(state, id, 10 if first else -5)
+		"friend":
 			move(state, id, 10 if first else -5)
 		"taunt":
 			CareerImage.speak(state, first, "" if first else str(invite["outlet"]))

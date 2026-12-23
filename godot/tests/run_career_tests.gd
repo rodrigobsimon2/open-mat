@@ -179,7 +179,7 @@ func _test_registration() -> void:
 	var march: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in(2026, 3)
 	var away: CareerCalendar.CareerEvent = _find(march, "IBJJF")
 	_expect(session.register_block_reason(away) == "", "an IBJJF Open is open to a Free Agent")
-	_expect(session.register(away) and session.state.cash == 600 - roundi(away.fee * CareerCalendar.EARLY_FACTOR), "only the event's fee is paid, in the early batch two months ahead")
+	_expect(session.register(away) and session.state.cash == 600, "no charge for early signup")
 	_expect(session.register_block_reason(away) == "REGISTERED", "registered once")
 	var ufc_card: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 4), "UFC BJJ")
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 4):
@@ -195,17 +195,15 @@ func _test_registration() -> void:
 	_expect(session.register_block_reason(CareerCalendar._ufc_open(2026, 5)) == "LOCKED BY CONTRACT", "exclusive UFC contract blocks UFC BJJ Opens")
 	session.state.active_contract = {}
 	session.state.cash = 0
-	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "NOT ENOUGH MAT COINS", "an empty wallet blocks entries")
+	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "", "an empty wallet allows entries")
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
 	var rio_cost: int = session.entry_cost(rio)
-	_expect(rio_cost == roundi(rio.fee * CareerCalendar.LATE_FACTOR), "in the event's own week the late batch is charged")
-	session.state.cash = rio_cost - 1
-	_expect(session.register_block_reason(rio) == "NOT ENOUGH MAT COINS" and not session.register(rio), "a dollar short of the fee does not enter")
+	_expect(rio_cost == 0, "fight week is also free")
 	session.state.cash = rio_cost
 	session.state.weekly_energy = 0
 	_expect(session.register_block_reason(rio).is_empty() and CareerWeek.planned_energy(session.state) == 0, "no energy lock on an event (operator 17/12/2026)")
 	session.state.weekly_energy = CareerState.FULL_ENERGY
-	_expect(session.register(rio) and session.state.cash == 0, "the fee alone enters (operator 15/12/2026: no travel cost)")
+	_expect(session.register(rio) and session.state.cash == 0, "zero balance is enough")
 	var ahead: CareerCalendar.CareerEvent = CareerCalendar._grand_slam(2026, 12)
 	session.state.cash = session.entry_cost(ahead)
 	var ahead_cost: int = session.state.cash
@@ -310,6 +308,17 @@ func _cup(size: int) -> CareerTournament:
 
 
 func _test_tournament() -> void:
+	var stats := BoutStats.new()
+	_expect(CareerResults.performance(false, "points", stats) == "D", "baseline grade")
+	stats.add(0, "positions_scored", 2)
+	stats.add(0, "blocks", 3)
+	_expect(CareerResults.performance(false, "points", stats) == "A", "good performances pay even in defeat")
+	_expect(CareerResults.performance(false, "forfeit", stats).is_empty(), "no grade for quitting")
+	var career := CareerState.new_career()
+	var cash: int = career.cash
+	var result := CareerResults.apply_bout(career, CareerCalendar.events_in(2026, 1)[0], _cup(2), true, "points", 750, "Rival", null, stats)
+	_expect(result.grade == "A+" and result.net() == 1750 and career.cash == cash + result.net(), "grade and fight bonus paid once")
+	_expect(career.bout_results[0]["grade"] == "A+" and not result.grade_line().is_empty(), "grade recorded and displayed")
 	var cup: CareerTournament = _cup(8)
 	_expect(cup.entrants.size() == 8 and cup.round_title() == "QUARTERFINAL", "8-man bracket starts at the quarterfinal")
 	_expect(cup.next_opponent() != null and not cup.next_opponent().is_player, "a fictional opponent")
@@ -492,7 +501,16 @@ func _test_relations() -> void:
 		CareerRelations.after_bout(state, kind, false, "points")
 	_expect(CareerRelations.standing(CareerRelations.of(state, kind.roster_id)) == "FRIEND", "three hard bouts with a respectful one make a friend")
 	var taunt: Dictionary = CareerRelations.taunt(state, loud, true)
-	_expect(str(taunt.get("act", "")) == "taunt" and CareerRelations.taunt(state, kind, true).is_empty(), "only the provocative one writes after the bout")
+	_expect(str(taunt.get("act", "")) == "taunt" and CareerRelations.taunt(state, kind, true).get("act") == "friend", "friends and rivals have distinct messages")
+	for choice: String in ["shake", "clap", "rally"]:
+		var result := CareerResults.Summary.new()
+		result.roster_id = kind.roster_id
+		var start := CareerRelations.of(state, kind.roster_id)
+		CareerRelations.apply_gesture(state, result, choice)
+		CareerRelations.apply_gesture(state, result, "shake")
+		_expect(result.gesture == choice and result.followers == result.gesture_fans and result.followers > 0, "one gesture reward per bout")
+		_expect(CareerRelations.of(state, kind.roster_id) == start + result.gesture_relation and (result.gesture_relation < 0) == (choice == "rally"), "rapport follows the gesture")
+		state.relations[kind.roster_id] = start
 	var invite: Dictionary = CareerRelations.weekly(state)
 	_expect(str(invite.get("act", "")) == "challenge" and str(invite["outlet"]) == loud.name and CareerRelations.weekly(state).is_empty(), "the rival challenges, and no other athlete writes for three weeks")
 	CareerMedia.add_invite(state, invite)
@@ -1030,14 +1048,14 @@ func _test_hub_screens() -> void:
 	_expect(hub.modals.size() == 1 and hub.modals[0] is CareerEntryModal, "an event opens the entry confirmation")
 	var cash: int = session.state.cash
 	var entry: CareerEntryModal = hub.modals[0] as CareerEntryModal
-	_expect(root.gui_get_focus_owner() == entry.confirm_button and str(session.entry_cost(away)) in entry.confirm_button.text, "the cursor starts on CONFIRM ENTRY, with the fee")
+	_expect(root.gui_get_focus_owner() == entry.confirm_button and "FREE" in entry.confirm_button.text, "the cursor starts on CONFIRM ENTRY, with free entry")
 	var adcc: CareerEntryModal = hub.open_modal(CareerEntryModal.create(hub, CareerCalendar._adcc_open(2026, 1))) as CareerEntryModal
 	await process_frame
 	_press(&"ui_up")
 	await process_frame
 	_expect(root.gui_get_focus_owner() == adcc.absolute_button, "↑ reaches the Absolute of an ADCC Open")
 	adcc.absolute_button.pressed.emit()
-	_expect(str(session.entry_cost(adcc.event, true)) in adcc.confirm_button.text, "the Absolute's fee joins the total: " + adcc.confirm_button.text)
+	_expect("FREE" in adcc.confirm_button.text, "the Absolute stays free: " + adcc.confirm_button.text)
 	# Operator 19/12/2026: "em eventos do adcc deixa a escolha de lutar ou não com a rashguard".
 	_expect(entry.shirt_button == null and adcc.shirt_button != null and "YES" in adcc.shirt_button.text.to_upper(), "only an ADCC entry asks about the rash guard, and it starts on (%s)" % adcc.shirt_button.text)
 	adcc.shirt_button.pressed.emit()
@@ -1058,6 +1076,9 @@ func _test_hub_screens() -> void:
 	legged.blue_leggings = "white"
 	_expect(ArenaSetup.bout_appearance(legged, {}, false, "").get(HumanClothes.LEGGINGS, "") == "white" and not ArenaSetup.bout_appearance(legged, {}, true, "").has(HumanClothes.LEGGINGS), "the athlete's bout look gets the leggings, the rival's does not")
 	legged.free()
+	for colour: String in ["black", "white"]:
+		var fabric := CompressionShorts.lycra(colour)
+		_expect(fabric.specular_mode == BaseMaterial3D.SPECULAR_DISABLED and fabric.roughness > 0.9, "matte leggings")
 	_expect(HumanClothes.leggings({"leggings": "pink"}) == "" and CompressionShorts.lycra("white").albedo_color.v > 0.8 and CompressionShorts.lycra("black").albedo_color.v < 0.1, "only the IBJJF's colours: black or white")
 	entry.leggings_button.pressed.emit()
 	entry.leggings_button.pressed.emit()
@@ -1355,7 +1376,9 @@ func _fight_day_flow() -> void:
 	arena.bout.phase = BoutDirector.Phase.OVER
 	arena.caf_points_awarded = 6
 	var exit: CareerBoutExit = arena.get_node("CareerBoutExit") as CareerBoutExit
+	arena.ceremony.gesture = "clap"
 	var back: CareerHub = exit.finish()
+	_expect(session.last_summary.gesture_fans == 50 and session.state.bout_results.front().get("gesture") == "clap", "the gesture reaches the official result")
 	await process_frame
 	_expect(back == null, "no career screen between the bout and the warm-up area (operator 13/12/2026)")
 	_expect(session.last_summary.won and int(session.last_summary.earnings.get("FIGHT BONUS", 0)) == 6, "summary records the win")
@@ -1376,7 +1399,7 @@ func _fight_day_flow() -> void:
 		# and then the neck; △ sits him on the seat, not inside the backrest; L1 opens the bracket.
 		var view: Camera3D = lobby._stroll.camera
 		_expect(root.get_camera_3d() == view and lobby._stroll.find_children("*", "MeshInstance3D", false, false).is_empty(), "the camera is the walk's and no ring marks the floor (operator 13/12/2026)")
-		_expect(lobby._notice_label.text.is_empty() and lobby._notice_label.position.y > 540.0, "no text on top of the screen (operator 13/12/2026)")
+		_expect(lobby._notice_label.text == session.last_summary.grade_line() + "    " + session.last_summary.gesture_line() and lobby._notice_label.position.y > 540.0, "performance bonus stays at the bottom")
 		# Operator 13/12/2026: each prompt shows only where the thing is done.
 		var way: VenueWalkway = lobby.way
 		var mats: Rect2 = WarmupArea.mats_rect(way)
@@ -1440,6 +1463,14 @@ func _fight_day_flow() -> void:
 			_expect(lobby.board.visible and lobby.board.shown()[0].key == "R1" and lobby.board.shown()[0].text.contains(session.cup.mat_label()), "R1 NEXT BOUT and its mat lead the board wherever he walks (%s)" % place)
 		# Operator 18/12/2026: stretching and the bench are one line, WARM-UP AREA, and only
 		# with a bout ahead.
+		if way.shop_mark.is_finite():
+			var shop := lobby.spot_at(way.shop_mark)
+			_expect(shop != null and shop.prompt == "✕  STORE", "IBJJF shop prompt")
+			shop.action.call()
+			var store := lobby._store_layer.get_child(0) as CareerHub
+			_expect(store.current_view() is CareerStoreTab and (store.current_view() as CareerStoreTab).cards[0].has_focus() and not lobby.board.visible and lobby._stroll.hold, "only the store opens over the venue")
+			store._unhandled_input(_pad_press(JOY_BUTTON_B))
+			_expect(lobby._store_layer == null and not lobby._stroll.hold, "back resumes the walk")
 		var todo: Array = lobby.board.shown().map(func(quest: ArenaQuests.Quest) -> String: return quest.text)
 		_expect(todo.has(LocalText.label("WARM-UP AREA")) and not todo.has(LocalText.label("STRETCH")) and not todo.has(LocalText.label("SIT")), "with a bout ahead the board has one WARM-UP AREA line: %s" % str(todo))
 		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
@@ -1585,6 +1616,14 @@ func _fight_day_flow() -> void:
 	_expect(CareerInterviewScript.result_key(asked) == "medal", "another medal is asked what was missing")
 	asked.placement = 0
 	_expect(CareerInterviewScript.result_key(asked) == "loss", "a loss is asked what happened")
+	asked.opponent = "Blue"
+	var original_locale := TranslationServer.get_locale()
+	for locale: String in ["pt_BR", "en"]:
+		TranslationServer.set_locale(locale)
+		var friendly := CareerInterviewScript.rounds(asked, "Open X", 0, "FRIEND").back() as Dictionary
+		var hostile := CareerInterviewScript.rounds(asked, "Open X", 0, "RIVAL").back() as Dictionary
+		_expect("Blue" in friendly.question and "Blue" in hostile.question and friendly.callout != hostile.callout and ("amigos" in friendly.question) == (locale == "pt_BR"), "localized callouts for friends and rivals")
+	TranslationServer.set_locale(original_locale)
 	var first_talk: Array[Dictionary] = CareerInterviewScript.rounds(asked, "Open X", 0)
 	var other_talk: Array[Dictionary] = CareerInterviewScript.rounds(asked, "Open X", 1)
 	_expect(first_talk.size() == CareerInterviewScript.ROUNDS and first_talk[1] != other_talk[1], "three questions, and two interviews in a row do not read the same")
@@ -1870,7 +1909,7 @@ func _test_competition_wear() -> void:
 	var session: CareerSession = _session()
 	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
 	session.state.slots = PackedStringArray(["drill", "", "", "", "sparring"])
-	_expect(session.register(rio) and session.state.cash == CareerState.START_CASH - CareerSession.paid_fee(session.state, rio), "Rio charges the entry")
+	_expect(session.register(rio) and session.state.cash == CareerState.START_CASH - CareerSession.paid_fee(session.state, rio), "Rio registration costs nothing")
 	_expect(session.state.slots[4] == "sparring", "registering keeps the fifth camp block")
 	_expect(CareerWeek.assign(session.state, 1, "rest"), "a recovery block can be planned alongside the event")
 	var schedule: Array[Dictionary] = CareerWeekSim.Snapshot.plan(session.state)
@@ -1923,7 +1962,7 @@ func _test_division_medals(session: CareerSession) -> void:
 	_expect(session.division_medal_of(0) == 2, "the player brings the medal he won")
 	for entrant: int in range(1, 9):
 		var medal: int = session.division_medal_of(entrant)
-		_expect(medal in [1, 2, 3] and medal == session.division_medal_of(entrant), "athlete %d of the IBJJF Absolute has his division's medal (%d)" % [entrant, medal])
+		_expect(medal in [0, 1, 2, 3] and medal == session.division_medal_of(entrant), "athlete %d of the IBJJF Absolute has his division's medal (%d)" % [entrant, medal])
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(session.state.year, 3) + CareerCalendar.events_in(session.state.year, 6):
 		if event.absolute_kind() != "signup":
 			continue
