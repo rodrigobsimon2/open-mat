@@ -16,6 +16,14 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      dmg_runner:
+        description: Mac used to sign and test the universal app
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-15-intel
   push:
     tags: ["v*"]
 
@@ -111,7 +119,7 @@ jobs:
   # not reproduced). The zip stays in the release for gh and tools/setup_mac.sh.
   dmg:
     needs: build
-    runs-on: macos-latest
+    runs-on: ${{ inputs.dmg_runner || 'macos-latest' }}
     timeout-minutes: 60
     permissions:
       contents: read

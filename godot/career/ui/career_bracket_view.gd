@@ -21,6 +21,31 @@ var cup: CareerTournament
 var _font: Font
 
 
+const BRACKET_RECT: Rect2 = Rect2(160.0, 90.0, 1600.0, 900.0)
+
+
+static func overlay(layer: CanvasLayer, session: CareerSession, confirm: String) -> VBoxContainer:
+	var dim: ColorRect = ColorRect.new()
+	dim.color = UiTokens.SCRIM
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var stack := CareerStyle.vbox(12)
+	stack.position = BRACKET_RECT.position
+	stack.size = BRACKET_RECT.size
+	layer.add_child(stack)
+	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
+	var title: String = LocalText.message("TOURNAMENT BRACKET · %s · %s") % [event.name, LocalText.division(event.division(session.profile))]
+	stack.add_child(CareerFifa.section(title, CareerStyle.BLUE, BRACKET_RECT.size.x))
+	stack.add_child(CareerBracketView.create(session.cup, BRACKET_RECT.size - Vector2(0.0, 150.0)))
+	var rival: CareerTournament.Entrant = session.cup.next_opponent()
+	if rival != null:
+		var line: String = LocalText.message("NEXT OPPONENT · %s") % LocalText.message(session.cup.round_title())
+		var where: String = "  ·  " + session.cup.mat_label() if not session.cup.mat_label().is_empty() else ""
+		stack.add_child(CareerFifa.text("%s  ·  %s  ·  %s%s" % [line, rival.name, rival.gym, where], 22, CareerStyle.TEXT, true))
+	stack.add_child(CareerFifa.pad_prompt([confirm, "○ BACK"], 22))
+	return stack
+
+
 static func create(tournament: CareerTournament, size_px: Vector2) -> CareerBracketView:
 	var view: CareerBracketView = CareerBracketView.new()
 	view.cup = tournament

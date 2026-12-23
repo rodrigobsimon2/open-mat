@@ -46,7 +46,6 @@ const DOOR_REACH_M: float = 1.6
 const SEAT_STEP_SPEED: float = 0.6
 const TURN_RAD_PER_SEC: float = 6.0
 const BLEND_SEC: float = 0.4
-const BRACKET_RECT: Rect2 = Rect2(160.0, 90.0, 1600.0, 900.0)
 ## The spinner turns at least this long before the next arena takes the screen.
 const LOADING_MIN_SEC: float = 0.6
 ## The venue's people and crowd keep moving while the bout's own arena is stopped. The
@@ -538,24 +537,7 @@ func see_bracket() -> void:
 	_bracket = CanvasLayer.new()
 	_bracket.layer = 11
 	add_child(_bracket)
-	var dim: ColorRect = ColorRect.new()
-	dim.color = UiTokens.SCRIM
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_bracket.add_child(dim)
-	_bracket_stack = CareerStyle.vbox(12)
-	_bracket_stack.position = BRACKET_RECT.position
-	_bracket_stack.size = BRACKET_RECT.size
-	_bracket.add_child(_bracket_stack)
-	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(session.event_id)
-	var title: String = LocalText.message("TOURNAMENT BRACKET · %s · %s") % [event.name, LocalText.division(event.division(session.profile))]
-	_bracket_stack.add_child(CareerFifa.section(title, CareerStyle.BLUE, BRACKET_RECT.size.x))
-	_bracket_stack.add_child(CareerBracketView.create(session.cup, BRACKET_RECT.size - Vector2(0.0, 150.0)))
-	var rival: CareerTournament.Entrant = session.cup.next_opponent()
-	if rival != null:
-		var line: String = LocalText.message("NEXT OPPONENT · %s") % LocalText.message(session.cup.round_title())
-		var where: String = "  ·  " + session.cup.mat_label() if not session.cup.mat_label().is_empty() else ""
-		_bracket_stack.add_child(CareerFifa.text("%s  ·  %s  ·  %s%s" % [line, rival.name, rival.gym, where], 22, CareerStyle.TEXT, true))
-	_bracket_stack.add_child(CareerFifa.pad_prompt(["✕ STEP ON THE MAT", "○ BACK"], 22))
+	_bracket_stack = CareerBracketView.overlay(_bracket, session, "✕ STEP ON THE MAT")
 	_stroll.set_process_unhandled_input(false)
 	_stroll.hold = true
 	_stroll.retarget(Vector2.INF, "")

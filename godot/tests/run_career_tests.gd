@@ -1507,12 +1507,15 @@ func _fight_day_flow() -> void:
 	# The podium is where the hall lies under the mat he was called to (EventVenue.play_on).
 	_expect(stroll != null and stroll.target.distance_to(VenueWalkway.for_rules(awards.official_arena.event_rules()).podium_mark) < 0.01, "the medallist walks from the mat to the podium first (operator 09/12/2026)")
 	var errand: ArenaQuests = stroll.get_node_or_null("ArenaQuests") as ArenaQuests if stroll != null else null
-	_expect(errand != null and errand.shown().size() == 1 and errand.place_of(errand.current()).is_equal_approx(stroll.target), "and the board points at the podium (operator 18/12/2026: \"a hud de mini quests sumiu\")")
+	_expect(errand != null and errand.shown().size() == 1 and errand.current().key == "R1" and errand.place_of(errand.current()).is_equal_approx(stroll.target), "and the board points at the podium (operator 18/12/2026: \"a hud de mini quests sumiu\")")
 	if stroll != null:
-		var skip: InputEventJoypadButton = InputEventJoypadButton.new()
-		skip.button_index = JOY_BUTTON_B
-		skip.pressed = true
-		stroll._unhandled_input(skip)  # ○ skips the walk
+		root.push_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
+		_expect(awards._bracket != null and stroll.hold and not awards._presenting, "R1 opens the completed bracket before medals")
+		root.push_input(_pad_press(JOY_BUTTON_B))
+		_expect(awards._bracket == null and not stroll.hold and not awards._presenting, "back resumes the walk")
+		root.push_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
+		root.push_input(_pad_press(JOY_BUTTON_A))
+		_expect(awards._presenting and stroll.is_queued_for_deletion(), "confirm on the final bracket presents the medals")
 	_expect(awards != null and awards.athletes.size() == 4 and awards.skin == "ibjjf", "gold presents both finalists and both IBJJF bronze medalists in the arena")
 	_expect(session.last_summary.event_over and session.last_summary.placement == 1, "three wins: gold")
 	if awards != null:
