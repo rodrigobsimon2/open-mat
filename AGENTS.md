@@ -377,6 +377,14 @@ teste da versão lê como versão. O README leva a logo, o resumo, as perguntas 
 os créditos.
 A versão em inglês fica em `site/en/index.html` (operador, 16/12/2026), com o
 mesmo CSS: toda mudança de texto entra nas duas páginas.
+**SEO e favicon** (operador, 24/12/2026: "atualize o SEO da página, e troque o fav
+icon para a logo que temos"). O favicon é o `icon.ico` do jogo copiado para
+`site/favicon.ico`, com `apple-touch-icon.png` (180 px) do mesmo `icon.png`. A imagem
+de compartilhamento `og.jpg` (1200 × 630) é a logo sobre o fundo da página, sem a
+capa. Cada página tem canonical, hreflang (x-default em inglês), Open Graph, cartão
+do Twitter e um JSON-LD `VideoGame` sem número de versão, porque o teste da versão
+lê todo `x.y.z` da página. `robots.txt` e `sitemap.xml` listam as duas. Os números da
+descrição (383 transições, 5 arenas) acompanham os da página.
 Mostra os downloads, como abrir, a versão, o link do código e os
 avisos (projeto sem fins lucrativos, sem vínculo, marcas, material do jogo
 original, Face Scan e pedido de retirada). A versão escrita na página tem de ser a
