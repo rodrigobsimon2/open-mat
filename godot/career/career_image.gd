@@ -104,12 +104,20 @@ static func mood_text(deal: Dictionary) -> String:
 	return LocalText.message("HAPPY (%s%% PAY)" if value > 0 else "UNHAPPY (%s%% PAY)") % pay
 
 
-static func speak(state: CareerState, humble: bool, rival: String = "") -> void:
-	## A public answer: image, every signed brand, and the bet on the next bout.
+static func image_step(humble: bool, echo: bool = false) -> int:
+	## What one answer moves the image; half when it repeats what he already said
+	## elsewhere (CareerSocial after the interview). Example: image_step(false, true) -> -10
 	var step: int = HUMBLE_STEP if humble else TRASH_STEP
-	state.public_image = clampi(state.public_image + step, -LIMIT, LIMIT)
+	@warning_ignore("integer_division")
+	return step / 2 if echo else step
+
+
+static func speak(state: CareerState, humble: bool, rival: String = "", echo: bool = false) -> void:
+	## A public answer: image, every signed brand, and the bet on the next bout. An `echo`
+	## moves the image by half and the brands, who already heard it, not at all.
+	state.public_image = clampi(state.public_image + image_step(humble, echo), -LIMIT, LIMIT)
 	for sponsor_id: String in state.sponsors:
-		_react(state.sponsors[sponsor_id], tone(CareerCatalog.sponsor(sponsor_id)), humble)
+		_react(state.sponsors[sponsor_id], "" if echo else tone(CareerCatalog.sponsor(sponsor_id)), humble)
 	if humble:
 		return
 	state.rival_name = rival

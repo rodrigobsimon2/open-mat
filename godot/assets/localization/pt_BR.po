@@ -6427,3 +6427,60 @@ msgstr "Vire o celular na horizontal e teste os dois analógicos. Use o direcion
 
 msgid "Pairing code"
 msgstr "Código de pareamento"
+
+msgid "EVENT SUMMARY · %s"
+msgstr "RESUMO DO EVENTO · %s"
+
+msgid "CONTINUE WITHOUT POSTING"
+msgstr "SEGUIR SEM POSTAR"
+
+msgid "POCKETED AT THE EVENT"
+msgstr "EMBOLSADO NO EVENTO"
+
+msgid "BOUT BY BOUT · GRADE · MC"
+msgstr "LUTA A LUTA · NOTA · MC"
+
+msgid "PERFORMANCE"
+msgstr "DESEMPENHO"
+
+msgid "FORFEIT"
+msgstr "DESISTÊNCIA"
+
+msgid "MATFEED · POST ABOUT THE EVENT"
+msgstr "MATFEED · POSTAR SOBRE O EVENTO"
+
+msgid "THANK THE TEAM"
+msgstr "AGRADECER À EQUIPE"
+
+msgid "CALL HIM OUT"
+msgstr "PROVOCAR"
+
+msgid "TAG THE SPONSOR"
+msgstr "MARCAR O PATROCINADOR"
+
+msgid "✕ POST"
+msgstr "✕ POSTAR"
+
+msgid "%s followers"
+msgstr "%s seguidores"
+
+msgid "%s trusts you more"
+msgstr "%s confia mais em você"
+
+msgid "%s closer"
+msgstr "%s mais próximo"
+
+msgid "%s further away"
+msgstr "%s mais distante"
+
+msgid "%s thanks %s for being in his corner."
+msgstr "%s agradece a %s por estar no seu corner."
+
+msgid "\"%s, you know where to find me.\" %s wants it again."
+msgstr "\"%s, você sabe onde me achar.\" %s quer lutar de novo."
+
+msgid "%s says %s got lucky and asks for the rematch."
+msgstr "%s diz que %s deu sorte e pede a revanche."
+
+msgid "%s thanks the team and %s for the battle."
+msgstr "%s agradece à equipe e a %s pela guerra."

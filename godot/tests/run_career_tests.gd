@@ -776,6 +776,13 @@ func _contains_photo(panel: Node, file: String) -> bool:
 	return false
 
 
+func _has_text(panel: Node, wanted: String) -> bool:
+	for label: Label in panel.find_children("*", "Label", true, false):
+		if wanted in label.text:
+			return true
+	return false
+
+
 func _media_frame(panel: Node) -> String:
 	var frame: TextureRect = panel.find_child("MediaFrame", true, false) as TextureRect
 	return frame.texture.resource_path if frame != null and frame.texture != null else ""
@@ -1596,7 +1603,6 @@ func _fight_day_flow() -> void:
 		_expect(not session.last_summary.interview_posted.is_empty() and session.state.followers > followers_before, "after the third answer the interview is posted, in the tone he took most")
 		interview.next_question()
 		_expect(gold_lobby.interview == null and gold_lobby.activity == "walk" and not gold_lobby.interview_open(), "the interview over, he walks on and it is not asked again")
-		session.last_summary.interview_posted = ""  # the rest of this test answers in the summary
 		# Operator 18/12/2026: with everything over, LEAVE THE EVENT is the career menu, "sem
 		# perder o progresso pois acabou mesmo".
 		session.state.absolute_entries.append(session.division_event_id())
@@ -1641,11 +1647,22 @@ func _fight_day_flow() -> void:
 	await process_frame
 	back = current_scene as CareerHub
 	_expect(back != null and back.fight_day.show_summary, "the way out of the arena opens the recorded summary")
-	_expect(back.fight_day.interview_buttons.size() == 2, "Push Press BJJ asks in the summary when he did not talk at the arena")
-	_expect(_contains_photo(back.fight_day, "cj-post-interview.jpg"), "post-event interview uses the interview photo")
+	# Operator 24/12/2026: no Push Press interview in the career menu; the event summary
+	# says what the event paid and how each bout went, and offers the athlete's own post.
+	var day: Array[Dictionary] = CareerResults.event_bouts(session.state)
+	var paid: int = 0
+	for bout: Dictionary in day:
+		paid += int(bout["cash"])
+	_expect(day.size() >= 2 and back.fight_day.bout_rows.size() == day.size() and not str(day[0].get("grade", "x")).is_empty(), "one row per bout of the event, first to last, with its grade")
+	_expect(_has_text(back.fight_day, CareerStyle.money(paid)) and paid > 0 and CareerResults.event_earnings(day).has("FIGHT BONUS"), "what the event paid, line by line")
+	_expect(back.fight_day.post_buttons.size() == 2 and not _has_text(back.fight_day, "PUSH PRESS"), "two posts on offer with no brand signed, and no Push Press interview in the menu")
+	_expect(_contains_photo(back.fight_day, "cj-post-interview.jpg"), "the event summary keeps its photo")
 	var followers: int = session.state.followers
-	back.fight_day._answer(false)
-	_expect(session.state.followers > followers and not session.state.latest_interview.is_empty() and session.state.feed[0]["outlet"] == "push_press" and bool(session.state.feed[0]["read"]), "the callout stays in the reporter's conversation, already read")
+	var image: int = session.state.public_image
+	var talked: bool = not session.last_summary.interview_posted.is_empty()
+	back.fight_day._post(CareerSocial.CALLOUT)
+	_expect(session.state.followers > followers and str(session.state.feed[0]["outlet"]) == CareerSocial.OUTLET and bool(session.state.feed[0]["read"]), "the callout is posted to his own feed, already read")
+	_expect(session.state.public_image == image + CareerImage.image_step(false, talked) and back.fight_day.post_buttons.is_empty() and not session.last_summary.social_posted.is_empty(), "one post per event; after the interview it moves the image by half")
 	_expect(session.state.ibjjf_results.size() == 1, "Open gold counts for the ranking")
 	back.fight_day._continue()
 	await process_frame
@@ -1990,6 +2007,29 @@ func _pad_press(button: JoyButton) -> InputEventJoypadButton:
 	return event
 
 
+func _test_social_posts() -> void:
+	## Operator 24/12/2026: the post in the career menu, "com suas penalidades e consequências".
+	var state: CareerState = CareerState.new_career()
+	state.followers = 500
+	for id: String in ["adidas", "red_bull"]:
+		state.sponsors[id] = CareerSponsorship.new_deal(CareerCatalog.sponsor(id), 1000, state.stamp())
+	state.sponsors["adidas"]["mood"] = -1
+	var summary: CareerResults.Summary = CareerResults.Summary.new()
+	summary.opponent = "Ryan Cole"
+	summary.followers = 80
+	_expect(CareerSocial.kinds(state).size() == 3 and CareerSocial.brand(state) == "adidas", "with a deal signed the brand post tags the brand that trusts him least")
+	CareerSocial.publish(state, summary, CareerSocial.BRAND)
+	_expect(CareerImage.mood(state.sponsors["adidas"]) == 0 and state.followers == 520 and state.public_image == 0, "the brand post: one step of trust, a few followers, the image untouched")
+	_expect(CareerSocial.kinds(state).size() == 2, "one brand post a month")
+	_expect(CareerSocial.followers(summary, CareerSocial.CALLOUT) == CareerSocial.CALLOUT_LOSS, "calling out after a defeat costs followers")
+	summary.won = true
+	_expect(CareerSocial.followers(summary, CareerSocial.CALLOUT) == 160, "after a win it pays twice the bout")
+	summary.interview_posted = "said at the reporter"
+	CareerSocial.publish(state, summary, CareerSocial.CALLOUT)
+	_expect(state.public_image == -10 and state.callout == "Ryan Cole" and CareerImage.mood(state.sponsors["red_bull"]) == 0, "after the interview the post moves the image by half and the brands not at all")
+	_expect(not " ".join(CareerSocial.consequences(state, summary, CareerSocial.THANKS)).is_empty() and str(state.feed[0]["outlet"]) == CareerSocial.OUTLET, "each post says what it does, and stays in his own feed")
+
+
 func _test_public_image() -> void:
 	## Operator 10/12/2026: what humble and trash talk do, and who likes which.
 	var state: CareerState = CareerState.new_career()
@@ -1999,6 +2039,7 @@ func _test_public_image() -> void:
 	summary.opponent = "Ryan Cole"
 	summary.followers = 80
 	CareerMedia.answer_interview(state, summary, false)
+	_test_social_posts()
 	_expect(state.public_image == -20 and state.rival_name == "Ryan Cole" and state.callout == "Ryan Cole", "trash talk names a rival and hurts the image")
 	_expect(str(state.feed[0]["outlet"]) == "push_press" and bool(state.feed[0]["read"]), "the interview stays in the reporter's conversation, already read")
 	_expect(CareerImage.mood(state.sponsors["adidas"]) == -1 and CareerImage.mood(state.sponsors["red_bull"]) == 1 and CareerImage.mood(state.sponsors["braus"]) == 0, "each brand reacts by its own tone")

@@ -1815,6 +1815,25 @@ POST-FIGHT → HUB`.
   Sem o arquivo assado, vale só o traçado antigo. Regressão em
   `run_venue_walkway_tests.gd` (`_test_open_floor`). Conferido só por teste e
   pelos mapas; nada visto rodando.
+- **Resumo do evento e post nas redes** (operador, 24/12/2026: "não tem que ter
+  entrevista push press no menu da carreira, vamos substituir isso para postagem nas
+  redes sociais, no evento mantenha entrevista push press caso haja resultado de podio",
+  "nesse pós eventos do menu da carreira vai ter quanto embolsamos do evento, qual
+  performance de cada luta"). Onde este item contradiz os anteriores, vale este. A
+  entrevista da Push Press só existe no repórter, na arena, com medalha. O resumo do
+  menu (`CareerFightDayView`) mostra o que o evento pagou linha por linha
+  (`CareerResults.event_earnings`), os seguidores e uma linha por luta do dia com
+  resultado, método, nota e MC (`event_bouts`: categoria e Absolute juntos; cada luta
+  guarda `earnings` e `followers` no histórico). Com o evento encerrado, `CareerSocial`
+  oferece um post, ou nenhum (SEGUIR SEM POSTAR): AGRADECER (+40 seguidores, imagem +15,
+  aproxima o rival), PROVOCAR (o dobro dos seguidores da luta depois de vitória, −100
+  depois de derrota, imagem −20, afasta o rival, motiva o próximo adversário) e MARCAR O
+  PATROCINADOR (+20 seguidores e um degrau de confiança da marca assinada que menos
+  confia, uma vez por mês). Cada opção escreve as consequências antes do ✕. Quem já
+  falou no repórter move a imagem pela metade e não mexe de novo no humor das marcas
+  (`CareerImage.speak` com `echo`). O post fica na conversa MATFEED, já lido. Números
+  são calibração minha. Regressão em `run_career_tests.gd` (`_test_social_posts`).
+  Conferido por teste e por captura offscreen em inglês e português; não jogado.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos

@@ -281,7 +281,7 @@ func _career_fight(hub: CareerHub) -> void:
 	while session.cup.next_opponent() != null and not session.last_summary.event_over:
 		session.record_bout(true, "submission", 3)
 	hub.open_fight_day(true)
-	await _save(hub, "career-podium-interview")
+	await _save(hub, "career-event-summary")
 
 
 func _arena(ruleset: String) -> void:

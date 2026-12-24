@@ -428,11 +428,6 @@ static func enabled_only(orgs: PackedStringArray) -> PackedStringArray:
 	return kept
 
 
-static func interview_question(summary: CareerResults.Summary, event_name: String) -> String:
-	## The question the summary asks when he did not talk at the reporter (CareerInterviewScript).
-	return CareerInterviewScript.opening(summary, event_name)
-
-
 static func answer_interview(state: CareerState, summary: CareerResults.Summary, humble: bool) -> String:
 	## Push Press BJJ: humble +60 followers; callout doubles the bout's followers. Both
 	## move the public image and the sponsors (CareerImage.speak).

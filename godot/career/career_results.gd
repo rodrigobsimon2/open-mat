@@ -70,6 +70,8 @@ class Summary:
 	var action_lines: Array[String] = []
 	## The interview answered in the arena (ArenaInterview): what was posted.
 	var interview_posted: String = ""
+	## The athlete's own post in the career menu (CareerSocial): what was posted.
+	var social_posted: String = ""
 
 	func net() -> int:
 		var total: int = 0
@@ -163,7 +165,8 @@ static func apply_bout(
 	CareerSponsorship.record_bout(state, summary)
 	CareerMedia.contract_bout(state, event, summary)
 	var logged: Dictionary = {"date": state.date_text(), "event": event.name, "org": event.org, "opponent": opponent,
-		"won": won, "method": method, "placement": summary.placement, "cash": summary.net()}
+		"won": won, "method": method, "placement": summary.placement, "cash": summary.net(),
+		"earnings": summary.earnings.duplicate(), "followers": summary.followers}
 	if not summary.gesture.is_empty():
 		logged.merge({"gesture": summary.gesture, "gesture_fans": summary.gesture_fans,
 			"gesture_relation": summary.gesture_relation, "roster_id": summary.roster_id})
@@ -178,6 +181,27 @@ static func apply_bout(
 	summary.outlet = CareerCatalog.news_outlet(event.org)
 	state.post(summary.outlet, summary.headline, summary.followers)
 	return summary
+
+
+static func event_bouts(state: CareerState) -> Array[Dictionary]:
+	## The bouts of the event just fought, first to last: the newest rows of the record
+	## with one date (the division and its Absolute are the same day).
+	var rows: Array[Dictionary] = []
+	for row: Dictionary in state.bout_results:
+		if row.get("date") != state.bout_results[0].get("date"):
+			break
+		rows.push_front(row)
+	return rows
+
+
+static func event_earnings(rows: Array[Dictionary]) -> Dictionary:
+	## What those bouts paid, line by line. Example: {"FIGHT BONUS": 1500, "PERFORMANCE": 950}
+	var lines: Dictionary = {}
+	for row: Dictionary in rows:
+		var paid: Dictionary = row.get("earnings", {})
+		for key: String in paid:
+			lines[key] = int(lines.get(key, 0)) + int(paid[key])
+	return lines
 
 
 static func equipped_level(profile: CafProfile, id: String) -> int:
