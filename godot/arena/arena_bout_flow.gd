@@ -110,6 +110,17 @@ static func close_bout_stats(arena: GrapplingArena, winner: int, kind: String) -
 	stats.finish(winner, kind, distance, arena.trailed)
 
 
+static func track_penalties(arena: GrapplingArena) -> void:
+	## The penalties of each card, where the grade reads them (PerformanceMeter).
+	if arena.bout == null:
+		return
+	for fighter: int in range(2):
+		if arena.bout.adcc != null:
+			arena.bout_stats.penalties[fighter] = arena.bout.adcc.cards[fighter].penalties
+		elif arena.bout.points != null:
+			arena.bout_stats.penalties[fighter] = arena.bout.points.cards[fighter].penalties
+
+
 static func update_clutch(arena: GrapplingArena) -> void:
 	## CLUTCH: behind on the IBJJF scoreboard with a minute or less on the clock.
 	## Also remembers who trailed (comeback wins).

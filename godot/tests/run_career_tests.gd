@@ -307,18 +307,55 @@ func _cup(size: int) -> CareerTournament:
 	return CareerTournament.create(event, 64, "Checkmat", "Alex")
 
 
+func _test_performance_meter() -> void:
+	## Operator 24/12/2026: the grade read live from what he did, and the bar that shows it.
+	var stats := BoutStats.new()
+	_expect(is_equal_approx(PerformanceMeter.score(stats, 0), PerformanceMeter.START) and PerformanceMeter.letter(PerformanceMeter.START) == "C", "the bout starts on a C")
+	_expect(is_equal_approx(PerformanceMeter.repeated(8.0, 2), 12.8) and PerformanceMeter.letter(85.0) == "A+" and PerformanceMeter.letter(24.9) == "D", "the second time is worth less; the letters by their floors")
+	for index: int in 12:
+		stats.attempted(0, RouteTags.PASS)
+		stats.completed(0, RouteTags.PASS, "GROUND_HALFGUARD")
+	_expect(PerformanceMeter.score(stats, 0) < PerformanceMeter.START + 8.0 * 2.5 + 0.01, "passing and letting go twelve times buys no grade")
+	var before: float = PerformanceMeter.score(stats, 0)
+	stats.completed(1, RouteTags.SWEEP, "GROUND_HALFGUARD")
+	stats.penalties[0] = 1
+	_expect(is_equal_approx(PerformanceMeter.score(stats, 0), before - 4.0 - PerformanceMeter.PENALTY), "a position given up and a penalty bring it down")
+	stats.chase_started(0, RouteTags.SUB_ARM)
+	stats.chase_tick(0.9, 1.0)
+	stats.chase_ended("escape")
+	_expect(PerformanceMeter.threats(stats, 0) == 1 and PerformanceMeter.figures(stats, 0) == PackedInt32Array([12, 1, 0, 100]), "a real threat counts, and the four numbers say what he did")
+	_expect(PerformanceMeter.final_score(BoutStats.new(), 0, false, "points") < 25.0 and PerformanceMeter.final_score(BoutStats.new(), 0, true, "submission") >= 65.0, "the result on top: a bare defeat is a D, a bare finish an A")
+	var seen: Dictionary = {}
+	_expect(PerformanceMeter.last_move(stats, seen) != "" and PerformanceMeter.last_move(stats, seen) == "", "the last move is named once")
+	var bar := PerformanceBar.new()
+	root.add_child(bar)
+	bar.refresh(BoutStats.new(), false, false, "")
+	_expect(bar.letter == "C" and bar.figure_labels.size() == 4 and bar.get_rect().end.x <= 1920.0 - 48.0 + 0.5 and bar.position.y < 100.0, "the bar sits in the top-right corner, on a C")
+	var fresh := BoutStats.new()
+	fresh.completed(0, RouteTags.TAKEDOWN, "NEUTRAL")
+	fresh.completed(0, RouteTags.BACK_TAKE, "GROUND_TURTLE")
+	bar.refresh(fresh, false, false, "")
+	_expect(bar.letter == "B" and bar.figure_labels[0].text == "2" and bar.move_label.text.begins_with("+") and bar.move_label.modulate.a > 0.0, "two positions: a B, the count, and the move named as it goes up")
+	bar.refresh(fresh, true, true, "submission")
+	_expect(bar.letter == "A" and is_equal_approx(bar.value, PerformanceMeter.final_score(fresh, 0, true, "submission")), "the bout over, the bar shows the grade that pays")
+	bar.free()
+
+
 func _test_tournament() -> void:
 	var stats := BoutStats.new()
 	_expect(CareerResults.performance(false, "points", stats) == "D", "baseline grade")
-	stats.add(0, "positions_scored", 2)
+	stats.completed(0, RouteTags.TAKEDOWN, "NEUTRAL")
+	stats.completed(0, RouteTags.PASS, "GROUND_HALFGUARD")
 	stats.add(0, "blocks", 3)
-	_expect(CareerResults.performance(false, "points", stats) == "A", "good performances pay even in defeat")
+	_expect(CareerResults.performance(false, "points", stats) == "B", "good performances pay even in defeat")
+	_expect(CareerResults.performance(true, "submission", stats) == "A+", "and a finish on top of them is the best grade")
 	_expect(CareerResults.performance(false, "forfeit", stats).is_empty(), "no grade for quitting")
 	var career := CareerState.new_career()
 	var cash: int = career.cash
 	var result := CareerResults.apply_bout(career, CareerCalendar.events_in(2026, 1)[0], _cup(2), true, "points", 750, "Rival", null, stats)
-	_expect(result.grade == "A+" and result.net() == 1750 and career.cash == cash + result.net(), "grade and fight bonus paid once")
-	_expect(career.bout_results[0]["grade"] == "A+" and not result.grade_line().is_empty(), "grade recorded and displayed")
+	_expect(result.grade == "A" and result.net() == 1450 and career.cash == cash + result.net(), "grade and fight bonus paid once")
+	_expect(career.bout_results[0]["grade"] == "A" and is_equal_approx(result.grade_score, PerformanceMeter.final_score(stats, 0, true, "points")), "grade recorded, with the score behind it")
+	_test_performance_meter()
 	var cup: CareerTournament = _cup(8)
 	_expect(cup.entrants.size() == 8 and cup.round_title() == "QUARTERFINAL", "8-man bracket starts at the quarterfinal")
 	_expect(cup.next_opponent() != null and not cup.next_opponent().is_player, "a fictional opponent")
@@ -1406,7 +1443,9 @@ func _fight_day_flow() -> void:
 		# and then the neck; △ sits him on the seat, not inside the backrest; L1 opens the bracket.
 		var view: Camera3D = lobby._stroll.camera
 		_expect(root.get_camera_3d() == view and lobby._stroll.find_children("*", "MeshInstance3D", false, false).is_empty(), "the camera is the walk's and no ring marks the floor (operator 13/12/2026)")
-		_expect(lobby._notice_label.text == session.last_summary.grade_line() + "    " + session.last_summary.gesture_line() and lobby._notice_label.position.y > 540.0, "performance bonus stays at the bottom")
+		_expect(lobby._notice_label.text == session.last_summary.gesture_line() and (lobby.grade_bar != null) == (not session.last_summary.grade.is_empty()), "the gesture stays at the bottom, and a graded bout brings its bar")
+		if lobby.grade_bar != null:
+			_expect(lobby.grade_bar.letter == session.last_summary.grade and "MC" in lobby.grade_bar.move_label.text and lobby.grade_bar.position.y > 540.0, "the bar of the bout at the bottom, with what the grade paid (operator 24/12/2026)")
 		# Operator 13/12/2026: each prompt shows only where the thing is done.
 		var way: VenueWalkway = lobby.way
 		var mats: Rect2 = WarmupArea.mats_rect(way)

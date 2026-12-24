@@ -34,6 +34,8 @@ static func worlds_invite(state: CareerState, event: CareerCalendar.CareerEvent,
 
 class Summary:
 	var grade: String = ""
+	## The 0..100 behind the letter (PerformanceMeter.final_score).
+	var grade_score: float = 0.0
 	var gesture := ""
 	var gesture_fans := 0
 	var gesture_relation := 0
@@ -46,11 +48,6 @@ class Summary:
 		if not roster_id.is_empty():
 			line += " · " + LocalText.message("%s rapport") % CareerStyle.signed(gesture_relation)
 		return line
-
-	func grade_line() -> String:
-		if grade.is_empty():
-			return ""
-		return LocalText.message("GRADE %s · +%s") % [grade, CareerStyle.money(earnings["PERFORMANCE"])]
 
 	var won: bool = false
 	var method: String = ""
@@ -80,32 +77,16 @@ class Summary:
 		return total
 
 
-## Paid once with the bout. Cap each category so a repeated block or a
-## release/re-entry loop cannot buy the highest grade.
+## Paid once with the bout, by the letter of PerformanceMeter.
 const GRADE_BONUS: Dictionary = {"D": 100, "C": 250, "B": 450, "A": 700, "A+": 1000}
 
 
 static func performance(won: bool, method: String, stats: BoutStats) -> String:
+	## The letter of the player's bout, "" where none is given: the same reading the bar
+	## showed as he fought (PerformanceMeter), with the result on top.
 	if stats == null or method == "forfeit" or (method == "dq" and not won):
 		return ""
-	var score: int = 3 if won else 0
-	if won and method == "submission":
-		score += 4
-	score += mini(4, 2 * stats.count(0, "positions_scored"))
-	score += mini(2, stats.count(0, "blocks") + stats.count(0, "sub_escaped"))
-	score += mini(2, stats.count(0, "escape") + stats.count(0, "guard_retained"))
-	for chase: Dictionary in stats.chases[0]:
-		if float(chase["peak"]) >= IbjjfScoring.ADVANTAGE_PROGRESS:
-			score += 2
-			break
-	score -= mini(3, stats.count(1, "positions_scored"))
-	if score >= 9:
-		return "A+"
-	if score >= 6:
-		return "A"
-	if score >= 4:
-		return "B"
-	return "C" if score >= 2 else "D"
+	return PerformanceMeter.letter(PerformanceMeter.final_score(stats, 0, won, method))
 
 
 static func apply_bout(
@@ -126,6 +107,7 @@ static func apply_bout(
 	summary.opponent = opponent
 	summary.grade = performance(won, method, stats)
 	if not summary.grade.is_empty():
+		summary.grade_score = PerformanceMeter.final_score(stats, 0, won, method)
 		summary.earnings["PERFORMANCE"] = GRADE_BONUS[summary.grade]
 	if fight_bonus > 0:  # what the bout used to pay in skill points (CafProfile.award_bout)
 		summary.earnings["FIGHT BONUS"] = fight_bonus

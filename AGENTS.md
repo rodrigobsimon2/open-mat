@@ -1834,6 +1834,30 @@ POST-FIGHT → HUB`.
   (`CareerImage.speak` com `echo`). O post fica na conversa MATFEED, já lido. Números
   são calibração minha. Regressão em `run_career_tests.gd` (`_test_social_posts`).
   Conferido por teste e por captura offscreen em inglês e português; não jogado.
+- **Barra de desempenho** (operador, 24/12/2026: "aquele tooltip de performance pode
+  sair e virar um resumo tipo no 2K, ele vai ficar no lugar de onde fica a logo da
+  transmissão", "transições suaves e crie uma maneira de avaliar a performance baseado
+  nas movimentações"). Onde este item contradiz os anteriores, vale este.
+  `PerformanceMeter` (`godot/grappling/`) lê o `BoutStats` ao vivo: a nota vai de 0 a 100
+  a partir de 30. Sobem queda, passagem e raspagem (8), costas (10), avanço e fuga (6),
+  reposição (5), bloqueio (3), fuga de finalização (5) e ameaça real de finalização (7).
+  Descem posição cedida (3 a 5), movimento próprio bloqueado (1,5), ameaça sofrida (4) e
+  punição (6, `BoutStats.penalties`, copiada dos cartões a cada tick). A enésima
+  repetição da mesma coisa vale 60% da anterior, no máximo 2,5 vezes a primeira. No fim
+  entra o resultado: vitória +15, por finalização +20 a mais, derrota por pontos −6,
+  finalizado −15. Letras: A+ 85, A 65, B 45, C 25, D abaixo. É essa a nota que paga
+  (`CareerResults.performance`, mesma tabela de MC). `PerformanceBar` mostra, só em luta
+  da carreira, o medidor, a letra e quatro números (POS posições ganhas, FIN tentativas
+  de finalização, DEF bloqueios e fugas de finalização, % dos movimentos que entraram) no
+  canto superior direito, nos três placares. A marca da transmissão saiu da IBJJF e dos
+  UFC BJJ Opens; a pílula com o nome dela e as logos do UFC BJJ e do ADCC dentro do placar
+  ficam. O medidor desliza em 0,25 s, a letra pulsa ao mudar e o último movimento aparece
+  por 1,6 s; com Reduzir movimento troca na hora. No aquecimento a barra volta embaixo, à
+  esquerda, com o MC que a nota pagou, e some em 8 s (o quadro de objetivos ocupa o canto
+  de cima); o texto "GRADE B · +450" saiu. Números são calibração minha. Regressão em
+  `run_career_tests.gd` (`_test_performance_meter`) e `run_ibjjf_tests.gd`. Conferido por
+  teste e por captura offscreen do HUD em português; os movimentos e a calibração das
+  notas não foram vistos numa luta jogada.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos

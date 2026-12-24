@@ -6484,3 +6484,36 @@ msgstr "%s diz que %s deu sorte e pede a revanche."
 
 msgid "%s thanks the team and %s for the battle."
 msgstr "%s agradece à equipe e a %s pela guerra."
+
+msgid "GUARD PASS"
+msgstr "PASSAGEM"
+
+msgid "SWEEP"
+msgstr "RASPAGEM"
+
+msgid "BACK TAKE"
+msgstr "COSTAS"
+
+msgid "TOP ADVANCE"
+msgstr "AVANÇO"
+
+msgid "ESCAPED"
+msgstr "FUGA"
+
+msgid "GUARD RECOVERY"
+msgstr "REPOSIÇÃO"
+
+msgid "GUARD PULL"
+msgstr "PUXADA"
+
+msgid "BLOCKED"
+msgstr "BLOQUEIO"
+
+msgid "POS"
+msgstr "POS"
+
+msgid "SUB"
+msgstr "FIN"
+
+msgid "DEF"
+msgstr "DEF"

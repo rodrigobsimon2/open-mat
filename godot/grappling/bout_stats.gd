@@ -20,6 +20,8 @@ var stopped: Array[Dictionary] = [{}, {}]
 ## Submission chases: [fighter] -> Array of {"kind", "peak" 0..1, "result"}.
 var chases: Array[Array] = [[], []]
 var hold_seconds: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+## Penalties on each one's card so far (the arena copies them from the match every tick).
+var penalties: PackedInt32Array = PackedInt32Array([0, 0])
 ## Running chase (attacker index, kind, peak meter), -1 = none.
 var _chase_attacker: int = -1
 var _chase_kind: String = ""

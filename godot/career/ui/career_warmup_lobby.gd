@@ -86,6 +86,8 @@ var start_at: Vector2 = Vector2.INF
 var spots: Array[Spot] = []
 ## The spot he stands in now (null: none), whose prompt shows.
 var near: Spot
+## The grade of the bout just fought, while it shows (null with none).
+var grade_bar: PerformanceBar
 ## The interview at the reporter, while it lasts.
 var interview: ArenaInterview
 ## The spinner turns: the next bout's arena is loading.
@@ -225,11 +227,19 @@ func _build_hud() -> void:
 	add_child(layer)
 	_notice_label = BroadcastStyle.label("", 24, Color.WHITE, true)
 	_notice_label.position = Vector2(80.0, 930.0)
-	if summary_pending and session.last_summary != null:
-		_notice_label.text = session.last_summary.grade_line()
-		if not session.last_summary.gesture.is_empty():
-			_notice_label.text += "    " + session.last_summary.gesture_line()
 	layer.add_child(_notice_label)
+	var summary: CareerResults.Summary = session.last_summary
+	if not summary_pending or summary == null:
+		return
+	_notice_label.text = summary.gesture_line()
+	if summary.grade.is_empty():
+		return
+	# Operator 24/12/2026: the grade is the bar of the bout, not a line of text. Here it
+	# says what it paid, over the notice, and fades (the quest board has the top corner).
+	grade_bar = PerformanceBar.new()
+	layer.add_child(grade_bar)
+	grade_bar.position = Vector2(80.0, 850.0)
+	grade_bar.settle(arena.bout_stats, summary.grade_score, "+" + CareerStyle.money(summary.earnings["PERFORMANCE"]))
 
 
 func _begin_walk(from_bout: bool) -> void:

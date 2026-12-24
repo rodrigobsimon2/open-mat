@@ -10,7 +10,9 @@ extends Control
 ## opponent on the right with the white edge; points in a white box with a
 ## black number, ADV gold, PEN red, countdown in the middle. The latest call
 ## (+2 TAKEDOWN, ADVANTAGE, PENALTY) flashes above the scorer's side and the
-## banner reads the result at the end. A stream watermark sits top-right.
+## banner reads the result at the end. The stream is named on the pill; its watermark left
+## the top-right corner to PerformanceBar (operator 24/12/2026: "pode remover o logo da
+## transmissão pois temos qual o tipo de transmissão na hud da luta").
 ## While points are being stabilized, a "+N · 3-SECOND COUNT" bar fills over
 ## the scorer's name (IbjjfMatch.stabilizing_share), like the referee's count.
 ## Stamina bars go just above each name (StaminaHud.place, flat). Everything
@@ -37,10 +39,6 @@ const ROYAL_BLUE: Color = BroadcastStyle.EDGE_BLUE
 const GOLD: Color = Color("#443820")
 const PEN_RED: Color = Color("#4a2629")  # penalty plate; CORNER_RED text on it reads 5.0:1
 const GOLD_INK: Color = Color("#ffe0a0")
-const STREAM_LOGOS: Dictionary = {
-	"flograppling": "res://assets/career/media/flograppling.png",
-	"youtube": "res://assets/career/media/youtube_one.png",
-}
 const STREAM_TITLES: Dictionary = {
 	"flograppling": "FLO | GRAPPLING", "youtube": "▶ YOUTUBE LIVE", "ufc_fight_pass": "UFC FIGHT PASS"
 }
@@ -56,9 +54,7 @@ var advantage_labels: Array[Label] = []
 var penalty_labels: Array[Label] = []
 var advantage_boxes: Array[ColorRect] = []
 var penalty_captions: Array[Label] = []
-var watermark: TextureRect
 ## The white plate a dark stream mark sits on (operator 19/12/2026: the YouTube mark).
-var watermark_plate: Panel
 var count_box: ColorRect
 var count_fill: ColorRect
 var count_label: Label
@@ -92,7 +88,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_strip()
 	_build_banner()
-	_build_watermark()
 	call_label = BroadcastStyle.label("", 24, Color.WHITE, true)
 	call_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	call_label.add_theme_constant_override("outline_size", 6)
@@ -207,27 +202,6 @@ func _build_banner() -> void:
 	pill.add_child(stream_label)
 
 
-func _build_watermark() -> void:
-	watermark_plate = Panel.new()
-	watermark_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var plate: StyleBoxFlat = StyleBoxFlat.new()
-	plate.bg_color = UiTokens.LOGO_PLATE
-	plate.set_corner_radius_all(UiTokens.LOGO_PLATE_RADIUS)
-	watermark_plate.add_theme_stylebox_override("panel", plate)
-	watermark_plate.position = Vector2(1920.0 - 48.0 - 150.0 - 12.0, 32.0 - 6.0)
-	watermark_plate.size = Vector2(150.0 + 24.0, 64.0 + 12.0)
-	watermark_plate.visible = false
-	add_child(watermark_plate)
-	watermark = TextureRect.new()
-	watermark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	watermark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	watermark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	watermark.position = Vector2(1920.0 - 48.0 - 150.0, 32.0)
-	watermark.size = Vector2(150.0, 64.0)
-	watermark.modulate = Color(1, 1, 1, 0.85)
-	add_child(watermark)
-
-
 func _build_count() -> void:
 	count_box = _box(self, Rect2(0.0, 0.0, 300.0, 30.0), Color(0.05, 0.06, 0.08, 0.92))
 	count_fill = _box(count_box, Rect2(0.0, 26.0, 0.0, 4.0), GOLD)
@@ -251,11 +225,6 @@ func show_count(match_state: IbjjfMatch) -> void:
 func configure(stream: String, event_title: String, mat_label: String) -> void:
 	## Stream id ("flograppling" / "youtube") and the event banner.
 	stream_label.text = str(STREAM_TITLES.get(stream, stream.to_upper()))
-	var logo_path: String = str(STREAM_LOGOS.get(stream, ""))
-	watermark.texture = load(logo_path) as Texture2D if ResourceLoader.exists(logo_path) else null
-	var plated: bool = watermark.texture != null and CareerCatalog.is_dark_logo(logo_path)
-	watermark_plate.visible = plated
-	watermark.modulate = Color(1, 1, 1, 1.0 if plated else 0.85)
 	_banner_text = event_title.to_upper()
 	if not mat_label.is_empty():
 		_banner_text += "  |  " + mat_label.to_upper()

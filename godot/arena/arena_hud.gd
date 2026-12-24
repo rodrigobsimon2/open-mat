@@ -19,6 +19,9 @@ static func install(arena: GrapplingArena) -> void:
 	layer.add_child(arena.stamina_hud)
 	arena.stamina_hud.refresh(arena.state_machine.stamina_a, arena.state_machine.stamina_b)
 	install_scoreboard(arena)
+	if PerformanceBar.wanted(arena):
+		arena.performance_bar = PerformanceBar.new()
+		layer.add_child(arena.performance_bar)
 	arena.corner_advice_hud = CornerAdviceHud.new()
 	layer.add_child(arena.corner_advice_hud)
 
@@ -68,6 +71,9 @@ static func refresh(arena: GrapplingArena) -> void:
 	if arena.adcc_scoreboard != null:
 		arena.adcc_scoreboard.visible = shown
 		arena.adcc_scoreboard.refresh(arena.bout, step)
+	if arena.performance_bar != null:
+		arena.performance_bar.visible = shown
+		arena.performance_bar.refresh(arena.bout_stats, arena.bout_finished, arena.bout_finished and not arena.winner_red and arena.finish_method != "draw", arena.finish_method)
 	if arena.corner_advice_hud != null and not arena.practice:
 		arena.corner_advice_hud.refresh(arena.bout)
 

@@ -93,6 +93,8 @@ var area_restarts: int = 0
 ## IBJJF points scoreboard (replaces `scoreboard` under points rulesets).
 var ibjjf_scoreboard: IbjjfScoreboardHud
 var adcc_scoreboard: AdccScoreboardHud
+## The player's grade as he fights, in career bouts (null elsewhere).
+var performance_bar: PerformanceBar
 var adcc_guard_pull: bool = false
 var corner_advice_hud: CornerAdviceHud
 ## True during the rest between rounds (fighters wait, controls frozen).
@@ -340,6 +342,7 @@ func _physics_process(delta: float) -> void:
 	if bout != null and not in_intro and not practice:
 		bout.advance(delta)
 		ArenaBoutFlow.update_clutch(self)
+		ArenaBoutFlow.track_penalties(self)
 		ArenaBoutFlow.check_area_exit(self)
 	ArenaHud.refresh(self)
 

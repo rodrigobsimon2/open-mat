@@ -290,6 +290,12 @@ func _arena(ruleset: String) -> void:
 	arena.opponent_ai = false
 	root.add_child(arena)
 	arena.set_physics_process(false)
+	# The career's grade bar (PerformanceBar), with a few moves behind it.
+	arena.performance_bar = PerformanceBar.new()
+	arena.get_node("CanvasLayer").add_child(arena.performance_bar)
+	for tag: String in [RouteTags.TAKEDOWN, RouteTags.PASS]:
+		arena.bout_stats.attempted(0, tag)
+		arena.bout_stats.completed(0, tag, "NEUTRAL")
 	ArenaHud.refresh(arena)
 	await _save(arena, "hud-" + ruleset)
 	if ruleset == "ufc_bjj":
@@ -325,7 +331,7 @@ func _ufc_states(arena: GrapplingArena) -> void:
 	var pause: PauseMenu = arena.get_node("PauseMenu")
 	pause.open()
 	await _save(pause, "pause-menu")
-	pause.choose(2)
+	pause.choose(1)  # MOVES (the third row leaves the bout since 18/12/2026)
 	for index: int in range(pause.moves_sheet.sections.size()):
 		await _save(pause, "pause-moves-%d" % index)
 		pause.moves_sheet.switch_tab(1)
