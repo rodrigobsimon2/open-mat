@@ -24,6 +24,7 @@ func _run() -> void:
 	_test_remapping()
 	_test_keys_screen()
 	_test_typing()
+	await _test_phone()
 	print("Godot keyboard tests: %d passed, %d failed" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -295,3 +296,82 @@ func _test_typing() -> void:
 	_key(KEY_ENTER, false)
 	_expect(board.is_queued_for_deletion(), "Enter closes it")
 	holder.free()
+
+
+func _phone_client(pad: PhonePad, key: String) -> WebSocketPeer:
+	var ws := WebSocketPeer.new()
+	ws.connect_to_url("ws://127.0.0.1:%d/" % pad._socket.get_local_port())
+	var sent := false
+	for step in 100:
+		await physics_frame
+		ws.poll()
+		if ws.get_ready_state() == WebSocketPeer.STATE_CLOSED:
+			break
+		if ws.get_ready_state() == WebSocketPeer.STATE_OPEN and not sent:
+			ws.send_text(key)
+			sent = true
+		if ws.get_available_packet_count() > 0:
+			break
+	return ws
+
+
+func _test_phone() -> void:
+	var pad := root.get_node("Preferences/PhonePad") as PhonePad
+	_expect(pad.address.is_empty() and not pad.is_physics_processing(), "no LAN listener before pairing")
+	if not pad.start("127.0.0.1"):
+		_expect(false, "phone controller listens on loopback")
+		return
+	var key := pad.url().get_slice("#", 1)
+	_expect(key.length() == 32 and not pad._response.get_string_from_utf8().contains(key), "only the QR fragment carries the pairing key")
+	var qr := PhoneQr.new().render(pad.url()).get_image()
+	_expect(qr.get_pixel(0, 0) == Color.WHITE and qr.get_pixel(40, 40) == Color.BLACK, "QR quiet zone and finder")
+	var invalid := await _phone_client(pad, "wrong")
+	_expect(not pad.connected() and not pad.paired, "wrong key rejected")
+	invalid.close(-1)
+	var client := await _phone_client(pad, key)
+	_expect(pad.connected() and pad.paired, "phone paired")
+	var second := await _phone_client(pad, key)
+	_expect(pad.connected() and second.get_ready_state() != WebSocketPeer.STATE_OPEN, "another tab cannot take control")
+	second.close(-1)
+	paused = true
+	client.send(PackedByteArray([0xc0, 2, 127, 0, 0, 129]))
+	for step in 6:
+		await physics_frame
+	_expect(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y) == Vector2.RIGHT and PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y) == Vector2.UP, "both sticks in one packet")
+	_expect(PadModifiers.l2_held() and PadModifiers.r2_held() and Input.is_action_pressed("grapple_submission") and Input.is_action_pressed("grapple_block"), "triggers and stick click together while paused")
+	if pad.connected():
+		pad._player.expires = 0
+	for step in 4:
+		await physics_frame
+	paused = false
+	_expect(not pad.connected() and PhonePad.mask == 0 and PhonePad.left == Vector2.ZERO and PhonePad.right == Vector2.ZERO and not Input.is_action_pressed("grapple_block"), "a stale connection releases every input")
+	client.close(-1)
+	client = await _phone_client(pad, key)
+	_expect(pad.connected(), "phone reconnects with its session")
+	for lang in ["pt_BR", "en"]:
+		TranslationServer.set_locale(lang)
+		var options := OptionsPanel.new()
+		root.add_child(options)
+		options.open_phone()
+		_expect(options.phone_panel.back.has_focus() and options.phone_panel.disconnect.visible, "paired menu has focus in " + lang)
+		options.phone_panel.back.pressed.emit()
+		_expect(options.phone.has_focus() and pad.connected(), "back keeps the session in " + lang)
+		options.free()
+	pad.stop()
+	client.close(-1)
+	_expect(not pad.paired and not pad._http.is_listening() and not pad._socket.is_listening(), "disconnect closes both listeners")
+	pad.start("127.0.0.1")
+	_expect(not pad.url().ends_with(key), "new pairing invalidates previous key")
+	pad.show_code(true)
+	var pin := pad.pairing_code
+	_expect(pin.length() == 6 and pin.is_valid_int(), "Home Screen pairing code has six digits")
+	pad.show_code(false)
+	var expired := await _phone_client(pad, pin)
+	_expect(not pad.connected(), "code disabled outside pairing screen")
+	expired.close(-1)
+	pad.show_code(true)
+	var shortcut := await _phone_client(pad, pad.pairing_code)
+	_expect(pad.connected() and pad.pairing_code.is_empty(), "shortcut consumes a single-use pairing code")
+	_expect(shortcut.get_available_packet_count() > 0 and shortcut.get_packet().get_string_from_ascii() == "key:" + pad.url().get_slice("#", 1), "shortcut can reconnect with the session key")
+	shortcut.close(-1)
+	pad.stop()

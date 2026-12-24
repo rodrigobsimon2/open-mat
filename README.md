@@ -31,10 +31,34 @@ UFC Undisputed 3 (Xbox 360) por engenharia reversa. Baixe em
 - **Os treinos.** Uma academia de jiu-jitsu e uma de força, jogáveis entre os
   eventos, e 33 aulas no Learn to Play.
 
-Joga-se com controle (foi feito no DualSense e também desenha os botões do
-Xbox), com teclado e mouse ou só com o teclado; as teclas se trocam em
-OPTIONS → TECLAS. O jogo está em português e
-inglês.
+Você pode jogar com DualSense, controle de Xbox, celular, teclado e mouse
+ou só com o teclado. Troque as teclas em OPÇÕES → TECLAS. O jogo está em
+português e inglês.
+
+## Usar o Android ou iPhone como controle
+
+O jogo roda no Windows ou macOS. O celular funciona como controle pelo
+navegador, sem instalar aplicativo.
+
+1. Conecte o celular e o computador à mesma rede de confiança. A conexão
+   local usa HTTP e WebSocket sem criptografia.
+2. No jogo, abra **Opções → Controle pelo celular**. Se o computador tiver
+   mais de uma rede, escolha a do celular em **Trocar rede**.
+3. Leia o QR Code com a câmera. Abra o link no Chrome do Android ou no
+   Safari do iPhone. Mantenha a página aberta e vire o celular na horizontal.
+   Use **Tela cheia** se o navegador oferecer essa opção.
+4. Teste os dois analógicos na tela de pareamento. No direcional, selecione
+   **Voltar** e confirme com ✕. A conexão continua ativa durante a partida.
+
+**Tela cheia no iPhone.** Mantenha o menu de pareamento aberto no computador.
+No Safari, toque em Compartilhar → Adicionar à Tela de Início. Ative
+[Abrir como App da Web](https://support.apple.com/pt-br/guide/iphone/iphea86e5236/ios)
+se aparecer. Abra o ícone criado e digite o código de seis dígitos exibido
+no jogo. Se o endereço do computador mudar, recrie o atalho pelo QR Code.
+
+Use LS para andar, RS para as transições, R2 para defender e R3 para
+finalizar. Para encerrar a sessão e invalidar o QR Code, volte ao mesmo
+menu e escolha **Desconectar celular**.
 
 ## Perguntas rápidas
 
@@ -75,7 +99,7 @@ As regras do projeto, as decisões do operador e o mapa do código estão em
 <https://theopenmatgame.space/>: o código dela está em `site/`, e
 [`pages.yml`](.github/workflows/pages.yml) a publica a cada mudança na `main`.
 
-O jogo se controla pelo DualSense, por um controle de Xbox ou pelo teclado, com ou sem mouse. As builds de macOS e Windows ficam na
+As builds de macOS e Windows ficam na
 [release `latest`](https://github.com/rodrigobsimon2/open-mat/releases/tag/latest), e
 o jogo instalado se atualiza a partir dela. O Face Scan usa
 dois serviços com repositórios próprios e privados, `open-mat-web` e

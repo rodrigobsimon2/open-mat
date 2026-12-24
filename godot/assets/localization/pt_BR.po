@@ -6397,3 +6397,33 @@ msgstr "Push Press BJJ: %s promete finalizar o amigo %s na revanche."
 
 msgid "Push Press BJJ: %s wants a superfight with rival %s."
 msgstr "Push Press BJJ: %s quer uma superluta com o rival %s."
+
+msgid "Phone controller"
+msgstr "Controle pelo celular"
+
+msgid "Disconnect phone"
+msgstr "Desconectar celular"
+
+msgid "Phone connected"
+msgstr "Celular conectado"
+
+msgid "Switch network"
+msgstr "Trocar rede"
+
+msgid "Network unavailable"
+msgstr "Rede indisponível"
+
+msgid "Connect the computer to a private network and try again."
+msgstr "Conecte o computador a uma rede privada e tente de novo."
+
+msgid "Reconnecting"
+msgstr "Reconectando"
+
+msgid "On the same trusted Wi-Fi, scan the QR code and open it in Chrome on Android or Safari on iPhone. Keep the page open."
+msgstr "Na mesma rede Wi-Fi de confiança, leia o QR Code e abra no Chrome do Android ou no Safari do iPhone. Mantenha a página aberta."
+
+msgid "Turn the phone sideways and try both sticks. Use the D-pad to navigate and select Back to play."
+msgstr "Vire o celular na horizontal e teste os dois analógicos. Use o direcional para navegar e selecione Voltar para jogar."
+
+msgid "Pairing code"
+msgstr "Código de pareamento"

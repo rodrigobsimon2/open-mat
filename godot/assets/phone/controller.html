@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f191f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Open Mat</title>
+<meta name="description" content="Open Mat Wi-Fi controller">
+<style>
+/* Hallmark · shape: App · genre: playful · theme: custom (DESIGN.md) · job: play · idea: eyes on the mat, thumbs at the edges · scope: app · v2.0.0 */
+/* Hallmark · pre-emit critique: thumb travel is the constraint. Keep both sticks outside and system actions on the centre line. */
+:root {
+  color-scheme: dark;
+  --desk:#0f191f; --plate:#16232a; --key:#1f2f37; --rule:#31434b;
+  --edge:#52666e; --ink:#eef2ef; --muted:#c2d2d3; --focus:#f1e7cd; --dark:#1a292e;
+  --ok:#8bd170; --warn:#f0b45a; --shadow:#071014; --off:#8fa1a7;
+  --cross:#7ea6ff; --circle:#ff5c6c; --square:#ff7ad5; --triangle:#3ee08f;
+  --body:Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --gap:clamp(6px,1.4dvh,12px);
+  --left:max(12px,env(safe-area-inset-left)); --right:max(12px,env(safe-area-inset-right));
+}
+* {box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
+html,body {overflow-x:clip; overscroll-behavior:none; margin:0; background:var(--desk); color:var(--ink); font:600 16px var(--body); -webkit-text-size-adjust:100%; text-size-adjust:100%}
+body {height:100vh; height:100dvh; display:grid; place-items:center; padding:max(8px,env(safe-area-inset-top)) var(--right) max(12px,env(safe-area-inset-bottom)) var(--left)}
+main {width:min(100%,1040px); height:min(100%,480px); display:grid; grid-template-columns:minmax(0,1fr) clamp(88px,15%,152px) minmax(0,1fr); gap:var(--gap); align-items:center}
+section {display:grid; grid-template-rows:clamp(44px,16dvh,52px) minmax(0,1fr); gap:var(--gap); height:92%; min-width:0}
+.rail,.bank {display:flex; align-items:center; justify-content:space-between; gap:var(--gap)}
+.rail {align-items:stretch}
+button {appearance:none; padding:0; border:1px solid var(--edge); color:var(--ink); background:var(--key); font:700 17px var(--body); box-shadow:0 3px 0 var(--shadow); cursor:pointer}
+button:disabled {background:var(--plate); color:var(--off); border-color:var(--rule); cursor:not-allowed}
+button:active {border-color:var(--focus)}
+button:focus-visible {outline:3px solid var(--focus); outline-offset:2px}
+.rail button {flex:1; border-radius:12px}
+.rail button:first-child {border-top-left-radius:30px}
+.rail button:last-child {border-top-right-radius:30px}
+.rail .click {flex:.68; color:var(--muted); background:var(--plate)}
+.bank {min-height:0; container-type:size}
+.stick,.diamond {width:min(47%,94cqh); aspect-ratio:1; position:relative; flex:none}
+.stick {display:grid; place-items:center; border-radius:50%; background:var(--plate); border:2px solid var(--rule); box-shadow:inset 0 0 0 6px var(--desk), inset 0 0 0 7px var(--rule)}
+.stick::before,.stick::after {content:""; position:absolute; inset:5% 49.5%; background:var(--edge)}
+.stick::after {transform:rotate(90deg)}
+.thumb {display:grid; place-items:center; position:relative; z-index:1; width:55%; aspect-ratio:1; background:var(--key); border:2px solid var(--edge); border-radius:50%; color:var(--muted); box-shadow:0 4px 0 var(--shadow), inset 0 0 0 5px var(--key),inset 0 0 0 6px var(--rule); pointer-events:none}
+.stick.down {border-color:var(--focus)}
+.stick.down .thumb,button.down {background:var(--focus); color:var(--dark); border-color:var(--focus); box-shadow:none}
+.diamond button {position:absolute; display:grid; place-items:center; width:36%; min-width:44px; aspect-ratio:1; border-radius:50%; transform:translate(-50%,-50%)}
+.n {left:50%;top:17%} .e {left:83%;top:50%} .s {left:50%;top:83%} .w {left:17%;top:50%}
+.diamond svg {width:61%; fill:none; stroke:currentColor; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+.dpad button {border-radius:26%; color:var(--muted)}
+.dpad svg {width:48%; stroke-width:7}
+.dpad .e svg {transform:rotate(90deg)} .dpad .s svg {transform:rotate(180deg)} .dpad .w svg {transform:rotate(270deg)}
+.faces .n {color:var(--triangle)} .faces .s {color:var(--cross)} .faces .w {color:var(--square)} .faces .e {color:var(--circle)}
+.diamond button.down {color:var(--dark)}
+aside {height:84%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px}
+aside button {border-radius:10px; min-height:44px; width:min(100%,112px); font-size:14px; background:var(--plate)}
+#fullscreen {color:var(--muted); font-size:13px; background:transparent; box-shadow:none}
+aside:has(#fullscreen:not([hidden])) {gap:8px}
+dialog {width:min(90%,440px); color:var(--ink); background:var(--plate); border:1px solid var(--edge); border-radius:16px; padding:16px; text-align:center; line-height:1.4; touch-action:pan-y}
+dialog::backdrop {background:var(--desk)}
+dialog p {margin:0 auto 12px}
+dialog button,dialog input {min-height:44px; border-radius:10px; padding:0 12px}
+dialog input {width:144px; font:700 20px var(--body); letter-spacing:4px; text-align:center; user-select:text; -webkit-user-select:text; touch-action:auto}
+dialog button {background:var(--focus); color:var(--dark)}
+img {width:94%; max-height:21dvh; object-fit:contain; pointer-events:none}
+output {color:var(--warn); font-size:13px; font-weight:600; text-align:center; min-height:2.5em; display:grid; place-items:center; overflow-wrap:anywhere}
+.connected output {color:var(--ok)}
+#rotate {display:none; text-align:center; max-width:260px; line-height:1.55}
+#rotate svg {display:block; margin:0 auto 24px; width:68px; fill:none; stroke:var(--focus); stroke-width:3}
+@media (orientation:portrait) {
+  main {display:none}
+  #rotate {display:block}
+}
+@media (max-height:280px), (max-width:640px) {
+  section {height:100%}
+  .dpad button {border-radius:36%}
+  .n {top:15.5%} .e {left:84.5%} .s {top:84.5%} .w {left:15.5%}
+  .stick {width:min(41%,94cqh)}
+  .diamond {width:min(54%,94cqh)}
+  aside {gap:4px}
+}
+@media (max-height:265px) {
+  aside:has(#fullscreen:not([hidden])) img {display:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <div class="rail"><button data-id="l2">L2</button><button data-id="l1">L1</button><button class="click" data-id="l3">L3</button></div>
+    <div class="bank">
+      <div class="stick" data-stick="0"><span class="thumb">LS</span></div>
+      <div class="diamond dpad">
+        <button class="n" data-id="dpad_up"><svg aria-hidden="true" viewBox="0 0 40 40"><path id="arrow" d="M6 26 20 12 34 26"/></svg></button>
+        <button class="e" data-id="dpad_right"><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#arrow"/></svg></button>
+        <button class="s" data-id="dpad_down"><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#arrow"/></svg></button>
+        <button class="w" data-id="dpad_left"><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <img src="data:image/png;base64,__LOGO__" alt="Open Mat">
+    <output aria-live="polite">…</output>
+    <button data-id="options">Options</button>
+    <button id="fullscreen" hidden></button>
+  </aside>
+  <section>
+    <div class="rail"><button class="click" data-id="r3">R3</button><button data-id="r1">R1</button><button data-id="r2">R2</button></div>
+    <div class="bank">
+      <div class="diamond faces">
+        <button class="n" data-id="triangle"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M20 5 37 34H3Z"/></svg></button>
+        <button class="e" data-id="circle"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/></svg></button>
+        <button class="s" data-id="cross"><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M7 7 33 33 M33 7 7 33"/></svg></button>
+        <button class="w" data-id="square"><svg aria-hidden="true" viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="2"/></svg></button>
+      </div>
+      <div class="stick" data-stick="1"><span class="thumb">RS</span></div>
+    </div>
+  </section>
+</main>
+<dialog id="install"><form method="dialog"><p></p><button>OK</button></form></dialog>
+<dialog id="pair"><form><p id="hint"></p>
+  <input aria-labelledby="hint" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <button></button>
+</form></dialog>
+<div id="rotate"><svg aria-hidden="true" viewBox="0 0 72 72"><rect x="5" y="28" width="62" height="36" rx="6"/><path d="M58 41v10M12 20Q20 1 42 10l-4-8m4 8-9 4"/></svg><span></span></div>
+<script>
+'use strict'
+const pt = document.documentElement.lang.startsWith('pt')
+const label = (en,br) => pt ? br : en
+const statusText = document.querySelector('output')
+const sticks = document.querySelectorAll('.stick')
+const buttons = [...document.querySelectorAll('button[data-id]')]
+// Chrome on Android can hide its browser bars. Keep this action local so it
+// cannot send a pad button, even when fullscreen is denied by the browser.
+const fullscreen = document.querySelector('#fullscreen')
+const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+const iphone = /iPhone|iPod/.test(navigator.userAgent)
+const nativeFull = document.fullscreenEnabled && document.documentElement.requestFullscreen
+if (!standalone && (nativeFull || iphone)) {
+  fullscreen.hidden = false
+  fullscreen.textContent = label('Full screen','Tela cheia')
+  const install = document.querySelector('#install')
+  install.querySelector('p').textContent = label(
+    'In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown. Open the new icon and enter the code shown in Phone controller on your computer.',
+    'No Safari, toque em Compartilhar → Adicionar à Tela de Início. Ative Abrir como App da Web se aparecer. Abra o ícone e digite o código de Controle pelo celular no computador.')
+  fullscreen.addEventListener('click',async ()=>{
+    reset()
+    if (!nativeFull) return install.showModal()
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {
+      if (iphone) install.showModal()
+      else fullscreen.hidden = true
+    }
+  })
+  document.addEventListener('fullscreenchange',()=>{
+    reset()
+    fullscreen.textContent = document.fullscreenElement ? label('Exit','Sair da tela') : label('Full screen','Tela cheia')
+  })
+}
+const ids = __BUTTONS__
+const names = pt ? ['Cruz','Círculo','Quadrado','Triângulo','L1','R1','L2','R2','L3','R3','Options','Cima','Baixo','Esquerda','Direita'] : ids.map(id=>id.replace('_',' '))
+buttons.forEach(b=>b.setAttribute('aria-label',names[ids.indexOf(b.dataset.id)]))
+document.querySelector('#rotate span').textContent = label('Turn your phone sideways to play.','Vire o celular na horizontal para jogar.')
+const contacts = new Map()
+const timers = new Map()
+const started = new Map()
+const state = new Int8Array(6)
+let key = location.hash.slice(1)
+// Keep reload working in this tab without retaining the key in browser history.
+try {
+  if (key) {
+    sessionStorage.setItem('pairing:__PORT__',key)
+    history.replaceState(null,'',location.pathname)
+  } else key = sessionStorage.getItem('pairing:__PORT__') || ''
+} catch {}
+let socket, ready = false, retry, watchdog, lastResponse = 0
+const pair = document.querySelector('#pair')
+const pin = pair.querySelector('input')
+pair.querySelector('button').textContent = label('Pair','Conectar')
+pair.addEventListener('cancel',e=>e.preventDefault())
+pair.querySelector('form').addEventListener('submit',e=>{
+  e.preventDefault()
+  key = pin.value
+  pin.value = ''
+  pin.blur()
+  pair.close()
+  connect()
+})
+function requestCode(failed) {
+  key = ''
+  document.querySelector('#hint').textContent = failed
+    ? label('Check the code in the game and try again.','Confira o código no jogo e tente de novo.')
+    : label('Enter the code from Options → Phone controller.','Digite o código de Opções → Controle pelo celular.')
+  if (!pair.open) pair.showModal()
+}
+function send() {
+  if (ready && socket.readyState === WebSocket.OPEN) socket.send(state)
+}
+function press(button,down) {
+  // A rapid tap can fit between two game ticks. Send the press now and
+  // stretch only the shortest releases. A slide on the D-pad stays immediate.
+  clearTimeout(timers.get(button))
+  timers.delete(button)
+  if (down) started.set(button,performance.now())
+  else if (started.has(button) && !button.closest('.dpad')) {
+    const remaining = 50 - (performance.now()-started.get(button))
+    started.delete(button)
+    if (remaining>0) {
+      timers.set(button,setTimeout(()=>press(button,false),remaining))
+      return
+    }
+  }
+  const i = ids.indexOf(button.dataset.id)
+  const bit = 1 << (i % 8)
+  if (down) state[i>>3] |= bit
+  else state[i>>3] &= ~bit
+  button.classList.toggle('down',down)
+  send()
+}
+// CSS pixels from the centre, independent of the browser bars and screen size.
+// LS starts walking just past 13px. RS reaches reversal at 20px and flick
+// at 28px. Keep the full angular range for the submission contest.
+const travel = [{dead:5,full:45},{dead:4,full:36}]
+function move(stick,x,y) {
+  const side = Number(stick.dataset.stick)
+  const index = 2+2*side
+  const {dead,full} = travel[side]
+  const length = Math.hypot(x,y)
+  const scale = length <= dead ? 0 : Math.min(1,(length-dead)/(full-dead))/length
+  state[index] = Math.sign(x)*Math.round(127*Math.abs(x)*scale+1e-9)
+  state[index+1] = Math.sign(y)*Math.round(127*Math.abs(y)*scale+1e-9)
+  stick.firstElementChild.style.transform = 'translate('+x*scale*39+'%,'+y*scale*39+'%)'
+  send()
+}
+function drag(e) {
+  const control = contacts.get(e.pointerId)
+  if (!control) return
+  if (control.dataset.stick !== undefined) {
+    const r = control.getBoundingClientRect()
+    move(control,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
+  } else if (control.closest('.dpad')) {
+    const next = document.elementFromPoint(e.clientX,e.clientY)?.closest('.dpad button')
+    if (next && next!==control) {
+      contacts.set(e.pointerId,next)
+      if (![...contacts.values()].includes(control)) press(control,false)
+      press(next,true)
+    }
+  }
+}
+function release(e) {
+  const control = contacts.get(e.pointerId)
+  if (!control) return
+  contacts.delete(e.pointerId)
+  if ([...contacts.values()].includes(control)) return
+  if (control.dataset.id) press(control,false)
+  else {control.classList.remove('down'); move(control,0,0)}
+}
+function reset() {
+  contacts.clear()
+  timers.forEach(timer=>clearTimeout(timer))
+  timers.clear()
+  started.clear()
+  state.fill(0)
+  buttons.forEach(b=>b.classList.remove('down'))
+  sticks.forEach(s=>{s.classList.remove('down'); s.firstElementChild.style.transform=''})
+  send()
+}
+document.addEventListener('pointerdown',e=>{
+  const control = e.target.closest('button[data-id],.stick')
+  if (!ready || !control || [...contacts.values()].includes(control)) return
+  e.preventDefault()
+  control.setPointerCapture(e.pointerId)
+  contacts.set(e.pointerId,control)
+  control.classList.add('down')
+  if (control.dataset.id) press(control,true)
+  else drag(e)
+})
+document.addEventListener('pointermove',drag)
+document.addEventListener('click',e=>{
+  const button = e.target.closest('button[data-id]')
+  if (!ready || !button || e.detail!==0 || button.classList.contains('down')) return
+  press(button,true)
+  setTimeout(()=>{if (![...contacts.values()].includes(button)) press(button,false)},90)
+})
+for (const type of ['pointerup','pointercancel','lostpointercapture']) document.addEventListener(type,release)
+document.addEventListener('contextmenu',e=>e.preventDefault())
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
+for (const type of ['blur','resize','pagehide']) window.addEventListener(type,reset)
+function showConnected(on) {
+  ready = on
+  document.body.classList.toggle('connected',on)
+  buttons.forEach(b=>{b.disabled=!on})
+}
+function connect() {
+  clearTimeout(retry)
+  if (document.hidden || ready) return
+  const usingCode = /^[0-9]{6}$/.test(key)
+  if (!usingCode && !/^[a-f0-9]{32}$/.test(key)) return requestCode(false)
+  statusText.textContent = label('Connecting…','Conectando…')
+  const ws = socket = new WebSocket('ws://'+location.hostname+':__PORT__/')
+  watchdog = setTimeout(()=>ws.close(),3500)
+  ws.onopen = ()=>ws.send(key)
+  ws.onmessage = e=>{
+    if (ws!==socket) return
+    lastResponse = performance.now()
+    if (usingCode && /^key:[a-f0-9]{32}$/.test(e.data)) {
+      key = e.data.slice(4)
+      try { sessionStorage.setItem('pairing:__PORT__',key) } catch {}
+      return
+    }
+    if (e.data!=='ready') return
+    clearTimeout(watchdog)
+    reset()
+    showConnected(true)
+    statusText.textContent = label('Connected','Conectado')
+    send()
+  }
+  ws.onclose = ()=>{
+    if (ws!==socket) return
+    clearTimeout(watchdog)
+    showConnected(false)
+    reset()
+    if (usingCode && key.length===6) return requestCode(true)
+    statusText.textContent = label('Reconnecting…','Reconectando…')
+    if (!document.hidden) retry=setTimeout(connect,1200)
+  }
+}
+setInterval(()=>{
+  if (!ready) return
+  if (performance.now()-lastResponse<2000) return send()
+  showConnected(false)
+  reset()
+  socket.close()
+  connect()
+},250)
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) {reset(); socket?.close()}
+  else if (!socket || socket.readyState===WebSocket.CLOSED) connect()
+})
+showConnected(false)
+connect()
+</script>
+</body>
+</html>

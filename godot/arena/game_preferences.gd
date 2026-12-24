@@ -26,6 +26,10 @@ const MOUSE_NUDGE: float = 8.0
 
 
 func _ready() -> void:
+	var phone := PhonePad.new()
+	phone.name = "PhonePad"
+	phone.linked.connect(_phone_linked)
+	add_child(phone)
 	var preferences: ConfigFile = ConfigFile.new()
 	preferences.load(SAVE_PATH)
 	TranslationServer.set_locale(str(preferences.get_value("display", "language", "en")))
@@ -44,12 +48,21 @@ func _ready() -> void:
 	apply_pad_icons(get_tree().root)
 
 
+func _phone_linked() -> void:
+	device = PAD
+	pad_name = ""
+	apply_pad_icons(get_tree().root)
+
+
 func _input(event: InputEvent) -> void:
 	KeyboardPad.read(event, get_tree())
 	var used: String = device_of(event, device)
 	var joy_name: String = pad_name
+	if event is InputEventJoypadMotion and event.device == PhonePad.DEVICE and absf(event.axis_value) > 0.2:
+		used = PAD
+		joy_name = ""
 	if event is InputEventJoypadButton and event.pressed and event.device != KeyboardPad.DEVICE:
-		joy_name = Input.get_joy_name(event.device)
+		joy_name = "" if event.device == PhonePad.DEVICE else Input.get_joy_name(event.device)
 	if used != device or joy_name != pad_name:
 		device = used
 		pad_name = joy_name

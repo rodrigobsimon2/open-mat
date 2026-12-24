@@ -27,6 +27,10 @@ static func problems(paths: PackedStringArray) -> PackedStringArray:
 	for path: String in paths:
 		if not FileAccess.file_exists(path):
 			found.append("%s is not in the pack" % path)
+		elif path.get_extension() == "html":
+			var page := FileAccess.get_file_as_string(path)
+			if not "__PORT__" in page or not "__LOGO__" in page or not "__BUTTONS__" in page:
+				found.append("%s is missing the phone controller template" % path)
 		elif path.get_extension() == "svg":
 			if Image.new().load_svg_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
 				found.append("%s cannot be drawn" % path)

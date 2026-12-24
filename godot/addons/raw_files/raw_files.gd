@@ -5,6 +5,7 @@ extends RefCounted
 ## tools/check_exported_pack.gd.
 
 const FOLDERS: Dictionary = {
+	"res://assets/phone/": ["html"],
 	"res://assets/career/icons/": ["svg"],
 	"res://assets/venues/adcc/": ["svg"],
 	"res://assets/presentation/": ["svg"],

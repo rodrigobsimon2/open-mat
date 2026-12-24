@@ -59,7 +59,7 @@ func _test_fighter(character: String, appearance: Dictionary) -> void:
 	_expect(_opaque_and_dark(inside), "%s: the shorts have an opaque dark inside" % character)
 	_expect(inside != null and inside.cull_mode == BaseMaterial3D.CULL_FRONT, "%s: the inside is the shorts' back faces" % character)
 	var lycra: StandardMaterial3D = _worn(rig, HumanAssembler.LYCRA_NODE).material_override as StandardMaterial3D
-	_expect(_opaque_and_dark(lycra) and lycra.roughness < 0.5, "%s: plain dark glossy lycra" % character)
+	_expect(_opaque_and_dark(lycra) and lycra.specular_mode == BaseMaterial3D.SPECULAR_DISABLED, "%s: plain dark matte lycra" % character)
 	rig.free()
 
 

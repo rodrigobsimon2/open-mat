@@ -85,6 +85,24 @@ Windows, com DualSense.
   e nos textos o prompt continua com os símbolos do DualSense. Regressão em
   `run_presentation_tests.gd`. Conferido por teste e pela imagem dos glifos;
   nenhum controle de Xbox foi ligado.
+- **Controle pelo celular** (24/12/2026). OPÇÕES → CONTROLE PELO CELULAR
+  inicia o `PhonePad` em um endereço IPv4 privado do computador. Use uma rede
+  de confiança, pois HTTP e WebSocket locais não têm criptografia. O QR é gerado
+  no jogo (`PhoneQr`) e leva uma chave aleatória da sessão. Abra no Chrome do Android ou no
+  Safari do iPhone na mesma rede, vire o telefone e teste os dois analógicos na tela de pareamento.
+  VOLTAR mantém o celular pareado. DESCONECTAR CELULAR fecha as duas portas e
+  invalida o QR. O controle é o aparelho virtual 15, com os mesmos comandos do
+  DualSense. A página `godot/assets/phone/controller.html` entra pelo addon
+  `raw_files`. O curso radial é fixo em pixels CSS. LS tem zona morta de 5 px
+  e curso de 45 px. RS usa 4 e 36 px. Considerando a quantização dos eixos, a
+  caminhada começa em 13–14 px, R2 + RS reverte em 20–21 px e o gesto de
+  transição dispara em 28–29 px. Testes em `run_keyboard_tests.gd` usam a
+  interface de loopback. Enquadramento conferido em 30 tamanhos simulados
+  no WebKit e no Chromium. TELA CHEIA usa a API do navegador quando disponível.
+  No iPhone, o botão orienta a adicionar o controle à Tela de Início.
+  O atalho usa a porta HTTP 41357 e um código de seis dígitos, válido só na
+  tela de pareamento. O código muda após cinco erros e expira ao conectar.
+  A resposta em aparelhos físicos ainda não foi medida.
 - **Fidelidade total, alvo Mac M4 (06/12/2026):** gráficos e física
   completos, mirando Apple M4 ou superior (60 FPS estáveis em 1080p, medidos
   pelo operador no Mac); a Iris Xe deixa de ser o limite. O controle segue o modo Amateur do original com os ajustes
@@ -353,7 +371,7 @@ também, credite quem tem que ser creditado", "adicione logos do windows e do
 mac"): a logo do jogo ao lado dos downloads, o que tem no jogo com quatro
 números reais, as quatro regras, como abrir, a versão, perguntas, créditos e
 avisos. Os números da página (383 transições, 33 aulas, 88 cortes, 5 arenas)
-têm de acompanhar o jogo. No celular a página esconde os downloads e diz que o jogo não está disponível para celular no momento (operador, 17/12/2026), e abaixo de 40rem os links das seções viram uma segunda linha que rola de lado. As marcas da Apple e do Windows são máscaras
+têm de acompanhar o jogo. No celular a página esconde os downloads e explica como controlar o jogo do computador pelo Android ou iPhone, e abaixo de 40rem os links das seções viram uma segunda linha que rola de lado. As marcas da Apple e do Windows são máscaras
 (`apple.svg`, `windows.svg`), porque um caminho SVG no HTML tem números que o
 teste da versão lê como versão. O README leva a logo, o resumo, as perguntas e
 os créditos.

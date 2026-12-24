@@ -26,7 +26,7 @@ static func l2_held() -> bool:
 
 static func r2_held() -> bool:
 	## The right trigger pulled on any pad (the strength gym's repetitions, GymSession).
-	if KeyboardPad.trigger(true):
+	if KeyboardPad.trigger(true) or PhonePad.pressed("r2"):
 		return true
 	for dev: int in Input.get_connected_joypads():
 		var trig: float = Input.get_joy_axis(dev, JOY_AXIS_TRIGGER_RIGHT)
@@ -45,6 +45,9 @@ static func _button_on_any_pad(button: JoyButton) -> bool:
 static func stick(axis_x: JoyAxis, axis_y: JoyAxis) -> Vector2:
 	## First known pad's stick; skips the uninitialized (-1, -1) rest and bogus reads.
 	## Example: PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+	var phone := PhonePad.left if axis_x == JOY_AXIS_LEFT_X else PhonePad.right
+	if phone != Vector2.ZERO:
+		return phone
 	var keys: Vector2 = KeyboardPad.stick(axis_x == JOY_AXIS_LEFT_X)
 	if keys != Vector2.ZERO:
 		return keys

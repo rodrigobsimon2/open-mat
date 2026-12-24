@@ -16,6 +16,8 @@ const ICON_NAMES: Dictionary = {
 	GamePreferences.PAD_AUTO: "Automatic", PadGlyphs.PLAYSTATION: "PlayStation", PadGlyphs.XBOX: "Xbox",
 	PadGlyphs.KEYBOARD_MOUSE: "Keyboard + mouse", PadGlyphs.KEYBOARD: "Keyboard",
 }
+var phone: Button
+var phone_panel: PhonePadPanel
 ## OPTIONS → KEYS: which key plays each pad button (operator 19/12/2026).
 var keys: Button
 var keys_panel: KeyBindingsPanel
@@ -35,7 +37,7 @@ func _ready() -> void:
 	add_child(shade)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 0)
-	rows.position = Vector2(UiTokens.SAFE_X + 24.0, 300.0)
+	rows.position = Vector2(UiTokens.SAFE_X + 24.0, 220.0)
 	rows.size = Vector2(WIDTH, 0.0)
 	add_child(rows)
 	var heading: Label = UiKit.screen_title("Options")
@@ -47,6 +49,8 @@ func _ready() -> void:
 	icons = _row(rows, _next_icons)
 	keys = _row(rows, open_keys)
 	keys.text = LocalText.label("Keys")
+	phone = _row(rows, open_phone)
+	phone.text = LocalText.label("Phone controller")
 	if AccountConfig.configured():
 		account = _row(rows, open_account)
 		account.text = LocalText.label("Account")
@@ -84,6 +88,18 @@ func open_account() -> AccountPanel:
 	return account_panel
 
 
+func open_phone() -> void:
+	var rows := phone.get_parent() as Control
+	rows.hide()
+	phone_panel = PhonePadPanel.new()
+	phone_panel.closed.connect(func() -> void:
+		phone_panel.queue_free()
+		phone_panel = null
+		rows.show()
+		phone.grab_focus())
+	add_child(phone_panel)
+
+
 func open_keys() -> KeyBindingsPanel:
 	get_viewport().gui_release_focus()
 	keys_panel = KeyBindingsPanel.new()
@@ -114,7 +130,7 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if account_panel != null or keys_panel != null:
+	if account_panel != null or keys_panel != null or phone_panel != null:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
