@@ -685,8 +685,10 @@ Relógio de jogo 4× (`GAME_CLOCK_SCALE`). Estabilização de 3 s para pontuar.
   final de ouro só finalização com prorrogação; área octogonal de 4 m de
   apótema.
 - **ADCC** Opens/Trials/Worlds (`AdccMatch`, `AdccScoring`): primeira metade
-  sem pontos (ou só negativos na final), prorrogações, decisão do árbitro;
-  área 8 × 8 m (Opens) ou 10 × 10 m (Worlds). Worlds exige vaga de Trials.
+  sem pontos (ou só negativos na final), prorrogações e decisão do árbitro.
+  Puxar guarda é permitido na primeira metade, inclusive na final. A partir da
+  segunda metade e na prorrogação, custa um ponto após três segundos no chão.
+  Área de 8 × 8 m (Opens) ou 10 × 10 m (Worlds). Worlds exige vaga de Trials.
 - Saída de área: `IbjjfAreaExit`, `AdccAreaExit`; limites físicos por
   `CageContact`/`OctagonBoundary`.
 
@@ -969,11 +971,14 @@ POST-FIGHT → HUB`.
     (`FighterRig.person`). Depende do operador medir no M4.
   - **Braus** nivelada com as outras FIGHTWEAR: nível regional, 2.000 seguidores, 700 MC
     por missão, missão de 1 pódio (valores meus).
-  - **Tatame da luta**: cada fase é chamada num tatame sorteado pelo evento, nunca o da
-    fase anterior (`CareerTournament.mat_label`, `BoutRules.VENUE_MATS`). Ele aparece na
-    chave (etiqueta na luta do atleta e na linha do adversário), no placar e nos
-    letreiros: a luta continua no meio da cena, e o tatame em jogo troca de número com o
-    que tinha aquele (`EventVenue.renumber`). O Worlds segue escolhendo pelo round.
+  - **Tatame da luta** (24/12/2026). O sorteio por chave vale até a final, inclusive
+    no Mundial. O absoluto tem seu próprio sorteio (`CareerTournament.mat_label`).
+    A chave, o placar e o caminho usam o mesmo número. O ginásio se desloca para
+    colocar o tatame sorteado na origem. O Mundial monta o palco já deslocado.
+  - **Replay de finalização** (24/12/2026). `SubmissionHighlight` guarda até sete
+    segundos de poses e câmera. Só as vitórias por finalização exibem o replay
+    após o tap e, na carreira, salvam o arquivo local em `user://highlights/`.
+    A linha da vitória no histórico abre o replay com ✕.
   - **Andar menos**: a caminhada antes da luta começa a até 9 m do canto, fora do tatame
     (`VenueWalkway.near_start`; eram 21 a 42 m desde o aquecimento).
   - **Quadro de objetivos** (`ArenaQuests`, escolha dele: quadro com seta). No alto à

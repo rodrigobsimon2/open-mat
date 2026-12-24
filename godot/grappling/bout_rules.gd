@@ -149,12 +149,11 @@ const VENUE_ADCC_MAT: String = "adcc_mat"
 const VENUE_ADCC_WORLDS: String = "adcc_worlds_stadium"
 ## The athlete's own academy (DojoRoom): training rolls of the career, no event.
 const VENUE_ACADEMY: String = "academy"
-## The mats of each hall where the bout's mat changes through an event (operator
-## 18/12/2026: "às vezes eu não sei nem em qual mat lutar", "tá sempre no mesmo"):
-## [how a mat is written, how many]. The Worlds picks its mat by the round.
+## Career draws one mat per bracket from [label format, count].
 const VENUE_MATS: Dictionary = {
 	VENUE_IBJJF_MAT: ["MAT %02d", 10],
 	VENUE_ADCC_MAT: ["MAT %02d", 12],
+	VENUE_ADCC_WORLDS: ["MAT %02d", 3],
 	VENUE_UFC_OPENS: ["OCTAGON %d", 6],
 }
 const ACADEMY_ROLL: String = "academy_roll"

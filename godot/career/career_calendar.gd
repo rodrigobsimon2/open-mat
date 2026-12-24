@@ -252,7 +252,7 @@ static func _adcc(year: int, month: int) -> CareerEvent:
 	event.rules_text = (
 		"10:00 + 5:00 OT · FINAL 20:00 + UP TO 2 × 10:00 OT"
 		if worlds
-		else "6:00 (8:00 FINAL) · NO POINTS 1ST HALF · -1 GUARD PULL"
+		else "6:00 (8:00 FINAL) · GUARD PULL -1 FROM 2ND HALF"
 	)
 	return event
 

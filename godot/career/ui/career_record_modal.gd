@@ -20,8 +20,8 @@ const ROW_HEIGHT: float = 44.0
 const VISIBLE_ROWS: int = 6
 ## The table: caption, width, numbers set to the right.
 const COLUMNS: Array = [
-	["DATE", 170.0, false], ["EVENT", 490.0, false], ["OPPONENT", 320.0, false], ["RESULT", 140.0, false],
-	["METHOD", 230.0, false], ["PLACE", 110.0, true], ["PURSE", 150.0, true],
+	["DATE", 170.0, false], ["EVENT", 390.0, false], ["OPPONENT", 320.0, false], ["RESULT", 140.0, false],
+	["METHOD", 210.0, false], ["PLACE", 110.0, true], ["PURSE", 150.0, true], ["REPLAY", 120.0, true],
 ]
 const ACTION_LABELS: Dictionary = {
 	RouteTags.TAKEDOWN: "TAKEDOWNS", RouteTags.PASS: "PASSES", RouteTags.SWEEP: "SWEEPS",
@@ -33,6 +33,7 @@ var stats: CareerRecordStats
 ## The rows of the bout table, newest first.
 var bout_rows: Array[Button] = []
 var scroll: ScrollContainer
+var commands: RichTextLabel
 
 
 static func create(owner_hub: CareerHub) -> CareerRecordModal:
@@ -52,7 +53,8 @@ func build() -> void:
 		body.add_child(UiTokens.rule(INNER))
 		body.add_child(_readings())
 		body.add_child(_table(results))
-	body.add_child(CareerFifa.pad_prompt(["○ BACK"], UiTokens.CAPTION))
+	commands = CareerFifa.pad_prompt(["○ BACK"], UiTokens.CAPTION)
+	body.add_child(commands)
 
 
 # --- the figures of the career ---
@@ -245,6 +247,10 @@ func _bout_row(bout: Dictionary) -> Button:
 	var cells: PackedStringArray = bout_cells(bout)
 	for index: int in COLUMNS.size():
 		line.add_child(_cell(cells[index], COLUMNS[index], UiTokens.INK))
+	var playable := not cells[-1].is_empty()
+	row.focus_entered.connect(_show_commands.bind(playable))
+	if playable:
+		row.pressed.connect(func() -> void: SubmissionReplay.play(self, SubmissionHighlight.read(bout)))
 	row.focus_entered.connect(_ink.bind(line, UiTokens.ACCENT_INK))
 	row.focus_exited.connect(_ink.bind(line, UiTokens.INK))
 	return row
@@ -258,7 +264,15 @@ static func bout_cells(bout: Dictionary) -> PackedStringArray:
 		str(bout.get("date", "")), str(bout.get("event", "")).to_upper(), str(bout.get("opponent", "")).to_upper(),
 		LocalText.label("WIN" if bout.get("won", false) else "LOSS"), method_label(str(bout.get("method", ""))),
 		"#%d" % placement if placement > 0 else "–", CareerStyle.money(int(bout.get("cash", 0))),
+		LocalText.label("REPLAY") if SubmissionHighlight.available(bout) else "",
 	])
+
+
+func _show_commands(playable: bool) -> void:
+	var parts: PackedStringArray = ["○ BACK"]
+	if playable:
+		parts.insert(0, "✕ REPLAY")
+	commands.text = CareerFifa.format_pad_prompts(parts, UiTokens.CAPTION)
 
 
 func _ink(line: HBoxContainer, color: Color) -> void:

@@ -49,6 +49,7 @@ var helper_bones: PackedInt32Array = PackedInt32Array()  # never keyed by any cl
 enum Mode { GRAPPLE, WALK }
 ## The HumanLooks person the rig was set up as; empty for the staff, dressed from outside.
 var person: String = ""
+var bout_look: Dictionary = {}
 var mode: Mode = Mode.GRAPPLE
 
 signal clip_finished(clip_name: String)
@@ -63,6 +64,7 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 	## replaces the roster mesh on the same animated skeleton; the tint colours
 	## rash guard and trunks.
 	person = character
+	bout_look = appearance
 	if _packed == null:
 		_packed = load(FIGHTER_GLB_PATH) as PackedScene
 	var packed: PackedScene = _packed

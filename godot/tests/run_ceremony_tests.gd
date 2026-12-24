@@ -227,6 +227,24 @@ func _test_submission_ceremony() -> void:
 		BoutCeremony.Phase.SEPARATE,
 		BoutCeremony.Phase.DONE,
 	]
+	var id := ceremony.highlight.save()
+	var bout := {"won": true, "method": "submission", "highlight": id}
+	var saved := SubmissionHighlight.read(bout)
+	_expect(saved != null and saved.frames.size() == ceremony.highlight.frames.size(), "submission replay survives compressed storage")
+	_expect(not SubmissionHighlight.available({"won": true, "method": "points", "highlight": id}), "no replay on points")
+	var loss := {"won": false, "method": "submission", "highlight": id}
+	_expect(not SubmissionHighlight.eligible(false, "submission"), "no automatic replay or save on defeat")
+	_expect(SubmissionHighlight.read(loss) == null and CareerRecordModal.bout_cells(loss)[-1].is_empty(), "old losses hide even an existing replay")
+	if saved != null:
+		SubmissionReplay.play(arena, saved)
+		var replay := arena.get_child(-1) as SubmissionReplay
+		_expect(paused and replay != null and replay.rigs.size() == 2, "replay isolates both fighters")
+		replay._process(0.025)
+		_expect(replay.cursor > 0 and replay.camera.fov > 0, "replay advances")
+		replay.free()
+		_expect(not paused, "closing the replay resumes the ceremony")
+	if not id.is_empty():
+		DirAccess.remove_absolute(SubmissionHighlight.DIRECTORY + id)
 	_expect(phases == expected, "stoppage -> separate -> done (%s)" % str(phases))
 	_expect(hud_hidden_after_tap, "submission graphic cleared once they separate")
 	_expect(saw_rise and minimum_gap > 2.0, "separate get-ups after the tap (%.2f m)" % minimum_gap)

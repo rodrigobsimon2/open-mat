@@ -334,6 +334,8 @@ func _check_hall_details(arena: GrapplingArena, hall: Node) -> void:
 	_expect(zebra != null and zebra.multimesh.instance_count == 20, "Zebra mark in two corners of all 10 mats")
 	_expect(hall.get_node_or_null("LogoIbjjfLogo") == null, "no IBJJF print on the mats")
 	_expect(hall.find_children("Numero*", "Label3D", true, false).size() == 10, "mat numbers")
+	for label: Label3D in hall.find_children("Numero*", "Label3D", true, false):
+		_expect(label.shaded and label.modulate.r < 0.8 and label.alpha_cut == Label3D.ALPHA_CUT_DISABLED, "mat number receives venue lighting without opaque prepass")
 	_expect(hall.get_node_or_null(IbjjfPavilionProps.YELLOW_BARRICADES) != null, "yellow barricades are the open steel frames")
 	var key: SpotLight3D = hall.get_node_or_null("LuzPrincipal") as SpotLight3D
 	_expect(key != null and key.shadow_enabled and hall.find_children("*", "DirectionalLight3D", true, false).is_empty(), "key spot with shadow over the main mat")

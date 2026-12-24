@@ -1500,7 +1500,14 @@ func _fight_day_flow() -> void:
 	final_arena.bout.result = {"winner": 0, "kind": "submission", "round": 1}
 	final_arena.bout.phase = BoutDirector.Phase.OVER
 	var final_exit: CareerBoutExit = CareerBoutExit.install(final_arena, session)
+	final_arena.ceremony.highlight.sample(final_arena, 0.05)
+	final_arena.ceremony.highlight.sample(final_arena, 0.05)
 	final_exit.finish()
+	var logged := CareerState.load_saved(session.save_path).bout_results[0]
+	_expect(SubmissionHighlight.available(logged) and CareerRecordModal.bout_cells(logged)[-1] == "REPLAY", "the submission replay opens from the saved result")
+	_expect(not session.state.bout_results[1].has("highlight"), "a result without a recording has no replay")
+	if SubmissionHighlight.available(logged):
+		DirAccess.remove_absolute(SubmissionHighlight.DIRECTORY + str(logged.highlight))
 	await process_frame
 	var awards: CareerPodiumCeremony = current_scene as CareerPodiumCeremony
 	var stroll: VenueStroll = awards.get_node_or_null("VenueStroll") as VenueStroll if awards != null else null
@@ -1515,7 +1522,7 @@ func _fight_day_flow() -> void:
 		_expect(awards._bracket == null and not stroll.hold and not awards._presenting, "back resumes the walk")
 		root.push_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
 		root.push_input(_pad_press(JOY_BUTTON_A))
-		_expect(awards._presenting and stroll.is_queued_for_deletion(), "confirm on the final bracket presents the medals")
+		_expect(awards._presenting and not stroll.is_physics_processing() and stroll.is_queued_for_deletion(), "confirm on the final bracket presents the medals")
 	_expect(awards != null and awards.athletes.size() == 4 and awards.skin == "ibjjf", "gold presents both finalists and both IBJJF bronze medalists in the arena")
 	_expect(session.last_summary.event_over and session.last_summary.placement == 1, "three wins: gold")
 	if awards != null:

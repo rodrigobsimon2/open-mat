@@ -543,6 +543,9 @@ func _check_mats(id: String, venue: Node3D, rules: BoutRules, way: VenueWalkway)
 		var called: BoutRules = BoutRules.named(id)
 		called.mat_label = other
 		var mat: Vector2 = EventVenue.mat_center(called)
+		# Worlds builds the shifted deck and walkway directly, relative to MAT 01.
+		if rules.venue == BoutRules.VENUE_ADCC_WORLDS:
+			mat = Vector2(0, (other.right(2).to_int() - 1) * AdccWorldsVenue.PITCH)
 		var there: VenueWalkway = VenueWalkway.for_rules(called)
 		_expect(not mat.is_zero_approx() and EventVenue.mat_center(rules).is_zero_approx(), "%s %s is another mat of the hall, %s from the default" % [id, other, mat])
 		_expect((there.areas[VenueWalkway.MAT] as Rect2).get_center().is_zero_approx() and there.contains(Vector2.ZERO), "%s called to %s, the mat in play is under the bout" % [id, other])

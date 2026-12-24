@@ -170,6 +170,30 @@ func _test_career() -> void:
 
 
 func _test_guard_pull_exemption() -> void:
+	var final := AdccMatch.new()
+	final.set_stage(AdccMatch.Stage.NEGATIVES_ONLY)
+	var crossing := _sample("CLINCH_L_SCT", 0, 1)
+	crossing.transitioning = true
+	crossing.serial = 1
+	final.observe(crossing, 0.1, true)
+	final.set_stage(AdccMatch.Stage.POINTS)
+	crossing.state = "GROUND_OPENGUARD"
+	crossing.transitioning = false
+	final.observe(crossing, 3.1, true)
+	_expect(final.cards[1].penalties == 0, "pull started before points can land after the horn")
+	final.observe(_sample("NEUTRAL"), 0.1)
+	crossing.serial = 2
+	final.observe(crossing, 3.1, true)
+	_expect(final.cards[1].penalties == 1, "a new pull after the horn costs one")
+	for phase in [AdccMatch.Stage.SUBMISSION_ONLY, AdccMatch.Stage.NEGATIVES_ONLY, AdccMatch.Stage.POINTS, AdccMatch.Stage.OVERTIME]:
+		var board := AdccMatch.new()
+		board.set_stage(phase)
+		var guard := _sample("GROUND_OPENGUARD", 0, 1)
+		board.observe(guard, 2.0, true)
+		if phase < AdccMatch.Stage.POINTS:
+			board.set_stage(AdccMatch.Stage.POINTS)
+		board.observe(guard, 1.1, true)
+		_expect(board.cards[1].penalties == int(phase >= AdccMatch.Stage.POINTS), "guard pull uses landing phase %d" % phase)
 	var match_state: AdccMatch = AdccMatch.new()
 	match_state.set_stage(AdccMatch.Stage.POINTS)
 	match_state.observe(_sample("CLINCH_SINGLELEG"), 3.1)

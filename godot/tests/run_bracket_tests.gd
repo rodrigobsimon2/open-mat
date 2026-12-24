@@ -376,7 +376,7 @@ func _test_mat_of_each_round() -> void:
 		for round_index: int in range(4):
 			mats.append(cup.mat_label(round_index))
 			_expect(mats[round_index] in BoutRules.mat_labels(BoutRules.VENUE_IBJJF_MAT), "round %d is called to a mat of the hall: %s" % [round_index, mats[round_index]])
-			_expect(round_index == 0 or mats[round_index] != mats[round_index - 1], "and not to the mat of the round before (%s)" % mats)
+			_expect(mats[round_index] == mats[0], "same mat through the final (%s)" % mats)
 		_expect(cup.mat_label() == mats[cup.rounds.size() - 1] and cup.mat_label() == _cup(field).mat_label(), "the same event calls the same mats (%s)" % cup.mat_label())
 		first_mats[mats[0]] = true
 	_expect(first_mats.size() > 1, "events do not all start on the same mat (%s)" % [first_mats.keys()])
@@ -384,7 +384,7 @@ func _test_mat_of_each_round() -> void:
 	opens.ruleset = BoutRules.UFC_OPENS
 	_expect(opens.mat_label().begins_with("OCTAGON "), "the UFC BJJ Opens call an octagon: %s" % opens.mat_label())
 	opens.ruleset = BoutRules.ADCC_WORLDS
-	_expect(opens.mat_label().is_empty(), "the Worlds picks its mat by the round")
+	_expect(opens.mat_label() in BoutRules.mat_labels(BoutRules.VENUE_ADCC_WORLDS), "Worlds bracket draws a stadium mat")
 	_expect(BoutRules.mat_labels(BoutRules.VENUE_ADCC_MAT).size() == 12 and BoutRules.mat_labels(BoutRules.VENUE_BOWL).is_empty(), "twelve mats at the ADCC, one bowl")
 
 

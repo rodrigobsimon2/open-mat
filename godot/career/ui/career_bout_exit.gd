@@ -108,9 +108,14 @@ func finish() -> CareerHub:
 		return null
 	_done = true
 	var outcome: Dictionary = result()
+	var highlight: SubmissionHighlight
+	if SubmissionHighlight.eligible(outcome.won, outcome.method) and arena.ceremony != null:
+		# Leaving by the pause menu can precede the cut after the tap.
+		highlight = arena.ceremony.highlight
+		highlight.seal(arena)
 	var summary: CareerResults.Summary = session.record_bout(
 		bool(outcome["won"]), str(outcome["method"]), maxi(0, arena.caf_points_awarded), arena.bout_stats,
-		arena.ceremony.gesture if arena.ceremony != null else ""
+		arena.ceremony.gesture if arena.ceremony != null else "", highlight
 	)
 	var podium: String = AwardsPodium.skin(arena.event_rules())
 	if summary.event_over and summary.placement > 0 and not podium.is_empty():

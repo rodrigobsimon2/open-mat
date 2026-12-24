@@ -101,6 +101,9 @@ func _present() -> void:
 		return
 	_presenting = true
 	if _walk != null:
+		# The bracket shortcut bypasses VenueStroll._finish. Stop grounding the
+		# walker immediately, even if physics runs before the deferred deletion.
+		_walk.set_physics_process(false)
 		_walk.queue_free()
 	if _bracket != null:
 		_bracket.queue_free()

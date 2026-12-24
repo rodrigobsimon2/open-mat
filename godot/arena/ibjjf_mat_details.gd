@@ -84,9 +84,10 @@ static func _build_labels(root: Node3D) -> void:
 		label.font = font
 		label.font_size = 96
 		label.pixel_size = 0.004
-		label.modulate = Color(1.0, 1.0, 1.0, 0.9)
+		label.shaded = true
+		label.modulate = Color(0.72, 0.74, 0.77, 0.9)
 		label.outline_size = 0
-		label.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
+		label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		label.position = Vector3(
 			centers[index].x,
 			IbjjfPavilion.MAT_TOP_Y + 0.008,

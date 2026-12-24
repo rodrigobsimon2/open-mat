@@ -367,8 +367,6 @@ func setup_arena(arena: GrapplingArena) -> void:
 	if event.ruleset == BoutRules.ADCC_WORLDS:
 		if cup.bronze_rival >= 0:
 			arena.ruleset = BoutRules.WORLDS_BRONZE
-		elif not final and cup.rounds.size() % 2 == 0:
-			arena.ruleset = BoutRules.WORLDS_MAT3
 		arena.event_title = BoutRules.named(arena.ruleset).event_title
 	arena.event_art = CareerCalendar.art_path(event)
 	arena.mat_label = cup.mat_label()
@@ -395,7 +393,8 @@ func setup_arena(arena: GrapplingArena) -> void:
 
 
 func record_bout(
-	won: bool, method: String, fight_bonus: int, stats: BoutStats = null, gesture: String = ""
+	won: bool, method: String, fight_bonus: int, stats: BoutStats = null, gesture: String = "",
+	highlight: SubmissionHighlight = null
 ) -> CareerResults.Summary:
 	## `stats`: the bout's BoutStats (official bout: trait progress).
 	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_id)
@@ -403,6 +402,10 @@ func record_bout(
 	last_summary = CareerResults.apply_bout(
 		state, event, cup, won, method, fight_bonus, rival.name if rival != null else "", profile, stats, gesture
 	)
+	if highlight != null and SubmissionHighlight.eligible(won, method):
+		var id := highlight.save()
+		if not id.is_empty():
+			state.bout_results[0]["highlight"] = id
 	if last_summary.event_over and event.invite_only:
 		CareerUfcBjj.settle(state, profile.weight_lbs * CafProfile.LBS_TO_KG, won, rival.roster_id if rival != null else "", cup.title_bout)
 	if last_summary.event_over and event.invite_only and not state.is_free_agent():

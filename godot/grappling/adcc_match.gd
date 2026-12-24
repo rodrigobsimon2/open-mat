@@ -46,6 +46,7 @@ var _serial: int = 0
 var _attacker: int = -1
 var _credited: bool = false
 var _puller: int = -1
+var _free_pull_serial: int = -1
 var _pull_seconds: float = 0.0
 var _shot_seconds: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _kneeling_seconds: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
@@ -90,6 +91,10 @@ func begin_overtime() -> void:
 
 
 func observe(sample: IbjjfMatch.Sample, seconds: float, guard_pull: bool = false) -> void:
+	# The first half permits pulling even in finals. A pull already in motion
+	# at the horn keeps its exemption through the landing and three-second hold.
+	if guard_pull and sample.transitioning and stage < Stage.POINTS:
+		_free_pull_serial = sample.serial
 	_count_action(sample)
 	_track_shot(sample, seconds)
 	if sample.attacker >= 0:
@@ -98,7 +103,7 @@ func observe(sample: IbjjfMatch.Sample, seconds: float, guard_pull: bool = false
 	var after_attack: bool = _attacker >= 0
 	_attacker = -1
 	if not sample.transitioning and (sample.state != _state or _top != _side(sample)):
-		_position_change(sample, guard_pull, after_attack)
+		_position_change(sample, guard_pull and sample.serial != _free_pull_serial, after_attack)
 	_advance_pull(sample, seconds)
 	_advance_control(sample, seconds)
 	if not sample.transitioning:
@@ -139,7 +144,7 @@ func _position_change(sample: IbjjfMatch.Sample, guard_pull: bool, after_attack:
 	var old_top: int = _top
 	_state = sample.state
 	_top = _side(sample)
-	if guard_pull and not previous.begins_with("GROUND_") and IbjjfScoring.is_guard(_state):
+	if guard_pull and stage >= Stage.POINTS and not previous.begins_with("GROUND_") and IbjjfScoring.is_guard(_state):
 		_puller = sample.initiator if _shot_seconds[sample.initiator] < AdccScoring.HOLD_SECONDS else -1
 		_pull_seconds = 0.0
 	if not _state.begins_with("GROUND_") or _top != old_top or AdccScoring.is_turtle(_state):
@@ -178,8 +183,7 @@ func _advance_pull(sample: IbjjfMatch.Sample, seconds: float) -> void:
 		return
 	_pull_seconds += seconds
 	if _pull_seconds >= AdccScoring.HOLD_SECONDS:
-		if stage != Stage.SUBMISSION_ONLY:
-			_minus(_puller, "GUARD PULL")
+		_minus(_puller, "GUARD PULL")
 		_puller = -1
 
 

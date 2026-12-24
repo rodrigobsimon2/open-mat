@@ -21,6 +21,7 @@ var elapsed: float = 0.0
 var cut: SceneCut
 var winner_camera: WinnerCamera
 var finale: CeremonyFinale
+var highlight := SubmissionHighlight.new()
 var _was_finished: bool = false
 var _separate_seconds: float = 0.0
 ## The referee lifts the winner's arm (WinnerArmRaise): what closes a bout with a winner.
@@ -65,6 +66,7 @@ func fighters_apart() -> bool:
 
 
 func reset() -> void:
+	highlight = SubmissionHighlight.new()
 	phase = Phase.IDLE
 	elapsed = 0.0
 	handshake = null
@@ -87,6 +89,9 @@ func reset() -> void:
 func _physics_process(delta: float) -> void:
 	if arena == null:
 		return
+	var fighting := phase == Phase.IDLE and not arena.interval and (arena.intro == null or not arena.intro.active())
+	if (fighting or phase == Phase.STOPPAGE) and arena.fight_camera != null and not arena.practice:
+		highlight.sample(arena, delta)
 	var finished: bool = arena.bout_finished
 	if finished and not _was_finished:
 		_enter(Phase.STOPPAGE)
@@ -110,6 +115,10 @@ func _advance_stoppage() -> void:
 		wait = stop_seconds(_clip_length(arena.fighter_a, arena.fighter_a.current_clip()))
 	var signalled: bool = referee == null or referee.stoppage_signalled()
 	if elapsed >= wait and (signalled or elapsed >= STOP_TIMEOUT_SEC):
+		if SubmissionHighlight.eligible(not arena.winner_red, arena.finish_method) and highlight.frames.size() >= 2:
+			highlight.seal(arena)
+			if DisplayServer.get_name() != "headless":
+				SubmissionReplay.play(self, highlight)
 		_separate()
 
 
