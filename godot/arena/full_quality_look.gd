@@ -39,13 +39,13 @@ static func apply(venue: Node) -> void:
 
 static func apply_environment(environment: Environment) -> void:
 	## Contact occlusion and bounce light. Example: apply_environment(world.environment)
-	environment.ssao_enabled = true
+	environment.ssao_enabled = GraphicsQuality.knob("ssao")  # OPTIONS → GRAPHICS (24/12/2026)
 	environment.ssao_radius = SSAO_RADIUS
 	environment.ssao_intensity = SSAO_INTENSITY
 	environment.ssao_power = SSAO_POWER
 	environment.ssao_detail = SSAO_DETAIL
 	environment.ssao_light_affect = SSAO_DIRECT_LIGHT
-	environment.ssil_enabled = true
+	environment.ssil_enabled = GraphicsQuality.knob("ssil")
 	environment.ssil_radius = SSIL_RADIUS
 	environment.ssil_intensity = SSIL_INTENSITY
 
@@ -53,7 +53,7 @@ static func apply_environment(environment: Environment) -> void:
 static func apply_key(light: Light3D) -> void:
 	## Soft shadow from a light of real size; shadowless lights are left alone.
 	## Example: apply_key($LuzPrincipal)
-	if not light.shadow_enabled:
+	if not light.shadow_enabled or not GraphicsQuality.knob("pcss"):
 		return
 	if light is DirectionalLight3D:
 		light.light_angular_distance = KEY_ANGULAR_DEG

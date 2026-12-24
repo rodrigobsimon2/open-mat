@@ -27,7 +27,7 @@ static func install(camera: GrapplingCamera) -> BroadcastFocus:
 	# measured on a Mac; OPEN_MAT_FOCUS=0 leaves the lens out, to compare.
 	RenderingServer.camera_attributes_set_dof_blur_bokeh_shape(RenderingServer.DOF_BOKEH_BOX)
 	RenderingServer.camera_attributes_set_dof_blur_quality(RenderingServer.DOF_BLUR_QUALITY_LOW, false)
-	if OS.get_environment("OPEN_MAT_FOCUS") == "0":
+	if OS.get_environment("OPEN_MAT_FOCUS") == "0" or not GraphicsQuality.knob("focus"):
 		return focus
 	focus._lens.dof_blur_far_enabled = true
 	focus._lens.dof_blur_far_transition = TRANSITION_M

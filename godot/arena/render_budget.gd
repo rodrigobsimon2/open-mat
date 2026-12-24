@@ -30,6 +30,13 @@ const SCRIPT_ALLOWANCE_MS: float = 1.0
 const LATE_SHARE: float = 1.12
 ## Windows on time before the resolution may rise again after a late one (12 s).
 const CALM_WINDOWS: int = 16
+## A window also ends after this long: at 5 frames a second 45 frames took 9 s, and the
+## resolution needed most of a minute to come down (operator's laptop, 24/12/2026).
+const WINDOW_MS: float = 1500.0
+## On OPTIONS → GRAPHICS → LOW, this many late windows in a row with the resolution
+## already at its floor settle for half the frame rate, which is steadier than missing
+## the full one on every frame. It stays there until the game is closed.
+const FLOORED_WINDOWS: int = 4
 
 var budget_ms: float = 1000.0 / TARGET_FPS
 var last_cost_ms: float = 0.0
@@ -37,6 +44,7 @@ var _elapsed_ms: float = 0.0
 var _frames: int = 0
 var _wall_ms: float = 0.0
 var _calm: int = CALM_WINDOWS
+var _floored: int = 0
 
 
 static func install(parent: Node) -> RenderBudget:
@@ -60,11 +68,11 @@ static func frame_budget_ms(refresh_hz: float) -> float:
 	return 1000.0 * refresh_divisor(refresh_hz) / refresh_hz
 
 
-static func next_scale(scale: float, average_ms: float, interval_ms: float) -> float:
+static func next_scale(scale: float, average_ms: float, interval_ms: float, lowest: float = MIN_SCALE) -> float:
 	## 3D resolution scale after a window of frames that took `average_ms` each.
 	## Example: next_scale(1.0, 16.0, 16.7) -> 0.9, next_scale(0.9, 9.0, 16.7) -> 0.95
 	if average_ms > interval_ms * BUSY_SHARE:
-		return maxf(MIN_SCALE, scale - STEP_DOWN)
+		return maxf(lowest, scale - STEP_DOWN)
 	if average_ms < interval_ms * IDLE_SHARE:
 		return minf(1.0, scale + STEP_UP)
 	return scale
@@ -96,7 +104,7 @@ func _process(delta: float) -> void:
 	_elapsed_ms += frame_cost_ms(viewport)
 	_wall_ms += delta * 1000.0
 	_frames += 1
-	if _frames < WINDOW_FRAMES:
+	if _frames < WINDOW_FRAMES and _wall_ms < WINDOW_MS:
 		return
 	last_cost_ms = _elapsed_ms / _frames
 	viewport.scaling_3d_scale = review(viewport.scaling_3d_scale, _wall_ms / _frames)
@@ -115,9 +123,15 @@ func review(scale: float, frame_ms: float) -> float:
 	## The 3D resolution after a window whose frames arrived `frame_ms` apart: down when
 	## they were late, else by the measured cost, and up only after CALM_WINDOWS on time.
 	## Example: budget.review(1.0, 24.0) -> 0.9
+	var lowest: float = GraphicsQuality.knob("floor")  # lower on OPTIONS → GRAPHICS → LOW
 	if late(frame_ms, budget_ms):
 		_calm = 0
-		return maxf(MIN_SCALE, scale - STEP_DOWN)
+		_floored = _floored + 1 if scale <= lowest else 0
+		if _floored >= FLOORED_WINDOWS and GraphicsQuality.knob("half_rate") and budget_ms < 2000.0 / TARGET_FPS:
+			budget_ms *= 2.0
+			Engine.max_fps = roundi(1000.0 / budget_ms) if Engine.max_fps > 0 else 0
+		return maxf(lowest, scale - STEP_DOWN)
+	_floored = 0
 	_calm += 1
-	var next: float = next_scale(scale, last_cost_ms, budget_ms)
+	var next: float = next_scale(scale, last_cost_ms, budget_ms, lowest)
 	return scale if next > scale and _calm < CALM_WINDOWS else next

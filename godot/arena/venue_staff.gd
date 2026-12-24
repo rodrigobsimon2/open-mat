@@ -46,6 +46,8 @@ var posts: Array[Post] = []
 var rigs: Array[FighterRig] = []
 ## [rig, prop node, CARRIED row] of every prop in a hand.
 var _held: Array = []
+## Seconds since the people were last posed.
+var _waited: float = 0.0
 
 
 static func create(parent: Node3D) -> VenueStaff:
@@ -118,8 +120,17 @@ static func held_transform(rig: FighterRig, row: Dictionary) -> Transform3D:
 	return Transform3D(body * Basis(Vector3.RIGHT, float(row["tilt"])), rig.get_bone_world_position(HAND_BONE) + body * hang)
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
+	# With the picture and not with the physics, and at most 30 times a second, like the
+	# background bouts. Posed every physics tick, the people of the IBJJF hall cost more
+	# than the fight, and a slow frame runs up to 8 ticks: on the operator's laptop a frame
+	# took twice its drawing time (24/12/2026, tools/measure_tick_cost.gd).
+	_waited += delta
+	if _waited < IbjjfBackgroundBouts.POSE_STEP_SEC:
+		return
+	var step: float = _waited
+	_waited = 0.0
 	for rig: FighterRig in rigs:
-		rig.advance_pose(delta)
+		rig.advance_pose(step)
 	for held: Array in _held:
 		_follow_hand(held[0], held[1], held[2])

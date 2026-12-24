@@ -250,6 +250,7 @@ func _test_title_presentation() -> void:
 	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("display", "language") == "pt_BR" and not saved.get_value("display", "metric"), "unit override persists separately")
 	options.language.pressed.emit()
 	_test_pad_icons(options)
+	_test_graphics(options)
 	options.closed.emit()
 	_expect(title.options_panel == null and title.buttons[TitlePresentation.MENU_OPTIONS].has_focus(), "closing Options restores controller focus")
 	_expect(title.buttons[0].text == "CAREER MODE" and not "Events showcase" in TitlePresentation.MENU_ITEMS, "the menu opens on Career mode, the showcase is gone (operator 10/12/2026)")
@@ -440,6 +441,34 @@ func _test_soundtrack() -> void:
 	_expect(player.player.bus == &"Master" and is_equal_approx(player._fade_target_db, SoundtrackPlayer.VOLUME_DB), "and comes back whole in the menus")
 	_expect(InputMap.has_action(SoundtrackPlayer.SKIP_ACTION), "R3 skip action registered")
 	player.free()
+
+
+func _test_graphics(options: OptionsPanel) -> void:
+	## Operator 24/12/2026: OPTIONS → GRAPHICS, for the Windows laptops the full picture is slow on.
+	var integrated: RenderingDevice.DeviceType = RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU
+	_expect(GraphicsQuality.pick("Intel(R) Iris(R) Xe Graphics", integrated) == GraphicsQuality.LOW, "automatic: an integrated chip starts on low")
+	_expect(GraphicsQuality.pick("Apple M4", integrated) == GraphicsQuality.HIGH and GraphicsQuality.pick("NVIDIA GeForce RTX 3060", RenderingDevice.DEVICE_TYPE_DISCRETE_GPU) == GraphicsQuality.HIGH, "the Mac and a discrete card keep the full picture")
+	_expect(GraphicsQuality.choice == GraphicsQuality.AUTO and GraphicsQuality.level == GraphicsQuality.HIGH and "AUTOM" in options.graphics.text.to_upper(), "headless and the offscreen tools stay on high, and the row says what automatic picked")
+	for level: String in [GraphicsQuality.MEDIUM, GraphicsQuality.LOW]:
+		_expect((GraphicsQuality.TABLE[level] as Dictionary).keys() == (GraphicsQuality.TABLE[GraphicsQuality.HIGH] as Dictionary).keys(), "%s sets every knob" % level)
+	options.graphics.pressed.emit()
+	options.graphics.pressed.emit()
+	options.graphics.pressed.emit()
+	_expect(GraphicsQuality.choice == GraphicsQuality.LOW and root.msaa_3d == Viewport.MSAA_DISABLED and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA and is_equal_approx(root.mesh_lod_threshold, 4.0), "three steps on: low, with its edges and its mesh detail on the picture")
+	var saved: ConfigFile = ConfigFile.new()
+	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("display", "graphics") == GraphicsQuality.LOW, "the choice is saved")
+	var environment: Environment = Environment.new()
+	FullQualityLook.apply_environment(environment)
+	var budget: RenderBudget = RenderBudget.new()
+	_expect(not environment.ssao_enabled and not environment.ssil_enabled and is_equal_approx(budget.review(0.55, 40.0), 0.5), "on low an arena is built without SSAO and SSIL, and the resolution may fall to half")
+	var full_rate_ms: float = budget.budget_ms
+	for window: int in RenderBudget.FLOORED_WINDOWS:
+		budget.review(0.5, 40.0)
+	_expect(is_equal_approx(budget.budget_ms, full_rate_ms * 2.0) and not RenderBudget.late(30.0, budget.budget_ms), "still late at the floor: low settles for half the frame rate, where a 30 ms frame is on time")
+	budget.free()
+	options.graphics.pressed.emit()
+	FullQualityLook.apply_environment(environment)
+	_expect(GraphicsQuality.choice == GraphicsQuality.AUTO and root.msaa_3d == Viewport.MSAA_4X and environment.ssao_enabled and environment.ssil_enabled, "and back to automatic, the full picture here")
 
 
 func _test_pad_icons(options: OptionsPanel) -> void:

@@ -109,7 +109,8 @@ static func _sit(rig: FighterRig, seat: Node3D, to_mat: Vector2) -> void:
 	rig.global_position += top + Vector3.UP * PELVIS_ABOVE_SEAT_M - pelvis
 
 
-func _physics_process(delta: float) -> void:
+func _process(delta: float) -> void:
+	# Once a drawn frame, not once a physics tick (see VenueStaff._process).
 	if arena == null:
 		return
 	var finished: bool = arena.bout_finished

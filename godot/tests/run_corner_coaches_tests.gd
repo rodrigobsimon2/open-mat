@@ -56,7 +56,7 @@ func _test_venue(id: String) -> void:
 	_expect(closest >= CornerCoaches.MIN_SPACING_M, "%s coaches sit apart (closest %.2f m)" % [id, closest])
 	_expect(blues > 0 and blues < node.coaches.size(), "%s both corners have coaches (%d blue of %d)" % [id, blues, node.coaches.size()])
 	_expect(_fans_on(arena, seats) == 0, "%s no crowd fan sits in a coach chair" % id)
-	node._physics_process(CornerCoaches.SHOUT_EVERY_SEC.y + 0.1)
+	node._process(CornerCoaches.SHOUT_EVERY_SEC.y + 0.1)
 	var shouting: int = 0
 	for coach: CornerCoaches.Coach in node.coaches:
 		shouting += 1 if coach.rig.current_clip() in CornerCoaches.SHOUTS else 0
@@ -64,14 +64,14 @@ func _test_venue(id: String) -> void:
 	arena.winner_red = false
 	arena.finish_method = "points"
 	arena.bout_finished = true
-	node._physics_process(0.016)
+	node._process(0.016)
 	for coach: CornerCoaches.Coach in node.coaches:
 		var wanted: String = CornerCoaches.CHEER_CLIP if coach.blue else CornerCoaches.SIT_CLIP
 		_expect(coach.rig.current_clip() == wanted, "%s %s coach reacts with %s" % [id, "blue" if coach.blue else "red", wanted])
 		if coach.blue:
 			# Operator 19/12/2026: the corners stood up through their chairs.
 			for _tick: int in range(60):
-				node._physics_process(0.016)
+				node._process(0.016)
 			var pelvis: Vector3 = coach.rig.get_pelvis_world_position()
 			var seat: Vector3 = coach.stand
 			var chair: float = Vector2(pelvis.x - seat.x, pelvis.z - seat.z).length()

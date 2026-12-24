@@ -36,6 +36,7 @@ func _ready() -> void:
 	metric = bool(preferences.get_value("display", "metric", TranslationServer.get_locale() == BRAZILIAN))
 	reduce_motion = bool(preferences.get_value("display", "reduce_motion", false))
 	pad_icons = str(preferences.get_value("display", "pad_icons", PAD_AUTO))
+	GraphicsQuality.choose(str(preferences.get_value("display", "graphics", GraphicsQuality.AUTO)), get_tree().root)
 	KeyboardPad.load_from(preferences)
 	PauseMenu.ensure_pad_buttons()
 	# The keys also work the pause menu, where the tree is stopped.
@@ -123,6 +124,12 @@ static func set_pad_icons(choice: String, under: Node) -> void:
 	_save()
 
 
+static func set_graphics(choice: String, viewport: Viewport) -> void:
+	## Example: GamePreferences.set_graphics(GraphicsQuality.LOW, get_viewport())
+	GraphicsQuality.choose(choice, viewport)
+	_save()
+
+
 static func set_language(language: String) -> void:
 	## Selecting a language also selects its customary units.
 	TranslationServer.set_locale(language)
@@ -152,6 +159,7 @@ static func _save() -> void:
 	preferences.set_value("display", "metric", metric)
 	preferences.set_value("display", "reduce_motion", reduce_motion)
 	preferences.set_value("display", "pad_icons", pad_icons)
+	preferences.set_value("display", "graphics", GraphicsQuality.choice)
 	KeyboardPad.save_to(preferences)
 	var error: Error = preferences.save(SAVE_PATH)
 	if error != OK:

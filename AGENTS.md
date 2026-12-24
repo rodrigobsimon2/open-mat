@@ -2465,6 +2465,39 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   com `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` e xvfb, só
   imagem; ms só valem em GPU de verdade). `RenderBudget` ainda baixa a
   resolução 3D se o quadro não couber.
+- **Gráficos por nível, e a gente do salão fora do tick** (operador, 24/12/2026: "temos
+  que melhorar a performance em windows base como esse que eu estou jogando, tá jogável
+  mas bem lento"). Medido no notebook dele (Iris Xe, 1080p, IBJJF) com
+  `Godot_v4.7.2-stable_win64_console.exe --path godot --fullscreen -s
+  tools/measure_quality_cost.gd -- <saída.tsv> [ruleset…]`, que liga e desliga cada
+  efeito na mesma execução (`QUALITY_FRAMES`, `QUALITY_ROUNDS` e `QUALITY_ONLY="high;low"`
+  encurtam: a tabela inteira levou 37 min ali). Em ALTO o quadro levava 264 ms e só
+  128 ms eram desenho. O resto era o tick: `VenueStaff` e `CornerCoaches` posavam todo
+  mundo a cada tick de física, e um quadro lento roda até 8 ticks (acima de 133 ms por
+  quadro o jogo anda em câmera lenta). Agora posam em `_process`, no máximo 30 vezes por
+  segundo, como as lutas de fundo: o tick da IBJJF caiu de ~14 para ~7 ms
+  (`godot --headless --fixed-fps 60 --path godot -s tools/measure_tick_cost.gd`). Isso
+  vale em toda máquina e em todo nível.
+  OPÇÕES → GRÁFICOS (`GraphicsQuality`, `display/graphics` no `options.cfg`):
+  AUTOMÁTICO, ALTO, MÉDIO e BAIXO. ALTO é o quadro do M4, sem mudança. MÉDIO: MSAA 2×,
+  sombra 4096 com filtro baixo, sem SSIL nem luz com tamanho (PCSS). BAIXO: FXAA no lugar
+  do MSAA, sombra 2048, sem SSAO, SSIL, espalhamento na pele, PCSS nem desfoque de fundo,
+  LOD de 4 px, resolução 3D até 50% e, se o quadro seguir atrasado com a resolução no
+  piso por 4 janelas, 30 fps (`RenderBudget.FLOORED_WINDOWS`). AUTOMÁTICO: chip integrado
+  que não é da Apple começa no BAIXO, o resto no ALTO. Bordas, sombras e LOD mudam na
+  hora; SSAO, SSIL, PCSS e o desfoque valem a partir da próxima arena. A janela do
+  `RenderBudget` também fecha em 1,5 s (a 5 quadros por segundo cada degrau levava 9 s).
+  Medido depois, GPU / quadro inteiro, mediana por quadro, máquina quente: ALTO
+  137 / 209 ms, MÉDIO 74 / 112, BAIXO 50 / 77, BAIXO em meia resolução 24 / 53. **Não
+  chega a 60 FPS nessa máquina**, nem a 30: no BAIXO o custo é por pixel, e metade do que
+  sobra é o tick da luta (5 a 9 ms, 3 a 5 por quadro). O renderizador Mobile mediu cerca
+  de 30% abaixo do Forward+ no BAIXO (16 contra 24 ms em meia resolução), com muito
+  ruído, e não entrou: pede reabrir o jogo. Tirar a arquibancada em lote, as lutas de
+  fundo ou o glow não mudou o BAIXO. Os valores dos níveis são calibração minha.
+  Regressão em `run_presentation_tests.gd` (`_test_graphics`) e
+  `run_corner_coaches_tests.gd`. Conferido por teste e pelas medições; o jogo no BAIXO e
+  no MÉDIO não foi visto nem jogado (FXAA, sombra menor, a equipe a 30 poses por
+  segundo), e nada foi medido no Mac.
 - **Lente que respira e fundo desfocado** (operador, 17/12/2026, sobre o motion
   blur de 07/12/2026: "não vejo pq ter, não tem giros de câmera abruptos, acho
   que um FOV e ajustes na câmera seriam melhores"). `MotionBlurLook` e os addons

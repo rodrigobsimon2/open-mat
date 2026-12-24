@@ -12,6 +12,8 @@ var language: Button
 var units: Button
 var motion: Button
 var icons: Button
+## OPTIONS → GRAPHICS (operator 24/12/2026): the level of GraphicsQuality.
+var graphics: Button
 const ICON_NAMES: Dictionary = {
 	GamePreferences.PAD_AUTO: "Automatic", PadGlyphs.PLAYSTATION: "PlayStation", PadGlyphs.XBOX: "Xbox",
 	PadGlyphs.KEYBOARD_MOUSE: "Keyboard + mouse", PadGlyphs.KEYBOARD: "Keyboard",
@@ -47,6 +49,7 @@ func _ready() -> void:
 	units = _row(rows, _toggle_units)
 	motion = _row(rows, _toggle_motion)
 	icons = _row(rows, _next_icons)
+	graphics = _row(rows, _next_graphics)
 	keys = _row(rows, open_keys)
 	keys.text = LocalText.label("Keys")
 	phone = _row(rows, open_phone)
@@ -137,7 +140,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		closed.emit()
 	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
 		var focused: Control = get_viewport().gui_get_focus_owner()
-		if focused in [language, units, motion, icons]:
+		if focused in [language, units, motion, icons, graphics]:
 			get_viewport().set_input_as_handled()
 			(focused as Button).pressed.emit()
 
@@ -164,12 +167,27 @@ func _next_icons() -> void:
 	_refresh()
 
 
+func _next_graphics() -> void:
+	var at: int = GraphicsQuality.CHOICES.find(GraphicsQuality.choice)
+	GamePreferences.set_graphics(GraphicsQuality.CHOICES[(at + 1) % GraphicsQuality.CHOICES.size()], get_viewport())
+	_refresh()
+
+
+static func graphics_text() -> String:
+	## "Low", or "Automatic (Low)": what AUTOMATIC picked on this machine.
+	var level: String = LocalText.message(str(GraphicsQuality.NAMES[GraphicsQuality.level]))
+	if GraphicsQuality.choice != GraphicsQuality.AUTO:
+		return level
+	return "%s (%s)" % [LocalText.message("Automatic"), level]
+
+
 func _refresh() -> void:
 	var brazilian: bool = TranslationServer.get_locale() == GamePreferences.BRAZILIAN
 	language.text = setting_text("Language", "Português (Brasil)" if brazilian else "English")
 	units.text = setting_text("Measurement units", "cm / kg" if GamePreferences.metric else "ft / lbs")
 	motion.text = setting_text("Reduce motion", "On" if GamePreferences.reduce_motion else "Off")
 	icons.text = setting_text("Button icons", str(ICON_NAMES[GamePreferences.pad_icons]))
+	graphics.text = setting_text("Graphics", graphics_text())
 
 
 static func setting_text(setting: String, value: String) -> String:

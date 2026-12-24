@@ -6517,3 +6517,15 @@ msgstr "FIN"
 
 msgid "DEF"
 msgstr "DEF"
+
+msgid "Graphics"
+msgstr "Gráficos"
+
+msgid "High"
+msgstr "Alto"
+
+msgid "Medium"
+msgstr "Médio"
+
+msgid "Low"
+msgstr "Baixo"
