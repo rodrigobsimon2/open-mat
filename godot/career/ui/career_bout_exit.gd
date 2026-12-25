@@ -21,6 +21,8 @@ var shake_caption: RichTextLabel
 var clap_caption: RichTextLabel
 var rally_caption: RichTextLabel
 var caption: RichTextLabel
+## What the chosen gesture was worth, fading under the prompt.
+var toast: GestureToast
 var _over_time: float = -1.0
 var _done: bool = false
 
@@ -174,5 +176,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		arena.ceremony.react(event.button_index)
 	else:
 		return
+	say_gesture()
 	prompt.hide()
 	get_viewport().set_input_as_handled()
+
+
+func say_gesture() -> void:
+	## The gesture's worth, the moment it is chosen (it was a line left in the warm-up).
+	var rival: CareerTournament.Entrant = session.cup.next_opponent() if session.cup != null else null
+	var gesture: String = arena.ceremony.gesture
+	# ponytail: the rapport before the clamp at ±100 and before the bout itself moves it.
+	var worth: Vector2i = CareerRelations.gesture_worth(gesture, bool(result()["won"]))
+	toast = GestureToast.show_on(self, gesture, worth.x, worth.y, rival != null and not rival.roster_id.is_empty())

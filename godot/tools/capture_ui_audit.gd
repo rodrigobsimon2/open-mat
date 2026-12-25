@@ -157,6 +157,16 @@ func _career() -> void:
 		hub.switch_tab(index)
 		var id: String = "career-" + str(CareerHeader.TABS[index]).to_lower().replace(" ", "-")
 		await _save(hub, id)
+		var ranking: CareerRankingTab = hub.tabs[hub.active_tab] as CareerRankingTab
+		if ranking != null:  # FloGrappling's nominees, the fourth table
+			session.state.month = 12
+			for board: int in range(CareerRankingTab.AWARD_BOARD, CareerRankingTab.BOARDS.size()):
+				ranking.board = board
+				ranking.refresh()
+				await _save(hub, "career-nominees-%d" % (board - CareerRankingTab.AWARD_BOARD))
+			session.state.month = 1
+			ranking.board = 0
+			ranking.refresh()
 	await _office_article(hub)
 	await _career_modals(hub)
 	await _career_fight(hub)
@@ -293,11 +303,18 @@ func _arena(ruleset: String) -> void:
 	# The career's grade bar (PerformanceBar), with a few moves behind it.
 	arena.performance_bar = PerformanceBar.new()
 	arena.get_node("CanvasLayer").add_child(arena.performance_bar)
-	for tag: String in [RouteTags.TAKEDOWN, RouteTags.PASS]:
-		arena.bout_stats.attempted(0, tag)
-		arena.bout_stats.completed(0, tag, "NEUTRAL")
+	for step: Array in [[RouteTags.TAKEDOWN, "GROUND_HALFGUARD"], [RouteTags.PASS, "GROUND_SIDECTRL"]]:
+		arena.bout_stats.completed(0, step[0], "NEUTRAL")
+		arena.bout_stats.settled(step[1], "A")
+	arena.bout_stats.clock(84.0)
 	ArenaHud.refresh(arena)
+	for frame: int in 30:
+		arena.performance_bar._process(1.0 / 60.0)
+	# The worth of the gesture after the bout (GestureToast), as it is chosen.
+	var toast: GestureToast = GestureToast.show_on(arena.get_node("CanvasLayer"), "rally", 100, -15, true)
+	await create_timer(0.6).timeout
 	await _save(arena, "hud-" + ruleset)
+	toast.free()
 	if ruleset == "ufc_bjj":
 		await _ufc_states(arena)
 	arena.bout.result = {"winner": 0, "kind": "submission", "round": 1, "time": 75.0}

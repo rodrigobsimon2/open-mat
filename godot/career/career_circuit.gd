@@ -119,6 +119,21 @@ static func new_year(state: CareerState, profile: CafProfile) -> void:
 	_age_player(state, profile)
 
 
+static func first_season(state: CareerState) -> void:
+	## A new career's first season already has who is arriving (operator 25/12/2026:
+	## "no new career primeira temporada já gere alguns para compor o roster"): one rookie
+	## in each division, beside the roster, nobody retired for him. They are this year's
+	## candidates to FloAward's breakthrough, with the player.
+	## ponytail: generated like every later rookie, not read from the rankings; the
+	## scraper (tools/roster_scrape) is the place if they must come from real newcomers.
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var field: Array[Dictionary] = CareerRoster.all()
+	for division: String in CareerRoster.divisions():
+		var peers: Array[Dictionary] = field.filter(func(row: Dictionary) -> bool: return str(row["division"]) == division)
+		rng.seed = hash("%s/first season" % division)
+		state.circuit.get_or_add("rookies", []).append(_rookie(state, peers[-1], field[rng.randi() % field.size()], rng))
+
+
 static func _rookie(state: CareerState, gone: Dictionary, like: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	## Who takes the place of a retired athlete: 20 to 23 years old, rated 58 to 66 with
 	## a potential of 70 to 92, in the academy and with the style of someone on the circuit.

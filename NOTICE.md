@@ -36,11 +36,12 @@ patrocinadores e fabricantes de roupas são marcas dos seus donos. Elas
 aparecem só para representar o esporte. Os kits
 da STORE reproduzem o desenho de produtos dessas marcas, inclusive o da
 colaboração da Albino & Preto com o Wu-Tang Clan, cujo nome e símbolo são dos
-seus donos. Os tênis e óculos de pódio seguem a mesma regra. Os lutadores do jogo são pessoas
-genéricas: não há atletas reais jogáveis. Os rivais da carreira (`godot/assets/career/roster.json`) foram
+seus donos. Os tênis e óculos de pódio seguem a mesma regra. O lutador do jogador, os árbitros e os
+técnicos são pessoas genéricas. Os rivais da carreira (`godot/assets/career/roster.json`) foram
 montados a partir dos rankings públicos sem quimono da IBJJF e da FloGrappling e das fichas do BJJ Heroes e do Nogipedia:
-os nomes foram trocados e os rostos e corpos são sorteados, mas as academias são as verdadeiras, e os nomes
-delas pertencem aos seus donos. Quem se reconhecer num deles e quiser sair pode pedir a retirada. As fotos de fundo das telas
+levam o nome e, quando a ficha diz, o país do atleta, e a academia verdadeira, cujo nome pertence aos seus donos.
+Rostos, corpos, notas, estilos e resultados dentro do jogo são sorteados ou simulados e não descrevem a pessoa.
+Nenhum atleta autorizou, participa ou endossa o projeto. Quem estiver na lista e quiser sair pode pedir a retirada. As fotos de fundo das telas
 (`godot/assets/career/backgrounds/`, `godot/assets/presentation/venues/`) pertencem aos seus autores e às pessoas
 retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (logo em 17/12/2026, capa em 18/12/2026). As marcas na roupa do atleta da capa (Kingz, Trustfuel, Açaí Republic) são dos seus donos.
 

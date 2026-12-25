@@ -109,6 +109,33 @@ pub struct Profile {
     pub born: u32,
     /// (wins, losses) of the no-gi record, when the page states one.
     pub record: Option<(u32, u32)>,
+    /// The flag of his nationality (the game's flags/<code>.svg), when the page states one
+    /// the table knows.
+    pub country: Option<&'static str>,
+}
+
+/// Nationalities as Nogipedia writes them, with the game's flag. One the table lacks is
+/// reported and the athlete keeps a drawn flag.
+const FLAGS: [(&str, &str); 36] = [
+    ("United States", "us"), ("Brazilian", "br"), ("Honduras", "hn"), ("Saudi Arabia", "sa"), ("Colombia", "co"), ("Peru", "pe"),
+    ("USA", "us"), ("Brazil", "br"), ("Australia", "au"), ("Canada", "ca"), ("Costa Rica", "cr"), ("England", "gb"), ("Scotland", "gb"), ("Wales", "gb"),
+    ("United Kingdom", "gb"), ("Norway", "no"), ("Poland", "pl"), ("Russia", "ru"), ("South Africa", "za"), ("Japan", "jp"), ("Portugal", "pt"),
+    ("Ireland", "ie"), ("Mexico", "mx"), ("France", "fr"), ("Sweden", "se"), ("Germany", "de"), ("Italy", "it"), ("Spain", "es"), ("New Zealand", "nz"),
+    ("Argentina", "ar"), ("Finland", "fi"), ("Netherlands", "nl"), ("Denmark", "dk"), ("Philippines", "ph"), ("South Korea", "kr"), ("Ecuador", "ec"),
+];
+
+/// Where a BJJ Heroes biography says he was born: the first country its "was born ..."
+/// sentence names. A birthplace, not a nationality: the Nogipedia page comes first.
+/// Example: heroes_country("He was born on May 14, 1994, in Montreal, Canada, where") -> Some("ca")
+pub fn heroes_country(page: &str) -> Option<&'static str> {
+    let start = page.find("was born")?;
+    let sentence: String = page[start..].chars().take(260).collect();
+    FLAGS.iter().filter_map(|entry| sentence.find(entry.0).map(|at| (at, entry.1))).min().map(|found| found.1)
+}
+
+/// Example: flag_of("South Africa") -> Some("za")
+pub fn flag_of(nationality: &str) -> Option<&'static str> {
+    FLAGS.iter().find(|entry| entry.0.eq_ignore_ascii_case(nationality.trim())).map(|entry| entry.1)
 }
 
 /// The slug of the athlete page of a name, among the ones of the site map: same first and
@@ -128,7 +155,11 @@ pub fn nogipedia_profile(page: &str) -> Profile {
         let mut parts = found.0.split('-').map(|part| part.trim().parse::<u32>());
         Some((parts.next()?.ok()?, parts.next()?.ok()?))
     });
-    Profile { born, record }
+    let nationality = between(page, 0, "\"nationality\": \"", "\"").map(|found| found.0).unwrap_or("");
+    if !nationality.is_empty() && flag_of(nationality).is_none() {
+        eprintln!("no flag for the nationality {nationality:?}");
+    }
+    Profile { born, record, country: flag_of(nationality) }
 }
 
 fn count_before(page: &str, mark: &str) -> Option<u32> {
@@ -172,7 +203,12 @@ mod tests {
         assert_eq!(nogipedia_slug(map, "Ana Maria Souza"), Some("ana-souza".to_string()));
         assert_eq!(nogipedia_slug(map, "Caio Reis"), None);
         let page = "\"description\": \"Ana competes. Record: 59-13-2.\" <div><strong>Birthday</strong></div><div>1998-01-24</div><div><strong>Weight</strong></div>";
-        assert_eq!(nogipedia_profile(page), Profile { born: 1998, record: Some((59, 13)) });
+        assert_eq!(nogipedia_profile(page), Profile { born: 1998, record: Some((59, 13)), country: None });
+        assert_eq!(nogipedia_profile("\"nationality\": \"South Africa\",").country, Some("za"));
+        assert_eq!((flag_of("usa"), flag_of("Atlantis")), (Some("us"), None));
+        assert_eq!(heroes_country("He was born on May 18, 1994, in Honduras, but relocated to La Habra, California, USA, in 1998"), Some("hn"));
+        assert_eq!(heroes_country("was born in a city of the Brazilian state of São Paulo"), Some("br"));
+        assert_eq!(heroes_country("his talent was born from his early days in the sport"), None);
         assert_eq!(nogipedia_profile("<p>nothing</p>"), Profile::default());
     }
 

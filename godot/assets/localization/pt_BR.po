@@ -6509,14 +6509,8 @@ msgstr "PUXADA"
 msgid "BLOCKED"
 msgstr "BLOQUEIO"
 
-msgid "POS"
-msgstr "POS"
 
-msgid "SUB"
-msgstr "FIN"
 
-msgid "DEF"
-msgstr "DEF"
 
 msgid "Graphics"
 msgstr "Gráficos"
@@ -6529,3 +6523,243 @@ msgstr "Médio"
 
 msgid "Low"
 msgstr "Baixo"
+
+msgid "ON THE BACK"
+msgstr "NAS COSTAS"
+
+msgid "BACK TAKEN"
+msgstr "COSTAS TOMADAS"
+
+msgid "MOUNT"
+msgstr "MONTADA"
+
+msgid "MOUNTED"
+msgstr "MONTADO"
+
+msgid "IN CONTROL"
+msgstr "NO CONTROLE"
+
+msgid "PINNED"
+msgstr "IMOBILIZADO"
+
+msgid "ON THE TURTLE"
+msgstr "POR CIMA DA TARTARUGA"
+
+msgid "TURTLED"
+msgstr "NA TARTARUGA"
+
+msgid "HALF GUARD TOP"
+msgstr "MEIA POR CIMA"
+
+msgid "HALF GUARD BOTTOM"
+msgstr "MEIA POR BAIXO"
+
+msgid "FRONT HEADLOCK"
+msgstr "GRAVATA FRONTAL"
+
+msgid "HEAD CAUGHT"
+msgstr "CABEÇA PRESA"
+
+msgid "IN HIS GUARD"
+msgstr "NA GUARDA DELE"
+
+msgid "PLAYING GUARD"
+msgstr "FAZENDO GUARDA"
+
+msgid "ON BOTTOM"
+msgstr "POR BAIXO"
+
+msgid "GRIP WON"
+msgstr "PEGADA"
+
+msgid "REVERSAL"
+msgstr "INVERSÃO"
+
+msgid "HE ESCAPED"
+msgstr "ELE FUGIU"
+
+msgid "LOST THE GRIP"
+msgstr "PERDEU A PEGADA"
+
+msgid "TAKEN DOWN"
+msgstr "LEVOU QUEDA"
+
+msgid "LOST THE MOUNT"
+msgstr "PERDEU A MONTADA"
+
+msgid "LOST THE BACK"
+msgstr "PERDEU AS COSTAS"
+
+msgid "SWEPT"
+msgstr "RASPADO"
+
+msgid "REVERSED"
+msgstr "INVERTIDO"
+
+msgid "HE RECOVERED GUARD"
+msgstr "ELE REPÔS A GUARDA"
+
+msgid "LOST GROUND"
+msgstr "PERDEU POSIÇÃO"
+
+msgid "GUARD PASSED"
+msgstr "GUARDA PASSADA"
+
+msgid "STOPPED"
+msgstr "BARRADO"
+
+msgid "ESCAPED THE HOLD"
+msgstr "SAIU DA FINALIZAÇÃO"
+
+msgid "SUBMISSION THREAT"
+msgstr "QUASE FINALIZOU"
+
+msgid "UNDER THREAT"
+msgstr "QUASE FINALIZADO"
+
+msgid "PENALTY"
+msgstr "PUNIÇÃO"
+
+msgid "CONTROL"
+msgstr "CONTROLE"
+
+msgid "ATTACKS"
+msgstr "ATAQUES"
+
+msgid "DEFENSES"
+msgstr "DEFESAS"
+
+msgid "HANDSHAKE"
+msgstr "CUMPRIMENTO"
+
+msgid "APPLAUSE"
+msgstr "APLAUSO"
+
+msgid "CROWD RALLY"
+msgstr "TORCIDA CHAMADA"
+
+msgid "%s RAPPORT"
+msgstr "%s RELAÇÃO"
+
+msgid "%s %d: %s (%d votes, %d first places)."
+msgstr "%s %d: %s (%d votos, %d primeiros lugares)."
+
+msgid "#%d %s, %d votes."
+msgstr "#%d %s, %d votos."
+
+msgid "Grappler of the Year vote today: #%d, %d votes"
+msgstr "Grappler do Ano hoje: #%d, %d votos"
+
+msgid "Grappler of the Year vote today: %s leads"
+msgstr "Grappler do Ano hoje: %s lidera"
+
+msgid "Grappler of the Year %d: %s"
+msgstr "Grappler do Ano %d: %s"
+
+msgid "FLOGRAPPLING GRAPPLER OF THE YEAR"
+msgstr "GRAPPLER DO ANO DA FLOGRAPPLING"
+
+msgid "GRAPPLER OF THE YEAR"
+msgstr "GRAPPLER DO ANO"
+
+msgid "%d NOMINEES · THE VOTE AS IT STANDS TODAY"
+msgstr "INDICADOS DE %d · A VOTAÇÃO COMO ESTÁ HOJE"
+
+msgid "VOTES"
+msgstr "VOTOS"
+
+msgid "FLOGRAPPLING · %s"
+msgstr "FLOGRAPPLING · %s"
+
+msgid "Grappler of the Year"
+msgstr "Grappler do Ano"
+
+msgid "Breakthrough Grappler of the Year"
+msgstr "Revelação do Ano"
+
+msgid "Submission of the Year"
+msgstr "Finalização do Ano"
+
+msgid "BREAKTHROUGH GRAPPLER"
+msgstr "REVELAÇÃO DO ANO"
+
+msgid "SUBMISSION OF THE YEAR"
+msgstr "FINALIZAÇÃO DO ANO"
+
+msgid "FLOGRAPPLING BREAKTHROUGH GRAPPLER"
+msgstr "REVELAÇÃO DO ANO DA FLOGRAPPLING"
+
+msgid "FLOGRAPPLING SUBMISSION OF THE YEAR"
+msgstr "FINALIZAÇÃO DO ANO DA FLOGRAPPLING"
+
+msgid "%s on %s"
+msgstr "%s em %s"
+
+msgid "FINISH"
+msgstr "FINALIZAÇÃO"
+
+msgid "Arm Lock"
+msgstr "Chave de braço"
+
+msgid "Leg Lock"
+msgstr "Chave de perna"
+
+msgid "Choke"
+msgstr "Estrangulamento"
+
+msgid "Submission"
+msgstr "Finalização"
+
+msgid "Rear Naked"
+msgstr "Mata-leão"
+
+msgid "Rnc"
+msgstr "Mata-leão"
+
+msgid "Choke From Back"
+msgstr "Estrangulamento pelas costas"
+
+msgid "Straight Ankle Lock"
+msgstr "Chave de pé reta"
+
+msgid "Kimura"
+msgstr "Kimura"
+
+msgid "Outside Heel Hook"
+msgstr "Heel hook por fora"
+
+msgid "Arm Triangle"
+msgstr "Katagatame"
+
+msgid "Katagatame"
+msgstr "Katagatame"
+
+msgid "Cachecol Choke"
+msgstr "Cachecol"
+
+msgid "Anaconda Choke"
+msgstr "Anaconda"
+
+msgid "Tarikoplata"
+msgstr "Tarikoplata"
+
+msgid "North South Choke"
+msgstr "Estrangulamento norte-sul"
+
+msgid "Darce"
+msgstr "D'arce"
+
+msgid "Cross Ankle Lock"
+msgstr "Chave de pé cruzada"
+
+msgid "Clock Choke"
+msgstr "Relógio"
+
+msgid "Aoki Lock"
+msgstr "Aoki lock"
+
+msgid "No nominees yet: the season's first events are still ahead."
+msgstr "Ainda sem indicados: os primeiros eventos da temporada estão por vir."
+
+msgid "from behind"
+msgstr "de virada"

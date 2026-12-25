@@ -226,6 +226,35 @@ def glyph_money() -> str:
     return rows
 
 
+def glyph_shake() -> str:
+    """Two forearms meeting in a clasp (the handshake after the bout)."""
+    return (
+        f'<path d="M10 60 L36 46 M86 60 L60 46" {STROKE}/>'
+        '<rect x="34" y="38" width="28" height="22" rx="8" fill="#fff"/>'
+        '<path d="M42 44 L42 54 M48 44 L48 54 M54 44 L54 54" fill="none" stroke="#000" '
+        'stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>'
+    )
+
+
+def glyph_clap() -> str:
+    """Two open palms about to meet, with the sound above them."""
+    palm = '<path d="M22 76 L16 44 Q15 34 25 37 L44 70 Z" fill="#fff"/>'
+    return (
+        palm
+        + f'<g transform="translate(96 0) scale(-1 1)">{palm}</g>'
+        + f'<path d="M48 14 L48 26 M30 18 L36 28 M66 18 L60 28" {THIN}/>'
+    )
+
+
+def glyph_rally() -> str:
+    """A fighter with both arms up, calling the crowd on each side."""
+    return (
+        '<circle cx="48" cy="28" r="8" fill="#fff"/>'
+        f'<path d="M48 40 L48 64 M48 46 L30 22 M48 46 L66 22 M48 64 L38 80 M48 64 L58 80" {STROKE}/>'
+        f'<path d="M16 44 Q9 56 16 68 M80 44 Q87 56 80 68" {THIN}/>'
+    )
+
+
 def medal(kind: str) -> str:
     """Ribbon and disc with a star; no tile behind it."""
     light, dark = MEDALS[kind]
@@ -453,6 +482,9 @@ def icons() -> dict[str, str]:
         "icon_invite": ("#8fb3a2", glyph_invite()),
         "icon_contract": ("#334155", glyph_contract()),
         "icon_money": ("#d8b46a", glyph_money()),
+        "gesture_shake": ("#8fb3a2", glyph_shake()),
+        "gesture_clap": ("#d8b46a", glyph_clap()),
+        "gesture_rally": ("#db2777", glyph_rally()),
     }
     result = {name: tile(color, glyph) for name, (color, glyph) in tiles.items()}
     result.update({f"medal_{kind}": medal(kind) for kind in MEDALS})

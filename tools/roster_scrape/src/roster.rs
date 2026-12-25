@@ -70,9 +70,26 @@ pub fn person_key(name: &str) -> String {
     format!("{} {}", words.first().unwrap_or(&""), words.last().unwrap_or(&""))
 }
 
-/// The name in the game: the first name stays and the surname is another one (operator,
-/// 19/12/2026: "mude os nomes, não precisa ser por completo"). This is the one place to
-/// change if the names must go further from the real ones.
+/// A ranked athlete's name in the game: his own, as the ranking writes it (operator
+/// 25/12/2026, after the plan that reverses "sem lutadores reais": "agora você consegue
+/// seguir com os nomes e nacionalidade"). Two of the same name: the second keeps his
+/// middle names, else a number.
+pub fn real_name(real: &str, taken: &mut HashSet<String>) -> String {
+    let words: Vec<&str> = real.split_whitespace().collect();
+    let short = if words.len() > 2 { format!("{} {}", words[0], words[words.len() - 1]) } else { words.join(" ") };
+    for name in [short.clone(), words.join(" ")] {
+        if taken.insert(name.clone()) {
+            return name;
+        }
+    }
+    let numbered = format!("{short} {}", taken.len());
+    taken.insert(numbered.clone());
+    numbered
+}
+
+/// An invented name, for the generated athlete who fills a division the rankings left
+/// short: the first name stays and the surname is another one (it was every athlete's name
+/// from 19/12/2026 to 25/12/2026: "mude os nomes, não precisa ser por completo").
 pub fn game_name(real: &str, taken: &mut HashSet<String>) -> String {
     let words: Vec<&str> = real.split_whitespace().collect();
     let last = fold(words.last().unwrap_or(&""));
@@ -174,7 +191,10 @@ pub fn athlete(division: usize, rank: usize, flo_rank: Option<usize>, source: Op
         _ if !from_fights.finishes.is_empty() => Some(&from_fights),
         other => other,
     };
+    // The draws below keep the invented name as their seed, so that bringing the real
+    // names (25/12/2026) moved nobody's style.
     let kind = archetype(told, &name);
+    let name = source.map(|found| real_name(&found.0.name, taken)).unwrap_or(name);
     let mut style = style::read(fights, &seed, FIRST_SEASON).unwrap_or_else(|| style::drawn(kind, &seed));
     (style.tendencies, style.trust) = style::tendencies(fights, &seed, FIRST_SEASON, flo_rank.is_some());
     Athlete {
@@ -190,7 +210,7 @@ pub fn athlete(division: usize, rank: usize, flo_rank: Option<usize>, source: Op
         losses: known.map(|found| found.1).unwrap_or(6 + rank as u32 + roll("losses", 8) as u32),
         submissions: record.map(|found| found.submissions.min(wins)).unwrap_or(wins * (30 + roll("subs", 30) as u32) / 100),
         born: if profile.born > 0 { profile.born } else { FIRST_SEASON - 22 - roll("age", 13) as u32 },
-        country: COUNTRIES[roll("country", 10) as usize],
+        country: profile.country.unwrap_or(COUNTRIES[roll("country", 10) as usize]),
         ibjjf_base: (210.0 * 0.8f32.powi(rank as i32)).round() as u32,
         flo_base: (1000.0 * 0.85f32.powi(flo_rank.unwrap_or(PER_DIVISION + rank / 2) as i32)).round() as u32 + roll("flo", 20) as u32,
     }
@@ -238,6 +258,14 @@ mod tests {
     }
 
     #[test]
+    fn keeps_the_real_name() {
+        let mut taken = HashSet::new();
+        assert_eq!(real_name("Ana  Maria Souza", &mut taken), "Ana Souza");
+        assert_eq!(real_name("Ana Clara Souza", &mut taken), "Ana Clara Souza");
+        assert_eq!(real_name("Rui Lima", &mut taken), "Rui Lima");
+    }
+
+    #[test]
     fn reads_the_style_from_the_record() {
         let legs = Record { finishes: vec![("inside heel hook".into(), 5), ("rnc".into(), 5)], ..Default::default() };
         assert_eq!(archetype(Some(&legs), "x"), "leg_locker");
@@ -250,7 +278,8 @@ mod tests {
     #[test]
     fn rates_by_place_and_weighs_inside_the_division() {
         let mut taken = HashSet::new();
-        let top = athlete(4, 0, Some(0), None, &Profile { born: 1998, record: Some((59, 13)) }, &[], &mut taken);
+        let top = athlete(4, 0, Some(0), None, &Profile { born: 1998, record: Some((59, 13)), country: Some("za") }, &[], &mut taken);
+        assert_eq!(top.country, "za", "the page's nationality");
         let last = athlete(4, 14, None, None, &Profile::default(), &[], &mut taken);
         assert_eq!((top.overall, last.overall), (86, 62));
         assert_eq!((top.born, top.wins, top.losses), (1998, 59, 13), "the page's birthday and record");

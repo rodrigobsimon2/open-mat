@@ -28,13 +28,28 @@ Windows, com DualSense.
 - **Fidelidade ao original:** usar animações e dados originais lidos por REA em
   vez de aproximações. Mecânica que o jogo lançado não usa (ex.:
   `SUBMIT_ISOLATION_*`) não se implementa sem pedido.
-- **Sem lutadores reais, com roster derivado** (operador, 19/12/2026: "vamos
-  precisar montar um roster, não com nomes de atletas reais", "mude os nomes, não
-  precisa ser por completo", "a academia pode se manter"). Lutadores, árbitros e
-  corners são pessoas genéricas da base humana. Os rivais da carreira vêm do
-  `roster.json` (ver **Roster e rankings**): nome trocado, academia verdadeira,
-  rosto e corpo sorteados. Nenhum nome real entra no repositório. Nunca citar o
-  técnico Melqui Galvão em nada do projeto.
+- **Roster com nomes e países reais** (operador, 25/12/2026, depois de um plano que
+  dizia que isto reverte a regra de 19/12/2026: "modifique o nome e a nacionalidade, aí
+  traga os reais", "agora você consegue seguir com os nomes e nacionalidade"). Os rivais
+  da carreira do `roster.json` (ver **Roster e rankings**) têm o nome do ranking, a
+  academia verdadeira e, quando uma ficha diz, o país. De 19/12 a 25/12/2026 o sobrenome
+  era trocado ("não com nomes de atletas reais"); onde o guia ainda fala em nome trocado
+  ou em nenhum nome real no repositório, vale este item. Rosto e corpo seguem sorteados:
+  os rostos pelas fotos das fichas são um plano à parte, ainda não feito
+  (`Downloads\open-mat-roster-faces-plan.md`, fora do repositório). O jogador,
+  os árbitros, os coaches, os corners, os estreantes e o campo gerado das chaves são
+  pessoas genéricas da base humana. Nunca citar o técnico Melqui Galvão em nada do
+  projeto. Risco de uso de nome sem autorização aceito por ele; o `NOTICE.md`, o README
+  e as duas páginas dizem como pedir a retirada.
+  **Scraper** (`tools/roster_scrape`): `real_name` guarda o primeiro e o último nome do
+  ranking (o segundo homônimo fica com o nome inteiro). O país vem da nacionalidade do
+  Nogipedia e, sem ela, do primeiro país da frase "was born" da biografia do BJJ Heroes
+  (lugar de nascimento, não nacionalidade); 68 dos 135 foram lidos e os outros 67
+  continuam com bandeira sorteada. O sorteio de estilo ainda usa o nome inventado como
+  semente (`game_name`), então estilo, archetype e overall de ninguém mudaram: no
+  arquivo só mudaram `name` (135) e `country` (49). Os ids não mudam, e um save em
+  andamento só troca os nomes mostrados (não testado com um save de verdade). Nenhuma
+  página nova foi pedida aos sites: tudo saiu do cache.
 - **CAF:** só rash guard e short (sem luvas, caneleiras, tatuagens);
   customização peça por peça como o original; o estilo de luta vira
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
@@ -1858,6 +1873,126 @@ POST-FIGHT → HUB`.
   `run_career_tests.gd` (`_test_performance_meter`) e `run_ibjjf_tests.gd`. Conferido por
   teste e por captura offscreen do HUD em português; os movimentos e a calibração das
   notas não foram vistos numa luta jogada.
+- **Nota pela escada de posições** (operador, 24/12/2026, jogando a 1.0.8: "a hud de
+  grade/performance não está fluido, e tá contabilizando errado muitas coisas, tipo o cara
+  me capotar na montada e cair na minha guarda não é uma raspagem pra ele nem recuperação
+  pra mim, é uma inversão pra ele/defesa e pra mim é perder uma boa posição", "eu não
+  entendi também 'POS SUB DEF %'", "estamos imitando o basquete o que faz uma luta de
+  grappling ser ganha ou não quais são bons movimentos ou não?!"). Onde este item
+  contradiz **Barra de desempenho**, vale este. `PositionLadder`
+  (`godot/grappling/`) põe toda posição numa escada de −5 a 5 para quem se pergunta:
+  costas 5, montada 4, controle lateral, norte-sul, tartaruga por cima e crucifixo 3,
+  meia por cima e front headlock 2, dentro da guarda 1, em pé 0 (pegada de costas em pé
+  2, body lock e double underhooks 1), e o negativo para quem está do outro lado. O
+  `BoutStats` guarda o caminho da luta (`path`: cada posição em que os dois assentaram,
+  quem fez o movimento e se veio do fim de uma finalização) e o tempo de controle
+  (`control`: segundos do relógio da luta do degrau 3 para cima). O `PerformanceMeter`
+  julga cada mudança pelos degraus e por quem a causou, nunca pelo nome da rota: quem
+  causou e subiu ganha 3 mais 3 por degrau (até 15); quem caiu por obra do outro perde 1
+  mais 2 por degrau (até 10); o que o próprio lutador entrega (puxar guarda, soltar) não
+  vale para ninguém; em pé um degrau é pegada (2 e −1). O nome sai de onde estava e onde
+  chegou: de baixo para cima a partir da guarda é RASPAGEM, a partir de outra posição
+  ruim é INVERSÃO, e quem estava por cima lê PERDEU A MONTADA, PERDEU AS COSTAS, RASPADO
+  ou INVERTIDO. Sair de baixo sem ficar por cima é REPOSIÇÃO (para a guarda) ou FUGA.
+  Finalização que escapa: quem atacava perde a posição que tinha, e quem escapou recebe
+  só a fuga da finalização. Reinício do árbitro não conta. Controle: 1 ponto a cada 10 s
+  (até 12), e menos 1 a cada 15 s debaixo do controle do outro (até 8). Bloqueio 3, fuga
+  de finalização 5, finalização que chegou perto 7, sofrida −4, movimento barrado −1,5,
+  punição −6; a repetição do mesmo nome vale 60% da anterior; o resultado e as letras não
+  mudaram. A barra (`PerformanceBar`, 640 × 68) mostra a letra, o medidor com o último
+  lance escrito (+ PASSAGEM, − PERDEU A MONTADA), a escada com um marcador no degrau em
+  que o atleta está e o nome da posição (verde do degrau 3 para cima, vermelho do −3 para
+  baixo), e três números com nome: CONTROLE (m:ss), ATAQUES (finalizações que chegaram
+  perto) e DEFESAS (bloqueios, fugas de finalização, fugas, reposições e inversões). O
+  medidor e o marcador andam a cada quadro desenhado (antes a barra só mudava no tick da
+  física), e o lance entra, fica 2,2 s e sai. A escada segue a ordem que as regras pagam
+  (costas e montada 4, passagem 3); os degraus e os valores são calibração minha. A
+  simulação registra o mesmo caminho, mas só a luta jogada é avaliada. Regressão em
+  `run_career_tests.gd` (`_test_performance_meter`). Conferido por teste e por captura
+  offscreen da barra em português e inglês; não visto em movimento nem numa luta jogada.
+- **Tesoura do clinch fora da IBJJF** (operador, 24/12/2026: "eu estou conseguindo entrar
+  em kanibasami na ibjjf quando eu estou no clinch, bloqueie isso"). O salto do
+  over-under para o heel hook por dentro (`CE800` de quem pega, `CE810` do outro) entrou
+  em `IbjjfScoring.PROHIBITED_MOTIONS`, ao lado do `59000` de longe, que já estava
+  bloqueado. Segue nos outros eventos. Regressão em `run_ibjjf_tests.gd`
+  (`_test_prohibited_moves`, todas as posições de clinch nos dois papéis). Conferido só
+  por teste.
+- **Gesto depois da luta dito na hora** (operador, 24/12/2026: "o tooltip de
+  fans/seguidores/rapport pos luta tá ficando lá ainda no canto inferior esquerdo remova
+  ele coloque um fade com ícone na hora no final da luta do que eu escolho fazer, e tá só
+  um texto branco"). A linha branca saiu do aquecimento. Ao apertar □, △ ou ○ depois da
+  luta, `GestureToast` entra debaixo do prompt com o ícone do gesto, o nome (CUMPRIMENTO,
+  APLAUSO, TORCIDA CHAMADA), os seguidores em verde e a relação com o adversário em verde
+  ou vermelho (só contra atleta do roster), fica 2,8 s e some; com Reduzir movimento
+  aparece e some sem deslizar. Os valores são os de `CareerRelations.gesture_worth`, a
+  mesma tabela que paga. Ícones novos `gesture_shake`, `gesture_clap` e `gesture_rally`
+  em `tools/build_career_icons.py`. A relação mostrada é a nominal: no limite de ±100 a
+  aplicada pode ser menor. Regressão em `run_career_tests.gd`. Conferido por teste e por
+  captura offscreen em português e inglês; o fade não foi visto rodando.
+- **Grappler do Ano da FloGrappling** (operador, 25/12/2026: "ao final de toda temporada
+  o prêmio de grappler do ano pela flograppling (equivalente ao mvp da NBA), para isso
+  revise e ajuste como funcionam os votos e ranking da flograppling, o ranking da
+  flograppling e o prêmio levam em conta também o ranking da ibjjf, lutas no geral,
+  eventos e performance, overall"). Onde este item contradiz o `FloRanking` descrito em
+  **Roster e rankings**, vale este. **Ranking**: os pontos de uma linha são os resultados
+  de antes (vitória 10 mais o overall do rival acima de 55, medalha 40, 20 ou 10 vezes as
+  estrelas, metade guardada na virada do ano) mais metade dos pontos do ranking da IBJJF
+  do atleta (`IBJJF_SHARE`), 4 pontos por ponto de overall acima de 60 e, para o jogador,
+  2 pontos por ponto que a média das notas das lutas dele na temporada passa de 50
+  (`FloRanking.season_grade`; a luta guarda `season` e `grade_score`, e num save antigo
+  vale a letra). **Prêmio** (`FloAward`): no fechamento do mês 12, 50 votantes leem a
+  temporada dos 10 melhores e dão 5, 3 e 1 aos três primeiros, cada um com ±12% de
+  leitura própria; o mesmo ano sempre vota igual. A temporada de um rival é a base da Flo
+  dele inteira vezes a forma do ano, os pontos que ganhou nas chaves do jogador, metade da
+  temporada dele na IBJJF e o overall; a do jogador é o que ganhou no ano
+  (`CareerState.flo_season`), metade dos pontos da IBJJF do ano, o overall e as notas.
+  Vencer paga 15.000 MC (linha no relatório do mês) e 2.000 seguidores; segundo ou
+  terceiro, 500 seguidores. A FloGrappling News diz o vencedor, os votos e os dois
+  seguintes, e o resultado fica em `CareerState.awards`. A aba RANKING mostra como a
+  votação estaria hoje e o último vencedor. Conferido com a tabela inicial em dezembro:
+  com 600 pontos de temporada e overall 72 o jogador fica em 29º e fora dos candidatos,
+  com 1.200 e overall 80 fica em segundo (165 votos contra 208), com 2.000 e overall 86
+  vence por unanimidade. Painel, pesos e prêmios são calibração minha; quanto um jogador
+  soma numa temporada de verdade não foi medido. Os pontos que um rival ganhou nas chaves
+  carregam metade dos anos anteriores. Regressão em `run_career_tests.gd`
+  (`_test_grappler_of_the_year`). Conferido por teste e por captura offscreen da aba em
+  português; nenhuma temporada foi jogada.
+- **Indicados, Revelação e Finalização do Ano** (operador, 25/12/2026: "tem que fechar
+  uma lista igual no 2K e no site da flo", "Submission of the year e Breakthrough Grappler
+  of the Year que equivale ao Rookie of the year", a finalização "tem que levar em conta a
+  dificuldade de quem foi finalizado, o tipo de evento onde ocorreu, que minuto ocorreu,
+  como foi a luta se foi de virada ou não", a revelação "é qualquer um que chegue no
+  circuito 'pro no-gi', independente da idade", "no new career primeira temporada já gere
+  alguns para compor o roster"). Onde este item contradiz o anterior, vale este. O post da
+  FloGrappling que ele indicou só abriu a legenda (indicados ao Male Grappler of the Year,
+  voto pelo link); as imagens e os nomes não foram lidos, e a lista é desenho meu. São três
+  prêmios no fechamento do mês 12 (`FloAward.AWARDS`), cada um com 10 indicados e o mesmo
+  painel de 50 votantes, e três tabelas a mais na aba RANKING depois da UFC BJJ (▲ ▼):
+  GRAPPLER DO ANO, REVELAÇÃO DO ANO e FINALIZAÇÃO DO ANO, com a votação como está hoje.
+  **Revelação**: a mesma temporada do Grappler do Ano, só entre quem chegou ao circuito
+  naquele ano (`FloAward.arrived`: estreante com id `_r<ano>`), com qualquer idade; o
+  jogador concorre na primeira temporada dele. Uma carreira nova já começa com um
+  recém-chegado gerado por categoria, ao lado do roster
+  (`CareerCircuit.first_season`): são gerados como os estreantes de todo ano, não lidos
+  da IBJJF, do Nogipedia nem do BJJ Heroes (ele autorizou a consulta; não foi feita).
+  Carreira já salva não ganha esses nove. Quem chegou no ano soma 20 pontos de temporada
+  por ponto de potencial acima de 60 (`BREAKOUT_POINTS`: 200 a 640), senão qualquer
+  primeira temporada do jogador vencia; com 600 pontos e overall 70 ele fica em segundo.
+  Com os nove, cada categoria tem 16 no primeiro ano. Na tabela da finalização a coluna
+  mostra a chave e quem bateu, e embaixo o minuto, o evento e a virada. **Finalização**
+  (`finish_score`): o overall de quem bateu, mais 0,3 por ponto que ele é finalizado
+  abaixo de 50% das derrotas (`style.subbed`), 6 por estrela do evento, até 15 por
+  finalizar cedo (3 a menos por minuto) ou 10 no último minuto, e 15 de virada. A luta
+  guarda o tempo de relógio e se o vencedor esteve atrás (`BoutStats.elapsed`,
+  `came_back`), e toda vitória por finalização do jogador fica no histórico (`finish`);
+  concorre a melhor do ano. A família da chave vem da disputa (braço, estrangulamento,
+  perna), não o nome da técnica. Cada atleta do roster tem no máximo uma finalização do
+  ano, sorteada do estilo dele (taxa de finalização, chave assinatura), contra alguém da
+  categoria, num evento da IBJJF ou do ADCC já passado; 20% de virada. Revelação e
+  Finalização pagam 5.000 MC e 800 seguidores a quem vence. Com a tabela vazia (janeiro,
+  sem evento passado) ela diz isso. Números são calibração minha. Regressão em
+  `run_career_tests.gd` (`_test_side_awards`). Conferido por teste e por captura
+  offscreen em português; nenhuma temporada foi jogada.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos
@@ -2498,6 +2633,22 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   `run_corner_coaches_tests.gd`. Conferido por teste e pelas medições; o jogo no BAIXO e
   no MÉDIO não foi visto nem jogado (FXAA, sombra menor, a equipe a 30 poses por
   segundo), e nada foi medido no Mac.
+- **BAIXO sem desfoque, só os modelos** (operador, 25/12/2026: "em low end pcs: remova
+  qualquer coisa referente ao blur", "foque na qualidade dos modelos 3d somente",
+  "diminua a torcida e outras lutas também"). Onde este item contradiz o BAIXO do item
+  anterior, vale este. No BAIXO nada amacia a imagem: sem desfoque de fundo (já era), sem
+  brilho (`glow`), sem FXAA e sem MSAA, e a resolução 3D nunca desce de 70% (era 50%). As
+  malhas voltam ao detalhe inteiro (`lod` 1, era 4). Em troca, senta 35% da torcida
+  (`Crowd`, `AdccGrandstand`, `UfcOpensStands`, o bowl do Worlds) e fica um terço das
+  lutas de fundo, as mais próximas do tatame da luta (`IbjjfBackgroundBouts.kept`).
+  Sombras 2048, sem SSAO, SSIL nem espalhamento na pele, como antes; se o quadro seguir
+  atrasado com a resolução no piso, 30 fps. Torcida e lutas valem a partir da próxima
+  arena. Os blocos de assentos assados do bowl do UFC BJJ não mudam. Sem antisserrilhado
+  as bordas ficam serrilhadas, e com o piso em 70% o BAIXO pode ficar mais pesado que o
+  de ontem: **nada disso foi medido nem visto** na Iris Xe (a medição de 24/12 dizia que
+  tirar a arquibancada, as lutas de fundo ou o brilho não mudava o BAIXO de então).
+  Números são calibração minha. Regressão em `run_presentation_tests.gd`
+  (`_test_graphics`).
 - **Lente que respira e fundo desfocado** (operador, 17/12/2026, sobre o motion
   blur de 07/12/2026: "não vejo pq ter, não tem giros de câmera abruptos, acho
   que um FOV e ajustes na câmera seriam melhores"). `MotionBlurLook` e os addons

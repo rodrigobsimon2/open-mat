@@ -107,7 +107,7 @@ func _ready() -> void:
 	for seat: Node3D in all_seats:
 		if CornerCoaches.is_coach_seat(seat):
 			continue  # coaches, not fans (CornerCoaches)
-		if _rng.randf() < occupancy_for(seat, reach):
+		if _rng.randf() < occupancy_for(seat, reach) * float(GraphicsQuality.knob("crowd")):
 			_seat_fan(seat, libraries)
 	_setup_audio()
 	_preload_streams()

@@ -64,8 +64,10 @@ menu e escolha **Desconectar celular**.
 
 - **É de graça?** É. Não tem preço, anúncio nem doação.
 - **Dá para jogar contra outra pessoa?** Não, as lutas são contra a CPU.
-- **Tem lutadores de verdade?** Não. Lutadores, árbitros e técnicos são pessoas
-  inventadas.
+- **Tem lutadores de verdade?** Os rivais da carreira levam o nome, a academia e o
+  país de atletas dos rankings públicos sem quimono; rosto, corpo, notas e
+  resultados são do jogo. Nenhum deles participa do projeto, e quem quiser sair
+  da lista pode pedir. O seu lutador, os árbitros e os técnicos são inventados.
 - **Por que o Mac e o Windows avisam antes de abrir?** O programa não tem
   assinatura paga. A página ensina a abrir e a conferir o SHA-256.
 - **Roda em Linux?** Não há build pronta, só pelo código (abaixo).

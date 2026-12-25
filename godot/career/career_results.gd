@@ -127,6 +127,7 @@ static func apply_bout(
 	var beaten: CareerTournament.Entrant = cup.next_opponent()
 	if won and beaten != null and event.org in CareerCatalog.FLO_ORGS:
 		state.flo_points += FloRanking.win_points(beaten.overall)
+		state.flo_season += FloRanking.win_points(beaten.overall)
 	summary.followers += CareerRelations.after_bout(state, beaten, won, method)
 	if beaten != null:
 		summary.roster_id = beaten.roster_id
@@ -148,12 +149,15 @@ static func apply_bout(
 	CareerMedia.contract_bout(state, event, summary)
 	var logged: Dictionary = {"date": state.date_text(), "event": event.name, "org": event.org, "opponent": opponent,
 		"won": won, "method": method, "placement": summary.placement, "cash": summary.net(),
-		"earnings": summary.earnings.duplicate(), "followers": summary.followers}
+		"earnings": summary.earnings.duplicate(), "followers": summary.followers, "season": state.year}
 	if not summary.gesture.is_empty():
 		logged.merge({"gesture": summary.gesture, "gesture_fans": summary.gesture_fans,
 			"gesture_relation": summary.gesture_relation, "roster_id": summary.roster_id})
 	if stats != null:  # what each one got done, for the record's averages (CareerRecordStats)
 		logged["grade"] = summary.grade
+		logged["grade_score"] = summary.grade_score
+		if won and method == "submission" and beaten != null:
+			logged["finish"] = FloAward.finish_of(state, event, beaten, stats)
 		logged["actions"] = stats.tally(0)
 		logged["conceded"] = stats.tally(1)
 	state.bout_results.push_front(logged)
@@ -267,6 +271,7 @@ static func _close_event(
 		summary.ranking_points = IbjjfRanking.points(summary.placement, event.stars, 0)
 	if event.org in CareerCatalog.FLO_ORGS:
 		state.flo_points += FloRanking.medal_points(summary.placement, event.stars)
+		state.flo_season += FloRanking.medal_points(summary.placement, event.stars)
 	if event.org == "IBJJF" and event.stars > 0:
 		var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
 			state.athlete_label(), str(state.gym().get("name", "")), state.ibjjf_results, state.year, state.month, state.week,

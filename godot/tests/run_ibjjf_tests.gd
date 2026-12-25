@@ -551,6 +551,13 @@ func _check_technical_area(hall: Node) -> void:
 	_expect(cameras >= 2, "photographers carry a camera (%d)" % cameras)
 
 
+func _leads_to(routes: Dictionary, state: String) -> bool:
+	for entry: Dictionary in routes.values():
+		if str(entry.get("next", "")) == state:
+			return true
+	return false
+
+
 func _test_prohibited_moves() -> void:
 	for event: String in ["ibjjf_open", "ibjjf_grand_slam"]:
 		var standing := GrapplingArena._routes_for_track("NEUTRAL", "A", event)
@@ -568,4 +575,10 @@ func _test_prohibited_moves() -> void:
 			var counter := OriginalRoutes.counter(state, "B", event)
 			_expect(str(counter.get("clip", "")).ends_with("031_00"), "legal escape from " + state)
 		_expect(IbjjfScoring.prohibited(event, {"clip": "mirror/LH032_00"}), "mirrored slam")
+		# Operator 24/12/2026: the scissor jump from the clinch was still there.
+		for state: String in ["CLINCH_OVERUNDER", "CLINCH_BACK", "CLINCH_BODYLOCK", "CLINCH_D_UNDER", "CLINCH_L_SCT", "CLINCH_MUE"]:
+			for track: String in ["A", "B"]:
+				for entry: Dictionary in GrapplingArena._routes_for_track(state, track, event).values():
+					_expect(str(entry.get("next", "")) != "SUBMIT_INSIDE_HEELHOOK" and "CE8" not in str(entry.get("clip", "")), "no scissor jump from %s %s" % [state, track])
+	_expect(_leads_to(GrapplingArena._routes_for_track("CLINCH_OVERUNDER", "A", "adcc"), "SUBMIT_INSIDE_HEELHOOK"), "the ADCC keeps the jump from the clinch")
 	_expect(GrapplingArena._routes_for_track("NEUTRAL", "A", "adcc").has("sub_alt"), "other events retain the entry")

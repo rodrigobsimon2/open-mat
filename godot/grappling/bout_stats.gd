@@ -22,6 +22,19 @@ var chases: Array[Array] = [[], []]
 var hold_seconds: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 ## Penalties on each one's card so far (the arena copies them from the match every tick).
 var penalties: PackedInt32Array = PackedInt32Array([0, 0])
+## The positions the bout settled in, in order (the grade reads the ladder from it,
+## PerformanceMeter): {"state", "track" (blue's), "by" (who moved, -1 = nobody), "tag",
+## "hold" (reached out of a submission hold)}.
+var path: Array[Dictionary] = []
+## Bout-clock seconds each one spent from PositionLadder.DOMINANT up.
+var control: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
+## Bout-clock seconds fought, and whether the winner had been behind on points: what
+## makes a finish a candidate to Submission of the Year (FloAward).
+var elapsed: float = 0.0
+var came_back: bool = false
+var _moved_by: int = -1
+var _moved_tag: String = ""
+var _in_hold: bool = false
 ## Running chase (attacker index, kind, peak meter), -1 = none.
 var _chase_attacker: int = -1
 var _chase_kind: String = ""
@@ -54,6 +67,8 @@ func attempted(fighter: int, tag: String) -> void:
 func completed(fighter: int, tag: String, from_state: String) -> void:
 	## A transition the fighter started reached its end.
 	_bump(done, fighter, tag)
+	_moved_by = fighter
+	_moved_tag = tag
 	if tag != RouteTags.RELEASE and tag != RouteTags.RESET:
 		add(fighter, "transitions_done")
 	match tag:
@@ -90,6 +105,34 @@ func blocked(defender: int, tag: String) -> void:
 			add(defender, "guard_retained")
 		RouteTags.SWEEP, RouteTags.ESCAPE, RouteTags.GUARD_RECOVERY:
 			add(defender, "escape_blocked")
+
+
+func settled(state: String, blue_track: String) -> void:
+	## The two came to rest in a position. A hold is not one (the chase tells its story),
+	## and whoever leaves it did so by the hold's own end, not by the route that entered.
+	## Example: stats.settled("GROUND_SIDECTRL", "A")
+	var by: int = _moved_by
+	var tag: String = _moved_tag
+	_moved_by = -1
+	_moved_tag = ""
+	var hold: bool = _in_hold
+	_in_hold = state.begins_with("SUBMIT_")
+	if _in_hold:
+		return
+	if not path.is_empty() and path[-1]["state"] == state and path[-1]["track"] == blue_track:
+		return
+	path.append({"state": state, "track": blue_track, "by": by, "tag": tag, "hold": hold})
+
+
+func clock(seconds: float) -> void:
+	## Bout-clock time passing where the two are: control for whoever is dominant.
+	## Example: stats.clock(delta * rules.clock_scale)
+	elapsed += seconds
+	if path.is_empty():
+		return
+	var blue: int = PositionLadder.rung(str(path[-1]["state"]), str(path[-1]["track"]))
+	if absi(blue) >= PositionLadder.DOMINANT:
+		control[0 if blue > 0 else 1] += seconds
 
 
 func position_scored(fighter: int) -> void:
@@ -145,6 +188,7 @@ func finish(winner: int, method: String, went_distance: bool, trailed: PackedInt
 			add(fighter, "full_time_bouts")
 	if winner < 0 or winner > 1:
 		return
+	came_back = trailed[winner] == 1
 	if method == "submission":
 		add(winner, "sub_wins")
 	elif method in ["points", "advantages", "penalties", "referee", "decision"]:

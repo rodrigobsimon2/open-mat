@@ -65,11 +65,23 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 static func create(parent: Node3D, centers: Array[Vector2] = [], adaptive: bool = false) -> IbjjfBackgroundBouts:
 	var bouts: IbjjfBackgroundBouts = IbjjfBackgroundBouts.new()
 	bouts.name = "LutasFundo"
+	var placed: Array[Vector2] = []
 	for center: Vector2 in MAT_CENTERS if centers.is_empty() else centers:
-		bouts.mat_centers.append(Vector2.ZERO if not in_play.is_zero_approx() and center.is_equal_approx(in_play) else center)
+		placed.append(Vector2.ZERO if not in_play.is_zero_approx() and center.is_equal_approx(in_play) else center)
+	bouts.mat_centers = kept(placed, float(GraphicsQuality.knob("bouts")))
 	bouts.adaptive_pose_rate = adaptive
 	parent.add_child(bouts)
 	return bouts
+
+
+static func kept(centers: Array[Vector2], share: float) -> Array[Vector2]:
+	## The share of the mats that keeps a bout, the ones nearest to the fight first
+	## (OPTIONS → GRAPHICS, low). Example: kept(nine_centers, 0.34).size() -> 4
+	if share >= 1.0:
+		return centers
+	var near: Array[Vector2] = centers.duplicate()
+	near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return (a - in_play).length_squared() < (b - in_play).length_squared())
+	return near.slice(0, ceili(near.size() * share))
 
 
 func _ready() -> void:

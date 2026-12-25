@@ -39,6 +39,7 @@ fn main() {
     let mut athletes = Vec::new();
     let mut pages = 0;
     let mut read = 0;
+    let mut flags = 0;
     let mut placed: HashSet<String> = HashSet::new();
     for (index, division) in roster::DIVISIONS.iter().enumerate() {
         // Ten rows a page: two pages cover the fifteen, with room for the repeated names.
@@ -65,18 +66,23 @@ fn main() {
                 }
             }
             read += (fights.len() >= 8) as u32;
-            let profile = ranked
+            let mut profile = ranked
                 .get(rank)
                 .and_then(|entry| sources::nogipedia_slug(&site_map, &entry.name))
                 .map(|slug| sources::nogipedia_profile(&page(&cache.join(format!("nogipedia/{slug}.html")), &format!("{NOGIPEDIA}athletes/{slug}"), 10)))
                 .unwrap_or_default();
             pages += (profile != sources::Profile::default()) as u32;
+            // No nationality on Nogipedia: where the BJJ Heroes biography says he was born.
+            if let Some(entry) = ranked.get(rank).and_then(|entry| sources::listed_for(&list, &entry.name)) {
+                profile.country = profile.country.or_else(|| sources::heroes_country(&page(&cache.join(format!("heroes/{}.html", entry.page)), "", 0)));
+            }
+            flags += profile.country.is_some() as u32;
             let flo_rank = ranked.get(rank).and_then(|entry| theirs.iter().position(|row| roster::person_key(&row.name) == roster::person_key(&entry.name)));
             athletes.push(roster::athlete(index, rank, flo_rank, ranked.get(rank).map(|entry| (entry, record.as_ref())), &profile, &fights, &mut taken));
         }
     }
     fs::write(&arguments[2], roster::json(&athletes)).expect("roster file");
-    eprintln!("{} athletes ({} with a Nogipedia page, {} with a style read from their fights) -> {}", athletes.len(), pages, read, arguments[2]);
+    eprintln!("{} athletes ({} with a Nogipedia page, {} with a country read, {} with a style read from their fights) -> {}", athletes.len(), pages, flags, read, arguments[2]);
 }
 
 /// The page in the cache, fetched once (`wait` seconds after a request, a generic client name).

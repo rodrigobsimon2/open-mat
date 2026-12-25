@@ -47,7 +47,7 @@ static func _fill_row(
 			continue
 		var foot: Transform3D = Transform3D(inward, Vector3(xy.x, xy.y, z))
 		seats.append(foot.translated_local(Vector3(0, 0.41, 0)))
-		if rng.randf() < fill:
+		if rng.randf() < fill * float(GraphicsQuality.knob("crowd")):
 			var yaw: float = rng.randf_range(-0.16, 0.16)
 			var person: Transform3D = foot.rotated_local(Vector3.UP, yaw)
 			people[rng.randi_range(0, VARIANTS - 1)].append(

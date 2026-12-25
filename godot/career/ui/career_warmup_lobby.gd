@@ -231,7 +231,6 @@ func _build_hud() -> void:
 	var summary: CareerResults.Summary = session.last_summary
 	if not summary_pending or summary == null:
 		return
-	_notice_label.text = summary.gesture_line()
 	if summary.grade.is_empty():
 		return
 	# Operator 24/12/2026: the grade is the bar of the bout, not a line of text. Here it

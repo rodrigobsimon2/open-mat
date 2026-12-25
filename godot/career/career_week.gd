@@ -288,6 +288,7 @@ static func expire_adcc_qualification(state: CareerState) -> void:
 
 static func _pay_season(state: CareerState, profile: CafProfile, report: MonthReport) -> void:
 	var athlete: String = profile.display_name() if profile != null else "YOU"
+	FloAward.close_season(state, athlete, profile.overall() if profile != null else FloRanking.OVERALL_FROM, report)
 	var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
 		athlete, str(state.gym()["name"]), state.ibjjf_results, state.year, 13, 1,
 		profile.division_name() if profile != null else IbjjfRanking.DEFAULT_DIVISION, state

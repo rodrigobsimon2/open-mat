@@ -107,7 +107,7 @@ static func _fill(
 				continue  # stairways
 			var foot: Transform3D = bank.seat(row, column)
 			seats.append(foot)
-			if rng.randf() < OCCUPANCY:
+			if rng.randf() < OCCUPANCY * float(GraphicsQuality.knob("crowd")):
 				people[rng.randi_range(0, people.size() - 1)].append(
 					foot.rotated_local(Vector3.UP, rng.randf_range(-0.2, 0.2))
 				)

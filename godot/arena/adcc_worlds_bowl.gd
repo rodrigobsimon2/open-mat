@@ -74,7 +74,7 @@ static func _row(
 		var basis: Basis = Basis(Vector3.UP, atan2(-at.x, -at.y))
 		var foot: Transform3D = Transform3D(basis, Vector3(at.x, y, at.y))
 		chairs.append(foot.translated_local(Vector3(0, 0.41, 0)))
-		if rng.randf() < 0.985:
+		if rng.randf() < 0.985 * float(GraphicsQuality.knob("crowd")):
 			var variant: int = rng.randi_range(0, AdccGrandstand.VARIANTS - 1)
 			people[variant].append(
 				foot.rotated_local(Vector3.UP, rng.randf_range(-0.16, 0.16)).translated_local(

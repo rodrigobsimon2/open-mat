@@ -88,25 +88,30 @@ static func after_bout(state: CareerState, rival: CareerTournament.Entrant, won:
 static func apply_gesture(state: CareerState, summary: CareerResults.Summary, gesture: String) -> void:
 	if not summary.gesture.is_empty():
 		return
+	var worth: Vector2i = gesture_worth(gesture, summary.won)
+	if worth == Vector2i.ZERO:
+		return
 	var id := summary.roster_id
 	var before := of(state, id)
-	var warmth: int
+	summary.gesture = gesture
+	summary.gesture_fans = worth.x
+	summary.followers += worth.x
+	move(state, id, worth.y)
+	summary.gesture_relation = of(state, id) - before
+
+
+static func gesture_worth(gesture: String, won: bool) -> Vector2i:
+	## Followers (x) and rapport with the opponent (y) of the one gesture after a bout;
+	## ZERO for anything else. The toast says it as the button is pressed (GestureToast).
+	## Example: gesture_worth("rally", true) -> Vector2i(100, -15)
 	match gesture:
 		"shake":
-			summary.gesture_fans = 30
-			warmth = 20
+			return Vector2i(30, 20)
 		"clap":
-			summary.gesture_fans = 50 if summary.won else 70
-			warmth = 10
+			return Vector2i(50 if won else 70, 10)
 		"rally":
-			summary.gesture_fans = 100 if summary.won else 45
-			warmth = -15 if summary.won else -5
-		_:
-			return
-	summary.gesture = gesture
-	summary.followers += summary.gesture_fans
-	move(state, id, warmth)
-	summary.gesture_relation = of(state, id) - before
+			return Vector2i(100 if won else 45, -15 if won else -5)
+	return Vector2i.ZERO
 
 
 static func spoke(state: CareerState, opponent: String, humble: bool) -> void:

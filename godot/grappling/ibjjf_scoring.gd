@@ -184,8 +184,11 @@ static func referee_pick(blue: Card, red: Card) -> int:
 # Adult No-Gi. Identify the motion, since a slam and a legal escape can
 # share both endpoints. The three 032 counters lift the attacker off the
 # floor. Conservatively exclude the high dumps and head-first throws too.
+# CE800 and CE810 are the same scissor jump from the over-under clinch, into the
+# inside heel hook (operator 24/12/2026: "eu estou conseguindo entrar em kanibasami
+# na ibjjf quando eu estou no clinch, bloqueie isso").
 const PROHIBITED_MOTIONS: PackedStringArray = [
-	"59000", "LF032", "LH032", "LJ032", "HR223", "12101", "13100", "13101",
+	"59000", "CE800", "CE810", "LF032", "LH032", "LJ032", "HR223", "12101", "13100", "13101",
 ]
 
 

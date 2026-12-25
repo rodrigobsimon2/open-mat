@@ -343,6 +343,8 @@ func _physics_process(delta: float) -> void:
 		bout.advance(delta)
 		ArenaBoutFlow.update_clutch(self)
 		ArenaBoutFlow.track_penalties(self)
+		if bout.phase not in [BoutDirector.Phase.REST, BoutDirector.Phase.CHAMPIONSHIP_REST, BoutDirector.Phase.OVER]:
+			bout_stats.clock(delta * bout.rules.clock_scale)
 		ArenaBoutFlow.check_area_exit(self)
 	ArenaHud.refresh(self)
 
@@ -528,6 +530,7 @@ func _enter_idle_state(new_state: String, link_ready: bool = false) -> void:
 		# (leg lock escape KJ030, single leg release EL700), the footwork turned
 		# Red's back to Blue before his next attack (operator 30/11/2026).
 		blue_track = "A"
+	bout_stats.settled(new_state, blue_track)
 	follow_up_ready = link_ready
 	if link_ready:
 		return

@@ -309,43 +309,182 @@ func _cup(size: int) -> CareerTournament:
 
 func _test_performance_meter() -> void:
 	## Operator 24/12/2026: the grade read live from what he did, and the bar that shows it.
+	## 24/12/2026: judged by the position ladder and by who moved, not by the route's name.
 	var stats := BoutStats.new()
+	stats.settled("NEUTRAL", "A")
 	_expect(is_equal_approx(PerformanceMeter.score(stats, 0), PerformanceMeter.START) and PerformanceMeter.letter(PerformanceMeter.START) == "C", "the bout starts on a C")
-	_expect(is_equal_approx(PerformanceMeter.repeated(8.0, 2), 12.8) and PerformanceMeter.letter(85.0) == "A+" and PerformanceMeter.letter(24.9) == "D", "the second time is worth less; the letters by their floors")
+	_expect(PerformanceMeter.letter(85.0) == "A+" and PerformanceMeter.letter(24.9) == "D", "the letters by their floors")
+	_expect(PositionLadder.rung("GROUND_MOUNT", "A") == 4 and PositionLadder.rung("GROUND_MOUNT", "B") == -4 and PositionLadder.rung("GROUND_OPENGUARD", "B") == -1 and PositionLadder.rung("GROUND_BACKMOUNTNORMAL", "A") == 5 and PositionLadder.rung("NEUTRAL", "B") == 0, "the ladder: back over mount over side control, the guard one rung from even")
+	# He takes blue down into side control and mounts; blue bucks him over and lands in his guard.
+	_move(stats, 1, RouteTags.TAKEDOWN, "GROUND_SIDECTRL", "B")
+	_move(stats, 1, RouteTags.ADVANCE, "GROUND_MOUNT", "B")
+	var under: float = PerformanceMeter.score(stats, 0)
+	_expect(_names(stats, 0) == ["TAKEN DOWN", "MOUNTED"] and _names(stats, 1) == ["TAKEDOWN", "MOUNT"] and under < PerformanceMeter.START, "taken down and mounted: his gains are blue's losses")
+	_move(stats, 0, RouteTags.SWEEP, "GROUND_OPENGUARD", "A")
+	_expect(_names(stats, 0)[-1] == "REVERSAL" and _names(stats, 1)[-1] == "LOST THE MOUNT", "bucking the mount off into his guard is a reversal, and for him the mount lost: no sweep, no guard recovery (operator 24/12/2026)")
+	_expect("SWEEP" not in _names(stats, 0) and "GUARD RECOVERY" not in _names(stats, 1) and PerformanceMeter.score(stats, 0) > under + 10.0, "whatever the route was called")
+	# What a fighter gives away himself is nobody's gain: a guard pull, letting the mount go.
+	var pulled := BoutStats.new()
+	pulled.settled("NEUTRAL", "A")
+	_move(pulled, 0, RouteTags.GUARD_PULL, "GROUND_OPENGUARD", "B")
+	_expect(PerformanceMeter.ledger(pulled, 0).is_empty() and PerformanceMeter.ledger(pulled, 1).is_empty(), "a guard pull moves nobody's grade")
+	_move(pulled, 0, RouteTags.SWEEP, "GROUND_MOUNT", "A")
+	_expect(_names(pulled, 0) == ["SWEEP"] and _names(pulled, 1) == ["SWEPT"], "from the guard to the top it is a sweep")
+	var swept: float = PerformanceMeter.score(pulled, 0)
 	for index: int in 12:
-		stats.attempted(0, RouteTags.PASS)
-		stats.completed(0, RouteTags.PASS, "GROUND_HALFGUARD")
-	_expect(PerformanceMeter.score(stats, 0) < PerformanceMeter.START + 8.0 * 2.5 + 0.01, "passing and letting go twelve times buys no grade")
-	var before: float = PerformanceMeter.score(stats, 0)
-	stats.completed(1, RouteTags.SWEEP, "GROUND_HALFGUARD")
-	stats.penalties[0] = 1
-	_expect(is_equal_approx(PerformanceMeter.score(stats, 0), before - 4.0 - PerformanceMeter.PENALTY), "a position given up and a penalty bring it down")
-	stats.chase_started(0, RouteTags.SUB_ARM)
-	stats.chase_tick(0.9, 1.0)
-	stats.chase_ended("escape")
-	_expect(PerformanceMeter.threats(stats, 0) == 1 and PerformanceMeter.figures(stats, 0) == PackedInt32Array([12, 1, 0, 100]), "a real threat counts, and the four numbers say what he did")
+		_move(pulled, 0, RouteTags.RELEASE, "GROUND_OPENGUARD", "A")
+		_move(pulled, 0, RouteTags.ADVANCE, "GROUND_MOUNT", "A")
+	_expect(PerformanceMeter.score(pulled, 0) < swept + 12.0 * 2.5 + 0.01, "mounting and letting go twelve times is worth at most 2.5 mounts")
+	# A hold that fails costs the position it was tried from; the referee's restart costs nothing.
+	var held := BoutStats.new()
+	held.settled("GROUND_MOUNT", "A")
+	held.settled("SUBMIT_ARMBAR_MOUNT", "A")
+	held.settled("GROUND_OPENGUARD", "B")
+	_expect(_names(held, 0) == ["LOST THE MOUNT"] and PerformanceMeter.ledger(held, 1).is_empty() and held.path.size() == 2, "the armbar lost from the mount costs the mount; his escape is paid as an escape")
+	held.settled("NEUTRAL", "A")
+	_expect(_names(held, 0) == ["LOST THE MOUNT"] and PerformanceMeter.ledger(held, 1).is_empty(), "stood up by the referee: nobody's move")
+	# Control, threats, defenses, penalties.
+	var before: float = PerformanceMeter.score(pulled, 0)
+	pulled.clock(30.0)
+	_expect(is_equal_approx(pulled.control[0], 30.0) and is_equal_approx(PerformanceMeter.score(pulled, 0), before + 3.0) and is_equal_approx(PerformanceMeter.score(pulled, 1), PerformanceMeter.score(pulled, 1)), "time in the mount is control, and it pays")
+	pulled.clock(600.0)
+	_expect(is_equal_approx(PerformanceMeter.score(pulled, 0), before + PerformanceMeter.CONTROL_MOST), "up to a ceiling")
+	before = PerformanceMeter.score(pulled, 0)
+	pulled.penalties[0] = 1
+	pulled.add(0, "blocks")
+	_expect(is_equal_approx(PerformanceMeter.score(pulled, 0), before - PerformanceMeter.PENALTY + PerformanceMeter.BLOCK), "a penalty brings it down, a block up")
+	pulled.chase_started(0, RouteTags.SUB_ARM)
+	pulled.chase_tick(0.9, 1.0)
+	pulled.chase_ended("escape")
+	_expect(PerformanceMeter.threats(pulled, 0) == 1 and PerformanceMeter.defenses(PerformanceMeter.ledger(pulled, 0)) == 1 and _names(pulled, 0)[-2] == "SUBMISSION THREAT", "a hold that got close counts as an attack; the block is a defense")
 	_expect(PerformanceMeter.final_score(BoutStats.new(), 0, false, "points") < 25.0 and PerformanceMeter.final_score(BoutStats.new(), 0, true, "submission") >= 65.0, "the result on top: a bare defeat is a D, a bare finish an A")
-	var seen: Dictionary = {}
-	_expect(PerformanceMeter.last_move(stats, seen) != "" and PerformanceMeter.last_move(stats, seen) == "", "the last move is named once")
 	var bar := PerformanceBar.new()
 	root.add_child(bar)
 	bar.refresh(BoutStats.new(), false, false, "")
-	_expect(bar.letter == "C" and bar.figure_labels.size() == 4 and bar.get_rect().end.x <= 1920.0 - 48.0 + 0.5 and bar.position.y < 100.0, "the bar sits in the top-right corner, on a C")
+	_expect(bar.letter == "C" and bar.figure_labels.size() == 3 and bar.get_rect().end.x <= 1920.0 - 48.0 + 0.5 and bar.position.y < 100.0 and bar.rung == 0, "the bar sits in the top-right corner, on a C, even on the ladder")
 	var fresh := BoutStats.new()
-	fresh.completed(0, RouteTags.TAKEDOWN, "NEUTRAL")
-	fresh.completed(0, RouteTags.BACK_TAKE, "GROUND_TURTLE")
+	fresh.settled("NEUTRAL", "A")
+	_move(fresh, 0, RouteTags.TAKEDOWN, "GROUND_HALFGUARD", "A")
+	_move(fresh, 0, RouteTags.PASS, "GROUND_SIDECTRL", "A")
+	_move(fresh, 0, RouteTags.BACK_TAKE, "GROUND_BACKMOUNTNORMAL", "A")
+	fresh.clock(84.0)
 	bar.refresh(fresh, false, false, "")
-	_expect(bar.letter == "B" and bar.figure_labels[0].text == "2" and bar.move_label.text.begins_with("+") and bar.move_label.modulate.a > 0.0, "two positions: a B, the count, and the move named as it goes up")
+	_expect(bar.letter == "B" and bar.rung == 5 and bar.rung_label.text == "ON THE BACK" and bar.figure_labels[0].text == "1:24" and bar.move_label.text == "+ BACK TAKE", "down, past and on the back: a B before the result, the marker on the last rung, the control clock and the move named")
+	var marker_x: float = bar.marker.position.x
+	var width: float = bar.fill.size.x
+	bar._process(0.05)
+	_expect(bar.marker.position.x > marker_x and bar.marker.position.x < PerformanceBar._marker_x(5.0) and bar.fill.size.x > width and bar.fill.size.x < PerformanceBar._width(bar.value) and bar.move_label.modulate.a > 0.0, "the marker and the meter glide there frame by frame, the move fading in (operator 24/12/2026: \"não está fluido\")")
+	for frame: int in 90:
+		bar._process(1.0 / 60.0)
+	_expect(absf(bar.marker.position.x - PerformanceBar._marker_x(5.0)) < 0.5 and absf(bar.fill.size.x - PerformanceBar._width(bar.value)) < 0.5 and bar.move_label.modulate.a > 0.9, "and settle in a second and a half, the move still named")
+	for frame: int in 60:
+		bar._process(1.0 / 60.0)
+	_expect(is_zero_approx(bar.move_label.modulate.a), "then the name goes")
+	bar.refresh(fresh, false, false, "")
+	_expect(bar._move_age > 1.0, "nothing new, nothing named again")
 	bar.refresh(fresh, true, true, "submission")
-	_expect(bar.letter == "A" and is_equal_approx(bar.value, PerformanceMeter.final_score(fresh, 0, true, "submission")), "the bout over, the bar shows the grade that pays")
+	_expect(bar.letter == "A+" and is_equal_approx(bar.value, PerformanceMeter.final_score(fresh, 0, true, "submission")), "the bout over, the bar shows the grade that pays")
 	bar.free()
+
+
+func _test_grappler_of_the_year() -> void:
+	## Operator 25/12/2026: FloGrappling's award at the close of every season, voted on the
+	## season's results, the IBJJF ranking, the overall and the performances.
+	var state: CareerState = CareerState.new_career()
+	state.athlete = "Me"
+	state.month = 12
+	state.week = 4
+	var first: Dictionary = CareerRoster.in_division("MIDDLE")[0]
+	var plain: int = roundi(float(first["flo_base"]) * (0.85 + 0.3 * float(absi(hash("%s/flo/%d" % [first["id"], state.year])) % 100) / 100.0))
+	_expect(FloRanking.rival_points(state, first) > plain + FloRanking.overall_points(int(first["overall"])) and FloRanking.overall_points(86) == 104, "a rival's ranking points: his results, half his IBJJF ranking and his overall")
+	_expect(FloRanking.player_points(state, 60) == 0 and FloRanking.player_points(state, 70) == 40, "the player's row counts his overall too")
+	state.ibjjf_results.append({"season": state.year, "placement": 1, "stars": 4, "absolute": false})
+	state.bout_results.push_front({"season": state.year, "grade": "A", "grade_score": 80.0})
+	state.bout_results.push_front({"season": state.year, "grade": "A+"})
+	state.bout_results.push_front({"season": state.year - 1, "grade": "D", "grade_score": 5.0})
+	_expect(is_equal_approx(FloRanking.season_grade(state), 86.0) and FloRanking.grade_points(state) == 72, "his season's grades average 86 (a letter alone has its score), 72 points")
+	_expect(FloRanking.player_points(state, 60) == 54 + 72 and FloRanking.player_season_score(state, 60) == 54 + 72, "a Grand Slam gold is 108 IBJJF points, half of them here, with the grades")
+	var nobody: Array[Dictionary] = FloAward.ballot(state, "Me", 60)
+	var total: int = 0
+	for row: Dictionary in nobody:
+		total += int(row["votes"])
+	_expect(nobody.size() == FloAward.CANDIDATES and total == FloAward.VOTERS * 9 and FloAward.player_place(nobody) == 0 and int(nobody[0]["votes"]) >= int(nobody[1]["votes"]) and not bool(nobody[0]["is_player"]), "fifty voters give 5, 3 and 1 to the ten best seasons; a quiet season is not a candidate")
+	_expect(FloAward.ballot(state, "Me", 60)[0]["name"] == nobody[0]["name"] and int(FloAward.ballot(state, "Me", 60)[0]["votes"]) == int(nobody[0]["votes"]), "the same year votes the same way")
+	var report := CareerWeek.MonthReport.new()
+	var followers: int = state.followers
+	var lost: Dictionary = FloAward.close_season(state, "Me", 60, report)
+	_expect(int(lost["place"]) == 0 and lost["podium"].size() == 3 and not report.income.has(FloAward.LINE) and state.followers == followers and state.awards.size() == 3 and str(state.awards[0]["award"]) == FloAward.GRAPPLER and state.feed[0]["outlet"] == CareerCatalog.FLO_NEWS and str(lost["podium"][0]["name"]) in str(state.feed[0]["text"]), "somebody else's year: kept in the save and told by FloGrappling News, nothing paid")
+	state.flo_season = 4000
+	var won: Dictionary = FloAward.close_season(state, "Me", 86, report)
+	_expect(int(won["place"]) == 1 and bool(won["podium"][0]["is_player"]) and int(report.income[FloAward.LINE]) == FloAward.PRIZE and state.followers == followers + FloAward.WINNER_FOLLOWERS + FloAward.SIDE_FOLLOWERS and "Me" in str(state.feed[0]["text"]), "the season of his life: the award, its prize and its followers, and in his first season the breakthrough too")
+	var loaded: CareerState = CareerState.from_dict(state.to_dict())
+	_expect(loaded.awards.size() == 6 and int(FloAward.last(loaded)["place"]) == 1 and loaded.flo_season == 4000, "awards and the season's points are saved")
+	_test_side_awards(state)
+	FloRanking.new_year(state)
+	_expect(state.flo_season == 0, "the new year starts the season again")
+	var closing: CareerState = CareerState.new_career()
+	closing.month = 12
+	closing.week = 4
+	CareerWeek.close_month(closing, null)
+	_expect(closing.awards.size() == 3 and int(closing.awards[0]["year"]) == closing.year, "the month-12 close takes the three votes")
+
+
+func _test_side_awards(state: CareerState) -> void:
+	## Operator 25/12/2026: "Submission of the year e Breakthrough Grappler of the Year que
+	## equivale ao Rookie of the year"; the finish "tem que levar em conta a dificuldade de
+	## quem foi finalizado, o tipo de evento onde ocorreu, que minuto ocorreu, como foi a
+	## luta se foi de virada ou não".
+	var plain: Dictionary = {"technique": "armbar", "victim": "Him", "event": "Open", "overall": 70, "subbed": 50, "stars": 1, "at": 300.0, "length": 600.0, "comeback": false}
+	var base: int = FloAward.finish_score(plain)
+	_expect(base == 76, "a finish at five minutes of an Open on a 70 who taps often: his rating and the event's star")
+	_expect(FloAward.finish_score(plain.merged({"overall": 86}, true)) == base + 16 and FloAward.finish_score(plain.merged({"subbed": 10}, true)) == base + 12, "a better rival, and one who is rarely finished, are worth more")
+	_expect(FloAward.finish_score(plain.merged({"stars": 7}, true)) == base + 36, "the Worlds is worth more than an Open")
+	_expect(FloAward.finish_score(plain.merged({"at": 40.0}, true)) == base + 13 and FloAward.finish_score(plain.merged({"at": 570.0}, true)) == base + 10, "so is the first minute, and the last one")
+	_expect(FloAward.finish_score(plain.merged({"comeback": true}, true)) == base + 15, "and a finish from behind on points")
+	state.bout_results.clear()
+	var rivals: Array[Dictionary] = FloAward.nominees(state, FloAward.SUBMISSION, "Me", 60)
+	_expect(rivals.size() == FloAward.CANDIDATES and FloAward.player_place(rivals) == 0 and " on " in str(rivals[0]["gym"]) and "," in str(rivals[0]["detail"]), "the roster has its finishes of the year, each with the hold, who tapped, the minute and the event")
+	_expect(str(FloAward.nominees(state, FloAward.SUBMISSION, "Me", 60)[0]["detail"]) == str(rivals[0]["detail"]), "and the same year tells the same ones")
+	state.bout_results.push_front({"season": state.year, "finish": plain.merged({"overall": 60, "stars": 1}, true)})
+	state.bout_results.push_front({"season": state.year, "finish": plain.merged({"overall": 99, "subbed": 0, "stars": 7, "at": 20.0, "comeback": true}, true)})
+	var mine: Array[Dictionary] = FloAward.nominees(state, FloAward.SUBMISSION, "Me", 60)
+	_expect(FloAward.player_place(mine) == 1 and mine.filter(func(row: Dictionary) -> bool: return bool(row["is_player"])).size() == 1 and "from behind" in str(mine[0]["detail"]), "his best finish of the season runs, once: on the best of the Worlds in 20 seconds from behind, it wins")
+	var young: Array[Dictionary] = FloAward.nominees(state, FloAward.BREAKTHROUGH, "Me", 86)
+	_expect(young.size() > 1 and young.all(func(row: Dictionary) -> bool: return bool(row["new"])) and FloAward.player_place(young) == 1, "the breakthrough is voted among those who arrived this season, and in his first one he runs")
+	var report := CareerWeek.MonthReport.new()
+	var followers: int = state.followers
+	FloAward.close_season(state, "Me", 86, report)
+	_expect(int(report.income[str(FloAward.LINES[FloAward.SUBMISSION])]) == FloAward.SIDE_PRIZE and int(report.income[str(FloAward.LINES[FloAward.BREAKTHROUGH])]) == FloAward.SIDE_PRIZE and state.followers == followers + FloAward.WINNER_FOLLOWERS + 2 * FloAward.SIDE_FOLLOWERS, "winning the three pays the three")
+	_expect(int(FloAward.last(state, FloAward.SUBMISSION)["place"]) == 1 and "Submission of the Year" in str(state.feed[2]["text"]) and "Grappler of the Year" in str(state.feed[0]["text"]), "each one kept and told, the main one on top")
+	state.year += 1
+	state.circuit.get_or_add("rookies", []).append(CareerRoster.all()[10].merged({"id": "old_r%d" % state.year, "name": "Late Bloomer", "born": state.year - 35}, true))
+	var next: Array[Dictionary] = FloAward.nominees(state, FloAward.BREAKTHROUGH, "Me", 86)
+	_expect(FloAward.player_place(next) == 0 and next.size() == 1 and str(next[0]["name"]) == "Late Bloomer" and int(next[0]["age"]) == 35, "in his second season he is nobody's breakthrough; who arrived this year is, at any age")
+	state.circuit["rookies"].pop_back()
+	state.year -= 1
+	var stats := BoutStats.new()
+	stats.clock(95.0)
+	stats.finish(0, "submission", false, PackedInt32Array([1, 0]))
+	_expect(is_equal_approx(stats.elapsed, 95.0) and stats.came_back, "the bout keeps its minute and whether the winner had been behind")
+
+
+func _move(stats: BoutStats, fighter: int, tag: String, state: String, blue_track: String) -> void:
+	## One finished route, as the arena records it.
+	stats.completed(fighter, tag, str(stats.path[-1]["state"]) if not stats.path.is_empty() else "NEUTRAL")
+	stats.settled(state, blue_track)
+
+
+func _names(stats: BoutStats, fighter: int) -> Array:
+	return PerformanceMeter.ledger(stats, fighter).map(func(entry: Dictionary) -> String: return entry["name"])
 
 
 func _test_tournament() -> void:
 	var stats := BoutStats.new()
 	_expect(CareerResults.performance(false, "points", stats) == "D", "baseline grade")
-	stats.completed(0, RouteTags.TAKEDOWN, "NEUTRAL")
-	stats.completed(0, RouteTags.PASS, "GROUND_HALFGUARD")
+	stats.settled("NEUTRAL", "A")
+	_move(stats, 0, RouteTags.TAKEDOWN, "GROUND_HALFGUARD", "A")
+	_move(stats, 0, RouteTags.PASS, "GROUND_SIDECTRL", "A")
+	stats.clock(20.0)
 	stats.add(0, "blocks", 3)
 	_expect(CareerResults.performance(false, "points", stats) == "B", "good performances pay even in defeat")
 	_expect(CareerResults.performance(true, "submission", stats) == "A+", "and a finish on top of them is the best grade")
@@ -442,7 +581,7 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 	ranking.division_index = ranking.division_names().size() - 1
 	ranking.refresh()
 	var everyone: Array[Dictionary] = ranking.shown_rows()
-	_expect(ranking.shown_division() == CareerRankingTab.POUND_FOR_POUND and everyone.size() == CareerRoster.circuit().size() + 1 and FloRanking.leaderboard(session.state, "Me", own, own).size() == CareerRoster.in_division(own).size() + 1, "pound for pound holds every division and the athlete")
+	_expect(ranking.shown_division() == CareerRankingTab.POUND_FOR_POUND and everyone.size() == CareerRoster.circuit(session.state).size() + 1 and FloRanking.leaderboard(session.state, "Me", own, own).size() == CareerRoster.in_division(own, session.state).size() + 1, "pound for pound holds every division and the athlete")
 	var before: int = session.state.flo_points
 	session.state.flo_points += FloRanking.win_points(80) + FloRanking.medal_points(1, 4)
 	_expect(session.state.flo_points == before + 35 + 160, "a win over an 80 and a Grand Slam gold are 195 FloGrappling points")
@@ -455,6 +594,17 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 	_expect(CareerRoster.record_of(state, CareerRoster.in_division("MIDDLE")[0]).x == int(CareerRoster.in_division("MIDDLE")[0]["wins"]) + 1, "a bout won in the career joins his record")
 	_expect(int(CareerState.from_dict(state.to_dict()).roster_log[first_middle]["flo"]) == 30, "the roster's career is saved")
 	session.state.flo_points = before
+	_test_grappler_of_the_year()
+	# Operator 25/12/2026: the nominees as a list, like the 2K's ladder and FloGrappling's.
+	ranking.board = CareerRankingTab.AWARD_BOARD
+	ranking.refresh()
+	var nominees: Array[Dictionary] = ranking.shown_rows()
+	_expect(nominees.size() == FloAward.CANDIDATES and ranking.table_rows.size() == FloAward.CANDIDATES and int(nominees[0]["points"]) == int(nominees[0]["votes"]) and nominees[0].has("record") and nominees[0].has("overall") and ranking.shown_division() == "GRAPPLER OF THE YEAR", "the fourth table lists the ten nominees with record, rating and votes")
+	for award: String in ["BREAKTHROUGH GRAPPLER", "SUBMISSION OF THE YEAR"]:
+		ranking.step(1, 0)
+		_expect(ranking.shown_division() == award and not ranking.shown_rows().is_empty() and ranking.table_rows.size() == ranking.shown_rows().size(), "then the nominees for " + award)
+	ranking.step(1, 0)
+	_expect(ranking.board == 0 and ranking.shown_division() == own, "▼ past them is back on the IBJJF table of his division")
 	ranking.board = 0
 	_check_absolute_ranking(session, ranking)
 	ranking.division_index = -1
@@ -469,7 +619,7 @@ func _check_absolute_ranking(session: CareerSession, ranking: CareerRankingTab) 
 	ranking.division_index = ranking.division_names().size() - 1
 	ranking.refresh()
 	var rows: Array[Dictionary] = ranking.shown_rows()
-	_expect(ranking.shown_division() == IbjjfRanking.ABSOLUTE and rows.size() == CareerRoster.circuit().size() + 1 and IbjjfRanking.player_position(rows) > 0, "ABSOLUTE comes after the last division, with every athlete and the player")
+	_expect(ranking.shown_division() == IbjjfRanking.ABSOLUTE and rows.size() == CareerRoster.circuit(session.state).size() + 1 and IbjjfRanking.player_position(rows) > 0, "ABSOLUTE comes after the last division, with every athlete and the player")
 	var leader: Dictionary = rows[0]
 	_expect(int(leader["age"]) >= 18 and int(leader["potential"]) >= int(leader["overall"]), "a row has the age and the potential: %s" % str(leader))
 	state.ibjjf_results = [{"season": state.year, "placement": 1, "stars": 4, "event": "GRAND SLAM ABSOLUTE", "absolute": true}, {"season": state.year, "placement": 3, "stars": 1, "event": "OPEN", "absolute": false}]
@@ -600,7 +750,7 @@ func _test_circuit() -> void:
 	var profile: CafProfile = CafProfile.new()
 	profile.career_build = true
 	var first: Array[Dictionary] = CareerRoster.all(state)
-	_expect(first.size() == CareerRoster.all().size() and first.all(func(row: Dictionary) -> bool: return int(row["age"]) >= 18 and int(row["age"]) <= 45 and int(row["potential"]) >= int(row["overall"])), "the first season is the file, each with an age and a potential")
+	_expect(first.size() == CareerRoster.all().size() + CareerRoster.divisions().size() and state.circuit["rookies"].all(func(row: Dictionary) -> bool: return FloAward.arrived(state, row)) and first.all(func(row: Dictionary) -> bool: return int(row["age"]) >= 18 and int(row["age"]) <= 45 and int(row["potential"]) >= int(row["overall"])), "the first season is the file, each with an age and a potential")
 	var young: Dictionary = first.filter(func(row: Dictionary) -> bool: return int(row["age"]) <= 23 and int(row["potential"]) > int(row["overall"]) + 3)[0]
 	var before: Dictionary = profile.ratings()
 	var technique: int = int(before["submission_offense"])
@@ -611,9 +761,9 @@ func _test_circuit() -> void:
 	var ids: Array = later.map(func(row: Dictionary) -> String: return str(row["id"]))
 	var retired: Array = state.circuit["retired"]
 	_expect(not retired.is_empty() and retired.all(func(id: String) -> bool: return not id in ids), "twelve years retire some, and they leave the circuit")
-	_expect(state.circuit["rookies"].size() == retired.size() and later.all(func(row: Dictionary) -> bool: return int(row["age"]) < CareerCircuit.RETIRE_AGE), "a rookie takes each place and nobody is 40")
+	_expect(state.circuit["rookies"].size() == retired.size() + CareerRoster.divisions().size() and later.all(func(row: Dictionary) -> bool: return int(row["age"]) < CareerCircuit.RETIRE_AGE), "a rookie takes each place and nobody is 40")
 	for division: String in CareerRoster.divisions():
-		_expect(later.filter(func(row: Dictionary) -> bool: return str(row["division"]) == division).size() == 15, "%s still has 15 athletes" % division)
+		_expect(later.filter(func(row: Dictionary) -> bool: return str(row["division"]) == division).size() == 16, "%s still has its 15 and the newcomer of the first season" % division)
 	var grown: Array[Dictionary] = later.filter(func(row: Dictionary) -> bool: return row["id"] == young["id"])
 	_expect(grown.is_empty() or (int(grown[0]["overall"]) > int(young["overall"]) - 4 and int(grown[0]["overall"]) <= int(young["potential"])), "a young athlete grew towards his potential, never past it")
 	var old_one: Dictionary = first.filter(func(row: Dictionary) -> bool: return int(row["age"]) >= 30)[0]
@@ -1421,6 +1571,12 @@ func _fight_day_flow() -> void:
 	arena.caf_points_awarded = 6
 	var exit: CareerBoutExit = arena.get_node("CareerBoutExit") as CareerBoutExit
 	arena.ceremony.gesture = "clap"
+	# Operator 24/12/2026: what the gesture was worth fades in with its icon as it is chosen.
+	exit.say_gesture()
+	var toast: GestureToast = exit.toast
+	_expect(toast != null and toast.title.text == "APPLAUSE" and toast.worth.text == "+50 FOLLOWERS" and toast.rapport.text == "+10 RAPPORT" and toast.rapport.visible == (not session.cup.next_opponent().roster_id.is_empty()), "the toast names the gesture and what it moved")
+	_expect(toast.find_children("*", "TextureRect", false, false).size() == 1 and CareerIcons.has("gesture_shake") and CareerIcons.has("gesture_clap") and CareerIcons.has("gesture_rally") and toast.modulate.a < 0.05 and toast.position.y > 172.0, "with its icon, starting transparent under the prompt")
+	_expect(CareerRelations.gesture_worth("rally", true) == Vector2i(100, -15) and CareerRelations.gesture_worth("", true) == Vector2i.ZERO and GestureToast.show_on(exit, "", 0, 0, false) == null, "every gesture has its worth; none, no toast")
 	var back: CareerHub = exit.finish()
 	_expect(session.last_summary.gesture_fans == 50 and session.state.bout_results.front().get("gesture") == "clap", "the gesture reaches the official result")
 	await process_frame
@@ -1443,7 +1599,7 @@ func _fight_day_flow() -> void:
 		# and then the neck; △ sits him on the seat, not inside the backrest; L1 opens the bracket.
 		var view: Camera3D = lobby._stroll.camera
 		_expect(root.get_camera_3d() == view and lobby._stroll.find_children("*", "MeshInstance3D", false, false).is_empty(), "the camera is the walk's and no ring marks the floor (operator 13/12/2026)")
-		_expect(lobby._notice_label.text == session.last_summary.gesture_line() and (lobby.grade_bar != null) == (not session.last_summary.grade.is_empty()), "the gesture stays at the bottom, and a graded bout brings its bar")
+		_expect(lobby._notice_label.text.is_empty() and (lobby.grade_bar != null) == (not session.last_summary.grade.is_empty()), "no gesture line left in the corner (operator 24/12/2026), and a graded bout brings its bar")
 		if lobby.grade_bar != null:
 			_expect(lobby.grade_bar.letter == session.last_summary.grade and "MC" in lobby.grade_bar.move_label.text and lobby.grade_bar.position.y > 540.0, "the bar of the bout at the bottom, with what the grade paid (operator 24/12/2026)")
 		# Operator 13/12/2026: each prompt shows only where the thing is done.

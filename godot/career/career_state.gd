@@ -57,6 +57,11 @@ var ibjjf_results: Array[Dictionary] = []
 ## FloGrappling ranking points of the athlete (FloRanking) and what happened to each
 ## roster athlete in the brackets he was in (CareerRoster.record_cup), by roster id.
 var flo_points: int = 0
+## The part of flo_points earned this season (FloAward reads the season alone).
+var flo_season: int = 0
+## Grappler of the Year votes, newest first: {"year", "podium" [{"name", "gym", "votes",
+## "firsts", "is_player"}], "place" (the player's, 0 = not a candidate), "votes"}.
+var awards: Array[Dictionary] = []
 var roster_log: Dictionary = {}
 ## The roster since the first season (CareerCircuit): {"ovr", "retired", "rookies"}.
 var circuit: Dictionary = {}
@@ -147,6 +152,7 @@ static func new_career(
 	var state: CareerState = CareerState.new()
 	state.active_gym_id = origin_gym
 	state.athlete = athlete_name
+	CareerCircuit.first_season(state)
 	return state
 
 
@@ -329,7 +335,7 @@ static func _fields() -> PackedStringArray:
 	return PackedStringArray([
 		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "followers",
 		"active_gym_id", "covers",
-		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "flo_points", "roster_log", "circuit", "ufc_belts", "ufc_run", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
+		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "flo_points", "flo_season", "awards", "roster_log", "circuit", "ufc_belts", "ufc_run", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "absolute_entries", "adcc_shirtless", "ibjjf_leggings", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "training", "session_grades", "athlete", "camp_stamp",

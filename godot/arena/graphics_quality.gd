@@ -9,7 +9,13 @@ extends RefCounted
 ## Knobs of TABLE: msaa and fxaa (edges), shadow (atlas size) and soft (filter), ssao, ssil,
 ## scatter (skin), pcss (key light of real size), focus (BroadcastFocus), lod (pixels of
 ## error the mesh LODs may show), floor (how far RenderBudget may lower the 3D resolution)
-## and half_rate (RenderBudget may settle for 30 frames a second).
+## and half_rate (RenderBudget may settle for 30 frames a second), glow (bloom), crowd
+## (share of the fans seated) and bouts (share of the background bouts kept, nearest first).
+## LOW keeps what the fighters are made of and drops the rest (operator 25/12/2026: "remova
+## qualquer coisa referente ao blur", "foque na qualidade dos modelos 3d somente", "diminua
+## a torcida e outras lutas também"): nothing that softens the picture (no depth of field,
+## no bloom, no FXAA, the 3D resolution never under 70%), the meshes at full detail, a
+## third of the crowd and of the background bouts.
 ## Example: GraphicsQuality.choose(GraphicsQuality.LOW, get_viewport())
 
 const AUTO: String = "auto"
@@ -22,14 +28,17 @@ const TABLE: Dictionary = {
 	HIGH: {
 		"msaa": Viewport.MSAA_4X, "fxaa": false, "shadow": 8192, "soft": RenderingServer.SHADOW_QUALITY_SOFT_HIGH,
 		"ssao": true, "ssil": true, "scatter": true, "pcss": true, "focus": true, "lod": 1.0, "floor": 0.6, "half_rate": false,
+		"glow": true, "crowd": 1.0, "bouts": 1.0,
 	},
 	MEDIUM: {
 		"msaa": Viewport.MSAA_2X, "fxaa": false, "shadow": 4096, "soft": RenderingServer.SHADOW_QUALITY_SOFT_LOW,
 		"ssao": true, "ssil": false, "scatter": true, "pcss": false, "focus": true, "lod": 2.0, "floor": 0.6, "half_rate": false,
+		"glow": true, "crowd": 1.0, "bouts": 1.0,
 	},
 	LOW: {
-		"msaa": Viewport.MSAA_DISABLED, "fxaa": true, "shadow": 2048, "soft": RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
-		"ssao": false, "ssil": false, "scatter": false, "pcss": false, "focus": false, "lod": 4.0, "floor": 0.5, "half_rate": true,
+		"msaa": Viewport.MSAA_DISABLED, "fxaa": false, "shadow": 2048, "soft": RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
+		"ssao": false, "ssil": false, "scatter": false, "pcss": false, "focus": false, "lod": 1.0, "floor": 0.7, "half_rate": true,
+		"glow": false, "crowd": 0.35, "bouts": 0.34,
 	},
 }
 

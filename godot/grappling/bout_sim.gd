@@ -178,6 +178,7 @@ func step() -> void:
 		return
 	_update_clutch()
 	time_left -= FRAME * SIM_CLOCK_SCALE
+	stats.clock(FRAME * SIM_CLOCK_SCALE)
 	if time_left <= 0.0:
 		var verdict: Dictionary = points.decision()
 		_finish(int(verdict["winner"]), str(verdict["kind"]))
@@ -340,6 +341,7 @@ func _block(defender: int) -> bool:
 
 func _settled(skip: int = -1) -> void:
 	## New position: both think again (OpponentDriver._track_settle).
+	stats.settled(state, blue_track)
 	_landed_at = time_left if skip < 0 and state.begins_with("GROUND_") else INF
 	for fighter: int in range(2):
 		if fighter != skip:

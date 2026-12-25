@@ -454,16 +454,22 @@ func _test_graphics(options: OptionsPanel) -> void:
 	options.graphics.pressed.emit()
 	options.graphics.pressed.emit()
 	options.graphics.pressed.emit()
-	_expect(GraphicsQuality.choice == GraphicsQuality.LOW and root.msaa_3d == Viewport.MSAA_DISABLED and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA and is_equal_approx(root.mesh_lod_threshold, 4.0), "three steps on: low, with its edges and its mesh detail on the picture")
+	_expect(GraphicsQuality.choice == GraphicsQuality.LOW and root.msaa_3d == Viewport.MSAA_DISABLED and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED and is_equal_approx(root.mesh_lod_threshold, 1.0), "three steps on: low, with nothing softening the picture and the meshes at full detail (operator 25/12/2026)")
 	var saved: ConfigFile = ConfigFile.new()
 	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("display", "graphics") == GraphicsQuality.LOW, "the choice is saved")
 	var environment: Environment = Environment.new()
+	environment.glow_enabled = true
 	FullQualityLook.apply_environment(environment)
+	var nine: Array[Vector2] = []
+	for index: int in 9:
+		nine.append(Vector2(index * 8.0, 0.0))
+	var near: Array[Vector2] = IbjjfBackgroundBouts.kept(nine, float(GraphicsQuality.knob("bouts")))
+	_expect(not environment.glow_enabled and not GraphicsQuality.knob("focus") and float(GraphicsQuality.knob("crowd")) < 0.5 and near.size() == 4 and near[0] == nine[0] and near[3] == nine[3] and IbjjfBackgroundBouts.kept(nine, 1.0).size() == 9, "on low: no bloom, no depth of field, a third of the crowd and the four nearest background bouts")
 	var budget: RenderBudget = RenderBudget.new()
-	_expect(not environment.ssao_enabled and not environment.ssil_enabled and is_equal_approx(budget.review(0.55, 40.0), 0.5), "on low an arena is built without SSAO and SSIL, and the resolution may fall to half")
+	_expect(not environment.ssao_enabled and not environment.ssil_enabled and is_equal_approx(budget.review(0.75, 40.0), 0.7), "on low an arena is built without SSAO and SSIL, and the resolution never falls under 70%")
 	var full_rate_ms: float = budget.budget_ms
 	for window: int in RenderBudget.FLOORED_WINDOWS:
-		budget.review(0.5, 40.0)
+		budget.review(0.7, 40.0)
 	_expect(is_equal_approx(budget.budget_ms, full_rate_ms * 2.0) and not RenderBudget.late(30.0, budget.budget_ms), "still late at the floor: low settles for half the frame rate, where a 30 ms frame is on time")
 	budget.free()
 	options.graphics.pressed.emit()

@@ -46,6 +46,7 @@ static func apply_environment(environment: Environment) -> void:
 	environment.ssao_detail = SSAO_DETAIL
 	environment.ssao_light_affect = SSAO_DIRECT_LIGHT
 	environment.ssil_enabled = GraphicsQuality.knob("ssil")
+	environment.glow_enabled = environment.glow_enabled and bool(GraphicsQuality.knob("glow"))
 	environment.ssil_radius = SSIL_RADIUS
 	environment.ssil_intensity = SSIL_INTENSITY
 
