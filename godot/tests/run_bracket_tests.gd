@@ -75,13 +75,17 @@ func _test_rival_look() -> void:
 		var saved := CareerRoster.look_for(athlete.id)
 		var applied := RivalBody.of(athlete.name, athlete.weight_kg, saved)
 		_expect(applied.character == "face_%02d" % int(saved.face) and applied.hair_style == saved.hair_style and applied.beard == saved.beard and applied.get("face", {}) == saved.get("shape", {}), "valid CAF settings for " + athlete.id)
+		_expect(not saved.has("residual") or applied.get("residual", "") == RivalBody.SHAPES % saved.residual, "the head shape file of " + athlete.id)
+	_expect(not RivalBody.of("Test", 82.0, {"residual": "../x"}).has("residual") and not RivalBody.of("Test", 82.0, {"residual": "nobody"}).has("residual"), "a shape file only when it exists in the roster folder")
 	_expect(CareerRoster.look_for("").is_empty() and CareerRoster.look_for("rookie_1").is_empty(), "generated rivals keep the draw")
 
 
 func _test_roster_in_the_bracket() -> void:
 	## Operator 19/12/2026: a roster of 15 per division, with rating, record and a life.
 	var roster: Array[Dictionary] = CareerRoster.all()
-	_expect(roster.size() == 15 * CareerRoster.divisions().size(), "15 athletes in each of the 9 divisions: %d" % roster.size())
+	## Operator 25/12/2026: seven athletes he named come on top of the ranked fifteen.
+	var asked: Array[Dictionary] = roster.filter(func(row: Dictionary) -> bool: return int(str(row["id"]).get_slice("_", 1)) >= 20)
+	_expect(roster.size() - asked.size() == 15 * CareerRoster.divisions().size() and asked.size() == 7, "15 ranked athletes in each of the 9 divisions and the 7 asked for: %d" % roster.size())
 	var names: Dictionary = {}
 	for athlete: Dictionary in roster:
 		names[athlete["name"]] = true
@@ -327,7 +331,7 @@ func _test_absolute_rules() -> void:
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 3):
 		_expect(event.absolute_kind() != "arena" or event.org == "IBJJF", "only the IBJJF uses the arena sign-up")
 		_expect(event.org != "UFC BJJ" or event.absolute_kind() == "", "UFC BJJ has no Absolute")
-	var slam: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 2)[0]
+	var slam: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_2")
 	var absolute: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(slam)
 	_expect(absolute.absolute and absolute.fee == 0 and absolute.absolute_kind() == "" and CareerCalendar.event_by_id(absolute.id) != null, "the Absolute is a free bracket the event id resolves")
 	_expect(absolute.division(CafProfile.new()) == "ABSOLUTE", "its division is ABSOLUTE")
@@ -429,7 +433,7 @@ func _test_tops_come_to_the_slams() -> void:
 	var slams: Array[CareerCalendar.CareerEvent] = []
 	for month: int in range(1, 13):
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(state.year, month):
-			if event.org == "IBJJF" and event.stars >= 4:
+			if event.org == "IBJJF" and event.stars >= 4 and not event.by_invitation:
 				slams.append(event)
 	_expect(slams.size() >= 3, "the calendar has Grand Slams (%d)" % slams.size())
 	for event: CareerCalendar.CareerEvent in slams:

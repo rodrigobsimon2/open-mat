@@ -155,7 +155,7 @@ func _test_calendar() -> void:
 	_expect(CareerCalendarTab.hero_photo(opens, false)[0] == CareerCalendarTab.UFC_BJJ_PHOTO and CareerCentralTab.next_event_photo(opens)[0] == CareerCalendarTab.UFC_BJJ_PHOTO, "UFC BJJ keeps its photo")
 	for picture: Array in [CareerCalendarTab.hero_photo(open, false), CareerCalendarTab.hero_photo(null, true), CareerCalendarTab.hero_photo(null, false)]:
 		_expect(ResourceLoader.exists(CareerFifa.PHOTO_DIR + str(picture[0])), "%s is in the project" % picture[0])
-	var euros: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 2), "IBJJF")
+	var euros: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_2")
 	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 2 (4 stars, Flo)")
 	var worlds: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 12), "IBJJF")
 	_expect(worlds.stars == 7 and worlds.bracket_size == 16, "Worlds in month 12 (7 stars, 16-man)")
@@ -168,6 +168,7 @@ func _test_calendar() -> void:
 		_expect(card != null and card.invite_only == (month % 2 == 0), "UFC BJJ: fight night in even months, Opens in odd ones (%d)" % month)
 	_expect(not CareerCatalog.ORGS.has("ONE") and not "ONE" in CareerCalendar.ENABLED_ORGS, "ONE Championship is out of the game")
 	_expect(CareerCalendar.art_path(open).ends_with("ibjjf_open.png") and CareerCalendar.art_path(euros).ends_with("ibjjf_euros.png"), "IBJJF events carry the operator's banners")
+	_expect(ResourceLoader.exists(CareerCalendar.art_path(CareerCalendar.event_by_id("ibjjfgp_2026_2"))), "the Grand Prix has its own banner")
 	_expect(CareerCalendar.art_path(worlds).ends_with("ibjjf_worlds.png") and CareerCalendar.art_path(CareerCalendar._card(2026, 4)).is_empty(), "Worlds banner; none for UFC BJJ")
 	for month: int in CareerCalendar.GRAND_SLAM_ART:
 		_expect(ResourceLoader.exists(CareerCalendar.EVENT_ART_DIR + str(CareerCalendar.GRAND_SLAM_ART[month]) + ".png"), "banner imported for month %d" % month)
@@ -387,6 +388,38 @@ func _test_performance_meter() -> void:
 	bar.free()
 
 
+func _test_grand_prix() -> void:
+	## Operator 25/12/2026: "o grand prix absolute, chave de 8, somente por convite, quartas,
+	## semis e finais, com superlutas".
+	var prix: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgp_2027_2")
+	var bout: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgpsf_2027_2")
+	_expect(prix != null and prix.absolute and prix.by_invitation and not prix.variable_field and CareerTournament.field_size(prix) == 8, "the Grand Prix is an open-weight bracket of eight, by invitation")
+	_expect(bout != null and bout.superfight and bout.by_invitation and CareerTournament.field_size(bout) == 2 and bout.week == prix.week, "the superfight is one bout the same day")
+	_expect(CareerCalendar.events_in(2027, 3).all(func(event: CareerCalendar.CareerEvent) -> bool: return not event.by_invitation), "only February has it")
+	var state: CareerState = CareerState.new()
+	state.year = 2027
+	_expect(not CareerGrandPrix.invited(state, prix) and not CareerGrandPrix.invited(state, bout), "nobody is invited without a name")
+	state.followers = CareerGrandPrix.SUPERFIGHT_FOLLOWERS
+	_expect(CareerGrandPrix.invited(state, bout) and not CareerGrandPrix.invited(state, prix), "a following earns a superfight, not the bracket")
+	state.ibjjf_results.append({"season": 2025, "placement": 1, "stars": 7, "event": "IBJJF WORLD NO-GI"})
+	_expect(not CareerGrandPrix.invited(state, prix), "a gold of two seasons ago no longer counts")
+	state.ibjjf_results.append({"season": 2026, "placement": 1, "stars": 4, "event": "IBJJF PAN NO-GI"})
+	_expect(CareerGrandPrix.invited(state, prix) and not CareerGrandPrix.invited(state, bout), "last season's Grand Slam gold is in the eight, and so off the superfights")
+	var cup: CareerTournament = CareerTournament.create(prix, 80, "Gym", "YOU", 82.0, -1, state)
+	var rivals: Array = cup.entrants.slice(1)
+	var best: Array[Dictionary] = CareerRoster.circuit(state)
+	best.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["overall"]) > int(b["overall"]))
+	_expect(cup.entrants.size() == 8 and cup.rounds[0].size() == 8, "quarterfinals, semifinals and the final")
+	_expect(rivals.all(func(rival: CareerTournament.Entrant) -> bool: return not rival.roster_id.is_empty() and rival.overall >= int(best[6]["overall"])), "the other seven are the best of the circuit")
+	var single: CareerTournament = CareerTournament.create(bout, 70, "Gym", "YOU", 82.0, -1, state)
+	var other_id: String = single.entrants[1].roster_id if single.entrants.size() == 2 else ""
+	_expect(CareerRoster.in_division(CareerRoster.division_for(82.0), state).any(func(row: Dictionary) -> bool: return str(row["id"]) == other_id), "the superfight is against a roster athlete of his division")
+	var summary: CareerResults.Summary = CareerResults.Summary.new()
+	summary.won = true
+	CareerResults._purse(state, bout, summary)
+	_expect(summary.earnings.get("SHOW PURSE", 0) == CareerGrandPrix.SUPERFIGHT_SHOW and summary.earnings.get("WIN PURSE", 0) == CareerGrandPrix.SUPERFIGHT_WIN, "a superfight pays to show and to win")
+
+
 func _test_grappler_of_the_year() -> void:
 	## Operator 25/12/2026: FloGrappling's award at the close of every season, voted on the
 	## season's results, the IBJJF ranking, the overall and the performances.
@@ -595,6 +628,7 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 	_expect(int(CareerState.from_dict(state.to_dict()).roster_log[first_middle]["flo"]) == 30, "the roster's career is saved")
 	session.state.flo_points = before
 	_test_grappler_of_the_year()
+	_test_grand_prix()
 	# Operator 25/12/2026: the nominees as a list, like the 2K's ladder and FloGrappling's.
 	ranking.board = CareerRankingTab.AWARD_BOARD
 	ranking.refresh()
@@ -763,7 +797,7 @@ func _test_circuit() -> void:
 	_expect(not retired.is_empty() and retired.all(func(id: String) -> bool: return not id in ids), "twelve years retire some, and they leave the circuit")
 	_expect(state.circuit["rookies"].size() == retired.size() + CareerRoster.divisions().size() and later.all(func(row: Dictionary) -> bool: return int(row["age"]) < CareerCircuit.RETIRE_AGE), "a rookie takes each place and nobody is 40")
 	for division: String in CareerRoster.divisions():
-		_expect(later.filter(func(row: Dictionary) -> bool: return str(row["division"]) == division).size() == 16, "%s still has its 15 and the newcomer of the first season" % division)
+		_expect(later.filter(func(row: Dictionary) -> bool: return str(row["division"]) == division).size() == CareerRoster.all().filter(func(row: Dictionary) -> bool: return str(row["division"]) == division).size() + 1, "%s still has its roster and the newcomer of the first season" % division)
 	var grown: Array[Dictionary] = later.filter(func(row: Dictionary) -> bool: return row["id"] == young["id"])
 	_expect(grown.is_empty() or (int(grown[0]["overall"]) > int(young["overall"]) - 4 and int(grown[0]["overall"]) <= int(young["potential"])), "a young athlete grew towards his potential, never past it")
 	var old_one: Dictionary = first.filter(func(row: Dictionary) -> bool: return int(row["age"]) >= 30)[0]

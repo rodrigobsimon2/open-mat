@@ -6763,3 +6763,24 @@ msgstr "Ainda sem indicados: os primeiros eventos da temporada estão por vir."
 
 msgid "from behind"
 msgstr "de virada"
+
+msgid "INVITE ONLY · GRAND SLAM PODIUM LAST SEASON OR %d FOLLOWERS"
+msgstr "SÓ POR CONVITE · PÓDIO EM GRAND SLAM NA TEMPORADA PASSADA OU %d SEGUIDORES"
+
+msgid "INVITE ONLY · GRAND SLAM OR WORLDS GOLD LAST SEASON"
+msgstr "SÓ POR CONVITE · OURO EM GRAND SLAM OU MUNDIAL NA TEMPORADA PASSADA"
+
+msgid "%s is one of the eight invited to the IBJJF Absolute No-Gi Grand Prix. Confirm the entry in the calendar."
+msgstr "%s é um dos oito convidados do Grand Prix Absoluto Sem Kimono da IBJJF. Confirme a inscrição no calendário."
+
+msgid "%s is offered a superfight on the IBJJF Absolute No-Gi Grand Prix card. Confirm the entry in the calendar."
+msgstr "%s recebeu a proposta de uma superluta no card do Grand Prix Absoluto Sem Kimono da IBJJF. Confirme a inscrição no calendário."
+
+msgid "GRAND PRIX PRIZE"
+msgstr "PRÊMIO DO GRAND PRIX"
+
+msgid "8 INVITED · OPEN WEIGHT · WINNER TAKES ALL"
+msgstr "8 CONVIDADOS · ABSOLUTO · O CAMPEÃO LEVA TUDO"
+
+msgid "ONE BOUT · 10:00 · OPEN SCORING"
+msgstr "UMA LUTA · 10:00 · PONTUAÇÃO ABERTA"

@@ -7,6 +7,7 @@ extends RefCounted
 const FOLDERS: Dictionary = {
 	"res://assets/phone/": ["html"],
 	"res://assets/career/icons/": ["svg"],
+	"res://assets/career/faces/": ["bin"],
 	"res://assets/venues/adcc/": ["svg"],
 	"res://assets/presentation/": ["svg"],
 	"res://assets/music/tracks/": ["mp3", "ogg", "wav"],

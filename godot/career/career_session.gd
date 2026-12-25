@@ -191,6 +191,8 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		return LocalText.message("INVITE ONLY · %s") % CareerUfcInvite.progress_text(state)
 	if event.needs_qualification and not state.adcc_qualified:
 		return "QUALIFICATION REQUIRED"
+	if event.by_invitation and not CareerGrandPrix.invited(state, event):
+		return CareerGrandPrix.asks(event)
 	if _week_taken(event):
 		return "ANOTHER EVENT THAT WEEK"
 	if weeks_until(event) == 0:

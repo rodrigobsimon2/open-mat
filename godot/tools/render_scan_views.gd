@@ -106,7 +106,7 @@ func _wear(weights: Dictionary) -> void:
 
 func _mesh(id: String, slots: PackedStringArray, weights: Dictionary, material: Material) -> void:
 	var instance: MeshInstance3D = MeshInstance3D.new()
-	instance.mesh = HumanAssembler.mixed_mesh(id, slots, weights)
+	instance.mesh = HumanAssembler.mixed_mesh(id, slots, weights, look.residual_file if id == "body" and look != null else "")
 	instance.material_override = material
 	instance.position = -HEAD_CENTRE
 	head.add_child(instance)

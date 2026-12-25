@@ -138,6 +138,8 @@ static func create(event: CareerCalendar.CareerEvent, player_overall: int, playe
 		if event.invite_only and career != null and player_kg > 0.0:  # a fight night: his UFC BJJ division
 			cup.title_bout = CareerUfcBjj.title_bout(career, player_kg)
 			cup._seat(rival, CareerUfcBjj.opponent(career, player_kg, player_overall), tier, career)
+		elif event.superfight and player_kg > 0.0:
+			cup._seat(rival, CareerGrandPrix.opponent(career, player_kg, player_overall), tier, career)
 		elif index < guests.size():
 			cup._seat(rival, guests[index], tier, career)
 		else:
@@ -178,12 +180,13 @@ static func attending(event: CareerCalendar.CareerEvent, player_kg: float, caree
 	if not big or player_kg <= 0.0:
 		return []
 	var pool: Array[Dictionary] = CareerRoster.circuit(career) if event.absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
-	var share: float = ABSOLUTE_SHOW if event.absolute else (WORLDS_SHOW if event.stars >= 7 or event.ruleset == BoutRules.ADCC_WORLDS else SLAM_SHOW)
+	# The Grand Prix calls the best of the circuit, whatever they weigh.
+	var share: float = 1.0 if event.by_invitation else ABSOLUTE_SHOW if event.absolute else (WORLDS_SHOW if event.stars >= 7 or event.ruleset == BoutRules.ADCC_WORLDS else SLAM_SHOW)
 	var called: String = str(career.challenge.get("id", "")) if career != null else ""
 	var came: Array[Dictionary] = []
 	for athlete: Dictionary in pool:
 		var id: String = str(athlete["id"])
-		if event.absolute and float(athlete["weight_kg"]) < ABSOLUTE_MIN_KG:
+		if event.absolute and not event.by_invitation and float(athlete["weight_kg"]) < ABSOLUTE_MIN_KG:
 			continue
 		if id == called or float(hash("%s/comes/%s" % [event.id, id]) % 1000) / 1000.0 < share:
 			came.append(athlete)

@@ -90,6 +90,7 @@ as licenças, os avisos e o pedido de retirada, está no [`NOTICE.md`](NOTICE.md
 | Animações extras | Mixamo (Adobe) e Universal Animation Library (Quaternius) |
 | Modelos 3D de arenas, academias e objetos | Tripo |
 | Face Scan | [EOS](https://github.com/patrikhuber/eos) e Surrey Face Model (Patrik Huber, Universidade de Surrey), [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Google) |
+| Rostos do roster | [MICA](https://github.com/Zielon/MICA) (Wojciech Zielonka, Timo Bolkart e Justus Thies) e [FLAME](https://flame.is.tue.mpg.de/), do Instituto Max Planck de Sistemas Inteligentes, com agradecimento; MediaPipe (Google) e CLIP (OpenAI) |
 | Bandeiras e fontes | Panayiotis Lipiridis; Barlow (Jeremy Tribby) e Inter (Rasmus Andersson) |
 | Ferramentas | Ghidra, Xenia Canary, Blender, Debug Drawer, RunSheet, Camera Composition Tools |
 | Trilha sonora | Os artistas, gravadoras e editoras de cada faixa, citados no jogo |

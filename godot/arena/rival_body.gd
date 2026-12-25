@@ -12,6 +12,9 @@ const HEIGHT_SPREAD_CM: float = 5.5
 const HEIGHT_MAX_CM: int = 203
 ## Nobody competes with loose long hair, so no rival wears these types of Haircuts.GROUPS.
 const LOOSE_HAIR: PackedStringArray = ["LONG CUTS"]
+## What no slider reproduces of a roster athlete's head, a FaceResidual written by
+## tools/roster_scrape/faces.py from the head MICA rebuilt of his photos.
+const SHAPES: String = "res://assets/career/faces/%s.bin"
 
 
 static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Dictionary:
@@ -45,6 +48,8 @@ static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Diction
 		body["hair"] = CafProfile.HAIR_COLORS[int(look["hair_color"])]
 	if _valid_index(look.get("beard_color"), CafProfile.HAIR_COLORS.size()) and int(look["beard_color"]) > 0:
 		body["beard_color"] = CafProfile.HAIR_COLORS[int(look["beard_color"])]
+	if look.get("residual") is String and str(look["residual"]).is_valid_filename() and FileAccess.file_exists(SHAPES % look["residual"]):
+		body["residual"] = SHAPES % look["residual"]
 	if CafProfile.EYE_NAMES.has(look.get("eyes")):
 		body["eyes"] = look["eyes"]
 	if _valid_index(look.get("beard"), HumanLooks.BEARDS.size() + 1):

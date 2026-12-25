@@ -177,6 +177,68 @@ Windows, com DualSense.
   um bigode, grosso: o "bigode fininho" de Kleber Barbosa e de Lukas Freitas sai como
   ele. São 121 com `look`, 114 deles refeitos pela foto nesta rodada. A folha desta rodada não
   foi avaliada pelo operador.
+  **Sexta rodada: MICA no lugar do EOS** (operador, 25/12/2026: "para o roster não
+  vamos usar o EOS, vamos usar esse MICA"; ele fez o cadastro no FLAME e baixou o FLAME
+  2020). Onde este item contradiz a quinta rodada (`identity`, `AGREED`, `spread`),
+  vale este. O MICA (github.com/Zielon/MICA, licença de pesquisa não comercial, sem
+  redistribuição) fica em `~/tools/MICA`, fora do repositório, com ambiente próprio
+  (Python 3.9, torch 1.13 de CPU, `onnxruntime` 1.19) e `demo.py` e
+  `micalib/models/mica.py` trocados para CPU (`map_location='cpu'`); os pesos
+  `mica.tar` trazem a base de forma do FLAME 2020 (conferido contra o
+  `generic_model.pkl`). `faces.py --mica` escreve as fotos aceitas em
+  `analysis/cache/roster/mica/in`; no MICA, `python demo.py -i …/mica/in -o …/mica/out
+  -a …/mica/arc` (9 s por foto, 166 fotos de 114 atletas). `carried` lê a malha de
+  cada foto, tira a mediana por atleta, põe o atleta médio sobre a cabeça-base por um
+  mapa afim das âncoras iBUG e ajusta os morphs à diferença de cada um para a média,
+  vezes `GAIN`. O ajuste denso segue escolhendo a cabeça e o EOS só dá a pose. Medido:
+  fotos do mesmo atleta a 1,25 mm uma da outra (mediana), atletas diferentes a 2,28 mm;
+  da diferença de 1,1 mm para a média, os sliders deixam 0,76 mm sem reproduzir.
+  **Forma por vértice** (operador, mesmo dia, sobre a folha só com sliders: "todos eles
+  ainda estão semelhantes", "pode continuar o desenvolvimento, só agradecer eles e
+  colocar no notice"). O que os sliders não reproduzem vira um `FaceResidual` por
+  atleta, como o do Face Scan: `godot/assets/career/faces/<id>.bin` (114 arquivos,
+  5 MB), alisado, zerado nas pálpebras e onde as duas cabeças não se encontram, com teto
+  de 6 mm (`CEILING_M`; sobrancelhas e cílios são peças à parte e não acompanham a
+  pele). `look.residual` no roster é o ID; `RivalBody` só o aceita se o arquivo
+  existir, e `HumanLooks.for_character` o põe em `residual_file`. A pasta entra no
+  executável pelo `RawFiles.FOLDERS`. Com `GAIN` 1,5 o deslocamento médio era de
+  0,6 mm e a folha não mudava; com 3,0 os rostos se separam (queixo fino, mandíbula
+  larga) sem deformação que eu tenha visto na folha de frente. É uma caricatura de três
+  vezes a diferença medida, calibração minha. MICA e FLAME estão no `NOTICE.md`, no
+  README e nas duas páginas, com agradecimento; a geometria derivada vai no repositório
+  por decisão dele. Conferido pela folha de frente e por teste; de perfil, com as
+  sobrancelhas de perto e numa luta não foi visto.
+  **Atletas pedidos por nome** (operador, 25/12/2026: "adicione esses atletas ao
+  roster", com oito fotos; academias corrigidas por ele: Diogo Reis na AGR Jiu-Jitsu,
+  Mica Galvão na Thyago Martins BJJ Academy, Fabricio Andrey na Alliance). Sete não
+  estão em nenhum dos dois rankings e entram pela tabela `EXTRAS` do `roster.rs`,
+  depois dos quinze da categoria, com IDs de 20 em diante, sem tirar ninguém: Mikey
+  Musumeci (`lightfeather_20`), Diogo Reis, Gabriel Sousa e Fabricio Andrey
+  (`feather_20` a `22`), Kade Ruotolo e Mica Galvão (`middle_20`, `21`) e Tye
+  Ruotolo (`mediumheavy_20`). São 142 atletas, e onde o guia diz 135 ou 15 por
+  categoria, quatro categorias têm mais. Categoria, posição equivalente (overall 84 a
+  89), academia de Musumeci, Sousa e dos Ruotolo, país e ano de nascimento da tabela são
+  escolha minha, de memória; cartel e estilo vêm das fichas do Nogipedia e do BJJ
+  Heroes. O Nogipedia dava 2022 como nascimento de Diogo Reis: ano fora de 1970 a 2010
+  não vale. Diego Pato já era `feather_06` e só ganhou a foto. As fotos dele entram
+  pelo `inbox.tsv`; os oito têm rosto ajustado e forma do MICA (122 arquivos em
+  `faces/`). Mikey Musumeci sem barba e Mica Galvão de cabelo preto são correções
+  minhas em `face_overrides.tsv`. Um save em andamento não foi testado com o roster
+  maior.
+  **Mesma foto, mesma pessoa** (operador, 25/12/2026: "vinicius gazola e vinicius
+  trator são a mesma pessoa, quem usa a mesma foto é a mesma pessoa lembre-se disso").
+  Vale como regra: dois IDs com a mesma foto são juntados sem perguntar. Entraram em
+  `SAME_PERSON` os sete pares que dividiam foto (fica o primeiro): Vinicius Gazola e
+  Trator, Emilio Rodriguez e Hernandez, Elder Hernandez e Cruz, Luis Huamani e Gerardo
+  Martin, Chris e Christopher Tran, PO e Pierre-Olivier Leclerc, Wallisson Souza
+  (meio-pesado) e Oliveira (pesado). A vaga vai para o próximo do ranking com ID novo
+  (`ultraheavy_16` Lucas Montalvão, `feather_16` Marco Mendes, `superheavy_17`
+  Declan Moody, `rooster_17` Weslei Costa, `rooster_18` Osamah Almarwai,
+  `light_16` Natan Sap, `heavy_16` Iago Duarte, todos sem foto), e ninguém mais
+  mudou de ID. `REPLACEMENTS` agora diz qual dos próximos da fila ocupa cada vaga: o
+  pena pula Cole Abate, que é o primeiro do leve. Everton Teixeira e Everton Teixiera
+  não dividem foto e seguem separados. Os pares "sem confirmação" dos itens acima estão
+  resolvidos por esta regra. São 142 atletas, 115 com forma do MICA.
   Nicholas e Nico Maglicic são o mesmo atleta, confirmado pelo operador.
   Nicholas mantém `superheavy_07`. Andre Faria ocupa a vaga com `superheavy_16`
   para não herdar os resultados do antigo `superheavy_13`.
@@ -2125,6 +2187,28 @@ POST-FIGHT → HUB`.
   sem evento passado) ela diz isso. Números são calibração minha. Regressão em
   `run_career_tests.gd` (`_test_side_awards`). Conferido por teste e por captura
   offscreen em português; nenhuma temporada foi jogada.
+- **Grand Prix Absoluto da IBJJF** (operador, 25/12/2026: "uma nova competição da ibjjf o
+  grand prix absolute, chave de 8, somente por convite, quartas, semis e finais, com
+  superlutas, busque sobre na internet"). Lido em ibjjf.com e na FloGrappling: o de 2026
+  foi em 26/02, em Costa Mesa, com oito convidados numa chave de peso aberto, US$ 50.000
+  para o campeão e onze superlutas no card. O tempo de luta e as regras não foram lidos:
+  vale a regra do Grand Slam. No jogo (`CareerGrandPrix`, `CareerCalendar._grand_prix`
+  e `_superfight`): fevereiro, semana 1, dois eventos no mesmo dia, cada um com
+  `by_invitation`. **A chave** (`ibjjfgp_<ano>_2`): absoluto de 8 fixo, 4 estrelas,
+  contra os sete melhores do circuito por overall, de qualquer peso; o campeão leva
+  20.000 MC (`PRIZE`, linha GRAND PRIX PRIZE) e os outros nada. Entra quem ganhou ouro
+  na temporada anterior num Grand Slam ou no Mundial, na categoria ou no absoluto.
+  **A superluta** (`ibjjfgpsf_<ano>_2`, `superfight`): uma luta contra o atleta do
+  roster da categoria mais próximo em overall, sem pódio, medalha nem pontos de ranking;
+  paga 1.500 MC e mais 1.500 MC na vitória. Entra quem não está nos oito e teve pódio em
+  Grand Slam na temporada anterior ou tem 3.000 seguidores. Não há mensagem a aceitar: na
+  primeira semana de janeiro a FloGrappling News avisa, e a inscrição abre no calendário
+  (fora disso a linha diz SÓ POR CONVITE e o que falta). O banner é a arte que ele
+  mandou (`assets/career/events/ibjjf_grand_prix.png`). Critérios e valores são
+  calibração minha. Fica de fora: o palco de um tatame só (usa o pavilhão da IBJJF), as
+  superlutas dos outros atletas e o resultado do evento quando o jogador não vai.
+  Regressão em `run_career_tests.gd` (`_test_grand_prix`). Conferido só por teste; o
+  calendário, a chave e a luta não foram vistos nem jogados.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos

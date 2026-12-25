@@ -58,43 +58,64 @@ fn main() {
         let theirs: Vec<sources::Ranked> = flo.iter().filter(|row| roster::division_of(&row.0) == Some(index)).map(|row| row.1.clone()).collect();
         // One person, one division: who is on a lighter division's list already stays there
         // (the two rankings do not always agree on the weight).
-        ibjjf.retain(|row| !placed.contains(&roster::person_key(&row.name)));
-        let theirs: Vec<sources::Ranked> = theirs.into_iter().filter(|row| !placed.contains(&roster::person_key(&row.name))).collect();
-        let ranked = roster::merged(&ibjjf, &theirs);
+        // Who the operator asked for by name comes in once, as an extra.
+        let asked_for = |row: &sources::Ranked| roster::EXTRAS.iter().any(|extra| roster::person_key(extra.1) == roster::person_key(&row.name));
+        ibjjf.retain(|row| !asked_for(row));
+        let theirs: Vec<sources::Ranked> = theirs.into_iter().filter(|row| !asked_for(row)).collect();
+        ibjjf.retain(|row| roster::is_alias(&row.name) || !placed.contains(&roster::person_key(&row.name)));
+        let theirs: Vec<sources::Ranked> = theirs.into_iter().filter(|row| roster::is_alias(&row.name) || !placed.contains(&roster::person_key(&row.name))).collect();
+        let ranked = roster::merged(division.0, &ibjjf, &theirs);
         placed.extend(ranked.iter().map(|row| roster::person_key(&row.name)));
         eprintln!("{}: {} from the IBJJF, {} from FloGrappling, {} kept", division.1, ibjjf.len(), theirs.len(), ranked.len());
-        for rank in 0..roster::PER_DIVISION {
-            let record = ranked.get(rank).and_then(|entry| sources::listed_for(&list, &entry.name)).and_then(|entry| {
+        let extras: Vec<&(&str, &str, &str, &str, u32, usize, &str)> = roster::EXTRAS.iter().filter(|row| row.0 == division.0 && !placed.contains(&roster::person_key(row.1))).collect();
+        let asked: Vec<sources::Ranked> = extras.iter().map(|row| sources::Ranked { name: row.1.to_string(), gym: row.2.to_string() }).collect();
+        placed.extend(asked.iter().map(|row| roster::person_key(&row.name)));
+        for rank in (0..roster::PER_DIVISION).chain(roster::EXTRA_RANK..roster::EXTRA_RANK + asked.len()) {
+            let extra = rank.checked_sub(roster::EXTRA_RANK).map(|at| extras[at]);
+            let entry: Option<&sources::Ranked> = match extra {
+                Some(_) => asked.get(rank - roster::EXTRA_RANK),
+                None => ranked.get(rank),
+            };
+            let hero_name = |entry: &sources::Ranked| extra.map(|row| row.6).filter(|name| !name.is_empty()).unwrap_or(&entry.name).to_string();
+            let record = entry.and_then(|entry| sources::listed_for(&list, &hero_name(entry))).and_then(|entry| {
                 sources::heroes_record(&page(&cache.join(format!("heroes/{}.html", entry.page)), &format!("{HEROES}?p={}", entry.page), 1))
             });
-            let mut fights = ranked.get(rank).and_then(|entry| sources::listed_for(&list, &entry.name)).map(|entry| style::heroes_fights(&page(&cache.join(format!("heroes/{}.html", entry.page)), "", 0))).unwrap_or_default();
+            let mut fights = entry.and_then(|entry| sources::listed_for(&list, &hero_name(entry))).map(|entry| style::heroes_fights(&page(&cache.join(format!("heroes/{}.html", entry.page)), "", 0))).unwrap_or_default();
             // Both pages list the same bouts: the longer history is read, never the two added.
-            if let Some(slug) = ranked.get(rank).and_then(|entry| sources::nogipedia_slug(&site_map, &entry.name)) {
+            if let Some(slug) = entry.and_then(|entry| sources::nogipedia_slug(&site_map, &entry.name)) {
                 let theirs = style::nogipedia_fights(&page(&cache.join(format!("nogipedia/{slug}.html")), "", 0));
                 if theirs.len() > fights.len() {
                     fights = theirs;
                 }
             }
             read += (fights.len() >= 8) as u32;
-            let mut profile = ranked
-                .get(rank)
+            let mut profile = entry
                 .and_then(|entry| sources::nogipedia_slug(&site_map, &entry.name))
                 .map(|slug| sources::nogipedia_profile(&page(&cache.join(format!("nogipedia/{slug}.html")), &format!("{NOGIPEDIA}athletes/{slug}"), 10)))
                 .unwrap_or_default();
             pages += (profile != sources::Profile::default()) as u32;
             // No nationality on Nogipedia: where the BJJ Heroes biography says he was born.
-            if let Some(entry) = ranked.get(rank).and_then(|entry| sources::listed_for(&list, &entry.name)) {
+            if let Some(entry) = entry.and_then(|entry| sources::listed_for(&list, &hero_name(entry))) {
                 profile.country = profile.country.or_else(|| sources::heroes_country(&page(&cache.join(format!("heroes/{}.html", entry.page)), "", 0)));
             }
+            if let Some(row) = extra {
+                profile.country = profile.country.or(Some(row.3));
+                // Nogipedia gave Diogo Reis 2022: a year that makes a child is not a birthday.
+                profile.born = if (1970..=2010).contains(&profile.born) { profile.born } else { row.4 };
+            }
             flags += profile.country.is_some() as u32;
-            let flo_rank = ranked.get(rank).and_then(|entry| theirs.iter().position(|row| roster::person_key(&row.name) == roster::person_key(&entry.name)));
-            athletes.push(roster::athlete(index, rank, flo_rank, ranked.get(rank).map(|entry| (entry, record.as_ref())), &profile, &fights, &mut taken));
-            if let Some(entry) = ranked.get(rank) {
+            let flo_rank = entry.and_then(|entry| theirs.iter().position(|row| roster::person_key(&row.name) == roster::person_key(&entry.name)));
+            let one = roster::athlete(index, rank, flo_rank, entry.map(|entry| (entry, record.as_ref())), &profile, &fights, &mut taken);
+            athletes.push(match extra {
+                Some(row) => roster::rated(one, row.5),
+                None => one,
+            });
+            if let Some(entry) = entry {
                 let id = &athletes.last().unwrap().id;
                 if let Some(slug) = sources::nogipedia_slug(&site_map, &entry.name) {
                     photos.push_str(&format!("{id}\tnogipedia/{slug}.html\n"));
                 }
-                if let Some(hero) = sources::listed_for(&list, &entry.name) {
+                if let Some(hero) = sources::listed_for(&list, &hero_name(entry)) {
                     photos.push_str(&format!("{id}\theroes/{}.html\n", hero.page));
                 }
             }

@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 from scipy.optimize import least_squares
+from scipy.sparse import coo_matrix
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
@@ -25,10 +26,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "processor"))
 import anchors
 import detect
-import eos
 import eos_fit
 import face_core
 import mesh
+import residual_mesh
 from grooming import Grooms, beard_choice, ita
 from photos import CACHE, photo_url
 
@@ -289,72 +290,86 @@ def found(detector, rgb):
     return None
 
 
-# Sliders on which the EOS shape and the dense fit agree across the roster (their
-# correlation is 0.2 to 0.5): there the two vote. On the others EOS is noise.
-AGREED = ["head_width", "head_height", "head_fat", "eye_size", "eye_spacing", "mouth_width", "lips_lower", "chin_height"]
-GAIN = 0.35  # slider per standard deviation among the athletes (my calibration)
+MICA = CACHE / "mica"  # in: the photos it reads; out: one folder a photo, from MICA's demo.py
+SHAPES = ROOT / "godot/assets/career/faces"  # <id>.bin, the FaceResidual of each athlete
+CEILING_M = 0.006  # eyebrows and lashes are separate pieces and do not follow the skin
+GAIN = 3.0  # MICA leans to the average head; how much of the difference the sliders show (my calibration)
 
 
-def identity(model, points, size):
-    """EOS shape coefficients of one photo, without the expression."""
-    marks = [eos.core.Landmark(str(i + 1), [float(points[mp][0]), float(points[mp][1])])
-             for i, mp in enumerate(eos_fit.IBUG)]
-    return np.array(eos.fitting.fit_shape_and_pose(
-        model.model, marks, model.mapper, size[1], size[0], model.topology, model.contour, model.model_contour)[2])
+def mica_photos():
+    """Write every photo the fit accepted as MICA's input, <id>__<n>.jpg.
+    Then, in the MICA checkout: python demo.py -i <cache>/mica/in -o <cache>/mica/out -a <cache>/mica/arc"""
+    crops = CACHE / "crops.json"
+    boxes = json.loads(crops.read_text()) if crops.exists() else {}
+    (MICA / "in").mkdir(parents=True, exist_ok=True)
+    for athlete, rows in json.loads((CACHE / "fits.json").read_text()).items():
+        for index, row in enumerate(r for r in rows if r["reason"] in ("", "fit")):
+            rgb = opened(CACHE / row["photo"], boxes)
+            if rgb is not None:
+                Image.fromarray(rgb).save(MICA / "in" / f"{athlete}__{index}.jpg", quality=95)
 
 
-def carried(model, shapes, sliders):
-    """The EOS shape of each athlete as the game's face sliders, as the Face Scan carries
-    a scan: the EOS mean is laid on the base head through the iBUG anchors, each vertex of
-    the face takes the displacement of the nearest EOS vertex, and the MakeHuman morphs
-    are fitted to that field in 3D. {athlete: [value per slider]}"""
+def evened(triangles, count):
+    """A pass that draws each vertex half way to the mean of its neighbours."""
+    pairs = np.vstack([triangles[:, [0, 1]], triangles[:, [1, 2]], triangles[:, [2, 0]]])
+    pairs = np.unique(np.vstack([pairs, pairs[:, ::-1]]), axis=0)
+    near = coo_matrix((np.ones(len(pairs)), pairs.T), shape=(count, count)).tocsr()
+    near = near.multiply(1 / np.maximum(near.sum(axis=1), 1)).tocsr()
+    return lambda values: 0.5 * values + 0.5 * (near @ values)
+
+
+def carried(sliders):
+    """The head MICA rebuilt for each athlete (FLAME, metres, the median of his photos)
+    on the game's head, as the Face Scan carries a scan: the average athlete is laid on
+    the base head through the iBUG anchors, each vertex takes the displacement of the
+    nearest FLAME vertex, the MakeHuman morphs are fitted to that field in 3D, and what
+    no slider reproduces is kept a vertex (FaceResidual).
+    ({athlete: {slider: value}}, {athlete: OMF1 bytes})"""
+    found = {}
+    for folder in sorted((MICA / "out").iterdir()):
+        vertices = np.array([line.split()[1:4] for line in open(folder / "mesh.obj") if line.startswith("v ")], float)
+        found.setdefault(folder.name.split("__")[0], []).append((vertices / 1000, np.load(folder / "kpt68.npy")[0] / 1000))
+    people = sorted(found)
+    heads = np.array([np.median([v for v, _ in found[p]], axis=0) for p in people])
+    mean = heads.mean(axis=0)
+    marks = np.mean([np.median([k for _, k in found[p]], axis=0) for p in people], axis=0)
     head, table = mesh.load(HEAD), np.load(HEAD / "anchors.npz")
-    pca = model.model.get_shape_model()
-    mean = np.array(pca.get_mean()).reshape(-1, 3)
     held = np.einsum("ij,ijk->ik", table["shares"], head.base[table["corners"]])
-    marks = model.points(mean, table["ibug"])
-    p, q = marks - marks.mean(axis=0), held - held.mean(axis=0)
-    u, s, vt = np.linalg.svd(q.T @ p)
-    sign = np.diag([1.0, 1.0, np.sign(np.linalg.det(u @ vt))])
-    turn = u @ sign @ vt
-    scale = (s * np.diag(sign)).sum() / (p ** 2).sum()
-    distance, near = cKDTree(scale * (mean - marks.mean(axis=0)) @ turn.T + held.mean(axis=0)).query(head.base)
+    # The two heads are not the same shape: a stretch an axis, not only a turn and a scale.
+    lay = np.linalg.lstsq(np.c_[marks[table["ibug"] - 1], np.ones(len(held))], held, rcond=None)[0]
+    distance, near = cKDTree(np.c_[mean, np.ones(len(mean))] @ lay).query(head.base)
     face = np.where(distance < 0.004)[0]
     names = [name[5:-4] for name in head.morphs]
     side = np.array([1 if name.endswith("_pos") else -1 for name in head.morphs])
     axes = np.equal.outer(sliders, names).astype(float)
-    deltas = head.deltas[:, face]
-    out = {}
-    for athlete, found in shapes.items():
-        neutral = np.array(pca.draw_sample([float(v) for v in np.mean(found, axis=0)])).reshape(-1, 3)
-        field = scale * (eos_fit.similar(neutral, mean) - mean)[near[face]] @ turn.T
+    first, welded = residual_mesh.weld(head.base)
+    even = evened(welded[head.triangles], len(first))
+    # Nothing moves where the two heads do not meet, nor on the eyelids (the eyeball).
+    lids = held[np.isin(table["ibug"], list(residual_mesh.EYE_IBUG))]
+    lid = np.linalg.norm(head.base[first][:, None] - lids[None], axis=2).min(axis=1)
+    soft = (np.clip((0.006 - distance[first]) / 0.003, 0, 1) * np.clip(lid / residual_mesh.LID_M - 1, 0, 1))[:, None]
+    shapes, fine = {}, {}
+    for athlete, vertices in zip(people, heads):
+        field = GAIN * ((vertices - mean)[near] @ lay[:3])
+
+        def mixed(x):
+            return np.clip((x @ axes) * side, 0, 1)
 
         def miss(x):
-            weights = np.clip((x @ axes) * side, 0, 1)
-            return np.concatenate(((np.einsum("i,ijk->jk", weights, deltas) - field).ravel() * 1000, 0.3 * x))
+            return np.concatenate(((np.einsum("i,ijk->jk", mixed(x), head.deltas[:, face]) - field[face]).ravel() * 1000, 0.3 * x))
 
-        out[athlete] = least_squares(miss, np.zeros(len(sliders)), bounds=(-1, 1)).x
-    return out
-
-
-def spread(usable, votes, sliders):
-    """Both fits lean every head the same way and move the sliders little, so a face
-    hardly left its preset. Each slider becomes how far the athlete is from the others,
-    in standard deviations, times GAIN: the widest face of the roster gets a wide one."""
-    def scores(values):
-        values = np.asarray(values, float)
-        middle = np.median(values, axis=0)
-        wide = 1.4826 * np.median(np.abs(values - middle), axis=0)
-        return np.clip((values - middle) / np.maximum(wide, 1e-4), -2.5, 2.5)
-
-    rows = [(athlete, row["options"][0]) for athlete, row, _, _ in usable if not row["reason"]]
-    dense = scores([[option["shape"].get(key, 0.0) for key in sliders] for _, option in rows])
-    people = sorted(votes)
-    eos_scores = dict(zip(people, scores([votes[athlete] for athlete in people])))
-    agreed = np.isin(sliders, AGREED)
-    for (athlete, option), mine in zip(rows, dense):
-        both = np.where(agreed, (mine + eos_scores[athlete]) / 2, mine)
-        option["shape"] = {key: round(float(v), 3) for key, v in zip(sliders, np.clip(GAIN * both, -1, 1)) if abs(v) >= 0.02}
+        fit = least_squares(miss, np.zeros(len(sliders)), bounds=(-1, 1)).x
+        shapes[athlete] = {key: round(float(v), 3) for key, v in zip(sliders, fit) if abs(v) >= 0.02}
+        made = np.einsum("i,ijk->jk", mixed(fit), head.deltas)
+        rest = even(even(even((field - made)[first] * soft))) * soft
+        rest *= np.minimum(1, CEILING_M / np.maximum(np.linalg.norm(rest, axis=1), 1e-9))[:, None]
+        rest = rest[welded]
+        for _ in range(4):
+            if not residual_mesh.flips(head.base + made, rest, head.triangles):
+                break
+            rest *= 0.5
+        fine[athlete] = residual_mesh.encode(rest * mesh.FLIP, head.surface)[0]
+    return shapes, fine
 
 
 def review(report, patches):
@@ -390,6 +405,9 @@ def review(report, patches):
 
 
 def main():
+    if "--mica" in sys.argv:
+        mica_photos()
+        return
     data = json.loads((CACHE / "presets.json").read_text())
     detector = detect.Detector()
     heads = Heads(data, detector)
@@ -401,7 +419,6 @@ def main():
     eos_model = eos_fit.Eos()
     report = {key: [] for key in data["names"]}
     usable = []
-    shapes = {}
     patches = {}
     crops = CACHE / "crops.json"
     boxes = json.loads(crops.read_text()) if crops.exists() else {}
@@ -425,7 +442,6 @@ def main():
         row["span"] = round(float(np.linalg.norm(face.points[33] - face.points[263])))
         row["turn"] = round(abs(face.yaw) + abs(face.pitch))
         usable.append((athlete, row, face.points, rotation))
-        shapes.setdefault(athlete, []).append(identity(eos_model, face.points, rgb.shape[:2]))
     population = np.array([heads.proportions(p[heads.points]) for _, _, p, _ in usable])
     # One photo's light says little about his skin: take the median of them all.
     seen = {}
@@ -447,7 +463,15 @@ def main():
         if rms > LIMIT:
             row["reason"] = "fit"
         print(athlete, row["photo"], rms, row["suggestion"], flush=True)
-    spread(usable, carried(eos_model, shapes, heads.sliders), heads.sliders)
+    shapes, fine = carried(heads.sliders)
+    SHAPES.mkdir(exist_ok=True)
+    for old in SHAPES.glob("*.bin"):
+        old.unlink()
+    for athlete in {a for a, row, _, _ in usable if not row["reason"]} & set(fine):
+        (SHAPES / f"{athlete}.bin").write_bytes(fine[athlete])
+    for athlete, row, _, _ in usable:
+        for option in row["options"]:
+            option["shape"] = shapes.get(athlete, {})
     (CACHE / "fits.json").write_text(json.dumps(report, indent=2))
     review(report, patches)
 

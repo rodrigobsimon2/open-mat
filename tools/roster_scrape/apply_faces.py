@@ -42,6 +42,8 @@ def reviewed(report, lines):
         option.update(skin_shade=shade % 6, hair_color=color, hair_style=style, beard=beard, eyes=eyes)
         if beard_colour:
             option["beard_color"] = beard_colour
+        if (ROSTER.parent / "faces" / f"{key}.bin").exists():
+            option["residual"] = key  # faces.py: what no slider reproduces of his head
         selected[key] = option, rms
     return selected
 

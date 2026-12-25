@@ -52,6 +52,7 @@ static func weekly_invites(state: CareerState, wins: int = 0) -> void:
 	prune_invites(state)
 	CareerRoster.live_week(state)
 	CareerUfcInvite.weekly_check(state)
+	CareerGrandPrix.weekly_check(state)
 	_add(state, _routine_invite(state))
 	_add(state, CareerRelations.weekly(state))
 	if state.week == 1 and state.stamp() > 0:  # not in the career's very first week

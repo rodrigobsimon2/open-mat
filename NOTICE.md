@@ -64,6 +64,8 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | Barlow, Barlow Condensed e Inter | pastas `fonts/` | SIL OFL 1.1 |
 | [EOS](https://github.com/patrikhuber/eos) e [MediaPipe](https://github.com/google-ai-edge/mediapipe) | processador do Face Scan | Apache-2.0 |
 | [Surrey Face Model](https://github.com/patrikhuber/eos) | processador do Face Scan, fora do repositório | Só uso não comercial |
+| [MICA](https://github.com/Zielon/MICA) (Wojciech Zielonka, Timo Bolkart e Justus Thies, Instituto Max Planck de Sistemas Inteligentes) e [FLAME](https://flame.is.tue.mpg.de/) | ferramentas fora do repositório; a forma do rosto dos atletas do roster em `godot/assets/career/faces/` e nos sliders do `roster.json` foi calculada com elas | Só pesquisa, educação e projetos artísticos não comerciais; o modelo e o programa não são redistribuídos aqui |
+| [CLIP ViT-B/16](https://github.com/openai/CLIP) (OpenAI) e [InsightFace](https://github.com/deepinsight/insightface) | ferramentas do roster, fora do repositório | MIT (código); modelos do InsightFace só para pesquisa não comercial |
 
 ## Trilha sonora
 

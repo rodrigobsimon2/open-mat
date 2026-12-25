@@ -64,6 +64,10 @@ class CareerEvent:
 	var major: bool = false
 	var invite_only: bool = false
 	var needs_qualification: bool = false
+	## The IBJJF Absolute Grand Prix and its superfights: entry by CareerGrandPrix.invited.
+	var by_invitation: bool = false
+	## One bout on a card, with no bracket, medal or ranking points.
+	var superfight: bool = false
 	var rules_text: String = ""
 
 	func playable() -> bool:
@@ -99,6 +103,9 @@ static func events_in(year: int, month: int) -> Array[CareerEvent]:
 		events.append(_ibjjf_open(year, month))
 	events.append(_second_open(year, month))
 	events.append(_adcc_open(year, month))
+	if month == CareerGrandPrix.MONTH:
+		events.append(_grand_prix(year, month))
+		events.append(_superfight(year, month))
 	var adcc: CareerEvent = _adcc(year, month)
 	if adcc != null and adcc.playable():
 		events.append(adcc)
@@ -115,6 +122,8 @@ static func art_path(event: CareerEvent) -> String:
 	## Banner of an IBJJF event ("" for the other organizations).
 	if event.org != "IBJJF":
 		return ""
+	if event.by_invitation:
+		return EVENT_ART_DIR + "ibjjf_grand_prix.png"
 	if event.stars >= 4:
 		return EVENT_ART_DIR + str(GRAND_SLAM_ART.get(event.month, "ibjjf_open")) + ".png"
 	return EVENT_ART_DIR + "ibjjf_open.png"
@@ -206,6 +215,36 @@ static func _grand_slam(year: int, month: int) -> CareerEvent:
 	event.bracket_size = 16 if month == 12 else 8
 	event.variable_field = true
 	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
+	return event
+
+
+static func _grand_prix(year: int, month: int) -> CareerEvent:
+	## Eight invited athletes, open weight: quarterfinals, semifinals and the final.
+	var event: CareerEvent = _base("ibjjfgp", "IBJJF", year, month)
+	event.name = "IBJJF ABSOLUTE NO-GI GRAND PRIX"
+	event.city = "Costa Mesa"
+	event.week = CareerGrandPrix.WEEK
+	event.ruleset = "ibjjf_grand_slam"
+	event.stream = "flograppling"
+	event.stars = 4
+	event.fee = 0
+	event.absolute = true
+	event.major = true
+	event.by_invitation = true
+	event.rules_text = "8 INVITED · OPEN WEIGHT · WINNER TAKES ALL"
+	return event
+
+
+static func _superfight(year: int, month: int) -> CareerEvent:
+	var event: CareerEvent = _grand_prix(year, month)
+	event.id = "ibjjfgpsf_%d_%d" % [year, month]
+	event.name = "IBJJF GRAND PRIX SUPERFIGHT"
+	event.stars = 0
+	event.absolute = false
+	event.major = false
+	event.bracket_size = 1
+	event.superfight = true
+	event.rules_text = "ONE BOUT · 10:00 · OPEN SCORING"
 	return event
 
 

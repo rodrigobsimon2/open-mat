@@ -48,26 +48,56 @@ pub fn division_of(label: &str) -> Option<usize> {
     DIVISIONS.iter().position(|division| division.0 == name).or_else(|| FLO_POUNDS.iter().position(|pounds| *pounds == name.trim_end_matches("lbs")))
 }
 
+/// Athletes the operator asked for by name (25/12/2026: "adicione esses atletas ao
+/// roster"), who are on neither ranking: division, name, gym, flag, year of birth and the
+/// place they are rated as (0 = a division's first), and the name BJJ Heroes lists them
+/// under when it is another. They come after the ranked fifteen,
+/// with ids from 20 on, and move nobody. Gym, flag and year are used when no page says.
+pub const EXTRAS: [(&str, &str, &str, &str, u32, usize, &str); 7] = [
+    ("lightfeather", "Mikey Musumeci", "Pedigo Submission Fighting", "us", 1996, 0, "Michael Musumeci"),
+    ("feather", "Diogo Reis", "AGR Jiu-Jitsu", "br", 2002, 0, ""),
+    ("feather", "Gabriel Sousa", "ZR Team", "br", 1997, 1, ""),
+    ("feather", "Fabricio Andrey", "Alliance", "br", 2000, 2, ""),
+    ("middle", "Kade Ruotolo", "Atos", "us", 2003, 0, ""),
+    ("middle", "Mica Galvão", "Thyago Martins BJJ Academy", "br", 2003, 0, "Micael Galvao"),
+    ("mediumheavy", "Tye Ruotolo", "Atos", "us", 2003, 0, ""),
+];
+/// The first rank an extra takes: his id is the rank plus one.
+pub const EXTRA_RANK: usize = 19;
+
+/// An extra rated as the athlete at `place` of his division.
+pub fn rated(mut athlete: Athlete, place: usize) -> Athlete {
+    athlete.overall = (86 - (place as i32 * 24 + 7) / 14 + athlete.style.tune) as u32;
+    athlete.ibjjf_base = (210.0 * 0.8f32.powi(place as i32)).round() as u32;
+    athlete.flo_base = (1000.0 * 0.85f32.powi(place as i32)).round() as u32;
+    athlete
+}
+
 /// Two rankings as one list: first of each, second of each and so on, each person once.
-pub fn merged(ibjjf: &[Ranked], flo: &[Ranked]) -> Vec<Ranked> {
+pub fn merged(division: &str, ibjjf: &[Ranked], flo: &[Ranked]) -> Vec<Ranked> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     let mut vacancies = Vec::new();
     for rank in 0..ibjjf.len().max(flo.len()) {
         for entry in [ibjjf.get(rank), flo.get(rank)].into_iter().flatten() {
-            if seen.insert(person_key(&entry.name)) {
-                out.push(entry.clone());
-            } else if SAME_PERSON.iter().any(|pair| pair.0 == plain_key(&entry.name)) {
+            if is_alias(&entry.name) {
                 // His place in the list as it was with both entries.
                 vacancies.push(out.len() + vacancies.len());
+            } else if seen.insert(person_key(&entry.name)) {
+                out.push(entry.clone());
             }
         }
     }
     // Fill the alias's former slot with the next athlete instead of
     // shifting the later athletes and losing their save IDs and faces.
-    for slot in vacancies.into_iter().filter(|&slot| slot < PER_DIVISION) {
-        if out.len() >= PER_DIVISION {
-            out[slot..PER_DIVISION].rotate_right(1);
+    // Which of the next in line takes each vacancy is in REPLACEMENTS: by default the first
+    // vacancy takes the sixteenth, the second the seventeenth and so on.
+    let slots: Vec<usize> = vacancies.into_iter().filter(|&slot| slot < PER_DIVISION).collect();
+    if out.len() >= PER_DIVISION {
+        let pool = out.split_off(PER_DIVISION - slots.len());
+        for (turn, &slot) in slots.iter().enumerate() {
+            let pick = REPLACEMENTS.iter().find(|row| row.0 == division && row.1 == slot).map(|row| row.3).unwrap_or(turn);
+            out.insert(slot.min(out.len()), pool[pick.min(pool.len() - 1)].clone());
         }
     }
     out.truncate(PER_DIVISION);
@@ -75,16 +105,35 @@ pub fn merged(ibjjf: &[Ranked], flo: &[Ranked]) -> Vec<Ranked> {
 }
 
 /// One athlete under two names in the two rankings, confirmed by the operator
-/// (25/12/2026): (the second entry's key, the one that stays).
-const SAME_PERSON: [(&str, &str); 4] = [
+/// (25/12/2026): (the second entry's key, the one that stays). His rule, same day: "quem
+/// usa a mesma foto é a mesma pessoa" (the last seven pairs; Wallisson is on two
+/// divisions' lists and stays in the lighter one).
+const SAME_PERSON: [(&str, &str); 11] = [
+    ("vinicius trator", "vinicius gazola"),
+    ("emilio hernandez", "emilio rodriguez"),
+    ("elder cruz", "elder hernandez"),
+    ("gerardo martin", "luis huamani"),
+    ("christopher tran", "chris tran"),
+    ("pierreolivier leclerc", "po leclerc"),
+    ("wallisson oliveira", "wallisson souza"),
     ("nico maglicic", "nicholas maglicic"),
     ("lukas pessoa", "lukas freitas"),
     ("bernardo albuquerque", "bernardo mastrangelo"),
     ("kleber alves", "kleber barbosa"),
 ];
-/// The athlete who took a merged entry's place: (division, rank, number of his id). A new
-/// id, so that he never inherits the old entry's results, face or save data.
-const REPLACEMENTS: [(&str, usize, usize); 4] = [("superheavy", 12, 16), ("rooster", 2, 16), ("lightfeather", 7, 16), ("lightfeather", 11, 17)];
+/// The athlete who took a merged entry's place: (division, rank, number of his id, which of
+/// the next in line he is, 0 = the sixteenth). A new id, so that he never inherits the old
+/// entry's results, face or save data. Feather skips its sixteenth, Cole Abate, who is the
+/// first of the next division.
+const REPLACEMENTS: [(&str, usize, usize, usize); 11] = [
+    ("superheavy", 12, 16, 0), ("rooster", 2, 16, 0), ("lightfeather", 7, 16, 1), ("lightfeather", 11, 17, 0),
+    ("ultraheavy", 7, 16, 0), ("feather", 14, 16, 1), ("superheavy", 5, 17, 1), ("rooster", 12, 17, 1), ("rooster", 13, 18, 2), ("light", 13, 16, 0), ("heavy", 4, 16, 0),
+];
+
+/// The second entry of an athlete who is on the lists under two names.
+pub fn is_alias(name: &str) -> bool {
+    SAME_PERSON.iter().any(|pair| pair.0 == plain_key(name))
+}
 
 fn plain_key(name: &str) -> String {
     let folded = fold(name);
@@ -276,15 +325,15 @@ mod tests {
     fn merges_two_rankings_without_repeating_a_person() {
         let ibjjf = [ranked("Ana Maria Souza"), ranked("Bia Lima")];
         let flo = [ranked("Caio Reis"), ranked("Ana Souza"), ranked("Davi Luz")];
-        let names: Vec<String> = merged(&ibjjf, &flo).into_iter().map(|entry| entry.name).collect();
+        let names: Vec<String> = merged("test", &ibjjf, &flo).into_iter().map(|entry| entry.name).collect();
         assert_eq!(names, ["Ana Maria Souza", "Caio Reis", "Bia Lima", "Davi Luz"]);
         let many: Vec<Ranked> = (0..40).map(|index| ranked(&format!("Nome{index} Sobrenome{index}"))).collect();
-        assert_eq!(merged(&many, &[]).len(), PER_DIVISION);
+        assert_eq!(merged("test", &many, &[]).len(), PER_DIVISION);
     }
 
     #[test]
     fn maglicic_has_one_entry() {
-        assert_eq!(merged(&[ranked("Nicholas Maglicic")], &[ranked("Nico Maglicic")]).len(), 1);
+        assert_eq!(merged("test", &[ranked("Nicholas Maglicic")], &[ranked("Nico Maglicic")]).len(), 1);
         assert_ne!(person_key("Nico Test"), person_key("Nicholas Test"));
         // Two merged entries of one division: everybody else keeps his place.
         let name = |index: usize| ranked(&format!("Nome{index} Sobrenome{index}"));
@@ -293,9 +342,10 @@ mod tests {
         list[7] = ranked("Bernardo Albuquerque");
         list[8] = ranked("Kleber Barbosa");
         list[11] = ranked("Kleber Alves");
-        let names: Vec<String> = merged(&list, &[]).into_iter().map(|entry| entry.name).collect();
+        let names: Vec<String> = merged("test", &list, &[]).into_iter().map(|entry| entry.name).collect();
         assert_eq!(names.len(), PER_DIVISION);
-        assert_eq!((names[7].as_str(), names[11].as_str()), ("Nome16 Sobrenome16", "Nome15 Sobrenome15"));
+        assert_eq!((names[7].as_str(), names[11].as_str()), ("Nome15 Sobrenome15", "Nome16 Sobrenome16"));
+        assert!(is_alias("Vinicius Trator") && !is_alias("Vinicius Gazola") && is_alias("Pierre-Olivier Leclerc"));
         assert!((0..15).filter(|index| ![4, 7, 8, 11].contains(index)).all(|index| names[index] == format!("Nome{index} Sobrenome{index}")));
     }
 

@@ -216,6 +216,10 @@ static func _purse(state: CareerState, event: CareerCalendar.CareerEvent, summar
 		if summary.won and summary.method == "submission":
 			summary.earnings["SUB BONUS"] = int(state.active_contract.get("sub_bonus", 0))
 		return
+	if event.superfight:
+		summary.earnings["SHOW PURSE"] = CareerGrandPrix.SUPERFIGHT_SHOW
+		if summary.won:
+			summary.earnings["WIN PURSE"] = CareerGrandPrix.SUPERFIGHT_WIN
 	if event.invite_only:
 		# Invited without a contract (CareerUfcInvite): a guest purse.
 		summary.earnings["SHOW PURSE"] = UFC_GUEST_SHOW
@@ -233,9 +237,11 @@ static func _bout_followers(state: CareerState, summary: Summary) -> int:
 static func _close_event(
 	state: CareerState, event: CareerCalendar.CareerEvent, cup: CareerTournament, summary: Summary
 ) -> void:
-	summary.placement = cup.placement()
+	summary.placement = 0 if event.superfight else cup.placement()  # a superfight has no podium
 	CareerRoster.record_cup(state, event, cup)
 	CareerRelations.settle_feud(state, cup)
+	if event.by_invitation and summary.placement == 1:
+		summary.earnings["GRAND PRIX PRIZE"] = CareerGrandPrix.PRIZE
 	if event.ruleset == BoutRules.UFC_OPENS and summary.placement == 1:
 		summary.earnings["GOLD MEDAL PRIZE"] = UFC_OPEN_GOLD
 	state.fought_events.append(event.id)

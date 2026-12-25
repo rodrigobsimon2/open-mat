@@ -92,6 +92,7 @@ static func for_character(character: String, colors: Dictionary = {}) -> HumanAp
 	look.skin_tint = colors.get("skin_tint", Color.WHITE)
 	look.hair_color = colors.get("hair", look.hair_color)
 	look.beard_color = colors.get("beard_color", look.beard_color)
+	look.residual_file = colors.get("residual", look.residual_file)
 	look.hair = hair_for(int(colors.get("hair_style", 0)), look.hair)
 	look.eyes = colors.get("eyes", look.eyes)
 	var beard: int = int(colors.get("beard", 0))
