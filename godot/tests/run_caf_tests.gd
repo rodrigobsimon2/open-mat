@@ -382,6 +382,10 @@ func _test_arena_blue_corner() -> void:
 	)
 	scene.caf_profile = CafProfile.load_saved()
 	scene.caf_profile.height_cm = 200
+	var rival: Dictionary = CareerRoster.all().filter(func(row: Dictionary) -> bool: return row.has("look"))[0]
+	scene.red_name = rival.name
+	scene.red_roster_id = rival.id
+	scene.weight_kg_b = rival.weight_kg
 	root.add_child(scene)
 	scene.set_physics_process(false)
 	await process_frame
@@ -403,6 +407,7 @@ func _test_arena_blue_corner() -> void:
 		is_equal_approx((scene.fighter_b.get_node("ModelRoot") as Node3D).scale.x, CafPhysique.height_scale(int(RivalBody.of(scene.red_name, scene.weight_kg_b)["height_cm"]))),
 		"the rival has his own height (RivalBody)"
 	)
+	_expect(scene.fighter_b.person == "face_%02d" % int(rival.look.face) and scene.fighter_b.bout_look.get("face") == rival.look.shape, "the red corner wears the roster preset and face sliders")
 	_expect(_short_sleeves(scene.fighter_a) and _short_sleeves(scene.fighter_b), "the default bout uses short sleeves in both corners")
 	_expect(not _wears(scene.fighter_a, "ufc_bjj_blue") and not _wears(scene.fighter_b, "ufc_bjj_red"), "the default bout uses standard uniforms")
 	scene.free()

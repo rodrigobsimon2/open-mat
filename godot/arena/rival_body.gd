@@ -14,7 +14,7 @@ const HEIGHT_MAX_CM: int = 203
 const LOOSE_HAIR: PackedStringArray = ["LONG CUTS"]
 
 
-static func of(name: String, weight_kg: float) -> Dictionary:
+static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Dictionary:
 	## "character", "height_cm" and the "build" (muscle, weight) and "hair_style" for
 	## and "beard" for HumanLooks.for_character.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -26,7 +26,7 @@ static func of(name: String, weight_kg: float) -> Dictionary:
 	var build: Vector2 = HumanLooks.build_for(50.0 + (bmi - reference) * CafProfile.BULK_PER_BMI)
 	build.x = clampf(build.x + rng.randf_range(-0.25, 0.1), 0.3, 1.0)
 	build.y = clampf(build.y + rng.randf_range(-0.15, 0.2), 0.05, 0.95)
-	return {
+	var body: Dictionary = {
 		"character": "face_%02d" % rng.randi_range(0, CafProfile.FACE_COUNT - 1),
 		"height_cm": height,
 		"build": build,
@@ -34,6 +34,40 @@ static func of(name: String, weight_kg: float) -> Dictionary:
 		# Half of them shaved; the rest with one of HumanLooks.BEARDS.
 		"beard": maxi(0, rng.randi_range(-HumanLooks.BEARDS.size(), HumanLooks.BEARDS.size())),
 	}
+	# Apply overrides after every draw so partial looks preserve the original body.
+	if look.is_empty():
+		return body
+	if _valid_index(look.get("face"), CafProfile.FACE_COUNT):
+		body["character"] = "face_%02d" % int(look["face"])
+	if _valid_index(look.get("skin_shade"), CafProfile.SKIN_SHADES.size()):
+		body["skin_tint"] = CafProfile.SKIN_SHADES[int(look["skin_shade"])]
+	if _valid_index(look.get("hair_color"), CafProfile.HAIR_COLORS.size()) and int(look["hair_color"]) > 0:
+		body["hair"] = CafProfile.HAIR_COLORS[int(look["hair_color"])]
+	if _valid_index(look.get("beard_color"), CafProfile.HAIR_COLORS.size()) and int(look["beard_color"]) > 0:
+		body["beard_color"] = CafProfile.HAIR_COLORS[int(look["beard_color"])]
+	if CafProfile.EYE_NAMES.has(look.get("eyes")):
+		body["eyes"] = look["eyes"]
+	if _valid_index(look.get("beard"), HumanLooks.BEARDS.size() + 1):
+		body["beard"] = int(look["beard"])
+	if _valid_index(look.get("hair_style"), Haircuts.ids().size() + 1):
+		var style := int(look["hair_style"])
+		if style == 0 or not str(Haircuts.group_of(style)[0]) in LOOSE_HAIR:
+			body["hair_style"] = style
+	if look.get("shape") is Dictionary:
+		var shape: Dictionary = {}
+		for row: String in CafShapeRows.rows("FACE"):
+			var key := CafShapeRows.slider_of(row)
+			var value: Variant = look["shape"].get(key)
+			if (value is float or value is int) and is_finite(value):
+				shape[key] = value
+		var face := CafShapeRows.face(CafShapeRows.clean(shape))
+		if not face.is_empty():
+			body["face"] = face
+	return body
+
+
+static func _valid_index(value: Variant, count: int) -> bool:
+	return (value is int or value is float) and value >= 0 and value < count and value == int(value)
 
 
 static func _haircut(rng: RandomNumberGenerator) -> int:

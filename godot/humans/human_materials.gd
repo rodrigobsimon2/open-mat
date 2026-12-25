@@ -63,7 +63,10 @@ static func _shade_roots(material: StandardMaterial3D, look: HumanAppearance) ->
 	if roots == null:
 		return
 	var coat: Image = Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
-	coat.fill(Color(look.hair_color.r, look.hair_color.g, look.hair_color.b, ROOTS_COVER))
+	# One coat for scalp and jaw: with a beard of its own colour, the beard's (bleached
+	# hair grows from dark roots).
+	var roots_colour: Color = look.beard_color if look.beard_color.a > 0.0 else look.hair_color
+	coat.fill(Color(roots_colour.r, roots_colour.g, roots_colour.b, ROOTS_COVER))
 	material.detail_enabled = true
 	material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1

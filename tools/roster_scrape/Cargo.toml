@@ -2,7 +2,8 @@
 name = "roster_scrape"
 version = "0.1.0"
 edition = "2021"
-description = "Read the public no-gi rankings and write Open Mat's fictional roster"
+description = "Read the public no-gi rankings and write Open Mat's career roster"
 publish = false
 
 [dependencies]
+serde_json = "1"

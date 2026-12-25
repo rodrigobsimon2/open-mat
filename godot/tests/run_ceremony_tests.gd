@@ -665,7 +665,7 @@ func _check_announcement(rigs: Array[FighterRig], side: int, height: float) -> v
 
 func _test_reactions(arena: GrapplingArena) -> void:
 	var ceremony := arena.ceremony
-	var actions := CareerBoutExit.install(arena, null)
+	var actions := CareerBoutExit.install(arena, CareerSession.new())
 	actions.prompt.show()
 	actions._layout_commands()
 	_expect(actions.clap_caption.visible and actions.rally_caption.visible and actions.shake_caption.visible, "three optional gestures")

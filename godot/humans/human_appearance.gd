@@ -34,6 +34,9 @@ const RACES: PackedStringArray = ["african", "asian", "caucasian"]
 @export var eyes: String = "brown"
 ## Facial hair (HumanLooks.BEARDS), "" for a shaved face.
 @export var beard: String = ""
+## The beard's own colour when it is not the hair's (bleached hair over a dark beard);
+## alpha 0 = the hair colour.
+@export var beard_color: Color = Color(0, 0, 0, 0)
 ## Haircut (HumanLooks.HAIR_STYLES), "" for a shaved head.
 @export var hair: String = "short02"
 @export var hair_color: Color = Color(0.06, 0.045, 0.035)
@@ -95,3 +98,9 @@ func strands() -> PackedStringArray:
 static func _put(out: Dictionary, morph: String, amount: float) -> void:
 	if amount > 0.0001:
 		out[morph] = amount
+
+
+func strand_color(id: String) -> Color:
+	## The colour of one of strands(): the beard's own when it has one.
+	## Example: look.strand_color("beard_goatee")
+	return beard_color if id.begins_with("beard_") and beard_color.a > 0.0 else hair_color

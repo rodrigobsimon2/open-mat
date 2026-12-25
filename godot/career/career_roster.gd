@@ -3,14 +3,14 @@ extends RefCounted
 ## The athletes of the career (operator 19/12/2026: "os atletas do pódio não refletem quem
 ## eu lutei, acho que vamos precisar montar um roster", "15 de cada categoria", "hoje também
 ## não temos rating de atletas nem vida para eles"). 15 per IBJJF weight division, written by
-## tools/roster_scrape from the public no-gi rankings: the names are changed there, the
+## tools/roster_scrape from the public no-gi rankings: the ranking names and
 ## academies are kept. A row: {"id", "name", "gym", "division", "weight_kg", "archetype",
 ## "overall", "wins", "losses", "submissions", "country", "born", "ibjjf_base", "flo_base"}.
 ## That file is the first season: with a career, all() and in_division() give the circuit
 ## of its year (CareerCircuit: ages, ratings, retirements and rookies).
 ## What happens to each one during a career is in CareerState.roster_log, by id:
 ## {"w", "l", "flo", "ibjjf": [{"season", "placement", "stars"}]}, from the brackets the
-## player was in. Height, face and hair come from RivalBody, by name.
+## player was in. RivalBody draws by name, then applies optional CAF settings by roster id.
 ## Example: CareerRoster.in_division("MIDDLE")[0]["name"]
 
 const PATH: String = "res://assets/career/roster.json"
@@ -25,6 +25,15 @@ static func all(state: CareerState = null) -> Array[Dictionary]:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 		_rows.assign(parsed.get("athletes", []) if parsed is Dictionary else [])
 	return _rows
+
+
+static func look_for(roster_id: String) -> Dictionary:
+	if not roster_id.is_empty():
+		for row: Dictionary in all():
+			if row["id"] == roster_id:
+				var look: Variant = row.get("look")
+				return look if look is Dictionary else {}
+	return {}
 
 
 static func circuit(state: CareerState = null) -> Array[Dictionary]:

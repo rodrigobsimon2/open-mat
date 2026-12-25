@@ -83,15 +83,17 @@ static func _setup_red_fighter(arena: GrapplingArena) -> void:
 	if arena.red_name.is_empty() or arena.caf_profile == null:
 		arena.fighter_b.setup(RED_COLOR, RED_CHARACTER, bout_appearance(arena, {}, true, arena.red_gym_id))
 		return
-	dress_rival(arena, arena.fighter_b, arena.red_name, arena.weight_kg_b, arena.red_gym_id, arena.red_kits)
+	dress_rival(arena, arena.fighter_b, arena.red_name, arena.weight_kg_b, arena.red_gym_id, arena.red_kits, arena.red_roster_id)
 
 
-static func dress_rival(arena: GrapplingArena, rig: FighterRig, name: String, weight_kg: float, gym_id: String, kits: Dictionary = {}) -> void:
+static func dress_rival(arena: GrapplingArena, rig: FighterRig, name: String, weight_kg: float, gym_id: String, kits: Dictionary = {}, roster_id: String = "") -> void:
 	## A career rival has his own face, height and build (RivalBody), the same in the
 	## bout and on the podium (operator 19/12/2026: "os atletas do pódio não refletem
 	## quem eu lutei": the podium dressed a face by the bracket's number).
-	var body: Dictionary = RivalBody.of(name, weight_kg)
-	var base: Dictionary = {"build": body["build"], "hair_style": body["hair_style"], "beard": body["beard"]}
+	var body: Dictionary = RivalBody.of(name, weight_kg, CareerRoster.look_for(roster_id))
+	var base: Dictionary = body.duplicate()
+	base.erase("character")
+	base.erase("height_cm")
 	# `kits`: a brand's kit of his own, unless it is the very one the player wears.
 	if not kits.is_empty() and (arena.caf_profile == null or kits.get("rashguard_kit") != arena.caf_profile.rashguard_kit):
 		base.merge(kits)

@@ -63,7 +63,7 @@ static func _grow_hair(rig: FighterRig, look: HumanAppearance, weights: Dictiona
 		if groom == null:
 			push_error("HumanAssembler: %s is missing; run tools/build_strands.gd" % (HumanStrands.PATH % id))
 			continue
-		var holder: BoneAttachment3D = groom.grown(rig.skeleton, head_points(look, weights), look.hair_color)
+		var holder: BoneAttachment3D = groom.grown(rig.skeleton, head_points(look, weights), look.strand_color(id))
 		holder.name = "Human_" + id
 		holder.add_to_group(STRANDS_GROUP)
 		var hair: MeshInstance3D = holder.get_child(0) as MeshInstance3D

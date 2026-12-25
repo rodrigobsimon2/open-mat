@@ -188,7 +188,7 @@ func _medallist_rig(entrant: int) -> FighterRig:
 	var rig: FighterRig = FighterRig.new()
 	_stage.add_child(rig)
 	var rival: CareerTournament.Entrant = session.cup.entrants[entrant]
-	ArenaSetup.dress_rival(official_arena, rig, rival.name, rival.weight_kg, CareerRoster.gym_id(rival.gym), rival.kits)
+	ArenaSetup.dress_rival(official_arena, rig, rival.name, rival.weight_kg, CareerRoster.gym_id(rival.gym), rival.kits, rival.roster_id)
 	return rig
 
 

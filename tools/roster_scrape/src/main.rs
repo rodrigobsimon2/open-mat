@@ -1,10 +1,11 @@
-//! Reads the public no-gi rankings and writes Open Mat's fictional roster.
+//! Reads the public no-gi rankings and writes Open Mat's career roster.
 //!
 //!     cargo run --release --manifest-path tools/roster_scrape/Cargo.toml -- \
 //!         analysis/cache/roster godot/assets/career/roster.json
 //!
 //! Pages already in the cache folder are not asked for again. FloGrappling refuses plain
 //! requests (HTTP 406): its list comes from `<cache>/flo.tsv`, saved by hand, when present.
+mod missing;
 mod roster;
 mod sources;
 mod style;
@@ -22,6 +23,14 @@ const NOGIPEDIA: &str = "https://nogipedia.com/";
 
 fn main() {
     let arguments: Vec<String> = env::args().collect();
+    if arguments.len() == 3 && arguments[1] == "--import-photos" {
+        missing::import(Path::new(&arguments[2])).expect("roster photos");
+        return;
+    }
+    if arguments.get(1).map(String::as_str) == Some("--missing") {
+        missing::run(&arguments[2..]).expect("missing roster photos");
+        return;
+    }
     if arguments.len() != 3 {
         eprintln!("usage: roster_scrape <cache folder> <roster.json>");
         std::process::exit(2);
@@ -37,6 +46,7 @@ fn main() {
     }
     let mut taken = HashSet::new();
     let mut athletes = Vec::new();
+    let mut photos = String::new();
     let mut pages = 0;
     let mut read = 0;
     let mut flags = 0;
@@ -79,9 +89,31 @@ fn main() {
             flags += profile.country.is_some() as u32;
             let flo_rank = ranked.get(rank).and_then(|entry| theirs.iter().position(|row| roster::person_key(&row.name) == roster::person_key(&entry.name)));
             athletes.push(roster::athlete(index, rank, flo_rank, ranked.get(rank).map(|entry| (entry, record.as_ref())), &profile, &fights, &mut taken));
+            if let Some(entry) = ranked.get(rank) {
+                let id = &athletes.last().unwrap().id;
+                if let Some(slug) = sources::nogipedia_slug(&site_map, &entry.name) {
+                    photos.push_str(&format!("{id}\tnogipedia/{slug}.html\n"));
+                }
+                if let Some(hero) = sources::listed_for(&list, &entry.name) {
+                    photos.push_str(&format!("{id}\theroes/{}.html\n", hero.page));
+                }
+            }
         }
     }
-    fs::write(&arguments[2], roster::json(&athletes)).expect("roster file");
+    fs::write(cache.join("profiles.tsv"), photos).expect("profile index");
+    // Generated IDs are division slots. A new occupant must never inherit a face.
+    let previous = match fs::read_to_string(&arguments[2]) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(error) => panic!("cannot read roster: {error}"),
+    };
+    let source = if previous.trim().is_empty() {
+        include_str!("../../../godot/assets/career/roster.json")
+    } else {
+        &previous
+    };
+    let saved: serde_json::Value = serde_json::from_str(source).expect("valid previous roster");
+    fs::write(&arguments[2], roster::json(&athletes, &saved)).expect("roster file");
     eprintln!("{} athletes ({} with a Nogipedia page, {} with a country read, {} with a style read from their fights) -> {}", athletes.len(), pages, flags, read, arguments[2]);
 }
 

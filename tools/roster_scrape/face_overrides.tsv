@@ -1,0 +1,19 @@
+# Corrections the operator made by eye on the roster sheet (25/12/2026).
+# id<TAB>name<TAB>key=value ... Keys: face, skin_shade, hair_color, hair_style, beard,
+# beard_color (CafProfile.HAIR_COLORS), eyes, country (flag code), or a face slider from -1 to 1.
+rooster_01	Shay Montague	beard=2 beard_color=3
+rooster_02	Lukas Freitas	beard=2
+rooster_11	Liam White	beard=0 head_fat=-0.4 head_width=-0.3 jaw=-0.4
+lightfeather_01	Vinicius Inacio	face=9 skin_shade=4
+lightfeather_02	Edwin Ocasio	hair_style=50
+lightfeather_09	Kleber Barbosa	face=5 skin_shade=0 beard=2
+feather_04	Kennedy Maciel	hair_style=64 hair_color=1
+light_11	Renato Canuto	hair_color=4 beard=6 beard_color=1
+middle_10	Darlan Casaca	hair_color=4 hair_style=2 beard=3 beard_color=1
+middle_07	Andrew Tackett	beard=0
+middle_06	Elijah Dorsey	hair_style=2 hair_color=1 beard=8
+mediumheavy_01	Pawel Jaworski	beard=8
+ultraheavy_06	Felipe Pena	eyes=brown
+lightfeather_17	Takashi Oguro	country=jp face=2 skin_shade=1 hair_color=1 hair_style=5 beard=0
+heavy_07	Jozef Chen	hair_style=33 hair_color=2
+superheavy_09	Windson Torres	hair_style=27 hair_color=1

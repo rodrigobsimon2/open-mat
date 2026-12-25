@@ -381,6 +381,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 	# are the athlete's choice, and one rival in three wears black ones. A UFC BJJ card wears the event's kit.
 	arena.blue_leggings = state.ibjjf_leggings if not event.invite_only else ""
 	arena.red_leggings = "black" if not event.invite_only and rival.name.hash() % 3 == 0 else ""
+	arena.red_roster_id = rival.roster_id
 	arena.red_kits = rival.kits
 	# The rival fights with his archetype's ratings, game plan and traits.
 	arena.attributes_b = rival.attributes()

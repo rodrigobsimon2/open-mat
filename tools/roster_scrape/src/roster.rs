@@ -52,22 +52,50 @@ pub fn division_of(label: &str) -> Option<usize> {
 pub fn merged(ibjjf: &[Ranked], flo: &[Ranked]) -> Vec<Ranked> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
+    let mut vacancies = Vec::new();
     for rank in 0..ibjjf.len().max(flo.len()) {
         for entry in [ibjjf.get(rank), flo.get(rank)].into_iter().flatten() {
             if seen.insert(person_key(&entry.name)) {
                 out.push(entry.clone());
+            } else if SAME_PERSON.iter().any(|pair| pair.0 == plain_key(&entry.name)) {
+                // His place in the list as it was with both entries.
+                vacancies.push(out.len() + vacancies.len());
             }
+        }
+    }
+    // Fill the alias's former slot with the next athlete instead of
+    // shifting the later athletes and losing their save IDs and faces.
+    for slot in vacancies.into_iter().filter(|&slot| slot < PER_DIVISION) {
+        if out.len() >= PER_DIVISION {
+            out[slot..PER_DIVISION].rotate_right(1);
         }
     }
     out.truncate(PER_DIVISION);
     out
 }
 
-/// First and last word of the name: "Ana Maria Souza" and "Ana Souza" are one person.
-pub fn person_key(name: &str) -> String {
+/// One athlete under two names in the two rankings, confirmed by the operator
+/// (25/12/2026): (the second entry's key, the one that stays).
+const SAME_PERSON: [(&str, &str); 4] = [
+    ("nico maglicic", "nicholas maglicic"),
+    ("lukas pessoa", "lukas freitas"),
+    ("bernardo albuquerque", "bernardo mastrangelo"),
+    ("kleber alves", "kleber barbosa"),
+];
+/// The athlete who took a merged entry's place: (division, rank, number of his id). A new
+/// id, so that he never inherits the old entry's results, face or save data.
+const REPLACEMENTS: [(&str, usize, usize); 4] = [("superheavy", 12, 16), ("rooster", 2, 16), ("lightfeather", 7, 16), ("lightfeather", 11, 17)];
+
+fn plain_key(name: &str) -> String {
     let folded = fold(name);
     let words: Vec<&str> = folded.split(' ').filter(|word| !word.is_empty()).collect();
     format!("{} {}", words.first().unwrap_or(&""), words.last().unwrap_or(&""))
+}
+
+/// First and last word of the name: "Ana Maria Souza" and "Ana Souza" are one person.
+pub fn person_key(name: &str) -> String {
+    let key = plain_key(name);
+    SAME_PERSON.iter().find(|pair| pair.0 == key).map(|pair| pair.1.to_string()).unwrap_or(key)
 }
 
 /// A ranked athlete's name in the game: his own, as the ranking writes it (operator
@@ -198,7 +226,7 @@ pub fn athlete(division: usize, rank: usize, flo_rank: Option<usize>, source: Op
     let mut style = style::read(fights, &seed, FIRST_SEASON).unwrap_or_else(|| style::drawn(kind, &seed));
     (style.tendencies, style.trust) = style::tendencies(fights, &seed, FIRST_SEASON, flo_rank.is_some());
     Athlete {
-        id: format!("{filter}_{:02}", rank + 1),
+        id: format!("{filter}_{:02}", REPLACEMENTS.iter().find(|row| row.0 == filter && row.1 == rank).map(|row| row.2).unwrap_or(rank + 1)),
         archetype: kind,
         name,
         gym,
@@ -217,18 +245,23 @@ pub fn athlete(division: usize, rank: usize, flo_rank: Option<usize>, source: Op
 }
 
 /// The roster file the game reads (godot/assets/career/roster.json).
-pub fn json(athletes: &[Athlete]) -> String {
+pub fn json(athletes: &[Athlete], saved: &serde_json::Value) -> String {
     let rows: Vec<String> = athletes
         .iter()
         .map(|one| {
+            let suffix = saved["athletes"].as_array().into_iter().flatten()
+                .find(|row| row["id"] == one.id && row["name"] == one.name)
+                .and_then(|row| row["look"].as_object())
+                .map(|look| format!(", \"look\": {}", serde_json::Value::Object(look.clone())))
+                .unwrap_or_default();
             format!(
-                "\t\t{{\"id\": {}, \"name\": {}, \"gym\": {}, \"division\": {}, \"weight_kg\": {:.1}, \"archetype\": {}, \"overall\": {}, \"wins\": {}, \"losses\": {}, \"submissions\": {}, \"country\": {}, \"born\": {}, \"ibjjf_base\": {}, \"flo_base\": {}, \"style\": {}}}",
+                "\t\t{{\"id\": {}, \"name\": {}, \"gym\": {}, \"division\": {}, \"weight_kg\": {:.1}, \"archetype\": {}, \"overall\": {}, \"wins\": {}, \"losses\": {}, \"submissions\": {}, \"country\": {}, \"born\": {}, \"ibjjf_base\": {}, \"flo_base\": {}, \"style\": {}{suffix}}}",
                 quoted(&one.id), quoted(&one.name), quoted(&one.gym), quoted(one.division), one.weight_kg, quoted(one.archetype),
                 one.overall, one.wins, one.losses, one.submissions, quoted(one.country), one.born, one.ibjjf_base, one.flo_base, one.style.json()
             )
         })
         .collect();
-    format!("{{\n\t\"note\": \"Written by tools/roster_scrape. Fictional athletes: names changed.\",\n\t\"athletes\": [\n{}\n\t]\n}}\n", rows.join(",\n"))
+    format!("{{\n\t\"note\": \"Written by tools/roster_scrape. Career rivals with optional CAF face settings.\",\n\t\"athletes\": [\n{}\n\t]\n}}\n", rows.join(",\n"))
 }
 
 #[cfg(test)]
@@ -247,6 +280,23 @@ mod tests {
         assert_eq!(names, ["Ana Maria Souza", "Caio Reis", "Bia Lima", "Davi Luz"]);
         let many: Vec<Ranked> = (0..40).map(|index| ranked(&format!("Nome{index} Sobrenome{index}"))).collect();
         assert_eq!(merged(&many, &[]).len(), PER_DIVISION);
+    }
+
+    #[test]
+    fn maglicic_has_one_entry() {
+        assert_eq!(merged(&[ranked("Nicholas Maglicic")], &[ranked("Nico Maglicic")]).len(), 1);
+        assert_ne!(person_key("Nico Test"), person_key("Nicholas Test"));
+        // Two merged entries of one division: everybody else keeps his place.
+        let name = |index: usize| ranked(&format!("Nome{index} Sobrenome{index}"));
+        let mut list: Vec<Ranked> = (0..20).map(name).collect();
+        list[4] = ranked("Bernardo Mastrangelo");
+        list[7] = ranked("Bernardo Albuquerque");
+        list[8] = ranked("Kleber Barbosa");
+        list[11] = ranked("Kleber Alves");
+        let names: Vec<String> = merged(&list, &[]).into_iter().map(|entry| entry.name).collect();
+        assert_eq!(names.len(), PER_DIVISION);
+        assert_eq!((names[7].as_str(), names[11].as_str()), ("Nome16 Sobrenome16", "Nome15 Sobrenome15"));
+        assert!((0..15).filter(|index| ![4, 7, 8, 11].contains(index)).all(|index| names[index] == format!("Nome{index} Sobrenome{index}")));
     }
 
     #[test]
@@ -287,7 +337,12 @@ mod tests {
         assert!(top.flo_base > 10 * last.flo_base, "on FloGrappling's list he starts far ahead of one who is not");
         assert!(top.weight_kg <= 82.3 && top.weight_kg >= 79.0);
         assert!(athlete(8, 0, None, None, &Profile::default(), &[], &mut taken).weight_kg > 100.5);
-        assert!(json(&[top]).contains("\"division\": \"MIDDLE\""));
+        let mut saved = serde_json::json!({"athletes": [{"id": top.id, "name": top.name, "look": {"face": 5}}]});
+        let rows = std::slice::from_ref(&top);
+        assert!(json(rows, &saved).contains("\"face\":5"));
+        saved["athletes"][0]["name"] = "Different person".into();
+        assert!(!json(rows, &saved).contains("\"look\""));
+        assert!(json(&[top], &serde_json::Value::Null).contains("\"division\": \"MIDDLE\""));
     }
 
     #[test]

@@ -24,6 +24,7 @@ func _run() -> void:
 	_test_worlds_invite()
 	_test_mat_of_each_round()
 	_test_roster_in_the_bracket()
+	_test_rival_look()
 	print("Godot bracket tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -46,6 +47,35 @@ func _event(field: int, absolute: bool = false) -> CareerCalendar.CareerEvent:
 
 func _cup(field: int, points: int = -1, absolute: bool = false) -> CareerTournament:
 	return CareerTournament.create(_event(field, absolute), 64, "Test Gym", "Alex", 80.0, points)
+
+
+func _test_rival_look() -> void:
+	var original := RivalBody.of("Test", 82.0)
+	var look: Dictionary = JSON.parse_string('{"face":3,"beard":0,"skin_shade":1,"hair_color":2,"shape":{"jaw":2,"muscle":1,"neck_width":1,"bad":5}}')
+	var body := RivalBody.of("Test", 82.0, look)
+	_expect(body.character == "face_03" and body.beard == 0 and body.face == {"jaw": 1.0}, "only face sliders over the preset")
+	_expect(body.skin_tint == CafProfile.SKIN_SHADES[1] and body.hair == CafProfile.HAIR_COLORS[2], "CAF colour indices")
+	_expect(not body.has("eyes") and RivalBody.of("Test", 82.0, {"eyes": "green"}).eyes == "green", "eye colour only when the look names one")
+	_expect(not RivalBody.of("Test", 82.0, {"eyes": "purple", "face": 3}).has("eyes"), "unknown eye colour keeps the face's own")
+	_expect(not body.has("beard_color") and RivalBody.of("Test", 82.0, {"beard_color": 1}).beard_color == CafProfile.HAIR_COLORS[1], "a beard of its own colour only when the look names one")
+	var bleached: HumanAppearance = HumanLooks.for_character("face_00", {"hair": CafProfile.HAIR_COLORS[4], "beard": 3, "beard_color": CafProfile.HAIR_COLORS[1]})
+	_expect(bleached.strand_color("beard_goatee") == CafProfile.HAIR_COLORS[1] and bleached.strand_color("hair_buzz") == CafProfile.HAIR_COLORS[4], "bleached hair keeps a dark beard")
+	_expect(HumanLooks.for_character("face_00", {"beard": 3}).strand_color("beard_goatee") == HumanLooks.for_character("face_00").hair_color, "without one the beard takes the hair colour")
+	for key: String in ["build", "height_cm", "hair_style"]:
+		_expect(body[key] == original[key], "partial look preserves " + key)
+	_expect(RivalBody.of("Test", 82.0, {"face": 99, "hair_style": -1, "beard": "bad", "shape": {"jaw": []}}) == original, "invalid look preserves the draw")
+	# An old save only has results by ID. Names and faces are read from the current roster.
+	var row: Dictionary = CareerRoster.all()[0]
+	var old := CareerState.from_dict({"roster_log": {row.id: {"w": 3, "l": 1, "flo": 0, "ibjjf": []}}})
+	var active: Dictionary = CareerRoster.all(old)[0]
+	_expect(active.name == row.name and old.roster_log[active.id].w == 3, "old results stay attached to the current name")
+	for athlete: Dictionary in CareerRoster.all():
+		if not athlete.has("look"):
+			continue
+		var saved := CareerRoster.look_for(athlete.id)
+		var applied := RivalBody.of(athlete.name, athlete.weight_kg, saved)
+		_expect(applied.character == "face_%02d" % int(saved.face) and applied.hair_style == saved.hair_style and applied.beard == saved.beard and applied.get("face", {}) == saved.get("shape", {}), "valid CAF settings for " + athlete.id)
+	_expect(CareerRoster.look_for("").is_empty() and CareerRoster.look_for("rookie_1").is_empty(), "generated rivals keep the draw")
 
 
 func _test_roster_in_the_bracket() -> void:

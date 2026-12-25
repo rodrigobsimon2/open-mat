@@ -34,12 +34,11 @@ Windows, com DualSense.
   da carreira do `roster.json` (ver **Roster e rankings**) têm o nome do ranking, a
   academia verdadeira e, quando uma ficha diz, o país. De 19/12 a 25/12/2026 o sobrenome
   era trocado ("não com nomes de atletas reais"); onde o guia ainda fala em nome trocado
-  ou em nenhum nome real no repositório, vale este item. Rosto e corpo seguem sorteados:
-  os rostos pelas fotos das fichas são um plano à parte, ainda não feito
-  (`Downloads\open-mat-roster-faces-plan.md`, fora do repositório). O jogador,
-  os árbitros, os coaches, os corners, os estreantes e o campo gerado das chaves são
+  ou em nenhum nome real no repositório, vale este item. Em 25/12/2026 o operador
+  aprovou aproximar os rostos pelas fotos adequadas das fichas, sem publicar release.
+  O corpo continua sorteado. O jogador, os árbitros, os coaches, os corners, os estreantes e o campo gerado das chaves são
   pessoas genéricas da base humana. Nunca citar o técnico Melqui Galvão em nada do
-  projeto. Risco de uso de nome sem autorização aceito por ele; o `NOTICE.md`, o README
+  projeto. Risco de uso de nome e aparência sem autorização aceito por ele; o `NOTICE.md`, o README
   e as duas páginas dizem como pedir a retirada.
   **Scraper** (`tools/roster_scrape`): `real_name` guarda o primeiro e o último nome do
   ranking (o segundo homônimo fica com o nome inteiro). O país vem da nacionalidade do
@@ -49,7 +48,138 @@ Windows, com DualSense.
   semente (`game_name`), então estilo, archetype e overall de ninguém mudaram: no
   arquivo só mudaram `name` (135) e `country` (49). Os ids não mudam, e um save em
   andamento só troca os nomes mostrados (não testado com um save de verdade). Nenhuma
-  página nova foi pedida aos sites: tudo saiu do cache.
+  página nova foi pedida aos sites nessa etapa.
+  **Rostos do roster** (25/12/2026). Dos 135, 120 têm `look` com os índices e sliders
+  do CAF: 50 da primeira rodada (fichas) e 70 da segunda (ver **Segunda rodada**). Dos
+  15 sem ajuste, 7 não têm foto, 4 têm resolução baixa, 2 ângulo ruim e 2 erro de
+  ajuste acima de 10 px. O sorteio por nome fornece o que falta. A luta
+  e o pódio consultam `CareerRoster.look_for` pelo ID da inscrição. A capa da revista
+  usa o jogador. O gerador preserva o ajuste se ID e nome coincidirem.
+  As fotos, medições e a revisão ficam em `analysis/cache/roster/`, fora do git.
+  O scraper grava `profiles.tsv`. Na raiz, `python3 tools/roster_scrape/photos.py`
+  lê só as imagens das fichas em cache. Rode `godot --headless --path godot -s
+  tools/export_roster_presets.gd -- "$PWD/analysis/cache/roster"` e
+  `.venv-face/bin/python tools/roster_scrape/faces.py` com o processador local.
+  O ajuste usa 50 pontos, perspectiva aproximada e regularização de 4000.
+  Confira nome completo, enquadramento, tom, barba e corte antes de copiar as escolhas
+  de `fits.json` para `review.tsv` no formato de `tools/roster_scrape/apply_faces.py`.
+  Esse script atualiza o roster e grava `results.tsv`. A folha sai com Xvfb e
+  `-s tools/roster_sheet.gd -- /tmp/roster.png`. Dourado indica ajuste por foto.
+  O erro mede o encaixe com a distância entre os cantos externos dos olhos normalizada
+  para 130 px. O operador avaliou que os rostos não se parecem com os atletas.
+  O controle `jaw` não desloca nenhuma das 50 âncoras. Os presets 4, 7 e 9
+  concentram 40 dos 50 ajustes. Não usar erro de reprojeção como prova de semelhança.
+  **Fotos faltantes** (25/12/2026). Preferir Rust nas ferramentas novas.
+  `cargo run --manifest-path tools/roster_scrape/Cargo.toml -- --missing`
+  consulta as fichas da IBJJF pelo ranking em cache e descarta a silhueta padrão.
+  Aceita `--offline` e `--inbox DIR` para fotos locais com o ID como nome.
+  Em `analysis/cache/roster/`, `search.tsv` opcional traz ID, nome, página e URL
+  direta da imagem, separados por tabulação. `rejected.sha256` lista um hash por linha.
+  `extra.tsv` alimenta o ajuste local. Rode a busca offline após o ajuste para atualizar
+  `open-mat-faltantes.csv`. Foram 14 candidatas e 71 pendentes.
+  **Segunda rodada** (operador, 25/12/2026: "pode implementar os que faltam", "procurar
+  uma lib que reconhece pontos faciais, mapea-los e tentar adaptar no eos com makehuman").
+  Ele trouxe `fotos-fontes.csv` e a pasta `open-mat-fotos` (131 fotos para 66 IDs);
+  `--missing --inbox DIR` confere ID e nome, copia para `photos/inbox` e grava
+  `inbox.tsv`. `excluded.tsv` (ID, motivo) tira `heavy_06` e `ultraheavy_13`, de
+  confiança baixa. O `faces.py` agora tira a pose do EOS (`eos_fit`) e compara os 17
+  pontos do contorno da mandíbula com a borda da malha projetada; `jaw` saiu de zero
+  nos 70 novos (de −0,23 a 0,61). Os 50 primeiros ficaram como estavam, e o ajuste só
+  refaz fotos de `extra` e `inbox`. Nos 70, os presets 7 e 9 ainda somam 49. A folha
+  nova não foi avaliada pelo operador: a semelhança continua sem prova.
+  **Terceira rodada** (operador, 25/12/2026: "podemos fazer melhor, temos que buscar uma
+  lib", "ajustar o cabelo melhor, o tom de pele, e a cor dos olhos"). Onde este item
+  contradiz as duas rodadas, vale este: todos os atletas com foto foram refeitos, e o
+  `review.tsv` agora é escrito pelo `faces.py` (uma linha corrigida à mão continua
+  valendo; a revisão anterior ficou em `review-v1.tsv`, `fits-v1.json` e
+  `roster-v1.json` no cache). **Rosto**: os 468 pontos da malha do MediaPipe Face
+  Landmarker, cada um preso a um triângulo da cabeça pelo render neutro
+  (`dense.npz`, feito como o `anchors.py`), no lugar das 50 âncoras; lábios pesam
+  0,3 e a regularização caiu de 220 para 90. O EOS só dá a pose. **Cabelo e pele**: o
+  segmentador `selfie_multiclass_256x256` do MediaPipe (em
+  `analysis/cache/roster/models/`, endereço no topo do `grooming.py`) separa cabelo e
+  pele do rosto. O corte é o de silhueta mais próxima entre cortes retos, degradês,
+  cachos e afros (`CUTS`); tranças, twists e dreads só diferem na textura e só entram
+  à mão. Couro cabeludo mais escuro que a bochecha conta como cabelo raspado curto. A
+  biblioteca de silhuetas estava 1,66 m fora do lugar nas rodadas anteriores (todas as
+  máscaras vazias). **Tom**: ITA da bochecha, mediana das fotos do atleta, mais 10 pela
+  luz das fotos, comparado ao ITA de cada preset em cada tom medido no render do jogo
+  (`roster_sheet.gd -- calibration.png calibration`, depois
+  `faces.py --calibrate`); foto sem cor não vota. **Olhos**: cor lida no anel da íris
+  (`look.eyes`, chave de `CafProfile.EYE_NAMES`, aceita por `RivalBody`); deu
+  castanho nos 117, e os presets de olho azul deixaram de valer para eles. **Barba**: o
+  quanto bigode, queixo e o lado mais claro do maxilar são mais escuros que a maçã do
+  rosto; bigode e cavanhaque sozinhos só quando inequívocos. Loiro platinado conta como
+  loiro, não grisalho. `roster_sheet.gd -- saída.png analysis/cache/roster/crops` põe
+  a foto usada ao lado de cada rosto. Limites, pesos e o +10 são calibração minha.
+  Fotos repetidas em dois IDs (provável mesmo atleta nas duas listas, não confirmado):
+  Lukas Freitas e Lukas Pessoa, Luis Huamani e Gerardo Martin, Chris Tran e Christopher
+  Tran, Bernardo Mastrangelo e Bernardo Albuquerque. A foto de Liam White parece ser de
+  outra pessoa. MICA (FLAME) reconstrói a forma por identidade a partir de uma foto, mas
+  pede cadastro do operador no site do FLAME e não foi usado.
+  **Quarta rodada** (operador, 25/12/2026: "alguns sem barba estão saindo com barba,
+  claramente alguns negros saindo só com bronzeado", "rosto mais fino e novos sem barba
+  como o cole abate que estão saindo como um homem de meia idade", "se precisar buscar
+  mais libs"). Onde este item contradiz a terceira rodada, vale este. O `grooming.py`
+  ganhou o `Reader`: CLIP ViT-B/16 em ONNX (`Xenova/clip-vit-base-patch16` do Hugging
+  Face, em `analysis/cache/roster/models/clip/`; `onnxruntime` e `tokenizers` no
+  `.venv-face`) responde sobre o recorte do rosto que barba, que tipo de cabelo e que
+  origem (`QUESTIONS`). **Cabeça**: o ajuste deixou de escolher entre os 12 presets
+  pelo erro de reprojeção (9 e 7 levavam 110 dos 117). A origem lida escolhe a família
+  (`HEADS`: africana 1 e 5, asiática 2 e 6, as demais 0, 7, 9 e 11), e as peles de
+  meia-idade (3, 8, 10) só entram com 35 anos ou mais pelo `born` do roster. As peles
+  africanas do jogo começam em ITA −25: a cabeça africana só entra com tom abaixo de 0,
+  e o atleta negro de pele mais clara fica numa pele clara pintada de marrom
+  (`BROWN`). **Sliders**: o ajuste puxava todo mundo para o mesmo lado (cabeça larga,
+  maxilar pesado, nariz curto), o que envelhecia os rostos; `level` tira a mediana de
+  cada slider, e fica só a diferença de cada atleta para os outros. **Barba**
+  (`beard_choice`): o CLIP diz o tipo e as zonas dizem se a pele ali é escura; na
+  dúvida fica sem barba, porque a barba rala do jogo já parece barba (65 sem barba, 38
+  rala, 13 cheia, 1 cavanhaque). Cabelo loiro em pele morena tira a barba, porque
+  cabelo e barba têm uma cor só. **Cabelo**: o CLIP escolhe a família (reto, cacheado,
+  comprido, tranças, dreads) e a silhueta o corte dentro dela. Dois IDs podem usar a
+  mesma foto (`apply_faces.py` não recusa mais); Emilio Rodriguez e Emilio Hernandez
+  entram na lista dos prováveis repetidos. Contra a minha leitura de 60 fotos: barba
+  cheia quase sempre certa; ainda erram bigode fino (Lukas Freitas, Wallisson Souza),
+  cavanhaque (Kennedy Maciel, Ismael Lima) e alguns barbeados com barba rala. Limites
+  são calibração minha; a folha não foi avaliada pelo operador.
+  **Quinta rodada** (operador, 25/12/2026, com uma lista de correções atleta por atleta:
+  "está ficando melhor, refaça, mas eu não estou sentindo o rosto mudar, você tem que
+  encontrar uma ferramenta que mapeie isso em pontos onde o EOS consegue agir juntamente
+  ao makehuman assim como uma scan face"). Onde este item contradiz os anteriores, vale
+  este. **Mesma pessoa** (confirmado por ele): Lukas Freitas e Lukas Pessoa, Bernardo
+  Mastrangelo e Bernardo Albuquerque, Kleber Barbosa e Kleber Alves. O `roster.rs`
+  tem a tabela `SAME_PERSON` (com Nico Maglicic) e `REPLACEMENTS`: fica a primeira
+  entrada, e a vaga da segunda vai para o próximo do ranking com ID novo
+  (`rooster_16` Samuel Marquez, `lightfeather_16` Matheus Machado,
+  `lightfeather_17` Takashi Oguro, sem foto), para ninguém herdar resultado nem rosto
+  de `rooster_03`, `lightfeather_08` e `lightfeather_12`. Os outros pares de foto
+  repetida seguem sem confirmação. Felipe Pena é o Preguiça (olhos castanhos).
+  **Forma do rosto**: `faces.py` tira de cada foto os coeficientes de forma do EOS sem a
+  expressão (`identity`), e `carried` os leva aos sliders como o Face Scan leva um
+  scan: a média do EOS é posta sobre a cabeça-base pelas âncoras iBUG, cada vértice do
+  rosto recebe o deslocamento do vértice EOS mais próximo e os morphs do MakeHuman são
+  ajustados a esse campo em 3D. De uma foto só o EOS move pouco (sliders de ±0,05) e só
+  concorda com o ajuste denso em oito sliders (`AGREED`: largura, altura e volume da
+  cabeça, olhos, boca, queixo; correlação de 0,2 a 0,5); nesses os dois votam, nos
+  outros vale o denso. `spread` (no lugar do `level`) transforma cada slider em
+  desvios-padrão do atleta em relação aos outros vezes `GAIN` 0,35: o rosto mais
+  largo do roster fica largo no jogo. É um exagero deliberado, não uma medida. A âncora
+  do EOS sobre a cabeça-base erra 12 mm em média, não investigado.
+  **Barba de outra cor**: `look.beard_color` (índice de `CafProfile.HAIR_COLORS`,
+  `HumanAppearance.beard_color` e `strand_color`), para cabelo descolorido com barba
+  preta; a raiz pintada na pele usa a cor da barba. Cabelo loiro em pele morena ganha
+  barba preta sozinho. **Correções à mão**: `tools/roster_scrape/face_overrides.tsv`
+  (ID, nome, `chave=valor`), aplicado pelo `apply_faces.py` por cima do ajuste e
+  também em quem não tem foto; as 16 linhas são o que o operador apontou (as três
+  últimas no mesmo dia: Takashi Oguro é japonês, Windson Torres e Jozef Chen têm cabelo).
+  `country=` nessa planilha troca a bandeira sorteada da linha do roster. O jogo só tem
+  um bigode, grosso: o "bigode fininho" de Kleber Barbosa e de Lukas Freitas sai como
+  ele. São 121 com `look`, 114 deles refeitos pela foto nesta rodada. A folha desta rodada não
+  foi avaliada pelo operador.
+  Nicholas e Nico Maglicic são o mesmo atleta, confirmado pelo operador.
+  Nicholas mantém `superheavy_07`. Andre Faria ocupa a vaga com `superheavy_16`
+  para não herdar os resultados do antigo `superheavy_13`.
 - **CAF:** só rash guard e short (sem luvas, caneleiras, tatuagens);
   customização peça por peça como o original; o estilo de luta vira
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
@@ -1115,7 +1245,8 @@ POST-FIGHT → HUB`.
     rival sorteado pelo atleta do roster da categoria mais próximo em overall (até 3
     pontos, `ROSTER_REACH`), cada um uma vez; no Absolute, de qualquer categoria. Um
     Open traz poucos deles e o resto do campo segue gerado; Grand Slam e Worlds são
-    quase só roster. Altura, rosto e cabelo continuam do `RivalBody`, pelo nome.
+    quase só roster. O `RivalBody` usa o nome para altura e porte e completa o
+    que faltar no `look` do rival.
   - **Vida**: ao fechar uma chave, `CareerRoster.record_cup` grava em
     `CareerState.roster_log` as lutas ganhas e perdidas de cada atleta do roster, a
     medalha (ranking da IBJJF) e os pontos da Flo. Eventos sem o jogador não são
@@ -1716,7 +1847,8 @@ POST-FIGHT → HUB`.
   pontos são dele. Absolute pequeno e pesado: 3 a 8 atletas
   (`ABSOLUTE_FIELD_MAX`), ninguém abaixo de 76 kg, média de 97 kg (calibração
   minha). `RivalBody` dá a cada rival rosto, corte, altura e porte próprios a
-  partir do nome ("todos os meus adversários parecem ser iguais"). Entrevista
+  partir do nome ("todos os meus adversários parecem ser iguais"). O `look` da
+  ficha substitui apenas as escolhas de rosto, cabelo e barba. Entrevista
   da Push Press na arena (`ArenaInterview`, `InterviewWheel`): as respostas em
   volta de um mostrador com contagem de 8 s, como no NBA 2K; o repórter
   pergunta no `MX_TALK_1`, o atleta responde no `MX_TALK_2`, e o resumo não

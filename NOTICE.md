@@ -40,7 +40,10 @@ seus donos. Os tênis e óculos de pódio seguem a mesma regra. O lutador do jog
 técnicos são pessoas genéricas. Os rivais da carreira (`godot/assets/career/roster.json`) foram
 montados a partir dos rankings públicos sem quimono da IBJJF e da FloGrappling e das fichas do BJJ Heroes e do Nogipedia:
 levam o nome e, quando a ficha diz, o país do atleta, e a academia verdadeira, cujo nome pertence aos seus donos.
-Rostos, corpos, notas, estilos e resultados dentro do jogo são sorteados ou simulados e não descrevem a pessoa.
+Alguns rostos são aproximações feitas no editor do jogo com base nas fotos das fichas
+do BJJ Heroes e do Nogipedia. As fotos pertencem aos respectivos titulares e ficam fora do
+repositório e do jogo. Só os parâmetros do editor são distribuídos. Os demais rostos e
+os corpos seguem o sorteio do jogo. Notas, estilos e resultados são simulações.
 Nenhum atleta autorizou, participa ou endossa o projeto. Quem estiver na lista e quiser sair pode pedir a retirada. As fotos de fundo das telas
 (`godot/assets/career/backgrounds/`, `godot/assets/presentation/venues/`) pertencem aos seus autores e às pessoas
 retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (logo em 17/12/2026, capa em 18/12/2026). As marcas na roupa do atleta da capa (Kingz, Trustfuel, Açaí Republic) são dos seus donos.
