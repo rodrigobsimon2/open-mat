@@ -157,8 +157,8 @@ func _test_calendar() -> void:
 		_expect(ResourceLoader.exists(CareerFifa.PHOTO_DIR + str(picture[0])), "%s is in the project" % picture[0])
 	var euros: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_2")
 	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 2 (4 stars, Flo)")
-	var worlds: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 12), "IBJJF")
-	_expect(worlds.stars == 7 and worlds.bracket_size == 16, "Worlds in month 12 (7 stars, 16-man)")
+	var worlds: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_11")
+	_expect(worlds != null and worlds.stars == 7 and worlds.bracket_size == 16, "Worlds in month 11 (7 stars, 16-man)")
 	for month: int in range(1, 13):
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month) + CareerCalendar.events_in(2027, month):
 			_expect(event.org in CareerCalendar.ENABLED_ORGS, "only supported organizations on the calendar: %s" % event.name)
@@ -168,7 +168,7 @@ func _test_calendar() -> void:
 		_expect(card != null and card.invite_only == (month % 2 == 0), "UFC BJJ: fight night in even months, Opens in odd ones (%d)" % month)
 	_expect(not CareerCatalog.ORGS.has("ONE") and not "ONE" in CareerCalendar.ENABLED_ORGS, "ONE Championship is out of the game")
 	_expect(CareerCalendar.art_path(open).ends_with("ibjjf_open.png") and CareerCalendar.art_path(euros).ends_with("ibjjf_euros.png"), "IBJJF events carry the operator's banners")
-	_expect(ResourceLoader.exists(CareerCalendar.art_path(CareerCalendar.event_by_id("ibjjfgp_2026_2"))), "the Grand Prix has its own banner")
+	_expect(ResourceLoader.exists(CareerCalendar.art_path(CareerCalendar.event_by_id("ibjjfgp_2026_12"))), "the Grand Prix has its own banner")
 	_expect(CareerCalendar.art_path(worlds).ends_with("ibjjf_worlds.png") and CareerCalendar.art_path(CareerCalendar._card(2026, 4)).is_empty(), "Worlds banner; none for UFC BJJ")
 	for month: int in CareerCalendar.GRAND_SLAM_ART:
 		_expect(ResourceLoader.exists(CareerCalendar.EVENT_ART_DIR + str(CareerCalendar.GRAND_SLAM_ART[month]) + ".png"), "banner imported for month %d" % month)
@@ -205,7 +205,7 @@ func _test_registration() -> void:
 	_expect(session.register_block_reason(rio).is_empty() and CareerWeek.planned_energy(session.state) == 0, "no energy lock on an event (operator 17/12/2026)")
 	session.state.weekly_energy = CareerState.FULL_ENERGY
 	_expect(session.register(rio) and session.state.cash == 0, "zero balance is enough")
-	var ahead: CareerCalendar.CareerEvent = CareerCalendar._grand_slam(2026, 12)
+	var ahead: CareerCalendar.CareerEvent = CareerCalendar._grand_slam(2026, CareerCalendar.WORLDS_MONTH)
 	session.state.cash = session.entry_cost(ahead)
 	var ahead_cost: int = session.state.cash
 	_expect(session.register(ahead) and session.state.cash == 0 and session.unregister(ahead) and session.state.cash == ahead_cost, "and what was paid comes back while the event is ahead")
@@ -391,20 +391,28 @@ func _test_performance_meter() -> void:
 func _test_grand_prix() -> void:
 	## Operator 25/12/2026: "o grand prix absolute, chave de 8, somente por convite, quartas,
 	## semis e finais, com superlutas".
-	var prix: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgp_2027_2")
-	var bout: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgpsf_2027_2")
+	var prix: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgp_2027_12")
+	var bout: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgpsf_2027_12")
 	_expect(prix != null and prix.absolute and prix.by_invitation and not prix.variable_field and CareerTournament.field_size(prix) == 8, "the Grand Prix is an open-weight bracket of eight, by invitation")
 	_expect(bout != null and bout.superfight and bout.by_invitation and CareerTournament.field_size(bout) == 2 and bout.week == prix.week, "the superfight is one bout the same day")
-	_expect(CareerCalendar.events_in(2027, 3).all(func(event: CareerCalendar.CareerEvent) -> bool: return not event.by_invitation), "only February has it")
+	_expect(CareerCalendar.events_in(2027, 3).all(func(event: CareerCalendar.CareerEvent) -> bool: return not event.by_invitation), "only December has it")
+	var worlds: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2027_11")
+	_expect(worlds != null and worlds.stars == 7 and (worlds.month * 4 + worlds.week) < (prix.month * 4 + prix.week), "it closes the season, after the Worlds")
+	var dates: Array = []
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2027, month):
+			if event.org == "IBJJF" and not event.superfight:
+				dates.append(month * 4 + event.week)
+	_expect(range(1, dates.size()).all(func(index: int) -> bool: return dates[index] - dates[index - 1] >= 2), "IBJJF dates never fall on the same week or on back-to-back weeks")
 	var state: CareerState = CareerState.new()
 	state.year = 2027
 	_expect(not CareerGrandPrix.invited(state, prix) and not CareerGrandPrix.invited(state, bout), "nobody is invited without a name")
 	state.followers = CareerGrandPrix.SUPERFIGHT_FOLLOWERS
 	_expect(CareerGrandPrix.invited(state, bout) and not CareerGrandPrix.invited(state, prix), "a following earns a superfight, not the bracket")
-	state.ibjjf_results.append({"season": 2025, "placement": 1, "stars": 7, "event": "IBJJF WORLD NO-GI"})
-	_expect(not CareerGrandPrix.invited(state, prix), "a gold of two seasons ago no longer counts")
-	state.ibjjf_results.append({"season": 2026, "placement": 1, "stars": 4, "event": "IBJJF PAN NO-GI"})
-	_expect(CareerGrandPrix.invited(state, prix) and not CareerGrandPrix.invited(state, bout), "last season's Grand Slam gold is in the eight, and so off the superfights")
+	state.ibjjf_results.append({"season": 2026, "placement": 1, "stars": 7, "event": "IBJJF WORLD NO-GI"})
+	_expect(not CareerGrandPrix.invited(state, prix), "a gold of another season no longer counts")
+	state.ibjjf_results.append({"season": 2027, "placement": 1, "stars": 4, "event": "IBJJF PAN NO-GI"})
+	_expect(CareerGrandPrix.invited(state, prix) and not CareerGrandPrix.invited(state, bout), "the season's Grand Slam gold is in the eight, and so off the superfights")
 	var cup: CareerTournament = CareerTournament.create(prix, 80, "Gym", "YOU", 82.0, -1, state)
 	var rivals: Array = cup.entrants.slice(1)
 	var best: Array[Dictionary] = CareerRoster.circuit(state)
@@ -1267,7 +1275,7 @@ func _test_hub_screens() -> void:
 	calendar.month_step(1)
 	var away: CareerCalendar.CareerEvent = null
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 2):
-		if not event.invite_only and session.register_block_reason(event).is_empty():
+		if event.org == "IBJJF" and session.register_block_reason(event).is_empty():
 			away = event
 	calendar.show_day(CareerCalendarTab.day_of(away))
 	_expect(calendar.focused_event != null and calendar.focused_event.id == away.id, "the cursor on an event fills the inspector")
@@ -1538,10 +1546,11 @@ func _leave_fight_flow() -> void:
 	session.begin_fight_day()
 	var arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate()
 	session.setup_arena(arena)
+	CareerBoutExit.install(arena, session)  # as CareerHub.launch_bout does, before the tree
 	root.add_child(arena)
 	current_scene = arena
 	arena.set_physics_process(false)
-	CareerBoutExit.install(arena, session)
+	await process_frame
 	var menu: PauseMenu = arena.get_node("PauseMenu") as PauseMenu
 	var losses: int = session.profile.losses
 	menu.open()
@@ -1901,7 +1910,7 @@ func _fight_day_flow() -> void:
 	_expect(session.state.week == 2 and CareerWeek.assign(session.state, 2, "drill"), "final summary opens the following week with a usable camp")
 	session.state.week = 4
 	session.state.cash = 5000
-	var january_open: CareerCalendar.CareerEvent = CareerCalendar._second_open(session.state.year, 1)
+	var january_open: CareerCalendar.CareerEvent = CareerCalendar._ufc_open(session.state.year, 1)  # the month's last week
 	_expect(session.register(january_open), "register for the last weekend of the month")
 	session.run_camp()
 	session.begin_fight_day()

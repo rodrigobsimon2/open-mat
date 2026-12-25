@@ -33,6 +33,9 @@ var stage: Stage = Stage.SUBMISSION_ONLY
 var pending_move: AdccScoring.Move = AdccScoring.Move.NONE
 var pending_fighter: int = -1
 var pending_seconds: float = 0.0
+## Points of the moves that led to the pending one and were not confirmed yet (a pass he
+## turned into a mount before the three seconds): paid with it, lost with it.
+var pending_banked: int = 0
 var disqualified: int = -1
 ## Referee call for the broadcast strip; the HUD puts the fighter's name in
 ## front of it (last_call_fighter: 0 blue, 1 red, -1 nobody).
@@ -157,12 +160,24 @@ func _position_change(sample: IbjjfMatch.Sample, guard_pull: bool, after_attack:
 	var move: AdccScoring.Move = AdccScoring.classify(
 		previous, _state, old_top != _top, sample.initiator == _top
 	)
-	if pending_move in [AdccScoring.Move.TAKEDOWN, AdccScoring.Move.REVERSAL] and _top == pending_fighter:
-		pending_seconds = 0.0  # the landing that is actually held sets 2 or 4
+	if pending_fighter == _top and AdccScoring.holds(pending_move, _state):
+		# Operator 25/12/2026: "os pontos no adcc não estão sendo contabilizados". What he
+		# earned is still his in the new position. His own next move restarts the count
+		# (the landing that is actually held sets 2 or 4); the other one changing guard
+		# underneath does not, or a restless guard never let three seconds pass.
+		if sample.initiator == _top:
+			pending_seconds = 0.0
+		var chained: bool = pending_move not in [AdccScoring.Move.TAKEDOWN, AdccScoring.Move.REVERSAL]
+		if chained and move not in [AdccScoring.Move.NONE, pending_move] and _eligible(move):
+			# "eu passei a guarda e depois montei, não recebi os pontos": the pass is banked
+			# and the mount becomes what he has to hold.
+			pending_banked += AdccScoring.points(pending_move, previous)
+			pending_move = move
 	elif move != AdccScoring.Move.NONE and _eligible(move):
 		pending_move = move
 		pending_fighter = _top
 		pending_seconds = 0.0
+		pending_banked = 0
 	elif previous != _state:
 		_clear_pending()
 
@@ -199,7 +214,9 @@ func _advance_control(sample: IbjjfMatch.Sample, seconds: float) -> void:
 			_back_scored[who] = 0
 		if _knee_off[who] >= AdccScoring.HOLD_SECONDS:
 			_knee_scored[who] = 0
-	if pending_fighter < 0 or sample.transitioning:
+	# His own move pauses the count; the other one bucking underneath does not (with a
+	# restless CPU the three seconds never ran: "nem abriu contagem").
+	if pending_fighter < 0 or (sample.transitioning and sample.initiator == pending_fighter):
 		return
 	pending_seconds += seconds
 	if pending_seconds >= AdccScoring.HOLD_SECONDS:
@@ -208,6 +225,8 @@ func _advance_control(sample: IbjjfMatch.Sample, seconds: float) -> void:
 
 func _confirm_score() -> void:
 	var value: int = AdccScoring.points(pending_move, _state)
+	if value > 0:
+		value += pending_banked
 	if value == 0:
 		_clear_pending()
 		return
@@ -297,6 +316,7 @@ func _clear_pending() -> void:
 	pending_move = AdccScoring.Move.NONE
 	pending_seconds = 0.0
 	pending_fighter = -1
+	pending_banked = 0
 
 
 func _minus(who: int, reason: String) -> void:

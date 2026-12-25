@@ -58,6 +58,23 @@ static func points(move: Move, state: String) -> int:
 	return 0
 
 
+static func holds(move: Move, state: String) -> bool:
+	## Whether the fighter on top still has what `move` earned him, now in `state`.
+	## Example: AdccScoring.holds(AdccScoring.Move.PASS, "GROUND_NORTHSOUTHNORMAL") -> true
+	match move:
+		Move.TAKEDOWN, Move.REVERSAL:
+			return points(move, state) > 0
+		Move.PASS:
+			return state in PASS_STATES or IbjjfScoring.is_mount(state)
+		Move.BACK:
+			return is_back(state)
+		Move.MOUNT:
+			return IbjjfScoring.is_mount(state)
+		Move.KNEE:
+			return is_knee(state)
+	return false
+
+
 static func caption(move: Move) -> String:
 	return ["", "TAKEDOWN", "SWEEP / REVERSAL", "GUARD PASS", "BACK CONTROL", "MOUNT", "KNEE ON BELLY"][move]
 

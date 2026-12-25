@@ -24,15 +24,18 @@ const GRAND_SLAMS: Dictionary = {
 	2: ["IBJJF EUROPEAN NO-GI", "Lisbon"],
 	5: ["IBJJF BRASILEIRO NO-GI", "Barueri"],
 	9: ["IBJJF PAN NO-GI", "Kissimmee"],
-	12: ["IBJJF WORLD NO-GI", "Anaheim"],
+	11: ["IBJJF WORLD NO-GI", "Anaheim"],
 }
+## Operator 25/12/2026: "o grand prix pode ficar após o mundial, não deixe o mundial em
+## dezembro". The Worlds was in month 12; the Grand Prix now closes the season there.
+const WORLDS_MONTH: int = 11
 const ADCC_TRIAL_MONTHS: PackedInt32Array = [3, 6, 9, 11]
 const ADCC_WORLDS_MONTH: int = 8
 const PLAYABLE_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ", "ADCC"]
 const ENABLED_ORGS: PackedStringArray = ["IBJJF", "UFC BJJ", "ADCC"]
 ## Artwork of the IBJJF events (operator's banners, assets/career/events).
 const EVENT_ART_DIR: String = "res://assets/career/events/"
-const GRAND_SLAM_ART: Dictionary = {2: "ibjjf_euros", 5: "ibjjf_brasileiros", 9: "ibjjf_pans", 12: "ibjjf_worlds"}
+const GRAND_SLAM_ART: Dictionary = {2: "ibjjf_euros", 5: "ibjjf_brasileiros", 9: "ibjjf_pans", 11: "ibjjf_worlds"}
 
 
 static func entry_fee(_event: CareerEvent, _weeks_ahead: int) -> int:
@@ -97,15 +100,20 @@ class CareerEvent:
 
 static func events_in(year: int, month: int) -> Array[CareerEvent]:
 	var events: Array[CareerEvent] = []
+	# Operator 25/12/2026: "para os eventos da IBJJF não se baterem", "o grand prix pode
+	# ficar após o mundial". IBJJF dates always have a free week between them: a Grand
+	# Slam is alone in its month (week 2), the other months have Opens in weeks 1 and 3,
+	# and in December the Grand Prix takes the place of the second one.
 	if GRAND_SLAMS.has(month):
 		events.append(_grand_slam(year, month))
-	else:
-		events.append(_ibjjf_open(year, month))
-	events.append(_second_open(year, month))
-	events.append(_adcc_open(year, month))
-	if month == CareerGrandPrix.MONTH:
+	elif month == CareerGrandPrix.MONTH:
+		events.append(_second_open(year, month))
 		events.append(_grand_prix(year, month))
 		events.append(_superfight(year, month))
+	else:
+		events.append(_ibjjf_open(year, month))
+		events.append(_second_open(year, month))
+	events.append(_adcc_open(year, month))
 	var adcc: CareerEvent = _adcc(year, month)
 	if adcc != null and adcc.playable():
 		events.append(adcc)
@@ -193,13 +201,13 @@ static func _ibjjf_open(year: int, month: int) -> CareerEvent:
 
 
 static func _second_open(year: int, month: int) -> CareerEvent:
-	## Another regional Open the same month, half a year round the city list:
-	## week 4 in odd and Grand Slam months, week 1 in the others.
+	## Another regional Open the same month, half a year round the city list: week 3 in
+	## odd months, week 1 in the others. A Grand Slam month has none.
 	var event: CareerEvent = _ibjjf_open(year, month)
 	event.id = "ibjjfopen2_%d_%d" % [year, month]
 	event.city = OPEN_CITIES[(month + 5) % OPEN_CITIES.size()]
 	event.name = "IBJJF %s NO-GI OPEN" % event.city.to_upper()
-	event.week = 4 if month % 2 == 1 or GRAND_SLAMS.has(month) else 1
+	event.week = 3 if month % 2 == 1 else 1
 	return event
 
 
@@ -210,9 +218,9 @@ static func _grand_slam(year: int, month: int) -> CareerEvent:
 	event.week = 2
 	event.ruleset = "ibjjf_grand_slam"
 	event.stream = "flograppling"
-	event.stars = 7 if month == 12 else 4
-	event.fee = 200 if month == 12 else 180
-	event.bracket_size = 16 if month == 12 else 8
+	event.stars = 7 if month == WORLDS_MONTH else 4
+	event.fee = 200 if month == WORLDS_MONTH else 180
+	event.bracket_size = 16 if month == WORLDS_MONTH else 8
 	event.variable_field = true
 	event.rules_text = "10:00 · OPEN SCORING · HEEL HOOKS LEGAL"
 	return event
@@ -252,7 +260,7 @@ static func _ufc_open(year: int, month: int) -> CareerEvent:
 	var event: CareerEvent = _base("ufcopen", "UFC BJJ", year, month)
 	event.city = UFC_OPEN_CITIES[(month - 1) % UFC_OPEN_CITIES.size()]
 	event.name = "UFC BJJ OPENS %s" % event.city.to_upper()
-	event.week = 3
+	event.week = 4  # week 3 is the IBJJF's in odd months
 	event.ruleset = BoutRules.UFC_OPENS
 	event.stream = "ufc_fight_pass"
 	event.fee = 120

@@ -4,14 +4,15 @@ extends RefCounted
 ## o grand prix absolute, chave de 8, somente por convite, quartas, semis e finais, com
 ## superlutas"). The real one (ibjjf.com, 26/02/2026, Costa Mesa): eight invited men in an
 ## open-weight bracket, the winner takes the title and US$ 50,000, with a card of
-## superfights around it. Here it is February's first week, with the seven best of the
+## superfights around it. Here it closes the season, in December's third week, after the
+## Worlds (operator, same day: "o grand prix pode ficar após o mundial"), with the seven best of the
 ## circuit; whoever is not in the eight may be called to a superfight, one bout against a
 ## roster athlete of his division. Who is invited and what it pays are Open Mat's own
 ## calibration; the bout time was not read and stays the Grand Slam's.
-## Example: CareerGrandPrix.invited(state, CareerCalendar.event_by_id("ibjjfgp_2027_2"))
+## Example: CareerGrandPrix.invited(state, CareerCalendar.event_by_id("ibjjfgp_2027_12"))
 
-const MONTH: int = 2
-const WEEK: int = 1
+const MONTH: int = 12
+const WEEK: int = 3
 ## Mat Coins of the champion (winner takes all), and of a superfight.
 const PRIZE: int = 20000
 const SUPERFIGHT_SHOW: int = 1500
@@ -20,19 +21,19 @@ const SUPERFIGHT_FOLLOWERS: int = 3000
 
 
 static func in_the_eight(state: CareerState, year: int) -> bool:
-	## A gold of last season at a Grand Slam or the Worlds, in the division or the Absolute.
+	## A gold of the season at a Grand Slam or the Worlds, in the division or the Absolute.
 	return state.ibjjf_results.any(func(podium: Dictionary) -> bool:
 		var stars: int = int(podium.get("stars", 0))
 		var big: bool = stars >= 4 or (stars >= 2 and bool(podium.get("absolute", false)))
-		return int(podium.get("season", 0)) == year - 1 and int(podium.get("placement", 0)) == 1 and big)
+		return int(podium.get("season", 0)) == year and int(podium.get("placement", 0)) == 1 and big)
 
 
 static func on_the_card(state: CareerState, year: int) -> bool:
-	## A superfight: a Grand Slam podium of last season, or a following worth the card.
+	## A superfight: a Grand Slam podium of the season, or a following worth the card.
 	if in_the_eight(state, year):
 		return false
 	return state.followers >= SUPERFIGHT_FOLLOWERS or state.ibjjf_results.any(func(podium: Dictionary) -> bool:
-		return int(podium.get("season", 0)) == year - 1 and int(podium.get("stars", 0)) >= 4)
+		return int(podium.get("season", 0)) == year and int(podium.get("stars", 0)) >= 4)
 
 
 static func invited(state: CareerState, event: CareerCalendar.CareerEvent) -> bool:
@@ -41,13 +42,14 @@ static func invited(state: CareerState, event: CareerCalendar.CareerEvent) -> bo
 
 static func asks(event: CareerCalendar.CareerEvent) -> String:
 	if event.superfight:
-		return LocalText.message("INVITE ONLY · GRAND SLAM PODIUM LAST SEASON OR %d FOLLOWERS") % SUPERFIGHT_FOLLOWERS
-	return LocalText.message("INVITE ONLY · GRAND SLAM OR WORLDS GOLD LAST SEASON")
+		return LocalText.message("INVITE ONLY · GRAND SLAM PODIUM THIS SEASON OR %d FOLLOWERS") % SUPERFIGHT_FOLLOWERS
+	return LocalText.message("INVITE ONLY · GRAND SLAM OR WORLDS GOLD THIS SEASON")
 
 
 static func weekly_check(state: CareerState) -> void:
-	## The invitation is news in January's first week: the calendar opens the entry.
-	if state.month != 1 or state.week != 1:
+	## The invitation is news in December's first week, with the Worlds behind: the
+	## calendar opens the entry.
+	if state.month != MONTH or state.week != 1:
 		return
 	var text: String = ""
 	if in_the_eight(state, state.year):

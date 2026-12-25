@@ -2209,6 +2209,41 @@ POST-FIGHT → HUB`.
   superlutas dos outros atletas e o resultado do evento quando o jogador não vai.
   Regressão em `run_career_tests.gd` (`_test_grand_prix`). Conferido só por teste; o
   calendário, a chave e a luta não foram vistos nem jogados.
+- **Calendário sem choque na IBJJF, pause e pontos do ADCC** (operador, 25/12/2026:
+  "ajuste o calendário, para os eventos da IBJJF não se baterem, o GP da ibjjf tá caindo
+  uma semana antes do europeu", "o grand prix pode ficar após o mundial, não deixe o
+  mundial em dezembro"). Onde este item contradiz os anteriores (Grand Prix em fevereiro,
+  convite pela temporada anterior, aviso em janeiro, Mundial no mês 12), vale este.
+  **Semanas** (`CareerCalendar.events_in`): toda data da IBJJF tem uma semana livre
+  antes da seguinte. Mês de Grand Slam (2, 5, 9 e 11) só tem o Grand Slam, na semana 2,
+  sem Open; os outros meses têm Opens nas semanas 1 e 3. O ADCC Open fica na semana 2
+  (3 em mês de Grand Slam) e os UFC BJJ Opens foram para a semana 4. O Mundial é em
+  novembro (`WORLDS_MONTH`). O Grand Prix e a superluta fecham a temporada em dezembro,
+  semana 3, no lugar do segundo Open: entra nos oito quem ganhou ouro em Grand Slam ou no
+  Mundial na própria temporada, e a FloGrappling News avisa na primeira semana de
+  dezembro. São 4 eventos da IBJJF a menos por ano. Um save com inscrição num evento
+  que mudou de semana ou de mês não foi testado.
+  **Pause numa luta da carreira** ("a opção é leave this event ou forfeit fight, aí dá a
+  vitoria pro oponente, o que tá acontecendo agora é que estamos indo direto pro main
+  menu"). O `CareerBoutExit` pedia o LEAVE FIGHT antes de a arena criar o menu de
+  pausa, e ficava QUIT TO MAIN MENU; o teste instalava depois e não via. Agora ele pede
+  de novo depois do `_ready` da arena, e o menu, sem dono, numa luta da carreira,
+  desiste em vez de ir ao menu principal.
+  **Pontos do ADCC** ("os pontos no adcc não estão sendo contabilizados"). Numa arena de
+  verdade em headless a queda pontuou na segunda metade; o que ele viu não foi
+  reproduzido. Causa achada lendo: a contagem de 3 s recomeçava a cada troca de guarda de
+  quem está por baixo, e uma passagem levada a outra posição por cima era apagada. Agora
+  o que foi ganho continua pendente enquanto a posição ainda o sustenta
+  (`AdccScoring.holds`), e só o próximo movimento de quem pontua recomeça a contagem. A
+  primeira metade segue sem pontos, pela regra. Depois ele disse onde foi ("foi na segunda
+  metade, eu passei a guarda e depois montei, não recebi os pontos, nem abriu contagem").
+  Contra a CPU, em headless, a contagem abria na passagem, mas a montada tomava o lugar
+  da passagem (só 2 pontos) e a contagem parava sempre que a CPU tentava sair por baixo.
+  Agora a passagem fica guardada (`pending_banked`) e é paga junto com a montada, 3 + 2,
+  ao segurar a montada 3 s, e só o movimento de quem pontua pausa a contagem. Que era
+  isso o "nem abriu contagem" é inferência. Regressão em `run_career_tests.gd`
+  (`_test_grand_prix`, `_leave_fight_flow`) e `run_adcc_tests.gd`
+  (`_test_points_survive_a_change`). Conferido só por teste; nada foi jogado.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos

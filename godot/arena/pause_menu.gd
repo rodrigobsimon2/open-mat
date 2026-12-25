@@ -266,7 +266,14 @@ func leave() -> void:
 		buttons[LEAVE].text = LocalText.label(leave_confirm)
 		return
 	if not leave_action.is_valid():
-		quit_to_main_menu()
+		# Whoever set the way out is gone (a warm-up that gave way to the bout): a career
+		# bout is still left by forfeit, never to the main menu.
+		var career: Node = arena.get_node_or_null("CareerBoutExit") if arena != null else null
+		if career != null:
+			close()
+			career.call("forfeit")
+		else:
+			quit_to_main_menu()
 		return
 	close()
 	leave_action.call()

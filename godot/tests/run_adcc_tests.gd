@@ -14,6 +14,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_scoring()
 	_test_stabilization()
+	_test_points_survive_a_change()
 	_test_back_recovery()
 	_test_penalties()
 	_test_guard_pull_exemption()
@@ -96,6 +97,53 @@ func _test_stabilization() -> void:
 	_expect(
 		bout.cards[1].points == 4 and bout.points_winner() == 1, "clean red reversal takes the lead"
 	)
+
+
+func _test_points_survive_a_change() -> void:
+	## Operator 25/12/2026: "os pontos no adcc não estão sendo contabilizados".
+	var bout: AdccMatch = AdccMatch.new()
+	bout.set_stage(AdccMatch.Stage.POINTS)
+	bout.observe(_sample("GROUND_OPENGUARD"), 2.0)
+	var regrip: IbjjfMatch.Sample = _sample("GROUND_OPENGUARDCLINCH")
+	regrip.initiator = 1
+	regrip.serial = 7
+	bout.observe(regrip, 1.5)
+	_expect(bout.cards[0].points == 2, "the guard changing underneath does not restart the takedown's count (%d)" % bout.cards[0].points)
+	var side: IbjjfMatch.Sample = _sample("GROUND_SIDECTRL")
+	side.serial = 8
+	bout.observe(side, 2.0)
+	var north: IbjjfMatch.Sample = _sample("GROUND_NORTHSOUTHNORMAL")
+	north.serial = 9
+	bout.observe(north, 2.0)
+	_expect(bout.cards[0].points == 2, "his own next move restarts the three seconds")
+	bout.observe(north, 1.5)
+	_expect(bout.cards[0].points == 5, "a pass carried to north-south is still a pass (%d)" % bout.cards[0].points)
+	var guard: IbjjfMatch.Sample = _sample("GROUND_OPENGUARD")
+	guard.serial = 10
+	bout.observe(side, 0.1)
+	bout.observe(guard, 5.0)
+	_expect(bout.cards[0].points == 5, "nothing is owed for a position he no longer has")
+	# "eu passei a guarda e depois montei, não recebi os pontos, nem abriu contagem"
+	var chain: AdccMatch = AdccMatch.new()
+	chain.observe(_sample("GROUND_OPENGUARD"), 1.0)
+	chain.set_stage(AdccMatch.Stage.POINTS)
+	side.serial = 1
+	chain.observe(side, 1.0)
+	var mount: IbjjfMatch.Sample = _sample("GROUND_MOUNT")
+	mount.serial = 2
+	chain.observe(mount, 1.0)
+	var bucking: IbjjfMatch.Sample = _sample("GROUND_MOUNT", 0, 1)
+	bucking.serial = 3
+	bucking.transitioning = true
+	chain.observe(bucking, 2.5)
+	_expect(chain.cards[0].points == 5, "a pass turned into a mount pays both once the mount is held, the other bucking or not (%d)" % chain.cards[0].points)
+	var lost: AdccMatch = AdccMatch.new()
+	lost.observe(_sample("GROUND_OPENGUARD"), 1.0)
+	lost.set_stage(AdccMatch.Stage.POINTS)
+	lost.observe(side, 1.0)
+	lost.observe(mount, 1.0)
+	lost.observe(_sample("GROUND_HALFGUARD", 0, 1), 4.0)
+	_expect(lost.cards[0].points == 0, "and neither if he is put back in guard first (%d)" % lost.cards[0].points)
 
 
 func _test_back_recovery() -> void:

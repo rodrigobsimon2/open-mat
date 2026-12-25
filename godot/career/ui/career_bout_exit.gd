@@ -49,6 +49,15 @@ func _ready() -> void:
 	rally_caption = _command("○  RALLY THE CROWD")
 	prompt.visible = false
 	add_child(prompt)
+	# The game installs this before the arena is in the tree, and the arena only makes its
+	# pause menu in its own _ready, after this one: asked here alone, the menu was not
+	# there yet and kept QUIT TO MAIN MENU (operator 25/12/2026: "a opção é leave this event
+	# ou forfeit fight [...] estamos indo direto pro main menu").
+	_claim_pause()
+	_claim_pause.call_deferred()
+
+
+func _claim_pause() -> void:
 	var menu: PauseMenu = arena.get_node_or_null("PauseMenu") as PauseMenu
 	if menu != null:
 		menu.set_leave("LEAVE FIGHT", forfeit, "FORFEIT? CONFIRM")
