@@ -62,7 +62,7 @@ func show_thread(thread: Dictionary, state: CareerState, animate: bool) -> void:
 	if sender.is_empty():
 		_empty()
 		return
-	_header()
+	_header(state)
 	_build_list()
 	var fresh: bool = animate and not UiTokens.reduce_motion()
 	for post: Dictionary in thread["messages"]:
@@ -89,10 +89,10 @@ func _empty() -> void:
 	CareerFifa.place(self, CareerFifa.wrap(text, UiTokens.BODY, UiTokens.INK_2, size.x - PAD * 2.0), Vector2(PAD, PAD))
 
 
-func _header() -> void:
+func _header(state: CareerState) -> void:
 	var who: Dictionary = CareerCatalog.sender(sender)
 	var mark: Vector2 = Vector2(112.0, HEADER_HEIGHT - 32.0)
-	CareerFifa.place(self, CareerStyle.sender_mark(sender, mark), Vector2(PAD, 16.0), mark)
+	CareerFifa.place(self, CareerStyle.sender_mark(sender, mark, state), Vector2(PAD, 16.0), mark)
 	# The logo says the brand; beside it, who writes and what they do there (operator
 	# 18/12/2026: the brand's name again after its logo was "redundante").
 	var has_person: bool = who.has("person")

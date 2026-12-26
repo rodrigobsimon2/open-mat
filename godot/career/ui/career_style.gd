@@ -190,12 +190,17 @@ static func sponsor_mark(sponsor_id: String, size: Vector2) -> Control:
 	return CareerBadge.crest("sponsor_" + sponsor_id, str(entry.get("abbr", "?")), entry.get("color", BLUE), side)
 
 
-static func sender_mark(sender_id: String, size: Vector2) -> Control:
-	## Who writes a message (CareerCatalog.sender): its logo, or the initials of a
-	## person on a crest. Example: sender_mark("kingz", Vector2(64, 64))
+static func sender_mark(sender_id: String, size: Vector2, state: CareerState = null) -> Control:
+	## Who writes a message (CareerCatalog.sender): its logo, the face of a roster
+	## athlete, or the initials of any other person on a crest.
+	## Example: sender_mark("kingz", Vector2(64, 64))
 	var who: Dictionary = CareerCatalog.sender(sender_id)
 	if not str(who["logo"]).is_empty():
 		return logo(str(who["logo"]), size)
+	var athlete: Dictionary = AthleteFace.athlete_named(str(who["name"]), state)
+	if not athlete.is_empty():
+		var side: float = minf(size.x, size.y)
+		return AthleteFace.create(athlete, Vector2(side, side))
 	var words: PackedStringArray = str(who["name"]).split(" ", false)
 	var initials: String = (words[0].left(1) + words[-1].left(1)).to_upper() if not words.is_empty() else "?"
 	return CareerBadge.crest("sender_" + sender_id, initials, DIM, minf(size.x, size.y))

@@ -52,8 +52,10 @@ func _test_scoring() -> void:
 	_expect(scoring.points(moves.TAKEDOWN, "GROUND_HALFGUARD") == 2, "takedown into half guard")
 	_expect(scoring.points(moves.TAKEDOWN, "GROUND_SIDECTRL") == 4, "clean takedown")
 	_expect(
-		scoring.classify("GROUND_MOUNT", "GROUND_SIDECTRL", true, true) == moves.REVERSAL,
-		"reversal from beneath mount"
+		scoring.classify("GROUND_MOUNT", "GROUND_OPENGUARD", true, true) == moves.NONE
+		and scoring.classify("GROUND_SIDECTRL", "GROUND_SIDECTRL", true, true) == moves.NONE
+		and scoring.classify("GROUND_HALFGUARD", "GROUND_SIDECTRL", true, true) == moves.REVERSAL,
+		"only a turn from inside the guard is a sweep, not one from beneath the mount or the side"
 	)
 	_expect(scoring.points(moves.REVERSAL, "GROUND_SIDECTRL") == 4, "clean reversal")
 	_expect(
@@ -93,6 +95,9 @@ func _test_stabilization() -> void:
 	bout.observe(mount, 3.0)
 	_expect(bout.cards[0].points == 3, "pass to mount only scores three after stable")
 	_expect(bout.cards[1].attempts == 1, "near finish feeds the decision, not the scoreboard")
+	bout.observe(_sample("GROUND_OPENGUARD", 1, 1), 3.0)
+	_expect(bout.cards[1].points == 0, "turning the mount over into the guard is no sweep")
+	bout.observe(_sample("GROUND_HALFGUARD", 0, 1), 1.0)
 	bout.observe(_sample("GROUND_SIDECTRL", 1, 1), 3.0)
 	_expect(
 		bout.cards[1].points == 4 and bout.points_winner() == 1, "clean red reversal takes the lead"

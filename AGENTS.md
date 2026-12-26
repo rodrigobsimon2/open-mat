@@ -2244,6 +2244,33 @@ POST-FIGHT → HUB`.
   isso o "nem abriu contagem" é inferência. Regressão em `run_career_tests.gd`
   (`_test_grand_prix`, `_leave_fight_flow`) e `run_adcc_tests.gd`
   (`_test_points_survive_a_change`). Conferido só por teste; nada foi jogado.
+- **Raspagem no ADCC só de dentro da guarda** (operador, 26/12/2026: "reversões não são
+  raspagens! Raspagens são quando você inverte o nível de dentro da guarda", depois de
+  levar 2 pontos ao ser revertido da montada para a guarda). `AdccScoring.classify` só
+  dá a raspagem quando quem inverte estava com guarda ou meia; virar a montada, o cem
+  quilos ou as costas é fuga e não pontua, como a IBJJF do jogo já fazia
+  (`IbjjfMatch._is_sweep`). O aviso do placar diz SWEEP. Regressão em
+  `run_adcc_tests.gd`. Conferido só por teste.
+  No mesmo dia ("não só ADCC é uma regra universal do BJJ"): `RouteTags` etiquetava como
+  raspagem toda inversão de baixo para cima; agora só a que sai da guarda, e as outras são
+  fuga (estatísticas, histórico, traits e a nota usada). `run_traits_tests` e
+  `run_build_tests` passam; a matriz de builds (`sim_matchups.gd`) não foi medida de novo. Ele também
+  disse que a contagem não abriu numa raspagem no ADCC Open: em headless, sem CPU, toda
+  raspagem das guardas abriu a contagem e pontuou, menos as que caem por cima da tartaruga
+  (não pontuam, como a queda). Não reproduzido.
+- **Rosto de quem escreve** (operador, 26/12/2026: "para mensagens, ao invés das iniciais
+  coloque uma miniatura do rosto do atleta que está falando com a gente"). Na lista de
+  conversas e no cabeçalho, mensagem de atleta do roster mostra o rosto dele
+  (`AthleteFace`): o corpo da luta (`RivalBody`) num `CafPreview.still` de 192 px,
+  fotografado uma vez e guardado por ID. Donos de seminário e outras pessoas inventadas
+  seguem com iniciais. A pose é a base de luta, de cabeça baixa. Regressão em
+  `run_career_messages_tests.gd`. Conferido por teste e por captura offscreen de cinco
+  rostos em OpenGL, não na tela de mensagens.
+- **Roster novo em carreira salva**: `CareerCircuit.active` lê o `roster.json` a cada
+  vez e aplica por cima o que o save guarda por ID (overall, aposentados, estreantes).
+  Então nomes, rostos e atletas novos valem também para uma carreira em andamento; só os
+  nove recém-chegados da primeira temporada são de carreira nova. Não testado com um save
+  de verdade.
 - Sem ONE Championship (removido 03/12/2026).
 
 ### Create A Fighter e modelos genéricos

@@ -19,7 +19,10 @@ static func classify(before: String, after: String, changed_top: bool, actor_on_
 	if not before.begins_with("GROUND_"):
 		return Move.NONE if is_turtle(after) else Move.TAKEDOWN
 	if changed_top:
-		return Move.NONE if is_turtle(after) else Move.REVERSAL
+		# Operator 26/12/2026: "reversões não são raspagens! Raspagens são quando você
+		# inverte o nível de dentro da guarda". Turning the mount, the side or the back
+		# over is an escape and scores nothing, as IbjjfMatch._is_sweep already had it.
+		return Move.REVERSAL if IbjjfScoring.is_guard(before) and not is_turtle(after) else Move.NONE
 	if is_back(after) and not is_back(before):
 		return Move.BACK
 	if IbjjfScoring.is_guard(before) and (after in PASS_STATES or IbjjfScoring.is_mount(after)):
@@ -76,7 +79,7 @@ static func holds(move: Move, state: String) -> bool:
 
 
 static func caption(move: Move) -> String:
-	return ["", "TAKEDOWN", "SWEEP / REVERSAL", "GUARD PASS", "BACK CONTROL", "MOUNT", "KNEE ON BELLY"][move]
+	return ["", "TAKEDOWN", "SWEEP", "GUARD PASS", "BACK CONTROL", "MOUNT", "KNEE ON BELLY"][move]
 
 
 static func legal(foul: String, escaping_submission: bool) -> bool:

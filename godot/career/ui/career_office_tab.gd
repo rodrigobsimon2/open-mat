@@ -120,7 +120,7 @@ func _row(list: VBoxContainer, thread: Dictionary, width: float) -> Button:
 		bar.color = UiTokens.INK  # unread; cream is the focus colour only
 		CareerFifa.place(button, bar, Vector2.ZERO, Vector2(8.0, ROW_HEIGHT - 1.0))
 	var mark: Vector2 = Vector2(72.0, ROW_HEIGHT - 24.0)
-	CareerFifa.place(button, CareerStyle.sender_mark(sender, mark), Vector2(20.0, 12.0), mark)
+	CareerFifa.place(button, CareerStyle.sender_mark(sender, mark, hub.session.state), Vector2(20.0, 12.0), mark)
 	var inset: float = 20.0 + mark.x + 16.0
 	var waits: bool = not (thread["invite"] as Dictionary).is_empty()
 	var name_width: float = width - inset - (132.0 if waits else 16.0)

@@ -17,6 +17,7 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_categories()
+	_test_athlete_faces()
 	_test_quests()
 	_test_exclusivity()
 	_test_side_jobs()
@@ -51,6 +52,17 @@ func _event(year: int, month: int, org: String) -> CareerCalendar.CareerEvent:
 		if event.org == org and not event.invite_only:
 			return event
 	return null
+
+
+func _test_athlete_faces() -> void:
+	## Operator 26/12/2026: "ao invés das iniciais coloque uma miniatura do rosto do atleta".
+	var athlete: Dictionary = CareerRoster.all()[0]
+	var face: Control = CareerStyle.sender_mark(str(athlete["name"]), Vector2(72.0, 96.0))
+	_expect(face is AthleteFace and face.size == Vector2(72.0, 72.0), "a roster athlete's messages show his face")
+	var host: Control = CareerStyle.sender_mark("Nobody Onthe Roster", Vector2(72.0, 96.0))
+	_expect(not host is AthleteFace, "anyone else keeps the initials")
+	face.free()
+	host.free()
 
 
 func _test_categories() -> void:

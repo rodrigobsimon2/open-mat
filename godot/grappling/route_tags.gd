@@ -124,7 +124,10 @@ static func tag_of(state: String, entry: Dictionary, actor_track: String = "A") 
 			return BACK_TAKE
 		return PASS if is_guard(state) else ADVANCE
 	if not top_before and top_after:
-		return SWEEP
+		# Operator 26/12/2026: "reversões não são raspagens! [...] é uma regra universal do
+		# BJJ". Only the guard sweeps; turning the mount, the side or the back over is an
+		# escape that happens to land on top.
+		return SWEEP if is_guard(state) else ESCAPE
 	if not top_before:
 		if is_guard(next) or is_guard(state):
 			return GUARD_RECOVERY

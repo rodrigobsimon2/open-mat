@@ -19,6 +19,8 @@ static func live_stick(value: Vector2, deadzone: float) -> Vector2:
 	## Zero while the stick rests inside its dead zone.
 	return value if value.length() > deadzone else Vector2.ZERO
 const HEAD_FOV: float = 22.0
+## The face and no more: the fighting stance holds the fists at the chin.
+const FACE_FOV: float = 10.5
 const BODY_DISTANCE_M: float = 3.7
 const HEAD_DISTANCE_M: float = 1.9
 const FRAMING_RESPONSE: float = 6.0
@@ -27,6 +29,8 @@ const FIGHTER_TINT: Color = Color(0.18, 0.42, 0.82)
 var rig: FighterRig
 var camera: Camera3D
 var close_up: bool = false
+## Lens of the head shot; a still of the face alone asks for a longer one (still()).
+var head_fov: float = HEAD_FOV
 var _zoom: float = 0.0
 
 
@@ -38,11 +42,31 @@ static func create(parent: Control, profile: CafProfile, rect: Rect2) -> CafPrev
 	preview.size = rect.size
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(preview)
-	preview._build(profile)
+	preview._build(profile.character(), profile.appearance())
 	return preview
 
 
-func _build(profile: CafProfile) -> void:
+static func still(parent: Control, body: Dictionary, shot: Vector2) -> CafPreview:
+	## A head shot of a rival as he fights (RivalBody.of), hidden: the caller shows its
+	## viewport's texture. Example: CafPreview.still(face, RivalBody.of("Ryan Cole", 77.0), Vector2(192, 192))
+	var preview: CafPreview = CafPreview.new()
+	preview.stretch = true
+	preview.size = shot
+	preview.visible = false
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(preview)
+	var base: Dictionary = body.duplicate()
+	base.erase("character")
+	base.erase("height_cm")
+	preview._build(str(body["character"]), CafStandardUniform.appearance(base))
+	(preview.get_child(0) as SubViewport).render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	preview.close_up = true
+	preview.head_fov = FACE_FOV
+	preview._place_camera(1.0)
+	return preview
+
+
+func _build(character: String, appearance: Dictionary) -> void:
 	var viewport: SubViewport = SubViewport.new()
 	viewport.own_world_3d = true
 	viewport.transparent_bg = true
@@ -56,7 +80,7 @@ func _build(profile: CafProfile) -> void:
 	rig = FighterRig.new()
 	rig.name = "PreviewFighter"
 	world.add_child(rig)
-	rig.setup(FIGHTER_TINT, profile.character(), profile.appearance())
+	rig.setup(FIGHTER_TINT, character, appearance)
 	rig.play_clip(PREVIEW_CLIP)
 	_place_camera(1.0)
 
@@ -102,7 +126,9 @@ func _place_camera(weight: float) -> void:
 	var head: Vector3 = rig.get_head_world_position() if rig.skeleton != null and rig.is_inside_tree() else Vector3(0, 1.6, 0)
 	var body_aim: Vector3 = Vector3(0.0, head.y * 0.55, 0.0)
 	var aim: Vector3 = body_aim.lerp(Vector3(0.0, head.y - 0.02, 0.0), _zoom)
+	if head_fov < HEAD_FOV:
+		aim = head + Vector3(0.0, 0.03, 0.0)  # the stance leans the head off the rig's axis
 	var distance: float = lerpf(BODY_DISTANCE_M, HEAD_DISTANCE_M, _zoom)
-	camera.fov = lerpf(BODY_FOV, HEAD_FOV, _zoom)
+	camera.fov = lerpf(BODY_FOV, head_fov, _zoom)
 	# Works before the preview enters the tree too (MagazineCover builds it detached).
 	camera.look_at_from_position(aim + Vector3(0.0, 0.05, distance), aim, Vector3.UP)
