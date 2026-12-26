@@ -231,6 +231,7 @@ func _update_card_fade() -> void:
 
 
 func _show_fighter_card(red_side: bool) -> void:
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	fighter_card.visible = true
 	tape_card.visible = false
 	card_panel.stripe = BroadcastStyle.RED if red_side else BroadcastStyle.BLUE
@@ -247,6 +248,7 @@ func _show_fighter_card(red_side: bool) -> void:
 
 
 func _show_tape_card() -> void:
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	fighter_card.visible = false
 	tape_card.visible = true
 	var rules_title: String = arena.bout.rules.title.to_upper() if arena.bout != null else "UFC BJJ"

@@ -235,7 +235,11 @@ func _test_title_presentation() -> void:
 	title.choose(TitlePresentation.MENU_OPTIONS)
 	var options: OptionsPanel = title.options_panel
 	_expect(options != null and options.language.has_focus(), "Options opens with controller focus on language")
+	_expect("MENU VOLUME" in options.ui_volume.text, "menu volume in English")
+	await _test_menu_audio(options)
 	options.language.pressed.emit()
+	_expect("VOLUME DOS MENUS" in options.ui_volume.text, "menu volume in Portuguese")
+	_expect("VIBRAÇÃO DO CONTROLE" in options.vibration.text, "controller vibration in Portuguese")
 	_expect(TranslationServer.get_locale() == "pt_BR" and GamePreferences.metric, "PT-BR selects metric display")
 	_expect(title.buttons[TitlePresentation.MENU_CAREER].tr("Career mode") == "Modo carreira", "Portuguese catalog is active")
 	_expect(TitlePresentation.version_text().begins_with("VERSÃO "), "version label is translated")
@@ -443,6 +447,43 @@ func _test_soundtrack() -> void:
 	player.free()
 
 
+func _test_menu_audio(options: OptionsPanel) -> void:
+	var sounds := root.get_node("MenuSounds") as UiAudio
+	var bus: int = AudioServer.get_bus_index(&"UI")
+	_expect(bus > 0 and AudioServer.get_bus_send(bus) == &"Master", "menus have their own bus")
+	for voice: AudioStreamPlayer in sounds._voices:
+		_expect(voice.bus == &"UI" and voice.stream.get_length() > 0.0, "routed " + voice.name)
+	var previous: int = GamePreferences.ui_volume
+	GamePreferences.set_ui_volume(100)
+	options.ui_volume.grab_focus()
+	options.ui_volume.pressed.emit()
+	_expect(AudioServer.is_bus_mute(bus) and options.ui_volume.has_focus(), "menu volume cycles to mute and keeps focus")
+	var right := InputEventAction.new()
+	right.action = &"ui_right"
+	right.pressed = true
+	options._unhandled_input(right)
+	var saved := ConfigFile.new()
+	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("audio", "ui_volume") == 10, "menu volume persists")
+	_expect(not AudioServer.is_bus_mute(bus) and is_equal_approx(AudioServer.get_bus_volume_linear(bus), 0.1), "right restores sound at ten percent")
+	GamePreferences.set_ui_volume(previous)
+	var was_enabled: bool = GamePreferences.vibration
+	options.vibration.pressed.emit()
+	_expect(saved.load(GamePreferences.SAVE_PATH) == OK and saved.get_value("input", "vibration") == (not was_enabled), "vibration preference persists")
+	options.vibration.pressed.emit()
+	options.language.grab_focus()
+	await process_frame
+	var button := Button.new()
+	options.add_child(button)
+	button.pressed.emit()
+	_expect(sounds._pending == UiAudio.Cue.CONFIRM, "dynamic buttons connect automatically")
+	UiAudio.cue(UiAudio.Cue.LOCKED)
+	button.focus_entered.emit()
+	_expect(sounds._pending == UiAudio.Cue.LOCKED, "blocked purchase wins over click and focus")
+	await process_frame
+	_expect(sounds._voices[UiAudio.Cue.LOCKED].playing, "the blocked sound plays")
+	button.free()
+
+
 func _test_graphics(options: OptionsPanel) -> void:
 	## Operator 24/12/2026: OPTIONS → GRAPHICS, for the Windows laptops the full picture is slow on.
 	var integrated: RenderingDevice.DeviceType = RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU
@@ -528,7 +569,17 @@ func _test_broadcast_lens(arena: GrapplingArena) -> void:
 		for point: Vector3 in camera.framing_points():
 			reach = maxf(reach, camera.global_position.distance_to(point))
 		_expect(lens.dof_blur_far_distance > reach, "both fighters are inside the sharp range (%.2f > %.2f m)" % [lens.dof_blur_far_distance, reach])
-		_expect(is_equal_approx(lens.dof_blur_far_distance, camera.global_position.distance_to(camera.focus_world) + BroadcastFocus.SHARP_BEHIND_M), "the sharp range follows the focus")
+		var background_start: float = camera.global_position.distance_to(camera.focus_world) + BroadcastFocus.SHARP_BEHIND_M
+		var points: PackedVector3Array = camera.framing_points()
+		for fighter: int in 2:
+			var stretched: PackedVector3Array = points.duplicate()
+			stretched[fighter * GrapplingCamera.FRAMING_BONES.size()] = camera.to_global(Vector3.FORWARD * (background_start + 1.0))
+			camera._framing_tangent(stretched)
+			focus._process(0.0)
+			_expect(is_equal_approx(lens.dof_blur_far_distance, background_start + 1.0 + BroadcastFocus.BODY_MARGIN_M), "either fighter can extend the sharp range")
+		camera._framing_tangent(points)
+		focus._process(0.0)
+		_expect(is_equal_approx(lens.dof_blur_far_distance, maxf(background_start, camera.farthest_fighter_depth + BroadcastFocus.BODY_MARGIN_M)), "the sharp range follows the pair back")
 	_expect(BroadcastFocus.amount_for("ground") > BroadcastFocus.amount_for("standing"), "the background is softer on the ground")
 	_expect(is_equal_approx(GrapplingCamera.breath("submission", 0.0), -3.0), "the lens closes 3 degrees on a submission contest")
 	_expect(GrapplingCamera.breath("ground", 1.0) == 0.0 and GrapplingCamera.breath("ground", 2.0) < 0.0, "a ground position closes the lens only once it has been still for 1.5 s")

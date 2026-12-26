@@ -76,9 +76,14 @@ static func defend(arena: GrapplingArena, reverse: bool = false) -> void:
 	)
 	arena.standing_entry.cancel()
 	pool.apply_drain(cost * (2.0 if reversing else 1.0), GrapplingEffort.max_stamina_drain_ratio(defender))
-	arena.bout_stats.blocked(0 if by_red else 1, arena.pending_tag)
+	arena.bout_stats.blocked(
+		0 if by_red else 1, arena.pending_tag, arena.pending_from, arena.actor_track(by_red), arena.pending_slot
+	)
 	arena.pending_tag = ""
-	if _stuffs_takedown(arena):
+	var sprawl: bool = _stuffs_takedown(arena)
+	if by_red:
+		GamePreferences.defense_feedback(reversing and not sprawl)
+	if sprawl:
 		_sprawl(arena, who)
 	elif reversing:
 		_reverse(arena, answer, who)

@@ -320,7 +320,7 @@ func _block(defender: int) -> bool:
 	if pools[defender].current < cost:
 		return false
 	pools[defender].apply_drain(cost, GrapplingEffort.max_stamina_drain_ratio(attrs[defender]))
-	stats.blocked(defender, tag)
+	stats.blocked(defender, tag, from_state, track_of(actor), slot)
 	if tag == RouteTags.TAKEDOWN and RouteTags.is_standing(from_state):
 		_sprawl = true
 		frames = 0

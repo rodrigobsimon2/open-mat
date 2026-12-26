@@ -5,6 +5,10 @@ extends Node
 const SAVE_PATH: String = "user://options.cfg"
 const BRAZILIAN: String = "pt_BR"
 
+static var ui_volume: int = 100
+static var vibration: bool = true
+static var _active_pad: int = -1
+static var _phone: PhonePad
 static var metric: bool = false
 ## Options → Reduce motion (Hallmark Floor 7): the focus ring snaps instead of
 ## gliding and screens appear without fades.
@@ -26,10 +30,10 @@ const MOUSE_NUDGE: float = 8.0
 
 
 func _ready() -> void:
-	var phone := PhonePad.new()
-	phone.name = "PhonePad"
-	phone.linked.connect(_phone_linked)
-	add_child(phone)
+	_phone = PhonePad.new()
+	_phone.name = "PhonePad"
+	_phone.linked.connect(_phone_linked)
+	add_child(_phone)
 	var preferences: ConfigFile = ConfigFile.new()
 	preferences.load(SAVE_PATH)
 	TranslationServer.set_locale(str(preferences.get_value("display", "language", "en")))
@@ -37,11 +41,14 @@ func _ready() -> void:
 	reduce_motion = bool(preferences.get_value("display", "reduce_motion", false))
 	pad_icons = str(preferences.get_value("display", "pad_icons", PAD_AUTO))
 	GraphicsQuality.choose(str(preferences.get_value("display", "graphics", GraphicsQuality.AUTO)), get_tree().root)
+	_apply_ui_volume(int(preferences.get_value("audio", "ui_volume", 100)))
+	vibration = bool(preferences.get_value("input", "vibration", true))
 	KeyboardPad.load_from(preferences)
 	PauseMenu.ensure_pad_buttons()
 	# The keys also work the pause menu, where the tree is stopped.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var pads: Array[int] = Input.get_connected_joypads()
+	_active_pad = -1 if pads.is_empty() else pads[0]
 	pad_name = "" if pads.is_empty() else Input.get_joy_name(pads[0])
 	# No pad plugged in: the first screen already shows keys. Headless runs keep the pad.
 	if pads.is_empty() and DisplayServer.get_name() != "headless":
@@ -57,6 +64,8 @@ func _phone_linked() -> void:
 
 func _input(event: InputEvent) -> void:
 	KeyboardPad.read(event, get_tree())
+	if event is InputEventJoypadButton and event.pressed or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		_active_pad = event.device
 	var used: String = device_of(event, device)
 	var joy_name: String = pad_name
 	if event is InputEventJoypadMotion and event.device == PhonePad.DEVICE and absf(event.axis_value) > 0.2:
@@ -124,6 +133,19 @@ static func set_pad_icons(choice: String, under: Node) -> void:
 	_save()
 
 
+static func _apply_ui_volume(percent: int) -> void:
+	ui_volume = clampi(percent, 0, 100)
+	var bus: int = AudioServer.get_bus_index(&"UI")
+	AudioServer.set_bus_mute(bus, ui_volume == 0)
+	if ui_volume > 0:
+		AudioServer.set_bus_volume_linear(bus, ui_volume / 100.0)
+
+
+static func set_ui_volume(percent: int) -> void:
+	_apply_ui_volume(percent)
+	_save()
+
+
 static func set_graphics(choice: String, viewport: Viewport) -> void:
 	## Example: GamePreferences.set_graphics(GraphicsQuality.LOW, get_viewport())
 	GraphicsQuality.choose(choice, viewport)
@@ -139,6 +161,25 @@ static func set_language(language: String) -> void:
 static func set_metric(enabled: bool) -> void:
 	metric = enabled
 	_save()
+
+
+static func set_vibration(enabled: bool) -> void:
+	vibration = enabled
+	_save()
+
+
+static func defense_feedback(reversal: bool) -> void:
+	if not vibration or device != PAD or _active_pad == KeyboardPad.DEVICE:
+		return
+	if _active_pad == PhonePad.DEVICE:
+		if is_instance_valid(_phone):
+			_phone.defense_feedback(reversal)
+		return
+	if _active_pad in Input.get_connected_joypads():
+		if reversal:
+			Input.start_joy_vibration(_active_pad, 0.35, 0.45, 0.12)
+		else:
+			Input.start_joy_vibration(_active_pad, 0.22, 0.10, 0.06)
 
 
 static func set_reduce_motion(enabled: bool) -> void:
@@ -160,6 +201,8 @@ static func _save() -> void:
 	preferences.set_value("display", "reduce_motion", reduce_motion)
 	preferences.set_value("display", "pad_icons", pad_icons)
 	preferences.set_value("display", "graphics", GraphicsQuality.choice)
+	preferences.set_value("audio", "ui_volume", ui_volume)
+	preferences.set_value("input", "vibration", vibration)
 	KeyboardPad.save_to(preferences)
 	var error: Error = preferences.save(SAVE_PATH)
 	if error != OK:

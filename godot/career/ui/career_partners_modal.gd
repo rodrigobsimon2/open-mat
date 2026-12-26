@@ -87,6 +87,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	show_type(posmod(type_index + step, types().size()))
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	focus_default()
 
 

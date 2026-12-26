@@ -83,6 +83,31 @@ output {color:var(--warn); font-size:13px; font-weight:600; text-align:center; m
 @media (max-height:265px) {
   aside:has(#fullscreen:not([hidden])) img {display:none}
 }
+
+.connected aside {height:100%; gap:clamp(4px,2dvh,10px)}
+.connected img {display:none}
+.connected output {min-height:1.4em; text-transform:uppercase; letter-spacing:.08em}
+#layout {font-size:13px; color:var(--muted)}
+[data-layout=menu] .stick,[data-layout=fight] .diamond {display:none}
+[data-layout=menu] .bank {justify-content:center}
+[data-layout=menu] .diamond {width:min(86%,91cqh,260px)}
+[data-layout=fight] .stick {
+  width:100%; height:100%; border-radius:24px; overflow:hidden;
+  background:var(--plate); box-shadow:none;
+}
+[data-layout=fight] .stick::before,[data-layout=fight] .stick::after {display:none}
+[data-layout=fight] .thumb {
+  position:absolute; width:min(34%,54cqh,100px); translate:-50% -50%;
+  left:50%; top:50%;
+}
+[data-layout=fight] .rail button:is([data-id=l2],[data-id=r2]) {flex:1.5; border-color:var(--muted)}
+aside [data-id=circle] {width:clamp(44px,16dvh,72px); aspect-ratio:1; border-radius:50%; color:var(--circle)}
+aside [data-id=circle] svg {width:60%; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:5}
+@media (max-height:300px) {
+  .connected aside {gap:3px}
+  .connected output {font-size:11px}
+  aside [data-id=circle] {width:44px}
+}
 </style>
 </head>
 <body>
@@ -103,6 +128,7 @@ output {color:var(--warn); font-size:13px; font-weight:600; text-align:center; m
     <img src="data:image/png;base64,__LOGO__" alt="Open Mat">
     <output aria-live="polite">…</output>
     <button data-id="options">Options</button>
+    <button id="layout" hidden></button>
     <button id="fullscreen" hidden></button>
   </aside>
   <section>
@@ -177,6 +203,34 @@ try {
   } else key = sessionStorage.getItem('pairing:__PORT__') || ''
 } catch {}
 let socket, ready = false, retry, watchdog, lastResponse = 0
+const layoutButton = document.querySelector('#layout')
+const circle = document.querySelector('[data-id=circle]')
+const faces = document.querySelector('.faces')
+let context = 'full', alternate = false, vibration = false
+function renderLayout() {
+  const normal = context==='practice' ? 'full' : context
+  const other = context==='practice' ? 'fight' : 'full'
+  const layout = alternate ? other : normal
+  const titles = {menu:'Menu',fight:label('Fight','Luta'),full:label('Full pad','Completo')}
+  if (layout!==document.body.dataset.layout) {
+    reset()
+    document.body.dataset.layout = layout
+    if (layout==='fight') layoutButton.before(circle)
+    else faces.querySelector('.s').before(circle)
+  }
+  statusText.textContent = titles[layout]
+  layoutButton.hidden = context==='full'
+  layoutButton.textContent = titles[alternate ? normal : other]
+}
+layoutButton.addEventListener('click',()=>{
+  alternate = !alternate
+  renderLayout()
+})
+function pulse(pattern) {
+  if (!ready || !vibration || document.hidden) return
+  // A browser refusing haptics must never prevent delivery of the input.
+  try { navigator.vibrate?.(pattern) } catch {}
+}
 const pair = document.querySelector('#pair')
 const pin = pair.querySelector('input')
 pair.querySelector('button').textContent = label('Pair','Conectar')
@@ -204,7 +258,10 @@ function press(button,down) {
   // stretch only the shortest releases. A slide on the D-pad stays immediate.
   clearTimeout(timers.get(button))
   timers.delete(button)
-  if (down) started.set(button,performance.now())
+  if (down) {
+    started.set(button,performance.now())
+    pulse(button.dataset.id==='r2' ? 18 : 9)
+  }
   else if (started.has(button) && !button.closest('.dpad')) {
     const remaining = 50 - (performance.now()-started.get(button))
     started.delete(button)
@@ -224,6 +281,9 @@ function press(button,down) {
 // LS starts walking just past 13px. RS reaches reversal at 20px and flick
 // at 28px. Keep the full angular range for the submission contest.
 const travel = [{dead:5,full:45},{dead:4,full:36}]
+// A new touch sets neutral. Capture keeps the same stick even across the
+// centre column. Only the visual thumb is clamped to the touch surface.
+const origins = new Map()
 function move(stick,x,y) {
   const side = Number(stick.dataset.stick)
   const index = 2+2*side
@@ -232,13 +292,21 @@ function move(stick,x,y) {
   const scale = length <= dead ? 0 : Math.min(1,(length-dead)/(full-dead))/length
   state[index] = Math.sign(x)*Math.round(127*Math.abs(x)*scale+1e-9)
   state[index+1] = Math.sign(y)*Math.round(127*Math.abs(y)*scale+1e-9)
-  stick.firstElementChild.style.transform = 'translate('+x*scale*39+'%,'+y*scale*39+'%)'
+  const thumb = stick.firstElementChild
+  const origin = origins.get(stick)
+  if (origin) {
+    const clamp = (pos,edge)=>Math.max(origin.radius,Math.min(edge-origin.radius,pos))
+    thumb.style.left = clamp(origin.left+x*scale*full,origin.width)+'px'
+    thumb.style.top = clamp(origin.top+y*scale*full,origin.height)+'px'
+  } else thumb.style.transform = 'translate('+x*scale*39+'%,'+y*scale*39+'%)'
   send()
 }
 function drag(e) {
   const control = contacts.get(e.pointerId)
   if (!control) return
   if (control.dataset.stick !== undefined) {
+    const origin = origins.get(control)
+    if (origin) return move(control,e.clientX-origin.x,e.clientY-origin.y)
     const r = control.getBoundingClientRect()
     move(control,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)
   } else if (control.closest('.dpad')) {
@@ -256,16 +324,22 @@ function release(e) {
   contacts.delete(e.pointerId)
   if ([...contacts.values()].includes(control)) return
   if (control.dataset.id) press(control,false)
-  else {control.classList.remove('down'); move(control,0,0)}
+  else {
+    origins.delete(control)
+    control.classList.remove('down')
+    move(control,0,0)
+    control.firstElementChild.removeAttribute('style')
+  }
 }
 function reset() {
+  origins.clear()
   contacts.clear()
   timers.forEach(timer=>clearTimeout(timer))
   timers.clear()
   started.clear()
   state.fill(0)
   buttons.forEach(b=>b.classList.remove('down'))
-  sticks.forEach(s=>{s.classList.remove('down'); s.firstElementChild.style.transform=''})
+  sticks.forEach(s=>{s.classList.remove('down'); s.firstElementChild.removeAttribute('style')})
   send()
 }
 document.addEventListener('pointerdown',e=>{
@@ -276,7 +350,15 @@ document.addEventListener('pointerdown',e=>{
   contacts.set(e.pointerId,control)
   control.classList.add('down')
   if (control.dataset.id) press(control,true)
-  else drag(e)
+  else {
+    if (document.body.dataset.layout==='fight') {
+      const r = control.getBoundingClientRect()
+      origins.set(control,{x:e.clientX,y:e.clientY,left:e.clientX-r.left,top:e.clientY-r.top,
+        width:control.clientWidth,height:control.clientHeight,radius:control.firstElementChild.offsetWidth/2})
+      pulse(6)
+    }
+    drag(e)
+  }
 })
 document.addEventListener('pointermove',drag)
 document.addEventListener('click',e=>{
@@ -291,6 +373,10 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false})
 for (const type of ['blur','resize','pagehide']) window.addEventListener(type,reset)
 function showConnected(on) {
   ready = on
+  if (!on) {
+    layoutButton.hidden = true
+    vibration = false
+  }
   document.body.classList.toggle('connected',on)
   buttons.forEach(b=>{b.disabled=!on})
 }
@@ -309,6 +395,17 @@ function connect() {
     if (usingCode && /^key:[a-f0-9]{32}$/.test(e.data)) {
       key = e.data.slice(4)
       try { sessionStorage.setItem('pairing:__PORT__',key) } catch {}
+      return
+    }
+    if (ready) {
+      if (/^layout:(menu|fight|practice|full)$/.test(e.data)) {
+        context = e.data.slice(7)
+        alternate = false
+        renderLayout()
+      } else if (e.data==='vibration:1') vibration = true
+      else if (e.data==='vibration:0') vibration = false
+      else if (e.data==='block') pulse(50)
+      else if (e.data==='reversal') pulse([45,35,55])
       return
     }
     if (e.data!=='ready') return

@@ -304,12 +304,22 @@ Windows, com DualSense.
   e curso de 45 px. RS usa 4 e 36 px. Considerando a quantização dos eixos, a
   caminhada começa em 13–14 px, R2 + RS reverte em 20–21 px e o gesto de
   transição dispara em 28–29 px. Testes em `run_keyboard_tests.gd` usam a
-  interface de loopback. Enquadramento conferido em 30 tamanhos simulados
-  no WebKit e no Chromium. TELA CHEIA usa a API do navegador quando disponível.
+  interface de loopback. TELA CHEIA usa a API do navegador quando disponível.
   No iPhone, o botão orienta a adicionar o controle à Tela de Início.
   O atalho usa a porta HTTP 41357 e um código de seis dígitos, válido só na
   tela de pareamento. O código muda após cinco erros e expira ao conectar.
-  A resposta em aparelhos físicos ainda não foi medida.
+  **Controles por tela (26/12/2026).** MENU amplia o direcional e os botões de
+  ação. LUTA reserva uma área para cada polegar. O ponto de toque vira o centro
+  do analógico até levantar o dedo, mesmo se o arrasto sair da área. ○ fica no
+  meio. COMPLETO recupera os centros fixos e todos os botões. As aulas começam
+  com o direcional disponível e permitem escolher LUTA. Telas que precisam de
+  botões e analógicos juntos entram no grupo `PhonePad.FULL_CONTROLS`.
+  A troca de disposição solta os comandos. O servidor envia o contexto e a opção
+  de vibração por WebSocket ao parear e quando mudam. Em navegador compatível,
+  há toques breves ao pressionar, um pulso no bloqueio e dois na reversão.
+  A página nova foi conferida em seis tamanhos no Chromium, em português e
+  inglês, com multitoque e vibração simulados. A resposta em aparelhos físicos
+  ainda não foi medida.
 - **Fidelidade total, alvo Mac M4 (06/12/2026):** gráficos e física
   completos, mirando Apple M4 ou superior (60 FPS estáveis em 1080p, medidos
   pelo operador no Mac); a Iris Xe deixa de ser o limite. O controle segue o modo Amateur do original com os ajustes
@@ -419,6 +429,157 @@ com as plataformas do projeto antes de incorporar uma dependência.
 O [GdUnit4](https://store.godotengine.org/asset/mikeschulze/gdunit4-unit-testing-framework/)
 oferece parametrização e relatórios de CI. As suítes atuais já rodam em
 headless e são a primeira opção para regressões do jogo.
+
+## Desempenho e sensação de controle
+
+Síntese temática dos quatro livros em `Downloads/books` (26/12/2026).
+As aplicações ao Open Mat são hipóteses para discussão.
+
+### Game Engine Architecture — Jason Gregory, 2ª edição
+
+- §§ 2.3 e 9.8. Use perfil hierárquico para localizar trabalho de CPU e compare
+  com o tempo de GPU e de apresentação. Tempo do quadro, tempo por tick e número
+  de ticks por quadro medem coisas diferentes. A 60 FPS o intervalo é 16,67 ms.
+  Mediana descreve o quadro típico. Percentis altos e a sequência de quadros
+  expõem travadas, inclusive na entrada, mudança de câmera e pódio. CPU e GPU
+  podem trabalhar sobrepostas, então seus tempos não se somam diretamente.
+- Cap. 6. Memória tem custo de alocação, fragmentação e acesso. Agrupar dados
+  percorridos juntos ajuda o cache. Reusar buffers pode reduzir picos em caminhos
+  frequentes. Um cache também tem custo de memória e invalidação.
+- Cap. 7 e § 15.4. Carregamento seletivo limita o conjunto residente. Streaming
+  distribui leitura e preparação ao longo do tempo, mas o custo de ativação e
+  envio à GPU ainda pode aparecer no quadro. No Open Mat, a escolha da arena e
+  a sequência caminhada–luta–pódio dão pontos previsíveis para preparar recursos.
+  Isso diz respeito a travadas de transição e memória residente.
+- Cap. 9. Simulação com passo fixo e apresentação têm cadências próprias.
+  Atraso pode acumular ticks, que aumentam o custo do quadro atrasado. O projeto
+  já observou isso na IBJJF e deslocou poses de staff e corners para a apresentação.
+- § 10.2.8. Culling pelo frustum descarta volumes fora do quadro. Oclusão descarta
+  objetos tapados mesmo dentro dele. PVS guarda um conjunto conservador por
+  região, e portais restringem a visibilidade através de aberturas. LOD reduz
+  detalhe do que ainda aparece. Lotes reduzem chamadas de desenho, mas um lote
+  muito grande pode ficar visível por causa de uma única parte. Sombras e reflexos
+  podem precisar de objetos que a câmera principal não vê.
+- Caps. 11 e 12. Amostragem e mistura de animações, atualização de esqueletos e
+  colisão têm custos próprios. A frequência de poses decorativas é uma alavanca
+  independente da frequência de contatos e decisões da luta. Reaproveitar
+  recursos reduz duplicação, com atenção a estado e pose de cada instância.
+
+### Game Programming Patterns — Robert Nystrom
+
+- Caps. 2–7. Command trata a ação como dado, Flyweight compartilha dados comuns,
+  Observer publica mudanças, Prototype produz instâncias de um modelo, e State
+  delimita comportamentos por estado. Singleton simplifica acesso global ao
+  custo de dependências ocultas. O controle virtual e os recursos compartilhados
+  do projeto já ilustram parte dessas ideias.
+- Caps. 8–10. Double Buffer publica um estado completo depois da atualização.
+  Game Loop separa o ritmo da simulação do desenho e Update Method organiza o
+  trabalho por entidade. Entidades decorativas podem ter cadência própria.
+- Caps. 11–16. Bytecode e Type Object deslocam comportamento ou tipos para
+  dados. Subclass Sandbox restringe as operações disponíveis às subclasses.
+  Component compõe capacidades, Event Queue separa produção e consumo no tempo,
+  e Service Locator esconde como se obtém um serviço. Uma fila acrescenta
+  latência e pode mudar a ordem percebida. A decisão de luta tem dependências de
+  tempo diferentes de uma reação de arquibancada ou atualização de interface.
+- Caps. 17–20. Data Locality agrupa dados percorridos juntos. Dirty Flag adia
+  recomputação até o dado mudar e o resultado ser necessário. Object Pool reutiliza
+  um conjunto com capacidade e política de saturação definidas. Spatial Partition
+  reduz buscas por vizinhança ao custo de manter o índice. Candidatos no Open Mat
+  são buffers temporários em rotinas medidas, aparência derivada do CAF e setores
+  de arquibancada. A medição antiga da Iris Xe não mostrou ganho ao tirar a
+  arquibancada em lote no BAIXO de então.
+
+### Advanced Game Design — Michael Sellers
+
+- Caps. 1–4. Propriedades do todo emergem das relações entre partes. Estoques,
+  fluxos, atrasos e ciclos ajudam a explicar comportamento ao longo do tempo.
+  Feedback reforçador amplifica uma mudança, feedback estabilizador a limita.
+  O jogador participa desse sistema e usa o que percebe para decidir.
+- Caps. 5–8. Definir limites, entradas, saídas, estados e relações entre loops
+  facilita prototipar e testar a experiência inteira. No Open Mat, o gesto
+  imediato, a troca de posições, o resultado da luta e a progressão da carreira
+  operam em escalas diferentes. O ciclo quadro atrasado → ticks acumulados →
+  quadro mais caro exemplifica feedback reforçador fora das regras da luta.
+- Caps. 9–12. Probabilidade, relações transitivas e intransitivas, curvas de
+  progressão e testes com jogadores ajudam a avaliar equilíbrio. As simulações
+  de archetypes já medem resultados agregados. Alterações no tick ou nas janelas
+  de ação também pedem observar a sequência de eventos e a luta jogada. Teste
+  automatizado e avaliação humana respondem a perguntas diferentes.
+
+### Game Feel — Steve Swink
+
+- Caps. 1–5. Controle em tempo real, interação com um espaço simulado e resposta
+  audiovisual formam a sensação de controle. O jogador percebe a resposta,
+  corrige o comando e fecha o ciclo. Irregularidade e atraso podem alterar esse
+  ciclo mesmo com FPS médio semelhante.
+- Caps. 6–11. As seis lentes são entrada (dispositivo e gesto), resposta (como
+  o jogo traduz o gesto), contexto (espaço e referências), polimento (efeitos que
+  comunicam contato e movimento), metáfora (expectativa do que está representado)
+  e regras (consequências da ação). No Open Mat, uma reversão envolve curso do
+  analógico, janela de aceitação, início da pose, leitura do peso e do contato,
+  enquadramento e mudança de posição. Os guias de controle já registram limiares
+  e glifos. A resposta do gesto até a imagem visível ainda precisa de medição.
+- Caps. 12–19. Os estudos de caso comparam como jogos diferentes combinam essas
+  lentes. Para uma luta, preservar leitura de mãos, quadril e pegadas na câmera
+  é parte do desempenho percebido. FPS, intervalo entre quadros e latência
+  gesto–resposta são medidas complementares.
+
+### Câmera e custo das arenas
+
+- Crash Bandicoot usou câmera em trilhos ramificados e visibilidade do cenário
+  pré-calculada. Em Open Mat, o paralelo são famílias de planos da luta, com
+  margem para deslocamento, abertura da lente e transições. A caminhada tem
+  outros pontos de vista. Um setor aparentemente invisível num plano pode
+  contribuir com sombra ou entrar na troca de câmera.
+  [Andy Gavin](https://all-things-andy-gavin.com/2011/02/04/making-crash-bandicoot-part-3/)
+- The Simpsons: Hit & Run permitia girar a câmera no PS2. O manual de PC
+  também descreve controle da direção da câmera pelo mouse. É uma referência
+  de exploração com mais pontos de vista, com técnica interna de streaming
+  ainda sem confirmação nesta revisão.
+  [Controles do PS2](https://gamefaqs.gamespot.com/ps2/914690-the-simpsons-hit-and-run/faqs/26061),
+  [manual de PC](https://www.bestoldgames.net/download/games/simpsons-hit-and-run/simpsons-hit-and-run-win-manual.pdf#page=6)
+- Silent Hill aproveitou neblina e escuridão para limitar a distância visível
+  e construir tensão. O paralelo com Open Mat é usar a composição e a estrutura
+  física da arena para definir o fundo visível. Neblina por si só não retira
+  geometria do desenho.
+  [Entrevista na Game Developer](https://media.gdcvault.com/GD_Mag_Archives/GDM_March_2005.pdf#page=40)
+- A medição histórica da IBJJF na Iris Xe aponta custo por pixel e acúmulo de
+  ticks. O BAIXO atual mudou resolução mínima, detalhe, torcida e lutas de fundo
+  depois dessa medição. O alvo de 1080p a 60 FPS no M4 segue sem medição registrada.
+  `measure_quality_cost.gd` e `measure_tick_cost.gd` cobrem custos diferentes.
+  Visibilidade por setor é uma hipótese para custo de desenho, poses de fundo para
+  custo de CPU e preparação de recursos para travadas na transição. Cada hipótese
+  depende do perfil atual da arena e da fase.
+
+### Medições e ajustes de apresentação de 26/12/2026
+
+O operador relatou fluidez no M4 em todas as arenas. A medição de GPU em
+1080p continua pendente. No ALTO, `RenderBudget` conserva a escala se os
+quadros chegarem até 3% acima do intervalo mesmo com custo estimado alto.
+Na ferramenta `measure_quality_cost.gd`, `QUALITY_ONLY="high;scale 4/3;scale 2"`
+com saída 1080p compara 1080p, 1440p e 2160p internos. A tabela inclui a
+escala solicitada e a mediana dos percentis 95 de tempo de quadro das rodadas.
+
+- A câmera de chão combina o centro dos dois atletas e o alvo da tomada antes
+  de amortecer o foco. O desfoque distante começa pelo menos 15 cm depois
+  do ponto de enquadramento mais distante da dupla. Em teste headless a 60 Hz,
+  o pico de deslocamento do foco ao entrar na guarda aberta, montada e meia
+  guarda passou de 51,4 / 8,4 / 6,9 mm para 35,0 / 5,8 / 4,6 mm por tick.
+- A pele e os uniformes da dupla recebem filtragem anisotrópica no ALTO.
+  Relevo e oclusão do tecido têm mipmaps. O brilho de suor usa a perda
+  de teto durante a luta, com rugosidade de 0,60 até 0,50 por atleta.
+  A cada duas atualizações de fundo a 30 Hz, cada tatame inteiramente fora
+  do enquadramento pode adiar uma pose. A dupla e o árbitro avançam juntos
+  pelo tempo acumulado. Os limites são calibração do projeto.
+- `MenuSounds` usa o script do Maaack e cinco WAVs adaptados do Kenney.
+  O volume do bus UI e a vibração de bloqueios e reversões ficam em OPÇÕES
+  (`audio/ui_volume` e `input/vibration` em `options.cfg`). Em menus de cursor
+  próprio, `UiAudio.cue` dá prioridade ao bloqueio sobre o clique.
+- A CPU considera a última rota bloqueada até a próxima tentativa própria,
+  por posição, lado A/B e comando. `sim_detail.gd` conta repetições entre
+  tentativas do mesmo atleta e estados distintos por luta. A CPU da arena
+  lê o saldo de pontos e penalidades do ADCC, a estabilização, a passividade
+  e a duração da prorrogação. O BoutSim da matriz usa a pontuação IBJJF.
 
 ## Organização
 

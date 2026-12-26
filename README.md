@@ -85,6 +85,7 @@ as licenças, os avisos e o pedido de retirada, está no [`NOTICE.md`](NOTICE.md
 | --- | --- |
 | Animações, câmeras, torcida, sons de luta e regras | UFC Undisputed 3, da Yuke's e da THQ |
 | Motor e física | [Godot Engine](https://godotengine.org/) e Jolt |
+| Sons dos menus | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) (CC0) e [Maaack’s UI Sound Controller](https://github.com/Maaack/Godot-UI-Sound-Controller) (MIT) |
 | Corpo, roupas de rua e barbas | [MakeHuman](https://static.makehumancommunity.org/) e MPFB |
 | Cortes de cabelo | QuadDubs (CAP Hairstyle Overhaul) e Lisocacci (Hidden Hairstyles) |
 | Animações extras | Mixamo (Adobe) e Universal Animation Library (Quaternius) |

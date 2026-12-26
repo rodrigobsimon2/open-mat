@@ -42,6 +42,7 @@ func build() -> void:
 		facts.add_child(fact)
 	var affordable: bool = CareerStore.can_buy(state, entry)
 	if not affordable:
+		UiAudio.cue(UiAudio.Cue.LOCKED)
 		body.add_child(CareerFifa.text(LocalText.message("NOT ENOUGH MAT COINS: %s SHORT") % CareerStyle.money(CareerStore.price(state, entry) - state.cash), 19, CareerStyle.ALERT, true))
 	var answers: HBoxContainer = CareerStyle.hbox(16)
 	buy_button = CareerFifa.option("✕  BUY & WEAR", CareerStyle.BLUE, 440.0)
@@ -87,7 +88,9 @@ func secondary() -> void:
 func _buy(and_wear: bool) -> void:
 	var state: CareerState = hub.session.state
 	if not CareerStore.buy(state, entry):
+		UiAudio.cue(UiAudio.Cue.LOCKED)
 		return
+	UiAudio.cue(UiAudio.Cue.CONFIRM)
 	if and_wear:
 		CareerStore.wear(hub.session.profile, entry)
 	hub.session.save()

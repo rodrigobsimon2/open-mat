@@ -7,6 +7,8 @@ extends SceneTree
 ## the frame interval is printed too, with vsync off.
 ## Needs a real GPU and a window:
 ##   Godot_v4.7.2-stable_win64_console.exe --path godot --fullscreen -s tools/measure_quality_cost.gd -- <out.tsv> [ruleset…]
+## At 1080p, QUALITY_ONLY="high;scale 4/3;scale 2" compares native, 1440p and 2160p
+## internal rendering. Higher scales are opt-in to avoid overloading small GPUs.
 
 const ARENA: PackedScene = preload("res://arena/grappling_arena.tscn")
 ## QUALITY_QUICK=1 in the environment runs a few frames of each variant, to try the script
@@ -36,7 +38,7 @@ func _run() -> void:
 		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	_say("# %s · %s · %s · window %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method(), OS.get_name(), root.size])
-	_say("ruleset\tvariant\tgpu_ms\tcpu_ms\tframe_ms\tticks_per_frame\ttriangles\tdraw_calls")
+	_say("ruleset\tvariant\tgpu_ms\tcpu_ms\tframe_ms\tticks_per_frame\ttriangles\tdraw_calls\tframe_p95_ms\tscale")
 	for ruleset: String in (args.slice(1) if args.size() > 1 else PackedStringArray(["ibjjf_open"])):
 		await _measure(ruleset)
 	var file: FileAccess = FileAccess.open(args[0], FileAccess.WRITE)
@@ -80,7 +82,9 @@ func _measure(ruleset: String) -> void:
 			samples[variant["name"]] = (samples.get(variant["name"], []) as Array) + [row]
 	for variant: Dictionary in variants:
 		var row: PackedFloat64Array = _median(samples[variant["name"]])
-		_say("%s\t%s\t%.2f\t%.2f\t%.2f\t%.1f\t%d\t%d" % [ruleset, variant["name"], row[0], row[1], row[2], row[3], row[4], row[5]])
+		_say("%s\t%s\t%.2f\t%.2f\t%.2f\t%.1f\t%d\t%d\t%.2f\t%.4f" % [
+			ruleset, variant["name"], row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7]
+		])
 	_arena.free()
 	await process_frame
 
@@ -109,6 +113,7 @@ func _sample() -> PackedFloat64Array:
 	return [
 		gpu[middle], cpu[middle], frames[middle], float(Engine.get_physics_frames() - first_tick) / SAMPLE_FRAMES,
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		frames[ceili(SAMPLE_FRAMES * 0.95) - 1], root.scaling_3d_scale,
 	]
 
 
@@ -129,6 +134,9 @@ func _variants() -> Array[Dictionary]:
 	var high: Callable = _level.bind(GraphicsQuality.HIGH)
 	var none: Callable = func() -> void: pass
 	var list: Array[Dictionary] = [{"name": "high", "on": none, "off": none}]
+	if not OS.get_environment("QUALITY_ONLY").is_empty():
+		list.append(_one("scale 4/3", func() -> void: root.scaling_3d_scale = 4.0 / 3.0, _scale_back))
+		list.append(_one("scale 2", func() -> void: root.scaling_3d_scale = 2.0, _scale_back))
 	list.append(_one("msaa 2x", func() -> void: root.msaa_3d = Viewport.MSAA_2X, high))
 	list.append(_one("msaa off + fxaa", _fxaa, high))
 	list.append(_one("ssao off", _environments.bind("ssao_enabled", false), high))

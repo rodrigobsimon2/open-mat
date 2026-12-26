@@ -68,6 +68,7 @@ var leaving: bool = false
 
 
 func _ready() -> void:
+	add_to_group(PhonePad.FULL_CONTROLS)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	PauseMenu.ensure_pad_buttons()
 	_ensure_pad_actions()
@@ -454,6 +455,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _pad_pressed(event, JOY_BUTTON_RIGHT_SHOULDER):
 		jump_group(1)
 	elif event.is_action_pressed(&"ui_accept"):
+		UiAudio.cue(UiAudio.Cue.CONFIRM)
 		if leaving:
 			close(true)
 		elif category < 0:
@@ -461,9 +463,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			activate_row()
 	elif event.is_action_pressed(&"ui_cancel"):
+		UiAudio.cue(UiAudio.Cue.BACK)
 		back()
 	else:
 		return
+	UiAudio.cue(UiAudio.Cue.FOCUS)
 	get_viewport().set_input_as_handled()
 
 

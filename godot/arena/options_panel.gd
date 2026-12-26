@@ -14,6 +14,8 @@ var motion: Button
 var icons: Button
 ## OPTIONS → GRAPHICS (operator 24/12/2026): the level of GraphicsQuality.
 var graphics: Button
+var ui_volume: Button
+var vibration: Button
 const ICON_NAMES: Dictionary = {
 	GamePreferences.PAD_AUTO: "Automatic", PadGlyphs.PLAYSTATION: "PlayStation", PadGlyphs.XBOX: "Xbox",
 	PadGlyphs.KEYBOARD_MOUSE: "Keyboard + mouse", PadGlyphs.KEYBOARD: "Keyboard",
@@ -39,7 +41,7 @@ func _ready() -> void:
 	add_child(shade)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 0)
-	rows.position = Vector2(UiTokens.SAFE_X + 24.0, 220.0)
+	rows.position = Vector2(UiTokens.SAFE_X + 24.0, 96.0)
 	rows.size = Vector2(WIDTH, 0.0)
 	add_child(rows)
 	var heading: Label = UiKit.screen_title("Options")
@@ -50,6 +52,8 @@ func _ready() -> void:
 	motion = _row(rows, _toggle_motion)
 	icons = _row(rows, _next_icons)
 	graphics = _row(rows, _next_graphics)
+	ui_volume = _row(rows, _step_volume.bind(1, true))
+	vibration = _row(rows, _toggle_vibration)
 	keys = _row(rows, open_keys)
 	keys.text = LocalText.label("Keys")
 	phone = _row(rows, open_phone)
@@ -140,9 +144,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		closed.emit()
 	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
 		var focused: Control = get_viewport().gui_get_focus_owner()
-		if focused in [language, units, motion, icons, graphics]:
+		if focused == ui_volume:
+			get_viewport().set_input_as_handled()
+			_step_volume(-1 if event.is_action_pressed(&"ui_left") else 1)
+		elif focused in [language, units, motion, icons, graphics, vibration]:
 			get_viewport().set_input_as_handled()
 			(focused as Button).pressed.emit()
+
+
+func _step_volume(direction: int, cycle: bool = false) -> void:
+	var volume: int = GamePreferences.ui_volume + direction * 10
+	GamePreferences.set_ui_volume(0 if cycle and volume > 100 else volume)
+	_refresh()
+	UiAudio.cue(UiAudio.Cue.CONFIRM)
+
+
+func _toggle_vibration() -> void:
+	GamePreferences.set_vibration(not GamePreferences.vibration)
+	_refresh()
 
 
 func _toggle_language() -> void:
@@ -187,6 +206,8 @@ func _refresh() -> void:
 	units.text = setting_text("Measurement units", "cm / kg" if GamePreferences.metric else "ft / lbs")
 	motion.text = setting_text("Reduce motion", "On" if GamePreferences.reduce_motion else "Off")
 	icons.text = setting_text("Button icons", str(ICON_NAMES[GamePreferences.pad_icons]))
+	ui_volume.text = setting_text("Menu volume", "%d%%" % GamePreferences.ui_volume)
+	vibration.text = setting_text("Controller vibration", "On" if GamePreferences.vibration else "Off")
 	graphics.text = setting_text("Graphics", graphics_text())
 
 

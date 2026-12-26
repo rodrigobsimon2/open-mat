@@ -391,6 +391,10 @@ func choose_slot(
 			slot, state, own, own_ratio, target_ratio, routes[slot] as Dictionary, view
 		)
 		if weight > 0.0:
+			# A recent block makes an alternative more attractive, but never
+			# removes the only available move or changes the player's inputs.
+			if view != null and view.stats != null and view.stats.just_denied(view.me, state, track, slot):
+				weight *= lerpf(0.9, 0.55, clampf(own.fight_iq / 100.0, 0.0, 1.0))
 			slots.append(slot)
 			weights.append(weight)
 	_scrambling = false

@@ -5,6 +5,7 @@ extends Node
 signal linked
 
 const DEVICE := 15
+const FULL_CONTROLS := &"phone_full_controls"
 const PAGE := "res://assets/phone/controller.html"
 const BUTTONS := ["cross", "circle", "square", "triangle", "l1", "r1", "l2", "r2",
 	"l3", "r3", "options", "dpad_up", "dpad_down", "dpad_left", "dpad_right"]
@@ -40,6 +41,8 @@ class Request:
 class Client:
 	var ws := WebSocketPeer.new()
 	var ack_due := 0
+	var layout := ""
+	var haptics := -1
 	var expires := Time.get_ticks_msec() + 4000
 
 
@@ -157,6 +160,39 @@ func _physics_process(_delta: float) -> void:
 	if _input_pending:
 		_input_pending = false
 		Input.flush_buffered_events()
+	if connected():
+		_sync_controls(_player)
+
+
+func _layout() -> String:
+	var tree := get_tree()
+	if tree.paused:
+		return "menu"
+	var pause := tree.get_first_node_in_group(KeyboardPad.GROUP_PLAY) as PauseMenu
+	if pause != null and pause.arena != null:
+		var arena := pause.arena
+		if arena.bout_finished or arena.interval or (arena.intro != null and arena.intro.active()):
+			return "menu"
+		# Lessons also use the D-pad to pick drills.
+		return "practice" if arena.practice else "fight"
+	for screen in tree.get_nodes_in_group(FULL_CONTROLS):
+		if screen.is_visible_in_tree():
+			return "full"
+	return "menu"
+
+
+func _sync_controls(client: Client) -> void:
+	var layout := _layout()
+	if layout != client.layout and client.ws.send_text("layout:" + layout) == OK:
+		client.layout = layout
+	var enabled := int(GamePreferences.vibration)
+	if enabled != client.haptics and client.ws.send_text("vibration:" + str(enabled)) == OK:
+		client.haptics = enabled
+
+
+func defense_feedback(reversal: bool) -> void:
+	if connected():
+		_player.ws.send_text("reversal" if reversal else "block")
 
 
 func _serve(request: Request) -> bool:

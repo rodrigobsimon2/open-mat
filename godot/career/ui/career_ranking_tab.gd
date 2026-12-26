@@ -112,6 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if boards == 0 and divisions == 0:
 		return
 	get_viewport().set_input_as_handled()
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	step(boards, divisions)
 
 

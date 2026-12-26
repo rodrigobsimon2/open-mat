@@ -6512,6 +6512,12 @@ msgstr "BLOQUEIO"
 
 
 
+msgid "Menu volume"
+msgstr "Volume dos menus"
+
+msgid "Controller vibration"
+msgstr "Vibração do controle"
+
 msgid "Graphics"
 msgstr "Gráficos"
 

@@ -151,6 +151,7 @@ static func start(
 
 
 func _ready() -> void:
+	add_to_group(PhonePad.FULL_CONTROLS)
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())
 	if soundtrack != null:
 		soundtrack.fade_out()  # no menu music in the arena

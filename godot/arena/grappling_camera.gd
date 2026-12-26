@@ -10,6 +10,7 @@ const FRAMING_BONES: PackedStringArray = [
 ]
 const POSITION_RESPONSE: float = 1.8
 const FOCUS_RESPONSE: float = 2.8
+const AUTHORED_FOCUS_RESPONSE: float = 3.8
 const VELOCITY_RESPONSE: float = 2.5
 const FOV_RESPONSE: float = 1.5
 ## Opening is faster than closing: a limb leaving the frame is caught in about
@@ -90,6 +91,7 @@ class ShotParameters:
 var fighter_a: FighterRig
 var fighter_b: FighterRig
 var focus_world: Vector3 = Vector3.ZERO
+var farthest_fighter_depth: float = 0.0
 var filtered_velocity: Vector3 = Vector3.ZERO
 var view_yaw: float = 0.6
 var shot_kind: String = "standing"
@@ -136,8 +138,8 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	_still_time = _still_time + delta if shot_kind == "ground" and not transitioning else 0.0
 	shot.fov_deg += breath(shot_kind, _still_time)
 	var points: PackedVector3Array = framing_points()
-	_update_focus(points, delta)
 	var authored: OriginalCameraShots.Shot = _authored_shot(transitioning, bout_finished)
+	_update_focus(points, delta, authored)
 	if authored != null:
 		_follow_authored(authored, points, delta)
 		return
@@ -174,7 +176,6 @@ func _follow_authored(
 	global_position = global_position.lerp(
 		safe_position(frame * shot.position), blend_weight(POSITION_RESPONSE, delta)
 	)
-	focus_world = focus_world.lerp(frame * shot.target, blend_weight(FOCUS_RESPONSE, delta))
 	look_at(focus_world, Vector3.UP)
 	# The authored lens fits the original bodies in the original pose; open it
 	# when a hand, a foot or a head of these fighters would leave the frame
@@ -228,13 +229,18 @@ func _subject_center(points: PackedVector3Array) -> Vector3:
 	return center
 
 
-func _update_focus(points: PackedVector3Array, delta: float) -> void:
+func _update_focus(points: PackedVector3Array, delta: float, authored: OriginalCameraShots.Shot) -> void:
 	var center: Vector3 = _subject_center(points)
 	var velocity: Vector3 = ((center - _previous_center) / delta).limit_length(MAX_LEAD_SPEED_MPS)
 	filtered_velocity = filtered_velocity.lerp(velocity, blend_weight(VELOCITY_RESPONSE, delta))
 	_previous_center = center
 	var target: Vector3 = center + filtered_velocity * LEAD_SECONDS
-	focus_world = focus_world.lerp(target, blend_weight(FOCUS_RESPONSE, delta))
+	# Blend the two targets before damping. Two successive lerps doubled the
+	# tracking rate on the first tick of an authored shot.
+	if authored != null:
+		target = target.lerp(clip_space.global_transform * authored.target, 0.5)
+	var response: float = AUTHORED_FOCUS_RESPONSE if authored != null else FOCUS_RESPONSE
+	focus_world = focus_world.lerp(target, blend_weight(response, delta))
 
 
 func _desired_yaw() -> float:
@@ -398,9 +404,13 @@ func _framing_tangent(points: PackedVector3Array) -> float:
 	var camera_inverse: Transform3D = global_transform.affine_inverse()
 	var tangent: float = 0.0
 	var aspect: float = _viewport_aspect()
-	for point: Vector3 in points:
-		var local: Vector3 = camera_inverse * point
+	farthest_fighter_depth = 0.0
+	var fighter_points: int = FRAMING_BONES.size() * 2
+	for index: int in points.size():
+		var local: Vector3 = camera_inverse * points[index]
 		var depth: float = maxf(-local.z, near)
+		if index < fighter_points:
+			farthest_fighter_depth = maxf(farthest_fighter_depth, depth)
 		tangent = maxf(tangent, (absf(local.y) + FRAME_MARGIN_UP_M) / depth)
 		tangent = maxf(tangent, (absf(local.x) + FRAME_MARGIN_SIDE_M) / (depth * aspect))
 	return tangent

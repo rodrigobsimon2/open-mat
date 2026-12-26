@@ -69,12 +69,15 @@ func _process(_delta: float) -> void:
 func follow() -> void:
 	## Lays every patch under its bone as the rig is posed now.
 	var world: Transform3D = rig.skeleton.global_transform
+	var shown: bool = rig.is_visible_in_tree()
 	for index: int in range(_decals.size()):
 		var at: Vector3 = world * rig.skeleton.get_bone_global_pose(_bone_ids[index]).origin
 		var radius: float = RADII_M[index]
 		var weight: float = strength_at(at.y - mat_height_m - radius)
 		var decal: Decal = _decals[index]
-		decal.visible = rig.is_visible_in_tree() and weight > 0.0
+		decal.visible = shown and weight > 0.0
+		if not decal.visible:
+			continue
 		decal.albedo_mix = weight
 		var width: float = 2.0 * SPREAD * (radius + maxf(at.y - mat_height_m - radius, 0.0))
 		decal.size = Vector3(width, DEPTH_M, width)

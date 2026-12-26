@@ -91,6 +91,7 @@ static func start(career: CareerSession, block: int, from: Node) -> GymSession:
 
 
 func _ready() -> void:
+	add_to_group(PhonePad.FULL_CONTROLS)
 	SoundtrackPlayer.ensure(get_tree()).set_muffled(true)
 	room = GymRoom.new()
 	add_child(room)

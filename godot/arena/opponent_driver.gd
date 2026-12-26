@@ -109,6 +109,15 @@ func view() -> OpponentBrain.BoutView:
 		return out
 	if director.rules != null and director.rules.round_seconds > 0.0:
 		out.time_left_share = clampf(director.time_left / director.rules.round_seconds, 0.0, 1.0)
+	var adcc: AdccMatch = director.adcc
+	if adcc != null:
+		if adcc.stage == AdccMatch.Stage.OVERTIME:
+			out.time_left_share = clampf(director.time_left / director.rules.championship_seconds, 0.0, 1.0)
+		out.points_rules = adcc.stage >= AdccMatch.Stage.POINTS
+		out.score_diff = (adcc.cards[1].net() - adcc.cards[0].net()) * 10
+		out.stabilizing = out.points_rules and adcc.pending_fighter == 1
+		out.stall_share = adcc.cards[1].idle_seconds / AdccMatch.STALL_INTERVAL
+		return out
 	var points: IbjjfMatch = director.points
 	if points != null:
 		out.points_rules = true

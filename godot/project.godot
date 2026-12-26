@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Open Mat"
-config/version="1.0.11"
+config/version="1.0.12"
 run/main_scene="res://arena/title_presentation.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -28,6 +28,7 @@ config/windows_native_icon="res://assets/app/icon.ico"
 UpdateBoot="*res://updates/update_boot.gd"
 FocusRing="*res://arena/focus_ring.gd"
 Preferences="*res://arena/game_preferences.gd"
+MenuSounds="*res://arena/ui_audio.gd"
 
 [display]
 

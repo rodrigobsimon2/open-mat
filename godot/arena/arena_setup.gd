@@ -23,7 +23,18 @@ static func build_fighters(arena: GrapplingArena) -> void:
 		arena, OpponentBrain.new(arena.opponent_level, null, plan)
 	)
 	for fighter: FighterRig in [arena.fighter_a, arena.fighter_b]:
+		if GraphicsQuality.level == GraphicsQuality.HIGH:
+			_filter_fighter_textures(fighter)
 		_install_motion(fighter)
+
+
+static func _filter_fighter_textures(fighter: FighterRig) -> void:
+	# Keep the more expensive oblique sampling on the two featured athletes.
+	for part: String in [HumanAssembler.BODY_NODE, "HumanRashGuard", "HumanShorts"]:
+		var mesh := fighter.skeleton.get_node_or_null(part) as MeshInstance3D
+		if mesh != null:
+			var material := mesh.material_override as StandardMaterial3D
+			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 
 static func _add_rig(arena: GrapplingArena, rig_name: String) -> FighterRig:

@@ -18,6 +18,7 @@ var _sticks := [Vector2.ZERO, Vector2.ZERO]
 
 
 func _ready() -> void:
+	add_to_group(PhonePad.FULL_CONTROLS)
 	color = UiTokens.PAPER
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pad = get_node("/root/Preferences/PhonePad") as PhonePad

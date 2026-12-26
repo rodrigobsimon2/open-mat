@@ -8,6 +8,7 @@ extends Node
 
 ## Sharp up to this far behind the focus, fully soft TRANSITION_M further.
 const SHARP_BEHIND_M: float = 1.5
+const BODY_MARGIN_M: float = 0.15
 const TRANSITION_M: float = 6.0
 const AMOUNT_STANDING: float = 0.04
 const AMOUNT_GROUND: float = 0.07
@@ -44,5 +45,6 @@ static func amount_for(kind: String) -> float:
 
 
 func _process(delta: float) -> void:
-	_lens.dof_blur_far_distance = _camera.global_position.distance_to(_camera.focus_world) + SHARP_BEHIND_M
+	var background_start: float = _camera.global_position.distance_to(_camera.focus_world) + SHARP_BEHIND_M
+	_lens.dof_blur_far_distance = maxf(background_start, _camera.farthest_fighter_depth + BODY_MARGIN_M)
 	_lens.dof_blur_amount = lerpf(_lens.dof_blur_amount, amount_for(_camera.shot_kind), GrapplingCamera.blend_weight(AMOUNT_RESPONSE, delta))

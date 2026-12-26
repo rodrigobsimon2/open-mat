@@ -469,8 +469,12 @@ func _test_clock(arena: GrapplingArena) -> void:
 	bout.adcc.cards[0].points = 2
 	bout.adcc.cards[1].points = 2
 	bout.time_left = 0.01
+	bout.adcc.cards[1].penalties = 1
+	_expect(arena.opponent.view().behind_late(), "the CPU sees an ADCC deficit from a penalty")
+	bout.adcc.cards[1].penalties = 0
 	bout.advance(0.01)
 	_expect_standing_restart(arena)
+	_expect(is_equal_approx(arena.opponent.view().time_left_share, 1.0), "the CPU starts overtime with a fresh clock")
 	_expect(arena.area_restarts == 1 and arena.state_machine.stamina_a.current == stamina and bout.adcc.cards[0].points == 2 and bout.adcc.cards[1].points == 2, "OT keeps score and stamina without counting an exit")
 	_expect(
 		bout.phase == BoutDirector.Phase.ADCC_OVERTIME and bout.time_left == 240.0,

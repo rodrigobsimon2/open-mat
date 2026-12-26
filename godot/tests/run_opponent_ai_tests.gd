@@ -200,6 +200,13 @@ func _test_reversal_chance() -> void:
 
 func _test_slot_choice() -> void:
 	var brain: OpponentBrain = _seeded_brain(2)
+	var stats := BoutStats.new()
+	stats.blocked(0, RouteTags.PASS, "GROUND_OPENGUARD", "A", "pass")
+	_expect(stats.just_denied(1, "GROUND_OPENGUARD", "A", "pass"), "the attacker remembers the blocked route")
+	_expect(not stats.just_denied(1, "GROUND_OPENGUARD", "B", "pass"), "a different role has different routes")
+	_expect(not stats.just_denied(0, "GROUND_OPENGUARD", "A", "pass"), "a block does not penalize the defender")
+	stats.attempted(1, RouteTags.ADVANCE)
+	_expect(not stats.just_denied(1, "GROUND_OPENGUARD", "A", "pass"), "the next attempt clears the memory")
 	var hold: Dictionary = {"escape": {}}
 	_expect(
 		brain.choose_slot(hold, "SUBMIT_RNC", _ratings(50.0), 0.9, 0.5) == "",

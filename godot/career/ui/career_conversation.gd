@@ -44,6 +44,7 @@ var _settle_frames: int = 0
 
 static func create(panel_size: Vector2, athlete: CafProfile) -> CareerConversation:
 	var talk: CareerConversation = CareerConversation.new()
+	talk.add_to_group(PhonePad.FULL_CONTROLS)
 	talk.name = "Conversation"
 	talk.profile = athlete
 	talk.size = panel_size

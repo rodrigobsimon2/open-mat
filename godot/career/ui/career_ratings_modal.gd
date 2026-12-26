@@ -122,7 +122,7 @@ func remove_selected() -> bool:
 
 
 func secondary() -> void:
-	remove_selected()
+	UiAudio.cue(UiAudio.Cue.BACK if remove_selected() else UiAudio.Cue.LOCKED)
 
 
 func confirm_purchases() -> bool:
@@ -149,12 +149,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"ui_left", true):
 		select(selected - 1)
+		UiAudio.cue(UiAudio.Cue.FOCUS)
 	elif event.is_action_pressed(&"ui_right", true):
 		select(selected + 1)
+		UiAudio.cue(UiAudio.Cue.FOCUS)
 	elif event.is_action_pressed(&"ui_accept"):
-		buy_selected()
+		UiAudio.cue(UiAudio.Cue.CONFIRM if buy_selected() else UiAudio.Cue.LOCKED)
 	elif event.is_action_pressed(CareerHub.SECONDARY):
-		confirm_purchases()
+		UiAudio.cue(UiAudio.Cue.CONFIRM if confirm_purchases() else UiAudio.Cue.LOCKED)
 	else:
 		return
 	get_viewport().set_input_as_handled()

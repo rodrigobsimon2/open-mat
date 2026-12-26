@@ -25,14 +25,38 @@ func _run() -> void:
 	var stopped: Array[Dictionary] = [{}, {}]
 	var chases: PackedInt32Array = PackedInt32Array([0, 0])
 	var taps: PackedInt32Array = PackedInt32Array([0, 0])
+	var repeat_count: Array[int] = [0, 0]
+	var comparisons: Array[int] = [0, 0]
+	var longest_run: Array[int] = [0, 0]
+	var position_count: int = 0
 	for n: int in range(bouts):
 		var flip: bool = n % 2 == 1  # both corners
 		var a: String = ids[1] if flip else ids[0]
 		var b: String = ids[0] if flip else ids[1]
 		var sim: BoutSim = BoutSim.new()
 		sim.setup(_attrs(a, overall), a, _attrs(b, overall), b, hash("%s-%s-%d" % [a, b, n]))
+		var visited: Dictionary = {sim.state: true}
+		var previous: Array[String] = ["", ""]
+		var streak: Array[int] = [0, 0]
 		while not sim.over:
+			var serial: int = sim.serial
 			sim.step()
+			visited[sim.state] = true
+			# Count each started route once, including attempts that get blocked.
+			# The same slot can mean different moves by position and track.
+			if sim.serial != serial:
+				var side: int = sim.actor
+				var who: int = _who(side, flip)
+				var route: String = "%s/%s/%s" % [sim.from_state, sim.track_of(side), sim.slot]
+				if not previous[side].is_empty():
+					comparisons[who] += 1
+				if route == previous[side]:
+					repeat_count[who] += 1
+					streak[side] += 1
+				else:
+					streak[side] = 1
+				longest_run[who] = maxi(longest_run[who], streak[side])
+				previous[side] = route
 			if sim.state == "NEUTRAL" or sim.state.begins_with("CLINCH_"):
 				standing += BoutSim.FRAME
 			elif sim.state.begins_with("SUBMIT_"):
@@ -41,6 +65,7 @@ func _run() -> void:
 				for side: int in range(2):
 					if sim.on_top(side):
 						top[_who(side, flip)] += BoutSim.FRAME
+		position_count += visited.size()
 		methods[sim.method] = int(methods.get(sim.method, 0)) + 1
 		if sim.winner >= 0:
 			wins[_who(sim.winner, flip)] += 1
@@ -56,8 +81,10 @@ func _run() -> void:
 					taps[me] += 1
 	print("%s vs %s · %d bouts · overall %d · wins %d-%d · %s" % [ids[0], ids[1], bouts, overall, wins[0], wins[1], str(methods)])
 	print("per bout: standing %.0fs, in holds %.0fs" % [standing / bouts, holds / bouts])
+	print("distinct states per bout: %.1f" % (float(position_count) / bouts))
 	for me: int in range(2):
 		print("%-16s points %.1f · on top %.0fs · chases %.1f, taps %d" % [ids[me], points[me] / bouts, top[me] / bouts, float(chases[me]) / bouts, taps[me]])
+		print("   repeated own route: %d/%d · longest run %d" % [repeat_count[me], comparisons[me], longest_run[me]])
 		var parts: PackedStringArray = []
 		for tag: String in RouteTags.ALL:
 			if tried[me].has(tag) and tag not in ["release", "reset"]:

@@ -61,6 +61,7 @@ func month_step(step: int) -> void:
 	if pages <= 1:
 		return
 	page = posmod(page + step, pages)
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	_focus_key = ""
 	refresh()
 	focus_default()
@@ -231,6 +232,7 @@ func _cycle_type() -> void:
 
 
 func _after_filter(which: int) -> void:
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	page = 0
 	_focus_filter = which
 	hub.refresh_all()

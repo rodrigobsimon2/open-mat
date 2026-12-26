@@ -188,6 +188,8 @@ func current_view() -> CareerTab:
 
 func switch_tab(index: int) -> void:
 	var next_tab: int = posmod(index, tabs.size())
+	if next_tab != active_tab:
+		UiAudio.cue(UiAudio.Cue.SWITCH)
 	active_tab = next_tab
 	fight_day.visible = false
 	for tab_index: int in range(tabs.size()):
@@ -228,6 +230,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if venue_store:
 		get_viewport().set_input_as_handled()
 		if event.is_action_pressed(&"ui_cancel"):
+			UiAudio.cue(UiAudio.Cue.BACK)
 			store_closed.emit()
 		return
 	if event.is_action_pressed(PauseMenu.ACTION):
@@ -245,6 +248,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(SECONDARY) and not fight_day.visible:
 		current_view().tertiary()  # △: the messages, or the skip on CENTRAL
 	elif event.is_action_pressed(&"ui_cancel") and not fight_day.visible and active_tab != 0:
+		UiAudio.cue(UiAudio.Cue.BACK)
 		switch_tab(0)  # ○: back to CENTRAL
 	else:
 		return
@@ -283,6 +287,7 @@ func month_input(event: InputEvent) -> int:
 func _modal_input(event: InputEvent) -> void:
 	var top: CareerModal = modals[modals.size() - 1]
 	if event.is_action_pressed(&"ui_cancel") and top.closable:
+		UiAudio.cue(UiAudio.Cue.BACK)
 		top.close()
 	elif event.is_action_pressed(PRIMARY):
 		top.secondary()  # □: the second answer

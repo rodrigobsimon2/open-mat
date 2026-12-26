@@ -134,4 +134,8 @@ func review(scale: float, frame_ms: float) -> float:
 	_floored = 0
 	_calm += 1
 	var next: float = next_scale(scale, last_cost_ms, budget_ms, lowest)
+	# CPU and GPU work can overlap. On High, keep the current detail while
+	# delivery tracks the target, even when their summed cost looks busy.
+	if GraphicsQuality.level == GraphicsQuality.HIGH and next < scale and frame_ms <= budget_ms * 1.03:
+		return scale
 	return scale if next > scale and _calm < CALM_WINDOWS else next

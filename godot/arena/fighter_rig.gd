@@ -56,6 +56,26 @@ signal clip_finished(clip_name: String)
 
 ## The rigged fighter scene, read once for every rig.
 static var _packed: PackedScene = null
+var _bout_skin: StandardMaterial3D
+const SWEAT_ROUGHNESS: float = 0.50
+
+
+func reset_sweat() -> void:
+	var body := skeleton.get_node_or_null(HumanAssembler.BODY_NODE) as MeshInstance3D
+	_bout_skin = body.material_override as StandardMaterial3D if body != null else null
+	if _bout_skin != null:
+		_bout_skin.roughness = HumanMaterials.SKIN_ROUGHNESS
+
+
+func update_sweat(pool: StaminaPool) -> void:
+	# Only accumulated exertion in this bout counts. A break can restore
+	# stamina, but the skin stays damp until the next bout.
+	if _bout_skin == null:
+		return
+	var effort: float = clampf(pool.lost_ceiling / (0.30 * pool.base_max), 0.0, 1.0)
+	var target: float = lerpf(HumanMaterials.SKIN_ROUGHNESS, SWEAT_ROUGHNESS, effort)
+	if target < _bout_skin.roughness:
+		_bout_skin.roughness = move_toward(_bout_skin.roughness, target, 0.002)
 
 
 func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> void:

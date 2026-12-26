@@ -53,6 +53,8 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | Componente | Onde | Licença ou condição |
 | --- | --- | --- |
 | [Godot Engine](https://godotengine.org/license/) | motor | MIT |
+| [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds), [versão WAV de Calinou](https://github.com/Calinou/kenney-interface-sounds), cinco efeitos adaptados | `godot/assets/audio/ui/` | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Maaack’s UI Sound Controller 1.7.1](https://github.com/Maaack/Godot-UI-Sound-Controller/tree/v1.7.1), Marek Belski | `godot/addons/maaacks_ui_sound_controller/` | [MIT](godot/addons/maaacks_ui_sound_controller/LICENSE.txt) |
 | [MakeHuman](https://static.makehumancommunity.org/about/license.html), malha, roupas e biblioteca de barbas | `godot/assets/humans/` | CC0 |
 | CAP Hairstyle Overhaul (QuadDubs), com os Hidden Hairstyles (Lisocacci), mods de NBA 2K25 | 60 cortes em `godot/assets/humans/strands/`, convertidos por `tools/strands/pack.py` | Publicado sem licença escrita. Os direitos são dos autores e, no que vier do jogo, da 2K |
 | MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |

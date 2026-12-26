@@ -79,6 +79,7 @@ static func create(
 
 
 func _ready() -> void:
+	add_to_group(PhonePad.FULL_CONTROLS)
 	MixamoMotion.install(rig)
 	_contact = MatContact.new(rig)
 	_walk_speed = MixamoMotion.speed(WALK_CLIP)

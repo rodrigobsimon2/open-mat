@@ -94,6 +94,7 @@ func move(step: Vector2i) -> void:
 	if step.y != 0:
 		cursor.x = mini(cursor.x, width - 1) if width == ROWS[0].size() else clampi(cursor.x * width / ROWS[0].size(), 0, width - 1)
 	cursor.x = posmod(cursor.x + step.x, width)
+	UiAudio.cue(UiAudio.Cue.FOCUS)
 	_refresh()
 
 
@@ -101,6 +102,7 @@ func press(key: String) -> void:
 	var edit: LineEdit = current_field()
 	if edit == null:
 		return
+	UiAudio.cue(UiAudio.Cue.CONFIRM)
 	match key:
 		"DEL":
 			edit.text = edit.text.left(maxi(edit.text.length() - 1, 0))
@@ -122,12 +124,14 @@ func press(key: String) -> void:
 func _type(text: String) -> void:
 	var edit: LineEdit = current_field()
 	if edit.max_length > 0 and edit.text.length() >= edit.max_length:
+		UiAudio.cue(UiAudio.Cue.LOCKED)
 		return
 	edit.text += text
 	edit.caret_column = edit.text.length()
 
 
 func switch_field(step: int) -> void:
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	field_index = posmod(field_index + step, fields.size())
 	_refresh()
 
@@ -149,9 +153,11 @@ func type_key(event: InputEventKey) -> void:
 		KEY_TAB:
 			switch_field(-1 if event.shift_pressed else 1)
 		KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE:
+			UiAudio.cue(UiAudio.Cue.BACK if event.keycode == KEY_ESCAPE else UiAudio.Cue.CONFIRM)
 			close()
 		_:
 			if event.unicode >= 32:
+				UiAudio.cue(UiAudio.Cue.FOCUS)
 				_type(char(event.unicode))
 				_refresh()
 
@@ -182,6 +188,7 @@ func _input(event: InputEvent) -> void:
 	elif _pad(event, JOY_BUTTON_RIGHT_SHOULDER):
 		switch_field(1)
 	elif _pad(event, JOY_BUTTON_START) or event.is_action_pressed(&"ui_cancel"):
+		UiAudio.cue(UiAudio.Cue.BACK if event.is_action_pressed(&"ui_cancel") else UiAudio.Cue.CONFIRM)
 		close()
 	elif event.is_action_pressed(&"ui_accept"):
 		press(ROWS[cursor.y][cursor.x])

@@ -227,6 +227,8 @@ func fill_stamina() -> void:
 	state_machine.stamina_b.start_at_ceiling(opponent_ceiling)
 	state_machine.stamina_a.drain_scale = WeightEdge.stamina_scale(weight_kg_a, weight_kg_b)
 	state_machine.stamina_b.drain_scale = WeightEdge.stamina_scale(weight_kg_b, weight_kg_a)
+	fighter_a.reset_sweat()
+	fighter_b.reset_sweat()
 
 
 func _setup_camera() -> void:
@@ -280,6 +282,9 @@ func _physics_process(delta: float) -> void:
 		fighter_b.advance_pose(delta)
 		return
 	var in_intro: bool = intro != null and intro.active()
+	if not in_intro and not bout_finished and not interval and frame_counter % 12 == 0:
+		fighter_a.update_sweat(state_machine.stamina_a)
+		fighter_b.update_sweat(state_machine.stamina_b)
 	if is_transitioning:
 		transition_frames += 1
 	else:

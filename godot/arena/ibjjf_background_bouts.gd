@@ -46,6 +46,7 @@ class Pair:
 	var wait: float = 0.0
 	var moves: int = 0
 	var referee: FighterRig
+	var deferred_seconds: float = 0.0
 
 
 ## The mat this bout is called to, from the hall's default one (EventVenue.mat_center): the
@@ -59,6 +60,7 @@ var pairs: Array[Pair] = []
 var mat_centers: Array[Vector2] = []
 var adaptive_pose_rate: bool = false
 var _accumulator: float = 0.0
+var _pose_phase: int = -1
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -181,8 +183,31 @@ func _process(delta: float) -> void:
 		return
 	var step: float = _accumulator
 	_accumulator = 0.0
-	for pair: Pair in pairs:
-		_advance(pair, step)
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var planes: Array[Plane] = []
+	if camera != null and _pose_phase >= 0 and step < 2.0 * POSE_STEP_SEC:
+		planes = camera.get_frustum()
+	_pose_phase = (_pose_phase + 1) % 2
+	for index: int in pairs.size():
+		var pair: Pair = pairs[index]
+		# Stagger the cheaper off-camera updates. Both athletes and the
+		# referee keep the same clock and catch up together on a camera cut.
+		if index % 2 == _pose_phase and pair.deferred_seconds == 0.0 and _outside_shot(pair, planes):
+			pair.deferred_seconds = step
+			continue
+		_advance(pair, step + pair.deferred_seconds)
+		pair.deferred_seconds = 0.0
+
+
+func _outside_shot(pair: Pair, planes: Array[Plane]) -> bool:
+	if planes.is_empty():
+		return false
+	var center: Vector3 = to_global(Vector3(pair.center.x, 1.0, pair.center.y))
+	for plane: Plane in planes:
+		# Leave room for outstretched limbs beyond the anchor's travel.
+		if plane.distance_to(center) > MAT_RADIUS_M + 2.0:
+			return true
+	return false
 
 
 static func pose_step_sec(render_scale: float) -> float:

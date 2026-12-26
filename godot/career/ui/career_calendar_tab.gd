@@ -147,6 +147,10 @@ func month_step(step: int) -> void:
 	# From the current month to a season ahead (there is nothing to plan later).
 	var today: int = state.year * 12 + state.month - 1
 	index = clampi(index, today, today + MONTHS_AHEAD)
+	if index == view_year * 12 + view_month - 1:
+		UiAudio.cue(UiAudio.Cue.LOCKED)
+		return
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	view_year = index / 12
 	view_month = index % 12 + 1
 	refresh()
@@ -408,12 +412,14 @@ func _on_day_pressed(day: int) -> void:
 func _on_register(event: CareerCalendar.CareerEvent) -> void:
 	focused_day = _day_shown(event)
 	if hub.session.state.registrations.has(event.id):
-		hub.session.unregister(event)  # refused in fight week (the call says so)
+		if not hub.session.unregister(event):
+			UiAudio.cue(UiAudio.Cue.LOCKED)
 		hub.refresh_all()
 		focus_default()
 		return
 	var reason: String = hub.session.register_block_reason(event)
 	if not reason.is_empty():
+		UiAudio.cue(UiAudio.Cue.LOCKED)
 		return
 	if event.invite_only:
 		if hub.session.register(event):

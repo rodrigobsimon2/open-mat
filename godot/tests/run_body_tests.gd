@@ -504,6 +504,14 @@ func _test_render_budget() -> void:
 	for _window: int in range(RenderBudget.CALM_WINDOWS):
 		budget.review(0.9, 16.7)
 	_expect(is_equal_approx(budget.review(0.9, 16.7), 0.95), "only after a calm spell")
+	var previous_level: String = GraphicsQuality.level
+	GraphicsQuality.level = GraphicsQuality.HIGH
+	budget.last_cost_ms = 18.0
+	_expect(is_equal_approx(budget.review(1.0, 16.7), 1.0), "high keeps native resolution when busy frames arrive on time")
+	_expect(is_equal_approx(budget.review(1.0, 18.0), 0.9), "high still reacts to a busy window slipping behind")
+	GraphicsQuality.level = GraphicsQuality.MEDIUM
+	_expect(is_equal_approx(budget.review(1.0, 16.7), 0.9), "medium keeps its preventive reduction")
+	GraphicsQuality.level = previous_level
 	holder.free()
 
 
@@ -660,6 +668,24 @@ func _test_arena() -> void:
 	for _i: int in range(30):
 		await physics_frame
 	_expect(arena.fighter_a.pose_blend.bones.size() < 40, "pose blend limited to keyed bones")
+	var blue: FighterRig = arena.fighter_a
+	var red: FighterRig = arena.fighter_b
+	var effort := StaminaPool.new(100.0)
+	effort.start_at_ceiling(0.7)
+	blue.update_sweat(effort)
+	_expect(is_equal_approx(blue._bout_skin.roughness, HumanMaterials.SKIN_ROUGHNESS), "career fatigue starts dry")
+	effort.apply_drain(60.0, 0.6)
+	for sample: int in 60:
+		blue.update_sweat(effort)
+	_expect(is_equal_approx(blue._bout_skin.roughness, FighterRig.SWEAT_ROUGHNESS), "sweat reaches a bounded sheen")
+	_expect(is_equal_approx(red._bout_skin.roughness, HumanMaterials.SKIN_ROUGHNESS), "each athlete has independent skin")
+	blue.reset_sweat()
+	_expect(is_equal_approx(blue._bout_skin.roughness, HumanMaterials.SKIN_ROUGHNESS), "new bout clears sweat")
+	for rig: FighterRig in [blue, red]:
+		for part: String in [HumanAssembler.BODY_NODE, "HumanRashGuard", "HumanShorts"]:
+			var mesh := rig.skeleton.get_node(part) as MeshInstance3D
+			var material := mesh.material_override as StandardMaterial3D
+			_expect(material.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC, "high uses anisotropic filtering on " + part)
 	await _test_hold_loop_is_steady(arena)
 	await _test_ragdolls_keep_bodies_apart(arena)
 	arena._enter_idle_state("NEUTRAL")

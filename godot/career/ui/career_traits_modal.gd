@@ -143,6 +143,7 @@ func selected_id() -> String:
 
 
 func move(step: Vector2i) -> void:
+	UiAudio.cue(UiAudio.Cue.SWITCH)
 	var groups: int = FighterTraits.GROUPS.size()
 	cursor.x = posmod(cursor.x + step.y, groups)
 	var size_now: int = FighterTraits.in_group(FighterTraits.GROUPS[cursor.x]).size()
@@ -171,6 +172,7 @@ func act() -> bool:
 		done = profile.unequip_trait(id)
 	else:
 		done = profile.equip_trait(id, hub.session.state.trait_slots())
+	UiAudio.cue(UiAudio.Cue.CONFIRM if done else UiAudio.Cue.LOCKED)
 	if done:
 		hub.session.save()
 	_refresh()

@@ -315,6 +315,18 @@ func _phone_client(pad: PhonePad, key: String) -> WebSocketPeer:
 	return ws
 
 
+func _phone_messages(client: WebSocketPeer) -> Array[String]:
+	var messages: Array[String] = []
+	for tick in 5:
+		await physics_frame
+		client.poll()
+		while client.get_available_packet_count():
+			var message := client.get_packet().get_string_from_ascii()
+			if message != "alive":
+				messages.append(message)
+	return messages
+
+
 func _test_phone() -> void:
 	var pad := root.get_node("Preferences/PhonePad") as PhonePad
 	_expect(pad.address.is_empty() and not pad.is_physics_processing(), "no LAN listener before pairing")
@@ -333,12 +345,39 @@ func _test_phone() -> void:
 	var second := await _phone_client(pad, key)
 	_expect(pad.connected() and second.get_ready_state() != WebSocketPeer.STATE_OPEN, "another tab cannot take control")
 	second.close(-1)
+	var saved := GamePreferences.vibration
+	var messages := await _phone_messages(client)
+	_expect("ready" in messages and "layout:menu" in messages and "vibration:" + str(int(saved)) in messages, "paired phone receives the menu and vibration preference")
+	var arena := GrapplingArena.new()
+	var pause := PauseMenu.new()
+	pause.arena = arena
+	root.add_child(pause)
+	_expect(await _phone_messages(client) == ["layout:fight"], "one layout update for a fight")
+	arena.practice = true
+	_expect(await _phone_messages(client) == ["layout:practice"], "practice keeps lesson controls")
+	arena.practice = false
+	arena.bout_finished = true
+	_expect(await _phone_messages(client) == ["layout:menu"], "ceremony restores face buttons")
+	arena.bout_finished = false
+	_expect(await _phone_messages(client) == ["layout:fight"], "restart restores fight controls")
 	paused = true
+	_expect(await _phone_messages(client) == ["layout:menu"], "pause restores navigation")
+	pause.free()
+	arena.free()
 	client.send(PackedByteArray([0xc0, 2, 127, 0, 0, 129]))
 	for step in 6:
 		await physics_frame
 	_expect(PadModifiers.stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y) == Vector2.RIGHT and PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y) == Vector2.UP, "both sticks in one packet")
 	_expect(PadModifiers.l2_held() and PadModifiers.r2_held() and Input.is_action_pressed("grapple_submission") and Input.is_action_pressed("grapple_block"), "triggers and stick click together while paused")
+	GamePreferences.vibration = true
+	await _phone_messages(client)
+	GamePreferences.defense_feedback(false)
+	GamePreferences.defense_feedback(true)
+	_expect(await _phone_messages(client) == ["block", "reversal"], "active phone receives distinct defense feedback")
+	GamePreferences.vibration = false
+	GamePreferences.defense_feedback(true)
+	_expect(await _phone_messages(client) == ["vibration:0"], "disabled vibration suppresses defense feedback")
+	GamePreferences.vibration = saved
 	if pad.connected():
 		pad._player.expires = 0
 	for step in 4:
@@ -354,6 +393,7 @@ func _test_phone() -> void:
 		root.add_child(options)
 		options.open_phone()
 		_expect(options.phone_panel.back.has_focus() and options.phone_panel.disconnect.visible, "paired menu has focus in " + lang)
+		_expect(pad._layout() == "full", "pairing keeps both sticks in " + lang)
 		options.phone_panel.back.pressed.emit()
 		_expect(options.phone.has_focus() and pad.connected(), "back keeps the session in " + lang)
 		options.free()

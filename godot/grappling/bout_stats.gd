@@ -17,6 +17,8 @@ var counters: Array[Dictionary] = [{}, {}]
 var attempts: Array[Dictionary] = [{}, {}]
 var done: Array[Dictionary] = [{}, {}]
 var stopped: Array[Dictionary] = [{}, {}]
+## One decision of memory per attacker, separate from the bout-wide tag counts.
+var _denied: Array[Dictionary] = [{}, {}]
 ## Submission chases: [fighter] -> Array of {"kind", "peak" 0..1, "result"}.
 var chases: Array[Array] = [[], []]
 var hold_seconds: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
@@ -61,6 +63,7 @@ func count(fighter: int, key: String) -> int:
 
 
 func attempted(fighter: int, tag: String) -> void:
+	_denied[fighter].clear()
 	_bump(attempts, fighter, tag)
 
 
@@ -94,8 +97,15 @@ func completed(fighter: int, tag: String, from_state: String) -> void:
 			add(fighter, "entry")
 
 
-func blocked(defender: int, tag: String) -> void:
+func just_denied(fighter: int, state: String, track: String, slot: String) -> bool:
+	var route: Dictionary = _denied[fighter]
+	return not route.is_empty() and route.state == state and route.track == track and route.slot == slot
+
+
+func blocked(defender: int, tag: String, state: String = "", track: String = "", slot: String = "") -> void:
 	## The defender stopped the opponent's tagged transition.
+	if not slot.is_empty():
+		_denied[1 - defender] = {"state": state, "track": track, "slot": slot}
 	_bump(stopped, defender, tag)
 	add(defender, "blocks")
 	match tag:
