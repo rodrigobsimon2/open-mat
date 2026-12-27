@@ -3,14 +3,14 @@ extends SceneTree
 ## capturas dessas posições e corrija elas"): each state in the arguments is
 ## entered, both sides (normal and mirrored), settled like
 ## measure_skin_crossing.gd and drawn from four cameras round the pair. The
-## picture is the arena's own, with the separation pass on, in a plain studio
+## picture is the arena's own, as a bout draws it, in a plain studio
 ## (PlainStudio, no venue: ~2 s a picture after ~1 min of start, the venue took ~50 s).
 ## Writes <out_dir>/<STATE>.png, a sheet of 4 x 2 views; SHOTS=1 also saves each.
 ## Usage (Linux, software Vulkan):
 ##   VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run -a godot
 ##     --fixed-fps 60 --path godot --resolution 1280x720 -s tools/capture_holds.gd
 ##     -- <out_dir> STATE [STATE ...]
-## SKIN_SEPARATION=0 in the environment draws the ragdoll as it is; FOCUS="Bip Head"
+## SKIN_SEPARATION=1 in the environment turns the separation pass on; FOCUS="Bip Head"
 ## looks at the middle of that bone of the two fighters, ZOOM=0.5 comes half as near.
 
 const BLEND_FRAMES: int = 24

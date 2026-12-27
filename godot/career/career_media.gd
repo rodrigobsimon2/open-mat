@@ -9,8 +9,8 @@ extends RefCounted
 ## - magazine cover (after a Grand Slam / ADCC / belt win): +600 followers and a cover
 ##   to keep (cover_data, MagazineCover);
 ## - Joe Rogan Experience (followers 6000+): +1500 followers;
-## - sponsors: regional and global brands, by followers and record, at most one offer
-##   every twelve weeks (CareerSponsorMerit); terms and quests in CareerSponsorship;
+## - sponsors: only renewals are written; the athlete signs a brand himself in
+##   ENDORSEMENTS & DEALS (CareerSponsorship.choose, CareerSponsorMerit);
 ## - BJJ Fanatics asks for an instructional (+followers and a fee on the day) and
 ##   invented academy owners for a seminar (a fee and followers), paid on accepting
 ##   (operator 16/12/2026: "seminário e instrucional viram mensagens também");

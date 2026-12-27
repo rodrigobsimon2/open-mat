@@ -6,7 +6,7 @@ Chain (data, 24/11/2026; see AGENTS.md):
   S* submissions, E* exit, V* clinch break); field_b[:6] = technique id
   ("????????" = filled per fighter from static_x:sys/tmlist, keyed by action);
 - field_c = {condition, layer, code[2], extra[2]}; condition "0" = always.
-  Conditional rows kept (AGENTS.md 2.1): "K" (0x14,
+  Conditional rows kept: "K" (0x14,
   side/symmetry *(fighter+0x3c7c) == 1, 0x82db0a28) and "N".."R" (0x17..0x1b,
   base/side 0x72f0/0x72f4 via 0x82dc8048 -> 0x82dc21c8). Skipped: cage
   "F".."I" (0x82db1918) and rocked "L", "M", "S" (0x82db0a28). A plain row
@@ -224,7 +224,7 @@ OUT_OF_SCOPE_STATES = ("CLINCH_SINGLELEG", "GROUND_CRUCIFIX")  # operator decisi
 def submission_exits(states: dict[str, dict[str, str]], edges: list[Edge]) -> list[Command]:
     """Exits of a hold (0x82e32af8): L?040 attacker release (L3, kind R, new holds
     only), L?060 chain (kind C) and the defender's winning escape L?030/031/032/
-    070/072 (kind D, role B, often reversing; AGENTS.md 2.4)."""
+    070/072 (kind D, role B, often reversing)."""
     exits = []
     for motion, start, end, inverts in sorted(set(edges)):
         number = motion[2:5]

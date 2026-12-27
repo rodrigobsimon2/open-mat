@@ -62,14 +62,14 @@ Só estado: opacidade e posição em até 0,22 s; nada decorativo. Com
 
 `tools/build_career_icons.py` → `godot/assets/career/icons/*.svg`: placa
 quadrada `PAPER_3` com filete `RULE`, desenho em `INK` com traço 6/96 e a cor
-da categoria só num filete curto embaixo. Os três patrocinadores locais
-mantêm a placa colorida (fazem as vezes de logo); medalhas, troféu e cinturão
-mantêm as cores do objeto.
+da categoria só num filete curto embaixo. Medalhas, troféu e cinturão mantêm
+as cores do objeto. Logo escuro fica numa placa branca (`UiTokens.LOGO_PLATE`).
 
 ## Prompts
 
-Só glifos DualSense desenhados (`PadGlyphs`), rodapé sem placa
-(`UiKit.prompt_bar`), rótulo em caixa de frase depois do glifo.
+Só glifos desenhados (`PadGlyphs`), escritos no código com os símbolos do
+DualSense e trocados pelo conjunto do aparelho em uso. Rodapé sem placa
+(`UiKit.prompt_bar`), rótulo em caixa alta depois do glifo.
 
 ## Aviso (toast)
 
@@ -81,5 +81,5 @@ Entra subindo 16 px em 0,22 s, não pega o foco e fica até a ação.
 ## Conferir
 
 - Captura offscreen dos estados: `godot/tools/capture_ui_audit.gd` (grupos
-  `title`, `caf`, `career`, `arena`, `practice`), ver AGENTS.md.
-- Revisão no Impeccable: `tools/ui_bridge/audit` (AGENTS.md).
+  `title`, `caf`, `career`, `arena`, `practice`).
+- Revisão no Impeccable: `tools/ui_bridge/audit` (comando no `AGENTS.md`).

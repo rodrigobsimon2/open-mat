@@ -159,8 +159,8 @@ The `run:` step fails on a non-zero exit code by itself; the discipline lives in
 ## Related skills
 
 - `godot-gdscript`: language rules, plus a compile check for every script in the project.
-- `godot-2d-movement`, `godot-animation`: ready-made headless tests for controllers and
-  animation states that plug into this runner.
+- `godot-animation`: a ready-made headless test for animation states that plugs into this
+  runner.
 - `godot-export`: exporting builds in CI, a different `--headless` use.
 
 ## Version notes

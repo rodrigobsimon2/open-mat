@@ -16,6 +16,8 @@ use std::path::Path;
 use std::{env, fs, io, process};
 
 const SOURCE_EXTENSIONS: [&str; 4] = ["gd", "tscn", "tres", "gdshader"];
+/// Files of `godot/` no suite reads: script ids and the folder guides (`AGENTS.md`).
+const UNTESTED_EXTENSIONS: [&str; 2] = [".uid", ".md"];
 /// Changes here change every suite or the way they run.
 const WHOLE_RUN: [&str; 5] = [
     "godot/project.godot",
@@ -135,7 +137,7 @@ fn select(
         }
         let Some(inside) = path.strip_prefix("godot/") else { continue };
         let inside = inside.strip_suffix(".import").unwrap_or(inside);
-        if inside.ends_with(".uid") {
+        if UNTESTED_EXTENSIONS.iter().any(|extension| inside.ends_with(extension)) {
             continue;
         }
         if !exists(inside) {
@@ -245,6 +247,11 @@ mod tests {
     fn a_changed_suite_runs_and_other_folders_run_nothing() {
         assert_eq!(pick(&["godot/tests/run_menu_tests.gd"]), suites(&["menu"]));
         assert_eq!(pick(&["AGENTS.md", "tools/blender/x.py", "godot/a.gd.uid"]), suites(&[]));
+    }
+
+    #[test]
+    fn a_folder_guide_runs_nothing() {
+        assert_eq!(pick(&["godot/career/AGENTS.md", "godot/career/CLAUDE.md"]), suites(&[]));
     }
 
     #[test]

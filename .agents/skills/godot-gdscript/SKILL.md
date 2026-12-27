@@ -4,7 +4,7 @@ description: >
   GDScript 2.0 for Godot 4.7: static typing, @export and @onready, await and coroutines, and
   porting 3.x code. Use for .gd parse errors ("Cannot infer the type"), a coroutine that never
   resumes, a null @onready variable or upgrade breakage. Not for signals (`godot-signals-groups`),
-  scenes (`godot-nodes-scenes`), C# (`godot-csharp`) or CI tests
+  scenes (`godot-nodes-scenes`) or CI tests
   (`godot-gdscript-headless-testing`).
 ---
 
@@ -128,7 +128,6 @@ func flash() -> void:
 - `godot-nodes-scenes`: scene trees, instancing, autoloads and node paths.
 - `godot-resources`: custom `Resource` classes with `class_name`.
 - `godot-gdscript-headless-testing`: test runners and CI.
-- `godot-csharp`: the same engine through C#.
 
 ## Version notes
 

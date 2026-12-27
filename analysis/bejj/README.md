@@ -4,7 +4,7 @@ Pedido do operador (26/12/2026): "faça um full rea tente extrair as animações
 separar os clipes e ver o que conseguimos explorar deles". Decisão dele em 27/12/2026: "as animações
 do BEJJ eu queria deixar pro kimono mesmo, jogar kimono no game, meia temporada de kimono e meia
 temporada sem kimono". Os clipes são só das lutas de kimono, inclusive os que serviriam sem ele. 93
-cartas estão no jogo (`godot/tools/gi_ground_table.gd`; ver o item **Kimono** do `AGENTS.md`). Os
+cartas estão no jogo (`godot/tools/gi_ground_table.gd`; ver `godot/arena/AGENTS.md`). Os
 arquivos ficam em `analysis/cache/bejj/`, fora do git.
 
 ## Alvo

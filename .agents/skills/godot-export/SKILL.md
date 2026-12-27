@@ -4,8 +4,7 @@ description: >
   Exports Godot 4.7 projects: templates, export_presets.cfg for desktop, Web and Android,
   command-line exports and web COOP/COEP headers. Use on "No export template found", a blank web
   build, a SharedArrayBuffer error or files missing after export. Not for tests in CI
-  (`godot-gdscript-headless-testing`), store uploads (`steam-publish`, `itch-publish`) or netcode
-  (`godot-multiplayer`).
+  (`godot-gdscript-headless-testing`) or store uploads (`steam-publish`, `itch-publish`).
 ---
 
 # Godot Export & Builds (4.x)
@@ -96,7 +95,7 @@ func _ready() -> void:
   `Cross-Origin-Embedder-Policy: require-corp`. Turn threads off, enable the host's option
   (itch.io has one), or use the PWA option that adds the headers. `file://` never works.
 - **Web build looks different** → web always uses the Compatibility renderer.
-- **C# project will not export to web** → not supported in Godot 4; see `godot-csharp`.
+- **C# project will not export to web** → not supported in Godot 4.
 - **Secrets end up in Git** → keystore passwords and encryption keys live in
   `.godot/export_credentials.cfg`, not `export_presets.cfg`. Keep `.godot/` ignored and
   supply secrets in CI through environment variables or a restored file.
@@ -112,8 +111,6 @@ func _ready() -> void:
 ## Related skills
 
 - `godot-gdscript-headless-testing`: tests before the export step in CI.
-- `godot-multiplayer`: the dedicated-server code you export.
-- `godot-csharp`: .NET export limits.
 - `steam-publish` / `itch-publish`: getting the build to players.
 
 ## Version notes

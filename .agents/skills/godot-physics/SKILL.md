@@ -4,8 +4,7 @@ description: >
   Godot 4.7 physics API in 2D and 3D: body and Area types, collision_layer and mask bits, Area
   signals for hurtboxes, RayCast and space queries, and Jolt (3D default since 4.6). Use when
   objects pass through each other, body_entered never fires or a raycast hits itself. Not for
-  engine-neutral jitter and tunnelling (`physics-tuning`) or CharacterBody movement
-  (`godot-2d-movement`).
+  engine-neutral jitter and tunnelling (`physics-tuning`).
 ---
 
 # Godot Physics (4.x, 2D + 3D)
@@ -20,8 +19,7 @@ notes). 2D always uses Godot's own 2D engine.
   detection (triggers, hurtboxes) with `Area`, forces/impulses on a `RigidBody`, or rays
   for line-of-sight and ground checks.
 
-**When *not* to use:** `move_and_slide` controllers → `godot-2d-movement`; tile collision
-setup → `godot-tilemap`; engine-neutral feel (timestep, mass, jitter, CCD strategy) →
+**When *not* to use:** engine-neutral feel (timestep, mass, jitter, CCD strategy) →
 `physics-tuning`.
 
 ## Core workflow
@@ -184,8 +182,6 @@ assertion.
 
 ## Related skills
 
-- `godot-2d-movement` for `CharacterBody2D` controllers.
-- `godot-tilemap` for tile collision shapes and their layers.
 - `physics-tuning` for engine-neutral feel: timestep, mass, drag, CCD, jitter.
 - `godot-3d-essentials` for the 3D scene these bodies live in.
 - `godot-gdscript-headless-testing` to keep Pattern 3 tests in CI.

@@ -1,7 +1,7 @@
 class_name GrapplingEffort
 extends RefCounted
 ## Explicit prototype balance around the recovered two-tier stamina structure.
-## Formula weights/rates are configurable design choices; see atributos_grappling.md.
+## Formula weights/rates are configurable design choices.
 ## Since 01/12/2026 the efficiency uses the rating of the exchange's area
 ## (RouteTags / GrapplingAttributes.TAG_AREAS) and traits scale the costs
 ## (FighterTraits). Explosive scrambles (RouteTags.DYNAMIC) cost up to 12% more

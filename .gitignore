@@ -21,7 +21,7 @@ __pycache__/
 *.tmp
 /UFC Undisputed 3*/
 
-# wwiser v20260808 dump of every bank (222 MB); regenerate per AGENTS.md.
+# wwiser v20260808 dump of every bank (222 MB); tools/wwise_hirc.py was checked against it.
 /analysis/audio/wwiser/
 
 # Rust build output of the rash guard kit tool.

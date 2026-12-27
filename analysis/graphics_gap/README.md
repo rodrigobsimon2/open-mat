@@ -30,8 +30,9 @@ Iris Xe, 1080p, 120 Hz.
 UFC Opens) foram lidas no código. A cena do original é uma academia clara e a
 nossa é um estúdio escuro: a comparação vale para lutadores, lona, sombra e
 pós-processo, não para o fundo. Os valores aplicados são de protótipo, ajustados
-contra as capturas; os valores de luz do original continuam não decodificados
-(`docs/render_original.md`). Validação visual do operador pendente.
+contra as capturas; os valores de luz do original continuam não decodificados.
+Comparação de 06/12/2026, ainda no renderizador Mobile e na Iris Xe: vale pelo que
+descreve do original. O que o jogo faz hoje está em `godot/arena/DESEMPENHO.md`.
 
 ## O que o original faz (observado nas capturas)
 
@@ -158,7 +159,7 @@ contra as capturas; os valores de luz do original continuam não decodificados
 
 | | Proposta | Ganho visual | Custo de GPU na Iris Xe |
 | --- | --- | --- | --- |
-| A | Filtro de sombra suave de médio para baixo (`project.godot`) para pagar o item 1 | bordas um pouco mais granuladas | −1,1 ms (medido em 29/11, `docs/render_original.md`) |
+| A | Filtro de sombra suave de médio para baixo (`project.godot`) para pagar o item 1 | bordas um pouco mais granuladas | −1,1 ms (medido em 29/11) |
 | B | Luz ambiente hemisférica por céu (céu claro em cima, lona embaixo) + reflexo do céu | pele com reflexo largo, como os mapas de cubo do `yPreLight` | **+2,2 ms medido hoje** (10,8 → 13,2); do jeito testado também lavou o contraste. Rejeitado por ora |
 | C | Shader de pele próprio: difusa "wrap" com terminador avermelhado + especular de dois lóbulos + máscara de suor | o maior salto restante na pele | não medido; estimativa +0,3–0,8 ms (só nos pixels de pele) |
 | D | Sombra de contato barata: mancha escura projetada sob cada corpo (o original tem `yPlaneShadowMap`) | pés e costas mais "colados" | não medido; estimativa < 0,3 ms |

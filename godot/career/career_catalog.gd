@@ -1,7 +1,7 @@
 class_name CareerCatalog
 extends RefCounted
 ## Fixed career data from the operator's spec "especificacao_do_modo_carreira_v1_5"
-## (29/11/2026): No-Gi gyms with monthly fee and entry requirements, the weekly
+## (29/11/2026): the gyms, the weekly
 ## action blocks, sponsor tiers, media outlets and organizations. Logos are the
 ## operator's files (assets/career, assets/presentation, assets/venues/bowl/logos);
 ## the ones the checklist still misses (icons) are

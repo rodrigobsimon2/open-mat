@@ -1,6 +1,6 @@
 extends SceneTree
 ## RagdollTracking (bodies against the clip target, as measured on the running
-## original, AGENTS.md "Quinta passada") and the helpers the
+## original, godot/arena/AGENTS.md "Corpos") and the helpers the
 ## measuring tool tools/measure_ragdoll_tracking.gd relies on.
 
 var _passed: int = 0

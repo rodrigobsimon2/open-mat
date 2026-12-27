@@ -4,10 +4,8 @@ extends RefCounted
 ## save (CareerState), the created fighter (CafProfile), the event being
 ## fought with its bracket, and the last bout's summary for the post-fight
 ## screen. `current` survives scene changes (static).
-## Registration costs the event's fee in the batch of the day (CareerCalendar.entry_fee)
-## and nothing else (operator 15/12/2026: "remova do
-## jogo o custo da viagem e escolher entre viagem normal e de luxo etc deixe somente o
-## custo do evento"). Invite-only cards need a contract with that organization.
+## Registration is free since 23/12/2026 and there is no travel (operator 15/12/2026); an
+## older save's fee is given back on unregistering. Invite-only cards need a contract with that organization.
 ## Example: CareerSession.start_new(profile).register(event)
 
 ## What a registration without a known price holds (invited cards, saves up to 0.5.0);

@@ -7,8 +7,8 @@ extends RefCounted
 ## overall). IBJJF
 ## gives two bronzes, so losing a semifinal is 3rd place; losing earlier
 ## places nobody. Multi-fight days wear the stamina ceiling down (-5% per
-## won fight, proto). Opponents are fictional generic fighters (no real
-## athletes; models come from CAF parts). Seeds derive from the event id, so
+## won fight, proto). Opponents come from the roster (CareerRoster); the
+## places left are generated generic fighters. Seeds derive from the event id, so
 ## a reloaded save rebuilds the same bracket.
 ## Example: var cup := CareerTournament.create(event, 64, "BTT"); cup.next_opponent().name
 

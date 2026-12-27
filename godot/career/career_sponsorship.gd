@@ -18,8 +18,8 @@ extends RefCounted
 ##   the mood; a quest missed with the mood at the bottom ends the deal.
 ## - When the term runs out the deal ends; unless the brand is unhappy it comes back as
 ##   a renewal offer that keeps the level.
-## - One brand of each CareerCatalog.SPONSOR_CATEGORIES at a time; a higher-tier offer
-##   replaces the signed rival of its category.
+## - One brand of each CareerCatalog.SPONSOR_CATEGORIES at a time; while it runs no
+##   other brand of its category signs (can_sign).
 ## Example: CareerSponsorship.quest_text(state, state.sponsors["kingz"])
 ##   -> "2 PODIUMS · 1/2 · 9 WK LEFT"
 

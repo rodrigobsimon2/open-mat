@@ -4,7 +4,8 @@ extends SceneTree
 ## Hands, feet, head and pelvis of both fighters are followed while the hold plays: the
 ## jump of a tick is the second difference of the position (what the eye reads as a pop),
 ## p95 and worst in mm; `ms` is the mean time of a physics tick.
-## SKIN_SEPARATION=0 in the environment draws the ragdoll as it is, as the original does.
+## It draws the ragdoll as it is, as the original does; SKIN_SEPARATION=1 in the
+## environment turns the separation pass on.
 ## Run: godot --headless --fixed-fps 60 --path godot -s tools/measure_pose_smoothness.gd -- [STATE ...]
 
 const BLEND_FRAMES: int = 24

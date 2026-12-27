@@ -105,8 +105,8 @@ as licenças, os avisos e o pedido de retirada, está no [`NOTICE.md`](NOTICE.md
 
 ## O repositório
 
-As regras do projeto, as decisões do operador e o mapa do código estão em
-[`AGENTS.md`](AGENTS.md). O sistema visual das telas está em
+As regras do projeto e as decisões do operador estão em
+[`AGENTS.md`](AGENTS.md), que indica o guia de cada pasta do código. O sistema visual das telas está em
 [`DESIGN.md`](DESIGN.md). A página do projeto fica em
 <https://theopenmatgame.space/>: o código dela está em `site/`, e
 [`pages.yml`](.github/workflows/pages.yml) a publica a cada mudança na `main`.

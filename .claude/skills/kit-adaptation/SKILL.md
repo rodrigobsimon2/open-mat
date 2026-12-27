@@ -10,7 +10,7 @@ Any agent can follow this skill: it is also at `.agents/skills/kit-adaptation/`
 the `kit-adaptation.skill` zip to import elsewhere. Paths below are relative to
 the repository root.
 
-Tool reference: `AGENTS.md` ("Kits de rash guard e short"). Tool:
+Clothes and relief: `godot/humans/AGENTS.md` ("Roupas"). Tool:
 `tools/rashguard_kit` (Rust).
 This skill is the working order and the pitfalls already paid for.
 
@@ -173,10 +173,10 @@ art (e.g. a back patch) and key its letters into alpha with ffmpeg `geq`.
 ## 6. Put it in the game (career STORE)
 
 Kits are not picked in the CAF: they are sold in the career STORE
-(`godot/career/career_store.gd`, AGENTS.md "STORE"). Each kit
+(`godot/career/career_store.gd`). Each kit
 entry also needs `"brand"` (a `CareerCatalog.SPONSORS` id; a new brand needs
 a sponsor entry and its logo in `godot/assets/career/sponsors/<id>.png`, dark
-marks listed in `DARK_LOGOS`) and `"price"` in $. The store picture is
+marks listed in `DARK_LOGOS`) and `"price"` in Mat Coins. The store picture is
 `godot/assets/caf/shop/<rashguard|trunks>_<id>.png`, the front view of the art:
 `python3 -I .claude/skills/kit-adaptation/scripts/thumb.py ART.png OUT.png`
 (left half of the art, back painted white, bounding box padded to a square,
@@ -244,4 +244,5 @@ stage by path and check `rtk proxy git diff --cached --stat`.
 - A kit regenerated after a tool change must be compared with the committed
   texture (ffmpeg `blend=all_mode=difference`); keep approved kits unchanged
   unless the operator asks.
-- Only the created fighter wears kits; opponents use plain colours.
+- Rivals high in the rankings wear brand kits too (`CareerRoster.brand_kits`), and a
+  UFC BJJ card dresses both fighters (`EventKits`); the others use the uniform.

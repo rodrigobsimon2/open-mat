@@ -11,8 +11,8 @@ extends RefCounted
 ## - the classes the athlete teaches are a switch outside the blocks (CareerTeaching);
 ## - a new week opens with the blocks of the last one (repeat_camp, operator
 ##   16/12/2026: "repetir o camp");
-## - week 4 closes the month: living cost and the gym fee (the same at every academy)
-##   are charged, and coaching paid (an instructional pays once, on the day: operator
+## - week 4 closes the month: coaching is paid (no living cost or gym fee since
+##   20/12/2026; an instructional pays once, on the day: operator
 ##   18/12/2026). Cash remains at or above zero, accumulated fatigue carries over,
 ##   and month 12 pays the IBJJF ranking prizes.
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,

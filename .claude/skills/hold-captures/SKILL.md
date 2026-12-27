@@ -19,8 +19,9 @@ never use `capture_bout.gd` for this).
 
 One sheet per state, `<out dir>/<STATE>.png`: top row the four views of the
 normal side, bottom row the mirrored side (`arena.turtle_side.side = -1`, how
-half the bout plays it). `SHOTS=1` also saves every picture. `SKIN_SEPARATION=0`
-draws the ragdoll without the separation pass, to compare. Run it in the
+half the bout plays it). `SHOTS=1` also saves every picture. The
+pictures show what a bout draws, the ragdoll alone; `SKIN_SEPARATION=1` turns the
+separation pass on, to compare (off in bouts since 13/12/2026). Run it in the
 background and read the sheets; one run does many states.
 
 State names: `godot --headless --path godot -s tools/dump_position_graph.gd`,
@@ -33,7 +34,7 @@ or the keys of `GrapplingArena.STATE_TRANSITIONS`. The playable submissions are
 ```sh
 godot --headless --fixed-fps 60 --path godot -s tools/measure_skin_crossing.gd -- STATE ...
 SIDE=-1 …      # the mirrored hold
-SKIN_SEPARATION=0 …   # without the pass
+SKIN_SEPARATION=1 …   # with the separation pass
 BUILD=0.95,0.85 …     # both fighters heavy and muscular
 ```
 
@@ -54,9 +55,9 @@ Balance (sink against gaps, how far joints moved):
 2. Capsules: `godot/arena/skin_separation.gd` swings an arm or leg out of the
    other body, then slides the pair apart when trunks or heads still sink
    (each step is kept only if it lowers the sink). Its tests are in
-   `run_skin_separation_tests.gd`; `SKIN_SEPARATION=0` and `SKIN_SPREAD=0`
-   switch it, or its slide, off for comparing.
-3. Left over after both (AGENTS.md "Separação visual"): the gogoplata head in
+   `run_skin_separation_tests.gd`. It is off in bouts (it cost frame jumps);
+   `SKIN_SEPARATION=1` turns it on and `SKIN_SPREAD=0` drops its slide.
+3. Left over after both (`godot/arena/AGENTS.md`, "Corpos"): the gogoplata head in
    the shin, piggyback choke, heel hook, mount fingers in the chest. The limbs
    there have no lever or sit between two bodies; look at the sheet first.
 4. Re-measure the state on both sides and re-run the arena, ragdoll and
