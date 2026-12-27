@@ -25,13 +25,12 @@ static func build_fighters(arena: GrapplingArena) -> void:
 	for fighter: FighterRig in [arena.fighter_a, arena.fighter_b]:
 		if GraphicsQuality.level == GraphicsQuality.HIGH:
 			_filter_fighter_textures(fighter)
-		_install_motion(fighter, BoutRules.is_gi(arena.ruleset))
-	arena.ground.gi = BoutRules.is_gi(arena.ruleset)
+		_install_motion(fighter)
 
 
 static func _filter_fighter_textures(fighter: FighterRig) -> void:
 	# Keep the more expensive oblique sampling on the two featured athletes.
-	for part: String in [HumanAssembler.BODY_NODE, "HumanRashGuard", "HumanShorts", "HumanGi", "HumanGiChest"]:
+	for part: String in [HumanAssembler.BODY_NODE, "HumanRashGuard", "HumanShorts"]:
 		var mesh := fighter.skeleton.get_node_or_null(part) as MeshInstance3D
 		if mesh != null:
 			var material := mesh.material_override as StandardMaterial3D
@@ -45,10 +44,10 @@ static func _add_rig(arena: GrapplingArena, rig_name: String) -> FighterRig:
 	return rig
 
 
-static func _install_motion(fighter: FighterRig, in_gi: bool) -> void:
+static func _install_motion(fighter: FighterRig) -> void:
 	SubmissionFinish.install(fighter)
 	TurtleSide.install(fighter)
-	for library: String in ExtraMotion.LIBRARY_PATHS + (ExtraMotion.GI_LIBRARY_PATHS if in_gi else [] as Array[String]):
+	for library: String in ExtraMotion.LIBRARY_PATHS:
 		ExtraMotion.install(fighter, library)
 	MirrorBaker.alias_all(fighter)  # after every library: no additions mid-fight
 
@@ -83,9 +82,6 @@ static func bout_appearance(
 	arena: GrapplingArena, base: Dictionary, red: bool, gym_id: String
 ) -> Dictionary:
 	var out: Dictionary = CafStandardUniform.appearance(base, _uniform_style(arena, red, gym_id))
-	if BoutRules.is_gi(arena.ruleset):  # over everything: no rash guard, leggings or brand kit shows
-		out[HumanClothes.GI] = GiWear.rival_colour(base.get("name", arena.red_name), arena.blue_gi) if red else GiWear.valid(arena.blue_gi)
-		return out
 	if arena.blue_shirtless and not red:
 		out[HumanClothes.SHIRTLESS] = true
 	var tights: String = arena.red_leggings if red else arena.blue_leggings
@@ -109,7 +105,6 @@ static func dress_rival(arena: GrapplingArena, rig: FighterRig, name: String, we
 	var base: Dictionary = body.duplicate()
 	base.erase("character")
 	base.erase("height_cm")
-	base["name"] = name
 	# `kits`: a brand's kit of his own, unless it is the very one the player wears.
 	if not kits.is_empty() and (arena.caf_profile == null or kits.get("rashguard_kit") != arena.caf_profile.rashguard_kit):
 		base.merge(kits)

@@ -5,7 +5,7 @@ extends SceneTree
 ## visiveis".
 ## Example: godot --headless --path godot -s tools/build_ufc1_ground.gd -- $PWD/analysis/cache/ufc_mobile_1/ground
 ## A second path packs the pairs of any other game there, without the sounds, only to look at them
-## (tools/capture_pair_clip.gd): … -- $PWD/analysis/cache/bejj/pairs $PWD/analysis/cache/bejj/pairs.res
+## (tools/capture_pair_clip.gd): … -- <folder>/pairs <folder>/pairs.res
 
 const LIBRARY_PATH: String = ExtraMotion.UFC1_GROUND_PATH
 ## Every second frame of the 60 a second is keyed: the turns between are interpolated.

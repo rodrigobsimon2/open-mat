@@ -84,7 +84,7 @@ func _test_contract(skeleton: Skeleton3D) -> void:
 		_expect(part != null, "the part %s was built" % id)
 		if part == null:
 			continue
-		var unknown: Array = Array(part.morph_names()).filter(func(n: String) -> bool: return not n in shapes and n != HumanAssembler.UNDER_GI)
+		var unknown: Array = Array(part.morph_names()).filter(func(n: String) -> bool: return not n in shapes)
 		_expect(unknown.is_empty(), "%s only has the manifest's morphs (%s)" % [id, unknown])
 		var mesh: ArrayMesh = part.mixed({})
 		var foreign: Array = _weighted_binds(mesh).keys().filter(func(b: int) -> bool: return skeleton.find_bone(String(part.skin.get_bind_name(b))) < 0)
@@ -92,7 +92,6 @@ func _test_contract(skeleton: Skeleton3D) -> void:
 		_expect(_most_bones(mesh) <= 4, "%s moves each vertex with at most 4 bones" % id)
 	var body: HumanPart = HumanAssembler.part("body")
 	_expect(shapes.all(func(n: String) -> bool: return n in body.morph_names()), "the body has all %d morphs" % shapes.size())
-	_expect(HumanAssembler.UNDER_GI in body.morph_names(), "and the one that sinks its skin under a gi")
 	for slot: String in HumanAssembler.FIGHTER_SKIN + PackedStringArray(["collar", "torso", "upper", "sleeves", "wrists", "shorts"]):
 		_expect(slot in body.slots, "the skin has the slot %s" % slot)
 

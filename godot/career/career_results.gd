@@ -271,8 +271,7 @@ static func _close_event(
 				"placement": summary.placement,
 				"stars": event.stars,
 				"event": event.name,
-				"absolute": event.absolute,
-				"gi": event.is_gi()
+				"absolute": event.absolute
 			}
 		)
 		summary.ranking_points = IbjjfRanking.points(summary.placement, event.stars, 0)
@@ -282,7 +281,7 @@ static func _close_event(
 	if event.org == "IBJJF" and event.stars > 0:
 		var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
 			state.athlete_label(), str(state.gym().get("name", "")), state.ibjjf_results, state.year, state.month, state.week,
-			CareerRoster.division_for(cup.entrants[0].weight_kg) if cup.entrants[0].weight_kg > 0.0 else IbjjfRanking.DEFAULT_DIVISION, state, true, event.is_gi()
+			CareerRoster.division_for(cup.entrants[0].weight_kg) if cup.entrants[0].weight_kg > 0.0 else IbjjfRanking.DEFAULT_DIVISION, state
 		)
 		var position: int = IbjjfRanking.player_position(rows)
 		if position > 0 and position <= 10 and state.reach_milestone("ibjjf_top10"):

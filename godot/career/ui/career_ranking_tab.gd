@@ -14,21 +14,17 @@ extends CareerTab
 ## (IBJJF, FLOGRAPPLING) and ◀ ▶ the division, with ABSOLUTE after the last one on the
 ## IBJJF table and POUND FOR POUND on FloGrappling's. Each row has the athlete's record,
 ## age, rating and potential as a letter (CareerRoster, CareerCircuit).
-## The IBJJF has two tables, no-gi and gi, each with its prizes; FloGrappling one for
-## everything (operator 27/12/2026). The right side is the athlete's own IBJJF season, in
-## the gi with the gi table up and without it with any other.
+## The right side stays on the athlete's own IBJJF season.
 ## Example: CareerRankingTab.standing(session) -> Vector2i(4, 36)
 
 const SEASON_LABEL: String = "%d OFFICIAL STANDINGS (WEIGHT DIVISION ONLY)"
 const OPEN_LABEL: String = "%d OFFICIAL STANDINGS"
 const TABLE_ROWS: int = 10
-const BOARDS: PackedStringArray = ["IBJJF", "IBJJF GI", "FLOGRAPPLING", "UFC BJJ", "GRAPPLER OF THE YEAR", "BREAKTHROUGH GRAPPLER", "SUBMISSION OF THE YEAR"]
-const GI_BOARD: int = 1
-const FLO_BOARD: int = 2
-const UFC_BOARD: int = 3
+const BOARDS: PackedStringArray = ["IBJJF", "FLOGRAPPLING", "UFC BJJ", "GRAPPLER OF THE YEAR", "BREAKTHROUGH GRAPPLER", "SUBMISSION OF THE YEAR"]
+const UFC_BOARD: int = 2
 ## From here on, FloGrappling's nominees for each award of FloAward.AWARDS, with the vote
 ## as it stands (operator 25/12/2026: "fechar uma lista igual no 2K e no site da flo").
-const AWARD_BOARD: int = 4
+const AWARD_BOARD: int = 3
 const AWARD_LABEL: String = "%d NOMINEES · THE VOTE AS IT STANDS TODAY"
 const POUND_FOR_POUND: String = "POUND FOR POUND"
 
@@ -43,9 +39,9 @@ func build() -> void:
 	pass
 
 
-static func rows_for(session: CareerSession, gi: bool = false) -> Array[Dictionary]:
+static func rows_for(session: CareerSession) -> Array[Dictionary]:
 	var state: CareerState = session.state
-	return IbjjfRanking.leaderboard(session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year, state.month, state.week, session.profile.division_name(), state, true, gi)
+	return IbjjfRanking.leaderboard(session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year, state.month, state.week, session.profile.division_name(), state)
 
 
 func division_names() -> PackedStringArray:
@@ -55,7 +51,7 @@ func division_names() -> PackedStringArray:
 	if board >= AWARD_BOARD:
 		return PackedStringArray([BOARDS[board]])
 	var names: PackedStringArray = CareerRoster.divisions()
-	names.append(POUND_FOR_POUND if board == FLO_BOARD else IbjjfRanking.ABSOLUTE)
+	names.append(POUND_FOR_POUND if board == 1 else IbjjfRanking.ABSOLUTE)
 	return names
 
 
@@ -83,10 +79,10 @@ func shown_rows() -> Array[Dictionary]:
 		rows = FloAward.nominees(state, FloAward.AWARDS[board - AWARD_BOARD], session.athlete_name(), session.overall())
 	elif board == UFC_BOARD:
 		rows = CareerUfcBjj.table(state, division, session.athlete_name(), division == _ufc_division(), session.overall())
-	elif board == FLO_BOARD:
+	elif board == 1:
 		rows = FloRanking.leaderboard(state, session.athlete_name(), own, FloRanking.POUND_FOR_POUND if division == POUND_FOR_POUND else division, session.overall())
 	else:
-		rows = IbjjfRanking.leaderboard(session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year, state.month, state.week, division, state, division == own or division == IbjjfRanking.ABSOLUTE, board == GI_BOARD)
+		rows = IbjjfRanking.leaderboard(session.athlete_name(), str(state.gym()["name"]), state.ibjjf_results, state.year, state.month, state.week, division, state, division == own or division == IbjjfRanking.ABSOLUTE)
 	for row: Dictionary in rows:
 		if bool(row["is_player"]):
 			row["record"] = "%d-%d" % [session.profile.wins, session.profile.losses]
@@ -96,7 +92,7 @@ func shown_rows() -> Array[Dictionary]:
 
 
 func step(boards: int, divisions: int) -> void:
-	## ▲ ▼ and ◀ ▶. Example: step(1, 0) goes from the IBJJF no-gi table to the gi one.
+	## ▲ ▼ and ◀ ▶. Example: step(1, 0) goes from the IBJJF table to FloGrappling's.
 	var names: PackedStringArray = division_names()
 	var at: int = names.find(shown_division())
 	var own_lists: bool = board >= UFC_BOARD
@@ -129,12 +125,12 @@ static func table_rows_for(rows: Array[Dictionary]) -> Array[Dictionary]:
 	return shown
 
 
-static func standing(session: CareerSession, gi: bool = false) -> Vector2i:
+static func standing(session: CareerSession) -> Vector2i:
 	## (position, points) of the athlete in the current season.
-	var rows: Array[Dictionary] = rows_for(session, gi)
+	var rows: Array[Dictionary] = rows_for(session)
 	return Vector2i(
 		IbjjfRanking.player_position(rows),
-		IbjjfRanking.athlete_points(session.state.ibjjf_results, session.state.year, false, gi)
+		IbjjfRanking.athlete_points(session.state.ibjjf_results, session.state.year)
 	)
 
 
@@ -166,9 +162,9 @@ func _table(rect: Rect2) -> void:
 	var open_class: bool = shown_division() in [IbjjfRanking.ABSOLUTE, POUND_FOR_POUND] or board >= UFC_BOARD
 	var label: String = AWARD_LABEL if board >= AWARD_BOARD else (OPEN_LABEL if open_class else SEASON_LABEL)
 	CareerFifa.place(head, CareerFifa.title(LocalText.message(label) % state.year, 18, UiTokens.MUTED, 600), Vector2(20.0, 12.0))
-	var heading_text: String = ["IBJJF ADULT BLACK BELT NO-GI · %s", "IBJJF ADULT BLACK BELT GI · %s", "FLOGRAPPLING · %s", "UFC BJJ · %s", "FLOGRAPPLING · %s"][mini(board, AWARD_BOARD)]
+	var heading_text: String = ["IBJJF ADULT BLACK BELT NO-GI · %s", "FLOGRAPPLING NO-GI · %s", "UFC BJJ · %s", "FLOGRAPPLING · %s"][mini(board, AWARD_BOARD)]
 	CareerFifa.place(head, CareerFifa.title(LocalText.message(heading_text) % LocalText.message(shown_division()), 40, UiTokens.INK), Vector2(20.0, 36.0))
-	if board <= GI_BOARD and not open_class:  # the season prize is the weight division's
+	if board == 0 and not open_class:  # the season prize is the weight division's
 		var prizes: PackedInt32Array = IbjjfRanking.SEASON_PRIZES
 		var prize_tag: PanelContainer = CareerFifa.tag(LocalText.message("1ST %s · 2ND %s · 3RD %s") % [CareerStyle.money(prizes[0]), CareerStyle.money(prizes[1]), CareerStyle.money(prizes[2])], UiTokens.PAPER_3, UiTokens.INK, 19)
 		CareerFifa.place(head, prize_tag, Vector2(rect.size.x - 360.0, 12.0))
@@ -235,11 +231,10 @@ func _awards(rect: Rect2) -> void:
 	var tile: Control = CareerFifa.panel(rect.size, UiTokens.PAPER_2)
 	CareerFifa.place(self, tile, rect.position)
 	CareerFifa.place(tile, CareerFifa.title("SEASON AWARDS", 20, UiTokens.MUTED, 600), Vector2(24.0, 18.0))
-	var gi: bool = board == GI_BOARD
-	var spot: Vector2i = standing(hub.session, gi)
-	CareerFifa.place(tile, CareerFifa.title(LocalText.message("#%d IBJJF GI · %d PTS" if gi else "#%d IBJJF NO-GI · %d PTS") % [spot.x, spot.y], 46, UiTokens.INK), Vector2(24.0, 44.0))
+	var spot: Vector2i = standing(hub.session)
+	CareerFifa.place(tile, CareerFifa.title(LocalText.message("#%d IBJJF · %d PTS") % [spot.x, spot.y], 46, UiTokens.INK), Vector2(24.0, 44.0))
 	var lines: VBoxContainer = CareerFifa.column(6)
-	for text: String in award_lines(hub.session, gi) + vote_lines(hub.session):
+	for text: String in award_lines(hub.session) + vote_lines(hub.session):
 		lines.add_child(CareerFifa.body(text, 20, UiTokens.INK, 500))
 	CareerFifa.place(tile, lines, Vector2(24.0, 112.0))
 	var months: int = 12 - state.month
@@ -263,9 +258,9 @@ static func vote_lines(session: CareerSession) -> PackedStringArray:
 	return out
 
 
-static func award_lines(session: CareerSession, gi: bool = false) -> PackedStringArray:
+static func award_lines(session: CareerSession) -> PackedStringArray:
 	## Gap to the next place and to the podium, and the prize as it stands.
-	var rows: Array[Dictionary] = rows_for(session, gi)
+	var rows: Array[Dictionary] = rows_for(session)
 	var position: int = IbjjfRanking.player_position(rows)
 	var points: int = int(rows[position - 1]["points"])
 	var out: PackedStringArray = []
@@ -278,17 +273,17 @@ static func award_lines(session: CareerSession, gi: bool = false) -> PackedStrin
 		out.append(LocalText.message("Podium: +%d pts to reach #3") % (int(rows[2]["points"]) - points + 1))
 	var prize: int = IbjjfRanking.season_prize(position)
 	out.append(LocalText.message("Prize if the season closed now: %s") % (CareerStyle.money(prize) if prize > 0 else LocalText.message("none")))
-	out.append(window_text(session.state, gi))
+	out.append(window_text(session.state))
 	return out
 
 
-static func window_text(state: CareerState, gi: bool = false) -> String:
+static func window_text(state: CareerState) -> String:
 	## Where the points come from: the year starts with the last seasons at a lower weight.
 	## "2026 ×3: 27 pts · 2025 ×2: 18 pts · 2024 ×1: 0 pts"
 	var parts: PackedStringArray = []
 	for seasons_ago: int in range(IbjjfRanking.SEASON_WEIGHTS.size()):
 		var year: int = state.year - seasons_ago
-		var points: int = IbjjfRanking.season_points(state.ibjjf_results, year, state.year, gi)
+		var points: int = IbjjfRanking.season_points(state.ibjjf_results, year, state.year)
 		parts.append(LocalText.message("%d ×%d: %d pts") % [year, IbjjfRanking.SEASON_WEIGHTS[seasons_ago], points])
 	return " · ".join(parts)
 
@@ -301,8 +296,6 @@ func _results(rect: Rect2) -> void:
 	var list: VBoxContainer = CareerFifa.column(8)
 	var scoring: Array[Dictionary] = []
 	for result: Dictionary in state.ibjjf_results:
-		if bool(result.get("gi", false)) != (board == GI_BOARD):
-			continue
 		if IbjjfRanking.points(int(result["placement"]), int(result["stars"]), state.year - int(result["season"])) > 0:
 			scoring.append(result)
 	if scoring.is_empty():

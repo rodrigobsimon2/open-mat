@@ -13,8 +13,7 @@ extends RefCounted
 ## Lesson order is PracticeCoach's enum. Fields:
 ##   start / bottom / distance  position, Blue underneath, standing gap (m)
 ##   intro / outro              plain lines before / after the commands
-##   steps                      {"slot", "at", "track", "do"} or {"keys", "do"}; in the gi "clip" alone
-##                              finds its slot (slot_of);
+##   steps                      {"slot", "at", "track", "do"} or {"keys", "do"};
 ##                              "alt" marks another way to do the same step
 ##   goal / top / via           positions that complete it, Blue's role there
 ##                              (default on top), position to pass through
@@ -23,7 +22,6 @@ extends RefCounted
 ##                              on the first block, otherwise the goal does
 ## Since 05/12/2026 the browser groups lessons by GROUPS (order()), and lessons
 ## added later are appended to the table so saved progress keeps its indices.
-## The gi has a course of its own, GiLessons.TABLE (course(true)); what takes no course reads TABLE.
 ## Example: PracticeLessons.cue(PracticeLessons.TABLE[2])
 
 const GROUPS: PackedStringArray = ["ON THE FEET", "ON TOP", "UNDERNEATH", "DEFENSE", "SUBMISSIONS", "FREE PLAY"]
@@ -128,87 +126,30 @@ const TABLE: Array[Dictionary] = [
 ]
 
 
-static func course(in_gi: bool) -> Array[Dictionary]:
-	return GiLessons.TABLE if in_gi else TABLE
-
-
-static func order(lessons: Array[Dictionary] = TABLE) -> Array[int]:
+static func order() -> Array[int]:
 	## Lesson indices as the browser lists them: by group, then table order.
 	var out: Array[int] = []
 	for group: int in range(GROUPS.size()):
-		out.append_array(in_group(group, lessons))
+		out.append_array(in_group(group))
 	return out
 
 
-static func in_group(group: int, lessons: Array[Dictionary] = TABLE) -> Array[int]:
+static func in_group(group: int) -> Array[int]:
 	var out: Array[int] = []
-	for index: int in range(lessons.size()):
-		if int(lessons[index]["group"]) == group:
+	for index: int in range(TABLE.size()):
+		if int(TABLE[index]["group"]) == group:
 			out.append(index)
 	return out
 
 
-static func shown_clips(lesson: Dictionary, event: String) -> Dictionary:
-	## {clip of the route: technique the lesson talks about} (UfcGround.taught).
-	## Example: "Knee cut and De La Riva pass" -> {"HA202_00": "GI_51", "HA203_00": "GI_47"}
-	var out: Dictionary = {}
-	for step: Dictionary in (lesson["steps"] as Array) + [red_step(lesson)]:
-		if str(step.get("clip", "")) != "":
-			var route: Dictionary = routes_of(lesson, step, event).get(slot_of(lesson, step, event), {})
-			out[str(_showing(route, step, lesson).get("clip", ""))] = step["clip"]
-	return out
-
-
-static func red_step(lesson: Dictionary) -> Dictionary:
-	## What Red does over and over in a lesson of the defence, as a step.
-	return {"slot": lesson.get("red_slot", ""), "clip": lesson.get("clip", ""), "track": "A" if lesson.get("bottom", false) else "B"}
-
-
-static func slot_of(lesson: Dictionary, step: Dictionary, event: String = "") -> String:
-	## The route slot of a step, "" when it asks for none. BeJJ's own moves are numbered when the library
-	## is built, so their steps name the technique alone and the slot is the one that shows it.
-	## Example: slot_of(lesson, {"clip": "GI_48"}, "ibjjf_gi") -> "cmd1961"
-	if step.has("slot") or not step.has("clip"):
-		return str(step.get("slot", ""))
-	var routes: Dictionary = routes_of(lesson, step, event)
-	for slot: String in routes:
-		if _shows(routes[slot], step, lesson):
-			return slot
-	return ""
-
-
-static func _showing(route: Dictionary, step: Dictionary, lesson: Dictionary) -> Dictionary:
-	## Of the holds that share an input of the gi, the one shown by the step's technique.
-	for hold: Dictionary in route.get("variants", []):
-		if _shows(hold, step, lesson):
-			return hold
-	return route
-
-
-static func _shows(route: Dictionary, step: Dictionary, lesson: Dictionary) -> bool:
-	var names: Array[String] = [str(step["clip"]), str(step["clip"]) + "_ATTEMPT_00"]
-	var clip: String = str(route.get("clip", ""))
-	var takes: Array = UfcGround.takes_for(str(step.get("at", start_state(lesson))), track_of(lesson, step), clip, true)
-	return clip in names or takes.any(func(take: Dictionary) -> bool: return take["clip"] in names)
-
-
-static func track_of(lesson: Dictionary, step: Dictionary) -> String:
-	return str(step.get("track", "B" if lesson.get("bottom", false) else "A"))
-
-
-static func routes_of(lesson: Dictionary, step: Dictionary, event: String = "") -> Dictionary:
-	## The routes open to who does the step, where he does it, under the rules `event`.
-	return GrapplingArena._routes_for_track(str(step.get("at", start_state(lesson))), track_of(lesson, step), event)
-
-
-static func rows(lesson: Dictionary, event: String = "") -> Array[Dictionary]:
+static func rows(lesson: Dictionary) -> Array[Dictionary]:
 	## The card's command rows: {"keys", "do", "alt", "at"} with the pad input resolved;
 	## "at" is the position the command belongs to (the same input does another move
 	## elsewhere: L2 + RS ↓ in double underhooks is not the drag from the back).
 	var out: Array[Dictionary] = []
 	for step: Dictionary in lesson["steps"]:
 		var at: String = str(step.get("at", start_state(lesson)))
-		out.append({"keys": keys_for(lesson, step, event), "do": str(step["do"]), "alt": bool(step.get("alt", false)), "at": at})
+		out.append({"keys": keys_for(lesson, step), "do": str(step["do"]), "alt": bool(step.get("alt", false)), "at": at})
 	return out
 
 
@@ -216,12 +157,13 @@ static func start_state(lesson: Dictionary) -> String:
 	return str(lesson.get("start", "NEUTRAL"))
 
 
-static func keys_for(lesson: Dictionary, step: Dictionary, event: String = "") -> String:
+static func keys_for(lesson: Dictionary, step: Dictionary) -> String:
 	## Pad input of a step, from ControlScheme ("" when the route is missing).
 	if step.has("keys"):
 		return str(step["keys"])
 	var state: String = str(step.get("at", start_state(lesson)))
-	return ControlScheme.glyph(routes_of(lesson, step, event), state, slot_of(lesson, step, event))
+	var track: String = str(step.get("track", "B" if lesson.get("bottom", false) else "A"))
+	return ControlScheme.glyph(GrapplingArena._routes_for_track(state, track), state, str(step["slot"]))
 
 
 static func cue(lesson: Dictionary) -> String:

@@ -1,7 +1,7 @@
 # Open Mat — guia do repositório
 
 **Open Mat** (antes `bjj-decomp`) é um projeto pessoal, educacional e não
-comercial: um jogo de jiu-jitsu com e sem kimono em Godot, sobre as animações,
+comercial: um jogo de jiu-jitsu sem kimono em Godot, sobre as animações,
 os dados e as regras recuperados do UFC Undisputed 3 (Xbox 360) por engenharia
 reversa com REA e Ghidra. O operador valida imagem e jogabilidade no Windows e
 num Mac M4, com DualSense.
@@ -18,7 +18,7 @@ só quando a tarefa passa por ali: abra o da linha antes de mexer.
 | Gráficos, FPS, medições e latência | `godot/arena/DESEMPENHO.md` |
 | Regras, placares, atributos, estamina, builds, CPU e simulação | `godot/grappling/AGENTS.md` |
 | Carreira: semana, calendário, chaves, dinheiro, mensagens, rankings, treinos jogáveis | `godot/career/AGENTS.md` |
-| Corpo, rosto, cabelo, roupas, kits, kimono, óculos, tênis e medalhas; telas do CAF | `godot/humans/AGENTS.md` |
+| Corpo, rosto, cabelo, roupas, kits, óculos, tênis e medalhas; telas do CAF | `godot/humans/AGENTS.md` |
 | Conta, Face Scan e os dois serviços | `godot/account/AGENTS.md` |
 | Atletas do roster e os rostos deles | `tools/roster_scrape/AGENTS.md` |
 | Build, release, atualização automática, versão e página | `tools/AGENTS.md` |
@@ -39,12 +39,12 @@ checkpoint nem lista de próximos passos.
   nunca entram como estão.
 - **Sem posições ou animações autorais** (DLR, X-guard, ashi, knee on belly, single
   leg…). O realismo vem de simulação, builds, CPU e dos clipes que existem: os do
-  original, os do chão do UFC Mobile 1 e, só em luta de kimono, os do BeJJ. Mecânica
-  que o jogo lançado não usa (`SUBMIT_ISOLATION_*`) não entra sem pedido.
+  original e os do chão do UFC Mobile 1. Mecânica que o jogo lançado não usa
+  (`SUBMIT_ISOLATION_*`) não entra sem pedido.
 - **Fidelidade ao original.** Use animações e dados lidos por REA em vez de
   aproximações. O gabarito é o original rodando.
-- **Kimono.** Metade da temporada da IBJJF é de kimono e metade sem. UFC BJJ, UFC BJJ
-  Opens e ADCC são sem kimono.
+- **Sem kimono.** O kimono saiu do jogo em 27/12/2026 e continua num projeto à parte, em
+  Unreal Engine, na pasta `open-mat-kimono`. Nada dele volta para cá sem pedido.
 - **A carreira é o foco.** Uma decisão e um preço por tela; competir custa energia e
   fadiga, e o custo aparece antes de confirmar.
 - **Realismo de nível pro.** Maioria das lutas por pontos, placar apertado, e nenhum
@@ -53,7 +53,7 @@ checkpoint nem lista de próximos passos.
   jogador, os árbitros, os coaches e os estreantes são genéricos. O operador aceitou o
   risco; README, `NOTICE.md` e as duas páginas dizem como pedir a retirada. Nunca
   citar o técnico Melqui Galvão em nada do projeto.
-- **CAF.** Rash guard, short e kimono; sem luvas, caneleiras nem tatuagens. O CAF avulso
+- **CAF.** Rash guard e short; sem kimono, luvas, caneleiras nem tatuagens. O CAF avulso
   edita só identidade e aparência: atributos, divisão, overall e cartel só existem na
   carreira.
 - **Controles.** DualSense, Xbox, teclado, teclado com mouse e celular. No código e nos

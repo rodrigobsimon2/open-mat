@@ -11,7 +11,6 @@ static func install(parent: Node3D, rules: BoutRules) -> Node3D:
 		return academy
 	var mat: Vector2 = mat_center(rules)
 	IbjjfBackgroundBouts.in_play = mat
-	VenueStaff.gi_event = BoutRules.is_gi(rules.id)
 	var venue: Node3D = _build(parent, rules)
 	IbjjfBackgroundBouts.in_play = Vector2.ZERO
 	if venue != null:
@@ -26,7 +25,6 @@ static func install(parent: Node3D, rules: BoutRules) -> Node3D:
 			if rules.venue == BoutRules.VENUE_IBJJF_MAT:
 				WarmupArea.add_registrar(venue, way)
 		play_on(venue, mat)
-	VenueStaff.gi_event = false
 	FullQualityLook.apply(parent)  # M4 picture on every arena (06/12/2026)
 	return venue
 

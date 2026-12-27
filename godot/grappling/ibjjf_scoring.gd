@@ -196,18 +196,11 @@ const PROHIBITED_MOTIONS: PackedStringArray = [
 ]
 
 
-## In the gi the rules are the no-gi's without the heel hook (operator 27/12/2026: "regras
-## são as mesmas da IBJJF sem kimono menos chave de calcanhar").
-const HEEL_HOOKS: PackedStringArray = ["SUBMIT_HEELHOOK", "SUBMIT_INSIDE_HEELHOOK"]
-
-
 static func prohibited(ruleset: String, entry: Dictionary) -> bool:
 	## Whether this route is a foul in the event.
-	## Example: prohibited("ibjjf_gi_open", {"next": "SUBMIT_HEELHOOK"}) -> true
+	## Example: prohibited("ibjjf_open", {"clip": "KG031_00"}) -> true
 	if ruleset not in BoutRules.IBJJF_RULESETS:
 		return false
-	if BoutRules.is_gi(ruleset) and str(entry.get("next", "")) in HEEL_HOOKS:
-		return true
 	var motion: String = str(entry.get("clip", "")).get_file().get_slice("_", 0)
 	if motion in PROHIBITED_MOTIONS or entry.get("adcc_foul", "") == "slam":
 		return true

@@ -61,8 +61,6 @@ func morph_weights() -> Dictionary:
 		_put(out, "face_%s_%s" % [slider, "pos" if amount > 0.0 else "neg"], absf(amount))
 	for shape: String in head:
 		_put(out, "head_%s" % shape, clampf(float(head[shape]), 0.0, 1.0))
-	if HumanClothes.gi_colour(clothes) != "" and not HumanOutfits.exists(outfit):
-		out[HumanAssembler.UNDER_GI] = 1.0
 	return out
 
 

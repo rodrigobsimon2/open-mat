@@ -9,9 +9,7 @@ extends PanelContainer
 ## ▲ ▼ lesson, ✕ start, ○ close). Every lesson starts as a cut at the centre of the arena
 ## (PracticeDrills.stage). What a lesson asks and what completes it live in
 ## PracticeLessons.TABLE, in this enum's order; the inputs on the card come
-## from ControlScheme. In an arena of the gi it teaches the gi course (GiLessons,
-## operator 27/12/2026), whose lessons say in the table all that completes them:
-## the enum and the rules of their own below belong to the no-gi course.
+## from ControlScheme.
 ## Example: coach.select(PracticeCoach.SHOT)
 enum {
 	WALK,
@@ -55,24 +53,20 @@ const CHOOSE_TARGETS: Array[Dictionary] = [
 ]
 ## v2: the lesson list changed on 03/12/2026, so older progress is not read.
 const SAVE_KEY: String = "done_v2"
-const GI_SAVE_KEY: String = "done_gi"
 const SAVE_PATH: String = "user://learn_to_play.cfg"
 ## A command of another position of the lesson, on the card.
 const DIM_ALPHA: float = 0.35
 const WIDTH_PX: float = 484.0
 const INNER_PX: float = WIDTH_PX - 32.0
 const MARGIN_PX: float = 24.0
-## Free practice after a tap: the longest one with the letting go has 4.1 s (GI_90_WIN_1), then they
-## stand up again. Nothing asked
-## for the next roll and the mat stayed frozen (operator 27/12/2026: "A finalização trava/buga o game").
+## Free practice after a tap: the taps with the letting go last about 4 s, then they
+## stand up again. Nothing asked for the next roll and the mat stayed frozen (operator 27/12/2026: "A finalização trava/buga o game").
 const TAP_REST_SEC: float = 5.0
 const ACCENT: Color = Color(0.55, 0.78, 1.0)
 const DONE: Color = Color(0.45, 0.90, 0.55)
 const WARN: Color = Color(1.0, 0.82, 0.35)
 
 var arena: GrapplingArena
-var in_gi: bool = false
-var course: Array[Dictionary] = PracticeLessons.TABLE
 var lesson: int = WALK
 var start_position: Vector3
 var elapsed: float
@@ -121,10 +115,7 @@ func _ready() -> void:
 	rows.add_child(status)
 	footer = HBoxContainer.new()
 	rows.add_child(footer)
-	in_gi = BoutRules.is_gi(arena.ruleset)
-	course = PracticeLessons.course(in_gi)
-	list_box.lessons = course
-	done = saved_progress(in_gi, save_path)
+	_load_done()
 	select(WALK)
 
 
@@ -143,35 +134,29 @@ func _rich(font_size: int, color: Color) -> RichTextLabel:
 	return result
 
 
-static func title_of(index: int, lessons: Array[Dictionary] = PracticeLessons.TABLE) -> String:
-	return LocalText.message(str(lessons[index]["title"]))
+static func title_of(index: int) -> String:
+	return LocalText.message(str(PracticeLessons.TABLE[index]["title"]))
 
 
 func is_free() -> bool:
-	return course[lesson].get("free", _on(FREE))
-
-
-func _on(own_rule: int) -> bool:
-	## Whether the lesson of the no-gi course `own_rule` is running.
-	return not in_gi and lesson == own_rule
+	return lesson == FREE
 
 
 ## Start any lesson with fresh positions and stamina, e.g. select(lesson).
 func select(index: int) -> void:
-	lesson = wrapi(index, 0, course.size())
-	var entry: Dictionary = course[lesson]
+	lesson = wrapi(index, 0, PracticeLessons.TABLE.size())
+	var entry: Dictionary = PracticeLessons.TABLE[lesson]
 	arena.ground.enabled = is_free()  # a lesson shows the one clip it talks about
-	arena.ground.taught = PracticeLessons.shown_clips(entry, arena.ruleset)
 	PracticeDrills.stage(
 		arena,
 		PracticeLessons.start_state(entry),
 		bool(entry.get("bottom", false)),
 		float(entry.get("distance", StandingEntry.DEFENDER_IDLE_GAP_M)),
-		title_of(lesson, course)
+		title_of(lesson)
 	)
-	if _on(SURVIVE):
+	if lesson == SURVIVE:
 		arena._begin_contest(true)
-	if not _on(CHOOSE):
+	if lesson != CHOOSE:
 		choose_step = 0
 	_choose_wait = -1.0
 	visited = {}
@@ -186,7 +171,7 @@ func reached_goal(state: String) -> bool:
 	## Table lessons: Blue in a goal position, in the lesson's role.
 	if arena.is_transitioning or arena.submission_by_red:
 		return false
-	return PracticeLessons.reached(course[lesson], state, arena.blue_track, visited)
+	return PracticeLessons.reached(PracticeLessons.TABLE[lesson], state, arena.blue_track, visited)
 
 
 func range_status(slot: String) -> void:
@@ -208,14 +193,14 @@ func range_status(slot: String) -> void:
 
 
 func _refresh_text() -> void:
-	var entry: Dictionary = course[lesson]
+	var entry: Dictionary = PracticeLessons.TABLE[lesson]
 	_refresh_header(entry)
-	title.text = ("✓  " if done.has(lesson) else "") + title_of(lesson, course)
+	title.text = ("✓  " if done.has(lesson) else "") + title_of(lesson)
 	HudRows.clear(cue)
 	if entry.has("intro"):
 		cue.add_child(HudRows.text(str(entry["intro"]), 17, HudRows.MUTED))
 	var shown_or: bool = false
-	for row: Dictionary in PracticeLessons.rows(entry, arena.ruleset if in_gi else ""):
+	for row: Dictionary in PracticeLessons.rows(entry):
 		if row["alt"] and not shown_or:
 			cue.add_child(HudRows.caption("or"))
 			shown_or = true
@@ -223,7 +208,7 @@ func _refresh_text() -> void:
 		line.set_meta(&"at", row["at"])
 		cue.add_child(line)
 	light_rows(cue, entry, arena.state_machine.current_state if arena != null and arena.state_machine != null else "")
-	if _on(CHOOSE):
+	if lesson == CHOOSE:
 		var target: String = LocalText.message(str(CHOOSE_TARGETS[choose_step]["name"]))
 		cue.add_child(HudRows.text(LocalText.message("The drill asks for: %s") % target, 17, ACCENT, true))
 	if entry.has("outro"):
@@ -248,10 +233,10 @@ func _refresh_header(entry: Dictionary) -> void:
 	HudRows.clear(header)
 	var group: int = int(entry["group"])
 	header.add_child(HudRows.tab(PracticeLessons.GROUPS[group], false, 14))
-	var lessons: Array[int] = PracticeLessons.in_group(group, course)
+	var lessons: Array[int] = PracticeLessons.in_group(group)
 	var place: Label = HudRows.text("%d / %d" % [lessons.find(lesson) + 1, lessons.size()], 15, HudRows.MUTED, true)
 	header.add_child(place)
-	var total: Label = HudRows.text(LocalText.message("%d of %d done") % [done.size(), course.size()], 15, HudRows.DONE)
+	var total: Label = HudRows.text(LocalText.message("%d of %d done") % [done.size(), PracticeLessons.TABLE.size()], 15, HudRows.DONE)
 	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(total)
 
@@ -337,7 +322,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func neighbour(step: int) -> int:
 	## Previous / next lesson in the browser's order (category by category).
-	var order: Array[int] = PracticeLessons.order(course)
+	var order: Array[int] = PracticeLessons.order()
 	return order[wrapi(order.find(lesson) + step, 0, order.size())]
 
 
@@ -351,21 +336,19 @@ func mark_done(index: int) -> void:
 	if save_path.is_empty():
 		return
 	var file: ConfigFile = ConfigFile.new()
-	file.load(save_path)  # the other course's progress stays
-	file.set_value("learn_to_play", GI_SAVE_KEY if in_gi else SAVE_KEY, done.keys())
+	file.set_value("learn_to_play", SAVE_KEY, done.keys())
 	file.save(save_path)
 
 
-static func saved_progress(of_gi: bool, path: String = SAVE_PATH) -> Dictionary:
-	## Completed lessons of a course, {index: true}. saved_progress(true).size() -> 4
-	var out: Dictionary = {}
+func _load_done() -> void:
+	if save_path.is_empty():
+		return
 	var file: ConfigFile = ConfigFile.new()
-	if path.is_empty() or file.load(path) != OK:
-		return out
-	for index: Variant in file.get_value("learn_to_play", GI_SAVE_KEY if of_gi else SAVE_KEY, []):
-		if int(index) >= 0 and int(index) < PracticeLessons.course(of_gi).size():
-			out[int(index)] = true
-	return out
+	if file.load(save_path) != OK:
+		return
+	for index: Variant in file.get_value("learn_to_play", SAVE_KEY, []):
+		if int(index) >= 0 and int(index) < PracticeLessons.TABLE.size():
+			done[int(index)] = true
 
 
 func _physics_process(delta: float) -> void:
@@ -381,18 +364,15 @@ func _physics_process(delta: float) -> void:
 	if complete or is_free():
 		return
 	elapsed += delta
-	var entry: Dictionary = course[lesson]
+	var entry: Dictionary = PracticeLessons.TABLE[lesson]
 	var state: String = arena.state_machine.current_state
 	if not arena.is_transitioning:
 		visited[state] = true
 		light_rows(cue, entry, state)
 	complete = reached_goal(state)
-	if not in_gi:
-		_own_rule(state, delta)
-	if entry.get("tap", false):
-		complete = arena.bout_finished and not arena.winner_red
-	if entry.has("defense"):
-		complete = arena.bout_stats.count(0, "blocks") > 0 or (entry["defense"] == "survive" and _slipped_away())
+	_own_rule(state, delta)
+	if entry.get("defense", "") == "block":
+		complete = arena.bout_stats.count(0, "blocks") > 0
 	if not complete and entry.has("red_slot"):
 		_practice_defense(state, entry)
 	if complete:
@@ -402,7 +382,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if arena.bout_finished:
 		_set_status(("You tapped." if arena.winner_red else "Bout over.") + "     ▲  Try again")
-	elif _slipped_away() and (entry.get("tap", false) or (not in_gi and lesson in [SUBMIT, CHAIN, STANDING_LEG, FLYING_ARMBAR])):
+	elif lesson in [SUBMIT, CHAIN, STANDING_LEG, FLYING_ARMBAR] and _slipped_away():
 		_set_status("Red slipped away.     ▲  Try again")
 
 
@@ -417,7 +397,7 @@ func _slipped_away() -> bool:
 
 
 func _own_rule(state: String, delta: float) -> void:
-	## No-gi lessons that end some other way than in a position of the table.
+	## Lessons that end some other way than in a position of the table.
 	match lesson:
 		WALK:
 			complete = (

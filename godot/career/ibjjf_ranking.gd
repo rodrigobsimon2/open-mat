@@ -1,6 +1,6 @@
 class_name IbjjfRanking
 extends RefCounted
-## IBJJF rankings, weight division only (operator spec
+## IBJJF No-Gi ranking, weight division only (operator spec
 ## "regras_ranking_e_hud_ibjjf_no_gi" §1, 29/11/2026):
 ##   points = placement (1st 9, 2nd 3, 3rd 1) x event stars (Worlds 7, Grand
 ##   Slam 4, Open 1) x season weight (current 3, last 2, the one before 1, older 0).
@@ -14,9 +14,6 @@ extends RefCounted
 ## (ibjjf_base) and is earned event by event along the IBJJF calendar (operator
 ## 10/12/2026: until then they had the whole year's points in the first week of January),
 ## plus the medals he won in the brackets the player was in (CareerState.roster_log).
-## Two rankings since 27/12/2026, the no-gi and the gi one, each with its own events, its
-## own points and its own season prizes (operator: "o premio da ibjjf ao final da temporada
-## é dividido entre kimono e sem kimono, tem para gi e nogi"). `gi` picks the table.
 ## Example: IbjjfRanking.points(1, 7, 0) -> 189
 
 const PLACEMENT_POINTS: Dictionary = {1: 9, 2: 3, 3: 1}
@@ -38,11 +35,11 @@ static func points(placement: int, stars: int, seasons_ago: int) -> int:
 	return int(PLACEMENT_POINTS.get(placement, 0)) * stars * SEASON_WEIGHTS[seasons_ago]
 
 
-static func athlete_points(results: Array[Dictionary], current_season: int, absolute: bool = false, gi: bool = false) -> int:
-	## The medals of the weight division, or the ones of the Absolutes, on one ranking.
+static func athlete_points(results: Array[Dictionary], current_season: int, absolute: bool = false) -> int:
+	## The medals of the weight division, or the ones of the Absolutes.
 	var total: int = 0
 	for result: Dictionary in results:
-		if bool(result.get("absolute", false)) != absolute or bool(result.get("gi", false)) != gi:
+		if bool(result.get("absolute", false)) != absolute:
 			continue
 		total += points(
 			int(result["placement"]), int(result["stars"]), current_season - int(result["season"])
@@ -50,43 +47,32 @@ static func athlete_points(results: Array[Dictionary], current_season: int, abso
 	return total
 
 
-## How much of his no-gi season a rival is worth in the gi: some hardly put one on, some
-## are better in it. Nobody's gi ranking was read; Open Mat's calibration.
-const GI_WORTH: Vector2 = Vector2(0.5, 1.1)
-
-
-static func season_total(athlete: Dictionary, year: int, gi: bool = false) -> int:
+static func season_total(athlete: Dictionary, year: int) -> int:
 	## What a rival earns in a whole season, at the current season's weight.
 	var base: int = int(athlete["ibjjf_base"])
-	if gi:
-		var worth: float = float(absi(hash("%s/gi" % athlete["id"])) % 100) / 100.0
-		base = roundi(base * lerpf(GI_WORTH.x, GI_WORTH.y, worth))
 	var swing: int = maxi(1, mini(SEASON_SWING, base))
-	return base + absi(hash(("%s/gi/%d" if gi else "%s/%d") % [athlete["id"], year])) % swing
+	return base + absi(hash("%s/%d" % [athlete["id"], year])) % swing
 
 
-static func season_share(season: int, month: int, week: int, rankings: Array[bool] = [false, true]) -> float:
-	## Part of the season's ranking stars already fought before this week, of both rankings
-	## or of [gi] alone.
-	## Example: season_share(2026, 1, 1) -> 0.0; season_share(2026, 7, 1, [true]) -> 0.86
+static func season_share(season: int, month: int, week: int) -> float:
+	## Part of the season's ranking stars already fought before this week.
+	## Example: season_share(2026, 1, 1) -> 0.0; season_share(2026, 13, 1) -> 1.0
 	var fought: int = 0
 	var total: int = 0
 	for event_month: int in range(1, 13):
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(season, event_month):
-			if event.stars == 0 or not event.is_gi() in rankings:
-				continue
 			total += event.stars
 			if event_month < month or (event_month == month and event.week < week):
 				fought += event.stars
 	return float(fought) / float(maxi(1, total))
 
 
-static func rival_points(athlete: Dictionary, season: int, share: float = 1.0, gi: bool = false) -> int:
+static func rival_points(athlete: Dictionary, season: int, share: float = 1.0) -> int:
 	## Same rolling window as the athlete: `share` of the current season and the
 	## two before it at their lower weights.
-	var total: int = roundi(season_total(athlete, season, gi) * share)
+	var total: int = roundi(season_total(athlete, season) * share)
 	for seasons_ago: int in range(1, SEASON_WEIGHTS.size()):
-		total += season_total(athlete, season - seasons_ago, gi) * SEASON_WEIGHTS[seasons_ago] / SEASON_WEIGHTS[0]
+		total += season_total(athlete, season - seasons_ago) * SEASON_WEIGHTS[seasons_ago] / SEASON_WEIGHTS[0]
 	return total
 
 
@@ -114,38 +100,31 @@ static func placed(rows: Array[Dictionary]) -> Array[Dictionary]:
 
 static func leaderboard(
 	athlete_name: String, gym_name: String, results: Array[Dictionary], season: int, month: int = 13, week: int = 1,
-	division: String = DEFAULT_DIVISION, state: CareerState = null, on_table: bool = true, gi: bool = false
+	division: String = DEFAULT_DIVISION, state: CareerState = null, on_table: bool = true
 ) -> Array[Dictionary]:
 	## Sorted rows {"position", "name", "gym", "points", "is_player", "record", "overall"}
 	## of a division, or of ABSOLUTE, on a date of the season (by default its end).
 	## `on_table` false leaves the athlete out: the table of a division that is not his.
 	var rows: Array[Dictionary] = []
-	var share: float = season_share(season, month, week, [gi])
+	var share: float = season_share(season, month, week)
 	var open: bool = division == ABSOLUTE
 	for athlete: Dictionary in CareerRoster.circuit(state) if open else CareerRoster.in_division(division, state):
 		var medals: Array[Dictionary] = []
 		if state != null:
 			medals.assign(state.roster_log.get(str(athlete["id"]), {}).get("ibjjf", []))
-		var earned: float = rival_points(athlete, season, share, gi) * (open_share(float(athlete["weight_kg"])) if open else 1.0)
-		rows.append(rival_row(state, athlete, roundi(earned) + athlete_points(medals, season, open, gi)))
+		var earned: float = rival_points(athlete, season, share) * (open_share(float(athlete["weight_kg"])) if open else 1.0)
+		rows.append(rival_row(state, athlete, roundi(earned) + athlete_points(medals, season, open)))
 	if on_table:
-		rows.append({"name": athlete_name, "gym": gym_name, "points": athlete_points(results, season, open, gi), "is_player": true})
+		rows.append({"name": athlete_name, "gym": gym_name, "points": athlete_points(results, season, open), "is_player": true})
 	return placed(rows)
 
 
-static func season_points(results: Array[Dictionary], season: int, current: int, gi: bool = false) -> int:
+static func season_points(results: Array[Dictionary], season: int, current: int) -> int:
 	## What one season is worth today. Example: last year's results at weight 2.
 	var of_season: Array[Dictionary] = results.filter(
 		func(result: Dictionary) -> bool: return int(result["season"]) == season
 	)
-	return athlete_points(of_season, current, false, gi)
-
-
-static func both(no_gi: int, in_the_gi: int) -> int:
-	## The two rankings as one figure, their mean: FloGrappling keeps a single table and a
-	## single vote (operator 27/12/2026: "a flograppling mantém 1 ranking só, e os premios
-	## também"), and each IBJJF ranking now holds half of the season's events.
-	return roundi((no_gi + in_the_gi) * 0.5)
+	return athlete_points(of_season, current)
 
 
 static func player_position(rows: Array[Dictionary]) -> int:

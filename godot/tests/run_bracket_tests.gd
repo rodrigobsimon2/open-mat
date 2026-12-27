@@ -133,7 +133,7 @@ func _test_roster_in_the_bracket() -> void:
 	var silver: CareerTournament.Entrant = cup.entrants[int(cup.podium_entrants()[2][0])]
 	if not silver.roster_id.is_empty():
 		var log: Dictionary = state.roster_log[silver.roster_id]
-		_expect(int(log["w"]) == 3 and int(log["l"]) == 1 and int(log["flo"]) > 0 and log["ibjjf"] == [{"season": state.year, "placement": 2, "stars": 7, "absolute": false, "gi": false}], "the finalist's day is in his record and in both rankings: %s" % str(log))
+		_expect(int(log["w"]) == 3 and int(log["l"]) == 1 and int(log["flo"]) > 0 and log["ibjjf"] == [{"season": state.year, "placement": 2, "stars": 7, "absolute": false}], "the finalist's day is in his record and in both rankings: %s" % str(log))
 	var open_event: CareerCalendar.CareerEvent = _event(8)
 	open_event.id = "test_roster_open"
 	var small: CareerTournament = CareerTournament.create(open_event, 60, "Test Gym", "Alex", 80.0)
@@ -345,7 +345,7 @@ func _test_absolute_rules() -> void:
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 3):
 		_expect(event.absolute_kind() != "arena" or event.org == "IBJJF", "only the IBJJF uses the arena sign-up")
 		_expect(event.org != "UFC BJJ" or event.absolute_kind() == "", "UFC BJJ has no Absolute")
-	var slam: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_3")
+	var slam: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_2")
 	var absolute: CareerCalendar.CareerEvent = CareerCalendar.absolute_of(slam)
 	_expect(absolute.absolute and absolute.fee == 0 and absolute.absolute_kind() == "" and CareerCalendar.event_by_id(absolute.id) != null, "the Absolute is a free bracket the event id resolves")
 	_expect(absolute.division(CafProfile.new()) == "ABSOLUTE", "its division is ABSOLUTE")
@@ -459,5 +459,5 @@ func _test_tops_come_to_the_slams() -> void:
 		var absolute: CareerTournament = CareerTournament.create(open_class, 70, "Gym", "Me", kg, -1, state)
 		var named: int = absolute.entrants.filter(func(entrant: CareerTournament.Entrant) -> bool: return entrant.roster_id != "").size()
 		_expect(absolute.entrants.size() >= CareerTournament.MAJOR_ABSOLUTE_FIELD.x and named >= absolute.entrants.size() - 2, "%s: a full bracket of roster athletes (%d, %d from the roster)" % [open_class.name, absolute.entrants.size(), named])
-	var open_event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfopen_%d_4" % state.year)
+	var open_event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfopen_%d_3" % state.year)
 	_expect(CareerTournament.attending(open_event, kg, state).is_empty() and CareerTournament.field_size(CareerCalendar.absolute_of(open_event)) <= CareerTournament.ABSOLUTE_FIELD_MAX, "an Open keeps its small field")

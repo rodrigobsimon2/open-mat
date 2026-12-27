@@ -40,12 +40,7 @@ class Post:
 	var facing: Vector2
 	var prop: String = ""
 	var clip: String = IDLE_CLIP
-	var in_gi: bool = false
 
-
-## The event being built is in the gi; EventVenue sets it around the venue's build, and each
-## post keeps it.
-static var gi_event: bool = false
 
 var posts: Array[Post] = []
 var rigs: Array[FighterRig] = []
@@ -72,7 +67,6 @@ func post(person: String, at: Vector3, facing: Vector2, prop: String = "", clip:
 	entry.at = at
 	entry.facing = facing
 	entry.prop = prop
-	entry.in_gi = gi_event
 	var pool: PackedStringArray = STANDING_CLIPS if prop.is_empty() else PackedStringArray(CARRIED[prop]["clips"])
 	entry.clip = clip if not clip.is_empty() else pool[posts.size() % pool.size()]
 	posts.append(entry)
@@ -91,7 +85,7 @@ func _stand(entry: Post) -> FighterRig:
 	add_child(rig, true)
 	rig.setup(Color.BLACK)
 	rig.mode = FighterRig.Mode.WALK
-	HumanAssembler.dress(rig, HumanStaff.named(entry.person, entry.in_gi))
+	HumanAssembler.dress(rig, HumanStaff.named(entry.person))
 	MixamoMotion.install(rig)
 	rig.play_clip(entry.clip, true, 0.0)
 	rig.anim_player.seek(fmod(rigs.size() * OUT_OF_STEP_SEC, rig.anim_player.current_animation_length), true)

@@ -2,7 +2,7 @@ extends SceneTree
 ## Films a pair of clips on two fighters of the project, without arena, ragdoll or mat contact:
 ## what is seen is the clip itself. For judging converted clips.
 ## The library has <clip>_A and <clip>_B. Writes <output folder>/<clip>.png with six moments of each
-## clip, two views side by side (GI=white,blue dresses A and B in the gi), and with FILM=1 every picture, 30 a second, in <clip>/%04d.png.
+## clip, two views side by side, and with FILM=1 every picture, 30 a second, in <clip>/%04d.png.
 ## Usage (Linux, offscreen):
 ##   xvfb-run -a -s "-screen 0 64x64x24" godot --path godot --rendering-driver opengl3
 ##     --resolution 64x64 -s tools/capture_pair_clip.gd -- <library.res> <output folder> <clip…>
@@ -53,8 +53,7 @@ func _film(clip: String, length: float, folder: String) -> void:
 func _add_fighter(tint: Color, face: String, library: AnimationLibrary) -> void:
 	var rig: FighterRig = FighterRig.new()
 	root.add_child(rig)
-	var colours: PackedStringArray = OS.get_environment("GI").split(",", false)
-	rig.setup(tint, face, {} if colours.size() < 2 else {HumanClothes.GI: colours[_fighters.size()]})
+	rig.setup(tint, face)
 	rig.anim_player.add_animation_library("pair", library)
 	_fighters.append(rig)
 

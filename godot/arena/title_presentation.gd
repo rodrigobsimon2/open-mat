@@ -97,7 +97,6 @@ var disclaimer_label: Label
 var event_logo_rects: Array[TextureRect] = []
 var buttons: Array[Button] = []
 var options_panel: OptionsPanel
-var course_menu: CourseMenu
 var career_entry: CareerEntry
 var welcome_panel: WelcomePanel
 var updater: Updater
@@ -420,34 +419,19 @@ static func _style_menu_button(button: Button) -> void:
 	UiFocus.style_list_button(button, UiTokens.PAPER_2, UiTokens.INK, Color.TRANSPARENT, 0.0, UiTokens.SPACE_LG)
 
 
-func choose(index: int) -> void:
+func choose(index: int) -> GrapplingArena:
 	match index:
 		MENU_CAREER:
 			open_career()
 		MENU_FIGHTER:
 			open_my_fighter()
 		MENU_LEARN:
-			open_courses()
+			return launch_practice()
 		MENU_OPTIONS:
 			open_options()
 		MENU_QUIT:
 			get_tree().quit()
-
-
-func open_courses() -> void:
-	## LEARN TO PLAY: with or without the gi (CourseMenu), then the arena.
-	main_menu_layer.hide()
-	course_menu = CourseMenu.new()
-	course_menu.picked.connect(launch_practice)
-	course_menu.closed.connect(_close_courses)
-	cover_screen.add_child(course_menu)
-
-
-func _close_courses() -> void:
-	course_menu.queue_free()
-	course_menu = null
-	main_menu_layer.show()
-	buttons[MENU_LEARN].grab_focus()
+	return null
 
 
 func open_options() -> void:
@@ -516,15 +500,13 @@ func _on_career_back() -> void:
 	buttons[MENU_CAREER].grab_focus()
 
 
-func launch_practice(in_gi: bool = false) -> GrapplingArena:
-	## LEARN TO PLAY: the arena with the coach, no clock and no opponent AI. The gi course is in
-	## the hall of the IBJJF, whose bouts are the ones fought in it (operator 27/12/2026).
+func launch_practice() -> GrapplingArena:
+	## LEARN TO PLAY: the arena with the coach, no clock and no opponent AI.
 	var arena: GrapplingArena = (load(ARENA_SCENE_PATH) as PackedScene).instantiate() as GrapplingArena
-	arena.ruleset = BoutRules.IBJJF_GI_OPEN if in_gi else "ufc_bjj"
+	arena.ruleset = "ufc_bjj"
 	arena.practice = true
 	# The bowl is the UFC BJJ's: both wear its uniform (operator 17/12/2026).
-	arena.event_uniform = not in_gi
-	arena.blue_gi = "blue"  # the card calls them Blue and Red
+	arena.event_uniform = true
 	arena.opponent_ai = false
 	arena.play_pre_fight_intro = false
 	var soundtrack: SoundtrackPlayer = SoundtrackPlayer.find(get_tree())

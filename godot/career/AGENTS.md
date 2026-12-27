@@ -50,13 +50,13 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 
 ## Calendário e inscrição (`CareerCalendar`)
 
-- Primeira metade da temporada da IBJJF de kimono, segunda sem. O Mundial de kimono é em junho,
-  o sem kimono em novembro, e o Grand Prix fecha em dezembro. Datas da IBJJF nunca se batem: mês
-  de Grand Slam só tem ele.
-- Open da IBJJF é um fim de semana, kimono no sábado e sem kimono no domingo; dá para lutar os
-  dois, e a semana só fecha depois do segundo (`CareerSession.finish_event_week`).
+- Grand Slams da IBJJF nos meses 2, 5, 9 e 11 (Mundial), e o Grand Prix fecha em dezembro.
+  Datas da IBJJF nunca se batem: mês de Grand Slam só tem ele.
+- Um evento por semana: o atleta escolhe.
+- Os saves da 1.0.13 e da 1.0.14 podem ter inscrição em evento de kimono, que não existe mais
+  (`CareerSession.drop_lost_entries`).
 - Inscrição gratuita (`CareerEntryModal`), com o desgaste à vista. Opções que ficam no save:
-  cor do kimono, legging na IBJJF, nos Opens e no ADCC, e lutar sem camisa no ADCC.
+  legging na IBJJF, nos Opens e no ADCC, e lutar sem camisa no ADCC.
 - **Absoluto:** na IBJJF abre depois da categoria, com a equipe da prancheta; ADCC Open e Worlds
   oferecem na inscrição; Trials e UFC BJJ não têm. O desgaste do dia continua.
 - **Worlds do ADCC:** vaga do Trials ou convite por medalha e seguidores.

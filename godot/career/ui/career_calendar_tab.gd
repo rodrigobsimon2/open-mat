@@ -98,10 +98,8 @@ func _before_today(year: int, month: int) -> bool:
 
 
 static func day_of(event: CareerCalendar.CareerEvent) -> int:
-	## Day of the 28-day grid: the Saturday of the event's week, and the Sunday for the
-	## no-gi day of an IBJJF Open, after the gi (operator 27/12/2026).
-	var second_day: bool = event.org == "IBJJF" and event.stars == 1 and not event.is_gi()
-	return (event.week - 1) * COLUMNS + EVENT_WEEKDAY + int(second_day)
+	## Day of the 28-day grid: the Saturday of the event's week.
+	return (event.week - 1) * COLUMNS + EVENT_WEEKDAY
 
 
 func _day_shown(event: CareerCalendar.CareerEvent) -> int:
@@ -275,11 +273,6 @@ const UFC_BJJ_PHOTO: String = "ufc-bjj-match.jpg"
 const UFC_BJJ_FOCAL: Vector2 = Vector2(0.5, 0.3)
 
 
-## The medals: every other IBJJF photo of the project shows athletes without the gi.
-const GI_PHOTO: String = "ibjjf-medals.jpg"
-const GI_FOCAL: Vector2 = Vector2(0.45, 0.55)
-
-
 static func hero_photo(event: CareerCalendar.CareerEvent, rest: bool) -> Array:
 	## [file in assets/career/backgrounds, focal point] of the inspector's photo.
 	## Operator 04/12/2026: IBJJF events show the no-gi match on the blue mat and
@@ -291,7 +284,7 @@ static func hero_photo(event: CareerCalendar.CareerEvent, rest: bool) -> Array:
 		return ["lachlan-giles-teaching.jpg", Vector2(0.75, 0.77)]
 	match event.org:
 		"IBJJF":
-			return [GI_PHOTO, GI_FOCAL] if event.is_gi() else ["ibjjf-nogi-match.jpg", Vector2(0.45, 0.42)]
+			return ["ibjjf-nogi-match.jpg", Vector2(0.45, 0.42)]
 		"UFC BJJ":
 			return [UFC_BJJ_PHOTO, UFC_BJJ_FOCAL]
 	return ["fabricio-andrey.jpg", Vector2(0.38, 0.36)]

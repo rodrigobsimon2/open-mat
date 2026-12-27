@@ -1,11 +1,10 @@
 extends SceneTree
 ## The ribbons of the podium medals (MedalLace): a loop round the neck is dropped on the base
-## human in his rash guard, and again in his gi, until it hangs still; then every point is tied to the skin under
+## human in his rash guard until it hangs still, then every point is tied to the skin under
 ## it. lace_0 carries the medal of the step, lace_1, longer, the one of the division.
-## Usage: godot --headless --path godot -s tools/build_medal_laces.gd [-- gi [1]]  (one ribbon: ~1.5 min)
+## Usage: godot --headless --path godot -s tools/build_medal_laces.gd
 
-## What is worn on the chest -> its two laces (PodiumMedal.lace_path).
-const OUT: Dictionary[String, String] = {"rash_short": PodiumMedal.LACE, "gi": PodiumMedal.GI_LACE}
+const OUT: String = "res://assets/venues/tripo/medals/lace_%d.res"
 ## Where each ribbon ends over the breastbone (m over the floor, bind pose).
 const ENDS: PackedFloat32Array = [1.315, 1.205]
 const ROWS: int = 44
@@ -13,20 +12,16 @@ const WIDTH_M: float = 0.021
 ## Clear of the cloth at the middle of the ribbon, and the second one further out, so that
 ## two ribbons never share a place.
 const CLEAR: PackedFloat32Array = [0.0034, 0.0016]
-## The gi is quilted and folded: this much further off it.
-const GI_CLEAR_M: float = 0.0035
 const FALLS: int = 260
 const NECK_Y: float = 1.525
 ## The chest behind a disc: a grid of 5 x 5 over this size.
 const DISC_M: float = 0.094
 const GRID: int = 5
-const CUBE_M: float = 0.008
 
 ## The cloth and the neck the ribbon rests on.
 var points: PackedVector3Array = []
 var normals: PackedVector3Array = []
 var cloth: PackedVector3Array = []
-## What the ribbon is tied to (PodiumMedal.part_of).
 var body: HumanPart
 var morphs: Dictionary
 ## Triangles of the skin near the neck and the chest: slot, corners, places, normals.
@@ -34,42 +29,25 @@ var skin: Array[Dictionary] = []
 
 
 func _initialize() -> void:
+	body = HumanAssembler.part("body")
 	morphs = HumanAppearance.new().morph_weights()
-	var asked: PackedStringArray = OS.get_cmdline_user_args()
-	for worn: String in OUT:
-		if asked.is_empty() or worn == asked[0]:
-			_lay_over(worn, asked[1].to_int() if asked.size() > 1 else -1)
-	quit()
-
-
-func _lay_over(worn: String, only: int) -> void:
-	points.clear()
-	normals.clear()
-	cloth.clear()
-	skin.clear()
-	body = HumanAssembler.part("gi" if worn == "gi" else "body")
 	_read_skin()
-	_read_cloth(worn)
-	var further: float = GI_CLEAR_M if worn == "gi" else 0.0
-	for index: int in ENDS.size() if only < 0 else [only]:
-		var line: PackedVector3Array = _hung(ENDS[index], CLEAR[index] + further)
-		var lace: MedalLace = _tied(line, CLEAR[index] + further)
-		var problem: Error = ResourceSaver.save(lace, OUT[worn] % index, ResourceSaver.FLAG_COMPRESS)
-		print("%s: %d points, ends at %s (%s)" % [OUT[worn] % index, lace.slots.size(), line[ROWS], error_string(problem)])
+	_read_cloth()
+	for index: int in ENDS.size():
+		var line: PackedVector3Array = _hung(ENDS[index], CLEAR[index])
+		var lace: MedalLace = _tied(line, CLEAR[index])
+		var problem: Error = ResourceSaver.save(lace, OUT % index, ResourceSaver.FLAG_COMPRESS)
+		print("%s: %d points, ends at %s (%s)" % [OUT % index, lace.slots.size(), line[ROWS], error_string(problem)])
+	quit()
 
 
 func _near(place: Vector3) -> bool:
 	return place.y > 1.05 and place.y < 1.62 and absf(place.x) < 0.2
 
 
-## Not the inside of a collar or of a fold.
-func _faces_out(place: Vector3, turn: Vector3) -> bool:
-	return turn.dot(Vector3(place.x, 0.0, place.z - 0.02)) > 0.0 or turn.y > 0.5
-
-
 func _read_skin() -> void:
 	for slot: int in body.slots.size():
-		if not body.slots[slot] in ["head", "collar", "torso", "upper", "gi", "chest"]:
+		if not body.slots[slot] in ["head", "collar", "torso", "upper"]:
 			continue
 		var arrays: Array = body.mixed_arrays(slot, morphs)
 		var place: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -79,7 +57,7 @@ func _read_skin() -> void:
 			var a: int = index[first]
 			var b: int = index[first + 1]
 			var c: int = index[first + 2]
-			if _near(place[a]) and _faces_out(place[a], turn[a]):
+			if _near(place[a]):
 				skin.append({"slot": slot, "corners": [a, b, c], "a": place[a], "b": place[b], "c": place[c], "n": [turn[a], turn[b], turn[c]]})
 		if body.slots[slot] == "head":
 			for vertex: int in place.size():
@@ -88,37 +66,14 @@ func _read_skin() -> void:
 					normals.append(turn[vertex])
 
 
-func _read_cloth(worn: String) -> void:
-	## The outer face of what is worn, whose normals leave the skin.
-	var part: HumanPart = HumanAssembler.part(worn)
-	for slot: int in part.slots.size():
-		_read_slot(part.mixed_arrays(slot, morphs))
-	if worn == "gi":
-		_thin_out()
-
-
-func _thin_out() -> void:
-	## The gi's cloth is dense and folded: one place in each small cube is enough to lie on, the
-	## one furthest from the body.
-	var kept: Dictionary[Vector3i, int] = {}
-	for vertex: int in points.size():
-		var cube: Vector3i = Vector3i((points[vertex] / CUBE_M).floor())
-		if not kept.has(cube) or (points[vertex] - points[kept[cube]]).dot(normals[vertex]) > 0.0:
-			kept[cube] = vertex
-	var before: Array = [points.duplicate(), normals.duplicate()]
-	points.clear()
-	normals.clear()
-	for vertex: int in kept.values():
-		points.append(before[0][vertex])
-		normals.append(before[1][vertex])
-	print("%d places to lie on, of %d" % [points.size(), before[0].size()])
-
-
-func _read_slot(arrays: Array) -> void:
+func _read_cloth() -> void:
+	## The outer face of the rash guard, whose normals leave the skin.
+	var arrays: Array = HumanAssembler.part("rash_short").mixed_arrays(0, morphs)
 	var place: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var turn: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	for vertex: int in place.size():
-		if _near(place[vertex]) and _faces_out(place[vertex], turn[vertex]):
+		var from_axis: Vector3 = Vector3(place[vertex].x, 0.0, place[vertex].z - 0.02)
+		if _near(place[vertex]) and (turn[vertex].dot(from_axis) > 0.0 or turn[vertex].y > 0.5):
 			points.append(place[vertex])
 			normals.append(turn[vertex])
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -160,12 +115,10 @@ func _hung(end_y: float, clear: float) -> PackedVector3Array:
 	for row: int in ROWS + 1:
 		var turn: float = PI * row / ROWS
 		line.append(Vector3(sin(turn) * 0.095, lerpf(NECK_Y + 0.02, end_y, pow(float(row) / ROWS, 1.6)), 0.03 - cos(turn) * 0.125))
-	var length: float = 0.36 + ENDS[0] - end_y  # started too short, it catches under the lapel
+	var length: float = 0.36
 	for attempt: int in 6:
 		for fall: int in FALLS if attempt == 0 else FALLS / 3:
 			_fall(line, length / ROWS, clear)
-		if attempt == 5 or absf(line[ROWS].y - end_y) > 0.02:
-			print("  attempt %d: length %.3f, ends at %.3f" % [attempt, length, line[ROWS].y])
 		length += line[ROWS].y - end_y
 	return line
 
@@ -223,14 +176,8 @@ func _add_row(lace: MedalLace, half: PackedVector3Array, row: int, side: int, cl
 		at += Vector3(edge.x, edge.y, edge.z) * maxf(clear * 0.8 - edge.w, 0.0)
 		# His right half lies over the left one where the two meet.
 		at += Vector3(edge.x, edge.y, edge.z) * (0.0012 if side < 0 else 0.0)
-		_tie(lace, at if side > 0 else _off_the_cloth(Vector3(-at.x, at.y, at.z), clear * 0.8))
+		_tie(lace, Vector3(at.x * side, at.y, at.z))
 		lace.uvs.append(Vector2(column * 0.5, float(row) / ROWS))
-
-
-## The other half is laid as the mirror of the first, and a jacket is not the same on both sides.
-func _off_the_cloth(at: Vector3, clear: float) -> Vector3:
-	var under: Vector4 = _above(at)
-	return at + Vector3(under.x, under.y, under.z) * maxf(clear - under.w, 0.0)
 
 
 func _front(x: float, y: float) -> Vector3:

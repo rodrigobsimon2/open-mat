@@ -12,7 +12,7 @@ O Open Mat é um projeto pessoal, educacional e não comercial. O operador joga 
 
 ## Product Purpose
 
-Simular jiu-jitsu com e sem kimono em Godot. O jogador controla um lutador criado por ele, disputa posições e finalizações e compete pelos regulamentos da IBJJF (com e sem kimono), ADCC, UFC BJJ e UFC BJJ Opens.
+Simular jiu-jitsu sem kimono em Godot. O jogador controla um lutador criado por ele, disputa posições e finalizações e compete pelos regulamentos da IBJJF, ADCC, UFC BJJ e UFC BJJ Opens.
 
 ## Positioning
 
@@ -27,7 +27,7 @@ As lutas são construídas sobre animações, dados e comportamento recuperados 
 ## Capabilities and Constraints
 
 - A luta é exclusivamente de grappling, em tatames ou no bowl, sem golpes e sem grade. Rotas e animações recuperadas do original são a referência.
-- O lutador do jogador, os árbitros e os corners são genéricos. Os rivais da carreira usam nomes, academias e países de rankings públicos, com rosto aproximado. O uniforme é rash guard e short, com kits da loja da carreira, ou kimono preto, azul ou branco.
+- O lutador do jogador, os árbitros e os corners são genéricos. Os rivais da carreira usam nomes, academias e países de rankings públicos, com rosto aproximado. O uniforme é rash guard e short, com kits da loja da carreira.
 - Navegação e luta aceitam DualSense, controle de Xbox, teclado, teclado com mouse e celular. Os glifos dos prompts acompanham o aparelho em uso. As opções incluem idioma e unidades, com sistema métrico em português.
 
 ## Brand Commitments

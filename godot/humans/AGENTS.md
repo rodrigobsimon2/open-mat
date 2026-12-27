@@ -73,14 +73,6 @@ MPFB (GPL) e os assets CC0 ficam fora do repositório (`tools/setup_mpfb.sh`).
   (`--garment shorts` no short) com o `*_points.txt`.
 - **Por baixo e por cima:** `CompressionShorts` é a bermuda sob o short e também a legging, que
   segue as cores permitidas pela IBJJF. Sem camisa: `HumanClothes.SHIRTLESS`, só no ADCC.
-- **Kimono** (`GiWear`): wagi, calça e faixa preta do Tripo (`inputs/gi_models/gi_full.fbx`),
-  assentados por `tools/blender/human_gi.py` e pintados por `gi_textures.py`. O rival nunca veste a
-  cor do jogador. O pano não tem simulação. Refazer: `human_gi.py` sobre
-  `analysis/cache/humans/base.blend` → `tools/build_human_parts.gd -- <gi.glb>` →
-  `tools/build_under_gi.gd`.
-- **A pele que o pano cobre afunda** (`human_under_gi.res`, morph `under_gi`, que
-  `HumanAppearance.morph_weights` soma a quem está de kimono): o pano e a pele não dobram iguais, e o
-  peito e o pescoço furavam a lapela. Refaça quando o corpo ou o wagi mudar.
 
 ## Óculos, tênis e medalhas
 
@@ -90,7 +82,6 @@ MPFB (GPL) e os assets CC0 ficam fora do repositório (`tools/setup_mpfb.sh`).
 - `GlassesFit` decide a frente só pelo rosto e depois dobra as hastes até a orelha; uma peça rígida
   não atende os três apoios. `PodiumGear.glasses_report` mede, e o teste cobre os 12 rostos.
 - **Medalha** (`PodiumMedal`, `MedalLace`): cada ponto da fita é preso a um triângulo do corpo. Refaça
-  com `tools/build_medal_laces.gd` (`-- gi` para o kimono) quando a camisa ou o wagi mudar.
+  com `tools/build_medal_laces.gd` quando a camisa mudar.
 
-Testes: `run_human_tests`, `run_caf_tests`, `run_body_tests`, `run_compression_tests`,
-`run_gi_tests`, e `tests/test_strands*.py` no `.venv-face`.
+Testes: `run_human_tests`, `run_caf_tests`, `run_body_tests`, `run_compression_tests` e `tests/test_strands*.py` no `.venv-face`.

@@ -152,8 +152,6 @@ func shown_event() -> CareerCalendar.CareerEvent:
 static func next_event_photo(event: CareerCalendar.CareerEvent) -> Array:
 	## [file, focal point] behind NEXT EVENT, by organization (operator 19/12/2026: the
 	## UFC BJJ had the IBJJF tournament photo). next_event_photo(null)[0] -> "nogi-tournament.jpg"
-	if event != null and event.is_gi():
-		return [CareerCalendarTab.GI_PHOTO, CareerCalendarTab.GI_FOCAL]
 	match event.org if event != null else "":
 		"ADCC":
 			return ["luta-adcc.jpg", Vector2(0.5, 0.46)]

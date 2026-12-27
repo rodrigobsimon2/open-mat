@@ -65,53 +65,27 @@ Teclado e celular foram conferidos por teste e captura; ninguém jogou uma luta 
   (`OriginalRoutes.REMOVED_STATES`). Posições com poucas saídas são assim no original.
 - Double leg: `40000_00` → `FC000_00` → final por `DoubleLegFinish`.
 
-### Chão do UFC Mobile 1 e técnicas de kimono (`UfcGround`)
+### Chão do UFC Mobile 1 (`UfcGround`)
 
-- Tabelas `Ufc1GroundTable` (clipes `UG_*`) e `GiGroundTable` (BeJJ, só em luta de
-  kimono). Quase todo clipe é outra versão de um movimento existente: comando, custo,
-  janela e regra são os do movimento, e o clipe é sorteado. Seis comandos do UFC Mobile 1,
-  as `SUBMIT_GI_*` e o que só o kimono tem (abaixo) são novos.
+- Tabela `Ufc1GroundTable`, clipes `UG_*`. Quase todo clipe é outra versão de um movimento
+  existente: comando, custo, janela e regra são os do movimento, e o clipe é sorteado. Seis
+  comandos são novos.
 - **Finalizações em estágios** (`StagedHold`): cinco estágios conforme o medidor. Escapar
   cedo devolve à posição; do terceiro em diante a pegada quebra e os dois ficam em pé, ou
-  sai a fuga do original. No kimono o fim é a batida (nossa) e a soltura, que é o final do
-  card `E` do BeJJ (`tools/build_gi_ground.gd`, `_let_go`). Sem ela a dupla fica parada na
-  chave, e no treino livre `PracticeCoach.TAP_REST_SEC` tem de ser maior que a soltura mais
-  longa.
+  sai a fuga do original. No treino livre, `PracticeCoach.TAP_REST_SEC` tem de ser maior que
+  a soltura mais longa.
 - **Sem ragdoll nesses clipes** (`UfcGround.needs_ragdoll`): já saem separados, e as
   cápsulas apertavam os corpos de volta. A conversão usa porte médio; em corpo pesado
-  alguns clipes voltam a se atravessar. O pano não tem simulação.
+  alguns clipes voltam a se atravessar.
 - As câmeras do original são levadas ao lugar equivalente (`UfcGround.camera_space`).
 - O `BoutSim` sai das finalizações pelos mesmos caminhos (`follow`, `escape_entry`).
 - Uma biblioteca entra no `AnimationPlayer` com os sinais presos e um aviso só no fim
   (`ExtraMotion._merge`, `MirrorBaker.alias_all`): um aviso por clipe dobra a abertura da luta.
 - Refazer: `tools/ant_bank pairs` → `tools/build_ufc1_ground.gd` →
-  `tools/measure_ufc1_ground.gd`; no kimono, `tools/unity_clips` `pairs`, `apart` e `calm`
-  (comandos em `analysis/bejj/README.md`) → `tools/build_gi_ground.gd` →
-  `tools/measure_gi_ground.gd` → `tools/dump_clip_lengths.gd -- gi`. Não regrave
-  `clip_lengths.json` inteiro: faltam 68 clipes do original nele, e preenchê-los muda o
-  equilíbrio.
-- `tools/measure_ufc1_crossing.gd` mede o atravessamento na arena (`GI=1` para o kimono) e
+  `tools/measure_ufc1_ground.gd`. Não regrave `clip_lengths.json` inteiro: faltam 68 clipes
+  do original nele, e preenchê-los muda o equilíbrio.
+- `tools/measure_ufc1_crossing.gd` mede o atravessamento na arena e
   `tools/capture_pair_clip.gd` fotografa um par.
-
-### Só na luta de kimono
-
-- **Os mesmos comandos do jogo sem kimono.** O que o pano acrescenta entra nas entradas que
-  a posição deixou livres, sempre RS ↑/↓ com L1 e L2. Nada usa R3 com RS.
-- **Finalizações** (`GiSubmissions.PLAN`): R3, L1 + R3, L2 + R3 (sempre a gola) e L1 + L2 +
-  R3. Chaves do mesmo tipo dividem o botão e são sorteadas (`"variants"`), e o rótulo mostra
-  até dois nomes. Finalização nova tem de entrar no `PLAN`.
-- **Pegadas:** L1 + RS ↑ em pé é gola e manga (`CLINCH_L_SCT`), não o collar tie; de lá se
-  vai à gola dupla (`CLINCH_MUE`). Nomes em `GiNames`.
-- **Guardas:** a aberta é a De La Riva. Aranha, aranha com De La Riva e meia profunda são
-  posições novas (`GROUND_SPIDERGUARD`, `GROUND_RIVASPIDERGUARD`, `GROUND_DEEPHALFGUARD`). Quem
-  está por baixo troca de uma para outra pela pegada; quem está por cima estoura a pegada e
-  volta à aberta.
-- **Esperas** (`GiWaits`): cada posição espera na pose do BeJJ, com variações sorteadas nos
-  dois lados; sem kimono valem as do original.
-- **R2** tem clipe do BeJJ por posição e papel (`GiGroundTable.BLOCKS`): estourar pegada,
-  tirar a mão da gola, segurar o joelho. A reversão toca `COUNTERS`.
-- Os números `cmd19xx` das rotas do BeJJ mudam quando a biblioteca é refeita: ache a rota
-  pelo clipe (`PracticeLessons.slot_of`), nunca pelo número.
 
 ## Corpos: o ragdoll do original
 
@@ -217,11 +191,6 @@ osso mapeado, e o osso `null` fica no repouso. Sem isso saem corpos tortos.
 
 ## Learn to Play
 
-- `CourseMenu` abre dois cursos: sem kimono (`PracticeLessons.TABLE`, no bowl do UFC BJJ) e
-  de kimono (`GiLessons.TABLE`, no pavilhão da IBJJF), com progresso separado em
-  `user://learn_to_play.cfg`.
-- O curso sem kimono usa sempre o clipe do original. No de kimono o que completa a aula vem
-  da tabela (`goal`, `tap`, `defense`, `free`), e a aula mostra a técnica que descreve
-  (`UfcGround.taught`). Passo com `"clip"` e sem `"slot"` acha o comando pela técnica. As
-  regras do `enum` do `PracticeCoach` valem só no primeiro.
+- Um curso, `PracticeLessons.TABLE`, no bowl do UFC BJJ, com o progresso em
+  `user://learn_to_play.cfg`. As aulas usam sempre o clipe do original.
 - O cartão acende só os comandos da posição atual (`PracticeCoach.light_rows`).

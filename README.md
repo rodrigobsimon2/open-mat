@@ -8,9 +8,9 @@
 > vendido nem monetizado de nenhuma forma e não tem relação com o UFC, a THQ,
 > a EA, a IBJJF, o ADCC ou qualquer organização citada no jogo.
 
-Um jogo de jiu-jitsu com e sem kimono para Mac e Windows, feito em Godot
-4.7.2 sobre as animações, os dados e as regras recuperados do UFC Undisputed 3
-(Xbox 360) por engenharia reversa. Baixe em
+Um jogo de jiu-jitsu sem kimono (submission grappling) para Mac e Windows,
+feito em Godot 4.7.2 sobre as animações, os dados e as regras recuperados do
+UFC Undisputed 3 (Xbox 360) por engenharia reversa. Baixe em
 <https://theopenmatgame.space/> ([English](https://theopenmatgame.space/en/)).
 
 ## O que tem no jogo
@@ -20,21 +20,16 @@ Um jogo de jiu-jitsu com e sem kimono para Mac e Windows, feito em Godot
   corpos são ragdolls simulados que colidem um com o outro, e a estamina pesa
   em tudo.
 - **Quatro regras.** UFC BJJ (3 rounds de 5 minutos, três juízes), IBJJF
-  (10 minutos, pontos e vantagens, com e sem kimono), UFC BJJ Opens (6 minutos, pontos positivos
+  (10 minutos, pontos e vantagens), UFC BJJ Opens (6 minutos, pontos positivos
   e negativos) e ADCC (Opens, Trials e Worlds), em cinco arenas.
 - **A carreira.** Começa aos 21 anos numa academia, com calendário cheio,
   inscrição, energia e fadiga. As Mat Coins pagam notas, traits e kits, e as
   marcas pagam por missão cumprida.
-- **O kimono.** A primeira metade da temporada da IBJJF é de kimono e a segunda
-  sem ele. São três cores, faixa preta, pegadas de gola e manga, guardas como a
-  aranha e a De La Riva, 153 técnicas e defesas próprias, como o
-  estrangulamento de gola, o relógio e o arco e flecha, e nada de chave de
-  calcanhar.
 - **O lutador.** Corpo, rosto, 88 cortes de cabelo e 16 barbas, editados peça
   por peça. O Face Scan, opcional, põe o rosto do jogador no jogo a partir de
   fotos do celular.
 - **Os treinos.** Uma academia de jiu-jitsu e uma de força, jogáveis entre os
-  eventos, e 68 aulas no Learn to Play: 33 sem kimono e 35 com.
+  eventos, e 33 aulas no Learn to Play.
 
 Você pode jogar com DualSense, controle de Xbox, celular, teclado e mouse
 ou só com o teclado. Troque as teclas em OPÇÕES → TECLAS. O jogo está em
@@ -70,7 +65,7 @@ menu e escolha **Desconectar celular**.
 - **É de graça?** É. Não tem preço, anúncio nem doação.
 - **Dá para jogar contra outra pessoa?** Não, as lutas são contra a CPU.
 - **Tem lutadores de verdade?** Os rivais da carreira usam nomes e academias dos
-  rankings públicos sem quimono. O país vem da ficha quando disponível. Alguns
+  rankings públicos sem kimono. O país vem da ficha quando disponível. Alguns
   rostos são aproximações feitas no editor a partir de fotos do BJJ Heroes e do
   Nogipedia. As fotos ficam fora do jogo e do repositório. O jogo gera os
   demais rostos, os corpos, as notas e os resultados. Nenhum deles participa do projeto, e quem quiser sair
@@ -94,9 +89,8 @@ as licenças, os avisos e o pedido de retirada, está no [`NOTICE.md`](NOTICE.md
 | Corpo, roupas de rua e barbas | [MakeHuman](https://static.makehumancommunity.org/) e MPFB |
 | Cortes de cabelo | QuadDubs (CAP Hairstyle Overhaul) e Lisocacci (Hidden Hairstyles) |
 | Parte das animações de chão | EA Sports UFC para celular, da Electronic Arts |
-| Técnicas de kimono | BeJJ, da Smash Mountain Studio |
 | Animações extras | Mixamo (Adobe) e Universal Animation Library (Quaternius) |
-| Modelos 3D de arenas, academias, objetos e do kimono | Tripo |
+| Modelos 3D de arenas, academias e objetos | Tripo |
 | Face Scan | [EOS](https://github.com/patrikhuber/eos) e Surrey Face Model (Patrik Huber, Universidade de Surrey), [MediaPipe](https://github.com/google-ai-edge/mediapipe) (Google) |
 | Rostos do roster | [MICA](https://github.com/Zielon/MICA) (Wojciech Zielonka, Timo Bolkart e Justus Thies) e [FLAME](https://flame.is.tue.mpg.de/), do Instituto Max Planck de Sistemas Inteligentes, com agradecimento; MediaPipe (Google) e CLIP (OpenAI) |
 | Bandeiras e fontes | Panayiotis Lipiridis; Barlow (Jeremy Tribby) e Inter (Rasmus Andersson) |

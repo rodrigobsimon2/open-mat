@@ -13,8 +13,6 @@ extends MeshInstance3D
 const ASSETS: Dictionary = {1: "medal-gold", 2: "medal-silver", 3: "medal-bronze"}
 const ROOT: String = "res://assets/venues/tripo/medals/"
 const LACE: String = ROOT + "lace_%d.res"
-## The same two laid over the jacket of the gi.
-const GI_LACE: String = ROOT + "gi_lace_%d.res"
 const LACES: int = 2
 ## The model is 1 unit tall, its face to +X: the disc with its ring ends at RING_Y and is
 ## 0.36 wide; above is the model's own ribbon, left out.
@@ -40,11 +38,9 @@ static func hang(wearer: FighterRig, placement: int, nth: int = 0) -> PodiumMeda
 	var look: HumanAppearance = HumanAssembler.look_of(wearer)
 	if not ASSETS.has(placement) or look == null:
 		return null
-	var body: HumanPart = HumanAssembler.part(part_of(look))
-	var lace: MedalLace = load(lace_path(look, nth)) as MedalLace
-	var weights: Dictionary = look.morph_weights()
-	weights.erase(HumanAssembler.UNDER_GI)  # the ribbon lies on the chest and the lapels, not on the skin sunk under them
-	var on: MedalLace.Placed = lace.placed(body, weights)
+	var body: HumanPart = HumanAssembler.part("body")
+	var lace: MedalLace = load(LACE % clampi(nth, 0, LACES - 1)) as MedalLace
+	var on: MedalLace.Placed = lace.placed(body, look.morph_weights())
 	var medal: PodiumMedal = PodiumMedal.new()
 	medal.name = "PodiumMedal%d" % nth
 	medal.mesh = ArrayMesh.new()
@@ -56,16 +52,6 @@ static func hang(wearer: FighterRig, placement: int, nth: int = 0) -> PodiumMeda
 	wearer.skeleton.add_child(medal)
 	medal.skeleton = NodePath("..")
 	return medal
-
-
-static func part_of(look: HumanAppearance) -> String:
-	## What the ribbon is tied to: the skin, or the jacket of a gi, which moves on its own.
-	return "body" if HumanClothes.gi_colour(look.clothes) == "" else "gi"
-
-
-static func lace_path(look: HumanAppearance, nth: int) -> String:
-	## Example: lace_path(a look with {"gi": "blue"}, 0) -> ".../gi_lace_0.res"
-	return (LACE if part_of(look) == "body" else GI_LACE) % clampi(nth, 0, LACES - 1)
 
 
 static func worn(wearer: FighterRig) -> int:

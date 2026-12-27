@@ -11,8 +11,8 @@ const SEAM_BLEND_SECONDS: float = 0.16
 const END_TOLERANCE_SECONDS: float = 0.0005
 ## A one-shot rests this short of its end. Godot 4.7's player clears its caches whenever a clip
 ## finishes, and the next clip rebuilds them for all 7107: 26 to 31 ms a fighter at the end of every
-## transition, seven times in a row in a staged hold (measured 27/12/2026, operator playing the gi
-## course: "a finalização trava/buga o game").
+## transition, seven times in a row in a staged hold (measured 27/12/2026, operator:
+## "a finalização trava/buga o game").
 const REST_SECONDS: float = 0.0001
 static var _events: Dictionary = {}
 var enabled: bool = false

@@ -67,7 +67,6 @@ quadro do lutador `0x82ca64b0` (clipe → IK → ragdoll `0x82bf1100` → `0x826
 | Jogo | O que saiu | Guia |
 | --- | --- | --- |
 | EA Sports UFC, celular, 2014 | O chão, por `tools/ant_bank` | `ufc_mobile_1/README.md` |
-| BeJJ | As técnicas de kimono, por `tools/unity_clips` | `bejj/README.md` |
 | EA Sports UFC Mobile 2 | Só a forma das regras; nada no jogo | `ufc_mobile_2/README.md` |
 | NBA 2K HQ | A forma do builder; nenhum número | `nba2k_hq/README.md` |
 

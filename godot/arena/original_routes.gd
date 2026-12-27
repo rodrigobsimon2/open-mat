@@ -49,9 +49,6 @@ const TITLES: Dictionary = {
 	"CLINCH_BACK": "Behind the Opponent, Standing",
 	"GROUND_OPENGUARD": "Open Guard",
 	"GROUND_HALFGUARD": "Half Guard",
-	"GROUND_SPIDERGUARD": "Spider Guard",
-	"GROUND_RIVASPIDERGUARD": "Spider and De La Riva",
-	"GROUND_DEEPHALFGUARD": "Deep Half Guard",
 	"GROUND_BACKMOUNTNORMAL": "Back Control",
 	"GROUND_MOUNT": "Full Mount",
 	"SUBMIT_LINEAR_KIMURA_FROM_HALF_GUALD_B": "Kimura from Half Guard",
@@ -76,28 +73,6 @@ const TITLES: Dictionary = {
 	"SUBMIT_TRIANGLE_GUARD": "Triangle",
 	"SUBMIT_KNEEBAR": "Kneebar",
 	"SUBMIT_INVERTED_TRIANGLE_SIDE": "Inverted Triangle",
-	"SUBMIT_GI_COLLARCHOKE_GUARD": "Collar Choke",
-	"SUBMIT_GI_COLLARCHOKE_HALF": "Collar Choke",
-	"SUBMIT_GI_COLLARCHOKE_SIDE": "Collar Choke",
-	"SUBMIT_GI_COLLARCHOKE_MOUNT": "Collar Choke",
-	"SUBMIT_GI_COLLARCHOKE_BACK": "Collar Choke",
-	"SUBMIT_GI_EZEKIELCHOKE_GUARD": "Ezekiel Choke",
-	"SUBMIT_GI_EZEKIELCHOKE_HALF": "Ezekiel Choke",
-	"SUBMIT_GI_EZEKIELCHOKE_SIDE": "Ezekiel Choke",
-	"SUBMIT_GI_EZEKIELCHOKE_MOUNT": "Ezekiel Choke",
-	"SUBMIT_GI_WRISTLOCK_GUARD": "Wrist Lock",
-	"SUBMIT_GI_WRISTLOCK_HALF": "Wrist Lock",
-	"SUBMIT_GI_WRISTLOCK_MOUNT": "Wrist Lock",
-	"SUBMIT_GI_INVERTED_ARMLOCK_GUARD": "Inverted Armlock",
-	"SUBMIT_GI_BASEBALLCHOKE_HALF": "Baseball Choke",
-	"SUBMIT_GI_BASEBALLCHOKE_BOTTOM": "Baseball Choke",
-	"SUBMIT_GI_BANANASPLIT_HALF": "Banana Split",
-	"SUBMIT_GI_ELECTRICCHAIR_DEEPHALF": "Electric Chair",
-	"SUBMIT_GI_CLOCKCHOKE_TURTLE": "Clock Choke",
-	"SUBMIT_GI_CRUCIFIXCHOKE_TURTLE": "Crucifix Choke",
-	"SUBMIT_GI_TRIANGLE_MOUNT": "Mounted Triangle",
-	"SUBMIT_GI_BOWANDARROWCHOKE_BACK": "Bow and Arrow Choke",
-	"SUBMIT_GI_TRIANGLE_BACK": "Triangle from the Back",
 	"SUBMIT_HEELHOOK": "Heel Hook",
 	"SUBMIT_INSIDE_HEELHOOK": "Inside Heel Hook",
 	"SUBMIT_ACHILLES": "Achilles Lock",
@@ -126,16 +101,13 @@ static func flick_command(stick: Vector2, l1: bool, l2: bool, r1: bool) -> int:
 
 static func merge(curated: Dictionary, state: String, role: String, ruleset: String = "") -> Dictionary:
 	## Curated table plus original routes for Blue's role; curated slots keep
-	## their names, and ControlScheme places the original commands first. In the gi, the
-	## submissions go where GiSubmissions wants them.
-	var in_gi: bool = BoutRules.is_gi(ruleset)
-	var spare: Array[Dictionary] = []
+	## their names, and ControlScheme places the original commands first.
 	var merged: Dictionary = curated.duplicate()
 	for slot: String in curated:
 		if IbjjfScoring.prohibited(ruleset, curated[slot]):
 			merged.erase(slot)
 	var free_subs: Array[String] = SUB_SLOTS.filter(func(s: String) -> bool: return not merged.has(s))
-	for route: Dictionary in data().get("routes", []) + UfcGround.routes(in_gi):
+	for route: Dictionary in data().get("routes", []) + UfcGround.routes():
 		if route["state"] != state or route["role"] != role or not playable(route):
 			continue
 		if IbjjfScoring.prohibited(ruleset, route):
@@ -153,33 +125,8 @@ static func merge(curated: Dictionary, state: String, role: String, ruleset: Str
 			continue
 		var slot: String = _slot_for(route, merged, free_subs)
 		if slot != "":
-			merged[slot] = to_entry(route, in_gi)
-		elif in_gi and str(route["next"]).begins_with("SUBMIT_"):
-			spare.append(to_entry(route, in_gi))
-	if in_gi:
-		GiSubmissions.arrange(merged, spare, state, role)
-		_make_room(merged, state)
-		GiNames.rename(merged)
+			merged[slot] = to_entry(route)
 	return merged
-
-
-static func _make_room(merged: Dictionary, state: String) -> void:
-	## The closed guard of the gi has more moves than the stick has flicks: one that only differs from
-	## another by the side it ends on gives its place up.
-	for binding: ControlScheme.Binding in ControlScheme.layout(merged, state):
-		if binding.input != "":
-			continue
-		var twins: Array = merged.keys().filter(func(slot: String) -> bool: return _has_twin(merged, slot))
-		if not twins.is_empty():
-			merged.erase(twins.back())
-
-
-static func _has_twin(merged: Dictionary, slot: String) -> bool:
-	## An original's move with an earlier one from the same place to the same place.
-	if not slot.begins_with("cmd") or UfcGround.is_own(str(merged[slot]["clip"])):
-		return false
-	return merged.keys().any(func(other: String) -> bool:
-		return other != slot and merged[other]["next"] == merged[slot]["next"] and merged[other].get("then", "A") == merged[slot].get("then", "A"))
 
 
 static func counter(state: String, role: String, ruleset: String = "") -> Dictionary:
@@ -187,7 +134,7 @@ static func counter(state: String, role: String, ruleset: String = "") -> Dictio
 	## original's preferred one first (lowest cmd); {} = only the release.
 	## Example: counter("SUBMIT_ARMBAR_GUARD", "B").next -> "GROUND_SIDECTRL"
 	var best: Dictionary = {}
-	for route: Dictionary in data().get("routes", []) + UfcGround.routes(BoutRules.is_gi(ruleset)):
+	for route: Dictionary in data().get("routes", []) + UfcGround.routes():
 		if route["state"] != state or route["role"] != role or str(route["kind"]) != "D":
 			continue
 		if IbjjfScoring.prohibited(ruleset, route):
@@ -261,24 +208,24 @@ static func stands_up(route: Dictionary) -> bool:
 	return str(route["state"]).begins_with("GROUND_") and str(route["next"]) == "NEUTRAL"
 
 
-static func to_entry(route: Dictionary, in_gi: bool = false) -> Dictionary:
+static func to_entry(route: Dictionary) -> Dictionary:
 	return {
 		"clip": route["clip"], "next": route["next"], "blue": route["blue"], "then": route["then"],
-		"clip_side": int(route.get("clip_side", 1)), "side_rel": int(route["side"]), "label": label(route, in_gi), "role": route["role"],
+		"clip_side": int(route.get("clip_side", 1)), "side_rel": int(route["side"]), "label": label(route), "role": route["role"],
 		"original_cmd": int(route["cmd"]),
 		"blend_sec": blend_sec(float(route.get("start_error_m", 0.0))),
 		"settle_sec": blend_sec(float(route.get("end_error_m", 0.0))),
 	}
 
 
-static func label(route: Dictionary, in_gi: bool = false) -> String:
+static func label(route: Dictionary) -> String:
 	## What the move gives: a hold by name, a reversal ("Reverse -> Side Control,
 	## on Top"), a guard pass ("Pass the Guard -> Side Control") or the position reached, in the
 	## player's language.
 	var next: String = str(route["next"])
 	if next.begins_with("SUBMIT_"):
 		return title(next)
-	var named: String = LocalText.message(GiNames.title(next) if in_gi else title(next))
+	var named: String = LocalText.message(title(next))
 	return LocalText.message(_sentence(route)) % named
 
 

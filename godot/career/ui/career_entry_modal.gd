@@ -11,10 +11,8 @@ var with_absolute: bool = false
 var absolute_button: Button
 ## Only at ADCC events: with or without the rash guard (CareerState.adcc_shirtless).
 var shirt_button: Button
-## Every no-gi event but a UFC BJJ card: leggings under the shorts, black or white.
+## Every event but a UFC BJJ card: leggings under the shorts, black or white.
 var leggings_button: Button
-## Only at gi events: the colour of the gi (CareerState.gi_colour).
-var gi_button: Button
 var confirm_button: Button
 
 
@@ -33,9 +31,7 @@ func build() -> void:
 		body.add_child(CareerFifa.text(LocalText.message("⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY") % fatigue, 18, CareerStyle.ALERT, true))
 	if event.org == "ADCC":
 		shirt_button = _row(_toggle_shirt)
-	if event.is_gi():
-		gi_button = _row(_change_gi)
-	elif not event.invite_only:
+	if not event.invite_only:
 		leggings_button = _row(_toggle_leggings)
 	if event.absolute_kind() == "signup":
 		absolute_button = _row(_toggle_absolute)
@@ -62,8 +58,6 @@ func _refresh() -> void:
 		shirt_button.text = LocalText.label("RASH GUARD: %s") % LocalText.label("NO, SHIRTLESS" if hub.session.state.adcc_shirtless else "YES")
 	if leggings_button != null:
 		leggings_button.text = LocalText.label("LEGGINGS: %s") % LocalText.label({"": "NO", "black": "BLACK", "white": "WHITE"}[hub.session.state.ibjjf_leggings])
-	if gi_button != null:
-		gi_button.text = LocalText.label("GI: %s") % LocalText.label(GiWear.NAMES[GiWear.valid(hub.session.state.gi_colour)])
 	if absolute_button == null:
 		return
 	var price: String = LocalText.label("FREE")
@@ -78,11 +72,6 @@ func _toggle_shirt() -> void:
 func _toggle_leggings() -> void:
 	var colours: PackedStringArray = HumanClothes.LEGGING_COLOURS
 	hub.session.state.ibjjf_leggings = colours[(colours.find(hub.session.state.ibjjf_leggings) + 1) % colours.size()]
-	_refresh()
-
-
-func _change_gi() -> void:
-	hub.session.state.gi_colour = GiWear.next_colour(hub.session.state.gi_colour)
 	_refresh()
 
 

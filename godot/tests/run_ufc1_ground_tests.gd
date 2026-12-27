@@ -13,21 +13,6 @@ func _init() -> void:
 	call_deferred("_run")
 
 
-## The measured bank under test, and the rules the bout is fought under (run_gi_ground_tests.gd has others).
-func _bank() -> Dictionary:
-	return UfcGround.data()
-
-
-func _rules() -> String:
-	return ""
-
-
-func _new_ground() -> UfcGround:
-	var ground: UfcGround = UfcGround.new()
-	ground.gi = BoutRules.is_gi(_rules())
-	return ground
-
-
 func _run() -> void:
 	_arena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate() as GrapplingArena
 	root.add_child(_arena)
@@ -67,11 +52,11 @@ func _expect(condition: bool, message: String) -> void:
 
 func _test_every_clip_is_in_the_bank() -> void:
 	var clips: PackedStringArray = []
-	for takes: Array in _bank()["takes"].values():
+	for takes: Array in UfcGround.data()["takes"].values():
 		for take: Dictionary in takes:
 			clips.append_array([take["clip"], take.get("block", take["clip"]), take.get("idle", take["clip"])])
-	for hold: String in _bank()["holds"]:
-		for part: String in ["ATTEMPT_00", "ATTEMPT_01", "STAGE_0", "BREAK", "WIN_%d" % _bank()["holds"][hold]["wins"]]:
+	for hold: String in UfcGround.data()["holds"]:
+		for part: String in ["ATTEMPT_00", "ATTEMPT_01", "STAGE_0", "BREAK", "WIN_%d" % UfcGround.data()["holds"][hold]["wins"]]:
 			clips.append("%s_%s" % [hold, part])
 		for stage: int in range(1, StagedHold.STAGES + 1):
 			clips.append_array(["%s_ENTER_%d" % [hold, stage], "%s_STAGE_%d" % [hold, stage]])
@@ -188,17 +173,16 @@ func _place(state: String, track: String, side: int, by_red: bool) -> void:
 	_arena.submission_minigame.active = false
 	_arena.state_machine.stamina_a = StaminaPool.new()
 	_arena.state_machine.stamina_b = StaminaPool.new()
-	_arena.ground = _new_ground()
+	_arena.ground = UfcGround.new()
 	_arena._enter_idle_state(state)
 	if state == "NEUTRAL":
 		_advance(1.0)  # out of the blend: a shot is measured from where the two stand
 
 
 func _route_playing(state: String, track: String, clip: String) -> Dictionary:
-	for shared: Dictionary in GrapplingArena._routes_for_track(state, track, _rules()).values():
-		for entry: Dictionary in shared.get("variants", [shared]):
-			if str(entry["clip"]) == clip:
-				return entry.duplicate()
+	for entry: Dictionary in GrapplingArena._routes_for_track(state, track).values():
+		if str(entry["clip"]) == clip:
+			return entry.duplicate()
 	return {}
 
 
@@ -257,7 +241,7 @@ func _submission_off() -> void:
 ## The idle stays while the position does, and goes with it.
 func _test_waits_as_it_landed() -> void:
 	var key: String = "GROUND_HALFGUARD|A|HD201_00"
-	_start(key, _bank()["takes"][key][0], 1, false)
+	_start(key, UfcGround.data()["takes"][key][0], 1, false)
 	_advance(_arena.fighter_a.anim_player.current_animation_length + 0.01)
 	var landed: String = _arena.active_clip
 	_arena._enter_idle_state("GROUND_SIDECTRL")
@@ -269,7 +253,7 @@ func _test_waits_as_it_landed() -> void:
 func _test_own_block() -> void:
 	var key: String = "GROUND_HALFGUARD|A|HD201_00"
 	for side: int in [1, -1]:
-		_start(key, _bank()["takes"][key][0], side, false)
+		_start(key, UfcGround.data()["takes"][key][0], side, false)
 		_arena.transition_frames = 6
 		TransitionDefense.defend(_arena)
 		_expect(_arena.active_clip.trim_prefix("mirror/") == "UG_TRANS_DOM_HALFGUARD_SIDECONTROL_RIGHT_01", "the bank's block answers its take (%s)" % _arena.active_clip)
@@ -281,7 +265,7 @@ func _test_game_block() -> void:
 	## A take without a block of its own is answered by the game's, on the game's tracks.
 	var key: String = "GROUND_OPENGUARD|A|HA202_00"
 	var answer: Dictionary = TransitionDefense.answer_for("GROUND_OPENGUARD", "A", "HA202_00")
-	_start(key, _bank()["takes"][key][0], 1, false)
+	_start(key, UfcGround.data()["takes"][key][0], 1, false)
 	_arena.transition_frames = 6
 	TransitionDefense.defend(_arena)
 	_expect(answer.has("block") and _arena.active_clip.trim_prefix("mirror/") == str(answer.get("block")), "the game's block answers a take without one (%s)" % _arena.active_clip)
@@ -290,8 +274,8 @@ func _test_game_block() -> void:
 
 
 func _hold_key(hold: String) -> Array:
-	for key: String in _bank()["takes"]:
-		for take: Dictionary in _bank()["takes"][key]:
+	for key: String in UfcGround.data()["takes"]:
+		for take: Dictionary in UfcGround.data()["takes"][key]:
 			if take.get("hold", "") == hold:
 				return [key, take]
 	return []
@@ -318,7 +302,7 @@ func _chase(progress: float, seconds: float) -> void:
 func _test_hold(hold: String, side: int) -> void:
 	var label: String = "%s side %d" % [hold, side]
 	var origin: String = _lock(hold, side)
-	var track: String = str(_bank()["holds"][hold]["track"])
+	var track: String = str(UfcGround.data()["holds"][hold]["track"])
 	_expect(_arena.ground.hold != null and _arena.ground.hold.stage == 0 and _arena.active_clip.ends_with(hold + "_STAGE_0"), label + " starts at the first stage (%s)" % _arena.active_clip)
 	_expect(_arena.fighter_a.current_clip().ends_with("_" + track), label + " keeps the attacker on his track")
 	_chase(0.55, 9.0)
@@ -358,7 +342,7 @@ func _finish_way_out(to: String, side: int, label: String) -> void:
 
 
 func _test_denied() -> void:
-	var denied: Dictionary = _bank()["denied"]
+	var denied: Dictionary = UfcGround.data()["denied"]
 	for state: String in denied:
 		for origin: String in denied[state]:
 			for side: int in [1, -1]:

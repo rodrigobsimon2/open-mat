@@ -4,7 +4,7 @@ extends "res://tools/measure_skin_crossing.gd"
 ## visiveis"). Prints, per clip, the worst moment: vertices inside, the deepest and where.
 ## Run: godot --headless --fixed-fps 60 --path godot -s tools/measure_ufc1_crossing.gd -- [part/parts] [clip…]
 ## SIMULATE=1 lets the ragdoll move them, as it does the game's own clips.
-## BUILD=0.95,0.85 gives both that muscle and weight. GI=1 measures the techniques of the gi (BeJJ).
+## BUILD=0.95,0.85 gives both that muscle and weight.
 ## `2/3` measures the second third of the bank, to run the parts side by side. The game's own clips can be named too.
 
 const EVERY_SEC: float = 0.30
@@ -22,7 +22,7 @@ func _run() -> void:
 	root.add_child(arena)
 	await physics_frame
 	for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
-		ExtraMotion.install(rig, _bank())
+		ExtraMotion.install(rig, ExtraMotion.UFC1_GROUND_PATH)
 		if OS.has_environment("BUILD"):
 			var build: PackedStringArray = OS.get_environment("BUILD").split(",")
 			HumanAssembler.reshape(rig, float(build[0]), float(build[1]))
@@ -34,10 +34,6 @@ func _run() -> void:
 	quit()
 
 
-func _bank() -> String:
-	return ExtraMotion.GI_GROUND_PATH if OS.has_environment("GI") else ExtraMotion.UFC1_GROUND_PATH
-
-
 func _asked() -> PackedStringArray:
 	var clips: PackedStringArray = OS.get_cmdline_user_args()
 	var part: PackedInt32Array = [1, 1]
@@ -45,7 +41,7 @@ func _asked() -> PackedStringArray:
 		part = [int(clips[0].get_slice("/", 0)), int(clips[0].get_slice("/", 1))]
 		clips = clips.slice(1)
 	if clips.is_empty():
-		for name: String in (load(_bank()) as AnimationLibrary).get_animation_list():
+		for name: String in (load(ExtraMotion.UFC1_GROUND_PATH) as AnimationLibrary).get_animation_list():
 			if name.ends_with("_A"):
 				clips.append(name.trim_suffix("_A"))
 	var mine: PackedStringArray = []

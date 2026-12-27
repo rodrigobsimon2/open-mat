@@ -145,7 +145,6 @@ func setup(
 			pool.drain_scale = WeightEdge.stamina_scale(weights_kg[index], weights_kg[1 - index])
 		pools.append(pool)
 	rules = BoutRules.named(ruleset)
-	ground.gi = BoutRules.is_gi(ruleset)
 	time_left = rules.round_seconds
 	points.reset("NEUTRAL", true, 0)
 	IbjjfMatch.apply_traits(points, a, b)
@@ -227,8 +226,7 @@ func _act(fighter: int) -> void:
 			debug["quick"] = int(debug.get("quick", 0)) + 1
 
 
-func trigger(fighter: int, chosen: String, asked: Dictionary) -> bool:
-	var entry: Dictionary = ground.variant(asked)
+func trigger(fighter: int, chosen: String, entry: Dictionary) -> bool:
 	if IbjjfScoring.prohibited(rules.id, entry):
 		return false
 	## Starts `entry` for `fighter` (same costs and checks as the arena).

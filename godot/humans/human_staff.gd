@@ -182,12 +182,9 @@ const TABLE: Dictionary = {
 }
 
 
-static func named(id: String, gi_event: bool = false) -> HumanAppearance:
-	## An unknown id gets the bowl's official. At a gi event the athletes are in the gi.
-	var look: HumanAppearance = HumanLooks.from_row(TABLE.get(id, TABLE["ufc-bjj-1"]))
-	if gi_event and id.begins_with("athlete_"):
-		look.clothes = {HumanClothes.GI: GiWear.COLOURS[absi(hash(id)) % GiWear.COLOURS.size()]}
-	return look
+static func named(id: String) -> HumanAppearance:
+	## An unknown id gets the bowl's official.
+	return HumanLooks.from_row(TABLE.get(id, TABLE["ufc-bjj-1"]))
 
 
 static func official(rules: BoutRules, draw: int) -> String:

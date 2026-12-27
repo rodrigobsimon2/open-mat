@@ -59,8 +59,6 @@ static var in_play: Vector2 = Vector2.ZERO
 var pairs: Array[Pair] = []
 var mat_centers: Array[Vector2] = []
 var adaptive_pose_rate: bool = false
-## Everybody on the mats is in the gi (VenueStaff.gi_event when the hall was built).
-var in_gi: bool = false
 var _accumulator: float = 0.0
 var _pose_phase: int = -1
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -74,7 +72,6 @@ static func create(parent: Node3D, centers: Array[Vector2] = [], adaptive: bool 
 		placed.append(Vector2.ZERO if not in_play.is_zero_approx() and center.is_equal_approx(in_play) else center)
 	bouts.mat_centers = kept(placed, float(GraphicsQuality.knob("bouts")))
 	bouts.adaptive_pose_rate = adaptive
-	bouts.in_gi = VenueStaff.gi_event
 	parent.add_child(bouts)
 	return bouts
 
@@ -143,7 +140,7 @@ func _make_pair(center: Vector2, index: int) -> Pair:
 		rig.name = "Lutador%d" % side
 		pair.anchor.add_child(rig)
 		var face: String = "face_%02d" % ((index * 3 + side * 5) % CafProfile.FACE_COUNT)
-		rig.setup(RASHGUARDS[(index * 2 + side) % RASHGUARDS.size()], face, clothes_of(index, side))
+		rig.setup(RASHGUARDS[(index * 2 + side) % RASHGUARDS.size()], face)
 		# The rig's own library already holds every curated route clip (A and B):
 		# no extra libraries or mirror aliases (each install cost more per rig,
 		# 6.7 s for the hall's 12 rigs before, 29/11/2026).
@@ -153,11 +150,6 @@ func _make_pair(center: Vector2, index: int) -> Pair:
 	_restart(pair)
 	pair.wait = _rng.randf_range(0.0, 2.0)
 	return pair
-
-
-func clothes_of(index: int, side: int) -> Dictionary:
-	## Two gis of different colours on each mat, nothing over the tints without the gi.
-	return {HumanClothes.GI: GiWear.COLOURS[(index + side) % GiWear.COLOURS.size()]} if in_gi else {}
 
 
 func _make_referee(center: Vector2) -> FighterRig:

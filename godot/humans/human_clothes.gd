@@ -41,34 +41,6 @@ static func leggings(clothes: Dictionary) -> String:
 	return colour if colour in LEGGING_COLOURS else ""
 
 
-## Clothes key: the gi in place of the rash guard and the shorts, a colour of GiWear.COLOURS.
-const GI: String = "gi"
-## Tripo sculpture, laid on the base human and coloured by tools/blender (human_gi.py, gi_textures.py).
-const GI_PATH: String = "res://assets/humans/textures/gi_%s.png"
-const GI_ROUGHNESS: float = 0.88
-const GI_DEPTH: float = 1.0
-
-
-static func gi_colour(clothes: Dictionary) -> String:
-	## "" without a gi. Example: HumanClothes.gi_colour({"gi": "blue"}) -> "blue"
-	var colour: String = str(clothes.get(GI, ""))
-	return colour if colour in GiWear.COLOURS else ""
-
-
-static func gi(clothes: Dictionary) -> StandardMaterial3D:
-	## Jacket, trousers and black belt, one texture for each colour.
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_texture = HumanMaterials.kept(GI_PATH % gi_colour(clothes))
-	material.normal_enabled = true
-	material.normal_texture = HumanMaterials.kept(GI_PATH % "normal")
-	material.normal_scale = GI_DEPTH
-	material.roughness = GI_ROUGHNESS
-	# Cotton: no sheen, and the inside of the skirt and the cuffs shows.
-	material.metallic_specular = 0.2
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return material
-
-
 static func short_sleeves(clothes: Dictionary) -> bool:
 	## The plain rash guard and the kits marked "short".
 	var kit: String = String(clothes.get("rashguard_kit", ""))

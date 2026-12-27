@@ -9,11 +9,10 @@ reais.
 
 - **UFC BJJ** (`ufc_bjj`, `ufc_bjj_title`): 3 × 5 min, três juízes no 10-Point Must
   (`RoundJudging`), placar fechado. Título empatado vai a um round de campeonato.
-- **IBJJF** (`IbjjfMatch`, `IbjjfScoring`): sem kimono `ibjjf_open` e `ibjjf_grand_slam`; de
-  kimono `ibjjf_gi_open` e `ibjjf_gi_grand_slam` (`BoutRules.is_gi`), com as mesmas regras
-  menos chave de calcanhar. 10 min; montada e costas 4, passagem 3, queda e raspagem 2;
-  vantagem e punição por falta de progressão (`can_stall`: nunca em quem está montado ou nas
-  costas). A cadeia de posições pontua tudo ao estabilizar a última.
+- **IBJJF** (`IbjjfMatch`, `IbjjfScoring`): `ibjjf_open` e `ibjjf_grand_slam`. 10 min; montada
+  e costas 4, passagem 3, queda e raspagem 2; vantagem e punição por falta de progressão
+  (`can_stall`: nunca em quem está montado ou nas costas). A cadeia de posições pontua tudo ao
+  estabilizar a última.
 - **UFC BJJ Opens** (`OpensMatch`): 6 min, pontos positivos e negativos, sem vantagens; a
   final de ouro só acaba por finalização, com prorrogação.
 - **ADCC** (`AdccMatch`, `AdccScoring`): primeira metade sem pontos, ou só negativos na

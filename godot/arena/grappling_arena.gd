@@ -51,8 +51,6 @@ var blue_shirtless: bool = false
 ## Leggings under the shorts, "" or a colour of HumanClothes.LEGGING_COLOURS (IBJJF only).
 var blue_leggings: String = ""
 var red_leggings: String = ""
-## Blue's gi in a gi event (GiWear); the red fighter's is drawn from the other colours.
-var blue_gi: String = "white"
 var red_roster_id: String = ""
 ## The red fighter's own kits ({"rashguard_kit", "trunks_kit"}); {} = his academy's fabric.
 var red_kits: Dictionary = {}
@@ -296,8 +294,6 @@ func _physics_process(delta: float) -> void:
 		transition_frames += 1
 	else:
 		state_seconds += delta
-		if not in_intro:
-			ground.wait(self, delta)
 	if standing_entry.active() and standing_entry.advance():
 		_finish_standing_entry()
 	if not in_intro:
@@ -339,7 +335,7 @@ func _physics_process(delta: float) -> void:
 	if not in_intro:
 		_advance_submission(delta)
 		fight_camera.shot_family = OriginalCameraShots.family_of(
-			idle_clip(GiWaits.like(state_machine.current_state))
+			idle_clip(state_machine.current_state)
 		)
 		fight_camera.finish_clip = (
 			SubmissionFinish.clip_for_state(state_machine.current_state)
@@ -423,7 +419,6 @@ func _play_paired_aligned(
 	_clip_track = blue
 	camera_space.transform = Transform3D.IDENTITY
 	_compute_aligned_anchor(clip_base, looped, backwards)
-	blend = ground.seam_sec([fighter_a, fighter_b], [old_a, old_b], blend)
 	fighter_a.crossfade_to(clip_base + "_" + blue, looped, 0.0, backwards)
 	fighter_b.crossfade_to(clip_base + "_" + _other_track(blue), looped, 0.0, backwards)
 	fighter_a.blend_from_world(old_a, blend)
@@ -528,8 +523,6 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 		_enter_idle_state(target, link_ready)
 	elif clinch_walk.stepping:
 		ArenaControls.finish_clinch_step(self)
-	elif ground.waits.busy:
-		_enter_idle_state(state_machine.current_state)
 
 
 func _enter_idle_state(new_state: String, link_ready: bool = false) -> void:
@@ -557,10 +550,9 @@ func _enter_idle_state(new_state: String, link_ready: bool = false) -> void:
 		return
 	follow_up = null
 	var game_idle: String = turtle_side.idle_for(new_state, idle_clip(new_state, "AA000_00"))
-	var idle_base: String = ground.idle(game_idle, new_state, turtle_side.side)
+	var idle_base: String = ground.idle(game_idle)
 	_play_paired_aligned(idle_base, true, false, ground.blue_plays(blue_track), settle_sec)
-	var filmed: String = turtle_side.idle_for(new_state, idle_clip(GiWaits.like(new_state), "AA000_00"))
-	camera_space.transform = UfcGround.camera_space(filmed, idle_base)
+	camera_space.transform = UfcGround.camera_space(game_idle, idle_base)
 	settle_sec = TRANSITION_BLEND_SEC
 
 

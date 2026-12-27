@@ -31,12 +31,6 @@ celular (2014), também por engenharia reversa e para estudo, convertida para o
 esqueleto do jogo. Os direitos são da Electronic Arts e dos demais titulares. O
 aplicativo e os arquivos dele não estão no repositório.
 
-As técnicas de kimono (`godot/assets/motion_extra/gi_ground.res`) vieram do
-**BeJJ**, jogo de cartas de jiu-jitsu da Smash Mountain Studio, também por
-engenharia reversa e para estudo, convertidas para o esqueleto do jogo. Os
-direitos são do estúdio, que não participa do projeto. O aplicativo e os
-arquivos dele não estão no repositório.
-
 Dizer que o projeto é educacional não dá ao projeto direito sobre esse
 material.
 
@@ -50,7 +44,7 @@ da STORE reproduzem o desenho de produtos dessas marcas, inclusive o da
 colaboração da Albino & Preto com o Wu-Tang Clan, cujo nome e símbolo são dos
 seus donos. Os tênis e óculos de pódio seguem a mesma regra. O lutador do jogador, os árbitros e os
 técnicos são pessoas genéricas. Os rivais da carreira (`godot/assets/career/roster.json`) foram
-montados a partir dos rankings públicos sem quimono da IBJJF e da FloGrappling e das fichas do BJJ Heroes e do Nogipedia:
+montados a partir dos rankings públicos sem kimono da IBJJF e da FloGrappling e das fichas do BJJ Heroes e do Nogipedia:
 levam o nome e, quando a ficha diz, o país do atleta, e a academia verdadeira, cujo nome pertence aos seus donos.
 Alguns rostos são aproximações feitas no editor do jogo com base nas fotos das fichas
 do BJJ Heroes e do Nogipedia. As fotos pertencem aos respectivos titulares e ficam fora do
@@ -72,7 +66,7 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |
 | [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera, entrevista, reações e exercícios de academia | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
 | Universal Animation Library (Quaternius) | `inputs/quaternius/` | CC0 |
-| Tripo | arenas, academias, medalhas, pódio, mobília, o kimono e os tênis e óculos de pódio (a partir de imagens dos produtos) | Modelos gerados na conta do projeto |
+| Tripo | arenas, academias, medalhas, pódio, mobília e os tênis e óculos de pódio (a partir de imagens dos produtos) | Modelos gerados na conta do projeto |
 | Debug Drawer, RunSheet e Camera Composition Tools | `godot/addons/` | MIT, texto em cada pasta |
 | Bandeiras (Panayiotis Lipiridis) | `godot/assets/hud/broadcast/flags/` | MIT |
 | Barlow, Barlow Condensed e Inter | pastas `fonts/` | SIL OFL 1.1 |
