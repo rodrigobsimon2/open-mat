@@ -55,6 +55,7 @@ fn main() {
         // Ten rows a page: two pages cover the fifteen, with room for the repeated names.
         let mut ibjjf = sources::ibjjf_rows(&page(&cache.join(format!("ibjjf_{}.html", division.0)), &format!("{IBJJF}{}", division.0), 1));
         ibjjf.extend(sources::ibjjf_rows(&page(&cache.join(format!("ibjjf_{}_2.html", division.0)), &format!("{IBJJF}{}&page=2", division.0), 1)));
+        let mut ibjjf = roster::placed_instead(division.0, ibjjf);
         let theirs: Vec<sources::Ranked> = flo.iter().filter(|row| roster::division_of(&row.0) == Some(index)).map(|row| row.1.clone()).collect();
         // One person, one division: who is on a lighter division's list already stays there
         // (the two rankings do not always agree on the weight).
@@ -77,10 +78,13 @@ fn main() {
                 None => ranked.get(rank),
             };
             let hero_name = |entry: &sources::Ranked| extra.map(|row| row.6).filter(|name| !name.is_empty()).unwrap_or(&entry.name).to_string();
-            let record = entry.and_then(|entry| sources::listed_for(&list, &hero_name(entry))).and_then(|entry| {
-                sources::heroes_record(&page(&cache.join(format!("heroes/{}.html", entry.page)), &format!("{HEROES}?p={}", entry.page), 1))
+            // His page number on BJJ Heroes.
+            let hero = entry.and_then(|entry| {
+                let instead = roster::INSTEAD.iter().find(|row| row.0 == division.0 && row.2 == entry.name).map(|row| row.4);
+                instead.or_else(|| sources::listed_for(&list, &hero_name(entry)).map(|found| found.page))
             });
-            let mut fights = entry.and_then(|entry| sources::listed_for(&list, &hero_name(entry))).map(|entry| style::heroes_fights(&page(&cache.join(format!("heroes/{}.html", entry.page)), "", 0))).unwrap_or_default();
+            let record = hero.and_then(|hero| sources::heroes_record(&page(&cache.join(format!("heroes/{hero}.html")), &format!("{HEROES}?p={hero}"), 1)));
+            let mut fights = hero.map(|hero| style::heroes_fights(&page(&cache.join(format!("heroes/{hero}.html")), "", 0))).unwrap_or_default();
             // Both pages list the same bouts: the longer history is read, never the two added.
             if let Some(slug) = entry.and_then(|entry| sources::nogipedia_slug(&site_map, &entry.name)) {
                 let theirs = style::nogipedia_fights(&page(&cache.join(format!("nogipedia/{slug}.html")), "", 0));
@@ -95,8 +99,8 @@ fn main() {
                 .unwrap_or_default();
             pages += (profile != sources::Profile::default()) as u32;
             // No nationality on Nogipedia: where the BJJ Heroes biography says he was born.
-            if let Some(entry) = entry.and_then(|entry| sources::listed_for(&list, &hero_name(entry))) {
-                profile.country = profile.country.or_else(|| sources::heroes_country(&page(&cache.join(format!("heroes/{}.html", entry.page)), "", 0)));
+            if let Some(hero) = hero {
+                profile.country = profile.country.or_else(|| sources::heroes_country(&page(&cache.join(format!("heroes/{hero}.html")), "", 0)));
             }
             if let Some(row) = extra {
                 profile.country = profile.country.or(Some(row.3));
@@ -115,8 +119,8 @@ fn main() {
                 if let Some(slug) = sources::nogipedia_slug(&site_map, &entry.name) {
                     photos.push_str(&format!("{id}\tnogipedia/{slug}.html\n"));
                 }
-                if let Some(hero) = sources::listed_for(&list, &hero_name(entry)) {
-                    photos.push_str(&format!("{id}\theroes/{}.html\n", hero.page));
+                if let Some(hero) = hero {
+                    photos.push_str(&format!("{id}\theroes/{hero}.html\n"));
                 }
             }
         }

@@ -17,6 +17,8 @@ const EVENT_KIND: int = 52
 const LEFT_EVENT_SIDE: int = 1
 const RIGHT_EVENT_SIDE: int = 0
 const NO_POSE: int = -1
+## The hand follows the fingers the clip itself keys (ClipFingers), not a pose of the original.
+const CLIP_POSE: int = -2
 const REST_BLEND_SEC: float = 0.15
 ## Adaptation, not the original (operator 29/11/2026: "it is grappling, not
 ## striking; the hands are always closed"): the original's default hand is the
@@ -51,6 +53,7 @@ var rig: FighterRig
 var held_pose: int = NO_POSE
 var left: Hand
 var right: Hand
+var _clip_fingers: ClipFingers
 
 
 class Hand:
@@ -70,6 +73,7 @@ func _init(owner: FighterRig) -> void:
 	rig = owner
 	left = _make_hand("L")
 	right = _make_hand("R")
+	_clip_fingers = ClipFingers.new(rig.skeleton)
 
 
 static func event_side(side: String, mirrored: bool) -> int:
@@ -110,6 +114,9 @@ func apply(delta: float) -> void:
 	var events: Array = AnimationCycle.events_for(clip)
 	var frame: float = rig.current_position() * 60.0
 	var mirrored: bool = clip.begins_with("mirror/")
+	if held_pose == NO_POSE and ClipFingers.keyed(clip):
+		_follow_clip(clip, mirrored, delta)
+		return
 	for hand: Hand in [left, right]:
 		var event: Dictionary = pose_event(events, frame, event_side(hand.side, mirrored))
 		var wanted: int = grappling_pose(int(event["b"])) if not event.is_empty() else NO_POSE
@@ -117,6 +124,20 @@ func apply(delta: float) -> void:
 			wanted = held_pose
 		if wanted != hand.pose_id:
 			_retarget(hand, wanted, float(event.get("c", 0)) / 60.0)
+		_show(hand, delta)
+
+
+func _follow_clip(clip: String, mirrored: bool, delta: float) -> void:
+	var animation: Animation = rig.anim_player.get_animation(clip)
+	for hand: Hand in [left, right]:
+		if hand.pose_id != CLIP_POSE:
+			_retarget(hand, CLIP_POSE, REST_BLEND_SEC)
+		var names: Array[String] = []
+		for index: int in hand.bones.size():
+			names.append(rig.skeleton.get_bone_name(hand.bones[index]))
+		var turns: Array[Quaternion] = _clip_fingers.at(animation, names, rig.current_position(), mirrored)
+		if turns.size() == hand.to.size():
+			hand.to = turns
 		_show(hand, delta)
 
 

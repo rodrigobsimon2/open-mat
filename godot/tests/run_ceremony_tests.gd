@@ -236,13 +236,32 @@ func _test_submission_ceremony() -> void:
 	_expect(not SubmissionHighlight.eligible(false, "submission"), "no automatic replay or save on defeat")
 	_expect(SubmissionHighlight.read(loss) == null and CareerRecordModal.bout_cells(loss)[-1].is_empty(), "old losses hide even an existing replay")
 	if saved != null:
-		SubmissionReplay.play(arena, saved)
-		var replay := arena.get_child(-1) as SubmissionReplay
+		_expect(saved.venue == ceremony.highlight.venue and saved.event_rules().id == arena.ruleset, "venue survives highlight storage")
+		SubmissionReplay.play(ceremony, saved)
+		var replay := ceremony.get_child(-1) as SubmissionReplay
+		_expect(replay.camera.get_world_3d() == arena.get_world_3d() and not arena.grapple_anchor.visible, "instant replay uses the live venue without duplicate fighters")
 		_expect(paused and replay != null and replay.rigs.size() == 2, "replay isolates both fighters")
 		replay._process(0.025)
 		_expect(replay.cursor > 0 and replay.camera.fov > 0, "replay advances")
 		replay.free()
-		_expect(not paused, "closing the replay resumes the ceremony")
+		_expect(not paused and arena.grapple_anchor.visible, "closing the replay resumes the ceremony")
+		var old := FileAccess.open_compressed(SubmissionHighlight.DIRECTORY + id, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+		old.store_var([saved.fighters, saved.frames])
+		old.close()
+		bout["org"] = "ADCC"
+		bout["event"] = "ADCC OPEN"
+		var legacy := SubmissionHighlight.read(bout)
+		_expect(legacy.event_rules().venue == BoutRules.VENUE_ADCC_MAT, "old replays use the career organization")
+		legacy.venue["mat"] = "MAT 01"
+		var limit := OctagonBoundary.apothem_m
+		SubmissionReplay.play(root, legacy)
+		var history := root.get_child(-1) as SubmissionReplay
+		var view := history.camera.get_viewport()
+		var venue := view.get_child(0).get_child(0) as AdccArenaVenue
+		var center := EventVenue.mat_center(legacy.event_rules())
+		_expect(view.find_world_3d() != arena.get_world_3d() and venue != null and venue.position == Vector3(-center.x, 0, -center.y), "history reconstructs the selected ADCC mat in a separate world")
+		_expect(OctagonBoundary.apothem_m == limit, "history preserves the live mat limits")
+		history.free()
 	if not id.is_empty():
 		DirAccess.remove_absolute(SubmissionHighlight.DIRECTORY + id)
 	_expect(phases == expected, "stoppage -> separate -> done (%s)" % str(phases))

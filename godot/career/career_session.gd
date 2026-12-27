@@ -99,7 +99,8 @@ func advance_week() -> CareerWeek.MonthReport:
 
 func finish_event_week() -> CareerWeek.MonthReport:
 	## Final summary dismissed, or an older save resumed after finishing its event.
-	if CareerWeek.camp_done(state):
+	## The no-gi day of an Open weekend still to fight keeps the week open.
+	if CareerWeek.camp_done(state) and fight_event() == null:
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in_week(state.year, state.month, state.week):
 			if event.id in state.fought_events:
 				return advance_week()
@@ -143,7 +144,8 @@ func next_registered() -> CareerCalendar.CareerEvent:
 		var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_key)
 		if event == null or event.id in state.fought_events or weeks_until(event) < 0:
 			continue
-		if best == null or _week_index(event) < _week_index(best):
+		var ahead: int = 0 if best == null else _week_index(event) - _week_index(best)
+		if best == null or ahead < 0 or (ahead == 0 and event.is_gi()):  # the gi day of an Open comes first
 			best = event
 	return best
 
@@ -210,10 +212,13 @@ func _may_fight_card(event: CareerCalendar.CareerEvent) -> bool:
 
 
 func _week_taken(event: CareerCalendar.CareerEvent) -> bool:
-	## One event per week: the athlete picks which one to fight.
+	## One event per week: the athlete picks which one to fight. The gi day and the no-gi
+	## day of one Open are two events of one weekend, and he may fight both (27/12/2026).
 	for event_key: String in state.registrations:
 		var other: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(event_key)
-		if other != null and other.id != event.id and _week_index(other) == _week_index(event):
+		if other == null or other.id == event.id or CareerCalendar.same_weekend(event, other):
+			continue
+		if _week_index(other) == _week_index(event):
 			return true
 	return false
 
@@ -267,7 +272,7 @@ func begin_fight_day() -> CareerTournament:
 	if cup == null or cup.event_id != event.id:
 		cup = CareerTournament.create(
 			event, overall(), str(state.gym()["name"]), athlete_name(),
-			profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year), state
+			profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year, false, event.is_gi()), state
 		)
 		cup.stamina_ceiling = CareerWeek.stamina_ceiling(state)
 	event_id = event.id
@@ -341,7 +346,7 @@ func begin_absolute() -> CareerTournament:
 	last_summary = null
 	cup = CareerTournament.create(
 		event, overall(), str(state.gym()["name"]), athlete_name(),
-		profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year), state
+		profile.weight_lbs * CafProfile.LBS_TO_KG, IbjjfRanking.athlete_points(state.ibjjf_results, state.year, false, event.is_gi()), state
 	)
 	cup.stamina_ceiling = worn
 	return cup
@@ -383,6 +388,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 	# are the athlete's choice, and one rival in three wears black ones. A UFC BJJ card wears the event's kit.
 	arena.blue_leggings = state.ibjjf_leggings if not event.invite_only else ""
 	arena.red_leggings = "black" if not event.invite_only and rival.name.hash() % 3 == 0 else ""
+	arena.blue_gi = state.gi_colour
 	arena.red_roster_id = rival.roster_id
 	arena.red_kits = rival.kits
 	# The rival fights with his archetype's ratings, game plan and traits.

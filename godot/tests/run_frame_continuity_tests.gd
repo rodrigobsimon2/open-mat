@@ -22,6 +22,7 @@ func _init() -> void:
 func _run() -> void:
 	_arena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate() as GrapplingArena
 	root.add_child(_arena)
+	_arena.ground.enabled = false  # this suite names the original's clips
 	_arena.set_physics_process(false)
 	for frame: int in range(60):
 		_frame("idle", Vector2.ZERO)

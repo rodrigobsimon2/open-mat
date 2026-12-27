@@ -51,6 +51,8 @@ var blue_shirtless: bool = false
 ## Leggings under the shorts, "" or a colour of HumanClothes.LEGGING_COLOURS (IBJJF only).
 var blue_leggings: String = ""
 var red_leggings: String = ""
+## Blue's gi in a gi event (GiWear); the red fighter's is drawn from the other colours.
+var blue_gi: String = "white"
 var red_roster_id: String = ""
 ## The red fighter's own kits ({"rashguard_kit", "trunks_kit"}); {} = his academy's fabric.
 var red_kits: Dictionary = {}
@@ -87,6 +89,8 @@ var fighter_a: FighterRig
 var fighter_b: FighterRig
 var fight_camera: GrapplingCamera
 var grapple_anchor: Node3D
+## The clip space the original's ground cameras were placed in; not the anchor's under a bank idle.
+var camera_space: Node3D
 var bout: BoutDirector
 var scoreboard: ScoreboardHud
 ## Times the IBJJF referee restarted the bout in the centre (out of bounds).
@@ -147,6 +151,7 @@ const MAT_LIFT_STEP_M: float = 0.0015
 var _mat_lift_before: float = 0.0
 var _mat_lift_running: bool = false
 var turtle_side: TurtleSide = TurtleSide.new()
+var ground: UfcGround = UfcGround.new()  # the ground clips of UFC (mobile, 2014)
 ## Solo first half of the standing shot and the kani basami (StandingEntry).
 var standing_entry: StandingEntry = StandingEntry.new()
 var _entry_route: Dictionary = {}
@@ -195,6 +200,8 @@ func _ready() -> void:
 	grapple_anchor = Node3D.new()
 	grapple_anchor.name = "GrappleAnchor"
 	add_child(grapple_anchor)
+	camera_space = Node3D.new()
+	grapple_anchor.add_child(camera_space)
 	ArenaSetup.build_fighters(self)
 	_mat_a = MatContact.new(fighter_a)
 	_mat_b = MatContact.new(fighter_b)
@@ -235,7 +242,7 @@ func _setup_camera() -> void:
 	fight_camera = $Camera3D as GrapplingCamera
 	fight_camera.setup(fighter_a, fighter_b)
 	fight_camera.original_shots = OriginalCameraShots.load_default()
-	fight_camera.clip_space = grapple_anchor
+	fight_camera.clip_space = camera_space
 	BroadcastFocus.install(fight_camera)
 
 
@@ -313,9 +320,10 @@ func _physics_process(delta: float) -> void:
 	var engaged: bool = (state_machine.current_state != "NEUTRAL" or is_transitioning) and not apart
 	if not engaged or limb_contact.before_ragdoll:
 		limb_contact.apply(fighter_a, fighter_b, delta)
-	if engaged:
+	var simulated: bool = engaged and ground.needs_ragdoll(active_clip)
+	if simulated:
 		RagdollBodies.step_fighters(self, ragdolls, fighter_a, fighter_b, delta, transition_serial)
-	RagdollBodies.set_twist([fighter_a, fighter_b], true, engaged)
+	RagdollBodies.set_twist([fighter_a, fighter_b], true, simulated)
 	if engaged:
 		if separate_skin:
 			skin_separation.apply(fighter_a, fighter_b, not is_transitioning)
@@ -333,8 +341,8 @@ func _physics_process(delta: float) -> void:
 		)
 		fight_camera.finish_clip = (
 			SubmissionFinish.clip_for_state(state_machine.current_state)
-			if bout_finished and finish_method == "submission"
-			else ""
+			if bout_finished and finish_method == "submission" and ground.hold == null
+			else ""  # the authored finish camera fits the original's tap, not the bank's
 		)
 		fight_camera.advance(delta, state_machine.current_state, is_transitioning, bout_finished)
 	var exerting: bool = is_transitioning or submission_minigame.active or bout_finished
@@ -411,6 +419,7 @@ func _play_paired_aligned(
 	var old_b: Array[Transform3D] = fighter_b.snapshot_world_pose()
 	active_clip = clip_base
 	_clip_track = blue
+	camera_space.transform = Transform3D.IDENTITY
 	_compute_aligned_anchor(clip_base, looped, backwards)
 	fighter_a.crossfade_to(clip_base + "_" + blue, looped, 0.0, backwards)
 	fighter_b.crossfade_to(clip_base + "_" + _other_track(blue), looped, 0.0, backwards)
@@ -527,6 +536,7 @@ func _enter_idle_state(new_state: String, link_ready: bool = false) -> void:
 	standing_entry.cancel()
 	state_machine.current_state = new_state
 	turtle_side.settle(new_state)
+	ground.settle(new_state)
 	if new_state == "NEUTRAL":
 		# AA000_00 places Fighter B exactly 1.0 m ahead; footwork offsets start from there.
 		stand_dist_m = 1.0
@@ -541,8 +551,10 @@ func _enter_idle_state(new_state: String, link_ready: bool = false) -> void:
 	if link_ready:
 		return
 	follow_up = null
-	var idle_base: String = turtle_side.idle_for(new_state, idle_clip(new_state, "AA000_00"))
-	_play_paired_aligned(idle_base, true, false, blue_track, settle_sec)
+	var game_idle: String = turtle_side.idle_for(new_state, idle_clip(new_state, "AA000_00"))
+	var idle_base: String = ground.idle(game_idle)
+	_play_paired_aligned(idle_base, true, false, ground.blue_plays(blue_track), settle_sec)
+	camera_space.transform = UfcGround.camera_space(game_idle, idle_base)
 	settle_sec = TRANSITION_BLEND_SEC
 
 

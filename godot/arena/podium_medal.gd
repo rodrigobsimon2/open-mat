@@ -13,6 +13,8 @@ extends MeshInstance3D
 const ASSETS: Dictionary = {1: "medal-gold", 2: "medal-silver", 3: "medal-bronze"}
 const ROOT: String = "res://assets/venues/tripo/medals/"
 const LACE: String = ROOT + "lace_%d.res"
+## The same two laid over the jacket of the gi.
+const GI_LACE: String = ROOT + "gi_lace_%d.res"
 const LACES: int = 2
 ## The model is 1 unit tall, its face to +X: the disc with its ring ends at RING_Y and is
 ## 0.36 wide; above is the model's own ribbon, left out.
@@ -38,8 +40,8 @@ static func hang(wearer: FighterRig, placement: int, nth: int = 0) -> PodiumMeda
 	var look: HumanAppearance = HumanAssembler.look_of(wearer)
 	if not ASSETS.has(placement) or look == null:
 		return null
-	var body: HumanPart = HumanAssembler.part("body")
-	var lace: MedalLace = load(LACE % clampi(nth, 0, LACES - 1)) as MedalLace
+	var body: HumanPart = HumanAssembler.part(part_of(look))
+	var lace: MedalLace = load(lace_path(look, nth)) as MedalLace
 	var on: MedalLace.Placed = lace.placed(body, look.morph_weights())
 	var medal: PodiumMedal = PodiumMedal.new()
 	medal.name = "PodiumMedal%d" % nth
@@ -52,6 +54,16 @@ static func hang(wearer: FighterRig, placement: int, nth: int = 0) -> PodiumMeda
 	wearer.skeleton.add_child(medal)
 	medal.skeleton = NodePath("..")
 	return medal
+
+
+static func part_of(look: HumanAppearance) -> String:
+	## What the ribbon is tied to: the skin, or the jacket of a gi, which moves on its own.
+	return "body" if HumanClothes.gi_colour(look.clothes) == "" else "gi"
+
+
+static func lace_path(look: HumanAppearance, nth: int) -> String:
+	## Example: lace_path(a look with {"gi": "blue"}, 0) -> ".../gi_lace_0.res"
+	return (LACE if part_of(look) == "body" else GI_LACE) % clampi(nth, 0, LACES - 1)
 
 
 static func worn(wearer: FighterRig) -> int:
@@ -80,9 +92,11 @@ static func disc_place(lace: MedalLace, on: MedalLace.Placed) -> Transform3D:
 static func _add_ribbon(into: ArrayMesh, lace: MedalLace, on: MedalLace.Placed, ring: Vector3) -> void:
 	var count: int = lace.uvs.size()
 	var points: PackedVector3Array = on.points.slice(0, count)
+	var normals: PackedVector3Array = on.normals.slice(0, count)
 	var half: int = count / 2
 	for _pass: int in SMOOTHED:
 		_smooth(points, half)
+		_smooth(normals, half)
 	var bend: Vector3 = ring - on.points[count]
 	for index: int in count:
 		var left: int = (half - 1 - index % half) / 3
@@ -90,7 +104,7 @@ static func _add_ribbon(into: ArrayMesh, lace: MedalLace, on: MedalLace.Placed, 
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = on.normals.slice(0, count)
+	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TEX_UV] = lace.uvs
 	arrays[Mesh.ARRAY_INDEX] = lace.triangles
 	arrays[Mesh.ARRAY_BONES] = on.bones.slice(0, count * 4)

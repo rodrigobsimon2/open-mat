@@ -10,8 +10,8 @@ vale fica aqui, e o resto em comentários de intenção no código.
 
 ## Objetivo e escopo
 
-Projeto pessoal, educacional e não comercial: um jogo de jiu-jitsu sem kimono
-(submission grappling) em Godot, construído sobre as animações, os dados e as
+Projeto pessoal, educacional e não comercial: um jogo de jiu-jitsu com e sem kimono
+em Godot, construído sobre as animações, os dados e as
 regras recuperados do UFC Undisputed 3 (Xbox 360) por engenharia reversa com
 REA + Ghidra. A validação visual e de jogabilidade é do operador humano, no
 Windows, com DualSense.
@@ -25,6 +25,104 @@ Windows, com DualSense.
 - **Sem posições ou animações novas** (DLR, X-guard, ashi, knee on belly,
   single leg…). Realismo vem de simulação, archetypes, IA e dos clipes do
   original.
+  **Exceção: o chão do UFC Mobile 1** (operador, 26/12/2026, depois de ver os primeiros
+  pares: "podemos continuar a implementar tudo de chão do ufc mobile 1, inclusive sem
+  atravessamentos visiveis"). Dos 238 pares de chão do EA Sports UFC de celular (2014), 228 têm
+  uso na luta, com o nome `UG_*`. Os outros 10 estão na biblioteca sem uso, por falta de posição
+  ou de encaixe no jogo (crucifixo, sidesaddle, gravatas, chaves de perna em pé, omoplata da
+  rubber guard, kneebar rolando e levantar de baixo da guarda). Leitura, conversão e números em
+  `analysis/ufc_mobile_1/README.md`. Os clipes do jogo de kimono (`analysis/bejj/`) não entram na
+  luta sem kimono (ver o item **Kimono**).
+  - **Onde entram** (`UfcGround`, tabela `Ufc1GroundTable`, medidas em
+    `assets/ufc1_ground.json`). A maioria é outra versão de um movimento que já existia: o
+    comando, o custo, a janela e a regra são os do movimento, e o clipe é sorteado entre o do
+    original e os do banco (62 versões, só com encaixe de até 0,50 m). Seis comandos são novos:
+    guarda aberta → montada por cima, raspagem da guarda aberta direto para a montada,
+    levantar de baixo da meia, guilhotina de baixo na guarda aberta, katagatame da meia por
+    cima e triângulo invertido dos cem quilos. O R2 não bloqueia o levantar da meia, como já era
+    com as outras saídas para em pé.
+  - **Finalizações em estágios** (`StagedHold`). Doze finalizações andam por cinco estágios
+    conforme o medidor da nossa disputa sobe ou desce, e o par com mais de um estágio de atraso
+    corre até o dobro da velocidade. Defensor que escapa antes de 25% volta de onde veio
+    (tentativa negada); do terceiro estágio em diante ele quebra a pegada e os dois ficam em pé,
+    ou, em metade das vezes, sai pela fuga do original quando a pose combina. Os limites são
+    calibração minha. Na batida a câmera usa a tomada comum de fim de luta: a autoral do original
+    foi feita para o clipe dele e passava por dentro da dupla.
+  - **Sem ragdoll nesses clipes** (`UfcGround.needs_ragdoll`). Eles já saem separados da
+    conversão, e as cápsulas do ragdoll apertavam os corpos de volta (guarda → montada: 832
+    pontos de pele dentro do outro com ele, 0 sem). Os clipes do original seguem como antes.
+    A conversão usa o corpo de porte médio: num porte pesado (0,95 e 0,85) cinco clipes medidos na arena
+    voltaram a se atravessar de 1,3 a 4,0 cm.
+  - **Câmera do chão** (`UfcGround.camera_space`, tabela `cameras` do JSON). As câmeras autorais
+    foram postas em volta das esperas do original, e as do banco têm outra origem e olham para o
+    lado oposto. O jogo leva a câmera para o lugar equivalente, medido por par de esperas: na
+    montada a dupla parava a 42% do centro do quadro e agora para a 28%, como as do original.
+  - O `BoutSim` sai das finalizações pelos mesmos caminhos (`follow`, `escape_entry`). Equilíbrio
+    medido antes e depois com 160 lutas por build (overall 75): 42% a 55% sem o banco, 44% a 58%
+    com ele, dentro do ruído de ±8. `clip_lengths.json` ganhou só os clipes novos; ele já estava
+    sem 68 do original, que usam a duração padrão, e regravá-lo inteiro mexeria no equilíbrio.
+  - As aulas do Learn to Play continuam com o clipe do original (`ground.enabled`).
+  - Para refazer: `tools/ant_bank pairs` (Rust, 14 min nesta máquina) →
+    `tools/build_ufc1_ground.gd` → `tools/measure_ufc1_ground.gd`. `measure_ufc1_crossing.gd`
+    mede o atravessamento na arena e `capture_pair_clip.gd` fotografa um par.
+  Regressão em `run_ufc1_ground_tests.gd` e nos testes do `ant_bank`. Conferido por teste, por
+  medição e por imagem; ninguém jogou.
+- **Kimono: meia temporada com, meia sem** (operador, 27/12/2026: "as animações do BEJJ eu queria
+  deixar pro kimono mesmo, jogar kimono no game, meia temporada de kimono e meia temporada sem
+  kimono, aí o jogo fica completo"). Onde este guia diz que a IBJJF do jogo é só sem kimono, vale
+  este item. UFC BJJ, UFC BJJ Opens e ADCC seguem sem kimono.
+  - **Calendário** (operador: "os opens tem com e sem kimono acontecendo em dias diferentes um
+    seguido do outro, os slams são os mesmos terminando em junho"). `CareerCalendar.GRAND_SLAMS`: de
+    kimono, Europeu (janeiro), Pan (março), Brasileiro (maio) e Mundial (junho, 7 estrelas); sem
+    kimono, os mesmos quatro em julho, setembro, outubro e novembro. Fora junho, os meses são
+    escolha minha. Todo Open da IBJJF é um fim de semana na mesma cidade, kimono no sábado e sem
+    kimono no domingo, e o atleta pode lutar os dois: a semana só fecha depois do segundo
+    (`CareerSession.finish_event_week`). O Grand Prix absoluto continua sem kimono, e só resultado
+    sem kimono dá convite.
+  - **Regras** (operador: "são as mesmas da IBJJF sem kimono menos chave de calcanhar"):
+    `ibjjf_gi_open` e `ibjjf_gi_grand_slam` (`BoutRules.GI_RULESETS`, `is_gi`). O filtro é o
+    `IbjjfScoring.prohibited`, que nelas tira também `HEEL_HOOKS`, na luta, na simulação e na CPU.
+  - **Rankings e prêmios.** A IBJJF tem duas tabelas, sem kimono e de kimono, e cada uma paga o próprio
+    prêmio da temporada (operador: "tem para gi e nogi"). A FloGrappling continua com um ranking e um
+    conjunto de prêmios (operador: "não tem divisão por kimono ou sem kimono"): a parte da IBJJF nele é
+    a média das duas tabelas (`IbjjfRanking.both`), escolha minha.
+  - **Roupa** (operador: "um kimono (wagi e calça) preto, um azul e um branco acompanhado de uma faixa
+    preta, pode usar o tripo"). Escultura do Tripo (`inputs/gi_models/gi_full.fbx`) assentada sobre a
+    base humana por `tools/blender/human_gi.py`, com os pesos e os morphs do corpo
+    (`assets/humans/parts/human_gi.res`), e pintada por `gi_textures.py`. O jogador escolhe a cor na
+    inscrição (`CareerState.gi_colour`) e o rival veste sempre outra, sorteada pelo nome (`GiWear`).
+    Em evento de kimono também vestem kimono os atletas dos outros tatames, do aquecimento e do salão. A
+    fita da medalha tem uma versão assentada sobre o wagi (`gi_lace_*.res`,
+    `tools/build_medal_laces.gd -- gi`). O pano não tem simulação. Para refazer a peça:
+    `~/tools/blender/blender --background analysis/cache/humans/base.blend --python
+    tools/blender/human_gi.py -- $PWD/analysis/cache/humans/gi.glb`, depois `godot --headless --path
+    godot -s tools/build_human_parts.gd -- "$PWD/analysis/cache/humans/gi.glb"`.
+  - **Técnicas** (tabela `GiGroundTable`, medidas em `assets/gi_ground.json`, clipes em
+    `motion_extra/gi_ground.res`, carregados só em luta de kimono). Entraram 93 cartas do BeJJ: 47
+    movimentos e 46 finalizações. Um movimento que o jogo já tinha guarda comando, custo e regra, e em
+    três de cada quatro vezes mostra o clipe do BeJJ (`UfcGround.GI_SHARE`). São 17 finalizações que só
+    existem de kimono (`SUBMIT_GI_*`): gola na guarda, meia, cem quilos, montada e costas, Ezequiel, mão de
+    vaca, armlock invertido, baseball, relógio, arco e flecha e triângulo pelas costas. O crucifixo
+    ficou de fora. Cada clipe de finalização do BeJJ vai da posição à pegada fechada, e
+    `tools/build_gi_ground.gd` o corta nos estágios do `StagedHold`: a tentativa, cinco estágios com
+    balanço, a volta (o clipe de trás para a frente, só nas `SUBMIT_GI_*`; nas do jogo a fuga é a do
+    jogo) e a batida. **A batida é nossa**: o BeJJ não tem nenhuma, e a mão livre de quem perde bate quatro
+    vezes. Os encaixes aceitos são mais frouxos que os do UFC Mobile 1 (até 0,45 m no chão e 0,50 m em pé
+    no começo, 0,35 m e 0,40 m no fim), com mistura proporcional. Janelas, tempos e a parcela são
+    calibração minha.
+  - Para refazer: `tools/unity_clips apart` (Rust, ~40 min nesta máquina) →
+    `tools/build_gi_ground.gd` → `tools/measure_gi_ground.gd` → `tools/dump_clip_lengths.gd -- gi`.
+  - **Atravessamento e tremor.** A separação tirou os corpos um de dentro do outro (média de 3.428 pontos de
+    pele no pior quadro para menos de 1), mas é resolvida a cada dois quadros da fonte. O corte toca os
+    clipes 1,25 vez mais rápido (duram o dobro dos do jogo, com os corpos na mesma velocidade) e suaviza
+    25 ms, então uma mão rápida ainda passa por dentro por um instante. Na arena, com o porte médio
+    (`GI=1 … tools/measure_ufc1_crossing.gd`), 132 de 185 clipes ficam abaixo de 40 pontos no pior momento
+    e 34 têm um momento com mais de 100 pontos a mais de 2 cm. O pano não entra nessa conta: ele não tem
+    simulação e atravessa mais que a pele.
+  - Quadros com mão ou pé tremendo (segunda diferença acima de 4 cm): 8,0% no banco do kimono e 8,6% no do
+    UFC Mobile 1, em amostras de 11 e 8 clipes, antes da suavização.
+  Regressão em `run_gi_tests.gd`, `run_gi_ground_tests.gd` e `run_career_tests.gd`. Conferido por teste,
+  por medição e por captura offscreen; ninguém jogou.
 - **Fidelidade ao original:** usar animações e dados originais lidos por REA em
   vez de aproximações. Mecânica que o jogo lançado não usa (ex.:
   `SUBMIT_ISOLATION_*`) não se implementa sem pedido.
@@ -242,6 +340,27 @@ Windows, com DualSense.
   Nicholas e Nico Maglicic são o mesmo atleta, confirmado pelo operador.
   Nicholas mantém `superheavy_07`. Andre Faria ocupa a vaga com `superheavy_16`
   para não herdar os resultados do antigo `superheavy_13`.
+  **Tom de pele lido errado** (operador, 26/12/2026: "ethan crelinsten é branco e ele está
+  como pessoa negra no roster", e "sim" para corrigir mais cinco). O `ita` toma luz
+  colorida, sombra ou foto escura por pele escura, e o tom não olha o leitor de origem, que
+  dava no máximo 0,07 para africano nos seis. `skin_shade` em `face_overrides.tsv`: Ethan
+  Crelinsten, Loris Zanolini e Daniel Schuardt em 2; Marlon Tajik e Bebeto
+  Oliveira em 3 (antes 5; para João Rocha, ver o item seguinte). Escolha minha pela foto de luz mais neutra de cada um,
+  conferida por captura offscreen da cabeça ao lado da foto, não numa luta.
+  **Os dois João** (operador, 26/12/2026: "esse da foto é o João Gabriel mesmo, deixe só
+  ele, se existir a foto do João Pedro que não use a do joão gabriel aí sim tem que por o
+  joão pedro no roster"). O ranking da IBJJF lista João Pedro Nicolite Rocha, e o scraper
+  casava a ficha do Nogipedia só pelo primeiro e último nome: `superheavy_03` misturava os
+  dados e as fotos dos dois. Agora `superheavy_03` é João Gabriel Rocha (Soul Fighters, no
+  jogo "João Rocha"; tabela `INSTEAD` do `roster.rs`, com a página dele no BJJ Heroes) e
+  João Pedro entrou como `superheavy_20` ("João Nicolite", Caio Terra, nascido em 2002, na
+  tabela `EXTRAS`), porque o BJJ Heroes tem uma foto só dele. `nogipedia_slug` recusa a
+  página de quem tem outro nome do meio; nos 282 nomes dos dois rankings só o João Pedro
+  mudou de página. Cada rosto sai da cabeça do MICA (FLAME) da própria foto. A foto do João
+  Gabriel no BJJ Heroes ficou de fora (gritando, erro de 11,6 px). O tom 3 que ele tinha era
+  da foto do João Pedro; o dele é 2. Cabelo e tom do João Pedro são correção minha pela
+  foto, porque o ajuste o deixou ruivo e claro. Nenhum outro atleta mudou. São 143 atletas,
+  116 com forma do MICA, e cinco categorias têm mais de 15. Um save em andamento não foi testado.
 - **CAF:** só rash guard e short (sem luvas, caneleiras, tatuagens);
   customização peça por peça como o original; o estilo de luta vira
   *archetype* de grappling. O CAF avulso edita só identidade e aparência:
@@ -738,7 +857,7 @@ adicione mais informação e um FAQ rápido, a logo do game, isso vale pro repo
 também, credite quem tem que ser creditado", "adicione logos do windows e do
 mac"): a logo do jogo ao lado dos downloads, o que tem no jogo com quatro
 números reais, as quatro regras, como abrir, a versão, perguntas, créditos e
-avisos. Os números da página (383 transições, 33 aulas, 88 cortes, 5 arenas)
+avisos. Os números da página (383 transições, 61 aulas, 88 cortes, 5 arenas)
 têm de acompanhar o jogo. No celular a página esconde os downloads e explica como controlar o jogo do computador pelo Android ou iPhone, e abaixo de 40rem os links das seções viram uma segunda linha que rola de lado. As marcas da Apple e do Windows são máscaras
 (`apple.svg`, `windows.svg`), porque um caminho SVG no HTML tem números que o
 teste da versão lê como versão. O README leva a logo, o resumo, as perguntas e
@@ -1372,7 +1491,13 @@ POST-FIGHT → HUB`.
   - **Replay de finalização** (24/12/2026). `SubmissionHighlight` guarda até sete
     segundos de poses e câmera. Só as vitórias por finalização exibem o replay
     após o tap e, na carreira, salvam o arquivo local em `user://highlights/`.
-    A linha da vitória no histórico abre o replay com ✕.
+    A linha da vitória no histórico abre o replay com ✕. O replay imediato usa
+    a arena já carregada e esconde os atletas, suas sombras de contato e o árbitro
+    ao vivo durante a reprodução. No histórico, `EventVenue` reconstrói o cenário
+    pelos dados do evento e do tatame gravados no arquivo. Para arquivos antigos,
+    a organização e o nome do evento indicam o cenário provável, com tatame padrão.
+    Conferido por captura offscreen em OpenGL no IBJJF Open e no ADCC Open, um quadro
+    parado de cada modo. No replay do histórico as cadeiras dos coaches ficam vazias.
   - **Andar menos**: a caminhada antes da luta começa a até 9 m do canto, fora do tatame
     (`VenueWalkway.near_start`; eram 21 a 42 m desde o aquecimento).
   - **Quadro de objetivos** (`ArenaQuests`, escolha dele: quadro com seta). No alto à
@@ -2272,6 +2397,14 @@ POST-FIGHT → HUB`.
   bloqueado. Segue nos outros eventos. Regressão em `run_ibjjf_tests.gd`
   (`_test_prohibited_moves`, todas as posições de clinch nos dois papéis). Conferido só
   por teste.
+- **Slams em pé fora da IBJJF** (operador, 26/12/2026: "Guilhotina em pé da ibjjf quando o
+  oponente sai dela, gera um slam, isso é desclassificação acho que é melhor remover a
+  rota"; depois, "sim" para o mata-leão em pé). As saídas do defensor `KG031` (guilhotina) e
+  `KF031` (mata-leão) jogam quem ataca de costas no tatame (medido nos clipes: a cabeça
+  desce a 8 m/s) e entraram em `IbjjfScoring.PROHIBITED_MOTIONS`. A guilhotina agora acaba
+  na `KG040`, que solta e volta ao over-under, e o mata-leão na `KF030`, que vira para os
+  double underhooks, os dois em pé, na arena e no `BoutSim`. As entradas continuam, e nos
+  outros eventos nada muda. Regressão em `run_ibjjf_tests.gd`. Conferido só por teste.
 - **Gesto depois da luta dito na hora** (operador, 24/12/2026: "o tooltip de
   fans/seguidores/rapport pos luta tá ficando lá ainda no canto inferior esquerdo remova
   ele coloque um fade com ícone na hora no final da luta do que eu escolho fazer, e tá só
@@ -2418,7 +2551,14 @@ POST-FIGHT → HUB`.
   `run_build_tests` passam; a matriz de builds (`sim_matchups.gd`) não foi medida de novo. Ele também
   disse que a contagem não abriu numa raspagem no ADCC Open: em headless, sem CPU, toda
   raspagem das guardas abriu a contagem e pontuou, menos as que caem por cima da tartaruga
-  (não pontuam, como a queda). Não reproduzido.
+  (não pontuam, como a queda). Na sequência específica de 100 kg → katagatame
+  (`HG251_00`) → montada (`LC070_00`), a saída do ataque apagava a contagem.
+  Se o atacante continua por cima, a montada inicia três segundos de controle.
+  Uma raspagem limpa já confirmada vale 4 e a montada separada mais 2. Se ainda
+  faltava estabilizar a raspagem, a montada termina a contagem da raspagem por 4.
+  Vale no período de pontos e na prorrogação. A decisão de restringir raspagens
+  à guarda no jogo difere da [regra do ADCC](https://adcombat.com/adcc-rules-regulations/),
+  que também aceita reversões iniciadas de baixo nos 100 kg ou na montada.
 - **Rosto de quem escreve** (operador, 26/12/2026: "para mensagens, ao invés das iniciais
   coloque uma miniatura do rosto do atleta que está falando com a gente"). Na lista de
   conversas e no cabeçalho, mensagem de atleta do roster mostra o rosto dele
@@ -3100,7 +3240,7 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   números são calibração minha; no original a lente só alarga. Regressão em
   `run_presentation_tests.gd`. Nada disso foi visto no Forward+, e o custo de
   GPU do desfoque não foi medido.
-- **Learn to Play:** 33 aulas em seis categorias (`PracticeLessons.TABLE`);
+- **Learn to Play:** 33 aulas sem kimono em seis categorias (`PracticeLessons.TABLE`);
   progresso em `user://learn_to_play.cfg` (`done_v2`). Os dois vestem o uniforme do UFC
   BJJ (`arena.event_uniform`, operador, 17/12/2026). Numa aula com mais de uma posição o
   cartão só acende os comandos da posição atual (`PracticeCoach.light_rows`): em EM PÉ
@@ -3108,6 +3248,18 @@ $K kit <arte>.png <pontos>.txt godot/assets/caf/rash_kits/<id>.png
   leva à tartaruga. A aula LEIA A DISTÂNCIA: A C T (operador, 19/12/2026: "adicione no
   learn to play como funciona o ACT pois hoje está implícito") explica as três letras
   sobre a barra de energia e termina ao entrar numa pegada ou queda.
+  **Curso de kimono** (operador, 27/12/2026: "Tem que ter um aprenda a jogar de kimono
+  também"). O menu abre `CourseMenu`: SEM KIMONO (33 aulas, no bowl do UFC BJJ) e COM
+  KIMONO (28, no pavilhão da IBJJF, jogador de azul), cada um com o próprio progresso
+  (`done_v2` e `done_gi` no mesmo arquivo). As aulas de kimono ficam em
+  `GiLessons.TABLE`, nas mesmas seis categorias, e ensinam o que o pano muda: quedas do
+  collar tie, passagens, raspagens, fugas, defesa e as finalizações de gola, manga e
+  punho. O que completa a aula vem todo da tabela (`goal`, `tap`, `defense`, `free`); as
+  regras do `enum` do `PracticeCoach` valem só no curso sem kimono. Na luta a técnica é
+  sorteada, mas a aula mostra sempre a que o texto descreve (`clip` do passo →
+  `PracticeLessons.shown_clips` → `UfcGround.taught`). Escolha das técnicas e textos são
+  meus. Regressão em `run_gi_lessons_tests.gd`, que faz cada aula por todos os caminhos do
+  cartão. Conferido por teste e por captura offscreen; ninguém jogou o curso.
 
 ## Face Scan (plano v4, pedido do operador em 14/12/2026)
 
@@ -3267,6 +3419,15 @@ serviço, faça o commit e o push dentro da pasta dele.
   `yanm_chunks.py`), `YCX` colisão de 64 B/registro (`ycx_reader.py`),
   texturas LZX (`lzx_texture.py`, `ytx_reader.py`), Wwise (`wwise_pck.py`,
   `wwise_hirc.py`). Unidades do original: cm, Y negativo para cima.
+- **EA Sports UFC Mobile 2** (operador, 26/12/2026: "rode um REA nesse APK"): a disputa de
+  finalização, os fatores da IA e o que falta no pacote estão em
+  `analysis/ufc_mobile_2/README.md`. Nada dele entrou no jogo.
+- **EA Sports UFC para celular, 2014** (26/12/2026): o banco de animações ANT e a conversão para o
+  nosso esqueleto (`tools/ant_bank`, Rust) estão em `analysis/ufc_mobile_1/README.md`. O chão dele
+  está no jogo (ver as decisões do operador).
+- **BeJJ** (26/12/2026, jogo de cartas de jiu-jitsu de kimono): os clipes foram extraídos com
+  `tools/unity_clips` (Rust) e estão em `analysis/bejj/README.md`. São as técnicas das lutas de
+  kimono (ver as decisões do operador).
 - **Tabelas de grappling:** `sys/wtbp`/`wdat` (técnicas; `wdat_table.py`),
   `wazatbl` (comandos por posição/papel/direção; `waza_table.py`), `posMv`
   (motion ↔ posição), `sys/alist`, `sys/acno`, `sys/tmlist`, `sys/ragd`
@@ -3341,12 +3502,12 @@ serviço, faça o commit e o push dentro da pasta dele.
   inaceitável"). `tools/test_select` (Rust) recebe os arquivos que diferem
   de `origin/main` (`TEST_BASE` troca a base), com ou sem commit, e segue
   quem cita o nome do arquivo, o `class_name` ou o autoload, até dois saltos
-  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 48 suítes, os centrais
+  (`TEST_HOPS`): um arquivo comum alcança 5 a 14 das 51 suítes, os centrais
   (`FighterRig`, `StaminaPool`) 27 a 39. O corte em dois saltos é escolha
   minha: seguido até o fim, o projeto inteiro se alcança. Asset que ninguém
   cita, arquivo removido, `project.godot` e o próprio runner rodam tudo;
   docs e ferramentas fora de `godot/` não rodam suíte nenhuma.
-  `./tools/test --all` roda as 48.
+  `./tools/test --all` roda as 51.
   As suítes do Godot rodam em paralelo, cada uma com a própria pasta de
   usuário, e o resumo mostra o tempo de cada uma (operador, 14/12/2026:
   "demoram muito"). O paralelismo é uma suíte a cada 2,5 GB de memória, no

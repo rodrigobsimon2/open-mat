@@ -334,7 +334,11 @@ func _check_menu_and_practice(title: TitlePresentation) -> void:
 		last.get_global_rect().end.y <= 1080.0 - UiTokens.SAFE_Y - 48.0,
 		"the main menu list ends above the prompt line"
 	)
-	var gym: GrapplingArena = title.choose(TitlePresentation.MENU_LEARN)
+	title.choose(TitlePresentation.MENU_LEARN)
+	_expect(title.course_menu != null and not title.main_menu_layer.visible, "LEARN TO PLAY asks which course first")
+	title._close_courses()
+	_expect(title.main_menu_layer.visible, "and gives the menu back")
+	var gym: GrapplingArena = title.launch_practice()
 	_expect(gym.coach != null and gym.practice and not gym.opponent_ai, "menu opens guided practice")
 	var seconds: float = gym.bout.time_left
 	gym._physics_process(0.5)

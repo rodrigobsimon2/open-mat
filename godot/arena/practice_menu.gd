@@ -12,6 +12,8 @@ const WIDTH_PX: float = 452.0
 var group: int = 0
 var cursor: int = 0
 var done: Dictionary = {}
+## The course listed (PracticeLessons.course).
+var lessons: Array[Dictionary] = PracticeLessons.TABLE
 var header: HBoxContainer
 var dots: HBoxContainer
 var rows_box: VBoxContainer
@@ -34,17 +36,17 @@ func _ready() -> void:
 func open(lesson: int, completed: Dictionary) -> void:
 	## Opens on the category and row of `lesson`.
 	done = completed
-	group = int(PracticeLessons.TABLE[lesson]["group"])
-	cursor = maxi(0, PracticeLessons.in_group(group).find(lesson))
+	group = int(lessons[lesson]["group"])
+	cursor = maxi(0, PracticeLessons.in_group(group, lessons).find(lesson))
 	refresh()
 
 
 func chosen() -> int:
-	return PracticeLessons.in_group(group)[cursor]
+	return PracticeLessons.in_group(group, lessons)[cursor]
 
 
 func move(step: int) -> void:
-	cursor = wrapi(cursor + step, 0, PracticeLessons.in_group(group).size())
+	cursor = wrapi(cursor + step, 0, PracticeLessons.in_group(group, lessons).size())
 	refresh()
 
 
@@ -56,8 +58,8 @@ func switch_group(step: int) -> void:
 
 func group_progress(index: int) -> String:
 	## "3/8": completed lessons of a category.
-	var lessons: Array[int] = PracticeLessons.in_group(index)
-	return "%d/%d" % [lessons.filter(func(lesson: int) -> bool: return done.has(lesson)).size(), lessons.size()]
+	var listed: Array[int] = PracticeLessons.in_group(index, lessons)
+	return "%d/%d" % [listed.filter(func(lesson: int) -> bool: return done.has(lesson)).size(), listed.size()]
 
 
 func refresh() -> void:
@@ -66,10 +68,10 @@ func refresh() -> void:
 	_refresh_header()
 	_refresh_dots()
 	HudRows.clear(rows_box)
-	var lessons: Array[int] = PracticeLessons.in_group(group)
-	for row: int in range(lessons.size()):
-		var lesson: int = lessons[row]
-		rows_box.add_child(HudRows.list_row(PracticeCoach.title_of(lesson), where(lesson), row == cursor, done.has(lesson), WIDTH_PX))
+	var listed: Array[int] = PracticeLessons.in_group(group, lessons)
+	for row: int in range(listed.size()):
+		var lesson: int = listed[row]
+		rows_box.add_child(HudRows.list_row(PracticeCoach.title_of(lesson, lessons), where(lessons[lesson]), row == cursor, done.has(lesson), WIDTH_PX))
 
 
 func _refresh_header() -> void:
@@ -91,9 +93,8 @@ func _refresh_dots() -> void:
 		dots.add_child(dot)
 
 
-static func where(lesson: int) -> String:
+static func where(entry: Dictionary) -> String:
 	## Where the lesson starts, e.g. "Side Control · bottom".
-	var entry: Dictionary = PracticeLessons.TABLE[lesson]
 	var state: String = PracticeLessons.start_state(entry)
 	if state == "NEUTRAL":
 		return "Standing"

@@ -8,6 +8,11 @@ var camera: Camera3D
 var cursor := 0.0
 var progress: ColorRect
 var _paused_before: bool
+var _hidden: Array[Node3D] = []
+
+
+class ReplayHall extends Node3D:
+	var blue_gym_id: String
 
 
 static func play(parent: Node, recording: SubmissionHighlight) -> void:
@@ -28,30 +33,25 @@ func _ready() -> void:
 	add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var view := SubViewport.new()
-	view.own_world_3d = true
-	view.msaa_3d = Viewport.MSAA_2X
+	var live := get_parent() as GrapplingArena
+	if get_parent() is BoutCeremony:
+		live = (get_parent() as BoutCeremony).arena
+	if live != null:
+		# Keep the actual venue and lights without loading a second stadium.
+		view.world_3d = live.get_world_3d()
+		for child in live.get_children():
+			if child == live.grapple_anchor or child is Referee or child is ContactShade:
+				if child.visible:
+					_hidden.append(child)
+					child.hide()
+	else:
+		view.own_world_3d = true
+	view.msaa_3d = get_viewport().msaa_3d
 	screen.add_child(view)
+	if live == null:
+		_build_hall(view)
 	camera = Camera3D.new()
 	view.add_child(camera)
-	camera.environment = Environment.new()
-	camera.environment.background_mode = Environment.BG_COLOR
-	camera.environment.background_color = Color("#101722")
-	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	camera.environment.ambient_light_color = Color("#bac9df")
-	camera.environment.ambient_light_energy = 0.7
-	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-58, -32, 0)
-	key.shadow_enabled = true
-	view.add_child(key)
-	var mat := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(60, 60)
-	var vinyl := IbjjfTatamiSurface.material().duplicate() as StandardMaterial3D
-	vinyl.albedo_color = Color("#36445a")
-	vinyl.uv1_scale *= 60
-	plane.material = vinyl
-	mat.mesh = plane
-	view.add_child(mat)
 	for i in 2:
 		var rig := FighterRig.new()
 		view.add_child(rig)
@@ -62,6 +62,7 @@ func _ready() -> void:
 			return
 		rig.get_node("ModelRoot").scale = look[2]
 		rigs.append(rig)
+		ContactShade.install(view, rig)
 	var banner := BroadcastPanel.new()
 	banner.position = Vector2(76, 62)
 	banner.size = Vector2(202, 56)
@@ -79,6 +80,23 @@ func _ready() -> void:
 	progress.color = BroadcastStyle.RED
 	add_child(progress)
 	_pose()
+
+
+func _build_hall(view: SubViewport) -> void:
+	var hall := ReplayHall.new()
+	hall.blue_gym_id = str(clip.venue.get("gym", ""))
+	hall.process_mode = Node.PROCESS_MODE_DISABLED
+	view.add_child(hall)
+	# Venue installation configures the live collision and camera limits.
+	var apothem := OctagonBoundary.apothem_m
+	var diagonal := OctagonBoundary.diagonal_scale
+	var room := OctagonBoundary.camera_room_m
+	var ramps := OctagonBoundary.camera_over_ramps
+	EventVenue.install(hall, clip.event_rules())
+	OctagonBoundary.apothem_m = apothem
+	OctagonBoundary.diagonal_scale = diagonal
+	OctagonBoundary.camera_room_m = room
+	OctagonBoundary.camera_over_ramps = ramps
 
 
 func _process(delta: float) -> void:
@@ -116,4 +134,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	for node in _hidden:
+		if is_instance_valid(node):
+			node.show()
 	get_tree().paused = _paused_before

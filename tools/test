@@ -15,6 +15,10 @@ if command -v cargo >/dev/null 2>&1; then
     cargo test --release --quiet --manifest-path tools/test_select/Cargo.toml
     cargo test --release --quiet --manifest-path tools/cover_art/Cargo.toml
     cargo test --release --quiet --manifest-path tools/roster_scrape/Cargo.toml
+    # EA ANT animation banks (UFC mobile).
+    cargo test --release --quiet --manifest-path tools/ant_bank/Cargo.toml
+    # Clips de Unity (BeJJ) convertidos para o esqueleto do CAF, sem os arquivos do jogo.
+    cargo test --release --quiet --manifest-path tools/unity_clips/Cargo.toml
 else
     echo "cargo ausente: testes de tools/rashguard_kit pulados." >&2
 fi
@@ -25,6 +29,7 @@ fi
 all_suites="tests/run_account_tests.gd
 tests/run_bracket_tests.gd
 tests/run_venue_walkway_tests.gd
+tests/run_gi_ground_tests.gd
 tests/run_corner_coaches_tests.gd
 tests/run_awards_podium_tests.gd
 tests/run_traits_tests.gd
@@ -58,6 +63,7 @@ tests/run_body_lock_tests.gd
 tests/run_grip_tests.gd
 tests/run_ragdoll_tracking_tests.gd
 tests/run_original_routes_tests.gd
+tests/run_ufc1_ground_tests.gd
 tests/run_mirror_tests.gd
 tests/run_bowl_tests.gd
 tests/run_frame_continuity_tests.gd
@@ -68,6 +74,8 @@ tests/run_gym_tests.gd
 tests/run_crowd_tests.gd
 tests/run_body_tests.gd
 tests/run_skin_separation_tests.gd
+tests/run_gi_tests.gd
+tests/run_gi_lessons_tests.gd
 tests/run_update_tests.gd
 tests/run_keyboard_tests.gd"
 # Only the suites the change reaches run (operator 14/12/2026: "sempre que

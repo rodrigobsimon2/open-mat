@@ -1,6 +1,6 @@
 class_name FloRanking
 extends RefCounted
-## FloGrappling no-gi ranking of the career, by division and pound for pound (operator
+## FloGrappling's ranking of the career, by division and pound for pound (operator
 ## 19/12/2026: "faça dois rankings também o da ibjjf e o da flograppling"). The points
 ## are Open Mat's own formula, not FloGrappling's: a win at an IBJJF or ADCC event is
 ## worth more against a better rival, a medal is worth its place times the event's stars,
@@ -14,6 +14,8 @@ extends RefCounted
 ## the player, GRADE_POINTS for every point his season's bouts average above GRADE_FROM
 ## (PerformanceMeter). The same parts, of the season alone, are what the panel of the
 ## Grappler of the Year reads (season_score, FloAward).
+## One table and one set of awards for the whole season, gi and no-gi (operator
+## 27/12/2026): the IBJJF part is the mean of its two rankings (IbjjfRanking.both).
 ## Example: FloRanking.win_points(80) -> 35
 
 const WIN_POINTS: int = 10
@@ -45,7 +47,12 @@ static func rival_points(state: CareerState, athlete: Dictionary) -> int:
 	var form: float = 0.85 + 0.3 * float(absi(hash("%s/flo/%d" % [id, state.year])) % 100) / 100.0
 	var share: float = IbjjfRanking.season_share(state.year, state.month, state.week)
 	var results: int = roundi(float(athlete["flo_base"]) * form * (KEPT_SHARE + (1.0 - KEPT_SHARE) * share)) + int(state.roster_log.get(id, {}).get("flo", 0))
-	var ibjjf: int = IbjjfRanking.rival_points(athlete, state.year, share) + IbjjfRanking.athlete_points(_medals(state, id), state.year)
+	var medals: Array[Dictionary] = _medals(state, id)
+	var tables: Array[int] = []
+	for gi: bool in [false, true]:
+		var gone: float = IbjjfRanking.season_share(state.year, state.month, state.week, [gi])
+		tables.append(IbjjfRanking.rival_points(athlete, state.year, gone, gi) + IbjjfRanking.athlete_points(medals, state.year, false, gi))
+	var ibjjf: int = IbjjfRanking.both(tables[0], tables[1])
 	return results + roundi(IBJJF_SHARE * ibjjf) + overall_points(int(athlete["overall"]))
 
 
@@ -78,7 +85,12 @@ static func grade_points(state: CareerState) -> int:
 
 static func player_points(state: CareerState, overall: int) -> int:
 	## The player's row: his results, his IBJJF ranking, his overall and his grades.
-	return state.flo_points + roundi(IBJJF_SHARE * IbjjfRanking.athlete_points(state.ibjjf_results, state.year)) + overall_points(overall) + grade_points(state)
+	return state.flo_points + roundi(IBJJF_SHARE * _own_ibjjf(state)) + overall_points(overall) + grade_points(state)
+
+
+static func _own_ibjjf(state: CareerState) -> int:
+	var results: Array[Dictionary] = state.ibjjf_results
+	return IbjjfRanking.both(IbjjfRanking.athlete_points(results, state.year), IbjjfRanking.athlete_points(results, state.year, false, true))
 
 
 static func season_share(state: CareerState) -> float:
@@ -97,12 +109,17 @@ static func season_score(state: CareerState, athlete: Dictionary, share: float) 
 	# events a month, and against half a base any decent season of his won the vote.
 	var results: int = roundi(float(athlete["flo_base"]) * form * share) + int(state.roster_log.get(id, {}).get("flo", 0))
 	var season_medals: Array[Dictionary] = _medals(state, id).filter(func(medal: Dictionary) -> bool: return int(medal["season"]) == state.year)
-	var ibjjf: int = roundi(IbjjfRanking.season_total(athlete, state.year) * share) + IbjjfRanking.athlete_points(season_medals, state.year)
+	var tables: Array[int] = []
+	for gi: bool in [false, true]:
+		tables.append(roundi(IbjjfRanking.season_total(athlete, state.year, gi) * share) + IbjjfRanking.athlete_points(season_medals, state.year, false, gi))
+	var ibjjf: int = IbjjfRanking.both(tables[0], tables[1])
 	return results + roundi(IBJJF_SHARE * ibjjf) + overall_points(int(athlete["overall"]))
 
 
 static func player_season_score(state: CareerState, overall: int) -> int:
-	return state.flo_season + roundi(IBJJF_SHARE * IbjjfRanking.season_points(state.ibjjf_results, state.year, state.year)) + overall_points(overall) + grade_points(state)
+	var results: Array[Dictionary] = state.ibjjf_results
+	var ibjjf: int = IbjjfRanking.both(IbjjfRanking.season_points(results, state.year, state.year), IbjjfRanking.season_points(results, state.year, state.year, true))
+	return state.flo_season + roundi(IBJJF_SHARE * ibjjf) + overall_points(overall) + grade_points(state)
 
 
 static func leaderboard(state: CareerState, athlete_name: String, own_division: String, division: String = POUND_FOR_POUND, overall: int = OVERALL_FROM) -> Array[Dictionary]:

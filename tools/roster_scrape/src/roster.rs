@@ -53,7 +53,7 @@ pub fn division_of(label: &str) -> Option<usize> {
 /// place they are rated as (0 = a division's first), and the name BJJ Heroes lists them
 /// under when it is another. They come after the ranked fifteen,
 /// with ids from 20 on, and move nobody. Gym, flag and year are used when no page says.
-pub const EXTRAS: [(&str, &str, &str, &str, u32, usize, &str); 7] = [
+pub const EXTRAS: [(&str, &str, &str, &str, u32, usize, &str); 8] = [
     ("lightfeather", "Mikey Musumeci", "Pedigo Submission Fighting", "us", 1996, 0, "Michael Musumeci"),
     ("feather", "Diogo Reis", "AGR Jiu-Jitsu", "br", 2002, 0, ""),
     ("feather", "Gabriel Sousa", "ZR Team", "br", 1997, 1, ""),
@@ -61,7 +61,24 @@ pub const EXTRAS: [(&str, &str, &str, &str, u32, usize, &str); 7] = [
     ("middle", "Kade Ruotolo", "Atos", "us", 2003, 0, ""),
     ("middle", "Mica Galvão", "Thyago Martins BJJ Academy", "br", 2003, 0, "Micael Galvao"),
     ("mediumheavy", "Tye Ruotolo", "Atos", "us", 2003, 0, ""),
+    ("superheavy", "João Pedro Nicolite", "Caio Terra Association Brasil", "br", 2002, 2, "João Nicolite Rocha"),
 ];
+/// A ranked place that belongs to another athlete in the game: division, the ranking's name,
+/// who has the place, his gym and his BJJ Heroes page. The IBJJF ranks João Pedro Nicolite
+/// Rocha, but the game had shown João Gabriel Rocha there, with his page and his photo
+/// (operator 26/12/2026: "é o João Gabriel mesmo, deixe só ele", and João Pedro on the
+/// roster only with a photo of his own: he is the last of the EXTRAS).
+pub const INSTEAD: [(&str, &str, &str, &str, u32); 1] = [("superheavy", "João Pedro Nicolite Rocha", "João Gabriel Rocha", "Soul Fighters", 2403)];
+
+/// The ranking's rows with the INSTEAD places given to their athletes.
+pub fn placed_instead(division: &str, mut rows: Vec<Ranked>) -> Vec<Ranked> {
+    for row in &mut rows {
+        if let Some(other) = INSTEAD.iter().find(|other| other.0 == division && fold(other.1) == fold(&row.name)) {
+            *row = Ranked { name: other.2.into(), gym: other.3.into() };
+        }
+    }
+    rows
+}
 /// The first rank an extra takes: his id is the rank plus one.
 pub const EXTRA_RANK: usize = 19;
 
@@ -329,6 +346,17 @@ mod tests {
         assert_eq!(names, ["Ana Maria Souza", "Caio Reis", "Bia Lima", "Davi Luz"]);
         let many: Vec<Ranked> = (0..40).map(|index| ranked(&format!("Nome{index} Sobrenome{index}"))).collect();
         assert_eq!(merged("test", &many, &[]).len(), PER_DIVISION);
+    }
+
+    #[test]
+    fn the_two_rochas_are_two_athletes() {
+        let rows = placed_instead("superheavy", vec![ranked("Rui Lima"), ranked("João Pedro Nicolite Rocha")]);
+        assert_eq!((rows[0].name.as_str(), rows[1].name.as_str(), rows[1].gym.as_str()), ("Rui Lima", "João Gabriel Rocha", "Soul Fighters"));
+        assert_eq!(placed_instead("heavy", vec![ranked("João Pedro Nicolite Rocha")])[0].name, "João Pedro Nicolite Rocha");
+        let pedro = EXTRAS.iter().find(|row| row.0 == "superheavy").unwrap();
+        assert_ne!(person_key(pedro.1), person_key(&rows[1].name), "neither takes the other's place");
+        let mut taken = HashSet::new();
+        assert_eq!((real_name(&rows[1].name, &mut taken), real_name(pedro.1, &mut taken)), ("João Rocha".to_string(), "João Nicolite".to_string()));
     }
 
     #[test]

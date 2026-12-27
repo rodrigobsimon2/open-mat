@@ -14,6 +14,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_scoring()
 	_test_stabilization()
+	_test_katagatame_mount()
 	_test_points_survive_a_change()
 	_test_back_recovery()
 	_test_penalties()
@@ -102,6 +103,35 @@ func _test_stabilization() -> void:
 	_expect(
 		bout.cards[1].points == 4 and bout.points_winner() == 1, "clean red reversal takes the lead"
 	)
+
+
+func _test_katagatame_mount() -> void:
+	# HG251_00 from side control, LC070_00 back to mount. The defender
+	# can drive the release even though the attacker still has top control.
+	for stage in [AdccMatch.Stage.POINTS, AdccMatch.Stage.OVERTIME]:
+		for top in [0, 1]:
+			for held in [false, true]:
+				var bout := AdccMatch.new()
+				bout.set_stage(stage)
+				bout.observe(_sample("GROUND_HALFGUARD", 1 - top, top), 0.1)
+				bout.observe(_sample("GROUND_SIDECTRL", top, top), 3.0 if held else 1.0)
+				var earned := 4 if held else 0
+				_expect(bout.cards[top].points == earned, "clean sweep needs three seconds in either scoring period")
+				var hold := _sample("SUBMIT_KATAGATAME_MOUNT", top, top)
+				hold.attacker = top
+				bout.observe(hold, 4.0)
+				var mount := _sample("GROUND_MOUNT", top, 1 - top)
+				bout.observe(mount, 0.25)
+				_expect(bout.pending_fighter == top and is_equal_approx(bout.pending_seconds, 0.25), "side to mount through katagatame opens a fresh count")
+				_expect(bout.cards[top].points == earned, "no points during the attack")
+				bout.observe(mount, 2.75)
+				_expect(bout.cards[top].points == (6 if held else 4), "only a separately established mount adds two")
+				bout.observe(hold, 1.0)
+				bout.observe(mount, 3.0)
+				_expect(bout.cards[top].points == (6 if held else 4), "releasing into the same mount never scores twice")
+				bout.observe(hold, 1.0)
+				bout.observe(_sample("GROUND_HALFGUARD", 1 - top, 1 - top), 3.0)
+				_expect(bout.cards[1 - top].points == 0, "escaping an attack does not earn a sweep")
 
 
 func _test_points_survive_a_change() -> void:

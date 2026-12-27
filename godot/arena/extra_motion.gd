@@ -18,7 +18,12 @@ const CLINCH_WALK_PATH: String = "res://assets/motion_extra/clinch_walk.res"
 const TRANSITION_DEFENSE_PATH: String = "res://assets/motion_extra/transition_defense.res"
 ## Paired loops of holding a position (preset position_hold, PositionHold).
 const POSITION_HOLD_PATH: String = "res://assets/motion_extra/position_hold.res"
-const LIBRARY_PATHS: Array[String] = ["res://assets/motion_extra/double_leg.res", STANDING_ENTRIES_PATH, LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH, STANDING_THROWS_PATH, CLINCH_WALK_PATH, TRANSITION_DEFENSE_PATH, POSITION_HOLD_PATH]
+## Ground pairs of EA Sports UFC mobile (tools/ant_bank, tools/build_ufc1_ground.gd, UfcGround).
+const UFC1_GROUND_PATH: String = "res://assets/motion_extra/ufc1_ground.res"
+## The techniques of the gi (tools/unity_clips, tools/build_gi_ground.gd), only for bouts in it.
+const GI_GROUND_PATH: String = "res://assets/motion_extra/gi_ground.res"
+const GI_LIBRARY_PATHS: Array[String] = [GI_GROUND_PATH]
+const LIBRARY_PATHS: Array[String] = ["res://assets/motion_extra/double_leg.res", STANDING_ENTRIES_PATH, LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH, STANDING_THROWS_PATH, CLINCH_WALK_PATH, TRANSITION_DEFENSE_PATH, POSITION_HOLD_PATH, UFC1_GROUND_PATH]
 
 
 ## Libraries already read, by path (operator 14/12/2026: the suites "demoram muito").

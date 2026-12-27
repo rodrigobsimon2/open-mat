@@ -103,10 +103,10 @@ func observe(sample: IbjjfMatch.Sample, seconds: float, guard_pull: bool = false
 	if sample.attacker >= 0:
 		_observe_submission(sample)
 		return
-	var after_attack: bool = _attacker >= 0
-	_attacker = -1
-	if not sample.transitioning and (sample.state != _state or _top != _side(sample)):
-		_position_change(sample, guard_pull and sample.serial != _free_pull_serial, after_attack)
+	if not sample.transitioning:
+		if sample.state != _state or _top != _side(sample):
+			_position_change(sample, guard_pull and sample.serial != _free_pull_serial, _attacker)
+		_attacker = -1
 	_advance_pull(sample, seconds)
 	_advance_control(sample, seconds)
 	if not sample.transitioning:
@@ -142,7 +142,7 @@ func _observe_submission(sample: IbjjfMatch.Sample) -> void:
 	_pull_seconds = 0.0
 
 
-func _position_change(sample: IbjjfMatch.Sample, guard_pull: bool, after_attack: bool) -> void:
+func _position_change(sample: IbjjfMatch.Sample, guard_pull: bool, attacker: int) -> void:
 	var previous: String = _state
 	var old_top: int = _top
 	_state = sample.state
@@ -152,13 +152,16 @@ func _position_change(sample: IbjjfMatch.Sample, guard_pull: bool, after_attack:
 		_pull_seconds = 0.0
 	if not _state.begins_with("GROUND_") or _top != old_top or AdccScoring.is_turtle(_state):
 		_clear_pending()
-	if after_attack:
+	# HG251_00 -> LC070_00: the defender can trigger the release, but
+	# the same top athlete advances from side control to a new mount.
+	var mounted := attacker == old_top and _top == old_top and previous == "GROUND_SIDECTRL" and IbjjfScoring.is_mount(_state)
+	if attacker >= 0 and not mounted:
 		_clear_pending()
 		return
 	if stage < Stage.POINTS:
 		return
 	var move: AdccScoring.Move = AdccScoring.classify(
-		previous, _state, old_top != _top, sample.initiator == _top
+		previous, _state, old_top != _top, mounted or sample.initiator == _top
 	)
 	if pending_fighter == _top and AdccScoring.holds(pending_move, _state):
 		# Operator 25/12/2026: "os pontos no adcc não estão sendo contabilizados". What he

@@ -139,7 +139,7 @@ static func record_cup(state: CareerState, event: CareerCalendar.CareerEvent, cu
 		if event.org in CareerCatalog.FLO_ORGS:
 			log["flo"] = int(log["flo"]) + bouts.x * win + FloRanking.medal_points(place, event.stars)
 		if event.org == "IBJJF" and event.stars > 0 and place > 0:
-			log["ibjjf"].append({"season": state.year, "placement": place, "stars": event.stars, "absolute": event.absolute})
+			log["ibjjf"].append({"season": state.year, "placement": place, "stars": event.stars, "absolute": event.absolute, "gi": event.is_gi()})
 
 
 ## Share of the roster that fights a small event of a week (the big ones:

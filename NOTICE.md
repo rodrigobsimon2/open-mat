@@ -25,6 +25,18 @@ engenharia reversa, para estudo. Os direitos autorais continuam dos seus
 titulares. A pasta `analysis/` guarda as anotações dessa pesquisa. A imagem do
 disco não está no repositório.
 
+Parte das animações de chão (passagens, saídas e finalizações em
+`godot/assets/motion_extra/ufc1_ground.res`) veio do **EA Sports UFC** para
+celular (2014), também por engenharia reversa e para estudo, convertida para o
+esqueleto do jogo. Os direitos são da Electronic Arts e dos demais titulares. O
+aplicativo e os arquivos dele não estão no repositório.
+
+As técnicas de kimono (`godot/assets/motion_extra/gi_ground.res`) vieram do
+**BeJJ**, jogo de cartas de jiu-jitsu da Smash Mountain Studio, também por
+engenharia reversa e para estudo, convertidas para o esqueleto do jogo. Os
+direitos são do estúdio, que não participa do projeto. O aplicativo e os
+arquivos dele não estão no repositório.
+
 Dizer que o projeto é educacional não dá ao projeto direito sobre esse
 material.
 
@@ -60,7 +72,7 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | MPFB 2 | ferramenta, fora do repositório | GPL-3.0 |
 | [Mixamo](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) (Adobe), clipes de caminhada, espera, entrevista, reações e exercícios de academia | `inputs/mixamo/`, `godot/assets/motion_extra/` | Uso gratuito dentro de projetos, sem redistribuir os arquivos soltos |
 | Universal Animation Library (Quaternius) | `inputs/quaternius/` | CC0 |
-| Tripo | arenas, academias, medalhas, pódio, mobília e os tênis e óculos de pódio (a partir de imagens dos produtos) | Modelos gerados na conta do projeto |
+| Tripo | arenas, academias, medalhas, pódio, mobília, o kimono e os tênis e óculos de pódio (a partir de imagens dos produtos) | Modelos gerados na conta do projeto |
 | Debug Drawer, RunSheet e Camera Composition Tools | `godot/addons/` | MIT, texto em cada pasta |
 | Bandeiras (Panayiotis Lipiridis) | `godot/assets/hud/broadcast/flags/` | MIT |
 | Barlow, Barlow Condensed e Inter | pastas `fonts/` | SIL OFL 1.1 |

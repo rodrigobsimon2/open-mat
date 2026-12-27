@@ -69,6 +69,24 @@ const TITLES: Dictionary = {
 	"SUBMIT_OMOPLATA": "Omoplata",
 	"SUBMIT_TRIANGLE_GUARD": "Triangle",
 	"SUBMIT_KNEEBAR": "Kneebar",
+	"SUBMIT_INVERTED_TRIANGLE_SIDE": "Inverted Triangle",
+	"SUBMIT_GI_COLLARCHOKE_GUARD": "Collar Choke",
+	"SUBMIT_GI_COLLARCHOKE_HALF": "Collar Choke",
+	"SUBMIT_GI_COLLARCHOKE_SIDE": "Collar Choke",
+	"SUBMIT_GI_COLLARCHOKE_MOUNT": "Collar Choke",
+	"SUBMIT_GI_COLLARCHOKE_BACK": "Collar Choke",
+	"SUBMIT_GI_EZEKIELCHOKE_GUARD": "Ezekiel Choke",
+	"SUBMIT_GI_EZEKIELCHOKE_HALF": "Ezekiel Choke",
+	"SUBMIT_GI_EZEKIELCHOKE_SIDE": "Ezekiel Choke",
+	"SUBMIT_GI_EZEKIELCHOKE_MOUNT": "Ezekiel Choke",
+	"SUBMIT_GI_WRISTLOCK_GUARD": "Wrist Lock",
+	"SUBMIT_GI_WRISTLOCK_HALF": "Wrist Lock",
+	"SUBMIT_GI_WRISTLOCK_MOUNT": "Wrist Lock",
+	"SUBMIT_GI_INVERTED_ARMLOCK_GUARD": "Inverted Armlock",
+	"SUBMIT_GI_BASEBALLCHOKE_HALF": "Baseball Choke",
+	"SUBMIT_GI_CLOCKCHOKE_TURTLE": "Clock Choke",
+	"SUBMIT_GI_BOWANDARROWCHOKE_BACK": "Bow and Arrow Choke",
+	"SUBMIT_GI_TRIANGLE_BACK": "Triangle from the Back",
 	"SUBMIT_HEELHOOK": "Heel Hook",
 	"SUBMIT_INSIDE_HEELHOOK": "Inside Heel Hook",
 	"SUBMIT_ACHILLES": "Achilles Lock",
@@ -103,12 +121,13 @@ static func merge(curated: Dictionary, state: String, role: String, ruleset: Str
 		if IbjjfScoring.prohibited(ruleset, curated[slot]):
 			merged.erase(slot)
 	var free_subs: Array[String] = SUB_SLOTS.filter(func(s: String) -> bool: return not merged.has(s))
-	for route: Dictionary in data().get("routes", []):
+	for route: Dictionary in data().get("routes", []) + UfcGround.routes(BoutRules.is_gi(ruleset)):
 		if route["state"] != state or route["role"] != role or not playable(route):
 			continue
 		if IbjjfScoring.prohibited(ruleset, route):
 			continue
-		if str(route["kind"]) == "D" or str(route["clip"]).ends_with("_01"):
+		var answers: bool = str(route["clip"]).ends_with("_01") and str(route["kind"]) != "R"
+		if str(route["kind"]) == "D" or answers:
 			continue  # Defender responses are played by the contest or TransitionDefense.
 		if str(route["next"]) in REMOVED_STATES:
 			continue
@@ -129,7 +148,7 @@ static func counter(state: String, role: String, ruleset: String = "") -> Dictio
 	## original's preferred one first (lowest cmd); {} = only the release.
 	## Example: counter("SUBMIT_ARMBAR_GUARD", "B").next -> "GROUND_SIDECTRL"
 	var best: Dictionary = {}
-	for route: Dictionary in data().get("routes", []):
+	for route: Dictionary in data().get("routes", []) + UfcGround.routes(BoutRules.is_gi(ruleset)):
 		if route["state"] != state or route["role"] != role or str(route["kind"]) != "D":
 			continue
 		if IbjjfScoring.prohibited(ruleset, route):
@@ -174,6 +193,8 @@ static func playable(route: Dictionary) -> bool:
 	## Mirrored ends are fine since MirrorBaker; unmatched end poses snap, and a
 	## clip that does not start in the state's pose (e.g. DB25x from standing
 	## starts with a fighter already down) is not that state's move.
+	if route.has("playable"):
+		return bool(route["playable"])  # UfcGround: judged where it was measured
 	var end_limit: float = MAX_STANDING_END_ERROR_M if str(route["next"]) == "NEUTRAL" else MAX_END_ERROR_M
 	return float(route["end_error_m"]) <= end_limit and float(route.get("start_error_m", 0.0)) <= MAX_START_ERROR_M
 
@@ -227,11 +248,13 @@ static func label(route: Dictionary) -> String:
 
 
 static func idle(state: String) -> String:
-	return str((data().get("states", {}).get(state, {}) as Dictionary).get("idle", ""))
+	var own: Dictionary = data().get("states", {}).get(state, {})
+	return str(own.get("idle", UfcGround.state_clip(state, "idle")))
 
 
 static func finish(state: String) -> String:
-	return str((data().get("states", {}).get(state, {}) as Dictionary).get("finish", ""))
+	var own: Dictionary = data().get("states", {}).get(state, {})
+	return str(own.get("finish", UfcGround.state_clip(state, "finish")))
 
 
 static func title(state: String) -> String:

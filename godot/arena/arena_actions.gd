@@ -13,7 +13,10 @@ static func trigger(arena: GrapplingArena, slot: String, by_red: bool = false) -
 	var table: Dictionary = arena.routes_for_red(cur) if by_red else arena.routes_for(cur)
 	if not table.has(slot):
 		return
-	perform(arena, slot, table[slot], by_red)
+	var entry: Dictionary = table[slot]
+	if slot == "escape" and cur.begins_with("SUBMIT_"):
+		entry = arena.ground.release_entry(entry, arena.turtle_side.side)
+	perform(arena, slot, entry, by_red)
 
 
 static func perform(arena: GrapplingArena, slot: String, entry: Dictionary, by_red: bool) -> void:
@@ -129,6 +132,7 @@ static func _start_transition(
 		"clip_side": -1 if clip.begins_with(MirrorBaker.PREFIX) else 1,
 		"actor_track": arena.actor_track(by_red),
 	}
+	var shown: Dictionary = arena.ground.begin(cur, arena.actor_track(by_red), entry, clip, previous_side)
 	if cur == "NEUTRAL":
 		arena.pending_range_frames = StandingRange.window_frames(
 			StandingRange.quality(slot, entry, arena._fighter_distance_m())
@@ -138,13 +142,26 @@ static func _start_transition(
 	var then_track: String = str(entry.get("then", "A"))
 	arena._pending_track = GrapplingArena._other_track(then_track) if by_red else then_track
 	var blue_plays: String = GrapplingArena._other_track(actor_track) if by_red else actor_track
+	arena.pending_route["blue_plays"] = blue_plays
+	if not shown.is_empty():
+		_play_take(arena, shown, by_red)
+		return
 	if StandingEntry.has_entry(entry) and _has_entry_clip(arena, entry["entry"] as Dictionary):
 		_play_standing_entry(arena, entry, by_red, blue_plays)
 		return
 	arena.settle_sec = float(entry.get("settle_sec", GrapplingArena.TRANSITION_BLEND_SEC))
 	arena._play_paired_aligned(
 		clip, false, bool(entry.get("reverse", false)), blue_plays,
-		float(entry.get("blend_sec", GrapplingArena.TRANSITION_BLEND_SEC))
+		maxf(float(entry.get("blend_sec", GrapplingArena.TRANSITION_BLEND_SEC)), arena.ground.parting_sec)
+	)
+
+
+static func _play_take(arena: GrapplingArena, shown: Dictionary, by_red: bool) -> void:
+	## A clip of UFC (mobile) in place of the route's own (UfcGround.begin).
+	var actor_track: String = str(shown["blue"])
+	arena.settle_sec = float(shown["settle"])
+	arena._play_paired_aligned(
+		str(shown["clip"]), false, false, GrapplingArena._other_track(actor_track) if by_red else actor_track, float(shown["blend"])
 	)
 
 
@@ -215,7 +232,7 @@ static func begin_contest(
 		pools[1],
 		kind
 	)
-	arena.contest.guided = arena.practice and arena.coach != null and arena.coach.lesson != PracticeCoach.FREE
+	arena.contest.guided = arena.practice and arena.coach != null and not arena.coach.is_free()
 	arena.contest.from_state = origin
 	arena.contest.begin(false if by_red else not arena.train_submission_defense, carry)
 	if arena.submission_cue != null:
@@ -242,7 +259,10 @@ static func defender_escapes(arena: GrapplingArena) -> void:
 	## (○, L?040) is only the fallback when the hold has none.
 	var defender_red: bool = not arena.submission_by_red
 	var state: String = arena.state_machine.current_state
-	var counter: Dictionary = OriginalRoutes.counter(state, arena.actor_track(defender_red), arena.ruleset)
+	var origin: String = arena.contest.from_state if arena.contest != null else ""
+	var counter: Dictionary = arena.ground.escape_entry(state, origin, arena.turtle_side.side)
+	if counter.is_empty():
+		counter = OriginalRoutes.counter(state, arena.actor_track(defender_red), arena.ruleset)
 	if not counter.is_empty():
 		perform(arena, OriginalRoutes.COUNTER_SLOT, counter, defender_red)
 	if not arena.is_transitioning:
@@ -256,9 +276,8 @@ static func advance_submission(arena: GrapplingArena, delta: float) -> void:
 		var result: String = arena.contest.advance(
 			PadModifiers.stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y), delta
 		)
-		arena.bout_stats.chase_tick(
-			clampf(arena.submission_minigame.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0), delta
-		)
+		var progress: float = clampf(arena.submission_minigame.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0)
+		arena.bout_stats.chase_tick(progress, delta)
 		if result == "tapout":
 			arena.bout_stats.chase_ended("tapout")
 			ArenaBoutFlow.finish_submission(arena)
@@ -268,6 +287,8 @@ static func advance_submission(arena: GrapplingArena, delta: float) -> void:
 			arena.last_defense_msg = (
 				"ESCAPE! %s escaped the submission." % ("You" if arena.submission_by_red else "Red")
 			)
+		else:
+			arena.ground.advance_hold(arena, progress)
 	if arena.submission_hud != null:
 		var player_attacks: bool = arena.contest.player_is_attacker if arena.contest != null else true
 		var ceremony_clear: bool = arena.ceremony == null or arena.ceremony.shows_submission_hud()

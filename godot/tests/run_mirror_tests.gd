@@ -15,6 +15,7 @@ func _run() -> void:
 	var packed: PackedScene = load("res://arena/grappling_arena.tscn") as PackedScene
 	_arena = packed.instantiate() as GrapplingArena
 	root.add_child(_arena)
+	_arena.ground.enabled = false  # this suite names the original's clips
 	_arena.set_physics_process(false)
 	_test_baked_clip_is_reflection()
 	_test_sallaverry_keeps_mirrored_side()

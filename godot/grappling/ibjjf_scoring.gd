@@ -187,14 +187,27 @@ static func referee_pick(blue: Card, red: Card) -> int:
 # CE800 and CE810 are the same scissor jump from the over-under clinch, into the
 # inside heel hook (operator 24/12/2026: "eu estou conseguindo entrar em kanibasami
 # na ibjjf quando eu estou no clinch, bloqueie isso").
+# KG031 dumps the standing guillotine attacker into open guard, and KF031 falls
+# back on whoever holds the standing rear naked choke (operator 26/12/2026: "gera
+# um slam, isso é desclassificação"). Without them the guillotine ends in the
+# attacker's KG040 release and the choke in the defender's KF030, both standing.
 const PROHIBITED_MOTIONS: PackedStringArray = [
-	"59000", "CE800", "CE810", "LF032", "LH032", "LJ032", "HR223", "12101", "13100", "13101",
+	"59000", "CE800", "CE810", "KF031", "KG031", "LF032", "LH032", "LJ032", "HR223", "12101", "13100", "13101",
 ]
 
 
+## In the gi the rules are the no-gi's without the heel hook (operator 27/12/2026: "regras
+## são as mesmas da IBJJF sem kimono menos chave de calcanhar").
+const HEEL_HOOKS: PackedStringArray = ["SUBMIT_HEELHOOK", "SUBMIT_INSIDE_HEELHOOK"]
+
+
 static func prohibited(ruleset: String, entry: Dictionary) -> bool:
-	if ruleset not in ["ibjjf_open", "ibjjf_grand_slam"]:
+	## Whether this route is a foul in the event.
+	## Example: prohibited("ibjjf_gi_open", {"next": "SUBMIT_HEELHOOK"}) -> true
+	if ruleset not in BoutRules.IBJJF_RULESETS:
 		return false
+	if BoutRules.is_gi(ruleset) and str(entry.get("next", "")) in HEEL_HOOKS:
+		return true
 	var motion: String = str(entry.get("clip", "")).get_file().get_slice("_", 0)
 	if motion in PROHIBITED_MOTIONS or entry.get("adcc_foul", "") == "slam":
 		return true

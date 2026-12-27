@@ -103,6 +103,40 @@ const RULESETS: Dictionary = {
 		"event_art": "res://assets/career/events/ibjjf_pans.png",
 		"mat_label": "MAT 08",
 	},
+	# The same bouts in the gi (operator 27/12/2026): IbjjfScoring.prohibited takes the heel
+	# hooks out, GiWear dresses both.
+	"ibjjf_gi_open":
+	{
+		"title": "IBJJF Gi Open",
+		"rounds": 1,
+		"round_seconds": 600.0,
+		"rest_seconds": 0.0,
+		"judges": 0,
+		"scoring": "points",
+		"open_scoring": true,
+		"clock_scale": GAME_CLOCK_SCALE,
+		"venue": "ibjjf_mat",
+		"broadcast": "youtube",
+		"event_title": "IBJJF RIO GI OPEN",
+		"event_art": "res://assets/career/events/ibjjf_open_gi.png",
+		"mat_label": "MAT 08",
+	},
+	"ibjjf_gi_grand_slam":
+	{
+		"title": "IBJJF Gi Grand Slam",
+		"rounds": 1,
+		"round_seconds": 600.0,
+		"rest_seconds": 0.0,
+		"judges": 0,
+		"scoring": "points",
+		"open_scoring": true,
+		"clock_scale": GAME_CLOCK_SCALE,
+		"venue": "ibjjf_mat",
+		"broadcast": "flograppling",
+		"event_title": "IBJJF PAN GI CHAMPIONSHIP",
+		"event_art": "res://assets/career/events/ibjjf_pans_gi.png",
+		"mat_label": "MAT 08",
+	},
 	"ufc_bjj_opens":
 	{
 		"title": "UFC BJJ Opens",
@@ -140,6 +174,10 @@ const RULESETS: Dictionary = {
 	},
 }
 const POINTS_BOARD_OPENS: String = "ufc_opens"
+const IBJJF_GI_OPEN: String = "ibjjf_gi_open"
+const IBJJF_GI_GRAND_SLAM: String = "ibjjf_gi_grand_slam"
+const GI_RULESETS: PackedStringArray = [IBJJF_GI_OPEN, IBJJF_GI_GRAND_SLAM]
+const IBJJF_RULESETS: PackedStringArray = ["ibjjf_open", "ibjjf_grand_slam", IBJJF_GI_OPEN, IBJJF_GI_GRAND_SLAM]
 const UFC_OPENS: String = "ufc_bjj_opens"
 const UFC_OPENS_FINAL: String = "ufc_bjj_opens_final"
 const VENUE_UFC_OPENS: String = "ufc_opens_floor"
@@ -203,6 +241,11 @@ var event_art: String = ""
 func uses_points() -> bool:
 	## IBJJF-style open scoreboard (points, advantages, penalties) instead of judges.
 	return scoring == "points"
+
+
+static func is_gi(ruleset: String) -> bool:
+	## Whether the bout is fought in the gi. Example: is_gi("ibjjf_gi_open") -> true
+	return ruleset in GI_RULESETS
 
 
 func is_adcc() -> bool:

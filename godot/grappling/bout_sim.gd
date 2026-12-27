@@ -41,6 +41,8 @@ var rules: BoutRules
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var points: IbjjfMatch = IbjjfMatch.new()
 var stats: BoutStats = BoutStats.new()
+## Which holds are played in stages, and so how their defender gets out (the arena's own rule).
+var ground: UfcGround = UfcGround.new()
 var trailed: PackedInt32Array = PackedInt32Array([0, 0])
 var state: String = "NEUTRAL"
 ## Track of fighter 0 on the ground ("A" = top), like GrapplingArena.blue_track.
@@ -56,6 +58,7 @@ var actor: int = 0
 var slot: String = ""
 var tag: String = ""
 var from_state: String = ""
+var _chase_from: String = ""  # the position the running hold was locked from
 var next_state: String = ""
 var then_track: String = "A"
 var frames: int = 0
@@ -125,6 +128,7 @@ func setup(
 	weights_kg: PackedFloat32Array = PackedFloat32Array()
 ) -> void:
 	rng.seed = seed_value
+	ground.rng.seed = seed_value
 	if weights_kg.size() == 2:  # WeightEdge: before the pools are sized
 		WeightEdge.apply(a, weights_kg[0], weights_kg[1])
 		WeightEdge.apply(b, weights_kg[1], weights_kg[0])
@@ -141,6 +145,7 @@ func setup(
 			pool.drain_scale = WeightEdge.stamina_scale(weights_kg[index], weights_kg[1 - index])
 		pools.append(pool)
 	rules = BoutRules.named(ruleset)
+	ground.gi = BoutRules.is_gi(ruleset)
 	time_left = rules.round_seconds
 	points.reset("NEUTRAL", true, 0)
 	IbjjfMatch.apply_traits(points, a, b)
@@ -243,6 +248,9 @@ func trigger(fighter: int, chosen: String, entry: Dictionary) -> bool:
 		var carry: float = 0.0
 		if state.begins_with("SUBMIT_") and octagon.active:
 			carry = maxf(octagon.meter, 0.0) * FighterTraits.chain_carry(attrs[fighter])
+		if not state.begins_with("SUBMIT_"):
+			_chase_from = state
+		ground.begin(state, track_of(fighter), entry, clip, 1)
 		brains[fighter].start_hold(state.begins_with("SUBMIT_"))
 		_begin_chase(fighter, RouteTags.sub_kind(next), carry)
 	elif state.begins_with("SUBMIT_"):
@@ -400,14 +408,18 @@ func _advance_chase() -> void:
 		Vector2.from_angle(deg_to_rad(defense_aim)),
 		FRAME
 	)
-	stats.chase_tick(clampf(octagon.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0), FRAME)
+	var progress: float = clampf(octagon.meter / SubmissionOctagon.METER_LIMIT, 0.0, 1.0)
+	stats.chase_tick(progress, FRAME)
+	ground.follow(progress)
 	if result == "tapout":
 		stats.chase_ended("tapout")
 		_finish(attacker, "submission")
 		return
 	if result == "escape":
 		stats.chase_ended("escape")
-		var counter: Dictionary = OriginalRoutes.counter(state, track_of(defender), rules.id)
+		var counter: Dictionary = ground.escape_entry(state, _chase_from, 1)
+		if counter.is_empty():
+			counter = OriginalRoutes.counter(state, track_of(defender), rules.id)
 		if not counter.is_empty() and trigger(defender, OriginalRoutes.COUNTER_SLOT, counter):
 			return
 		_release(attacker)
@@ -416,7 +428,8 @@ func _advance_chase() -> void:
 		var choice: String = brains[attacker].hold_choice(state, octagon, attrs[attacker],
 			_view(attacker), rules.id)
 		if choice != "":
-			if trigger(attacker, choice, _routes(attacker)[choice]) and choice == "escape":
+			var chosen: Dictionary = _routes(attacker)[choice]
+			if trigger(attacker, choice, ground.release_entry(chosen, 1) if choice == "escape" else chosen) and choice == "escape":
 				debug["let_go"] = int(debug.get("let_go", 0)) + 1
 
 
@@ -447,7 +460,7 @@ func _release(attacker: int) -> void:
 	octagon.active = false
 	var routes: Dictionary = _routes(attacker)
 	if routes.has("escape"):
-		trigger(attacker, "escape", routes["escape"] as Dictionary)
+		trigger(attacker, "escape", ground.release_entry(routes["escape"], 1))
 	else:
 		state = "GROUND_OPENGUARD"
 		_settled()

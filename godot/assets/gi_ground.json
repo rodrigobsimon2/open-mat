@@ -1,0 +1,2910 @@
+{
+ "holds": {
+  "GI_100": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.366
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_101": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.359
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_102": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_113": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.23
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_115": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_116": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_117": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_118": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_119": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.231
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_120": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.228
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_123": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.268
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_124": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.377
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_125": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_129": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.217
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_134": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.204
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_135": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.204
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_137": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_138": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_144": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.228
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_145": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_147": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.214
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_148": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.214
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_149": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_150": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_156": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_157": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.394
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_158": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.398
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_160": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.399
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_161": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_20": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_21": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_36": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_37": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_38": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_43": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_46": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_57": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_68": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.219
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_69": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_70": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_71": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_72": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.282
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_73": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_74": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.281
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_75": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.283
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_99": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.381
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  }
+ },
+ "routes": [
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_9",
+   "clip_side": 1,
+   "cmd": 1951,
+   "end_error_m": 0.209,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.468,
+   "state": "CLINCH_L_SCT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_25",
+   "clip_side": 1,
+   "cmd": 1952,
+   "end_error_m": 0.249,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.433,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_26",
+   "clip_side": -1,
+   "cmd": 1953,
+   "end_error_m": 0.191,
+   "kind": "U",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.328,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_53",
+   "clip_side": -1,
+   "cmd": 1954,
+   "end_error_m": 0.297,
+   "kind": "U",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.313,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_84",
+   "clip_side": 1,
+   "cmd": 1955,
+   "end_error_m": 0.293,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.409,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_95",
+   "clip_side": -1,
+   "cmd": 1956,
+   "end_error_m": 0.203,
+   "kind": "U",
+   "next": "GROUND_BACKSIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.377,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_111",
+   "clip_side": -1,
+   "cmd": 1957,
+   "end_error_m": 0.18,
+   "kind": "U",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.372,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_122",
+   "clip_side": 1,
+   "cmd": 1958,
+   "end_error_m": 0.338,
+   "kind": "U",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.233,
+   "state": "GROUND_SIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_140",
+   "clip_side": 1,
+   "cmd": 1959,
+   "end_error_m": 0.291,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.212,
+   "state": "GROUND_BACKSIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_167",
+   "clip_side": -1,
+   "cmd": 1960,
+   "end_error_m": 0.259,
+   "kind": "U",
+   "next": "GROUND_SALLAVERYCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.401,
+   "state": "GROUND_BACKMOUNTFACEUP",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_20_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1961,
+   "end_error_m": 0.279,
+   "kind": "S",
+   "next": "SUBMIT_TRIANGLE_GUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.468,
+   "state": "CLINCH_L_SCT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_37_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1962,
+   "end_error_m": 0.276,
+   "kind": "S",
+   "next": "SUBMIT_ARMBAR_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.429,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_43_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1963,
+   "end_error_m": 0.269,
+   "kind": "S",
+   "next": "SUBMIT_LINEAR_GOGOPLATA_FROM_B",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.36,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_57_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1964,
+   "end_error_m": 0.23,
+   "kind": "S",
+   "next": "SUBMIT_ARMBAR_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.38,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_68_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1965,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_GUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.22,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_68_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1966,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_GUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.288,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_72_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1967,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.285,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_74_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1968,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_WRISTLOCK_GUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.286,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_75_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1969,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_EZEKIELCHOKE_GUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.287,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_99_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1970,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.381,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_99_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1971,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.384,
+   "state": "GROUND_HALFGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_100_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1972,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_EZEKIELCHOKE_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.373,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_100_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1973,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_EZEKIELCHOKE_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.366,
+   "state": "GROUND_HALFGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_101_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1974,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_WRISTLOCK_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.359,
+   "state": "GROUND_HALFGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_102_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1975,
+   "end_error_m": 0.219,
+   "kind": "S",
+   "next": "SUBMIT_LINEAR_DARCECHORKE",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.38,
+   "state": "GROUND_HALFGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_113_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1976,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_SIDE",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.23,
+   "state": "GROUND_SIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_120_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1977,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_EZEKIELCHOKE_SIDE",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.228,
+   "state": "GROUND_SIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_124_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1978,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BASEBALLCHOKE_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.377,
+   "state": "GROUND_HALFGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_129_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1979,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_CLOCKCHOKE_TURTLE",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.217,
+   "state": "GROUND_BACKSIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_137_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1980,
+   "end_error_m": 0.223,
+   "kind": "S",
+   "next": "SUBMIT_ARMBAR_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.194,
+   "state": "GROUND_BACKSIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_144_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1981,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.232,
+   "state": "GROUND_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_144_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1982,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.266,
+   "state": "GROUND_MOUNTCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_147_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1983,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.219,
+   "state": "GROUND_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_147_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1984,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.248,
+   "state": "GROUND_MOUNTCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_148_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1985,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_WRISTLOCK_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.219,
+   "state": "GROUND_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_148_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1986,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_WRISTLOCK_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.251,
+   "state": "GROUND_MOUNTCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_157_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1987,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.394,
+   "state": "GROUND_BACKMOUNTFACEUP",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_157_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1988,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.412,
+   "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_158_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1989,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.398,
+   "state": "GROUND_BACKMOUNTFACEUP",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_158_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1990,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.401,
+   "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_160_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1991,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_TRIANGLE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.399,
+   "state": "GROUND_BACKMOUNTFACEUP",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_160_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1992,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_TRIANGLE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.406,
+   "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_68_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 1993,
+   "end_error_m": 0.22,
+   "kind": "R",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_GUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_68_BREAK",
+   "clip_side": 1,
+   "cmd": 1994,
+   "end_error_m": 0.22,
+   "kind": "D",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_GUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_72_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 1995,
+   "end_error_m": 0.285,
+   "kind": "R",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_72_BREAK",
+   "clip_side": 1,
+   "cmd": 1996,
+   "end_error_m": 0.285,
+   "kind": "D",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_74_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 1997,
+   "end_error_m": 0.286,
+   "kind": "R",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_WRISTLOCK_GUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_74_BREAK",
+   "clip_side": 1,
+   "cmd": 1998,
+   "end_error_m": 0.286,
+   "kind": "D",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_WRISTLOCK_GUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_75_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 1999,
+   "end_error_m": 0.287,
+   "kind": "R",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_GUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_75_BREAK",
+   "clip_side": 1,
+   "cmd": 2000,
+   "end_error_m": 0.287,
+   "kind": "D",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_GUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_99_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2001,
+   "end_error_m": 0.381,
+   "kind": "R",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_HALF",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_99_BREAK",
+   "clip_side": 1,
+   "cmd": 2002,
+   "end_error_m": 0.381,
+   "kind": "D",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_HALF",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_100_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2003,
+   "end_error_m": 0.373,
+   "kind": "R",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_HALF",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_100_BREAK",
+   "clip_side": 1,
+   "cmd": 2004,
+   "end_error_m": 0.373,
+   "kind": "D",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_HALF",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_101_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2005,
+   "end_error_m": 0.359,
+   "kind": "R",
+   "next": "GROUND_HALFGUARDCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_WRISTLOCK_HALF",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_101_BREAK",
+   "clip_side": 1,
+   "cmd": 2006,
+   "end_error_m": 0.359,
+   "kind": "D",
+   "next": "GROUND_HALFGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_WRISTLOCK_HALF",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_113_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2007,
+   "end_error_m": 0.23,
+   "kind": "R",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_SIDE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_113_BREAK",
+   "clip_side": 1,
+   "cmd": 2008,
+   "end_error_m": 0.23,
+   "kind": "D",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_SIDE",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_120_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2009,
+   "end_error_m": 0.228,
+   "kind": "R",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_SIDE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_120_BREAK",
+   "clip_side": 1,
+   "cmd": 2010,
+   "end_error_m": 0.228,
+   "kind": "D",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_SIDE",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_124_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2011,
+   "end_error_m": 0.377,
+   "kind": "R",
+   "next": "GROUND_HALFGUARDCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BASEBALLCHOKE_HALF",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_124_BREAK",
+   "clip_side": 1,
+   "cmd": 2012,
+   "end_error_m": 0.377,
+   "kind": "D",
+   "next": "GROUND_HALFGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BASEBALLCHOKE_HALF",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_129_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2013,
+   "end_error_m": 0.217,
+   "kind": "R",
+   "next": "GROUND_BACKSIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_CLOCKCHOKE_TURTLE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_129_BREAK",
+   "clip_side": 1,
+   "cmd": 2014,
+   "end_error_m": 0.217,
+   "kind": "D",
+   "next": "GROUND_BACKSIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_CLOCKCHOKE_TURTLE",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_144_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2015,
+   "end_error_m": 0.232,
+   "kind": "R",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_144_BREAK",
+   "clip_side": 1,
+   "cmd": 2016,
+   "end_error_m": 0.232,
+   "kind": "D",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_MOUNT",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_147_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2017,
+   "end_error_m": 0.219,
+   "kind": "R",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_147_BREAK",
+   "clip_side": 1,
+   "cmd": 2018,
+   "end_error_m": 0.219,
+   "kind": "D",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_148_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2019,
+   "end_error_m": 0.219,
+   "kind": "R",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_WRISTLOCK_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_148_BREAK",
+   "clip_side": 1,
+   "cmd": 2020,
+   "end_error_m": 0.219,
+   "kind": "D",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_WRISTLOCK_MOUNT",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_157_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2021,
+   "end_error_m": 0.394,
+   "kind": "R",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_BACK",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_157_BREAK",
+   "clip_side": 1,
+   "cmd": 2022,
+   "end_error_m": 0.394,
+   "kind": "D",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_COLLARCHOKE_BACK",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_158_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2023,
+   "end_error_m": 0.398,
+   "kind": "R",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_158_BREAK",
+   "clip_side": 1,
+   "cmd": 2024,
+   "end_error_m": 0.398,
+   "kind": "D",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_160_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2025,
+   "end_error_m": 0.399,
+   "kind": "R",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_TRIANGLE_BACK",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_160_BREAK",
+   "clip_side": 1,
+   "cmd": 2026,
+   "end_error_m": 0.399,
+   "kind": "D",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_TRIANGLE_BACK",
+   "then": "B"
+  }
+ ],
+ "states": {
+  "SUBMIT_GI_BASEBALLCHOKE_HALF": {
+   "finish": "GI_124_WIN_1",
+   "idle": "GI_124_STAGE_5"
+  },
+  "SUBMIT_GI_BOWANDARROWCHOKE_BACK": {
+   "finish": "GI_158_WIN_1",
+   "idle": "GI_158_STAGE_5"
+  },
+  "SUBMIT_GI_CLOCKCHOKE_TURTLE": {
+   "finish": "GI_129_WIN_1",
+   "idle": "GI_129_STAGE_5"
+  },
+  "SUBMIT_GI_COLLARCHOKE_BACK": {
+   "finish": "GI_157_WIN_1",
+   "idle": "GI_157_STAGE_5"
+  },
+  "SUBMIT_GI_COLLARCHOKE_GUARD": {
+   "finish": "GI_68_WIN_1",
+   "idle": "GI_68_STAGE_5"
+  },
+  "SUBMIT_GI_COLLARCHOKE_HALF": {
+   "finish": "GI_99_WIN_1",
+   "idle": "GI_99_STAGE_5"
+  },
+  "SUBMIT_GI_COLLARCHOKE_MOUNT": {
+   "finish": "GI_144_WIN_1",
+   "idle": "GI_144_STAGE_5"
+  },
+  "SUBMIT_GI_COLLARCHOKE_SIDE": {
+   "finish": "GI_113_WIN_1",
+   "idle": "GI_113_STAGE_5"
+  },
+  "SUBMIT_GI_EZEKIELCHOKE_GUARD": {
+   "finish": "GI_75_WIN_1",
+   "idle": "GI_75_STAGE_5"
+  },
+  "SUBMIT_GI_EZEKIELCHOKE_HALF": {
+   "finish": "GI_100_WIN_1",
+   "idle": "GI_100_STAGE_5"
+  },
+  "SUBMIT_GI_EZEKIELCHOKE_MOUNT": {
+   "finish": "GI_147_WIN_1",
+   "idle": "GI_147_STAGE_5"
+  },
+  "SUBMIT_GI_EZEKIELCHOKE_SIDE": {
+   "finish": "GI_120_WIN_1",
+   "idle": "GI_120_STAGE_5"
+  },
+  "SUBMIT_GI_INVERTED_ARMLOCK_GUARD": {
+   "finish": "GI_72_WIN_1",
+   "idle": "GI_72_STAGE_5"
+  },
+  "SUBMIT_GI_TRIANGLE_BACK": {
+   "finish": "GI_160_WIN_1",
+   "idle": "GI_160_STAGE_5"
+  },
+  "SUBMIT_GI_WRISTLOCK_GUARD": {
+   "finish": "GI_74_WIN_1",
+   "idle": "GI_74_STAGE_5"
+  },
+  "SUBMIT_GI_WRISTLOCK_HALF": {
+   "finish": "GI_101_WIN_1",
+   "idle": "GI_101_STAGE_5"
+  },
+  "SUBMIT_GI_WRISTLOCK_MOUNT": {
+   "finish": "GI_148_WIN_1",
+   "idle": "GI_148_STAGE_5"
+  }
+ },
+ "takes": {
+  "CLINCH_D_UNDER|A|11603_00": [
+   {
+    "blue": "A",
+    "clip": "GI_3",
+    "clip_side": 1,
+    "end_error_m": 0.284,
+    "start_error_m": 0.473
+   }
+  ],
+  "CLINCH_L_SCT|A|10600_00": [
+   {
+    "blue": "A",
+    "clip": "GI_16",
+    "clip_side": 1,
+    "end_error_m": 0.326,
+    "start_error_m": 0.468
+   },
+   {
+    "blue": "A",
+    "clip": "GI_17",
+    "clip_side": 1,
+    "end_error_m": 0.32,
+    "start_error_m": 0.469
+   }
+  ],
+  "CLINCH_L_SCT|A|10601_00": [
+   {
+    "blue": "A",
+    "clip": "GI_3",
+    "clip_side": 1,
+    "end_error_m": 0.284,
+    "start_error_m": 0.415
+   }
+  ],
+  "CLINCH_L_SCT|A|CB800_00": [
+   {
+    "blue": "A",
+    "clip": "GI_21_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.253,
+    "hold": "GI_21",
+    "start_error_m": 0.468
+   }
+  ],
+  "CLINCH_L_SCT|A|GI_20_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_20_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.279,
+    "hold": "GI_20",
+    "start_error_m": 0.468
+   }
+  ],
+  "CLINCH_L_SCT|A|GI_9": [
+   {
+    "blue": "A",
+    "clip": "GI_9",
+    "clip_side": 1,
+    "end_error_m": 0.209,
+    "start_error_m": 0.468
+   },
+   {
+    "blue": "A",
+    "clip": "GI_10",
+    "clip_side": 1,
+    "end_error_m": 0.212,
+    "start_error_m": 0.466
+   }
+  ],
+  "CLINCH_MUE|A|10302_00": [
+   {
+    "blue": "A",
+    "clip": "GI_16",
+    "clip_side": 1,
+    "end_error_m": 0.326,
+    "start_error_m": 0.463
+   },
+   {
+    "blue": "A",
+    "clip": "GI_17",
+    "clip_side": 1,
+    "end_error_m": 0.32,
+    "start_error_m": 0.463
+   }
+  ],
+  "CLINCH_OVERUNDER|A|12105_00": [
+   {
+    "blue": "A",
+    "clip": "GI_16",
+    "clip_side": -1,
+    "end_error_m": 0.336,
+    "start_error_m": 0.492
+   },
+   {
+    "blue": "A",
+    "clip": "GI_17",
+    "clip_side": -1,
+    "end_error_m": 0.33,
+    "start_error_m": 0.493
+   }
+  ],
+  "CLINCH_OVERUNDER|A|12112_00": [
+   {
+    "blue": "A",
+    "clip": "GI_3",
+    "clip_side": 1,
+    "end_error_m": 0.284,
+    "start_error_m": 0.493
+   },
+   {
+    "blue": "A",
+    "clip": "GI_8",
+    "clip_side": -1,
+    "end_error_m": 0.346,
+    "start_error_m": 0.488
+   },
+   {
+    "blue": "A",
+    "clip": "GI_11",
+    "clip_side": -1,
+    "end_error_m": 0.351,
+    "start_error_m": 0.489
+   },
+   {
+    "blue": "A",
+    "clip": "GI_13",
+    "clip_side": -1,
+    "end_error_m": 0.338,
+    "start_error_m": 0.48
+   }
+  ],
+  "CLINCH_OVERUNDER|A|12113_00": [
+   {
+    "blue": "A",
+    "clip": "GI_3",
+    "clip_side": 1,
+    "end_error_m": 0.284,
+    "start_error_m": 0.493
+   },
+   {
+    "blue": "A",
+    "clip": "GI_8",
+    "clip_side": -1,
+    "end_error_m": 0.346,
+    "start_error_m": 0.488
+   },
+   {
+    "blue": "A",
+    "clip": "GI_11",
+    "clip_side": -1,
+    "end_error_m": 0.351,
+    "start_error_m": 0.489
+   },
+   {
+    "blue": "A",
+    "clip": "GI_13",
+    "clip_side": -1,
+    "end_error_m": 0.338,
+    "start_error_m": 0.48
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|GI_157_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_157_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_157",
+    "start_error_m": 0.412
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|GI_158_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_158_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_158",
+    "start_error_m": 0.401
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|GI_160_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_160_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_160",
+    "start_error_m": 0.406
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|HZ250_00": [
+   {
+    "blue": "A",
+    "clip": "GI_156_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.305,
+    "hold": "GI_156",
+    "start_error_m": 0.409
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|HZ251_00": [
+   {
+    "blue": "A",
+    "clip": "GI_161_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.269,
+    "hold": "GI_161",
+    "start_error_m": 0.357
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|B|HZ223_00": [
+   {
+    "blue": "A",
+    "clip": "GI_165",
+    "clip_side": -1,
+    "end_error_m": 0.259,
+    "start_error_m": 0.405
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|A|GI_157_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_157_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_157",
+    "start_error_m": 0.394
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|A|GI_158_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_158_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_158",
+    "start_error_m": 0.398
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|A|GI_160_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_160_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_160",
+    "start_error_m": 0.399
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|A|GI_167": [
+   {
+    "blue": "A",
+    "clip": "GI_167",
+    "clip_side": -1,
+    "end_error_m": 0.259,
+    "start_error_m": 0.401
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|A|HP250_00": [
+   {
+    "blue": "A",
+    "clip": "GI_156_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.305,
+    "hold": "GI_156",
+    "start_error_m": 0.402
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|A|HP251_00": [
+   {
+    "blue": "A",
+    "clip": "GI_161_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.269,
+    "hold": "GI_161",
+    "start_error_m": 0.335
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|B|HP223_00": [
+   {
+    "blue": "A",
+    "clip": "GI_165",
+    "clip_side": 1,
+    "end_error_m": 0.256,
+    "start_error_m": 0.41
+   }
+  ],
+  "GROUND_BACKSIDECTRL|A|GI_129_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_129_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_129",
+    "start_error_m": 0.217
+   },
+   {
+    "blue": "A",
+    "clip": "GI_134_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_134",
+    "start_error_m": 0.204
+   },
+   {
+    "blue": "A",
+    "clip": "GI_135_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_135",
+    "start_error_m": 0.204
+   }
+  ],
+  "GROUND_BACKSIDECTRL|A|GI_137_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_137_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.223,
+    "hold": "GI_137",
+    "start_error_m": 0.194
+   },
+   {
+    "blue": "A",
+    "clip": "GI_138_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.242,
+    "hold": "GI_138",
+    "start_error_m": 0.199
+   }
+  ],
+  "GROUND_BACKSIDECTRL|A|GI_140": [
+   {
+    "blue": "A",
+    "clip": "GI_140",
+    "clip_side": 1,
+    "end_error_m": 0.291,
+    "start_error_m": 0.212
+   }
+  ],
+  "GROUND_BACKSIDECTRL|A|HT202_00": [
+   {
+    "blue": "A",
+    "clip": "GI_141",
+    "clip_side": 1,
+    "end_error_m": 0.224,
+    "start_error_m": 0.201
+   }
+  ],
+  "GROUND_BACKSIDECTRL|B|HT221_00": [
+   {
+    "blue": "A",
+    "clip": "GI_143",
+    "clip_side": 1,
+    "end_error_m": 0.309,
+    "start_error_m": 0.206
+   }
+  ],
+  "GROUND_BUTTERFLYGUARDCLINCH|A|HV203_00": [
+   {
+    "blue": "A",
+    "clip": "GI_47",
+    "clip_side": 1,
+    "end_error_m": 0.285,
+    "start_error_m": 0.387
+   },
+   {
+    "blue": "A",
+    "clip": "GI_51",
+    "clip_side": 1,
+    "end_error_m": 0.211,
+    "start_error_m": 0.343
+   }
+  ],
+  "GROUND_BUTTERFLYGUARDCLINCH|A|HV204_00": [
+   {
+    "blue": "A",
+    "clip": "GI_47",
+    "clip_side": -1,
+    "end_error_m": 0.285,
+    "start_error_m": 0.388
+   },
+   {
+    "blue": "A",
+    "clip": "GI_51",
+    "clip_side": -1,
+    "end_error_m": 0.211,
+    "start_error_m": 0.34
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|GI_100_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_100_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_100",
+    "start_error_m": 0.366
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|GI_101_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_101_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_101",
+    "start_error_m": 0.359
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|GI_102_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_102_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.219,
+    "hold": "GI_102",
+    "start_error_m": 0.38
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|GI_124_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_124_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_124",
+    "start_error_m": 0.377
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|GI_99_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_99_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_99",
+    "start_error_m": 0.384
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|HE201_00": [
+   {
+    "blue": "A",
+    "clip": "GI_87",
+    "clip_side": 1,
+    "end_error_m": 0.288,
+    "start_error_m": 0.428
+   },
+   {
+    "blue": "A",
+    "clip": "GI_106",
+    "clip_side": -1,
+    "end_error_m": 0.246,
+    "start_error_m": 0.376
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|HE202_00": [
+   {
+    "blue": "A",
+    "clip": "GI_89",
+    "clip_side": 1,
+    "end_error_m": 0.267,
+    "start_error_m": 0.443
+   }
+  ],
+  "GROUND_HALFGUARD|A|GI_100_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_100_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_100",
+    "start_error_m": 0.373
+   }
+  ],
+  "GROUND_HALFGUARD|A|GI_99_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_99_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_99",
+    "start_error_m": 0.381
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD201_00": [
+   {
+    "blue": "A",
+    "clip": "GI_87",
+    "clip_side": 1,
+    "end_error_m": 0.288,
+    "start_error_m": 0.39
+   },
+   {
+    "blue": "A",
+    "clip": "GI_106",
+    "clip_side": -1,
+    "end_error_m": 0.246,
+    "start_error_m": 0.373
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD202_00": [
+   {
+    "blue": "A",
+    "clip": "GI_89",
+    "clip_side": 1,
+    "end_error_m": 0.267,
+    "start_error_m": 0.412
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD203_00": [
+   {
+    "blue": "A",
+    "clip": "GI_89",
+    "clip_side": 1,
+    "end_error_m": 0.255,
+    "start_error_m": 0.412
+   }
+  ],
+  "GROUND_HALFGUARD|B|GI_111": [
+   {
+    "blue": "A",
+    "clip": "GI_111",
+    "clip_side": -1,
+    "end_error_m": 0.18,
+    "start_error_m": 0.372
+   }
+  ],
+  "GROUND_HALFGUARD|B|GI_84": [
+   {
+    "blue": "A",
+    "clip": "GI_84",
+    "clip_side": 1,
+    "end_error_m": 0.293,
+    "start_error_m": 0.409
+   },
+   {
+    "blue": "A",
+    "clip": "GI_97",
+    "clip_side": -1,
+    "end_error_m": 0.289,
+    "start_error_m": 0.372
+   }
+  ],
+  "GROUND_HALFGUARD|B|GI_95": [
+   {
+    "blue": "A",
+    "clip": "GI_95",
+    "clip_side": -1,
+    "end_error_m": 0.203,
+    "start_error_m": 0.377
+   }
+  ],
+  "GROUND_MOUNTCLINCH|A|GI_144_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_144_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_144",
+    "start_error_m": 0.266
+   }
+  ],
+  "GROUND_MOUNTCLINCH|A|GI_147_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_147_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_147",
+    "start_error_m": 0.248
+   }
+  ],
+  "GROUND_MOUNTCLINCH|A|GI_148_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_148_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_148",
+    "start_error_m": 0.251
+   }
+  ],
+  "GROUND_MOUNTCLINCH|A|HK250_00": [
+   {
+    "blue": "A",
+    "clip": "GI_145_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.334,
+    "hold": "GI_145",
+    "start_error_m": 0.233
+   },
+   {
+    "blue": "A",
+    "clip": "GI_150_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.273,
+    "hold": "GI_150",
+    "start_error_m": 0.254
+   }
+  ],
+  "GROUND_MOUNTCLINCH|A|HK251_00": [
+   {
+    "blue": "A",
+    "clip": "GI_149_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.207,
+    "hold": "GI_149",
+    "start_error_m": 0.239
+   }
+  ],
+  "GROUND_MOUNTCLINCH|B|HK224_00": [
+   {
+    "blue": "A",
+    "clip": "GI_153",
+    "clip_side": 1,
+    "end_error_m": 0.274,
+    "start_error_m": 0.262
+   }
+  ],
+  "GROUND_MOUNTCLINCH|B|HK225_00": [
+   {
+    "blue": "A",
+    "clip": "GI_153",
+    "clip_side": 1,
+    "end_error_m": 0.274,
+    "start_error_m": 0.262
+   }
+  ],
+  "GROUND_MOUNTCLINCH|B|HK226_00": [
+   {
+    "blue": "A",
+    "clip": "GI_153",
+    "clip_side": 1,
+    "end_error_m": 0.274,
+    "start_error_m": 0.262
+   }
+  ],
+  "GROUND_MOUNTCLINCH|B|HK227_00": [
+   {
+    "blue": "A",
+    "clip": "GI_153",
+    "clip_side": 1,
+    "end_error_m": 0.274,
+    "start_error_m": 0.262
+   }
+  ],
+  "GROUND_MOUNTCLINCH|B|HK228_00": [
+   {
+    "blue": "A",
+    "clip": "GI_153",
+    "clip_side": 1,
+    "end_error_m": 0.274,
+    "start_error_m": 0.262
+   }
+  ],
+  "GROUND_MOUNT|A|GI_144_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_144_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_144",
+    "start_error_m": 0.232
+   }
+  ],
+  "GROUND_MOUNT|A|GI_147_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_147_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_147",
+    "start_error_m": 0.219
+   }
+  ],
+  "GROUND_MOUNT|A|GI_148_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_148_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_148",
+    "start_error_m": 0.219
+   }
+  ],
+  "GROUND_MOUNT|A|HJ250_00": [
+   {
+    "blue": "A",
+    "clip": "GI_149_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.207,
+    "hold": "GI_149",
+    "start_error_m": 0.217
+   }
+  ],
+  "GROUND_MOUNT|A|HJ251_00": [
+   {
+    "blue": "A",
+    "clip": "GI_145_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.334,
+    "hold": "GI_145",
+    "start_error_m": 0.214
+   },
+   {
+    "blue": "A",
+    "clip": "GI_150_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.273,
+    "hold": "GI_150",
+    "start_error_m": 0.22
+   }
+  ],
+  "GROUND_MOUNT|B|HJ228_00": [
+   {
+    "blue": "A",
+    "clip": "GI_153",
+    "clip_side": 1,
+    "end_error_m": 0.199,
+    "start_error_m": 0.227
+   }
+  ],
+  "GROUND_MOUNT|B|HJ229_00": [
+   {
+    "blue": "A",
+    "clip": "GI_153",
+    "clip_side": 1,
+    "end_error_m": 0.274,
+    "start_error_m": 0.227
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|A|HB202_00": [
+   {
+    "blue": "A",
+    "clip": "GI_76",
+    "clip_side": 1,
+    "end_error_m": 0.264,
+    "start_error_m": 0.323
+   },
+   {
+    "blue": "A",
+    "clip": "GI_77",
+    "clip_side": 1,
+    "end_error_m": 0.306,
+    "start_error_m": 0.285
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|A|HB204_00": [
+   {
+    "blue": "A",
+    "clip": "GI_47",
+    "clip_side": 1,
+    "end_error_m": 0.285,
+    "start_error_m": 0.427
+   },
+   {
+    "blue": "A",
+    "clip": "GI_51",
+    "clip_side": 1,
+    "end_error_m": 0.211,
+    "start_error_m": 0.381
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|A|HB205_00": [
+   {
+    "blue": "A",
+    "clip": "GI_47",
+    "clip_side": -1,
+    "end_error_m": 0.285,
+    "start_error_m": 0.429
+   },
+   {
+    "blue": "A",
+    "clip": "GI_51",
+    "clip_side": -1,
+    "end_error_m": 0.211,
+    "start_error_m": 0.382
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|GI_68_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_68_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_68",
+    "start_error_m": 0.288
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|GI_72_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_72_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_72",
+    "start_error_m": 0.285
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|GI_74_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_74_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_74",
+    "start_error_m": 0.286
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|GI_75_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_75_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_75",
+    "start_error_m": 0.287
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|HB226_00": [
+   {
+    "blue": "A",
+    "clip": "GI_27",
+    "clip_side": -1,
+    "end_error_m": 0.268,
+    "start_error_m": 0.381
+   },
+   {
+    "blue": "A",
+    "clip": "GI_31",
+    "clip_side": -1,
+    "end_error_m": 0.305,
+    "start_error_m": 0.417
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|HB227_00": [
+   {
+    "blue": "A",
+    "clip": "GI_27",
+    "clip_side": 1,
+    "end_error_m": 0.268,
+    "start_error_m": 0.379
+   },
+   {
+    "blue": "A",
+    "clip": "GI_31",
+    "clip_side": 1,
+    "end_error_m": 0.305,
+    "start_error_m": 0.414
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|HB260_00": [
+   {
+    "blue": "A",
+    "clip": "GI_73_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.253,
+    "hold": "GI_73",
+    "start_error_m": 0.289
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|HB261_00": [
+   {
+    "blue": "A",
+    "clip": "GI_70_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.225,
+    "hold": "GI_70",
+    "start_error_m": 0.281
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|HB262_00": [
+   {
+    "blue": "A",
+    "clip": "GI_38_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.316,
+    "hold": "GI_38",
+    "start_error_m": 0.423
+   },
+   {
+    "blue": "A",
+    "clip": "GI_71_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.253,
+    "hold": "GI_71",
+    "start_error_m": 0.296
+   }
+  ],
+  "GROUND_OPENGUARD|A|GI_57_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_57_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.23,
+    "hold": "GI_57",
+    "start_error_m": 0.38
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA202_00": [
+   {
+    "blue": "A",
+    "clip": "GI_47",
+    "clip_side": 1,
+    "end_error_m": 0.285,
+    "start_error_m": 0.362
+   },
+   {
+    "blue": "A",
+    "clip": "GI_48",
+    "clip_side": 1,
+    "end_error_m": 0.31,
+    "start_error_m": 0.437
+   },
+   {
+    "blue": "A",
+    "clip": "GI_51",
+    "clip_side": 1,
+    "end_error_m": 0.211,
+    "start_error_m": 0.325
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA203_00": [
+   {
+    "blue": "A",
+    "clip": "GI_47",
+    "clip_side": -1,
+    "end_error_m": 0.285,
+    "start_error_m": 0.361
+   },
+   {
+    "blue": "A",
+    "clip": "GI_48",
+    "clip_side": -1,
+    "end_error_m": 0.31,
+    "start_error_m": 0.437
+   },
+   {
+    "blue": "A",
+    "clip": "GI_51",
+    "clip_side": -1,
+    "end_error_m": 0.211,
+    "start_error_m": 0.321
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA250_00": [
+   {
+    "blue": "A",
+    "clip": "GI_46_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.315,
+    "hold": "GI_46",
+    "start_error_m": 0.384
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_25": [
+   {
+    "blue": "A",
+    "clip": "GI_25",
+    "clip_side": 1,
+    "end_error_m": 0.249,
+    "start_error_m": 0.433
+   },
+   {
+    "blue": "A",
+    "clip": "GI_30",
+    "clip_side": 1,
+    "end_error_m": 0.256,
+    "start_error_m": 0.348
+   },
+   {
+    "blue": "A",
+    "clip": "GI_32",
+    "clip_side": 1,
+    "end_error_m": 0.294,
+    "start_error_m": 0.422
+   },
+   {
+    "blue": "A",
+    "clip": "GI_55",
+    "clip_side": 1,
+    "end_error_m": 0.307,
+    "start_error_m": 0.359
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_26": [
+   {
+    "blue": "A",
+    "clip": "GI_26",
+    "clip_side": -1,
+    "end_error_m": 0.191,
+    "start_error_m": 0.328
+   },
+   {
+    "blue": "A",
+    "clip": "GI_54",
+    "clip_side": -1,
+    "end_error_m": 0.33,
+    "start_error_m": 0.352
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_37_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_37_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.276,
+    "hold": "GI_37",
+    "start_error_m": 0.429
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_43_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_43_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.269,
+    "hold": "GI_43",
+    "start_error_m": 0.36
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_53": [
+   {
+    "blue": "A",
+    "clip": "GI_53",
+    "clip_side": -1,
+    "end_error_m": 0.297,
+    "start_error_m": 0.313
+   },
+   {
+    "blue": "A",
+    "clip": "GI_79",
+    "clip_side": 1,
+    "end_error_m": 0.232,
+    "start_error_m": 0.212
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_68_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_68_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_68",
+    "start_error_m": 0.22
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA260_00": [
+   {
+    "blue": "A",
+    "clip": "GI_73_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.253,
+    "hold": "GI_73",
+    "start_error_m": 0.22
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA261_00": [
+   {
+    "blue": "A",
+    "clip": "GI_38_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.316,
+    "hold": "GI_38",
+    "start_error_m": 0.358
+   },
+   {
+    "blue": "A",
+    "clip": "GI_71_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.253,
+    "hold": "GI_71",
+    "start_error_m": 0.226
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA262_00": [
+   {
+    "blue": "A",
+    "clip": "GI_69_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.385,
+    "hold": "GI_69",
+    "start_error_m": 0.214
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA263_00": [
+   {
+    "blue": "A",
+    "clip": "GI_36_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.242,
+    "hold": "GI_36",
+    "start_error_m": 0.432
+   },
+   {
+    "blue": "A",
+    "clip": "GI_70_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.225,
+    "hold": "GI_70",
+    "start_error_m": 0.216
+   }
+  ],
+  "GROUND_OPENGUARD|B|UG_TRANS_SUB_GUARD_MOUNT_LEFT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_29",
+    "clip_side": 1,
+    "end_error_m": 0.265,
+    "start_error_m": 0.354
+   },
+   {
+    "blue": "A",
+    "clip": "GI_33",
+    "clip_side": 1,
+    "end_error_m": 0.233,
+    "start_error_m": 0.349
+   },
+   {
+    "blue": "A",
+    "clip": "GI_52",
+    "clip_side": 1,
+    "end_error_m": 0.229,
+    "start_error_m": 0.438
+   },
+   {
+    "blue": "A",
+    "clip": "GI_60",
+    "clip_side": 1,
+    "end_error_m": 0.212,
+    "start_error_m": 0.217
+   },
+   {
+    "blue": "A",
+    "clip": "GI_61",
+    "clip_side": 1,
+    "end_error_m": 0.237,
+    "start_error_m": 0.212
+   },
+   {
+    "blue": "A",
+    "clip": "GI_62",
+    "clip_side": 1,
+    "end_error_m": 0.27,
+    "start_error_m": 0.214
+   },
+   {
+    "blue": "A",
+    "clip": "GI_63",
+    "clip_side": -1,
+    "end_error_m": 0.173,
+    "start_error_m": 0.208
+   },
+   {
+    "blue": "A",
+    "clip": "GI_64",
+    "clip_side": 1,
+    "end_error_m": 0.183,
+    "start_error_m": 0.215
+   }
+  ],
+  "GROUND_SALLAVERYCLINCH|A|HX201_00": [
+   {
+    "blue": "A",
+    "clip": "GI_121",
+    "clip_side": 1,
+    "end_error_m": 0.183,
+    "start_error_m": 0.206
+   }
+  ],
+  "GROUND_SIDECTRL|A|31201_00": [
+   {
+    "blue": "A",
+    "clip": "GI_118_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.272,
+    "hold": "GI_118",
+    "start_error_m": 0.246
+   },
+   {
+    "blue": "A",
+    "clip": "GI_125_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.267,
+    "hold": "GI_125",
+    "start_error_m": 0.245
+   }
+  ],
+  "GROUND_SIDECTRL|A|GI_113_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_113_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_113",
+    "start_error_m": 0.23
+   },
+   {
+    "blue": "A",
+    "clip": "GI_119_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_119",
+    "start_error_m": 0.231
+   },
+   {
+    "blue": "A",
+    "clip": "GI_123_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_123",
+    "start_error_m": 0.268
+   }
+  ],
+  "GROUND_SIDECTRL|A|GI_120_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_120_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_120",
+    "start_error_m": 0.228
+   }
+  ],
+  "GROUND_SIDECTRL|A|GI_122": [
+   {
+    "blue": "A",
+    "clip": "GI_122",
+    "clip_side": 1,
+    "end_error_m": 0.338,
+    "start_error_m": 0.233
+   }
+  ],
+  "GROUND_SIDECTRL|A|HG201_00": [
+   {
+    "blue": "A",
+    "clip": "GI_121",
+    "clip_side": 1,
+    "end_error_m": 0.202,
+    "start_error_m": 0.231
+   }
+  ],
+  "GROUND_SIDECTRL|A|HG203_00": [
+   {
+    "blue": "A",
+    "clip": "GI_121",
+    "clip_side": 1,
+    "end_error_m": 0.183,
+    "start_error_m": 0.231
+   }
+  ],
+  "GROUND_SIDECTRL|A|HG205_00": [
+   {
+    "blue": "A",
+    "clip": "GI_121",
+    "clip_side": 1,
+    "end_error_m": 0.202,
+    "start_error_m": 0.231
+   }
+  ],
+  "GROUND_SIDECTRL|A|HG250_00": [
+   {
+    "blue": "A",
+    "clip": "GI_116_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.355,
+    "hold": "GI_116",
+    "start_error_m": 0.232
+   }
+  ],
+  "GROUND_SIDECTRL|A|HG251_00": [
+   {
+    "blue": "A",
+    "clip": "GI_117_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.258,
+    "hold": "GI_117",
+    "start_error_m": 0.233
+   }
+  ],
+  "GROUND_SIDECTRL|A|HG252_00": [
+   {
+    "blue": "A",
+    "clip": "GI_115_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.175,
+    "hold": "GI_115",
+    "start_error_m": 0.26
+   }
+  ],
+  "GROUND_SIDECTRL|B|HG224_00": [
+   {
+    "blue": "A",
+    "clip": "GI_128",
+    "clip_side": 1,
+    "end_error_m": 0.336,
+    "start_error_m": 0.231
+   }
+  ]
+ }
+}

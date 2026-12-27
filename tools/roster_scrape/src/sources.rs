@@ -139,12 +139,20 @@ pub fn flag_of(nationality: &str) -> Option<&'static str> {
 }
 
 /// The slug of the athlete page of a name, among the ones of the site map: same first and
-/// last word. Example: nogipedia_slug(map, "Ana Maria Souza") -> Some("ana-souza")
+/// last word, and no middle names that say it is somebody else (João Pedro Nicolite Rocha
+/// was given the page of João Gabriel Rocha).
+/// Example: nogipedia_slug(map, "Ana Maria Souza") -> Some("ana-souza")
 pub fn nogipedia_slug(site_map: &str, full_name: &str) -> Option<String> {
     let folded = fold(full_name);
-    let (first, last) = (folded.split(' ').next()?, folded.split(' ').last()?);
+    let words: Vec<&str> = folded.split(' ').collect();
+    let (first, last) = (words.first()?, words.last()?);
+    let middle = |words: &[&str]| words.get(1..words.len().saturating_sub(1)).unwrap_or(&[]).iter().map(|word| word.to_string()).collect::<Vec<String>>();
+    let mine = middle(&words);
     site_map.split("/athletes/").skip(1).map(|rest| rest.split(|letter: char| !(letter.is_ascii_alphanumeric() || letter == '-')).next().unwrap_or("")).find(|slug| {
-        slug.contains('-') && slug.split('-').next() == Some(first) && slug.split('-').last() == Some(last)
+        let parts: Vec<&str> = slug.split('-').collect();
+        let theirs = middle(&parts);
+        let same = mine.is_empty() || theirs.is_empty() || theirs.iter().any(|word| mine.contains(word));
+        parts.len() > 1 && parts.first() == Some(first) && parts.last() == Some(last) && same
     }).map(str::to_string)
 }
 
@@ -202,6 +210,10 @@ mod tests {
         let map = "<loc>https://x/athletes/bia-lima</loc><loc>https://x/athletes/ana-souza</loc>";
         assert_eq!(nogipedia_slug(map, "Ana Maria Souza"), Some("ana-souza".to_string()));
         assert_eq!(nogipedia_slug(map, "Caio Reis"), None);
+        let two = "<loc>https://x/athletes/rui-carlos-reis</loc>";
+        assert_eq!(nogipedia_slug(two, "Rui Pedro Alves Reis"), None, "another middle name is another person");
+        assert_eq!(nogipedia_slug(two, "Rui Reis"), Some("rui-carlos-reis".to_string()));
+        assert_eq!(nogipedia_slug(two, "Rui Carlos Alves Reis"), Some("rui-carlos-reis".to_string()));
         let page = "\"description\": \"Ana competes. Record: 59-13-2.\" <div><strong>Birthday</strong></div><div>1998-01-24</div><div><strong>Weight</strong></div>";
         assert_eq!(nogipedia_profile(page), Profile { born: 1998, record: Some((59, 13)), country: None });
         assert_eq!(nogipedia_profile("\"nationality\": \"South Africa\",").country, Some("za"));

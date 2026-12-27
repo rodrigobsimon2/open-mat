@@ -1,0 +1,1342 @@
+{
+ "cameras": {
+  "HA000_00|UG_IDLE_GUARD_DOWN": [
+   -0.22,
+   1.02,
+   -177.3
+  ],
+  "HA000_00|UG_IDLE_HALFGUARD_DOWN": [
+   0.534,
+   0.913,
+   -160.4
+  ],
+  "HA000_00|UG_IDLE_MOUNT_DOWN": [
+   -0.389,
+   0.963,
+   -175.5
+  ],
+  "HA000_00|mirror/UG_IDLE_GUARD_DOWN": [
+   0.228,
+   1.02,
+   178.0
+  ],
+  "HA000_00|mirror/UG_IDLE_HALFGUARD_DOWN": [
+   -0.536,
+   0.913,
+   160.5
+  ],
+  "HA000_00|mirror/UG_IDLE_MOUNT_DOWN": [
+   0.382,
+   0.963,
+   175.3
+  ],
+  "HB000_02|UG_IDLE_GUARD_DOWN": [
+   -0.233,
+   1.062,
+   -177.1
+  ],
+  "HB000_02|UG_IDLE_HALFGUARD_DOWN": [
+   0.547,
+   0.953,
+   -159.5
+  ],
+  "HB000_02|UG_IDLE_MOUNT_DOWN": [
+   -0.402,
+   1.006,
+   -175.4
+  ],
+  "HB000_02|mirror/UG_IDLE_GUARD_DOWN": [
+   0.226,
+   1.062,
+   179.0
+  ],
+  "HB000_02|mirror/UG_IDLE_HALFGUARD_DOWN": [
+   -0.56,
+   0.949,
+   161.0
+  ],
+  "HB000_02|mirror/UG_IDLE_MOUNT_DOWN": [
+   0.377,
+   1.004,
+   176.3
+  ],
+  "HD000_00|UG_IDLE_MOUNT_DOWN": [
+   -0.178,
+   0.987,
+   -167.9
+  ],
+  "HD000_00|mirror/UG_IDLE_HALFGUARD_DOWN": [
+   -0.295,
+   1.027,
+   171.2
+  ],
+  "HD000_00|mirror/UG_IDLE_MOUNT_DOWN": [
+   0.618,
+   1.016,
+   -175.4
+  ],
+  "HE000_00|UG_IDLE_MOUNT_DOWN": [
+   -0.24,
+   0.905,
+   -170.6
+  ],
+  "HE000_00|mirror/UG_IDLE_HALFGUARD_DOWN": [
+   -0.316,
+   0.93,
+   169.0
+  ],
+  "HE000_00|mirror/UG_IDLE_MOUNT_DOWN": [
+   0.567,
+   0.927,
+   -178.1
+  ],
+  "HE000_00|mirror/UG_IDLE_SIDECONTROL_DOWN": [
+   -0.45,
+   1.02,
+   157.8
+  ],
+  "HG000_00|mirror/UG_IDLE_SIDECONTROL_DOWN": [
+   -0.1,
+   1.244,
+   174.5
+  ],
+  "HJ000_00|UG_IDLE_HALFGUARD_DOWN": [
+   0.442,
+   1.003,
+   -168.2
+  ],
+  "HJ000_00|UG_IDLE_MOUNT_DOWN": [
+   -0.415,
+   1.025,
+   -178.8
+  ],
+  "HJ000_00|mirror/UG_IDLE_HALFGUARD_DOWN": [
+   -0.486,
+   0.991,
+   162.7
+  ],
+  "HJ000_00|mirror/UG_IDLE_MOUNT_DOWN": [
+   0.367,
+   1.021,
+   173.1
+  ],
+  "HK000_00|UG_IDLE_HALFGUARD_DOWN": [
+   0.516,
+   0.94,
+   -161.8
+  ],
+  "HK000_00|UG_IDLE_MOUNT_DOWN": [
+   -0.326,
+   0.976,
+   -172.0
+  ],
+  "HK000_00|mirror/UG_IDLE_HALFGUARD_DOWN": [
+   -0.383,
+   0.974,
+   169.7
+  ],
+  "HK000_00|mirror/UG_IDLE_MOUNT_DOWN": [
+   0.469,
+   0.985,
+   -179.7
+  ],
+  "HV000_00|UG_IDLE_GUARD_DOWN": [
+   -0.188,
+   1.059,
+   -174.6
+  ],
+  "HV000_00|UG_IDLE_HALFGUARD_DOWN": [
+   0.643,
+   0.913,
+   -153.8
+  ],
+  "HV000_00|mirror/UG_IDLE_GUARD_DOWN": [
+   0.262,
+   1.062,
+   -179.0
+  ],
+  "HV000_00|mirror/UG_IDLE_HALFGUARD_DOWN": [
+   -0.569,
+   0.944,
+   160.5
+  ],
+  "HW000_00|UG_IDLE_GUARD_DOWN": [
+   -0.286,
+   1.081,
+   178.2
+  ],
+  "HW000_00|mirror/UG_IDLE_GUARD_DOWN": [
+   0.147,
+   1.075,
+   172.9
+  ],
+  "HX000_00|mirror/UG_IDLE_SIDECONTROL_DOWN": [
+   0.042,
+   1.367,
+   -176.0
+  ]
+ },
+ "denied": {
+  "SUBMIT_CHOKENORTHSOUTH": {
+   "GROUND_NORTHSOUTHNORMAL": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_CHOKE_NORTHSOUTH",
+     "clip_side": 1,
+     "end_error_m": 0.191,
+     "side": 1,
+     "start_error_m": 0.276
+    }
+   ]
+  },
+  "SUBMIT_GUILLOTINE_SPRAWL": {
+   "GROUND_SPRAWLNORMAL": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_ANACONDA",
+     "clip_side": -1,
+     "end_error_m": 0.241,
+     "side": 1,
+     "start_error_m": 0.36
+    }
+   ]
+  },
+  "SUBMIT_KIMURA_HALF": {
+   "GROUND_HALFGUARD": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_KIMURA_HALF",
+     "clip_side": -1,
+     "end_error_m": 0.235,
+     "idle": "UG_IDLE_HALFGUARD_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.253
+    }
+   ],
+   "GROUND_HALFGUARDCLINCH": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_KIMURA_HALF",
+     "clip_side": -1,
+     "end_error_m": 0.228,
+     "idle": "UG_IDLE_HALFGUARD_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.253
+    }
+   ]
+  },
+  "SUBMIT_LINEAR_AMERICANA_FROM_HALFGUARD_A": {
+   "GROUND_HALFGUARD": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_KIMURA_HALF",
+     "clip_side": -1,
+     "end_error_m": 0.235,
+     "idle": "UG_IDLE_HALFGUARD_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.352
+    },
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_TWISTER",
+     "clip_side": -1,
+     "end_error_m": 0.233,
+     "idle": "UG_IDLE_HALFGUARD_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.305
+    }
+   ],
+   "GROUND_HALFGUARDCLINCH": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_KIMURA_HALF",
+     "clip_side": -1,
+     "end_error_m": 0.228,
+     "idle": "UG_IDLE_HALFGUARD_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.352
+    },
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_TWISTER",
+     "clip_side": -1,
+     "end_error_m": 0.227,
+     "idle": "UG_IDLE_HALFGUARD_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.305
+    }
+   ]
+  },
+  "SUBMIT_LINEAR_AMERICANA_FROM_SIDECONTROL_A": {
+   "GROUND_SALLAVERYCLINCH": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_DARCE_SIDE",
+     "clip_side": -1,
+     "end_error_m": 0.221,
+     "idle": "UG_IDLE_SIDECONTROL_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.231
+    }
+   ],
+   "GROUND_SIDECTRL": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_DARCE_SIDE",
+     "clip_side": -1,
+     "end_error_m": 0.227,
+     "idle": "UG_IDLE_SIDECONTROL_DOWN",
+     "idle_side": 1,
+     "idle_swaps": false,
+     "side": 1,
+     "start_error_m": 0.231
+    }
+   ]
+  },
+  "SUBMIT_LINEAR_GOGOPLATA_FROM_B": {
+   "GROUND_BUTTERFLYGUARDCLINCH": [
+    {
+     "blue": "B",
+     "clip": "UG_DENIED_GOGOPLATA_RUBBER",
+     "clip_side": -1,
+     "end_error_m": 0.276,
+     "side": 1,
+     "start_error_m": 0.263
+    }
+   ],
+   "GROUND_RUBBERGUARDCLINCH": [
+    {
+     "blue": "B",
+     "clip": "UG_DENIED_GOGOPLATA_RUBBER",
+     "clip_side": -1,
+     "end_error_m": 0.287,
+     "side": -1,
+     "start_error_m": 0.263
+    }
+   ]
+  },
+  "SUBMIT_RNC": {
+   "GROUND_BACKMOUNTNORMAL": [
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_RNC",
+     "clip_side": 1,
+     "end_error_m": 0.244,
+     "side": 1,
+     "start_error_m": 0.141
+    },
+    {
+     "blue": "A",
+     "clip": "UG_DENIED_RNC_TO_ARMBAR",
+     "clip_side": 1,
+     "end_error_m": 0.242,
+     "side": 1,
+     "start_error_m": 0.143
+    }
+   ]
+  }
+ },
+ "holds": {
+  "UG_ARMBAR_GUARD": {
+   "denied": {
+    "end_error_m": 0.164,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "B",
+   "wins": 1
+  },
+  "UG_ARMBAR_MOUNT": {
+   "denied": {
+    "end_error_m": 0.166,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 1
+  },
+  "UG_GOGOPLATA_MOUNT": {
+   "denied": {
+    "end_error_m": 0.163,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 2
+  },
+  "UG_GUILLOTINE_GUARD": {
+   "denied": {
+    "end_error_m": 0.169,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "B",
+   "wins": 1
+  },
+  "UG_HEELHOOK_GUARD": {
+   "denied": {
+    "end_error_m": 0.155,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 2
+  },
+  "UG_INVERTED_TRIANGLE_SIDE": {
+   "denied": {
+    "end_error_m": 0.23,
+    "idle": "UG_IDLE_SIDECONTROL_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 2
+  },
+  "UG_KATAGATAME_HALF": {
+   "denied": {
+    "end_error_m": 0.228,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 2
+  },
+  "UG_KIMURA_SIDE": {
+   "denied": {
+    "end_error_m": 0.215,
+    "idle": "UG_IDLE_SIDECONTROL_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 1
+  },
+  "UG_KNEEBAR_HALF": {
+   "denied": {
+    "end_error_m": 0.224,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 1
+  },
+  "UG_OMOPLATA_GUARD": {
+   "denied": {
+    "end_error_m": 0.17,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "B",
+   "wins": 2
+  },
+  "UG_TRIANGLE_ARMBAR_MOUNT": {
+   "denied": {
+    "end_error_m": 0.165,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "A",
+   "wins": 2
+  },
+  "UG_TRIANGLE_GUARD": {
+   "denied": {
+    "end_error_m": 0.17,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false
+   },
+   "slam": false,
+   "track": "B",
+   "wins": 2
+  }
+ },
+ "routes": [
+  {
+   "action": "ufc1",
+   "blue": "A",
+   "clip": "UG_TRANS_DOM_GUARD_MOUNT_LEFT_00",
+   "clip_side": 1,
+   "cmd": 1901,
+   "end_error_m": 0.162,
+   "kind": "U",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.208,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "ufc1",
+   "blue": "B",
+   "clip": "UG_TRANS_SUB_GUARD_MOUNT_LEFT_00",
+   "clip_side": 1,
+   "cmd": 1902,
+   "end_error_m": 0.162,
+   "kind": "U",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.152,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "ufc1",
+   "blue": "B",
+   "clip": "UG_GETUP_SUB_HALFGUARD_00",
+   "clip_side": -1,
+   "cmd": 1903,
+   "end_error_m": 0.676,
+   "kind": "U",
+   "next": "NEUTRAL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.229,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "ufc1",
+   "blue": "B",
+   "clip": "UG_GUILLOTINE_GUARD_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1904,
+   "end_error_m": 0.206,
+   "kind": "S",
+   "next": "SUBMIT_LINEAR_GUILLOTINECHOKE",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.193,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "ufc1",
+   "blue": "A",
+   "clip": "UG_KATAGATAME_HALF_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1905,
+   "end_error_m": 0.419,
+   "kind": "S",
+   "next": "SUBMIT_KATAGATAME_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.23,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "ufc1",
+   "blue": "A",
+   "clip": "UG_INVERTED_TRIANGLE_SIDE_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 1906,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_INVERTED_TRIANGLE_SIDE",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.226,
+   "state": "GROUND_SIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "ufc1",
+   "blue": "A",
+   "clip": "UG_INVERTED_TRIANGLE_SIDE_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 1907,
+   "end_error_m": 0.0,
+   "kind": "R",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_INVERTED_TRIANGLE_SIDE",
+   "then": "A"
+  },
+  {
+   "action": "ufc1",
+   "blue": "B",
+   "clip": "UG_INVERTED_TRIANGLE_SIDE_BREAK",
+   "clip_side": 1,
+   "cmd": 1908,
+   "end_error_m": 0.0,
+   "kind": "D",
+   "next": "NEUTRAL",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_INVERTED_TRIANGLE_SIDE",
+   "then": "A"
+  }
+ ],
+ "states": {
+  "SUBMIT_INVERTED_TRIANGLE_SIDE": {
+   "finish": "UG_INVERTED_TRIANGLE_SIDE_WIN_1",
+   "idle": "UG_INVERTED_TRIANGLE_SIDE_STAGE_5"
+  }
+ },
+ "takes": {
+  "GROUND_HALFGUARDCLINCH|A|HE201_00": [
+   {
+    "block": "UG_TRANS_DOM_HALFGUARD_SIDECONTROL_RIGHT_01",
+    "block_idle": "UG_IDLE_HALFGUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_HALFGUARD_SIDECONTROL_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.201,
+    "start_error_m": 0.225
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|A|HE202_00": [
+   {
+    "block": "UG_TRANS_DOM_HALFGUARD_MOUNT_LEFT_01",
+    "block_idle": "UG_IDLE_HALFGUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_HALFGUARD_MOUNT_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.204,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.233
+   }
+  ],
+  "GROUND_HALFGUARDCLINCH|B|HE222_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_HALFGUARD_GUARD_00",
+    "clip_side": -1,
+    "end_error_m": 0.264,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.221
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_HALFGUARD_GUARD_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.236,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.231
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_HALFGUARD_GUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.234,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.234
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD201_00": [
+   {
+    "block": "UG_TRANS_DOM_HALFGUARD_SIDECONTROL_RIGHT_01",
+    "block_idle": "UG_IDLE_HALFGUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_HALFGUARD_SIDECONTROL_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.201,
+    "start_error_m": 0.239
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD202_00": [
+   {
+    "block": "UG_TRANS_DOM_HALFGUARD_MOUNT_LEFT_01",
+    "block_idle": "UG_IDLE_HALFGUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_HALFGUARD_MOUNT_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.204,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.25
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD203_00": [
+   {
+    "block": "UG_TRANS_DOM_HALFGUARD_MOUNT_LEFT_01",
+    "block_idle": "UG_IDLE_HALFGUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_HALFGUARD_MOUNT_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.16,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.25
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD251_00": [
+   {
+    "blue": "A",
+    "clip": "UG_KNEEBAR_HALF_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.226,
+    "hold": "UG_KNEEBAR_HALF",
+    "start_error_m": 0.225
+   }
+  ],
+  "GROUND_HALFGUARD|A|UG_KATAGATAME_HALF_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "UG_KATAGATAME_HALF_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.419,
+    "hold": "UG_KATAGATAME_HALF",
+    "start_error_m": 0.23
+   }
+  ],
+  "GROUND_HALFGUARD|B|HD222_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_HALFGUARD_GUARD_00",
+    "clip_side": -1,
+    "end_error_m": 0.19,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.234
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_HALFGUARD_GUARD_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.156,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.245
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_HALFGUARD_GUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.152,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.243
+   }
+  ],
+  "GROUND_HALFGUARD|B|UG_GETUP_SUB_HALFGUARD_00": [
+   {
+    "block": "UG_GETUP_SUB_HALFGUARD_01",
+    "block_idle": "",
+    "block_idle_side": 1,
+    "blue": "B",
+    "clip": "UG_GETUP_SUB_HALFGUARD_00",
+    "clip_side": -1,
+    "end_error_m": 0.676,
+    "start_error_m": 0.229
+   }
+  ],
+  "GROUND_MOUNTCLINCH|A|HK250_00": [
+   {
+    "blue": "A",
+    "clip": "UG_ARMBAR_MOUNT_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.229,
+    "hold": "UG_ARMBAR_MOUNT",
+    "start_error_m": 0.213
+   },
+   {
+    "blue": "A",
+    "clip": "UG_TRIANGLE_ARMBAR_MOUNT_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.344,
+    "hold": "UG_TRIANGLE_ARMBAR_MOUNT",
+    "start_error_m": 0.21
+   }
+  ],
+  "GROUND_MOUNTCLINCH|B|HK220_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.22,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.21
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.221,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.217
+   }
+  ],
+  "GROUND_MOUNTCLINCH|B|HK221_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_LEFT_00",
+    "clip_side": 1,
+    "end_error_m": 0.22,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.212
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.221,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.212
+   }
+  ],
+  "GROUND_MOUNT|A|HJ251_00": [
+   {
+    "blue": "A",
+    "clip": "UG_ARMBAR_MOUNT_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.229,
+    "hold": "UG_ARMBAR_MOUNT",
+    "start_error_m": 0.168
+   },
+   {
+    "blue": "A",
+    "clip": "UG_TRIANGLE_ARMBAR_MOUNT_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.344,
+    "hold": "UG_TRIANGLE_ARMBAR_MOUNT",
+    "start_error_m": 0.169
+   }
+  ],
+  "GROUND_MOUNT|A|HJ252_00": [
+   {
+    "blue": "A",
+    "clip": "UG_GOGOPLATA_MOUNT_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.273,
+    "hold": "UG_GOGOPLATA_MOUNT",
+    "start_error_m": 0.168
+   }
+  ],
+  "GROUND_MOUNT|B|HJ223_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.229,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.168
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.229,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.174
+   }
+  ],
+  "GROUND_MOUNT|B|HJ224_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_LEFT_00",
+    "clip_side": 1,
+    "end_error_m": 0.229,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.171
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_MOUNT_HALFGUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.229,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.168
+   }
+  ],
+  "GROUND_MOUNT|B|HJ226_00": [
+   {
+    "block": "UG_GETUP_SUB_MOUNT_01",
+    "block_idle": "UG_IDLE_MOUNT_DOWN",
+    "block_idle_side": 1,
+    "blue": "B",
+    "clip": "UG_GETUP_SUB_MOUNT_00",
+    "clip_side": 1,
+    "end_error_m": 0.527,
+    "start_error_m": 0.17
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|A|HB200_00": [
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_00",
+    "clip_side": 1,
+    "end_error_m": 0.232,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.268
+   },
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.23,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.266
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|A|HB201_00": [
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.232,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.266
+   },
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.23,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.268
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|A|HB204_00": [
+   {
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_SIDECONTROL_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.221,
+    "idle": "UG_IDLE_SIDECONTROL_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.244
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|A|HB205_00": [
+   {
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_SIDECONTROL_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.221,
+    "idle": "UG_IDLE_SIDECONTROL_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.248
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|HB261_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRIANGLE_GUARD_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.194,
+    "hold": "UG_TRIANGLE_GUARD",
+    "start_error_m": 0.276
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|HB262_00": [
+   {
+    "blue": "B",
+    "clip": "UG_OMOPLATA_GUARD_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.235,
+    "hold": "UG_OMOPLATA_GUARD",
+    "start_error_m": 0.276
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA200_00": [
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_00",
+    "clip_side": 1,
+    "end_error_m": 0.235,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.175
+   },
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.234,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.173
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA201_00": [
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.235,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.173
+   },
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.234,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.175
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA202_00": [
+   {
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_SIDECONTROL_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.221,
+    "idle": "UG_IDLE_SIDECONTROL_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.205
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA203_00": [
+   {
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_SIDECONTROL_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.221,
+    "idle": "UG_IDLE_SIDECONTROL_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.202
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA206_00": [
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_00",
+    "clip_side": 1,
+    "end_error_m": 0.232,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.175
+   },
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.23,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.173
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA207_00": [
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.232,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": -1,
+    "idle_swaps": false,
+    "start_error_m": 0.173
+   },
+   {
+    "block": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_HALFGUARD_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.23,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.175
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA224_00": [
+   {
+    "blue": "A",
+    "clip": "UG_GETUP_DOM_GUARD_00",
+    "clip_side": 1,
+    "end_error_m": 0.175,
+    "start_error_m": 0.2
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA253_00": [
+   {
+    "blue": "A",
+    "clip": "UG_HEELHOOK_GUARD_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.203,
+    "hold": "UG_HEELHOOK_GUARD",
+    "start_error_m": 0.198
+   }
+  ],
+  "GROUND_OPENGUARD|A|UG_TRANS_DOM_GUARD_MOUNT_LEFT_00": [
+   {
+    "blue": "A",
+    "clip": "UG_TRANS_DOM_GUARD_MOUNT_LEFT_00",
+    "clip_side": 1,
+    "end_error_m": 0.162,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.208
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA224_00": [
+   {
+    "block": "UG_TRANS_SUB_GUARD_GETUP_01",
+    "block_idle": "UG_IDLE_GUARD_DOWN",
+    "block_idle_side": 1,
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_GUARD_GETUP_00",
+    "clip_side": 1,
+    "end_error_m": 0.244,
+    "start_error_m": 0.16
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA261_00": [
+   {
+    "blue": "B",
+    "clip": "UG_OMOPLATA_GUARD_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.235,
+    "hold": "UG_OMOPLATA_GUARD",
+    "start_error_m": 0.192
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA262_00": [
+   {
+    "blue": "B",
+    "clip": "UG_ARMBAR_GUARD_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.657,
+    "hold": "UG_ARMBAR_GUARD",
+    "start_error_m": 0.192
+   }
+  ],
+  "GROUND_OPENGUARD|B|HA263_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRIANGLE_GUARD_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.194,
+    "hold": "UG_TRIANGLE_GUARD",
+    "start_error_m": 0.192
+   }
+  ],
+  "GROUND_OPENGUARD|B|UG_GUILLOTINE_GUARD_ATTEMPT_00": [
+   {
+    "blue": "B",
+    "clip": "UG_GUILLOTINE_GUARD_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.206,
+    "hold": "UG_GUILLOTINE_GUARD",
+    "start_error_m": 0.193
+   }
+  ],
+  "GROUND_OPENGUARD|B|UG_TRANS_SUB_GUARD_MOUNT_LEFT_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_GUARD_MOUNT_LEFT_00",
+    "clip_side": 1,
+    "end_error_m": 0.162,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": true,
+    "start_error_m": 0.152
+   },
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_GUARD_MOUNT_RIGHT_00",
+    "clip_side": 1,
+    "end_error_m": 0.164,
+    "idle": "UG_IDLE_MOUNT_DOWN",
+    "idle_side": 1,
+    "idle_swaps": true,
+    "start_error_m": 0.178
+   }
+  ],
+  "GROUND_SIDECTRL|A|HG250_00": [
+   {
+    "blue": "A",
+    "clip": "UG_KIMURA_SIDE_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.239,
+    "hold": "UG_KIMURA_SIDE",
+    "start_error_m": 0.224
+   }
+  ],
+  "GROUND_SIDECTRL|A|UG_INVERTED_TRIANGLE_SIDE_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "UG_INVERTED_TRIANGLE_SIDE_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "UG_INVERTED_TRIANGLE_SIDE",
+    "start_error_m": 0.226
+   }
+  ],
+  "GROUND_SIDECTRL|B|HG221_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_SIDECONTROL_HALFGUARD_RIGHT_00",
+    "clip_side": -1,
+    "end_error_m": 0.219,
+    "idle": "UG_IDLE_HALFGUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.23
+   }
+  ],
+  "GROUND_SIDECTRL|B|HG223_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SIDECONTROL_GUARD_00",
+    "clip_side": -1,
+    "end_error_m": 0.253,
+    "idle": "UG_IDLE_GUARD_DOWN",
+    "idle_side": 1,
+    "idle_swaps": false,
+    "start_error_m": 0.226
+   }
+  ],
+  "GROUND_SIDECTRL|B|HG225_00": [
+   {
+    "blue": "B",
+    "clip": "UG_TRANS_SUB_SIDECONTROL_SIDECONTROL_LEFT_00",
+    "clip_side": -1,
+    "end_error_m": 0.244,
+    "start_error_m": 0.193
+   }
+  ],
+  "GROUND_SIDECTRL|B|HG226_00": [
+   {
+    "block": "UG_GETUP_SUB_SIDECONTROL_01",
+    "block_idle": "",
+    "block_idle_side": 1,
+    "blue": "B",
+    "clip": "UG_GETUP_SUB_SIDECONTROL_00",
+    "clip_side": -1,
+    "end_error_m": 0.704,
+    "start_error_m": 0.227
+   }
+  ]
+ }
+}

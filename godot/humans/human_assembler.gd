@@ -11,6 +11,8 @@ const BODY_NODE: String = "HumanBody"
 const LYCRA_NODE: String = "HumanLycra"
 ## Skin a fighter always shows (slots of tools/blender/human_garments.py).
 const FIGHTER_SKIN: PackedStringArray = ["head", "hands", "legs", "feet"]
+## The skin seen out of a gi; the chest in the opening of the jacket is a piece of the gi's own part.
+const GI_SKIN: PackedStringArray = ["head", "collar", "wrists", "hands", "feet"]
 ## The skin a rash guard covers, drawn on a fighter without one.
 const BARE_CHEST: PackedStringArray = ["collar", "torso", "upper", "sleeves", "wrists"]
 ## Hair and beard, each on the head bone (HumanStrands).
@@ -38,8 +40,22 @@ static func dress(rig: FighterRig, look: HumanAppearance) -> int:
 	var weights: Dictionary = look.morph_weights()
 	var worn: Array[MeshInstance3D] = _wear_head(rig, look, weights)
 	worn.append_array(_grow_hair(rig, look, weights))
-	worn.append_array(_wear_outfit(rig, look, weights) if HumanOutfits.exists(look.outfit) else _wear_uniform(rig, look, weights))
+	worn.append_array(_wear_clothes(rig, look, weights))
 	return worn.filter(func(mesh: MeshInstance3D) -> bool: return mesh != null).size()
+
+
+static func _wear_clothes(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
+	if HumanOutfits.exists(look.outfit):
+		return _wear_outfit(rig, look, weights)
+	return _wear_uniform(rig, look, weights) if HumanClothes.gi_colour(look.clothes) == "" else _wear_gi(rig, look, weights)
+
+
+static func _wear_gi(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
+	return [
+		_wear(rig, BODY_NODE, "body", GI_SKIN, weights, HumanMaterials.skin(look), look.residual_file),
+		_wear(rig, "HumanGiChest", "gi", ["chest"], weights, HumanMaterials.skin(look)),
+		_wear(rig, "HumanGi", "gi", ["gi"], weights, HumanClothes.gi(look.clothes)),
+	]
 
 
 static func _wear_head(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:

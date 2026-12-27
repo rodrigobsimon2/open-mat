@@ -142,7 +142,8 @@ func _find(events: Array[CareerCalendar.CareerEvent], org: String) -> CareerCale
 
 func _test_calendar() -> void:
 	var march: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in(2026, 3)
-	var open: CareerCalendar.CareerEvent = _find(march, "IBJJF")
+	var open: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfopen_2026_4")
+	_test_gi_calendar(open)
 	_expect(open != null and open.stars == 1 and open.stream == "youtube" and open.ruleset == "ibjjf_open", "monthly IBJJF Open on YouTube")
 	# Operator 03/12/2026: the UFC BJJ Opens are in the career (odd months).
 	var opens: CareerCalendar.CareerEvent = _find(march, "UFC BJJ")
@@ -155,8 +156,8 @@ func _test_calendar() -> void:
 	_expect(CareerCalendarTab.hero_photo(opens, false)[0] == CareerCalendarTab.UFC_BJJ_PHOTO and CareerCentralTab.next_event_photo(opens)[0] == CareerCalendarTab.UFC_BJJ_PHOTO, "UFC BJJ keeps its photo")
 	for picture: Array in [CareerCalendarTab.hero_photo(open, false), CareerCalendarTab.hero_photo(null, true), CareerCalendarTab.hero_photo(null, false)]:
 		_expect(ResourceLoader.exists(CareerFifa.PHOTO_DIR + str(picture[0])), "%s is in the project" % picture[0])
-	var euros: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_2")
-	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 2 (4 stars, Flo)")
+	var euros: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_7")
+	_expect(euros.name == "IBJJF EUROPEAN NO-GI" and euros.stars == 4 and euros.stream == "flograppling", "Euros in month 7 (4 stars, Flo)")
 	var worlds: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_11")
 	_expect(worlds != null and worlds.stars == 7 and worlds.bracket_size == 16, "Worlds in month 11 (7 stars, 16-man)")
 	for month: int in range(1, 13):
@@ -175,7 +176,56 @@ func _test_calendar() -> void:
 	_expect(CareerCalendar.event_by_id(open.id).name == open.name, "events rebuild from their id")
 
 
+func _test_gi_calendar(open: CareerCalendar.CareerEvent) -> void:
+	## Operator 27/12/2026: "os opens tem com e sem kimono acontecendo em dias diferentes um
+	## seguido do outro, os slams são os mesmos terminando em junho".
+	var gi_open: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgiopen_2026_4")
+	_expect(gi_open.is_gi() and not open.is_gi() and gi_open.city == open.city and gi_open.week == open.week and CareerCalendar.same_weekend(gi_open, open), "an Open is a gi day and a no-gi day in the same city and week")
+	_expect(CareerCalendarTab.day_of(gi_open) + 1 == CareerCalendarTab.day_of(open), "one after the other: days %d and %d" % [CareerCalendarTab.day_of(gi_open), CareerCalendarTab.day_of(open)])
+	_expect(gi_open.name.ends_with("GI OPEN") and not "NO-GI" in gi_open.name and gi_open.ruleset == BoutRules.IBJJF_GI_OPEN, "named and ruled for the gi: " + gi_open.name)
+	var gi_months: Array[int] = []
+	var other_months: Array[int] = []
+	for month: int in CareerCalendar.GRAND_SLAMS:
+		var slam: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfslam_2026_%d" % month)
+		(gi_months if slam.is_gi() else other_months).append(month)
+	_expect(gi_months == [1, 3, 5, 6] and other_months == [7, 9, 10, 11], "the four gi Grand Slams end in June, the four no-gi ones follow")
+	_expect(CareerCalendar.event_by_id("ibjjfslam_2026_6").stars == 7, "the gi Worlds are in June")
+	for month: int in range(1, 13):
+		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month):
+			_expect(event.org == "IBJJF" or not event.is_gi(), "only the IBJJF wears the gi: " + event.name)
+	_expect(CareerCalendarTab.hero_photo(gi_open, false)[0] == CareerCalendarTab.GI_PHOTO and CareerCentralTab.next_event_photo(gi_open)[0] == CareerCalendarTab.GI_PHOTO, "no no-gi photo on a gi event")
+	_expect(ResourceLoader.exists(CareerCalendar.art_path(gi_open)) and CareerCalendar.art_path(gi_open) != CareerCalendar.art_path(open), "the gi Open has its own banner")
+
+
+## The no-gi Open of the first week of February: January has a Grand Slam.
+const OPEN_IN_WEEK_1: String = "ibjjfopen2_2026_2"
+
+
+func _february() -> CareerSession:
+	var session: CareerSession = _session()
+	session.state.month = 2
+	return session
+
+
+func _test_both_days() -> void:
+	## The athlete may enter the gi day and the no-gi day of one Open, and the week goes on
+	## after the second.
+	var session: CareerSession = _february()
+	var no_gi: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(OPEN_IN_WEEK_1)
+	var gi: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfgiopen2_2026_2")
+	_expect(session.register(no_gi) and session.register_block_reason(gi) == "" and session.register(gi), "both days of one Open can be entered")
+	_expect(session.fight_event().id == gi.id, "the gi is fought first")
+	_expect(session.next_registered().id == gi.id, "and it is the NEXT EVENT")
+	session.state.camp_stamp = session.state.stamp()
+	session.state.fought_events.append(gi.id)
+	_expect(session.finish_event_week() == null and session.state.week == 1 and session.fight_event().id == no_gi.id, "then the no-gi, in the same week")
+	session.state.fought_events.append(no_gi.id)
+	session.finish_event_week()
+	_expect(session.state.week == 2, "and the week ends after both")
+
+
 func _test_registration() -> void:
+	_test_both_days()
 	var session: CareerSession = _session()
 	var march: Array[CareerCalendar.CareerEvent] = CareerCalendar.events_in(2026, 3)
 	var away: CareerCalendar.CareerEvent = _find(march, "IBJJF")
@@ -197,7 +247,8 @@ func _test_registration() -> void:
 	session.state.active_contract = {}
 	session.state.cash = 0
 	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "", "an empty wallet allows entries")
-	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
+	var rio: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(OPEN_IN_WEEK_1)
+	session.state.month = 2
 	var rio_cost: int = session.entry_cost(rio)
 	_expect(rio_cost == 0, "fight week is also free")
 	session.state.cash = rio_cost
@@ -210,7 +261,7 @@ func _test_registration() -> void:
 	var ahead_cost: int = session.state.cash
 	_expect(session.register(ahead) and session.state.cash == 0 and session.unregister(ahead) and session.state.cash == ahead_cost, "and what was paid comes back while the event is ahead")
 	_test_old_travel(rio)
-	_expect(session.fight_event() != null and session.fight_event().id == rio.id, "week 1: fight day for the Rio Open")
+	_expect(session.fight_event() != null and session.fight_event().id == rio.id, "week 1: fight day for the Open")
 
 
 func _test_old_travel(rio: CareerCalendar.CareerEvent) -> void:
@@ -401,7 +452,7 @@ func _test_grand_prix() -> void:
 	var dates: Array = []
 	for month: int in range(1, 13):
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2027, month):
-			if event.org == "IBJJF" and not event.superfight:
+			if event.org == "IBJJF" and not event.superfight and not event.is_gi() or event.is_gi() and event.stars >= 4:
 				dates.append(month * 4 + event.week)
 	_expect(range(1, dates.size()).all(func(index: int) -> bool: return dates[index] - dates[index - 1] >= 2), "IBJJF dates never fall on the same week or on back-to-back weeks")
 	var state: CareerState = CareerState.new()
@@ -444,7 +495,7 @@ func _test_grappler_of_the_year() -> void:
 	state.bout_results.push_front({"season": state.year, "grade": "A+"})
 	state.bout_results.push_front({"season": state.year - 1, "grade": "D", "grade_score": 5.0})
 	_expect(is_equal_approx(FloRanking.season_grade(state), 86.0) and FloRanking.grade_points(state) == 72, "his season's grades average 86 (a letter alone has its score), 72 points")
-	_expect(FloRanking.player_points(state, 60) == 54 + 72 and FloRanking.player_season_score(state, 60) == 54 + 72, "a Grand Slam gold is 108 IBJJF points, half of them here, with the grades")
+	_expect(FloRanking.player_points(state, 60) == 27 + 72 and FloRanking.player_season_score(state, 60) == 27 + 72, "a Grand Slam gold is 108 points of one of the two IBJJF rankings: 54 of their mean, half of it here, with the grades")
 	var nobody: Array[Dictionary] = FloAward.ballot(state, "Me", 60)
 	var total: int = 0
 	for row: Dictionary in nobody:
@@ -618,7 +669,9 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 	ranking.step(0, 1)
 	_expect(ranking.shown_division() != own and IbjjfRanking.player_position(ranking.shown_rows()) == 0 and ranking.table_rows.size() == mini(CareerRankingTab.TABLE_ROWS, ranking.shown_rows().size()), "◀ ▶ shows another division, without the athlete")
 	ranking.step(1, 0)
-	_expect(ranking.board == 1 and ranking.shown_division() != own, "▲ ▼ changes to FloGrappling and keeps the division")
+	_expect(ranking.board == CareerRankingTab.GI_BOARD and ranking.shown_division() != own and not ranking.shown_rows().is_empty(), "▲ ▼ changes to the IBJJF's gi ranking and keeps the division")
+	ranking.step(1, 0)
+	_expect(ranking.board == CareerRankingTab.FLO_BOARD and ranking.shown_division() != own, "then to FloGrappling, one table for the gi and the no-gi")
 	ranking.division_index = ranking.division_names().size() - 1
 	ranking.refresh()
 	var everyone: Array[Dictionary] = ranking.shown_rows()
@@ -638,6 +691,8 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 	_test_grappler_of_the_year()
 	_test_grand_prix()
 	# Operator 25/12/2026: the nominees as a list, like the 2K's ladder and FloGrappling's.
+	var month: int = session.state.month
+	session.state.month = 5  # by January's first week nobody has submitted anyone yet
 	ranking.board = CareerRankingTab.AWARD_BOARD
 	ranking.refresh()
 	var nominees: Array[Dictionary] = ranking.shown_rows()
@@ -647,6 +702,7 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 		_expect(ranking.shown_division() == award and not ranking.shown_rows().is_empty() and ranking.table_rows.size() == ranking.shown_rows().size(), "then the nominees for " + award)
 	ranking.step(1, 0)
 	_expect(ranking.board == 0 and ranking.shown_division() == own, "▼ past them is back on the IBJJF table of his division")
+	session.state.month = month
 	ranking.board = 0
 	_check_absolute_ranking(session, ranking)
 	ranking.division_index = -1
@@ -1275,7 +1331,7 @@ func _test_hub_screens() -> void:
 	calendar.month_step(1)
 	var away: CareerCalendar.CareerEvent = null
 	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, 2):
-		if event.org == "IBJJF" and session.register_block_reason(event).is_empty():
+		if event.org == "IBJJF" and not event.is_gi() and session.register_block_reason(event).is_empty():
 			away = event
 	calendar.show_day(CareerCalendarTab.day_of(away))
 	_expect(calendar.focused_event != null and calendar.focused_event.id == away.id, "the cursor on an event fills the inspector")
@@ -1304,6 +1360,12 @@ func _test_hub_screens() -> void:
 	_expect(not session.state.adcc_shirtless, "and ✕ again puts it back on")
 	# Operator 20/12/2026: "nos eventos de nogi da ibjjf podem usar calça legging ou não sempre nas cores permitidas".
 	_expect(adcc.leggings_button != null and entry.leggings_button != null and "NO" in entry.leggings_button.text.to_upper(), "the IBJJF and the ADCC entries ask about leggings, and it starts without (%s)" % entry.leggings_button.text)
+	var in_gi: CareerEntryModal = hub.open_modal(CareerEntryModal.create(hub, CareerCalendar.event_by_id("ibjjfgiopen2_2026_2"))) as CareerEntryModal
+	await process_frame
+	_expect(in_gi.gi_button != null and in_gi.leggings_button == null and entry.gi_button == null and "WHITE" in in_gi.gi_button.text.to_upper(), "a gi entry asks for the colour of the gi in place of the leggings")
+	in_gi.gi_button.pressed.emit()
+	_expect(session.state.gi_colour == "black" and "BLACK" in in_gi.gi_button.text.to_upper() and CareerState.from_dict(session.state.to_dict()).gi_colour == "black", "✕ changes it and the save keeps it: " + in_gi.gi_button.text)
+	hub.close_modal(in_gi)
 	entry.leggings_button.pressed.emit()
 	_expect(session.state.ibjjf_leggings == "black" and "BLACK" in entry.leggings_button.text.to_upper(), "✕ puts black leggings on: " + entry.leggings_button.text)
 	var kept: CareerState = CareerState.from_dict(session.state.to_dict())
@@ -1541,8 +1603,8 @@ func _test_fight_day_flow() -> void:
 func _leave_fight_flow() -> void:
 	## Operator 18/12/2026: "remova o restart de todos os menu pause", "quit to main menu
 	## não deveria existir [...] leave fight (o que faz o cara perder por desistência)".
-	var session: CareerSession = _session()
-	session.register(_find(CareerCalendar.events_in(2026, 1), "IBJJF"))
+	var session: CareerSession = _february()
+	session.register(CareerCalendar.event_by_id(OPEN_IN_WEEK_1))
 	session.begin_fight_day()
 	var arena: GrapplingArena = (load("res://arena/grappling_arena.tscn") as PackedScene).instantiate()
 	session.setup_arena(arena)
@@ -1569,8 +1631,8 @@ func _leave_fight_flow() -> void:
 
 
 func _fight_day_flow() -> void:
-	var session: CareerSession = _session()
-	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
+	var session: CareerSession = _february()
+	var rio: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(OPEN_IN_WEEK_1)
 	session.register(rio)
 	session.state.invites.clear()
 	var hub: CareerHub = _hub(session)
@@ -1908,10 +1970,11 @@ func _fight_day_flow() -> void:
 	back = current_scene as CareerHub
 	_expect(back != null and not back.fight_day.visible and back.tabs[0].visible and session.cup == null, "event over: back to CENTRAL")
 	_expect(session.state.week == 2 and CareerWeek.assign(session.state, 2, "drill"), "final summary opens the following week with a usable camp")
+	session.state.month = 1  # the UFC BJJ Opens, in the last week, are in the odd months
 	session.state.week = 4
 	session.state.cash = 5000
-	var january_open: CareerCalendar.CareerEvent = CareerCalendar._ufc_open(session.state.year, 1)  # the month's last week
-	_expect(session.register(january_open), "register for the last weekend of the month")
+	var last_open: CareerCalendar.CareerEvent = CareerCalendar._ufc_open(session.state.year, 1)
+	_expect(session.register(last_open), "register for the last weekend of the month")
 	session.run_camp()
 	session.begin_fight_day()
 	session.record_bout(false, "points", 1)
@@ -2050,8 +2113,8 @@ func _test_capture_regressions() -> void:
 	jocko_mark.free()
 	var path: String = CareerCatalog.gym_logo("atos_hq")
 	_expect(CareerStyle.cached_texture(path) == CareerStyle.cached_texture(path), "logos are cached between screen rebuilds")
-	var session: CareerSession = _session()
-	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
+	var session: CareerSession = _february()
+	var rio: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(OPEN_IN_WEEK_1)
 	session.register(rio)
 	session.state.week = 2
 	_expect(session.next_registered() == null, "a past registration is not the NEXT EVENT")
@@ -2154,8 +2217,8 @@ func _test_screen_polish() -> void:
 	_expect(int(tallied.tally(0)[RouteTags.SWEEP]) == 2 and int(tallied.tally(1)[RouteTags.SWEEP]) == 0 and tallied.tally(0).has(BoutStats.SUBMISSIONS_TRIED), "a bout's tally names the actions of the record")
 	var central: CareerCentralTab = hub.tabs[0] as CareerCentralTab
 	_expect(central.shown_event() != null, "CENTRAL always shows a next event")
-	_expect(CareerCentralTab.event_tier(CareerCalendar.events_in(2026, 2)[0]) == "4★ GRAND SLAM", "Grand Slam tag")
-	var event: CareerCalendar.CareerEvent = CareerCalendar.events_in(2026, 3)[0]
+	_expect(CareerCentralTab.event_tier(CareerCalendar.event_by_id("ibjjfslam_2026_3")) == "4★ GRAND SLAM", "Grand Slam tag")
+	var event: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ibjjfopen_2026_4")
 	_expect(event.city.to_upper() in CareerCalendarTab.event_line(event), "calendar card names the city")
 	hub.queue_free()
 	await process_frame
@@ -2171,8 +2234,8 @@ func _test_screen_polish() -> void:
 func _test_competition_wear() -> void:
 	## Operator 30/11/2026: "lutar um campeonato gasta energia também ... o atleta
 	## tem que escolher qual vai lutar, seja por desgaste físico, falta de dinheiro".
-	var session: CareerSession = _session()
-	var rio: CareerCalendar.CareerEvent = _find(CareerCalendar.events_in(2026, 1), "IBJJF")
+	var session: CareerSession = _february()
+	var rio: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(OPEN_IN_WEEK_1)
 	session.state.slots = PackedStringArray(["drill", "", "", "", "sparring"])
 	_expect(session.register(rio) and session.state.cash == CareerState.START_CASH - CareerSession.paid_fee(session.state, rio), "Rio registration costs nothing")
 	_expect(session.state.slots[4] == "sparring", "registering keeps the fifth camp block")
@@ -2209,7 +2272,7 @@ func _test_competition_wear() -> void:
 		var by_week: Dictionary = {}
 		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in(2026, month):
 			if busy.register_block_reason(event).is_empty():
-				if by_week.has(event.week) and pair.is_empty():
+				if by_week.has(event.week) and pair.is_empty() and not CareerCalendar.same_weekend(by_week[event.week], event):
 					pair = [by_week[event.week], event]
 				by_week[event.week] = event
 	if not pair.is_empty():
@@ -2697,7 +2760,7 @@ func _test_entries_ahead_and_roster_life() -> void:
 	state.month = 2
 	state.week = 1
 	var card: CareerCalendar.CareerEvent = CareerUfcInvite.next_card(state)
-	var open_id: String = "ibjjfopen_%d_6" % state.year
+	var open_id: String = "ibjjfopen_%d_8" % state.year
 	state.active_contract = CareerMedia.FLO_OFFER.duplicate()
 	state.ufc_invites.append(card.id)
 	state.registrations = {open_id: 150, card.id: CareerSession.ENTERED}

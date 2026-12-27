@@ -269,6 +269,11 @@ static func sign_font() -> Font:
 	return _sign_font
 
 
+static func sport_of(event_title: String) -> String:
+	## Example: IbjjfHallSignage.sport_of("IBJJF PAN GI") -> "GI"
+	return "GI" if "GI" in event_title.split(" ") else "NO-GI"
+
+
 static func _build_led_wall(root: Node3D, event_title: String) -> void:
 	## Emissive screen: federation mark on the left, title and tagline beside it.
 	var holder: Node3D = _holder(root, "TelaLed", LED_CENTER, 0.0)
@@ -307,7 +312,7 @@ static func _build_led_wall(root: Node3D, event_title: String) -> void:
 	_text(
 		holder,
 		"Subtitulo",
-		"BLACK BELT ADULT  ·  NO-GI  ·  MAT 08 LIVE",
+		"BLACK BELT ADULT  ·  %s  ·  MAT 08 LIVE" % sport_of(event_title),
 		0.3,
 		Color(1.3, 1.1, 0.25),
 		Vector3(1.4, -1.05, 0.03),

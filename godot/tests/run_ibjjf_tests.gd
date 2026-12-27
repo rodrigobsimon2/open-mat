@@ -293,6 +293,9 @@ func _test_arena_bout() -> void:
 	dq_arena.opponent_ai = false
 	root.add_child(dq_arena)
 	await process_frame
+	for red: bool in [false, true]:
+		_check_standing_escape(dq_arena, red, "SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE", "KG040_00", "CLINCH_OVERUNDER")
+		_check_standing_escape(dq_arena, red, "SUBMIT_LINEAR_PIGGYBACKCHOKE", "KF030_00", "CLINCH_D_UNDER")
 	dq_arena.bout.points.disqualified = 1
 	dq_arena.bout.advance(DT)
 	_expect(dq_arena.bout.result.get("kind", "") == "dq" and int(dq_arena.bout.result["winner"]) == 0, "red DQ: blue wins by disqualification")
@@ -558,12 +561,41 @@ func _leads_to(routes: Dictionary, state: String) -> bool:
 	return false
 
 
+func _check_standing_escape(arena: GrapplingArena, red: bool, hold: String, clip: String, next: String) -> void:
+	## The defender wins the chase of a standing hold and nobody is slammed.
+	arena.blue_track = "B" if red else "A"
+	arena._enter_idle_state(hold)
+	arena.submission_by_red = red
+	ArenaActions.defender_escapes(arena)
+	_expect(arena.is_transitioning and arena.active_clip == clip, "%s ends without a slam (%s)" % [hold, arena.active_clip])
+	var duration := arena.fighter_a.anim_player.current_animation_length
+	arena.fighter_b.advance_pose(duration + 0.01)
+	arena.fighter_a.advance_pose(duration + 0.01)
+	_expect(not arena.is_transitioning and arena.state_machine.current_state == next and not arena.bout_finished, "both fighters stay standing after " + clip)
+
+
 func _test_prohibited_moves() -> void:
+	var choke := "SUBMIT_LINEAR_PIGGYBACKCHOKE"
+	var fall := OriginalRoutes.counter(choke, "B", BoutRules.ADCC_OPEN)
+	_expect(fall.get("clip") == "KF031_00", "ADCC keeps its standing choke counter")
+	var hold := "SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE"
+	var slam := OriginalRoutes.counter(hold, "B", BoutRules.ADCC_OPEN)
+	_expect(slam.get("clip") == "KG031_00", "ADCC keeps its standing guillotine counter")
 	for event: String in ["ibjjf_open", "ibjjf_grand_slam"]:
 		var standing := GrapplingArena._routes_for_track("NEUTRAL", "A", event)
 		var sim := BoutSim.new()
 		sim.setup(GrapplingAttributes.new(), "wrestler", GrapplingAttributes.new(), "guard_player", 42, event)
+		_expect(OriginalRoutes.counter(hold, "B", event).is_empty(), event + " removes the standing guillotine slam")
+		_expect(IbjjfScoring.prohibited(event, {"clip": "mirror/KG031_00"}), "no mirrored guillotine slam")
+		_expect(_leads_to(GrapplingArena._routes_for_track("CLINCH_MUE", "A", event), hold), "standing guillotine entry remains legal")
+		_expect(OriginalRoutes.counter(choke, "B", event).get("clip") == "KF030_00", event + " escapes the standing choke on the feet")
+		_expect(IbjjfScoring.prohibited(event, {"clip": "mirror/KF031_00"}), "no mirrored fall on the choke")
+		_expect(_leads_to(GrapplingArena._routes_for_track("CLINCH_BACK", "A", event), choke), "standing choke entry remains legal")
+		var release: Dictionary = GrapplingArena._routes_for_track(hold, "A", event).get("escape", {})
+		_expect(release.get("clip") == "KG040_00" and release.get("next") == "CLINCH_OVERUNDER", "standing release remains available")
 		for fighter: int in range(2):
+			_expect(not sim.trigger(fighter, OriginalRoutes.COUNTER_SLOT, slam), "simulation also rejects the guillotine slam")
+			_expect(not sim.trigger(fighter, OriginalRoutes.COUNTER_SLOT, fall), "simulation also rejects the choke slam")
 			_expect(not sim._routes(fighter).has("sub_alt") and not sim.trigger(fighter, "counter", {"clip": "LF032_00"}), "sim rejects scissors and counter slams")
 		_expect(not standing.has("sub_alt") and standing.has("takedown"), event + " removes scissors only")
 		for state: String in ["CLINCH_BACK", "CLINCH_OVERUNDER", "GROUND_SPRAWLNORMAL"]:

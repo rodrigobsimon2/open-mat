@@ -89,7 +89,7 @@ msgid "%s   ·   %s%s   ·   %d SP   ·   %s"
 msgstr "%s   ·   %s%s   ·   %d PH   ·   %s"
 
 msgid "%s  ·  %s  ·  NO-GI SUBMISSION GRAPPLING"
-msgstr "%s  ·  %s  ·  GRAPPLING SEM QUIMONO"
+msgstr "%s  ·  %s  ·  GRAPPLING SEM KIMONO"
 
 msgid "%s  ·  TALE OF THE TAPE  ·  %s"
 msgstr "%s  ·  COMPARATIVO DOS LUTADORES  ·  %s"
@@ -355,8 +355,8 @@ msgstr "DISPONÍVEL: %s"
 msgid "Advance from North-South -> Full Mount"
 msgstr "Avance do norte-sul → montada"
 
-msgid "All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) — are registered trademarks of their respective owners. Animations, sounds and data recovered from UFC Undisputed 3 belong to their rights holders.\nOpen Mat is a personal, non-commercial, non-profit project created strictly for educational and research purposes. It is not affiliated with, endorsed by, or sponsored by any featured organization."
-msgstr "Todos os nomes, marcas e logotipos de eventos exibidos, incluindo UFC BJJ, ADCC Submission Fighting World Federation e International Brazilian Jiu-Jitsu Federation (IBJJF), são marcas registradas de seus respectivos proprietários. As animações, os sons e os dados recuperados do UFC Undisputed 3 pertencem aos seus titulares.\nOpen Mat é um projeto pessoal, educacional e de pesquisa, sem fins comerciais ou lucrativos. O projeto não tem vínculo, apoio ou patrocínio das organizações apresentadas."
+msgid "All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) — are registered trademarks of their respective owners. Animations, sounds and data recovered from UFC Undisputed 3 and EA Sports UFC (mobile) belong to their rights holders.\nOpen Mat is a personal, non-commercial, non-profit project created strictly for educational and research purposes. It is not affiliated with, endorsed by, or sponsored by any featured organization."
+msgstr "Todos os nomes, marcas e logotipos de eventos exibidos, incluindo UFC BJJ, ADCC Submission Fighting World Federation e International Brazilian Jiu-Jitsu Federation (IBJJF), são marcas registradas de seus respectivos proprietários. As animações, os sons e os dados recuperados do UFC Undisputed 3 e do EA Sports UFC (celular) pertencem aos seus titulares.\nOpen Mat é um projeto pessoal, educacional e de pesquisa, sem fins comerciais ou lucrativos. O projeto não tem vínculo, apoio ou patrocínio das organizações apresentadas."
 
 msgid "Arm triangle"
 msgstr "Triângulo de braço"
@@ -1097,22 +1097,22 @@ msgid "Hip throw: turn in and load Red over your hip."
 msgstr "Projeção de quadril: gire e carregue o adversário sobre o quadril."
 
 msgid "IBJJF ADULT BLACK BELT NO-GI · %s"
-msgstr "IBJJF ADULTO FAIXA-PRETA SEM QUIMONO · %s"
+msgstr "IBJJF ADULTO FAIXA-PRETA SEM KIMONO · %s"
 
 msgid "IBJJF CONVENTION HALL"
 msgstr "CENTRO DE CONVENÇÕES DA IBJJF"
 
 msgid "IBJJF NO-GI"
-msgstr "IBJJF SEM QUIMONO"
+msgstr "IBJJF SEM KIMONO"
 
 msgid "IBJJF NO-GI OPEN"
-msgstr "OPEN IBJJF SEM QUIMONO"
+msgstr "OPEN IBJJF SEM KIMONO"
 
 msgid "IBJJF NO-GI — %s"
-msgstr "IBJJF SEM QUIMONO — %s"
+msgstr "IBJJF SEM KIMONO — %s"
 
 msgid "IBJJF RIO NO-GI OPEN"
-msgstr "RIO OPEN IBJJF SEM QUIMONO"
+msgstr "RIO OPEN IBJJF SEM KIMONO"
 
 msgid "IBJJF Top 3: season prize %s"
 msgstr "Top 3 IBJJF: prêmio da temporada %s"
@@ -1415,7 +1415,7 @@ msgid "NO SPONSORS YET"
 msgstr "SEM PATROCINADORES"
 
 msgid "NO-GI SUBMISSION GRAPPLING  ·  EDUCATIONAL PROTOTYPE"
-msgstr "GRAPPLING SEM QUIMONO  ·  PROTÓTIPO EDUCACIONAL"
+msgstr "GRAPPLING SEM KIMONO  ·  PROTÓTIPO EDUCACIONAL"
 
 msgid "NOT ENOUGH MAT COINS (%s)"
 msgstr "SALDO INSUFICIENTE (%s)"
@@ -3247,13 +3247,13 @@ msgid "ADCC Submission Fighting"
 msgstr "ADCC Submission Fighting"
 
 msgid "IBJJF No-Gi"
-msgstr "IBJJF Sem Quimono"
+msgstr "IBJJF Sem Kimono"
 
 msgid "Registered trademarks — non-profit educational project"
 msgstr "Marcas registradas — projeto educacional sem fins lucrativos"
 
 msgid "No-gi submission grappling, an educational prototype"
-msgstr "Grappling de finalização sem quimono, um protótipo educacional"
+msgstr "Grappling de finalização sem kimono, um protótipo educacional"
 
 msgid "IBJJF convention hall"
 msgstr "Pavilhão de convenções da IBJJF"
@@ -3295,7 +3295,7 @@ msgid "UFC BJJ Fight Night"
 msgstr "UFC BJJ Fight Night"
 
 msgid "IBJJF Rio No-Gi Open"
-msgstr "Rio Open IBJJF Sem Quimono"
+msgstr "Rio Open IBJJF Sem Kimono"
 
 msgid "ADCC Open"
 msgstr "ADCC Open"
@@ -3870,7 +3870,7 @@ msgid "EYEWEAR"
 msgstr "ÓCULOS"
 
 msgid "Season closes: IBJJF No-Gi ranking #%d for %s."
-msgstr "Fim de temporada: ranking IBJJF sem quimono #%d para %s."
+msgstr "Fim de temporada: ranking IBJJF sem kimono #%d para %s."
 
 msgid "IBJJF RANKING #%d PRIZE"
 msgstr "PRÊMIO DO RANKING IBJJF #%d"
@@ -6003,7 +6003,7 @@ msgid "PRESS AGAIN TO SIGN"
 msgstr "APERTE DE NOVO PARA ASSINAR"
 
 msgid "FLOGRAPPLING NO-GI · %s"
-msgstr "FLOGRAPPLING SEM QUIMONO · %s"
+msgstr "FLOGRAPPLING SEM KIMONO · %s"
 
 msgid "POUND FOR POUND"
 msgstr "PESO POR PESO"
@@ -6790,3 +6790,303 @@ msgstr "8 CONVIDADOS · ABSOLUTO · O CAMPEÃO LEVA TUDO"
 
 msgid "ONE BOUT · 10:00 · OPEN SCORING"
 msgstr "UMA LUTA · 10:00 · PONTUAÇÃO ABERTA"
+
+msgid "Inverted Triangle"
+msgstr "Triângulo invertido"
+
+msgid "#%d IBJJF GI · %d PTS"
+msgstr "#%d IBJJF KIMONO · %d PTS"
+
+msgid "#%d IBJJF NO-GI · %d PTS"
+msgstr "#%d IBJJF SEM KIMONO · %d PTS"
+
+msgid "%s  ·  %s  ·  GI JIU-JITSU"
+msgstr "%s  ·  %s  ·  JIU-JITSU DE KIMONO"
+
+msgid "Baseball Choke"
+msgstr "Estrangulamento baseball"
+
+msgid "Bow and Arrow Choke"
+msgstr "Arco e flecha"
+
+msgid "Collar Choke"
+msgstr "Estrangulamento de gola"
+
+msgid "Ezekiel Choke"
+msgstr "Ezequiel"
+
+msgid "Inverted Armlock"
+msgstr "Armlock invertido"
+
+msgid "Triangle from the Back"
+msgstr "Triângulo pelas costas"
+
+msgid "Wrist Lock"
+msgstr "Mão de vaca"
+
+msgid "GI · 10:00 · OPEN SCORING · NO HEEL HOOKS"
+msgstr "KIMONO · 10:00 · PONTUAÇÃO ABERTA · SEM CHAVE DE CALCANHAR"
+
+msgid "GI: %s"
+msgstr "KIMONO: %s"
+
+msgid "GI"
+msgstr "KIMONO"
+
+msgid "NO-GI"
+msgstr "SEM KIMONO"
+
+msgid "IBJJF ADULT BLACK BELT GI · %s"
+msgstr "IBJJF ADULTO FAIXA-PRETA KIMONO · %s"
+
+msgid "IBJJF GI RANKING #%d PRIZE"
+msgstr "PRÊMIO DO RANKING IBJJF KIMONO #%d"
+
+msgid "IBJJF NO-GI RANKING #%d PRIZE"
+msgstr "PRÊMIO DO RANKING IBJJF SEM KIMONO #%d"
+
+msgid "IBJJF GI"
+msgstr "IBJJF KIMONO"
+
+msgid "IBJJF Gi"
+msgstr "IBJJF Kimono"
+
+msgid "IBJJF Gi Open"
+msgstr "Open IBJJF de kimono"
+
+msgid "IBJJF Gi Grand Slam"
+msgstr "Grand Slam IBJJF de kimono"
+
+msgid "INVITE ONLY · NO-GI GRAND SLAM OR WORLDS GOLD THIS SEASON"
+msgstr "SÓ POR CONVITE · OURO EM GRAND SLAM OU MUNDIAL SEM KIMONO NESTA TEMPORADA"
+
+msgid "INVITE ONLY · NO-GI GRAND SLAM PODIUM THIS SEASON OR %d FOLLOWERS"
+msgstr "SÓ POR CONVITE · PÓDIO EM GRAND SLAM SEM KIMONO NESTA TEMPORADA OU %d SEGUIDORES"
+
+msgid "Season closes: IBJJF Gi ranking #%d for %s."
+msgstr "Fim de temporada: ranking IBJJF de kimono #%d para %s."
+
+msgid "No-gi"
+msgstr "Sem kimono"
+
+msgid "Gi"
+msgstr "Com kimono"
+
+msgid "What changes in the gi"
+msgstr "O que muda no kimono"
+
+msgid "Same commands, same points. The heel hook is out. Collar, sleeves and trousers are in."
+msgstr "Mesmos comandos, mesmos pontos. A chave de calcanhar sai. Entram a gola, a manga e a calça."
+
+msgid "Take the collar tie: throws and guard pulls start here."
+msgstr "Pegue o collar tie: as quedas e a puxada para a guarda saem daqui."
+
+msgid "Or the over-under, for the uchi mata."
+msgstr "Ou o over-under, para o uchi mata."
+
+msgid "In a bout, the same command may show another technique with the same result."
+msgstr "Na luta, o mesmo comando pode mostrar outra técnica com o mesmo resultado."
+
+msgid "Throws from the collar tie"
+msgstr "Quedas do collar tie"
+
+msgid "Tomoe nage: sit under Red, foot on the hip, and throw overhead. You land in side control."
+msgstr "Balão (tomoe nage): sente embaixo do Red, pé no quadril, e jogue por cima da cabeça. Você cai no controle lateral."
+
+msgid "Ouchi gari: hook the inside leg and drive. You land in the open guard."
+msgstr "Ouchi gari: enganche a perna por dentro e empurre. Você cai na guarda aberta."
+
+msgid "Uchi mata"
+msgstr "Uchi mata"
+
+msgid "Turn your back in and sweep the inside of the thigh."
+msgstr "Entre de costas e varra a parte de dentro da coxa."
+
+msgid "Pull guard by the collar"
+msgstr "Puxe para a guarda"
+
+msgid "Hold the grips, sit down and close your legs around Red."
+msgstr "Segure as pegadas, sente e feche as pernas em volta do Red."
+
+msgid "Stand up and toreando"
+msgstr "Abra em pé e toreando"
+
+msgid "Stand up inside the closed guard to open it."
+msgstr "Fique em pé dentro da guarda fechada para abrir as pernas."
+
+msgid "Toreando: hold the trousers, throw the legs aside and pass."
+msgstr "Toreando: segure a calça, jogue as pernas para o lado e passe."
+
+msgid "Knee cut and De La Riva pass"
+msgstr "Joelho cruzado e passagem da De La Riva"
+
+msgid "Knee cut: slide your knee across the thigh to side control."
+msgstr "Cruze o joelho sobre a coxa e chegue no controle lateral."
+
+msgid "Clear the De La Riva hook and pass."
+msgstr "Tire o gancho da De La Riva e passe."
+
+msgid "Pass the half guard by the collar"
+msgstr "Passe a meia com a mão na gola"
+
+msgid "Hand on the collar, hand on the knee: free your leg to side control."
+msgstr "Mão na gola e mão no joelho: tire a perna e chegue no controle lateral."
+
+msgid "Underhook and slide straight to the mount."
+msgstr "Esgrime e vá direto para a montada."
+
+msgid "Side control to the back"
+msgstr "Do controle lateral para as costas"
+
+msgid "Pull Red onto the side and slip your hooks in."
+msgstr "Puxe o Red de lado e coloque os ganchos."
+
+msgid "Attack the turtle"
+msgstr "Ataque a tartaruga"
+
+msgid "Roll Red over you and take the back."
+msgstr "Role com o Red e pegue as costas."
+
+msgid "Or break the base and settle in side control."
+msgstr "Ou quebre a base e estabilize no controle lateral."
+
+msgid "Sweep from the closed guard"
+msgstr "Raspe da guarda fechada"
+
+msgid "Lift Red with your feet and tip the weight to one side. You come up in side control."
+msgstr "Levante o Red com os pés e jogue o peso para o lado. Você sobe no controle lateral."
+
+msgid "Scissor sweep"
+msgstr "Tesourada"
+
+msgid "Collar and sleeve, shin across the belly, and scissor your legs. You finish mounted."
+msgstr "Gola e manga, canela na barriga, e feche a tesoura com as pernas. Você termina na montada."
+
+msgid "Tripod and X-guard"
+msgstr "Tripé e X-guard"
+
+msgid "Tripod: hold the ankle, push the hip and stand up on top."
+msgstr "Tripé: segure o tornozelo, empurre o quadril e levante por cima."
+
+msgid "X-guard: get under both legs and stretch Red forward."
+msgstr "X-guard: entre embaixo das duas pernas e estique o Red para a frente."
+
+msgid "Berimbolo"
+msgstr "Berimbolo"
+
+msgid "Spin under Red from the De La Riva and come out on the back."
+msgstr "Da De La Riva, gire por baixo do Red e saia nas costas."
+
+msgid "Sweeps from the half guard"
+msgstr "Raspagens da meia"
+
+msgid "Open the knee with your hands and come up on top."
+msgstr "Abra o joelho com as mãos e suba por cima."
+
+msgid "Underhook, get to your knees and go behind Red."
+msgstr "Esgrime, fique de joelhos e vá para trás do Red."
+
+msgid "Frame, shrimp and bring both hooks back inside."
+msgstr "Faça a moldura, fuja o quadril e reponha os dois ganchos."
+
+msgid "Trap an arm and a foot, bridge and roll. You come up inside the guard."
+msgstr "Prenda um braço e um pé, faça a ponte e role. Você sai por cima, dentro da guarda."
+
+msgid "Slide your back to the mat and turn in to face Red."
+msgstr "Leve as costas ao tatame e vire de frente para o Red."
+
+msgid "Block a sweep"
+msgstr "Defenda a raspagem"
+
+msgid "Red tries the scissor sweep every few seconds."
+msgstr "O Red tenta a tesourada a cada poucos segundos."
+
+msgid "Squeeze as the legs move: you keep your base on top."
+msgstr "Aperte quando as pernas se mexerem: você mantém a base por cima."
+
+msgid "Defend the collar choke"
+msgstr "Defenda o estrangulamento de gola"
+
+msgid "Red goes for your collar every few seconds."
+msgstr "O Red ataca a sua gola a cada poucos segundos."
+
+msgid "Squeeze as the hand goes in: the choke never starts."
+msgstr "Aperte quando a mão entrar: o estrangulamento nem começa."
+
+msgid "If it closes, steer your blue arc away from Red's arc."
+msgstr "Se fechar, afaste seu arco azul do arco do Red."
+
+msgid "The choke loosens stage by stage while you win the chase."
+msgstr "O estrangulamento afrouxa um estágio de cada vez enquanto você vence a disputa."
+
+msgid "Finish a collar choke"
+msgstr "Finalize pela gola"
+
+msgid "Both hands in the collar."
+msgstr "As duas mãos na gola."
+
+msgid "Chase Red's arc with yours. The choke tightens in five stages as the meter fills."
+msgstr "Persiga o arco do Red com o seu. O estrangulamento aperta em cinco estágios conforme o medidor enche."
+
+msgid "Ezekiel and wrist lock"
+msgstr "Ezequiel e mão de vaca"
+
+msgid "Hold RS to the side, then press the submission buttons."
+msgstr "Segure RS para o lado e aperte os botões da finalização."
+
+msgid "Ezekiel: grab your own sleeve and close the forearm on the neck."
+msgstr "Ezequiel: segure a própria manga e feche o antebraço no pescoço."
+
+msgid "Wrist lock: pin the elbow and fold the hand."
+msgstr "Mão de vaca: prenda o cotovelo e dobre a mão."
+
+msgid "Submissions from the closed guard"
+msgstr "Finalizações da guarda fechada"
+
+msgid "Collar choke"
+msgstr "Estrangulamento de gola"
+
+msgid "Inverted armlock"
+msgstr "Armlock invertido"
+
+msgid "Wrist lock"
+msgstr "Mão de vaca"
+
+msgid "Ezekiel choke"
+msgstr "Ezequiel"
+
+msgid "Chokes from side control"
+msgstr "Estrangulamentos do controle lateral"
+
+msgid "Submissions from the tight half guard"
+msgstr "Finalizações da meia colada"
+
+msgid "Chest to chest in the half guard:"
+msgstr "Peito com peito na meia-guarda:"
+
+msgid "Baseball choke"
+msgstr "Estrangulamento baseball"
+
+msgid "D'Arce choke"
+msgstr "Estrangulamento D'Arce"
+
+msgid "Clock choke"
+msgstr "Relógio"
+
+msgid "Hand deep in the collar, chest on the shoulder, and walk around the head."
+msgstr "Mão funda na gola, peito no ombro, e ande em volta da cabeça."
+
+msgid "Submissions from the back"
+msgstr "Finalizações das costas"
+
+msgid "Bow and arrow: one hand in the collar, the other on the trousers, and stretch."
+msgstr "Arco e flecha: uma mão na gola, a outra na calça, e estique."
+
+msgid "Triangle from the back"
+msgstr "Triângulo pelas costas"
+
+msgid "Flying submissions"
+msgstr "Finalizações voadoras"
+
+msgid "Flying triangle"
+msgstr "Triângulo voador"

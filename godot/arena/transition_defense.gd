@@ -87,7 +87,7 @@ static func defend(arena: GrapplingArena, reverse: bool = false) -> void:
 		_sprawl(arena, who)
 	elif reversing:
 		_reverse(arena, answer, who)
-	elif answer.has("block"):
+	elif answer.has("block") or arena.ground.block_clip() != "":
 		_block(arena, answer, who)
 	else:
 		_cut_back(arena, who)
@@ -118,6 +118,7 @@ static func _cut_back(arena: GrapplingArena, who: String) -> void:
 	arena.turtle_side.side = int(arena.pending_route.get("start_side", 1))
 	arena.pending_state = ""
 	arena.pending_slot = ""
+	arena.ground.cut_back()
 	arena._enter_idle_state(arena.state_machine.current_state)
 
 
@@ -126,11 +127,16 @@ static func _block(arena: GrapplingArena, answer: Dictionary, who: String) -> vo
 		"%s DEFENDED THE TRANSITION! (Stays in %s)"
 		% [who.to_upper(), arena.state_machine.current_state]
 	)
-	var clip: String = _from_start_side(arena, str(answer["block"]), int(answer["block_side"]))
 	arena.pending_state = arena.pending_from
 	arena.pending_slot = BLOCK_SLOT
 	arena._pending_track = arena.blue_track
-	_play_answer(arena, clip)
+	var own: String = arena.ground.block_clip()
+	arena.ground.blocked(own != "")
+	if own == "":
+		_play_answer(arena, _from_start_side(arena, str(answer["block"]), int(answer["block_side"])), _route_track(arena))
+		return
+	arena.turtle_side.side = int(arena.pending_route.get("start_side", 1))
+	_play_answer(arena, own, arena._clip_track)
 
 
 static func _reverse(arena: GrapplingArena, answer: Dictionary, who: String) -> void:
@@ -149,7 +155,8 @@ static func _reverse(arena: GrapplingArena, answer: Dictionary, who: String) -> 
 	arena.transition_serial += 1
 	arena.pending_tag = RouteTags.tag_of(arena.pending_from, {"next": next, "then": defender_then}, defender_track)
 	arena.bout_stats.attempted(1 if arena.transition_by_red else 0, arena.pending_tag)
-	_play_answer(arena, clip)
+	arena.ground.blocked(false)
+	_play_answer(arena, clip, _route_track(arena))
 
 
 static func _from_start_side(arena: GrapplingArena, canonical: String, end_side: int) -> String:
@@ -161,10 +168,15 @@ static func _from_start_side(arena: GrapplingArena, canonical: String, end_side:
 
 
 
-static func _play_answer(arena: GrapplingArena, clip: String) -> void:
+static func _route_track(arena: GrapplingArena) -> String:
+	## Blue's track in the route's own clips; a take of UfcGround may be playing the other.
+	return str(arena.pending_route.get("blue_plays", arena._clip_track))
+
+
+static func _play_answer(arena: GrapplingArena, clip: String, blue: String) -> void:
 	arena.transition_frames = window_frames(arena) + 1  # closes the window
 	arena._chain_clip = ""
-	arena._play_paired_aligned(clip, false, false, arena._clip_track)
+	arena._play_paired_aligned(clip, false, false, blue)
 
 
 static func _data() -> Dictionary:
@@ -183,6 +195,7 @@ static func _stuffs_takedown(arena: GrapplingArena) -> bool:
 
 static func _sprawl(arena: GrapplingArena, who: String) -> void:
 	arena.last_defense_msg = "SPRAWL! %s stuffed the takedown -> Front Headlock!" % who
+	arena.ground.blocked(false)
 	arena.pending_state = "GROUND_SPRAWLNORMAL"
 	arena.pending_slot = "sprawl"
 	arena.transition_frames = window_frames(arena) + 1

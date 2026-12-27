@@ -32,6 +32,8 @@ __pycache__/
 /tools/test_select/target/
 /tools/cover_art/target/
 /tools/roster_scrape/target/
+/tools/ant_bank/target/
+/tools/unity_clips/target/
 # The Face Scan services, each a clone of its own private repository (tools/services.sh).
 /web/
 /processor/

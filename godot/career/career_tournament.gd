@@ -188,7 +188,9 @@ static func attending(event: CareerCalendar.CareerEvent, player_kg: float, caree
 		var id: String = str(athlete["id"])
 		if event.absolute and not event.by_invitation and float(athlete["weight_kg"]) < ABSOLUTE_MIN_KG:
 			continue
-		if id == called or float(hash("%s/comes/%s" % [event.id, id]) % 1000) / 1000.0 < share:
+		# The athlete first: with the event first, neighbours in the ranking differ in the last
+		# letter alone, their hashes are neighbours too, and the whole top five stayed home together.
+		if id == called or float(hash("%s/comes/%s" % [id, event.id]) % 1000) / 1000.0 < share:
 			came.append(athlete)
 	came.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if (str(a["id"]) == called) != (str(b["id"]) == called):

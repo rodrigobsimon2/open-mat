@@ -289,19 +289,25 @@ static func expire_adcc_qualification(state: CareerState) -> void:
 static func _pay_season(state: CareerState, profile: CafProfile, report: MonthReport) -> void:
 	var athlete: String = profile.display_name() if profile != null else "YOU"
 	FloAward.close_season(state, athlete, profile.overall() if profile != null else FloRanking.OVERALL_FROM, report)
+	var division: String = profile.division_name() if profile != null else IbjjfRanking.DEFAULT_DIVISION
+	for gi: bool in [false, true]:
+		_pay_ranking(state, athlete, division, gi, report)
+
+
+static func _pay_ranking(state: CareerState, athlete: String, division: String, gi: bool, report: MonthReport) -> void:
+	## The season prize of one IBJJF ranking: the no-gi and the gi one pay each its own
+	## (operator 27/12/2026: "tem para gi e nogi").
 	var rows: Array[Dictionary] = IbjjfRanking.leaderboard(
-		athlete, str(state.gym()["name"]), state.ibjjf_results, state.year, 13, 1,
-		profile.division_name() if profile != null else IbjjfRanking.DEFAULT_DIVISION, state
-	)
-	report.ranking_position = IbjjfRanking.player_position(rows)
-	report.season_prize = IbjjfRanking.season_prize(report.ranking_position)
-	if report.season_prize > 0:
-		report.income["IBJJF RANKING #%d PRIZE" % report.ranking_position] = report.season_prize
-		state.post(
-			CareerCatalog.news_outlet("IBJJF"),
-			LocalText.message("Season closes: IBJJF No-Gi ranking #%d for %s.") % [report.ranking_position, state.athlete_label()],
-			300
-		)
+		athlete, str(state.gym()["name"]), state.ibjjf_results, state.year, 13, 1, division, state, true, gi)
+	var position: int = IbjjfRanking.player_position(rows)
+	var prize: int = IbjjfRanking.season_prize(position)
+	report.ranking_position = position if report.ranking_position == 0 else mini(report.ranking_position, position)
+	report.season_prize += prize
+	if prize == 0:
+		return
+	report.income[("IBJJF GI RANKING #%d PRIZE" if gi else "IBJJF NO-GI RANKING #%d PRIZE") % position] = prize
+	var news: String = "Season closes: IBJJF Gi ranking #%d for %s." if gi else "Season closes: IBJJF No-Gi ranking #%d for %s."
+	state.post(CareerCatalog.news_outlet("IBJJF"), LocalText.message(news) % [position, state.athlete_label()], 300)
 
 
 static func _settle(state: CareerState, report: MonthReport) -> void:

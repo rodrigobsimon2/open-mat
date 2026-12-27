@@ -70,8 +70,13 @@ static func finish_submission(arena: GrapplingArena) -> void:
 	var clip: String = arena.turtle_side.oriented_finish(
 		SubmissionFinish.clip_for_state(arena.state_machine.current_state)
 	)
+	var blend: float = GrapplingArena.TRANSITION_BLEND_SEC
+	var hold: StagedHold = arena.ground.hold
+	if hold != null:
+		clip = hold.win_clip(arena.ground.rng)
+		blend = hold.skipped_blend(StagedHold.STAGES)
 	if clip != "" and arena._has_paired_clip(clip):
-		arena._play_paired_aligned(clip, false, false, arena.blue_track)
+		arena._play_paired_aligned(clip, false, false, arena.ground.blue_plays(arena.blue_track), blend)
 	arena.last_defense_msg = (
 		"TAPOUT! %s won by submission." % ("Red" if arena.submission_by_red else "Blue")
 	)

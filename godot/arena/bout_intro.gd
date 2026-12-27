@@ -242,9 +242,8 @@ func _show_fighter_card(red_side: bool) -> void:
 	var corner_title: String = "RED CORNER" if red_side else "BLUE CORNER"
 	card_name.text = fighter_name.to_upper()
 	card_flag.texture = BroadcastStyle.flag(country)
-	card_subtitle.text = (
-		LocalText.message("%s  ·  %s  ·  NO-GI SUBMISSION GRAPPLING") % [corner_title, LocalText.division(arena.weight_class)]
-	)
+	var sport: String = "%s  ·  %s  ·  GI JIU-JITSU" if BoutRules.is_gi(arena.ruleset) else "%s  ·  %s  ·  NO-GI SUBMISSION GRAPPLING"
+	card_subtitle.text = LocalText.message(sport) % [corner_title, LocalText.division(arena.weight_class)]
 
 
 func _show_tape_card() -> void:
