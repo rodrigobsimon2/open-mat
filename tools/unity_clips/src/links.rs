@@ -65,7 +65,8 @@ pub fn runner_up(found: &[Likeness]) -> Option<&Likeness> {
     found.iter().find(|other| place(other) != place(&found[0]))
 }
 
-fn pose(rest: &Pose, bones: &[usize], numbers: &[f32]) -> Pose {
+/// A frame of the `.f32`: the place of "Bip" and the turn of each of `bones`.
+pub fn pose(rest: &Pose, bones: &[usize], numbers: &[f32]) -> Pose {
     let mut pose = rest.clone();
     pose.root = DVec3::new(numbers[0].into(), numbers[1].into(), numbers[2].into());
     for (bone, turn) in bones.iter().zip(numbers[3..].chunks_exact(4)) {

@@ -48,7 +48,7 @@ const TITLES: Dictionary = {
 }
 
 ## Submission families by the words in the hold's state name.
-const LEG_WORDS: PackedStringArray = ["KNEEBAR", "HEELHOOK", "ACHILLES", "TOEHOLD", "ANKLE", "CALF"]
+const LEG_WORDS: PackedStringArray = ["KNEEBAR", "HEELHOOK", "ACHILLES", "TOEHOLD", "ANKLE", "CALF", "BANANASPLIT", "ELECTRICCHAIR"]
 const CHOKE_WORDS: PackedStringArray = [
 	"CHOKE", "RNC", "TRIANGLE", "KATAGATAME", "GUILLOTINE", "GOGOPLATA", "DARCE", "ANACONDA",
 	"PERUVIAN",
@@ -113,6 +113,8 @@ static func tag_of(state: String, entry: Dictionary, actor_track: String = "A") 
 		return GUARD_PULL if str(entry.get("then", "A")) == "B" else TAKEDOWN
 	if is_standing(next):
 		return RESET
+	if "SPIDERGUARD" in state + next and position(next) == position(state):
+		return GRIP  # the gi's open guards: one takes other grips, the other strips them
 	var top_before: bool = actor_track == "A"
 	var top_after: bool = str(entry.get("then", "A")) == "A"
 	if next == state and top_before == top_after:

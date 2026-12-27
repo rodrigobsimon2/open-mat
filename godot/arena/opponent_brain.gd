@@ -29,8 +29,11 @@ const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth", "
 ## submits or advances; otherwise it holds and recovers.
 const TOP_RANK: Dictionary = {
 	"GROUND_OPENGUARD": 1,
+	"GROUND_SPIDERGUARD": 1,
+	"GROUND_RIVASPIDERGUARD": 1,
 	"GROUND_OPENGUARDCLINCH": 1,
 	"GROUND_HALFGUARD": 2,
+	"GROUND_DEEPHALFGUARD": 2,
 	"GROUND_SPRAWLNORMAL": 2,
 	"GROUND_BACKSIDECTRL": 3,
 	"GROUND_SIDECTRL": 3,

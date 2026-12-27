@@ -98,7 +98,7 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 	skeleton = _find_node_of_type(root, "Skeleton3D") as Skeleton3D
 	if anim_player != null:
 		anim_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-		anim_player.animation_finished.connect(_on_animation_finished)
+		anim_player.animation_finished.connect(finish_clip)
 	_apply_debug_tint(root, tint)
 	if character != "" and skeleton != null:
 		var colors: Dictionary = {"rashguard": tint, "trunks": tint.darkened(0.45)}
@@ -113,7 +113,8 @@ func setup(tint: Color, character: String = "", appearance: Dictionary = {}) -> 
 		live_mirror = LiveMirror.new(skeleton, pose_blend.bones)
 
 
-func _on_animation_finished(anim_name: StringName) -> void:
+func finish_clip(anim_name: StringName) -> void:
+	## The clip got to its end (AnimationCycle, which keeps the player from finishing by itself).
 	if _suppress_finished:
 		return
 	if _advancing_pose:
@@ -220,8 +221,9 @@ func has_clip(clip_name: String) -> bool:
 func play_clip(clip_name: String, looped: bool = true, blend_sec: float = 0.22) -> bool:
 	if not has_clip(clip_name):
 		return false
+	var over: bool = not animation_cycle.running(anim_player)
 	animation_cycle.configure(anim_player, clip_name, looped)
-	if anim_player.current_animation == clip_name and anim_player.is_playing():
+	if anim_player.current_animation == clip_name and not over:
 		return true
 	anim_player.play(clip_name, blend_sec)
 	return true
@@ -258,7 +260,8 @@ func pose_clip_at(clip_name: String, looped: bool, time_sec: float) -> void:
 	_suppress_finished = true
 	animation_cycle.configure(anim_player, clip_name, looped)
 	anim_player.play(clip_name, 0.0)
-	anim_player.seek(time_sec, true)
+	var last: float = anim_player.get_animation(clip_name).length - AnimationCycle.REST_SECONDS
+	anim_player.seek(minf(time_sec, last), true)
 	_suppress_finished = false
 	if plays_live_mirror():
 		live_mirror.apply()

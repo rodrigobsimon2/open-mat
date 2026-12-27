@@ -49,6 +49,9 @@ const TITLES: Dictionary = {
 	"CLINCH_BACK": "Behind the Opponent, Standing",
 	"GROUND_OPENGUARD": "Open Guard",
 	"GROUND_HALFGUARD": "Half Guard",
+	"GROUND_SPIDERGUARD": "Spider Guard",
+	"GROUND_RIVASPIDERGUARD": "Spider and De La Riva",
+	"GROUND_DEEPHALFGUARD": "Deep Half Guard",
 	"GROUND_BACKMOUNTNORMAL": "Back Control",
 	"GROUND_MOUNT": "Full Mount",
 	"SUBMIT_LINEAR_KIMURA_FROM_HALF_GUALD_B": "Kimura from Half Guard",
@@ -60,6 +63,9 @@ const TITLES: Dictionary = {
 	"SUBMIT_LINEAR_AMERICANA_FROM_SIDECONTROL_A": "Americana",
 	"SUBMIT_LINEAR_AMERICANA_FROM_HALFGUARD_A": "Americana",
 	"SUBMIT_LINEAR_GOGOPLATA_FROM_B": "Gogoplata",
+	"SUBMIT_RNC": "Rear Naked Choke",
+	"SUBMIT_GUILLOTINE_SPRAWL": "Guillotine",
+	"SUBMIT_CHOKENORTHSOUTH": "North-South Choke",
 	"SUBMIT_ARMBAR_GUARD": "Armbar",
 	"SUBMIT_ARMBAR_MOUNT": "Armbar",
 	"SUBMIT_KATAGATAME_MOUNT": "Arm Triangle",
@@ -84,7 +90,12 @@ const TITLES: Dictionary = {
 	"SUBMIT_GI_WRISTLOCK_MOUNT": "Wrist Lock",
 	"SUBMIT_GI_INVERTED_ARMLOCK_GUARD": "Inverted Armlock",
 	"SUBMIT_GI_BASEBALLCHOKE_HALF": "Baseball Choke",
+	"SUBMIT_GI_BASEBALLCHOKE_BOTTOM": "Baseball Choke",
+	"SUBMIT_GI_BANANASPLIT_HALF": "Banana Split",
+	"SUBMIT_GI_ELECTRICCHAIR_DEEPHALF": "Electric Chair",
 	"SUBMIT_GI_CLOCKCHOKE_TURTLE": "Clock Choke",
+	"SUBMIT_GI_CRUCIFIXCHOKE_TURTLE": "Crucifix Choke",
+	"SUBMIT_GI_TRIANGLE_MOUNT": "Mounted Triangle",
 	"SUBMIT_GI_BOWANDARROWCHOKE_BACK": "Bow and Arrow Choke",
 	"SUBMIT_GI_TRIANGLE_BACK": "Triangle from the Back",
 	"SUBMIT_HEELHOOK": "Heel Hook",
@@ -115,13 +126,16 @@ static func flick_command(stick: Vector2, l1: bool, l2: bool, r1: bool) -> int:
 
 static func merge(curated: Dictionary, state: String, role: String, ruleset: String = "") -> Dictionary:
 	## Curated table plus original routes for Blue's role; curated slots keep
-	## their names, and ControlScheme places the original commands first.
+	## their names, and ControlScheme places the original commands first. In the gi, the
+	## submissions go where GiSubmissions wants them.
+	var in_gi: bool = BoutRules.is_gi(ruleset)
+	var spare: Array[Dictionary] = []
 	var merged: Dictionary = curated.duplicate()
 	for slot: String in curated:
 		if IbjjfScoring.prohibited(ruleset, curated[slot]):
 			merged.erase(slot)
 	var free_subs: Array[String] = SUB_SLOTS.filter(func(s: String) -> bool: return not merged.has(s))
-	for route: Dictionary in data().get("routes", []) + UfcGround.routes(BoutRules.is_gi(ruleset)):
+	for route: Dictionary in data().get("routes", []) + UfcGround.routes(in_gi):
 		if route["state"] != state or route["role"] != role or not playable(route):
 			continue
 		if IbjjfScoring.prohibited(ruleset, route):
@@ -139,8 +153,33 @@ static func merge(curated: Dictionary, state: String, role: String, ruleset: Str
 			continue
 		var slot: String = _slot_for(route, merged, free_subs)
 		if slot != "":
-			merged[slot] = to_entry(route)
+			merged[slot] = to_entry(route, in_gi)
+		elif in_gi and str(route["next"]).begins_with("SUBMIT_"):
+			spare.append(to_entry(route, in_gi))
+	if in_gi:
+		GiSubmissions.arrange(merged, spare, state, role)
+		_make_room(merged, state)
+		GiNames.rename(merged)
 	return merged
+
+
+static func _make_room(merged: Dictionary, state: String) -> void:
+	## The closed guard of the gi has more moves than the stick has flicks: one that only differs from
+	## another by the side it ends on gives its place up.
+	for binding: ControlScheme.Binding in ControlScheme.layout(merged, state):
+		if binding.input != "":
+			continue
+		var twins: Array = merged.keys().filter(func(slot: String) -> bool: return _has_twin(merged, slot))
+		if not twins.is_empty():
+			merged.erase(twins.back())
+
+
+static func _has_twin(merged: Dictionary, slot: String) -> bool:
+	## An original's move with an earlier one from the same place to the same place.
+	if not slot.begins_with("cmd") or UfcGround.is_own(str(merged[slot]["clip"])):
+		return false
+	return merged.keys().any(func(other: String) -> bool:
+		return other != slot and merged[other]["next"] == merged[slot]["next"] and merged[other].get("then", "A") == merged[slot].get("then", "A"))
 
 
 static func counter(state: String, role: String, ruleset: String = "") -> Dictionary:
@@ -222,29 +261,36 @@ static func stands_up(route: Dictionary) -> bool:
 	return str(route["state"]).begins_with("GROUND_") and str(route["next"]) == "NEUTRAL"
 
 
-static func to_entry(route: Dictionary) -> Dictionary:
+static func to_entry(route: Dictionary, in_gi: bool = false) -> Dictionary:
 	return {
 		"clip": route["clip"], "next": route["next"], "blue": route["blue"], "then": route["then"],
-		"clip_side": int(route.get("clip_side", 1)), "side_rel": int(route["side"]), "label": label(route), "role": route["role"],
+		"clip_side": int(route.get("clip_side", 1)), "side_rel": int(route["side"]), "label": label(route, in_gi), "role": route["role"],
 		"original_cmd": int(route["cmd"]),
 		"blend_sec": blend_sec(float(route.get("start_error_m", 0.0))),
 		"settle_sec": blend_sec(float(route.get("end_error_m", 0.0))),
 	}
 
 
-static func label(route: Dictionary) -> String:
+static func label(route: Dictionary, in_gi: bool = false) -> String:
 	## What the move gives: a hold by name, a reversal ("Reverse -> Side Control,
-	## on Top"), a guard pass ("Pass the Guard -> Side Control") or the position reached.
+	## on Top"), a guard pass ("Pass the Guard -> Side Control") or the position reached, in the
+	## player's language.
 	var next: String = str(route["next"])
 	if next.begins_with("SUBMIT_"):
 		return title(next)
+	var named: String = LocalText.message(GiNames.title(next) if in_gi else title(next))
+	return LocalText.message(_sentence(route)) % named
+
+
+static func _sentence(route: Dictionary) -> String:
+	var next: String = str(route["next"])
 	if str(route["role"]) == "B" and str(route["then"]) == "A":
-		return "Reverse -> %s, on Top" % title(next)
+		return "Reverse -> %s, on Top"
 	if str(route["then"]) == "B":
-		return "-> %s, Underneath" % title(next)
+		return "-> %s, Underneath"
 	if IbjjfScoring.is_guard(str(route["state"])) and next.begins_with("GROUND_") and not IbjjfScoring.is_guard(next):
-		return "Pass the Guard -> %s" % title(next)  # top fighter clears the legs
-	return "-> %s" % title(next)
+		return "Pass the Guard -> %s"  # top fighter clears the legs
+	return "-> %s"
 
 
 static func idle(state: String) -> String:

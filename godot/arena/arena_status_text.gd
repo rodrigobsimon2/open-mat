@@ -24,7 +24,7 @@ static func moves(arena: GrapplingArena) -> String:
 
 
 static func position_title(arena: GrapplingArena) -> String:
-	return LocalText.message(role_title(arena.state_machine.current_state, arena.blue_track))
+	return LocalText.message(role_title(arena.state_machine.current_state, arena.blue_track, arena.ground.gi))
 
 
 static func sections(arena: GrapplingArena) -> Array[Dictionary]:
@@ -61,14 +61,17 @@ static func _hold_section(arena: GrapplingArena, cur: String) -> Dictionary:
 	return {"title": "SUBMISSION", "rows": rows}
 
 
-static func role_title(state: String, blue_track: String) -> String:
+static func role_title(state: String, blue_track: String, in_gi: bool = false) -> String:
 	## Blue on track B is underneath (or caught) unless the position is standing.
+	if in_gi and (GiNames.TITLES.has(state) or GiWaits.like(state) != state):
+		var under: bool = blue_track == "B" and state.begins_with("GROUND_")
+		return (LocalText.message("Bottom: %s") if under else "%s") % LocalText.message(GiNames.title(state))
 	if blue_track != "B":
 		return str(GrapplingArena.STATE_ROLE_TITLES.get(state, OriginalRoutes.title(state)))
 	if GrapplingArena.ROUTES.BOTTOM_ROLE_TITLES.has(state):
 		return str(GrapplingArena.ROUTES.BOTTOM_ROLE_TITLES[state])
 	if state.begins_with("SUBMIT_"):
-		return LocalText.message("Defending: %s") % OriginalRoutes.title(state)
+		return LocalText.message("Defending: %s") % LocalText.message(OriginalRoutes.title(state))
 	if state.begins_with("GROUND_"):
-		return LocalText.message("Bottom: %s") % OriginalRoutes.title(state)
+		return LocalText.message("Bottom: %s") % LocalText.message(OriginalRoutes.title(state))
 	return str(GrapplingArena.STATE_ROLE_TITLES.get(state, OriginalRoutes.title(state)))

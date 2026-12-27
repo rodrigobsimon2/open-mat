@@ -3,6 +3,9 @@ extends SceneTree
 ## who wears which gi, what the rules take out, the banners and texts of the event, the entry's
 ## choice of colour and the two season prizes of the IBJJF. The techniques: run_gi_ground_tests.gd.
 
+## [clip, second]: trunks bent forward, where 13 to 19 points of the chest came through the gi.
+const BENT: Array[Array] = [["GI_65_B", 1.0], ["GI_65_B", 2.3], ["GI_61_A", 0.8], ["GI_4_B", 1.4]]
+
 var _passed: int = 0
 var _failed: int = 0
 
@@ -15,6 +18,7 @@ func _run() -> void:
 	_test_colours()
 	_test_bout_looks()
 	await _test_worn()
+	_test_skin_stays_under()
 	_test_the_hall()
 	_test_medals()
 	_test_rules()
@@ -85,6 +89,66 @@ func _test_worn() -> void:
 		_expect(["head", "hands", "feet"].all(func(slot: String) -> bool: return body.surface_find_by_name(slot) >= 0), "head, hands and feet are")
 	_expect(HumanClothes.gi_colour({"gi": "pink"}) == "" and HumanClothes.gi_colour({}) == "", "no other colour is a gi")
 	rig.free()
+
+
+## The chest came through the lapels when the trunk bends (operator 27/12/2026: "O kimono ainda fica
+## mostrando a pele embaixo em algumas posições"), until the covered skin sank (tools/build_under_gi.gd).
+func _test_skin_stays_under() -> void:
+	var bare: HumanAppearance = HumanLooks.for_character("face_00", {})
+	_expect(not bare.morph_weights().has(HumanAssembler.UNDER_GI), "without a gi no skin sinks")
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE, "face_00", {HumanClothes.GI: "white"})
+	ExtraMotion.install(rig, ExtraMotion.GI_GROUND_PATH)
+	for moment: Array in BENT:
+		rig.pose_clip_at(moment[0], false, moment[1])
+		var through: int = _points_through(rig)
+		_expect(through <= 3, "%s at %.1f s: %d points of the chest in front of the gi" % [moment[0], moment[1], through])
+	rig.free()
+
+
+## Points of the chest with their own cloth right behind them and none in front, in centimetres
+## (Godot's segment test drops smaller triangles).
+static func _points_through(rig: FighterRig) -> int:
+	var cloth: Array[PackedVector3Array] = _posed(rig, "HumanGi")
+	var corners: PackedVector3Array = []
+	for index: int in (rig.skeleton.get_node("HumanGi") as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array:
+		corners.append(cloth[0][index])
+	var solid: TriangleMesh = TriangleMesh.new()
+	solid.create_from_faces(corners)
+	var chest: Array[PackedVector3Array] = _posed(rig, "HumanGiChest")
+	var through: int = 0
+	for at: int in chest[0].size():
+		var point: Vector3 = chest[0][at]
+		var out: Vector3 = chest[1][at]
+		var behind: Dictionary = solid.intersect_segment(point, point - out * 4.5)
+		var outside: bool = not behind.is_empty() and (behind["normal"] as Vector3).dot(out) > 0.0
+		through += int(outside and solid.intersect_segment(point, point + out * 6.0).is_empty())
+	return through
+
+
+## The places, in centimetres, and the normals of a worn mesh as the skeleton stands.
+static func _posed(rig: FighterRig, part: String) -> Array[PackedVector3Array]:
+	var worn: MeshInstance3D = rig.skeleton.get_node(part)
+	var arrays: Array = worn.mesh.surface_get_arrays(0)
+	var turns: Array[Transform3D] = []
+	for bind: int in worn.skin.get_bind_count():
+		turns.append(rig.skeleton.get_bone_global_pose(worn.skin.get_bind_bone(bind)) * worn.skin.get_bind_pose(bind))
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var each: int = (arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array).size() / points.size()
+	for at: int in points.size():
+		var place: Vector3 = Vector3.ZERO
+		var out: Vector3 = Vector3.ZERO
+		for row: int in range(at * each, (at + 1) * each):
+			var weight: float = arrays[Mesh.ARRAY_WEIGHTS][row]
+			if weight > 0.0:
+				var turn: Transform3D = turns[arrays[Mesh.ARRAY_BONES][row]]
+				place += turn * points[at] * weight
+				out += turn.basis * normals[at] * weight
+		points[at] = place * 100.0
+		normals[at] = out.normalized()
+	return [points, normals]
 
 
 func _test_the_hall() -> void:

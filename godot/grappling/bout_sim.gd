@@ -227,7 +227,8 @@ func _act(fighter: int) -> void:
 			debug["quick"] = int(debug.get("quick", 0)) + 1
 
 
-func trigger(fighter: int, chosen: String, entry: Dictionary) -> bool:
+func trigger(fighter: int, chosen: String, asked: Dictionary) -> bool:
+	var entry: Dictionary = ground.variant(asked)
 	if IbjjfScoring.prohibited(rules.id, entry):
 		return false
 	## Starts `entry` for `fighter` (same costs and checks as the arena).

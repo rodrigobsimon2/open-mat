@@ -62,6 +62,10 @@ const DIM_ALPHA: float = 0.35
 const WIDTH_PX: float = 484.0
 const INNER_PX: float = WIDTH_PX - 32.0
 const MARGIN_PX: float = 24.0
+## Free practice after a tap: the longest one with the letting go has 4.1 s (GI_90_WIN_1), then they
+## stand up again. Nothing asked
+## for the next roll and the mat stayed frozen (operator 27/12/2026: "A finalização trava/buga o game").
+const TAP_REST_SEC: float = 5.0
 const ACCENT: Color = Color(0.55, 0.78, 1.0)
 const DONE: Color = Color(0.45, 0.90, 0.55)
 const WARN: Color = Color(1.0, 0.82, 0.35)
@@ -372,6 +376,8 @@ func _physics_process(delta: float) -> void:
 	for part: Control in [header, title, cue, footer]:
 		part.visible = not chase
 	visible = not chase or status.visible
+	if is_free():
+		_roll_again(delta)
 	if complete or is_free():
 		return
 	elapsed += delta
@@ -398,6 +404,12 @@ func _physics_process(delta: float) -> void:
 		_set_status(("You tapped." if arena.winner_red else "Bout over.") + "     ▲  Try again")
 	elif _slipped_away() and (entry.get("tap", false) or (not in_gi and lesson in [SUBMIT, CHAIN, STANDING_LEG, FLYING_ARMBAR])):
 		_set_status("Red slipped away.     ▲  Try again")
+
+
+func _roll_again(delta: float) -> void:
+	elapsed = elapsed + delta if arena.bout_finished else 0.0
+	if elapsed >= TAP_REST_SEC:
+		select(lesson)
 
 
 func _slipped_away() -> bool:

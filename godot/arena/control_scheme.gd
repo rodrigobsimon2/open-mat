@@ -102,7 +102,7 @@ static func layout(routes: Dictionary, state: String, _side: int = 1) -> Array[B
 	for slot: String in ordered_slots(routes):
 		var route: Dictionary = routes[slot]
 		var kind: String = group_of(state, slot, route)
-		var entry: Binding = Binding.new(kind, "", slot, str(route.get("label", slot)))
+		var entry: Binding = Binding.new(kind, "", slot, GiSubmissions.label(route) if route.has("variants") else str(route.get("label", slot)))
 		var key: String = "%s|%s|%s|%d" % [kind, route.get("next", ""), route.get("then", "A"), end_side(route)]
 		if _goes_nowhere(routes, state, slot, kind):
 			continue

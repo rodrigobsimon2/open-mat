@@ -30,6 +30,7 @@ all_suites="tests/run_account_tests.gd
 tests/run_bracket_tests.gd
 tests/run_venue_walkway_tests.gd
 tests/run_gi_ground_tests.gd
+tests/run_gi_waits_tests.gd
 tests/run_corner_coaches_tests.gd
 tests/run_awards_podium_tests.gd
 tests/run_traits_tests.gd

@@ -87,7 +87,7 @@ static func defend(arena: GrapplingArena, reverse: bool = false) -> void:
 		_sprawl(arena, who)
 	elif reversing:
 		_reverse(arena, answer, who)
-	elif answer.has("block") or arena.ground.block_clip() != "":
+	elif answer.has("block") or arena.ground.block_clip(answer.has("block")) != "":
 		_block(arena, answer, who)
 	else:
 		_cut_back(arena, who)
@@ -100,8 +100,10 @@ static func measured(arena: GrapplingArena) -> Dictionary:
 
 
 static func answer_for(state: String, track: String, clip: String) -> Dictionary:
+	## The gi's throws have theirs in assets/gi_ground.json: BeJJ's defence and counter cards.
 	var routes: Dictionary = _data().get("routes", {})
-	return routes.get(key(state, track, clip), {})
+	var route: String = key(state, track, clip)
+	return routes.get(route, UfcGround.gi_data().get("answers", {}).get(route, {}))
 
 
 static func reversal_open(arena: GrapplingArena) -> bool:
@@ -130,19 +132,20 @@ static func _block(arena: GrapplingArena, answer: Dictionary, who: String) -> vo
 	arena.pending_state = arena.pending_from
 	arena.pending_slot = BLOCK_SLOT
 	arena._pending_track = arena.blue_track
-	var own: String = arena.ground.block_clip()
+	var own: String = arena.ground.block_clip(answer.has("block"))
+	var track: String = arena.ground.block_track(arena._clip_track, arena.blue_track)
 	arena.ground.blocked(own != "")
 	if own == "":
 		_play_answer(arena, _from_start_side(arena, str(answer["block"]), int(answer["block_side"])), _route_track(arena))
 		return
 	arena.turtle_side.side = int(arena.pending_route.get("start_side", 1))
-	_play_answer(arena, own, arena._clip_track)
+	_play_answer(arena, own, track)
 
 
 static func _reverse(arena: GrapplingArena, answer: Dictionary, who: String) -> void:
 	## The defender takes the move over: the attacker's end track is reverse_then.
 	arena.last_defense_msg = "REVERSAL! %s turned the transition around." % who
-	var clip: String = _from_start_side(arena, str(answer["reverse"]), int(answer["reverse_side"]))
+	var clip: String = _reversal_clip(arena, answer)
 	var attacker_then: String = str(answer["reverse_then"])
 	var by_red: bool = arena.transition_by_red
 	var defender_then: String = GrapplingArena._other_track(attacker_then)
@@ -156,7 +159,16 @@ static func _reverse(arena: GrapplingArena, answer: Dictionary, who: String) -> 
 	arena.pending_tag = RouteTags.tag_of(arena.pending_from, {"next": next, "then": defender_then}, defender_track)
 	arena.bout_stats.attempted(1 if arena.transition_by_red else 0, arena.pending_tag)
 	arena.ground.blocked(false)
-	_play_answer(arena, clip, _route_track(arena))
+	# In a counter of the gi the one who counters plays track A.
+	var counters: String = "A" if by_red else "B"
+	_play_answer(arena, clip, counters if answer.has("counter_side") else _route_track(arena))
+
+
+static func _reversal_clip(arena: GrapplingArena, answer: Dictionary) -> String:
+	if not answer.has("counter_side"):
+		return _from_start_side(arena, str(answer["reverse"]), int(answer["reverse_side"]))
+	arena.turtle_side.side = int(arena.pending_route.get("start_side", 1))
+	return arena.turtle_side.select_clip(str(answer["reverse"]), int(answer["counter_side"]), int(answer["reverse_side"]))
 
 
 static func _from_start_side(arena: GrapplingArena, canonical: String, end_side: int) -> String:

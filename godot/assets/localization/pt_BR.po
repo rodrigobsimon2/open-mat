@@ -6878,23 +6878,14 @@ msgstr "O que muda no kimono"
 msgid "Same commands, same points. The heel hook is out. Collar, sleeves and trousers are in."
 msgstr "Mesmos comandos, mesmos pontos. A chave de calcanhar sai. Entram a gola, a manga e a calça."
 
-msgid "Take the collar tie: throws and guard pulls start here."
-msgstr "Pegue o collar tie: as quedas e a puxada para a guarda saem daqui."
-
 msgid "Or the over-under, for the uchi mata."
 msgstr "Ou o over-under, para o uchi mata."
 
 msgid "In a bout, the same command may show another technique with the same result."
 msgstr "Na luta, o mesmo comando pode mostrar outra técnica com o mesmo resultado."
 
-msgid "Throws from the collar tie"
-msgstr "Quedas do collar tie"
-
 msgid "Tomoe nage: sit under Red, foot on the hip, and throw overhead. You land in side control."
 msgstr "Balão (tomoe nage): sente embaixo do Red, pé no quadril, e jogue por cima da cabeça. Você cai no controle lateral."
-
-msgid "Ouchi gari: hook the inside leg and drive. You land in the open guard."
-msgstr "Ouchi gari: enganche a perna por dentro e empurre. Você cai na guarda aberta."
 
 msgid "Uchi mata"
 msgstr "Uchi mata"
@@ -6907,9 +6898,6 @@ msgstr "Puxe para a guarda"
 
 msgid "Hold the grips, sit down and close your legs around Red."
 msgstr "Segure as pegadas, sente e feche as pernas em volta do Red."
-
-msgid "Stand up and toreando"
-msgstr "Abra em pé e toreando"
 
 msgid "Stand up inside the closed guard to open it."
 msgstr "Fique em pé dentro da guarda fechada para abrir as pernas."
@@ -6925,9 +6913,6 @@ msgstr "Cruze o joelho sobre a coxa e chegue no controle lateral."
 
 msgid "Clear the De La Riva hook and pass."
 msgstr "Tire o gancho da De La Riva e passe."
-
-msgid "Pass the half guard by the collar"
-msgstr "Passe a meia com a mão na gola"
 
 msgid "Hand on the collar, hand on the knee: free your leg to side control."
 msgstr "Mão na gola e mão no joelho: tire a perna e chegue no controle lateral."
@@ -6956,14 +6941,8 @@ msgstr "Raspe da guarda fechada"
 msgid "Lift Red with your feet and tip the weight to one side. You come up in side control."
 msgstr "Levante o Red com os pés e jogue o peso para o lado. Você sobe no controle lateral."
 
-msgid "Scissor sweep"
-msgstr "Tesourada"
-
 msgid "Collar and sleeve, shin across the belly, and scissor your legs. You finish mounted."
 msgstr "Gola e manga, canela na barriga, e feche a tesoura com as pernas. Você termina na montada."
-
-msgid "Tripod and X-guard"
-msgstr "Tripé e X-guard"
 
 msgid "Tripod: hold the ankle, push the hip and stand up on top."
 msgstr "Tripé: segure o tornozelo, empurre o quadril e levante por cima."
@@ -6998,12 +6977,6 @@ msgstr "Leve as costas ao tatame e vire de frente para o Red."
 msgid "Block a sweep"
 msgstr "Defenda a raspagem"
 
-msgid "Red tries the scissor sweep every few seconds."
-msgstr "O Red tenta a tesourada a cada poucos segundos."
-
-msgid "Squeeze as the legs move: you keep your base on top."
-msgstr "Aperte quando as pernas se mexerem: você mantém a base por cima."
-
 msgid "Defend the collar choke"
 msgstr "Defenda o estrangulamento de gola"
 
@@ -7028,17 +7001,8 @@ msgstr "As duas mãos na gola."
 msgid "Chase Red's arc with yours. The choke tightens in five stages as the meter fills."
 msgstr "Persiga o arco do Red com o seu. O estrangulamento aperta em cinco estágios conforme o medidor enche."
 
-msgid "Ezekiel and wrist lock"
-msgstr "Ezequiel e mão de vaca"
-
-msgid "Hold RS to the side, then press the submission buttons."
-msgstr "Segure RS para o lado e aperte os botões da finalização."
-
 msgid "Ezekiel: grab your own sleeve and close the forearm on the neck."
 msgstr "Ezequiel: segure a própria manga e feche o antebraço no pescoço."
-
-msgid "Wrist lock: pin the elbow and fold the hand."
-msgstr "Mão de vaca: prenda o cotovelo e dobre a mão."
 
 msgid "Submissions from the closed guard"
 msgstr "Finalizações da guarda fechada"
@@ -7046,35 +7010,17 @@ msgstr "Finalizações da guarda fechada"
 msgid "Collar choke"
 msgstr "Estrangulamento de gola"
 
-msgid "Inverted armlock"
-msgstr "Armlock invertido"
-
-msgid "Wrist lock"
-msgstr "Mão de vaca"
-
 msgid "Ezekiel choke"
 msgstr "Ezequiel"
 
 msgid "Chokes from side control"
 msgstr "Estrangulamentos do controle lateral"
 
-msgid "Submissions from the tight half guard"
-msgstr "Finalizações da meia colada"
-
-msgid "Chest to chest in the half guard:"
-msgstr "Peito com peito na meia-guarda:"
-
 msgid "Baseball choke"
 msgstr "Estrangulamento baseball"
 
 msgid "D'Arce choke"
 msgstr "Estrangulamento D'Arce"
-
-msgid "Clock choke"
-msgstr "Relógio"
-
-msgid "Hand deep in the collar, chest on the shoulder, and walk around the head."
-msgstr "Mão funda na gola, peito no ombro, e ande em volta da cabeça."
 
 msgid "Submissions from the back"
 msgstr "Finalizações das costas"
@@ -7090,3 +7036,213 @@ msgstr "Finalizações voadoras"
 
 msgid "Flying triangle"
 msgstr "Triângulo voador"
+
+msgid "Grip collar and sleeve: throws and guard pulls start here."
+msgstr "Pegue gola e manga: as quedas e a puxada para a guarda saem daqui."
+
+msgid "Throws from the grips"
+msgstr "Quedas das pegadas"
+
+msgid "Ouchi gari: hook the inside leg and drive. You land in the closed guard."
+msgstr "Ouchi gari: enganche a perna por dentro e empurre. Você cai na guarda fechada."
+
+msgid "Hip throw"
+msgstr "Queda de quadril"
+
+msgid "O-goshi: from both collars, turn your hips in under Red and lift."
+msgstr "O-goshi: com as duas mãos na gola, vire o quadril por baixo do Vermelho e levante."
+
+msgid "Or sit straight into the De La Riva, one foot on the hip."
+msgstr "Ou sente direto na De La Riva, com um pé no quadril."
+
+msgid "Stand up and pass"
+msgstr "Levante e passe"
+
+msgid "Pass the spider guard"
+msgstr "Passe a guarda aranha"
+
+msgid "Red has a foot on each of your biceps and both sleeves."
+msgstr "O Vermelho tem um pé em cada bíceps seu e segura as duas mangas."
+
+msgid "Or strip the grips first and keep passing from the open guard."
+msgstr "Ou estoure as pegadas primeiro e continue a passagem da guarda aberta."
+
+msgid "Knee cut"
+msgstr "Joelho cruzado"
+
+msgid "Chest low, free your knee and pass to side control."
+msgstr "Peito baixo, solte o joelho e passe para o controle lateral."
+
+msgid "Cut the knee across and go straight to the mount."
+msgstr "Cruze o joelho e vá direto para a montada."
+
+msgid "Pass the deep half guard"
+msgstr "Passe a meia-guarda profunda"
+
+msgid "Red is right under your hips, hugging your leg."
+msgstr "O Vermelho está debaixo do seu quadril, abraçado na sua perna."
+
+msgid "Leg over the shoulder, omoplata grip, and roll Red forward to side control."
+msgstr "Perna por cima do ombro, pegada de omoplata, e role o Vermelho para a frente até o controle lateral."
+
+msgid "Scissor sweep: open the legs, shin across the belly, and finish mounted."
+msgstr "Tesourada: abra as pernas, canela na barriga, e termine montado."
+
+msgid "Sweeps from the De La Riva"
+msgstr "Raspagens da De La Riva"
+
+msgid "X-guard"
+msgstr "X-guard"
+
+msgid "Change grips: both sleeves, a foot on each biceps."
+msgstr "Troque as pegadas: as duas mangas e um pé em cada bíceps."
+
+msgid "Grip the trousers, turn to the other side and come up on top."
+msgstr "Segure a calça, vire para o outro lado e suba por cima."
+
+msgid "Deep half guard"
+msgstr "Meia-guarda profunda"
+
+msgid "Slide right under Red's hips and hug the leg."
+msgstr "Entre debaixo do quadril do Vermelho e abrace a perna."
+
+msgid "Break the grips"
+msgstr "Estoure as pegadas"
+
+msgid "Red tries the scissor sweep every few seconds. Held between attacks, R2 keeps stripping the grips."
+msgstr "O Vermelho tenta a tesourada a cada poucos segundos. Segurado entre os ataques, o R2 continua estourando as pegadas."
+
+msgid "Squeeze as the legs move: you strip the grips and keep your base on top."
+msgstr "Aperte quando as pernas se mexerem: você estoura as pegadas e mantém a base por cima."
+
+msgid "L2 and R3 always ask for the collar."
+msgstr "L2 e R3 sempre pedem a gola."
+
+msgid "Holds of the same kind share the buttons and take turns: here, the wrist lock is the other one."
+msgstr "Finalizações do mesmo tipo dividem os botões e se revezam: aqui, a mão de vaca é a outra."
+
+msgid "Submissions from the spider guard"
+msgstr "Finalizações da guarda aranha"
+
+msgid "Submissions from the half guard"
+msgstr "Finalizações da meia-guarda"
+
+msgid "Submissions from under the half guard"
+msgstr "Finalizações por baixo na meia-guarda"
+
+msgid "Banana split: hook one leg, pull the other."
+msgstr "Banana split: enganche uma perna e puxe a outra."
+
+msgid "Chokes on the turtle"
+msgstr "Estrangulamentos na tartaruga"
+
+msgid "Clock choke: hand deep in the collar, chest on the shoulder, and walk around the head."
+msgstr "Relógio: mão funda na gola, peito no ombro, e ande em volta da cabeça."
+
+msgid "Crucifix: trap an arm with your legs and choke with the collar."
+msgstr "Crucifixo: prenda um braço com as pernas e estrangule com a gola."
+
+msgid "Spider guard"
+msgstr "Guarda aranha"
+
+msgid "Collar and Sleeve Grip"
+msgstr "Pegada de gola e manga"
+
+msgid "Double Collar Grip"
+msgstr "Pegada dupla na gola"
+
+msgid "De La Riva Guard"
+msgstr "Guarda De La Riva"
+
+msgid "Spider Guard"
+msgstr "Guarda aranha"
+
+msgid "Spider and De La Riva"
+msgstr "Aranha com De La Riva"
+
+msgid "Deep Half Guard"
+msgstr "Meia-guarda profunda"
+
+msgid "Grip Collar and Sleeve"
+msgstr "Pegue gola e manga"
+
+msgid "Release One Grip -> Collar and Sleeve Grip"
+msgstr "Solte uma mão → pegada de gola e manga"
+
+msgid "Change Grip -> Collar and Sleeve Grip"
+msgstr "Troque a pegada → gola e manga"
+
+msgid "Throw -> Side Control"
+msgstr "Queda → controle lateral"
+
+msgid "Pass the Guard, Clear the Hook -> Side Control"
+msgstr "Passe a guarda soltando o gancho → controle lateral"
+
+msgid "Double Leg -> Side Control"
+msgstr "Double leg → controle lateral"
+
+msgid "Hip Throw -> Side Control"
+msgstr "Queda de quadril → controle lateral"
+
+msgid "Inside Trip -> Closed Guard"
+msgstr "Gancho por dentro → guarda fechada"
+
+msgid "Pull De La Riva Guard (You End Up on Bottom)"
+msgstr "Puxe para a De La Riva (você fica por baixo)"
+
+msgid "Pull Half Guard (You End Up on Bottom)"
+msgstr "Puxe para a meia-guarda (você fica por baixo)"
+
+msgid "Strip the Grips -> De La Riva Guard"
+msgstr "Estoure as pegadas → guarda De La Riva"
+
+msgid "Slide Under -> Deep Half Guard"
+msgstr "Entre por baixo → meia-guarda profunda"
+
+msgid "Change Grips -> De La Riva Guard"
+msgstr "Troque as pegadas → guarda De La Riva"
+
+msgid "Change Grips -> Spider Guard"
+msgstr "Troque as pegadas → guarda aranha"
+
+msgid "Change Grips -> Spider and De La Riva"
+msgstr "Troque as pegadas → aranha com De La Riva"
+
+msgid "Reverse -> %s, on Top"
+msgstr "Inverta → %s, por cima"
+
+msgid "-> %s, Underneath"
+msgstr "→ %s, por baixo"
+
+msgid "Pass the Guard -> %s"
+msgstr "Passe a guarda → %s"
+
+msgid "-> %s"
+msgstr "→ %s"
+
+msgid "Mounted Triangle"
+msgstr "Triângulo montado"
+
+msgid "Banana Split"
+msgstr "Banana split"
+
+msgid "Electric Chair"
+msgstr "Cadeira elétrica"
+
+msgid "Crucifix Choke"
+msgstr "Crucifixo"
+
+msgid "Crucifix"
+msgstr "Crucifixo"
+
+msgid "Gogoplata"
+msgstr "Gogoplata"
+
+msgid "Omoplata"
+msgstr "Omoplata"
+
+msgid "Americana"
+msgstr "Americana"
+
+msgid "Neutral"
+msgstr "Em pé"

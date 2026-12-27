@@ -56,13 +56,21 @@ static func is_alias(rig: FighterRig, clip: String) -> bool:
 static func alias_all(rig: FighterRig) -> int:
 	## Alias every paired clip the mirror library does not hold yet, in one go
 	## at load time: each later addition would make the player rebuild its
-	## track cache mid-fight. Returns how many were added.
+	## track cache mid-fight. The player hears of it once, at the end (see ExtraMotion._merge).
+	## Returns how many were added.
+	var library: AnimationLibrary = _library(rig)
+	var last: String = ""
 	var added: int = 0
+	library.set_block_signals(true)
 	for clip: String in rig.list_clip_names():
 		var paired: bool = clip.ends_with("_A") or clip.ends_with("_B")
 		if paired and not ("/" in clip) and not rig.has_clip(PREFIX + clip):
 			alias(rig, clip)
 			added += 1
+			last = clip
+	library.set_block_signals(false)
+	if added > 0:
+		library.animation_added.emit(last)
 	return added
 
 

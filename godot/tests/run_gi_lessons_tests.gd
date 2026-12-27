@@ -31,6 +31,7 @@ func _run() -> void:
 		_test_lesson(index)
 	_test_tap()
 	_test_defense()
+	_test_free_practice_goes_on()
 	_arena.free()
 	print("Godot gi lesson tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -125,23 +126,24 @@ func _test_lesson(index: int) -> void:
 		_expect(row["keys"] != "", "%s names an input for: %s" % [entry["title"], row["do"]])
 	if not entry.has("goal") or entry.has("red_slot"):
 		return
-	var steps: Array = (entry["steps"] as Array).filter(func(step: Dictionary) -> bool: return step.has("slot"))
+	var steps: Array = (entry["steps"] as Array).filter(func(step: Dictionary) -> bool: return not step.has("keys"))
 	var ways: Array = steps.filter(func(step: Dictionary) -> bool: return step.get("alt", false)).map(func(step: Dictionary) -> Array: return [step])
 	ways.push_front(steps.filter(func(step: Dictionary) -> bool: return not step.get("alt", false)))
 	for way: Array in ways:
 		_coach.select(index)
 		for step: Dictionary in way:
-			_expect(not _coach.complete, "%s is not complete before %s" % [entry["title"], step["slot"]])
+			_expect(not _coach.complete, "%s is not complete before %s" % [entry["title"], step["do"]])
 			_do(entry, step)
-		_expect(_coach.complete, "%s completes by %s (now %s, Blue on %s)" % [entry["title"], way.back()["slot"], _arena.state_machine.current_state, _arena.blue_track])
+		_expect(_coach.complete, "%s completes by %s (now %s, Blue on %s)" % [entry["title"], way.back()["do"], _arena.state_machine.current_state, _arena.blue_track])
 
 
 func _do(entry: Dictionary, step: Dictionary) -> void:
-	_arena._trigger_action(str(step["slot"]))
-	_expect(_arena.is_transitioning, "%s starts %s" % [entry["title"], step["slot"]])
+	var slot: String = PracticeLessons.slot_of(entry, step, _arena.ruleset)
+	_arena._trigger_action(slot)
+	_expect(_arena.is_transitioning, "%s starts %s (%s)" % [entry["title"], step["do"], slot])
 	if step.has("clip"):
 		var shown: String = _arena.active_clip.trim_prefix(MirrorBaker.PREFIX).trim_suffix("_ATTEMPT_00")
-		_expect(shown == step["clip"], "%s shows %s for %s (%s)" % [entry["title"], step["clip"], step["slot"], shown])
+		_expect(shown == step["clip"], "%s shows %s for %s (%s)" % [entry["title"], step["clip"], slot, shown])
 	_settle()
 
 
@@ -165,8 +167,25 @@ func _test_tap() -> void:
 	_expect(_coach.complete, "Red's tap completes it")
 
 
+## After a tap nothing asked for the next roll and the mat stayed frozen (operator 27/12/2026: "A
+## finalização trava/buga o game").
+func _test_free_practice_goes_on() -> void:
+	_coach.select(_find("Free practice"))
+	_arena._enter_idle_state("GROUND_MOUNT")
+	_arena._trigger_action("sub_third")
+	_settle()
+	ArenaBoutFlow.finish_submission(_arena)
+	_expect(_arena.bout_finished, "the tap ends the roll")
+	_coach._physics_process(PracticeCoach.TAP_REST_SEC - 0.1)
+	_expect(_arena.bout_finished, "both stay in the hold for a moment")
+	_coach._physics_process(0.2)
+	_expect(not _arena.bout_finished and _arena.state_machine.current_state == "NEUTRAL" and not _arena.submission_minigame.active, "then they stand up again (%s)" % _arena.state_machine.current_state)
+	_arena._trigger_action("minor")
+	_expect(_arena.is_transitioning, "and the commands work")
+
+
 func _test_defense() -> void:
-	for title: String in ["Block a sweep", "Defend the collar choke"]:
+	for title: String in ["Break the grips", "Defend the collar choke"]:
 		_coach.select(_find(title))
 		_coach._physics_process(2.1)
 		_expect(_arena.is_transitioning and _arena.transition_by_red, "%s: Red attacks" % title)

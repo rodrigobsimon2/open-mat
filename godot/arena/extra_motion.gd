@@ -38,7 +38,16 @@ static func install(rig: FighterRig, library_path: String) -> void:
 	if source == null:
 		push_error("ExtraMotion: missing library %s; run tools/export_paired_motion_library.py" % library_path)
 		return
-	var destination: AnimationLibrary = rig.anim_player.get_animation_library("")
+	_merge(source, rig.anim_player.get_animation_library(""))
+	AnimationCycle.register_events(_manifest_events(library_path))
+
+
+static func _merge(source: AnimationLibrary, destination: AnimationLibrary) -> void:
+	## Every clip that comes in makes each player on the library go through all of them again: with the
+	## gi's 4300 over the 7100 already there, more than a minute and a half to open a bout (27/12/2026).
+	## The players hear of it once, at the end.
+	var news: Array[StringName] = []
+	destination.set_block_signals(true)
 	for clip: StringName in source.get_animation_list():
 		var animation: Animation = source.get_animation(clip)
 		# Every rig shares the fighter scene's library: a clip another rig already put
@@ -50,7 +59,10 @@ static func install(rig: FighterRig, library_path: String) -> void:
 		if destination.has_animation(clip):
 			destination.remove_animation(clip)
 		destination.add_animation(clip, animation)
-	AnimationCycle.register_events(_manifest_events(library_path))
+		news.append(clip)
+	destination.set_block_signals(false)
+	if not news.is_empty():
+		destination.animation_added.emit(news.back())
 
 
 static func _manifest_events(library_path: String) -> Dictionary:

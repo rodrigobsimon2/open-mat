@@ -8,11 +8,14 @@
 //!       on our skeleton (ant_bank's `pairs`, not taken out of each other): <output>.json and .f32
 //!   apart <prefab.bundle> <body.json> <output> <names.txt> <clip.bundle...>
 //!       the pairs named in the file, one a line, taken out of each other (minutes for a hundred)
+//!   calm <body.json> <pairs> <apart> <output>
+//!       the clips of `apart` without the jumps that taking them out of each other put in (a minute)
 //!   links <body.json> <pairs>
 //!       where each technique of `pairs` starts and ends, by the waits its poses look like, as a table
 //!   dump <bundle> <folder> <class...>                 the objects of these classes as JSON, one a file
 
 mod bundle;
+mod calm;
 mod clip;
 mod links;
 mod skeleton;
@@ -118,9 +121,10 @@ fn main() -> Result<()> {
         Some("glb") if args.len() > 3 => export(&args[1], &args[2], &args[3..]),
         Some("pairs") if args.len() > 4 => pairs(&args[1], &args[2], &args[3], None, &args[4..]),
         Some("apart") if args.len() > 5 => pairs(&args[1], &args[2], &args[3], Some(&names(&std::fs::read_to_string(&args[4])?)), &args[5..]),
+        Some("calm") if args.len() == 5 => calm::write(&Body::parse(&std::fs::read_to_string(&args[1])?).map_err(Error::msg)?, &args[2], &args[3], &args[4]),
         Some("links") if args.len() == 3 => links(&args[1], &args[2]),
         Some("dump") if args.len() > 3 => dump(&args[1], &args[2], &args[3..]),
-        _ => bail!("usage: unity_clips list <prefab> <clips...> | glb <prefab> <folder> <clips...> | pairs <prefab> <body.json> <output> <clips...> | apart <prefab> <body.json> <output> <names.txt> <clips...> | links <body.json> <pairs> | dump <bundle> <folder> <classes...>"),
+        _ => bail!("usage: unity_clips list <prefab> <clips...> | glb <prefab> <folder> <clips...> | pairs <prefab> <body.json> <output> <clips...> | apart <prefab> <body.json> <output> <names.txt> <clips...> | calm <body.json> <pairs> <apart> <output> | links <body.json> <pairs> | dump <bundle> <folder> <classes...>"),
     }
 }
 

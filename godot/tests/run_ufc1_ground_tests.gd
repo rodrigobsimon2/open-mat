@@ -190,12 +190,15 @@ func _place(state: String, track: String, side: int, by_red: bool) -> void:
 	_arena.state_machine.stamina_b = StaminaPool.new()
 	_arena.ground = _new_ground()
 	_arena._enter_idle_state(state)
+	if state == "NEUTRAL":
+		_advance(1.0)  # out of the blend: a shot is measured from where the two stand
 
 
 func _route_playing(state: String, track: String, clip: String) -> Dictionary:
-	for entry: Dictionary in GrapplingArena._routes_for_track(state, track, _rules()).values():
-		if str(entry["clip"]) == clip:
-			return entry.duplicate()
+	for shared: Dictionary in GrapplingArena._routes_for_track(state, track, _rules()).values():
+		for entry: Dictionary in shared.get("variants", [shared]):
+			if str(entry["clip"]) == clip:
+				return entry.duplicate()
 	return {}
 
 

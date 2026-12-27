@@ -168,7 +168,7 @@ fn unwrapped(fighter: Fitted, frames: usize) -> Fitted {
 }
 
 /// Most skin points visibly inside the other body in one frame, and the deepest of the clip.
-fn visible(body: &Body, pair: &[Fitted; 2]) -> (usize, f64) {
+pub fn visible(body: &Body, pair: &[Fitted; 2]) -> (usize, f64) {
     let mut worst = (0, 0.0f64);
     for frame in (0..pair[0].poses.len()).step_by(SAMPLE_EVERY) {
         let skins = [0, 1].map(|fighter: usize| posed(body, &body.places(&pair[fighter].poses[frame])));

@@ -28,7 +28,7 @@ func _run() -> void:
 	for key: String in _bank()["takes"]:
 		for take: Dictionary in _bank()["takes"][key]:
 			_test_take(key, take, 1, false)
-			_test_take(key, take, -1, true)
+			_test_take(key, take, -1 if TurtleSide.keeps_side(key.get_slice("|", 0)) else 1, true)
 	for hold: String in _bank()["holds"]:
 		if _bank()["holds"][hold]["games_escape"]:
 			_test_shared_hold(hold)
@@ -61,15 +61,25 @@ func _test_every_input() -> void:
 		var state: String = str(route["state"])
 		var routes: Dictionary = GrapplingArena._routes_for_track(state, str(route["role"]), GI_RULES)
 		var bound: bool = ControlScheme.layout(routes, state).any(func(binding: ControlScheme.Binding) -> bool:
-			return routes.has(binding.slot) and routes[binding.slot]["clip"] == route["clip"] and not binding.input.is_empty())
+			return routes.has(binding.slot) and _asks_for(routes[binding.slot], str(route["clip"])) and not binding.input.is_empty())
 		_expect(bound or route["kind"] == "D", "%s %s has buttons for %s" % [state, route["role"], route["clip"]])
+
+
+func _asks_for(entry: Dictionary, clip: String) -> bool:
+	return (entry.get("variants", [entry]) as Array).any(func(one: Dictionary) -> bool: return one["clip"] == clip)
 
 
 func _test_names() -> void:
 	for state: String in _bank()["states"]:
 		_expect(OriginalRoutes.TITLES.has(state), state + " has a name")
-		var arm: bool = state.contains("LOCK_") and not state.contains("CHOKE")
-		_expect(RouteTags.sub_kind(state) == ("sub_arm" if arm else "sub_choke"), "%s is a %s" % [state, RouteTags.sub_kind(state)])
+		if state.begins_with("SUBMIT_"):
+			_expect(RouteTags.sub_kind(state) == _kind(state), "%s is a %s" % [state, RouteTags.sub_kind(state)])
+
+
+func _kind(hold: String) -> String:
+	if hold.contains("LOCK_") and not hold.contains("CHOKE"):
+		return RouteTags.SUB_ARM
+	return RouteTags.SUB_LEG if hold.contains("BANANASPLIT") or hold.contains("ELECTRICCHAIR") else RouteTags.SUB_CHOKE
 
 
 ## Three in four moves that have a technique of the gi show it.

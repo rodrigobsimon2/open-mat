@@ -18,6 +18,7 @@ func _run() -> void:
 	_test_partner_window(opponent)
 	_test_one_shot_clip(rig)
 	_test_finished_one_shot_holds_its_pose(rig)
+	_test_end_keeps_the_caches(rig)
 	_test_wrap_inside_window(rig)
 	_test_step_seam_is_blended(rig)
 	_test_invalid_delta_ignored(rig)
@@ -80,7 +81,7 @@ func _test_finished_one_shot_holds_its_pose(rig: FighterRig) -> void:
 	var length: float = rig.anim_player.get_animation("HA000_00_A").length
 	for _step: int in range(8):
 		rig.advance_pose(length / 6.0)
-	_expect(not rig.anim_player.is_playing(), "the one-shot has finished")
+	_expect(not rig.animation_cycle.running(rig.anim_player), "the one-shot has finished")
 	var hand: Vector3 = rig.get_bone_world_position("Bip L Hand")
 	var pelvis: Vector3 = rig.get_bone_world_position("Bip Pelvis")
 	for _step: int in range(5):
@@ -93,6 +94,38 @@ func _test_finished_one_shot_holds_its_pose(rig: FighterRig) -> void:
 	rig.play_clip("HA000_00_A", true, 0.0)
 	rig.advance_pose(0.2)
 	_expect(rig.anim_player.is_playing(), "the next clip plays normally afterwards")
+
+
+func _test_end_keeps_the_caches(rig: FighterRig) -> void:
+	# Regression (27/12/2026, "a finalização trava/buga o game"): a clip that finished cleared the
+	# player's caches, and the next one took 30 ms a fighter to start.
+	var seen: Dictionary = {"cleared": 0, "ended": []}
+	var count: Callable = func() -> void: seen["cleared"] += 1
+	var ended: Callable = func(clip: String) -> void: (seen["ended"] as Array).append(clip)
+	rig.pose_clip_at("HA000_00_A", false, 0.0)
+	rig.anim_player.caches_cleared.connect(count)
+	rig.clip_finished.connect(ended)
+	var length: float = rig.anim_player.get_animation("HG201_00_A").length
+	for backwards: bool in [false, true]:
+		rig.pose_clip_at("HG201_00_A", false, length if backwards else 0.0)
+		rig.crossfade_to("HG201_00_A", false, 0.0, backwards)
+		rig.advance_pose(length * 0.5)
+		_expect(absf(rig.current_position() - length * 0.5) < 0.01, "halfway, backwards %s (%.2f)" % [backwards, rig.current_position()])
+		for _step: int in 3:
+			rig.advance_pose(length * 0.3)
+		_expect(absf(rig.current_position() - (0.0 if backwards else length)) < 0.001, "it rests on its last pose, backwards %s (%.4f)" % [backwards, rig.current_position()])
+	_expect(seen["ended"] == ["HG201_00_A", "HG201_00_A"], "each end is told once (%s)" % [seen["ended"]])
+	rig.crossfade_to("HG201_00_A", false, 0.0)
+	rig.crossfade_to("HG201_00_A", false, 0.0)
+	rig.advance_pose(0.2)
+	_expect(absf(rig.current_position() - 0.2) < 0.001, "asked again after its end it starts over (%.2f)" % rig.current_position())
+	rig.advance_pose(length)
+	rig.play_clip("HG201_00_A", false, 0.0)
+	rig.advance_pose(0.1)
+	_expect(absf(rig.current_position() - 0.1) < 0.001, "and so by play_clip (%.2f)" % rig.current_position())
+	_expect(seen["cleared"] == 0, "the caches were cleared %d times" % seen["cleared"])
+	rig.anim_player.caches_cleared.disconnect(count)
+	rig.clip_finished.disconnect(ended)
 
 
 func _test_wrap_inside_window(rig: FighterRig) -> void:

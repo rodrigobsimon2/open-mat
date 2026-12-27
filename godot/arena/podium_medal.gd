@@ -42,7 +42,9 @@ static func hang(wearer: FighterRig, placement: int, nth: int = 0) -> PodiumMeda
 		return null
 	var body: HumanPart = HumanAssembler.part(part_of(look))
 	var lace: MedalLace = load(lace_path(look, nth)) as MedalLace
-	var on: MedalLace.Placed = lace.placed(body, look.morph_weights())
+	var weights: Dictionary = look.morph_weights()
+	weights.erase(HumanAssembler.UNDER_GI)  # the ribbon lies on the chest and the lapels, not on the skin sunk under them
+	var on: MedalLace.Placed = lace.placed(body, weights)
 	var medal: PodiumMedal = PodiumMedal.new()
 	medal.name = "PodiumMedal%d" % nth
 	medal.mesh = ArrayMesh.new()

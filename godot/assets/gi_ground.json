@@ -1,9 +1,321 @@
 {
+ "answers": {
+  "CLINCH_L_SCT|A|GI_7": {
+   "counter_side": 1,
+   "reverse": "GI_12",
+   "reverse_next": "GROUND_SIDECTRL",
+   "reverse_side": -1,
+   "reverse_then": "B"
+  },
+  "CLINCH_L_SCT|A|GI_9": {
+   "counter_side": 1,
+   "reverse": "GI_23",
+   "reverse_next": "GROUND_SIDECTRL",
+   "reverse_side": -1,
+   "reverse_then": "B"
+  },
+  "CLINCH_MUE|A|GI_5": {
+   "counter_side": 1,
+   "reverse": "GI_12",
+   "reverse_next": "GROUND_SIDECTRL",
+   "reverse_side": -1,
+   "reverse_then": "B"
+  },
+  "NEUTRAL|A|GI_1": {
+   "counter_side": 1,
+   "reverse": "GI_23",
+   "reverse_next": "GROUND_SIDECTRL",
+   "reverse_side": -1,
+   "reverse_then": "B"
+  }
+ },
+ "blocks": {
+  "GROUND_BACKMOUNTFACEUP": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_166",
+     "end_error_m": 0.399,
+     "side": -1,
+     "start_error_m": 0.084
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_164",
+     "end_error_m": 0.214,
+     "side": 1,
+     "start_error_m": 0.096
+    }
+   ]
+  },
+  "GROUND_BACKSIDECTRL": {
+   "B": [
+    {
+     "clip": "GI_BLOCK_142",
+     "end_error_m": 0.189,
+     "side": 1,
+     "start_error_m": 0.026
+    }
+   ]
+  },
+  "GROUND_DEEPHALFGUARD": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_93_C",
+     "end_error_m": 0.373,
+     "side": 1,
+     "start_error_m": 0.056
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_93_B",
+     "end_error_m": 0.241,
+     "side": 1,
+     "start_error_m": 0.05
+    }
+   ]
+  },
+  "GROUND_HALFGUARD": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_112_C",
+     "end_error_m": 0.246,
+     "side": -1,
+     "start_error_m": 0.087
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_112_B",
+     "end_error_m": 0.253,
+     "side": -1,
+     "start_error_m": 0.1
+    }
+   ]
+  },
+  "GROUND_HALFGUARDCLINCH": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_112_C",
+     "end_error_m": 0.277,
+     "side": -1,
+     "start_error_m": 0.373
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_112_B",
+     "end_error_m": 0.343,
+     "side": -1,
+     "start_error_m": 0.375
+    }
+   ]
+  },
+  "GROUND_MOUNT": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_154",
+     "end_error_m": 0.038,
+     "side": -1,
+     "start_error_m": 0.039
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_152",
+     "end_error_m": 0.274,
+     "side": -1,
+     "start_error_m": 0.039
+    }
+   ]
+  },
+  "GROUND_MOUNTCLINCH": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_154",
+     "end_error_m": 0.257,
+     "side": -1,
+     "start_error_m": 0.265
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_152",
+     "end_error_m": 0.239,
+     "side": -1,
+     "start_error_m": 0.248
+    }
+   ]
+  },
+  "GROUND_OPENGUARD": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_59_C",
+     "end_error_m": 0.26,
+     "side": 1,
+     "start_error_m": 0.098
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_59_B",
+     "end_error_m": 0.047,
+     "side": 1,
+     "start_error_m": 0.051
+    }
+   ]
+  },
+  "GROUND_OPENGUARDCLINCH": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_80",
+     "end_error_m": 0.229,
+     "side": -1,
+     "start_error_m": 0.04
+    }
+   ]
+  },
+  "GROUND_RIVASPIDERGUARD": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_59_C",
+     "end_error_m": 0.293,
+     "side": 1,
+     "start_error_m": 0.226
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_59_B",
+     "end_error_m": 0.201,
+     "side": 1,
+     "start_error_m": 0.201
+    }
+   ]
+  },
+  "GROUND_SIDECTRL": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_127",
+     "end_error_m": 0.445,
+     "side": 1,
+     "start_error_m": 0.041
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_126",
+     "end_error_m": 0.231,
+     "side": 1,
+     "start_error_m": 0.013
+    }
+   ]
+  },
+  "GROUND_SPIDERGUARD": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_59_C",
+     "end_error_m": 0.241,
+     "side": -1,
+     "start_error_m": 0.257
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_59_B",
+     "end_error_m": 0.24,
+     "side": -1,
+     "start_error_m": 0.237
+    }
+   ]
+  },
+  "NEUTRAL": {
+   "A": [
+    {
+     "clip": "GI_BLOCK_24",
+     "end_error_m": 0.345,
+     "side": 1,
+     "start_error_m": 0.346
+    }
+   ],
+   "B": [
+    {
+     "clip": "GI_BLOCK_24",
+     "end_error_m": 0.345,
+     "side": 1,
+     "start_error_m": 0.346
+    }
+   ]
+  }
+ },
+ "cameras": {
+  "CA010_02|GI_WAIT_MUE": [
+   0.016,
+   1.563,
+   6.5
+  ],
+  "CB010_00|GI_WAIT_L_SCT": [
+   0.045,
+   1.602,
+   1.8
+  ],
+  "HA000_00|GI_WAIT_OPENGUARD": [
+   -0.086,
+   0.753,
+   4.6
+  ],
+  "HA000_00|GI_WAIT_RIVASPIDERGUARD": [
+   -0.09,
+   3.085,
+   174.5
+  ],
+  "HA000_00|GI_WAIT_SPIDERGUARD": [
+   -0.057,
+   3.406,
+   173.0
+  ],
+  "HB000_02|mirror/GI_WAIT_OPENGUARDCLINCH": [
+   0.114,
+   0.999,
+   -4.8
+  ],
+  "HD000_00|GI_WAIT_DEEPHALFGUARD": [
+   0.316,
+   1.713,
+   -15.9
+  ],
+  "HD000_00|mirror/GI_WAIT_HALFGUARD": [
+   -1.078,
+   1.508,
+   57.4
+  ],
+  "HG000_00|GI_WAIT_SIDECTRL": [
+   0.213,
+   1.245,
+   -17.0
+  ],
+  "HJ000_00|mirror/GI_WAIT_MOUNT": [
+   0.016,
+   0.993,
+   -3.6
+  ],
+  "HP000_00|mirror/GI_WAIT_BACKMOUNTFACEUP": [
+   -0.311,
+   1.436,
+   6.3
+  ],
+  "HT000_00|GI_WAIT_BACKSIDECTRL": [
+   -0.163,
+   3.389,
+   167.2
+  ]
+ },
  "holds": {
   "GI_100": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.366
+    "end_error_m": 0.039
    },
    "games_escape": false,
    "track": "A",
@@ -12,7 +324,7 @@
   "GI_101": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.359
+    "end_error_m": 0.042
    },
    "games_escape": false,
    "track": "A",
@@ -23,10 +335,28 @@
    "track": "A",
    "wins": 1
   },
+  "GI_109": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.138
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_110": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.0
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
   "GI_113": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.23
+    "end_error_m": 0.021
    },
    "games_escape": false,
    "track": "A",
@@ -38,7 +368,11 @@
    "wins": 1
   },
   "GI_116": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.025
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
@@ -48,14 +382,18 @@
    "wins": 1
   },
   "GI_118": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.059
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_119": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.231
+    "end_error_m": 0.017
    },
    "games_escape": false,
    "track": "A",
@@ -64,7 +402,7 @@
   "GI_120": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.228
+    "end_error_m": 0.018
    },
    "games_escape": false,
    "track": "A",
@@ -73,7 +411,7 @@
   "GI_123": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.268
+    "end_error_m": 0.128
    },
    "games_escape": false,
    "track": "A",
@@ -82,21 +420,61 @@
   "GI_124": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.377
+    "end_error_m": 0.084
    },
    "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_125": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.045
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_129": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.217
+    "end_error_m": 0.028
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_130": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.036
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_131": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.027
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_132": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.036
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_133": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.047
    },
    "games_escape": false,
    "track": "A",
@@ -105,7 +483,7 @@
   "GI_134": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.204
+    "end_error_m": 0.033
    },
    "games_escape": false,
    "track": "A",
@@ -114,26 +492,43 @@
   "GI_135": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.204
+    "end_error_m": 0.033
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_136": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.025
    },
    "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_137": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.044
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_138": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.034
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_144": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.228
+    "end_error_m": 0.03
    },
    "games_escape": false,
    "track": "A",
@@ -144,10 +539,15 @@
    "track": "A",
    "wins": 1
   },
+  "GI_146": {
+   "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
   "GI_147": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.214
+    "end_error_m": 0.04
    },
    "games_escape": false,
    "track": "A",
@@ -156,7 +556,7 @@
   "GI_148": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.214
+    "end_error_m": 0.04
    },
    "games_escape": false,
    "track": "A",
@@ -172,6 +572,15 @@
    "track": "A",
    "wins": 1
   },
+  "GI_151": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.023
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
   "GI_156": {
    "games_escape": true,
    "track": "A",
@@ -180,7 +589,7 @@
   "GI_157": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.394
+    "end_error_m": 0.118
    },
    "games_escape": false,
    "track": "A",
@@ -189,7 +598,7 @@
   "GI_158": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.398
+    "end_error_m": 0.088
    },
    "games_escape": false,
    "track": "A",
@@ -198,7 +607,7 @@
   "GI_160": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.399
+    "end_error_m": 0.033
    },
    "games_escape": false,
    "track": "A",
@@ -206,6 +615,33 @@
   },
   "GI_161": {
    "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_162": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.098
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_163": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.036
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_168": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.146
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
@@ -220,7 +656,11 @@
    "wins": 1
   },
   "GI_36": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.032
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
@@ -234,13 +674,76 @@
    "track": "A",
    "wins": 1
   },
+  "GI_39": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.119
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_40": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.066
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_41": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.077
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_42": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.0
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
   "GI_43": {
    "games_escape": true,
    "track": "A",
    "wins": 1
   },
+  "GI_44": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.04
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_45": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.054
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
   "GI_46": {
    "games_escape": true,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_56": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.031
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
@@ -252,14 +755,18 @@
   "GI_68": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.219
+    "end_error_m": 0.038
    },
    "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_69": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.021
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
@@ -276,21 +783,25 @@
   "GI_72": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.282
+    "end_error_m": 0.031
    },
    "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_73": {
-   "games_escape": true,
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.033
+   },
+   "games_escape": false,
    "track": "A",
    "wins": 1
   },
   "GI_74": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.281
+    "end_error_m": 0.014
    },
    "games_escape": false,
    "track": "A",
@@ -299,7 +810,16 @@
   "GI_75": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.283
+    "end_error_m": 0.024
+   },
+   "games_escape": false,
+   "track": "A",
+   "wins": 1
+  },
+  "GI_90": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.032
    },
    "games_escape": false,
    "track": "A",
@@ -308,28 +828,161 @@
   "GI_99": {
    "breaks_back": true,
    "denied": {
-    "end_error_m": 0.381
+    "end_error_m": 0.123
    },
    "games_escape": false,
    "track": "A",
    "wins": 1
   }
  },
+ "like": {
+  "GROUND_DEEPHALFGUARD": "GROUND_HALFGUARD",
+  "GROUND_RIVASPIDERGUARD": "GROUND_OPENGUARD",
+  "GROUND_SPIDERGUARD": "GROUND_OPENGUARD"
+ },
  "routes": [
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_1",
+   "clip_side": 1,
+   "cmd": 1951,
+   "end_error_m": 0.216,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.455,
+   "state": "NEUTRAL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_7",
+   "clip_side": 1,
+   "cmd": 1952,
+   "end_error_m": 0.569,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.025,
+   "state": "CLINCH_L_SCT",
+   "then": "A"
+  },
   {
    "action": "gi",
    "blue": "A",
    "clip": "GI_9",
    "clip_side": 1,
-   "cmd": 1951,
-   "end_error_m": 0.209,
+   "cmd": 1953,
+   "end_error_m": 0.194,
+   "kind": "U",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.067,
+   "state": "CLINCH_L_SCT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_5",
+   "clip_side": 1,
+   "cmd": 1954,
+   "end_error_m": 0.474,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.174,
+   "state": "CLINCH_MUE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_16",
+   "clip_side": 1,
+   "cmd": 1955,
+   "end_error_m": 0.257,
    "kind": "U",
    "next": "GROUND_OPENGUARD",
    "playable": true,
    "role": "A",
-   "side": 1,
-   "start_error_m": 0.468,
+   "side": -1,
+   "start_error_m": 0.05,
    "state": "CLINCH_L_SCT",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_18",
+   "clip_side": 1,
+   "cmd": 1956,
+   "end_error_m": 0.339,
+   "kind": "U",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.088,
+   "state": "CLINCH_L_SCT",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_26",
+   "clip_side": 1,
+   "cmd": 1957,
+   "end_error_m": 0.316,
+   "kind": "U",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.115,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_28",
+   "clip_side": 1,
+   "cmd": 1958,
+   "end_error_m": 0.364,
+   "kind": "U",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.05,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_31",
+   "clip_side": 1,
+   "cmd": 1959,
+   "end_error_m": 0.286,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.12,
+   "state": "GROUND_OPENGUARD",
    "then": "A"
   },
   {
@@ -337,63 +990,143 @@
    "blue": "B",
    "clip": "GI_25",
    "clip_side": 1,
-   "cmd": 1952,
-   "end_error_m": 0.249,
+   "cmd": 1960,
+   "end_error_m": 0.278,
    "kind": "U",
-   "next": "GROUND_OPENGUARD",
+   "next": "GROUND_OPENGUARDCLINCH",
    "playable": true,
    "role": "B",
-   "side": 1,
-   "start_error_m": 0.433,
-   "state": "GROUND_OPENGUARD",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "GROUND_SPIDERGUARD",
    "then": "A"
   },
   {
    "action": "gi",
    "blue": "B",
-   "clip": "GI_26",
-   "clip_side": -1,
-   "cmd": 1953,
-   "end_error_m": 0.191,
+   "clip": "GI_52",
+   "clip_side": 1,
+   "cmd": 1961,
+   "end_error_m": 0.041,
    "kind": "U",
-   "next": "GROUND_HALFGUARD",
+   "next": "GROUND_MOUNT",
    "playable": true,
    "role": "B",
    "side": -1,
-   "start_error_m": 0.328,
-   "state": "GROUND_OPENGUARD",
+   "start_error_m": 0.022,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_48",
+   "clip_side": 1,
+   "cmd": 1962,
+   "end_error_m": 0.301,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.04,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_27",
+   "clip_side": 1,
+   "cmd": 1963,
+   "end_error_m": 0.199,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.054,
+   "state": "GROUND_RIVASPIDERGUARD",
    "then": "A"
   },
   {
    "action": "gi",
    "blue": "B",
    "clip": "GI_53",
-   "clip_side": -1,
-   "cmd": 1954,
-   "end_error_m": 0.297,
+   "clip_side": 1,
+   "cmd": 1964,
+   "end_error_m": 0.467,
    "kind": "U",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
    "role": "B",
    "side": 1,
-   "start_error_m": 0.313,
-   "state": "GROUND_OPENGUARD",
+   "start_error_m": 0.038,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_51",
+   "clip_side": 1,
+   "cmd": 1965,
+   "end_error_m": 0.072,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.155,
+   "state": "GROUND_RIVASPIDERGUARD",
    "then": "A"
   },
   {
    "action": "gi",
    "blue": "B",
-   "clip": "GI_84",
-   "clip_side": 1,
-   "cmd": 1955,
-   "end_error_m": 0.293,
+   "clip": "GI_60",
+   "clip_side": -1,
+   "cmd": 1966,
+   "end_error_m": 0.305,
+   "kind": "U",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.026,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_66",
+   "clip_side": -1,
+   "cmd": 1967,
+   "end_error_m": 0.442,
    "kind": "U",
    "next": "GROUND_OPENGUARD",
    "playable": true,
    "role": "B",
-   "side": 1,
-   "start_error_m": 0.409,
-   "state": "GROUND_HALFGUARD",
+   "side": -1,
+   "start_error_m": 0.063,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_79",
+   "clip_side": -1,
+   "cmd": 1968,
+   "end_error_m": 0.503,
+   "kind": "U",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.056,
+   "state": "GROUND_OPENGUARDCLINCH",
    "then": "A"
   },
   {
@@ -401,14 +1134,30 @@
    "blue": "B",
    "clip": "GI_95",
    "clip_side": -1,
-   "cmd": 1956,
-   "end_error_m": 0.203,
+   "cmd": 1969,
+   "end_error_m": 0.231,
    "kind": "U",
    "next": "GROUND_BACKSIDECTRL",
    "playable": true,
    "role": "B",
    "side": -1,
-   "start_error_m": 0.377,
+   "start_error_m": 0.033,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_97",
+   "clip_side": -1,
+   "cmd": 1970,
+   "end_error_m": 0.345,
+   "kind": "U",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.115,
    "state": "GROUND_HALFGUARD",
    "then": "A"
   },
@@ -417,15 +1166,95 @@
    "blue": "B",
    "clip": "GI_111",
    "clip_side": -1,
-   "cmd": 1957,
-   "end_error_m": 0.18,
+   "cmd": 1971,
+   "end_error_m": 0.473,
    "kind": "U",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
    "role": "B",
-   "side": -1,
-   "start_error_m": 0.372,
+   "side": 1,
+   "start_error_m": 0.126,
    "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_81",
+   "clip_side": 1,
+   "cmd": 1972,
+   "end_error_m": 0.38,
+   "kind": "U",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.041,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_92",
+   "clip_side": 1,
+   "cmd": 1973,
+   "end_error_m": 0.308,
+   "kind": "U",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.036,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_86",
+   "clip_side": 1,
+   "cmd": 1974,
+   "end_error_m": 0.329,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.042,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_88",
+   "clip_side": 1,
+   "cmd": 1975,
+   "end_error_m": 0.293,
+   "kind": "U",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.038,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_89",
+   "clip_side": 1,
+   "cmd": 1976,
+   "end_error_m": 0.301,
+   "kind": "U",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.018,
+   "state": "GROUND_DEEPHALFGUARD",
    "then": "A"
   },
   {
@@ -433,14 +1262,14 @@
    "blue": "A",
    "clip": "GI_122",
    "clip_side": 1,
-   "cmd": 1958,
-   "end_error_m": 0.338,
+   "cmd": 1977,
+   "end_error_m": 0.309,
    "kind": "U",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
    "role": "A",
-   "side": 1,
-   "start_error_m": 0.233,
+   "side": -1,
+   "start_error_m": 0.036,
    "state": "GROUND_SIDECTRL",
    "then": "A"
   },
@@ -449,14 +1278,14 @@
    "blue": "A",
    "clip": "GI_140",
    "clip_side": 1,
-   "cmd": 1959,
-   "end_error_m": 0.291,
+   "cmd": 1978,
+   "end_error_m": 0.188,
    "kind": "U",
    "next": "GROUND_SIDECTRL",
    "playable": true,
    "role": "A",
    "side": -1,
-   "start_error_m": 0.212,
+   "start_error_m": 0.021,
    "state": "GROUND_BACKSIDECTRL",
    "then": "A"
   },
@@ -465,15 +1294,159 @@
    "blue": "A",
    "clip": "GI_167",
    "clip_side": -1,
-   "cmd": 1960,
-   "end_error_m": 0.259,
+   "cmd": 1979,
+   "end_error_m": 0.185,
    "kind": "U",
-   "next": "GROUND_SALLAVERYCLINCH",
+   "next": "GROUND_SIDECTRL",
    "playable": true,
    "role": "A",
    "side": -1,
-   "start_error_m": 0.401,
+   "start_error_m": 0.036,
    "state": "GROUND_BACKMOUNTFACEUP",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_88_BACK",
+   "clip_side": -1,
+   "cmd": 1980,
+   "end_error_m": 0.038,
+   "kind": "U",
+   "next": "GROUND_DEEPHALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.293,
+   "state": "GROUND_HALFGUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_TO_SPIDERGUARD",
+   "clip_side": -1,
+   "cmd": 1981,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "GROUND_SPIDERGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.278,
+   "state": "GROUND_OPENGUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_TO_RIVASPIDERGUARD",
+   "clip_side": 1,
+   "cmd": 1982,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "GROUND_RIVASPIDERGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.222,
+   "state": "GROUND_OPENGUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_TO_OPENGUARD",
+   "clip_side": -1,
+   "cmd": 1983,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.2,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_TO_RIVASPIDERGUARD",
+   "clip_side": -1,
+   "cmd": 1984,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "GROUND_RIVASPIDERGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.209,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_TO_OPENGUARD",
+   "clip_side": 1,
+   "cmd": 1985,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.21,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_TO_SPIDERGUARD",
+   "clip_side": -1,
+   "cmd": 1986,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "GROUND_SPIDERGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.28,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_59_C",
+   "clip_side": -1,
+   "cmd": 1987,
+   "end_error_m": 0.26,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.257,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_59_C",
+   "clip_side": 1,
+   "cmd": 1988,
+   "end_error_m": 0.26,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.226,
+   "state": "GROUND_RIVASPIDERGUARD",
    "then": "A"
   },
   {
@@ -481,30 +1454,46 @@
    "blue": "A",
    "clip": "GI_20_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1961,
+   "cmd": 1989,
    "end_error_m": 0.279,
    "kind": "S",
    "next": "SUBMIT_TRIANGLE_GUARD",
    "playable": true,
    "role": "A",
    "side": 1,
-   "start_error_m": 0.468,
+   "start_error_m": 0.034,
    "state": "CLINCH_L_SCT",
    "then": "A"
   },
   {
    "action": "gi",
-   "blue": "B",
-   "clip": "GI_37_ATTEMPT_00",
+   "blue": "A",
+   "clip": "GI_57_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1962,
-   "end_error_m": 0.276,
+   "cmd": 1990,
+   "end_error_m": 0.23,
    "kind": "S",
    "next": "SUBMIT_ARMBAR_MOUNT",
    "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.313,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_41_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1991,
+   "end_error_m": 0.408,
+   "kind": "S",
+   "next": "SUBMIT_TOEHOLD",
+   "playable": true,
    "role": "B",
    "side": -1,
-   "start_error_m": 0.429,
+   "start_error_m": 0.077,
    "state": "GROUND_OPENGUARD",
    "then": "A"
   },
@@ -512,63 +1501,191 @@
    "action": "gi",
    "blue": "B",
    "clip": "GI_43_ATTEMPT_00",
-   "clip_side": -1,
-   "cmd": 1963,
+   "clip_side": 1,
+   "cmd": 1992,
    "end_error_m": 0.269,
    "kind": "S",
    "next": "SUBMIT_LINEAR_GOGOPLATA_FROM_B",
    "playable": true,
    "role": "B",
-   "side": -1,
-   "start_error_m": 0.36,
+   "side": 1,
+   "start_error_m": 0.055,
    "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_36_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1993,
+   "end_error_m": 0.242,
+   "kind": "S",
+   "next": "SUBMIT_TRIANGLE_GUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.032,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_37_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1994,
+   "end_error_m": 0.276,
+   "kind": "S",
+   "next": "SUBMIT_ARMBAR_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.047,
+   "state": "GROUND_SPIDERGUARD",
    "then": "A"
   },
   {
    "action": "gi",
    "blue": "A",
-   "clip": "GI_57_ATTEMPT_00",
-   "clip_side": -1,
-   "cmd": 1964,
-   "end_error_m": 0.23,
+   "clip": "GI_46_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1995,
+   "end_error_m": 0.315,
    "kind": "S",
-   "next": "SUBMIT_ARMBAR_MOUNT",
+   "next": "SUBMIT_KNEEBAR",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.173,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_39_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1996,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.119,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_40_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1997,
+   "end_error_m": 0.364,
+   "kind": "S",
+   "next": "SUBMIT_KNEEBAR",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.066,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_42_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1998,
+   "end_error_m": 0.308,
+   "kind": "S",
+   "next": "SUBMIT_ACHILLES",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_44_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 1999,
+   "end_error_m": 0.401,
+   "kind": "S",
+   "next": "SUBMIT_ACHILLES",
    "playable": true,
    "role": "A",
    "side": 1,
-   "start_error_m": 0.38,
-   "state": "GROUND_OPENGUARD",
+   "start_error_m": 0.04,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_45_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2000,
+   "end_error_m": 0.598,
+   "kind": "S",
+   "next": "SUBMIT_TOEHOLD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.054,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_56_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2001,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_TRIANGLE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.031,
+   "state": "GROUND_RIVASPIDERGUARD",
    "then": "A"
   },
   {
    "action": "gi",
    "blue": "B",
    "clip": "GI_68_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1965,
+   "clip_side": -1,
+   "cmd": 2002,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_COLLARCHOKE_GUARD",
    "playable": true,
    "role": "B",
-   "side": 1,
-   "start_error_m": 0.22,
-   "state": "GROUND_OPENGUARD",
+   "side": -1,
+   "start_error_m": 0.038,
+   "state": "GROUND_OPENGUARDCLINCH",
    "then": "A"
   },
   {
    "action": "gi",
    "blue": "B",
-   "clip": "GI_68_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1966,
-   "end_error_m": 0.0,
+   "clip": "GI_69_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2003,
+   "end_error_m": 0.385,
    "kind": "S",
-   "next": "SUBMIT_GI_COLLARCHOKE_GUARD",
+   "next": "SUBMIT_ARMBAR_GUARD",
    "playable": true,
    "role": "B",
    "side": 1,
-   "start_error_m": 0.288,
+   "start_error_m": 0.021,
    "state": "GROUND_OPENGUARDCLINCH",
    "then": "A"
   },
@@ -576,15 +1693,15 @@
    "action": "gi",
    "blue": "B",
    "clip": "GI_72_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1967,
+   "clip_side": -1,
+   "cmd": 2004,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
    "playable": true,
    "role": "B",
-   "side": 1,
-   "start_error_m": 0.285,
+   "side": -1,
+   "start_error_m": 0.031,
    "state": "GROUND_OPENGUARDCLINCH",
    "then": "A"
   },
@@ -592,15 +1709,15 @@
    "action": "gi",
    "blue": "B",
    "clip": "GI_74_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1968,
+   "clip_side": -1,
+   "cmd": 2005,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_WRISTLOCK_GUARD",
    "playable": true,
    "role": "B",
-   "side": 1,
-   "start_error_m": 0.286,
+   "side": -1,
+   "start_error_m": 0.014,
    "state": "GROUND_OPENGUARDCLINCH",
    "then": "A"
   },
@@ -608,15 +1725,15 @@
    "action": "gi",
    "blue": "B",
    "clip": "GI_75_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1969,
+   "clip_side": -1,
+   "cmd": 2006,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_EZEKIELCHOKE_GUARD",
    "playable": true,
    "role": "B",
-   "side": 1,
-   "start_error_m": 0.287,
+   "side": -1,
+   "start_error_m": 0.024,
    "state": "GROUND_OPENGUARDCLINCH",
    "then": "A"
   },
@@ -625,14 +1742,14 @@
    "blue": "A",
    "clip": "GI_99_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1970,
+   "cmd": 2007,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_COLLARCHOKE_HALF",
    "playable": true,
    "role": "A",
    "side": -1,
-   "start_error_m": 0.381,
+   "start_error_m": 0.123,
    "state": "GROUND_HALFGUARD",
    "then": "A"
   },
@@ -641,7 +1758,7 @@
    "blue": "A",
    "clip": "GI_99_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1971,
+   "cmd": 2008,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_COLLARCHOKE_HALF",
@@ -657,14 +1774,14 @@
    "blue": "A",
    "clip": "GI_100_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1972,
+   "cmd": 2009,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_EZEKIELCHOKE_HALF",
    "playable": true,
    "role": "A",
    "side": -1,
-   "start_error_m": 0.373,
+   "start_error_m": 0.039,
    "state": "GROUND_HALFGUARD",
    "then": "A"
   },
@@ -673,7 +1790,7 @@
    "blue": "A",
    "clip": "GI_100_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1973,
+   "cmd": 2010,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_EZEKIELCHOKE_HALF",
@@ -689,7 +1806,23 @@
    "blue": "A",
    "clip": "GI_101_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1974,
+   "cmd": 2011,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_WRISTLOCK_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.042,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_101_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2012,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_WRISTLOCK_HALF",
@@ -705,47 +1838,15 @@
    "blue": "A",
    "clip": "GI_102_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1975,
+   "cmd": 2013,
    "end_error_m": 0.219,
    "kind": "S",
    "next": "SUBMIT_LINEAR_DARCECHORKE",
    "playable": true,
    "role": "A",
    "side": 1,
-   "start_error_m": 0.38,
-   "state": "GROUND_HALFGUARDCLINCH",
-   "then": "A"
-  },
-  {
-   "action": "gi",
-   "blue": "A",
-   "clip": "GI_113_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1976,
-   "end_error_m": 0.0,
-   "kind": "S",
-   "next": "SUBMIT_GI_COLLARCHOKE_SIDE",
-   "playable": true,
-   "role": "A",
-   "side": 1,
-   "start_error_m": 0.23,
-   "state": "GROUND_SIDECTRL",
-   "then": "A"
-  },
-  {
-   "action": "gi",
-   "blue": "A",
-   "clip": "GI_120_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1977,
-   "end_error_m": 0.0,
-   "kind": "S",
-   "next": "SUBMIT_GI_EZEKIELCHOKE_SIDE",
-   "playable": true,
-   "role": "A",
-   "side": 1,
-   "start_error_m": 0.228,
-   "state": "GROUND_SIDECTRL",
+   "start_error_m": 0.128,
+   "state": "GROUND_HALFGUARD",
    "then": "A"
   },
   {
@@ -753,7 +1854,23 @@
    "blue": "A",
    "clip": "GI_124_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1978,
+   "cmd": 2014,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BASEBALLCHOKE_HALF",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.084,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_124_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2015,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_BASEBALLCHOKE_HALF",
@@ -766,17 +1883,161 @@
   },
   {
    "action": "gi",
+   "blue": "B",
+   "clip": "GI_109_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2016,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BANANASPLIT_HALF",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.138,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_109_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2017,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BANANASPLIT_HALF",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.395,
+   "state": "GROUND_HALFGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_168_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2018,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BASEBALLCHOKE_BOTTOM",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.146,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_168_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2019,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_BASEBALLCHOKE_BOTTOM",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.394,
+   "state": "GROUND_HALFGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_90_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2020,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_ELECTRICCHAIR_DEEPHALF",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.032,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_113_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2021,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_COLLARCHOKE_SIDE",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.021,
+   "state": "GROUND_SIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_120_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2022,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_EZEKIELCHOKE_SIDE",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.018,
+   "state": "GROUND_SIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
    "blue": "A",
    "clip": "GI_129_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1979,
+   "cmd": 2023,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_CLOCKCHOKE_TURTLE",
    "playable": true,
    "role": "A",
    "side": 1,
-   "start_error_m": 0.217,
+   "start_error_m": 0.028,
+   "state": "GROUND_BACKSIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_130_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2024,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_CRUCIFIXCHOKE_TURTLE",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.036,
+   "state": "GROUND_BACKSIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_136_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2025,
+   "end_error_m": 0.676,
+   "kind": "S",
+   "next": "SUBMIT_GUILLOTINE_SPRAWL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.025,
    "state": "GROUND_BACKSIDECTRL",
    "then": "A"
   },
@@ -785,14 +2046,30 @@
    "blue": "A",
    "clip": "GI_137_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1980,
+   "cmd": 2026,
    "end_error_m": 0.223,
    "kind": "S",
    "next": "SUBMIT_ARMBAR_MOUNT",
    "playable": true,
    "role": "A",
    "side": -1,
-   "start_error_m": 0.194,
+   "start_error_m": 0.044,
+   "state": "GROUND_BACKSIDECTRL",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_131_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2027,
+   "end_error_m": 0.33,
+   "kind": "S",
+   "next": "SUBMIT_KNEEBAR",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.027,
    "state": "GROUND_BACKSIDECTRL",
    "then": "A"
   },
@@ -800,15 +2077,15 @@
    "action": "gi",
    "blue": "A",
    "clip": "GI_144_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1981,
+   "clip_side": -1,
+   "cmd": 2028,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_COLLARCHOKE_MOUNT",
    "playable": true,
    "role": "A",
-   "side": 1,
-   "start_error_m": 0.232,
+   "side": -1,
+   "start_error_m": 0.03,
    "state": "GROUND_MOUNT",
    "then": "A"
   },
@@ -817,7 +2094,7 @@
    "blue": "A",
    "clip": "GI_144_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1982,
+   "cmd": 2029,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_COLLARCHOKE_MOUNT",
@@ -832,15 +2109,15 @@
    "action": "gi",
    "blue": "A",
    "clip": "GI_147_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1983,
+   "clip_side": -1,
+   "cmd": 2030,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
    "playable": true,
    "role": "A",
-   "side": 1,
-   "start_error_m": 0.219,
+   "side": -1,
+   "start_error_m": 0.04,
    "state": "GROUND_MOUNT",
    "then": "A"
   },
@@ -849,7 +2126,7 @@
    "blue": "A",
    "clip": "GI_147_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1984,
+   "cmd": 2031,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
@@ -864,15 +2141,15 @@
    "action": "gi",
    "blue": "A",
    "clip": "GI_148_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1985,
+   "clip_side": -1,
+   "cmd": 2032,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_WRISTLOCK_MOUNT",
    "playable": true,
    "role": "A",
-   "side": 1,
-   "start_error_m": 0.219,
+   "side": -1,
+   "start_error_m": 0.04,
    "state": "GROUND_MOUNT",
    "then": "A"
   },
@@ -881,7 +2158,7 @@
    "blue": "A",
    "clip": "GI_148_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1986,
+   "cmd": 2033,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_WRISTLOCK_MOUNT",
@@ -895,16 +2172,64 @@
   {
    "action": "gi",
    "blue": "A",
+   "clip": "GI_146_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2034,
+   "end_error_m": 0.316,
+   "kind": "S",
+   "next": "SUBMIT_LINEAR_AMERICANA_FROM_SIDECONTROL_A",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.028,
+   "state": "GROUND_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_151_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2035,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_TRIANGLE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.023,
+   "state": "GROUND_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_151_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2036,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_GI_TRIANGLE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.267,
+   "state": "GROUND_MOUNTCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
    "clip": "GI_157_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1987,
+   "cmd": 2037,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_COLLARCHOKE_BACK",
    "playable": true,
    "role": "A",
    "side": 1,
-   "start_error_m": 0.394,
+   "start_error_m": 0.127,
    "state": "GROUND_BACKMOUNTFACEUP",
    "then": "A"
   },
@@ -913,7 +2238,7 @@
    "blue": "A",
    "clip": "GI_157_ATTEMPT_00",
    "clip_side": 1,
-   "cmd": 1988,
+   "cmd": 2038,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_COLLARCHOKE_BACK",
@@ -928,15 +2253,15 @@
    "action": "gi",
    "blue": "A",
    "clip": "GI_158_ATTEMPT_00",
-   "clip_side": 1,
-   "cmd": 1989,
+   "clip_side": -1,
+   "cmd": 2039,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
    "playable": true,
    "role": "A",
-   "side": 1,
-   "start_error_m": 0.398,
+   "side": -1,
+   "start_error_m": 0.089,
    "state": "GROUND_BACKMOUNTFACEUP",
    "then": "A"
   },
@@ -945,14 +2270,14 @@
    "blue": "A",
    "clip": "GI_158_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1990,
+   "cmd": 2040,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
    "playable": true,
    "role": "A",
    "side": -1,
-   "start_error_m": 0.401,
+   "start_error_m": 0.4,
    "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
    "then": "A"
   },
@@ -961,14 +2286,14 @@
    "blue": "A",
    "clip": "GI_160_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1991,
+   "cmd": 2041,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_TRIANGLE_BACK",
    "playable": true,
    "role": "A",
    "side": -1,
-   "start_error_m": 0.399,
+   "start_error_m": 0.033,
    "state": "GROUND_BACKMOUNTFACEUP",
    "then": "A"
   },
@@ -977,7 +2302,7 @@
    "blue": "A",
    "clip": "GI_160_ATTEMPT_00",
    "clip_side": -1,
-   "cmd": 1992,
+   "cmd": 2042,
    "end_error_m": 0.0,
    "kind": "S",
    "next": "SUBMIT_GI_TRIANGLE_BACK",
@@ -991,15 +2316,79 @@
   {
    "action": "gi",
    "blue": "A",
-   "clip": "GI_68_ATTEMPT_01",
+   "clip": "GI_39_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 1993,
-   "end_error_m": 0.22,
+   "cmd": 2043,
+   "end_error_m": 0.119,
    "kind": "R",
-   "next": "GROUND_OPENGUARD",
+   "next": "GROUND_RIVASPIDERGUARD",
    "playable": true,
    "role": "A",
    "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_39_BREAK",
+   "clip_side": 1,
+   "cmd": 2044,
+   "end_error_m": 0.119,
+   "kind": "D",
+   "next": "GROUND_RIVASPIDERGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_56_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2045,
+   "end_error_m": 0.031,
+   "kind": "R",
+   "next": "GROUND_RIVASPIDERGUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_TRIANGLE_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_56_BREAK",
+   "clip_side": 1,
+   "cmd": 2046,
+   "end_error_m": 0.031,
+   "kind": "D",
+   "next": "GROUND_RIVASPIDERGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_TRIANGLE_MOUNT",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_68_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2047,
+   "end_error_m": 0.038,
+   "kind": "R",
+   "next": "GROUND_OPENGUARDCLINCH",
+   "playable": true,
+   "role": "A",
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_COLLARCHOKE_GUARD",
    "then": "B"
@@ -1009,13 +2398,13 @@
    "blue": "B",
    "clip": "GI_68_BREAK",
    "clip_side": 1,
-   "cmd": 1994,
-   "end_error_m": 0.22,
+   "cmd": 2048,
+   "end_error_m": 0.038,
    "kind": "D",
-   "next": "GROUND_OPENGUARD",
+   "next": "GROUND_OPENGUARDCLINCH",
    "playable": true,
    "role": "B",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_COLLARCHOKE_GUARD",
    "then": "A"
@@ -1023,47 +2412,15 @@
   {
    "action": "gi",
    "blue": "A",
-   "clip": "GI_72_ATTEMPT_01",
-   "clip_side": 1,
-   "cmd": 1995,
-   "end_error_m": 0.285,
-   "kind": "R",
-   "next": "GROUND_OPENGUARDCLINCH",
-   "playable": true,
-   "role": "A",
-   "side": 1,
-   "start_error_m": 0.0,
-   "state": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
-   "then": "B"
-  },
-  {
-   "action": "gi",
-   "blue": "B",
-   "clip": "GI_72_BREAK",
-   "clip_side": 1,
-   "cmd": 1996,
-   "end_error_m": 0.285,
-   "kind": "D",
-   "next": "GROUND_OPENGUARDCLINCH",
-   "playable": true,
-   "role": "B",
-   "side": 1,
-   "start_error_m": 0.0,
-   "state": "SUBMIT_GI_INVERTED_ARMLOCK_GUARD",
-   "then": "A"
-  },
-  {
-   "action": "gi",
-   "blue": "A",
    "clip": "GI_74_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 1997,
-   "end_error_m": 0.286,
+   "cmd": 2049,
+   "end_error_m": 0.014,
    "kind": "R",
    "next": "GROUND_OPENGUARDCLINCH",
    "playable": true,
    "role": "A",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_WRISTLOCK_GUARD",
    "then": "B"
@@ -1073,13 +2430,13 @@
    "blue": "B",
    "clip": "GI_74_BREAK",
    "clip_side": 1,
-   "cmd": 1998,
-   "end_error_m": 0.286,
+   "cmd": 2050,
+   "end_error_m": 0.014,
    "kind": "D",
    "next": "GROUND_OPENGUARDCLINCH",
    "playable": true,
    "role": "B",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_WRISTLOCK_GUARD",
    "then": "A"
@@ -1089,13 +2446,13 @@
    "blue": "A",
    "clip": "GI_75_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 1999,
-   "end_error_m": 0.287,
+   "cmd": 2051,
+   "end_error_m": 0.024,
    "kind": "R",
    "next": "GROUND_OPENGUARDCLINCH",
    "playable": true,
    "role": "A",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_EZEKIELCHOKE_GUARD",
    "then": "B"
@@ -1105,13 +2462,13 @@
    "blue": "B",
    "clip": "GI_75_BREAK",
    "clip_side": 1,
-   "cmd": 2000,
-   "end_error_m": 0.287,
+   "cmd": 2052,
+   "end_error_m": 0.024,
    "kind": "D",
    "next": "GROUND_OPENGUARDCLINCH",
    "playable": true,
    "role": "B",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_EZEKIELCHOKE_GUARD",
    "then": "A"
@@ -1121,8 +2478,8 @@
    "blue": "A",
    "clip": "GI_99_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2001,
-   "end_error_m": 0.381,
+   "cmd": 2053,
+   "end_error_m": 0.123,
    "kind": "R",
    "next": "GROUND_HALFGUARD",
    "playable": true,
@@ -1137,8 +2494,8 @@
    "blue": "B",
    "clip": "GI_99_BREAK",
    "clip_side": 1,
-   "cmd": 2002,
-   "end_error_m": 0.381,
+   "cmd": 2054,
+   "end_error_m": 0.123,
    "kind": "D",
    "next": "GROUND_HALFGUARD",
    "playable": true,
@@ -1153,8 +2510,8 @@
    "blue": "A",
    "clip": "GI_100_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2003,
-   "end_error_m": 0.373,
+   "cmd": 2055,
+   "end_error_m": 0.039,
    "kind": "R",
    "next": "GROUND_HALFGUARD",
    "playable": true,
@@ -1169,8 +2526,8 @@
    "blue": "B",
    "clip": "GI_100_BREAK",
    "clip_side": 1,
-   "cmd": 2004,
-   "end_error_m": 0.373,
+   "cmd": 2056,
+   "end_error_m": 0.039,
    "kind": "D",
    "next": "GROUND_HALFGUARD",
    "playable": true,
@@ -1185,10 +2542,10 @@
    "blue": "A",
    "clip": "GI_101_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2005,
-   "end_error_m": 0.359,
+   "cmd": 2057,
+   "end_error_m": 0.042,
    "kind": "R",
-   "next": "GROUND_HALFGUARDCLINCH",
+   "next": "GROUND_HALFGUARD",
    "playable": true,
    "role": "A",
    "side": -1,
@@ -1201,10 +2558,10 @@
    "blue": "B",
    "clip": "GI_101_BREAK",
    "clip_side": 1,
-   "cmd": 2006,
-   "end_error_m": 0.359,
+   "cmd": 2058,
+   "end_error_m": 0.042,
    "kind": "D",
-   "next": "GROUND_HALFGUARDCLINCH",
+   "next": "GROUND_HALFGUARD",
    "playable": true,
    "role": "B",
    "side": -1,
@@ -1215,10 +2572,138 @@
   {
    "action": "gi",
    "blue": "A",
+   "clip": "GI_124_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2059,
+   "end_error_m": 0.084,
+   "kind": "R",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BASEBALLCHOKE_HALF",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_124_BREAK",
+   "clip_side": 1,
+   "cmd": 2060,
+   "end_error_m": 0.084,
+   "kind": "D",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BASEBALLCHOKE_HALF",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_109_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2061,
+   "end_error_m": 0.138,
+   "kind": "R",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BANANASPLIT_HALF",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_109_BREAK",
+   "clip_side": 1,
+   "cmd": 2062,
+   "end_error_m": 0.138,
+   "kind": "D",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BANANASPLIT_HALF",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_168_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2063,
+   "end_error_m": 0.146,
+   "kind": "R",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BASEBALLCHOKE_BOTTOM",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_168_BREAK",
+   "clip_side": 1,
+   "cmd": 2064,
+   "end_error_m": 0.146,
+   "kind": "D",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_BASEBALLCHOKE_BOTTOM",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "GI_90_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2065,
+   "end_error_m": 0.032,
+   "kind": "R",
+   "next": "GROUND_DEEPHALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_ELECTRICCHAIR_DEEPHALF",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_90_BREAK",
+   "clip_side": 1,
+   "cmd": 2066,
+   "end_error_m": 0.032,
+   "kind": "D",
+   "next": "GROUND_DEEPHALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_ELECTRICCHAIR_DEEPHALF",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
    "clip": "GI_113_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2007,
-   "end_error_m": 0.23,
+   "cmd": 2067,
+   "end_error_m": 0.021,
    "kind": "R",
    "next": "GROUND_SIDECTRL",
    "playable": true,
@@ -1233,8 +2718,8 @@
    "blue": "B",
    "clip": "GI_113_BREAK",
    "clip_side": 1,
-   "cmd": 2008,
-   "end_error_m": 0.23,
+   "cmd": 2068,
+   "end_error_m": 0.021,
    "kind": "D",
    "next": "GROUND_SIDECTRL",
    "playable": true,
@@ -1249,8 +2734,8 @@
    "blue": "A",
    "clip": "GI_120_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2009,
-   "end_error_m": 0.228,
+   "cmd": 2069,
+   "end_error_m": 0.018,
    "kind": "R",
    "next": "GROUND_SIDECTRL",
    "playable": true,
@@ -1265,8 +2750,8 @@
    "blue": "B",
    "clip": "GI_120_BREAK",
    "clip_side": 1,
-   "cmd": 2010,
-   "end_error_m": 0.228,
+   "cmd": 2070,
+   "end_error_m": 0.018,
    "kind": "D",
    "next": "GROUND_SIDECTRL",
    "playable": true,
@@ -1279,42 +2764,10 @@
   {
    "action": "gi",
    "blue": "A",
-   "clip": "GI_124_ATTEMPT_01",
-   "clip_side": 1,
-   "cmd": 2011,
-   "end_error_m": 0.377,
-   "kind": "R",
-   "next": "GROUND_HALFGUARDCLINCH",
-   "playable": true,
-   "role": "A",
-   "side": -1,
-   "start_error_m": 0.0,
-   "state": "SUBMIT_GI_BASEBALLCHOKE_HALF",
-   "then": "A"
-  },
-  {
-   "action": "gi",
-   "blue": "B",
-   "clip": "GI_124_BREAK",
-   "clip_side": 1,
-   "cmd": 2012,
-   "end_error_m": 0.377,
-   "kind": "D",
-   "next": "GROUND_HALFGUARDCLINCH",
-   "playable": true,
-   "role": "B",
-   "side": -1,
-   "start_error_m": 0.0,
-   "state": "SUBMIT_GI_BASEBALLCHOKE_HALF",
-   "then": "B"
-  },
-  {
-   "action": "gi",
-   "blue": "A",
    "clip": "GI_129_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2013,
-   "end_error_m": 0.217,
+   "cmd": 2071,
+   "end_error_m": 0.028,
    "kind": "R",
    "next": "GROUND_BACKSIDECTRL",
    "playable": true,
@@ -1329,8 +2782,8 @@
    "blue": "B",
    "clip": "GI_129_BREAK",
    "clip_side": 1,
-   "cmd": 2014,
-   "end_error_m": 0.217,
+   "cmd": 2072,
+   "end_error_m": 0.028,
    "kind": "D",
    "next": "GROUND_BACKSIDECTRL",
    "playable": true,
@@ -1343,15 +2796,47 @@
   {
    "action": "gi",
    "blue": "A",
+   "clip": "GI_130_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2073,
+   "end_error_m": 0.036,
+   "kind": "R",
+   "next": "GROUND_BACKSIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_CRUCIFIXCHOKE_TURTLE",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "GI_130_BREAK",
+   "clip_side": 1,
+   "cmd": 2074,
+   "end_error_m": 0.036,
+   "kind": "D",
+   "next": "GROUND_BACKSIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_GI_CRUCIFIXCHOKE_TURTLE",
+   "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
    "clip": "GI_144_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2015,
-   "end_error_m": 0.232,
+   "cmd": 2075,
+   "end_error_m": 0.03,
    "kind": "R",
    "next": "GROUND_MOUNT",
    "playable": true,
    "role": "A",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_COLLARCHOKE_MOUNT",
    "then": "A"
@@ -1361,13 +2846,13 @@
    "blue": "B",
    "clip": "GI_144_BREAK",
    "clip_side": 1,
-   "cmd": 2016,
-   "end_error_m": 0.232,
+   "cmd": 2076,
+   "end_error_m": 0.03,
    "kind": "D",
    "next": "GROUND_MOUNT",
    "playable": true,
    "role": "B",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_COLLARCHOKE_MOUNT",
    "then": "B"
@@ -1377,13 +2862,13 @@
    "blue": "A",
    "clip": "GI_147_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2017,
-   "end_error_m": 0.219,
+   "cmd": 2077,
+   "end_error_m": 0.04,
    "kind": "R",
    "next": "GROUND_MOUNT",
    "playable": true,
    "role": "A",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
    "then": "A"
@@ -1393,13 +2878,13 @@
    "blue": "B",
    "clip": "GI_147_BREAK",
    "clip_side": 1,
-   "cmd": 2018,
-   "end_error_m": 0.219,
+   "cmd": 2078,
+   "end_error_m": 0.04,
    "kind": "D",
    "next": "GROUND_MOUNT",
    "playable": true,
    "role": "B",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_EZEKIELCHOKE_MOUNT",
    "then": "B"
@@ -1409,13 +2894,13 @@
    "blue": "A",
    "clip": "GI_148_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2019,
-   "end_error_m": 0.219,
+   "cmd": 2079,
+   "end_error_m": 0.04,
    "kind": "R",
    "next": "GROUND_MOUNT",
    "playable": true,
    "role": "A",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_WRISTLOCK_MOUNT",
    "then": "A"
@@ -1425,13 +2910,13 @@
    "blue": "B",
    "clip": "GI_148_BREAK",
    "clip_side": 1,
-   "cmd": 2020,
-   "end_error_m": 0.219,
+   "cmd": 2080,
+   "end_error_m": 0.04,
    "kind": "D",
    "next": "GROUND_MOUNT",
    "playable": true,
    "role": "B",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_WRISTLOCK_MOUNT",
    "then": "B"
@@ -1441,8 +2926,8 @@
    "blue": "A",
    "clip": "GI_157_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2021,
-   "end_error_m": 0.394,
+   "cmd": 2081,
+   "end_error_m": 0.127,
    "kind": "R",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
@@ -1457,8 +2942,8 @@
    "blue": "B",
    "clip": "GI_157_BREAK",
    "clip_side": 1,
-   "cmd": 2022,
-   "end_error_m": 0.394,
+   "cmd": 2082,
+   "end_error_m": 0.127,
    "kind": "D",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
@@ -1473,13 +2958,13 @@
    "blue": "A",
    "clip": "GI_158_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2023,
-   "end_error_m": 0.398,
+   "cmd": 2083,
+   "end_error_m": 0.089,
    "kind": "R",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
    "role": "A",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
    "then": "A"
@@ -1489,13 +2974,13 @@
    "blue": "B",
    "clip": "GI_158_BREAK",
    "clip_side": 1,
-   "cmd": 2024,
-   "end_error_m": 0.398,
+   "cmd": 2084,
+   "end_error_m": 0.089,
    "kind": "D",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
    "role": "B",
-   "side": 1,
+   "side": -1,
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_BOWANDARROWCHOKE_BACK",
    "then": "B"
@@ -1505,8 +2990,8 @@
    "blue": "A",
    "clip": "GI_160_ATTEMPT_01",
    "clip_side": 1,
-   "cmd": 2025,
-   "end_error_m": 0.399,
+   "cmd": 2085,
+   "end_error_m": 0.033,
    "kind": "R",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
@@ -1521,8 +3006,8 @@
    "blue": "B",
    "clip": "GI_160_BREAK",
    "clip_side": 1,
-   "cmd": 2026,
-   "end_error_m": 0.399,
+   "cmd": 2086,
+   "end_error_m": 0.033,
    "kind": "D",
    "next": "GROUND_BACKMOUNTFACEUP",
    "playable": true,
@@ -1531,9 +3016,109 @@
    "start_error_m": 0.0,
    "state": "SUBMIT_GI_TRIANGLE_BACK",
    "then": "B"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "HA224_00",
+   "clip_side": -1,
+   "cmd": 2087,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "NEUTRAL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.465,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "HA224_00",
+   "clip_side": -1,
+   "cmd": 2088,
+   "end_error_m": 0.361777777777778,
+   "kind": "U",
+   "next": "NEUTRAL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.465,
+   "state": "GROUND_SPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "A",
+   "clip": "HA224_00",
+   "clip_side": -1,
+   "cmd": 2089,
+   "end_error_m": 0.0,
+   "kind": "U",
+   "next": "NEUTRAL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.354,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "HA224_00",
+   "clip_side": -1,
+   "cmd": 2090,
+   "end_error_m": 0.361777777777778,
+   "kind": "U",
+   "next": "NEUTRAL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.354,
+   "state": "GROUND_RIVASPIDERGUARD",
+   "then": "A"
+  },
+  {
+   "action": "gi",
+   "blue": "B",
+   "clip": "UG_GETUP_SUB_HALFGUARD_00",
+   "clip_side": -1,
+   "cmd": 2091,
+   "end_error_m": 0.600888888888889,
+   "kind": "U",
+   "next": "NEUTRAL",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.382,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
   }
  ],
  "states": {
+  "GROUND_DEEPHALFGUARD": {
+   "finish": "",
+   "idle": "GI_WAIT_DEEPHALFGUARD"
+  },
+  "GROUND_RIVASPIDERGUARD": {
+   "finish": "",
+   "idle": "GI_WAIT_RIVASPIDERGUARD"
+  },
+  "GROUND_SPIDERGUARD": {
+   "finish": "",
+   "idle": "GI_WAIT_SPIDERGUARD"
+  },
+  "SUBMIT_GI_BANANASPLIT_HALF": {
+   "finish": "GI_109_WIN_1",
+   "idle": "GI_109_STAGE_5"
+  },
+  "SUBMIT_GI_BASEBALLCHOKE_BOTTOM": {
+   "finish": "GI_168_WIN_1",
+   "idle": "GI_168_STAGE_5"
+  },
   "SUBMIT_GI_BASEBALLCHOKE_HALF": {
    "finish": "GI_124_WIN_1",
    "idle": "GI_124_STAGE_5"
@@ -1566,6 +3151,14 @@
    "finish": "GI_113_WIN_1",
    "idle": "GI_113_STAGE_5"
   },
+  "SUBMIT_GI_CRUCIFIXCHOKE_TURTLE": {
+   "finish": "GI_130_WIN_1",
+   "idle": "GI_130_STAGE_5"
+  },
+  "SUBMIT_GI_ELECTRICCHAIR_DEEPHALF": {
+   "finish": "GI_90_WIN_1",
+   "idle": "GI_90_STAGE_5"
+  },
   "SUBMIT_GI_EZEKIELCHOKE_GUARD": {
    "finish": "GI_75_WIN_1",
    "idle": "GI_75_STAGE_5"
@@ -1583,12 +3176,16 @@
    "idle": "GI_120_STAGE_5"
   },
   "SUBMIT_GI_INVERTED_ARMLOCK_GUARD": {
-   "finish": "GI_72_WIN_1",
-   "idle": "GI_72_STAGE_5"
+   "finish": "GI_39_WIN_1",
+   "idle": "GI_39_STAGE_5"
   },
   "SUBMIT_GI_TRIANGLE_BACK": {
    "finish": "GI_160_WIN_1",
    "idle": "GI_160_STAGE_5"
+  },
+  "SUBMIT_GI_TRIANGLE_MOUNT": {
+   "finish": "GI_56_WIN_1",
+   "idle": "GI_56_STAGE_5"
   },
   "SUBMIT_GI_WRISTLOCK_GUARD": {
    "finish": "GI_74_WIN_1",
@@ -1607,26 +3204,42 @@
   "CLINCH_D_UNDER|A|11603_00": [
    {
     "blue": "A",
-    "clip": "GI_3",
+    "clip": "GI_8",
+    "clip_side": -1,
+    "end_error_m": 0.266,
+    "start_error_m": 0.325
+   },
+   {
+    "blue": "A",
+    "clip": "GI_11",
+    "clip_side": -1,
+    "end_error_m": 0.261,
+    "start_error_m": 0.326
+   }
+  ],
+  "CLINCH_D_UNDER|A|11732_00": [
+   {
+    "blue": "A",
+    "clip": "GI_8",
     "clip_side": 1,
-    "end_error_m": 0.284,
-    "start_error_m": 0.473
+    "end_error_m": 0.266,
+    "start_error_m": 0.198
+   },
+   {
+    "blue": "A",
+    "clip": "GI_11",
+    "clip_side": 1,
+    "end_error_m": 0.261,
+    "start_error_m": 0.209
    }
   ],
   "CLINCH_L_SCT|A|10600_00": [
    {
     "blue": "A",
-    "clip": "GI_16",
-    "clip_side": 1,
-    "end_error_m": 0.326,
-    "start_error_m": 0.468
-   },
-   {
-    "blue": "A",
     "clip": "GI_17",
     "clip_side": 1,
-    "end_error_m": 0.32,
-    "start_error_m": 0.469
+    "end_error_m": 0.208,
+    "start_error_m": 0.035
    }
   ],
   "CLINCH_L_SCT|A|10601_00": [
@@ -1634,8 +3247,36 @@
     "blue": "A",
     "clip": "GI_3",
     "clip_side": 1,
-    "end_error_m": 0.284,
-    "start_error_m": 0.415
+    "end_error_m": 0.195,
+    "start_error_m": 0.211
+   },
+   {
+    "blue": "A",
+    "clip": "GI_4",
+    "clip_side": 1,
+    "end_error_m": 0.587,
+    "start_error_m": 0.038
+   },
+   {
+    "blue": "A",
+    "clip": "GI_8",
+    "clip_side": -1,
+    "end_error_m": 0.266,
+    "start_error_m": 0.325
+   },
+   {
+    "blue": "A",
+    "clip": "GI_11",
+    "clip_side": -1,
+    "end_error_m": 0.261,
+    "start_error_m": 0.319
+   },
+   {
+    "blue": "A",
+    "clip": "GI_14",
+    "clip_side": 1,
+    "end_error_m": 0.675,
+    "start_error_m": 0.026
    }
   ],
   "CLINCH_L_SCT|A|CB800_00": [
@@ -1645,7 +3286,32 @@
     "clip_side": 1,
     "end_error_m": 0.253,
     "hold": "GI_21",
-    "start_error_m": 0.468
+    "start_error_m": 0.027
+   }
+  ],
+  "CLINCH_L_SCT|A|GI_16": [
+   {
+    "blue": "A",
+    "clip": "GI_16",
+    "clip_side": 1,
+    "end_error_m": 0.257,
+    "start_error_m": 0.05
+   }
+  ],
+  "CLINCH_L_SCT|A|GI_18": [
+   {
+    "blue": "A",
+    "clip": "GI_18",
+    "clip_side": 1,
+    "end_error_m": 0.339,
+    "start_error_m": 0.088
+   },
+   {
+    "blue": "A",
+    "clip": "GI_19",
+    "clip_side": 1,
+    "end_error_m": 0.135,
+    "start_error_m": 0.08
    }
   ],
   "CLINCH_L_SCT|A|GI_20_ATTEMPT_00": [
@@ -1655,7 +3321,16 @@
     "clip_side": 1,
     "end_error_m": 0.279,
     "hold": "GI_20",
-    "start_error_m": 0.468
+    "start_error_m": 0.034
+   }
+  ],
+  "CLINCH_L_SCT|A|GI_7": [
+   {
+    "blue": "A",
+    "clip": "GI_7",
+    "clip_side": 1,
+    "end_error_m": 0.569,
+    "start_error_m": 0.025
    }
   ],
   "CLINCH_L_SCT|A|GI_9": [
@@ -1663,107 +3338,70 @@
     "blue": "A",
     "clip": "GI_9",
     "clip_side": 1,
-    "end_error_m": 0.209,
-    "start_error_m": 0.468
+    "end_error_m": 0.194,
+    "start_error_m": 0.067
    },
    {
     "blue": "A",
     "clip": "GI_10",
     "clip_side": 1,
-    "end_error_m": 0.212,
-    "start_error_m": 0.466
+    "end_error_m": 0.195,
+    "start_error_m": 0.091
    }
   ],
-  "CLINCH_MUE|A|10302_00": [
+  "CLINCH_MUE|A|GI_5": [
    {
     "blue": "A",
-    "clip": "GI_16",
+    "clip": "GI_5",
     "clip_side": 1,
-    "end_error_m": 0.326,
-    "start_error_m": 0.463
+    "end_error_m": 0.474,
+    "start_error_m": 0.174
    },
    {
     "blue": "A",
-    "clip": "GI_17",
+    "clip": "GI_13",
     "clip_side": 1,
-    "end_error_m": 0.32,
-    "start_error_m": 0.463
-   }
-  ],
-  "CLINCH_OVERUNDER|A|12105_00": [
-   {
-    "blue": "A",
-    "clip": "GI_16",
-    "clip_side": -1,
-    "end_error_m": 0.336,
-    "start_error_m": 0.492
+    "end_error_m": 0.275,
+    "start_error_m": 0.018
    },
    {
     "blue": "A",
-    "clip": "GI_17",
-    "clip_side": -1,
-    "end_error_m": 0.33,
-    "start_error_m": 0.493
+    "clip": "GI_15",
+    "clip_side": 1,
+    "end_error_m": 0.435,
+    "start_error_m": 0.03
    }
   ],
   "CLINCH_OVERUNDER|A|12112_00": [
    {
     "blue": "A",
-    "clip": "GI_3",
-    "clip_side": 1,
-    "end_error_m": 0.284,
-    "start_error_m": 0.493
-   },
-   {
-    "blue": "A",
     "clip": "GI_8",
     "clip_side": -1,
-    "end_error_m": 0.346,
-    "start_error_m": 0.488
+    "end_error_m": 0.266,
+    "start_error_m": 0.197
    },
    {
     "blue": "A",
     "clip": "GI_11",
     "clip_side": -1,
-    "end_error_m": 0.351,
-    "start_error_m": 0.489
-   },
-   {
-    "blue": "A",
-    "clip": "GI_13",
-    "clip_side": -1,
-    "end_error_m": 0.338,
-    "start_error_m": 0.48
+    "end_error_m": 0.261,
+    "start_error_m": 0.2
    }
   ],
   "CLINCH_OVERUNDER|A|12113_00": [
    {
     "blue": "A",
-    "clip": "GI_3",
-    "clip_side": 1,
-    "end_error_m": 0.284,
-    "start_error_m": 0.493
-   },
-   {
-    "blue": "A",
     "clip": "GI_8",
     "clip_side": -1,
-    "end_error_m": 0.346,
-    "start_error_m": 0.488
+    "end_error_m": 0.266,
+    "start_error_m": 0.197
    },
    {
     "blue": "A",
     "clip": "GI_11",
     "clip_side": -1,
-    "end_error_m": 0.351,
-    "start_error_m": 0.489
-   },
-   {
-    "blue": "A",
-    "clip": "GI_13",
-    "clip_side": -1,
-    "end_error_m": 0.338,
-    "start_error_m": 0.48
+    "end_error_m": 0.261,
+    "start_error_m": 0.2
    }
   ],
   "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|GI_157_ATTEMPT_00": [
@@ -1783,7 +3421,7 @@
     "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_158",
-    "start_error_m": 0.401
+    "start_error_m": 0.4
    }
   ],
   "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|GI_160_ATTEMPT_00": [
@@ -1794,6 +3432,14 @@
     "end_error_m": 0.0,
     "hold": "GI_160",
     "start_error_m": 0.406
+   },
+   {
+    "blue": "A",
+    "clip": "GI_163_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_163",
+    "start_error_m": 0.413
    }
   ],
   "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|HZ250_00": [
@@ -1814,6 +3460,14 @@
     "end_error_m": 0.269,
     "hold": "GI_161",
     "start_error_m": 0.357
+   },
+   {
+    "blue": "A",
+    "clip": "GI_162_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.427,
+    "hold": "GI_162",
+    "start_error_m": 0.392
    }
   ],
   "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|B|HZ223_00": [
@@ -1821,7 +3475,7 @@
     "blue": "A",
     "clip": "GI_165",
     "clip_side": -1,
-    "end_error_m": 0.259,
+    "end_error_m": 0.393,
     "start_error_m": 0.405
    }
   ],
@@ -1832,17 +3486,17 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_157",
-    "start_error_m": 0.394
+    "start_error_m": 0.127
    }
   ],
   "GROUND_BACKMOUNTFACEUP|A|GI_158_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_158_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_158",
-    "start_error_m": 0.398
+    "start_error_m": 0.089
    }
   ],
   "GROUND_BACKMOUNTFACEUP|A|GI_160_ATTEMPT_00": [
@@ -1852,7 +3506,15 @@
     "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_160",
-    "start_error_m": 0.399
+    "start_error_m": 0.033
+   },
+   {
+    "blue": "A",
+    "clip": "GI_163_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_163",
+    "start_error_m": 0.036
    }
   ],
   "GROUND_BACKMOUNTFACEUP|A|GI_167": [
@@ -1860,8 +3522,8 @@
     "blue": "A",
     "clip": "GI_167",
     "clip_side": -1,
-    "end_error_m": 0.259,
-    "start_error_m": 0.401
+    "end_error_m": 0.185,
+    "start_error_m": 0.036
    }
   ],
   "GROUND_BACKMOUNTFACEUP|A|HP250_00": [
@@ -1871,7 +3533,7 @@
     "clip_side": -1,
     "end_error_m": 0.305,
     "hold": "GI_156",
-    "start_error_m": 0.402
+    "start_error_m": 0.02
    }
   ],
   "GROUND_BACKMOUNTFACEUP|A|HP251_00": [
@@ -1881,16 +3543,24 @@
     "clip_side": 1,
     "end_error_m": 0.269,
     "hold": "GI_161",
-    "start_error_m": 0.335
+    "start_error_m": 0.27
+   },
+   {
+    "blue": "A",
+    "clip": "GI_162_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.427,
+    "hold": "GI_162",
+    "start_error_m": 0.1
    }
   ],
   "GROUND_BACKMOUNTFACEUP|B|HP223_00": [
    {
     "blue": "A",
     "clip": "GI_165",
-    "clip_side": 1,
-    "end_error_m": 0.256,
-    "start_error_m": 0.41
+    "clip_side": -1,
+    "end_error_m": 0.393,
+    "start_error_m": 0.027
    }
   ],
   "GROUND_BACKSIDECTRL|A|GI_129_ATTEMPT_00": [
@@ -1900,7 +3570,7 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_129",
-    "start_error_m": 0.217
+    "start_error_m": 0.028
    },
    {
     "blue": "A",
@@ -1908,7 +3578,7 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_134",
-    "start_error_m": 0.204
+    "start_error_m": 0.033
    },
    {
     "blue": "A",
@@ -1916,7 +3586,43 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_135",
-    "start_error_m": 0.204
+    "start_error_m": 0.033
+   }
+  ],
+  "GROUND_BACKSIDECTRL|A|GI_130_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_130_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_130",
+    "start_error_m": 0.036
+   },
+   {
+    "blue": "A",
+    "clip": "GI_132_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_132",
+    "start_error_m": 0.035
+   },
+   {
+    "blue": "A",
+    "clip": "GI_133_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_133",
+    "start_error_m": 0.047
+   }
+  ],
+  "GROUND_BACKSIDECTRL|A|GI_136_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_136_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.676,
+    "hold": "GI_136",
+    "start_error_m": 0.025
    }
   ],
   "GROUND_BACKSIDECTRL|A|GI_137_ATTEMPT_00": [
@@ -1926,7 +3632,7 @@
     "clip_side": 1,
     "end_error_m": 0.223,
     "hold": "GI_137",
-    "start_error_m": 0.194
+    "start_error_m": 0.044
    },
    {
     "blue": "A",
@@ -1934,7 +3640,7 @@
     "clip_side": 1,
     "end_error_m": 0.242,
     "hold": "GI_138",
-    "start_error_m": 0.199
+    "start_error_m": 0.034
    }
   ],
   "GROUND_BACKSIDECTRL|A|GI_140": [
@@ -1942,8 +3648,8 @@
     "blue": "A",
     "clip": "GI_140",
     "clip_side": 1,
-    "end_error_m": 0.291,
-    "start_error_m": 0.212
+    "end_error_m": 0.188,
+    "start_error_m": 0.021
    }
   ],
   "GROUND_BACKSIDECTRL|A|HT202_00": [
@@ -1951,8 +3657,18 @@
     "blue": "A",
     "clip": "GI_141",
     "clip_side": 1,
-    "end_error_m": 0.224,
-    "start_error_m": 0.201
+    "end_error_m": 0.443,
+    "start_error_m": 0.056
+   }
+  ],
+  "GROUND_BACKSIDECTRL|B|GI_131_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_131_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.33,
+    "hold": "GI_131",
+    "start_error_m": 0.027
    }
   ],
   "GROUND_BACKSIDECTRL|B|HT221_00": [
@@ -1960,40 +3676,84 @@
     "blue": "A",
     "clip": "GI_143",
     "clip_side": 1,
-    "end_error_m": 0.309,
-    "start_error_m": 0.206
+    "end_error_m": 0.308,
+    "start_error_m": 0.027
    }
   ],
-  "GROUND_BUTTERFLYGUARDCLINCH|A|HV203_00": [
+  "GROUND_DEEPHALFGUARD|A|GI_86": [
    {
     "blue": "A",
-    "clip": "GI_47",
+    "clip": "GI_86",
     "clip_side": 1,
-    "end_error_m": 0.285,
-    "start_error_m": 0.387
+    "end_error_m": 0.329,
+    "start_error_m": 0.042
    },
    {
     "blue": "A",
-    "clip": "GI_51",
+    "clip": "GI_87",
     "clip_side": 1,
-    "end_error_m": 0.211,
-    "start_error_m": 0.343
+    "end_error_m": 0.235,
+    "start_error_m": 0.055
    }
   ],
-  "GROUND_BUTTERFLYGUARDCLINCH|A|HV204_00": [
+  "GROUND_DEEPHALFGUARD|A|GI_88": [
    {
     "blue": "A",
-    "clip": "GI_47",
-    "clip_side": -1,
-    "end_error_m": 0.285,
-    "start_error_m": 0.388
+    "clip": "GI_88",
+    "clip_side": 1,
+    "end_error_m": 0.293,
+    "start_error_m": 0.038
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|A|GI_89": [
+   {
+    "blue": "A",
+    "clip": "GI_89",
+    "clip_side": 1,
+    "end_error_m": 0.301,
+    "start_error_m": 0.018
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|B|GI_81": [
+   {
+    "blue": "A",
+    "clip": "GI_81",
+    "clip_side": 1,
+    "end_error_m": 0.38,
+    "start_error_m": 0.041
    },
    {
     "blue": "A",
-    "clip": "GI_51",
-    "clip_side": -1,
-    "end_error_m": 0.211,
-    "start_error_m": 0.34
+    "clip": "GI_84",
+    "clip_side": 1,
+    "end_error_m": 0.339,
+    "start_error_m": 0.018
+   },
+   {
+    "blue": "A",
+    "clip": "GI_85",
+    "clip_side": 1,
+    "end_error_m": 0.376,
+    "start_error_m": 0.057
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|B|GI_90_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_90_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_90",
+    "start_error_m": 0.032
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|B|GI_92": [
+   {
+    "blue": "A",
+    "clip": "GI_92",
+    "clip_side": 1,
+    "end_error_m": 0.308,
+    "start_error_m": 0.036
    }
   ],
   "GROUND_HALFGUARDCLINCH|A|GI_100_ATTEMPT_00": [
@@ -2016,16 +3776,6 @@
     "start_error_m": 0.359
    }
   ],
-  "GROUND_HALFGUARDCLINCH|A|GI_102_ATTEMPT_00": [
-   {
-    "blue": "A",
-    "clip": "GI_102_ATTEMPT_00",
-    "clip_side": -1,
-    "end_error_m": 0.219,
-    "hold": "GI_102",
-    "start_error_m": 0.38
-   }
-  ],
   "GROUND_HALFGUARDCLINCH|A|GI_124_ATTEMPT_00": [
    {
     "blue": "A",
@@ -2046,29 +3796,24 @@
     "start_error_m": 0.384
    }
   ],
-  "GROUND_HALFGUARDCLINCH|A|HE201_00": [
+  "GROUND_HALFGUARDCLINCH|B|GI_109_ATTEMPT_00": [
    {
     "blue": "A",
-    "clip": "GI_87",
-    "clip_side": 1,
-    "end_error_m": 0.288,
-    "start_error_m": 0.428
-   },
-   {
-    "blue": "A",
-    "clip": "GI_106",
+    "clip": "GI_109_ATTEMPT_00",
     "clip_side": -1,
-    "end_error_m": 0.246,
-    "start_error_m": 0.376
+    "end_error_m": 0.0,
+    "hold": "GI_109",
+    "start_error_m": 0.395
    }
   ],
-  "GROUND_HALFGUARDCLINCH|A|HE202_00": [
+  "GROUND_HALFGUARDCLINCH|B|GI_168_ATTEMPT_00": [
    {
     "blue": "A",
-    "clip": "GI_89",
-    "clip_side": 1,
-    "end_error_m": 0.267,
-    "start_error_m": 0.443
+    "clip": "GI_168_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_168",
+    "start_error_m": 0.394
    }
   ],
   "GROUND_HALFGUARD|A|GI_100_ATTEMPT_00": [
@@ -2078,7 +3823,37 @@
     "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_100",
-    "start_error_m": 0.373
+    "start_error_m": 0.039
+   }
+  ],
+  "GROUND_HALFGUARD|A|GI_101_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_101_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_101",
+    "start_error_m": 0.042
+   }
+  ],
+  "GROUND_HALFGUARD|A|GI_102_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_102_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.219,
+    "hold": "GI_102",
+    "start_error_m": 0.128
+   }
+  ],
+  "GROUND_HALFGUARD|A|GI_124_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_124_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_124",
+    "start_error_m": 0.084
    }
   ],
   "GROUND_HALFGUARD|A|GI_99_ATTEMPT_00": [
@@ -2088,41 +3863,61 @@
     "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_99",
-    "start_error_m": 0.381
+    "start_error_m": 0.123
    }
   ],
   "GROUND_HALFGUARD|A|HD201_00": [
    {
     "blue": "A",
-    "clip": "GI_87",
-    "clip_side": 1,
-    "end_error_m": 0.288,
-    "start_error_m": 0.39
+    "clip": "GI_106",
+    "clip_side": -1,
+    "end_error_m": 0.269,
+    "start_error_m": 0.126
    },
    {
     "blue": "A",
-    "clip": "GI_106",
-    "clip_side": -1,
-    "end_error_m": 0.246,
-    "start_error_m": 0.373
+    "clip": "GI_107",
+    "clip_side": 1,
+    "end_error_m": 0.241,
+    "start_error_m": 0.413
    }
   ],
   "GROUND_HALFGUARD|A|HD202_00": [
    {
     "blue": "A",
-    "clip": "GI_89",
-    "clip_side": 1,
-    "end_error_m": 0.267,
-    "start_error_m": 0.412
+    "clip": "GI_108",
+    "clip_side": -1,
+    "end_error_m": 0.429,
+    "start_error_m": 0.097
    }
   ],
   "GROUND_HALFGUARD|A|HD203_00": [
    {
     "blue": "A",
-    "clip": "GI_89",
-    "clip_side": 1,
-    "end_error_m": 0.255,
-    "start_error_m": 0.412
+    "clip": "GI_108",
+    "clip_side": -1,
+    "end_error_m": 0.415,
+    "start_error_m": 0.097
+   }
+  ],
+  "GROUND_HALFGUARD|A|HD251_00": [
+   {
+    "blue": "A",
+    "clip": "GI_110_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.51,
+    "hold": "GI_110",
+    "start_error_m": 0.0
+   }
+  ],
+  "GROUND_HALFGUARD|B|GI_109_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_109_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_109",
+    "start_error_m": 0.138
    }
   ],
   "GROUND_HALFGUARD|B|GI_111": [
@@ -2130,24 +3925,27 @@
     "blue": "A",
     "clip": "GI_111",
     "clip_side": -1,
-    "end_error_m": 0.18,
-    "start_error_m": 0.372
+    "end_error_m": 0.473,
+    "start_error_m": 0.126
    }
   ],
-  "GROUND_HALFGUARD|B|GI_84": [
+  "GROUND_HALFGUARD|B|GI_168_ATTEMPT_00": [
    {
     "blue": "A",
-    "clip": "GI_84",
-    "clip_side": 1,
-    "end_error_m": 0.293,
-    "start_error_m": 0.409
-   },
-   {
-    "blue": "A",
-    "clip": "GI_97",
+    "clip": "GI_168_ATTEMPT_00",
     "clip_side": -1,
-    "end_error_m": 0.289,
-    "start_error_m": 0.372
+    "end_error_m": 0.0,
+    "hold": "GI_168",
+    "start_error_m": 0.146
+   }
+  ],
+  "GROUND_HALFGUARD|B|GI_88_BACK": [
+   {
+    "blue": "A",
+    "clip": "GI_88_BACK",
+    "clip_side": -1,
+    "end_error_m": 0.038,
+    "start_error_m": 0.293
    }
   ],
   "GROUND_HALFGUARD|B|GI_95": [
@@ -2155,8 +3953,33 @@
     "blue": "A",
     "clip": "GI_95",
     "clip_side": -1,
-    "end_error_m": 0.203,
-    "start_error_m": 0.377
+    "end_error_m": 0.231,
+    "start_error_m": 0.033
+   }
+  ],
+  "GROUND_HALFGUARD|B|GI_97": [
+   {
+    "blue": "A",
+    "clip": "GI_97",
+    "clip_side": -1,
+    "end_error_m": 0.345,
+    "start_error_m": 0.115
+   }
+  ],
+  "GROUND_HALFGUARD|B|HD224_00": [
+   {
+    "blue": "A",
+    "clip": "GI_94",
+    "clip_side": -1,
+    "end_error_m": 0.389,
+    "start_error_m": 0.13
+   },
+   {
+    "blue": "A",
+    "clip": "GI_98",
+    "clip_side": -1,
+    "end_error_m": 0.387,
+    "start_error_m": 0.099
    }
   ],
   "GROUND_MOUNTCLINCH|A|GI_144_ATTEMPT_00": [
@@ -2187,6 +4010,16 @@
     "end_error_m": 0.0,
     "hold": "GI_148",
     "start_error_m": 0.251
+   }
+  ],
+  "GROUND_MOUNTCLINCH|A|GI_151_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_151_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_151",
+    "start_error_m": 0.267
    }
   ],
   "GROUND_MOUNTCLINCH|A|HK250_00": [
@@ -2222,7 +4055,7 @@
     "blue": "A",
     "clip": "GI_153",
     "clip_side": 1,
-    "end_error_m": 0.274,
+    "end_error_m": 0.261,
     "start_error_m": 0.262
    }
   ],
@@ -2231,7 +4064,7 @@
     "blue": "A",
     "clip": "GI_153",
     "clip_side": 1,
-    "end_error_m": 0.274,
+    "end_error_m": 0.261,
     "start_error_m": 0.262
    }
   ],
@@ -2240,7 +4073,7 @@
     "blue": "A",
     "clip": "GI_153",
     "clip_side": 1,
-    "end_error_m": 0.274,
+    "end_error_m": 0.261,
     "start_error_m": 0.262
    }
   ],
@@ -2249,7 +4082,7 @@
     "blue": "A",
     "clip": "GI_153",
     "clip_side": 1,
-    "end_error_m": 0.274,
+    "end_error_m": 0.261,
     "start_error_m": 0.262
    }
   ],
@@ -2258,7 +4091,7 @@
     "blue": "A",
     "clip": "GI_153",
     "clip_side": 1,
-    "end_error_m": 0.274,
+    "end_error_m": 0.261,
     "start_error_m": 0.262
    }
   ],
@@ -2266,30 +4099,59 @@
    {
     "blue": "A",
     "clip": "GI_144_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_144",
-    "start_error_m": 0.232
+    "start_error_m": 0.03
+   }
+  ],
+  "GROUND_MOUNT|A|GI_146_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_146_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.316,
+    "hold": "GI_146",
+    "start_error_m": 0.028
    }
   ],
   "GROUND_MOUNT|A|GI_147_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_147_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_147",
-    "start_error_m": 0.219
+    "start_error_m": 0.04
    }
   ],
   "GROUND_MOUNT|A|GI_148_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_148_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_148",
-    "start_error_m": 0.219
+    "start_error_m": 0.04
+   }
+  ],
+  "GROUND_MOUNT|A|GI_151_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_151_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "GI_151",
+    "start_error_m": 0.023
+   }
+  ],
+  "GROUND_MOUNT|A|HJ221_00": [
+   {
+    "blue": "A",
+    "clip": "GI_155",
+    "clip_side": -1,
+    "end_error_m": 0.328,
+    "start_error_m": 0.044
    }
   ],
   "GROUND_MOUNT|A|HJ250_00": [
@@ -2299,7 +4161,7 @@
     "clip_side": -1,
     "end_error_m": 0.207,
     "hold": "GI_149",
-    "start_error_m": 0.217
+    "start_error_m": 0.046
    }
   ],
   "GROUND_MOUNT|A|HJ251_00": [
@@ -2309,7 +4171,7 @@
     "clip_side": -1,
     "end_error_m": 0.334,
     "hold": "GI_145",
-    "start_error_m": 0.214
+    "start_error_m": 0.056
    },
    {
     "blue": "A",
@@ -2317,25 +4179,25 @@
     "clip_side": -1,
     "end_error_m": 0.273,
     "hold": "GI_150",
-    "start_error_m": 0.22
+    "start_error_m": 0.034
    }
   ],
   "GROUND_MOUNT|B|HJ228_00": [
    {
     "blue": "A",
     "clip": "GI_153",
-    "clip_side": 1,
-    "end_error_m": 0.199,
-    "start_error_m": 0.227
+    "clip_side": -1,
+    "end_error_m": 0.321,
+    "start_error_m": 0.036
    }
   ],
   "GROUND_MOUNT|B|HJ229_00": [
    {
     "blue": "A",
     "clip": "GI_153",
-    "clip_side": 1,
-    "end_error_m": 0.274,
-    "start_error_m": 0.227
+    "clip_side": -1,
+    "end_error_m": 0.268,
+    "start_error_m": 0.036
    }
   ],
   "GROUND_OPENGUARDCLINCH|A|HB202_00": [
@@ -2343,129 +4205,162 @@
     "blue": "A",
     "clip": "GI_76",
     "clip_side": 1,
-    "end_error_m": 0.264,
-    "start_error_m": 0.323
+    "end_error_m": 0.27,
+    "start_error_m": 0.14
    },
    {
     "blue": "A",
     "clip": "GI_77",
-    "clip_side": 1,
-    "end_error_m": 0.306,
-    "start_error_m": 0.285
-   }
-  ],
-  "GROUND_OPENGUARDCLINCH|A|HB204_00": [
-   {
-    "blue": "A",
-    "clip": "GI_47",
-    "clip_side": 1,
-    "end_error_m": 0.285,
-    "start_error_m": 0.427
+    "clip_side": -1,
+    "end_error_m": 0.274,
+    "start_error_m": 0.017
    },
    {
     "blue": "A",
-    "clip": "GI_51",
-    "clip_side": 1,
-    "end_error_m": 0.211,
-    "start_error_m": 0.381
+    "clip": "GI_78",
+    "clip_side": -1,
+    "end_error_m": 0.237,
+    "start_error_m": 0.021
    }
   ],
-  "GROUND_OPENGUARDCLINCH|A|HB205_00": [
+  "GROUND_OPENGUARDCLINCH|B|GI_60": [
    {
     "blue": "A",
-    "clip": "GI_47",
+    "clip": "GI_60",
     "clip_side": -1,
-    "end_error_m": 0.285,
-    "start_error_m": 0.429
+    "end_error_m": 0.305,
+    "start_error_m": 0.026
    },
    {
     "blue": "A",
-    "clip": "GI_51",
+    "clip": "GI_61",
     "clip_side": -1,
-    "end_error_m": 0.211,
-    "start_error_m": 0.382
+    "end_error_m": 0.352,
+    "start_error_m": 0.049
+   },
+   {
+    "blue": "A",
+    "clip": "GI_62",
+    "clip_side": -1,
+    "end_error_m": 0.266,
+    "start_error_m": 0.045
+   },
+   {
+    "blue": "A",
+    "clip": "GI_63",
+    "clip_side": -1,
+    "end_error_m": 0.2,
+    "start_error_m": 0.022
+   },
+   {
+    "blue": "A",
+    "clip": "GI_64",
+    "clip_side": -1,
+    "end_error_m": 0.249,
+    "start_error_m": 0.031
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|GI_66": [
+   {
+    "blue": "A",
+    "clip": "GI_66",
+    "clip_side": -1,
+    "end_error_m": 0.442,
+    "start_error_m": 0.063
+   },
+   {
+    "blue": "A",
+    "clip": "GI_67",
+    "clip_side": -1,
+    "end_error_m": 0.409,
+    "start_error_m": 0.037
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|GI_68_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_68_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_68",
-    "start_error_m": 0.288
+    "start_error_m": 0.038
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|GI_69_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_69_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.385,
+    "hold": "GI_69",
+    "start_error_m": 0.021
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|GI_72_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_72_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_72",
-    "start_error_m": 0.285
+    "start_error_m": 0.031
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|GI_74_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_74_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_74",
-    "start_error_m": 0.286
+    "start_error_m": 0.014
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|GI_75_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_75_ATTEMPT_00",
-    "clip_side": 1,
+    "clip_side": -1,
     "end_error_m": 0.0,
     "hold": "GI_75",
-    "start_error_m": 0.287
+    "start_error_m": 0.024
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|GI_79": [
+   {
+    "blue": "A",
+    "clip": "GI_79",
+    "clip_side": -1,
+    "end_error_m": 0.503,
+    "start_error_m": 0.056
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|HB226_00": [
    {
     "blue": "A",
-    "clip": "GI_27",
+    "clip": "GI_65",
     "clip_side": -1,
-    "end_error_m": 0.268,
-    "start_error_m": 0.381
-   },
-   {
-    "blue": "A",
-    "clip": "GI_31",
-    "clip_side": -1,
-    "end_error_m": 0.305,
-    "start_error_m": 0.417
+    "end_error_m": 0.482,
+    "start_error_m": 0.076
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|HB227_00": [
    {
     "blue": "A",
-    "clip": "GI_27",
-    "clip_side": 1,
-    "end_error_m": 0.268,
-    "start_error_m": 0.379
-   },
-   {
-    "blue": "A",
-    "clip": "GI_31",
-    "clip_side": 1,
-    "end_error_m": 0.305,
-    "start_error_m": 0.414
+    "clip": "GI_65",
+    "clip_side": -1,
+    "end_error_m": 0.498,
+    "start_error_m": 0.076
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|HB260_00": [
    {
     "blue": "A",
     "clip": "GI_73_ATTEMPT_00",
-    "clip_side": 1,
-    "end_error_m": 0.253,
+    "clip_side": -1,
+    "end_error_m": 0.396,
     "hold": "GI_73",
-    "start_error_m": 0.289
+    "start_error_m": 0.033
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|HB261_00": [
@@ -2475,35 +4370,45 @@
     "clip_side": -1,
     "end_error_m": 0.225,
     "hold": "GI_70",
-    "start_error_m": 0.281
+    "start_error_m": 0.033
    }
   ],
   "GROUND_OPENGUARDCLINCH|B|HB262_00": [
-   {
-    "blue": "A",
-    "clip": "GI_38_ATTEMPT_00",
-    "clip_side": 1,
-    "end_error_m": 0.316,
-    "hold": "GI_38",
-    "start_error_m": 0.423
-   },
    {
     "blue": "A",
     "clip": "GI_71_ATTEMPT_00",
     "clip_side": 1,
     "end_error_m": 0.253,
     "hold": "GI_71",
-    "start_error_m": 0.296
+    "start_error_m": 0.172
    }
   ],
   "GROUND_OPENGUARD|A|GI_57_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_57_ATTEMPT_00",
-    "clip_side": -1,
+    "clip_side": 1,
     "end_error_m": 0.23,
     "hold": "GI_57",
-    "start_error_m": 0.38
+    "start_error_m": 0.313
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA200_00": [
+   {
+    "blue": "A",
+    "clip": "GI_50",
+    "clip_side": 1,
+    "end_error_m": 0.362,
+    "start_error_m": 0.054
+   }
+  ],
+  "GROUND_OPENGUARD|A|HA201_00": [
+   {
+    "blue": "A",
+    "clip": "GI_50",
+    "clip_side": 1,
+    "end_error_m": 0.417,
+    "start_error_m": 0.054
    }
   ],
   "GROUND_OPENGUARD|A|HA202_00": [
@@ -2511,22 +4416,8 @@
     "blue": "A",
     "clip": "GI_47",
     "clip_side": 1,
-    "end_error_m": 0.285,
-    "start_error_m": 0.362
-   },
-   {
-    "blue": "A",
-    "clip": "GI_48",
-    "clip_side": 1,
-    "end_error_m": 0.31,
-    "start_error_m": 0.437
-   },
-   {
-    "blue": "A",
-    "clip": "GI_51",
-    "clip_side": 1,
-    "end_error_m": 0.211,
-    "start_error_m": 0.325
+    "end_error_m": 0.179,
+    "start_error_m": 0.048
    }
   ],
   "GROUND_OPENGUARD|A|HA203_00": [
@@ -2534,134 +4425,112 @@
     "blue": "A",
     "clip": "GI_47",
     "clip_side": -1,
-    "end_error_m": 0.285,
-    "start_error_m": 0.361
-   },
-   {
-    "blue": "A",
-    "clip": "GI_48",
-    "clip_side": -1,
-    "end_error_m": 0.31,
-    "start_error_m": 0.437
-   },
-   {
-    "blue": "A",
-    "clip": "GI_51",
-    "clip_side": -1,
-    "end_error_m": 0.211,
-    "start_error_m": 0.321
+    "end_error_m": 0.179,
+    "start_error_m": 0.276
    }
   ],
-  "GROUND_OPENGUARD|A|HA250_00": [
+  "GROUND_OPENGUARD|A|HA206_00": [
    {
     "blue": "A",
-    "clip": "GI_46_ATTEMPT_00",
-    "clip_side": -1,
-    "end_error_m": 0.315,
-    "hold": "GI_46",
-    "start_error_m": 0.384
+    "clip": "GI_50",
+    "clip_side": 1,
+    "end_error_m": 0.487,
+    "start_error_m": 0.054
    }
   ],
-  "GROUND_OPENGUARD|B|GI_25": [
+  "GROUND_OPENGUARD|A|HA207_00": [
    {
     "blue": "A",
-    "clip": "GI_25",
+    "clip": "GI_50",
     "clip_side": 1,
-    "end_error_m": 0.249,
-    "start_error_m": 0.433
-   },
-   {
-    "blue": "A",
-    "clip": "GI_30",
-    "clip_side": 1,
-    "end_error_m": 0.256,
-    "start_error_m": 0.348
-   },
-   {
-    "blue": "A",
-    "clip": "GI_32",
-    "clip_side": 1,
-    "end_error_m": 0.294,
-    "start_error_m": 0.422
-   },
-   {
-    "blue": "A",
-    "clip": "GI_55",
-    "clip_side": 1,
-    "end_error_m": 0.307,
-    "start_error_m": 0.359
+    "end_error_m": 0.487,
+    "start_error_m": 0.054
    }
   ],
   "GROUND_OPENGUARD|B|GI_26": [
    {
     "blue": "A",
     "clip": "GI_26",
-    "clip_side": -1,
-    "end_error_m": 0.191,
-    "start_error_m": 0.328
+    "clip_side": 1,
+    "end_error_m": 0.316,
+    "start_error_m": 0.115
    },
    {
     "blue": "A",
     "clip": "GI_54",
-    "clip_side": -1,
-    "end_error_m": 0.33,
-    "start_error_m": 0.352
+    "clip_side": 1,
+    "end_error_m": 0.342,
+    "start_error_m": 0.049
    }
   ],
-  "GROUND_OPENGUARD|B|GI_37_ATTEMPT_00": [
+  "GROUND_OPENGUARD|B|GI_28": [
    {
     "blue": "A",
-    "clip": "GI_37_ATTEMPT_00",
+    "clip": "GI_28",
     "clip_side": 1,
-    "end_error_m": 0.276,
-    "hold": "GI_37",
-    "start_error_m": 0.429
+    "end_error_m": 0.364,
+    "start_error_m": 0.05
+   },
+   {
+    "blue": "A",
+    "clip": "GI_30",
+    "clip_side": 1,
+    "end_error_m": 0.28,
+    "start_error_m": 0.117
+   },
+   {
+    "blue": "A",
+    "clip": "GI_55",
+    "clip_side": 1,
+    "end_error_m": 0.268,
+    "start_error_m": 0.05
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_31": [
+   {
+    "blue": "A",
+    "clip": "GI_31",
+    "clip_side": 1,
+    "end_error_m": 0.286,
+    "start_error_m": 0.12
+   }
+  ],
+  "GROUND_OPENGUARD|B|GI_41_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_41_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.408,
+    "hold": "GI_41",
+    "start_error_m": 0.077
    }
   ],
   "GROUND_OPENGUARD|B|GI_43_ATTEMPT_00": [
    {
     "blue": "A",
     "clip": "GI_43_ATTEMPT_00",
-    "clip_side": -1,
+    "clip_side": 1,
     "end_error_m": 0.269,
     "hold": "GI_43",
-    "start_error_m": 0.36
+    "start_error_m": 0.055
    }
   ],
-  "GROUND_OPENGUARD|B|GI_53": [
+  "GROUND_OPENGUARD|B|GI_TO_RIVASPIDERGUARD": [
    {
     "blue": "A",
-    "clip": "GI_53",
-    "clip_side": -1,
-    "end_error_m": 0.297,
-    "start_error_m": 0.313
-   },
-   {
-    "blue": "A",
-    "clip": "GI_79",
-    "clip_side": 1,
-    "end_error_m": 0.232,
-    "start_error_m": 0.212
-   }
-  ],
-  "GROUND_OPENGUARD|B|GI_68_ATTEMPT_00": [
-   {
-    "blue": "A",
-    "clip": "GI_68_ATTEMPT_00",
+    "clip": "GI_TO_RIVASPIDERGUARD",
     "clip_side": 1,
     "end_error_m": 0.0,
-    "hold": "GI_68",
-    "start_error_m": 0.22
+    "start_error_m": 0.222
    }
   ],
-  "GROUND_OPENGUARD|B|HA260_00": [
+  "GROUND_OPENGUARD|B|GI_TO_SPIDERGUARD": [
    {
     "blue": "A",
-    "clip": "GI_73_ATTEMPT_00",
-    "clip_side": 1,
-    "end_error_m": 0.253,
-    "hold": "GI_73",
-    "start_error_m": 0.22
+    "clip": "GI_TO_SPIDERGUARD",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "start_error_m": 0.278
    }
   ],
   "GROUND_OPENGUARD|B|HA261_00": [
@@ -2671,43 +4540,7 @@
     "clip_side": -1,
     "end_error_m": 0.316,
     "hold": "GI_38",
-    "start_error_m": 0.358
-   },
-   {
-    "blue": "A",
-    "clip": "GI_71_ATTEMPT_00",
-    "clip_side": -1,
-    "end_error_m": 0.253,
-    "hold": "GI_71",
-    "start_error_m": 0.226
-   }
-  ],
-  "GROUND_OPENGUARD|B|HA262_00": [
-   {
-    "blue": "A",
-    "clip": "GI_69_ATTEMPT_00",
-    "clip_side": -1,
-    "end_error_m": 0.385,
-    "hold": "GI_69",
-    "start_error_m": 0.214
-   }
-  ],
-  "GROUND_OPENGUARD|B|HA263_00": [
-   {
-    "blue": "A",
-    "clip": "GI_36_ATTEMPT_00",
-    "clip_side": -1,
-    "end_error_m": 0.242,
-    "hold": "GI_36",
-    "start_error_m": 0.432
-   },
-   {
-    "blue": "A",
-    "clip": "GI_70_ATTEMPT_00",
-    "clip_side": -1,
-    "end_error_m": 0.225,
-    "hold": "GI_70",
-    "start_error_m": 0.216
+    "start_error_m": 0.271
    }
   ],
   "GROUND_OPENGUARD|B|UG_TRANS_SUB_GUARD_MOUNT_LEFT_00": [
@@ -2715,57 +4548,129 @@
     "blue": "A",
     "clip": "GI_29",
     "clip_side": 1,
-    "end_error_m": 0.265,
-    "start_error_m": 0.354
+    "end_error_m": 0.282,
+    "start_error_m": 0.053
    },
    {
     "blue": "A",
     "clip": "GI_33",
     "clip_side": 1,
-    "end_error_m": 0.233,
-    "start_error_m": 0.349
-   },
+    "end_error_m": 0.282,
+    "start_error_m": 0.111
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|A|GI_44_ATTEMPT_00": [
    {
     "blue": "A",
-    "clip": "GI_52",
+    "clip": "GI_44_ATTEMPT_00",
     "clip_side": 1,
-    "end_error_m": 0.229,
-    "start_error_m": 0.438
-   },
+    "end_error_m": 0.401,
+    "hold": "GI_44",
+    "start_error_m": 0.04
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|A|GI_45_ATTEMPT_00": [
    {
     "blue": "A",
-    "clip": "GI_60",
+    "clip": "GI_45_ATTEMPT_00",
     "clip_side": 1,
-    "end_error_m": 0.212,
-    "start_error_m": 0.217
-   },
+    "end_error_m": 0.598,
+    "hold": "GI_45",
+    "start_error_m": 0.054
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|A|GI_51": [
    {
     "blue": "A",
-    "clip": "GI_61",
+    "clip": "GI_51",
     "clip_side": 1,
-    "end_error_m": 0.237,
-    "start_error_m": 0.212
-   },
+    "end_error_m": 0.072,
+    "start_error_m": 0.155
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|A|GI_56_ATTEMPT_00": [
    {
     "blue": "A",
-    "clip": "GI_62",
+    "clip": "GI_56_ATTEMPT_00",
     "clip_side": 1,
-    "end_error_m": 0.27,
-    "start_error_m": 0.214
-   },
+    "end_error_m": 0.0,
+    "hold": "GI_56",
+    "start_error_m": 0.031
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|A|GI_59_C": [
    {
     "blue": "A",
-    "clip": "GI_63",
+    "clip": "GI_59_C",
+    "clip_side": 1,
+    "end_error_m": 0.26,
+    "start_error_m": 0.226
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|B|GI_27": [
+   {
+    "blue": "A",
+    "clip": "GI_27",
+    "clip_side": 1,
+    "end_error_m": 0.199,
+    "start_error_m": 0.054
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|B|GI_39_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_39_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "GI_39",
+    "start_error_m": 0.119
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|B|GI_40_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_40_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.364,
+    "hold": "GI_40",
+    "start_error_m": 0.066
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|B|GI_42_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_42_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.308,
+    "hold": "GI_42",
+    "start_error_m": 0.0
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|B|GI_53": [
+   {
+    "blue": "A",
+    "clip": "GI_53",
+    "clip_side": 1,
+    "end_error_m": 0.467,
+    "start_error_m": 0.038
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|B|GI_TO_OPENGUARD": [
+   {
+    "blue": "A",
+    "clip": "GI_TO_OPENGUARD",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "start_error_m": 0.21
+   }
+  ],
+  "GROUND_RIVASPIDERGUARD|B|GI_TO_SPIDERGUARD": [
+   {
+    "blue": "A",
+    "clip": "GI_TO_SPIDERGUARD",
     "clip_side": -1,
-    "end_error_m": 0.173,
-    "start_error_m": 0.208
-   },
-   {
-    "blue": "A",
-    "clip": "GI_64",
-    "clip_side": 1,
-    "end_error_m": 0.183,
-    "start_error_m": 0.215
+    "end_error_m": 0.0,
+    "start_error_m": 0.28
    }
   ],
   "GROUND_SALLAVERYCLINCH|A|HX201_00": [
@@ -2773,7 +4678,7 @@
     "blue": "A",
     "clip": "GI_121",
     "clip_side": 1,
-    "end_error_m": 0.183,
+    "end_error_m": 0.269,
     "start_error_m": 0.206
    }
   ],
@@ -2784,7 +4689,7 @@
     "clip_side": 1,
     "end_error_m": 0.272,
     "hold": "GI_118",
-    "start_error_m": 0.246
+    "start_error_m": 0.059
    },
    {
     "blue": "A",
@@ -2792,7 +4697,7 @@
     "clip_side": 1,
     "end_error_m": 0.267,
     "hold": "GI_125",
-    "start_error_m": 0.245
+    "start_error_m": 0.045
    }
   ],
   "GROUND_SIDECTRL|A|GI_113_ATTEMPT_00": [
@@ -2802,7 +4707,7 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_113",
-    "start_error_m": 0.23
+    "start_error_m": 0.021
    },
    {
     "blue": "A",
@@ -2810,7 +4715,7 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_119",
-    "start_error_m": 0.231
+    "start_error_m": 0.017
    },
    {
     "blue": "A",
@@ -2818,7 +4723,7 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_123",
-    "start_error_m": 0.268
+    "start_error_m": 0.128
    }
   ],
   "GROUND_SIDECTRL|A|GI_120_ATTEMPT_00": [
@@ -2828,7 +4733,7 @@
     "clip_side": 1,
     "end_error_m": 0.0,
     "hold": "GI_120",
-    "start_error_m": 0.228
+    "start_error_m": 0.018
    }
   ],
   "GROUND_SIDECTRL|A|GI_122": [
@@ -2836,8 +4741,8 @@
     "blue": "A",
     "clip": "GI_122",
     "clip_side": 1,
-    "end_error_m": 0.338,
-    "start_error_m": 0.233
+    "end_error_m": 0.309,
+    "start_error_m": 0.036
    }
   ],
   "GROUND_SIDECTRL|A|HG201_00": [
@@ -2846,7 +4751,7 @@
     "clip": "GI_121",
     "clip_side": 1,
     "end_error_m": 0.202,
-    "start_error_m": 0.231
+    "start_error_m": 0.077
    }
   ],
   "GROUND_SIDECTRL|A|HG203_00": [
@@ -2854,8 +4759,8 @@
     "blue": "A",
     "clip": "GI_121",
     "clip_side": 1,
-    "end_error_m": 0.183,
-    "start_error_m": 0.231
+    "end_error_m": 0.269,
+    "start_error_m": 0.077
    }
   ],
   "GROUND_SIDECTRL|A|HG205_00": [
@@ -2864,7 +4769,7 @@
     "clip": "GI_121",
     "clip_side": 1,
     "end_error_m": 0.202,
-    "start_error_m": 0.231
+    "start_error_m": 0.077
    }
   ],
   "GROUND_SIDECTRL|A|HG250_00": [
@@ -2874,7 +4779,7 @@
     "clip_side": 1,
     "end_error_m": 0.355,
     "hold": "GI_116",
-    "start_error_m": 0.232
+    "start_error_m": 0.025
    }
   ],
   "GROUND_SIDECTRL|A|HG251_00": [
@@ -2884,7 +4789,7 @@
     "clip_side": 1,
     "end_error_m": 0.258,
     "hold": "GI_117",
-    "start_error_m": 0.233
+    "start_error_m": 0.049
    }
   ],
   "GROUND_SIDECTRL|A|HG252_00": [
@@ -2894,7 +4799,16 @@
     "clip_side": 1,
     "end_error_m": 0.175,
     "hold": "GI_115",
-    "start_error_m": 0.26
+    "start_error_m": 0.093
+   }
+  ],
+  "GROUND_SIDECTRL|B|HG223_00": [
+   {
+    "blue": "A",
+    "clip": "GI_128",
+    "clip_side": 1,
+    "end_error_m": 0.346,
+    "start_error_m": 0.027
    }
   ],
   "GROUND_SIDECTRL|B|HG224_00": [
@@ -2903,8 +4817,236 @@
     "clip": "GI_128",
     "clip_side": 1,
     "end_error_m": 0.336,
-    "start_error_m": 0.231
+    "start_error_m": 0.027
+   }
+  ],
+  "GROUND_SPIDERGUARD|A|GI_46_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_46_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.315,
+    "hold": "GI_46",
+    "start_error_m": 0.173
+   }
+  ],
+  "GROUND_SPIDERGUARD|A|GI_48": [
+   {
+    "blue": "A",
+    "clip": "GI_48",
+    "clip_side": 1,
+    "end_error_m": 0.301,
+    "start_error_m": 0.04
+   },
+   {
+    "blue": "A",
+    "clip": "GI_49",
+    "clip_side": -1,
+    "end_error_m": 0.349,
+    "start_error_m": 0.146
+   }
+  ],
+  "GROUND_SPIDERGUARD|A|GI_59_C": [
+   {
+    "blue": "A",
+    "clip": "GI_59_C",
+    "clip_side": -1,
+    "end_error_m": 0.26,
+    "start_error_m": 0.257
+   }
+  ],
+  "GROUND_SPIDERGUARD|B|GI_25": [
+   {
+    "blue": "A",
+    "clip": "GI_25",
+    "clip_side": 1,
+    "end_error_m": 0.278,
+    "start_error_m": 0.0
+   },
+   {
+    "blue": "A",
+    "clip": "GI_32",
+    "clip_side": 1,
+    "end_error_m": 0.275,
+    "start_error_m": 0.046
+   }
+  ],
+  "GROUND_SPIDERGUARD|B|GI_36_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_36_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.242,
+    "hold": "GI_36",
+    "start_error_m": 0.032
+   }
+  ],
+  "GROUND_SPIDERGUARD|B|GI_37_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "GI_37_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.276,
+    "hold": "GI_37",
+    "start_error_m": 0.047
+   }
+  ],
+  "GROUND_SPIDERGUARD|B|GI_52": [
+   {
+    "blue": "A",
+    "clip": "GI_52",
+    "clip_side": 1,
+    "end_error_m": 0.041,
+    "start_error_m": 0.022
+   }
+  ],
+  "GROUND_SPIDERGUARD|B|GI_TO_OPENGUARD": [
+   {
+    "blue": "A",
+    "clip": "GI_TO_OPENGUARD",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "start_error_m": 0.2
+   }
+  ],
+  "GROUND_SPIDERGUARD|B|GI_TO_RIVASPIDERGUARD": [
+   {
+    "blue": "A",
+    "clip": "GI_TO_RIVASPIDERGUARD",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "start_error_m": 0.209
+   }
+  ],
+  "NEUTRAL|A|FB055_00": [
+   {
+    "blue": "A",
+    "clip": "GI_GRIP_L_SCT",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "start_error_m": 0.345
+   }
+  ],
+  "NEUTRAL|A|FC000_00": [
+   {
+    "blue": "A",
+    "clip": "GI_2",
+    "clip_side": 1,
+    "end_error_m": 0.332,
+    "start_error_m": 0.491
+   }
+  ],
+  "NEUTRAL|A|GI_1": [
+   {
+    "blue": "A",
+    "clip": "GI_1",
+    "clip_side": 1,
+    "end_error_m": 0.216,
+    "start_error_m": 0.455
    }
   ]
+ },
+ "waits": {
+  "CLINCH_L_SCT": {
+   "busy": [],
+   "clip": "GI_WAIT_L_SCT",
+   "error_m": 0.22,
+   "side": 1
+  },
+  "CLINCH_MUE": {
+   "busy": [],
+   "clip": "GI_WAIT_MUE",
+   "error_m": 0.223,
+   "side": 1
+  },
+  "GROUND_BACKMOUNTFACEUP": {
+   "busy": [
+    "GI_WAIT_BACKMOUNTFACEUP_1",
+    "GI_WAIT_BACKMOUNTFACEUP_2",
+    "GI_WAIT_BACKMOUNTFACEUP_3"
+   ],
+   "clip": "GI_WAIT_BACKMOUNTFACEUP",
+   "error_m": 0.403,
+   "side": -1
+  },
+  "GROUND_BACKSIDECTRL": {
+   "busy": [
+    "GI_WAIT_BACKSIDECTRL_1",
+    "GI_WAIT_BACKSIDECTRL_2",
+    "GI_WAIT_BACKSIDECTRL_3"
+   ],
+   "clip": "GI_WAIT_BACKSIDECTRL",
+   "error_m": 0.208,
+   "side": 1
+  },
+  "GROUND_DEEPHALFGUARD": {
+   "busy": [
+    "GI_WAIT_DEEPHALFGUARD_1",
+    "GI_WAIT_DEEPHALFGUARD_2",
+    "GI_WAIT_DEEPHALFGUARD_3"
+   ],
+   "clip": "GI_WAIT_DEEPHALFGUARD",
+   "error_m": 0.0,
+   "side": 1
+  },
+  "GROUND_HALFGUARD": {
+   "busy": [
+    "GI_WAIT_HALFGUARD_1",
+    "GI_WAIT_HALFGUARD_2"
+   ],
+   "clip": "GI_WAIT_HALFGUARD",
+   "error_m": 0.376,
+   "side": -1
+  },
+  "GROUND_MOUNT": {
+   "busy": [
+    "GI_WAIT_MOUNT_1",
+    "GI_WAIT_MOUNT_2",
+    "GI_WAIT_MOUNT_3"
+   ],
+   "clip": "GI_WAIT_MOUNT",
+   "error_m": 0.23,
+   "side": -1
+  },
+  "GROUND_OPENGUARD": {
+   "busy": [
+    "GI_WAIT_OPENGUARD_1"
+   ],
+   "clip": "GI_WAIT_OPENGUARD",
+   "error_m": 0.365,
+   "side": 1
+  },
+  "GROUND_OPENGUARDCLINCH": {
+   "busy": [
+    "GI_WAIT_OPENGUARDCLINCH_1",
+    "GI_WAIT_OPENGUARDCLINCH_2",
+    "GI_WAIT_OPENGUARDCLINCH_3"
+   ],
+   "clip": "GI_WAIT_OPENGUARDCLINCH",
+   "error_m": 0.283,
+   "side": -1
+  },
+  "GROUND_RIVASPIDERGUARD": {
+   "busy": [],
+   "clip": "GI_WAIT_RIVASPIDERGUARD",
+   "error_m": 0.0,
+   "side": 1
+  },
+  "GROUND_SIDECTRL": {
+   "busy": [
+    "GI_WAIT_SIDECTRL_1",
+    "GI_WAIT_SIDECTRL_2",
+    "GI_WAIT_SIDECTRL_3"
+   ],
+   "clip": "GI_WAIT_SIDECTRL",
+   "error_m": 0.223,
+   "side": 1
+  },
+  "GROUND_SPIDERGUARD": {
+   "busy": [],
+   "clip": "GI_WAIT_SPIDERGUARD",
+   "error_m": 0.0,
+   "side": 1
+  }
  }
 }

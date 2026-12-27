@@ -76,7 +76,11 @@ MPFB (GPL) e os assets CC0 ficam fora do repositório (`tools/setup_mpfb.sh`).
 - **Kimono** (`GiWear`): wagi, calça e faixa preta do Tripo (`inputs/gi_models/gi_full.fbx`),
   assentados por `tools/blender/human_gi.py` e pintados por `gi_textures.py`. O rival nunca veste a
   cor do jogador. O pano não tem simulação. Refazer: `human_gi.py` sobre
-  `analysis/cache/humans/base.blend` → `tools/build_human_parts.gd -- <gi.glb>`.
+  `analysis/cache/humans/base.blend` → `tools/build_human_parts.gd -- <gi.glb>` →
+  `tools/build_under_gi.gd`.
+- **A pele que o pano cobre afunda** (`human_under_gi.res`, morph `under_gi`, que
+  `HumanAppearance.morph_weights` soma a quem está de kimono): o pano e a pele não dobram iguais, e o
+  peito e o pescoço furavam a lapela. Refaça quando o corpo ou o wagi mudar.
 
 ## Óculos, tênis e medalhas
 

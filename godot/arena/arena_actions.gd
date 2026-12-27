@@ -13,7 +13,7 @@ static func trigger(arena: GrapplingArena, slot: String, by_red: bool = false) -
 	var table: Dictionary = arena.routes_for_red(cur) if by_red else arena.routes_for(cur)
 	if not table.has(slot):
 		return
-	var entry: Dictionary = table[slot]
+	var entry: Dictionary = arena.ground.variant(table[slot])
 	if slot == "escape" and cur.begins_with("SUBMIT_"):
 		entry = arena.ground.release_entry(entry, arena.turtle_side.side)
 	perform(arena, slot, entry, by_red)

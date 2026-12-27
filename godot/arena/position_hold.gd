@@ -16,6 +16,8 @@ extends RefCounted
 ## the original's paired _01 block where one was measured), each block paid
 ## as an R2 block, and holding itself costs stamina every second; the holder
 ## starts no move of his own. With the stamina gone the block fails as R2's does.
+## In a gi bout the pair waits in other grips, and a loop made for one of them would cross the other:
+## the holder breaks the grips instead, with BeJJ's defence of the position (GiWaits.hold).
 ## Example (each frame, ArenaControls.poll):
 ##   if PositionHold.blocks(PositionHold.pressed(), arena.pending_from, arena.transition_by_red, arena.defense_window_open()):
 ##       TransitionDefense.defend(arena)
@@ -79,6 +81,8 @@ static func track_for(arena: GrapplingArena, red: bool) -> String:
 	## The holder's clip track in this position and side ("" where there is none).
 	## Example: Blue on top of side control -> "HG070_00_A"
 	var state: String = arena.state_machine.current_state
+	if arena.ground.gi and not GiWaits.row(state).is_empty():
+		return ""
 	var blue_on_top: bool = arena.blue_track == "A"
 	var clip: String = hold_clip(state, blue_on_top != red)
 	if clip == "":
@@ -104,6 +108,8 @@ static func hold(arena: GrapplingArena, red: bool, delta: float) -> void:
 	if track != "" and rig.current_clip() != track:
 		MirrorBaker.ensure([arena.fighter_a, arena.fighter_b], track.trim_suffix("_A"))
 		switch(rig, track)
+	if track == "" and arena.ground.gi:
+		arena.ground.waits.hold(arena, red)
 	var attributes: GrapplingAttributes = arena.attributes_b if red else arena.attributes_a
 	var pool: StaminaPool = arena.state_machine.stamina_b if red else arena.state_machine.stamina_a
 	pool.apply_drain(cost(attributes, delta), GrapplingEffort.max_stamina_drain_ratio(attributes))

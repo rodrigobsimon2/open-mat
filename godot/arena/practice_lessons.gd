@@ -13,7 +13,8 @@ extends RefCounted
 ## Lesson order is PracticeCoach's enum. Fields:
 ##   start / bottom / distance  position, Blue underneath, standing gap (m)
 ##   intro / outro              plain lines before / after the commands
-##   steps                      {"slot", "at", "track", "do"} or {"keys", "do"};
+##   steps                      {"slot", "at", "track", "do"} or {"keys", "do"}; in the gi "clip" alone
+##                              finds its slot (slot_of);
 ##                              "alt" marks another way to do the same step
 ##   goal / top / via           positions that complete it, Blue's role there
 ##                              (default on top), position to pass through
@@ -151,18 +152,53 @@ static func shown_clips(lesson: Dictionary, event: String) -> Dictionary:
 	## {clip of the route: technique the lesson talks about} (UfcGround.taught).
 	## Example: "Knee cut and De La Riva pass" -> {"HA202_00": "GI_51", "HA203_00": "GI_47"}
 	var out: Dictionary = {}
-	var red: Dictionary = {"slot": lesson.get("red_slot", ""), "clip": lesson.get("clip", ""), "track": "A" if lesson.get("bottom", false) else "B"}
-	for step: Dictionary in (lesson["steps"] as Array) + [red]:
+	for step: Dictionary in (lesson["steps"] as Array) + [red_step(lesson)]:
 		if str(step.get("clip", "")) != "":
-			var route: Dictionary = routes_of(lesson, step, event).get(step["slot"], {})
-			out[str(route.get("clip", ""))] = step["clip"]
+			var route: Dictionary = routes_of(lesson, step, event).get(slot_of(lesson, step, event), {})
+			out[str(_showing(route, step, lesson).get("clip", ""))] = step["clip"]
 	return out
+
+
+static func red_step(lesson: Dictionary) -> Dictionary:
+	## What Red does over and over in a lesson of the defence, as a step.
+	return {"slot": lesson.get("red_slot", ""), "clip": lesson.get("clip", ""), "track": "A" if lesson.get("bottom", false) else "B"}
+
+
+static func slot_of(lesson: Dictionary, step: Dictionary, event: String = "") -> String:
+	## The route slot of a step, "" when it asks for none. BeJJ's own moves are numbered when the library
+	## is built, so their steps name the technique alone and the slot is the one that shows it.
+	## Example: slot_of(lesson, {"clip": "GI_48"}, "ibjjf_gi") -> "cmd1961"
+	if step.has("slot") or not step.has("clip"):
+		return str(step.get("slot", ""))
+	var routes: Dictionary = routes_of(lesson, step, event)
+	for slot: String in routes:
+		if _shows(routes[slot], step, lesson):
+			return slot
+	return ""
+
+
+static func _showing(route: Dictionary, step: Dictionary, lesson: Dictionary) -> Dictionary:
+	## Of the holds that share an input of the gi, the one shown by the step's technique.
+	for hold: Dictionary in route.get("variants", []):
+		if _shows(hold, step, lesson):
+			return hold
+	return route
+
+
+static func _shows(route: Dictionary, step: Dictionary, lesson: Dictionary) -> bool:
+	var names: Array[String] = [str(step["clip"]), str(step["clip"]) + "_ATTEMPT_00"]
+	var clip: String = str(route.get("clip", ""))
+	var takes: Array = UfcGround.takes_for(str(step.get("at", start_state(lesson))), track_of(lesson, step), clip, true)
+	return clip in names or takes.any(func(take: Dictionary) -> bool: return take["clip"] in names)
+
+
+static func track_of(lesson: Dictionary, step: Dictionary) -> String:
+	return str(step.get("track", "B" if lesson.get("bottom", false) else "A"))
 
 
 static func routes_of(lesson: Dictionary, step: Dictionary, event: String = "") -> Dictionary:
 	## The routes open to who does the step, where he does it, under the rules `event`.
-	var track: String = str(step.get("track", "B" if lesson.get("bottom", false) else "A"))
-	return GrapplingArena._routes_for_track(str(step.get("at", start_state(lesson))), track, event)
+	return GrapplingArena._routes_for_track(str(step.get("at", start_state(lesson))), track_of(lesson, step), event)
 
 
 static func rows(lesson: Dictionary, event: String = "") -> Array[Dictionary]:
@@ -185,7 +221,7 @@ static func keys_for(lesson: Dictionary, step: Dictionary, event: String = "") -
 	if step.has("keys"):
 		return str(step["keys"])
 	var state: String = str(step.get("at", start_state(lesson)))
-	return ControlScheme.glyph(routes_of(lesson, step, event), state, str(step["slot"]))
+	return ControlScheme.glyph(routes_of(lesson, step, event), state, slot_of(lesson, step, event))
 
 
 static func cue(lesson: Dictionary) -> String:

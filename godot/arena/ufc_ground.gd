@@ -5,7 +5,8 @@ extends RefCounted
 ## mobile 1"). Input, cost and rules are those of the move a take stands in for; only the clip
 ## changes. Fits measured by tools/measure_ufc1_ground.gd.
 ## In a gi bout (`gi`) the techniques of BeJJ come first, with the chokes only the gi has (operator
-## 27/12/2026: "as animações do BEJJ eu queria deixar pro kimono mesmo"; tools/measure_gi_ground.gd).
+## 27/12/2026: "as animações do BEJJ eu queria deixar pro kimono mesmo"; tools/measure_gi_ground.gd),
+## and between moves the pair waits in its grips (GiWaits).
 ## Example: arena.ground.begin("GROUND_HALFGUARD", "A", entry, "HD201_00", 1) -> {clip, blue, …}
 
 const DATA_PATH: String = "res://assets/ufc1_ground.json"
@@ -18,6 +19,9 @@ const GI_SHARE: float = 0.75
 const CHAIN_FROM: float = 0.85
 ## A hold that never got this far is an attempt denied: both go back to where it came from.
 const EARLY: float = 0.25
+## Longest blend into a clip that starts far from where a fight for the grips left the pair.
+const MAX_SEAM_SEC: float = 0.8
+const SEAM_BONES: PackedStringArray = ["Bip Pelvis", "Bip Head", "Bip L Hand", "Bip R Hand", "Bip L Foot", "Bip R Foot", "Bip L Calf", "Bip R Calf"]
 static var _data: Dictionary = {}
 static var _gi_data: Dictionary = {}
 
@@ -30,6 +34,7 @@ var taught: Dictionary = {}
 ## The ragdoll moves the bank's clips too (tools/measure_ufc1_crossing.gd compares both).
 var simulate: bool = false
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var waits: GiWaits = GiWaits.new(rng)
 ## The hold being played stage by stage, null in every other position.
 var hold: StagedHold
 ## The furthest the running chase got, 0 to 1.
@@ -42,6 +47,10 @@ var _from: String = ""
 ## {state, clip}: how the pair waits in a position reached by a clip of the bank.
 var _idle: Dictionary = {}
 var _landing: Dictionary = {}
+## The gi's defence of the one attacked, for the move now playing: {clip, side}.
+var _defence: Dictionary = {}
+var _side: int = 1
+var _last_variant: String = ""
 var _in_flight: bool = false
 
 
@@ -117,6 +126,8 @@ func begin(from: String, track: String, entry: Dictionary, clip: String, side: i
 	_from = from
 	_landing = {}
 	_in_flight = true
+	_side = side
+	_defence = _drawn_defence(from, GrapplingArena._other_track(track)) if gi else {}
 	_take = _choose(from, track, entry, clip.trim_prefix(MirrorBaker.PREFIX))
 	if _take.is_empty():
 		return {}
@@ -132,9 +143,18 @@ func begin(from: String, track: String, entry: Dictionary, clip: String, side: i
 	}
 
 
-func block_clip() -> String:
-	## The bank's own answer to the take now playing, "" where it has none.
-	return oriented(str(_take.get("block", "")), _mirrored)
+func block_clip(game_has: bool = false) -> String:
+	## The bank's own answer to the move now playing, "" where it has none. In the gi a defence card
+	## stops whatever is not the game's own clip with the game's own block (`game_has`).
+	var own: String = oriented(str(_take.get("block", "")), _mirrored)
+	if own != "" or _defence.is_empty() or (game_has and _take.is_empty()):
+		return own
+	return oriented(str(_defence["clip"]), _side * int(_defence["side"]) < 0)
+
+
+func block_track(clip_track: String, blue_track: String) -> String:
+	## Blue's track in block_clip(): the take's, or his own place in the position.
+	return clip_track if str(_take.get("block", "")) != "" else blue_track
 
 
 func blocked(own: bool) -> void:
@@ -153,6 +173,7 @@ func cut_back() -> void:
 
 func settle(state: String) -> void:
 	## The pair arrived in `state` (or was put there).
+	waits.settle()
 	if _in_flight:
 		_idle = _landing
 	_in_flight = false
@@ -163,10 +184,55 @@ func settle(state: String) -> void:
 		hold = null
 
 
-func idle(default: String) -> String:
+func idle(default: String, state: String = "", side: int = 1) -> String:
 	if hold != null:
 		return hold.stage_clip()
+	if _idle.is_empty() and gi and GiWaits.clip(state, side) != "":
+		return GiWaits.clip(state, side)
 	return str(_idle.get("clip", default))
+
+
+func forget_landing() -> void:
+	## From here on the pair waits as anybody does in this position.
+	_idle = {}
+
+
+func wait(arena: GrapplingArena, delta: float) -> void:
+	## One frame between moves: in a gi bout the grips are fought for every few seconds.
+	if gi and hold == null:
+		waits.advance(arena, delta)
+
+
+func seam_sec(fighters: Array[FighterRig], before: Array, planned: float) -> float:
+	## Blend from the poses `before` into the ones the rigs were just put in. The measured ones hold from
+	## the still wait; in the gi the pair may be anywhere in a fight for the grips.
+	if not gi:
+		return planned
+	var sum: float = 0.0
+	for index: int in fighters.size():
+		var now: Array[Transform3D] = fighters[index].snapshot_world_pose()
+		for bone_name: String in SEAM_BONES:
+			var bone: int = fighters[index].skeleton.find_bone(bone_name)
+			sum += now[bone].origin.distance_squared_to((before[index] as Array[Transform3D])[bone].origin)
+	var off: float = sqrt(sum / (fighters.size() * SEAM_BONES.size()))
+	return maxf(planned, minf(GrapplingArena.TRANSITION_BLEND_SEC * off / OriginalRoutes.SMOOTH_ERROR_M, MAX_SEAM_SEC))
+
+
+func variant(entry: Dictionary) -> Dictionary:
+	## One of the holds that share an input of the gi (GiSubmissions), never the same twice in a row; in a
+	## lesson, the one it teaches.
+	var holds: Array = entry.get("variants", [])
+	if holds.is_empty():
+		return entry
+	for one: Dictionary in holds:
+		if taught.has(str(one["clip"])):
+			return one
+	if not enabled:
+		return holds[0]
+	var fresh: Array = holds.filter(func(one: Dictionary) -> bool: return str(one["clip"]) != _last_variant)
+	var drawn: Dictionary = fresh[rng.randi_range(0, fresh.size() - 1)]
+	_last_variant = str(drawn["clip"])
+	return drawn
 
 
 static func camera_space(default: String, shown: String) -> Transform3D:
@@ -176,7 +242,7 @@ static func camera_space(default: String, shown: String) -> Transform3D:
 	var way: int = -1 if default.begins_with(MirrorBaker.PREFIX) else 1
 	var mirrored: bool = shown.begins_with(MirrorBaker.PREFIX) != (way < 0)
 	var key: String = "%s|%s" % [default.trim_prefix(MirrorBaker.PREFIX), oriented(shown.trim_prefix(MirrorBaker.PREFIX), mirrored)]
-	var place: Array = data().get("cameras", {}).get(key, [])
+	var place: Array = data().get("cameras", {}).get(key, gi_data().get("cameras", {}).get(key, []))
 	if place.is_empty():
 		return Transform3D.IDENTITY
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(place[2])) * way), Vector3(float(place[0]) * way, 0.0, float(place[1])))
@@ -259,6 +325,11 @@ func _pool(from: String, track: String, clip: String) -> Array:
 	if cloth.is_empty() or (enabled and not clip.begins_with(GI_PREFIX) and rng.randf() >= GI_SHARE):
 		return plain
 	return cloth
+
+
+func _drawn_defence(state: String, track: String) -> Dictionary:
+	var answers: Array = GiWaits.defences(state, track)
+	return {} if answers.is_empty() else answers[rng.randi_range(0, answers.size() - 1)]
 
 
 func _waiting(state: String, field: String) -> Dictionary:

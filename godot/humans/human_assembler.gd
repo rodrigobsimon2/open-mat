@@ -7,6 +7,8 @@ extends RefCounted
 ## Example: HumanAssembler.dress(rig, HumanLooks.for_character("face_03", colors))
 
 const PARTS_DIR: String = "res://assets/humans/parts/human_%s.res"
+## The morph that sinks the skin a gi covers (tools/build_under_gi.gd), weighed in by HumanAppearance.
+const UNDER_GI: String = "under_gi"
 const BODY_NODE: String = "HumanBody"
 const LYCRA_NODE: String = "HumanLycra"
 ## Skin a fighter always shows (slots of tools/blender/human_garments.py).
@@ -175,7 +177,17 @@ static func part(id: String) -> HumanPart:
 	var path: String = PARTS_DIR % id
 	if not _parts.has(id) and ResourceLoader.exists(path):
 		_parts[id] = load(path) as HumanPart
+		if id in ["body", "gi"]:
+			_add_sinking(_parts[id])
 	return _parts.get(id)
+
+
+static func _add_sinking(skin_part: HumanPart) -> void:
+	var under: HumanPart = load(PARTS_DIR % UNDER_GI) as HumanPart
+	for row: int in under.slots.size():
+		var surface: int = skin_part.slot_index(under.slots[row])
+		if surface >= 0:
+			skin_part.morphs[surface][UNDER_GI] = under.morphs[row][UNDER_GI]
 
 
 static func mixed_mesh(id: String, slots: PackedStringArray, weights: Dictionary, residual: String = "") -> ArrayMesh:

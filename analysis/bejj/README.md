@@ -3,9 +3,11 @@
 Pedido do operador (26/12/2026): "faça um full rea tente extrair as animações" e "pode começar a
 separar os clipes e ver o que conseguimos explorar deles". Decisão dele em 27/12/2026: "as animações
 do BEJJ eu queria deixar pro kimono mesmo, jogar kimono no game, meia temporada de kimono e meia
-temporada sem kimono". Os clipes são só das lutas de kimono, inclusive os que serviriam sem ele. 93
-cartas estão no jogo (`godot/tools/gi_ground_table.gd`; ver `godot/arena/AGENTS.md`). Os
-arquivos ficam em `analysis/cache/bejj/`, fora do git.
+temporada sem kimono". Os clipes são só das lutas de kimono, inclusive os que serviriam sem ele. Depois
+de jogar: "Temos que usar todas as animações do BEJJ". Das 156 cartas com clipe, 153 estão no jogo, com
+as esperas (`godot/tools/gi_ground_table.gd`; ver `godot/arena/AGENTS.md`); ficam fora só a 169, a 170 e
+a 171, que repetem as defesas 59, 93 e 112, e as esperas em pé. Os arquivos ficam em
+`analysis/cache/bejj/`, fora do git.
 
 ## Alvo
 
@@ -17,7 +19,7 @@ arquivos ficam em `analysis/cache/bejj/`, fora do git.
 
 ## Como foi lido
 
-`tools/unity_clips` (Rust): `list`, `glb`, `pairs`, `apart`, `links` e `dump`.
+`tools/unity_clips` (Rust): `list`, `glb`, `pairs`, `apart`, `calm`, `links` e `dump`.
 
 - Cada bundle de personagem dá o esqueleto (`BONES`, com 50 ossos animados), e cada `AnimationClip`
   as curvas compiladas: contínuas (pedaços cúbicos), densas (tabela a 30 quadros por segundo) e
@@ -30,9 +32,22 @@ arquivos ficam em `analysis/cache/bejj/`, fora do git.
   no mesmo espaço.
 - `pairs` leva os dois ao nosso esqueleto pela conversão do `tools/ant_bank`, sem a passada que tira
   um corpo de dentro do outro.
-- `apart` faz o mesmo só com as cartas de uma lista e tira um corpo de dentro do outro, pela passada do
-  `tools/ant_bank`. É o que o jogo usa: `unity_clips apart <personagem.bundle> <caf_body.json> <saída>
-  <cartas.txt> <clip*.bundle…>`.
+- `apart` faz o mesmo só com os clipes de uma lista, um nome por linha, e tira um corpo de dentro do
+  outro, pela passada do `tools/ant_bank`. Os 251 levam perto de duas horas em 12 núcleos. Nos 151 da
+  última leva o ponto mais fundo foi de 11,7 para 0,5 cm (média); a coluna `visible after` diz quantos
+  pontos da pele ainda aparecem.
+- `calm` tira do resultado os saltos que a separação criou: compara com `pairs` e suaviza no tempo só a
+  diferença, só onde ela pula mais de 8 cm. De 1966 quadros com salto sobram 24 nos 236 clipes
+  corrigidos, com o ponto mais fundo em 1,5 cm na média. Os 15 que voltariam a mostrar pele demais ficam
+  como estavam.
+- O jogo é montado do resultado de `calm`:
+
+  ```
+  unity_clips pairs <hr_ma_lean.prefab.bundle> analysis/cache/caf_body.json analysis/cache/bejj/pairs <clip*.bundle…>
+  unity_clips apart <hr_ma_lean.prefab.bundle> analysis/cache/caf_body.json analysis/cache/bejj/gi_apart <nomes.txt> <clip*.bundle…>
+  unity_clips calm analysis/cache/caf_body.json analysis/cache/bejj/{pairs,gi_apart,gi_calm}
+  godot --headless --path godot -s tools/build_gi_ground.gd -- $PWD/analysis/cache/bejj/gi_calm
+  ```
 - `links` compara o primeiro e o último quadro de cada técnica com as 27 esperas (quadril, peito, cabeça,
   cotovelos, mãos, joelhos e pés dos dois), depois do melhor deslize e giro no tatame, e diz qual dos
   dois lutadores da espera faz a técnica. Resultado em `links.tsv`.
@@ -83,8 +98,9 @@ separação diz só o que depende do pano.
 
 ## Inferência
 
-- As variantes `E` começam igual e terminam diferente. Parecem a técnica defendida, mas não achei
-  no código a regra que as escolhe.
+- As 65 variantes `E` são de finalizações: a mesma técnica até a chave e, no fim, quem atacou solta e o
+  outro fica deitado (visto em 144E e 158E e nas seis fotografadas no jogo). O jogo usa esse final depois
+  da batida. Não achei no código a regra que as escolhe.
 - O agrupamento por posição segue a ordem dos números das cartas e a pose do primeiro quadro.
 
 ## Lacuna
@@ -92,5 +108,4 @@ separação diz só o que depende do pano.
 - A tabela do jogo que diz de que posição cada carta sai e aonde chega não foi achada nos objetos
   extraídos. A saída foi medida pelas poses. A chegada não fecha: o último quadro fica a 27 cm (mediana)
   da espera mais parecida, e `links.tsv` traz as duas mais próximas.
-- As 27 esperas e as técnicas que não estão na tabela não passaram pela separação dos corpos.
 - Nenhum clipe tem a batida de quem desiste: a do jogo é nossa (`godot/tools/build_gi_ground.gd`).

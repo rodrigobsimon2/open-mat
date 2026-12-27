@@ -9,6 +9,11 @@ const SEAM_BLEND_SECONDS: float = 0.16
 ## Float sums of frame deltas can stop just short of the end; the player would
 ## then finish and stop, and the next play restarted at frame 0 without a blend.
 const END_TOLERANCE_SECONDS: float = 0.0005
+## A one-shot rests this short of its end. Godot 4.7's player clears its caches whenever a clip
+## finishes, and the next clip rebuilds them for all 7107: 26 to 31 ms a fighter at the end of every
+## transition, seven times in a row in a staged hold (measured 27/12/2026, operator playing the gi
+## course: "a finalização trava/buga o game").
+const REST_SECONDS: float = 0.0001
 static var _events: Dictionary = {}
 var enabled: bool = false
 var clip_name: String = ""
@@ -16,10 +21,13 @@ var start_seconds: float = 0.0
 var end_seconds: float = 0.0
 var native_window: bool = false
 var completed_cycles: int = 0
+## The one-shot got to its end and rests there; the player itself never finishes.
+var rested: bool = false
 
 
 func configure(player: AnimationPlayer, clip: String, repeated: bool) -> void:
 	## Configure once per selected clip; repeated play requests preserve progress.
+	_wake(player, clip)
 	if clip == clip_name and enabled == repeated:
 		return
 	clip_name = clip
@@ -48,14 +56,38 @@ func advance(rig: FighterRig, delta: float) -> void:
 	if enabled and speed > 0.0 and target >= end_seconds - END_TOLERANCE_SECONDS:
 		_repeat(rig, target)
 		return
-	if not player.is_playing():
+	if rested or not player.is_playing():
 		# A finished one-shot holds its last pose. Advancing a stopped player
 		# changes nothing and costs 1.3 to 1.8 ms per rig each frame (measured
 		# 29/11/2026 on the cornermen after a finish: 11 ms per frame in all).
 		return
 	if rig.pose_blend.active():
 		rig.skeleton.reset_bone_poses()
+	if _ends(player, target, speed):
+		var rest: float = player.current_animation_length - REST_SECONDS if speed > 0.0 else REST_SECONDS
+		player.advance(maxf((rest - player.current_animation_position) / speed, 0.0))
+		rested = true
+		rig.finish_clip(player.assigned_animation)
+		return
 	player.advance(delta)
+
+
+func running(player: AnimationPlayer) -> bool:
+	## Whether the clip still moves. Example: cycle.running(rig.anim_player) -> false at its end
+	return player.is_playing() and not rested
+
+
+static func _ends(player: AnimationPlayer, target: float, speed: float) -> bool:
+	if speed > 0.0:
+		return target >= player.current_animation_length - REST_SECONDS
+	return speed < 0.0 and target <= REST_SECONDS
+
+
+func _wake(player: AnimationPlayer, clip: String) -> void:
+	## The player takes a resting clip for one that still plays: asked again, it starts over.
+	if rested and String(player.assigned_animation) == clip:
+		player.seek(0.0)
+	rested = false
 
 
 func _repeat(rig: FighterRig, target: float) -> void:

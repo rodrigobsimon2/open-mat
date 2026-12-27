@@ -47,7 +47,8 @@ func came_from(origin: String, track: String, side: int, end_error_m: float) -> 
 	_origin_track = track
 	_origin_side = side
 	_off_game_m = end_error_m
-	_fits_game = end_error_m > 0.0 and end_error_m <= OriginalRoutes.SMOOTH_ERROR_M
+	# A hold of the gi says which way out it has; the others may take the game's where it looks alike.
+	_fits_game = end_error_m > 0.0 and end_error_m <= OriginalRoutes.SMOOTH_ERROR_M and not _measured().has("games_escape")
 
 
 static func stage_for(progress: float, now: int) -> int:
@@ -72,7 +73,7 @@ func win_clip(rng: RandomNumberGenerator) -> String:
 
 
 func advance(arena: GrapplingArena, progress: float) -> void:
-	if _moving and arena.fighter_a.anim_player.is_playing():
+	if _moving and arena.fighter_a.animation_cycle.running(arena.fighter_a.anim_player):
 		return
 	var wanted: int = stage_for(progress, stage)
 	if wanted == stage:
