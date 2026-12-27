@@ -26,14 +26,15 @@ Um jogo de jiu-jitsu com e sem kimono para Mac e Windows, feito em Godot
   inscrição, energia e fadiga. As Mat Coins pagam notas, traits e kits, e as
   marcas pagam por missão cumprida.
 - **O kimono.** A primeira metade da temporada da IBJJF é de kimono e a segunda
-  sem ele. São três cores, faixa preta, 93 técnicas próprias, como o
+  sem ele. São três cores, faixa preta, pegadas de gola e manga, guardas como a
+  aranha e a De La Riva, 153 técnicas e defesas próprias, como o
   estrangulamento de gola, o relógio e o arco e flecha, e nada de chave de
   calcanhar.
 - **O lutador.** Corpo, rosto, 88 cortes de cabelo e 16 barbas, editados peça
   por peça. O Face Scan, opcional, põe o rosto do jogador no jogo a partir de
   fotos do celular.
 - **Os treinos.** Uma academia de jiu-jitsu e uma de força, jogáveis entre os
-  eventos, e 61 aulas no Learn to Play: 33 sem kimono e 28 com.
+  eventos, e 68 aulas no Learn to Play: 33 sem kimono e 35 com.
 
 Você pode jogar com DualSense, controle de Xbox, celular, teclado e mouse
 ou só com o teclado. Troque as teclas em OPÇÕES → TECLAS. O jogo está em
