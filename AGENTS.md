@@ -44,7 +44,7 @@ checkpoint nem lista de próximos passos.
 - **Fidelidade ao original.** Use animações e dados lidos por REA em vez de
   aproximações. O gabarito é o original rodando.
 - **Sem kimono.** O kimono saiu do jogo em 27/12/2026 e continua num projeto à parte, em
-  Unreal Engine, na pasta `open-mat-kimono`. Nada dele volta para cá sem pedido.
+  Unity, na pasta `open-mat-kimono`. Nada dele volta para cá sem pedido.
 - **A carreira é o foco.** Uma decisão e um preço por tela; competir custa energia e
   fadiga, e o custo aparece antes de confirmar.
 - **Realismo de nível pro.** Maioria das lutas por pontos, placar apertado, e nenhum
