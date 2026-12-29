@@ -7,6 +7,13 @@ extends "res://tools/measure_ufc1_ground.gd"
 ## BeJJ's guards and backs are its own: the blend grows with the distance (OriginalRoutes.blend_sec).
 const MAX_START_M: float = 0.44
 const MAX_END_M: float = 0.46
+## Two that settle further off, looked at on 29/12/2026: from the leg drag he drops onto the side, and
+## rolled over by the omoplata the other is face down already, as in the turtle.
+const FAR_ENDS: Dictionary = {
+	"GROUND_DELARIVAGUARD>GROUND_SIDECTRL": 0.50,
+	"GROUND_DELARIVAGUARD>NEUTRAL": OriginalRoutes.MAX_STANDING_END_ERROR_M,
+	"GROUND_OPENGUARDCLINCH>GROUND_BACKSIDECTRL": 0.62
+}
 
 
 func _init() -> void:
@@ -34,9 +41,9 @@ func _measure() -> Dictionary:
 	}
 
 
-## In BeJJ's clips track A is always who does the technique, on top or underneath.
-func _clip_track(_row: Array) -> String:
-	return "A"
+## In BeJJ's clips track A is who does the technique, on top or underneath.
+func _clip_track(row: Array) -> String:
+	return row[4] if row.size() > 4 else "A"
 
 
 ## The trades UFC Mobile 1 brought are moves of the game by now.
@@ -52,19 +59,20 @@ func _start_limit(_state: String) -> float:
 	return MAX_START_M
 
 
-func _end_limit(_state: String, _next: String) -> float:
-	return MAX_END_M
+func _end_limit(state: String, next: String) -> float:
+	return FAR_ENDS.get("%s>%s" % [state, next], MAX_END_M)
 
 
-## The deep half guard waits in a clip of this bank, which the game only knows once this has run.
+## The new positions wait in clips of this bank, which the game only knows once this has run.
 func _error(
 	clip: String, track: String, time: float, clip_side: int, state: String, role: String, side: int
 ) -> float:
-	if state != BejjTable.DEEP_HALF:
+	if not BejjTable.PLACES.has(state):
 		return super(clip, track, time, clip_side, state, role, side)
 	return snappedf(
 		PoseFit.distance(
-			_pose(clip, track, time, clip_side), _pose(BejjTable.DEEP_HALF_IDLE, role, 0.0, side)
+			_pose(clip, track, time, clip_side),
+			_pose(BejjTable.PLACES[state]["idle"], role, 0.0, side)
 		),
 		0.001
 	)
@@ -188,10 +196,10 @@ func _add_ways_out() -> void:
 
 
 func _states() -> Dictionary:
-	var states: Dictionary = {
-		BejjTable.DEEP_HALF:
-		{"idle": BejjTable.DEEP_HALF_IDLE, "finish": "", "like": "GROUND_HALFGUARD"}
-	}
+	var states: Dictionary = {}
+	for state: String in BejjTable.PLACES:
+		var place: Dictionary = BejjTable.PLACES[state]
+		states[state] = {"idle": place["idle"], "finish": "", "like": place["like"]}
 	for card: String in BejjTable.HOLDS:
 		var row: Array = BejjTable.HOLDS[card]
 		if _is_new_hold(row[2]):
@@ -202,18 +210,23 @@ func _states() -> Dictionary:
 	return states
 
 
-## Where the half guard's cameras sit in the space of the deep half guard's wait: "game's|wait's".
+## Where the cameras of the position each new one is like sit in the space of its wait: "game's|wait's".
 func _cameras() -> Dictionary:
-	var game: String = GrapplingArena.idle_clip("GROUND_HALFGUARD")
 	var found: Dictionary = {}
-	for side: int in [1, -1]:
-		var fit: Transform3D = PairedPoseAlignment.fit(
-			_pose(game, "A", 0.0, 1), _pose(BejjTable.DEEP_HALF_IDLE, "A", 0.0, side)
-		)
-		var place: Array = [
-			snappedf(fit.origin.x, 0.001),
-			snappedf(fit.origin.z, 0.001),
-			snappedf(rad_to_deg(fit.basis.get_euler().y), 0.1)
-		]
-		found["%s|%s" % [game, UfcGround.oriented(BejjTable.DEEP_HALF_IDLE, side < 0)]] = place
+	for place: Dictionary in BejjTable.PLACES.values():
+		var game: String = GrapplingArena.idle_clip(place["like"])
+		for side: int in [1, -1]:
+			var key: String = "%s|%s" % [game, UfcGround.oriented(place["idle"], side < 0)]
+			found[key] = _camera_place(game, place["idle"], side)
 	return found
+
+
+func _camera_place(game: String, wait: String, side: int) -> Array:
+	var fit: Transform3D = PairedPoseAlignment.fit(
+		_pose(game, "A", 0.0, 1), _pose(wait, "A", 0.0, side)
+	)
+	return [
+		snappedf(fit.origin.x, 0.001),
+		snappedf(fit.origin.z, 0.001),
+		snappedf(rad_to_deg(fit.basis.get_euler().y), 0.1)
+	]

@@ -29,6 +29,7 @@ const GROUPS: Array[Dictionary] = [
 		[
 			"GROUND_OPENGUARDCLINCH",
 			"GROUND_OPENGUARD",
+			"GROUND_DELARIVAGUARD",
 			"GROUND_BUTTERFLYGUARDCLINCH",
 			"GROUND_RUBBERGUARDCLINCH"
 		],
@@ -84,7 +85,10 @@ const IDEAS: Dictionary = {
 	"CLINCH_BACK": "One is behind the other, on their feet. The mat is close.",
 	"GROUND_OPENGUARDCLINCH":
 	"The legs are locked around the waist. Who is on top has to open them first.",
-	"GROUND_OPENGUARD": "The legs are in the way, but no longer locked.",
+	"GROUND_OPENGUARD":
+	"The legs are no longer locked. On your knees there, pass or stand up: waiting is stalling.",
+	"GROUND_DELARIVAGUARD":
+	"Who passes is standing, and the one underneath hooks a leg. The open guard starts here.",
 	"GROUND_BUTTERFLYGUARDCLINCH": "The feet hook under the thighs, to lift who is on top.",
 	"GROUND_RUBBERGUARDCLINCH": "A leg hugged up high keeps who is on top bent down.",
 	"GROUND_HALFGUARD": "Who is on top has one leg trapped between the other's two.",

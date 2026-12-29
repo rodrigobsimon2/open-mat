@@ -130,9 +130,8 @@ func stalling_fighters(sample: Sample) -> PackedInt32Array:
 	var top: int = 0 if sample.blue_top else 1
 	var pinned: bool = sample.state.begins_with("GROUND_") and not IbjjfScoring.is_guard(sample.state)
 	for fighter: int in range(2):
-		var behind: bool = _window_initiations[fighter] <= _window_initiations[1 - fighter]
 		var defending: bool = pinned and fighter != top
-		if behind and not defending:
+		if _is_behind(fighter, top) and not defending:
 			passive.append(fighter)
 	return passive
 

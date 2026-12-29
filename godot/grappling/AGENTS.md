@@ -13,6 +13,11 @@ reais.
   e costas 4, passagem 3, queda e raspagem 2; vantagem e punição por falta de progressão
   (`can_stall`: nunca em quem está montado ou nas costas). A cadeia de posições pontua tudo ao
   estabilizar a última.
+- **Guarda aberta parada** (operador, 29/12/2026): na guarda aberta de joelhos, se quem está por
+  baixo não segura (R2) e quem está por cima não passa nem levanta, só o de cima é punido, com o
+  aviso `IbjjfMatch.PASS_CALL` antes. Vale na IBJJF, no Opens e na ADCC; o UFC BJJ não tem punição
+  por falta de combatividade. `PositionHold.leaves_guard_open` avisa o placar; o `BoutSim` não usa.
+  Levantar na guarda não é passagem (`RouteTags.RESET`).
 - **UFC BJJ Opens** (`OpensMatch`): 6 min, pontos positivos e negativos, sem vantagens; a
   final de ouro só acaba por finalização, com prorrogação.
 - **ADCC** (`AdccMatch`, `AdccScoring`): primeira metade sem pontos, ou só negativos na

@@ -15,9 +15,9 @@ e o jogo escolhe o lado. A mesma tabela serve à entrada, à lista Moves (OPTION
 
 | Intenção | Comando |
 | --- | --- |
-| Em pé | RS ↑ over-under; L1 + RS ↑ collar tie; RS ↓ puxar guarda; L2 + RS ↑ double leg; L2 + RS ↓ single leg |
+| Em pé | RS ↑ over-under; L1 + RS ↑ collar tie; RS ↓ puxar para a De La Riva; L2 + RS ↑ double leg; L2 + RS ↓ single leg |
 | Por cima no chão | RS ↑ e RS ↓ avançam; L1 abre o outro caminho |
-| Por baixo no chão | RS repõe a guarda; L1 raspa; L2 vai às costas |
+| Por baixo no chão | RS repõe a guarda; L1 raspa; L2 vai às costas; na De La Riva o RS também raspa |
 | Finalizar ou trocar de chave | R3, L1 + R3, L2 + R3 |
 | Especial comprado | R1 + RS ou R1 + R3 |
 | Disputa de finalização | RS |
@@ -78,10 +78,19 @@ Teclado e celular foram conferidos por teste e captura; ninguém jogou uma luta 
 ### Técnicas do BeJJ (`BejjMoves`)
 
 - Só as sem pegada de lapela que o operador aprovou, escolhidas em `tools/bejj_table.gd`; clipes
-  `BJ_*`. São do jogador, com a meia guarda profunda (`GROUND_DEEPHALFGUARD`) e três finalizações
-  em estágios. O encaixe com as posições do jogo é medido por `tools/measure_bejj_motion.gd`.
-- Refazer: `tools/build_bejj_motion.gd`, com os pares em `analysis/cache/bejj/nogi`, fora do git.
-  `tools/capture_move_stills.gd` refaz as miniaturas da STORE.
+  `BJ_*`. O encaixe com as posições do jogo é medido por `tools/measure_bejj_motion.gd`, com limite
+  próprio para o que termina longe (`FAR_ENDS`).
+- Trazem duas posições: a meia guarda profunda (`GROUND_DEEPHALFGUARD`) e a **De La Riva**
+  (`GROUND_DELARIVAGUARD`), com quem passa de pé, que é a guarda aberta padrão: puxar guarda e abrir
+  a guarda fechada levam a ela. A guarda aberta de joelhos (`GROUND_OPENGUARD`) continua, com as
+  chaves de perna, e dela se levanta com L2 + RS ↑.
+- As simples são de todos; as outras são versões ou especiais da STORE (`MoveCatalog`).
+- A CPU joga as duas posições em todo nível, com os especiais a partir de
+  `OpponentBrain.SPECIALS_LEVEL`, e levanta na guarda por `BejjMoves.with_rival_moves`. O `BoutSim`
+  não: o equilíbrio dele não muda com clipe novo.
+- Refazer: `tools/build_bejj_motion.gd`, com a linha de comando no cabeçalho e os pares em
+  `analysis/cache/bejj/nogi`, fora do git. `tools/capture_move_stills.gd` refaz as miniaturas da
+  STORE.
 
 ### Chão do UFC Mobile 1 (`UfcGround`)
 
@@ -151,6 +160,8 @@ execução** (não a do arquivo), de `tools/export_ragdoll.py`.
 
 - `GrapplingCamera`: mesmo perfil de transmissão em todo evento, com o limite físico de cada
   arena. No chão usa as câmeras autorais (`OriginalCameraShots`).
+- Nas posições de chão a lente deixa espaço para o topo da cabeça de quem está de pé
+  (`GrapplingCamera.crown_m`); em pé valem as margens do original.
 - `GrapplingCamera.breath` fecha a lente na finalização e abre na transição em pé; a lente
   sempre abre se um membro sair do quadro, e Reduzir movimento a deixa parada.
 - `BroadcastFocus` desfoca só o fundo distante. `OPEN_MAT_FOCUS=0` abre sem ele.

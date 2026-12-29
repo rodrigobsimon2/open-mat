@@ -6642,8 +6642,8 @@ msgstr "Abra as pernas dele"
 msgid "Red's legs locked around you are the closed guard. You go nowhere until they open."
 msgstr "As pernas do adversário travadas em você são a guarda fechada. Você não sai dali até elas abrirem."
 
-msgid "Straighten your back and open the legs."
-msgstr "Endireite as costas e abra as pernas dele."
+msgid "Trap a hand, stand up and the legs open."
+msgstr "Prenda uma mão, levante e as pernas abrem."
 
 msgid "Pass the legs"
 msgstr "Passe as pernas"
@@ -6660,8 +6660,8 @@ msgstr "Abra e passe"
 msgid "Now both in a row. A good attack never stops at the first move."
 msgstr "Agora os dois seguidos. Um bom ataque não para no primeiro golpe."
 
-msgid "Open the legs."
-msgstr "Abra as pernas."
+msgid "Stand up and open the legs."
+msgstr "Levante e abra as pernas."
 
 msgid "Throw them aside and pass."
 msgstr "Jogue para o lado e passe."
@@ -7191,8 +7191,11 @@ msgstr "Um está atrás do outro, em pé. O chão está perto."
 msgid "The legs are locked around the waist. Who is on top has to open them first."
 msgstr "As pernas estão fechadas na cintura. Quem está por cima precisa abrir primeiro."
 
-msgid "The legs are in the way, but no longer locked."
-msgstr "As pernas estão no caminho, mas já não estão fechadas."
+msgid "The legs are no longer locked. On your knees there, pass or stand up: waiting is stalling."
+msgstr "As pernas já não estão fechadas. De joelhos ali, passe ou levante: esperar é falta de combatividade."
+
+msgid "Who passes is standing, and the one underneath hooks a leg. The open guard starts here."
+msgstr "Quem passa está de pé, e quem está por baixo engancha uma perna. A guarda aberta começa aqui."
 
 msgid "The feet hook under the thighs, to lift who is on top."
 msgstr "Os pés entram de gancho por baixo das coxas, para levantar quem está por cima."
@@ -7245,8 +7248,8 @@ msgstr "Puxe para a guarda aberta"
 msgid "The same from a distance, without the clinch: sit down with your feet on Red."
 msgstr "O mesmo de longe, sem passar pelo clinch: sente com os pés no adversário."
 
-msgid "Grab, sit down and put your feet on the hips."
-msgstr "Segure, sente e ponha os pés no quadril."
+msgid "Grab, sit down and hook the leg."
+msgstr "Segure, sente e enganche a perna."
 
 msgid "Pull half guard"
 msgstr "Puxe para a meia-guarda"
@@ -7292,3 +7295,87 @@ msgstr "✓  Curso básico completo! Agora escolha uma posição e aprenda tudo 
 
 msgid "%s and %s together"
 msgstr "%s e %s juntos"
+
+msgid "De La Riva Guard"
+msgstr "Guarda De La Riva"
+
+msgid "De La Riva Sweep"
+msgstr "Raspagem De La Riva"
+
+msgid "De La Riva Back Sweep"
+msgstr "Raspagem De La Riva para trás"
+
+msgid "Trash Can Sweep"
+msgstr "Joga fora no lixo"
+
+msgid "Tripod Sweep"
+msgstr "Raspagem tripé"
+
+msgid "X-Guard Sweep"
+msgstr "Raspagem X-guard"
+
+msgid "X-Guard Back Sweep"
+msgstr "Raspagem X-guard para trás"
+
+msgid "Berimbolo"
+msgstr "Berimbolo"
+
+msgid "Omoplata Sweep"
+msgstr "Raspagem da omoplata"
+
+msgid "Toreando Pass"
+msgstr "Passagem toreando"
+
+msgid "Stack Pass"
+msgstr "Passagem emborcando"
+
+msgid "Leg Drag Pass"
+msgstr "Passagem leg drag"
+
+msgid "Knee Slice Pass"
+msgstr "Passagem cruzando o joelho"
+
+msgid "Scissor Sweep"
+msgstr "Raspagem tesourada"
+
+msgid "Heel Pull Sweep"
+msgstr "Raspagem puxando o calcanhar"
+
+msgid "Knee Squeeze Sweep"
+msgstr "Raspagem juntando os joelhos"
+
+msgid "Double Ankle Sweep"
+msgstr "Raspagem puxando os calcanhares"
+
+msgid "Leg Hug Sweep"
+msgstr "Raspagem abraçando a perna"
+
+msgid "Pendulum Sweep"
+msgstr "Raspagem galeando"
+
+msgid "Half Guard Pass, Version 3"
+msgstr "Passagem da meia-guarda, versão 3"
+
+msgid "Reverse Half Guard Pass"
+msgstr "Passagem invertida da meia-guarda"
+
+msgid "Half Guard Knee Slice"
+msgstr "Joelho cruzado da meia-guarda"
+
+msgid "Knee in the Middle"
+msgstr "Joelho no meio"
+
+msgid "Stand Up in the Guard"
+msgstr "Levantar na guarda"
+
+msgid "Stand Up and Open the Guard"
+msgstr "Levantar e abrir a guarda"
+
+msgid "Take the Back from Deep Half"
+msgstr "Costas a partir da meia profunda"
+
+msgid "Back Away from the Legs"
+msgstr "Afastar-se das pernas"
+
+msgid "Get Back to the Feet"
+msgstr "Voltar a ficar em pé"

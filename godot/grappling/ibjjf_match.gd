@@ -24,6 +24,10 @@ extends RefCounted
 ## the other recovers a guard or half guard meanwhile (it was a near score: an advantage).
 ## Only the other fighter coming back on top inside the count takes it away, and that
 ## reversal is then worth 2 to him.
+## On both knees in an open guard, whoever is on top passes or stands up (operator 29/12/2026: "o
+## oponente se recusa a passar ou não fica em pé, ele leva punição, é um tipo de stalling"): when neither
+## did anything, only he is called, unless the other held him there for half the window (Sample.guard_waits).
+## BoutSim does not tell, so its bouts are the same.
 ## Stalling follows IbjjfScoring.can_stall (no call in the mount or on the
 ## back; the bottom of side control only defends) and the referee warns with
 ## "LUTE!" before the penalty.
@@ -41,9 +45,12 @@ class Sample:
 	## Submission in progress: attacker (-1 = none) and contest meter share (0..1).
 	var attacker: int = -1
 	var progress: float = 0.0
+	## The guard is open, whoever is on top is on both knees in it and the other does not hold him there.
+	var guard_waits: bool = false
 
 
 const SWEEP_LABEL: String = "SWEEP"
+const PASS_CALL: String = "PASS OR STAND UP  ·  STALLING COUNT"
 
 var cards: Array[IbjjfScoring.Card] = [IbjjfScoring.Card.new(), IbjjfScoring.Card.new()]
 ## Per fighter (traits, AGENTS.md): seconds to stabilize a position
@@ -82,6 +89,8 @@ var scoring_open: bool = true
 ## "Lute!" comes with the penalty itself, Rules Book 7.3.1).
 var stall_warned: bool = false
 var _window_initiations: PackedInt32Array = PackedInt32Array([0, 0])
+## Seconds of the window whoever is on top was free to pass an open guard and stayed on his knees.
+var _waited_seconds: float = 0.0
 var _stable_state: String = "NEUTRAL"
 var _stable_blue_top: bool = true
 var _serial: int = 0
@@ -396,12 +405,15 @@ func _advance_stall(sample: Sample, delta: float) -> void:
 		_restart_stall_window()  # mount / back: nobody is stalling
 		return
 	stall_seconds += delta
+	if sample.guard_waits:
+		_waited_seconds += delta
 	var scale: float = INF
 	for fighter: int in passive:
 		scale = minf(scale, stall_scale[fighter])
 	if not stall_warned and stall_seconds >= stall_warning_seconds * scale:
 		stall_warned = true
-		_call(stall_warning_call, passive[0] if passive.size() == 1 else -1)
+		var refuses: bool = _refuses_to_pass(0 if sample.blue_top else 1)
+		_call(PASS_CALL if refuses else stall_warning_call, passive[0] if passive.size() == 1 else -1)
 	var penalized: int = 0
 	for fighter: int in passive:
 		if disqualified < 0 and stall_seconds >= stall_penalty_seconds * stall_scale[fighter]:
@@ -415,15 +427,25 @@ func _advance_stall(sample: Sample, delta: float) -> void:
 
 func stalling_fighters(sample: Sample) -> PackedInt32Array:
 	## Who the referee is watching: the fighter with fewer initiated actions in
-	## the window (both on a tie), minus whoever the position exempts.
+	## the window (both on a tie, see _is_behind), minus whoever the position exempts.
 	var passive: PackedInt32Array = PackedInt32Array()
 	var top: int = 0 if sample.blue_top else 1
 	for fighter: int in range(2):
 		var on_top: bool = fighter == top or not sample.state.begins_with("GROUND_")
-		var behind: bool = _window_initiations[fighter] <= _window_initiations[1 - fighter]
-		if behind and IbjjfScoring.can_stall(sample.state, on_top):
+		if _is_behind(fighter, top) and IbjjfScoring.can_stall(sample.state, on_top):
 			passive.append(fighter)
 	return passive
+
+
+func _refuses_to_pass(top: int) -> bool:
+	return _window_initiations[top] == 0 and _waited_seconds > stall_seconds * 0.5
+
+
+func _is_behind(fighter: int, top: int) -> bool:
+	## Did less than the other in the window, or nothing more. On a tie whoever is underneath in an open
+	## guard is not called: it is the other who has to pass or stand up.
+	var more: int = _window_initiations[fighter] - _window_initiations[1 - fighter]
+	return more < 0 or (more == 0 and (fighter == top or not _refuses_to_pass(top)))
 
 
 func _penalize(fighter: int) -> void:
@@ -436,6 +458,7 @@ func _restart_stall_window() -> void:
 	stall_seconds = 0.0
 	stall_warned = false
 	_window_initiations = PackedInt32Array([0, 0])
+	_waited_seconds = 0.0
 
 
 func _clear_pending() -> void:

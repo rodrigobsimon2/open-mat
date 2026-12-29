@@ -50,6 +50,11 @@ const ORIGINAL_LENS_DEG: float = 36.0
 ## 12%, which opened the lens to about 47 degrees on a standing pair).
 const FRAME_MARGIN_UP_M: float = 0.06
 const FRAME_MARGIN_SIDE_M: float = 0.15
+## From the head's joint to the crown. Somebody on his feet over a guard is near a camera that is low
+## and close for the mat, and the joint alone left the top of the head out (29/12/2026); standing, the
+## shot is the original's and keeps its margins. It counts in full from the second height on.
+const CROWN_M: float = 0.2
+const STANDING_HEAD_M: Vector2 = Vector2(0.9, 1.3)
 const STANDING_DISTANCE_M: float = 3.2
 const STANDING_HEIGHT_M: float = 1.35
 ## Ground positions without an authored camera: prototype values in the range
@@ -109,6 +114,8 @@ var covered_right: float = 0.0
 var _finish_time: float = 0.0
 var _still_time: float = 0.0
 var _previous_center: Vector3 = Vector3.ZERO
+## The move or position being shown is on the ground.
+var _on_the_mat: bool = false
 var _configured: bool = false
 
 
@@ -137,6 +144,7 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 		return
 	h_offset = side_step(covered_right, global_position.distance_to(focus_world), fov, _viewport_aspect())
 	_finish_time = _finish_time + delta if bout_finished else 0.0
+	_on_the_mat = state.begins_with("GROUND_")
 	var shot: ShotParameters = _shot_for(state, transitioning, bout_finished)
 	_still_time = _still_time + delta if shot_kind == "ground" and not transitioning else 0.0
 	shot.fov_deg += breath(shot_kind, _still_time)
@@ -399,7 +407,23 @@ func safe_position(target: Vector3) -> Vector3:
 
 
 func _required_fov(points: PackedVector3Array) -> float:
-	return clampf(rad_to_deg(2.0 * atan(_framing_tangent(points))), ORIGINAL_LENS_DEG + LENS_SUBMISSION_DEG, MAX_FOV_DEG)
+	var tangent: float = _framing_tangent(_with_crowns(points))
+	return clampf(rad_to_deg(2.0 * atan(tangent)), ORIGINAL_LENS_DEG + LENS_SUBMISSION_DEG, MAX_FOV_DEG)
+
+
+func _with_crowns(points: PackedVector3Array) -> PackedVector3Array:
+	if not _on_the_mat:
+		return points
+	var crowned: PackedVector3Array = points.duplicate()
+	var bones: int = FRAMING_BONES.size()
+	for head: int in range(FRAMING_BONES.find("Bip Head"), mini(2 * bones, points.size()), bones):
+		crowned[head].y += crown_m(points[head].y)
+	return crowned
+
+
+static func crown_m(head_m: float) -> float:
+	## Room for the top of a head at this height. Example: crown_m(1.5) -> 0.2; crown_m(0.4) -> 0.0
+	return CROWN_M * smoothstep(STANDING_HEAD_M.x, STANDING_HEAD_M.y, head_m)
 
 
 static func side_step(covered: float, depth_m: float, lens_deg: float, aspect: float) -> float:

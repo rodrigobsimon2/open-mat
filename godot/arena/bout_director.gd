@@ -329,6 +329,7 @@ func _points_sample() -> IbjjfMatch.Sample:
 	sample.transitioning = arena.is_transitioning
 	sample.initiator = 1 if arena.transition_by_red else 0
 	sample.serial = arena.transition_serial
+	sample.guard_waits = PositionHold.leaves_guard_open(arena)
 	if sample.state.begins_with("SUBMIT_"):
 		sample.attacker = 1 if arena.submission_by_red else 0
 		sample.progress = clampf(

@@ -29,6 +29,7 @@ const SUB_SLOTS: Array[String] = ["sub", "sub_alt", "sub_third", "sub_fourth", "
 ## submits or advances; otherwise it holds and recovers.
 const TOP_RANK: Dictionary = {
 	"GROUND_OPENGUARD": 1,
+	"GROUND_DELARIVAGUARD": 1,
 	"GROUND_OPENGUARDCLINCH": 1,
 	"GROUND_HALFGUARD": 2,
 	"GROUND_DEEPHALFGUARD": 2,
@@ -40,6 +41,10 @@ const TOP_RANK: Dictionary = {
 	"GROUND_BACKMOUNTNORMAL": 4,
 }
 const HOLD_RANK: int = 3
+## Level (0 to 4) from which the CPU jumps on submissions and does the berimbolo, and how much less it
+## backs away from a De La Riva than it plays it. Calibration, 29/12/2026.
+const SPECIALS_LEVEL: int = 3
+const BACK_OFF_SCALE: float = 0.3
 ## Fatigue (prototype, operator 27/11/2026: "even without energy he does
 ## everything"): a tired CPU rests instead of attacking, thinks slower and
 ## defends less. Stamina ratio where it stops acting / acts at full rate.
@@ -423,11 +428,24 @@ static func dominant_routes(routes: Dictionary, state: String) -> Dictionary:
 	return kept
 
 
+func _knows_there(state: String, track: String, clip: String) -> bool:
+	## In the De La Riva and the deep half guard; what is a special for the player, only from
+	## SPECIALS_LEVEL on.
+	return level >= SPECIALS_LEVEL or MoveCatalog._special_of(state, track, clip).is_empty()
+
+
 func known_slots(routes: Dictionary, state: String, own_track: String = "A") -> Array[String]:
 	## Stable per-technique subset sized by LEVEL_REPERTOIRE, plus every move of
 	## the archetype's core tags (GamePlan.is_core); all when none is known.
+	## In a position the game did not have the moves are few and everyone knows them (_knows_there), and
+	## so is standing up into it.
 	var known: Array[String] = []
 	for slot: String in routes:
+		var clip: String = str((routes[slot] as Dictionary).get("clip", ""))
+		if BejjMoves.has_place(state) or clip in BejjMoves.RIVAL_CLIPS:
+			if _knows_there(state, own_track, clip):
+				known.append(slot)
+			continue
 		var tag: String = RouteTags.tag_of(state, routes[slot] as Dictionary, own_track)
 		if plan.is_core(tag) or absi(hash(state + "/" + slot)) % 100 < roundi(LEVEL_REPERTOIRE[level] * 100.0):
 			known.append(slot)
@@ -466,6 +484,8 @@ static func destination_factor(state: String, route: Dictionary, view: BoutView)
 	## the opponent): from underneath, routes that end still underneath in the
 	## mount or with the back taken weigh BLUNDER_SCALE (01/12/2026 balance:
 	## those turns gave away most of the points in BoutSim).
+	if state == BejjMoves.DE_LA_RIVA and str(route.get("next", state)) == "NEUTRAL":
+		return BACK_OFF_SCALE
 	if view == null or view.own_track != "B" or route.is_empty():
 		return 1.0
 	var next: String = str(route.get("next", state))

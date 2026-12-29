@@ -307,6 +307,7 @@ func _test_names_in_portuguese() -> void:
 		"O Goshi",
 		"Ouchi Gari",
 		"Kouchi Gari",
+		"Berimbolo",
 		"Single Leg"
 	]
 	var names: Array = (
@@ -314,6 +315,7 @@ func _test_names_in_portuguese() -> void:
 		+ MoveCatalog.SPECIALS.map(func(row: Dictionary) -> String: return row["title"])
 	)
 	names.append(OriginalRoutes.title(BejjMoves.DEEP_HALF))
+	names.append(OriginalRoutes.title(BejjMoves.DE_LA_RIVA))
 	var before: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("pt_BR")
 	for name: String in names:

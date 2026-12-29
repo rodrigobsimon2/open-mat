@@ -112,7 +112,7 @@ func observe(sample: IbjjfMatch.Sample, seconds: float, guard_pull: bool = false
 	_advance_pull(sample, seconds)
 	_advance_control(sample, seconds)
 	if not sample.transitioning:
-		_advance_passivity(sample.state, seconds)
+		_advance_passivity(sample, seconds)
 
 
 func _count_action(sample: IbjjfMatch.Sample) -> void:
@@ -251,11 +251,13 @@ static func _away_time(previous: float, holding: bool, seconds: float) -> float:
 	return 0.0 if holding else minf(AdccScoring.HOLD_SECONDS, previous + seconds)
 
 
-func _advance_passivity(state: String, seconds: float) -> void:
+func _advance_passivity(sample: IbjjfMatch.Sample, seconds: float) -> void:
 	for who: int in range(2):
-		if not IbjjfScoring.can_stall(state, who == _top):
+		if not IbjjfScoring.can_stall(sample.state, who == _top):
 			cards[who].idle_seconds = 0.0
 			continue
+		if sample.guard_waits and who != _top:
+			continue  # the guard is open: it is the other who has to pass or stand up
 		var card: Card = cards[who]
 		card.idle_seconds += seconds
 		if card.idle_seconds >= STALL_INTERVAL:

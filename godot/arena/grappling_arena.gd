@@ -497,7 +497,9 @@ func routes_for(state: String) -> Dictionary:
 
 func routes_for_red(state: String) -> Dictionary:
 	## Red plays the other track; standing is symmetric, so Red reuses NEUTRAL's A moves.
-	return _routes_for_track(state, "A" if state == "NEUTRAL" else _other_track(blue_track), ruleset)
+	var track: String = "A" if state == "NEUTRAL" else _other_track(blue_track)
+	var table: Dictionary = _routes_for_track(state, track, ruleset)
+	return BejjMoves.with_rival_moves(table, state, track, ruleset)
 
 
 static func _routes_for_track(state: String, track: String, event: String = "") -> Dictionary:

@@ -6,7 +6,9 @@ extends RefCounted
 ## especiais", with the standing table he approved the same day.
 ## Standing, RS takes a grip or pulls guard, L1 a better grip, L2 takes down, R3 submits. On top, RS
 ## advances, L1 is the other path and R3 has three submissions. Underneath, RS recovers the guard, L1
-## sweeps, L2 goes for the back. A command names where it leads and who the player is there; every
+## sweeps, L2 goes for the back. The open guard the moves lead to is the De La Riva, with who passes on
+## his feet (operator 29/12/2026: "de guarda aberta, vamos deixar a delariva acho que é a padrão"), and
+## there RS sweeps too. A command names where it leads and who the player is there; every
 ## clip of the game that does that, left and right, is one move (MoveCatalog).
 ## Example: MoveTable.commands("GROUND_MOUNT", "A")["RS ↑"] -> "GROUND_SIDECTRL>A"
 
@@ -31,7 +33,7 @@ const COMMANDS: Dictionary = {
 	"NEUTRAL|A":
 	{
 		"RS ↑": "CLINCH_OVERUNDER>A",
-		"RS ↓": "GROUND_OPENGUARD>B",
+		"RS ↓": "GROUND_DELARIVAGUARD>B",
 		"L1 + RS ↑": "CLINCH_L_SCT>A",
 		"L1 + RS ↓": "GROUND_HALFGUARD>B",
 		"L2 + RS ↑": "GROUND_OPENGUARDCLINCH>A",
@@ -105,9 +107,10 @@ const COMMANDS: Dictionary = {
 	},
 	"GROUND_OPENGUARDCLINCH|A":
 	{
-		"RS ↑": "GROUND_OPENGUARD>A",
+		"RS ↑": "GROUND_DELARIVAGUARD>A",
 		"RS ↓": "GROUND_HALFGUARDCLINCH>A",
-		"L1 + RS ↑": "GROUND_SIDECTRL>A"
+		"L1 + RS ↑": "GROUND_SIDECTRL>A",
+		"L1 + RS ↓": "GROUND_OPENGUARD>A",
 	},
 	"GROUND_OPENGUARDCLINCH|B":
 	{
@@ -116,6 +119,7 @@ const COMMANDS: Dictionary = {
 		"L1 + RS ↑": "GROUND_SIDECTRL>A",
 		"L1 + RS ↓": "GROUND_MOUNT>A",
 		"L2 + RS ↑": "GROUND_BACKMOUNTFACEUP>A",
+		"L2 + RS ↓": "GROUND_OPENGUARD>A",
 	},
 	"GROUND_RUBBERGUARDCLINCH|A":
 	{"RS ↑": "GROUND_OPENGUARD>A", "RS ↓": "GROUND_HALFGUARDCLINCH>A"},
@@ -131,8 +135,17 @@ const COMMANDS: Dictionary = {
 		"RS ↓": "GROUND_SIDECTRL>A",
 		"L1 + RS ↑": "GROUND_HALFGUARDCLINCH>A",
 		"L1 + RS ↓": "GROUND_MOUNT>A",
+		"L2 + RS ↑": "GROUND_DELARIVAGUARD>A",
 	},
 	"GROUND_OPENGUARD|B": {"RS ↑": "GROUND_OPENGUARDCLINCH>B", "L1 + RS ↑": "GROUND_MOUNT>A"},
+	"GROUND_DELARIVAGUARD|A": {"RS ↓": "GROUND_SIDECTRL>A"},
+	"GROUND_DELARIVAGUARD|B":
+	{
+		"RS ↑": "GROUND_SIDECTRL>A",
+		"RS ↓": "GROUND_HALFGUARD>A",
+		"L1 + RS ↑": "GROUND_DELARIVAGUARD>A",
+		"L1 + RS ↓": "GROUND_OPENGUARD>A",
+	},
 	"GROUND_BUTTERFLYGUARDCLINCH|A":
 	{
 		"RS ↑": "GROUND_OPENGUARD>A",
@@ -166,7 +179,8 @@ const COMMANDS: Dictionary = {
 		"L1 + RS ↓": "GROUND_BUTTERFLYGUARDCLINCH>B",
 	},
 	"GROUND_DEEPHALFGUARD|A": {"RS ↑": "GROUND_SIDECTRL>A", "RS ↓": "GROUND_MOUNT>A"},
-	"GROUND_DEEPHALFGUARD|B": {"L1 + RS ↑": "GROUND_OPENGUARD>A"},
+	"GROUND_DEEPHALFGUARD|B":
+	{"L1 + RS ↑": "GROUND_OPENGUARD>A", "L2 + RS ↑": "GROUND_BACKMOUNTFACEUP>A"},
 	"GROUND_SIDECTRL|A":
 	{
 		"RS ↑": "GROUND_NORTHSOUTHNORMAL>A",

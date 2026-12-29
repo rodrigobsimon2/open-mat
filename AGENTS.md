@@ -37,9 +37,10 @@ checkpoint nem lista de próximos passos.
 
 - **Só grappling.** Sem golpes, sem ROCKED ou DOWN e sem grade. Arestas `*_CAGE`
   nunca entram como estão.
-- **Sem posições ou animações autorais** (DLR, X-guard, ashi, knee on belly, single
-  leg…). O realismo vem de simulação, builds, CPU e dos clipes que existem: os do
-  original e os do chão do UFC Mobile 1. Mecânica que o jogo lançado não usa
+- **Sem posições ou animações autorais** (ashi, knee on belly, single leg…). O realismo vem
+  de simulação, builds, CPU e dos clipes que existem: os do original, os do chão do UFC
+  Mobile 1 e os do BeJJ que o operador aprovou, como os da De La Riva, que é a guarda
+  aberta padrão. Mecânica que o jogo lançado não usa
   (`SUBMIT_ISOLATION_*`) não entra sem pedido.
 - **Fidelidade ao original.** Use animações e dados lidos por REA em vez de
   aproximações. O gabarito é o original rodando.

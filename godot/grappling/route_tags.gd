@@ -26,6 +26,8 @@ const SUB_CHAIN: String = "sub_chain"
 const ENTRY: String = "entry"
 const RELEASE: String = "release"
 const RESET: String = "reset"
+## The De La Riva: the open guard of who passes on his feet.
+const STANDING_GUARD: String = "GROUND_DELARIVAGUARD"
 
 const ALL: PackedStringArray = [
 	GRIP, TAKEDOWN, GUARD_PULL, PASS, ADVANCE, BACK_TAKE, SWEEP, GUARD_RECOVERY, ESCAPE,
@@ -119,6 +121,8 @@ static func tag_of(state: String, entry: Dictionary, actor_track: String = "A") 
 		return RESET  # side switch or regrip in the same position
 	if position(next) == position(state) and top_before == top_after and not is_guard(state):
 		return RESET  # e.g. back mount face up <-> body triangle, mount <-> mount clinch
+	if next == STANDING_GUARD and position(state) == "open_guard" and top_before and top_after:
+		return RESET  # he only got up in the guard he was in
 	if top_before and top_after:
 		if position(next) == "back" and position(state) != "back":
 			return BACK_TAKE

@@ -46,6 +46,7 @@ tests/run_standing_range_tests.gd
 tests/run_control_scheme_tests.gd
 tests/run_learn_to_play_tests.gd
 tests/run_learn_positions_tests.gd
+tests/run_open_guard_tests.gd
 tests/run_reversal_tests.gd
 tests/run_moves_tests.gd
 tests/run_attribute_tests.gd

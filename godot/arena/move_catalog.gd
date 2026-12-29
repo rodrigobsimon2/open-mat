@@ -60,7 +60,7 @@ const SPECIALS: Array[Dictionary] = [
 		"id": "jumping_triangle",
 		"title": "Jumping Triangle",
 		"input": "R1 + R3",
-		"at": ["GROUND_OPENGUARD|A"],
+		"at": ["GROUND_OPENGUARD|A", "GROUND_DELARIVAGUARD|A"],
 		"clips": ["BJ_56_ATTEMPT_00"],
 		"needs": {"submission_offense": 75, "top_offense": 70}
 	},
@@ -68,7 +68,7 @@ const SPECIALS: Array[Dictionary] = [
 		"id": "jumping_armbar",
 		"title": "Jumping Armbar",
 		"input": "R1 + R3",
-		"at": ["GROUND_OPENGUARD|A"],
+		"at": ["GROUND_OPENGUARD|A", "GROUND_DELARIVAGUARD|A"],
 		"clips": ["BJ_57_ATTEMPT_00"],
 		"needs": {"submission_offense": 75, "top_offense": 70}
 	},
@@ -104,6 +104,22 @@ const SPECIALS: Array[Dictionary] = [
 		"clips": ["BJ_13"],
 		"needs": {"takedown_offense": 75, "clinch_offense": 70}
 	},
+	{
+		"id": "berimbolo",
+		"title": "Berimbolo",
+		"input": "R1 + RS ↑",
+		"at": ["GROUND_DELARIVAGUARD|B"],
+		"clips": ["BJ_53"],
+		"needs": {"bottom_offense": 75, "explosion": 70}
+	},
+	{
+		"id": "omoplata_sweep",
+		"title": "Omoplata Sweep",
+		"input": "R1 + RS ↑",
+		"at": ["GROUND_OPENGUARDCLINCH|B"],
+		"clips": ["BJ_65"],
+		"needs": {"bottom_offense": 75, "submission_offense": 70}
+	},
 ]
 ## Specials the game had before the STORE sold them: a career from then keeps them.
 const OLD_SPECIALS: PackedStringArray = ["kani_basami", "flying_heel_hook", "flying_armbar"]
@@ -127,6 +143,31 @@ const TITLES: Dictionary = {
 	"BJ_98": "Old School Sweep, Version 2",
 	"BJ_95": "Underhook to the Turtle",
 	"BJ_111": "Take the Back from Half Guard",
+	"BJ_28": "De La Riva Sweep",
+	"BJ_29": "De La Riva Back Sweep",
+	"BJ_31": "Trash Can Sweep",
+	"BJ_32": "Tripod Sweep",
+	"BJ_54": "X-Guard Sweep",
+	"BJ_55": "X-Guard Back Sweep",
+	"BJ_48": "Toreando Pass",
+	"BJ_49": "Stack Pass",
+	"BJ_50": "Leg Drag Pass",
+	"BJ_51": "Knee Slice Pass",
+	"BJ_60": "Scissor Sweep",
+	"BJ_62": "Heel Pull Sweep",
+	"BJ_63": "Knee Squeeze Sweep",
+	"BJ_64": "Double Ankle Sweep",
+	"BJ_66": "Leg Hug Sweep",
+	"BJ_67": "Pendulum Sweep",
+	"BJ_106": "Half Guard Pass, Version 3",
+	"BJ_107": "Reverse Half Guard Pass",
+	"BJ_108": "Half Guard Knee Slice",
+	"BJ_77": "Knee in the Middle",
+	"BJ_77_UP": "Stand Up in the Guard",
+	"BJ_78": "Stand Up and Open the Guard",
+	"BJ_92": "Take the Back from Deep Half",
+	"BJ_AWAY": "Back Away from the Legs",
+	"BJ_UP": "Get Back to the Feet",
 	"UG_TRANS_DOM_GUARD_SIDECONTROL": "Guard Pass to Side Control, Version 2",
 	"UG_TRANS_DOM_GUARD_HALFGUARD": "Guard Pass to Half Guard, Version 2",
 	"UG_TRANS_DOM_HALFGUARD_SIDECONTROL": "Half Guard Pass, Version 2",

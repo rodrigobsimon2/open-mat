@@ -6,7 +6,8 @@ extends "res://tools/build_ufc1_ground.gd"
 ## plays: the attempt up to where the hold is nearly on, five stages from there to where it stops
 ## moving, each a short sway back and forth, the way out (the clip backwards) and the tap.
 ## Example: godot --headless --path godot -s tools/build_bejj_motion.gd -- $O/chosen $O/throws $O/extra
-## with O=$PWD/analysis/cache/bejj/nogi, the pairs written by the reader (NOTICE.md, BeJJ).
+## $O/delariva/s1 … s5 $O/delariva/hug_apart, with O=$PWD/analysis/cache/bejj/nogi, the pairs written by
+## the reader (NOTICE.md, BeJJ). A card in two files is the one of the last.
 
 const BEJJ_LIBRARY_PATH: String = ExtraMotion.BEJJ_PATH
 const SLICE_FPS: float = 30.0
@@ -18,6 +19,7 @@ const NEAR_M: float = 0.12
 const ON_M: float = 0.02
 const LEAST_SQUEEZE_SEC: float = 0.25
 const SWAY_SEC: float = 2.0
+const WAIT_SWAY_SEC: float = 3.0
 ## How far the pair gives in each stage's sway: still loose in the first, where a chase starts and may
 ## stay for seconds (operator 27/12/2026: "A finalização trava/buga o game" — it read as frozen).
 const SWAY_M: Array[float] = [0.08, 0.06, 0.05, 0.045, 0.04, 0.035]
@@ -67,10 +69,12 @@ func _build() -> void:
 		return
 	_set_up()
 	for path: String in paths:
-		_read_pairs(path, _source)
+		_read_newer(path)
+	_take_from_game(BejjTable.GETTING_UP)
 	for card: String in BejjTable.MOVES:
 		var row: Array = BejjTable.MOVES[card]
-		_add(BejjTable.clip(card), row[0], _onwards(row[0], row[1]), false)
+		var until: int = BejjTable.UNTIL.get(card, 0)
+		_add(BejjTable.clip(card), row[0], _onwards(row[0], row[1], until), false)
 	for card: String in BejjTable.HOLDS:
 		_cut(card)
 	_add(
@@ -79,22 +83,49 @@ func _build() -> void:
 		_onwards(BejjTable.SPRAWL, BejjTable.SPRAWL_FROM),
 		false
 	)
-	_add(
-		BejjTable.DEEP_HALF_IDLE,
-		BejjTable.DEEP_HALF_WAIT,
-		_onwards(BejjTable.DEEP_HALF_WAIT, 0),
-		true
-	)
+	for place: Dictionary in BejjTable.PLACES.values():
+		_add_wait(place)
 	_save_events(
 		BEJJ_LIBRARY_PATH, "BeJJ 4.132, clips of the cards in tools/bejj_table.gd", _packed_events
 	)
 	quit(_save(_packed, BEJJ_LIBRARY_PATH))
 
 
-## The seconds of `card` from a frame of the source to its end.
-func _onwards(card: String, frame: int) -> PackedFloat32Array:
+## Pairs read later replace the ones of the same name.
+func _read_newer(path: String) -> void:
+	var read: AnimationLibrary = AnimationLibrary.new()
+	_read_pairs(path, read)
+	for name: String in read.get_animation_list():
+		if _source.has_animation(name):
+			_source.remove_animation(name)
+		_source.add_animation(name, read.get_animation(name))
+
+
+## A clip of the original, to be cut like BeJJ's.
+func _take_from_game(clip: String) -> void:
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	for track: String in TRACKS:
+		_source.add_animation(clip + track, rig.anim_player.get_animation(clip + track))
+	rig.queue_free()
+
+
+## How a pair waits in a position of its own: BeJJ's loop, or a sway over its first moments.
+func _add_wait(place: Dictionary) -> void:
+	var card: String = place["card"]
+	if not place.has("sway_sec"):
+		_add(place["idle"], card, _onwards(card, 0), true)
+		return
+	var times: PackedFloat32Array = _sway(0.0, -float(place["sway_sec"]), WAIT_SWAY_SEC, SWAY_FPS)
+	_add(place["idle"], card, times, true, SWAY_FPS)
+
+
+## The seconds of `card` from a frame of the source to another, or to its end.
+func _onwards(card: String, frame: int, until: int = 0) -> PackedFloat32Array:
 	var from: float = frame / SOURCE_FPS
-	return _stretched(from, _length(card), _length(card) - from)
+	var to: float = minf(until / SOURCE_FPS, _length(card)) if until > 0 else _length(card)
+	return _stretched(from, to, to - from)
 
 
 ## The second, up to `reach` away from `at`, by which the pair has moved `far`.

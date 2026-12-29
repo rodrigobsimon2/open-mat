@@ -32,6 +32,7 @@ const HOLD_CLIPS: Dictionary = {
 	"GROUND_MOUNT": ["HJ070_00", "HJ080_00"],
 	"GROUND_MOUNTCLINCH": ["HK060_00", "HK065_00"],
 }
+const KNEELING_GUARD: String = "GROUND_OPENGUARD"
 const BLEND_SEC: float = 0.25
 const BUTTON_ACTION: String = "grapple_block"
 ## Stamina per second while holding, before GrapplingEffort.defense_cost
@@ -88,6 +89,14 @@ static func track_for(arena: GrapplingArena, red: bool) -> String:
 
 static func rig_of(arena: GrapplingArena, red: bool) -> FighterRig:
 	return arena.fighter_b if red else arena.fighter_a
+
+
+static func leaves_guard_open(arena: GrapplingArena) -> bool:
+	## The legs are open, whoever is on top is on both knees in them and the one underneath is not
+	## holding: time to pass or stand up (IbjjfMatch, stalling).
+	if arena.state_machine.current_state != KNEELING_GUARD:
+		return false
+	return not is_playing(arena, arena.blue_track == "A")
 
 
 static func is_playing(arena: GrapplingArena, red: bool) -> bool:

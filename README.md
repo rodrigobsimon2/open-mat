@@ -29,7 +29,7 @@ UFC Undisputed 3 (Xbox 360) por engenharia reversa. Baixe em
   por peça. O Face Scan, opcional, põe o rosto do jogador no jogo a partir de
   fotos do celular.
 - **Os treinos.** Uma academia de jiu-jitsu e uma de força, jogáveis entre os
-  eventos, e 89 aulas no Learn to Play, 47 delas com todos os movimentos de uma posição.
+  eventos, e 91 aulas no Learn to Play, 49 delas com todos os movimentos de uma posição.
 
 Você pode jogar com DualSense, controle de Xbox, celular, teclado e mouse
 ou só com o teclado. Troque as teclas em OPÇÕES → TECLAS. O jogo está em

@@ -1,15 +1,17 @@
 class_name BejjMoves
 extends RefCounted
 ## Techniques of BeJJ that need no grip on cloth, as moves of the game (operator 28/12/2026, picking
-## from the film: "ENTRA NO JOGO: 18, 81, 84, ..."). They are the player's: the CPU and BoutSim keep
-## the moves they had ("não mude carreiras que já estão funcionais"), and only meet them in the
-## places these moves lead to, the deep half guard and three holds. MoveCatalog says which command
+## from the film: "ENTRA NO JOGO: 18, 81, 84, ..."). They are the player's: BoutSim keeps the moves it
+## had ("não mude carreiras que já estão funcionais"), and the CPU meets them in the places these moves
+## lead to, the De La Riva, the deep half guard and three holds, and has the ones that open the guard on
+## its feet (RIVAL_CLIPS). MoveCatalog says which command
 ## does each and what it costs. Table in tools/bejj_table.gd, fits by tools/measure_bejj_motion.gd.
 ## Example: BejjMoves.routes("GROUND_OPENGUARDCLINCH", "B")[0]["next"] -> "GROUND_MOUNT"
 
 const DATA_PATH: String = "res://assets/bejj_moves.json"
 const PREFIX: String = "BJ_"
 const DEEP_HALF: String = "GROUND_DEEPHALFGUARD"
+const DE_LA_RIVA: String = "GROUND_DELARIVAGUARD"
 const SPRAWL: String = "BJ_24"
 ## Techniques that take the other down: whoever sees them coming sprawls (TransitionDefense).
 const TAKEDOWNS: PackedStringArray = ["BJ_1", "BJ_2", "BJ_8", "BJ_9", "BJ_10", "BJ_11", "BJ_13"]
@@ -19,8 +21,18 @@ const RANGES: Dictionary = {"BJ_1": [0.95, 1.8], "BJ_2": [1.0, 1.8]}
 ## BeJJ has no clip of a technique blocked or turned around: the game's own answer to a move that
 ## starts from the same position is played instead.
 const ANSWERED_AS: Dictionary = {
-	"BJ_61": "HB226_00", "BJ_79": "HB226_00", "BJ_95": "HD224_00", "BJ_111": "HD224_00"
+	"BJ_61": "HB226_00",
+	"BJ_79": "HB226_00",
+	"BJ_65": "HB226_00",
+	"BJ_66": "HB226_00",
+	"BJ_78": "HB202_00",
+	"BJ_77_UP": "HA202_00",
+	"BJ_95": "HD224_00",
+	"BJ_111": "HD224_00"
 }
+## What the CPU also does from positions the game had: on top it stands up and opens the guard on its
+## feet, or nobody could sweep it from the De La Riva.
+const RIVAL_CLIPS: PackedStringArray = ["BJ_78", "BJ_77_UP"]
 static var _data: Dictionary = {}
 
 
@@ -46,6 +58,16 @@ static func routes(state: String, role: String) -> Array:
 		func(route: Dictionary) -> bool:
 			return route["state"] == state and route["role"] == role and not has_place(state)
 	)
+
+
+static func with_rival_moves(
+	table: Dictionary, state: String, role: String, event: String = ""
+) -> Dictionary:
+	## A position's table as the CPU has it. with_rival_moves(table, "GROUND_OPENGUARD", "A")
+	for route: Dictionary in routes(state, role):
+		if str(route["clip"]) in RIVAL_CLIPS and not IbjjfScoring.prohibited(event, route):
+			table[slot_of(route)] = entry_of(route)
+	return table
 
 
 static func shared_routes() -> Array:
@@ -79,7 +101,6 @@ static func slot_of(route: Dictionary) -> String:
 static func entry_of(route: Dictionary) -> Dictionary:
 	var entry: Dictionary = OriginalRoutes.to_entry(route)
 	var clip: String = str(route["clip"])
-	entry["label"] = str(MoveCatalog.TITLES.get(clip, entry["label"]))
 	if RANGES.has(clip):
 		entry.merge({"min_range_m": RANGES[clip][0], "max_range_m": RANGES[clip][1]})
 	if ANSWERED_AS.has(clip):

@@ -48,6 +48,7 @@ const TITLES: Dictionary = {
 	"CLINCH_L_SCT": "Single Collar Tie",
 	"CLINCH_BACK": "Behind the Opponent, Standing",
 	"GROUND_OPENGUARD": "Open Guard",
+	"GROUND_DELARIVAGUARD": "De La Riva Guard",
 	"GROUND_HALFGUARD": "Half Guard",
 	"GROUND_DEEPHALFGUARD": "Deep Half Guard",
 	"GROUND_BACKMOUNTNORMAL": "Back Control",
@@ -213,7 +214,7 @@ static func stands_up(route: Dictionary) -> bool:
 static func to_entry(route: Dictionary) -> Dictionary:
 	return {
 		"clip": route["clip"], "next": route["next"], "blue": route["blue"], "then": route["then"],
-		"clip_side": int(route.get("clip_side", 1)), "side_rel": int(route["side"]), "label": label(route), "role": route["role"],
+		"clip_side": int(route.get("clip_side", 1)), "side_rel": int(route["side"]), "label": str(MoveCatalog.TITLES.get(route["clip"], label(route))), "role": route["role"],
 		"original_cmd": int(route["cmd"]),
 		"blend_sec": blend_sec(float(route.get("start_error_m", 0.0))),
 		"settle_sec": blend_sec(float(route.get("end_error_m", 0.0))),

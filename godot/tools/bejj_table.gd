@@ -4,23 +4,28 @@ extends RefCounted
 ## card. Only the ones with no grip on cloth that the operator picked from the film of 28/12/2026
 ## ("ENTRA NO JOGO: 18, 81, 84, 85, 86, 88, 89, 109, 56, 57, 160, 1 pode substituir do nosso, 2, 19,
 ## 30 [...] 61, 79, 94, 95, 98, 111, 24"), the pull 16 and, with the collar tie and an underhook in
-## place of the gi grips, the throws 8 to 11 and 13. In every technique track A is who does it.
+## place of the gi grips, the throws 8 to 11 and 13; and, on 29/12/2026, the open guard with its sweeps
+## and passes, the other sweeps of the closed guard and passes of the half guard, 77, 78 and 92, this
+## one with the arms around the waist (the reader's `hug`). In every technique track A is who does it.
 ## How near they are to our positions is measured by tools/measure_bejj_motion.gd.
 
 const PREFIX: String = "BJ_"
 const DEEP_HALF: String = "GROUND_DEEPHALFGUARD"
+const DE_LA_RIVA: String = "GROUND_DELARIVAGUARD"
 const STANDING: Array[String] = ["NEUTRAL"]
 const COLLAR_TIE: Array[String] = ["CLINCH_L_SCT"]
 const OPEN: Array[String] = ["GROUND_OPENGUARD"]
 const CLOSED: Array[String] = ["GROUND_OPENGUARDCLINCH"]
 const HALF: Array[String] = ["GROUND_HALFGUARD"]
 const DEEP: Array[String] = [DEEP_HALF]
+const DLR: Array[String] = [DE_LA_RIVA]
+const SIDE: Array[String] = ["GROUND_SIDECTRL"]
 const BACK: Array[String] = [
 	"GROUND_BACKMOUNTFACEUP", "GROUND_BACKMOUNTFACEUPBODYTRIANGLE", "GROUND_BACKMOUNTNORMAL"
 ]
 
 ## Card: [clip in the pairs, first frame of 60 a second, who does it in the position it starts from
-## (A on top or holding, B the other), from, to, who he is then].
+## (A on top or holding, B the other), from, to, who he is then, his track when it is not A].
 ## The first frame: the shots and pulls begin two metres apart and start here at the distance they
 ## are done from (1.7 m the shots, 1.3 m the pulls); the throws come together first and start at the
 ## moment nearest to our single collar tie, 18 to 22 cm from it (RMS of 16 joints, 29/12/2026); the
@@ -28,7 +33,7 @@ const BACK: Array[String] = [
 const MOVES: Dictionary = {
 	"1": ["1", 4, "A", STANDING, ["GROUND_SIDECTRL"], "A"],
 	"2": ["2", 20, "A", STANDING, OPEN, "A"],
-	"16": ["16", 20, "A", STANDING, OPEN, "B"],
+	"16": ["16", 20, "A", STANDING, DLR, "B"],
 	"18": ["18", 20, "A", STANDING, DEEP, "B"],
 	"19": ["19", 20, "A", STANDING, HALF, "B"],
 	"8": ["8_L", 54, "A", COLLAR_TIE, ["GROUND_SIDECTRL"], "A"],
@@ -49,11 +54,43 @@ const MOVES: Dictionary = {
 	"86": ["86", 0, "A", DEEP, ["GROUND_SIDECTRL"], "A"],
 	"88": ["88", 0, "A", DEEP, ["GROUND_SIDECTRL"], "A"],
 	"89": ["89", 0, "A", DEEP, ["GROUND_MOUNT"], "A"],
+	"92": ["92", 0, "B", DEEP, ["GROUND_BACKMOUNTFACEUP"], "A"],
+	"28": ["28", 0, "B", DLR, DLR, "A"],
+	"55": ["55", 0, "B", DLR, DLR, "A"],
+	"32": ["32", 0, "B", DLR, OPEN, "A"],
+	"54": ["54", 0, "B", DLR, OPEN, "A"],
+	"31": ["31", 0, "B", DLR, SIDE, "A"],
+	"29": ["29", 0, "B", DLR, HALF, "A"],
+	"53": ["53", 0, "B", DLR, BACK, "A"],
+	"48": ["48", 0, "A", DLR, SIDE, "A"],
+	"49": ["49", 0, "A", DLR, SIDE, "A"],
+	"50": ["50", 0, "A", DLR, SIDE, "A"],
+	"51": ["51", 0, "A", DLR, SIDE, "A"],
+	"60": ["60", 0, "B", CLOSED, ["GROUND_MOUNT"], "A"],
+	"62": ["62", 0, "B", CLOSED, ["GROUND_MOUNT"], "A"],
+	"63": ["63", 0, "B", CLOSED, ["GROUND_MOUNT"], "A"],
+	"64": ["64", 0, "B", CLOSED, ["GROUND_MOUNT"], "A"],
+	"65": ["65", 0, "B", CLOSED, ["GROUND_BACKSIDECTRL"], "A"],
+	"66": ["66", 0, "B", CLOSED, OPEN, "A"],
+	"67": ["67", 0, "B", CLOSED, OPEN, "A"],
+	"106": ["106", 36, "A", HALF, SIDE, "A"],
+	"107": ["107", 36, "A", HALF, SIDE, "A"],
+	"108": ["108", 36, "A", HALF, SIDE, "A"],
+	"77": ["77", 0, "A", CLOSED, OPEN, "A"],
+	"78": ["78", 0, "A", CLOSED, DLR, "A"],
+	"77_UP": ["77", 60, "A", OPEN, DLR, "A"],
+	"AWAY": [GETTING_UP, 50, "A", DLR, STANDING, "A"],
+	"UP": [GETTING_UP, 50, "B", DLR, STANDING, "A", "B"],
 }
+## The game's own way out of the open guard: from here on who is underneath is off his back, and who
+## is on top a knee from standing. Out of the De La Riva it begins there.
+const GETTING_UP: String = "HA224_00"
+## Last frame of a card that settles further from our position than it had been.
+const UNTIL: Dictionary = {"108": 182}
 ## Card: [who attacks, from, the hold]. The game had the armbar; the other three holds are BeJJ's own.
 const HOLDS: Dictionary = {
-	"56": ["A", OPEN, "SUBMIT_TRIANGLE_MOUNT"],
-	"57": ["A", OPEN, "SUBMIT_ARMBAR_MOUNT"],
+	"56": ["A", OPEN + DLR, "SUBMIT_TRIANGLE_MOUNT"],
+	"57": ["A", OPEN + DLR, "SUBMIT_ARMBAR_MOUNT"],
 	"109": ["B", HALF, "SUBMIT_BANANASPLIT_HALF"],
 	"160": ["A", BACK, "SUBMIT_TRIANGLE_BACK"],
 }
@@ -63,9 +100,21 @@ const NEW_HOLDS: Array[String] = [
 ## The sprawl that puts both back on their feet, and the frame where the shot of the other is under way.
 const SPRAWL: String = "24"
 const SPRAWL_FROM: int = 40
-## How the pair waits in the one position the game did not have; whoever is on top is track A.
-const DEEP_HALF_WAIT: String = "C_0_A_IdleDeepHalfGuard"
-const DEEP_HALF_IDLE: String = PREFIX + "IDLE_DEEPHALF"
+## The positions the game did not have: BeJJ's wait, its name here, the position of the game whose
+## cameras and names fit it and, where the wait wanders off, the seconds of it that are swayed over.
+## Whoever is on top is track A. Every technique of BeJJ's open guard starts within 0 to 25 cm of the
+## first moment of its wait, which is the De La Riva with the other on his feet (29/12/2026).
+const PLACES: Dictionary = {
+	DEEP_HALF:
+	{"card": "C_0_A_IdleDeepHalfGuard", "idle": "BJ_IDLE_DEEPHALF", "like": "GROUND_HALFGUARD"},
+	DE_LA_RIVA:
+	{
+		"card": "D_0_A_IdleOpenGuard",
+		"idle": "BJ_IDLE_DELARIVA",
+		"like": "GROUND_OPENGUARD",
+		"sway_sec": 0.2
+	},
+}
 
 
 static func clip(card: String) -> String:

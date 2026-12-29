@@ -153,7 +153,14 @@ jobs:
             echo "::error::the game from the disk image started with errors."
             exit 1
           fi
-          hdiutil detach "$RUNNER_TEMP/volume"
+          # The system may still be reading the volume (Spotlight, Gatekeeper): "Resource busy".
+          for attempt in 1 2 3 4 5; do
+            hdiutil detach "$RUNNER_TEMP/volume" && break
+            sleep 5
+          done
+          if mount | grep -q "$RUNNER_TEMP/volume"; then
+            hdiutil detach "$RUNNER_TEMP/volume" -force
+          fi
           shasum -a 256 OpenMat-macos.dmg > OpenMat-macos.dmg.sha256
 
       - uses: actions/upload-artifact@v4
