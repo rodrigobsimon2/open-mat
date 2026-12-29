@@ -9,7 +9,8 @@ extends Control
 
 const DIR: String = "res://assets/ui/pad_demo/"
 ## Drawing size, then [file, x, y, w, h of the piece in the file, x, y on the pad, mirrored].
-## "at rest" pieces are drawn dark, "lit" ones in LIT while they are used.
+## The triggers and bumpers are drawn over the base, REST until they are used: on the dark card the
+## base's black ones could not be seen, and the Xbox one brings half of its right trigger.
 const PADS: Dictionary = {
 	"playstation":
 	{
@@ -51,6 +52,7 @@ const PADS: Dictionary = {
 	},
 }
 const LIT: Color = UiTokens.BRAND_BLUE
+const REST: Color = UiTokens.ACCENT_MUTED
 ## One turn of the film, in seconds: what is held, then the gesture, then a rest. Calibration.
 const LOOP_SEC: float = 2.2
 const HOLD: Vector2 = Vector2(0.25, 1.65)
@@ -61,6 +63,7 @@ const TILT_PX: float = 30.0
 const ARROW_PX: float = 88.0
 const KEY_PX: float = 64.0
 const KEY_ARROW_PX: float = 58.0
+const SHOULDERS: PackedStringArray = ["L2", "R2", "L1", "R1"]
 const FLICKS: Dictionary = {"↑": Vector2.UP, "↓": Vector2.DOWN}
 const WORDS: Dictionary = {
 	"flick_up": "Flick %s up",
@@ -71,6 +74,7 @@ const WORDS: Dictionary = {
 	"push": "Push %s",
 }
 const WITH: String = "Hold %s, then %s"
+const TOGETHER: String = "%s and %s together"
 
 static var _textures: Dictionary = {}
 
@@ -126,10 +130,16 @@ static func says(input: String) -> String:
 	var text: String = LocalText.message(WORDS[word]) % act
 	if (gesture["held"] as PackedStringArray).is_empty():
 		return text
-	return (
-		LocalText.message(WITH)
-		% [" + ".join(gesture["held"]), text.left(1).to_lower() + text.substr(1)]
-	)
+	var held: String = " + ".join(gesture["held"])
+	var then: String = text.left(1).to_lower() + text.substr(1)
+	if at_once(gesture):
+		return LocalText.message(TOGETHER) % [LocalText.message(WORDS["press"]) % held, then]
+	return LocalText.message(WITH) % [held, then]
+
+
+static func at_once(gesture: Dictionary) -> bool:
+	## R2 and RS turn a move around only when they come together: no holding first.
+	return gesture["act"] == "RS" and gesture["held"] == PackedStringArray(["R2"])
 
 
 func _process(delta: float) -> void:
@@ -162,21 +172,18 @@ func _draw_pad(pad: Dictionary, gesture: Dictionary, at: float) -> void:
 	draw_texture_rect(_texture("base"), Rect2(Vector2.ZERO, drawing), false)
 	for token: String in ["✕", "○", "□", "△"]:
 		_draw_button(pad, token, share(at, ACT) if gesture["act"] == token else 0.0)
-	for token: String in gesture["held"]:
-		_draw_piece(pad, token, share(at, HOLD))
-	if gesture["act"] in ["L1", "L2", "R1", "R2"]:
-		_draw_piece(pad, gesture["act"], share(at, HOLD))
+	var pressed: Vector2 = ACT if at_once(gesture) else HOLD
+	for token: String in SHOULDERS:
+		var used: bool = token in gesture["held"] or token == gesture["act"]
+		_draw_piece(pad[token], REST.lerp(LIT, share(at, pressed) if used else 0.0))
 	for token: String in ["LS", "RS"]:
 		_draw_stick(pad, token, gesture, at)
 
 
-func _draw_piece(pad: Dictionary, token: String, lit: float) -> void:
-	if lit <= 0.0 or not pad.has(token):
-		return
-	var piece: Array = pad[token]
+func _draw_piece(piece: Array, colour: Color) -> void:
 	var box: Rect2 = piece[1]
 	var place: Rect2 = Rect2(piece[2], Vector2(-box.size.x if piece[3] else box.size.x, box.size.y))
-	draw_texture_rect_region(_texture(piece[0]), place, box, Color(LIT, lit))
+	draw_texture_rect_region(_texture(piece[0]), place, box, colour)
 
 
 func _draw_button(pad: Dictionary, token: String, lit: float) -> void:
@@ -198,7 +205,9 @@ func _draw_stick(pad: Dictionary, token: String, gesture: Dictionary, at: float)
 	var used: bool = click or gesture["act"] == token
 	var lit: float = share(at, ACT) if used else 0.0
 	var tilt: Vector2 = Vector2.ZERO
-	if used and not click:
+	if at_once(gesture) and used:
+		tilt = Vector2.UP * lit  # any side does, and it does not go round
+	elif used and not click:
 		tilt = (
 			(gesture["way"] as Vector2) * lit
 			if gesture["way"] != Vector2.ZERO
@@ -247,7 +256,7 @@ func _draw_keys(gesture: Dictionary, at: float) -> void:
 	)
 	for index: int in tokens.size():
 		var held: bool = index < tokens.size() - 1
-		var lit: float = share(at, HOLD if held else ACT)
+		var lit: float = share(at, HOLD if held and not at_once(gesture) else ACT)
 		var way: Vector2 = Vector2.ZERO if held else (gesture["way"] as Vector2)
 		var shift: Vector2 = way * 14.0 * lit if way != Vector2.ZERO else Vector2(0.0, 6.0 * lit)
 		var place: Rect2 = Rect2(

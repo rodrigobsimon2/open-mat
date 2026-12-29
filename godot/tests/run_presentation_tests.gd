@@ -246,7 +246,7 @@ func _test_title_presentation() -> void:
 	_expect(LocalText.weight(155) == "70,3 kg" and LocalText.height(185, "6'1\"") == "185 cm", "metric display uses kg and cm")
 	_expect(LocalText.division("Light / 168.0 lbs / 76.0 kg") == "LEVE / 76,0 kg", "division caption is localized, with the kilos of the table")
 	_expect(LocalText.division("LIGHT") == "LEVE" and LocalText.division("−65.9 KG") == "−65,9 kg", "IBJJF names and ADCC limits use their own display formats")
-	for lesson: Dictionary in PracticeLessons.TABLE:
+	for lesson: Dictionary in PracticeLessons.all():
 		_expect(LocalText.message(str(lesson["title"])) != str(lesson["title"]) or str(lesson["title"]) in ["Double leg", "Kimura", "Kneebar", "Kani basami"], "lesson %s is localized" % lesson["title"])
 	_test_lesson_rows()
 	options.units.pressed.emit()
@@ -350,7 +350,7 @@ func _check_menu_and_practice(title: TitlePresentation) -> void:
 
 func _test_lesson_rows() -> void:
 	## Operator 17/12/2026: in double underhooks the card offered the drag from the back.
-	var entry: Dictionary = PracticeLessons.TABLE[PracticeLessons.index("back_standing")]
+	var entry: Dictionary = PracticeLessons.named("back_standing")
 	var card: PracticeCard = PracticeCard.new()
 	root.add_child(card)
 	card.show_lesson(entry, PracticeLessons.rows(entry), {})

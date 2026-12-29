@@ -376,7 +376,7 @@ func _practice() -> void:
 	arena.set_physics_process(false)
 	await _save_practice(arena, "practice-lesson")
 	arena.coach.open_list()
-	for index: int in PracticeLessons.GROUPS.size():
+	for index: int in PracticeLessons.groups().size():
 		await _save_practice(arena, "practice-picker-%d" % index)
 		arena.coach.card.menu.switch_group(1)
 	arena.free()

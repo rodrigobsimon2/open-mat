@@ -299,7 +299,7 @@ func _stage(cut: bool) -> void:
 	if activity == SPARRING:
 		PracticeDrills.stage(arena, "NEUTRAL", false, StandingEntry.DEFENDER_IDLE_GAP_M, LocalText.label("Sparring"), cut)
 		return
-	var entry: Dictionary = PracticeLessons.TABLE[lesson()]
+	var entry: Dictionary = PracticeLessons.all()[lesson()]
 	PracticeDrills.stage(
 		arena, PracticeLessons.start_state(entry), bool(entry.get("bottom", false)),
 		PracticeLessons.distance(entry), LocalText.label(str(CareerTraining.DRILLS[drill][0])), cut
@@ -326,7 +326,7 @@ func _build_card() -> void:
 	rows.add_theme_constant_override("separation", 8)
 	card.add_child(rows)
 	rows.add_child(HudRows.text(LocalText.label(str(CareerTraining.DRILLS[drill][0])), 26, Color.WHITE, true))
-	for row: Dictionary in PracticeLessons.rows(PracticeLessons.TABLE[lesson()], arena.loadout):
+	for row: Dictionary in PracticeLessons.rows(PracticeLessons.all()[lesson()], arena.loadout):
 		rows.add_child(HudRows.command(str(row["keys"]), str(row["do"]), CARD_PX - 32.0))
 	card_pips = TrainingPips.new()
 	card_pips.total = DRILL_REPS

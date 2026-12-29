@@ -2,7 +2,8 @@ class_name PracticeCard
 extends PanelContainer
 ## The Learn to Play card in the top-right corner: the concept and how far he is, what the move is,
 ## the little pad playing the gesture (PadDemo) over its words, what the body does, and the three
-## repetitions. ▼ turns it into the lesson browser (PracticeMenu).
+## repetitions; in the complete course, every command of the position with the done ones ticked.
+## ▼ turns it into the lesson browser (PracticeMenu).
 ## Example: card.show_lesson(entry, rows, 1); card.say("Too far: step closer")
 
 const WIDTH_PX: float = 484.0
@@ -11,6 +12,11 @@ const MARGIN_PX: float = 24.0
 const PAD_PX: Vector2 = Vector2(INNER_PX, 214.0)
 ## A command of another position of the lesson.
 const DIM_ALPHA: float = 0.35
+## A command of a position already done.
+const DONE_ALPHA: float = 0.5
+const LIST_FONT_PX: int = 16
+const TICK_PX: float = 18.0
+const CHASE_GAP_PX: float = 12.0
 const ACCENT: Color = Color(0.55, 0.78, 1.0)
 const DONE: Color = Color(0.45, 0.90, 0.55)
 const WARN: Color = Color(1.0, 0.82, 0.35)
@@ -29,6 +35,8 @@ var footer: HBoxContainer
 var menu: PracticeMenu
 var _lesson_parts: Array[Control] = []
 var _said: String = ""
+var _chasing: bool = false
+var _in_list: bool = false
 
 
 func _ready() -> void:
@@ -89,8 +97,6 @@ func _build_reps() -> HBoxContainer:
 	var line: HBoxContainer = HBoxContainer.new()
 	line.add_theme_constant_override("separation", 12)
 	pips = TrainingPips.new()
-	pips.total = PracticeLessons.REPS
-	pips.custom_minimum_size.x = (TrainingPips.MARK_PX + TrainingPips.GAP_PX) * PracticeLessons.REPS
 	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(pips)
 	reps_label = HudRows.text("", 17, HudRows.MUTED, true)
@@ -99,8 +105,28 @@ func _build_reps() -> HBoxContainer:
 
 
 func show_reps(count: int) -> void:
+	_count(count, PracticeLessons.REPS, "%d of %d repetitions")
+
+
+func _count(count: int, total: int, words_of_it: String) -> void:
+	pips.total = total
+	pips.custom_minimum_size.x = (TrainingPips.MARK_PX + TrainingPips.GAP_PX) * total
 	pips.show_done(count)
-	reps_label.text = LocalText.message("%d of %d repetitions") % [count, PracticeLessons.REPS]
+	reps_label.text = LocalText.message(words_of_it) % [count, total]
+
+
+func show_moves(checklist: PracticeChecklist) -> void:
+	## The position's commands: the done ones ticked, and the first one missing on the pad.
+	var next: String = str(checklist.next().get("keys", ""))
+	for line: Node in cue.get_children():
+		var keys: String = str(line.get_meta(&"keys"))
+		var made: bool = keys in checklist.made
+		(line as CanvasItem).modulate.a = DONE_ALPHA if made else 1.0
+		(line.get_node(^"Tick") as Label).text = "✓" if made else ""
+		(line.get_child(1) as Label).add_theme_color_override("font_color", UiFocus.COLOR if keys == next else HudRows.TEXT)
+	pad.visible = not next.is_empty()
+	pad.show_inputs(PackedStringArray([next]) if pad.visible else PackedStringArray())
+	_count(checklist.made.size(), checklist.rows.size(), "%d of %d moves")
 
 
 static func _rich(font_size: int, color: Color) -> RichTextLabel:
@@ -112,24 +138,35 @@ static func _rich(font_size: int, color: Color) -> RichTextLabel:
 
 
 func show_lesson(entry: Dictionary, commands: Array[Dictionary], done: Dictionary) -> void:
+	_in_list = entry.has("every")
 	_show_header(entry, done)
-	title.text = ("✓  " if done.has(entry["id"]) else "") + LocalText.message(str(entry["title"]))
+	title.text = ("✓  " if done.has(entry["id"]) else "") + PracticeLessons.title(entry)
 	idea.text = LocalText.message(str(entry["idea"]))
 	HudRows.clear(cue)
 	for row: Dictionary in commands:
-		var line: Control = HudRows.command(str(row["keys"]), str(row["do"]), INNER_PX)
-		line.set_meta(&"at", row["at"])
-		line.set_meta(&"keys", row["keys"])
-		cue.add_child(line)
+		cue.add_child(_command(row, _in_list))
 	reps_line.visible = entry["id"] != PracticeLessons.FREE
 	_set_footer([["◀ ▶", "Lesson"], ["▲", "Repeat"], ["▼", "All lessons"]])
 
 
+static func _command(row: Dictionary, in_list: bool) -> Control:
+	var font_px: int = LIST_FONT_PX if in_list else HudRows.FONT_PX
+	var line: Control = HudRows.command(str(row["keys"]), str(row["do"]), INNER_PX, font_px)
+	line.set_meta(&"at", row["at"])
+	line.set_meta(&"keys", row["keys"])
+	if in_list:
+		var tick: Label = BroadcastStyle.label("", font_px, HudRows.DONE, true)
+		tick.name = "Tick"
+		tick.custom_minimum_size.x = TICK_PX
+		line.add_child(tick)
+	return line
+
+
 func _show_header(entry: Dictionary, done: Dictionary) -> void:
-	## The concept, this lesson's place in it and the overall progress.
+	## The concept, this lesson's place in it and the progress in the course.
 	HudRows.clear(header)
 	var group: int = int(entry["group"])
-	header.add_child(HudRows.tab(str(PracticeLessons.GROUPS[group]["title"]), false, 14))
+	header.add_child(HudRows.tab(str(PracticeLessons.groups()[group]["title"]), false, 14))
 	var lessons: Array[int] = PracticeLessons.in_group(group)
 	header.add_child(
 		HudRows.text(
@@ -139,8 +176,14 @@ func _show_header(entry: Dictionary, done: Dictionary) -> void:
 			true
 		)
 	)
+	var course: PracticeLessons.Course = PracticeLessons.course_of(group)
 	var total: Label = HudRows.text(
-		LocalText.message("%d of %d done") % [done.size(), PracticeLessons.taught()],
+		(
+			LocalText.message("%d of %d done")
+			% [
+				PracticeLessons.finished(course, done), PracticeLessons.in_course(course).size()
+			]
+		),
 		15,
 		HudRows.DONE
 	)
@@ -183,17 +226,24 @@ func say(text: String, color: Color = WARN) -> void:
 
 
 func chase(on: bool) -> void:
-	## The submission's own card takes the corner: only the gesture and its words stay.
+	## The submission has its own card in this corner: this one goes under it, with only the gesture
+	## and its words (it used to cover the octagon he has to watch).
+	if on == _chasing:
+		return
+	_chasing = on
+	offset_top = SubmissionHud.TOP_PX + SubmissionHud.PANEL.y + CHASE_GAP_PX if on else MARGIN_PX
 	for part: Control in [header, title, idea, reps_line, footer]:
 		part.visible = not on
+	cue.visible = not on or not _in_list
 
 
-func open_menu(lesson: int, done: Dictionary) -> void:
+func open_menu(lesson: int, progress: PracticeProgress) -> void:
+	chase(false)
 	for part: Control in _lesson_parts:
 		part.visible = false
 	set_process(false)
 	menu.visible = true
-	menu.open(lesson, done)
+	menu.open(lesson, progress)
 	_set_footer([["◀ ▶", "Concept"], ["▲▼", "Lesson"], ["✕", "Start"], ["○", "Close"]])
 	say("")
 

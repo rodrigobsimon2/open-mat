@@ -25,7 +25,7 @@ e o jogo escolhe o lado. A mesma tabela serve à entrada, à lista Moves (OPTION
 | Levantar do chão onde houver saída | L3 ou ○ |
 | Andar | LS (`DirectionalWalk`; no clinch, `ClinchWalk`) |
 | Defender transição | R2 (clipe `_01`) |
-| Reverter transição | R2 + RS na primeira metade da janela (clipe `_02`, custo dobrado) |
+| Reverter transição | R2 + RS na primeira metade da janela, até 0,1 s um do outro (`BlockPress`; clipe `_02`, custo dobrado) |
 | Segurar a posição no chão | R2 segurado (`PositionHold`) |
 
 - **Animação de cada slot** (`MoveLoadout`, `MoveCatalog`, `MoveOption`): sem escolha, o comando
@@ -209,11 +209,23 @@ osso mapeado, e o osso `null` fica no repouso. Sem isso saem corpos tortos.
 
 ## Learn to Play (`PracticeLessons`, `PracticeCoach`)
 
-- Curso para quem nunca lutou, `PracticeLessons.TABLE`, em sete conceitos (`GROUPS`), do andar ao
-  especial, e o treino livre. Cada aula tem uma ideia em uma frase e pede o mesmo movimento três
-  vezes (`REPS`); a regra de cada uma está em `PracticeRules`. Progresso em `user://learn_to_play.cfg`.
+- **Curso básico**, para quem nunca lutou: `PracticeLessons.TABLE`, em sete conceitos (`GROUPS`), do
+  andar ao especial. Cada aula tem uma ideia em uma frase e pede o mesmo movimento três vezes
+  (`REPS`); a regra de cada uma está em `PracticeRules`.
+- **Curso completo** (`PracticePositions`), depois do básico: uma aula por posição e por lado, com
+  todos os comandos dela em `PracticeChecklist`, uma vez cada, em qualquer ordem. A finalização conta
+  ao encaixar. Os comandos saem de `MoveTable`, então comando novo entra sozinho; posição nova precisa
+  de um grupo e de uma frase em `IDEAS`. O jogador escolhe a próxima posição na lista.
+- Progresso em `user://learn_to_play.cfg` (`PracticeProgress`), pelo nome da aula. O Learn to Play abre
+  na primeira aula que falta.
+- **Aula de reverter:** a janela da luta fecha 0,2 s depois que o golpe começa, menos que a reação de
+  uma pessoa. Só nessa aula o golpe roda em câmera lenta (`PracticeCoach.SLOW`) enquanto dá para
+  reverter. Os quadros da janela são os do golpe, não os do relógio (`GrapplingArena._count_frame`).
+  `run_reversal_tests` joga a aula em tempo real, com reações de 0,25 a 0,7 s.
 - `PracticeCard` mostra só os comandos da posição atual (`light`), e `PadDemo` repete o gesto no
-  desenho do controle em uso, ou nas teclas. Os desenhos são do gamepad-viewer (`NOTICE.md`).
+  desenho do controle em uso, ou nas teclas. Os desenhos são do gamepad-viewer (`NOTICE.md`). Na
+  disputa de finalização o cartão desce para baixo do octógono (`PracticeCard.chase`).
 - As aulas usam o clipe do original e todos os golpes abertos. A câmera abre espaço para o cartão
   (`GrapplingCamera.covered_right`).
-- `run_learn_to_play_tests` faz cada aula no controle; aula nova entra na tabela e o teste a pega.
+- `run_learn_to_play_tests` e `run_learn_positions_tests` fazem cada aula no controle; aula nova entra
+  na tabela e o teste a pega.

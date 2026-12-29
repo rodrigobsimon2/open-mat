@@ -14,6 +14,7 @@ func _init() -> void:
 	_test_new_athlete()
 	_test_old_career()
 	_test_purchase()
+	_test_every_build_gets_there()
 	_test_trade_of_holds()
 	_test_forbidden_in_the_ibjjf()
 	_test_player_choices()
@@ -154,6 +155,24 @@ func _test_purchase() -> void:
 		CareerMoves.owns(reloaded, "kani_basami") and CareerMoves.in_use(reloaded, row),
 		"the save keeps it"
 	)
+
+
+func _test_every_build_gets_there() -> void:
+	## Operator 29/12/2026: "diminua os atributos para pegar as animações". No build begins with a
+	## special, and all of them get to every move of the STORE within the caps they are made with.
+	for build: String in CafBuild.ids():
+		var caps: Dictionary = CafBuild.fitted(build)
+		var start: Dictionary = CafBuild.start(caps)
+		for row: Dictionary in MoveCatalog.on_sale():
+			_expect(
+				MoveCatalog.missing(row, caps).is_empty(),
+				"%s gets to %s: %s" % [build, row["title"], row["needs"]]
+			)
+			if row["special"]:
+				_expect(
+					not MoveCatalog.missing(row, start).is_empty(),
+					"%s does not begin with %s" % [build, row["title"]]
+				)
 
 
 func _test_trade_of_holds() -> void:

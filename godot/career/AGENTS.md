@@ -30,7 +30,7 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
   ✕ marca o bloco já com a escolha feita (`CareerTraining.block_for`): bloco de musculação simulado
   sem escolha treina só força. A intenção é chegar ao pico em 4 a 6 temporadas.
 - **Golpes na STORE** (`CareerMoves`, `CareerMovesShelf`): os básicos vêm de graça; versões custam
-  2.000 MC e pedem 70 na área, especiais custam 6.000 MC e pedem os atributos da tabela
+  2.000 MC e pedem 60 na área, especiais custam 6.000 MC e pedem os atributos da tabela
   `MoveCatalog.SPECIALS`. O vídeo ao lado da lista é o próprio clipe ao vivo (`MoveVideo`).
 - Dar aulas é um liga e desliga fora dos blocos (`CareerTeaching`). A academia escolhida na
   montagem fica até o fim.

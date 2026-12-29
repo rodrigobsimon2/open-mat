@@ -6,6 +6,8 @@ extends RefCounted
 ## mesmo, coloque para repetir o mesmo movimento 3x"): one move a lesson, REPS times, the concepts
 ## in the order someone who never saw the sport needs them. No text names a button: the coach asks
 ## the player's MoveLoadout, so the card and the pad beside it always show what the pad does.
+## Three courses: this table is the basic one, every position follows it (PracticePositions, operator
+## 29/12/2026) and the free practice ends the list. `all` is the whole of it, `groups` its concepts.
 ## Fields:
 ##   id                         name kept in the saved progress and used by the academy's drills
 ##   idea                       what it is and why, for who never heard of it
@@ -17,9 +19,10 @@ extends RefCounted
 ##                              null either)
 ##   via                        position to pass through
 ##   rule                       done some other way (PracticeRules)
+##   slow                       Red's move runs in slow motion until the answer (PracticeCoach)
 ##   red_slot                   Red tries this route every few seconds; "defense": "block" counts
 ##                              the first block, otherwise the goal does
-## Example: PracticeLessons.rows(PracticeLessons.TABLE[PracticeLessons.index("mount")])
+## Example: PracticeLessons.rows(PracticeLessons.named("mount"))
 
 const REPS: int = 3
 const FREE: String = "free"
@@ -32,8 +35,10 @@ const GROUPS: Array[Dictionary] = [
 	{"title": "DEFENSE", "idea": "Red attacks too. Stop the move as it starts."},
 	{"title": "SUBMISSIONS", "idea": "Make Red tap and the fight is over."},
 	{"title": "SPECIAL MOVES", "idea": "The flashiest ones have a button of their own."},
-	{"title": "FREE PRACTICE", "idea": "No lesson, just you and a partner."},
 ]
+const FREE_GROUP: Dictionary = {"title": "FREE PRACTICE", "idea": "No lesson, just you and a partner."}
+## The three courses, as the browser's tabs.
+enum Course { BASIC, POSITIONS, FREE }
 const TABLE: Array[Dictionary] = [
 	{"id": "walk", "title": "Move around", "group": 0, "rule": "walk",
 		"idea": "You attack from up close and rest from afar.",
@@ -70,6 +75,12 @@ const TABLE: Array[Dictionary] = [
 	{"id": "pull_guard", "title": "Pull guard", "group": 1, "start": "CLINCH_L_SCT", "goal": ["GROUND_OPENGUARDCLINCH"], "top": false,
 		"idea": "You may also go down on purpose, with your legs around Red. That is the guard, and you can attack from it.",
 		"steps": [{"slot": "pull", "do": "Sit down and close your legs around Red."}]},
+	{"id": "pull_open", "title": "Pull open guard", "group": 1, "goal": ["GROUND_OPENGUARD"], "top": false,
+		"idea": "The same from a distance, without the clinch: sit down with your feet on Red.",
+		"steps": [{"to": "GROUND_OPENGUARD", "do": "Grab, sit down and put your feet on the hips."}]},
+	{"id": "pull_half", "title": "Pull half guard", "group": 1, "goal": ["GROUND_HALFGUARD"], "top": false,
+		"idea": "Another guard to sit into: you trap one of Red's legs between yours.",
+		"steps": [{"to": "GROUND_HALFGUARD", "do": "Sit to the side and catch the leg."}]},
 	{"id": "open_guard", "title": "Open the legs", "group": 2, "start": "GROUND_OPENGUARDCLINCH", "goal": ["GROUND_OPENGUARD"],
 		"idea": "Red's legs locked around you are the closed guard. You go nowhere until they open.",
 		"steps": [{"to": "GROUND_OPENGUARD", "do": "Straighten your back and open the legs."}]},
@@ -122,8 +133,8 @@ const TABLE: Array[Dictionary] = [
 	{"id": "block_pass", "title": "Block a move", "group": 4, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "defense": "block",
 		"idea": "The same button stops moves on the ground. Red tries to mount you.",
 		"steps": [{"keys": "R2", "do": "Squeeze as Red moves and stay where you are."}]},
-	{"id": "reverse", "title": "Block and reverse", "group": 4, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "goal": ["GROUND_SIDECTRL"],
-		"idea": "Better than stopping is ending on top. It has to be early, and it costs twice the stamina.",
+	{"id": "reverse", "title": "Block and reverse", "group": 4, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "slow": true, "goal": ["GROUND_SIDECTRL"],
+		"idea": "Better than stopping is ending on top. It has to be early, so here Red moves in slow motion. It costs twice the stamina.",
 		"steps": [{"keys": "R2 + RS", "do": "Both together, right at the start of the move."}]},
 	{"id": "choke", "title": "Rear naked choke", "group": 5, "rule": "tap", "start": "GROUND_BACKMOUNTNORMAL", "hold": ["SUBMIT_RNC"],
 		"idea": "The most famous submission, from the back. Blue chases red on the ring: keep them together until Red taps.",
@@ -158,25 +169,71 @@ const TABLE: Array[Dictionary] = [
 	{"id": "kani_basami", "title": "Kani basami", "group": 6, "distances": [1.5], "goal": ["SUBMIT_INSIDE_HEELHOOK"],
 		"idea": "A scissor on the legs that falls straight into a leg lock. The A over your bar must be green.",
 		"steps": [{"slot": "sub_alt", "do": "Scissor Red's legs and take the foot."}]},
-	{"id": FREE, "title": "Free practice", "group": 7,
-		"idea": "Use what you learned. Moves, in the pause menu, lists what each position offers.",
-		"steps": [{"keys": "OPTIONS", "do": "Pause and open Moves."}]},
+	{"id": "pull_deep", "title": "Pull deep half guard", "group": 6, "goal": ["GROUND_DEEPHALFGUARD"], "top": false,
+		"idea": "The pull that goes all the way under Red's hips. It is a special move too.",
+		"steps": [{"to": "GROUND_DEEPHALFGUARD", "do": "Slide under Red and hug the leg."}]},
 ]
+const FREE_PRACTICE: Dictionary = {"id": FREE, "title": "Free practice",
+	"idea": "Use what you learned. Moves, in the pause menu, lists what each position offers.",
+	"steps": [{"keys": "OPTIONS", "do": "Pause and open Moves."}]}
+static var _all: Array[Dictionary] = []
 
 
-static func taught() -> int:
-	## Lessons there are to finish: all but the free practice.
-	return TABLE.size() - 1
+static func all() -> Array[Dictionary]:
+	## Every lesson, in the order they follow one another.
+	if _all.is_empty():
+		_all.assign(TABLE)
+		_all.append_array(PracticePositions.lessons(GROUPS.size()))
+		_all.append(FREE_PRACTICE.merged({"group": groups().size() - 1}))
+	return _all
+
+
+static func groups() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	out.assign(GROUPS + PracticePositions.GROUPS + [FREE_GROUP])
+	return out
+
+
+static func course_of(group: int) -> Course:
+	if group < GROUPS.size():
+		return Course.BASIC
+	return Course.POSITIONS if group < GROUPS.size() + PracticePositions.GROUPS.size() else Course.FREE
+
+
+static func in_course(course: Course) -> Array[Dictionary]:
+	return all().filter(func(entry: Dictionary) -> bool: return course_of(int(entry["group"])) == course)
+
+
+static func finished(course: Course, done: Dictionary) -> int:
+	## How many lessons of a course are done.
+	return in_course(course).filter(func(entry: Dictionary) -> bool: return done.has(entry["id"])).size()
+
+
+static func first_missing(done: Dictionary) -> int:
+	## Where he goes on: the first lesson he has not done, the free practice when there is none.
+	return all().find_custom(func(entry: Dictionary) -> bool: return not done.has(entry["id"]))
+
+
+static func title(entry: Dictionary) -> String:
+	## In the player's language; a position says which side of it. title(…) -> "Half Guard · on top"
+	var name: String = LocalText.message(str(entry["title"]))
+	if not entry.has("every") or start_state(entry) == "NEUTRAL":
+		return name
+	return name + LocalText.message(" · bottom" if entry["bottom"] else " · on top")
 
 
 static func index(id: String) -> int:
-	return TABLE.find_custom(func(lesson: Dictionary) -> bool: return lesson["id"] == id)
+	return all().find_custom(func(entry: Dictionary) -> bool: return entry["id"] == id)
+
+
+static func named(id: String) -> Dictionary:
+	return all()[index(id)]
 
 
 static func in_group(group: int) -> Array[int]:
 	var out: Array[int] = []
-	for at: int in range(TABLE.size()):
-		if int(TABLE[at]["group"]) == group:
+	for at: int in range(all().size()):
+		if int(all()[at]["group"]) == group:
 			out.append(at)
 	return out
 
@@ -193,6 +250,8 @@ static func distance(lesson: Dictionary, rep: int = 0) -> float:
 static func rows(lesson: Dictionary, loadout: MoveLoadout = null) -> Array[Dictionary]:
 	## The card's command rows: {"keys", "do", "at"} with the pad input resolved; "at" is the
 	## position the command belongs to (the same input does another move elsewhere).
+	if lesson.has("every"):
+		return PracticePositions.rows(lesson, loadout)
 	var out: Array[Dictionary] = []
 	for step: Dictionary in lesson["steps"]:
 		out.append({"keys": keys_for(lesson, step, loadout), "do": str(step["do"]), "at": _place(lesson, step)})

@@ -16,6 +16,7 @@ const METER_RECT: Rect2 = Rect2(24.0, 320.0, 292.0, 16.0)
 const RESERVE_RECT: Rect2 = Rect2(24.0, 338.0, 292.0, 5.0)
 const HINT_TOP: float = 354.0
 const PANEL: Vector2 = Vector2(340.0, 398.0)
+const TOP_PX: float = 110.0
 const TITLE_LEFT: float = 47.0
 const HEADER_PAD: float = 18.0
 const SUB_INK: Color = Color("#e2eded")
@@ -34,7 +35,7 @@ func configure(octagon: SubmissionOctagon) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	var canvas_width: float = get_viewport_rect().size.x if is_inside_tree() else 1920.0
-	position = Vector2(canvas_width - 360.0, 110.0)
+	position = Vector2(canvas_width - 360.0, TOP_PX)
 	size = PANEL
 	var header: ColorRect = BroadcastStyle.plate(self, Rect2(0, 0, size.x, HEADER_HEIGHT), BroadcastStyle.CLOCK_PAPER)
 	BroadcastStyle.mark(header, BroadcastStyle.Mark.GRIP, Vector2(14, 12), BroadcastStyle.CLOCK_INK)

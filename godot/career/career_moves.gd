@@ -16,7 +16,7 @@ static func owns(state: CareerState, id: String) -> bool:
 
 
 static func missing(profile: CafProfile, row: Dictionary) -> Dictionary:
-	## The ratings he still lacks: {"submission_offense": 80}.
+	## The ratings he still lacks: {"submission_offense": 75}.
 	return MoveCatalog.missing(row, profile.ratings())
 
 

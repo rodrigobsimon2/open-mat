@@ -119,6 +119,7 @@ var is_transitioning: bool = false
 var pending_state: String = ""
 var pending_slot: String = ""
 var transition_frames: int = 0
+var _frame_part: float = 0.0
 var last_defense_msg: String = ""
 var frame_counter: int = 0
 const STICK_GESTURE: Script = preload("res://arena/stick_gesture.gd")
@@ -159,6 +160,8 @@ var _entry_route: Dictionary = {}
 var pending_range_frames: int = 0
 ## Frames left to decide a sprawl already pressed (TransitionDefense.press).
 var sprawl_wait: int = 0
+## R2 and RS against Red's moves.
+var block_press: BlockPress = BlockPress.new()
 var range_letters: RangeLetters
 var clinch_walk: ClinchWalk = ClinchWalk.new()
 ## Second paired clip of the transition in progress and the clip it follows.
@@ -295,7 +298,7 @@ func _physics_process(delta: float) -> void:
 		fighter_a.update_sweat(state_machine.stamina_a)
 		fighter_b.update_sweat(state_machine.stamina_b)
 	if is_transitioning:
-		transition_frames += 1
+		_count_frame()
 	else:
 		state_seconds += delta
 	if standing_entry.active() and standing_entry.advance():
@@ -363,6 +366,14 @@ func _physics_process(delta: float) -> void:
 			bout_stats.clock(delta * bout.rules.clock_scale)
 		ArenaBoutFlow.check_area_exit(self)
 	ArenaHud.refresh(self)
+
+
+func _count_frame() -> void:
+	## The frames of the move, not of the clock: slowed down, its block window lasts as much longer
+	## (the reversal lesson of Learn to Play).
+	_frame_part += Engine.time_scale
+	transition_frames += int(_frame_part)
+	_frame_part -= int(_frame_part)
 
 
 func _separate_bodies() -> void:

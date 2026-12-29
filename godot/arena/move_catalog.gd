@@ -9,10 +9,12 @@ extends RefCounted
 ## the same place; and the specials, on R1. The rivals and BoutSim do not pass through here.
 ## Example: MoveCatalog.commands("GROUND_HALFGUARD", "B")["L1 + RS ↑"][1].id -> "BJ_94"
 
-## Mat Coins and least ratings: calibration, approved by the operator on 28/12/2026.
+## Mat Coins and least ratings: calibration, approved by the operator on 28/12/2026 and lowered on
+## 29/12/2026 ("diminua os atributos para pegar as animações"): 60 in the area for a version, 75 and 70
+## for a special. No build starts with a special, and every one gets there without training a cap.
 const SPECIAL_PRICE: int = 6000
 const VERSION_PRICE: int = 2000
-const VERSION_RATING: int = 70
+const VERSION_RATING: int = 60
 const SPECIALS: Array[Dictionary] = [
 	{
 		"id": "kani_basami",
@@ -20,7 +22,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + R3",
 		"at": ["NEUTRAL|A"],
 		"clips": ["59000_00"],
-		"needs": {"submission_offense": 80, "explosion": 82}
+		"needs": {"submission_offense": 75, "explosion": 70}
 	},
 	{
 		"id": "flying_heel_hook",
@@ -28,7 +30,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + R3",
 		"at": ["CLINCH_OVERUNDER|A", "CLINCH_OVERUNDER|B"],
 		"clips": ["CE800_00", "CE810_00"],
-		"needs": {"submission_offense": 80, "explosion": 82}
+		"needs": {"submission_offense": 75, "explosion": 70}
 	},
 	{
 		"id": "flying_armbar",
@@ -36,7 +38,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + R3",
 		"at": ["CLINCH_L_SCT|A", "CLINCH_L_SCT|B"],
 		"clips": ["CB800_00", "CB810_00"],
-		"needs": {"submission_offense": 80, "bottom_offense": 82}
+		"needs": {"submission_offense": 75, "bottom_offense": 70}
 	},
 	{
 		"id": "banana_split",
@@ -44,7 +46,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + R3",
 		"at": ["GROUND_HALFGUARD|B"],
 		"clips": ["BJ_109_ATTEMPT_00"],
-		"needs": {"submission_offense": 80, "bottom_offense": 82}
+		"needs": {"submission_offense": 75, "bottom_offense": 70}
 	},
 	{
 		"id": "back_triangle",
@@ -52,7 +54,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + R3",
 		"at": ["GROUND_BACKMOUNTFACEUP|A", "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A"],
 		"clips": ["BJ_160_ATTEMPT_00"],
-		"needs": {"submission_offense": 80, "bottom_offense": 82}
+		"needs": {"submission_offense": 75, "bottom_offense": 70}
 	},
 	{
 		"id": "jumping_triangle",
@@ -60,7 +62,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + R3",
 		"at": ["GROUND_OPENGUARD|A"],
 		"clips": ["BJ_56_ATTEMPT_00"],
-		"needs": {"submission_offense": 80, "top_offense": 85}
+		"needs": {"submission_offense": 75, "top_offense": 70}
 	},
 	{
 		"id": "jumping_armbar",
@@ -68,7 +70,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + R3",
 		"at": ["GROUND_OPENGUARD|A"],
 		"clips": ["BJ_57_ATTEMPT_00"],
-		"needs": {"submission_offense": 80, "top_offense": 85}
+		"needs": {"submission_offense": 75, "top_offense": 70}
 	},
 	{
 		"id": "deep_half_pull",
@@ -76,7 +78,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + RS ↓",
 		"at": ["NEUTRAL|A"],
 		"clips": ["BJ_18"],
-		"needs": {"bottom_offense": 82}
+		"needs": {"bottom_offense": 75}
 	},
 	{
 		"id": "uchi_mata",
@@ -84,7 +86,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + RS ↑",
 		"at": ["CLINCH_L_SCT|A"],
 		"clips": ["BJ_8"],
-		"needs": {"takedown_offense": 80, "clinch_offense": 85}
+		"needs": {"takedown_offense": 75, "clinch_offense": 70}
 	},
 	{
 		"id": "tai_otoshi",
@@ -92,7 +94,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + RS ↑",
 		"at": ["CLINCH_L_SCT|A"],
 		"clips": ["BJ_11"],
-		"needs": {"takedown_offense": 80, "clinch_offense": 85}
+		"needs": {"takedown_offense": 75, "clinch_offense": 70}
 	},
 	{
 		"id": "o_goshi",
@@ -100,7 +102,7 @@ const SPECIALS: Array[Dictionary] = [
 		"input": "R1 + RS ↑",
 		"at": ["CLINCH_L_SCT|A"],
 		"clips": ["BJ_13"],
-		"needs": {"takedown_offense": 80, "clinch_offense": 85}
+		"needs": {"takedown_offense": 75, "clinch_offense": 70}
 	},
 ]
 ## Specials the game had before the STORE sold them: a career from then keeps them.
@@ -201,7 +203,7 @@ static func item(id: String) -> Dictionary:
 
 
 static func missing(row: Dictionary, ratings: Dictionary) -> Dictionary:
-	## The ratings the athlete still lacks for it: {"submission_offense": 80}, {} when none.
+	## The ratings the athlete still lacks for it: {"submission_offense": 75}, {} when none.
 	var short: Dictionary = {}
 	for rating: String in row["needs"]:
 		if int(ratings.get(rating, 0)) < int(row["needs"][rating]):

@@ -6780,9 +6780,6 @@ msgstr "Aperte quando ele se mexer e fique onde está."
 msgid "Block and reverse"
 msgstr "Bloqueie e inverta"
 
-msgid "Better than stopping is ending on top. It has to be early, and it costs twice the stamina."
-msgstr "Melhor que parar é terminar por cima. Tem que ser cedo, e gasta o dobro de energia."
-
 msgid "Both together, right at the start of the move."
 msgstr "Os dois juntos, bem no começo do golpe."
 
@@ -7115,3 +7112,183 @@ msgstr "Lateral para a guarda, versão 2"
 
 msgid "Side Control Reversal, Version 2"
 msgstr "Virada da lateral, versão 2"
+
+msgid "BASICS"
+msgstr "BÁSICO"
+
+msgid "GUARDS"
+msgstr "GUARDAS"
+
+msgid "BACK AND TURTLE"
+msgstr "COSTAS E TARTARUGA"
+
+msgid "On your feet: apart, or holding each other in the clinch."
+msgstr "Em pé: separados ou agarrados um no outro, no clinch."
+
+msgid "The legs of who is underneath are between the two of you."
+msgstr "As pernas de quem está por baixo ficam entre os dois."
+
+msgid "One leg is trapped: halfway to the pass, halfway to the sweep."
+msgstr "Uma perna está presa: meio caminho para passar, meio caminho para raspar."
+
+msgid "The legs were passed. Chest on chest, across the body."
+msgstr "A guarda já foi passada. Peito com peito, atravessado no corpo."
+
+msgid "Sitting on the belly, the best place to attack from above."
+msgstr "Sentado na barriga, o melhor lugar para atacar por cima."
+
+msgid "Behind, or over someone on hands and knees."
+msgstr "Por trás, ou por cima de quem está de quatro."
+
+msgid "Body lock"
+msgstr "Abraço de cintura"
+
+msgid "Behind, standing"
+msgstr "Costas, em pé"
+
+msgid "Half guard, head held"
+msgstr "Meia-guarda, cabeça presa"
+
+msgid "Low mount"
+msgstr "Montada baixa"
+
+msgid "S-mount"
+msgstr "Montada em S"
+
+msgid "Back, face up"
+msgstr "Costas, barriga para cima"
+
+msgid "Back, body triangle"
+msgstr "Costas, triângulo no corpo"
+
+msgid "Turtle"
+msgstr "Tartaruga"
+
+msgid " · on top"
+msgstr " · por cima"
+
+msgid "Nobody holds anybody yet. What reaches Red depends on the distance."
+msgstr "Ninguém segurou ninguém ainda. O que alcança o adversário depende da distância."
+
+msgid "One arm under and one arm over on each side. It is even: who moves first gains the grip."
+msgstr "Um braço por baixo e um por cima, dos dois lados. Está igual: quem se mexe primeiro ganha a pegada."
+
+msgid "A hand behind the neck steers the head, and where the head goes the body follows."
+msgstr "A mão na nuca guia a cabeça, e para onde vai a cabeça vai o corpo."
+
+msgid "Both hands behind the neck, pulling the head down."
+msgstr "As duas mãos na nuca, puxando a cabeça para baixo."
+
+msgid "Both arms under the other's: the strongest grip from the front."
+msgstr "Os dois braços por baixo dos braços do outro: a pegada mais forte de frente."
+
+msgid "Hands locked around the waist, ready to drag someone down."
+msgstr "Mãos juntas em volta da cintura, prontas para derrubar."
+
+msgid "One is behind the other, on their feet. The mat is close."
+msgstr "Um está atrás do outro, em pé. O chão está perto."
+
+msgid "The legs are locked around the waist. Who is on top has to open them first."
+msgstr "As pernas estão fechadas na cintura. Quem está por cima precisa abrir primeiro."
+
+msgid "The legs are in the way, but no longer locked."
+msgstr "As pernas estão no caminho, mas já não estão fechadas."
+
+msgid "The feet hook under the thighs, to lift who is on top."
+msgstr "Os pés entram de gancho por baixo das coxas, para levantar quem está por cima."
+
+msgid "A leg hugged up high keeps who is on top bent down."
+msgstr "A perna abraçada lá em cima não deixa quem está por cima levantar o corpo."
+
+msgid "Who is on top has one leg trapped between the other's two."
+msgstr "Quem está por cima tem uma perna presa entre as duas do outro."
+
+msgid "Half guard chest to chest, with the head held. Less room for both."
+msgstr "Meia-guarda peito com peito, com a cabeça presa. Menos espaço para os dois."
+
+msgid "Who is underneath slid all the way under the hips, hugging the leg."
+msgstr "Quem está por baixo entrou inteiro debaixo do quadril, abraçando a perna."
+
+msgid "Chest on chest, across the body, with no legs in the way."
+msgstr "Peito com peito, atravessado no corpo, sem pernas no caminho."
+
+msgid "Chest on chest, each one facing the other way."
+msgstr "Peito com peito, cada um virado para um lado."
+
+msgid "Sitting on the belly, with a knee on each side."
+msgstr "Sentado na barriga, com um joelho de cada lado."
+
+msgid "The mount with the chest down: harder to leave, slower to attack."
+msgstr "A montada com o peito colado: mais difícil de sair, mais lenta para atacar."
+
+msgid "The mount with a knee up high, trapping an elbow."
+msgstr "A montada com um joelho lá em cima, prendendo o cotovelo."
+
+msgid "Behind, with both feet hooked inside the thighs."
+msgstr "Por trás, com os dois ganchos por dentro das coxas."
+
+msgid "Back control with both of you facing the ceiling."
+msgstr "Controle das costas com os dois virados para cima."
+
+msgid "The legs lock in a triangle around the waist, tighter than the hooks."
+msgstr "As pernas fecham um triângulo na cintura, mais apertado que os ganchos."
+
+msgid "Curled up on knees and elbows, with the other one on top."
+msgstr "Encolhido sobre joelhos e cotovelos, com o outro por cima."
+
+msgid "What comes after a stopped takedown: the head stays under the chest."
+msgstr "O que vem depois de uma queda defendida: a cabeça fica debaixo do peito."
+
+msgid "Pull open guard"
+msgstr "Puxe para a guarda aberta"
+
+msgid "The same from a distance, without the clinch: sit down with your feet on Red."
+msgstr "O mesmo de longe, sem passar pelo clinch: sente com os pés no adversário."
+
+msgid "Grab, sit down and put your feet on the hips."
+msgstr "Segure, sente e ponha os pés no quadril."
+
+msgid "Pull half guard"
+msgstr "Puxe para a meia-guarda"
+
+msgid "Another guard to sit into: you trap one of Red's legs between yours."
+msgstr "Outra guarda para puxar: você prende uma perna do adversário entre as suas."
+
+msgid "Sit to the side and catch the leg."
+msgstr "Sente de lado e prenda a perna."
+
+msgid "Pull deep half guard"
+msgstr "Puxe para a meia profunda"
+
+msgid "The pull that goes all the way under Red's hips. It is a special move too."
+msgstr "A puxada que entra inteira debaixo do quadril do adversário. Também é um movimento especial."
+
+msgid "Slide under Red and hug the leg."
+msgstr "Entre por baixo do adversário e abrace a perna."
+
+msgid "Better than stopping is ending on top. It has to be early, so here Red moves in slow motion. It costs twice the stamina."
+msgstr "Melhor que parar é terminar por cima. Tem que ser cedo, por isso aqui o adversário vai em câmera lenta. Custa o dobro de energia."
+
+msgid "Too late."
+msgstr "Tarde demais."
+
+msgid "That only blocked it. R2 and RS go together."
+msgstr "Isso só bloqueou. R2 e RS vão juntos."
+
+msgid "%d of %d moves"
+msgstr "%d de %d movimentos"
+
+msgid "✓  %d of %d. Next one!"
+msgstr "✓  %d de %d. Próximo!"
+
+msgid "You have done that one. Look at the pad."
+msgstr "Esse você já fez. Olhe o controle."
+
+msgid "✓  That is all of this position! Choose the next one."
+msgstr "✓  Essa posição está completa! Escolha a próxima."
+
+msgid "✓  That was the basic course! Now choose a position and learn all of it."
+msgstr "✓  Curso básico completo! Agora escolha uma posição e aprenda tudo dela."
+
+msgid "%s and %s together"
+msgstr "%s e %s juntos"

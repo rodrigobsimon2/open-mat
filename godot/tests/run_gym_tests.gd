@@ -490,7 +490,7 @@ func _test_partner_level() -> void:
 	## Operator 17/12/2026: the drill "tem que ter certa dificuldade mas não tão difícil".
 	_expect(DojoSession.DRILL_PARTNER_EDGE < 0 and DojoSession.DRILL_PARTNER_EDGE >= -12, "the drill's partner is a little under the athlete")
 	for id: String in CareerTraining.DRILLS:
-		_expect(DojoSession.DRILL_STAGE.has(id) and not PracticeLessons.rows(PracticeLessons.TABLE[PracticeLessons.index(DojoSession.DRILL_STAGE[id][0])]).is_empty(), "%s has a position and commands to show" % id)
+		_expect(DojoSession.DRILL_STAGE.has(id) and not PracticeLessons.rows(PracticeLessons.named(DojoSession.DRILL_STAGE[id][0])).is_empty(), "%s has a position and commands to show" % id)
 
 
 func _test_entry() -> void:

@@ -5,7 +5,7 @@ extends RefCounted
 ## checks of standing entries. Split from grappling_arena.gd (05/12/2026).
 
 
-## RS deflection that turns an R2 block into a reversal.
+## RS deflection that turns an R2 block into a reversal (0x82e62378 reads the RS flick).
 const REVERSAL_STICK: float = 0.5
 
 
@@ -42,11 +42,12 @@ static func poll(arena: GrapplingArena, delta: float) -> void:
 	var flicked: bool = arena.stick_gesture.consume(
 		rs, ls, arena.pending_state == "NEUTRAL" if arena.is_transitioning else standing, PadModifiers.l2_held() or PadModifiers.r1_held()
 	)
+	arena.block_press.listen(arena, rs.length() >= REVERSAL_STICK)
 	if arena.is_transitioning:
 		if arena.sprawl_wait > 0:
 			TransitionDefense.wait_sprawl(arena)
-		elif Input.is_action_just_pressed("grapple_block"):
-			_poll_block(arena, rs)
+		elif arena.block_press.answers(arena):
+			pass  # R2 defends only the red fighter's moves; the CPU defends its own
 		elif PositionHold.blocks(
 			PositionHold.pressed(), arena.pending_from, arena.transition_by_red, TransitionDefense.window_open(arena)
 		):
@@ -87,17 +88,6 @@ static func _let_go(arena: GrapplingArena) -> bool:
 static func _hold_position(arena: GrapplingArena, delta: float) -> void:
 	## R2 held on the ground: no move of his own (PositionHold).
 	PositionHold.hold(arena, false, delta)
-
-
-static func _poll_block(arena: GrapplingArena, rs: Vector2) -> void:
-	# R2 defends only the red fighter's transitions; the CPU defends its own.
-	# R2 with RS pushed reverses the move instead (0x82e62378 reads the RS flick).
-	if (
-		arena.transition_by_red
-		and TransitionDefense.window_open(arena)
-		and Input.is_action_just_pressed("grapple_block")
-	):
-		TransitionDefense.press(arena, rs.length() >= REVERSAL_STICK)
 
 
 static func _poll_hold(arena: GrapplingArena, submit: bool, release: bool, rs: Vector2) -> void:

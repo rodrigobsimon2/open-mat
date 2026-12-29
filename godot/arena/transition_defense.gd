@@ -60,14 +60,14 @@ static func window_for(
 	return clampi(roundi(DEFENSE_WINDOW_FRAMES + (defense - attack) * 40.0), 7, 32)
 
 
-static func press(arena: GrapplingArena, reverse: bool) -> void:
+static func press(arena: GrapplingArena, reverse: bool, in_time: bool = false) -> void:
 	## The player pressed R2. Against a shot from a distance the answer waits a moment to see whether
 	## he keeps it held: held, he sprawls and takes the head; let go, he sprawls and both stand up again
 	## (operator 28/12/2026: "o 24 muito bom, pode colocar caso não seguremos o R2").
 	if stuffs_takedown(arena) and arena.state_machine.current_state == "NEUTRAL":
 		arena.sprawl_wait = SPRAWL_WAIT_FRAMES
 	else:
-		defend(arena, reverse)
+		defend(arena, reverse, false, in_time)
 
 
 static func wait_sprawl(arena: GrapplingArena) -> void:
@@ -77,10 +77,13 @@ static func wait_sprawl(arena: GrapplingArena) -> void:
 		defend(arena, false, not PositionHold.pressed())
 
 
-static func defend(arena: GrapplingArena, reverse: bool = false, stand_up: bool = false) -> void:
+static func defend(
+	arena: GrapplingArena, reverse: bool = false, stand_up: bool = false, in_time: bool = false
+) -> void:
 	## The fighter who did not start the transition pays and blocks it: the
 	## original's paired block (_01) back to the start, or, when `reverse` and
-	## still early in the window, the active reversal (_02) at double cost.
+	## still early in the window (or `in_time`: R2 was, and RS has just joined it), the active
+	## reversal (_02) at double cost.
 	var by_red: bool = arena.transition_by_red
 	var defender: GrapplingAttributes = arena.attributes_a if by_red else arena.attributes_b
 	var pool: StaminaPool = arena.state_machine.stamina_a if by_red else arena.state_machine.stamina_b
@@ -91,7 +94,7 @@ static func defend(arena: GrapplingArena, reverse: bool = false, stand_up: bool 
 		return
 	var answer: Dictionary = measured(arena)
 	var reversing: bool = (
-		reverse and answer.has("reverse") and reversal_open(arena) and pool.current >= cost * 2.0
+		reverse and answer.has("reverse") and (in_time or reversal_open(arena)) and pool.current >= cost * 2.0
 	)
 	arena.standing_entry.cancel()
 	pool.apply_drain(cost * (2.0 if reversing else 1.0), GrapplingEffort.max_stamina_drain_ratio(defender))
@@ -126,6 +129,17 @@ static func answer_for(state: String, track: String, clip: String) -> Dictionary
 static func reversal_open(arena: GrapplingArena) -> bool:
 	## The reversal needs the first half of the block window (timing, 0x82e62378).
 	return arena.transition_frames <= 4 + (window_frames(arena) - 4) / 2
+
+
+static func can_reverse(arena: GrapplingArena) -> bool:
+	## Whether R2 with RS would turn Red's move around now.
+	var cost: float = GrapplingEffort.defense_cost(arena.attributes_a, 4.0, arena.pending_tag)
+	return (
+		reversal_open(arena)
+		and not stuffs_takedown(arena)
+		and measured(arena).has("reverse")
+		and arena.state_machine.stamina_a.current >= cost * 2.0
+	)
 
 
 static func _cut_back(arena: GrapplingArena, who: String) -> void:
