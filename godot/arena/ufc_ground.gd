@@ -41,29 +41,32 @@ static func data() -> Dictionary:
 
 
 static func routes() -> Array:
-	## Trades only this bank has, in the format of OriginalRoutes.
-	return data().get("routes", [])
+	## Trades only this bank has, in the format of OriginalRoutes, and the moves of the places only
+	## BeJJ's clips lead to.
+	return data().get("routes", []) + BejjMoves.shared_routes()
 
 
 static func state_clip(state: String, field: String) -> String:
 	## Clip of a position only this bank has. state_clip("SUBMIT_INVERTED_TRIANGLE_SIDE", "idle")
 	var states: Dictionary = data().get("states", {})
-	return str((states.get(state, {}) as Dictionary).get(field, ""))
+	return str((states[state] as Dictionary).get(field, "")) if states.has(state) else BejjMoves.state_clip(state, field)
 
 
 static func hold_of(name: String) -> Dictionary:
-	## What was measured of a staged hold.
-	return data()["holds"].get(name, {})
+	## What was measured of a staged hold, of either bank.
+	return data()["holds"].get(name, BejjMoves.data().get("holds", {}).get(name, {}))
 
 
 static func takes_for(state: String, track: String, clip: String) -> Array:
+	if BejjMoves.is_own(clip):
+		return BejjMoves.takes_for(state, track, clip)
 	return data().get("takes", {}).get(TransitionDefense.key(state, track, clip), [])
 
 
 static func ways_out() -> PackedStringArray:
 	## Every clip that ends a hold in favour of the defender, or lets go of it.
 	var clips: PackedStringArray = []
-	for hold: String in data().get("holds", {}):
+	for hold: String in data().get("holds", {}).keys() + BejjMoves.data().get("holds", {}).keys():
 		clips.append_array([hold + "_ATTEMPT_01", hold + "_BREAK"])
 	for origins: Dictionary in data().get("denied", {}).values():
 		for takes: Array in origins.values():
@@ -84,8 +87,8 @@ func needs_ragdoll(clip: String) -> bool:
 
 
 static func is_own(clip: String) -> bool:
-	## Whether the clip is of this bank. Example: is_own("UG_IDLE_MOUNT_DOWN") -> true
-	return clip.begins_with(PREFIX)
+	## Whether the clip is of this bank or of BeJJ. Example: is_own("UG_IDLE_MOUNT_DOWN") -> true
+	return clip.begins_with(PREFIX) or BejjMoves.is_own(clip)
 
 
 func begin(from: String, track: String, entry: Dictionary, clip: String, side: int) -> Dictionary:
@@ -154,7 +157,7 @@ static func camera_space(default: String, shown: String) -> Transform3D:
 	var way: int = -1 if default.begins_with(MirrorBaker.PREFIX) else 1
 	var mirrored: bool = shown.begins_with(MirrorBaker.PREFIX) != (way < 0)
 	var key: String = "%s|%s" % [default.trim_prefix(MirrorBaker.PREFIX), oriented(shown.trim_prefix(MirrorBaker.PREFIX), mirrored)]
-	var place: Array = data().get("cameras", {}).get(key, [])
+	var place: Array = data().get("cameras", {}).get(key, BejjMoves.data().get("cameras", {}).get(key, []))
 	if place.is_empty():
 		return Transform3D.IDENTITY
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(place[2])) * way), Vector3(float(place[0]) * way, 0.0, float(place[1])))

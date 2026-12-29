@@ -332,7 +332,7 @@ func _build_board() -> void:
 	## the places of the arena, each with an arrow and the metres when marked.
 	board = ArenaQuests.install(self, _stroll)
 	var mat: String = session.cup.mat_label() if session.cup != null else ""
-	board.add(LocalText.label("NEXT BOUT") + ("" if mat.is_empty() else "  ·  " + mat), Callable(), can_continue, "R1")
+	board.add(LocalText.label("NEXT BOUT") + ("" if mat.is_empty() else "  ·  " + mat), Callable(), can_continue, see_bracket)
 	board.add(LocalText.label("TALK TO THE PRESS"), func() -> Vector2: return PushPressReporter.mark(way), interview_open)
 	board.add(LocalText.label("ENTER THE ABSOLUTE"), func() -> Vector2: return _nearest(WarmupArea.registrar_marks(way)), session.absolute_signup_open)
 	# Stretching and the bench are one line, and only with a bout ahead (operator
@@ -527,8 +527,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			stretch()
 		JOY_BUTTON_Y:
 			sit()
-		JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER:
-			see_bracket()  # nothing without a next bout
 
 
 func bracket_open() -> bool:
@@ -536,7 +534,7 @@ func bracket_open() -> bool:
 
 
 func see_bracket() -> void:
-	## R1 or L1: the bracket over the arena, where ✕ starts the next bout; the Absolute begins first
+	## NEXT BOUT on the board: the bracket over the arena, where ✕ starts the next bout; the Absolute begins first
 	## when it is the next thing to fight. He goes on breathing, stretching or seated behind
 	## it (operator 13/12/2026: "quando eu coloco pra ver o bracket meu personagem não
 	## deveria congelar"); only LS and the place's buttons wait.
@@ -568,7 +566,7 @@ func close_bracket() -> void:
 func _bracket_input(button: JoyButton) -> void:
 	if button == JOY_BUTTON_A:
 		step_on_the_mat()
-	elif button in [JOY_BUTTON_B, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+	elif button == JOY_BUTTON_B:
 		close_bracket()
 
 

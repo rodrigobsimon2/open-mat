@@ -22,6 +22,11 @@ reais.
 
 Regras que já deram errado:
 
+- **Queda depois do sprawl** (`StuffedShot`): quem teve a entrada defendida e, do controle da cabeça,
+  termina por cima leva os pontos da queda, nos três placares e na conta dos juízes. A dívida acaba
+  quando alguém sai do controle da cabeça.
+- Cair por cima ao defender uma finalização em pé não é queda (`IbjjfMatch._standing_attacker`; a
+  ADCC já não pontuava).
 - **Raspagem é inverter de dentro da guarda ou da meia.** Virar a montada, o cem quilos ou
   as costas é fuga e não pontua, em nenhum regulamento (`RouteTags`, `AdccScoring.classify`,
   `IbjjfMatch._is_sweep`). No ADCC isso é mais estrito que a regra oficial, por decisão do

@@ -90,7 +90,7 @@ static func _build_labels(root: Node3D) -> void:
 		label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		label.position = Vector3(
 			centers[index].x,
-			IbjjfPavilion.MAT_TOP_Y + 0.008,
+			IbjjfPavilion.MAT_TOP_Y + 0.004,  # under ContactShade.TOP_M: above it the number stayed lit in his shadow
 			centers[index].y + IbjjfPavilion.PLAY_HALF_M + 0.25
 		)
 		label.rotation_degrees = Vector3(-90.0, 0.0, 0.0)

@@ -44,22 +44,32 @@ func _build() -> void:
 		push_error("expected the output path of `ant_bank pairs`, without extension, and maybe a library to write, got %s" % args)
 		quit(1)
 		return
-	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[0] + ".json"))
-	_numbers = FileAccess.get_file_as_bytes(args[0] + ".f32").to_float32_array()
-	_bones = PackedStringArray(source["bones"])
-	_fps = float(source["fps"])
+	_set_up()
+	var library: AnimationLibrary = AnimationLibrary.new()
+	var clips: Array = _read_pairs(args[0], library)
+	if args.size() > 1:
+		quit(_save(library, args[1]))
+		return
+	_finish(clips, library)
+
+
+func _set_up() -> void:
 	var rig: FighterRig = FighterRig.new()
 	root.add_child(rig)
 	rig.setup(Color.WHITE)
 	_skeleton = rig.skeleton
-	var library: AnimationLibrary = AnimationLibrary.new()
+
+
+## Puts every pair of the file into `library` and says what it holds: [{name, frames, loop, ...}].
+func _read_pairs(path: String, library: AnimationLibrary) -> Array:
+	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path + ".json"))
+	_numbers = FileAccess.get_file_as_bytes(path + ".f32").to_float32_array()
+	_bones = PackedStringArray(source["bones"])
+	_fps = float(source["fps"])
 	for clip: Dictionary in source["clips"]:
 		for fighter: int in TRACKS.size():
 			library.add_animation(str(clip["name"]) + TRACKS[fighter], _animation(clip, fighter))
-	if args.size() > 1:
-		quit(_save(library, args[1]))
-		return
-	_finish(source["clips"], library)
+	return source["clips"]
 
 
 func _finish(clips: Array, library: AnimationLibrary) -> void:

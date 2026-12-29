@@ -403,6 +403,7 @@ func setup_arena(arena: GrapplingArena) -> void:
 	arena.opponent_ceiling = rival.stamina_ceiling
 	arena.caf_profile = profile
 	arena.career_profile_path = profile_path
+	arena.loadout = CareerMoves.loadout(state)
 
 
 func record_bout(

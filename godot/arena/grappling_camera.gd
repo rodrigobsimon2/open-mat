@@ -104,6 +104,8 @@ var shot_family: String = ""
 var finish_clip: String = ""
 ## Set by BoutCeremony: the referee joins the framing once the bout is over.
 var referee_rig: FighterRig = null
+## Share of the picture's width a card covers on the right: the pair is framed in what is left (Learn to Play).
+var covered_right: float = 0.0
 var _finish_time: float = 0.0
 var _still_time: float = 0.0
 var _previous_center: Vector3 = Vector3.ZERO
@@ -133,6 +135,7 @@ func advance(delta: float, state: String, transitioning: bool, bout_finished: bo
 	## Call after animation/grounding each physics tick; never reads player input.
 	if not _configured or not is_finite(delta) or delta <= 0.0:
 		return
+	h_offset = side_step(covered_right, global_position.distance_to(focus_world), fov, _viewport_aspect())
 	_finish_time = _finish_time + delta if bout_finished else 0.0
 	var shot: ShotParameters = _shot_for(state, transitioning, bout_finished)
 	_still_time = _still_time + delta if shot_kind == "ground" and not transitioning else 0.0
@@ -399,11 +402,17 @@ func _required_fov(points: PackedVector3Array) -> float:
 	return clampf(rad_to_deg(2.0 * atan(_framing_tangent(points))), ORIGINAL_LENS_DEG + LENS_SUBMISSION_DEG, MAX_FOV_DEG)
 
 
+static func side_step(covered: float, depth_m: float, lens_deg: float, aspect: float) -> float:
+	## Metres the picture moves so that the subject stands in the middle of the part no card covers.
+	## Example: side_step(0.25, 4.0, 90.0, 2.0) -> 2.0, a quarter of the 8 m half picture.
+	return covered * depth_m * tan(deg_to_rad(lens_deg) * 0.5) * aspect
+
+
 func _framing_tangent(points: PackedVector3Array) -> float:
 	## Tangent of the half lens that holds every point with its margin.
 	var camera_inverse: Transform3D = global_transform.affine_inverse()
 	var tangent: float = 0.0
-	var aspect: float = _viewport_aspect()
+	var aspect: float = _viewport_aspect() * (1.0 - covered_right)
 	farthest_fighter_depth = 0.0
 	var fighter_points: int = FRAMING_BONES.size() * 2
 	for index: int in points.size():

@@ -1,8 +1,8 @@
 class_name OriginalRoutes
 extends RefCounted
 ## Routes recovered from the original command tables (AGENTS.md),
-## measured by tools/measure_original_routes.gd. Curated routes keep priority;
-## ControlScheme reads these routes when assigning the Amateur inputs.
+## measured by tools/measure_original_routes.gd. Curated routes keep priority; MoveTable gives
+## each destination its command.
 ## Example: OriginalRoutes.merge(curated, "GROUND_SIDECTRL", "A").has("cmd1001")
 
 const ROUTES_PATH: String = "res://assets/original_routes.json"
@@ -49,6 +49,7 @@ const TITLES: Dictionary = {
 	"CLINCH_BACK": "Behind the Opponent, Standing",
 	"GROUND_OPENGUARD": "Open Guard",
 	"GROUND_HALFGUARD": "Half Guard",
+	"GROUND_DEEPHALFGUARD": "Deep Half Guard",
 	"GROUND_BACKMOUNTNORMAL": "Back Control",
 	"GROUND_MOUNT": "Full Mount",
 	"SUBMIT_LINEAR_KIMURA_FROM_HALF_GUALD_B": "Kimura from Half Guard",
@@ -73,6 +74,9 @@ const TITLES: Dictionary = {
 	"SUBMIT_TRIANGLE_GUARD": "Triangle",
 	"SUBMIT_KNEEBAR": "Kneebar",
 	"SUBMIT_INVERTED_TRIANGLE_SIDE": "Inverted Triangle",
+	"SUBMIT_TRIANGLE_MOUNT": "Jumping Triangle",
+	"SUBMIT_BANANASPLIT_HALF": "Banana Split",
+	"SUBMIT_TRIANGLE_BACK": "Triangle from the Back",
 	"SUBMIT_HEELHOOK": "Heel Hook",
 	"SUBMIT_INSIDE_HEELHOOK": "Inside Heel Hook",
 	"SUBMIT_ACHILLES": "Achilles Lock",
@@ -100,8 +104,7 @@ static func flick_command(stick: Vector2, l1: bool, l2: bool, r1: bool) -> int:
 
 
 static func merge(curated: Dictionary, state: String, role: String, ruleset: String = "") -> Dictionary:
-	## Curated table plus original routes for Blue's role; curated slots keep
-	## their names, and ControlScheme places the original commands first.
+	## Curated table plus original routes for a role; curated slots keep their names.
 	var merged: Dictionary = curated.duplicate()
 	for slot: String in curated:
 		if IbjjfScoring.prohibited(ruleset, curated[slot]):
@@ -154,8 +157,7 @@ static func _curated_slot_playing(route: Dictionary, curated: Dictionary) -> Str
 
 
 static func _tag_original_command(merged: Dictionary, slot: String, route: Dictionary) -> void:
-	## The curated twin of an original stick route answers on the original's
-	## command (ControlScheme.original_spot), not on a leftover direction.
+	## The curated twin of an original stick route keeps the original's command number.
 	var entry: Dictionary = merged[slot]
 	if entry.has("original_cmd") or not str(route["kind"]) in ["T", "U", "V"]:
 		return

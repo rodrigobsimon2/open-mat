@@ -10,6 +10,8 @@ const DEFENSE_WINDOW_FRAMES: int = 18
 const DATA_PATH: String = "res://assets/transition_defense.json"
 const BLOCK_SLOT: String = "block"
 const REVERSAL_SLOT: String = "reversal"
+## Frames to tell a tap of R2 from holding it. Calibration.
+const SPRAWL_WAIT_FRAMES: int = 8
 static var _cache: Dictionary = {}
 ## Holds and releases are not transitions: R2 cannot block them.
 const HOLD_SLOTS: PackedStringArray = ["sub", "sub_alt", "sub_third", "sub_fourth", "sub_page2", "sub_page2_alt", "sub_page2_third", "sub_page2_fourth", "escape", "counter", "block", "reversal"]  # ControlScheme.SUB_SLOTS, escape, OriginalRoutes.COUNTER_SLOT
@@ -58,7 +60,24 @@ static func window_for(
 	return clampi(roundi(DEFENSE_WINDOW_FRAMES + (defense - attack) * 40.0), 7, 32)
 
 
-static func defend(arena: GrapplingArena, reverse: bool = false) -> void:
+static func press(arena: GrapplingArena, reverse: bool) -> void:
+	## The player pressed R2. Against a shot from a distance the answer waits a moment to see whether
+	## he keeps it held: held, he sprawls and takes the head; let go, he sprawls and both stand up again
+	## (operator 28/12/2026: "o 24 muito bom, pode colocar caso não seguremos o R2").
+	if stuffs_takedown(arena) and arena.state_machine.current_state == "NEUTRAL":
+		arena.sprawl_wait = SPRAWL_WAIT_FRAMES
+	else:
+		defend(arena, reverse)
+
+
+static func wait_sprawl(arena: GrapplingArena) -> void:
+	## Each frame until the pressed sprawl is decided.
+	arena.sprawl_wait -= 1
+	if arena.sprawl_wait == 0:
+		defend(arena, false, not PositionHold.pressed())
+
+
+static func defend(arena: GrapplingArena, reverse: bool = false, stand_up: bool = false) -> void:
 	## The fighter who did not start the transition pays and blocks it: the
 	## original's paired block (_01) back to the start, or, when `reverse` and
 	## still early in the window, the active reversal (_02) at double cost.
@@ -80,11 +99,11 @@ static func defend(arena: GrapplingArena, reverse: bool = false) -> void:
 		0 if by_red else 1, arena.pending_tag, arena.pending_from, arena.actor_track(by_red), arena.pending_slot
 	)
 	arena.pending_tag = ""
-	var sprawl: bool = _stuffs_takedown(arena)
+	var sprawl: bool = stuffs_takedown(arena)
 	if by_red:
 		GamePreferences.defense_feedback(reversing and not sprawl)
 	if sprawl:
-		_sprawl(arena, who)
+		_sprawl(arena, who, stand_up)
 	elif reversing:
 		_reverse(arena, answer, who)
 	elif answer.has("block") or arena.ground.block_clip() != "":
@@ -185,22 +204,22 @@ static func _data() -> Dictionary:
 	return _cache
 
 
-static func _stuffs_takedown(arena: GrapplingArena) -> bool:
+static func stuffs_takedown(arena: GrapplingArena) -> bool:
 	var state: String = arena.state_machine.current_state
-	return (
-		arena.pending_slot == "takedown"
-		and (state == "NEUTRAL" or state.begins_with("CLINCH_"))
-	)
+	var shot: bool = arena.pending_slot == "takedown" or str(arena.pending_route.get("shown", "")) in BejjMoves.TAKEDOWNS
+	return shot and ControlScheme.upright(state)
 
 
-static func _sprawl(arena: GrapplingArena, who: String) -> void:
+static func _sprawl(arena: GrapplingArena, who: String, stand_up: bool = false) -> void:
 	arena.last_defense_msg = "SPRAWL! %s stuffed the takedown -> Front Headlock!" % who
+	if stand_up:
+		arena.last_defense_msg = "SPRAWL! %s stuffed the takedown. Both back on their feet." % who
 	arena.ground.blocked(false)
-	arena.pending_state = "GROUND_SPRAWLNORMAL"
+	arena.pending_state = "NEUTRAL" if stand_up else "GROUND_SPRAWLNORMAL"
 	arena.pending_slot = "sprawl"
 	arena.transition_frames = window_frames(arena) + 1
 	# MC101 track A ends on top: the sprawling defender (fixed 27/11/2026).
 	arena._pending_track = "A" if arena.transition_by_red else "B"
 	arena.turtle_side.side = int(arena.pending_route.get("start_side", 1))
-	var clip: String = arena.turtle_side.oriented_finish("MC101_00")
+	var clip: String = arena.turtle_side.oriented_finish(BejjMoves.SPRAWL if stand_up else "MC101_00")
 	arena._play_paired_aligned(clip, false, false, arena._pending_track)

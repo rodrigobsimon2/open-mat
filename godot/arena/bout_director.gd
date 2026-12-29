@@ -44,6 +44,7 @@ var points: IbjjfMatch = null
 var adcc: AdccMatch = null
 var _previous_state: String = "NEUTRAL"
 var _previous_blue_top: bool = true
+var _shot: StuffedShot = StuffedShot.new()
 var _attempt_owner: int = -1
 ## UFC BJJ: "pulling of the guard position that does not result in immediate
 ## initiation of action" is illegal (ufc.com.br, 23/06/2025). The puller has
@@ -341,10 +342,15 @@ func _credit_action(
 ) -> void:
 	## Offense the UFC BJJ judges count: takedowns, sweeps from guard, guard
 	## passes, and the advances toward a finish (mount, back).
-	if not current.begins_with("GROUND_") or previous.begins_with("SUBMIT_"):
-		return
 	var initiator: int = 1 if arena.transition_by_red else 0
 	var top_after: int = 0 if blue_top_after else 1
+	var finished_shot: bool = _shot.lands(previous, current, initiator, top_after)
+	_shot.note(previous, current, initiator, top_after)
+	if not current.begins_with("GROUND_") or previous.begins_with("SUBMIT_"):
+		return
+	if finished_shot:
+		stats[initiator].takedowns += 1
+		return
 	if not previous.begins_with("GROUND_"):
 		if initiator == top_after:
 			stats[initiator].takedowns += 1

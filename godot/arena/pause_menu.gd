@@ -105,7 +105,7 @@ func _ready() -> void:
 	moves_sheet = MovesSheet.new()
 	moves_box.add_child(moves_sheet)
 	var back: CenterContainer = CenterContainer.new()
-	back.add_child(HudRows.hints([["◀ ▶", "Category"], ["○", "Back"], ["OPTIONS", "Resume"]], 16))
+	back.add_child(HudRows.hints([["◀ ▶", "Category"], ["▲▼", "Move"], ["✕", "Change"], ["○", "Back"], ["OPTIONS", "Resume"]], 16))
 	moves_page.add_child(back)
 	visible = false
 
@@ -197,9 +197,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif opened and moves_page.get_parent().visible and _tab_step(event) != 0:
 		moves_sheet.switch_tab(_tab_step(event))
 		get_viewport().set_input_as_handled()
+	elif opened and moves_page.get_parent().visible and _pick_move(event):
+		get_viewport().set_input_as_handled()
 	elif opened and main_page.get_parent().visible and event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
+
+
+func _pick_move(event: InputEvent) -> bool:
+	## D-pad ▲ ▼ and ✕ on the Moves page: the animation of a command (MovesSheet).
+	if event.is_action_pressed(&"ui_accept"):
+		moves_sheet.change()
+	elif event.is_action_pressed(&"ui_up"):
+		moves_sheet.move(-1)
+	elif event.is_action_pressed(&"ui_down"):
+		moves_sheet.move(1)
+	else:
+		return false
+	return true
 
 
 static func _tab_step(event: InputEvent) -> int:

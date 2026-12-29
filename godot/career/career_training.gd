@@ -146,6 +146,39 @@ static func gain_text(state: CareerState, profile: CafProfile, key: String) -> S
 	return LocalText.label("CAP %d → %d IN %s BLOCKS") % [profile.rating_cap(key), profile.rating_cap(key) + 1, left]
 
 
+static func trained_by(key: String) -> PackedStringArray:
+	## The exercises, or else the drills, that work a rating: trained_by("explosion") -> ["SNATCH", "HIGH PULL"]
+	var names: PackedStringArray = []
+	for exercise: Array in EXERCISES.values():
+		if exercise[1] == key:
+			names.append(str(exercise[0]))
+	for drill: Array in DRILLS.values():
+		if key in (drill[1] as Array):
+			names.append(str(drill[0]))
+	return names
+
+
+static func block_for(key: String) -> String:
+	## The block of the week that works a rating the most, with its choice made, so that it counts
+	## when simulated too: block_for("explosion") -> "weights:snatch+high_pull+squat".
+	for id: String in DRILLS:
+		if key in (DRILLS[id][1] as Array):
+			return block_id("drill", [id])
+	var picked: PackedStringArray = []
+	for wanted: bool in [true, false]:
+		for id: String in EXERCISES:
+			if (EXERCISES[id][1] == key) == wanted and picked.size() < SESSION_EXERCISES:
+				picked.append(id)
+	return block_id("weights", picked)
+
+
+static func blocks_left(state: CareerState, profile: CafProfile, key: String) -> int:
+	## How many blocks of block_for(key), simulated, bring its next point (of cap, at the cap).
+	var open: PackedStringArray = open_keys(profile, targets(block_for(key), profile))
+	var left: float = needed(profile, key) - float(state.training.get(key, 0.0))
+	return ceili(maxf(left, 0.0) * open.size() / maxi(open.count(key), 1))
+
+
 static func train(state: CareerState, profile: CafProfile, keys: PackedStringArray, blocks: float) -> PackedStringArray:
 	## Splits `blocks` of work between the open ratings; returns the ones that rose.
 	var raised: PackedStringArray = []

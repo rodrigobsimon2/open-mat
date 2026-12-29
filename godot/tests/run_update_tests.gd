@@ -86,6 +86,8 @@ func _run() -> void:
 	_test_joined()
 	_test_job()
 	_test_damaged()
+	await _test_settings()
+	_test_reaches_1_0_15()
 	_test_menu()
 	_test_options()
 	_clean()
@@ -130,7 +132,7 @@ func _test_wanted() -> void:
 	var answer: Dictionary = {"build": 6, "url": "https://a/b", "engine": "4.7.2"}
 	_expect(UpdateJob.wanted(answer, 5, {}, "4.7.2") == "fetch", "a newer build is fetched")
 	_expect(UpdateJob.wanted(answer, 6, {}, "4.7.2") == "none" and UpdateJob.wanted({}, 5, {}, "4.7.2") == "none", "the same build or no answer is not")
-	_expect(UpdateJob.wanted(answer, 5, {"refused": [6.0]}, "4.7.2") == "none", "a refused build stays away")
+	_expect(UpdateJob.wanted(answer, 5, {"refused": [6.0]}, "4.7.2") == "engine", "a build that failed to start here is offered as a whole download")
 	_expect(UpdateJob.wanted(answer, 5, {"build": 6.0}, "4.7.2") == "ready", "a build already here is not fetched twice")
 	_expect(UpdateJob.wanted(answer, 5, {}, "4.8.0") == "engine", "a build of another Godot needs the whole download")
 
@@ -167,8 +169,6 @@ func _test_pack() -> void:
 	var steps: Dictionary = UpdatePack.plan(mine, theirs, UpdatePack.directory_at(pack))
 	_expect((steps["copy"] as Array).size() == 2, "the files this computer has are copied")
 	_expect(UpdatePack.read_directory(FOLDER.path_join("none.pck")).is_empty() and UpdatePack.directory_at(_bytes(200, 0)) == -1, "other files are not packs")
-	_expect(UpdatePack.needs_relaunch({}, {".godot/extension_list.cfg": [0, 1, "a"]}, MINE, THEIRS), "another extension needs a new start")
-	_expect(not UpdatePack.needs_relaunch(mine, theirs, MINE, THEIRS), "scripts and assets do not")
 
 
 func _test_joined() -> void:
@@ -204,7 +204,7 @@ func _test_job() -> void:
 	_expect(job.result == "ready" and UpdatePack.sha256(built) == server.answer["sha256"], "the pack built here is theirs, byte for byte (%s)" % job.result)
 	_expect(server.served < 10000, "without the 900 KB this computer had (%d bytes came)" % server.served)
 	var state: Dictionary = BOOT.read_state(FOLDER.path_join("update.json"))
-	_expect(int(state["build"]) == 9 and state["file"] == "build_9.pck" and int(state["size"]) == server.pack.size() and not state["relaunch"], "the next start knows it: %s" % state)
+	_expect(int(state["build"]) == 9 and state["file"] == "build_9.pck" and int(state["size"]) == server.pack.size() and state["relaunch"] == false, "the next start knows it: %s" % state)
 	_expect(BOOT.verdict(state, 8, server.pack.size()) == "load", "and will load it")
 	var wrong: UpdateJob = _job(server, server.listener.get_local_port())
 	wrong.key = "other"
@@ -263,3 +263,52 @@ func _test_options() -> void:
 	_expect(asked.checks == 1 and asked.restarts == 1, "and starts it once it is here")
 	options.free()
 	asked.free()
+
+
+func _binary(values: Dictionary) -> PackedByteArray:
+	## A project.binary with these settings.
+	var out: PackedByteArray = "ECFG".to_ascii_buffer()
+	out.resize(8)
+	out.encode_u32(4, values.size())
+	for key: String in values:
+		for piece: PackedByteArray in [key.to_utf8_buffer(), var_to_bytes_with_objects(values[key])]:
+			var length: PackedByteArray = [0, 0, 0, 0]
+			length.encode_u32(0, piece.size())
+			out.append_array(length + piece)
+	return out
+
+
+func _test_settings() -> void:
+	## A build with a new autoload, setting and action, over an executable that never read them
+	## (operator 29/12/2026).
+	var press: InputEventJoypadButton = InputEventJoypadButton.new()
+	press.button_index = JOY_BUTTON_X
+	var theirs: Dictionary = UpdatePack.settings(_binary({
+		"autoload/ProbeSounds": "*res://arena/ui_audio.gd", "autoload/MenuSounds": "*res://arena/ui_audio.gd",
+		"open_mat/probe": 7, "input/probe_move": {"deadzone": 0.2, "events": [press]}, "open_mat/build": 99,
+	}))
+	_expect(not theirs.has("open_mat/build"), "the number of the build is UpdateBoot's")
+	UpdateSettings.apply(theirs, root)
+	await process_frame
+	_expect(root.get_node_or_null(^"ProbeSounds") is UiAudio, "the autoload the installed build did not have is there")
+	_expect(int(ProjectSettings.get_setting("open_mat/probe", 0)) == 7, "and so is the setting")
+	_expect(InputMap.has_action(&"probe_move") and InputMap.event_is_action(press, &"probe_move"), "and the action with its button")
+	var sounds: int = root.get_children().filter(func(node: Node) -> bool: return node.name.begins_with("MenuSounds")).size()
+	_expect(sounds == 1, "an autoload that was there is not doubled (%d)" % sounds)
+	root.get_node(^"ProbeSounds").free()
+	ProjectSettings.set_setting("open_mat/probe", null)
+	ProjectSettings.set_setting("input/probe_move", null)
+	InputMap.erase_action(&"probe_move")
+
+
+func _test_reaches_1_0_15() -> void:
+	## The game up to 1.0.15 restarts with --main-pack when one of these two changes, and the
+	## executable aborts on it: the build is lost. Until nobody plays those versions, a new
+	## autoload is made by an old one (GamePreferences) and a new action by code.
+	var lines: PackedStringArray = FileAccess.get_file_as_string("res://project.godot").split("\n")
+	var kept: PackedStringArray = []
+	for line: String in lines:
+		if not line.begins_with("config/version="):
+			kept.append(line)
+	_expect("\n".join(kept).sha256_text() == "b00cdccfc5b22d1afcbf8fe04deed2fa30cd3ebaf15155bb4b1d5d774d5c1ce1", "project.godot is the one of 1.0.12 to 1.0.15 but for the version")
+	_expect(FileAccess.get_file_as_string("res://updates/update_boot.gd").sha256_text() == "715553dc56d91c5429b97966f814e2ddb107d11bf758b4bddaa208fdb6e51adc", "update_boot.gd is the one they have")

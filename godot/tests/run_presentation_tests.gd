@@ -246,7 +246,8 @@ func _test_title_presentation() -> void:
 	_expect(LocalText.weight(155) == "70,3 kg" and LocalText.height(185, "6'1\"") == "185 cm", "metric display uses kg and cm")
 	_expect(LocalText.division("Light / 168.0 lbs / 76.0 kg") == "LEVE / 76,0 kg", "division caption is localized, with the kilos of the table")
 	_expect(LocalText.division("LIGHT") == "LEVE" and LocalText.division("−65.9 KG") == "−65,9 kg", "IBJJF names and ADCC limits use their own display formats")
-	_expect("Ande pelo tatame" in PracticeLessons.cue(PracticeLessons.TABLE[0]), "lesson steps are localized")
+	for lesson: Dictionary in PracticeLessons.TABLE:
+		_expect(LocalText.message(str(lesson["title"])) != str(lesson["title"]) or str(lesson["title"]) in ["Double leg", "Kimura", "Kneebar", "Kani basami"], "lesson %s is localized" % lesson["title"])
 	_test_lesson_rows()
 	options.units.pressed.emit()
 	_expect(LocalText.weight(155) == "155 lbs" and LocalText.height(185, "6'1\"") == "6'1\"", "imperial override applies to both displayed measurements")
@@ -339,34 +340,28 @@ func _check_menu_and_practice(title: TitlePresentation) -> void:
 	var seconds: float = gym.bout.time_left
 	gym._physics_process(0.5)
 	_expect(gym.bout.time_left == seconds and not gym.scoreboard.visible, "practice has no clock pressure")
-	gym.coach.select(PracticeCoach.SURVIVE)
+	gym.coach.select(PracticeLessons.index("survive"))
 	_expect(gym.submission_minigame.active and not gym.contest.player_is_attacker, "defensive chase uses RS as defender")
 	gym.restart_bout()
-	_expect(gym.coach.lesson == PracticeCoach.SURVIVE and gym.submission_minigame.active, "restart repeats current exercise")
+	_expect(gym.coach.lesson == PracticeLessons.index("survive") and gym.submission_minigame.active, "restart repeats current exercise")
 	gym.free()
 	await process_frame
 
 
 func _test_lesson_rows() -> void:
 	## Operator 17/12/2026: in double underhooks the card offered the drag from the back.
-	var entry: Dictionary = PracticeLessons.TABLE[PracticeCoach.BACK]
-	var card: VBoxContainer = VBoxContainer.new()
-	for row: Dictionary in PracticeLessons.rows(entry):
-		var line: Control = Control.new()
-		line.set_meta(&"at", row["at"])
-		card.add_child(line)
-	var lit: Callable = func(state: String) -> Array:
-		PracticeCoach.light_rows(card, entry, state)
-		return card.get_children().map(func(line: Control) -> bool: return line.modulate.a == 1.0)
-	_expect(lit.call("CLINCH_D_UNDER") == [true, false], "in double underhooks only the duck under is lit")
-	_expect(lit.call("CLINCH_BACK") == [false, true], "behind him only the drag to the turtle is lit")
-	_expect(lit.call("GROUND_BACKSIDECTRL") == [true, true], "elsewhere the card is whole")
+	var entry: Dictionary = PracticeLessons.TABLE[PracticeLessons.index("back_standing")]
+	var card: PracticeCard = PracticeCard.new()
+	root.add_child(card)
+	card.show_lesson(entry, PracticeLessons.rows(entry), {})
+	var places: Array = card.cue.get_children().map(func(line: Node) -> String: return str(line.get_meta(&"at")))
+	for place: String in places:
+		card.light(place)
+		for line: Node in card.cue.get_children():
+			_expect(((line as CanvasItem).modulate.a == 1.0) == (str(line.get_meta(&"at")) == place), "in %s only its own command is lit" % place)
+	card.light("GROUND_MOUNT")
+	_expect(card.cue.get_children().all(func(line: Node) -> bool: return (line as CanvasItem).modulate.a == 1.0), "elsewhere the card is whole")
 	card.free()
-	var title: TitlePresentation = TitlePresentation.new()
-	var arena: GrapplingArena = title.launch_practice()
-	_expect(arena.event_uniform, "Learn to Play wears the UFC BJJ uniform of its bowl")
-	arena.free()
-	title.free()
 
 
 func _test_soundtrack() -> void:

@@ -20,6 +20,11 @@ const NAVY: Color = Color("#1b3b8c")
 const ADCC_MARK: String = "res://assets/presentation/adcc-logo.png"
 const FUJI_MARK: String = "res://assets/venues/adcc/fuji_white.png"
 const FLO_MARK: String = "res://assets/career/media/flograppling.png"
+## How deep the weave is drawn on the charcoal vinyl. At the 0.75 of the coloured IBJJF mats every
+## groove was a black dot that blinked as the camera moved (operator 29/12/2026: "aqueles chuviscos
+## pretos ainda estão acontecendo no tatame adcc open"): 12.7% of the brightness changed between
+## two frames, 2.8% now. Calibration.
+const WEAVE_RELIEF: float = 0.16
 
 var event_title: String = "ADCC TRIALS"
 var simulate_background: bool = true
@@ -46,6 +51,9 @@ func _ready() -> void:
 	_build_mats(island)
 	AdccHallProps.build(geometry, centers(), event_title)
 	AdccHallLighting.build(geometry)
+	# The trusses drew jagged black bands across the mats, crawling with the camera: only people
+	# cast shadows, as in the other arenas.
+	ShadowBudget.stop_casting(geometry)
 	if simulate_background:
 		IbjjfBackgroundBouts.create(self, nearby_mats(), true)
 
@@ -113,6 +121,7 @@ func _build_mats(root: Node3D) -> void:
 	var marks: Node3D = section(root, "MatDecals")
 	var surface: StandardMaterial3D = IbjjfTatamiSurface.material().duplicate()
 	surface.albedo_color = MAT
+	surface.normal_scale = WEAVE_RELIEF
 	var panels: Array[Mesh] = []
 	for length_m: float in [1.0, 2.0]:
 		var panel: ArrayMesh = IbjjfMatPanels.panel_mesh(length_m, true)
@@ -216,7 +225,7 @@ static func _vinyl(color: Color, span: Vector2, roughness: float) -> StandardMat
 	material.albedo_color = color
 	material.roughness = roughness
 	material.vertex_color_use_as_albedo = false
-	material.normal_scale = 0.32
+	material.normal_scale = WEAVE_RELIEF
 	material.roughness_texture = IbjjfTatamiSurface.albedo()
 	material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	material.uv1_scale = Vector3(span.x * 2, span.y * 2, 1)

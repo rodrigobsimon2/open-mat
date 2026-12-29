@@ -18,6 +18,8 @@ const FOLLOWED: String = "Bip Pelvis"
 
 var _fighters: Array[FighterRig] = []
 var _cameras: Array[Camera3D] = []
+## Where the clips are in the fighters' player.
+var _from: String = "pair/"
 
 
 func _init() -> void:
@@ -88,13 +90,14 @@ func _shot(clip: String, seconds: float) -> Image:
 	var middle: Vector3 = Vector3.ZERO
 	for index: int in _fighters.size():
 		var rig: FighterRig = _fighters[index]
-		rig.pose_clip_at("pair/%s_%s" % [clip, "AB"[index]], false, seconds)
+		rig.pose_clip_at(_from + "%s_%s" % [clip, "AB"[index]], false, seconds)
 		rig.twist_bones.apply()
 		middle += rig.get_bone_world_position(FOLLOWED) / _fighters.size()
 	middle.y = 0.45
+	var aim: Array = _aim(middle)
 	for index: int in _cameras.size():
 		var around: Basis = Basis(Vector3.UP, deg_to_rad(YAWS[index])) * Basis(Vector3.RIGHT, -deg_to_rad(PITCH))
-		_cameras[index].look_at_from_position(middle + around * Vector3(0.0, 0.0, DISTANCE_M), middle)
+		_cameras[index].look_at_from_position(aim[0] + around * Vector3(0.0, 0.0, aim[1]), aim[0])
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var picture: Image = Image.create(VIEW.x * _cameras.size(), VIEW.y, false, Image.FORMAT_RGB8)
@@ -103,6 +106,11 @@ func _shot(clip: String, seconds: float) -> Image:
 		seen.convert(Image.FORMAT_RGB8)
 		picture.blit_rect(seen, Rect2i(Vector2i.ZERO, VIEW), Vector2i(index * VIEW.x, 0))
 	return picture
+
+
+## [where the cameras look, from how far] for a pair whose middle is known.
+func _aim(middle: Vector3) -> Array:
+	return [middle, DISTANCE_M]
 
 
 ## Six moments of the clip, from the first to the last, two to a row.

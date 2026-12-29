@@ -13,9 +13,6 @@ const RELATIVE: int = 2
 const GAP: int = 256 * 1024
 const PIECE: int = 8 * 1024 * 1024
 const BLOCK: int = 4 * 1024 * 1024
-## Read by the engine before UpdateBoot runs (UpdateBoot reloads the translations itself).
-const EARLY: PackedStringArray = [".godot/extension_list.cfg", "default_bus_layout.tres", "updates/update_boot.gdc", "updates/update_boot.gd"]
-const EARLY_ENDINGS: PackedStringArray = ["gdextension", "dll", "so", "dylib"]
 const SETTINGS: String = "project.binary"
 
 
@@ -126,20 +123,3 @@ static func settings(binary: PackedByteArray) -> Dictionary:
 	out.erase("open_mat/build")
 	out.erase("application/config/version")
 	return out
-
-
-static func needs_relaunch(mine: Dictionary, theirs: Dictionary, my_pack: String, their_pack: String) -> bool:
-	## True when the new build changes something the engine read before UpdateBoot could
-	## load it: autoloads, input, rendering, extensions.
-	for path: String in theirs:
-		if (path in EARLY or path.get_extension() in EARLY_ENDINGS) and (not mine.has(path) or mine[path][2] != theirs[path][2]):
-			return true
-	return settings(_bytes(mine, my_pack)) != settings(_bytes(theirs, their_pack))
-
-
-static func _bytes(listing: Dictionary, pack: String) -> PackedByteArray:
-	var file: FileAccess = FileAccess.open(pack, FileAccess.READ)
-	if file == null or not listing.has(SETTINGS):
-		return []
-	file.seek(listing[SETTINGS][0])
-	return file.get_buffer(listing[SETTINGS][1])

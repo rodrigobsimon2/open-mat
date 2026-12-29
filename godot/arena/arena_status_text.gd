@@ -28,11 +28,11 @@ static func position_title(arena: GrapplingArena) -> String:
 
 
 static func sections(arena: GrapplingArena) -> Array[Dictionary]:
-	## [{"title", "rows": [[input, label], …]}], empty tabs left out.
+	## [{"title", "rows": [[input, label, how many animations it may have], …]}], empty tabs left out.
 	var cur: String = arena.state_machine.current_state
 	if arena.submission_minigame.active:
 		return [_hold_section(arena, cur)]
-	var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(arena.routes_for(cur), cur, arena.turtle_side.side)
+	var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(arena.routes_for(cur), cur)
 	var out: Array[Dictionary] = []
 	for tab: Array in TAB_GROUPS:
 		var rows: Array = []
@@ -40,7 +40,7 @@ static func sections(arena: GrapplingArena) -> Array[Dictionary]:
 			rows.append(["LS", "Walk"])
 		for entry: ControlScheme.Binding in bindings:
 			if entry.group in (tab[1] as Array) and entry.input != "":
-				rows.append([entry.input, entry.label])
+				rows.append(_row(arena, cur, entry))
 		if tab[0] == "DEFENSE":
 			rows.push_front(["R2 + RS", "Reverse it, early in the move"])
 			rows.push_front(["R2", "Block, as Red starts a move"])
@@ -51,13 +51,18 @@ static func sections(arena: GrapplingArena) -> Array[Dictionary]:
 	return out
 
 
+static func _row(arena: GrapplingArena, state: String, entry: ControlScheme.Binding) -> Array:
+	var options: int = 0 if entry.group == ControlScheme.RELEASE else arena.loadout.options(state, arena.blue_track, entry.input, arena.ruleset).size()
+	return [entry.input, entry.label, options]
+
+
 static func _hold_section(arena: GrapplingArena, cur: String) -> Dictionary:
 	if arena.contest == null or not arena.contest.player_is_attacker:
 		return {"title": "SUBMISSION", "rows": [["RS", "Steer your blue arc away from the red arc"]]}
 	var rows: Array = [["RS", "Full push catches the red arc, a light push stays on it"]]
-	for entry: ControlScheme.Binding in ControlScheme.layout(arena.routes_for(cur), cur, arena.turtle_side.side):
+	for entry: ControlScheme.Binding in ControlScheme.layout(arena.routes_for(cur), cur):
 		if entry.input != "":
-			rows.append([entry.input, entry.label])
+			rows.append(_row(arena, cur, entry))
 	return {"title": "SUBMISSION", "rows": rows}
 
 

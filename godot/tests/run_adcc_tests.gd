@@ -369,9 +369,15 @@ func _test_arena() -> void:
 		"tables on both flanks"
 	)
 	_test_spectators(venue)
+	var casting: Array[Node] = venue.get_node("Geometry_Static").find_children("*", "GeometryInstance3D", true, false).filter(
+		func(node: Node) -> bool: return (node as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and "AwardsPodium" not in str(venue.get_path_to(node))
+	)
+	_expect(casting.is_empty(), "the hall draws no bands on the mats (%s)" % [casting.map(func(node: Node) -> String: return str(venue.get_path_to(node)))])
 	var mat: Node = marks.get_node("Mat03")
 	for panel: String in ["Vinyl1m", "Vinyl2m"]:
 		var tiles: MultiMeshInstance3D = mat.get_node(panel)
+		var vinyl: StandardMaterial3D = tiles.multimesh.mesh.surface_get_material(0)
+		_expect(is_equal_approx(vinyl.normal_scale, AdccArenaVenue.WEAVE_RELIEF), "the weave does not blink on the dark vinyl")
 		for pose: Transform3D in tiles.get_meta(IbjjfPavilion.PLACEMENTS_META):
 			var top: float = pose.origin.y + tiles.multimesh.mesh.get_aabb().end.y
 			_expect(is_zero_approx(top) and top < ContactShade.TOP_M, "mat surface clear of decal clipping plane")

@@ -25,8 +25,13 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 - Toda luta paga o bônus de luta e o da nota (`CareerResults.performance`). Desistência e
   desclassificação não pagam desempenho.
 - A nota sobe comprada (preço só pela faixa da nota, `CafProfile.next_upgrade_cost`) ou por
-  treino (`CareerTraining`). No teto do build, o treino libera mais teto até o máximo do corpo
-  (`CafProfile.cap_training`). A intenção é chegar ao pico em 4 a 6 temporadas.
+  treino (`CareerTraining`). No teto do build, o treino libera mais teto, até cinco pontos
+  ou o máximo do corpo (`CafProfile.cap_training`). ALL RATINGS diz com que treino, quanto falta, e o
+  ✕ marca o bloco já com a escolha feita (`CareerTraining.block_for`): bloco de musculação simulado
+  sem escolha treina só força. A intenção é chegar ao pico em 4 a 6 temporadas.
+- **Golpes na STORE** (`CareerMoves`, `CareerMovesShelf`): os básicos vêm de graça; versões custam
+  2.000 MC e pedem 70 na área, especiais custam 6.000 MC e pedem os atributos da tabela
+  `MoveCatalog.SPECIALS`. O vídeo ao lado da lista é o próprio clipe ao vivo (`MoveVideo`).
 - Dar aulas é um liga e desliga fora dos blocos (`CareerTeaching`). A academia escolhida na
   montagem fica até o fim.
 
@@ -76,8 +81,10 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 
 ## Na arena
 
-- `CareerWarmupLobby`: depois da luta o atleta sai andando, sem voltar ao menu. R1 abre a
-  chave, □ alonga, △ senta. Só uma porta encerra o evento; com luta pela frente é desistência.
+- `CareerWarmupLobby`: depois da luta o atleta sai andando, sem voltar ao menu.
+  □ alonga, △ senta. Os atalhos ficam no quadro A FAZER (`ArenaQuests`): ▲ ▼ marcam, ▶ faz na hora o
+  que não pede caminhada (a chave, ir ao pódio, a chave final). Só uma porta encerra o evento; com
+  luta pela frente é desistência.
 - A entrevista da Push Press (`ArenaInterview`, `CareerInterviewScript`) só existe no repórter e
   com medalha. No menu, depois do evento, `CareerSocial` oferece um post.
 - O resumo (`CareerFightDayView`) mostra o que o evento pagou, luta a luta.
@@ -119,6 +126,8 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 
 ## Saves antigos
 
+- Save sem `moves_owned` fica com todo golpe que já existia (`MoveCatalog.before_the_store`): nenhuma
+  carreira perde comando. Só as técnicas do BeJJ são compradas.
 Chaves antigas ainda abrem: `hype` vira seguidores, SP vira Mat Coins, `clinch` vira wrestler,
 inscrição e viagem pagas são devolvidas. Ao mudar o save, mantenha a leitura do anterior.
 

@@ -150,11 +150,15 @@ var _mat_lift_before: float = 0.0
 var _mat_lift_running: bool = false
 var turtle_side: TurtleSide = TurtleSide.new()
 var ground: UfcGround = UfcGround.new()  # the ground clips of UFC (mobile, 2014)
+## The animations the player has on the pad (the CPU keeps every route of the game).
+var loadout: MoveLoadout = MoveLoadout.new()
 ## Solo first half of the standing shot and the kani basami (StandingEntry).
 var standing_entry: StandingEntry = StandingEntry.new()
 var _entry_route: Dictionary = {}
 ## Frames the measure of the running standing entry adds to the block window.
 var pending_range_frames: int = 0
+## Frames left to decide a sprawl already pressed (TransitionDefense.press).
+var sprawl_wait: int = 0
 var range_letters: RangeLetters
 var clinch_walk: ClinchWalk = ClinchWalk.new()
 ## Second paired clip of the transition in progress and the clip it follows.
@@ -335,7 +339,7 @@ func _physics_process(delta: float) -> void:
 	if not in_intro:
 		_advance_submission(delta)
 		fight_camera.shot_family = OriginalCameraShots.family_of(
-			idle_clip(state_machine.current_state)
+			idle_clip(BejjMoves.like(state_machine.current_state))
 		)
 		fight_camera.finish_clip = (
 			SubmissionFinish.clip_for_state(state_machine.current_state)
@@ -476,9 +480,8 @@ func actor_track(by_red: bool) -> String:
 
 
 func routes_for(state: String) -> Dictionary:
-	## Blue underneath (track B) only sees moves recovered for the bottom fighter;
-	## original routes for Blue's role supply the Amateur stick layout.
-	return _routes_for_track(state, blue_track, ruleset)
+	## The player's moves in his role there, each command with the animation he has on it.
+	return loadout.routes(state, blue_track, ruleset)
 
 
 func routes_for_red(state: String) -> Dictionary:

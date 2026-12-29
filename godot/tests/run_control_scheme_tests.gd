@@ -15,7 +15,6 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_rules()
-	_test_recovered_layout()
 	_test_every_position_fits()
 	_test_position_paths()
 	_test_prompts()
@@ -50,38 +49,29 @@ func _routes(state: String, track: String = "A") -> Dictionary:
 	return GrapplingArena._routes_for_track(state, track)
 
 
+func _moves(state: String, track: String = "A") -> Dictionary:
+	return MoveLoadout.new().routes(state, track)
+
+
 func _test_rules() -> void:
-	_expect(ControlScheme.quantize(Vector2.UP) == 0 and ControlScheme.quantize(Vector2.RIGHT) == 2, "up and right")
-	_expect(ControlScheme.quantize(Vector2.LEFT) == 6 and ControlScheme.quantize(Vector2.DOWN) == 4, "left and down")
-	_expect(ControlScheme.quantize(Vector2(0.6, -0.7)) == 1 and ControlScheme.quantize(Vector2(-0.7, 0.7)) == 5, "diagonals are their own direction, as in the original")
-	_expect(ControlScheme.quantize(Vector2(0.2, -0.9)) == 0, "within 22.5° of an axis is that axis")
-	for k: int in range(8):
-		var stick: Vector2 = Vector2.UP.rotated(k * TAU / 8.0)
-		var command: int = OriginalRoutes.flick_command(stick, false, false, false)
-		_expect(ControlScheme.original_spot({"original_cmd": command}) == ControlScheme.quantize(stick), "direction %d reads like the original's 0x82bc3fb0 (%d)" % [k, command])
-	var side: Dictionary = _routes("GROUND_SIDECTRL")
-	_expect(ControlScheme.glyph(side, "GROUND_SIDECTRL", "major") == "RS ↓", "the major transition from side control mounts")
-	_expect(int(side["major"].get("original_cmd", 0)) == 1015, "the curated twin of an original clip takes its command")
-	_expect(ControlScheme.glyph(side, "GROUND_SIDECTRL", "sub") == "R3", "R3 starts a submission")
-	var tie: Dictionary = _routes("CLINCH_L_SCT")
-	_expect(ControlScheme.glyph(tie, "CLINCH_L_SCT", "pull") == "RS ↓", "pulling guard is RS ↓ in the clinch")
-	_expect(ControlScheme.glyph(_routes("CLINCH_OVERUNDER"), "CLINCH_OVERUNDER", "pull") == "RS ↓", "and in every clinch")
-	_expect(ControlScheme.glyph(tie, "CLINCH_L_SCT", "takedown").begins_with("L2 + RS"), "takedowns are L2 + RS")
-	_expect(ControlScheme.glyph(tie, "CLINCH_L_SCT", "escape") == "○", "○ lets go")
-	var standing: Dictionary = _routes("NEUTRAL")
-	_expect(ControlScheme.glyph(standing, "NEUTRAL", "minor") == "L1 + RS ↑" and ControlScheme.glyph(standing, "NEUTRAL", "major") == "RS ↑", "standing grips use RS ↑, with L1 for the collar tie")
-	_expect(ControlScheme.glyph(standing, "NEUTRAL", "takedown") == "L2 + RS ↑", "the shot is L2 + RS ↑")
+	## The commands the operator approved on 28/12/2026 (MoveTable), as the pad and the lists read them.
+	for case: Array in [
+		["GROUND_SIDECTRL", "A", "major", "RS ↓"], ["GROUND_SIDECTRL", "A", "sub", "R3"],
+		["CLINCH_L_SCT", "A", "pull", "RS ↓"], ["CLINCH_OVERUNDER", "A", "pull", "RS ↓"],
+		["CLINCH_L_SCT", "A", "takedown", "L2 + RS ↑"], ["CLINCH_L_SCT", "A", "escape", "○"],
+		["NEUTRAL", "A", "major", "RS ↑"], ["NEUTRAL", "A", "minor", "L1 + RS ↑"], ["NEUTRAL", "A", "takedown", "L2 + RS ↑"],
+		["GROUND_OPENGUARD", "B", "escape", "L3 / ○"], ["GROUND_MOUNT", "A", "sub_alt", "L1 + R3"],
+	]:
+		var keys: String = ControlScheme.glyph(_moves(case[0], case[1]), case[0], case[2])
+		_expect(keys == case[3], "%s/%s %s is on %s (%s)" % [case[0], case[1], case[2], case[3], keys])
+	_expect(ControlScheme.glyph(_moves("GROUND_MOUNT"), "GROUND_MOUNT", "nothing") == "", "a move that is not there has no command")
 	_expect(ControlScheme.group_of("CLINCH_OVERUNDER", "trip", _routes("CLINCH_OVERUNDER")["trip"]) == ControlScheme.TAKEDOWN, "a clinch move that lands on top is a takedown")
-	_expect(ControlScheme.group_of("CLINCH_L_SCT", "pull", tie["pull"]) == ControlScheme.MOVE, "pulling guard is not")
+	_expect(ControlScheme.group_of("CLINCH_L_SCT", "pull", _routes("CLINCH_L_SCT")["pull"]) == ControlScheme.MOVE, "pulling guard is not")
 	_expect(ControlScheme.upright("CLINCH_BACK") and not ControlScheme.upright("GROUND_MOUNT"), "upright positions")
-	var order: PackedStringArray = ControlScheme.ordered_slots({"cmd1100": {"original_cmd": 1100}, "cmd1005": {"original_cmd": 1005}, "minor": {}, "major": {}})
-	_expect(order == PackedStringArray(["minor", "major", "cmd1005", "cmd1100"]), "Amateur choices precede remaining catalog routes (%s)" % order)
-	_expect(ControlScheme.original_spot({"original_cmd": 1015}) == 9 and ControlScheme.original_spot({"original_cmd": 1056}) == 27, "L1 + RS ↗ and L1 + L2 + RS ↘")
-	_expect(ControlScheme.original_spot({"original_cmd": 1100}) == -1 and ControlScheme.original_spot({"original_cmd": 1031}) == -1, "synthetic and R1 commands have no spot")
-	var mapped: Dictionary = _inputs(ControlScheme.layout({"cmd1015": {"next": "GROUND_MOUNT", "original_cmd": 1015}, "major": {"next": "GROUND_SIDECTRL"}}, "GROUND_HALFGUARD"))
-	_expect(mapped.get("cmd1015", "") == "L1 + RS ↑" and mapped.get("major", "") == "RS ↓", "the original technique follows the Amateur axis")
-	mapped = _inputs(ControlScheme.layout({"cmd1015": {"next": "GROUND_MOUNT", "original_cmd": 1015}}, "GROUND_HALFGUARD", -1))
-	_expect(mapped.get("cmd1015", "") == "L1 + RS ↑", "the Amateur input stays vertical on the mirrored side")
+	_expect(ControlScheme.layer(false, false, false) == "" and ControlScheme.layer(true, false, false) == "L1 + ", "one layer by the button held")
+	_expect(ControlScheme.layer(true, true, false) == "L2 + " and ControlScheme.layer(true, true, true) == "R1 + ", "two held at once are one layer: R1, then L2")
+	var order: PackedStringArray = ControlScheme.ordered_slots({"cmd1100": {}, "cmd1005": {}, "minor": {}, "major": {}})
+	_expect(order == PackedStringArray(["minor", "major", "cmd1005", "cmd1100"]), "the named routes come first (%s)" % order)
 
 
 func _all_states() -> PackedStringArray:
@@ -96,24 +86,35 @@ func _all_states() -> PackedStringArray:
 
 
 func _test_every_position_fits() -> void:
+	## Nine commands at most without R1, each doing one thing, and every place the game goes to from
+	## a position has a command that goes there (or ○).
 	var checked: int = 0
 	for state: String in _all_states():
 		for track: String in ["A", "B"]:
-			var bindings: Array[ControlScheme.Binding] = ControlScheme.layout(_routes(state, track), state)
+			var routes: Dictionary = _moves(state, track)
 			var inputs: Dictionary = {}
-			for entry: ControlScheme.Binding in bindings:
-				if entry.input == "":
-					_expect(state == "NEUTRAL", "%s/%s: %s has an Amateur input" % [state, track, entry.slot])
-					continue
-				_expect(not inputs.has(entry.input), "%s/%s: %s is one move only (%s, %s)" % [state, track, entry.input, entry.slot, inputs.get(entry.input, "")])
+			for entry: ControlScheme.Binding in ControlScheme.layout(routes, state):
+				_expect(entry.input != "" and not inputs.has(entry.input), "%s/%s: %s is one move only (%s, %s)" % [state, track, entry.input, entry.slot, inputs.get(entry.input, "")])
 				inputs[entry.input] = entry.slot
-				_expect(entry.direction in [-1, ControlScheme.UP, ControlScheme.DOWN], "%s/%s: only vertical flicks (%s)" % [state, track, entry.input])
+			var plain: Array = inputs.keys().filter(func(input: String) -> bool: return not input.begins_with(MoveTable.SPECIAL_LAYER) and input not in ControlScheme.RELEASE_INPUTS)
+			_expect(plain.size() <= 9, "%s/%s has %d commands" % [state, track, plain.size()])
+			_check_reached(state, track, routes, inputs)
 			checked += 1
 	_expect(checked > 80, "every position and role was laid out (%d)" % checked)
-	for state: String in _all_states():
-		for track: String in ["A", "B"]:
-			for slot: String in _routes(state, track):
-				_expect(str(_routes(state, track)[slot]["next"]) != "GROUND_CRUCIFIX", "%s/%s %s: the crucifix is out of the game" % [state, track, slot])
+
+
+func _check_reached(state: String, track: String, routes: Dictionary, inputs: Dictionary) -> void:
+	var goals: Dictionary = {}
+	for slot: String in inputs.values():
+		goals[_goal(routes[slot])] = true
+	for slot: String in _routes(state, track):
+		var goal: String = _goal(_routes(state, track)[slot])
+		_expect(not goal.begins_with("GROUND_CRUCIFIX"), "%s/%s %s: the crucifix is out of the game" % [state, track, slot])
+		_expect(goals.has(goal) or goal.begins_with("SUBMIT_") or state in OriginalRoutes.REMOVED_STATES, "%s/%s: a command goes to %s (%s)" % [state, track, goal, slot])
+
+
+func _goal(route: Dictionary) -> String:
+	return "%s>%s" % [route["next"], route.get("then", "A")]
 
 
 func _test_position_paths() -> void:
@@ -125,7 +126,7 @@ func _test_position_paths() -> void:
 		if state in OriginalRoutes.REMOVED_STATES:
 			continue
 		for actor: String in ["A", "B"]:
-			var routes: Dictionary = _routes(state, actor)
+			var routes: Dictionary = _moves(state, actor)
 			for binding: ControlScheme.Binding in ControlScheme.layout(routes, state):
 				if binding.input.is_empty():
 					continue
@@ -165,26 +166,24 @@ func _reachable(graph: Dictionary[String, PackedStringArray]) -> Dictionary:
 	return visited
 
 
+func _listed(state: String) -> String:
+	## "[RS ↓] Slide the Knee -> Full Mount", a line per command.
+	return "\n".join(ControlScheme.layout(_moves(state), state).map(func(entry: ControlScheme.Binding) -> String: return "[%s] %s" % [entry.input, entry.label]))
+
+
 func _test_prompts() -> void:
-	## The Start menu's Moves list is the only prompt (the on-screen lines of
-	## 03/12/2026 were removed at the operator's request the next day).
-	var side: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("GROUND_SIDECTRL"), "GROUND_SIDECTRL")))
+	## The pause menu's Moves list is the only prompt (the on-screen lines of 03/12/2026 were removed
+	## at the operator's request the next day).
+	var side: String = _listed("GROUND_SIDECTRL")
 	_expect("[RS ↓] Slide the Knee -> Full Mount" in side and "[R3]" in side, "side control list: %s" % side)
-	var tie: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("CLINCH_L_SCT"), "CLINCH_L_SCT")))
-	_expect("[L2 + RS ↑] Outside Reap" in tie and "Outside Reap" in tie, "clinch takedowns are listed: %s" % tie)
-	_expect("[RS ↓] Pull Closed Guard" in tie and "[○] Break the Clinch" in tie, "guard pull and release are named")
+	var tie: String = _listed("CLINCH_L_SCT")
+	_expect("[L2 + RS ↑] Outside Reap" in tie, "clinch takedowns are listed: %s" % tie)
+	_expect("[RS ↓] Pull Closed Guard" in tie and "[○] Break the Clinch" in tie, "guard pull and release are named: %s" % tie)
 	_expect("Snapdown" not in tie, "the false snapdown is gone")
-	var standing: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_routes("NEUTRAL"), "NEUTRAL")))
-	_expect("Kani Basami" in standing and "Imanari" not in standing, "the standing leg entry is called kani basami: %s" % standing)
+	var standing: String = _listed("NEUTRAL")
+	_expect("[R1 + R3] Kani Basami" in standing and "Imanari" not in standing, "the standing leg entry is called kani basami, on R1: %s" % standing)
 	for word: String in ["Shift", "Space", "Enter", "WASD", "Key"]:
 		_expect(word not in side + tie + standing, "no keyboard word '%s' in the list" % word)
-	for lesson: Dictionary in PracticeLessons.TABLE:
-		for key: String in ["intro", "outro"]:
-			var prose: String = str(lesson.get(key, ""))
-			for token: String in ["R2", "R3", "L1", "L2"]:
-				_expect(token not in prose and token not in LocalText.message(prose), "controller-independent lesson text")
-		for step: Dictionary in lesson["steps"]:
-			_expect(not PracticeLessons.keys_for(lesson, step).is_empty(), "%s teaches a playable input" % lesson["title"])
 	_expect(not ResourceLoader.exists("res://arena/move_prompt_hud.gd"), "no always-on prompt lines")
 
 
@@ -223,54 +222,14 @@ func _press(action: String, pressed: bool = true) -> void:
 	Input.flush_buffered_events()
 
 
-func _test_recovered_layout() -> void:
-	## Phase 1 (AGENTS.md, 05/12/2026): routes the layout used to drop.
-	var guard: Dictionary = {
-		"escape": {"next": "GROUND_OPENGUARD", "then": "B"},
-		"cmd1001": {"next": "GROUND_OPENGUARD", "then": "A", "label": "Sweep"},
-		"cmd1002": {"next": "GROUND_OPENGUARD", "then": "B", "label": "Same as ○"},
-		"cmd1003": {"next": "GROUND_OPENGUARD", "then": "B", "side_rel": -1},
-	}
-	var inputs: Dictionary = _inputs(ControlScheme.layout(guard, "GROUND_MOUNTCLINCH"))
-	_expect(inputs.get("cmd1001", "") == "RS ↑", "a sweep to where ○ escapes underneath keeps its input")
-	_expect(inputs.has("cmd1003"), "an escape to the opposite side keeps its own input")
-	_expect(ControlScheme.glyph(guard, "GROUND_MOUNTCLINCH", "cmd1002") == "", "the hidden escape never advertises a sweep input")
-	_expect(not inputs.has("cmd1002"), "a move that only repeats ○ stays hidden")
-	var sides: Dictionary = {
-		"major": {"next": "GROUND_SIDECTRL", "side": 1},
-		"cmd1001": {"next": "GROUND_SIDECTRL", "side_rel": 1},
-		"cmd1005": {"next": "GROUND_SIDECTRL", "side_rel": -1},
-	}
-	inputs = _inputs(ControlScheme.layout(sides, "GROUND_MOUNT"))
-	_expect(not inputs.has("cmd1001"), "curated side and original side_rel on the same side share one input")
-	_expect(inputs.get("major", "") == "RS ↓" and inputs.get("cmd1005", "") == "RS ↑", "both sides can use vertical inputs")
-	_expect(_inputs(ControlScheme.layout(sides, "GROUND_MOUNT", -1)) == inputs, "mirroring keeps the same Amateur inputs")
-	var holds: Dictionary = {}
-	for index: int in range(ControlScheme.SUB_SLOTS.size()):
-		holds[ControlScheme.SUB_SLOTS[index]] = {"next": "SUBMIT_HOLD_%d" % index}
-	for index: int in range(ControlScheme.SUB_SLOTS.size()):
-		var slot: String = ControlScheme.SUB_SLOTS[index]
-		_expect(ControlScheme.submission_slot(holds, "GROUND_MOUNT", index % 4, index >= 4) == slot, "each R3 chord selects its own hold")
-		_expect(ControlScheme.glyph(holds, "GROUND_MOUNT", slot) == ControlScheme.submission_input(index), "each displayed R3 chord matches its hold")
-
-
-func _inputs(bindings: Array[ControlScheme.Binding]) -> Dictionary:
-	var out: Dictionary = {}
-	for entry: ControlScheme.Binding in bindings:
-		if entry.input != "":
-			out[entry.slot] = entry.input
-	return out
-
-
 func _test_recovered_sweeps() -> void:
 	for case: Array in [
 		["GROUND_MOUNTCLINCH", "HK224_00", "GROUND_OPENGUARDCLINCH"],
 		["GROUND_SPRAWLNORMAL", "HR222_00", "GROUND_OPENGUARD"],
 	]:
 		_stage(case[0], true)
-		var routes: Dictionary = _routes(case[0], "B")
-		var input: String = ControlScheme.glyph(routes, case[0], "cmd1011")
-		_expect(not input.is_empty(), "the original sweep has an Amateur binding")
+		var input: String = ControlScheme.glyph(_arena.loadout.routes(case[0], "B"), case[0], "cmd1011")
+		_expect(input != "", "the original's sweep answers a command")
 		var mods: PackedStringArray = []
 		if "L1" in input:
 			mods.append("grapple_major_mod")

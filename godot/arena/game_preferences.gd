@@ -30,6 +30,7 @@ const MOUSE_NUDGE: float = 8.0
 
 
 func _ready() -> void:
+	UpdateSettings.catch_up(get_tree().root)
 	_phone = PhonePad.new()
 	_phone.name = "PhonePad"
 	_phone.linked.connect(_phone_linked)

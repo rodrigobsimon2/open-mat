@@ -3,6 +3,8 @@ extends RefCounted
 ## A submission of EA Sports UFC (mobile, 2014): the pair moves through five stages as the attacker's
 ## meter fills, and back as it empties (<hold>_ENTER_n leads to the loop <hold>_STAGE_n). The chase
 ## itself is the game's own; this only shows it. Clips in tools/ufc1_ground_table.gd (HOLDS).
+## BeJJ's submissions (tools/bejj_table.gd) are cut into the same stages; out of them both go back to
+## the position the hold came from.
 ## Example: StagedHold.stage_for(0.5, 0) -> 3
 
 const STAGES: int = 5
@@ -107,7 +109,7 @@ func escape_entry(peak: float, side: int, rng: RandomNumberGenerator) -> Diction
 	## The defender got out: at once, the attempt is denied; from deep in it, he breaks the hold and
 	## both stand up; otherwise {} for the game's own escape, where its hold looks like this one.
 	if stage >= DEEP_STAGE and not (_fits_game and rng.randf() < 0.5):
-		return _leave("BREAK", "NEUTRAL", false, side, STAGES)
+		return _leave("BREAK", _origin if _measured().get("breaks_back", false) else "NEUTRAL", false, side, STAGES)
 	if peak < UfcGround.EARLY or not _fits_game:
 		return _leave("ATTEMPT_01", _origin, false, side, 0)
 	return {}

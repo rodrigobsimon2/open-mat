@@ -376,15 +376,7 @@ func _practice() -> void:
 	arena.set_physics_process(false)
 	await _save_practice(arena, "practice-lesson")
 	arena.coach.open_list()
-	var picker: PracticeMenu = null
-	for child: Node in arena.coach.find_children("*", "VBoxContainer", true, false):
-		if child is PracticeMenu:
-			picker = child
-			break
-	if picker != null:
-		for index: int in range(PracticeLessons.GROUPS.size()):
-			await _save_practice(arena, "practice-picker-%d" % index)
-			picker.switch_group(1)
-	else:
-		await _save_practice(arena, "practice-picker")
+	for index: int in PracticeLessons.GROUPS.size():
+		await _save_practice(arena, "practice-picker-%d" % index)
+		arena.coach.card.menu.switch_group(1)
 	arena.free()

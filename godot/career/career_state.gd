@@ -87,6 +87,9 @@ var sponsors: Dictionary = {}
 ## STORE gear bought with cash (CareerStore keys "rashguard/<kit id>",
 ## "trunks/<kit id>"); only owned kits can be worn in the career.
 var gear_owned: PackedStringArray = PackedStringArray()
+## Moves bought in the STORE and the one he keeps on each command (CareerMoves, MoveLoadout).
+var moves_owned: PackedStringArray = PackedStringArray()
+var moves_chosen: Dictionary = {}
 ## Instructionals: {"title", "monthly"}.
 var instructionals_owned: Array[Dictionary] = []
 ## Magazine covers the athlete accepted (CareerMedia.cover_data), oldest first.
@@ -241,6 +244,8 @@ static func from_dict(data: Dictionary) -> CareerState:
 		state.injured = true
 	if not data.has("last_bout"):  # saves from before the rust rule start sharp
 		state.last_bout = state.stamp()
+	if not data.has("moves_owned"):  # saves from before the STORE sold moves keep every one
+		state.moves_owned = MoveCatalog.before_the_store()
 	if state.slots.size() != SLOT_COUNT:  # plans from before the five blocks
 		state.slots = empty_slots()
 	# An academy that left the catalog (the neighbourhood one, 01/12/2026): the save
@@ -339,7 +344,7 @@ static func _fields() -> PackedStringArray:
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "absolute_entries", "adcc_shirtless", "ibjjf_leggings", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "training", "session_grades", "athlete", "camp_stamp",
-		"milestones", "bout_results", "gear_owned", "career_subs", "ufc_invites", "ufc_offered",
+		"milestones", "bout_results", "gear_owned", "moves_owned", "moves_chosen", "career_subs", "ufc_invites", "ufc_offered",
 		"public_image", "callout", "last_sparring", "last_strength", "last_bout",
 	])
 

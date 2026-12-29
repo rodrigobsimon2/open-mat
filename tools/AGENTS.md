@@ -31,10 +31,19 @@ roster e rostos, em `tools/roster_scrape/AGENTS.md`; testes, no guia raiz.
   grava em `account_server.cfg`. O `Updater` baixa só os trechos que mudaram, confere o SHA-256 e
   guarda em `user://updates/`; `UpdateToast` oferece reiniciar.
 - `UpdateBoot` é o primeiro autoload e carrega o pacote antes de qualquer script: **não pode citar
-  nenhum outro**. Se mudou algo que o motor lê antes dele, o jogo reabre com `--main-pack`. Build que
-  não chega ao menu em duas aberturas é descartada. Versão nova do Godot exige download completo.
+  nenhum outro**. Build que não chega ao menu em duas aberturas é descartada, o jogo volta à versão
+  **instalada** (não à última baixada), e o aviso manda baixar pela página. Versão nova do Godot
+  exige download completo.
+- **Nunca `--main-pack`:** o executável oficial do Godot 4.7 aborta com ele, embora o do editor
+  aceite. O que o motor leu antes (autoloads, input, ajustes, barramentos) o `UpdateSettings` refaz
+  a partir do pacote novo.
+- **`project.godot` e `update_boot.gd` congelados** enquanto alguém jogar da 1.0.12 à 1.0.15: essas
+  versões ainda pedem a reabertura quando um dos dois muda, e perdem a atualização. Autoload novo
+  nasce de um antigo (`GamePreferences`), ação nova nasce em código, e `run_update_tests` cobra.
+- Quem instalou até a 1.0.11 não recebe nada da 1.0.12 em diante pela mesma causa, e precisa baixar
+  o jogo uma vez. O save fica em `user://` e continua.
 - No Mac quem reabre é o `open -n` do sistema (`UpdateBoot.reopen`).
-- Conferido com duas builds reais no Linux; no Windows e no Mac, sem registro.
+- Conferido com o executável oficial de Windows num projeto mínimo; no Mac, sem registro.
 
 ## Mac do operador
 

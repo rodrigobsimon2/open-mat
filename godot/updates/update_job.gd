@@ -64,12 +64,13 @@ func _run() -> String:
 
 static func wanted(answer: Dictionary, installed_build: int, state: Dictionary, engine: String) -> String:
 	## What to do with the server's answer: "fetch", "none", "ready" (already here) or
-	## "engine" (made for another Godot: the pack alone would not run).
+	## "engine" (made for another Godot, or it failed to start here: only the whole download
+	## helps, and the player has to be told).
 	var build: int = int(answer.get("build", 0))
 	if build <= installed_build or not str(answer.get("url", "")).begins_with("http"):
 		return "none"
 	if Array(state.get("refused", [])).any(func(b: Variant) -> bool: return int(b) == build):
-		return "none"
+		return "engine"
 	if int(state.get("build", 0)) == build:
 		return "ready"
 	return "fetch" if str(answer.get("engine", "")) == engine else "engine"
@@ -102,7 +103,6 @@ func _assemble(mine: Dictionary, out: String) -> bool:
 	if not _fetch(file, steps["fetch"], begun):
 		return false
 	file.close()
-	found["relaunch"] = UpdatePack.needs_relaunch(mine, theirs, my_pack, out)
 	return true
 
 
@@ -145,12 +145,14 @@ static func _store(file: FileAccess, at: int, bytes: PackedByteArray) -> void:
 
 
 func _install(out: String, state: Dictionary) -> bool:
+	# "relaunch" makes the installed UpdateBoot start on --main-pack, which the executable refuses:
+	# UpdateSettings does that part.
 	var name: String = "build_%d.pck" % int(found["build"])
 	if DirAccess.rename_absolute(out, folder.path_join(name)) != OK:
 		return false
 	DirAccess.remove_absolute(_progress_path())
 	BOOT.write_state({"build": int(found["build"]), "version": str(found["version"]), "file": name, "size": int(found["size"]),
-		"relaunch": bool(found["relaunch"]), "tries": 0, "refused": state.get("refused", [])}, _state_path())
+		"relaunch": false, "tries": 0, "refused": state.get("refused", [])}, _state_path())
 	return true
 
 

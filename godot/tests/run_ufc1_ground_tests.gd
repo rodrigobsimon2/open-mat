@@ -105,7 +105,8 @@ func _test_simulated_bout_gets_out_alike() -> void:
 	_expect(ground.escape_entry(str(entry["next"]), "GROUND_SIDECTRL", 1).get("next", "") == "NEUTRAL", "out of the last stage both stand up")
 	var lengths: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/clip_lengths.json")) as Dictionary
 	for clip: String in UfcGround.ways_out():
-		_expect(lengths.has(clip), clip + " has its length in the simulation")
+		if not BejjMoves.is_own(clip):  # the player alone has those: BoutSim never plays them
+			_expect(lengths.has(clip), clip + " has its length in the simulation")
 
 
 func _test_lessons_keep_the_games_clips() -> void:
@@ -114,7 +115,7 @@ func _test_lessons_keep_the_games_clips() -> void:
 	root.add_child(coach)
 	coach.select(0)
 	_expect(not _arena.ground.enabled, "a lesson shows the clip it talks about")
-	coach.select(PracticeCoach.FREE)
+	coach.select(PracticeLessons.index(PracticeLessons.FREE))
 	_expect(_arena.ground.enabled, "free practice has every take")
 	coach.free()
 

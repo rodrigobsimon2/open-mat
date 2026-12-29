@@ -34,12 +34,12 @@ const DRILL_PARTNER_EDGE: int = -8
 ## drill -> [the lesson of PracticeLessons whose position and commands it uses, the
 ## RouteTags that make a repetition]. The submission drill counts the chases he starts.
 const DRILL_STAGE: Dictionary = {
-	"pass": [PracticeCoach.GUARD_PASS, ["pass", "advance"]],
-	"guard": [PracticeCoach.SWEEP, ["sweep", "back_take"]],
-	"takedown": [PracticeCoach.SHOT, ["takedown"]],
-	"clinch": [PracticeCoach.GRIP, ["grip"]],
-	"submission": [PracticeCoach.SUBMIT, []],
-	"escape": [PracticeCoach.RECOVER, ["escape", "guard_recovery", "sweep"]],
+	"pass": ["pass_guard", ["pass", "advance"]],
+	"guard": ["sweep", ["sweep", "back_take"]],
+	"takedown": ["double_leg", ["takedown"]],
+	"clinch": ["grab", ["grip"]],
+	"submission": ["kimura", []],
+	"escape": ["recover", ["escape", "guard_recovery", "sweep"]],
 }
 ## Sparring: what the roll is worth by how it ended for him.
 const ROLL_WON: float = 1.0
@@ -111,6 +111,7 @@ static func start(career: CareerSession, block: int, from: Node) -> DojoSession:
 	room.attributes_b = partner.attributes()
 	room.opponent_archetype = partner.archetype
 	room.caf_profile = career.profile  # no career_profile_path: a roll is not on the record
+	room.loadout = CareerMoves.loadout(career.state)
 	dojo.name = "DojoSession"
 	dojo.layer = 5  # under the pause menu (10)
 	dojo.arena = room
@@ -238,7 +239,7 @@ func _ask() -> void:
 
 
 func lesson() -> int:
-	return int(DRILL_STAGE[drill][0])
+	return PracticeLessons.index(DRILL_STAGE[drill][0])
 
 
 func back_to_the_room() -> void:
@@ -301,7 +302,7 @@ func _stage(cut: bool) -> void:
 	var entry: Dictionary = PracticeLessons.TABLE[lesson()]
 	PracticeDrills.stage(
 		arena, PracticeLessons.start_state(entry), bool(entry.get("bottom", false)),
-		float(entry.get("distance", StandingEntry.DEFENDER_IDLE_GAP_M)), LocalText.label(str(CareerTraining.DRILLS[drill][0])), cut
+		PracticeLessons.distance(entry), LocalText.label(str(CareerTraining.DRILLS[drill][0])), cut
 	)
 	_seen = 0
 	_restage_in = -1.0
@@ -313,19 +314,19 @@ func _stage(cut: bool) -> void:
 func _build_card() -> void:
 	## As Learn to Play's: what the pad does, the repetitions as marks, the time as a bar.
 	card = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", PracticeCoach._card_style())
+	card.add_theme_stylebox_override("panel", PracticeCard.style())
 	card.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	card.custom_minimum_size.x = CARD_PX
-	card.offset_right = -PracticeCoach.MARGIN_PX
-	card.offset_left = -PracticeCoach.MARGIN_PX - CARD_PX
-	card.offset_top = PracticeCoach.MARGIN_PX
+	card.offset_right = -PracticeCard.MARGIN_PX
+	card.offset_left = -PracticeCard.MARGIN_PX - CARD_PX
+	card.offset_top = PracticeCard.MARGIN_PX
 	add_child(card)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 8)
 	card.add_child(rows)
 	rows.add_child(HudRows.text(LocalText.label(str(CareerTraining.DRILLS[drill][0])), 26, Color.WHITE, true))
-	for row: Dictionary in PracticeLessons.rows(PracticeLessons.TABLE[lesson()]):
+	for row: Dictionary in PracticeLessons.rows(PracticeLessons.TABLE[lesson()], arena.loadout):
 		rows.add_child(HudRows.command(str(row["keys"]), str(row["do"]), CARD_PX - 32.0))
 	card_pips = TrainingPips.new()
 	card_pips.total = DRILL_REPS

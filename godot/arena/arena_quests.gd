@@ -4,8 +4,9 @@ extends CanvasLayer
 ## walks it (operator 18/12/2026: "às vezes não sei onde tenho que ir", "seria legal se
 ## tivéssemos um quadro de miniquests que poderia ser colapsável"; he chose the board with
 ## an arrow). D-pad ▲ ▼ marks a line; the marked one shows an arrow to its place and how
-## far it is, on the board, nothing on the floor. L3 folds it to that one line. A line
-## done by a button from anywhere (R1 NEXT BOUT) shows the button instead.
+## far it is, on the board, nothing on the floor. L3 folds it to that one line. A line that
+## can be done from anywhere (NEXT BOUT, GO TO THE PODIUM) shows ▶, and ▶ does it (operator
+## 29/12/2026: "atalhos agora ficam no mini menu ações, não precisa mais ser no R1").
 ## Example:
 ##   var board: ArenaQuests = ArenaQuests.install(lobby, stroll)
 ##   board.add(LocalText.label("STRETCH"), func() -> Vector2: return mats.get_center())
@@ -20,8 +21,8 @@ class Quest:
 	var where: Callable
 	## -> bool: there is such a thing to do now (invalid: always).
 	var open: Callable
-	## The button that does it from anywhere, as PadGlyphs writes it ("R1").
-	var key: String = ""
+	## Does it from anywhere, on ▶ (invalid: he has to walk there).
+	var act: Callable
 
 
 class Pointer:
@@ -59,12 +60,12 @@ static func install(parent: Node, walk: VenueStroll) -> ArenaQuests:
 	return board
 
 
-func add(text: String, where: Callable, open: Callable = Callable(), key: String = "") -> Quest:
+func add(text: String, where: Callable, open: Callable = Callable(), act: Callable = Callable()) -> Quest:
 	var quest: Quest = Quest.new()
 	quest.text = text
 	quest.where = where
 	quest.open = open
-	quest.key = key
+	quest.act = act
 	quests.append(quest)
 	return quest
 
@@ -72,13 +73,13 @@ func add(text: String, where: Callable, open: Callable = Callable(), key: String
 func _ready() -> void:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", PracticeCoach._card_style())
+	panel.add_theme_stylebox_override("panel", PracticeCard.style())
 	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	panel.custom_minimum_size.x = WIDTH_PX
-	panel.offset_right = -PracticeCoach.MARGIN_PX
-	panel.offset_left = -PracticeCoach.MARGIN_PX - WIDTH_PX
-	panel.offset_top = PracticeCoach.MARGIN_PX
+	panel.offset_right = -PracticeCard.MARGIN_PX
+	panel.offset_left = -PracticeCard.MARGIN_PX - WIDTH_PX
+	panel.offset_top = PracticeCard.MARGIN_PX
 	add_child(panel)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 6)
@@ -98,6 +99,15 @@ func current() -> Quest:
 func step(by: int) -> void:
 	## ▲ ▼: the line above or below, round the ends.
 	marked = posmod(clampi(marked, 0, maxi(shown().size() - 1, 0)) + by, maxi(shown().size(), 1))
+
+
+func go() -> bool:
+	## ▶: does the marked line, when it needs no walk. Example: board.go() -> true (the bracket opens)
+	var quest: Quest = current()
+	if quest == null or not quest.act.is_valid():
+		return false
+	quest.act.call()
+	return true
 
 
 func fold() -> void:
@@ -149,7 +159,15 @@ func _draw_rows(list: Array[Quest]) -> void:
 	for index: int in list.size():
 		if index == marked or not folded:
 			_rows.add_child(_row(list[index], index == marked))
-	_rows.add_child(HudRows.hints([["L3", "SHOW" if folded else "HIDE"]] if folded else [["▲▼", "MARK"], ["L3", "HIDE"]], 15))
+	_rows.add_child(HudRows.hints(_hints(list[marked]), 15))
+
+
+func _hints(quest: Quest) -> Array:
+	var hints: Array = [] if folded else [["▲▼", "MARK"]]
+	if quest.act.is_valid():
+		hints.append(["▶", "GO"])
+	hints.append(["L3", "SHOW" if folded else "HIDE"])
+	return hints
 
 
 func _row(quest: Quest, selected: bool) -> PanelContainer:
@@ -171,8 +189,8 @@ func _row(quest: Quest, selected: bool) -> PanelContainer:
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # written by who added it
 	title.text = quest.text
 	line.add_child(title)
-	if not quest.key.is_empty():
-		line.add_child(PadGlyphs.rich(quest.key, 18, ink, BroadcastStyle.font(true)))
+	if quest.act.is_valid():
+		line.add_child(PadGlyphs.rich("▶", 18, ink, BroadcastStyle.font(true)))
 	elif selected and metres() >= 0:
 		line.add_child(BroadcastStyle.label("%d M" % metres(), 16, ink, true))
 	if selected:
@@ -188,6 +206,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			step(-1)
 		JOY_BUTTON_DPAD_DOWN:
 			step(1)
+		JOY_BUTTON_DPAD_RIGHT when current() != null and current().act.is_valid():
+			go()
 		JOY_BUTTON_LEFT_STICK:
 			fold()
 		_:

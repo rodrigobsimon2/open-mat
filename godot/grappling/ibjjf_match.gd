@@ -96,6 +96,11 @@ var _relinquished: Array[Dictionary] = [{}, {}]
 ## Set when the rules call for a standing restart; the arena clears it.
 var restart_standing: bool = false
 var _headlock_takedown: int = -1
+var _shot: StuffedShot = StuffedShot.new()
+## Who attacked a submission from the feet since both stood up (-1 = nobody): the other falling on
+## top as he defends it takes nobody down (operator 29/12/2026: "se eu entro numa finalização em pé e
+## o oponente acaba defendendo caindo na minha guarda, não tem 2 pontos de queda pra ele não").
+var _standing_attacker: int = -1
 
 
 func reset(state: String = "NEUTRAL", blue_top: bool = true, serial: int = 0) -> void:
@@ -113,6 +118,8 @@ func reset(state: String = "NEUTRAL", blue_top: bool = true, serial: int = 0) ->
 	_attack_owner = -1
 	_relinquished = [{}, {}]
 	_headlock_takedown = -1
+	_shot = StuffedShot.new()
+	_standing_attacker = -1
 
 
 static func apply_traits(match_card: IbjjfMatch, blue: GrapplingAttributes, red: GrapplingAttributes) -> void:
@@ -130,6 +137,8 @@ func observe(sample: Sample, delta: float) -> void:
 		return
 	_count_initiative(sample)
 	if sample.attacker >= 0:
+		if not _stable_state.begins_with("GROUND_"):
+			_standing_attacker = sample.attacker
 		_interrupt_count(sample.attacker)
 		_observe_attack(sample)
 		return
@@ -142,6 +151,7 @@ func observe(sample: Sample, delta: float) -> void:
 		return
 	if sample.state != _stable_state or sample.blue_top != _stable_blue_top:
 		_on_position_change(sample)
+	_standing_attacker = -1  # they settled, on the feet or not
 	_advance_pending(sample, delta)
 	_advance_stall(sample, delta)
 
@@ -188,6 +198,7 @@ func _on_position_change(sample: Sample) -> void:
 		points += IbjjfScoring.SWEEP_POINTS
 		label = SWEEP_LABEL if label.is_empty() else SWEEP_LABEL + " + " + label
 	_track_progression(sample, top_after)
+	_shot.note(_stable_state, sample.state, sample.initiator, top_after)
 	if pending_fighter >= 0 and not _keeps_control(sample, top_after):
 		if _sweep_survives(sample, top_after):
 			_keep_sweep_only()
@@ -280,7 +291,7 @@ func _track_progression(sample: Sample, top_after: int) -> void:
 func segment_name(sample: Sample, points: int) -> String:
 	if points <= 0:
 		return ""
-	if not _stable_state.begins_with("GROUND_"):
+	if _from_standing(sample):
 		return "TAKEDOWN"
 	if _headlock_takedown >= 0 and IbjjfScoring.controls_back(sample.state):
 		var rest: int = points - IbjjfScoring.TAKEDOWN_POINTS
@@ -294,6 +305,14 @@ func segment_name(sample: Sample, points: int) -> String:
 	if position > IbjjfScoring.MOUNT_POINTS:
 		name = "GUARD PASS + " + name  # passed straight into the mount
 	return name
+
+
+func _from_standing(sample: Sample) -> bool:
+	## The change starts on the feet, or finishes a shot that had been sprawled on.
+	return (
+		not _stable_state.begins_with("GROUND_")
+		or _shot.lands(_stable_state, sample.state, sample.initiator, 0 if sample.blue_top else 1)
+	)
 
 
 func _is_sweep(sample: Sample) -> bool:
@@ -318,8 +337,10 @@ func transition_points(sample: Sample) -> int:
 	var top_after: int = 0 if sample.blue_top else 1
 	var top_before: int = 0 if _stable_blue_top else 1
 	var initiator_on_top: bool = sample.initiator == top_after
-	if not _stable_state.begins_with("GROUND_") or not sample.state.begins_with("GROUND_"):
-		return IbjjfScoring.score_for(_stable_state, sample.state, initiator_on_top)
+	if _standing_attacker >= 0 and top_after != _standing_attacker:
+		return 0
+	if _from_standing(sample) or not sample.state.begins_with("GROUND_"):
+		return IbjjfScoring.score_for("NEUTRAL", sample.state, initiator_on_top)
 	var points: int = IbjjfScoring.position_points(_stable_state, sample.state, pass_points)
 	if top_before == top_after and points > 0:
 		# Given up on his own and taken again: no new points (Rules Book 3.2).

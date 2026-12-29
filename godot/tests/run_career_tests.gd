@@ -1158,6 +1158,7 @@ func _test_hub_screens() -> void:
 	_expect(ratings.selected_key() == "submission_defense", "◀ wraps to the last column")
 	ratings.close()
 	_expect(session.state.cash == wallet - price and int(session.profile.upgrades[key]) == 1, "○ refunds the unconfirmed point")
+	await _ratings_at_the_cap(hub)
 	# TRAINING > TRAITS (01/12/2026, AGENTS.md).
 	training = hub.tabs[1] as CareerTrainingTab
 	training.traits_tile.pressed.emit()
@@ -1701,8 +1702,8 @@ func _fight_day_flow() -> void:
 		var on_bench: Vector3 = WarmupArea.free_bench(lobby.way).affine_inverse() * lobby.rig.get_pelvis_world_position()
 		_expect(on_bench.z > 0.0 and on_bench.z < 0.25 and absf(on_bench.x - WarmupArea.SEAT_OFFSET_M) < 0.05, "seated, his pelvis is over the seat and in front of the backrest (%s)" % str(on_bench))
 		# Operator 13/12/2026: "quando eu coloco pra ver o bracket meu personagem não deveria congelar".
-		lobby.see_bracket()  # L1
-		_expect(lobby.bracket_open() and current_scene == lobby and not lobby.find_children("*", "CareerBracketView", true, false).is_empty(), "L1 shows the bracket over the arena, with no career screen")
+		lobby.see_bracket()
+		_expect(lobby.bracket_open() and current_scene == lobby and not lobby.find_children("*", "CareerBracketView", true, false).is_empty(), "the board shows the bracket over the arena, with no career screen")
 		_expect(lobby._stroll.is_physics_processing() and lobby.is_physics_processing() and lobby.activity == "sit", "behind the bracket he goes on as he was, not frozen")
 		lobby.close_bracket()
 		_expect(not lobby.bracket_open() and lobby._stroll.hold, "○ closes it and he is still seated")
@@ -1717,7 +1718,7 @@ func _fight_day_flow() -> void:
 		for place: Vector2 in [Vector2.ZERO, WarmupArea.registrar_mark(way), mats.get_center(), way.exit_marks[0]]:
 			lobby._stroll.stand_on(place)
 			lobby._process(0.0)
-			_expect(lobby.board.visible and lobby.board.shown()[0].key == "R1" and lobby.board.shown()[0].text.contains(session.cup.mat_label()), "R1 NEXT BOUT and its mat lead the board wherever he walks (%s)" % place)
+			_expect(lobby.board.visible and lobby.board.shown()[0].act.is_valid() and lobby.board.shown()[0].text.contains(session.cup.mat_label()), "NEXT BOUT and its mat lead the board wherever he walks (%s)" % place)
 		# Operator 18/12/2026: stretching and the bench are one line, WARM-UP AREA, and only
 		# with a bout ahead.
 		if way.shop_mark.is_finite():
@@ -1730,12 +1731,16 @@ func _fight_day_flow() -> void:
 			_expect(lobby._store_layer == null and not lobby._stroll.hold, "back resumes the walk")
 		var todo: Array = lobby.board.shown().map(func(quest: ArenaQuests.Quest) -> String: return quest.text)
 		_expect(todo.has(LocalText.label("WARM-UP AREA")) and not todo.has(LocalText.label("STRETCH")) and not todo.has(LocalText.label("SIT")), "with a bout ahead the board has one WARM-UP AREA line: %s" % str(todo))
+		# Operator 29/12/2026: "atalhos agora ficam no mini menu ações, não precisa mais ser no R1".
 		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
+		_expect(not lobby.bracket_open(), "R1 is no shortcut any more")
+		lobby.board.marked = 0
+		lobby.board._unhandled_input(_pad_press(JOY_BUTTON_DPAD_RIGHT))
 		lobby._process(0.0)
-		_expect(lobby.bracket_open() and not lobby.board.visible, "R1 opens the bracket, and the board leaves with it")
-		lobby._unhandled_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
+		_expect(lobby.bracket_open() and not lobby.board.visible, "▶ on NEXT BOUT opens the bracket, and the board leaves with it")
+		lobby.close_bracket()
 		lobby._process(0.0)
-		_expect(not lobby.bracket_open() and lobby.board.visible, "R1 again closes it")
+		_expect(not lobby.bracket_open() and lobby.board.visible, "○ closes it")
 		_lobby_board(lobby)
 		# Operator 13/12/2026: "tá sempre voltando pro menu do career, tem que continuar na arena";
 		# "step on the mat, pode por uma animação de loading tipo um spinning".
@@ -1771,15 +1776,16 @@ func _fight_day_flow() -> void:
 	# The podium is where the hall lies under the mat he was called to (EventVenue.play_on).
 	_expect(stroll != null and stroll.target.distance_to(VenueWalkway.for_rules(awards.official_arena.event_rules()).podium_mark) < 0.01, "the medallist walks from the mat to the podium first (operator 09/12/2026)")
 	var errand: ArenaQuests = stroll.get_node_or_null("ArenaQuests") as ArenaQuests if stroll != null else null
-	_expect(errand != null and errand.shown().size() == 1 and errand.current().key == "R1" and errand.place_of(errand.current()).is_equal_approx(stroll.target), "and the board points at the podium (operator 18/12/2026: \"a hud de mini quests sumiu\")")
+	_expect(errand != null and errand.shown().size() == 2 and errand.current().act.is_valid() and errand.place_of(errand.current()).is_equal_approx(stroll.target), "and the board points at the podium (operator 18/12/2026: \"a hud de mini quests sumiu\")")
 	if stroll != null:
-		root.push_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
-		_expect(awards._bracket != null and stroll.hold and not awards._presenting, "R1 opens the completed bracket before medals")
+		errand.step(1)
+		root.push_input(_pad_press(JOY_BUTTON_DPAD_RIGHT))
+		_expect(awards._bracket != null and stroll.hold and not awards._presenting, "▶ on FINAL BRACKET opens it before the medals")
 		root.push_input(_pad_press(JOY_BUTTON_B))
 		_expect(awards._bracket == null and not stroll.hold and not awards._presenting, "back resumes the walk")
-		root.push_input(_pad_press(JOY_BUTTON_RIGHT_SHOULDER))
-		root.push_input(_pad_press(JOY_BUTTON_A))
-		_expect(awards._presenting and not stroll.is_physics_processing() and stroll.is_queued_for_deletion(), "confirm on the final bracket presents the medals")
+		errand.step(1)
+		root.push_input(_pad_press(JOY_BUTTON_DPAD_RIGHT))
+		_expect(awards._presenting and not stroll.is_physics_processing() and stroll.is_queued_for_deletion(), "▶ on GO TO THE PODIUM goes straight there (operator 29/12/2026: \"o atalho do R1 direto para o podio não está funcionando mais\")")
 	_expect(awards != null and awards.athletes.size() == 4 and awards.skin == "ibjjf", "gold presents both finalists and both IBJJF bronze medalists in the arena")
 	_expect(session.last_summary.event_over and session.last_summary.placement == 1, "three wins: gold")
 	if awards != null:
@@ -1818,7 +1824,7 @@ func _fight_day_flow() -> void:
 		_expect(press_spot != null and press_spot.prompt == PushPressReporter.PROMPT and hall.contains(PushPressReporter.mark(hall)), "by the reporter, ✕ TALK TO PUSH PRESS BJJ")
 		_expect(session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute (free)")
 		gold_lobby._process(0.0)
-		_expect(gold_lobby.board.shown().all(func(quest: ArenaQuests.Quest) -> bool: return quest.key != "R1"), "with no bout left there is no R1 NEXT BOUT")
+		_expect(gold_lobby.board.shown().all(func(quest: ArenaQuests.Quest) -> bool: return not quest.act.is_valid()), "with no bout left there is no NEXT BOUT to press")
 		for staff_mark: Vector2 in WarmupArea.registrar_marks(hall):
 			var desk: CareerWarmupLobby.Spot = gold_lobby.spot_at(staff_mark)
 			_expect(hall.contains(staff_mark) and desk != null and desk.prompt == CareerWarmupLobby.SIGN_PROMPT_FREE, "by the staff with the clipboard, in the warm-up area and by the podium, ✕ ENTER THE ABSOLUTE %s" % staff_mark)
@@ -2410,6 +2416,7 @@ func _test_mat_coins() -> void:
 	profile.cap_training["cardio"] = int(profile.cap_training["cardio"]) + room - 1
 	_expect(profile.cap_room("cardio") == 0 and Array(CareerTraining.open_keys(profile, ["cardio", "strength"])) == ["strength"] and "MAX" in CareerTraining.gain_text(state, profile, "cardio"), "with no cap left to free the rating takes no more work, and the tab says so")
 	_expect("+1" in CareerTraining.gain_text(state, profile, "strength"), "under the cap the tab says how far the next point is: " + CareerTraining.gain_text(state, profile, "strength"))
+	_expect(CareerTraining.open_keys(profile, ["cardio"]).is_empty() and CareerRatingsModal.training_text(state, profile, "cardio") == LocalText.message("THE HIGHEST THIS BODY GOES"), "and the ratings screen says so too")
 	CareerTraining.train(state, profile, ["cardio", "strength"], 1.0)
 	_expect(is_equal_approx(float(state.training["strength"]), 1.0) and is_zero_approx(float(state.training["cardio"])), "the work goes to the ratings still open")
 	_expect(CareerTraining.targets("rest").is_empty() and Array(CareerTraining.targets("weights")) == ["strength"], "recovery trains nothing")
@@ -2627,6 +2634,41 @@ func _check_signing(state: CareerState, modal: CareerPartnersModal) -> void:
 	CareerMedia.prune_invites(state)
 	_expect(not state.invites.has(old_offer), "an offer waiting in an old save goes away: the brand is on the screen")
 	state.invites.clear()
+
+
+func _ratings_at_the_cap(hub: CareerHub) -> void:
+	## Operator 29/12/2026: "meu boneco chegou ao limite de 82 de explosão e não sei como aumentar".
+	var profile: CafProfile = hub.session.profile
+	var state: CareerState = hub.session.state
+	var before: Dictionary = profile.upgrades.duplicate()
+	profile.upgrades["explosion"] = 200
+	state.slots = CareerState.empty_slots()
+	var modal: CareerRatingsModal = hub.open_modal(CareerRatingsModal.create(hub)) as CareerRatingsModal
+	modal.select(CareerRatingsModal.keys().find("explosion"))
+	var cap: int = profile.rating_cap("explosion")
+	_expect(modal.raises_cap() and modal.selected_price.text.ends_with("%d → %d" % [cap, cap + 1]), "at the cap the bar shows the next one: %s" % modal.selected_price.text)
+	_expect("SNATCH, HIGH PULL" in modal.training_label.text and str(CareerTraining.blocks_left(state, profile, "explosion")) in modal.training_label.text, "and what raises it: %s" % modal.training_label.text)
+	_expect("PLAN THIS TRAINING" in modal.prompt.text.to_upper(), "✕ says it plans it: %s" % modal.prompt.text)
+	modal._unhandled_input(_action_press(&"ui_accept"))
+	_expect(CareerTraining.chosen(state.slots[0]).has("snatch") and CareerTraining.chosen(state.slots[0]).has("high_pull"), "✕ puts the lifts in the first free block: %s" % state.slots[0])
+	var work: float = float(state.training.get("explosion", 0.0))
+	CareerTraining.train(state, profile, CareerTraining.targets(state.slots[0], profile), 1.0)
+	_expect(float(state.training["explosion"]) > work, "which counts when simulated")
+	modal.select(CareerRatingsModal.keys().find("strength"))
+	_expect(not modal.raises_cap() and "SQUAT" in modal.training_label.text, "under the cap it says what gives a free point: %s" % modal.training_label.text)
+	modal.close()
+	_expect(CareerState.load_saved(hub.session.save_path).slots[0] == state.slots[0], "leaving keeps the plan")
+	profile.upgrades = before
+	state.training.clear()
+	state.slots = CareerState.empty_slots()
+	await process_frame
+
+
+func _action_press(action: StringName) -> InputEventAction:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	return event
 
 
 func _lobby_board(lobby: CareerWarmupLobby) -> void:

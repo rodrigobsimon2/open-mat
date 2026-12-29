@@ -20,7 +20,9 @@ const TRANSITION_DEFENSE_PATH: String = "res://assets/motion_extra/transition_de
 const POSITION_HOLD_PATH: String = "res://assets/motion_extra/position_hold.res"
 ## Ground pairs of EA Sports UFC mobile (tools/ant_bank, tools/build_ufc1_ground.gd, UfcGround).
 const UFC1_GROUND_PATH: String = "res://assets/motion_extra/ufc1_ground.res"
-const LIBRARY_PATHS: Array[String] = ["res://assets/motion_extra/double_leg.res", STANDING_ENTRIES_PATH, LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH, STANDING_THROWS_PATH, CLINCH_WALK_PATH, TRANSITION_DEFENSE_PATH, POSITION_HOLD_PATH, UFC1_GROUND_PATH]
+## Techniques of BeJJ with no grip on cloth (tools/bejj_table.gd, tools/build_bejj_motion.gd, BejjMoves).
+const BEJJ_PATH: String = "res://assets/motion_extra/bejj.res"
+const LIBRARY_PATHS: Array[String] = ["res://assets/motion_extra/double_leg.res", STANDING_ENTRIES_PATH, LEG_LOCKS_PATH, GUARD_PULL_PATH, GUARD_ATTACKS_PATH, SINGLE_LEG_PATH, ORIGINAL_GRAPH_PATH, STANDING_THROWS_PATH, CLINCH_WALK_PATH, TRANSITION_DEFENSE_PATH, POSITION_HOLD_PATH, UFC1_GROUND_PATH, BEJJ_PATH]
 
 
 ## Libraries already read, by path (operator 14/12/2026: the suites "demoram muito").

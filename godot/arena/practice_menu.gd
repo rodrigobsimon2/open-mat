@@ -2,10 +2,10 @@ class_name PracticeMenu
 extends VBoxContainer
 ## Learn to Play lesson browser, opened from the card with ▼ (05/12/2026,
 ## operator: "categorize, put in sub menus, more UX and UI friendly"). One
-## category at a time: ◀ ▶ switch category (the dots show where you are),
+## concept at a time, with a line on what it is about: ◀ ▶ switch category (the dots show where you are),
 ## ▲ ▼ move through its lessons, ✕ starts one, ○ closes. Each row shows a
 ## check when done and where the lesson starts.
-## Example: menu.open(PracticeCoach.SHOT, coach.done); menu.chosen() -> 2
+## Example: menu.open(PracticeLessons.index("double_leg"), coach.done); menu.chosen() -> 5
 
 const WIDTH_PX: float = 452.0
 
@@ -14,6 +14,7 @@ var cursor: int = 0
 var done: Dictionary = {}
 var header: HBoxContainer
 var dots: HBoxContainer
+var idea: Label
 var rows_box: VBoxContainer
 
 
@@ -26,6 +27,8 @@ func _ready() -> void:
 	dots = HBoxContainer.new()
 	dots.add_theme_constant_override("separation", 6)
 	add_child(dots)
+	idea = HudRows.text("", 17, HudRows.MUTED)
+	add_child(idea)
 	rows_box = VBoxContainer.new()
 	rows_box.add_theme_constant_override("separation", 4)
 	add_child(rows_box)
@@ -57,7 +60,7 @@ func switch_group(step: int) -> void:
 func group_progress(index: int) -> String:
 	## "3/8": completed lessons of a category.
 	var lessons: Array[int] = PracticeLessons.in_group(index)
-	return "%d/%d" % [lessons.filter(func(lesson: int) -> bool: return done.has(lesson)).size(), lessons.size()]
+	return "%d/%d" % [lessons.filter(func(lesson: int) -> bool: return done.has(PracticeLessons.TABLE[lesson]["id"])).size(), lessons.size()]
 
 
 func refresh() -> void:
@@ -65,17 +68,18 @@ func refresh() -> void:
 		return
 	_refresh_header()
 	_refresh_dots()
+	idea.text = LocalText.message(str(PracticeLessons.GROUPS[group]["idea"]))
 	HudRows.clear(rows_box)
 	var lessons: Array[int] = PracticeLessons.in_group(group)
 	for row: int in range(lessons.size()):
 		var lesson: int = lessons[row]
-		rows_box.add_child(HudRows.list_row(PracticeCoach.title_of(lesson), where(lesson), row == cursor, done.has(lesson), WIDTH_PX))
+		rows_box.add_child(HudRows.list_row(PracticeCoach.title_of(lesson), where(lesson), row == cursor, done.has(PracticeLessons.TABLE[lesson]["id"]), WIDTH_PX))
 
 
 func _refresh_header() -> void:
 	HudRows.clear(header)
 	header.add_child(PadGlyphs.rich("◀", 18, Color.WHITE))
-	header.add_child(HudRows.tab(PracticeLessons.GROUPS[group], true, 18))
+	header.add_child(HudRows.tab(str(PracticeLessons.GROUPS[group]["title"]), true, 18))
 	header.add_child(PadGlyphs.rich("▶", 18, Color.WHITE))
 	var progress: Label = HudRows.text(group_progress(group) + "  ✓", 16, HudRows.DONE, true)
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

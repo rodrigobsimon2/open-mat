@@ -130,6 +130,7 @@ func _test_live_roundtrip() -> void:
 	var arena: GrapplingArena = load("res://arena/grappling_arena.tscn").instantiate() as GrapplingArena
 	root.add_child(arena)
 	arena.set_physics_process(false)
+	arena.ground.enabled = false  # with every take on, the side is drawn (MoveLoadout.drawn)
 	for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT]:
 		arena.reset_bout()
 		arena._enter_idle_state("GROUND_BACKMOUNTNORMAL")

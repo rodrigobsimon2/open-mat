@@ -69,8 +69,7 @@ func open_scoring_period() -> void:
 
 func transition_points(sample: Sample) -> int:
 	var points: int = super.transition_points(sample)
-	var standing_before: bool = not _stable_state.begins_with("GROUND_")
-	if standing_before and points > 0:
+	if _from_standing(sample) and points > 0:
 		points += IbjjfScoring.position_points("", sample.state, pass_points)
 	return points
 
@@ -79,7 +78,7 @@ func segment_name(sample: Sample, points: int) -> String:
 	if points <= 0:
 		return ""
 	var landed: String = position_name(sample.state)
-	if not _stable_state.begins_with("GROUND_"):
+	if _from_standing(sample):
 		return "TAKEDOWN" if points <= IbjjfScoring.TAKEDOWN_POINTS else "TAKEDOWN + " + landed
 	var position: int = IbjjfScoring.position_points(_stable_state, sample.state, pass_points)
 	var name: String = landed if position > 0 else ""

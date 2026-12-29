@@ -48,7 +48,7 @@ const TITLES: Dictionary = {
 }
 
 ## Submission families by the words in the hold's state name.
-const LEG_WORDS: PackedStringArray = ["KNEEBAR", "HEELHOOK", "ACHILLES", "TOEHOLD", "ANKLE", "CALF"]
+const LEG_WORDS: PackedStringArray = ["BANANASPLIT", "KNEEBAR", "HEELHOOK", "ACHILLES", "TOEHOLD", "ANKLE", "CALF"]
 const CHOKE_WORDS: PackedStringArray = [
 	"CHOKE", "RNC", "TRIANGLE", "KATAGATAME", "GUILLOTINE", "GOGOPLATA", "DARCE", "ANACONDA",
 	"PERUVIAN",

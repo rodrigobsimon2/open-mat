@@ -58,6 +58,7 @@ var _back_off: PackedFloat32Array = PackedFloat32Array([3.0, 3.0])
 var _knee_off: PackedFloat32Array = PackedFloat32Array([3.0, 3.0])
 var _back_scored: PackedByteArray = PackedByteArray([0, 0])
 var _knee_scored: PackedByteArray = PackedByteArray([0, 0])
+var _shot: StuffedShot = StuffedShot.new()
 
 
 func set_stage(next: Stage) -> void:
@@ -82,6 +83,7 @@ func begin_overtime() -> void:
 	_credited = false
 	_puller = -1
 	_pull_seconds = 0.0
+	_shot = StuffedShot.new()
 	_shot_seconds.fill(0.0)
 	_kneeling_seconds.fill(0.0)
 	_kneeling_called.fill(0)
@@ -147,6 +149,8 @@ func _position_change(sample: IbjjfMatch.Sample, guard_pull: bool, attacker: int
 	var old_top: int = _top
 	_state = sample.state
 	_top = _side(sample)
+	var finished_shot: bool = _shot.lands(previous, _state, sample.initiator, _top)
+	_shot.note(previous, _state, sample.initiator, _top)
 	if guard_pull and stage >= Stage.POINTS and not previous.begins_with("GROUND_") and IbjjfScoring.is_guard(_state):
 		_puller = sample.initiator if _shot_seconds[sample.initiator] < AdccScoring.HOLD_SECONDS else -1
 		_pull_seconds = 0.0
@@ -161,7 +165,7 @@ func _position_change(sample: IbjjfMatch.Sample, guard_pull: bool, attacker: int
 	if stage < Stage.POINTS:
 		return
 	var move: AdccScoring.Move = AdccScoring.classify(
-		previous, _state, old_top != _top, mounted or sample.initiator == _top
+		"NEUTRAL" if finished_shot else previous, _state, old_top != _top, mounted or sample.initiator == _top
 	)
 	if pending_fighter == _top and AdccScoring.holds(pending_move, _state):
 		# Operator 25/12/2026: "os pontos no adcc não estão sendo contabilizados". What he

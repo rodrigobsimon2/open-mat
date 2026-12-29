@@ -13,7 +13,7 @@ static func trigger(arena: GrapplingArena, slot: String, by_red: bool = false) -
 	var table: Dictionary = arena.routes_for_red(cur) if by_red else arena.routes_for(cur)
 	if not table.has(slot):
 		return
-	var entry: Dictionary = table[slot]
+	var entry: Dictionary = DoubleLegFinish.opening(arena, MoveLoadout.drawn(table[slot], arena.ground))
 	if slot == "escape" and cur.begins_with("SUBMIT_"):
 		entry = arena.ground.release_entry(entry, arena.turtle_side.side)
 	perform(arena, slot, entry, by_red)
@@ -127,12 +127,14 @@ static func _start_transition(
 	arena._chain_after = clip
 	arena._chain_clip = str(entry.get("finish", ""))
 	arena.pending_route = {
-		"clip": clip.trim_prefix(MirrorBaker.PREFIX),
+		"clip": str(entry.get("answered_as", clip.trim_prefix(MirrorBaker.PREFIX))),
 		"start_side": previous_side,
-		"clip_side": -1 if clip.begins_with(MirrorBaker.PREFIX) else 1,
+		"clip_side": previous_side if entry.has("answered_as") else (-1 if clip.begins_with(MirrorBaker.PREFIX) else 1),
 		"actor_track": arena.actor_track(by_red),
 	}
 	var shown: Dictionary = arena.ground.begin(cur, arena.actor_track(by_red), entry, clip, previous_side)
+	arena.pending_route["shown"] = str(shown.get("clip", clip)).trim_prefix(MirrorBaker.PREFIX)
+	arena.sprawl_wait = 0
 	if cur == "NEUTRAL":
 		arena.pending_range_frames = StandingRange.window_frames(
 			StandingRange.quality(slot, entry, arena._fighter_distance_m())

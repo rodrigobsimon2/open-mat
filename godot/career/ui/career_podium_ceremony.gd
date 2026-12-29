@@ -74,7 +74,8 @@ func _ready() -> void:
 
 func _walk_to_podium() -> bool:
 	## From the mat in play to the front of the podium (operator, 09/12/2026);
-	## R1 opens the final bracket. ✕ at the podium or ○ on the walk still presents.
+	## the board goes straight there or opens the final bracket. ✕ at the podium or ○ on the
+	## walk presents too.
 	var way: VenueWalkway = VenueWalkway.for_rules(official_arena.event_rules())
 	if way == null:
 		return false
@@ -90,7 +91,9 @@ func _walk_to_podium() -> bool:
 	# On the way he may dress for the photo at his bag (PodiumGear).
 	PodiumGear.install(stroll, walker, way, CareerGear.packed(session.profile, session.state), func() -> bool: return not _presenting and _bracket == null)
 	# The board went with the bout (operator 18/12/2026: "a hud de mini quests sumiu").
-	ArenaQuests.install(stroll, stroll).add(LocalText.label("GO TO THE PODIUM"), func() -> Vector2: return way.podium_mark, Callable(), "R1")
+	var board: ArenaQuests = ArenaQuests.install(stroll, stroll)
+	board.add(LocalText.label("GO TO THE PODIUM"), func() -> Vector2: return way.podium_mark, Callable(), _present)
+	board.add(LocalText.label("FINAL BRACKET"), Callable(), Callable(), _open_bracket)
 	stroll.arrived.connect(_present, CONNECT_ONE_SHOT)
 	stroll.skipped.connect(_present, CONNECT_ONE_SHOT)
 	return true
@@ -221,36 +224,41 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventJoypadButton or not event.pressed:
 		return
 	if not _presenting:
-		if _walk == null:
-			return
-		var shoulder: bool = event.button_index in [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER]
-		if _bracket == null and shoulder:
-			_bracket = CanvasLayer.new()
-			_bracket.layer = 11
-			add_child(_bracket)
-			CareerBracketView.overlay(_bracket, session, "✕ GO TO THE PODIUM")
-			_walk.hold = true
-			_walk.active = false
-			_walk.set_process_unhandled_input(false)
-			_walk.get_node("ArenaQuests").hide()
-			_walk.rig.play_clip(VenueStroll.IDLE_CLIP, true, 0.25)
-		elif _bracket != null:
-			if event.button_index == JOY_BUTTON_A:
-				_present()
-			elif shoulder or event.button_index == JOY_BUTTON_B:
-				_bracket.queue_free()
-				_bracket = null
-				_walk.hold = false
-				_walk.active = true
-				_walk.set_process_unhandled_input(true)
-				_walk.get_node("ArenaQuests").show()
-		else:
-			return
-		get_viewport().set_input_as_handled()
+		_bracket_input(event)
 		return
 	if event.is_action_pressed(&"ui_accept"):
 		get_viewport().set_input_as_handled()
 		_finish()
+
+
+func _open_bracket() -> void:
+	## The finished bracket over the walk (operator 23/12/2026), from the board.
+	_bracket = CanvasLayer.new()
+	_bracket.layer = 11
+	add_child(_bracket)
+	CareerBracketView.overlay(_bracket, session, "✕ GO TO THE PODIUM")
+	_pause_walk(true)
+	_walk.rig.play_clip(VenueStroll.IDLE_CLIP, true, 0.25)
+
+
+func _pause_walk(stopped: bool) -> void:
+	_walk.hold = stopped
+	_walk.active = not stopped
+	_walk.set_process_unhandled_input(not stopped)
+	(_walk.get_node("ArenaQuests") as CanvasLayer).visible = not stopped
+
+
+func _bracket_input(event: InputEventJoypadButton) -> void:
+	## ✕ to the podium, ○ back to the walk.
+	if _bracket == null:
+		return
+	get_viewport().set_input_as_handled()
+	if event.button_index == JOY_BUTTON_A:
+		_present()
+	elif event.button_index == JOY_BUTTON_B:
+		_bracket.queue_free()
+		_bracket = null
+		_pause_walk(false)
 
 
 func _finish() -> void:

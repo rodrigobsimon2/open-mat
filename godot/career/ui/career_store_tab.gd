@@ -7,6 +7,8 @@ extends CareerTab
 ## (CareerStoreModal); on an owned one it wears it or takes it off.
 ## Each card: the garment drawn flat, its name, type and brand, and the price
 ## after the sponsor discount (deal LVL 1 -25%, LVL 2 -50%, LVL 3 free).
+## The first two buttons of the header change the shelf: FIGHTWEAR, or MOVES (CareerMovesShelf), where
+## L2 / R2 turn the categories. The store of an event's lobby sells only fightwear.
 ## Example: hub.switch_tab(CareerHeader.TABS.find("STORE"))
 
 const PHOTO: String = "fight-shop.jpg"
@@ -15,24 +17,60 @@ const COLUMNS: int = 5
 const ROWS: int = 2
 const PAGE_SIZE: int = COLUMNS * ROWS
 const DEAL_ROWS: int = 3
+const MOVES_HEADER_HEIGHT: float = 150.0
+const FILTER_WIDTH: float = 330.0
+const SHELF_WIDTH: float = 220.0
 
 var brand_filter: String = CareerStore.ALL
 var type_filter: String = CareerStore.ALL
+var move_category: String = CareerMovesShelf.SPECIALS
+var moves_open: bool = false
 var page: int = 0
 var brand_button: Button
 var type_button: Button
+var gear_button: Button
+var moves_button: Button
+var _video: MoveVideo
 var cards: Array[Button] = []
 ## Item key of the card to focus after a refresh (keeps the cursor in place).
 var _focus_key: String = ""
 var _focus_filter: int = -1
 
 
+func build() -> void:
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			_drop_video())
+
+
 func refresh() -> void:
+	if _video != null and _video.get_parent() != null:
+		_video.get_parent().remove_child(_video)  # the film goes on through a refresh
 	clear()
 	cards.clear()
-	_header(Rect2(0.0, 0.0, size.x, HEADER_HEIGHT))
-	_grid(Rect2(0.0, HEADER_HEIGHT + CareerFifa.GAP, size.x, size.y - HEADER_HEIGHT - CareerFifa.GAP))
+	var header: float = MOVES_HEADER_HEIGHT if moves_open else HEADER_HEIGHT
+	_header(Rect2(0.0, 0.0, size.x, header))
+	var rest: Rect2 = Rect2(0.0, header + CareerFifa.GAP, size.x, size.y - header - CareerFifa.GAP)
+	if moves_open:
+		_moves(rest)
+	else:
+		_grid(rest)
 	_link_focus()
+
+
+func _moves(rect: Rect2) -> void:
+	var shelf: CareerMovesShelf = CareerMovesShelf.new()
+	CareerFifa.place(self, shelf, rect.position, rect.size)
+	shelf.fill(hub.session, move_category, _video)
+	shelf.filmed.connect(func(video: MoveVideo) -> void: _video = video)
+	shelf.picked.connect(_pick_move)
+	cards = shelf.rows
+
+
+func _drop_video() -> void:
+	if _video != null:
+		_video.queue_free()
+		_video = null
 
 
 func focus_default() -> void:
@@ -40,6 +78,8 @@ func focus_default() -> void:
 		brand_button.grab_focus()
 	elif _focus_filter == 1:
 		type_button.grab_focus()
+	elif _focus_filter == 2:
+		(moves_button if moves_open else gear_button).grab_focus()
 	else:
 		for card: Button in cards:
 			if card.get_meta("key", "") == _focus_key:
@@ -53,10 +93,19 @@ func focus_default() -> void:
 
 
 func prompts() -> String:
+	if moves_open:
+		return CareerHub.pad_prompts(hub.session.advance_action(), "✕ BUY / USE", "L2 R2 CATEGORY")
 	return CareerHub.pad_prompts(hub.session.advance_action(), "✕ BUY / WEAR", "L2 R2 PAGE")
 
 
 func month_step(step: int) -> void:
+	if moves_open:
+		move_category = CareerMovesShelf.next_category(move_category, step)
+		UiAudio.cue(UiAudio.Cue.SWITCH)
+		_focus_key = ""
+		refresh()
+		focus_default()
+		return
 	var pages: int = page_count()
 	if pages <= 1:
 		return
@@ -81,22 +130,47 @@ func _header(rect: Rect2) -> void:
 	CareerFifa.place(self, tile, rect.position)
 	CareerFifa.photo(tile, PHOTO, Rect2(Vector2.ZERO, rect.size), Vector2(0.5, 0.62))
 	CareerFifa.gradient(tile, Rect2(Vector2.ZERO, rect.size), Color(UiTokens.PAPER, 0.94), Color(UiTokens.PAPER, 0.25), 90.0)
-	CareerFifa.place(tile, CareerFifa.title("PRO SHOP", 64, UiTokens.INK), Vector2(28.0, 14.0))
+	CareerFifa.place(tile, CareerFifa.title("PRO SHOP", 64, UiTokens.INK), Vector2(28.0, 2.0 if moves_open else 14.0))
+	_add_shelves(tile, rect.size.y - (68.0 if moves_open else 82.0))
+	if moves_open:
+		_summary(tile, LocalText.message("%d of %d moves owned") % [MoveCatalog.on_sale().filter(func(row: Dictionary) -> bool: return CareerMoves.owns(state, str(row["id"]))).size(), MoveCatalog.on_sale().size()])
+		return
 	var line: String = "FIGHTWEAR FOR THE MAT · SPONSOR DEALS CUT THE PRICE: LVL 1 -25% · LVL 2 -50% · LVL 3 FREE"
 	CareerFifa.place(tile, CareerFifa.title(line, 20, CareerFifa.MUTED_LIGHT, 700), Vector2(30.0, 86.0))
 	CareerFifa.place(tile, _brand_deals(state), Vector2(rect.size.x - 640.0, 16.0), Vector2(612.0, 150.0))
-	brand_button = CareerFifa.option(LocalText.message("BRAND: %s") % LocalText.message(CareerStore.brand_name(brand_filter)), CareerFifa.RED, 420.0)
-	type_button = CareerFifa.option(LocalText.message("TYPE: %s") % LocalText.message(CareerStore.type_name(type_filter)), CareerFifa.RED, 420.0)
-	CareerFifa.place(tile, brand_button, Vector2(28.0, rect.size.y - 82.0), Vector2(420.0, 58.0))
-	CareerFifa.place(tile, type_button, Vector2(460.0, rect.size.y - 82.0), Vector2(420.0, 58.0))
-	brand_button.pressed.connect(_cycle_brand)
-	type_button.pressed.connect(_cycle_type)
+	_add_filters(tile, rect.size.y - 82.0)
 	var count: int = shown().size()
 	var items: String = LocalText.message("1 item") if count == 1 else LocalText.message("%d items") % count
-	var info: String = LocalText.message("%s, page %d of %d, %d owned") % [items, page + 1, page_count(), state.gear_owned.size()]
+	_summary(tile, LocalText.message("%s, page %d of %d, %d owned") % [items, page + 1, page_count(), state.gear_owned.size()])
+
+
+static func _summary(tile: Control, info: String) -> void:
 	var summary: Label = CareerFifa.title(info, 22, UiTokens.INK, 700)
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	CareerFifa.place(tile, summary, Vector2(rect.size.x - 620.0, rect.size.y - 68.0), Vector2(592.0, 30.0))
+	CareerFifa.place(tile, summary, Vector2(tile.size.x - 620.0, tile.size.y - 68.0), Vector2(592.0, 30.0))
+
+
+func _add_shelves(tile: Control, y: float) -> void:
+	gear_button = _header_button(tile, "FIGHTWEAR", Vector2(28.0, y), SHELF_WIDTH)
+	moves_button = _header_button(tile, "MOVES", Vector2(40.0 + SHELF_WIDTH, y), SHELF_WIDTH)
+	moves_button.visible = not hub.venue_store
+	(gear_button if moves_open else moves_button).add_theme_color_override("font_color", UiTokens.MUTED)
+	gear_button.pressed.connect(_open_shelf.bind(false))
+	moves_button.pressed.connect(_open_shelf.bind(true))
+
+
+func _add_filters(tile: Control, y: float) -> void:
+	var left: float = 28.0 + (SHELF_WIDTH + 12.0) * (1.0 if hub.venue_store else 2.0)
+	brand_button = _header_button(tile, LocalText.message("BRAND: %s") % LocalText.message(CareerStore.brand_name(brand_filter)), Vector2(left, y), FILTER_WIDTH)
+	type_button = _header_button(tile, LocalText.message("TYPE: %s") % LocalText.message(CareerStore.type_name(type_filter)), Vector2(left + FILTER_WIDTH + 12.0, y), FILTER_WIDTH)
+	brand_button.pressed.connect(_cycle_brand)
+	type_button.pressed.connect(_cycle_type)
+
+
+static func _header_button(tile: Control, text: String, at: Vector2, width: float) -> Button:
+	var button: Button = CareerFifa.option(text, CareerFifa.RED, width)
+	CareerFifa.place(tile, button, at, Vector2(width, 58.0))
+	return button
 
 
 func _brand_deals(state: CareerState) -> Control:
@@ -221,6 +295,30 @@ func _pick(entry: Dictionary) -> void:
 	hub.open_modal(CareerStoreModal.create(hub, entry))
 
 
+func _pick_move(row: Dictionary) -> void:
+	## Not owned: the purchase card. Owned: alone on its command, or back among the others.
+	var state: CareerState = hub.session.state
+	_focus_key = str(row["id"])
+	if not CareerMoves.owns(state, _focus_key):
+		hub.open_modal(CareerMoveModal.create(hub, row))
+		return
+	CareerMoves.use(state, _focus_key, not CareerMoves.in_use(state, row))
+	UiAudio.cue(UiAudio.Cue.CONFIRM)
+	hub.session.save()
+	hub.refresh_all()
+	focus_default()
+
+
+func _open_shelf(moves: bool) -> void:
+	if moves == moves_open:
+		return
+	moves_open = moves
+	_focus_key = ""
+	if not moves:
+		_drop_video()
+	_after_filter(2)
+
+
 func _cycle_brand() -> void:
 	brand_filter = CareerStore.cycle(CareerStore.brands(), brand_filter, 1)
 	_after_filter(0)
@@ -242,11 +340,20 @@ func _after_filter(which: int) -> void:
 func _link_focus() -> void:
 	## Filters on top, the grid below; ↑ from the first row goes to the filters.
 	var first_row: Control = cards[0] if not cards.is_empty() else null
-	CareerCentralTab._neighbours(brand_button, null, first_row, null, type_button)
-	CareerCentralTab._neighbours(type_button, null, first_row, brand_button, null)
+	var buttons: Array[Button] = [gear_button]
+	if not hub.venue_store:
+		buttons.append(moves_button)
+	if not moves_open:
+		buttons.append_array([brand_button, type_button])
+	for at: int in buttons.size():
+		CareerCentralTab._neighbours(buttons[at], null, first_row, buttons[at - 1] if at > 0 else null, buttons[at + 1] if at + 1 < buttons.size() else null)
+	if moves_open:
+		for at: int in cards.size():
+			CareerCentralTab._neighbours(cards[at], cards[at - 1] if at > 0 else moves_button, cards[at + 1] if at + 1 < cards.size() else null, null, null)
+		return
 	for index: int in range(cards.size()):
 		var column: int = index % COLUMNS
-		var up: Control = cards[index - COLUMNS] if index >= COLUMNS else (brand_button if column < 2 else type_button)
+		var up: Control = cards[index - COLUMNS] if index >= COLUMNS else buttons[mini(column, buttons.size() - 1)]
 		var down: Control = cards[index + COLUMNS] if index + COLUMNS < cards.size() else null
 		var left: Control = cards[index - 1] if column > 0 else null
 		var right: Control = cards[index + 1] if column < COLUMNS - 1 and index + 1 < cards.size() else null

@@ -127,6 +127,14 @@ static func assign(state: CareerState, slot: int, action_id: String) -> bool:
 	return true
 
 
+static func assign_free(state: CareerState, action_id: String) -> int:
+	## Plans a block in the first free slot it fits; the slot, -1 when the week has none.
+	for slot: int in CareerState.SLOT_COUNT:
+		if state.slots[slot].is_empty() and assign(state, slot, action_id):
+			return slot
+	return -1
+
+
 static func repeat_camp(state: CareerState, plan: PackedStringArray) -> void:
 	## Opens the week with last week's blocks, as far as the energy goes. Paid recovery
 	## is never booked for the athlete.

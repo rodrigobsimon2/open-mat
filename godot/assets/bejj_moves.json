@@ -1,0 +1,735 @@
+{
+ "cameras": {
+  "HD000_00|BJ_IDLE_DEEPHALF": [
+   0.334,
+   1.727,
+   -17.6
+  ],
+  "HD000_00|mirror/BJ_IDLE_DEEPHALF": [
+   -0.745,
+   1.931,
+   35.3
+  ]
+ },
+ "holds": {
+  "BJ_109": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.402
+   },
+   "track": "A",
+   "wins": 1
+  },
+  "BJ_160": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.394
+   },
+   "track": "A",
+   "wins": 1
+  },
+  "BJ_56": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.324
+   },
+   "track": "A",
+   "wins": 1
+  },
+  "BJ_57": {
+   "breaks_back": true,
+   "denied": {
+    "end_error_m": 0.375
+   },
+   "track": "A",
+   "wins": 1
+  }
+ },
+ "routes": [
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_1",
+   "clip_side": 1,
+   "cmd": 2001,
+   "end_error_m": 0.201,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.427,
+   "state": "NEUTRAL",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_2",
+   "clip_side": 1,
+   "cmd": 2002,
+   "end_error_m": 0.308,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.415,
+   "state": "NEUTRAL",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_16",
+   "clip_side": 1,
+   "cmd": 2003,
+   "end_error_m": 0.288,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.237,
+   "state": "NEUTRAL",
+   "then": "B"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_18",
+   "clip_side": 1,
+   "cmd": 2004,
+   "end_error_m": 0.207,
+   "kind": "U",
+   "next": "GROUND_DEEPHALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.247,
+   "state": "NEUTRAL",
+   "then": "B"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_19",
+   "clip_side": 1,
+   "cmd": 2005,
+   "end_error_m": 0.393,
+   "kind": "U",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.247,
+   "state": "NEUTRAL",
+   "then": "B"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_9",
+   "clip_side": 1,
+   "cmd": 2006,
+   "end_error_m": 0.201,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.196,
+   "state": "CLINCH_L_SCT",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_61",
+   "clip_side": -1,
+   "cmd": 2007,
+   "end_error_m": 0.241,
+   "kind": "U",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.274,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_79",
+   "clip_side": -1,
+   "cmd": 2008,
+   "end_error_m": 0.23,
+   "kind": "U",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.277,
+   "state": "GROUND_OPENGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_30",
+   "clip_side": 1,
+   "cmd": 2009,
+   "end_error_m": 0.249,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.337,
+   "state": "GROUND_BUTTERFLYGUARDCLINCH",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_95",
+   "clip_side": -1,
+   "cmd": 2010,
+   "end_error_m": 0.215,
+   "kind": "U",
+   "next": "GROUND_BACKSIDECTRL",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.302,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_111",
+   "clip_side": -1,
+   "cmd": 2011,
+   "end_error_m": 0.178,
+   "kind": "U",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.264,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_81",
+   "clip_side": 1,
+   "cmd": 2012,
+   "end_error_m": 0.37,
+   "kind": "U",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.026,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_86",
+   "clip_side": 1,
+   "cmd": 2013,
+   "end_error_m": 0.344,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.032,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_88",
+   "clip_side": 1,
+   "cmd": 2014,
+   "end_error_m": 0.345,
+   "kind": "U",
+   "next": "GROUND_SIDECTRL",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.031,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_89",
+   "clip_side": 1,
+   "cmd": 2015,
+   "end_error_m": 0.227,
+   "kind": "U",
+   "next": "GROUND_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.036,
+   "state": "GROUND_DEEPHALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_56_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2016,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_TRIANGLE_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.328,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_57_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2017,
+   "end_error_m": 0.251,
+   "kind": "S",
+   "next": "SUBMIT_ARMBAR_MOUNT",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.375,
+   "state": "GROUND_OPENGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_109_ATTEMPT_00",
+   "clip_side": -1,
+   "cmd": 2018,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_BANANASPLIT_HALF",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.402,
+   "state": "GROUND_HALFGUARD",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_160_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2019,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_TRIANGLE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.394,
+   "state": "GROUND_BACKMOUNTFACEUP",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_160_ATTEMPT_00",
+   "clip_side": 1,
+   "cmd": 2020,
+   "end_error_m": 0.0,
+   "kind": "S",
+   "next": "SUBMIT_TRIANGLE_BACK",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.414,
+   "state": "GROUND_BACKMOUNTFACEUPBODYTRIANGLE",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_56_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2021,
+   "end_error_m": 0.328,
+   "kind": "R",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_TRIANGLE_MOUNT",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_56_BREAK",
+   "clip_side": 1,
+   "cmd": 2022,
+   "end_error_m": 0.328,
+   "kind": "D",
+   "next": "GROUND_OPENGUARD",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_TRIANGLE_MOUNT",
+   "then": "B"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_109_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2023,
+   "end_error_m": 0.402,
+   "kind": "R",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "A",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_BANANASPLIT_HALF",
+   "then": "B"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_109_BREAK",
+   "clip_side": 1,
+   "cmd": 2024,
+   "end_error_m": 0.402,
+   "kind": "D",
+   "next": "GROUND_HALFGUARD",
+   "playable": true,
+   "role": "B",
+   "side": -1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_BANANASPLIT_HALF",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "A",
+   "clip": "BJ_160_ATTEMPT_01",
+   "clip_side": 1,
+   "cmd": 2025,
+   "end_error_m": 0.394,
+   "kind": "R",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "A",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_TRIANGLE_BACK",
+   "then": "A"
+  },
+  {
+   "action": "bejj",
+   "blue": "B",
+   "clip": "BJ_160_BREAK",
+   "clip_side": 1,
+   "cmd": 2026,
+   "end_error_m": 0.394,
+   "kind": "D",
+   "next": "GROUND_BACKMOUNTFACEUP",
+   "playable": true,
+   "role": "B",
+   "side": 1,
+   "start_error_m": 0.0,
+   "state": "SUBMIT_TRIANGLE_BACK",
+   "then": "B"
+  }
+ ],
+ "sprawl": {
+  "end_error_m": 0.238
+ },
+ "states": {
+  "GROUND_DEEPHALFGUARD": {
+   "finish": "",
+   "idle": "BJ_IDLE_DEEPHALF",
+   "like": "GROUND_HALFGUARD"
+  },
+  "SUBMIT_BANANASPLIT_HALF": {
+   "finish": "BJ_109_WIN_1",
+   "idle": "BJ_109_STAGE_5"
+  },
+  "SUBMIT_TRIANGLE_BACK": {
+   "finish": "BJ_160_WIN_1",
+   "idle": "BJ_160_STAGE_5"
+  },
+  "SUBMIT_TRIANGLE_MOUNT": {
+   "finish": "BJ_56_WIN_1",
+   "idle": "BJ_56_STAGE_5"
+  }
+ },
+ "takes": {
+  "CLINCH_L_SCT|A|10601_00": [
+   {
+    "blue": "A",
+    "clip": "BJ_8",
+    "clip_side": -1,
+    "end_error_m": 0.351,
+    "start_error_m": 0.329
+   },
+   {
+    "blue": "A",
+    "clip": "BJ_11",
+    "clip_side": -1,
+    "end_error_m": 0.361,
+    "start_error_m": 0.311
+   },
+   {
+    "blue": "A",
+    "clip": "BJ_13",
+    "clip_side": -1,
+    "end_error_m": 0.337,
+    "start_error_m": 0.224
+   }
+  ],
+  "CLINCH_L_SCT|A|BJ_9": [
+   {
+    "blue": "A",
+    "clip": "BJ_9",
+    "clip_side": 1,
+    "end_error_m": 0.201,
+    "start_error_m": 0.196
+   },
+   {
+    "blue": "A",
+    "clip": "BJ_10",
+    "clip_side": -1,
+    "end_error_m": 0.209,
+    "start_error_m": 0.207
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUPBODYTRIANGLE|A|BJ_160_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "BJ_160_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "BJ_160",
+    "start_error_m": 0.414
+   }
+  ],
+  "GROUND_BACKMOUNTFACEUP|A|BJ_160_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "BJ_160_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "BJ_160",
+    "start_error_m": 0.394
+   }
+  ],
+  "GROUND_BUTTERFLYGUARDCLINCH|B|BJ_30": [
+   {
+    "blue": "A",
+    "clip": "BJ_30",
+    "clip_side": 1,
+    "end_error_m": 0.249,
+    "start_error_m": 0.337
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|A|BJ_86": [
+   {
+    "blue": "A",
+    "clip": "BJ_86",
+    "clip_side": 1,
+    "end_error_m": 0.344,
+    "start_error_m": 0.032
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|A|BJ_88": [
+   {
+    "blue": "A",
+    "clip": "BJ_88",
+    "clip_side": 1,
+    "end_error_m": 0.345,
+    "start_error_m": 0.031
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|A|BJ_89": [
+   {
+    "blue": "A",
+    "clip": "BJ_89",
+    "clip_side": 1,
+    "end_error_m": 0.227,
+    "start_error_m": 0.036
+   }
+  ],
+  "GROUND_DEEPHALFGUARD|B|BJ_81": [
+   {
+    "blue": "A",
+    "clip": "BJ_81",
+    "clip_side": 1,
+    "end_error_m": 0.37,
+    "start_error_m": 0.026
+   },
+   {
+    "blue": "A",
+    "clip": "BJ_84",
+    "clip_side": 1,
+    "end_error_m": 0.281,
+    "start_error_m": 0.029
+   },
+   {
+    "blue": "A",
+    "clip": "BJ_85",
+    "clip_side": 1,
+    "end_error_m": 0.335,
+    "start_error_m": 0.056
+   }
+  ],
+  "GROUND_HALFGUARD|B|BJ_109_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "BJ_109_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.0,
+    "hold": "BJ_109",
+    "start_error_m": 0.402
+   }
+  ],
+  "GROUND_HALFGUARD|B|BJ_111": [
+   {
+    "blue": "A",
+    "clip": "BJ_111",
+    "clip_side": -1,
+    "end_error_m": 0.178,
+    "start_error_m": 0.264
+   }
+  ],
+  "GROUND_HALFGUARD|B|BJ_95": [
+   {
+    "blue": "A",
+    "clip": "BJ_95",
+    "clip_side": -1,
+    "end_error_m": 0.215,
+    "start_error_m": 0.302
+   }
+  ],
+  "GROUND_HALFGUARD|B|HD224_00": [
+   {
+    "blue": "A",
+    "clip": "BJ_94",
+    "clip_side": -1,
+    "end_error_m": 0.389,
+    "start_error_m": 0.308
+   },
+   {
+    "blue": "A",
+    "clip": "BJ_98",
+    "clip_side": -1,
+    "end_error_m": 0.401,
+    "start_error_m": 0.324
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|BJ_61": [
+   {
+    "blue": "A",
+    "clip": "BJ_61",
+    "clip_side": -1,
+    "end_error_m": 0.241,
+    "start_error_m": 0.274
+   }
+  ],
+  "GROUND_OPENGUARDCLINCH|B|BJ_79": [
+   {
+    "blue": "A",
+    "clip": "BJ_79",
+    "clip_side": -1,
+    "end_error_m": 0.23,
+    "start_error_m": 0.277
+   }
+  ],
+  "GROUND_OPENGUARD|A|BJ_56_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "BJ_56_ATTEMPT_00",
+    "clip_side": 1,
+    "end_error_m": 0.0,
+    "hold": "BJ_56",
+    "start_error_m": 0.328
+   }
+  ],
+  "GROUND_OPENGUARD|A|BJ_57_ATTEMPT_00": [
+   {
+    "blue": "A",
+    "clip": "BJ_57_ATTEMPT_00",
+    "clip_side": -1,
+    "end_error_m": 0.251,
+    "hold": "BJ_57",
+    "start_error_m": 0.375
+   }
+  ],
+  "NEUTRAL|A|BJ_1": [
+   {
+    "blue": "A",
+    "clip": "BJ_1",
+    "clip_side": 1,
+    "end_error_m": 0.201,
+    "start_error_m": 0.427
+   }
+  ],
+  "NEUTRAL|A|BJ_16": [
+   {
+    "blue": "A",
+    "clip": "BJ_16",
+    "clip_side": 1,
+    "end_error_m": 0.288,
+    "start_error_m": 0.237
+   }
+  ],
+  "NEUTRAL|A|BJ_18": [
+   {
+    "blue": "A",
+    "clip": "BJ_18",
+    "clip_side": 1,
+    "end_error_m": 0.207,
+    "start_error_m": 0.247
+   }
+  ],
+  "NEUTRAL|A|BJ_19": [
+   {
+    "blue": "A",
+    "clip": "BJ_19",
+    "clip_side": 1,
+    "end_error_m": 0.393,
+    "start_error_m": 0.247
+   }
+  ],
+  "NEUTRAL|A|BJ_2": [
+   {
+    "blue": "A",
+    "clip": "BJ_2",
+    "clip_side": 1,
+    "end_error_m": 0.308,
+    "start_error_m": 0.415
+   }
+  ]
+ }
+}

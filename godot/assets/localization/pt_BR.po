@@ -1,9 +1,6 @@
 msgid ""
 msgstr "Language: pt_BR\nContent-Type: text/plain; charset=UTF-8\n"
 
-msgid "     ▲  Try again"
-msgstr "     ▲  Tentar de novo"
-
 msgid "   GOAL %d/%d"
 msgstr "   META %d/%d"
 
@@ -334,9 +331,6 @@ msgstr "ÁREA DE COMPETIÇÃO  ·  OCTÓGONO 2"
 msgid "ARM HUNTER"
 msgstr "CAÇADOR DE BRAÇOS"
 
-msgid "ARM TRIANGLE"
-msgstr "TRIÂNGULO DE BRAÇO"
-
 msgid "ARMBAR"
 msgstr "CHAVE DE BRAÇO"
 
@@ -357,9 +351,6 @@ msgstr "Avance do norte-sul → montada"
 
 msgid "All featured event names, brands, and logos — including UFC BJJ, ADCC Submission Fighting World Federation, and International Brazilian Jiu-Jitsu Federation (IBJJF) — are registered trademarks of their respective owners. Animations, sounds and data recovered from UFC Undisputed 3 and EA Sports UFC (mobile) belong to their rights holders.\nOpen Mat is a personal, non-commercial, non-profit project created strictly for educational and research purposes. It is not affiliated with, endorsed by, or sponsored by any featured organization."
 msgstr "Todos os nomes, marcas e logotipos de eventos exibidos, incluindo UFC BJJ, ADCC Submission Fighting World Federation e International Brazilian Jiu-Jitsu Federation (IBJJF), são marcas registradas de seus respectivos proprietários. As animações, os sons e os dados recuperados do UFC Undisputed 3 e do EA Sports UFC (celular) pertencem aos seus titulares.\nOpen Mat é um projeto pessoal, educacional e de pesquisa, sem fins comerciais ou lucrativos. O projeto não tem vínculo, apoio ou patrocínio das organizações apresentadas."
-
-msgid "Arm triangle"
-msgstr "Triângulo de braço"
 
 msgid "Arm-In Guillotine"
 msgstr "Guilhotina com braço"
@@ -514,9 +505,6 @@ msgstr "Por baixo: guarda fechada (você puxou)"
 msgid "Bottom: Open Guard"
 msgstr "Por baixo: guarda aberta"
 
-msgid "Bout over."
-msgstr "Luta encerrada."
-
 msgid "Bracket: %d athletes"
 msgstr "Chave com %d atletas"
 
@@ -664,14 +652,8 @@ msgstr "STATUS ATUAL:"
 msgid "CUSTOM"
 msgstr "PERSONALIZADO"
 
-msgid "Chain two submissions"
-msgstr "Encadeie duas finalizações"
-
 msgid "Change Grip -> Single Collar Tie"
 msgstr "Troque a pegada → pegada simples na nuca"
-
-msgid "Choose a submission"
-msgstr "Escolha uma finalização"
 
 msgid "Circle the Turtle -> Side Control"
 msgstr "Circule a tartaruga → controle lateral"
@@ -694,9 +676,6 @@ msgstr "Clinch: pegada simples na nuca"
 msgid "Close the Guard"
 msgstr "Feche a guarda"
 
-msgid "Close the distance: the C over your stamina bar lights up in range."
-msgstr "Encurte a distância até o C sobre a sua barra de energia acender."
-
 msgid "Closed Guard"
 msgstr "Guarda fechada"
 
@@ -706,20 +685,11 @@ msgstr "Notícias e convites"
 msgid "Collar Tie Takedown -> Side Control"
 msgstr "Queda com pegada na nuca → controle lateral"
 
-msgid "Collar tie takedown"
-msgstr "Queda a partir do collar tie"
-
-msgid "Collar tie: one hand behind the neck."
-msgstr "Collar tie: ponha uma mão atrás da nuca."
-
 msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, then %s followers with %d+ pro wins (now %s followers · %d wins)."
 msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s seguidores e %d ou mais vitórias profissionais (agora %s seguidores · %d vitórias)."
 
 msgid "UFC BJJ roster: qualifying gold, 2 Fight Night wins, %s followers and %d pro wins (%s / %d)"
 msgstr "Elenco do UFC BJJ: ouro classificatório, 2 vitórias em Fight Nights, %s seguidores e %d vitórias profissionais (%s / %d)"
-
-msgid "Correct: %s.   Next one coming…"
-msgstr "Certo: %s.   Prepare-se para a próxima…"
 
 msgid "D-PAD  CHOOSE EVENT      ✕  FIGHT      ○  BACK"
 msgstr "DIRECIONAL  ESCOLHER EVENTO      ✕  LUTAR      ○  VOLTAR"
@@ -778,14 +748,8 @@ msgstr "Esgrima dupla"
 msgid "Double leg"
 msgstr "Double leg"
 
-msgid "Drag Red down. You finish on top of the turtle."
-msgstr "Puxe o adversário para baixo e termine por cima da tartaruga."
-
 msgid "Drop on the Leg -> Kneebar (Back Taken Standing)"
 msgstr "Caia sobre a perna → chave de joelho (costas tomadas em pé)"
-
-msgid "Duck under the arm and circle behind Red."
-msgstr "Passe por baixo do braço e circule até as costas."
 
 msgid "EFFORT"
 msgstr "ESFORÇO"
@@ -834,9 +798,6 @@ msgstr "Alivie a pressão → volte ao controle lateral"
 
 msgid "Escape a submission"
 msgstr "Escape de uma finalização"
-
-msgid "Escape side control"
-msgstr "Saia do controle lateral"
 
 msgid "Escape the back"
 msgstr "Escape das costas"
@@ -940,20 +901,11 @@ msgstr "SEX"
 msgid "FULL MOUNT"
 msgstr "MONTADA"
 
-msgid "Finish a submission"
-msgstr "Conclua uma finalização"
-
-msgid "Finish it."
-msgstr "Conclua a finalização."
-
 msgid "Flying Armbar"
 msgstr "Chave de braço voadora"
 
 msgid "Flying armbar"
 msgstr "Chave de braço voadora"
-
-msgid "Follow as Red turns away and put your hooks in."
-msgstr "Acompanhe o giro do adversário e coloque os ganchos."
 
 msgid "Foot Lock Locked In: Achilles Lock"
 msgstr "Chave de pé encaixada: chave reta de pé"
@@ -967,9 +919,6 @@ msgstr "Chave de pé encaixada: chave de calcanhar por dentro"
 msgid "Foot Lock Locked In: Toe Hold"
 msgstr "Chave de pé encaixada: chave de pé em figura quatro"
 
-msgid "Footwork"
-msgstr "Movimentação"
-
 msgid "Former teammates in your bracket fight one AI level harder."
 msgstr "Ex-companheiros de equipe na sua chave lutam um nível de IA acima."
 
@@ -978,12 +927,6 @@ msgstr "Treino livre"
 
 msgid "Free the Knee -> Pass to Side Control"
 msgstr "Solte o joelho → passe para o controle lateral"
-
-msgid "Free the knee and flatten Red in side control."
-msgstr "Libere o joelho e estabilize o adversário no controle lateral."
-
-msgid "From behind, the other takedown is the valley drop to side control."
-msgstr "Pelas costas, você também pode usar o tani otoshi para cair no controle lateral."
 
 msgid "Front Headlock"
 msgstr "Controle frontal da cabeça"
@@ -1048,9 +991,6 @@ msgstr "RETENÇÃO DE GUARDA"
 msgid "Get ready…"
 msgstr "Prepare-se…"
 
-msgid "Get under Red and roll through. You come up on top."
-msgstr "Entre por baixo do adversário e role para subir por cima."
-
 msgid "Go for Over-Under"
 msgstr "Entre com uma esgrima"
 
@@ -1092,9 +1032,6 @@ msgstr "Meia-guarda com controle da cabeça"
 
 msgid "Hip Throw (O-Goshi) -> Side Control"
 msgstr "Projeção de quadril (o-goshi) → controle lateral"
-
-msgid "Hip throw: turn in and load Red over your hip."
-msgstr "Projeção de quadril: gire e carregue o adversário sobre o quadril."
 
 msgid "IBJJF ADULT BLACK BELT NO-GI · %s"
 msgstr "IBJJF ADULTO FAIXA-PRETA SEM KIMONO · %s"
@@ -1138,26 +1075,17 @@ msgstr "DEFESA DE FERRO"
 msgid "Insert Hooks -> Take the Back"
 msgstr "Insira os ganchos → pegue as costas"
 
-msgid "Insert your hooks one at a time, chest glued to Red."
-msgstr "Coloque um gancho de cada vez, com o peito colado nas costas."
-
 msgid "Inside Heel Hook"
 msgstr "Chave de calcanhar por dentro"
 
 msgid "Inside Trip (Ouchi Gari) -> Top Half Guard"
 msgstr "Gancho por dentro (ouchi gari) → por cima na meia-guarda"
 
-msgid "Inside trip: hook the leg and drive Red back."
-msgstr "Gancho por dentro: enganche a perna e empurre o adversário para trás."
-
 msgid "Isolate Arm and Head -> Lock In Arm Triangle from Mount"
 msgstr "Isole o braço e a cabeça → encaixe o triângulo de braço da montada"
 
 msgid "Isolate the Arm -> Attack Kimura from Side Control"
 msgstr "Isole o braço → ataque a kimura do controle lateral"
-
-msgid "Isolate the arm for the kimura."
-msgstr "Isole o braço para a kimura."
 
 msgid "JAN"
 msgstr "JAN"
@@ -1183,14 +1111,8 @@ msgstr "JUN"
 msgid "JUNE"
 msgstr "JUNHO"
 
-msgid "Judo throws"
-msgstr "Quedas de judô"
-
 msgid "Jump to Inside Heel Hook"
 msgstr "Salte para a chave de calcanhar por dentro"
-
-msgid "Jump: swing a leg over Red's head and hang on the arm."
-msgstr "Salte com uma perna sobre a cabeça do adversário e segure o braço."
 
 msgid "Kani Basami -> Inside Heel Hook"
 msgstr "Kani basami → chave de calcanhar por dentro"
@@ -1198,17 +1120,11 @@ msgstr "Kani basami → chave de calcanhar por dentro"
 msgid "Kani basami"
 msgstr "Kani basami"
 
-msgid "Keep the A over your stamina bar green."
-msgstr "Mantenha o A sobre a sua barra de energia verde."
-
 msgid "Kimura from Half Guard"
 msgstr "Kimura da meia-guarda"
 
 msgid "Knee Slice -> Enter Half Guard"
 msgstr "Corte com o joelho → entre na meia-guarda"
-
-msgid "Choose either submission from mount."
-msgstr "Escolha uma das duas finalizações da montada."
 
 msgid "L1 R1 TABS      OPTIONS SAVE & EXIT"
 msgstr "L1 R1 ABAS      OPTIONS SALVAR E SAIR"
@@ -1350,12 +1266,6 @@ msgstr "RELATÓRIO MENSAL"
 
 msgid "MOVES"
 msgstr "MOVIMENTOS"
-
-msgid "Mount to the back"
-msgstr "Da montada às costas"
-
-msgid "Moves lists this position's commands."
-msgstr "Em Golpes, veja os comandos da posição atual."
 
 msgid "NATURAL TRAITS  ·  1/3 OFF IN THE CAREER"
 msgstr "CARACTERÍSTICAS NATURAIS  ·  1/3 DE DESCONTO NA CARREIRA"
@@ -1519,17 +1429,8 @@ msgstr "PRORROGAÇÃO %d"
 msgid "OVERTIME · POINTS"
 msgstr "PRORROGAÇÃO · PONTOS"
 
-msgid "Off-balance Red and come up on top."
-msgstr "Desequilibre o adversário e suba por cima."
-
-msgid "Once it is locked, switch to the armbar."
-msgstr "Depois de encaixar o triângulo, transicione para a chave de braço."
-
 msgid "Open Guard"
 msgstr "Guarda aberta"
-
-msgid "Open and pass the guard"
-msgstr "Abra e passe a guarda"
 
 msgid "Open the Guard -> Enter Half Guard"
 msgstr "Abra a guarda → entre na meia-guarda"
@@ -1537,17 +1438,11 @@ msgstr "Abra a guarda → entre na meia-guarda"
 msgid "Or reap the outside leg (osoto gari)."
 msgstr "Ou ceife a perna de fora com o osoto gari."
 
-msgid "Or roll to your back and recover the guard."
-msgstr "Ou role de costas e recupere a guarda."
-
 msgid "Outside Reap (Osoto Gari) -> Side Control"
 msgstr "Ceifada por fora (osoto gari) → controle lateral"
 
 msgid "Over-Under"
 msgstr "Uma esgrima"
-
-msgid "Over-under: one arm under, one over."
-msgstr "Over-under: passe um braço por baixo e outro por cima."
 
 msgid "PAID AT THE MONTH-12 CLOSE · TIME LEFT: %s"
 msgstr "PAGO AO FIM DO 12º MÊS · PRAZO RESTANTE: %s"
@@ -1654,12 +1549,6 @@ msgstr "PUSH PRESS BJJ — ENTREVISTA PÓS-EVENTO"
 msgid "Pass Straight to Full Mount"
 msgstr "Passe direto para a montada"
 
-msgid "Pass the half guard"
-msgstr "Passe a meia-guarda"
-
-msgid "Play freely with your partner."
-msgstr "Treine à vontade com seu parceiro."
-
 msgid "Podium: +%d pts to reach #3"
 msgstr "Pódio: +%d pts para chegar ao 3º lugar"
 
@@ -1668,9 +1557,6 @@ msgstr "Posição: %s\n\nGolpes disponíveis (DualSense):\n%s"
 
 msgid "Posture Up and Open the Closed Guard"
 msgstr "Endireite a postura e abra a guarda fechada"
-
-msgid "Posture up and open Red's legs."
-msgstr "Endireite a postura e abra as pernas do adversário."
 
 msgid "Prize if the season closed now: %s"
 msgstr "Prêmio se a temporada acabasse agora: %s"
@@ -1686,9 +1572,6 @@ msgstr "Ganhe espaço por dentro → esgrima dupla"
 
 msgid "Push Press BJJ Interviews: %s Followers"
 msgstr "Entrevistas com Push Press BJJ: %s seguidores"
-
-msgid "Push fully to chase Red's arc with yours.\nEase off to stay on it until Red taps."
-msgstr "Empurre RS até o fim para perseguir o arco adversário.\nAlivie para acompanhar o arco até ele bater."
 
 msgid "Push off and break the grip."
 msgstr "Empurre para soltar a pegada."
@@ -1813,18 +1696,6 @@ msgstr "Chegue ao pódio de um evento para dar entrevista à Push Press BJJ."
 msgid "Rear Naked Choke"
 msgstr "Mata-leão"
 
-msgid "Red got through. Watch for the next attempt."
-msgstr "O adversário passou pela defesa. Observe a próxima tentativa."
-
-msgid "Red has a kimura locked."
-msgstr "O adversário encaixou uma kimura."
-
-msgid "Red shoots every few seconds."
-msgstr "O adversário tenta uma queda a cada poucos segundos."
-
-msgid "Red slipped away.     ▲  Try again"
-msgstr "O adversário escapou.     ▲  Tentar de novo"
-
 msgid "Release Achilles -> Open Guard"
 msgstr "Solte a chave reta de pé → guarda aberta"
 
@@ -1878,9 +1749,6 @@ msgstr "Retire os ganchos → controle a tartaruga"
 
 msgid "Return from North-South -> Side Control"
 msgstr "Volte do norte-sul → controle lateral"
-
-msgid "Reverse from the turtle"
-msgstr "Inverta da tartaruga"
 
 msgid "Roll Back -> Return to Turtle"
 msgstr "Role para trás → volte à tartaruga"
@@ -2053,23 +1921,11 @@ msgstr "SUPERPESADO"
 msgid "SWEEPER"
 msgstr "RASPADOR"
 
-msgid "Scissor Red's legs and fall into the inside heel hook."
-msgstr "Tesoure as pernas do adversário e caia na chave de calcanhar por dentro."
-
 msgid "Season: %d wins · %d submissions · %d podiums"
 msgstr "Temporada: %d vitórias · %d finalizações · %d pódios"
 
-msgid "Shoot: drop your level and drive through both legs."
-msgstr "Entre na queda: abaixe o nível e avance sobre as duas pernas."
-
-msgid "Shrimp away and put Red back in your guard."
-msgstr "Faça a fuga de quadril e recupere a guarda."
-
 msgid "Side Control"
 msgstr "Controle lateral"
-
-msgid "Side control to mount"
-msgstr "Do controle lateral à montada"
 
 msgid "Single Collar Tie"
 msgstr "Pegada simples na nuca"
@@ -2077,23 +1933,11 @@ msgstr "Pegada simples na nuca"
 msgid "Single bout"
 msgstr "Luta única"
 
-msgid "Sit down and pull closed guard."
-msgstr "Sente e puxe para a guarda fechada."
-
-msgid "Sit through and come out on top in side control."
-msgstr "Passe sentado por baixo e termine por cima no controle lateral."
-
 msgid "Slide Off to the Side -> Control the Turtle"
 msgstr "Deslize para o lado → controle a tartaruga"
 
 msgid "Slide the Knee -> Full Mount"
 msgstr "Deslize o joelho → montada"
-
-msgid "Slide your knee across the belly and sit up in full mount."
-msgstr "Deslize o joelho sobre a barriga e estabilize a montada."
-
-msgid "Slide your shoulders to the mat and turn in.\nYou come up inside Red's guard."
-msgstr "Deslize os ombros até o tatame e vire de frente.\nVocê sobe dentro da guarda do adversário."
 
 msgid "Spin Around the Back -> Take the Back with Hooks"
 msgstr "Circule pelas costas → pegue as costas com ganchos"
@@ -2101,29 +1945,14 @@ msgstr "Circule pelas costas → pegue as costas com ganchos"
 msgid "Spin to the Front -> Front Headlock"
 msgstr "Gire para a frente → controle frontal da cabeça"
 
-msgid "Sprawl"
-msgstr "Sprawl"
-
-msgid "Squeeze as the shot starts: you sprawl and stay up."
-msgstr "Aperte quando ele entrar na queda para fazer o sprawl e ficar em pé."
-
 msgid "Standing (Hand Fighting / Footwork)"
 msgstr "Em pé (disputa de pegadas e movimentação)"
 
 msgid "Standing Rear Naked Choke"
 msgstr "Mata-leão em pé"
 
-msgid "Steer your blue arc away from Red's arc.\nA full push runs, a light push adjusts."
-msgstr "Afaste seu arco azul do arco adversário.\nEmpurre RS até o fim para fugir e de leve para ajustar."
-
 msgid "Step across and take Red down."
 msgstr "Cruze o passo e derrube o adversário."
-
-msgid "Step around the mat. The camera sets the direction."
-msgstr "Ande pelo tatame. A câmera define a direção."
-
-msgid "Step in until the T over your stamina bar turns green."
-msgstr "Aproxime-se até o T sobre a sua barra de energia ficar verde."
 
 msgid "Submission Locked In: Arm Triangle from Mount"
 msgstr "Finalização encaixada: triângulo de braço da montada"
@@ -2163,12 +1992,6 @@ msgstr "Defesa de finalização   •   RS: afaste seu arco azul do arco vermelh
 
 msgid "Sweep -> Land on Top in Side Control"
 msgstr "Raspe → caia por cima no controle lateral"
-
-msgid "Sweep from half guard"
-msgstr "Raspe da meia-guarda"
-
-msgid "Sweep from the guard"
-msgstr "Raspe da guarda"
 
 msgid "Sweep to the Other Side -> Side Control"
 msgstr "Raspe para o outro lado → controle lateral"
@@ -2299,17 +2122,8 @@ msgstr "TARTARUGA"
 msgid "TYPE: %s"
 msgstr "TIPO: %s"
 
-msgid "Take a grip"
-msgstr "Faça uma pegada"
-
 msgid "Take the Back from Mount"
 msgstr "Pegue as costas a partir da montada"
-
-msgid "Take the back from the turtle"
-msgstr "Pegue as costas da tartaruga"
-
-msgid "Take the back standing"
-msgstr "Pegue as costas em pé"
 
 msgid "Take the fight to the ground: shoot with L2 + RS or pull guard with RS ↓ from the clinch."
 msgstr "Leve a luta pro chão: entre com L2 + RS ou puxe para a guarda com RS ↓ no clinch."
@@ -2317,17 +2131,8 @@ msgstr "Leve a luta pro chão: entre com L2 + RS ou puxe para a guarda com RS �
 msgid "Takedown -> Land on Top in Side Control"
 msgstr "Queda → caia por cima no controle lateral"
 
-msgid "That one is not the %s.   Use %s."
-msgstr "Essa finalização não é %s.   Use %s."
-
-msgid "The drill asks for: %s"
-msgstr "O exercício pede: %s"
-
 msgid "This Week"
 msgstr "Nesta semana"
-
-msgid "Throw the legs aside and pass to side control."
-msgstr "Jogue as pernas para o lado e passe para o controle lateral."
 
 msgid "Top of the Turtle"
 msgstr "Por cima da tartaruga"
@@ -2361,9 +2166,6 @@ msgstr "Equipes tradicionais (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six B
 
 msgid "Transition to North-South"
 msgstr "Transicione para o norte-sul"
-
-msgid "Trap a leg with your knees: half guard."
-msgstr "Prenda uma das pernas entre os joelhos para recuperar a meia-guarda."
 
 msgid "Triangle"
 msgstr "Triângulo"
@@ -2455,12 +2257,6 @@ msgstr "WRESTLER"
 msgid "WRESTLING & TAKEDOWN CLINIC"
 msgstr "CLÍNICA DE WRESTLING E QUEDAS"
 
-msgid "Walk Red around the mat without letting go."
-msgstr "Conduza o adversário pelo tatame sem soltar a pegada."
-
-msgid "Walk and break the clinch"
-msgstr "Ande e solte o clinch"
-
 msgid "Win Double Underhooks"
 msgstr "Ganhe a esgrima dupla"
 
@@ -2484,9 +2280,6 @@ msgstr "SEUS ACORDOS   ·   %d / %d"
 
 msgid "YOUR STAMINA CEILING"
 msgstr "SEU LIMITE DE FÔLEGO"
-
-msgid "You tapped."
-msgstr "Você bateu."
 
 msgid "Your black belt, 600 Mat Coins in the bank, five blocks a week. IBJJF Opens and Grand Slams, and invite-only UFC BJJ Fight Nights. Every choice shows its cost before you confirm."
 msgstr "Comece com seu faixa-preta, 600 Mat Coins no banco e cinco blocos por semana. Dispute Opens e Grand Slams da IBJJF e receba convites para UFC BJJ Fight Nights. O custo de cada escolha aparece antes da confirmação."
@@ -2680,9 +2473,6 @@ msgstr "⚠ EM DÍVIDA: INSCRIÇÕES EM OPENS E FISIOTERAPIA BLOQUEADAS ATÉ O P
 msgid "⚠ WARNING: LEAVING NOW WILL TRIGGER THE \"CREONTE\" TAG"
 msgstr "⚠ AVISO: SAIR AGORA MARCA VOCÊ COMO CREONTE"
 
-msgid "✓  Complete!     ▶  Next lesson"
-msgstr "✓  Concluída!     ▶  Próxima aula"
-
 msgid "✓ ORIGIN GYM"
 msgstr "✓ ACADEMIA"
 
@@ -2860,9 +2650,6 @@ msgstr "Gogoplata da montada"
 msgid "Peruvian Necktie"
 msgstr "Gravata peruana"
 
-msgid "FREE PLAY"
-msgstr "TREINO LIVRE"
-
 msgid "Lesson"
 msgstr "Aula"
 
@@ -2926,63 +2713,6 @@ msgstr "Afaste seu arco azul do arco vermelho"
 msgid "Full push catches the red arc, a light push stays on it"
 msgstr "Empurrão total alcança o arco vermelho, um leve fica nele"
 
-msgid "A clean shot lands in side control; a scrambled one, in half guard."
-msgstr "Uma queda limpa cai no 100 kg; uma disputada, na meia-guarda."
-
-msgid "Win the chase and you escape into your own position, often on top."
-msgstr "Vença a disputa e você escapa para a sua posição, muitas vezes por cima."
-
-msgid "Block a pass"
-msgstr "Bloquear uma passagem"
-
-msgid "Red tries to mount you every few seconds."
-msgstr "O Red tenta montar em você a cada poucos segundos."
-
-msgid "Squeeze as Red moves: you stop it and stay put."
-msgstr "Aperte quando o Red se mexer: você trava e fica onde está."
-
-msgid "Reverse a move"
-msgstr "Reverter um movimento"
-
-msgid "Use both inputs together at the start to reverse and land on top."
-msgstr "Use os dois comandos juntos no início para reverter e cair por cima."
-
-msgid "A late input only blocks. Reversing costs twice as much stamina."
-msgstr "Se atrasar, só bloqueia. Reverter custa o dobro de fôlego."
-
-msgid "Stand back up"
-msgstr "Levantar"
-
-msgid "Post a hand, pull your hips out and stand up."
-msgstr "Apoie a mão, tire o quadril e levante."
-
-msgid "Leg locks"
-msgstr "Chaves de perna"
-
-msgid "From top half guard, follow the prompts for each leg lock."
-msgstr "Por cima na meia-guarda, siga os comandos para cada chave de perna."
-
-msgid "Toe hold"
-msgstr "Torção de pé (toe hold)"
-
-msgid "Achilles lock"
-msgstr "Chave de tornozelo"
-
-msgid "Front headlock chokes"
-msgstr "Estrangulamentos da gravata"
-
-msgid "After a sprawl you hold Red's head. Four chokes from here:"
-msgstr "Depois do sprawl você segura a cabeça do Red. Quatro estrangulamentos daqui:"
-
-msgid "Peruvian necktie"
-msgstr "Gravata peruana"
-
-msgid "Anaconda"
-msgstr "Anaconda"
-
-msgid "Arm-in guillotine"
-msgstr "Guilhotina com braço"
-
 msgid "Pummel Inside -> Over-Under"
 msgstr "Esgrime por dentro → clinch over-under"
 
@@ -2994,12 +2724,6 @@ msgstr "Abra a guarda → meia-guarda com controle da cabeça"
 
 msgid "Release One Grip -> Single Collar Tie"
 msgstr "Solte uma pegada → gravata simples"
-
-msgid "From the single collar tie, step across for the outside reap."
-msgstr "Da gravata simples, dê um passo cruzado para a rasteira por fora."
-
-msgid "Reap the outside leg (osoto gari)."
-msgstr "Varra a perna por fora (osoto gari)."
 
 msgid "COMPLETE"
 msgstr "CUMPRIR"
@@ -3627,7 +3351,6 @@ msgstr "OUTRO EVENTO NA SEMANA"
 msgid "CAMP ALREADY RUN"
 msgstr "CAMP JÁ REALIZADO"
 
-
 msgid "Your next official bout will appear here."
 msgstr "Sua próxima luta oficial vai aparecer aqui."
 
@@ -3666,7 +3389,6 @@ msgstr "Nada planejado"
 
 msgid "CASH"
 msgstr "DINHEIRO"
-
 
 msgid "THIRD PLACE"
 msgstr "DISPUTA DE 3º LUGAR"
@@ -5747,20 +5469,8 @@ msgstr "EQUIPADA"
 msgid "FREE · SPONSOR LVL %d"
 msgstr "GRÁTIS · PATROCÍNIO NV %d"
 
-msgid "Go now!"
-msgstr "Vai agora!"
-
-msgid "Step closer"
-msgstr "Chegue mais perto"
-
 msgid "Too close: step back"
 msgstr "Perto demais: recue"
-
-msgid "In reach, not ideal yet"
-msgstr "Ao alcance, ainda não ideal"
-
-msgid "Distance %.1f m   %s"
-msgstr "Distância %.1f m   %s"
 
 msgid "#%d IBJJF, %d pts"
 msgstr "#%d IBJJF, %d pts"
@@ -6076,27 +5786,6 @@ msgstr "%s desafia %s: \"A gente resolve no tatame.\""
 
 msgid "%s goes further than %s and has the last word."
 msgstr "%s vai mais longe que %s e fica com a última palavra."
-
-msgid "Read the range: A C T"
-msgstr "Leia a distância: A C T"
-
-msgid "Three letters sit over your stamina bar. Grey: out of reach. Amber: in reach. Green: the ideal distance."
-msgstr "Três letras ficam sobre a sua barra de energia. Cinza: fora de alcance. Âmbar: no alcance. Verde: a distância ideal."
-
-msgid "Walk in and out and watch each letter change colour."
-msgstr "Aproxime-se e afaste-se e veja cada letra mudar de cor."
-
-msgid "A, attack: the kani basami, from the longest range."
-msgstr "A, ataque: o kani basami, da distância mais longa."
-
-msgid "T, takedown: the double leg."
-msgstr "T, queda: o double leg."
-
-msgid "C, clinch: the collar tie, from up close."
-msgstr "C, clinch: a pegada na nuca, de perto."
-
-msgid "Enter on green: Red gets 4 fewer frames to defend."
-msgstr "Entre no verde: o Vermelho fica com 4 quadros a menos para defender."
 
 msgid "Keyboard + mouse"
 msgstr "Teclado + mouse"
@@ -6509,9 +6198,6 @@ msgstr "PUXADA"
 msgid "BLOCKED"
 msgstr "BLOQUEIO"
 
-
-
-
 msgid "Menu volume"
 msgstr "Volume dos menus"
 
@@ -6820,3 +6506,612 @@ msgstr "Americana"
 
 msgid "Neutral"
 msgstr "Em pé"
+
+msgid "FIRST STEPS"
+msgstr "PRIMEIROS PASSOS"
+
+msgid "Get close, grab and let go."
+msgstr "Chegar perto, agarrar e soltar."
+
+msgid "Bring Red to the mat and land on top."
+msgstr "Levar o adversário para o chão e cair por cima."
+
+msgid "Climb from the legs to the back, one position at a time."
+msgstr "Subir das pernas até as costas, uma posição por vez."
+
+msgid "On your back the fight goes on. Get out or turn it around."
+msgstr "De costas no chão a luta continua. Saia ou vire o jogo."
+
+msgid "Red attacks too. Stop the move as it starts."
+msgstr "O adversário também ataca. Pare o golpe no começo."
+
+msgid "Make Red tap and the fight is over."
+msgstr "Faça o adversário bater e a luta acaba."
+
+msgid "SPECIAL MOVES"
+msgstr "GOLPES ESPECIAIS"
+
+msgid "The flashiest ones have a button of their own."
+msgstr "Os mais bonitos têm um botão só deles."
+
+msgid "FREE PRACTICE"
+msgstr "TREINO LIVRE"
+
+msgid "No lesson, just you and a partner."
+msgstr "Sem aula, só você e um parceiro."
+
+msgid "Move around"
+msgstr "Ande"
+
+msgid "You attack from up close and rest from afar."
+msgstr "De perto você ataca, de longe você descansa."
+
+msgid "Walk around the mat."
+msgstr "Ande pelo tatame."
+
+msgid "Grab Red"
+msgstr "Agarre o adversário"
+
+msgid "Nobody goes down without a grip. Two fighters holding each other on their feet are in the clinch."
+msgstr "Ninguém cai sem pegada. Dois lutadores agarrados em pé estão no clinch."
+
+msgid "Reach in: one arm under, one arm over."
+msgstr "Agarre: um braço por baixo, outro por cima."
+
+msgid "Same gesture, other move"
+msgstr "Mesmo gesto, outro golpe"
+
+msgid "Holding a button on the shoulder of the pad changes what the gesture does. Here it grabs the neck."
+msgstr "Segurar um botão de cima do controle muda o que o gesto faz. Aqui ele pega o pescoço."
+
+msgid "Put a hand behind Red's neck: the collar tie."
+msgstr "Ponha a mão atrás do pescoço do adversário: o collar tie."
+
+msgid "Let go"
+msgstr "Solte"
+
+msgid "Bad grip? Push away and start again."
+msgstr "Pegada ruim? Empurre e comece de novo."
+
+msgid "Read the distance"
+msgstr "Leia a distância"
+
+msgid "The letters over your stamina bar say what reaches Red: A attack, C clinch, T takedown. Grey does not reach, amber reaches, green is perfect."
+msgstr "As letras em cima da sua energia dizem o que alcança o adversário: A ataque, C clinch, T queda. Cinza não alcança, âmbar alcança, verde é o ideal."
+
+msgid "Walk until the T turns green and stay there."
+msgstr "Ande até o T ficar verde e pare ali."
+
+msgid "The most common takedown: duck under the arms and take both legs."
+msgstr "A queda mais comum: abaixe por baixo dos braços e pegue as duas pernas."
+
+msgid "Step in until the T turns green."
+msgstr "Chegue perto até o T ficar verde."
+
+msgid "Shoot and drive through both legs."
+msgstr "Entre nas duas pernas e empurre."
+
+msgid "Reap the leg"
+msgstr "Rapa por fora"
+
+msgid "With a hand on the neck, sweep the leg that holds Red up."
+msgstr "Com a mão no pescoço, tire a perna que segura o adversário em pé."
+
+msgid "Step across and reap the outside leg."
+msgstr "Passe a perna por fora e varra a dele."
+
+msgid "Hip throw"
+msgstr "Queda de quadril"
+
+msgid "With one arm under and one over, your hip is the lever."
+msgstr "Com um braço por baixo e um por cima, seu quadril é a alavanca."
+
+msgid "Turn in, load Red on your hip and throw."
+msgstr "Vire de costas, carregue no quadril e jogue."
+
+msgid "Inside trip"
+msgstr "Gancho por dentro"
+
+msgid "Same grip, the opposite gesture: now Red falls backwards."
+msgstr "Mesma pegada, gesto contrário: agora o adversário cai para trás."
+
+msgid "Hook the leg from inside and push."
+msgstr "Enganche a perna por dentro e empurre."
+
+msgid "Get behind Red"
+msgstr "Vá para trás dele"
+
+msgid "With both arms under Red's, walk to the back: from there Red cannot grab you."
+msgstr "Com os dois braços por baixo, vá para as costas: dali o adversário não te agarra."
+
+msgid "Duck under the arm and go behind."
+msgstr "Passe por baixo do braço e vá para trás."
+
+msgid "Drag Red to the mat."
+msgstr "Puxe o adversário para o chão."
+
+msgid "You may also go down on purpose, with your legs around Red. That is the guard, and you can attack from it."
+msgstr "Você também pode ir para o chão de propósito, com as pernas em volta do adversário. Isso é a guarda, e dá para atacar dela."
+
+msgid "Sit down and close your legs around Red."
+msgstr "Sente e feche as pernas em volta dele."
+
+msgid "Open the legs"
+msgstr "Abra as pernas dele"
+
+msgid "Red's legs locked around you are the closed guard. You go nowhere until they open."
+msgstr "As pernas do adversário travadas em você são a guarda fechada. Você não sai dali até elas abrirem."
+
+msgid "Straighten your back and open the legs."
+msgstr "Endireite as costas e abra as pernas dele."
+
+msgid "Pass the legs"
+msgstr "Passe as pernas"
+
+msgid "Getting past the legs is passing the guard. You land in side control: chest on chest."
+msgstr "Ir além das pernas é passar a guarda. Você cai no controle lateral, o 100 kg: peito com peito."
+
+msgid "Throw the legs aside and go around."
+msgstr "Jogue as pernas para o lado e dê a volta."
+
+msgid "Open and pass"
+msgstr "Abra e passe"
+
+msgid "Now both in a row. A good attack never stops at the first move."
+msgstr "Agora os dois seguidos. Um bom ataque não para no primeiro golpe."
+
+msgid "Open the legs."
+msgstr "Abra as pernas."
+
+msgid "Throw them aside and pass."
+msgstr "Jogue para o lado e passe."
+
+msgid "Free your leg"
+msgstr "Solte a sua perna"
+
+msgid "Red holds only one of your legs: that is the half guard. Free it and you are past."
+msgstr "O adversário só prende uma perna sua: é a meia-guarda. Solte e você passou."
+
+msgid "Pull the knee out and flatten Red."
+msgstr "Tire o joelho e deite o adversário."
+
+msgid "Sitting on Red's belly is the mount, one of the two best places there are."
+msgstr "Sentar na barriga dele é a montada, um dos dois melhores lugares da luta."
+
+msgid "Slide your knee across the belly and sit up."
+msgstr "Deslize o joelho pela barriga e sente."
+
+msgid "The other best place is the back: Red cannot see you nor reach you."
+msgstr "O outro melhor lugar são as costas: o adversário não te vê nem te alcança."
+
+msgid "Follow as Red turns and put your feet inside."
+msgstr "Acompanhe quando ele virar e ponha os ganchos."
+
+msgid "Attack the turtle"
+msgstr "Ataque a tartaruga"
+
+msgid "Red on the knees, curled up, is the turtle. The back is right there."
+msgstr "O adversário de joelhos e encolhido é a tartaruga. As costas estão ali."
+
+msgid "Put your feet inside, chest glued to Red."
+msgstr "Ponha os ganchos, com o peito colado nele."
+
+msgid "Hold the position"
+msgstr "Segure a posição"
+
+msgid "Getting there is half the work. Red tries to leave every few seconds."
+msgstr "Chegar é metade do trabalho. O adversário tenta sair a cada poucos segundos."
+
+msgid "Squeeze as Red moves and nothing changes."
+msgstr "Aperte quando ele se mexer e nada muda."
+
+msgid "With your legs around Red you are in the guard. A sweep turns Red over and you end on top."
+msgstr "Com as pernas em volta do adversário você está na guarda. A raspagem vira ele e você fica por cima."
+
+msgid "Take the balance away and roll on top."
+msgstr "Tire o equilíbrio dele e role por cima."
+
+msgid "Bring the guard back"
+msgstr "Reponha a guarda"
+
+msgid "Red passed your legs. Put them back between you two."
+msgstr "O adversário passou suas pernas. Ponha elas de volta entre vocês."
+
+msgid "Slide your hips away and close your legs around Red."
+msgstr "Fuja o quadril e feche as pernas em volta dele."
+
+msgid "Red sits on you: do not stay there. Catch one leg and breathe."
+msgstr "O adversário sentou em você: não fique ali. Prenda uma perna e respire."
+
+msgid "Trap a leg between your knees."
+msgstr "Prenda uma perna entre os joelhos."
+
+msgid "Turn the half guard"
+msgstr "Vire a meia-guarda"
+
+msgid "Holding one leg you can still turn Red over."
+msgstr "Segurando uma perna você ainda consegue virar o adversário."
+
+msgid "Get under Red and roll through."
+msgstr "Entre por baixo e role com ele."
+
+msgid "Out of the turtle"
+msgstr "Saia da tartaruga"
+
+msgid "You are on your knees with Red on your back. Move before the feet come in."
+msgstr "Você está de joelhos com o adversário nas costas. Saia antes dos ganchos."
+
+msgid "Sit through and come out on top."
+msgstr "Passe a perna, sente e saia por cima."
+
+msgid "The worst place to be. Get your back on the mat and turn to face Red."
+msgstr "O pior lugar da luta. Encoste as costas no chão e vire de frente."
+
+msgid "Slide your shoulders to the mat and turn in."
+msgstr "Escorregue os ombros até o chão e vire para ele."
+
+msgid "Stand up"
+msgstr "Levante"
+
+msgid "When the ground is going badly, go back to your feet."
+msgstr "Se o chão vai mal, volte a ficar em pé."
+
+msgid "Put a hand on the mat, pull your hips out and stand."
+msgstr "Apoie a mão no chão, tire o quadril e levante."
+
+msgid "Stop the takedown"
+msgstr "Pare a queda"
+
+msgid "Red dives at your legs every few seconds. Throwing your legs back is the sprawl."
+msgstr "O adversário entra nas suas pernas a cada poucos segundos. Jogar as pernas para trás é o sprawl."
+
+msgid "Squeeze as the shot starts."
+msgstr "Aperte quando a entrada começar."
+
+msgid "Block a move"
+msgstr "Bloqueie um golpe"
+
+msgid "The same button stops moves on the ground. Red tries to mount you."
+msgstr "O mesmo botão para os golpes no chão. O adversário tenta te montar."
+
+msgid "Squeeze as Red moves and stay where you are."
+msgstr "Aperte quando ele se mexer e fique onde está."
+
+msgid "Block and reverse"
+msgstr "Bloqueie e inverta"
+
+msgid "Better than stopping is ending on top. It has to be early, and it costs twice the stamina."
+msgstr "Melhor que parar é terminar por cima. Tem que ser cedo, e gasta o dobro de energia."
+
+msgid "Both together, right at the start of the move."
+msgstr "Os dois juntos, bem no começo do golpe."
+
+msgid "Rear naked choke"
+msgstr "Mata-leão"
+
+msgid "The most famous submission, from the back. Blue chases red on the ring: keep them together until Red taps."
+msgstr "A finalização mais famosa, pelas costas. No círculo, o azul persegue o vermelho: mantenha os dois juntos até ele bater."
+
+msgid "Slide the arm under the chin."
+msgstr "Passe o braço por baixo do queixo."
+
+msgid "Push to run after the red arc. Ease off to stay on it."
+msgstr "Empurre para correr atrás do arco vermelho. Alivie para ficar em cima dele."
+
+msgid "A lock on the shoulder, from side control. The same button always starts a submission."
+msgstr "Uma chave no ombro, a partir do controle lateral. O mesmo botão sempre começa uma finalização."
+
+msgid "Trap the arm and bend it."
+msgstr "Prenda o braço e dobre."
+
+msgid "Run after the red arc until Red taps."
+msgstr "Corra atrás do arco vermelho até ele bater."
+
+msgid "Each position has up to three submissions. This one stretches the elbow."
+msgstr "Cada posição tem até três finalizações. Esta estica o cotovelo."
+
+msgid "Swing a leg over the head and fall back with the arm."
+msgstr "Passe a perna pela cabeça e caia para trás com o braço."
+
+msgid "Who is underneath attacks too: your legs close around the neck and one arm."
+msgstr "Quem está por baixo também ataca: suas pernas fecham no pescoço e em um braço."
+
+msgid "Lock your legs around the neck."
+msgstr "Feche as pernas no pescoço."
+
+msgid "One attack into another"
+msgstr "Um ataque no outro"
+
+msgid "Red defends the first one and leaves the arm for the second."
+msgstr "O adversário defende o primeiro e deixa o braço para o segundo."
+
+msgid "Switch to the arm."
+msgstr "Troque para o braço."
+
+msgid "Legs can be attacked too. This one stretches the knee."
+msgstr "Também dá para atacar as pernas. Esta estica o joelho."
+
+msgid "Turn, hug the leg and fall back."
+msgstr "Vire, abrace a perna e caia para trás."
+
+msgid "After you stop a takedown, Red's head is under your chest. Take the neck."
+msgstr "Depois de parar uma queda, a cabeça dele fica embaixo do seu peito. Pegue o pescoço."
+
+msgid "Wrap the neck and squeeze."
+msgstr "Abrace o pescoço e aperte."
+
+msgid "Now Red has your arm. You are still blue, but this time you run."
+msgstr "Agora o adversário pegou seu braço. Você continua azul, mas desta vez você foge."
+
+msgid "Keep your blue arc away from the red one."
+msgstr "Mantenha seu arco azul longe do vermelho."
+
+msgid "Special moves are risky and beautiful. In the career you buy them in the STORE."
+msgstr "Os especiais são arriscados e bonitos. Na carreira você compra na LOJA."
+
+msgid "Jump, throw a leg over the head and hang on the arm."
+msgstr "Pule, passe a perna pela cabeça e pendure no braço."
+
+msgid "A scissor on the legs that falls straight into a leg lock. The A over your bar must be green."
+msgstr "Uma tesoura nas pernas que já cai na chave de perna. O A em cima da sua barra tem que estar verde."
+
+msgid "Scissor Red's legs and take the foot."
+msgstr "Dê a tesoura nas pernas e pegue o pé."
+
+msgid "Use what you learned. Moves, in the pause menu, lists what each position offers."
+msgstr "Use o que aprendeu. Movimentos, no menu de pausa, lista o que cada posição tem."
+
+msgid "Pause and open Moves."
+msgstr "Pause e abra Movimentos."
+
+msgid "%d of %d repetitions"
+msgstr "%d de %d repetições"
+
+msgid "✓  %d of %d. Again!"
+msgstr "✓  %d de %d. De novo!"
+
+msgid "✓  You got it! Next: %s"
+msgstr "✓  Aprendeu! Próxima: %s"
+
+msgid "You tapped. Try again."
+msgstr "Você bateu. Tente de novo."
+
+msgid "Red slipped away. Try again."
+msgstr "O adversário escapou. Tente de novo."
+
+msgid "That was another move. Look at the pad and try again."
+msgstr "Esse foi outro golpe. Olhe o controle e tente de novo."
+
+msgid "Red got through. Watch the start of the move."
+msgstr "O adversário passou. Fique de olho no começo do golpe."
+
+msgid "Too far: step closer"
+msgstr "Longe: chegue mais perto"
+
+msgid "It reaches, but not yet green"
+msgstr "Alcança, mas ainda não está verde"
+
+msgid "Green: now!"
+msgstr "Verde: agora!"
+
+msgid "Concept"
+msgstr "Conceito"
+
+msgid "Flick %s up"
+msgstr "Empurre %s para cima"
+
+msgid "Flick %s down"
+msgstr "Empurre %s para baixo"
+
+msgid "Press %s"
+msgstr "Aperte %s"
+
+msgid "Move %s"
+msgstr "Mexa %s"
+
+msgid "Hold %s"
+msgstr "Segure %s"
+
+msgid "Push %s"
+msgstr "Empurre %s"
+
+msgid "Hold %s, then %s"
+msgstr "Segure %s e depois %s"
+
+msgid "ANY OF %d"
+msgstr "QUALQUER DE %d"
+
+msgid "%d OF %d"
+msgstr "%d DE %d"
+
+msgid "SPECIALS"
+msgstr "ESPECIAIS"
+
+msgid "IN USE"
+msgstr "EM USO"
+
+msgid "RS TURN"
+msgstr "RS GIRAR"
+
+msgid "✕ BUY"
+msgstr "✕ COMPRAR"
+
+msgid "✕ USE IT"
+msgstr "✕ USAR"
+
+msgid "✕ TAKE OFF"
+msgstr "✕ TIRAR"
+
+msgid "%s %d (YOU %d)"
+msgstr "%s %d (VOCÊ %d)"
+
+msgid "✕  BUY & USE"
+msgstr "✕  COMPRAR E USAR"
+
+msgid "✕ BUY & USE"
+msgstr "✕ COMPRAR E USAR"
+
+msgid "STARTS FROM"
+msgstr "COMEÇA EM"
+
+msgid "COMMAND"
+msgstr "COMANDO"
+
+msgid "TAKES THE PLACE OF"
+msgstr "ENTRA NO LUGAR DE"
+
+msgid "ASKS FOR"
+msgstr "PEDE"
+
+msgid "YOU HAVE"
+msgstr "VOCÊ TEM"
+
+msgid "PRICE"
+msgstr "PREÇO"
+
+msgid "Nothing: R1 is only for specials"
+msgstr "Nada: R1 é só dos especiais"
+
+msgid "YOUR ATHLETE NEEDS %s"
+msgstr "SEU ATLETA PRECISA DE %s"
+
+msgid "✕ BUY / USE"
+msgstr "✕ COMPRAR / USAR"
+
+msgid "L2 R2 CATEGORY"
+msgstr "L2 R2 CATEGORIA"
+
+msgid "%d of %d moves owned"
+msgstr "%d de %d movimentos comprados"
+
+msgid "Mount"
+msgstr "Monte"
+
+msgid "Sweep"
+msgstr "Raspe"
+
+msgid "Take the back"
+msgstr "Pegue as costas"
+
+msgid "GO"
+msgstr "IR"
+
+msgid "FINAL BRACKET"
+msgstr "CHAVE FINAL"
+
+msgid "CAP  %d → %d"
+msgstr "TETO  %d → %d"
+
+msgid "PLAN THIS TRAINING"
+msgstr "MARCAR ESTE TREINO"
+
+msgid "PLANNED: %s"
+msgstr "MARCADO: %s"
+
+msgid "NO FREE BLOCK WITH ENERGY LEFT THIS WEEK"
+msgstr "SEM BLOCO LIVRE COM ENERGIA NESTA SEMANA"
+
+msgid "THE HIGHEST THIS BODY GOES"
+msgstr "O MÁXIMO QUE ESTE CORPO ALCANÇA"
+
+msgid "TO RAISE THE CAP, TRAIN: %s · %d BLOCKS LEFT"
+msgstr "PARA SUBIR O TETO, TREINE: %s · FALTAM %d BLOCOS"
+
+msgid "+1 FOR FREE, TRAIN: %s · %d BLOCKS LEFT"
+msgstr "+1 DE GRAÇA, TREINE: %s · FALTAM %d BLOCOS"
+
+msgid "Deep Half Guard"
+msgstr "Meia-guarda profunda"
+
+msgid "Flying Heel Hook"
+msgstr "Chave de calcanhar voadora"
+
+msgid "Triangle from the Back"
+msgstr "Triângulo pelas costas"
+
+msgid "Jumping Triangle"
+msgstr "Triângulo saltando"
+
+msgid "Jumping Armbar"
+msgstr "Chave de braço saltando"
+
+msgid "Deep Half Guard Pull"
+msgstr "Puxada para a meia profunda"
+
+msgid "Power Double Leg"
+msgstr "Double leg explosivo"
+
+msgid "Pull Open Guard"
+msgstr "Puxada para a guarda aberta"
+
+msgid "Pull Half Guard"
+msgstr "Puxada para a meia-guarda"
+
+msgid "Butterfly Hook Sweep"
+msgstr "Raspagem de gancho"
+
+msgid "Kimura Sweep to Mount"
+msgstr "Raspagem de kimura, na montada"
+
+msgid "Take the Back from the Guard"
+msgstr "Costas a partir da guarda"
+
+msgid "Deep Half Sweep"
+msgstr "Raspagem da meia profunda"
+
+msgid "Deep Half Knee Sweep"
+msgstr "Raspagem de joelho"
+
+msgid "Deep Half Knee Sweep, Version 2"
+msgstr "Raspagem de joelho, versão 2"
+
+msgid "Knee Cut Pass"
+msgstr "Passagem de joelho cruzado"
+
+msgid "Reverse Pass"
+msgstr "Passagem invertida"
+
+msgid "Underhook to Mount"
+msgstr "Esgrima para a montada"
+
+msgid "Old School Sweep"
+msgstr "Raspagem old school"
+
+msgid "Old School Sweep, Version 2"
+msgstr "Raspagem old school, versão 2"
+
+msgid "Underhook to the Turtle"
+msgstr "Esgrima para a tartaruga"
+
+msgid "Take the Back from Half Guard"
+msgstr "Costas a partir da meia-guarda"
+
+msgid "Guard Pass to Side Control, Version 2"
+msgstr "Passagem para a lateral, versão 2"
+
+msgid "Guard Pass to Half Guard, Version 2"
+msgstr "Passagem para a meia-guarda, versão 2"
+
+msgid "Half Guard Pass, Version 2"
+msgstr "Passagem da meia-guarda, versão 2"
+
+msgid "Half Guard to Mount, Version 2"
+msgstr "Meia-guarda para a montada, versão 2"
+
+msgid "Half Guard to Guard, Version 2"
+msgstr "Meia-guarda para a guarda, versão 2"
+
+msgid "Half Guard to Guard, Version 3"
+msgstr "Meia-guarda para a guarda, versão 3"
+
+msgid "Mount Escape, Version 2"
+msgstr "Saída da montada, versão 2"
+
+msgid "Side Control to Half Guard, Version 2"
+msgstr "Lateral para a meia-guarda, versão 2"
+
+msgid "Side Control to Guard, Version 2"
+msgstr "Lateral para a guarda, versão 2"
+
+msgid "Side Control Reversal, Version 2"
+msgstr "Virada da lateral, versão 2"

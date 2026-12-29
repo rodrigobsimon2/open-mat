@@ -6,18 +6,20 @@ As regras puras ficam em `godot/grappling/`. Locais, caminhada e pódio: `ARENAS
 Gráficos e FPS: `DESEMPENHO.md`. As telas do CAF também moram nesta pasta e estão em
 `godot/humans/AGENTS.md`; os builds, em `godot/grappling/AGENTS.md`.
 
-## Controles (`ControlScheme`)
+## Controles (`MoveTable`, `ControlScheme`)
 
-Uma tabela só, lida pela entrada, pela lista Moves (OPTIONS) e pelo Learn to Play. Segue
-o modo Amateur do original, com gesto vertical: menor ↑, maior ↓.
+Slots como no 2K: até nove comandos por posição, três gestos (RS ↑, RS ↓, R3) em três camadas
+(nada, L1, L2), e o R1 só para os especiais comprados. A tabela `MoveTable.COMMANDS` diz aonde
+cada comando leva; todo clipe do jogo que faz aquilo, para a esquerda ou a direita, é um golpe só,
+e o jogo escolhe o lado. A mesma tabela serve à entrada, à lista Moves (OPTIONS) e ao Learn to Play.
 
 | Intenção | Comando |
 | --- | --- |
-| Movimentos da posição | RS ↑ menor, RS ↓ maior; L1 e L2 abrem variações |
-| Derrubar em pé | L2 + RS ↑ |
-| Pegadas em pé | RS ↑ over-under; L1 + RS ↑ collar tie |
-| Puxar guarda | RS ↓ no clinch, quando há rota |
-| Finalizar ou trocar de chave | R3; L1, L2 e RS → segurado abrem alternativas |
+| Em pé | RS ↑ over-under; L1 + RS ↑ collar tie; RS ↓ puxar guarda; L2 + RS ↑ double leg; L2 + RS ↓ single leg |
+| Por cima no chão | RS ↑ e RS ↓ avançam; L1 abre o outro caminho |
+| Por baixo no chão | RS repõe a guarda; L1 raspa; L2 vai às costas |
+| Finalizar ou trocar de chave | R3, L1 + R3, L2 + R3 |
+| Especial comprado | R1 + RS ou R1 + R3 |
 | Disputa de finalização | RS |
 | Soltar / sair | ○ |
 | Levantar do chão onde houver saída | L3 ou ○ |
@@ -26,6 +28,14 @@ o modo Amateur do original, com gesto vertical: menor ↑, maior ↓.
 | Reverter transição | R2 + RS na primeira metade da janela (clipe `_02`, custo dobrado) |
 | Segurar a posição no chão | R2 segurado (`PositionHold`) |
 
+- **Animação de cada slot** (`MoveLoadout`, `MoveCatalog`, `MoveOption`): sem escolha, o comando
+  sorteia entre as que o atleta tem. Fora da carreira tudo está aberto e a escolha feita no pause
+  fica em `user://moves.cfg`; na carreira vale o que foi comprado (`godot/career/AGENTS.md`). CPU e
+  `BoutSim` não passam por aqui: um golpe novo do jogador não muda o equilíbrio das simuladas.
+- **O que o evento proíbe** sai por `IbjjfScoring.prohibited`, pelo clipe, também do que foi
+  comprado. `run_moves_tests` varre todas as posições com tudo comprado.
+- **Sprawl:** toque em R2 defende a queda e os dois ficam em pé (`BJ_24`); R2 segurado leva ao
+  controle da cabeça.
 - **Segurar** bloqueia as transições do adversário ao abrir a janela, gasta estamina por
   segundo e por bloqueio e não inicia movimento. Só quem segura toca o clipe.
 - **Encadear:** comando dado até 20 quadros antes do fim começa no evento `0xf4` do clipe
@@ -64,6 +74,14 @@ Teclado e celular foram conferidos por teste e captura; ninguém jogou uma luta 
 - Não existe snapdown no original, e o crucifixo não tem entrada
   (`OriginalRoutes.REMOVED_STATES`). Posições com poucas saídas são assim no original.
 - Double leg: `40000_00` → `FC000_00` → final por `DoubleLegFinish`.
+
+### Técnicas do BeJJ (`BejjMoves`)
+
+- Só as sem pegada de lapela que o operador aprovou, escolhidas em `tools/bejj_table.gd`; clipes
+  `BJ_*`. São do jogador, com a meia guarda profunda (`GROUND_DEEPHALFGUARD`) e três finalizações
+  em estágios. O encaixe com as posições do jogo é medido por `tools/measure_bejj_motion.gd`.
+- Refazer: `tools/build_bejj_motion.gd`, com os pares em `analysis/cache/bejj/nogi`, fora do git.
+  `tools/capture_move_stills.gd` refaz as miniaturas da STORE.
 
 ### Chão do UFC Mobile 1 (`UfcGround`)
 
@@ -189,8 +207,13 @@ osso mapeado, e o osso `null` fica no repouso. Sem isso saem corpos tortos.
 - MEU LUTADOR e a montagem da carreira usam fundo neutro, sem a capa.
 - `TitlePresentation.version_text` mostra a versão e a palavra BETA.
 
-## Learn to Play
+## Learn to Play (`PracticeLessons`, `PracticeCoach`)
 
-- Um curso, `PracticeLessons.TABLE`, no bowl do UFC BJJ, com o progresso em
-  `user://learn_to_play.cfg`. As aulas usam sempre o clipe do original.
-- O cartão acende só os comandos da posição atual (`PracticeCoach.light_rows`).
+- Curso para quem nunca lutou, `PracticeLessons.TABLE`, em sete conceitos (`GROUPS`), do andar ao
+  especial, e o treino livre. Cada aula tem uma ideia em uma frase e pede o mesmo movimento três
+  vezes (`REPS`); a regra de cada uma está em `PracticeRules`. Progresso em `user://learn_to_play.cfg`.
+- `PracticeCard` mostra só os comandos da posição atual (`light`), e `PadDemo` repete o gesto no
+  desenho do controle em uso, ou nas teclas. Os desenhos são do gamepad-viewer (`NOTICE.md`).
+- As aulas usam o clipe do original e todos os golpes abertos. A câmera abre espaço para o cartão
+  (`GrapplingCamera.covered_right`).
+- `run_learn_to_play_tests` faz cada aula no controle; aula nova entra na tabela e o teste a pega.

@@ -31,6 +31,12 @@ celular (2014), também por engenharia reversa e para estudo, convertida para o
 esqueleto do jogo. Os direitos são da Electronic Arts e dos demais titulares. O
 aplicativo e os arquivos dele não estão no repositório.
 
+As técnicas à venda na STORE da carreira (`godot/assets/motion_extra/bejj.res`)
+vieram do **BeJJ**, jogo de cartas de jiu-jitsu da Smash Mountain Studio, também
+por engenharia reversa e para estudo, convertidas para o esqueleto do jogo. Os
+direitos são do estúdio, que não participa do projeto. O aplicativo e os
+arquivos dele não estão no repositório.
+
 Dizer que o projeto é educacional não dá ao projeto direito sobre esse
 material.
 
@@ -69,6 +75,7 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | Tripo | arenas, academias, medalhas, pódio, mobília e os tênis e óculos de pódio (a partir de imagens dos produtos) | Modelos gerados na conta do projeto |
 | Debug Drawer, RunSheet e Camera Composition Tools | `godot/addons/` | MIT, texto em cada pasta |
 | Bandeiras (Panayiotis Lipiridis) | `godot/assets/hud/broadcast/flags/` | MIT |
+| [gamepad-viewer](https://github.com/e7d/gamepad-viewer) (Michaël "e7d" Ferrand, © 2017-2020), desenhos dos controles, sem as marcas dos fabricantes | `godot/assets/ui/pad_demo/` | MIT |
 | Barlow, Barlow Condensed e Inter | pastas `fonts/` | SIL OFL 1.1 |
 | [EOS](https://github.com/patrikhuber/eos) e [MediaPipe](https://github.com/google-ai-edge/mediapipe) | processador do Face Scan | Apache-2.0 |
 | [Surrey Face Model](https://github.com/patrikhuber/eos) | processador do Face Scan, fora do repositório | Só uso não comercial |

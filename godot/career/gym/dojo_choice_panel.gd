@@ -37,13 +37,13 @@ static func drills() -> PackedStringArray:
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", PracticeCoach._card_style())
+	add_theme_stylebox_override("panel", PracticeCard.style())
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	custom_minimum_size.x = WIDTH_PX
-	offset_right = -PracticeCoach.MARGIN_PX
-	offset_left = -PracticeCoach.MARGIN_PX - WIDTH_PX
-	offset_top = PracticeCoach.MARGIN_PX
+	offset_right = -PracticeCard.MARGIN_PX
+	offset_left = -PracticeCard.MARGIN_PX - WIDTH_PX
+	offset_top = PracticeCard.MARGIN_PX
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 8)
 	add_child(_rows)

@@ -30,8 +30,8 @@ no chão dos Opens. `EventVenue` monta o local, a treliça de luz e o `FullQuali
 - As áreas traçadas em `VenueWalkwayLayouts` continuam valendo, e a mobília se posiciona por
   elas. Toda peça e pessoa entra em `VenueWalkway.blocked`. Quem acaba dentro de um bloqueio
   pode dar o passo que o afasta do meio.
-- `ArenaQuests` é o quadro de objetivos no alto à direita: ▲▼ marca, a seta aponta, L3
-  recolhe. O prompt de cada coisa só aparece onde ela se faz.
+- `ArenaQuests` é o quadro de objetivos no alto à direita: ▲▼ marca, a seta aponta, ▶ faz na
+  hora o que tem atalho (`act`), L3 recolhe. O prompt de cada coisa só aparece onde ela se faz.
 - `WarmupArea`: tatames, bancos, bolsa e hidratação. O fluxo entre lutas é da carreira
   (`CareerWarmupLobby`, em `godot/career/AGENTS.md`).
 - Duas saídas por arena, uma em cada ponta (`VenueExitDoor`, `VenueLife.EXITS`).
@@ -61,7 +61,11 @@ no chão dos Opens. `EventVenue` monta o local, a treliça de luz e o `FullQuali
   paredes, telões, faixas e dutos. A cadeira dobrável tem a frente em +X
   (`FoldingChairs.MODEL_HEADING`).
 - Todo `Label3D` de arena escreve profundidade (`AdccHallProps.venue_label`), senão troca de
-  ordem com as logos. O número do tatame fica só no chão.
+  ordem com as logos. O número do tatame fica só no chão, abaixo de `ContactShade.TOP_M`: acima
+  dela fica aceso embaixo do atleta.
+- **Tatame do ADCC Open:** o relevo da trama é baixo (`AdccArenaVenue.WEAVE_RELIEF`) e só gente faz
+  sombra (`ShadowBudget.stop_casting`). Relevo alto cintila de longe, e as treliças do teto riscavam
+  o tatame de preto.
 
 ## Pódio
 

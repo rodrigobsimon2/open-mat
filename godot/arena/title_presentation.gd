@@ -504,6 +504,7 @@ func launch_practice() -> GrapplingArena:
 	## LEARN TO PLAY: the arena with the coach, no clock and no opponent AI.
 	var arena: GrapplingArena = (load(ARENA_SCENE_PATH) as PackedScene).instantiate() as GrapplingArena
 	arena.ruleset = "ufc_bjj"
+	arena.loadout = MoveLoadout.of_player()
 	arena.practice = true
 	# The bowl is the UFC BJJ's: both wear its uniform (operator 17/12/2026).
 	arena.event_uniform = true

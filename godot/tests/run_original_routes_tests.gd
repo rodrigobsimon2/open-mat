@@ -85,12 +85,17 @@ func _test_new_states_have_idles() -> void:
 
 func _test_hud_lists_directions() -> void:
 	_arena.blue_track = "A"
-	var hints: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_arena.routes_for("GROUND_SIDECTRL"), "GROUND_SIDECTRL")))
+	var hints: String = _listed("GROUND_SIDECTRL")
 	_expect("RS ↑" in hints, "HUD shows RS ↑ for side control")
-	var guard: String = "\n".join(ControlScheme.lines(ControlScheme.layout(_arena.routes_for("GROUND_BUTTERFLYGUARDCLINCH"), "GROUND_BUTTERFLYGUARDCLINCH")))
-	# HV203 and HV204 both remain available in the Amateur layout.
-	_expect(guard.count("Pass the Guard -> Side Control") == 2, "a pass is named and offered to both sides: %s" % guard)
+	var guard: String = _listed("GROUND_BUTTERFLYGUARDCLINCH")
+	# HV203 and HV204 are one command, to either side.
+	_expect(guard.count("Pass the Guard -> Side Control") == 1, "a pass is named and offered once: %s" % guard)
 	_expect("Pass the Guard" not in hints, "moves between top positions are not passes")
+
+
+func _listed(state: String) -> String:
+	## The Moves list of a position in the arena, a line per command.
+	return "\n".join(ControlScheme.layout(_arena.routes_for(state), state).map(func(entry: ControlScheme.Binding) -> String: return "[%s] %s" % [entry.input, entry.label]))
 
 
 func _enter(state: String, blue: String, side: int) -> void:

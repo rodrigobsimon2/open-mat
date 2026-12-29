@@ -43,8 +43,9 @@ checkpoint nem lista de próximos passos.
   (`SUBMIT_ISOLATION_*`) não entra sem pedido.
 - **Fidelidade ao original.** Use animações e dados lidos por REA em vez de
   aproximações. O gabarito é o original rodando.
-- **Sem kimono.** O kimono saiu do jogo em 27/12/2026 e continua num projeto à parte, em
-  Unity, na pasta `open-mat-kimono`. Nada dele volta para cá sem pedido.
+- **Sem kimono.** O kimono saiu do jogo em 27/12/2026, e o projeto à parte foi cancelado e
+  apagado em 28/12/2026. Do BeJJ, só entram os clipes sem pegada de lapela que o operador
+  aprovar.
 - **A carreira é o foco.** Uma decisão e um preço por tela; competir custa energia e
   fadiga, e o custo aparece antes de confirmar.
 - **Realismo de nível pro.** Maioria das lutas por pontos, placar apertado, e nenhum

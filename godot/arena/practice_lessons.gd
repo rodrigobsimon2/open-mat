@@ -1,155 +1,183 @@
 class_name PracticeLessons
 extends RefCounted
-## The Learn to Play lessons as one table: where the pair starts, what the
-## player does and what completes the drill. Reworked 03/12/2026 (operator:
-## "o intuito não é o cara ficar preso e sim ensinar conceitos"): one lesson
-## per idea of the game (range, grips, takedowns, passing, taking the back,
-## finishing, and from underneath: sweeping, escaping, reversing), not one per
-## technique. A step names a route slot, never a button: the coach asks
-## ControlScheme for the input, so the card always shows what the pad does.
-## Before, the text was typed by hand and three lessons named a gesture that
-## the arena read as another move (turtle -> crucifix, side control -> S-mount,
-## mount -> side control).
-## Lesson order is PracticeCoach's enum. Fields:
-##   start / bottom / distance  position, Blue underneath, standing gap (m)
-##   intro / outro              plain lines before / after the commands
-##   steps                      {"slot", "at", "track", "do"} or {"keys", "do"};
-##                              "alt" marks another way to do the same step
-##   goal / top / via           positions that complete it, Blue's role there
-##                              (default on top), position to pass through
-##   red_slot                   Red attacks with this route every few seconds
-##                              (the R2 drills); "defense": "block" completes
-##                              on the first block, otherwise the goal does
-## Since 05/12/2026 the browser groups lessons by GROUPS (order()), and lessons
-## added later are appended to the table so saved progress keeps its indices.
-## Example: PracticeLessons.cue(PracticeLessons.TABLE[2])
+## The Learn to Play lessons as one table: what each one is about, where the pair starts, what the
+## player does and what counts as done. Redone on 29/12/2026 (operator: "separando por conceitos,
+## começando pelo básico, mais intuitivo, ensinando para uma pessoa que seja leiga em grappling
+## mesmo, coloque para repetir o mesmo movimento 3x"): one move a lesson, REPS times, the concepts
+## in the order someone who never saw the sport needs them. No text names a button: the coach asks
+## the player's MoveLoadout, so the card and the pad beside it always show what the pad does.
+## Fields:
+##   id                         name kept in the saved progress and used by the academy's drills
+##   idea                       what it is and why, for who never heard of it
+##   start / bottom             position, Blue underneath
+##   distances                  standing gap (m) of each repetition
+##   steps                      {"to": next position} or {"slot"} (submissions, let go) or {"keys"},
+##                              with "do", what the body does, and "at" when it is another position
+##   goal / top                 positions that count as done, Blue's role there (default on top;
+##                              null either)
+##   via                        position to pass through
+##   rule                       done some other way (PracticeRules)
+##   red_slot                   Red tries this route every few seconds; "defense": "block" counts
+##                              the first block, otherwise the goal does
+## Example: PracticeLessons.rows(PracticeLessons.TABLE[PracticeLessons.index("mount")])
 
-const GROUPS: PackedStringArray = ["ON THE FEET", "ON TOP", "UNDERNEATH", "DEFENSE", "SUBMISSIONS", "FREE PLAY"]
-const DEFENSE_GROUP: int = 3
+const REPS: int = 3
+const FREE: String = "free"
+## The concepts, in teaching order: [name, what it is about].
+const GROUPS: Array[Dictionary] = [
+	{"title": "FIRST STEPS", "idea": "Get close, grab and let go."},
+	{"title": "TAKEDOWNS", "idea": "Bring Red to the mat and land on top."},
+	{"title": "ON TOP", "idea": "Climb from the legs to the back, one position at a time."},
+	{"title": "UNDERNEATH", "idea": "On your back the fight goes on. Get out or turn it around."},
+	{"title": "DEFENSE", "idea": "Red attacks too. Stop the move as it starts."},
+	{"title": "SUBMISSIONS", "idea": "Make Red tap and the fight is over."},
+	{"title": "SPECIAL MOVES", "idea": "The flashiest ones have a button of their own."},
+	{"title": "FREE PRACTICE", "idea": "No lesson, just you and a partner."},
+]
 const TABLE: Array[Dictionary] = [
-	{"title": "Footwork", "group": 0, "steps": [{"keys": "LS", "do": "Step around the mat. The camera sets the direction."}]},
-	{"title": "Take a grip", "group": 0, "goal": ["CLINCH_L_SCT", "CLINCH_OVERUNDER"],
-		"steps": [{"keys": "LS", "do": "Close the distance: the C over your stamina bar lights up in range."},
-			{"slot": "minor", "do": "Collar tie: one hand behind the neck."},
-			{"alt": true, "slot": "major", "do": "Over-under: one arm under, one over."}]},
-	{"title": "Double leg", "group": 0, "distance": 2.4,
-		"steps": [{"keys": "LS", "do": "Step in until the T over your stamina bar turns green."},
-			{"slot": "takedown", "do": "Shoot: drop your level and drive through both legs."}],
-		"outro": "A clean shot lands in side control; a scrambled one, in half guard."},
-	{"title": "Sprawl", "group": 3, "intro": "Red shoots every few seconds.", "red_slot": "takedown", "defense": "block",
-		"steps": [{"keys": "R2", "do": "Squeeze as the shot starts: you sprawl and stay up."}]},
-	{"title": "Walk and break the clinch", "group": 0, "start": "CLINCH_L_SCT", "goal": ["NEUTRAL"],
-		"steps": [{"keys": "LS", "do": "Walk Red around the mat without letting go."},
-			{"slot": "escape", "do": "Push off and break the grip."}]},
-	{"title": "Collar tie takedown", "group": 0, "start": "CLINCH_L_SCT", "goal": ["GROUND_SIDECTRL"],
-		"intro": "From the single collar tie, step across for the outside reap.",
-		"steps": [{"slot": "takedown", "do": "Reap the outside leg (osoto gari)."}]},
-	{"title": "Judo throws", "group": 0, "start": "CLINCH_OVERUNDER", "goal": ["GROUND_SIDECTRL", "GROUND_HALFGUARD"],
-		"steps": [{"slot": "takedown", "do": "Hip throw: turn in and load Red over your hip."},
-			{"alt": true, "slot": "trip", "do": "Inside trip: hook the leg and drive Red back."}]},
-	{"title": "Take the back standing", "group": 0, "start": "CLINCH_D_UNDER", "goal": ["GROUND_BACKSIDECTRL"], "via": "CLINCH_BACK",
-		"steps": [{"slot": "cmd1006", "do": "Duck under the arm and circle behind Red."},
-			{"slot": "cmd1006", "at": "CLINCH_BACK", "do": "Drag Red down. You finish on top of the turtle."}],
-		"outro": "From behind, the other takedown is the valley drop to side control."},
-	{"title": "Pull guard", "group": 0, "start": "CLINCH_L_SCT", "goal": ["GROUND_OPENGUARDCLINCH"], "top": false,
-		"steps": [{"slot": "pull", "do": "Sit down and pull closed guard."}]},
-	{"title": "Open and pass the guard", "group": 1, "start": "GROUND_OPENGUARDCLINCH", "goal": ["GROUND_SIDECTRL"], "via": "GROUND_OPENGUARD",
-		"steps": [{"slot": "minor", "do": "Posture up and open Red's legs."},
-			{"slot": "major", "at": "GROUND_OPENGUARD", "do": "Throw the legs aside and pass to side control."}]},
-	{"title": "Pass the half guard", "group": 1, "start": "GROUND_HALFGUARD", "goal": ["GROUND_SIDECTRL"],
-		"steps": [{"slot": "minor", "do": "Free the knee and flatten Red in side control."}]},
-	{"title": "Side control to mount", "group": 1, "start": "GROUND_SIDECTRL", "goal": ["GROUND_MOUNT"],
-		"steps": [{"slot": "major", "do": "Slide your knee across the belly and sit up in full mount."}]},
-	{"title": "Mount to the back", "group": 1, "start": "GROUND_MOUNT", "goal": ["GROUND_BACKMOUNTNORMAL"],
-		"steps": [{"slot": "major", "do": "Follow as Red turns away and put your hooks in."}]},
-	{"title": "Take the back from the turtle", "group": 1, "start": "GROUND_BACKSIDECTRL", "goal": ["GROUND_BACKMOUNTNORMAL"],
-		"steps": [{"slot": "major", "do": "Insert your hooks one at a time, chest glued to Red."}]},
-	{"title": "Sweep from the guard", "group": 2, "start": "GROUND_OPENGUARDCLINCH", "bottom": true, "goal": ["GROUND_SIDECTRL"],
-		"steps": [{"slot": "minor", "do": "Off-balance Red and come up on top."}]},
-	{"title": "Sweep from half guard", "group": 2, "start": "GROUND_HALFGUARD", "bottom": true, "goal": ["GROUND_HALFGUARD"],
-		"steps": [{"slot": "cmd1011", "do": "Get under Red and roll through. You come up on top."}]},
-	{"title": "Escape side control", "group": 2, "start": "GROUND_SIDECTRL", "bottom": true, "goal": ["GROUND_OPENGUARDCLINCH"], "top": false,
-		"steps": [{"slot": "cmd1006", "do": "Shrimp away and put Red back in your guard."}]},
-	{"title": "Escape the mount", "group": 2, "start": "GROUND_MOUNT", "bottom": true, "goal": ["GROUND_HALFGUARD"], "top": false,
-		"steps": [{"slot": "cmd1011", "do": "Trap a leg with your knees: half guard."}]},
-	{"title": "Reverse from the turtle", "group": 2, "start": "GROUND_BACKSIDECTRL", "bottom": true, "goal": ["GROUND_SIDECTRL", "GROUND_OPENGUARD"], "top": null,
-		"steps": [{"slot": "cmd1011", "do": "Sit through and come out on top in side control."},
-			{"alt": true, "slot": "cmd1001", "do": "Or roll to your back and recover the guard."}]},
-	{"title": "Escape the back", "group": 2, "start": "GROUND_BACKMOUNTNORMAL", "bottom": true, "goal": ["GROUND_OPENGUARD"],
-		"steps": [{"slot": "cmd1011", "do": "Slide your shoulders to the mat and turn in.\nYou come up inside Red's guard."}]},
-	{"title": "Finish a submission", "group": 4, "start": "GROUND_SIDECTRL",
-		"steps": [{"slot": "sub", "do": "Isolate the arm for the kimura."},
-			{"keys": "RS", "do": "Push fully to chase Red's arc with yours.\nEase off to stay on it until Red taps."}]},
-	{"title": "Choose a submission", "group": 4, "start": "GROUND_MOUNT", "intro": "Choose either submission from mount.",
-		"steps": [{"slot": "sub", "do": "Arm triangle"}, {"alt": true, "slot": "sub_alt", "do": "Armbar"}]},
-	{"title": "Chain two submissions", "group": 4, "start": "GROUND_OPENGUARDCLINCH", "bottom": true,
+	{"id": "walk", "title": "Move around", "group": 0, "rule": "walk",
+		"idea": "You attack from up close and rest from afar.",
+		"steps": [{"keys": "LS", "do": "Walk around the mat."}]},
+	{"id": "grab", "title": "Grab Red", "group": 0, "goal": ["CLINCH_OVERUNDER"],
+		"idea": "Nobody goes down without a grip. Two fighters holding each other on their feet are in the clinch.",
+		"steps": [{"to": "CLINCH_OVERUNDER", "do": "Reach in: one arm under, one arm over."}]},
+	{"id": "neck", "title": "Same gesture, other move", "group": 0, "goal": ["CLINCH_L_SCT"],
+		"idea": "Holding a button on the shoulder of the pad changes what the gesture does. Here it grabs the neck.",
+		"steps": [{"to": "CLINCH_L_SCT", "do": "Put a hand behind Red's neck: the collar tie."}]},
+	{"id": "let_go", "title": "Let go", "group": 0, "start": "CLINCH_L_SCT", "goal": ["NEUTRAL"],
+		"idea": "Bad grip? Push away and start again.",
+		"steps": [{"slot": "escape", "do": "Push off and break the grip."}]},
+	{"id": "distance", "title": "Read the distance", "group": 0, "rule": "range", "distances": [2.4, 1.0, 2.9],
+		"idea": "The letters over your stamina bar say what reaches Red: A attack, C clinch, T takedown. Grey does not reach, amber reaches, green is perfect.",
+		"steps": [{"keys": "LS", "do": "Walk until the T turns green and stay there."}]},
+	{"id": "double_leg", "title": "Double leg", "group": 1, "rule": "takedown", "distances": [2.4],
+		"idea": "The most common takedown: duck under the arms and take both legs.",
+		"steps": [{"keys": "LS", "do": "Step in until the T turns green."},
+			{"slot": "takedown", "do": "Shoot and drive through both legs."}]},
+	{"id": "reap", "title": "Reap the leg", "group": 1, "start": "CLINCH_L_SCT", "goal": ["GROUND_SIDECTRL"],
+		"idea": "With a hand on the neck, sweep the leg that holds Red up.",
+		"steps": [{"slot": "takedown", "do": "Step across and reap the outside leg."}]},
+	{"id": "hip_throw", "title": "Hip throw", "group": 1, "start": "CLINCH_OVERUNDER", "goal": ["GROUND_SIDECTRL"],
+		"idea": "With one arm under and one over, your hip is the lever.",
+		"steps": [{"slot": "takedown", "do": "Turn in, load Red on your hip and throw."}]},
+	{"id": "inside_trip", "title": "Inside trip", "group": 1, "start": "CLINCH_OVERUNDER", "goal": ["GROUND_HALFGUARD"],
+		"idea": "Same grip, the opposite gesture: now Red falls backwards.",
+		"steps": [{"to": "GROUND_HALFGUARD", "do": "Hook the leg from inside and push."}]},
+	{"id": "back_standing", "title": "Get behind Red", "group": 1, "start": "CLINCH_D_UNDER", "via": "CLINCH_BACK", "goal": ["GROUND_BACKSIDECTRL"],
+		"idea": "With both arms under Red's, walk to the back: from there Red cannot grab you.",
+		"steps": [{"to": "CLINCH_BACK", "do": "Duck under the arm and go behind."},
+			{"to": "GROUND_BACKSIDECTRL", "at": "CLINCH_BACK", "do": "Drag Red to the mat."}]},
+	{"id": "pull_guard", "title": "Pull guard", "group": 1, "start": "CLINCH_L_SCT", "goal": ["GROUND_OPENGUARDCLINCH"], "top": false,
+		"idea": "You may also go down on purpose, with your legs around Red. That is the guard, and you can attack from it.",
+		"steps": [{"slot": "pull", "do": "Sit down and close your legs around Red."}]},
+	{"id": "open_guard", "title": "Open the legs", "group": 2, "start": "GROUND_OPENGUARDCLINCH", "goal": ["GROUND_OPENGUARD"],
+		"idea": "Red's legs locked around you are the closed guard. You go nowhere until they open.",
+		"steps": [{"to": "GROUND_OPENGUARD", "do": "Straighten your back and open the legs."}]},
+	{"id": "pass_open", "title": "Pass the legs", "group": 2, "start": "GROUND_OPENGUARD", "goal": ["GROUND_SIDECTRL"],
+		"idea": "Getting past the legs is passing the guard. You land in side control: chest on chest.",
+		"steps": [{"to": "GROUND_SIDECTRL", "do": "Throw the legs aside and go around."}]},
+	{"id": "pass_guard", "title": "Open and pass", "group": 2, "start": "GROUND_OPENGUARDCLINCH", "via": "GROUND_OPENGUARD", "goal": ["GROUND_SIDECTRL"],
+		"idea": "Now both in a row. A good attack never stops at the first move.",
+		"steps": [{"to": "GROUND_OPENGUARD", "do": "Open the legs."},
+			{"to": "GROUND_SIDECTRL", "at": "GROUND_OPENGUARD", "do": "Throw them aside and pass."}]},
+	{"id": "half_pass", "title": "Free your leg", "group": 2, "start": "GROUND_HALFGUARD", "goal": ["GROUND_SIDECTRL"],
+		"idea": "Red holds only one of your legs: that is the half guard. Free it and you are past.",
+		"steps": [{"to": "GROUND_SIDECTRL", "do": "Pull the knee out and flatten Red."}]},
+	{"id": "mount", "title": "Mount", "group": 2, "start": "GROUND_SIDECTRL", "goal": ["GROUND_MOUNT"],
+		"idea": "Sitting on Red's belly is the mount, one of the two best places there are.",
+		"steps": [{"to": "GROUND_MOUNT", "do": "Slide your knee across the belly and sit up."}]},
+	{"id": "mount_to_back", "title": "Take the back", "group": 2, "start": "GROUND_MOUNT", "goal": ["GROUND_BACKMOUNTNORMAL"],
+		"idea": "The other best place is the back: Red cannot see you nor reach you.",
+		"steps": [{"to": "GROUND_BACKMOUNTNORMAL", "do": "Follow as Red turns and put your feet inside."}]},
+	{"id": "turtle_back", "title": "Attack the turtle", "group": 2, "start": "GROUND_BACKSIDECTRL", "goal": ["GROUND_BACKMOUNTNORMAL"],
+		"idea": "Red on the knees, curled up, is the turtle. The back is right there.",
+		"steps": [{"to": "GROUND_BACKMOUNTNORMAL", "do": "Put your feet inside, chest glued to Red."}]},
+	{"id": "hold", "title": "Hold the position", "group": 2, "start": "GROUND_SIDECTRL", "red_slot": "cmd1006", "defense": "block",
+		"idea": "Getting there is half the work. Red tries to leave every few seconds.",
+		"steps": [{"keys": "R2", "do": "Squeeze as Red moves and nothing changes."}]},
+	{"id": "sweep", "title": "Sweep", "group": 3, "start": "GROUND_OPENGUARDCLINCH", "bottom": true, "goal": ["GROUND_SIDECTRL"],
+		"idea": "With your legs around Red you are in the guard. A sweep turns Red over and you end on top.",
+		"steps": [{"to": "GROUND_SIDECTRL", "do": "Take the balance away and roll on top."}]},
+	{"id": "recover", "title": "Bring the guard back", "group": 3, "start": "GROUND_SIDECTRL", "bottom": true, "goal": ["GROUND_OPENGUARDCLINCH"], "top": false,
+		"idea": "Red passed your legs. Put them back between you two.",
+		"steps": [{"to": "GROUND_OPENGUARDCLINCH", "do": "Slide your hips away and close your legs around Red."}]},
+	{"id": "mount_escape", "title": "Escape the mount", "group": 3, "start": "GROUND_MOUNT", "bottom": true, "goal": ["GROUND_HALFGUARD"], "top": false,
+		"idea": "Red sits on you: do not stay there. Catch one leg and breathe.",
+		"steps": [{"to": "GROUND_HALFGUARD", "do": "Trap a leg between your knees."}]},
+	{"id": "half_sweep", "title": "Turn the half guard", "group": 3, "start": "GROUND_HALFGUARD", "bottom": true, "goal": ["GROUND_HALFGUARD"],
+		"idea": "Holding one leg you can still turn Red over.",
+		"steps": [{"to": "GROUND_HALFGUARD", "do": "Get under Red and roll through."}]},
+	{"id": "turtle_escape", "title": "Out of the turtle", "group": 3, "start": "GROUND_BACKSIDECTRL", "bottom": true, "goal": ["GROUND_SIDECTRL"],
+		"idea": "You are on your knees with Red on your back. Move before the feet come in.",
+		"steps": [{"to": "GROUND_SIDECTRL", "do": "Sit through and come out on top."}]},
+	{"id": "back_escape", "title": "Escape the back", "group": 3, "start": "GROUND_BACKMOUNTNORMAL", "bottom": true, "goal": ["GROUND_OPENGUARD"],
+		"idea": "The worst place to be. Get your back on the mat and turn to face Red.",
+		"steps": [{"to": "GROUND_OPENGUARD", "do": "Slide your shoulders to the mat and turn in."}]},
+	{"id": "stand_up", "title": "Stand up", "group": 3, "start": "GROUND_OPENGUARD", "bottom": true, "goal": ["NEUTRAL"],
+		"idea": "When the ground is going badly, go back to your feet.",
+		"steps": [{"slot": "escape", "do": "Put a hand on the mat, pull your hips out and stand."}]},
+	{"id": "sprawl", "title": "Stop the takedown", "group": 4, "red_slot": "takedown", "defense": "block",
+		"idea": "Red dives at your legs every few seconds. Throwing your legs back is the sprawl.",
+		"steps": [{"keys": "R2", "do": "Squeeze as the shot starts."}]},
+	{"id": "block_pass", "title": "Block a move", "group": 4, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "defense": "block",
+		"idea": "The same button stops moves on the ground. Red tries to mount you.",
+		"steps": [{"keys": "R2", "do": "Squeeze as Red moves and stay where you are."}]},
+	{"id": "reverse", "title": "Block and reverse", "group": 4, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "goal": ["GROUND_SIDECTRL"],
+		"idea": "Better than stopping is ending on top. It has to be early, and it costs twice the stamina.",
+		"steps": [{"keys": "R2 + RS", "do": "Both together, right at the start of the move."}]},
+	{"id": "choke", "title": "Rear naked choke", "group": 5, "rule": "tap", "start": "GROUND_BACKMOUNTNORMAL", "hold": ["SUBMIT_RNC"],
+		"idea": "The most famous submission, from the back. Blue chases red on the ring: keep them together until Red taps.",
+		"steps": [{"slot": "sub", "do": "Slide the arm under the chin."},
+			{"keys": "RS", "at": "SUBMIT_RNC", "do": "Push to run after the red arc. Ease off to stay on it."}]},
+	{"id": "kimura", "title": "Kimura", "group": 5, "rule": "tap", "start": "GROUND_SIDECTRL", "hold": ["SUBMIT_KIMURA_SIDE"],
+		"idea": "A lock on the shoulder, from side control. The same button always starts a submission.",
+		"steps": [{"slot": "sub", "do": "Trap the arm and bend it."},
+			{"keys": "RS", "at": "SUBMIT_KIMURA_SIDE", "do": "Run after the red arc until Red taps."}]},
+	{"id": "armbar", "title": "Armbar", "group": 5, "start": "GROUND_MOUNT", "goal": ["SUBMIT_ARMBAR_MOUNT"],
+		"idea": "Each position has up to three submissions. This one stretches the elbow.",
+		"steps": [{"slot": "sub_alt", "do": "Swing a leg over the head and fall back with the arm."}]},
+	{"id": "triangle", "title": "Triangle", "group": 5, "start": "GROUND_OPENGUARDCLINCH", "bottom": true, "goal": ["SUBMIT_TRIANGLE_GUARD"],
+		"idea": "Who is underneath attacks too: your legs close around the neck and one arm.",
+		"steps": [{"slot": "sub", "do": "Lock your legs around the neck."}]},
+	{"id": "chain", "title": "One attack into another", "group": 5, "start": "GROUND_OPENGUARDCLINCH", "bottom": true, "via": "SUBMIT_TRIANGLE_GUARD",
+		"goal": ["SUBMIT_ARMBAR_GUARD"], "idea": "Red defends the first one and leaves the arm for the second.",
 		"steps": [{"slot": "sub", "do": "Lock the triangle."},
-			{"slot": "sub_fourth", "at": "SUBMIT_TRIANGLE_GUARD", "track": "A", "do": "Once it is locked, switch to the armbar."}]},
-	{"title": "Flying armbar", "group": 4, "start": "CLINCH_L_SCT", "goal": ["SUBMIT_ARMBAR_GUARD"],
-		"steps": [{"slot": "sub", "do": "Jump: swing a leg over Red's head and hang on the arm."},
-			{"keys": "RS", "do": "Finish it."}]},
-	{"title": "Kani basami", "group": 4, "distance": 1.5,
-		"steps": [{"keys": "LS", "do": "Keep the A over your stamina bar green."},
-			{"slot": "sub_alt", "do": "Scissor Red's legs and fall into the inside heel hook."}]},
-	{"title": "Escape a submission", "group": 3, "start": "SUBMIT_KIMURA_SIDE", "bottom": true, "intro": "Red has a kimura locked.",
-		"steps": [{"keys": "RS", "do": "Steer your blue arc away from Red's arc.\nA full push runs, a light push adjusts."}],
-		"outro": "Win the chase and you escape into your own position, often on top."},
-	{"title": "Free practice", "group": 5, "intro": "Play freely with your partner.",
-		"steps": [{"keys": "OPTIONS", "do": "Moves lists this position's commands."}]},
-	{"title": "Block a pass", "group": 3, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "defense": "block",
-		"intro": "Red tries to mount you every few seconds.",
-		"steps": [{"keys": "R2", "do": "Squeeze as Red moves: you stop it and stay put."}]},
-	{"title": "Reverse a move", "group": 3, "start": "GROUND_SIDECTRL", "bottom": true, "red_slot": "major", "goal": ["GROUND_SIDECTRL"],
-		"intro": "Red tries to mount you every few seconds.",
-		"steps": [{"keys": "R2 + RS", "do": "Use both inputs together at the start to reverse and land on top."}],
-		"outro": "A late input only blocks. Reversing costs twice as much stamina."},
-	{"title": "Stand back up", "group": 2, "start": "GROUND_OPENGUARD", "bottom": true, "goal": ["NEUTRAL"],
-		"steps": [{"slot": "escape", "do": "Post a hand, pull your hips out and stand up."}]},
-	{"title": "Leg locks", "group": 4, "start": "GROUND_HALFGUARD", "goal": ["SUBMIT_KNEEBAR", "SUBMIT_TOEHOLD", "SUBMIT_ACHILLES"],
-		"intro": "From top half guard, follow the prompts for each leg lock.",
-		"steps": [{"slot": "sub_alt", "do": "Kneebar"}, {"alt": true, "slot": "sub_fourth", "do": "Toe hold"},
-			{"alt": true, "slot": "sub_page2", "do": "Achilles lock"}]},
-	{"title": "Front headlock chokes", "group": 4, "start": "GROUND_SPRAWLNORMAL",
-		"goal": ["SUBMIT_GUILLOTINE_SPRAWL", "SUBMIT_LINEAR_GUILLOTINECHOKE", "SUBMIT_LINEAR_PERUVIANNECKTIE", "SUBMIT_LINEAR_HUGGINGGUILLOTINECHOKE"],
-		"intro": "After a sprawl you hold Red's head. Four chokes from here:",
-		"steps": [{"slot": "sub_third", "do": "Peruvian necktie"}, {"alt": true, "slot": "sub", "do": "Anaconda"},
-			{"alt": true, "slot": "sub_alt", "do": "Guillotine"}, {"alt": true, "slot": "sub_fourth", "do": "Arm-in guillotine"}]},
-	# Operator 19/12/2026: "adicione no learn to play como funciona o ACT pois hoje está
-	# implicito" (RangeLetters). Any of the three entries completes it.
-	{"title": "Read the range: A C T", "group": 0, "distance": 2.4,
-		"intro": "Three letters sit over your stamina bar. Grey: out of reach. Amber: in reach. Green: the ideal distance.",
-		"steps": [{"keys": "LS", "do": "Walk in and out and watch each letter change colour."},
-			{"slot": "sub_alt", "do": "A, attack: the kani basami, from the longest range."},
-			{"alt": true, "slot": "takedown", "do": "T, takedown: the double leg."},
-			{"alt": true, "slot": "minor", "do": "C, clinch: the collar tie, from up close."}],
-		"outro": "Enter on green: Red gets 4 fewer frames to defend."},
+			{"slot": "sub_fourth", "at": "SUBMIT_TRIANGLE_GUARD", "track": "A", "do": "Switch to the arm."}]},
+	{"id": "kneebar", "title": "Kneebar", "group": 5, "start": "GROUND_HALFGUARD", "goal": ["SUBMIT_KNEEBAR"],
+		"idea": "Legs can be attacked too. This one stretches the knee.",
+		"steps": [{"slot": "sub_alt", "do": "Turn, hug the leg and fall back."}]},
+	{"id": "guillotine", "title": "Guillotine", "group": 5, "start": "GROUND_SPRAWLNORMAL", "goal": ["SUBMIT_LINEAR_GUILLOTINECHOKE"],
+		"idea": "After you stop a takedown, Red's head is under your chest. Take the neck.",
+		"steps": [{"slot": "sub_alt", "do": "Wrap the neck and squeeze."}]},
+	{"id": "survive", "title": "Escape a submission", "group": 5, "rule": "slip", "start": "SUBMIT_KIMURA_SIDE", "bottom": true,
+		"idea": "Now Red has your arm. You are still blue, but this time you run.",
+		"steps": [{"keys": "RS", "do": "Keep your blue arc away from the red one."}]},
+	{"id": "flying_armbar", "title": "Flying armbar", "group": 6, "start": "CLINCH_L_SCT", "goal": ["SUBMIT_ARMBAR_GUARD"],
+		"idea": "Special moves are risky and beautiful. In the career you buy them in the STORE.",
+		"steps": [{"slot": "sub", "do": "Jump, throw a leg over the head and hang on the arm."}]},
+	{"id": "kani_basami", "title": "Kani basami", "group": 6, "distances": [1.5], "goal": ["SUBMIT_INSIDE_HEELHOOK"],
+		"idea": "A scissor on the legs that falls straight into a leg lock. The A over your bar must be green.",
+		"steps": [{"slot": "sub_alt", "do": "Scissor Red's legs and take the foot."}]},
+	{"id": FREE, "title": "Free practice", "group": 7,
+		"idea": "Use what you learned. Moves, in the pause menu, lists what each position offers.",
+		"steps": [{"keys": "OPTIONS", "do": "Pause and open Moves."}]},
 ]
 
 
-static func order() -> Array[int]:
-	## Lesson indices as the browser lists them: by group, then table order.
-	var out: Array[int] = []
-	for group: int in range(GROUPS.size()):
-		out.append_array(in_group(group))
-	return out
+static func taught() -> int:
+	## Lessons there are to finish: all but the free practice.
+	return TABLE.size() - 1
+
+
+static func index(id: String) -> int:
+	return TABLE.find_custom(func(lesson: Dictionary) -> bool: return lesson["id"] == id)
 
 
 static func in_group(group: int) -> Array[int]:
 	var out: Array[int] = []
-	for index: int in range(TABLE.size()):
-		if int(TABLE[index]["group"]) == group:
-			out.append(index)
-	return out
-
-
-static func rows(lesson: Dictionary) -> Array[Dictionary]:
-	## The card's command rows: {"keys", "do", "alt", "at"} with the pad input resolved;
-	## "at" is the position the command belongs to (the same input does another move
-	## elsewhere: L2 + RS ↓ in double underhooks is not the drag from the back).
-	var out: Array[Dictionary] = []
-	for step: Dictionary in lesson["steps"]:
-		var at: String = str(step.get("at", start_state(lesson)))
-		out.append({"keys": keys_for(lesson, step), "do": str(step["do"]), "alt": bool(step.get("alt", false)), "at": at})
+	for at: int in range(TABLE.size()):
+		if int(TABLE[at]["group"]) == group:
+			out.append(at)
 	return out
 
 
@@ -157,25 +185,48 @@ static func start_state(lesson: Dictionary) -> String:
 	return str(lesson.get("start", "NEUTRAL"))
 
 
-static func keys_for(lesson: Dictionary, step: Dictionary) -> String:
+static func distance(lesson: Dictionary, rep: int = 0) -> float:
+	var all: Array = lesson.get("distances", [StandingEntry.DEFENDER_IDLE_GAP_M])
+	return float(all[rep % all.size()])
+
+
+static func rows(lesson: Dictionary, loadout: MoveLoadout = null) -> Array[Dictionary]:
+	## The card's command rows: {"keys", "do", "at"} with the pad input resolved; "at" is the
+	## position the command belongs to (the same input does another move elsewhere).
+	var out: Array[Dictionary] = []
+	for step: Dictionary in lesson["steps"]:
+		out.append({"keys": keys_for(lesson, step, loadout), "do": str(step["do"]), "at": _place(lesson, step)})
+	return out
+
+
+static func _place(lesson: Dictionary, step: Dictionary) -> String:
+	return str(step.get("at", start_state(lesson)))
+
+
+static func slot_for(lesson: Dictionary, step: Dictionary, loadout: MoveLoadout = null) -> String:
+	## The route a step asks for: its own slot, or the command that leads to the position it names
+	## with Blue in the lesson's role. "" when the pad does not reach it.
+	if step.has("slot"):
+		return str(step["slot"])
+	var routes: Dictionary = _routes(lesson, step, loadout)
+	var bottom: bool = lesson.get("top", true) == false and str(step["to"]) in (lesson["goal"] as Array)
+	for slot: String in routes:
+		var entry: Dictionary = routes[slot]
+		if entry.has("input") and str(entry["next"]) == str(step["to"]) and str(entry.get("then", "A")) == ("B" if bottom else "A"):
+			return slot
+	return ""
+
+
+static func _routes(lesson: Dictionary, step: Dictionary, loadout: MoveLoadout) -> Dictionary:
+	var track: String = str(step.get("track", "B" if lesson.get("bottom", false) else "A"))
+	return (loadout if loadout != null else MoveLoadout.new()).routes(_place(lesson, step), track)
+
+
+static func keys_for(lesson: Dictionary, step: Dictionary, loadout: MoveLoadout = null) -> String:
 	## Pad input of a step, from ControlScheme ("" when the route is missing).
 	if step.has("keys"):
 		return str(step["keys"])
-	var state: String = str(step.get("at", start_state(lesson)))
-	var track: String = str(step.get("track", "B" if lesson.get("bottom", false) else "A"))
-	return ControlScheme.glyph(GrapplingArena._routes_for_track(state, track), state, str(step["slot"]))
-
-
-static func cue(lesson: Dictionary) -> String:
-	## Card text: intro, then one "<input>   <what the body does>" per step.
-	var lines: PackedStringArray = PackedStringArray()
-	if lesson.has("intro"):
-		lines.append(LocalText.message(str(lesson["intro"])))
-	for step: Dictionary in lesson["steps"]:
-		lines.append("%s   %s" % [keys_for(lesson, step), LocalText.message(str(step["do"]))])
-	if lesson.has("outro"):
-		lines.append(LocalText.message(str(lesson["outro"])))
-	return "\n".join(lines)
+	return ControlScheme.glyph(_routes(lesson, step, loadout), _place(lesson, step), slot_for(lesson, step, loadout))
 
 
 static func reached(lesson: Dictionary, state: String, blue_track: String, visited: Dictionary) -> bool:
@@ -186,3 +237,12 @@ static func reached(lesson: Dictionary, state: String, blue_track: String, visit
 		return false
 	var top: Variant = lesson.get("top", true)
 	return top == null or state == "NEUTRAL" or (blue_track == "A") == bool(top)
+
+
+static func strayed(lesson: Dictionary, state: String, blue_track: String) -> bool:
+	## He did some other move: the pair is where the lesson never goes.
+	var known: Array = [start_state(lesson), str(lesson.get("via", ""))] + (lesson.get("goal", []) as Array) + (lesson.get("hold", []) as Array)
+	if state not in known:
+		return true
+	var bottom: bool = lesson.get("bottom", false)
+	return state == start_state(lesson) and state != "NEUTRAL" and not state.begins_with("SUBMIT_") and (blue_track == "B") != bottom
