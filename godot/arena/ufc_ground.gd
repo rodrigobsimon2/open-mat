@@ -200,6 +200,12 @@ func release_entry(entry: Dictionary, side: int) -> Dictionary:
 	return hold.release_entry(entry, side) if hold != null else entry
 
 
+func side_to_leave(entry: Dictionary) -> int:
+	## -1 where the pair has to change sides for `entry`, a clip of the game, to fit the staged hold
+	## it leaves. Only the picture: mirrored, the position is the same.
+	return hold.side_to_leave(str(entry.get("clip", ""))) if hold != null else 1
+
+
 static func leave_entry(take: Dictionary, next: String, attacker: String, attacker_then: String, lets_go: bool, side_rel: int) -> Dictionary:
 	## Route entry that leaves a hold with a clip of the bank; `attacker` is his track in it and
 	## `attacker_then` the one he has in the position both go to.

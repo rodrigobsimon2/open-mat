@@ -1743,6 +1743,7 @@ func _fight_day_flow() -> void:
 		lobby._process(0.0)
 		_expect(not lobby.bracket_open() and lobby.board.visible, "○ closes it")
 		_lobby_board(lobby)
+		_lobby_shortcuts(lobby)
 		# Operator 13/12/2026: "tá sempre voltando pro menu do career, tem que continuar na arena";
 		# "step on the mat, pode por uma animação de loading tipo um spinning".
 		lobby.see_bracket()
@@ -1825,7 +1826,8 @@ func _fight_day_flow() -> void:
 		_expect(press_spot != null and press_spot.prompt == PushPressReporter.PROMPT and hall.contains(PushPressReporter.mark(hall)), "by the reporter, ✕ TALK TO PUSH PRESS BJJ")
 		_expect(session.absolute_signup_open() and not gold_lobby.can_continue(), "a podium at the IBJJF may enter the Absolute (free)")
 		gold_lobby._process(0.0)
-		_expect(gold_lobby.board.shown().all(func(quest: ArenaQuests.Quest) -> bool: return not quest.act.is_valid()), "with no bout left there is no NEXT BOUT to press")
+		_expect(not gold_lobby.board.shown().any(func(quest: ArenaQuests.Quest) -> bool: return quest.text.begins_with(LocalText.label("NEXT BOUT"))), "with no bout left there is no NEXT BOUT to press")
+		_medal_shortcuts(gold_lobby, session)
 		for staff_mark: Vector2 in WarmupArea.registrar_marks(hall):
 			var desk: CareerWarmupLobby.Spot = gold_lobby.spot_at(staff_mark)
 			_expect(hall.contains(staff_mark) and desk != null and desk.prompt == CareerWarmupLobby.SIGN_PROMPT_FREE, "by the staff with the clipboard, in the warm-up area and by the podium, ✕ ENTER THE ABSOLUTE %s" % staff_mark)
@@ -2692,6 +2694,61 @@ func _lobby_board(lobby: CareerWarmupLobby) -> void:
 	board._unhandled_input(_pad_press(JOY_BUTTON_LEFT_STICK))
 	board._unhandled_input(_pad_press(JOY_BUTTON_DPAD_DOWN))
 	_expect(not board.folded and board.marked == 0, "L3 opens it again and ▼ from the last line goes round to the first")
+
+
+func _shortcut(lobby: CareerWarmupLobby, line: String) -> void:
+	## Marks a line of the board and presses ▶ on it, by the pad.
+	var texts: Array = lobby.board.shown().map(func(quest: ArenaQuests.Quest) -> String: return quest.text)
+	lobby.board.marked = texts.find(LocalText.label(line))
+	_expect(lobby.board.marked >= 0, "%s is on the board: %s" % [line, str(texts)])
+	lobby.board._unhandled_input(_pad_press(JOY_BUTTON_DPAD_RIGHT))
+	lobby._process(0.0)
+
+
+func _lobby_shortcuts(lobby: CareerWarmupLobby) -> void:
+	## Operator 30/12/2026: "o atalho só está funcionando para o next bout", "não tem seta ->
+	## para os outros".
+	var board: ArenaQuests = lobby.board
+	_expect(board.shown().all(func(quest: ArenaQuests.Quest) -> bool: return quest.act.is_valid()), "every line of the board has its ▶")
+	lobby._stroll.stand_on(Vector2.ZERO)
+	_shortcut(lobby, "WARM-UP AREA")
+	_expect(lobby.on_warmup_mats() and lobby.way.contains(lobby._stroll.ground_point()), "▶ on WARM-UP AREA puts him on its mats")
+	lobby.stretch()
+	var shoes: Array[Dictionary] = [{"kind": "sneakers"}]
+	lobby.rig.set_meta(PodiumGear.WORN_META, shoes)
+	lobby.way.blocked.append(WarmupArea.mats_rect(lobby.way))  # what the sneakers shut
+	_shortcut(lobby, "WARM-UP AREA")
+	var beside: Vector2 = lobby._stroll.ground_point()
+	_expect(lobby.activity == "walk" and lobby.way.contains(beside) and beside.distance_to(WarmupArea.bag_mark(lobby.way)) <= PodiumGear.REACH_M, "in sneakers, to open floor beside the bag, and the stretch is over")
+	lobby.way.blocked.pop_back()
+	lobby.rig.remove_meta(PodiumGear.WORN_META)
+	if lobby.way.shop_mark.is_finite():
+		lobby.activity = "sit"
+		lobby._stroll.stand_on(Vector2.ZERO)
+		_shortcut(lobby, "STORE")
+		_expect(lobby._store_layer != null and lobby.activity == "walk", "▶ on STORE opens it from the bench, and he is on his feet")
+		(lobby._store_layer.get_child(0) as CareerHub)._unhandled_input(_pad_press(JOY_BUTTON_B))
+		lobby._process(0.0)
+		_expect(lobby._store_layer == null and board.visible and not lobby._stroll.hold, "back in the arena he walks on")
+	_shortcut(lobby, "LEAVE THE EVENT")
+	_expect(not lobby.left_event and board.title_of(board.current()) == LocalText.label("FORFEIT? CONFIRM"), "with a bout ahead, ▶ on LEAVE THE EVENT asks before the forfeit")
+	board.step(1)
+	_expect(board.asking == null, "marking another line takes the question back")
+
+
+func _medal_shortcuts(lobby: CareerWarmupLobby, session: CareerSession) -> void:
+	## The two errands of a medal, on ▶: the desk of the Absolute and the reporter.
+	var entries: PackedStringArray = session.state.absolute_entries.duplicate()
+	_shortcut(lobby, "ENTER THE ABSOLUTE")
+	_expect(session.absolute_pending() and lobby._notice_label.text == LocalText.label("ENTERED THE ABSOLUTE") and lobby.can_continue(), "▶ on ENTER THE ABSOLUTE enters it, and NEXT BOUT comes to the board")
+	session.state.absolute_entries = entries
+	lobby._stroll.stand_on(lobby.way.podium_mark)
+	_shortcut(lobby, "TALK TO THE PRESS")
+	_expect(lobby.interview != null and lobby._stroll.ground_point().distance_to(PushPressReporter.mark(lobby.way)) < 0.01 and not lobby.board.visible, "▶ on TALK TO THE PRESS puts him in front of the reporter, the interview on")
+	lobby.interview.free()
+	lobby.interview = null
+	lobby._walk_on()
+	lobby._process(0.0)
 
 
 func _test_save_with_who_left() -> void:

@@ -14,6 +14,8 @@ const MAX_RISING_ERROR_M: float = 0.75
 ## Commands of the new routes: outside the original's tables, so ControlScheme gives them a free input.
 const FIRST_COMMAND: int = 1901
 const STAGES: int = 5
+## A break that ends with a head lower than this ends on the mat: the pair needs time to stand up.
+const STANDING_HEAD_M: float = 1.2
 ## A head that falls this fast from above this height is thrown at the mat.
 const SLAM_SPEED: float = 4.0
 const SLAM_HEIGHT_M: float = 0.9
@@ -26,6 +28,8 @@ var _rig: FighterRig
 var _poses: Dictionary = {}
 var _takes: Dictionary = {}
 var _routes: Array[Dictionary] = []
+## Hold -> the side the game's own hold is on, seen from the clip's.
+var _hold_sides: Dictionary = {}
 
 
 func _init() -> void:
@@ -51,6 +55,8 @@ func _measure() -> Dictionary:
 	var holds: Dictionary = {}
 	for hold: String in Ufc1GroundTable.HOLDS:
 		holds[hold] = _match_hold(hold, Ufc1GroundTable.HOLDS[hold])
+		holds[hold]["leaves"] = HoldLeaves.new(_rig, hold, holds[hold]["track"], _hold_sides[hold]).measure(Ufc1GroundTable.HOLDS[hold][2])
+		holds[hold]["break_error_m"] = _break_error(hold, Ufc1GroundTable.HOLDS[hold])
 	_add_inverted_triangle()
 	return {"takes": _takes, "routes": _routes, "holds": holds, "denied": _denied(), "states": _states(), "cameras": _cameras()}
 
@@ -167,6 +173,19 @@ func _fit_back(hold: String, row: Array) -> Dictionary:
 	return back
 
 
+## The hold broken: how far from the stance a pair that is still on the mat ends, 0 for one on its feet.
+func _break_error(hold: String, row: Array) -> float:
+	var clip: String = hold + "_BREAK"
+	var lowest: float = INF
+	for who: String in ["A", "B"]:
+		_rig.pose_clip_at(clip + "_" + who, false, _length(clip))
+		lowest = minf(lowest, _rig.get_bone_world_position("Bip Head").y)
+	if lowest >= STANDING_HEAD_M:
+		return 0.0
+	var stance: PackedVector3Array = _pose(GrapplingArena.idle_clip("NEUTRAL"), "A", 0.0, 1)
+	return snappedf(PoseFit.distance(_pose(clip, _clip_track(row), _length(clip), 1), stance), 0.001)
+
+
 func _fit_hold(hold: String, row: Array, state: String, route: Dictionary) -> Dictionary:
 	var best: Dictionary = {}
 	for clip_side: int in [1, -1]:
@@ -179,6 +198,7 @@ func _fit_hold(hold: String, row: Array, state: String, route: Dictionary) -> Di
 		}
 		if best.is_empty() or _total(fit) < _total(best) - 0.01:
 			best = fit
+	_hold_sides[hold] = int(best["clip_side"]) * ControlScheme.end_side(route)
 	return best
 
 

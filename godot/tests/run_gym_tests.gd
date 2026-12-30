@@ -223,6 +223,7 @@ func _test_session() -> void:
 	# só passar por cima deles já avisa".
 	var lines: Array = gym.board.shown().map(func(quest: ArenaQuests.Quest) -> String: return quest.text)
 	_expect(lines == [LocalText.label("LEAVE THE GYM")] and gym.board.place_of(gym.board.shown()[0]).is_equal_approx(GymRoom.DOOR), "the board only shows the way out: %s" % str(lines))
+	_expect(gym.board.current().act == gym.leave, "with ▶ to leave from anywhere (operator 30/12/2026)")
 	var plank_at: Vector2 = GymRoom.station("plank")
 	_expect(gym.room.way.walks_to(GymRoom.START, plank_at, 0.5), "he can walk from the door to the plank's mat")
 	gym._stroll.stand_on(plank_at + Vector2(0.4, 0.3))
@@ -405,7 +406,8 @@ func _test_dojo(block: String) -> void:
 	dojo._physics_process(0.016)
 	_expect(dojo.stroll.prompt_text == (DojoSession.ROLL_PROMPT if block == "sparring" else DojoSession.PARTNER_PROMPT), "%s: beside him the prompt is to train" % block)
 	var met: Vector2 = dojo.stroll.ground_point()
-	dojo.meet()  # ✕
+	_expect(dojo.board.shown().size() == 2 and dojo.board.shown()[1].act == dojo.leave, "%s: the board trains or leaves on ▶ (operator 30/12/2026)" % block)
+	_expect(dojo.board.go(), "%s: ▶ on the first line is the ✕ beside the partner" % block)
 	if block == "sparring":
 		# Operator 18/12/2026: "é só roll mesmo não tenho que escolher nada lá, são 2 rolls".
 		_expect(dojo.panel == null and dojo.phase == "train" and dojo.stroll == null and arena.fighter_a.mode == FighterRig.Mode.GRAPPLE, "✕ beside the partner rolls at once, nothing to choose")

@@ -74,6 +74,7 @@ tests/run_grip_tests.gd
 tests/run_ragdoll_tracking_tests.gd
 tests/run_original_routes_tests.gd
 tests/run_ufc1_ground_tests.gd
+tests/run_hold_exit_tests.gd
 tests/run_mirror_tests.gd
 tests/run_bowl_tests.gd
 tests/run_frame_continuity_tests.gd

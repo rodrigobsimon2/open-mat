@@ -149,6 +149,8 @@ func _physics_process(delta: float) -> void:
 	if list_open or get_tree().paused:
 		return  # the browser takes the card; the arena itself keeps running
 	card.chase(arena.submission_minigame.active)
+	if arena.bout_finished and arena.hold_exit != null:
+		return  # still on the way to the tap (HoldExit): the rest counts from it
 	if is_free():
 		_roll_again(delta)
 		return

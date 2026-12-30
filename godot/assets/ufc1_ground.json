@@ -352,132 +352,690 @@
  },
  "holds": {
   "UG_ARMBAR_GUARD": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.164,
     "idle": "UG_IDLE_GUARD_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "BREAK": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "LH031_00": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "LH032_00": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "LH060_00": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "WIN_1": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "turned": [
+     "LH060_00",
+     "LH031_00",
+     "LH032_00"
+    ]
+   },
    "slam": false,
    "track": "B",
    "wins": 1
   },
   "UG_ARMBAR_MOUNT": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.166,
     "idle": "UG_IDLE_MOUNT_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "BREAK": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "LD031_00": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "WIN_1": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "A",
    "wins": 1
   },
   "UG_GOGOPLATA_MOUNT": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.163,
     "idle": "UG_IDLE_MOUNT_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     1,
+     1,
+     4,
+     4
+    ],
+    "BREAK": [
+     2,
+     2,
+     2,
+     3,
+     4,
+     5
+    ],
+    "KH031_00": [
+     2,
+     2,
+     2,
+     3,
+     4,
+     5
+    ],
+    "WIN_1": [
+     2,
+     2,
+     2,
+     3,
+     4,
+     5
+    ],
+    "WIN_2": [
+     2,
+     2,
+     2,
+     3,
+     4,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "A",
    "wins": 2
   },
   "UG_GUILLOTINE_GUARD": {
+   "break_error_m": 0.855,
    "denied": {
     "end_error_m": 0.169,
     "idle": "UG_IDLE_GUARD_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "BREAK": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "LJ031_00": [
+     1,
+     1,
+     3,
+     3,
+     3,
+     3
+    ],
+    "LJ032_00": [
+     1,
+     1,
+     3,
+     3,
+     3,
+     3
+    ],
+    "WIN_1": [
+     0,
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "B",
    "wins": 1
   },
   "UG_HEELHOOK_GUARD": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.155,
     "idle": "UG_IDLE_GUARD_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     0,
+     2,
+     2,
+     2,
+     2
+    ],
+    "BREAK": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "LP060_00": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     4
+    ],
+    "WIN_1": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "WIN_2": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "A",
    "wins": 2
   },
   "UG_INVERTED_TRIANGLE_SIDE": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.23,
     "idle": "UG_IDLE_SIDECONTROL_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "BREAK": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "WIN_1": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "WIN_2": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "A",
    "wins": 2
   },
   "UG_KATAGATAME_HALF": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.228,
     "idle": "UG_IDLE_HALFGUARD_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "BREAK": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "LC031_00": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     4
+    ],
+    "LC070_00": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "WIN_1": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "WIN_2": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "turned": [
+     "LC070_00"
+    ]
+   },
    "slam": false,
    "track": "A",
    "wins": 2
   },
   "UG_KIMURA_SIDE": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.215,
     "idle": "UG_IDLE_SIDECONTROL_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "BREAK": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "LL031_00": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "LL060_00": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "WIN_1": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "A",
    "wins": 1
   },
   "UG_KNEEBAR_HALF": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.224,
     "idle": "UG_IDLE_HALFGUARD_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "BREAK": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "LA060_00": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "WIN_1": [
+     4,
+     4,
+     4,
+     4,
+     4,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "A",
    "wins": 1
   },
   "UG_OMOPLATA_GUARD": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.17,
     "idle": "UG_IDLE_GUARD_DOWN",
     "idle_side": 1,
     "idle_swaps": false
+   },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "BREAK": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "LS031_00": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "LS060_00": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "LS070_00": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "WIN_1": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "WIN_2": [
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ],
+    "turned": []
    },
    "slam": false,
    "track": "B",
    "wins": 2
   },
   "UG_TRIANGLE_ARMBAR_MOUNT": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.165,
     "idle": "UG_IDLE_MOUNT_DOWN",
     "idle_side": 1,
     "idle_swaps": false
    },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     2,
+     2,
+     2,
+     2
+    ],
+    "BREAK": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "LD031_00": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "WIN_1": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "WIN_2": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "turned": []
+   },
    "slam": false,
    "track": "A",
    "wins": 2
   },
   "UG_TRIANGLE_GUARD": {
+   "break_error_m": 0.0,
    "denied": {
     "end_error_m": 0.17,
     "idle": "UG_IDLE_GUARD_DOWN",
     "idle_side": 1,
     "idle_swaps": false
+   },
+   "leaves": {
+    "ATTEMPT_01": [
+     0,
+     1,
+     1,
+     1,
+     4,
+     4
+    ],
+    "BREAK": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "LF031_00": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "LF032_00": [
+     1,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "LF060_00": [
+     1,
+     1,
+     1,
+     5,
+     5,
+     5
+    ],
+    "WIN_1": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "WIN_2": [
+     3,
+     3,
+     3,
+     3,
+     4,
+     5
+    ],
+    "turned": []
    },
    "slam": false,
    "track": "B",

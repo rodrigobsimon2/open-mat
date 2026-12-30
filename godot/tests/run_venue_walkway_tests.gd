@@ -500,8 +500,11 @@ func _test_walk_in_to_the_mat() -> void:
 	stroll.walk(Vector2(0, -1), 0.1)
 	_expect(not stroll.bowing and mat.has_point(stroll.ground_point()) and stroll.rig.current_clip() == VenueStroll.WALK_CLIP, "after the bow he walks onto the mat")
 	stroll.place(stroll.target, Vector2(1, 0))
-	_press(stroll, &"ui_accept")
-	_expect(arena.intro.phase == BoutIntro.Phase.RED_CORNER and arena.fighter_a.mode == FighterRig.Mode.GRAPPLE, "✕ in his corner hands over to the presentation")
+	_expect(stroll.at_target(), "in his corner, ✕ steps on the mat")
+	stroll.place(start, Vector2(1, 0))
+	board._unhandled_input(_button(JOY_BUTTON_DPAD_RIGHT))
+	_expect(arena.intro.phase == BoutIntro.Phase.RED_CORNER and arena.fighter_a.mode == FighterRig.Mode.GRAPPLE, "▶ on the board hands over to the presentation from where he stands (operator 30/12/2026)")
+	stroll.skip()  # the walk is over: nothing starts twice
 	arena.queue_free()
 	await process_frame
 

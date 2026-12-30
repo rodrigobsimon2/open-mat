@@ -27,6 +27,7 @@ static func perform(arena: GrapplingArena, slot: String, entry: Dictionary, by_r
 	if cur == "NEUTRAL" and not ArenaControls.explain_range(arena, slot, entry):
 		return
 	var previous_side: int = arena.turtle_side.side
+	arena.turtle_side.side *= arena.ground.side_to_leave(entry)
 	var clip: String = arena.turtle_side.select_clip(
 		str(entry.get("clip", "")), int(entry.get("clip_side", 1)), ControlScheme.end_side(entry)
 	)
@@ -132,6 +133,7 @@ static func _start_transition(
 		"clip_side": previous_side if entry.has("answered_as") else (-1 if clip.begins_with(MirrorBaker.PREFIX) else 1),
 		"actor_track": arena.actor_track(by_red),
 	}
+	var leaving: StagedHold = arena.ground.hold
 	var shown: Dictionary = arena.ground.begin(cur, arena.actor_track(by_red), entry, clip, previous_side)
 	arena.pending_route["shown"] = str(shown.get("clip", clip)).trim_prefix(MirrorBaker.PREFIX)
 	arena.sprawl_wait = 0
@@ -146,15 +148,15 @@ static func _start_transition(
 	var blue_plays: String = GrapplingArena._other_track(actor_track) if by_red else actor_track
 	arena.pending_route["blue_plays"] = blue_plays
 	if not shown.is_empty():
-		_play_take(arena, shown, by_red)
+		HoldExit.play(arena, leaving, str(shown["clip"]), _play_take.bind(arena, shown, by_red))
 		return
 	if StandingEntry.has_entry(entry) and _has_entry_clip(arena, entry["entry"] as Dictionary):
 		_play_standing_entry(arena, entry, by_red, blue_plays)
 		return
 	arena.settle_sec = float(entry.get("settle_sec", GrapplingArena.TRANSITION_BLEND_SEC))
-	arena._play_paired_aligned(
-		clip, false, bool(entry.get("reverse", false)), blue_plays,
-		maxf(float(entry.get("blend_sec", GrapplingArena.TRANSITION_BLEND_SEC)), arena.ground.parting_sec)
+	var blend: float = maxf(float(entry.get("blend_sec", GrapplingArena.TRANSITION_BLEND_SEC)), arena.ground.parting_sec)
+	HoldExit.play(
+		arena, leaving, clip, arena._play_paired_aligned.bind(clip, false, bool(entry.get("reverse", false)), blue_plays, blend)
 	)
 
 

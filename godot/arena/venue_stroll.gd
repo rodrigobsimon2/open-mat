@@ -240,6 +240,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_finish(skipped)
 
 
+func skip() -> void:
+	## Ends the walk as ○ does (the board's ▶ on the way to the mat).
+	## Example: board.add(errand, where, Callable(), stroll.skip)
+	if not _done:
+		_finish(skipped)
+
+
 func _finish(outcome: Signal) -> void:
 	_done = true
 	get_viewport().set_input_as_handled()

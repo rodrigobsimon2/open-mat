@@ -114,6 +114,13 @@ Teclado e celular foram conferidos por teste e captura; ninguém jogou uma luta 
   cedo devolve à posição; do terceiro em diante a pegada quebra e os dois ficam em pé, ou
   sai a fuga do original. No treino livre, `PracticeCoach.TAP_REST_SEC` tem de ser maior que
   a soltura mais longa.
+- **Sair de uma finalização em estágios** (`HoldExit`): a tentativa negada só encaixa nos primeiros
+  estágios; a quebra, a batida e os clipes do jogo, nos últimos. Tocados de qualquer outro, um corpo
+  vira de ponta-cabeça na mistura. Antes deles o par anda, pelos `ENTER` da própria pegada, até o
+  estágio que `tools/hold_leaves.gd` mediu para aquele clipe (`leaves` no JSON), e um clipe do jogo
+  pode sair espelhado (`turned`). O erro do `PoseFit` em metros não vê um corpo rolado: meça também o
+  giro do tronco e do quadril. O resultado da disputa é decidido antes, então o `BoutSim` não muda.
+  `run_hold_exit_tests` sai de todas as pegadas, por todos os estágios e caminhos.
 - **Sem ragdoll nesses clipes** (`UfcGround.needs_ragdoll`): já saem separados, e as
   cápsulas apertavam os corpos de volta. A conversão usa porte médio; em corpo pesado
   alguns clipes voltam a se atravessar.

@@ -25,7 +25,7 @@ static func start(arena: GrapplingArena, corner: Vector2, done: Callable) -> Ven
 	stroll.target_area = stroll.bow_area  # no ring on the floor: the prompt shows once he is on the mat
 	var mat: String = arena.event_rules().mat_label
 	var errand: String = LocalText.message("FIGHT ON %s") % mat if not mat.is_empty() else LocalText.label("STEP ON THE MAT")
-	ArenaQuests.install(stroll, stroll).add(errand, func() -> Vector2: return corner)  # which mat, and the way to it
+	ArenaQuests.install(stroll, stroll).add(errand, func() -> Vector2: return corner, Callable(), stroll.skip)  # which mat, and the way to it
 	var finish: Callable = func() -> void:
 		walker.mode = FighterRig.Mode.GRAPPLE
 		walker.transform = on_mat

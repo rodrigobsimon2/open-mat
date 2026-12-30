@@ -4,9 +4,11 @@ extends CanvasLayer
 ## walks it (operator 18/12/2026: "às vezes não sei onde tenho que ir", "seria legal se
 ## tivéssemos um quadro de miniquests que poderia ser colapsável"; he chose the board with
 ## an arrow). D-pad ▲ ▼ marks a line; the marked one shows an arrow to its place and how
-## far it is, on the board, nothing on the floor. L3 folds it to that one line. A line that
-## can be done from anywhere (NEXT BOUT, GO TO THE PODIUM) shows ▶, and ▶ does it (operator
-## 29/12/2026: "atalhos agora ficam no mini menu ações, não precisa mais ser no R1").
+## far it is, on the board, nothing on the floor. L3 folds it to that one line. Every line
+## has a shortcut: ▶ does it from wherever he is (operator 29/12/2026: "atalhos agora ficam
+## no mini menu ações, não precisa mais ser no R1"; 30/12/2026, when only NEXT BOUT had it:
+## "o atalho só está funcionando para o next bout", "não tem seta -> para os outros"). A line
+## with `ask` shows that question on the first ▶ and is done on the second.
 ## Example:
 ##   var board: ArenaQuests = ArenaQuests.install(lobby, stroll)
 ##   board.add(LocalText.label("STRETCH"), func() -> Vector2: return mats.get_center())
@@ -21,8 +23,11 @@ class Quest:
 	var where: Callable
 	## -> bool: there is such a thing to do now (invalid: always).
 	var open: Callable
-	## Does it from anywhere, on ▶ (invalid: he has to walk there).
+	## Does it from anywhere, on ▶ (invalid: the line has no shortcut).
 	var act: Callable
+	## -> String: what ▶ asks before doing it, in the language on screen (invalid or
+	## empty: nothing to confirm).
+	var ask: Callable
 
 
 class Pointer:
@@ -46,6 +51,8 @@ var stroll: VenueStroll
 var quests: Array[Quest] = []
 var marked: int = 0
 var folded: bool = false
+## The line whose question is on the board, waiting for the second ▶ (null: none).
+var asking: Quest
 var _rows: VBoxContainer
 var _pointer: Pointer
 var _drawn: String = ""
@@ -97,16 +104,26 @@ func current() -> Quest:
 
 
 func step(by: int) -> void:
-	## ▲ ▼: the line above or below, round the ends.
+	## ▲ ▼: the line above or below, round the ends. A question left behind is a no.
+	asking = null
 	marked = posmod(clampi(marked, 0, maxi(shown().size() - 1, 0)) + by, maxi(shown().size(), 1))
 
 
+func title_of(quest: Quest) -> String:
+	## What its line says now: its text, or the question it asks.
+	return quest.ask.call() if quest == asking else quest.text
+
+
 func go() -> bool:
-	## ▶: does the marked line, when it needs no walk. Example: board.go() -> true (the bracket opens)
+	## ▶: does the marked line, or asks first (Quest.ask).
+	## Example: board.go() -> true (the bracket opens)
 	var quest: Quest = current()
 	if quest == null or not quest.act.is_valid():
 		return false
-	quest.act.call()
+	var asks: bool = quest != asking and quest.ask.is_valid() and not str(quest.ask.call()).is_empty()
+	asking = quest if asks else null
+	if not asks:
+		quest.act.call()
 	return true
 
 
@@ -139,7 +156,7 @@ func turn() -> float:
 
 func _process(_delta: float) -> void:
 	var list: Array[Quest] = shown()
-	var state: String = "%s|%d|%s|%d" % [",".join(list.map(func(quest: Quest) -> String: return quest.text)), marked, folded, metres()]
+	var state: String = "%s|%d|%s|%d" % [",".join(list.map(title_of)), marked, folded, metres()]
 	if state != _drawn:
 		_drawn = state
 		_draw_rows(list)
@@ -183,16 +200,16 @@ func _row(quest: Quest, selected: bool) -> PanelContainer:
 	arrow.ink = ink
 	arrow.modulate.a = 1.0 if selected and place_of(quest).is_finite() else 0.0  # keeps its column
 	line.add_child(arrow)
-	var title: Label = HudRows.text(quest.text, 18, ink, true)
+	var title: Label = HudRows.text(title_of(quest), 18, ink, true)
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # written by who added it
-	title.text = quest.text
+	title.text = title_of(quest)
 	line.add_child(title)
+	if selected and metres() >= 0:
+		line.add_child(BroadcastStyle.label("%d M" % metres(), 16, ink, true))
 	if quest.act.is_valid():
 		line.add_child(PadGlyphs.rich("▶", 18, ink, BroadcastStyle.font(true)))
-	elif selected and metres() >= 0:
-		line.add_child(BroadcastStyle.label("%d M" % metres(), 16, ink, true))
 	if selected:
 		_pointer = arrow
 	return row

@@ -151,6 +151,8 @@ var _mat_lift_before: float = 0.0
 var _mat_lift_running: bool = false
 var turtle_side: TurtleSide = TurtleSide.new()
 var ground: UfcGround = UfcGround.new()  # the ground clips of UFC (mobile, 2014)
+## The way out of a staged hold while the pair walks it, before the clip that ends the hold.
+var hold_exit: HoldExit
 ## The animations the player has on the pad (the CPU keeps every route of the game).
 var loadout: MoveLoadout = MoveLoadout.new()
 ## Solo first half of the standing shot and the kani basami (StandingEntry).
@@ -526,6 +528,9 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 	# Blending can leave a completion from the previous clip in flight.
 	if finished_name != active_clip + "_" + _clip_track:
 		return
+	if hold_exit != null:
+		hold_exit.next(self)
+		return
 	if is_transitioning and pending_state != "":
 		if ArenaActions.play_chained_finish(self):
 			return
@@ -547,6 +552,7 @@ func _on_fighter_a_clip_finished(finished_name: String) -> void:
 func _enter_idle_state(new_state: String, link_ready: bool = false) -> void:
 	if new_state != state_machine.current_state:
 		state_seconds = 0.0
+	hold_exit = null
 	is_transitioning = false
 	transition_frames = 0
 	clinch_walk.stepping = false

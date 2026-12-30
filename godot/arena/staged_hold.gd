@@ -18,6 +18,16 @@ const DEEP_STAGE: int = 3
 ## A pair more than one stage behind the meter hurries, this much per stage, up to twice the speed.
 const HURRY: float = 0.5
 
+
+class Step:
+	## <hold>_ENTER_<crossed>, forwards when `deeper`; `under_way`: it is playing already.
+	var crossed: int
+	var deeper: bool
+	var under_way: bool = false
+	## What is left of it at its own speed.
+	var seconds: float
+
+
 var name: String
 var state: String
 var stage: int = 0
@@ -32,6 +42,9 @@ var _fits_game: bool = false
 ## How far the last stage is from the pose of the game's own hold.
 var _off_game_m: float = 0.0
 var _moving: bool = false
+## The way between stages last taken.
+var _crossed: int = 0
+var _deeper: bool = true
 
 
 func _init(hold: String, attacker_track: String, mirrored: bool, hold_state: String) -> void:
@@ -80,10 +93,10 @@ func advance(arena: GrapplingArena, progress: float) -> void:
 			_play(arena, stage_clip(), true, false)
 		return
 	_moving = true
-	var deeper: bool = wanted > stage
-	var crossed: int = stage + 1 if deeper else stage
-	stage += 1 if deeper else -1
-	_play(arena, _clip("ENTER_%d" % crossed), false, not deeper)
+	_deeper = wanted > stage
+	_crossed = stage + 1 if _deeper else stage
+	stage += 1 if _deeper else -1
+	_play(arena, _clip("ENTER_%d" % _crossed), false, not _deeper)
 	_hurry(arena, absi(wanted - stage))
 
 
@@ -95,9 +108,60 @@ static func _hurry(arena: GrapplingArena, behind: int) -> void:
 		player.play(player.current_animation, 0.0, signf(player.get_playing_speed()) * minf(1.0 + HURRY * behind, 2.0))
 
 
-func skipped_blend(from_stage: int) -> float:
-	## Blend into a clip that starts at `from_stage`.
-	return GrapplingArena.TRANSITION_BLEND_SEC + SKIPPED_STAGE_SEC * absi(stage - from_stage)
+func leaves_from(clip: String) -> int:
+	## The stage to be in when `clip` ends the hold, from the one the pair is in now
+	## (tools/hold_leaves.gd).
+	## Example: at stage 4, leaves_from("UG_KNEEBAR_HALF_ATTEMPT_01") -> 1
+	var part: String = clip.trim_prefix(MirrorBaker.PREFIX).trim_prefix(name + "_")
+	var stages: Array = (_measured().get("leaves", {}) as Dictionary).get(part, [])
+	return int(stages[stage]) if not stages.is_empty() else stage
+
+
+func side_to_leave(clip: String) -> int:
+	## -1 where `clip`, one of the game's, fits this hold only mirrored.
+	return -1 if clip in (_measured().get("leaves", {}) as Dictionary).get("turned", []) else 1
+
+
+func way_to(arena: GrapplingArena, goal: int) -> Array[Step]:
+	## The ways between stages from the pose the pair is in now to the stage `goal`. One under way is
+	## played to its end, or back where that is the way.
+	var steps: Array[Step] = []
+	var at: int = stage
+	var player: AnimationPlayer = arena.fighter_a.anim_player
+	if _moving and arena.fighter_a.animation_cycle.running(player):
+		var step: Step = _step(arena, _crossed, _deeper if goal == stage else goal > stage)
+		step.under_way = true
+		var done: float = player.current_animation_position
+		step.seconds = step.seconds - done if step.deeper else done
+		steps.append(step)
+		at = _crossed if step.deeper else _crossed - 1
+	while at != goal:
+		steps.append(_step(arena, at + 1 if goal > at else at, goal > at))
+		at += 1 if goal > at else -1
+	return steps
+
+
+func _step(arena: GrapplingArena, crossed: int, deeper: bool) -> Step:
+	var step: Step = Step.new()
+	step.crossed = crossed
+	step.deeper = deeper
+	step.seconds = arena.fighter_a.anim_player.get_animation("%s_ENTER_%d_A" % [name, crossed]).length
+	return step
+
+
+func cross(arena: GrapplingArena, step: Step, pace: float) -> void:
+	## Plays one way between stages at `pace` times its speed (HoldExit).
+	if not step.under_way:
+		_play(arena, _clip("ENTER_%d" % step.crossed), false, not step.deeper)
+	for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
+		rig.anim_player.play(rig.anim_player.current_animation, 0.0, pace if step.deeper else -pace)
+
+
+func skipped_blend(clip: String) -> float:
+	## Blend into a clip that ends the hold, longer the further it starts from the stage it is played
+	## from.
+	var starts: int = 0 if clip.ends_with("_ATTEMPT_01") else STAGES
+	return GrapplingArena.TRANSITION_BLEND_SEC + SKIPPED_STAGE_SEC * absi(leaves_from(clip) - starts)
 
 
 func parting_sec() -> float:
@@ -109,21 +173,24 @@ func escape_entry(peak: float, side: int, rng: RandomNumberGenerator) -> Diction
 	## The defender got out: at once, the attempt is denied; from deep in it, he breaks the hold and
 	## both stand up; otherwise {} for the game's own escape, where its hold looks like this one.
 	if stage >= DEEP_STAGE and not (_fits_game and rng.randf() < 0.5):
-		return _leave("BREAK", _origin if _measured().get("breaks_back", false) else "NEUTRAL", false, side, STAGES)
+		return _leave("BREAK", _origin if _measured().get("breaks_back", false) else "NEUTRAL", false, side)
 	if peak < UfcGround.EARLY or not _fits_game:
-		return _leave("ATTEMPT_01", _origin, false, side, 0)
+		return _leave("ATTEMPT_01", _origin, false, side)
 	return {}
 
 
 func release_entry(entry: Dictionary, side: int) -> Dictionary:
 	## The attacker lets go; `entry` is the game's own release.
-	return _leave("ATTEMPT_01", _origin, true, side, 0)
+	return _leave("ATTEMPT_01", _origin, true, side)
 
 
-func _leave(clip: String, next: String, lets_go: bool, side: int, from_stage: int) -> Dictionary:
-	var take: Dictionary = {"clip": "%s_%s" % [name, clip], "clip_side": side * (-1 if _mirrored else 1), "end_error_m": 0.0}
+func _leave(part: String, next: String, lets_go: bool, side: int) -> Dictionary:
+	var clip: String = "%s_%s" % [name, part]
+	var take: Dictionary = {"clip": clip, "clip_side": side * (-1 if _mirrored else 1), "end_error_m": 0.0}
 	take.merge(_measured().get("denied", {}) if next == _origin else {}, true)
-	take["start_error_m"] = OriginalRoutes.SMOOTH_ERROR_M * skipped_blend(from_stage) / GrapplingArena.TRANSITION_BLEND_SEC
+	if next == "NEUTRAL":
+		take["end_error_m"] = float(_measured().get("break_error_m", 0.0))
+	take["start_error_m"] = OriginalRoutes.SMOOTH_ERROR_M * skipped_blend(clip) / GrapplingArena.TRANSITION_BLEND_SEC
 	return UfcGround.leave_entry(take, next, _track, _origin_track, lets_go, side * _origin_side)
 
 

@@ -112,7 +112,7 @@ func _build_board() -> void:
 	## batch: "não precisa falar onde todos os exercícios estão na hud de miniquests, só
 	## passar por cima deles já avisa". Only the way out, with its arrow.
 	board = ArenaQuests.install(self, _stroll)
-	board.add(LocalText.label("LEAVE THE GYM"), func() -> Vector2: return GymRoom.DOOR)
+	board.add(LocalText.label("LEAVE THE GYM"), func() -> Vector2: return GymRoom.DOOR, Callable(), leave)
 
 
 func _athlete() -> FighterRig:

@@ -329,19 +329,66 @@ func spot_at(point: Vector2) -> Spot:
 func _build_board() -> void:
 	## The board at the top right (operator 18/12/2026: "às vezes não sei onde tenho que ir",
 	## "esses tooltips e textos fixos ficam horríveis"): the next bout and its mat first, then
-	## the places of the arena, each with an arrow and the metres when marked.
+	## the places of the arena, each with an arrow and the metres when marked. ▶ does any of
+	## them without the walk (operator 30/12/2026: "não tem seta -> para os outros").
 	board = ArenaQuests.install(self, _stroll)
 	var mat: String = session.cup.mat_label() if session.cup != null else ""
 	board.add(LocalText.label("NEXT BOUT") + ("" if mat.is_empty() else "  ·  " + mat), Callable(), can_continue, see_bracket)
-	board.add(LocalText.label("TALK TO THE PRESS"), func() -> Vector2: return PushPressReporter.mark(way), interview_open)
-	board.add(LocalText.label("ENTER THE ABSOLUTE"), func() -> Vector2: return _nearest(WarmupArea.registrar_marks(way)), session.absolute_signup_open)
+	board.add(LocalText.label("TALK TO THE PRESS"), func() -> Vector2: return PushPressReporter.mark(way), interview_open, _go_to_the_press)
+	board.add(LocalText.label("ENTER THE ABSOLUTE"), func() -> Vector2: return _nearest(WarmupArea.registrar_marks(way)), session.absolute_signup_open, _signed)
 	# Stretching and the bench are one line, and only with a bout ahead (operator
 	# 18/12/2026: "englobe elas em 'warmup area', mas quando não tem mais o que fazer ela
 	# pode sair da lista"); the □ and △ prompts stay where they are done.
-	board.add(LocalText.label("WARM-UP AREA"), func() -> Vector2: return WarmupArea.mats_rect(way).get_center(), func() -> bool: return can_continue() or session.absolute_signup_open())
+	board.add(LocalText.label("WARM-UP AREA"), func() -> Vector2: return WarmupArea.mats_rect(way).get_center(), func() -> bool: return can_continue() or session.absolute_signup_open(), _go_to_warmup)
 	if way.shop_mark.is_finite():
-		board.add(LocalText.label("STORE"), func() -> Vector2: return way.shop_mark)
-	board.add(LocalText.label("LEAVE THE EVENT"), func() -> Vector2: return _nearest(way.exit_marks))
+		board.add(LocalText.label("STORE"), func() -> Vector2: return way.shop_mark, Callable(), _go_to_the_store)
+	var exit: ArenaQuests.Quest = board.add(LocalText.label("LEAVE THE EVENT"), func() -> Vector2: return _nearest(way.exit_marks), Callable(), leave)
+	exit.ask = func() -> String: return LocalText.label("FORFEIT? CONFIRM") if can_continue() else ""
+
+
+func _go_to_the_press() -> void:
+	## ▶: in front of the reporter at once, and the interview begins.
+	_on_his_feet()
+	_stroll.place(PushPressReporter.mark(way), PushPressReporter.away_of(way))
+	give_interview()
+
+
+func _go_to_warmup() -> void:
+	## ▶: onto the warm-up mats, where □ stretches. In sneakers the mats refuse him
+	## (PodiumGear): beside his bag then, where he takes them off.
+	_on_his_feet()
+	if not PodiumGear.worn(rig).is_empty():
+		var beside: Vector2 = _beside_the_bag()
+		_stroll.place(beside, (WarmupArea.bag_mark(way) - beside).normalized())
+		return
+	var spot: Vector3 = _places["stretch"]
+	var mats: Rect2 = WarmupArea.mats_rect(way).grow(-0.2)
+	_stroll.place(Vector2(spot.x, spot.z).clamp(mats.position, mats.end), _places["chair_facing"])
+
+
+func _beside_the_bag() -> Vector2:
+	## Open floor within reach of the bag, in front of the bench first; the seat with none.
+	var front: float = Vector2(_places["chair_facing"]).angle()
+	for turn: int in 16:
+		var side: float = ceilf(turn * 0.5) * (1.0 if turn % 2 == 1 else -1.0)
+		var spot: Vector2 = WarmupArea.bag_mark(way) + Vector2.from_angle(front + side * TAU / 16.0) * (PodiumGear.REACH_M - 0.1)
+		if way.contains(spot):
+			return spot
+	return Vector2(_places["chair"].x, _places["chair"].z)
+
+
+func _go_to_the_store() -> void:
+	## ▶: the store over the arena, from where he stands.
+	_on_his_feet()
+	open_store()
+
+
+func _on_his_feet() -> void:
+	## Whatever he was doing ends at once, for a shortcut of the board.
+	if activity in ["sit_down", "sit", "stand_up"]:
+		_stood_up()
+	elif activity != "walk":
+		_walk_on()
 
 
 func _nearest(places: Array[Vector2]) -> Vector2:

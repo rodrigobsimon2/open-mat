@@ -176,8 +176,8 @@ func _loose(at: Vector2, facing: Vector2) -> void:
 	# The board of the room (operator 18/12/2026: "coloque a hud de mini quests nos gyms
 	# também"); it goes with the walk, so nothing of it reads L3 during the roll.
 	board = ArenaQuests.install(stroll, stroll)
-	board.add(LocalText.label("TRAIN WITH THE PARTNER"), func() -> Vector2: return _partner_at, func() -> bool: return not trained)
-	board.add(LocalText.label("LEAVE THE ACADEMY"), func() -> Vector2: return _door)
+	board.add(LocalText.label("TRAIN WITH THE PARTNER"), func() -> Vector2: return _partner_at, func() -> bool: return not trained, meet)
+	board.add(LocalText.label("LEAVE THE ACADEMY"), func() -> Vector2: return _door, Callable(), leave)
 
 
 func near_partner() -> bool:

@@ -24,8 +24,9 @@ static func seconds(clip: String) -> float:
 
 static func reached(arena: GrapplingArena) -> bool:
 	## True once Blue's playing transition clip passed its chain frame. Clips
-	## played backwards and a move with a second clip still to come never cut.
-	if arena.standing_entry.active() or _finish_pending(arena):
+	## played backwards, a move with a second clip still to come and the way out
+	## of a staged hold never cut.
+	if arena.standing_entry.active() or arena.hold_exit != null or _finish_pending(arena):
 		return false
 	var player: AnimationPlayer = arena.fighter_a.anim_player
 	var at: float = seconds(arena.active_clip + "_" + arena._clip_track)

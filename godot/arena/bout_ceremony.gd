@@ -142,6 +142,9 @@ func _physics_process(delta: float) -> void:
 func _advance_stoppage() -> void:
 	var wait: float = DECISION_STOP_SECONDS
 	if arena.finish_method == "submission":
+		if arena.hold_exit != null:  # still on the way to the tap
+			elapsed = 0.0
+			return
 		wait = stop_seconds(_clip_length(arena.fighter_a, arena.fighter_a.current_clip()))
 	var signalled: bool = referee == null or referee.stoppage_signalled()
 	if elapsed >= wait and (signalled or elapsed >= STOP_TIMEOUT_SEC):
@@ -182,6 +185,7 @@ func _choose_scenes() -> void:
 
 func _begin_scenes() -> void:
 	arena.is_transitioning = false
+	arena.hold_exit = null
 	arena.standing_entry.cancel()
 	if referee != null:
 		CameraFade.hold(referee.rig, true)

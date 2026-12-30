@@ -310,7 +310,7 @@ func _test_hold(hold: String, side: int) -> void:
 	_expect(_arena.active_clip.ends_with(hold + "_STAGE_3"), label + " waits in the stage of the meter (%s)" % _arena.active_clip)
 	_chase(1.0, 9.0)
 	_expect(_arena.active_clip.ends_with(hold + "_STAGE_5"), label + " reaches the last (%s)" % _arena.active_clip)
-	var escape: Dictionary = _arena.ground.hold._leave("BREAK", "NEUTRAL", false, _arena.turtle_side.side, 5)
+	var escape: Dictionary = _arena.ground.hold._leave("BREAK", "NEUTRAL", false, _arena.turtle_side.side)
 	_test_way_out(escape, true, "NEUTRAL", 1, label + " broken")
 	_lock(hold, side)
 	_chase(0.1, 0.2)
@@ -320,6 +320,7 @@ func _test_hold(hold: String, side: int) -> void:
 	_finish_way_out(origin, side, label + " let go")
 	_lock(hold, side)
 	ArenaBoutFlow.finish_submission(_arena)
+	_walk_out()
 	_expect((hold + "_WIN_") in _arena.active_clip and _arena.fighter_a.current_clip().ends_with("_" + track), label + " ends in its tap (%s)" % _arena.active_clip)
 	_arena._physics_process(TICK)
 	_expect(_arena.fight_camera.finish_clip == "", label + " keeps the camera out of the original's finish shot")
@@ -332,9 +333,17 @@ func _test_way_out(entry: Dictionary, by_red: bool, to: String, side: int, label
 	_finish_way_out(to, side, label)
 
 
+func _walk_out() -> void:
+	## Through the stages on the way to the clip that ends the hold (run_hold_exit_tests).
+	for _step: int in 60:
+		if _arena.hold_exit != null:
+			_advance(0.05)
+
+
 func _finish_way_out(to: String, side: int, label: String) -> void:
 	_expect(_arena.is_transitioning, label + " plays a clip")
 	var attacker_track: String = _arena.fighter_a.current_clip().right(1)
+	_walk_out()
 	_advance(_arena.fighter_a.anim_player.current_animation_length + 0.01)
 	_expect(_arena.state_machine.current_state == to, "%s ends in %s (%s)" % [label, to, _arena.state_machine.current_state])
 	_expect(_arena.turtle_side.side == side, label + " ends on the side it came from")

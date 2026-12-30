@@ -82,9 +82,9 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 ## Na arena
 
 - `CareerWarmupLobby`: depois da luta o atleta sai andando, sem voltar ao menu.
-  □ alonga, △ senta. Os atalhos ficam no quadro A FAZER (`ArenaQuests`): ▲ ▼ marcam, ▶ faz na hora o
-  que não pede caminhada (a chave, ir ao pódio, a chave final). Só uma porta encerra o evento; com
-  luta pela frente é desistência.
+  □ alonga, △ senta. No quadro A FAZER (`ArenaQuests`) ▲ ▼ marcam e ▶ faz na hora qualquer linha: a
+  chave, a área de aquecimento, a loja, a entrevista, o absoluto, o pódio e a saída. Só uma porta ou a
+  linha de sair encerra o evento; com luta pela frente é desistência, e o ▶ pede confirmação.
 - A entrevista da Push Press (`ArenaInterview`, `CareerInterviewScript`) só existe no repórter e
   com medalha. No menu, depois do evento, `CareerSocial` oferece um post.
 - O resumo (`CareerFightDayView`) mostra o que o evento pagou, luta a luta.

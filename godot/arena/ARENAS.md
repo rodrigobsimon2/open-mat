@@ -31,7 +31,8 @@ no chão dos Opens. `EventVenue` monta o local, a treliça de luz e o `FullQuali
   elas. Toda peça e pessoa entra em `VenueWalkway.blocked`. Quem acaba dentro de um bloqueio
   pode dar o passo que o afasta do meio.
 - `ArenaQuests` é o quadro de objetivos no alto à direita: ▲▼ marca, a seta aponta, ▶ faz na
-  hora o que tem atalho (`act`), L3 recolhe. O prompt de cada coisa só aparece onde ela se faz.
+  hora, L3 recolhe. Toda linha tem atalho (`act`); a que custa alguma coisa pergunta antes (`ask`) e
+  só age no segundo ▶. O prompt de cada coisa só aparece onde ela se faz.
 - `WarmupArea`: tatames, bancos, bolsa e hidratação. O fluxo entre lutas é da carreira
   (`CareerWarmupLobby`, em `godot/career/AGENTS.md`).
 - Duas saídas por arena, uma em cada ponta (`VenueExitDoor`, `VenueLife.EXITS`).
