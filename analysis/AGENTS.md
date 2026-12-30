@@ -18,6 +18,8 @@ UFC Undisputed 3 (Xbox 360). ISO SHA-256
   (base `0x82000000`, entrada `0x823c7e68`).
 - Em `capture_process_scenario` use `idle_timeout_ms` perto de `timeout_ms`: o padrão de 30 s mata
   execução silenciosa e deixa Java órfão.
+- `tools/xenon_probe` (Rust) separa uma lista de funções numa sonda pequena, com o `run.sh` da
+  decompilação: `xenon_probe <nome> <0xendereço>…`.
 - Recortes em `analysis/motion_assets/<nome>_probe/`; decompilação geral em `analysis/decompiled/`
   (fora do git).
 
@@ -31,8 +33,10 @@ Unidades do original: centímetros, Y negativo para cima.
 | `JBOY`/`YOBJ`, malhas | `jboy_to_glb.py` |
 | `YANM`/`YATR`, animações | `yanm_decoder.py`, `yanm_chunks.py` |
 | `YCX`, colisão | `ycx_reader.py` |
+| `pms/pb`, cenas com câmera (30 quadros por segundo; o canal `0x0100` guarda passos) | `pms_scene` (Rust) |
 | Texturas | `lzx_texture.py`, `ytx_reader.py` |
 | Wwise | `wwise_pck.py`, `wwise_hirc.py` |
+| Narração: que fala é de que situação, falas em wav e em mp3 com capítulos | `ufc_commentary` (Rust) |
 | `sys/wtbp`, `wdat`, técnicas | `wdat_table.py`, `grappling_catalog.py` |
 | `wazatbl`, comandos | `waza_table.py`, `original_commands.py` |
 | Árvores da CPU (`ai.pac`) | `ai_tree.py` |
@@ -44,7 +48,8 @@ Outras tabelas: `posMv` (motion e posição), `sys/alist`, `sys/acno`, `sys/tmli
 
 Despacho de comando `0x82e74ee0`; buffer de entrada `0x82e97840`; espelhamento `0x82e98138`; por
 quadro do lutador `0x82ca64b0` (clipe → IK → ragdoll `0x82bf1100` → `0x82648fe8` → cópia
-`0x82bec6e0`); chave global do ragdoll `0x8333a0dc`; tabela de corpos `0x83333f18`.
+`0x82bec6e0`); chave global do ragdoll `0x8333a0dc`; tabela de corpos `0x83333f18`;
+escolha das cenas do pós-luta `0x822c4bf0` (`motion_assets/cutscene_flow_probe/README.md`).
 
 ## Original rodando
 

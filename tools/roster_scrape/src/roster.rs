@@ -63,6 +63,16 @@ pub const EXTRAS: [(&str, &str, &str, &str, u32, usize, &str); 8] = [
     ("mediumheavy", "Tye Ruotolo", "Atos", "us", 2003, 0, ""),
     ("superheavy", "João Pedro Nicolite", "Caio Terra Association Brasil", "br", 2002, 2, "João Nicolite Rocha"),
 ];
+/// Extras the operator took off the roster (29/12/2026: "nenhum dos dois lutou nenhum slam esse
+/// ano ou no ano anterior"). Their rows stay in EXTRAS: they hold the numbers of the ids after
+/// them, and keep the two off the ranked places. A save that knew one treats him as retired.
+pub const LEFT: [&str; 2] = ["Diogo Reis", "Mica Galvão"];
+
+/// Whether an athlete of the lists is out of the game. Example: has_left("Kade Ruotolo") -> false
+pub fn has_left(name: &str) -> bool {
+    LEFT.contains(&name)
+}
+
 /// A ranked place that belongs to another athlete in the game: division, the ranking's name,
 /// who has the place, his gym and his BJJ Heroes page. The IBJJF ranks João Pedro Nicolite
 /// Rocha, but the game had shown João Gabriel Rocha there, with his page and his photo
@@ -357,6 +367,12 @@ mod tests {
         assert_ne!(person_key(pedro.1), person_key(&rows[1].name), "neither takes the other's place");
         let mut taken = HashSet::new();
         assert_eq!((real_name(&rows[1].name, &mut taken), real_name(pedro.1, &mut taken)), ("João Rocha".to_string(), "João Nicolite".to_string()));
+    }
+
+    #[test]
+    fn who_left_is_an_extra_that_still_holds_his_number() {
+        assert!(LEFT.iter().all(|name| EXTRAS.iter().any(|row| row.1 == *name)));
+        assert!(has_left("Mica Galvão") && !has_left("Kade Ruotolo"));
     }
 
     #[test]

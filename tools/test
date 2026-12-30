@@ -15,6 +15,10 @@ if command -v cargo >/dev/null 2>&1; then
     cargo test --release --quiet --manifest-path tools/test_select/Cargo.toml
     cargo test --release --quiet --manifest-path tools/cover_art/Cargo.toml
     cargo test --release --quiet --manifest-path tools/roster_scrape/Cargo.toml
+    # As sondas do original e as cenas do pós-luta.
+    cargo test --release --quiet --manifest-path tools/xenon_probe/Cargo.toml
+    cargo test --release --quiet --manifest-path tools/pms_scene/Cargo.toml
+    cargo test --release --quiet --manifest-path tools/ufc_commentary/Cargo.toml
     # EA ANT animation banks (UFC mobile).
     cargo test --release --quiet --manifest-path tools/ant_bank/Cargo.toml
 else
@@ -35,6 +39,8 @@ tests/run_career_tests.gd
 tests/run_career_messages_tests.gd
 tests/run_referee_sfx_tests.gd
 tests/run_ceremony_tests.gd
+tests/run_cutscene_tests.gd
+tests/run_closing_view_tests.gd
 tests/run_ibjjf_tests.gd
 tests/run_stuffed_shot_tests.gd
 tests/run_adcc_tests.gd
@@ -47,6 +53,7 @@ tests/run_control_scheme_tests.gd
 tests/run_learn_to_play_tests.gd
 tests/run_learn_positions_tests.gd
 tests/run_open_guard_tests.gd
+tests/run_move_landings_tests.gd
 tests/run_reversal_tests.gd
 tests/run_moves_tests.gd
 tests/run_attribute_tests.gd

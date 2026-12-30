@@ -7,9 +7,9 @@ extends CanvasLayer
 ## Example: CareerBoutExit.install(arena, session)
 
 const PROMPT_DELAY_SECONDS: float = 5.0
-## The prompt waits for the handshake that closes the bout (operator 13/12/2026: he was taken
-## away "ao invés de levantar, apertar a mão"), or this long if the ceremony never gets there.
-const CEREMONY_TIMEOUT_SECONDS: float = 30.0
+## The prompt waits for the scenes that close the bout, about 30 s or 40 with the belt (operator
+## 13/12/2026: he was taken away "ao invés de levantar, apertar a mão"), or this long if the ceremony never gets there.
+const CEREMONY_TIMEOUT_SECONDS: float = 75.0
 const PROMPT_PX: float = 1120.0
 const SHAKE_PROMPT: String = "□  SHAKE HANDS"
 

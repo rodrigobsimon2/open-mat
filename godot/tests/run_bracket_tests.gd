@@ -96,9 +96,10 @@ func _test_roster_in_the_bracket() -> void:
 	## Operator 19/12/2026: a roster of 15 per division, with rating, record and a life.
 	var roster: Array[Dictionary] = CareerRoster.all()
 	## Operator 25/12/2026: seven athletes he named come on top of the ranked fifteen, and
-	## João Pedro on 26/12/2026, once the ranked João Rocha turned out to be João Gabriel.
+	## João Pedro on 26/12/2026, once the ranked João Rocha turned out to be João Gabriel. Diogo and Mica left on 29/12/2026:
+	## neither fought a slam in two seasons.
 	var asked: Array[Dictionary] = roster.filter(func(row: Dictionary) -> bool: return int(str(row["id"]).get_slice("_", 1)) >= 20)
-	_expect(roster.size() - asked.size() == 15 * CareerRoster.divisions().size() and asked.size() == 8, "15 ranked athletes in each of the 9 divisions and the 8 asked for: %d" % roster.size())
+	_expect(roster.size() - asked.size() == 15 * CareerRoster.divisions().size() and asked.size() == 6, "15 ranked athletes in each of the 9 divisions and the 6 asked for: %d" % roster.size())
 	_test_two_joaos(roster)
 	var names: Dictionary = {}
 	for athlete: Dictionary in roster:

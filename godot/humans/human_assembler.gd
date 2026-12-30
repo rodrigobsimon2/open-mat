@@ -197,6 +197,16 @@ static func _wear(
 	return instance
 
 
+static func carry_bounds(rig: FighterRig, to: Vector3) -> void:
+	## Moves the box the camera culls the body by: a scene after the bout walks him metres away from
+	## his node, and he vanished in the middle of the picture (29/12/2026, scene 307200).
+	## Example: carry_bounds(rig, Vector3.ZERO)  # back around his node
+	for child: Node in rig.skeleton.get_children():
+		var part_of: MeshInstance3D = child as MeshInstance3D
+		if part_of != null and part_of.custom_aabb.size == BODY_AABB.size:
+			part_of.custom_aabb = AABB(BODY_AABB.position + to, BODY_AABB.size)
+
+
 static func bound_skin(source: Skin, skeleton: Skeleton3D) -> Skin:
 	## The part's binds on this skeleton's own rest; the CAF bones the rig
 	## lacks move nothing and ride with the head.

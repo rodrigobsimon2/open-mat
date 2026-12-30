@@ -44,9 +44,9 @@ const SPECIALS: Array[Dictionary] = [
 		"id": "banana_split",
 		"title": "Banana Split",
 		"input": "R1 + R3",
-		"at": ["GROUND_HALFGUARD|B"],
+		"at": ["GROUND_BACKSIDECTRL|A"],
 		"clips": ["BJ_109_ATTEMPT_00"],
-		"needs": {"submission_offense": 75, "bottom_offense": 70}
+		"needs": {"submission_offense": 75, "top_offense": 70}
 	},
 	{
 		"id": "back_triangle",
@@ -76,7 +76,7 @@ const SPECIALS: Array[Dictionary] = [
 		"id": "deep_half_pull",
 		"title": "Deep Half Guard Pull",
 		"input": "R1 + RS ↓",
-		"at": ["NEUTRAL|A"],
+		"at": ["CLINCH_OVERUNDER|A"],
 		"clips": ["BJ_18"],
 		"needs": {"bottom_offense": 75}
 	},
@@ -179,6 +179,10 @@ const TITLES: Dictionary = {
 	"UG_TRANS_SIDECONTROL_GUARD": "Side Control to Guard, Version 2",
 	"UG_TRANS_SUB_SIDECONTROL_SIDECONTROL": "Side Control Reversal, Version 2",
 }
+## Moves that stay free on a command that has another basic one: each was the first of its own command
+## until it was found to land with the others, the De La Riva sweep in the side control and the leg hug
+## sweep in the mount (29/12/2026).
+const FREE: PackedStringArray = ["BJ_28", "BJ_66"]
 ## The double leg whose clean finish has another animation (DoubleLegFinish.opening).
 const POWER_DOUBLE: String = "BJ_1"
 static var _known: Dictionary = {}
@@ -333,7 +337,7 @@ static func _for_goal(
 			or not MoveTable.leads_to(entry, goal)
 		):
 			continue
-		if not _special_of(state, role, clip).is_empty():
+		if not _special_of(state, role, clip).is_empty() or clip == POWER_DOUBLE:
 			continue
 		if not UfcGround.is_own(clip):
 			_play(options, "own", str(entry["label"]), slot, entry, {})
@@ -342,8 +346,8 @@ static func _for_goal(
 				_play(options, family(str(take["clip"])), "", slot, entry, take)
 	if state == "NEUTRAL" and table.has("takedown") and MoveTable.leads_to(table["takedown"], goal):
 		_add_power_double(options, table)
-	if not options.is_empty():
-		options[0].basic = true
+	for option: MoveOption in options:
+		option.basic = option == options[0] or option.id in FREE
 	return options
 
 

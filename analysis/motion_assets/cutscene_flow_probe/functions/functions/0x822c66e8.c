@@ -1,0 +1,38 @@
+// rea decompile_all
+// name: FUN_822c66e8
+// address: 0x822c66e8
+// body: available
+// range: 0x822c66e8-0x822c67bb inclusive
+// non_contiguous: false
+// provider: Ghidra 12.1.3 (ghidra)
+// analysis_profile: 0a4787a4aabd2a8dae013be7c42df5d9cf18433008115f9c028a21478fa33f87
+// limitations: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.; The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.; Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.; Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.; Ghidra analysis was seeded before auto-analysis from /home/rodrigosimon/open-mat/analysis/motion_assets/cutscene_flow_probe/seeds.tsv (sha256 0c50c9fea48a2fbf1a29a81817ae9d2010da918d7ecb75e01171a788cc29a941: 93 function, 0 code, 0 label entries). Seeded functions, code and names are caller assertions, not Ghidra discoveries.; Seed outcome: 92 functions created, 1 already present, 0 failed; 0 code seeds decoded, 0 failed; 0 labels applied, 0 failed; 0 seeds outside initialized memory.; This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported.; Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.; External functions and functions without an analyzable body return null; other decompiler failures remain explicit.
+// pseudocode: provider-specific; not original source
+
+
+void FUN_822c66e8(void)
+
+{
+  int *piVar2;
+  undefined8 uVar1;
+  
+  piVar2 = (int *)FUN_82efc90c();
+  uVar1 = func_0x8279c6c8();
+  func_0x8279d358(0x11);
+  if (DAT_8344a8b8 == 0) {
+    FUN_822c62f0();
+    piVar2[2] = piVar2[2] | 0x2000000;
+  }
+  if (piVar2[3] < 0) {
+    piVar2[3] = DAT_835748f4;
+    piVar2[4] = DAT_835748f8;
+  }
+  func_0x82ed9c08(0xffffffff83541fe0,piVar2[6],piVar2[7],0x10);
+  DAT_83575e98 = (int *)func_0x82b32b70(DAT_8344a8b8);
+  (**(code **)(*DAT_83575e98 + 0xc))(DAT_83575e98,0,0xffffffffffffffdf);
+  *piVar2 = *piVar2 + 1;
+  piVar2[2] = piVar2[2] | 0x1000000;
+  func_0x8279d358(uVar1);
+  return;
+}
+

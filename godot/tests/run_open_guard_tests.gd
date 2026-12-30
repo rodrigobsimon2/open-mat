@@ -4,6 +4,13 @@ extends SceneTree
 
 const DT: float = 1.0 / 60.0
 const KNEELING: String = "GROUND_OPENGUARD"
+## Each pull that came loose: where from, its command, the option, its clip, the bone of the other the
+## hand is on, and how far from it at most (the wrist is behind the hand, the ribs under the skin).
+const PULLS: Array[Array] = [
+	["CLINCH_L_SCT|A", "L1 + RS ↓", "BJ_16", "BJ_16", "Bip Neck", 0.22],
+	["CLINCH_OVERUNDER|A", "L1 + RS ↓", "BJ_19", "BJ_19", "Bip Spine2", 0.32],
+	["CLINCH_OVERUNDER|A", "R1 + RS ↓", "deep_half_pull", "BJ_18", "Bip Spine2", 0.32],
+]
 
 var _passed: int = 0
 var _failed: int = 0
@@ -15,6 +22,8 @@ func _init() -> void:
 
 func _run() -> void:
 	_test_ways_in()
+	_test_no_guard_is_pulled_without_a_grip()
+	_test_the_grip_is_held()
 	_test_basic_and_bought()
 	_test_only_the_arena_has_them()
 	_test_getting_up_is_no_pass()
@@ -44,7 +53,7 @@ func _options(place: String, input: String) -> Array:
 
 func _test_ways_in() -> void:
 	for way: Array in [
-		["NEUTRAL|A", "RS ↓", "B"],
+		["CLINCH_L_SCT|A", "L1 + RS ↓", "B"],
 		["GROUND_OPENGUARDCLINCH|A", "RS ↑", "A"],
 		["GROUND_OPENGUARD|A", "L2 + RS ↑", "A"]
 	]:
@@ -54,6 +63,36 @@ func _test_ways_in() -> void:
 	_expect(IbjjfScoring.is_guard(BejjMoves.DE_LA_RIVA), "it is a guard for the rules")
 	_expect(RouteTags.position(BejjMoves.DE_LA_RIVA) == "open_guard", "an open one")
 	_expect(BejjMoves.like(BejjMoves.DE_LA_RIVA) == KNEELING, "with the open guard's cameras")
+
+
+func _test_no_guard_is_pulled_without_a_grip() -> void:
+	## Operator 30/12/2026: "elas tem que vir collar tie ou do underhook", "no momento estão soltas".
+	for input: String in MoveCatalog.commands("NEUTRAL", "A"):
+		for option: MoveOption in MoveCatalog.commands("NEUTRAL", "A")[input]:
+			for play: Dictionary in option.plays:
+				_expect(str(play.get("then", "A")) == "A", "%s pulls nothing loose" % input)
+	for pull: Array in PULLS:
+		_expect(pull[2] in _options(pull[0], pull[1]), "%s is pulled from %s" % [pull[2], pull[0]])
+	var chosen: Dictionary = {"NEUTRAL|A|R1 + RS ↓": "deep_half_pull"}
+	var loadout: MoveLoadout = MoveLoadout.of_career(["deep_half_pull"], chosen)
+	var now: Array[MoveOption] = loadout.active("CLINCH_OVERUNDER", "A", "R1 + RS ↓")
+	_expect(now.size() == 1 and now[0].id == "deep_half_pull", "who had bought it still has it")
+
+
+func _test_the_grip_is_held() -> void:
+	## From the first frame until he is on his way down.
+	var rig: FighterRig = FighterRig.new()
+	root.add_child(rig)
+	rig.setup(Color.WHITE)
+	ExtraMotion.install(rig, ExtraMotion.BEJJ_PATH)
+	for pull: Array in PULLS:
+		for second: float in [0.0, 0.15, 0.3]:
+			rig.pose_clip_at(pull[3] + "_B", false, second)
+			var held: Vector3 = rig.get_bone_world_position(pull[4])
+			rig.pose_clip_at(pull[3] + "_A", false, second)
+			var off: float = rig.get_bone_world_position("Bip R Hand").distance_to(held)
+			_expect(off < pull[5], "%s holds at %.2f s (%.2f m)" % [pull[3], second, off])
+	rig.free()
 
 
 func _test_basic_and_bought() -> void:
@@ -67,7 +106,7 @@ func _test_basic_and_bought() -> void:
 		_expect(input in inputs, "everyone sweeps with %s" % input)
 	_expect("R1 + RS ↑" not in inputs, "the berimbolo is bought")
 	_expect(MoveCatalog.item("berimbolo")["special"], "as a special")
-	for id: String in ["BJ_54", "BJ_55", "BJ_49", "BJ_50", "BJ_51"]:
+	for id: String in ["BJ_54", "BJ_49", "BJ_50", "BJ_51"]:
 		_expect(MoveCatalog.item(id)["price"] == MoveCatalog.VERSION_PRICE, "%s is a version" % id)
 	_expect(_options("GROUND_DEEPHALFGUARD|B", "L2 + RS ↑") == ["BJ_92"], "deep half to the back")
 

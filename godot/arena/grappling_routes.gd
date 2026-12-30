@@ -163,7 +163,7 @@ const STATE_TRANSITIONS: Dictionary = {
 	},
 	"GROUND_OPENGUARD": {
 		"minor": {"clip": "HA200_00", "next": "GROUND_HALFGUARD", "label": "Knee Slice -> Enter Half Guard"},
-		"major": {"clip": "HA202_00", "next": "GROUND_SIDECTRL", "label": "Toreando Pass -> Side Control"},
+		"major": {"clip": "HA202_00", "next": "GROUND_SIDECTRL", "label": "Double Unders Pass -> Side Control"},
 		"escape": {"clip": "HA224_00", "next": "NEUTRAL", "label": "Back Away from the Legs -> Return to Standing"},
 		# Original HA250/253/254/255: passer attacks the legs from open guard.
 		"sub": {"clip": "HA250_00", "next": "SUBMIT_KNEEBAR", "label": "Attack Kneebar from Open Guard"},

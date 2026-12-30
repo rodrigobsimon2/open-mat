@@ -2158,8 +2158,8 @@ msgstr "Por cima: passando a guarda aberta"
 msgid "Top: Side Control"
 msgstr "Por cima: controle lateral"
 
-msgid "Toreando Pass -> Side Control"
-msgstr "Passagem toreando → controle lateral"
+msgid "Double Unders Pass -> Side Control"
+msgstr "Emborcada → controle lateral"
 
 msgid "Traditional teams (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) double their entry demands."
 msgstr "Equipes tradicionais (Gracie Barra, Alliance, Atos, AOJ, New Wave, Six Blades, BTT, Unity) dobram a exigência de entrada."
@@ -2502,6 +2502,15 @@ msgstr "✕  PLANEJAR CAMP DE TREINO"
 
 msgid "✕  SKIP PRESENTATION"
 msgstr "✕  PULAR APRESENTAÇÃO"
+
+msgid "✕  SKIP"
+msgstr "✕  PULAR"
+
+msgid "BY SUBMISSION  ·  %d:%02d"
+msgstr "POR FINALIZAÇÃO  ·  %d:%02d"
+
+msgid "BY %s"
+msgstr "POR %s"
 
 msgid "✕  SKIP SIMULATION"
 msgstr "✕  PULAR SIMULAÇÃO"
@@ -7245,17 +7254,17 @@ msgstr "O que vem depois de uma queda defendida: a cabeça fica debaixo do peito
 msgid "Pull open guard"
 msgstr "Puxe para a guarda aberta"
 
-msgid "The same from a distance, without the clinch: sit down with your feet on Red."
-msgstr "O mesmo de longe, sem passar pelo clinch: sente com os pés no adversário."
+msgid "The same grip on the neck, another guard: sit down with your feet on Red."
+msgstr "A mesma pegada na nuca, outra guarda: sente com os pés no adversário."
 
-msgid "Grab, sit down and hook the leg."
-msgstr "Segure, sente e enganche a perna."
+msgid "Hold the neck, sit down and hook the leg."
+msgstr "Segure a nuca, sente e enganche a perna."
 
 msgid "Pull half guard"
 msgstr "Puxe para a meia-guarda"
 
-msgid "Another guard to sit into: you trap one of Red's legs between yours."
-msgstr "Outra guarda para puxar: você prende uma perna do adversário entre as suas."
+msgid "With an arm under Red's you sit into the half guard: one of Red's legs trapped between yours."
+msgstr "Com um braço por baixo do braço do adversário, você senta na meia-guarda: uma perna dele presa entre as suas."
 
 msgid "Sit to the side and catch the leg."
 msgstr "Sente de lado e prenda a perna."
@@ -7263,8 +7272,8 @@ msgstr "Sente de lado e prenda a perna."
 msgid "Pull deep half guard"
 msgstr "Puxe para a meia profunda"
 
-msgid "The pull that goes all the way under Red's hips. It is a special move too."
-msgstr "A puxada que entra inteira debaixo do quadril do adversário. Também é um movimento especial."
+msgid "From the underhook too, but all the way under Red's hips. It is a special move."
+msgstr "Também sai da esgrima, mas entra inteira debaixo do quadril do adversário. É um movimento especial."
 
 msgid "Slide under Red and hug the leg."
 msgstr "Entre por baixo do adversário e abrace a perna."

@@ -42,3 +42,6 @@ analysis/motion_assets/xenia_runtime/**/*.bin*
 
 # ufc_reader captures (~25 MB per minute); layout.json stays tracked.
 /analysis/motion_assets/xenia_runtime/*/frames.bin
+/tools/xenon_probe/target/
+/tools/pms_scene/target/
+/tools/ufc_commentary/target/

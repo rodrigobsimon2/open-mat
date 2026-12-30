@@ -3,7 +3,9 @@
 //! piece of the original picture that holds it. Laid over the wall at LOGO, the
 //! piece gives the picture back untouched, so nothing has to be cut out.
 //!
-//! cover_art inputs/cover/open-mat-cover.jpg godot/assets/presentation
+//! With a second folder, it also cuts the athlete of the cover out for the TRAINING tab.
+//!
+//! cover_art inputs/cover/open-mat-cover.jpg godot/assets/presentation godot/assets/career/backgrounds
 
 use image::codecs::jpeg::JpegEncoder;
 use image::{imageops, Rgb, RgbImage};
@@ -11,12 +13,15 @@ use std::{env, fs::File, io::BufWriter, path::Path, process::ExitCode};
 
 const WALL_NAME: &str = "open-mat-26-presentation-screen.jpg";
 const LOGO_NAME: &str = "open-mat-cover-logo.png";
+const ATHLETE_NAME: &str = "cover-athlete.jpg";
 const JPEG_QUALITY: u8 = 95;
 /// The picture the rectangles below were measured on.
 const SIZE: (u32, u32) = (2720, 1530);
 /// The logo and a margin of wall. 17 px of the picture are 12 of the 1920 x 1080
 /// screen, so it lands on whole pixels (TitlePresentation.COVER_LOGO_RECT).
-const LOGO: Rect = Rect { x: 51, y: 255, width: 1088, height: 510 };
+const LOGO: Rect = Rect { x: 85, y: 170, width: 1037, height: 459 };
+/// The athlete from the chest up, with the lettering around him.
+const ATHLETE: Rect = Rect { x: 1440, y: 280, width: 1000, height: 1000 };
 /// Plain wall right below, which covers the logo.
 const PLAIN_Y: u32 = LOGO.y + LOGO.height;
 /// Width of the blend from the picture to the cover-up, all of it in the margin.
@@ -93,22 +98,31 @@ fn split(picture: &RgbImage) -> Result<(RgbImage, RgbImage), String> {
     Ok((wall, logo))
 }
 
-fn run(source: &Path, folder: &Path) -> Result<(), String> {
+fn save_jpeg(picture: &RgbImage, path: &Path) -> Result<(), String> {
+    let file = File::create(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    picture
+        .write_with_encoder(JpegEncoder::new_with_quality(BufWriter::new(file), JPEG_QUALITY))
+        .map_err(|error| format!("{}: {error}", path.display()))
+}
+
+fn run(source: &Path, folder: &Path, photos: Option<&Path>) -> Result<(), String> {
     let picture = image::open(source).map_err(|error| format!("{}: {error}", source.display()))?.to_rgb8();
     let (wall, logo) = split(&picture)?;
-    let file = File::create(folder.join(WALL_NAME)).map_err(|error| format!("{WALL_NAME}: {error}"))?;
-    wall.write_with_encoder(JpegEncoder::new_with_quality(BufWriter::new(file), JPEG_QUALITY))
-        .map_err(|error| format!("{WALL_NAME}: {error}"))?;
+    save_jpeg(&wall, &folder.join(WALL_NAME))?;
+    if let Some(photos) = photos {
+        let athlete = imageops::crop_imm(&picture, ATHLETE.x, ATHLETE.y, ATHLETE.width, ATHLETE.height).to_image();
+        save_jpeg(&athlete, &photos.join(ATHLETE_NAME))?;
+    }
     logo.save(folder.join(LOGO_NAME)).map_err(|error| format!("{LOGO_NAME}: {error}"))
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
-    let [source, folder] = args.as_slice() else {
-        eprintln!("usage: cover_art <cover.jpg> <output folder>");
+    let (Some(source), Some(folder)) = (args.first(), args.get(1)) else {
+        eprintln!("usage: cover_art <cover.jpg> <output folder> [folder of the career photos]");
         return ExitCode::FAILURE;
     };
-    match run(Path::new(source), Path::new(folder)) {
+    match run(Path::new(source), Path::new(folder), args.get(2).map(Path::new)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("{error}");
@@ -152,6 +166,7 @@ mod tests {
             assert_eq!(side * 1920 % SIZE.0, 0);
         }
         assert!(PLAIN_Y + LOGO.height <= SIZE.1);
+        assert!(ATHLETE.x + ATHLETE.width <= SIZE.0 && ATHLETE.y + ATHLETE.height <= SIZE.1);
     }
 
     #[test]

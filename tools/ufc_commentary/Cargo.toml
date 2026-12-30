@@ -1,0 +1,9 @@
+[package]
+name = "ufc_commentary"
+version = "0.1.0"
+edition = "2021"
+description = "Find the original's commentary lines by the dialogue event that calls them, and decode them."
+publish = false
+
+[dependencies]
+rayon = "1.10"

@@ -73,6 +73,9 @@ fn main() {
         placed.extend(asked.iter().map(|row| roster::person_key(&row.name)));
         for rank in (0..roster::PER_DIVISION).chain(roster::EXTRA_RANK..roster::EXTRA_RANK + asked.len()) {
             let extra = rank.checked_sub(roster::EXTRA_RANK).map(|at| extras[at]);
+            if extra.is_some_and(|row| roster::has_left(row.1)) {
+                continue;
+            }
             let entry: Option<&sources::Ranked> = match extra {
                 Some(_) => asked.get(rank - roster::EXTRA_RANK),
                 None => ranked.get(rank),
@@ -104,7 +107,7 @@ fn main() {
             }
             if let Some(row) = extra {
                 profile.country = profile.country.or(Some(row.3));
-                // Nogipedia gave Diogo Reis 2022: a year that makes a child is not a birthday.
+                // Nogipedia gave one of them 2022: a year that makes a child is not a birthday.
                 profile.born = if (1970..=2010).contains(&profile.born) { profile.born } else { row.4 };
             }
             flags += profile.country.is_some() as u32;

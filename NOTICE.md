@@ -58,7 +58,7 @@ repositório e do jogo. Só os parâmetros do editor são distribuídos. Os dema
 os corpos seguem o sorteio do jogo. Notas, estilos e resultados são simulações.
 Nenhum atleta autorizou, participa ou endossa o projeto. Quem estiver na lista e quiser sair pode pedir a retirada. As fotos de fundo das telas
 (`godot/assets/career/backgrounds/`, `godot/assets/presentation/venues/`) pertencem aos seus autores e às pessoas
-retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (logo em 17/12/2026, capa em 18/12/2026). As marcas na roupa do atleta da capa (Kingz, Trustfuel, Açaí Republic) são dos seus donos.
+retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (logo em 17/12/2026, capa em 29/12/2026). As marcas na roupa do atleta da capa (Academia Gorila, Manto, Submeta) são dos seus donos.
 
 ## Componentes de terceiros
 

@@ -23,6 +23,7 @@ static func of_career(owned_moves: PackedStringArray, chosen_moves: Dictionary) 
 	loadout.open = false
 	loadout.owned = owned_moves
 	loadout.chosen = chosen_moves
+	loadout._follow_moved()
 	return loadout
 
 
@@ -33,7 +34,40 @@ static func of_player(path: String = SAVE_PATH) -> MoveLoadout:
 	var kept: ConfigFile = ConfigFile.new()
 	if kept.load(path) == OK:
 		loadout.chosen = kept.get_value(SAVE_SECTION, "chosen", {})
+		loadout._follow_moved()
 	return loadout
+
+
+func _follow_moved() -> void:
+	## A choice kept from before a technique went to another command goes with it: the old school sweep
+	## left L1 + RS ↑ for L1 + RS ↓ on 29/12/2026. A command that already has a choice keeps it.
+	for place: String in chosen.keys():
+		var at: PackedStringArray = place.split("|")
+		var id: String = str(chosen[place])
+		if at.size() != 3 or at[2] in MoveTable.HOLD_INPUTS or _fits(at[0], at[1], at[2], id):
+			continue
+		chosen.erase(place)
+		for now: String in _commands_of(id):
+			if not chosen.has(now):
+				chosen[now] = id
+
+
+static func _fits(state: String, role: String, input: String, id: String) -> bool:
+	return (MoveCatalog.commands(state, role).get(input, []) as Array).any(
+		func(option: MoveOption) -> bool: return option.id == id
+	)
+
+
+static func _commands_of(id: String) -> PackedStringArray:
+	## Every command a move fits: ["GROUND_HALFGUARD|B|L1 + RS ↓"] for "BJ_94".
+	var found: PackedStringArray = []
+	for place: String in MoveTable.COMMANDS:
+		var state: String = place.get_slice("|", 0)
+		var role: String = place.get_slice("|", 1)
+		for input: String in MoveCatalog.commands(state, role):
+			if _fits(state, role, input, id):
+				found.append(key(state, role, input))
+	return found
 
 
 func _keep() -> void:
@@ -114,15 +148,9 @@ func buy(id: String) -> void:
 
 func put(id: String, on: bool = true) -> void:
 	## An owned move alone on the commands it fits, or back among the others.
-	for place: String in MoveTable.COMMANDS:
-		var state: String = place.get_slice("|", 0)
-		var role: String = place.get_slice("|", 1)
-		var table: Dictionary = MoveCatalog.commands(state, role)
-		for input: String in table:
-			if (table[input] as Array).any(
-				func(option: MoveOption) -> bool: return option.id == id
-			):
-				choose(state, role, input, id if on else "")
+	for command: String in _commands_of(id):
+		var at: PackedStringArray = command.split("|")
+		choose(at[0], at[1], at[2], id if on else "")
 
 
 func routes(state: String, role: String, event: String = "") -> Dictionary:

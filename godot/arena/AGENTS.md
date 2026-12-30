@@ -15,7 +15,8 @@ e o jogo escolhe o lado. A mesma tabela serve à entrada, à lista Moves (OPTION
 
 | Intenção | Comando |
 | --- | --- |
-| Em pé | RS ↑ over-under; L1 + RS ↑ collar tie; RS ↓ puxar para a De La Riva; L2 + RS ↑ double leg; L2 + RS ↓ single leg |
+| Em pé | RS ↑ over-under; L1 + RS ↑ collar tie; L2 + RS ↑ double leg; L2 + RS ↓ single leg |
+| Puxar guarda, só com pegada | RS ↓ guarda fechada; L1 + RS ↓ De La Riva no collar tie e meia guarda no over-under; R1 + RS ↓ meia profunda no over-under |
 | Por cima no chão | RS ↑ e RS ↓ avançam; L1 abre o outro caminho |
 | Por baixo no chão | RS repõe a guarda; L1 raspa; L2 vai às costas; na De La Riva o RS também raspa |
 | Finalizar ou trocar de chave | R3, L1 + R3, L2 + R3 |
@@ -80,10 +81,19 @@ Teclado e celular foram conferidos por teste e captura; ninguém jogou uma luta 
 - Só as sem pegada de lapela que o operador aprovou, escolhidas em `tools/bejj_table.gd`; clipes
   `BJ_*`. O encaixe com as posições do jogo é medido por `tools/measure_bejj_motion.gd`, com limite
   próprio para o que termina longe (`FAR_ENDS`).
+- **Onde cada uma cai** se decide pelas pernas do último quadro, não só pela pose mais próxima: as duas
+  de quem está por cima entre as do outro é guarda, uma é meia, nenhuma é 100kg; quadril em cima de
+  quadril é montada, estejam as pernas onde estiverem.
+  `run_move_landings_tests` confere. Ao mudar o destino, mude `MoveTable` junto; o golpe escolhido numa
+  carreira vai com ele para o comando novo (`MoveLoadout._follow_moved`), e o que era de graça
+  continua (`MoveCatalog.FREE`).
 - Trazem duas posições: a meia guarda profunda (`GROUND_DEEPHALFGUARD`) e a **De La Riva**
-  (`GROUND_DELARIVAGUARD`), com quem passa de pé, que é a guarda aberta padrão: puxar guarda e abrir
-  a guarda fechada levam a ela. A guarda aberta de joelhos (`GROUND_OPENGUARD`) continua, com as
+  (`GROUND_DELARIVAGUARD`), com quem passa de pé, que é a guarda aberta padrão: a puxada do collar tie e
+  abrir a guarda fechada levam a ela. A guarda aberta de joelhos (`GROUND_OPENGUARD`) continua, com as
   chaves de perna, e dela se levanta com L2 + RS ↑.
+- **Nenhuma guarda é puxada sem pegada.** A De La Riva sai do collar tie, a meia e a meia profunda, da
+  esgrima (over-under). Nos clipes do BeJJ a mão ia na lapela: o comando `pull` do leitor aproxima quem
+  puxa e põe os quatro braços do clinch do jogo, até o quadril chegar no chão.
 - As simples são de todos; as outras são versões ou especiais da STORE (`MoveCatalog`).
 - A CPU joga as duas posições em todo nível, com os especiais a partir de
   `OpponentBrain.SPECIALS_LEVEL`, e levanta na guarda por `BejjMoves.with_rival_moves`. O `BoutSim`
@@ -94,6 +104,9 @@ Teclado e celular foram conferidos por teste e captura; ninguém jogou uma luta 
 
 ### Chão do UFC Mobile 1 (`UfcGround`)
 
+- Os clipes vêm em rajadas: a conversão estica todos (`LEAST_STRETCH`) e, trecho a trecho, não deixa
+  as juntas passarem de `TOP_SPEED`. Só as esperas ficam como vieram. O `BoutSim` fica com as
+  durações de antes (`clip_lengths.json`).
 - Tabela `Ufc1GroundTable`, clipes `UG_*`. Quase todo clipe é outra versão de um movimento
   existente: comando, custo, janela e regra são os do movimento, e o clipe é sorteado. Seis
   comandos são novos.
@@ -178,18 +191,40 @@ execução** (não a do arquivo), de `tools/export_ragdoll.py`.
 
 ## Pós-luta (`BoutCeremony`)
 
-- Ordem: separação em pé, linha de frente para a câmera, braço erguido
-  (`WinnerArmRaise`, gestos JA408 e JA409 do original em `Referee.announce`) e o prompt.
-  Empate não tem braço erguido. A mão do árbitro segura o pulso.
+- **As cenas são do original, com as câmeras e os cortes dele.** Finalização: batida, replay,
+  comemoração, volta pelo tatame, anúncio, braço erguido e outra volta. No tempo: a luta que acaba, com
+  quem se acha vencedor, e daí em diante igual. No empate o árbitro ergue os dois braços. Desclassificação
+  não tem comemoração. `PostBoutScenes` tem as listas; `CutsceneStage` toca; ✕ pula para a próxima.
+- **IBJJF e ADCC não têm comemoração** (`PostBoutScenes.closes_plainly`): da batida ou do tempo vai ao
+  anúncio, ao braço erguido e aos gestos opcionais. O braço é visto da beira do tatame (`FarRaiseView`),
+  com quem perdeu ainda na fila, e só com as cenas de `FAR_RAISES`.
+- **Regras do operador:** nada de grade (as cenas de fora e como reconhecê-las estão no cabeçalho de
+  `PostBoutScenes`), nenhuma tomada só de quem perdeu, e quem vence atravessa o tatame
+  (`PostBoutScenes.ROAMS`).
+- Uma cena leva cada um ao lugar pelo próprio clipe, a 30 quadros por segundo: durante ela não há
+  separação dos corpos, limite da área, placar nem árbitro translúcido (`BoutCeremony.plays_scene`). A
+  tomada cresce com a altura do lutador.
+- **O árbitro nunca some (`RefereeRest`):** o original o tira de cena para o alto quando ele sai do quadro;
+  aqui, nesse ponto, ele passa ao idle onde está. Numa cena só de quem venceu, espera em idle no lugar
+  mais perto que não atrapalha o caminho nem a câmera.
+- **Mão no punho (`WristGrip`):** o clipe diz de que lado a mão vem e quando solta
+  (`CutsceneShot.grips`); o antebraço do nosso lutador diz onde a palma encosta, e cada dedo dobra até a
+  pele. Os dois braços dividem a diferença de altura.
+- Depois das cenas os dois esperam lado a lado, com o árbitro atrás, a câmera nossa e o prompt.
+- Refazer: `cargo run --release --manifest-path tools/pms_scene/Cargo.toml -- export <json> <cena>…` →
+  `tools/build_cutscenes.gd`. Filmar: `tools/capture_post_bout.gd`, um final inteiro ou uma lista de
+  cenas. Leitura em `analysis/motion_assets/cutscene_flow_probe/README.md`.
 - Um gesto opcional por luta: □ cumprimentar (`PostBoutHandshake`), △ aplaudir, ○ chamar a
   torcida. Na carreira ele muda seguidores e relação, ditos na hora por `GestureToast`.
-- **Título do UFC BJJ:** `BeltHandover` toca a cena 3651 do original (`python3 -m
-  tools.export_belt_scene 3651`), com o cinturão do Tripo cortado numa tira
-  (`BeltStrap`, `tools/build_belt_strap.gd`). O trajeto até a cintura é nosso e atravessa o
-  tronco por um instante. Leitura em
+- **Título do UFC BJJ:** no lugar do braço erguido vem uma das cenas de cinturão do original
+  (`PostBoutScenes.BELTS`). `BeltHandover` traz quem entrega e o cinturão do Tripo cortado numa tira
+  (`BeltStrap`, `tools/build_belt_strap.gd`): nas duas mãos até a entrega, que o original não mostra, e na
+  cintura dali até a pessoa sair da arena. As formas da tira saem de `pms_scene belt
+  godot/assets/belt_ceremony/belt_shapes.json 367200`. Leitura em
   `analysis/motion_assets/belt_ceremony_probe/README.md`.
-- Clipe de lutador para o braço erguido não existe no original: os braços são nossos.
-  `run_ceremony_tests.gd` mede contato e torção.
+- `run_cutscene_tests` mede a mão no punho em três alturas de lutador, o caminho e a ordem das
+  cenas; `run_closing_view_tests`, a câmera afastada, o árbitro no tatame e o cinturão;
+  `run_ceremony_tests`, a luta que acaba, a espera e os gestos.
 
 ## Juiz, som e torcida
 
@@ -212,8 +247,9 @@ osso mapeado, e o osso `null` fica no repouso. Sem isso saem corpos tortos.
 ## Abertura e menu
 
 - Capa e logo vêm de `inputs/cover/`. `cargo run --release --manifest-path
-  tools/cover_art/Cargo.toml -- inputs/cover/open-mat-cover.jpg godot/assets/presentation`
-  separa a parede e a logo, que some quando o menu entra. Numa capa nova, meça de novo
+  tools/cover_art/Cargo.toml -- inputs/cover/open-mat-cover.jpg godot/assets/presentation
+  godot/assets/career/backgrounds` separa a parede, a logo, que some quando o menu entra, e o atleta da
+  capa para a aba TREINO. Numa capa nova, meça de novo
   `LOGO` (Rust) e `COVER_LOGO_RECT`, e mantenha o texto à esquerda de `LETTERING_LEFT`.
 - MEU LUTADOR e a montagem da carreira usam fundo neutro, sem a capa.
 - `TitlePresentation.version_text` mostra a versão e a palavra BETA.

@@ -36,3 +36,18 @@ static func fading(material: BaseMaterial3D) -> BaseMaterial3D:
 	own.distance_fade_min_distance = FULLY_HIDDEN_M
 	own.distance_fade_max_distance = FULLY_SHOWN_M
 	return own
+
+
+static func hold(root: Node, whole: bool) -> void:
+	## Keeps him whole however near the camera is, or lets him melt again: in the scenes after the
+	## bout the original films over his shoulder. Example: CameraFade.hold(referee.rig, true)
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		var materials: Array[Material] = [mesh.material_override]
+		for surface: int in mesh.get_surface_override_material_count():
+			materials.append(mesh.get_surface_override_material(surface))
+		for material: Material in materials:
+			var own: BaseMaterial3D = material as BaseMaterial3D
+			if own != null and own.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED:
+				own.distance_fade_min_distance = 0.0 if whole else FULLY_HIDDEN_M
+				own.distance_fade_max_distance = 0.01 if whole else FULLY_SHOWN_M

@@ -1,8 +1,8 @@
 class_name WinnerCamera
 extends Camera3D
-## The camera of the scene after the cut: it stands to the side of the winner,
+## The camera of the wait after the original's scenes: it stands to the side of the winner,
 ## a little towards the other fighter, and keeps the winner in the middle.
-## Prototype framing: the original's post-bout cameras are not decoded.
+## Ours: the original's cameras belong to its scenes (CutsceneStage).
 ## Example:
 ##   var camera: WinnerCamera = WinnerCamera.create(ceremony)
 ##   camera.frame(winner, loser)

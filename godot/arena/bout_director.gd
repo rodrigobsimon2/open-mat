@@ -417,6 +417,16 @@ func result_text() -> String:
 	return LocalText.message("%s WINS BY %s%s") % [name, LocalText.message(str(KIND_TITLES.get(kind, kind)).to_upper()), detail]
 
 
+func how_it_ended() -> String:
+	## The result under the winner's name. Example: "BY SUBMISSION  ·  1:12"
+	var kind: String = str(result.get("kind", ""))
+	if kind == "submission":
+		var at: int = int(result.get("time", 0.0))
+		return LocalText.message("BY SUBMISSION  ·  %d:%02d") % [at / 60, at % 60]
+	var way: String = LocalText.message("BY %s") % LocalText.message(str(KIND_TITLES.get(kind, kind)).to_upper())
+	return way if kind in ["dq", "referee", "championship"] else "%s  ·  %s" % [way, _totals_text()]
+
+
 func _totals_text() -> String:
 	if adcc != null:
 		return "%d–%d PTS" % [adcc.cards[0].net(), adcc.cards[1].net()]

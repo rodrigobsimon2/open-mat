@@ -69,9 +69,14 @@ func _test_new_athlete() -> void:
 		var role: String = place.get_slice("|", 1)
 		for input: String in MoveCatalog.commands(state, role):
 			if not input.begins_with("R1"):
+				var his: Array[MoveOption] = rookie.options(state, role, input)
+				var extra: Array = his.slice(1).map(
+					func(move: MoveOption) -> String: return move.id
+				)
+				_expect(not his.is_empty(), "%s %s: a move from the first day" % [place, input])
 				_expect(
-					rookie.options(state, role, input).size() == 1,
-					"%s %s: one basic move from the first day" % [place, input]
+					extra.all(func(id: String) -> bool: return id in MoveCatalog.FREE),
+					"%s %s: and one only, but for the free ones" % [place, input]
 				)
 				_expect(
 					not everything.options(state, role, input).is_empty(),
@@ -257,17 +262,17 @@ func _forbidden(routes: Dictionary, event: String) -> PackedStringArray:
 func _test_player_choices() -> void:
 	DirAccess.remove_absolute(PROBE_SAVE)
 	var loadout: MoveLoadout = MoveLoadout.of_player(PROBE_SAVE)
-	var options: Array[MoveOption] = loadout.options("GROUND_HALFGUARD", "B", "L1 + RS ↑")
+	var options: Array[MoveOption] = loadout.options("GROUND_HALFGUARD", "B", "L1 + RS ↓")
 	_expect(options.size() > 1, "the half guard has versions to choose from: %s" % [_ids(options)])
-	loadout.choose("GROUND_HALFGUARD", "B", "L1 + RS ↑", options[1].id)
+	loadout.choose("GROUND_HALFGUARD", "B", "L1 + RS ↓", options[1].id)
 	var next_time: MoveLoadout = MoveLoadout.of_player(PROBE_SAVE)
 	_expect(
-		_ids(next_time.active("GROUND_HALFGUARD", "B", "L1 + RS ↑")) == [options[1].id],
+		_ids(next_time.active("GROUND_HALFGUARD", "B", "L1 + RS ↓")) == [options[1].id],
 		"the choice made in the pause menu is there next time"
 	)
-	next_time.choose("GROUND_HALFGUARD", "B", "L1 + RS ↑", "")
+	next_time.choose("GROUND_HALFGUARD", "B", "L1 + RS ↓", "")
 	_expect(
-		next_time.active("GROUND_HALFGUARD", "B", "L1 + RS ↑").size() == options.size(),
+		next_time.active("GROUND_HALFGUARD", "B", "L1 + RS ↓").size() == options.size(),
 		"and can go back to any of them"
 	)
 	DirAccess.remove_absolute(PROBE_SAVE)

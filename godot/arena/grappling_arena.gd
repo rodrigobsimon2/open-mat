@@ -378,6 +378,8 @@ func _count_frame() -> void:
 
 func _separate_bodies() -> void:
 	## Detailed YCX hull (42 spheres): no body passing through the other.
+	if ceremony != null and ceremony.plays_scene():
+		return  # the scene places them
 	var standing: bool = (
 		(state_machine.current_state == "NEUTRAL" and not is_transitioning)
 		or (ceremony != null and ceremony.fighters_apart())
@@ -393,7 +395,8 @@ func _clamp_fighters_above_tatame() -> void:
 		(state_machine.current_state == "NEUTRAL" and not is_transitioning)
 		or (ceremony != null and ceremony.fighters_apart())
 	)
-	CageContact.constrain(fighter_a, fighter_b, grapple_anchor, apart)
+	if ceremony == null or not ceremony.plays_scene():
+		CageContact.constrain(fighter_a, fighter_b, grapple_anchor, apart)
 	fighter_a.position.y = 0.0
 	fighter_b.position.y = 0.0
 	var lift_a: float = _mat_a.lift()

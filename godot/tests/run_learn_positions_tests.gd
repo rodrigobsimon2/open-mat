@@ -253,8 +253,9 @@ func _test_courses() -> void:
 	_pad.button(JOY_BUTTON_RIGHT_SHOULDER)
 	_pad.button(JOY_BUTTON_RIGHT_SHOULDER)
 	_expect(menu.group == PracticeLessons.GROUPS.size(), "R1 the other way")
+	var commands: int = PracticePositions.rows(PracticeLessons.named("NEUTRAL|A")).size()
 	_expect(
-		menu.where(menu.chosen()) == "8/8",
+		commands == 5 and menu.where(menu.chosen()) == "%d/%d" % [commands, commands],
 		"a finished one is whole: %s" % menu.where(menu.chosen())
 	)
 	_pad.button(JOY_BUTTON_A)

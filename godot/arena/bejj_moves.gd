@@ -16,7 +16,7 @@ const SPRAWL: String = "BJ_24"
 ## Techniques that take the other down: whoever sees them coming sprawls (TransitionDefense).
 const TAKEDOWNS: PackedStringArray = ["BJ_1", "BJ_2", "BJ_8", "BJ_9", "BJ_10", "BJ_11", "BJ_13"]
 ## Least and greatest distance of the shots, metres: where the clip has them when it starts to where
-## they already touch. The pulls use the reach of a grip. Calibration.
+## they already touch. Calibration.
 const RANGES: Dictionary = {"BJ_1": [0.95, 1.8], "BJ_2": [1.0, 1.8]}
 ## BeJJ has no clip of a technique blocked or turned around: the game's own answer to a move that
 ## starts from the same position is played instead.

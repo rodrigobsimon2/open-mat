@@ -76,7 +76,7 @@ const TITLES: Dictionary = {
 	"SUBMIT_KNEEBAR": "Kneebar",
 	"SUBMIT_INVERTED_TRIANGLE_SIDE": "Inverted Triangle",
 	"SUBMIT_TRIANGLE_MOUNT": "Jumping Triangle",
-	"SUBMIT_BANANASPLIT_HALF": "Banana Split",
+	"SUBMIT_BANANASPLIT_TURTLE": "Banana Split",
 	"SUBMIT_TRIANGLE_BACK": "Triangle from the Back",
 	"SUBMIT_HEELHOOK": "Heel Hook",
 	"SUBMIT_INSIDE_HEELHOOK": "Inside Heel Hook",

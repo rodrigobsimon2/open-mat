@@ -6,7 +6,7 @@ extends "res://tools/build_ufc1_ground.gd"
 ## plays: the attempt up to where the hold is nearly on, five stages from there to where it stops
 ## moving, each a short sway back and forth, the way out (the clip backwards) and the tap.
 ## Example: godot --headless --path godot -s tools/build_bejj_motion.gd -- $O/chosen $O/throws $O/extra
-## $O/delariva/s1 … s5 $O/delariva/hug_apart, with O=$PWD/analysis/cache/bejj/nogi, the pairs written by
+## $O/delariva/s1 … s5 $O/delariva/hug_apart $O/pulls/apart, with O=$PWD/analysis/cache/bejj/nogi, the pairs written by
 ## the reader (NOTICE.md, BeJJ). A card in two files is the one of the last.
 
 const BEJJ_LIBRARY_PATH: String = ExtraMotion.BEJJ_PATH
@@ -144,7 +144,8 @@ func _cut(card: String) -> void:
 	var hold: String = BejjTable.clip(card)
 	var on: Vector2 = _squeeze(card)
 	var step: float = (on.y - on.x) / StagedHold.STAGES
-	_add(hold + "_ATTEMPT_00", card, _stretched(0.0, on.x, on.x), false)
+	var from: float = BejjTable.HOLD_FROM.get(card, 0) / SOURCE_FPS
+	_add(hold + "_ATTEMPT_00", card, _stretched(from, on.x, on.x - from), false)
 	for stage: int in StagedHold.STAGES + 1:
 		var at: float = on.x + step * stage
 		var back: float = at - _moved(card, at, -MAX_SWAY_BACK_SEC, SWAY_M[stage])
@@ -156,8 +157,8 @@ func _cut(card: String) -> void:
 	_add(hold + "_WIN_1", card, _sway(on.y, step * WIN_SHARE, WIN_SEC, SLICE_FPS), false)
 	_tap(_packed.get_animation(hold + "_WIN_1_A"), _packed.get_animation(hold + "_WIN_1_B"))
 	_let_go(hold + "_WIN_1", card + LET_GO, _marks(card, on.y))
-	_add(hold + "_ATTEMPT_01", card, _stretched(on.x, 0.0, on.x / BACKWARDS_SPEED), false)
-	_add(hold + "_BREAK", card, _stretched(on.y, 0.0, on.y / BACKWARDS_SPEED), false)
+	_add(hold + "_ATTEMPT_01", card, _stretched(on.x, from, (on.x - from) / BACKWARDS_SPEED), false)
+	_add(hold + "_BREAK", card, _stretched(on.y, from, (on.y - from) / BACKWARDS_SPEED), false)
 	print("hold\t%s\t%.2f\t%.2f\t%.2f" % [card, on.x, on.y, _length(card)])
 
 

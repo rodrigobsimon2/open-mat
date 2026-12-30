@@ -4,7 +4,9 @@ extends RefCounted
 ## by three layers (none, L1, L2), plus the same gestures with R1 for the specials the athlete buys
 ## (MoveCatalog). Operator 28/12/2026: "acho que podemos ter até 9 movimentos", "R1 só para os
 ## especiais", with the standing table he approved the same day.
-## Standing, RS takes a grip or pulls guard, L1 a better grip, L2 takes down, R3 submits. On top, RS
+## Standing, RS takes a grip, L1 a better one, L2 takes down, R3 submits. No guard is pulled without a grip
+## (operator 30/12/2026: "no momento estão soltas, não faz o menor sentido"): in the clinch RS ↓ pulls the
+## closed guard and L1 + RS ↓ the open one from the collar tie, or the half guard from the underhook. On top, RS
 ## advances, L1 is the other path and R3 has three submissions. Underneath, RS recovers the guard, L1
 ## sweeps, L2 goes for the back. The open guard the moves lead to is the De La Riva, with who passes on
 ## his feet (operator 29/12/2026: "de guarda aberta, vamos deixar a delariva acho que é a padrão"), and
@@ -33,17 +35,16 @@ const COMMANDS: Dictionary = {
 	"NEUTRAL|A":
 	{
 		"RS ↑": "CLINCH_OVERUNDER>A",
-		"RS ↓": "GROUND_DELARIVAGUARD>B",
 		"L1 + RS ↑": "CLINCH_L_SCT>A",
-		"L1 + RS ↓": "GROUND_HALFGUARD>B",
 		"L2 + RS ↑": "GROUND_OPENGUARDCLINCH>A",
-		"L2 + RS ↓": "GROUND_OPENGUARD>A",
+		"L2 + RS ↓": "GROUND_SIDECTRL>A",
 	},
 	"CLINCH_L_SCT|A":
 	{
 		"RS ↑": "CLINCH_OVERUNDER>A",
 		"RS ↓": "GROUND_OPENGUARDCLINCH>B",
 		"L1 + RS ↑": "CLINCH_MUE>A",
+		"L1 + RS ↓": "GROUND_DELARIVAGUARD>B",
 		"L2 + RS ↑": "GROUND_SIDECTRL>A",
 		"L2 + RS ↓": "GROUND_OPENGUARD>A",
 	},
@@ -53,6 +54,7 @@ const COMMANDS: Dictionary = {
 		"RS ↑": "CLINCH_L_SCT>A",
 		"RS ↓": "GROUND_OPENGUARDCLINCH>B",
 		"L1 + RS ↑": "CLINCH_D_UNDER>A",
+		"L1 + RS ↓": "GROUND_HALFGUARD>B",
 		"L2 + RS ↑": "GROUND_SIDECTRL>A",
 		"L2 + RS ↓": "GROUND_HALFGUARD>A",
 	},
@@ -119,7 +121,6 @@ const COMMANDS: Dictionary = {
 		"L1 + RS ↑": "GROUND_SIDECTRL>A",
 		"L1 + RS ↓": "GROUND_MOUNT>A",
 		"L2 + RS ↑": "GROUND_BACKMOUNTFACEUP>A",
-		"L2 + RS ↓": "GROUND_OPENGUARD>A",
 	},
 	"GROUND_RUBBERGUARDCLINCH|A":
 	{"RS ↑": "GROUND_OPENGUARD>A", "RS ↓": "GROUND_HALFGUARDCLINCH>A"},
@@ -180,7 +181,7 @@ const COMMANDS: Dictionary = {
 	},
 	"GROUND_DEEPHALFGUARD|A": {"RS ↑": "GROUND_SIDECTRL>A", "RS ↓": "GROUND_MOUNT>A"},
 	"GROUND_DEEPHALFGUARD|B":
-	{"L1 + RS ↑": "GROUND_OPENGUARD>A", "L2 + RS ↑": "GROUND_BACKMOUNTFACEUP>A"},
+	{"L1 + RS ↑": "GROUND_HALFGUARD>A", "L2 + RS ↑": "GROUND_BACKMOUNTFACEUP>A"},
 	"GROUND_SIDECTRL|A":
 	{
 		"RS ↑": "GROUND_NORTHSOUTHNORMAL>A",

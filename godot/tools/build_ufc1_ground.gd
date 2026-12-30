@@ -8,7 +8,8 @@ extends SceneTree
 ## (tools/capture_pair_clip.gd): … -- <folder>/pairs <folder>/pairs.res
 
 const LIBRARY_PATH: String = ExtraMotion.UFC1_GROUND_PATH
-## Every second frame of the 60 a second is keyed: the turns between are interpolated.
+## Every second frame of the 60 a second is keyed, the turns between are interpolated; all of them in
+## the clips that are slowed down, whose keys end up further apart.
 const KEY_EVERY: int = 2
 const TRACKS: PackedStringArray = ["_A", "_B"]
 const NUMBERS_PER_TURN: int = 4
@@ -27,10 +28,24 @@ const TOUCH_SPEED: float = 0.5
 const HEARD_EVERY: float = 1.0 / 30.0
 ## Two sounds of the same fighter closer than this are one.
 const SOUND_GAP_FRAMES: int = 8
+## Pace. The bank moves in bursts: its quickest half second is at 2.0 m/s, mean of the joints, against
+## 1.36 of the original's ground and 1.47 of BeJJ's (operator 29/12/2026: "As animações do UFC Mobile
+## estão muito rápidas" and, with every clip only stretched as a whole, "ainda estão rapidas"). So every
+## clip takes LEAST_STRETCH times as long and, on top of that, no stretch of it goes faster than
+## TOP_SPEED. The ways between stages and the taps follow the meter: they are only held to the top
+## speed. Calibration. The waits keep their time, and so does the simulation (assets/clip_lengths.json).
+const TOP_SPEED: float = 0.9
+const LEAST_STRETCH: float = 1.5
+const PACED_EVERY: float = 1.0 / 30.0
+## The speed is read over this many steps to each side, so the pace itself changes smoothly.
+const PACED_OVER: int = 4
+const KEPT_PARTS: PackedStringArray = ["_ENTER_", "_WIN_", "_STAGE_"]
 
 var _bones: PackedStringArray = []
 var _numbers: PackedFloat32Array = []
 var _fps: float = 60.0
+var _key_every: int = KEY_EVERY
+var _slows: bool = false
 var _skeleton: Skeleton3D
 
 
@@ -46,10 +61,12 @@ func _build() -> void:
 		return
 	_set_up()
 	var library: AnimationLibrary = AnimationLibrary.new()
+	_slows = args.size() == 1
 	var clips: Array = _read_pairs(args[0], library)
 	if args.size() > 1:
 		quit(_save(library, args[1]))
 		return
+	_slow_down(clips, library)
 	_finish(clips, library)
 
 
@@ -77,9 +94,77 @@ func _finish(clips: Array, library: AnimationLibrary) -> void:
 	for clip: Dictionary in clips:
 		for track: String in TRACKS:
 			var name: String = str(clip["name"]) + track
-			events[name] = _events(clip) + _touches(library.get_animation(name), bool(clip["loop"]))
+			var animation: Animation = library.get_animation(name)
+			var shown: Dictionary = {"loop": clip["loop"], "frames": animation.length * _fps + 1.0}
+			events[name] = _events(shown) + _touches(animation, bool(clip["loop"]))
 	_save_events(LIBRARY_PATH, "EA Sports UFC (mobile) 1.9.3786573, ufc_f2p.cba", events)
 	quit(_save(library, LIBRARY_PATH))
+
+
+func _slow_down(clips: Array, library: AnimationLibrary) -> void:
+	for clip: Dictionary in clips:
+		if bool(clip["loop"]):
+			continue
+		var name: String = clip["name"]
+		var pair: Array[Animation] = []
+		for track: String in TRACKS:
+			pair.append(library.get_animation(name + track))
+		var follows: bool = Array(KEPT_PARTS).any(func(part: String) -> bool: return part in name)
+		var times: PackedFloat32Array = paced(_speeds(pair), 1.0 if follows else LEAST_STRETCH)
+		print("pace\t%s\t%.2f s\t%.2f s" % [name, pair[0].length, times[-1]])
+		for animation: Animation in pair:
+			retime(animation, times)
+
+
+static func paced(speeds: PackedFloat32Array, least: float) -> PackedFloat32Array:
+	## The new second of each step of PACED_EVERY. A clip at half the top speed all along, with no
+	## least stretch, stays as it is; one at twice the top speed takes twice as long.
+	var times: PackedFloat32Array = [0.0]
+	for step: int in speeds.size():
+		var from: int = maxi(0, step - PACED_OVER)
+		var near: Array = Array(speeds.slice(from, step + PACED_OVER + 1))
+		var speed: float = near.reduce(func(sum: float, one: float) -> float: return sum + one)
+		var stretch: float = maxf(least, speed / near.size() / TOP_SPEED)
+		times.append(times[-1] + PACED_EVERY * stretch)
+	return times
+
+
+static func retime(animation: Animation, times: PackedFloat32Array) -> void:
+	## The same movement at the new times. From the last key back, so none crosses the next.
+	for track: int in animation.get_track_count():
+		for key: int in range(animation.track_get_key_count(track) - 1, -1, -1):
+			var time: float = _moved_to(times, animation.track_get_key_time(track, key))
+			animation.track_set_key_time(track, key, time)
+	animation.length = _moved_to(times, animation.length)
+
+
+static func _moved_to(times: PackedFloat32Array, time: float) -> float:
+	var at: float = clampf(time / PACED_EVERY, 0.0, times.size() - 1.0)
+	var step: int = mini(int(at), times.size() - 2)
+	return lerpf(times[step], times[step + 1], at - step)
+
+
+## Metres a second of the joints PoseFit compares, both fighters, at each step of the clip.
+func _speeds(pair: Array[Animation]) -> PackedFloat32Array:
+	var speeds: PackedFloat32Array = []
+	speeds.resize(ceili(pair[0].length / PACED_EVERY - 0.01))
+	for animation: Animation in pair:
+		var before: PackedVector3Array = _joints(animation, 0.0)
+		for step: int in speeds.size():
+			var now: PackedVector3Array = _joints(animation, (step + 1) * PACED_EVERY)
+			for joint: int in now.size():
+				var moved: float = now[joint].distance_to(before[joint])
+				speeds[step] += moved / PACED_EVERY / now.size() / pair.size()
+			before = now
+	return speeds
+
+
+func _joints(animation: Animation, time: float) -> PackedVector3Array:
+	_pose(animation, time)
+	var joints: PackedVector3Array = []
+	for bone: String in PoseFit.BONES:
+		joints.append(_skeleton.get_bone_global_pose(_skeleton.find_bone(bone)).origin)
+	return joints
 
 
 static func _save(library: AnimationLibrary, path: String) -> Error:
@@ -146,6 +231,7 @@ func _pose(animation: Animation, time: float) -> void:
 
 
 func _animation(clip: Dictionary, fighter: int) -> Animation:
+	_key_every = 1 if _slows and not bool(clip["loop"]) else KEY_EVERY
 	var frames: int = int(clip["frames"])
 	var stride: int = 3 + NUMBERS_PER_TURN * _bones.size()
 	var first: int = int(clip["first"]) + fighter * frames * stride
@@ -171,8 +257,8 @@ func _key_turns(animation: Animation, bone: int, first: int, stride: int, frames
 		animation.rotation_track_insert_key(track, frame / _fps, turn.normalized())
 
 
-static func _keyed(frames: int) -> PackedInt32Array:
-	var keyed: PackedInt32Array = PackedInt32Array(range(0, frames, KEY_EVERY))
+func _keyed(frames: int) -> PackedInt32Array:
+	var keyed: PackedInt32Array = PackedInt32Array(range(0, frames, _key_every))
 	if keyed[keyed.size() - 1] != frames - 1:
 		keyed.append(frames - 1)
 	return keyed

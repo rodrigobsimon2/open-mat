@@ -10,14 +10,13 @@ const STRIP: PackedFloat32Array = [0.2, 0.35, 0.5, 0.65, 0.8]
 ## [share of the clip, which of the two cameras], where the middle seen from the first says little.
 const MOMENTS_OF: Dictionary = {
 	"back_triangle": [0.65, 0],
-	"banana_split": [0.5, 1],
+	"banana_split": [0.95, 1],
 	"BJ_1": [0.35, 0],
 	"BJ_10": [0.6, 1],
 	"BJ_49": [0.65, 1],
 	"BJ_50": [0.65, 1],
 	"BJ_51": [0.5, 1],
 	"BJ_54": [0.35, 1],
-	"BJ_55": [0.5, 1],
 	"BJ_60": [0.5, 1],
 	"BJ_62": [0.65, 0],
 	"BJ_63": [0.65, 1],

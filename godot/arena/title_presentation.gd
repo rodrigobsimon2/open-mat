@@ -19,7 +19,7 @@ const COVER_SCREEN_PATH: String = PRESENTATION_DIR + "open-mat-26-presentation-s
 ## The logo's own piece of the cover and its place on the 1920 x 1080 screen. Over the
 ## wall it gives the whole picture back (tools/cover_art, from inputs/cover/).
 const COVER_LOGO_PATH: String = PRESENTATION_DIR + "open-mat-cover-logo.png"
-const COVER_LOGO_RECT: Rect2 = Rect2(36.0, 180.0, 768.0, 360.0)
+const COVER_LOGO_RECT: Rect2 = Rect2(60.0, 120.0, 732.0, 324.0)
 const UFC_BJJ_LOGO_PATH: String = PRESENTATION_DIR + "ufc-bjj-logo.png"
 const ADCC_LOGO_PATH: String = PRESENTATION_DIR + "adcc-logo.png"
 const IBJJF_LOGO_PATH: String = PRESENTATION_DIR + "ibjjf-logo.svg"
@@ -78,7 +78,7 @@ const MENU_TOP: float = 340.0
 ## The soundtrack card shows R3 whenever a track starts; here it ran over the lettering.
 const MENU_PROMPTS: Array = [["▲▼ LS", "Navigate"], ["✕", "Select"], ["○", "Title screen"]]
 ## The lettering of the cover starts here: text stays on the plain wall to its left.
-const LETTERING_LEFT: float = 830.0
+const LETTERING_LEFT: float = 815.0
 ## Where the notice of a newer version rests: bottom centre, above the prompts.
 const TOAST_AT: Vector2 = Vector2((1920.0 - UpdateToast.SIZE.x) / 2.0, 1080.0 - UiTokens.SAFE_Y - 64.0 - UpdateToast.SIZE.y)
 const CONFIRM_SEC: float = 1.0

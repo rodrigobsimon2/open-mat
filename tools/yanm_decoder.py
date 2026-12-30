@@ -165,7 +165,10 @@ def _read_translation_keys(blob: bytes, ptr: int, count: int, f4: tuple[float, .
 
 
 def read_vector_keys(blob: bytes, ptr: int, count: int, f4: tuple[float, ...]) -> list[TranslationKey]:
-    """Flag 0x0100 keys: {s16 dx, dy, dz, u16 delta_frame}, absolute offsets from the origin.
+    """Flag 0x0100 keys: {s16 dx, dy, dz, u16 delta_frame}, offsets from the origin.
+
+    In the scenes of DAT/pms/pb each key adds to the one before, like flag 0x8000 (tools/pms_scene,
+    analysis/motion_assets/cutscene_flow_probe/README.md). The CURCamera clips were not read again.
 
     Example: scale 0.5, origin (10, 0, 0), key (2, 0, 0, 3) -> frame 3 at (11, 0, 0).
     """

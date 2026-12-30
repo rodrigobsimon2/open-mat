@@ -9,7 +9,7 @@ extends CareerTab
 ##   ✕ opens the trait shop (CareerTraitsModal);
 ## - DRILL FOCUS: PASSING (ground top offense), SUBMISSIONS and TAKEDOWNS
 ##   ratings; ✕ opens all 13 ratings to spend Mat Coins.
-## Photos: roger-gracie-adcc, diogo-baby-shark, pawel-training.
+## Photos: roger-gracie-adcc, cover-athlete (tools/cover_art), pawel-training.
 ## Example: (hub.tabs[1] as CareerTrainingTab).slot_buttons[0].pressed.emit()
 
 ## The ratings DRILL FOCUS shows with nothing planned.
@@ -20,6 +20,8 @@ var slot_buttons: Array[Button] = []
 var run_button: Button
 var projection: Label
 const RUN_MIN_PX: float = 260.0
+## A milestone longer than this goes on in a second line: over the photo it could not be read.
+const MILESTONE_PX: float = 540.0
 var followers_tile: Button
 var traits_tile: Button
 var drill_tile: Button
@@ -224,14 +226,17 @@ func _followers(rect: Rect2) -> Button:
 	var tile: Button = CareerFifa.tile(rect.size, CareerFifa.BLACK)
 	CareerFifa.place(self, tile, rect.position, rect.size)
 	var photo_width: float = rect.size.x * 0.52
-	CareerFifa.photo(tile, "diogo-baby-shark.png", Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), Vector2(0.5, 0.28))
+	CareerFifa.photo(tile, "cover-athlete.jpg", Rect2(rect.size.x - photo_width, 0.0, photo_width, rect.size.y), Vector2(0.5, 0.28))
 	CareerFifa.gradient(tile, Rect2(rect.size.x - photo_width, 0.0, photo_width * 0.6, rect.size.y), CareerFifa.BLACK, Color(CareerFifa.BLACK, 0.0), 90.0)
 	CareerFifa.place(tile, CareerFifa.title("FIGHTER FOLLOWERS &\nMILESTONES", 40, UiTokens.INK), Vector2(24.0, 18.0))
 	CareerFifa.place(tile, CareerFifa.title(followers_line(state), 24, UiTokens.INK_2, 700), Vector2(24.0, 112.0))
-	var bullets: VBoxContainer = CareerFifa.column(4)
+	var bullets: VBoxContainer = CareerFifa.column(1)
 	for text: String in milestones(hub.session):
-		bullets.add_child(CareerFifa.body("•  " + LocalText.message(text), 15, UiTokens.INK, 500))
-	CareerFifa.place(tile, bullets, Vector2(24.0, 150.0), Vector2(rect.size.x - photo_width - 10.0, 0.0))
+		var line: Label = CareerFifa.body("•  " + LocalText.message(text), 15, UiTokens.INK, 500)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.x = MILESTONE_PX
+		bullets.add_child(line)
+	CareerFifa.place(tile, bullets, Vector2(24.0, 146.0), Vector2(MILESTONE_PX, 0.0))
 	CareerFifa.place(tile, CareerFifa.glyph_text("%s      %s" % [LocalText.message("Academy: %s") % str(state.gym()["name"]), LocalText.prompt("✕ Team and teaching")], 16, CareerFifa.MUTED_LIGHT, 700, false), Vector2(24.0, rect.size.y - 40.0))
 	tile.pressed.connect(func() -> void: hub.open_modal(CareerGymModal.create(hub)))
 	return tile

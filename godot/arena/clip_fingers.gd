@@ -1,7 +1,8 @@
 class_name ClipFingers
 extends RefCounted
 ## Finger turns of a clip that keys the fingers itself: the ground clips of EA Sports UFC (mobile,
-## 2014). The original game's clips key none and name a pose instead (HandPoses).
+## 2014), and the original's cutscenes (CutsceneShot). Its other clips key none and name a pose
+## instead (HandPoses).
 ## Example: ClipFingers.new(rig.skeleton).at(animation, ["Bip L Finger1"], 0.5, false)
 
 var _skeleton: Skeleton3D
@@ -17,7 +18,7 @@ func _init(skeleton: Skeleton3D) -> void:
 
 
 static func keyed(clip: String) -> bool:
-	return UfcGround.is_own(clip.get_file())
+	return UfcGround.is_own(clip.get_file()) or CutsceneShot.is_scene_clip(clip)
 
 
 func at(animation: Animation, bones: Array[String], time: float, mirrored: bool) -> Array[Quaternion]:

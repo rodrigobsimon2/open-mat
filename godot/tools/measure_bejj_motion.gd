@@ -7,12 +7,18 @@ extends "res://tools/measure_ufc1_ground.gd"
 ## BeJJ's guards and backs are its own: the blend grows with the distance (OriginalRoutes.blend_sec).
 const MAX_START_M: float = 0.44
 const MAX_END_M: float = 0.46
+## A clip that lands this much further off when turned the way of the first one of its trade keeps its
+## own way, as a route apart.
+const TURNED_M: float = 0.05
 ## Two that settle further off, looked at on 29/12/2026: from the leg drag he drops onto the side, and
-## rolled over by the omoplata the other is face down already, as in the turtle.
+## rolled over by the omoplata the other lies the other way round, head to feet (operator 29/12/2026:
+## "tem que cair nos 100kg não no turtle"). The leg hug and the pendulum sweeps end in the mount with
+## the legs underneath still open.
 const FAR_ENDS: Dictionary = {
 	"GROUND_DELARIVAGUARD>GROUND_SIDECTRL": 0.50,
 	"GROUND_DELARIVAGUARD>NEUTRAL": OriginalRoutes.MAX_STANDING_END_ERROR_M,
-	"GROUND_OPENGUARDCLINCH>GROUND_BACKSIDECTRL": 0.62
+	"GROUND_OPENGUARDCLINCH>GROUND_SIDECTRL": 0.56,
+	"GROUND_OPENGUARDCLINCH>GROUND_MOUNT": 0.48
 }
 
 
@@ -112,12 +118,15 @@ func _match_hold(hold: String, row: Array) -> Dictionary:
 ## with the pair turned the other way.
 func _add_route(route: Dictionary, fit: Dictionary) -> void:
 	for known: Dictionary in _routes:
+		if str(known["clip"]).trim_prefix(BejjTable.PREFIX) in BejjTable.ALONE:
+			continue
 		if ["state", "role", "next", "then"].all(
 			func(field: String) -> bool: return known[field] == route[field]
 		):
-			if _add_take(
-				str(route["state"]), str(route["role"]), known, _matching(route, fit, known)
-			):
+			var turned: Dictionary = _matching(route, fit, known)
+			if float(turned["end_error_m"]) > float(fit["end_error_m"]) + TURNED_M:
+				continue
+			if _add_take(str(route["state"]), str(route["role"]), known, turned):
 				return
 	route.merge(
 		{

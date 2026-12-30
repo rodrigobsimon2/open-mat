@@ -19,6 +19,7 @@ func _init() -> void:
 func _run() -> void:
 	_test_new_career()
 	_test_ufc_bjj_belts()
+	_test_save_with_who_left()
 	_test_entries_ahead_and_roster_life()
 	_test_condition()
 	_test_public_image()
@@ -2691,6 +2692,30 @@ func _lobby_board(lobby: CareerWarmupLobby) -> void:
 	board._unhandled_input(_pad_press(JOY_BUTTON_LEFT_STICK))
 	board._unhandled_input(_pad_press(JOY_BUTTON_DPAD_DOWN))
 	_expect(not board.folded and board.marked == 0, "L3 opens it again and ▼ from the last line goes round to the first")
+
+
+func _test_save_with_who_left() -> void:
+	## Operator 29/12/2026: two athletes left the roster ("nenhum dos dois lutou nenhum slam esse
+	## ano ou no ano anterior"). A career that had met them goes on, and nobody took their ids.
+	var gone: PackedStringArray = ["feather_20", "middle_21"]
+	var ids: Array = CareerRoster.all().map(func(row: Dictionary) -> String: return str(row["id"]))
+	_expect(ids.size() == 141 and not ids.any(func(id: String) -> bool: return id in gone), "the two are out of the roster (%d athletes)" % ids.size())
+	_expect("feather_21" in ids and "feather_22" in ids and "middle_20" in ids, "the ids after theirs did not move")
+	var known: CareerState = CareerState.new_career()
+	var division: String = CareerUfcBjj.division_for(80.9)
+	known.ufc_belts[division] = "middle_21"
+	known.relations = {"middle_21": -CareerRelations.LIMIT, "feather_20": CareerRelations.LIMIT}
+	known.feud = PackedStringArray(["middle_21"])
+	known.roster_log = {"middle_21": {"w": 4, "l": 0, "flo": 90, "ibjjf": [{"season": known.year, "placement": 1, "stars": 4}]}}
+	known.circuit["ovr"] = {"middle_21": 91}
+	var state: CareerState = CareerState.from_dict(known.to_dict())
+	_expect(state.roster_log == known.roster_log and state.relations == known.relations, "the save keeps what it had written about them")
+	_expect(CareerUfcBjj.belt(state, division) == str(CareerUfcBjj.pool(state, division)[0]["id"]), "the belt he held goes to the best of the division")
+	CareerRelations.monthly(state)
+	_expect(not str(CareerRelations.weekly(state).get("athlete", "")) in gone and not Array(state.feud).any(func(id: String) -> bool: return id in gone), "and neither of them writes to the player any more")
+	CareerCircuit.new_year(state, null)
+	var names: Array = CareerRoster.all(state).map(func(row: Dictionary) -> String: return str(row["id"]))
+	_expect(not names.any(func(id: String) -> bool: return id in gone), "nor comes back with a new year")
 
 
 func _test_ufc_bjj_belts() -> void:

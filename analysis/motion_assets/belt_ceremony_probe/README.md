@@ -100,38 +100,29 @@ Duração (campo de quadros do YANM da câmera): 3650 651 · 3651 1581 ·
   sorteia 0–9).
 - Tipos de ator: 1/0 lutadores, 2 árbitro, 6/7 corners, 11 locutor.
 
-## Cenas decodificadas (20/12/2026)
+## Cenas decodificadas (20/12/2026, relidas em 29/12/2026)
 
-`tools/export_belt_scene.py` lê o bloco inflado: tabela de nós a partir de `0x3c`
+**A primeira leitura somava errado.** O canal `0x0100` guarda passos, não posições, e as cenas correm a 30
+quadros por segundo (`../cutscene_flow_probe/README.md`). Com isso:
+
+- o `cast(12)` vem de 1,2 m atrás do campeão até 0,6 m, com o cinturão nas duas mãos, a 1 m de altura;
+- as duas mãos chegam a meio metro da cintura entre os quadros 75 e 125, fora do quadro, que mostra o
+  campeão do peito para cima; depois ele recua e aplaude;
+- o campeão sai andando (até 24 m em 367200), e a câmera, que se move, mostra a cintura: por mais tempo em
+  365500, 367000, 367200 e 367300, as quatro que o jogo usa;
+- a trilha do `OBJ(1020)` só acompanha as mãos até perto da entrega.
+
+`tools/pms_scene` (`nodes`, `measure`, `export` e `belt`) lê o bloco inflado: tabela de nós a partir de `0x3c`
 (0x30 B por nó: nome, 8 palavras; a 3ª tem o nó pai nos 16 bits altos, a 4ª aponta o nome
-do osso, a 5ª e a 7ª apontam `YANM` do corpo e da colocação, com base `0x28`). O
-`yanm_decoder.py` abre todos, lendo o tamanho no cabeçalho do bloco. 60 quadros por
-segundo. A raiz `Bip` de cada ator quase não sai do lugar (±5 cm): ninguém anda. O canal
+do osso, a 5ª e a 7ª apontam `YANM` do corpo e da colocação, com base `0x28`). O canal
 `0x0200` das trilhas de colocação é escala (`{s16 × 3 em 8.8, u16 quadro}`, sempre 1).
 
-**Correção.** A primeira leitura deste arquivo dizia que nenhuma cena põe o cinturão no
-campeão. O operador jogou o original e viu o cinturão ir para a cintura ou para o ombro.
-Relida quadro a quadro com os bonecos do Open Mat, a `3651` mostra o gesto:
-
-- quadros 0–80: o `cast(12)` está 1,2 m atrás do `cast(1)`, com o cinturão nas duas
-  mãos, 21 cm à frente do próprio quadril; o `cast(2)` ergue o braço do campeão;
-- 82–218: ele ergue o cinturão até 1,25 m e, por volta do 170, leva as duas mãos à
-  frente, na altura da cintura (alcance de 0,55 m), enquanto o campeão, de costas para
-  ele, abre os braços e olha para baixo. A trilha do cinturão não acompanha as mãos:
-  desce para o quadril do apresentador;
-- 219–246: a trilha salta a cada quadro (posições a ±40 cm); depois volta para perto do
-  início e fica ali até o fim, enquanto o apresentador aplaude.
-
-A câmera (`6fe9af06` posição, `68a55211` alvo, `69845291` lente) é um plano só, parado, a
-~1,3 m do campeão e mirando a cabeça: no campeão ela mostra de 1,26 m para cima, e no
-apresentador de 1,10 m para cima. A cintura dos dois fica fora do quadro, e o
-apresentador aparece atrás do ombro do campeão. Inferência: a cena conta com isso, e o
-cinturão vestido é o acessório do lutador (flag `0x400` nestas 21 entradas, forma em
-`caf/belt.pac` ou `beltp.dat`); a trilha do `OBJ(1020)` depois do gesto é sobra.
+O operador jogou o original e viu o cinturão ir para a cintura ou para o ombro. Inferência: o cinturão
+vestido é o acessório do lutador (flag `0x400` nestas 21 entradas, forma em `caf/belt.pac` ou
+`beltp.dat`).
 
 - Chaves isoladas com o objeto 1,8 m abaixo do piso (quadro 81 em `3651` e `3667`, 24 em
-  `3655`, 45 em `3672`) e o `cast(2)` a −50 m por dois quadros (116–117 em `3651`):
-  objetos tirados de cena por um instante. O motivo não foi lido.
+  `3655`, 45 em `3672`) e o `cast(2)` jogado para o alto (quadro 116 em `3651`): tirados de cena.
 - Os 10 ossos do cinturão têm 2 chaves de rotação cada em todas as cenas: nas mãos a tira
   é um arco aberto fixo.
 - `3670`, `3671`, `3673`, `3674`: o cinturão segue rígido o `Bip R Hand` do `cast(12)`
@@ -156,6 +147,4 @@ lutador (a camisa da entrada, com e sem cinturão), e não um cinturão de ombro
   não lidos. `DAT_83574910`, `DAT_83574902`, `DAT_835748f4` sem nome.
 - Diferença entre 440 e 441 (e 430/431): mesmas cenas `pb`; muda a lista de
   atores (431/441 sem locutor).
-- Identidade dos `cast` e taxa de quadros das cenas (651 quadros = 10,9 s a
-  60 Hz ou 21,7 s a 30 Hz).
 - Nenhuma captura do original rodando.

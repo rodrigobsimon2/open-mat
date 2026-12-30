@@ -55,12 +55,13 @@ static func install_scoreboard(arena: GrapplingArena) -> void:
 
 static func refresh(arena: GrapplingArena) -> void:
 	var in_intro: bool = arena.intro != null and arena.intro.active()
-	var shown: bool = not in_intro and not arena.practice
+	var on_scene: bool = arena.ceremony != null and arena.ceremony.plays_scene()
+	var shown: bool = not in_intro and not arena.practice and not on_scene
 	var step: float = arena.get_physics_process_delta_time()
 	if arena.range_letters != null and arena.stamina_hud != null:
 		refresh_range(arena, in_intro)
 	if arena.stamina_hud != null:
-		arena.stamina_hud.visible = not in_intro
+		arena.stamina_hud.visible = not in_intro and not on_scene
 		arena.stamina_hud.refresh(arena.state_machine.stamina_a, arena.state_machine.stamina_b)
 	if arena.scoreboard != null:
 		arena.scoreboard.visible = shown
