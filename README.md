@@ -65,11 +65,11 @@ menu e escolha **Desconectar celular**.
 - **É de graça?** É. Não tem preço, anúncio nem doação.
 - **Dá para jogar contra outra pessoa?** Não, as lutas são contra a CPU.
 - **Tem lutadores de verdade?** Os rivais da carreira usam nomes e academias dos
-  rankings públicos sem kimono. O país vem da ficha quando disponível. Alguns
-  rostos são aproximações feitas no editor a partir de fotos do BJJ Heroes e do
-  Nogipedia. As fotos ficam fora do jogo e do repositório. O jogo gera os
-  demais rostos, os corpos, as notas e os resultados. Nenhum deles participa do projeto, e quem quiser sair
-  da lista pode pedir. O seu lutador, os árbitros e os técnicos são inventados.
+  rankings públicos sem kimono. O país vem da ficha quando disponível. Os
+  rostos são aproximações calculadas a partir de imagens feitas por IA com base em
+  fotos públicas dos atletas. As fotos e as imagens ficam fora do jogo e do
+  repositório. O jogo gera os corpos, as notas e os resultados. Nenhum deles
+  participa do projeto, e quem quiser sair da lista pode pedir. O seu lutador, os árbitros e os técnicos são inventados.
 - **Por que o Mac e o Windows avisam antes de abrir?** O programa não tem
   assinatura paga. A página ensina a abrir e a conferir o SHA-256.
 - **Roda em Linux?** Não há build pronta, só pelo código (abaixo).

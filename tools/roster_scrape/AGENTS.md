@@ -11,6 +11,8 @@ revisão ficam em `analysis/cache/roster/`, fora do git e do jogo. O uso em carr
   `roster.rs`): fica o primeiro, e a vaga vai para o próximo do ranking com **ID novo**
   (`REPLACEMENTS`), para ninguém herdar resultado nem rosto. ID nunca é reaproveitado, porque o save
   guarda por ID.
+- **Sem foto, sem vaga.** Quem está no ranking e não tem foto nenhuma passa a vaga para quem tem ficha com
+  foto e luta no mesmo peso (`GIVEN`, em `given.rs`), com ID de 30 em diante. A vaga mantém o overall.
 - Atleta pedido pelo operador que não está no ranking entra em `EXTRAS`, com ID de 20 em diante.
   `INSTEAD` aponta a ficha certa de um homônimo, e `nogipedia_slug` recusa outro nome do meio.
 - Quem o operador tira do jogo entra em `LEFT` (hoje vazia) e continua em `EXTRAS`, para os IDs seguintes não
@@ -35,8 +37,12 @@ estilo sorteado em volta do build. O gerador preserva o rosto se ID e nome coinc
 
 ## Rostos
 
-Dois caminhos. **Com imagem neutra** (de frente, sem expressão, fornecida pelo operador; 123 atletas), a
+Dois caminhos. **Com imagem neutra** (de frente, sem expressão, fornecida pelo operador; os 151 atletas), a
 cabeça, a pele e os olhos saem dela. **Sem imagem neutra**, valem os passos numerados abaixo.
+
+A neutra de cada atleta fica em `analysis/cache/roster/photos/neutras/<id>.png` (ou `.jpg`), e é a foto
+dele para tudo: a folha de comparação e o `faces.py` usam ela, e as fotos antigas (`photos/inbox`,
+`photos/heroes`…) só valem para quem não tem neutra. Neutra nova entra ali com o ID do roster no nome.
 
 - **Imagem neutra**, com ferramentas fora do repositório: `~/tools/modal/faces.py` roda MICA, FLAME e
   FreeUV numa GPU alugada (`modal run faces.py --photos DIR --out DIR`), e `~/tools/freeuv/bake`
@@ -58,11 +64,12 @@ cabeça, a pele e os olhos saem dela. **Sem imagem neutra**, valem os passos num
 4. **Forma por vértice (MICA):** `faces.py --mica` escreve as entradas; em `~/tools/MICA` (fora do
    repositório, ambiente próprio, licença de pesquisa não comercial) rode `demo.py`; rodar o
    `faces.py` de novo lê a saída. O que os sliders não reproduzem vira
-   `godot/assets/career/faces/<id>.bin`.
+   `godot/assets/career/faces/<id>.bin`, menos para
+   quem tem `<id>.webp`: esse foi moldado da neutra e o `faces.py` não toca nele.
 5. **Aplicar:** `apply_faces.py` lê `review.tsv` e, por cima, `face_overrides.tsv` (ID, nome,
    `chave=valor`), onde ficam as correções à mão, inclusive tom de pele e `country=`.
-6. **Conferir:** `tools/roster_sheet.gd -- <saída.png> analysis/cache/roster/crops` com xvfb põe a
-   foto ao lado de cada rosto.
+6. **Conferir:** `tools/roster_sheet.gd -- <saída.png> "$PWD/analysis/cache/roster"` com xvfb põe a
+   foto ao lado de cada rosto: a neutra ou, sem ela, o recorte da antiga (`crops/`).
 
 - A diferença de cada atleta para a média é exagerada de propósito (`GAIN`): sem isso os rostos saem
   iguais. É caricatura, não medida, e erro de reprojeção não prova semelhança.
@@ -71,4 +78,4 @@ cabeça, a pele e os olhos saem dela. **Sem imagem neutra**, valem os passos num
 - Ainda erram bigode fino, cavanhaque e alguns barbeados. O jogo só tem um bigode.
 - MICA e FLAME estão no `NOTICE.md`, no README e nas páginas, com agradecimento. A geometria derivada
   vai no repositório por decisão do operador.
-- O operador ainda não avaliou a folha dos 123 rostos novos numa luta.
+- O operador ainda não avaliou a folha dos 151 rostos novos numa luta.

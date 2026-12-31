@@ -1,5 +1,6 @@
 //! From the ranked names to the game's roster: who enters, under which name, and the style,
 //! record and rating of each one.
+use crate::given::place_of;
 use crate::sources::{Profile, Ranked, Record};
 use crate::style::{self, Fight, Style};
 use crate::text::{fold, quoted, stable};
@@ -99,6 +100,14 @@ pub fn placed_instead(division: &str, mut rows: Vec<Ranked>) -> Vec<Ranked> {
     }
     rows
 }
+/// The BJJ Heroes page of who is listed there under another first name: name in the game, page.
+const PAGES: [(&str, u32); 3] = [("Gui Fernandes", 13575), ("Geo Martinez", 4996), ("Max Hanson", 13804)];
+
+/// That page, when the name alone does not find it. Example: page_of("Gui Fernandes") -> Some(13575)
+pub fn page_of(name: &str) -> Option<u32> {
+    PAGES.iter().find(|row| row.0 == name).map(|row| row.1)
+}
+
 /// The first rank an extra takes: his id is the rank plus one.
 pub const EXTRA_RANK: usize = 19;
 
@@ -162,9 +171,10 @@ pub fn merged(division: &str, ibjjf: &[Ranked], flo: &[Ranked]) -> Vec<Ranked> {
 /// One athlete under two names in the two rankings, confirmed by the operator
 /// (25/12/2026): (the second entry's key, the one that stays). His rule, same day: "quem
 /// usa a mesma foto é a mesma pessoa" (the seven pairs from Christopher Tran on; Wallisson is on two
-/// divisions' lists and stays in the lighter one). The last two were confirmed on 30/12/2026: the IBJJF
-/// lists Everton Celio de Souza Teixeira and Marcos Antonio Gomes Guedes.
-const SAME_PERSON: [(&str, &str); 13] = [
+/// divisions' lists and stays in the lighter one). Everton and Marcos were confirmed on 30/12/2026: the IBJJF
+/// lists Everton Celio de Souza Teixeira and Marcos Antonio Gomes Guedes. On 31/12/2026, two more:
+/// Marco Vinicius Mendes Brito, and Guilherme Rodrigues Fernandes, whom Flo calls Gui and lists in both divisions.
+const SAME_PERSON: [(&str, &str); 15] = [
     ("vinicius trator", "vinicius gazola"),
     ("emilio hernandez", "emilio rodriguez"),
     ("elder cruz", "elder hernandez"),
@@ -178,15 +188,17 @@ const SAME_PERSON: [(&str, &str); 13] = [
     ("kleber alves", "kleber barbosa"),
     ("everton teixiera", "everton teixeira"),
     ("marcos gomes", "marcos guedes"),
+    ("marco mendes", "marco brito"),
+    ("guilherme fernandes", "gui fernandes"),
 ];
 /// The athlete who took a merged entry's place: (division, rank, number of his id, which of
 /// the next in line he is, 0 = the sixteenth). A new id, so that he never inherits the old
 /// entry's results, face or save data. Feather skips its sixteenth, Cole Abate, who is the
 /// first of the next division.
-const REPLACEMENTS: [(&str, usize, usize, usize); 13] = [
+const REPLACEMENTS: [(&str, usize, usize, usize); 14] = [
     ("superheavy", 12, 16, 0), ("rooster", 2, 16, 0), ("lightfeather", 7, 16, 1), ("lightfeather", 11, 17, 0),
-    ("ultraheavy", 7, 16, 0), ("feather", 14, 16, 1), ("superheavy", 5, 17, 1), ("rooster", 12, 17, 1), ("rooster", 13, 18, 2), ("light", 13, 16, 0), ("heavy", 4, 16, 0),
-    ("rooster", 14, 19, 3), ("lightfeather", 6, 18, 2),
+    ("ultraheavy", 7, 16, 0), ("feather", 14, 17, 1), ("superheavy", 5, 17, 1), ("rooster", 12, 17, 1), ("rooster", 13, 18, 2), ("light", 13, 16, 0), ("heavy", 4, 16, 0),
+    ("rooster", 14, 19, 3), ("lightfeather", 6, 18, 2), ("light", 3, 17, 4),
 ];
 
 /// The invented name Marcos Gomes had before he was merged. Free, it would go to Marcos
@@ -310,6 +322,15 @@ pub struct Athlete {
     pub flo_base: u32,
 }
 
+/// The number in the id of who is at a rank: his own when he took somebody's place.
+/// Example: id_number("light", 0, "Cole Abate") -> 1
+fn id_number(division: &str, rank: usize, name: &str) -> usize {
+    if let Some(place) = place_of(division, name) {
+        return place.number;
+    }
+    REPLACEMENTS.iter().find(|row| row.0 == division && row.1 == rank).map(|row| row.2).unwrap_or(rank + 1)
+}
+
 /// The athlete at `rank` (0 = first) of a division. `source` is None for a generated one,
 /// who fills a division the rankings left short. `flo_rank` is his place on FloGrappling's
 /// own list (None = not on it: he starts behind those who are). `profile` is his Nogipedia
@@ -341,7 +362,7 @@ pub fn athlete(division: usize, rank: usize, flo_rank: Option<usize>, source: Op
     let mut style = style::read(fights, &seed, FIRST_SEASON).unwrap_or_else(|| style::drawn(kind, &seed));
     (style.tendencies, style.trust) = style::tendencies(fights, &seed, FIRST_SEASON, flo_rank.is_some());
     Athlete {
-        id: format!("{filter}_{:02}", REPLACEMENTS.iter().find(|row| row.0 == filter && row.1 == rank).map(|row| row.2).unwrap_or(rank + 1)),
+        id: format!("{filter}_{:02}", id_number(filter, rank, source.map(|found| found.0.name.as_str()).unwrap_or(""))),
         archetype: kind,
         name,
         gym,
@@ -467,10 +488,16 @@ mod tests {
 
     #[test]
     fn the_two_rankings_names_of_one_person_are_one() {
-        for (flo, ibjjf) in [("Marcos Gomes", "Marcos Antonio Gomes Guedes"), ("Everton Teixiera", "Everton Celio de Souza Teixeira")] {
-            assert_eq!(person_key(flo), person_key(ibjjf));
-            assert!(is_alias(flo) && !is_alias(ibjjf));
+        for (merged, stays) in [
+            ("Marcos Gomes", "Marcos Antonio Gomes Guedes"),
+            ("Everton Teixiera", "Everton Celio de Souza Teixeira"),
+            ("Marco Mendes", "Marco Vinicius Mendes Brito"),
+            ("Guilherme Rodrigues Fernandes", "Gui Fernandes"),
+        ] {
+            assert_eq!(person_key(merged), person_key(stays));
+            assert!(is_alias(merged) && !is_alias(stays));
         }
+        assert_eq!((page_of("Gui Fernandes"), page_of("Rui Lima")), (Some(13575), None));
     }
 
     #[test]

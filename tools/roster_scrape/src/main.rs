@@ -5,6 +5,7 @@
 //!
 //! Pages already in the cache folder are not asked for again. FloGrappling refuses plain
 //! requests (HTTP 406): its list comes from `<cache>/flo.tsv`, saved by hand, when present.
+mod given;
 mod missing;
 mod roster;
 mod sources;
@@ -67,6 +68,8 @@ fn main() {
         let theirs: Vec<sources::Ranked> = theirs.into_iter().filter(|row| roster::is_alias(&row.name) || !placed.contains(&roster::person_key(&row.name))).collect();
         let ranked = roster::merged(division.0, &ibjjf, &theirs);
         placed.extend(ranked.iter().map(|row| roster::person_key(&row.name)));
+        let ranked = given::with_given(division.0, ranked);
+        placed.extend(ranked.iter().map(|row| roster::person_key(&row.name)));
         eprintln!("{}: {} from the IBJJF, {} from FloGrappling, {} kept", division.1, ibjjf.len(), theirs.len(), ranked.len());
         let extras: Vec<&(&str, &str, &str, &str, u32, usize, &str)> = roster::EXTRAS.iter().filter(|row| row.0 == division.0 && !placed.contains(&roster::person_key(row.1))).collect();
         let asked: Vec<sources::Ranked> = extras.iter().map(|row| sources::Ranked { name: row.1.to_string(), gym: row.2.to_string() }).collect();
@@ -80,12 +83,13 @@ fn main() {
                 Some(_) => asked.get(rank - roster::EXTRA_RANK),
                 None => ranked.get(rank),
             };
-            let hero_name = |entry: &sources::Ranked| extra.map(|row| row.6).filter(|name| !name.is_empty()).unwrap_or(&entry.name).to_string();
+            let given = entry.and_then(|entry| given::place_of(division.0, &entry.name));
+            let hero_name = |entry: &sources::Ranked| extra.map(|row| row.6).or(given.map(|row| row.listed_as)).filter(|name| !name.is_empty()).unwrap_or(&entry.name).to_string();
             let slug_of = |entry: &sources::Ranked| sources::nogipedia_slug(&site_map, &entry.name).or_else(|| sources::nogipedia_slug(&site_map, &hero_name(entry)));
             // His page number on BJJ Heroes.
             let hero = entry.and_then(|entry| {
                 let instead = roster::INSTEAD.iter().find(|row| row.0 == division.0 && row.2 == entry.name).map(|row| row.4);
-                instead.or_else(|| sources::listed_for(&list, &hero_name(entry)).map(|found| found.page))
+                instead.or_else(|| roster::page_of(&entry.name)).or_else(|| sources::listed_for(&list, &hero_name(entry)).map(|found| found.page))
             });
             let record = hero.and_then(|hero| sources::heroes_record(&page(&cache.join(format!("heroes/{hero}.html")), &format!("{HEROES}?p={hero}"), 1)));
             let mut fights = hero.map(|hero| style::heroes_fights(&page(&cache.join(format!("heroes/{hero}.html")), "", 0))).unwrap_or_default();
@@ -110,6 +114,10 @@ fn main() {
                 profile.country = profile.country.or(Some(row.3));
                 // Nogipedia gave one of them 2022: a year that makes a child is not a birthday.
                 profile.born = if (1970..=2010).contains(&profile.born) { profile.born } else { row.4 };
+            }
+            if let Some(row) = given {
+                profile.country = profile.country.or(Some(row.country));
+                profile.born = if profile.born > 0 { profile.born } else { row.born };
             }
             flags += profile.country.is_some() as u32;
             let flo_rank = entry.and_then(|entry| theirs.iter().position(|row| roster::person_key(&row.name) == roster::person_key(&entry.name)));

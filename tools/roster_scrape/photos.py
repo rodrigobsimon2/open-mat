@@ -16,6 +16,30 @@ def photo_url(site, html):
     return match[1] if match else None
 
 
+def neutral_photos(cache=CACHE):
+    """The neutral portrait of each athlete who has one, by roster id. The operator sends
+    them (31/12/2026: "essas fotos neutras tem que ir no lugar dessas fotos que temos hoje");
+    the photos read from the pages only stand for whoever has none.
+    Example: neutral_photos()["middle_07"] -> <cache>/photos/neutras/middle_07.png"""
+    folder = cache / "photos/neutras"
+    return {path.stem: path for path in sorted(folder.glob("*")) if path.suffix in (".png", ".jpg")}
+
+
+def replace_shapes(folder, fitted):
+    """Swap the fitted heads <id>.bin of the folder for these, {roster id: bytes}. A head with
+    its own skin beside it (<id>.webp) was moulded from a neutral portrait and stays.
+    Example: replace_shapes(faces, {"heavy_12": b"..."}) -> ["heavy_12"]"""
+    folder.mkdir(exist_ok=True)
+    moulded = {path.stem for path in folder.glob("*.webp")}
+    for old in folder.glob("*.bin"):
+        if old.stem not in moulded:
+            old.unlink()
+    written = sorted(set(fitted) - moulded)
+    for athlete in written:
+        (folder / f"{athlete}.bin").write_bytes(fitted[athlete])
+    return written
+
+
 def fetch(site):
     folder = CACHE / "photos" / site
     folder.mkdir(parents=True, exist_ok=True)

@@ -13,8 +13,6 @@ middle_10	Darlan Casaca	hair_color=4 hair_style=2 beard=3 beard_color=1
 middle_07	Andrew Tackett	beard=0
 middle_06	Elijah Dorsey	hair_style=2 hair_color=1 beard=8
 mediumheavy_01	Pawel Jaworski	beard=8
-ultraheavy_06	Felipe Pena	eyes=brown
-lightfeather_17	Takashi Oguro	country=jp face=2 skin_shade=1 hair_color=1 hair_style=5 beard=0
 lightfeather_18	Daniel de Groot	country=nl face=0 hair_color=4 hair_style=5 beard=0
 heavy_07	Jozef Chen	hair_style=46 hair_color=1
 superheavy_09	Windson Torres	hair_style=27 hair_color=1
@@ -57,3 +55,31 @@ heavy_15	Austin Oranday	hair_style=41 hair_color=2
 superheavy_14	Elioenai Braz	hair_style=17 hair_color=1
 ultraheavy_04	Josh Saunders	hair_style=17 hair_color=2
 ultraheavy_15	Anderson Marinho	hair_color=1
+feather_17	Gianni Grippo	country=us face=0 hair_color=2 hair_style=6 beard=0
+light_17	Deandre Corbe	country=us face=2 hair_color=1 hair_style=11 beard=0
+heavy_11	Cassio Costa	face=0 hair_color=1 hair_style=5 beard=0
+heavy_30	Jon Blank	face=0 hair_color=3 hair_style=15 beard=0
+heavy_31	Nathan Haddad	face=0 hair_color=2 hair_style=5 beard=0
+heavy_32	Lucas Kanard	face=0 hair_color=1 hair_style=11 beard=0
+heavy_33	Franco Diaz	face=0 hair_color=1 hair_style=5 beard=0
+heavy_34	Sean Yadimarco	face=0 hair_color=2 hair_style=39 beard=0
+light_07	Lucas Valente	face=0 hair_color=2 hair_style=4 beard=0
+light_30	Max Hanson	face=0 hair_color=4 hair_style=12 beard=0
+light_31	Ademir Barreto	face=0 hair_color=4 hair_style=27 beard=0
+lightfeather_30	Geo Martinez	face=0 hair_color=2 hair_style=5 beard=0
+lightfeather_31	Estevan Martinez	face=0 hair_color=1 hair_style=5 beard=0
+lightfeather_32	Malachi Edmond	face=0 hair_color=1 hair_style=26 beard=0
+lightfeather_33	Hiago George	face=0 hair_color=1 hair_style=6 beard=0
+lightfeather_34	Willis Nunes	face=0 hair_color=1 hair_style=2 beard=0
+mediumheavy_30	Natan Chueng	face=0 hair_color=1 hair_style=5 beard=0
+middle_30	Vagner Rocha	face=0 hair_color=1 hair_style=4 beard=0
+rooster_18	Osamah Almarwai	face=0 hair_color=1 hair_style=11 beard=0
+rooster_30	Thalison Soares	face=0 hair_color=1 hair_style=6 beard=0
+rooster_31	Josué Braga	face=0 hair_color=1 hair_style=27 beard=0
+superheavy_17	Declan Moody	face=0 hair_color=2 hair_style=5 beard=0
+superheavy_30	Javier Zaruski	face=0 hair_color=1 hair_style=5 beard=0
+ultraheavy_06	Felipe Pena	face=0 hair_color=1 hair_style=2 beard=0
+ultraheavy_16	Lucas Montalvão	face=0 hair_color=1 hair_style=17 beard=0
+ultraheavy_30	Brandon Reed	face=0 hair_color=1 hair_style=2 beard=0
+ultraheavy_31	Inacio Santos	face=0 hair_color=1 hair_style=5 beard=0
+ultraheavy_32	Daniel Manasoiu	face=0 hair_color=3 hair_style=17 beard=0

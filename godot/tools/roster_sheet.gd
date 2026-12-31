@@ -1,13 +1,16 @@
 extends "res://tools/render_scan_views.gd"
 ## Offscreen contact sheet. Pass an absolute output PNG path after --.
 ## One row per division. Gold labels identify photo fits, white labels the draw.
-##   ... -- out.png <folder>      each head beside <folder>/<roster id>.png, the photo it
-##                                was fitted to (tools/roster_scrape/faces.py writes them)
+##   ... -- out.png <roster cache> each head beside the athlete's photo: the neutral one of
+##                                photos/neutras/ (operator 31/12/2026), or crops/<id>.png, cut
+##                                from an old photo by tools/roster_scrape/faces.py
 ##   ... -- out.png calibration   every face preset in every skin shade, bald, for
 ##                                faces.py --calibrate
 
 const CELL := Vector2i(192, 224)
 const PHOTO_WIDTH := 168
+## What a neutral portrait shows of the head, hair to chin, as a share of its square.
+const PORTRAIT := Rect2(0.22, 0.0, 0.56, 0.747)
 var columns := 15
 var photos := ""
 ## One per cell: "body" for HumanLooks, "text", "gold" and the roster "id".
@@ -102,9 +105,23 @@ func _process(_delta: float) -> bool:
 
 
 func _blit_photo(id: String, corner: Vector2i) -> void:
-	var path := photos.path_join(id + ".png")
-	if photos.is_empty() or not FileAccess.file_exists(path):
+	var photo := photo_of(photos, id) if not photos.is_empty() else null
+	if photo == null:
 		return
-	var photo := Image.load_from_file(path)
 	photo.convert(Image.FORMAT_RGBA8)
 	sheet.blit_rect(photo, Rect2i(0, 0, PHOTO_WIDTH, CELL.y), corner)
+
+
+static func photo_of(cache: String, id: String) -> Image:
+	## The athlete's photo at the size of a cell, null when there is none.
+	## Example: photo_of("/repo/analysis/cache/roster", "middle_07").get_size() -> (168, 224)
+	for kind: String in ["png", "jpg"]:
+		var path := cache.path_join("photos/neutras/%s.%s" % [id, kind])
+		if FileAccess.file_exists(path):
+			var whole := Image.load_from_file(path)
+			var side := Vector2(whole.get_size())
+			var head_only := whole.get_region(Rect2i(PORTRAIT.position * side, PORTRAIT.size * side))
+			head_only.resize(PHOTO_WIDTH, CELL.y, Image.INTERPOLATE_LANCZOS)
+			return head_only
+	var cut := cache.path_join("crops/%s.png" % id)
+	return Image.load_from_file(cut) if FileAccess.file_exists(cut) else null

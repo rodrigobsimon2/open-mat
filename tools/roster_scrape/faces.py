@@ -31,7 +31,7 @@ import face_core
 import mesh
 import residual_mesh
 from grooming import Grooms, beard_choice, ita
-from photos import CACHE, photo_url
+from photos import CACHE, neutral_photos, photo_url, replace_shapes
 
 HEAD = ROOT / "processor/head/mesh"
 SPAN = 130.0  # processor/fit.py normalises the distance between outer eye corners
@@ -88,6 +88,15 @@ def dense(model, table, detector):
 
 
 def candidates():
+    neutral = neutral_photos()
+    for athlete, path in neutral.items():
+        yield athlete, path, 0.0
+    for athlete, path, rank in found_photos():
+        if athlete not in neutral:
+            yield athlete, path, rank
+
+
+def found_photos():
     inbox = CACHE / "inbox.tsv"
     if inbox.exists():
         with inbox.open() as source:
@@ -464,11 +473,8 @@ def main():
             row["reason"] = "fit"
         print(athlete, row["photo"], rms, row["suggestion"], flush=True)
     shapes, fine = carried(heads.sliders)
-    SHAPES.mkdir(exist_ok=True)
-    for old in SHAPES.glob("*.bin"):
-        old.unlink()
-    for athlete in {a for a, row, _, _ in usable if not row["reason"]} & set(fine):
-        (SHAPES / f"{athlete}.bin").write_bytes(fine[athlete])
+    accepted = {a for a, row, _, _ in usable if not row["reason"]} & set(fine)
+    replace_shapes(SHAPES, {athlete: fine[athlete] for athlete in accepted})
     for athlete, row, _, _ in usable:
         for option in row["options"]:
             option["shape"] = shapes.get(athlete, {})

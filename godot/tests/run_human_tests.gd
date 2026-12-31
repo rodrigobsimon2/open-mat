@@ -5,6 +5,7 @@ extends SceneTree
 ## manifest's morphs), that skin and cloth hold in the original clips at the
 ## morph extremes, and how a HumanAppearance is put on a rig.
 
+const RosterSheet: GDScript = preload("res://tools/roster_sheet.gd")
 const MANIFEST: String = "res://assets/humans/base_body.json"
 const PARTS: Array[String] = ["body", "eyes", "eyebrows", "eyelashes", "teeth", "rash_long", "rash_short", "shorts"]
 ## Floor and standing clips of the fighter (the same set as the generated body's test).
@@ -49,6 +50,7 @@ func _run() -> void:
 	_test_medals(rig)
 	_test_looks()
 	_test_cloth_relief()
+	_test_sheet_photo()
 	rig.free()
 	print("Godot human tests: %d passed, %d failed" % [_passed, _failed])
 	quit(1 if _failed else 0)
@@ -308,3 +310,24 @@ func _test_worn_strands(rig: FighterRig) -> void:
 	_expect(grown.size() == 2, "a heavier face keeps one haircut and one beard (%d)" % grown.size())
 	var bald: HumanAppearance = HumanLooks.for_character("face_00", {"hair_style": 1, "beard": 0})
 	_expect(bald.strands().is_empty() and not HumanMaterials.skin(bald).detail_enabled, "bald and shaved grows nothing")
+
+
+func _test_sheet_photo() -> void:
+	## The comparison sheet puts the neutral portrait before the crop of an old photo.
+	var cache: String = OS.get_user_data_dir().path_join("sheet_photo_test")
+	for folder: String in ["photos/neutras", "crops"]:
+		DirAccess.make_dir_recursive_absolute(cache.path_join(folder))
+	var portrait: Image = Image.create_empty(400, 400, false, Image.FORMAT_RGB8)
+	portrait.fill(Color.RED)
+	portrait.save_png(cache.path_join("photos/neutras/heavy_01.png"))
+	var crop: Image = Image.create_empty(168, 224, false, Image.FORMAT_RGB8)
+	crop.fill(Color.BLUE)
+	for id: String in ["heavy_01", "heavy_02"]:
+		crop.save_png(cache.path_join("crops/%s.png" % id))
+	var neutral: Image = RosterSheet.photo_of(cache, "heavy_01")
+	_expect(neutral.get_size() == Vector2i(168, 224), "the portrait is cut to the cell: %s" % neutral.get_size())
+	_expect(neutral.get_pixel(84, 112).is_equal_approx(Color.RED), "the neutral portrait goes first")
+	_expect(RosterSheet.photo_of(cache, "heavy_02").get_pixel(84, 112).is_equal_approx(Color.BLUE), "without one the old crop stands")
+	_expect(RosterSheet.photo_of(cache, "heavy_03") == null, "an athlete without a photo has none")
+	for file: String in ["photos/neutras/heavy_01.png", "crops/heavy_01.png", "crops/heavy_02.png", "photos/neutras", "photos", "crops", ""]:
+		DirAccess.remove_absolute(cache.path_join(file).trim_suffix("/"))

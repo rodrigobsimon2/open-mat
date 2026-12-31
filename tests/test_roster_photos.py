@@ -1,6 +1,8 @@
+import tempfile
 import unittest
+from pathlib import Path
 
-from tools.roster_scrape.photos import photo_url
+from tools.roster_scrape.photos import neutral_photos, photo_url, replace_shapes
 from tools.roster_scrape.apply_faces import reviewed
 
 
@@ -13,6 +15,26 @@ class RosterPhotosTest(unittest.TestCase):
         path = "/images/players/profile_pic/test.png"
         self.assertEqual(photo_url("nogipedia", f'<img src="{path}">'), "https://nogipedia.com" + path)
         self.assertIsNone(photo_url("heroes", '<meta property="og:image" content="https://other.test/img">'))
+
+    def test_neutral_photos_go_by_roster_id(self):
+        with tempfile.TemporaryDirectory() as cache:
+            self.assertEqual(neutral_photos(Path(cache)), {})
+            folder = Path(cache) / "photos/neutras"
+            folder.mkdir(parents=True)
+            for name in ["middle_07.jpg", "rooster_12.png", "relatorio.txt"]:
+                (folder / name).touch()
+            self.assertEqual(neutral_photos(Path(cache)), {
+                "middle_07": folder / "middle_07.jpg", "rooster_12": folder / "rooster_12.png"})
+
+    def test_fitted_heads_never_replace_a_moulded_one(self):
+        with tempfile.TemporaryDirectory() as faces:
+            folder = Path(faces)
+            for name in ["rooster_12.bin", "rooster_12.webp", "heavy_06.bin"]:
+                (folder / name).write_bytes(b"old")
+            self.assertEqual(replace_shapes(folder, {"rooster_12": b"new", "heavy_12": b"new"}), ["heavy_12"])
+            self.assertEqual((folder / "rooster_12.bin").read_bytes(), b"old")
+            self.assertEqual((folder / "heavy_12.bin").read_bytes(), b"new")
+            self.assertFalse((folder / "heavy_06.bin").exists())
 
     def test_review_only_applies_accepted_photo_once(self):
         photo = {"photo": "photos/test.png", "reason": "", "options": [

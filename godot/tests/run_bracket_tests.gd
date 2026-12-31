@@ -75,7 +75,7 @@ func _test_rival_look() -> void:
 		if athlete.has("look"):
 			_expect_look(athlete)
 	_expect(not RivalBody.of("Test", 82.0, {"residual": "../x"}).has("residual") and not RivalBody.of("Test", 82.0, {"residual": "nobody"}).has("residual"), "a shape file only when it exists in the roster folder")
-	_expect(_photos == 123, "123 athletes wear the face of their photo (%d)" % _photos)
+	_expect(_photos == 151, "151 athletes wear the face of their photo (%d)" % _photos)
 	var chen := CareerRoster.look_for("heavy_07")
 	_expect(RivalBody.of("Jozef Chen", 93.0, chen).hair_style == Haircuts.number_of("long03"), "a look may name the long hair no rival draws")
 	_expect(CareerRoster.look_for("").is_empty() and CareerRoster.look_for("rookie_1").is_empty(), "generated rivals keep the draw")
@@ -113,8 +113,12 @@ func _test_roster_in_the_bracket() -> void:
 	## Operator 25/12/2026: seven athletes he named come on top of the ranked fifteen, and
 	## João Pedro on 26/12/2026, once the ranked João Rocha turned out to be João Gabriel. On
 	## 30/12/2026 he sent photos of eight more, and of Diogo and Mica, who came back.
-	var asked: Array[Dictionary] = roster.filter(func(row: Dictionary) -> bool: return int(str(row["id"]).get_slice("_", 1)) >= 20)
+	## Ids 20 to 29 are theirs; from 30 on are who took the ranked place of an athlete without
+	## a photo (31/12/2026, tools/roster_scrape/src/given.rs).
+	var number: Callable = func(row: Dictionary) -> int: return int(str(row["id"]).get_slice("_", 1))
+	var asked: Array[Dictionary] = roster.filter(func(row: Dictionary) -> bool: return number.call(row) >= 20 and number.call(row) < 30)
 	_expect(roster.size() - asked.size() == 15 * CareerRoster.divisions().size() and asked.size() == 16, "15 ranked athletes in each of the 9 divisions and the 16 asked for: %d" % roster.size())
+	_expect(roster.filter(func(row: Dictionary) -> bool: return number.call(row) >= 30).size() == 20, "20 places went to athletes with a photo")
 	_test_two_joaos(roster)
 	var names: Dictionary = {}
 	for athlete: Dictionary in roster:
