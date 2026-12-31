@@ -75,7 +75,7 @@ func _test_rival_look() -> void:
 		if athlete.has("look"):
 			_expect_look(athlete)
 	_expect(not RivalBody.of("Test", 82.0, {"residual": "../x"}).has("residual") and not RivalBody.of("Test", 82.0, {"residual": "nobody"}).has("residual"), "a shape file only when it exists in the roster folder")
-	_expect(_photos == 121, "121 athletes wear the face of their photo (%d)" % _photos)
+	_expect(_photos == 123, "123 athletes wear the face of their photo (%d)" % _photos)
 	var chen := CareerRoster.look_for("heavy_07")
 	_expect(RivalBody.of("Jozef Chen", 93.0, chen).hair_style == Haircuts.number_of("long03"), "a look may name the long hair no rival draws")
 	_expect(CareerRoster.look_for("").is_empty() and CareerRoster.look_for("rookie_1").is_empty(), "generated rivals keep the draw")

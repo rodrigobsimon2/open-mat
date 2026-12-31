@@ -15,7 +15,7 @@ middle_06	Elijah Dorsey	hair_style=2 hair_color=1 beard=8
 mediumheavy_01	Pawel Jaworski	beard=8
 ultraheavy_06	Felipe Pena	eyes=brown
 lightfeather_17	Takashi Oguro	country=jp face=2 skin_shade=1 hair_color=1 hair_style=5 beard=0
-lightfeather_18	Daniel de Groot	country=nl face=0 skin_shade=1 hair_color=2 hair_style=3 beard=0
+lightfeather_18	Daniel de Groot	country=nl face=0 hair_color=4 hair_style=5 beard=0
 heavy_07	Jozef Chen	hair_style=46 hair_color=1
 superheavy_09	Windson Torres	hair_style=27 hair_color=1
 lightfeather_20	Mikey Musumeci	beard=0
@@ -40,7 +40,7 @@ ultraheavy_20	Roberto Abreu	hair_style=1 hair_color=1
 rooster_06	Relter Filho	hair_color=1
 rooster_07	Cauã Leonor	hair_color=1
 rooster_12	Everton Teixeira	hair_color=1
-rooster_19	Riki Yoshinaga	country=jp face=2 skin_shade=1 hair_color=1 hair_style=2 beard=0 jaw=0.4 head_width=0.35 nose_width=0.3 brow_height=-0.3
+rooster_19	Riki Yoshinaga	country=jp face=2 hair_color=1 hair_style=35 beard=0
 lightfeather_04	Marcos Guedes	country=br hair_style=52 hair_color=1
 feather_07	Augusto Pereira	hair_style=5 hair_color=1
 feather_08	Dorian Olivarez	hair_color=1

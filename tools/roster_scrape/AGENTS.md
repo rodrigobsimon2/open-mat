@@ -35,7 +35,7 @@ estilo sorteado em volta do build. O gerador preserva o rosto se ID e nome coinc
 
 ## Rostos
 
-Dois caminhos. **Com imagem neutra** (de frente, sem expressão, fornecida pelo operador; 121 atletas), a
+Dois caminhos. **Com imagem neutra** (de frente, sem expressão, fornecida pelo operador; 123 atletas), a
 cabeça, a pele e os olhos saem dela. **Sem imagem neutra**, valem os passos numerados abaixo.
 
 - **Imagem neutra**, com ferramentas fora do repositório: `~/tools/modal/faces.py` roda MICA, FLAME e
@@ -71,4 +71,4 @@ cabeça, a pele e os olhos saem dela. **Sem imagem neutra**, valem os passos num
 - Ainda erram bigode fino, cavanhaque e alguns barbeados. O jogo só tem um bigode.
 - MICA e FLAME estão no `NOTICE.md`, no README e nas páginas, com agradecimento. A geometria derivada
   vai no repositório por decisão do operador.
-- O operador ainda não avaliou a folha dos 121 rostos novos numa luta.
+- O operador ainda não avaliou a folha dos 123 rostos novos numa luta.
