@@ -32,6 +32,7 @@ func _run() -> void:
 			_test_take(key, take, 1, true)
 	_test_waits_as_it_landed()
 	_test_own_block()
+	_test_guard_lock_after_block()
 	_test_game_block()
 	for hold: String in UfcGround.data()["holds"]:
 		_test_hold(hold, 1)
@@ -192,9 +193,13 @@ func _advance(seconds: float) -> void:
 		rig.advance_pose(seconds)
 
 
-func _start(key: String, take: Dictionary, side: int, by_red: bool) -> Dictionary:
+func _start(key: String, take: Dictionary, side: int, by_red: bool, locked: bool = false) -> Dictionary:
 	var where: PackedStringArray = key.split("|")
 	_place(where[0], where[1], side, by_red)
+	if locked:
+		PositionHold.hold(_arena, not by_red, TICK)
+		_advance(PositionHold.BLEND_SEC + TICK)
+		_expect(PositionHold.is_playing(_arena, not by_red), "guard locked before pass")
 	var entry: Dictionary = _route_playing(where[0], where[1], where[2])
 	_expect(not entry.is_empty(), key + " is a move of the position")
 	if entry.is_empty():
@@ -260,6 +265,41 @@ func _test_own_block() -> void:
 		_expect(_arena.active_clip.trim_prefix("mirror/") == "UG_TRANS_DOM_HALFGUARD_SIDECONTROL_RIGHT_01", "the bank's block answers its take (%s)" % _arena.active_clip)
 		_advance(_arena.fighter_a.anim_player.current_animation_length + 0.01)
 		_expect(_arena.state_machine.current_state == "GROUND_HALFGUARD" and _arena.blue_track == "A" and _arena.turtle_side.side == side, "blocked, everything is as before (side %d)" % side)
+
+
+func _test_guard_lock_after_block() -> void:
+	for key: String in ["GROUND_OPENGUARDCLINCH|A|HB200_00", "GROUND_OPENGUARDCLINCH|A|HB201_00"]:
+		for take: Dictionary in UfcGround.data()["takes"][key]:
+			_check_locked_pass(key, take)
+
+
+func _check_locked_pass(key: String, take: Dictionary) -> void:
+	for side: int in [1, -1]:
+		for red: bool in [true, false]:
+			_start(key, take, side, red, true)
+			_advance(6 * TICK)
+			_arena.transition_frames = 6
+			TransitionDefense.defend(_arena)
+			_advance(_arena.fighter_a.anim_player.current_animation_length + 0.01)
+			_expect(_arena.active_clip.ends_with("UG_IDLE_GUARD_DOWN"), "Mobile block landed")
+			_check_pair_distance(not red, "%s %s side %d red %s" % [key, take.clip, side, red])
+			var idle: String = GrapplingArena.idle_clip("GROUND_OPENGUARDCLINCH")
+			_expect(PositionHold.is_playing(_arena, not red), "bottom keeps the lock")
+			_expect(PositionHold.rig_of(_arena, red).current_clip().ends_with(idle + "_A"), "top shares the original guard")
+			_expect(PositionHold.release(_arena, not red), "R2 releases the lock")
+			_expect(PositionHold.rig_of(_arena, not red).current_clip().ends_with(idle + "_B"), "bottom returns to original guard")
+
+
+func _check_pair_distance(holder_red: bool, label: String) -> void:
+	# Calibration, 31/12/2026: with Ethan, peak pelvis distance across 90 ticks
+	# was 0.797–0.851 m mixing the two banks and 0.410–0.439 m realigning the pair.
+	var peak: float = 0.0
+	for tick: int in 90:
+		PositionHold.hold(_arena, holder_red, TICK)
+		_advance(TICK)
+		var hips: Array[Vector3] = _pelvises()
+		peak = maxf(peak, hips[0].distance_to(hips[1]))
+	_expect(peak < 0.60, "%s: hips separated by %.3f m with R2 held" % [label, peak])
 
 
 func _test_game_block() -> void:

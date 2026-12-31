@@ -146,6 +146,15 @@ func settle(state: String) -> void:
 		hold = null
 
 
+func leave_bank_idle() -> bool:
+	## A solo PositionHold needs both rigs in the original idle space.
+	## Example: after UG_IDLE_GUARD_DOWN, leave_bank_idle() returns true once.
+	if _idle.is_empty() or _in_flight or hold != null:
+		return false
+	_idle = {}
+	return true
+
+
 func idle(default: String) -> String:
 	return hold.stage_clip() if hold != null else str(_idle.get("clip", default))
 

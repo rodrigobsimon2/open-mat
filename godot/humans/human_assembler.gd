@@ -173,7 +173,9 @@ static func mixed_mesh(id: String, slots: PackedStringArray, weights: Dictionary
 	if _mixed.size() >= CACHE_LIMIT:
 		_mixed.clear()
 	var source: HumanPart = part(id)
-	var bytes: PackedByteArray = [] if residual.is_empty() else FileAccess.get_file_as_bytes(residual)
+	var bytes: PackedByteArray = []
+	if not residual.is_empty():
+		bytes = RosterFace.fitted(residual, source) if id == "body" else FileAccess.get_file_as_bytes(residual)
 	var mesh: ArrayMesh = source.mixed(weights, slots, bytes)
 	mesh.resource_name = "human_" + id
 	_mixed[key] = mesh

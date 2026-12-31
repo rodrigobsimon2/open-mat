@@ -382,7 +382,7 @@ func _test_arena_blue_corner() -> void:
 	)
 	scene.caf_profile = CafProfile.load_saved()
 	scene.caf_profile.height_cm = 200
-	var rival: Dictionary = CareerRoster.all().filter(func(row: Dictionary) -> bool: return row.has("look") and FileAccess.file_exists(RivalBody.PHOTO_SKIN % row.id))[0]
+	var rival: Dictionary = CareerRoster.all().filter(func(row: Dictionary) -> bool: return row.has("look") and FileAccess.file_exists(RosterFace.PHOTO_SKIN % row.id))[0]
 	scene.red_name = rival.name
 	scene.red_roster_id = rival.id
 	scene.weight_kg_b = rival.weight_kg
@@ -408,7 +408,7 @@ func _test_arena_blue_corner() -> void:
 		"the rival has his own height (RivalBody)"
 	)
 	var worn: HumanAppearance = HumanAssembler.look_of(scene.fighter_b)
-	_expect(worn.skin_file == RivalBody.PHOTO_SKIN % rival.id and worn.residual_file == RivalBody.SHAPES % rival.id and worn.eye_file == RivalBody.PHOTO_EYE % rival.id, "the red corner wears the face of the athlete's photo")
+	_expect(worn.skin_file == RosterFace.PHOTO_SKIN % rival.id and worn.residual_file == RosterFace.SHAPES % rival.id and worn.eye_file == RosterFace.PHOTO_EYE % rival.id, "the red corner wears the face of the athlete's photo")
 	_expect(scene.fighter_b.skeleton.get_node_or_null("HumanEyebrows") == null and scene.fighter_b.skeleton.get_node_or_null("HumanEyelashes") != null, "with the brows painted in the skin and the upper lashes on")
 	_expect(_short_sleeves(scene.fighter_a) and _short_sleeves(scene.fighter_b), "the default bout uses short sleeves in both corners")
 	_expect(not _wears(scene.fighter_a, "ufc_bjj_blue") and not _wears(scene.fighter_b, "ufc_bjj_red"), "the default bout uses standard uniforms")

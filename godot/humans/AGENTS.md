@@ -11,7 +11,8 @@ esqueleto do CAF. Nenhuma pessoa tem malha própria.
 - `HumanPart` (`assets/humans/parts/*.res`): peça sem blend shapes, com cada morph só nos vértices
   que move.
 - `RivalBody` (em `godot/arena/`) veste o rival pelo nome; o `look` do roster troca rosto, cabelo
-  e barba.
+  e barba. `RosterFace` aplica o molde da foto segundo o peso de `Bip Head`, preservando
+  a gola do corpo. `run_human_tests` compara as duas mangas em cada atleta com foto.
 
 ## Refazer a base
 

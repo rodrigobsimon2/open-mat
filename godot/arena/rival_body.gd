@@ -13,15 +13,6 @@ const HEIGHT_MAX_CM: int = 203
 ## Nobody competes with loose long hair, so no rival draws these types of Haircuts.GROUPS. A
 ## look may still name one (Jozef Chen, operator 30/12/2026).
 const LOOSE_HAIR: PackedStringArray = ["LONG CUTS"]
-## What no slider reproduces of a roster athlete's head, a FaceResidual written by
-## tools/roster_scrape/faces.py from the head MICA rebuilt of his photos.
-const SHAPES: String = "res://assets/career/faces/%s.bin"
-## A whole face from one neutral photo (operator 30/12/2026): the skin and the eyes painted
-## from it, beside a SHAPES file that also moves the eyeballs and the lashes.
-const PHOTO_SKIN: String = "res://assets/career/faces/%s.webp"
-const PHOTO_EYE: String = "res://assets/career/faces/%s_eye.webp"
-## What a drawn face has and a photo's face brings with it.
-const DRAWN: PackedStringArray = ["skin_tint", "eyes", "beard_color", "residual", "face"]
 
 
 static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Dictionary:
@@ -55,8 +46,6 @@ static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Diction
 		body["hair"] = CafProfile.HAIR_COLORS[int(look["hair_color"])]
 	if _valid_index(look.get("beard_color"), CafProfile.HAIR_COLORS.size()) and int(look["beard_color"]) > 0:
 		body["beard_color"] = CafProfile.HAIR_COLORS[int(look["beard_color"])]
-	if look.get("residual") is String and str(look["residual"]).is_valid_filename() and FileAccess.file_exists(SHAPES % look["residual"]):
-		body["residual"] = SHAPES % look["residual"]
 	if CafProfile.EYE_NAMES.has(look.get("eyes")):
 		body["eyes"] = look["eyes"]
 	if _valid_index(look.get("beard"), HumanLooks.BEARDS.size() + 1):
@@ -73,17 +62,8 @@ static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Diction
 		var face := CafShapeRows.face(CafShapeRows.clean(shape))
 		if not face.is_empty():
 			body["face"] = face
-	if body.has("residual") and FileAccess.file_exists(PHOTO_SKIN % look["residual"]):
-		_wear_photo(body, look["residual"])
+	RosterFace.apply(body, look.get("residual"))
 	return body
-
-
-static func _wear_photo(body: Dictionary, id: String) -> void:
-	## The head rebuilt from the photo, with its own brows and beard, in place of the drawn one.
-	for key: String in DRAWN:
-		body.erase(key)
-	body["beard"] = 0
-	body["scan"] = {"weights": {}, "albedo": PHOTO_SKIN % id, "residual": SHAPES % id, "eye": PHOTO_EYE % id}
 
 
 static func _valid_index(value: Variant, count: int) -> bool:

@@ -38,7 +38,8 @@ e o jogo escolhe o lado. A mesma tabela serve à entrada, à lista Moves (OPTION
 - **Sprawl:** toque em R2 defende a queda e os dois ficam em pé (`BJ_24`); R2 segurado leva ao
   controle da cabeça.
 - **Segurar** bloqueia as transições do adversário ao abrir a janela, gasta estamina por
-  segundo e por bloqueio e não inicia movimento. Só quem segura toca o clipe.
+  segundo e por bloqueio e não inicia movimento. Só quem segura toca o clipe. Se o par esperava no UFC Mobile ou
+  BeJJ, `PositionHold` primeiro realinha ambos na espera original da posição.
 - **Encadear:** comando dado até 20 quadros antes do fim começa no evento `0xf4` do clipe
   (`ChainWindow`).
 - **Distância em pé** (`StandingRange`, `RangeLetters`): A C T sobre a barra de energia do

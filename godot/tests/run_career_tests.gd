@@ -171,8 +171,8 @@ func _test_calendar() -> void:
 	_expect(CareerCalendar.art_path(open).ends_with("ibjjf_open.png") and CareerCalendar.art_path(euros).ends_with("ibjjf_euros.png"), "IBJJF events carry the operator's banners")
 	_expect(ResourceLoader.exists(CareerCalendar.art_path(CareerCalendar.event_by_id("ibjjfgp_2026_12"))), "the Grand Prix has its own banner")
 	_expect(CareerCalendar.art_path(worlds).ends_with("ibjjf_worlds.png") and CareerCalendar.art_path(CareerCalendar._card(2026, 4)).is_empty(), "Worlds banner; none for UFC BJJ")
-	for month: int in CareerCalendar.GRAND_SLAM_ART:
-		_expect(ResourceLoader.exists(CareerCalendar.EVENT_ART_DIR + str(CareerCalendar.GRAND_SLAM_ART[month]) + ".png"), "banner imported for month %d" % month)
+	for month: int in CareerCalendar.GRAND_SLAMS:
+		_expect(ResourceLoader.exists(CareerCalendar.EVENT_ART_DIR + str(CareerCalendar.GRAND_SLAMS[month]["art"]) + ".png"), "banner imported for month %d" % month)
 	_expect(CareerCalendar.event_by_id(open.id).name == open.name, "events rebuild from their id")
 
 
@@ -194,7 +194,7 @@ func _test_registration() -> void:
 	_expect(session.register_block_reason(ufc_card) == "", "under UFC BJJ contract the card opens")
 	_expect(session.register_block_reason(CareerCalendar._adcc(2026, 8)) == "LOCKED BY CONTRACT", "exclusive UFC contract blocks Worlds registration")
 	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "LOCKED BY CONTRACT", "exclusive UFC contract blocks IBJJF registration")
-	_expect(session.register_block_reason(CareerCalendar._ufc_open(2026, 5)) == "LOCKED BY CONTRACT", "exclusive UFC contract blocks UFC BJJ Opens")
+	_expect(session.register_block_reason(CareerCalendar.event_by_id("ufcopen_2026_5")) == "LOCKED BY CONTRACT", "exclusive UFC contract blocks UFC BJJ Opens")
 	session.state.active_contract = {}
 	session.state.cash = 0
 	_expect(session.register_block_reason(_find(CareerCalendar.events_in(2026, 5), "IBJJF")) == "", "an empty wallet allows entries")
@@ -581,7 +581,7 @@ func _test_tournament() -> void:
 
 func _test_results() -> void:
 	var state: CareerState = CareerState.new_career()
-	var ufc: CareerCalendar.CareerEvent = CareerCalendar._ufc_open(2026, 3)  # purse rules kept with the builder
+	var ufc: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufcopen_2026_3")  # purse rules kept with the builder
 	var cup: CareerTournament = CareerTournament.create(ufc, 60, "NA")
 	var summary: CareerResults.Summary = CareerResults.apply_bout(state, ufc, cup, true, "submission", 6, "Ryan Cole")
 	_expect(summary.net() == 6 and state.cash == 606 and summary.earnings.keys() == ["FIGHT BONUS"], "UFC BJJ Open: no per-bout purse, only the fight bonus")
@@ -627,6 +627,10 @@ func _check_two_rankings(session: CareerSession, ranking: CareerRankingTab) -> v
 	var own: String = session.profile.division_name()
 	_expect(ranking.board == 0 and ranking.shown_division() == own, "it opens on the IBJJF table of the athlete's division")
 	var top: Dictionary = ranking.shown_rows()[0]
+	_expect(not top.has("sponsor"), "ranking rows do not load sponsorships")
+	var line: Control = ranking.table_rows[0]
+	var columns: Array[Node] = line.find_children("*", "Label", false, false)
+	_expect(columns.size() == 8 and is_equal_approx(columns[3].position.x - columns[2].get_rect().end.x, 10.0), "academy uses the full column")
 	_expect(not bool(top["is_player"]) and "-" in str(top["record"]) and int(top["overall"]) >= 62, "a roster athlete has a record and a rating: %s" % str(top))
 	ranking.step(0, 1)
 	_expect(ranking.shown_division() != own and IbjjfRanking.player_position(ranking.shown_rows()) == 0 and ranking.table_rows.size() == mini(CareerRankingTab.TABLE_ROWS, ranking.shown_rows().size()), "◀ ▶ shows another division, without the athlete")
@@ -918,7 +922,7 @@ func _test_ufc_invitation(session: CareerSession, card: CareerCalendar.CareerEve
 		var logo: TextureRect = mark as TextureRect if mark is TextureRect else textures[0] as TextureRect
 		_expect(logo.texture.resource_path == str(CareerCatalog.sender(sender)["logo"]), "%s writes under its own logo" % sender)
 		mark.free()
-	var march_ufc_open: CareerCalendar.CareerEvent = CareerCalendar._ufc_open(2026, 3)
+	var march_ufc_open: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufcopen_2026_3")
 	state.registrations[march_ufc_open.id] = CareerSession.ENTERED
 	var cash_before_accept: int = state.cash
 	var followers: int = state.followers
@@ -1292,7 +1296,7 @@ func _test_hub_screens() -> void:
 	var cash: int = session.state.cash
 	var entry: CareerEntryModal = hub.modals[0] as CareerEntryModal
 	_expect(root.gui_get_focus_owner() == entry.confirm_button and "FREE" in entry.confirm_button.text, "the cursor starts on CONFIRM ENTRY, with free entry")
-	var adcc: CareerEntryModal = hub.open_modal(CareerEntryModal.create(hub, CareerCalendar._adcc_open(2026, 1))) as CareerEntryModal
+	var adcc: CareerEntryModal = hub.open_modal(CareerEntryModal.create(hub, CareerCalendar.event_by_id("adccopen_2026_1"))) as CareerEntryModal
 	await process_frame
 	_press(&"ui_up")
 	await process_frame
@@ -1924,7 +1928,7 @@ func _fight_day_flow() -> void:
 	_expect(session.state.week == 2 and CareerWeek.assign(session.state, 2, "drill"), "final summary opens the following week with a usable camp")
 	session.state.week = 4
 	session.state.cash = 5000
-	var january_open: CareerCalendar.CareerEvent = CareerCalendar._ufc_open(session.state.year, 1)  # the month's last week
+	var january_open: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufcopen_%d_1" % session.state.year)  # the month's last week
 	_expect(session.register(january_open), "register for the last weekend of the month")
 	session.run_camp()
 	session.begin_fight_day()

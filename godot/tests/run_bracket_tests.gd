@@ -85,14 +85,14 @@ func _expect_look(athlete: Dictionary) -> void:
 	## A face from a photo brings its own brows, beard, eyes and skin; the others are drawn.
 	var saved := CareerRoster.look_for(athlete.id)
 	var applied := RivalBody.of(athlete.name, athlete.weight_kg, saved)
-	if saved.has("residual") and FileAccess.file_exists(RivalBody.PHOTO_SKIN % saved.residual):
+	if saved.has("residual") and FileAccess.file_exists(RosterFace.PHOTO_SKIN % saved.residual):
 		_photos += 1
 		var scan: Dictionary = applied.get("scan", {})
-		_expect(scan.get("residual", "") == RivalBody.SHAPES % saved.residual and FileAccess.file_exists(scan.get("eye", "")), "the photo's head, skin and eyes of " + athlete.id)
-		_expect(applied.hair_style == saved.hair_style and applied.beard == 0 and not Array(RivalBody.DRAWN).any(func(key: String) -> bool: return key in applied), "and nothing drawn over them: " + athlete.id)
+		_expect(scan.get("residual", "") == RosterFace.SHAPES % saved.residual and FileAccess.file_exists(scan.get("eye", "")), "the photo's head, skin and eyes of " + athlete.id)
+		_expect(applied.hair_style == saved.hair_style and applied.beard == 0 and not Array(RosterFace.DRAWN).any(func(key: String) -> bool: return key in applied), "and nothing drawn over them: " + athlete.id)
 		return
 	_expect(applied.character == "face_%02d" % int(saved.face) and applied.hair_style == saved.hair_style and applied.beard == saved.beard and applied.get("face", {}) == saved.get("shape", {}), "valid CAF settings for " + athlete.id)
-	_expect(not saved.has("residual") or applied.get("residual", "") == RivalBody.SHAPES % saved.residual, "the head shape file of " + athlete.id)
+	_expect(not saved.has("residual") or applied.get("residual", "") == RosterFace.SHAPES % saved.residual, "the head shape file of " + athlete.id)
 
 
 ## Operator 26/12/2026: "deixe só ele [João Gabriel]", and João Pedro with his own photo.

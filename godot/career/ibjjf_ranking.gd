@@ -87,7 +87,6 @@ static func rival_row(state: CareerState, athlete: Dictionary, points: int) -> D
 	var record: Vector2i = CareerRoster.record_of(state, athlete)
 	return {"name": athlete["name"], "gym": athlete["gym"], "points": points, "is_player": false, "record": "%d-%d" % [record.x, record.y], "overall": int(athlete["overall"]),
 		"relation": CareerRelations.tag(state, str(athlete["id"])) if state != null else "",
-		"sponsor": RivalSponsors.brand_of(state, str(athlete["id"])),
 		"age": int(athlete.get("age", 0)), "potential": int(athlete.get("potential", 0))}
 
 

@@ -60,6 +60,8 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 
 ## Calendário e inscrição (`CareerCalendar`)
 
+- `OPEN_SERIES` define os Opens recorrentes e `GRAND_SLAMS` reúne nome, cidade e arte por mês.
+  Use a skill `career-events` ao mudar o calendário. O prefixo faz parte do ID salvo.
 - Grand Slams da IBJJF nos meses 2, 5, 9 e 11 (Mundial), e o Grand Prix fecha em dezembro.
   Datas da IBJJF nunca se batem: mês de Grand Slam só tem ele.
 - Um evento por semana: o atleta escolhe.
@@ -135,7 +137,8 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
   sequência e medalhas.
 - **Patrocínio dos rivais** (`RivalSponsors`): os 10 primeiros de cada categoria na tabela da
   FloGrappling têm uma marca e vestem o kit dela, com as marcas espalhadas e sem camisa repetida; é
-  revisto no fechamento do mês. Estreante fora dos dez é da Open Mat por duas temporadas; o resto
+  revisto no fechamento do mês. O contrato dos dez guarda o ID da camisa e ainda lê o índice
+  antigo. A camisa pode indicar o short da marca por `trunks` no catálogo. Estreante fora dos dez é da Open Mat por duas temporadas; o resto
   veste o uniforme da academia. Nunca Hayabusa, que é do UFC BJJ do bowl (`EventKits`). O pódio e a
   luta vestem o rival por `ArenaSetup.dress_rival`.
 

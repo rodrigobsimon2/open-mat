@@ -1,6 +1,6 @@
 ---
 name: kit-adaptation
-description: Adapt a 2D rash guard or fight shorts artwork (front | back, from an image generator fed with a product photo) onto the base human's garments of Open Mat — rash guard and fight shorts — and ship it as a kit for sale in the career STORE. Use when the operator sends a rash guard or shorts image (or a folder of them) to put on the fighter, asks for the generator prompt, or asks to fix how a kit looks in game.
+description: Adapt a 2D rash guard or fight shorts artwork (front | back, from an image generator fed with a product photo) onto the base human's garments of Open Mat — rash guard and fight shorts — and ship it as a kit for sale in the career STORE. Use when the operator sends a rash guard or shorts image (or a folder of them) to put on the fighter, asks for the generator prompt, or asks to fix how a kit looks in game, or adds, pairs or removes catalog items. For neck deformation specific to roster photos use roster-athlete.
 ---
 
 # Kit adaptation (rash guard and shorts)
@@ -200,12 +200,25 @@ With a kit on, that garment's CAF colour rows show `KIT`. Names are in
 English, "Product | Brand" (operator 02/12/2026), e.g. "Slide Rash Guard |
 Kingz", even when the operator gives the product name in Portuguese.
 
-## 7. Check in game (offscreen, never open a window on Windows)
+### Pairing, event uniforms and removal
 
-```sh
-xvfb-run -a -s "-screen 0 1920x1080x24" godot --path godot --rendering-driver opengl3 \
-  --resolution 1920x1080 -s ../.claude/skills/kit-adaptation/scripts/shot_kits.gd -- <scratch> RASH_ID:TRUNKS_ID ...
-```
+For a matching sponsor set, put the shorts ID in the rash entry's optional
+`"trunks"` field, e.g. `"kingz_mik_onca"` pairs with `"kingz_mik_roots"`.
+RivalSponsors checks that both garments belong to the same brand and are on sale.
+Absent or retired pairs use the existing name match and rotation. Player purchases stay separate.
+Keep IDs stable. Append entries for compatibility with older deals saved as indices.
+Before removing a piece, search for its ID in both manifests, CafStandardUniform and
+the tests. Exercise a saved deal and a player who owns the piece.
+
+For an EventKits uniform set `event` and `corner` on the two garments for each corner.
+Verify both athletes wear them only at the intended event and that the STORE excludes them.
+Run `./tools/godot_test run_sponsor_kit_tests`. If a neck clips through several
+textures on the same athlete, check the roster-athlete workflow before changing the art.
+
+## 7. Check in game
+
+Follow AGENTS.md for 3D appearance checks on Windows. Ask before running
+`shot_kits.gd` from this skill's scripts with `-- <scratch> RASH_ID:TRUNKS_ID ...`.
 
 One picture per pair, `<scratch>/RASH__TRUNKS.png`, with five angles (front,
 45°, side, back, other side); several pairs in one run. Read them, then copy the shots the operator
@@ -219,7 +232,7 @@ it shows the previous texture (02/12/2026: three "fixes" looked identical).
 
 `./tools/test` (Python, cargo, Godot). Add the new kit to
 `godot/tests/run_caf_tests.gd` only if it changes behaviour; the catalog
-tests take the first kit. Commit only the kit's files (art, points, texture +
+tests take the first kit. Only when publication was requested, commit the kit's files (art, points, texture +
 `.import`, JSON) — the working tree often has unrelated career work;
 stage by path and check `rtk proxy git diff --cached --stat`.
 

@@ -42,6 +42,7 @@ func _run() -> void:
 	rig.setup(Color.WHITE)
 	await process_frame
 	_test_weights()
+	_test_roster_collars()
 	_test_strands(rig)
 	_test_contract(rig.skeleton)
 	for id: String in ["body", "rash_long", "shorts"]:
@@ -62,6 +63,42 @@ func _expect(condition: bool, message: String) -> void:
 		return
 	_failed += 1
 	push_error("FAIL: " + message)
+
+
+func _test_roster_collars() -> void:
+	var body: HumanPart = HumanAssembler.part("body")
+	var checked: int = 0
+	for row: Dictionary in CareerRoster.all():
+		var options: Dictionary = RivalBody.of(row.name, row.weight_kg, row.get("look", {}))
+		if not options.has("scan"):
+			continue
+		var look: HumanAppearance = HumanLooks.for_character(options.character, options)
+		var weights: Dictionary = look.morph_weights()
+		var base: PackedVector3Array = body.mixed_arrays(body.slot_index("head"), weights)[Mesh.ARRAY_VERTEX]
+		var head: PackedVector3Array = HumanAssembler.head_points(look, weights)
+		_expect(head != base, "%s keeps the photo's face" % row.id)
+		for garment: String in ["rash_long", "rash_short"]:
+			var cloth: PackedVector3Array = HumanAssembler.part(garment).mixed_arrays(0, weights)[Mesh.ARRAY_VERTEX]
+			_expect(_collar_unchanged(base, head, cloth), "%s follows the body at the %s collar" % [row.id, garment])
+			checked += 1
+	_expect(checked > 0, "tested %d roster collars" % checked)
+
+
+func _collar_unchanged(base: PackedVector3Array, head: PackedVector3Array, cloth: PackedVector3Array) -> bool:
+	# Calibration: sample skin within 12 mm of the upper shirt, excluding the chin and mouth.
+	var collar: PackedVector3Array = []
+	var top: float = 0.0
+	for point: Vector3 in cloth:
+		if point.y > 1.42 and absf(point.x) < 0.18:
+			collar.append(point)
+			top = maxf(top, point.y)
+	for i: int in base.size():
+		if base[i].y > top + 0.012 or base[i] == head[i]:
+			continue
+		for point: Vector3 in collar:
+			if point.distance_squared_to(base[i]) < 0.012 * 0.012:
+				return false
+	return not collar.is_empty()
 
 
 func _test_weights() -> void:

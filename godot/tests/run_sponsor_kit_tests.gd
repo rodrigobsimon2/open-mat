@@ -16,6 +16,7 @@ func _run() -> void:
 	_test_store()
 	_test_top_ten()
 	_test_reviews()
+	_test_catalog_changes()
 	_test_rookies()
 	_test_rival_never_matches()
 	_test_starter_deal()
@@ -101,6 +102,24 @@ func _test_top_ten() -> void:
 		_expect(outfits.size() == mini(rows.size(), RivalSponsors.PLACES), "nobody repeats a rash guard among the ten of %s" % division)
 	var chess: int = Array(CafRashKits.kits().filter(func(kit: Dictionary) -> bool: return kit["brand"] == "braus").map(func(kit: Dictionary) -> String: return kit["id"])).find("braus_chess")
 	_expect(RivalSponsors._set_of("braus", chess) == {"rashguard_kit": "braus_chess", "trunks_kit": "braus_chess"}, "the shorts are the ones drawn for the shirt")
+
+
+func _test_catalog_changes() -> void:
+	var state: CareerState = CareerState.new_career()
+	var shirt: String = "kingz_mik_onca"
+	var index: int = RivalSponsors._saved_index("kingz", shirt)
+	_expect(index >= 0, "sponsor can find the shirt by id")
+	state.rival_sponsors = {"test": {"brand": "kingz", "kit": index}}
+	var original: Dictionary = RivalSponsors.kits_of(state, "test")
+	_expect(original == {"rashguard_kit": shirt, "trunks_kit": "kingz_mik_roots"}, "legacy index and explicit shorts")
+	state.rival_sponsors.test.kit = shirt
+	var shirts: Array = CafRashKits.kits()
+	shirts.reverse()
+	var reordered: Dictionary = RivalSponsors.kits_of(state, "test")
+	shirts.reverse()
+	_expect(reordered == original, "reordering kits preserves the saved outfit")
+	state.rival_sponsors.test.kit = "removed"
+	_expect(not RivalSponsors.kits_of(state, "test").is_empty(), "retired shirt falls back within brand")
 
 
 func _test_reviews() -> void:

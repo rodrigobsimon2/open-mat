@@ -127,6 +127,7 @@ checkpoint nem lista de próximos passos.
 ### Skills
 
 As do projeto ficam em `.claude/skills/` e `.agents/skills/` (mesmas pastas, por link):
+`roster-athlete` (atletas, fotos e encaixe), `career-events` (eventos e calendário),
 `kit-adaptation` (arte de rash guard ou short até a STORE), `hold-captures` (fotos e
 atravessamentos de uma posição) e as `godot-*` por subsistema. As do Blender ficam no
 diretório do usuário; `blender-godot-export` é a que exporta GLB, e `godot-export` gera

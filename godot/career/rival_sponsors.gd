@@ -35,7 +35,22 @@ static func brand_of(state: CareerState, roster_id: String) -> String:
 static func kits_of(state: CareerState, roster_id: String) -> Dictionary:
 	## {"rashguard_kit", "trunks_kit"} of his sponsor; {} leaves him in his academy's uniform.
 	var brand: String = brand_of(state, roster_id)
-	return _set_of(brand, int(state.rival_sponsors[roster_id]["kit"])) if not brand.is_empty() else {}
+	if brand.is_empty():
+		return {}
+	var index: int = _saved_index(brand, state.rival_sponsors[roster_id]["kit"])
+	return _set_of(brand, index if index >= 0 else absi(hash(roster_id)))
+
+
+static func _saved_index(brand: String, kit: Variant) -> int:
+	## Before 31/12/2026 deals stored an index. New top-ten deals follow the shirt across catalog edits.
+	var shirts: PackedStringArray = _ids(CafRashKits.kits(), brand)
+	if kit is String:
+		return shirts.find(kit)
+	return posmod(int(kit), shirts.size()) if not shirts.is_empty() else -1
+
+
+static func _deal(brand: String, index: int) -> Dictionary:
+	return {"brand": brand, "kit": _ids(CafRashKits.kits(), brand)[index]}
 
 
 static func another(kits: Dictionary) -> Dictionary:
@@ -90,19 +105,23 @@ static func _sign_top(state: CareerState, top: Array[Dictionary], deals: Diction
 	var held: Dictionary = {}  # brand -> kits already given in this division
 	var free: Array[String] = []
 	var signing: PackedStringArray = brands()
+	if signing.is_empty():
+		return
 	for athlete: Dictionary in top:
 		var id: String = str(athlete["id"])
 		var brand: String = str(state.rival_sponsors.get(id, {}).get("brand", ""))
-		if brand in signing:
-			deals[id] = state.rival_sponsors[id]
-			held.get_or_add(brand, []).append(int(deals[id]["kit"]))
+		var index: int = _saved_index(brand, state.rival_sponsors[id]["kit"]) if brand in signing else -1
+		if index >= 0:
+			deals[id] = _deal(brand, index)
+			held.get_or_add(brand, []).append(index)
 		else:
 			free.append(id)
 	for id: String in free:
 		var brand: String = _next_brand(signing, held, id)
 		var given: Array = held.get_or_add(brand, [])
-		deals[id] = {"brand": brand, "kit": _next_kit(brand, given, id)}
-		given.append(int(deals[id]["kit"]))
+		var index: int = _next_kit(brand, given, id)
+		deals[id] = _deal(brand, index)
+		given.append(index)
 
 
 static func _next_brand(signing: PackedStringArray, held: Dictionary, id: String) -> String:
@@ -131,6 +150,9 @@ static func _set_of(brand: String, index: int) -> Dictionary:
 	if shirts.is_empty() or shorts.is_empty():
 		return {}
 	var shirt: String = shirts[posmod(index, shirts.size())]
+	var paired: String = str(CafRashKits.catalog.value(shirt, "trunks", ""))
+	if paired in shorts:
+		return {"rashguard_kit": shirt, "trunks_kit": paired}
 	var pair: String = shorts[posmod(index, shorts.size())]
 	for id: String in shorts:
 		if _shared(shirt, id) > maxi(_shared(shirt, pair), brand.length()):

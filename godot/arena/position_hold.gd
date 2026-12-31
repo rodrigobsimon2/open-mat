@@ -111,6 +111,11 @@ static func hold(arena: GrapplingArena, red: bool, delta: float) -> void:
 	var track: String = track_for(arena, red)
 	var rig: FighterRig = rig_of(arena, red)
 	if track != "" and rig.current_clip() != track:
+		# Operator 31/12/2026: HB065 over UG_IDLE_GUARD_DOWN split the pair until R2 was released.
+		if arena.ground.leave_bank_idle():
+			var state: String = arena.state_machine.current_state
+			var idle: String = arena.turtle_side.idle_for(state, GrapplingArena.idle_clip(state))
+			arena._play_paired_aligned(idle, true, false, arena.blue_track, BLEND_SEC)
 		MirrorBaker.ensure([arena.fighter_a, arena.fighter_b], track.trim_suffix("_A"))
 		switch(rig, track)
 	var attributes: GrapplingAttributes = arena.attributes_b if red else arena.attributes_a
