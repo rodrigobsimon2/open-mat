@@ -53,8 +53,12 @@ abre o jogo). Ele também prepara o Face Scan (`godot/account/AGENTS.md`).
 ## Página (`site/`)
 
 - HTML estático em português e em `site/en/`, com o mesmo CSS e o sistema do `DESIGN.md`: **toda
-  mudança de texto entra nas duas**. Sem capturas do jogo. `pages.yml` publica a pasta inteira a cada
-  mudança na `main`, então nada interno mora ali.
+  mudança de texto entra nas duas**. Sem capturas do jogo: as imagens são a logo e o
+  trailer. `pages.yml` publica a pasta inteira a cada mudança na `main`, então nada interno mora ali.
+- `site/trailer.mp4` é um arquivo só para as duas línguas, abaixo de 30 MB, e só baixa no clique. As cenas
+  são gravações e imagens do jogo refeitas por IA, e a página diz isso; ninguém do roster aparece. A montagem
+  fica fora do repositório, em `~/tools/modal/trailer/scripts/monta.sh`. A capa (`trailer.jpg`) não
+  destaca marca de evento.
 - Os números da página e do README (transições, aulas, cortes, arenas) acompanham o jogo.
 - `https://theopenmatgame.space/` é domínio do operador na Hostinger, com os quatro registros A do
   GitHub Pages em `@` e em `www`. O mesmo domínio envia os códigos de login pelo Resend: **não apague**

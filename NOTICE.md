@@ -82,6 +82,8 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | [MICA](https://github.com/Zielon/MICA) (Wojciech Zielonka, Timo Bolkart e Justus Thies, Instituto Max Planck de Sistemas Inteligentes) e [FLAME](https://flame.is.tue.mpg.de/) | ferramentas fora do repositório; a forma do rosto dos atletas do roster em `godot/assets/career/faces/` e nos sliders do `roster.json` foi calculada com elas | Só pesquisa, educação e projetos artísticos não comerciais; o modelo e o programa não são redistribuídos aqui |
 | [FreeUV](https://github.com/YangXingchao/FreeUV) (Xingchao Yang, Takafumi Taketomi, Yuki Endo e Yoshihiro Kanamori, CVPR 2025) | ferramenta fora do repositório; a textura de pele dos atletas em `godot/assets/career/faces/*.webp` foi calculada com ela e suavizada | CC BY-NC-SA 4.0: não comercial, e essas texturas seguem a mesma licença |
 | [CLIP ViT-B/16](https://github.com/openai/CLIP) (OpenAI) e [InsightFace](https://github.com/deepinsight/insightface) | ferramentas do roster, fora do repositório | MIT (código); modelos do InsightFace só para pesquisa não comercial |
+| [Wan 2.2](https://github.com/Wan-Video/Wan2.2) (Alibaba), com o acelerador [LightX2V](https://github.com/ModelTC/Wan2.2-Lightning), no [ComfyUI](https://github.com/comfyanonymous/ComfyUI) | ferramentas fora do repositório; as cenas de `site/trailer.mp4` são gravações e imagens do jogo, repintadas ou animadas com elas | Apache-2.0 (Wan e LightX2V); GPL-3.0 (ComfyUI) |
+| [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5) | ferramenta fora do repositório; a música de `site/trailer.mp4` | MIT |
 
 ## Trilha sonora
 

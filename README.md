@@ -96,6 +96,7 @@ as licenças, os avisos e o pedido de retirada, está no [`NOTICE.md`](NOTICE.md
 | Bandeiras e fontes | Panayiotis Lipiridis; Barlow (Jeremy Tribby) e Inter (Rasmus Andersson) |
 | Ferramentas | Ghidra, Xenia Canary, Blender, Debug Drawer, RunSheet, Camera Composition Tools |
 | Trilha sonora | Os artistas, gravadoras e editoras de cada faixa, citados no jogo |
+| Trailer da página | [Wan 2.2](https://github.com/Wan-Video/Wan2.2), da Alibaba, no [ComfyUI](https://github.com/comfyanonymous/ComfyUI), e [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5) na música |
 | Código | [rodrigobsimon2](https://github.com/rodrigobsimon2), com o Claude Code, da Anthropic |
 
 ## O repositório

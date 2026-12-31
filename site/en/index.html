@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://theopenmatgame.space/og.jpg">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Open Mat","alternateName":"The Open Mat Game","url":"https://theopenmatgame.space/en/","description":"A free no-gi jiu-jitsu game for Mac and Windows. Career mode, 383 transitions, 5 arenas, played with a controller, phone or keyboard. A personal, non-profit project.","image":"https://theopenmatgame.space/og.jpg","inLanguage":["pt-BR","en"],"genre":["Grappling","Sports"],"gamePlatform":["macOS","Windows"],"operatingSystem":"macOS, Windows","applicationCategory":"Game","playMode":"SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"downloadUrl":"https://github.com/rodrigobsimon2/open-mat/releases/tag/latest"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Open Mat","alternateName":"The Open Mat Game","url":"https://theopenmatgame.space/en/","description":"A free no-gi jiu-jitsu game for Mac and Windows. Career mode, 383 transitions, 5 arenas, played with a controller, phone or keyboard. A personal, non-profit project.","image":"https://theopenmatgame.space/og.jpg","inLanguage":["pt-BR","en"],"genre":["Grappling","Sports"],"gamePlatform":["macOS","Windows"],"operatingSystem":"macOS, Windows","applicationCategory":"Game","playMode":"SinglePlayer","isAccessibleForFree":true,"trailer":{"@type":"VideoObject","name":"Open Mat: trailer","description":"From the arenas to the belt. Game scenes recreated with artificial intelligence.","thumbnailUrl":"https://theopenmatgame.space/trailer.jpg","contentUrl":"https://theopenmatgame.space/trailer.mp4","uploadDate":"2026-12-31","duration":"PT54S"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"downloadUrl":"https://github.com/rodrigobsimon2/open-mat/releases/tag/latest"}</script>
 <link rel="preload" href="../fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css">
@@ -41,7 +41,7 @@
   <div class="container nav__row">
     <a class="wordmark" href="#main" aria-label="Open Mat, home">Open Mat</a>
     <nav class="nav__links" aria-label="Page">
-      <a class="nav__link" href="#game">The game</a><a class="nav__link" href="#faq">Questions</a><a class="nav__link" href="#credits">Credits</a><a class="nav__link" href="#notices">Notices</a>
+      <a class="nav__link" href="#trailer">Trailer</a><a class="nav__link" href="#game">The game</a><a class="nav__link" href="#faq">Questions</a><a class="nav__link" href="#credits">Credits</a><a class="nav__link" href="#notices">Notices</a>
       <a class="nav__link" href="../" lang="pt-BR" hreflang="pt-BR">Português</a>
     </nav>
   </div>
@@ -70,6 +70,22 @@
         <source srcset="../logo.webp" type="image/webp">
         <img src="../logo.png" width="728" height="266" alt="Open Mat The Game logo: two grapplers in a guard, on a blue and red badge">
       </picture>
+    </div>
+  </section>
+
+  <section class="trailer" id="trailer" aria-labelledby="trailer-title">
+    <div class="container trailer__grid">
+      <div class="trailer__head">
+        <h2 id="trailer-title">Trailer</h2>
+        <p class="lead">From the arenas to the belt, in 54 seconds.</p>
+      </div>
+      <figure class="trailer__figure" data-trailer>
+        <div class="trailer__frame">
+          <video class="trailer__video" src="../trailer.mp4" poster="../trailer.jpg" width="1920" height="1080" controls playsinline preload="none" aria-label="Open Mat trailer"></video>
+          <button class="btn trailer__play" type="button" hidden><span class="trailer__mark" aria-hidden="true"></span>Watch the trailer</button>
+        </div>
+        <figcaption class="trailer__note">Game scenes recreated with artificial intelligence. The graphics in the game are simpler.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -131,7 +147,7 @@
         <h2 id="credits-title">Credits</h2>
         <p class="lead">Open Mat stands on the work of a lot of people.</p>
       </div>
-      <dl class="credits__list"><div class="credits__row"><dt>Original game</dt><dd>UFC Undisputed 3, by Yuke’s and THQ: animations, cameras, crowd, fight sounds and rules, read by reverse engineering. Part of the ground animations comes from EA Sports UFC for mobile, by Electronic Arts.</dd></div><div class="credits__row"><dt>Engine</dt><dd><a href="https://godotengine.org/license/">Godot Engine</a> and its community, with Jolt physics.</dd></div><div class="credits__row"><dt>People</dt><dd><a href="https://static.makehumancommunity.org/about/license.html">MakeHuman</a> and MPFB: the body, street clothes and beards.</dd></div><div class="credits__row"><dt>Hair</dt><dd>QuadDubs (CAP Hairstyle Overhaul) and Lisocacci (Hidden Hairstyles), converted to strands.</dd></div><div class="credits__row"><dt>Extra animation</dt><dd><a href="https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html">Mixamo</a>, by Adobe, and the Universal Animation Library, by Quaternius.</dd></div><div class="credits__row"><dt>3D models</dt><dd>Tripo: arenas, gyms, furniture, medals, podium, sneakers and glasses.</dd></div><div class="credits__row"><dt>Face Scan</dt><dd><a href="https://github.com/patrikhuber/eos">EOS</a> and the Surrey Face Model, by Patrik Huber and the University of Surrey, and <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a>, by Google.</dd></div><div class="credits__row"><dt>Roster faces</dt><dd><a href="https://github.com/Zielon/MICA">MICA</a>, by Wojciech Zielonka, Timo Bolkart and Justus Thies, <a href="https://flame.is.tue.mpg.de/">FLAME</a>, from the Max Planck Institute for Intelligent Systems, and <a href="https://github.com/YangXingchao/FreeUV">FreeUV</a>, by Xingchao Yang, Takafumi Taketomi, Yuki Endo and Yoshihiro Kanamori, with our thanks.</dd></div><div class="credits__row"><dt>Interface</dt><dd>Flags by Panayiotis Lipiridis. Barlow, by Jeremy Tribby, and Inter, by Rasmus Andersson.</dd></div><div class="credits__row"><dt>Tools</dt><dd>Ghidra, Xenia Canary, Blender and the Debug Drawer, RunSheet and Camera Composition Tools addons.</dd></div><div class="credits__row"><dt>Soundtrack</dt><dd>The artists, labels and publishers of each track, named on the game’s screen.</dd></div><div class="credits__row"><dt>Made by</dt><dd><a href="https://github.com/rodrigobsimon2">rodrigobsimon2</a>, with Claude Code, by Anthropic, writing code alongside.</dd></div></dl>
+      <dl class="credits__list"><div class="credits__row"><dt>Original game</dt><dd>UFC Undisputed 3, by Yuke’s and THQ: animations, cameras, crowd, fight sounds and rules, read by reverse engineering. Part of the ground animations comes from EA Sports UFC for mobile, by Electronic Arts.</dd></div><div class="credits__row"><dt>Engine</dt><dd><a href="https://godotengine.org/license/">Godot Engine</a> and its community, with Jolt physics.</dd></div><div class="credits__row"><dt>People</dt><dd><a href="https://static.makehumancommunity.org/about/license.html">MakeHuman</a> and MPFB: the body, street clothes and beards.</dd></div><div class="credits__row"><dt>Hair</dt><dd>QuadDubs (CAP Hairstyle Overhaul) and Lisocacci (Hidden Hairstyles), converted to strands.</dd></div><div class="credits__row"><dt>Extra animation</dt><dd><a href="https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html">Mixamo</a>, by Adobe, and the Universal Animation Library, by Quaternius.</dd></div><div class="credits__row"><dt>3D models</dt><dd>Tripo: arenas, gyms, furniture, medals, podium, sneakers and glasses.</dd></div><div class="credits__row"><dt>Face Scan</dt><dd><a href="https://github.com/patrikhuber/eos">EOS</a> and the Surrey Face Model, by Patrik Huber and the University of Surrey, and <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a>, by Google.</dd></div><div class="credits__row"><dt>Roster faces</dt><dd><a href="https://github.com/Zielon/MICA">MICA</a>, by Wojciech Zielonka, Timo Bolkart and Justus Thies, <a href="https://flame.is.tue.mpg.de/">FLAME</a>, from the Max Planck Institute for Intelligent Systems, and <a href="https://github.com/YangXingchao/FreeUV">FreeUV</a>, by Xingchao Yang, Takafumi Taketomi, Yuki Endo and Yoshihiro Kanamori, with our thanks.</dd></div><div class="credits__row"><dt>Interface</dt><dd>Flags by Panayiotis Lipiridis. Barlow, by Jeremy Tribby, and Inter, by Rasmus Andersson.</dd></div><div class="credits__row"><dt>Tools</dt><dd>Ghidra, Xenia Canary, Blender and the Debug Drawer, RunSheet and Camera Composition Tools addons.</dd></div><div class="credits__row"><dt>Soundtrack</dt><dd>The artists, labels and publishers of each track, named on the game’s screen.</dd></div><div class="credits__row"><dt>Trailer</dt><dd><a href="https://github.com/Wan-Video/Wan2.2">Wan 2.2</a>, by Alibaba, in <a href="https://github.com/comfyanonymous/ComfyUI">ComfyUI</a>: the scenes. <a href="https://github.com/ACE-Step/ACE-Step-1.5">ACE-Step 1.5</a>: the music.</dd></div><div class="credits__row"><dt>Made by</dt><dd><a href="https://github.com/rodrigobsimon2">rodrigobsimon2</a>, with Claude Code, by Anthropic, writing code alongside.</dd></div></dl>
     </div>
   </section>
 
@@ -176,6 +192,25 @@
     button('windows').classList.replace('btn--quiet', 'btn--primary');
     counter.querySelector('[data-platform="windows"]').after(counter.querySelector('[data-platform="mac"]'));
   }
+})();
+</script>
+<script>
+// The cover shows one plain button; the browser's own controls take over once it plays.
+(() => {
+  const figure = document.querySelector('[data-trailer]');
+  const video = figure.querySelector('video');
+  const play = figure.querySelector('button');
+  const start = () => {
+    if (play.hidden) return;
+    play.hidden = true;
+    video.controls = true;
+    video.focus();
+    video.play();
+  };
+  video.controls = false;
+  play.hidden = false;
+  play.addEventListener('click', start);
+  video.addEventListener('click', start);
 })();
 </script>
 </body>

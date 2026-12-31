@@ -265,6 +265,21 @@ class ExportGameTest(unittest.TestCase):
             self.assertIn("releases/download/latest/OpenMat-macos.dmg", page)
             self.assertNotIn("OpenMat-macos.zip", page)
 
+    def test_site_plays_one_light_trailer_in_both_languages(self):
+        # Operator, 31/12/2026: the trailer goes on the site. It loads on the click
+        # only, and each page says that its scenes were remade with AI.
+        film = ROOT / "site/trailer.mp4"
+        self.assertLess(film.stat().st_size, 30_000_000)
+        self.assertTrue((ROOT / "site/trailer.jpg").is_file())
+        for path, folder, note in (("site/index.html", "", "inteligência artificial"),
+                                   ("site/en/index.html", "../", "artificial intelligence")):
+            page = (ROOT / path).read_text()
+            section = page.split('id="trailer"', 1)[1].split("</section>", 1)[0]
+            self.assertIn(f'src="{folder}trailer.mp4" poster="{folder}trailer.jpg"', section)
+            self.assertIn('preload="none"', section)
+            self.assertIn(note, section)
+            self.assertIn("[data-trailer]", page)
+
     def test_presets_are_the_ones_the_script_exports(self):
         presets = configparser.ConfigParser(comment_prefixes=(";",), interpolation=None)
         presets.read(ROOT / "godot/export_presets.cfg")

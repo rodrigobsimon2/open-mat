@@ -1,5 +1,5 @@
 /* Hallmark · shape: Showroom · genre: playful · theme: custom (DESIGN.md, Mesa de arbitragem) · job: try · idea: "ver o que é o jogo, baixar e saber abrir" · vibe: "mesa de arbitragem grafite, súmula creme, letra condensada"
- * paper: oklch(20.7% 0.019 235) · accent: oklch(92.9% 0.036 89) · display: Barlow Condensed 700 · body: Inter · hero: Stage, a frase e os dois downloads ao lado da logo · nav: edge-aligned · footer: statement, a logo sobre a frase sem fins lucrativos · imagery: a logo do jogo, sem capturas (operador, 14/12/2026: o jogo muda com frequência) · signature: a logo azul e vermelha grande na mesa grafite, e os números reais do jogo em fila
+ * paper: oklch(20.7% 0.019 235) · accent: oklch(92.9% 0.036 89) · display: Barlow Condensed 700 · body: Inter · hero: Stage, a frase e os dois downloads ao lado da logo · nav: edge-aligned · footer: statement, a logo sobre a frase sem fins lucrativos · imagery: a logo do jogo e o trailer (operador, 31/12/2026), sem capturas (operador, 14/12/2026: o jogo muda com frequência) · signature: a logo azul e vermelha grande na mesa grafite, e os números reais do jogo em fila
  * axes: dark/display-condensed/neutral · posture: restrained · redesign: full (operador, 17/12/2026: "use o hallmark para gerar um novo site", "tá muito seco", "adicione mais informação e um FAQ rápido, a logo do game", "credite quem tem que ser creditado") · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: R, a página termina em três listas seguidas (perguntas, créditos, avisos) */
 /* Hallmark · waive 23 · Baixar · o creme pinta só o botão do computador do visitante; o detector conta junto o INK dos títulos, tom vizinho do creme no DESIGN.md */
@@ -55,6 +55,18 @@ code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space:
 /* Section heads: the head, its line beneath. */
 .head { display: grid; gap: var(--space-md); max-width: 44rem; margin-bottom: var(--space-2xl); }
 .head .lead { max-width: 44ch; }
+
+/* Trailer: the head on three columns, the film on nine, so that the whole film and its button fit a laptop screen.
+   One quiet button on the cover: the cream plate stays with the download. */
+.trailer { padding-block: var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); }
+.trailer__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--gap-columns); align-items: start; }
+.trailer__head { display: grid; gap: var(--space-md); }
+.trailer__figure { margin: 0; min-width: 0; }
+.trailer__frame { position: relative; }
+.trailer__video { width: 100%; aspect-ratio: 16 / 9; background: var(--color-paper-2); }
+.trailer__play { position: absolute; left: var(--space-lg); bottom: var(--space-lg); background: var(--color-paper); }
+.trailer__mark { flex: none; width: 14px; height: 18px; margin-right: var(--space-sm); background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.trailer__note { margin-top: var(--space-md); color: var(--color-ink-2); }
 
 /* The game: four real counts in a row, then four plain descriptions. */
 .game { padding-block: var(--section-gap-s); background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-rule); }
@@ -124,7 +136,7 @@ code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space:
 
 @media (max-width: 60rem) {
   .hero { padding-block: var(--space-xl) var(--section-gap-s); }
-  .hero__grid, .open__grid, .build__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
+  .hero__grid, .trailer__grid, .open__grid, .build__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .hero__logo { order: -1; max-width: 26rem; }
   .figures, .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .figures li:nth-child(3) { border-left: 0; padding-left: 0; }
@@ -145,6 +157,7 @@ code { font: 600 1em/1.3 var(--font-body); color: var(--color-ink); white-space:
   .hero__grid { gap: var(--space-lg); }
   .hero__logo { max-width: none; }
   .lead { max-width: none; }
+  .trailer__play { left: var(--space-xs); bottom: var(--space-xs); min-height: 44px; padding-inline: var(--space-md); }
   .counter__row { display: grid; gap: var(--space-xs); }
   .counter__row .btn { width: 100%; min-width: 0; }
   .counter__phone { max-width: none; padding: var(--space-md); }
