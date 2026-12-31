@@ -151,6 +151,13 @@ upright, no paper or outline at the edges, side panels joined.
   ~0.62 or the hem cuts it. Template:
   `inputs/rashguard_kits/kingz_brasil_short_points.txt`.
 
+- `sides X0 Y0 X1 Y1 TOP BOTTOM DEGREES [IMAGE]` (both garments, `src/sides.rs`): the
+  front and back drawings meet edge-on at the side of the body, so a print there comes out as
+  streaks. This fills the side, within DEGREES of straight out and between the heights TOP and
+  BOTTOM (metres of the mesh: rash guard 0.94 to 1.55, shorts 0.65 to 1.04), with the
+  patch X0 Y0 X1 Y1 of the art mirrored in tiles, or of IMAGE. Lower DEGREES when it covers a
+  print of the front or back. Templates: the `open_mat_*_points.txt` of both garments.
+
 When `erase` is not enough (it leaves letter edges as a ghost, or the print
 runs over the outline), paint the art itself with the scripts in `scripts/`
 and say in the points file what changed (the generator's original stays with
@@ -244,5 +251,7 @@ stage by path and check `rtk proxy git diff --cached --stat`.
 - A kit regenerated after a tool change must be compared with the committed
   texture (ffmpeg `blend=all_mode=difference`); keep approved kits unchanged
   unless the operator asks.
-- Rivals high in the rankings wear brand kits too (`CareerRoster.brand_kits`), and a
-  UFC BJJ card dresses both fighters (`EventKits`); the others use the uniform.
+- The first ten of each division wear their sponsor's kits (`RivalSponsors`), and a
+  UFC BJJ card dresses both fighters (`EventKits`); the others use the Open Mat uniform.
+- The store picture must show the whole garment: look at it before importing (30/12/2026: the
+  eight of Open Mat came out as a corner of the art).

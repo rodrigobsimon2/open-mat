@@ -105,8 +105,10 @@ func _wear(weights: Dictionary) -> void:
 
 
 func _mesh(id: String, slots: PackedStringArray, weights: Dictionary, material: Material) -> void:
+	if id == "eyebrows" and look != null and not look.eye_file.is_empty():
+		return  # a photo's face has them in its skin
 	var instance: MeshInstance3D = MeshInstance3D.new()
-	instance.mesh = HumanAssembler.mixed_mesh(id, slots, weights, look.residual_file if id == "body" and look != null else "")
+	instance.mesh = HumanAssembler.mixed_mesh(id, slots, weights, HumanAssembler.residual_of(id, look) if look != null else "")
 	instance.material_override = material
 	instance.position = -HEAD_CENTRE
 	head.add_child(instance)

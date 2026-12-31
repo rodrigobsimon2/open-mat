@@ -103,6 +103,10 @@ static func months(count: int) -> String:
 	return message("%d MONTH" if count == 1 else "%d MONTHS") % count
 
 
+static func weeks(count: int) -> String:
+	return message("%d WEEK" if count == 1 else "%d WEEKS") % count
+
+
 static func division(source: String) -> String:
 	## A division of CafProfile.WEIGHT_CLASSES, its bare name or an ADCC limit, in the
 	## player's language and units. Example: "Light / 168.0 lbs / 76.0 kg" -> "LEVE / 76,0 kg"

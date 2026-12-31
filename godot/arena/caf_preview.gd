@@ -76,7 +76,7 @@ func _build(character: String, appearance: Dictionary) -> void:
 	viewport.add_child(world)
 	camera = Camera3D.new()
 	world.add_child(camera)
-	_add_lights(world)
+	light(world)
 	rig = FighterRig.new()
 	rig.name = "PreviewFighter"
 	world.add_child(rig)
@@ -85,7 +85,7 @@ func _build(character: String, appearance: Dictionary) -> void:
 	_place_camera(1.0)
 
 
-static func _add_lights(world: Node3D) -> void:
+static func light(world: Node) -> Environment:
 	## A warm key from the front left, a cool rim from behind, soft ambient.
 	var key: DirectionalLight3D = DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-25.0, 35.0, 0.0)
@@ -103,6 +103,7 @@ static func _add_lights(world: Node3D) -> void:
 	environment.environment.ambient_light_color = Color(0.55, 0.55, 0.6)
 	environment.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world.add_child(environment)
+	return environment.environment
 
 
 func turn(radians: float) -> void:

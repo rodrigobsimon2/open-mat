@@ -1,13 +1,13 @@
 @tool
 extends RefCounted
 ## The files the game reads as bytes: CareerIcons and IbjjfMatPrint rasterize SVGs at the
-## size they are shown; SoundtrackPlayer opens the songs. Read by the export and by
+## size they are shown; SoundtrackPlayer opens the songs; HumanMaterials the faces of the roster. Read by the export and by
 ## tools/check_exported_pack.gd.
 
 const FOLDERS: Dictionary = {
 	"res://assets/phone/": ["html"],
 	"res://assets/career/icons/": ["svg"],
-	"res://assets/career/faces/": ["bin"],
+	"res://assets/career/faces/": ["bin", "webp"],
 	"res://assets/venues/adcc/": ["svg"],
 	"res://assets/presentation/": ["svg"],
 	"res://assets/music/tracks/": ["mp3", "ogg", "wav"],

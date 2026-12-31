@@ -37,6 +37,9 @@ static func problems(paths: PackedStringArray) -> PackedStringArray:
 		elif path.get_extension() == "bin":  # a roster head shape (FaceResidual)
 			if FileAccess.get_file_as_bytes(path).slice(0, 4).get_string_from_ascii() != "OMF1":
 				found.append("%s is not a head shape" % path)
+		elif path.get_extension() == "webp":  # a roster skin or eye (HumanMaterials)
+			if Image.new().load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+				found.append("%s cannot be drawn" % path)
 		elif load("res://arena/soundtrack_player.gd").load_stream(path) == null:
 			found.append("%s cannot be played" % path)
 	return found

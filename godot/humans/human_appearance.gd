@@ -26,10 +26,14 @@ const RACES: PackedStringArray = ["african", "asian", "caucasian"]
 @export var head: Dictionary = {}
 ## Texture of assets/humans/textures/skin_<skin>.png.
 @export var skin: String = "young_caucasian_male"
-## The player's own scanned skin in place of it: a full path (FaceCache), "" none.
+## A skin of one person in place of it: the player's scan (FaceCache) or the photo of a roster
+## athlete (RivalBody), by its full path; "" none.
 @export var skin_file: String = ""
 ## The scan's fine correction of the head (FaceCache), "" none.
 @export var residual_file: String = ""
+## The iris and the white painted from a roster athlete's photo (RivalBody), "" none. Such a
+## face has its brows, beard and lower lashes in skin_file, so it wears none of them as mesh.
+@export var eye_file: String = ""
 @export var skin_tint: Color = Color.WHITE
 @export var eyes: String = "brown"
 ## Facial hair (HumanLooks.BEARDS), "" for a shaved face.

@@ -88,6 +88,7 @@ static func for_character(character: String, colors: Dictionary = {}) -> HumanAp
 		look.face = (scan["weights"] as Dictionary).duplicate()
 		look.skin_file = scan["albedo"]
 		look.residual_file = scan.get("residual", "")
+		look.eye_file = scan.get("eye", "")
 		look.hair = ""
 	look.skin_tint = colors.get("skin_tint", Color.WHITE)
 	look.hair_color = colors.get("hair", look.hair_color)

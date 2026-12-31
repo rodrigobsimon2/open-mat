@@ -62,7 +62,7 @@ static func weekly_check(state: CareerState) -> void:
 
 static func opponent(career: CareerState, player_kg: float, player_overall: int) -> Dictionary:
 	## The superfight's other corner: the athlete of his division nearest in overall.
-	var pool: Array[Dictionary] = CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
+	var pool: Array[Dictionary] = CareerLayoffs.able(career, CareerRoster.in_division(CareerRoster.division_for(player_kg), career))
 	pool.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var far_a: int = absi(int(a["overall"]) - player_overall)
 		var far_b: int = absi(int(b["overall"]) - player_overall)

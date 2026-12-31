@@ -142,11 +142,13 @@ static func worn(profile: CafProfile, entry: Dictionary) -> bool:
 	if garment in CareerGear.KINDS:
 		return str(profile.podium_gear.get(garment, "")) == str(entry["id"])
 	var current: String = profile.rashguard_kit if garment == "rashguard" else profile.trunks_kit
+	if current.is_empty():
+		current = CafStandardUniform.STYLES[profile.uniform_style]
 	return current == str(entry["id"])
 
 
 static func wear(profile: CafProfile, entry: Dictionary, on: bool = true) -> void:
-	## Puts the kit on (or back to the plain colour) on the career fighter.
+	## Puts the kit on (or back to the uniform he came with) on the career fighter.
 	var id: String = str(entry["id"]) if on else ""
 	if str(entry["garment"]) in CareerGear.KINDS:
 		profile.podium_gear[str(entry["garment"])] = id
@@ -154,6 +156,14 @@ static func wear(profile: CafProfile, entry: Dictionary, on: bool = true) -> voi
 		profile.rashguard_kit = id
 	else:
 		profile.trunks_kit = id
+
+
+static func give_uniform(state: CareerState, profile: CafProfile) -> void:
+	## The Open Mat uniform the fighter comes with is his; the other three are for sale.
+	for garment: String in GARMENTS:
+		var key: String = "%s/%s" % [garment, CafStandardUniform.STYLES[profile.uniform_style]]
+		if not key in state.gear_owned:
+			state.gear_owned.append(key)
 
 
 static func strip_unowned(state: CareerState, profile: CafProfile) -> void:

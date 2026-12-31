@@ -16,11 +16,10 @@ extends RefCounted
 ##   18/12/2026). Cash remains at or above zero, accumulated fatigue carries over,
 ##   and month 12 pays the IBJJF ranking prizes.
 ## - fatigue lowers the fight's starting stamina ceiling: 50-79 -10%,
-##   80+ -25% (+ camp injury risk).
+##   80+ -25%; an injury lowers it more (CareerInjury).
 ## - rating work (operator 16/12/2026, Mat Coins): each training block is one block of
 ##   work for the ratings it trains; a camp run with monthly fatigue at 75+ gives half
 ##   (OVERTRAINED_SP_SCALE).
-## Prototype: the injury roll.
 ## Example: CareerWeek.preview(state, CareerCatalog.action("drill")).energy -> -25
 
 const HIGH_FATIGUE: int = 75
@@ -67,7 +66,7 @@ static func preview(state: CareerState, entry: Dictionary) -> Delta:
 	delta.cash = int(entry["cash"])
 	delta.energy = int(entry["energy"])
 	delta.fatigue = int(entry["fatigue"])
-	var multiplier: float = OVERTRAINED_SP_SCALE if state.monthly_fatigue >= HIGH_FATIGUE else 1.0
+	var multiplier: float = minf(OVERTRAINED_SP_SCALE if state.monthly_fatigue >= HIGH_FATIGUE else 1.0, CareerInjury.training_share(state))
 	delta.training = float(entry.get("train", 0.0)) * multiplier
 	return delta
 
@@ -84,6 +83,8 @@ static func block_reason(state: CareerState, slot: int, entry: Dictionary) -> St
 	## Why `entry` cannot go in `slot` ("" = allowed).
 	if camp_done(state):
 		return "CAMP DONE THIS WEEK"
+	if str(entry.get("id", "")) == "sparring" and CareerInjury.out_weeks(state) > 0:
+		return "NOT CLEARED TO SPAR"
 	if bool(entry.get("heals", false)) and state.cash < 150:
 		return "NOT ENOUGH MAT COINS"
 	if planned_energy(state, slot) + int(entry["energy"]) < 0:
@@ -158,7 +159,7 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 			CareerTraining.train(state, profile, CareerTraining.targets(action_id, profile), block.training * CareerTraining.block_worth(state, index))
 		CareerCondition.record_training(state, action_id)
 		if action_id == "physio":
-			state.injured = false
+			CareerInjury.treat(state)
 	if CareerTeaching.due(state):
 		_add(total, preview(state, CareerCatalog.TEACHING))
 		_record_class(state)
@@ -167,10 +168,9 @@ static func run_week(state: CareerState, profile: CafProfile) -> Delta:
 	if week_event(state) != null:
 		total.energy -= EVENT_ENERGY
 	state.weekly_energy = clampi(state.weekly_energy + total.energy, 0, CareerState.FULL_ENERGY)
-	var already_injured: bool = state.injured
 	state.monthly_fatigue += total.fatigue
-	if state.monthly_fatigue >= INJURY_FATIGUE + 10 and not already_injured:
-		state.injured = true  # overtraining camp injury (proto threshold)
+	if state.monthly_fatigue >= INJURY_FATIGUE + 10:
+		CareerInjury.overuse(state)
 	return total
 
 
@@ -209,10 +209,16 @@ static func advance_week(state: CareerState, profile: CafProfile) -> MonthReport
 	if not camp_done(state):
 		run_week(state, profile)
 	var plan: PackedStringArray = state.slots
+	var worn: int = state.monthly_fatigue
+	CareerInjury.week_passed(state)
 	state.slots = CareerState.empty_slots()
 	CareerCondition.start_week(state)
 	CareerMedia.prune_invites(state, 1)
 	var report: MonthReport = _next_date(state, profile)
+	CareerInjury.after_training(state, plan, worn)
+	CareerLayoffs.vacate_belts(state)
+	if report != null:
+		RivalSponsors.review(state)
 	repeat_camp(state, plan)
 	return report
 
@@ -233,7 +239,6 @@ static func _next_date(state: CareerState, profile: CafProfile) -> MonthReport:
 		state.season_subs = 0
 		state.season_podiums = 0
 	return report
-
 
 
 static func month_forecast(state: CareerState, preview_teaching: bool = false) -> MonthReport:
@@ -340,17 +345,14 @@ static func fatigue_factor(fatigue: int) -> float:
 
 static func stamina_ceiling(state: CareerState) -> float:
 	## Starting stamina ceiling share for a fight (1.0 = full).
-	var ceiling: float = ceiling_for(state.monthly_fatigue, state.injured)
+	var ceiling: float = ceiling_for(state.monthly_fatigue, CareerInjury.ceiling_loss(state))
 	if CareerCondition.rusty(state):
 		ceiling -= CareerCondition.RUST_CEILING
 	return maxf(ceiling, 0.4)
 
 
-static func ceiling_for(fatigue: int, injured: bool) -> float:
+static func ceiling_for(fatigue: int, hurt: float = 0.0) -> float:
 	## The same rule for the player and for every rival (operator 07/12/2026:
 	## "os outros lutadores também precisam estar cansados quando chegarem").
-	## Example: ceiling_for(85, false) -> 0.75
-	var ceiling: float = fatigue_factor(fatigue)
-	if injured:
-		ceiling -= 0.1
-	return clampf(ceiling, 0.4, 1.0)
+	## `hurt`: what an injury takes (CareerInjury.ceiling_loss). Example: ceiling_for(85) -> 0.75
+	return clampf(fatigue_factor(fatigue) - hurt, 0.4, 1.0)

@@ -22,6 +22,10 @@
 		{"id": "lxb_og", "name": "OG Training Shorts | LevelXBlack", "texture": "lxb_og.png", "brand": "levelxblack", "price": 1200},
 		{"id": "lxb_pink_python", "name": "Pink Python Training Shorts | LevelXBlack", "texture": "lxb_pink_python.png", "brand": "levelxblack", "price": 1300},
 		{"id": "lxb_purple_reign_white", "name": "Purple Reign White Training Shorts | LevelXBlack", "texture": "lxb_purple_reign_white.png", "brand": "levelxblack", "price": 1300},
+		{"id": "open_mat_raglan", "name": "Raglan Fight Shorts | Open Mat", "texture": "open_mat_raglan.png", "brand": "open_mat", "price": 400},
+		{"id": "open_mat_zebra", "name": "Zebra Fight Shorts | Open Mat", "texture": "open_mat_zebra.png", "brand": "open_mat", "price": 400},
+		{"id": "open_mat_shards", "name": "Shards Fight Shorts | Open Mat", "texture": "open_mat_shards.png", "brand": "open_mat", "price": 400},
+		{"id": "open_mat_camo", "name": "Camo Fight Shorts | Open Mat", "texture": "open_mat_camo.png", "brand": "open_mat", "price": 400},
 		{"id": "ufc_bjj_blue", "name": "UFC BJJ Grappling Shorts Blue | Hayabusa", "texture": "ufc_bjj_blue.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "blue"},
 		{"id": "ufc_bjj_red", "name": "UFC BJJ Grappling Shorts Red | Hayabusa", "texture": "ufc_bjj_red.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "red"}
 	]

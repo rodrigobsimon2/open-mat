@@ -24,6 +24,10 @@
 		{"id": "lxb_og", "name": "OG Rash Guard | LevelXBlack", "texture": "lxb_og.png", "sleeves": "short", "brand": "levelxblack", "price": 1400},
 		{"id": "lxb_pink_python", "name": "Pink Python Rash Guard | LevelXBlack", "texture": "lxb_pink_python.png", "sleeves": "short", "brand": "levelxblack", "price": 1600},
 		{"id": "lxb_purple_reign_white", "name": "Purple Reign White Rash Guard | LevelXBlack", "texture": "lxb_purple_reign_white.png", "sleeves": "short", "brand": "levelxblack", "price": 1500},
+		{"id": "open_mat_raglan", "name": "Raglan Rash Guard | Open Mat", "texture": "open_mat_raglan.png", "sleeves": "short", "brand": "open_mat", "price": 500},
+		{"id": "open_mat_zebra", "name": "Zebra Rash Guard | Open Mat", "texture": "open_mat_zebra.png", "sleeves": "short", "brand": "open_mat", "price": 500},
+		{"id": "open_mat_shards", "name": "Shards Rash Guard | Open Mat", "texture": "open_mat_shards.png", "sleeves": "short", "brand": "open_mat", "price": 500},
+		{"id": "open_mat_camo", "name": "Camo Rash Guard | Open Mat", "texture": "open_mat_camo.png", "sleeves": "short", "brand": "open_mat", "price": 500},
 		{"id": "ufc_bjj_blue", "name": "UFC BJJ Long Sleeve Rash Guard Blue | Hayabusa", "texture": "ufc_bjj_blue.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "blue"},
 		{"id": "ufc_bjj_red", "name": "UFC BJJ Long Sleeve Rash Guard Red | Hayabusa", "texture": "ufc_bjj_red.png", "brand": "hayabusa", "event": "ufc_bjj", "corner": "red"}
 	]

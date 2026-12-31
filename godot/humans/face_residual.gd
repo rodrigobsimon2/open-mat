@@ -8,6 +8,10 @@ extends RefCounted
 const MAGIC: String = "OMF1"
 const HEADER: int = 8
 const RECORD: int = 20
+## Records of the parts around a head rebuilt from a photo (tools/build_roster_faces.gd), by
+## the slot they move; a scan only has the head's, surface 0 of the body.
+const SURFACES: Dictionary = {"head": 0, "human_eyes": 100, "human_eyelashes": 101}
+const LASHES: String = "human_eyelashes"
 ## The processor's ceiling is 3 mm (processor/residual_mesh.py).
 const MAXIMUM_M: float = 0.0031
 
@@ -31,14 +35,16 @@ static func error(bytes: PackedByteArray, count: int, surface: int, vertices: in
 	return ""
 
 
-static func apply(arrays: Array, bytes: PackedByteArray) -> Array:
-	## The head surface with the offsets added and its normals and tangents
+static func apply(arrays: Array, bytes: PackedByteArray, slot: String = "head") -> Array:
+	## The surface of that slot with its offsets added and its normals and tangents
 	## turned with it. Indices, UVs and weights stay.
 	var out: Array = arrays.duplicate()
 	var before: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var after: PackedVector3Array = before.duplicate()
 	for row: int in bytes.decode_u32(4):
 		var at: int = HEADER + RECORD * row
+		if bytes.decode_u32(at) != SURFACES[slot]:
+			continue
 		after[bytes.decode_u32(at + 4)] += _move(bytes, at)
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var old_faces: PackedVector3Array = _vertex_normals(before, index)
@@ -49,6 +55,24 @@ static func apply(arrays: Array, bytes: PackedByteArray) -> Array:
 	out[Mesh.ARRAY_VERTEX] = after
 	out[Mesh.ARRAY_NORMAL] = normals
 	_turn_tangents(out, normals)
+	return out
+
+
+static func upper_lashes(arrays: Array) -> Array:
+	## The lashes without the lower ones, which a photo's skin already has painted.
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bounds: AABB = AABB(points[0], Vector3.ZERO)
+	for point: Vector3 in points:
+		bounds = bounds.expand(point)
+	var middle: float = bounds.get_center().y
+	var triangles: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var kept: PackedInt32Array = []
+	for first: int in range(0, triangles.size(), 3):
+		var corners: PackedInt32Array = triangles.slice(first, first + 3)
+		if (points[corners[0]].y + points[corners[1]].y + points[corners[2]].y) / 3.0 > middle:
+			kept.append_array(corners)
+	var out: Array = arrays.duplicate()
+	out[Mesh.ARRAY_INDEX] = kept
 	return out
 
 

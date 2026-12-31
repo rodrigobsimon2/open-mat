@@ -64,8 +64,7 @@ class Entrant:
 	var roster_id: String = ""
 	## His own way of fighting (FightStyle); empty for a generated rival.
 	var style: Dictionary = {}
-	## A brand's kit for the best of a division (CareerRoster.brand_kits); {} = the
-	## academy's fabric.
+	## His sponsor's kit (RivalSponsors.kits_of); {} = his academy's uniform.
 	var kits: Dictionary = {}
 
 	func ratings() -> Dictionary:
@@ -179,7 +178,7 @@ static func attending(event: CareerCalendar.CareerEvent, player_kg: float, caree
 	var big: bool = event.major or event.grand_slam_or_adcc()
 	if not big or player_kg <= 0.0:
 		return []
-	var pool: Array[Dictionary] = CareerRoster.circuit(career) if event.absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
+	var pool: Array[Dictionary] = CareerLayoffs.able(career, CareerRoster.circuit(career) if event.absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career))
 	# The Grand Prix calls the best of the circuit, whatever they weigh.
 	var share: float = 1.0 if event.by_invitation else ABSOLUTE_SHOW if event.absolute else (WORLDS_SHOW if event.stars >= 7 or event.ruleset == BoutRules.ADCC_WORLDS else SLAM_SHOW)
 	var called: String = str(career.challenge.get("id", "")) if career != null else ""
@@ -188,9 +187,9 @@ static func attending(event: CareerCalendar.CareerEvent, player_kg: float, caree
 		var id: String = str(athlete["id"])
 		if event.absolute and not event.by_invitation and float(athlete["weight_kg"]) < ABSOLUTE_MIN_KG:
 			continue
-		# The athlete first: with the event first, neighbours in the ranking differ in the last
-		# letter alone, their hashes are neighbours too, and the whole top five stayed home together.
-		if id == called or float(hash("%s/comes/%s" % [id, event.id]) % 1000) / 1000.0 < share:
+		# The hash of a pair is mixed, the one of a joined text is not: there neighbours in the
+		# ranking drew neighbour numbers and stayed home together, slam after slam.
+		if id == called or float(hash([id, event.id]) % 1000) / 1000.0 < share:
 			came.append(athlete)
 	came.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		if (str(a["id"]) == called) != (str(b["id"]) == called):
@@ -256,7 +255,7 @@ static func arrive_worn(rival: Entrant, seed_value: int) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	rival.camp_fatigue = rng.randi_range(RIVAL_FATIGUE_MIN, RIVAL_FATIGUE_MAX)
-	rival.stamina_ceiling = CareerWeek.ceiling_for(rival.camp_fatigue, false)
+	rival.stamina_ceiling = CareerWeek.ceiling_for(rival.camp_fatigue)
 
 
 static func wear(entrant: Entrant) -> void:
@@ -286,7 +285,7 @@ func _from_roster(rival: Entrant, player_kg: float, absolute: bool, tier: int, c
 	## the rest of the field stays generated.
 	if player_kg <= 0.0:
 		return
-	var pool: Array[Dictionary] = CareerRoster.circuit(career) if absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career)
+	var pool: Array[Dictionary] = CareerLayoffs.able(career, CareerRoster.circuit(career) if absolute else CareerRoster.in_division(CareerRoster.division_for(player_kg), career))
 	var used: Array = entrants.map(func(entrant: Entrant) -> String: return entrant.roster_id)
 	var pick: Dictionary = {}
 	# Whoever the player accepted a challenge from is in his next bracket of the division.
@@ -316,7 +315,7 @@ func _seat(rival: Entrant, pick: Dictionary, tier: int, career: CareerState = nu
 	rival.archetype = str(pick["archetype"])
 	rival.weight_kg = float(pick["weight_kg"])
 	rival.style = pick.get("style", {})
-	rival.kits = CareerRoster.brand_kits(pick, career)
+	rival.kits = RivalSponsors.kits_of(career, rival.roster_id)
 	rival.traits = rival_traits(rival, tier, _rng)
 
 

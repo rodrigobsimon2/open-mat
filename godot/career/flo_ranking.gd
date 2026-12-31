@@ -38,12 +38,13 @@ static func medal_points(placement: int, stars: int) -> int:
 	return int(MEDAL_POINTS.get(placement, 0)) * maxi(1, stars)
 
 
-static func rival_points(state: CareerState, athlete: Dictionary) -> int:
+static func rival_points(state: CareerState, athlete: Dictionary, fought: float = -1.0) -> int:
 	## Half of his base carried from last year, the other half earned along this one,
 	## a little better or worse each year, plus what he did in the player's brackets.
+	## `fought`: IbjjfRanking.season_share of today, for who asks about many athletes.
 	var id: String = str(athlete["id"])
 	var form: float = 0.85 + 0.3 * float(absi(hash("%s/flo/%d" % [id, state.year])) % 100) / 100.0
-	var share: float = IbjjfRanking.season_share(state.year, state.month, state.week)
+	var share: float = fought if fought >= 0.0 else IbjjfRanking.season_share(state.year, state.month, state.week)
 	var results: int = roundi(float(athlete["flo_base"]) * form * (KEPT_SHARE + (1.0 - KEPT_SHARE) * share)) + int(state.roster_log.get(id, {}).get("flo", 0))
 	var ibjjf: int = IbjjfRanking.rival_points(athlete, state.year, share) + IbjjfRanking.athlete_points(_medals(state, id), state.year)
 	return results + roundi(IBJJF_SHARE * ibjjf) + overall_points(int(athlete["overall"]))
@@ -109,8 +110,9 @@ static func leaderboard(state: CareerState, athlete_name: String, own_division: 
 	## Rows like IbjjfRanking.leaderboard, for a division or pound for pound; the player
 	## is on his own division's table and on the pound for pound one.
 	var rows: Array[Dictionary] = []
+	var share: float = IbjjfRanking.season_share(state.year, state.month, state.week)
 	for athlete: Dictionary in CareerRoster.circuit(state) if division == POUND_FOR_POUND else CareerRoster.in_division(division, state):
-		rows.append(IbjjfRanking.rival_row(state, athlete, rival_points(state, athlete)))
+		rows.append(IbjjfRanking.rival_row(state, athlete, rival_points(state, athlete, share)))
 	if division == POUND_FOR_POUND or division == own_division:
 		rows.append({"name": athlete_name, "gym": str(state.gym().get("name", "")), "points": player_points(state, overall), "is_player": true})
 	return IbjjfRanking.placed(rows)

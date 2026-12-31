@@ -52,9 +52,11 @@ seus donos. Os tênis e óculos de pódio seguem a mesma regra. O lutador do jog
 técnicos são pessoas genéricas. Os rivais da carreira (`godot/assets/career/roster.json`) foram
 montados a partir dos rankings públicos sem kimono da IBJJF e da FloGrappling e das fichas do BJJ Heroes e do Nogipedia:
 levam o nome e, quando a ficha diz, o país do atleta, e a academia verdadeira, cujo nome pertence aos seus donos.
-Alguns rostos são aproximações feitas no editor do jogo com base nas fotos das fichas
-do BJJ Heroes e do Nogipedia. As fotos pertencem aos respectivos titulares e ficam fora do
-repositório e do jogo. Só os parâmetros do editor são distribuídos. Os demais rostos e
+A maioria dos rostos é uma aproximação calculada a partir de imagens neutras, geradas por IA com base em
+fotos públicas dos atletas; outros foram ajustados no editor do jogo com base nas fotos das fichas
+do BJJ Heroes e do Nogipedia. As fotos pertencem aos respectivos titulares e, como as imagens neutras,
+ficam fora do repositório e do jogo. São distribuídos os parâmetros do editor, a forma da cabeça e a
+textura de pele e de olhos calculadas. Os demais rostos e
 os corpos seguem o sorteio do jogo. Notas, estilos e resultados são simulações.
 Nenhum atleta autorizou, participa ou endossa o projeto. Quem estiver na lista e quiser sair pode pedir a retirada. As fotos de fundo das telas
 (`godot/assets/career/backgrounds/`, `godot/assets/presentation/venues/`) pertencem aos seus autores e às pessoas
@@ -80,6 +82,7 @@ retratadas. A capa e a logo (`inputs/cover/`) são as que o operador forneceu (l
 | [EOS](https://github.com/patrikhuber/eos) e [MediaPipe](https://github.com/google-ai-edge/mediapipe) | processador do Face Scan | Apache-2.0 |
 | [Surrey Face Model](https://github.com/patrikhuber/eos) | processador do Face Scan, fora do repositório | Só uso não comercial |
 | [MICA](https://github.com/Zielon/MICA) (Wojciech Zielonka, Timo Bolkart e Justus Thies, Instituto Max Planck de Sistemas Inteligentes) e [FLAME](https://flame.is.tue.mpg.de/) | ferramentas fora do repositório; a forma do rosto dos atletas do roster em `godot/assets/career/faces/` e nos sliders do `roster.json` foi calculada com elas | Só pesquisa, educação e projetos artísticos não comerciais; o modelo e o programa não são redistribuídos aqui |
+| [FreeUV](https://github.com/YangXingchao/FreeUV) (Xingchao Yang, Takafumi Taketomi, Yuki Endo e Yoshihiro Kanamori, CVPR 2025) | ferramenta fora do repositório; a textura de pele dos atletas em `godot/assets/career/faces/*.webp` foi calculada com ela e suavizada | CC BY-NC-SA 4.0: não comercial, e essas texturas seguem a mesma licença |
 | [CLIP ViT-B/16](https://github.com/openai/CLIP) (OpenAI) e [InsightFace](https://github.com/deepinsight/insightface) | ferramentas do roster, fora do repositório | MIT (código); modelos do InsightFace só para pesquisa não comercial |
 
 ## Trilha sonora

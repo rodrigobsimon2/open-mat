@@ -101,4 +101,6 @@ static func purpose_text(action_id: String) -> String:
 			return LocalText.message("Keeps you sharp: no stamina lost to rust for %d weeks") % RUST_WEEKS
 		"weights":
 			return LocalText.message("Conditioning: -%d fatigue per bout this week and the next") % CONDITIONED_RELIEF
+		"physio":
+			return LocalText.message("Takes a week off an injury")
 	return ""

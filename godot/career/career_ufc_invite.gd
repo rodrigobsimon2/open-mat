@@ -50,13 +50,16 @@ static func progress_text(state: CareerState) -> String:
 
 
 static func next_card(state: CareerState) -> CareerCalendar.CareerEvent:
-	## First fight night at least one full week ahead (cards: even months, week 4).
+	## First fight night at least one full week ahead (cards: even months, week 4) that the
+	## athlete is cleared to fight (CareerInjury).
 	var year: int = state.year
 	var month: int = state.month
 	for step: int in range(13):
 		var ahead: bool = step > 0 or state.week < 4
 		if month % 2 == 0 and ahead:
-			return CareerCalendar.event_by_id("ufccard_%d_%d" % [year, month])
+			var card: CareerCalendar.CareerEvent = CareerCalendar.event_by_id("ufccard_%d_%d" % [year, month])
+			if card != null and CareerSession._week_index(card) >= state.stamp() + CareerInjury.out_weeks(state):
+				return card
 		month += 1
 		if month > 12:
 			month = 1
@@ -161,7 +164,7 @@ static func restore_booking(state: CareerState) -> void:
 	if card == null:
 		for id: String in state.ufc_invites:
 			var candidate: CareerCalendar.CareerEvent = CareerCalendar.event_by_id(id)
-			if candidate == null or id in state.fought_events or CareerSession._week_index(candidate) < state.stamp():
+			if candidate == null or id in state.fought_events or CareerSession._week_index(candidate) < state.stamp() + CareerInjury.out_weeks(state):
 				continue
 			if card == null or CareerSession._week_index(candidate) < CareerSession._week_index(card):
 				card = candidate

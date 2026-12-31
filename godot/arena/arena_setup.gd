@@ -74,7 +74,7 @@ static func dress_like_blue(arena: GrapplingArena, rig: FighterRig) -> void:
 static func _uniform_style(arena: GrapplingArena, red: bool, gym_id: String) -> int:
 	## The created fighter wears the chosen standard uniform; the opponent, the one of
 	## their gym, never the same.
-	var blue: int = arena.caf_profile.uniform_style if arena.caf_profile != null else 0
+	var blue: int = CafStandardUniform.worn_style(arena.caf_profile)
 	return CafStandardUniform.red_style(blue, gym_id) if red else blue
 
 
@@ -105,9 +105,9 @@ static func dress_rival(arena: GrapplingArena, rig: FighterRig, name: String, we
 	var base: Dictionary = body.duplicate()
 	base.erase("character")
 	base.erase("height_cm")
-	# `kits`: a brand's kit of his own, unless it is the very one the player wears.
-	if not kits.is_empty() and (arena.caf_profile == null or kits.get("rashguard_kit") != arena.caf_profile.rashguard_kit):
-		base.merge(kits)
+	# `kits`: his sponsor's, another of the brand's when the player has the same one on.
+	if not kits.is_empty():
+		base.merge(RivalSponsors.another(kits) if kits.get("rashguard_kit") == CafStandardUniform.worn_rash(arena.caf_profile) else kits)
 	rig.setup(RED_COLOR, str(body["character"]), bout_appearance(arena, base, true, gym_id))
 	RivalBody.apply(rig, body)
 

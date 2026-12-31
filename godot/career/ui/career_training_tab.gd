@@ -100,7 +100,9 @@ func _condition_line(tile: Control, width: float) -> void:
 	var state: CareerState = hub.session.state
 	var next: Vector2i = CareerCondition.projection(state, week_total(state))
 	var text: String = LocalText.message("FATIGUE %d · NEXT WEEK: FATIGUE %d, ENERGY %d") % [state.monthly_fatigue, next.x, next.y]
-	var ink: Color = CareerStyle.AMBER if next.y < CareerState.FULL_ENERGY else UiTokens.INK_2
+	if state.injured:
+		text = "%s · %s" % [CareerInjury.title(state), text]
+	var ink: Color = CareerStyle.AMBER if next.y < CareerState.FULL_ENERGY or state.injured else UiTokens.INK_2
 	var label: Label = CareerFifa.title(text, 20, ink, 700)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	CareerFifa.place(tile, label, Vector2(260.0, 32.0), Vector2(width - 284.0, 26.0))

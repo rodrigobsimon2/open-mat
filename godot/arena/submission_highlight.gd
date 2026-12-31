@@ -35,7 +35,8 @@ func seal(arena: GrapplingArena) -> void:
 		"mat": rules.mat_label, "gym": arena.blue_gym_id}
 	for rig: FighterRig in [arena.fighter_a, arena.fighter_b]:
 		var look := rig.bout_look.duplicate()
-		look.erase("scan")
+		if rig == arena.fighter_a:  # the player's own scan stays out of the file; a rival's face is the game's
+			look.erase("scan")
 		fighters.append([rig.person, look, rig.get_node("ModelRoot").scale, rig.skeleton.get_bone_count()])
 
 

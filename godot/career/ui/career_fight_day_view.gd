@@ -5,6 +5,7 @@ extends CareerTab
 ##   and red, the next opponent (name, gym, OVR, archetype), the stamina
 ##   ceiling left (fatigue and wear of earlier fights) and
 ##   ✕ STEP ON THE MAT -> loading screen -> arena;
+##   A UFC BJJ title bout shows its poster (TitlePoster) instead of the tree;
 ## - EVENT SUMMARY (operator 24/12/2026: "nesse pós eventos do menu da carreira vai ter
 ##   quanto embolsamos do evento, qual performance de cada luta"): the result, what the
 ##   event paid line by line, the followers and one row per bout with its grade; with the
@@ -23,6 +24,8 @@ var continue_button: Button
 var post_buttons: Array[Button] = []
 var bout_rows: Array[Control] = []
 var headline_label: Label
+## The call of a title bout, in place of the bracket.
+var poster: TitlePoster
 
 
 func prompts() -> String:
@@ -32,6 +35,7 @@ func prompts() -> String:
 
 func refresh() -> void:
 	clear()
+	poster = null
 	step_button = null
 	continue_button = null
 	post_buttons.clear()
@@ -57,8 +61,23 @@ func _event() -> CareerCalendar.CareerEvent:
 func _build_bracket() -> void:
 	var cup: CareerTournament = hub.session.cup
 	var event: CareerCalendar.CareerEvent = _event()
-	CareerFifa.photo(self, "tournament-hall.jpg", Rect2(Vector2.ZERO, size), Vector2(0.5, 0.45))
+	CareerFifa.photo(self, "ufc-bjj-match.jpg" if cup.title_bout else "tournament-hall.jpg", Rect2(Vector2.ZERO, size), Vector2(0.5, 0.45))
 	CareerFifa.gradient(self, Rect2(Vector2.ZERO, size), Color(CareerFifa.NAVY, 0.82), Color(CareerFifa.NAVY, 0.45), 90.0)
+	if cup.title_bout:
+		_build_poster(event)
+	else:
+		_build_tree(cup, event)
+	_build_opponent(cup)
+
+
+func _build_poster(event: CareerCalendar.CareerEvent) -> void:
+	## One bout for the belt has no bracket to show: its call takes the place.
+	poster = TitlePoster.create(TitlePoster.facts(hub.session, event), hub.session.profile, size.y)
+	poster.position = Vector2((size.x * 0.66 - poster.size.x) * 0.5, 0.0)
+	add_child(poster)
+
+
+func _build_tree(cup: CareerTournament, event: CareerCalendar.CareerEvent) -> void:
 	var tree: PanelContainer = CareerFifa.box(Vector2(size.x * 0.66, size.y), PANEL_FILL)
 	tree.size = Vector2(size.x * 0.66, size.y)
 	add_child(tree)
@@ -67,7 +86,6 @@ func _build_bracket() -> void:
 	stack.add_child(CareerFifa.section(LocalText.message("TOURNAMENT BRACKET · %s · %s") % [event.name, LocalText.division(event.division(hub.session.profile))], CareerStyle.BLUE, size.x * 0.66 - 36.0))
 	var view: CareerBracketView = CareerBracketView.create(cup, Vector2(size.x * 0.66 - 36.0, size.y - 80.0))
 	stack.add_child(view)
-	_build_opponent(cup)
 
 
 func _build_opponent(cup: CareerTournament) -> void:
@@ -84,6 +102,9 @@ func _build_opponent(cup: CareerTournament) -> void:
 	if rival != null:
 		stack.add_child(CareerFifa.text(rival.name, 36, CareerStyle.TEXT, true))
 		stack.add_child(CareerFifa.text(LocalText.message("%s · OVR %d · %s") % [rival.gym, rival.overall, LocalText.label(rival.style_name())] + CareerRelations.tag(hub.session.state, rival.roster_id), 18, CareerStyle.MUTED, false))
+		var brand: String = RivalSponsors.brand_of(hub.session.state, rival.roster_id)
+		if not brand.is_empty():
+			stack.add_child(CareerFifa.text(LocalText.message("SPONSOR: %s") % str(CareerCatalog.sponsor(brand)["name"]).to_upper(), 16, CareerStyle.MUTED, true))
 		stack.add_child(CareerFifa.wrap(LocalText.message("SCOUTING: %s") % LocalText.message(GamePlan.summary(rival.archetype)) + "\n" + FightStyle.scouting(rival.style, rival.archetype), 16, CareerStyle.TEXT, width - 36.0))
 		stack.add_child(scouting_traits(rival))
 		stack.add_child(CareerFifa.text(rival_condition(rival), 16, CareerStyle.AMBER if rival.stamina_ceiling < 0.9 else CareerStyle.MUTED, true))
@@ -102,7 +123,9 @@ func _build_opponent(cup: CareerTournament) -> void:
 
 static func scouting_traits(rival: CareerTournament.Entrant) -> Control:
 	## The rival's traits with their level (I / II / III), or "NO TRAITS".
-	var row: HBoxContainer = CareerStyle.hbox(10)
+	var row: HFlowContainer = HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 4)
 	if rival.traits.is_empty():
 		row.add_child(CareerFifa.text("TRAITS: NONE", 16, CareerStyle.MUTED, true))
 		return row
@@ -149,7 +172,7 @@ func _ceiling_reasons(cup: CareerTournament) -> PackedStringArray:
 	if state.monthly_fatigue >= 50:
 		lines.append(LocalText.message("PENALTY: %s FROM CAMP FATIGUE (%d)") % ["-25%" if state.monthly_fatigue >= CareerWeek.INJURY_FATIGUE else "-10%", state.monthly_fatigue])
 	if state.injured:
-		lines.append("PENALTY: -10% FROM INJURY")
+		lines.append(LocalText.message("PENALTY: -%d%% FROM INJURY (%s)") % [roundi(CareerInjury.ceiling_loss(state) * 100.0), CareerInjury.title(state)])
 	if CareerCondition.rusty(state):
 		lines.append(LocalText.message("PENALTY: -5%% FROM RUST (NO SPARRING OR BOUT IN %d WEEKS)") % CareerCondition.RUST_WEEKS)
 	if cup.bouts_played > 0:

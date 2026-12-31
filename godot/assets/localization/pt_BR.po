@@ -1462,8 +1462,6 @@ msgstr "PAGA %s / MÊS · %s%s"
 msgid "PENALTY: %s FROM CAMP FATIGUE (%d)"
 msgstr "PENALIDADE: %s POR FADIGA NO CAMP (%d)"
 
-msgid "PENALTY: -10% FROM INJURY"
-msgstr "PENALIDADE: -10% POR LESÃO"
 
 msgid "PENDING  %s  ·  △ CONFIRM"
 msgstr "PENDENTE  %s  ·  △ CONFIRMAR"
@@ -7388,3 +7386,120 @@ msgstr "Afastar-se das pernas"
 
 msgid "Get Back to the Feet"
 msgstr "Voltar a ficar em pé"
+
+msgid "%s CHAMPIONSHIP"
+msgstr "CINTURÃO %s"
+
+msgid "{month} {day} {weekday}"
+msgstr "{day} {month} {weekday}"
+
+msgid "LIVE ON"
+msgstr "AO VIVO NO"
+
+msgid "LIVE FROM"
+msgstr "DIRETO DE"
+
+msgid "FOR THE BELT"
+msgstr "PELO CINTURÃO"
+
+msgid "✕  TAKE THE TITLE BOUT"
+msgstr "✕  ACEITAR A LUTA PELO CINTURÃO"
+
+msgid "PENALTY: -%d%% FROM INJURY (%s)"
+msgstr "PENALIDADE: -%d%% POR LESÃO (%s)"
+
+msgid "MINOR INJURY"
+msgstr "LESÃO LEVE"
+
+msgid "MODERATE INJURY"
+msgstr "LESÃO MODERADA"
+
+msgid "SERIOUS INJURY"
+msgstr "LESÃO GRAVE"
+
+msgid "KNEE"
+msgstr "JOELHO"
+
+msgid "SHOULDER"
+msgstr "OMBRO"
+
+msgid "ELBOW"
+msgstr "COTOVELO"
+
+msgid "ANKLE"
+msgstr "TORNOZELO"
+
+msgid "RIBS"
+msgstr "COSTELA"
+
+msgid "HAND"
+msgstr "MÃO"
+
+msgid "LOWER BACK"
+msgstr "LOMBAR"
+
+msgid "%d WEEK"
+msgstr "%d SEMANA"
+
+msgid "%d WEEKS"
+msgstr "%d SEMANAS"
+
+msgid "NOT CLEARED TO SPAR"
+msgstr "SEM LIBERAÇÃO PARA O SPARRING"
+
+msgid "NOT CLEARED TO COMPETE"
+msgstr "SEM LIBERAÇÃO MÉDICA"
+
+msgid "CLINIC: %s, BACK IN %s"
+msgstr "CLÍNICA: %s, VOLTA EM %s"
+
+msgid "REST: FREE, BACK IN %s"
+msgstr "REPOUSO: GRÁTIS, VOLTA EM %s"
+
+msgid "No bouts and no sparring until it heals. The entries inside that time were given back."
+msgstr "Sem lutas e sem sparring até curar. As inscrições dentro desse prazo foram devolvidas."
+
+msgid "You can fight, with %d%% less stamina and %d%% risk per bout of making it worse."
+msgstr "Dá para lutar, com %d%% a menos de fôlego e %d%% de risco por luta de piorar."
+
+msgid "Training pays half while it lasts."
+msgstr "O treino rende metade enquanto durar."
+
+msgid "Each PHYSIO block takes a week off."
+msgstr "Cada bloco de FISIOTERAPIA tira uma semana."
+
+msgid "⚠ %s: -%d%% STAMINA, %d%% RISK PER BOUT OF MAKING IT WORSE"
+msgstr "⚠ %s: -%d%% DE FÔLEGO, %d%% DE RISCO POR LUTA DE PIORAR"
+
+msgid "Takes a week off an injury"
+msgstr "Tira uma semana de uma lesão"
+
+msgid "%s is out for %s (%s) and leaves the UFC BJJ %s belt. The new champion is %s."
+msgstr "%s fica fora por %s (%s) e deixa o cinturão %s do UFC BJJ. O novo campeão é %s."
+
+msgid "RAGLAN"
+msgstr "RAGLAN"
+
+msgid "SHARDS"
+msgstr "ESTILHAÇOS"
+
+msgid "CAMO"
+msgstr "CAMUFLADO"
+
+msgid "STARTER BRAND"
+msgstr "MARCA DE INICIANTE"
+
+msgid "SPONSOR: %s"
+msgstr "PATROCÍNIO: %s"
+
+msgid "Signing ends the help from %s."
+msgstr "Ao assinar, acaba a ajuda da %s."
+
+msgid "%s is behind you now, so our help did its job. Good luck out there."
+msgstr "Agora você tem a %s do seu lado, então a nossa ajuda cumpriu o papel. Boa sorte por aí."
+
+msgid "We back whoever is arriving on the circuit. It is a small help with the costs, until a bigger brand signs you."
+msgstr "A gente apoia quem está chegando no circuito. É uma ajuda de custo, até uma marca maior fechar com você."
+
+msgid "ATHLETE SUPPORT"
+msgstr "APOIO AO ATLETA"

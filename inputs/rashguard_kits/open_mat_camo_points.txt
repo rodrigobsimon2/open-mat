@@ -1,0 +1,37 @@
+# Landmarks of open_mat_camo_art.png (Camo Rash Guard | Open Mat, 2048x1183: front on the left, back on
+# the right), the upper half of the operator's flat sketch (30/12/2026), drawn with short
+# sleeves, for `rashguard_kit kit`. Elbows and cuffs continue each sleeve edge past the
+# drawn hem: elbow = root + 2.7 x (hem - root), cuff = elbow + 2 x (elbow - root).
+sleeves short
+
+# name       front_x front_y   back_x back_y
+neck_l          416   236     1354   200
+neck_c          543   300     1505   218
+neck_r          670   236     1656   200
+shoulder_l      253   259     1217   259
+shoulder_r      828   259     1794   259
+armpit_l        277   582     1241   583
+armpit_r        804   582     1770   583
+waist_l         302   851     1267   820
+waist_r         780   851     1745   820
+hem_l           288  1161     1252  1161
+hem_c           543  1182     1505  1182
+hem_r           795  1161     1761  1161
+chest_c         543   582     1505   583
+waist_c         543   851     1505   820
+elbow_l_up     -157  1195      807  1193
+elbow_l_lo      196   776     1158   774
+cuff_l_up      -977  3067      -13  3061
+cuff_l_lo        34  1164      992  1156
+elbow_r_up     1241  1195     2204  1198
+elbow_r_lo      885   776     1856   774
+cuff_r_up      2067  3067     3024  3076
+cuff_r_lo      1047  1164     2028  1156
+
+# The logos keep their drawn proportions.
+keep front 338 402 736 596
+keep back 1302 356 1706 554
+
+# The side panels are painted from the camo of the sleeve (tools/rashguard_kit/src/sides.rs):
+# seen edge-on by both views, they came out as streaks.
+sides 156 330 248 555 1.36 0.93 33

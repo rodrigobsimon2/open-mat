@@ -17,7 +17,11 @@ const ROOTS_COVER: float = 0.88
 const TOOTH: Color = Color(0.86, 0.84, 0.8)
 
 
+## One person's textures kept in memory, the last ones worn (a skin is 22 MB there): four faces.
+const PEOPLE_KEPT: int = 8
+
 static var _loaded: Dictionary[String, Texture2D] = {}
+static var _people: Dictionary[String, Texture2D] = {}
 
 
 static func texture(file: String) -> Texture2D:
@@ -35,16 +39,20 @@ static func kept(path: String) -> Texture2D:
 
 
 static func _from_disk(path: String) -> Texture2D:
-	## A downloaded scan skin, decoded once; its folder changes with each scan.
-	if path.is_empty():
-		return null
-	if not _loaded.has(path):
-		var image: Image = Image.load_from_file(path) if FileAccess.file_exists(path) else null
-		if image == null:
+	## The WebP of one person (a downloaded scan, a roster athlete's photo), null when there is
+	## none. The materials hold what is being worn; this only spares the next reading.
+	var texture_read: Texture2D = _people.get(path)
+	if texture_read == null:
+		var image: Image = Image.new()
+		if not FileAccess.file_exists(path) or image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
 			return null
 		image.generate_mipmaps()
-		_loaded[path] = ImageTexture.create_from_image(image)
-	return _loaded[path]
+		texture_read = ImageTexture.create_from_image(image)
+	_people.erase(path)
+	_people[path] = texture_read
+	if _people.size() > PEOPLE_KEPT:
+		_people.erase(_people.keys()[0])
+	return texture_read
 
 
 static func skin(look: HumanAppearance) -> StandardMaterial3D:
@@ -76,7 +84,8 @@ static func _shade_roots(material: StandardMaterial3D, look: HumanAppearance) ->
 
 static func eyes(look: HumanAppearance) -> StandardMaterial3D:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_texture = texture("eye_" + look.eyes)
+	var own: Texture2D = _from_disk(look.eye_file)
+	material.albedo_texture = texture("eye_" + look.eyes) if own == null else own
 	# The mesh wraps the iris in a cornea whose texels are transparent.
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	material.alpha_scissor_threshold = 0.5

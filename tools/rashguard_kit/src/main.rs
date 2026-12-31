@@ -31,6 +31,7 @@ mod mesh;
 mod raster;
 mod relief;
 mod shorts;
+mod sides;
 mod sleeve;
 mod streetx;
 
@@ -104,9 +105,11 @@ fn run(options: &Options) -> Result<String, String> {
         ["kit", art, points_path, out] => {
             let (art, points, decals) = open_kit(art, points_path)?;
             let sheet = fit::fit(&art, &points, &kit::template(&mesh), &keeps_of(points_path)?);
+            let height = points.front[10][1] - points.front[1][1];
             let sleeves = sleeve::SleeveArt::new(&mesh, fit::fabric_bled(&art), points, decals);
             let texture = kit::bake_with(&mesh, &sheet, Some(&sleeves));
             check_sleeves(points_path)?;
+            let texture = paint_sides(&mesh, texture, &fit::fabric_bled(&art), points_path, height, false)?;
             (surface_print(&mesh, texture, points_path, false)?, *out)
         }
         ["bake", sheet, out] => (kit::bake(&mesh, &open_sheet(sheet)?), *out),
@@ -139,6 +142,14 @@ fn surface_print(mesh: &mesh::RashMesh, texture: image::RgbImage, points: &str, 
         }
     }
     Ok(texture)
+}
+
+/// The `sides` line of a points file (src/sides.rs).
+fn paint_sides(mesh: &mesh::RashMesh, texture: image::RgbImage, art: &image::RgbImage, points: &str, height: f32, shorts: bool) -> Result<image::RgbImage, String> {
+    let sides = sides::parse(&read_text(points)?).map_err(|e| format!("{points}: {e}"))?;
+    let Some(sides) = sides else { return Ok(texture) };
+    let other = sides.image.as_deref().map(open_rgb).transpose()?;
+    Ok(sides::paint(mesh, &texture, other.as_ref().unwrap_or(art), &sides, height, shorts))
 }
 
 /// `sleeves short` or `sleeves long` in a points file. The short sleeve is cut
@@ -174,6 +185,8 @@ fn run_shorts(mesh: &mesh::RashMesh, args: &[&str]) -> Result<String, String> {
         ["kit", art, points_path, out] => {
             let (art, points) = open(art, points_path)?;
             let texture = kit::bake(mesh, &shorts::fit(&art, &points, &kit::template(mesh), &keeps_of(points_path)?));
+            let height = points.front[8][1] - points.front[1][1];
+            let texture = paint_sides(mesh, texture, &fit::fabric_bled(&art), points_path, height, true)?;
             (surface_print(mesh, texture, points_path, true)?, *out)
         }
         ["bake", sheet, out] => (kit::bake(mesh, &open_sheet(sheet)?), *out),

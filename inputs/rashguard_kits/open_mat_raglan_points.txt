@@ -1,0 +1,42 @@
+# Landmarks of open_mat_raglan_art.png (Raglan Rash Guard | Open Mat, 2048x1200: front on the left, back on
+# the right), the upper half of the operator's flat sketch (30/12/2026), drawn with short
+# sleeves, for `rashguard_kit kit`. Elbows and cuffs continue each sleeve edge past the
+# drawn hem: elbow = root + 2.7 x (hem - root), cuff = elbow + 2 x (elbow - root).
+sleeves short
+
+# name       front_x front_y   back_x back_y
+neck_l          442   330     1333   287
+neck_c          568   397     1478   310
+neck_r          696   330     1623   287
+shoulder_l      292   342     1201   343
+shoulder_r      845   342     1754   342
+armpit_l        315   652     1224   651
+armpit_r        822   652     1731   651
+waist_l         329   898     1243   865
+waist_r         806   898     1714   865
+hem_l           326  1176     1233  1175
+hem_c           568  1199     1478  1199
+hem_r           811  1176     1723  1175
+chest_c         568   652     1478   651
+waist_c         568   898     1478   865
+elbow_l_up     -115  1208      796  1204
+elbow_l_lo      243   816     1154   818
+cuff_l_up      -929  2940      -14  2926
+cuff_l_lo        99  1144     1014  1152
+elbow_r_up     1252  1203     2164  1206
+elbow_r_lo      892   816     1806   818
+cuff_r_up      2066  2925     2984  2934
+cuff_r_lo      1032  1144     1956  1152
+
+# The logos keep their drawn proportions.
+keep front 372 480 772 694
+keep back 1268 424 1692 634
+
+# The sketch draws the sleeve wordmark on the side line, half in each view: both halves
+# became fabric and the whole word is stamped round each arm.
+erase front 148 534 256 652
+erase front 880 534 990 652
+erase back 1058 534 1166 652
+erase back 1794 534 1902 652
+decal left_arm inputs/rashguard_kits/open_mat_wordmark.png 0 0 704 440 0.26 0.50 24 24 24
+decal right_arm inputs/rashguard_kits/open_mat_wordmark.png 0 0 704 440 0.26 0.50 24 24 24

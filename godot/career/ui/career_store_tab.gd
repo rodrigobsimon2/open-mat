@@ -278,9 +278,9 @@ static func _card_price(state: CareerState, entry: Dictionary, owned: bool, worn
 
 static func _price_color(state: CareerState, entry: Dictionary, owned: bool) -> Color:
 	if owned:
-		return CareerFifa.ROYAL
+		return UiTokens.INK_2
 	if CareerStore.discount(state, entry) > 0.0:
-		return Color("#0a8a4f")
+		return CareerStyle.GREEN
 	return UiTokens.INK if state.cash >= CareerStore.price(state, entry) else UiTokens.ERROR
 
 

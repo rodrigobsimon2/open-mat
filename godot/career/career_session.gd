@@ -37,7 +37,9 @@ static func start_new(fighter: CafProfile, origin_gym: String = CareerCatalog.OR
 	session.profile = fighter if fighter != null else CafProfile.new()
 	session.state = CareerState.new_career(origin_gym, session.profile.display_name())
 	session.open_wallet()
+	CareerStore.give_uniform(session.state, session.profile)
 	CareerStore.strip_unowned(session.state, session.profile)  # kits come from the STORE
+	CareerSponsorship.welcome(session.state)
 	CareerMedia.weekly_invites(session.state, session.career_wins())
 	current = session
 	return session
@@ -57,6 +59,7 @@ static func continue_saved(path: String = CareerState.SAVE_PATH, fighter_path: S
 	if not session.profile.display_name().is_empty():
 		session.state.athlete = session.profile.display_name()
 	session.open_wallet()
+	CareerStore.give_uniform(saved, session.profile)
 	CareerStore.strip_unowned(saved, session.profile)
 	refund_old_travel(saved)
 	drop_lost_entries(saved)
@@ -97,11 +100,17 @@ func advance_week() -> CareerWeek.MonthReport:
 
 
 func finish_event_week() -> CareerWeek.MonthReport:
-	## Final summary dismissed, or an older save resumed after finishing its event.
-	if CareerWeek.camp_done(state):
-		for event: CareerCalendar.CareerEvent in CareerCalendar.events_in_week(state.year, state.month, state.week):
-			if event.id in state.fought_events:
-				return advance_week()
+	## Final summary dismissed, or an older save resumed after finishing its event. The
+	## bouts of the day can leave an injury (CareerInjury.after_event).
+	if not CareerWeek.camp_done(state):
+		return null
+	for event: CareerCalendar.CareerEvent in CareerCalendar.events_in_week(state.year, state.month, state.week):
+		if event.id in state.fought_events:
+			var bouts: Array[Dictionary] = CareerResults.event_bouts(state)
+			var report: CareerWeek.MonthReport = advance_week()
+			CareerInjury.after_event(state, bouts)
+			save()
+			return report
 	return null
 
 
@@ -195,6 +204,8 @@ func register_block_reason(event: CareerCalendar.CareerEvent) -> String:
 		return "PAST EVENT"
 	if not event.playable():
 		return "RULESET IN DEVELOPMENT"
+	if weeks_until(event) < CareerInjury.out_weeks(state):
+		return "NOT CLEARED TO COMPETE"
 	if event.org in CareerMedia.blocked_orgs(state) or (str(state.active_contract.get("org", "")) == "UFC BJJ" and not event.invite_only):
 		return "LOCKED BY CONTRACT"
 	if event.invite_only and not _may_fight_card(event):
@@ -457,7 +468,7 @@ func skip_stop_reason() -> String:
 		return "EVENT THIS WEEK"
 	if not state.invites.is_empty():
 		return "A MESSAGE WAITS FOR YOUR ANSWER"
-	if state.injured:
+	if state.injured and not bool(state.injury.get("seen", false)):
 		return "INJURED"
 	if state.monthly_fatigue >= CareerWeek.HIGH_FATIGUE:
 		return "FATIGUE TOO HIGH"
@@ -466,7 +477,7 @@ func skip_stop_reason() -> String:
 
 func skip_to_event() -> Skip:
 	## Runs the weeks with the repeated camp until the registered event's week, a
-	## message to answer, an injury, high fatigue or a month close (operator
+	## message to answer, a new injury, high fatigue or a month close (operator
 	## 16/12/2026: "pular até o evento").
 	var skip: Skip = Skip.new()
 	while skip.weeks < SKIP_LIMIT and skip.report == null and skip_stop_reason().is_empty():

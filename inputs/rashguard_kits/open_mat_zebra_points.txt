@@ -1,0 +1,33 @@
+# Landmarks of open_mat_zebra_art.png (Zebra Rash Guard | Open Mat, 2048x1188: front on the left, back on
+# the right), the upper half of the operator's flat sketch (30/12/2026), drawn with short
+# sleeves, for `rashguard_kit kit`. Elbows and cuffs continue each sleeve edge past the
+# drawn hem: elbow = root + 2.7 x (hem - root), cuff = elbow + 2 x (elbow - root).
+sleeves short
+
+# name       front_x front_y   back_x back_y
+neck_l          410   270     1360   232
+neck_c          540   333     1507   258
+neck_r          674   270     1656   232
+shoulder_l      244   289     1212   289
+shoulder_r      834   289     1802   289
+armpit_l        269   620     1237   618
+armpit_r        809   620     1777   618
+waist_l         290   866     1260   838
+waist_r         788   866     1755   838
+hem_l           279  1164     1247  1164
+hem_c           540  1187     1507  1187
+hem_r           801  1164     1769  1164
+chest_c         540   620     1507   618
+waist_c         540   866     1507   838
+elbow_l_up     -190  1239      780  1242
+elbow_l_lo      197   814     1165   817
+cuff_l_up     -1058  3139      -84  3148
+cuff_l_lo        53  1202     1021  1215
+elbow_r_up     1268  1242     2239  1244
+elbow_r_lo      881   814     1852   817
+cuff_r_up      2136  3148     3113  3154
+cuff_r_lo      1025  1202     2002  1215
+
+# The logos keep their drawn proportions.
+keep front 296 426 756 640
+keep back 1280 372 1732 586

@@ -310,7 +310,7 @@ static func status_text(state: CareerState, id: String) -> String:
 		return LocalText.message("SIGNED")
 	var asks: Array[Dictionary] = asks_of(state, id)
 	var met: int = CareerSponsorMerit.met_count(asks)
-	if met == asks.size() and not id in CONTRACTS and not CareerSponsorship.conflicts(state, CareerCatalog.sponsor(id)).is_empty():
+	if met == asks.size() and not id in CONTRACTS and not CareerSponsorship.locked_by(state, CareerCatalog.sponsor(id)).is_empty():
 		return LocalText.message("LOCKED BY YOUR DEAL")
 	return LocalText.message("READY TO SIGN") if can_sign(state, id) else LocalText.message("%d OF %d MARKS MET") % [met, asks.size()]
 
@@ -394,7 +394,9 @@ func _open_detail(state: CareerState, id: String) -> void:
 	var quest: Dictionary = CareerSponsorship.new_quest(entry, 1, 0)
 	_detail.add_child(CareerFifa.body(LocalText.message("%d %s IN %s") % [int(quest["target"]), CareerSponsorship.goal_name(str(quest["kind"])), LocalText.months(CareerSponsorship.QUEST_MONTHS)], 19, UiTokens.INK, 700))
 	var holder: String = CareerSponsorship.signed_in(state, category)
-	if not holder.is_empty():
+	if not holder.is_empty() and CareerSponsorship.locked_by(state, entry).is_empty():
+		_detail.add_child(_prose(LocalText.message("Signing ends the help from %s.") % CareerCatalog.sponsor(holder)["name"]))
+	elif not holder.is_empty():
 		_detail.add_child(_prose(LocalText.message("One %s brand at a time: %s can only sign when the deal with %s is over.") % [LocalText.message(category), entry["name"], CareerCatalog.sponsor(holder)["name"]]))
 	_sign_line(state, id)
 

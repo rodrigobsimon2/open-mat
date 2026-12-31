@@ -19,6 +19,11 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
   impede a inscrição.
 - `CareerCondition`: a fadiga passa de semana e come a energia da seguinte; treinos seguidos,
   preparação física e falta de ritmo pesam.
+- **Lesões** (`CareerInjury`, `CareerInjuryModal`): uma por vez, com parte do corpo, grau e semanas.
+  Finalização sofrida pesa mais que luta, e o sparring do camp machuca mais quem está cansado. Grave
+  tira das competições e devolve as inscrições do período; PHYSIO e a clínica encurtam. Os rivais
+  também param (`CareerLayoffs`, sorteio por semente, nada salvo): faltam nas chaves, e o campeão do
+  UFC BJJ parado por muito tempo deixa o cinturão. O cinturão do jogador nunca vaga por lesão.
 - △ na CENTRAL pula semanas até algo pedir decisão (`CareerSession.skip_to_event`).
 - **Mat Coins** (`CareerState.cash`): carteira única. Pagam notas, traits, kits, óculos e
   tênis. Não há inscrição paga, viagem, custo de vida nem mensalidade de academia.
@@ -67,8 +72,11 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 - **Worlds do ADCC:** vaga do Trials ou convite por medalha e seguidores.
 - **Grand Prix** (`CareerGrandPrix`): só por convite, chave de 8 absoluta e superlutas.
 - **UFC BJJ** (`CareerUfcBjj`, `CareerUfcInvite`): cinco categorias próprias; o Fight Night
-  chama por marcas, a sequência de vitórias dá a disputa de cinturão. O campeão e os melhores de
-  cada categoria têm contrato exclusivo e saem do circuito da IBJJF e do ADCC.
+  chama por marcas, a sequência de vitórias dá a disputa de cinturão. Os campeões do começo são os
+  de verdade (`CHAMPIONS`, conferidos pelo operador). O campeão e os melhores de cada categoria têm
+  contrato exclusivo e saem do circuito da IBJJF e do ADCC.
+- **Cartaz da disputa** (`TitlePoster`, `CareerTitleBoutModal`): abre no CALENDÁRIO e aparece no dia
+  da luta, com os dois lutadores montados na hora, o campeão na frente.
 - Só contrato fecha eventos (`CareerMedia.closed_by`). Aceitar um convite não.
 
 ## Chaves (`CareerTournament`)
@@ -100,11 +108,15 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
   atleta escolhe a marca cujos critérios cumpre, uma por categoria de cada vez; as outras dela
   ficam bloqueadas até o fim. **Só a missão paga.** Missão cumprida sobe a confiança e o nível;
   vencida, desce até encerrar. Fuji Mats e Monster só patrocinam o evento.
+- **Open Mat** é a ajuda de custo de quem começa: assinada em toda carreira nova
+  (`CareerSponsorship.welcome`), paga bem abaixo das outras, a missão é só competir, não bloqueia
+  nenhuma marca e sai quando outra de roupa de luta assina.
 - **Contrato de exclusividade** (`CareerMedia`): FloGrappling (só IBJJF e ADCC) ou UFC BJJ, um
   por vez, assinado na mesma tela.
 - `CareerImage`: humilde contra provocador muda seguidores, humor das marcas e o próximo rival.
 - `CareerRelations`: rivais e amigos do roster, com desafios, seminários e camp junto.
-- `CareerStore` vende kits, com desconto pelo nível do contrato; kit só se veste ali.
+- `CareerStore` vende kits, com desconto pelo nível do contrato; kit só se veste ali. O uniforme da
+  Open Mat com que o atleta começa já é dele (`give_uniform`); os outros três se compram.
   `CareerGear` são óculos e tênis de pódio.
 
 ## Roster, rankings e prêmios
@@ -121,8 +133,11 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
   votos, igual para o mesmo ano.
 - `CareerRecordModal` é o histórico analítico; luta de save antigo conta só para cartel, métodos,
   sequência e medalhas.
-- Os melhores do ranking vestem kit de marca (`CareerRoster.brand_kits`), nunca Hayabusa, que é
-  do UFC BJJ do bowl (`EventKits`). O pódio e a luta vestem o rival por `ArenaSetup.dress_rival`.
+- **Patrocínio dos rivais** (`RivalSponsors`): os 10 primeiros de cada categoria na tabela da
+  FloGrappling têm uma marca e vestem o kit dela, com as marcas espalhadas e sem camisa repetida; é
+  revisto no fechamento do mês. Estreante fora dos dez é da Open Mat por duas temporadas; o resto
+  veste o uniforme da academia. Nunca Hayabusa, que é do UFC BJJ do bowl (`EventKits`). O pódio e a
+  luta vestem o rival por `ArenaSetup.dress_rival`.
 
 ## Saves antigos
 
@@ -131,5 +146,5 @@ depois das últimas mudanças (`tools/sim_career_economy.gd -- 3 2` roda tempora
 Chaves antigas ainda abrem: `hype` vira seguidores, SP vira Mat Coins, `clinch` vira wrestler,
 inscrição e viagem pagas são devolvidas. Ao mudar o save, mantenha a leitura do anterior.
 
-Testes: `run_career_tests`, `run_career_messages_tests`, `run_bracket_tests`, `run_gym_tests`,
-`run_gi_tests`. Nenhuma temporada foi jogada depois da economia atual.
+Testes: `run_career_tests`, `run_career_messages_tests`, `run_injury_tests`,
+`run_sponsor_kit_tests`, `run_bracket_tests`, `run_gym_tests`. Nenhuma temporada foi jogada depois da economia atual.

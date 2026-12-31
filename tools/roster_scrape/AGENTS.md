@@ -1,6 +1,6 @@
 # Roster: atletas e rostos
 
-O `godot/assets/career/roster.json` sai daqui: 141 atletas de nove categorias, com o nome e a
+O `godot/assets/career/roster.json` sai daqui: 151 atletas de nove categorias, com o nome e a
 academia do ranking, e país, nascimento, cartel e estilo quando uma ficha diz. Fotos, medições e
 revisão ficam em `analysis/cache/roster/`, fora do git e do jogo. O uso em carreira está em
 `godot/career/AGENTS.md`.
@@ -13,7 +13,7 @@ revisão ficam em `analysis/cache/roster/`, fora do git e do jogo. O uso em carr
   guarda por ID.
 - Atleta pedido pelo operador que não está no ranking entra em `EXTRAS`, com ID de 20 em diante.
   `INSTEAD` aponta a ficha certa de um homônimo, e `nogipedia_slug` recusa outro nome do meio.
-- Quem o operador tira do jogo entra em `LEFT` e continua em `EXTRAS`, para os IDs seguintes não
+- Quem o operador tira do jogo entra em `LEFT` (hoje vazia) e continua em `EXTRAS`, para os IDs seguintes não
   mudarem; na carreira em andamento ele some como quem se aposentou.
 - Nunca citar o técnico Melqui Galvão. Academia confirmada pelo operador: Fabricio Andrey na Alliance.
 - A semente do sorteio de estilo é o nome inventado antigo (`game_name`): trocar o nome mostrado não
@@ -34,6 +34,18 @@ tendências. As fichas não trazem quedas, raspagens nem passagens. Quem tem pou
 estilo sorteado em volta do build. O gerador preserva o rosto se ID e nome coincidirem.
 
 ## Rostos
+
+Dois caminhos. **Com imagem neutra** (de frente, sem expressão, fornecida pelo operador; 121 atletas), a
+cabeça, a pele e os olhos saem dela. **Sem imagem neutra**, valem os passos numerados abaixo.
+
+- **Imagem neutra**, com ferramentas fora do repositório: `~/tools/modal/faces.py` roda MICA, FLAME e
+  FreeUV numa GPU alugada (`modal run faces.py --photos DIR --out DIR`), e `~/tools/freeuv/bake`
+  (`bake iris`, depois `bake mould`) molda a cabeça do jogo na malha. A pele é sempre a SUAVE, decisão
+  do operador. Para o jogo: `godot --headless --path godot -s tools/build_roster_faces.gd -- <pastas>`,
+  que escreve `<id>.bin`, `<id>.webp` e `<id>_eye.webp`; quem veste é o `RivalBody`.
+- Cabelo, barba e cor continuam vindo do `face_overrides.tsv` (passo 5), inclusive para eles.
+- Os `.webp` são lidos como bytes (`addons/raw_files`), e `check_exported_pack.gd` confere se foram no
+  build.
 
 1. **Fotos:** `python3 tools/roster_scrape/photos.py` lê as das fichas em cache; `cargo run
    --manifest-path tools/roster_scrape/Cargo.toml -- --missing [--offline] [--inbox DIR]` procura as
@@ -59,4 +71,4 @@ estilo sorteado em volta do build. O gerador preserva o rosto se ID e nome coinc
 - Ainda erram bigode fino, cavanhaque e alguns barbeados. O jogo só tem um bigode.
 - MICA e FLAME estão no `NOTICE.md`, no README e nas páginas, com agradecimento. A geometria derivada
   vai no repositório por decisão do operador.
-- O operador ainda não avaliou a última folha de rostos, e nenhuma foi vista numa luta.
+- O operador ainda não avaliou a folha dos 121 rostos novos numa luta.

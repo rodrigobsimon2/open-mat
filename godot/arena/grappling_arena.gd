@@ -52,7 +52,7 @@ var blue_shirtless: bool = false
 var blue_leggings: String = ""
 var red_leggings: String = ""
 var red_roster_id: String = ""
-## The red fighter's own kits ({"rashguard_kit", "trunks_kit"}); {} = his academy's fabric.
+## The red fighter's own kits ({"rashguard_kit", "trunks_kit"}); {} = his academy's uniform.
 var red_kits: Dictionary = {}
 ## The mat this bout is called to (CareerTournament.mat_label); empty: the ruleset's own.
 var mat_label: String = ""

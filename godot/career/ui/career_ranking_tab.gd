@@ -200,6 +200,10 @@ func _table(rect: Rect2) -> void:
 			CareerFifa.place(line, when, Vector2(rect.size.x * 0.36, height * 0.5 + 2.0), Vector2(wide, 22.0))
 		_cells(line, [str(row["position"]), name, "" if finishes else str(row["gym"]), "" if finishes else str(row.get("record", "")), "" if finishes else str(row.get("age", "")), str(row.get("overall", "")),
 			CareerCircuit.grade(int(row["potential"])) if row.has("potential") else "", str(row["points"])], rect.size.x, UiTokens.INK, 22, false)
+		var brand: String = CareerSponsorship.signed_in(state, "FIGHTWEAR") if player else str(row.get("sponsor", ""))
+		if not brand.is_empty() and not finishes:
+			var mark: Vector2 = Vector2(MARK_WIDTH, height - 8.0)
+			CareerFifa.place(line, CareerStyle.sponsor_mark(brand, mark), Vector2(rect.size.x - 500.0 - MARK_WIDTH - 16.0, 4.0), mark)
 		if player:
 			var edge: ColorRect = ColorRect.new()
 			edge.color = UiTokens.INK
@@ -217,12 +221,17 @@ static func _cells(line: Control, texts: Array, width: float, ink: Color, size: 
 			label.text = str(texts[index]).to_upper()  # names in capitals like every label
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if points:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var span: float = (stops[index + 1] if index + 1 < stops.size() else width - 20.0) - stops[index] - 10.0
+		if index == 2 and not heading:
+			span -= MARK_WIDTH + 12.0  # the sponsor's logo closes the column
 		CareerFifa.place(line, label, Vector2(stops[index], 0.0), Vector2(span if not points else 140.0, line.size.y))
 
 
+## The brand that sponsors the athlete, at the end of the academy column.
+const MARK_WIDTH: float = 74.0
 const ROYAL_INK: Color = UiTokens.INK
 
 

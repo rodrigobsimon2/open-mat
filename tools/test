@@ -37,6 +37,8 @@ tests/run_traits_tests.gd
 tests/run_build_tests.gd
 tests/run_career_tests.gd
 tests/run_career_messages_tests.gd
+tests/run_injury_tests.gd
+tests/run_sponsor_kit_tests.gd
 tests/run_referee_sfx_tests.gd
 tests/run_ceremony_tests.gd
 tests/run_cutscene_tests.gd

@@ -27,6 +27,10 @@ func build() -> void:
 	pass
 
 
+func entered() -> void:
+	open_sender = ""  # each visit opens on who waits for an answer, not on the last one read
+
+
 func refresh() -> void:
 	clear()
 	thread_buttons.clear()

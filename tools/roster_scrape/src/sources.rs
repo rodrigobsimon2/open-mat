@@ -66,7 +66,8 @@ pub fn listed_for<'a>(list: &'a [Listed], full_name: &str) -> Option<&'a Listed>
     let folded = fold(full_name);
     let words: Vec<&str> = folded.split(' ').collect();
     list.iter()
-        .filter(|entry| !entry.last.is_empty() && words.first() == Some(&entry.first.as_str()))
+        .filter(|entry| !entry.last.is_empty() && words.first() == entry.first.split(' ').next().as_ref())
+        .filter(|entry| entry.first.split(' ').all(|word| words.contains(&word)))
         .filter(|entry| entry.last.split(' ').all(|word| words[1..].contains(&word)))
         .max_by_key(|entry| entry.last.len())
 }
@@ -193,6 +194,9 @@ mod tests {
         assert_eq!(list.len(), 2);
         assert_eq!(listed_for(&list, "Ana Maria Souza").map(|entry| entry.page), Some(7));
         assert_eq!(listed_for(&list, "Bia Souza"), None);
+        let two = [Listed { page: 3, first: "ana clara".into(), last: "souza".into(), team: String::new() }];
+        assert_eq!(listed_for(&two, "Ana Clara Souza").map(|entry| entry.page), Some(3), "two first names on the list");
+        assert_eq!(listed_for(&two, "Ana Maria Souza"), None);
     }
 
     #[test]

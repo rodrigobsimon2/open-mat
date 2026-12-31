@@ -1,7 +1,7 @@
 class_name HumanClothes
 extends RefCounted
 ## Cloth of the base human's rash guard and fight shorts: a kit, the
-## standard uniform (Open Mat and team badges) or a plain colour.
+## standard uniform (Open Mat's own kits) or a plain colour.
 ## `clothes` is CafProfile.appearance() with CafStandardUniform.appearance().
 ## Example: mesh.material_override = HumanClothes.rash_guard({"rashguard_kit": "kingz_brasil"})
 
@@ -69,7 +69,7 @@ static func _cloth(clothes: Dictionary, kit: Texture2D, garment: String, roughne
 	if kit != null:
 		material.albedo_texture = kit
 	elif bool(clothes.get("standard_uniform", false)):
-		material.albedo_texture = CafStandardUniform.garment_texture(int(clothes.get("uniform_style", 0)))
+		material.albedo_texture = CafStandardUniform.garment_texture(int(clothes.get("uniform_style", 0)), garment)
 	else:
 		material.albedo_color = fabric
 	_add_relief(material, garment)

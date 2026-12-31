@@ -421,6 +421,9 @@ func _on_register(event: CareerCalendar.CareerEvent) -> void:
 	if not reason.is_empty():
 		UiAudio.cue(UiAudio.Cue.LOCKED)
 		return
+	if CareerTitleBoutModal.calls(hub.session, event):
+		hub.open_modal(CareerTitleBoutModal.create(hub, event))
+		return
 	if event.invite_only:
 		if hub.session.register(event):
 			hub.refresh_all()

@@ -154,6 +154,8 @@ static func apply_bout(
 		logged.merge({"gesture": summary.gesture, "gesture_fans": summary.gesture_fans,
 			"gesture_relation": summary.gesture_relation, "roster_id": summary.roster_id})
 	if stats != null:  # what each one got done, for the record's averages (CareerRecordStats)
+		if not won and method == "submission":
+			logged["tapped"] = _tapped_to(stats)
 		logged["grade"] = summary.grade
 		logged["grade_score"] = summary.grade_score
 		if won and method == "submission" and beaten != null:
@@ -167,6 +169,14 @@ static func apply_bout(
 	summary.outlet = CareerCatalog.news_outlet(event.org)
 	state.post(summary.outlet, summary.headline, summary.followers)
 	return summary
+
+
+static func _tapped_to(stats: BoutStats) -> String:
+	## The kind of submission the rival finished with (RouteTags.SUB_*), "" if unknown.
+	for chase: Dictionary in stats.chases[1]:
+		if chase["result"] == "tapout":
+			return str(chase["kind"])
+	return ""
 
 
 static func event_bouts(state: CareerState) -> Array[Dictionary]:

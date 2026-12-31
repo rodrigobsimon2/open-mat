@@ -104,7 +104,7 @@ def main():
             row = json.loads(line.rstrip(","))
             key = row["id"]
             status = "Sem foto"
-            if report[key]:
+            if report.get(key):
                 status = notes.get(key, reasons[report[key][0]["reason"]])
             rms = ""
             look = row.get("look")
@@ -116,6 +116,8 @@ def main():
             if key in by_hand:
                 look = corrected(look or {}, by_hand[key]) if look or set(by_hand[key]) - {"country"} else None
                 status += ", corrigido à mão"
+                if look is not None and (ROSTER.parent / "faces" / f"{key}.webp").exists():
+                    look["residual"] = key  # a face from a neutral photo, with no fit of its own
             country = by_hand.get(key, {}).get("country")
             if country:  # a flag the scraper drew, where the operator knows the athlete
                 line = line.replace(f'"country": "{row["country"]}"', f'"country": "{country}"')

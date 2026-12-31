@@ -71,7 +71,7 @@ func _test_categories() -> void:
 	var by_category: Dictionary = {}
 	for entry: Dictionary in CareerCatalog.SPONSORS:
 		by_category[CareerSponsorship.category(entry)] = int(by_category.get(CareerSponsorship.category(entry), 0)) + 1
-	_expect(by_category == {"NUTRITION": 4, "FIGHTWEAR": 6, "SPORTSWEAR": 3}, "thirteen brands in three categories: %s" % str(by_category))
+	_expect(by_category == {"NUTRITION": 4, "FIGHTWEAR": 7, "SPORTSWEAR": 3}, "fourteen brands in three categories: %s" % str(by_category))
 	var state: CareerState = CareerState.new_career()
 	state.followers = 10000
 	for event_brand: String in ["fuji_mats", "monster"]:
@@ -324,9 +324,9 @@ func _test_skip_to_event() -> void:
 	waiting.state.monthly_fatigue = CareerWeek.HIGH_FATIGUE
 	_expect(waiting.skip_stop_reason() == "FATIGUE TOO HIGH", "so does high fatigue")
 	waiting.state.monthly_fatigue = 0
-	waiting.state.injured = true
+	CareerInjury.strike(waiting.state, "ribs", CareerInjury.MINOR)
 	_expect(waiting.skip_stop_reason() == "INJURED", "and an injury")
-	waiting.state.injured = false
+	waiting.state.injury = {}
 	waiting.state.slots = PackedStringArray(["sparring", "sparring", "sparring", "", ""])
 	var worn: CareerSession.Skip = waiting.skip_to_event()
 	_expect(worn.weeks >= 1 and worn.weeks <= CareerSession.SKIP_LIMIT, "a hard camp repeated runs some weeks: %d (%s)" % [worn.weeks, worn.reason])
@@ -364,7 +364,7 @@ func _test_messages_tab() -> void:
 	hub.switch_tab(CareerHeader.OFFICE_TAB)
 	await process_frame
 	var office: CareerOfficeTab = hub.tabs[CareerHeader.OFFICE_TAB] as CareerOfficeTab
-	_expect(office.thread_buttons.size() == 2 and office.office_buttons.size() == 2 and office.conversation.sender == "mental_models", "two conversations, the waiting one open, and the two office buttons")
+	_expect(office.thread_buttons.size() == 3 and office.office_buttons.size() == 2 and office.conversation.sender == "mental_models", "three conversations with Open Mat's, the waiting one open, and the two office buttons")
 	_expect(hub.header.office_badge.visible and "REPLY" in hub.footer_label.text, "the badge is on and ✕ is prompted as reply: " + hub.footer_label.text)
 	office._open(0, true)
 	_expect(office.conversation.sender == "mental_models" and not office.conversation.typing, "the conversation already on screen is not typed again")
@@ -389,7 +389,7 @@ func _test_messages_tab() -> void:
 		if str(post["outlet"]) == "mental_models":
 			sent = post
 	_expect(str(sent.get("reply", "")) != "" and bool(sent["read"]), "the exchange stays in the conversation with the athlete's answer")
-	_expect(office.thread_buttons.size() == 2 and office.conversation.reply_buttons.is_empty(), "and no reply is left to give")
+	_expect(office.thread_buttons.size() == 3 and office.conversation.reply_buttons.is_empty(), "and no reply is left to give")
 	hub.run_week()
 	await process_frame
 	_expect(state.week == 2, "the week runs with unread messages")

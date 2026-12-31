@@ -106,8 +106,8 @@ func _test_profile() -> void:
 	_expect(fresh.gear_color("rashguard").is_equal_approx(CafStandardUniform.DARK), "standard rash guard is black")
 	_expect(fresh.gear_color("trunks").is_equal_approx(CafStandardUniform.DARK), "standard fight shorts are black")
 	_expect(not fresh.appearance().has("team_logo"), "the CAF has no team badge")
-	_expect(CafEditRows.value(fresh, "uniform") == "BLACK AND WHITE", "a new fighter wears the first standard uniform")
-	_expect(CafEditRows.change(fresh, "uniform", 1) and fresh.uniform_style == 1 and CafEditRows.value(fresh, "uniform") == "CHECKERED", "GEAR can select the checkered uniform")
+	_expect(CafEditRows.value(fresh, "uniform") == "RAGLAN", "a new fighter wears the first standard uniform")
+	_expect(CafEditRows.change(fresh, "uniform", 1) and fresh.uniform_style == 1 and CafEditRows.value(fresh, "uniform") == "SHARDS", "the uniforms are named")
 	_expect(CafEditRows.change(fresh, "uniform", -2) and fresh.uniform_style == CafStandardUniform.STYLES.size() - 1, "the uniforms cycle round")
 	_expect(CafProfile.from_dict(fresh.to_dict()).uniform_style == fresh.uniform_style and CafProfile.from_dict({}).uniform_style == 0, "the uniform is saved, and older saves wear the first")
 	_expect(fresh.appearance()["uniform_style"] == fresh.uniform_style, "the created fighter's appearance carries the uniform")
@@ -257,7 +257,7 @@ func _test_screen() -> void:
 	_expect(screen.category == -1, "○ goes back to the category column")
 	screen._process(0.016)
 	var rash: StandardMaterial3D = _worn(screen.preview_rig, "HumanRashGuard").material_override as StandardMaterial3D
-	_expect(rash.albedo_texture == CafStandardUniform.garment_texture(screen.profile.uniform_style), "the preview wears the selected standard uniform")
+	_expect(rash.albedo_texture == CafStandardUniform.garment_texture(screen.profile.uniform_style, "rashguard"), "the preview wears the selected standard uniform")
 	_expect(_short_sleeves(screen.preview_rig), "the default rash guard exposes the forearms")
 	# Kits come from the career STORE (CareerStore.wear): put one on the profile.
 	screen.profile.rashguard_kit = CafRashKits.ids()[0]
@@ -382,7 +382,7 @@ func _test_arena_blue_corner() -> void:
 	)
 	scene.caf_profile = CafProfile.load_saved()
 	scene.caf_profile.height_cm = 200
-	var rival: Dictionary = CareerRoster.all().filter(func(row: Dictionary) -> bool: return row.has("look"))[0]
+	var rival: Dictionary = CareerRoster.all().filter(func(row: Dictionary) -> bool: return row.has("look") and FileAccess.file_exists(RivalBody.PHOTO_SKIN % row.id))[0]
 	scene.red_name = rival.name
 	scene.red_roster_id = rival.id
 	scene.weight_kg_b = rival.weight_kg
@@ -407,7 +407,9 @@ func _test_arena_blue_corner() -> void:
 		is_equal_approx((scene.fighter_b.get_node("ModelRoot") as Node3D).scale.x, CafPhysique.height_scale(int(RivalBody.of(scene.red_name, scene.weight_kg_b)["height_cm"]))),
 		"the rival has his own height (RivalBody)"
 	)
-	_expect(scene.fighter_b.person == "face_%02d" % int(rival.look.face) and scene.fighter_b.bout_look.get("face") == rival.look.shape, "the red corner wears the roster preset and face sliders")
+	var worn: HumanAppearance = HumanAssembler.look_of(scene.fighter_b)
+	_expect(worn.skin_file == RivalBody.PHOTO_SKIN % rival.id and worn.residual_file == RivalBody.SHAPES % rival.id and worn.eye_file == RivalBody.PHOTO_EYE % rival.id, "the red corner wears the face of the athlete's photo")
+	_expect(scene.fighter_b.skeleton.get_node_or_null("HumanEyebrows") == null and scene.fighter_b.skeleton.get_node_or_null("HumanEyelashes") != null, "with the brows painted in the skin and the upper lashes on")
 	_expect(_short_sleeves(scene.fighter_a) and _short_sleeves(scene.fighter_b), "the default bout uses short sleeves in both corners")
 	_expect(not _wears(scene.fighter_a, "ufc_bjj_blue") and not _wears(scene.fighter_b, "ufc_bjj_red"), "the default bout uses standard uniforms")
 	scene.free()

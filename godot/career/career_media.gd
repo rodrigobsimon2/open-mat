@@ -285,7 +285,7 @@ static func _accept(state: CareerState, invite: Dictionary) -> bool:
 			if not CareerSponsorship.can_offer(state, entry):
 				return false
 			for ended: String in CareerSponsorship.sign(state, entry, int(invite["monthly"]), int(invite.get("level", 1))):
-				state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s ends with %s: %s signs a rival brand.") % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
+				CareerSponsorship.part(state, ended, entry)
 		CareerUfcInvite.KIND:
 			CareerUfcInvite.accept(state, invite)
 		"instructional":

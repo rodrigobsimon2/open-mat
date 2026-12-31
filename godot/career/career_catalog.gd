@@ -60,7 +60,7 @@ const ACTIONS: Array[Dictionary] = [
 ## (CareerSponsorship.conflicts). Fuji Mats and Monster sponsor the events, not the
 ## athlete (same day): they stay on the arenas and make no offers.
 ## monthly: what a finished quest pays (the old monthly fee, operator 17/12/2026). goal / goal_target: the brand's quest, a result to reach in
-## CareerSponsorship.QUEST_MONTHS (the target grows with the deal level). Tier (2
+## CareerSponsorship.QUEST_MONTHS (the target grows with the deal level). Tier (1 starter, 2
 ## regional, 3 global) terms: CareerSponsorship.TIERS; the record each asks for:
 ## CareerSponsorMerit. Only real brands (operator 15/12/2026).
 ## tone: how the brand wants its athlete to talk (CareerImage, operator
@@ -88,6 +88,9 @@ const SPONSORS: Array[Dictionary] = [
 	# outras, nivele isso"; it was the one global brand of the kind). The numbers are mine.
 	{"id": "braus", "name": "Braus", "tier": 2, "category": "FIGHTWEAR", "monthly": 700, "goal": "podiums", "goal_target": 1, "followers_min": 2000, "store": true},
 	{"id": "oakley", "name": "Oakley", "tier": 3, "tone": "humble", "category": "SPORTSWEAR", "monthly": 2500, "goal": "podiums", "goal_target": 2, "followers_min": 5500},
+	# The house brand (operator 30/12/2026): the help with the costs of whoever is arriving
+	# (CareerSponsorship.welcome, RivalSponsors). It pays far below the others.
+	{"id": "open_mat", "name": "Open Mat", "tier": 1, "category": "FIGHTWEAR", "monthly": 150, "goal": "events", "goal_target": 2, "followers_min": 0, "store": true},
 ]
 
 const ORGS: Dictionary = {
@@ -138,7 +141,7 @@ const DARK_LOGOS: PackedStringArray = [
 	"unity", "adidas", "oakley", "streetx", "braus", "reebok", "albino_and_preto", "tatami", "gatorade",
 	"jitsmagazine", "kingz", "fight_sports", "push_press_bjj",
 	"six_blades", "bjj_mental_models", "red_bull", "b_team", "bjj_heroes", "youtube_one",
-	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel", "growth", "connect_cast",  # the last two: operator 19/12/2026
+	"vf_comunica", "hayabusa", "10th_planet", "jocko_fuel", "growth", "connect_cast", "open_mat",  # the last two: operator 19/12/2026
 ]
 
 
@@ -224,6 +227,7 @@ const REPRESENTATIVES: Dictionary = {
 	"streetx": ["Jarrah Coelho", "ATHLETE PARTNERSHIPS"],
 	"levelxblack": ["Dario Venn", "ATHLETE PARTNERSHIPS"],
 	"braus": ["Tess Harrigan", "ATHLETE PARTNERSHIPS"],
+	"open_mat": ["Caio Brandt", "ATHLETE SUPPORT"],
 	"red_bull": ["Anika Brodersen", "ATHLETE MARKETING"],
 	"gatorade": ["Malcolm Reyes", "ATHLETE MARKETING"],
 	"jocko_fuel": ["Wade Kessler", "ATHLETE MARKETING"],

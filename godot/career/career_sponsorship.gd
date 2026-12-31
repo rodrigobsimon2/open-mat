@@ -20,10 +20,16 @@ extends RefCounted
 ##   a renewal offer that keeps the level.
 ## - One brand of each CareerCatalog.SPONSOR_CATEGORIES at a time; while it runs no
 ##   other brand of its category signs (can_sign).
+## - Tier 1 STARTER BRAND: Open Mat, 12 months (operator 30/12/2026: "deixe a open mat
+##   brand patrocinando novos atletas que entram no circuito inclusive a gente, ela paga
+##   bem abaixo das outras mas é a ajuda de custo"). It signs every new career (welcome),
+##   asks for no record, pays for events fought whatever the result, and gives way to any
+##   other brand of the category.
 ## Example: CareerSponsorship.quest_text(state, state.sponsors["kingz"])
 ##   -> "2 PODIUMS · 1/2 · 9 WK LEFT"
 
 const TIERS: Dictionary = {
+	1: {"name": "STARTER BRAND", "months": 12, "followers_month": 0},
 	2: {"name": "REGIONAL BRAND", "months": 6, "followers_month": 0},
 	3: {"name": "GLOBAL BRAND", "months": 12, "followers_month": 60},
 }
@@ -124,6 +130,15 @@ static func signed_in(state: CareerState, wanted: String) -> String:
 	return ""
 
 
+static func locked_by(state: CareerState, entry: Dictionary) -> PackedStringArray:
+	## The running deals that keep this brand from signing: Open Mat's help never does.
+	var out: PackedStringArray = []
+	for sponsor_id: String in conflicts(state, entry):
+		if int(CareerCatalog.sponsor(sponsor_id)["tier"]) > 1:
+			out.append(sponsor_id)
+	return out
+
+
 static func can_offer(state: CareerState, entry: Dictionary) -> bool:
 	## Not signed yet, the athlete's tone suits the brand and the signed brand of its
 	## category, if any, is a lower tier (it would be replaced).
@@ -144,7 +159,7 @@ static func can_sign(state: CareerState, entry: Dictionary) -> bool:
 	## not signed yet. While a deal of the category runs no other brand of it signs
 	## (operator 19/12/2026: "bloqueie o sign de outras marcas quando eu estou vigente em
 	## uma marca"; two ✕ used to end the running deal and sign the rival).
-	if entry.is_empty() or state.sponsors.has(str(entry["id"])) or not conflicts(state, entry).is_empty():
+	if entry.is_empty() or state.sponsors.has(str(entry["id"])) or not locked_by(state, entry).is_empty():
 		return false
 	return CareerImage.accepts(state, entry) and CareerSponsorMerit.met(state, entry)
 
@@ -157,7 +172,7 @@ static func choose(state: CareerState, sponsor_id: String) -> bool:
 		return false
 	var monthly: int = roundi(int(entry["monthly"]) * CareerImage.offer_factor(state, entry))
 	for ended: String in CareerSponsorship.sign(state, entry, monthly):
-		state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s ends with %s: %s signs a rival brand.") % [CareerCatalog.sponsor(ended)["name"], state.athlete_label(), entry["name"]], 0)
+		part(state, ended, entry)
 	state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s signs %s.") % [entry["name"], state.athlete_label()], SIGNING_FOLLOWERS)
 	state.followers = maxi(0, state.followers + SIGNING_FOLLOWERS)
 	return true
@@ -166,7 +181,22 @@ static func choose(state: CareerState, sponsor_id: String) -> bool:
 const SIGNING_FOLLOWERS: int = 40
 
 
-static func sign(state: CareerState, entry: Dictionary, monthly: int, start_level: int = 1) -> PackedStringArray:
+static func part(state: CareerState, ended: String, entry: Dictionary) -> void:
+	## The brand `ended` leaves because the athlete signed `entry`.
+	var name: String = str(CareerCatalog.sponsor(ended)["name"])
+	if int(CareerCatalog.sponsor(ended)["tier"]) == 1:
+		state.post(ended, LocalText.message("%s is behind you now, so our help did its job. Good luck out there.") % entry["name"], 0)
+		return
+	state.post(CareerCatalog.GENERAL_NEWS, LocalText.message("%s ends with %s: %s signs a rival brand.") % [name, state.athlete_label(), entry["name"]], 0)
+
+
+static func welcome(state: CareerState) -> void:
+	## Open Mat signs whoever starts a career.
+	var entry: Dictionary = CareerCatalog.sponsor(CafStandardUniform.BRAND)
+	CareerSponsorship.sign(state, entry, int(entry["monthly"]), 1, LocalText.message("We back whoever is arriving on the circuit. It is a small help with the costs, until a bigger brand signs you."))
+
+
+static func sign(state: CareerState, entry: Dictionary, monthly: int, start_level: int = 1, opening: String = "") -> PackedStringArray:
 	## Signs `entry` at `start_level` (a renewal keeps the old level), ending the deal of
 	## the same category; returns the ended ids. The brand writes its first quest.
 	var ended: PackedStringArray = conflicts(state, entry)
@@ -174,14 +204,14 @@ static func sign(state: CareerState, entry: Dictionary, monthly: int, start_leve
 		state.sponsors.erase(sponsor_id)
 	var signed: Dictionary = new_deal(entry, monthly, state.stamp(), start_level)
 	state.sponsors[str(entry["id"])] = signed
-	_write_quest(state, entry, signed, LocalText.message("Welcome to the team."))
+	_write_quest(state, entry, signed, opening if not opening.is_empty() else LocalText.message("Welcome to the team."))
 	return ended
 
 
 static func record_bout(state: CareerState, summary: CareerResults.Summary) -> void:
 	## A bout's result moves every deal's quest; a finished one pays in the summary.
 	var earned: Dictionary = {
-		"wins": summary.won, "subs": summary.won and summary.method == "submission", "podiums": summary.placement > 0,
+		"wins": summary.won, "subs": summary.won and summary.method == "submission", "podiums": summary.placement > 0, "events": summary.event_over,
 	}
 	for sponsor_id: String in state.sponsors.keys():
 		var signed: Dictionary = state.sponsors[sponsor_id]

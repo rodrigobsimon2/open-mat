@@ -34,7 +34,7 @@ var monthly_fatigue: int = MIN_FATIGUE:
 	set(value):
 		monthly_fatigue = clampi(value, MIN_FATIGUE, MAX_FATIGUE)
 		if monthly_fatigue == MAX_FATIGUE:
-			injured = true
+			CareerInjury.overuse(self)
 ## Fraction of a skill point carried between weeks (the overtraining cut
 ## makes training pay fractions: CareerWeek.run_week).
 ## Camp work banked toward each rating's next free point (CareerTraining), by rating key.
@@ -48,7 +48,12 @@ var teaching_at_gym: bool = false
 ## Classes taught this month, by academy id (one academy since 16/12/2026).
 var coaching_weeks_by_gym: Dictionary = {}
 var last_coaching_stamp: int = -1
-var injured: bool = false
+## The injury he carries, {} when healthy (CareerInjury): {"part", "grade", "weeks" left,
+## "seen" (CareerInjuryModal showed it), "clinic"}.
+var injury: Dictionary = {}
+var injured: bool:
+	get:
+		return not injury.is_empty()
 ## Week stamp whose camp already ran (-1 = none). In an event week the camp runs
 ## before FIGHT DAY (operator 30/11/2026); advancing that week does not run it again.
 var camp_stamp: int = -1
@@ -63,6 +68,8 @@ var flo_season: int = 0
 ## "firsts", "is_player"}], "place" (the player's, 0 = not a candidate), "votes"}.
 var awards: Array[Dictionary] = []
 var roster_log: Dictionary = {}
+## Who sponsors each rival (RivalSponsors): roster id -> {"brand", "kit"}.
+var rival_sponsors: Dictionary = {}
 ## The roster since the first season (CareerCircuit): {"ovr", "retired", "rookies"}.
 var circuit: Dictionary = {}
 ## CareerRelations: -100..100 per roster id, the challenge accepted ({"id"}), the week of
@@ -76,6 +83,9 @@ var ufc_bjj_rank: int = 0
 ## CareerUfcBjj: who holds each UFC BJJ belt (division -> roster id or "player") and the
 ## athlete's fight night wins in a row.
 var ufc_belts: Dictionary = {}
+## Whose champions the belts above started with: 0 the best of each division (saves up to
+## 1.0.19), 1 the real ones (CareerUfcBjj.CHAMPIONS).
+var ufc_champions: int = 1
 var ufc_run: int = 0
 var adcc_qualified: bool = false
 ## Exclusivity contract ({} = free agent): UFC BJJ {"org", "fights_left", "show", "win",
@@ -241,7 +251,11 @@ static func from_dict(data: Dictionary) -> CareerState:
 		if not result.has("absolute"):
 			result["absolute"] = str(result.get("event", "")).ends_with(" ABSOLUTE")
 	if state.monthly_fatigue == MAX_FATIGUE:
-		state.injured = true
+		CareerInjury.overuse(state)
+	if bool(data.get("injured", false)):  # saves up to 1.0.19 only said that he was hurt
+		CareerInjury.overuse(state)
+	if not data.has("ufc_champions"):  # the real champions take every belt the athlete does not hold
+		state.ufc_belts = CareerUfcBjj.only_own(state.ufc_belts)
 	if not data.has("last_bout"):  # saves from before the rust rule start sharp
 		state.last_bout = state.stamp()
 	if not data.has("moves_owned"):  # saves from before the STORE sold moves keep every one
@@ -340,7 +354,7 @@ static func _fields() -> PackedStringArray:
 	return PackedStringArray([
 		"year", "month", "week", "cash", "debt", "weekly_energy", "monthly_fatigue", "followers",
 		"active_gym_id", "covers",
-		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injured", "ibjjf_results", "flo_points", "flo_season", "awards", "roster_log", "circuit", "ufc_belts", "ufc_run", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
+		"teaching_at_gym", "coaching_weeks_by_gym", "last_coaching_stamp", "injury", "ibjjf_results", "flo_points", "flo_season", "awards", "roster_log", "rival_sponsors", "circuit", "ufc_belts", "ufc_champions", "ufc_run", "relations", "challenge", "athlete_message_stamp", "partner_until", "feud", "ufc_bjj_rank",
 		"adcc_qualified", "active_contract", "sponsors", "instructionals_owned", "slots",
 		"registrations", "absolute_entries", "adcc_shirtless", "ibjjf_leggings", "fought_events", "feed", "latest_interview", "interview_followers", "invites", "unread_feed", "season_wins",
 		"season_subs", "season_podiums", "rival_name", "training", "session_grades", "athlete", "camp_stamp",

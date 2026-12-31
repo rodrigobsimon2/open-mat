@@ -2,6 +2,8 @@ extends SceneTree
 ## Brackets of the career day: seeded by ranking, any field size, byes for the best
 ## seeds (operator 13/12/2026), and what weight does in a bout (WeightEdge).
 
+## Athletes seen with the face of a photo (_expect_look).
+var _photos: int = 0
 var _passed: int = 0
 var _failed: int = 0
 
@@ -70,14 +72,27 @@ func _test_rival_look() -> void:
 	var active: Dictionary = CareerRoster.all(old)[0]
 	_expect(active.name == row.name and old.roster_log[active.id].w == 3, "old results stay attached to the current name")
 	for athlete: Dictionary in CareerRoster.all():
-		if not athlete.has("look"):
-			continue
-		var saved := CareerRoster.look_for(athlete.id)
-		var applied := RivalBody.of(athlete.name, athlete.weight_kg, saved)
-		_expect(applied.character == "face_%02d" % int(saved.face) and applied.hair_style == saved.hair_style and applied.beard == saved.beard and applied.get("face", {}) == saved.get("shape", {}), "valid CAF settings for " + athlete.id)
-		_expect(not saved.has("residual") or applied.get("residual", "") == RivalBody.SHAPES % saved.residual, "the head shape file of " + athlete.id)
+		if athlete.has("look"):
+			_expect_look(athlete)
 	_expect(not RivalBody.of("Test", 82.0, {"residual": "../x"}).has("residual") and not RivalBody.of("Test", 82.0, {"residual": "nobody"}).has("residual"), "a shape file only when it exists in the roster folder")
+	_expect(_photos == 121, "121 athletes wear the face of their photo (%d)" % _photos)
+	var chen := CareerRoster.look_for("heavy_07")
+	_expect(RivalBody.of("Jozef Chen", 93.0, chen).hair_style == Haircuts.number_of("long03"), "a look may name the long hair no rival draws")
 	_expect(CareerRoster.look_for("").is_empty() and CareerRoster.look_for("rookie_1").is_empty(), "generated rivals keep the draw")
+
+
+func _expect_look(athlete: Dictionary) -> void:
+	## A face from a photo brings its own brows, beard, eyes and skin; the others are drawn.
+	var saved := CareerRoster.look_for(athlete.id)
+	var applied := RivalBody.of(athlete.name, athlete.weight_kg, saved)
+	if saved.has("residual") and FileAccess.file_exists(RivalBody.PHOTO_SKIN % saved.residual):
+		_photos += 1
+		var scan: Dictionary = applied.get("scan", {})
+		_expect(scan.get("residual", "") == RivalBody.SHAPES % saved.residual and FileAccess.file_exists(scan.get("eye", "")), "the photo's head, skin and eyes of " + athlete.id)
+		_expect(applied.hair_style == saved.hair_style and applied.beard == 0 and not Array(RivalBody.DRAWN).any(func(key: String) -> bool: return key in applied), "and nothing drawn over them: " + athlete.id)
+		return
+	_expect(applied.character == "face_%02d" % int(saved.face) and applied.hair_style == saved.hair_style and applied.beard == saved.beard and applied.get("face", {}) == saved.get("shape", {}), "valid CAF settings for " + athlete.id)
+	_expect(not saved.has("residual") or applied.get("residual", "") == RivalBody.SHAPES % saved.residual, "the head shape file of " + athlete.id)
 
 
 ## Operator 26/12/2026: "deixe só ele [João Gabriel]", and João Pedro with his own photo.
@@ -96,10 +111,10 @@ func _test_roster_in_the_bracket() -> void:
 	## Operator 19/12/2026: a roster of 15 per division, with rating, record and a life.
 	var roster: Array[Dictionary] = CareerRoster.all()
 	## Operator 25/12/2026: seven athletes he named come on top of the ranked fifteen, and
-	## João Pedro on 26/12/2026, once the ranked João Rocha turned out to be João Gabriel. Diogo and Mica left on 29/12/2026:
-	## neither fought a slam in two seasons.
+	## João Pedro on 26/12/2026, once the ranked João Rocha turned out to be João Gabriel. On
+	## 30/12/2026 he sent photos of eight more, and of Diogo and Mica, who came back.
 	var asked: Array[Dictionary] = roster.filter(func(row: Dictionary) -> bool: return int(str(row["id"]).get_slice("_", 1)) >= 20)
-	_expect(roster.size() - asked.size() == 15 * CareerRoster.divisions().size() and asked.size() == 6, "15 ranked athletes in each of the 9 divisions and the 6 asked for: %d" % roster.size())
+	_expect(roster.size() - asked.size() == 15 * CareerRoster.divisions().size() and asked.size() == 16, "15 ranked athletes in each of the 9 divisions and the 16 asked for: %d" % roster.size())
 	_test_two_joaos(roster)
 	var names: Dictionary = {}
 	for athlete: Dictionary in roster:

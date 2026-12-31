@@ -62,9 +62,9 @@ MPFB (GPL) e os assets CC0 ficam fora do repositório (`tools/setup_mpfb.sh`).
 
 ## Roupas
 
-- **Uniforme padrão** (`CafStandardUniform`): quatro tecidos feitos em HTML por
-  `tools/uniform_textures/` (`render.sh`). O adversário veste o da academia dele, nunca o mesmo do
-  jogador. No bowl do UFC BJJ os dois vestem o kit do evento (`EventKits`).
+- **Uniforme padrão** (`CafStandardUniform`): os quatro kits da Open Mat (RAGLAN, SHARDS, CAMO,
+  ZEBRA), os mesmos que a STORE vende. Quem não tem kit veste um deles; o adversário, o da academia
+  dele, nunca o mesmo do jogador. No bowl do UFC BJJ os dois vestem o kit do evento (`EventKits`).
 - **Kits:** procedimento e armadilhas na skill `kit-adaptation`. `tools/rashguard_kit` (Rust) pinta
   sobre `inputs/kit_garments.glb`. Se a roupa mudar de forma, remeça os pontos em `src/fit.rs` e
   `src/shorts.rs` e reasse todos.

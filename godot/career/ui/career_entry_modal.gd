@@ -29,6 +29,9 @@ func build() -> void:
 	var fatigue: int = hub.session.state.monthly_fatigue
 	if fatigue >= 50:
 		body.add_child(CareerFifa.text(LocalText.message("⚠ FATIGUE %d: STAMINA STARTS LOWER ON FIGHT DAY") % fatigue, 18, CareerStyle.ALERT, true))
+	var hurt: String = CareerInjuryModal.warning(hub.session.state)
+	if not hurt.is_empty():
+		body.add_child(CareerFifa.wrap(hurt, 18, CareerStyle.ALERT, ROW_WIDTH))
 	if event.org == "ADCC":
 		shirt_button = _row(_toggle_shirt)
 	if not event.invite_only:

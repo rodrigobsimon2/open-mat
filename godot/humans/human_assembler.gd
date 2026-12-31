@@ -43,10 +43,11 @@ static func dress(rig: FighterRig, look: HumanAppearance) -> int:
 
 
 static func _wear_head(rig: FighterRig, look: HumanAppearance, weights: Dictionary) -> Array[MeshInstance3D]:
+	var painted: bool = not look.eye_file.is_empty()  # a photo's face: the brows are in its skin
 	var worn: Array[MeshInstance3D] = [
-		_wear(rig, "HumanEyes", "eyes", [], weights, HumanMaterials.eyes(look)),
-		_wear(rig, "HumanEyebrows", "eyebrows", [], weights, HumanMaterials.eyebrows(look)),
-		_wear(rig, "HumanEyelashes", "eyelashes", [], weights, HumanMaterials.eyelashes()),
+		_wear(rig, "HumanEyes", "eyes", [], weights, HumanMaterials.eyes(look), residual_of("eyes", look)),
+		null if painted else _wear(rig, "HumanEyebrows", "eyebrows", [], weights, HumanMaterials.eyebrows(look)),
+		_wear(rig, "HumanEyelashes", "eyelashes", [], weights, HumanMaterials.eyelashes(), residual_of("eyelashes", look)),
 		_wear(rig, "HumanTeeth", "teeth", [], weights, HumanMaterials.teeth()),
 	]
 	for mesh: MeshInstance3D in worn:
@@ -142,15 +143,17 @@ static func reshape(rig: FighterRig, muscle: float, weight: float) -> bool:
 	for node: Node in rig.skeleton.get_children():
 		if node.has_meta(PART_META):
 			var source: Array = node.get_meta(PART_META)
-			(node as MeshInstance3D).mesh = mixed_mesh(source[0], source[1], weights, _residual_of(source[0], look))
+			(node as MeshInstance3D).mesh = mixed_mesh(source[0], source[1], weights, residual_of(source[0], look))
 	# The hair follows the head's new shape.
 	_shave(rig)
 	_grow_hair(rig, look, weights)
 	return true
 
 
-static func _residual_of(id: String, look: HumanAppearance) -> String:
-	return look.residual_file if id == "body" else ""
+static func residual_of(id: String, look: HumanAppearance) -> String:
+	## A photo's face also places the eyeballs and the upper lashes; a scan, only the head.
+	var around: bool = not look.eye_file.is_empty() and id in ["eyes", "eyelashes"]
+	return look.residual_file if id == "body" or around else ""
 
 
 static func part(id: String) -> HumanPart:
@@ -163,7 +166,7 @@ static func part(id: String) -> HumanPart:
 
 
 static func mixed_mesh(id: String, slots: PackedStringArray, weights: Dictionary, residual: String = "") -> ArrayMesh:
-	## `residual` is the path of a scanned face's correction, only for the body.
+	## `residual` is the path of a face's correction (FaceResidual).
 	var key: String = "%s|%s|%s|%s" % [id, slots, weights, residual]
 	if _mixed.has(key):
 		return _mixed[key]

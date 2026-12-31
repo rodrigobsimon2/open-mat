@@ -74,39 +74,6 @@ static func gym_id(gym: String) -> String:
 	return gym.to_lower()
 
 
-## How many of each division wear a brand's kit instead of their academy's fabric.
-const KIT_PLACES: int = 5
-## The UFC BJJ's own uniform (EventKits), never a rival's choice.
-const EVENT_BRAND: String = "hayabusa"
-
-
-static func brand_kits(athlete: Dictionary, state: CareerState = null) -> Dictionary:
-	## {"rashguard_kit", "trunks_kit"} of one brand for the best KIT_PLACES of a division
-	## in the career's year (operator 19/12/2026: "os que estão em rankings mais altos
-	## não podem usar kits genericos e sim os kits das marcas"); {} for the others. The
-	## brand is his own, by id. At a UFC BJJ card EventKits still dresses everyone.
-	var better: int = in_division(str(athlete["division"]), state).filter(func(row: Dictionary) -> bool: return int(row["overall"]) > int(athlete["overall"])).size()
-	if better >= KIT_PLACES:
-		return {}
-	var shirts: Dictionary = _by_brand(CafRashKits.kits())
-	var shorts: Dictionary = _by_brand(CafTrunksKits.catalog.kits())
-	var brands: Array = shirts.keys().filter(func(brand: String) -> bool: return shorts.has(brand) and brand != EVENT_BRAND)
-	if brands.is_empty():
-		return {}
-	brands.sort()
-	var pick: int = absi(hash(str(athlete["id"])))
-	var brand: String = brands[pick % brands.size()]
-	return {"rashguard_kit": shirts[brand][pick / 7 % shirts[brand].size()], "trunks_kit": shorts[brand][pick / 7 % shorts[brand].size()]}
-
-
-static func _by_brand(kits: Array) -> Dictionary:
-	var out: Dictionary = {}
-	for kit: Dictionary in kits:
-		if not str(kit.get("brand", "")).is_empty():
-			out.get_or_add(str(kit["brand"]), []).append(str(kit["id"]))
-	return out
-
-
 static func record_of(state: CareerState, athlete: Dictionary) -> Vector2i:
 	## (wins, losses): the ones he arrived with plus the career's.
 	var log: Dictionary = state.roster_log.get(str(athlete["id"]), {}) if state != null else {}

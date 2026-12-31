@@ -50,23 +50,33 @@ pub fn division_of(label: &str) -> Option<usize> {
 
 /// Athletes the operator asked for by name (25/12/2026: "adicione esses atletas ao
 /// roster"), who are on neither ranking: division, name, gym, flag, year of birth and the
-/// place they are rated as (0 = a division's first), and the name BJJ Heroes lists them
-/// under when it is another. They come after the ranked fifteen,
-/// with ids from 20 on, and move nobody. Gym, flag and year are used when no page says.
-pub const EXTRAS: [(&str, &str, &str, &str, u32, usize, &str); 8] = [
+/// place they are rated as (0 = a division's first), and the name BJJ Heroes or Nogipedia lists
+/// them under when it is another. They come after the ranked fifteen,
+/// with ids from 20 on, and move nobody. Gym, flag and year are used when no page says. A new
+/// one goes after the others of the division, or their ids move (30/12/2026: eight came with
+/// their photos; divisions from BJJ Heroes, Mason Fowler's from his 205 lb belt).
+pub const EXTRAS: [(&str, &str, &str, &str, u32, usize, &str); 16] = [
+    ("rooster", "Jalen Fonacier", "Alliance", "us", 2005, 0, "Michael Jalen Fonacier"),
     ("lightfeather", "Mikey Musumeci", "Pedigo Submission Fighting", "us", 1996, 0, "Michael Musumeci"),
     ("feather", "Diogo Reis", "AGR Jiu-Jitsu", "br", 2002, 0, ""),
     ("feather", "Gabriel Sousa", "ZR Team", "br", 1997, 1, ""),
     ("feather", "Fabricio Andrey", "Alliance", "br", 2000, 2, ""),
+    ("light", "Andy Murasaki", "AOJ", "br", 2000, 1, ""),
     ("middle", "Kade Ruotolo", "Atos", "us", 2003, 0, ""),
     ("middle", "Mica Galvão", "Thyago Martins BJJ Academy", "br", 2003, 0, "Micael Galvao"),
+    ("middle", "Tainan Dalpra", "AOJ", "br", 2000, 0, ""),
     ("mediumheavy", "Tye Ruotolo", "Atos", "us", 2003, 0, ""),
+    ("mediumheavy", "William Tackett", "Syndicate MMA", "us", 2001, 1, ""),
+    ("mediumheavy", "Jay Rodriguez", "B-Team", "us", 2002, 3, "Jacob Rodriguez"),
+    ("heavy", "Mason Fowler", "Caio Terra Association", "us", 1993, 0, ""),
+    ("heavy", "Nicholas Meregali", "Kingsway Jiu-Jitsu", "br", 1994, 0, ""),
     ("superheavy", "João Pedro Nicolite", "Caio Terra Association Brasil", "br", 2002, 2, "João Nicolite Rocha"),
+    ("ultraheavy", "Roberto Abreu", "Fight Sports", "br", 1980, 4, "Roberto Cyborg Abreu"),
 ];
-/// Extras the operator took off the roster (29/12/2026: "nenhum dos dois lutou nenhum slam esse
-/// ano ou no ano anterior"). Their rows stay in EXTRAS: they hold the numbers of the ids after
-/// them, and keep the two off the ranked places. A save that knew one treats him as retired.
-pub const LEFT: [&str; 2] = ["Diogo Reis", "Mica Galvão"];
+/// Extras the operator took off the roster. Their rows stay in EXTRAS: they hold the numbers of
+/// the ids after them, and keep them off the ranked places. A save that knew one treats them as
+/// retired. Empty since 30/12/2026, when Diogo Reis and Mica Galvão came back with new photos.
+pub const LEFT: [&str; 0] = [];
 
 /// Whether an athlete of the lists is out of the game. Example: has_left("Kade Ruotolo") -> false
 pub fn has_left(name: &str) -> bool {
@@ -92,11 +102,29 @@ pub fn placed_instead(division: &str, mut rows: Vec<Ranked>) -> Vec<Ranked> {
 /// The first rank an extra takes: his id is the rank plus one.
 pub const EXTRA_RANK: usize = 19;
 
+/// Body weights in kg found on their pages; everyone else's is drawn inside the division. BJJ
+/// Heroes: William Tackett and Jay Rodriguez (his ADCC weight); Mason Fowler defends at 205 lb.
+const WEIGHTS: [(&str, f32); 3] = [("William Tackett", 84.0), ("Jay Rodriguez", 87.9), ("Mason Fowler", 93.0)];
+
 /// An extra rated as the athlete at `place` of his division.
 pub fn rated(mut athlete: Athlete, place: usize) -> Athlete {
+    athlete.weight_kg = WEIGHTS.iter().find(|row| row.0 == athlete.name).map(|row| row.1).unwrap_or(athlete.weight_kg);
     athlete.overall = (86 - (place as i32 * 24 + 7) / 14 + athlete.style.tune) as u32;
     athlete.ibjjf_base = (210.0 * 0.8f32.powi(place as i32)).round() as u32;
     athlete.flo_base = (1000.0 * 0.85f32.powi(place as i32)).round() as u32;
+    athlete
+}
+
+/// UFC BJJ's men's champions on 30/12/2026 and the least a champion is rated (calibration): two
+/// of them come from low places of the IBJJF and Flo rankings, which they do not fight for.
+const UFC_CHAMPIONS: [&str; 5] = ["Jalen Fonacier", "Renato Canuto", "Andrew Tackett", "William Tackett", "Mason Fowler"];
+const CHAMPION_OVERALL: u32 = 84;
+
+/// A UFC BJJ champion rated as one. Everyone else as they were.
+pub fn titled(mut athlete: Athlete) -> Athlete {
+    if UFC_CHAMPIONS.contains(&athlete.name.as_str()) {
+        athlete.overall = athlete.overall.max(CHAMPION_OVERALL);
+    }
     athlete
 }
 
@@ -133,9 +161,10 @@ pub fn merged(division: &str, ibjjf: &[Ranked], flo: &[Ranked]) -> Vec<Ranked> {
 
 /// One athlete under two names in the two rankings, confirmed by the operator
 /// (25/12/2026): (the second entry's key, the one that stays). His rule, same day: "quem
-/// usa a mesma foto é a mesma pessoa" (the last seven pairs; Wallisson is on two
-/// divisions' lists and stays in the lighter one).
-const SAME_PERSON: [(&str, &str); 11] = [
+/// usa a mesma foto é a mesma pessoa" (the seven pairs from Christopher Tran on; Wallisson is on two
+/// divisions' lists and stays in the lighter one). The last two were confirmed on 30/12/2026: the IBJJF
+/// lists Everton Celio de Souza Teixeira and Marcos Antonio Gomes Guedes.
+const SAME_PERSON: [(&str, &str); 13] = [
     ("vinicius trator", "vinicius gazola"),
     ("emilio hernandez", "emilio rodriguez"),
     ("elder cruz", "elder hernandez"),
@@ -147,15 +176,22 @@ const SAME_PERSON: [(&str, &str); 11] = [
     ("lukas pessoa", "lukas freitas"),
     ("bernardo albuquerque", "bernardo mastrangelo"),
     ("kleber alves", "kleber barbosa"),
+    ("everton teixiera", "everton teixeira"),
+    ("marcos gomes", "marcos guedes"),
 ];
 /// The athlete who took a merged entry's place: (division, rank, number of his id, which of
 /// the next in line he is, 0 = the sixteenth). A new id, so that he never inherits the old
 /// entry's results, face or save data. Feather skips its sixteenth, Cole Abate, who is the
 /// first of the next division.
-const REPLACEMENTS: [(&str, usize, usize, usize); 11] = [
+const REPLACEMENTS: [(&str, usize, usize, usize); 13] = [
     ("superheavy", 12, 16, 0), ("rooster", 2, 16, 0), ("lightfeather", 7, 16, 1), ("lightfeather", 11, 17, 0),
     ("ultraheavy", 7, 16, 0), ("feather", 14, 16, 1), ("superheavy", 5, 17, 1), ("rooster", 12, 17, 1), ("rooster", 13, 18, 2), ("light", 13, 16, 0), ("heavy", 4, 16, 0),
+    ("rooster", 14, 19, 3), ("lightfeather", 6, 18, 2),
 ];
+
+/// The invented name Marcos Gomes had before he was merged. Free, it would go to Marcos
+/// Carrozzino and change his style in the careers under way.
+pub const HELD_NAME: &str = "Marcos Brandao";
 
 /// The second entry of an athlete who is on the lists under two names.
 pub fn is_alias(name: &str) -> bool {
@@ -174,13 +210,16 @@ pub fn person_key(name: &str) -> String {
     SAME_PERSON.iter().find(|pair| pair.0 == key).map(|pair| pair.1.to_string()).unwrap_or(key)
 }
 
+/// Surnames of more than one word, which the first-and-last rule would cut.
+const WHOLE_NAMES: [&str; 1] = ["Daniel de Groot"];
+
 /// A ranked athlete's name in the game: his own, as the ranking writes it (operator
 /// 25/12/2026, after the plan that reverses "sem lutadores reais": "agora você consegue
 /// seguir com os nomes e nacionalidade"). Two of the same name: the second keeps his
 /// middle names, else a number.
 pub fn real_name(real: &str, taken: &mut HashSet<String>) -> String {
     let words: Vec<&str> = real.split_whitespace().collect();
-    let short = if words.len() > 2 { format!("{} {}", words[0], words[words.len() - 1]) } else { words.join(" ") };
+    let short = if words.len() > 2 && !WHOLE_NAMES.contains(&real) { format!("{} {}", words[0], words[words.len() - 1]) } else { words.join(" ") };
     for name in [short.clone(), words.join(" ")] {
         if taken.insert(name.clone()) {
             return name;
@@ -312,7 +351,8 @@ pub fn athlete(division: usize, rank: usize, flo_rank: Option<usize>, source: Op
         style,
         wins,
         losses: known.map(|found| found.1).unwrap_or(6 + rank as u32 + roll("losses", 8) as u32),
-        submissions: record.map(|found| found.submissions.min(wins)).unwrap_or(wins * (30 + roll("subs", 30) as u32) / 100),
+        // The wins may be Nogipedia's and the submissions the BJJ Heroes ones, of a longer record.
+        submissions: record.map(|found| (found.submissions * wins / found.wins.max(1)).min(wins)).unwrap_or(wins * (30 + roll("subs", 30) as u32) / 100),
         born: if profile.born > 0 { profile.born } else { FIRST_SEASON - 22 - roll("age", 13) as u32 },
         country: profile.country.unwrap_or(COUNTRIES[roll("country", 10) as usize]),
         ibjjf_base: (210.0 * 0.8f32.powi(rank as i32)).round() as u32,
@@ -370,9 +410,33 @@ mod tests {
     }
 
     #[test]
+    fn a_champion_is_rated_as_one() {
+        let mut taken = HashSet::new();
+        let mut low = athlete(3, 10, None, None, &Profile::default(), &[], &mut taken);
+        low.name = "Renato Canuto".into();
+        assert!(low.overall < CHAMPION_OVERALL);
+        assert_eq!(titled(low).overall, CHAMPION_OVERALL);
+        let other = athlete(3, 11, None, None, &Profile::default(), &[], &mut taken);
+        let before = other.overall;
+        assert_eq!(titled(other).overall, before);
+    }
+
+    #[test]
+    fn pages_give_weight_and_record_of_the_same_length() {
+        let mut taken = HashSet::new();
+        let mut one = athlete(5, 19, None, None, &Profile::default(), &[], &mut taken);
+        one.name = "William Tackett".into();
+        assert_eq!(rated(one, 1).weight_kg, 84.0);
+        let row = ranked("Rui Lima");
+        let record = Record { wins: 100, losses: 10, submissions: 60, ..Default::default() };
+        let told = athlete(5, 0, None, Some((&row, Some(&record))), &Profile { born: 0, record: Some((50, 5)), country: None }, &[], &mut taken);
+        assert_eq!((told.wins, told.submissions), (50, 30), "Nogipedia's wins, the same share by submission");
+    }
+
+    #[test]
     fn who_left_is_an_extra_that_still_holds_his_number() {
         assert!(LEFT.iter().all(|name| EXTRAS.iter().any(|row| row.1 == *name)));
-        assert!(has_left("Mica Galvão") && !has_left("Kade Ruotolo"));
+        assert!(!has_left("Mica Galvão") && !has_left("Kade Ruotolo"));
     }
 
     #[test]
@@ -402,11 +466,20 @@ mod tests {
     }
 
     #[test]
+    fn the_two_rankings_names_of_one_person_are_one() {
+        for (flo, ibjjf) in [("Marcos Gomes", "Marcos Antonio Gomes Guedes"), ("Everton Teixiera", "Everton Celio de Souza Teixeira")] {
+            assert_eq!(person_key(flo), person_key(ibjjf));
+            assert!(is_alias(flo) && !is_alias(ibjjf));
+        }
+    }
+
+    #[test]
     fn keeps_the_real_name() {
         let mut taken = HashSet::new();
         assert_eq!(real_name("Ana  Maria Souza", &mut taken), "Ana Souza");
         assert_eq!(real_name("Ana Clara Souza", &mut taken), "Ana Clara Souza");
         assert_eq!(real_name("Rui Lima", &mut taken), "Rui Lima");
+        assert_eq!(real_name("Daniel de Groot", &mut taken), "Daniel de Groot");
     }
 
     #[test]

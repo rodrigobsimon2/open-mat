@@ -24,14 +24,15 @@ func slot_index(slot: String) -> int:
 func mixed(weights: Dictionary, wanted: PackedStringArray = [], residual: PackedByteArray = []) -> ArrayMesh:
 	## The slots in `wanted` (all when empty) as a mesh, one surface each, with
 	## the morphs in `weights` mixed in. Unknown morph names are ignored.
-	## `residual` (FaceResidual) corrects the "head" surface.
+	## `residual` (FaceResidual) corrects the head, and the eyes and lashes of a photo's face.
 	var mesh: ArrayMesh = ArrayMesh.new()
 	for index: int in slots.size():
 		if not wanted.is_empty() and not slots[index] in wanted:
 			continue
 		var arrays: Array = mixed_arrays(index, weights)
-		if slots[index] == FaceMesh.SLOT and not residual.is_empty():
-			arrays = FaceResidual.apply(arrays, residual)
+		if FaceResidual.SURFACES.has(slots[index]) and not residual.is_empty():
+			var whole: Array = FaceResidual.upper_lashes(arrays) if slots[index] == FaceResidual.LASHES else arrays
+			arrays = FaceResidual.apply(whole, residual, slots[index])
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh.surface_set_name(mesh.get_surface_count() - 1, slots[index])
 	return mesh

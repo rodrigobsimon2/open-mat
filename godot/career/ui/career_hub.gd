@@ -131,6 +131,7 @@ func _ready() -> void:
 		open_fight_day(true)
 	else:
 		switch_tab(0)
+		announce_injury.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -316,6 +317,7 @@ func close_modal(modal: CareerModal) -> void:
 		content.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 		refresh_all()
 		current_view().focus_default()
+		announce_injury.call_deferred()  # after what the window closing opens next
 		return
 	var top: CareerModal = modals[modals.size() - 1]
 	top.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
@@ -393,6 +395,13 @@ func close_fight_day() -> void:
 	switch_tab(0)
 	if report != null:
 		open_modal(CareerMonthReport.create(self, report))
+	announce_injury()
+
+
+func announce_injury() -> void:
+	## A new injury opens its window as soon as no other is up and no event is going on.
+	if modals.is_empty() and session.cup == null and session.state.injured and not bool(session.state.injury.get("seen", false)):
+		open_modal(CareerInjuryModal.create(self))
 
 
 func step_on_the_mat() -> void:

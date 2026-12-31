@@ -1,0 +1,33 @@
+# Landmarks of open_mat_shards_art.png (Shards Rash Guard | Open Mat, 2048x1143: front on the left, back on
+# the right), the upper half of the operator's flat sketch (30/12/2026), drawn with short
+# sleeves, for `rashguard_kit kit`. Elbows and cuffs continue each sleeve edge past the
+# drawn hem: elbow = root + 2.7 x (hem - root), cuff = elbow + 2 x (elbow - root).
+sleeves short
+
+# name       front_x front_y   back_x back_y
+neck_l          446   242     1337   203
+neck_c          568   305     1478   225
+neck_r          693   242     1620   203
+shoulder_l      291   259     1201   259
+shoulder_r      845   259     1755   259
+armpit_l        314   564     1224   564
+armpit_r        822   564     1732   564
+waist_l         327   828     1238   798
+waist_r         810   828     1719   798
+hem_l           324  1123     1233  1123
+hem_c           568  1142     1478  1142
+hem_r           813  1123     1723  1123
+chest_c         568   564     1478   564
+waist_c         568   828     1478   798
+elbow_l_up     -124  1117      786  1114
+elbow_l_lo      247   739     1160   736
+cuff_l_up      -954  2833      -44  2824
+cuff_l_lo       113  1089     1032  1080
+elbow_r_up     1263  1114     2173  1114
+elbow_r_lo      892   739     1802   736
+cuff_r_up      2099  2824     3009  2824
+cuff_r_lo      1032  1089     1942  1080
+
+# The logos keep their drawn proportions.
+keep front 362 396 774 586
+keep back 1280 350 1686 544

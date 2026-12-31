@@ -10,8 +10,9 @@ extends RefCounted
 ## Example: CareerSponsorMerit.met(state, CareerCatalog.sponsor("tatami"))
 
 const TOP_FOLLOWERS: int = 10000
-## By CareerCatalog "tier": 2 regional, 3 global.
+## By CareerCatalog "tier": 1 starter (Open Mat, no record asked), 2 regional, 3 global.
 const MARKS: Dictionary = {
+	1: {"events": 0, "wins": 0, "podiums": 0, "gold": false},
 	2: {"events": 8, "wins": 15, "podiums": 3, "gold": false},
 	3: {"events": 20, "wins": 40, "podiums": 8, "gold": true},
 }
@@ -93,6 +94,7 @@ static func record_asks(state: CareerState, level: int, followers: int) -> Array
 		_ask("PODIUMS", podiums(state), int(marks["podiums"])),
 		_ask("FOLLOWERS", state.followers, followers),
 	]
+	rows = rows.filter(func(row: Dictionary) -> bool: return int(row["need"]) > 0)
 	if marks["gold"]:
 		rows.append({"label": "GOLD AT A MAJOR EVENT", "have": -1, "need": -1, "met": CareerUfcInvite.has_qualifying_gold(state)})
 	return rows

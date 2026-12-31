@@ -44,7 +44,7 @@ fn main() {
     if flo.is_empty() {
         eprintln!("no {}: the roster comes from the IBJJF ranking alone", cache.join("flo.tsv").display());
     }
-    let mut taken = HashSet::new();
+    let mut taken = HashSet::from([roster::HELD_NAME.to_string()]);
     let mut athletes = Vec::new();
     let mut photos = String::new();
     let mut pages = 0;
@@ -81,6 +81,7 @@ fn main() {
                 None => ranked.get(rank),
             };
             let hero_name = |entry: &sources::Ranked| extra.map(|row| row.6).filter(|name| !name.is_empty()).unwrap_or(&entry.name).to_string();
+            let slug_of = |entry: &sources::Ranked| sources::nogipedia_slug(&site_map, &entry.name).or_else(|| sources::nogipedia_slug(&site_map, &hero_name(entry)));
             // His page number on BJJ Heroes.
             let hero = entry.and_then(|entry| {
                 let instead = roster::INSTEAD.iter().find(|row| row.0 == division.0 && row.2 == entry.name).map(|row| row.4);
@@ -89,7 +90,7 @@ fn main() {
             let record = hero.and_then(|hero| sources::heroes_record(&page(&cache.join(format!("heroes/{hero}.html")), &format!("{HEROES}?p={hero}"), 1)));
             let mut fights = hero.map(|hero| style::heroes_fights(&page(&cache.join(format!("heroes/{hero}.html")), "", 0))).unwrap_or_default();
             // Both pages list the same bouts: the longer history is read, never the two added.
-            if let Some(slug) = entry.and_then(|entry| sources::nogipedia_slug(&site_map, &entry.name)) {
+            if let Some(slug) = entry.and_then(|entry| slug_of(entry)) {
                 let theirs = style::nogipedia_fights(&page(&cache.join(format!("nogipedia/{slug}.html")), "", 0));
                 if theirs.len() > fights.len() {
                     fights = theirs;
@@ -97,7 +98,7 @@ fn main() {
             }
             read += (fights.len() >= 8) as u32;
             let mut profile = entry
-                .and_then(|entry| sources::nogipedia_slug(&site_map, &entry.name))
+                .and_then(|entry| slug_of(entry))
                 .map(|slug| sources::nogipedia_profile(&page(&cache.join(format!("nogipedia/{slug}.html")), &format!("{NOGIPEDIA}athletes/{slug}"), 10)))
                 .unwrap_or_default();
             pages += (profile != sources::Profile::default()) as u32;
@@ -113,13 +114,13 @@ fn main() {
             flags += profile.country.is_some() as u32;
             let flo_rank = entry.and_then(|entry| theirs.iter().position(|row| roster::person_key(&row.name) == roster::person_key(&entry.name)));
             let one = roster::athlete(index, rank, flo_rank, entry.map(|entry| (entry, record.as_ref())), &profile, &fights, &mut taken);
-            athletes.push(match extra {
+            athletes.push(roster::titled(match extra {
                 Some(row) => roster::rated(one, row.5),
                 None => one,
-            });
+            }));
             if let Some(entry) = entry {
                 let id = &athletes.last().unwrap().id;
-                if let Some(slug) = sources::nogipedia_slug(&site_map, &entry.name) {
+                if let Some(slug) = slug_of(entry) {
                     photos.push_str(&format!("{id}\tnogipedia/{slug}.html\n"));
                 }
                 if let Some(hero) = hero {

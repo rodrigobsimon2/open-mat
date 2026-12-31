@@ -162,7 +162,7 @@ pub fn parse_named(text: &str, names: &[&str]) -> Result<(Vec<[f32; 2]>, Vec<[f3
             continue;
         }
         let fields: Vec<&str> = line.split_whitespace().collect();
-        if matches!(fields[0], "erase" | "decal" | "sleeves" | "checkers" | "surface" | "keep") {
+        if matches!(fields[0], "erase" | "decal" | "sleeves" | "checkers" | "surface" | "keep" | "sides") {
             continue;
         }
         let values: Vec<f32> = fields.iter().skip(1).filter_map(|v| v.parse().ok()).collect();

@@ -1,0 +1,20 @@
+# Landmarks of open_mat_shards_art.png (Shards Shorts | Open Mat, 2048x817: front on the left, back
+# on the right), the lower half of the operator's flat sketch (30/12/2026), for
+# `rashguard_kit --garment shorts kit`. The outer hem corners are the panel's, inside the
+# flap that shows through the slit.
+# name       front_x front_y   back_x back_y
+waist_l         328    87     1238    87
+waist_c         568   119     1478    93
+waist_r         808    87     1718    87
+side_l          268   333     1178   333
+hip_c           568   333     1478   333
+side_r          868   333     1779   333
+crotch          568   489     1478   489
+hem_l_out       238   691     1134   678
+hem_l_in        542   711     1452   711
+hem_r_in        595   711     1505   711
+hem_r_out       896   691     1825   678
+
+# The side of the leg is painted from a patch of the drawing (tools/rashguard_kit/src/sides.rs):
+# seen edge-on by both views, it came out as the stretched outline.
+sides 276 337 290 377 0.985 0.640 50

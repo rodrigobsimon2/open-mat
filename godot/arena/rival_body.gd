@@ -10,11 +10,18 @@ extends RefCounted
 const DEFAULT_KG: float = 77.0
 const HEIGHT_SPREAD_CM: float = 5.5
 const HEIGHT_MAX_CM: int = 203
-## Nobody competes with loose long hair, so no rival wears these types of Haircuts.GROUPS.
+## Nobody competes with loose long hair, so no rival draws these types of Haircuts.GROUPS. A
+## look may still name one (Jozef Chen, operator 30/12/2026).
 const LOOSE_HAIR: PackedStringArray = ["LONG CUTS"]
 ## What no slider reproduces of a roster athlete's head, a FaceResidual written by
 ## tools/roster_scrape/faces.py from the head MICA rebuilt of his photos.
 const SHAPES: String = "res://assets/career/faces/%s.bin"
+## A whole face from one neutral photo (operator 30/12/2026): the skin and the eyes painted
+## from it, beside a SHAPES file that also moves the eyeballs and the lashes.
+const PHOTO_SKIN: String = "res://assets/career/faces/%s.webp"
+const PHOTO_EYE: String = "res://assets/career/faces/%s_eye.webp"
+## What a drawn face has and a photo's face brings with it.
+const DRAWN: PackedStringArray = ["skin_tint", "eyes", "beard_color", "residual", "face"]
 
 
 static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Dictionary:
@@ -55,9 +62,7 @@ static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Diction
 	if _valid_index(look.get("beard"), HumanLooks.BEARDS.size() + 1):
 		body["beard"] = int(look["beard"])
 	if _valid_index(look.get("hair_style"), Haircuts.ids().size() + 1):
-		var style := int(look["hair_style"])
-		if style == 0 or not str(Haircuts.group_of(style)[0]) in LOOSE_HAIR:
-			body["hair_style"] = style
+		body["hair_style"] = int(look["hair_style"])
 	if look.get("shape") is Dictionary:
 		var shape: Dictionary = {}
 		for row: String in CafShapeRows.rows("FACE"):
@@ -68,7 +73,17 @@ static func of(name: String, weight_kg: float, look: Dictionary = {}) -> Diction
 		var face := CafShapeRows.face(CafShapeRows.clean(shape))
 		if not face.is_empty():
 			body["face"] = face
+	if body.has("residual") and FileAccess.file_exists(PHOTO_SKIN % look["residual"]):
+		_wear_photo(body, look["residual"])
 	return body
+
+
+static func _wear_photo(body: Dictionary, id: String) -> void:
+	## The head rebuilt from the photo, with its own brows and beard, in place of the drawn one.
+	for key: String in DRAWN:
+		body.erase(key)
+	body["beard"] = 0
+	body["scan"] = {"weights": {}, "albedo": PHOTO_SKIN % id, "residual": SHAPES % id, "eye": PHOTO_EYE % id}
 
 
 static func _valid_index(value: Variant, count: int) -> bool:
